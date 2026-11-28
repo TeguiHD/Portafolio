@@ -21,7 +21,9 @@ test.describe("Herramientas profesionales", () => {
             await expect(page.locator("h1")).toHaveText(t.name);
             const cab = page.locator("header.th");
             await expect(cab.locator("p").first()).toHaveText(sinCortes(t.description)); // «Wi-Fi» va con guion que no corta
-            await expect(cab.locator(".th-donde")).toHaveText(DONDE[slug] ?? NAVEGADOR);
+            // En las que ya usan la mesa de dos lados (28-11), «dónde se procesa» va primero en su línea de estado.
+            if (await page.locator(".md").count()) await expect(page.locator(".md-estado > span").first()).toHaveText(DONDE[slug] ?? NAVEGADOR);
+            else await expect(cab.locator(".th-donde")).toHaveText(DONDE[slug] ?? NAVEGADOR);
             const migas = page.getByRole("navigation", { name: "Ruta de navegación" });
             await expect(migas.locator("li").last()).toContainText(t.name);
         });
