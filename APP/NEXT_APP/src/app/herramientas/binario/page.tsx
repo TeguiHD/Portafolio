@@ -7,6 +7,12 @@ import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { useCopiar } from "@/lib/tools/copiar";
+import { Accion, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
+import "@/components/tools/chile/chile.css";
+
+/** Con lo que abre el traductor y a lo que vuelve «Volver al ejemplo». */
+const EJEMPLO = "Hola";
 
 type ModeType = "text-to-binary" | "binary-to-text";
 
@@ -68,7 +74,7 @@ export default function BinaryTranslatorPage() {
     const { trackImmediate } = useToolTracking("binario", { trackViewOnMount: false, debounceMs: 2000 });
 
     const [mode, setMode] = useState<ModeType>("text-to-binary");
-    const [inputText, setInputText] = useState("");
+    const [inputText, setInputText] = useState(EJEMPLO);
     const [recortado, setRecortado] = useState(false);
     const { copiado, fallo, copiar } = useCopiar(2000);
     const lastTrackRef = useRef<number>(0);
@@ -141,178 +147,54 @@ export default function BinaryTranslatorPage() {
 
     const inputLimit = mode === "text-to-binary" ? MAX_TEXT_LENGTH : MAX_BINARY_LENGTH;
 
+    const valido = output && !output.startsWith("Entrada inválida");
+    const cambiar = (m: ModeType) => { setMode(m); setInputText(""); setRecortado(false); };
+
+    const entrada = (
+        <>
+            <LadoCabecera titulo={mode === "text-to-binary" ? "Tu texto" : "Tu binario"}>
+                <Accion onClick={clearAll}>Borrar</Accion>
+                <Accion onClick={() => { setMode("text-to-binary"); setInputText(EJEMPLO); setRecortado(false); }}>Volver al ejemplo</Accion>
+            </LadoCabecera>
+            <Selector etiqueta="Dirección" valor={mode} alCambiar={cambiar} opciones={[{ valor: "text-to-binary", texto: "Texto → Binario" }, { valor: "binary-to-text", texto: "Binario → Texto" }]} />
+            <div className="md-campo">
+                <label htmlFor="binario-entrada" className="md-etiqueta">{mode === "text-to-binary" ? "Texto de entrada" : "Binario de entrada"}</label>
+                <textarea id="binario-entrada" value={inputText} onChange={(e) => handleInputChange(e.target.value)}
+                    placeholder={mode === "text-to-binary" ? "Escribe tu texto aquí…" : "Ingresa código binario (ej: 01001000 01101111 01101100 01100001)"}
+                    rows={8} className="md-texto" style={{ minHeight: "9lh" }} spellCheck={false} />
+            </div>
+            {recortado && <p role="alert" className="cl-estado cl-mal">Lo pegado pasaba el máximo de {inputLimit.toLocaleString("es-CL")} caracteres: se cortó el final.</p>}
+            <p className="cl-nota">{mode === "text-to-binary"
+                ? "Cada carácter se convierte a sus bytes en UTF-8, de 8 bits cada uno: «A» es un byte; «ñ», dos; un emoji, cuatro."
+                : "Lee bytes separados por espacios (de hasta 8 bits) o una tira seguida, de a 8 bits, y los decodifica como UTF-8."}</p>
+        </>
+    );
+
+    const resultado = (
+        <>
+            <LadoCabecera titulo="Resultado">
+                <Accion onClick={swapMode} disabled={!valido}>Intercambiar</Accion>
+                <Accion principal onClick={() => { void copyToClipboard(); }} disabled={!valido} aria-label="Copiar resultado">{copiado === "salida" ? "Copiado" : "Copiar resultado"}</Accion>
+            </LadoCabecera>
+            <p id="binario-salida-titulo" className="md-etiqueta">{mode === "text-to-binary" ? "Resultado en binario" : "Resultado en texto"}</p>
+            <div role="region" aria-labelledby="binario-salida-titulo" className={`md-codigo${output.startsWith("Entrada inválida") ? " md-mal" : ""}`} style={{ minHeight: "6lh" }}>
+                {output || <span className="cl-nota">{mode === "text-to-binary" ? "El resultado binario aparecerá aquí." : "El texto decodificado aparecerá aquí."}</span>}
+            </div>
+            {aviso && <p role="status" className="cl-estado cl-mal">{aviso}</p>}
+            <p role="status" className="cl-estado">{copiado === "salida" ? "Copiado." : fallo === "salida" ? "No se pudo copiar. Selecciona el resultado y cópialo a mano." : ""}</p>
+            <Estado partes={[
+                dondeSeProcesa("binario"),
+                valido ? (mode === "text-to-binary" ? `${((output.length + 1) / 9).toLocaleString("es-CL")} bytes` : `${Array.from(output).length.toLocaleString("es-CL")} caracteres`) : null,
+                `${inputText.length.toLocaleString("es-CL")} de ${inputLimit.toLocaleString("es-CL")} caracteres de entrada`,
+            ]} />
+        </>
+    );
+
     return (
         <div className="tool-page">
             <main className="tool-main pt-24 pb-12 sm:pt-28 sm:pb-16">
-                {/* Header */}
-                <ToolPageHeader slug="binario" />
-
-                {/* Mode Toggle */}
-                <div className="flex gap-2 mb-6 p-1 rounded-xl bg-white/5 border border-white/10" role="group" aria-label="Dirección">
-                    <button
-                        type="button"
-                        aria-pressed={mode === "text-to-binary"}
-                        onClick={() => { setMode("text-to-binary"); setInputText(""); setRecortado(false); }}
-                        className={`flex-1 py-3 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${mode === "text-to-binary"
-                            ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30"
-                            : "text-neutral-400 hover:text-white"
-                            }`}
-                    >
-                        Texto → Binario
-                    </button>
-                    <button
-                        type="button"
-                        aria-pressed={mode === "binary-to-text"}
-                        onClick={() => { setMode("binary-to-text"); setInputText(""); setRecortado(false); }}
-                        className={`flex-1 py-3 px-4 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 ${mode === "binary-to-text"
-                            ? "bg-cyan-500/20 text-cyan-400 border border-cyan-500/30"
-                            : "text-neutral-400 hover:text-white"
-                            }`}
-                    >
-                        Binario → Texto
-                    </button>
-                </div>
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Input */}
-                    <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
-                        <div className="flex items-center justify-between mb-2">
-                            <label htmlFor="binario-entrada" className="text-sm text-neutral-400">
-                                {mode === "text-to-binary" ? "Texto de entrada" : "Binario de entrada"}
-                            </label>
-                            <span className="text-xs text-neutral-500">
-                                {inputText.length.toLocaleString("es-CL")} / {inputLimit.toLocaleString("es-CL")}
-                            </span>
-                        </div>
-                        <textarea
-                            id="binario-entrada"
-                            value={inputText}
-                            onChange={(e) => handleInputChange(e.target.value)}
-                            placeholder={mode === "text-to-binary"
-                                ? "Escribe tu texto aquí..."
-                                : "Ingresa código binario (ej: 01001000 01101111 01101100 01100001)"
-                            }
-                            rows={8}
-                            className="w-full px-4 py-3 rounded-xl bg-[#0F1724] border border-white/10 text-white text-sm focus:outline-none focus:border-cyan-500/50 placeholder-neutral-500 resize-none font-mono"
-                            spellCheck={false}
-                        />
-                        {recortado && <p role="alert" className="mt-2 text-xs text-amber-300">Lo pegado pasaba el máximo de {inputLimit.toLocaleString("es-CL")} caracteres: se cortó el final.</p>}
-
-                        {/* Action Buttons */}
-                        <div className="flex gap-2 mt-3">
-                            <button
-                                type="button"
-                                onClick={swapMode}
-                                disabled={!output || output.startsWith("Entrada inválida")}
-                                className="flex min-h-11 items-center justify-center gap-2 px-4 py-2 rounded-lg bg-white/10 text-white hover:bg-white/20 disabled:opacity-50 transition-all text-sm"
-                                title="Intercambiar entrada/salida"
-                            >
-                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                                </svg>
-                                Intercambiar
-                            </button>
-                            <button
-                                type="button"
-                                onClick={clearAll}
-                                className="flex min-h-11 items-center justify-center gap-2 px-4 py-2 rounded-lg bg-white/10 text-neutral-400 hover:bg-white/20 hover:text-white transition-all text-sm"
-                            >
-                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                                </svg>
-                                Limpiar
-                            </button>
-                        </div>
-                    </div>
-
-                    {/* Output */}
-                    <div className="rounded-2xl border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-5">
-                        <div className="flex items-center justify-between mb-2">
-                            <p id="binario-salida-titulo" className="text-sm text-neutral-400">
-                                {mode === "text-to-binary" ? "Resultado en binario" : "Resultado en texto"}
-                            </p>
-                            {output && !output.startsWith("Entrada inválida") && (
-                                <span className="text-xs text-neutral-500" aria-live="polite">
-                                    {mode === "text-to-binary"
-                                        ? `${((output.length + 1) / 9).toLocaleString("es-CL")} bytes`
-                                        : `${Array.from(output).length.toLocaleString("es-CL")} caracteres`}
-                                </span>
-                            )}
-                        </div>
-
-                        <div className="relative">
-                            <div
-                                role="region"
-                                aria-labelledby="binario-salida-titulo"
-                                className={`w-full min-h-[200px] px-4 py-3 rounded-xl bg-[#0F1724] border border-white/10 text-sm font-mono overflow-auto whitespace-pre-wrap break-all ${output.startsWith("Entrada inválida") ? "text-yellow-400" : "text-cyan-400"
-                                    }`}
-                            >
-                                {output || (
-                                    <span className="text-neutral-500">
-                                        {mode === "text-to-binary"
-                                            ? "El resultado binario aparecerá aquí..."
-                                            : "El texto decodificado aparecerá aquí..."
-                                        }
-                                    </span>
-                                )}
-                            </div>
-
-                            {/* Copy Button */}
-                            {output && !output.startsWith("Entrada inválida") && (
-                                <button
-                                    type="button"
-                                    onClick={() => { void copyToClipboard(); }}
-                                    aria-label="Copiar resultado"
-                                    className={`absolute top-3 right-3 flex min-h-11 min-w-11 items-center justify-center rounded-lg transition-all ${copiado === "salida"
-                                        ? "bg-green-500/20 text-green-400"
-                                        : "bg-white/10 text-neutral-400 hover:text-white hover:bg-white/20"
-                                        }`}
-                                >
-                                    {copiado === "salida" ? (
-                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                        </svg>
-                                    ) : (
-                                        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                                        </svg>
-                                    )}
-                                </button>
-                            )}
-                        </div>
-                        {aviso && <p role="status" className="mt-2 text-xs text-amber-300">{aviso}</p>}
-                        <p role="status" className="mt-2 min-h-4 text-xs text-teal-200">{copiado === "salida" ? "Copiado." : fallo === "salida" ? "No se pudo copiar. Selecciona el resultado y cópialo a mano." : ""}</p>
-                    </div>
-                </div>
-
-                {/* Info Cards */}
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10">
-                        <h3 className="text-sm font-medium text-white mb-2 flex items-center gap-2">
-                                Texto a Binario
-                        </h3>
-                        <p className="text-xs text-neutral-400">
-                            Cada carácter se convierte a sus bytes en UTF-8, de 8 bits cada uno: «A» es un byte; «ñ», dos; un emoji, cuatro.
-                        </p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10">
-                        <h3 className="text-sm font-medium text-white mb-2 flex items-center gap-2">
-                                Binario a Texto
-                        </h3>
-                        <p className="text-xs text-neutral-400">
-                            Lee bytes separados por espacios (de hasta 8 bits) o una tira seguida, de a 8 bits, y los decodifica como UTF-8.
-                        </p>
-                    </div>
-                </div>
-
-                {/* Example */}
-                <div className="mt-4 p-4 rounded-xl bg-cyan-500/5 border border-cyan-500/20">
-                    <p className="text-xs text-cyan-400 mb-2">Ejemplo:</p>
-                    <p className="text-xs text-neutral-400 font-mono">
-                        <span className="text-white">Hola</span> → <span className="text-cyan-400">01001000 01101111 01101100 01100001</span>
-                    </p>
-                </div>
-
+                <ToolPageHeader slug="binario" conDonde={false} />
+                <MesaDos etiqueta="Traductor binario" entrada={entrada} resultado={resultado} />
             </main>
         </div>
     );
