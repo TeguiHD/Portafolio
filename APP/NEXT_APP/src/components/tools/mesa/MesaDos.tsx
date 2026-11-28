@@ -67,5 +67,6 @@ export function Campo({ etiqueta, ayuda, htmlFor, children }: { etiqueta: string
 
 /** La línea de estado de abajo: datos cortos separados por una línea vertical (sin «·»). */
 export function Estado({ partes }: { partes: ReactNode[] }) {
-    return <p className="md-estado">{partes.filter((p) => p !== null && p !== false && p !== "").map((p, i) => <span key={i}>{p}</span>)}</p>;
+    // En el escritorio la barra de estado es de una línea y el último dato se recorta: el texto completo queda en el título.
+    return <p className="md-estado">{partes.filter((p) => p !== null && p !== false && p !== "").map((p, i) => <span key={i} title={typeof p === "string" ? p : undefined}>{p}</span>)}</p>;
 }
