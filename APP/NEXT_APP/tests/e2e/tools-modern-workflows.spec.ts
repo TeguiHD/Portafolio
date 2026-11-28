@@ -25,7 +25,7 @@ async function bytes(download: Download) {
 test("JSON maneja archivos, primitivas, errores y descarga sin perder Unicode", async ({ page }) => {
     await page.goto("/herramientas/json");
     const input = page.getByRole("textbox", { name: "Entrada JSON" });
-    const download = page.getByRole("button", { name: "JSON", exact: true });
+    const download = page.getByRole("button", { name: "Descargar .json", exact: true });
     await input.fill("false");
     await expect(page.getByLabel("Resultado JSON")).toHaveText("false");
     await input.fill('{"nombre":"Ñandú 🌿", "orden": [3,2,1]}');
