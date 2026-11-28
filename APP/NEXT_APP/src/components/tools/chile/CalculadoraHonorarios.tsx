@@ -78,10 +78,11 @@ export function CalculadoraHonorarios() {
                     </dl>
                 </>
             ) : <p className="cl-estado cl-mal" role="status">{monto !== null ? "Escribe un monto en pesos, por ejemplo 500.000." : "Escribe un monto para calcular."}</p>}
+            {r ? <p className="sr-solo" aria-live="polite">{`Bruto ${pesos(r.bruto)}, retención ${pesos(r.retencion)}, líquido ${pesos(r.liquido)}.`}</p> : null}
+            <p className="cl-estado cl-mal" role="status">{fallo ? "No se pudo copiar: selecciona la cifra y cópiala a mano." : ""}</p>
             <Estado partes={[
                 dondeSeProcesa(SLUG),
                 `Fuente: ${FUENTE_RETENCION}`,
-                fallo ? <span role="status">No se pudo copiar: selecciona la cifra y cópiala a mano.</span> : null,
             ]} />
         </>
     );

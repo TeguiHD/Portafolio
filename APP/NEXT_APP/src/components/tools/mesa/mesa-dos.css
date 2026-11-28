@@ -38,6 +38,8 @@
 .md-selector button:hover { color: var(--txt); }
 .md-selector button[aria-pressed="true"] { color: var(--txt); background: color-mix(in srgb, var(--acento) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 45%, transparent); }
 .md-selector button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+/* Un aviso vacío (copiar, fuente caída) no ocupa lugar, pero sigue en la página para anunciarse cuando aparezca. */
+.md-lado > .cl-estado:empty { position: absolute; }
 .md-pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 18px; }
 
 .md-cifra { display: grid; gap: 2px; }
@@ -78,6 +80,12 @@
 .md .cl-indicadores dd small { display: inline; }
 .md-seccion { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--linea); }
 .md-seccion h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--txt); }
+
+/* Incrustada en otro sitio el iframe tiene un alto fijo: el campo para escribir va primero, o quedaría fuera de la vista. */
+@media (max-width: 899px) {
+  .insertado .md[data-resultado-primero] > .md-resultado { order: 0; border-top: 1px solid var(--linea); }
+  .insertado .md[data-resultado-primero] > .md-entrada { border-top: 0; }
+}
 
 @media (max-width: 360px) {
   .md-cabecera { min-height: 52px; }

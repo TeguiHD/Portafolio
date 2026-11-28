@@ -6,6 +6,7 @@ import "./mesa-dos.css";
  * tarjetas. En el sitio se ve como página (mesa-dos.css); dentro del modo escritorio, como un programa del PC
  * (app-pc.css, que se activa con data-aspecto="pc" en la raíz que pone AppHerramienta).
  * `resultadoPrimero`: en pantallas angostas el resultado va arriba (cuando es corto: una cifra, un código).
+ * El lado del resultado no es una región viva entera (leería listas y botones): cada herramienta anuncia un resumen corto.
  */
 export function MesaDos({ etiqueta, entrada, resultado, resultadoPrimero = false }: {
     etiqueta: string; entrada: ReactNode; resultado: ReactNode; resultadoPrimero?: boolean;
@@ -13,7 +14,7 @@ export function MesaDos({ etiqueta, entrada, resultado, resultadoPrimero = false
     return (
         <section className="md" aria-label={etiqueta} data-resultado-primero={resultadoPrimero || undefined}>
             <div className="md-lado md-entrada">{entrada}</div>
-            <div className="md-lado md-resultado" aria-live="polite">{resultado}</div>
+            <div className="md-lado md-resultado">{resultado}</div>
         </section>
     );
 }

@@ -444,4 +444,19 @@ test.describe("modo escritorio: detalles", () => {
         await expect(dentro.getByRole("heading", { level: 1 })).toBeHidden();
         await expect(dentro.locator(".md-estado")).toBeVisible();
     });
+    // Revisión del 28-11: la fuente del sistema es solo de las herramientas con la mesa nueva (las demás conservan la del
+    // sitio, sin mezclar), y en la barra de estado ningún dato queda con ancho cero en una ventana del tamaño de fábrica.
+    test("el aspecto de PC no mezcla fuentes en las demás apps y la barra de estado muestra todos sus datos", async ({ page }) => {
+        await entrar(page, "/escritorio?abrir=herramientas/json");
+        const json = ventanaDe(page, "herramientas/json").locator("iframe").contentFrame();
+        await expect(json.locator(".tool-main")).toBeVisible();
+        expect(await json.locator(".tool-main").evaluate((e) => getComputedStyle(e).fontFamily)).not.toContain("Segoe UI Variable Text");
+        await entrar(page, "/escritorio?abrir=herramientas/sueldo-liquido");
+        const app = ventanaDe(page, "herramientas/sueldo-liquido");
+        const dentro = app.locator("iframe").contentFrame();
+        await expect(dentro.locator(".md-estado")).toBeVisible();
+        expect(await dentro.locator(".md h2").first().evaluate((e) => getComputedStyle(e).fontFamily)).toContain("Segoe UI Variable Text");
+        const anchos = await dentro.locator(".md-estado > span").evaluateAll((s) => s.map((e) => e.getBoundingClientRect().width));
+        for (const a of anchos) expect(a).toBeGreaterThan(30);
+    });
 });
