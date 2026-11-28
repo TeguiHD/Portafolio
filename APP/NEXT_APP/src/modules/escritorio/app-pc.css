@@ -56,7 +56,8 @@
 [data-aspecto="pc"] .cl-copiar { min-width: 32px; min-height: 32px; border-radius: 4px; }
 
 /* Barra de estado pegada al borde de abajo de la ventana. */
-[data-aspecto="pc"] .md-estado { position: fixed; inset: auto 0 0; z-index: 5; flex-wrap: nowrap; align-items: center; height: 30px; padding: 0 14px;
+[data-aspecto="pc"] .md-estado { position: fixed; inset: auto 0 0; z-index: 5; flex-direction: row; gap: 0; flex-wrap: nowrap; align-items: center; height: 30px; padding: 0 14px;
   border-top: 1px solid var(--linea); background: var(--pc-barra); font-size: 12.5px; overflow: hidden; white-space: nowrap; }
-[data-aspecto="pc"] .md-estado > span { flex: none; }
+[data-aspecto="pc"] .md-estado > span { flex: none; padding: 0 12px; border-left: 1px solid var(--linea-2); }
+[data-aspecto="pc"] .md-estado > span:first-child { padding-left: 0; border-left: 0; }
 [data-aspecto="pc"] .md-estado > span:last-child { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

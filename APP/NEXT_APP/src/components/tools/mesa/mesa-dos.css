@@ -59,10 +59,16 @@
 .md-barra-leyenda span { display: inline-flex; align-items: center; gap: 8px; }
 .md-barra-leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
 
-.md-estado { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 0; padding-top: 12px; border-top: 1px solid var(--linea); font-size: 14px; line-height: 1.45; color: var(--mut); }
-.md-estado > span { padding: 0 12px; border-left: 1px solid var(--linea-2); }
-.md-estado > span:first-child { padding-left: 0; border-left: 0; }
+/* En la página, un dato por línea (partidos en varias filas, los separadores quedaban sueltos); en el escritorio es una
+   barra de una sola línea con separadores (app-pc.css). */
+.md-estado { display: flex; flex-direction: column; gap: 4px; margin: 0; padding-top: 12px; border-top: 1px solid var(--linea); font-size: 14px; line-height: 1.45; color: var(--mut); }
 .md-estado a { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; }
+
+.md-fichas { flex-wrap: wrap; }
+.md-fichas button { flex: 1 1 auto; }
+.md-tasa-propia { display: flex; align-items: center; gap: 10px; color: var(--mut); }
+.md-tasa-propia .cl-entrada { width: 7rem; text-align: center; }
+.md-formula { font-family: var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
 
 @media (max-width: 360px) {
   .md-cabecera { min-height: 52px; }
