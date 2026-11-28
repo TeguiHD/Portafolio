@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Copy, Download, ArrowLeftRight, FileText, ImageIcon, Check, X, AlertCircle } from "lucide-react";
+import { Copy, Download, ArrowLeftRight, Check, X, AlertCircle } from "lucide-react";
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 import { ImageDropzone } from "@/components/tools/ImageDropzone";
 import { useToolAccess } from "@/hooks/useToolAccess";
@@ -10,6 +10,12 @@ import { useToolTracking } from "@/hooks/useDebounce";
 import { base64ToBytes, encodeUtf8Base64 } from "@/lib/base64-utf8";
 import { copiarTexto } from "@/lib/tools/copiar";
 import { descargarTexto } from "@/lib/tools/descargar";
+import { Accion, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
+import "@/components/tools/chile/chile.css";
+
+/** Con lo que abre el conversor y a lo que vuelve «Volver al ejemplo»: texto con tildes, ñ y un emoji (UTF-8). */
+const EJEMPLO = "Hola desde Iquique: ñandú y café ☕";
 
 const ERROR_BASE64 = "El contenido no es Base64 de texto UTF-8 válido. Revisa lo que pegaste o cambia a Codificar.";
 
@@ -31,7 +37,7 @@ export default function ImageBase64Page() {
     const { trackImmediate } = useToolTracking("base64", { trackViewOnMount: false });
     const [tab, setTab] = useState<"text" | "image">("text");
     const [mode, setMode] = useState<"encode" | "decode">("encode");
-    const [input, setInput] = useState("");
+    const [input, setInput] = useState(EJEMPLO);
     const [image, setImage] = useState<string | null>(null);
     const [imageName, setImageName] = useState("");
     const [feedback, setFeedback] = useState("");
@@ -55,31 +61,52 @@ export default function ImageBase64Page() {
         descargarTexto(result.output, tab === "image" ? "imagen-base64.txt" : mode === "encode" ? "texto-base64.txt" : "texto-decodificado.txt");
         trackImmediate("download");
     }
+    function volverAlEjemplo() { setTab("text"); setMode("encode"); setInput(EJEMPLO); setImage(null); setImageName(""); setFeedback(""); }
+
+    const entrada = (
+        <>
+            <LadoCabecera titulo={tab === "image" ? "Tu imagen" : mode === "encode" ? "Tu texto" : "Tu Base64"}>
+                {tab === "text" ? <Accion icono={<X />} onClick={() => { setInput(""); setFeedback(""); }}>Borrar</Accion> : null}
+                <Accion onClick={volverAlEjemplo}>Volver al ejemplo</Accion>
+            </LadoCabecera>
+            <div className="md-pareja">
+                <Selector etiqueta="Tipo de conversión" valor={tab} alCambiar={(v) => { setTab(v); setFeedback(""); }} opciones={[{ valor: "text", texto: "Texto" }, { valor: "image", texto: "Imagen a Base64" }]} />
+                {tab === "text" ? <Selector etiqueta="Operación" valor={mode} alCambiar={(v) => { setMode(v); setFeedback(""); }} opciones={[{ valor: "encode", texto: "Codificar" }, { valor: "decode", texto: "Decodificar" }]} /> : null}
+            </div>
+            {tab === "text" ? (
+                <textarea aria-label="Entrada" value={input} maxLength={1_000_000} onChange={(event) => { setInput(event.target.value); setFeedback(""); }} placeholder={mode === "encode" ? "Escribe o pega tu texto. También admite ñ, tildes y emojis…" : "Pega aquí el texto Base64…"} className="md-texto" spellCheck={false} />
+            ) : (
+                <ImageDropzone entrega="dataUrl" currentImage={image} onImageLoad={(file, data) => { setImage(data); setImageName(file.name); setFeedback(""); trackImmediate("convert", { mode: "image" }); }} onClear={() => { setImage(null); setImageName(""); setFeedback(""); }} maxSize={20 * 1024 * 1024} accentColor="#5eead4" />
+            )}
+            <p className="cl-nota">Base64 es una codificación, no un cifrado: cualquiera puede recuperar el contenido. Las imágenes codificadas ocupan más que el archivo original; úsalo cuando necesites un recurso incrustado.</p>
+        </>
+    );
+
+    const resultado = (
+        <>
+            <LadoCabecera titulo={tab === "image" ? "URL de datos" : mode === "encode" ? "Resultado Base64" : "Texto decodificado"}>
+                {tab === "text" ? <Accion icono={<ArrowLeftRight />} disabled={!result.output} onClick={() => { setInput(result.output); setMode(mode === "encode" ? "decode" : "encode"); setFeedback(""); }}>Invertir</Accion> : null}
+                <Accion icono={feedback.startsWith("Copiado") ? <Check /> : <Copy />} disabled={!result.output} onClick={copy}>Copiar resultado</Accion>
+                <Accion icono={<Download />} principal disabled={!result.output} onClick={download}>Descargar .txt</Accion>
+            </LadoCabecera>
+            {result.error
+                ? <p role="alert" className="cl-estado cl-mal"><AlertCircle size={16} aria-hidden="true" /> {result.error}</p>
+                : <textarea aria-label="Resultado" readOnly value={result.output} placeholder="Tu resultado aparecerá aquí." className="md-texto" spellCheck={false} />}
+            <p role="status" className="cl-estado">{feedback}</p>
+            {tab === "image" && imageName ? <p className="cl-nota">Resultado de {imageName}. Incluye el prefijo data:image para usarlo en HTML o CSS.</p> : null}
+            <Estado partes={[
+                dondeSeProcesa("base64"),
+                tab === "text" ? `${bytesEntrada.toLocaleString("es-CL")} bytes UTF-8 de entrada` : null,
+                result.output ? `${result.output.length.toLocaleString("es-CL")} caracteres de salida` : null,
+                tab === "text" ? "hasta 1 millón de caracteres" : null,
+            ]} />
+        </>
+    );
+
     return (
         <div className="tool-page"><main className="tool-main">
-            <ToolPageHeader slug="base64" />
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex rounded-xl border border-white/10 p-1" role="group" aria-label="Tipo de conversión"><button type="button" className="studio-segment flex items-center gap-2" aria-pressed={tab === "text"} onClick={() => { setTab("text"); setFeedback(""); }}><FileText size={15} aria-hidden="true" />Texto</button><button type="button" className="studio-segment flex items-center gap-2" aria-pressed={tab === "image"} onClick={() => { setTab("image"); setFeedback(""); }}><ImageIcon size={15} aria-hidden="true" />Imagen a Base64</button></div>
-                {tab === "text" && <div className="flex gap-1" role="group" aria-label="Operación"><button type="button" className="studio-segment" aria-pressed={mode === "encode"} onClick={() => { setMode("encode"); setFeedback(""); }}>Codificar</button><button type="button" className="studio-segment" aria-pressed={mode === "decode"} onClick={() => { setMode("decode"); setFeedback(""); }}>Decodificar</button></div>}
-            </div>
-            <div className="grid items-start gap-5 lg:grid-cols-2">
-                <section className="studio-panel overflow-hidden">
-                    <div className="studio-panel-heading flex items-center justify-between"><h2 className="text-sm font-medium text-white">{tab === "image" ? "Imagen original" : mode === "encode" ? "Texto original" : "Entrada Base64"}</h2>{tab === "text" && <button type="button" onClick={() => { setInput(""); setFeedback(""); }} className="studio-icon-button -my-3" aria-label="Limpiar entrada"><X size={16} /></button>}</div>
-                    <div className="p-4">
-                        {tab === "text" ? <><textarea aria-label="Entrada" value={input} maxLength={1_000_000} onChange={(event) => { setInput(event.target.value); setFeedback(""); }} placeholder={mode === "encode" ? "Escribe o pega tu texto. También admite ñ, tildes y emojis…" : "Pega aquí el texto Base64…"} className="min-h-[290px] w-full resize-y rounded-xl border border-white/[0.08] bg-[#0b111a] p-4 font-mono text-sm leading-relaxed text-slate-200 placeholder:text-slate-600" spellCheck={false} /><div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500"><span>{bytesEntrada.toLocaleString("es-CL")} bytes UTF-8 · máx. 1 M de caracteres</span><button type="button" className="min-h-11 text-teal-300" onClick={() => { setInput(mode === "encode" ? "Hola, mundo. ¡Diseña y crea! 🚀" : "SG9sYSwgbXVuZG8u"); setFeedback(""); }}>Cargar ejemplo</button></div></> : <ImageDropzone entrega="dataUrl" currentImage={image} onImageLoad={(file, data) => { setImage(data); setImageName(file.name); setFeedback(""); trackImmediate("convert", { mode: "image" }); }} onClear={() => { setImage(null); setImageName(""); setFeedback(""); }} maxSize={20 * 1024 * 1024} accentColor="#5eead4" />}
-                    </div>
-                </section>
-                <section className="studio-panel overflow-hidden">
-                    <div className="studio-panel-heading flex items-center justify-between"><h2 className="text-sm font-medium text-white">{tab === "image" ? "URL de datos" : mode === "encode" ? "Resultado Base64" : "Texto decodificado"}</h2><span className="text-[11px] text-teal-300">{result.output ? "Resultado listo" : "Vista en vivo"}</span></div>
-                    <div className="space-y-4 p-4">
-                        {result.error ? <p role="alert" className="flex min-h-[290px] items-center justify-center gap-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-6 text-sm leading-relaxed text-amber-200"><AlertCircle size={20} className="shrink-0" aria-hidden="true" />{result.error}</p> : <textarea aria-label="Resultado" readOnly value={result.output} placeholder="Tu resultado aparecerá aquí." className="min-h-[290px] w-full resize-y rounded-xl border border-white/[0.08] bg-[#0b111a] p-4 font-mono text-sm leading-relaxed text-slate-300 placeholder:text-slate-600" spellCheck={false} />}
-                        <div className="flex flex-wrap gap-2"><button type="button" className="studio-button studio-button-primary" disabled={!result.output} onClick={copy}>{feedback.startsWith("Copiado") ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}Copiar resultado</button><button type="button" disabled={!result.output} onClick={download} className="studio-button"><Download size={15} aria-hidden="true" />Descargar .txt</button>{tab === "text" && <button type="button" disabled={!result.output} onClick={() => { setInput(result.output); setMode(mode === "encode" ? "decode" : "encode"); setFeedback(""); }} className="studio-button"><ArrowLeftRight size={15} aria-hidden="true" />Invertir</button>}</div>
-                        <p role="status" className="min-h-4 text-xs text-teal-200">{feedback}</p>
-                        {tab === "image" && imageName && <p className="break-all text-xs text-slate-400">Resultado de {imageName}. Incluye el prefijo data:image para usarlo en HTML o CSS.</p>}
-                    </div>
-                </section>
-            </div>
-            <p className="mt-6 max-w-3xl text-xs leading-relaxed text-slate-500">Base64 es una codificación, no un cifrado: cualquiera puede recuperar el contenido. Las imágenes codificadas suelen ocupar más que el archivo original; úsalo cuando necesites un recurso incrustado.</p>
+            <ToolPageHeader slug="base64" conDonde={false} />
+            <MesaDos etiqueta="Conversor Base64" entrada={entrada} resultado={resultado} />
         </main></div>
     );
 }
