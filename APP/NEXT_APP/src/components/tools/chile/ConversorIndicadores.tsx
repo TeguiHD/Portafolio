@@ -5,10 +5,15 @@ import { fechaCL, mesCL, pesos } from "@/lib/chile/indicadores";
 import { useIndicadores } from "./IndicadoresContext";
 import { CampoNumero } from "@/components/ui/CampoNumero";
 import { IconoCopiar, useCopiarHerramienta } from "./comunes";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos } from "@/components/tools/mesa/MesaDos";
+import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
+import { textoDeNumero } from "@/lib/tools/numeros";
 import "./chile.css";
 
 type Unidad = "UF" | "UTM" | "USD" | "EUR" | "CLP";
 const SLUG = "uf-utm";
+/** Con lo que abre el conversor y a lo que vuelve «Volver al ejemplo»: 1 UF en pesos. */
+const EJEMPLO = { monto: 1 as number | null, desde: "UF" as Unidad };
 const NOMBRES: Record<Unidad, string> = { UF: "UF", UTM: "UTM", USD: "Dólares", EUR: "Euros", CLP: "Pesos chilenos" };
 
 /**
@@ -17,8 +22,8 @@ const NOMBRES: Record<Unidad, string> = { UF: "UF", UTM: "UTM", USD: "Dólares",
  */
 export function ConversorIndicadores() {
     const ind = useIndicadores();
-    const [monto, setMonto] = useState<number | null>(1);
-    const [desde, setDesde] = useState<Unidad>("UF");
+    const [monto, setMonto] = useState<number | null>(EJEMPLO.monto);
+    const [desde, setDesde] = useState<Unidad>(EJEMPLO.desde);
     const [manual, setManual] = useState<Record<"UF" | "UTM" | "USD", number | null>>({ UF: null, UTM: null, USD: null });
     const { copiado, fallo, copiar } = useCopiarHerramienta(SLUG);
 
@@ -35,44 +40,49 @@ export function ConversorIndicadores() {
     const destinos = (["CLP", "UF", "UTM", "USD", "EUR"] as Unidad[]).filter((u) => u !== desde && valores[u]);
     const formatear = (u: Unidad, v: number) => (u === "CLP" ? pesos(Math.round(v)) : `${v.toLocaleString("es-CL", { maximumFractionDigits: u === "UF" || u === "UTM" ? 4 : 2 })} ${u === "USD" ? "US$" : u === "EUR" ? "€" : u}`);
 
-    return (
-        <div className="cl">
-            {ind ? (
-                <dl className="cl-indicadores" aria-label="Valores de hoy">
-                    <div><dt>UF del {fechaCL(ind.uf.fecha)}</dt><dd>{pesos(ind.uf.valor, 2)}</dd></div>
-                    <div><dt>UTM de {mesCL(ind.utm.fecha)}</dt><dd>{pesos(ind.utm.valor)}</dd></div>
-                    <div><dt>Dólar observado <small>{fechaCL(ind.dolar.fecha)}</small></dt><dd>{pesos(ind.dolar.valor, 2)}</dd></div>
-                    {ind.euro ? <div><dt>Euro <small>{fechaCL(ind.euro.fecha)}</small></dt><dd>{pesos(ind.euro.valor, 2)}</dd></div> : null}
-                </dl>
-            ) : (
-                <div className="cl-panel">
+    const volverAlEjemplo = () => { setMonto(EJEMPLO.monto); setDesde(EJEMPLO.desde); };
+    const disponibles = (["UF", "UTM", "USD", "EUR", "CLP"] as Unidad[]).filter((u) => u === "CLP" || valores[u] || u === desde);
+
+    const entrada = (
+        <>
+            <LadoCabecera titulo="Convertir"><Accion onClick={volverAlEjemplo}>Volver al ejemplo</Accion></LadoCabecera>
+            <Campo htmlFor="ind-monto" etiqueta="Monto">
+                <CampoNumero id="ind-monto" className="cl-entrada" decimales={2} valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} />
+            </Campo>
+            <div className="md-campo">
+                <p className="md-etiqueta" id="ind-desde">En</p>
+                <div className="md-selector md-fichas" role="group" aria-labelledby="ind-desde">
+                    {disponibles.map((u) => <button key={u} type="button" aria-pressed={desde === u} onClick={() => setDesde(u)}>{NOMBRES[u]}</button>)}
+                </div>
+            </div>
+            {ind ? null : (
+                <>
                     <p className="cl-nota" role="status">La fuente de los valores del día no respondió. Escríbelos a mano (los publica el SII y el Banco Central) y el conversor funciona igual.</p>
                     {(["UF", "UTM", "USD"] as const).map((u) => (
-                        <div key={u}>
-                            <label className="cl-etiqueta" htmlFor={`ind-${u}`}>Valor de {u === "USD" ? "1 dólar" : `1 ${u}`} en pesos</label>
+                        <Campo key={u} htmlFor={`ind-${u}`} etiqueta={`Valor de ${u === "USD" ? "1 dólar" : `1 ${u}`} en pesos`}>
                             <CampoNumero id={`ind-${u}`} className="cl-entrada cl-chica" decimales={2} valor={manual[u]} alCambiar={(v) => setManual((m) => ({ ...m, [u]: v }))} />
-                        </div>
+                        </Campo>
                     ))}
-                </div>
+                </>
             )}
+        </>
+    );
 
-            <div className="cl-panel">
-                <div className="cl-dos cl">
-                    <div>
-                        <label className="cl-etiqueta" htmlFor="ind-monto">Monto</label>
-                        <CampoNumero id="ind-monto" className="cl-entrada" decimales={2} valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} />
-                    </div>
-                    <div>
-                        <label className="cl-etiqueta" htmlFor="ind-desde">En</label>
-                        <select id="ind-desde" className="cl-entrada" value={desde} onChange={(e) => setDesde(e.target.value as Unidad)}>
-                            {(["UF", "UTM", "USD", "EUR", "CLP"] as Unidad[]).filter((u) => u === "CLP" || valores[u] || u === desde).map((u) => <option key={u} value={u}>{NOMBRES[u]}</option>)}
-                        </select>
-                    </div>
-                </div>
-                {enPesos === null ? (
-                    <p className="cl-estado cl-mal" role="status">{monto !== null ? "No es un monto. Escribe, por ejemplo, 1.250.000 o 3,5." : ""}</p>
-                ) : (
-                    <dl className="cl-filas" aria-live="polite">
+    const principal = destinos[0];
+    const resultado = (
+        <>
+            <LadoCabecera titulo="Resultado" />
+            {enPesos === null ? (
+                <p className="cl-estado cl-mal" role="status">{monto !== null ? "No es un monto. Escribe, por ejemplo, 1.250.000 o 3,5." : "Escribe un monto para convertir."}</p>
+            ) : (
+                <>
+                    {principal ? (
+                        <div className="md-cifra">
+                            <p className="md-rotulo">{textoDeNumero(monto, { decimales: 2 })} {desde === "UF" || desde === "UTM" ? desde : NOMBRES[desde].toLowerCase()} en {NOMBRES[principal].toLowerCase()}</p>
+                            <p className="md-grande">{formatear(principal, enPesos / valores[principal]!)}</p>
+                        </div>
+                    ) : null}
+                    <dl className="cl-filas">
                         {destinos.map((u, i) => {
                             const v = enPesos / valores[u]!, texto = formatear(u, v);
                             return (
@@ -83,10 +93,24 @@ export function ConversorIndicadores() {
                             );
                         })}
                     </dl>
-                )}
-                <p className="cl-nota" role="status">{fallo ? "No se pudo copiar: selecciona la cifra y cópiala a mano." : ""}</p>
-            </div>
-            {ind ? <p className="cl-nota">Fuente: {ind.fuente}. La UF cambia cada día; la UTM, cada mes; el dólar observado, cada día hábil.</p> : null}
-        </div>
+                </>
+            )}
+            {ind ? (
+                <dl className="cl-indicadores" aria-label="Valores de hoy">
+                    <div><dt>UF del {fechaCL(ind.uf.fecha)}</dt><dd>{pesos(ind.uf.valor, 2)}</dd></div>
+                    <div><dt>UTM de {mesCL(ind.utm.fecha)}</dt><dd>{pesos(ind.utm.valor)}</dd></div>
+                    <div><dt>Dólar observado <small>{fechaCL(ind.dolar.fecha)}</small></dt><dd>{pesos(ind.dolar.valor, 2)}</dd></div>
+                    {ind.euro ? <div><dt>Euro <small>{fechaCL(ind.euro.fecha)}</small></dt><dd>{pesos(ind.euro.valor, 2)}</dd></div> : null}
+                </dl>
+            ) : null}
+            <Estado partes={[
+                dondeSeProcesa(SLUG),
+                ind ? `Fuente: ${ind.fuente}` : null,
+                "La UF cambia cada día, la UTM cada mes y el dólar observado cada día hábil",
+                fallo ? <span role="status">No se pudo copiar: selecciona la cifra y cópiala a mano.</span> : null,
+            ]} />
+        </>
     );
+
+    return <MesaDos etiqueta="Conversor de UF, UTM y dólar" entrada={entrada} resultado={resultado} resultadoPrimero />;
 }
