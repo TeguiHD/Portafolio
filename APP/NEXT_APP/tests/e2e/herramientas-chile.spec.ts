@@ -304,3 +304,23 @@ test.describe("mesa: honorarios e IVA", () => {
         await expect(page.getByLabel(/Monto/).first()).toHaveValue("10.000");
     });
 });
+
+test.describe("mesa: UF/UTM y RUT", () => {
+    test("UF/UTM: el resultado va primero en el celular y vuelve al ejemplo", async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const page = await ctx.newPage();
+        await page.goto("/herramientas/uf-utm");
+        const [r, c] = await Promise.all([page.locator(".md-resultado").boundingBox(), page.getByLabel("Monto", { exact: true }).boundingBox()]);
+        expect(r!.y).toBeLessThan(c!.y);
+        await page.getByLabel("Monto", { exact: true }).fill("7");
+        await page.getByRole("button", { name: "Volver al ejemplo" }).click();
+        await expect(page.getByLabel("Monto", { exact: true })).toHaveValue("1");
+        await ctx.close();
+    });
+    test("RUT: la entrada va arriba, el resultado al lado, y los RUT de prueba siguen", async ({ page }) => {
+        await page.goto("/herramientas/rut");
+        await expect(page.locator(".md-entrada").getByLabel(/^RUT/)).toBeVisible();
+        await expect(page.locator(".md-resultado")).toContainText("RUT válido");
+        await expect(page.getByRole("button", { name: "Generar 5" })).toBeVisible();
+    });
+});
