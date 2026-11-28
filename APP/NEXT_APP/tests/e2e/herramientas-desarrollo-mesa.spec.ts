@@ -133,3 +133,22 @@ test.describe("mesa: desarrollo, revisión", () => {
         }
     });
 });
+
+test.describe("mesa: JSON, colores", () => {
+    for (const tema of ["oscuro", "claro"] as const) {
+        test(`en tema ${tema} cada color del resaltado se lee sobre el fondo (contraste ≥ 4,5)`, async ({ page }) => {
+            await page.addInitScript((t) => { try { localStorage.setItem("tema", t); } catch { /* sin almacenamiento */ } }, tema);
+            await page.goto("/herramientas/json");
+            await expect(page.locator("html")).toHaveAttribute("data-tema", tema);
+            await expect(page.getByLabel("Resultado JSON")).toContainText("nicoholas.dev");
+            const minimo = await page.getByLabel("Resultado JSON").locator("span").evaluateAll((spans) => {
+                const lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+                const rgb = (c: string) => { const x = document.createElement("canvas").getContext("2d")!; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return Array.from(x.getImageData(0, 0, 1, 1).data.slice(0, 3)); };
+                const lum = (c: string) => { const [r, g, b] = rgb(c); return 0.2126 * lin(r!) + 0.7152 * lin(g!) + 0.0722 * lin(b!); };
+                const fondo = lum(getComputedStyle(document.documentElement).getPropertyValue("--fondo").trim());
+                return Math.min(...spans.filter((s) => s.textContent!.trim()).map((s) => { const l = lum(getComputedStyle(s).color); return (Math.max(l, fondo) + 0.05) / (Math.min(l, fondo) + 0.05); }));
+            });
+            expect(minimo).toBeGreaterThanOrEqual(4.5);
+        });
+    }
+});
