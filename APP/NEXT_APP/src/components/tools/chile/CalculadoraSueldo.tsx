@@ -125,13 +125,14 @@ export function CalculadoraSueldo() {
                     </dl>
                 </>
             ) : <p className="cl-estado cl-mal" role="status">{monto !== null ? "Escribe un monto en pesos, por ejemplo 1.200.000." : "Escribe un monto para calcular."}</p>}
+            {r ? <p className="sr-solo" aria-live="polite">{`Sueldo líquido ${pesos(r.liquido)}, bruto ${pesos(r.bruto)}.`}</p> : null}
+            {ind ? null : <p className="cl-estado cl-mal">Valores de referencia: la fuente del día no respondió.</p>}
+            <p className="cl-estado cl-mal" role="status">{fallo ? "No se pudo copiar: selecciona la cifra y cópiala a mano." : ""}</p>
             <Estado partes={[
                 dondeSeProcesa(SLUG),
                 `UTM de ${mesCL(utm.fecha)} (${pesos(utm.valor)})`,
                 `topes con la UF del ${fechaCL(ufTopes.fecha)} (${pesos(ufTopes.valor, 2)})${salud === "isapre" ? ` y el plan con la del ${fechaCL(uf.fecha)}` : ""}`,
-                ind ? null : "valores de referencia: la fuente del día no respondió",
                 `parámetros vigentes desde ${FUENTES_SUELDO.vigencia}: ${FUENTES_SUELDO.texto}`,
-                fallo ? <span role="status">No se pudo copiar: selecciona la cifra y cópiala a mano.</span> : null,
             ]} />
         </>
     );
