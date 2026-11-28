@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { expect, test } from "@playwright/test";
 
 /**
@@ -41,5 +42,43 @@ test.describe("mesa: JSON", () => {
         await page.getByRole("textbox", { name: "Entrada JSON" }).fill(grande);
         await expect(page.getByRole("status").filter({ hasText: "JSON válido" })).toBeVisible({ timeout: 20000 });
         await expect(page.getByLabel("Resultado JSON")).toContainText('"nombre": "fila 0"');
+    });
+});
+
+test.describe("mesa: Base64", () => {
+    test("abre codificando un ejemplo; desde imagen, Volver al ejemplo regresa al texto", async ({ page }) => {
+        await page.goto("/herramientas/base64");
+        const entrada = page.getByRole("textbox", { name: "Entrada", exact: true });
+        await expect(entrada).not.toHaveValue("");
+        await expect(page.getByRole("textbox", { name: "Resultado", exact: true })).toHaveValue(Buffer.from(await entrada.inputValue()).toString("base64"));
+        await page.getByRole("button", { name: "Imagen a Base64" }).click();
+        await page.getByRole("button", { name: "Volver al ejemplo" }).click();
+        await expect(page.getByRole("button", { name: "Texto", exact: true })).toHaveAttribute("aria-pressed", "true");
+        await expect(entrada).not.toHaveValue("");
+    });
+});
+
+test.describe("mesa: JWT", () => {
+    test("abre con un token de ejemplo vigente, legible y verificable con su secreto", async ({ page }) => {
+        await page.goto("/herramientas/jwt");
+        const token = await page.getByLabel("Pega tu token JWT:").inputValue();
+        const [h, p, f] = token.split(".");
+        expect(createHmac("sha256", "secreto-de-ejemplo").update(`${h}.${p}`).digest("base64url")).toBe(f);
+        expect(JSON.parse(Buffer.from(p!, "base64url").toString())).toMatchObject({ name: "Ana Pérez", exp: 4102444800 });
+        await expect(page.locator(".md-resultado")).toContainText("Ana Pérez");
+        await expect(page.locator(".md-resultado")).not.toContainText(/expirado/i);
+        await page.getByLabel("Secreto compartido").fill("secreto-de-ejemplo");
+        await page.getByRole("button", { name: "Verificar firma" }).click();
+        await expect(page.locator("body")).toContainText("Firma válida");
+    });
+});
+
+test.describe("mesa: binario", () => {
+    test("abre traduciendo «Hola» y vuelve al ejemplo después de cambiar de dirección", async ({ page }) => {
+        await page.goto("/herramientas/binario");
+        await expect(page.locator(".md-resultado")).toContainText("01001000 01101111 01101100 01100001");
+        await page.getByRole("button", { name: "Binario → Texto" }).click();
+        await page.getByRole("button", { name: "Volver al ejemplo" }).click();
+        await expect(page.locator(".md-resultado")).toContainText("01001000");
     });
 });
