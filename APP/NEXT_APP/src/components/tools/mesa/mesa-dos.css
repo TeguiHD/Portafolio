@@ -70,6 +70,15 @@
 .md-tasa-propia .cl-entrada { width: 7rem; text-align: center; }
 .md-formula { font-family: var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
 
+/* Los valores de hoy del conversor, como filas (antes eran tarjetas). */
+.md .cl-indicadores { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.md .cl-indicadores > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; padding: 8px 0; border: 0;
+  border-bottom: 1px solid var(--linea); border-radius: 0; }
+.md .cl-indicadores dd { font-size: 16px; font-weight: 600; }
+.md .cl-indicadores dd small { display: inline; }
+.md-seccion { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--linea); }
+.md-seccion h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--txt); }
+
 @media (max-width: 360px) {
   .md-cabecera { min-height: 52px; }
   .md-accion { padding: 0 10px; font-size: 14px; }
