@@ -46,16 +46,6 @@ function textosAvisos(avisos: AvisosJson): string[] {
     return lineas;
 }
 
-const TOKEN_COLORS: Record<string, string> = {
-    key: "#EC4899",
-    string: "#10B981",
-    number: "#F59E0B",
-    boolean: "#6366F1",
-    null: "#EF4444",
-    bracket: "#9CA3AF",
-    other: "#6B7280",
-};
-
 export default function JsonFormatterPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("json");
     // Abre con el ejemplo ya formateado: se ve qué hace sin tener un JSON a mano.
@@ -198,7 +188,7 @@ export default function JsonFormatterPage() {
             ) : result ? (
                 <pre role="region" aria-label="Resultado JSON" tabIndex={0} className="md-codigo">
                     {result.tokens ? result.tokens.map((t, i) => (
-                        <span key={i} style={{ color: TOKEN_COLORS[t.type] }}>{t.text}</span>
+                        <span key={i} className={`jt-${t.type}`}>{t.text}</span>
                     )) : result.formatted}
                 </pre>
             ) : null}

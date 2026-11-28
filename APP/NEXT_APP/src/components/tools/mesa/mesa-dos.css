@@ -46,6 +46,12 @@
 .md-texto[readonly] { background: transparent; }
 .md-codigo { margin: 0; max-height: 60vh; overflow: auto; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 10px;
   font: 14.5px/1.6 var(--mono, ui-monospace, "JetBrains Mono", monospace); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--txt); }
+/* Resaltado del JSON: colores con contraste ≥ 4,5 sobre el fondo de cada tema (los de antes no llegaban). */
+.jt-key { color: #f9a8d4; } .jt-string { color: #6ee7b7; } .jt-number { color: #fcd34d; } .jt-boolean { color: #a5b4fc; } .jt-null { color: #fca5a5; }
+.jt-bracket, .jt-other { color: #a3acb9; }
+:root[data-tema="claro"] .jt-key { color: #be185d; } :root[data-tema="claro"] .jt-string { color: #047857; } :root[data-tema="claro"] .jt-number { color: #92400e; }
+:root[data-tema="claro"] .jt-boolean { color: #4338ca; } :root[data-tema="claro"] .jt-null { color: #b91c1c; }
+:root[data-tema="claro"] .jt-bracket, :root[data-tema="claro"] .jt-other { color: #4b5563; }
 .md-codigo:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 .md-avisos { display: grid; gap: 6px; margin: 0; padding-left: 1.1em; font-size: 14px; line-height: 1.45; color: var(--txt); }
 .md-avisos li::marker { color: var(--acento); }
