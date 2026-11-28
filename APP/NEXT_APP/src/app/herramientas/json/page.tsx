@@ -87,7 +87,12 @@ export default function JsonFormatterPage() {
 
     const workerAlDia = resultadoWorker !== null && resultadoWorker.texto === deferredInput && resultadoWorker.indentacion === indentation;
     // Mientras el worker trabaja se sigue viendo el resultado anterior, con el estado «Analizando en segundo plano…».
-    const analisis = vacio ? null : enWorker ? resultadoWorker?.r ?? null : resultadoLocal;
+    // Mientras algo se analiza sigue a la vista lo último que se mostró, venga del worker o de aquí (al pegar un JSON
+    // grande sobre el ejemplo, el resultado no queda en blanco). Se guarda durante el render, como recomienda React.
+    const actual = vacio ? null : enWorker ? (workerAlDia && resultadoWorker ? resultadoWorker.r : null) : resultadoLocal;
+    const [mostrado, setMostrado] = useState<AnalisisJson | null>(null);
+    if (actual && actual !== mostrado) setMostrado(actual);
+    const analisis = vacio ? null : actual ?? mostrado;
     const pending = input !== deferredInput || (enWorker && !vacio && !workerAlDia);
     const result = analisis?.ok ? analisis : null;
     const errorJson = analisis && !analisis.ok ? analisis.error : null;
@@ -197,7 +202,7 @@ export default function JsonFormatterPage() {
                     )) : result.formatted}
                 </pre>
             ) : null}
-            <p className="cl-estado cl-mal" role="status">{fallo === "resultado" ? "No se pudo copiar. Selecciona el resultado y cópialo con Ctrl / ⌘ C." : ""}</p>
+            <p className="cl-estado" role="status">{copiado === "resultado" ? "Resultado copiado." : fallo === "resultado" ? "No se pudo copiar. Selecciona el resultado y cópialo con Ctrl / ⌘ C." : ""}</p>
             <Estado partes={[
                 dondeSeProcesa("json"),
                 stats ? plural(stats.keys, "clave", "claves") : null,

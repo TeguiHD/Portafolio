@@ -92,6 +92,7 @@ export default function ImageBase64Page() {
             {result.error
                 ? <p role="alert" className="cl-estado cl-mal"><AlertCircle size={16} aria-hidden="true" /> {result.error}</p>
                 : <textarea aria-label="Resultado" readOnly value={result.output} placeholder="Tu resultado aparecerá aquí." className="md-texto" spellCheck={false} />}
+            {result.output ? <p className="sr-solo" aria-live="polite">{`Resultado: ${result.output.length.toLocaleString("es-CL")} caracteres.`}</p> : null}
             <p role="status" className="cl-estado">{feedback}</p>
             {tab === "image" && imageName ? <p className="cl-nota">Resultado de {imageName}. Incluye el prefijo data:image para usarlo en HTML o CSS.</p> : null}
             <Estado partes={[

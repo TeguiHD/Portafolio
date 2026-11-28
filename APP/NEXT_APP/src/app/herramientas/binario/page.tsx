@@ -180,6 +180,7 @@ export default function BinaryTranslatorPage() {
             <div role="region" aria-labelledby="binario-salida-titulo" className={`md-codigo${output.startsWith("Entrada inválida") ? " md-mal" : ""}`} style={{ minHeight: "6lh" }}>
                 {output || <span className="cl-nota">{mode === "text-to-binary" ? "El resultado binario aparecerá aquí." : "El texto decodificado aparecerá aquí."}</span>}
             </div>
+            {valido ? <p className="sr-solo" aria-live="polite">{mode === "text-to-binary" ? `${((output.length + 1) / 9).toLocaleString("es-CL")} bytes en binario.` : `${Array.from(output).length.toLocaleString("es-CL")} caracteres de texto.`}</p> : null}
             {aviso && <p role="status" className="cl-estado cl-mal">{aviso}</p>}
             <p role="status" className="cl-estado">{copiado === "salida" ? "Copiado." : fallo === "salida" ? "No se pudo copiar. Selecciona el resultado y cópialo a mano." : ""}</p>
             <Estado partes={[

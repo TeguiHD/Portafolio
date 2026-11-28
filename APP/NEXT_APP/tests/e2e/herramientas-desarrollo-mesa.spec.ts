@@ -96,3 +96,40 @@ test.describe("mesa: desarrollo, bordes", () => {
         await ctx.close();
     });
 });
+
+/** Lo que encontró la revisión del plan 2 (28-11): cada arreglo con su prueba. */
+test.describe("mesa: desarrollo, revisión", () => {
+    test("JWT en otra zona horaria: las fechas no rompen la hidratación", async ({ browser }) => {
+        const ctx = await browser.newContext({ timezoneId: "Asia/Tokyo" });
+        const page = await ctx.newPage();
+        const errores: string[] = [];
+        page.on("console", (m) => { if (m.type() === "error" && /hydrat|did not match|server rendered|React error #4(18|23|25)/i.test(m.text())) errores.push(m.text()); });
+        page.on("pageerror", (e) => { if (/hydrat|did not match|React error #4(18|23|25)/i.test(e.message)) errores.push(e.message); });
+        await page.goto("/herramientas/jwt");
+        await expect(page.locator(".md-resultado")).toContainText("Ana Pérez");
+        await expect(page.getByText(/exp \(expira\)/)).toBeVisible();
+        await page.waitForTimeout(800);
+        expect(errores).toEqual([]);
+        await ctx.close();
+    });
+    test("JWT: la página dice con qué secreto se firmó el ejemplo", async ({ page }) => {
+        await page.goto("/herramientas/jwt");
+        await expect(page.locator(".md-entrada")).toContainText("secreto-de-ejemplo");
+    });
+    test("JSON: mientras se analiza un JSON grande, el resultado anterior sigue a la vista", async ({ page }) => {
+        await page.goto("/herramientas/json");
+        await expect(page.getByLabel("Resultado JSON")).toContainText("nicoholas.dev");
+        const grande = JSON.stringify(Array.from({ length: 120000 }, (_, i) => ({ i, nombre: `fila ${i}` })));
+        await page.getByRole("textbox", { name: "Entrada JSON" }).fill(grande);
+        await expect(page.getByRole("status").filter({ hasText: "Analizando en segundo plano" })).toBeVisible();
+        await expect(page.getByLabel("Resultado JSON")).toBeVisible({ timeout: 200 });
+    });
+    test("cada una anuncia un resumen de su resultado al abrir", async ({ page }) => {
+        for (const s of ["json", "base64", "jwt", "binario"]) {
+            await page.goto(`/herramientas/${s}`);
+            await expect(page.locator(".md")).toBeVisible();
+            const textos = await page.locator(".md-resultado [aria-live], .md-resultado [role=status]").allInnerTexts();
+            expect(textos.some((t) => t.trim().length > 0), s).toBe(true);
+        }
+    });
+});

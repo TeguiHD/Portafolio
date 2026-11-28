@@ -2,7 +2,7 @@
 
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 
-import { useState, useMemo, type ReactNode } from "react";
+import { useState, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { useCopiar } from "@/lib/tools/copiar";
@@ -91,6 +91,10 @@ function formatTimestamp(ts: unknown, claim: "iat" | "exp" | "nbf" = "exp"): str
 export default function JwtDecoderPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("jwt");
     const [token, setToken] = useState(JWT_EJEMPLO);
+    // Las fechas dependen del reloj y de la zona horaria de quien mira: se escriben recién en el navegador (si el servidor
+    // las escribía con su hora, no coincidían con las del navegador y React rehacía la página: error de hidratación).
+    const enNavegador = useSyncExternalStore(() => () => {}, () => true, () => false);
+    const fecha = (ts: unknown, claim: "iat" | "exp" | "nbf") => (enNavegador ? formatTimestamp(ts, claim) : "…");
     const { copiado, fallo, copiar } = useCopiar();
     const [secreto, setSecreto] = useState("");
     const [codificacion, setCodificacion] = useState<"utf8" | "base64">("utf8");
@@ -189,6 +193,7 @@ export default function JwtDecoderPage() {
                                         <label htmlFor="jwt-secreto" className="md-etiqueta">Secreto compartido</label>
                                         <input id="jwt-secreto" type="text" value={secreto} onChange={(e) => setSecreto(e.target.value)} autoComplete="off" spellCheck={false} className="cl-entrada cl-chica" style={{ fontFamily: "var(--mono, monospace)" }} />
                                     </div>
+                                    {limpio === JWT_EJEMPLO ? <p className="cl-nota">El ejemplo se firmó con el secreto «secreto-de-ejemplo»: escríbelo y verifica.</p> : null}
                                     <Selector etiqueta="El secreto está en" valor={codificacion} alCambiar={setCodificacion} opciones={[{ valor: "utf8", texto: "Texto (UTF-8)" }, { valor: "base64", texto: "Base64 o base64url" }]} />
                                 </>
                             ) : (
@@ -239,13 +244,14 @@ export default function JwtDecoderPage() {
                     </div>
                     {(ok.payload?.exp != null || ok.payload?.iat != null || ok.payload?.nbf != null) && (
                         <dl className="cl-filas" aria-label="Fechas del token">
-                            {ok.payload?.iat != null && <div className="cl-fila"><dt>iat (emitido)</dt><dd style={{ fontSize: 15 }}>{formatTimestamp(ok.payload.iat, "iat")}</dd></div>}
-                            {ok.payload?.exp != null && <div className="cl-fila"><dt>exp (expira)</dt><dd style={{ fontSize: 15 }}>{formatTimestamp(ok.payload.exp, "exp")}</dd></div>}
-                            {ok.payload?.nbf != null && <div className="cl-fila"><dt>nbf (no antes de)</dt><dd style={{ fontSize: 15 }}>{formatTimestamp(ok.payload.nbf, "nbf")}</dd></div>}
+                            {ok.payload?.iat != null && <div className="cl-fila"><dt>iat (emitido)</dt><dd style={{ fontSize: 15 }}>{fecha(ok.payload.iat, "iat")}</dd></div>}
+                            {ok.payload?.exp != null && <div className="cl-fila"><dt>exp (expira)</dt><dd style={{ fontSize: 15 }}>{fecha(ok.payload.exp, "exp")}</dd></div>}
+                            {ok.payload?.nbf != null && <div className="cl-fila"><dt>nbf (no antes de)</dt><dd style={{ fontSize: 15 }}>{fecha(ok.payload.nbf, "nbf")}</dd></div>}
                         </dl>
                     )}
                 </>
             ) : null}
+            {ok ? <p className="sr-solo" aria-live="polite">{`Token leído: ${String(ok.header?.alg ?? "sin alg")}, ${Object.keys(ok.payload ?? {}).length} datos en el payload.`}</p> : null}
             <p className="cl-estado" role="status">{copiado ? "Copiado." : fallo ? "No se pudo copiar." : ""}</p>
             <Estado partes={[dondeSeProcesa("jwt"), "la firma se verifica con WebCrypto en esta pestaña", "la clave nunca sale de tu navegador"]} />
         </>
