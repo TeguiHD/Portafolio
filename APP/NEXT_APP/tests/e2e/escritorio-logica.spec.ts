@@ -158,18 +158,52 @@ const pico = (x: Float32Array) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0
 
 /**
  * El sonido se fabrica con síntesis, sin archivos. El clic de mouse tiene el carácter del que le gustó al dueño (bait.cl,
- * medido el 26-11): golpe seco de pocos milisegundos con la energía entre 4 y 11 kHz; soltar, más agudo y más suave.
+ * medido de nuevo el 28-11 en ventanas de 1 ms y bandas de tercio de octava): unos 6 ms de roce antes del golpe, el golpe
+ * con la energía entre 5 y 11 kHz y casi nada sobre 11 kHz, y rebotes que siguen sonando hasta unos 30 ms después.
  */
+/** Nivel por banda de tercio de octava (dB por Hz), relativo a la banda más fuerte entre 2,5 y 16 kHz. */
+const CENTROS = [2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000];
+function bandasAgudas(x: Float32Array): number[] {
+    const e = CENTROS.map((c) => energiaEntre(x, SR, c / 2 ** (1 / 6), c * 2 ** (1 / 6)) / c);
+    const m = Math.max(...e);
+    return e.map((v) => 10 * Math.log10(v / m + 1e-12));
+}
+/** Envolvente en ventanas de 1 ms (dB respecto del pico) y en qué ventana está el pico. */
+function envolvente(x: Float32Array): { db: number[]; pico: number } {
+    const v = Math.round(SR / 1000), n: number[] = [];
+    for (let i = 0; i + v <= x.length; i += v) {
+        let s = 0;
+        for (let j = 0; j < v; j++) s += x[i + j] * x[i + j];
+        n.push(Math.sqrt(s / v));
+    }
+    const m = Math.max(...n);
+    return { db: n.map((a) => 20 * Math.log10(a / m + 1e-9)), pico: n.indexOf(m) };
+}
+
 test.describe("escritorio: sonido", () => {
-    test("el clic de mouse es agudo y corto, como un microinterruptor", () => {
-        for (const s of [1, 2, 3, 4]) {
-            const x = sintetizarClic("mouse", "presionar", s, SR);
-            const c = centroide(x, SR);
-            expect(c, `semilla ${s}`).toBeGreaterThan(6000);
-            expect(c, `semilla ${s}`).toBeLessThan(10000);
-            expect(duracionSobre(x, SR, -30), `semilla ${s}`).toBeLessThan(0.035);
-            expect(pico(x)).toBeLessThanOrEqual(1);
-            expect(pico(x)).toBeGreaterThan(0.5);
+    test("el clic de mouse tiene el roce, el golpe y los rebotes del de bait.cl", () => {
+        for (const fase of ["presionar", "soltar"] as const) {
+            for (const s of [1, 2, 3, 4]) {
+                const x = sintetizarClic("mouse", fase, s, SR), donde = `${fase}, semilla ${s}`;
+                const { db, pico: ip } = envolvente(x);
+                // El roce: entre 5 y 3 ms antes del golpe ya suena algo, bajo (bait.cl: -25 al presionar, -15 al soltar).
+                expect(ip, donde).toBeGreaterThanOrEqual(5);
+                expect(Math.max(...db.slice(ip - 5, ip - 2)), donde).toBeGreaterThan(-35);
+                expect(Math.max(...db.slice(ip - 5, ip - 2)), donde).toBeLessThan(-8);
+                // Los rebotes: entre 9 y 14 ms después del golpe sigue sonando a unos -22 dB (bait.cl: -21 a -25).
+                const rebotes = db.slice(ip + 9, ip + 15);
+                expect(rebotes.reduce((a, b) => a + b, 0) / rebotes.length, donde).toBeGreaterThan(-28);
+                // El espectro: lo fuerte entre 5 y 11 kHz; sobre 11 kHz cae (bait.cl: 12,5 kHz a -20 dB o menos).
+                const b = bandasAgudas(x);
+                expect(Math.max(b[5], b[6]), donde).toBeGreaterThan(-4);
+                expect(b[7], donde).toBeLessThan(-12);
+                expect(b[0], donde).toBeLessThan(-15);
+                const c = centroide(x, SR);
+                expect(c, donde).toBeGreaterThan(5000);
+                expect(c, donde).toBeLessThan(10000);
+                expect(pico(x)).toBeLessThanOrEqual(1);
+                expect(pico(x)).toBeGreaterThan(0.5);
+            }
         }
     });
 
