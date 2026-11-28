@@ -82,3 +82,17 @@ test.describe("mesa: binario", () => {
         await expect(page.locator(".md-resultado")).toContainText("01001000");
     });
 });
+
+test.describe("mesa: desarrollo, bordes", () => {
+    test("a 320 px ninguna de las cuatro se sale por el lado", async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: 320, height: 700 } });
+        const page = await ctx.newPage();
+        for (const s of ["json", "base64", "jwt", "binario"]) {
+            await page.goto(`/herramientas/${s}`);
+            await expect(page.locator(".md")).toBeVisible();
+            const fuera = await page.locator(".md *").evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).length);
+            expect(fuera, s).toBe(0);
+        }
+        await ctx.close();
+    });
+});
