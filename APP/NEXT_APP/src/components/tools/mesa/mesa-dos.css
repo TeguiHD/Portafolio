@@ -41,6 +41,7 @@
 /* Herramientas de texto: el área donde se pega y el bloque donde sale el código. */
 .md-texto { box-sizing: border-box; width: 100%; min-height: 16lh; padding: 12px 14px; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--fondo-2);
   color: var(--txt); font: 14.5px/1.6 var(--mono, ui-monospace, "JetBrains Mono", monospace); resize: vertical; }
+@media (max-width: 640px) { .md-texto { min-height: 10lh; } }
 .md-texto:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 .md-texto[readonly] { background: transparent; }
 .md-codigo { margin: 0; max-height: 60vh; overflow: auto; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 10px;
