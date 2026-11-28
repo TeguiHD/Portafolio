@@ -82,5 +82,5 @@
 @media (max-width: 360px) {
   .md-cabecera { min-height: 52px; }
   .md-accion { padding: 0 10px; font-size: 14px; }
-  .md-selector button { font-size: 14px; padding: 4px 6px; }
+  .md-selector button { font-size: 14px; padding: 4px 6px; white-space: normal; }
 }
