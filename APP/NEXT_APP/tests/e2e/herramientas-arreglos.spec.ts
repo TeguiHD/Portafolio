@@ -26,6 +26,8 @@ test.describe("Herramientas: arreglos de la tanda 1", () => {
         const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
         const token = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: "1", iat: 1516239022, exp: 4102444800 })}.firma`;
         await page.goto("/herramientas/jwt");
+        await page.getByRole("button", { name: "Borrar", exact: true }).click(); // abre con un ejemplo (28-11)
+        await expect(page.locator("textarea").first()).toHaveValue("");
         await page.locator("textarea").first().fill(`Bearer ${token}`);
         await expect(page.locator("body")).toContainText("(emitido)");
         await expect(page.locator("body")).not.toContainText(/expirado/i);
