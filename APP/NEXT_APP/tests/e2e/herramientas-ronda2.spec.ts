@@ -66,12 +66,15 @@ test.describe("Herramientas, ronda 2", () => {
         expect([...migas], "las migas empiezan en el mismo lugar en todas").toEqual([(1440 - SITIO) / 2]);
     });
 
-    test("el título queda centrado y a la misma altura, sea cual sea el ancho de la herramienta", async ({ page }) => {
+    // Desde el rediseño del 28-11 el título va a la izquierda, alineado con el borde de su herramienta (antes, centrado).
+    test("el título queda a la izquierda de su herramienta y a la misma altura, sea cual sea su ancho", async ({ page }) => {
         const alturas = new Set<number>();
-        for (const slug of ["claves", "qr", "json", "dns"]) {
+        for (const slug of ["claves", "qr", "json", "dns", "sueldo-liquido"]) {
             await page.goto(`/herramientas/${slug}`);
             const m = await medir(page);
-            expect(Math.abs(m.centroTitulo - m.centroVentana), `${slug}: centro del título`).toBeLessThanOrEqual(2);
+            const borde = await page.locator(".tool-page-heading").evaluate((e) => { const p = e.parentElement!, r = p.getBoundingClientRect(); return r.left + parseFloat(getComputedStyle(p).paddingLeft); });
+            const titulo = (await page.locator(".tool-page-heading .th-titulo").boundingBox())!;
+            expect(Math.abs(titulo.x - borde), `${slug}: borde izquierdo del título`).toBeLessThanOrEqual(2);
             alturas.add(m.yTitulo);
         }
         expect(alturas.size).toBe(1);

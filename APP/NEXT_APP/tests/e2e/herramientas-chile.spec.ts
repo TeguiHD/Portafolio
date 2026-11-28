@@ -324,3 +324,23 @@ test.describe("mesa: UF/UTM y RUT", () => {
         await expect(page.getByRole("button", { name: "Generar 5" })).toBeVisible();
     });
 });
+
+test.describe("mesa: bordes", () => {
+    test("a 320 px ninguna de las cinco se sale por el lado", async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: 320, height: 700 } });
+        const page = await ctx.newPage();
+        for (const s of ["sueldo-liquido", "boleta-honorarios", "impuestos", "uf-utm", "rut"]) {
+            await page.goto(`/herramientas/${s}`);
+            await expect(page.locator(".md")).toBeVisible();
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), s).toBe(true);
+            const fuera = await page.locator(".md *").evaluateAll((els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > innerWidth + 1 || r.left < -1); }).length);
+            expect(fuera, s).toBe(0);
+        }
+        await ctx.close();
+    });
+    test("incrustada en otro sitio se ve con la mesa", async ({ page }) => {
+        await page.goto("/insertar/sueldo-liquido");
+        await expect(page.locator(".md-resultado")).toBeVisible();
+        await expect(page.getByRole("img", { name: /líquido/ })).toBeVisible();
+    });
+});
