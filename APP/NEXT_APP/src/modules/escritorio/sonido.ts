@@ -35,7 +35,7 @@ const GRABACION = "/escritorio/sonidos/clic.mp3";
 /** Dónde está cada golpe en la grabación (desde y duración, en segundos) y con qué volumen suena. */
 const TRAMOS = { presionar: [0, 0.085, 0.9], soltar: [0.1, 0.07, 0.6] } as const;
 const SR = 44100;
-const BASE: PreferenciasSonido = { activo: true, volumen: 0.6, tipo: "mouse", clic: true, teclas: true, avisos: true };
+const BASE: PreferenciasSonido = { activo: true, volumen: 1, tipo: "mouse", clic: true, teclas: true, avisos: true };
 
 /**
  * Lo guardado, validado campo por campo. En pantallas táctiles el sonido parte apagado: un toque no suena a mouse.
