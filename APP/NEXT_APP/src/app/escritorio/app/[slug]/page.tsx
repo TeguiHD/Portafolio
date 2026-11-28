@@ -11,6 +11,7 @@ import "@/app/herramientas/tools.css";
 import "@/components/tools/mesa/mesa.css";
 import "@/app/herramientas/tema-claro.css";
 import "@/modules/escritorio/app-herramienta.css";
+import "@/modules/escritorio/app-pc.css";
 
 /** Las que muestran la UF, la UTM y los topes del día (los mismos que trae su layout en /herramientas). */
 const CON_INDICADORES = new Set(["sueldo-liquido", "uf-utm"]);
