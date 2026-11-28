@@ -86,6 +86,8 @@ test.describe("modo escritorio: detalles", () => {
     test("la campana marca lo nuevo aunque antes se haya descartado una notificación", async ({ page, context }) => {
         await entrar(page);
         const reloj = barra(page).locator(".es-reloj");
+        // Con el escritorio ya montado (sus avisos de red se registran al entrar): cortar la red antes era una carrera.
+        await expect(page.locator(".es")).toHaveAttribute("data-sonido", "listo");
         await context.setOffline(true);
         await expect(page.locator(".es-toast").getByText("Sin conexión")).toBeVisible();
         await context.setOffline(false);
