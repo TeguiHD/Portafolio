@@ -28,6 +28,8 @@ test.describe("Herramientas de desarrollo", () => {
         const token = `${b64({ alg: "HS256", typ: "JWT" })}.${b64({ sub: "1", exp: "mañana" })}.firma`;
         await page.goto("/herramientas/jwt");
         const campo = page.getByLabel("Pega tu token JWT:");
+        await page.getByRole("button", { name: "Borrar", exact: true }).click(); // abre con un ejemplo (28-11)
+        await expect(campo).toHaveValue("");
         await campo.fill(`"${token}"`);
         await expect(page.locator("body")).toContainText("no es un número");
         await campo.fill(`Authorization: Bearer ${token}`);
