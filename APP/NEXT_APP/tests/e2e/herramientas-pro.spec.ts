@@ -71,7 +71,9 @@ test.describe("Herramientas profesionales", () => {
 
     test("JSON se puede probar con un ejemplo", async ({ page }) => {
         await page.goto("/herramientas/json");
-        await page.getByRole("button", { name: "Probar con un ejemplo" }).click();
+        // Abre con el ejemplo (mesa de dos lados, 28-11); «Volver al ejemplo» lo trae de vuelta tras borrar.
+        await page.getByRole("button", { name: "Borrar", exact: true }).click();
+        await page.getByRole("button", { name: "Volver al ejemplo" }).click();
         await expect(page.locator("#tools-content")).toContainText(`"herramientas": ${TOOL_COUNT}`);
     });
 

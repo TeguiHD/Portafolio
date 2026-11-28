@@ -12,8 +12,13 @@ import { analizarJsonEnWorker, cancelarAnalisisJson, UMBRAL_WORKER_JSON } from "
 import { useCopiar } from "@/lib/tools/copiar";
 import { descargarTexto } from "@/lib/tools/descargar";
 import { TOOL_COUNT } from "@/lib/tool-count";
+import { Accion, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
+import "@/components/tools/chile/chile.css";
 
-const ACCENT = "#10B981";
+
+/** Con lo que abre el formateador y a lo que vuelve «Volver al ejemplo». */
+const EJEMPLO_JSON = JSON.stringify({ sitio: "nicoholas.dev", herramientas: TOOL_COUNT, gratis: true, familias: ["imágenes", "generación", "conversión", "productividad", "seguridad", "redes", "chile"] });
 
 function plural(n: number, uno: string, varios: string): string {
     return `${n.toLocaleString("es-CL")} ${n === 1 ? uno : varios}`;
@@ -53,7 +58,8 @@ const TOKEN_COLORS: Record<string, string> = {
 
 export default function JsonFormatterPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("json");
-    const [input, setInput] = useState("");
+    // Abre con el ejemplo ya formateado: se ve qué hace sin tener un JSON a mano.
+    const [input, setInput] = useState(EJEMPLO_JSON);
     const [indentation, setIndentation] = useState(2);
     const [vista, setVista] = useState<"texto" | "arbol">("texto");
     const [feedback, setFeedback] = useState<string | null>(null);
@@ -89,7 +95,7 @@ export default function JsonFormatterPage() {
 
     // Un ejemplo real para ver qué hace sin tener un JSON a mano (los sitios grandes muestran un resultado antes de pedir nada).
     const cargarEjemplo = useCallback(() => {
-        setInput(JSON.stringify({ sitio: "nicoholas.dev", herramientas: TOOL_COUNT, gratis: true, familias: ["imágenes", "generación", "conversión", "productividad", "seguridad", "redes", "chile"] }));
+        setInput(EJEMPLO_JSON);
         setFeedback(null);
     }, []);
 
@@ -128,114 +134,86 @@ export default function JsonFormatterPage() {
         return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Formateador JSON"} />;
     }
 
+    const entrada = (
+        <>
+            <LadoCabecera titulo="Tu JSON">
+                <Accion icono={<Upload />} onClick={() => fileRef.current?.click()}>Abrir archivo</Accion>
+                <Accion icono={<X />} onClick={() => { setInput(""); setFeedback(null); }}>Borrar</Accion>
+                <Accion icono={<Braces />} onClick={cargarEjemplo}>Volver al ejemplo</Accion>
+            </LadoCabecera>
+            <input ref={fileRef} type="file" accept=".json,application/json,text/plain" aria-label="Archivo JSON" className="sr-only" tabIndex={-1} onChange={async event => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (!file) return;
+                if (file.size > MAX_JSON_CHARS) { setFeedback("El archivo supera el límite de 5 MB."); return; }
+                try { setInput(await file.text()); setFeedback(null); } catch { setFeedback("No se pudo leer el archivo JSON."); }
+            }} />
+            <textarea
+                id="json-input"
+                aria-label="Entrada JSON"
+                maxLength={MAX_JSON_CHARS}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder='{"ejemplo": "Pega tu JSON aquí"}'
+                className="md-texto"
+                spellCheck={false}
+            />
+            {feedback && <p role="alert" className="cl-estado cl-mal">{feedback}</p>}
+            {enElTope && <p role="alert" className="cl-estado cl-mal">La entrada llegó al límite de 5 MB: si pegaste algo más largo, quedó cortado. Para un JSON más grande no alcanza esta herramienta.</p>}
+        </>
+    );
+
+    const resultado = (
+        <>
+            <LadoCabecera titulo="Resultado">
+                <Accion icono={<AlignLeft />} onClick={handleFormat} disabled={!canExport}>Formatear</Accion>
+                <Accion icono={<Minimize2 />} onClick={handleMinify} disabled={!canExport}>Minificar</Accion>
+                <Accion icono={copiado === "resultado" ? <Check /> : <Copy />} onClick={() => { if (result) void copiar(result.formatted, "resultado"); }} disabled={!canExport}>{copiado === "resultado" ? "Copiado" : "Copiar"}</Accion>
+                <Accion icono={<Download />} principal onClick={download} disabled={!canExport}>Descargar .json</Accion>
+            </LadoCabecera>
+            <p role="status" className={`cl-estado ${errorJson ? "md-mal" : result ? "md-ok" : ""}`}>
+                {pending ? (enWorker ? "Analizando en segundo plano…" : "Actualizando…") : errorJson ? <><CircleAlert size={15} aria-hidden="true" /> Revisa el JSON</> : result ? <><CircleCheck size={15} aria-hidden="true" /> JSON válido</> : vacio ? "Pega un JSON o abre un archivo para empezar." : "Analizando…"}
+            </p>
+            <div className="md-pareja">
+                <Selector etiqueta="Sangría" valor={String(indentation)} alCambiar={(v) => setIndentation(Number(v))} opciones={[{ valor: "2", texto: "2 espacios" }, { valor: "4", texto: "4 espacios" }]} />
+                <Selector etiqueta="Vista" valor={vista} alCambiar={setVista} opciones={[{ valor: "texto", texto: "Texto" }, { valor: "arbol", texto: "Árbol" }]} />
+            </div>
+            {avisos.length > 0 && (
+                <ul aria-label="Avisos sobre el JSON" className="md-avisos">
+                    {avisos.map((linea) => <li key={linea}>{linea}</li>)}
+                </ul>
+            )}
+            {errorJson ? (
+                <div role="alert" className="cl-estado cl-mal">
+                    <p style={{ margin: 0 }}>{errorJson.message}</p>
+                    {errorJson.line !== undefined && <p style={{ margin: 0 }}>Línea {errorJson.line}, columna {errorJson.column}</p>}
+                </div>
+            ) : result && vista === "arbol" ? (
+                <div className="md-codigo"><ArbolJson data={result.data} /></div>
+            ) : result ? (
+                <pre role="region" aria-label="Resultado JSON" tabIndex={0} className="md-codigo">
+                    {result.tokens ? result.tokens.map((t, i) => (
+                        <span key={i} style={{ color: TOKEN_COLORS[t.type] }}>{t.text}</span>
+                    )) : result.formatted}
+                </pre>
+            ) : null}
+            <p className="cl-estado cl-mal" role="status">{fallo === "resultado" ? "No se pudo copiar. Selecciona el resultado y cópialo con Ctrl / ⌘ C." : ""}</p>
+            <Estado partes={[
+                dondeSeProcesa("json"),
+                stats ? plural(stats.keys, "clave", "claves") : null,
+                stats ? plural(stats.objects, "objeto", "objetos") : null,
+                stats ? plural(stats.arrays, "arreglo", "arreglos") : null,
+                stats ? `formateado: ${plural(stats.formattedChars, "carácter", "caracteres")}` : null,
+                stats ? `minificado: ${plural(stats.minifiedChars, "carácter", "caracteres")}` : null,
+            ]} />
+        </>
+    );
+
     return (
         <div className="tool-page">
             <main className="tool-main pt-20 pb-12 sm:pt-24 sm:pb-16">
-                <ToolPageHeader slug="json" />
-
-                <div className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-white/[0.08] bg-[#111923] p-2">
-                    <button type="button" onClick={handleFormat} disabled={!canExport} className="studio-button"><AlignLeft size={16} aria-hidden="true" />Formatear</button>
-                    <button type="button" onClick={handleMinify} disabled={!canExport} className="studio-button"><Minimize2 size={16} aria-hidden="true" />Minificar</button>
-                    <div role="group" aria-label="Indentación" className="flex items-center gap-1 border-l border-white/10 pl-2">
-                        {[2, 4].map(n => <button type="button" key={n} onClick={() => setIndentation(n)} aria-pressed={indentation === n} aria-label={`${n} espacios`} className="studio-segment font-mono">{n}</button>)}
-                    </div>
-                    <div className="ml-auto flex items-center gap-1">
-                        <button type="button" onClick={() => fileRef.current?.click()} aria-label="Abrir archivo JSON" title="Abrir archivo JSON" className="studio-icon-button"><Upload size={17} aria-hidden="true" /></button>
-                        <button type="button" onClick={() => { cargarEjemplo(); }} aria-label="Cargar ejemplo" title="Cargar ejemplo" className="studio-icon-button"><Braces size={17} aria-hidden="true" /></button>
-                        <button type="button" onClick={() => { if (result) void copiar(result.formatted, "resultado"); }} disabled={!canExport} aria-label={copiado === "resultado" ? "Resultado copiado" : "Copiar resultado"} title="Copiar resultado" className="studio-icon-button">{copiado === "resultado" ? <Check size={17} aria-hidden="true" className="text-teal-300" /> : <Copy size={17} aria-hidden="true" />}</button>
-                        <button type="button" onClick={download} disabled={!canExport} className="studio-button studio-button-primary"><Download size={16} aria-hidden="true" />JSON</button>
-                    </div>
-                    <input ref={fileRef} type="file" accept=".json,application/json,text/plain" aria-label="Archivo JSON" className="sr-only" tabIndex={-1} onChange={async event => {
-                        const file = event.target.files?.[0];
-                        event.target.value = "";
-                        if (!file) return;
-                        if (file.size > MAX_JSON_CHARS) { setFeedback("El archivo supera el límite de 5 MB."); return; }
-                        try { setInput(await file.text()); setFeedback(null); } catch { setFeedback("No se pudo leer el archivo JSON."); }
-                    }} />
-                </div>
-                {feedback && <p role="alert" className="mb-3 text-xs text-amber-200">{feedback}</p>}
-                {enElTope && <p role="alert" className="mb-3 text-xs text-amber-200">La entrada llegó al límite de 5 MB: si pegaste algo más largo, quedó cortado. Para un JSON más grande no alcanza esta herramienta.</p>}
-                {fallo === "resultado" && <p role="alert" className="mb-3 text-xs text-amber-200">No se pudo copiar. Selecciona el resultado y cópialo con Ctrl / ⌘ C.</p>}
-                <span role="status" className="sr-only">{copiado === "resultado" ? "Resultado copiado" : ""}</span>
-                {avisos.length > 0 && (
-                    <ul aria-label="Avisos sobre el JSON" className="mb-3 space-y-1 text-xs text-amber-200">
-                        {avisos.map((linea) => <li key={linea}>{linea}</li>)}
-                    </ul>
-                )}
-
-                {/* Editor Area */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-w-0">
-                    {/* Input */}
-                    <div className="studio-panel min-w-0 overflow-hidden">
-                        <div className="px-4 py-2 bg-white/5 border-b border-white/5 flex items-center justify-between">
-                            <label htmlFor="json-input" className="text-xs font-medium text-slate-300">Entrada</label><span className="ml-auto mr-3 font-mono text-[10px] text-slate-400">JSON</span>
-                            <button type="button" onClick={() => { setInput(""); setFeedback(null); }} aria-label="Limpiar entrada" title="Limpiar entrada" className="studio-icon-button"><X size={16} aria-hidden="true" /></button>
-                        </div>
-                        <textarea
-                            id="json-input"
-                            aria-label="Entrada JSON"
-                            maxLength={MAX_JSON_CHARS}
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            placeholder='{"ejemplo": "Pega tu JSON aquí"}'
-                            rows={18}
-                            className="w-full bg-transparent px-4 py-3 text-white font-mono text-sm outline-none resize-y min-h-[280px]"
-                            spellCheck={false}
-                        />
-                    </div>
-
-                    {/* Output */}
-                    <div className="studio-panel min-w-0 overflow-hidden">
-                        <div className="flex min-h-[61px] flex-wrap items-center gap-2 px-4 py-2 bg-white/5 border-b border-white/5">
-                            <span role="status" className="inline-flex items-center gap-2 text-xs" style={{ color: errorJson ? "#fda4af" : ACCENT }}>
-                                {pending ? (enWorker ? "Analizando en segundo plano…" : "Actualizando…") : errorJson ? <><CircleAlert size={14} aria-hidden="true" />Revisa el JSON</> : result ? <><CircleCheck size={14} aria-hidden="true" />JSON válido</> : "Resultado"}
-                            </span>
-                            <div role="group" aria-label="Vista del resultado" className="ml-auto flex items-center gap-1">
-                                <button type="button" onClick={() => setVista("texto")} aria-pressed={vista === "texto"} className="studio-segment">Texto</button>
-                                <button type="button" onClick={() => setVista("arbol")} aria-pressed={vista === "arbol"} className="studio-segment">Árbol</button>
-                            </div>
-                        </div>
-                        <div className="px-4 py-3 overflow-auto max-h-[500px]">
-                            {errorJson ? (
-                                <div role="alert" className="text-rose-300 text-sm space-y-2">
-                                    <p>{errorJson.message}</p>
-                                    {errorJson.line !== undefined && (
-                                        <p className="text-xs text-red-500">Línea {errorJson.line}, columna {errorJson.column}</p>
-                                    )}
-                                </div>
-                            ) : result && vista === "arbol" ? (
-                                <ArbolJson data={result.data} />
-                            ) : result ? (
-                                <pre role="region" aria-label="Resultado JSON" tabIndex={0} className="text-sm font-mono whitespace-pre-wrap break-words">
-                                    {result.tokens ? result.tokens.map((t, i) => (
-                                        <span key={i} style={{ color: TOKEN_COLORS[t.type] }}>{t.text}</span>
-                                    )) : result.formatted}
-                                </pre>
-                            ) : (
-                                <div>
-                                    <p className="text-slate-400 text-sm">{vacio ? "Pega un JSON o abre un archivo para empezar." : "Analizando…"}</p>
-                                    {vacio ? <button type="button" onClick={cargarEjemplo} className="studio-button mt-3">Probar con un ejemplo</button> : null}
-                                </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Stats */}
-                {stats && (
-                    <div className="mt-4 flex flex-wrap gap-3 justify-center text-xs text-slate-400">
-                        <span>{plural(stats.keys, "clave", "claves")}</span>
-                        <span aria-hidden="true">•</span>
-                        <span>{plural(stats.objects, "objeto", "objetos")}</span>
-                        <span aria-hidden="true">•</span>
-                        <span>{plural(stats.arrays, "arreglo", "arreglos")}</span>
-                        <span aria-hidden="true">•</span>
-                        <span>Formateado: {plural(stats.formattedChars, "carácter", "caracteres")}</span>
-                        <span aria-hidden="true">•</span>
-                        <span>Minificado: {plural(stats.minifiedChars, "carácter", "caracteres")}</span>
-                    </div>
-                )}
-
+                <ToolPageHeader slug="json" conDonde={false} />
+                <MesaDos etiqueta="Formateador JSON" entrada={entrada} resultado={resultado} />
             </main>
         </div>
     );
