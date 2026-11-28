@@ -429,4 +429,17 @@ test.describe("modo escritorio: detalles", () => {
         expect([p.desde, p.dura]).toEqual([0, 0.085]);
         expect([s.desde, s.dura]).toEqual([0.1, 0.07]);
     });
+    // Rediseño del 28-11: dentro del escritorio la herramienta se ve como un programa del PC (fuente del sistema, barra de
+    // comandos y barra de estado), sin el título ni las migas de la página.
+    test("el sueldo líquido dentro del escritorio tiene aspecto de PC", async ({ page }) => {
+        await entrar(page, "/escritorio?abrir=herramientas/sueldo-liquido");
+        const app = ventanaDe(page, "herramientas/sueldo-liquido");
+        await expect(app).toBeVisible();
+        const dentro = app.locator("iframe").contentFrame();
+        await expect(dentro.locator(".app-herramienta")).toHaveAttribute("data-aspecto", "pc");
+        await expect(dentro.locator(".md")).toBeVisible();
+        expect(await dentro.locator(".md").evaluate((e) => getComputedStyle(e).fontFamily)).toContain("Segoe UI Variable Text");
+        await expect(dentro.getByRole("heading", { level: 1 })).toBeHidden();
+        await expect(dentro.locator(".md-estado")).toBeVisible();
+    });
 });

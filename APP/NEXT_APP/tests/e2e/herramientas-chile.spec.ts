@@ -172,13 +172,13 @@ test.describe("en la página", () => {
     test("sueldo líquido: el caso verificado da lo mismo en la página, con la UTM del mes que muestra", async ({ page }) => {
         await page.goto("/herramientas/sueldo-liquido");
         await page.getByLabel(/Sueldo bruto mensual/).fill("1.500.000");
-        await page.getByLabel("AFP", { exact: true }).selectOption({ label: "Habitat · comisión 1,27 %" });
-        const nota = await page.locator(".cl-panel .cl-nota").first().innerText();
+        await page.getByLabel("AFP", { exact: true }).selectOption({ label: "Habitat, comisión 1,27 %" });
+        const nota = await page.locator(".md-estado").innerText();
         const utm = Number(nota.match(/UTM de [a-z]+ de \d{4} \(\$([\d.]+)\)/)![1]!.replace(/\./g, ""));
         const esperado = calcularSueldo({ bruto: 1500000, comisionAfp: 0.0127, salud: { tipo: "fonasa" }, contrato: "indefinido", noImponible: 0 }, { ...PARAMETROS_SUELDO, uf: 41384.81, utm });
         await expect(page.locator(".cl-fila.cl-total dd")).toContainText(`$${esperado.liquido.toLocaleString("es-CL")}`);
         // Al revés: pidiendo ese líquido, vuelve el mismo bruto.
-        await page.getByRole("button", { name: "Quiero un líquido de" }).click();
+        await page.getByRole("button", { name: "El líquido que quiero" }).click();
         await page.getByLabel(/Sueldo líquido que quieres/).fill(esperado.liquido.toLocaleString("es-CL"));
         await expect(page.locator(".cl-fila.cl-total dd")).toContainText("$1.500.000");
     });
@@ -233,5 +233,52 @@ test.describe("insertar en otro sitio", () => {
         expect((await request.get("/insertar/qr")).status()).toBe(404);
         const herramienta = await request.get("/herramientas/rut");
         expect(herramienta.headers()["content-security-policy"]).toMatch(/frame-ancestors '(none|self)'/); // 'self' solo en local
+    });
+});
+
+/**
+ * La mesa de dos lados (rediseño del 28-11, docs/superpowers/specs/2026-11-28-herramientas-mesa-design.md): lo que pones
+ * a un lado, lo que sale al otro, botones con nombre, ejemplo cargado y la barra de reparto del monto.
+ */
+test.describe("mesa: cabecera", () => {
+    test("el título va a la izquierda, alineado con la mesa", async ({ page }) => {
+        await page.goto("/herramientas/sueldo-liquido");
+        const h1 = page.getByRole("heading", { level: 1, name: "Calculadora de sueldo líquido" });
+        await expect(h1).toBeVisible();
+        const [cab, mesa] = await Promise.all([page.locator(".tool-page-heading").boundingBox(), page.locator("main .md").boundingBox()]);
+        expect(Math.abs(cab!.x - mesa!.x)).toBeLessThan(4);
+        const titulo = await page.locator(".tool-page-heading").evaluate((e) => getComputedStyle(e).textAlign);
+        expect(titulo).not.toBe("center");
+        await expect(page.locator(".md-estado")).toContainText("no sale de tu equipo");
+    });
+});
+
+test.describe("mesa: sueldo líquido", () => {
+    test("abre con el ejemplo y el líquido a la vista; la barra dice cuánto llega", async ({ page }) => {
+        await page.goto("/herramientas/sueldo-liquido");
+        const res = page.locator(".md-resultado");
+        await expect(res.locator(".md-grande")).toHaveText("$971.520");
+        await expect(page.getByRole("img", { name: /81 % .*líquido/ })).toBeVisible();
+        const tinta = await page.locator(".md-barra [data-principal]").evaluate((e) => getComputedStyle(e).color);
+        expect(tinta).toBe("rgb(4, 32, 28)");
+    });
+
+    test("sin monto no hay barra, y «Volver al ejemplo» lo devuelve", async ({ page }) => {
+        await page.goto("/herramientas/sueldo-liquido");
+        await expect(page.getByRole("img", { name: /líquido/ })).toBeVisible();
+        await page.getByLabel("Sueldo bruto mensual").fill("");
+        await expect(page.getByRole("img", { name: /líquido/ })).toHaveCount(0);
+        await page.getByRole("button", { name: "Volver al ejemplo" }).click();
+        await expect(page.getByLabel("Sueldo bruto mensual")).toHaveValue("1.200.000");
+        await expect(page.getByRole("img", { name: /líquido/ })).toBeVisible();
+    });
+
+    test("en el celular el líquido está antes que los campos", async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+        const page = await ctx.newPage();
+        await page.goto("/herramientas/sueldo-liquido");
+        const [r, c] = await Promise.all([page.locator(".md-resultado").boundingBox(), page.getByLabel("Sueldo bruto mensual").boundingBox()]);
+        expect(r!.y).toBeLessThan(c!.y);
+        await ctx.close();
     });
 });
