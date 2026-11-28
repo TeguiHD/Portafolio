@@ -460,4 +460,11 @@ test.describe("modo escritorio: detalles", () => {
         const anchos = await dentro.locator(".md-estado > span").evaluateAll((s) => s.map((e) => e.getBoundingClientRect().width));
         for (const a of anchos) expect(a).toBeGreaterThan(30);
     });
+    test("JSON dentro del escritorio: mesa con la fuente del sistema y el código monoespaciado", async ({ page }) => {
+        await entrar(page, "/escritorio?abrir=herramientas/json");
+        const dentro = ventanaDe(page, "herramientas/json").locator("iframe").contentFrame();
+        await expect(dentro.locator(".md-codigo")).toBeVisible();
+        expect(await dentro.locator(".md").evaluate((e) => getComputedStyle(e).fontFamily)).toContain("Segoe UI Variable Text");
+        expect((await dentro.locator(".md-codigo").evaluate((e) => getComputedStyle(e).fontFamily)).toLowerCase()).toContain("mono");
+    });
 });
