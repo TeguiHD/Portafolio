@@ -32,6 +32,9 @@ test("regex: grupos con nombre, reemplazo y coincidencias vacías sin colgarse",
 test("jwt: verifica la firma HS256 con el secreto correcto y la rechaza con otro", async ({ page }) => {
     await page.goto("/herramientas/jwt");
     const token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
+    // Abre con un token de ejemplo (28-11): se borra primero, lo que además espera a que la página responda.
+    await page.getByRole("button", { name: "Borrar", exact: true }).click();
+    await expect(page.getByLabel(/Pega tu token JWT/)).toHaveValue("");
     await page.getByLabel(/Pega tu token JWT/).fill(token);
     await page.getByLabel("Secreto compartido").fill("your-256-bit-secret");
     await page.getByRole("button", { name: "Verificar firma" }).click();
