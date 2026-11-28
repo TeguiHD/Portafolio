@@ -6,12 +6,14 @@
   --pc-capa: color-mix(in srgb, var(--txt) 3%, transparent);
   --pc-pasar: color-mix(in srgb, var(--txt) 8%, transparent);
   --pc-barra: color-mix(in srgb, var(--txt) 2%, var(--app-fondo));
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
 }
+/* La fuente del sistema solo en la mesa nueva: las apps que aún no la usan siguen enteras con la del sitio, sin mezclar. */
+[data-aspecto="pc"] .md { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif; }
+[data-aspecto="pc"] .md :is(h2, h3) { font-family: inherit; }
 [data-aspecto="pc"] .tool-main:has(.md) { padding: 0; }
 [data-aspecto="pc"] .cl-insertar { display: none; }
 
-[data-aspecto="pc"] .md { min-height: 100svh; padding-bottom: 30px; border: 0; font-family: inherit; }
+[data-aspecto="pc"] .md { min-height: 100svh; padding-bottom: 30px; border: 0; }
 [data-aspecto="pc"] .md-lado { gap: 16px; padding: 0 20px 20px; }
 [data-aspecto="pc"] .md-entrada { background: var(--pc-capa); }
 @media (min-width: 900px) {
@@ -58,6 +60,6 @@
 /* Barra de estado pegada al borde de abajo de la ventana. */
 [data-aspecto="pc"] .md-estado { position: fixed; inset: auto 0 0; z-index: 5; flex-direction: row; gap: 0; flex-wrap: nowrap; align-items: center; height: 30px; padding: 0 14px;
   border-top: 1px solid var(--linea); background: var(--pc-barra); font-size: 12.5px; overflow: hidden; white-space: nowrap; }
-[data-aspecto="pc"] .md-estado > span { flex: none; padding: 0 12px; border-left: 1px solid var(--linea-2); }
+/* Todos los datos ceden ancho por igual y se cortan con «…» (el texto entero queda en el título); los avisos no van aquí. */
+[data-aspecto="pc"] .md-estado > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 0 12px; border-left: 1px solid var(--linea-2); }
 [data-aspecto="pc"] .md-estado > span:first-child { padding-left: 0; border-left: 0; }
-[data-aspecto="pc"] .md-estado > span:last-child { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }

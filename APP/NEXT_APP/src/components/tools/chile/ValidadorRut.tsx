@@ -87,7 +87,8 @@ export function ValidadorRut() {
                 </div>
                 {prueba.length ? <ul className="cl-lista" aria-label="RUT de prueba">{prueba.map((r) => <li key={r}><span>{r}</span><span>de prueba</span></li>)}</ul> : null}
             </section>
-            <Estado partes={[dondeSeProcesa(SLUG), fallo ? <span role="status">No se pudo copiar: selecciona el texto y cópialo a mano.</span> : null]} />
+            <p className="cl-estado cl-mal" role="status">{fallo ? "No se pudo copiar: selecciona el texto y cópialo a mano." : ""}</p>
+            <Estado partes={[dondeSeProcesa(SLUG)]} />
         </>
     );
 

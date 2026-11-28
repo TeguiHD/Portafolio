@@ -344,3 +344,24 @@ test.describe("mesa: bordes", () => {
         await expect(page.getByRole("img", { name: /líquido/ })).toBeVisible();
     });
 });
+
+/** Lo que encontró la revisión de la rama (28-11): cada arreglo con su prueba. */
+test.describe("mesa: revisión", () => {
+    test("incrustada, en el alto sugerido del iframe, el campo para escribir se ve sin bajar", async ({ browser }) => {
+        for (const [slug, alto, etiqueta] of [["sueldo-liquido", 900, /Sueldo bruto mensual/], ["impuestos", 620, /Monto neto/], ["boleta-honorarios", 560, /Monto bruto de la boleta/], ["uf-utm", 600, /^Monto$/]] as const) {
+            const ctx = await browser.newContext({ viewport: { width: 640, height: alto } });
+            const page = await ctx.newPage();
+            await page.goto(`/insertar/${slug}`);
+            const campo = (await page.getByLabel(etiqueta).first().boundingBox())!;
+            expect(campo.y + campo.height, slug).toBeLessThanOrEqual(alto);
+            await ctx.close();
+        }
+    });
+    test("el lado del resultado no es una región viva entera: solo un resumen corto se anuncia", async ({ page }) => {
+        for (const slug of ["sueldo-liquido", "boleta-honorarios", "impuestos", "uf-utm", "rut"]) {
+            await page.goto(`/herramientas/${slug}`);
+            await expect(page.locator(".md-resultado"), slug).not.toHaveAttribute("aria-live", /.+/);
+            expect(await page.locator(".md-resultado [aria-live], .md-resultado [role=status]").count(), slug).toBeGreaterThan(0);
+        }
+    });
+});

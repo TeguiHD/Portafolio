@@ -76,6 +76,7 @@ export function ConversorIndicadores() {
                 <p className="cl-estado cl-mal" role="status">{monto !== null ? "No es un monto. Escribe, por ejemplo, 1.250.000 o 3,5." : "Escribe un monto para convertir."}</p>
             ) : (
                 <>
+                    {principal ? <p className="sr-solo" aria-live="polite">{`${formatear(principal, enPesos / valores[principal]!)}.`}</p> : null}
                     {principal ? (
                         <div className="md-cifra">
                             <p className="md-rotulo">{textoDeNumero(monto, { decimales: 2 })} {desde === "UF" || desde === "UTM" ? desde : NOMBRES[desde].toLowerCase()} en {NOMBRES[principal].toLowerCase()}</p>
@@ -95,6 +96,7 @@ export function ConversorIndicadores() {
                     </dl>
                 </>
             )}
+            <p className="cl-estado cl-mal" role="status">{fallo ? "No se pudo copiar: selecciona la cifra y cópiala a mano." : ""}</p>
             {ind ? (
                 <dl className="cl-indicadores" aria-label="Valores de hoy">
                     <div><dt>UF del {fechaCL(ind.uf.fecha)}</dt><dd>{pesos(ind.uf.valor, 2)}</dd></div>
@@ -107,7 +109,6 @@ export function ConversorIndicadores() {
                 dondeSeProcesa(SLUG),
                 ind ? `Fuente: ${ind.fuente}` : null,
                 "La UF cambia cada día, la UTM cada mes y el dólar observado cada día hábil",
-                fallo ? <span role="status">No se pudo copiar: selecciona la cifra y cópiala a mano.</span> : null,
             ]} />
         </>
     );

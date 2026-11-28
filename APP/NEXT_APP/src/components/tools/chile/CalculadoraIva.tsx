@@ -238,11 +238,11 @@ export function CalculadoraIva() {
                     </dl>
                     <p className="sr-solo" aria-live="polite">{`Neto $ ${fmt(results.net)}, ${nombreImpuesto} $ ${fmt(results.tax)}, total $ ${fmt(results.gross)}.`}</p>
                 </>
-            ) : <p className="cl-estado" role="status">Escribe un monto para calcular.</p>}
+            ) : <p className="cl-estado" role="status">{avisoMonto ? "" : "Escribe un monto para calcular."}</p>}
+            <p className="cl-estado" role="status">{copiado ? "Copiado." : fallo ? "No se pudo copiar. Selecciona la cifra y cópiala a mano." : ""}</p>
             <Estado partes={[
                 dondeSeProcesa("impuestos"),
                 decimales === 0 ? "Al peso, como en la boleta: neto + IVA da siempre el total" : null,
-                copiado ? <span role="status">Copiado.</span> : fallo ? <span role="status">No se pudo copiar. Selecciona la cifra y cópiala a mano.</span> : null,
             ]} />
         </>
     );
