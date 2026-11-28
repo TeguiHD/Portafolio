@@ -282,3 +282,25 @@ test.describe("mesa: sueldo líquido", () => {
         await ctx.close();
     });
 });
+
+test.describe("mesa: honorarios e IVA", () => {
+    test("honorarios abre con $500.000 y la barra muestra la retención", async ({ page }) => {
+        await page.goto("/herramientas/boleta-honorarios");
+        await expect(page.locator(".md-resultado")).toBeVisible();
+        await expect(page.getByRole("img", { name: /retención/i })).toBeVisible();
+        await page.getByLabel(/Monto bruto de la boleta/).fill("1");
+        await page.getByRole("button", { name: "Volver al ejemplo" }).click();
+        await expect(page.getByLabel(/Monto bruto de la boleta/)).toHaveValue("500.000");
+    });
+    test("IVA abre con $10.000, muestra neto e IVA en la barra y vuelve al ejemplo", async ({ page }) => {
+        await page.goto("/herramientas/impuestos");
+        await expect(page.locator(".md-resultado")).toBeVisible();
+        await expect(page.getByRole("img", { name: /IVA/ })).toBeVisible();
+        await expect(page.locator("main [class*='bg-white/']")).toHaveCount(0);
+        await page.getByRole("button", { name: "Quitar IVA" }).click();
+        await page.getByLabel(/Monto/).first().fill("47");
+        await page.getByRole("button", { name: "Volver al ejemplo" }).click();
+        await expect(page.getByRole("button", { name: "Agregar IVA" })).toHaveAttribute("aria-pressed", "true");
+        await expect(page.getByLabel(/Monto/).first()).toHaveValue("10.000");
+    });
+});

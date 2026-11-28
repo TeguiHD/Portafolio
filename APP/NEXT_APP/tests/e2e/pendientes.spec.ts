@@ -127,9 +127,10 @@ test.describe("en la página", () => {
         await copiar.click();
         await expect(copiar.locator("path[d='M5 13l4 4L19 7']")).toBeVisible(); // el visto de «copiado»
         expect(neon(await copiar.evaluate(EN_RGB))).toBe(false);
-        const iconos = await page.locator("#tools-content h3 svg").evaluateAll((s, f) => s.map((e) => new Function(`return (${f})`)()(e)), EN_RGB.toString());
-        expect(iconos.length).toBeGreaterThan(0);
-        for (const c of iconos) expect(neon(c), c).toBe(false);
+        // Las tarjetas «Agregar/Quitar IVA» con íconos se fueron con la mesa de dos lados (28-11): se revisan los botones.
+        const botones = await page.locator("#tools-content [role=group] button").evaluateAll((s, f) => s.map((e) => new Function(`return (${f})`)()(e)), EN_RGB.toString());
+        expect(botones.length).toBeGreaterThan(0);
+        for (const c of botones) expect(neon(c), c).toBe(false);
     });
 
     test("regex: el campo dice que una expresión que se cuelga se detiene sola (ReDoS)", async ({ page }) => {

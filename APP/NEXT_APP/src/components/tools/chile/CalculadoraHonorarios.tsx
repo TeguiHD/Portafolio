@@ -6,20 +6,26 @@ import { RETENCION_HONORARIOS, FUENTE_RETENCION } from "@/lib/chile/parametros";
 import { pesos } from "@/lib/chile/indicadores";
 import { CampoNumero } from "@/components/ui/CampoNumero";
 import { IconoCopiar, useCopiarHerramienta } from "./comunes";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { BarraReparto } from "@/components/tools/mesa/BarraReparto";
+import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import "./chile.css";
 
 type Sentido = "bruto" | "liquido";
 const SLUG = "boleta-honorarios";
 const ANIOS = Object.keys(RETENCION_HONORARIOS).map(Number).sort((a, b) => a - b);
 
+/** El monto con que abre y al que vuelve «Volver al ejemplo». */
+const EJEMPLO_MONTO = 500000;
 const tasaTexto = (t: number) => `${(t * 100).toLocaleString("es-CL", { maximumFractionDigits: 2 })} %`;
 
 /** Boleta de honorarios: del bruto al líquido o del líquido que quieres recibir al bruto que debes cobrar. */
 export function CalculadoraHonorarios() {
     const anioActual = new Date().getFullYear();
-    const [anio, setAnio] = useState(ANIOS.includes(anioActual) ? anioActual : ANIOS[ANIOS.length - 1]!);
+    const anioDeFabrica = ANIOS.includes(anioActual) ? anioActual : ANIOS[ANIOS.length - 1]!;
+    const [anio, setAnio] = useState(anioDeFabrica);
     const [sentido, setSentido] = useState<Sentido>("bruto");
-    const [monto, setMonto] = useState<number | null>(500000);
+    const [monto, setMonto] = useState<number | null>(EJEMPLO_MONTO);
     const { copiado, fallo, copiar } = useCopiarHerramienta(SLUG);
     const tasa = RETENCION_HONORARIOS[anio]!;
     const n = monto;
@@ -31,38 +37,54 @@ export function CalculadoraHonorarios() {
             <dd>{pesos(valor)}<button type="button" className="cl-copiar" aria-label={`Copiar ${rotulo.toLowerCase()}`} onClick={() => void copiar(String(valor), clave)}><IconoCopiar hecho={copiado === clave} /></button></dd>
         </div>
     );
+    const volverAlEjemplo = () => { setSentido("bruto"); setMonto(EJEMPLO_MONTO); setAnio(anioDeFabrica); };
 
-    return (
-        <div className="cl cl-dos">
-            <div className="cl-panel">
-                <div className="cl-segmento" role="group" aria-label="Qué monto tienes">
-                    <button type="button" aria-pressed={sentido === "bruto"} onClick={() => setSentido("bruto")}>Tengo el bruto</button>
-                    <button type="button" aria-pressed={sentido === "liquido"} onClick={() => setSentido("liquido")}>Quiero recibir</button>
+    const entrada = (
+        <>
+            <LadoCabecera titulo="Tu boleta"><Accion onClick={volverAlEjemplo}>Volver al ejemplo</Accion></LadoCabecera>
+            <Selector etiqueta="Calculo desde" valor={sentido} alCambiar={setSentido}
+                opciones={[{ valor: "bruto", texto: "Tengo el bruto" }, { valor: "liquido", texto: "Quiero recibir" }]} />
+            <Campo htmlFor="hon-monto" etiqueta={sentido === "bruto" ? "Monto bruto de la boleta" : "Monto líquido que quieres recibir"}>
+                <div className="cl-prefijo"><span aria-hidden="true">$</span>
+                    <CampoNumero id="hon-monto" className="cl-entrada" valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} />
                 </div>
-                <div>
-                    <label className="cl-etiqueta" htmlFor="hon-monto">{sentido === "bruto" ? "Monto bruto de la boleta" : "Monto líquido que quieres recibir"}</label>
-                    <div className="cl-prefijo"><span aria-hidden="true">$</span>
-                        <CampoNumero id="hon-monto" className="cl-entrada" valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} />
+            </Campo>
+            <Campo htmlFor="hon-anio" etiqueta="Año de la boleta">
+                <select id="hon-anio" className="cl-entrada" value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
+                    {ANIOS.map((a) => <option key={a} value={a}>{a}, retención {tasaTexto(RETENCION_HONORARIOS[a]!)}</option>)}
+                </select>
+            </Campo>
+            <p className="cl-nota">Si la boleta va a una empresa, ella retiene ese monto y lo paga al SII; si va a una persona, la pagas tú. En la Operación Renta de abril la retención se usa para tus cotizaciones de salud y pensión y para tu impuesto.</p>
+        </>
+    );
+
+    const resultado = (
+        <>
+            <LadoCabecera titulo="Resultado" />
+            {r ? (
+                <>
+                    <div className="md-cifra">
+                        <p className="md-rotulo">{sentido === "bruto" ? "Líquido que recibes" : "Bruto que debes cobrar"}</p>
+                        <p className="md-grande">{pesos(sentido === "bruto" ? r.liquido : r.bruto)}</p>
                     </div>
-                </div>
-                <div>
-                    <label className="cl-etiqueta" htmlFor="hon-anio">Año de la boleta</label>
-                    <select id="hon-anio" className="cl-entrada" value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
-                        {ANIOS.map((a) => <option key={a} value={a}>{a} · retención {tasaTexto(RETENCION_HONORARIOS[a]!)}</option>)}
-                    </select>
-                </div>
-            </div>
-            <div className="cl-panel" aria-live="polite">
-                {r ? (
+                    <BarraReparto total={r.bruto} principal="liquido" partes={[
+                        { clave: "liquido", nombre: "líquido", valor: r.liquido },
+                        { clave: "retencion", nombre: "retención", valor: r.retencion },
+                    ]} />
                     <dl className="cl-filas">
                         {fila("bruto", "Bruto de la boleta", r.bruto, sentido === "liquido" ? " cl-total" : "")}
                         {fila("retencion", `Retención (${tasaTexto(tasa)})`, r.retencion, " cl-resta")}
                         {fila("liquido", "Líquido que recibes", r.liquido, sentido === "bruto" ? " cl-total" : "")}
                     </dl>
-                ) : <p className="cl-estado cl-mal" role="status">{monto !== null ? "Escribe un monto en pesos, por ejemplo 500.000." : ""}</p>}
-                <p className="cl-nota">Si la boleta va a una empresa, ella retiene ese monto y lo paga al SII; si va a una persona, la pagas tú. En la Operación Renta de abril la retención se usa para tus cotizaciones de salud y pensión y para tu impuesto. Fuente: {FUENTE_RETENCION}.</p>
-                <p className="cl-nota" role="status">{fallo ? "No se pudo copiar: selecciona la cifra y cópiala a mano." : ""}</p>
-            </div>
-        </div>
+                </>
+            ) : <p className="cl-estado cl-mal" role="status">{monto !== null ? "Escribe un monto en pesos, por ejemplo 500.000." : "Escribe un monto para calcular."}</p>}
+            <Estado partes={[
+                dondeSeProcesa(SLUG),
+                `Fuente: ${FUENTE_RETENCION}`,
+                fallo ? <span role="status">No se pudo copiar: selecciona la cifra y cópiala a mano.</span> : null,
+            ]} />
+        </>
     );
+
+    return <MesaDos etiqueta="Calculadora de boleta de honorarios" entrada={entrada} resultado={resultado} resultadoPrimero />;
 }
