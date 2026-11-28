@@ -38,6 +38,21 @@
 .md-selector button:hover { color: var(--txt); }
 .md-selector button[aria-pressed="true"] { color: var(--txt); background: color-mix(in srgb, var(--acento) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 45%, transparent); }
 .md-selector button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+/* Herramientas de texto: el área donde se pega y el bloque donde sale el código. */
+.md-texto { box-sizing: border-box; width: 100%; min-height: 16lh; padding: 12px 14px; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--fondo-2);
+  color: var(--txt); font: 14.5px/1.6 var(--mono, ui-monospace, "JetBrains Mono", monospace); resize: vertical; }
+.md-texto:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.md-texto[readonly] { background: transparent; }
+.md-codigo { margin: 0; max-height: 60vh; overflow: auto; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 10px;
+  font: 14.5px/1.6 var(--mono, ui-monospace, "JetBrains Mono", monospace); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--txt); }
+.md-codigo:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.md-avisos { display: grid; gap: 6px; margin: 0; padding-left: 1.1em; font-size: 14px; line-height: 1.45; color: var(--txt); }
+.md-avisos li::marker { color: var(--acento); }
+.md p.cl-estado:has(> svg) { display: flex; align-items: center; gap: 6px; }
+.md-ok { color: var(--sube); }
+.md-mal { color: var(--error); }
+.md-fila-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+
 /* Un aviso vacío (copiar, fuente caída) no ocupa lugar, pero sigue en la página para anunciarse cuando aparezca. */
 .md-lado > .cl-estado:empty { position: absolute; }
 .md-pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 18px; }
