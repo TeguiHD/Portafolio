@@ -256,6 +256,11 @@ test.describe("escritorio: sonido", () => {
         expect(interpretarPreferencias("{roto", true).activo).toBe(false);
         expect(interpretarPreferencias(null, false).activo).toBe(true);
     });
+
+    // bait.cl toca su clic sin volumen general (directo a la salida): para que suene igual, de fábrica el volumen es 100 %.
+    test("de fábrica el volumen es el completo, como el clic de bait.cl", () => {
+        expect(interpretarPreferencias(null, false).volumen).toBe(1);
+    });
 });
 
 /** Los fondos son imágenes propias generadas por scripts/escritorio/fondos (no se descargan de ningún lado). */
