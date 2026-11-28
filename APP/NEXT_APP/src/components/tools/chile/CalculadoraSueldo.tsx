@@ -8,10 +8,15 @@ import { useIndicadores } from "./IndicadoresContext";
 import { CampoNumero } from "@/components/ui/CampoNumero";
 import { textoDeNumero } from "@/lib/tools/numeros";
 import { IconoCopiar, useCopiarHerramienta } from "./comunes";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { BarraReparto } from "@/components/tools/mesa/BarraReparto";
+import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import "./chile.css";
 
 type Sentido = "bruto" | "liquido";
 const SLUG = "sueldo-liquido";
+/** Con lo que abre la calculadora y a lo que vuelve «Volver al ejemplo». */
+const EJEMPLO = { sentido: "bruto" as Sentido, monto: 1200000 as number | null, afp: AFPS[0]!.nombre, salud: "fonasa" as "fonasa" | "isapre", plan: 3.5 as number | null, contrato: "indefinido" as DatosSueldo["contrato"], noImp: null as number | null };
 const porcentaje = (t: number) => `${(t * 100).toLocaleString("es-CL", { maximumFractionDigits: 2 })} %`;
 
 /**
@@ -24,13 +29,13 @@ export function CalculadoraSueldo() {
     const ufTopes = ind?.ufFinDeMes ?? uf;
     const p = useMemo(() => ({ ...PARAMETROS_SUELDO, uf: uf.valor, ufTopes: ufTopes.valor, utm: utm.valor }), [uf.valor, ufTopes.valor, utm.valor]);
 
-    const [sentido, setSentido] = useState<Sentido>("bruto");
-    const [monto, setMonto] = useState<number | null>(1200000);
-    const [afp, setAfp] = useState(AFPS[0]!.nombre);
-    const [salud, setSalud] = useState<"fonasa" | "isapre">("fonasa");
-    const [plan, setPlan] = useState<number | null>(3.5);
-    const [contrato, setContrato] = useState<DatosSueldo["contrato"]>("indefinido");
-    const [noImp, setNoImp] = useState<number | null>(null);
+    const [sentido, setSentido] = useState<Sentido>(EJEMPLO.sentido);
+    const [monto, setMonto] = useState<number | null>(EJEMPLO.monto);
+    const [afp, setAfp] = useState(EJEMPLO.afp);
+    const [salud, setSalud] = useState<"fonasa" | "isapre">(EJEMPLO.salud);
+    const [plan, setPlan] = useState<number | null>(EJEMPLO.plan);
+    const [contrato, setContrato] = useState<DatosSueldo["contrato"]>(EJEMPLO.contrato);
+    const [noImp, setNoImp] = useState<number | null>(EJEMPLO.noImp);
     const { copiado, fallo, copiar } = useCopiarHerramienta(SLUG);
 
     const comision = AFPS.find((a) => a.nombre === afp)!.comision;
@@ -49,56 +54,66 @@ export function CalculadoraSueldo() {
                 <button type="button" className="cl-copiar" aria-label={`Copiar ${rotulo.toLowerCase()}`} onClick={() => void copiar(String(valor), clave)}><IconoCopiar hecho={copiado === clave} /></button></dd>
         </div>
     );
+    const volverAlEjemplo = () => {
+        setSentido(EJEMPLO.sentido); setMonto(EJEMPLO.monto); setAfp(EJEMPLO.afp); setSalud(EJEMPLO.salud);
+        setPlan(EJEMPLO.plan); setContrato(EJEMPLO.contrato); setNoImp(EJEMPLO.noImp);
+    };
+    const detalle = r ? [
+        `Sueldo bruto: ${pesos(r.bruto)}`, `AFP ${afp}: −${pesos(r.afp)}`, `Salud: −${pesos(r.salud)}`, `Seguro de cesantía: −${pesos(r.cesantia)}`,
+        `Impuesto único: −${pesos(r.impuesto)}`, ...(r.noImponible ? [`Colación y movilización: ${pesos(r.noImponible)}`] : []), `Sueldo líquido: ${pesos(r.liquido)}`,
+    ].join("\n") : "";
 
-    return (
-        <div className="cl cl-dos">
-            <div className="cl-panel">
-                <div className="cl-segmento" role="group" aria-label="Qué monto tienes">
-                    <button type="button" aria-pressed={sentido === "bruto"} onClick={() => setSentido("bruto")}>Tengo el bruto</button>
-                    <button type="button" aria-pressed={sentido === "liquido"} onClick={() => setSentido("liquido")}>Quiero un líquido de</button>
+    const entrada = (
+        <>
+            <LadoCabecera titulo="Tus datos"><Accion onClick={volverAlEjemplo}>Volver al ejemplo</Accion></LadoCabecera>
+            <Selector etiqueta="Calculo desde" valor={sentido} alCambiar={setSentido}
+                opciones={[{ valor: "bruto", texto: "El sueldo bruto" }, { valor: "liquido", texto: "El líquido que quiero" }]} />
+            <Campo htmlFor="sl-monto" etiqueta={sentido === "bruto" ? "Sueldo bruto mensual" : "Sueldo líquido que quieres"} ayuda="imponible, sin colación ni movilización">
+                <div className="cl-prefijo"><span aria-hidden="true">$</span>
+                    <CampoNumero id="sl-monto" className="cl-entrada" valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} />
                 </div>
-                <div>
-                    <label className="cl-etiqueta" htmlFor="sl-monto">{sentido === "bruto" ? "Sueldo bruto mensual" : "Sueldo líquido que quieres"} <small>imponible, sin colación ni movilización</small></label>
-                    <div className="cl-prefijo"><span aria-hidden="true">$</span>
-                        <CampoNumero id="sl-monto" className="cl-entrada" valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} />
-                    </div>
-                </div>
-                <div>
-                    <label className="cl-etiqueta" htmlFor="sl-afp">AFP</label>
+            </Campo>
+            <div className="md-pareja">
+                <Campo htmlFor="sl-afp" etiqueta="AFP">
                     <select id="sl-afp" className="cl-entrada" value={afp} onChange={(e) => setAfp(e.target.value)}>
-                        {AFPS.map((a) => <option key={a.nombre} value={a.nombre}>{a.nombre} · comisión {porcentaje(a.comision)}</option>)}
+                        {AFPS.map((a) => <option key={a.nombre} value={a.nombre}>{a.nombre}, comisión {porcentaje(a.comision)}</option>)}
                     </select>
-                </div>
-                <div>
-                    <p className="cl-etiqueta" id="sl-salud">Salud</p>
-                    <div className="cl-segmento" role="group" aria-labelledby="sl-salud">
-                        <button type="button" aria-pressed={salud === "fonasa"} onClick={() => setSalud("fonasa")}>Fonasa (7 %)</button>
-                        <button type="button" aria-pressed={salud === "isapre"} onClick={() => setSalud("isapre")}>Isapre</button>
-                    </div>
-                </div>
-                {salud === "isapre" ? (
-                    <div>
-                        <label className="cl-etiqueta" htmlFor="sl-plan">Precio de tu plan <small>en UF al mes, sale en tu contrato</small></label>
-                        <CampoNumero id="sl-plan" className="cl-entrada cl-chica" decimales={2} valor={plan} alCambiar={setPlan} />
-                    </div>
-                ) : null}
-                <div>
-                    <p className="cl-etiqueta" id="sl-contrato">Contrato</p>
-                    <div className="cl-segmento" role="group" aria-labelledby="sl-contrato">
-                        <button type="button" aria-pressed={contrato === "indefinido"} onClick={() => setContrato("indefinido")}>Indefinido</button>
-                        <button type="button" aria-pressed={contrato === "plazo"} onClick={() => setContrato("plazo")}>Plazo fijo u obra</button>
-                    </div>
-                </div>
-                <div>
-                    <label className="cl-etiqueta" htmlFor="sl-noimp">Colación y movilización <small>opcional, no imponible</small></label>
+                </Campo>
+                <Selector etiqueta="Salud" valor={salud} alCambiar={setSalud} opciones={[{ valor: "fonasa", texto: "Fonasa (7 %)" }, { valor: "isapre", texto: "Isapre" }]} />
+            </div>
+            {salud === "isapre" ? (
+                <Campo htmlFor="sl-plan" etiqueta="Precio de tu plan" ayuda="en UF al mes, sale en tu contrato">
+                    <CampoNumero id="sl-plan" className="cl-entrada cl-chica" decimales={2} valor={plan} alCambiar={setPlan} />
+                </Campo>
+            ) : null}
+            <div className="md-pareja">
+                <Selector etiqueta="Contrato" valor={contrato} alCambiar={setContrato} opciones={[{ valor: "indefinido", texto: "Indefinido" }, { valor: "plazo", texto: "Plazo fijo u obra" }]} />
+                <Campo htmlFor="sl-noimp" etiqueta="Colación y movilización" ayuda="opcional">
                     <div className="cl-prefijo"><span aria-hidden="true">$</span>
                         <CampoNumero id="sl-noimp" className="cl-entrada cl-chica" valor={noImp} alCambiar={setNoImp} placeholder="0" />
                     </div>
-                </div>
+                </Campo>
             </div>
+        </>
+    );
 
-            <div className="cl-panel" aria-live="polite">
-                {r ? (
+    const resultado = (
+        <>
+            <LadoCabecera titulo="Resultado"><Accion disabled={!r} onClick={() => void copiar(detalle, "detalle")}>{copiado === "detalle" ? "Copiado" : "Copiar detalle"}</Accion></LadoCabecera>
+            {r ? (
+                <>
+                    <div className="md-cifra">
+                        <p className="md-rotulo">{sentido === "bruto" ? "Sueldo líquido" : "Sueldo bruto que necesitas"}</p>
+                        <p className="md-grande">{pesos(sentido === "bruto" ? r.liquido : r.bruto)}</p>
+                        <p className="md-ayuda">Un mes normal, sin gratificación, horas extra, APV ni otros descuentos de tu contrato.</p>
+                    </div>
+                    <BarraReparto total={r.bruto + r.noImponible} principal="liquido" partes={[
+                        { clave: "liquido", nombre: "líquido", valor: r.liquido },
+                        { clave: "afp", nombre: "AFP", valor: r.afp },
+                        { clave: "salud", nombre: "salud", valor: r.salud },
+                        { clave: "cesantia", nombre: "cesantía", valor: r.cesantia },
+                        { clave: "impuesto", nombre: "impuesto", valor: r.impuesto },
+                    ]} />
                     <dl className="cl-filas">
                         {fila("bruto", "Sueldo bruto", r.bruto, sentido === "liquido" ? "cl-total" : "")}
                         {fila("afp", `AFP ${afp}`, r.afp, "cl-resta", `${porcentaje(p.cotizacionAfp)} + comisión ${porcentaje(comision)}${r.imponible < r.bruto ? " sobre el tope imponible" : ""}`)}
@@ -108,13 +123,18 @@ export function CalculadoraSueldo() {
                         {r.noImponible ? fila("noimp", "Colación y movilización", r.noImponible) : null}
                         {fila("liquido", "Sueldo líquido", r.liquido, sentido === "bruto" ? "cl-total" : "")}
                     </dl>
-                ) : <p className="cl-estado cl-mal" role="status">{monto !== null ? "Escribe un monto en pesos, por ejemplo 1.200.000." : ""}</p>}
-                <p className="cl-nota">
-                    Un mes normal, sin gratificación, horas extra, APV ni otros descuentos de tu contrato. UTM de {mesCL(utm.fecha)} ({pesos(utm.valor)}); topes imponibles con la UF del {fechaCL(ufTopes.fecha)} ({pesos(ufTopes.valor, 2)}){salud === "isapre" ? ` y el plan con la del ${fechaCL(uf.fecha)}` : ""}{ind ? "" : ", valores de referencia porque la fuente del día no respondió"}.
-                    Parámetros vigentes desde {FUENTES_SUELDO.vigencia}: {FUENTES_SUELDO.texto}.
-                </p>
-                <p className="cl-nota" role="status">{fallo ? "No se pudo copiar: selecciona la cifra y cópiala a mano." : ""}</p>
-            </div>
-        </div>
+                </>
+            ) : <p className="cl-estado cl-mal" role="status">{monto !== null ? "Escribe un monto en pesos, por ejemplo 1.200.000." : "Escribe un monto para calcular."}</p>}
+            <Estado partes={[
+                dondeSeProcesa(SLUG),
+                `UTM de ${mesCL(utm.fecha)} (${pesos(utm.valor)})`,
+                `topes con la UF del ${fechaCL(ufTopes.fecha)} (${pesos(ufTopes.valor, 2)})${salud === "isapre" ? ` y el plan con la del ${fechaCL(uf.fecha)}` : ""}`,
+                ind ? null : "valores de referencia: la fuente del día no respondió",
+                `parámetros vigentes desde ${FUENTES_SUELDO.vigencia}: ${FUENTES_SUELDO.texto}`,
+                fallo ? <span role="status">No se pudo copiar: selecciona la cifra y cópiala a mano.</span> : null,
+            ]} />
+        </>
     );
+
+    return <MesaDos etiqueta="Calculadora de sueldo líquido" entrada={entrada} resultado={resultado} resultadoPrimero />;
 }

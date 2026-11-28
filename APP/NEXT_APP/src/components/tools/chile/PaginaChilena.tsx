@@ -14,7 +14,7 @@ export function PaginaChilena({ slug, nombre, children }: { slug: string; nombre
     return (
         <div className="tool-page">
             <main className="tool-main pt-24 pb-12 sm:pt-28 sm:pb-16">
-                <ToolPageHeader slug={slug} />
+                <ToolPageHeader slug={slug} conDonde={false} />
                 {children}
                 <BotonInsertar slug={slug} />
             </main>
