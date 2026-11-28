@@ -2,10 +2,10 @@
  * Síntesis de los sonidos del escritorio, sin archivos y sin DOM: cada función devuelve las muestras (mono, -1 a 1) y el
  * reproductor (sonido.ts) las pasa a un AudioBuffer. Al no depender del navegador, las pruebas miden el sonido en Node.
  *
- * El clic «Mouse» imita un microinterruptor de mouse: un golpe seco de un par de milisegundos con la energía entre 4 y
- * 11 kHz, un golpe sordo grave muy por debajo y dos rebotes del resorte. Es el carácter del clic de bait.cl que le gustó al
- * dueño, medido el 26-11-2026 (centroide cerca de 8 kHz, bandas de 4 a 11 kHz, rebotes a -22 y -27 dB): se reprodujo la
- * forma del espectro y de la envolvente con modos al azar, no la grabación.
+ * El clic «Mouse» imita un microinterruptor de mouse: el roce del dedo, un golpe seco con la energía entre 5 y 11 kHz, un
+ * golpe sordo grave muy por debajo, los rebotes del resorte y la resonancia de la carcasa. Es el clic de bait.cl que le
+ * gusta al dueño: el 28-11 se ajustaron los parámetros de este modelo contra sus medidas (bandas de tercio de octava y
+ * envolvente en ventanas de 1 ms). La grabación no se usa ni se copia: el sonido sale de modos y ruido al azar.
  */
 export type TipoClic = "mouse" | "silencioso" | "retro";
 export type Fase = "presionar" | "soltar";
@@ -24,22 +24,31 @@ interface Receta {
     rebotes: [number, number][];
     /** Pico final de la muestra. */
     pico: number;
+    /** Roce del dedo antes del golpe: [duración (s), nivel (dB) respecto del golpe]. */
+    previo?: [number, number];
+    /** Resonancia de la carcasa después del golpe: [amplitud, caída (s)]. */
+    cola?: [number, number];
+    /** Amplitud del filo de ruido de cada golpe (1,1 si no se dice). Con `previo` o `cola`, el ruido va más filtrado. */
+    filo?: number;
 }
 
 const RECETAS: Record<TipoClic, Record<Fase, Receta>> = {
     mouse: {
-        // Bandas de tercio de octava de bait.cl, en su frecuencia central.
+        // Ajustado el 28-11 contra las medidas del clic de bait.cl (bandas de tercio de octava y envolvente en ventanas de
+        // 1 ms, cuatro semillas): roce previo, golpe, rebotes y cola. Son parámetros de este modelo, no la grabación.
         presionar: {
-            desde: 3200, hasta: 12800, modos: 32, caida: [0.0009, 0.003],
-            perfil: [[3600, -21], [4500, -9], [5700, -6], [7200, -10], [8000, -10], [9000, 0], [11400, -2], [12800, -4], [13500, -19], [14400, -22]],
-            sordos: [[85, 0.08, 0.012], [150, 0.055, 0.008]],
-            rebotes: [[0.0035, 0.2], [0.011, 0.08], [0.018, 0.05], [0.025, 0.028]], pico: 0.95,
+            desde: 2400, hasta: 12000, modos: 32, caida: [0.0027, 0.0038],
+            perfil: [[2500, -45], [3150, -45], [4000, -24.0], [5000, -10.6], [6300, -8.9], [8000, -5.6], [10000, 0], [12500, -45], [16000, -24.6]],
+            sordos: [[85, 0.112, 0.012]],
+            rebotes: [[0.0024, 0.182], [0.0093, 0.032], [0.0178, 0.029], [0.0266, 0.02]], pico: 0.95,
+            previo: [0.0062, -13.7], cola: [0.0001, 0.0005], filo: 0.0,
         },
         soltar: {
-            desde: 3400, hasta: 15000, modos: 30, caida: [0.0006, 0.0018],
-            perfil: [[3600, -24], [4500, -22], [5700, -12], [7200, -17], [8000, -16], [9000, 0], [11400, -6], [12800, -8], [13500, -20], [14400, -22]],
-            sordos: [[95, 0.1, 0.01], [140, 0.07, 0.007]],
-            rebotes: [[0.0045, 0.17], [0.0095, 0.07], [0.012, 0.06], [0.019, 0.04]], pico: 0.62,
+            desde: 2400, hasta: 11500, modos: 32, caida: [0.0033, 0.0031],
+            perfil: [[2500, -45], [3150, -45], [4000, -41.8], [5000, -23.3], [6300, -18.3], [8000, -15.9], [10000, 0], [12500, -45], [16000, -17.4]],
+            sordos: [[85, 0.097, 0.012]],
+            rebotes: [[0.0036, 0.101], [0.0103, 0.042], [0.008, 0.038], [0.0212, 0.03]], pico: 0.62,
+            previo: [0.007, -10.1], cola: [0.0053, 0.0039], filo: 0.0,
         },
     },
     silencioso: {
@@ -118,6 +127,22 @@ function chasquido(y: Float32Array, sr: number, ini: number, amp: number, caida:
     }
 }
 
+/**
+ * Ruido entre los medios y los 8 kHz, con la envolvente que se le dé: el roce antes del golpe, el filo y la cola del clic
+ * de mouse. Lleva dos pasos bajos a 8 kHz: con uno solo quedaba demasiado sobre 11 kHz y el clic chirriaba.
+ */
+function ruidoSuave(y: Float32Array, sr: number, ini: number, fin: number, env: (n: number) => number, r: () => number) {
+    let a1 = 0, a2 = 0, b1 = 0, b2 = 0;
+    const alfa = 1 - Math.exp((-2 * Math.PI * 8000) / sr);
+    for (let n = Math.max(0, ini); n < Math.min(y.length, fin); n++) {
+        const blanco = r() * 2 - 1;
+        b1 += alfa * ((blanco - 2 * a1 + a2) / 4 - b1);
+        b2 += alfa * (b1 - b2);
+        y[n] += 2 * b2 * env(n);
+        a2 = a1; a1 = blanco;
+    }
+}
+
 function normalizar(y: Float32Array, pico: number): Float32Array {
     let m = 0;
     for (let i = 0; i < y.length; i++) m = Math.max(m, Math.abs(y[i]));
@@ -131,23 +156,42 @@ function normalizar(y: Float32Array, pico: number): Float32Array {
  */
 function golpe(y: Float32Array, sr: number, ini: number, receta: Receta, amp: number, r: () => number) {
     const { desde, hasta, perfil, modos, caida } = receta;
-    for (let i = 0; i < modos; i++) {
+    if (receta.previo || receta.cola) {
+        // Una frecuencia por tramo, con la amplitud del perfil: el mismo espectro promedio que sortear, pero cada variante
+        // se parece a las otras (sorteando, en unas soltar tenía más cuerpo que presionar). La escala deja la potencia
+        // total como si todos los modos pesaran lo mismo, para no mover el equilibrio con el roce, el sordo y la cola.
+        const fs = Array.from({ length: modos }, (_, i) => desde * (hasta / desde) ** ((i + r()) / modos));
+        const pot = fs.map((f) => 10 ** (nivel(perfil, f) / 10)), escala = Math.sqrt(modos / pot.reduce((a, b) => a + b, 0));
+        fs.forEach((f, i) => modo(y, sr, ini, f, (0.6 + 0.4 * r()) * amp * escala * Math.sqrt(pot[i]), caida[0] + (caida[1] - caida[0]) * r()));
+    } else for (let i = 0; i < modos; i++) {
         let f = desde, intentos = 0;
         do f = desde * (hasta / desde) ** r(); while (r() > 10 ** (nivel(perfil, f) / 10) && ++intentos < 64);
         modo(y, sr, ini, f, (0.6 + 0.4 * r()) * amp, caida[0] + (caida[1] - caida[0]) * r());
     }
-    chasquido(y, sr, ini, 1.1 * amp, 0.00022, r);
+    if (receta.previo || receta.cola) {
+        const k = Math.exp(-1 / (0.00022 * sr)), filo = (receta.filo ?? 1.1) * amp;
+        ruidoSuave(y, sr, ini, ini + Math.ceil(0.00022 * 8 * sr), (n) => filo * k ** (n - ini), r);
+    } else chasquido(y, sr, ini, (receta.filo ?? 1.1) * amp, 0.00022, r);
 }
 
 /** Un clic: presionar o soltar, con su variante según la semilla (cuatro variantes bastan para que no suene a máquina). */
 export function sintetizarClic(tipo: TipoClic, fase: Fase, semilla: number, sr: number): Float32Array {
     const receta = RECETAS[tipo][fase];
     const r = azar(semilla * 7919 + (fase === "soltar" ? 104729 : 0) + (tipo === "mouse" ? 0 : tipo === "silencioso" ? 31337 : 65521));
-    const y = new Float32Array(Math.ceil(0.05 * sr));
-    const ini = Math.round(0.0004 * sr);
+    const y = new Float32Array(Math.ceil((receta.previo || receta.cola ? 0.085 : 0.05) * sr));
+    const roce = Math.round((receta.previo?.[0] ?? 0) * sr), ini = roce + Math.round(0.0004 * sr);
+    // El roce sube en curva hasta el golpe.
+    if (receta.previo && roce > 0) {
+        const tope = 6 * 10 ** (receta.previo[1] / 20);
+        ruidoSuave(y, sr, 0, ini, (n) => tope * Math.exp((-4 * (ini - n)) / roce), r);
+    }
     golpe(y, sr, ini, receta, 1, r);
     for (const [fs, as, cs] of receta.sordos) modo(y, sr, ini, fs * (0.92 + 0.16 * r()), as * receta.modos ** 0.5, cs);
     for (const [t, a] of receta.rebotes) golpe(y, sr, ini + Math.round((t + (r() - 0.5) * 0.002) * sr), receta, a, r);
+    if (receta.cola) {
+        const [amp, caida] = receta.cola, k = Math.exp(-1 / (caida * sr));
+        ruidoSuave(y, sr, ini, y.length, (n) => 6 * amp * k ** (n - ini), r);
+    }
     return normalizar(y, receta.pico * (0.94 + 0.06 * r()));
 }
 
