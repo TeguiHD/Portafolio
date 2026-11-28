@@ -402,4 +402,31 @@ test.describe("modo escritorio: detalles", () => {
         await entrar(page);
         await expect(page.locator(".es > .es-fondo img")).toHaveAttribute("src", /\?v=\d+$/);
     });
+    // El clic «Mouse» es la grabación de bait.cl, usada con permiso de su autor (28-11): un golpe al presionar (0 a 85 ms
+    // del archivo) y otro al soltar (100 a 170 ms), como los reproduce bait.cl.
+    test("el clic de mouse suena con la grabación: el golpe de presionar y el de soltar", async ({ page }) => {
+        await page.addInitScript(() => {
+            const w = window as unknown as { __tramos: { largo: number; desde: number; dura: number }[] };
+            w.__tramos = [];
+            const original = AudioBufferSourceNode.prototype.start;
+            AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, cuando?: number, desde?: number, dura?: number) {
+                w.__tramos.push({ largo: this.buffer?.duration ?? 0, desde: desde ?? 0, dura: dura ?? -1 });
+                return original.call(this, cuando, desde, dura);
+            };
+        });
+        const pedido = page.waitForResponse((r) => r.url().includes("/escritorio/sonidos/clic.mp3"));
+        await entrar(page);
+        const r = await pedido;
+        expect(r.status()).toBe(200);
+        expect(r.headers()["content-type"]).toContain("audio/mpeg");
+        await expect(page.locator(".es")).toHaveAttribute("data-sonido", "listo");
+        await page.mouse.click(900, 420);
+        const tramos = () => page.evaluate(() => (window as unknown as { __tramos: { largo: number; desde: number; dura: number }[] }).__tramos);
+        await expect.poll(async () => (await tramos()).length).toBeGreaterThanOrEqual(2);
+        const [p, s] = await tramos();
+        expect(p.largo, "el búfer es la grabación entera, de unos 0,2 s").toBeGreaterThan(0.18);
+        expect(p.largo).toBeLessThan(0.3);
+        expect([p.desde, p.dura]).toEqual([0, 0.085]);
+        expect([s.desde, s.dura]).toEqual([0.1, 0.07]);
+    });
 });

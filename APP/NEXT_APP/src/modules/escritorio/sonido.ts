@@ -1,6 +1,8 @@
 /**
- * Los sonidos del modo escritorio. Se fabrican con síntesis (sintesis.ts), sin descargar archivos: cuatro variantes por
- * golpe del clic y ocho teclas, para que no suene a grabación repetida. Las muestras se dibujan una vez, apenas carga la
+ * Los sonidos del modo escritorio. El clic «Mouse» es una grabación de un mouse real: la de bait.cl, usada con permiso de
+ * su autor, Bastián Alexis (28-11-2026), en public/escritorio/sonidos/clic.mp3; se toca como en bait.cl, un tramo al
+ * presionar y otro al soltar, con la velocidad un poco al azar. Si no llega, suena el clic sintetizado. El resto se
+ * fabrica con síntesis (sintesis.ts): cuatro variantes por golpe del clic y ocho teclas, para que no suene a máquina. Las muestras se dibujan una vez, apenas carga la
  * página si el sonido está encendido (en una pantalla táctil parte apagado: se dibujan recién al encenderlo); el contexto
  * de audio nace con el primer gesto, como exigen los navegadores, y se suspende con la pestaña oculta.
  * Como Windows, no hay sonidos al abrir, minimizar o cerrar ventanas: solo el clic, el teclado, las notificaciones y el
@@ -23,12 +25,15 @@ export interface PreferenciasSonido {
 }
 
 export const TIPOS_CLIC: { id: TipoClic; nombre: string; detalle: string }[] = [
-    { id: "mouse", nombre: "Mouse", detalle: "Seco y agudo, como un mouse de oficina" },
+    { id: "mouse", nombre: "Mouse", detalle: "Un mouse real, grabado al presionar y al soltar" },
     { id: "silencioso", nombre: "Silencioso", detalle: "Apagado, como un mouse sin clic" },
     { id: "retro", nombre: "Retro", detalle: "Con más cuerpo, como un mouse antiguo" },
 ];
 
 const CLAVE = "escritorio:sonido";
+const GRABACION = "/escritorio/sonidos/clic.mp3";
+/** Dónde está cada golpe en la grabación (desde y duración, en segundos) y con qué volumen suena. */
+const TRAMOS = { presionar: [0, 0.085, 0.9], soltar: [0.1, 0.07, 0.6] } as const;
 const SR = 44100;
 const BASE: PreferenciasSonido = { activo: true, volumen: 0.6, tipo: "mouse", clic: true, teclas: true, avisos: true };
 
@@ -67,6 +72,7 @@ export class SonidoEscritorio {
     private clics: Partial<Record<TipoClic, { presionar: AudioBuffer[]; soltar: AudioBuffer[] }>> = {};
     private teclas: AudioBuffer[] = [];
     private avisos: Partial<Record<Aviso, AudioBuffer>> = {};
+    private grabado: AudioBuffer | null = null;
     private preparando: Promise<void> | null = null;
     /** Listo para sonar según lo elegido: con el sonido apagado no hay nada que preparar. */
     readonly listo: Promise<void>;
@@ -85,6 +91,12 @@ export class SonidoEscritorio {
     private async fabricar() {
         if (typeof AudioBuffer === "undefined") return;
         const pausa = () => new Promise<void>((r) => setTimeout(r, 0));
+        // La grabación se decodifica sin esperar el primer gesto: un contexto fuera de línea no necesita permiso para
+        // decodificar, y el búfer sirve después en el contexto que suena. Así el primer clic ya es el real.
+        try {
+            const r = await fetch(GRABACION);
+            if (r.ok) this.grabado = await new OfflineAudioContext(1, 1, SR).decodeAudioData(await r.arrayBuffer());
+        } catch { /* sin la grabación suena el sintetizado */ }
         const orden = [this.prefs.tipo, ...TIPOS_CLIC.map((t) => t.id).filter((t) => t !== this.prefs.tipo)];
         for (const t of orden) {
             try {
@@ -137,9 +149,23 @@ export class SonidoEscritorio {
 
     private alAzar(lista?: AudioBuffer[]) { return lista?.[Math.floor(Math.random() * lista.length)]; }
 
+    /** Un golpe de la grabación real, si está y el tipo es «Mouse». Devuelve si sonó. */
+    private tramo(fase: keyof typeof TRAMOS, fuerza: number): boolean {
+        if (this.prefs.tipo !== "mouse" || !this.grabado) return false;
+        if (!this.prefs.activo || this.prefs.volumen <= 0 || !this.asegurar() || !this.ctx || !this.maestro) return true;
+        const [desde, dura, vol] = TRAMOS[fase];
+        const s = this.ctx.createBufferSource(), g = this.ctx.createGain();
+        s.buffer = this.grabado;
+        s.playbackRate.value = 1 + (Math.random() * 2 - 1) * 0.04;
+        g.gain.value = vol * fuerza;
+        s.connect(g).connect(this.maestro);
+        s.start(0, desde, dura);
+        return true;
+    }
+
     /** El golpe de soltar ya viene más suave de fábrica (como en un mouse real): los dos se tocan con la misma fuerza. */
-    presionar(fuerza = 1) { if (this.prefs.clic) this.tocar(this.alAzar(this.clics[this.prefs.tipo]?.presionar), fuerza, 0.04); }
-    soltar(fuerza = 1) { if (this.prefs.clic) this.tocar(this.alAzar(this.clics[this.prefs.tipo]?.soltar), fuerza, 0.04); }
+    presionar(fuerza = 1) { if (this.prefs.clic && !this.tramo("presionar", fuerza)) this.tocar(this.alAzar(this.clics[this.prefs.tipo]?.presionar), fuerza, 0.04); }
+    soltar(fuerza = 1) { if (this.prefs.clic && !this.tramo("soltar", fuerza)) this.tocar(this.alAzar(this.clics[this.prefs.tipo]?.soltar), fuerza, 0.04); }
     /** Enter, espacio y borrar suenan más fuerte que las letras. */
     tecla(fuerte: boolean) { if (this.prefs.teclas) this.tocar(this.alAzar(this.teclas), fuerte ? 0.75 : 0.5, 0.08); }
     aviso(a: Aviso) { if (this.prefs.avisos) this.tocar(this.avisos[a], 0.8, 0); }
@@ -147,8 +173,8 @@ export class SonidoEscritorio {
     muestra() {
         void this.preparar().then(() => {
             const c = this.clics[this.prefs.tipo];
-            this.tocar(this.alAzar(c?.presionar), 1, 0.04);
-            setTimeout(() => this.tocar(this.alAzar(c?.soltar), 1, 0.04), 95);
+            if (!this.tramo("presionar", 1)) this.tocar(this.alAzar(c?.presionar), 1, 0.04);
+            setTimeout(() => { if (!this.tramo("soltar", 1)) this.tocar(this.alAzar(c?.soltar), 1, 0.04); }, 95);
         });
     }
     suspender(v: boolean) {
