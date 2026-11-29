@@ -17,7 +17,7 @@ const NON_TOOL_SITEMAP_PAGES = 12 + 3 + CATEGORIAS.length + EDICION.sitios.lengt
 const EXPECTED_SITEMAP_URL_COUNT = TOOL_SEO_SLUGS.length + NON_TOOL_SITEMAP_PAGES;
 
 test.describe("Sitemap y robots", () => {
-    test("el sitemap incluye las 29 herramientas", async ({ request }) => {
+    test("el sitemap incluye todas las herramientas", async ({ request }) => {
         const response = await request.get("/sitemap.xml");
         expect(response.status()).toBe(200);
         const xml = await response.text();
@@ -90,7 +90,7 @@ test.describe("Sitemap y robots", () => {
         expect(locs.length).toBe(EXPECTED_SITEMAP_URL_COUNT);
 
         // Ninguna URL debe repetirse: duplicados pasarían el chequeo de
-        // presencia de las 29 herramientas y seguirían devolviendo 200.
+        // presencia de todas las herramientas y seguirían devolviendo 200.
         const uniqueLocs = new Set(locs);
         expect(uniqueLocs.size, "el sitemap contiene URLs duplicadas").toBe(locs.length);
 

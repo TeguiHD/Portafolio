@@ -19,7 +19,7 @@ function stripToText(html: string): string {
 }
 
 test.describe("Crawlers sin JavaScript", () => {
-    test("la home sirve las 29 herramientas como enlaces en HTML crudo", async ({
+    test("la home sirve todas las herramientas como enlaces en HTML crudo", async ({
         request,
     }) => {
         const html = await (await request.get("/")).text();
