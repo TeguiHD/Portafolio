@@ -1,299 +1,88 @@
 # nicoholas.dev
 
-Sitio de **Nicoholas Lopetegui**, desarrollador full stack e ingeniero en informática en Chile. Este repositorio tiene el
-código completo: el sitio público y la plataforma privada que lo acompaña (panel, portal de clientes, cotizaciones y
-finanzas).
+The source of [nicoholas.dev](https://nicoholas.dev), the site of Nicoholas Lopetegui, a full-stack developer in Chile. One Next.js app holds the public site, 33 free browser tools, an open dataset on the health of Chilean public websites, and the private platform behind it (admin, client portal, quotes, finances).
+
+[Español](README.es.md)
 
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](APP/NEXT_APP)
-[![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](APP/NEXT_APP/package.json)
-[![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma)](APP/NEXT_APP/prisma/schema.prisma)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169e1?logo=postgresql&logoColor=white)](DOCKER)
-[![Playwright](https://img.shields.io/badge/Playwright-450%2B%20pruebas-2ead33?logo=playwright&logoColor=white)](APP/NEXT_APP/tests/e2e)
+[![Playwright](https://img.shields.io/badge/Playwright-864%20tests-2ead33?logo=playwright&logoColor=white)](APP/NEXT_APP/tests/e2e)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-## Qué hay en el sitio
+![The nicoholas.dev home page](docs/readme/portada.png)
 
-- **[Servicios](https://nicoholas.dev/servicios):** desarrollo web a medida, en Chile y a distancia. Tiendas en línea,
-  sistemas internos e intranets, y herramientas web y automatizaciones, cada uno con su caso real (por ejemplo, la
-  tienda en línea de [FloresDyD](https://floresdyd.cl)).
-- **[Herramientas](https://nicoholas.dev/herramientas):** 33 herramientas gratuitas, en español y sin registro; 30
-  funcionan enteras en el navegador. Van de un generador de códigos QR a calculadoras chilenas de sueldo líquido,
-  boleta de honorarios, UF y UTM, y un validador de RUT.
-- **[Índice de la Web Chilena](https://nicoholas.dev/indice-web-chilena):** los sitios de 809 instituciones públicas y
-  universidades de Chile, medidos en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y
-  directorios. Datos abiertos (CC BY 4.0) y [metodología pública](https://nicoholas.dev/indice-web-chilena/metodologia).
-- **[Cómo se hizo](https://nicoholas.dev/como-se-hizo):** el método detrás de cada parte (medir, revisar a los mejores,
-  decidir por escrito y comprobar con pruebas) y el estudio de cada herramienta.
-- **[Blog](https://nicoholas.dev/blog)** y **[Sobre mí](https://nicoholas.dev/sobre-mi)**.
+## What's in it
 
-Contacto: contacto@nicoholas.dev o el formulario de [nicoholas.dev](https://nicoholas.dev/#contacto).
-LinkedIn: [nicoholas-lopetegui](https://www.linkedin.com/in/nicoholas-lopetegui/).
+**[Tools](https://nicoholas.dev/herramientas).** 33 tools in Spanish that need no account, and 30 of them run entirely in the browser. They range from a QR generator and JSON, JWT and Base64 utilities to Chilean payroll and tax calculators: net salary from gross with pension, health and income tax; freelance invoices (*boletas de honorarios*); VAT; UF and UTM indexed units; and RUT (Chile's national ID) validation. The Chilean calculators can be embedded in other sites.
 
----
+**[Chilean Web Index](https://nicoholas.dev/indice-web-chilena).** The websites of 809 public institutions and universities in Chile (municipalities, ministries, hospitals, public services, regional governments), measured one by one on seven dimensions: speed, search, AI readiness, security, email, privacy and directories. The data is open under CC BY 4.0 and the [methodology](https://nicoholas.dev/indice-web-chilena/metodologia) is public.
 
-## Visión
+**Desktop mode.** [/escritorio](https://nicoholas.dev/escritorio) turns the site into a small operating system, where the tools open as windowed apps.
 
-Esta es una aplicación Next.js en producción, no una landing aislada. Une la presencia pública, las herramientas, la
-administración interna, las finanzas personales, la gestión comercial, las cotizaciones, el CV y las postulaciones, el
-portal de clientes, las notificaciones y un plano de seguridad con auditoría y defensa automática reversible.
+**The private side.** An admin with finances, a sales pipeline, quotes with shareable links and e-signatures, a CV builder, a client portal, push notifications and a security console.
 
-> Una plataforma personal y profesional pensada para durar: mantenible, auditable, al día y operable bajo presión.
+<p>
+  <img src="docs/readme/herramienta.png" alt="Net salary calculator" width="49%">
+  <img src="docs/readme/indice.png" alt="Chilean Web Index, December 2026 edition" width="49%">
+</p>
 
----
+## Engineering notes
 
-## Mapa Del Sistema
+- **Tested in a real browser.** 864 Playwright tests across 77 files cover the tools' math, accessibility at 320 px, hydration, SEO metadata, security headers and the admin flows.
+- **Security in layers.** A Content Security Policy with per-request nonces, Auth.js with Argon2id plus a pepper, MFA and role-based permissions checked server-side. A Redis-backed control plane scores threats and applies reversible responses (rate limits, cooldowns, MFA step-up, temporary blocks with TTL). Irreversible actions always go to a human approval queue, and everything lands in an append-only audit log.
+- **Privacy by default.** Most tools never send what you type to the server. Analytics store hashed IPs only.
+- **Supply chain.** One pnpm lockfile, with CodeQL, Trivy, Gitleaks and Dependabot in CI.
+- **Built for search and AI answers.** Structured data on every page, a generated sitemap, `llms.txt`, and an IndexNow script that notifies search engines of new pages.
 
 ```mermaid
 flowchart LR
-  visitor[Visitante] --> public[Landing / Blog / Herramientas]
-  client[Cliente] --> portal[Portal y cotizaciones]
+  visitor[Visitor] --> public[Site, tools, index]
+  client[Client] --> portal[Portal and quotes]
   admin[Admin] --> backoffice[Backoffice]
-  backoffice --> finance[Finanzas]
-  backoffice --> crm[Gestion comercial]
-  backoffice --> jobs[CV / Jobs]
-  backoffice --> security[Seguridad]
-  security --> redis[(Redis control plane)]
-  security --> audit[(AuditLog / Threat DB)]
-  security --> alerts[Alertas]
-  public --> api[Route Handlers]
+  public --> api[Route handlers]
   portal --> api
   backoffice --> api
   api --> pg[(PostgreSQL)]
-  api --> redis
+  api --> redis[(Redis control plane)]
+  backoffice --> security[Security console]
+  security --> redis
+  security --> audit[(Audit log)]
 ```
 
----
+## Stack
 
-## Estado Actual
-
-| Capa | Estado |
+| Layer | Choice |
 | --- | --- |
-| **Framework** | Next.js 16 + React 19 + App Router |
-| **Runtime** | Node.js 22/24 soportado, pnpm 10.33.0 |
-| **Datos** | PostgreSQL + Prisma 7 |
-| **Control plane** | Redis con AOF, `appendfsync everysec`, `noeviction` |
-| **UI** | Tailwind CSS 4, Framer Motion, GSAP, lucide-react |
-| **IA** | OpenRouter/Groq segun modulo y disponibilidad |
-| **Seguridad** | Zero Trust, MFA, RBAC, AuditLog, CSP, SOAR-lite, AbuseIPDB |
-| **Supply chain** | GitHub Actions, CodeQL, Trivy, Gitleaks, Dependabot |
+| App | Next.js 16 (App Router), React 19, TypeScript |
+| Data | PostgreSQL with Prisma 7, Redis (AOF, `noeviction`) |
+| UI | Tailwind CSS 4, hand-written CSS for the tools |
+| Auth | Auth.js v5, Argon2id, TOTP MFA, RBAC |
+| Tests | Playwright |
+| Deploy | Docker Compose behind Cloudflare |
 
-Pruebas: más de 450 automáticas con Playwright en `APP/NEXT_APP/tests/e2e`; la mayoría abre el sitio en un navegador real.
-
-> `pnpm audit` consulta el registry externo de npm y puede enviar inventario de dependencias. Ejecutarlo solo con aprobacion explicita del operador.
-
----
-
-## Modulos Principales
-
-| Modulo | Ruta / area | Que resuelve |
-| --- | --- | --- |
-| **Landing** | `/` | Presentacion publica, servicios, experiencia y arquitectura |
-| **Blog** | `/blog` | Contenido editorial y tecnico |
-| **Herramientas** | `/herramientas/*` | QR, regex, JSON, JWT, DNS, imagenes, unidades, subredes, metadatos y mas |
-| **Acceso** | `/acceso` | Login, MFA y recuperacion |
-| **Admin** | `/admin` | Dashboard operativo y navegacion interna |
-| **Finanzas** | `/admin/finance` + `/api/finance/*` | Cuentas, transacciones, OCR, presupuestos, metas, reportes y recordatorios |
-| **Gestion comercial** | `/admin/gestion-comercial` | Clientes, pipeline, propuestas, contratos, pagos y gastos |
-| **Cotizaciones** | `/admin/cotizaciones`, `/cotizacion/*` | Cotizaciones, enlaces compartidos, aprobaciones y pagos |
-| **CV / Jobs** | `/admin/cv-editor`, `/admin/jobs` | CV builder, vacantes, aplicaciones, analisis y adaptacion |
-| **Portal** | `/portal/[slug]` | Acceso controlado a recursos compartidos |
-| **Pulse** | `/api/pulse/*` | Contexto, noticias, push notifications y paneles auxiliares |
-| **Seguridad** | `/admin/security` | Incidentes, metricas, cola humana y defensa autonoma |
-| **Superadmin** | `/admin/superadmin`, `/api/superadmin/*` | Operacion avanzada del VPS y diagnostico restringido |
-
----
-
-## Arquitectura Del Repo
+## Repository layout
 
 ```text
-Portafolio/
-├── APP/NEXT_APP/              # Aplicacion Next.js principal
-│   ├── src/app/               # App Router, paginas y route handlers
-│   ├── src/modules/           # Dominios: landing, finance, cv, pulse, quotations
-│   ├── src/lib/               # Auth, Prisma, Redis, seguridad, auditoria, SOAR-lite
-│   ├── prisma/                # Schema, migraciones y seed
-│   ├── scripts/               # Operaciones, seguridad y mantenimiento
-│   ├── tests/e2e/             # Playwright
-│   └── docs/                  # Runbooks, guias, specs y roadmap
-├── DOCKER/                    # Stack Docker operativo para VPS
-├── .github/workflows/         # CI, CodeQL y security scans
-└── README.md                  # Vista general del repositorio
+APP/NEXT_APP/
+  src/app/        routes, pages and route handlers
+  src/modules/    domains: landing, tools, desktop mode, finance, CV, quotes
+  src/lib/        auth, Prisma, Redis, security, Chilean payroll and tax rules
+  prisma/         schema and migrations
+  tests/e2e/      Playwright
+DOCKER/           production Docker Compose stack
+infra/            Cloudflare Worker for contact-form notifications
 ```
 
----
-
-## Seguridad Y Operacion
-
-La seguridad esta disenada como defensa por capas, alineada con criterios de NIST, OWASP, MITRE ATT&CK, CISA Secure by Design y CIS Controls.
-
-```mermaid
-flowchart TD
-  req[Request] --> proxy[Next.js proxy<br/>headers + CSP + Redis checks]
-  proxy --> auth[Auth.js + DAL permissions]
-  auth --> api[Route handler seguro]
-  api --> logger[SecurityLogger]
-  logger --> score[ThreatScoringEngine]
-  score --> defense[AutonomousDefenseEngine]
-  defense --> enforce[EnforcementExecutor]
-  enforce --> redis[(Redis enforcement)]
-  enforce --> audit[(AuditLog)]
-  enforce --> human[Human approval queue]
-```
-
-Controles destacados:
-
-| Control | Implementacion |
-| --- | --- |
-| Autenticacion | Auth.js/NextAuth v5, Argon2id, pepper, MFA |
-| Autorizacion | RBAC, permisos granulares, DAL server-side |
-| Navegador | CSP con nonce, HSTS, headers restrictivos |
-| API | Rate limit Redis, validacion, sanitizacion, bloqueos tempranos |
-| Deteccion | SecurityLogger, scoring Redis/PostgreSQL, AbuseIPDB |
-| Respuesta | Lower rate limit, cooldown, MFA step-up, temp block con TTL |
-| Irreversibles | Cola humana obligatoria |
-| Forense | AuditLog, ThreatScoreHistory, ThreatPendingAction |
-| Supply chain | pnpm lockfile unico, CodeQL, Trivy, Gitleaks, Dependabot |
-
-Docs clave:
-
-- [Security Operations Runbook](APP/NEXT_APP/docs/SECURITY_OPERATIONS_RUNBOOK.md)
-- [Security Update Policy](APP/NEXT_APP/docs/SECURITY_UPDATE_POLICY.md)
-- [Autonomous Defense + PQC Roadmap](APP/NEXT_APP/docs/AUTONOMOUS_DEFENSE_AND_PQC_ROADMAP.md)
-- [Security Guide](APP/NEXT_APP/docs/SECURITY_GUIDE.md)
-- [Cloudflare WAF](APP/NEXT_APP/docs/CLOUDFLARE_WAF_SETUP.md)
-- [DNS Security](APP/NEXT_APP/docs/DNS_SECURITY_SETUP.md)
-
----
-
-## Redis: Persistencia Y Recuperacion
-
-Redis es parte del plano de seguridad. En produccion debe correr con:
-
-```text
-appendonly yes
-appendfsync everysec
-maxmemory-policy noeviction
-volumen persistente /data
-puerto interno o 127.0.0.1
-FLUSHALL / FLUSHDB deshabilitados donde aplique
-```
-
-La politica de recuperacion y HA esta documentada en [SECURITY_OPERATIONS_RUNBOOK.md](APP/NEXT_APP/docs/SECURITY_OPERATIONS_RUNBOOK.md).
-
----
-
-## Revision De Falsos Positivos
-
-Antes de activar defensa autonoma:
+## Running it locally
 
 ```bash
 cd APP/NEXT_APP
-pnpm run security:false-positives -- --days 7 --min-score 70
+cp .env.example .env        # fill in the database, Redis and auth secrets
+pnpm install
+pnpm prisma migrate deploy
+pnpm build && pnpm start
+pnpm test:e2e               # against the running server
 ```
 
-Regla operativa:
+## Contact
 
-| Resultado | Decision |
-| --- | --- |
-| `falsePositiveRate <= 2%` | Revisar muestras y avanzar con cautela |
-| `falsePositiveRate > 2%` | Mantener `dry-run` y ajustar pesos/umbrales |
-
----
-
-## Desarrollo Local
-
-Requisitos:
-
-- Node.js `>=22.22.0 <25`
-- pnpm `>=10.33.0 <11`
-- PostgreSQL
-- Redis
-
-```bash
-cd APP/NEXT_APP
-corepack enable
-corepack prepare pnpm@10.33.0 --activate
-pnpm install --frozen-lockfile
-cp .env.example .env
-pnpm exec prisma migrate dev
-pnpm exec tsx prisma/seed.ts
-pnpm run dev
-```
-
-La app queda en `http://localhost:3000`.
-
----
-
-## Comandos Frecuentes
-
-```bash
-cd APP/NEXT_APP
-
-pnpm run dev
-pnpm run lint
-pnpm run typecheck
-pnpm run build
-pnpm run test:e2e
-pnpm run security:false-positives -- --days 7 --min-score 70
-```
-
----
-
-## Docker
-
-Stack operativo principal:
-
-```bash
-cd DOCKER
-cp .env.example .env
-./sync-secrets.sh
-docker compose up -d
-```
-
-Stack de app aislado:
-
-```bash
-cd APP/NEXT_APP
-docker compose -f docker-compose.prod.yml up -d
-```
-
-Antes de produccion:
-
-- configurar secretos reales;
-- aplicar migraciones con `pnpm exec prisma migrate deploy`;
-- probar healthchecks;
-- verificar Redis AOF;
-- mantener `AUTONOMOUS_DEFENSE_MODE=dry-run` minimo 7 dias.
-
----
-
-## Politica De Dependencias
-
-| Regla | Criterio |
-| --- | --- |
-| Versiones | Estables recientes/LTS por defecto |
-| Betas | Evitarlas salvo decision explicita |
-| Lockfile | Solo `pnpm-lock.yaml` |
-| Urgencias | Priorizar CVE/GHSA/NVD/CISA KEV |
-| Validacion | lint, typecheck, build, E2E y scans |
-
----
-
-## Checklist De Produccion
-
-```text
-[ ] NEXTAUTH_SECRET, ENCRYPTION_KEY, PASSWORD_PEPPER, IP_HASH_SECRET generados
-[ ] Redis con AOF, noeviction y volumen persistente
-[ ] PostgreSQL con volumen persistente y usuario de menor privilegio
-[ ] Migraciones Prisma aplicadas
-[ ] GitHub Actions verdes
-[ ] Alertas de seguridad configuradas
-[ ] 7 dias dry-run revisados
-[ ] Falsos positivos <= 2%
-[ ] Backups y restore probados
-```
-
----
-
-## Licencia
-
-Proyecto privado/personal de portafolio y operaciones. No subir credenciales, dumps, llaves ni archivos locales sensibles.
+[contacto@nicoholas.dev](mailto:contacto@nicoholas.dev) or [LinkedIn](https://www.linkedin.com/in/nicoholas-lopetegui/).
