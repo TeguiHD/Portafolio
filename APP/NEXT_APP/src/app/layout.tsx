@@ -8,6 +8,7 @@ import { TemaInicial } from "@/modules/esqueleto/TemaInicial";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { PWARegister } from "@/components/pwa/PWAComponents";
 import { AvisoVersion } from "@/components/pwa/AvisoVersion";
+import { TOOL_SEO_SLUGS } from "@/lib/seo/tools-content";
 
 const BASE_URL = "https://nicoholas.dev";
 
@@ -28,6 +29,9 @@ async function bootstrapPulseNotifier() {
   startPulseNotifier();
 }
 
+/** La cuenta sale del registro: escrita a mano, quedó en «29» cuando ya eran 33 (29-11-2026). */
+const OFERTA = `Tiendas en línea, sistemas internos y herramientas web a medida. Además, ${TOOL_SEO_SLUGS.length} herramientas gratis y sin registro.`;
+
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
@@ -35,7 +39,7 @@ export const metadata: Metadata = {
     template: "%s | Nicoholas Lopetegui",
   },
   description:
-    "Desarrollador full stack en Chile: tiendas en línea, sistemas internos y herramientas web a medida. Además, 29 herramientas gratis y sin registro.",
+    `Desarrollador full stack en Chile: ${OFERTA.charAt(0).toLowerCase()}${OFERTA.slice(1)}`,
   keywords: [
     "desarrollador full stack",
     "desarrollo web",
@@ -55,13 +59,13 @@ export const metadata: Metadata = {
     siteName: "Nicoholas Lopetegui",
     title: "Nicoholas Lopetegui | Desarrollador Full Stack en Chile",
     description:
-      "Tiendas en línea, sistemas internos y herramientas web a medida. Además, 29 herramientas gratis y sin registro.",
+      OFERTA,
   },
   twitter: {
     card: "summary_large_image",
     title: "Nicoholas Lopetegui | Desarrollador Full Stack en Chile",
     description:
-      "Tiendas en línea, sistemas internos y herramientas web a medida. Además, 29 herramientas gratis y sin registro.",
+      OFERTA,
   },
   robots: {
     index: true,
