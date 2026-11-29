@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { ipCliente } from "@/lib/ip-cliente";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/redis";
@@ -6,6 +6,7 @@ import { SecurityLogger } from "@/lib/security-logger";
 import { logger } from "@/lib/logger";
 import crypto from "crypto";
 import { normalizarOrigen } from "@/lib/contacto-origen";
+import { avisarContacto } from "@/lib/contacto/aviso";
 
 // Rate limit: 3 messages per hour per IP
 const RATE_LIMIT = 3;
@@ -256,6 +257,16 @@ export async function POST(request: NextRequest) {
 
         // 9. Log successful submission
         logger.info("[Contact] Message received", { ipHash, isSpam, spamScore });
+
+        // 10. Aviso por correo al dueño (Worker de Cloudflare), después de responder: no demora al visitante y, si falla,
+        // el mensaje ya está guardado. Lo marcado como spam no avisa.
+        if (!isSpam) {
+            const aviso = { nombre: sanitizedName, correo: sanitizedEmail, mensaje: sanitizedMessage, origen: _contactMessage.origen };
+            after(async () => {
+                const salio = await avisarContacto(aviso, { url: process.env.AVISO_CONTACTO_URL, token: process.env.AVISO_CONTACTO_TOKEN });
+                if (!salio && process.env.AVISO_CONTACTO_URL) logger.warn("[Contact] Aviso por correo no salió", { ipHash });
+            });
+        }
 
         return NextResponse.json({
             success: true,
