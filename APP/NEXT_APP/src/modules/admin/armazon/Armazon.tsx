@@ -36,21 +36,6 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
     // Algunos modales se montan en <body> con createPortal: con la clase en el body también toman el tema del panel.
     useEffect(() => { document.body.classList.add("panel"); return () => document.body.classList.remove("panel"); }, []);
 
-    // framer-motion ya no envuelve todo el panel (pesaba en cada página). Las secciones que lo usan respetan
-    // «menos movimiento» así: solo si el sistema lo pide se trae la biblioteca y se apagan sus animaciones.
-    useEffect(() => {
-        const menos = matchMedia("(prefers-reduced-motion: reduce)");
-        let traida = false;
-        const aplicar = () => {
-            if (!menos.matches && !traida) return;
-            traida = true;
-            void import("framer-motion").then(({ MotionGlobalConfig }) => { MotionGlobalConfig.skipAnimations = menos.matches; }).catch(() => { /* sin red: las animaciones siguen como estaban */ });
-        };
-        aplicar();
-        menos.addEventListener("change", aplicar);
-        return () => menos.removeEventListener("change", aplicar);
-    }, []);
-
     useEffect(() => {
         if (!falta2fa) return;
         if (ruta.startsWith("/admin")) { try { sessionStorage.setItem(RETORNO_2FA, ruta); } catch { /* sin almacenamiento */ } }

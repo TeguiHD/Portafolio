@@ -7,6 +7,13 @@ const nextConfig = {
   // Caché en memoria de respuestas (por defecto 50 MB): la VM tiene 2 GB y la web un tope de 640 MB.
   cacheMaxMemorySize: 16 * 1024 * 1024,
 
+  // sharp y libvips (19 MB) solo sirven al optimizador de imágenes, que está apagado (images.unoptimized): fuera de la imagen
+  // de producción. Las fallas críticas de Next de agosto y octubre de 2026 entraban justamente por ahí (AVIF y SVG).
+  outputFileTracingExcludes: {
+    '/*': ['node_modules/.pnpm/sharp@*/**', 'node_modules/.pnpm/@img+*/**'],
+    'next-server': ['node_modules/.pnpm/sharp@*/**', 'node_modules/.pnpm/@img+*/**'],
+  },
+
   // Compilar en el PC sin pegarlo: NEXT_BUILD_CPUS limita los procesos que recogen datos de las páginas (por defecto uno
   // por núcleo − 1 = 15, cada uno con su memoria; con un tope de 2,6 GB la compilación moría ahí). Sin la variable, lo de siempre.
   ...(Number.parseInt(process.env.NEXT_BUILD_CPUS ?? "", 10) > 0 ? { experimental: { cpus: Number.parseInt(process.env.NEXT_BUILD_CPUS, 10) } } : {}),

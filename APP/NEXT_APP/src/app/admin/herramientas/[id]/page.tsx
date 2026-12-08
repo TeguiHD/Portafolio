@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
     ArrowLeft, ExternalLink, TrendingUp, TrendingDown,
-    Monitor, Smartphone, Tablet, Globe, Chrome, AlertCircle
+    Monitor, Smartphone, Tablet, Globe, AppWindow, AlertCircle
 } from "lucide-react";
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
 
@@ -340,7 +340,7 @@ export default function ToolAnalyticsPage() {
                                 const percentage = totalBrowsers > 0 ? (item.count / totalBrowsers) * 100 : 0;
                                 return (
                                     <li key={item.browser} className="flex items-center gap-3 border-b border-[var(--linea)] px-1 py-3">
-                                        <Chrome aria-hidden="true" size={16} className="shrink-0 text-[var(--mut)]" />
+                                        <AppWindow aria-hidden="true" size={16} className="shrink-0 text-[var(--mut)]" />
                                         <div className="min-w-0 flex-1">
                                             <div className="mb-1.5 flex justify-between gap-3 text-sm">
                                                 <span className="truncate capitalize text-[var(--txt)]">{item.browser || "Desconocido"}</span>

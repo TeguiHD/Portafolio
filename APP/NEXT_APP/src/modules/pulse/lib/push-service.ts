@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import webpush from "web-push";
+import { sendNotification, setVapidDetails } from "web-push";
 import { getRedisClient, isRedisAvailable } from "@/lib/redis";
 import type { PulseNewsItem } from "@/modules/pulse/types";
 import type { PushSubscription as WebPushSubscription } from "web-push";
@@ -48,7 +48,7 @@ function configureWebPush() {
     throw new Error("Web Push no configurado");
   }
 
-  webpush.setVapidDetails(`mailto:${config.contact}`, config.publicKey, config.privateKey);
+  setVapidDetails(`mailto:${config.contact}`, config.publicKey, config.privateKey);
 }
 
 export async function savePulseSubscription(subscription: PulsePushSubscription) {
@@ -146,7 +146,7 @@ export async function notifySubscribersAboutNews(items: PulseNewsItem[]) {
 
     const results = await Promise.allSettled(
       subscriptions.map((subscription) =>
-        webpush.sendNotification(subscription as WebPushSubscription, payload)
+        sendNotification(subscription as WebPushSubscription, payload)
       )
     );
 
