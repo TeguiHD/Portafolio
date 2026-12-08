@@ -3,12 +3,12 @@
  * si cambia la edición, cambian solas. El tono es neutro: el dato dice lo que dice, sin «solo» ni «apenas».
  */
 import { SITE_URL } from "@/lib/seo/metadata";
-import { CATEGORIAS, EDICION, RUTA, medidos, mediana, nombreEdicion, notaSitio, peso, pct, resumen, urlDatos, type Sitio } from "./datos";
+import { CATEGORIAS, EDICION, RUTA, medidos, mediana, nombreEdicion, notaSitio, peso, pct, recordar, resumen, urlDatos, type Sitio } from "./datos";
 
 export const TITULO_INDICE = `Índice de la Web Chilena, ${nombreEdicion(EDICION.edicion)}`;
 const porc = (n: number) => `${n} %`;
 
-export function hallazgos(sitios: Sitio[]) {
+export const hallazgos = /* @__PURE__ */ recordar((sitios: Sitio[]) => {
     const m = medidos(sitios), r = resumen(sitios), con = m.filter((s) => s.revision);
     const sinControl = (id: "csp" | "hsts" | "descripcion") => pct(con.filter((s) => !s.revision![id]).length, con.length);
     const pesado = [...m].filter((s) => s.peso !== null).sort((a, b) => b.peso! - a.peso!)[0];
@@ -60,7 +60,7 @@ export function hallazgos(sitios: Sitio[]) {
         },
         lista,
     };
-}
+});
 
 export function citaIndice(): string {
     return `Lopetegui, N. (${EDICION.edicion.slice(0, 4)}). ${TITULO_INDICE}. nicoholas.dev. ${SITE_URL}${RUTA}`;

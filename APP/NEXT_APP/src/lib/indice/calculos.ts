@@ -67,7 +67,21 @@ export const notaIndice = (n: NotasSitio) => Math.round((n.rendimiento + n.acces
 /** La nota con que se ordena: la general desde 2026-12; en ediciones anteriores, la de Lighthouse. */
 export const notaSitio = (s: SitioMedido) => (typeof s.general === "number" ? s.general : notaIndice(s.notas));
 
-export const medidos = (sitios: Sitio[]) => sitios.filter((s): s is SitioMedido => s.estado === "medido");
+/**
+ * Recuerda el resultado de una cuenta por cada arreglo recibido. Los datos de una edición no cambian mientras vive el
+ * proceso, y sin esto cada visita volvía a ordenar y promediar los 809 sitios (un cuarto de la CPU de la portada,
+ * perfil del 08-12-2026). Lo devuelto se comparte entre visitas: se lee, no se modifica (copiar antes de ordenar).
+ */
+export function recordar<A extends object, R>(cuenta: (a: A) => R): (a: A) => R {
+    const hechas = new WeakMap<A, { r: R }>();
+    return (a) => {
+        let x = hechas.get(a);
+        if (!x) hechas.set(a, (x = { r: cuenta(a) }));
+        return x.r;
+    };
+}
+
+export const medidos = /* @__PURE__ */ recordar((sitios: Sitio[]) => sitios.filter((s): s is SitioMedido => s.estado === "medido"));
 
 export function mediana(valores: number[]): number | null {
     if (!valores.length) return null;
@@ -76,7 +90,7 @@ export function mediana(valores: number[]): number | null {
 }
 
 /** Orden del ranking: nota del índice, luego controles cumplidos, luego nombre. Empates comparten puesto. */
-export function ranking(sitios: SitioMedido[]): { sitio: SitioMedido; puesto: number; nota: number; controles: number | null }[] {
+export const ranking = /* @__PURE__ */ recordar((sitios: SitioMedido[]): { sitio: SitioMedido; puesto: number; nota: number; controles: number | null }[] => {
     const filas = sitios.map((sitio) => ({ sitio, nota: notaSitio(sitio), controles: sitio.revision ? puntajeRevision(sitio.revision) : null }));
     filas.sort((a, b) => b.nota - a.nota || (b.controles ?? -1) - (a.controles ?? -1) || a.sitio.nombre.localeCompare(b.sitio.nombre, "es"));
     let puesto = 0, anterior: string | null = null;
@@ -85,7 +99,7 @@ export function ranking(sitios: SitioMedido[]): { sitio: SitioMedido; puesto: nu
         if (clave !== anterior) { puesto = i + 1; anterior = clave; }
         return { ...f, puesto };
     });
-}
+});
 
 /** Porcentaje de sitios (con revisión) que cumple cada control. */
 export function cumplimiento(sitios: SitioMedido[]): { id: IdControl; nombre: string; cumplen: number; total: number; pct: number }[] {
@@ -111,7 +125,7 @@ export function percentilControles(puntaje: number, sitios: SitioMedido[]): numb
 }
 
 /** Cifras de un grupo de sitios. */
-export function resumen(sitios: Sitio[]) {
+export const resumen = /* @__PURE__ */ recordar((sitios: Sitio[]) => {
     const m = medidos(sitios);
     const de = (f: (s: SitioMedido) => number | null) => m.map(f).filter((v): v is number => typeof v === "number");
     return {
@@ -137,8 +151,7 @@ export function resumen(sitios: Sitio[]) {
             seo: m.filter((s) => s.notas.seo >= 90).length,
         },
     };
-}
-
+});
 
 /** «1,8 MB», «640 KB». */
 export function peso(bytes: number | null): string {
