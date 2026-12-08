@@ -976,6 +976,8 @@ export async function proxy(request: NextRequest) {
     } else {
         // Páginas HTML: llevan el nonce de la CSP de esta respuesta, así que no van a cachés compartidas, y tras un
         // despliegue el navegador no debe reutilizar un HTML que apunta a paquetes viejos.
+        // La única copia compartida es la de infra/cache-paginas (un Worker en Cloudflare), que cambia el nonce
+        // en cada entrega; esa copia se pide sin cookies, así que aquí no debe salir nada propio de un visitante.
         response.headers.set('Cache-Control', 'private, no-cache')
     }
 

@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Publica el Worker «cache-paginas» y sus rutas con la API de Cloudflare (token en ~/.config/cloudflare/).
+#
+#   bash publicar.sh activo    guarda las páginas públicas para todos los visitantes
+#   bash publicar.sh prueba    solo actúa si la petición trae «x-cache-paginas-prueba: <clave>» (~/.config/portafolio/cache-paginas-prueba)
+#   bash publicar.sh apagado   el Worker deja pasar todo al origen
+#   bash publicar.sh quitar    borra las rutas: el sitio queda como si el Worker no existiera
+#
+# El token solo hace falta para publicar. El Worker funciona sin él y no hay nada que purgar en los despliegues.
+set -euo pipefail
+MODO=${1:?uso: publicar.sh activo|prueba|apagado|quitar}
+AQUI=$(cd "$(dirname "$0")" && pwd)
+CF="$HOME/.config/cloudflare"; PF="$HOME/.config/portafolio"
+T=$(cat "$CF/token"); A=$(cat "$CF/account_id"); Z=$(cat "$CF/zone_nicoholas")
+NOMBRE=cache-paginas; DOMINIO=nicoholas.dev
+API=https://api.cloudflare.com/client/v4
+RUTAS=(/ '/blog*' '/herramientas*' '/servicios*' '/indice-web-chilena*' '/escritorio*' /sobre-mi /contacto /terminos /privacidad /como-se-hizo)
+cf() { curl -sf -H "Authorization: Bearer $T" "$@"; }
+rutas_puestas() { cf "$API/zones/$Z/workers/routes" | python3 -c 'import json,sys
+for r in json.load(sys.stdin)["result"]:
+    if r.get("script")==sys.argv[1]: print(r["id"],r["pattern"])' "$NOMBRE"; }
+
+if [ "$MODO" = quitar ]; then
+  rutas_puestas | while read -r id patron; do cf -X DELETE "$API/zones/$Z/workers/routes/$id" >/dev/null && echo "ruta quitada: $patron"; done
+  exit 0
+fi
+case "$MODO" in activo|prueba|apagado) ;; *) echo "modo desconocido: $MODO"; exit 1;; esac
+[ -s "$PF/cache-paginas-prueba" ] || (umask 077 && openssl rand -hex 24 | tr -d '\n' > "$PF/cache-paginas-prueba")
+
+META=$(python3 -c 'import json,sys;print(json.dumps({"main_module":"worker.mjs","compatibility_date":"2026-11-01",
+ "bindings":[{"type":"plain_text","name":"MODO","text":sys.argv[1]},
+             {"type":"secret_text","name":"CLAVE_PRUEBA","text":open(sys.argv[2]).read().strip()}]}))' "$MODO" "$PF/cache-paginas-prueba")
+cf -X PUT "$API/accounts/$A/workers/scripts/$NOMBRE" \
+  --form-string "metadata=$META" \
+  -F "worker.mjs=@$AQUI/worker.mjs;type=application/javascript+module" >/dev/null && echo "script subido (modo $MODO)"
+
+PUESTAS=$(rutas_puestas | cut -d' ' -f2-)
+for r in "${RUTAS[@]}"; do
+  grep -qxF "$DOMINIO$r" <<<"$PUESTAS" && continue
+  # Si se agota la cuota diaria del plan gratis, la petición va al origen como si no hubiera Worker.
+  python3 -c 'import json,sys;print(json.dumps({"pattern":sys.argv[1],"script":sys.argv[2],"request_limit_fail_open":True}))' "$DOMINIO$r" "$NOMBRE" \
+    | cf -X POST "$API/zones/$Z/workers/routes" -H "Content-Type: application/json" --data @- >/dev/null && echo "ruta puesta: $DOMINIO$r"
+done

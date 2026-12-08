@@ -69,7 +69,7 @@ APP/NEXT_APP/
   prisma/         schema and migrations
   tests/e2e/      Playwright
 DOCKER/           production Docker Compose stack
-infra/            Cloudflare Worker for contact-form notifications
+infra/            Cloudflare Workers: contact-form notifications, edge cache for public pages
 ```
 
 ## Running it locally
