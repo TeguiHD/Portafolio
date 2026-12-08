@@ -26,8 +26,6 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     // Load user's effective permissions server-side for secure UI filtering
     const permisos = await getUserEffectivePermissions(session.user.id, session.user.role);
 
-    // Sin ConfigMovimiento (framer-motion) alrededor: lo cargaba en todas las páginas del panel aunque no lo usaran.
-    // «Menos movimiento» para las secciones que sí lo usan se resuelve en el armazón.
     return (
         <>
             <Armazon user={session.user} permisos={Array.from(permisos)} conteos={await conteos(session.user.id, permisos, session.user.mfaEnabled === true)}>

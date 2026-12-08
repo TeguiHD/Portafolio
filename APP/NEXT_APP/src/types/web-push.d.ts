@@ -1,3 +1,4 @@
+// web-push 4 es ESM y solo exporta por nombre (sin exportación por defecto).
 declare module "web-push" {
   export interface PushSubscription {
     endpoint: string;
@@ -10,11 +11,4 @@ declare module "web-push" {
 
   export function setVapidDetails(subject: string, publicKey: string, privateKey: string): void;
   export function sendNotification(subscription: PushSubscription, payload?: string): Promise<unknown>;
-
-  const webpush: {
-    setVapidDetails: typeof setVapidDetails;
-    sendNotification: typeof sendNotification;
-  };
-
-  export default webpush;
 }

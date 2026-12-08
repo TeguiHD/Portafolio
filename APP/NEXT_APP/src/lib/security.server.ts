@@ -1,12 +1,12 @@
 // Server-only security functions - DO NOT import in client components
 import 'server-only'
-import argon2 from 'argon2'
+import argon2, { type HashOptions } from 'argon2'
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync, createHash } from 'crypto'
 import { readSecret } from '@/lib/read-secret'
 
 // ============= ARGON2ID PASSWORD HASHING =============
 
-const ARGON2_OPTIONS: argon2.Options = {
+const ARGON2_OPTIONS: HashOptions = {
     type: argon2.argon2id,
     memoryCost: 65536,     // 64 MB
     timeCost: 3,           // 3 iterations

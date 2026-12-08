@@ -1,13 +1,13 @@
 import 'dotenv/config'
 import { PrismaClient, Role } from '../src/generated/prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
-import argon2 from 'argon2'
+import argon2, { type HashOptions } from 'argon2'
 import { createHash, createCipheriv, randomBytes, scryptSync } from 'crypto'
 
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! })
 const prisma = new PrismaClient({ adapter })
 
-const ARGON2_OPTIONS: argon2.Options = {
+const ARGON2_OPTIONS: HashOptions = {
     type: argon2.argon2id,
     memoryCost: 65536,
     timeCost: 3,

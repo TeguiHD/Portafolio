@@ -4,9 +4,9 @@
 
 **Aplicacion principal del Portafolio: Next.js 16, React 19, Prisma 7, Redis y modulos productivos reales.**
 
-[![Next.js](https://img.shields.io/badge/Next.js-16.2.4-black?logo=nextdotjs)](package.json)
-[![React](https://img.shields.io/badge/React-19.2.4-149eca?logo=react&logoColor=white)](package.json)
-[![Prisma](https://img.shields.io/badge/Prisma-7.8.0-2d3748?logo=prisma)](prisma/schema.prisma)
+[![Next.js](https://img.shields.io/badge/Next.js-16.4.6-black?logo=nextdotjs)](package.json)
+[![React](https://img.shields.io/badge/React-19.3.1-149eca?logo=react&logoColor=white)](package.json)
+[![Prisma](https://img.shields.io/badge/Prisma-7.10.1-2d3748?logo=prisma)](prisma/schema.prisma)
 [![Playwright](https://img.shields.io/badge/Playwright-1.57-45ba4b?logo=playwright&logoColor=white)](tests/e2e)
 [![Redis](https://img.shields.io/badge/Redis-control%20plane-dc382d?logo=redis&logoColor=white)](docs/SECURITY_OPERATIONS_RUNBOOK.md)
 [![Security](https://img.shields.io/badge/Security-ASVS%20L3%20inspired-0f766e)](docs/SECURITY_OPERATIONS_RUNBOOK.md)
@@ -32,14 +32,14 @@ Esta carpeta contiene la aplicacion web principal del proyecto. Combina:
 
 | Capa | Tecnologia |
 | --- | --- |
-| **Runtime** | Node.js `>=22.22.0 <25` |
-| **Package manager** | pnpm `10.33.0` |
-| **Framework** | Next.js `16.2.4` + App Router |
-| **UI** | React `19.2.4`, Tailwind CSS 4, Framer Motion, GSAP, lucide-react |
-| **DB** | PostgreSQL + Prisma `7.8.0` |
-| **Cache/control** | Redis client 5, Redis server 7/8 |
+| **Runtime** | Node.js `>=24.15.0 <25` |
+| **Package manager** | pnpm `10.34.9` |
+| **Framework** | Next.js `16.4.6` + App Router |
+| **UI** | React `19.3.1`, Tailwind CSS 4, lucide-react |
+| **DB** | PostgreSQL + Prisma `7.10.1` |
+| **Cache/control** | Redis client 6, Redis server 7 |
 | **Auth** | NextAuth v5 beta, MFA/TOTP, Argon2id |
-| **Tests** | ESLint 9, TypeScript 5, Playwright 1.57 |
+| **Tests** | ESLint 10, TypeScript 6, Playwright 1.57 |
 | **Security tooling** | CodeQL, Trivy, Gitleaks, Dependabot |
 
 ---
@@ -104,7 +104,7 @@ APP/NEXT_APP/
 
 ```bash
 corepack enable
-corepack prepare pnpm@10.33.0 --activate
+corepack prepare pnpm@10.34.9 --activate
 pnpm install --frozen-lockfile
 cp .env.example .env
 pnpm exec prisma migrate dev
@@ -326,7 +326,7 @@ docker compose up -d
 | Riesgo | Evitar `alpha`, `beta`, `rc`, `canary` salvo justificacion |
 | Seguridad | Actualizar rapido ante CVE/GHSA/NVD/CISA KEV |
 | Package manager | No mezclar gestores |
-| Lockfile | Regenerar con pnpm 10.33.0 |
+| Lockfile | Regenerar con pnpm 10.34.9 |
 | Validacion | lint, typecheck, build, E2E y scans |
 
 ---
