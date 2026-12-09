@@ -119,7 +119,7 @@ export function Indice({ inicial }: { inicial: PulseNewsItem[] }) {
                         <div className="bp-herramientas" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <label className="bp-buscar">
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                                <input ref={buscador} type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar un titular o una fuente" aria-label="Buscar en las noticias" />
+                                <input ref={buscador} type="search" name="q" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar un titular o una fuente" aria-label="Buscar en las noticias" />
                             </label>
                             <div className="bp-orden" role="group" aria-label="Orden">
                                 <button type="button" aria-pressed={orden === "reciente"} onClick={() => setOrden("reciente")}>Lo último</button>

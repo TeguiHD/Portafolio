@@ -9,7 +9,7 @@
 /* ---- Texto ---- */
 :root[data-tema="claro"] .tools-workspace :is(.text-white, .hover\:text-white:hover, .group:hover .group-hover\:text-white) { color: var(--txt); }
 :root[data-tema="claro"] .tools-workspace :is(.text-neutral-200, .text-neutral-300, .text-slate-200, .text-slate-300, .text-gray-300) { color: color-mix(in srgb, var(--txt) 82%, var(--mut)); }
-:root[data-tema="claro"] .tools-workspace :is(.text-neutral-400, .text-neutral-500, .text-neutral-600, .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400, .text-gray-500) { color: var(--mut); }
+:root[data-tema="claro"] .tools-workspace :is(.text-neutral-400, .text-neutral-450, .text-neutral-500, .text-neutral-600, .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400, .text-gray-500) { color: var(--mut); }
 :root[data-tema="claro"] .tools-workspace :is(.placeholder-neutral-500, .placeholder-neutral-600, .placeholder\:text-neutral-500, .placeholder\:text-neutral-600, .placeholder\:text-slate-500)::placeholder { color: var(--mut); }
 /* El texto blanco sobre un botón de color se queda blanco (los primarios de acento usan texto oscuro y no cambian). */
 :root[data-tema="claro"] .tools-workspace :is([class*="bg-gradient-to"], [class*="bg-teal-5"], [class*="bg-teal-6"], [class*="bg-emerald-5"], [class*="bg-emerald-6"], [class*="bg-red-5"], [class*="bg-red-6"], [class*="bg-blue-5"], [class*="bg-blue-6"], [class*="bg-indigo-5"], [class*="bg-violet-5"], [class*="bg-orange-5"], [class*="bg-\[\#FF8A00\]"]).text-white { color: #fff; }

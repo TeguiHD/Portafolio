@@ -111,7 +111,7 @@ function Launcher({ model, platform, qrSvg }: { model: ArModel; platform: ArPlat
                 <ModelPreview model={model} />
             </section>}
 
-            <p className="mt-10 text-xs text-neutral-600">
+            <p className="mt-10 text-xs text-neutral-450">
                 El modelo se carga desde su alojamiento original; este sitio no lo guarda.{" "}
                 <Link href="/herramientas/qr?tipo=ar" className="underline">Crea el tuyo</Link>
             </p>
@@ -148,7 +148,7 @@ function Landing() {
                 Un código QR que abre una experiencia para explorar un modelo 3D y colocarlo en el espacio real: el plato de un
                 restaurante sobre la mesa, un mueble en la sala, una pieza a escala. En dispositivos compatibles se abre con Quick Look de Apple o Scene Viewer de Google. Una vez colocado, el modelo permanece sobre la superficie mientras mueves el teléfono para verlo desde distintos ángulos. La disponibilidad depende del dispositivo y sus servicios de AR.
             </p>
-            <p className="mt-4 text-xs text-neutral-500">Guía revisada el <time dateTime={AR_GUIDE_UPDATED}>6 de septiembre de 2026</time>.</p>
+            <p className="mt-4 text-xs text-neutral-450">Guía revisada el <time dateTime={AR_GUIDE_UPDATED}>6 de septiembre de 2026</time>.</p>
             <h2 className="mt-10 text-xl font-semibold text-white">Del modelo al QR, en tres pasos</h2>
             <ol className="mt-5 space-y-4 text-sm leading-relaxed text-neutral-300">
                 <li><strong className="text-white">1.</strong> Sube tu modelo 3D a cualquier alojamiento con URL pública: <code>.glb</code> para Android y, si quieres cubrir iPhone, también <code>.usdz</code>.</li>

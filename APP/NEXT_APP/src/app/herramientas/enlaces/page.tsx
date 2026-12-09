@@ -448,7 +448,7 @@ export default function LinkGeneratorPage() {
                             <div className="space-y-4">
                                 {/* Main Link Display */}
                                 <div className="p-4 rounded-xl bg-white/5 border border-white/10">
-                                    <p className="text-xs text-neutral-500 mb-2">
+                                    <p className="text-xs text-neutral-450 mb-2">
                                         {activeTab === "whatsapp" && "Link de WhatsApp"}
                                         {activeTab === "email" && "Link Mailto"}
                                         {activeTab === "calendar" && "Link de Calendario"}
@@ -500,7 +500,7 @@ export default function LinkGeneratorPage() {
                                 {/* Calendar Extra Links */}
                                 {activeTab === "calendar" && links.googleCalendar && (
                                     <div className="space-y-2 pt-4 border-t border-white/10">
-                                        <p className="text-xs text-neutral-500 mb-3">Agregar a calendario</p>
+                                        <p className="text-xs text-neutral-450 mb-3">Agregar a calendario</p>
                                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                                             <a
                                                 href={links.googleCalendar}

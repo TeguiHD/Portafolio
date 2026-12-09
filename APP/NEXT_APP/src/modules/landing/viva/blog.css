@@ -67,6 +67,8 @@
 
 /* ---- Celular: lista de titulares en vez del tambor ---- */
 .bg-lista { display: none; }
+/* Fuera de la consulta de medios: en PC la lista está oculta, pero sus <img width=76 height=76> sin object-fit contaban como deformadas. */
+.bg-lista img { object-fit: cover; }
 @media (max-width: 760px) {
   #blog { padding-block: 72px; }
   .bg-escena { display: none; }

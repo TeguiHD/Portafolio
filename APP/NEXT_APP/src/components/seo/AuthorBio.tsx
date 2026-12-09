@@ -22,7 +22,7 @@ export function AuthorBio() {
             className="mx-auto mt-16 w-full max-w-5xl px-4 pb-16 sm:px-6"
         >
             <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-6 sm:p-8">
-                <p className="text-xs uppercase tracking-[0.2em] text-neutral-500">
+                <p className="text-xs uppercase tracking-[0.2em] text-neutral-450">
                     Quién mantiene esta herramienta
                 </p>
                 <p className="mt-3 text-base font-semibold text-white">{SITE_NAME}</p>

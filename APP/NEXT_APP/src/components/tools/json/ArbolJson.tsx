@@ -16,7 +16,7 @@ function Nombre({ nombre, indice }: { nombre: string; indice: boolean }) {
     return (
         <>
             <span style={{ color: indice ? COLOR.index : COLOR.key }}>{indice ? nombre : JSON.stringify(nombre)}</span>
-            <span className="text-neutral-500">: </span>
+            <span className="text-neutral-450">: </span>
         </>
     );
 }
@@ -28,7 +28,7 @@ function Primitivo({ valor }: { valor: unknown }) {
         return (
             <span style={{ color: COLOR.string }} className="break-all">
                 {corto ? `${texto.slice(0, MAX_TEXTO)}…` : texto}
-                {corto && <span className="ml-1 text-xs text-neutral-500">({plural(valor.length, "carácter", "caracteres")})</span>}
+                {corto && <span className="ml-1 text-xs text-neutral-450">({plural(valor.length, "carácter", "caracteres")})</span>}
             </span>
         );
     }
@@ -71,7 +71,7 @@ function Contenedor({ nombre, indice = false, valor, abiertoInicial = false }: N
                 <summary className="cursor-pointer rounded py-2.5 sm:py-0.5 hover:bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-300">
                     {nombre !== null && <Nombre nombre={nombre} indice={indice} />}
                     <span className="text-neutral-400">{esArreglo ? "[ ]" : "{ }"}</span>
-                    <span className="ml-2 text-xs text-neutral-500">{conteo}</span>
+                    <span className="ml-2 text-xs text-neutral-450">{conteo}</span>
                 </summary>
                 {abierto && total > 0 && (
                     <ul className="ml-1.5 border-l border-white/10 pl-4">

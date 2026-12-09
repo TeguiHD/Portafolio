@@ -380,7 +380,7 @@ export default function NginxConfigPage() {
 
                         {/* Basic Settings */}
                         <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-3">
-                            <h3 className="text-sm font-semibold text-white">Configuración Básica</h3>
+                            <h2 className="text-sm font-semibold text-white">Configuración Básica</h2>
 
                             <label className="block">
                                 <span className="text-xs text-neutral-400">Dominio</span>
@@ -418,7 +418,7 @@ export default function NginxConfigPage() {
 
                         {/* SSL */}
                         <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-3">
-                            <h3 className="text-sm font-semibold text-white">SSL / HTTPS</h3>
+                            <h2 className="text-sm font-semibold text-white">SSL / HTTPS</h2>
 
                             <Interruptor activo={cfg.ssl} alCambiar={(v) => update({ ssl: v })}>Habilitar SSL</Interruptor>
 
@@ -450,7 +450,7 @@ export default function NginxConfigPage() {
 
                         {/* Features */}
                         <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-3">
-                            <h3 className="text-sm font-semibold text-white">Características</h3>
+                            <h2 className="text-sm font-semibold text-white">Características</h2>
 
                             {([
                                 { key: "gzip" as const, label: "Compresión Gzip" },

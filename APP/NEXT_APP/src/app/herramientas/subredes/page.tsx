@@ -331,7 +331,7 @@ function PlanificadorVlsm() {
 
             <div className="mt-4">
                 <label htmlFor="vlsm-base" className="block text-sm font-medium text-white">Red base (CIDR)</label>
-                <p id="vlsm-base-ayuda" className="mt-1 text-xs text-neutral-500">IPv4 con prefijo, por ejemplo 192.168.10.0/24.</p>
+                <p id="vlsm-base-ayuda" className="mt-1 text-xs text-neutral-450">IPv4 con prefijo, por ejemplo 192.168.10.0/24.</p>
                 <input
                     id="vlsm-base"
                     type="text"
@@ -350,7 +350,7 @@ function PlanificadorVlsm() {
 
             <fieldset className="mt-5">
                 <legend className="text-sm font-medium text-white">Subredes</legend>
-                <div aria-hidden="true" className="mt-2 hidden grid-cols-[minmax(0,1fr)_7rem_2.75rem] gap-2 px-1 text-xs text-neutral-500 sm:grid">
+                <div aria-hidden="true" className="mt-2 hidden grid-cols-[minmax(0,1fr)_7rem_2.75rem] gap-2 px-1 text-xs text-neutral-450 sm:grid">
                     <span>Nombre</span>
                     <span>Hosts necesarios</span>
                     <span />
@@ -422,19 +422,19 @@ function PlanificadorVlsm() {
                         )}
                         <dl className="grid grid-cols-2 border-y border-white/10 sm:grid-cols-4 sm:divide-x sm:divide-white/10">
                             <div className="px-3 py-2">
-                                <dt className="text-xs text-neutral-500">Asignadas</dt>
+                                <dt className="text-xs text-neutral-450">Asignadas</dt>
                                 <dd className="font-mono text-sm text-white">{formatoCL.format(plan.usadas)} de {formatoCL.format(plan.base.tamano)}</dd>
                             </div>
                             <div className="px-3 py-2">
-                                <dt className="text-xs text-neutral-500">Libres</dt>
+                                <dt className="text-xs text-neutral-450">Libres</dt>
                                 <dd className="font-mono text-sm text-white">{formatoCL.format(plan.libresTotal)}</dd>
                             </div>
                             <div className="px-3 py-2">
-                                <dt className="text-xs text-neutral-500">Hosts pedidos</dt>
+                                <dt className="text-xs text-neutral-450">Hosts pedidos</dt>
                                 <dd className="font-mono text-sm text-white">{formatoCL.format(plan.subredes.reduce((suma, subred) => suma + subred.pedidos, 0))}</dd>
                             </div>
                             <div className="px-3 py-2">
-                                <dt className="text-xs text-neutral-500">Hosts útiles</dt>
+                                <dt className="text-xs text-neutral-450">Hosts útiles</dt>
                                 <dd className="font-mono text-sm text-white">{formatoCL.format(plan.subredes.reduce((suma, subred) => suma + subred.hostsUtiles, 0))}</dd>
                             </div>
                         </dl>
@@ -479,7 +479,7 @@ function PlanificadorVlsm() {
                                 : <>Espacio libre: <span className="font-mono text-neutral-200">{plan.libres.map(bloque => `${bloque.red}/${bloque.prefijo}`).join(", ")}</span></>}
                         </p>
                         {lectura.sinHosts.length > 0 && (
-                            <p className="mt-1 text-xs text-neutral-500">Sin hosts, fuera del plan: {lectura.sinHosts.join(", ")}.</p>
+                            <p className="mt-1 text-xs text-neutral-450">Sin hosts, fuera del plan: {lectura.sinHosts.join(", ")}.</p>
                         )}
 
                         <div className="mt-4 flex flex-wrap gap-2">
@@ -698,7 +698,7 @@ export default function SubnetCalculatorPage() {
                                 { label: "Última IP Utilizable", value: result.data.lastUsable, accent: true },
                             ].map(item => item.value === null ? (
                                 <div key={item.label} className="bg-white/5 rounded-xl p-4 border border-white/10">
-                                    <span className="text-xs text-neutral-500 block mb-1">{item.label}</span>
+                                    <span className="text-xs text-neutral-450 block mb-1">{item.label}</span>
                                     <span className="text-sm text-neutral-400">No tiene en un /{result.data.cidr}</span>
                                 </div>
                             ) : (
@@ -706,14 +706,13 @@ export default function SubnetCalculatorPage() {
                                     key={item.label}
                                     type="button"
                                     onClick={() => void copiar(item.value ?? "", item.label)}
-                                    aria-label={`Copiar ${item.label.toLowerCase()}: ${item.value}`}
                                     className="bg-white/5 rounded-xl p-4 border border-white/10 text-left hover:bg-white/8 transition-colors group"
                                 >
-                                    <span className="text-xs text-neutral-500 block mb-1">{item.label}</span>
+                                    <span className="text-xs text-neutral-450 block mb-1">{item.label}</span>
                                     <span className={`text-sm font-mono ${item.accent ? "text-blue-400" : "text-white"}`}>
                                         {item.value}
                                     </span>
-                                    <span className="text-[10px] text-neutral-600 block mt-1 group-hover:text-neutral-400 transition-colors">
+                                    <span className="text-[10px] text-neutral-450 block mt-1 group-hover:text-neutral-400 transition-colors">
                                         {estadoCopia(item.label, "Clic para copiar")}
                                     </span>
                                 </button>
@@ -723,19 +722,19 @@ export default function SubnetCalculatorPage() {
                         {/* Summary Stats */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-                                <span className="text-xs text-neutral-500 block">Hosts Totales</span>
+                                <span className="text-xs text-neutral-450 block">Hosts Totales</span>
                                 <span className="text-lg font-bold text-white">{formatoCL.format(result.data.totalHosts)}</span>
                             </div>
                             <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-                                <span className="text-xs text-neutral-500 block">Hosts Utilizables</span>
+                                <span className="text-xs text-neutral-450 block">Hosts Utilizables</span>
                                 <span className="text-lg font-bold text-blue-400">{formatoCL.format(result.data.usableHosts)}</span>
                             </div>
                             <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-                                <span className="text-xs text-neutral-500 block">Clase IP</span>
+                                <span className="text-xs text-neutral-450 block">Clase IP</span>
                                 <span className="text-lg font-bold text-white">{result.data.ipClass}</span>
                             </div>
                             <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-                                <span className="text-xs text-neutral-500 block">Tipo</span>
+                                <span className="text-xs text-neutral-450 block">Tipo</span>
                                 <span className={`text-lg font-bold ${result.data.rango === "Pública" ? "text-yellow-400" : "text-green-400"}`}>
                                     {result.data.rango}
                                 </span>
@@ -744,14 +743,14 @@ export default function SubnetCalculatorPage() {
 
                         {/* Binary Representation */}
                         <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                            <h3 className="text-sm font-semibold text-white mb-3">Representación Binaria</h3>
+                            <h2 className="text-sm font-semibold text-white mb-3">Representación Binaria</h2>
                             <div className="space-y-2 font-mono text-xs">
                                 <div className="bg-[#0F1724] rounded-lg p-3 overflow-x-auto">
-                                    <span className="text-neutral-500">Red:     </span>
+                                    <span className="text-neutral-450">Red:     </span>
                                     <span className="text-blue-400">{result.data.networkBinary}</span>
                                 </div>
                                 <div className="bg-[#0F1724] rounded-lg p-3 overflow-x-auto">
-                                    <span className="text-neutral-500">Máscara: </span>
+                                    <span className="text-neutral-450">Máscara: </span>
                                     <span className="text-green-400">{result.data.maskBinary}</span>
                                 </div>
                             </div>
@@ -759,7 +758,7 @@ export default function SubnetCalculatorPage() {
 
                         {/* Visual CIDR Slider */}
                         <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                            <h3 className="text-sm font-semibold text-white mb-3">Visualización de Bits</h3>
+                            <h2 className="text-sm font-semibold text-white mb-3">Visualización de Bits</h2>
                             <div className="flex gap-[1px] rounded overflow-hidden">
                                 {Array.from({ length: 32 }, (_, i) => (
                                     <div
@@ -769,7 +768,7 @@ export default function SubnetCalculatorPage() {
                                     />
                                 ))}
                             </div>
-                            <div className="flex justify-between mt-1 text-[10px] text-neutral-500">
+                            <div className="flex justify-between mt-1 text-[10px] text-neutral-450">
                                 <span>← {result.data.cidr} bits de red</span>
                                 <span>{32 - result.data.cidr} bits de host →</span>
                             </div>
@@ -779,7 +778,7 @@ export default function SubnetCalculatorPage() {
                         <div className="bg-blue-500/10 rounded-xl p-4 border border-blue-500/30">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <span className="text-xs text-neutral-500 block">Notación CIDR completa</span>
+                                    <span className="text-xs text-neutral-450 block">Notación CIDR completa</span>
                                     <span className="text-lg font-mono font-bold text-blue-300">
                                         {result.data.networkAddress}/{result.data.cidr}
                                     </span>
@@ -811,10 +810,10 @@ export default function SubnetCalculatorPage() {
                                     onClick={() => void copiar(item.full, item.label)}
                                     className="bg-white/5 rounded-xl p-4 border border-white/10 text-left hover:bg-white/8 transition-colors group"
                                 >
-                                    <span className="text-xs text-neutral-500 block mb-1">{item.label}</span>
+                                    <span className="text-xs text-neutral-450 block mb-1">{item.label}</span>
                                     <span className="text-sm font-mono text-blue-400 block">{item.value}</span>
-                                    <span className="text-[10px] font-mono text-neutral-600 block mt-1">{item.full}</span>
-                                    <span className="text-[10px] text-neutral-600 block mt-1 group-hover:text-neutral-400">
+                                    <span className="text-[10px] font-mono text-neutral-450 block mt-1">{item.full}</span>
+                                    <span className="text-[10px] text-neutral-450 block mt-1 group-hover:text-neutral-400">
                                         {estadoCopia(item.label, "Clic para copiar")}
                                     </span>
                                 </button>
@@ -823,18 +822,18 @@ export default function SubnetCalculatorPage() {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-                                <span className="text-xs text-neutral-500 block">Prefijo</span>
+                                <span className="text-xs text-neutral-450 block">Prefijo</span>
                                 <span className="text-lg font-bold text-white">/{result.data.prefix}</span>
                             </div>
                             <div className="bg-white/5 rounded-xl p-3 border border-white/10 text-center">
-                                <span className="text-xs text-neutral-500 block">Direcciones</span>
+                                <span className="text-xs text-neutral-450 block">Direcciones</span>
                                 <span className="text-lg font-bold text-blue-400">{result.data.totalAddresses}</span>
                             </div>
                         </div>
 
                         {/* Visual Prefix */}
                         <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                            <h3 className="text-sm font-semibold text-white mb-3">Visualización de Prefijo</h3>
+                            <h2 className="text-sm font-semibold text-white mb-3">Visualización de Prefijo</h2>
                             <div className="flex gap-[1px] rounded overflow-hidden">
                                 {Array.from({ length: 128 }, (_, i) => (
                                     <div
@@ -843,7 +842,7 @@ export default function SubnetCalculatorPage() {
                                     />
                                 ))}
                             </div>
-                            <div className="flex justify-between mt-1 text-[10px] text-neutral-500">
+                            <div className="flex justify-between mt-1 text-[10px] text-neutral-450">
                                 <span>← {result.data.prefix} bits de red</span>
                                 <span>{result.data.hostBits} bits de host →</span>
                             </div>
@@ -852,7 +851,7 @@ export default function SubnetCalculatorPage() {
                         <div className="bg-blue-500/10 rounded-xl p-4 border border-blue-500/30">
                             <div className="flex items-center justify-between">
                                 <div>
-                                    <span className="text-xs text-neutral-500 block">Notación CIDR</span>
+                                    <span className="text-xs text-neutral-450 block">Notación CIDR</span>
                                     <span className="text-lg font-mono font-bold text-blue-300">
                                         {result.data.networkAddress}/{result.data.prefix}
                                     </span>
@@ -872,7 +871,7 @@ export default function SubnetCalculatorPage() {
 
                 {!isValid && ipSolo && (
                     <div className="text-center py-8">
-                        <p className="text-neutral-500 text-sm">
+                        <p className="text-neutral-450 text-sm">
                             Introduce una dirección IPv{ipVersion} y un prefijo CIDR válidos
                         </p>
                     </div>
@@ -883,7 +882,7 @@ export default function SubnetCalculatorPage() {
                 {/* Reference Table */}
                 {ipVersion === 4 && (
                     <div className="mt-8 bg-white/5 rounded-xl p-4 border border-white/10">
-                        <h3 className="text-sm font-semibold text-white mb-3">Referencia Rápida CIDR</h3>
+                        <h2 className="text-sm font-semibold text-white mb-3">Referencia Rápida CIDR</h2>
                         <div className="overflow-x-auto">
                             <table className="w-full text-xs text-neutral-400">
                                 <thead>
@@ -920,7 +919,7 @@ export default function SubnetCalculatorPage() {
                     </div>
                 )}
 
-                <p className="mt-4 text-xs text-neutral-500">Todo se calcula en tu navegador.</p>
+                <p className="mt-4 text-xs text-neutral-450">Todo se calcula en tu navegador.</p>
 
             </main>
         </div>

@@ -167,7 +167,7 @@ export default function PasswordGeneratorPage() {
     const bits = entero.format(entropy);
     const toggleClass = (on: boolean) => on
         ? "bg-teal-500/20 border border-teal-500/40 text-teal-400"
-        : "bg-white/5 border border-white/10 text-neutral-500 hover:bg-white/10";
+        : "bg-white/5 border border-white/10 text-neutral-450 hover:bg-white/10";
 
     return (
         <div className="tool-page">
@@ -203,7 +203,7 @@ export default function PasswordGeneratorPage() {
                         </div>
                         <span className="text-xs font-medium px-2 py-0.5 rounded-full" style={{ background: `${securityLevel.color}15`, color: securityLevel.color }}>{securityLevel.label}</span>
                     </div>
-                    <p aria-live="polite" className="text-[11px] text-neutral-500 mt-2">
+                    <p aria-live="polite" className="text-[11px] text-neutral-450 mt-2">
                         {modo === "palabras"
                             ? <>{numPalabras} palabras{conNumero ? " y un número" : ""} • <span className="text-white font-medium">{bits} bits</span> • {securityLevel.tip}</>
                             : <>{length} caracteres • {charsetSize} posibles por posición • <span className="text-white font-medium">{bits} bits</span> • {securityLevel.tip}{grupos.length > 1 ? " • Lleva al menos uno de cada grupo elegido" : ""}</>}
@@ -277,7 +277,7 @@ export default function PasswordGeneratorPage() {
                                     </label>
                                 </div>
                             </div>
-                            <p className="text-[11px] leading-relaxed text-neutral-500 mb-3">
+                            <p className="text-[11px] leading-relaxed text-neutral-450 mb-3">
                                 Lista de {entero.format(TOTAL_PALABRAS)} palabras comunes sin tildes ni ñ, para escribirlas en cualquier teclado. Cada palabra suma {decimal.format(BITS_POR_PALABRA)} bits; el número va en una posición al azar. La mayúscula y el separador no suman entropía, pero ayudan con los sitios que los exigen.
                             </p>
                         </>
@@ -296,7 +296,7 @@ export default function PasswordGeneratorPage() {
                             <h2 className="text-white font-semibold text-sm flex items-center gap-2">
                                 Tiempo para descifrar
                             </h2>
-                            <a href="https://hashcat.net/wiki/" target="_blank" rel="noopener noreferrer" className="text-[11px] text-neutral-500 hover:text-white">Hashcat (documentación)</a>
+                            <a href="https://hashcat.net/wiki/" target="_blank" rel="noopener noreferrer" className="text-[11px] text-neutral-450 hover:text-white">Hashcat (documentación)</a>
                         </div>
 
                         <div role="group" aria-label="Escenario de ataque" className="grid grid-cols-3 sm:grid-cols-5 gap-1.5 mb-4">
@@ -310,8 +310,8 @@ export default function PasswordGeneratorPage() {
                         <div className="bg-black/30 rounded-xl p-4 text-center" aria-live="polite">
                             <div className="text-2xl sm:text-3xl font-bold mb-1" style={{ color: securityLevel.color }}>{crackTime.texto}</div>
                             {crackTime.universo && <p className="text-xs text-neutral-400 mb-1">{crackTime.universo}</p>}
-                            <p className="text-xs text-neutral-500">{currentScenario.desc} • {currentScenario.detail} • tiempo promedio (la mitad de las combinaciones)</p>
-                            {modo === "palabras" && <p className="text-[11px] text-neutral-500 mt-2">Supone que el atacante conoce la lista y el formato: la fuerza sale solo del azar.</p>}
+                            <p className="text-xs text-neutral-450">{currentScenario.desc} • {currentScenario.detail} • tiempo promedio (la mitad de las combinaciones)</p>
+                            {modo === "palabras" && <p className="text-[11px] text-neutral-450 mt-2">Supone que el atacante conoce la lista y el formato: la fuerza sale solo del azar.</p>}
 
                             {"isQuantum" in currentScenario && currentScenario.isQuantum && (
                                 <div className="mt-3 p-3 rounded-lg bg-white/5 border border-white/10 text-left">
@@ -337,7 +337,7 @@ export default function PasswordGeneratorPage() {
                         <div className="flex items-center gap-2">
                             <div className="text-left">
                                 <div className="text-white font-medium text-sm">Mejores prácticas de seguridad</div>
-                                <div className="text-[11px] text-neutral-500">Recomendaciones</div>
+                                <div className="text-[11px] text-neutral-450">Recomendaciones</div>
                             </div>
                         </div>
                         <svg className={`w-4 h-4 text-neutral-400 transition-transform duration-300 motion-reduce:transition-none ${showTips ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
@@ -372,7 +372,7 @@ export default function PasswordGeneratorPage() {
                         <div className="flex items-center gap-2">
                             <div className="text-left">
                                 <div className="text-white font-medium text-sm">Glosario de términos</div>
-                                <div className="text-[11px] text-neutral-500">Explicación de conceptos técnicos</div>
+                                <div className="text-[11px] text-neutral-450">Explicación de conceptos técnicos</div>
                             </div>
                         </div>
                         <svg className={`w-4 h-4 text-neutral-400 transition-transform duration-300 motion-reduce:transition-none ${showGlossary ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
@@ -423,7 +423,7 @@ export default function PasswordGeneratorPage() {
                                         <li><strong className="text-white">Server misconfiguration</strong> — Puertos abiertos, permisos incorrectos</li>
                                     </ul>
                                 </div>
-                                <p className="text-neutral-500 mt-2 text-[11px]">
+                                <p className="text-neutral-450 mt-2 text-[11px]">
                                     Por eso es crucial: 2FA, verificar URLs, usar HTTPS, mantener software actualizado, y confiar solo en servicios con buenas prácticas.
                                 </p>
                             </div>
@@ -468,9 +468,9 @@ export default function PasswordGeneratorPage() {
                             <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center justify-between p-2 rounded-lg bg-white/5 hover:bg-white/10 transition-colors group">
                                 <div>
                                     <span className="text-teal-400 group-hover:text-teal-300">{s.name}</span>
-                                    <span className="text-neutral-500 ml-2">— {s.desc}</span>
+                                    <span className="text-neutral-450 ml-2">— {s.desc}</span>
                                 </div>
-                                <svg className="w-3 h-3 text-neutral-500 group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                                <svg className="w-3 h-3 text-neutral-450 group-hover:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
                             </a>
                         ))}
                     </div>

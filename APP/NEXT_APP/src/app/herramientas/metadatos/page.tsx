@@ -834,7 +834,7 @@ export default function MetadataPage() {
                 {riskScore !== null && (
                     <div className="mb-6 bg-white/5 rounded-xl p-4 border border-white/10">
                         <div className="flex items-center justify-between mb-3">
-                            <h3 className="text-sm font-semibold text-white">Exposición de privacidad</h3>
+                            <h2 className="text-sm font-semibold text-white">Exposición de privacidad</h2>
                             <span className={`text-sm font-bold ${riskScore >= 60 ? "text-red-400" : riskScore >= 30 ? "text-yellow-400" : "text-green-400"}`}>
                                 {riskScore}%
                             </span>
@@ -857,19 +857,19 @@ export default function MetadataPage() {
                 {/* GPS Coordinates */}
                 {gpsData && (
                     <div className="mb-6 bg-red-500/10 rounded-xl p-4 border border-red-500/30">
-                        <h3 className="text-sm font-semibold text-red-300 mb-3">Coordenadas GPS detectadas</h3>
+                        <h2 className="text-sm font-semibold text-red-300 mb-3">Coordenadas GPS detectadas</h2>
                         <div className="grid grid-cols-2 gap-3 text-sm">
                             <div className="bg-black/20 rounded-lg p-3">
-                                <span className="text-xs text-neutral-500 block">Latitud</span>
+                                <span className="text-xs text-neutral-450 block">Latitud</span>
                                 <span className="text-white font-mono">{gpsData.latitude.toFixed(6)}</span>
                             </div>
                             <div className="bg-black/20 rounded-lg p-3">
-                                <span className="text-xs text-neutral-500 block">Longitud</span>
+                                <span className="text-xs text-neutral-450 block">Longitud</span>
                                 <span className="text-white font-mono">{gpsData.longitude.toFixed(6)}</span>
                             </div>
                             {gpsData.altitude !== undefined && (
                                 <div className="bg-black/20 rounded-lg p-3">
-                                    <span className="text-xs text-neutral-500 block">Altitud</span>
+                                    <span className="text-xs text-neutral-450 block">Altitud</span>
                                     <span className="text-white font-mono">{gpsData.altitude.toFixed(1)}m</span>
                                 </div>
                             )}
@@ -888,9 +888,9 @@ export default function MetadataPage() {
                 {/* EXIF Data Table */}
                 {exifData && Object.keys(exifData).length > 0 && (
                     <div className="mb-6 bg-white/5 rounded-xl p-4 border border-white/10">
-                        <h3 className="text-sm font-semibold text-white mb-3">
+                        <h2 className="text-sm font-semibold text-white mb-3">
                             Metadatos Encontrados ({Object.keys(exifData).length})
-                        </h3>
+                        </h2>
                         <div className="space-y-1">
                             {Object.entries(exifData).map(([key, value]) => (
                                 <div
@@ -947,7 +947,7 @@ export default function MetadataPage() {
 
                 {/* How it works */}
                 <div className="mt-8 bg-white/5 rounded-xl p-4 border border-white/10">
-                    <h3 className="text-sm font-semibold text-white mb-3">Qué puede revelar una imagen</h3>
+                    <h2 className="text-sm font-semibold text-white mb-3">Qué puede revelar una imagen</h2>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-neutral-400">
                         <div className="flex flex-col items-center text-center gap-2 p-3 rounded-lg bg-white/5">
                             <p><strong className="text-white">Ubicación GPS</strong><br />Coordenadas y altitud del lugar de captura</p>

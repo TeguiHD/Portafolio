@@ -324,7 +324,7 @@ export function ImageDropzone({
 
     return (
         <div ref={raiz} className="image-dropzone min-w-0 rounded-2xl" style={{ "--drop-accent": accentColor, outline: isDragging && currentImage ? `2px dashed ${accentColor}` : undefined, outlineOffset: 4 } as CSSProperties}>
-            <input ref={inputRef} type="file" accept={extensionesAceptadas(accept)} onChange={handleChange} aria-label="Seleccionar imagen" className="sr-only" tabIndex={-1} multiple={multiple} />
+            <input ref={inputRef} type="file" name="imagen" accept={extensionesAceptadas(accept)} onChange={handleChange} aria-label="Seleccionar imagen" className="sr-only" tabIndex={-1} multiple={multiple} />
             {currentImage ? (
                 <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111923]">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2">

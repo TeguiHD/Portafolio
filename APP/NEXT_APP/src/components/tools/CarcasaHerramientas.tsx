@@ -116,7 +116,7 @@ export function CarcasaHerramientas({ tools, relacionadas = {}, children }: { to
                 <div className="hc-dialogo-cab">
                     <label className="hc-buscar">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-                        <input ref={buscador} type="search" value={consulta} onChange={(e) => setConsulta(e.target.value)} placeholder="¿Qué necesitas hacer?" aria-label="Buscar en la navegación" autoComplete="off"
+                        <input ref={buscador} type="search" name="navegar" value={consulta} onChange={(e) => setConsulta(e.target.value)} placeholder="¿Qué necesitas hacer?" aria-label="Buscar en la navegación" autoComplete="off"
                             onKeyDown={(e) => {
                                 // Enter abre la primera que coincide; con el campo vacío no hay una «primera» que tenga sentido.
                                 if (e.key === "Enter" && consulta.trim()) dialogo.current?.querySelector<HTMLAnchorElement>("a[data-tool-link]")?.click();

@@ -291,11 +291,11 @@ export default function RegexTesterPage() {
                 <div className="studio-panel rounded-2xl p-4 sm:p-5 mb-4">
                     <div className="flex items-center gap-2 mb-3">
                         <div>
-                            <h3 className="text-white font-medium text-sm">Generar con IA</h3>
-                            <p className="text-[10px] text-neutral-500">Describe en español qué quieres buscar</p>
+                            <h2 className="text-white font-medium text-sm">Generar con IA</h2>
+                            <p className="text-[10px] text-neutral-450">Describe en español qué quieres buscar</p>
                         </div>
                         {rateLimitInfo && (
-                            <span className="ml-auto text-[10px] text-neutral-500">
+                            <span className="ml-auto text-[10px] text-neutral-450">
                                 {rateLimitInfo.remaining}/5 restantes
                             </span>
                         )}
@@ -335,7 +335,7 @@ export default function RegexTesterPage() {
                         <div className="mt-3 p-3 rounded-lg bg-green-500/10 border border-green-500/30">
                             <p className="text-green-400 text-xs font-medium mb-1">✓ Regex generada</p>
                             <p className="text-neutral-400 text-xs">{aiExplanation}</p>
-                            {aiLatency && <p className="text-[10px] text-neutral-600 mt-1">Generado en {aiLatency}ms</p>}
+                            {aiLatency && <p className="text-[10px] text-neutral-450 mt-1">Generado en {aiLatency}ms</p>}
 
                             {/* Generate Examples Button */}
                             <div className="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center gap-3">
@@ -354,7 +354,7 @@ export default function RegexTesterPage() {
                                         <>Generar ejemplos</>
                                     )}
                                 </button>
-                                <span className="text-[10px] text-neutral-600">
+                                <span className="text-[10px] text-neutral-450">
                                     Genera texto que coincida con tu regex
                                 </span>
                             </div>
@@ -427,10 +427,10 @@ export default function RegexTesterPage() {
                                 aria-pressed={activeFlags[f.char as keyof typeof activeFlags]}
                                 className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${activeFlags[f.char as keyof typeof activeFlags]
                                     ? 'bg-blue-500/20 border border-blue-500/40 text-blue-400'
-                                    : 'bg-white/5 border border-white/10 text-neutral-500 hover:bg-white/10'
+                                    : 'bg-white/5 border border-white/10 text-neutral-450 hover:bg-white/10'
                                     }`}
                             >
-                                {f.char} <span className="text-[10px] opacity-60">{f.name}</span>
+                                {f.char} <span className="text-[10px]">{f.name}</span>
                             </button>
                         ))}
                     </div>
@@ -443,10 +443,10 @@ export default function RegexTesterPage() {
                     )}
 
                     {/* Real: el worker se corta a los EXECUTION_TIMEOUT_MS (regex-client.ts). */}
-                    <p id="regex-limite" className="mb-2 text-xs text-neutral-500">Si una expresión tarda más de medio segundo (ReDoS), se detiene sola.</p>
+                    <p id="regex-limite" className="mb-2 text-xs text-neutral-450">Si una expresión tarda más de medio segundo (ReDoS), se detiene sola.</p>
 
                     {/* Stats */}
-                    <div aria-live="polite" className="flex flex-wrap gap-3 text-xs text-neutral-500">
+                    <div aria-live="polite" className="flex flex-wrap gap-3 text-xs text-neutral-450">
                         {!error && run && (
                             <>
                                 <span className="text-blue-400">{run.matches.length.toLocaleString("es-CL")}{run.truncated ? "+" : ""} coincidencia{run.matches.length !== 1 ? "s" : ""}</span>
@@ -459,9 +459,9 @@ export default function RegexTesterPage() {
 
                 {/* Common Patterns */}
                 <div className="bg-white/5 rounded-2xl p-4 border border-white/10 mb-4">
-                    <h3 className="text-sm font-medium text-white mb-3 flex items-center gap-2">
+                    <h2 className="text-sm font-medium text-white mb-3 flex items-center gap-2">
                         Patrones comunes
-                    </h3>
+                    </h2>
                     <div className="flex flex-wrap gap-2">
                         {COMMON_PATTERNS.map((p) => (
                             <button
@@ -489,16 +489,16 @@ export default function RegexTesterPage() {
                             placeholder="Ingresa el texto para probar tu regex..."
                             className="w-full h-48 bg-[#0a0e17] border border-white/10 rounded-xl p-3 text-white font-mono text-sm focus:ring-2 focus:ring-blue-500/50 outline-none resize-none"
                         />
-                        <p className="text-[10px] text-neutral-600 mt-1">{testString.length.toLocaleString("es-CL")}/{MAX_TEXT_LENGTH.toLocaleString("es-CL")} caracteres</p>
+                        <p className="text-[10px] text-neutral-450 mt-1">{testString.length.toLocaleString("es-CL")}/{MAX_TEXT_LENGTH.toLocaleString("es-CL")} caracteres</p>
                     </div>
 
                     <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
                         <div className="flex justify-between items-center mb-2">
-                            <h3 id="regex-resaltado" className="text-sm font-medium text-neutral-400">Coincidencias resaltadas</h3>
+                            <h2 id="regex-resaltado" className="text-sm font-medium text-neutral-400">Coincidencias resaltadas</h2>
                             {isExecuting && <span className="text-xs text-blue-400 animate-pulse motion-reduce:animate-none">Ejecutando…</span>}
                         </div>
                         <div role="region" aria-labelledby="regex-resaltado" tabIndex={0} className="w-full h-48 bg-[#0a0e17] border border-white/10 rounded-xl p-3 text-neutral-400 font-mono text-sm overflow-auto whitespace-pre-wrap">
-                            {testString ? highlightMatches() : <span className="text-neutral-600">Los resultados aparecerán aquí...</span>}
+                            {testString ? highlightMatches() : <span className="text-neutral-450">Los resultados aparecerán aquí...</span>}
                         </div>
                     </div>
                 </div>
@@ -535,7 +535,7 @@ export default function RegexTesterPage() {
                         <div className="flex items-center gap-2">
                             <div className="text-left">
                                 <div className="text-white font-medium text-sm">Cheatsheet de Regex</div>
-                                <div className="text-[11px] text-neutral-500">Referencia rápida de sintaxis</div>
+                                <div className="text-[11px] text-neutral-450">Referencia rápida de sintaxis</div>
                             </div>
                         </div>
                         <svg className={`w-4 h-4 text-neutral-400 transition-transform duration-300 ${showCheatsheet ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
@@ -551,12 +551,12 @@ export default function RegexTesterPage() {
                         <div className="px-4 pb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                             {CHEATSHEET.map((cat) => (
                                 <div key={cat.cat} className="bg-black/20 rounded-lg p-3">
-                                    <h4 className="text-cyan-400 text-xs font-medium mb-2">{cat.cat}</h4>
+                                    <h3 className="text-cyan-400 text-xs font-medium mb-2">{cat.cat}</h3>
                                     <div className="space-y-1">
                                         {cat.items.map(([syntax, desc]) => (
                                             <div key={syntax} className="flex justify-between text-[10px]">
                                                 <code className="text-white font-mono">{syntax}</code>
-                                                <span className="text-neutral-500">{desc}</span>
+                                                <span className="text-neutral-450">{desc}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -577,9 +577,9 @@ export default function RegexTesterPage() {
 
                 {/* How to Use Guide */}
                 <div className="bg-gradient-to-br from-blue-500/5 to-cyan-500/5 rounded-2xl border border-blue-500/20 p-5 mt-4">
-                    <h3 className="text-white font-semibold text-sm mb-4 flex items-center gap-2">
+                    <h2 className="text-white font-semibold text-sm mb-4 flex items-center gap-2">
                         ¿Cómo usar esta herramienta?
-                    </h3>
+                    </h2>
 
                     <div className="space-y-4 text-xs">
                         {/* Step by step */}
@@ -633,7 +633,7 @@ export default function RegexTesterPage() {
                             <p className="text-white font-medium mb-2">Ejemplo rápido</p>
                             <p className="text-neutral-400 mb-2">Para validar un email, usa el patrón de &quot;Patrones comunes&quot; → Email:</p>
                             <code className="text-purple-400 text-[10px] block bg-black/30 p-2 rounded">[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]&#123;2,&#125;</code>
-                            <p className="text-neutral-500 mt-2 text-[10px]">Esto encontrará textos como: usuario@ejemplo.com, test.email@dominio.cl</p>
+                            <p className="text-neutral-450 mt-2 text-[10px]">Esto encontrará textos como: usuario@ejemplo.com, test.email@dominio.cl</p>
                         </div>
                     </div>
                 </div>

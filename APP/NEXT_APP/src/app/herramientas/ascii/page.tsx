@@ -400,7 +400,7 @@ export default function AsciiArtPage() {
                             ].map((step) => (
                                 <div key={step.num} className="p-3 sm:p-4 bg-white/5 border border-white/10 rounded-xl text-center">
                                     <p className="font-medium text-white text-sm sm:text-base">{step.title}</p>
-                                    <p className="text-xs text-neutral-500 mt-0.5">{step.desc}</p>
+                                    <p className="text-xs text-neutral-450 mt-0.5">{step.desc}</p>
                                 </div>
                             ))}
                         </div>
@@ -414,7 +414,7 @@ export default function AsciiArtPage() {
                         <div className="bg-white/5 border border-white/10 rounded-xl p-3 sm:p-4 space-y-3">
                             {/* Presets Row */}
                             <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-                                <span className="text-xs text-neutral-500 flex-shrink-0 hidden sm:block">Ajustes rápidos:</span>
+                                <span className="text-xs text-neutral-450 flex-shrink-0 hidden sm:block">Ajustes rápidos:</span>
                                 {PRESETS.map((preset) => (
                                     <button
                                         key={preset.name}
@@ -435,7 +435,7 @@ export default function AsciiArtPage() {
                             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                                 {/* Width Control */}
                                 <div className="flex items-center gap-3 bg-white/5 rounded-lg px-3 py-2">
-                                    <label htmlFor="ascii-ancho" className="text-xs text-neutral-500 shrink-0">Ancho</label>
+                                    <label htmlFor="ascii-ancho" className="text-xs text-neutral-450 shrink-0">Ancho</label>
                                     <input
                                         id="ascii-ancho"
                                         type="range"
@@ -500,7 +500,7 @@ export default function AsciiArtPage() {
                                     {/* Character Set Section */}
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <label htmlFor="ascii-caracteres" className="block text-xs text-neutral-500 mb-1.5">Juego de caracteres</label>
+                                            <label htmlFor="ascii-caracteres" className="block text-xs text-neutral-450 mb-1.5">Juego de caracteres</label>
                                             <select
                                                 id="ascii-caracteres"
                                                 value={settings.charSet}
@@ -516,7 +516,7 @@ export default function AsciiArtPage() {
                                         {/* Custom Characters Input */}
                                         {settings.charSet === "custom" && (
                                             <div>
-                                                <label htmlFor="ascii-propios" className="block text-xs text-neutral-500 mb-1.5">Caracteres (oscuro → claro)</label>
+                                                <label htmlFor="ascii-propios" className="block text-xs text-neutral-450 mb-1.5">Caracteres (oscuro → claro)</label>
                                                 <input
                                                     id="ascii-propios"
                                                     type="text"
@@ -530,7 +530,7 @@ export default function AsciiArtPage() {
 
                                         {/* Space Density */}
                                         <div>
-                                            <p id="ascii-espaciado" className="block text-xs text-neutral-500 mb-1.5">Densidad de espaciado</p>
+                                            <p id="ascii-espaciado" className="block text-xs text-neutral-450 mb-1.5">Densidad de espaciado</p>
                                             <div className="flex gap-1 bg-white/5 p-1 rounded-lg" role="group" aria-labelledby="ascii-espaciado">
                                                 {[
                                                     { value: "normal", label: "Normal" },
@@ -564,7 +564,7 @@ export default function AsciiArtPage() {
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                             {/* Brightness */}
                                             <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2">
-                                                <label htmlFor="ascii-brightness" className="text-xs text-neutral-500 w-16">Brillo</label>
+                                                <label htmlFor="ascii-brightness" className="text-xs text-neutral-450 w-16">Brillo</label>
                                                 <input
                                                     id="ascii-brightness"
                                                     type="range"
@@ -579,7 +579,7 @@ export default function AsciiArtPage() {
 
                                             {/* Contrast */}
                                             <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2">
-                                                <label htmlFor="ascii-contrast" className="text-xs text-neutral-500 w-16">Contraste</label>
+                                                <label htmlFor="ascii-contrast" className="text-xs text-neutral-450 w-16">Contraste</label>
                                                 <input
                                                     id="ascii-contrast"
                                                     type="range"
@@ -594,7 +594,7 @@ export default function AsciiArtPage() {
 
                                             {/* Saturation */}
                                             <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2">
-                                                <label htmlFor="ascii-saturation" className="text-xs text-neutral-500 w-16">Saturación</label>
+                                                <label htmlFor="ascii-saturation" className="text-xs text-neutral-450 w-16">Saturación</label>
                                                 <input
                                                     id="ascii-saturation"
                                                     type="range"
@@ -609,7 +609,7 @@ export default function AsciiArtPage() {
 
                                             {/* Hue */}
                                             <div className="flex items-center gap-2 bg-white/5 rounded-lg px-3 py-2">
-                                                <label htmlFor="ascii-hue" className="text-xs text-neutral-500 w-16">Tono</label>
+                                                <label htmlFor="ascii-hue" className="text-xs text-neutral-450 w-16">Tono</label>
                                                 <input
                                                     id="ascii-hue"
                                                     type="range"
@@ -775,7 +775,7 @@ export default function AsciiArtPage() {
                                         Imagen original
                                     </span>
                                     {imageSize && (
-                                        <span className="text-[10px] text-neutral-600 font-mono">
+                                        <span className="text-[10px] text-neutral-450 font-mono">
                                             {imageSize.width}×{imageSize.height}px
                                         </span>
                                     )}
@@ -798,7 +798,7 @@ export default function AsciiArtPage() {
                                         <TerminalIcon />
                                         ASCII Art
                                         {hecho && (
-                                            <span className="font-mono text-[10px] text-neutral-600">
+                                            <span className="font-mono text-[10px] text-neutral-450">
                                                 {hecho.resultado.columnas}×{hecho.resultado.filas}
                                             </span>
                                         )}
@@ -813,7 +813,7 @@ export default function AsciiArtPage() {
                                         >
                                             <ZoomOutIcon />
                                         </button>
-                                        <span className="text-[10px] text-neutral-500 font-mono w-4 text-center" aria-hidden="true">{fontSize}</span>
+                                        <span className="text-[10px] text-neutral-450 font-mono w-4 text-center" aria-hidden="true">{fontSize}</span>
                                         <button
                                             type="button"
                                             onClick={() => setFontSize(prev => Math.min(12, prev + 1))}
@@ -919,7 +919,7 @@ export default function AsciiArtPage() {
                                     <span className="hidden xs:inline text-neutral-400">+ Color</span>
                                 </button>
                             </div>
-                            <p role="status" className="mt-2 text-center text-xs text-neutral-500">
+                            <p role="status" className="mt-2 text-center text-xs text-neutral-450">
                                 {copiado === "ascii" ? "Texto copiado." : fallo === "ascii" ? "No se pudo copiar. Usa TXT para descargarlo." : ""}
                             </p>
                             {errorExportar && <p role="alert" className="mt-2 text-center text-xs text-red-300">{errorExportar}</p>}

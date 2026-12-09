@@ -54,7 +54,7 @@ export function ToolAccessBlocked({ accessType, toolName = "Herramienta" }: Tool
                     title: "No disponible",
                     description: "No se pudo verificar el acceso a la herramienta. Por favor intenta más tarde.",
                     icon: (
-                        <svg className="w-16 h-16 text-neutral-500 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-16 h-16 text-neutral-450 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                     ),
@@ -79,7 +79,7 @@ export function ToolAccessBlocked({ accessType, toolName = "Herramienta" }: Tool
                 <div className="flex flex-col gap-3 justify-center items-center">
                     {content.action}
 
-                    <Link href="/herramientas" className="text-sm text-neutral-500 hover:text-white transition-colors flex items-center gap-2 mt-4">
+                    <Link href="/herramientas" className="text-sm text-neutral-450 hover:text-white transition-colors flex items-center gap-2 mt-4">
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
