@@ -13,7 +13,8 @@ const SITE_URL = "https://nicoholas.dev";
 // número debe actualizarse a mano junto con sitemap.ts; las herramientas, en
 // cambio, se derivan de TOOL_SEO_SLUGS y no deben tocar este archivo nunca.
 // + /servicios y sus tres páginas (22-11-2026); + /como-se-hizo (24-11-2026); + el índice: portada, método, revisor, 4 rankings y una ficha por sitio.
-const NON_TOOL_SITEMAP_PAGES = 12 + 3 + CATEGORIAS.length + EDICION.sitios.length;
+// + /contacto (09-12-2026, dejó de ser noindex).
+const NON_TOOL_SITEMAP_PAGES = 13 + 3 + CATEGORIAS.length + EDICION.sitios.length;
 const EXPECTED_SITEMAP_URL_COUNT = TOOL_SEO_SLUGS.length + NON_TOOL_SITEMAP_PAGES;
 
 test.describe("Sitemap y robots", () => {
