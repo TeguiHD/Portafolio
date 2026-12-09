@@ -23,7 +23,9 @@ const campo = { onBlur: marcar, onInvalid: marcar, onInput: alEscribir };
  * Contacto: una palabra enorme, el correo para copiar y un botón redondo que abre el formulario.
  * El formulario envía a /api/contact lo mismo que la sección anterior.
  */
-export function Contacto() {
+/** `comoPagina`: en /contacto la sección es la página entera y su título pasa a ser el h1 (en la portada es un h2). */
+export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
+    const Titulo = comoPagina ? "h1" : "h2";
     const motor = useMateria();
     const dialogo = useRef<HTMLDialogElement>(null), abierto = useRef(0), ocupado = useRef(false);
     // Cuánto adelanta o atrasa el reloj del servidor respecto del de este equipo (ms). El servidor compara la hora de
@@ -85,9 +87,9 @@ export function Contacto() {
         <section id="contacto" className="plano" data-forma="anillo" data-ancla="#ancla-anillo" aria-labelledby="ct-titulo">
             <Vista className="ancho centro" id="ancla-anillo">
                 <p className="ct-pre" data-sube="">¿Tienes un proyecto?</p>
-                <h2 className="ct-titulo" id="ct-titulo"><span className="linea-r" style={{ "--i": 1 } as CSSProperties}><span>Conversemos<i>.</i></span></span></h2>
+                <Titulo className="ct-titulo" id="ct-titulo"><span className="linea-r" style={{ "--i": 1 } as CSSProperties}><span>Conversemos<i>.</i></span></span></Titulo>
                 <div className="ct-fila" data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                    <button className="ct-correo" id="copiar" type="button" aria-label={`Copiar el correo ${CORREO}`} onClick={copiar}><span>{CORREO}</span><i>copiar</i></button>
+                    <button className="ct-correo" id="copiar" type="button" onClick={copiar}><span>{CORREO}</span><i>copiar</i></button>
                     <button className="ct-ir" id="ct-abrir" type="button" aria-label="Escribirme un mensaje" aria-haspopup="dialog" onClick={abrir}>
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
                     </button>

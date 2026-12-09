@@ -496,10 +496,12 @@ test.describe("modo escritorio", () => {
         }
     });
 
-    test("la página de contacto existe sola y no compite con la portada", async ({ page }) => {
+    // Desde el 09-12-2026 /contacto se indexa (decisión del dueño): canónica propia y el título como h1.
+    test("la página de contacto existe sola, se indexa y su título es el h1", async ({ page }) => {
         const r = await page.goto("/contacto");
         expect(r?.status()).toBe(200);
-        await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-        await expect(page.getByRole("heading", { name: /Conversemos/ })).toBeVisible();
+        await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/contacto$/);
+        await expect(page.getByRole("heading", { level: 1, name: /Conversemos/ })).toBeVisible();
     });
 });

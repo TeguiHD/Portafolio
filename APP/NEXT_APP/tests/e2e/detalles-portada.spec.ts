@@ -58,7 +58,7 @@ test.describe("Detalles: contacto", () => {
         });
         await page.goto(PORTADA, { waitUntil: "domcontentloaded" });
         await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", /.+/);
-        await page.getByRole("button", { name: "Copiar el correo contacto@nicoholas.dev" }).click();
+        await page.getByRole("button", { name: "contacto@nicoholas.dev copiar" }).click();
         const aviso = page.locator(".avisos .aviso");
         await expect(aviso).toHaveText("No se pudo copiar: contacto@nicoholas.dev");
         await expect(aviso.locator("svg")).toHaveCount(0);
