@@ -256,8 +256,16 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
         const s = syEvento, corre = s - syCuadro; syCuadro = sy = s;
         alCuadro();
         const alfaAntes = alfa;
-        alfa += ((forma === "marco" ? (movil() ? 0 : alfaMarco) : ALFA[forma]) - alfa) * (fisica ? 0.06 : 1);
+        const meta = forma === "marco" ? (movil() ? 0 : alfaMarco) : ALFA[forma];
+        alfa += (meta - alfa) * (fisica ? 0.06 : 1);
         ctx.clearRect(0, 0, W, H); fondo();
+        // Forma apagada (el marco en celular) y ya invisible: no hay partículas que simular ni pintar, solo el fondo.
+        // Antes se movían y pintaban las 1.800 con opacidad 0 hasta asentarse: un cuadro largo tras otro al cargar.
+        if (meta === 0 && alfa < 0.004) {
+            alfa = 0;
+            if (fisica && !corre && fondoQuieto) { if (++calma > 20) dormido = true; } else calma = 0;
+            return;
+        }
         const R = 120, R2 = R * R, X = puntero.x, Y = puntero.y;
         const tb = `rgb(${(nubeActual && nubeActual.tinta) || color.base} / ${alfa})`, ta = `rgb(${color.acento} / ${Math.min(1, alfa + 0.35)})`;
         let nt = 0, acento = false, mueve = 0; ctx.fillStyle = tb;

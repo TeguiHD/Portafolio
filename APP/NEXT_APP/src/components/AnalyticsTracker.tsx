@@ -27,8 +27,11 @@ function AnalyticsTrackerInner() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: "pageview", path, origen }),
-        keepalive: true,
-      }).catch(() => { });
+        priority: "low",
+        // La respuesta se lee aunque no se use: un POST cuyo cuerpo nadie lee queda «pendiente» para Chrome (medido con
+        // y sin `keepalive`), y Lighthouse y PageSpeed esperaban 45 s a que la red quedara en reposo («cargó demasiado
+        // lento»), midiendo el bloqueo sobre toda esa ventana.
+      }).then((r) => r.arrayBuffer()).catch(() => { });
     }, 1000); // Wait 1s before tracking
 
     return () => clearTimeout(timeoutId);
