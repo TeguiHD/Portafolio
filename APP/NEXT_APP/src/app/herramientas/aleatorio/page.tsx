@@ -397,7 +397,7 @@ export default function RandomPickerPage() {
                                 <p className="text-xs text-yellow-400 mt-2">Máximo {MAX_ITEMS} participantes</p>
                             )}
                             {repetidos > 0 && (
-                                <p className="text-xs text-neutral-500 mt-2">
+                                <p className="text-xs text-neutral-450 mt-2">
                                     {repetidos === 1 ? "Hay 1 nombre repetido" : `Hay ${repetidos} nombres repetidos`}: cada línea cuenta como una entrada distinta.
                                 </p>
                             )}
@@ -417,7 +417,7 @@ export default function RandomPickerPage() {
                                     aria-describedby="aleatorio-ganadores-ayuda"
                                     className="h-11 w-28 px-3 rounded-xl bg-[#0F1724] border border-white/10 text-white text-sm focus:outline-none focus:border-[#FF8A00]/50 disabled:opacity-50"
                                 />
-                                <p id="aleatorio-ganadores-ayuda" className="text-xs text-neutral-500 mt-2">
+                                <p id="aleatorio-ganadores-ayuda" className="text-xs text-neutral-450 mt-2">
                                     Nadie sale dos veces.
                                     {cantidadEfectiva > 1 && ` La ruleta gira ${cantidadEfectiva} veces, una por ganador; el que sale queda apagado.`}
                                     {names.length > 0 && cantidadPedida > names.length && (names.length === 1 ? " Hay 1 participante: sale ese." : ` Hay ${names.length} participantes: salen todos.`)}
@@ -450,7 +450,7 @@ export default function RandomPickerPage() {
                                     </button>
                                 </div>
                                 {names.length > 0 && (
-                                    <p className="text-xs text-neutral-500 mt-2">
+                                    <p className="text-xs text-neutral-450 mt-2">
                                         ~{Math.ceil(names.length / groupCount)} personas por grupo
                                     </p>
                                 )}
@@ -460,7 +460,7 @@ export default function RandomPickerPage() {
                         {/* History */}
                         {mode === "roulette" && history.length > 0 && (
                             <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                                <p className="text-xs text-neutral-500 mb-2">Historial</p>
+                                <p className="text-xs text-neutral-450 mb-2">Historial</p>
                                 <div className="flex flex-wrap gap-2">
                                     {history.map((name, i) => (
                                         <span key={i} className="px-2 py-1 rounded-lg bg-white/5 text-xs text-neutral-300">
@@ -610,7 +610,7 @@ export default function RandomPickerPage() {
                                                 className="p-3 rounded-xl border border-white/10 bg-white/5"
                                                 style={{ borderLeftColor: colors[i], borderLeftWidth: 4 }}
                                             >
-                                                <p className="text-xs text-neutral-500 mb-2">Grupo {i + 1}</p>
+                                                <p className="text-xs text-neutral-450 mb-2">Grupo {i + 1}</p>
                                                 <div className="flex flex-wrap gap-1">
                                                     {group.map((name, j) => (
                                                         <span

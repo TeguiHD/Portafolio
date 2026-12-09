@@ -253,7 +253,7 @@ export default function SteganographyPage() {
                                 maxLength={MAX_DECODE_LEN}
                                 spellCheck={false}
                             />
-                            <p id="stego-revisar-ayuda" className="text-xs text-neutral-500 mt-2">
+                            <p id="stego-revisar-ayuda" className="text-xs text-neutral-450 mt-2">
                                 Busca espacios de ancho cero, controles de dirección (bidi), selectores de variación sueltos y etiquetas Unicode. Se revisa en tu navegador mientras escribes.
                             </p>
                         </div>
@@ -315,7 +315,7 @@ export default function SteganographyPage() {
                                                         <mark className="mx-0.5 rounded px-1 text-[11px] text-white" style={{ background: `${ACCENT}40` }}><span aria-hidden="true">⟦{h.codigos.length}⟧</span><span className="sr-only">aquí hay {h.codigos.length} invisibles</span></mark>
                                                         {h.despues && <bdi>{h.despues}</bdi>}
                                                     </p>
-                                                    <p className="mt-1 text-neutral-500 break-words">{resumenCodigos(h)}</p>
+                                                    <p className="mt-1 text-neutral-450 break-words">{resumenCodigos(h)}</p>
                                                     {h.textoOculto && (
                                                         <p className="mt-1 text-amber-200 break-words">Texto escondido: «{h.textoOculto}»</p>
                                                     )}
@@ -323,7 +323,7 @@ export default function SteganographyPage() {
                                             ))}
                                         </ol>
                                         {analisis.hallazgos.length > MAX_HALLAZGOS_VISIBLES && (
-                                            <p className="mt-2 text-xs text-neutral-500">
+                                            <p className="mt-2 text-xs text-neutral-450">
                                                 Y {(analisis.hallazgos.length - MAX_HALLAZGOS_VISIBLES).toLocaleString("es-CL")} lugares más. El texto limpio los quita todos.
                                             </p>
                                         )}
@@ -348,7 +348,7 @@ export default function SteganographyPage() {
                             <label className="block">
                                 <div className="flex items-center justify-between mb-2">
                                     <span className="text-sm font-medium text-white">Mensaje Secreto</span>
-                                    <span className="text-xs text-neutral-500">{secret.length}/{MAX_SECRET_LEN}</span>
+                                    <span className="text-xs text-neutral-450">{secret.length}/{MAX_SECRET_LEN}</span>
                                 </div>
                                 <textarea
                                     value={secret}
@@ -368,7 +368,7 @@ export default function SteganographyPage() {
                             <label className="block">
                                 <div className="flex items-center justify-between mb-2">
                                     <span className="text-sm font-medium text-white">Texto portador</span>
-                                    <span className="text-xs text-neutral-500">Texto visible donde se reparte el mensaje oculto</span>
+                                    <span className="text-xs text-neutral-450">Texto visible donde se reparte el mensaje oculto</span>
                                 </div>
                                 <input
                                     type="text"
@@ -412,7 +412,7 @@ export default function SteganographyPage() {
                                 <div className="bg-[#0F1724] rounded-lg p-4 text-2xl text-center select-all">
                                     {encodedResult}
                                 </div>
-                                <p className="text-xs text-neutral-500 mt-2 text-center">
+                                <p className="text-xs text-neutral-450 mt-2 text-center">
                                     El texto visible se mantiene, pero ahora lleva caracteres invisibles repartidos entre sus elementos.
                                 </p>
 
@@ -476,7 +476,7 @@ export default function SteganographyPage() {
 
                 {/* How it works */}
                 <div className="mt-8 bg-white/5 rounded-xl p-4 border border-white/10">
-                    <h3 className="text-sm font-semibold text-white mb-3">Cómo se oculta el texto</h3>
+                    <h2 className="text-sm font-semibold text-white mb-3">Cómo se oculta el texto</h2>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-neutral-400">
                         <div className="flex flex-col items-center text-center gap-2 p-3 rounded-lg bg-white/5">
                             <p>Cada byte del mensaje (en UTF-8) se escribe como 8 bits</p>

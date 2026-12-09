@@ -168,7 +168,6 @@ export default function UnitConverterPage() {
                             key={cat.id}
                             type="button"
                             aria-pressed={category === cat.id}
-                            aria-label={cat.nombre}
                             onClick={() => elegirMagnitud(cat.id)}
                             style={category === cat.id ? { background: `${cat.color}1f`, borderColor: `${cat.color}80` } : undefined}
                             className={`relative flex min-h-11 flex-col items-center justify-center p-2 sm:p-3 rounded-xl transition-all duration-200 motion-reduce:transition-none ${category === cat.id
@@ -185,11 +184,10 @@ export default function UnitConverterPage() {
                                 {cat.corto}
                             </span>
                             <span
-                                className="text-xs font-medium hidden sm:block text-center leading-tight"
+                                className="sr-only sm:not-sr-only sm:block text-xs font-medium text-center leading-tight"
                                 style={category === cat.id ? { color: cat.color } : {}}
-                                aria-hidden="true"
                             >
-                                {cat.id === "consumo" ? "Consumo" : cat.nombre}
+                                {cat.id === "consumo" ? <>Consumo<span className="sr-only"> de combustible</span></> : cat.nombre}
                             </span>
 
                         </button>
@@ -262,7 +260,7 @@ export default function UnitConverterPage() {
                             </div>
 
                             {/* Unit full name */}
-                            <p className="text-xs text-neutral-500 pl-1">
+                            <p className="text-xs text-neutral-450 pl-1">
                                 {desde.nombre} · usa coma para los decimales (1,5)
                             </p>
                         </div>
@@ -447,7 +445,7 @@ export default function UnitConverterPage() {
                             </div>
 
                             {/* Unit full name */}
-                            <p className="text-xs text-neutral-500 pl-1">
+                            <p className="text-xs text-neutral-450 pl-1">
                                 {hacia.nombre}
                             </p>
                         </div>
@@ -470,7 +468,7 @@ export default function UnitConverterPage() {
                             <p className="text-sm text-neutral-300">
                                 <span className="font-semibold text-white">{formatoCL(numero)}</span>
                                 {" "}{desde.nombre.toLowerCase()}{" "}
-                                <span className="text-neutral-500">=</span>{" "}
+                                <span className="text-neutral-450">=</span>{" "}
                                 <span className="font-bold text-lg" style={{ color }}>
                                     {formatoCL(result)}
                                 </span>
@@ -503,7 +501,7 @@ export default function UnitConverterPage() {
                     <table className="w-full text-sm">
                         <caption className="sr-only">Equivalencias de {formatoCL(base)} {desde.nombre.toLowerCase()} en todas las unidades de {activeCategory.nombre.toLowerCase()}</caption>
                         <thead>
-                            <tr className="text-left text-xs text-neutral-500">
+                            <tr className="text-left text-xs text-neutral-450">
                                 <th scope="col" className="py-2 pr-3 font-medium">Unidad</th>
                                 <th scope="col" className="py-2 text-right font-medium">Valor</th>
                             </tr>
@@ -514,7 +512,7 @@ export default function UnitConverterPage() {
                                 return (
                                     <tr key={unidad.id} className="border-t border-white/[0.06]" style={destino ? { background: `${color}12` } : undefined}>
                                         <th scope="row" className="py-2 pr-3 text-left font-normal text-neutral-300">
-                                            {unidad.nombre} <span className="text-neutral-500">({unidad.simbolo})</span>
+                                            {unidad.nombre} <span className="text-neutral-450">({unidad.simbolo})</span>
                                             {destino && <span className="sr-only"> (unidad de destino)</span>}
                                         </th>
                                         <td className="py-2 text-right font-mono tabular-nums" style={destino ? { color } : undefined}>
@@ -525,7 +523,7 @@ export default function UnitConverterPage() {
                             })}
                         </tbody>
                     </table>
-                    <p className="mt-3 text-[11px] text-neutral-500">Hasta 12 cifras significativas. Los factores siguen las definiciones oficiales; las cifras con «≈», «unos» o «cerca de» en la explicación están redondeadas.</p>
+                    <p className="mt-3 text-[11px] text-neutral-450">Hasta 12 cifras significativas. Los factores siguen las definiciones oficiales; las cifras con «≈», «unos» o «cerca de» en la explicación están redondeadas.</p>
                 </div>
 
             </main>

@@ -15,6 +15,9 @@
   --color-neutral-light: #F8FAFC;
   --color-neutral-dark: #111827;
   --color-neutral-mid: #1E293B;
+  /* Texto de tercer nivel sobre las superficies oscuras del sitio: neutral-500 (#737373) daba 3,4–4,2:1 y no pasa AA;
+     este llega a 4,9:1 en la superficie más clara (#202125) y sigue un paso por debajo de neutral-400. */
+  --color-neutral-450: #8f8f8f;
 
   /* Typography */
   --font-sans: var(--font-inter), Inter, system-ui, sans-serif;

@@ -718,7 +718,7 @@ All activities are monitored and logged.
                     <label className="block">
                         <div className="flex items-center justify-between mb-2">
                             <span className="text-sm font-medium text-white">Texto</span>
-                            <span className="text-xs text-neutral-500" aria-hidden="true">{text.length}/{MAX_INPUT_LENGTH}</span>
+                            <span className="text-xs text-neutral-450" aria-hidden="true">{text.length}/{MAX_INPUT_LENGTH}</span>
                         </div>
                         <input
                             type="text"
@@ -843,17 +843,17 @@ All activities are monitored and logged.
 
                 {/* Installation Guide */}
                 <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                    <h3 className="text-sm font-semibold text-white mb-3">Cómo instalar</h3>
+                    <h2 className="text-sm font-semibold text-white mb-3">Cómo instalar</h2>
                     <div className="space-y-3 text-xs text-neutral-400">
                         <div className="bg-[#0F1724] rounded-lg p-3">
-                            <p className="text-neutral-500 mb-1"># Opción 1: Como MOTD (se muestra al iniciar sesión)</p>
+                            <p className="text-neutral-450 mb-1"># Opción 1: Como MOTD (se muestra al iniciar sesión)</p>
                             <code className="text-green-400">
                                 sudo cp banner.sh /etc/profile.d/banner.sh<br />
                                 sudo chmod +x /etc/profile.d/banner.sh
                             </code>
                         </div>
                         <div className="bg-[#0F1724] rounded-lg p-3">
-                            <p className="text-neutral-500 mb-1"># Opción 2: Como banner SSH previo al login</p>
+                            <p className="text-neutral-450 mb-1"># Opción 2: Como banner SSH previo al login</p>
                             <code className="text-green-400">
                                 sudo cp motd /etc/issue.net<br />
                                 # En /etc/ssh/sshd_config: Banner /etc/issue.net<br />
@@ -861,7 +861,7 @@ All activities are monitored and logged.
                             </code>
                         </div>
                         <div className="bg-[#0F1724] rounded-lg p-3">
-                            <p className="text-neutral-500 mb-1"># Opción 3: Bash ~/.bashrc personal</p>
+                            <p className="text-neutral-450 mb-1"># Opción 3: Bash ~/.bashrc personal</p>
                             <code className="text-green-400">
                                 echo &apos;source ~/banner.sh&apos; {">>"} ~/.bashrc
                             </code>

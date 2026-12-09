@@ -20,8 +20,8 @@ interface MatchInfoPanelProps {
 }
 
 function Valor({ value }: { value: string | null }) {
-    if (value === null) return <span className="text-neutral-500 italic">no participó</span>;
-    if (value === "") return <span className="text-neutral-500 italic">vacío</span>;
+    if (value === null) return <span className="text-neutral-450 italic">no participó</span>;
+    if (value === "") return <span className="text-neutral-450 italic">vacío</span>;
     return <span className="font-mono text-green-400 bg-green-500/10 rounded px-1.5 py-0.5 break-all whitespace-pre-wrap">{value}</span>;
 }
 
@@ -35,7 +35,7 @@ export function MatchInfoPanel({ details, groupNames, total, truncated, empty, m
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div className="flex items-center gap-2">
                     <span aria-hidden="true" className="w-6 h-6 rounded-lg bg-blue-500/20 flex items-center justify-center text-xs">📊</span>
-                    <h3 id="regex-grupos" className="text-sm font-medium text-white">Coincidencias y grupos</h3>
+                    <h2 id="regex-grupos" className="text-sm font-medium text-white">Coincidencias y grupos</h2>
                 </div>
                 <span role="status" className="sr-only">{copyState === "ok" ? "Lista copiada" : copyState === "fail" ? "No se pudo copiar" : ""}</span>
                 {total > 0 && (
@@ -50,11 +50,11 @@ export function MatchInfoPanel({ details, groupNames, total, truncated, empty, m
             </div>
 
             {empty ? (
-                <p className="text-xs text-neutral-500">Escribe una regex y un texto para ver cada coincidencia con sus grupos.</p>
+                <p className="text-xs text-neutral-450">Escribe una regex y un texto para ver cada coincidencia con sus grupos.</p>
             ) : blockedMessage ? (
-                <p className="text-xs text-neutral-500">{blockedMessage}</p>
+                <p className="text-xs text-neutral-450">{blockedMessage}</p>
             ) : total === 0 ? (
-                <p className="text-xs text-neutral-500">No hay coincidencias.</p>
+                <p className="text-xs text-neutral-450">No hay coincidencias.</p>
             ) : (
                 <>
                     <ol aria-label="Coincidencias" className="max-h-80 overflow-y-auto space-y-2 pr-1">
@@ -62,16 +62,16 @@ export function MatchInfoPanel({ details, groupNames, total, truncated, empty, m
                             <li key={`${i}-${match.index}`} className="bg-black/30 rounded-lg p-3 border border-white/5">
                                 <div className="flex items-center justify-between gap-2 mb-2">
                                     <span className="text-xs font-medium text-blue-400">Coincidencia {i + 1}</span>
-                                    <span className="text-[11px] text-neutral-500">posición {match.index}–{match.end}</span>
+                                    <span className="text-[11px] text-neutral-450">posición {match.index}–{match.end}</span>
                                 </div>
                                 <div className="text-sm">
-                                    {match.text === "" ? <span className="text-xs text-neutral-500 italic">coincidencia vacía</span> : <span className="font-mono text-white bg-blue-500/10 rounded px-2 py-1 break-all whitespace-pre-wrap">{match.text}</span>}
+                                    {match.text === "" ? <span className="text-xs text-neutral-450 italic">coincidencia vacía</span> : <span className="font-mono text-white bg-blue-500/10 rounded px-2 py-1 break-all whitespace-pre-wrap">{match.text}</span>}
                                 </div>
                                 {match.groups.length > 0 && (
                                     <dl className="mt-2 pt-2 border-t border-white/5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
                                         {match.groups.map((value, gi) => (
                                             <div key={gi} className="contents">
-                                                <dt className="text-neutral-500">
+                                                <dt className="text-neutral-450">
                                                     Grupo {gi + 1}
                                                     {groupNames[gi] && <span className="text-cyan-400"> «{groupNames[gi]}»</span>}
                                                 </dt>
@@ -80,12 +80,12 @@ export function MatchInfoPanel({ details, groupNames, total, truncated, empty, m
                                         ))}
                                     </dl>
                                 )}
-                                {match.hiddenGroups > 0 && <p className="mt-1 text-[11px] text-neutral-500">Y {match.hiddenGroups} grupos más.</p>}
+                                {match.hiddenGroups > 0 && <p className="mt-1 text-[11px] text-neutral-450">Y {match.hiddenGroups} grupos más.</p>}
                             </li>
                         ))}
                     </ol>
                     {total > details.length && (
-                        <p className="mt-2 text-[11px] text-neutral-500">
+                        <p className="mt-2 text-[11px] text-neutral-450">
                             Se detallan las primeras {details.length.toLocaleString("es-CL")} de {totalText} coincidencias.
                         </p>
                     )}

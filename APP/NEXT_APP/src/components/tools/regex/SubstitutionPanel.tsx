@@ -28,7 +28,7 @@ export function SubstitutionPanel({ open, onOpenChange, replacement, onReplaceme
         <details open={open} onToggle={(e) => onOpenChange(e.currentTarget.open)} className="bg-white/5 rounded-2xl border border-white/10 mb-4">
             <summary className="cursor-pointer p-4 min-h-11 text-sm font-medium text-white">
                 Buscar y reemplazar
-                <span className="ml-2 text-[11px] font-normal text-neutral-500">usa $1, $&lt;nombre&gt; y $&amp;</span>
+                <span className="ml-2 text-[11px] font-normal text-neutral-450">usa $1, $&lt;nombre&gt; y $&amp;</span>
             </summary>
 
             <div className="px-4 pb-4 space-y-3">
@@ -46,7 +46,7 @@ export function SubstitutionPanel({ open, onOpenChange, replacement, onReplaceme
                         aria-describedby="regex-reemplazo-ayuda"
                         className="w-full bg-black/40 border border-white/10 rounded-lg px-3 py-2.5 text-sm text-white font-mono placeholder:text-neutral-600 focus:ring-2 focus:ring-orange-500/50 outline-none"
                     />
-                    <p id="regex-reemplazo-ayuda" className="text-[11px] text-neutral-500 mt-1.5">
+                    <p id="regex-reemplazo-ayuda" className="text-[11px] text-neutral-450 mt-1.5">
                         <code className="text-orange-300">$1</code>, <code className="text-orange-300">$2</code>… grupo por número ·{" "}
                         <code className="text-orange-300">$&lt;nombre&gt;</code> grupo con nombre ·{" "}
                         <code className="text-orange-300">$&amp;</code> la coincidencia completa ·{" "}
@@ -56,7 +56,7 @@ export function SubstitutionPanel({ open, onOpenChange, replacement, onReplaceme
                 </div>
 
                 {!ready ? (
-                    <p className="text-xs text-neutral-500">Escribe una regex y un texto de prueba para ver el resultado.</p>
+                    <p className="text-xs text-neutral-450">Escribe una regex y un texto de prueba para ver el resultado.</p>
                 ) : result && (
                     <div>
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">

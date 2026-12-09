@@ -131,7 +131,7 @@ function RevisionCorreo({ data }: { data: CorreoResponse }) {
         <div className="grid gap-6 lg:grid-cols-2">
             <section aria-labelledby="dns-spf-titulo" className="min-w-0">
                 <h3 id="dns-spf-titulo" className="text-sm font-semibold text-white">SPF</h3>
-                <p className="mt-1 text-xs text-neutral-500">TXT que empieza con v=spf1 en {data.domain}</p>
+                <p className="mt-1 text-xs text-neutral-450">TXT que empieza con v=spf1 en {data.domain}</p>
                 <RegistroCrudo registros={spf.registros} vacio={spf.estado === "error-consulta" ? "No se pudo leer." : "Sin registro SPF."} />
                 {spf.estado === "ok" && (
                     <p className="mt-3 text-sm text-neutral-300">
@@ -152,7 +152,7 @@ function RevisionCorreo({ data }: { data: CorreoResponse }) {
                                         {termino.explicacion}
                                         {incluido?.nota ? ` (${incluido.nota})` : ""}
                                     </dd>
-                                    <dd className="text-xs tabular-nums text-neutral-500">
+                                    <dd className="text-xs tabular-nums text-neutral-450">
                                         {termino.consultas > 0 ? `${termino.consultas}${extra} ${termino.consultas === 1 && !extra ? "consulta" : "consultas"}` : ""}
                                     </dd>
                                 </div>
@@ -164,7 +164,7 @@ function RevisionCorreo({ data }: { data: CorreoResponse }) {
 
             <section aria-labelledby="dns-dmarc-titulo" className="min-w-0">
                 <h3 id="dns-dmarc-titulo" className="text-sm font-semibold text-white">DMARC</h3>
-                <p className="mt-1 text-xs text-neutral-500">TXT en {dmarc.nombre}</p>
+                <p className="mt-1 text-xs text-neutral-450">TXT en {dmarc.nombre}</p>
                 <RegistroCrudo registros={dmarc.registros} vacio={dmarc.estado === "error-consulta" ? "No se pudo leer." : "Sin registro DMARC."} />
                 <ListaObservaciones items={dmarc.observaciones} />
                 {dmarc.filas.length > 0 && (
@@ -179,7 +179,7 @@ function RevisionCorreo({ data }: { data: CorreoResponse }) {
                 )}
             </section>
 
-            <div className="space-y-1 text-xs leading-5 text-neutral-500 lg:col-span-2">
+            <div className="space-y-1 text-xs leading-5 text-neutral-450 lg:col-span-2">
                 <p>El conteo de SPF es aproximado: suma include, a, mx, ptr, exists y redirect, y sigue cada include; no expande macros ni cuenta las búsquedas internas de mx.</p>
                 <p>DMARC también aprueba un correo con DKIM alineado. DKIM no se revisa aquí porque hace falta el selector: consulta el TXT de selector._domainkey.{data.domain}.</p>
                 <p>Leído desde {data.resolvers}.</p>
@@ -318,7 +318,7 @@ export default function DnsCheckerPage() {
                         >
                             <div>
                                 <label htmlFor="dns-nombre" className="block text-sm font-medium text-neutral-200">Dominio o IP</label>
-                                <p id="dns-nombre-ayuda" className="mt-1 text-xs text-neutral-500">
+                                <p id="dns-nombre-ayuda" className="mt-1 text-xs text-neutral-450">
                                     Acepta subdominios como _dmarc.ejemplo.com, una URL o un correo (se usa su dominio). Con una IP se consulta su nombre inverso (PTR).
                                 </p>
                             </div>
@@ -366,7 +366,7 @@ export default function DnsCheckerPage() {
                                         </button>
                                     ))}
                                 </div>
-                                <p className="mt-2 text-xs leading-5 text-neutral-500">
+                                <p className="mt-2 text-xs leading-5 text-neutral-450">
                                     {tipoElegido?.desc}.{tipoElegido?.formato ? ` ${tipoElegido.formato}` : ""}
                                 </p>
                             </div>
@@ -379,7 +379,7 @@ export default function DnsCheckerPage() {
                                 >
                                     {revisandoCorreo ? "Revisando..." : "Revisar SPF y DMARC"}
                                 </button>
-                                <p className="text-xs text-neutral-500">Revisa la seguridad del correo del dominio escrito.</p>
+                                <p className="text-xs text-neutral-450">Revisa la seguridad del correo del dominio escrito.</p>
                             </div>
                         </form>
                         <div className="grid grid-cols-2 gap-3 self-start">
@@ -492,7 +492,7 @@ export default function DnsCheckerPage() {
                                                     <span className={`h-2.5 w-2.5 rounded-full ${styles.dot}`} />
                                                     <p className="text-sm font-semibold text-white">{result.name}</p>
                                                 </div>
-                                                <p className="mt-1 text-[11px] font-mono text-neutral-600">{result.ip}</p>
+                                                <p className="mt-1 text-[11px] font-mono text-neutral-450">{result.ip}</p>
                                             </div>
                                             <StudioChip accentColor={ACCENT} active={result.status === "success"}>
                                                 {result.status === "pending"
@@ -520,7 +520,7 @@ export default function DnsCheckerPage() {
                                                         <div key={`${result.id}-${indice}-${record.value}`} className="rounded-xl border border-white/5 bg-white/5 px-3 py-2">
                                                             <p className="break-all font-mono text-sm text-white">{record.value}</p>
                                                             {record.ttl !== null && (
-                                                                <p className="mt-1 text-[11px] text-neutral-500">TTL {record.ttl}s</p>
+                                                                <p className="mt-1 text-[11px] text-neutral-450">TTL {record.ttl}s</p>
                                                             )}
                                                         </div>
                                                     ))}

@@ -90,7 +90,7 @@ export function Explorador({ raiz, inicial, vez = 0, alAbrir }: { raiz: Nodo; in
                     ))}
                 </nav>
                 <label className="ex-buscar">
-                    <input type="search" value={buscar} onChange={(e) => { setBuscar(e.target.value); setSel(null); }} placeholder={`Buscar en ${carpeta.nombre}`} aria-label={`Buscar en ${carpeta.nombre}`} />
+                    <input type="search" name="buscar" value={buscar} onChange={(e) => { setBuscar(e.target.value); setSel(null); }} placeholder={`Buscar en ${carpeta.nombre}`} aria-label={`Buscar en ${carpeta.nombre}`} />
                     <Search size={14} aria-hidden="true" />
                 </label>
             </div>

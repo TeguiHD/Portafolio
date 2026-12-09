@@ -435,7 +435,7 @@ export default function ReverseShellPage() {
                                 <div className="p-4">
                                     <div className="flex items-center justify-between mb-2">
                                         <div className="flex items-center gap-2">
-                                            <h3 className="text-sm font-semibold text-white">{payload.name}</h3>
+                                            <h2 className="text-sm font-semibold text-white">{payload.name}</h2>
                                         </div>
                                         {isValid && (
                                             <button
@@ -447,7 +447,7 @@ export default function ReverseShellPage() {
                                             </button>
                                         )}
                                     </div>
-                                    <p className="text-xs text-neutral-500 mb-3">{payload.description}</p>
+                                    <p className="text-xs text-neutral-450 mb-3">{payload.description}</p>
 
                                     {isValid ? (
                                         <>
@@ -459,14 +459,14 @@ export default function ReverseShellPage() {
 
                                             {showListeners && listener && (
                                                 <div className="mt-2">
-                                                    <span className="text-[10px] text-neutral-500 uppercase tracking-wider">Listener:</span>
+                                                    <span className="text-[10px] text-neutral-450 uppercase tracking-wider">Listener:</span>
                                                     <div className="bg-[#0F1724] rounded-lg p-3 mt-1 flex items-center justify-between gap-2">
                                                         <code className="text-xs text-blue-400 whitespace-pre-wrap break-all font-mono">
                                                             {listener}
                                                         </code>
                                                         <button
                                                             onClick={() => handleCopy(listener, `${payload.id}-listener`)}
-                                                            className="text-xs text-neutral-500 hover:text-white transition-colors shrink-0"
+                                                            className="text-xs text-neutral-450 hover:text-white transition-colors shrink-0"
                                                         >
                                                             {copiedId === `${payload.id}-listener` ? "✓" : "Copiar"}
                                                         </button>
@@ -475,14 +475,14 @@ export default function ReverseShellPage() {
                                             )}
 
                                             {payload.notes && (
-                                                <p className="text-[10px] text-neutral-500 mt-2 italic">
+                                                <p className="text-[10px] text-neutral-450 mt-2 italic">
                                                     {payload.notes}
                                                 </p>
                                             )}
                                         </>
                                     ) : (
                                         <div className="bg-[#0F1724] rounded-lg p-3 text-center">
-                                            <span className="text-xs text-neutral-500">
+                                            <span className="text-xs text-neutral-450">
                                                 Introduce una IP y puerto válidos para generar el payload
                                             </span>
                                         </div>
@@ -495,24 +495,24 @@ export default function ReverseShellPage() {
 
                 {filteredPayloads.length === 0 && (
                     <div className="text-center py-12">
-                        <p className="text-neutral-500">No se encontraron payloads para esa búsqueda.</p>
+                        <p className="text-neutral-450">No se encontraron payloads para esa búsqueda.</p>
                     </div>
                 )}
 
                 {/* Stabilize Shell Tips */}
                 <div className="mt-8 bg-white/5 rounded-xl p-4 border border-white/10">
-                    <h3 className="text-sm font-semibold text-white mb-3">Estabilizar la Shell</h3>
+                    <h2 className="text-sm font-semibold text-white mb-3">Estabilizar la Shell</h2>
                     <div className="space-y-2 text-xs text-neutral-400 font-mono">
                         <div className="bg-[#0F1724] rounded-lg p-3">
-                            <p className="text-neutral-500 mb-1"># Paso 1: Spawnar TTY con Python</p>
+                            <p className="text-neutral-450 mb-1"># Paso 1: Spawnar TTY con Python</p>
                             <code className="text-green-400">python3 -c &apos;import pty; pty.spawn(&quot;/bin/bash&quot;)&apos;</code>
                         </div>
                         <div className="bg-[#0F1724] rounded-lg p-3">
-                            <p className="text-neutral-500 mb-1"># Paso 2: Background + configurar terminal</p>
+                            <p className="text-neutral-450 mb-1"># Paso 2: Background + configurar terminal</p>
                             <code className="text-green-400">Ctrl+Z<br />stty raw -echo; fg</code>
                         </div>
                         <div className="bg-[#0F1724] rounded-lg p-3">
-                            <p className="text-neutral-500 mb-1"># Paso 3: Variables de entorno</p>
+                            <p className="text-neutral-450 mb-1"># Paso 3: Variables de entorno</p>
                             <code className="text-green-400">export TERM=xterm-256color<br />export SHELL=bash</code>
                         </div>
                     </div>
@@ -520,7 +520,7 @@ export default function ReverseShellPage() {
 
                 {/* MITRE ATT&CK Reference */}
                 <div className="mt-4 bg-white/5 rounded-xl p-4 border border-white/10">
-                    <h3 className="text-sm font-semibold text-white mb-2">Referencias MITRE ATT&CK</h3>
+                    <h2 className="text-sm font-semibold text-white mb-2">Referencias MITRE ATT&CK</h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-neutral-400">
                         <div className="p-2 bg-white/5 rounded-lg">
                             <strong className="text-white">T1059</strong> — Command and Scripting Interpreter

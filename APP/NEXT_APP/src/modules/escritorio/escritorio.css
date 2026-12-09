@@ -68,6 +68,7 @@
 
 /* ---------- Escritorio e íconos ---------- */
 .es-mesa { position: absolute; inset: 0 0 48px 0; }
+.es-mesa:focus { outline: none; } /* destino del enlace «Saltar al contenido»: recibe el foco, sin marco alrededor de toda la mesa */
 .es-iconos { position: absolute; inset: 0; outline: none; }
 .es-icono-escritorio {
     position: absolute; width: calc(var(--cw) - 4px); height: calc(var(--ch) - 4px); padding: 6px 4px 4px; box-sizing: border-box;

@@ -265,7 +265,7 @@ export default function ImageSteganographyPage() {
                             <div className="flex items-center justify-between mb-3">
                                 <span className="text-sm font-medium text-white">Imagen PNG</span>
                                 {capacity > 0 && (
-                                    <span className="text-xs text-neutral-500">
+                                    <span className="text-xs text-neutral-450">
                                         Capacidad aprox.: ~{capacity.toLocaleString()} caracteres
                                     </span>
                                 )}
@@ -288,7 +288,7 @@ export default function ImageSteganographyPage() {
                                 <label className="block">
                                     <div className="flex items-center justify-between mb-2">
                                         <span className="text-sm font-medium text-white">Mensaje Secreto</span>
-                                        <span className="text-xs text-neutral-500">
+                                        <span className="text-xs text-neutral-450">
                                             {message.length.toLocaleString("es-CL")}/{MAX_MESSAGE_LENGTH.toLocaleString("es-CL")} caracteres
                                         </span>
                                     </div>
@@ -312,15 +312,15 @@ export default function ImageSteganographyPage() {
                                 )}
                                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
                                     <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                        <p className="text-neutral-500">Imagen</p>
+                                        <p className="text-neutral-450">Imagen</p>
                                         <p className="mt-1 text-white">{sourceDimensions ? `${sourceDimensions.width} × ${sourceDimensions.height}` : "Pendiente"}</p>
                                     </div>
                                     <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                        <p className="text-neutral-500">Mensaje</p>
+                                        <p className="text-neutral-450">Mensaje</p>
                                         <p className="mt-1 text-white">{messageBytes.toLocaleString()} bytes</p>
                                     </div>
                                     <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                        <p className="text-neutral-500">Uso estimado</p>
+                                        <p className="text-neutral-450">Uso estimado</p>
                                         <p className="mt-1 text-white">{capacityBytes > 0 ? `${encodeUsagePercent}% de la capacidad` : "Pendiente"}</p>
                                     </div>
                                 </div>
@@ -388,11 +388,11 @@ export default function ImageSteganographyPage() {
                             {decodeImage && (
                                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                                     <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                        <p className="text-neutral-500">Imagen</p>
+                                        <p className="text-neutral-450">Imagen</p>
                                         <p className="mt-1 text-white">{decodeDimensions ? `${decodeDimensions.width} × ${decodeDimensions.height}` : "Pendiente"}</p>
                                     </div>
                                     <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                        <p className="text-neutral-500">Capacidad máxima</p>
+                                        <p className="text-neutral-450">Capacidad máxima</p>
                                         <p className="mt-1 text-white">{decodeCapacityBytes > 0 ? `${decodeCapacityBytes.toLocaleString()} bytes` : "Pendiente"}</p>
                                     </div>
                                 </div>
@@ -430,15 +430,15 @@ export default function ImageSteganographyPage() {
                                 {decodedByteLength !== null && (
                                     <div className="mt-3 grid gap-3 sm:grid-cols-3">
                                         <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                            <p className="text-neutral-500">Bytes extraídos</p>
+                                            <p className="text-neutral-450">Bytes extraídos</p>
                                             <p className="mt-1 text-white">{decodedByteLength.toLocaleString()}</p>
                                         </div>
                                         <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                            <p className="text-neutral-500">Uso de la imagen</p>
+                                            <p className="text-neutral-450">Uso de la imagen</p>
                                             <p className="mt-1 text-white">{decodedUsagePercent}%</p>
                                         </div>
                                         <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                            <p className="text-neutral-500">Tamaño fuente</p>
+                                            <p className="text-neutral-450">Tamaño fuente</p>
                                             <p className="mt-1 text-white">{decodeDimensions ? `${decodeDimensions.width} × ${decodeDimensions.height}` : "Pendiente"}</p>
                                         </div>
                                     </div>
@@ -450,7 +450,7 @@ export default function ImageSteganographyPage() {
 
                 {/* How it works */}
                 <div className="mt-8 bg-white/5 rounded-xl p-4 border border-white/10">
-                    <h3 className="text-sm font-semibold text-white mb-3">Cómo funciona la ocultación LSB</h3>
+                    <h2 className="text-sm font-semibold text-white mb-3">Cómo funciona la ocultación LSB</h2>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-neutral-400">
                         <div className="flex flex-col items-center text-center gap-2 p-3 rounded-lg bg-white/5">
                             <p>El mensaje se convierte a bytes UTF-8 y luego a bits individuales (0 y 1)</p>

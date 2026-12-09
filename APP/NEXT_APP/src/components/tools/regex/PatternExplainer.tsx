@@ -296,11 +296,11 @@ export function PatternExplainer({ regex, flags }: PatternExplainerProps) {
         <section aria-labelledby="regex-explicacion" className="bg-white/5 rounded-2xl p-4 border border-white/10">
             <div className="flex items-center gap-2 mb-3">
                 <span aria-hidden="true" className="w-6 h-6 rounded-lg bg-cyan-500/20 flex items-center justify-center text-xs">📖</span>
-                <h3 id="regex-explicacion" className="text-sm font-medium text-white">Explicación del patrón</h3>
+                <h2 id="regex-explicacion" className="text-sm font-medium text-white">Explicación del patrón</h2>
             </div>
 
             {!regex ? (
-                <p className="text-xs text-neutral-500">Escribe una regex para ver qué hace cada parte.</p>
+                <p className="text-xs text-neutral-450">Escribe una regex para ver qué hace cada parte.</p>
             ) : (
                 <>
                     <ol aria-label="Partes de la expresión" className="max-h-64 overflow-y-auto space-y-1.5 pr-1">
@@ -314,14 +314,14 @@ export function PatternExplainer({ regex, flags }: PatternExplainerProps) {
                         ))}
                     </ol>
                     {tokens.length > MAX_TOKENS && (
-                        <p className="mt-2 text-[11px] text-neutral-500">Y {(tokens.length - MAX_TOKENS).toLocaleString("es-CL")} partes más.</p>
+                        <p className="mt-2 text-[11px] text-neutral-450">Y {(tokens.length - MAX_TOKENS).toLocaleString("es-CL")} partes más.</p>
                     )}
                 </>
             )}
 
             {flagTokens.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-white/10">
-                    <p className="text-[11px] text-neutral-500 mb-2">Modificadores</p>
+                    <p className="text-[11px] text-neutral-450 mb-2">Modificadores</p>
                     <ul className="flex flex-wrap gap-x-3 gap-y-2">
                         {flagTokens.map((flag) => (
                             <li key={flag.token} className="flex items-center gap-1.5">

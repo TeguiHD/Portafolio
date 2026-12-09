@@ -577,7 +577,8 @@ export function Escritorio({ herramientas, proyectos, servicios }: { herramienta
             onContextMenu={alMenuNativo} onPointerDownCapture={alPresionarRaiz} onPointerUp={alSoltarRaiz}>
             {fase !== "espera" && <Fondo id={fondo} solido={prefs.solido} lienzo={lienzo} frente={frente} prioridad />}
 
-            <main className="es-mesa" aria-label="Escritorio" inert={fase !== "listo"}>
+            {/* id="contenido": el enlace «Saltar al contenido» del layout raíz apunta aquí (esta página no usa el Esqueleto). */}
+            <main id="contenido" tabIndex={-1} className="es-mesa" aria-label="Escritorio" inert={fase !== "listo"}>
                 <h1 className="es-sr">nicoholas.dev en modo escritorio</h1>
                 <Iconos ids={EN_ESCRITORIO} resolver={resolver} accesos={ACCESOS} tam={prefs.iconos} celular={celular} ordenar={ordenar} alAbrir={(id) => abrir(id)} alMenu={menuIcono} />
                 <div ref={guia} className="es-guia" aria-hidden="true" />
