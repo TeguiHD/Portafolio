@@ -54,17 +54,6 @@ const FLAG_MAP: Record<string, string> = {
     y: "Pegajosa: la coincidencia debe empezar justo en lastIndex",
 };
 
-const TYPE_COLORS: Record<TokenType, string> = {
-    anchor: "text-purple-400 bg-purple-500/10 border-purple-500/30",
-    quantifier: "text-orange-400 bg-orange-500/10 border-orange-500/30",
-    character: "text-blue-400 bg-blue-500/10 border-blue-500/30",
-    group: "text-pink-400 bg-pink-500/10 border-pink-500/30",
-    escape: "text-cyan-400 bg-cyan-500/10 border-cyan-500/30",
-    class: "text-green-400 bg-green-500/10 border-green-500/30",
-    literal: "text-neutral-300 bg-white/5 border-white/10",
-    flag: "text-yellow-400 bg-yellow-500/10 border-yellow-500/30",
-};
-
 function codePointName(cp: number): string {
     return `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`;
 }
@@ -292,46 +281,32 @@ export function PatternExplainer({ regex, flags }: PatternExplainerProps) {
     const flagTokens = useMemo(() => [...flags].map((f) => ({ token: f, explanation: FLAG_MAP[f] ?? `Modificador ${f}` })), [flags]);
     const shown = tokens.slice(0, MAX_TOKENS);
 
+    // Los colores por tipo de parte están en mesa-dos.css (data-tipo), con contraste medido en claro y en oscuro.
     return (
-        <section aria-labelledby="regex-explicacion" className="bg-white/5 rounded-2xl p-4 border border-white/10">
-            <div className="flex items-center gap-2 mb-3">
-                <span aria-hidden="true" className="w-6 h-6 rounded-lg bg-cyan-500/20 flex items-center justify-center text-xs">📖</span>
-                <h2 id="regex-explicacion" className="text-sm font-medium text-white">Explicación del patrón</h2>
-            </div>
-
+        <section aria-labelledby="regex-explicacion" className="md-seccion">
+            <h3 id="regex-explicacion">Explicación del patrón</h3>
             {!regex ? (
-                <p className="text-xs text-neutral-450">Escribe una regex para ver qué hace cada parte.</p>
+                <p className="cl-nota">Escribe una regex para ver qué hace cada parte.</p>
             ) : (
                 <>
-                    <ol aria-label="Partes de la expresión" className="max-h-64 overflow-y-auto space-y-1.5 pr-1">
+                    <ol aria-label="Partes de la expresión" className="md-partes">
                         {shown.map((token, i) => (
-                            <li key={i} className="flex items-start gap-3" style={{ paddingInlineStart: `${Math.min(token.depth, 8) * 14}px` }}>
-                                <code className={`font-mono text-xs px-2 py-1 rounded border min-w-[60px] text-center break-all ${TYPE_COLORS[token.type]}`}>
-                                    {token.token}
-                                </code>
-                                <span className="text-xs text-neutral-400 pt-1">{token.explanation}</span>
+                            <li key={i} style={{ paddingInlineStart: `${Math.min(token.depth, 8) * 14}px` }}>
+                                <code data-tipo={token.type}>{token.token}</code>
+                                <span>{token.explanation}</span>
                             </li>
                         ))}
                     </ol>
-                    {tokens.length > MAX_TOKENS && (
-                        <p className="mt-2 text-[11px] text-neutral-450">Y {(tokens.length - MAX_TOKENS).toLocaleString("es-CL")} partes más.</p>
-                    )}
+                    {tokens.length > MAX_TOKENS ? <p className="cl-nota">Y {(tokens.length - MAX_TOKENS).toLocaleString("es-CL")} partes más.</p> : null}
                 </>
             )}
-
-            {flagTokens.length > 0 && (
-                <div className="mt-3 pt-3 border-t border-white/10">
-                    <p className="text-[11px] text-neutral-450 mb-2">Modificadores</p>
-                    <ul className="flex flex-wrap gap-x-3 gap-y-2">
-                        {flagTokens.map((flag) => (
-                            <li key={flag.token} className="flex items-center gap-1.5">
-                                <code className={`font-mono text-xs px-2 py-0.5 rounded border ${TYPE_COLORS.flag}`}>{flag.token}</code>
-                                <span className="text-[11px] text-neutral-400">{flag.explanation}</span>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            )}
+            {flagTokens.length > 0 ? (
+                <ul aria-label="Modificadores" className="md-partes">
+                    {flagTokens.map((flag) => (
+                        <li key={flag.token}><code data-tipo="flag">{flag.token}</code><span>{flag.explanation}</span></li>
+                    ))}
+                </ul>
+            ) : null}
         </section>
     );
 }

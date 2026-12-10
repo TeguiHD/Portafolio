@@ -132,9 +132,9 @@ test("dns: la API rechaza tipos que no existen sin consultar nada", async ({ req
 });
 
 test("regex: con el worker lento en llegar (red lenta) no se confunde con un retroceso catastrófico", async ({ page, context }) => {
-    await page.goto("/herramientas/regex");
-    // Desde aquí cada script nuevo (el worker se crea al escribir) tarda 1,5 s: más que el plazo de 500 ms.
+    // Cada script tarda 1,5 s: más que el plazo de 500 ms. Va antes de abrir porque el worker se crea al cargar, con el ejemplo.
     await context.route("**/_next/static/**/*.js", async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });
+    await page.goto("/herramientas/regex");
     await page.getByLabel("Expresión regular").fill("(\\d{4})");
     await page.getByLabel("Texto de prueba").fill("año 2024");
     await expect(page.locator("body")).toContainText("1 coincidencia", { timeout: 15_000 });

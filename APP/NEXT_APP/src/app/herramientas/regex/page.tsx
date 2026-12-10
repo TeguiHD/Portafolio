@@ -1,10 +1,19 @@
 "use client";
 
-import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
-
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { AlertCircle, Check, Copy, X } from "lucide-react";
+import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { useToast } from "@/components/ui/Toast";
+import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
+import { cancelRegex, runRegex, warmRegexWorker, type RegexRunResult } from "@/lib/regex-client";
+import { runRegexCore } from "@/lib/regex-run";
+import { PatternExplainer } from "@/components/tools/regex/PatternExplainer";
+import { MatchInfoPanel } from "@/components/tools/regex/MatchInfoPanel";
+import { ReemplazoResultado, SubstitutionPanel } from "@/components/tools/regex/SubstitutionPanel";
+import { useCopiar } from "@/lib/tools/copiar";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos } from "@/components/tools/mesa/MesaDos";
+import "@/components/tools/chile/chile.css";
 
 // Common patterns library
 const COMMON_PATTERNS = [
@@ -53,30 +62,30 @@ const MAX_TEXT_LENGTH = 50000;
 // de verdad (un setTimeout en el hilo principal no puede interrumpir una regex).
 const EXECUTION_TIMEOUT_MS = 500;
 
-import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
-import { cancelRegex, runRegex, warmRegexWorker, type RegexRunResult } from "@/lib/regex-client";
-import { PatternExplainer } from "@/components/tools/regex/PatternExplainer";
-import { MatchInfoPanel } from "@/components/tools/regex/MatchInfoPanel";
-import { SubstitutionPanel } from "@/components/tools/regex/SubstitutionPanel";
-import { useCopiar } from "@/lib/tools/copiar";
+/** Con lo que abre el probador y a lo que vuelve «Volver al ejemplo»: dos correos en una línea. */
+const EJEMPLO_REGEX = { patron: "[\\w.+-]+@[\\w-]+\\.[\\w.]+", texto: "usuario@ejemplo.com, test.email@dominio.cl" };
+const BANDERAS_EJEMPLO = { g: true, i: false, m: true, s: false, u: false };
+/**
+ * El resultado del ejemplo, calculado al cargar el módulo (un patrón nuestro sobre una línea: no puede colgarse). Así la
+ * página llega del servidor con sus dos coincidencias a la vista, sin esperar al worker. `execMs: 0` = «no se midió».
+ */
+const RESULTADO_EJEMPLO: RegexRunResult = { ...runRegexCore(EJEMPLO_REGEX.patron, "gm", EJEMPLO_REGEX.texto, null), execMs: 0 };
 
 export default function RegexTesterPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("regex");
     const toast = useToast();
-    const [regex, setRegex] = useState("");
-    const [activeFlags, setActiveFlags] = useState({ g: true, i: false, m: true, s: false, u: false });
-    const [testString, setTestString] = useState("");
+    const [regex, setRegex] = useState(EJEMPLO_REGEX.patron);
+    const [activeFlags, setActiveFlags] = useState(BANDERAS_EJEMPLO);
+    const [testString, setTestString] = useState(EJEMPLO_REGEX.texto);
     // Resultado del worker: coincidencias, rangos, grupos y reemplazo de la última ejecución.
-    const [run, setRun] = useState<RegexRunResult | null>(null);
+    const [run, setRun] = useState<RegexRunResult | null>(RESULTADO_EJEMPLO);
     const runIdRef = useRef(0);
     const [error, setError] = useState<string | null>(null);
     const [replaceOpen, setReplaceOpen] = useState(false);
     const [replacement, setReplacement] = useState("");
     const { copiado, fallo, copiar } = useCopiar();
-    const [showCheatsheet, setShowCheatsheet] = useState(false);
     const [isExecuting, setIsExecuting] = useState(false);
     const [timeoutWarning, setTimeoutWarning] = useState(false);
-    const cheatsheetRef = useRef<HTMLDivElement>(null);
 
     // AI generation states
     const [aiPrompt, setAiPrompt] = useState("");
@@ -244,11 +253,6 @@ export default function RegexTesterPage() {
         setActiveFlags(prev => ({ ...prev, [flag]: !prev[flag as keyof typeof prev] }));
     };
 
-    // Insert pattern
-    const insertPattern = (pattern: string) => {
-        setRegex(pattern);
-    };
-
     // Resaltado a partir de los rangos que calculó el worker: aquí no se
     // ejecuta ninguna regex, así que un patrón catastrófico no puede colgar el render.
     const highlightMatches = () => {
@@ -258,386 +262,172 @@ export default function RegexTesterPage() {
         run.ranges.forEach(([start, end], i) => {
             if (end <= start || start < cursor) return; // vacías o solapadas
             if (start > cursor) parts.push(testString.slice(cursor, start));
-            parts.push(
-                <span key={i} className="bg-blue-500/30 text-white rounded px-0.5 border-b-2 border-blue-400">
-                    {testString.slice(start, end)}
-                </span>
-            );
+            parts.push(<mark key={i}>{testString.slice(start, end)}</mark>);
             cursor = end;
         });
         if (cursor < testString.length) parts.push(testString.slice(cursor));
         return parts;
     };
 
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-[#0F1724] flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-            </div>
-        );
+    if (isLoading) return <div role="status" className="p-8 text-sm text-slate-400">Cargando probador…</div>;
+    if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Probador de regex"} />;
+
+    function borrar() { setRegex(""); setTestString(""); setReplacement(""); }
+    // Deja todo como al abrir, en el mismo clic: el resultado del ejemplo ya está calculado, y una ejecución que venga en
+    // camino (la del patrón anterior) se descarta para que no reponga su error.
+    function volverAlEjemplo() {
+        runIdRef.current++; cancelRegex();
+        setRegex(EJEMPLO_REGEX.patron); setTestString(EJEMPLO_REGEX.texto); setActiveFlags(BANDERAS_EJEMPLO);
+        setReplacement(""); setReplaceOpen(false);
+        setRun(RESULTADO_EJEMPLO); setError(null); setTimeoutWarning(false); setIsExecuting(false);
+        setAiPrompt(""); setAiExplanation(null); setAiLatency(null); setGeneratedExamples([]);
     }
 
-    if (!isAuthorized) {
-        return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Probador de regex"} />;
-    }
+    const resultado = !error && run ? run : null;
+    const cuenta = resultado ? `${resultado.matches.length.toLocaleString("es-CL")}${resultado.truncated ? "+" : ""} coincidencia${resultado.matches.length !== 1 ? "s" : ""}` : "";
+    const grupos = resultado && resultado.groupNames.length > 0 ? ` con ${resultado.groupNames.length} grupo${resultado.groupNames.length !== 1 ? "s" : ""} de captura` : "";
+    // El tiempo va en la línea de estado, no en el resumen que se anuncia: cambia en cada ejecución y el lector lo repetiría.
+    const tiempo = resultado && resultado.execMs > 0 ? `${resultado.execMs.toLocaleString("es-CL", { maximumFractionDigits: 2 })} ms` : null;
+
+    const entrada = (
+        <>
+            <LadoCabecera titulo="Tu expresión">
+                <Accion icono={<X />} onClick={borrar}>Borrar</Accion>
+                <Accion onClick={volverAlEjemplo}>Volver al ejemplo</Accion>
+            </LadoCabecera>
+            <Campo etiqueta="Expresión regular" htmlFor="regex-patron">
+                <div className="md-regex">
+                    <span aria-hidden="true">/</span>
+                    <input id="regex-patron" type="text" className="cl-entrada cl-chica md-mono" spellCheck={false} autoComplete="off" autoCapitalize="none"
+                        aria-invalid={Boolean(error) && !timeoutWarning} aria-describedby={error ? "regex-limite regex-error" : "regex-limite"} value={regex} onChange={(e) => setRegex(e.target.value)}
+                        placeholder="Escribe tu expresión regular…" />
+                    <span aria-hidden="true">/{flagsString}</span>
+                </div>
+            </Campo>
+            {/* Real: el worker se corta a los EXECUTION_TIMEOUT_MS (regex-client.ts). */}
+            <p id="regex-limite" className="cl-nota">Si una expresión tarda más de medio segundo (ReDoS), se detiene sola.</p>
+            <div className="md-fila-acciones">
+                <Accion icono={copiado === "regex" ? <Check /> : <Copy />} disabled={!regex} onClick={() => { void copiar(`/${comoLiteral(regex)}/${flagsString}`, "regex"); }}>Copiar regex</Accion>
+            </div>
+            <div className="md-campo">
+                <p className="md-etiqueta" id="regex-banderas">Banderas</p>
+                <div className="md-selector md-fichas" role="group" aria-labelledby="regex-banderas">
+                    {FLAGS.map((f) => (
+                        <button type="button" key={f.char} onClick={() => toggleFlag(f.char)} title={f.desc} aria-pressed={activeFlags[f.char as keyof typeof activeFlags]}>
+                            <code>{f.char}</code> {f.name}
+                        </button>
+                    ))}
+                </div>
+            </div>
+            <div className="md-campo">
+                <p className="md-etiqueta" id="regex-comunes">Patrones comunes</p>
+                <div className="md-selector md-fichas" role="group" aria-labelledby="regex-comunes">
+                    {COMMON_PATTERNS.map((p) => <button type="button" key={p.name} onClick={() => setRegex(p.regex)} title={p.desc}>{p.name}</button>)}
+                </div>
+            </div>
+            <Campo etiqueta="Texto de prueba" htmlFor="regex-texto">
+                <textarea id="regex-texto" className="md-texto md-medio" spellCheck={false} value={testString} onChange={(e) => setTestString(e.target.value)}
+                    placeholder="Pega o escribe el texto donde quieres buscar…" />
+            </Campo>
+            <SubstitutionPanel open={replaceOpen} onOpenChange={setReplaceOpen} replacement={replacement} onReplacementChange={setReplacement} global={activeFlags.g} />
+            <div className="md-seccion">
+                <h3>Generar con IA</h3>
+                <Campo etiqueta="Describe lo que quieres buscar" htmlFor="regex-ia">
+                    <input id="regex-ia" type="text" className="cl-entrada cl-chica" value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") void generateWithAI(); }} placeholder="Ej: correos que terminen en .cl" maxLength={200}
+                        disabled={isGenerating} aria-describedby="regex-ia-ayuda" autoComplete="off" />
+                </Campo>
+                <p id="regex-ia-ayuda" className="cl-nota">Solo esto consulta a nuestro servidor: envía la descripción o el patrón, nunca tu texto de prueba.</p>
+                <div className="md-fila-acciones">
+                    <Accion disabled={!aiPrompt.trim() || isGenerating} onClick={() => { void generateWithAI(); }}>{isGenerating ? "Generando…" : "Generar"}</Accion>
+                    {rateLimitInfo ? <span className="cl-nota">{rateLimitInfo.remaining} de 5 restantes</span> : null}
+                </div>
+                {aiExplanation ? (
+                    <>
+                        <p role="status" className="cl-nota">{aiExplanation}{aiLatency ? ` (${aiLatency.toLocaleString("es-CL")} ms)` : ""}</p>
+                        <div className="md-fila-acciones">
+                            <Accion disabled={isGeneratingExamples || rateLimitInfo?.remaining === 0} onClick={() => { void generateExamples(); }}>{isGeneratingExamples ? "Generando…" : "Generar ejemplos"}</Accion>
+                            {generatedExamples.length > 0 ? <Accion onClick={copyExamplesToTestArea}>Usar como texto de prueba</Accion> : null}
+                        </div>
+                        {generatedExamples.length > 0 ? (
+                            <ul className="md-avisos" aria-label="Ejemplos generados">{generatedExamples.map((ex, i) => <li key={i}><samp>{ex}</samp></li>)}</ul>
+                        ) : null}
+                    </>
+                ) : null}
+            </div>
+        </>
+    );
+
+    const lado = (
+        <>
+            <LadoCabecera titulo="Coincidencias">
+                <Accion principal icono={copiado === "lista" ? <Check /> : <Copy />} disabled={!resultado || resultado.matches.length === 0}
+                    onClick={() => { if (resultado) void copiar(resultado.matches.join("\n"), "lista"); }}>Copiar lista</Accion>
+            </LadoCabecera>
+            {error ? <p id="regex-error" role="alert" className={`cl-estado${timeoutWarning ? "" : " cl-mal"}`}><AlertCircle size={16} aria-hidden="true" /> {error}</p> : null}
+            <p id="regex-resumen" aria-live="polite" className="cl-estado">{resultado ? `${cuenta}${grupos}.` : isExecuting && !error ? "Ejecutando…" : ""}</p>
+            <div className="md-campo">
+                <h3 className="md-etiqueta" id="regex-resaltado">Coincidencias resaltadas</h3>
+                <div role="region" aria-labelledby="regex-resaltado" tabIndex={0} className="md-codigo">
+                    {testString ? highlightMatches() : <span className="md-tenue">Las coincidencias aparecerán aquí.</span>}
+                </div>
+            </div>
+            {replaceOpen ? (
+                <ReemplazoResultado result={resultado?.replaced ?? null} count={run?.matches.length ?? 0} countTruncated={Boolean(run?.truncated)} ready={Boolean(regex && testString && !error)} />
+            ) : null}
+            {/* Explicación y grupos: el explicador solo lee el patrón; los grupos vienen del worker. */}
+            <PatternExplainer regex={regex} flags={flagsString} />
+            <MatchInfoPanel
+                details={resultado ? resultado.details : []}
+                groupNames={run?.groupNames ?? []}
+                total={resultado ? resultado.matches.length : 0}
+                truncated={Boolean(run?.truncated)}
+                empty={!regex || !testString}
+                blockedMessage={error ? "Corrige el error de arriba para ver las coincidencias." : null}
+            />
+            <p role="status" className="cl-estado">{copiado ? "Copiado al portapapeles." : fallo ? "No se pudo copiar." : ""}</p>
+            <Estado partes={[
+                dondeSeProcesa("regex"),
+                resultado ? cuenta : null,
+                tiempo,
+                `banderas ${flagsString || "ninguna"}`,
+                `${testString.length.toLocaleString("es-CL")} de ${MAX_TEXT_LENGTH.toLocaleString("es-CL")} caracteres`,
+            ]} />
+        </>
+    );
 
     return (
         <div className="tool-page">
-            <main className="tool-main pt-24 pb-12 sm:pt-28 sm:pb-16">
-                {/* Header */}
-                <ToolPageHeader slug="regex" />
-
-                {/* AI Generation Section */}
-                <div className="studio-panel rounded-2xl p-4 sm:p-5 mb-4">
-                    <div className="flex items-center gap-2 mb-3">
-                        <div>
-                            <h2 className="text-white font-medium text-sm">Generar con IA</h2>
-                            <p className="text-[10px] text-neutral-450">Describe en español qué quieres buscar</p>
-                        </div>
-                        {rateLimitInfo && (
-                            <span className="ml-auto text-[10px] text-neutral-450">
-                                {rateLimitInfo.remaining}/5 restantes
-                            </span>
-                        )}
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row gap-2">
-                        <input
-                            type="text"
-                            aria-label="Describe la regex que necesitas"
-                            value={aiPrompt}
-                            onChange={(e) => setAiPrompt(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && generateWithAI()}
-                            placeholder="Ej: emails que terminen en .cl, teléfonos con código de país..."
-                            maxLength={200}
-                            disabled={isGenerating}
-                            className="flex-1 bg-black/40 border border-purple-500/30 rounded-xl px-4 py-2.5 text-white text-sm placeholder:text-neutral-600 focus:ring-2 focus:ring-purple-500/50 focus:border-transparent outline-none disabled:opacity-50"
-                        />
-                        <button
-                            type="button"
-                            onClick={generateWithAI}
-                            disabled={!aiPrompt.trim() || isGenerating}
-                            className="px-5 py-2.5 rounded-xl bg-[var(--boton)] text-[var(--boton-tinta)] hover:brightness-110 transition disabled:opacity-50 text-sm font-medium disabled:cursor-not-allowed flex items-center justify-center gap-2 min-w-[120px]"
-                        >
-                            {isGenerating ? (
-                                <>
-                                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                                    Generando...
-                                </>
-                            ) : (
-                                <>Generar</>
-                            )}
-                        </button>
-                    </div>
-
-                    {/* AI Success/Explanation */}
-                    {aiExplanation && (
-                        <div className="mt-3 p-3 rounded-lg bg-green-500/10 border border-green-500/30">
-                            <p className="text-green-400 text-xs font-medium mb-1">✓ Regex generada</p>
-                            <p className="text-neutral-400 text-xs">{aiExplanation}</p>
-                            {aiLatency && <p className="text-[10px] text-neutral-450 mt-1">Generado en {aiLatency}ms</p>}
-
-                            {/* Generate Examples Button */}
-                            <div className="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center gap-3">
-                                <button
-                                    type="button"
-                                    onClick={generateExamples}
-                                    disabled={isGeneratingExamples || (rateLimitInfo?.remaining === 0)}
-                                    className="px-3 py-1.5 rounded-lg text-xs bg-purple-500/20 border border-purple-500/30 text-purple-400 hover:bg-purple-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2"
-                                >
-                                    {isGeneratingExamples ? (
-                                        <>
-                                            <div className="w-3 h-3 border-2 border-purple-400/30 border-t-purple-400 rounded-full animate-spin" />
-                                            Generando...
-                                        </>
-                                    ) : (
-                                        <>Generar ejemplos</>
-                                    )}
-                                </button>
-                                <span className="text-[10px] text-neutral-450">
-                                    Genera texto que coincida con tu regex
-                                </span>
-                            </div>
-
-                            {/* Generated Examples Display */}
-                            {generatedExamples.length > 0 && (
-                                <div className="mt-3 pt-3 border-t border-white/10">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-xs text-neutral-400">Ejemplos generados:</span>
-                                        <button
-                                            type="button"
-                                            onClick={copyExamplesToTestArea}
-                                            className="min-h-11 text-[11px] text-purple-400 hover:text-purple-300 transition-colors"
-                                        >
-                                            ⇩ Copiar al área de prueba
-                                        </button>
-                                    </div>
-                                    <div className="flex flex-wrap gap-1.5">
-                                        {generatedExamples.map((ex, i) => (
-                                            <span key={i} className="px-2 py-1 rounded bg-black/40 text-xs font-mono text-green-400 border border-green-500/20">
-                                                {ex}
-                                            </span>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-                    )}
-                </div>
-
-                {/* Regex Input */}
-                <div className="bg-[#0a0e17] rounded-2xl p-4 sm:p-5 border border-white/10 mb-4">
-                    <div className="flex flex-col sm:flex-row gap-3 mb-3">
-                        <div className="flex-1 relative">
-                            <label htmlFor="regex-patron" className="sr-only">Expresión regular</label>
-                            <span aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-400 font-mono text-lg">/</span>
-                            <input
-                                id="regex-patron"
-                                type="text"
-                                spellCheck={false}
-                                autoComplete="off"
-                                aria-invalid={Boolean(error) && !timeoutWarning}
-                                aria-describedby="regex-limite"
-                                value={regex}
-                                onChange={(e) => setRegex(e.target.value)}
-                                placeholder="Escribe tu expresión regular..."
-                                className={`w-full bg-black/40 border ${error ? 'border-red-500/50' : 'border-white/10'} rounded-xl pl-7 pr-7 py-3 text-white font-mono focus:ring-2 focus:ring-blue-500/50 focus:border-transparent outline-none`}
-                            />
-                            <span aria-hidden="true" className="absolute right-3 top-1/2 -translate-y-1/2 text-blue-400 font-mono text-lg">/{flagsString}</span>
-                        </div>
-                        <button
-                            type="button"
-                            onClick={() => void copiar(`/${comoLiteral(regex)}/${flagsString}`, "regex")}
-                            aria-label="Copiar la regex con sus banderas"
-                            className={`min-h-11 px-4 py-2 rounded-xl text-sm transition-colors ${copiado === "regex" ? "bg-green-500/20 text-green-400" : fallo === "regex" ? "bg-red-500/10 text-red-400" : "bg-white/5 text-neutral-400 hover:bg-white/10 hover:text-white"}`}
-                        >
-                            {copiado === "regex" ? "✓ Copiado" : fallo === "regex" ? "No se pudo copiar" : "Copiar"}
-                        </button>
-                        <span role="status" className="sr-only">{copiado === "regex" ? "Regex copiada" : fallo === "regex" ? "No se pudo copiar" : ""}</span>
-                    </div>
-
-                    {/* Flags */}
-                    <div role="group" aria-label="Banderas" className="flex flex-wrap gap-2 mb-3">
-                        {FLAGS.map((f) => (
-                            <button
-                                type="button"
-                                key={f.char}
-                                onClick={() => toggleFlag(f.char)}
-                                title={f.desc}
-                                aria-pressed={activeFlags[f.char as keyof typeof activeFlags]}
-                                className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-mono transition-all ${activeFlags[f.char as keyof typeof activeFlags]
-                                    ? 'bg-blue-500/20 border border-blue-500/40 text-blue-400'
-                                    : 'bg-white/5 border border-white/10 text-neutral-450 hover:bg-white/10'
-                                    }`}
-                            >
-                                {f.char} <span className="text-[10px]">{f.name}</span>
-                            </button>
-                        ))}
-                    </div>
-
-                    {/* Error/Warning */}
-                    {error && (
-                        <div role="alert" className={`p-2 rounded-lg text-xs ${timeoutWarning ? 'bg-orange-500/10 border border-orange-500/30 text-orange-400' : 'bg-red-500/10 border border-red-500/30 text-red-400'}`}>
-                            {error}
-                        </div>
-                    )}
-
-                    {/* Real: el worker se corta a los EXECUTION_TIMEOUT_MS (regex-client.ts). */}
-                    <p id="regex-limite" className="mb-2 text-xs text-neutral-450">Si una expresión tarda más de medio segundo (ReDoS), se detiene sola.</p>
-
-                    {/* Stats */}
-                    <div aria-live="polite" className="flex flex-wrap gap-3 text-xs text-neutral-450">
-                        {!error && run && (
-                            <>
-                                <span className="text-blue-400">{run.matches.length.toLocaleString("es-CL")}{run.truncated ? "+" : ""} coincidencia{run.matches.length !== 1 ? "s" : ""}</span>
-                                {run.groupNames.length > 0 && <span>• {run.groupNames.length} grupo{run.groupNames.length !== 1 ? "s" : ""} de captura</span>}
-                                <span>• {run.execMs.toFixed(2)} ms</span>
-                            </>
-                        )}
-                    </div>
-                </div>
-
-                {/* Common Patterns */}
-                <div className="bg-white/5 rounded-2xl p-4 border border-white/10 mb-4">
-                    <h2 className="text-sm font-medium text-white mb-3 flex items-center gap-2">
-                        Patrones comunes
-                    </h2>
-                    <div className="flex flex-wrap gap-2">
-                        {COMMON_PATTERNS.map((p) => (
-                            <button
-                                type="button"
-                                key={p.name}
-                                onClick={() => insertPattern(p.regex)}
-                                title={p.desc}
-                                className="min-h-11 px-3 py-1.5 rounded-lg text-xs bg-white/5 border border-white/10 text-neutral-400 hover:bg-purple-500/10 hover:border-purple-500/30 hover:text-purple-400 transition-all"
-                            >
-                                {p.name}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Test & Results */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-                    <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-                        <label htmlFor="regex-texto" className="block text-sm font-medium text-neutral-400 mb-2">Texto de prueba</label>
-                        <textarea
-                            id="regex-texto"
-                            spellCheck={false}
-                            value={testString}
-                            onChange={(e) => setTestString(e.target.value)}
-                            placeholder="Ingresa el texto para probar tu regex..."
-                            className="w-full h-48 bg-[#0a0e17] border border-white/10 rounded-xl p-3 text-white font-mono text-sm focus:ring-2 focus:ring-blue-500/50 outline-none resize-none"
-                        />
-                        <p className="text-[10px] text-neutral-450 mt-1">{testString.length.toLocaleString("es-CL")}/{MAX_TEXT_LENGTH.toLocaleString("es-CL")} caracteres</p>
-                    </div>
-
-                    <div className="bg-white/5 rounded-2xl p-4 border border-white/10">
-                        <div className="flex justify-between items-center mb-2">
-                            <h2 id="regex-resaltado" className="text-sm font-medium text-neutral-400">Coincidencias resaltadas</h2>
-                            {isExecuting && <span className="text-xs text-blue-400 animate-pulse motion-reduce:animate-none">Ejecutando…</span>}
-                        </div>
-                        <div role="region" aria-labelledby="regex-resaltado" tabIndex={0} className="w-full h-48 bg-[#0a0e17] border border-white/10 rounded-xl p-3 text-neutral-400 font-mono text-sm overflow-auto whitespace-pre-wrap">
-                            {testString ? highlightMatches() : <span className="text-neutral-450">Los resultados aparecerán aquí...</span>}
-                        </div>
-                    </div>
-                </div>
-
-                {/* Explicación y grupos: el explicador solo lee el patrón; los grupos vienen del worker. */}
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
-                    <PatternExplainer regex={regex} flags={flagsString} />
-                    <MatchInfoPanel
-                        details={!error && run ? run.details : []}
-                        groupNames={run?.groupNames ?? []}
-                        total={!error && run ? run.matches.length : 0}
-                        truncated={Boolean(run?.truncated)}
-                        empty={!regex || !testString}
-                        matches={!error && run ? run.matches : []}
-                        blockedMessage={error ? "Corrige el error de arriba para ver las coincidencias." : null}
-                    />
-                </div>
-
-                <SubstitutionPanel
-                    open={replaceOpen}
-                    onOpenChange={setReplaceOpen}
-                    replacement={replacement}
-                    onReplacementChange={setReplacement}
-                    result={!error ? run?.replaced ?? null : null}
-                    count={run?.matches.length ?? 0}
-                    countTruncated={Boolean(run?.truncated)}
-                    global={activeFlags.g}
-                    ready={Boolean(regex && testString && !error)}
-                />
-
-                {/* Cheatsheet */}
-                <div className="bg-white/5 rounded-2xl border border-white/10 overflow-hidden">
-                    <button type="button" onClick={() => setShowCheatsheet(!showCheatsheet)} aria-expanded={showCheatsheet} aria-controls="regex-cheatsheet" className="w-full p-4 flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <div className="text-left">
-                                <div className="text-white font-medium text-sm">Cheatsheet de Regex</div>
-                                <div className="text-[11px] text-neutral-450">Referencia rápida de sintaxis</div>
-                            </div>
-                        </div>
-                        <svg className={`w-4 h-4 text-neutral-400 transition-transform duration-300 ${showCheatsheet ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
-                    </button>
-
-                    <div
-                        ref={cheatsheetRef}
-                        id="regex-cheatsheet"
-                        inert={!showCheatsheet}
-                        className="overflow-hidden transition-all duration-300 ease-out"
-                        style={{ maxHeight: showCheatsheet ? '500px' : '0px', opacity: showCheatsheet ? 1 : 0 }}
-                    >
-                        <div className="px-4 pb-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            <main className="tool-main">
+                <ToolPageHeader slug="regex" conDonde={false} />
+                <MesaDos etiqueta="Probador de expresiones regulares" entrada={entrada} resultado={lado} />
+                <div className="md-debajo md-debajo-ancho">
+                    <h2>Cómo usar el probador</h2>
+                    <ol>
+                        <li>Escribe el patrón en «Expresión regular». Por ejemplo, <code>\d+</code> busca números.</li>
+                        <li>Elige las banderas: <code>g</code> encuentra todas las coincidencias y no solo la primera; <code>i</code> ignora mayúsculas y minúsculas; <code>m</code> hace que <code>^</code> y <code>$</code> valgan en cada línea; <code>s</code> deja que el punto coincida con saltos de línea; <code>u</code> activa Unicode completo.</li>
+                        <li>Pega en «Texto de prueba» el texto donde quieres buscar.</li>
+                        <li>Las coincidencias quedan resaltadas; más abajo ves cada una con sus grupos, qué hace cada parte del patrón y, si lo abres, el reemplazo.</li>
+                    </ol>
+                    <p>
+                        La expresión, sus grupos y el reemplazo se calculan en un Web Worker, fuera del hilo de la página. Si tardan más de {EXECUTION_TIMEOUT_MS} ms
+                        (posible retroceso catastrófico) el worker se termina y la pestaña no se congela. Límite de texto: {MAX_TEXT_LENGTH.toLocaleString("es-CL")} caracteres.
+                        La explicación del patrón solo lo lee, no lo ejecuta.
+                    </p>
+                    <details className="md-desplegable">
+                        <summary>Chuleta de regex</summary>
+                        <div className="md-chuleta">
                             {CHEATSHEET.map((cat) => (
-                                <div key={cat.cat} className="bg-black/20 rounded-lg p-3">
-                                    <h3 className="text-cyan-400 text-xs font-medium mb-2">{cat.cat}</h3>
-                                    <div className="space-y-1">
-                                        {cat.items.map(([syntax, desc]) => (
-                                            <div key={syntax} className="flex justify-between text-[10px]">
-                                                <code className="text-white font-mono">{syntax}</code>
-                                                <span className="text-neutral-450">{desc}</span>
-                                            </div>
-                                        ))}
-                                    </div>
+                                <div key={cat.cat}>
+                                    <h3>{cat.cat}</h3>
+                                    <dl>
+                                        {cat.items.map(([syntax, desc]) => <div key={syntax}><dt><code>{syntax}</code></dt><dd>{desc}</dd></div>)}
+                                    </dl>
                                 </div>
                             ))}
                         </div>
-                    </div>
+                    </details>
                 </div>
-
-                {/* Security Notice */}
-                <div className="mt-4 p-3 rounded-xl bg-amber-500/5 border border-amber-500/20">
-                    <p className="text-[10px] text-amber-400/80">
-                        <strong>Seguridad:</strong> La expresión, sus grupos y el reemplazo se calculan en un Web Worker, fuera del hilo de la página.
-                        Si tardan más de {EXECUTION_TIMEOUT_MS} ms (posible retroceso catastrófico) el worker se termina y la pestaña no se congela.
-                        Límite de texto: {MAX_TEXT_LENGTH.toLocaleString("es-CL")} caracteres. La explicación del patrón solo lo lee, no lo ejecuta.
-                    </p>
-                </div>
-
-                {/* How to Use Guide */}
-                <div className="bg-gradient-to-br from-blue-500/5 to-cyan-500/5 rounded-2xl border border-blue-500/20 p-5 mt-4">
-                    <h2 className="text-white font-semibold text-sm mb-4 flex items-center gap-2">
-                        ¿Cómo usar esta herramienta?
-                    </h2>
-
-                    <div className="space-y-4 text-xs">
-                        {/* Step by step */}
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div className="bg-black/20 rounded-xl p-3">
-                                <div className="flex items-center gap-2 mb-2">
-                                    <span className="w-5 h-5 rounded-full bg-blue-500/30 text-blue-400 flex items-center justify-center text-[10px] font-bold">1</span>
-                                    <span className="text-white font-medium">Escribe tu regex</span>
-                                </div>
-                                <p className="text-neutral-400">En el campo superior, escribe el patrón que quieres buscar. Ejemplo: <code className="text-blue-400">\d+</code> busca números.</p>
-                            </div>
-
-                            <div className="bg-black/20 rounded-xl p-3">
-                                <div className="flex items-center gap-2 mb-2">
-                                    <span className="w-5 h-5 rounded-full bg-blue-500/30 text-blue-400 flex items-center justify-center text-[10px] font-bold">2</span>
-                                    <span className="text-white font-medium">Selecciona los modificadores</span>
-                                </div>
-                                <p className="text-neutral-400">Los botones <code className="text-green-400">g</code> <code className="text-green-400">i</code> <code className="text-green-400">m</code> cambian el comportamiento de búsqueda.</p>
-                            </div>
-
-                            <div className="bg-black/20 rounded-xl p-3">
-                                <div className="flex items-center gap-2 mb-2">
-                                    <span className="w-5 h-5 rounded-full bg-blue-500/30 text-blue-400 flex items-center justify-center text-[10px] font-bold">3</span>
-                                    <span className="text-white font-medium">Escribe texto de prueba</span>
-                                </div>
-                                <p className="text-neutral-400">En &quot;Texto de prueba&quot; pega o escribe el texto donde quieres buscar el patrón.</p>
-                            </div>
-
-                            <div className="bg-black/20 rounded-xl p-3">
-                                <div className="flex items-center gap-2 mb-2">
-                                    <span className="w-5 h-5 rounded-full bg-blue-500/30 text-blue-400 flex items-center justify-center text-[10px] font-bold">4</span>
-                                    <span className="text-white font-medium">Ve los resultados</span>
-                                </div>
-                                <p className="text-neutral-400">Las coincidencias se <span className="bg-blue-500/30 text-white px-1 rounded">resaltan en azul</span>. Debajo ves cada una con sus grupos, qué hace cada parte del patrón y, si lo abres, el reemplazo.</p>
-                            </div>
-                        </div>
-
-                        {/* Flags explanation */}
-                        <div className="bg-black/20 rounded-xl p-3">
-                            <p className="text-white font-medium mb-2">¿Qué son los modificadores (g, i, m, s, u)?</p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-neutral-400">
-                                <div><code className="text-green-400">g</code> = Global: encuentra TODAS las coincidencias, no solo la primera</div>
-                                <div><code className="text-green-400">i</code> = Insensitive: ignora mayúsculas/minúsculas</div>
-                                <div><code className="text-green-400">m</code> = Multiline: busca en cada línea por separado</div>
-                                <div><code className="text-green-400">s</code> = DotAll: el punto (.) también coincide con saltos de línea</div>
-                            </div>
-                        </div>
-
-                        {/* Example */}
-                        <div className="bg-black/20 rounded-xl p-3">
-                            <p className="text-white font-medium mb-2">Ejemplo rápido</p>
-                            <p className="text-neutral-400 mb-2">Para validar un email, usa el patrón de &quot;Patrones comunes&quot; → Email:</p>
-                            <code className="text-purple-400 text-[10px] block bg-black/30 p-2 rounded">[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]&#123;2,&#125;</code>
-                            <p className="text-neutral-450 mt-2 text-[10px]">Esto encontrará textos como: usuario@ejemplo.com, test.email@dominio.cl</p>
-                        </div>
-                    </div>
-                </div>
-
             </main>
         </div>
     );
