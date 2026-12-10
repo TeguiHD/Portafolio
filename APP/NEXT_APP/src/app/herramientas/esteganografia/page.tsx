@@ -1,14 +1,15 @@
 "use client";
 
-import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
-
 import { useState, useCallback, useDeferredValue, useMemo } from "react";
+import { AlertCircle, Check, Copy, Eye, EyeOff, X } from "lucide-react";
+import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { useCopiar } from "@/lib/tools/copiar";
 import { analizarInvisibles, codigoU, nombreInvisible, NOMBRE_TIPO, TIPOS_INVISIBLES, type Hallazgo } from "@/lib/tools/invisibles";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import "@/components/tools/chile/chile.css";
 
-const ACCENT = "#10B981";
 type Modo = "encode" | "decode" | "detect";
 const MODOS: { valor: Modo; texto: string }[] = [
     { valor: "encode", texto: "Codificar" },
@@ -19,11 +20,11 @@ const MODOS: { valor: Modo; texto: string }[] = [
 const MAX_HALLAZGOS_VISIBLES = 100;
 const EJEMPLO_INVISIBLES = "Nos vemos mañana \u{1F469}\u200D\u{1F4BB}\u200B\u200C\u200B en la oficina\u{E0073}\u{E0065}\u{E0063}\u{E0072}\u{E0065}\u{E0074}\u{E006F}";
 
-/** «U+200B espacio de ancho cero (ZWSP) ×3 · U+200C … ×2»: los códigos de un grupo, agrupados. */
+/** «U+200B espacio de ancho cero (ZWSP) ×3, U+200C … ×2»: los códigos de un grupo, agrupados. */
 function resumenCodigos(h: Hallazgo): string {
     const cuenta = new Map<number, number>();
     for (const cp of h.codigos) cuenta.set(cp, (cuenta.get(cp) ?? 0) + 1);
-    return Array.from(cuenta, ([cp, n]) => `${codigoU(cp)} ${nombreInvisible(cp)}${n > 1 ? ` ×${n}` : ""}`).join(" · ");
+    return Array.from(cuenta, ([cp, n]) => `${codigoU(cp)} ${nombreInvisible(cp)}${n > 1 ? ` ×${n}` : ""}`).join(", ");
 }
 
 /**
@@ -128,14 +129,18 @@ function extractFromEmojis(text: string): string {
     return /[^\p{C}\p{Z}\uFFFD]/u.test(mensaje) ? mensaje : "";
 }
 
+/** Con lo que abre la herramienta y a lo que vuelve «Volver al ejemplo»: el mensaje ya oculto en el portador. */
+const EJEMPLO_ESTEGO = { secreto: "Nos vemos a las 8", portador: "🔒🛡️🔑✨" };
+const PORTADORES = ["🔒🛡️🔑✨", "👋😊🎉", "🌍🏔️🌊🌅", "💻🔥🚀", "❤️💛💚💙"];
+
 export default function SteganographyPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("esteganografia");
     const [mode, setMode] = useState<Modo>("encode");
 
     // Encode state
-    const [secret, setSecret] = useState("");
-    const [carrier, setCarrier] = useState("🔒🛡️🔑✨");
-    const [encodedResult, setEncodedResult] = useState("");
+    const [secret, setSecret] = useState(EJEMPLO_ESTEGO.secreto);
+    const [carrier, setCarrier] = useState(EJEMPLO_ESTEGO.portador);
+    const [encodedResult, setEncodedResult] = useState(() => hideInEmojis(EJEMPLO_ESTEGO.secreto, EJEMPLO_ESTEGO.portador));
 
     // Decode state
     const [decodeInput, setDecodeInput] = useState("");
@@ -147,6 +152,7 @@ export default function SteganographyPage() {
     const analisis = useMemo(() => (textoDiferido ? analizarInvisibles(textoDiferido) : null), [textoDiferido]);
     const pareceMensajeV2 = /\u2060[\u200B\u200C]/.test(textoDiferido);
     const totalEmojis = analisis ? analisis.emojis.reduce((suma, e) => suma + e.veces, 0) : 0;
+    const ocultos = useMemo(() => Array.from(encodedResult).filter((c) => c === ZWS || c === ZWNJ || c === MARCA_V2).length, [encodedResult]);
 
     const { copiado, fallo, copiar } = useCopiar();
     const [error, setError] = useState<string | null>(null);
@@ -195,309 +201,200 @@ export default function SteganographyPage() {
         setDecodedResult(result);
     }, [decodeInput]);
 
-    const textoCopia = (clave: string, normal = "Copiar") => copiado === clave ? "✓ Copiado" : fallo === clave ? "No se pudo copiar" : normal;
+    if (isLoading) return <div role="status" className="p-8 text-sm text-slate-400">Cargando herramienta…</div>;
+    if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Esteganografía con emojis"} />;
 
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-[#0F1724] flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-accent-1 border-t-transparent rounded-full motion-safe:animate-spin" />
-            </div>
-        );
+    // «Borrar» vacía solo lo del modo que está a la vista; «Volver al ejemplo» deja todo como al abrir.
+    function borrar() {
+        setError(null);
+        if (mode === "encode") { setSecret(""); setEncodedResult(""); }
+        else if (mode === "decode") { setDecodeInput(""); setDecodedResult(""); }
+        else setTextoRevisar("");
     }
+    function volverAlEjemplo() {
+        setMode("encode"); setError(null);
+        setSecret(EJEMPLO_ESTEGO.secreto); setCarrier(EJEMPLO_ESTEGO.portador);
+        setEncodedResult(hideInEmojis(EJEMPLO_ESTEGO.secreto, EJEMPLO_ESTEGO.portador));
+        setDecodeInput(""); setDecodedResult(""); setTextoRevisar("");
+    }
+    const iconoCopia = (clave: string) => (copiado === clave ? <Check /> : <Copy />);
 
-    if (!isAuthorized) {
-        return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Esteganografía con emojis"} />;
-    }
+    const entrada = (
+        <>
+            <LadoCabecera titulo="Tu texto">
+                <Accion icono={<X />} onClick={borrar}>Borrar</Accion>
+                <Accion onClick={volverAlEjemplo}>Volver al ejemplo</Accion>
+            </LadoCabecera>
+            <Selector etiqueta="Modo" valor={mode} alCambiar={(v) => { setMode(v); setError(null); }} opciones={MODOS} />
+            {mode === "encode" ? (
+                <>
+                    <Campo etiqueta="Mensaje Secreto" htmlFor="stego-secreto">
+                        <textarea id="stego-secreto" className="md-texto md-corto" value={secret} onChange={(e) => { setSecret(e.target.value); setEncodedResult(""); setError(null); }}
+                            placeholder="Escribe el mensaje que quieres ocultar…" maxLength={MAX_SECRET_LEN} spellCheck={false} />
+                    </Campo>
+                    <Campo etiqueta="Texto portador" htmlFor="stego-portador">
+                        <input id="stego-portador" type="text" className="cl-entrada" value={carrier} onChange={(e) => { setCarrier(e.target.value); setEncodedResult(""); setError(null); }}
+                            placeholder="Emojis o una frase corta" aria-describedby="stego-portador-ayuda" maxLength={MAX_CARRIER_LEN} spellCheck={false} autoComplete="off" />
+                    </Campo>
+                    <div className="md-selector md-fichas" role="group" aria-label="Portadores de ejemplo">
+                        {PORTADORES.map((preset) => (
+                            <button key={preset} type="button" aria-pressed={carrier === preset} aria-label={`Usar ${preset} como portador`}
+                                onClick={() => { setCarrier(preset); setEncodedResult(""); setError(null); }}>{preset}</button>
+                        ))}
+                    </div>
+                    <p id="stego-portador-ayuda" className="cl-nota">El portador es lo que se ve: el mensaje se reparte entre sus emojis o letras.</p>
+                    <div className="md-fila-acciones">
+                        <Accion principal icono={<EyeOff />} disabled={!secret.trim()} onClick={handleEncode}>Ocultar Mensaje</Accion>
+                    </div>
+                </>
+            ) : mode === "decode" ? (
+                <>
+                    <Campo etiqueta="Texto con Mensaje Oculto" htmlFor="stego-recibido">
+                        <textarea id="stego-recibido" className="md-texto md-corto" value={decodeInput} onChange={(e) => { setDecodeInput(e.target.value); setDecodedResult(""); setError(null); }}
+                            placeholder="Pega aquí el texto que trae un mensaje oculto…" maxLength={MAX_DECODE_LEN} spellCheck={false} />
+                    </Campo>
+                    <div className="md-fila-acciones">
+                        <Accion principal icono={<Eye />} disabled={!decodeInput.trim()} onClick={handleDecode}>Revelar Mensaje</Accion>
+                    </div>
+                </>
+            ) : (
+                <>
+                    <Campo etiqueta="Texto a revisar" htmlFor="stego-revisar">
+                        <textarea id="stego-revisar" className="md-texto md-corto" value={textoRevisar} onChange={(e) => setTextoRevisar(e.target.value)}
+                            placeholder="Pega un mensaje, un correo, código o una instrucción para una IA…" aria-describedby="stego-revisar-ayuda" maxLength={MAX_DECODE_LEN} spellCheck={false} />
+                    </Campo>
+                    <p id="stego-revisar-ayuda" className="cl-nota">
+                        Busca espacios de ancho cero, controles de dirección (bidi), selectores de variación sueltos y etiquetas Unicode. Se revisa mientras escribes.
+                    </p>
+                    <div className="md-fila-acciones">
+                        <Accion onClick={() => setTextoRevisar(EJEMPLO_INVISIBLES)}>Probar con un ejemplo</Accion>
+                    </div>
+                </>
+            )}
+            <p className="cl-nota">Esto oculta el texto, pero no lo cifra: si el contenido es sensible, cífralo antes.</p>
+        </>
+    );
+
+    const informe = !analisis ? <p className="cl-nota">Pega un texto para revisarlo.</p> : (
+        <>
+            {analisis.total > 0 ? (
+                <ul className="cl-lista" aria-label="Invisibles por tipo">
+                    {TIPOS_INVISIBLES.filter((t) => analisis.porTipo[t] > 0).map((t) => (
+                        <li key={t}><span>{NOMBRE_TIPO[t]}</span><span>{analisis.porTipo[t].toLocaleString("es-CL")}</span></li>
+                    ))}
+                </ul>
+            ) : null}
+            {analisis.emojis.length > 0 ? (
+                <p className="cl-nota">
+                    {totalEmojis === 1 ? "Se conserva 1 emoji compuesto que lleva" : `Se conservan ${totalEmojis.toLocaleString("es-CL")} emojis compuestos que llevan`} invisibles propios:{" "}
+                    <samp>{analisis.emojis.slice(0, 12).map((e) => `${e.emoji}${e.veces > 1 ? ` ×${e.veces}` : ""}`).join(" ")}{analisis.emojis.length > 12 ? " …" : ""}</samp>. Son parte del emoji, no un mensaje oculto.
+                </p>
+            ) : null}
+            {analisis.deEscritura > 0 ? (
+                <p className="cl-nota">
+                    Se conservan {analisis.deEscritura.toLocaleString("es-CL")} {analisis.deEscritura === 1 ? "invisible de uso normal" : "invisibles de uso normal"} en una escritura (como el ZWNJ del persa o la variante de un ideograma).
+                </p>
+            ) : null}
+            {pareceMensajeV2 ? (
+                <div className="md-fila-acciones">
+                    <p className="cl-nota">Parece un mensaje hecho con esta herramienta.</p>
+                    <Accion icono={<Eye />} onClick={() => { setDecodeInput(textoRevisar); setDecodedResult(""); setError(null); setMode("decode"); }}>Abrirlo en Decodificar</Accion>
+                </div>
+            ) : null}
+            {analisis.hallazgos.length > 0 ? (
+                <div className="md-seccion">
+                    <h3>Dónde están</h3>
+                    <ol className="md-hallazgos">
+                        {analisis.hallazgos.slice(0, MAX_HALLAZGOS_VISIBLES).map((h) => (
+                            <li key={h.posicion}>
+                                <p>Línea {h.linea}, columna {h.columna}: {NOMBRE_TIPO[h.tipo].toLowerCase()}, {h.codigos.length === 1 ? "1 carácter" : `${h.codigos.length.toLocaleString("es-CL")} caracteres`}</p>
+                                <pre dir="ltr">
+                                    {h.antes ? <bdi>{h.antes}</bdi> : null}
+                                    <mark><span aria-hidden="true">⟦{h.codigos.length}⟧</span><span className="sr-solo">aquí hay {h.codigos.length} invisibles</span></mark>
+                                    {h.despues ? <bdi>{h.despues}</bdi> : null}
+                                </pre>
+                                <p className="md-tenue">{resumenCodigos(h)}</p>
+                                {h.textoOculto ? <p><strong>Texto escondido: «{h.textoOculto}»</strong></p> : null}
+                            </li>
+                        ))}
+                    </ol>
+                    {analisis.hallazgos.length > MAX_HALLAZGOS_VISIBLES ? (
+                        <p className="cl-nota">Y {(analisis.hallazgos.length - MAX_HALLAZGOS_VISIBLES).toLocaleString("es-CL")} lugares más. El texto limpio los quita todos.</p>
+                    ) : null}
+                </div>
+            ) : null}
+            {analisis.total > 0 ? (
+                <Campo etiqueta="Texto limpio" htmlFor="stego-limpio">
+                    <textarea id="stego-limpio" readOnly className="md-texto md-corto" value={analisis.limpio} />
+                </Campo>
+            ) : null}
+        </>
+    );
+
+    const resumen = mode === "encode" ? (encodedResult ? `Mensaje oculto: el texto lleva ${ocultos.toLocaleString("es-CL")} caracteres invisibles.` : "")
+        : mode === "decode" ? (decodedResult ? "Mensaje descubierto." : "") : "";
+
+    const resultado = (
+        <>
+            <LadoCabecera titulo="Resultado">
+                {mode === "encode" ? <Accion principal icono={iconoCopia("codificado")} disabled={!encodedResult} onClick={() => { void copiar(encodedResult, "codificado"); }}>Copiar resultado</Accion>
+                    : mode === "decode" ? <Accion principal icono={iconoCopia("decodificado")} disabled={!decodedResult} onClick={() => { void copiar(decodedResult, "decodificado"); }}>Copiar mensaje</Accion>
+                        : <Accion principal icono={iconoCopia("limpio")} disabled={!analisis || analisis.total === 0} onClick={() => { if (analisis) void copiar(analisis.limpio, "limpio"); }}>Copiar texto limpio</Accion>}
+            </LadoCabecera>
+            {error ? <p role="alert" className="cl-estado cl-mal"><AlertCircle size={16} aria-hidden="true" /> {error}</p> : null}
+            {mode === "encode" ? (
+                encodedResult ? (
+                    <>
+                        <Campo etiqueta="Resultado (copia y comparte)" htmlFor="stego-resultado">
+                            <textarea id="stego-resultado" readOnly className="md-texto md-corto md-emoji" value={encodedResult} />
+                        </Campo>
+                        <p className="cl-nota">
+                            Se ve igual que el portador, pero lleva {ocultos.toLocaleString("es-CL")} caracteres invisibles repartidos en {Math.max(grafemas(carrier).length - 1, 1)} puntos.
+                        </p>
+                    </>
+                ) : error ? null : <p className="cl-nota">Escribe tu mensaje y aprieta «Ocultar Mensaje».</p>
+            ) : mode === "decode" ? (
+                decodedResult ? (
+                    <div className="md-campo">
+                        <p className="md-etiqueta" id="stego-descubierto">Mensaje Descubierto</p>
+                        <pre className="md-codigo" role="region" aria-labelledby="stego-descubierto" tabIndex={0}>{decodedResult}</pre>
+                    </div>
+                ) : error ? null : <p className="cl-nota">Pega el texto que recibiste y aprieta «Revelar Mensaje».</p>
+            ) : (
+                <>
+                    <p role="status" className="cl-estado">
+                        {!analisis ? "" : analisis.total === 0
+                            ? "No hay caracteres invisibles sospechosos."
+                            : `Hay ${analisis.total.toLocaleString("es-CL")} ${analisis.total === 1 ? "carácter invisible" : "caracteres invisibles"} en ${analisis.hallazgos.length.toLocaleString("es-CL")} ${analisis.hallazgos.length === 1 ? "lugar" : "lugares"}.`}
+                    </p>
+                    {informe}
+                </>
+            )}
+            <p className="sr-solo" aria-live="polite">{resumen}</p>
+            <p role="status" className="cl-estado">{copiado ? "Copiado al portapapeles." : fallo ? "No se pudo copiar. Selecciona el texto y cópialo a mano." : ""}</p>
+            <Estado partes={[
+                dondeSeProcesa("esteganografia"),
+                `modo ${(MODOS.find((m) => m.valor === mode)?.texto ?? "").toLowerCase()}`,
+                mode === "encode" ? `${secret.length.toLocaleString("es-CL")} de ${MAX_SECRET_LEN.toLocaleString("es-CL")} caracteres` : null,
+                mode === "encode" && encodedResult ? `${ocultos.toLocaleString("es-CL")} caracteres ocultos` : null,
+                mode === "detect" && analisis ? `${analisis.total.toLocaleString("es-CL")} invisibles` : null,
+            ]} />
+        </>
+    );
 
     return (
         <div className="tool-page">
-            <main className="tool-main pt-20 pb-12 sm:pt-24 sm:pb-16">
-                <ToolPageHeader slug="esteganografia" />
-
-                {/* Mode Toggle */}
-                <div className="flex gap-2 bg-white/5 rounded-xl p-2 border border-white/10 mb-6" role="group" aria-label="Modo">
-                    {MODOS.map(({ valor, texto }) => (
-                        <button key={valor} type="button" aria-pressed={mode === valor} onClick={() => { setMode(valor); setError(null); }}
-                            className={`flex-1 min-h-11 py-2.5 rounded-lg text-sm font-medium transition-all ${mode === valor ? "text-white" : "text-neutral-400"}`}
-                            style={mode === valor ? { background: `${ACCENT}20`, boxShadow: `0 0 0 1px ${ACCENT}` } : undefined}>
-                            {texto}
-                        </button>
-                    ))}
+            <main className="tool-main">
+                <ToolPageHeader slug="esteganografia" conDonde={false} />
+                <MesaDos etiqueta="Esteganografía con emojis" entrada={entrada} resultado={resultado} />
+                <div className="md-debajo">
+                    <h2>Cómo se oculta el texto</h2>
+                    <ol>
+                        <li>Cada byte del mensaje (en UTF-8) se escribe como 8 bits.</li>
+                        <li>Los bits van en caracteres invisibles de ancho cero (U+200B es 0, U+200C es 1), tras una marca U+2060.</li>
+                        <li>Se reparten entre los emojis del portador sin partir los compuestos (<kbd>👩‍💻</kbd>, banderas).</li>
+                    </ol>
                 </div>
-
-                {error && (
-                    <div role="alert" className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
-                        {error}
-                    </div>
-                )}
-
-                {mode === "detect" ? (
-                    <div className="space-y-4">
-                        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                            <div className="flex items-center justify-between gap-2 mb-2">
-                                <label htmlFor="stego-revisar" className="text-sm font-medium text-white">Texto a revisar</label>
-                                <button type="button" onClick={() => setTextoRevisar(EJEMPLO_INVISIBLES)}
-                                    className="min-h-11 px-3 rounded-md text-xs text-neutral-400 hover:text-white transition-colors">
-                                    Probar con un ejemplo
-                                </button>
-                            </div>
-                            <textarea
-                                id="stego-revisar"
-                                value={textoRevisar}
-                                onChange={e => setTextoRevisar(e.target.value)}
-                                placeholder="Pega un mensaje, un correo, código o una instrucción para una IA…"
-                                aria-describedby="stego-revisar-ayuda"
-                                className="w-full bg-[#0F1724] border border-white/10 rounded-lg px-4 py-3 text-sm text-white outline-none focus:ring-2 resize-y"
-                                style={{ "--tw-ring-color": ACCENT } as React.CSSProperties}
-                                rows={5}
-                                maxLength={MAX_DECODE_LEN}
-                                spellCheck={false}
-                            />
-                            <p id="stego-revisar-ayuda" className="text-xs text-neutral-450 mt-2">
-                                Busca espacios de ancho cero, controles de dirección (bidi), selectores de variación sueltos y etiquetas Unicode. Se revisa en tu navegador mientras escribes.
-                            </p>
-                        </div>
-
-                        <p role="status" className="text-sm text-neutral-300">
-                            {!analisis ? "" : analisis.total === 0
-                                ? "No hay caracteres invisibles sospechosos."
-                                : `Hay ${analisis.total.toLocaleString("es-CL")} ${analisis.total === 1 ? "carácter invisible" : "caracteres invisibles"} en ${analisis.hallazgos.length.toLocaleString("es-CL")} ${analisis.hallazgos.length === 1 ? "lugar" : "lugares"}.`}
-                        </p>
-
-                        {analisis && (analisis.total > 0 || analisis.emojis.length > 0 || analisis.deEscritura > 0) && (
-                            <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-4">
-                                {analisis.total > 0 && (
-                                    <div className="flex flex-wrap items-start justify-between gap-3">
-                                        <ul className="space-y-1 text-sm text-neutral-300" aria-label="Invisibles por tipo">
-                                            {TIPOS_INVISIBLES.filter(t => analisis.porTipo[t] > 0).map(t => (
-                                                <li key={t}>{NOMBRE_TIPO[t]}: <span className="font-mono text-white">{analisis.porTipo[t].toLocaleString("es-CL")}</span></li>
-                                            ))}
-                                        </ul>
-                                        <button type="button" onClick={() => { void copiar(analisis.limpio, "limpio"); }}
-                                            className="min-h-11 px-4 rounded-lg text-sm font-medium text-white transition-colors"
-                                            style={{ background: `${ACCENT}30` }}>
-                                            {textoCopia("limpio", "Copiar texto limpio")}
-                                        </button>
-                                    </div>
-                                )}
-
-                                {analisis.emojis.length > 0 && (
-                                    <p className="text-xs text-neutral-400">
-                                        {totalEmojis === 1 ? "Se conserva 1 emoji compuesto que lleva" : `Se conservan ${totalEmojis.toLocaleString("es-CL")} emojis compuestos que llevan`} invisibles propios ({analisis.emojis.slice(0, 12).map(e => `${e.emoji}${e.veces > 1 ? ` ×${e.veces}` : ""}`).join(" ")}{analisis.emojis.length > 12 ? " …" : ""}). Son parte del emoji, no un mensaje oculto.
-                                    </p>
-                                )}
-                                {analisis.deEscritura > 0 && (
-                                    <p className="text-xs text-neutral-400">
-                                        Se conservan {analisis.deEscritura.toLocaleString("es-CL")} {analisis.deEscritura === 1 ? "invisible de uso normal" : "invisibles de uso normal"} en una escritura (como el ZWNJ del persa o la variante de un ideograma).
-                                    </p>
-                                )}
-                                {pareceMensajeV2 && (
-                                    <p className="text-xs text-neutral-400">
-                                        Parece un mensaje hecho con esta herramienta.{" "}
-                                        <button type="button" onClick={() => { setDecodeInput(textoRevisar); setDecodedResult(""); setMode("decode"); }}
-                                            className="min-h-11 underline underline-offset-2 text-white">
-                                            Abrirlo en Decodificar
-                                        </button>
-                                    </p>
-                                )}
-
-                                {analisis.hallazgos.length > 0 && (
-                                    <div>
-                                        <h2 className="text-sm font-medium text-white mb-2">Dónde están</h2>
-                                        <ol className="space-y-2">
-                                            {analisis.hallazgos.slice(0, MAX_HALLAZGOS_VISIBLES).map(h => (
-                                                <li key={h.posicion} className="rounded-lg bg-[#0F1724] p-3 text-xs">
-                                                    <p className="text-neutral-300">
-                                                        Línea {h.linea}, columna {h.columna} · {NOMBRE_TIPO[h.tipo].toLowerCase()} · {h.codigos.length === 1 ? "1 carácter" : `${h.codigos.length.toLocaleString("es-CL")} caracteres`}
-                                                    </p>
-                                                    <p className="mt-1 font-mono text-neutral-400 break-all" dir="ltr">
-                                                        {h.antes && <bdi>{h.antes}</bdi>}
-                                                        <mark className="mx-0.5 rounded px-1 text-[11px] text-white" style={{ background: `${ACCENT}40` }}><span aria-hidden="true">⟦{h.codigos.length}⟧</span><span className="sr-only">aquí hay {h.codigos.length} invisibles</span></mark>
-                                                        {h.despues && <bdi>{h.despues}</bdi>}
-                                                    </p>
-                                                    <p className="mt-1 text-neutral-450 break-words">{resumenCodigos(h)}</p>
-                                                    {h.textoOculto && (
-                                                        <p className="mt-1 text-amber-200 break-words">Texto escondido: «{h.textoOculto}»</p>
-                                                    )}
-                                                </li>
-                                            ))}
-                                        </ol>
-                                        {analisis.hallazgos.length > MAX_HALLAZGOS_VISIBLES && (
-                                            <p className="mt-2 text-xs text-neutral-450">
-                                                Y {(analisis.hallazgos.length - MAX_HALLAZGOS_VISIBLES).toLocaleString("es-CL")} lugares más. El texto limpio los quita todos.
-                                            </p>
-                                        )}
-                                    </div>
-                                )}
-
-                                {analisis.total > 0 && (
-                                    <div>
-                                        <label htmlFor="stego-limpio" className="block text-sm font-medium text-white mb-2">Texto limpio</label>
-                                        <textarea id="stego-limpio" readOnly value={analisis.limpio} rows={4}
-                                            className="w-full bg-[#0F1724] border border-white/10 rounded-lg px-4 py-3 text-sm text-white outline-none focus:ring-2 resize-y"
-                                            style={{ "--tw-ring-color": ACCENT } as React.CSSProperties} />
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                ) : mode === "encode" ? (
-                    <div className="space-y-4">
-                        {/* Secret Message */}
-                        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                            <label className="block">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-white">Mensaje Secreto</span>
-                                    <span className="text-xs text-neutral-450">{secret.length}/{MAX_SECRET_LEN}</span>
-                                </div>
-                                <textarea
-                                    value={secret}
-                                    onChange={e => { setSecret(e.target.value); setEncodedResult(""); setError(null); }}
-                                    placeholder="Escribe el mensaje que deseas ocultar..."
-                                    className="w-full bg-[#0F1724] border border-white/10 rounded-lg px-4 py-3 text-sm text-white outline-none focus:ring-2 resize-none"
-                                    style={{ "--tw-ring-color": ACCENT } as React.CSSProperties}
-                                    rows={3}
-                                    maxLength={MAX_SECRET_LEN}
-                                    spellCheck={false}
-                                />
-                            </label>
-                        </div>
-
-                        {/* Carrier Emojis */}
-                        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                            <label className="block">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-white">Texto portador</span>
-                                    <span className="text-xs text-neutral-450">Texto visible donde se reparte el mensaje oculto</span>
-                                </div>
-                                <input
-                                    type="text"
-                                    value={carrier}
-                                    onChange={e => { setCarrier(e.target.value); setEncodedResult(""); setError(null); }}
-                                    placeholder="Usa emojis o una frase corta"
-                                    className="w-full bg-[#0F1724] border border-white/10 rounded-lg px-4 py-3 text-lg text-white outline-none focus:ring-2"
-                                    style={{ "--tw-ring-color": ACCENT } as React.CSSProperties}
-                                    maxLength={MAX_CARRIER_LEN}
-                                    spellCheck={false}
-                                />
-                            </label>
-                            <div className="flex flex-wrap gap-2 mt-3">
-                                {["🔒🛡️🔑✨", "👋😊🎉", "🌍🏔️🌊🌅", "💻🔥🚀", "❤️💛💚💙"].map(preset => (
-                                    <button key={preset} type="button" onClick={() => { setCarrier(preset); setEncodedResult(""); setError(null); }} aria-label={`Usar ${preset} como portador`}
-                                        className="min-h-11 px-3 py-1 rounded-lg bg-white/5 text-sm hover:bg-white/10 transition-colors">
-                                        {preset}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        <button type="button" onClick={handleEncode}
-                            disabled={!secret.trim()}
-                            className="w-full py-3 rounded-xl font-medium bg-[var(--boton)] text-[var(--boton-tinta)] hover:brightness-110 transition disabled:opacity-50">
-                            Ocultar Mensaje
-                        </button>
-
-                        {/* Encoded Result */}
-                        {encodedResult && (
-                            <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-white">Resultado (copia y comparte)</span>
-                                    <button type="button" onClick={() => { void copiar(encodedResult, "codificado"); }}
-                                        aria-label="Copiar resultado"
-                                        className="min-h-11 px-3 py-1 rounded-md text-xs font-medium text-white transition-colors"
-                                        style={{ background: `${ACCENT}30` }}>
-                                        {textoCopia("codificado")}
-                                    </button>
-                                </div>
-                                <div className="bg-[#0F1724] rounded-lg p-4 text-2xl text-center select-all">
-                                    {encodedResult}
-                                </div>
-                                <p className="text-xs text-neutral-450 mt-2 text-center">
-                                    El texto visible se mantiene, pero ahora lleva caracteres invisibles repartidos entre sus elementos.
-                                </p>
-
-                                {/* Proof it works */}
-                                <div className="mt-3 p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                                    <p className="text-xs text-emerald-300">
-                                        <strong>✓ Verificación:</strong> Se insertaron{" "}
-                                        {Array.from(encodedResult).filter(c => c === ZWS || c === ZWNJ || c === MARCA_V2).length.toLocaleString("es-CL")}{" "}
-                                        caracteres invisibles en {Math.max(grafemas(carrier).length - 1, 1)} puntos del texto visible.
-                                    </p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                ) : (
-                    <div className="space-y-4">
-                        {/* Decode Input */}
-                        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                            <label className="block">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-white">Texto con Mensaje Oculto</span>
-                                </div>
-                                <textarea
-                                    value={decodeInput}
-                                    onChange={e => { setDecodeInput(e.target.value); setDecodedResult(""); setError(null); }}
-                                    placeholder="Pega aquí el texto con emojis que contiene un mensaje oculto..."
-                                    className="w-full bg-[#0F1724] border border-white/10 rounded-lg px-4 py-3 text-lg text-white outline-none focus:ring-2 resize-none"
-                                    style={{ "--tw-ring-color": ACCENT } as React.CSSProperties}
-                                    rows={3}
-                                    maxLength={MAX_DECODE_LEN}
-                                    spellCheck={false}
-                                />
-                            </label>
-                        </div>
-
-                        <button type="button" onClick={handleDecode}
-                            disabled={!decodeInput.trim()}
-                            className="w-full py-3 rounded-xl font-medium bg-[var(--boton)] text-[var(--boton-tinta)] hover:brightness-110 transition disabled:opacity-50">
-                            Revelar Mensaje
-                        </button>
-
-                        {/* Decoded Result */}
-                        {decodedResult && (
-                            <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-white">Mensaje Descubierto</span>
-                                    <button type="button" onClick={() => { void copiar(decodedResult, "decodificado"); }}
-                                        aria-label="Copiar mensaje descubierto"
-                                        className="min-h-11 px-3 py-1 rounded-md text-xs font-medium text-white transition-colors"
-                                        style={{ background: `${ACCENT}30` }}>
-                                        {textoCopia("decodificado")}
-                                    </button>
-                                </div>
-                                <div className="bg-[#0F1724] rounded-lg p-4 text-sm text-white whitespace-pre-wrap break-words">
-                                    {decodedResult}
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* How it works */}
-                <div className="mt-8 bg-white/5 rounded-xl p-4 border border-white/10">
-                    <h2 className="text-sm font-semibold text-white mb-3">Cómo se oculta el texto</h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-neutral-400">
-                        <div className="flex flex-col items-center text-center gap-2 p-3 rounded-lg bg-white/5">
-                            <p>Cada byte del mensaje (en UTF-8) se escribe como 8 bits</p>
-                        </div>
-                        <div className="flex flex-col items-center text-center gap-2 p-3 rounded-lg bg-white/5">
-                            <p>Los bits van en caracteres invisibles de ancho cero (U+200B = 0, U+200C = 1), tras una marca U+2060</p>
-                        </div>
-                        <div className="flex flex-col items-center text-center gap-2 p-3 rounded-lg bg-white/5">
-                            <p>Se reparten entre los emojis del portador sin partir los compuestos (<kbd>👩‍💻</kbd>, banderas)</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Security Notice */}
-                <div className="mt-4 bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3">
-                    <p className="text-xs text-emerald-300">
-                        <strong>Privacidad local:</strong> Todo el procesamiento ocurre en tu navegador y no se envía a servidores externos.
-                        Esto oculta el texto, pero no lo cifra. Si el contenido es sensible, conviene cifrarlo antes.
-                    </p>
-                </div>
-
             </main>
         </div>
     );
