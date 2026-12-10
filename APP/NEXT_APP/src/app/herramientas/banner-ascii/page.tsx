@@ -1,14 +1,15 @@
 "use client";
 
-import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
-
 import { useCallback, useMemo, useState } from "react";
+import { Check, Copy, Download, X } from "lucide-react";
+import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { useCopiar } from "@/lib/tools/copiar";
 import { descargarTexto } from "@/lib/tools/descargar";
-
-const ACCENT = "#06B6D4";
+import { FONTS, type FontName } from "@/lib/tools/banner-fuentes";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import "@/components/tools/chile/chile.css";
 
 /**
  * ASCII BANNER GENERATOR FOR TERMINAL
@@ -33,550 +34,6 @@ const ACCENT = "#06B6D4";
 // SECURITY(CWE-400): Limits
 const MAX_INPUT_LENGTH = 80;
 
-// FIGlet-style font definitions (subset for client-side rendering)
-// «Big» y «Slant» se quitaron: no eran tipografías, solo la letra metida en un marco o rodeada de barras.
-type FontName = "standard" | "banner" | "small" | "block" | "mini";
-
-interface FontDef {
-    name: string;
-    height: number;
-    chars: Record<string, string[]>;
-}
-
-// Standard font (simplified FIGlet)
-const STANDARD_FONT: FontDef = {
-    name: "Standard",
-    height: 6,
-    chars: {
-        "A": [
-            "    _    ",
-            "   / \\   ",
-            "  / _ \\  ",
-            " / ___ \\ ",
-            "/_/   \\_\\",
-            "         ",
-        ],
-        "B": [
-            " ____  ",
-            "| __ ) ",
-            "|  _ \\ ",
-            "| |_) |",
-            "|____/ ",
-            "       ",
-        ],
-        "C": [
-            "  ____ ",
-            " / ___|",
-            "| |    ",
-            "| |___ ",
-            " \\____|",
-            "       ",
-        ],
-        "D": [
-            " ____  ",
-            "|  _ \\ ",
-            "| | | |",
-            "| |_| |",
-            "|____/ ",
-            "       ",
-        ],
-        "E": [
-            " _____ ",
-            "| ____|",
-            "|  _|  ",
-            "| |___ ",
-            "|_____|",
-            "       ",
-        ],
-        "F": [
-            " _____ ",
-            "|  ___|",
-            "| |_   ",
-            "|  _|  ",
-            "|_|    ",
-            "       ",
-        ],
-        "G": [
-            "  ____ ",
-            " / ___|",
-            "| |  _ ",
-            "| |_| |",
-            " \\____|",
-            "       ",
-        ],
-        "H": [
-            " _   _ ",
-            "| | | |",
-            "| |_| |",
-            "|  _  |",
-            "|_| |_|",
-            "       ",
-        ],
-        "I": [
-            " ___ ",
-            "|_ _|",
-            " | | ",
-            " | | ",
-            "|___|",
-            "     ",
-        ],
-        "J": [
-            "     _ ",
-            "    | |",
-            " _  | |",
-            "| |_| |",
-            " \\___/ ",
-            "       ",
-        ],
-        "K": [
-            " _  __",
-            "| |/ /",
-            "| ' / ",
-            "| . \\ ",
-            "|_|\\_\\",
-            "      ",
-        ],
-        "L": [
-            " _     ",
-            "| |    ",
-            "| |    ",
-            "| |___ ",
-            "|_____|",
-            "       ",
-        ],
-        "M": [
-            " __  __ ",
-            "|  \\/  |",
-            "| |\\/| |",
-            "| |  | |",
-            "|_|  |_|",
-            "        ",
-        ],
-        "N": [
-            " _   _ ",
-            "| \\ | |",
-            "|  \\| |",
-            "| |\\  |",
-            "|_| \\_|",
-            "       ",
-        ],
-        "O": [
-            "  ___  ",
-            " / _ \\ ",
-            "| | | |",
-            "| |_| |",
-            " \\___/ ",
-            "       ",
-        ],
-        "P": [
-            " ____  ",
-            "|  _ \\ ",
-            "| |_) |",
-            "|  __/ ",
-            "|_|    ",
-            "       ",
-        ],
-        "Q": [
-            "  ___  ",
-            " / _ \\ ",
-            "| | | |",
-            "| |_| |",
-            " \\__\\_\\",
-            "       ",
-        ],
-        "R": [
-            " ____  ",
-            "|  _ \\ ",
-            "| |_) |",
-            "|  _ < ",
-            "|_| \\_\\",
-            "       ",
-        ],
-        "S": [
-            " ____  ",
-            "/ ___| ",
-            "\\___ \\ ",
-            " ___) |",
-            "|____/ ",
-            "       ",
-        ],
-        "T": [
-            " _____ ",
-            "|_   _|",
-            "  | |  ",
-            "  | |  ",
-            "  |_|  ",
-            "       ",
-        ],
-        "U": [
-            " _   _ ",
-            "| | | |",
-            "| | | |",
-            "| |_| |",
-            " \\___/ ",
-            "       ",
-        ],
-        "V": [
-            "__     __",
-            "\\ \\   / /",
-            " \\ \\ / / ",
-            "  \\ V /  ",
-            "   \\_/   ",
-            "         ",
-        ],
-        "W": [
-            "__        __",
-            "\\ \\      / /",
-            " \\ \\ /\\ / / ",
-            "  \\ V  V /  ",
-            "   \\_/\\_/   ",
-            "            ",
-        ],
-        "X": [
-            "__  __",
-            "\\ \\/ /",
-            " \\  / ",
-            " /  \\ ",
-            "/_/\\_\\",
-            "      ",
-        ],
-        "Y": [
-            "__   __",
-            "\\ \\ / /",
-            " \\ V / ",
-            "  | |  ",
-            "  |_|  ",
-            "       ",
-        ],
-        "Z": [
-            " _____",
-            "|__  /",
-            "  / / ",
-            " / /_ ",
-            "/____|",
-            "      ",
-        ],
-        "0": [
-            "  ___  ",
-            " / _ \\ ",
-            "| | | |",
-            "| |_| |",
-            " \\___/ ",
-            "       ",
-        ],
-        "1": [
-            " _ ",
-            "/ |",
-            "| |",
-            "| |",
-            "|_|",
-            "   ",
-        ],
-        "2": [
-            " ____  ",
-            "|___ \\ ",
-            "  __) |",
-            " / __/ ",
-            "|_____|",
-            "       ",
-        ],
-        "3": [
-            " _____ ",
-            "|___ / ",
-            "  |_ \\ ",
-            " ___) |",
-            "|____/ ",
-            "       ",
-        ],
-        "4": [
-            " _  _   ",
-            "| || |  ",
-            "| || |_ ",
-            "|__  _/ ",
-            "   |_|  ",
-            "        ",
-        ],
-        "5": [
-            " ____  ",
-            "| ___| ",
-            "|___ \\ ",
-            " ___) |",
-            "|____/ ",
-            "       ",
-        ],
-        "6": [
-            "  __   ",
-            " / /_  ",
-            "| '_ \\ ",
-            "| (_) |",
-            " \\___/ ",
-            "       ",
-        ],
-        "7": [
-            " _____ ",
-            "|___  |",
-            "   / / ",
-            "  / /  ",
-            " /_/   ",
-            "       ",
-        ],
-        "8": [
-            "  ___  ",
-            " ( _ ) ",
-            " / _ \\ ",
-            "| (_) |",
-            " \\___/ ",
-            "       ",
-        ],
-        "9": [
-            "  ___  ",
-            " / _ \\ ",
-            "| (_) |",
-            " \\__, |",
-            "   /_/ ",
-            "       ",
-        ],
-        " ": [
-            "   ",
-            "   ",
-            "   ",
-            "   ",
-            "   ",
-            "   ",
-        ],
-        "!": [
-            " _ ",
-            "| |",
-            "| |",
-            "|_|",
-            "(_)",
-            "   ",
-        ],
-        ".": [
-            "   ",
-            "   ",
-            "   ",
-            " _ ",
-            "(_)",
-            "   ",
-        ],
-        "-": [
-            "       ",
-            "       ",
-            " _____ ",
-            "|_____|",
-            "       ",
-            "       ",
-        ],
-        "_": [
-            "       ",
-            "       ",
-            "       ",
-            "       ",
-            " _____ ",
-            "|_____|",
-        ],
-        "@": [
-            "   ____   ",
-            "  / __ \\  ",
-            " | |  | | ",
-            " | |__| | ",
-            "  \\____/  ",
-            "          ",
-        ],
-        "#": [
-            "   _  _   ",
-            " _| || |_ ",
-            "|_  ..  _|",
-            "|_      _|",
-            "  |_||_|  ",
-            "          ",
-        ],
-        "/": [
-            "    __",
-            "   / /",
-            "  / / ",
-            " / /  ",
-            "/_/   ",
-            "      ",
-        ],
-        ":": [
-            "   ",
-            " _ ",
-            "(_)",
-            " _ ",
-            "(_)",
-            "   ",
-        ],
-    },
-};
-
-// Banner font (hash-based)
-const BANNER_FONT: FontDef = {
-    name: "Banner",
-    height: 7,
-    chars: generateBannerFont(),
-};
-
-// Small font
-const SMALL_FONT: FontDef = {
-    name: "Small",
-    height: 4,
-    chars: generateSmallFont(),
-};
-
-// Block font
-const BLOCK_FONT: FontDef = {
-    name: "Block",
-    height: 5,
-    chars: generateBoxFont(),
-};
-
-function generateBannerFont(): Record<string, string[]> {
-    const chars: Record<string, string[]> = {};
-    const letters: Record<string, number[][]> = {
-        A: [[0,1,1,0],[1,0,0,1],[1,1,1,1],[1,0,0,1],[1,0,0,1]],
-        B: [[1,1,1,0],[1,0,0,1],[1,1,1,0],[1,0,0,1],[1,1,1,0]],
-        C: [[0,1,1,1],[1,0,0,0],[1,0,0,0],[1,0,0,0],[0,1,1,1]],
-        D: [[1,1,1,0],[1,0,0,1],[1,0,0,1],[1,0,0,1],[1,1,1,0]],
-        E: [[1,1,1,1],[1,0,0,0],[1,1,1,0],[1,0,0,0],[1,1,1,1]],
-        F: [[1,1,1,1],[1,0,0,0],[1,1,1,0],[1,0,0,0],[1,0,0,0]],
-        G: [[0,1,1,1],[1,0,0,0],[1,0,1,1],[1,0,0,1],[0,1,1,1]],
-        H: [[1,0,0,1],[1,0,0,1],[1,1,1,1],[1,0,0,1],[1,0,0,1]],
-        I: [[1,1,1],[0,1,0],[0,1,0],[0,1,0],[1,1,1]],
-        J: [[0,0,1],[0,0,1],[0,0,1],[1,0,1],[0,1,0]],
-        K: [[1,0,0,1],[1,0,1,0],[1,1,0,0],[1,0,1,0],[1,0,0,1]],
-        L: [[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,0,0,0],[1,1,1,1]],
-        M: [[1,0,0,0,1],[1,1,0,1,1],[1,0,1,0,1],[1,0,0,0,1],[1,0,0,0,1]],
-        N: [[1,0,0,1],[1,1,0,1],[1,0,1,1],[1,0,0,1],[1,0,0,1]],
-        O: [[0,1,1,0],[1,0,0,1],[1,0,0,1],[1,0,0,1],[0,1,1,0]],
-        P: [[1,1,1,0],[1,0,0,1],[1,1,1,0],[1,0,0,0],[1,0,0,0]],
-        Q: [[0,1,1,0],[1,0,0,1],[1,0,0,1],[1,0,1,0],[0,1,0,1]],
-        R: [[1,1,1,0],[1,0,0,1],[1,1,1,0],[1,0,1,0],[1,0,0,1]],
-        S: [[0,1,1,1],[1,0,0,0],[0,1,1,0],[0,0,0,1],[1,1,1,0]],
-        T: [[1,1,1,1,1],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]],
-        U: [[1,0,0,1],[1,0,0,1],[1,0,0,1],[1,0,0,1],[0,1,1,0]],
-        V: [[1,0,0,0,1],[1,0,0,0,1],[0,1,0,1,0],[0,1,0,1,0],[0,0,1,0,0]],
-        W: [[1,0,0,0,1],[1,0,0,0,1],[1,0,1,0,1],[1,1,0,1,1],[1,0,0,0,1]],
-        X: [[1,0,0,1],[0,1,1,0],[0,1,1,0],[0,1,1,0],[1,0,0,1]],
-        Y: [[1,0,0,0,1],[0,1,0,1,0],[0,0,1,0,0],[0,0,1,0,0],[0,0,1,0,0]],
-        Z: [[1,1,1,1],[0,0,1,0],[0,1,0,0],[1,0,0,0],[1,1,1,1]],
-        "0": [[1,1,1],[1,0,1],[1,0,1],[1,0,1],[1,1,1]],
-        "1": [[0,1,0],[1,1,0],[0,1,0],[0,1,0],[1,1,1]],
-        "2": [[1,1,1],[0,0,1],[1,1,1],[1,0,0],[1,1,1]],
-        "3": [[1,1,1],[0,0,1],[0,1,1],[0,0,1],[1,1,1]],
-        "4": [[1,0,1],[1,0,1],[1,1,1],[0,0,1],[0,0,1]],
-        "5": [[1,1,1],[1,0,0],[1,1,1],[0,0,1],[1,1,1]],
-        "6": [[1,1,1],[1,0,0],[1,1,1],[1,0,1],[1,1,1]],
-        "7": [[1,1,1],[0,0,1],[0,1,0],[0,1,0],[0,1,0]],
-        "8": [[1,1,1],[1,0,1],[1,1,1],[1,0,1],[1,1,1]],
-        "9": [[1,1,1],[1,0,1],[1,1,1],[0,0,1],[1,1,1]],
-        "!": [[1],[1],[1],[0],[1]],
-        ".": [[0],[0],[0],[0],[1]],
-        ":": [[0],[1],[0],[1],[0]],
-        "-": [[0,0,0],[0,0,0],[1,1,1],[0,0,0],[0,0,0]],
-        "_": [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[1,1,1]],
-        "/": [[0,0,1],[0,0,1],[0,1,0],[1,0,0],[1,0,0]],
-        "#": [[0,1,0,1,0],[1,1,1,1,1],[0,1,0,1,0],[1,1,1,1,1],[0,1,0,1,0]],
-        "@": [[0,1,1,1,0],[1,0,0,0,1],[1,0,1,1,1],[1,0,1,1,0],[0,1,1,1,1]],
-    };
-
-    // Add space
-    chars[" "] = Array(7).fill("    ");
-
-    const pixelChar = "██";
-    const emptyChar = "  ";
-
-    for (const [letter, grid] of Object.entries(letters)) {
-        const lines: string[] = [""];
-        for (const row of grid) {
-            lines.push(row.map(v => v ? pixelChar : emptyChar).join(""));
-        }
-        lines.push("");
-        chars[letter] = lines;
-    }
-
-    return chars;
-}
-
-function generateSmallFont(): Record<string, string[]> {
-    const chars: Record<string, string[]> = {};
-    const simple: Record<string, string[]> = {
-        A: [" _ ","(_|","  |"],
-        B: [" _ ","|_)","|_)"],
-        C: [" _","(","(_"],
-        D: [" _ ","| \\","|_/"],
-        E: [" _","(- ","(_"],
-        F: [" _","(- ","|  "],
-        G: [" _ ","(_ ","._)"],
-        H: ["   ","|_|","|_|"],
-        I: [" _"," | ","|_"],
-        J: ["  _","  |","(_|"],
-        K: ["   ","|/ ","|\\_ "],
-        L: ["   ","|  ","|_ "],
-        M: ["     ","|'V'|","|   |"],
-        N: ["    ","|\\ |","| \\|"],
-        O: [" _ ","(_)","(_)"],
-        P: [" _ ","|_)","| "],
-        Q: [" _ ","(_\\","  |"],
-        R: [" _ ","|_)","| \\"],
-        S: [" _","(_"," _)"],
-        T: ["___"," | "," | "],
-        U: ["   ","|_|","(_|"],
-        V: ["    ","\\ / "," V  "],
-        W: ["       ","\\_|_/ "," | |  "],
-        X: ["   ","\\/ ","/\\ "],
-        Y: ["   ","\\/ "," | "],
-        Z: ["__ "," / ","/__"],
-        " ": ["   ","   ","   "],
-    };
-    for (const [k, v] of Object.entries(simple)) {
-        chars[k] = ["", ...v];
-    }
-    for (let d = 0; d <= 9; d++) {
-        chars[String(d)] = ["", " _ ", `|${d}|`, "|_|"];
-    }
-    return chars;
-}
-
-function generateBoxFont(): Record<string, string[]> {
-    const chars: Record<string, string[]> = {};
-    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ";
-    for (const c of alphabet) {
-        if (c === " ") {
-            chars[c] = [" ", " ", " ", " ", " "];
-            continue;
-        }
-        chars[c] = [
-            "┌───┐",
-            "│   │",
-            `│ ${c} │`,
-            "│   │",
-            "└───┘",
-        ];
-    }
-    return chars;
-}
-
-const FONTS: Record<FontName, FontDef> = {
-    standard: STANDARD_FONT,
-    banner: BANNER_FONT,
-    small: SMALL_FONT,
-    block: BLOCK_FONT,
-    mini: {
-        name: "Mini",
-        height: 3,
-        chars: (() => {
-            const c: Record<string, string[]> = {};
-            const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ";
-            for (const ch of alpha) {
-                if (ch === " ") { c[ch] = ["  ", "  ", "  "]; continue; }
-                c[ch] = [`╔${ch}╗`, `║${ch}║`, `╚${ch}╝`];
-            }
-            return c;
-        })(),
-    },
-};
 
 /**
  * Render text as ASCII art using the specified font.
@@ -670,14 +127,34 @@ echo ""
 `;
 }
 
+/** Con lo que abre el generador y a lo que vuelve «Volver al ejemplo». */
+const EJEMPLO_BANNER: { texto: string; fuente: FontName } = { texto: "HELLO", fuente: "standard" };
+
+const TEXTOS_RAPIDOS = [
+    { label: "Server", text: "SERVER" },
+    { label: "Welcome", text: "WELCOME" },
+    { label: "Warning", text: "WARNING" },
+    { label: "Hack The Box", text: "HTB" },
+    { label: "Root", text: "ROOT" },
+    { label: "Admin", text: "ADMIN" },
+    { label: "Dev", text: "DEV" },
+    { label: "Security", text: "SECURITY" },
+];
+
+const FUENTES = (Object.keys(FONTS) as FontName[]).map((f) => ({ valor: f, texto: FONTS[f].name }));
+
 export default function AsciiBannerPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("banner-ascii");
-    const [text, setText] = useState("HELLO");
-    const [fontName, setFontName] = useState<FontName>("standard");
+    const [text, setText] = useState(EJEMPLO_BANNER.texto);
+    const [fontName, setFontName] = useState<FontName>(EJEMPLO_BANNER.fuente);
     const { copiado, fallo, copiar } = useCopiar(2000);
 
     const banner = useMemo(() => renderBanner(text, fontName), [text, fontName]);
     const faltan = useMemo(() => sinGlifo(text, fontName), [text, fontName]);
+    const medida = useMemo(() => {
+        const filas = banner ? banner.split("\n") : [];
+        return { lineas: filas.length, columnas: filas.reduce((m, fila) => Math.max(m, fila.length), 0) };
+    }, [banner]);
 
     // Se llama banner.sh, como en la guía de instalación de abajo.
     const handleDownloadScript = useCallback(() => {
@@ -696,188 +173,82 @@ All activities are monitored and logged.
         descargarTexto(content, "motd");
     }, [banner]);
 
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-[#0F1724] flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-accent-1 border-t-transparent rounded-full animate-spin" />
-            </div>
-        );
-    }
+    if (isLoading) return <div role="status" className="p-8 text-sm text-slate-400">Cargando generador…</div>;
+    if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Generador de banners ASCII"} />;
 
-    if (!isAuthorized) {
-        return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Generador de banners ASCII"} />;
-    }
+    const entrada = (
+        <>
+            <LadoCabecera titulo="Tu texto">
+                <Accion icono={<X />} onClick={() => setText("")}>Borrar</Accion>
+                <Accion onClick={() => { setText(EJEMPLO_BANNER.texto); setFontName(EJEMPLO_BANNER.fuente); }}>Volver al ejemplo</Accion>
+            </LadoCabecera>
+            <Campo etiqueta="Texto" htmlFor="banner-texto">
+                <input id="banner-texto" type="text" className="cl-entrada" aria-describedby={faltan.length ? "banner-faltan" : undefined} value={text}
+                    onChange={(e) => setText(e.target.value.slice(0, MAX_INPUT_LENGTH))} placeholder="Escribe el texto de tu banner…" spellCheck={false}
+                    autoComplete="off" maxLength={MAX_INPUT_LENGTH} />
+            </Campo>
+            <Selector etiqueta="Fuente" id="banner-fuente" valor={fontName} alCambiar={setFontName} opciones={FUENTES} />
+            <div className="md-campo">
+                <p className="md-etiqueta" id="banner-rapidos">Textos rápidos</p>
+                <div className="md-selector md-fichas" role="group" aria-labelledby="banner-rapidos">
+                    {TEXTOS_RAPIDOS.map((t) => <button key={t.text} type="button" onClick={() => setText(t.text)}>{t.label}</button>)}
+                </div>
+            </div>
+            <p className="cl-nota">Letras sin tilde, números y los signos ! . - _ @ # / : (hasta {MAX_INPUT_LENGTH} caracteres). Las tildes y la ñ salen como la letra base.</p>
+        </>
+    );
+
+    const resultado = (
+        <>
+            <LadoCabecera titulo="Tu banner">
+                <Accion icono={copiado === "ascii" ? <Check /> : <Copy />} principal disabled={!banner} onClick={() => { void copiar(banner, "ascii"); }}>Copiar ASCII</Accion>
+            </LadoCabecera>
+            {/* La caja se desplaza de lado (y se puede enfocar para hacerlo con el teclado); el dibujo se anuncia como imagen, no barra por barra. */}
+            <div className="md-codigo md-ancho md-arte" role="region" aria-label="Vista previa" tabIndex={0} hidden={!banner}>
+                <pre role="img" aria-label={`Banner ASCII con el texto «${text.trim()}»`}>{banner}</pre>
+            </div>
+            {banner ? null : <p className="cl-nota">Escribe un texto para ver tu banner.</p>}
+            {/* Siempre en la página, vacío cuando no hace falta: una región viva que nace con su texto no se anuncia en varios lectores. */}
+            <p id="banner-faltan" role="status" className="cl-nota">
+                {faltan.length > 0 ? `Esta fuente no dibuja ${faltan.map((c) => `«${c}»`).join(" ")}: ${faltan.length === 1 ? "se omite" : "se omiten"}. Las tildes y la ñ salen como la letra base.` : ""}
+            </p>
+            <p className="sr-solo" aria-live="polite">{banner ? `Banner de ${medida.lineas} líneas y ${medida.columnas} columnas.` : ""}</p>
+            <div className="md-seccion">
+                <h3>Para tu servidor</h3>
+                <div className="md-fila-acciones">
+                    <Accion icono={<Download />} disabled={!banner} onClick={handleDownloadScript}>Descargar .sh (MOTD)</Accion>
+                    <Accion icono={<Download />} disabled={!banner} onClick={handleDownloadConf}>Descargar motd (conf)</Accion>
+                    <Accion icono={copiado === "script" ? <Check /> : <Copy />} disabled={!banner} onClick={() => { void copiar(generateShScript(banner, text), "script"); }}>Copiar Script .sh</Accion>
+                </div>
+            </div>
+            <p role="status" className="cl-estado">{copiado ? "Copiado al portapapeles." : fallo ? "No se pudo copiar. Selecciona el banner y cópialo a mano." : ""}</p>
+            <Estado partes={[
+                dondeSeProcesa("banner-ascii"),
+                `${text.length} de ${MAX_INPUT_LENGTH} caracteres`,
+                banner ? `${medida.lineas} líneas` : null,
+                banner ? `${medida.columnas} columnas` : null,
+                `fuente ${FONTS[fontName].name}`,
+            ]} />
+        </>
+    );
 
     return (
         <div className="tool-page">
-            <main className="tool-main pt-20 pb-12 sm:pt-24 sm:pb-16">
-                <ToolPageHeader slug="banner-ascii" />
-
-                {/* Input */}
-                <div className="bg-white/5 rounded-xl p-4 border border-white/10 mb-4">
-                    <label className="block">
-                        <div className="flex items-center justify-between mb-2">
-                            <span className="text-sm font-medium text-white">Texto</span>
-                            <span className="text-xs text-neutral-450" aria-hidden="true">{text.length}/{MAX_INPUT_LENGTH}</span>
-                        </div>
-                        <input
-                            type="text"
-                            aria-describedby={faltan.length ? "banner-faltan" : undefined}
-                            value={text}
-                            onChange={e => setText(e.target.value.slice(0, MAX_INPUT_LENGTH))}
-                            placeholder="Escribe el texto para tu banner..."
-                            className="w-full bg-[#0F1724] border border-white/10 rounded-lg px-4 py-3 text-sm text-white font-mono outline-none focus:ring-2"
-                            style={{ "--tw-ring-color": ACCENT } as React.CSSProperties}
-                            spellCheck={false}
-                            maxLength={MAX_INPUT_LENGTH}
-                        />
-                    </label>
-                    {faltan.length > 0 && (
-                        <p id="banner-faltan" className="mt-2 text-xs text-neutral-400">
-                            Esta fuente no dibuja {faltan.map((c) => `«${c}»`).join(" ")}: {faltan.length === 1 ? "se omite" : "se omiten"}. Las tildes y la ñ salen como la letra base.
-                        </p>
-                    )}
-                </div>
-
-                {/* Font Selection */}
-                <div className="bg-white/5 rounded-xl p-4 border border-white/10 mb-6">
-                    <span id="banner-fuente" className="text-sm font-medium text-white block mb-3">Fuente</span>
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2" role="group" aria-labelledby="banner-fuente">
-                        {(Object.keys(FONTS) as FontName[]).map(f => (
-                            <button
-                                key={f}
-                                type="button"
-                                aria-pressed={fontName === f}
-                                onClick={() => setFontName(f)}
-                                className={`min-h-11 px-3 py-2 rounded-lg text-sm font-medium transition-all ${fontName === f
-                                    ? "text-white border"
-                                    : "bg-white/5 text-neutral-400 border border-transparent hover:bg-white/10"
-                                    }`}
-                                style={fontName === f ? {
-                                    backgroundColor: `${ACCENT}20`,
-                                    borderColor: `${ACCENT}50`,
-                                    color: ACCENT,
-                                } : undefined}
-                            >
-                                {FONTS[f].name}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Preview */}
-                {banner && (
-                    <div className="bg-white/5 rounded-xl p-4 border border-white/10 mb-6">
-                        <div className="flex items-center justify-between mb-3">
-                            <span className="text-sm font-medium text-white">Vista Previa</span>
-                            <button
-                                type="button"
-                                onClick={() => { void copiar(banner, "ascii"); }}
-                                className="min-h-11 px-3 py-1 rounded-md text-xs font-medium text-white transition-colors"
-                                style={{ background: `${ACCENT}30` }}
-                            >
-                                {copiado === "ascii" ? "✓ Copiado" : fallo === "ascii" ? "No se pudo copiar" : "Copiar ASCII"}
-                            </button>
-                        </div>
-                        <div className="bg-[#0A0E17] rounded-lg p-4 overflow-x-auto border border-white/5">
-                            <pre className="text-xs sm:text-sm text-cyan-400 font-mono whitespace-pre leading-tight">
-                                {banner}
-                            </pre>
-                        </div>
-                    </div>
-                )}
-
-                {/* Export Options */}
-                {banner && (
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-                        <button
-                            type="button"
-                            onClick={handleDownloadScript}
-                            className="py-3 px-4 rounded-xl text-sm font-medium bg-[var(--boton)] text-[var(--boton-tinta)] hover:brightness-110 transition disabled:opacity-50"
-                        >
-                            Descargar .sh (MOTD)
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleDownloadConf}
-                            className="py-3 px-4 rounded-xl text-sm font-medium text-white bg-white/10 hover:bg-white/15 transition-all"
-                        >
-                            Descargar motd (conf)
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => { void copiar(generateShScript(banner, text), "script"); }}
-                            className="py-3 px-4 rounded-xl text-sm font-medium text-white bg-white/10 hover:bg-white/15 transition-all"
-                        >
-                            {copiado === "script" ? "✓ Copiado" : fallo === "script" ? "No se pudo copiar" : "Copiar Script .sh"}
-                        </button>
-                    </div>
-                )}
-                <p role="status" className="sr-only">{copiado ? "Copiado" : fallo ? "No se pudo copiar" : ""}</p>
-
-                {/* Quick Presets */}
-                <div className="bg-white/5 rounded-xl p-4 border border-white/10 mb-6">
-                    <span className="text-sm font-medium text-white block mb-3">Presets Rápidos</span>
-                    <div className="flex flex-wrap gap-2">
-                        {[
-                            { label: "Server", text: "SERVER" },
-                            { label: "Welcome", text: "WELCOME" },
-                            { label: "Warning", text: "WARNING" },
-                            { label: "Hack The Box", text: "HTB" },
-                            { label: "Root", text: "ROOT" },
-                            { label: "Admin", text: "ADMIN" },
-                            { label: "Dev", text: "DEV" },
-                            { label: "Security", text: "SECURITY" },
-                        ].map(preset => (
-                            <button
-                                key={preset.text}
-                                type="button"
-                                onClick={() => setText(preset.text)}
-                                className="min-h-11 px-3 py-1.5 rounded-lg bg-white/5 text-sm text-neutral-400 hover:bg-white/10 hover:text-white transition-colors"
-                            >
-                                {preset.label}
-                            </button>
-                        ))}
-                    </div>
-                </div>
-
-                {/* Installation Guide */}
-                <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                    <h2 className="text-sm font-semibold text-white mb-3">Cómo instalar</h2>
-                    <div className="space-y-3 text-xs text-neutral-400">
-                        <div className="bg-[#0F1724] rounded-lg p-3">
-                            <p className="text-neutral-450 mb-1"># Opción 1: Como MOTD (se muestra al iniciar sesión)</p>
-                            <code className="text-green-400">
-                                sudo cp banner.sh /etc/profile.d/banner.sh<br />
-                                sudo chmod +x /etc/profile.d/banner.sh
-                            </code>
-                        </div>
-                        <div className="bg-[#0F1724] rounded-lg p-3">
-                            <p className="text-neutral-450 mb-1"># Opción 2: Como banner SSH previo al login</p>
-                            <code className="text-green-400">
-                                sudo cp motd /etc/issue.net<br />
-                                # En /etc/ssh/sshd_config: Banner /etc/issue.net<br />
-                                sudo systemctl restart sshd
-                            </code>
-                        </div>
-                        <div className="bg-[#0F1724] rounded-lg p-3">
-                            <p className="text-neutral-450 mb-1"># Opción 3: Bash ~/.bashrc personal</p>
-                            <code className="text-green-400">
-                                echo &apos;source ~/banner.sh&apos; {">>"} ~/.bashrc
-                            </code>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Security Notice */}
-                <div className="mt-4 bg-cyan-500/10 border border-cyan-500/30 rounded-xl p-3">
-                    <p className="text-xs text-cyan-300">
-                        <strong>NIST SP 800-123:</strong> Los banners legales en sistemas son una práctica
-                        recomendada por NIST para advertir a usuarios no autorizados antes del acceso.
-                        Todo se genera localmente en tu navegador.
+            <main className="tool-main">
+                <ToolPageHeader slug="banner-ascii" conDonde={false} />
+                <MesaDos etiqueta="Generador de banners ASCII" entrada={entrada} resultado={resultado} />
+                <div className="md-debajo">
+                    <h2>Cómo instalar</h2>
+                    <h3>Como MOTD, al iniciar sesión</h3>
+                    <pre className="md-codigo">{"sudo cp banner.sh /etc/profile.d/banner.sh\nsudo chmod +x /etc/profile.d/banner.sh"}</pre>
+                    <h3>Como banner de SSH, antes del login</h3>
+                    <pre className="md-codigo">{"sudo cp motd /etc/issue.net\n# En /etc/ssh/sshd_config: Banner /etc/issue.net\nsudo systemctl restart sshd"}</pre>
+                    <h3>En tu ~/.bashrc personal</h3>
+                    <pre className="md-codigo">{"echo 'source ~/banner.sh' >> ~/.bashrc"}</pre>
+                    <p>
+                        <strong>NIST SP 800-123</strong> recomienda los banners legales para advertir a quien entra sin autorización antes del acceso.
                     </p>
                 </div>
-
             </main>
         </div>
     );
