@@ -61,6 +61,10 @@
 [data-aspecto="pc"] .md-texto { border-color: var(--linea); border-bottom-color: var(--mut); background: var(--pc-capa); }
 [data-aspecto="pc"] .md-texto:focus-visible { outline: 0; border-bottom-color: var(--acento); box-shadow: inset 0 -1px 0 var(--acento); }
 
+[data-aspecto="pc"] .md-interruptor { min-height: 32px; gap: 10px; font-size: 14px; }
+[data-aspecto="pc"] .md-seccion h3 { font-size: 14px; }
+[data-aspecto="pc"] .md-debajo { margin: 0; padding: 20px 20px 50px; font-size: 14px; }
+
 /* Barra de estado pegada al borde de abajo de la ventana. */
 [data-aspecto="pc"] .md-estado { position: fixed; inset: auto 0 0; z-index: 5; flex-direction: row; gap: 0; flex-wrap: nowrap; align-items: center; height: 30px; padding: 0 14px;
   border-top: 1px solid var(--linea); background: var(--pc-barra); font-size: 12.5px; overflow: hidden; white-space: nowrap; }
