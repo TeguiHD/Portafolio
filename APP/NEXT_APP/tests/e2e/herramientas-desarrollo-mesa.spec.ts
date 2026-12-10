@@ -321,6 +321,14 @@ test.describe("mesa: regex", () => {
         await page.evaluate(() => { document.querySelector<HTMLElement>(".md-regex > span")!.style.fontFamily = "serif"; });
         expect(await page.locator("#regex-patron").evaluate((e) => e.getBoundingClientRect().left)).toBe(antes);
     });
+    test("lo que empuja a sus vecinos no usa la fuente monoespaciada que llega tarde", async ({ page }) => {
+        // JetBrains Mono carga después del primer pintado (swap, sin precarga): donde su ancho mueve a otros (las letras de
+        // las banderas, las barras del patrón) va la monoespaciada del sistema o la del texto. Medido: CLS 0,029 en un botón.
+        await page.goto("/herramientas/regex");
+        const familias = await page.locator(".md-selector code, .md-regex > span").evaluateAll((es) => es.map((e) => getComputedStyle(e).fontFamily));
+        expect(familias.length).toBeGreaterThanOrEqual(7);
+        for (const f of familias) expect(f).not.toMatch(/JetBrains/i);
+    });
     test("los títulos de la chuleta cuelgan de «Cómo usar el probador»", async ({ page }) => {
         await page.goto("/herramientas/regex");
         const orden = await page.locator(".md-debajo :is(h2, h3)").evaluateAll((hs) => hs.map((h) => `${h.tagName}:${h.textContent}`));
