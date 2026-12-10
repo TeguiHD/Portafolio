@@ -61,7 +61,7 @@
 .md-fila-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 
 /* Un aviso vacío (copiar, fuente caída) no ocupa lugar, pero sigue en la página para anunciarse cuando aparezca. */
-.md-lado > .cl-estado:empty { position: absolute; }
+.md-lado > :is(.cl-estado, .cl-nota):empty { position: absolute; }
 .md-pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 18px; }
 
 .md-cifra { display: grid; gap: 2px; }
@@ -102,6 +102,95 @@
 .md .cl-indicadores dd small { display: inline; }
 .md-seccion { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--linea); }
 .md-seccion h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--txt); }
+
+/* Interruptor: la casilla nativa dibujada como pista con su perilla. Toda la fila (44 px) se puede tocar. */
+.md-interruptor { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; color: var(--txt); cursor: pointer; }
+.md-interruptor input { appearance: none; flex: none; position: relative; width: 40px; height: 22px; margin: 0; border: 1px solid var(--mut); border-radius: 999px;
+  background: transparent; cursor: pointer; transition: background .2s, border-color .2s; }
+.md-interruptor input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--mut);
+  transition: translate .2s, background .2s; }
+.md-interruptor input:checked { border-color: var(--boton); background: var(--boton); }
+.md-interruptor input:checked::before { translate: 18px 0; background: var(--boton-tinta); }
+.md-interruptor input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .md-interruptor input, .md-interruptor input::before { transition: none; } }
+/* Contraste forzado (Windows): el sistema repinta los fondos y encendido se veía igual que apagado. Colores del sistema a mano. */
+@media (forced-colors: active) {
+  .md-interruptor input { forced-color-adjust: none; border-color: ButtonText; background: Canvas; }
+  .md-interruptor input::before { background: ButtonText; }
+  .md-interruptor input:checked { border-color: Highlight; background: Highlight; }
+  .md-interruptor input:checked::before { background: HighlightText; }
+  .md-interruptor input:focus-visible { outline-color: Highlight; }
+}
+
+/* Campos de una línea dentro de la mesa y bloques que no se parten: la configuración y el banner se desplazan de lado
+   dentro de su caja, sin empujar la página. */
+.md-codigo.md-ancho { white-space: pre; overflow-wrap: normal; }
+.md-codigo > pre { margin: 0; font: inherit; }
+.md-arte { line-height: 1.2; }
+.md-seccion > p { margin: 0; }
+
+/* Áreas de pocas líneas (un mensaje, un texto recibido) y la que muestra emojis en grande. */
+.md-texto.md-corto { min-height: 5lh; }
+.md-texto.md-emoji { min-height: 3lh; font-size: 22px; font-family: inherit; }
+/* Hallazgos de un análisis (invisibles, coincidencias): filas separadas por una línea. */
+.md-hallazgos { display: grid; margin: 0; padding: 0; list-style: none; }
+.md-hallazgos > li { display: grid; gap: 4px; min-width: 0; padding: 10px 0; border-bottom: 1px solid var(--linea); font-size: 14px; line-height: 1.5; color: var(--txt); }
+.md-hallazgos p { margin: 0; overflow-wrap: anywhere; }
+.md-hallazgos pre { margin: 0; font: 13.5px/1.5 var(--mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--mut); }
+.md-hallazgos mark, .md-codigo mark { margin: 0 2px; padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--acento) 28%, transparent); color: var(--txt); }
+.md-tenue { color: var(--mut); }
+
+/* Probador de regex: el patrón entre barras, las partes explicadas, los grupos y la chuleta. */
+.md-mono { font-family: var(--mono, ui-monospace, "JetBrains Mono", monospace); }
+.md-regex { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.md-regex > span { flex: none; max-width: 30%; overflow: hidden; font: 16px/1 var(--mono, ui-monospace, monospace); color: var(--mut); }
+.md-regex > input { flex: 1 1 0; min-width: 0; }
+/* Un campo con error se marca en el propio campo: en el celular el aviso queda lejos, en el lado del resultado. */
+.md .cl-entrada[aria-invalid="true"] { border-color: var(--error); }
+.md-texto.md-medio { min-height: 8lh; }
+.md-selector code { font-family: var(--mono, ui-monospace, monospace); font-weight: 600; }
+.md-desplegable { border-top: 1px solid var(--linea); }
+.md-desplegable > summary { padding: 12px 0; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--txt); }
+.md-desplegable > summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.md-desplegable > :not(summary) { margin-bottom: 12px; }
+.md-partes { display: grid; gap: 6px; max-height: 18rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.md-partes > li { display: flex; align-items: baseline; gap: 12px; min-width: 0; font-size: 14px; line-height: 1.45; color: var(--mut); }
+.md-partes code { flex: 0 0 96px; padding: 1px 8px; border: 1px solid var(--linea-2); border-radius: 6px;
+  font: 13.5px/1.6 var(--mono, ui-monospace, monospace); text-align: center; overflow-wrap: anywhere; color: var(--txt); }
+/* Un color por tipo de parte, los mismos del resaltado de JSON (contraste ≥ 4,5 en cada tema). */
+.md-partes code[data-tipo="anchor"] { color: #a5b4fc; } .md-partes code[data-tipo="quantifier"], .md-partes code[data-tipo="flag"] { color: #fcd34d; }
+.md-partes code[data-tipo="character"] { color: #7dd3fc; } .md-partes code[data-tipo="group"] { color: #f9a8d4; }
+.md-partes code[data-tipo="escape"] { color: #6ee7b7; } .md-partes code[data-tipo="class"] { color: #fca5a5; }
+:root[data-tema="claro"] .md-partes code[data-tipo="anchor"] { color: #4338ca; }
+:root[data-tema="claro"] .md-partes code:is([data-tipo="quantifier"], [data-tipo="flag"]) { color: #92400e; }
+:root[data-tema="claro"] .md-partes code[data-tipo="character"] { color: #0369a1; } :root[data-tema="claro"] .md-partes code[data-tipo="group"] { color: #be185d; }
+:root[data-tema="claro"] .md-partes code[data-tipo="escape"] { color: #047857; } :root[data-tema="claro"] .md-partes code[data-tipo="class"] { color: #b91c1c; }
+.md-tope { max-height: 22rem; overflow-y: auto; }
+.md-grupos { display: grid; gap: 4px; margin: 0; }
+.md-grupos > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.md-grupos dt { color: var(--mut); }
+.md-grupos dd { margin: 0; min-width: 0; }
+.md-hallazgos samp, .md-avisos samp { padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--txt) 7%, transparent);
+  font: 13.5px/1.5 var(--mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; }
+.md-chuleta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px 28px; }
+.md-chuleta dl { display: grid; gap: 4px; margin: 6px 0 0; }
+.md-chuleta dl > div { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.md-chuleta dd { margin: 0; text-align: right; }
+.md-debajo code { font-family: var(--mono, ui-monospace, monospace); color: var(--txt); }
+/* Con las dos clases, para ganarle al ancho de lectura de .md-debajo (que va después en este archivo). */
+.md-debajo.md-debajo-ancho { max-width: none; }
+.md-debajo.md-debajo-ancho > :is(p, ol, ul) { max-width: 72ch; }
+
+/* Lo que va bajo la mesa (cómo instalar, guías): texto corrido, sin tarjeta. */
+.md-debajo { display: grid; gap: 12px; max-width: 72ch; margin-top: 32px; font-size: 15px; line-height: 1.55; color: var(--mut); }
+.md-debajo h2 { margin: 8px 0 0; font-size: 17px; font-weight: 600; color: var(--txt); }
+.md-debajo h3 { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--txt); }
+.md-debajo p { margin: 0; }
+.md-debajo :is(ol, ul) { display: grid; gap: 6px; margin: 0; padding-left: 1.3em; }
+/* El reinicio del sitio quita los números y las viñetas: aquí hacen falta (son pasos). */
+.md-debajo ol { list-style: decimal; }
+.md-debajo ul { list-style: disc; }
+.md-debajo strong { color: var(--txt); font-weight: 600; }
 
 /* Incrustada en otro sitio el iframe tiene un alto fijo: el campo para escribir va primero, o quedaría fuera de la vista. */
 @media (max-width: 899px) {
