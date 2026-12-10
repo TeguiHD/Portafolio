@@ -15,7 +15,7 @@
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
 
 // Secret key for HMAC - should be from environment
-const getSecretKey = (): string => {
+export const getSecretKey = (): string => {
     const key = process.env.ENCRYPTION_KEY || process.env.AUTH_SECRET;
     if (!key) {
         throw new Error("ENCRYPTION_KEY or AUTH_SECRET environment variable is required");

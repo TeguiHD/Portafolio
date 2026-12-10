@@ -20,6 +20,8 @@ export function reglaLimite(ruta: string): ReglaLimite {
     if (ruta.startsWith("/api/finance/ocr")) return { categoria: "finance", cuenta: "ocr", limite: 10, ventanaMs: MINUTO };
     if (ruta.startsWith("/api/finance")) return { categoria: "api", cuenta: "finance", limite: 100, ventanaMs: MINUTO };
     if (ruta.startsWith("/api/admin")) return { categoria: "admin", cuenta: "admin", limite: 50, ventanaMs: MINUTO };
+    // El amigo secreto cuenta aparte: un grupo entero en el mismo Wi-Fi agotaría los 100 por minuto de toda la API.
+    if (ruta.startsWith("/api/amigo-secreto")) return { categoria: "api", cuenta: "amigo", limite: 240, ventanaMs: MINUTO };
     if (ruta.startsWith("/api/")) return { categoria: "api", cuenta: "api", limite: 100, ventanaMs: MINUTO };
     return { categoria: "page", cuenta: "page", limite: 100, ventanaMs: MINUTO };
 }

@@ -207,3 +207,20 @@
   .md-accion { padding: 0 10px; font-size: 14px; }
   .md-selector button { font-size: 14px; padding: 4px 6px; white-space: normal; }
 }
+
+/* Amigo secreto: dos campos cortos lado a lado, la fila de una pareja y la lista de enlaces por persona. */
+.md-par { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+/* Nombres y frases, no código: con la letra del sitio. */
+.md-texto.md-prosa { font-family: inherit; font-size: 16px; line-height: 1.5; }
+/* Adonde llega el foco tras una acción: que no quede bajo la barra fija, ni con marco (no es un control). */
+.md-llegada { scroll-margin-top: 96px; outline: none; }
+.md-pareja { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--mut); }
+.md-pareja select { flex: 1 1 120px; min-width: 0; }
+.md-enlaces { margin: 0; padding: 0; list-style: none; }
+.md-enlaces > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--linea); font-size: 15px; color: var(--txt); }
+.md-enlaces > li > span:first-child { flex: 1 1 120px; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+/* En pantallas angostas el nombre va arriba y sus botones juntos debajo (antes «Copiar» caía solo a otra línea). */
+@media (max-width: 640px) { .md-enlaces > li > span:first-child { flex-basis: 100%; } }
+a.md-accion { text-decoration: none; color: var(--txt); }
+a.md-accion[data-principal] { color: var(--boton-tinta); }
+ol.md-avisos { list-style: decimal; }

@@ -5,7 +5,7 @@ import { COLOR_CATEGORIA } from "@/modules/landing/viva/siglas";
 import { sinCortes } from "@/lib/sin-cortes";
 
 const CATALOGO = new Map(DEFAULT_TOOL_REGISTRY.map((t) => [t.slug, t]));
-/** Lo que corre entero en el navegador (30 de 33, verificado en el código el 24-11-2026; el registro de uso no manda contenido).
+/** Lo que corre entero en el navegador (30 de 34, verificado en el código el 24-11-2026; el registro de uso no manda contenido).
  *  Las demás traen su `donde` en el registro: regex (IA), dns (servidor) y qr (vista 3D). */
 const NAVEGADOR = "Funciona en tu navegador: lo que escribes o subes no sale de tu equipo.";
 

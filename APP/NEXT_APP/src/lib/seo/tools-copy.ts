@@ -697,6 +697,65 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
         ],
     },
 
+    "amigo-secreto": {
+        intro:
+            "El amigo secreto de siempre, sin papelitos y sin que alguien tenga que hacer de notario. Escribes los nombres, el servidor sortea y cada persona recibe un enlace propio para mandar por WhatsApp. Al abrirlo ve a quién le regala y deja una lista de deseos para quien le tocó. Quien organiza reparte los enlaces, pero no ve el sorteo. Sirve para familias, cursos y oficinas de 3 a 40 personas, y todo se borra solo un mes después del intercambio.",
+        steps: [
+            {
+                title: "Arma el grupo",
+                body: "Ponle nombre, elige la fecha del intercambio y, si quieres, un monto sugerido. Escribe a las personas, una por línea. Si hay parejas que no deben tocarse, agrégalas en «Personas que no se pueden tocar».",
+            },
+            {
+                title: "Sortea",
+                body: "El sorteo corre en el servidor: nadie se regala a sí mismo y se respetan las parejas que marcaste. Si con esas parejas no hay sorteo posible, te dice qué nombre quedó sin destino.",
+            },
+            {
+                title: "Reparte los enlaces",
+                body: "Sale un enlace por persona, con un botón para mandarlo por WhatsApp y otro para copiarlo. Guarda también tu enlace de organizador: con él vuelves a esta lista y ves quién ya abrió el suyo.",
+            },
+            {
+                title: "Cada quien abre el suyo",
+                body: "Al entrar, cada persona ve a quién le regala y lo que esa persona pidió, y escribe sus propios deseos. No hay cuentas ni contraseñas: el enlace es la entrada.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Navidad en familia",
+                body: "Con primos en otras ciudades no hay cómo sacar papelitos de una bolsa. Cada uno recibe su enlace en el grupo de la familia o por interno, y nadie tiene que saber el sorteo para organizarlo.",
+            },
+            {
+                title: "La oficina o el curso",
+                body: "Un monto sugerido para que nadie se pase ni se quede corto, y la lista de deseos para no terminar regalando otra taza.",
+            },
+            {
+                title: "Parejas y hermanos",
+                body: "Si en el grupo hay parejas que igual se hacen regalo, márcalas como personas que no se pueden tocar y el sorteo las separa.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Quien organiza puede ver a quién le tocó cada uno?",
+                answer: "No tiene una pantalla que lo muestre: su enlace sirve para ver la lista de personas, quién ya abrió su enlace, reenviar los enlaces y borrar el grupo. Eso sí, quien organiza tiene los enlaces de todos, y abrir uno muestra lo que ve esa persona. Por eso cada participante ve un aviso si su enlace se abrió también desde otro navegador, con el día y la hora, aunque lo haya abierto primero.",
+            },
+            {
+                question: "¿Qué pasa si alguien pierde su enlace?",
+                answer: "Quien organiza entra con su enlace de organizador y se lo manda de nuevo: es el mismo enlace de antes. Si se pierde el enlace de organizador, los participantes siguen entrando con el suyo, pero ya no se puede volver a ver la lista completa ni borrar el grupo antes de tiempo.",
+            },
+            {
+                question: "¿Hay que crear una cuenta?",
+                answer: "No. El enlace personal es la entrada. Se puede abrir en más de un equipo, y el navegador recuerda la sesión para no tener que buscar el enlace cada vez.",
+            },
+            {
+                question: "¿Qué datos se guardan y por cuánto tiempo?",
+                answer: "El nombre del grupo, la fecha, el monto, los nombres que escribiste, los deseos y a quién le regala cada persona. No se piden correos ni teléfonos. De la clave de cada enlace se guarda solo una huella. Todo se borra solo 30 días después de la fecha del intercambio, y quien organiza puede borrarlo antes.",
+            },
+            {
+                question: "¿El sorteo es justo?",
+                answer: "Usa el generador criptográfico del servidor y mezcla a todos con la misma probabilidad; descarta las mezclas donde alguien se regala a sí mismo o a una persona excluida. Las pruebas del sitio hacen miles de sorteos de un grupo chico y revisan que cada resultado posible salga parejo.",
+            },
+        ],
+    },
+
     aleatorio: {
         intro:
             "Elegir al azar delante de otras personas exige que el método sea visible, no solo justo. Esta herramienta sortea con una ruleta animada, saca uno o varios ganadores sin repetir y en orden, y reparte una lista en la cantidad de grupos que elijas. El resultado sale del generador criptográfico del navegador, sin sesgo y no de un pseudoaleatorio predecible. La animación existe para que quien mira acepte el resultado.",

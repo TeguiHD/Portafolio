@@ -1794,3 +1794,36 @@ model PortalAcceso {
   @@index([clientId, createdAt])
   @@index([createdAt])
 }
+
+/// Amigo secreto: un grupo que sortea. `id` es público y corto; de los secretos de los enlaces se guarda solo la huella.
+model SecretSantaGroup {
+  id          String              @id
+  name        String
+  exchangeOn  DateTime            @db.Date
+  budget      Int?
+  adminHash   String              @unique
+  deleteAfter DateTime
+  createdAt   DateTime            @default(now())
+  members     SecretSantaMember[]
+
+  @@index([deleteAfter])
+}
+
+/// Amigo secreto: una persona del grupo. `givesToId` es el sorteo: ninguna vista lo entrega salvo a su dueño.
+/// `openedAt`/`openedBy`: el primer canje del enlace y la huella del navegador que lo hizo.
+model SecretSantaMember {
+  id         String           @id @default(cuid())
+  groupId    String
+  name       String
+  position   Int
+  secretHash String           @unique
+  givesToId  String?
+  wishes     String           @default("")
+  openedAt   DateTime?
+  openedBy   String?
+  /// La última vez que el enlace se abrió desde un navegador distinto del primero (para avisarle a su dueño).
+  alsoOpenedAt DateTime?
+  group      SecretSantaGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@index([groupId])
+}

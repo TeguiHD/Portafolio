@@ -147,6 +147,17 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
             { nombre: "Web Cryptography API (W3C)", url: "https://www.w3.org/TR/WebCryptoAPI/" },
         ],
     },
+    "amigo-secreto": {
+        para: "Hacer el amigo secreto de una familia, un curso o una oficina sin papelitos: cada persona recibe un enlace, ve a quién le regala y deja sus deseos.",
+        reviso: "La RFC 3986, que define el fragmento de una dirección (lo que sigue al #) como algo que el navegador no envía al servidor; la RFC 2104 (HMAC), con que se firman la sesión y se derivan los enlaces, y la Web Cryptography API, de donde sale el azar.",
+        funciona: "Es la primera herramienta del sitio que guarda algo en el servidor. El sorteo corre ahí, mezclando con azar criptográfico y descartando las mezclas donde alguien se regala a sí mismo o a una persona excluida. De la clave de cada enlace se guarda solo su huella SHA-256, y el grupo se borra 30 días después del intercambio.",
+        comprueba: "Las pruebas hacen 9.000 sorteos de 4 personas y revisan que los 9 resultados posibles salgan parejos. Contra una base de prueba, comprueban que ni el organizador ni un extraño reciban el sorteo, que un enlace inventado y el de un grupo borrado respondan igual, y que quien entra segundo vea que su enlace ya se abrió.",
+        fuentes: [
+            { nombre: "RFC 3986, sección 3.5: el fragmento", url: "https://www.rfc-editor.org/rfc/rfc3986#section-3.5" },
+            { nombre: "RFC 2104: HMAC", url: "https://www.rfc-editor.org/rfc/rfc2104" },
+            { nombre: "Web Cryptography API (W3C)", url: "https://www.w3.org/TR/WebCryptoAPI/" },
+        ],
+    },
     "unidades": {
         para: "Convertir entre 95 unidades de 12 magnitudes, de la longitud al consumo de combustible, y ver de dónde sale cada equivalencia.",
         reviso: "Las definiciones exactas del Sistema Internacional (BIPM): el metro por la velocidad de la luz y el kilogramo por la constante de Planck desde 2019; la pulgada de 2,54 cm del acuerdo de 1959 y la unidad astronómica de la UAI de 2012.",

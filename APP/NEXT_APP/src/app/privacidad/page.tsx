@@ -12,7 +12,7 @@ export const metadata = {
 /** Mismo texto que antes; cambió la presentación y el correo de contacto (contacto@, confirmado por el titular). */
 export default function PrivacyPage() {
     return (
-        <PaginaLegal titulo="Privacidad" actualizado="24 de noviembre de 2026" secciones={[
+        <PaginaLegal titulo="Privacidad" actualizado="10 de diciembre de 2026" secciones={[
             { id: "introduccion", titulo: "Introducción", contenido: (
                 <p>Esta política de privacidad describe cómo se maneja la información en el sitio web y las herramientas de <strong>Nicoholas Lopetegui</strong> (en adelante «el Sitio»). Mi compromiso es la transparencia técnica y el respeto absoluto por tus datos.</p>
             ) },
@@ -28,6 +28,15 @@ export default function PrivacyPage() {
                     <li><strong>Verificador DNS:</strong> el dominio que escribes va a mi servidor, que lo consulta a seis resolvedores públicos; la respuesta queda 30 segundos en memoria.</li>
                     <li><strong>Quitar fondo y encajar al sujeto:</strong> la primera vez, el navegador descarga el modelo desde el servidor de IMG.LY (staticimgly.com); la foto no sale de tu equipo.</li>
                     <li><strong>Vista 3D del generador de QR:</strong> el visor carga el modelo desde la dirección que escribes.</li>
+                </ul>
+            </>) },
+            { id: "amigo-secreto", titulo: "Amigo secreto", contenido: (<>
+                <p>El amigo secreto es la única herramienta que guarda en mi servidor lo que escribes, porque el sorteo tiene que ser el mismo para todo el grupo.</p>
+                <ul>
+                    <li><strong>Qué se guarda:</strong> el nombre del grupo, la fecha del intercambio, el monto sugerido, los nombres de las personas, los deseos que cada una escribe y a quién le regala cada una. No pido correos ni teléfonos, y estas tablas no guardan direcciones IP.</li>
+                    <li><strong>Los enlaces:</strong> de la clave de cada enlace guardo solo una huella (SHA-256). La sesión es una cookie firmada, necesaria para entrar, que vive solo en las páginas del amigo secreto.</li>
+                    <li><strong>Quién lo ve:</strong> cada persona ve a quién le regala y los deseos de esa persona. Quien organiza ve la lista del grupo y quién abrió su enlace. El panel de administración no tiene una vista de estos datos.</li>
+                    <li><strong>Cuándo se borra:</strong> solo, 30 días después de la fecha del intercambio; quien organiza puede borrarlo antes. Estas tablas no entran en las copias de respaldo: lo borrado queda borrado.</li>
                 </ul>
             </>) },
             { id: "analiticas", titulo: "Analíticas y cookies", contenido: (<>

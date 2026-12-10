@@ -97,7 +97,7 @@ test("validar: límites, nombres repetidos y texto limpio", () => {
 - [ ] **Step 3: Implementar `sortear`** — hasta 200 intentos de `mezclar` (`src/lib/tools/claves.ts`) con rechazo, que reparte parejo; si no sale, vuelta atrás con candidatos mezclados (completa: si existe un sorteo, lo encuentra). Antes de todo, si alguien tiene cero destinos posibles, `{ sinDestino: i }`.
 - [ ] **Step 4: Implementar `validarGrupo` y `limpiarTexto`** — los nombres se comparan sin mayúsculas ni tildes (`localeCompare` con `sensitivity: "base"`); las exclusiones se deduplican y se ordenan `[menor, mayor]`. Mensajes en español de Chile, en una frase, que digan qué corregir.
 - [ ] **Step 5: Verde** — misma orden; esperado: 5 pasan.
-- [ ] **Step 6: Commit** — `feat(amigo-secreto): sorteo sin puntos fijos con exclusiones y validación del grupo`
+- [x] **Step 6: Commit (pendiente del dueño)** — `feat(amigo-secreto): sorteo sin puntos fijos con exclusiones y validación del grupo`
 
 ### Task 2: Tablas
 
@@ -164,7 +164,7 @@ model SecretSantaMember {
   - `interface SesionAmigo { nav: string; entradas: Entrada[] }` (`nav`: 16 bytes al azar en base64url, uno por navegador)
   - `firmar(s: SesionAmigo): string` y `verificar(valor: string | undefined): SesionAmigo | null`: `base64url(JSON) + "." + base64url(HMAC-SHA256(getSecretKey(), "amigo-secreto.v1." + cuerpo))`, comparación con `timingSafeEqual`
   - `conEntrada(s: SesionAmigo | null, e: Entrada): SesionAmigo`: crea `nav` si falta, reemplaza la entrada del mismo grupo y papel, deja las **12** más recientes
-  - `leerSesion(): Promise<SesionAmigo | null>` y `guardarSesion(s: SesionAmigo): Promise<void>` con `cookies()`: cookie `as_sesion` escrita **dos veces**, con `path: "/amigo-secreto"` y `path: "/api/amigo-secreto"`, `httpOnly`, `secure` en producción, `sameSite: "lax"`, `maxAge` de 400 días
+  - `leerSesion(): Promise<SesionAmigo | null>` y `guardarSesion(s: SesionAmigo): Promise<void>` con `cookies()`: **dos cookies con el mismo valor**, `as_pag` (`path: "/amigo-secreto"`) y `as_api` (`path: "/api/amigo-secreto"`), porque `cookies().set` guarda una sola por nombre; `httpOnly`, `secure` en producción, `sameSite: "lax"`, `maxAge` de 400 días
 
 - [ ] **Step 1: Pruebas que fallan** — el secreto derivado es estable y distinto por participante; `leerFragmento("p." + secretoNuevo())` devuelve el tipo y rechaza `"x.abc"`, `""` y uno de 42 caracteres; `verificar(firmar(s))` devuelve `s`; un valor con un carácter cambiado, sin punto o `undefined` da `null`; `conEntrada` con 13 grupos deja 12 y conserva `nav`. Fijar `process.env.AUTH_SECRET = "prueba"` en la suite.
 - [ ] **Step 2: Verlas fallar.**
@@ -183,10 +183,10 @@ model SecretSantaMember {
 **Interfaces:**
 - Consumes: tareas 1 a 3; `prisma` (`@/lib/prisma`), `checkRateLimit` (`@/lib/redis`), `ipCliente` (`@/lib/ip-cliente`), `claveUsoIp` (`@/lib/ip-uso`), `after` (`next/server`).
 - Produces (`datos.ts`):
-  - `crearGrupo(g: GrupoNuevo, origen: string): Promise<{ ok: true; id: string; secretoOrganizador: string; organizador: string; participantes: { nombre: string; enlace: string }[] } | { ok: false; sinDestino: string | null }>`: sortea, crea grupo y participantes en una transacción, `deleteAfter` = fecha + 31 días (UTC)
+  - `crearGrupo(g: GrupoNuevo, permitir: () => Promise<boolean>): Promise<{ ok: true; id: string; secretoOrganizador: string; participantes: { nombre: string; fragmento: string }[] } | { ok: false; motivo: "imposible"; sinDestino: string | null } | { ok: false; motivo: "limite" }>` (la API entrega el fragmento `p.<secreto>` y la página arma el enlace con `location.origin`; `permitir` es el tope de grupos, que se consulta solo si el sorteo salió): sortea, crea grupo y participantes en una transacción, `deleteAfter` = fecha + 31 días (UTC)
   - `canjear(f: { tipo: "o" | "p"; secreto: string }, nav: string): Promise<{ grupo: string; entrada: Entrada } | null>`: busca por huella entre los grupos con `deleteAfter > now()`; si es participante y `openedAt` es nulo, anota `openedAt` y `openedBy = huella(nav)`
-  - `interface VistaGrupo { id: string; nombre: string; fecha: string; monto: number | null; seBorra: string; personas: { nombre: string; abrio: boolean }[]; yo: { nombre: string; deseos: string; regalaA: { nombre: string; deseos: string }; abiertoAntes: string | null } | null; organizador: { enlaces: { nombre: string; enlace: string }[] } | null }`
-  - `vistaGrupo(s: SesionAmigo | null, id: string, origen: string): Promise<VistaGrupo | null>`: `null` si la sesión no tiene ese grupo, si está vencido o si la entrada ya no corresponde; `abiertoAntes` es `openedAt` cuando `openedBy !== huella(s.nav)`
+  - `interface VistaGrupo { id: string; nombre: string; fecha: string; monto: number | null; seBorra: string; personas: { nombre: string; abrio: boolean }[]; yo: { nombre: string; deseos: string; regalaA: { nombre: string; deseos: string }; abiertoAntes: string | null } | null; organizador: { enlaces: { nombre: string; fragmento: string }[] } | null }`
+  - `vistaGrupo(s: SesionAmigo | null, id: string): Promise<VistaGrupo | null>`: `null` si la sesión no tiene ese grupo, si está vencido o si la entrada ya no corresponde; `abiertoAntes` es `openedAt` cuando `openedBy !== huella(s.nav)`
   - `misGrupos(s: SesionAmigo | null): Promise<{ id: string; nombre: string; fecha: string; papel: "organizador" | "participante"; como: string | null }[]>`
   - `guardarDeseos(s: SesionAmigo | null, id: string, deseos: string): Promise<boolean>`
   - `borrarGrupo(s: SesionAmigo | null, id: string): Promise<boolean>` (solo con entrada de organizador cuya huella coincide con `adminHash`)
@@ -291,7 +291,7 @@ model SecretSantaMember {
   - Ana entra: ve «Te tocó regalarle a» y, tras «Abrir», el nombre de quien le tocó (el mismo en cada visita); con `prefers-reduced-motion: reduce` el nombre aparece sin animación;
   - quien le tocó a Ana escribe deseos en su propio navegador y Ana los ve al recargar, como texto: `<img src=x onerror=1>` se lee tal cual y no crea ningún `<img>`;
   - la lista «Personas» dice quién ya abrió su enlace y no dice quién le regala a quién;
-  - aviso de apertura: el segundo navegador que canjea el enlace de Ana ve «Tu enlace ya se abrió antes, el <fecha>»; el primero no lo ve, ni al volver a entrar;
+  - aviso de apertura: el segundo navegador que canjea el enlace de Ana ve «Tu enlace también se abrió desde otro navegador, el <fecha>», y el primero también (revisión del 10-12) lo ve, ni al volver a entrar;
   - organizador: ve los cinco enlaces (los mismos que al crear), «Enviar por WhatsApp», «Copiar», «Soy yo» (abre ese enlace en este navegador, para cuando el organizador también juega) y «Borrar el grupo» (pide confirmar en un `<dialog>`); su HTML no contiene el nombre de quien le toca a nadie salvo, si también entró como participante, el suyo;
   - un visitante sin sesión y un participante de otro grupo reciben 404;
   - «Salir de este navegador» quita el grupo de «Mis amigos secretos»;
