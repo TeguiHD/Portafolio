@@ -1,14 +1,15 @@
 "use client";
 
-import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
-
 import { useState, useCallback, useMemo } from "react";
+import { Check, Copy, Download } from "lucide-react";
+import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { useCopiar } from "@/lib/tools/copiar";
 import { descargarTexto } from "@/lib/tools/descargar";
-
-const ACCENT = "#F59E0B";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { Interruptor } from "@/components/tools/mesa/Interruptor";
+import "@/components/tools/chile/chile.css";
 
 /* ─── Presets ─── */
 
@@ -55,19 +56,6 @@ const DEFAULT: ServerBlock = {
 function sanitize(val: string): string {
     // Remove Nginx-dangerous characters: semicolons, braces, backticks, $, #
     return val.replace(/[;{}`$#\\]/g, "").trim();
-}
-
-/** Interruptor accesible: un botón con role="switch" (antes era un label con un div: sin teclado, y tres no hacían nada). */
-function Interruptor({ activo, alCambiar, children }: { activo: boolean; alCambiar: (v: boolean) => void; children: React.ReactNode }) {
-    return (
-        <button type="button" role="switch" aria-checked={activo} onClick={() => alCambiar(!activo)}
-            className="flex min-h-11 w-full items-center gap-3 rounded-lg py-1 text-left outline-none focus-visible:ring-2" style={{ "--tw-ring-color": ACCENT } as React.CSSProperties}>
-            <span aria-hidden="true" className={`relative h-5 w-10 shrink-0 rounded-full transition-colors ${activo ? "" : "bg-white/10"}`} style={activo ? { background: ACCENT } : undefined}>
-                <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-transform ${activo ? "translate-x-5" : "translate-x-0.5"}`} />
-            </span>
-            <span className="text-sm text-neutral-300">{children}</span>
-        </button>
-    );
 }
 
 /** Un campo vacío dejaba «server_name ;» o «root ;» y nginx -t fallaba: se usa el valor por defecto y se avisa. */
@@ -327,8 +315,17 @@ function generateHtaccess(cfg: ServerBlock): string {
     return lines.join("\n");
 }
 
+const CARACTERISTICAS = [
+    { key: "gzip", label: "Compresión Gzip" },
+    { key: "secHeaders", label: "Headers de Seguridad (OWASP)" },
+    { key: "cacheStatic", label: "Caché de archivos estáticos" },
+    { key: "blockBots", label: "Bloquear bots maliciosos" },
+    { key: "rateLimit", label: "Rate Limiting" },
+] as const;
+
 export default function NginxConfigPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("nginx");
+    // Abre con DEFAULT, que también es a lo que vuelve «Volver al ejemplo».
     const [cfg, setCfg] = useState<ServerBlock>(DEFAULT);
     const [mode, setMode] = useState<"nginx" | "htaccess">("nginx");
     const { copiado, fallo, copiar } = useCopiar();
@@ -342,171 +339,79 @@ export default function NginxConfigPage() {
     }, [cfg, mode]);
 
     const avisos = useMemo(() => avisosConfig(cfg, mode), [cfg, mode]);
+    const archivo = mode === "nginx" ? "nginx.conf" : ".htaccess";
+    const lineas = useMemo(() => output.split("\n").length, [output]);
 
     const handleDownload = useCallback(() => {
-        descargarTexto(output, mode === "nginx" ? "nginx.conf" : ".htaccess");
-    }, [output, mode]);
+        descargarTexto(output, archivo);
+    }, [output, archivo]);
 
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-[#0F1724] flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-accent-1 border-t-transparent rounded-full animate-spin" />
+    if (isLoading) return <div role="status" className="p-8 text-sm text-slate-400">Cargando generador…</div>;
+    if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Generador Nginx"} />;
+
+    const campo = (id: string, etiqueta: string, clave: "serverName" | "root" | "proxyPass" | "certPath" | "keyPath", max: number) => (
+        <Campo etiqueta={etiqueta} htmlFor={id}>
+            <input id={id} type="text" className="cl-entrada cl-chica" value={cfg[clave]} onChange={(e) => update({ [clave]: e.target.value })}
+                maxLength={max} spellCheck={false} autoComplete="off" autoCapitalize="none" />
+        </Campo>
+    );
+
+    const entrada = (
+        <>
+            <LadoCabecera titulo="Tu servidor">
+                <Accion onClick={() => { setCfg(DEFAULT); setMode("nginx"); }}>Volver al ejemplo</Accion>
+            </LadoCabecera>
+            <Selector etiqueta="Servidor" valor={mode} alCambiar={setMode} opciones={[{ valor: "nginx", texto: "Nginx" }, { valor: "htaccess", texto: ".htaccess" }]} />
+            <div className="md-seccion">
+                <h3>Configuración básica</h3>
+                {campo("nginx-dominio", "Dominio", "serverName", 253)}
+                {!cfg.proxy && mode === "nginx" ? campo("nginx-root", "Root", "root", 512) : null}
+                {mode === "nginx" ? <Interruptor activo={cfg.proxy} alCambiar={(v) => update({ proxy: v })}>Reverse Proxy</Interruptor> : null}
+                {cfg.proxy && mode === "nginx" ? campo("nginx-proxy", "Proxy Pass", "proxyPass", 512) : null}
             </div>
-        );
-    }
+            <div className="md-seccion">
+                <h3>SSL / HTTPS</h3>
+                <Interruptor activo={cfg.ssl} alCambiar={(v) => update({ ssl: v })}>Habilitar SSL</Interruptor>
+                {cfg.ssl ? <Interruptor activo={cfg.forceHttps} alCambiar={(v) => update({ forceHttps: v })}>Forzar HTTPS (301)</Interruptor> : null}
+                {cfg.ssl && mode === "nginx" ? <>{campo("nginx-cert", "Cert Path", "certPath", 512)}{campo("nginx-key", "Key Path", "keyPath", 512)}</> : null}
+            </div>
+            <div className="md-seccion">
+                <h3>Características</h3>
+                {CARACTERISTICAS.map((c) => (
+                    <Interruptor key={c.key} activo={cfg[c.key]} alCambiar={(v) => update({ [c.key]: v })}>{c.label}</Interruptor>
+                ))}
+            </div>
+        </>
+    );
 
-    if (!isAuthorized) {
-        return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Generador Nginx"} />;
-    }
+    const resultado = (
+        <>
+            <LadoCabecera titulo="Configuración generada">
+                <Accion icono={copiado === "config" ? <Check /> : <Copy />} principal onClick={() => { void copiar(output, "config"); }}>Copiar</Accion>
+                <Accion icono={<Download />} onClick={handleDownload}>Descargar</Accion>
+            </LadoCabecera>
+            <pre role="region" aria-label="Configuración generada" tabIndex={0} className="md-codigo md-ancho">{output}</pre>
+            {avisos.length > 0 ? (
+                <ul aria-label="Avisos sobre la configuración" className="md-avisos">
+                    {avisos.map((aviso) => <li key={aviso}>{aviso}</li>)}
+                </ul>
+            ) : null}
+            <p className="sr-solo" aria-live="polite">{`${archivo}: ${lineas} líneas${avisos.length ? `, ${avisos.length} ${avisos.length === 1 ? "aviso" : "avisos"}` : ""}.`}</p>
+            <p role="status" className="cl-estado">{copiado === "config" ? "Configuración copiada." : fallo === "config" ? "No se pudo copiar. Selecciona la configuración y cópiala a mano." : ""}</p>
+            <p className="cl-nota">
+                Revisa la configuración antes de usarla en producción: ajusta Content-Security-Policy a lo que carga tu sitio y comprueba que las rutas del
+                certificado sean las de tu servidor.
+                {mode === "htaccess" ? " Chrome guarda el archivo como «htaccess.txt» (no deja bajar nombres que empiezan con punto): renómbralo a «.htaccess» al subirlo." : ""}
+            </p>
+            <Estado partes={[dondeSeProcesa("nginx"), `${lineas} líneas`, archivo]} />
+        </>
+    );
 
     return (
         <div className="tool-page">
-            <main className="tool-main pt-20 pb-12 sm:pt-24 sm:pb-16">
-                <ToolPageHeader slug="nginx" />
-
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Controls */}
-                    <div className="space-y-4">
-                        {/* Mode Toggle */}
-                        <div className="flex gap-2 bg-white/5 rounded-xl p-2 border border-white/10">
-                            {(["nginx", "htaccess"] as const).map(m => (
-                                <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}
-                                    className={`flex-1 min-h-11 py-2 rounded-lg text-sm font-medium transition-all ${mode === m ? "text-white" : "text-neutral-400"}`}
-                                    style={mode === m ? { background: `${ACCENT}20`, boxShadow: `0 0 0 1px ${ACCENT}` } : undefined}>
-                                    {m === "nginx" ? "Nginx" : ".htaccess"}
-                                </button>
-                            ))}
-                        </div>
-
-                        {/* Basic Settings */}
-                        <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-3">
-                            <h2 className="text-sm font-semibold text-white">Configuración Básica</h2>
-
-                            <label className="block">
-                                <span className="text-xs text-neutral-400">Dominio</span>
-                                <input type="text" value={cfg.serverName}
-                                    onChange={e => update({ serverName: e.target.value })}
-                                    className="w-full mt-1 bg-[#0F1724] border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-2"
-                                    style={{ "--tw-ring-color": ACCENT } as React.CSSProperties}
-                                    maxLength={253} spellCheck={false} />
-                            </label>
-
-                            {!cfg.proxy && mode === "nginx" && (
-                                <label className="block">
-                                    <span className="text-xs text-neutral-400">Root</span>
-                                    <input type="text" value={cfg.root}
-                                        onChange={e => update({ root: e.target.value })}
-                                        className="w-full mt-1 bg-[#0F1724] border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-2"
-                                        maxLength={512} spellCheck={false} />
-                                </label>
-                            )}
-
-                            {mode === "nginx" && (
-                                <Interruptor activo={cfg.proxy} alCambiar={(v) => update({ proxy: v })}>Reverse Proxy</Interruptor>
-                            )}
-
-                            {cfg.proxy && mode === "nginx" && (
-                                <label className="block">
-                                    <span className="text-xs text-neutral-400">Proxy Pass</span>
-                                    <input type="text" value={cfg.proxyPass}
-                                        onChange={e => update({ proxyPass: e.target.value })}
-                                        className="w-full mt-1 bg-[#0F1724] border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-2"
-                                        maxLength={512} spellCheck={false} />
-                                </label>
-                            )}
-                        </div>
-
-                        {/* SSL */}
-                        <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-3">
-                            <h2 className="text-sm font-semibold text-white">SSL / HTTPS</h2>
-
-                            <Interruptor activo={cfg.ssl} alCambiar={(v) => update({ ssl: v })}>Habilitar SSL</Interruptor>
-
-                            {cfg.ssl && (
-                                <>
-                                    <Interruptor activo={cfg.forceHttps} alCambiar={(v) => update({ forceHttps: v })}>Forzar HTTPS (301)</Interruptor>
-
-                                    {mode === "nginx" && (
-                                        <>
-                                            <label className="block">
-                                                <span className="text-xs text-neutral-400">Cert Path</span>
-                                                <input type="text" value={cfg.certPath}
-                                                    onChange={e => update({ certPath: e.target.value })}
-                                                    className="w-full mt-1 bg-[#0F1724] border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-2"
-                                                    maxLength={512} spellCheck={false} />
-                                            </label>
-                                            <label className="block">
-                                                <span className="text-xs text-neutral-400">Key Path</span>
-                                                <input type="text" value={cfg.keyPath}
-                                                    onChange={e => update({ keyPath: e.target.value })}
-                                                    className="w-full mt-1 bg-[#0F1724] border border-white/10 rounded-lg px-3 py-2 text-sm text-white outline-none focus:ring-2"
-                                                    maxLength={512} spellCheck={false} />
-                                            </label>
-                                        </>
-                                    )}
-                                </>
-                            )}
-                        </div>
-
-                        {/* Features */}
-                        <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-3">
-                            <h2 className="text-sm font-semibold text-white">Características</h2>
-
-                            {([
-                                { key: "gzip" as const, label: "Compresión Gzip" },
-                                { key: "secHeaders" as const, label: "Headers de Seguridad (OWASP)" },
-                                { key: "cacheStatic" as const, label: "Caché de archivos estáticos" },
-                                { key: "blockBots" as const, label: "Bloquear bots maliciosos" },
-                                { key: "rateLimit" as const, label: "Rate Limiting" },
-                            ]).map(feat => (
-                                <Interruptor key={feat.key} activo={cfg[feat.key]} alCambiar={(v) => update({ [feat.key]: v })}>{feat.label}</Interruptor>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Output */}
-                    <div className="space-y-4">
-                        <div className="bg-[#0D1117] rounded-xl border border-white/10 overflow-hidden flex flex-col" style={{ maxHeight: "70vh" }}>
-                            <div className="flex items-center justify-between px-4 py-2 bg-white/5 border-b border-white/10">
-                                <span className="text-xs font-mono text-neutral-400">
-                                    {mode === "nginx" ? "nginx.conf" : ".htaccess"}
-                                </span>
-                                <div className="flex gap-2">
-                                    <button type="button" onClick={() => void copiar(output, "config")}
-                                        className="min-h-11 px-3 py-1 rounded-md text-xs font-medium text-white transition-colors"
-                                        style={{ background: `${ACCENT}30` }}>
-                                        {copiado === "config" ? "✓ Copiado" : fallo === "config" ? "No se pudo copiar" : "Copiar"}
-                                    </button>
-                                    <button type="button" onClick={handleDownload}
-                                        className="min-h-11 px-3 py-1 rounded-md text-xs font-medium text-white transition-colors"
-                                        style={{ background: `${ACCENT}30` }}>
-                                        Descargar
-                                    </button>
-                                    <span role="status" className="sr-only">{copiado === "config" ? "Configuración copiada" : fallo === "config" ? "No se pudo copiar" : ""}</span>
-                                </div>
-                            </div>
-                            <pre role="region" aria-label="Configuración generada" tabIndex={0} className="flex-1 overflow-auto p-4 text-xs font-mono text-green-300 whitespace-pre leading-relaxed">
-                                {output}
-                            </pre>
-                        </div>
-
-                        {avisos.length > 0 && (
-                            <ul aria-label="Avisos sobre la configuración" className="space-y-1 text-xs text-amber-200">
-                                {avisos.map(aviso => <li key={aviso}>{aviso}</li>)}
-                            </ul>
-                        )}
-
-                        {/* Security Note */}
-                        <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
-                            <p className="text-xs text-amber-300">
-                                <strong>Nota de seguridad:</strong> Revisa siempre la configuración antes de usarla en producción. 
-                                Ajusta los headers de Content-Security-Policy según las necesidades de tu aplicación. 
-                                Las rutas de certificados SSL deben coincidir con tu servidor.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
+            <main className="tool-main">
+                <ToolPageHeader slug="nginx" conDonde={false} />
+                <MesaDos etiqueta="Generador de configuración para Nginx" entrada={entrada} resultado={resultado} />
             </main>
         </div>
     );

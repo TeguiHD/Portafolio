@@ -44,9 +44,9 @@ test.describe("Herramientas: arreglos de la tanda 1", () => {
     test("nginx: el interruptor de SSL funciona y la configuración es vigente", async ({ page }) => {
         await page.goto("/herramientas/nginx");
         const ssl = page.getByRole("switch", { name: "Habilitar SSL" });
-        await expect(ssl).toHaveAttribute("aria-checked", "false");
+        await expect(ssl).not.toBeChecked();
         await ssl.click();
-        await expect(ssl).toHaveAttribute("aria-checked", "true");
+        await expect(ssl).toBeChecked();
         const salida = page.locator("pre").first();
         await expect(salida).toContainText("listen 443 ssl;");
         await expect(salida).toContainText("http2 on;");
