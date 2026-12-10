@@ -313,6 +313,14 @@ test.describe("mesa: regex", () => {
         await expect(page.getByLabel("Describe lo que quieres buscar")).toHaveValue("");
         await expect(page.getByLabel("Expresión regular")).toHaveAttribute("aria-invalid", "false");
     });
+    test("la barra que abre el patrón tiene ancho fijo: el campo no se corre cuando llega la fuente monoespaciada", async ({ page }) => {
+        // Medido en producción el 10-12: Lighthouse daba CLS 0,046 en #regex-patron (la «/» cambiaba de ancho con la fuente).
+        await page.goto("/herramientas/regex");
+        expect(await page.locator(".md-regex > span").first().evaluate((e) => e.getBoundingClientRect().width)).toBe(12);
+        const antes = await page.locator("#regex-patron").evaluate((e) => e.getBoundingClientRect().left);
+        await page.evaluate(() => { document.querySelector<HTMLElement>(".md-regex > span")!.style.fontFamily = "serif"; });
+        expect(await page.locator("#regex-patron").evaluate((e) => e.getBoundingClientRect().left)).toBe(antes);
+    });
     test("los títulos de la chuleta cuelgan de «Cómo usar el probador»", async ({ page }) => {
         await page.goto("/herramientas/regex");
         const orden = await page.locator(".md-debajo :is(h2, h3)").evaluateAll((hs) => hs.map((h) => `${h.tagName}:${h.textContent}`));
