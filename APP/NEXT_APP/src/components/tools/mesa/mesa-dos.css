@@ -145,6 +145,8 @@
 .md-regex { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .md-regex > span { flex: none; max-width: 30%; overflow: hidden; font: 16px/1 var(--mono, ui-monospace, monospace); color: var(--mut); }
 .md-regex > input { flex: 1 1 0; min-width: 0; }
+/* La barra de apertura mide lo mismo con cualquier fuente: si no, el campo se corre cuando llega la monoespaciada (CLS). */
+.md-regex > span:first-child { flex: 0 0 12px; text-align: center; }
 /* Un campo con error se marca en el propio campo: en el celular el aviso queda lejos, en el lado del resultado. */
 .md .cl-entrada[aria-invalid="true"] { border-color: var(--error); }
 .md-texto.md-medio { min-height: 8lh; }
