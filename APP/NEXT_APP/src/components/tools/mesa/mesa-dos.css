@@ -143,14 +143,16 @@
 /* Probador de regex: el patrón entre barras, las partes explicadas, los grupos y la chuleta. */
 .md-mono { font-family: var(--mono, ui-monospace, "JetBrains Mono", monospace); }
 .md-regex { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.md-regex > span { flex: none; max-width: 30%; overflow: hidden; font: 16px/1 var(--mono, ui-monospace, monospace); color: var(--mut); }
+/* Las barras y las letras de las banderas mueven a sus vecinos con su ancho: van con la monoespaciada del sistema (o la del
+   texto), no con la del sitio, que llega después del primer pintado y las correría (CLS). */
+.md-regex > span { flex: none; max-width: 30%; overflow: hidden; font: 16px/1 ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace; color: var(--mut); }
 .md-regex > input { flex: 1 1 0; min-width: 0; }
 /* La barra de apertura mide lo mismo con cualquier fuente: si no, el campo se corre cuando llega la monoespaciada (CLS). */
 .md-regex > span:first-child { flex: 0 0 12px; text-align: center; }
 /* Un campo con error se marca en el propio campo: en el celular el aviso queda lejos, en el lado del resultado. */
 .md .cl-entrada[aria-invalid="true"] { border-color: var(--error); }
 .md-texto.md-medio { min-height: 8lh; }
-.md-selector code { font-family: var(--mono, ui-monospace, monospace); font-weight: 600; }
+.md-selector code { font-family: inherit; font-weight: 700; }
 .md-desplegable { border-top: 1px solid var(--linea); }
 .md-desplegable > summary { padding: 12px 0; cursor: pointer; font-size: 15px; font-weight: 600; color: var(--txt); }
 .md-desplegable > summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
