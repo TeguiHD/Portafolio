@@ -962,11 +962,15 @@ export async function proxy(request: NextRequest) {
     // ═══════════════════════════════════════════════════════════
     // /cotizacion y /aprobar muestran documentos con código de acceso y firmas de clientes:
     // nunca en cachés compartidas, y la versión firmada tiene que verse apenas se firma.
+    // /amigo-secreto es de cada persona (a quién le regala, sus deseos): ni cachés ni la dirección en el Referer de
+    // los enlaces que salgan de ahí. La página de crear, /herramientas/amigo-secreto, es pública y no entra aquí.
+    const esZonaAmigoSecreto = pathname === '/amigo-secreto' || pathname.startsWith('/amigo-secreto/')
+    if (esZonaAmigoSecreto) response.headers.set('Referrer-Policy', 'no-referrer')
     if (pathname.startsWith('/api/pulse/')) {
         // Titulares, mercado y rellenos del blog son públicos: su propia ruta decide la caché (antes se forzaba no-store
         // y cada imagen de relleno llegaba a Node).
     } else if (pathname.startsWith('/admin') || pathname.startsWith('/api/') ||
-        pathname.startsWith('/cotizacion') || pathname.startsWith('/aprobar')) {
+        pathname.startsWith('/cotizacion') || pathname.startsWith('/aprobar') || esZonaAmigoSecreto) {
         response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
         response.headers.set('Pragma', 'no-cache')
         response.headers.set('Expires', '0')

@@ -1,0 +1,79 @@
+/* La zona del grupo del amigo secreto (/amigo-secreto). Más juguetona que la mesa: personajes y globos de diálogo,
+   con los colores y la letra del sitio. */
+.as-pagina { box-sizing: border-box; width: min(100% - 32px, 640px); margin: 0 auto; padding: 110px 0 72px; display: grid; gap: 32px; color: var(--txt); }
+.as-pagina h1 { margin: 0; font-size: clamp(26px, 6vw, 34px); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.as-pagina h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.as-pagina p { margin: 0; }
+.as-cabeza { display: grid; gap: 8px; }
+.as-meta { font-size: 14px; line-height: 1.5; color: var(--mut); }
+.as-meta.as-grande { font-size: 16px; }
+.as-seccion { display: grid; gap: 12px; }
+
+/* Botones (los mismos en enlaces y en <button>). */
+.as-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.as-boton { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--linea-2);
+  border-radius: 12px; background: transparent; color: var(--txt); font: inherit; font-size: 15px; font-weight: 500; text-decoration: none; cursor: pointer; }
+.as-boton:hover { border-color: color-mix(in srgb, var(--acento) 55%, var(--linea-2)); }
+.as-boton:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.as-boton[data-principal] { border-color: transparent; background: var(--boton); color: var(--boton-tinta); font-weight: 600; }
+.as-boton:disabled { opacity: .45; cursor: not-allowed; }
+.as-boton.as-peligro { color: var(--error); }
+.as-boton.as-peligro[data-principal] { background: var(--error); color: var(--fondo); border-color: transparent; }
+
+/* El grupo: una cara por persona; las que faltan, apagadas. */
+.as-personas { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 14px 8px; }
+.as-personas > li { width: 72px; display: grid; justify-items: center; gap: 2px; text-align: center; }
+.as-persona { max-width: 100%; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
+.as-estado { font-size: 12px; color: var(--mut); }
+.as-cara { flex: none; }
+.as-cara[data-tenue] { opacity: .45; }
+
+/* La conversación con el narrador. */
+.as-dialogo { display: grid; gap: 14px; }
+.as-fila { display: flex; align-items: flex-end; gap: 8px; }
+.as-fila.as-mia { flex-direction: row-reverse; }
+.as-globo { display: grid; gap: 10px; justify-items: start; min-width: 0; max-width: min(100%, 30rem); padding: 12px 16px; border-radius: 18px;
+  border-end-start-radius: 4px; background: var(--sup); font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+.as-mia .as-globo { border-end-start-radius: 18px; border-end-end-radius: 4px; background: var(--fondo-2); border: 1px solid var(--linea-2); }
+.as-globo-acento { background: var(--boton); color: var(--boton-tinta); gap: 2px; }
+.as-nombre { font-size: clamp(32px, 9vw, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+.as-quien { font-size: 13px; color: var(--mut); }
+.as-texto { white-space: pre-line; }
+.as-sangria { padding-inline-start: 52px; }
+.as-revelado { border-radius: 18px; outline: none; }
+.as-sale { @media (prefers-reduced-motion: no-preference) { animation: as-sale .45s cubic-bezier(.2, .8, .2, 1); } }
+@keyframes as-sale { from { opacity: 0; translate: 0 14px; scale: .96; } }
+
+/* Mis deseos. */
+.as-campo { display: grid; gap: 8px; }
+.as-campo label { font-size: 15px; font-weight: 600; }
+.as-campo textarea { box-sizing: border-box; width: 100%; field-sizing: content; min-block-size: 3lh; max-block-size: 10lh; padding: 12px 14px;
+  border: 1px solid var(--linea-2); border-radius: 14px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 16px; line-height: 1.45; resize: vertical; }
+.as-campo textarea:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.as-campo .as-acciones > button { margin-inline-start: auto; }
+
+/* Los enlaces de quien organiza. */
+.as-enlaces { margin: 0; padding: 0; list-style: none; }
+.as-enlaces > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--linea); }
+.as-enlaces > li > span:first-child { flex: 1 1 120px; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .as-enlaces > li > span:first-child { flex-basis: 100%; } }
+
+/* La confirmación de borrar: nativa, con el fondo de la página quieto mientras está abierta. */
+.as-confirmar { box-sizing: border-box; max-width: min(100vw - 32px, 28rem); padding: 24px; border: 1px solid var(--linea-2); border-radius: 18px;
+  background: var(--sup); color: var(--txt); }
+.as-confirmar:modal { overscroll-behavior: contain; }
+.as-confirmar::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(0 0 0 / .6); }
+.as-confirmar h1 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; font-weight: 600; }
+.as-confirmar p { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: var(--mut); }
+
+/* Mis amigos secretos. */
+.as-mis { margin: 0; padding: 0; list-style: none; }
+.as-mis > li { border-top: 1px solid var(--linea); }
+.as-mis a { display: grid; gap: 2px; padding: 14px 0; color: var(--txt); text-decoration: none; }
+.as-mis a:hover strong { text-decoration: underline; }
+.as-mis a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+.as-mis strong { font-size: 17px; font-weight: 600; }
+.as-mis span { font-size: 14px; color: var(--mut); }
+
+.as-pie { display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--linea); }
+.as-pagina .sr-solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

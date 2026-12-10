@@ -5,6 +5,7 @@
  */
 import type { ComponentType } from "react";
 import Aleatorio from "@/app/herramientas/aleatorio/page";
+import AmigoSecreto from "@/app/herramientas/amigo-secreto/page";
 import Ascii from "@/app/herramientas/ascii/page";
 import BannerAscii from "@/app/herramientas/banner-ascii/page";
 import Base64 from "@/app/herramientas/base64/page";
@@ -40,6 +41,7 @@ import Unidades from "@/app/herramientas/unidades/page";
 
 export const HERRAMIENTAS_APP: Record<string, ComponentType> = {
     "aleatorio": Aleatorio,
+    "amigo-secreto": AmigoSecreto,
     "ascii": Ascii,
     "banner-ascii": BannerAscii,
     "base64": Base64,

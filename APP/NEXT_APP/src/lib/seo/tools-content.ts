@@ -254,6 +254,23 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         lastModified: "2026-11-20",
     },
 
+    "amigo-secreto": {
+        slug: "amigo-secreto",
+        title: "Amigo Secreto Online: Sorteo con Enlaces por WhatsApp",
+        description:
+            "Sortea el amigo secreto de tu familia, curso u oficina: cada persona recibe su enlace por WhatsApp y nadie, ni quien organiza, ve el resultado. Sin registro.",
+        h1: "Amigo secreto online",
+        primaryKeyword: "amigo secreto online",
+        secondaryKeywords: [
+            "sorteo amigo secreto",
+            "amigo secreto por whatsapp",
+            "amigo invisible online",
+            "amigo secreto sin papelitos",
+            "amigo secreto con lista de deseos",
+        ],
+        lastModified: "2026-12-10",
+    },
+
     enlaces: {
         slug: "enlaces",
         title: "Generar un Enlace de WhatsApp Sin Guardar el Número",

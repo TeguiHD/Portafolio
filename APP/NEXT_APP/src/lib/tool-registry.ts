@@ -476,6 +476,22 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         relacionadas: ["sueldo-liquido", "impuestos", "rut"],
         publicada: "2026-11-22",
     },
+    {
+        slug: "amigo-secreto",
+        name: "Amigo secreto",
+        ancho: "ancha",
+        alias: "amigo invisible secret santa intercambio regalos navidad sorteo",
+        description: "Sortea el amigo secreto de tu grupo: cada persona recibe su enlace y nadie más sabe a quién le tocó.",
+        icon: "amigo-secreto",
+        category: "utility",
+        publicCategory: "generación",
+        isPublic: true,
+        isActive: true,
+        sortOrder: 34,
+        relacionadas: ["aleatorio", "qr", "enlaces"],
+        publicada: "2026-12-10",
+        donde: "El sorteo se hace en el servidor; el grupo se borra 30 días después del intercambio",
+    },
 ];
 
 // Lo que va a la tabla Tool: sin los datos que solo usa el sitio (familia pública, relacionadas, fecha de publicación).

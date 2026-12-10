@@ -108,7 +108,7 @@ self.addEventListener("fetch", (event) => {
         if (url.hostname === "staticimgly.com") event.respondWith(cacheFirst(request));
         return;
     }
-    if (/^\/(admin|cotizacion|acceso|cambiar-clave|aprobar)(\/|$)/.test(url.pathname)) return;
+    if (/^\/(admin|cotizacion|acceso|cambiar-clave|aprobar|amigo-secreto)(\/|$)/.test(url.pathname)) return;
     if (url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/pulse/")) return;
 
     // API requests - Network first, fallback to cache

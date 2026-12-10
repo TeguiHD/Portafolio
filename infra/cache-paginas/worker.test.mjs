@@ -70,7 +70,9 @@ test('pide gzip al entorno solo si el visitante lo acepta, y el cuerpo va comple
 test('pasan al origen sin tocar: sesión, cabeceras de Next, parámetros, otros métodos y rutas privadas', async () => {
     const casos = [['/blog', { cookie: 'a=1; __Secure-authjs.session-token=x' }], ['/blog', { rsc: '1' }], ['/blog', { 'next-router-prefetch': '1' }],
         ['/blog', { range: 'bytes=0-9' }], ['/blog?pagina=2', {}], ['/admin', {}], ['/api/health', {}], ['/cotizacion/x', {}], ['/blog/', {}],
-        ['/Blog', {}], ['/blog/a.css', {}], ['/blog/%2e%2e/admin', {}]]
+        ['/Blog', {}], ['/blog/a.css', {}], ['/blog/%2e%2e/admin', {}],
+        // La zona privada del amigo secreto: cada respuesta es de una persona.
+        ['/amigo-secreto', {}], ['/amigo-secreto/entrar', {}], ['/amigo-secreto/abc2345678', {}]]
     for (const [ruta, cabeceras] of casos) {
         const r = await pedir(ruta, cabeceras)
         assert.equal(r.headers.get('x-cache-paginas'), null, ruta + JSON.stringify(cabeceras))
@@ -121,4 +123,10 @@ test('en modo prueba solo actúa con la clave; apagado no actúa nunca', async (
     assert.equal((await pedir('/blog', { 'x-cache-paginas-prueba': 'secreta' }, env)).headers.get('x-cache-paginas'), 'origen')
     assert.equal((await pedir('/blog', { 'x-cache-paginas-prueba': 'secreta' }, { MODO: 'apagado', CLAVE_PRUEBA: 'secreta' })).headers.get('x-cache-paginas'), null)
     assert.equal((await pedir('/blog', { 'x-cache-paginas-prueba': '' }, { MODO: 'prueba' })).headers.get('x-cache-paginas'), null)
+})
+
+test('la página de crear un amigo secreto es igual para todos y sí se guarda', async () => {
+    const r = await pedir('/herramientas/amigo-secreto')
+    assert.notEqual(r.headers.get('x-cache-paginas'), null)
+    assert.equal(guardado.size, 1)
 })
