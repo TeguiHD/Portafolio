@@ -9,7 +9,7 @@ async function updateCv() {
     const cvVersionId = 'cml77ae1f000zpuijrhnyomn2'
     const _userId = 'cml77adv30000puijk93ulir4'
 
-    console.log('🔄 Actualizando CV para usuario contacto@devnico.cl...\n')
+    console.log('🔄 Actualizando CV para usuario superadmin1@devnico.cl...\n')
 
     // Actualizar información personal
     await prisma.cvVersion.update({
@@ -23,7 +23,7 @@ async function updateCv() {
             orcid: '0009-0006-7721-8907',
             linkedin: 'linkedin.com/in/nicoholas-lopetegui',
             github: 'github.com/TeguiHD',
-            website: 'nicoholas.dev',
+            website: 'devnico.cl',
             summary: 'Ingeniero en Informática con experiencia en desarrollo web full stack, automatización de procesos, análisis de datos, machine learning, redes y ciberseguridad. Especializado en integración de plataformas digitales, desarrollo de soluciones eficientes para la gestión operativa, y automatización de flujos de trabajo. Experiencia práctica en IoT y electrónica aplicada (ESP32, Arduino, Raspberry Pi, sensores industriales) para captura y procesamiento de datos del entorno físico. Apasionado por la innovación tecnológica aplicada a procesos operativos y la transición digital en sectores estratégicos.',
         }
     })
@@ -188,7 +188,7 @@ async function updateCv() {
                 name: 'Portfolio Web Personal',
                 description: 'Desarrollo de portafolio personal con Next.js, TypeScript y Tailwind CSS. Incluye sistema de administración, generador de cotizaciones, editor de CV con IA, módulo de finanzas personales y herramientas públicas.',
                 technologies: ['Next.js', 'TypeScript', 'Tailwind CSS', 'PostgreSQL', 'Prisma', 'Docker'],
-                url: 'nicoholas.dev',
+                url: 'devnico.cl',
                 year: '2024-2025',
                 sortOrder: 2,
             },

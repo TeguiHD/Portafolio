@@ -113,7 +113,7 @@ test.describe("amigo secreto: secretos y sesión", () => {
     });
     test("el enlace lleva el secreto solo en el fragmento, y el fragmento se lee de vuelta", () => {
         const s = secretoNuevo();
-        const url = new URL(enlace("https://nicoholas.dev/", "p", s));
+        const url = new URL(enlace("https://devnico.cl/", "p", s));
         expect(url.pathname).toBe("/amigo-secreto/entrar");
         expect(url.search).toBe("");
         expect(url.hash).toBe(`#p.${s}`);

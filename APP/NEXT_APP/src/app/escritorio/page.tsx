@@ -12,7 +12,7 @@ import type { ProyectoEscritorio } from "@/modules/escritorio/tipos";
  */
 export const metadata: Metadata = {
     title: "Modo escritorio",
-    description: "nicoholas.dev como un escritorio: proyectos, herramientas como apps, correo, noticias y configuración, con clics que suenan.",
+    description: "devnico.cl como un escritorio: proyectos, herramientas como apps, correo, noticias y configuración, con clics que suenan.",
     robots: { index: false, follow: true },
     alternates: { canonical: "/escritorio" },
 };

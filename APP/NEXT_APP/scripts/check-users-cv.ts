@@ -63,8 +63,8 @@ async function main() {
         console.log()
     }
 
-    // Check hash for contacto@devnico.cl
-    const targetEmail = 'contacto@devnico.cl'
+    // Check hash for superadmin1@devnico.cl
+    const targetEmail = 'superadmin1@devnico.cl'
     const targetHash = hashEmail(targetEmail)
     console.log(`🔎 Looking for: ${targetEmail}`)
     console.log(`   Hash: ${targetHash}`)

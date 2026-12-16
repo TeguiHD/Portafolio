@@ -382,7 +382,7 @@ test.describe("modo escritorio: detalles", () => {
     });
 
     test("una herramienta cuenta una visita por sesión, la abran en el sitio o en el escritorio", async ({ page }) => {
-        test.skip(/nicoholas\.dev/.test(process.env.PLAYWRIGHT_BASE_URL ?? ""), "se hace pasar por una persona: no contra producción");
+        test.skip(/devnico\.cl/.test(process.env.PLAYWRIGHT_BASE_URL ?? ""), "se hace pasar por una persona: no contra producción");
         // Como una persona (los navegadores automatizados no cuentan); los envíos se contestan aquí y no llegan al servidor.
         await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
         let visitas = 0;

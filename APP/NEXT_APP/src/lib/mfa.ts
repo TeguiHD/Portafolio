@@ -22,7 +22,7 @@ import { readSecret } from '@/lib/read-secret'
 // ============= CONFIGURACIÓN =============
 
 const MFA_CONFIG = {
-    issuer: 'NicoholasDev',           // Nombre que aparece en la app
+    issuer: 'devnico.cl',           // Nombre que aparece en la app
     algorithm: 'SHA1' as const,        // SHA1 es el estándar para TOTP
     digits: 6,                         // 6 dígitos es el estándar
     period: 30,                        // Segundos de validez

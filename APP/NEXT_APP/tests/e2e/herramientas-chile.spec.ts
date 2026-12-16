@@ -201,8 +201,8 @@ test.describe("en la página", () => {
         await page.goto("/herramientas/rut");
         await page.getByText("Insertar en tu sitio").click();
         const codigo = await page.getByLabel("Código para insertar").inputValue();
-        expect(codigo).toContain('src="https://nicoholas.dev/insertar/rut"');
-        expect(codigo).toContain('<a href="https://nicoholas.dev/herramientas/rut">Validador de RUT</a>');
+        expect(codigo).toContain('src="https://devnico.cl/insertar/rut"');
+        expect(codigo).toContain('<a href="https://devnico.cl/herramientas/rut">Validador de RUT</a>');
     });
 });
 
@@ -217,7 +217,7 @@ test.describe("insertar en otro sitio", () => {
         await page.goto("http://blog-de-otro.example/");
         const marco = page.frameLocator("iframe");
         await expect(marco.getByRole("heading", { name: "Validador de RUT" })).toBeVisible();
-        await expect(marco.getByRole("link", { name: /nicoholas\.dev/ })).toHaveAttribute("href", "https://nicoholas.dev/herramientas/rut");
+        await expect(marco.getByRole("link", { name: /devnico\.cl/ })).toHaveAttribute("href", "https://devnico.cl/herramientas/rut");
         await navegador.close();
     });
 
@@ -226,7 +226,7 @@ test.describe("insertar en otro sitio", () => {
         expect(r.headers()["content-security-policy"]).toContain("frame-ancestors *");
         const html = await r.text();
         expect(html).toMatch(/<meta name="robots" content="noindex, follow"/);
-        expect(html).toMatch(/<link rel="canonical" href="https:\/\/nicoholas\.dev\/herramientas\/uf-utm"/);
+        expect(html).toMatch(/<link rel="canonical" href="https:\/\/devnico\.cl\/herramientas\/uf-utm"/);
     });
 
     test("solo las calculadoras chilenas se pueden insertar; el resto del sitio sigue sin poder incrustarse", async ({ request }) => {

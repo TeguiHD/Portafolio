@@ -22,7 +22,7 @@
 .nb-marca { font: 700 19px/1 var(--mono); letter-spacing: -.03em; color: var(--txt); margin-right: auto; padding: 8px 0; display: inline-flex; white-space: nowrap; }
 .nb-marca i { color: var(--acento); font-style: normal; display: inline-block; transition: scale .4s var(--curva); }
 .nb-marca:hover i { scale: 1.9; }
-.nb-marca span { display: inline-block; max-width: 3.2ch; overflow: hidden; transition: max-width .6s var(--curva), opacity .4s; }
+.nb-marca span { display: inline-block; max-width: 2.2ch; overflow: hidden; transition: max-width .6s var(--curva), opacity .4s; }
 .nb.nb-baja .nb-marca span { max-width: 0; opacity: 0; }
 
 .nb-ir { position: relative; display: flex; align-items: center; margin-right: 6px; }
@@ -76,7 +76,7 @@
   .nb.nb-baja { background: color-mix(in srgb, var(--fondo) 90%, transparent); border-bottom-color: var(--linea); backdrop-filter: blur(16px) saturate(1.4); box-shadow: none; }
   .nb.nb-oculta { translate: 0 -110%; }
   .nb::after { left: 0; right: 0; border-radius: 0; }
-  .nb.nb-baja .nb-marca span { max-width: 3.2ch; opacity: 1; }
+  .nb.nb-baja .nb-marca span { max-width: 2.2ch; opacity: 1; }
   .nb-marca { font-size: 18px; }
   .viva .nb .nb-hablar, .nb-luz { display: none; }
   .nb-ir { order: 3; margin: 0; }

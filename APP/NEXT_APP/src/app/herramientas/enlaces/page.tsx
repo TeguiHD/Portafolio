@@ -107,10 +107,10 @@ const generateICS = (title: string, horario: Horario, location: string, descript
         : [`DTSTART:${utcCompacta(horario.inicio)}`, `DTEND:${utcCompacta(horario.fin)}`];
 
     // UID y DTSTAMP son obligatorios en un VEVENT; sin ellos varios calendarios rechazan o duplican el evento.
-    const uid = `${typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Date.now().toString(36)}@nicoholas.dev`;
+    const uid = `${typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : Date.now().toString(36)}@devnico.cl`;
     const sello = utcCompacta(new Date());
     return [
-        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nicoholas.dev//Link Generator//ES", "CALSCALE:GREGORIAN",
+        "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//devnico.cl//Link Generator//ES", "CALSCALE:GREGORIAN",
         "BEGIN:VEVENT", `UID:${uid}`, `DTSTAMP:${sello}`, ...fechas,
         `SUMMARY:${textoIcs(title)}`, ...(location ? [`LOCATION:${textoIcs(location)}`] : []), ...(description ? [`DESCRIPTION:${textoIcs(description)}`] : []),
         "END:VEVENT", "END:VCALENDAR",

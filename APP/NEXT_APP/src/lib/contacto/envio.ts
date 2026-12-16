@@ -3,7 +3,7 @@
  * mismos topes que el servidor (src/app/api/contact/route.ts), misma trampa para robots, mismo tiempo mínimo y los mismos
  * mensajes cuando algo falla. Cambiar algo aquí lo cambia en los dos lados.
  */
-export const CORREO_CONTACTO = "contacto@nicoholas.dev";
+export const CORREO_CONTACTO = "contacto@devnico.cl";
 
 export const LIMITES_CONTACTO = {
     MIN_MENSAJE: 10,

@@ -60,7 +60,7 @@ test.describe("modo escritorio", () => {
         const qr = ventanaDe(page, "herramientas/qr");
         await expect(qr).toBeVisible();
         await expect(qr.locator("header").first()).toContainText("Generador de QR");
-        await expect(qr.locator("header").first()).not.toContainText("nicoholas.dev/");
+        await expect(qr.locator("header").first()).not.toContainText("devnico.cl/");
         const marco = qr.locator("iframe");
         await expect(marco).toHaveAttribute("src", "/escritorio/app/qr");
         const dentro = marco.contentFrame();

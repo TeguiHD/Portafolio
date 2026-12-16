@@ -189,7 +189,7 @@ export const formatAR = (data: ARData): string => {
     const glb = data.glb?.trim();
     const usdz = data.usdz?.trim();
     if (!glb && !usdz) return "";
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://nicoholas.dev";
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://devnico.cl";
     const q = new URLSearchParams();
     const title = data.title?.trim().slice(0, 80);
     if (title) q.set("t", title);

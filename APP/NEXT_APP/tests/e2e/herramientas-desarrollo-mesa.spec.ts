@@ -17,13 +17,13 @@ test.describe("mesa: área de texto", () => {
 test.describe("mesa: JSON", () => {
     test("abre con el ejemplo formateado y la línea de estado; Borrar y Volver al ejemplo", async ({ page }) => {
         await page.goto("/herramientas/json");
-        await expect(page.getByLabel("Resultado JSON")).toContainText('"sitio": "nicoholas.dev"');
+        await expect(page.getByLabel("Resultado JSON")).toContainText('"sitio": "devnico.cl"');
         await expect(page.getByRole("status").filter({ hasText: "JSON válido" })).toBeVisible();
         await expect(page.locator(".md-estado")).toContainText("claves");
         await page.getByRole("button", { name: "Borrar", exact: true }).click();
         await expect(page.getByRole("textbox", { name: "Entrada JSON" })).toHaveValue("");
         await page.getByRole("button", { name: "Volver al ejemplo" }).click();
-        await expect(page.getByLabel("Resultado JSON")).toContainText("nicoholas.dev");
+        await expect(page.getByLabel("Resultado JSON")).toContainText("devnico.cl");
     });
     test("todos los botones tienen nombre visible y la vista Árbol sobrevive a volver al ejemplo", async ({ page }) => {
         await page.goto("/herramientas/json");
@@ -118,7 +118,7 @@ test.describe("mesa: desarrollo, revisión", () => {
     });
     test("JSON: mientras se analiza un JSON grande, el resultado anterior sigue a la vista", async ({ page }) => {
         await page.goto("/herramientas/json");
-        await expect(page.getByLabel("Resultado JSON")).toContainText("nicoholas.dev");
+        await expect(page.getByLabel("Resultado JSON")).toContainText("devnico.cl");
         const grande = JSON.stringify(Array.from({ length: 120000 }, (_, i) => ({ i, nombre: `fila ${i}` })));
         await page.getByRole("textbox", { name: "Entrada JSON" }).fill(grande);
         await expect(page.getByRole("status").filter({ hasText: "Analizando en segundo plano" })).toBeVisible();
@@ -140,7 +140,7 @@ test.describe("mesa: JSON, colores", () => {
             await page.addInitScript((t) => { try { localStorage.setItem("tema", t); } catch { /* sin almacenamiento */ } }, tema);
             await page.goto("/herramientas/json");
             await expect(page.locator("html")).toHaveAttribute("data-tema", tema);
-            await expect(page.getByLabel("Resultado JSON")).toContainText("nicoholas.dev");
+            await expect(page.getByLabel("Resultado JSON")).toContainText("devnico.cl");
             const minimo = await page.getByLabel("Resultado JSON").locator("span").evaluateAll((spans) => {
                 const lin = (v: number) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
                 const rgb = (c: string) => { const x = document.createElement("canvas").getContext("2d")!; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return Array.from(x.getImageData(0, 0, 1, 1).data.slice(0, 3)); };

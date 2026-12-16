@@ -9,7 +9,7 @@ AQUI=$(cd "$(dirname "$0")" && pwd)
 CF="$HOME/.config/cloudflare"; PF="$HOME/.config/portafolio"
 T=$(cat "$CF/token"); A=$(cat "$CF/account_id"); PARA=$(tr -d '\n' < "$PF/aviso-destino")
 [ -s "$PF/aviso-token" ] || (umask 077 && openssl rand -hex 32 | tr -d '\n' > "$PF/aviso-token")
-NOMBRE=aviso-contacto; DE=avisos@nicoholas.dev
+NOMBRE=aviso-contacto; DE=avisos@devnico.cl
 API=https://api.cloudflare.com/client/v4/accounts/$A/workers
 
 META=$(python3 -c 'import json,sys;print(json.dumps({"main_module":"worker.mjs","compatibility_date":"2026-11-01",

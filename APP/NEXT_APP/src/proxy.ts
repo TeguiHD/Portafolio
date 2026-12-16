@@ -485,6 +485,8 @@ function normalizeOrigin(origin: string): string | null {
 
 function resolveAllowedCorsOrigins(): Set<string> {
     const defaults = new Set<string>([
+        'https://devnico.cl',
+        'https://www.devnico.cl',
         'https://nicoholas.dev',
         'https://www.nicoholas.dev',
     ])

@@ -11,7 +11,7 @@ const pagina = (nonce = N0, extra = {}, antes = '') => new Response(`<html>${ant
         vary: 'rsc, Accept-Encoding', 'x-frame-options': 'DENY', 'x-request-id': 'del-origen', ...extra } })
 const ctx = { passThroughOnException() {}, waitUntil(p) { pendientes.push(p) } }
 const pedir = async (ruta, cabeceras = {}, env = { MODO: 'activo' }, init = {}) => {
-    const r = await worker.fetch(new Request('https://nicoholas.dev' + ruta, { headers: cabeceras, ...init }), env, ctx)
+    const r = await worker.fetch(new Request('https://devnico.cl' + ruta, { headers: cabeceras, ...init }), env, ctx)
     await Promise.all(pendientes.splice(0))
     return r
 }
@@ -32,8 +32,8 @@ beforeEach(() => {
 test('la primera visita va al origen con una petición limpia y queda una copia', async () => {
     const r = await pedir('/blog', { cookie: 'tema=oscuro', 'user-agent': 'x', 'x-forwarded-host': 'malo.example', 'x-real-ip': '6.6.6.6', 'cf-connecting-ip': '203.0.113.7' })
     assert.equal(r.headers.get('x-cache-paginas'), 'origen')
-    assert.equal(alOrigen[0].entrada, 'https://nicoholas.dev/blog')
-    assert.deepEqual(alOrigen[0].init.headers, { accept: 'text/html', 'user-agent': 'Mozilla/5.0 (compatible; cache-paginas; +https://nicoholas.dev)', 'x-real-ip': '203.0.113.7' })
+    assert.equal(alOrigen[0].entrada, 'https://devnico.cl/blog')
+    assert.deepEqual(alOrigen[0].init.headers, { accept: 'text/html', 'user-agent': 'Mozilla/5.0 (compatible; cache-paginas; +https://devnico.cl)', 'x-real-ip': '203.0.113.7' })
     assert.equal(guardado.size, 1)
     assert.ok([...guardado.values()][0].cuerpo.toString().includes(N0))
 })

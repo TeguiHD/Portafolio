@@ -136,10 +136,10 @@ export const SERVICIOS: Servicio[] = [
         titulo: "Herramientas web y automatizaciones a medida",
         pregunta: "¿Quién hace herramientas web o automatizaciones a medida en Chile?",
         respuesta:
-            "Nicoholas Lopetegui, desarrollador full stack en Chile, hace herramientas web a medida —calculadoras, generadores, conversores— y automatizaciones que conectan los sistemas que ya usas. En nicoholas.dev mantiene 34 herramientas gratuitas, de un generador de QR a una calculadora de sueldo líquido con los valores vigentes en Chile, que funcionan en el navegador y se pueden insertar en otros sitios.",
+            "Nicoholas Lopetegui, desarrollador full stack en Chile, hace herramientas web a medida —calculadoras, generadores, conversores— y automatizaciones que conectan los sistemas que ya usas. En devnico.cl mantiene 34 herramientas gratuitas, de un generador de QR a una calculadora de sueldo líquido con los valores vigentes en Chile, que funcionan en el navegador y se pueden insertar en otros sitios.",
         seo: {
             title: "Herramientas Web y Automatizaciones a Medida en Chile",
-            description: "Calculadoras, generadores y automatizaciones a medida en Chile. Caso real: las 34 herramientas gratis de nicoholas.dev, con 100 en accesibilidad y SEO.",
+            description: "Calculadoras, generadores y automatizaciones a medida en Chile. Caso real: las 34 herramientas gratis de devnico.cl, con 100 en accesibilidad y SEO.",
         },
         incluye: [
             "Herramientas que trabajan en el navegador: lo que la persona escribe o sube no sale de su equipo.",
@@ -156,7 +156,7 @@ export const SERVICIOS: Servicio[] = [
         noConviene:
             "Si ya existe una herramienta gratuita que hace exactamente lo que necesitas, úsala: a medida conviene cuando la tuya tiene reglas propias o va dentro de tu marca.",
         caso: {
-            titulo: "Las 34 herramientas de nicoholas.dev",
+            titulo: "Las 34 herramientas de devnico.cl",
             enlace: "/herramientas",
             texto:
                 "Imágenes, QR, contraseñas, JSON, redes y una familia chilena (RUT, UF y UTM, sueldo líquido, boleta de honorarios e IVA) con los valores oficiales vigentes y la opción de insertarlas en otros sitios. Todo el cálculo ocurre en el navegador.",
@@ -170,7 +170,7 @@ export const SERVICIOS: Servicio[] = [
         faq: [
             { question: "¿Cuánto cuesta una herramienta o una automatización a medida?", answer: PRECIO },
             { question: "¿Las herramientas guardan lo que escriben las personas?", answer: "Las de este sitio no: el cálculo ocurre en el navegador y lo que se escribe no se envía. Si tu herramienta necesita guardar datos, se diseña para eso y se dice en la página." },
-            { question: "¿Se puede poner la herramienta en mi sitio?", answer: "Sí. Se puede entregar dentro de tu sitio o como una versión para insertar con un iframe, como las calculadoras chilenas de nicoholas.dev." },
+            { question: "¿Se puede poner la herramienta en mi sitio?", answer: "Sí. Se puede entregar dentro de tu sitio o como una versión para insertar con un iframe, como las calculadoras chilenas de devnico.cl." },
             { question: "¿Con qué se hacen las automatizaciones?", answer: "Con n8n cuando conecta servicios que ya tienen integración, o con código propio cuando el proceso lo pide. Se elige en la propuesta según lo que tengas hoy." },
         ],
     },

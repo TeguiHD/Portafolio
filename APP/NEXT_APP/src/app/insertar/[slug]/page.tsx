@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const h = INCRUSTABLES[slug];
     if (!h) return {};
     return {
-        title: { absolute: `${h.nombre} | nicoholas.dev` },
+        title: { absolute: `${h.nombre} | devnico.cl` },
         robots: { index: false, follow: true },
         alternates: { canonical: `/herramientas/${slug}` },
     };
@@ -59,7 +59,7 @@ export default async function Insertar({ params, searchParams }: Props) {
                 <h1 className="insertado-titulo">{h.nombre}</h1>
                 {componente()}
                 <a className="insertado-firma" href={`${SITE_URL}/herramientas/${slug}`} target="_blank" rel="noopener">
-                    {h.nombre} · <b>nicoholas.dev</b> ↗
+                    {h.nombre} · <b>devnico.cl</b> ↗
                 </a>
             </main>
         </IndicadoresProvider>

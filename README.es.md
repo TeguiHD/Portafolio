@@ -1,6 +1,6 @@
 [English](README.md)
 
-# nicoholas.dev
+# devnico.cl
 
 Sitio de **Nicoholas Lopetegui**, desarrollador full stack e ingeniero en informática en Chile. Este repositorio tiene el
 código completo: el sitio público y la plataforma privada que lo acompaña (panel, portal de clientes, cotizaciones y
@@ -14,20 +14,20 @@ finanzas).
 
 ## Qué hay en el sitio
 
-- **[Servicios](https://nicoholas.dev/servicios):** desarrollo web a medida, en Chile y a distancia. Tiendas en línea,
+- **[Servicios](https://devnico.cl/servicios):** desarrollo web a medida, en Chile y a distancia. Tiendas en línea,
   sistemas internos e intranets, y herramientas web y automatizaciones, cada uno con su caso real (por ejemplo, la
   tienda en línea de [FloresDyD](https://floresdyd.cl)).
-- **[Herramientas](https://nicoholas.dev/herramientas):** 33 herramientas gratuitas, en español y sin registro; 30
+- **[Herramientas](https://devnico.cl/herramientas):** 33 herramientas gratuitas, en español y sin registro; 30
   funcionan enteras en el navegador. Van de un generador de códigos QR a calculadoras chilenas de sueldo líquido,
   boleta de honorarios, UF y UTM, y un validador de RUT.
-- **[Índice de la Web Chilena](https://nicoholas.dev/indice-web-chilena):** los sitios de 809 instituciones públicas y
+- **[Índice de la Web Chilena](https://devnico.cl/indice-web-chilena):** los sitios de 809 instituciones públicas y
   universidades de Chile, medidos en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y
-  directorios. Datos abiertos (CC BY 4.0) y [metodología pública](https://nicoholas.dev/indice-web-chilena/metodologia).
-- **[Cómo se hizo](https://nicoholas.dev/como-se-hizo):** el método detrás de cada parte (medir, revisar a los mejores,
+  directorios. Datos abiertos (CC BY 4.0) y [metodología pública](https://devnico.cl/indice-web-chilena/metodologia).
+- **[Cómo se hizo](https://devnico.cl/como-se-hizo):** el método detrás de cada parte (medir, revisar a los mejores,
   decidir por escrito y comprobar con pruebas) y el estudio de cada herramienta.
-- **[Blog](https://nicoholas.dev/blog)** y **[Sobre mí](https://nicoholas.dev/sobre-mi)**.
+- **[Blog](https://devnico.cl/blog)** y **[Sobre mí](https://devnico.cl/sobre-mi)**.
 
-Contacto: contacto@nicoholas.dev o el formulario de [nicoholas.dev](https://nicoholas.dev/#contacto).
+Contacto: contacto@devnico.cl o el formulario de [devnico.cl](https://devnico.cl/#contacto).
 LinkedIn: [nicoholas-lopetegui](https://www.linkedin.com/in/nicoholas-lopetegui/).
 
 ---

@@ -15,7 +15,7 @@ import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/indice/indice.css";
 
 export const metadata: Metadata = {
-    title: { absolute: "Índice de la Web Chilena: sitios públicos medidos | nicoholas.dev" },
+    title: { absolute: "Índice de la Web Chilena: sitios públicos medidos | devnico.cl" },
     description: "Los sitios de más de 800 instituciones públicas y universidades de Chile, medidos uno por uno en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios.",
     alternates: { canonical: RUTA },
 };

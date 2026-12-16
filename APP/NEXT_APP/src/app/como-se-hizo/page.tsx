@@ -19,7 +19,7 @@ import "@/modules/como-se-hizo/como-se-hizo.css";
  * /como-se-hizo: el método del sitio (medir, revisar, decidir por escrito, comprobar) y el estudio de cada producto,
  * con enlace al de cada herramienta. Diseño: docs/superpowers/specs/2026-11-24-como-se-hizo-design.md
  */
-const TITULO = "Cómo se hizo nicoholas.dev";
+const TITULO = "Cómo se hizo devnico.cl";
 const DESCRIPCION = "El estudio detrás de cada parte del sitio: qué se midió, qué se revisó, qué se decidió y cómo se comprueba, en el Índice de la Web Chilena, las herramientas, los servicios y el propio sitio.";
 
 export const metadata: Metadata = {

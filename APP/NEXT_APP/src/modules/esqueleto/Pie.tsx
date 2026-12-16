@@ -35,7 +35,7 @@ export function Pie() {
             <div className="suelo-plano" aria-hidden="true"><i /></div>
             <div className="ancho suelo-in">
                 {/* Solo en celular: la marca encabeza el pie (en ancho la firma de arriba ya cumple ese papel). */}
-                <p className="sl-marca" aria-hidden="true">nicoholas<i>.</i>dev</p>
+                <p className="sl-marca" aria-hidden="true">devnico<i>.</i>cl</p>
                 <div className="sl-reloj" title="Hora de Santiago de Chile">
                     <svg viewBox="0 0 120 64" aria-hidden="true">
                         <path className="sl-arco" d="M8 58 A52 52 0 0 1 112 58" /><line x1="2" y1="58" x2="118" y2="58" className="sl-horizonte" />

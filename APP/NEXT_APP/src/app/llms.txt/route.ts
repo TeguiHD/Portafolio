@@ -38,7 +38,7 @@ Desarrollo web a medida, en Chile y a distancia. Cada servicio tiene su página,
 
 ${SERVICIOS.map((s) => `- [${s.nombre}](${SITE_URL}/servicios/${s.slug}): ${s.respuesta}`).join("\n")}
 
-Contacto: contacto@nicoholas.dev o el formulario «Conversemos» en ${SITE_URL}/#contacto.
+Contacto: contacto@devnico.cl o el formulario «Conversemos» en ${SITE_URL}/#contacto.
 
 ## Índice de la Web Chilena
 

@@ -46,7 +46,7 @@ const TONOS: Record<string, string> = {
 
 export async function GET(request: NextRequest) {
   const titulo = recortado(request.nextUrl.searchParams.get("title"), "Pulso digital", 120);
-  const fuente = recortado(request.nextUrl.searchParams.get("source"), "nicoholas.dev", 40);
+  const fuente = recortado(request.nextUrl.searchParams.get("source"), "devnico.cl", 40);
   const categoria = recortado(request.nextUrl.searchParams.get("category"), "news", 24).toLowerCase();
   const tono = TONOS[categoria] ?? "#5eead4";
   const lineas = enLineas(titulo, 26, 3);
@@ -75,7 +75,7 @@ export async function GET(request: NextRequest) {
     <path d="M16 43.5V25.5"/><path d="M16 32.5C16 25.4 21.5 22 26.8 22 32.4 22 37 26.1 37 33v10.5"/>
   </g>
   <circle cx="117" cy="525" r="4.2" fill="${tono}"/>
-  <text x="140" y="530" fill="#7d8ea3" font-family="ui-monospace, monospace" font-size="20" letter-spacing="3">nicoholas.dev</text>
+  <text x="140" y="530" fill="#7d8ea3" font-family="ui-monospace, monospace" font-size="20" letter-spacing="3">devnico.cl</text>
 </svg>`;
 
   return new NextResponse(svg, {

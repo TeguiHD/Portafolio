@@ -51,7 +51,7 @@ test.describe("Materia viva: contacto", () => {
         await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", /.+/);
         await page.locator("#copiar").click();
         await expect(page.locator(".avisos .aviso")).toContainText("Correo copiado");
-        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("contacto@nicoholas.dev");
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("contacto@devnico.cl");
     });
 
     test("el formulario envía lo mismo que antes", async ({ page }) => {

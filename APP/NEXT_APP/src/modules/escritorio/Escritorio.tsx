@@ -51,7 +51,7 @@ const CAMPO = "input:not([type=range]):not([type=checkbox]):not([type=radio]):no
 const SISTEMA: App = { id: "sistema", titulo: "Escritorio", icono: "widgets", tipo: "vista", tam: [0, 0] };
 
 /**
- * El modo escritorio de nicoholas.dev, al estilo de Windows 11 con la marca «n.». Las ventanas muestran apps propias
+ * El modo escritorio de devnico.cl, al estilo de Windows 11 con la marca «n.». Las ventanas muestran apps propias
  * (Explorador, Fotos, Correo, Noticias, Configuración), las herramientas como apps y las páginas del sitio; suenan los
  * clics al presionar y al soltar, se arrastran, se acoplan, se minimizan y recuerdan la sesión de la pestaña.
  */
@@ -579,7 +579,7 @@ export function Escritorio({ herramientas, proyectos, servicios }: { herramienta
 
             {/* id="contenido": el enlace «Saltar al contenido» del layout raíz apunta aquí (esta página no usa el Esqueleto). */}
             <main id="contenido" tabIndex={-1} className="es-mesa" aria-label="Escritorio" inert={fase !== "listo"}>
-                <h1 className="es-sr">nicoholas.dev en modo escritorio</h1>
+                <h1 className="es-sr">devnico.cl en modo escritorio</h1>
                 <Iconos ids={EN_ESCRITORIO} resolver={resolver} accesos={ACCESOS} tam={prefs.iconos} celular={celular} ordenar={ordenar} alAbrir={(id) => abrir(id)} alMenu={menuIcono} />
                 <div ref={guia} className="es-guia" aria-hidden="true" />
                 <div className="es-ventanas">
@@ -616,7 +616,7 @@ export function Escritorio({ herramientas, proyectos, servicios }: { herramienta
                         <h3>{acerca.titulo}</h3>
                         {acerca.descripcion && <p>{acerca.descripcion}</p>}
                         <p className="es-acerca-donde"><b>Dónde se procesa</b>{acerca.donde ?? "Funciona en tu navegador: lo que escribes o subes no sale de tu equipo."}</p>
-                        <p className="es-acerca-nota">Una herramienta gratis de nicoholas.dev. La página completa tiene la guía de uso y las preguntas frecuentes.</p>
+                        <p className="es-acerca-nota">Una herramienta gratis de devnico.cl. La página completa tiene la guía de uso y las preguntas frecuentes.</p>
                         <div className="es-acerca-acciones">
                             {acerca.enlace && <a className="es-boton-chico" href={acerca.enlace} target="_blank" rel="noopener"><ExternalLink size={14} aria-hidden="true" />Ver en el sitio</a>}
                             <button type="button" className="es-primario" onClick={() => setAcerca(null)}>Cerrar</button>

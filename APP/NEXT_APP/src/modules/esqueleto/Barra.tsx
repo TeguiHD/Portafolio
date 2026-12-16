@@ -175,7 +175,7 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
 
     return (
         <header className="nb" id="nb" ref={barra}>
-            <Link className="nb-marca" href={inicio} aria-label="nicoholas.dev, inicio" style={{ "--n": 0 } as React.CSSProperties}>nicoholas<i>.</i><span>dev</span></Link>
+            <Link className="nb-marca" href={inicio} aria-label="devnico.cl, inicio" style={{ "--n": 0 } as React.CSSProperties}>devnico<i>.</i><span>cl</span></Link>
             <nav className="nb-ir" id="nb-ir" aria-label="Secciones" ref={ir} style={{ "--n": 1 } as React.CSSProperties}
                 onPointerLeave={() => { encima.current = -1; posar(); }}>
                 <i className="nb-luz" aria-hidden="true" />

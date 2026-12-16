@@ -115,7 +115,7 @@ export async function generateRegexWithAI(userPrompt: string): Promise<RegexGene
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${apiKey}`,
-                "HTTP-Referer": "https://nicoholas.dev",
+                "HTTP-Referer": "https://devnico.cl",
                 "X-Title": "Regex Tester Tool"
             },
             body: JSON.stringify({
@@ -316,7 +316,7 @@ export async function generateExamplesForRegex(regex: string, flags: string): Pr
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${apiKey}`,
-                "HTTP-Referer": "https://nicoholas.dev",
+                "HTTP-Referer": "https://devnico.cl",
                 "X-Title": "Regex Tester Tool - Examples"
             },
             body: JSON.stringify({
@@ -513,7 +513,7 @@ Modo: ${mode}`;
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${apiKey}`,
-                "HTTP-Referer": "https://nicoholas.dev",
+                "HTTP-Referer": "https://devnico.cl",
                 "X-Title": "Regex Tester Pro"
             },
             body: JSON.stringify({

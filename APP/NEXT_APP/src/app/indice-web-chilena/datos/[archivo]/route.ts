@@ -44,7 +44,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ archivo: s
             return new Response(csv(e), { headers: { ...cabeceras, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="indice-web-chilena-${e.edicion}.csv"` } });
         }
         if (archivo === `${e.edicion}.json`) {
-            const cuerpo = { ...e, licencia: "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)", fuente: "https://nicoholas.dev/indice-web-chilena" };
+            const cuerpo = { ...e, licencia: "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)", fuente: "https://devnico.cl/indice-web-chilena" };
             return new Response(JSON.stringify(cuerpo), { headers: { ...cabeceras, "Content-Type": "application/json; charset=utf-8", "Content-Disposition": `attachment; filename="indice-web-chilena-${e.edicion}.json"` } });
         }
     }

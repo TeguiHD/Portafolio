@@ -198,8 +198,8 @@ test("se llega al índice desde el pie, el sitemap y llms.txt", async ({ page, r
     await page.goto("/servicios");
     await expect(page.locator("footer").getByRole("link", { name: "Índice web chilena" })).toHaveAttribute("href", RUTA);
     const sitemap = await (await request.get("/sitemap.xml")).text();
-    expect(sitemap).toContain(`<loc>https://nicoholas.dev${RUTA}</loc>`);
+    expect(sitemap).toContain(`<loc>https://devnico.cl${RUTA}</loc>`);
     const s = EDICION.sitios[0]!, c = CATEGORIAS.find((x) => x.id === s.categoria)!;
-    expect(sitemap).toContain(`<loc>https://nicoholas.dev${RUTA}/${c.ruta}/${s.slug}</loc>`);
-    expect(await (await request.get("/llms.txt")).text()).toContain(`https://nicoholas.dev${RUTA}/metodologia`);
+    expect(sitemap).toContain(`<loc>https://devnico.cl${RUTA}/${c.ruta}/${s.slug}</loc>`);
+    expect(await (await request.get("/llms.txt")).text()).toContain(`https://devnico.cl${RUTA}/metodologia`);
 });

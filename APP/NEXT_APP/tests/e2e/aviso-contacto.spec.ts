@@ -7,18 +7,18 @@ import { armarCorreo } from "../../../../infra/aviso-contacto/mime.mjs";
 test.describe("aviso de contacto: el texto", () => {
     test("asunto con el nombre, cuerpo con correo, origen, mensaje y el panel; responder va a quien escribió", () => {
         const a = armarAviso({ nombre: "Carola Pérez", correo: "carola@ejemplo.cl", mensaje: "Hola, quiero una tienda.\nCon envíos a regiones.", origen: "ia" });
-        expect(a.asunto).toBe("Carola Pérez te escribió desde nicoholas.dev");
+        expect(a.asunto).toBe("Carola Pérez te escribió desde devnico.cl");
         expect(a.responderA).toBe("carola@ejemplo.cl");
         expect(a.texto).toContain("Hola, quiero una tienda.\nCon envíos a regiones.");
         expect(a.texto).toContain("carola@ejemplo.cl");
         expect(a.texto).toContain("Me lo recomendó una IA");
-        expect(a.texto).toContain("https://nicoholas.dev/admin/contact");
+        expect(a.texto).toContain("https://devnico.cl/admin/contact");
     });
     test("sin nombre usa el correo; un nombre con saltos de línea no rompe el asunto", () => {
-        expect(armarAviso({ nombre: null, correo: "x@y.cl", mensaje: "mensaje de prueba", origen: null }).asunto).toBe("x@y.cl te escribió desde nicoholas.dev");
+        expect(armarAviso({ nombre: null, correo: "x@y.cl", mensaje: "mensaje de prueba", origen: null }).asunto).toBe("x@y.cl te escribió desde devnico.cl");
         const a = armarAviso({ nombre: "Ana\r\nBcc: otro@malo.cl", correo: "a@b.cl", mensaje: "mensaje de prueba", origen: null });
         expect(a.asunto).not.toMatch(/[\r\n]/);
-        expect(a.asunto).toBe("Ana Bcc: otro@malo.cl te escribió desde nicoholas.dev");
+        expect(a.asunto).toBe("Ana Bcc: otro@malo.cl te escribió desde devnico.cl");
     });
     test("un nombre larguísimo se corta para que el asunto quepa", () => {
         expect(armarAviso({ nombre: "a".repeat(100), correo: "x@y.cl", mensaje: "mensaje de prueba", origen: null }).asunto.length).toBeLessThanOrEqual(110);
@@ -55,18 +55,18 @@ test.describe("aviso de contacto: el envío", () => {
 });
 
 test.describe("aviso de contacto: el correo que arma el Worker", () => {
-    const base = { de: "avisos@nicoholas.dev", para: "duenio@gmail.com", id: "abc@nicoholas.dev", fecha: new Date("2026-11-29T12:00:00Z") };
+    const base = { de: "avisos@devnico.cl", para: "duenio@gmail.com", id: "abc@devnico.cl", fecha: new Date("2026-11-29T12:00:00Z") };
     const decodificar = (asunto: string) => asunto.split(/\r\n /).map((p) => Buffer.from(p.replace(/^=\?UTF-8\?B\?|\?=$/g, ""), "base64").toString("utf8")).join("");
 
     test("cabeceras, asunto y cuerpo en UTF-8 que vuelven intactos", () => {
-        const asunto = "Ñandú Pérez 🌵 te escribió desde nicoholas.dev con un asunto bastante largo para partirlo";
+        const asunto = "Ñandú Pérez 🌵 te escribió desde devnico.cl con un asunto bastante largo para partirlo";
         const texto = "Línea uno con tildes: áéíóú\nLínea dos ☕\n".repeat(20);
         const raw = armarCorreo({ ...base, responderA: "ana@ejemplo.cl", asunto, texto });
         const [cabeza, cuerpo] = raw.split("\r\n\r\n");
-        expect(cabeza).toContain("From: Formulario nicoholas.dev <avisos@nicoholas.dev>");
+        expect(cabeza).toContain("From: Formulario devnico.cl <avisos@devnico.cl>");
         expect(cabeza).toContain("To: duenio@gmail.com");
         expect(cabeza).toContain("Reply-To: ana@ejemplo.cl");
-        expect(cabeza).toContain("Message-ID: <abc@nicoholas.dev>");
+        expect(cabeza).toContain("Message-ID: <abc@devnico.cl>");
         expect(cabeza).toContain("Content-Type: text/plain; charset=utf-8");
         expect(cabeza).toContain("Content-Transfer-Encoding: base64");
         expect(decodificar(cabeza.match(/^Subject: ([\s\S]*?)(?=\r\n\S)/m)![1]!)).toBe(asunto);

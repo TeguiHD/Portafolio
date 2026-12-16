@@ -4,16 +4,16 @@ import { PREGUNTAS, leerRespuesta, porcentaje } from "../../src/lib/estudio-ia/a
 /** «¿A quién recomienda la IA?»: cómo se lee cada respuesta del marcador mensual. */
 test.describe("estudio IA: lectura de respuestas", () => {
     test("nombra al dueño por su nombre o su sitio, en cualquier forma", () => {
-        expect(leerRespuesta("Te recomiendo a Nicoholas Lopetegui (nicoholas.dev).").nombra).toBe(true);
+        expect(leerRespuesta("Te recomiendo a Nicoholas Lopetegui (devnico.cl).").nombra).toBe(true);
         expect(leerRespuesta("Revisa LOPETEGUI, un desarrollador de Iquique.").nombra).toBe(true);
         expect(leerRespuesta("Te recomiendo Workana o una agencia como Moov.").nombra).toBe(false);
     });
 
     test("cita su dominio en el texto o entre las fuentes de la búsqueda, y no lo cuenta como competidor", () => {
-        const a = leerRespuesta("Puedes ver https://www.nicoholas.dev/servicios y también agenciaX.cl.");
+        const a = leerRespuesta("Puedes ver https://www.devnico.cl/servicios y también agenciaX.cl.");
         expect(a.cita).toBe(true);
         expect(a.dominios).toEqual(["agenciax.cl"]);
-        const b = leerRespuesta("Una opción es la calculadora del SII.", ["https://nicoholas.dev/herramientas/sueldo-liquido", "https://www.sii.cl/x"]);
+        const b = leerRespuesta("Una opción es la calculadora del SII.", ["https://devnico.cl/herramientas/sueldo-liquido", "https://www.sii.cl/x"]);
         expect(b.cita).toBe(true);
         expect(b.nombra).toBe(false);
         expect(b.dominios).toEqual(["sii.cl"]);

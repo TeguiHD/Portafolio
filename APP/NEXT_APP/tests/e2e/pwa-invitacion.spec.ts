@@ -25,7 +25,7 @@ async function entrar(page: Page, { conEvento = true } = {}) {
 }
 
 const bajar = (page: Page) => page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, innerHeight * 1.5); });
-const invitacion = (page: Page) => page.getByRole("region", { name: /^(Instala|Agrega) nicoholas\.dev/ });
+const invitacion = (page: Page) => page.getByRole("region", { name: /^(Instala|Agrega) devnico\.cl/ });
 
 test("no aparece al cargar: recién cuando el visitante baja por la página", async ({ browser }) => {
     const page = await celular(browser);
@@ -34,7 +34,7 @@ test("no aparece al cargar: recién cuando el visitante baja por la página", as
     await expect(invitacion(page)).toHaveCount(0);
     await bajar(page);
     await expect(invitacion(page)).toBeVisible();
-    await expect(invitacion(page)).toContainText("Instala nicoholas.dev");
+    await expect(invitacion(page)).toContainText("Instala devnico.cl");
     // Aparece mientras la persona lee: no le quita el foco (un <dialog> lo movería a su primer botón).
     expect(await page.evaluate(() => document.activeElement?.closest(".invitar") ?? null)).toBeNull();
 });

@@ -58,7 +58,7 @@ export default function ForbiddenPage() {
 
             {/* Footer */}
             <p className="absolute bottom-6 text-xs text-neutral-600">
-                Error 403 • nicoholas.dev
+                Error 403 • devnico.cl
             </p>
         </div>
     );

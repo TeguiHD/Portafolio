@@ -30,7 +30,7 @@ export function armarCorreo({ de, para, responderA, asunto, texto, id, fecha }) 
     const responder = typeof responderA === "string" && !SALTO.test(responderA) && responderA.length <= 254 && CORREO.test(responderA) ? responderA : null;
     const cuerpo = base64(texto.replace(/\r\n/g, "\n")).match(/.{1,76}/g) ?? [""];
     return [
-        `From: Formulario nicoholas.dev <${de}>`,
+        `From: Formulario devnico.cl <${de}>`,
         `To: ${para}`,
         ...(responder ? [`Reply-To: ${responder}`] : []),
         `Subject: ${codificarAsunto(asunto)}`,

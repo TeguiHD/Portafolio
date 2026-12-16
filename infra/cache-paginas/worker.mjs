@@ -1,4 +1,4 @@
-// Caché de las páginas públicas de nicoholas.dev en el borde de Cloudflare.
+// Caché de las páginas públicas de devnico.cl en el borde de Cloudflare.
 //
 // El HTML del sitio es igual para todos los visitantes salvo el nonce de la CSP, que el origen crea en cada
 // petición. Este Worker guarda una copia por ruta y, en cada visita, cambia ese nonce por uno nuevo en el cuerpo
@@ -11,7 +11,7 @@
 // Vigencia: hasta FRESCO_S se entrega sin consultar; después se entrega y se renueva por detrás; pasada la
 // vigencia máxima se pide de nuevo. Tras un despliegue una ruta puede mostrar la versión anterior una vez por
 // centro de datos: por eso la VM conserva los paquetes de las versiones anteriores (ver desplegar.sh).
-// Para ver una página sin pasar por la copia basta agregarle un parámetro: https://nicoholas.dev/?ahora
+// Para ver una página sin pasar por la copia basta agregarle un parámetro: https://devnico.cl/?ahora
 //
 // El plan gratis da 10 ms de CPU por petición. Por eso al renovar no se lee el cuerpo (va directo del origen a la
 // caché) y al entregar se trabaja sobre los bytes.
@@ -31,7 +31,7 @@ const NO_GUARDAR = new Set(['content-encoding', 'content-length', 'transfer-enco
     'cache-control', 'vary', 'expires', 'pragma', 'etag', 'last-modified', 'cf-ray', 'cf-cache-status'])
 // Las agrega la caché de Cloudflare al devolver la copia; el origen no las manda.
 const NO_ENTREGAR = new Set(['age', 'accept-ranges', 'last-modified', 'etag', 'expires', 'cache-control', 'cf-cache-status'])
-const AGENTE = 'Mozilla/5.0 (compatible; cache-paginas; +https://nicoholas.dev)'
+const AGENTE = 'Mozilla/5.0 (compatible; cache-paginas; +https://devnico.cl)'
 const PRUEBA = 'x-cache-paginas-prueba'
 
 export default {

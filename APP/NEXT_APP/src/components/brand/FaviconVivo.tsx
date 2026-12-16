@@ -29,7 +29,7 @@ const TINTES: Record<string, string> = {
 };
 
 const PALETA = ["#5eead4"];
-const TITULO_AUSENTE = "Aquí te espero · nicoholas.dev";
+const TITULO_AUSENTE = "Aquí te espero · devnico.cl";
 /** Dos pasos de color por segundo; quieto no escribe nada. */
 const PASO_MS = 500;
 const RADIO = 2.8;

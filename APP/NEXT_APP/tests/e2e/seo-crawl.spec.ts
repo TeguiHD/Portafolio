@@ -5,7 +5,7 @@ import { CATEGORIAS } from "../../src/lib/indice/calculos";
 
 const EDICION = JSON.parse(readFileSync(new URL("../../src/data/indice/2026-12.json", import.meta.url), "utf8")) as { sitios: unknown[] };
 
-const SITE_URL = "https://nicoholas.dev";
+const SITE_URL = "https://devnico.cl";
 
 // Páginas no derivadas del registro que src/app/sitemap.ts añade a mano:
 // home, hub de herramientas, blog y sobre-mi (core) + privacidad y términos
