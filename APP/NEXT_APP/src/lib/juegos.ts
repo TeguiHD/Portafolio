@@ -4,6 +4,15 @@
  */
 export const ORIGEN_JUEGOS = "https://juegos.devnico.cl";
 
+/**
+ * El iframe de un juego, en el modo escritorio y en /juegos/<slug>: corre sus scripts y guarda sus partidas en su propio
+ * origen, puede bloquear el puntero y abrir sus enlaces (créditos, código fuente) en una pestaña, y nada más: ni
+ * formularios, ni navegar la página que lo contiene, ni descargas.
+ */
+export const SANDBOX_JUEGO = "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox";
+/** Lo que la página le delega (la Permissions-Policy de esas páginas lo permite, ver src/proxy.ts). */
+export const PERMISOS_JUEGO = "fullscreen; gamepad; autoplay";
+
 export interface Juego {
     slug: "openttd" | "freedoom";
     nombre: string;
@@ -48,7 +57,7 @@ export const JUEGOS: Juego[] = [
     {
         slug: "freedoom",
         nombre: "Freedoom",
-        resumen: "Shooter clásico en primera persona, libre y en español.",
+        resumen: "Recorre bases tomadas por monstruos con un arsenal clásico y sal con vida.",
         descripcion: "Freedoom es un shooter en primera persona de contenido completamente libre: niveles, gráficos, música "
             + "y sonidos hechos por su comunidad. Trae dos fases, una de cuatro episodios y otra de 32 niveles seguidos, y "
             + "aquí corre sobre el motor Chocolate Doom, traducido al español, con teclado y mouse, controles táctiles o mando.",
