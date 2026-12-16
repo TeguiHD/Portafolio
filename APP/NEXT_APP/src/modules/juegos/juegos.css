@@ -25,7 +25,7 @@
 .jg-jugar .boton { font-size: 17px; padding: 15px 24px; }
 .jg-peso { font-weight: 500; opacity: .78; }
 .jg-nota { margin: 14px 0 0; max-width: 72ch; color: var(--mut); font-size: 15px; line-height: 1.55; }
-.jg-nota a, .jg-texto a, .jg-puntos a { color: var(--txt); text-decoration-color: var(--acento); text-underline-offset: .22em; }
+.jg-nota a, .jg-texto a, .jg-puntos a { color: var(--txt); text-decoration: underline var(--acento); text-underline-offset: .22em; }
 .jg-nota a:focus-visible, .jg-texto a:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 2px; }
 
 /* Texto corrido: líneas cortas. */
