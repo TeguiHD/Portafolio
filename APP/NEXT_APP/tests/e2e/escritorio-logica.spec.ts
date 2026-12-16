@@ -132,10 +132,11 @@ test.describe("escritorio: lógica", () => {
         });
         const escritorio = buscarNodo(raiz, "escritorio");
         // Sueldo líquido no viene en estos datos: lo que no existe no aparece.
-        expect(escritorio?.hijos?.map((h) => h.nombre)).toEqual(["Proyectos", "Servicios", "Herramientas", "Documentos", "Juegos", "Sobre mí", "Correo", "Noticias", "Índice de la Web Chilena", "Generador de QR"]);
+        expect(escritorio?.hijos?.map((h) => h.nombre)).toEqual(["Proyectos", "Servicios", "Herramientas", "Documentos", "Juegos", "Sobre mí", "Correo", "Noticias", "Índice de la Web Chilena", "Generador de QR", "OpenTTD", "Freedoom"]);
         expect(escritorio?.hijos?.[0]).toMatchObject({ tipo: "carpeta", ir: "proyectos" });
         expect(escritorio?.hijos?.find((h) => h.nombre === "Correo")?.abrir).toEqual({ app: "correo" });
         expect(escritorio?.hijos?.find((h) => h.nombre === "Generador de QR")).toMatchObject({ abrir: { app: "herramientas/qr" }, acceso: true });
+        expect(escritorio?.hijos?.find((h) => h.nombre === "Freedoom")).toMatchObject({ abrir: { app: "juegos/freedoom" }, acceso: true, clase: "Acceso directo" });
         // Buscar desde Inicio no muestra dos veces lo de las carpetas que también están en el escritorio.
         expect(aplanar(raiz).filter((n) => n.nombre === "FloresDyD")).toHaveLength(1);
     });

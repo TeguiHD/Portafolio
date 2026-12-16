@@ -42,6 +42,19 @@ test.describe("juegos en el modo escritorio", () => {
         await expect(ventanaDe(page, "juegos").getByRole("listbox", { name: "Juegos" }).getByRole("option")).toHaveText(["OpenTTD", "Freedoom"]);
     });
 
+    test("los dos juegos también son accesos directos del escritorio", async ({ page }) => {
+        await sinDescargarJuegos(page);
+        await entrar(page);
+        await page.getByRole("listbox", { name: "Íconos del escritorio" }).getByRole("option", { name: "Freedoom" }).dblclick();
+        await expect(ventanaDe(page, "juegos/freedoom").locator("iframe")).toHaveAttribute("src", `${ORIGEN}/freedoom/`);
+    });
+
+    test("la primera vez, el inicio recomienda Freedoom", async ({ page }) => {
+        await entrar(page);
+        await barra(page).getByRole("button", { name: "Inicio", exact: true }).click();
+        await expect(page.getByRole("dialog", { name: "Inicio" }).locator(".es-recomendado .es-fila b")).toContainText(["Freedoom"]);
+    });
+
     test("/escritorio deja enmarcar los juegos y les delega pantalla completa, mando y sonido", async ({ request }) => {
         const r = await request.get("/escritorio");
         expect(r.headers()["content-security-policy"]).toContain(`frame-src 'self' ${ORIGEN}`);
