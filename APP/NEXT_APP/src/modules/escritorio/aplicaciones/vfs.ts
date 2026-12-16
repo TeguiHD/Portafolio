@@ -1,3 +1,4 @@
+import { JUEGOS } from "@/lib/juegos";
 import { ACCESOS, APPS, appHerramienta, EN_ESCRITORIO, FAMILIAS, type App } from "../apps";
 import type { IconoApp } from "../iconos/Icono";
 import type { Args, HerramientaEscritorio, ProyectoEscritorio, ServicioEscritorio } from "../tipos";
@@ -103,7 +104,11 @@ export function arbol({ herramientas, proyectos, servicios }: DatosArbol): Nodo 
         ruta: "documentos", nombre: "Documentos", tipo: "carpeta", icono: "carpeta-documentos", clase: "Carpeta",
         hijos: DOCUMENTOS.map((d) => ({ ruta: `documentos/${d.app}`, nombre: d.nombre, tipo: "pagina" as const, icono: d.icono, clase: d.clase, abrir: { app: d.app } })),
     };
-    return { ruta: "", nombre: "Inicio", tipo: "carpeta", icono: "explorador", clase: "Carpeta", hijos: [escritorioNodo(herramientas), proyectosNodo, serviciosNodo, herramientasNodo, documentosNodo] };
+    const juegosNodo: Nodo = {
+        ruta: "juegos", nombre: "Juegos", tipo: "carpeta", icono: "carpeta-juegos", clase: "Carpeta",
+        hijos: JUEGOS.map((j) => ({ ruta: `juegos/${j.slug}`, nombre: j.nombre, tipo: "app" as const, icono: j.slug, clase: "Juego", descripcion: j.resumen, abrir: { app: `juegos/${j.slug}` } })),
+    };
+    return { ruta: "", nombre: "Inicio", tipo: "carpeta", icono: "explorador", clase: "Carpeta", hijos: [escritorioNodo(herramientas), proyectosNodo, serviciosNodo, herramientasNodo, juegosNodo, documentosNodo] };
 }
 
 export function buscarNodo(raiz: Nodo, ruta: string): Nodo | null {

@@ -102,7 +102,7 @@ test.describe("escritorio: lógica", () => {
             proyectos: [{ id: "floresdyd", titulo: "FloresDyD", tipo: "Tienda en línea", texto: "Una tienda", imagen: "/a.webp", imagenAlt: "Portada", cta: "Visitar tienda", href: "https://floresdyd.cl", externo: true, direccion: "floresdyd.cl", vistas: [{ nombre: "Portada", escritorio: "/p.jpg", celular: "/pc.jpg" }, { nombre: "Catálogo", escritorio: "/c.jpg", celular: "/cc.jpg" }] }],
             servicios: [{ slug: "tienda-online", nombre: "Tiendas en línea a medida", resumen: "Para vender" }],
         });
-        expect(raiz.hijos?.map((h) => h.nombre)).toEqual(["Escritorio", "Proyectos", "Servicios", "Herramientas", "Documentos"]);
+        expect(raiz.hijos?.map((h) => h.nombre)).toEqual(["Escritorio", "Proyectos", "Servicios", "Herramientas", "Juegos", "Documentos"]);
         const flores = buscarNodo(raiz, "proyectos/floresdyd");
         expect(flores?.tipo).toBe("carpeta");
         const imagenes = flores?.hijos?.filter((h) => h.tipo === "imagen") ?? [];
@@ -128,7 +128,7 @@ test.describe("escritorio: lógica", () => {
         });
         const escritorio = buscarNodo(raiz, "escritorio");
         // Sueldo líquido no viene en estos datos: lo que no existe no aparece.
-        expect(escritorio?.hijos?.map((h) => h.nombre)).toEqual(["Proyectos", "Servicios", "Herramientas", "Documentos", "Sobre mí", "Correo", "Noticias", "Índice de la Web Chilena", "Generador de QR"]);
+        expect(escritorio?.hijos?.map((h) => h.nombre)).toEqual(["Proyectos", "Servicios", "Herramientas", "Documentos", "Juegos", "Sobre mí", "Correo", "Noticias", "Índice de la Web Chilena", "Generador de QR"]);
         expect(escritorio?.hijos?.[0]).toMatchObject({ tipo: "carpeta", ir: "proyectos" });
         expect(escritorio?.hijos?.find((h) => h.nombre === "Correo")?.abrir).toEqual({ app: "correo" });
         expect(escritorio?.hijos?.find((h) => h.nombre === "Generador de QR")).toMatchObject({ abrir: { app: "herramientas/qr" }, acceso: true });
