@@ -48,7 +48,7 @@ export function InvitacionInstalar() {
         <section ref={caja} className="invitar" popover="manual" aria-labelledby={`${id}t`} aria-describedby={`${id}d`}>
             <img src="/icon-192.png?v=5" alt="" width={36} height={36} />
             <p className="invitar-texto">
-                <strong id={`${id}t`}>{ios ? "Agrega nicoholas.dev a tu inicio" : "Instala nicoholas.dev"}</strong>
+                <strong id={`${id}t`}>{ios ? "Agrega devnico.cl a tu inicio" : "Instala devnico.cl"}</strong>
                 <span id={`${id}d`}>{ios ? "Toca Compartir y luego «Agregar a inicio»." : "Ábrela desde tu inicio, como una app."}</span>
             </p>
             <div className="invitar-botones">

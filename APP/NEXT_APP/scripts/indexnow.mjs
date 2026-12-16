@@ -8,7 +8,7 @@ import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
-const SITIO = process.env.SITIO ?? "https://nicoholas.dev";
+const SITIO = process.env.SITIO ?? "https://devnico.cl";
 const publico = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
 const clave = readdirSync(publico).map((f) => f.match(/^([0-9a-f]{32})\.txt$/)?.[1]).find(Boolean);
 if (!clave) throw new Error("falta public/<clave>.txt");

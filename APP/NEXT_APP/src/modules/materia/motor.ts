@@ -43,7 +43,7 @@ const CON_ANCLA: Forma[] = ["figuras", "texto", "imagen", "anillo", "firma"];
 const QUIETAS: FormaActiva[] = ["figuras", "texto", "imagen", "firma", "marco"];
 /** Un toque que se mueve menos que esto es un toque, no un deslizamiento (px). */
 const TOQUE = 12;
-const TEXTO_FIRMA = "nicoholas.dev";
+const TEXTO_FIRMA = "devnico.cl";
 
 interface Caja { x: number; y: number; w: number; h: number }
 

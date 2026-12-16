@@ -3,7 +3,7 @@ import { PaginaLegal } from "@/modules/legal/PaginaLegal";
 
 export const metadata = {
     title: { absolute: "Términos y Condiciones | Nicoholas Lopetegui" },
-    description: "Condiciones de uso de nicoholas.dev y sus herramientas gratuitas: cómo usarlas, la verificación de sus resultados y los límites de responsabilidad.",
+    description: "Condiciones de uso de devnico.cl y sus herramientas gratuitas: cómo usarlas, la verificación de sus resultados y los límites de responsabilidad.",
     alternates: { canonical: "/terminos" },
 };
 
@@ -34,6 +34,6 @@ export default function TermsPage() {
             { id: "modificaciones", titulo: "Modificaciones", contenido: (
                 <p>Me reservo el derecho de modificar o reemplazar estos términos en cualquier momento. Los cambios sustanciales serán efectivos inmediatamente después de su publicación en esta página. Es tu responsabilidad revisar estos términos periódicamente.</p>
             ) },
-        ]} cierre={<p>¿Dudas sobre estos términos? <EnlaceCorreo usuario="contacto" dominio="nicoholas.dev">Escríbeme</EnlaceCorreo>.</p>} />
+        ]} cierre={<p>¿Dudas sobre estos términos? <EnlaceCorreo usuario="contacto" dominio="devnico.cl">Escríbeme</EnlaceCorreo>.</p>} />
     );
 }

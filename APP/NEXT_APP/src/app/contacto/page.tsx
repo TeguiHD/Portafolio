@@ -8,7 +8,7 @@ import { Contacto } from "@/modules/landing/viva/Contacto";
  */
 export const metadata: Metadata = {
     title: "Contacto",
-    description: "Escríbeme por el formulario o a contacto@nicoholas.dev para conversar sobre tu proyecto: sitios, sistemas a medida y herramientas web desde Chile.",
+    description: "Escríbeme por el formulario o a contacto@devnico.cl para conversar sobre tu proyecto: sitios, sistemas a medida y herramientas web desde Chile.",
     alternates: { canonical: "/contacto" },
 };
 

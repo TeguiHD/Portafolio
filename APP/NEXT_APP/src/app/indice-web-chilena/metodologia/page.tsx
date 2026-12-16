@@ -15,7 +15,7 @@ import "@/modules/servicios/servicios.css";
 import "@/modules/indice/indice.css";
 
 export const metadata: Metadata = {
-    title: { absolute: "Metodología del Índice de la Web Chilena | nicoholas.dev" },
+    title: { absolute: "Metodología del Índice de la Web Chilena | devnico.cl" },
     description: "Cómo se mide el Índice de la Web Chilena: qué sitios entran, las siete dimensiones y sus fuentes, la prueba con Claude, sus límites y cómo citar o descargar los datos.",
     alternates: { canonical: `${RUTA}/metodologia` },
 };
@@ -27,7 +27,7 @@ const PREGUNTAS = [
     { question: "¿Por qué solo la portada?", answer: "Es la página que más se visita y la que todos los sitios tienen. Un sitio puede tener la portada bien y el resto mal, o al revés: el índice mide la puerta de entrada, no el sitio completo." },
     { question: "Mi institución arregló su sitio, ¿cuándo se actualiza?", answer: "En la próxima edición, que se mide igual para todos. Mientras tanto, con «Revisa tu sitio» puedes ver al tiro los doce controles con la misma revisión que usa el índice." },
     { question: "¿La prueba con IA vale para ChatGPT o Gemini?", answer: "No. Se le preguntó solo a Claude, porque es el asistente con el que hay acceso por API para hacer las mismas preguntas a todas las instituciones. Otras IA pueden responder distinto; se sumarán en otra edición." },
-    { question: "¿Encontraste un error en los datos?", answer: "Escríbeme a contacto@nicoholas.dev con el nombre de la institución y lo que viste. Si la dirección del sitio está mal o el resultado no corresponde, se corrige y se deja anotado." },
+    { question: "¿Encontraste un error en los datos?", answer: "Escríbeme a contacto@devnico.cl con el nombre de la institución y lo que viste. Si la dirección del sitio está mal o el resultado no corresponde, se corrige y se deja anotado." },
 ];
 
 export default function Metodologia() {

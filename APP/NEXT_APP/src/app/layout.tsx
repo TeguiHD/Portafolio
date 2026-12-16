@@ -10,7 +10,7 @@ import { PWARegister } from "@/components/pwa/PWAComponents";
 import { AvisoVersion } from "@/components/pwa/AvisoVersion";
 import { TOOL_SEO_SLUGS } from "@/lib/seo/tools-content";
 
-const BASE_URL = "https://nicoholas.dev";
+const BASE_URL = "https://devnico.cl";
 
 // Fuentes autoalojadas por Next (sin peticiones a Google en tiempo de ejecución,
 // respaldo con métricas ajustadas para evitar saltos de maquetación).
@@ -73,7 +73,7 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true },
   },
   manifest: "/manifest.json",
-  appleWebApp: { capable: true, title: "nicoholas.dev", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "devnico.cl", statusBarStyle: "black-translucent" },
   icons: {
     icon: [
       { url: "/icon.svg?v=5", type: "image/svg+xml" },

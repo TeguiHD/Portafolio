@@ -1,6 +1,6 @@
-# nicoholas.dev
+# devnico.cl
 
-The source of [nicoholas.dev](https://nicoholas.dev), the site of Nicoholas Lopetegui, a full-stack developer in Chile. One Next.js app holds the public site, 33 free browser tools, an open dataset on the health of Chilean public websites, and the private platform behind it (admin, client portal, quotes, finances).
+The source of [devnico.cl](https://devnico.cl), the site of Nicoholas Lopetegui, a full-stack developer in Chile. One Next.js app holds the public site, 33 free browser tools, an open dataset on the health of Chilean public websites, and the private platform behind it (admin, client portal, quotes, finances).
 
 [Español](README.es.md)
 
@@ -8,15 +8,15 @@ The source of [nicoholas.dev](https://nicoholas.dev), the site of Nicoholas Lope
 [![Playwright](https://img.shields.io/badge/Playwright-864%20tests-2ead33?logo=playwright&logoColor=white)](APP/NEXT_APP/tests/e2e)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-![The nicoholas.dev home page](docs/readme/portada.png)
+![The devnico.cl home page](docs/readme/portada.png)
 
 ## What's in it
 
-**[Tools](https://nicoholas.dev/herramientas).** 33 tools in Spanish that need no account, and 30 of them run entirely in the browser. They range from a QR generator and JSON, JWT and Base64 utilities to Chilean payroll and tax calculators: net salary from gross with pension, health and income tax; freelance invoices (*boletas de honorarios*); VAT; UF and UTM indexed units; and RUT (Chile's national ID) validation. The Chilean calculators can be embedded in other sites.
+**[Tools](https://devnico.cl/herramientas).** 33 tools in Spanish that need no account, and 30 of them run entirely in the browser. They range from a QR generator and JSON, JWT and Base64 utilities to Chilean payroll and tax calculators: net salary from gross with pension, health and income tax; freelance invoices (*boletas de honorarios*); VAT; UF and UTM indexed units; and RUT (Chile's national ID) validation. The Chilean calculators can be embedded in other sites.
 
-**[Chilean Web Index](https://nicoholas.dev/indice-web-chilena).** The websites of 809 public institutions and universities in Chile (municipalities, ministries, hospitals, public services, regional governments), measured one by one on seven dimensions: speed, search, AI readiness, security, email, privacy and directories. The data is open under CC BY 4.0 and the [methodology](https://nicoholas.dev/indice-web-chilena/metodologia) is public.
+**[Chilean Web Index](https://devnico.cl/indice-web-chilena).** The websites of 809 public institutions and universities in Chile (municipalities, ministries, hospitals, public services, regional governments), measured one by one on seven dimensions: speed, search, AI readiness, security, email, privacy and directories. The data is open under CC BY 4.0 and the [methodology](https://devnico.cl/indice-web-chilena/metodologia) is public.
 
-**Desktop mode.** [/escritorio](https://nicoholas.dev/escritorio) turns the site into a small operating system, where the tools open as windowed apps.
+**Desktop mode.** [/escritorio](https://devnico.cl/escritorio) turns the site into a small operating system, where the tools open as windowed apps.
 
 **The private side.** An admin with finances, a sales pipeline, quotes with shareable links and e-signatures, a CV builder, a client portal, push notifications and a security console.
 
@@ -85,4 +85,4 @@ pnpm test:e2e               # against the running server
 
 ## Contact
 
-[contacto@nicoholas.dev](mailto:contacto@nicoholas.dev) or [LinkedIn](https://www.linkedin.com/in/nicoholas-lopetegui/).
+[contacto@devnico.cl](mailto:contacto@devnico.cl) or [LinkedIn](https://www.linkedin.com/in/nicoholas-lopetegui/).

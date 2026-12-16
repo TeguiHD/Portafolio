@@ -1,7 +1,7 @@
 {
     "id": "/blog",
-    "name": "nicoholas.dev",
-    "short_name": "nicoholas",
+    "name": "devnico.cl",
+    "short_name": "devnico",
     "description": "Proyectos, herramientas y un blog de seguridad, IA y desarrollo.",
     "start_url": "/",
     "scope": "/",
@@ -89,7 +89,7 @@
         {
             "name": "Inicio",
             "short_name": "Inicio",
-            "description": "La portada de nicoholas.dev",
+            "description": "La portada de devnico.cl",
             "url": "/",
             "icons": [{ "src": "/atajos/inicio-96.png", "sizes": "96x96", "type": "image/png" }]
         }

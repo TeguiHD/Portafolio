@@ -82,7 +82,7 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
     return (
         <div className="ad panel">
             <aside className="ad-riel" aria-label="Secciones del panel">
-                <Link className="ad-marca" href="/admin"><span>nicoholas<b>.</b>dev</span><small>panel</small></Link>
+                <Link className="ad-marca" href="/admin"><span>devnico<b>.</b>cl</span><small>panel</small></Link>
                 <nav className="ad-nav" aria-label="Secciones">{lista()}</nav>
                 <Yo user={user} bloqueado={bloqueado} />
             </aside>

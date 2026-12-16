@@ -109,7 +109,7 @@ test.describe("en el sitio", () => {
         await page.goto("/sobre-mi");
         await expect(page.locator("footer").getByRole("link", { name: "Cómo se hizo" })).toHaveAttribute("href", "/como-se-hizo");
         await expect(page.locator("main").getByRole("link", { name: "cómo se hizo cada parte" })).toHaveAttribute("href", "/como-se-hizo");
-        expect(await (await request.get("/sitemap.xml")).text()).toContain("https://nicoholas.dev/como-se-hizo</loc>");
-        expect(await (await request.get("/llms.txt")).text()).toContain("https://nicoholas.dev/como-se-hizo");
+        expect(await (await request.get("/sitemap.xml")).text()).toContain("https://devnico.cl/como-se-hizo</loc>");
+        expect(await (await request.get("/llms.txt")).text()).toContain("https://devnico.cl/como-se-hizo");
     });
 });

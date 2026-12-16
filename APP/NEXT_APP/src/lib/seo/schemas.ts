@@ -57,7 +57,7 @@ export function personSchema(): JsonLdObject {
             name: "Ingeniero en Informática",
         },
         // Datos públicos del propio sitio: el correo de contacto y el país (no se declara ciudad: no está publicada).
-        email: "mailto:contacto@nicoholas.dev",
+        email: "mailto:contacto@devnico.cl",
         address: { "@type": "PostalAddress", addressCountry: "CL" },
         sameAs: SAME_AS,
         knowsAbout: [
@@ -101,7 +101,7 @@ export function professionalServiceSchema(): JsonLdObject {
         description:
             "Desarrollo web a medida: tiendas en línea, sistemas internos e intranets, herramientas web y automatizaciones.",
         provider: { "@id": `${SITE_URL}/#person` },
-        email: "mailto:contacto@nicoholas.dev",
+        email: "mailto:contacto@devnico.cl",
         address: { "@type": "PostalAddress", addressCountry: "CL" },
         areaServed: { "@type": "Country", name: "Chile" },
         availableLanguage: "es",

@@ -8,7 +8,7 @@ import { copiarTexto } from "@/lib/tools/copiar";
 import { BOTON, BOTON_ICONO, BOTON_SEC, CAMPO, FOCO } from "@/modules/quotations/estilos";
 
 /**
- * Contraseña del portal de clientes (nicoholas.dev/cotizacion). El usuario es el slug del cliente.
+ * Contraseña del portal de clientes (devnico.cl/cotizacion). El usuario es el slug del cliente.
  * Cambiarla cierra todas las sesiones abiertas del cliente y deja de valer la anterior.
  */
 export default function ClientSecurityManager({ clientId, clientName, clientSlug }: { clientId: string; clientName: string; clientSlug: string }) {
@@ -40,7 +40,7 @@ export default function ClientSecurityManager({ clientId, clientName, clientSlug
         setLoading(false);
         if (res.success) {
             const copiada = await copiar(
-                `Portal de clientes: https://nicoholas.dev/cotizacion\nUsuario: ${clientSlug}\nContraseña: ${newCode.trim()}`,
+                `Portal de clientes: https://devnico.cl/cotizacion\nUsuario: ${clientSlug}\nContraseña: ${newCode.trim()}`,
                 "Contraseña cambiada y copiada para enviarla al cliente"
             );
             if (copiada) {

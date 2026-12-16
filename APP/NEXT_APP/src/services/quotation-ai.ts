@@ -126,7 +126,7 @@ Genera una cotización profesional para este proyecto.`;
             headers: {
                 "Content-Type": "application/json",
                 "Authorization": `Bearer ${apiKey}`,
-                "HTTP-Referer": "https://nicoholas.dev",
+                "HTTP-Referer": "https://devnico.cl",
                 "X-Title": "Quotation Generator",
             },
             body: JSON.stringify({

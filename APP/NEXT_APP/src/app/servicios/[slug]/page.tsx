@@ -182,7 +182,7 @@ export default async function PaginaServicio({ params }: Props) {
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Cuéntame qué necesitas y te llega una propuesta escrita, con el alcance, el monto y los plazos.</p>
                         <div className="sm-redes" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <a className="boton lleno" href="/#contacto">Escribirme</a>
-                            <a className="enlace-ir" href="mailto:contacto@nicoholas.dev">contacto@nicoholas.dev</a>
+                            <a className="enlace-ir" href="mailto:contacto@devnico.cl">contacto@devnico.cl</a>
                         </div>
                     </Vista>
                 </section>

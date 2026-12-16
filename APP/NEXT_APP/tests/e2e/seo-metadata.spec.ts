@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const SITE_URL = "https://nicoholas.dev";
+const SITE_URL = "https://devnico.cl";
 
 const SAMPLE_TOOLS = ["qr", "claves", "base64", "json", "subredes"];
 

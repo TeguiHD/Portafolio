@@ -11,8 +11,8 @@ set -euo pipefail
 MODO=${1:?uso: publicar.sh activo|prueba|apagado|quitar}
 AQUI=$(cd "$(dirname "$0")" && pwd)
 CF="$HOME/.config/cloudflare"; PF="$HOME/.config/portafolio"
-T=$(cat "$CF/token"); A=$(cat "$CF/account_id"); Z=$(cat "$CF/zone_nicoholas")
-NOMBRE=cache-paginas; DOMINIO=nicoholas.dev
+T=$(cat "$CF/token"); A=$(cat "$CF/account_id"); Z=$(cat "$CF/zone_devnico_cl")
+NOMBRE=cache-paginas; DOMINIO=devnico.cl
 API=https://api.cloudflare.com/client/v4
 RUTAS=(/ '/blog*' '/herramientas*' '/servicios*' '/indice-web-chilena*' '/escritorio*' /sobre-mi /contacto /terminos /privacidad /como-se-hizo)
 cf() { curl -sf -H "Authorization: Bearer $T" "$@"; }

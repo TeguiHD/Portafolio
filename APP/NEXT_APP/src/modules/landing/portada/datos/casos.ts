@@ -61,7 +61,7 @@ export const casos = [
     fondo: "linear-gradient(135deg,#1e1b4b,#0f172a)",
     corto: "Herramientas",
     tipo: "Producto propio",
-    direccion: "nicoholas.dev/herramientas",
+    direccion: "devnico.cl/herramientas",
     esquema: false,
     // Capturas del diseño de noviembre de 2026 (catálogo con destacadas). Nombres nuevos para que ningún caché sirva las anteriores.
     vistas: [{ nombre: "Catálogo", escritorio: "/images/projects/viva/py-herramientas-catalogo-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-catalogo-celular.jpg" }, { nombre: "Código QR", escritorio: "/images/projects/viva/py-herramientas-qr-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-qr-celular.jpg" }, { nombre: "Contraseñas", escritorio: "/images/projects/viva/py-herramientas-claves-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-claves-celular.jpg" }],

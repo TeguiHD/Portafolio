@@ -63,7 +63,7 @@ export const hallazgos = /* @__PURE__ */ recordar((sitios: Sitio[]) => {
 });
 
 export function citaIndice(): string {
-    return `Lopetegui, N. (${EDICION.edicion.slice(0, 4)}). ${TITULO_INDICE}. nicoholas.dev. ${SITE_URL}${RUTA}`;
+    return `Lopetegui, N. (${EDICION.edicion.slice(0, 4)}). ${TITULO_INDICE}. devnico.cl. ${SITE_URL}${RUTA}`;
 }
 
 /** schema.org/Dataset: lo que Google Dataset Search y las IA leen para citar los datos. */

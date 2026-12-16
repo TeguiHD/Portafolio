@@ -95,7 +95,7 @@ const PROVIDERS: AiProviderConfig[] = [
         headers: (apiKey: string) => ({
             "Content-Type": "application/json",
             Authorization: `Bearer ${apiKey}`,
-            "HTTP-Referer": "https://nicoholas.dev",
+            "HTTP-Referer": "https://devnico.cl",
             "X-Title": "Jobs CV Adaptation",
         }),
     },

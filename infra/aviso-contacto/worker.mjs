@@ -2,11 +2,11 @@ import { EmailMessage } from "cloudflare:email";
 import { armarCorreo } from "./mime.mjs";
 
 /**
- * Aviso de contacto de nicoholas.dev: recibe {asunto, texto, responderA} de la app (con su clave) y lo envía por Email
+ * Aviso de contacto de devnico.cl: recibe {asunto, texto, responderA} de la app (con su clave) y lo envía por Email
  * Routing a la casilla verificada del dueño. El enlace `send_email` solo deja enviar a esa casilla, así que aunque la
  * clave se filtrara, nadie podría usar esto para mandar correo a terceros.
  *
- * Variables (las pone publicar.sh, ninguna vive en el repo): TOKEN (secreto), DE (remitente en nicoholas.dev), PARA
+ * Variables (las pone publicar.sh, ninguna vive en el repo): TOKEN (secreto), DE (remitente en devnico.cl), PARA
  * (la casilla verificada) y el enlace AVISO.
  */
 const LIMITES = { asunto: 200, texto: 8000, responderA: 254 };
@@ -35,7 +35,7 @@ export default {
         }
         let crudo;
         try {
-            crudo = armarCorreo({ de: env.DE, para: env.PARA, responderA, asunto, texto, id: `${crypto.randomUUID()}@nicoholas.dev`, fecha: new Date() });
+            crudo = armarCorreo({ de: env.DE, para: env.PARA, responderA, asunto, texto, id: `${crypto.randomUUID()}@devnico.cl`, fecha: new Date() });
         } catch {
             return new Response(null, { status: 400 });
         }

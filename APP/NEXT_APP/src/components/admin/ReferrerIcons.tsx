@@ -77,7 +77,7 @@ function extractDomain(url: string): string {
         const urlObj = new URL(url);
         const hostname = urlObj.hostname.toLowerCase();
         // Check if it's internal (localhost or same site)
-        if (hostname === "localhost" || hostname.includes("127.0.0.1") || hostname.includes("nicoholas.dev")) {
+        if (hostname === "localhost" || hostname.includes("127.0.0.1") || hostname.includes("devnico.cl")) {
             return "internal";
         }
         return hostname.replace(/^www\./, "");
@@ -133,7 +133,7 @@ export function getReferrerDisplayName(url: string): string {
         const hostname = urlObj.hostname.toLowerCase();
 
         // Internal navigation
-        if (hostname === "localhost" || hostname.includes("127.0.0.1") || hostname.includes("nicoholas.dev")) {
+        if (hostname === "localhost" || hostname.includes("127.0.0.1") || hostname.includes("devnico.cl")) {
             return getInternalDisplayName(url);
         }
 

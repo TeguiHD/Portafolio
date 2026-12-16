@@ -176,7 +176,7 @@ export function Configuracion({ seccion, vez = 0, prefs, alPrefs, tema, alTema, 
                     <>
                         <section className="cf-bloque cf-acerca" aria-label="Este escritorio">
                             <span className="es-marca es-marca-media" aria-hidden="true">n<i>.</i></span>
-                            <span><b>nicoholas.dev en modo escritorio</b><small>Versión 2, noviembre de 2026</small></span>
+                            <span><b>devnico.cl en modo escritorio</b><small>Versión 2, noviembre de 2026</small></span>
                         </section>
                         <section className="cf-bloque" aria-labelledby="cf-hecho">
                             <h4 id="cf-hecho">Con qué está hecho</h4>

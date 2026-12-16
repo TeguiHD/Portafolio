@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const SITE_URL = "https://nicoholas.dev";
+const SITE_URL = "https://devnico.cl";
 
 test.describe("Página de autor (E-A-T)", () => {
     test("/sobre-mi responde 200 con canonical propio", async ({ page }) => {

@@ -27,7 +27,7 @@ export function armarAviso(d: DatosAviso): Aviso {
         "Responde este correo para contestarle directamente.",
         `También está en tu panel: ${SITE_URL}/admin/contact`,
     ].join("\n");
-    return { asunto: `${quien} te escribió desde nicoholas.dev`, texto, responderA: d.correo };
+    return { asunto: `${quien} te escribió desde devnico.cl`, texto, responderA: d.correo };
 }
 
 interface OpcionesAviso { url: string | undefined; token: string | undefined; fetcher?: typeof fetch; tiempo?: number }

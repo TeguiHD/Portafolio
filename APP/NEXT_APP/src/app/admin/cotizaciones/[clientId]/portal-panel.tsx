@@ -75,7 +75,7 @@ export default function PortalPanel({ clientId, clientSlug, clientName, activo, 
     };
 
     const copiarDireccion = async () => {
-        if (await copiarTexto("https://nicoholas.dev/cotizacion")) toast.success("Dirección copiada");
+        if (await copiarTexto("https://devnico.cl/cotizacion")) toast.success("Dirección copiada");
         else toast.error("No se pudo copiar la dirección");
     };
 
@@ -107,9 +107,9 @@ export default function PortalPanel({ clientId, clientSlug, clientName, activo, 
             <div className="grid gap-x-6 border-y border-[var(--linea)] text-sm sm:grid-cols-2">
                 <div className="flex items-center justify-between gap-2 py-1">
                     <span className="text-[var(--mut)]">Dirección</span>
-                    <button type="button" onClick={copiarDireccion} aria-label="Copiar la dirección del portal: nicoholas.dev/cotizacion"
+                    <button type="button" onClick={copiarDireccion} aria-label="Copiar la dirección del portal: devnico.cl/cotizacion"
                         className={`inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-[var(--txt)] transition-colors duration-150 hover:text-[var(--acento)] md:min-h-10 ${FOCO}`}>
-                        nicoholas.dev/cotizacion <Copy size={12} aria-hidden="true" />
+                        devnico.cl/cotizacion <Copy size={12} aria-hidden="true" />
                     </button>
                 </div>
                 {canEdit && (

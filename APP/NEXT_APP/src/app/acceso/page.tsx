@@ -186,7 +186,7 @@ function Acceso() {
     const [paso, setPaso] = useState<"clave" | "factor">("clave");
     const alPedirFactor = useCallback((si: boolean) => setPaso(si ? "factor" : "clave"), []);
     return (
-        <PaginaAcceso palabra="panel" sello="nicoholas.dev"
+        <PaginaAcceso palabra="panel" sello="devnico.cl"
             titulo={paso === "factor" ? "Un paso más." : "Panel."}
             texto={<p>{paso === "factor" ? "Confirma con el segundo factor para terminar de entrar." : "Entrada al panel de administración."}</p>}>
             <Suspense fallback={null}>

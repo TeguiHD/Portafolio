@@ -106,7 +106,7 @@ async function sendDiscordAlert(alert: SecurityAlert): Promise<boolean> {
             },
         ],
         footer: {
-            text: 'NicoholasDev Security System',
+            text: 'devnico.cl Security System',
         },
         timestamp: alert.timestamp.toISOString(),
     }

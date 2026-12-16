@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 
-const SITE_URL = "https://nicoholas.dev";
+const SITE_URL = "https://devnico.cl";
 
 /** Lee todos los bloques JSON-LD de la página y los devuelve parseados. */
 async function readJsonLd(page: Page): Promise<Record<string, unknown>[]> {

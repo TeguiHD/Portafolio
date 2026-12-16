@@ -25,7 +25,7 @@ function subscriptionId(endpoint: string) {
 function getVapidConfig() {
   const publicKey = process.env.WEB_PUSH_VAPID_PUBLIC_KEY;
   const privateKey = process.env.WEB_PUSH_VAPID_PRIVATE_KEY;
-  const contact = process.env.WEB_PUSH_CONTACT_EMAIL || "contacto@nicoholas.dev";
+  const contact = process.env.WEB_PUSH_CONTACT_EMAIL || "contacto@devnico.cl";
 
   if (!publicKey || !privateKey) {
     return null;

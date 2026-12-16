@@ -5,7 +5,7 @@ import { IconoCopiar, useCopiarHerramienta } from "./comunes";
 import { INCRUSTABLES } from "@/lib/chile/incrustables";
 import "./chile.css";
 
-const SITIO = "https://nicoholas.dev";
+const SITIO = "https://devnico.cl";
 
 /**
  * «Insertar en tu sitio»: el código del iframe más un enlace visible de vuelta (el enlace dentro del iframe no cuenta
@@ -14,7 +14,7 @@ const SITIO = "https://nicoholas.dev";
 export function codigoInsertar(slug: string): string {
     const h = INCRUSTABLES[slug];
     if (!h) return "";
-    return `<iframe src="${SITIO}/insertar/${slug}" title="${h.nombre}" width="100%" height="${h.alto}" style="border:0;max-width:640px" loading="lazy"></iframe>\n<p style="font-size:13px"><a href="${SITIO}/herramientas/${slug}">${h.nombre}</a> de nicoholas.dev</p>`;
+    return `<iframe src="${SITIO}/insertar/${slug}" title="${h.nombre}" width="100%" height="${h.alto}" style="border:0;max-width:640px" loading="lazy"></iframe>\n<p style="font-size:13px"><a href="${SITIO}/herramientas/${slug}">${h.nombre}</a> de devnico.cl</p>`;
 }
 
 export function BotonInsertar({ slug }: { slug: string }) {

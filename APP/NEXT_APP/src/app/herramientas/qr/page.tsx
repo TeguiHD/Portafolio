@@ -64,7 +64,7 @@ function QRStudio() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("qr");
     const searchParams = useSearchParams();
     const [qrType, setQrType] = useState<QRType>("url");
-    const [urlData, setUrlData] = useState("https://nicoholas.dev");
+    const [urlData, setUrlData] = useState("https://devnico.cl");
     const [textData, setTextData] = useState("");
     const [emailData, setEmailData] = useState<EmailData>({ to: "" });
     const [phoneData, setPhoneData] = useState("");

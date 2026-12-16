@@ -32,7 +32,7 @@ for (const s of SERVICIOS) {
         expect(servicio.areaServed.name).toBe("Chile");
         const faq = bloques.find((b) => b["@type"] === "FAQPage");
         expect(faq.mainEntity).toHaveLength(s.faq.length);
-        expect(html).toMatch(new RegExp(`<link rel="canonical" href="https://nicoholas.dev/servicios/${s.slug}"`));
+        expect(html).toMatch(new RegExp(`<link rel="canonical" href="https://devnico.cl/servicios/${s.slug}"`));
         await page.goto(`/servicios/${s.slug}`);
         await expect(page.locator(".sv-faq details")).toHaveCount(s.faq.length);
     });
@@ -84,7 +84,7 @@ test("se llega desde todo el sitio: barra, pie, sitemap y llms.txt", async ({ pa
     const sitemap = await (await request.get("/sitemap.xml")).text();
     const llms = await (await request.get("/llms.txt")).text();
     for (const ruta of ["/servicios", ...SERVICIOS.map((s) => `/servicios/${s.slug}`)]) {
-        expect(sitemap, ruta).toContain(`<loc>https://nicoholas.dev${ruta}</loc>`);
-        if (ruta !== "/servicios") expect(llms, ruta).toContain(`https://nicoholas.dev${ruta}`);
+        expect(sitemap, ruta).toContain(`<loc>https://devnico.cl${ruta}</loc>`);
+        if (ruta !== "/servicios") expect(llms, ruta).toContain(`https://devnico.cl${ruta}`);
     }
 });

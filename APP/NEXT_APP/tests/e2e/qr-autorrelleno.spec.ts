@@ -13,7 +13,7 @@ test.describe("sin navegador", () => {
         expect(leerWifi("WIFI:S:Mi Casa;T:WPA;P:clave\\;123;H:true;;")).toEqual({ ssid: "Mi Casa", encryption: "WPA", password: "clave;123", hidden: true });
         expect(leerWifi("WIFI:T:nopass;S:Libre;;")).toEqual({ ssid: "Libre", encryption: "nopass" });
         expect(leerWifi("WIFI:T:SAE;S:Oficina;P:x;;")?.encryption).toBe("WPA"); // WPA3 (SAE) y WPA2 se escriben como WPA
-        expect(leerWifi("https://nicoholas.dev")).toBeNull();
+        expect(leerWifi("https://devnico.cl")).toBeNull();
         expect(leerWifi("WIFI:T:WPA;;")).toBeNull(); // sin nombre de red no sirve
     });
 
@@ -69,7 +69,7 @@ test.describe("en la página", () => {
     });
 
     test("Wi-Fi: una imagen sin QR de red avisa en vez de borrar lo escrito", async ({ page }) => {
-        const png = await QRCode.toBuffer("https://nicoholas.dev", { width: 300 });
+        const png = await QRCode.toBuffer("https://devnico.cl", { width: 300 });
         await page.goto("/herramientas/qr?tipo=wifi");
         await page.getByLabel("Nombre de la red (SSID)").fill("Mi red");
         await page.getByLabel("Leer el QR de tu red").setInputFiles({ name: "otro.png", mimeType: "image/png", buffer: png });

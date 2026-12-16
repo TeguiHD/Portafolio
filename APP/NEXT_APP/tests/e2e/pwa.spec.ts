@@ -18,7 +18,7 @@ test.describe("La app instalable (PWA)", () => {
         const m = await r.json();
         // La identidad de las instalaciones que ya existen (antes se calculaba desde start_url = /blog): se conserva.
         expect(m.id).toBe("/blog");
-        expect(m.name).toBe("nicoholas.dev");
+        expect(m.name).toBe("devnico.cl");
         expect(m.short_name).toBe("nicoholas");
         expect(JSON.stringify(m)).not.toMatch(/Pulso/);
         for (const proposito of ["any", "maskable", "monochrome"]) {

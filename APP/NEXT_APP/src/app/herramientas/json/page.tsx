@@ -18,7 +18,7 @@ import "@/components/tools/chile/chile.css";
 
 
 /** Con lo que abre el formateador y a lo que vuelve «Volver al ejemplo». */
-const EJEMPLO_JSON = JSON.stringify({ sitio: "nicoholas.dev", herramientas: TOOL_COUNT, gratis: true, familias: ["imágenes", "generación", "conversión", "productividad", "seguridad", "redes", "chile"] });
+const EJEMPLO_JSON = JSON.stringify({ sitio: "devnico.cl", herramientas: TOOL_COUNT, gratis: true, familias: ["imágenes", "generación", "conversión", "productividad", "seguridad", "redes", "chile"] });
 
 function plural(n: number, uno: string, varios: string): string {
     return `${n.toLocaleString("es-CL")} ${n === 1 ? uno : varios}`;

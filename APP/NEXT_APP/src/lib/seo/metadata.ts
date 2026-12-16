@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getToolSeo } from "./tools-content";
 
-export const SITE_URL = "https://nicoholas.dev";
+export const SITE_URL = "https://devnico.cl";
 export const SITE_NAME = "Nicoholas Lopetegui";
 
 export function buildToolMetadata(slug: string): Metadata {

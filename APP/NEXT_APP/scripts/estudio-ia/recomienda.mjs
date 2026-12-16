@@ -2,7 +2,7 @@
  * «¿A quién recomienda la IA?» — marcador mensual. Hace las 18 preguntas fijas (src/lib/estudio-ia/analizar.ts) a
  * Claude (claude-opus-5-5), 5 veces cada una, de memoria y con búsqueda web, por la API de lotes (mitad de precio), y
  * deja en <carpeta>/AAAA-MM/ las respuestas y un resumen: en qué porcentaje de corridas nombra al dueño, en cuántas cita
- * nicoholas.dev y qué dominios aparecen en su lugar.
+ * devnico.cl y qué dominios aparecen en su lugar.
  *
  * Uso:
  *   SDK_DIR=<node_modules con @anthropic-ai/sdk> [CLAVE=~/.config/anthropic/api-key] \
@@ -86,7 +86,7 @@ async function leer() {
 
 function resumen(filas) {
     const ok = filas.filter((f) => !f.error);
-    const linea = (sub) => `${porcentaje(sub.filter((f) => f.nombra).length, sub.length)} % lo nombra · ${porcentaje(sub.filter((f) => f.cita).length, sub.length)} % cita nicoholas.dev (${sub.length} corridas)`;
+    const linea = (sub) => `${porcentaje(sub.filter((f) => f.nombra).length, sub.length)} % lo nombra · ${porcentaje(sub.filter((f) => f.cita).length, sub.length)} % cita devnico.cl (${sub.length} corridas)`;
     // Las preguntas de marca ya traen el nombre o el dominio: no entran al porcentaje principal; en ellas cuenta si lo conoce.
     const tipo = (f) => PREGUNTAS.find((p) => p.id === f.pregunta)?.tipo;
     const out = [`# ¿A quién recomienda Claude? — ${mes}`, "", `Modelo ${MODELO}, ${CORRIDAS} corridas por pregunta, de memoria y con búsqueda web.`, "",

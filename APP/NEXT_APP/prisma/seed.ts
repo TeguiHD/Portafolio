@@ -265,7 +265,7 @@ async function main() {
                 orcid: "",
                 linkedin: "linkedin.com/in/nicoholas-lopetegui",
                 github: "github.com/TeguiHD",
-                website: "nicoholas.dev",
+                website: "devnico.cl",
                 summary: "Desarrollador Full Stack. Ingeniero en Informática con experiencia en desarrollo web, análisis de datos, machine learning, redes y ciberseguridad. Cuento con habilidades en desarrollo de soluciones tecnológicas eficientes, implementación de plataformas digitales y automatización de procesos. Apasionado por crear soluciones innovadoras que generen impacto real.",
                 isDefault: true,
                 userId: adminUser.id,

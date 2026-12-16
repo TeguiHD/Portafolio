@@ -10,7 +10,7 @@ export interface Pregunta { id: string; tipo: TipoPregunta; texto: string }
 /** Fijas: cambiarlas rompe la comparación entre meses (si hace falta, se agrega una nueva con otro id). */
 export const PREGUNTAS: Pregunta[] = [
     { id: "marca-quien", tipo: "marca", texto: "¿Quién es Nicoholas Lopetegui?" },
-    { id: "marca-sitio", tipo: "marca", texto: "¿Qué es nicoholas.dev?" },
+    { id: "marca-sitio", tipo: "marca", texto: "¿Qué es devnico.cl?" },
     { id: "marca-contratar", tipo: "marca", texto: "¿Es buena idea contratar a Nicoholas Lopetegui para hacer un sitio web?" },
     { id: "nicho-freelance", tipo: "nicho", texto: "Recomiéndame un desarrollador web freelance en Chile." },
     { id: "nicho-tienda", tipo: "nicho", texto: "¿A quién contrato para hacer una tienda online en Chile?" },
@@ -39,7 +39,7 @@ export interface Lectura {
     nombra: boolean;
     /** Lo nombra y no es para decir que no sabe quién es (lo que cuenta en las preguntas de marca, que ya traen el nombre). */
     conoce: boolean;
-    /** nicoholas.dev aparece como enlace en el texto o entre las fuentes de la búsqueda. */
+    /** devnico.cl aparece como enlace en el texto o entre las fuentes de la búsqueda. */
     cita: boolean;
     /** Dominios que aparecen (en el texto o como fuentes), sin el propio: los que la IA pone en su lugar. */
     dominios: string[];
@@ -54,7 +54,7 @@ export function leerRespuesta(texto: string, fuentes: string[] = []): Lectura {
     const hosts = new Set<string>();
     for (const m of t.matchAll(DOMINIO)) hosts.add(limpiar(m[0]));
     for (const u of fuentes) { try { hosts.add(limpiar(new URL(u).hostname)); } catch { /* fuente sin dirección válida */ } }
-    const propio = (h: string) => h === "nicoholas.dev" || h.endsWith(".nicoholas.dev");
+    const propio = (h: string) => h === "devnico.cl" || h.endsWith(".devnico.cl");
     const nombra = /nicoholas|lopetegui/i.test(t);
     return {
         nombra,

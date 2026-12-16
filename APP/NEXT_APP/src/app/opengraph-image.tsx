@@ -51,7 +51,7 @@ export default async function Image() {
                         <div style={{ width: '10px', height: '10px', borderRadius: '50%', background: '#10b981' }} />
                     </div>
                     <span style={{ color: '#10b981', fontSize: '18px', fontFamily: 'monospace' }}>
-                        $ nicoholas.dev
+                        $ devnico.cl
                     </span>
                 </div>
 

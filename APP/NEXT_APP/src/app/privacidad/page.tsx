@@ -5,7 +5,7 @@ export const metadata = {
     // absolute evita que el template "%s | Nicoholas Lopetegui" del root
     // layout vuelva a sufijar un title que ya trae el sufijo incluido.
     title: { absolute: "Política de Privacidad | Nicoholas Lopetegui" },
-    description: "Qué datos recoge nicoholas.dev: analítica de visitas, el formulario de contacto y las herramientas, que procesan tus datos en el navegador sin guardarlos.",
+    description: "Qué datos recoge devnico.cl: analítica de visitas, el formulario de contacto y las herramientas, que procesan tus datos en el navegador sin guardarlos.",
     alternates: { canonical: "/privacidad" },
 };
 
@@ -56,7 +56,7 @@ export default function PrivacyPage() {
             ) },
             { id: "contacto", titulo: "Contacto", contenido: (<>
                 <p>Si tienes preguntas técnicas sobre cómo funcionan mis herramientas o sobre esta política, puedes escribirme directamente.</p>
-                <p><EnlaceCorreo usuario="contacto" dominio="nicoholas.dev" /></p>
+                <p><EnlaceCorreo usuario="contacto" dominio="devnico.cl" /></p>
             </>) },
         ]} />
     );
