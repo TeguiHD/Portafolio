@@ -39,8 +39,8 @@ DEHACKED acepta reemplazos de texto más largos que el original: el español ocu
 -                           "possible in doom.exe");
 -        return NULL;
 -    }
-+    // devnico.cl: se aceptan reemplazos de cualquier largo. Chocolate Doom solo admite los que cabr�an en
-+    // doom.exe, y la traducci�n al espa�ol es m�s larga que el ingl�s.
++    // devnico.cl: se aceptan reemplazos de cualquier largo. Chocolate Doom solo admite los que cabrían en
++    // doom.exe, y la traducción al español es más larga que el inglés.
  
      from_text = malloc(fromlen + 1);
      to_text = malloc(tolen + 1);
