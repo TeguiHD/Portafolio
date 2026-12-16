@@ -79,10 +79,11 @@ libres de estilo GTA:
   trata igual que 301). `/juegos` sigue siendo una página de juegos: es el destino más cercano en contenido.
 - Salen del modo escritorio: íconos, accesos, carpeta Juegos, sugeridas e íconos dibujados.
 - Salen del sitemap, de llms.txt, de la CSP y de la Permissions-Policy (`ORIGEN_JUEGOS`).
-- juegos.devnico.cl sigue en el túnel, por HTTPS, y su nginx responde 301 a `https://devnico.cl/juegos` en todas sus
-  rutas.
-  - Se borran de la VM los archivos de los juegos.
-  - Se retiran del repositorio los archivos versionados de `infra/juegos`, que siguen en el historial.
+- juegos.devnico.cl (hoy el Worker «juegos» de Cloudflare, con archivos estáticos) se reemplaza por un Worker mínimo que
+  responde 301 a `https://devnico.cl/juegos` en todas sus rutas, por HTTPS.
+  - Los archivos de los juegos dejan de publicarse.
+  - Se retiran del repositorio los archivos versionados de `infra/juegos`, que siguen en el historial. Se conserva solo lo
+    necesario para publicar la redirección.
 - Las capturas `public/juegos/openttd*` y `freedoom*` se borran.
 
 ### 5.2 Marco común de los tres juegos propios
@@ -279,7 +280,7 @@ libres de estilo GTA:
   jugador con experiencia.
 - La compilación concreta de Stockfish (versión liviana de un hilo) y cómo se sirve. Debe ser una versión publicada, con
   su licencia y su código fuente enlazados.
-- Cómo se configura en la VM la 301 de juegos.devnico.cl de §5.1.
+- El Worker de la redirección de juegos.devnico.cl de §5.1 (necesita el token de Cloudflare vigente).
 
 ## 7. Riesgos
 - **Hypersomnia dentro del iframe** (§5.6): se prueba antes que todo lo demás. Si falla, se abre en una pestaña.
