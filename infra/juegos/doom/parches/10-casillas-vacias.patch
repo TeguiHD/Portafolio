@@ -1,0 +1,23 @@
+El texto de las casillas vacías del menú de guardar pasa por DEHACKED, como los demás, para que salga traducido.
+
+--- a/src/doom/m_menu.c
++++ b/src/doom/m_menu.c
+@@ -515,7 +515,8 @@
+ 	handle = fopen(name, "rb");
+         if (handle == NULL)
+         {
+-            M_StringCopy(savegamestrings[i], EMPTYSTRING, SAVESTRINGSIZE);
++            // devnico.cl: por DEHACKED, como los demás textos, para que salga traducido.
++            M_StringCopy(savegamestrings[i], DEH_String(EMPTYSTRING), SAVESTRINGSIZE);
+             LoadMenu[i].status = 0;
+             continue;
+         }
+@@ -679,7 +680,7 @@
+ 
+     saveSlot = choice;
+     M_StringCopy(saveOldString,savegamestrings[choice], SAVESTRINGSIZE);
+-    if (!strcmp(savegamestrings[choice], EMPTYSTRING))
++    if (!strcmp(savegamestrings[choice], DEH_String(EMPTYSTRING)))
+     {
+         savegamestrings[choice][0] = 0;
+ 

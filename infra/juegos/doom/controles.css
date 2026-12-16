@@ -1,0 +1,109 @@
+/* Controles táctiles de Freedoom: solo en pantallas táctiles. Van sobre el lienzo y bajo la barra del marco. */
+.freedoom-controles { display: none; }
+
+@media (pointer: coarse) {
+    .freedoom-controles {
+        --tam-disparar: clamp(64px, 19vmin, 88px);
+        --tam-usar: clamp(52px, 15vmin, 68px);
+        --tam-arma: clamp(46px, 13vmin, 58px);
+        --radio-palanca: 56px;
+        position: fixed;
+        inset: 0;
+        z-index: 5;
+        display: block;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+}
+
+.freedoom-zona {
+    position: absolute;
+    inset-block: 0;
+    inline-size: 50%;
+}
+
+.freedoom-zona--palanca { inset-inline-start: 0; }
+.freedoom-zona--giro { inset-inline-end: 0; }
+
+/* La palanca descansa abajo a la izquierda; al tocar, aparece bajo el pulgar. */
+.freedoom-palanca {
+    position: absolute;
+    left: calc(var(--orilla-izquierda) + var(--radio-palanca) + 24px);
+    top: calc(100% - var(--orilla-abajo) - var(--radio-palanca) - 16px);
+    inline-size: calc(var(--radio-palanca) * 2);
+    block-size: calc(var(--radio-palanca) * 2);
+    border: 1.5px solid rgb(232 237 243 / 0.3);
+    border-radius: 50%;
+    background: rgb(8 9 13 / 0.3);
+    translate: -50% -50%;
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.freedoom-palanca--activa { opacity: 1; }
+
+.freedoom-perilla {
+    position: absolute;
+    inset: 0;
+    inline-size: 48px;
+    block-size: 48px;
+    margin: auto;
+    border-radius: 50%;
+    background: rgb(232 237 243 / 0.55);
+}
+
+.freedoom-boton {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 1.5px solid rgb(232 237 243 / 0.32);
+    border-radius: 50%;
+    background: rgb(8 9 13 / 0.38);
+    color: rgb(232 237 243 / 0.92);
+    touch-action: none;
+}
+
+.freedoom-boton svg { inline-size: 46%; block-size: 46%; }
+
+.freedoom-boton--activo {
+    border-color: var(--acento);
+    background: color-mix(in srgb, var(--acento) 32%, transparent);
+    scale: 0.94;
+}
+
+/* Disparar, usar y arma siguiente, al alcance del pulgar derecho. */
+.freedoom-boton--disparar {
+    right: calc(var(--orilla-derecha) + 8px);
+    bottom: calc(var(--orilla-abajo) + 8px);
+    inline-size: var(--tam-disparar);
+    block-size: var(--tam-disparar);
+}
+
+.freedoom-boton--usar {
+    right: calc(var(--orilla-derecha) + 8px + var(--tam-disparar) + 14px);
+    bottom: calc(var(--orilla-abajo) + 8px);
+    inline-size: var(--tam-usar);
+    block-size: var(--tam-usar);
+}
+
+.freedoom-boton--arma {
+    right: calc(var(--orilla-derecha) + 8px + (var(--tam-disparar) - var(--tam-arma)) / 2);
+    bottom: calc(var(--orilla-abajo) + 8px + var(--tam-disparar) + 14px);
+    inline-size: var(--tam-arma);
+    block-size: var(--tam-arma);
+}
+
+/* Menú y mapa, arriba a la izquierda (la barra del marco está a la derecha). */
+.freedoom-boton--menu,
+.freedoom-boton--mapa {
+    top: var(--orilla-arriba);
+    inline-size: var(--toque);
+    block-size: var(--toque);
+    border-radius: 12px;
+}
+
+.freedoom-boton--menu { left: var(--orilla-izquierda); }
+.freedoom-boton--mapa { left: calc(var(--orilla-izquierda) + var(--toque) + 8px); }
