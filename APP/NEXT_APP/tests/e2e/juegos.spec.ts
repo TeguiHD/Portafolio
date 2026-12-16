@@ -88,3 +88,15 @@ test.describe("páginas de juegos", () => {
         }
     });
 });
+
+test.describe("Antes de que cargue el JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("«Jugar» ya funciona: abre el juego en su propia página", async ({ page }) => {
+        const pedidas = await vigilarJuegos(page);
+        await page.goto("/juegos/openttd");
+        const jugar = page.getByRole("link", { name: /^Jugar \(descarga 24 MB\)/ });
+        await expect(jugar).toHaveAttribute("href", `${ORIGEN}/openttd/`);
+        expect(pedidas).toEqual([]);
+    });
+});
