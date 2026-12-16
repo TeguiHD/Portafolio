@@ -10,7 +10,7 @@ import { crearEntrada, escucharMando, montarControles } from "./controles.mjs";
 // SDL_GetPrefPath() deja la configuración y las partidas bajo esta carpeta.
 const CARPETA = "/libsdl";
 const PARTIDAS = `${CARPETA}/doom-ws-wasm/savegames`;
-const PESO_MB = 31; // un WAD y el motor
+const PESO_MB = 12; // lo que se transfiere publicado: un WAD en gzip (10–11 MB) y el motor comprimido
 const ESPERA_MAXIMA_ARRANQUE = 20_000;
 
 const TEXTOS = {
