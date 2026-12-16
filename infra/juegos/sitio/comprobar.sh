@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # Comprueba lo publicado en juegos.devnico.cl (o en otra base) desde fuera, como lo vería un visitante:
 #
-#   comprobar.sh <url-base>      por ejemplo https://juegos.devnico.cl
+#   comprobar.sh <url-base>            por ejemplo https://juegos.devnico.cl
+#   comprobar.sh <url-base> fuentes    solo /fuentes/
 #
 # Sale con 0 solo si cada respuesta trae la CSP exacta y las demás cabeceras de seguridad, ninguna trae cookies ni
 # scripts de otro origen (como la analítica que Cloudflare inyecta), los archivos con huella se guardan un año y el
-# resto no, los WAD llegan tal cual en gzip y ningún archivo pasa de 25 MiB.
+# resto no, los WAD llegan tal cual en gzip, ningún archivo pasa de 25 MiB y /fuentes/ tiene cada archivo esperado con
+# la suma que anuncia su sha256.txt.
 set -uo pipefail
-BASE=${1:?uso: comprobar.sh <url-base>}
+# shellcheck source=../versiones.env
+source "$(cd "$(dirname "$0")" && pwd)/../versiones.env"
+BASE=${1:?uso: comprobar.sh <url-base> [fuentes]}
+SOLO=${2:-}
 BASE=${BASE%/}
 CSP="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self'; frame-ancestors 'self' https://devnico.cl; base-uri 'none'; form-action 'none'; object-src 'none'"
 INMUTABLE="public, max-age=31536000, immutable"
@@ -43,6 +48,35 @@ peso() { # peso <ruta>: bytes que se transfieren sin compresión
   curl -sS -o /dev/null -w '%{size_download}' "$BASE$1"
 }
 
+# El código que exige la GPL: cada archivo que se compiló, con estado 200 y la suma que dice sha256.txt.
+revisar_fuentes() {
+  echo "Fuentes"
+  local paquetes=("openttd-$OPENTTD_VERSION-source.tar.xz" "opengfx-$OPENGFX_VERSION-source.tar.gz"
+    "opensfx-$OPENSFX_VERSION-source.tar.xz" "freedoom-$FREEDOOM_VERSION-source.tar.gz"
+    "doom-wasm-${DOOMWASM_COMMIT:0:7}-source.tar.gz" parches.tar.gz scripts.tar.gz)
+  local archivo estado bytes sumas esperada
+  for archivo in "${paquetes[@]}" sha256.txt licencias/openttd.txt licencias/opengfx.txt licencias/opensfx.txt \
+    licencias/freedoom.txt licencias/chocolate-doom.txt; do
+    read -r estado bytes < <(curl -sS -o /dev/null -w '%{http_code} %{size_download}' "$BASE/fuentes/$archivo")
+    if [ "$estado" = 200 ] && [ "$bytes" -gt 0 ] && [ "$bytes" -le "$TOPE_BYTES" ]; then echo "  ✓ /fuentes/$archivo"
+    else mal "/fuentes/$archivo: estado $estado, $bytes bytes"; fi
+  done
+  sumas=$(curl -fsS "$BASE/fuentes/sha256.txt") || { mal "/fuentes/sha256.txt no se pudo leer"; return; }
+  for archivo in "${paquetes[@]}"; do
+    esperada=$(awk -v a="$archivo" '$2 == a {print $1}' <<<"$sumas")
+    [ -n "$esperada" ] || { mal "sha256.txt no trae $archivo"; continue; }
+    if [ "$(curl -fsS "$BASE/fuentes/$archivo" | sha256sum | cut -d' ' -f1)" = "$esperada" ]; then echo "  ✓ suma de $archivo"
+    else mal "$archivo no coincide con sha256.txt"; fi
+  done
+}
+
+if [ "$SOLO" = fuentes ]; then
+  revisar_fuentes
+  if [ "$fallas" -gt 0 ]; then echo "$fallas fallas"; exit 1; fi
+  echo "Todo en orden"
+  exit 0
+fi
+
 echo "Páginas"
 for ruta in /openttd/ /freedoom/ /fuentes/ /marco/marco.mjs /marco/marco.css /freedoom/wads.json /favicon.svg; do
   revisar "$ruta" revalidar
@@ -70,11 +104,7 @@ for archivo in $huellas; do
   fi
 done
 
-echo "Fuentes"
-for archivo in $(curl -sS "$BASE/fuentes/" | grep -o 'href="[^"/:]*\.\(tar\.[a-z]*\|txt\)"' | cut -d'"' -f2); do
-  bytes=$(peso "/fuentes/$archivo")
-  [ "$bytes" -gt 0 ] && [ "$bytes" -le "$TOPE_BYTES" ] && echo "  ✓ /fuentes/$archivo" || mal "/fuentes/$archivo: $bytes bytes"
-done
+revisar_fuentes
 
 if [ "$fallas" -gt 0 ]; then echo "$fallas fallas"; exit 1; fi
 echo "Todo en orden"

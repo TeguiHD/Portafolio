@@ -20,6 +20,11 @@ NUEVO="$DIST/sitio.nuevo"
 TOPE_BYTES=$((25 * 1024 * 1024))
 
 fallo() { echo "armar.sh: $*" >&2; exit 1; }
+
+# /fuentes/ tiene que corresponder a un commit: nada sin commit (ni archivos nuevos sueltos) entra en los paquetes.
+CAMBIOS=$(cd "$JUEGOS" && git status --porcelain --untracked-files=all -- .)
+[ -z "$CAMBIOS" ] || fallo "hay cambios sin commit en infra/juegos; haz commit antes de armar:
+$CAMBIOS"
 copiar() { # copiar <carpeta origen> <carpeta destino> <archivo…>
   local de=$1 a=$2; shift 2
   mkdir -p "$a"
@@ -72,9 +77,9 @@ cp "$FUENTES/doomwasm/codigo/doom-wasm-$DOOMWASM_COMMIT/COPYING.md" "$F/licencia
 cp "$AQUI/fuentes.css" "$F/"
 
 # Nuestros cambios, con fecha y dueño fijos para que el mismo árbol dé siempre el mismo archivo.
-empaquetar() { # empaquetar <destino.tar.gz> <ruta…> (relativas a infra/juegos; incluye lo nuevo aún sin commit)
+empaquetar() { # empaquetar <destino.tar.gz> <ruta…> (relativas a infra/juegos; solo lo que está en git)
   local destino=$1; shift
-  (cd "$JUEGOS" && git ls-files -z --cached --others --exclude-standard -- "$@" \
+  (cd "$JUEGOS" && git ls-files -z --cached -- "$@" \
     | tar --null -T - --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --transform 's,^,juegos/,' -cf - \
     | gzip -9 -n >"$destino")
 }

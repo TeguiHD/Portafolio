@@ -11,10 +11,10 @@ Diseño y plan: `APP/NEXT_APP/docs/superpowers/specs/2026-12-15-juegos-design.md
 | Carpeta / archivo | Qué hace |
 | --- | --- |
 | `versiones.env` | Versiones y sumas SHA-256 de todo lo que se baja. Nada se usa sin comprobar su suma. |
-| `descargar.sh <nombre>` | Baja una fuente, la comprueba y la descomprime en `.trabajo/fuentes/<nombre>/`. |
+| `descargar.sh <nombre>` | Baja una fuente, comprueba su suma (y su firma, si la tiene: la versión publicada de Freedoom, con la clave de `claves/`) y la descomprime en `.trabajo/fuentes/<nombre>/`. `descargar.test.sh` prueba que se exijan. |
 | `jaula.sh` | Corre comandos con tope de memoria; `jaula.sh emsdk …` los corre en la imagen de compilación. |
 | `emsdk/Containerfile` | Imagen de compilación: emsdk fijado, autotools, DeuTex y Pillow. |
-| `marco/` | Capa común de los juegos: lienzo, pantalla completa, carga, avisos, créditos, gestos y almacenamiento. |
+| `marco/` | Capa común de los juegos: lienzo, pantalla completa, carga, avisos, créditos, gestos y almacenamiento (un juego abierto en una sola pestaña a la vez, con un cerrojo del navegador, para que dos copias no se borren las partidas). |
 | `openttd/compilar.sh` | Compila OpenTTD en español y deja el juego y su página en `dist/openttd/`. |
 | `openttd/juego.mjs`, `cfg-inicial.mjs` | Página de OpenTTD: configuración de la primera visita, toques como mouse, exportar e importar partidas. |
 | `doom/compilar.sh` | Compila el motor de Freedoom (doom-wasm, de Chocolate Doom) con `doom/parches/` y deja `motor.js`, `motor.wasm` y la página en `dist/freedoom/`. |
@@ -44,6 +44,7 @@ python3 -I openttd/fusionar-lang.test.py
 python3 -I freedoom-es/comprobar.test.py && python3 -I freedoom-es/comprobar.py --textos
 bash freedoom-es/compilar.sh && python3 -I freedoom-es/comprobar.py --graficos dist/freedoom/freedoom1.wad dist/freedoom/freedoom2.wad
 node_modules/.bin/playwright test -c playwright.config.mjs --workers=1   # sirve infra/juegos en 127.0.0.1:4173
+bash descargar.test.sh && bash sitio/fuentes.test.sh
 ```
 
 ## Publicar
@@ -53,6 +54,10 @@ bash sitio/armar.sh && bash sitio/publicar.sh && bash sitio/comprobar.sh https:/
 JUEGOS_URL=https://juegos.devnico.cl node_modules/.bin/playwright test -c playwright.config.mjs --workers=1 \
   openttd/humo.spec.mjs doom/marco.spec.mjs
 ```
+
+`armar.sh` se niega si hay cambios sin commit en `infra/juegos`: `/fuentes/` tiene que corresponder a un commit, y en
+`scripts.tar.gz` entra solo lo que está en git. `comprobar.sh` revisa que cada archivo de `/fuentes/` responda 200 y
+coincida con su `sha256.txt` (`comprobar.sh <url> fuentes` revisa solo eso).
 
 La zona devnico.cl le inyecta al HTML la analítica de Cloudflare; el Worker lo evita con `no-transform`, solo en el
 HTML, porque en los demás archivos también apagaría la compresión.

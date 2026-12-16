@@ -5,6 +5,8 @@
 #
 # Queda en .trabajo/fuentes/<nombre>/: el archivo tal como se bajó y, en codigo/, su contenido.
 # Si el archivo ya está y la suma coincide, no se vuelve a bajar. Si la suma no coincide, se borra y el script falla.
+# Si versiones.env da <NOMBRE>_FIRMA_URL, además se comprueba la firma con la clave <NOMBRE>_FIRMA_CLAVE y se exige
+# que sea de la huella <NOMBRE>_FIRMA_HUELLA.
 # VERSIONES=<ruta> usa otro archivo de versiones (lo usan las pruebas).
 set -euo pipefail
 AQUI=$(cd "$(dirname "$0")" && pwd)
@@ -31,6 +33,21 @@ if ! sha256sum --quiet -c <<<"$SUMA  $ARCHIVO" >/dev/null 2>&1; then
   exit 1
 fi
 
+FIRMA_VAR="${CLAVE}_FIRMA_URL"; FIRMA_URL=${!FIRMA_VAR:-}
+if [ -n "$FIRMA_URL" ]; then
+  CLAVE_VAR="${CLAVE}_FIRMA_CLAVE"; HUELLA_VAR="${CLAVE}_FIRMA_HUELLA"
+  LLAVE="$AQUI/${!CLAVE_VAR:?falta ${CLAVE}_FIRMA_CLAVE en versiones.env}"; HUELLA=${!HUELLA_VAR:?falta ${CLAVE}_FIRMA_HUELLA en versiones.env}
+  FIRMA="$DESTINO/$(basename "$FIRMA_URL")"
+  [ -f "$FIRMA" ] || curl -fsSL --retry 3 -o "$FIRMA" "$FIRMA_URL"
+  LLAVERO=$(mktemp -d); trap 'rm -rf "$LLAVERO"' EXIT
+  gpg --batch --quiet --homedir "$LLAVERO" --dearmor -o "$LLAVERO/llavero.gpg" "$LLAVE"
+  if ! gpgv --keyring "$LLAVERO/llavero.gpg" --status-fd 1 "$FIRMA" "$ARCHIVO" 2>/dev/null | grep -q "^\[GNUPG:\] VALIDSIG .* $HUELLA\$"; then
+    rm -f "$FIRMA"
+    echo "La firma de $(basename "$URL") no es válida o no es de la clave $HUELLA." >&2
+    exit 1
+  fi
+fi
+
 if [ ! -d "$DESTINO/codigo" ]; then
   mkdir -p "$DESTINO/codigo.tmp"
   case "$ARCHIVO" in
@@ -40,4 +57,4 @@ if [ ! -d "$DESTINO/codigo" ]; then
   esac
   mv "$DESTINO/codigo.tmp" "$DESTINO/codigo"
 fi
-echo "$NOMBRE: suma comprobada ($(basename "$URL"))"
+if [ -n "$FIRMA_URL" ]; then echo "$NOMBRE: suma y firma comprobadas ($(basename "$URL"))"; else echo "$NOMBRE: suma comprobada ($(basename "$URL"))"; fi
