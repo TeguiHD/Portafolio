@@ -1,0 +1,270 @@
+/* Marco común de los juegos: colores del sitio, letra del sistema (la CSP solo admite este origen). */
+:root {
+    color-scheme: dark;
+    --fondo: #08090d;
+    --superficie: #11141b;
+    --borde: #262c38;
+    --txt: #e8edf3;
+    --mut: #93a1b5;
+    --acento: #5eead4;
+    --acento-tinta: #06231f;
+    --peligro: #fca5a5;
+    --toque: 36px;
+    --orilla-arriba: max(10px, env(safe-area-inset-top));
+    --orilla-derecha: max(10px, env(safe-area-inset-right));
+    --orilla-abajo: max(10px, env(safe-area-inset-bottom));
+    --orilla-izquierda: max(10px, env(safe-area-inset-left));
+}
+
+@media (pointer: coarse) {
+    :root { --toque: 44px; }
+}
+
+.marco [hidden] { display: none !important; }
+
+body.marco {
+    margin: 0;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--fondo);
+    color: var(--txt);
+    font: 400 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+.marco-escena {
+    position: fixed;
+    inset: 0;
+    margin: 0;
+}
+
+.marco-escena canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* Carga */
+.marco-carga {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    padding: var(--orilla-arriba) var(--orilla-derecha) var(--orilla-abajo) var(--orilla-izquierda);
+    background: var(--fondo);
+    text-align: center;
+    transition: opacity 0.35s ease;
+}
+
+.marco-carga--fuera { opacity: 0; pointer-events: none; }
+
+.marco-marca {
+    margin: 0;
+    font-size: 2.6rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+}
+
+.marco-marca span { color: var(--acento); }
+
+.marco-carga h1 {
+    margin: 0;
+    font-size: clamp(1.25rem, 4vw, 1.75rem);
+    font-weight: 600;
+    text-wrap: balance;
+}
+
+.marco-carga progress {
+    width: min(320px, 72vw);
+    height: 6px;
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: var(--borde);
+    overflow: hidden;
+}
+
+.marco-carga progress::-webkit-progress-bar { background: var(--borde); }
+.marco-carga progress::-webkit-progress-value { background: var(--acento); border-radius: 999px; transition: inline-size 0.2s linear; }
+.marco-carga progress::-moz-progress-bar { background: var(--acento); border-radius: 999px; }
+
+.marco-carga-estado {
+    margin: 0;
+    color: var(--mut);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Barra flotante */
+.marco-barra {
+    position: fixed;
+    top: var(--orilla-arriba);
+    right: var(--orilla-derecha);
+    z-index: 20;
+    display: flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--superficie) 82%, transparent);
+    backdrop-filter: blur(8px);
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.marco-barra:hover,
+.marco-barra:focus-within { opacity: 1; }
+
+.marco-icono {
+    display: grid;
+    place-items: center;
+    inline-size: var(--toque);
+    block-size: var(--toque);
+    padding: 0;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--txt);
+    cursor: pointer;
+}
+
+.marco-icono:hover { background: var(--borde); }
+
+.marco-icono:focus-visible,
+.marco-boton:focus-visible,
+.marco-dialogo a:focus-visible {
+    outline: 2px solid var(--acento);
+    outline-offset: 2px;
+}
+
+/* Girar el teléfono */
+.marco-girar {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 16px;
+    padding: 24px;
+    background: var(--fondo);
+    text-align: center;
+}
+
+.marco-girar p { margin: 0; font-size: 1.1rem; font-weight: 500; }
+
+.marco-girar-icono {
+    color: var(--acento);
+    animation: marco-girar 2.4s ease-in-out infinite;
+}
+
+@keyframes marco-girar {
+    0%, 30% { rotate: 0deg; }
+    55%, 100% { rotate: -90deg; }
+}
+
+/* Aviso breve */
+.marco-aviso {
+    position: fixed;
+    left: 50%;
+    bottom: var(--orilla-abajo);
+    z-index: 25;
+    max-inline-size: min(34rem, calc(100vw - 32px));
+    margin: 0;
+    padding: 10px 16px;
+    border: 1px solid var(--borde);
+    border-radius: 12px;
+    background: var(--superficie);
+    font-size: 0.92rem;
+    translate: -50% 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.marco-aviso:empty { padding: 0; border: 0; }
+.marco-aviso--visible { opacity: 1; }
+
+/* Diálogos */
+.marco-dialogo {
+    inline-size: min(30rem, calc(100vw - 32px));
+    max-block-size: calc(100dvh - 32px);
+    padding: 22px 22px 18px;
+    border: 1px solid var(--borde);
+    border-radius: 16px;
+    background: var(--superficie);
+    color: var(--txt);
+    overscroll-behavior: contain;
+}
+
+.marco-dialogo::backdrop { background: rgb(4 5 8 / 0.7); }
+
+.marco-dialogo h2 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 600; }
+.marco-dialogo > p { margin: 0 0 16px; }
+
+.marco-creditos {
+    display: grid;
+    gap: 14px;
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+}
+
+.marco-creditos li { display: grid; gap: 2px; }
+.marco-licencia { color: var(--mut); font-size: 0.9rem; }
+.marco-enlaces { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+
+.marco-dialogo a {
+    color: var(--acento);
+    text-underline-offset: 3px;
+}
+
+.marco-nota { color: var(--mut); font-size: 0.85rem; }
+
+.marco-dialogo-pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.marco-boton {
+    min-block-size: var(--toque);
+    padding: 0 16px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--txt);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.marco-boton:hover { background: var(--borde); }
+
+.marco-boton--principal {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--acento-tinta);
+}
+
+.marco-boton--principal:hover { background: color-mix(in srgb, var(--acento) 85%, white); }
+
+@media (prefers-reduced-motion: reduce) {
+    .marco-carga,
+    .marco-barra,
+    .marco-aviso { transition: none; }
+    .marco-girar-icono { animation: none; rotate: -90deg; }
+}
