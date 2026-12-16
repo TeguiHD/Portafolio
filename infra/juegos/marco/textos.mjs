@@ -2,6 +2,7 @@
 export const TEXTOS = {
     descargando: (hecho, total) => `${hecho} de ${total} MB descargados`,
     preparando: "Preparando el juego",
+    otraPestana: "Ya está abierto en otra pestaña o ventana. Ciérrala y empezará aquí solo, así no se pisan las partidas guardadas.",
     girar: "Gira el teléfono para jugar",
     pantallaCompleta: "Pantalla completa",
     salirPantallaCompleta: "Salir de pantalla completa",

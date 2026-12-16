@@ -155,6 +155,7 @@ async function descargarWad(nombre, alAvanzar) {
     return datos;
 }
 
+await marco.reservarPartidas();
 const wad = await elegirFase(document.body);
 const wadListo = descargarWad(wad, (f) => marco.progreso(f));
 wadListo.catch(() => marco.error(TEXTOS.noSeDescargo, true));

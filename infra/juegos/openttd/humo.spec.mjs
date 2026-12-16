@@ -87,3 +87,55 @@ test("importar deja la partida en la carpeta de partidas", async ({ page }) => {
     await expect(page.getByRole("status").filter({ hasText: "Traída.sav" })).toBeVisible();
     expect(await page.evaluate((c) => window.Module.FS.readdir(`${c}/save`), CARPETA)).toContain("Traída.sav");
 });
+
+test("abierto en dos pestañas, la segunda no arranca hasta que se cierre la primera", async ({ context }) => {
+    const primera = await context.newPage();
+    await abrir(primera);
+    const segunda = await context.newPage();
+    let motorPedido = false;
+    segunda.on("request", (r) => { if (/openttd(\.[0-9a-f]{16})?\.js$/.test(r.url())) motorPedido = true; });
+    await segunda.goto(RUTA);
+    await expect(segunda.getByRole("status").filter({ hasText: "abierto en otra pestaña" })).toBeVisible();
+    await segunda.waitForTimeout(1500);
+    expect(motorPedido).toBe(false);
+    await primera.close();
+    await expect(segunda.locator(".marco-carga")).toBeHidden({ timeout: 45_000 });
+});
+
+/** Importa un .sav por el botón de la barra. */
+async function importarArchivo(page, nombre, bytes) {
+    const eleccion = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Importar partida" }).click();
+    await (await eleccion).setFiles({ name: nombre, mimeType: "application/octet-stream", buffer: Buffer.from(bytes) });
+}
+
+test("importar una partida con el nombre de otra no la pisa", async ({ page }) => {
+    await abrir(page);
+    await importarArchivo(page, "Misma.sav", [1, 1, 1]);
+    await expect(page.getByRole("status").filter({ hasText: "«Misma.sav»" })).toBeVisible();
+    await importarArchivo(page, "Misma.sav", [2, 2, 2]);
+    await expect(page.getByRole("status").filter({ hasText: "«Misma (2).sav»" })).toBeVisible();
+    const leidas = await page.evaluate((c) => [...window.Module.FS.readFile(`${c}/save/Misma.sav`), ...window.Module.FS.readFile(`${c}/save/Misma (2).sav`)], CARPETA);
+    expect(leidas).toEqual([1, 1, 1, 2, 2, 2]);
+});
+
+test("si el navegador no guarda la partida importada, lo dice en vez de darla por guardada", async ({ page }) => {
+    await abrir(page);
+    await page.evaluate(() => { window.Module.FS.syncfs = (_poblar, listo) => setTimeout(() => listo(new Error("lleno")), 0); });
+    await importarArchivo(page, "Sin espacio.sav", [79, 84, 84, 88]);
+    await expect(page.getByRole("status").filter({ hasText: "No se pudo guardar en el navegador" })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "quedó en Cargar partida" })).toHaveCount(0);
+});
+
+test("mientras el juego carga, importar pide esperar (lo importado se perdería al leer las partidas)", async ({ page }) => {
+    let soltar;
+    const retenida = new Promise((r) => { soltar = r; });
+    await page.route(/openttd(\.[0-9a-f]{16})?\.data$/, async (ruta) => { await retenida; await ruta.continue(); });
+    await page.goto(RUTA);
+    let elegido = false;
+    page.on("filechooser", () => { elegido = true; });
+    await page.getByRole("button", { name: "Importar partida" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "termine de cargar" })).toBeVisible();
+    expect(elegido).toBe(false);
+    soltar();
+});

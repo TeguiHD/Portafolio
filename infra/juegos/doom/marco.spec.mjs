@@ -188,3 +188,17 @@ test.describe("en un computador", () => {
         }
     });
 });
+
+// Cada pestaña carga una copia de las partidas y al guardar reemplaza el almacén entero con la suya: dos abiertas a la
+// vez se borrarían las partidas entre sí.
+test("abierto en dos pestañas, la segunda espera a que se cierre la primera", async ({ context }) => {
+    const primera = await context.newPage();
+    await primera.goto(RUTA);
+    await expect(primera.getByRole("button", { name: /^Fase 1/ })).toBeVisible();
+    const segunda = await context.newPage();
+    await segunda.goto(RUTA);
+    await expect(segunda.getByRole("status").filter({ hasText: "abierto en otra pestaña" })).toBeVisible();
+    await expect(segunda.getByRole("button", { name: /^Fase 1/ })).toHaveCount(0);
+    await primera.close();
+    await expect(segunda.getByRole("button", { name: /^Fase 1/ })).toBeVisible();
+});

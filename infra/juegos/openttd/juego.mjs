@@ -21,6 +21,7 @@ const TEXTOS = {
     importada: (nombre) => `«${nombre}» quedó en Cargar partida.`,
     noEsPartida: "Ese archivo no es una partida de OpenTTD (.sav).",
     muyGrande: "Esa partida pesa demasiado para importarla aquí.",
+    esperaCarga: "Espera a que el juego termine de cargar.",
     primeraVez: "Tus partidas quedan guardadas en este navegador. Exporta las que no quieras perder.",
     noSeGuardo: "No se pudo guardar en el navegador: revisa que no esté lleno ni en modo privado.",
     fallo: "OpenTTD se cerró por un error. Recarga para volver a jugar; tus partidas guardadas siguen aquí.",
@@ -176,6 +177,10 @@ const formatoFecha = new Intl.DateTimeFormat("es-CL", { dateStyle: "medium", tim
 let dialogoExportar;
 
 function elegirExportacion() {
+    if (!enMarcha) {
+        marco.avisar(TEXTOS.esperaCarga);
+        return;
+    }
     const partidas = listarPartidas();
     if (!partidas.length) {
         marco.avisar(TEXTOS.sinPartidas);
@@ -233,25 +238,43 @@ function nombreSeguro(nombre) {
     return base || "partida.sav";
 }
 
+/** Un nombre que no pise otra partida: «Nombre.sav», si no «Nombre (2).sav», «Nombre (3).sav»… */
+function nombreLibre(FS, nombre) {
+    const base = nombre.replace(/\.sav$/i, "");
+    let libre = nombre;
+    for (let n = 2; FS.analyzePath(`${PARTIDAS}/${libre}`).exists; n++) libre = `${base} (${n}).sav`;
+    return libre;
+}
+
+/**
+ * Trae una partida a la carpeta del juego. Solo con el juego en marcha: antes, al leer las partidas guardadas, el
+ * motor borraría lo importado.
+ */
 async function importarPartida() {
+    if (!enMarcha) {
+        marco.avisar(TEXTOS.esperaCarga);
+        return;
+    }
     const archivo = await importar(".sav");
     if (!archivo) return;
     if (!archivo.nombre.toLowerCase().endsWith(".sav")) {
         marco.avisar(TEXTOS.noEsPartida);
         return;
     }
-    if (archivo.datos.length > LIMITE_IMPORTAR) {
+    if (archivo.tamano > LIMITE_IMPORTAR) {
         marco.avisar(TEXTOS.muyGrande);
         return;
     }
+    const datos = await archivo.leer();
     const FS = window.Module.FS;
     if (!FS.analyzePath(PARTIDAS).exists) FS.mkdir(PARTIDAS);
-    const nombre = nombreSeguro(archivo.nombre);
-    FS.writeFile(`${PARTIDAS}/${nombre}`, archivo.datos);
-    window.openttd_syncfs(() => marco.avisar(TEXTOS.importada(nombre)));
+    const nombre = nombreLibre(FS, nombreSeguro(archivo.nombre));
+    FS.writeFile(`${PARTIDAS}/${nombre}`, datos);
+    FS.syncfs(false, (error) => marco.avisar(error ? TEXTOS.noSeGuardo : TEXTOS.importada(nombre)));
 }
 
-// Motor.
+// Motor, cuando esta pestaña tenga las partidas para ella sola.
+await marco.reservarPartidas();
 const motor = document.createElement("script");
 motor.src = "openttd.js";
 motor.addEventListener("error", () => marco.error("No se pudo descargar el juego. Revisa la conexión y recarga.", true));
