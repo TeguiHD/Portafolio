@@ -1,0 +1,55 @@
+/* OpenTTD: la barra del marco va a la izquierda, al medio; arriba y abajo están la barra y el estado del juego. */
+body[data-juego="openttd"] .marco-barra {
+    top: 50%;
+    left: var(--orilla-izquierda);
+    right: auto;
+    flex-direction: column;
+    translate: 0 -50%;
+}
+
+.openttd-partidas {
+    display: grid;
+    gap: 6px;
+    max-block-size: min(50dvh, 22rem);
+    margin: 0 0 16px;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.openttd-partida {
+    display: flex;
+    inline-size: 100%;
+    min-block-size: var(--toque);
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--borde);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--txt);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.openttd-partida:hover { background: var(--borde); }
+.openttd-partida:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.openttd-partida span { overflow-wrap: anywhere; }
+.openttd-partida small { flex: none; color: var(--mut); font-variant-numeric: tabular-nums; }
+
+.openttd-sin-js {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    margin: 0;
+    padding: 24px;
+    text-align: center;
+}
+
+/* OpenTTD dibuja su propio cursor. */
+@media (pointer: fine) {
+    body[data-juego="openttd"] #canvas { cursor: none; }
+}
