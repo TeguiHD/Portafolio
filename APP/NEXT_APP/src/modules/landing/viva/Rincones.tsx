@@ -1,0 +1,46 @@
+import Link from "next/link";
+import type { CSSProperties } from "react";
+import { JUEGOS } from "@/lib/juegos";
+import { CAPTURA } from "@/modules/juegos/datos";
+import { Vista } from "./Vista";
+import "./rincones.css";
+
+/**
+ * Lo hecho por gusto, después del contacto: la portada existe para conseguir clientes, así que esto no se cruza en el
+ * camino al formulario y queda para quien sigue bajando. Los juegos llevan su captura (se baja recién al acercarse);
+ * el modo escritorio y «Cómo se hizo» van como enlaces.
+ */
+export function Rincones() {
+    return (
+        <section id="rincones" className="plano rin" data-forma="marco" aria-labelledby="rin-titulo">
+            <Vista className="ancho rin-rejilla">
+                <div className="rin-texto">
+                    <h2 id="rin-titulo"><span className="linea-r"><span>Rincones del sitio</span></span></h2>
+                    <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Lo que hice por gusto, aparte de los encargos: dos juegos libres, completos y en español, que se juegan en el navegador sin instalar nada.</p>
+                    <p className="rin-acciones" data-sube="" style={{ "--i": 2 } as CSSProperties}><Link className="enlace-ir" href="/juegos">Ver los juegos</Link></p>
+                </div>
+                <ul className="rin-juegos" aria-label="Juegos" data-sube="" style={{ "--i": 2 } as CSSProperties}>
+                    {JUEGOS.map((j) => {
+                        const [ancho, alto] = CAPTURA[j.slug];
+                        return (
+                            <li key={j.slug}>
+                                <Link className="rin-juego" href={`/juegos/${j.slug}`}>
+                                    {/* El nombre del juego ya nombra el enlace: la captura acompaña. */}
+                                    <img src={`/juegos/${j.slug}-640.avif`} srcSet={`/juegos/${j.slug}-640.avif 640w, /juegos/${j.slug}-960.avif 960w`}
+                                        sizes="(min-width: 1240px) 578px, (min-width: 561px) 47vw, 100vw"
+                                        width={ancho} height={alto} alt="" loading="lazy" decoding="async" />
+                                    <span><b>{j.nombre}</b>{j.resumen}</span>
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ul>
+                <ul className="rin-otros" aria-label="Otras formas de recorrer el sitio" data-sube="" style={{ "--i": 3 } as CSSProperties}>
+                    {/* El escritorio con <a>, como en el pie: carga entero, con su propia página. */}
+                    <li><a href="/escritorio"><b>Modo escritorio</b>Todo el sitio como un escritorio, con ventanas, menú de inicio y explorador de archivos.</a></li>
+                    <li><Link href="/como-se-hizo"><b>Cómo se hizo</b>Qué se midió, qué se decidió y cómo se comprueba cada parte de este sitio.</Link></li>
+                </ul>
+            </Vista>
+        </section>
+    );
+}

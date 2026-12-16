@@ -7,7 +7,7 @@ import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import "./pie.css";
 
 const ENLACES = [
-    ["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/herramientas", "Herramientas"], ["/blog", "Blog"], ["/indice-web-chilena", "Índice web chilena"], ["/como-se-hizo", "Cómo se hizo"], ["/sobre-mi", "Sobre mí"], ["/escritorio", "Modo escritorio"],
+    ["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/herramientas", "Herramientas"], ["/blog", "Blog"], ["/indice-web-chilena", "Índice web chilena"], ["/como-se-hizo", "Cómo se hizo"], ["/sobre-mi", "Sobre mí"], ["/escritorio", "Modo escritorio"], ["/juegos", "Juegos"],
     ["/cotizacion", "Portal de clientes"], ["/privacidad", "Privacidad"], ["/terminos", "Términos"],
 ] as const;
 

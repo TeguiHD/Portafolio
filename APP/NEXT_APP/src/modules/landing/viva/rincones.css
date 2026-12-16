@@ -1,0 +1,35 @@
+/* Rincones del sitio en la portada (prefijo rin-): el título con su bajada, los dos juegos en grande y, debajo, los otros
+   rincones. Sin sombras: la sección se escala con el desplazamiento. */
+.rin { padding-block: 110px; }
+.rin-rejilla { display: grid; gap: 44px; }
+.rin-texto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(28px, 5vw, 72px); align-items: end; }
+.rin-texto h2 { grid-row: 1 / 3; text-wrap: balance; }
+.rin-texto > p { grid-column: 2; max-width: 46ch; color: var(--mut); font-size: 18px; line-height: 1.55; }
+.rin-acciones { margin-top: 18px; }
+
+.rin-juegos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.rin-juego { display: grid; gap: 16px; color: var(--mut); font-size: 15.5px; line-height: 1.45; text-decoration: none; }
+/* Las dos capturas al mismo formato (OpenTTD es 16:10 y Freedoom 4:3): a Freedoom se le recorta arriba, no el marcador. */
+.rin-juego img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 100%; border-radius: 18px; border: 1px solid var(--linea-2); background: var(--sup); transition: border-color .25s; }
+.rin-juego b, .rin-otros b { display: block; margin-bottom: 4px; color: var(--txt); font-weight: 700; letter-spacing: -.015em; text-decoration: underline transparent 2px; text-underline-offset: 5px; transition: text-decoration-color .25s; }
+.rin-juego b { font-size: 22px; }
+.rin-juego:hover img { border-color: var(--acento); }
+:is(.rin-juego, .rin-otros a):hover b { text-decoration-color: var(--acento); }
+:is(.rin-juego, .rin-otros a):focus-visible { outline: 2px solid var(--acento); outline-offset: 6px; border-radius: 18px; }
+
+.rin-otros { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.rin-otros a { display: block; height: 100%; padding: 18px 0 0; border-top: 1px solid var(--linea); color: var(--mut); font-size: 15.5px; line-height: 1.45; text-decoration: none; }
+.rin-otros b { font-size: 18px; }
+
+@media (max-width: 820px) {
+  .rin { padding-block: 80px; }
+  .rin-rejilla { gap: 36px; }
+  .rin-texto { grid-template-columns: minmax(0, 1fr); }
+  .rin-texto h2 { grid-row: auto; }
+  .rin-texto > p { grid-column: 1; }
+  .rin-texto h2 + p { margin-top: 14px; }
+}
+@media (max-width: 560px) {
+  .rin-juegos { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .rin-otros { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+}

@@ -5,6 +5,7 @@ import { Herramientas } from "./Herramientas";
 import { Blog } from "./Blog";
 import { IndicePortada } from "./IndicePortada";
 import { Contacto } from "./Contacto";
+import { Rincones } from "./Rincones";
 import { Firma } from "./Firma";
 import type { Titular } from "./BlogTambor";
 
@@ -21,6 +22,7 @@ export function Portada({ titulares }: { titulares?: Titular[] }) {
             <IndicePortada />
             <Blog titulares={titulares} />
             <Contacto />
+            <Rincones />
             <Firma />
         </>
     );
