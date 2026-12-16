@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-/** La portada: hero, proyectos, herramientas, blog, contacto y la firma de cierre. */
+/** La portada: hero, proyectos, herramientas, índice, blog, contacto, los rincones del sitio y la firma de cierre. */
 export default function Home() {
   return (
     <Esqueleto portada inicio="#inicio" contacto="#contacto" enlaces={ENLACES_PORTADA}>
