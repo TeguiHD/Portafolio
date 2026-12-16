@@ -1,14 +1,23 @@
-"""Comprueba la traducción de Freedoom antes de compilar el WAD.
+"""Comprueba la traducción de Freedoom.
 
     python3 -I comprobar.py --textos
+    python3 -I comprobar.py --graficos freedoom1.wad freedoom2.wad
 
-Revisa dehacked-es.txt contra las fuentes del motor (Chocolate Doom en doom-wasm) y el DEHACKED de Freedoom,
+--textos revisa dehacked-es.txt contra las fuentes del motor (Chocolate Doom en doom-wasm) y el DEHACKED de Freedoom,
 en las dos fases, tal como las arma simplecpp:
 
 - cada texto que el juego muestra tiene traducción, y ninguna quedó igual al inglés;
 - cada carácter tiene letra en la tipografía (ASCII de STCFN o la lista de glifos/caracteres.txt);
 - cada línea cabe en la pantalla de 320 px, medida con las anchuras reales de STCFN del WAD;
 - los bloques Text tienen bien contados sus largos y conservan los %s del original.
+
+--graficos revisa los WAD compilados y el árbol de Freedoom con que se hicieron:
+
+- cada gráfico de texto (menús, intermedios) cabe en el espacio en que lo dibuja Chocolate Doom, sin pisar el valor
+  que va a su derecha («Mensajes: sí», «Detalle gráfico: alto»);
+- cada carácter de los textos gráficos tiene su letra: la tipografía grande (fontchars) para config.py y los nombres
+  de niveles, episodios y dificultades; la chica (STCFN) para la ayuda, los créditos y el final de la fase 1;
+- los créditos caben en su pantalla, a lo ancho y a lo alto.
 
 Sale con 0 si todo está bien; si no, imprime cada problema y sale con 1.
 """
@@ -40,9 +49,11 @@ CAPTURA = "screen shot"
 # Pantallas de texto entre episodios: F_TextWrite escribe desde x = 10 y deja 11 px por renglón.
 FINALES = re.compile(r"[ECPT]\dTEXT")
 ANCHO_PANTALLA = 320
+ALTO_PANTALLA = 200
 ANCHO_FINAL = ANCHO_PANTALLA - 10
 RENGLONES_FINAL = 17
 ANCHO_ESPACIO = 4
+ALTO_RENGLON_CHICO = 8  # el que usa smtextgen al armar las pantallas de ayuda y créditos
 
 FORMATO = re.compile(r"%[-+ #0]*\d*(?:\.\d+)?[a-zA-Z%]")
 
@@ -268,6 +279,119 @@ class Tipografia:
         return total
 
 
+# --- Gráficos de texto -----------------------------------------------------------------------------------------------
+
+# Dónde dibuja Chocolate Doom cada gráfico de texto: (x, borde derecho que no debe pasar). Un gráfico que se sale de la
+# pantalla cierra el juego («Bad V_DrawPatch»); los bordes menores que 320 evitan pisar lo que va a su derecha. Si el
+# borde es el nombre de otro gráfico, es donde ese empieza de verdad: su x menos el desplazamiento que trae en el WAD.
+# Fuentes: m_menu.c (MainDef, EpiDef, NewDef, OptionsDef, SoundDef y los títulos) y wi_stuff.c (SP_STATSX = 50,
+# SP_TIMEX = 16; porcentajes con tres cifras de 15 px que terminan en x = 270; tiempos «mm:ss» de 65 px que
+# terminan en x = 144 y x = 304).
+ESPACIO = {
+    **dict.fromkeys(("M_NGAME", "M_OPTION", "M_LOADG", "M_SAVEG", "M_RDTHIS", "M_QUITG"), (97, 320)),
+    **dict.fromkeys(("M_EPI1", "M_EPI2", "M_EPI3", "M_EPI4"), (48, 320)),
+    **dict.fromkeys(("M_JKILL", "M_ROUGH", "M_HURT", "M_ULTRA", "M_NMARE"), (48, 320)),
+    "M_EPISOD": (54, 320), "M_SKILL": (54, 320), "M_NEWG": (96, 320), "M_OPTTTL": (108, 320),
+    **dict.fromkeys(("M_ENDGAM", "M_SCRNSZ", "M_MSENS", "M_SVOL"), (60, 320)),
+    "M_MESSG": (60, "M_MSGON"), "M_MSGON": (180, 320), "M_MSGOFF": (180, 320),
+    "M_DETAIL": (60, "M_GDHIGH"), "M_GDHIGH": (235, 320), "M_GDLOW": (235, 320),
+    "M_SFXVOL": (80, 320), "M_MUSVOL": (80, 320),
+    **dict.fromkeys(("WIOSTK", "WIOSTI", "WISCRT2"), (50, 221)),
+    "WITIME": (16, 75), "WIPAR": (176, 235),
+}
+
+# Aire mínimo entre un rótulo y el valor que va a su derecha («Mensajes:  sí»).
+SEPARACION = 2
+
+# Claves del DEHACKED que textgen dibuja con la tipografía grande (config.py las lee de p2_deh.lmp y fdm_deh.lmp).
+CLAVES_GRAFICAS = re.compile(r"HUSTR_E\dM\d|HUSTR_\d+|TXT_D\dE\d|SKILL_\w+")
+
+
+def leer_graficos(ruta_wad):
+    """Ancho y desplazamiento horizontal de cada lump del WAD que tiene cabecera de patch."""
+    datos = pathlib.Path(ruta_wad).read_bytes()
+    cantidad, inicio = struct.unpack_from("<ii", datos, 4)
+    graficos = {}
+    for i in range(cantidad):
+        posicion, tamano, nombre = struct.unpack_from("<ii8s", datos, inicio + 16 * i)
+        if tamano >= 8:
+            ancho, _, izquierda, _ = struct.unpack_from("<hhhh", datos, posicion)
+            graficos[nombre.rstrip(b"\0").decode("ascii", "replace").upper()] = (ancho, izquierda)
+    return graficos
+
+
+def textos_graficos(fuente, es):
+    """Textos que se dibujan como gráficos: (dónde, texto, tipografía), con "grande" o "chica"."""
+    texto = pathlib.Path(fuente) / "graphics" / "text"
+    textos = []
+    config = (texto / "config.py").read_text(encoding="utf-8")
+    textos += [("config.py", s, "grande") for s in re.findall(r'"\w+":\s*"((?:[^"\\]|\\.)*)"', config)]
+    for linea in pathlib.Path(es).read_text(encoding="utf-8").splitlines():
+        m = re.match(r"(\w+)\s*=\s*(.*)", linea)
+        if m and CLAVES_GRAFICAS.fullmatch(m.group(1)):
+            textos.append((m.group(1), re.sub(r"^\w*\d:\s*", "", m.group(2)), "grande"))
+    makefile = (texto / "Makefile").read_text(encoding="utf-8")
+    for comillas, suelto in re.findall(r'^\s*\d+,\d+\s+(?:"([^"]*)"|([^\s\\]+))', makefile, re.M):
+        valor = comillas or suelto
+        if not valor.startswith(("file:", "include:")):
+            textos.append(("Makefile", valor, "chica"))
+    textos.append(("credit.txt", (texto / "credit.txt").read_text(encoding="utf-8"), "chica"))
+    return textos
+
+
+def revisar_graficos(a):
+    fuente = pathlib.Path(a.fuente)
+    problemas = []
+    grandes = fuente / "graphics" / "text" / "fontchars"
+    for donde, texto, tipo in textos_graficos(fuente, a.es):
+        if tipo == "grande":
+            faltan = {c for c in texto if c != " " and not (grandes / f"font{ord(c):03d}.png").exists()}
+        else:
+            faltan = {c.upper() for c in texto if c not in " \n"
+                      and not (fuente / "graphics" / f"stcfn{ord(c.upper()):03d}.png").exists()}
+        if faltan:
+            problemas.append(f"{donde}: «{_corto(texto)}» usa letras que la tipografía {tipo} no tiene: "
+                             f"{' '.join(sorted(faltan))}")
+
+    makefile = (fuente / "graphics" / "text" / "Makefile").read_text(encoding="utf-8")
+    lista = re.search(r"TEXTGEN_GRAPHIC_LUMPS\s*=(.*?)\n\s*\n", makefile, re.S).group(1)
+    nombres = [n[:-4].upper() for n in re.findall(r"[\w]+\.png", lista)]
+    # smtextgen escribe credit.txt desde la posición del Makefile, con renglones de 8 px, en una imagen de 320 × 200
+    # que recorta lo que sobra sin avisar.
+    x_credito, y_credito = map(int, re.search(r'(\d+),(\d+)\s+"include:credit\.txt"', makefile).groups())
+    credito = (fuente / "graphics" / "text" / "credit.txt").read_text(encoding="utf-8").rstrip("\n").split("\n")
+    caben = (ALTO_PANTALLA - y_credito) // ALTO_RENGLON_CHICO
+    if len(credito) > caben:
+        problemas.append(f"credit.txt: tiene {len(credito)} renglones y desde y = {y_credito} caben {caben}")
+
+    for ruta_wad in a.graficos:
+        chica = Tipografia(leer_anchos(ruta_wad), set())
+        for numero, renglon in enumerate(credito, start=1):
+            if x_credito + chica.ancho(renglon) > ANCHO_PANTALLA:
+                problemas.append(f"credit.txt: el renglón {numero} mide {chica.ancho(renglon)} px y desde "
+                                 f"x = {x_credito} caben {ANCHO_PANTALLA - x_credito}")
+        graficos = leer_graficos(ruta_wad)
+        for nombre in nombres:
+            if nombre not in graficos:
+                continue
+            ancho, izquierda = graficos[nombre]
+            x, borde = ESPACIO.get(nombre, (0, ANCHO_PANTALLA))
+            x -= izquierda
+            if isinstance(borde, str):
+                vecino = borde
+                borde = ESPACIO[vecino][0] - graficos.get(vecino, (0, 0))[1] - SEPARACION
+            if x < 0 or x + ancho > borde:
+                problemas.append(f"{pathlib.Path(ruta_wad).name}: {nombre} mide {ancho} px y desde x = {x} "
+                                 f"caben {borde - max(x, 0)}")
+
+    for problema in dict.fromkeys(problemas):
+        print(problema)
+    if problemas:
+        return 1
+    print(f"Gráficos en orden en {', '.join(pathlib.Path(w).name for w in a.graficos)}.")
+    return 0
+
+
 # --- Revisión --------------------------------------------------------------------------------------------------------
 
 def revisar_textos(a):
@@ -382,6 +506,9 @@ def main(argumentos=None):
     wad = TRABAJO / "fuentes" / "freedoomwad" / "codigo" / "freedoom-0.13.0" / "freedoom2.wad"
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--textos", action="store_true", help="revisa dehacked-es.txt")
+    p.add_argument("--graficos", nargs="+", metavar="WAD", help="revisa los gráficos de texto de estos WAD")
+    p.add_argument("--fuente", default=TRABAJO / "freedoom-es" / "codigo",
+                   help="árbol de Freedoom con que se compilaron los WAD (con los glifos y el parche ya puestos)")
     p.add_argument("--englsh", default=doom / "d_englsh.h")
     p.add_argument("--bex", default=doom / "deh_bexstr.c")
     p.add_argument("--dstrings", default=doom / "dstrings.c")
@@ -392,9 +519,10 @@ def main(argumentos=None):
     p.add_argument("--no-se-muestran", action="append", metavar="CLAVE",
                    help="claves BEX que no hace falta traducir (reemplaza la lista propia)")
     a = p.parse_args(argumentos)
-    if not a.textos:
-        p.error("indica qué revisar: --textos")
-    return revisar_textos(a)
+    if not a.textos and not a.graficos:
+        p.error("indica qué revisar: --textos o --graficos")
+    codigo = revisar_textos(a) if a.textos else 0
+    return max(codigo, revisar_graficos(a) if a.graficos else 0)
 
 
 if __name__ == "__main__":

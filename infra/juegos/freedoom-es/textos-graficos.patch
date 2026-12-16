@@ -1,0 +1,520 @@
+Menús, intermedios, títulos, pausa, ayuda, créditos y final de la Fase 1 de Freedoom en español. config.py lee el DEHACKED en Latin-1 (la codificación del motor), textgen y smtextgen aceptan letras hasta el código 255, la ayuda reubica los objetos para que quepan los rótulos, y buildcfg.txt suma las letras chicas nuevas (¡ ¿ Á É Í Ñ Ó Ú Ü) y corre «PAUSA», «Tiempo:» y «alto/bajo» para que queden en su lugar.
+
+diff --git a/buildcfg.txt b/buildcfg.txt
+index 5a765be..fc9d7a1 100644
+--- a/buildcfg.txt
++++ b/buildcfg.txt
+@@ -730,6 +730,15 @@ STCFN121	0	0
+ STCFN123	0	0
+ STCFN124	0	0
+ STCFN125	0	0
++STCFN161	0	0
++STCFN191	0	0
++STCFN193	0	0
++STCFN201	0	0
++STCFN205	0	0
++STCFN209	0	0
++STCFN211	0	0
++STCFN218	0	0
++STCFN220	0	0
+ STFB1	0	0
+ STFB0	0	0
+ STFB2	0	0
+@@ -792,7 +801,7 @@ M_THERMR	0	0
+ M_THERMM	0	0
+ M_THERML	-2	0
+ M_ENDGAM	0	1
+-M_PAUSE	0	0	= pause
++M_PAUSE	-3	0
+ M_MESSG	0	1
+ M_MSGON		20	1
+ M_MSGOFF	20	1
+@@ -809,8 +818,8 @@ M_SAVEG	0	0
+ M_LOADG	0	0
+ M_DISP	0	0
+ M_MSENS	0	1
+-M_GDHIGH	26	1
+-M_GDLOW		26	1
++M_GDHIGH	16	1
++M_GDLOW		16	1
+ M_DETAIL	0	1
+ M_DISOPT	0	0
+ M_SCRNSZ	0	1
+@@ -874,7 +883,7 @@ WIF	0	0
+ WIMSTT	0	0
+ WIOSTS	0	0
+ WIOSTF	0	0
+-WITIME	0	0
++WITIME	10	0
+ WIPAR	0	0
+ WIMSTAR	0	0
+ WIMINUS	0	0
+diff --git a/graphics/text/Makefile b/graphics/text/Makefile
+index d0da8ef..6fddc7d 100644
+--- a/graphics/text/Makefile
++++ b/graphics/text/Makefile
+@@ -1,6 +1,5 @@
+ # textgen outputs these files which are included in the built WADs
+ # as lumps.
+-# m_pause.png is intentionally omitted.
+ TEXTGEN_GRAPHIC_LUMPS = \
+   m_detail.png m_disopt.png m_disp.png   m_endgam.png m_epi1.png   \
+   m_epi2.png   m_epi3.png   m_epi4.png   m_episod.png m_gdhigh.png \
+@@ -16,7 +15,7 @@ TEXTGEN_GRAPHIC_LUMPS = \
+   m_mess.png   m_mouse.png  m_multi.png  m_player.png m_serial.png \
+   m_setup.png  m_sound.png  m_stat.png   m_status.png m_tcpip.png  \
+   m_versen.png m_video.png  m_wad.png    m_wadopt.png m_weap.png   \
+-  m_crispy.png                                                     \
++  m_crispy.png m_pause.png                                         \
+   prboom.png   t_phase1.png t_phase2.png                           \
+   m_ultra.png  wibp1.png    wibp2.png    wibp3.png    wibp4.png    \
+   wicolon.png  wienter.png  wif.png      wifrgs.png   wipcnt.png   \
+@@ -54,7 +53,7 @@ TEXTGEN_GRAPHIC_LUMPS = \
+ TEXTGEN_GRAPHICS = $(TEXTGEN_GRAPHIC_LUMPS)                                \
+   helpttl.png  freettl.png
+ 
+-all: text_strings help.png credit.png wikilrs.png wivctms.png titlepic
++all: text_strings help.png credit.png wikilrs.png wivctms.png titlepic endtext
+ 
+ # Generate the menu and level strings
+ text_strings: config.py fontchars ../../lumps/dehacked/dehacked.txt
+@@ -69,8 +68,8 @@ helpbg.png: ../interpic.png
+ help.png: text_strings helpbg.png
+ 	./smtextgen help.png 320x200                 \
+ 	   -background "helpbg.png"                  \
+-	   150,2   "file:helpttl.png"                \
+-	   10,20   "Weapons"                         \
++	   131,2   "file:helpttl.png"                \
++	   10,20   "Armas"                           \
+ 	   20,33   "file:../../sprites/csawa0.png"   \
+ 	   90,25   "file:../../sprites/shota0.png"   \
+ 	   90,40   "file:../../sprites/sgn2a0.png"   \
+@@ -78,51 +77,51 @@ help.png: text_strings helpbg.png
+ 	   161,35  "file:../../sprites/launa0.png"   \
+ 	   235,18  "file:../../sprites/plasa0.png"   \
+ 	   235,33  "file:../../sprites/bfuga0.png"   \
+-	   10,62   "Bullets"                         \
++	   10,62   "Balas"                           \
+ 	   80,57   "file:../../sprites/ammoa0.png"   \
+ 	   68,62   "file:../../sprites/clipa0.png"   \
+-	   113,62  "Shells"                          \
+-	   180,57  "file:../../sprites/sboxa0.png"   \
+-	   163,62  "file:../../sprites/shela0.png"   \
+-	   252,60  "Backpack"                        \
++	   113,62  "Cartuchos"                       \
++	   206,57  "file:../../sprites/sboxa0.png"   \
++	   189,62  "file:../../sprites/shela0.png"   \
++	   258,60  "Mochila"                         \
+ 	   272,69  "file:../../sprites/bpaka0.png"   \
+-	   10,85   "Missiles"                        \
++	   10,85   "Misiles"                         \
+ 	   90,75   "file:../../sprites/broka0.png"   \
+ 	   76,75   "file:../../sprites/rocka0.png"   \
+-	   158,85  "Energy"                          \
+-	   225,76  "file:../../sprites/celpa0.png"   \
+-	   206,84  "file:../../sprites/cella0.png"   \
+-	   10,110  "Health"                          \
++	   158,85  "Energía"                         \
++	   232,76  "file:../../sprites/celpa0.png"   \
++	   213,84  "file:../../sprites/cella0.png"   \
++	   10,110  "Salud"                           \
+ 	   63,106  "file:../../sprites/bon1a0.png"   \
+ 	   100,101  "file:../../sprites/media0.png"   \
+ 	   79,113  "file:../../sprites/stima0.png"   \
+ 	   132,102 "file:../../sprites/pstra0.png"   \
+-	   180,110 "Armor"                           \
+-	   276,105 "file:../../sprites/arm2b0.png"   \
+-	   240,102 "file:../../sprites/arm1b0.png"   \
+-	   225,109 "file:../../sprites/bon2b0.png"   \
+-	   145,134 "Map"                             \
+-	   175,122 "file:../../sprites/pmapa0.png"   \
+-	   10,134  "Big Boost"                       \
++	   166,110 "Blindaje"                        \
++	   279,105 "file:../../sprites/arm2b0.png"   \
++	   243,102 "file:../../sprites/arm1b0.png"   \
++	   228,109 "file:../../sprites/bon2b0.png"   \
++	   141,134 "Mapa"                            \
++	   181,122 "file:../../sprites/pmapa0.png"   \
++	   10,134  "Oleadas"                         \
+ 	   84,127  "file:../../sprites/soula0.png"   \
+ 	   110,127 "file:../../sprites/megaa0.png"   \
+-	   10,155  "Light"                           \
+-	   48,152  "file:../../sprites/pvisa0.png"   \
+-	   34,177  "Cloak"                           \
++	   10,155  "Gafas"                           \
++	   54,152  "file:../../sprites/pvisa0.png"   \
++	   12,177  "Invisible"                       \
+ 	   80,161  "file:../../sprites/pinsa0.png"   \
+-	   119,177 "Invuln."                         \
+-	   174,166 "file:../../sprites/pinva0.png"   \
+-	   265,137 "Keys"                            \
++	   113,177 "Invencible"                      \
++	   188,166 "file:../../sprites/pinva0.png"   \
++	   257,137 "Llaves"                          \
+ 	   254,149 "file:../../sprites/rkeya0.png"   \
+ 	   271,149 "file:../../sprites/ykeya0.png"   \
+ 	   288,149 "file:../../sprites/bkeya0.png"   \
+ 	   255,173 "file:../../sprites/rskua0.png"   \
+ 	   273,173 "file:../../sprites/yskua0.png"   \
+ 	   291,173 "file:../../sprites/bskua0.png"   \
+-	   130,155 "Rescue suit"                     \
++	   98,153  "Traje de rescate"                \
+ 	   215,137 "file:../../sprites/suita0.png"   \
+ 	   2,192 "https://freedoom.github.io/"       \
+-	   214,192 "<Esc> to return"
++	   206,192 "Esc para volver"
+ 	cp $@ ../
+ 
+ 
+@@ -134,18 +133,52 @@ credit.png: text_strings helpbg.png credit.txt
+ 	cp $@ ../
+ 
+ wikilrs_horiz.png:
+-	./smtextgen $@ 49x7 \
+-	    0,0  killers
++	./smtextgen $@ 63x7 \
++	    0,0  asesinos
+ 
+ wikilrs.png: wikilrs_horiz.png
+ 	./rotate wikilrs_horiz.png 270 $@
+ 	cp $@ ../
+ 
+ wivctms.png:
+-	./smtextgen $@ 54x7 \
+-	    0,0  victims
++	./smtextgen $@ 63x7 \
++	    0,0  víctimas
+ 	cp $@ ../
+ 
++# "Continuará..." at the end of Phase 1, typed out in seven steps.
++END_TEXT = end0.png end1.png end2.png end3.png end4.png end5.png end6.png
++
++endtext: $(END_TEXT)
++	cp $(END_TEXT) ../
++
++end0.png:
++	./smtextgen $@ 8x7 \
++	    0,0  "C"
++
++end1.png:
++	./smtextgen $@ 25x7 \
++	    0,0  "CON"
++
++end2.png:
++	./smtextgen $@ 39x7 \
++	    0,0  "CONTI"
++
++end3.png:
++	./smtextgen $@ 55x7 \
++	    0,0  "CONTINU"
++
++end4.png:
++	./smtextgen $@ 64x7 \
++	    0,0  "CONTINUA"
++
++end5.png:
++	./smtextgen $@ 80x7 \
++	    0,0  "CONTINUARÁ"
++
++end6.png:
++	./smtextgen $@ 92x7 \
++	    0,0  "CONTINUARÁ..."
++
+ titlepic: fd1title.png fd2title.png fdmtitle.png
+ 
+ fd1title.png: text_strings ../titlepic/titlepic.png ../m_doom.png 
+@@ -165,7 +198,7 @@ clean:
+ 	    graphics.stamp *.pyc credtext.png	                    \
+ 	    credtext.png credit.png dmwilv*.png wikilrs.png		    \
+ 	    wivctms.png wikilrs_horiz.png ../credit.png ../help.png	\
+-	    ../wikilrs.png ../wivctms.png                           \
++	    ../wikilrs.png ../wivctms.png $(END_TEXT)               \
+ 		fd1title.png fd2title.png fdmtitle.png                  \
+ 	    ../fd1title.png ../fd2title.png ../fdmtitle.png 
+ 	for graphic in $(TEXTGEN_GRAPHICS); do $(RM) ../$$graphic; done
+diff --git a/graphics/text/config.py b/graphics/text/config.py
+index bca9fca..ac45942 100644
+--- a/graphics/text/config.py
++++ b/graphics/text/config.py
+@@ -83,7 +83,8 @@ def read_bex_lump(filename):
+         Dictionary mapping from name to value.
+     """
+     result = {}
+-    with open(filename) as f:
++    # The translated DEHACKED lump is Latin-1, the encoding the engine reads.
++    with open(filename, encoding="latin-1") as f:
+         for line in f:
+             # Ignore comments:
+             line = line.strip()
+@@ -113,29 +114,29 @@ white_graphics = {
+     "wibp4": "P4",
+     "wicolon": ":",
+     # These files are for the title screens of Phase 1 and Phase 2
+-    "t_phase1": "PHASE 1",
+-    "t_phase2": "PHASE 2",
++    "t_phase1": "FASE 1",
++    "t_phase2": "FASE 2",
+ }
+ 
+ blue_graphics = {
+-    "m_disopt": "DISPLAY OPTIONS",
+-    "m_episod": "Choose Episode:",
+-    "m_optttl": "OPTIONS",
+-    "m_skill": "Choose Skill Level:",
++    "m_disopt": "OPCIONES DE PANTALLA",
++    "m_episod": "Elige un episodio:",
++    "m_optttl": "OPCIONES",
++    "m_skill": "Elige la dificultad:",
+ }
+ 
+ red_graphics = {
+     # Title for the HELP/HELP1 screen:
+-    "helpttl": "Help",
++    "helpttl": "Ayuda",
+     # Title for CREDIT
+     "freettl": "Freedoom",
+-    "m_ngame": "New Game",
+-    "m_option": "Options",
+-    "m_loadg": "Load Game",
+-    "m_saveg": "Save Game",
+-    "m_rdthis": "Read This!",
+-    "m_quitg": "Quit Game",
+-    "m_newg": "NEW GAME",
++    "m_ngame": "Nueva partida",
++    "m_option": "Opciones",
++    "m_loadg": "Cargar partida",
++    "m_saveg": "Guardar partida",
++    "m_rdthis": "¡Lee esto!",
++    "m_quitg": "Salir del juego",
++    "m_newg": "NUEVA PARTIDA",
+     "m_epi1": read_bex_string(freedoom_bex,"TXT_D1E1"),
+     "m_epi2": read_bex_string(freedoom_bex,"TXT_D1E2"),
+     "m_epi3": read_bex_string(freedoom_bex,"TXT_D1E3"),
+@@ -145,37 +146,37 @@ red_graphics = {
+     "m_hurt": read_bex_string(freedoom_bex,"SKILL_NORMAL"),
+     "m_ultra": read_bex_string(freedoom_bex,"SKILL_HARD"),
+     "m_nmare": read_bex_string(freedoom_bex,"SKILL_NIGHTMARE"),
+-    "m_lgttl": "LOAD GAME",
+-    "m_sgttl": "SAVE GAME",
+-    "m_endgam": "End Game",
+-    "m_messg": "Messages:",
+-    "m_msgoff": "off",
+-    "m_msgon": "on",
+-    "m_msens": "Mouse Sensitivity",
+-    "m_detail": "Graphic Detail:",
+-    "m_gdhigh": "high",
+-    "m_gdlow": "low",
+-    "m_scrnsz": "Screen Size",
+-    "m_svol": "Sound Volume",
+-    "m_sfxvol": "Sfx Volume",
+-    "m_musvol": "Music Volume",
+-    "m_disp": "Display",
+-    "wif": "finished",
+-    "wiostk": "kills",
+-    "wiosti": "items",
+-    "wiscrt2": "secret",
+-    "wiosts": "scrt",
++    "m_lgttl": "CARGAR PARTIDA",
++    "m_sgttl": "GUARDAR PARTIDA",
++    "m_endgam": "Terminar partida",
++    "m_messg": "Mensajes:",
++    "m_msgoff": "no",
++    "m_msgon": "sí",
++    "m_msens": "Sensibilidad del mouse",
++    "m_detail": "Detalle gráfico:",
++    "m_gdhigh": "alto",
++    "m_gdlow": "bajo",
++    "m_scrnsz": "Tamaño de pantalla",
++    "m_svol": "Volumen de sonido",
++    "m_sfxvol": "Efectos",
++    "m_musvol": "Música",
++    "m_disp": "Pantalla",
++    "wif": "completado",
++    "wiostk": "enemigos",
++    "wiosti": "objetos",
++    "wiscrt2": "secretos",
++    "wiosts": "secr",
+     "wifrgs": "frgs",
+-    "witime": "Time:",
+-    "wisucks": "sucks",
++    "witime": "Tiempo:",
++    "wisucks": "eterno",
+     "wimstt": "Total:",
+-    "wipar": "Par:",
++    "wipar": "Meta:",
+     "wip1": "P1",
+     "wip2": "P2",
+     "wip3": "P3",
+     "wip4": "P4",
+     "wiostf": "f.",
+-    "wimstar": "you",
++    "wimstar": "tú",
+     "winum0": "0",
+     "winum1": "1",
+     "winum2": "2",
+@@ -188,54 +189,56 @@ red_graphics = {
+     "winum9": "9",
+     "wipcnt": "%",
+     "wiminus": "-",
+-    "wienter": "ENTERING",
+-#    "m_pause": "pause",  # Doom is hard-coded to assume M_PAUSE is 68px, FD's font makes it 52
++    "wienter": "ENTRANDO EN",
++    # Doom is hard-coded to assume M_PAUSE is 68px; buildcfg.txt shifts
++    # this one so that it stays centered.
++    "m_pause": "PAUSA",
+     # Extra graphics used in PrBoom's menus. Generate these as well
+     # so that when we play in PrBoom the menus look consistent.
+     "prboom": "PrBoom",
+     "m_generl": "General",
+-    "m_setup": "Setup",
+-    "m_keybnd": "Key Bindings",
+-    "m_weap": "Weapons",
+-    "m_stat": "Status Bar/HUD",
+-    "m_auto": "Automap",
+-    "m_enem": "Enemies",
+-    "m_mess": "Messages",
+-    "m_chat": "Chat Strings",
++    "m_setup": "Configuración",
++    "m_keybnd": "Teclas",
++    "m_weap": "Armas",
++    "m_stat": "Barra de estado/HUD",
++    "m_auto": "Automapa",
++    "m_enem": "Enemigos",
++    "m_mess": "Mensajes",
++    "m_chat": "Frases del chat",
+     "m_horsen": "horizontal",
+     "m_versen": "vertical",
+-    "m_loksen": "mouse look",
+-    "m_accel": "acceleration",
++    "m_loksen": "mirar con el mouse",
++    "m_accel": "aceleración",
+     # Extra graphics from SMMU/Eternity Engine:
+-    "m_about": "about",
+-    "m_chatm": "Chat Strings",
+-    "m_compat": "Compatibility",
++    "m_about": "acerca de",
++    "m_chatm": "Frases del chat",
++    "m_compat": "Compatibilidad",
+     "m_demos": "demos",
+-    "m_dmflag": "deathmatch flags",
+-    "m_etcopt": "eternity options",
+-    "m_feat": "Features",
+-    "m_gset": "game settings",
+-    "m_hud": "heads up display",
+-    "m_joyset": "joysticks",
+-    "m_ldsv": "Load/Save",
+-    "m_menus": "Menu Options",
+-    "m_mouse": "mouse options",
+-    "m_player": "player setup",
+-    "m_serial": "serial connection",
+-    "m_sound": "sound options",
+-    "m_status": "status bar",
+-    "m_tcpip": "tcp/ip connection",
+-    "m_video": "video options",
+-    "m_wad": "load wad",
+-    "m_wadopt": "wad options",
++    "m_dmflag": "opciones de combate",
++    "m_etcopt": "opciones de eternity",
++    "m_feat": "Funciones",
++    "m_gset": "ajustes de partida",
++    "m_hud": "datos en pantalla",
++    "m_joyset": "controles",
++    "m_ldsv": "Cargar/Guardar",
++    "m_menus": "Opciones de menú",
++    "m_mouse": "opciones del mouse",
++    "m_player": "jugador",
++    "m_serial": "conexión serial",
++    "m_sound": "opciones de sonido",
++    "m_status": "barra de estado",
++    "m_tcpip": "conexión tcp/ip",
++    "m_video": "opciones de video",
++    "m_wad": "cargar wad",
++    "m_wadopt": "opciones de wad",
+     # This is from SMMU too, and if we follow things to the letter,
+     # ought to be all lower-case. However, same lump name is used
+     # by other ports (Zandronum) which expect a taller graphic to
+     # match the other main menu graphics. Eternity Engine doesn't
+     # use it any more, and on SMMU there's enough space for it.
+-    "m_multi": "Multiplayer",
++    "m_multi": "Multijugador",
+     # Crispy Doom's Crispness menu:
+-    "m_crispy": "Crispness",
++    "m_crispy": "Nitidez",
+ }
+ 
+ 
+diff --git a/graphics/text/credit.txt b/graphics/text/credit.txt
+index 6848dab..6d359ca 100644
+--- a/graphics/text/credit.txt
++++ b/graphics/text/credit.txt
+@@ -1,20 +1,19 @@
+-Freedoom is a collaborative effort to
+-create a complete free content game.
+-It is the combined work of many, many
+-different artists, musicians, level
+-designers and programmers, more than is
+-possible to list on this page alone.
+-Thanks go to everyone who has contributed
+-and helped to make Freedoom a reality.
++Freedoom es un proyecto colectivo para
++crear un juego completo de contenido
++libre. Es el trabajo conjunto de muchos,
++muchísimos artistas, músicos,
++diseñadores de niveles y programadores:
++más de los que caben en esta página.
++Gracias a todos los que han colaborado
++para hacer de Freedoom una realidad.
+ 
+-Freedoom is distributed as free software
+-under the terms of the BSD license, and is
+-under continual development and
+-improvement. If you like the project and
+-want to help make it better, visit the
+-Freedoom website:
++Freedoom se distribuye como software
++libre bajo los términos de la licencia
++BSD, y sigue en desarrollo y mejora
++continua. Si te gusta el proyecto y
++quieres ayudar a mejorarlo, visita el
++sitio web de Freedoom:
+ 
+         https://freedoom.github.io/
+ 
+-Thanks for playing.
+-
++Gracias por jugar.
+diff --git a/graphics/text/smtextgen b/graphics/text/smtextgen
+index ce54468..67e5b1d 100755
+--- a/graphics/text/smtextgen
++++ b/graphics/text/smtextgen
+@@ -36,7 +36,7 @@ class SmallTextGenerator(object):
+     def get_font_widths(self):
+         charfiles = glob("../stcfn*.png")
+         self.char_widths = {}
+-        for c in range(128):
++        for c in range(256):
+             filename = self.char_filename(chr(c))
+             if filename not in charfiles:
+                 continue
+@@ -133,7 +133,7 @@ if __name__ == "__main__":
+     for xy, string in args["strings"]:
+         # Allow contents of a file to be included with special prefix:
+         if string.startswith("include:"):
+-            with open(string[8:]) as f:
++            with open(string[8:], encoding="utf-8") as f:
+                 string = f.read()
+ 
+         # Allow special notation to indicate an image file to just draw
+diff --git a/graphics/text/textgen b/graphics/text/textgen
+index db76050..5479e06 100755
+--- a/graphics/text/textgen
++++ b/graphics/text/textgen
+@@ -48,7 +48,7 @@ class TextGenerator(object):
+     def get_font_widths(self):
+         charfiles = glob("%s/font*.png" % self.fontdir)
+         self.char_widths = {}
+-        for c in range(128):
++        for c in range(256):
+             filename = self.char_filename(chr(c))
+             if filename not in charfiles:
+                 continue

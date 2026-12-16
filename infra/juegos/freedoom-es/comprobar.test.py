@@ -159,5 +159,125 @@ class Textos(unittest.TestCase):
         self.assertIn("Text", salida)
 
 
+def wad(graficos):
+    """WAD con un gráfico por nombre: solo la cabecera de patch. Cada valor es el ancho, o (ancho, desplazamiento
+    a la izquierda)."""
+    datos, directorio = b"", b""
+    for nombre, medida in graficos.items():
+        ancho, izquierda = medida if isinstance(medida, tuple) else (medida, 0)
+        directorio += struct.pack("<ii8s", 12 + len(datos), 8, nombre.encode())
+        datos += struct.pack("<hhhh", ancho, 15, izquierda, 0)
+    return b"IWAD" + struct.pack("<ii", len(graficos), 12 + len(datos)) + datos + directorio
+
+
+CONFIG = '''
+FONT_KERNING_RULES = {
+    r"T[0ACOSZacos]": -2,
+}
+red_graphics = {
+    "m_ngame": "Nueva partida",
+    "m_epi1": read_bex_string(freedoom_bex, "TXT_D1E1"),
+}
+'''
+MAKEFILE = '''TEXTGEN_GRAPHIC_LUMPS = m_ngame.png m_epi1.png \\
+  m_detail.png m_gdhigh.png wilv00.png
+
+help.png: text_strings helpbg.png
+\t./smtextgen help.png 320x200 \\
+\t   150,2   "file:helpttl.png" \\
+\t   10,20   "Armas" \\
+\t   214,192 "<Esc> para volver"
+
+credit.png: text_strings helpbg.png credit.txt
+\t./smtextgen credit.png 320x200 \\
+\t   120,5  "file:freettl.png" \\
+\t   10,30  "include:credit.txt"
+
+wivctms.png:
+\t./smtextgen $@ 54x7 \\
+\t    0,0  victimas
+'''
+
+
+# Letras chicas de 7 px: los créditos se miden con los anchos del WAD.
+LETRAS_CHICAS = {f"STCFN{codigo:03d}": 7 for codigo in range(33, 96)}
+
+
+def comprobar_graficos(graficos=None, config=CONFIG, credito="Gracias por jugar.\n", nivel="Prisión exterior",
+                       sin_letra=()):
+    with tempfile.TemporaryDirectory() as d:
+        d = pathlib.Path(d)
+        texto = d / "graphics" / "text"
+        (texto / "fontchars").mkdir(parents=True)
+        for codigo in list(range(33, 127)) + [ord(c) for c in "ÁÉÍÓÚÜÑáéíóúüñ¡¿"]:
+            if chr(codigo) not in sin_letra:
+                (texto / "fontchars" / f"font{codigo:03d}.png").write_bytes(b"")
+        for codigo in list(range(33, 96)) + [ord(c) for c in "ÁÉÍÓÚÜÑ¡¿"]:
+            if chr(codigo) not in sin_letra:
+                (d / "graphics" / f"stcfn{codigo:03d}.png").write_bytes(b"")
+        (texto / "config.py").write_text(config, encoding="utf-8")
+        (texto / "Makefile").write_text(MAKEFILE, encoding="utf-8")
+        (texto / "credit.txt").write_text(credito, encoding="utf-8")
+        es = d / "es.txt"
+        es.write_text(f"[STRINGS]\nHUSTR_E1M1 = E1M1: {nivel}\nTXT_D1E1 = Brote\n", encoding="utf-8")
+        ruta_wad = d / "freedoom2.wad"
+        ruta_wad.write_bytes(wad(graficos or {"M_NGAME": 150, "M_EPI1": 200, "WILV00": 180, **LETRAS_CHICAS}))
+        r = subprocess.run([sys.executable, "-I", str(SCRIPT), "--graficos", ruta_wad, "--fuente", d, "--es", es],
+                           capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+
+class Graficos(unittest.TestCase):
+    def test_todo_bien(self):
+        codigo, salida = comprobar_graficos()
+        self.assertEqual(codigo, 0, salida)
+
+    def test_un_grafico_de_330_px(self):
+        codigo, salida = comprobar_graficos({"M_NGAME": 150, "M_EPI1": 200, "WILV00": 330})
+        self.assertEqual(codigo, 1)
+        self.assertIn("WILV00", salida)
+        self.assertIn("330", salida)
+
+    def test_un_item_del_menu_principal_que_se_sale_desde_x_97(self):
+        codigo, salida = comprobar_graficos({"M_NGAME": 230, "M_EPI1": 200, "WILV00": 180})
+        self.assertEqual(codigo, 1)
+        self.assertIn("M_NGAME", salida)
+
+    def test_un_rotulo_que_pisa_el_valor_que_el_wad_corre_a_la_izquierda(self):
+        # «alto» va en x = 235 con 26 px de desplazamiento: empieza en 209, y el rótulo termina en 60 + 153 = 213.
+        codigo, salida = comprobar_graficos({"M_NGAME": 150, "M_EPI1": 200, "WILV00": 180,
+                                             "M_DETAIL": 153, "M_GDHIGH": (39, 26)})
+        self.assertEqual(codigo, 1)
+        self.assertIn("M_DETAIL", salida)
+
+    def test_un_caracter_de_config_sin_letra_grande(self):
+        codigo, salida = comprobar_graficos(config=CONFIG.replace("Nueva partida", "Nueva partida ~"), sin_letra="~")
+        self.assertEqual(codigo, 1)
+        self.assertIn("~", salida)
+
+    def test_un_nombre_de_nivel_sin_letra_grande(self):
+        codigo, salida = comprobar_graficos(sin_letra="ó")
+        self.assertEqual(codigo, 1)
+        self.assertIn("ó", salida)
+
+    def test_un_caracter_de_los_creditos_sin_letra_chica(self):
+        codigo, salida = comprobar_graficos(credito="Año nuevo\n", sin_letra="Ñ")
+        self.assertEqual(codigo, 1)
+        self.assertIn("Ñ", salida)
+
+    def test_un_renglon_de_los_creditos_que_pasa_el_borde(self):
+        # 45 letras de 7 px desde x = 10: terminan en 325.
+        codigo, salida = comprobar_graficos(credito="Gracias por jugar.\n" + "A" * 45 + "\n")
+        self.assertEqual(codigo, 1)
+        self.assertIn("credit.txt", salida)
+        self.assertIn("315", salida)
+
+    def test_creditos_con_mas_renglones_de_los_que_caben(self):
+        # Desde y = 30, con renglones de 8 px, caben 21 en 200 px.
+        codigo, salida = comprobar_graficos(credito="Gracias.\n" * 22)
+        self.assertEqual(codigo, 1)
+        self.assertIn("22 renglones", salida)
+
+
 if __name__ == "__main__":
     unittest.main()
