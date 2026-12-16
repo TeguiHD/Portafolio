@@ -1,0 +1,19 @@
+# Imagen de compilación de los juegos: el emsdk que fija OpenTTD, más lo que piden Chocolate Doom (autotools)
+# y Freedoom (deutex y Pillow). jaula.sh la construye la primera vez.
+ARG EMSDK_VERSION
+FROM docker.io/emscripten/emsdk:${EMSDK_VERSION}
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        gcc-12 g++-12 automake autoconf libtool pkg-config \
+        deutex python3-pil xz-utils unzip \
+    && update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-12 100 \
+    && update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-12 100 \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Puerto de liblzma para emscripten, tomado del código de OpenTTD (os/emscripten/ports/liblzma.py).
+COPY liblzma.py /emsdk/upstream/emscripten/tools/ports/contrib/liblzma.py
+
+# deutex se instala en /usr/games.
+ENV PATH="${PATH}:/usr/games"
