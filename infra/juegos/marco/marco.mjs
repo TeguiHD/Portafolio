@@ -10,7 +10,7 @@
  * - avisos, errores y créditos propios, en español (los alert() de los motores pasan por aquí).
  */
 import { TEXTOS } from "./textos.mjs";
-import { disponible } from "./almacen.mjs";
+import { disponible, reservarPartidas } from "./almacen.mjs";
 
 const DENSIDAD_TOPE = 2;
 const TELEFONO_VERTICAL = "(pointer: coarse) and (orientation: portrait) and (max-width: 600px)";
@@ -213,5 +213,10 @@ export function iniciarMarco(opciones) {
         },
         error: mostrarError,
         avisar,
+        /** Espera a tener las partidas para esta pestaña sola (ver reservarPartidas), con el aviso en la carga. */
+        async reservarPartidas() {
+            await reservarPartidas(juego, () => { estado.textContent = TEXTOS.otraPestana; });
+            estado.textContent = TEXTOS.preparando;
+        },
     };
 }

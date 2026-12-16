@@ -77,6 +77,17 @@ test("separar dos dedos acerca (rueda negativa) y juntarlos aleja (rueda positiv
     mock.timers.reset();
 });
 
+test("dos dedos que empiezan en el mismo punto, o que se juntan del todo, no congelan el juego", () => {
+    const { gestos, puntero } = preparar();
+    puntero("pointerdown", 1, 100, 100);
+    puntero("pointerdown", 2, 100, 100);
+    puntero("pointermove", 2, 300, 100);
+    puntero("pointermove", 2, 100, 100);
+    puntero("pointermove", 2, 300, 100);
+    assert.ok(gestos.every((g) => g.tipo === "rueda"));
+    assert.ok(gestos.length <= 18, `demasiados pasos de rueda: ${gestos.length}`);
+});
+
 test("soltar deja de escuchar", () => {
     mock.timers.enable({ apis: ["setTimeout"] });
     const { gestos, puntero, esperar, soltar } = preparar();

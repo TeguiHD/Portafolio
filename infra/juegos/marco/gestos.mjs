@@ -11,6 +11,10 @@
 const ESPERA_CLIC_DERECHO = 500;
 const TOLERANCIA = 10;
 const PASO_PELLIZCO = 1.12;
+/** Con los dedos casi juntos la distancia no sirve de referencia (y en cero no hay proporción que medir). */
+const PELLIZCO_MINIMO = 24;
+/** Tope de pasos de rueda por movimiento: un salto brusco del sensor no debe disparar decenas de zooms. */
+const PASOS_MAXIMOS = 6;
 
 /**
  * @param {EventTarget} el
@@ -67,9 +71,11 @@ export function traducirGestos(el, emitir) {
             ultimo = { x: d.x, y: d.y };
         } else if (modo === "pellizco" && dedos.size === 2) {
             const actual = distancia();
+            if (base < PELLIZCO_MINIMO) { base = actual; return; }
             const c = centro();
-            while (actual > base * PASO_PELLIZCO) { base *= PASO_PELLIZCO; emitir({ tipo: "rueda", ...c, delta: -1 }); }
-            while (actual < base / PASO_PELLIZCO) { base /= PASO_PELLIZCO; emitir({ tipo: "rueda", ...c, delta: 1 }); }
+            let pasos = 0;
+            while (actual > base * PASO_PELLIZCO && pasos++ < PASOS_MAXIMOS) { base *= PASO_PELLIZCO; emitir({ tipo: "rueda", ...c, delta: -1 }); }
+            while (actual < base / PASO_PELLIZCO && pasos++ < PASOS_MAXIMOS) { base /= PASO_PELLIZCO; emitir({ tipo: "rueda", ...c, delta: 1 }); }
         }
     };
 
