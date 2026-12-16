@@ -15,7 +15,7 @@ export function Bloqueo({ fase, ahora, fondo, alListo }: { fase: "encendido" | "
     useEffect(() => {
         const el = ref.current;
         el?.focus({ preventScroll: true });
-        let hecho = false, y0: number | null = null;
+        let hecho = false;
         const salir = (e?: Event) => {
             if (hecho) return;
             if (e instanceof KeyboardEvent && (e.key === "Tab" || e.key === "Shift" || e.metaKey || e.ctrlKey || e.altKey)) return;
@@ -26,18 +26,17 @@ export function Bloqueo({ fase, ahora, fondo, alListo }: { fase: "encendido" | "
             el.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-100%)", opacity: 0.6 }], { duration: 420, easing: "cubic-bezier(.7,0,.3,1)", fill: "forwards" })
                 .finished.then(alListo).catch(alListo);
         };
-        const abajo = (e: PointerEvent) => { y0 = e.clientY; };
-        const arriba = (e: PointerEvent) => { if (y0 === null || y0 - e.clientY > 40 || Math.abs(y0 - e.clientY) < 8) salir(e); y0 = null; };
+        // Soltar entra, sea un clic, un clic con el pulso movido o un deslizamiento hacia arriba (como en Windows 11).
+        const arriba = (e: PointerEvent) => { if (e.button <= 0) salir(e); };
         // Un respiro antes de escuchar: el clic que llevó a bloquear no debe desbloquear al instante.
         const t = setTimeout(() => {
-            el?.addEventListener("pointerdown", abajo);
             el?.addEventListener("pointerup", arriba);
             el?.addEventListener("keydown", salir);
         }, fase === "encendido" ? 150 : 350);
         const auto = fase === "encendido" ? setTimeout(() => salir(), matchMedia("(prefers-reduced-motion: reduce)").matches ? 300 : 1400) : 0;
         return () => {
             clearTimeout(t); clearTimeout(auto);
-            el?.removeEventListener("pointerdown", abajo); el?.removeEventListener("pointerup", arriba); el?.removeEventListener("keydown", salir);
+            el?.removeEventListener("pointerup", arriba); el?.removeEventListener("keydown", salir);
         };
     }, [fase, alListo]);
 
