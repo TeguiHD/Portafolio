@@ -2,6 +2,7 @@ import { TOOLS_SEO } from "@/lib/seo/tools-content";
 import { SITE_URL, SITE_NAME } from "@/lib/seo/metadata";
 import { casos } from "@/modules/landing/portada/datos/casos";
 import { SERVICIOS } from "@/lib/servicios";
+import { JUEGOS } from "@/lib/juegos";
 import { RUTA, urlDatos } from "@/lib/indice/datos";
 import { TITULO_INDICE, citaIndice, conjuntoDatosSchema } from "@/lib/indice/textos";
 
@@ -68,6 +69,11 @@ ${SITE_NAME} es ingeniero en informática y desarrollador full stack en Chile.
 ## Herramientas
 
 ${tools}
+
+## Juegos
+
+- [Juegos](${SITE_URL}/juegos): OpenTTD y Freedoom completos en el navegador, gratis, en español y sin instalar nada.
+${JUEGOS.map((j) => `- [${j.nombre}](${SITE_URL}/juegos/${j.slug}): ${j.resumen} Se juega con ${j.controles.control ? "teclado y mouse, pantalla táctil o mando" : "mouse o pantalla táctil"}.`).join("\n")}
 
 ## Otras páginas
 

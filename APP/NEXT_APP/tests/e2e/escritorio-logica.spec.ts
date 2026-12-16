@@ -89,6 +89,10 @@ test.describe("escritorio: lógica", () => {
         expect(idDeRuta("/indice-web-chilena/metodologia", "")).toBe("indice");
         expect(idDeRuta("/servicios", "")).toBe("servicios");
         expect(idDeRuta("/servicios/tienda-online", "")).toBe("servicios/tienda-online");
+        expect(idDeRuta("/juegos", "")).toBe("juegos");
+        expect(idDeRuta("/juegos/openttd", "")).toBe("juegos/openttd");
+        expect(idDeRuta("/juegos/freedoom", "")).toBe("juegos/freedoom");
+        expect(idDeRuta("/juegos/doom", "")).toBeNull();
         expect(idDeRuta("/", "#proyectos")).toBe("proyectos");
         expect(idDeRuta("/", "#contacto")).toBe("correo");
         expect(idDeRuta("/contacto", "")).toBe("correo");

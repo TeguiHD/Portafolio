@@ -1,0 +1,90 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Páginas públicas de los juegos. El juego aparece como fachada (captura y «Jugar»): nada de juegos.devnico.cl se
+ * descarga hasta pulsar. Las pruebas responden una página vacía en lugar del juego.
+ */
+test.use({ serviceWorkers: "block" });
+
+const ORIGEN = "https://juegos.devnico.cl";
+const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox";
+const RUTAS = ["/juegos", "/juegos/openttd", "/juegos/freedoom"];
+
+/** Anota cada petición a juegos.devnico.cl y la responde con una página vacía. */
+async function vigilarJuegos(page: Page) {
+    const pedidas: string[] = [];
+    await page.route(`${ORIGEN}/**`, (r) => {
+        pedidas.push(r.request().url());
+        return r.fulfill({ contentType: "text/html", body: "<!doctype html><title>juego</title><p>juego</p>" });
+    });
+    return pedidas;
+}
+
+test.describe("páginas de juegos", () => {
+    for (const ruta of RUTAS) {
+        test(`${ruta} responde con canonical en devnico.cl y datos de VideoGame`, async ({ page }) => {
+            const r = await page.goto(ruta);
+            expect(r?.status()).toBe(200);
+            await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://devnico.cl${ruta}`);
+            const datos = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("\n");
+            expect(datos).toContain('"VideoGame"');
+        });
+    }
+
+    test("/juegos lleva a la página de cada juego", async ({ page }) => {
+        await page.goto("/juegos");
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Juegos/);
+        for (const [nombre, ruta] of [["OpenTTD", "/juegos/openttd"], ["Freedoom", "/juegos/freedoom"]]) {
+            await expect(page.locator(`main a[href="${ruta}"]`).filter({ hasText: nombre }).first()).toBeVisible();
+        }
+    });
+
+    test("el juego no se descarga hasta pulsar «Jugar», y entonces carga aislado y con el foco", async ({ page }) => {
+        const pedidas = await vigilarJuegos(page);
+        await page.goto("/juegos/freedoom");
+        await page.waitForLoadState("networkidle");
+        await expect(page.locator("iframe")).toHaveCount(0);
+        expect(pedidas).toEqual([]);
+
+        await page.getByRole("button", { name: /^Jugar \(descarga 12 MB\)/ }).click();
+        const marco = page.locator("iframe");
+        await expect(marco).toHaveAttribute("src", `${ORIGEN}/freedoom/`);
+        await expect(marco).toHaveAttribute("sandbox", SANDBOX);
+        await expect(marco).toHaveAttribute("allow", "fullscreen; gamepad; autoplay");
+        await expect(marco.contentFrame().locator("p")).toHaveText("juego");
+        await expect(marco).toBeFocused();
+        expect(pedidas).toEqual([`${ORIGEN}/freedoom/`]);
+    });
+
+    test("cada página dice cómo se juega en cada dispositivo y da los créditos", async ({ page }) => {
+        await page.goto("/juegos/openttd");
+        for (const titulo of ["Cómo se juega", "Requisitos", "Créditos y licencias"]) {
+            await expect(page.getByRole("heading", { name: titulo })).toBeVisible();
+        }
+        await expect(page.getByText("Mover el mapa: arrastrar con el botón derecho")).toBeVisible();
+        await expect(page.locator(`a[href="${ORIGEN}/fuentes/"]`)).toBeVisible();
+        await expect(page.getByText(/no está afiliado/)).toBeVisible();
+    });
+
+    test("el sitemap y llms.txt traen las tres rutas", async ({ request }) => {
+        const mapa = await (await request.get("/sitemap.xml")).text();
+        const llms = await (await request.get("/llms.txt")).text();
+        for (const ruta of RUTAS) {
+            expect(mapa).toContain(`<loc>https://devnico.cl${ruta}</loc>`);
+            expect(llms).toContain(`https://devnico.cl${ruta})`);
+        }
+    });
+
+    test("un juego que no existe da 404", async ({ request }) => {
+        expect((await request.get("/juegos/doom")).status()).toBe(404);
+    });
+
+    test("en un teléfono de 390 × 844 no hay desplazamiento horizontal", async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        for (const ruta of RUTAS) {
+            await page.goto(ruta);
+            const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+            expect(sobra, ruta).toBeLessThanOrEqual(0);
+        }
+    });
+});

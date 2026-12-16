@@ -106,6 +106,9 @@ export function idDeRuta(ruta: string, hash: string): string | null {
     if (h) return `herramientas/${h[1]}`;
     const s = /^\/servicios\/([a-z0-9-]+)$/.exec(p);
     if (s) return `servicios/${s[1]}`;
+    const j = /^\/juegos\/([a-z0-9-]+)$/.exec(p);
+    if (j && APPS[`juegos/${j[1]}`]) return `juegos/${j[1]}`;
+    if (p === "/juegos") return "juegos";
     if (p === "/herramientas") return "herramientas";
     if (p === "/servicios") return "servicios";
     for (const a of Object.values(APPS)) if (a.tipo === "pagina" && a.ruta && (p === a.ruta || p.startsWith(`${a.ruta}/`))) return a.id;

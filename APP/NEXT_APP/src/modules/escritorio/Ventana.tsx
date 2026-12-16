@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as PE, type ReactNode } from "react";
 import { ArrowLeft, Copy, ExternalLink, Info, LayoutGrid, Minus, Square, X } from "lucide-react";
+import { PERMISOS_JUEGO, SANDBOX_JUEGO } from "@/lib/juegos";
 import { anclarPanel } from "./anclaje";
 import { contener, DISENOS, MIN_ALTO, MIN_ANCHO, NOMBRE_ZONA, zonaEncaje, type Rect, type Zona } from "./geometria";
 import { IconoDe } from "./iconos/Icono";
@@ -9,12 +10,6 @@ import { navegarMenu } from "./menu";
 import type { AccionesVentana, VentanaAbierta } from "./tipos";
 
 const PASO = 16;
-/**
- * Un juego viene de otro origen (juegos.devnico.cl): corre sus scripts y guarda sus partidas en su propio origen, puede
- * bloquear el puntero y abrir sus enlaces (créditos, código fuente) en una pestaña, y nada más: ni formularios, ni
- * navegar esta página, ni descargas.
- */
-const SANDBOX_JUEGO = "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox";
 const BORDES = ["n", "s", "e", "w", "ne", "nw", "se", "sw"] as const;
 const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".es")?.getAttribute("data-animaciones") === "no";
 const transformar = (r: Rect, extra = "") => `translate(${r.x}px, ${r.y}px) ${extra}`.trim();
@@ -269,7 +264,7 @@ export function Ventana({ v, activa, celular, acciones, children }: { v: Ventana
                     <>
                         {!cargada && <span className="es-cargando" aria-hidden="true" />}
                         {app.tipo === "juego"
-                            ? <iframe ref={marco} src={app.ruta} title={app.titulo} sandbox={SANDBOX_JUEGO} allow="fullscreen; gamepad; autoplay" onLoad={alCargar} />
+                            ? <iframe ref={marco} src={app.ruta} title={app.titulo} sandbox={SANDBOX_JUEGO} allow={PERMISOS_JUEGO} onLoad={alCargar} />
                             : <iframe ref={marco} src={app.ruta} title={app.titulo} allow="clipboard-write; fullscreen; geolocation" onLoad={alCargar} />}
                     </>
                 ) : children}

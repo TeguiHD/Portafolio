@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { TOOLS_SEO } from "@/lib/seo/tools-content";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { SERVICIOS } from "@/lib/servicios";
+import { JUEGOS } from "@/lib/juegos";
 import { CATEGORIAS, EDICION, RUTA, categoriaPorId } from "@/lib/indice/datos";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -55,5 +56,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${SITE_URL}/terminos`, changeFrequency: "yearly", priority: 0.3 },
     ];
 
-    return [...core, ...servicios, ...indice, ...tools, ...legal];
+    // Juegos (16-12-2026): OpenTTD y Freedoom en el navegador, en español.
+    const juegos: MetadataRoute.Sitemap = [
+        { url: `${SITE_URL}/juegos`, lastModified: new Date("2026-12-16"), changeFrequency: "monthly", priority: 0.7 },
+        ...JUEGOS.map((j) => ({ url: `${SITE_URL}/juegos/${j.slug}`, lastModified: new Date("2026-12-16"), changeFrequency: "monthly" as const, priority: 0.7 })),
+    ];
+
+    return [...core, ...servicios, ...indice, ...tools, ...juegos, ...legal];
 }

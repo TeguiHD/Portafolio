@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import type { CSSProperties } from "react";
+import Link from "next/link";
+import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
+import { Vista } from "@/modules/landing/viva/Vista";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
+import { SITE_URL } from "@/lib/seo/metadata";
+import { JUEGOS } from "@/lib/juegos";
+import { CAPTURA, FUENTES_JUEGOS, videoGameSchema } from "@/modules/juegos/datos";
+import "@/modules/sobre-mi/sobre-mi.css";
+import "@/modules/juegos/juegos.css";
+
+/** /juegos: los dos juegos del sitio, cada uno con su página. Aquí no se carga ninguno. */
+const TITULO = "Juegos en el navegador, en español";
+const DESCRIPCION = "OpenTTD y Freedoom completos en el navegador: gratis, en español y sin instalar nada, en computador, tablet o teléfono.";
+
+export const metadata: Metadata = {
+    title: { absolute: `${TITULO} | devnico.cl` },
+    description: DESCRIPCION,
+    alternates: { canonical: "/juegos" },
+    openGraph: { title: TITULO, description: DESCRIPCION, url: "/juegos", type: "website" },
+};
+
+const trail: BreadcrumbTrail = [
+    { name: "Inicio", path: "" },
+    { name: "Juegos", path: "/juegos" },
+];
+
+/** Dentro de la lista, cada juego hereda el @context de la página. */
+function sinContexto(o: Record<string, unknown>) {
+    const copia = { ...o };
+    delete copia["@context"];
+    return copia;
+}
+
+const coleccion = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${SITE_URL}/juegos#pagina`,
+    url: `${SITE_URL}/juegos`,
+    name: TITULO,
+    description: DESCRIPCION,
+    inLanguage: "es",
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+    mainEntity: {
+        "@type": "ItemList",
+        itemListElement: JUEGOS.map((j, i) => ({ "@type": "ListItem", position: i + 1, item: sinContexto(videoGameSchema(j)) })),
+    },
+};
+
+export default function Juegos() {
+    return (
+        <Esqueleto portada>
+            <JsonLd schema={[coleccion, breadcrumbSchema(trail)]} />
+            <main id="main-content" className="sm jg">
+                <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
+
+                <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="jg-titulo">
+                    <div className="ancho jg-cab-fila">
+                        <h1 id="jg-titulo"><span className="linea-r"><span>Juegos<i>.</i></span></span></h1>
+                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Dos juegos libres y completos que corren en el navegador, en español y sin instalar nada.</p>
+                    </div>
+                    <ul className="ancho jg-lista">
+                        {JUEGOS.map((j, i) => {
+                            const [ancho, alto] = CAPTURA[j.slug];
+                            return (
+                                <li key={j.slug}>
+                                    <Link className="jg-tarjeta" href={`/juegos/${j.slug}`}>
+                                        <img src={`/juegos/${j.slug}-640.avif`} srcSet={`/juegos/${j.slug}-640.avif 640w, /juegos/${j.slug}.avif 1280w`}
+                                            sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async"
+                                            fetchPriority={i === 0 ? "high" : undefined} />
+                                        <span className="jg-tarjeta-texto">
+                                            <span className="jg-tarjeta-nombre">{j.nombre}</span>
+                                            <span>{j.resumen}</span>
+                                            <span className="jg-tarjeta-datos">{j.genero}, descarga de {j.pesoMB} MB</span>
+                                        </span>
+                                    </Link>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </section>
+
+                <section id="como-funciona" className="plano" data-forma="marco" aria-labelledby="jg-como">
+                    <Vista className="ancho jg-texto">
+                        <h2 id="jg-como"><span className="linea-r"><span>Cómo funcionan</span></span></h2>
+                        <p data-sube="" style={{ "--i": 1 } as CSSProperties}>
+                            Cada juego se carga solo cuando pulsas «Jugar», desde juegos.devnico.cl, un sitio aparte de este: no ve tus datos de
+                            devnico.cl, no usa cookies y no tiene publicidad. Las partidas quedan guardadas en tu navegador.
+                        </p>
+                        <p data-sube="" style={{ "--i": 2 } as CSSProperties}>
+                            También se abren como apps en el <Link href="/escritorio">modo escritorio</Link>. El código fuente que se compiló y sus
+                            licencias están en <a href={FUENTES_JUEGOS} target="_blank" rel="noopener">juegos.devnico.cl/fuentes</a>.
+                        </p>
+                    </Vista>
+                </section>
+            </main>
+        </Esqueleto>
+    );
+}
