@@ -107,10 +107,23 @@ Alaux) y corrige lo que ahí quedó calcado del inglés.
 | Inglés | Español |
 |---|---|
 | Phase 1 / Phase 2 | Fase 1 / Fase 2 |
-| Outpost Outbreak | Brote en el puesto avanzado |
+| Outpost Outbreak | Brote en puesto avanzado (sin artículo: con él, el título del menú no cabe en la pantalla) |
 | Military Labs | Laboratorios militares |
 | Event Horizon | Horizonte de sucesos |
 | Double Impact | Doble impacto |
+
+## Barra de estado e intermedios
+
+| Inglés | Español |
+|---|---|
+| AMMO / HEALTH / ARMS / ARMOR | MUNIC. / SALUD / ARMAS / BLINDAJE (FRAGS queda igual: solo se ve en combate a muerte) |
+| kills / items / secret | enemigos / objetos / secretos |
+| Time / Par | Tiempo / Meta |
+| sucks (más de una hora) | eterno |
+| finished / entering | completado / entrando en |
+| killers / victims | asesinos / víctimas |
+| pause | pausa |
+| To be continued... | Continuará... |
 
 ## Partida
 
