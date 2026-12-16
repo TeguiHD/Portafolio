@@ -279,7 +279,7 @@ test.describe("modo escritorio: detalles", () => {
     test("el Explorador tiene «Escritorio» con los mismos íconos y sus carpetas se abren ahí mismo", async ({ page }) => {
         await entrar(page);
         const nombres = (await page.getByRole("listbox", { name: "Íconos del escritorio" }).getByRole("option").allTextContents()).map((t) => t.trim());
-        expect(nombres).toHaveLength(11);
+        expect(nombres).toHaveLength(13);
         await barra(page).getByRole("button", { name: "Explorador de archivos", exact: true }).click();
         const ex = ventanaDe(page, "explorador");
         await ex.getByRole("navigation", { name: "Carpetas" }).getByRole("button", { name: "Escritorio" }).click();

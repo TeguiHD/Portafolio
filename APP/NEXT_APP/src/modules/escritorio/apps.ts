@@ -74,9 +74,9 @@ export function appServicio(s: ServicioEscritorio): App {
 }
 
 /** Los íconos del escritorio, en su orden de fábrica (columnas desde arriba a la izquierda, como Windows). */
-export const EN_ESCRITORIO = ["proyectos", "servicios", "herramientas", "documentos", "juegos", "sobre-mi", "correo", "noticias", "indice", "herramientas/qr", "herramientas/sueldo-liquido"];
+export const EN_ESCRITORIO = ["proyectos", "servicios", "herramientas", "documentos", "juegos", "sobre-mi", "correo", "noticias", "indice", "herramientas/qr", "herramientas/sueldo-liquido", "juegos/openttd", "juegos/freedoom"];
 /** Los que en el escritorio son accesos directos (llevan su flechita). */
-export const ACCESOS = new Set(["herramientas/qr", "herramientas/sueldo-liquido"]);
+export const ACCESOS = new Set(["herramientas/qr", "herramientas/sueldo-liquido", "juegos/openttd", "juegos/freedoom"]);
 /** Ancladas a la barra de tareas de fábrica. */
 export const ANCLADAS_BARRA = ["explorador", "herramientas", "correo", "noticias"];
 /** «Anclado» en el inicio, de fábrica. */
@@ -86,8 +86,8 @@ export const ANCLADAS_INICIO = [
     "herramientas/quitar-fondo", "herramientas/claves", "herramientas/uf-utm", "herramientas/rut", "como-se-hizo", "explorador",
     "juegos/openttd", "juegos/freedoom",
 ];
-/** Si no hay nada reciente, el inicio recomienda esto. */
-export const SUGERIDAS = ["proyectos", "herramientas/qr", "noticias", "sobre-mi", "herramientas/sueldo-liquido", "correo"];
+/** Si no hay nada reciente, el inicio recomienda esto. Noticias no va: ya está anclada en la barra de tareas. */
+export const SUGERIDAS = ["proyectos", "herramientas/qr", "juegos/freedoom", "sobre-mi", "herramientas/sueldo-liquido", "correo"];
 
 /** Las familias del catálogo, con su carpeta en el Explorador. */
 export const FAMILIAS: { id: string; nombre: string; familia: string }[] = [
