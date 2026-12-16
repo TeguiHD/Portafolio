@@ -19,6 +19,8 @@ Diseño y plan: `APP/NEXT_APP/docs/superpowers/specs/2026-12-15-juegos-design.md
 | `openttd/juego.mjs`, `cfg-inicial.mjs` | Página de OpenTTD: configuración de la primera visita, toques como mouse, exportar e importar partidas. |
 | `doom/compilar.sh` | Compila el motor de Freedoom (doom-wasm, de Chocolate Doom) con `doom/parches/` y deja `motor.js` y `motor.wasm` en `dist/freedoom/`. |
 | `doom/prueba.html` | Página mínima para probar el motor sin el marco (`?wad=`, `?deh=`, `?arg=`). |
+| `freedoom-es/dehacked-es.txt` | Textos de Freedoom en español: el DEHACKED original traducido, más los textos del motor que Freedoom deja en inglés. Términos en `freedoom-es/glosario.md`. |
+| `freedoom-es/comprobar.py --textos` | Revisa que todo texto que el juego muestra esté traducido, tenga letra en la tipografía y quepa en 320 px. |
 | `favicon.svg` | Ícono del sitio de juegos. |
 
 `.trabajo/` (descargas, compilaciones, caché de emscripten) y `dist/` (lo que se publica) no se versionan.
@@ -28,6 +30,7 @@ Diseño y plan: `APP/NEXT_APP/docs/superpowers/specs/2026-12-15-juegos-design.md
 ```sh
 node --test marco/*.test.mjs openttd/*.test.mjs
 python3 -I openttd/fusionar-lang.test.py
+python3 -I freedoom-es/comprobar.test.py && python3 -I freedoom-es/comprobar.py --textos
 node_modules/.bin/playwright test -c playwright.config.mjs --workers=1   # sirve infra/juegos en 127.0.0.1:4173
 ```
 
