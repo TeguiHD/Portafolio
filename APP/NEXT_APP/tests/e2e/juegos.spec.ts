@@ -89,6 +89,27 @@ test.describe("páginas de juegos", () => {
     });
 });
 
+test.describe("En un teléfono de pantalla densa", () => {
+    test.use({ viewport: { width: 412, height: 823 }, deviceScaleFactor: 1.75 });
+
+    test("la captura baja en el tamaño justo, no en el de computador", async ({ page }) => {
+        for (const ruta of ["/juegos", "/juegos/openttd", "/juegos/freedoom"]) {
+            await page.goto(ruta);
+            const elegidas = await page.locator('img[src^="/juegos/"]').evaluateAll((imgs) => imgs.map((i) => (i as HTMLImageElement).currentSrc));
+            expect(elegidas.length, ruta).toBeGreaterThan(0);
+            for (const src of elegidas) expect(src, ruta).toMatch(/-960\.avif$/);
+        }
+    });
+
+    test("los enlaces dentro del texto van subrayados", async ({ page }) => {
+        await page.goto("/juegos/openttd");
+        for (const nombre of ["Abrirlo en una pestaña aparte", "juegos.devnico.cl/fuentes"]) {
+            const linea = await page.getByRole("link", { name: nombre }).evaluate((a) => getComputedStyle(a).textDecorationLine);
+            expect(linea, nombre).toBe("underline");
+        }
+    });
+});
+
 test.describe("Antes de que cargue el JavaScript", () => {
     test.use({ javaScriptEnabled: false });
 

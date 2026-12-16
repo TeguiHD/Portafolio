@@ -35,7 +35,7 @@ export function Fachada({ juego }: { juego: Juego }) {
                 <iframe ref={marco} src={juego.url} title={juego.nombre} sandbox={SANDBOX_JUEGO} allow={PERMISOS_JUEGO} />
             ) : (
                 <>
-                    <img src={`/juegos/${juego.slug}.avif`} srcSet={`/juegos/${juego.slug}-640.avif 640w, /juegos/${juego.slug}.avif 1280w`}
+                    <img src={`/juegos/${juego.slug}.avif`} srcSet={`/juegos/${juego.slug}-640.avif 640w, /juegos/${juego.slug}-960.avif 960w, /juegos/${juego.slug}.avif 1280w`}
                         sizes="(min-width: 1240px) 1180px, 100vw" width={ancho} height={alto} fetchPriority="high" decoding="async"
                         alt={`${juego.nombre} en español, tal como se ve al empezar`} />
                     <div className="jg-jugar">
