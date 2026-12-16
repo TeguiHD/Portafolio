@@ -17,10 +17,13 @@ Diseño y plan: `APP/NEXT_APP/docs/superpowers/specs/2026-12-15-juegos-design.md
 | `marco/` | Capa común de los juegos: lienzo, pantalla completa, carga, avisos, créditos, gestos y almacenamiento. |
 | `openttd/compilar.sh` | Compila OpenTTD en español y deja el juego y su página en `dist/openttd/`. |
 | `openttd/juego.mjs`, `cfg-inicial.mjs` | Página de OpenTTD: configuración de la primera visita, toques como mouse, exportar e importar partidas. |
-| `doom/compilar.sh` | Compila el motor de Freedoom (doom-wasm, de Chocolate Doom) con `doom/parches/` y deja `motor.js` y `motor.wasm` en `dist/freedoom/`. |
+| `doom/compilar.sh` | Compila el motor de Freedoom (doom-wasm, de Chocolate Doom) con `doom/parches/` y deja `motor.js`, `motor.wasm` y la página en `dist/freedoom/`. |
+| `doom/parches/` | Cambios al motor: Emscripten al día, sin red, textos largos y Latin-1, entrada de la página (teclas, joystick, giro y menú), partidas en el navegador, música OPL, controles de hoy (WASD, mouse, rueda), título de la pestaña y casillas de guardado traducidas. |
+| `doom/juego.mjs`, `inicio.mjs` | Página de Freedoom: elegir fase, descargar su WAD según `wads.json`, partidas en IDBFS y pausa con el menú abierto. |
+| `doom/controles.mjs`, `controles.css` | Controles táctiles (palanca, arrastre para girar y botones) y mando. Disparar y usar van como joystick: en los menús aceptan y vuelven. |
 | `doom/prueba.html` | Página mínima para probar el motor sin el marco (`?wad=`, `?deh=`, `?arg=`). El WAD llega al motor con su nombre de archivo, del que deduce la fase. |
 | `freedoom-es/dehacked-es.txt` | Textos de Freedoom en español: el DEHACKED original traducido, más los textos del motor que Freedoom deja en inglés. Términos en `freedoom-es/glosario.md`. |
-| `freedoom-es/compilar.sh` | Compila Freedoom en español (las dos fases) y deja `freedoom1.wad` y `freedoom2.wad` en `dist/freedoom/`. |
+| `freedoom-es/compilar.sh` | Compila Freedoom en español (las dos fases) y deja `freedoom1.wad`, `freedoom2.wad` y su índice `wads.json` en `dist/freedoom/`. |
 | `freedoom-es/textos-graficos.patch` | Menús, intermedios, pausa, ayuda, créditos y final de la fase 1 en español, sobre el código de Freedoom. |
 | `freedoom-es/glifos/` | Letras nuevas (Á É Í Ó Ú Ü Ñ ¡ ¿) de las dos tipografías; `dibujar.py` las rehace a partir de las de Freedoom. |
 | `freedoom-es/stbar/` | Barra de estado con rótulos en español; `dibujar.py` la rehace a partir de la de Freedoom. |
@@ -32,7 +35,7 @@ Diseño y plan: `APP/NEXT_APP/docs/superpowers/specs/2026-12-15-juegos-design.md
 ## Pruebas
 
 ```sh
-node --test marco/*.test.mjs openttd/*.test.mjs
+node --test marco/*.test.mjs openttd/*.test.mjs doom/*.test.mjs
 python3 -I openttd/fusionar-lang.test.py
 python3 -I freedoom-es/comprobar.test.py && python3 -I freedoom-es/comprobar.py --textos
 bash freedoom-es/compilar.sh && python3 -I freedoom-es/comprobar.py --graficos dist/freedoom/freedoom1.wad dist/freedoom/freedoom2.wad

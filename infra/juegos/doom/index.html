@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Freedoom · Juegos de devnico.cl</title>
+<meta name="description" content="Freedoom en español en el navegador: shooter clásico en primera persona, libre, con teclado y mouse, controles táctiles o mando.">
+<meta name="theme-color" content="#08090d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/marco/marco.css">
+<link rel="stylesheet" href="juego.css">
+<link rel="stylesheet" href="controles.css">
+<link rel="modulepreload" href="/marco/marco.mjs">
+<link rel="modulepreload" href="inicio.mjs">
+<link rel="modulepreload" href="controles.mjs">
+<link rel="preload" href="motor.wasm" as="fetch" type="application/wasm" crossorigin>
+<script type="module" src="juego.mjs"></script>
+</head>
+<body>
+<main class="marco-escena">
+  <canvas id="canvas" aria-label="Freedoom" tabindex="-1"></canvas>
+</main>
+<noscript><p class="freedoom-sin-js">Freedoom necesita JavaScript activado para funcionar.</p></noscript>
+</body>
+</html>

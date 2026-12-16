@@ -52,3 +52,12 @@ for fase in freedoom1 freedoom2; do
   cp "$CODIGO/wads/$fase.wad" "$DIST/$fase.wad"
   printf '  %-13s %6s KiB\n' "$fase.wad" $(($(stat -c %s "$DIST/$fase.wad") / 1024))
 done
+
+# Índice que lee la página: el tamaño de cada WAD (para el avance de la descarga) y sus partes. Aquí va entero;
+# la publicación lo parte si pasa del límite de Cloudflare.
+{
+  printf '{\n'
+  printf '  "freedoom1.wad": { "bytes": %s, "partes": ["freedoom1.wad"] },\n' "$(stat -c %s "$DIST/freedoom1.wad")"
+  printf '  "freedoom2.wad": { "bytes": %s, "partes": ["freedoom2.wad"] }\n' "$(stat -c %s "$DIST/freedoom2.wad")"
+  printf '}\n'
+} >"$DIST/wads.json"

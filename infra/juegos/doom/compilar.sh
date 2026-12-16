@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Compila el motor de Freedoom (doom-wasm, una versión de Chocolate Doom para el navegador) con los parches de
-# doom/parches/ y deja motor.js y motor.wasm en dist/freedoom/.
+# doom/parches/ y deja en dist/freedoom/ motor.js, motor.wasm y la página (index.html, juego.mjs y lo que usa).
 #
 #   doom/compilar.sh
 #
@@ -52,5 +52,8 @@ WASM=$(find "$CODIGO/src" -maxdepth 1 -name '*.wasm' -print -quit)
 [ -n "$WASM" ] || fallo "no se generó el .wasm"
 cp "${WASM%.wasm}.js" "$DIST/motor.js"
 cp "$WASM" "$DIST/motor.wasm"
+for archivo in index.html juego.mjs juego.css inicio.mjs controles.mjs controles.css; do
+  cmp -s "$PROPIO/$archivo" "$DIST/$archivo" || cp "$PROPIO/$archivo" "$DIST/$archivo"
+done
 printf '  %-11s %6s KiB\n' motor.js $(($(stat -c %s "$DIST/motor.js") / 1024)) motor.wasm $(($(stat -c %s "$DIST/motor.wasm") / 1024))
 echo "  (el .js busca «$(basename "$WASM")»: la página lo redirige a motor.wasm con locateFile)"
