@@ -21,7 +21,7 @@ export function Fondo({ id, solido, lienzo, frente, prioridad = false }: { id: F
         <picture className="es-fondo" aria-hidden="true">
             <source type="image/avif" srcSet={srcsetFondo(id, "avif")} sizes="100vw" />
             <source type="image/webp" srcSet={srcsetFondo(id, "webp")} sizes="100vw" />
-            <img src={imagenFondo(id, 1920, "webp")} alt="" decoding="async" fetchPriority={prioridad ? "high" : "auto"} />
+            <img src={imagenFondo(id, 1920, "webp")} alt="" draggable={false} decoding="async" fetchPriority={prioridad ? "high" : "auto"} />
         </picture>
     );
 }

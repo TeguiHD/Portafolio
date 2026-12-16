@@ -468,3 +468,43 @@ test.describe("modo escritorio: detalles", () => {
         expect((await dentro.locator(".md-codigo").evaluate((e) => getComputedStyle(e).fontFamily)).toLowerCase()).toContain("mono");
     });
 });
+
+/*
+ * La primera visita pasa por el encendido y luego por la pantalla de bloqueo. Las demás pruebas entran como quien ya vino
+ * (entrar() se salta ambos), así que esta es la única que recorre el camino de alguien que llega por primera vez.
+ */
+test.describe("modo escritorio: la primera visita", () => {
+    test.use({ viewport: { width: 1440, height: 900 } });
+
+    test("tras el encendido, la pantalla de bloqueo queda a la vista, un clic entra y los íconos responden", async ({ page }) => {
+        await page.addInitScript(() => localStorage.setItem("escritorio:bienvenida", "1"));
+        await page.goto("/escritorio");
+        const bloqueo = page.getByRole("dialog", { name: BLOQUEO });
+        await expect(bloqueo).toBeAttached({ timeout: 10_000 });
+        // A la vista y opaca: si quedara corrida hacia arriba se verían los íconos, pero el escritorio seguiría bloqueado.
+        await expect.poll(() => bloqueo.evaluate((el) => { const r = el.getBoundingClientRect(); return [r.top, getComputedStyle(el).opacity]; })).toEqual([0, "1"]);
+        await page.waitForTimeout(400); // el bloqueo escucha 350 ms después de aparecer
+        await page.mouse.click(720, 450);
+        await expect(bloqueo).toHaveCount(0);
+        await page.getByRole("option", { name: "Proyectos" }).dblclick();
+        await expect(ventanaDe(page, "proyectos")).toBeVisible();
+    });
+
+    test("un clic con el pulso movido también entra, y la foto del fondo no se arrastra como imagen", async ({ page }) => {
+        await entrar(page, "/escritorio", { bloqueo: true });
+        const bloqueo = page.getByRole("dialog", { name: BLOQUEO });
+        await expect(bloqueo).toBeVisible();
+        await page.evaluate(() => {
+            (window as unknown as { arrastres: number }).arrastres = 0;
+            document.addEventListener("dragstart", (e) => { if (!e.defaultPrevented) (window as unknown as { arrastres: number }).arrastres++; });
+        });
+        await page.waitForTimeout(400);
+        await page.mouse.move(720, 450);
+        await page.mouse.down();
+        await page.mouse.move(726, 462, { steps: 4 });
+        await page.mouse.move(731, 470, { steps: 4 });
+        await page.mouse.up();
+        await expect(bloqueo).toHaveCount(0);
+        expect(await page.evaluate(() => (window as unknown as { arrastres: number }).arrastres)).toBe(0);
+    });
+});

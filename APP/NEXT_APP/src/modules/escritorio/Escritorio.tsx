@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type MouseEvent as ME, type PointerEvent as PE } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore, type DragEvent, type MouseEvent as ME, type PointerEvent as PE } from "react";
 import { ExternalLink, FolderOpen, LayoutGrid, LogOut, Paintbrush, Pin, PinOff, RefreshCw, X } from "lucide-react";
 import type { Motor } from "@/modules/materia/motor";
 import type { PulseContextData } from "@/modules/pulse/types";
@@ -55,6 +55,16 @@ const SISTEMA: App = { id: "sistema", titulo: "Escritorio", icono: "widgets", ti
  * (Explorador, Fotos, Correo, Noticias, Configuración), las herramientas como apps y las páginas del sitio; suenan los
  * clics al presionar y al soltar, se arrastran, se acoplan, se minimizan y recuerdan la sesión de la pestaña.
  */
+/**
+ * Las fotos del escritorio (el fondo, las capturas de Fotos y del Explorador) no se arrastran como imágenes: con el pulso
+ * un poco movido, el navegador empezaba a arrastrar la foto, se tragaba el clic y parecía que la pantalla era una imagen.
+ * Firefox no entiende -webkit-user-drag, por eso también aquí. Lo que se marque draggable a propósito sí se arrastra.
+ */
+function sinArrastrarFotos(e: DragEvent<HTMLDivElement>) {
+    const t = e.target;
+    if (t instanceof HTMLImageElement && !t.closest("[draggable='true']")) e.preventDefault();
+}
+
 export function Escritorio({ herramientas, proyectos, servicios }: { herramientas: HerramientaEscritorio[]; proyectos: ProyectoEscritorio[]; servicios: ServicioEscritorio[] }) {
     const [estado, despachar] = useReducer(reducir, { wins: [], z: 10 });
     const celular = useSyncExternalStore(suscribirCelular, esCelular, () => false);
@@ -574,7 +584,7 @@ export function Escritorio({ herramientas, proyectos, servicios }: { herramienta
     return (
         <div ref={raiz} className="es" data-celular={celular || undefined} data-sonido={sonidoListo ? "listo" : undefined}
             data-animaciones={prefs.animaciones ? undefined : "no"} data-fase={fase}
-            onContextMenu={alMenuNativo} onPointerDownCapture={alPresionarRaiz} onPointerUp={alSoltarRaiz}>
+            onContextMenu={alMenuNativo} onPointerDownCapture={alPresionarRaiz} onPointerUp={alSoltarRaiz} onDragStart={sinArrastrarFotos}>
             {fase !== "espera" && <Fondo id={fondo} solido={prefs.solido} lienzo={lienzo} frente={frente} prioridad />}
 
             {/* id="contenido": el enlace «Saltar al contenido» del layout raíz apunta aquí (esta página no usa el Esqueleto). */}
@@ -627,8 +637,10 @@ export function Escritorio({ herramientas, proyectos, servicios }: { herramienta
 
             {/* Hasta saber si toca encendido, bloqueo o escritorio (y qué fondo), una cubierta pareja: nada que salte. */}
             {fase === "espera" && <div className="es-cubierta" aria-hidden="true" />}
+            {/* Una por fase (key): si el bloqueo heredara el elemento del encendido, heredaría también su animación de salida
+                y nacería corrido hacia arriba, invisible, con el escritorio todavía bloqueado debajo. */}
             {(fase === "encendido" || fase === "bloqueo") && (
-                <Bloqueo fase={fase} ahora={ahora} alListo={alListo} fondo={<Fondo id={fondo === "materia-viva" ? "materia" : fondo} solido={prefs.solido} />} />
+                <Bloqueo key={fase} fase={fase} ahora={ahora} alListo={alListo} fondo={<Fondo id={fondo === "materia-viva" ? "materia" : fondo} solido={prefs.solido} />} />
             )}
             <p className="es-sr" aria-live="polite">{anuncio}</p>
         </div>

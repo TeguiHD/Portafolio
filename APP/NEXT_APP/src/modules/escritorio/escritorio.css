@@ -61,6 +61,7 @@
 /* ---------- Fondo ---------- */
 .es-fondo { position: absolute; inset: 0; display: block; }
 .es-fondo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.es img { -webkit-user-drag: none; } /* ver sinArrastrarFotos en Escritorio.tsx */
 .es-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .es-frente { position: absolute; inset: 0; pointer-events: none; opacity: .55; }
 .es-fondo-vivo { background: radial-gradient(120% 90% at 50% 40%, #0c141c, #05080c); }
@@ -311,7 +312,8 @@
 .es-girando i:nth-child(2) { animation-delay: .12s; } .es-girando i:nth-child(3) { animation-delay: .24s; }
 .es-girando i:nth-child(4) { animation-delay: .36s; } .es-girando i:nth-child(5) { animation-delay: .48s; }
 @keyframes es-gira { from { rotate: 0deg; opacity: 1; } 75% { opacity: 1; } to { rotate: 720deg; opacity: 0; } }
-.es-bloqueo { position: absolute; inset: 0; z-index: 9900; outline: none; color: #fff; cursor: default; }
+/* touch-action: el deslizamiento hacia arriba es del bloqueo; si el navegador lo tomara como desplazamiento, cancelaría el gesto. */
+.es-bloqueo { position: absolute; inset: 0; z-index: 9900; outline: none; color: #fff; cursor: default; touch-action: none; }
 .es-bloqueo .es-fondo { filter: brightness(.82); }
 /* Un velo suave detrás de la hora y de la pista: el blanco se lee también sobre los fondos claros (Cordillera, Papel y los
    sólidos claros), con 3:1 la hora y la fecha y 4,5:1 la pista aunque detrás haya blanco puro (escritorio-detalles.spec). */
