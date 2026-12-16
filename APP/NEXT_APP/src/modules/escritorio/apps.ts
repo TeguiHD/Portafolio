@@ -1,11 +1,13 @@
+import { JUEGOS, type Juego } from "@/lib/juegos";
 import type { IconoApp } from "./iconos/Icono";
 import type { Args, HerramientaEscritorio, ServicioEscritorio } from "./tipos";
 
 /**
- * Lo que se abre en el modo escritorio. Hay tres clases de app:
+ * Lo que se abre en el modo escritorio. Hay cuatro clases de app:
  *  · vista: una app propia del escritorio (Explorador, Fotos, Correo, Noticias, Configuración);
  *  · herramienta: una herramienta del catálogo como app (/escritorio/app/<slug>, sin la página alrededor);
- *  · página: una página del sitio en el Lector (iframe del mismo origen, sin la barra ni el pie).
+ *  · página: una página del sitio en el Lector (iframe del mismo origen, sin la barra ni el pie);
+ *  · juego: un juego de juegos.devnico.cl, en un iframe aislado de otro origen.
  */
 export type VistaId = "explorador" | "fotos" | "correo" | "noticias" | "configuracion";
 
@@ -13,7 +15,7 @@ export interface App {
     id: string;
     titulo: string;
     icono: IconoApp;
-    tipo: "vista" | "pagina" | "herramienta";
+    tipo: "vista" | "pagina" | "herramienta" | "juego";
     /** La página que muestra la ventana (páginas y herramientas). */
     ruta?: string;
     /** La app propia que muestra (vistas). */
@@ -34,6 +36,9 @@ const explorador = (id: string, titulo: string, icono: IconoApp, carpeta: string
     ({ id, titulo, icono, tipo: "vista", vista: "explorador", args: { carpeta }, tam: [1000, 640], descripcion, enlace });
 const pagina = (id: string, titulo: string, icono: IconoApp, ruta: string, descripcion: string, tam: [number, number] = [1100, 760]): App =>
     ({ id, titulo, icono, tipo: "pagina", ruta, enlace: ruta, tam, descripcion });
+/** Como app, el juego mismo; «Abrir en una pestaña» lleva a su página en el sitio, con los controles y los créditos. */
+const juego = (j: Juego): App =>
+    ({ id: `juegos/${j.slug}`, titulo: j.nombre, icono: j.slug, tipo: "juego", ruta: j.url, enlace: `/juegos/${j.slug}`, tam: j.tam, descripcion: j.resumen });
 
 export const APPS: Record<string, App> = {
     explorador: explorador("explorador", "Explorador de archivos", "explorador", "", "Los proyectos, servicios, herramientas y documentos del sitio, en carpetas."),
@@ -41,6 +46,8 @@ export const APPS: Record<string, App> = {
     servicios: explorador("servicios", "Servicios", "carpeta-servicios", "servicios", "Lo que hago: tiendas, sistemas internos, sitios y más.", "/servicios"),
     herramientas: explorador("herramientas", "Herramientas", "carpeta-herramientas", "herramientas", "Las herramientas gratis del sitio, por familia.", "/herramientas"),
     documentos: explorador("documentos", "Documentos", "carpeta-documentos", "documentos", "Sobre mí, cómo se hizo el sitio, el índice y lo legal."),
+    juegos: explorador("juegos", "Juegos", "carpeta-juegos", "juegos", "OpenTTD y Freedoom, completos y en español.", "/juegos"),
+    ...Object.fromEntries(JUEGOS.map((j) => [`juegos/${j.slug}`, juego(j)])),
     correo: { id: "correo", titulo: "Correo", icono: "correo", tipo: "vista", vista: "correo", enlace: "/#contacto", tam: [780, 620], descripcion: "Escríbeme un mensaje; te respondo a tu correo." },
     noticias: { id: "noticias", titulo: "Noticias", icono: "noticias", tipo: "vista", vista: "noticias", enlace: "/blog", tam: [1060, 720], descripcion: "Titulares de seguridad, inteligencia artificial y desarrollo, de fuentes oficiales." },
     fotos: { id: "fotos", titulo: "Fotos", icono: "fotos", tipo: "vista", vista: "fotos", tam: [1080, 740], descripcion: "Las capturas reales de los proyectos." },
@@ -67,7 +74,7 @@ export function appServicio(s: ServicioEscritorio): App {
 }
 
 /** Los íconos del escritorio, en su orden de fábrica (columnas desde arriba a la izquierda, como Windows). */
-export const EN_ESCRITORIO = ["proyectos", "servicios", "herramientas", "documentos", "sobre-mi", "correo", "noticias", "indice", "herramientas/qr", "herramientas/sueldo-liquido"];
+export const EN_ESCRITORIO = ["proyectos", "servicios", "herramientas", "documentos", "juegos", "sobre-mi", "correo", "noticias", "indice", "herramientas/qr", "herramientas/sueldo-liquido"];
 /** Los que en el escritorio son accesos directos (llevan su flechita). */
 export const ACCESOS = new Set(["herramientas/qr", "herramientas/sueldo-liquido"]);
 /** Ancladas a la barra de tareas de fábrica. */
@@ -77,6 +84,7 @@ export const ANCLADAS_INICIO = [
     "proyectos", "servicios", "herramientas", "correo", "noticias", "fotos",
     "sobre-mi", "indice", "configuracion", "herramientas/qr", "herramientas/sueldo-liquido", "herramientas/comprimir-imagen",
     "herramientas/quitar-fondo", "herramientas/claves", "herramientas/uf-utm", "herramientas/rut", "como-se-hizo", "explorador",
+    "juegos/openttd", "juegos/freedoom",
 ];
 /** Si no hay nada reciente, el inicio recomienda esto. */
 export const SUGERIDAS = ["proyectos", "herramientas/qr", "noticias", "sobre-mi", "herramientas/sueldo-liquido", "correo"];

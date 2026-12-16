@@ -16,9 +16,10 @@ test.describe("modo escritorio", () => {
         await expect(page).toHaveTitle(/Modo escritorio/);
         await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
         const iconos = page.getByRole("listbox", { name: "Íconos del escritorio" }).getByRole("option");
-        await expect(iconos).toHaveCount(10);
+        await expect(iconos).toHaveCount(11);
         await expect(iconos.nth(0)).toHaveText("Proyectos");
-        await expect(iconos.nth(5)).toHaveText("Correo");
+        await expect(iconos.nth(4)).toHaveText("Juegos");
+        await expect(iconos.nth(6)).toHaveText("Correo");
         for (const nombre of ["Inicio", "Buscar", "Explorador de archivos", "Herramientas", "Correo", "Noticias"]) {
             await expect(barra(page).getByRole("button", { name: nombre, exact: true })).toBeVisible();
         }

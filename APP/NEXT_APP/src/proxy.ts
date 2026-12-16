@@ -18,6 +18,7 @@ import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import { getRedisClient, isRedisAvailable, CACHE_KEYS } from '@/lib/redis'
 import { parseArParams } from '@/lib/ar-launch'
 import { enmarcableEnEscritorio } from '@/lib/escritorio/enmarcable'
+import { ORIGEN_JUEGOS } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
 import { claveLimiteProxy, esPrimerExceso, reglaLimite } from '@/lib/limite-proxy'
 
@@ -381,6 +382,9 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
         // Child/Frame: block all iframes
         "child-src 'self'",
 
+        // Iframes: el mismo sitio (ventanas del modo escritorio) y los juegos, que viven en su propio origen.
+        `frame-src 'self' ${ORIGEN_JUEGOS}`,
+
         // Manifest: PWA manifest from self
         "manifest-src 'self'",
     ]
@@ -391,6 +395,29 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
     }
 
     return directives.join('; ')
+}
+
+/**
+ * La Permissions-Policy de cada página: la de staticSecurityHeaders, salvo donde una página o un iframe necesita más.
+ * - El QR puede llenar la ubicación actual (con el permiso del navegador). En el modo escritorio vive en una ventana
+ *   (/escritorio/app/qr): la ventana y la página que la enmarca deben permitirla (manda la política del documento
+ *   enmarcado, no el allow del iframe).
+ * - Los juegos corren en iframes de juegos.devnico.cl dentro de /escritorio y /juegos/<slug>: esas páginas les delegan
+ *   la pantalla completa, el mando y el sonido. El resto del sitio no les delega nada.
+ */
+function politicaDePermisos(pathname: string): string {
+    let politica = staticSecurityHeaders['Permissions-Policy']
+    if (pathname === '/herramientas/qr' || pathname === '/escritorio' || pathname === '/escritorio/app/qr') {
+        politica = politica.replace('geolocation=()', 'geolocation=(self)')
+    }
+    if (pathname === '/escritorio' || pathname.startsWith('/juegos/')) {
+        const juegos = `"${ORIGEN_JUEGOS}"`
+        politica = politica
+            .replace('fullscreen=(self)', `fullscreen=(self ${juegos})`)
+            .replace('autoplay=()', `autoplay=(self ${juegos})`)
+            + `, gamepad=(self ${juegos})`
+    }
+    return politica
 }
 
 // Static security headers (OWASP ASVS Level 3 compliant)
@@ -937,12 +964,7 @@ export async function proxy(request: NextRequest) {
     if (pathname === '/ar/preview' || enmarcable) response.headers.set('X-Frame-Options', 'SAMEORIGIN')
     // Incrustable: sin X-Frame-Options (la CSP frame-ancestors * manda; con ella el navegador ignora ese encabezado).
     if (incrustable) response.headers.delete('X-Frame-Options')
-    // El QR puede llenar la ubicación actual (con el permiso del navegador): solo esa página la pide; el resto la bloquea.
-    // En el modo escritorio el QR vive en una ventana (/escritorio/app/qr): la ventana y la página que la enmarca deben
-    // permitir la ubicación (manda la política del documento enmarcado, no el allow del iframe).
-    if (pathname === '/herramientas/qr' || pathname === '/escritorio' || pathname === '/escritorio/app/qr') {
-        response.headers.set('Permissions-Policy', staticSecurityHeaders['Permissions-Policy'].replace('geolocation=()', 'geolocation=(self)'))
-    }
+    response.headers.set('Permissions-Policy', politicaDePermisos(pathname))
 
     // Pass request ID to client for support/debug correlation.
     // The CSP nonce is intentionally kept request-side only (server components read it via headers()).

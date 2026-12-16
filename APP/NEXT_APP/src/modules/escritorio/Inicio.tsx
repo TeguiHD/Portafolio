@@ -30,7 +30,8 @@ function hace(t: number): string {
     if (s < 86400) return `Hace ${Math.round(s / 3600)} h`;
     return DIAS.format(-Math.round(s / 86400), "day").replace(/^./, (c) => c.toUpperCase());
 }
-const CLASE: Record<App["tipo"], string> = { vista: "Aplicación", herramienta: "Herramienta", pagina: "Página del sitio" };
+const CLASE: Record<App["tipo"], string> = { vista: "Aplicación", herramienta: "Herramienta", pagina: "Página del sitio", juego: "Juego" };
+const GRUPO: Record<App["tipo"], string> = { herramienta: "Herramientas", vista: "Apps", juego: "Juegos", pagina: "Páginas" };
 
 /** Flechas dentro de una grilla o lista de botones: se mueve el foco al vecino (en la grilla, arriba y abajo saltan una fila). */
 function navegarGrilla(columnas: number) {
@@ -172,9 +173,9 @@ export function Inicio({ ref, todas, resolver, anclados, recientes, ancladasBarr
                         <div className="es-resultados">
                             <div className="es-resultados-lista" onKeyDown={navegarGrilla(1)}>
                                 {mejor && <><h3>Mejor coincidencia</h3>{fila(mejor, CLASE[mejor.tipo])}</>}
-                                {(["herramienta", "vista", "pagina"] as const).map((t) => {
+                                {(["herramienta", "vista", "juego", "pagina"] as const).map((t) => {
                                     const lista = resultados.apps.slice(1).filter((a) => a.tipo === t);
-                                    return lista.length ? <section key={t}><h3>{t === "herramienta" ? "Herramientas" : t === "vista" ? "Apps" : "Páginas"}</h3>{lista.slice(0, 8).map((a) => fila(a))}</section> : null;
+                                    return lista.length ? <section key={t}><h3>{GRUPO[t]}</h3>{lista.slice(0, 8).map((a) => fila(a))}</section> : null;
                                 })}
                                 {resultados.ajustes.length > 0 && (
                                     <section><h3>Configuración</h3>
