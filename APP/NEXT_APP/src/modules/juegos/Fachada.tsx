@@ -8,14 +8,21 @@ import { CAPTURA } from "./datos";
  * El juego como fachada: primero su captura y «Jugar (descarga N MB)». Recién al pulsar se monta el iframe de
  * juegos.devnico.cl, con el foco adentro para jugar sin otro clic. Antes de eso la página no descarga nada del juego.
  *
- * Mientras la página no termina de cargar su JavaScript (un teléfono lento), «Jugar» es un enlace al juego en su propia
- * página: así el primer toque nunca se pierde.
+ * En un teléfono la caja es demasiado chica para jugar, y el juego en su propia página ya sabe pedir que se gire el
+ * teléfono, ponerse a pantalla completa u ocupar toda la ventana (iPhone): ahí «Jugar» es un enlace a esa página. También
+ * lo es mientras la página no termina de cargar su JavaScript, para que el primer toque nunca se pierda.
  */
-const sinSuscripcion = () => () => {};
+const TELEFONO = "(pointer: coarse) and (max-width: 760px), (pointer: coarse) and (max-height: 500px)";
+
+function alCambiarPantalla(aviso: () => void) {
+    const consulta = matchMedia(TELEFONO);
+    consulta.addEventListener("change", aviso);
+    return () => consulta.removeEventListener("change", aviso);
+}
 
 export function Fachada({ juego }: { juego: Juego }) {
     const [jugando, setJugando] = useState(false);
-    const hidratada = useSyncExternalStore(sinSuscripcion, () => true, () => false);
+    const enCaja = useSyncExternalStore(alCambiarPantalla, () => !matchMedia(TELEFONO).matches, () => false);
     const marco = useRef<HTMLIFrameElement>(null);
     const [ancho, alto] = CAPTURA[juego.slug];
     const texto = (
@@ -39,7 +46,7 @@ export function Fachada({ juego }: { juego: Juego }) {
                         sizes="(min-width: 1240px) 1180px, 100vw" width={ancho} height={alto} fetchPriority="high" decoding="async"
                         alt={`${juego.nombre} en español, tal como se ve al empezar`} />
                     <div className="jg-jugar">
-                        {hidratada
+                        {enCaja
                             ? <button type="button" className="boton lleno" onClick={() => setJugando(true)}>{texto}</button>
                             : <a className="boton lleno" href={juego.url}>{texto}</a>}
                     </div>

@@ -110,6 +110,23 @@ test.describe("En un teléfono de pantalla densa", () => {
     });
 });
 
+for (const [orientacion, viewport] of [["vertical", { width: 390, height: 844 }], ["horizontal", { width: 844, height: 390 }]] as const) {
+    test.describe(`En un teléfono en ${orientacion}`, () => {
+        test.use({ viewport, isMobile: true, hasTouch: true });
+
+        test("«Jugar» abre el juego en su propia página, a pantalla entera", async ({ page }) => {
+            const pedidas = await vigilarJuegos(page);
+            await page.goto("/juegos/freedoom", { waitUntil: "networkidle" });
+            await expect(page.locator(".jg-jugar button")).toHaveCount(0);
+            const jugar = page.getByRole("link", { name: /^Jugar \(descarga 12 MB\)/ });
+            await expect(jugar).toHaveAttribute("href", `${ORIGEN}/freedoom/`);
+            expect(pedidas).toEqual([]);
+            await jugar.tap();
+            await page.waitForURL(`${ORIGEN}/freedoom/`);
+        });
+    });
+}
+
 test.describe("Antes de que cargue el JavaScript", () => {
     test.use({ javaScriptEnabled: false });
 
