@@ -44,7 +44,7 @@ const marco = iniciarMarco({
     ajustarLienzo: false, // SDL ajusta el lienzo a su tamaño en pantalla
     creditos: [
         { proyecto: "OpenTTD 15.3", licencia: "GPL-2.0", fuente: "/fuentes/openttd-15.3-source.tar.xz", sitio: "https://www.openttd.org/" },
-        { proyecto: "OpenGFX 8.0", licencia: "GPL-2.0", fuente: "/fuentes/opengfx-8.0-source.tar.xz", sitio: "https://github.com/OpenTTD/OpenGFX" },
+        { proyecto: "OpenGFX 8.0", licencia: "GPL-2.0", fuente: "/fuentes/opengfx-8.0-source.tar.gz", sitio: "https://github.com/OpenTTD/OpenGFX" },
         { proyecto: "OpenSFX 1.0.3", licencia: "CC BY-SA 3.0", fuente: "/fuentes/opensfx-1.0.3-source.tar.xz", sitio: "https://github.com/OpenTTD/OpenSFX" },
     ],
     acciones: [
@@ -90,6 +90,8 @@ window.Module = {
     postRun: [],
     arguments: [],
     canvas: lienzo,
+    // Al publicar, estos dos nombres pasan a llevar la huella del contenido (sitio/huellas.mjs).
+    locateFile: (ruta) => (ruta.endsWith(".wasm") ? "openttd.wasm" : ruta.endsWith(".data") ? "openttd.data" : ruta),
     cfgInicial: cfgInicial({
         ancho: window.innerWidth,
         alto: window.innerHeight,

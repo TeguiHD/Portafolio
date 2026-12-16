@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-const RUTA = "/dist/openttd/";
+// En local se sirve la carpeta infra/juegos; publicado, dist/sitio es la raíz.
+const RUTA = process.env.JUEGOS_URL ? "/openttd/" : "/dist/openttd/";
 const CARPETA = "/home/web_user/.openttd";
 
 const tamanos = {
