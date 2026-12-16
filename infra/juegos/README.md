@@ -17,6 +17,8 @@ Diseño y plan: `APP/NEXT_APP/docs/superpowers/specs/2026-12-15-juegos-design.md
 | `marco/` | Capa común de los juegos: lienzo, pantalla completa, carga, avisos, créditos, gestos y almacenamiento. |
 | `openttd/compilar.sh` | Compila OpenTTD en español y deja el juego y su página en `dist/openttd/`. |
 | `openttd/juego.mjs`, `cfg-inicial.mjs` | Página de OpenTTD: configuración de la primera visita, toques como mouse, exportar e importar partidas. |
+| `doom/compilar.sh` | Compila el motor de Freedoom (doom-wasm, de Chocolate Doom) con `doom/parches/` y deja `motor.js` y `motor.wasm` en `dist/freedoom/`. |
+| `doom/prueba.html` | Página mínima para probar el motor sin el marco (`?wad=`, `?deh=`, `?arg=`). |
 | `favicon.svg` | Ícono del sitio de juegos. |
 
 `.trabajo/` (descargas, compilaciones, caché de emscripten) y `dist/` (lo que se publica) no se versionan.
@@ -30,6 +32,12 @@ node_modules/.bin/playwright test -c playwright.config.mjs --workers=1   # sirve
 ```
 
 `node_modules` es un enlace a `APP/NEXT_APP/node_modules` (Playwright del sitio); las pruebas usan el Chrome instalado.
+
+## Música de Freedoom
+
+La música usa la emulación OPL de Chocolate Doom (sin MIDI). El reloj del OPL avanza con el audio del navegador,
+así que el motor tiene que arrancar después del primer toque o clic: antes, el navegador no deja sonar nada y el
+OPL espera hasta 2 s por cada consulta y sigue sin música (`doom/parches/07-musica-opl.patch`).
 
 ## Reglas
 

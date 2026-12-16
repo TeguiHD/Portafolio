@@ -1,0 +1,27 @@
+toque_tecla(tecla, abajo), exportada: la página inserta teclas de Doom en la cola de eventos del motor (controles táctiles y mando).
+
+--- a/src/i_input.c
++++ b/src/i_input.c
+@@ -466,3 +466,22 @@
+     M_BindIntVariable("vanilla_keyboard_mapping",  &vanilla_keyboard_mapping);
+     M_BindIntVariable("novert",                    &novert);
+ }
++
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++
++// devnico.cl: los controles táctiles y el mando de la página envían teclas de Doom (códigos de doomkeys.h).
++EMSCRIPTEN_KEEPALIVE void toque_tecla(int tecla, int abajo)
++{
++    event_t event;
++
++    event.type = abajo ? ev_keydown : ev_keyup;
++    event.data1 = tecla;
++    event.data2 = abajo ? tecla : 0;
++    event.data3 = abajo && tecla >= ' ' && tecla < 127 ? tecla : 0;
++    event.data4 = 0;
++    event.data5 = 0;
++
++    D_PostEvent(&event);
++}
++#endif

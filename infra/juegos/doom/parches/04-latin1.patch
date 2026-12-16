@@ -1,0 +1,237 @@
+El texto del juego (mensajes, menú y finales) dibuja letras Latin-1 con los lumps STCFN160 a STCFN255 cuando el WAD los trae; las minúsculas acentuadas usan la mayúscula, como el resto del texto.
+
+--- a/src/doom/hu_stuff.h
++++ b/src/doom/hu_stuff.h
+@@ -19,6 +19,7 @@
+ #define __HU_STUFF_H__
+ 
+ #include "d_event.h"
++#include "v_patch.h"
+ 
+ 
+ //
+@@ -44,6 +45,9 @@
+ //
+ 
+ void HU_Init(void);
++
++// Glifo del texto del juego para el byte c (ASCII o Latin-1), o NULL si la fuente no lo tiene.
++patch_t *HU_Glyph(int c);
+ void HU_Start(void);
+ 
+ boolean HU_Responder(event_t* ev);
+--- a/src/doom/hu_stuff.c
++++ b/src/doom/hu_stuff.c
+@@ -76,6 +76,10 @@
+ char			chat_char; // remove later.
+ static player_t*	plr;
+ patch_t*		hu_font[HU_FONTSIZE];
++
++// devnico.cl: letras Latin-1 (¡, ¿, Á, É, Í, Ñ, Ó, Ú, Ü), de STCFN160 a STCFN255, para los WAD que las traen.
++#define HU_LATIN1START	0xa0
++static patch_t*		hu_font_latin1[256 - HU_LATIN1START];
+ static hu_textline_t	w_title;
+ boolean			chat_on;
+ static hu_itext_t	w_chat;
+@@ -348,6 +352,34 @@
+ 	hu_font[i] = (patch_t *) W_CacheLumpName(buffer, PU_STATIC);
+     }
+ 
++    for (i = HU_LATIN1START; i < 256; i++)
++    {
++	int lump;
++
++	M_snprintf(buffer, 9, "STCFN%.3d", i);
++	lump = W_CheckNumForName(buffer);
++	hu_font_latin1[i - HU_LATIN1START] =
++	    lump >= 0 ? (patch_t *) W_CacheLumpNum(lump, PU_STATIC) : NULL;
++    }
++
++}
++
++patch_t *HU_Glyph(int c)
++{
++    c &= 0xff;
++
++    // El texto del juego va en mayúsculas: á pasa a Á y ñ a Ñ, igual que a pasa a A.
++    // (÷ y ÿ no tienen mayúscula en Latin-1.)
++    if (c >= 0xe0 && c != 0xf7 && c != 0xff)
++	c -= 0x20;
++    else if (c < 0x80)
++	c = toupper(c);
++
++    if (c >= HU_FONTSTART && c <= HU_FONTEND)
++	return hu_font[c - HU_FONTSTART];
++    if (c >= HU_LATIN1START)
++	return hu_font_latin1[c - HU_LATIN1START];
++    return NULL;
+ }
+ 
+ void HU_Stop(void)
+--- a/src/doom/hu_lib.c
++++ b/src/doom/hu_lib.c
+@@ -25,6 +25,7 @@
+ #include "i_swap.h"
+ 
+ #include "hu_lib.h"
++#include "hu_stuff.h"
+ #include "r_local.h"
+ #include "r_draw.h"
+ 
+@@ -99,21 +100,19 @@
+     int			i;
+     int			w;
+     int			x;
+-    unsigned char	c;
++    patch_t*		glifo;
+ 
+     // draw the new stuff
+     x = l->x;
+     for (i=0;i<l->len;i++)
+     {
+-	c = toupper(l->l[i]);
+-	if (c != ' '
+-	    && c >= l->sc
+-	    && c <= '_')
++	glifo = l->l[i] != ' ' ? HU_Glyph(l->l[i]) : NULL;
++	if (glifo != NULL)
+ 	{
+-	    w = SHORT(l->f[c - l->sc]->width);
++	    w = SHORT(glifo->width);
+ 	    if (x+w > SCREENWIDTH)
+ 		break;
+-	    V_DrawPatchDirect(x, l->y, l->f[c - l->sc]);
++	    V_DrawPatchDirect(x, l->y, glifo);
+ 	    x += w;
+ 	}
+ 	else
+--- a/src/doom/m_menu.c
++++ b/src/doom/m_menu.c
+@@ -1256,15 +1256,15 @@
+ {
+     size_t             i;
+     int             w = 0;
+-    int             c;
++    patch_t*        glifo;
+ 	
+     for (i = 0;i < strlen(string);i++)
+     {
+-	c = toupper(string[i]) - HU_FONTSTART;
+-	if (c < 0 || c >= HU_FONTSIZE)
++	glifo = HU_Glyph(string[i]);
++	if (glifo == NULL)
+ 	    w += 4;
+ 	else
+-	    w += SHORT (hu_font[c]->width);
++	    w += SHORT (glifo->width);
+     }
+ 		
+     return w;
+@@ -1304,6 +1304,7 @@
+     int		c;
+     int		cx;
+     int		cy;
++    patch_t*	glifo;
+ 		
+ 
+     ch = string;
+@@ -1322,17 +1323,17 @@
+ 	    continue;
+ 	}
+ 		
+-	c = toupper(c) - HU_FONTSTART;
+-	if (c < 0 || c>= HU_FONTSIZE)
++	glifo = HU_Glyph(c);
++	if (glifo == NULL)
+ 	{
+ 	    cx += 4;
+ 	    continue;
+ 	}
+ 		
+-	w = SHORT (hu_font[c]->width);
++	w = SHORT (glifo->width);
+ 	if (cx+w > SCREENWIDTH)
+ 	    break;
+-	V_DrawPatchDirect(cx, cy, hu_font[c]);
++	V_DrawPatchDirect(cx, cy, glifo);
+ 	cx+=w;
+     }
+ }
+--- a/src/doom/f_finale.c
++++ b/src/doom/f_finale.c
+@@ -227,6 +227,7 @@
+ 
+ void F_TextWrite (void)
+ {
++    patch_t*	glifo;
+     byte*	src;
+     pixel_t*	dest;
+     
+@@ -277,17 +278,17 @@
+ 	    continue;
+ 	}
+ 		
+-	c = toupper(c) - HU_FONTSTART;
+-	if (c < 0 || c> HU_FONTSIZE)
++	glifo = HU_Glyph(c);
++	if (glifo == NULL)
+ 	{
+ 	    cx += 4;
+ 	    continue;
+ 	}
+ 		
+-	w = SHORT (hu_font[c]->width);
++	w = SHORT (glifo->width);
+ 	if (cx+w > SCREENWIDTH)
+ 	    break;
+-	V_DrawPatch(cx, cy, hu_font[c]);
++	V_DrawPatch(cx, cy, glifo);
+ 	cx+=w;
+     }
+ 	
+@@ -486,6 +487,7 @@
+ 
+ void F_CastPrint (const char *text)
+ {
++    patch_t*	glifo;
+     const char *ch;
+     int		c;
+     int		cx;
+@@ -501,14 +503,14 @@
+ 	c = *ch++;
+ 	if (!c)
+ 	    break;
+-	c = toupper(c) - HU_FONTSTART;
+-	if (c < 0 || c> HU_FONTSIZE)
++	glifo = HU_Glyph(c);
++	if (glifo == NULL)
+ 	{
+ 	    width += 4;
+ 	    continue;
+ 	}
+ 		
+-	w = SHORT (hu_font[c]->width);
++	w = SHORT (glifo->width);
+ 	width += w;
+     }
+     
+@@ -520,15 +522,15 @@
+ 	c = *ch++;
+ 	if (!c)
+ 	    break;
+-	c = toupper(c) - HU_FONTSTART;
+-	if (c < 0 || c> HU_FONTSIZE)
++	glifo = HU_Glyph(c);
++	if (glifo == NULL)
+ 	{
+ 	    cx += 4;
+ 	    continue;
+ 	}
+ 		
+-	w = SHORT (hu_font[c]->width);
+-	V_DrawPatch(cx, 180, hu_font[c]);
++	w = SHORT (glifo->width);
++	V_DrawPatch(cx, 180, glifo);
+ 	cx+=w;
+     }
+ 	

@@ -1,0 +1,84 @@
+Solo partidas locales: -server, -privateserver y -connect no abren conexiones.
+
+--- a/src/d_loop.c
++++ b/src/d_loop.c
+@@ -400,74 +400,19 @@
+ 
+ boolean D_InitNetGame(net_connect_data_t *connect_data)
+ {
+-    boolean result = false;
+-    net_addr_t *addr = NULL;
+-    int i;
+-
+     // Call D_QuitNetGame on exit:
+ 
+     I_AtExit(D_QuitNetGame, true);
+ 
+     player_class = connect_data->player_class;
+ 
+-    //!
+-    // @category net
+-    //
+-    // Start a multiplayer server, listening for connections.
+-    //
+-
+-    if (M_CheckParm("-server") > 0 || M_CheckParm("-privateserver") > 0) {
+-        // Server has instanceUID 1
+-        instanceUID = 1;
+-        NET_SV_Init();
+-        NET_SV_AddModule(&net_loop_server_module);
+-        NET_SV_AddModule(&net_websockets_module);
+-        net_loop_client_module.InitClient();
+-        addr = net_loop_client_module.ResolveAddress(NULL);
+-        NET_ReferenceAddress(addr);
+-    }
+-    else {
+-        //!
+-        // @arg <address>
+-        // @category net
+-        //
+-        // Connect to a multiplayer server running on the given
+-        // address.
+-        //
+-
+-        // Generate UID for this instance - it will be used as the websocketsID
+-        srand((unsigned int)time(NULL));
+-        instanceUID = rand() % 0xfffe;
+-
+-        i = M_CheckParmWithArgs("-connect", 1);
+-
+-        if (i > 0) {
+-            net_websockets_module.InitClient();
+-            addr = net_websockets_module.ResolveAddress("1"); // server address is 1!
+-            NET_ReferenceAddress(addr);
+-        }
+-    }
+-
+-    printf("doom: 8, uid is %d\n", instanceUID);
+-
+-    if (addr != NULL) {
+-        if (M_CheckParm("-drone") > 0) {
+-            connect_data->drone = true;
+-        }
+-
+-        if (!NET_CL_Connect(addr, connect_data)) {
+-            I_Error("doom: 7, failed to connect to %s\n", NET_AddrToString(addr));
+-        }
+-
+-        NET_ReleaseAddress(addr);
+-
+-        // Wait for launch message received from server.
+-        NET_WaitForLaunch();
++    // devnico.cl: solo partidas locales. La página no se conecta a otros sitios, así que -server,
++    // -privateserver y -connect no abren conexiones.
+ 
+-        result = true;
+-    }
++    srand((unsigned int)time(NULL));
++    instanceUID = rand() % 0xfffe;
+ 
+-    return result;
++    return false;
+ }
+ 
+ //
