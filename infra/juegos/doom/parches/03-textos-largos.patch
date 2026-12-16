@@ -1,0 +1,46 @@
+DEHACKED acepta reemplazos de texto mÃ¡s largos que el original: el espaÃ±ol ocupa mÃ¡s que el inglÃ©s.
+
+--- a/src/deh_text.c
++++ b/src/deh_text.c
+@@ -30,23 +30,6 @@
+ // Given a string length, find the maximum length of a 
+ // string that can replace it.
+ 
+-static int TXT_MaxStringLength(int len)
+-{
+-    // Enough bytes for the string and the NUL terminator
+-
+-    len += 1;
+-
+-    // All strings in doom.exe are on 4-byte boundaries, so we may be able
+-    // to support a slightly longer string.
+-    // Extend up to the next 4-byte boundary
+-
+-    len += (4 - (len % 4)) % 4;
+-            
+-    // Less one for the NUL terminator.
+-
+-    return len - 1;
+-}
+-
+ static void *DEH_TextStart(deh_context_t *context, char *line)
+ {
+     char *from_text, *to_text;
+@@ -59,15 +42,8 @@
+         return NULL;
+     }
+ 
+-    // Only allow string replacements that are possible in Vanilla Doom.  
+-    // Chocolate Doom is unforgiving!
+-
+-    if (!deh_allow_long_strings && tolen > TXT_MaxStringLength(fromlen))
+-    {
+-        DEH_Error(context, "Replacement string is longer than the maximum "
+-                           "possible in doom.exe");
+-        return NULL;
+-    }
++    // devnico.cl: se aceptan reemplazos de cualquier largo. Chocolate Doom solo admite los que cabrían en
++    // doom.exe, y la traducción al español es más larga que el inglés.
+ 
+     from_text = malloc(fromlen + 1);
+     to_text = malloc(tolen + 1);

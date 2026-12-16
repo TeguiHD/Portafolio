@@ -1,0 +1,49 @@
+Música OPL sin hilos: la espera del OPL cede el control al navegador para que corra el audio, con un tope para no colgar el juego si el audio está detenido.
+
+--- a/opl/opl.c
++++ b/opl/opl.c
+@@ -23,6 +23,10 @@
+ 
+ #include "SDL.h"
+ 
++#ifdef __EMSCRIPTEN__
++#include <emscripten.h>
++#endif
++
+ #include "opl.h"
+ #include "opl_internal.h"
+ 
+@@ -491,6 +495,25 @@
+ 
+     // Wait until the callback is invoked.
+ 
++#ifdef __EMSCRIPTEN__
++    // devnico.cl: en el navegador no hay hilos. El reloj del OPL avanza con el audio, que solo corre si esta
++    // espera cede el control; y si el navegador todavía no deja sonar nada, se rinde a los 2 s para que el
++    // juego siga sin música en vez de quedarse colgado.
++    {
++        int esperado = 0;
++
++        while (!delay_data.finished && esperado < 2000)
++        {
++            emscripten_sleep(1);
++            ++esperado;
++        }
++
++        if (!delay_data.finished)
++        {
++            OPL_ClearCallbacks();
++        }
++    }
++#else
+     SDL_LockMutex(delay_data.mutex);
+ 
+     while (!delay_data.finished)
+@@ -499,6 +522,7 @@
+     }
+ 
+     SDL_UnlockMutex(delay_data.mutex);
++#endif
+ 
+     // Clean up.
+ 
