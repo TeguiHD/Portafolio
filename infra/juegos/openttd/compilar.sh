@@ -8,7 +8,8 @@
 #   2. spanish_MX completado con spanish (fusionar-lang.py);
 #   3. herramientas del anfitrión (strgen, settingsgen) y luego el juego con Emscripten;
 #   4. OpenGFX y OpenSFX dentro del paquete precargado.
-# Si existen openttd/shell.html y openttd/pre.js, reemplazan a los de OpenTTD.
+# openttd/pre.js reemplaza al de OpenTTD (sonido, sin red, configuración inicial). La página es openttd/index.html con
+# juego.mjs; la plantilla HTML de Emscripten no se usa, porque la CSP del sitio no admite scripts en línea.
 # Las compilaciones siguientes reutilizan lo ya compilado: solo se rehace lo que cambió.
 set -euo pipefail
 JUEGOS=$(cd "$(dirname "$0")/.." && pwd)
@@ -58,10 +59,8 @@ for parche in "$PROPIO"/parches/*.patch; do
 done
 instalar "$PARCHADO/CMakeLists.txt" "$CODIGO/CMakeLists.txt"
 
-for archivo in shell.html pre.js; do
-  if [ -f "$PROPIO/$archivo" ]; then fuente="$PROPIO/$archivo"; else fuente="$ORIGEN/os/emscripten/$archivo"; fi
-  instalar "$fuente" "$CODIGO/os/emscripten/$archivo"
-done
+instalar "$PROPIO/pre.js" "$CODIGO/os/emscripten/pre.js"
+instalar "$ORIGEN/os/emscripten/shell.html" "$CODIGO/os/emscripten/shell.html"
 
 paso "Español: spanish_MX completado con spanish"
 LANG_ORIGEN="$ORIGEN/src/lang"
@@ -83,6 +82,7 @@ instalar "$OPENSFX_TAR" "$JUEGO/baseset/$(basename "$OPENSFX_TAR")"
   >>"$REGISTRO" 2>&1 || fallo "la compilación del juego"
 
 paso "Paquete en dist/openttd"
+for archivo in index.html juego.mjs juego.css cfg-inicial.mjs; do instalar "$PROPIO/$archivo" "$DIST/$archivo"; done
 for archivo in openttd.js openttd.wasm openttd.data; do
   [ -f "$JUEGO/$archivo" ] || fallo "no se generó $archivo"
   instalar "$JUEGO/$archivo" "$DIST/$archivo"

@@ -14,8 +14,22 @@ Diseño y plan: `APP/NEXT_APP/docs/superpowers/specs/2026-12-15-juegos-design.md
 | `descargar.sh <nombre>` | Baja una fuente, la comprueba y la descomprime en `.trabajo/fuentes/<nombre>/`. |
 | `jaula.sh` | Corre comandos con tope de memoria; `jaula.sh emsdk …` los corre en la imagen de compilación. |
 | `emsdk/Containerfile` | Imagen de compilación: emsdk fijado, autotools, DeuTex y Pillow. |
+| `marco/` | Capa común de los juegos: lienzo, pantalla completa, carga, avisos, créditos, gestos y almacenamiento. |
+| `openttd/compilar.sh` | Compila OpenTTD en español y deja el juego y su página en `dist/openttd/`. |
+| `openttd/juego.mjs`, `cfg-inicial.mjs` | Página de OpenTTD: configuración de la primera visita, toques como mouse, exportar e importar partidas. |
+| `favicon.svg` | Ícono del sitio de juegos. |
 
 `.trabajo/` (descargas, compilaciones, caché de emscripten) y `dist/` (lo que se publica) no se versionan.
+
+## Pruebas
+
+```sh
+node --test marco/*.test.mjs openttd/*.test.mjs
+python3 -I openttd/fusionar-lang.test.py
+node_modules/.bin/playwright test -c playwright.config.mjs --workers=1   # sirve infra/juegos en 127.0.0.1:4173
+```
+
+`node_modules` es un enlace a `APP/NEXT_APP/node_modules` (Playwright del sitio); las pruebas usan el Chrome instalado.
 
 ## Reglas
 
