@@ -28,6 +28,10 @@ Diseño y plan: `APP/NEXT_APP/docs/superpowers/specs/2026-12-15-juegos-design.md
 | `freedoom-es/glifos/` | Letras nuevas (Á É Í Ó Ú Ü Ñ ¡ ¿) de las dos tipografías; `dibujar.py` las rehace a partir de las de Freedoom. |
 | `freedoom-es/stbar/` | Barra de estado con rótulos en español; `dibujar.py` la rehace a partir de la de Freedoom. |
 | `freedoom-es/comprobar.py` | `--textos`: todo texto que el juego muestra está traducido, tiene letra y cabe en 320 px. `--graficos`: los gráficos de texto de los WAD caben donde los dibuja el motor y tienen todas sus letras. |
+| `sitio/armar.sh` | Arma `dist/sitio/`, lo que se publica: los dos juegos con la huella del contenido en los archivos pesados (`sitio/huellas.mjs`), los WAD en gzip y `/fuentes/` con el código original, `parches.tar.gz`, `scripts.tar.gz`, las sumas y las licencias. |
+| `sitio/worker.mjs`, `wrangler.toml` | Worker de `juegos.devnico.cl`: sirve los archivos, pone la CSP y las demás cabeceras, quita cookies y lleva la raíz a `devnico.cl/juegos`. |
+| `sitio/publicar.sh` | Publica con wrangler (versión fija). El token y la cuenta salen de `~/.config/cloudflare/` sin imprimirse. |
+| `sitio/comprobar.sh <url-base>` | Revisa lo publicado desde fuera: cabeceras exactas, sin cookies ni scripts de terceros, caché según la huella, WAD en gzip y nada sobre 25 MiB. |
 | `favicon.svg` | Ícono del sitio de juegos. |
 
 `.trabajo/` (descargas, compilaciones, caché de emscripten) y `dist/` (lo que se publica) no se versionan.
@@ -35,12 +39,23 @@ Diseño y plan: `APP/NEXT_APP/docs/superpowers/specs/2026-12-15-juegos-design.md
 ## Pruebas
 
 ```sh
-node --test marco/*.test.mjs openttd/*.test.mjs doom/*.test.mjs
+node --test marco/*.test.mjs openttd/*.test.mjs doom/*.test.mjs sitio/*.test.mjs
 python3 -I openttd/fusionar-lang.test.py
 python3 -I freedoom-es/comprobar.test.py && python3 -I freedoom-es/comprobar.py --textos
 bash freedoom-es/compilar.sh && python3 -I freedoom-es/comprobar.py --graficos dist/freedoom/freedoom1.wad dist/freedoom/freedoom2.wad
 node_modules/.bin/playwright test -c playwright.config.mjs --workers=1   # sirve infra/juegos en 127.0.0.1:4173
 ```
+
+## Publicar
+
+```sh
+bash sitio/armar.sh && bash sitio/publicar.sh && bash sitio/comprobar.sh https://juegos.devnico.cl
+JUEGOS_URL=https://juegos.devnico.cl node_modules/.bin/playwright test -c playwright.config.mjs --workers=1 \
+  openttd/humo.spec.mjs doom/marco.spec.mjs
+```
+
+La zona devnico.cl le inyecta al HTML la analítica de Cloudflare; el Worker lo evita con `no-transform`, solo en el
+HTML, porque en los demás archivos también apagaría la compresión.
 
 `node_modules` es un enlace a `APP/NEXT_APP/node_modules` (Playwright del sitio); las pruebas usan el Chrome instalado.
 

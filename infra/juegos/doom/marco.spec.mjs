@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 
-const RUTA = "/dist/freedoom/";
+// En local se sirve la carpeta infra/juegos; publicado, dist/sitio es la raíz.
+const RUTA = process.env.JUEGOS_URL ? "/freedoom/" : "/dist/freedoom/";
 const KEY_UPARROW = 0xad;
 const BOTONES = ["Disparar", "Usar o abrir", "Arma siguiente", "Mapa", "Menú"];
 
@@ -152,6 +155,19 @@ test.describe("en un computador", () => {
             expect(existe).toBe(true);
         });
     }
+
+    test("un WAD publicado comprimido se rearma en el navegador", async ({ page }) => {
+        const wad = readFileSync(new URL("../dist/freedoom/freedoom1.wad", import.meta.url));
+        await page.route("**/wads.json", (r) => r.fulfill({
+            json: { "freedoom1.wad": { bytes: wad.length, partes: ["freedoom1.0123456789abcdef.wad.gz"] } },
+        }));
+        await page.route("**/freedoom1.0123456789abcdef.wad.gz", (r) => r.fulfill({
+            body: gzipSync(wad, { level: 1 }), contentType: "application/gzip",
+        }));
+        await jugar(page, "Fase 1");
+        const tamano = await page.evaluate(() => window.Module.FS.stat("/freedoom1.wad").size);
+        expect(tamano).toBe(wad.length);
+    });
 
     test("cambiar el tamaño de la ventana en plena partida mantiene la proporción, sin estirar", async ({ page }) => {
         await jugar(page);

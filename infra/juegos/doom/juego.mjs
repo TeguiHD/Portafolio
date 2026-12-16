@@ -127,7 +127,8 @@ function guardarEnNavegador() {
 
 /**
  * Descarga el WAD en las partes que indica wads.json, con avance real (el tamaño viene de ahí, porque la respuesta
- * puede llegar comprimida y entonces su Content-Length no sirve).
+ * puede llegar comprimida y entonces su Content-Length no sirve). Publicado, cada parte va en gzip (pesa un tercio)
+ * y se descomprime aquí mismo.
  */
 async function descargarWad(nombre, alAvanzar) {
     const indice = await fetch("wads.json");
@@ -139,7 +140,8 @@ async function descargarWad(nombre, alAvanzar) {
     for (const parte of info.partes) {
         const respuesta = await fetch(parte);
         if (!respuesta.ok) throw new Error(`${parte}: ${respuesta.status}`);
-        const lector = respuesta.body.getReader();
+        const cuerpo = parte.endsWith(".gz") ? respuesta.body.pipeThrough(new DecompressionStream("gzip")) : respuesta.body;
+        const lector = cuerpo.getReader();
         for (;;) {
             const { done, value } = await lector.read();
             if (done) break;
