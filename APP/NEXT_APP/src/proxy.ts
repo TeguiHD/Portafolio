@@ -402,20 +402,12 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
  * - El QR puede llenar la ubicación actual (con el permiso del navegador). En el modo escritorio vive en una ventana
  *   (/escritorio/app/qr): la ventana y la página que la enmarca deben permitirla (manda la política del documento
  *   enmarcado, no el allow del iframe).
- * - Los juegos corren en iframes de juegos.devnico.cl dentro de /escritorio y /juegos/<slug>: esas páginas les delegan
- *   la pantalla completa, el mando y el sonido. El resto del sitio no les delega nada.
+ * Lo que se delega a los juegos (pantalla completa, mando y sonido) va en la política de todas las páginas.
  */
 function politicaDePermisos(pathname: string): string {
     let politica = staticSecurityHeaders['Permissions-Policy']
     if (pathname === '/herramientas/qr' || pathname === '/escritorio' || pathname === '/escritorio/app/qr') {
         politica = politica.replace('geolocation=()', 'geolocation=(self)')
-    }
-    if (pathname === '/escritorio' || pathname.startsWith('/juegos/')) {
-        const juegos = `"${ORIGEN_JUEGOS}"`
-        politica = politica
-            .replace('fullscreen=(self)', `fullscreen=(self ${juegos})`)
-            .replace('autoplay=()', `autoplay=(self ${juegos})`)
-            + `, gamepad=(self ${juegos})`
     }
     return politica
 }
@@ -438,7 +430,7 @@ const staticSecurityHeaders = {
     'Permissions-Policy': [
         'accelerometer=()',
         'ambient-light-sensor=()',
-        'autoplay=()',
+        `autoplay=(self "${ORIGEN_JUEGOS}")`,
         'battery=()',
         'camera=()',
         'cross-origin-isolated=()',
@@ -447,7 +439,11 @@ const staticSecurityHeaders = {
         'encrypted-media=()',
         'execution-while-not-rendered=()',
         'execution-while-out-of-viewport=()',
-        'fullscreen=(self)',
+        // Los juegos (iframe de juegos.devnico.cl en /escritorio y /juegos/<slug>) piden pantalla completa, mando y sonido.
+        // Va en todas las páginas: la navegación interna de Next conserva la política del primer documento, así que si
+        // solo fuera en esas rutas, quien llega a un juego desde /juegos lo tendría sin ellas.
+        `fullscreen=(self "${ORIGEN_JUEGOS}")`,
+        `gamepad=(self "${ORIGEN_JUEGOS}")`,
         'geolocation=()',
         'gyroscope=()',
         'keyboard-map=()',

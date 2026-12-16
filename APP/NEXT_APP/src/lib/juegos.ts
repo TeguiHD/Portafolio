@@ -6,11 +6,11 @@ export const ORIGEN_JUEGOS = "https://juegos.devnico.cl";
 
 /**
  * El iframe de un juego, en el modo escritorio y en /juegos/<slug>: corre sus scripts y guarda sus partidas en su propio
- * origen, puede bloquear el puntero y abrir sus enlaces (créditos, código fuente) en una pestaña, y nada más: ni
- * formularios, ni navegar la página que lo contiene, ni descargas.
+ * origen, puede bloquear el puntero, abrir sus enlaces (créditos, sitio de cada proyecto) en una pestaña y descargar
+ * archivos (exportar una partida, el código fuente), y nada más: ni formularios ni navegar la página que lo contiene.
  */
-export const SANDBOX_JUEGO = "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox";
-/** Lo que la página le delega (la Permissions-Policy de esas páginas lo permite, ver src/proxy.ts). */
+export const SANDBOX_JUEGO = "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-downloads";
+/** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_JUEGOS, ver src/proxy.ts). */
 export const PERMISOS_JUEGO = "fullscreen; gamepad; autoplay";
 
 export interface Juego {

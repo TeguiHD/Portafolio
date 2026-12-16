@@ -130,7 +130,7 @@ export default async function PaginaJuego({ params }: Props) {
                         <h2 id="jg-mas"><span className="linea-r"><span>Otro juego</span></span></h2>
                         <p className="jg-otro" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                             <Link className="enlace-ir" href={`/juegos/${otro.slug}`}>Jugar {otro.nombre}</Link>
-                            <Link className="enlace-ir" href={`/escritorio?abrir=juegos/${j.slug}`}>Abrir {j.nombre} en el modo escritorio</Link>
+                            <a className="enlace-ir" href={`/escritorio?abrir=juegos/${j.slug}`}>Abrir {j.nombre} en el modo escritorio</a>
                         </p>
                     </Vista>
                 </section>

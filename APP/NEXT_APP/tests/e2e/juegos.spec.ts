@@ -7,7 +7,7 @@ import { expect, test, type Page } from "@playwright/test";
 test.use({ serviceWorkers: "block" });
 
 const ORIGEN = "https://juegos.devnico.cl";
-const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox";
+const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-downloads";
 const RUTAS = ["/juegos", "/juegos/openttd", "/juegos/freedoom"];
 
 /** Anota cada petición a juegos.devnico.cl y la responde con una página vacía. */
@@ -73,6 +73,31 @@ test.describe("páginas de juegos", () => {
             expect(mapa).toContain(`<loc>https://devnico.cl${ruta}</loc>`);
             expect(llms).toContain(`https://devnico.cl${ruta})`);
         }
+    });
+
+    test("llegando desde /juegos sin recargar, el juego conserva pantalla completa, mando y sonido", async ({ page }) => {
+        await vigilarJuegos(page);
+        await page.goto("/juegos", { waitUntil: "networkidle" });
+        await page.evaluate(() => { (window as unknown as { sinRecargar: boolean }).sinRecargar = true; });
+        await page.locator('a[href="/juegos/openttd"]').first().click();
+        await page.waitForURL("**/juegos/openttd");
+        expect(await page.evaluate(() => (window as unknown as { sinRecargar?: boolean }).sinRecargar)).toBe(true);
+        await page.getByRole("button", { name: /^Jugar \(descarga 24 MB\)/ }).click();
+        const permitidas = await page.locator(`iframe[src^="${ORIGEN}"]`).evaluate((f) =>
+            (f as HTMLIFrameElement & { featurePolicy: { allowedFeatures(): string[] } }).featurePolicy.allowedFeatures());
+        expect(permitidas).toEqual(expect.arrayContaining(["fullscreen", "gamepad", "autoplay"]));
+    });
+
+    test("desde la caja, el juego puede descargar una partida exportada", async ({ page }) => {
+        await page.route(`${ORIGEN}/**`, (r) => r.fulfill({
+            contentType: "text/html",
+            body: '<!doctype html><a download="partida.sav" href="data:application/octet-stream;base64,T1RUWA==">Exportar</a>',
+        }));
+        await page.goto("/juegos/openttd", { waitUntil: "networkidle" });
+        await page.getByRole("button", { name: /^Jugar \(descarga 24 MB\)/ }).click();
+        const descarga = page.waitForEvent("download", { timeout: 5000 });
+        await page.frameLocator(`iframe[src^="${ORIGEN}"]`).getByRole("link", { name: "Exportar" }).click();
+        expect((await descarga).suggestedFilename()).toBe("partida.sav");
     });
 
     test("un juego que no existe da 404", async ({ request }) => {

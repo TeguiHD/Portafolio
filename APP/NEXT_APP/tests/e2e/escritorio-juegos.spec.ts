@@ -8,7 +8,7 @@ import { barra, entrar, ventanaDe } from "./escritorio-ayudas";
 test.use({ serviceWorkers: "block" });
 
 const ORIGEN = "https://juegos.devnico.cl";
-const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox";
+const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox allow-downloads";
 
 async function sinDescargarJuegos(page: Page) {
     await page.route(`${ORIGEN}/**`, (r) => r.fulfill({ contentType: "text/html", body: "<!doctype html><title>juego</title><p>juego</p>" }));
@@ -52,11 +52,16 @@ test.describe("juegos en el modo escritorio", () => {
         expect(permisos).toContain("geolocation=(self)");
     });
 
-    test("el resto del sitio no les delega nada", async ({ request }) => {
-        const r = await request.get("/");
-        expect(r.headers()["content-security-policy"]).toContain(`frame-src 'self' ${ORIGEN}`);
-        expect(r.headers()["permissions-policy"]).not.toContain(ORIGEN);
-        expect(r.headers()["permissions-policy"]).toContain("autoplay=()");
+    // La navegación interna de Next conserva la política del primer documento: cualquier página puede terminar
+    // mostrando un juego, así que todas delegan lo mismo (y solo a juegos.devnico.cl).
+    test("todas las páginas delegan a los juegos lo mismo, y solo a ellos", async ({ request }) => {
+        for (const ruta of ["/", "/blog", "/juegos"]) {
+            const r = await request.get(ruta);
+            expect(r.headers()["content-security-policy"], ruta).toContain(`frame-src 'self' ${ORIGEN}`);
+            const permisos = r.headers()["permissions-policy"];
+            for (const f of ["fullscreen", "gamepad", "autoplay"]) expect(permisos, ruta).toContain(`${f}=(self "${ORIGEN}")`);
+            expect(permisos.match(/https?:\/\/[^"\s)]+/g)?.every((o) => o === ORIGEN), ruta).toBe(true);
+        }
     });
 
     test("«Abrir en una pestaña» lleva a la página del juego en el sitio", async ({ page, context }) => {
