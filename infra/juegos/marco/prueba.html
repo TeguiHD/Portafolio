@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prueba del marco</title>
+<link rel="stylesheet" href="/marco/marco.css">
+</head>
+<body>
+<main class="marco-escena"><canvas></canvas></main>
+<script type="module">
+import { iniciarMarco } from "/marco/marco.mjs";
+
+window.__eventos = [];
+window.__marco = iniciarMarco({
+    juego: "prueba",
+    nombre: "Juego de prueba",
+    lienzo: document.querySelector("canvas"),
+    pesoMB: 18,
+    creditos: [{ proyecto: "Juego de prueba", licencia: "GPL-2.0", fuente: "/fuentes/prueba.tar.gz", sitio: "https://example.org" }],
+    alPausar: () => window.__eventos.push("pausa"),
+    alReanudar: () => window.__eventos.push("reanuda"),
+});
+window.__marco.progreso(0.5);
+</script>
+</body>
+</html>
