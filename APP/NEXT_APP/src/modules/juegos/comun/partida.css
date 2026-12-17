@@ -47,12 +47,13 @@
 .pt-segmentos label:hover input:not(:checked) + span { color: var(--txt); }
 .pt-nota { margin: 0; color: var(--mut); font-size: 14px; line-height: 1.45; }
 
-/* Fin de partida: diálogo nativo y modal. El margen automático lo centra (el reinicio global del sitio lo quita). */
-.pt-fin { margin: auto; width: min(92vw, 420px); padding: 28px 28px 24px; border-radius: 20px; border: 1px solid var(--linea-2); background: var(--sup); color: var(--txt); box-shadow: 0 40px 120px -40px #000; }
-.pt-fin:modal { overscroll-behavior: contain; }
-.pt-fin::backdrop { background: color-mix(in srgb, #000 45%, transparent); overflow: hidden; overscroll-behavior: contain; }
-.pt-fin h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
-.pt-fin p { margin: 10px 0 0; color: var(--mut); font-size: 16px; line-height: 1.5; }
+/* Fin de partida (y otros diálogos del juego, .pt-dialogo): nativo y modal. El margen automático lo centra (el reinicio
+   global del sitio lo quita). */
+.pt-fin, .pt-dialogo { margin: auto; width: min(92vw, 420px); padding: 28px 28px 24px; border-radius: 20px; border: 1px solid var(--linea-2); background: var(--sup); color: var(--txt); box-shadow: 0 40px 120px -40px #000; }
+.pt-fin:modal, .pt-dialogo:modal { overscroll-behavior: contain; }
+.pt-fin::backdrop, .pt-dialogo::backdrop { background: color-mix(in srgb, #000 45%, transparent); overflow: hidden; overscroll-behavior: contain; }
+.pt-fin h1, .pt-dialogo h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
+.pt-fin p, .pt-dialogo p { margin: 10px 0 0; color: var(--mut); font-size: 16px; line-height: 1.5; }
 .pt-fin-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 
 @media (prefers-reduced-motion: reduce) {

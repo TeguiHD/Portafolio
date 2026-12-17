@@ -1,3 +1,6 @@
+/** El motor del ajedrez, publicado junto a su licencia y su código fuente (scripts/stockfish.mjs). */
+const STOCKFISH = "/motores/stockfish-19.0.2";
+
 /**
  * Los juegos del sitio. Tres se hicieron aquí y corren dentro de la página, contra un bot (src/modules/juegos/<juego>/);
  * Hypersomnia es un juego libre de otro origen, incrustado desde su sitio en un iframe aislado.
@@ -30,7 +33,8 @@ export interface Juego {
     genero: string;
     /** «Qué: cómo», por dispositivo. */
     controles: { pc: string[]; tactil: string[] };
-    creditos: { proyecto: string; licencia: string; sitio: string }[];
+    /** extras: enlaces que acompañan a la licencia (su texto y el código fuente, en los de licencia GPL). */
+    creditos: { proyecto: string; licencia: string; sitio: string; extras?: { texto: string; href: string }[] }[];
     /** Solo los incrustados: dónde corre el juego (el src del iframe) y lo que baja al pulsar «Jugar», en MB. */
     url?: string;
     pesoMB?: number;
@@ -72,6 +76,42 @@ export const JUEGOS: Juego[] = [
         },
         creditos: [],
         tam: [900, 640],
+    },
+    {
+        slug: "ajedrez",
+        nombre: "Ajedrez",
+        resumen: "Ajedrez contra Stockfish, de principiante a maestro, con pistas y deshacer.",
+        descripcion: "Una partida de ajedrez contra Stockfish, uno de los motores más fuertes que existen, que aquí corre en tu "
+            + "navegador. Tiene cinco niveles: Principiante y Aficionado eligen entre varias jugadas y a veces dejan piezas sin "
+            + "defender; Club, Experto y Maestro juegan con la fuerza de un jugador de 1500, 2000 y 2500 puntos Elo. La pista "
+            + "analiza la posición durante un segundo y marca la mejor jugada; deshacer retrocede tu última jugada y la del bot.",
+        tipo: "propio",
+        detalle: "Contra Stockfish, cinco niveles",
+        genero: "Juego de tablero",
+        controles: {
+            pc: [
+                "Mover: arrastra la pieza, o haz clic en ella y luego en la casilla",
+                "Moverse por el tablero: flechas",
+                "Elegir y mover: Enter o Espacio",
+                "Cancelar: Esc",
+            ],
+            tactil: ["Mover: toca la pieza y luego la casilla, o arrástrala"],
+        },
+        creditos: [
+            {
+                proyecto: "Stockfish 19.0.2 (stockfish.js)",
+                licencia: "GPL-3",
+                sitio: "https://github.com/nmrugg/stockfish.js",
+                extras: [
+                    { texto: "texto de la licencia", href: `${STOCKFISH}/COPYING.txt` },
+                    { texto: "código fuente de esta versión", href: `${STOCKFISH}/fuentes/stockfish.js-19.0.2.tar.gz` },
+                ],
+            },
+            { proyecto: "chess.js", licencia: "BSD-2", sitio: "https://github.com/jhlywa/chess.js" },
+            // Las piezas de src/modules/juegos/ajedrez/piezas.ts.
+            { proyecto: "Piezas cburnett (Colin M. L. Burnett)", licencia: "CC BY-SA 3.0", sitio: "https://commons.wikimedia.org/wiki/Category:SVG_chess_pieces" },
+        ],
+        tam: [980, 700],
     },
     {
         slug: "hypersomnia",

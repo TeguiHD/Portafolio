@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
+import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
@@ -98,7 +98,12 @@ export default async function PaginaJuego({ params }: Props) {
                             <h2 id="jg-creditos"><span className="linea-r"><span>Créditos y licencias</span></span></h2>
                             <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                                 {j.creditos.map((l) => (
-                                    <li key={l.proyecto}><a href={l.sitio} target="_blank" rel="noopener noreferrer">{l.proyecto}</a>, con licencia {l.licencia}.</li>
+                                    <li key={l.proyecto}>
+                                        <a href={l.sitio} target="_blank" rel="noopener noreferrer">{l.proyecto}</a>, con licencia {l.licencia}
+                                        {l.extras?.map((e, i) => (
+                                            <Fragment key={e.href}>{i === 0 ? ": " : " y "}<a href={e.href}>{e.texto}</a></Fragment>
+                                        ))}.
+                                    </li>
                                 ))}
                             </ul>
                             <p className="jg-aparte" data-sube="" style={{ "--i": 2 } as CSSProperties}>

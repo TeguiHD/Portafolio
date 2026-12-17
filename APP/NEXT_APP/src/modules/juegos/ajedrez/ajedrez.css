@@ -1,0 +1,92 @@
+/* El tablero de ajedrez (prefijo aj-). Grises neutros que no compiten con las piezas cburnett y se leen igual en ambos
+   temas; las marcas (última jugada, pieza elegida, pista) van en el acento del sitio, el jaque en rojo. El tablero es un
+   contenedor: las coordenadas se miden por su ancho. */
+.aj {
+    --claro: #e3e7ee;
+    --oscuro: #8e9aad;
+    --tinta-claro: #66738a;
+    --tinta-oscuro: #eef1f5;
+    --marca: color-mix(in srgb, var(--acento) 38%, transparent);
+    --punto: rgb(17 24 39 / .26);
+    container-type: inline-size;
+    position: relative; width: 100%; aspect-ratio: 1; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 0 0 1px var(--linea-2), 0 30px 60px -36px rgb(0 0 0 / .6);
+    user-select: none; -webkit-user-select: none;
+}
+.aj-simbolos { position: absolute; }
+
+.aj-tablero { display: grid; grid-template-rows: repeat(8, 1fr); width: 100%; height: 100%; }
+.aj-fila { display: grid; grid-template-columns: repeat(8, 1fr); min-height: 0; }
+.aj-celda { position: relative; display: grid; min-width: 0; min-height: 0; }
+
+.aj-casilla {
+    position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0;
+    background-color: var(--oscuro); color: inherit; cursor: default; -webkit-tap-highlight-color: transparent;
+}
+.aj-celda[data-claro] .aj-casilla { background-color: var(--claro); }
+.aj[data-turno="persona"] .aj-casilla[data-propia] { cursor: grab; touch-action: none; }
+.aj[data-turno="persona"] .aj-casilla[data-destino] { cursor: pointer; }
+.aj-casilla:focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; z-index: 1; }
+
+/* Marcas de fondo: se suman sobre el color de la casilla. */
+.aj-casilla[data-ultimo] { background-image: linear-gradient(var(--marca), var(--marca)); }
+.aj-casilla[data-elegida] { background-image: linear-gradient(color-mix(in srgb, var(--acento) 58%, transparent), color-mix(in srgb, var(--acento) 58%, transparent)); }
+.aj-casilla[data-jaque] { background-image: radial-gradient(circle, rgb(220 38 38) 0 22%, rgb(220 38 38 / .55) 45%, transparent 72%); }
+.aj-casilla[data-pista] { box-shadow: inset 0 0 0 max(2px, .5cqi) var(--acento); }
+
+/* Destinos: un punto en las vacías y un anillo en las capturas. */
+.aj-casilla[data-destino]::after {
+    content: ""; position: absolute; width: 30%; aspect-ratio: 1; border-radius: 50%; background: var(--punto); pointer-events: none;
+}
+.aj-casilla[data-destino][data-captura]::after { width: 90%; background: transparent; box-shadow: inset 0 0 0 max(3px, .85cqi) var(--punto); }
+@media (hover: hover) {
+    .aj[data-turno="persona"] .aj-casilla[data-destino]:hover { background-image: linear-gradient(var(--marca), var(--marca)); }
+}
+
+.aj-pieza { position: relative; z-index: 2; width: 92%; height: 92%; pointer-events: none; overflow: visible; }
+.aj-casilla[data-levantada] .aj-pieza { opacity: .28; }
+.aj-flotante { position: absolute; top: 0; left: 0; z-index: 4; display: grid; place-items: center; width: 12.5%; height: 12.5%; pointer-events: none; }
+.aj-flotante .aj-pieza { scale: 1.12; filter: drop-shadow(0 6px 8px rgb(0 0 0 / .35)); }
+
+.aj-coord-fila, .aj-coord-col {
+    position: absolute; z-index: 1; pointer-events: none; font-size: clamp(9px, 2cqi, 14px); font-weight: 700; line-height: 1;
+    color: var(--tinta-oscuro);
+}
+.aj-celda[data-claro] .aj-coord-fila, .aj-celda[data-claro] .aj-coord-col { color: var(--tinta-claro); }
+.aj-coord-fila { top: 5%; left: 6%; }
+.aj-coord-col { right: 6%; bottom: 5%; }
+
+.aj-flecha { position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%; pointer-events: none; }
+.aj-flecha polygon { fill: var(--acento); opacity: .82; stroke: color-mix(in srgb, #000 30%, var(--acento)); stroke-width: .02; stroke-linejoin: round; }
+
+/* Antes de bajar el motor, o si no cargó: el tablero queda a la vista y el mensaje encima. */
+.aj-capa {
+    position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px;
+    text-align: center; background: color-mix(in srgb, var(--fondo) 64%, transparent); backdrop-filter: blur(3px);
+}
+.aj-capa-titulo { margin: 0; color: var(--txt); font-size: clamp(18px, 3.6cqi, 26px); font-weight: 750; letter-spacing: -.02em; text-wrap: balance; }
+.aj-capa-texto { margin: 0 0 6px; max-width: 34ch; color: var(--mut); font-size: clamp(14px, 2.3cqi, 16px); line-height: 1.45; text-wrap: balance; }
+
+/* La lista de jugadas: se desplaza en su lugar y muestra siempre la última. */
+.aj-historial { display: grid; gap: 8px; min-width: 0; }
+.aj-rotulo { margin: 0; color: var(--mut); font-size: 14px; }
+.aj-jugadas {
+    margin: 0; padding: 6px 0; list-style: none; max-block-size: 11.5em; overflow-y: auto; overscroll-behavior: contain;
+    border-block: 1px solid var(--linea); font-variant-numeric: tabular-nums; scrollbar-width: thin;
+}
+.aj-jugadas li { display: grid; grid-template-columns: 3ch 1fr 1fr; gap: 10px; padding: 3px 4px; color: var(--txt); font-size: 15px; }
+.aj-jugadas li:nth-child(odd) { background: color-mix(in srgb, var(--sup) 55%, transparent); border-radius: 6px; }
+.aj-num { color: var(--mut); text-align: right; }
+.aj-jugadas [data-ultima] { color: var(--acento); font-weight: 650; }
+.aj-vacia { margin: 0; color: var(--mut); font-size: 14.5px; }
+
+/* El selector de coronación: cuatro piezas en fila. */
+.aj-coronar-opciones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 18px; }
+.aj-coronar-opciones .boton { display: grid; justify-items: center; gap: 4px; padding: 10px 4px; min-width: 0; height: auto; border: 1px solid var(--linea-2); border-radius: 12px; }
+.aj-coronar-opciones .boton:hover { border-color: var(--acento); }
+.aj-coronar-opciones .aj-pieza { width: 48px; height: 48px; }
+.aj-coronar-opciones span { font-size: 13.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .aj-capa { backdrop-filter: none; }
+}
