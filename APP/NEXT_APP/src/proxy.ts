@@ -301,6 +301,13 @@ function generateRequestId(): string {
  * - Development keeps unsafe-inline/unsafe-eval because dev tooling needs them.
  * - Production script-src removes unsafe-inline and blocks inline event handlers.
  */
+/**
+ * El Worker de Stockfish (public/motores/stockfish-<versión>/) compila su WebAssembly: un Worker cargado desde una URL
+ * usa la CSP de su propia respuesta, así que solo esa lleva 'wasm-unsafe-eval'. Las páginas no cambian (ya permiten
+ * worker-src 'self'). Ver docs/superpowers/specs/2026-12-16-juegos-propios-design.md §5.5.
+ */
+const CSP_MOTOR = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
+
 function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false): string {
     // Detect if running in development/localhost
     const isDev = process.env.NODE_ENV !== 'production' ||
@@ -758,7 +765,9 @@ export async function proxy(request: NextRequest) {
     const modelOrigin = arModel?.glb ? new URL(arModel.glb).origin : undefined
     const incrustable = pathname.startsWith('/insertar/')
     const enmarcable = !incrustable && enmarcableEnEscritorio(pathname)
-    const csp = buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable)
+    const csp = pathname.startsWith('/motores/stockfish-')
+        ? CSP_MOTOR
+        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable)
     const earlySecurityHeaders = {
         ...staticSecurityHeaders,
         'Content-Security-Policy': csp,
@@ -994,6 +1003,9 @@ export async function proxy(request: NextRequest) {
         response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
         response.headers.set('Pragma', 'no-cache')
         response.headers.set('Expires', '0')
+    } else if (pathname.startsWith('/motores/stockfish-')) {
+        // El motor de ajedrez va en una ruta con su versión (scripts/stockfish.mjs): no cambia nunca, se guarda un año.
+        response.headers.set('Cache-Control', 'public, max-age=31536000, immutable')
     } else if (/\.[a-z0-9]{2,5}$/i.test(pathname)) {
         // Archivos de public/ (imágenes, íconos, manifiesto): caché pública como siempre.
         response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400')

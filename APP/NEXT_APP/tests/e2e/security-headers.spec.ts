@@ -63,4 +63,27 @@ test.describe('Security headers and edge protections', () => {
         const response = await request.get('/%2e%2e/etc/passwd');
         expect([400, 404]).toContain(response.status());
     });
+
+    test('solo el Worker de Stockfish puede compilar WebAssembly: lleva su propia CSP y las páginas no', async ({ request }) => {
+        const motor = await request.get('/motores/stockfish-19.0.2/stockfish-19-lite-single.js');
+        expect(motor.ok()).toBeTruthy();
+        expect(motor.headers()['content-security-policy']).toBe("default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'");
+        const wasm = await request.get('/motores/stockfish-19.0.2/stockfish-19-lite-single.wasm');
+        expect(wasm.ok()).toBeTruthy();
+        expect(wasm.headers()['content-type']).toContain('application/wasm');
+        // La ruta lleva la versión: el motor no cambia nunca y se guarda un año.
+        for (const r of [motor, wasm]) expect(r.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
+        for (const ruta of ['/', '/juegos', '/juegos/ajedrez']) {
+            expect((await request.get(ruta)).headers()['content-security-policy'], ruta).not.toContain('wasm-unsafe-eval');
+        }
+    });
+
+    test('Stockfish se publica con su licencia y el código fuente de esa versión', async ({ request }) => {
+        const licencia = await request.get('/motores/stockfish-19.0.2/COPYING.txt');
+        expect(licencia.ok()).toBeTruthy();
+        expect(await licencia.text()).toContain('GNU GENERAL PUBLIC LICENSE');
+        const fuente = await request.get('/motores/stockfish-19.0.2/fuentes/stockfish.js-19.0.2.tar.gz', { maxRedirects: 0 });
+        expect(fuente.ok()).toBeTruthy();
+        expect((await fuente.body()).subarray(0, 2)).toEqual(Buffer.from([0x1f, 0x8b]));
+    });
 });
