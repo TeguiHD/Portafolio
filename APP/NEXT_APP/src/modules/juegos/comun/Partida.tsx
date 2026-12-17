@@ -44,7 +44,7 @@ export interface PropsPartida {
     avisoAjustes?: string;
 }
 
-function Segmentos<V extends string>({ nombre, opciones, valor, alCambiar }: { nombre: string; opciones: Opcion<V>[]; valor: V; alCambiar(v: V): void }) {
+export function Segmentos<V extends string>({ nombre, opciones, valor, alCambiar }: { nombre: string; opciones: Opcion<V>[]; valor: V; alCambiar(v: V): void }) {
     const grupo = useId();
     return (
         <fieldset className="pt-grupo">
