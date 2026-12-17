@@ -119,8 +119,9 @@ test.describe("Hypersomnia en un computador", () => {
         }, { timeout: 5000 }).toBe(true);
         // Las luces desenfocadas del sitio van por delante del contenido: al jugar no pueden quedar sobre el juego.
         await expect(page.locator(".frente")).toHaveCSS("opacity", "0");
+        // Si el juego no carga, la salida queda a la vista sin bajar.
         const pestana = page.getByRole("link", { name: "Abrirlo en una pestaña aparte" });
-        await expect(pestana).toBeVisible();
+        await expect(pestana).toBeInViewport({ ratio: 1 });
         await expect(pestana).toHaveAttribute("target", "_blank");
         expect(pedidas).toEqual([`${HYPERSOMNIA}/`]);
     });

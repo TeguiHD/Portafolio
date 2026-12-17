@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
-    elegirJugada, esEstadoGato, jugar, legales, nuevaPartida, proximaEnDesaparecer, resultado, type EstadoGato, type Ficha, type ModoGato,
+    elegirJugada, esEstadoGato, jugar, legales, nuevaPartida, proximaEnDesaparecer, repetir, resultado, type EstadoGato, type Ficha, type ModoGato,
 } from "../../src/modules/juegos/gato/motor";
 
 /** La persona juega con X y el bot con O. */
@@ -103,6 +103,37 @@ test.describe("gato: el bot", () => {
         // Sin peligro, elige al azar entre todas.
         const libre = nuevaPartida("clasico", "O");
         expect(legales(libre)).toContain(elegirJugada(libre, "facil", azarFijo(0.9, 0.6)));
+    });
+
+    test("imbatible informa la mejor jugada de cada profundidad terminada, y desde la segunda ya bloquea", () => {
+        // X en 2 y 5 amenaza la columna 2-5-8: si el tiempo se acaba, la última respuesta parcial tiene que bloquear.
+        const e = partida("clasico", PERSONA, [2, 4, 5]);
+        const informes: [number, number][] = [];
+        expect(elegirJugada(e, "imbatible", () => 0.5, (c, p) => informes.push([c, p]))).toBe(8);
+        const profundidades = informes.map(([, p]) => p);
+        expect(profundidades.length).toBeGreaterThan(1);
+        expect(profundidades).toEqual([...profundidades].sort((a, b) => a - b));
+        expect(informes.filter(([, p]) => p >= 2).every(([c]) => c === 8)).toBe(true);
+    });
+
+    test("repetir rehace miles de jugadas de infinito en una pasada, igual que jugarlas una por una", () => {
+        let semilla = 11;
+        const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+        let e = nuevaPartida("infinito", PERSONA);
+        const lista: number[] = [];
+        while (lista.length < 2000) {
+            const sigue = legales(e).filter((c) => !resultado(jugar(e, c)).fin);
+            expect(sigue.length, `jugada ${lista.length}`).toBeGreaterThan(0);
+            const c = sigue[Math.floor(azar() * sigue.length)];
+            e = jugar(e, c);
+            lista.push(c);
+        }
+        const t0 = performance.now();
+        const r = repetir("infinito", PERSONA, lista);
+        expect(performance.now() - t0).toBeLessThan(60);
+        expect(r).toEqual(e);
+        expect(() => repetir("infinito", PERSONA, [...lista, lista.at(-1)!])).toThrow();
+        expect(() => repetir("clasico", PERSONA, [0, 3, 1, 4, 2, 5])).toThrow();
     });
 
     test("en infinito, imbatible contesta rápido desde cualquier momento de la partida", () => {

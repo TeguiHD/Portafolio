@@ -55,7 +55,8 @@ function enPalabras(m: Move): string {
 interface Ajustes { nivel: NivelAjedrez; empieza: "persona" | "bot" }
 /** color: con qué juega la persona. */
 interface PartidaAjedrez { nivel: NivelAjedrez; color: Color; jugadas: string[] }
-interface Guardado { v: 1; partida: PartidaAjedrez; ajustes: Ajustes }
+/** motor: la persona ya pidió el motor; si al recargar le toca al bot, sigue solo. */
+interface Guardado { v: 1; partida: PartidaAjedrez; ajustes: Ajustes; motor?: boolean }
 type EstadoMotor = { tipo: "apagado" } | { tipo: "cargando" } | { tipo: "listo" } | { tipo: "error"; mensaje: string };
 
 const INICIALES: Ajustes = { nivel: "principiante", empieza: "persona" };
@@ -66,8 +67,10 @@ function reproducir(jugadas: string[]) {
     const c = new Chess();
     const hechas: Move[] = [];
     for (const u of jugadas) {
-        const x = UCI.exec(u);
+        const x = typeof u === "string" ? UCI.exec(u) : null;
         if (!x) throw new Error(`Jugada inválida: ${u}`);
+        // chess.js deja seguir tras unas tablas (el mate y el ahogado ya no tienen jugadas): una partida terminada no sigue.
+        if (c.isInsufficientMaterial() || c.isThreefoldRepetition() || c.isDrawByFiftyMoves()) throw new Error("La partida ya había terminado");
         hechas.push(c.move(x[3] ? { from: x[1], to: x[2], promotion: x[3] } : { from: x[1], to: x[2] }));
     }
     return { c, hechas };
@@ -88,8 +91,11 @@ function esGuardado(x: unknown): x is Guardado {
     if (typeof x !== "object" || x === null) return false;
     const { v, partida: p, ajustes: a } = x as Record<string, Record<string, unknown> | number>;
     if (v !== 1 || typeof p !== "object" || typeof a !== "object" || p === null || a === null) return false;
+    const motor = (x as Record<string, unknown>).motor;
+    if (motor !== undefined && typeof motor !== "boolean") return false;
     if (!esNivel(a.nivel) || (a.empieza !== "persona" && a.empieza !== "bot") || !esNivel(p.nivel)) return false;
     if ((p.color !== "w" && p.color !== "b") || !Array.isArray(p.jugadas) || p.jugadas.length > 1000) return false;
+    if (!p.jugadas.every((u) => typeof u === "string")) return false;
     try {
         reproducir(p.jugadas as string[]);
         return true;
@@ -131,6 +137,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     const [pensandoPista, setPensandoPista] = useState(false);
     const [girado, setGirado] = useState(false);
     const [levantada, setLevantada] = useState<Square | null>(null);
+    const [pedido, setPedido] = useState(false);
 
     const almacen = useRef<Almacen | null>(null);
     const motor = useRef<Motor | null>(null);
@@ -144,6 +151,8 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     /** La jugada que hay que deslizar (no las que se arrastraron, ni las que llegan al cargar o deshacer). */
     const porDeslizar = useRef<{ de: Square; a: Square } | null>(null);
     const arrastre = useRef<{ de: Square; x: number; y: number; activo: boolean } | null>(null);
+    /** Suelta el arrastre en curso sin jugar (partida nueva o desmontar). */
+    const cancelarArrastre = useRef<(() => void) | null>(null);
     const sinClic = useRef(false);
 
     const juego = useMemo(() => reproducir(partida.jugadas), [partida.jugadas]);
@@ -180,6 +189,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
         motor.current?.cerrar();
         const m = crearMotor(RUTA_MOTOR);
         motor.current = m;
+        setPedido(true);
         setMotorEstado({ tipo: "cargando" });
         m.listo.then(
             () => {
@@ -197,13 +207,15 @@ export function Ajedrez({ enVentana }: PropsEscena) {
         const g = leerEstado(a, "ajedrez", esGuardado);
         if (g) {
             setAjustes(g.ajustes);
-            const terminada = finDe(reproducir(g.partida.jugadas).c) !== null;
+            const { c: pos } = reproducir(g.partida.jugadas);
+            const terminada = finDe(pos) !== null;
             setPartida(terminada ? partidaDe(g.ajustes) : g.partida);
-            // Una partida a medias sigue sola: el motor se baja sin esperar el clic.
-            if (!terminada && g.partida.jugadas.length > 0) arrancar(false);
+            // Una partida a medias sigue sola, y también una en que el bot iba a abrir: el motor se baja sin esperar el clic.
+            if (!terminada && (g.partida.jugadas.length > 0 || (g.motor && pos.turn() !== g.partida.color))) arrancar(false);
         }
         setListo(true);
         return () => {
+            cancelarArrastre.current?.();
             motor.current?.cerrar();
             motor.current = null;
         };
@@ -211,8 +223,8 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     }, []);
 
     useEffect(() => {
-        if (listo) guardarEstado<Guardado>(almacen.current, "ajedrez", { v: 1, partida, ajustes });
-    }, [listo, partida, ajustes]);
+        if (listo) guardarEstado<Guardado>(almacen.current, "ajedrez", { v: 1, partida, ajustes, ...(pedido ? { motor: true } : {}) });
+    }, [listo, partida, ajustes, pedido]);
 
     useEffect(() => {
         if (!listo) return;
@@ -341,9 +353,11 @@ export function Ajedrez({ enVentana }: PropsEscena) {
 
     const alApretar = (e: EventoPuntero<HTMLButtonElement>, sq: Square) => {
         if (!puedeJugar || e.button !== 0 || piezas.get(sq)?.color !== partida.color) return;
+        cancelarArrastre.current?.();
         arrastre.current = { de: sq, x: e.clientX, y: e.clientY, activo: false };
-        const x0 = e.clientX, y0 = e.clientY;
+        const x0 = e.clientX, y0 = e.clientY, puntero = e.pointerId;
         const mover = (ev: PointerEvent) => {
+            if (ev.pointerId !== puntero) return;
             const a = arrastre.current;
             if (!a) return;
             a.x = ev.clientX;
@@ -355,10 +369,15 @@ export function Ajedrez({ enVentana }: PropsEscena) {
             }
             if (a.activo) ubicarFlotante();
         };
-        const terminar = (ev: PointerEvent | null) => {
+        const quitar = () => {
             window.removeEventListener("pointermove", mover);
             window.removeEventListener("pointerup", soltar);
             window.removeEventListener("pointercancel", cancelar);
+            window.removeEventListener("keydown", tecla, true);
+            cancelarArrastre.current = null;
+        };
+        const terminar = (ev: PointerEvent | null) => {
+            quitar();
             const a = arrastre.current;
             arrastre.current = null;
             if (!a?.activo) return;
@@ -368,11 +387,26 @@ export function Ajedrez({ enVentana }: PropsEscena) {
             const destino = ev && casillaBajo(ev.clientX, ev.clientY);
             if (!destino || destino === a.de || !intentar(a.de, destino, false)) setEleccion(null);
         };
-        const soltar = (ev: PointerEvent) => terminar(ev);
-        const cancelar = () => terminar(null);
+        const soltar = (ev: PointerEvent) => { if (ev.pointerId === puntero) terminar(ev); };
+        const cancelar = (ev: PointerEvent) => { if (ev.pointerId === puntero) terminar(null); };
+        // Escape devuelve la pieza a su casilla: al soltar el botón después, no se juega nada.
+        const tecla = (ev: globalThis.KeyboardEvent) => {
+            if (ev.key !== "Escape") return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            const activo = arrastre.current?.activo;
+            terminar(null);
+            if (activo) setAnuncio("Arrastre cancelado.");
+        };
+        cancelarArrastre.current = () => {
+            quitar();
+            arrastre.current = null;
+            setLevantada(null);
+        };
         window.addEventListener("pointermove", mover);
         window.addEventListener("pointerup", soltar);
         window.addEventListener("pointercancel", cancelar);
+        window.addEventListener("keydown", tecla, true);
     };
 
     const alTecla = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -417,6 +451,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     };
 
     const empezar = (a: Ajustes, texto: string) => {
+        cancelarArrastre.current?.();
         setPartida(partidaDe(a));
         setFin(null);
         setEleccion(null);
@@ -559,7 +594,13 @@ export function Ajedrez({ enVentana }: PropsEscena) {
                 puedeDeshacer={puedeDeshacer}
                 alDeshacer={() => {
                     if (!puedeDeshacer) return;
-                    setPartida({ ...partida, jugadas: partida.jugadas.slice(0, -2) });
+                    const jugadas = partida.jugadas.slice(0, -2);
+                    // Sin jugadas propias, los ajustes pendientes valen ya (como al cambiarlos antes de jugar).
+                    if (distintos && !jugadas.some((_, k) => (k % 2 === 0) === (partida.color === "w"))) {
+                        empezar(ajustes, "Deshiciste tu última jugada y la del bot. Desde aquí valen los ajustes nuevos.");
+                        return;
+                    }
+                    setPartida({ ...partida, jugadas });
                     setEleccion(null);
                     setPista(null);
                     setAnuncio("Deshiciste tu última jugada y la del bot.");

@@ -160,6 +160,19 @@ test.describe("cuatro en línea", () => {
         expect(await dibujo("persona")).not.toBe(await dibujo("bot"));
     });
 
+    test("deshacer hasta no tener jugadas aplica los ajustes que quedaron pendientes", async ({ page }) => {
+        await page.goto("/juegos/cuatro-en-linea");
+        await elegir(page, "Medio");
+        await columna(page, 4).click();
+        await esperarTurno(page);
+        await elegir(page, "Difícil");
+        await expect(page.getByText("Los cambios se aplican en la partida siguiente.")).toBeVisible();
+        await page.getByRole("button", { name: "Deshacer" }).click();
+        const nivelGuardado = () => page.evaluate(() => JSON.parse(localStorage.getItem("juegos:cuatro-en-linea:partida") ?? "null")?.partida?.nivel);
+        await expect.poll(nivelGuardado).toBe("dificil");
+        await expect(page.getByRole("radio", { name: "Difícil", exact: true })).toBeChecked();
+    });
+
     test("Deshacer como en el Gato; el fin abre el diálogo y el marcador queda guardado", async ({ page }) => {
         await page.goto("/juegos/cuatro-en-linea");
         const deshacer = page.getByRole("button", { name: "Deshacer" });

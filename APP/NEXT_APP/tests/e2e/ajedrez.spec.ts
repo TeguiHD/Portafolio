@@ -56,8 +56,10 @@ test.describe("ajedrez", () => {
 
     test("llegando desde la portada sin recargar, el motor responde con una jugada legal", async ({ page }) => {
         await page.goto("/");
+        await page.evaluate(() => { (window as unknown as { sinRecargar: boolean }).sinRecargar = true; });
         await page.locator('a[href="/juegos/ajedrez"]').first().click();
         await expect(page).toHaveURL(/\/juegos\/ajedrez$/);
+        expect(await page.evaluate(() => (window as unknown as { sinRecargar?: boolean }).sinRecargar)).toBe(true);
         await empezar(page);
         await mover(page, "e2", "e4");
         await expect(jugadas(page).first()).toHaveText(/^1\.\s*e4\s+\S+/, { timeout: 15_000 });
@@ -98,6 +100,59 @@ test.describe("ajedrez", () => {
         await expect(casilla(page, "f3")).toHaveAccessibleName(/^f3, caballo blanco/);
         await expect(casilla(page, "g1")).toHaveAccessibleName("g1, vacía");
     });
+
+    test("Escape durante un arrastre lo cancela: soltar después no mueve", async ({ page }) => {
+        await page.goto("/juegos/ajedrez");
+        await empezar(page);
+        const de = (await casilla(page, "g1").boundingBox())!;
+        const a = (await casilla(page, "f3").boundingBox())!;
+        await page.mouse.move(de.x + de.width / 2, de.y + de.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2, { steps: 8 });
+        await expect(page.locator(".aj-flotante")).toHaveCount(1);
+        await page.keyboard.press("Escape");
+        await expect(page.locator(".aj-flotante")).toHaveCount(0);
+        await page.mouse.up();
+        await expect(casilla(page, "g1")).toHaveAccessibleName(/^g1, caballo blanco/);
+        await expect(casilla(page, "f3")).toHaveAccessibleName("f3, vacía");
+    });
+
+    test("recargar mientras el bot prepara su primera jugada la retoma, sin volver a «Empezar»", async ({ page }) => {
+        // El motor tarda en bajar: la recarga llega antes de que el bot juegue.
+        await page.route("**/motores/**", async (r) => { await new Promise((listo) => setTimeout(listo, 1500)); await r.continue(); });
+        await page.goto("/juegos/ajedrez");
+        await page.getByRole("radio", { name: "El bot", exact: true }).check();
+        await page.getByRole("button", { name: /^Empezar/ }).click();
+        await page.reload();
+        await expect(jugadas(page)).toHaveCount(1, { timeout: 20_000 });
+        await expect(estado(page)).toHaveText(/Te toca/);
+        await expect(page.getByRole("button", { name: /^Empezar/ })).toHaveCount(0);
+    });
+
+    test("deshacer hasta no tener jugadas aplica los ajustes que quedaron pendientes", async ({ page }) => {
+        await page.goto("/juegos/ajedrez");
+        await empezar(page);
+        await mover(page, "e2", "e4");
+        await expect(jugadas(page).first()).toHaveText(/^1\.\s*e4\s+\S+/, { timeout: 15_000 });
+        await expect(estado(page)).toHaveText(/Te toca/);
+        await page.getByRole("radio", { name: "Club", exact: true }).check();
+        await expect(page.getByText("Los cambios se aplican en la partida siguiente.")).toBeVisible();
+        await page.getByRole("button", { name: "Deshacer" }).click();
+        const nivelGuardado = () => page.evaluate(() => JSON.parse(localStorage.getItem("juegos:ajedrez:partida") ?? "null")?.partida?.nivel);
+        await expect.poll(nivelGuardado).toBe("club");
+        await expect(page.getByRole("radio", { name: "Club", exact: true })).toBeChecked();
+    });
+
+    const REPETICION = ["g1f3", "g8f6", "f3g1", "f6g8", "g1f3", "g8f6", "f3g1", "f6g8"];
+    for (const [caso, lista] of [["jugadas que no son texto", [["e2e4"]]], ["jugadas después de unas tablas por repetición", [...REPETICION, "e2e4"]]] as const) {
+        test(`una partida guardada con ${caso} se descarta`, async ({ page }) => {
+            await sembrar(page, lista as unknown as string[]);
+            await page.goto("/juegos/ajedrez");
+            const guardadas = () => page.evaluate(() => JSON.parse(localStorage.getItem("juegos:ajedrez:partida") ?? "null")?.partida?.jugadas);
+            await expect.poll(guardadas).toEqual([]);
+            await expect(page.getByRole("button", { name: /^Empezar/ })).toBeVisible();
+        });
+    }
 
     test("coronar abre un selector y pone la pieza elegida", async ({ page }) => {
         await sembrar(page, ["a2a4", "b7b5", "a4b5", "a7a6", "b5a6", "c8b7", "a6b7", "h7h6"]);
@@ -156,6 +211,21 @@ test.describe("ajedrez", () => {
                 expect(m.contraste, `${tema} ${m.casilla}`).toBeGreaterThanOrEqual(3);
             }
         }
+    });
+
+    test("las coordenadas del borde se leen sobre casillas claras y oscuras (contraste de 4,5:1 o más)", async ({ page }) => {
+        await page.goto("/juegos/ajedrez");
+        const medidas = await page.locator(".aj-coord-fila, .aj-coord-col").evaluateAll((els) => els.map((el) => {
+            const lum = (c: string) => {
+                const [r, g, b] = (c.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+                return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            const fondo = getComputedStyle(el.parentElement!.querySelector(".aj-casilla")!).backgroundColor;
+            const [x, y] = [lum(getComputedStyle(el).color), lum(fondo)].sort((a, b) => b - a);
+            return { texto: el.textContent, contraste: (x + 0.05) / (y + 0.05) };
+        }));
+        expect(medidas).toHaveLength(16);
+        for (const m of medidas) expect(m.contraste, m.texto ?? "").toBeGreaterThanOrEqual(4.5);
     });
 
     test("girar el tablero invierte las coordenadas", async ({ page }) => {

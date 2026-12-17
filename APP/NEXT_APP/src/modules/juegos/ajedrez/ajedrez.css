@@ -4,8 +4,9 @@
 .aj {
     --claro: #e3e7ee;
     --oscuro: #8e9aad;
-    --tinta-claro: #66738a;
-    --tinta-oscuro: #eef1f5;
+    /* Las coordenadas: 4,5:1 o más sobre su casilla. */
+    --tinta-claro: #556178;
+    --tinta-oscuro: #1e293b;
     --marca: color-mix(in srgb, var(--acento) 38%, transparent);
     --punto: rgb(17 24 39 / .26);
     container-type: inline-size;
