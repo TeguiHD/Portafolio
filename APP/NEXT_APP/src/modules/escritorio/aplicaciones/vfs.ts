@@ -1,4 +1,5 @@
 import { ACCESOS, APPS, appHerramienta, EN_ESCRITORIO, FAMILIAS, type App } from "../apps";
+import { JUEGOS } from "@/lib/juegos";
 import type { IconoApp } from "../iconos/Icono";
 import type { Args, HerramientaEscritorio, ProyectoEscritorio, ServicioEscritorio } from "../tipos";
 
@@ -105,7 +106,10 @@ export function arbol({ herramientas, proyectos, servicios }: DatosArbol): Nodo 
     };
     const juegosNodo: Nodo = {
         ruta: "juegos", nombre: "Juegos", tipo: "carpeta", icono: "carpeta-juegos", clase: "Carpeta",
-        hijos: [],
+        hijos: JUEGOS.map((j) => {
+            const a = APPS[`juegos/${j.slug}`];
+            return { ruta: `juegos/${j.slug}`, nombre: j.nombre, tipo: "app" as const, icono: a.icono, clase: "Juego", descripcion: j.resumen, abrir: { app: a.id } };
+        }),
     };
     return { ruta: "", nombre: "Inicio", tipo: "carpeta", icono: "explorador", clase: "Carpeta", hijos: [escritorioNodo(herramientas), proyectosNodo, serviciosNodo, herramientasNodo, juegosNodo, documentosNodo] };
 }

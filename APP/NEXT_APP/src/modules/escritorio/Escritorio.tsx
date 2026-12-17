@@ -12,6 +12,8 @@ import { leerClima } from "./aplicaciones/datos";
 import { Explorador } from "./aplicaciones/Explorador";
 import { Fotos } from "./aplicaciones/Fotos";
 import { Noticias } from "./aplicaciones/Noticias";
+import type { SlugJuego } from "@/lib/juegos";
+import { ESCENAS } from "../juegos/registro";
 import { arbol, type Apertura } from "./aplicaciones/vfs";
 import { Widgets } from "./aplicaciones/Widgets";
 import { ACCESOS, ANCLADAS_BARRA, ANCLADAS_INICIO, APPS, EN_ESCRITORIO, appHerramienta, appServicio, idDeRuta, type App } from "./apps";
@@ -52,7 +54,7 @@ const SISTEMA: App = { id: "sistema", titulo: "Escritorio", icono: "widgets", ti
 
 /**
  * El modo escritorio de devnico.cl, al estilo de Windows 11 con la marca «n.». Las ventanas muestran apps propias
- * (Explorador, Fotos, Correo, Noticias, Configuración), las herramientas como apps y las páginas del sitio; suenan los
+ * (Explorador, Fotos, Correo, Noticias, Configuración y los juegos hechos aquí), las herramientas como apps y las páginas del sitio; suenan los
  * clics al presionar y al soltar, se arrastran, se acoplan, se minimizan y recuerdan la sesión de la pestaña.
  */
 /**
@@ -571,6 +573,11 @@ export function Escritorio({ herramientas, proyectos, servicios }: { herramienta
                 alCambiar={(p, i) => despachar({ t: "args", id: w.id, args: { proyecto: p, indice: i } })} alVisitar={(href) => window.open(href, "_blank", "noopener")} />;
             case "correo": return <Correo alEnviado={(correo) => notificar(APPS.correo, "Mensaje enviado", `Te respondo a ${correo} lo antes posible.`)} />;
             case "noticias": return <Noticias alAbrirBlog={() => abrir("blog")} />;
+            case "juego": {
+                // Los juegos hechos aquí, con su propio componente (se baja recién al abrir la ventana).
+                const Escena = ESCENAS[String(w.app.args?.juego ?? "") as SlugJuego];
+                return Escena ? <Escena enVentana /> : null;
+            }
             case "configuracion": return <Configuracion seccion={typeof w.pedido.seccion === "string" ? w.pedido.seccion : undefined} vez={w.vez} prefs={prefs} alPrefs={cambiarPrefs}
                 tema={tema} alTema={ponerTema} sonido={sonidoPrefs} cambiarSonido={cambiarSonido} muestra={() => sonido.current?.muestra()} alOrdenar={() => setOrdenar((n) => n + 1)} alAbrir={(id) => abrir(id)} />;
             default: return null;

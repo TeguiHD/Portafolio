@@ -5,7 +5,7 @@
 /* Quien juega va en el acento del sitio; el bot, en un tono cálido con contraste suficiente en ambos temas. */
 :root[data-tema="claro"] .pt { --bot: #c2410c; }
 /* En una ventana del escritorio manda el alto de la ventana, no el de la pantalla; si no cabe, la ventana se desplaza. */
-.pt[data-ventana] { container-type: size; height: 100%; overflow: auto; --lado-max: 100cqb - 32px; }
+.pt[data-ventana] { container-type: size; flex: 1; min-height: 0; height: 100%; overflow: auto; --lado-max: 100cqb - 32px; }
 
 .pt-cuerpo { --lado: clamp(280px, min(100cqi, var(--lado-max)), 720px); display: grid; gap: 22px; justify-items: center; padding: 4px 0 8px; }
 .pt-tablero { width: var(--lado); }

@@ -1,14 +1,15 @@
+import { JUEGOS, type Juego } from "@/lib/juegos";
 import type { IconoApp } from "./iconos/Icono";
 import type { Args, HerramientaEscritorio, ServicioEscritorio } from "./tipos";
 
 /**
  * Lo que se abre en el modo escritorio. Hay cuatro clases de app:
- *  · vista: una app propia del escritorio (Explorador, Fotos, Correo, Noticias, Configuración);
+ *  · vista: una app propia del escritorio (Explorador, Fotos, Correo, Noticias, Configuración y los juegos hechos aquí);
  *  · herramienta: una herramienta del catálogo como app (/escritorio/app/<slug>, sin la página alrededor);
  *  · página: una página del sitio en el Lector (iframe del mismo origen, sin la barra ni el pie);
  *  · juego: un juego de otro origen (Hypersomnia), en un iframe aislado.
  */
-export type VistaId = "explorador" | "fotos" | "correo" | "noticias" | "configuracion";
+export type VistaId = "explorador" | "fotos" | "correo" | "noticias" | "configuracion" | "juego";
 
 export interface App {
     id: string;
@@ -36,6 +37,12 @@ const explorador = (id: string, titulo: string, icono: IconoApp, carpeta: string
 const pagina = (id: string, titulo: string, icono: IconoApp, ruta: string, descripcion: string, tam: [number, number] = [1100, 760]): App =>
     ({ id, titulo, icono, tipo: "pagina", ruta, enlace: ruta, tam, descripcion });
 
+/** Los juegos: los hechos aquí se abren como app propia (su componente, sin iframe); Hypersomnia, en un iframe aislado. */
+function appJuego(j: Juego): App {
+    const base = { id: `juegos/${j.slug}`, titulo: j.nombre, icono: `juego-${j.slug}` as IconoApp, enlace: `/juegos/${j.slug}`, tam: j.tam, descripcion: j.resumen };
+    return j.tipo === "propio" ? { ...base, tipo: "vista", vista: "juego", args: { juego: j.slug } } : { ...base, tipo: "juego", ruta: j.url };
+}
+
 export const APPS: Record<string, App> = {
     explorador: explorador("explorador", "Explorador de archivos", "explorador", "", "Los proyectos, servicios, herramientas y documentos del sitio, en carpetas."),
     proyectos: explorador("proyectos", "Proyectos", "carpeta-proyectos", "proyectos", "Los proyectos, con sus capturas y el sitio real de cada uno.", "/#proyectos"),
@@ -43,6 +50,7 @@ export const APPS: Record<string, App> = {
     herramientas: explorador("herramientas", "Herramientas", "carpeta-herramientas", "herramientas", "Las herramientas gratis del sitio, por familia.", "/herramientas"),
     documentos: explorador("documentos", "Documentos", "carpeta-documentos", "documentos", "Sobre mí, cómo se hizo el sitio, el índice y lo legal."),
     juegos: explorador("juegos", "Juegos", "carpeta-juegos", "juegos", "Juegos contra un bot y en línea.", "/juegos"),
+    ...Object.fromEntries(JUEGOS.map((j) => [`juegos/${j.slug}`, appJuego(j)])),
     correo: { id: "correo", titulo: "Correo", icono: "correo", tipo: "vista", vista: "correo", enlace: "/#contacto", tam: [780, 620], descripcion: "Escríbeme un mensaje; te respondo a tu correo." },
     noticias: { id: "noticias", titulo: "Noticias", icono: "noticias", tipo: "vista", vista: "noticias", enlace: "/blog", tam: [1060, 720], descripcion: "Titulares de seguridad, inteligencia artificial y desarrollo, de fuentes oficiales." },
     fotos: { id: "fotos", titulo: "Fotos", icono: "fotos", tipo: "vista", vista: "fotos", tam: [1080, 740], descripcion: "Las capturas reales de los proyectos." },
@@ -69,9 +77,9 @@ export function appServicio(s: ServicioEscritorio): App {
 }
 
 /** Los íconos del escritorio, en su orden de fábrica (columnas desde arriba a la izquierda, como Windows). */
-export const EN_ESCRITORIO = ["proyectos", "servicios", "herramientas", "documentos", "juegos", "sobre-mi", "correo", "noticias", "indice", "herramientas/qr", "herramientas/sueldo-liquido"];
+export const EN_ESCRITORIO = ["proyectos", "servicios", "herramientas", "documentos", "juegos", "sobre-mi", "correo", "noticias", "indice", "herramientas/qr", "herramientas/sueldo-liquido", "juegos/ajedrez", "juegos/hypersomnia"];
 /** Los que en el escritorio son accesos directos (llevan su flechita). */
-export const ACCESOS = new Set(["herramientas/qr", "herramientas/sueldo-liquido"]);
+export const ACCESOS = new Set(["herramientas/qr", "herramientas/sueldo-liquido", "juegos/ajedrez", "juegos/hypersomnia"]);
 /** Ancladas a la barra de tareas de fábrica. */
 export const ANCLADAS_BARRA = ["explorador", "herramientas", "correo", "noticias"];
 /** «Anclado» en el inicio, de fábrica. */
@@ -81,7 +89,7 @@ export const ANCLADAS_INICIO = [
     "herramientas/quitar-fondo", "herramientas/claves", "herramientas/uf-utm", "herramientas/rut", "como-se-hizo", "explorador",
 ];
 /** Si no hay nada reciente, el inicio recomienda esto. */
-export const SUGERIDAS = ["proyectos", "herramientas/qr", "noticias", "sobre-mi", "herramientas/sueldo-liquido", "correo"];
+export const SUGERIDAS = ["proyectos", "herramientas/qr", "juegos/ajedrez", "sobre-mi", "herramientas/sueldo-liquido", "correo"];
 
 /** Las familias del catálogo, con su carpeta en el Explorador. */
 export const FAMILIAS: { id: string; nombre: string; familia: string }[] = [
