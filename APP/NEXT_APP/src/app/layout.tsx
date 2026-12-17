@@ -76,8 +76,13 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "devnico.cl", statusBarStyle: "black-translucent" },
   icons: {
     icon: [
+      // Primero el que aceptan los buscadores: Google no lista SVG entre sus formatos y pide más de 48 px (8 KB).
+      { url: "/icon-96.png?v=5", type: "image/png", sizes: "96x96" },
+      // /favicon.ico (16, 32 y 48 px) lo piden directo Bing y otros; enlazado, también vale para Google.
+      { url: "/favicon.ico", sizes: "48x48" },
+      // La pestaña: el SVG nítido a cualquier escala, y uno chico para los navegadores sin SVG. Los de 192 y 512 los pide
+      // el manifest (antes cada visita bajaba el de 192: 35 KB).
       { url: "/icon.svg?v=5", type: "image/svg+xml" },
-      // Para la pestaña basta uno chico; los de 192 y 512 los pide el manifest (antes cada visita bajaba el de 192: 35 KB).
       { url: "/icon-32.png?v=5", type: "image/png", sizes: "32x32" },
     ],
     apple: [

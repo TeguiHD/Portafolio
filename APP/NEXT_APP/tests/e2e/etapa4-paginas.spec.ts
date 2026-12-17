@@ -11,8 +11,8 @@ test.describe("Sobre mí, legales y errores con el lenguaje del sitio", () => {
         await expect(page.locator(".viva.solo-oscuro")).toHaveCount(0);
     });
 
-    // Privacidad cambió el 24-11-2026: las excepciones de lo que sale del equipo (regex con IA, DNS, quitar fondo, vista 3D).
-    for (const [ruta, titulo, secciones, fecha] of [["/privacidad", "Privacidad", 6, "24 de noviembre de 2026"], ["/terminos", "Términos de uso", 5, "18 de noviembre de 2026"]] as const) {
+    // Privacidad cambió el 24-11-2026 (excepciones de lo que sale del equipo) y el 10-12-2026 (amigo secreto).
+    for (const [ruta, titulo, secciones, fecha] of [["/privacidad", "Privacidad", 7, "10 de diciembre de 2026"], ["/terminos", "Términos de uso", 5, "18 de noviembre de 2026"]] as const) {
         test(`${ruta}: fecha fija, índice de secciones y el correo de contacto`, async ({ page }) => {
             await page.goto(ruta);
             await expect(page.locator("h1")).toContainText(titulo);
