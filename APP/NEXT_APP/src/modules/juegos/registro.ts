@@ -1,0 +1,13 @@
+"use client";
+
+import type { ComponentType } from "react";
+import type { SlugJuego } from "@/lib/juegos";
+
+/** Lo que recibe la escena de un juego propio: en el modo escritorio va dentro de una ventana, no en su página. */
+export interface PropsEscena { enVentana?: boolean }
+
+/**
+ * Los juegos hechos aquí, cada uno cargado con next/dynamic: la página de un juego solo baja el código de ese juego, y
+ * la portada o /juegos no bajan ninguno.
+ */
+export const ESCENAS: Partial<Record<SlugJuego, ComponentType<PropsEscena>>> = {};

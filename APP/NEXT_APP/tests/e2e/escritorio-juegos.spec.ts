@@ -11,7 +11,10 @@ test.describe("juegos en el modo escritorio", () => {
     test("un enlace viejo a OpenTTD abre el escritorio sin ventana ni errores", async ({ page }) => {
         const errores: string[] = [];
         page.on("pageerror", (e) => errores.push(e.message));
-        page.on("console", (m) => { if (m.type() === "error") errores.push(m.text()); });
+        // Con los service workers bloqueados por la prueba, el registro de la PWA avisa en consola: no es de esto.
+        page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("SW registration failed")) errores.push(m.text()); });
+        // Las visitas se anotan en la base, que en las pruebas locales puede no estar: eso no es de esta página.
+        await page.route("**/api/analytics", (r) => r.fulfill({ status: 204 }));
         await entrar(page, "/escritorio?abrir=juegos/openttd");
         await page.waitForTimeout(500);
         await expect(page.locator(".es-ventana")).toHaveCount(0);
