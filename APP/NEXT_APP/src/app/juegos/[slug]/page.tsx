@@ -57,7 +57,7 @@ export default async function PaginaJuego({ params }: Props) {
     return (
         <Esqueleto portada>
             <JsonLd schema={[videoGameSchema(j), breadcrumbSchema(trail)]} />
-            <main id="main-content" className="sm jg">
+            <main id="main-content" className="sm jg jg-juego">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
 
                 <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="jg-titulo">

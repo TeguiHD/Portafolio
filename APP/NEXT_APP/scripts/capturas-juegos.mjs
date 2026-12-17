@@ -23,6 +23,10 @@ const POSICIONES = {
         clave: "juegos:gato:partida",
         valor: { v: 1, partida: { modo: "clasico", nivel: "medio", primero: "X", jugadas: [4, 0, 2, 6] }, ajustes: { modo: "clasico", nivel: "medio", empieza: "persona" } },
     },
+    "cuatro-en-linea": {
+        clave: "juegos:cuatro-en-linea:partida",
+        valor: { v: 1, partida: { nivel: "medio", empieza: 0, jugadas: [3, 3, 2, 4, 4, 2, 5, 3] }, ajustes: { nivel: "medio", empieza: "persona" } },
+    },
 };
 
 const slugs = process.argv.slice(2);
