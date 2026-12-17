@@ -17,7 +17,7 @@
 :is(.rin-juego, .rin-otros a):hover b { text-decoration-color: var(--acento); }
 :is(.rin-juego, .rin-otros a):focus-visible { outline: 2px solid var(--acento); outline-offset: 6px; border-radius: 18px; }
 
-.rin-otros { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+.rin-otros { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; }
 .rin-otros a { display: block; height: 100%; padding: 18px 0 0; border-top: 1px solid var(--linea); color: var(--mut); font-size: 15.5px; line-height: 1.45; text-decoration: none; }
 .rin-otros b { font-size: 18px; }
 

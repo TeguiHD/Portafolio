@@ -262,7 +262,11 @@ const HONEYPOT_PATTERNS = [
     /\/admin\/(backup|config|debug)/i,
 ]
 
+/** El config.json del modelo de voz (public/ia/voz/<modelo>/config.json, scripts/modelos-ia.mjs) es un archivo real. */
+const CONFIG_MODELO_VOZ = /^\/ia\/voz\/whisper-[\w.-]+\/config\.json$/
+
 function isHoneypotPath(pathname: string): boolean {
+    if (CONFIG_MODELO_VOZ.test(pathname)) return false
     return HONEYPOT_PATTERNS.some(pattern => pattern.test(pathname))
 }
 
@@ -311,8 +315,21 @@ const CSP_MOTOR = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; con
 /** El Worker y su WebAssembly: los únicos con la caché de un año (la ruta lleva la versión y no cambian nunca). */
 const WORKER_MOTOR = RUTA_MOTOR + ARCHIVO_MOTOR
 const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
+/**
+ * Casos de IA (src/lib/ia.ts): el Worker de la voz compila ONNX Runtime con la misma CSP que el motor; el lápiz corre
+ * MediaPipe en la página, así que solo esa página suma 'wasm-unsafe-eval'. Los modelos van en carpetas con su versión
+ * (scripts/modelos-ia.mjs): caché de un año. Ver docs/superpowers/specs/2026-12-17-casos-ia-design.md.
+ */
+/**
+ * transformers.js, en un Worker, lee la fábrica de ONNX Runtime (el .mjs de su carpeta), le quita una comprobación de
+ * Node y la importa como blob:. Un blob: solo lo puede crear código de este origen, y la página ya lo permite.
+ */
+const WORKER_VOZ = '/ia/voz.worker.js'
+const CSP_VOZ = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self'"
+const PAGINAS_CON_WASM = new Set(['/ia/lapiz'])
+const esModeloIA = (pathname: string) => pathname.startsWith('/ia/voz/') || pathname.startsWith('/ia/lapiz/')
 
-function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false): string {
+function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false): string {
     // Detect if running in development/localhost
     const isDev = process.env.NODE_ENV !== 'production' ||
         process.env.NEXTAUTH_URL?.includes('localhost') ||
@@ -338,7 +355,7 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
 
     // El visor 3D descomprime la malla con WebAssembly. Solo se concede en las
     // rutas del visor, nunca en el resto del sitio.
-    if (modelOrigin) scriptSources.push("'wasm-unsafe-eval'")
+    if (modelOrigin || conWasm) scriptSources.push("'wasm-unsafe-eval'")
 
     const directives = [
         // Default: Block everything not explicitly allowed
@@ -420,6 +437,9 @@ function politicaDePermisos(pathname: string): string {
     if (pathname === '/herramientas/qr' || pathname === '/escritorio' || pathname === '/escritorio/app/qr') {
         politica = politica.replace('geolocation=()', 'geolocation=(self)')
     }
+    // Cada caso de IA pide solo lo suyo, y solo en su página: la voz, el micrófono; el lápiz, la cámara.
+    if (pathname === '/ia/voz') politica = politica.replace('microphone=()', 'microphone=(self)')
+    if (pathname === '/ia/lapiz') politica = politica.replace('camera=()', 'camera=(self)')
     return politica
 }
 
@@ -771,7 +791,9 @@ export async function proxy(request: NextRequest) {
     const enmarcable = !incrustable && enmarcableEnEscritorio(pathname)
     const csp = pathname === WORKER_MOTOR
         ? CSP_MOTOR
-        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable)
+        : pathname === WORKER_VOZ
+        ? CSP_VOZ
+        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable, PAGINAS_CON_WASM.has(pathname))
     const earlySecurityHeaders = {
         ...staticSecurityHeaders,
         'Content-Security-Policy': csp,
@@ -1007,8 +1029,9 @@ export async function proxy(request: NextRequest) {
         response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
         response.headers.set('Pragma', 'no-cache')
         response.headers.set('Expires', '0')
-    } else if (ARCHIVOS_MOTOR.has(pathname)) {
-        // El motor de ajedrez va en una ruta con su versión (scripts/stockfish.mjs): no cambia nunca, se guarda un año.
+    } else if (ARCHIVOS_MOTOR.has(pathname) || esModeloIA(pathname)) {
+        // El motor de ajedrez y los modelos de IA van en rutas con su versión (scripts/stockfish.mjs, scripts/modelos-ia.mjs):
+        // no cambian nunca, se guardan un año.
         response.headers.set('Cache-Control', 'public, max-age=31536000, immutable')
     } else if (/\.[a-z0-9]{2,5}$/i.test(pathname)) {
         // Archivos de public/ (imágenes, íconos, manifiesto): caché pública como siempre.

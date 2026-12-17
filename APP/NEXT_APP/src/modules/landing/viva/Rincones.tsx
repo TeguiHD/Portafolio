@@ -41,6 +41,7 @@ export function Rincones() {
                 <ul className="rin-otros" aria-label="Otras formas de recorrer el sitio" data-sube="" style={{ "--i": 3 } as CSSProperties}>
                     {/* El escritorio con <a>, como en el pie: carga entero, con su propia página. */}
                     <li><a href="/escritorio"><b>Modo escritorio</b>Todo el sitio como un escritorio, con ventanas, menú de inicio y explorador de archivos.</a></li>
+                    <li><Link href="/ia"><b>Casos de IA</b>Transcribir y analizar tu voz, y escribir en el aire para que la IA lo lea.</Link></li>
                     <li><Link href="/como-se-hizo"><b>Cómo se hizo</b>Qué se midió, qué se decidió y cómo se comprueba cada parte de este sitio.</Link></li>
                 </ul>
             </Vista>

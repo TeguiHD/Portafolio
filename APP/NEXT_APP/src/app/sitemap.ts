@@ -3,6 +3,7 @@ import { TOOLS_SEO } from "@/lib/seo/tools-content";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { SERVICIOS } from "@/lib/servicios";
 import { JUEGOS } from "@/lib/juegos";
+import { CASOS_IA } from "@/lib/ia";
 import { CATEGORIAS, EDICION, RUTA, categoriaPorId } from "@/lib/indice/datos";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -62,5 +63,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ...JUEGOS.map((j) => ({ url: `${SITE_URL}/juegos/${j.slug}`, lastModified: new Date("2026-12-16"), changeFrequency: "monthly" as const, priority: 0.7 })),
     ];
 
-    return [...core, ...servicios, ...indice, ...tools, ...juegos, ...legal];
+    // Casos de IA: la voz y el lápiz, desde CASOS_IA.
+    const ia: MetadataRoute.Sitemap = [
+        { url: `${SITE_URL}/ia`, lastModified: new Date("2026-12-17"), changeFrequency: "monthly", priority: 0.7 },
+        ...CASOS_IA.map((c) => ({ url: `${SITE_URL}/ia/${c.slug}`, lastModified: new Date("2026-12-17"), changeFrequency: "monthly" as const, priority: 0.7 })),
+    ];
+    return [...core, ...servicios, ...indice, ...tools, ...juegos, ...ia, ...legal];
 }
