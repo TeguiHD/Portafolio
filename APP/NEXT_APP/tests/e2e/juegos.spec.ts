@@ -1,3 +1,4 @@
+import { JUEGOS } from "../../src/lib/juegos";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -48,6 +49,28 @@ test.describe("/juegos", () => {
         const datos = (await page.locator('script[type="application/ld+json"]').allTextContents()).join("\n");
         expect(datos).toContain('"CollectionPage"');
         expect(datos).not.toMatch(/openttd|freedoom|juegos\.devnico\.cl/i);
+    });
+
+    test("una tarjeta por juego, con su imagen, nombre, una línea y contra quién se juega; y su ItemList", async ({ page }) => {
+        await page.goto("/juegos");
+        const tarjetas = page.locator(".jg-lista a.jg-tarjeta");
+        await expect(tarjetas).toHaveCount(JUEGOS.length);
+        for (const j of JUEGOS) {
+            const t = page.locator(`.jg-lista a[href="/juegos/${j.slug}"]`);
+            await expect(t.locator(`img[srcset*="/juegos/${j.slug}-640.avif 640w"][srcset*="/juegos/${j.slug}-960.avif 960w"]`)).toHaveCount(1);
+            await expect(t).toContainText(j.nombre);
+            await expect(t).toContainText(j.resumen);
+            await expect(t).toContainText(j.detalle);
+        }
+        const datos = JSON.parse((await page.locator('script[type="application/ld+json"]').allTextContents()).find((x) => x.includes("ItemList"))!);
+        const lista = (Array.isArray(datos) ? datos : [datos]).find((x: { "@type": string }) => x["@type"] === "CollectionPage").mainEntity;
+        expect(lista.itemListElement.map((x: { item: { name: string } }) => x.item.name)).toEqual(JUEGOS.map((j) => j.nombre));
+    });
+
+    test("llms.txt nombra los cuatro, los hechos aquí y el juego libre", async ({ request }) => {
+        const t = await (await request.get("/llms.txt")).text();
+        for (const j of JUEGOS) expect(t).toContain(`/juegos/${j.slug})`);
+        expect(t).toMatch(/Gato, Cuatro en línea y Ajedrez[^\n]*hechos aquí/);
     });
 
     test("un juego que no existe da 404", async ({ request }) => {

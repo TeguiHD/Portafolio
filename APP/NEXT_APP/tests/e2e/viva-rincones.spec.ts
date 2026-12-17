@@ -62,6 +62,61 @@ test.describe("Materia viva: rincones del sitio", () => {
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     });
 
+    test("dice qué juegos se hicieron aquí y cuál es un juego libre en línea", async ({ page }) => {
+        await page.goto(PORTADA);
+        const texto = page.locator("#rincones .rin-texto");
+        await expect(texto).toContainText(/Gato, Cuatro en línea y Ajedrez[^.]*hechos aquí/);
+        await expect(texto).toContainText(/Hypersomnia[^.]*juego libre[^.]*en línea/);
+    });
+
+    test("al cargar no baja código de los juegos, ni el motor de ajedrez, ni nada de Hypersomnia", async ({ page }) => {
+        const scripts: Promise<string>[] = [];
+        const ajenas: string[] = [];
+        page.on("response", (r) => {
+            const u = new URL(r.url());
+            if (u.pathname.startsWith("/motores/") || u.hostname.endsWith("hypersomnia.io")) ajenas.push(r.url());
+            if (r.request().resourceType() === "script" && u.origin === new URL(page.url() || "http://x").origin) scripts.push(r.text().catch(() => ""));
+        });
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(PORTADA, { waitUntil: "networkidle" });
+        expect(ajenas).toEqual([]);
+        // Textos que solo existen en los componentes de los juegos (src/modules/juegos/*).
+        const codigo = (await Promise.all(scripts)).join("\n");
+        for (const marca of ["Tablero del gato", "Tablero de cuatro en línea", "Tablero de ajedrez", "Coronar el peón"]) expect(codigo, marca).not.toContain(marca);
+    });
+
+    for (const [ancho, alto, tema] of [[1366, 768, "oscuro"], [1920, 1080, "claro"], [390, 844, "claro"], [390, 844, "oscuro"]] as const) {
+        test(`a ${ancho} px en tema ${tema}, ninguna partícula encendida bajo el texto`, async ({ page }) => {
+            await page.setViewportSize({ width: ancho, height: alto });
+            await page.goto(PORTADA);
+            if (tema === "claro") await page.evaluate(() => document.documentElement.setAttribute("data-tema", "claro"));
+            await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", /./, { timeout: 15_000 });
+            await page.evaluate(() => {
+                document.documentElement.style.scrollBehavior = "auto";
+                const t = document.querySelector("#rincones .rin-texto")!.getBoundingClientRect();
+                scrollTo(0, t.top + scrollY - 120);
+            });
+            await page.waitForTimeout(2500);
+            // Alfa > 110 de 255: más que el polvo del fondo, también donde cruza una luz (0,26 + 0,075 ≈ 0,32, medido ≤ 85), y
+            // menos que las partículas de cualquier forma armada (anillo 0,5; figuras, texto, imagen y firma ≥ 0,95).
+            const encendidos = await page.evaluate(() => {
+                const c = document.querySelector<HTMLCanvasElement>("canvas#materia")!;
+                const lc = c.getBoundingClientRect(), k = c.width / lc.width;
+                const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+                const cajas = [...document.querySelectorAll("#rincones :is(h2, p, li, b)")].map((e) => e.getBoundingClientRect()).filter((b) => b.bottom > 0 && b.top < innerHeight && b.width > 0);
+                let n = 0;
+                for (const b of cajas) {
+                    for (let y = Math.max(0, Math.floor((b.top - lc.top) * k)); y < Math.min(c.height, (b.bottom - lc.top) * k); y++)
+                        for (let x = Math.max(0, Math.floor((b.left - lc.left) * k)); x < Math.min(c.width, (b.right - lc.left) * k); x++)
+                            if (d[(y * c.width + x) * 4 + 3] > 110) n++;
+                }
+                return { n, cajas: cajas.length };
+            });
+            expect(encendidos.cajas).toBeGreaterThan(2);
+            expect(encendidos.n).toBe(0);
+        });
+    }
+
     test.describe("sin JavaScript", () => {
         test.use({ javaScriptEnabled: false });
         test("los rincones se ven y enlazan igual", async ({ page }) => {

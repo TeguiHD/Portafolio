@@ -16,7 +16,10 @@ export function Rincones() {
             <Vista className="ancho rin-rejilla">
                 <div className="rin-texto">
                     <h2 id="rin-titulo"><span className="linea-r"><span>Rincones del sitio</span></span></h2>
-                    <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Juegos para una pausa corta, en el navegador y sin instalar nada.</p>
+                    <p data-sube="" style={{ "--i": 1 } as CSSProperties}>
+                        Gato, Cuatro en línea y Ajedrez, hechos aquí para jugar contra un bot, e Hypersomnia, un juego libre de disparos
+                        en línea. En el navegador y sin instalar nada.
+                    </p>
                     <p className="rin-acciones" data-sube="" style={{ "--i": 2 } as CSSProperties}><Link className="enlace-ir" href="/juegos">Ver los juegos</Link></p>
                 </div>
                 {JUEGOS.length > 0 && <ul className="rin-juegos" aria-label="Juegos" data-sube="" style={{ "--i": 2 } as CSSProperties}>
