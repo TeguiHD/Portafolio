@@ -57,6 +57,23 @@ export const JUEGOS: Juego[] = [
         tam: [900, 620],
     },
     {
+        slug: "cuatro-en-linea",
+        nombre: "Cuatro en línea",
+        resumen: "Suelta fichas por columnas y junta cuatro antes que el bot: en fila, en columna o en diagonal.",
+        descripcion: "Cuatro en línea contra un bot que piensa por adelantado: fácil mira dos jugadas y a veces se equivoca, medio "
+            + "mira seis y difícil se toma hasta un segundo y medio por jugada. Las fichas caen por la columna que elijas; gana "
+            + "quien junte cuatro seguidas en horizontal, vertical o diagonal.",
+        tipo: "propio",
+        detalle: "Contra un bot, tres niveles",
+        genero: "Juego de tablero",
+        controles: {
+            pc: ["Soltar una ficha: clic en una columna", "Elegir columna: flechas izquierda y derecha", "Soltar: Enter o Espacio"],
+            tactil: ["Soltar una ficha: toca una columna"],
+        },
+        creditos: [],
+        tam: [900, 640],
+    },
+    {
         slug: "hypersomnia",
         nombre: "Hypersomnia",
         resumen: "Disparos vistos desde arriba, en rondas cortas contra bots o contra otras personas en línea.",
