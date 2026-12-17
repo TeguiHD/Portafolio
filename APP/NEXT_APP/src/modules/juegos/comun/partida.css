@@ -1,0 +1,57 @@
+/* Armazón de una partida (prefijo pt-). El tablero se mide por el lado menor disponible y nunca baja de 280 px; el panel
+   va a la derecha en contenedores anchos y debajo en los angostos (container queries: igual en la página y en una ventana
+   del modo escritorio). Colores por las variables del sitio. */
+.pt { container: partida / inline-size; --lado-max: 100svh - 220px; }
+/* En una ventana del escritorio manda el alto de la ventana, no el de la pantalla; si no cabe, la ventana se desplaza. */
+.pt[data-ventana] { container-type: size; height: 100%; overflow: auto; --lado-max: 100cqb - 32px; }
+
+.pt-cuerpo { display: grid; gap: 22px; justify-items: center; padding: 4px 0 8px; }
+.pt-tablero { --lado: clamp(280px, min(100cqi, var(--lado-max)), 720px); width: var(--lado); }
+.pt-panel { width: min(100%, var(--lado)); display: grid; gap: 16px; align-content: start; }
+
+@container partida (min-width: 760px) {
+    .pt-cuerpo { grid-template-columns: auto minmax(270px, 340px); justify-content: center; align-items: start; gap: clamp(24px, 3cqi, 48px); }
+    .pt-tablero { --lado: clamp(280px, min(100cqi - 400px, var(--lado-max)), 760px); }
+    .pt-panel { width: auto; }
+}
+.pt[data-ventana] .pt-cuerpo { padding: 16px; }
+
+.pt-estado { margin: 0; color: var(--txt); font-size: clamp(19px, 2cqi, 22px); font-weight: 650; letter-spacing: -.015em; line-height: 1.3; min-height: 1.3em; }
+.pt[data-pensando] .pt-estado::after { content: ""; display: inline-block; width: .5em; height: .5em; margin-left: .45em; border-radius: 50%; background: var(--acento); vertical-align: .12em; animation: pt-late 1s ease-in-out infinite; }
+@keyframes pt-late { 50% { opacity: .25; scale: .7; } }
+.pt-anuncio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.pt-botones { display: flex; flex-wrap: wrap; gap: 10px; }
+.pt-botones .boton { min-width: min-content; }
+.pt-botones .boton:disabled { opacity: .45; cursor: not-allowed; }
+
+/* El marcador en una fila con líneas finas, sin fichas. */
+.pt-marcador { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; border-block: 1px solid var(--linea); }
+.pt-marcador div { padding: 10px 0; display: grid; gap: 2px; }
+.pt-marcador div + div { border-left: 1px solid var(--linea); padding-left: 14px; }
+.pt-marcador dt { color: var(--mut); font-size: 13.5px; }
+.pt-marcador dd { margin: 0; color: var(--txt); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.pt-grupo { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
+.pt-grupo legend { padding: 0; margin-bottom: 8px; color: var(--mut); font-size: 14px; }
+.pt-segmentos { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 60%, transparent); }
+.pt-segmentos label { flex: 1 1 auto; position: relative; }
+.pt-segmentos input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.pt-segmentos span { display: block; padding: 8px 12px; border-radius: 9px; text-align: center; color: var(--mut); font-size: 14.5px; font-weight: 550; white-space: nowrap; transition: background .2s, color .2s; }
+.pt-segmentos input:checked + span { background: var(--txt); color: var(--fondo); }
+.pt-segmentos input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; }
+.pt-segmentos label:hover input:not(:checked) + span { color: var(--txt); }
+.pt-nota { margin: 0; color: var(--mut); font-size: 14px; line-height: 1.45; }
+
+/* Fin de partida: diálogo nativo y modal. */
+.pt-fin { width: min(92vw, 420px); padding: 28px 28px 24px; border-radius: 20px; border: 1px solid var(--linea-2); background: var(--sup); color: var(--txt); box-shadow: 0 40px 120px -40px #000; }
+.pt-fin:modal { overscroll-behavior: contain; }
+.pt-fin::backdrop { background: color-mix(in srgb, #000 45%, transparent); overflow: hidden; overscroll-behavior: contain; }
+.pt-fin h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
+.pt-fin p { margin: 10px 0 0; color: var(--mut); font-size: 16px; line-height: 1.5; }
+.pt-fin-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .pt[data-pensando] .pt-estado::after { animation: none; }
+    .pt-segmentos span { transition: none; }
+}
