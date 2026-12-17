@@ -1,0 +1,101 @@
+/* Casos de IA (prefijo ia-): el caso va en un panel como el de los juegos; los colores salen de las variables del sitio
+   (claro y oscuro) y la tipografía de sobre-mi.css. El panel es un contenedor: el resultado pasa a dos columnas si cabe. */
+.ia-escena { margin-top: clamp(24px, 3.4vw, 40px); }
+.ia-caso {
+    container: caso / inline-size; display: grid; gap: 18px; padding: clamp(18px, 3vw, 32px); border-radius: 18px;
+    border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 70%, transparent);
+}
+.ia-caso .boton:disabled { opacity: .45; cursor: not-allowed; }
+.ia-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.ia-nota { margin: 0; max-width: 72ch; color: var(--mut); font-size: 15px; line-height: 1.55; }
+.ia-error { color: var(--error); }
+
+/* La fuente del audio y la grabación en curso. */
+.ia-fuente { display: grid; gap: 12px; }
+.ia-grabando { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.ia-punto { width: 12px; height: 12px; border-radius: 50%; background: var(--error); animation: ia-late 1.2s ease-in-out infinite; }
+@keyframes ia-late { 50% { opacity: .35; } }
+.ia-reloj { min-width: 3.2ch; color: var(--txt); font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.ia-nivel { --nivel: 0; position: relative; width: min(180px, 40cqi); height: 8px; border-radius: 99px; background: var(--linea); overflow: hidden; }
+.ia-nivel i { position: absolute; inset: 0; background: var(--acento); transform-origin: left; transform: scaleX(var(--nivel)); transition: transform 80ms linear; }
+
+.ia-estado:empty { display: none; }
+.ia-estado { display: grid; gap: 8px; }
+.ia-estado p { margin: 0; color: var(--txt); font-size: 17px; font-weight: 600; }
+.ia-caso progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 99px; background: var(--linea); overflow: hidden; accent-color: var(--acento); }
+.ia-caso progress::-webkit-progress-bar { background: var(--linea); }
+.ia-caso progress::-webkit-progress-value { background: var(--acento); border-radius: 99px; }
+.ia-caso progress::-moz-progress-bar { background: var(--acento); }
+
+/* El resultado: el medio y el texto a la izquierda, las mediciones a la derecha. */
+.ia-resultado { display: grid; gap: 24px; min-width: 0; }
+@container caso (min-width: 820px) {
+    .ia-resultado { grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); align-items: start; gap: 36px; }
+}
+.ia-medio { display: grid; gap: 14px; min-width: 0; }
+.ia-medio video { width: 100%; max-height: 56svh; border-radius: 12px; background: #000; }
+.ia-medio audio { width: 100%; }
+.ia-subtitulo { margin: 6px 0 0; color: var(--txt); font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.ia-texto {
+    margin: 0; max-height: 46svh; overflow: auto; overscroll-behavior: contain; padding-right: 6px;
+    color: var(--txt); font-size: 18px; line-height: 1.85; overflow-wrap: anywhere;
+}
+.ia-palabra {
+    display: inline; padding: 1px 2px; margin: 0 -2px; border: 0; border-radius: 5px; background: none; color: inherit;
+    font: inherit; line-height: inherit; text-align: inherit; cursor: pointer; transition: background-color .15s;
+}
+.ia-palabra:hover { background: color-mix(in srgb, var(--acento) 16%, transparent); }
+.ia-palabra[data-actual] { background: color-mix(in srgb, var(--acento) 38%, transparent); }
+
+.ia-metricas { margin: 0; display: grid; gap: 0; border-top: 1px solid var(--linea); }
+.ia-metricas > div { padding: 13px 0; border-bottom: 1px solid var(--linea); display: grid; gap: 4px; }
+.ia-metricas dt { color: var(--mut); font-size: 13.5px; }
+.ia-metricas dd { margin: 0; display: grid; gap: 3px; }
+.ia-metricas b { color: var(--txt); font-size: 24px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.ia-metricas small { font-size: 14px; font-weight: 500; color: var(--mut); letter-spacing: 0; }
+.ia-metricas span { color: var(--mut); font-size: 15px; line-height: 1.5; }
+
+/* Lápiz: la portada antes de elegir, y el lienzo con la proporción del video (o 16:9 en la pantalla). */
+.ia-portada { display: grid; justify-items: center; gap: 12px; padding: clamp(28px, 6cqi, 64px) 8px; text-align: center; }
+.ia-portada-titulo { margin: 0; color: var(--txt); font-size: clamp(22px, 4cqi, 30px); font-weight: 750; letter-spacing: -.02em; }
+.ia-portada-texto { margin: 0 0 8px; max-width: 46ch; color: var(--mut); font-size: 16px; line-height: 1.5; text-wrap: balance; }
+.ia-portada .ia-acciones { justify-content: center; }
+
+/* El lápiz va centrado: el lienzo no siempre llena el ancho (lo limita el alto de la pantalla). */
+.ia-lapiz { justify-items: center; text-align: center; }
+.ia-lapiz .ia-acciones { justify-content: center; }
+.ia-lienzo-caja {
+    --proporcion: 1.7778; position: relative; width: min(100%, 68svh * var(--proporcion)); margin-inline: auto; aspect-ratio: var(--proporcion);
+    border-radius: 14px; overflow: hidden; border: 1px solid var(--linea-2); background: var(--fondo);
+}
+.ia-lienzo-caja[data-modo="pantalla"] {
+    background-color: var(--fondo);
+    background-image: linear-gradient(var(--linea) 1px, transparent 1px);
+    background-size: 100% 25%; background-position: 0 -1px;
+}
+.ia-lienzo-caja[data-modo="camara"] { background: #05070b; }
+/* En un celular, más alto: se escribe con el dedo y una palabra necesita espacio. */
+@container caso (max-width: 560px) {
+    .ia-lienzo-caja[data-modo="pantalla"] { --proporcion: 1.3333; }
+}
+/* Con el lienzo en pantalla, las luces de adelante del sitio no pasan sobre lo que se escribe. */
+html:has(.ia-lienzo-caja) .frente { opacity: 0; }
+.ia-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.ia-lienzo { --tinta: var(--acento); position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+.ia-lienzo-caja[data-modo="camara"] .ia-lienzo { cursor: default; }
+.ia-capa {
+    position: absolute; inset: 0; margin: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px;
+    text-align: center; color: var(--txt); font-size: 17px; background: color-mix(in srgb, var(--fondo) 72%, transparent);
+}
+.ia-capa p { margin: 0; }
+.ia-capa-suave { pointer-events: none; background: none; color: var(--mut); font-size: clamp(18px, 3cqi, 24px); }
+.ia-lectura:empty { display: none; }
+.ia-lectura p { margin: 0; color: var(--txt); font-size: clamp(20px, 3cqi, 26px); line-height: 1.3; }
+.ia-lectura b { color: var(--acento); font-weight: 750; }
+:root[data-tema="claro"] .ia-lectura b { color: var(--acento-tinta, var(--txt)); }
+.ia-historial { margin: 0; color: var(--mut); font-size: 15px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .ia-punto { animation: none; }
+    .ia-nivel i, .ia-palabra { transition: none; }
+}

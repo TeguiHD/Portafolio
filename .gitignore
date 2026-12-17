@@ -163,3 +163,9 @@ APP/NEXT_APP/test-strip.js
 *apikey*.txt
 *api-key*.txt
 *.secret
+
+# Modelos de los casos de IA: los baja y verifica APP/NEXT_APP/scripts/modelos-ia.mjs (~120 MB)
+APP/NEXT_APP/public/ia/voz/
+APP/NEXT_APP/public/ia/lapiz/
+# Caché local de wrangler (infra/*/publicar.sh)
+.wrangler/

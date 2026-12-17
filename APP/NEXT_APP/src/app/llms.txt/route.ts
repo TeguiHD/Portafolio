@@ -3,6 +3,7 @@ import { SITE_URL, SITE_NAME } from "@/lib/seo/metadata";
 import { casos } from "@/modules/landing/portada/datos/casos";
 import { SERVICIOS } from "@/lib/servicios";
 import { JUEGOS } from "@/lib/juegos";
+import { CASOS_IA } from "@/lib/ia";
 import { RUTA, urlDatos } from "@/lib/indice/datos";
 import { TITULO_INDICE, citaIndice, conjuntoDatosSchema } from "@/lib/indice/textos";
 
@@ -74,6 +75,11 @@ ${tools}
 
 - [Juegos](${SITE_URL}/juegos): Gato, Cuatro en línea y Ajedrez, hechos aquí contra un bot, e Hypersomnia, un juego libre de disparos en línea. Gratis en el navegador, sin cuenta ni instalar nada.
 ${JUEGOS.map((j) => `- [${j.nombre}](${SITE_URL}/juegos/${j.slug}): ${j.resumen} ${j.detalle}.`).join("\n")}
+
+## Casos de IA
+
+- [IA](${SITE_URL}/ia): modelos que corren en el navegador de quien los usa, con su voz o su mano. Gratis y sin cuenta.
+${CASOS_IA.map((c) => `- [${c.nombre}](${SITE_URL}/ia/${c.slug}): ${c.resumen}`).join("\n")}
 
 ## Otras páginas
 

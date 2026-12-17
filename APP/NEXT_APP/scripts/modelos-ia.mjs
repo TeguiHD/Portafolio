@@ -1,0 +1,136 @@
+#!/usr/bin/env node
+/**
+ * Publica en public/ia/ lo que los casos de IA corren en el navegador del visitante, servido desde el propio sitio
+ * (nada se pide a una CDN de terceros al usarlos):
+ *
+ * - Voz: transformers.js (Apache-2.0) en su compilación que ya trae ONNX Runtime Web; el WebAssembly de ONNX Runtime
+ *   (MIT) de la versión exacta que fija transformers.js; y Whisper base con marcas de tiempo por palabra, cuantizado a
+ *   8 bits (onnx-community/whisper-base_timestamped, de openai/whisper-base, Apache-2.0).
+ * - Lápiz: MediaPipe Tasks Vision (Apache-2.0) 0.10.35, la última sin el envío de uso a Google que traen las 1.x, y su
+ *   modelo de la mano (hand_landmarker, float16, versión 1).
+ *
+ * Cada archivo se comprueba contra su SHA-256 fijado aquí; los paquetes de npm, además, contra la integridad que publica
+ * el registro. Los archivos no van al repositorio (pesan ~120 MB): public/ia/*\/ está en .gitignore y este script se
+ * corre antes de compilar (construir-imagen.sh copia public/ tal cual).
+ *
+ *   node scripts/modelos-ia.mjs
+ *
+ * Al cambiar una versión: las constantes, los SHA-256 y src/lib/ia-modelos.ts (rutas y pesos).
+ */
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const PUBLICO = fileURLToPath(new URL("../public/ia/", import.meta.url));
+
+const PAQUETES = [
+    {
+        nombre: "@huggingface/transformers", version: "4.3.2",
+        tarball: "https://registry.npmjs.org/@huggingface/transformers/-/transformers-4.3.2.tgz",
+        sha256: "5414fb47b11ae2a8c10a3aac68f833e6fb6e9bde03e9e612ad7da3ea9e9d2663",
+        destino: "voz/transformers-4.3.2",
+        archivos: {
+            "dist/transformers.min.js": "8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb",
+            "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        },
+    },
+    {
+        nombre: "onnxruntime-web", version: "1.31.0-dev.20260914-8d85527a0",
+        tarball: "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.0-dev.20260914-8d85527a0.tgz",
+        sha256: "0de27582f3e3189dec4a2082513a0af1ea79ae7fd3039bbfe634a526e173cbe0",
+        destino: "voz/ort-1.31.0-dev.20260914",
+        archivos: {
+            "dist/ort-wasm-simd-threaded.asyncify.mjs": "0966b6105cd936744498aa60df7a22cbd47af3374dbc64a9ab561c08a71e3611",
+            "dist/ort-wasm-simd-threaded.asyncify.wasm": "49871f5a4409519797e127440868a6d1923339d9185907f301a5b2a1d90af082",
+        },
+    },
+    {
+        nombre: "@mediapipe/tasks-vision", version: "0.10.35",
+        tarball: "https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-0.10.35.tgz",
+        sha256: "84597a25e13d123b5f4cbe768bb72e97a2c28c7a465f0ace287d8cbe5246bff0",
+        destino: "lapiz/mediapipe-0.10.35",
+        archivos: {
+            "wasm/vision_wasm_internal.js": "e7fd9858e8e8f221d9b96eddc11f8e077f263e0b7bbd79d3cbe882b134274f8c",
+            "wasm/vision_wasm_internal.wasm": "6a5c64584c2ab61c763b6e204afbdbc7ce1caf7f5216187322bca8df94f646bc",
+        },
+    },
+];
+
+const WHISPER = "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/608c49e61301901684bc36cac8f74b95ff6b5a8e";
+const SUELTOS = [
+    ...Object.entries({
+        "config.json": "f4d0608f7d918166da7edb3e188de5ef1bfe70d9802e785d271fd88111e9cf4b",
+        "generation_config.json": "61070cf8de25b1e9256e8e102ded49d8d24a8369ed36ef84fdf21549e68125a0",
+        "preprocessor_config.json": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
+        "tokenizer.json": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+        "tokenizer_config.json": "2e036e4dbacfdeb7242c7d4ec4149f4a16e86026048f94d1637e3a8ee9c6a573",
+        "onnx/encoder_model_quantized.onnx": "2714484ebe1bae7c1646e8eadb768bb9d415cf11763466d21f23039a29c62e6f",
+        "onnx/decoder_model_merged_quantized.onnx": "cf9a8d5bcddc0917a0078135b484cedcaf44f28909cd91910abd29dced9171db",
+    }).map(([f, sha256]) => ({ url: `${WHISPER}/${f}`, sha256, destino: `voz/whisper-base_timestamped-608c49e/${f}` })),
+    {
+        url: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+        sha256: "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
+        destino: "lapiz/hand_landmarker-float16-1.task",
+    },
+];
+
+const sha256 = (datos) => createHash("sha256").update(datos).digest("hex");
+const existe = (p) => access(p).then(() => true, () => false);
+
+async function bajar(url, esperado) {
+    const r = await fetch(url, { redirect: "follow" });
+    if (!r.ok) throw new Error(`${url}: ${r.status}`);
+    const datos = Buffer.from(await r.arrayBuffer());
+    if (sha256(datos) !== esperado) throw new Error(`${url}: SHA-256 ${sha256(datos)}, se esperaba ${esperado}`);
+    return datos;
+}
+
+async function guardar(destino, datos) {
+    const ruta = join(PUBLICO, destino);
+    await mkdir(dirname(ruta), { recursive: true });
+    await writeFile(ruta, datos);
+    console.log(destino, `${(datos.length / 1e6).toFixed(2)} MB`);
+}
+
+/** Un archivo que ya está y calza con su suma no se vuelve a bajar. */
+async function vigente(destino, esperado) {
+    const ruta = join(PUBLICO, destino);
+    return (await existe(ruta)) && sha256(await readFile(ruta)) === esperado;
+}
+
+for (const p of PAQUETES) {
+    const faltan = [];
+    for (const [archivo, suma] of Object.entries(p.archivos)) {
+        if (!(await vigente(join(p.destino, archivo.split("/").at(-1)), suma))) faltan.push(archivo);
+    }
+    if (!faltan.length) continue;
+    const integridad = execFileSync("npm", ["view", `${p.nombre}@${p.version}`, "dist.integrity"], { encoding: "utf8" }).trim();
+    const tgz = await bajar(p.tarball, p.sha256);
+    const propia = `sha512-${createHash("sha512").update(tgz).digest("base64")}`;
+    if (propia !== integridad) throw new Error(`${p.nombre}@${p.version}: la integridad no calza con la del registro`);
+    const tmp = await mkdtemp(join(tmpdir(), "modelos-ia-"));
+    try {
+        await writeFile(join(tmp, "p.tgz"), tgz);
+        execFileSync("tar", ["-xzf", join(tmp, "p.tgz"), "-C", tmp, ...faltan.map((a) => `package/${a}`)]);
+        for (const archivo of faltan) {
+            const datos = await readFile(join(tmp, "package", archivo));
+            const suma = p.archivos[archivo];
+            if (sha256(datos) !== suma) throw new Error(`${p.nombre}/${archivo}: SHA-256 ${sha256(datos)}, se esperaba ${suma}`);
+            await guardar(join(p.destino, archivo.split("/").at(-1)), datos);
+        }
+    } finally {
+        await rm(tmp, { recursive: true, force: true });
+    }
+}
+
+for (const s of SUELTOS) {
+    if (await vigente(s.destino, s.sha256)) continue;
+    await guardar(s.destino, await bajar(s.url, s.sha256));
+}
+// MediaPipe no trae el texto de su licencia en el paquete: es la misma Apache-2.0 que la de transformers.js.
+const apache = join("lapiz/mediapipe-0.10.35", "LICENSE");
+if (!(await vigente(apache, PAQUETES[0].archivos.LICENSE))) await guardar(apache, await readFile(join(PUBLICO, "voz/transformers-4.3.2/LICENSE")));
+console.log("listo");
