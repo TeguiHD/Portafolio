@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Páginas públicas de los juegos. OpenTTD y Freedoom se retiraron (16-12-2026): sus páginas llevan a /juegos y ninguna
@@ -59,5 +59,109 @@ test.describe("/juegos", () => {
         await page.goto("/juegos");
         const sobra = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         expect(sobra).toBeLessThanOrEqual(0);
+    });
+});
+
+// ── Hypersomnia: incrustado desde su sitio, detrás de una fachada ─────────────────────────────────────────────────
+const SANDBOX = "allow-scripts allow-same-origin allow-pointer-lock allow-popups allow-popups-to-escape-sandbox";
+
+/** Anota cada petición a play.hypersomnia.io y la responde con una página vacía: las pruebas no bajan el juego. */
+async function vigilarHypersomnia(page: Page) {
+    const pedidas: string[] = [];
+    await page.route(`${HYPERSOMNIA}/**`, (r) => {
+        pedidas.push(r.request().url());
+        return r.fulfill({ contentType: "text/html", body: "<!doctype html><title>juego</title><p>juego</p>" });
+    });
+    return pedidas;
+}
+
+test.describe("Hypersomnia en un computador", () => {
+    test.use({ viewport: { width: 1920, height: 1080 } });
+
+    test("no baja nada hasta «Jugar»; al pulsar ocupa el ancho de la ventana y queda entero a la vista", async ({ page }) => {
+        const pedidas = await vigilarHypersomnia(page);
+        await page.goto("/juegos/hypersomnia", { waitUntil: "networkidle" });
+        await expect(page.locator("iframe")).toHaveCount(0);
+        expect(pedidas).toEqual([]);
+
+        await page.getByRole("button", { name: /^Jugar \(descarga 32 MB\)/ }).click();
+        const marco = page.locator(`iframe[src^="${HYPERSOMNIA}"]`);
+        await expect(marco).toHaveAttribute("sandbox", SANDBOX);
+        await expect(marco).toHaveAttribute("allow", "fullscreen; gamepad; autoplay");
+        await expect(marco.contentFrame().locator("p")).toHaveText("juego");
+        await expect(marco).toBeFocused();
+        await expect.poll(async () => {
+            const b = await marco.boundingBox();
+            return b !== null && b.width >= 1872 && b.y >= 0 && b.y + b.height <= 1080;
+        }, { timeout: 5000 }).toBe(true);
+        // Las luces desenfocadas del sitio van por delante del contenido: al jugar no pueden quedar sobre el juego.
+        await expect(page.locator(".frente")).toHaveCSS("opacity", "0");
+        const pestana = page.getByRole("link", { name: "Abrirlo en una pestaña aparte" });
+        await expect(pestana).toBeVisible();
+        await expect(pestana).toHaveAttribute("target", "_blank");
+        expect(pedidas).toEqual([`${HYPERSOMNIA}/`]);
+    });
+
+    test("dice cómo se juega, que su interfaz está en inglés, y da los créditos", async ({ page }) => {
+        await page.goto("/juegos/hypersomnia");
+        for (const titulo of ["Cómo se juega", "Créditos y licencias"]) await expect(page.getByRole("heading", { name: titulo })).toBeVisible();
+        await expect(page.getByText(/W A S D/)).toBeVisible();
+        await expect(page.getByText(/en inglés/).first()).toBeVisible();
+        await expect(page.locator('a[href="https://github.com/TeamHypersomnia/Hypersomnia"]')).toBeVisible();
+        await expect(page.getByText(/AGPL-3\.0/)).toBeVisible();
+        await expect(page.getByText(/devnico\.cl no está afiliado/)).toBeVisible();
+    });
+
+    test("sus datos estructurados lo dan como juego de Hypersomnia, y está en el sitemap y en llms.txt", async ({ page, request }) => {
+        const r = await page.goto("/juegos/hypersomnia");
+        expect(r?.status()).toBe(200);
+        await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://devnico.cl/juegos/hypersomnia");
+        const datos = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((t) => JSON.parse(t));
+        const juego = datos.flat().find((d) => d["@type"] === "VideoGame");
+        expect(juego?.author?.name).toBe("Hypersomnia");
+        expect((await (await request.get("/sitemap.xml")).text())).toContain("<loc>https://devnico.cl/juegos/hypersomnia</loc>");
+        expect((await (await request.get("/llms.txt")).text())).toContain("https://devnico.cl/juegos/hypersomnia)");
+    });
+
+    test("llegando desde /juegos sin recargar, conserva pantalla completa, mando y sonido", async ({ page }) => {
+        await vigilarHypersomnia(page);
+        await page.goto("/juegos", { waitUntil: "networkidle" });
+        await page.evaluate(() => { (window as unknown as { sinRecargar: boolean }).sinRecargar = true; });
+        await page.locator('main a[href="/juegos/hypersomnia"]').first().click();
+        await page.waitForURL("**/juegos/hypersomnia");
+        expect(await page.evaluate(() => (window as unknown as { sinRecargar?: boolean }).sinRecargar)).toBe(true);
+        await page.getByRole("button", { name: /^Jugar/ }).click();
+        const permitidas = await page.locator(`iframe[src^="${HYPERSOMNIA}"]`).evaluate((f) =>
+            (f as HTMLIFrameElement & { featurePolicy: { allowedFeatures(): string[] } }).featurePolicy.allowedFeatures());
+        expect(permitidas).toEqual(expect.arrayContaining(["fullscreen", "gamepad", "autoplay"]));
+    });
+});
+
+test.describe("Hypersomnia en un teléfono", () => {
+    test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+
+    test("dice que se juega con teclado y mouse y ofrece abrirlo en una pestaña", async ({ page }) => {
+        const pedidas = await vigilarHypersomnia(page);
+        await page.goto("/juegos/hypersomnia", { waitUntil: "networkidle" });
+        await expect(page.getByRole("button", { name: /^Jugar/ })).toHaveCount(0);
+        await expect(page.getByText(/se juega con teclado y mouse/)).toBeVisible();
+        const abrir = page.getByRole("link", { name: /^Abrirlo (igual )?en una pestaña/ }).first();
+        await expect(abrir).toHaveAttribute("href", `${HYPERSOMNIA}/`);
+        await expect(abrir).toHaveAttribute("target", "_blank");
+        expect(pedidas).toEqual([]);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    });
+});
+
+test.describe("Hypersomnia antes de que cargue el JavaScript", () => {
+    test.use({ javaScriptEnabled: false });
+
+    test("«Jugar» ya funciona: abre el juego en otra pestaña", async ({ page }) => {
+        const pedidas = await vigilarHypersomnia(page);
+        await page.goto("/juegos/hypersomnia");
+        const jugar = page.getByRole("link", { name: /^Jugar \(descarga 32 MB\)/ });
+        await expect(jugar).toHaveAttribute("href", `${HYPERSOMNIA}/`);
+        await expect(jugar).toHaveAttribute("target", "_blank");
+        expect(pedidas).toEqual([]);
     });
 });

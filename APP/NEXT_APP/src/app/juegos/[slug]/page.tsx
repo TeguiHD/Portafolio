@@ -8,14 +8,15 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { JUEGOS, juegoPorSlug } from "@/lib/juegos";
-import { Fachada } from "@/modules/juegos/Fachada";
+import { Escena } from "@/modules/juegos/Escena";
 import { videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 
 /**
- * Una página por juego: qué es, el juego mismo como fachada (no se descarga hasta pulsar «Jugar»), cómo se juega en cada
- * dispositivo, requisitos, créditos y licencias. Diseño: docs/superpowers/specs/2026-12-15-juegos-design.md §6.
+ * Una página por juego: primero el juego mismo (los propios corren aquí; los de otro origen, detrás de una fachada que
+ * no descarga nada hasta pulsar «Jugar») y, debajo, cómo se juega, los créditos y otro juego.
+ * Diseño: docs/superpowers/specs/2026-12-16-juegos-propios-design.md §5.7.
  */
 type Props = { params: Promise<{ slug: string }> };
 
@@ -27,8 +28,8 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const j = juegoPorSlug((await params).slug);
     if (!j) return {};
-    const titulo = `Jugar ${j.nombre} en el navegador, en español`;
-    const descripcion = `${j.resumen} Gratis, sin instalar nada y en español, en computador, tablet o teléfono.`;
+    const titulo = j.tipo === "propio" ? `${j.nombre} contra un bot, en el navegador` : `Jugar ${j.nombre} en el navegador`;
+    const descripcion = `${j.resumen} Gratis, sin cuenta ni instalar nada.`;
     return {
         title: { absolute: `${titulo} | devnico.cl` },
         description: descripcion,
@@ -51,8 +52,8 @@ export default async function PaginaJuego({ params }: Props) {
         { name: "Juegos", path: "/juegos" },
         { name: j.nombre, path: `/juegos/${j.slug}` },
     ];
-    const otro = JUEGOS.find((x) => x.slug !== j.slug);
-    const formas: [string, string[] | undefined][] = [["Con teclado y mouse", j.controles.pc], ["En pantallas táctiles", j.controles.tactil]];
+    const otros = JUEGOS.filter((x) => x.slug !== j.slug);
+    const formas: [string, string[]][] = [["Con teclado y mouse", j.controles.pc], ["En pantallas táctiles", j.controles.tactil]];
     return (
         <Esqueleto portada>
             <JsonLd schema={[videoGameSchema(j), breadcrumbSchema(trail)]} />
@@ -64,52 +65,54 @@ export default async function PaginaJuego({ params }: Props) {
                         <h1 id="jg-titulo"><span className="linea-r"><span>{j.nombre}<i>.</i></span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{j.resumen}</p>
                     </div>
-                    <div className="ancho jg-escena">
-                        <Fachada juego={j} />
-                        {j.url && <p className="jg-nota"><a href={j.url} target="_blank" rel="noopener">Abrirlo en una pestaña aparte</a></p>}
+                    {/* Fuera de .ancho: al jugar, el juego usa el ancho de la ventana. */}
+                    <div className="jg-escena">
+                        <Escena juego={j} />
                     </div>
                 </section>
 
-                <section id="de-que-se-trata" className="plano" data-forma="marco" aria-labelledby="jg-trata">
-                    <Vista className="ancho jg-texto">
-                        <h2 id="jg-trata"><span className="linea-r"><span>De qué se trata</span></span></h2>
-                        <p data-sube="" style={{ "--i": 1 } as CSSProperties}>{j.descripcion}</p>
-                    </Vista>
-                </section>
-
                 <section id="como-se-juega" className="plano" data-forma="marco" aria-labelledby="jg-como">
-                    <Vista className="ancho">
+                    <Vista className="ancho jg-texto">
                         <h2 id="jg-como"><span className="linea-r"><span>Cómo se juega</span></span></h2>
-                        <div className="jg-controles" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            {formas.filter((f): f is [string, string[]] => Boolean(f[1]?.length)).map(([titulo, lista]) => (
+                        <p data-sube="" style={{ "--i": 1 } as CSSProperties}>{j.descripcion}</p>
+                        <div className="jg-controles" data-sube="" style={{ "--i": 2 } as CSSProperties}>
+                            {formas.filter(([, lista]) => lista.length > 0).map(([titulo, lista]) => (
                                 <div key={titulo}>
                                     <h3>{titulo}</h3>
                                     <ul>{lista.map((t) => <Control key={t} texto={t} />)}</ul>
                                 </div>
                             ))}
                         </div>
+                        {j.tipo === "incrustado" && (
+                            <p className="jg-aparte" data-sube="" style={{ "--i": 3 } as CSSProperties}>
+                                Los menús y los textos del juego están en inglés. Se juega como invitado, sin cuenta; iniciar sesión con Steam
+                                o Discord es opcional y puede no funcionar dentro de esta página si tu navegador bloquea los datos de otros sitios.
+                            </p>
+                        )}
                     </Vista>
                 </section>
 
-                <section id="creditos" className="plano" data-forma="marco" aria-labelledby="jg-creditos">
-                    <Vista className="ancho jg-texto">
-                        <h2 id="jg-creditos"><span className="linea-r"><span>Créditos y licencias</span></span></h2>
-                        <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            {j.creditos.map((l) => (
-                                <li key={l.proyecto}><a href={l.sitio} target="_blank" rel="noopener noreferrer">{l.proyecto}</a>, con licencia {l.licencia}.</li>
-                            ))}
-                        </ul>
-                        <p className="jg-aparte" data-sube="" style={{ "--i": 3 } as CSSProperties}>
-                            devnico.cl no está afiliado a estos proyectos.
-                        </p>
-                    </Vista>
-                </section>
+                {j.creditos.length > 0 && (
+                    <section id="creditos" className="plano" data-forma="marco" aria-labelledby="jg-creditos">
+                        <Vista className="ancho jg-texto">
+                            <h2 id="jg-creditos"><span className="linea-r"><span>Créditos y licencias</span></span></h2>
+                            <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
+                                {j.creditos.map((l) => (
+                                    <li key={l.proyecto}><a href={l.sitio} target="_blank" rel="noopener noreferrer">{l.proyecto}</a>, con licencia {l.licencia}.</li>
+                                ))}
+                            </ul>
+                            <p className="jg-aparte" data-sube="" style={{ "--i": 2 } as CSSProperties}>
+                                {j.tipo === "incrustado" ? "devnico.cl no está afiliado al proyecto." : "devnico.cl no está afiliado a estos proyectos."}
+                            </p>
+                        </Vista>
+                    </section>
+                )}
 
                 <section id="mas" className="plano" data-forma="marco" aria-labelledby="jg-mas">
                     <Vista className="ancho">
                         <h2 id="jg-mas"><span className="linea-r"><span>Otro juego</span></span></h2>
                         <p className="jg-otro" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            {otro && <Link className="enlace-ir" href={`/juegos/${otro.slug}`}>Jugar {otro.nombre}</Link>}
+                            {otros.map((o) => <Link key={o.slug} className="enlace-ir" href={`/juegos/${o.slug}`}>Jugar {o.nombre}</Link>)}
                             <a className="enlace-ir" href={`/escritorio?abrir=juegos/${j.slug}`}>Abrir {j.nombre} en el modo escritorio</a>
                         </p>
                     </Vista>

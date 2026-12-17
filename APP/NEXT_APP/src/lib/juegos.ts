@@ -38,7 +38,27 @@ export interface Juego {
     tam: [number, number];
 }
 
-export const JUEGOS: Juego[] = [];
+export const JUEGOS: Juego[] = [
+    {
+        slug: "hypersomnia",
+        nombre: "Hypersomnia",
+        resumen: "Disparos vistos desde arriba, en rondas cortas contra bots o contra otras personas en línea.",
+        descripcion: "Hypersomnia es un juego libre de disparos visto desde arriba: dos bandos, una bomba que plantar o desactivar y "
+            + "rondas cortas en mapas hechos por su comunidad. Se juega como invitado, sin cuenta, en servidores en línea donde los "
+            + "bots completan los equipos. Lo hace un equipo independiente con código abierto; aquí se carga desde su sitio oficial.",
+        tipo: "incrustado",
+        detalle: "En línea, con bots y otras personas",
+        genero: "Disparos visto desde arriba",
+        controles: {
+            pc: ["Moverse: W A S D", "Apuntar y disparar: mouse y clic", "Comprar armas: T", "Menú y pausa: Esc"],
+            tactil: [],
+        },
+        creditos: [{ proyecto: "Hypersomnia", licencia: "AGPL-3.0", sitio: "https://github.com/TeamHypersomnia/Hypersomnia" }],
+        url: `${ORIGEN_HYPERSOMNIA}/`,
+        pesoMB: 32,
+        tam: [1600, 960],
+    },
+];
 
 export function juegoPorSlug(slug: string): Juego | undefined {
     return JUEGOS.find((j) => j.slug === slug);
