@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
-import { PERMISOS_JUEGO, SANDBOX_JUEGO, type Juego } from "@/lib/juegos";
+import { PERMISOS_HYPERSOMNIA, SANDBOX_HYPERSOMNIA, type Juego } from "@/lib/juegos";
 import { CAPTURA } from "./datos";
 
 /**
@@ -24,7 +24,7 @@ export function Fachada({ juego }: { juego: Juego }) {
     const [jugando, setJugando] = useState(false);
     const enCaja = useSyncExternalStore(alCambiarPantalla, () => !matchMedia(TELEFONO).matches, () => false);
     const marco = useRef<HTMLIFrameElement>(null);
-    const [ancho, alto] = CAPTURA[juego.slug];
+    const [ancho, alto] = CAPTURA[juego.slug] ?? [1280, 800];
     const texto = (
         <>
             <svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true" focusable="false"><path d="M1 1.8v12.4a1 1 0 0 0 1.5.86l10.4-6.2a1 1 0 0 0 0-1.72L2.5.94A1 1 0 0 0 1 1.8Z" fill="currentColor" /></svg>
@@ -39,7 +39,7 @@ export function Fachada({ juego }: { juego: Juego }) {
     return (
         <div className="jg-fachada" style={{ "--r": ancho / alto } as CSSProperties}>
             {jugando ? (
-                <iframe ref={marco} src={juego.url} title={juego.nombre} sandbox={SANDBOX_JUEGO} allow={PERMISOS_JUEGO} />
+                <iframe ref={marco} src={juego.url} title={juego.nombre} sandbox={SANDBOX_HYPERSOMNIA} allow={PERMISOS_HYPERSOMNIA} />
             ) : (
                 <>
                     <img src={`/juegos/${juego.slug}.avif`} srcSet={`/juegos/${juego.slug}-640.avif 640w, /juegos/${juego.slug}-960.avif 960w, /juegos/${juego.slug}.avif 1280w`}

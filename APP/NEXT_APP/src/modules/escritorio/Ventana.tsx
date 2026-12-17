@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as PE, type ReactNode } from "react";
 import { ArrowLeft, Copy, ExternalLink, Info, LayoutGrid, Minus, Square, X } from "lucide-react";
-import { PERMISOS_JUEGO, SANDBOX_JUEGO } from "@/lib/juegos";
+import { PERMISOS_HYPERSOMNIA, SANDBOX_HYPERSOMNIA } from "@/lib/juegos";
 import { anclarPanel } from "./anclaje";
 import { contener, DISENOS, MIN_ALTO, MIN_ANCHO, NOMBRE_ZONA, zonaEncaje, type Rect, type Zona } from "./geometria";
 import { IconoDe } from "./iconos/Icono";
@@ -264,7 +264,7 @@ export function Ventana({ v, activa, celular, acciones, children }: { v: Ventana
                     <>
                         {!cargada && <span className="es-cargando" aria-hidden="true" />}
                         {app.tipo === "juego"
-                            ? <iframe ref={marco} src={app.ruta} title={app.titulo} sandbox={SANDBOX_JUEGO} allow={PERMISOS_JUEGO} onLoad={alCargar} />
+                            ? <iframe ref={marco} src={app.ruta} title={app.titulo} sandbox={SANDBOX_HYPERSOMNIA} allow={PERMISOS_HYPERSOMNIA} onLoad={alCargar} />
                             : <iframe ref={marco} src={app.ruta} title={app.titulo} allow="clipboard-write; fullscreen; geolocation" onLoad={alCargar} />}
                     </>
                 ) : children}

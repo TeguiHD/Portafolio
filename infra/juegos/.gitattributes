@@ -1,4 +1,0 @@
-# Los bloques Text de DEHACKED copian textos del motor tal cual, incluido algún espacio al final de un renglón.
-freedoom-es/dehacked-es.txt whitespace=-trailing-space
-# Un parche lleva tal cual las líneas de contexto, también las vacías (un espacio) y la sangría del Makefile original.
-freedoom-es/textos-graficos.patch whitespace=-trailing-space,-space-before-tab

@@ -129,6 +129,9 @@ const nextConfig = {
       // Legal pages
       { source: '/privacy', destination: '/privacidad', permanent: true },
       { source: '/terms', destination: '/terminos', permanent: true },
+      // Juegos retirados el 16-12-2026: OpenTTD y Freedoom dejaron el sitio; /juegos es lo más cercano en contenido.
+      { source: '/juegos/openttd', destination: '/juegos', permanent: true },
+      { source: '/juegos/freedoom', destination: '/juegos', permanent: true },
     ];
   },
 };

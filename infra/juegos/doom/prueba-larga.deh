@@ -1,8 +1,0 @@
-Patch File for DeHackEd v3.0
-
-Doom version = 21
-Patch format = 6
-
-# Prueba: un reemplazo de 120 caracteres, mas largo que el original de 21.
-Text 21 120
-Picked up a stimpack.Recogiste un estimulante: una dosis de 10 de salud que cabe en el bolsillo y no pregunta nada a cambio, ni hoy ni mañana

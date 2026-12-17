@@ -16,12 +16,12 @@ export function Rincones() {
             <Vista className="ancho rin-rejilla">
                 <div className="rin-texto">
                     <h2 id="rin-titulo"><span className="linea-r"><span>Rincones del sitio</span></span></h2>
-                    <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Lo que hice por gusto, aparte de los encargos: dos juegos libres, completos y en español, que se juegan en el navegador sin instalar nada.</p>
+                    <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Juegos para una pausa corta, en el navegador y sin instalar nada.</p>
                     <p className="rin-acciones" data-sube="" style={{ "--i": 2 } as CSSProperties}><Link className="enlace-ir" href="/juegos">Ver los juegos</Link></p>
                 </div>
-                <ul className="rin-juegos" aria-label="Juegos" data-sube="" style={{ "--i": 2 } as CSSProperties}>
+                {JUEGOS.length > 0 && <ul className="rin-juegos" aria-label="Juegos" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                     {JUEGOS.map((j) => {
-                        const [ancho, alto] = CAPTURA[j.slug];
+                        const [ancho, alto] = CAPTURA[j.slug] ?? [1280, 800];
                         return (
                             <li key={j.slug}>
                                 <Link className="rin-juego" href={`/juegos/${j.slug}`}>
@@ -34,7 +34,7 @@ export function Rincones() {
                             </li>
                         );
                     })}
-                </ul>
+                </ul>}
                 <ul className="rin-otros" aria-label="Otras formas de recorrer el sitio" data-sube="" style={{ "--i": 3 } as CSSProperties}>
                     {/* El escritorio con <a>, como en el pie: carga entero, con su propia página. */}
                     <li><a href="/escritorio"><b>Modo escritorio</b>Todo el sitio como un escritorio, con ventanas, menú de inicio y explorador de archivos.</a></li>

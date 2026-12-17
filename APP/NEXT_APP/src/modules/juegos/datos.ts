@@ -1,15 +1,14 @@
-import { ORIGEN_JUEGOS, type Juego } from "@/lib/juegos";
+import type { Juego, SlugJuego } from "@/lib/juegos";
 import type { JsonLdObject } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 
-/** Ancho y alto de cada captura en public/juegos (la grande; la de 640 px tiene la misma proporción). */
-export const CAPTURA: Record<Juego["slug"], [number, number]> = { openttd: [1280, 800], freedoom: [1280, 960] };
+/** Ancho y alto de cada captura en public/juegos (la grande; las de 640 y 960 px tienen la misma proporción). */
+export const CAPTURA: Partial<Record<SlugJuego, [number, number]>> = {};
 
-export const FUENTES_JUEGOS = `${ORIGEN_JUEGOS}/fuentes/`;
-
-/** Los datos estructurados de un juego: gratis, en español y en el navegador. */
+/** Los datos estructurados de un juego: gratis y en el navegador. Autor: el dueño del sitio, o el proyecto que lo hace. */
 export function videoGameSchema(j: Juego): JsonLdObject {
     const url = `${SITE_URL}/juegos/${j.slug}`;
+    const proyecto = j.creditos[0];
     return {
         "@context": "https://schema.org",
         "@type": "VideoGame",
@@ -18,14 +17,16 @@ export function videoGameSchema(j: Juego): JsonLdObject {
         description: j.descripcion,
         url,
         image: `${SITE_URL}/juegos/${j.slug}.avif`,
-        inLanguage: "es",
+        inLanguage: j.tipo === "propio" ? "es" : "en",
         genre: j.genero,
-        playMode: "SinglePlayer",
-        gamePlatform: ["Navegador web", "Computador", "Tablet", "Teléfono"],
+        playMode: j.tipo === "propio" ? "SinglePlayer" : ["SinglePlayer", "MultiPlayer"],
+        gamePlatform: j.tipo === "propio" ? ["Navegador web", "Computador", "Tablet", "Teléfono"] : ["Navegador web", "Computador"],
         applicationCategory: "Game",
         operatingSystem: "Cualquiera con un navegador actual",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "CLP" },
-        author: { "@type": "Organization", name: j.licencias[0].proyecto.replace(/ [\d.]+$/, ""), url: j.licencias[0].sitio },
+        author: j.tipo === "propio" || !proyecto
+            ? { "@id": `${SITE_URL}/#person` }
+            : { "@type": "Organization", name: proyecto.proyecto.replace(/ [\d.]+$/, ""), url: proyecto.sitio },
     };
 }

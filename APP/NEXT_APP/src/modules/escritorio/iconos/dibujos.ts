@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "openttd" | "freedoom";
+    | "carpeta-juegos";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -94,25 +94,6 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
     enlace: (u) => `<defs>${lineal(`${u}a`, "#5eead4", "#2563eb", 1, 1)}</defs>`
         + `<circle cx="24" cy="24" r="18" fill="url(#${u}a)"/>`
         + `<path d="M6 24h36M24 6c5 5 7 11 7 18s-2 13-7 18c-5-5-7-11-7-18s2-13 7-18Z" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.8"/>`,
-
-    // OpenTTD: una locomotora de frente sobre su vía, con el cielo y el pasto detrás.
-    openttd: (u) => `<defs>${lineal(`${u}a`, "#7dd3fc", "#0284c7")}${lineal(`${u}b`, "#fde68a", "#f59e0b")}</defs>`
-        + `<rect x="4" y="4" width="40" height="40" rx="8" fill="url(#${u}a)"/>`
-        + `<path d="M4 33h40v3a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8Z" fill="#16a34a"/>`
-        + `<path d="M18.5 44l3-11M29.5 44l-3-11" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>`
-        + `<rect x="14" y="10" width="20" height="23" rx="5" fill="url(#${u}b)"/>`
-        + `<rect x="17" y="13.5" width="14" height="8.5" rx="2" fill="#1e3a8a"/><path d="M18.6 15.2l3.4 0" stroke="#bfdbfe" stroke-width="1.2" stroke-linecap="round"/>`
-        + `<circle cx="19" cy="26.5" r="1.9" fill="#fffbeb"/><circle cx="29" cy="26.5" r="1.9" fill="#fffbeb"/>`
-        + `<rect x="15.5" y="30.5" width="17" height="3" rx="1.2" fill="#334155"/>`
-        + `<rect x="4.5" y="4.5" width="39" height="39" rx="7.5" fill="none" stroke="#fff" stroke-opacity=".3"/>`,
-
-    // Freedoom: una mira sobre un horizonte de cerros rojos, de noche.
-    freedoom: (u) => `<defs>${lineal(`${u}a`, "#334155", "#020617")}${lineal(`${u}b`, "#fb923c", "#991b1b")}</defs>`
-        + `<rect x="4" y="4" width="40" height="40" rx="8" fill="url(#${u}a)"/>`
-        + `<path d="M4 31l8.5-6 6.5 3.5 8-7 8 5 9-4.5V36a8 8 0 0 1-8 8H12a8 8 0 0 1-8-8Z" fill="url(#${u}b)"/>`
-        + `<circle cx="24" cy="19" r="6.5" fill="none" stroke="#f8fafc" stroke-width="2"/>`
-        + `<path d="M24 8.5v4.5M24 25v4.5M13.5 19H18M30 19h4.5" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="19" r="1.3" fill="#f87171"/>`
-        + `<rect x="4.5" y="4.5" width="39" height="39" rx="7.5" fill="none" stroke="#fff" stroke-opacity=".18"/>`,
 
     widgets: (u) => `<defs>${lineal(`${u}a`, "#5eead4", "#0d9488")}${lineal(`${u}b`, "#93c5fd", "#3b82f6")}${lineal(`${u}c`, "#fcd34d", "#f59e0b")}${lineal(`${u}d`, "#c4b5fd", "#7c3aed")}</defs>`
         + `<rect x="6" y="6" width="16.5" height="16.5" rx="4.5" fill="url(#${u}a)"/><rect x="25.5" y="6" width="16.5" height="16.5" rx="4.5" fill="url(#${u}b)"/>`
