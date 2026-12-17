@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { enmarcableEnEscritorio } from "../../src/lib/escritorio/enmarcable";
 import { areaUtil, contener, rectZona, zonaEncaje, posicionInicial } from "../../src/modules/escritorio/geometria";
-import { idDeRuta } from "../../src/modules/escritorio/apps";
+import { APPS, idDeRuta } from "../../src/modules/escritorio/apps";
 import { aplanar, arbol, buscarNodo, padre } from "../../src/modules/escritorio/aplicaciones/vfs";
 import { activaDe, reducir, type Estado } from "../../src/modules/escritorio/ventanas";
 import type { App } from "../../src/modules/escritorio/apps";
@@ -90,8 +90,9 @@ test.describe("escritorio: lógica", () => {
         expect(idDeRuta("/servicios", "")).toBe("servicios");
         expect(idDeRuta("/servicios/tienda-online", "")).toBe("servicios/tienda-online");
         expect(idDeRuta("/juegos", "")).toBe("juegos");
-        expect(idDeRuta("/juegos/openttd", "")).toBe("juegos/openttd");
-        expect(idDeRuta("/juegos/freedoom", "")).toBe("juegos/freedoom");
+        // OpenTTD y Freedoom salieron: sus enlaces viejos ya no abren ventana.
+        expect(idDeRuta("/juegos/openttd", "")).toBeNull();
+        expect(idDeRuta("/juegos/freedoom", "")).toBeNull();
         expect(idDeRuta("/juegos/doom", "")).toBeNull();
         expect(idDeRuta("/", "#proyectos")).toBe("proyectos");
         expect(idDeRuta("/", "#contacto")).toBe("correo");
@@ -132,11 +133,12 @@ test.describe("escritorio: lógica", () => {
         });
         const escritorio = buscarNodo(raiz, "escritorio");
         // Sueldo líquido no viene en estos datos: lo que no existe no aparece.
-        expect(escritorio?.hijos?.map((h) => h.nombre)).toEqual(["Proyectos", "Servicios", "Herramientas", "Documentos", "Juegos", "Sobre mí", "Correo", "Noticias", "Índice de la Web Chilena", "Generador de QR", "OpenTTD", "Freedoom"]);
+        expect(escritorio?.hijos?.map((h) => h.nombre)).toEqual(["Proyectos", "Servicios", "Herramientas", "Documentos", "Juegos", "Sobre mí", "Correo", "Noticias", "Índice de la Web Chilena", "Generador de QR"]);
         expect(escritorio?.hijos?.[0]).toMatchObject({ tipo: "carpeta", ir: "proyectos" });
         expect(escritorio?.hijos?.find((h) => h.nombre === "Correo")?.abrir).toEqual({ app: "correo" });
         expect(escritorio?.hijos?.find((h) => h.nombre === "Generador de QR")).toMatchObject({ abrir: { app: "herramientas/qr" }, acceso: true });
-        expect(escritorio?.hijos?.find((h) => h.nombre === "Freedoom")).toMatchObject({ abrir: { app: "juegos/freedoom" }, acceso: true, clase: "Acceso directo" });
+        expect(APPS.juegos.descripcion).toBe("Juegos contra un bot y en línea.");
+        expect(Object.keys(APPS).filter((id) => /openttd|freedoom/.test(id))).toEqual([]);
         // Buscar desde Inicio no muestra dos veces lo de las carpetas que también están en el escritorio.
         expect(aplanar(raiz).filter((n) => n.nombre === "FloresDyD")).toHaveLength(1);
     });

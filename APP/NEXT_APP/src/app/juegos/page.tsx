@@ -8,13 +8,13 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { JUEGOS } from "@/lib/juegos";
-import { CAPTURA, FUENTES_JUEGOS, videoGameSchema } from "@/modules/juegos/datos";
+import { CAPTURA, videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 
-/** /juegos: los dos juegos del sitio, cada uno con su página. Aquí no se carga ninguno. */
-const TITULO = "Juegos en el navegador, en español";
-const DESCRIPCION = "OpenTTD y Freedoom completos en el navegador: gratis, en español y sin instalar nada, en computador, tablet o teléfono.";
+/** /juegos: los juegos del sitio, cada uno con su página. Aquí no se carga ninguno. */
+const TITULO = "Juegos en el navegador";
+const DESCRIPCION = "Gato, Cuatro en línea y Ajedrez contra un bot, e Hypersomnia en línea: gratis en el navegador, sin cuenta ni instalar nada.";
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -60,11 +60,11 @@ export default function Juegos() {
                 <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="jg-titulo">
                     <div className="ancho jg-cab-fila">
                         <h1 id="jg-titulo"><span className="linea-r"><span>Juegos<i>.</i></span></span></h1>
-                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Dos juegos libres y completos que corren en el navegador, en español y sin instalar nada.</p>
+                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Partidas cortas en el navegador, sin cuenta ni instalar nada.</p>
                     </div>
                     <ul className="ancho jg-lista">
                         {JUEGOS.map((j, i) => {
-                            const [ancho, alto] = CAPTURA[j.slug];
+                            const [ancho, alto] = CAPTURA[j.slug] ?? [1280, 800];
                             return (
                                 <li key={j.slug}>
                                     <Link className="jg-tarjeta" href={`/juegos/${j.slug}`}>
@@ -74,7 +74,7 @@ export default function Juegos() {
                                         <span className="jg-tarjeta-texto">
                                             <span className="jg-tarjeta-nombre">{j.nombre}</span>
                                             <span>{j.resumen}</span>
-                                            <span className="jg-tarjeta-datos">{j.genero}, descarga de {j.pesoMB} MB</span>
+                                            <span className="jg-tarjeta-datos">{j.detalle}</span>
                                         </span>
                                     </Link>
                                 </li>
@@ -87,12 +87,11 @@ export default function Juegos() {
                     <Vista className="ancho jg-texto">
                         <h2 id="jg-como"><span className="linea-r"><span>Cómo funcionan</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            Cada juego se carga solo cuando pulsas «Jugar», desde juegos.devnico.cl, un sitio aparte de este: no ve tus datos de
-                            devnico.cl, no usa cookies y no tiene publicidad. Las partidas quedan guardadas en tu navegador.
+                            Gato, Cuatro en línea y Ajedrez corren aquí mismo: el bot piensa en tu equipo y el marcador queda en tu
+                            navegador. Hypersomnia se carga desde su propio sitio, recién cuando pulsas «Jugar».
                         </p>
                         <p data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                            También se abren como apps en el <Link href="/escritorio">modo escritorio</Link>. El código fuente que se compiló y sus
-                            licencias están en <a href={FUENTES_JUEGOS} target="_blank" rel="noopener">juegos.devnico.cl/fuentes</a>.
+                            También se abren como apps en el <Link href="/escritorio">modo escritorio</Link>.
                         </p>
                     </Vista>
                 </section>

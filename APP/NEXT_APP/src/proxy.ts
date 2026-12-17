@@ -18,7 +18,7 @@ import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import { getRedisClient, isRedisAvailable, CACHE_KEYS } from '@/lib/redis'
 import { parseArParams } from '@/lib/ar-launch'
 import { enmarcableEnEscritorio } from '@/lib/escritorio/enmarcable'
-import { ORIGEN_JUEGOS } from '@/lib/juegos'
+import { ORIGEN_HYPERSOMNIA } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
 import { claveLimiteProxy, esPrimerExceso, reglaLimite } from '@/lib/limite-proxy'
 
@@ -382,8 +382,8 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
         // Child/Frame: block all iframes
         "child-src 'self'",
 
-        // Iframes: el mismo sitio (ventanas del modo escritorio) y los juegos, que viven en su propio origen.
-        `frame-src 'self' ${ORIGEN_JUEGOS}`,
+        // Iframes: el mismo sitio (ventanas del modo escritorio) e Hypersomnia, que vive en su propio origen.
+        `frame-src 'self' ${ORIGEN_HYPERSOMNIA}`,
 
         // Manifest: PWA manifest from self
         "manifest-src 'self'",
@@ -402,7 +402,7 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
  * - El QR puede llenar la ubicación actual (con el permiso del navegador). En el modo escritorio vive en una ventana
  *   (/escritorio/app/qr): la ventana y la página que la enmarca deben permitirla (manda la política del documento
  *   enmarcado, no el allow del iframe).
- * Lo que se delega a los juegos (pantalla completa, mando y sonido) va en la política de todas las páginas.
+ * Lo que se delega a Hypersomnia (pantalla completa, mando y sonido) va en la política de todas las páginas.
  */
 function politicaDePermisos(pathname: string): string {
     let politica = staticSecurityHeaders['Permissions-Policy']
@@ -430,7 +430,7 @@ const staticSecurityHeaders = {
     'Permissions-Policy': [
         'accelerometer=()',
         'ambient-light-sensor=()',
-        `autoplay=(self "${ORIGEN_JUEGOS}")`,
+        `autoplay=(self "${ORIGEN_HYPERSOMNIA}")`,
         'battery=()',
         'camera=()',
         'cross-origin-isolated=()',
@@ -439,11 +439,11 @@ const staticSecurityHeaders = {
         'encrypted-media=()',
         'execution-while-not-rendered=()',
         'execution-while-out-of-viewport=()',
-        // Los juegos (iframe de juegos.devnico.cl en /escritorio y /juegos/<slug>) piden pantalla completa, mando y sonido.
+        // Hypersomnia (iframe en /escritorio y /juegos/hypersomnia) pide pantalla completa, mando y sonido.
         // Va en todas las páginas: la navegación interna de Next conserva la política del primer documento, así que si
         // solo fuera en esas rutas, quien llega a un juego desde /juegos lo tendría sin ellas.
-        `fullscreen=(self "${ORIGEN_JUEGOS}")`,
-        `gamepad=(self "${ORIGEN_JUEGOS}")`,
+        `fullscreen=(self "${ORIGEN_HYPERSOMNIA}")`,
+        `gamepad=(self "${ORIGEN_HYPERSOMNIA}")`,
         'geolocation=()',
         'gyroscope=()',
         'keyboard-map=()',

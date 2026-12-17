@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { JUEGOS, juegoPorSlug } from "@/lib/juegos";
 import { Fachada } from "@/modules/juegos/Fachada";
-import { FUENTES_JUEGOS, videoGameSchema } from "@/modules/juegos/datos";
+import { videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 
@@ -51,8 +51,8 @@ export default async function PaginaJuego({ params }: Props) {
         { name: "Juegos", path: "/juegos" },
         { name: j.nombre, path: `/juegos/${j.slug}` },
     ];
-    const otro = JUEGOS.find((x) => x.slug !== j.slug)!;
-    const formas: [string, string[] | undefined][] = [["Con teclado y mouse", j.controles.pc], ["En pantallas táctiles", j.controles.tactil], ["Con mando", j.controles.control]];
+    const otro = JUEGOS.find((x) => x.slug !== j.slug);
+    const formas: [string, string[] | undefined][] = [["Con teclado y mouse", j.controles.pc], ["En pantallas táctiles", j.controles.tactil]];
     return (
         <Esqueleto portada>
             <JsonLd schema={[videoGameSchema(j), breadcrumbSchema(trail)]} />
@@ -66,10 +66,7 @@ export default async function PaginaJuego({ params }: Props) {
                     </div>
                     <div className="ancho jg-escena">
                         <Fachada juego={j} />
-                        <p className="jg-nota">
-                            Se carga desde juegos.devnico.cl, sin cookies ni publicidad, y tus partidas quedan en este navegador.{" "}
-                            <a href={j.url} target="_blank" rel="noopener">Abrirlo en una pestaña aparte</a>
-                        </p>
+                        {j.url && <p className="jg-nota"><a href={j.url} target="_blank" rel="noopener">Abrirlo en una pestaña aparte</a></p>}
                     </div>
                 </section>
 
@@ -94,33 +91,16 @@ export default async function PaginaJuego({ params }: Props) {
                     </Vista>
                 </section>
 
-                <section id="requisitos" className="plano" data-forma="marco" aria-labelledby="jg-requisitos">
-                    <Vista className="ancho jg-texto">
-                        <h2 id="jg-requisitos"><span className="linea-r"><span>Requisitos</span></span></h2>
-                        <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            <li>Un navegador al día: Chrome, Edge, Firefox o Safari.</li>
-                            <li>La primera vez se descargan unos {j.pesoMB} MB; después el navegador los guarda y abre más rápido.</li>
-                            <li>Funciona en computador, tablet y teléfono. En el teléfono se juega en horizontal.</li>
-                            <li>No pide cuenta ni instalar nada. Las partidas se guardan en este navegador: si borras sus datos, se borran.</li>
-                        </ul>
-                    </Vista>
-                </section>
-
                 <section id="creditos" className="plano" data-forma="marco" aria-labelledby="jg-creditos">
                     <Vista className="ancho jg-texto">
                         <h2 id="jg-creditos"><span className="linea-r"><span>Créditos y licencias</span></span></h2>
                         <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            {j.licencias.map((l) => (
+                            {j.creditos.map((l) => (
                                 <li key={l.proyecto}><a href={l.sitio} target="_blank" rel="noopener noreferrer">{l.proyecto}</a>, con licencia {l.licencia}.</li>
                             ))}
                         </ul>
-                        <p data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                            El código fuente exacto que se compiló, los parches de esta versión y sus licencias están en{" "}
-                            <a href={FUENTES_JUEGOS} target="_blank" rel="noopener">juegos.devnico.cl/fuentes</a>.
-                        </p>
                         <p className="jg-aparte" data-sube="" style={{ "--i": 3 } as CSSProperties}>
-                            devnico.cl no está afiliado a estos proyectos: esta es una versión en español, compilada para jugarla en el
-                            navegador.
+                            devnico.cl no está afiliado a estos proyectos.
                         </p>
                     </Vista>
                 </section>
@@ -129,7 +109,7 @@ export default async function PaginaJuego({ params }: Props) {
                     <Vista className="ancho">
                         <h2 id="jg-mas"><span className="linea-r"><span>Otro juego</span></span></h2>
                         <p className="jg-otro" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            <Link className="enlace-ir" href={`/juegos/${otro.slug}`}>Jugar {otro.nombre}</Link>
+                            {otro && <Link className="enlace-ir" href={`/juegos/${otro.slug}`}>Jugar {otro.nombre}</Link>}
                             <a className="enlace-ir" href={`/escritorio?abrir=juegos/${j.slug}`}>Abrir {j.nombre} en el modo escritorio</a>
                         </p>
                     </Vista>

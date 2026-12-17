@@ -72,8 +72,8 @@ ${tools}
 
 ## Juegos
 
-- [Juegos](${SITE_URL}/juegos): OpenTTD y Freedoom completos en el navegador, gratis, en español y sin instalar nada.
-${JUEGOS.map((j) => `- [${j.nombre}](${SITE_URL}/juegos/${j.slug}): ${j.resumen} Se juega con ${j.controles.control ? "teclado y mouse, pantalla táctil o mando" : "mouse o pantalla táctil"}.`).join("\n")}
+- [Juegos](${SITE_URL}/juegos): juegos gratis en el navegador, sin cuenta ni instalar nada.
+${JUEGOS.map((j) => `- [${j.nombre}](${SITE_URL}/juegos/${j.slug}): ${j.resumen} ${j.detalle}.`).join("\n")}
 
 ## Otras páginas
 
