@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos";
+    | "carpeta-juegos" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -34,6 +34,30 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
     "carpeta-documentos": (u) => carpeta(u, trazo("M20 21.5h6.5l3.5 3.5v9a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-11.5a1 1 0 0 1 1-1Z M22 29h6 M22 32h4")),
     // Juegos: un mando.
     "carpeta-juegos": (u) => carpeta(u, trazo("M19.6 23.5h8.8a4.6 4.6 0 0 1 4.4 3.3l1.1 4.4a2.3 2.3 0 0 1-3.9 2.2L28 31.5h-8l-2 1.9a2.3 2.3 0 0 1-3.9-2.2l1.1-4.4a4.6 4.6 0 0 1 4.4-3.3Z M19.5 26.3v3 M18 27.8h3 M28.3 27.2h.01 M30 29.2h.01")),
+    // Los juegos: cada uno en su tablero. Las fichas de quien juega van en el acento y las del bot en naranja, como en el juego.
+    "juego-gato": (u) => `<defs>${lineal(`${u}a`, "#334155", "#0f172a", 1, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><rect x="4.5" y="4.5" width="39" height="39" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/>`
+        + `<path d="M19 10v28M29 10v28M10 19h28M10 29h28" stroke="#94a3b8" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/>`
+        + `<path d="M21 21l6 6M27 21l-6 6" stroke="#5eead4" stroke-width="2.8" stroke-linecap="round"/>`
+        + `<circle cx="34" cy="14" r="3.3" fill="none" stroke="#fb923c" stroke-width="2.6"/>`,
+
+    "juego-cuatro-en-linea": (u) => `<defs>${lineal(`${u}a`, "#3b82f6", "#1e3a8a", 1, 1)}</defs>`
+        + `<rect x="4" y="6" width="40" height="36" rx="7" fill="url(#${u}a)"/><path d="M10.5 7h27" stroke="#fff" stroke-opacity=".35" stroke-width="1.1" stroke-linecap="round"/>`
+        + [[0, 0, ""], [1, 0, ""], [2, 0, ""], [3, 0, ""], [0, 1, ""], [1, 1, ""], [2, 1, "#fb923c"], [3, 1, ""], [0, 2, ""], [1, 2, "#fb923c"], [2, 2, "#5eead4"], [3, 2, ""], [0, 3, "#5eead4"], [1, 3, "#fb923c"], [2, 3, "#5eead4"], [3, 3, "#5eead4"]]
+            .map(([c, f, color]) => `<circle cx="${11.5 + Number(c) * 8.33}" cy="${13 + Number(f) * 7.7}" r="3.1" fill="${color || "#0b1220"}" fill-opacity="${color ? 1 : 0.55}"/>`).join(""),
+
+    "juego-ajedrez": (u) => `<defs>${lineal(`${u}a`, "#ffffff", "#e2e8f0")}<clipPath id="${u}c"><rect x="4" y="4" width="40" height="40" rx="7"/></clipPath></defs>`
+        + `<g clip-path="url(#${u}c)"><rect x="4" y="4" width="40" height="40" fill="#e3e7ee"/>`
+        + [[1, 0], [3, 0], [0, 1], [2, 1], [1, 2], [3, 2], [0, 3], [2, 3]].map(([c, f]) => `<rect x="${4 + c * 10}" y="${4 + f * 10}" width="10" height="10" fill="#8e9aad"/>`).join("") + `</g>`
+        + `<rect x="4.5" y="4.5" width="39" height="39" rx="6.5" fill="none" stroke="#0f172a" stroke-opacity=".18"/>`
+        + `<g stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round" fill="url(#${u}a)"><circle cx="24" cy="16.5" r="4.6"/><path d="M19.6 33.5c.4-4.4 1.8-8 3.1-11.4h2.6c1.3 3.4 2.7 7 3.1 11.4Z"/><path d="M15.5 38.5c0-3 2.4-5 5-5h7c2.6 0 5 2 5 5Z"/></g>`,
+
+    "juego-hypersomnia": (u) => `<defs>${lineal(`${u}a`, "#1e293b", "#020617", 1, 1)}<radialGradient id="${u}b"><stop offset=".55" stop-color="#22d3ee" stop-opacity="0"/><stop offset=".8" stop-color="#22d3ee" stop-opacity=".55"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient></defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
+        + `<circle cx="24" cy="24" r="15" fill="url(#${u}b)"/><circle cx="24" cy="24" r="10.5" fill="none" stroke="#67e8f9" stroke-width="2.2"/>`
+        + `<path d="M24 17.5v4M24 26.5v4M17.5 24h4M26.5 24h4" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>`
+        + `<rect x="4.5" y="4.5" width="39" height="39" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
+
     // Explorador: la carpeta con la franja de una ventana.
     explorador: (u) => carpeta(u, `<rect x="4" y="30.5" width="40" height="9.5" rx="3.5" fill="url(#${u}c)"/><defs>${lineal(`${u}c`, "#2dd4bf", "#0f766e")}</defs><path d="M10 35.2h10" stroke="#ecfeff" stroke-width="2" stroke-linecap="round"/>`),
 

@@ -133,7 +133,15 @@ test.describe("escritorio: lógica", () => {
         });
         const escritorio = buscarNodo(raiz, "escritorio");
         // Sueldo líquido no viene en estos datos: lo que no existe no aparece.
-        expect(escritorio?.hijos?.map((h) => h.nombre)).toEqual(["Proyectos", "Servicios", "Herramientas", "Documentos", "Juegos", "Sobre mí", "Correo", "Noticias", "Índice de la Web Chilena", "Generador de QR"]);
+        expect(escritorio?.hijos?.map((h) => h.nombre)).toEqual(["Proyectos", "Servicios", "Herramientas", "Documentos", "Juegos", "Sobre mí", "Correo", "Noticias", "Índice de la Web Chilena", "Generador de QR", "Ajedrez", "Hypersomnia"]);
+        expect(escritorio?.hijos?.find((h) => h.nombre === "Ajedrez")).toMatchObject({ abrir: { app: "juegos/ajedrez" }, acceso: true });
+        // La carpeta Juegos: los propios son apps del escritorio (vista «juego»); Hypersomnia, un juego en un iframe.
+        expect(buscarNodo(raiz, "juegos")?.hijos?.map((h) => [h.nombre, h.abrir])).toEqual([
+            ["Gato", { app: "juegos/gato" }], ["Cuatro en línea", { app: "juegos/cuatro-en-linea" }], ["Ajedrez", { app: "juegos/ajedrez" }], ["Hypersomnia", { app: "juegos/hypersomnia" }],
+        ]);
+        expect(APPS["juegos/gato"]).toMatchObject({ tipo: "vista", vista: "juego", args: { juego: "gato" }, enlace: "/juegos/gato" });
+        expect(APPS["juegos/hypersomnia"]).toMatchObject({ tipo: "juego", ruta: "https://play.hypersomnia.io/", enlace: "/juegos/hypersomnia" });
+        expect(idDeRuta("/juegos/ajedrez", "")).toBe("juegos/ajedrez");
         expect(escritorio?.hijos?.[0]).toMatchObject({ tipo: "carpeta", ir: "proyectos" });
         expect(escritorio?.hijos?.find((h) => h.nombre === "Correo")?.abrir).toEqual({ app: "correo" });
         expect(escritorio?.hijos?.find((h) => h.nombre === "Generador de QR")).toMatchObject({ abrir: { app: "herramientas/qr" }, acceso: true });
