@@ -59,6 +59,17 @@ test.describe("juegos en el modo escritorio", () => {
         await expect(recomendado.getByText("Noticias", { exact: true })).toHaveCount(0);
     });
 
+    test("si lo reciente son solo OpenTTD y Freedoom, el inicio recomienda las sugeridas", async ({ page }) => {
+        await page.addInitScript(() => {
+            try {
+                localStorage.setItem("escritorio:recientes2", JSON.stringify([{ id: "juegos/openttd", cuando: Date.now() - 60_000 }, { id: "juegos/freedoom", cuando: Date.now() - 120_000 }]));
+            } catch { /* sin almacenamiento */ }
+        });
+        await entrar(page);
+        await barra(page).getByRole("button", { name: "Inicio", exact: true }).click();
+        await expect(page.locator("#es-inicio .es-recomendado").getByText("Ajedrez", { exact: true })).toBeVisible();
+    });
+
     test("doble clic en Gato abre una ventana propia, sin iframe, que se juega con el teclado", async ({ page }) => {
         await entrar(page);
         await page.getByRole("listbox", { name: "Íconos del escritorio" }).getByRole("option", { name: "Juegos" }).dblclick();

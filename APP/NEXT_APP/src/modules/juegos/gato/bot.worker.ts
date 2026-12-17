@@ -1,4 +1,5 @@
-/// El bot del Gato en su propio hilo: recibe { posicion, nivel, limiteMs, id } y responde { tipo: "final", jugada, id }.
+/// El bot del Gato en su propio hilo. Recibe { posicion, nivel, limiteMs, id }; tras cada profundidad terminada responde
+/// { tipo: "parcial", jugada, profundidad, id } y al final { tipo: "final", jugada, id }.
 import { elegirJugada, esEstadoGato, legales, type NivelGato } from "./motor";
 
 const ambito = globalThis as unknown as {
@@ -11,5 +12,6 @@ ambito.addEventListener("message", (e) => {
     const { posicion, nivel, id } = (e.data ?? {}) as { posicion?: unknown; nivel?: unknown; id?: number };
     if (!esEstadoGato(posicion) || legales(posicion).length === 0) return;
     const n = NIVELES.includes(nivel as NivelGato) ? (nivel as NivelGato) : "medio";
-    ambito.postMessage({ tipo: "final", jugada: elegirJugada(posicion, n), id });
+    const jugada = elegirJugada(posicion, n, Math.random, (c, profundidad) => ambito.postMessage({ tipo: "parcial", jugada: c, profundidad, id }));
+    ambito.postMessage({ tipo: "final", jugada, id });
 });

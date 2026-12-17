@@ -54,7 +54,8 @@ export function resultado(e: EstadoGato): ResultadoGato {
     const g = lineaGanadora(e.casillas);
     if (g) return { fin: true, ganador: g.ficha, linea: g.linea };
     if (e.modo === "clasico" && e.casillas.every((c) => c !== null)) return { fin: true, ganador: null };
-    for (const n of Object.values(e.vistas)) if (n >= 3) return { fin: true, ganador: null };
+    // Una posición llega a tres vistas recién al jugarse: basta mirar la actual.
+    if (e.modo === "infinito" && (e.vistas[clave(e)] ?? 0) >= 3) return { fin: true, ganador: null };
     return { fin: false };
 }
 
@@ -88,6 +89,25 @@ function aplicar(e: EstadoGato, casilla: number, contarVistas: boolean): EstadoG
         nuevo.vistas = { ...e.vistas, [k]: (e.vistas[k] ?? 0) + 1 };
     }
     return nuevo;
+}
+
+/**
+ * La partida que resulta de jugar `jugadas` desde el principio, revisando cada una como jugar(). En una sola pasada:
+ * jugar() copia las vistas en cada jugada, y un historial de infinito puede tener miles.
+ */
+export function repetir(modo: ModoGato, empieza: Ficha, jugadas: readonly number[]): EstadoGato {
+    let e = nuevaPartida(modo, empieza);
+    const vistas: Record<string, number> = {};
+    e.vistas = vistas;
+    for (const c of jugadas) {
+        if (!Number.isInteger(c) || c < 0 || c > 8 || e.casillas[c] !== null || resultado(e).fin) throw new Error(`Jugada no permitida: ${c}`);
+        e = aplicar(e, c, false);
+        if (modo === "infinito") {
+            const k = clave(e);
+            vistas[k] = (vistas[k] ?? 0) + 1;
+        }
+    }
+    return e;
 }
 
 export function jugar(e: EstadoGato, casilla: number): EstadoGato {
@@ -160,7 +180,13 @@ function ganaEnUna(e: EstadoGato): boolean {
     return e.casillas.some((c, i) => c === null && lineaGanadora(aplicar(e, i, false).casillas)?.ficha === e.turno);
 }
 
-export function elegirJugada(e: EstadoGato, nivel: NivelGato, azar: () => number = Math.random): number {
+/**
+ * La jugada del bot. Con `alInformar`, los niveles que buscan lo hacen por profundidades crecientes y avisan la mejor
+ * jugada de cada una terminada: si el tiempo se acaba antes del final, queda una respuesta sensata.
+ */
+export function elegirJugada(
+    e: EstadoGato, nivel: NivelGato, azar: () => number = Math.random, alInformar?: (jugada: number, profundidad: number) => void,
+): number {
     const jugadas = legales(e);
     if (jugadas.length === 0) throw new Error("La partida terminó");
     const alAzar = (lista: number[]) => lista[Math.min(lista.length - 1, Math.floor(azar() * lista.length))];
@@ -175,17 +201,27 @@ export function elegirJugada(e: EstadoGato, nivel: NivelGato, azar: () => number
     }
 
     const prof = nivel === "medio" ? 2 : e.modo === "clasico" ? 9 : 8;
-    let mejor = -Infinity;
-    let mejores: number[] = [];
-    for (const c of ordenar(jugadas)) {
-        const hijo = aplicar(e, c, true);
-        let v: number;
-        if (resultado(hijo).fin && !lineaGanadora(hijo.casillas)) v = 0;
-        else v = -negamax(hijo, prof - 1, -Infinity, Infinity, 1, new Map([[clave(hijo), 1]]));
-        if (v > mejor) { mejor = v; mejores = [c]; }
-        else if (v === mejor) mejores.push(c);
+    const mejoresA = (p: number) => {
+        let mejor = -Infinity;
+        let mejores: number[] = [];
+        for (const c of ordenar(jugadas)) {
+            const hijo = aplicar(e, c, true);
+            let v: number;
+            if (resultado(hijo).fin && !lineaGanadora(hijo.casillas)) v = 0;
+            else v = -negamax(hijo, p - 1, -Infinity, Infinity, 1, new Map([[clave(hijo), 1]]));
+            if (v > mejor) { mejor = v; mejores = [c]; }
+            else if (v === mejor) mejores.push(c);
+        }
+        return mejores;
+    };
+    if (alInformar) {
+        // En clásico, mirar más allá de las casillas libres no cambia nada.
+        const tope = e.modo === "clasico" ? Math.min(prof, jugadas.length) : prof;
+        for (let p = 1; p < tope; p++) alInformar(mejoresA(p)[0], p);
     }
-    return alAzar(mejores);
+    const final = alAzar(mejoresA(prof));
+    alInformar?.(final, prof);
+    return final;
 }
 
 // ── Validar lo guardado ──────────────────────────────────────────────────────────────────────────────────────────

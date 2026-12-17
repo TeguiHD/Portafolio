@@ -144,8 +144,11 @@ export function Inicio({ ref, todas, resolver, anclados, recientes, ancladasBarr
         return [...grupos];
     }, [todas]);
 
-    const recomendados = (recientes.length ? recientes.map((r) => ({ app: resolver(r.id), sub: hace(r.cuando) })) : SUGERIDAS.map((id) => ({ app: resolver(id), sub: "" })))
-        .filter((x): x is { app: App; sub: string } => !!x.app).map((x) => ({ ...x, sub: x.sub || x.app.descripcion || CLASE[x.app.tipo] })).slice(0, 6);
+    // Lo reciente que todavía existe (OpenTTD y Freedoom salieron); si no queda nada, las sugeridas.
+    const existentes = (lista: { app: App | null | undefined; sub: string }[]) => lista.filter((x): x is { app: App; sub: string } => !!x.app);
+    const deRecientes = existentes(recientes.map((r) => ({ app: resolver(r.id), sub: hace(r.cuando) })));
+    const recomendados = (deRecientes.length ? deRecientes : existentes(SUGERIDAS.map((id) => ({ app: resolver(id), sub: "" }))))
+        .map((x) => ({ ...x, sub: x.sub || x.app.descripcion || CLASE[x.app.tipo] })).slice(0, 6);
 
     const alTeclear = (e: KeyboardEvent<HTMLInputElement>) => {
         if (e.key === "Enter" && mejor) { e.preventDefault(); abrir(mejor.id); }

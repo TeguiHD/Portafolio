@@ -17,4 +17,5 @@ export WRANGLER_SEND_METRICS=false
 cd "$AQUI"
 systemd-run --user --scope -q -p MemoryMax=1500M -p MemorySwapMax=0 -- nice -n 15 npx -y "wrangler@$WRANGLER_VERSION" deploy
 sleep 5
-curl -sI https://juegos.devnico.cl/openttd/ | grep -iE '^(HTTP|location)'
+# Falla (y el script con él) si la respuesta no es un 301 exacto a https://devnico.cl/juegos.
+node "$AQUI/comprobar.mjs" https://juegos.devnico.cl/openttd/

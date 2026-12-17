@@ -282,7 +282,13 @@ export function Cuatro({ enVentana }: PropsEscena) {
             puedeDeshacer={puedeDeshacer}
             alDeshacer={() => {
                 if (!puedeDeshacer) return;
-                setPartida({ ...partida, jugadas: partida.jugadas.slice(0, -2) });
+                const jugadas = partida.jugadas.slice(0, -2);
+                // Sin jugadas propias, los ajustes pendientes valen ya (como al cambiarlos antes de jugar).
+                if (distintos && !jugadas.some((_, k) => (k % 2 === 0) === (partida.empieza === PERSONA))) {
+                    empezar(ajustes, "Deshiciste tu última jugada y la del bot. Desde aquí valen los ajustes nuevos.");
+                    return;
+                }
+                setPartida({ ...partida, jugadas });
                 setAnuncio("Deshiciste tu última jugada y la del bot.");
             }}
             alNueva={() => empezar(ajustes, "Partida nueva.")}

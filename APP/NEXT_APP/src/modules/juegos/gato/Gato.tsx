@@ -6,7 +6,7 @@ import { pedirJugada } from "../comun/bot";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta, type Resultado } from "../comun/marcador";
 import { moverEnRejilla } from "../comun/rejilla";
 import type { PropsEscena } from "../registro";
-import { jugar, legales, nuevaPartida, proximaEnDesaparecer, resultado, type EstadoGato, type Ficha, type ModoGato, type NivelGato } from "./motor";
+import { jugar, legales, proximaEnDesaparecer, repetir, resultado, type EstadoGato, type Ficha, type ModoGato, type NivelGato } from "./motor";
 import "./gato.css";
 
 /**
@@ -29,7 +29,7 @@ const INICIALES: Ajustes = { modo: "clasico", nivel: "medio", empieza: "persona"
 const VACIA: Cuenta = { ganadas: 0, perdidas: 0, empates: 0 };
 
 const partidaDe = (a: Ajustes): PartidaGato => ({ modo: a.modo, nivel: a.nivel, primero: a.empieza === "persona" ? PERSONA : BOT, jugadas: [] });
-const reproducir = (p: PartidaGato): EstadoGato => p.jugadas.reduce(jugar, nuevaPartida(p.modo, p.primero));
+const reproducir = (p: PartidaGato): EstadoGato => repetir(p.modo, p.primero, p.jugadas);
 const claveDe = (p: PartidaGato) => `${p.modo}:${p.nivel}`;
 const lugar = (i: number) => `la fila ${Math.floor(i / 3) + 1}, columna ${(i % 3) + 1}`;
 /** Si el bot no responde: la jugada legal más central. */
@@ -267,7 +267,13 @@ export function Gato({ enVentana }: PropsEscena) {
             puedeDeshacer={puedeDeshacer}
             alDeshacer={() => {
                 if (!puedeDeshacer) return;
-                setPartida({ ...partida, jugadas: partida.jugadas.slice(0, -2) });
+                const jugadas = partida.jugadas.slice(0, -2);
+                // Sin jugadas propias, los ajustes pendientes valen ya (como al cambiarlos antes de jugar).
+                if (distintos && !jugadas.some((_, k) => (k % 2 === 0) === (partida.primero === PERSONA))) {
+                    empezar(ajustes, "Deshiciste tu última jugada y la del bot. Desde aquí valen los ajustes nuevos.");
+                    return;
+                }
+                setPartida({ ...partida, jugadas });
                 setAnuncio("Deshiciste tu última jugada y la del bot.");
             }}
             alNueva={() => empezar(ajustes, "Partida nueva.")}

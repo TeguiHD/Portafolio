@@ -178,6 +178,19 @@ test.describe("gato", () => {
         await expect(page.getByText("Los cambios se aplican en la partida siguiente.")).toBeHidden();
     });
 
+    test("deshacer hasta no tener jugadas aplica los ajustes que quedaron pendientes", async ({ page }) => {
+        await page.goto("/juegos/gato");
+        await elegir(page, "Medio");
+        await casilla(page, 4).click();
+        await esperarTurno(page);
+        await elegir(page, "Imbatible");
+        await expect(page.getByText("Los cambios se aplican en la partida siguiente.")).toBeVisible();
+        await page.getByRole("button", { name: "Deshacer" }).click();
+        const nivelGuardado = () => page.evaluate(() => JSON.parse(localStorage.getItem("juegos:gato:partida") ?? "null")?.partida?.nivel);
+        await expect.poll(nivelGuardado).toBe("imbatible");
+        await expect(page.getByRole("radio", { name: "Imbatible", exact: true })).toBeChecked();
+    });
+
     test("a 1366 × 600, el tablero y los controles principales se ven sin bajar", async ({ page }) => {
         await page.setViewportSize({ width: 1366, height: 600 });
         await page.goto("/juegos/gato");
