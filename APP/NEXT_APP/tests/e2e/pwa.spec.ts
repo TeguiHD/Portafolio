@@ -19,7 +19,7 @@ test.describe("La app instalable (PWA)", () => {
         // La identidad de las instalaciones que ya existen (antes se calculaba desde start_url = /blog): se conserva.
         expect(m.id).toBe("/blog");
         expect(m.name).toBe("devnico.cl");
-        expect(m.short_name).toBe("nicoholas");
+        expect(m.short_name).toBe("devnico");
         expect(JSON.stringify(m)).not.toMatch(/Pulso/);
         for (const proposito of ["any", "maskable", "monochrome"]) {
             expect(m.icons.some((i: Icono) => i.purpose === proposito), `ícono «${proposito}»`).toBe(true);
@@ -51,9 +51,28 @@ test.describe("La app instalable (PWA)", () => {
         expect(await medidas(request, "/badge-72.png?v=5")).toEqual({ ancho: 72, alto: 72 });
     });
 
+    test("los buscadores encuentran un favicon que aceptan: un PNG de 96 px enlazado primero y /favicon.ico con 16, 32 y 48 px", async ({ page, request }) => {
+        // Google no lista SVG entre sus formatos y recomienda más de 48 px; Bing y otros piden /favicon.ico directo.
+        await page.goto("/");
+        const primero = page.locator('head link[rel="icon"]').first();
+        await expect(primero).toHaveAttribute("type", "image/png");
+        await expect(primero).toHaveAttribute("sizes", "96x96");
+        const href = await primero.getAttribute("href");
+        expect(href).toMatch(/\?v=\d+/);
+        expect(await medidas(request, href!)).toEqual({ ancho: 96, alto: 96 });
+        const ico = await request.get("/favicon.ico");
+        expect(ico.status()).toBe(200);
+        const b = await ico.body();
+        expect(b.readUInt16LE(0)).toBe(0);
+        expect(b.readUInt16LE(2), "tipo ICO").toBe(1);
+        const lados = Array.from({ length: b.readUInt16LE(4) }, (_, k) => b[6 + k * 16] || 256);
+        expect(lados).toEqual(expect.arrayContaining([16, 32, 48]));
+        await expect(page.locator('head link[rel="icon"][href="/favicon.ico"]')).toHaveAttribute("sizes", "48x48");
+    });
+
     test("sin conexión aparece la página propia del sitio, no la del panel de finanzas", async ({ request }) => {
         const html = await (await request.get("/offline.html")).text();
-        expect(html).toContain("nicoholas");
+        expect(html).toContain("devnico");
         expect(html).not.toMatch(/Finanzas/i);
         expect(html).toMatch(/<html lang="es/);
     });

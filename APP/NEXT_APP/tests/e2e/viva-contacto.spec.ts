@@ -24,11 +24,14 @@ test.describe("Materia viva: contacto", () => {
             await page.evaluate(() => document.fonts.ready);
             const m = await page.locator("#copiar").evaluate((b) => {
                 const r = b.getBoundingClientRect(), texto = b.querySelector("span")!;
-                return { izq: r.left, der: innerWidth - r.right, cortado: texto.scrollWidth > texto.clientWidth + 1 };
+                // Con el correo de devnico.cl (más corto), desde ~400 px el botón de escribir cabe al lado: se centra el grupo.
+                const linea = [...b.parentElement!.children].map((h) => h.getBoundingClientRect()).filter((h) => h.top < r.bottom && h.bottom > r.top);
+                const grupo = { izq: Math.min(...linea.map((h) => h.left)), der: innerWidth - Math.max(...linea.map((h) => h.right)) };
+                return { izq: r.left, der: innerWidth - r.right, grupo, cortado: texto.scrollWidth > texto.clientWidth + 1 };
             });
             expect(m.izq, "margen izquierdo").toBeGreaterThanOrEqual(12);
             expect(m.der, "margen derecho").toBeGreaterThanOrEqual(12);
-            expect(Math.abs(m.izq - m.der), "centrada").toBeLessThanOrEqual(2);
+            expect(Math.abs(m.grupo.izq - m.grupo.der), "centrada").toBeLessThanOrEqual(2);
             expect(m.cortado).toBe(false);
         });
     }
