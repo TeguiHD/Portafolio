@@ -118,6 +118,8 @@ build_full.txt
 # Build archives
 *.tar.gz
 *.tar
+# …salvo el código fuente de Stockfish que se publica junto al motor (GPL-3, scripts/stockfish.mjs).
+!APP/NEXT_APP/public/motores/stockfish-*/fuentes/*.tar.gz
 deploy.tar.gz
 
 # LaTeX work notes (local only)
