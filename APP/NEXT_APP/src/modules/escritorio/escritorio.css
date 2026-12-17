@@ -296,6 +296,8 @@
 .es-acerca-donde b { color: var(--es-texto); font-weight: 600; font-size: 12px; }
 .es-fallo { flex: 1; display: grid; place-content: center; justify-items: center; gap: 6px; padding: 24px; text-align: center; color: var(--es-texto-2); }
 .es-fallo b { color: var(--es-texto); font-size: 15px; }
+.es-fallo svg { margin-bottom: 6px; }
+.es-fallo a { margin-top: 8px; color: var(--es-acento); text-underline-offset: 3px; }
 /* En las apps, el contenido se puede seleccionar y copiar (el resto del escritorio no, como en un sistema). */
 .es-cuerpo :is(.no-lista, .fo-info, .cf-datos, .co-chip, .ex-detalle p, .es-fallo) { user-select: text; -webkit-user-select: text; }
 .es-acerca-acciones { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }

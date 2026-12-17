@@ -9,9 +9,9 @@
 import { elegirCandidata, NIVELES_AJEDREZ, type NivelAjedrez } from "./niveles";
 import { leerInfo, leerMejor } from "./uci";
 
-export const VERSION_STOCKFISH = "19.0.2";
-export const RUTA_MOTOR = `/motores/stockfish-${VERSION_STOCKFISH}/`;
-export const ARCHIVO_MOTOR = "stockfish-19-lite-single.js";
+import { ARCHIVO_MOTOR } from "@/lib/stockfish";
+
+export { ARCHIVO_MOTOR, RUTA_MOTOR, VERSION_STOCKFISH } from "@/lib/stockfish";
 /** Lo que baja el Worker al empezar: el .js (28 KB) y el .wasm (1,85 MB). */
 export const PESO_MOTOR_MB = 1.9;
 /** La pista analiza a fuerza completa durante un segundo. */
@@ -76,7 +76,8 @@ export function crearMotor(base: string, o: OpcionesMotor = {}): Motor {
                 if (v !== undefined) { limpiar(); resolver(v); }
             };
             const fallar = (e: Error) => { limpiar(); rechazar(e); };
-            const reloj = setTimeout(() => { limpiar(); rechazar(new Error("El motor no respondió a tiempo")); }, ms);
+            // Vencido, el motor queda fuera: su respuesta tardía no debe tomarse como la del pedido siguiente.
+            const reloj = setTimeout(() => { limpiar(); caer(new Error("El motor no respondió a tiempo")); rechazar(roto!); }, ms);
             oyentes.add(oir);
             fallas.add(fallar);
             for (const c of comandos) w.postMessage(c);

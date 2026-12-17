@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { PERMISOS_HYPERSOMNIA, SANDBOX_HYPERSOMNIA, type Juego } from "@/lib/juegos";
 import { CAPTURA } from "./datos";
+import { useSoloTactil } from "./tactil";
 
 /**
  * Un juego de otro origen como fachada: primero su captura y «Jugar (descarga N MB)». Recién al pulsar se monta el
@@ -12,19 +13,12 @@ import { CAPTURA } from "./datos";
  * Mientras la página no termina de cargar su JavaScript, «Jugar» es un enlace que abre el juego en otra pestaña, para
  * que el primer clic nunca se pierda. En un aparato solo táctil no se ofrece jugar aquí: el juego pide teclado y mouse.
  */
-const SOLO_TACTIL = "(pointer: coarse) and (hover: none)";
-
-function alCambiarPuntero(aviso: () => void) {
-    const consulta = matchMedia(SOLO_TACTIL);
-    consulta.addEventListener("change", aviso);
-    return () => consulta.removeEventListener("change", aviso);
-}
 const sinSuscripcion = () => () => {};
 
 export function Fachada({ juego }: { juego: Juego }) {
     const [jugando, setJugando] = useState(false);
     const hidratada = useSyncExternalStore(sinSuscripcion, () => true, () => false);
-    const soloTactil = useSyncExternalStore(alCambiarPuntero, () => matchMedia(SOLO_TACTIL).matches, () => false);
+    const soloTactil = useSoloTactil();
     const caja = useRef<HTMLDivElement>(null);
     const marco = useRef<HTMLIFrameElement>(null);
     const [ancho, alto] = CAPTURA[juego.slug] ?? [1280, 720];

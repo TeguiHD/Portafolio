@@ -112,4 +112,64 @@ test.describe("juegos en el modo escritorio", () => {
         expect(m.cabe || m.desplaza).toBe(true);
         expect(m.lado).toBeGreaterThanOrEqual(280);
     });
+
+    test("si el bot gana con la ventana minimizada, el escritorio sigue usable y el final se ve al restaurarla", async ({ page }) => {
+        // X en 0 y 8, O en 4 y 2: si la persona no tapa el 6, el bot gana ahí.
+        await page.addInitScript(() => {
+            try {
+                localStorage.setItem("juegos:gato:partida", JSON.stringify({ v: 1, partida: { modo: "clasico", nivel: "imbatible", primero: "X", jugadas: [0, 4, 8, 2] }, ajustes: { modo: "clasico", nivel: "imbatible", empieza: "persona" } }));
+            } catch { /* sin almacenamiento */ }
+        });
+        await entrar(page, "/escritorio?abrir=juegos/gato");
+        const v = ventanaDe(page, "juegos/gato");
+        await quieta(v);
+        await v.getByRole("button", { name: /^Fila 1, columna 2: vacía/ }).click();
+        await v.getByRole("button", { name: "Minimizar" }).click();
+        await expect(v).toBeHidden();
+        await page.waitForTimeout(1200);
+        expect(await page.evaluate(() => document.querySelector("dialog:modal") === null), "ningún diálogo modal escondido tapa el escritorio").toBe(true);
+        await barra(page).getByRole("button", { name: "Inicio", exact: true }).click({ timeout: 3000 });
+        await expect(page.locator("#es-inicio")).toBeVisible();
+        await page.keyboard.press("Escape");
+        await barra(page).getByRole("button", { name: "Gato", exact: true }).click({ timeout: 3000 });
+        await expect(v).toBeVisible();
+        await expect(v.locator("dialog.pt-fin")).toBeVisible();
+        await expect(v.locator("dialog.pt-fin h1")).toHaveText("Ganó el bot");
+    });
+
+    test("en el celular el tablero cabe a lo ancho de la ventana, sin desplazarse de lado", async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+        const page = await ctx.newPage();
+        await page.addInitScript(() => { try { localStorage.setItem("escritorio:visto", "1"); localStorage.setItem("escritorio:bienvenida", "1"); sessionStorage.setItem("escritorio:dentro", "1"); } catch { /* sin almacenamiento */ } });
+        for (const juego of ["gato", "cuatro-en-linea", "ajedrez"]) {
+            await page.goto(`/escritorio?abrir=juegos/${juego}`);
+            const v = ventanaDe(page, `juegos/${juego}`);
+            await expect(v.locator(".pt-tablero")).toBeVisible();
+            const m = await v.evaluate((el) => {
+                const pt = el.querySelector<HTMLElement>(".pt")!;
+                return { ancho: pt.scrollWidth, visible: pt.clientWidth, lado: el.querySelector(".pt-tablero")!.getBoundingClientRect().width };
+            });
+            expect(m.ancho, juego).toBeLessThanOrEqual(m.visible);
+            expect(m.lado, juego).toBeGreaterThanOrEqual(280);
+        }
+        await ctx.close();
+    });
+
+    test("en un aparato táctil, Hypersomnia no se descarga en la ventana y ofrece abrirlo aparte", async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+        const page = await ctx.newPage();
+        const pedidos: string[] = [];
+        page.on("request", (r) => { if (r.url().includes("hypersomnia.io")) pedidos.push(r.url()); });
+        await page.addInitScript(() => { try { localStorage.setItem("escritorio:visto", "1"); localStorage.setItem("escritorio:bienvenida", "1"); sessionStorage.setItem("escritorio:dentro", "1"); } catch { /* sin almacenamiento */ } });
+        await page.goto("/escritorio?abrir=juegos/hypersomnia");
+        const v = ventanaDe(page, "juegos/hypersomnia");
+        await expect(v).toBeVisible();
+        await expect(v.getByText(/se juega con teclado y mouse/)).toBeVisible();
+        await expect(v.getByRole("link", { name: "Abrirlo igual en una pestaña" })).toHaveAttribute("href", "https://play.hypersomnia.io/");
+        await expect(v.locator("iframe")).toHaveCount(0);
+        await expect(v.locator(".es-cargando")).toHaveCount(0);
+        await page.waitForTimeout(500);
+        expect(pedidos).toEqual([]);
+        await ctx.close();
+    });
 });

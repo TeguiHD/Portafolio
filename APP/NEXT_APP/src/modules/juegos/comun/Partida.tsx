@@ -63,16 +63,44 @@ export function Segmentos<V extends string>({ nombre, opciones, valor, alCambiar
 
 const QUIEN: Opcion<"persona" | "bot">[] = [{ valor: "persona", nombre: "Tú" }, { valor: "bot", nombre: "El bot" }];
 
+/**
+ * Al empezar a jugar en una página, la baja hasta dejar el tablero entero a la vista (en una ventana del escritorio no:
+ * la ventana ya es el juego). Si ya se ve entero, no se mueve.
+ */
+export function mostrarJuego(desde: Element | null | undefined) {
+    const pt = desde?.closest<HTMLElement>(".pt");
+    const t = pt?.querySelector(".pt-tablero")?.getBoundingClientRect();
+    if (!pt || !t || pt.dataset.ventana !== undefined) return;
+    const arriba = parseFloat(getComputedStyle(pt).scrollMarginTop) || 0;
+    if (t.top >= arriba && t.bottom <= innerHeight) return;
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    pt.scrollIntoView({ block: "start", behavior: quieto ? "instant" : "smooth" });
+}
+
+/** Si se ve: con su ventana del escritorio minimizada (display: none), el elemento no tiene cajas. */
+const seVe = (el: Element) => el.getClientRects().length > 0;
+
 export function Partida(p: PropsPartida) {
+    const raiz = useRef<HTMLDivElement>(null);
     const dialogo = useRef<HTMLDialogElement>(null);
     const idTitulo = useId();
     const abierto = p.fin !== null;
 
+    // El final se abre como diálogo modal, pero solo a la vista: abierto dentro de una ventana minimizada dejaría todo el
+    // escritorio inerte detrás de un diálogo que no se ve. La partida ya quedó contada; el diálogo espera a que vuelva.
     useEffect(() => {
-        const d = dialogo.current;
-        if (!d) return;
-        if (abierto && !d.open) d.showModal();
-        else if (!abierto && d.open) d.close();
+        const d = dialogo.current, r = raiz.current;
+        if (!d || !r) return;
+        if (!abierto) { if (d.open) d.close(); return; }
+        if (d.open) return;
+        if (seVe(r)) { d.showModal(); return; }
+        const espera = new ResizeObserver(() => {
+            if (!seVe(r)) return;
+            espera.disconnect();
+            if (!d.open) d.showModal();
+        });
+        espera.observe(r);
+        return () => espera.disconnect();
     }, [abierto]);
 
     // Abierto desde el código, el diálogo devuelve el foco a donde estaba; si no estaba en el tablero, se lleva ahí.
@@ -82,14 +110,14 @@ export function Partida(p: PropsPartida) {
     };
 
     return (
-        <div className="pt" data-ventana={p.enVentana || undefined} data-pensando={p.pensando || undefined}>
+        <div ref={raiz} className="pt" data-ventana={p.enVentana || undefined} data-pensando={p.pensando || undefined}>
             <div className="pt-cuerpo">
                 <div className="pt-tablero">{p.tablero}</div>
                 <div className="pt-panel">
                     <p className="pt-estado">{p.estado}</p>
                     <p className="pt-anuncio" aria-live="polite" aria-atomic="true">{p.anuncio}</p>
                     <div className="pt-botones">
-                        <button type="button" className="boton lleno" onClick={p.alNueva}>Partida nueva</button>
+                        <button type="button" className="boton lleno" onClick={(e) => { p.alNueva(); mostrarJuego(e.currentTarget); }}>Partida nueva</button>
                         <button type="button" className="boton" onClick={p.alDeshacer} disabled={!p.puedeDeshacer}>Deshacer</button>
                         {p.acciones}
                     </div>

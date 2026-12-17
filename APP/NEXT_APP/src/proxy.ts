@@ -18,6 +18,7 @@ import { createHash, createHmac, timingSafeEqual } from 'crypto'
 import { getRedisClient, isRedisAvailable, CACHE_KEYS } from '@/lib/redis'
 import { parseArParams } from '@/lib/ar-launch'
 import { enmarcableEnEscritorio } from '@/lib/escritorio/enmarcable'
+import { ARCHIVO_MOTOR, ARCHIVO_WASM, RUTA_MOTOR } from '@/lib/stockfish'
 import { ORIGEN_HYPERSOMNIA } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
 import { claveLimiteProxy, esPrimerExceso, reglaLimite } from '@/lib/limite-proxy'
@@ -307,6 +308,9 @@ function generateRequestId(): string {
  * worker-src 'self'). Ver docs/superpowers/specs/2026-12-16-juegos-propios-design.md §5.5.
  */
 const CSP_MOTOR = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'"
+/** El Worker y su WebAssembly: los únicos con la caché de un año (la ruta lleva la versión y no cambian nunca). */
+const WORKER_MOTOR = RUTA_MOTOR + ARCHIVO_MOTOR
+const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
 
 function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false): string {
     // Detect if running in development/localhost
@@ -765,7 +769,7 @@ export async function proxy(request: NextRequest) {
     const modelOrigin = arModel?.glb ? new URL(arModel.glb).origin : undefined
     const incrustable = pathname.startsWith('/insertar/')
     const enmarcable = !incrustable && enmarcableEnEscritorio(pathname)
-    const csp = pathname.startsWith('/motores/stockfish-')
+    const csp = pathname === WORKER_MOTOR
         ? CSP_MOTOR
         : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable)
     const earlySecurityHeaders = {
@@ -1003,7 +1007,7 @@ export async function proxy(request: NextRequest) {
         response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
         response.headers.set('Pragma', 'no-cache')
         response.headers.set('Expires', '0')
-    } else if (pathname.startsWith('/motores/stockfish-')) {
+    } else if (ARCHIVOS_MOTOR.has(pathname)) {
         // El motor de ajedrez va en una ruta con su versión (scripts/stockfish.mjs): no cambia nunca, se guarda un año.
         response.headers.set('Cache-Control', 'public, max-age=31536000, immutable')
     } else if (/\.[a-z0-9]{2,5}$/i.test(pathname)) {

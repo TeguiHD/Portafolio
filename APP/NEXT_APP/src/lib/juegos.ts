@@ -1,5 +1,7 @@
+import { RUTA_MOTOR, VERSION_STOCKFISH } from "./stockfish";
+
 /** El motor del ajedrez, publicado junto a su licencia y su código fuente (scripts/stockfish.mjs). */
-const STOCKFISH = "/motores/stockfish-19.0.2";
+const STOCKFISH = RUTA_MOTOR.slice(0, -1);
 
 /**
  * Los juegos del sitio. Tres se hicieron aquí y corren dentro de la página, contra un bot (src/modules/juegos/<juego>/);
@@ -104,7 +106,7 @@ export const JUEGOS: Juego[] = [
                 sitio: "https://github.com/nmrugg/stockfish.js",
                 extras: [
                     { texto: "texto de la licencia", href: `${STOCKFISH}/COPYING.txt` },
-                    { texto: "código fuente de esta versión", href: `${STOCKFISH}/fuentes/stockfish.js-19.0.2.tar.gz` },
+                    { texto: "código fuente de esta versión", href: `${STOCKFISH}/fuentes/stockfish.js-${VERSION_STOCKFISH}.tar.gz` },
                 ],
             },
             { proyecto: "chess.js", licencia: "BSD-2", sitio: "https://github.com/jhlywa/chess.js" },
