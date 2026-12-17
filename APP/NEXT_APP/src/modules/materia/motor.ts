@@ -1,6 +1,5 @@
 import { FIGURAS, mosaicoDeImagen, nubeDeFigura, nubeDeTexto, nubeDeTrazo, type Mosaico, type Nube } from "./figuras";
 import { radiosAnillo } from "./anillo";
-import { destinoMarco } from "./marco";
 
 /**
  * Motor de «Materia viva»: un solo cuerpo de partículas en un lienzo fijo, que cambia de forma.
@@ -11,6 +10,10 @@ import { destinoMarco } from "./marco";
  *  - Si los cuadros se atrasan, baja la cantidad de partículas activas.
  *  - Si nada se mueve (forma quieta, sin cursor ni desplazamiento), deja de pintar hasta que algo la despierte.
  *  - Al desplazar, lo que va anclado a la página se corre con ella en el mismo cuadro (no la persigue con el resorte).
+ *
+ * «marco» es el reposo: las secciones sin forma propia. La materia se disuelve donde está (un empujón suave y se apaga) y
+ * el motor deja de simularla; vuelve a armarse en la siguiente sección que tenga algo que mostrar. Antes armaba un marco
+ * de partículas en los bordes de la pantalla, que competía con el contenido (17-12-2026).
  */
 export type Forma = "figuras" | "texto" | "imagen" | "olas" | "marco" | "anillo" | "firma";
 /** El tiempo del lugar, hecho materia: manda sobre la forma de la sección mientras está puesto. */
@@ -35,7 +38,7 @@ export interface Motor {
     destruir(): void;
 }
 
-const ALFA: Record<FormaActiva, number> = { figuras: 0.95, texto: 0.95, imagen: 1, olas: 0.4, marco: 0.3, anillo: 0.5, firma: 1, clima: 0.6 };
+const ALFA: Record<FormaActiva, number> = { figuras: 0.95, texto: 0.95, imagen: 1, olas: 0.4, marco: 0, anillo: 0.5, firma: 1, clima: 0.6 };
 /** Código numérico del clima para el bucle (sin comparar textos por partícula). 5 = noche: la única con destino fijo. */
 const MODO_CLIMA: Record<Clima, number> = { lluvia: 1, nieve: 2, sol: 3, nubes: 4, noche: 5 };
 const CON_ANCLA: Forma[] = ["figuras", "texto", "imagen", "anillo", "firma"];
@@ -67,8 +70,6 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
     let mosaico: Mosaico | null = null, fuenteMosaico: HTMLImageElement | HTMLCanvasElement | null = null, cubierto = false;
     const puntero = { x: -9999, y: -9999 };
     let color = { base: "203 213 225", acento: "94 234 212" };
-    /** Opacidad del marco: la pone el tema (--alfa-marco). Sobre fondo claro, 0,3 se veía como suciedad en los bordes. */
-    let alfaMarco = ALFA.marco;
     let familia = '"JetBrains Mono", ui-monospace, monospace';
 
     const movil = () => W < 820;
@@ -77,7 +78,6 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
         const s = getComputedStyle(document.documentElement);
         color = { base: s.getPropertyValue("--particula").trim() || color.base, acento: s.getPropertyValue("--particula-acento").trim() || color.acento };
         const f = s.getPropertyValue("--font-mono").trim(); if (f) familia = `${f}, ui-monospace, monospace`;
-        const am = parseFloat(s.getPropertyValue("--alfa-marco")); alfaMarco = Number.isFinite(am) ? am : ALFA.marco;
         manchaDe = ""; despertar();
     }
 
@@ -159,8 +159,8 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
         if (f === "imagen") { preparar("imagen"); if (!mosaico) f = "marco"; }
         else preparar(f);
         if (f === "texto" && !textoPedido) f = "olas";
-        // En pantallas chicas las formas de fondo se apagan: las olas pasaban por encima del texto y el marco ensuciaba los
-        // bordes. La materia queda solo donde es el contenido (figuras, texto, imagen, firma, anillo, clima).
+        // En pantallas chicas las olas pasaban por encima del texto: ahí esas secciones quedan en reposo. La materia queda
+        // solo donde es el contenido (figuras, texto, imagen, firma, anillo, clima).
         if (movil() && f === "olas") f = "marco";
         if (f !== forma) { forma = f; sacudirInterno(9, 26); }
         lienzo.dataset.formaActiva = forma;
@@ -201,7 +201,8 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
     }
 
     /** Destino de la partícula i en la forma actual. Escribe en `dest`. `ancla`: el destino va pegado a la página (se corre al desplazar). */
-    const dest = { x: 0, y: 0, marca: false, celda: -1, ancla: false };
+    /** `oculta`: la partícula no tiene lugar en esta forma (reposo, o sobra del mosaico): se queda donde está y se apaga. */
+    const dest = { x: 0, y: 0, marca: false, celda: -1, ancla: false, oculta: false };
     let nubeActual: Nube | null = null, mos: Mosaico | null = null, ax = 0, ay = 0, rx = 0, ry = 0;
     function alCuadro() {
         const c = forma === "clima" ? undefined : cajas[forma];
@@ -212,7 +213,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
         ({ rx, ry } = radiosAnillo(W, H));
     }
     function destino(i: number) {
-        dest.marca = false; dest.celda = -1; dest.ancla = true;
+        dest.marca = false; dest.celda = -1; dest.ancla = true; dest.oculta = false;
         const nb = nubeActual;
         if (nb && nb.n) { const k = i % nb.n, j = i >= nb.n ? (sem[i] - 0.5) * 5 : 0; dest.x = ax + nb.x[k] + j; dest.y = ay + nb.y[k] - j; dest.marca = nb.marca[k] === 1; return; }
         if (mos && i < mos.n) { dest.x = ax + mos.x[i]; dest.y = ay + mos.y[i]; dest.celda = i; return; }
@@ -223,7 +224,8 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
              dest.marca = modoClima === 3 ? i < activas * 0.32 : modoClima === 5 && i < activas * 0.07; return; } // acento en un tramo seguido: un solo cambio de color por cuadro
         if (forma === "olas") { const x = (i % 140) / 139, fila = (i / 140) | 0; dest.x = x * (W + 60) - 30; dest.y = H * 0.86 + fila * 9 + Math.sin(x * 9 + t * 0.0011 + fila * 0.55) * 16 + Math.sin(x * 23 - t * 0.0007) * 5; return; }
         if (forma === "anillo") { const ang = sem[i] * 6.2832 + t * 0.00016 * (1 + (i % 3) * 0.35), k = 1 + (i % 7) * 0.022 + Math.sin(t * 0.001 + i) * 0.006; dest.x = ax + Math.cos(ang) * rx * k; dest.y = ay + Math.sin(ang) * ry * k; return; }
-        destinoMarco(sem[i], i, W, H, dest); // marco: en los márgenes
+        // Sin lugar en esta forma (el reposo, o lo que sobra del mosaico): no vuela a ningún lado y se encoge hasta apagarse.
+        dest.x = px[i]; dest.y = py[i]; dest.ancla = false; dest.oculta = true;
     }
 
     /**
@@ -256,10 +258,10 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
         const s = syEvento, corre = s - syCuadro; syCuadro = sy = s;
         alCuadro();
         const alfaAntes = alfa;
-        const meta = forma === "marco" ? (movil() ? 0 : alfaMarco) : ALFA[forma];
+        const meta = ALFA[forma];
         alfa += (meta - alfa) * (fisica ? 0.06 : 1);
         ctx.clearRect(0, 0, W, H); fondo();
-        // Forma apagada (el marco en celular) y ya invisible: no hay partículas que simular ni pintar, solo el fondo.
+        // Reposo ya invisible: no hay partículas que simular ni pintar, solo el fondo.
         // Antes se movían y pintaban las 1.800 con opacidad 0 hasta asentarse: un cuadro largo tras otro al cargar.
         if (meta === 0 && alfa < 0.004) {
             alfa = 0;
@@ -279,15 +281,16 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
                 const k = retraso[i] > 0 ? (retraso[i]--, 0.008) : 0.055;
                 vx[i] += (dest.x - px[i]) * k; vy[i] += (dest.y - py[i]) * k;
                 const dx = px[i] - X, dy = py[i] - Y, d2 = dx * dx + dy * dy;
-                if (d2 < R2 && !(celda >= 0 && cubierto)) { const d = Math.sqrt(d2) || 1, g = 1 - d / R; vx[i] += (dx / d) * g * g * 7; vy[i] += (dy / d) * g * g * 7; if (celda < 0) { r[i] = rb[i] * (1 + g * 1.9); toca = true; } }
+                if (d2 < R2 && !dest.oculta && !(celda >= 0 && cubierto)) { const d = Math.sqrt(d2) || 1, g = 1 - d / R; vx[i] += (dx / d) * g * g * 7; vy[i] += (dy / d) * g * g * 7; if (celda < 0) { r[i] = rb[i] * (1 + g * 1.9); toca = true; } }
                 // De noche, las estrellas titilan: el radio va y viene.
-                const dr = (celda >= 0 ? mos!.medio : modoClima === 5 ? rb[i] * (0.45 + 0.95 * Math.abs(Math.sin(t * 0.0021 + sem[i] * 31))) : rb[i]) - r[i];
+                const dr = (dest.oculta ? 0 : celda >= 0 ? mos!.medio : modoClima === 5 ? rb[i] * (0.45 + 0.95 * Math.abs(Math.sin(t * 0.0021 + sem[i] * 31))) : rb[i]) - r[i];
                 r[i] += dr * (celda >= 0 ? 0.12 : 0.1);
                 vx[i] *= 0.84; vy[i] *= 0.84; px[i] += vx[i]; py[i] += vy[i];
                 const m = (vx[i] < 0 ? -vx[i] : vx[i]) + (vy[i] < 0 ? -vy[i] : vy[i]) + (dr < 0 ? -dr : dr) + retraso[i];
                 if (m > mueve) mueve = m;
-            } else { px[i] = dest.x; py[i] = dest.y; vx[i] = vy[i] = 0; r[i] = celda >= 0 ? mos!.medio : rb[i]; }
+            } else { px[i] = dest.x; py[i] = dest.y; vx[i] = vy[i] = 0; r[i] = dest.oculta ? 0 : celda >= 0 ? mos!.medio : rb[i]; }
             const rr = r[i];
+            if (dest.oculta && rr < 0.12) continue;
             if (celda >= 0) { if (cubierto) continue; ctx.fillStyle = mos!.tinta[celda]; acento = true; ctx.fillRect(px[i] - rr, py[i] - rr, rr * 2, rr * 2); continue; }
             if (toca) { tocadas[nt++] = i; continue; }
             if (dest.marca !== acento) { ctx.fillStyle = dest.marca ? ta : tb; acento = dest.marca; }

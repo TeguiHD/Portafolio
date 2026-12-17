@@ -79,7 +79,6 @@
 }
 :root[data-tema="claro"] {
   color-scheme: light;
-  --alfa-marco: .13;
   --fondo: #f5f4f0; --fondo-2: #ecebe5; --sup: #ffffff; --linea: #0b111a14; --linea-2: #0b111a2e;
   --txt: #0d131c; --mut: #556173; --acento: #0d9488; --acento-tinta: #ffffff; --cerca: #0369a1;
   --particula: 30 41 59; --particula-acento: 13 148 136;

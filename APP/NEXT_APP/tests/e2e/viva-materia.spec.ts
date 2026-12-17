@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { destinoMarco } from "../../src/modules/materia/marco";
 
 /**
  * El motor se prueba en /materia-prueba: una página de diagnóstico que solo existe fuera de
@@ -157,19 +156,51 @@ test.describe("Materia viva: motor de partículas", () => {
     });
 });
 
-/** El marco pasaba bajo las migas y, entre 861 y ~1300 px, sobre la columna del contenido (24-11-2026). */
-test.describe("Materia viva: el marco queda en los márgenes", () => {
-    test("sin navegador: ningún punto del marco entra en la columna ni en la fila de las migas", () => {
-        for (const W of [900, 1100, 1280, 1440, 1920]) {
-            const H = 900, margen = (W - Math.min(1180, W - 48)) / 2;
-            for (let i = 0; i < 4000; i++) {
-                const { x, y } = destinoMarco((i * 0.6180339887) % 1, i, W, H);
-                if (y >= 64 && y <= H - 90) expect(x <= margen - 6 || x >= W - margen + 6, `W=${W} i=${i} x=${x.toFixed(1)} y=${y.toFixed(1)}`).toBe(true);
-                expect(x >= 0 && x <= W && y >= 0 && y <= H, `W=${W} i=${i}: fuera de la pantalla`).toBe(true);
-            }
+/**
+ * Píxeles del lienzo con partículas a la vista (alfa > 40 de 255), sin contar la caja de `fuera` y 40 px a su alrededor.
+ * El polvo lejano del fondo suma menos de ~1 000; un marco de partículas, decenas de miles.
+ */
+function pixelesVisibles(page: Page, fuera: string | null = null) {
+    return page.evaluate((sel) => {
+        const c = document.querySelector<HTMLCanvasElement>("canvas#materia")!;
+        const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data;
+        const lc = c.getBoundingClientRect(), k = c.width / lc.width;
+        const b = sel ? document.querySelector(sel)!.getBoundingClientRect() : null;
+        let n = 0;
+        for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+            if (d[(y * c.width + x) * 4 + 3] <= 40) continue;
+            const cx = lc.left + x / k, cy = lc.top + y / k;
+            if (b && cx > b.left - 40 && cx < b.right + 40 && cy > b.top - 40 && cy < b.bottom + 40) continue;
+            n++;
         }
+        return n;
+    }, fuera);
+}
+
+/** El marco de partículas en los bordes no gustó (17-12-2026): las secciones sin forma propia quedan en reposo, limpias. */
+test.describe("Materia viva: reposo sin marco", () => {
+    test.use({ viewport: { width: 1440, height: 900 } });
+
+    test("en una sección de reposo las partículas se disuelven: no queda un marco en los bordes", async ({ page }) => {
+        await page.goto(REAL);
+        await expect(lienzo(page)).toHaveAttribute("data-forma-activa", "figuras", { timeout: 15_000 });
+        await alCentro(page, "rincones");
+        await expect(lienzo(page)).toHaveAttribute("data-forma-activa", "marco");
+        await page.waitForTimeout(2500);
+        expect(await pixelesVisibles(page)).toBeLessThan(2500);
     });
 
+    test("en la sección de la imagen, las partículas que sobran del mosaico no se van a los bordes", async ({ page }) => {
+        await page.goto(REAL);
+        await expect(lienzo(page)).toHaveAttribute("data-forma-activa", "figuras", { timeout: 15_000 });
+        await alCentro(page, "proyectos");
+        await expect(lienzo(page)).toHaveAttribute("data-forma-activa", "imagen", { timeout: 10_000 });
+        await page.waitForTimeout(2500);
+        expect(await pixelesVisibles(page, "#ancla-imagen")).toBeLessThan(2500);
+    });
+});
+
+test.describe("Materia viva: migas a la misma altura", () => {
     for (const ancho of [1440, 1100]) {
         test(`en ${ancho} px, las migas del catálogo van a la misma altura que en Servicios`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: 900 });
