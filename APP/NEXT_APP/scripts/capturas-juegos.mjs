@@ -27,6 +27,24 @@ const POSICIONES = {
         clave: "juegos:cuatro-en-linea:partida",
         valor: { v: 1, partida: { nivel: "medio", empieza: 0, jugadas: [3, 3, 2, 4, 4, 2, 5, 3] }, ajustes: { nivel: "medio", empieza: "persona" } },
     },
+    // Una italiana tranquila; con la partida a medias el motor arranca solo, y la captura muestra la flecha de la pista.
+    ajedrez: {
+        // El panel con la lista de jugadas es más alto que el tablero: a 1280 px el área no cabe en 16:9.
+        ventana: { width: 1600, height: 1000 },
+        clave: "juegos:ajedrez:partida",
+        valor: {
+            v: 1,
+            partida: { nivel: "aficionado", color: "w", jugadas: ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4", "f8c5", "c2c3", "g8f6", "d2d3", "d7d6", "e1g1", "e8g8", "b1d2", "a7a6"] },
+            ajustes: { nivel: "aficionado", empieza: "persona" },
+        },
+        antes: async (pagina) => {
+            await pagina.locator(".pt-estado", { hasText: "Te toca" }).waitFor({ timeout: 20_000 });
+            await pagina.getByRole("button", { name: "Pista" }).click();
+            await pagina.locator(".aj-flecha").waitFor({ timeout: 5000 });
+            await pagina.mouse.move(0, 0);
+            await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
+        },
+    },
 };
 
 const slugs = process.argv.slice(2);
@@ -38,13 +56,14 @@ if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {
 const navegador = await chromium.launch();
 try {
     for (const slug of slugs) {
-        const { clave, valor } = POSICIONES[slug];
-        const pagina = await navegador.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
+        const { clave, valor, antes, ventana } = POSICIONES[slug];
+        const pagina = await navegador.newPage({ viewport: ventana ?? { width: 1280, height: 900 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
         await pagina.addInitScript(([k, v]) => localStorage.setItem(k, v), [clave, JSON.stringify(valor)]);
         await pagina.goto(`${BASE}/juegos/${slug}`, { waitUntil: "networkidle" });
         // Sin las luces ni las partículas del fondo: la tarjeta muestra el juego.
         await pagina.addStyleTag({ content: ".frente, canvas { display: none !important; } .jg-cab > .ancho { visibility: hidden; }" });
         await pagina.locator(".pt").waitFor();
+        await antes?.(pagina);
         await pagina.waitForTimeout(400);
         // El área del juego, agrandada hasta 16:9 con el fondo de la página alrededor (sin recortar el tablero ni el panel).
         const caja = await pagina.locator(".jg-escena").boundingBox();

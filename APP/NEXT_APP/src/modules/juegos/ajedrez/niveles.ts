@@ -23,7 +23,8 @@ export interface AjusteNivel {
 }
 
 export const NIVELES_AJEDREZ: Record<NivelAjedrez, AjusteNivel> = {
-    principiante: { multipv: 8, descuido: 0.4, movetimeMs: 300 },
+    // Dieciséis candidatas: entre las ocho mejores casi todas son sanas y el nivel quedaba fuerte para quien empieza.
+    principiante: { multipv: 16, descuido: 0.5, movetimeMs: 300 },
     aficionado: { multipv: 5, descuido: 0.12, movetimeMs: 450 },
     club: { elo: 1500, movetimeMs: 600 },
     experto: { elo: 2000, movetimeMs: 900 },
@@ -31,7 +32,7 @@ export const NIVELES_AJEDREZ: Record<NivelAjedrez, AjusteNivel> = {
 };
 
 /** Cuánto pesa la diferencia de puntaje al elegir entre candidatas: más alto, más parejo el azar. */
-const TEMPERATURA: Partial<Record<NivelAjedrez, number>> = { principiante: 140, aficionado: 55 };
+const TEMPERATURA: Partial<Record<NivelAjedrez, number>> = { principiante: 220, aficionado: 55 };
 
 /**
  * Elige una jugada entre las candidatas del motor ({ jugada en UCI, puntaje en centipeones desde quien mueve }).

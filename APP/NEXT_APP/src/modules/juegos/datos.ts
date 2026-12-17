@@ -3,7 +3,7 @@ import type { JsonLdObject } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 
 /** Ancho y alto de cada captura en public/juegos (la grande; las de 640 y 960 px tienen la misma proporción). */
-export const CAPTURA: Partial<Record<SlugJuego, [number, number]>> = { gato: [1280, 720], "cuatro-en-linea": [1280, 720], hypersomnia: [1280, 720] };
+export const CAPTURA: Partial<Record<SlugJuego, [number, number]>> = { gato: [1280, 720], "cuatro-en-linea": [1280, 720], ajedrez: [1280, 720], hypersomnia: [1280, 720] };
 
 /** Los datos estructurados de un juego: gratis y en el navegador. Autor: el dueño del sitio, o el proyecto que lo hace. */
 export function videoGameSchema(j: Juego): JsonLdObject {
