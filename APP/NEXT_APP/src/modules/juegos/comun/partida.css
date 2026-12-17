@@ -1,19 +1,20 @@
 /* Armazón de una partida (prefijo pt-). El tablero se mide por el lado menor disponible y nunca baja de 280 px; el panel
    va a la derecha en contenedores anchos y debajo en los angostos (container queries: igual en la página y en una ventana
    del modo escritorio). Colores por las variables del sitio. */
-.pt { container: partida / inline-size; --lado-max: 100svh - 300px; --bot: #f4a261; }
+/* --relleno: lo que el cuerpo quita a lo ancho (en una ventana, 16 px por lado), para que el tablero nunca desborde. */
+.pt { container: partida / inline-size; --lado-max: 100svh - 300px; --relleno: 0px; --bot: #f4a261; scroll-margin-top: 80px; }
 /* Quien juega va en el acento del sitio; el bot, en un tono cálido con contraste suficiente en ambos temas. */
 :root[data-tema="claro"] .pt { --bot: #c2410c; }
 /* En una ventana del escritorio manda el alto de la ventana, no el de la pantalla; si no cabe, la ventana se desplaza. */
-.pt[data-ventana] { container-type: size; flex: 1; min-height: 0; height: 100%; overflow: auto; --lado-max: 100cqb - 32px; }
+.pt[data-ventana] { container-type: size; flex: 1; min-height: 0; height: 100%; overflow: auto; --lado-max: 100cqb - 32px; --relleno: 32px; }
 
-.pt-cuerpo { --lado: clamp(280px, min(100cqi, var(--lado-max)), 720px); display: grid; gap: 22px; justify-items: center; padding: 4px 0 8px; }
+.pt-cuerpo { --lado: clamp(280px, min(100cqi - var(--relleno), var(--lado-max)), 720px); display: grid; gap: 22px; justify-items: center; padding: 4px 0 8px; }
 .pt-tablero { width: var(--lado); }
 .pt-panel { width: min(100%, var(--lado)); display: grid; gap: 16px; align-content: start; }
 
 @container partida (min-width: 760px) {
     .pt-cuerpo {
-        --lado: clamp(280px, min(100cqi - 400px, var(--lado-max)), 760px);
+        --lado: clamp(280px, min(100cqi - 400px - var(--relleno), var(--lado-max)), 760px);
         grid-template-columns: auto minmax(270px, 340px); justify-content: center; align-items: start; gap: clamp(24px, 3cqi, 48px);
     }
     .pt-panel { width: auto; }

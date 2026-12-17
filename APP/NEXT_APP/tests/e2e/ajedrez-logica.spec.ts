@@ -156,4 +156,18 @@ test.describe("ajedrez: el motor en su Worker", () => {
         const mudo = crearMotor(RUTA_MOTOR, { fabrica: (url) => new StockfishFalso(url, () => [], true), esperaMs: 200 });
         await expect(mudo.listo).rejects.toThrow(/tiempo/);
     });
+
+    test("si una búsqueda vence, el motor queda fuera: su respuesta tardía no se toma como la del pedido siguiente", async () => {
+        let falso!: StockfishFalso;
+        let n = 0;
+        // La primera búsqueda no contesta a tiempo; la segunda contestaría d7d5.
+        const motor = crearMotor(RUTA_MOTOR, { fabrica: (url) => (falso = new StockfishFalso(url, () => (++n === 1 ? [] : ["bestmove d7d5"]))), esperaMs: 100 });
+        await motor.listo;
+        await expect(motor.jugada(FEN, "club")).rejects.toThrow(/tiempo/);
+        const segunda = motor.jugada(FEN, "club");
+        await new Promise((r) => setTimeout(r, 0));
+        falso.emitir("message", "bestmove e7e5"); // lo que por fin contesta la búsqueda vencida
+        expect(await segunda.then((uci) => `jugó ${uci}`, () => "rechazada")).toBe("rechazada");
+        expect(falso.terminado).toBe(true);
+    });
 });

@@ -3,7 +3,8 @@ import type { SlugJuego } from "@/lib/juegos";
 /**
  * El marcador y la partida en curso de cada juego propio, en el navegador. Sin DOM: el almacenamiento se inyecta (en la
  * página, almacenSeguro(); en las pruebas, un Map). Si el navegador no deja guardar (Safari privado, cookies
- * bloqueadas, espacio lleno), se juega igual: solo no queda guardado.
+ * bloqueadas, espacio lleno), se juega igual: lo que no se pudo guardar queda en memoria mientras dure la visita, así el
+ * marcador sigue contando, y se pierde al cerrar la pestaña.
  *
  * Claves: juegos:<slug>:marcador → { v: 1, cuentas: { [clave]: Cuenta } }, y juegos:<slug>:partida → el estado del juego.
  * La clave de una cuenta es el nivel, o modo:nivel en el Gato.
@@ -16,22 +17,34 @@ const VACIA: Cuenta = { ganadas: 0, perdidas: 0, empates: 0 };
 const CAMPO: Record<Resultado, keyof Cuenta> = { ganada: "ganadas", perdida: "perdidas", empate: "empates" };
 const claveDe = (juego: SlugJuego, que: "marcador" | "partida") => `juegos:${juego}:${que}`;
 
-/** localStorage si el navegador lo deja usar; null si no. Cada lectura y escritura queda protegida. */
-export function almacenSeguro(): Almacen | null {
+/**
+ * localStorage si el navegador deja leerlo; null si no. Con el espacio lleno se puede leer aunque no escribir: así vuelve
+ * lo guardado antes. Cada lectura y escritura queda protegida.
+ */
+export function almacenSeguro(obtener: () => Storage = () => window.localStorage): Almacen | null {
     try {
-        const s = window.localStorage;
-        s.setItem("juegos:prueba", "1");
-        s.removeItem("juegos:prueba");
+        const s = obtener();
+        s.getItem("juegos:prueba");
         return s;
     } catch {
         return null;
     }
 }
 
+// Lo que no se pudo guardar, por almacén (sin almacén, uno solo para la visita). Manda sobre lo guardado: es más nuevo.
+const SIN_ALMACEN = {};
+const memorias = new WeakMap<object, Map<string, string>>();
+function memoria(a: Almacen | null): Map<string, string> {
+    const k = a ?? SIN_ALMACEN;
+    let m = memorias.get(k);
+    if (!m) memorias.set(k, (m = new Map()));
+    return m;
+}
+
 function leer(a: Almacen | null, k: string): unknown {
-    if (!a) return null;
+    let texto = memoria(a).get(k) ?? null;
     try {
-        const texto = a.getItem(k);
+        if (texto === null && a) texto = a.getItem(k);
         return texto === null ? null : JSON.parse(texto);
     } catch {
         return null;
@@ -39,12 +52,17 @@ function leer(a: Almacen | null, k: string): unknown {
 }
 
 function escribir(a: Almacen | null, k: string, valor: unknown): void {
-    if (!a) return;
-    try {
-        a.setItem(k, JSON.stringify(valor));
-    } catch {
-        // Lleno o bloqueado: la partida sigue, sin guardar.
+    const texto = JSON.stringify(valor);
+    if (a) {
+        try {
+            a.setItem(k, texto);
+            memoria(a).delete(k);
+            return;
+        } catch {
+            // Lleno o bloqueado: queda en memoria y la partida sigue.
+        }
     }
+    memoria(a).set(k, texto);
 }
 
 const esConteo = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0;

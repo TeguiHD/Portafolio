@@ -78,6 +78,16 @@ test.describe('Security headers and edge protections', () => {
         }
     });
 
+    test('la CSP del motor y su caché de un año no alcanzan a la licencia, las fuentes ni a rutas que no existen', async ({ request }) => {
+        for (const ruta of ['/motores/stockfish-19.0.2/COPYING.txt', '/motores/stockfish-19.0.2/no-existe.js', '/motores/stockfish-99.0.0/stockfish-19-lite-single.js']) {
+            const r = await request.get(ruta);
+            expect(r.headers()['content-security-policy'] ?? '', ruta).not.toContain('wasm-unsafe-eval');
+            expect(r.headers()['cache-control'] ?? '', ruta).not.toContain('immutable');
+        }
+        const wasm = await request.get('/motores/stockfish-19.0.2/stockfish-19-lite-single.wasm');
+        expect(wasm.headers()['content-security-policy'] ?? '').not.toContain('wasm-unsafe-eval');
+    });
+
     test('Stockfish se publica con su licencia y el código fuente de esa versión', async ({ request }) => {
         const licencia = await request.get('/motores/stockfish-19.0.2/COPYING.txt');
         expect(licencia.ok()).toBeTruthy();

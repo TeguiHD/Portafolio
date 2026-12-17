@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen } from "../../src/modules/juegos/comun/marcador";
+import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen } from "../../src/modules/juegos/comun/marcador";
 import { pedirJugada, type CanalBot } from "../../src/modules/juegos/comun/bot";
 
 /** Un localStorage de mentira sobre un Map; dos «pestañas» pueden compartir el mismo Map. */
@@ -73,14 +73,29 @@ test.describe("marcador", () => {
         expect(despues.ganadas).toBe(2);
     });
 
-    test("un almacenamiento que falla no rompe nada: se juega igual, sin guardar", () => {
-        const roto: Almacen = { getItem: () => { throw new Error("bloqueado"); }, setItem: () => { throw new Error("lleno"); } };
+    test("sin almacenamiento se juega igual y el marcador cuenta las partidas de esta visita", () => {
+        const roto: Almacen = { getItem: () => { throw new Error("bloqueado"); }, setItem: () => { throw new Error("bloqueado"); } };
         expect(() => sumarResultado(roto, "gato", "clasico:facil", "ganada")).not.toThrow();
-        expect(sumarResultado(roto, "gato", "clasico:facil", "ganada")).toEqual({ ganadas: 1, perdidas: 0, empates: 0 });
+        sumarResultado(roto, "gato", "clasico:facil", "perdida");
+        expect(sumarResultado(roto, "gato", "clasico:facil", "perdida")).toEqual({ ganadas: 1, perdidas: 2, empates: 0 });
+        expect(leerMarcador(roto, "gato", "clasico:facil")).toEqual({ ganadas: 1, perdidas: 2, empates: 0 });
         expect(() => guardarEstado(roto, "gato", { a: 1 })).not.toThrow();
-        expect(leerEstado(roto, "gato", (x): x is { a: number } => true)).toBeNull();
-        expect(sumarResultado(null, "gato", "clasico:facil", "empate")).toEqual({ ganadas: 0, perdidas: 0, empates: 1 });
-        expect(leerMarcador(null, "gato", "clasico:facil")).toEqual({ ganadas: 0, perdidas: 0, empates: 0 });
+        expect(leerEstado(roto, "gato", (x): x is { a: number } => true)).toEqual({ a: 1 });
+        // Sin localStorage del todo (almacenSeguro dio null), lo mismo.
+        sumarResultado(null, "cuatro-en-linea", "medio", "empate");
+        expect(sumarResultado(null, "cuatro-en-linea", "medio", "empate")).toEqual({ ganadas: 0, perdidas: 0, empates: 2 });
+        expect(leerMarcador(null, "cuatro-en-linea", "medio")).toEqual({ ganadas: 0, perdidas: 0, empates: 2 });
+    });
+
+    test("con el espacio lleno se lee el marcador de antes y se le suman las partidas nuevas", () => {
+        const mapa = new Map([["juegos:ajedrez:marcador", JSON.stringify({ v: 1, cuentas: { club: { ganadas: 3, perdidas: 1, empates: 0 } } })]]);
+        const lleno = { getItem: (k: string) => mapa.get(k) ?? null, setItem: () => { throw new DOMException("lleno", "QuotaExceededError"); }, removeItem: () => {} };
+        const a = almacenSeguro(() => lleno as unknown as Storage);
+        expect(a).not.toBeNull();
+        expect(leerMarcador(a, "ajedrez", "club").ganadas).toBe(3);
+        sumarResultado(a, "ajedrez", "club", "ganada");
+        expect(leerMarcador(a, "ajedrez", "club")).toEqual({ ganadas: 4, perdidas: 1, empates: 0 });
+        expect(almacenSeguro(() => { throw new DOMException("cookies bloqueadas", "SecurityError"); })).toBeNull();
     });
 
     test("la partida guardada vuelve tal cual, y se descarta si está rota o tiene otra forma", () => {

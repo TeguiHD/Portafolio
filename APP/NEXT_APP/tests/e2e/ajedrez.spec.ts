@@ -121,6 +121,43 @@ test.describe("ajedrez", () => {
         await expect(page.locator(".pt-anuncio")).toHaveText(/jaque/i);
     });
 
+    test("a1 y h8 son casillas oscuras, h1 y a8 claras, también con el tablero girado", async ({ page }) => {
+        await page.goto("/juegos/ajedrez");
+        const fondo = (c: string) => casilla(page, c).evaluate((el) => getComputedStyle(el).backgroundColor);
+        const OSCURA = "rgb(142, 154, 173)", CLARA = "rgb(227, 231, 238)";
+        for (let vuelta = 0; vuelta < 2; vuelta++) {
+            expect(await fondo("a1")).toBe(OSCURA);
+            expect(await fondo("h8")).toBe(OSCURA);
+            expect(await fondo("h1")).toBe(CLARA);
+            expect(await fondo("a8")).toBe(CLARA);
+            expect(await fondo("d1"), "la dama blanca empieza en su color").toBe(CLARA);
+            await page.getByRole("button", { name: "Girar" }).click();
+        }
+    });
+
+    test("el foco del teclado se ve en casillas claras y oscuras (contraste de 3:1 o más), en ambos temas", async ({ page }) => {
+        for (const tema of ["oscuro", "claro"]) {
+            await page.goto("/juegos/ajedrez");
+            await page.evaluate((t) => { localStorage.setItem("tema", t); document.documentElement.dataset.tema = t; }, tema);
+            await empezar(page);
+            for (const tecla of ["ArrowRight", "ArrowRight"]) {
+                await page.keyboard.press(tecla);
+                const m = await page.evaluate(() => {
+                    const el = document.activeElement as HTMLElement;
+                    const cs = getComputedStyle(el);
+                    const lum = (c: string) => {
+                        const [r, g, b] = (c.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+                        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    };
+                    const [x, y] = [lum(cs.outlineColor), lum(cs.backgroundColor)].sort((a, b) => b - a);
+                    return { casilla: el.getAttribute("aria-label"), visible: el.matches(":focus-visible") && cs.outlineStyle !== "none", contraste: (x + 0.05) / (y + 0.05) };
+                });
+                expect(m.visible, `${tema} ${m.casilla}`).toBe(true);
+                expect(m.contraste, `${tema} ${m.casilla}`).toBeGreaterThanOrEqual(3);
+            }
+        }
+    });
+
     test("girar el tablero invierte las coordenadas", async ({ page }) => {
         await page.goto("/juegos/ajedrez");
         const primera = () => tablero(page).getByRole("button").first().getAttribute("aria-label");

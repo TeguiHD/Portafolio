@@ -2,7 +2,7 @@
 
 import { Chess, type Color, type Move, type Piece, type PieceSymbol, type Square } from "chess.js";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as EventoPuntero } from "react";
-import { Partida, type Opcion } from "../comun/Partida";
+import { mostrarJuego, Partida, type Opcion } from "../comun/Partida";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta, type Resultado } from "../comun/marcador";
 import { moverEnRejilla } from "../comun/rejilla";
 import type { PropsEscena } from "../registro";
@@ -176,6 +176,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     };
 
     const arrancar = (enfocar: boolean) => {
+        if (enfocar) mostrarJuego(refTablero.current);
         motor.current?.cerrar();
         const m = crearMotor(RUTA_MOTOR);
         motor.current = m;
@@ -481,7 +482,8 @@ export function Ajedrez({ enVentana }: PropsEscena) {
                         {Array.from({ length: 8 }, (_, k) => {
                             const sq = casillaEn(f * 8 + k, abajo);
                             const p = piezas.get(sq);
-                            const claro = (ARCHIVOS.indexOf(sq[0]) + Number(sq[1])) % 2 === 0 ? undefined : "";
+                            // a1 es oscura (columna 0 + fila 1, impar) y h1 clara: «la dama en su color».
+                            const claro = (ARCHIVOS.indexOf(sq[0]) + Number(sq[1])) % 2 === 0 ? "" : undefined;
                             const destino = destinos.has(sq);
                             const jaque = sq === reyEnJaque;
                             const nombre = `${sq}, ${p ? conColor(p) : "vacía"}${destino ? ", destino posible" : ""}${sq === eleccion ? ", elegida" : ""}${jaque ? ", en jaque" : ""}`;

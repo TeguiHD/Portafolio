@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as PE, type ReactNode } from "react";
 import { ArrowLeft, Copy, ExternalLink, Info, LayoutGrid, Minus, Square, X } from "lucide-react";
 import { PERMISOS_HYPERSOMNIA, SANDBOX_HYPERSOMNIA } from "@/lib/juegos";
+import { useSoloTactil } from "../juegos/tactil";
 import { anclarPanel } from "./anclaje";
 import { contener, DISENOS, MIN_ALTO, MIN_ANCHO, NOMBRE_ZONA, zonaEncaje, type Rect, type Zona } from "./geometria";
 import { IconoDe } from "./iconos/Icono";
@@ -35,6 +36,8 @@ export function Ventana({ v, activa, celular, acciones, children }: { v: Ventana
     const [cargada, setCargada] = useState(false);
     const { app } = v;
     const enMarco = app.tipo !== "vista" && Boolean(app.ruta);
+    // Un juego de otro origen pide teclado y mouse: en un aparato solo táctil no se descarga (Hypersomnia pesa ~32 MB).
+    const juegoSinTeclado = useSoloTactil() && app.tipo === "juego";
     const acoplada = v.zona !== null;
 
     const poner = (r: Rect) => {
@@ -260,7 +263,14 @@ export function Ventana({ v, activa, celular, acciones, children }: { v: Ventana
                 )}
             </header>
             <div className="es-cuerpo">
-                {enMarco ? (
+                {enMarco && juegoSinTeclado ? (
+                    <div className="es-fallo">
+                        <IconoDe icono={app.icono} tam={48} />
+                        <b>{app.titulo} se juega con teclado y mouse.</b>
+                        <span>En este aparato no se carga aquí.</span>
+                        <a href={app.ruta} target="_blank" rel="noopener">Abrirlo igual en una pestaña</a>
+                    </div>
+                ) : enMarco ? (
                     <>
                         {!cargada && <span className="es-cargando" aria-hidden="true" />}
                         {app.tipo === "juego"

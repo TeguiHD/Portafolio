@@ -188,3 +188,30 @@ test.describe("Hypersomnia antes de que cargue el JavaScript", () => {
         expect(pedidas).toEqual([]);
     });
 });
+
+test.describe("al empezar a jugar, la página deja el tablero entero a la vista", () => {
+    test.use({ viewport: { width: 390, height: 700 }, contextOptions: { reducedMotion: "reduce" }, serviceWorkers: "block" });
+    const tableroALaVista = (page: Page) => page.locator(".pt-tablero").evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= innerHeight;
+    });
+
+    test("Gato: «Partida nueva» con el tablero fuera de la vista lo trae entero", async ({ page }) => {
+        await page.route("**/api/analytics**", (r) => r.fulfill({ status: 204 }));
+        await page.goto("/juegos/gato");
+        const nueva = page.getByRole("button", { name: "Partida nueva" });
+        await nueva.evaluate((el) => el.scrollIntoView({ block: "start", behavior: "instant" }));
+        expect(await tableroALaVista(page)).toBe(false);
+        await nueva.click();
+        await expect.poll(() => tableroALaVista(page)).toBe(true);
+    });
+
+    test("Ajedrez: «Empezar» con el tablero cortado arriba lo trae entero", async ({ page }) => {
+        await page.route("**/api/analytics**", (r) => r.fulfill({ status: 204 }));
+        await page.goto("/juegos/ajedrez");
+        await page.locator(".pt-tablero").evaluate((el) => scrollBy({ top: el.getBoundingClientRect().top + 60, behavior: "instant" }));
+        expect(await tableroALaVista(page)).toBe(false);
+        await page.getByRole("button", { name: /^Empezar/ }).click();
+        await expect.poll(() => tableroALaVista(page)).toBe(true);
+    });
+});
