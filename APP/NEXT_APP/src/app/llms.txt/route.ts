@@ -72,7 +72,7 @@ ${tools}
 
 ## Juegos
 
-- [Juegos](${SITE_URL}/juegos): juegos gratis en el navegador, sin cuenta ni instalar nada.
+- [Juegos](${SITE_URL}/juegos): Gato, Cuatro en línea y Ajedrez, hechos aquí contra un bot, e Hypersomnia, un juego libre de disparos en línea. Gratis en el navegador, sin cuenta ni instalar nada.
 ${JUEGOS.map((j) => `- [${j.nombre}](${SITE_URL}/juegos/${j.slug}): ${j.resumen} ${j.detalle}.`).join("\n")}
 
 ## Otras páginas
