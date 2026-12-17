@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 import type { SlugJuego } from "@/lib/juegos";
 
@@ -10,4 +11,6 @@ export interface PropsEscena { enVentana?: boolean }
  * Los juegos hechos aquí, cada uno cargado con next/dynamic: la página de un juego solo baja el código de ese juego, y
  * la portada o /juegos no bajan ninguno.
  */
-export const ESCENAS: Partial<Record<SlugJuego, ComponentType<PropsEscena>>> = {};
+export const ESCENAS: Partial<Record<SlugJuego, ComponentType<PropsEscena>>> = {
+    gato: dynamic(() => import("./gato/Gato").then((m) => m.Gato)),
+};

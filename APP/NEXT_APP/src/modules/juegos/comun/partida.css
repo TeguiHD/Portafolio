@@ -1,17 +1,21 @@
 /* Armazón de una partida (prefijo pt-). El tablero se mide por el lado menor disponible y nunca baja de 280 px; el panel
    va a la derecha en contenedores anchos y debajo en los angostos (container queries: igual en la página y en una ventana
    del modo escritorio). Colores por las variables del sitio. */
-.pt { container: partida / inline-size; --lado-max: 100svh - 220px; }
+.pt { container: partida / inline-size; --lado-max: 100svh - 300px; --bot: #f4a261; }
+/* Quien juega va en el acento del sitio; el bot, en un tono cálido con contraste suficiente en ambos temas. */
+:root[data-tema="claro"] .pt { --bot: #c2410c; }
 /* En una ventana del escritorio manda el alto de la ventana, no el de la pantalla; si no cabe, la ventana se desplaza. */
 .pt[data-ventana] { container-type: size; height: 100%; overflow: auto; --lado-max: 100cqb - 32px; }
 
-.pt-cuerpo { display: grid; gap: 22px; justify-items: center; padding: 4px 0 8px; }
-.pt-tablero { --lado: clamp(280px, min(100cqi, var(--lado-max)), 720px); width: var(--lado); }
+.pt-cuerpo { --lado: clamp(280px, min(100cqi, var(--lado-max)), 720px); display: grid; gap: 22px; justify-items: center; padding: 4px 0 8px; }
+.pt-tablero { width: var(--lado); }
 .pt-panel { width: min(100%, var(--lado)); display: grid; gap: 16px; align-content: start; }
 
 @container partida (min-width: 760px) {
-    .pt-cuerpo { grid-template-columns: auto minmax(270px, 340px); justify-content: center; align-items: start; gap: clamp(24px, 3cqi, 48px); }
-    .pt-tablero { --lado: clamp(280px, min(100cqi - 400px, var(--lado-max)), 760px); }
+    .pt-cuerpo {
+        --lado: clamp(280px, min(100cqi - 400px, var(--lado-max)), 760px);
+        grid-template-columns: auto minmax(270px, 340px); justify-content: center; align-items: start; gap: clamp(24px, 3cqi, 48px);
+    }
     .pt-panel { width: auto; }
 }
 .pt[data-ventana] .pt-cuerpo { padding: 16px; }
@@ -43,8 +47,8 @@
 .pt-segmentos label:hover input:not(:checked) + span { color: var(--txt); }
 .pt-nota { margin: 0; color: var(--mut); font-size: 14px; line-height: 1.45; }
 
-/* Fin de partida: diálogo nativo y modal. */
-.pt-fin { width: min(92vw, 420px); padding: 28px 28px 24px; border-radius: 20px; border: 1px solid var(--linea-2); background: var(--sup); color: var(--txt); box-shadow: 0 40px 120px -40px #000; }
+/* Fin de partida: diálogo nativo y modal. El margen automático lo centra (el reinicio global del sitio lo quita). */
+.pt-fin { margin: auto; width: min(92vw, 420px); padding: 28px 28px 24px; border-radius: 20px; border: 1px solid var(--linea-2); background: var(--sup); color: var(--txt); box-shadow: 0 40px 120px -40px #000; }
 .pt-fin:modal { overscroll-behavior: contain; }
 .pt-fin::backdrop { background: color-mix(in srgb, #000 45%, transparent); overflow: hidden; overscroll-behavior: contain; }
 .pt-fin h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }

@@ -1,0 +1,48 @@
+/* El tablero del Gato (prefijo gt-): una grilla de 3 × 3 botones sobre cuatro trazos finos. La X de quien juega va en el
+   acento; la O del bot, en el tono cálido (--bot, en partida.css). Las fichas se dibujan con un trazo animado y la línea
+   ganadora se traza encima; con movimiento reducido, todo aparece de una vez. */
+.gt { position: relative; display: grid; grid-template-rows: repeat(3, 1fr); width: 100%; aspect-ratio: 1; }
+.gt-fila { display: grid; grid-template-columns: repeat(3, 1fr); }
+.gt-celda { display: grid; min-width: 0; }
+
+.gt-rejilla, .gt-ganadora { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.gt-rejilla path { fill: none; stroke: color-mix(in srgb, var(--txt) 20%, transparent); stroke-width: 2.5; stroke-linecap: round; }
+
+.gt-casilla {
+    position: relative; display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0;
+    border-radius: 18px; background: transparent; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.gt-casilla[aria-disabled="true"] { cursor: default; }
+.gt[data-turno="bot"] .gt-casilla { cursor: progress; }
+.gt-casilla:focus-visible { outline: 3px solid var(--acento); outline-offset: -8px; }
+.gt-casilla svg { width: 74%; height: 74%; overflow: visible; transition: opacity .3s, scale .3s; }
+
+.gt-casilla path, .gt-casilla circle, .gt-ganadora line {
+    fill: none; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0;
+}
+.gt-casilla [data-ficha="persona"] { stroke: var(--acento); }
+.gt-casilla [data-ficha="bot"] { stroke: var(--bot); }
+.gt-casilla circle { rotate: -90deg; transform-origin: 50% 50%; }
+.gt-casilla > svg path, .gt-casilla > svg circle { animation: gt-trazo .32s cubic-bezier(.3, .7, .2, 1) both; }
+.gt-casilla > svg path { animation-duration: .4s; }
+@keyframes gt-trazo { from { stroke-dashoffset: 1; } }
+
+/* En «Infinito», la ficha que se va con la próxima jugada de su dueño. */
+.gt-casilla[data-sale] svg { opacity: .36; scale: .9; }
+
+/* Una X tenue donde apunta el mouse, si es tu turno. */
+.gt-fantasma { display: contents; }
+.gt-fantasma svg { opacity: 0; transition: opacity .15s; }
+.gt-fantasma path { animation: none; }
+@media (hover: hover) {
+    .gt[data-turno="persona"] .gt-casilla:not([aria-disabled="true"]):hover .gt-fantasma svg { opacity: .22; }
+}
+
+.gt-ganadora line { stroke-width: 7; animation: gt-trazo .45s .1s cubic-bezier(.3, .7, .2, 1) both; }
+.gt-ganadora[data-de="persona"] line { stroke: var(--acento); }
+.gt-ganadora[data-de="bot"] line { stroke: var(--bot); }
+
+@media (prefers-reduced-motion: reduce) {
+    .gt-casilla > svg path, .gt-casilla > svg circle, .gt-ganadora line { animation: none; }
+    .gt-casilla svg, .gt-fantasma svg { transition: none; }
+}

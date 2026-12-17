@@ -40,6 +40,23 @@ export interface Juego {
 
 export const JUEGOS: Juego[] = [
     {
+        slug: "gato",
+        nombre: "Gato",
+        resumen: "Tres en línea contra un bot, en el clásico o en «Infinito», donde cada uno tiene solo tres fichas.",
+        descripcion: "El gato de siempre contra un bot con tres niveles: fácil, medio e imbatible, que en el clásico no pierde nunca. "
+            + "En «Infinito» cada uno tiene como máximo tres fichas: al poner la cuarta desaparece la más antigua, que se ve "
+            + "atenuada desde antes para que puedas planear. Si la misma posición se repite tres veces, es empate.",
+        tipo: "propio",
+        detalle: "Contra un bot, tres niveles",
+        genero: "Juego de tablero",
+        controles: {
+            pc: ["Jugar: clic en una casilla", "Moverse por el tablero: flechas", "Poner tu X: Enter o Espacio"],
+            tactil: ["Jugar: toca una casilla"],
+        },
+        creditos: [],
+        tam: [900, 620],
+    },
+    {
         slug: "hypersomnia",
         nombre: "Hypersomnia",
         resumen: "Disparos vistos desde arriba, en rondas cortas contra bots o contra otras personas en línea.",
