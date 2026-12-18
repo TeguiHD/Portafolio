@@ -25,7 +25,7 @@ export function Esqueleto({ children, portada = false, soloOscuro = false, enlac
                 {/* Los adornos de la temporada (Navidad, Halloween…): fuera de fecha no descargan nada. */}
                 <Adornos />
                 <div id="contenido" tabIndex={-1}>{children}</div>
-                <Pie />
+                <Pie anioServidor={new Date().getFullYear()} />
                 <div className="avisos" popover="manual" role="status" aria-live="polite" />
                 <InvitacionInstalar />
             </div>

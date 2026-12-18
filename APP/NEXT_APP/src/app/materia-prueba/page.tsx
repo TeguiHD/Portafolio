@@ -25,7 +25,7 @@ export default function MateriaPrueba() {
                 <section id="p-imagen-sin-foto" data-forma="imagen" data-ancla="#p-ancla-imagen" style={seccion}><div id="p-ancla-imagen" style={{ width: 600, height: 375 }} /></section>
                 <section id="p-firma" data-forma="firma" data-ancla="#p-ancla-firma" style={seccion}><div id="p-ancla-firma" style={{ width: "min(880px, 92vw)", height: 190 }} /></section>
             </main>
-            <Pie />
+            <Pie anioServidor={new Date().getFullYear()} />
             </div>
         </Materia>
     );

@@ -1,0 +1,20 @@
+/* Año Nuevo (src/modules/temporadas/anio-nuevo/AnioNuevo.tsx). Solo se descarga entre el 27 de diciembre y el 2 de enero. */
+
+/* La chispa del punto titila: gira y respira apenas. */
+html[data-temporada="anio-nuevo"] :is(.nb-marca, .sl-marca) i::after { animation: chispa 2.8s ease-in-out infinite; }
+@keyframes chispa { 0%, 100% { scale: 1; rotate: 0deg; opacity: 1; } 45% { scale: .72; rotate: 45deg; opacity: .75; } 55% { scale: 1.15; rotate: 45deg; opacity: 1; } }
+
+/* La cuenta regresiva (o «Feliz 2027»): bajo la marca, sin mover nada de la barra. */
+.nb .cuenta { position: absolute; left: 22px; top: calc(100% + 8px); margin: 0; padding: 5px 12px; border-radius: 999px;
+  font: 500 12.5px/1.2 var(--font-inter, Inter), system-ui, sans-serif; color: var(--mut); white-space: nowrap;
+  background: color-mix(in srgb, var(--fondo-2) 78%, transparent); border: 1px solid var(--linea-2); backdrop-filter: blur(10px);
+  animation: cuenta-entra .6s var(--curva, ease) both; }
+.nb .cuenta b { font: 600 12.5px/1 var(--mono); color: #fcd34d; font-variant-numeric: tabular-nums; }
+:root[data-tema="claro"] .nb .cuenta b { color: #b45309; }
+button.cuenta { cursor: pointer; color: var(--txt); }
+button.cuenta:hover, button.cuenta:focus-visible { border-color: #fcd34d; }
+@keyframes cuenta-entra { from { opacity: 0; translate: 0 -4px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-temporada="anio-nuevo"] :is(.nb-marca, .sl-marca) i::after, .nb .cuenta { animation: none; }
+}

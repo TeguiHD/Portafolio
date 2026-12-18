@@ -158,3 +158,87 @@ test.describe("fuera de temporada", () => {
         expect(js.some((c) => c.includes("guirnalda"))).toBe(false);
     });
 });
+
+test.describe("año nuevo", () => {
+    const chile = (iso: string) => new Date(`${iso}-03:00`);
+
+    test("cuenta regresiva el 31 y fuegos una sola vez a medianoche", async ({ page }) => {
+        await page.clock.install({ time: chile("2026-12-31T23:58:00") });
+        await page.goto("/");
+        const cuenta = page.locator(".nb .cuenta");
+        await expect(cuenta).toBeVisible({ timeout: 15_000 });
+        await page.clock.pauseAt(chile("2026-12-31T23:59:50"));
+        await page.clock.runFor(1_000);
+        await expect(cuenta).toHaveText(/Faltan 00:00:0\d para 2027/);
+        await page.clock.fastForward(12_000);
+        await expect(page.locator("canvas.fuegos")).toBeAttached({ timeout: 10_000 });
+        await expect(cuenta).toHaveText(/Feliz 2027/);
+        // Saltos sin simular cada cuadro de animación (runFor de un minuto corre miles de cuadros del fondo).
+        await page.clock.fastForward(30_000);
+        await page.clock.fastForward(5_000);
+        await expect(page.locator("canvas.fuegos")).toHaveCount(0, { timeout: 10_000 });
+        await page.clock.fastForward(60_000);
+        await page.waitForTimeout(500);
+        await expect(page.locator("canvas.fuegos")).toHaveCount(0);
+    });
+
+    test("el 1 de enero la página no se vuelve a pintar entera y el pie dice el año nuevo", async ({ page }) => {
+        const errores: string[] = [];
+        page.on("pageerror", (e) => errores.push(e.message));
+        await page.clock.install({ time: chile("2027-01-01T12:00:00") });
+        await page.goto("/");
+        await expect(page.locator(".sl-fin")).toContainText("© 2027", { timeout: 15_000 });
+        expect(errores.filter((e) => /418|hydrat/i.test(e))).toEqual([]);
+        expect(await temporadaDe(page)).toBe("anio-nuevo");
+    });
+
+    test("si la pestaña estaba oculta a medianoche, los fuegos salen al volver", async ({ page }) => {
+        await page.addInitScript(() => {
+            const w = window as unknown as { __oculta: boolean };
+            w.__oculta = false;
+            Object.defineProperty(document, "hidden", { get: () => w.__oculta });
+            Object.defineProperty(document, "visibilityState", { get: () => (w.__oculta ? "hidden" : "visible") });
+        });
+        await page.clock.install({ time: chile("2026-12-31T23:58:00") });
+        await page.goto("/");
+        await expect(page.locator(".nb .cuenta")).toBeVisible({ timeout: 15_000 });
+        await page.clock.pauseAt(chile("2026-12-31T23:59:55"));
+        await page.evaluate(() => { (window as unknown as { __oculta: boolean }).__oculta = true; document.dispatchEvent(new Event("visibilitychange")); });
+        await page.clock.fastForward(60_000);
+        await page.waitForTimeout(500);
+        await expect(page.locator("canvas.fuegos")).toHaveCount(0);
+        await page.evaluate(() => { (window as unknown as { __oculta: boolean }).__oculta = false; document.dispatchEvent(new Event("visibilitychange")); });
+        await expect(page.locator("canvas.fuegos")).toBeAttached({ timeout: 10_000 });
+    });
+
+    test("el 1 de enero, «Feliz 2027» lanza fuegos al tocarlo", async ({ page }) => {
+        await page.clock.install({ time: chile("2027-01-01T12:00:00") });
+        await page.goto("/");
+        const cuenta = page.locator(".nb .cuenta");
+        await expect(cuenta).toHaveText(/Feliz 2027/, { timeout: 15_000 });
+        await cuenta.click();
+        await expect(page.locator("canvas.fuegos")).toBeAttached({ timeout: 10_000 });
+    });
+
+    test("con movimiento reducido no hay fuegos", async ({ browser }) => {
+        const ctx = await browser.newContext({ reducedMotion: "reduce" });
+        const page = await ctx.newPage();
+        await page.clock.install({ time: chile("2027-01-01T12:00:00") });
+        await page.goto("/");
+        const cuenta = page.locator(".nb .cuenta");
+        await expect(cuenta).toHaveText(/Feliz 2027/, { timeout: 15_000 });
+        await cuenta.click({ force: true });
+        await page.waitForTimeout(1500);
+        await expect(page.locator("canvas.fuegos")).toHaveCount(0);
+        await ctx.close();
+    });
+
+    test("del 27 al 30 no hay cuenta, pero el punto es la chispa", async ({ page }) => {
+        await page.clock.setFixedTime(chile("2026-12-28T12:00:00"));
+        await page.goto("/");
+        await expect(page.locator(".adornos")).toBeAttached({ timeout: 15_000 });
+        await expect(page.locator(".nb .cuenta")).toHaveCount(0);
+        const fondo = await page.locator(".nb-marca i").evaluate((e) => getComputedStyle(e, "::after").backgroundImage);
+        expect(fondo).toContain("fcd34d");
+    });
+});
