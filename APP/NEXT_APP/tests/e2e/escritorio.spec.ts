@@ -492,7 +492,8 @@ test.describe("modo escritorio", () => {
         for (const [ancho, visible] of [[1100, true], [1099, false]] as const) {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.goto("/herramientas");
-            await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running"));
+            // Las animaciones infinitas (los adornos de temporada que cuelgan de la barra) no se esperan.
+            await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
             await expect(page.locator(".nb-escritorio")).toBeVisible({ visible });
             expect(await page.evaluate(() => document.querySelector("#nb-hablar")!.getBoundingClientRect().right <= document.querySelector("#nb")!.getBoundingClientRect().right + 0.5), `${ancho}`).toBe(true);
         }
