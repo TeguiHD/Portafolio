@@ -1,7 +1,5 @@
-import type { ReactElement } from "react";
-
 /**
- * Marca del sitio para los íconos generados (PWA, Apple, insignia de avisos): la «n» de nicoholas hecha de materia,
+ * Marca del sitio para los íconos generados (PWA, Apple, insignia de avisos; scripts/iconos-temporada.mjs): la «n» de nicoholas hecha de materia,
  * como las partículas del sitio, con una partícula de acento encendida en el hombro. Sin punto detrás: «n.» se leía «No».
  * El ícono de la pestaña (`src/app/icon.svg`) es la versión sólida, que se lee a 16 px.
  *
@@ -35,12 +33,14 @@ function azar(semilla: number) {
 }
 
 /** La «n» como rejilla de partículas: más gruesas al centro del trazo (volumen), polvo tenue alrededor y el acento. */
-function materia({ color, acento, polvo }: { color: string; acento: string | null; polvo: boolean }) {
+function materia({ color, acento, polvo, glifo }: { color: string; acento: string | null; polvo: boolean; glifo?: string }) {
+    // Con glifo de temporada (16 × 16, ver src/modules/temporadas/glifos.ts), el hueco del hombro es un poco más grande.
+    const hueco = glifo ? 4.8 : 3.2;
     const partes: string[] = [];
     for (let y = 18.4; y < 47.5; y += 2.55) {
         for (let x = 10.5; x < 43.5; x += 2.55) {
             const d = distancia(x, y);
-            if (d > 4.7 || Math.hypot(x - ACENTO[0], y - ACENTO[1]) <= 3.2) continue;
+            if (d > 4.7 || Math.hypot(x - ACENTO[0], y - ACENTO[1]) <= hueco) continue;
             partes.push(`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${(1.22 * (1 - (d / 4.7) ** 2 * 0.55)).toFixed(2)}" fill="${color}"/>`);
         }
     }
@@ -51,7 +51,8 @@ function materia({ color, acento, polvo }: { color: string; acento: string | nul
             if (distancia(x, y) > 7) partes.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${tam.toFixed(2)}" fill="${color}" fill-opacity="${op.toFixed(2)}"/>`);
         }
     }
-    partes.push(acento
+    if (glifo) partes.push(`<g transform="translate(${ACENTO[0] - 4.6} ${ACENTO[1] - 4.8}) scale(.575)">${glifo}</g>`);
+    else partes.push(acento
         ? `<circle cx="${ACENTO[0]}" cy="${ACENTO[1]}" r="6.4" fill="url(#halo)"/><circle cx="${ACENTO[0]}" cy="${ACENTO[1]}" r="2.35" fill="${acento}"/>`
         : `<circle cx="${ACENTO[0]}" cy="${ACENTO[1]}" r="2.35" fill="${color}"/>`);
     return partes.join("");
@@ -70,34 +71,27 @@ const teja = (sangre: boolean) => sangre
 const centrar = (cuerpo: string, escala: number) => `<g transform="translate(32 32) scale(${escala}) translate(-26.6 -32.8)">${cuerpo}</g>`;
 const svg = (cuerpo: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${DEFS}${cuerpo}</svg>`;
 
+/** Un ícono de atajo (24 × 24, trazo blanco) sobre la teja de la marca. */
+export const atajoSvg = (icono: string) => svg(teja(false) + `<g transform="translate(13 13) scale(1.583)" fill="none" stroke="#eef2f6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${icono}</g>`);
+
 export type VarianteIcono = "app" | "sangre" | "maskable" | "monocromo" | "insignia";
 
-/** El SVG de cada variante. Se arma una vez por variante. */
-const MARCAS: Record<VarianteIcono, string> = {
-    // Lanzadores de escritorio y Android sin máscara: teja redondeada.
-    app: svg(teja(false) + centrar(materia({ color: "#eef2f6", acento: "#5eead4", polvo: true }), 1.08)),
-    // Apple pone su propia máscara y no admite transparencia: fondo a sangre.
-    sangre: svg(teja(true) + centrar(materia({ color: "#eef2f6", acento: "#5eead4", polvo: true }), 1.02)),
-    // El lanzador recorta a su antojo y solo garantiza el 80 % central: el dibujo se encoge dentro de esa zona.
-    maskable: svg(teja(true) + centrar(materia({ color: "#eef2f6", acento: "#5eead4", polvo: true }), 0.82)),
-    // Íconos con tema de Android: solo la silueta, en blanco sobre transparente.
-    monocromo: svg(centrar(materia({ color: "#ffffff", acento: null, polvo: false }), 0.82)),
-    // Insignia de los avisos: silueta blanca y sólida (a 24 dp la rejilla no se leería).
-    insignia: svg(centrar(solida("#ffffff"), 1.05)),
-};
-
-function comoDatos(texto: string) {
-    return `data:image/svg+xml;base64,${Buffer.from(texto).toString("base64")}`;
-}
-
 /**
- * @param size lado en píxeles.
- * @param variante app (teja redondeada), sangre (Apple), maskable, monocromo o insignia.
+ * El SVG de cada variante. Con `glifo` (el dibujo de una temporada), la partícula de acento del hombro se cambia por él;
+ * el resto queda igual, así el ícono de la app cambia menos de un 10 % y Chrome en Android lo aplica sin preguntar.
  */
-export function AppIcon({ size, variante = "app" }: { size: number; variante?: VarianteIcono }): ReactElement {
-    return (
-        <div style={{ width: size, height: size, display: "flex" }}>
-            <img src={comoDatos(MARCAS[variante])} width={size} height={size} alt="" />
-        </div>
-    );
+export function marcaSvg(variante: VarianteIcono, glifo?: string): string {
+    const viva = { color: "#eef2f6", acento: "#5eead4", polvo: true, glifo };
+    switch (variante) {
+        // Lanzadores de escritorio y Android sin máscara: teja redondeada.
+        case "app": return svg(teja(false) + centrar(materia(viva), 1.08));
+        // Apple pone su propia máscara y no admite transparencia: fondo a sangre.
+        case "sangre": return svg(teja(true) + centrar(materia(viva), 1.02));
+        // El lanzador recorta a su antojo y solo garantiza el 80 % central: el dibujo se encoge dentro de esa zona.
+        case "maskable": return svg(teja(true) + centrar(materia(viva), 0.82));
+        // Íconos con tema de Android: solo la silueta, en blanco sobre transparente.
+        case "monocromo": return svg(centrar(materia({ color: "#ffffff", acento: null, polvo: false }), 0.82));
+        // Insignia de los avisos: silueta blanca y sólida (a 24 dp la rejilla no se leería).
+        case "insignia": return svg(centrar(solida("#ffffff"), 1.05));
+    }
 }

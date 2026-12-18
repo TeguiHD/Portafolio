@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { glifoSvg, type Glifo } from "@/modules/temporadas/glifos";
 
 /**
  * El icono de la pestaña, vivo.
@@ -16,6 +17,9 @@ import { useEffect } from "react";
  * mientras costaba cuatro repintados por segundo para siempre.
  *
  * Con movimiento reducido no anima: deja el icono en su color de siempre.
+ *
+ * En temporada (Navidad, Halloween…, ver src/modules/temporadas), la partícula del hombro es el dibujo de la
+ * temporada, el mismo del punto de «devnico.cl»; la Pascua terminada lo pone dorado.
  */
 
 /** Las secciones de la portada y su tinte. Fuera de la portada, la partícula se queda en el acento y no repinta. */
@@ -72,9 +76,26 @@ export function FaviconVivo() {
       return g;
     };
 
+    // El dibujo de la temporada, si hay una con adornos encendidos (lo marca el script del <head> en <html>).
+    let glifo: Glifo | null = null;
+    const imagen = new Image();
+    const leerTemporada = () => {
+      const d = document.documentElement.dataset;
+      const t = (d.temporada ?? null) as Glifo | null;
+      const nuevo: Glifo | null = t === "pascua" && "pascuaCompleta" in d ? "pascua-dorada" : t;
+      if (nuevo === glifo) return;
+      glifo = nuevo;
+      ultima = "";
+      if (glifo) imagen.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(glifoSvg(glifo))}`;
+      else pintar(actual, RADIO);
+    };
+    imagen.onload = () => { ultima = ""; pintar(actual, RADIO); };
+
     let ultima = "";
     const pintar = (color: Rgb, radio: number, apagado = false) => {
-      const clave = `${color.r},${color.g},${color.b}|${radio}|${apagado}`;
+      const conGlifo = !!glifo && imagen.complete && imagen.naturalWidth > 0 && !apagado;
+      // Con el dibujo de la temporada el color de la sección no se ve: no hay por qué repintar al cambiarlo.
+      const clave = conGlifo ? `${glifo}|${imagen.src.length}` : `${color.r},${color.g},${color.b}|${radio}|${apagado}`;
       if (clave === ultima) return;
       ultima = clave;
       c.setTransform(1, 0, 0, 1, 0, 0);
@@ -86,10 +107,15 @@ export function FaviconVivo() {
       c.lineWidth = 8.6;
       c.lineCap = "round";
       c.stroke(letra);
-      c.fillStyle = `rgb(${color.r},${color.g},${color.b})`;
-      c.beginPath();
-      c.arc(37.2, 25.6, radio, 0, Math.PI * 2);
-      c.fill();
+      if (conGlifo) {
+        // 11 unidades del dibujo de 64, centrado en el hombro de la «n».
+        c.drawImage(imagen, 37.2 - 5.5, 25.6 - 6, 11, 11);
+      } else {
+        c.fillStyle = `rgb(${color.r},${color.g},${color.b})`;
+        c.beginPath();
+        c.arc(37.2, 25.6, radio, 0, Math.PI * 2);
+        c.fill();
+      }
       enlace.href = lienzo.toDataURL("image/png");
     };
 
@@ -150,13 +176,16 @@ export function FaviconVivo() {
     };
 
     pintar(quieto ? aRgb(PALETA[0]) : actual, RADIO);
+    leerTemporada();
     arrancar();
     document.addEventListener("visibilitychange", cambioVisibilidad);
+    addEventListener("temporada:cambio", leerTemporada);
 
     return () => {
       parar();
       observador.disconnect();
       document.removeEventListener("visibilitychange", cambioVisibilidad);
+      removeEventListener("temporada:cambio", leerTemporada);
       if (document.title === TITULO_AUSENTE) document.title = tituloGuardado;
       enlace.remove();
     };

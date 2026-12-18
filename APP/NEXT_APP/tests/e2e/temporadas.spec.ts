@@ -242,3 +242,36 @@ test.describe("año nuevo", () => {
         expect(fondo).toContain("fcd34d");
     });
 });
+
+test.describe("íconos de temporada", () => {
+    test("el manifiesto trae los íconos de la temporada de hoy y todos existen", async ({ request }) => {
+        const { temporada } = await import("../../src/modules/temporadas/calendario");
+        const r = await request.get("/manifest.json");
+        expect(r.status()).toBe(200);
+        expect(r.headers()["content-type"]).toContain("application/manifest+json");
+        expect(r.headers()["cache-control"]).toContain("max-age=3600");
+        const m = await r.json() as { icons: { src: string }[]; shortcuts: { icons: { src: string }[] }[] };
+        const t = temporada();
+        expect(m.icons[0].src).toBe(t ? `/temporada/${t}/icon-192.png?v=1` : "/icon-192.png?v=5");
+        for (const src of [...m.icons.map((i) => i.src), ...m.shortcuts.flatMap((a) => a.icons.map((i) => i.src))]) {
+            const img = await request.get(src);
+            expect(img.status(), src).toBe(200);
+            expect(img.headers()["content-type"], src).toBe("image/png");
+        }
+    });
+
+    test("el ícono de la pestaña lleva el dibujo de la temporada", async ({ page }) => {
+        await page.clock.setFixedTime(NAVIDAD);
+        await page.goto("/");
+        const esRojo = () => page.evaluate(async () => {
+            const enlace = [...document.querySelectorAll<HTMLLinkElement>('link[rel="icon"]')].find((l) => l.href.startsWith("data:image/png"));
+            if (!enlace) return false;
+            const img = new Image(); img.src = enlace.href; await img.decode();
+            const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+            const g = c.getContext("2d")!; g.drawImage(img, 0, 0);
+            const [r, v] = g.getImageData(43, 25, 1, 1).data;
+            return r > 180 && v < 110; // la esfera roja donde iba la partícula turquesa
+        });
+        await expect.poll(esRojo, { timeout: 15_000 }).toBe(true);
+    });
+});

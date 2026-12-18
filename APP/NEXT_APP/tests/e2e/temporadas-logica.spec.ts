@@ -52,3 +52,19 @@ test.describe("cuenta regresiva de Año Nuevo", () => {
         expect(c("2027-01-01T00:00:01-03:00")).toBeNull();
     });
 });
+
+test.describe("manifiesto de la app", () => {
+    test("en temporada, sus íconos; fuera, los de siempre; los mismos datos de la app", async () => {
+        const { manifiesto } = await import("../../src/modules/temporadas/manifiesto");
+        const navidad = manifiesto("navidad"), normal = manifiesto(null);
+        expect(navidad.icons[0].src).toBe("/temporada/navidad/icon-192.png?v=1");
+        expect(navidad.icons.find((i) => i.purpose === "maskable")?.src).toBe("/temporada/navidad/icon-maskable-512.png?v=1");
+        expect(navidad.icons.find((i) => i.purpose === "monochrome")?.src).toBe("/icon-monochrome-512.png?v=5");
+        expect(normal.icons[0].src).toBe("/icon-192.png?v=5");
+        for (const m of [navidad, normal]) {
+            expect(m.id).toBe("/blog");
+            expect(m.start_url).toBe("/");
+            expect(m.shortcuts.map((a) => a.url)).toEqual(["/blog", "/herramientas", "/juegos", "/ia", "/"]);
+        }
+    });
+});
