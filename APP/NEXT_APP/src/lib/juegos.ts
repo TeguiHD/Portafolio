@@ -30,6 +30,8 @@ export interface Juego {
     descripcion: string;
     /** Hecho aquí (corre dentro de la página) o incrustado desde su propio sitio. */
     tipo: "propio" | "incrustado";
+    /** Se juega a solas (Buscaminas, Sudoku), sin el bot: cambia su título. */
+    solitario?: boolean;
     /** Contra quién se juega, en pocas palabras («Contra un bot, tres niveles»). */
     detalle: string;
     genero: string;
@@ -124,6 +126,7 @@ export const JUEGOS: Juego[] = [
             + "resolvedor lógico antes de dártelo: siempre se puede despejar razonando, sin jugarse una casilla al azar. Guarda "
             + "tus mejores tiempos por nivel en tu equipo.",
         tipo: "propio",
+        solitario: true,
         detalle: "Tres niveles, sin adivinar",
         genero: "Juego de lógica",
         controles: {
@@ -142,6 +145,7 @@ export const JUEGOS: Juego[] = [
             + "nunca hace falta probar al azar. El Sudoku del día es el mismo para todos el mismo día de Chile. Tiene notas, "
             + "deshacer, aviso de cifras repetidas y tus mejores tiempos.",
         tipo: "propio",
+        solitario: true,
         detalle: "Tres niveles y uno del día",
         genero: "Juego de lógica",
         controles: {

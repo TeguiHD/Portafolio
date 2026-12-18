@@ -41,15 +41,29 @@ function pedirTablero(worker: Worker | null, modo: Modo, fecha: string): Promise
     if (!worker) return Promise.resolve(local());
     const id = ++pedidos;
     return new Promise((listo) => {
+        // Una sola respuesta: la del Worker, o la de aquí si el Worker falla (al cargar o después) o tarda más de 8 s.
+        let hecho = false, espera = 0;
+        const terminar = (t: { puzzle: Grilla; solucion: Grilla }) => {
+            if (hecho) return;
+            hecho = true;
+            clearTimeout(espera);
+            worker.removeEventListener("message", oir);
+            worker.removeEventListener("error", fallar);
+            worker.removeEventListener("messageerror", fallar);
+            listo(t);
+        };
+        const fallar = () => terminar(local());
         const oir = (e: MessageEvent) => {
             const m = e.data as { puzzle?: Grilla; solucion?: Grilla; id?: number };
             if (m?.id !== id || !m.puzzle || !m.solucion) return;
-            worker.removeEventListener("message", oir);
-            listo({ puzzle: m.puzzle, solucion: m.solucion });
+            terminar({ puzzle: m.puzzle, solucion: m.solucion });
         };
         worker.addEventListener("message", oir);
+        worker.addEventListener("error", fallar);
+        worker.addEventListener("messageerror", fallar);
+        espera = window.setTimeout(fallar, 8000);
         try { worker.postMessage(modo === "dia" ? { dia: fecha, id } : { nivel: modo, semilla: Math.floor(Math.random() * 2 ** 31), id }); }
-        catch { worker.removeEventListener("message", oir); listo(local()); }
+        catch { fallar(); }
     });
 }
 
