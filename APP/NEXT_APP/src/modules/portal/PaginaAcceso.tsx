@@ -21,7 +21,8 @@ export function PaginaAcceso({ palabra, sello, titulo, texto, children, debajo, 
     palabra: string; sello?: ReactNode; titulo: ReactNode; texto?: ReactNode; children?: ReactNode; debajo?: ReactNode; aviso?: ReactNode;
 }) {
     return (
-        <Esqueleto>
+        // Componente de cliente: el año del pie lo completa el navegador al montar (ver Esqueleto).
+        <Esqueleto anio={null}>
             <main id="main-content" className="pa">
                 {aviso}
                 <section className="pa-escena" data-forma="texto" data-ancla="#ancla-texto" aria-labelledby="pa-titulo">

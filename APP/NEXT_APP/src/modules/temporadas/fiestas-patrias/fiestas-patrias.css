@@ -20,7 +20,8 @@
   .banderin.rafaga i { animation: rafaga .8s cubic-bezier(.3, .7, .4, 1) var(--v) both; }
 }
 /* Cuando la barra se esconde al bajar, lo que cuelga de ella se va con ella (si no, quedaría flotando arriba). */
-.nb-oculta .banderines { opacity: 0; transition: opacity .3s; }
+.nb-oculta .banderines { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.nb-oculta .banderines, .nb-oculta .banderines * { pointer-events: none; }
 @keyframes flamear { from { rotate: -7deg; } to { rotate: 7deg; } }
 @keyframes rafaga { 0% { rotate: 0deg; } 30% { rotate: 32deg; scale: .9 1; } 60% { rotate: -14deg; } 100% { rotate: 0deg; } }
 @keyframes banderines-entran { from { opacity: 0; translate: 0 -6px; } }

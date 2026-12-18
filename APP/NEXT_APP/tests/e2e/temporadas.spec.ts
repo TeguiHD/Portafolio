@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { RETENCION_HONORARIOS } from "../../src/lib/chile/parametros";
 
 /**
  * Temporadas: la marca de temporada antes de pintar, los adornos de cada fecha y el botón para apagarlos.
@@ -19,6 +20,30 @@ test.describe("marca de temporada", () => {
         await page.clock.setFixedTime(FUERA);
         await page.goto("/");
         expect(await temporadaDe(page)).toBeNull();
+    });
+
+    test("la marca va en el HTML y queda puesta antes del primer pintado", async ({ page }) => {
+        // Sin reloj simulado: performance.now() tiene que ser el de verdad para compararlo con el primer pintado.
+        await page.addInitScript(() => {
+            const w = window as unknown as { __marca: number | null };
+            w.__marca = null;
+            // Al correr esto todavía puede no existir <html>: se observa el documento entero.
+            new MutationObserver(() => { if (w.__marca === null && document.documentElement?.dataset.temporada) w.__marca = performance.now(); })
+                .observe(document, { attributes: true, attributeFilter: ["data-temporada"], subtree: true, childList: true });
+        });
+        const r = await page.goto("/?temporada=navidad");
+        const html = await r!.text();
+        const script = html.indexOf("temporadaVigente"), cuerpo = html.indexOf("<body");
+        expect(script).toBeGreaterThan(0);
+        expect(script).toBeLessThan(cuerpo);
+        // El primer pintado se publica cuando el navegador quiere: se espera con un observador (buffered trae el ya ocurrido).
+        const pintado = await page.evaluate(() => new Promise<number>((listo) => {
+            new PerformanceObserver((l) => { const e = l.getEntriesByName("first-paint")[0]; if (e) listo(e.startTime); })
+                .observe({ type: "paint", buffered: true });
+        }));
+        const marca = await page.evaluate(() => (window as unknown as { __marca: number | null }).__marca);
+        expect(marca).not.toBeNull();
+        expect(marca!).toBeLessThan(pintado);
     });
 
     test("manda la fecha de Chile, no la del reloj del visitante", async ({ browser }) => {
@@ -118,6 +143,37 @@ test.describe("navidad", () => {
         await expect(page.locator(".nb .guirnalda .ampolleta[data-apagada]")).toHaveCount(0, { timeout: 5_000 });
     });
 
+    test("la cascada de celebración termina, y una segunda ronda la repite", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto("/");
+        const guirnalda = page.locator(".nb .guirnalda"), ampolletas = guirnalda.locator(".ampolleta");
+        await expect(ampolletas.first()).toBeAttached({ timeout: 15_000 });
+        const n = await ampolletas.count();
+        for (const ronda of [1, 2]) {
+            for (let i = 0; i < n; i++) await ampolletas.nth(i).dispatchEvent("pointerdown");
+            await expect(guirnalda, `ronda ${ronda}`).toHaveClass(/\bola\b/, { timeout: 3_000 });
+            await expect(guirnalda, `ronda ${ronda}`).not.toHaveClass(/\bola\b/, { timeout: 5_000 });
+        }
+    });
+
+    test("si se apagan todas durante la cascada, la cascada vuelve a empezar entera", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto("/");
+        const guirnalda = page.locator(".nb .guirnalda"), ampolletas = guirnalda.locator(".ampolleta");
+        await expect(ampolletas.first()).toBeAttached({ timeout: 15_000 });
+        const apagarTodas = () => page.evaluate(() => {
+            for (const a of document.querySelectorAll(".nb .guirnalda .ampolleta")) a.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+        });
+        await apagarTodas();
+        await expect(guirnalda).toHaveClass(/\bola\b/, { timeout: 3_000 });
+        const primera = await ampolletas.first().elementHandle();
+        await apagarTodas();
+        // La ronda nueva vuelve a montar las ampolletas: la animación parte de cero y la cascada dura entera otra vez.
+        await expect.poll(() => primera!.evaluate((e) => e.isConnected), { timeout: 3_000 }).toBe(false);
+        await expect(guirnalda).toHaveClass(/\bola\b/);
+        await expect(guirnalda).not.toHaveClass(/\bola\b/, { timeout: 5_000 });
+    });
+
     test("con movimiento reducido no cae nieve", async ({ browser }) => {
         const ctx = await browser.newContext({ reducedMotion: "reduce" });
         const page = await ctx.newPage();
@@ -155,7 +211,26 @@ test.describe("fuera de temporada", () => {
         await page.waitForTimeout(1500);
         expect(await page.locator(".adornos").count()).toBe(0);
         expect(await page.locator(".sl-adornos").count()).toBe(0);
-        expect(js.some((c) => c.includes("guirnalda"))).toBe(false);
+        // Ninguna de las seis temporadas baja su código: cada marca es de un solo módulo de temporada.
+        const marcas: Record<string, RegExp> = {
+            navidad: /"guirnalda ola"/, "anio-nuevo": /className:"cuenta"/, "san-valentin": /className:"corazones"/,
+            pascua: /Huevito de Pascua escondido/, "fiestas-patrias": /className:"banderines"/, halloween: /"arana huye"/,
+        };
+        for (const [t, m] of Object.entries(marcas)) expect(js.some((c) => m.test(c)), t).toBe(false);
+    });
+
+    test("las marcas de las seis temporadas sirven: en su temporada, su código sí baja", async ({ page }) => {
+        const marcas: Record<string, RegExp> = {
+            navidad: /"guirnalda ola"/, "anio-nuevo": /className:"cuenta"/, "san-valentin": /className:"corazones"/,
+            pascua: /Huevito de Pascua escondido/, "fiestas-patrias": /className:"banderines"/, halloween: /"arana huye"/,
+        };
+        for (const [t, m] of Object.entries(marcas)) {
+            const js = registrarJs(page);
+            await page.goto(`/?temporada=${t}`);
+            await expect(page.locator(".adornos")).toBeAttached({ timeout: 15_000 });
+            await expect.poll(() => js.some((c) => m.test(c)), { message: t, timeout: 10_000 }).toBe(true);
+            page.removeAllListeners("response");
+        }
     });
 });
 
@@ -182,14 +257,46 @@ test.describe("año nuevo", () => {
         await expect(page.locator("canvas.fuegos")).toHaveCount(0);
     });
 
+    // El 1 de enero del año que viene según el reloj real: así el HTML (del servidor, con el año de hoy) y el navegador
+    // nunca coinciden, corra la prueba el año que corra.
+    const PROXIMO = new Date().getFullYear() + 1;
+    const ANIOS_TASA = Object.keys(RETENCION_HONORARIOS).map(Number);
+    const TASA_PROXIMO = ANIOS_TASA.includes(PROXIMO) ? PROXIMO : Math.max(...ANIOS_TASA);
+
     test("el 1 de enero la página no se vuelve a pintar entera y el pie dice el año nuevo", async ({ page }) => {
         const errores: string[] = [];
         page.on("pageerror", (e) => errores.push(e.message));
-        await page.clock.install({ time: chile("2027-01-01T12:00:00") });
+        await page.clock.install({ time: chile(`${PROXIMO}-01-01T12:00:00`) });
         await page.goto("/");
-        await expect(page.locator(".sl-fin")).toContainText("© 2027", { timeout: 15_000 });
+        await expect(page.locator(".sl-fin")).toContainText(`© ${PROXIMO}`, { timeout: 15_000 });
         expect(errores.filter((e) => /418|hydrat/i.test(e))).toEqual([]);
         expect(await temporadaDe(page)).toBe("anio-nuevo");
+    });
+
+    test("el 1 de enero la calculadora de honorarios no repinta la página y abre en el año nuevo", async ({ page }) => {
+        const errores: string[] = [];
+        page.on("pageerror", (e) => errores.push(e.message));
+        await page.clock.install({ time: chile(`${PROXIMO}-01-01T12:00:00`) });
+        for (const ruta of ["/herramientas/boleta-honorarios", "/insertar/boleta-honorarios"]) {
+            await page.goto(ruta);
+            await expect(page.locator("#hon-anio"), ruta).toHaveValue(String(TASA_PROXIMO), { timeout: 15_000 });
+        }
+        expect(errores.filter((e) => /418|hydrat/i.test(e))).toEqual([]);
+        // «Volver al ejemplo» vuelve al año de Chile, no al del HTML.
+        await page.locator("#hon-anio").selectOption(String(Math.min(...ANIOS_TASA)));
+        await page.getByRole("button", { name: "Volver al ejemplo" }).click();
+        await expect(page.locator("#hon-anio")).toHaveValue(String(TASA_PROXIMO));
+    });
+
+    test("el 1 de enero la página 404 y la de acceso tampoco repintan y el pie dice el año nuevo", async ({ page }) => {
+        const errores: string[] = [];
+        page.on("pageerror", (e) => errores.push(e.message));
+        await page.clock.install({ time: chile(`${PROXIMO}-01-01T12:00:00`) });
+        for (const ruta of ["/no-existe-esta-pagina", "/acceso"]) {
+            await page.goto(ruta);
+            await expect(page.locator(".sl-fin"), ruta).toContainText(`© ${PROXIMO}`, { timeout: 15_000 });
+        }
+        expect(errores.filter((e) => /418|hydrat/i.test(e))).toEqual([]);
     });
 
     test("si la pestaña estaba oculta a medianoche, los fuegos salen al volver", async ({ page }) => {
@@ -209,6 +316,19 @@ test.describe("año nuevo", () => {
         await expect(page.locator("canvas.fuegos")).toHaveCount(0);
         await page.evaluate(() => { (window as unknown as { __oculta: boolean }).__oculta = false; document.dispatchEvent(new Event("visibilitychange")); });
         await expect(page.locator("canvas.fuegos")).toBeAttached({ timeout: 10_000 });
+    });
+
+    test("el pie dice el año de Chile aunque el equipo esté en otra zona horaria, y cambia a la medianoche de Chile", async ({ browser }) => {
+        const ctx = await browser.newContext({ timezoneId: "Europe/Madrid", serviceWorkers: "block" });
+        const page = await ctx.newPage();
+        // 23:59:30 del 31 en Santiago: en Madrid ya son las 03:59 del 1 de enero.
+        await page.clock.install({ time: chile("2026-12-31T23:59:30") });
+        await page.goto("/sobre-mi");
+        await expect(page.locator("#hora")).toHaveText("23:59", { timeout: 15_000 });
+        await expect(page.locator(".sl-fin")).toContainText("© 2026");
+        await page.clock.fastForward(60_000);
+        await expect(page.locator(".sl-fin")).toContainText("© 2027");
+        await ctx.close();
     });
 
     test("apagados el 31 siguen apagados el 1 de enero (es la misma celebración)", async ({ page }) => {
@@ -383,6 +503,28 @@ test.describe("san valentín, fiestas patrias y halloween", () => {
         await expect.poll(() => arana.evaluate((e) => getComputedStyle(e).opacity)).toBe("0");
     });
 
+    test("lo que cuelga de la barra escondida no recibe toques", async ({ page }) => {
+        await page.setViewportSize({ width: 390, height: 844 });
+        for (const [t, sel] of [["navidad", ".ampolleta"], ["halloween", ".arana .cuerpo"], ["fiestas-patrias", ".banderin"]]) {
+            await page.goto(`/?temporada=${t}`);
+            const adorno = page.locator(`.nb ${sel}`).first();
+            await expect(adorno).toBeAttached({ timeout: 15_000 });
+            // El puntero de la prueba parte en (0, 0), sobre la barra, y con :hover la barra no se esconde: se baja
+            // desde el medio de la pantalla, como un dedo.
+            await page.mouse.move(195, 600);
+            await page.mouse.wheel(0, 900);
+            await expect(page.locator(".nb.nb-oculta")).toBeAttached();
+            await page.waitForTimeout(700);
+            // En cada adorno que asome dentro de la pantalla, lo que hay en ese punto no es el adorno.
+            const tapados = await page.locator(`.nb ${sel}`).evaluateAll((els, s) => els.filter((e) => {
+                const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = Math.max(1, b.bottom - 2);
+                if (b.bottom <= 0 || x < 0 || x > innerWidth) return false;
+                return !!document.elementFromPoint(x, y)?.closest(s);
+            }).length, sel);
+            expect(tapados, t).toBe(0);
+        }
+    });
+
     test("a 360 px ninguna desborda la página", async ({ page }) => {
         await page.setViewportSize({ width: 360, height: 760 });
         for (const t of ["san-valentin", "fiestas-patrias", "halloween"]) {
@@ -419,6 +561,34 @@ test.describe("pascua", () => {
         await expect(page.locator(".sl-adornos")).toContainText("Encontraste los cinco");
         await page.waitForTimeout(2500);
         await expect(huevito(page)).toHaveCount(0);
+    });
+
+    test("una lista guardada con la misma página repetida no da el punto dorado", async ({ page }) => {
+        await page.addInitScript(() => {
+            const anio = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric" }).format(new Date());
+            localStorage.setItem(`pascua-${anio}`, JSON.stringify(["/", "/", "/", "/", "/"]));
+        });
+        await page.goto("/?temporada=pascua");
+        await expect(page.locator(".sl-adornos")).toContainText("Llevas 1", { timeout: 15_000 });
+        await expect(page.locator("html")).not.toHaveAttribute("data-pascua-completa", "");
+    });
+
+    test("al volver a encender los adornos vuelve el punto dorado", async ({ page }) => {
+        await page.addInitScript((rutas) => {
+            const anio = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric" }).format(new Date());
+            localStorage.setItem(`pascua-${anio}`, JSON.stringify(rutas));
+        }, RUTAS);
+        await page.goto("/?temporada=pascua");
+        await expect(page.locator("html")).toHaveAttribute("data-pascua-completa", "");
+        const boton = page.locator(".sl-adornos button");
+        await expect(boton).toHaveText("Apagar", { timeout: 15_000 });
+        await boton.click();
+        await page.reload();
+        await expect(page.locator("html")).not.toHaveAttribute("data-temporada", "pascua");
+        await expect(boton).toHaveText("Encender", { timeout: 15_000 });
+        await boton.click();
+        await expect(page.locator("html")).toHaveAttribute("data-temporada", "pascua");
+        await expect(page.locator("html")).toHaveAttribute("data-pascua-completa", "");
     });
 
     test("el pie da la pista y cuenta los que llevas", async ({ page }) => {

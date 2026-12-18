@@ -24,7 +24,8 @@
   }
 }
 /* Cuando la barra se esconde al bajar, lo que cuelga de ella se va con ella (si no, quedaría flotando arriba). */
-.nb-oculta .arana { opacity: 0; transition: opacity .3s; }
+.nb-oculta .arana { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.nb-oculta .arana, .nb-oculta .arana * { pointer-events: none; }
 @keyframes pendulo { from { rotate: -3deg; } to { rotate: 3deg; } }
 @keyframes esconderse { 0% { translate: 0 0; } 28%, 62% { translate: 0 -96px; } 100% { translate: 0 0; } }
 @keyframes patalear { 50% { scale: 1 .94; } }

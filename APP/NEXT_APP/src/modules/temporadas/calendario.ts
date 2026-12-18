@@ -80,6 +80,9 @@ export function cuentaRegresiva(ms: number): { h: number; m: number; s: number; 
     return { h: Math.floor(faltan / 3600), m: Math.floor((faltan % 3600) / 60), s: faltan % 60, anio: v("year") + 1 };
 }
 
+/** Las páginas con un huevito de Pascua (pascua/huevitos.ts las usa en el mismo orden; una prueba lo comprueba). */
+export const RUTAS_HUEVITOS: readonly string[] = ["/", "/juegos", "/herramientas", "/blog", "/sobre-mi"];
+
 /**
  * Marca `<html data-temporada>` antes de pintar. Autocontenida: ver arriba.
  * - `?temporada=<clave>` o `?temporada=ninguna` es una vista previa que dura lo que la pestaña (sessionStorage).
@@ -88,7 +91,7 @@ export function cuentaRegresiva(ms: number): { h: number; m: number; s: number; 
  * - Dentro de una ventana del modo escritorio no hay adornos.
  * Cada acceso al almacenamiento va en try: en algunos modos privados lanzan.
  */
-export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua, clave: typeof claveApagado): void {
+export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua, clave: typeof claveApagado, rutas: readonly string[]): void {
     const raiz = document.documentElement;
     if (raiz.hasAttribute("data-ventana")) return;
     const validas = ["navidad", "anio-nuevo", "san-valentin", "pascua", "fiestas-patrias", "halloween"];
@@ -108,12 +111,18 @@ export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua, cl
         const anio = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric" }).format(new Date(ahora));
         try {
             if (localStorage.getItem("adornos-apagados") === clave(t, ahora)) t = null;
-            // Pascua: si ya se encontraron los cinco huevitos este año, el punto dorado va desde el primer pintado.
-            if (t === "pascua" && JSON.parse(localStorage.getItem("pascua-" + anio) || "[]").length >= 5) raiz.dataset.pascuaCompleta = "";
+            // Pascua: si ya se encontraron los cinco huevitos este año, el punto dorado va desde el primer pintado. Cuenta
+            // cada página una vez y solo las que tienen huevito (lo guardado puede venir alterado).
+            if (t === "pascua") {
+                const lista: unknown = JSON.parse(localStorage.getItem("pascua-" + anio) || "[]");
+                const vistas: string[] = [];
+                if (Array.isArray(lista)) for (const r of lista) if (rutas.indexOf(r) >= 0 && vistas.indexOf(r) < 0) vistas.push(r);
+                if (vistas.length >= rutas.length) raiz.dataset.pascuaCompleta = "";
+            }
         } catch { /* idem */ }
     } else delete raiz.dataset.temporadaVigente;
     if (t) raiz.dataset.temporada = t; else delete raiz.dataset.temporada;
 }
 
 /** El código del script en línea: las funciones autocontenidas, llamadas con sus dependencias como argumentos. */
-export const CODIGO_TEMPORADA = `try{(${aplicarTemporada.toString()})(${temporadaEn.toString()},${pascua.toString()},${claveApagado.toString()})}catch(e){}`;
+export const CODIGO_TEMPORADA = `try{(${aplicarTemporada.toString()})(${temporadaEn.toString()},${pascua.toString()},${claveApagado.toString()},${JSON.stringify(RUTAS_HUEVITOS)})}catch(e){}`;

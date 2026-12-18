@@ -6,6 +6,7 @@ import { resolveToolAccess } from "@/lib/tool-access.server";
 import { leerIndicadores } from "@/lib/chile/indicadores.server";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { IndicadoresProvider } from "@/components/tools/chile/IndicadoresContext";
+import { anioDe } from "@/modules/temporadas/calendario";
 import { ValidadorRut } from "@/components/tools/chile/ValidadorRut";
 import { ConversorIndicadores } from "@/components/tools/chile/ConversorIndicadores";
 import { CalculadoraSueldo } from "@/components/tools/chile/CalculadoraSueldo";
@@ -25,7 +26,7 @@ const COMPONENTES: Record<string, () => ReactNode> = {
     rut: () => <ValidadorRut />,
     "uf-utm": () => <ConversorIndicadores />,
     "sueldo-liquido": () => <CalculadoraSueldo />,
-    "boleta-honorarios": () => <CalculadoraHonorarios />,
+    "boleta-honorarios": () => <CalculadoraHonorarios anioServidor={anioDe()} />,
 };
 const CON_INDICADORES = new Set(["uf-utm", "sueldo-liquido"]);
 

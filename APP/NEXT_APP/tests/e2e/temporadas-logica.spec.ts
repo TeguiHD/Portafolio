@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { claveApagado, cuentaRegresiva, pascua, temporada } from "../../src/modules/temporadas/calendario";
+import { claveApagado, cuentaRegresiva, pascua, RUTAS_HUEVITOS, temporada } from "../../src/modules/temporadas/calendario";
 
 /** El calendario de temporadas: la fecha que manda es la de Chile, no la del reloj del visitante. */
 
@@ -110,6 +110,46 @@ test.describe("huevitos de pascua", () => {
             expect(marcar(2030, "/blog")).toBe(1);
             expect(marcar(2030, "/")).toBe(2);
             expect(encontrados(2030)).toEqual(["/blog", "/"]);
+        } finally { delete g.localStorage; }
+    });
+
+    test("si el almacenamiento deja leer pero no guardar (cuota llena), la cuenta sigue en memoria", async () => {
+        const { encontrados, marcar } = await import("../../src/modules/temporadas/pascua/huevitos");
+        g.localStorage = { getItem: () => "[]", setItem: () => { throw new Error("QuotaExceededError"); } };
+        try {
+            expect(marcar(2031, "/")).toBe(1);
+            expect(marcar(2031, "/juegos")).toBe(2);
+            expect(encontrados(2031)).toEqual(["/", "/juegos"]);
+        } finally { delete g.localStorage; }
+    });
+
+    test("al volver a poder guardar, se suma lo de otra pestaña y lo que quedó en memoria", async () => {
+        const { encontrados, marcar } = await import("../../src/modules/temporadas/pascua/huevitos");
+        const datos = new Map([["pascua-2033", JSON.stringify(["/"])]]);
+        let lleno = true;
+        g.localStorage = {
+            getItem: (k: string) => datos.get(k) ?? null,
+            setItem: (k: string, v: string) => { if (lleno) throw new Error("QuotaExceededError"); datos.set(k, v); },
+        };
+        try {
+            expect(marcar(2033, "/juegos")).toBe(2);
+            datos.set("pascua-2033", JSON.stringify(["/", "/blog"])); // otra pestaña sí pudo guardar
+            expect(encontrados(2033)).toEqual(["/", "/blog", "/juegos"]);
+            lleno = false;
+            expect(marcar(2033, "/sobre-mi")).toBe(4);
+            expect(JSON.parse(datos.get("pascua-2033")!)).toEqual(["/", "/blog", "/juegos", "/sobre-mi"]);
+        } finally { delete g.localStorage; }
+    });
+
+    test("rutas repetidas o ajenas en lo guardado no cuentan", async () => {
+        const { ESCONDITES, encontrados, marcar } = await import("../../src/modules/temporadas/pascua/huevitos");
+        expect(ESCONDITES.map((e) => e.ruta)).toEqual(RUTAS_HUEVITOS);
+        const datos = new Map([["pascua-2032", JSON.stringify(["/", "/", "/", "/", "/", "/otra", 5])]]);
+        g.localStorage = { getItem: (k: string) => datos.get(k) ?? null, setItem: (k: string, v: string) => { datos.set(k, v); } };
+        try {
+            expect(encontrados(2032)).toEqual(["/"]);
+            expect(marcar(2032, "/juegos")).toBe(2);
+            expect(JSON.parse(datos.get("pascua-2032")!)).toEqual(["/", "/juegos"]);
         } finally { delete g.localStorage; }
     });
 });
