@@ -4,6 +4,7 @@ import { Materia } from "@/modules/materia/Materia";
 import { Barra, type EnlaceBarra } from "./Barra";
 import { Pie } from "./Pie";
 import "./esqueleto.css";
+import "@/modules/temporadas/base.css";
 
 /**
  * Lo que comparten las páginas públicas: la materia de fondo, la barra y el pie.
