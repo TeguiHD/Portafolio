@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { CASOS_IA } from "../../src/lib/ia";
 
 /**
- * Páginas de los casos de IA (/ia, /ia/voz, /ia/lapiz). Cada caso pide solo su permiso (micrófono o cámara) y solo en su
+ * Páginas de los casos de IA (/ia, /ia/voz, /ia/lapiz; Relieve y Tararea tienen las suyas). Cada caso pide solo su permiso (micrófono o cámara) y solo en su
  * página; los modelos se bajan de este sitio recién cuando se pulsa un botón. Diseño:
  * docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
@@ -43,6 +43,14 @@ test.describe("/ia", () => {
             await expect(img).toHaveCount(1);
             expect((await page.request.get(`/ia/${c.slug}-640.avif`)).status()).toBe(200);
         }
+    });
+
+    test("solo las dos primeras capturas se piden al cargar; las demás, al acercarse", async ({ page }) => {
+        await page.goto("/ia");
+        const cargas = await page.locator(".jg-lista img").evaluateAll((imgs) => imgs.map((i) => i.getAttribute("loading")));
+        expect(cargas.slice(0, 2)).toEqual([null, null]);
+        expect(cargas.slice(2).every((c) => c === "lazy")).toBe(true);
+        expect(cargas.length).toBeGreaterThan(2);
     });
 
     test("no lista los casos que se dejaron fuera", async ({ page }) => {
@@ -205,10 +213,11 @@ test.describe("diseño", () => {
     for (const ancho of [360, 1280]) {
         test(`nada se desborda a ${ancho} px`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: 800 });
-            for (const ruta of ["/ia", "/ia/voz", "/ia/lapiz"]) {
+            for (const ruta of ["/ia", ...CASOS_IA.map((c) => `/ia/${c.slug}`)]) {
                 await page.goto(ruta);
                 await sinDesborde(page);
             }
+            await page.goto("/ia/lapiz");
             await page.getByRole("button", { name: "Escribir en la pantalla" }).click();
             await sinDesborde(page);
             const caja = (await page.locator("canvas.ia-lienzo").boundingBox())!;

@@ -59,14 +59,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     // Juegos: los propios e Hypersomnia, desde JUEGOS.
     const juegos: MetadataRoute.Sitemap = [
-        { url: `${SITE_URL}/juegos`, lastModified: new Date("2026-12-16"), changeFrequency: "monthly", priority: 0.7 },
-        ...JUEGOS.map((j) => ({ url: `${SITE_URL}/juegos/${j.slug}`, lastModified: new Date("2026-12-16"), changeFrequency: "monthly" as const, priority: 0.7 })),
+        { url: `${SITE_URL}/juegos`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly", priority: 0.7 },
+        ...JUEGOS.map((j) => ({ url: `${SITE_URL}/juegos/${j.slug}`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly" as const, priority: 0.7 })),
     ];
 
-    // Casos de IA: la voz y el lápiz, desde CASOS_IA.
+    // Casos de IA, desde CASOS_IA (las páginas de cada caso enlazan a las demás: cambian juntas).
     const ia: MetadataRoute.Sitemap = [
-        { url: `${SITE_URL}/ia`, lastModified: new Date("2026-12-17"), changeFrequency: "monthly", priority: 0.7 },
-        ...CASOS_IA.map((c) => ({ url: `${SITE_URL}/ia/${c.slug}`, lastModified: new Date("2026-12-17"), changeFrequency: "monthly" as const, priority: 0.7 })),
+        { url: `${SITE_URL}/ia`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly", priority: 0.7 },
+        ...CASOS_IA.map((c) => ({ url: `${SITE_URL}/ia/${c.slug}`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly" as const, priority: 0.7 })),
     ];
     return [...core, ...servicios, ...indice, ...tools, ...juegos, ...ia, ...legal];
 }
