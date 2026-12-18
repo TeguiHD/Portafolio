@@ -101,6 +101,8 @@ export function PWARegister() {
             navigator.serviceWorker
                 .register(`/sw.js?${swVersion}`)
                 .then((registration) => {
+                    // Con los service workers bloqueados (algunos navegadores automatizados), register resuelve sin registro.
+                    if (!registration) return;
                     console.log("SW registered:", registration.scope);
 
                     // Check for updates
