@@ -11,6 +11,8 @@ import { archivoMidi, aSegundos, desenvolver, HZ, monofonica, nombreNota, notasD
  */
 const MAX_S = 30;
 const PESO_MB = 15;
+/** Más largo que esto no se decodifica: decodeAudioData trabaja con el archivo entero (una hora serían ~1 GB en memoria). */
+const MAX_ARCHIVO_S = 600;
 
 type Fase =
     | { t: "inicio" }
@@ -46,6 +48,20 @@ async function audioDe(blob: Blob): Promise<Float32Array> {
     }
 }
 
+/** La duración que declara el archivo, sin decodificarlo (null si el navegador no la sabe). */
+function duracionDe(blob: Blob): Promise<number | null> {
+    return new Promise((resolver) => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("audio");
+        const fin = (d: number | null) => { URL.revokeObjectURL(url); a.removeAttribute("src"); resolver(d); };
+        a.preload = "metadata";
+        a.onloadedmetadata = () => fin(Number.isFinite(a.duration) ? a.duration : null);
+        a.onerror = () => fin(null);
+        setTimeout(() => fin(null), 5000);
+        a.src = url;
+    });
+}
+
 const tipoGrabacion = () => ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find((t) => MediaRecorder.isTypeSupported(t)) ?? "";
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 const esNegra = (midi: number) => [1, 3, 6, 8, 10].includes(midi % 12);
@@ -64,6 +80,10 @@ export function Tararea() {
     const archivo = useRef<HTMLInputElement>(null);
     const rollo = useRef<HTMLDivElement>(null);
     const reproduccion = useRef<{ ctx?: AudioContext; voz?: HTMLAudioElement; cuadro: number; fin: number } | null>(null);
+    // Mientras el componente está montado; lo que termina después (un permiso, una lectura, una grabación) no sigue.
+    const vivo = useRef(true);
+    // El micrófono se pidió y todavía no responde: un segundo toque no pide otro.
+    const pidiendo = useRef(false);
 
     const detenerSonido = () => {
         const p = reproduccion.current;
@@ -79,12 +99,18 @@ export function Tararea() {
         setSonando(null);
     };
 
-    useEffect(() => () => {
-        worker.current?.terminate();
-        const g = grabadora.current;
-        if (g) { cancelAnimationFrame(g.cuadro); clearTimeout(g.tope); g.stream.getTracks().forEach((t) => t.stop()); void g.ctx.close(); }
-        const p = reproduccion.current;
-        if (p) { cancelAnimationFrame(p.cuadro); void p.ctx?.close(); p.voz?.pause(); }
+    useEffect(() => {
+        vivo.current = true;
+        return () => {
+            vivo.current = false;
+            worker.current?.terminate();
+            worker.current = null;
+            const g = grabadora.current;
+            grabadora.current = null;
+            if (g) { cancelAnimationFrame(g.cuadro); clearTimeout(g.tope); g.stream.getTracks().forEach((t) => t.stop()); void g.ctx.close(); }
+            const p = reproduccion.current;
+            if (p) { cancelAnimationFrame(p.cuadro); void p.ctx?.close(); p.voz?.pause(); }
+        };
     }, []);
     useEffect(() => () => { if (r) URL.revokeObjectURL(r.url); }, [r]);
 
@@ -96,6 +122,7 @@ export function Tararea() {
     }, [corriendo]);
 
     const pedir = (m: object, alMensaje: (m: Mensaje) => void, transferir: Transferable[] = []) => {
+        if (!vivo.current) return () => {};
         if (!worker.current) {
             worker.current = new Worker(RUTAS_IA.workerTararea, { type: "module" });
             worker.current.addEventListener("error", () => {
@@ -115,19 +142,28 @@ export function Tararea() {
         detenerSonido();
         setR(null);
         setFase({ t: "leyendo" });
+        // El número del pedido se toma ahora: si llega otro (o se sale de la página) mientras se lee, este se descarta.
+        const id = ++pedido.current;
+        const vigente = () => vivo.current && pedido.current === id;
+        const largo = await duracionDe(blob);
+        if (!vigente()) return;
+        if (largo !== null && largo > MAX_ARCHIVO_S) {
+            setFase({ t: "error", mensaje: `El audio dura más de ${MAX_ARCHIVO_S / 60} minutos. Recórtalo a la melodía (se analizan hasta ${MAX_S} segundos).` });
+            return;
+        }
         let audio: Float32Array;
         try {
             audio = await audioDe(blob);
         } catch {
-            setFase({ t: "error", mensaje: "No se pudo leer el audio de ese archivo. Prueba con otro formato (MP3, M4A, WAV, MP4 o WebM)." });
+            if (vigente()) setFase({ t: "error", mensaje: "No se pudo leer el audio de ese archivo. Prueba con otro formato (MP3, M4A, WAV, MP4 o WebM)." });
             return;
         }
+        if (!vigente()) return;
         if (audio.length > MAX_S * HZ) audio = audio.slice(0, MAX_S * HZ);
         if (audio.length < HZ * 0.5 || !audio.some((x) => Math.abs(x) > 0.01)) {
             setFase({ t: "error", mensaje: "No se oye nada en la grabación. Revisa el micrófono o el volumen del archivo." });
             return;
         }
-        const id = ++pedido.current;
         const analizar = () => {
             const vs = ventanas(audio);
             setFase({ t: "analizando", hechas: 0, total: vs.length });
@@ -165,33 +201,49 @@ export function Tararea() {
     }
 
     async function grabar() {
+        // Se marca antes del primer await: un segundo toque mientras el navegador pregunta no abre otra grabación.
+        if (pidiendo.current || grabadora.current) return;
+        pidiendo.current = true;
         detenerSonido();
         let stream: MediaStream;
         try {
             // Sin supresión de ruido: en algunos equipos borra las notas largas sostenidas, que parecen ruido estable.
             stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true } });
         } catch (e) {
+            pidiendo.current = false;
             const n = (e as DOMException)?.name;
-            setFase({ t: "error", mensaje: n === "NotFoundError" ? "No se encontró un micrófono." : "El navegador no dio permiso para usar el micrófono." });
+            if (vivo.current) setFase({ t: "error", mensaje: n === "NotFoundError" ? "No se encontró un micrófono." : "El navegador no dio permiso para usar el micrófono." });
             return;
         }
+        pidiendo.current = false;
+        const soltarMicrofono = () => stream.getTracks().forEach((t) => t.stop());
+        if (!vivo.current) return soltarMicrofono();
         const tipo = tipoGrabacion();
-        const rec = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined);
+        let rec: MediaRecorder, ctx: AudioContext;
+        try {
+            rec = new MediaRecorder(stream, tipo ? { mimeType: tipo } : undefined);
+            ctx = new AudioContext();
+        } catch {
+            soltarMicrofono();
+            setFase({ t: "error", mensaje: "Este navegador no puede grabar audio. Prueba eligiendo un archivo." });
+            return;
+        }
         const partes: Blob[] = [];
-        rec.ondataavailable = (e) => { if (e.data.size) partes.push(e.data); };
-        rec.onstop = () => {
-            const g = grabadora.current;
-            grabadora.current = null;
-            if (g) { cancelAnimationFrame(g.cuadro); clearTimeout(g.tope); void g.ctx.close(); }
-            stream.getTracks().forEach((t) => t.stop());
-            void procesar(new Blob(partes, { type: rec.mimeType || tipo }), "tarareo");
-        };
-        const ctx = new AudioContext();
         const analizador = ctx.createAnalyser();
         analizador.fftSize = 1024;
         ctx.createMediaStreamSource(stream).connect(analizador);
         const datos = new Float32Array(analizador.fftSize);
         const g = { rec, stream, ctx, cuadro: 0, tope: 0 };
+        // Cada grabación suelta lo suyo; y si la página ya no está, no se analiza.
+        rec.ondataavailable = (e) => { if (e.data.size) partes.push(e.data); };
+        rec.onstop = () => {
+            if (grabadora.current === g) grabadora.current = null;
+            cancelAnimationFrame(g.cuadro);
+            clearTimeout(g.tope);
+            void ctx.close();
+            soltarMicrofono();
+            if (vivo.current) void procesar(new Blob(partes, { type: rec.mimeType || tipo }), "tarareo");
+        };
         const pintar = () => {
             analizador.getFloatTimeDomainData(datos);
             let s = 0;
@@ -265,7 +317,11 @@ export function Tararea() {
             voz.volume = que === "juntas" ? 0.7 : 1;
             p.voz = voz;
             // Junto a las notas, la voz parte con el mismo pequeño retraso que el sintetizador.
-            setTimeout(() => { if (reproduccion.current === p) void voz.play().catch(() => {}); }, que === "juntas" ? 80 : 0);
+            // Sola, la voz manda: al terminar (o si no se puede reproducir) se detiene todo. Junto a las notas manda el reloj de estas.
+            const terminar = () => { if (reproduccion.current === p && que === "voz") detenerSonido(); };
+            voz.addEventListener("ended", terminar);
+            voz.addEventListener("error", terminar);
+            setTimeout(() => { if (reproduccion.current === p) voz.play().catch(terminar); }, que === "juntas" ? 80 : 0);
             if (que === "voz") reloj0 = () => voz.currentTime;
         }
         reproduccion.current = p;

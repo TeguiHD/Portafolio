@@ -8,6 +8,9 @@ test.describe("relieve: profundidad", () => {
         expect(medidaVista(3000, 4000)).toEqual({ ancho: 960, alto: 1280 });
         expect(medidaVista(800, 600)).toEqual({ ancho: 800, alto: 600 });
         expect(medidaVista(6000, 4000, 640)).toEqual({ ancho: 640, alto: 427 });
+        // Una franja extrema no queda en cero píxeles.
+        expect(medidaVista(4000, 1)).toEqual({ ancho: 1280, alto: 1 });
+        expect(medidaVista(1, 4000)).toEqual({ ancho: 1, alto: 1280 });
     });
 
     test("prepararProfundidad ensancha lo cercano y suaviza el borde", () => {

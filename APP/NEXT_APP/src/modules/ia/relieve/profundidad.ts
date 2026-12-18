@@ -6,7 +6,7 @@
 /** La foto a lo más `max` píxeles por lado, con su proporción (el modelo usa su propio tamaño, 518). */
 export function medidaVista(ancho: number, alto: number, max = 1280) {
     const e = Math.min(1, max / Math.max(ancho, alto));
-    return { ancho: Math.round(ancho * e), alto: Math.round(alto * e) };
+    return { ancho: Math.max(1, Math.round(ancho * e)), alto: Math.max(1, Math.round(alto * e)) };
 }
 
 /**
@@ -29,21 +29,35 @@ export function estirar(d: Uint8Array): Uint8Array {
     return d.map((v) => tabla[v]);
 }
 
+/**
+ * Una línea (fila o columna: `inicio` y `paso` en el arreglo) de máximo o de promedio en una ventana de 2r + 1, recortada
+ * en los bordes. El promedio va con suma corrida; todo sin funciones por píxel, porque corre en el hilo principal.
+ */
+function linea(src: Uint8Array, dst: Uint8Array, inicio: number, paso: number, n: number, r: number, modo: "max" | "media") {
+    if (modo === "media") {
+        let suma = 0;
+        for (let k = 0; k <= Math.min(n - 1, r); k++) suma += src[inicio + k * paso];
+        for (let i = 0; i < n; i++) {
+            const a = i - r, b = i + r;
+            dst[inicio + i * paso] = Math.round(suma / (Math.min(n - 1, b) - Math.max(0, a) + 1));
+            if (b + 1 < n) suma += src[inicio + (b + 1) * paso];
+            if (a >= 0) suma -= src[inicio + a * paso];
+        }
+        return;
+    }
+    for (let i = 0; i < n; i++) {
+        let m = 0;
+        const hasta = Math.min(n - 1, i + r);
+        for (let k = Math.max(0, i - r); k <= hasta; k++) { const v = src[inicio + k * paso]; if (v > m) m = v; }
+        dst[inicio + i * paso] = m;
+    }
+}
+
 /** Un pase separable (horizontal y vertical) de máximo o de promedio en una ventana de 2r + 1. */
 function pasar(d: Uint8Array, w: number, h: number, r: number, modo: "max" | "media"): Uint8Array {
     const tmp = new Uint8Array(d.length), out = new Uint8Array(d.length);
-    const linea = (leer: (i: number) => number, escribir: (i: number, v: number) => void, n: number) => {
-        for (let i = 0; i < n; i++) {
-            let acc = 0, cuenta = 0;
-            for (let k = Math.max(0, i - r); k <= Math.min(n - 1, i + r); k++) {
-                const v = leer(k);
-                if (modo === "max") { if (v > acc) acc = v; } else { acc += v; cuenta++; }
-            }
-            escribir(i, modo === "max" ? acc : Math.round(acc / cuenta));
-        }
-    };
-    for (let y = 0; y < h; y++) linea((x) => d[y * w + x], (x, v) => { tmp[y * w + x] = v; }, w);
-    for (let x = 0; x < w; x++) linea((y) => tmp[y * w + x], (y, v) => { out[y * w + x] = v; }, h);
+    for (let y = 0; y < h; y++) linea(d, tmp, y * w, 1, w, r, modo);
+    for (let x = 0; x < w; x++) linea(tmp, out, x, w, h, r, modo);
     return out;
 }
 

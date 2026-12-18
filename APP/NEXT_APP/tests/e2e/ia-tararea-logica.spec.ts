@@ -81,6 +81,19 @@ test.describe("tararea: notas", () => {
         ]);
     });
 
+    test("monofónica: tres notas encimadas no dejan dos sonando a la vez", () => {
+        const ns: Nota[] = [
+            { inicio: 0, fin: 2, midi: 60, fuerza: 0.9 },
+            { inicio: 0.3, fin: 3, midi: 64, fuerza: 0.5 },
+            { inicio: 0.6, fin: 1, midi: 67, fuerza: 0.8 },
+        ];
+        const m = monofonica(ns);
+        for (let i = 0; i + 1 < m.length; i++) expect(m[i].fin).toBeLessThanOrEqual(m[i + 1].inicio);
+        expect(m.every((x) => x.fin > x.inicio)).toBe(true);
+        // Manda la más fuerte en cada tramo: Do hasta los 2 s y Mi después.
+        expect(m.map((x) => [x.midi, x.inicio, x.fin])).toEqual([[60, 0, 2], [64, 2, 3]]);
+    });
+
     test("dos notas iguales seguidas se unen si la voz no se cortó entre ellas", () => {
         const hz = 22050, audio = new Float32Array(hz * 2);
         // Un tono de 0 a 0,98 s, un silencio de 40 ms y otro tono hasta los 2 s.
