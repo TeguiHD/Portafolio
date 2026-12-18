@@ -1,0 +1,19 @@
+/* Generado por scripts/iconos-temporada.mjs --css desde src/modules/temporadas/glifos.ts: no editar a mano.
+   El punto de «devnico.cl» toma la forma de la temporada desde el primer pintado (el script del <head> pone
+   data-temporada), y las partículas de acento cambian de tinte. Pesa poco y no anima nada. */
+html[data-temporada] :is(.nb-marca, .sl-marca) i { position: relative; color: transparent; }
+html[data-temporada] :is(.nb-marca, .sl-marca) i::after { content: ""; position: absolute; left: 50%; bottom: .06em; width: .52em; height: .52em;
+  translate: -50% 0; background: var(--glifo) center / contain no-repeat; pointer-events: none; }
+html[data-temporada="navidad"] { --glifo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='6.1' y='1.4' width='3.8' height='2.8' rx='.7' fill='%23fbbf24'/%3E%3Ccircle cx='8' cy='9.7' r='5.6' fill='%23e11d48'/%3E%3Ccircle cx='6' cy='7.9' r='1.5' fill='%23fff' fill-opacity='.55'/%3E%3C/svg%3E"); --particula-acento: 251 191 36; }
+:root[data-tema="claro"][data-temporada="navidad"] { --particula-acento: 217 119 6; }
+html[data-temporada="anio-nuevo"] { --glifo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 .8 9.7 6.3 15.2 8 9.7 9.7 8 15.2 6.3 9.7.8 8 6.3 6.3Z' fill='%23fcd34d'/%3E%3C/svg%3E"); --particula-acento: 252 211 77; }
+:root[data-tema="claro"][data-temporada="anio-nuevo"] { --particula-acento: 202 138 4; }
+html[data-temporada="san-valentin"] { --glifo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 14.4C3 10.8 1.2 8.2 1.2 5.7 1.2 3.4 2.9 1.8 4.9 1.8c1.4 0 2.5.8 3.1 2 .6-1.2 1.7-2 3.1-2 2 0 3.7 1.6 3.7 3.9 0 2.5-1.8 5.1-6.8 8.7Z' fill='%23fb7185'/%3E%3C/svg%3E"); --particula-acento: 251 113 133; }
+:root[data-tema="claro"][data-temporada="san-valentin"] { --particula-acento: 225 29 72; }
+html[data-temporada="pascua"] { --glifo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.2c3 0 5.6 4.8 5.6 8.2 0 3.2-2.5 5.4-5.6 5.4s-5.6-2.2-5.6-5.4C2.4 6 5 1.2 8 1.2Z' fill='%23c4b5fd'/%3E%3Cpath d='M2.6 8.9q2.7-1.5 5.4 0t5.4 0' stroke='%23fde68a' stroke-width='1.7' fill='none'/%3E%3C/svg%3E"); --particula-acento: 196 181 253; }
+:root[data-tema="claro"][data-temporada="pascua"] { --particula-acento: 124 58 237; }
+html[data-temporada="fiestas-patrias"] { --glifo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7.6' fill='%231d4ed8'/%3E%3Cpath d='m8 2.6 1.5 3.6 3.9.3-3 2.5.9 3.8L8 10.7l-3.3 2.1.9-3.8-3-2.5 3.9-.3Z' fill='%23fff'/%3E%3C/svg%3E"); --particula-acento: 248 113 113; }
+:root[data-tema="claro"][data-temporada="fiestas-patrias"] { --particula-acento: 220 38 38; }
+html[data-temporada="halloween"] { --glifo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8.2 4.6c-.9-.3-1.2-1.6-.6-2.8' stroke='%2365a30d' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='5.2' cy='9.6' rx='3.5' ry='4.6' fill='%23ea580c'/%3E%3Cellipse cx='10.8' cy='9.6' rx='3.5' ry='4.6' fill='%23ea580c'/%3E%3Cellipse cx='8' cy='9.6' rx='3.2' ry='4.9' fill='%23f97316'/%3E%3C/svg%3E"); --particula-acento: 251 146 60; }
+:root[data-tema="claro"][data-temporada="halloween"] { --particula-acento: 234 88 12; }
+html[data-temporada="pascua"][data-pascua-completa] { --glifo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.2c3 0 5.6 4.8 5.6 8.2 0 3.2-2.5 5.4-5.6 5.4s-5.6-2.2-5.6-5.4C2.4 6 5 1.2 8 1.2Z' fill='%23fbbf24'/%3E%3Cpath d='M2.6 8.9q2.7-1.5 5.4 0t5.4 0' stroke='%23fff7d6' stroke-width='1.7' fill='none'/%3E%3C/svg%3E"); }

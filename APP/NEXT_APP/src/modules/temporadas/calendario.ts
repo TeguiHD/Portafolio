@@ -1,0 +1,90 @@
+/**
+ * Las temporadas del sitio y cuándo empieza y termina cada una, siempre con la fecha de Chile: un visitante con el
+ * reloj en otra zona ve lo mismo que uno en Santiago.
+ *
+ * `temporadaEn` y `aplicarTemporada` son autocontenidas a propósito: el script en línea del `<head>` las lleva como
+ * texto (`toString()`) para marcar la temporada antes del primer pintado. No pueden usar nada de fuera de su cuerpo.
+ * Diseño: docs/superpowers/specs/2026-12-18-temporadas-juegos-ia-design.md.
+ */
+
+export type Temporada = "navidad" | "anio-nuevo" | "san-valentin" | "pascua" | "fiestas-patrias" | "halloween";
+
+export const TEMPORADAS: Record<Temporada, { nombre: string }> = {
+    navidad: { nombre: "Navidad" },
+    "anio-nuevo": { nombre: "Año Nuevo" },
+    "san-valentin": { nombre: "San Valentín" },
+    pascua: { nombre: "Pascua" },
+    "fiestas-patrias": { nombre: "Fiestas Patrias" },
+    halloween: { nombre: "Halloween" },
+};
+
+/** Domingo de Pascua de un año, como [mes (1–12), día]. Algoritmo anónimo gregoriano (Meeus/Jones/Butcher). */
+export function pascua(anio: number): [number, number] {
+    const a = anio % 19, b = Math.floor(anio / 100), c = anio % 100, d = Math.floor(b / 4), e = b % 4;
+    const f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    const i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const n = h + l - 7 * m + 114;
+    return [Math.floor(n / 31), (n % 31) + 1];
+}
+
+/** La temporada vigente en ese instante (fecha de Chile), o null. Autocontenida: ver arriba. */
+export function temporadaEn(ms: number, calcPascua: (anio: number) => [number, number]): Temporada | null {
+    const partes = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(ms));
+    let a = 0, m = 0, d = 0;
+    for (const p of partes) {
+        if (p.type === "year") a = Number(p.value);
+        else if (p.type === "month") m = Number(p.value);
+        else if (p.type === "day") d = Number(p.value);
+    }
+    const k = m * 100 + d;
+    if (k >= 1201 && k <= 1226) return "navidad";
+    if (k >= 1227 || k <= 102) return "anio-nuevo";
+    if (k >= 210 && k <= 215) return "san-valentin";
+    if (k >= 910 && k <= 921) return "fiestas-patrias";
+    if (k >= 1024 && k <= 1101) return "halloween";
+    // Pascua: de Jueves Santo (tres días antes del domingo) al Lunes de Pascua.
+    const p = calcPascua(a), dias = (Date.UTC(a, m - 1, d) - Date.UTC(a, p[0] - 1, p[1])) / 864e5;
+    if (dias >= -3 && dias <= 1) return "pascua";
+    return null;
+}
+
+/** La temporada vigente ahora (o en `ms`), con la fecha de Chile. */
+export function temporada(ms = Date.now()): Temporada | null {
+    return temporadaEn(ms, pascua);
+}
+
+/** El año en Chile en ese instante: con él se recuerda que alguien apagó los adornos de esta temporada (y no de la próxima). */
+export function anioDe(ms = Date.now()): number {
+    return Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric" }).format(new Date(ms)));
+}
+
+/**
+ * Marca `<html data-temporada>` antes de pintar. Autocontenida: ver arriba.
+ * - `?temporada=<clave>` o `?temporada=ninguna` es una vista previa que dura lo que la pestaña (sessionStorage).
+ * - `localStorage["adornos-apagados"] = "<clave>-<año>"`: el visitante apagó los adornos de esta temporada.
+ * - Dentro de una ventana del modo escritorio no hay adornos.
+ * Cada acceso al almacenamiento va en try: en algunos modos privados lanzan.
+ */
+export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua): void {
+    const raiz = document.documentElement;
+    if (raiz.hasAttribute("data-ventana")) return;
+    const validas = ["navidad", "anio-nuevo", "san-valentin", "pascua", "fiestas-patrias", "halloween"];
+    const ahora = Date.now();
+    let t: string | null = en(ahora, calc), vista: string | null = null;
+    const pedida = new URLSearchParams(location.search).get("temporada");
+    if (pedida && (pedida === "ninguna" || validas.indexOf(pedida) >= 0)) vista = pedida;
+    try {
+        if (vista) sessionStorage.setItem("temporada", vista);
+        else vista = sessionStorage.getItem("temporada");
+    } catch { /* sin almacenamiento: la vista previa vale para esta página */ }
+    if (vista === "ninguna") t = null;
+    else if (vista && validas.indexOf(vista) >= 0) t = vista;
+    else if (t) {
+        const anio = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric" }).format(new Date(ahora));
+        try { if (localStorage.getItem("adornos-apagados") === t + "-" + anio) t = null; } catch { /* idem */ }
+    }
+    if (t) raiz.dataset.temporada = t; else delete raiz.dataset.temporada;
+}
+
+/** El código del script en línea: las dos funciones autocontenidas, llamadas con sus dependencias como argumentos. */
+export const CODIGO_TEMPORADA = `try{(${aplicarTemporada.toString()})(${temporadaEn.toString()},${pascua.toString()})}catch(e){}`;
