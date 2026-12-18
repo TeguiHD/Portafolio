@@ -116,6 +116,42 @@ export const JUEGOS: Juego[] = [
         tam: [980, 700],
     },
     {
+        slug: "buscaminas",
+        nombre: "Buscaminas",
+        resumen: "Despeja el campo sin pisar ninguna mina: el primer toque nunca explota y nunca hace falta adivinar.",
+        descripcion: "El buscaminas clásico en tres niveles: principiante (9 × 9, 10 minas), intermedio (16 × 16, 40) y experto "
+            + "(16 × 30, 99; en el celular va en vertical). Cada tablero se sortea después de tu primer toque y se revisa con un "
+            + "resolvedor lógico antes de dártelo: siempre se puede despejar razonando, sin jugarse una casilla al azar. Guarda "
+            + "tus mejores tiempos por nivel en tu equipo.",
+        tipo: "propio",
+        detalle: "Tres niveles, sin adivinar",
+        genero: "Juego de lógica",
+        controles: {
+            pc: ["Abrir: clic", "Bandera: clic derecho o F", "Abrir las vecinas de un número: clic en el número", "Moverse por el tablero: flechas; abrir con Enter"],
+            tactil: ["Abrir: toca", "Bandera: toque largo, o el modo «Poner bandera»"],
+        },
+        creditos: [],
+        tam: [1100, 760],
+    },
+    {
+        slug: "sudoku",
+        nombre: "Sudoku",
+        resumen: "Sudokus con una sola solución, en tres niveles medidos por técnica, y uno del día igual para todos.",
+        descripcion: "Cada sudoku se genera en tu navegador con una sola solución y se mide como lo resolvería una persona: fácil "
+            + "sale con únicos, medio pide pares y bloqueos entre caja y línea, y difícil, técnicas como el X-wing o el XY-wing; "
+            + "nunca hace falta probar al azar. El Sudoku del día es el mismo para todos el mismo día de Chile. Tiene notas, "
+            + "deshacer, aviso de cifras repetidas y tus mejores tiempos.",
+        tipo: "propio",
+        detalle: "Tres niveles y uno del día",
+        genero: "Juego de lógica",
+        controles: {
+            pc: ["Elegir casilla: clic o flechas", "Poner una cifra: 1 a 9", "Borrar: 0 o Supr", "Notas: N, o Mayús y la cifra", "Deshacer: Ctrl + Z"],
+            tactil: ["Poner una cifra: toca la casilla y luego la cifra", "Notas: el botón «Notas»"],
+        },
+        creditos: [],
+        tam: [1040, 760],
+    },
+    {
         slug: "hypersomnia",
         nombre: "Hypersomnia",
         resumen: "Disparos vistos desde arriba, en rondas cortas contra bots o contra otras personas en línea.",

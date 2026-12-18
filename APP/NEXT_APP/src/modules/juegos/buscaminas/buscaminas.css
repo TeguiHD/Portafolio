@@ -1,0 +1,67 @@
+/* Buscaminas (prefijo bm-). Las casillas cerradas son losetas en relieve sobre la materia; al abrirse quedan planas y
+   muestran su número en JetBrains Mono, cada número con su color (y su cifra, para no depender del color). Las casillas
+   nuevas aparecen en onda desde donde se tocó; con movimiento reducido, de una vez. */
+.bm {
+    --celda: calc(var(--lado) / var(--columnas));
+    --cerrada: color-mix(in srgb, var(--sup) 78%, var(--txt) 22%);
+    --cerrada-borde: color-mix(in srgb, var(--txt) 18%, transparent);
+    --abierta: color-mix(in srgb, var(--sup) 55%, transparent);
+    --mina: #ef4444;
+    display: grid; grid-template-columns: repeat(var(--columnas), 1fr); grid-template-rows: repeat(var(--filas), 1fr); gap: max(1px, calc(var(--celda) * .06));
+    width: 100%; aspect-ratio: var(--columnas) / var(--filas); padding: max(4px, calc(var(--celda) * .12));
+    border-radius: clamp(10px, calc(var(--celda) * .5), 18px); border: 1px solid var(--linea-2);
+    background: color-mix(in srgb, var(--sup) 70%, transparent); box-shadow: 0 30px 60px -36px rgb(0 0 0 / .6);
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; box-sizing: border-box;
+    font-family: var(--mono, ui-monospace, monospace);
+}
+:root[data-tema="claro"] .bm { --cerrada: color-mix(in srgb, #fff 70%, #94a3b8 30%); --abierta: color-mix(in srgb, #fff 55%, transparent); --mina: #dc2626; }
+
+.bm-celda {
+    position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; border-radius: max(2px, calc(var(--celda) * .16));
+    background: var(--cerrada); box-shadow: inset 0 1px 0 var(--cerrada-borde), inset 0 -2px 0 rgb(0 0 0 / .18);
+    color: var(--txt); font: 700 calc(var(--celda) * .52) / 1 var(--mono, ui-monospace, monospace); cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: background-color .15s;
+}
+.bm-celda:hover:not([data-abierta]) { background: color-mix(in srgb, var(--cerrada) 80%, var(--acento) 20%); }
+.bm-celda:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; z-index: 1; }
+.bm-celda[data-abierta] { background: var(--abierta); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--txt) 6%, transparent); cursor: default; }
+.bm-celda[data-abierta][data-n] { cursor: pointer; }
+.bm[data-fin] .bm-celda { cursor: default; }
+
+/* Los números: el 1 en el acento; los demás en tonos que se distinguen en ambos temas. */
+.bm-celda[data-n="1"] { color: var(--acento); }
+.bm-celda[data-n="2"] { color: #4ade80; }
+.bm-celda[data-n="3"] { color: var(--bot); }
+.bm-celda[data-n="4"] { color: #a78bfa; }
+.bm-celda[data-n="5"] { color: #f87171; }
+.bm-celda[data-n="6"] { color: #22d3ee; }
+.bm-celda[data-n="7"] { color: var(--txt); }
+.bm-celda[data-n="8"] { color: var(--mut); }
+:root[data-tema="claro"] .bm-celda[data-n="1"] { color: #0f766e; }
+:root[data-tema="claro"] .bm-celda[data-n="2"] { color: #15803d; }
+:root[data-tema="claro"] .bm-celda[data-n="4"] { color: #6d28d9; }
+:root[data-tema="claro"] .bm-celda[data-n="5"] { color: #b91c1c; }
+:root[data-tema="claro"] .bm-celda[data-n="6"] { color: #0e7490; }
+
+.bm-celda svg { width: 72%; height: 72%; overflow: visible; }
+.bm-bandera { fill: var(--bot); }
+.bm-bandera .bm-asta { fill: none; stroke: var(--txt); stroke-width: 2; stroke-linecap: round; }
+.bm-mina { fill: var(--txt); }
+.bm-mina path { fill: none; stroke: var(--txt); stroke-width: 2.2; stroke-linecap: round; }
+.bm-mina .bm-brillo { fill: var(--sup); }
+.bm-celda[data-mina] { background: var(--abierta); }
+.bm-celda[data-explotada] { background: var(--mina); }
+.bm-celda[data-explotada] .bm-mina { fill: #fff; }
+.bm-celda[data-explotada] .bm-mina path { stroke: #fff; }
+.bm-celda[data-explotada] .bm-mina .bm-brillo { fill: var(--mina); }
+/* Una bandera donde no había mina, al perder: tachada. */
+.bm-celda[data-mal]::after { content: ""; position: absolute; inset: 22%; background: linear-gradient(45deg, transparent 44%, var(--mina) 44% 56%, transparent 56%); }
+
+@media (prefers-reduced-motion: no-preference) {
+    .bm-celda[data-nueva] { animation: bm-abrir .32s cubic-bezier(.3, .7, .4, 1) calc(var(--d) * 22ms) backwards; }
+    .bm-celda[data-mina] svg { animation: bm-mina .35s cubic-bezier(.3, .7, .4, 1) calc(var(--d, 0) * 30ms + 80ms) backwards; }
+    .bm-celda[data-bandera] svg { animation: bm-bandera .25s cubic-bezier(.3, 1.4, .5, 1); }
+}
+@keyframes bm-abrir { from { scale: .6; opacity: .2; background-color: var(--cerrada); } }
+@keyframes bm-mina { from { scale: 0; opacity: 0; } }
+@keyframes bm-bandera { from { scale: .3; translate: 0 30%; } }
