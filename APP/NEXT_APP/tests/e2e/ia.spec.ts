@@ -45,11 +45,10 @@ test.describe("/ia", () => {
         }
     });
 
-    test("dice qué no se hizo y por qué", async ({ page }) => {
+    test("no lista los casos que se dejaron fuera", async ({ page }) => {
         await page.goto("/ia");
-        const no = page.locator("#lo-que-no");
-        await expect(no).toContainText("labios");
-        await expect(no).toContainText("miente");
+        await expect(page.locator("#lo-que-no")).toHaveCount(0);
+        await expect(page.locator("main")).not.toContainText(/labios|miente/);
     });
 
     test("el sitemap y llms.txt nombran los casos", async ({ request }) => {

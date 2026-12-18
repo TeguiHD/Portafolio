@@ -90,26 +90,6 @@ export default function IA() {
                         </p>
                     </Vista>
                 </section>
-
-                <section id="lo-que-no" className="plano" data-forma="marco" aria-labelledby="ia-no">
-                    <Vista className="ancho jg-texto">
-                        <h2 id="ia-no"><span className="linea-r"><span>Lo que no está aquí</span></span></h2>
-                        <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            <li>
-                                <b>Leer los labios sin sonido.</b> Los modelos públicos que existen son en inglés, se equivocan en una de cada
-                                cuatro palabras y su licencia no permite este uso.
-                            </li>
-                            <li>
-                                <b>Saber si alguien miente por su cara.</b> No hay método confiable para eso: un veredicto de «miente» saldría
-                                falso muy seguido, y le caería a una persona real.
-                            </li>
-                            <li>
-                                <b>Adivinar lo que otro escribe o teclea.</b> Sirve sobre todo para espiar; aquí cada caso usa solo lo que tú
-                                le das.
-                            </li>
-                        </ul>
-                    </Vista>
-                </section>
             </main>
         </Esqueleto>
     );
