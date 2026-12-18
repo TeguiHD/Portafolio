@@ -39,6 +39,7 @@
 .sl-adornos button { margin-left: 10px; padding: 6px 2px; font: inherit; color: var(--txt); background: none; border: 0; border-bottom: 1px solid var(--linea-2);
   cursor: pointer; transition: border-color .25s; }
 .sl-adornos button:hover, .sl-adornos button:focus-visible { border-color: var(--acento); }
+.sl-pista { display: block; margin-bottom: 2px; color: var(--txt); }
 
 /* ---- Celular: un pie sobrio y ordenado (marca, enlaces en dos columnas, hora y ©), sin el suelo en perspectiva ---- */
 .sl-marca { display: none; }

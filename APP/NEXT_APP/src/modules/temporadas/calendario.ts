@@ -95,7 +95,11 @@ export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua): v
     if (t) {
         raiz.dataset.temporadaVigente = t;
         const anio = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric" }).format(new Date(ahora));
-        try { if (localStorage.getItem("adornos-apagados") === t + "-" + anio) t = null; } catch { /* idem */ }
+        try {
+            if (localStorage.getItem("adornos-apagados") === t + "-" + anio) t = null;
+            // Pascua: si ya se encontraron los cinco huevitos este año, el punto dorado va desde el primer pintado.
+            if (t === "pascua" && JSON.parse(localStorage.getItem("pascua-" + anio) || "[]").length >= 5) raiz.dataset.pascuaCompleta = "";
+        } catch { /* idem */ }
     } else delete raiz.dataset.temporadaVigente;
     if (t) raiz.dataset.temporada = t; else delete raiz.dataset.temporada;
 }

@@ -1,0 +1,23 @@
+/* Pascua (src/modules/temporadas/pascua/Pascua.tsx). Solo se descarga del Jueves Santo al lunes de Pascua. */
+
+/* El huevito: un botón de 30 × 36 px (área de toque cómoda) dentro de una sección ya posicionada. */
+.huevito { position: absolute; z-index: 2; width: 30px; height: 36px; padding: 3px; border: 0; border-radius: 12px; background: none;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale .25s var(--curva, ease); }
+.huevito svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 92%; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .25)); }
+.huevito .cascaron { fill: var(--cascaron); }
+:root[data-tema="claro"] .huevito .cascaron { stroke: #0b111a40; stroke-width: .9; }
+.huevito .franja { fill: none; stroke: #fff; stroke-width: 1.7; stroke-linejoin: round; opacity: .9; }
+.huevito .punto { fill: #fff; opacity: .85; }
+.huevito .brillo { fill: #fff; opacity: .4; }
+.huevito:hover { scale: 1.1; }
+.huevito:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.huevito[data-roto] { pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Casi siempre quieto; cada tanto se tambalea, como si algo se moviera adentro. */
+  .huevito svg { animation: tambalear 5.5s ease-in-out 1.5s infinite; }
+  .huevito[data-roto] svg { animation: abrirse .42s cubic-bezier(.3, .7, .4, 1) both; }
+}
+.huevito[data-roto] { opacity: 0; transition: opacity .42s; }
+@keyframes tambalear { 0%, 82%, 100% { rotate: 0deg; } 86% { rotate: -11deg; } 90% { rotate: 9deg; } 94% { rotate: -5deg; } 97% { rotate: 2deg; } }
+@keyframes abrirse { to { scale: 1.45; rotate: 8deg; } }

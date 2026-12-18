@@ -12,6 +12,7 @@ const MODULOS: Partial<Record<Temporada, () => Promise<{ default: ComponentType 
     navidad: () => import("./navidad/Navidad"),
     "anio-nuevo": () => import("./anio-nuevo/AnioNuevo"),
     "san-valentin": () => import("./san-valentin/SanValentin"),
+    pascua: () => import("./pascua/Pascua"),
     "fiestas-patrias": () => import("./fiestas-patrias/FiestasPatrias"),
     halloween: () => import("./halloween/Halloween"),
 };

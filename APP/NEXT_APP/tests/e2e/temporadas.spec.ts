@@ -338,3 +338,55 @@ test.describe("san valentín, fiestas patrias y halloween", () => {
         }
     });
 });
+
+test.describe("pascua", () => {
+    const RUTAS = ["/", "/juegos", "/herramientas", "/blog", "/sobre-mi"];
+    const huevito = (page: Page) => page.getByRole("button", { name: "Huevito de Pascua escondido" });
+
+    test("un huevito en cada una de las cinco páginas; con los cinco, el punto se vuelve dorado y hay confeti", async ({ page }) => {
+        test.setTimeout(120_000);
+        await page.setViewportSize({ width: 1280, height: 800 });
+        for (const [i, ruta] of RUTAS.entries()) {
+            await page.goto(`${ruta}?temporada=pascua`);
+            const h = huevito(page);
+            await expect(h).toBeAttached({ timeout: 15_000 });
+            await h.scrollIntoViewIfNeeded();
+            await expect(h).toBeVisible();
+            await h.click();
+            await expect(page.locator(".avisos")).toContainText(i < 4 ? `Encontraste ${i + 1} de 5` : "Encontraste los 5");
+            await expect(h).toHaveCount(0);
+        }
+        await expect(page.locator("html")).toHaveAttribute("data-pascua-completa", "");
+        await expect(page.locator("canvas.confeti")).toBeAttached();
+        // De vuelta en la portada: ya no hay huevito y el punto dorado está desde antes de pintar.
+        await page.goto("/?temporada=pascua");
+        await expect(page.locator("html")).toHaveAttribute("data-pascua-completa", "");
+        await expect(page.locator(".sl-adornos")).toContainText("Encontraste los cinco");
+        await page.waitForTimeout(2500);
+        await expect(huevito(page)).toHaveCount(0);
+    });
+
+    test("el pie da la pista y cuenta los que llevas", async ({ page }) => {
+        await page.goto("/blog?temporada=pascua");
+        const pie = page.locator(".sl-adornos");
+        await expect(pie).toContainText("Hay cinco huevitos escondidos en el sitio", { timeout: 15_000 });
+        await expect(pie).toContainText("Llevas 0");
+        const h = huevito(page);
+        await expect(h).toBeAttached({ timeout: 15_000 });
+        await h.scrollIntoViewIfNeeded();
+        await h.click();
+        await expect(pie).toContainText("Llevas 1");
+    });
+
+    test("a 360 px los huevitos se ven y no desbordan la página", async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 760 });
+        for (const ruta of RUTAS) {
+            await page.goto(`${ruta}?temporada=pascua`);
+            const h = huevito(page);
+            await expect(h, ruta).toBeAttached({ timeout: 15_000 });
+            await h.scrollIntoViewIfNeeded();
+            await expect(h, ruta).toBeInViewport();
+            expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), ruta).toBe(true);
+        }
+    });
+});
