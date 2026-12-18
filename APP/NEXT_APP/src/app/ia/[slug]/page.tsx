@@ -28,6 +28,7 @@ export const dynamicParams = false;
 const TITULOS: Record<string, string> = {
     voz: "Transcribir y analizar tu voz en el navegador",
     lapiz: "Escribir en el aire y que la IA lo lea",
+    relieve: "Pasar una foto a 3D con su profundidad, en el navegador",
     tararea: "Pasar un tarareo a notas y a MIDI en el navegador",
 };
 

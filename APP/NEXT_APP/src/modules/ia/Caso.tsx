@@ -8,6 +8,7 @@ import type { SlugIA } from "@/lib/ia";
 const CASOS: Record<SlugIA, ComponentType> = {
     voz: dynamic(() => import("./voz/Voz").then((m) => m.Voz)),
     lapiz: dynamic(() => import("./lapiz/Lapiz").then((m) => m.Lapiz)),
+    relieve: dynamic(() => import("./relieve/Relieve").then((m) => m.Relieve)),
     tararea: dynamic(() => import("./tararea/Tararea").then((m) => m.Tararea)),
 };
 

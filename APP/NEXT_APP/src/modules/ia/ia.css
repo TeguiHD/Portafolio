@@ -121,6 +121,23 @@ html:has(.ia-lienzo-caja) .frente { opacity: 0; }
 .ia-rollo-cabezal::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--txt); opacity: .65; }
 .ia-lista-notas { margin: 0; color: var(--txt); font-size: 17px; line-height: 1.7; word-spacing: .18em; overflow-wrap: anywhere; }
 
+/* Relieve: la foto en 3D ocupa el ancho (limitada por el alto de la pantalla) y los controles van debajo; arrastrar una foto
+   sobre el panel lo marca. */
+.ia-relieve[data-encima] { outline: 2px dashed var(--acento); outline-offset: -8px; }
+.ia-relieve-resultado { display: grid; gap: 18px; min-width: 0; }
+.ia-relieve-caja {
+    --proporcion: 1.5; position: relative; width: min(100%, 70svh * var(--proporcion)); margin-inline: auto; aspect-ratio: var(--proporcion);
+    border-radius: 14px; overflow: hidden; border: 1px solid var(--linea-2); background: #05070b;
+}
+.ia-relieve-lienzo { display: block; width: 100%; height: 100%; touch-action: none; cursor: move; }
+.ia-relieve-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+.ia-relieve-controles .ia-nota { flex-basis: 100%; }
+.ia-relieve-controles .boton[aria-pressed="true"], .ia-relieve-controles .boton.linea[aria-pressed="true"] { background: color-mix(in srgb, var(--acento) 18%, transparent); color: var(--txt); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 60%, transparent); }
+.ia-rango { display: inline-flex; align-items: center; gap: 12px; color: var(--mut); font-size: 15px; }
+.ia-rango input { width: min(200px, 44cqi); accent-color: var(--acento); }
+/* Con la foto en pantalla, las luces de adelante del sitio no pasan sobre ella. */
+html:has(.ia-relieve-caja) .frente { opacity: 0; }
+
 @media (prefers-reduced-motion: reduce) {
     .ia-punto { animation: none; }
     .ia-nota-rollo { transition: none; }

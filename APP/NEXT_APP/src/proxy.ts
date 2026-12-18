@@ -262,11 +262,11 @@ const HONEYPOT_PATTERNS = [
     /\/admin\/(backup|config|debug)/i,
 ]
 
-/** El config.json del modelo de voz (public/ia/voz/<modelo>/config.json, scripts/modelos-ia.mjs) es un archivo real. */
-const CONFIG_MODELO_VOZ = /^\/ia\/voz\/whisper-[\w.-]+\/config\.json$/
+/** El config.json de los modelos de IA (public/ia/<caso>/<modelo con versión>/config.json, scripts/modelos-ia.mjs) es un archivo real. */
+const CONFIG_MODELO_IA = /^\/ia\/(voz\/whisper|relieve\/depth-anything)-[\w.-]+\/config\.json$/
 
 function isHoneypotPath(pathname: string): boolean {
-    if (CONFIG_MODELO_VOZ.test(pathname)) return false
+    if (CONFIG_MODELO_IA.test(pathname)) return false
     return HONEYPOT_PATTERNS.some(pattern => pattern.test(pathname))
 }
 
@@ -324,10 +324,10 @@ const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
  * transformers.js, en un Worker, lee la fábrica de ONNX Runtime (el .mjs de su carpeta), le quita una comprobación de
  * Node y la importa como blob:. Un blob: solo lo puede crear código de este origen, y la página ya lo permite.
  */
-const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js'])
+const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js', '/ia/relieve.worker.js'])
 const CSP_VOZ = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self'"
 const PAGINAS_CON_WASM = new Set(['/ia/lapiz'])
-const CARPETAS_IA = ['/ia/voz/', '/ia/lapiz/', '/ia/tararea/']
+const CARPETAS_IA = ['/ia/voz/', '/ia/lapiz/', '/ia/tararea/', '/ia/relieve/']
 const esModeloIA = (pathname: string) => CARPETAS_IA.some((c) => pathname.startsWith(c))
 
 function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false): string {

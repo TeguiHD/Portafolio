@@ -3,7 +3,7 @@
  * guardan nada. Lo que bajan lo publica scripts/modelos-ia.mjs en public/ia/ (desde el propio sitio, sin CDN de afuera).
  * Diseño: docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
-export type SlugIA = "voz" | "lapiz" | "tararea";
+export type SlugIA = "voz" | "lapiz" | "relieve" | "tararea";
 
 export interface CasoIA {
     slug: SlugIA;
@@ -29,6 +29,7 @@ export interface CasoIA {
 export const RUTAS_IA = {
     workerVoz: "/ia/voz.worker.js",
     workerTararea: "/ia/tararea.worker.js",
+    workerRelieve: "/ia/relieve.worker.js",
     voz: "/ia/voz/",
     mediapipe: "/ia/lapiz/mediapipe-0.10.35",
     manos: "/ia/lapiz/hand_landmarker-float16-1.task",
@@ -92,6 +93,34 @@ export const CASOS_IA: CasoIA[] = [
         pesoMB: 19,
         entrada: "Cámara o pantalla",
         permiso: "camera",
+    },
+    {
+        slug: "relieve",
+        nombre: "Relieve",
+        resumen: "Elige una foto y la IA calcula qué tan lejos está cada punto: la foto pasa a 3D y se mueve con el puntero.",
+        descripcion: "Depth Anything V2, un modelo que estima la profundidad con una sola foto, corre aquí mismo en tu navegador: "
+            + "a cada píxel le asigna qué tan cerca está de la cámara. Con ese mapa la foto se mueve como si la miraras desde un "
+            + "lado: lo cercano se desplaza más que lo lejano y tapa lo que tiene detrás. Puedes ver el mapa de profundidad, "
+            + "ajustar la intensidad y bajar el mapa en PNG o un video corto del movimiento.",
+        pasos: [
+            "La foto se achica a 1280 píxeles por lado como mucho, en tu navegador.",
+            "Depth Anything V2 Small (cuantizado a 8 bits) estima la profundidad en un hilo aparte, a 518 píxeles, y el mapa vuelve al tamaño de la foto.",
+            "El borde de lo cercano se ensancha y se suaviza un poco, para que al moverse no rasgue el fondo.",
+            "WebGL dibuja cada cuadro: por cada píxel busca, de adelante hacia atrás, la primera superficie que lo tapa según hacia dónde miras.",
+        ],
+        privacidad: [
+            "La foto no sale de tu equipo: el modelo se baja de este sitio y corre en tu navegador.",
+            "No se guarda nada: al cerrar la página, la foto y su profundidad desaparecen.",
+            "Es una estimación: el vidrio, los espejos y el cielo a veces quedan a una distancia que no es.",
+        ],
+        creditos: [
+            { proyecto: "Depth Anything V2 Small (TikTok y HKU)", licencia: "Apache 2.0", sitio: "https://huggingface.co/depth-anything/Depth-Anything-V2-Small" },
+            { proyecto: "Transformers.js (Hugging Face)", licencia: "Apache 2.0", sitio: "https://github.com/huggingface/transformers.js" },
+            { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
+            { proyecto: "Foto de ejemplo: Pablo García Saldaña, San Pedro de Atacama", licencia: "CC0", sitio: "https://commons.wikimedia.org/wiki/File:Abandoned_bus_in_San_Pedro_de_Atacama_(Unsplash).jpg" },
+        ],
+        pesoMB: 55,
+        entrada: "Una foto de tu equipo",
     },
     {
         slug: "tararea",

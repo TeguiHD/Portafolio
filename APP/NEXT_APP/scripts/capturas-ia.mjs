@@ -7,8 +7,10 @@
  *   así que el pedido se reenvía a devnico.cl con su origen. Gasta una lectura.
  *
  * - tararea: pasa a notas «Estrellita» tarareada por un sintetizador (tests/e2e/tararea-utils.ts).
+ * - relieve: la foto de ejemplo (public/ia/relieve-ejemplo.jpg, CC0) partida en dos: a la izquierda en 3D, a la derecha su
+ *   mapa de profundidad.
  *
- *   node scripts/capturas-ia.mjs voz [lapiz tararea]
+ *   node scripts/capturas-ia.mjs voz [lapiz relieve tararea]
  *   BASE=http://127.0.0.1:3000 (por omisión: el servidor de prod-local.sh)
  */
 import { createRequire } from "node:module";
@@ -78,10 +80,40 @@ const CASOS = {
             p.style.setProperty("--avance", String((n.offsetLeft + n.offsetWidth * 0.4) / p.clientWidth));
         });
     },
+    relieve: async (pagina) => {
+        await pagina.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+        const lienzo = pagina.locator("canvas.ia-relieve-lienzo");
+        await lienzo.waitFor({ timeout: 150_000 });
+        // El puntero arriba a la derecha: la vista gira un poco, como al moverlo.
+        const caja = await lienzo.boundingBox();
+        await pagina.mouse.move(caja.x + caja.width * 0.85, caja.y + caja.height * 0.3, { steps: 8 });
+        await pagina.waitForTimeout(1200);
+        const foto = await lienzo.screenshot();
+        await pagina.mouse.move(0, 0);
+        await pagina.getByRole("button", { name: "Profundidad", exact: true }).click();
+        await pagina.waitForTimeout(800);
+        const mapa = await lienzo.screenshot();
+        const { width: w, height: h } = await sharp(foto).metadata();
+        const corte = Math.round(w * 0.56);
+        const derecha = await sharp(mapa).extract({ left: corte, top: 0, width: w - corte, height: h }).toBuffer();
+        const raya = await sharp({ create: { width: 3, height: h, channels: 4, background: "#ffffffd9" } }).png().toBuffer();
+        return sharp(foto).composite([{ input: derecha, left: corte, top: 0 }, { input: raya, left: corte - 1, top: 0 }]).png().toBuffer();
+    },
 };
 
 /** Lo que sale en la tarjeta: de la voz y el tarareo, el resultado; del lápiz, el caso entero. */
 const ZONA = { voz: ".ia-resultado", lapiz: ".ia-caso", tararea: ".ia-resultado" };
+
+/** La imagen, recortada a 16:9, en 1280, 960 y 640 px. */
+async function escribir(slug, png) {
+    for (const [ancho, sufijo] of [[1280, ""], [960, "-960"], [640, "-640"]]) {
+        const info = await sharp(png)
+            .resize({ width: ancho, height: Math.round((ancho * 9) / 16), fit: "cover" })
+            .avif({ quality: 55, effort: 6 })
+            .toFile(`${DESTINO}${slug}${sufijo}.avif`);
+        console.log(`${slug}${sufijo}.avif`, `${info.width}×${info.height}`, `${Math.round(info.size / 1024)} KB`);
+    }
+}
 
 const slugs = process.argv.slice(2);
 if (!slugs.length || slugs.some((s) => !CASOS[s])) {
@@ -95,8 +127,14 @@ try {
         // Un alto bajo achica el lienzo (68svh): así el caso entero cabe en 16:9.
         const pagina = await navegador.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
         await pagina.goto(`${BASE}/ia/${slug}`, { waitUntil: "networkidle" });
-        await pagina.addStyleTag({ content: ".frente, #nb, canvas:not(.ia-lienzo) { display: none !important; }" });
-        await CASOS[slug](pagina);
+        await pagina.addStyleTag({ content: ".frente, #nb, canvas:not(.ia-lienzo, .ia-relieve-lienzo) { display: none !important; }" });
+        // Un caso puede armar su propia imagen (relieve); los demás se capturan en su zona.
+        const propia = await CASOS[slug](pagina);
+        if (propia) {
+            await pagina.close();
+            await escribir(slug, propia);
+            continue;
+        }
         await pagina.mouse.move(0, 0);
         await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
         await pagina.waitForTimeout(400);
@@ -110,13 +148,7 @@ try {
         const clip = { x: caja.x + caja.width / 2 - w / 2, y: caja.y + caja.height / 2 - h / 2, width: w, height: h };
         const png = await pagina.screenshot({ clip, fullPage: true });
         await pagina.close();
-        for (const [ancho, sufijo] of [[1280, ""], [960, "-960"], [640, "-640"]]) {
-            const info = await sharp(png)
-                .resize({ width: ancho, height: Math.round((ancho * 9) / 16), fit: "cover" })
-                .avif({ quality: 55, effort: 6 })
-                .toFile(`${DESTINO}${slug}${sufijo}.avif`);
-            console.log(`${slug}${sufijo}.avif`, `${info.width}×${info.height}`, `${Math.round(info.size / 1024)} KB`);
-        }
+        await escribir(slug, png);
     }
 } finally {
     await navegador.close();
