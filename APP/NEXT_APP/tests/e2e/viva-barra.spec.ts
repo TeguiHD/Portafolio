@@ -172,7 +172,8 @@ test.describe("Materia viva: barra", () => {
         const panel = page.locator("#nb-sub-herramientas");
         await expect(panel).toHaveAttribute("popover", "auto"); // ya hidrató: el atributo lo pone el script
         // La barra entra bajando: se mide cuando ya llegó (si no, el botón está más arriba que al volver con el cursor).
-        await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running"));
+        // Las animaciones infinitas (los adornos de temporada que cuelgan de la barra) no se esperan.
+        await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
         const b = (await page.locator("#nb-ir").getByRole("button", { name: "Herramientas" }).boundingBox())!;
         const blog = (await page.locator("#nb-ir").getByRole("link", { name: "Blog" }).boundingBox())!;
         // Cruzar la barra pasando por «Herramientas»: el panel no se abre en el camino.
@@ -232,7 +233,8 @@ test.describe("Materia viva: barra", () => {
         await page.setViewportSize({ width: 861, height: 900 });
         await page.goto("/herramientas");
         const dentro = () => page.evaluate(() => document.querySelector("#nb-hablar")!.getBoundingClientRect().right <= document.querySelector("#nb")!.getBoundingClientRect().right + 0.5);
-        await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running"));
+        // Las animaciones infinitas (los adornos de temporada que cuelgan de la barra) no se esperan.
+        await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
         expect(await dentro(), "arriba").toBe(true);
         await page.mouse.move(430, 600); await page.mouse.wheel(0, 400);
         await expect(page.locator("#nb")).toHaveClass(/nb-baja/);
