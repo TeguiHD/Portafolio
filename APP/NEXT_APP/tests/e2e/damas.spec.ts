@@ -1,0 +1,72 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/** Damas en /juegos/damas: 64 casillas nombradas, elegir y mover, captura obligatoria marcada, el bot responde. */
+test.use({ serviceWorkers: "block" });
+
+const casilla = (page: Page, n: string) => page.getByRole("button", { name: new RegExp(`^${n},`) });
+const esperarTurno = (page: Page) => expect(page.locator(".pt-estado")).toHaveText(/^Te toca/, { timeout: 8000 });
+
+test.describe("damas", () => {
+    test.beforeEach(async ({ page }) => { await page.route("**/api/analytics**", (r) => r.fulfill({ status: 204 })); });
+
+    test("64 casillas; elegir una pieza muestra sus destinos, mover y el bot responde", async ({ page }) => {
+        await page.goto("/juegos/damas");
+        await expect(page.locator(".dm-casilla")).toHaveCount(64);
+        await expect(casilla(page, "c3")).toHaveAccessibleName("c3, tu peón");
+        await expect(casilla(page, "f6")).toHaveAccessibleName("f6, peón del bot");
+        await casilla(page, "c3").click();
+        await expect(casilla(page, "c3")).toHaveAccessibleName("c3, tu peón, elegida");
+        await expect(casilla(page, "b4")).toHaveAccessibleName("b4, vacía, destino");
+        await expect(casilla(page, "d4")).toHaveAccessibleName("d4, vacía, destino");
+        await casilla(page, "d4").click();
+        await expect(casilla(page, "d4")).toHaveAccessibleName(/^d4, tu peón/);
+        await esperarTurno(page);
+        await expect(page.locator(".pt-anuncio")).toContainText("El bot mueve");
+    });
+
+    test("la captura obligatoria se marca y es la única jugada", async ({ page }) => {
+        await page.addInitScript(() => {
+            if (sessionStorage.getItem("sembrado")) return;
+            sessionStorage.setItem("sembrado", "1");
+            localStorage.setItem("juegos:damas:partida", JSON.stringify({ v: 1, ajustes: { nivel: "facil", empieza: "persona" },
+                partida: { nivel: "facil", empieza: "b", jugadas: [{ camino: [42, 35], capturas: [] }, { camino: [21, 28], capturas: [] }] } }));
+        });
+        await page.goto("/juegos/damas");
+        await expect(page.locator(".pt-estado")).toHaveText("Te toca: tienes que comer.");
+        await expect(casilla(page, "d4")).toHaveAccessibleName("d4, tu peón, tiene que comer");
+        await casilla(page, "a3").click();
+        await expect(page.locator(".pt-anuncio")).toHaveText("Tienes que comer con una de las piezas marcadas.");
+        await casilla(page, "d4").click();
+        await expect(casilla(page, "f6")).toHaveAccessibleName("f6, vacía, destino, come 1");
+        await casilla(page, "f6").click();
+        await expect(page.locator(".pt-anuncio")).toContainText("Mueves d4 a f6, come una pieza");
+    });
+
+    test("deshacer vuelve atrás tu jugada y la del bot", async ({ page }) => {
+        await page.goto("/juegos/damas");
+        await casilla(page, "c3").click();
+        await casilla(page, "d4").click();
+        await esperarTurno(page);
+        await page.getByRole("button", { name: "Deshacer" }).click();
+        await expect(casilla(page, "c3")).toHaveAccessibleName("c3, tu peón");
+        await expect(casilla(page, "d4")).toHaveAccessibleName("d4, vacía");
+    });
+
+    test("teclado: flechas y Enter eligen y mueven", async ({ page }) => {
+        await page.goto("/juegos/damas");
+        await casilla(page, "c3").focus();
+        await page.keyboard.press("Enter");
+        await page.keyboard.press("ArrowUp");
+        await page.keyboard.press("ArrowRight");
+        await expect(casilla(page, "d4")).toBeFocused();
+        await page.keyboard.press("Enter");
+        await expect(casilla(page, "d4")).toHaveAccessibleName(/^d4, tu peón/);
+    });
+
+    test("a 360 px el tablero cabe", async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 760 });
+        await page.goto("/juegos/damas");
+        await expect(page.locator(".dm-casilla")).toHaveCount(64);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    });
+});
