@@ -8,6 +8,8 @@
  *   8 bits (onnx-community/whisper-base_timestamped, de openai/whisper-base, Apache-2.0).
  * - Lápiz: MediaPipe Tasks Vision (Apache-2.0) 0.10.35, la última sin el envío de uso a Google que traen las 1.x, y su
  *   modelo de la mano (hand_landmarker, float16, versión 1).
+ * - Relieve: Depth Anything V2 Small (Apache-2.0) cuantizado a 8 bits, en ONNX (onnx-community/depth-anything-v2-small);
+ *   corre con el mismo transformers.js y ONNX Runtime de la voz.
  * - Tararea: ONNX Runtime Web (MIT) en su compilación solo WebAssembly, de la misma versión que la voz, y el modelo de
  *   basic-pitch 0.4.0 (Spotify, Apache-2.0) en ONNX: nmp.onnx, 230 KB.
  *
@@ -89,6 +91,15 @@ const SUELTOS = [
         sha256: "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
         destino: "lapiz/hand_landmarker-float16-1.task",
     },
+    ...Object.entries({
+        "config.json": "3aee5b9bc4f711ee885c2526d871f0c8c6c8c4b26b8e04253d0167f6a83264f5",
+        "preprocessor_config.json": "03576db3c13dd0471fdf5f5e1428befcb95de063fe699879150b293dc9e0a2c6",
+        "onnx/model_quantized.onnx": "fcf51f1b230362b28690bb9d1809bf0431f29cad20534e3f589bd7285547f20d",
+    }).map(([f, sha256]) => ({
+        url: `https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/4472b7362082ad9968fee890ca0f1e5aca36b93d/${f}`,
+        sha256,
+        destino: `relieve/depth-anything-v2-small-4472b73/${f}`,
+    })),
     ...Object.entries({
         "basic_pitch/saved_models/icassp_2022/nmp.onnx": ["nmp.onnx", "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"],
         "LICENSE": ["LICENSE", "929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37"],
