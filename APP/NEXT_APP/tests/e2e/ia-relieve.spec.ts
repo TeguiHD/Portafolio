@@ -96,7 +96,20 @@ test.describe("/ia/relieve", () => {
         const v = await video;
         expect(v.suggestedFilename()).toMatch(/^atacama-relieve\.(webm|mp4)$/);
         const { stat } = await import("node:fs/promises");
-        expect((await stat((await v.path())!)).size).toBeGreaterThan(20_000);
+        const archivo = (await v.path())!;
+        expect((await stat(archivo)).size).toBeGreaterThan(20_000);
+        // El video se mueve de verdad: dura unos 4 s y un cuadro del principio no es igual a uno del final.
+        const { execFileSync } = await import("node:child_process");
+        const tiempos = execFileSync("ffprobe", ["-v", "error", "-select_streams", "v", "-show_entries", "frame=pts_time", "-of", "csv=p=0", archivo], { encoding: "utf8" })
+            .split("\n").map(Number).filter((t) => Number.isFinite(t) && t > 0);
+        expect(Math.max(...tiempos)).toBeGreaterThan(3);
+        expect(Math.max(...tiempos)).toBeLessThan(5.5);
+        const cuadroEn = (t: number) => execFileSync("ffmpeg", ["-v", "error", "-ss", String(t), "-i", archivo, "-frames:v", "1", "-vf", "scale=160:107", "-pix_fmt", "gray", "-f", "rawvideo", "-"]);
+        const [c1, c2] = [cuadroEn(0.4), cuadroEn(3)];
+        expect(c1.length).toBe(160 * 107);
+        let dif = 0;
+        for (let i = 0; i < c1.length; i++) dif += Math.abs(c1[i] - c2[i]);
+        expect(dif / c1.length).toBeGreaterThan(1);
         await expect(page.getByRole("button", { name: "Bajar un video de 4 s" })).toBeEnabled();
         expect(fuera).toEqual([]);
         expect(errores).toEqual([]);
@@ -177,6 +190,25 @@ test.describe("/ia/relieve", () => {
         await expect(page.getByRole("button", { name: "Bajar un video de 4 s" })).toBeEnabled({ timeout: 8000 });
     });
 
+    test("con la intensidad en cero, el video igual trae el vaivén", async ({ page }) => {
+        test.setTimeout(150_000);
+        await page.goto("/ia/relieve");
+        await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+        await expect(page.locator("canvas.ia-relieve-lienzo")).toBeVisible({ timeout: 120_000 });
+        await page.getByRole("slider", { name: "Intensidad" }).fill("0");
+        const video = page.waitForEvent("download");
+        await page.getByRole("button", { name: "Bajar un video de 4 s" }).click();
+        const archivo = (await (await video).path())!;
+        const { execFileSync } = await import("node:child_process");
+        const cuadroEn = (s: number) => execFileSync("ffmpeg", ["-v", "error", "-ss", String(s), "-i", archivo, "-frames:v", "1", "-vf", "scale=160:107", "-pix_fmt", "gray", "-f", "rawvideo", "-"]);
+        const [c1, c2] = [cuadroEn(0.4), cuadroEn(3)];
+        let dif = 0;
+        for (let i = 0; i < c1.length; i++) dif += Math.abs(c1[i] - c2[i]);
+        expect(dif / c1.length).toBeGreaterThan(1);
+        // Y la intensidad elegida sigue en cero.
+        await expect(page.getByRole("slider", { name: "Intensidad" })).toHaveValue("0");
+    });
+
     test("preparar la profundidad no bloquea la página más de 150 ms", async ({ page }) => {
         test.setTimeout(150_000);
         await page.goto("/ia/relieve");
@@ -193,6 +225,54 @@ test.describe("/ia/relieve", () => {
         await page.waitForTimeout(500);
         const largas = await page.evaluate(() => (window as unknown as { __largas: number[] }).__largas);
         expect(Math.max(0, ...largas)).toBeLessThan(150);
+    });
+
+    test("en la vista de profundidad o sin intensidad no dibuja cuadros que no cambian nada", async ({ page }) => {
+        test.setTimeout(150_000);
+        await page.addInitScript(() => {
+            const w = window as unknown as { __dibujos: number };
+            w.__dibujos = 0;
+            const p = WebGL2RenderingContext.prototype, original = p.drawArrays;
+            p.drawArrays = function (this: WebGL2RenderingContext, ...a: Parameters<WebGL2RenderingContext["drawArrays"]>) {
+                if ((this.canvas as HTMLCanvasElement).classList?.contains("ia-relieve-lienzo")) w.__dibujos++;
+                return original.apply(this, a);
+            };
+        });
+        await page.goto("/ia/relieve");
+        await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+        await expect(page.locator("canvas.ia-relieve-lienzo")).toBeVisible({ timeout: 120_000 });
+        const dibujos = () => page.evaluate(() => (window as unknown as { __dibujos: number }).__dibujos);
+        const quieto = async () => { await page.waitForTimeout(400); const a = await dibujos(); await page.waitForTimeout(1500); return (await dibujos()) - a; };
+        const anda = async () => { const a = await dibujos(); await page.waitForTimeout(800); return (await dibujos()) - a; };
+        expect(await anda()).toBeGreaterThan(5);
+        await page.getByRole("button", { name: "Profundidad", exact: true }).click();
+        expect(await quieto()).toBe(0);
+        await page.getByRole("button", { name: "En 3D" }).click();
+        expect(await anda()).toBeGreaterThan(5);
+        await page.getByRole("slider", { name: "Intensidad" }).fill("0");
+        expect(await quieto()).toBe(0);
+        await page.getByRole("slider", { name: "Intensidad" }).fill("60");
+        expect(await anda()).toBeGreaterThan(5);
+    });
+
+    test("a 360 px nada se desborda con la foto procesada, en sus dos vistas y en pausa", async ({ page }) => {
+        test.setTimeout(150_000);
+        await page.setViewportSize({ width: 360, height: 800 });
+        await page.goto("/ia/relieve");
+        await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+        await expect(page.locator("canvas.ia-relieve-lienzo")).toBeVisible({ timeout: 120_000 });
+        const sobra = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        expect(await sobra()).toBeLessThanOrEqual(0);
+        await page.getByRole("button", { name: "Profundidad", exact: true }).click();
+        expect(await sobra()).toBeLessThanOrEqual(0);
+        await page.getByRole("button", { name: "En 3D" }).click();
+        await page.getByRole("button", { name: "Detener el movimiento" }).click();
+        expect(await sobra()).toBeLessThanOrEqual(0);
+        for (const sel of [".ia-relieve-controles", "canvas.ia-relieve-lienzo"]) {
+            const caja = (await page.locator(sel).first().boundingBox())!;
+            expect(caja.x, sel).toBeGreaterThanOrEqual(0);
+            expect(caja.x + caja.width, sel).toBeLessThanOrEqual(360);
+        }
     });
 
     for (const ancho of [360, 1280]) {

@@ -22,6 +22,7 @@ import { ARCHIVO_MOTOR, ARCHIVO_WASM, RUTA_MOTOR } from '@/lib/stockfish'
 import { ORIGEN_HYPERSOMNIA } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
 import { claveLimiteProxy, esPrimerExceso, reglaLimite } from '@/lib/limite-proxy'
+import { esConfigModeloIA, esModeloIA } from '@/lib/ia-rutas'
 
 // ============= SECURITY CONSTANTS =============
 const SECURITY_VERSION = '2.1.0'
@@ -262,11 +263,9 @@ const HONEYPOT_PATTERNS = [
     /\/admin\/(backup|config|debug)/i,
 ]
 
-/** El config.json de los modelos de IA (public/ia/<caso>/<modelo con versión>/config.json, scripts/modelos-ia.mjs) es un archivo real. */
-const CONFIG_MODELO_IA = /^\/ia\/(voz\/whisper|relieve\/depth-anything)-[\w.-]+\/config\.json$/
-
 function isHoneypotPath(pathname: string): boolean {
-    if (CONFIG_MODELO_IA.test(pathname)) return false
+    // El config.json de un modelo de IA publicado (src/lib/ia-rutas.ts) es un archivo real; uno de otra carpeta, no.
+    if (esConfigModeloIA(pathname)) return false
     return HONEYPOT_PATTERNS.some(pattern => pattern.test(pathname))
 }
 
@@ -318,7 +317,7 @@ const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
 /**
  * Casos de IA (src/lib/ia.ts): el Worker de la voz compila ONNX Runtime con la misma CSP que el motor; el lápiz corre
  * MediaPipe en la página, así que solo esa página suma 'wasm-unsafe-eval'. Los modelos van en carpetas con su versión
- * (scripts/modelos-ia.mjs): caché de un año. Ver docs/superpowers/specs/2026-12-17-casos-ia-design.md.
+ * (scripts/modelos-ia.mjs, lista en src/lib/ia-rutas.ts): solo esas rutas tienen caché de un año. Ver docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
 /**
  * transformers.js, en un Worker, lee la fábrica de ONNX Runtime (el .mjs de su carpeta), le quita una comprobación de
@@ -327,8 +326,6 @@ const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
 const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js', '/ia/relieve.worker.js'])
 const CSP_VOZ = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self'"
 const PAGINAS_CON_WASM = new Set(['/ia/lapiz'])
-const CARPETAS_IA = ['/ia/voz/', '/ia/lapiz/', '/ia/tararea/', '/ia/relieve/']
-const esModeloIA = (pathname: string) => CARPETAS_IA.some((c) => pathname.startsWith(c))
 
 function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false): string {
     // Detect if running in development/localhost

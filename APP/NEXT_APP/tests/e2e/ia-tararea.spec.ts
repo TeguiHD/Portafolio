@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { tarareo } from "./tararea-utils";
 
 /**
@@ -93,9 +93,23 @@ function wavLargo(segundos: number) {
     return b;
 }
 
+/** Lo que hizo la voz (el <audio>): sonó, terminó, falló o se negó a partir, y hasta qué segundo llegó. */
+const espiarVoz = (page: Page) => page.addInitScript(() => {
+    const w = window as unknown as { __voz: string[]; __vozHasta: number };
+    w.__voz = []; w.__vozHasta = 0;
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+        for (const ev of ["playing", "ended", "error"]) this.addEventListener(ev, () => w.__voz.push(ev));
+        this.addEventListener("timeupdate", () => { w.__vozHasta = Math.max(w.__vozHasta, this.currentTime); });
+        return play.call(this).catch((e: unknown) => { w.__voz.push("rechazo"); throw e; });
+    };
+});
+const voz = (page: Page) => page.evaluate(() => { const w = window as unknown as { __voz: string[]; __vozHasta: number }; return { eventos: w.__voz, hasta: w.__vozHasta }; });
+
 test.describe("/ia/tararea: casos límite", () => {
     test("escuchar tu voz hasta el final devuelve los controles", async ({ page }) => {
         test.setTimeout(120_000);
+        await espiarVoz(page);
         await page.goto("/ia/tararea");
         await page.locator('input[type="file"]').setInputFiles({ name: "estrellita.wav", mimeType: "audio/wav", buffer: tarareo() });
         await expect(page.locator(".ia-lista-notas")).toBeVisible({ timeout: 90_000 });
@@ -104,7 +118,38 @@ test.describe("/ia/tararea: casos límite", () => {
         // «Estrellita» dura unos 7 s: al terminar la voz vuelven los botones.
         await expect(page.getByRole("button", { name: "Escuchar las notas" })).toBeVisible({ timeout: 15_000 });
         await expect(page.getByRole("button", { name: "Escuchar tu voz" })).toBeEnabled();
+        // Volvieron porque la voz sonó entera, no porque falló.
+        const v = await voz(page);
+        expect(v.eventos).toEqual(expect.arrayContaining(["playing", "ended"]));
+        expect(v.eventos).not.toContain("error");
+        expect(v.eventos).not.toContain("rechazo");
     });
+
+    for (const [boton, espera] of [["Escuchar las notas", 15_000], ["Las dos juntas", 15_000]] as const) {
+        test(`«${boton}» hasta el final devuelve los controles y el cabezal llega al final`, async ({ page }) => {
+            test.setTimeout(120_000);
+            await espiarVoz(page);
+            await page.goto("/ia/tararea");
+            await page.locator('input[type="file"]').setInputFiles({ name: "estrellita.wav", mimeType: "audio/wav", buffer: tarareo() });
+            await expect(page.locator(".ia-lista-notas")).toBeVisible({ timeout: 90_000 });
+            const avance = () => page.locator(".ia-rollo-pista").evaluate((e) => Number(getComputedStyle(e).getPropertyValue("--avance") || 0));
+            let maximo = 0;
+            await page.getByRole("button", { name: boton }).click();
+            await expect(page.getByRole("button", { name: "Detener" })).toBeVisible();
+            await expect.poll(async () => { maximo = Math.max(maximo, await avance()); return page.getByRole("button", { name: "Detener" }).count(); }, { timeout: espera, intervals: [200] }).toBe(0);
+            expect(maximo).toBeGreaterThan(0.9);
+            // Juntas, la voz también sonó (casi) hasta el final; solo las notas, no hay voz.
+            const v = await voz(page);
+            if (boton === "Las dos juntas") {
+                expect(v.eventos).toContain("playing");
+                expect(v.eventos).not.toContain("rechazo");
+                expect(v.eventos).not.toContain("error");
+                expect(v.hasta).toBeGreaterThan(5);
+            } else expect(v.eventos).toEqual([]);
+            await expect(page.getByRole("button", { name: "Escuchar tu voz" })).toBeEnabled();
+            await expect(page.getByRole("button", { name: "Las dos juntas" })).toBeEnabled();
+        });
+    }
 
     test("un audio de más de 10 minutos se rechaza antes de decodificarlo entero", async ({ page }) => {
         await page.goto("/ia/tararea");
