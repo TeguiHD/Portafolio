@@ -172,11 +172,14 @@ export function buscar(e: EstadoDamas, op: OpcionesBusqueda): Jugada {
 
     let elegida = legales[0];
     let orden = legales.slice();
+    const ruido = op.ruido ?? 0;
     for (let prof = 1; prof <= op.profundidad; prof++) {
         const puntajes: { j: Jugada; v: number }[] = [];
         let alfa = -Infinity;
         for (const j of orden) {
-            const v = -negamax(aplicar(e, j), prof - 1, -Infinity, -alfa + 1, 0);
+            // La ventana deja exactas las jugadas hasta `ruido` bajo la mejor (las que se pueden elegir); las peores
+            // salen como cota y quedan fuera del sorteo.
+            const v = -negamax(aplicar(e, j), prof - 1, -Infinity, -(alfa - ruido) + 1, 0);
             if (cortado) break;
             puntajes.push({ j, v });
             if (v > alfa) alfa = v;
@@ -185,7 +188,6 @@ export function buscar(e: EstadoDamas, op: OpcionesBusqueda): Jugada {
         puntajes.sort((a, b) => b.v - a.v);
         orden = puntajes.map((p) => p.j);
         // Los niveles bajos eligen entre las jugadas que quedan cerca de la mejor.
-        const ruido = op.ruido ?? 0;
         const cerca = puntajes.filter((p) => p.v >= puntajes[0].v - ruido * azar());
         elegida = cerca[Math.floor(azar() * cerca.length)].j;
         op.alInformar?.(elegida, prof);

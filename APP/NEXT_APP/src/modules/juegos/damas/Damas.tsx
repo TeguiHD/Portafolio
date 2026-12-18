@@ -69,7 +69,10 @@ export function Damas({ enVentana }: PropsEscena) {
     const [anuncio, setAnuncio] = useState("");
     const [fin, setFin] = useState<{ titulo: string; detalle: string } | null>(null);
     const [foco, setFoco] = useState(42);
-    const [sel, setSel] = useState<number | null>(null);
+    const [sel, setSelBase] = useState<number | null>(null);
+    // Casillas por las que ya se eligió pasar: cuando dos capturas terminan en la misma casilla, se elige el camino.
+    const [paso, setPaso] = useState<number[]>([]);
+    const setSel = (i: number | null) => { setSelBase(i); setPaso([]); };
     const almacen = useRef<Almacen | null>(null);
     const worker = useRef<Worker | null>(null);
     const sinWorker = useRef(false);
@@ -82,7 +85,14 @@ export function Damas({ enVentana }: PropsEscena) {
     const legales = useMemo(() => (listo && !r.fin && estado.turno === PERSONA ? jugadas(estado) : []), [listo, r.fin, estado]);
     const obligadas = new Set(legales.filter((j) => j.capturas.length).map((j) => j.camino[0]));
     const movibles = new Set(legales.map((j) => j.camino[0]));
-    const destinos = sel === null ? [] : legales.filter((j) => j.camino[0] === sel);
+    const destinos = sel === null ? [] : legales.filter((j) => j.camino[0] === sel && paso.every((p, k) => j.camino[k + 1] === p));
+    // Qué casilla se toca para cada jugada: su final si es la única que termina ahí; si no, su próximo paso.
+    const objetivos = new Map<number, Jugada | null>();
+    for (const j of destinos) {
+        const final = j.camino[j.camino.length - 1];
+        if (destinos.filter((x) => x.camino[x.camino.length - 1] === final).length === 1) objetivos.set(final, j);
+        else if (!objetivos.has(j.camino[paso.length + 1])) objetivos.set(j.camino[paso.length + 1], null);
+    }
     const ultima = partida.jugadas.at(-1);
     const propias = partida.jugadas.filter((_, k) => (k % 2 === 0) === (partida.empieza === PERSONA)).length;
 
@@ -168,9 +178,17 @@ export function Damas({ enVentana }: PropsEscena) {
 
     const tocar = (i: number) => {
         if (!listo || r.fin || turnoBot) return;
-        const j = destinos.find((x) => x.camino[x.camino.length - 1] === i);
+        const j = objetivos.get(i);
         if (j) { hacer(partida, j); return; }
-        if (movibles.has(i)) { setSel(sel === i ? null : i); setAnuncio(sel === i ? "" : `${nombre(i)} elegida.`); return; }
+        if (j === null) { setPaso([...paso, i]); setAnuncio(`Pasa por ${nombre(i)}.`); return; }
+        if (movibles.has(i)) {
+            if (sel === i) { setSel(null); setAnuncio(""); return; }
+            setSel(i);
+            const finales = legales.filter((x) => x.camino[0] === i).map((x) => x.camino[x.camino.length - 1]);
+            const repetido = finales.find((f, k) => finales.indexOf(f) !== k);
+            setAnuncio(repetido === undefined ? `${nombre(i)} elegida.` : `${nombre(i)} elegida. Hay más de una captura que termina en ${nombre(repetido)}: elige por dónde pasar.`);
+            return;
+        }
         if (colorDe(estado.tablero[i]) === PERSONA && obligadas.size) { setAnuncio("Tienes que comer con una de las piezas marcadas."); return; }
         setSel(null);
     };
@@ -198,8 +216,11 @@ export function Damas({ enVentana }: PropsEscena) {
         <div ref={refTablero} className="dm" role="group" aria-label="Tablero de damas: tú llevas las claras, abajo" data-turno={!listo || r.fin ? undefined : turnoBot ? "bot" : "persona"} onKeyDown={alTecla}>
             {Array.from({ length: 64 }, (_, i) => {
                 const p = estado.tablero[i];
-                const destino = destinos.find((x) => x.camino[x.camino.length - 1] === i);
-                const extras = [obligadas.has(i) ? "tiene que comer" : "", sel === i ? "elegida" : "", destino ? (destino.capturas.length ? `destino, come ${destino.capturas.length}` : "destino") : ""].filter(Boolean);
+                const destino = objetivos.get(i);
+                const extras = [
+                    obligadas.has(i) ? "tiene que comer" : "", sel === i ? "elegida" : "", paso.includes(i) ? "paso elegido" : "",
+                    destino ? (destino.capturas.length ? `destino, come ${destino.capturas.length}` : "destino") : destino === null ? "paso de la captura" : "",
+                ].filter(Boolean);
                 return (
                     <button
                         key={i}
@@ -211,8 +232,8 @@ export function Damas({ enVentana }: PropsEscena) {
                         data-clara={!oscura(i) || undefined}
                         data-movible={movibles.has(i) || undefined}
                         data-obliga={obligadas.has(i) || undefined}
-                        data-elegida={sel === i || undefined}
-                        data-destino={destino ? (destino.capturas.length ? "come" : "") : undefined}
+                        data-elegida={sel === i || paso.includes(i) || undefined}
+                        data-destino={destino ? (destino.capturas.length ? "come" : "") : destino === null ? "come" : undefined}
                         data-ultima={ultima?.camino.includes(i) || undefined}
                         onFocus={() => setFoco(i)}
                         onClick={() => tocar(i)}

@@ -105,6 +105,39 @@ test.describe("reversi: motor", () => {
         expect(probadas).toBeGreaterThan(1);
     });
 
+    test("el nivel medio se equivoca a propósito, pero nunca más que su ruido", () => {
+        // Con 4 casillas libres la búsqueda del medio (profundidad 4) llega al final: sus puntajes deben ser exactos, y
+        // una jugada podada (una cota, no un valor) no puede pasar por «cercana a la mejor».
+        const exacto = (s: ReturnType<typeof inicial>, paso = false): number => {
+            const js = jugadas(s);
+            if (!js.length) {
+                if (!paso) return -exacto({ ...s, turno: s.turno === 1 ? 2 : 1 }, true);
+                const r = resultado(s);
+                return s.turno === 1 ? r.negras - r.blancas : r.blancas - r.negras;
+            }
+            return Math.max(...js.map((j) => -exacto(aplicar(s, j))));
+        };
+        let probadas = 0;
+        for (let semilla = 1; semilla <= 400; semilla++) {
+            const azar = azarCon(semilla);
+            let s = inicial();
+            while (s.tablero.filter((x) => !x).length > 4 && !resultado(s).fin) {
+                if (debePasar(s)) { s = aplicar(s, PASAR); continue; }
+                const js = jugadas(s);
+                s = aplicar(s, js[Math.floor(azar() * js.length)]);
+            }
+            if (resultado(s).fin || debePasar(s) || jugadas(s).length < 2) continue;
+            const valores = new Map(jugadas(s).map((j) => [j, -exacto(aplicar(s, j))]));
+            const mejor = Math.max(...valores.values());
+            for (const k of [0.5, 0.99]) {
+                const j = buscar(s, { ...NIVELES_REVERSI.medio, limiteMs: 5000, azar: () => k });
+                expect(valores.get(j)!, `semilla ${semilla}, azar ${k}`).toBeGreaterThanOrEqual(mejor - NIVELES_REVERSI.medio.ruido!);
+            }
+            probadas++;
+        }
+        expect(probadas).toBeGreaterThan(100);
+    });
+
     test("el validador rehace la partida y rechaza jugadas ilegales", () => {
         let e = inicial();
         const hechas: number[] = [];

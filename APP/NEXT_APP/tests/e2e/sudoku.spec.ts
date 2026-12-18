@@ -28,6 +28,19 @@ async function vacia(page: Page) {
 test.describe("sudoku", () => {
     test.beforeEach(async ({ page }) => { await page.route("**/api/analytics**", (r) => r.fulfill({ status: 204 })); });
 
+    test("si el Worker falla después de recibir el pedido, el tablero se arma aquí mismo", async ({ page }) => {
+        await page.addInitScript(() => {
+            class WorkerQueFalla extends EventTarget {
+                postMessage() { setTimeout(() => this.dispatchEvent(new Event("error")), 50); }
+                terminate() {}
+            }
+            (window as unknown as { Worker: unknown }).Worker = WorkerQueFalla;
+        });
+        await page.goto("/juegos/sudoku");
+        await expect(page.locator(".sd")).not.toHaveAttribute("aria-busy", "true", { timeout: 8000 });
+        expect(await page.locator(".sd-valor").count()).toBeGreaterThan(20);
+    });
+
     test("81 casillas; poner y borrar con el teclado; las pistas no se tocan", async ({ page }) => {
         await page.goto("/juegos/sudoku");
         await expect(tablero(page)).not.toHaveAttribute("aria-busy", "true", { timeout: 10_000 });

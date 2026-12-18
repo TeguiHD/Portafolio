@@ -131,11 +131,14 @@ export function buscar(e: EstadoReversi, op: OpcionesBusqueda): number {
     // Cada jugada llena una casilla: buscar tantas jugadas como casillas libres ya es el final exacto. Se llega a él
     // profundizando de a uno, así un corte por tiempo deja la mejor jugada de la vuelta anterior.
     const tope = Math.min(exacto ? Math.max(op.profundidad, vacias) : op.profundidad, vacias);
+    const ruido = op.ruido ?? 0;
     for (let prof = 1; prof <= tope; prof++) {
         const puntajes: { j: number; v: number }[] = [];
         let alfa = -Infinity;
         for (const j of orden) {
-            const v = -negamax(aplicar(e, j), prof - 1, -Infinity, -alfa + 1, false);
+            // La ventana deja exactas las jugadas hasta `ruido` bajo la mejor (las que se pueden elegir); las peores
+            // salen como cota y quedan fuera del sorteo.
+            const v = -negamax(aplicar(e, j), prof - 1, -Infinity, -(alfa - ruido) + 1, false);
             if (cortado) break;
             puntajes.push({ j, v });
             if (v > alfa) alfa = v;
@@ -143,7 +146,6 @@ export function buscar(e: EstadoReversi, op: OpcionesBusqueda): number {
         if (cortado) break;
         puntajes.sort((a, b) => b.v - a.v);
         orden = puntajes.map((p) => p.j);
-        const ruido = op.ruido ?? 0;
         const cerca = puntajes.filter((p) => p.v >= puntajes[0].v - ruido * azar());
         elegida = cerca[Math.floor(azar() * cerca.length)].j;
         op.alInformar?.(elegida, prof);
