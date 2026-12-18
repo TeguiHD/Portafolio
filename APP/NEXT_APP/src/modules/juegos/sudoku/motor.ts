@@ -215,8 +215,65 @@ const MIN_PISTAS: Record<NivelSudoku, number> = { facil: 36, medio: 27, dificil:
 /** Intentos por nivel: los difíciles salen en ~1 de cada 100 tableros mínimos (cada intento toma unos 4 ms). */
 const MAX_INTENTOS: Record<NivelSudoku, number> = { facil: 20, medio: 120, dificil: 900 };
 
+/**
+ * Tableros ya calificados, por nivel (salieron de este mismo generador y las pruebas los vuelven a calificar). Si el
+ * sorteo no llega al nivel, se usa uno de estos, disfrazado: las cifras renombradas, bandas, pilas, filas y columnas
+ * barajadas y a veces traspuesto. Esos cambios no cambian qué técnicas hacen falta, así que el nivel sigue siendo el pedido.
+ */
+const RESPALDOS: Record<NivelSudoku, readonly string[]> = {
+    facil: [
+        "...3.....63..1.2.79..5674.1.7..4.32..64.2.71..93.7..6.3.9751..61.8.3..72.....9...",
+        "768.9...39..3....53..1..82.6.37..41...5...2...27..85.6.71..3..42....9..18...1.362",
+        "9.681.57.7.....89..5.7..1.23...4.2....81.74....9.6...31.7..9.4..32.....1.95.813.7",
+    ],
+    medio: [
+        "..1......6...37..484.....3.967..52.....9.6.....53..967.7.....422..56...9......8..",
+        ".......4..214.6.3.8...3.12.2..1..7....7...9....8..3..2.52.1...4.4.7.235..8.......",
+        ".27.8......53.7.....8..5..2..4.6.98..5..4..6..79.3.4..2..4..6.....2.61......9.23.",
+    ],
+    dificil: [
+        "9.......5.234.71....6.8....38....57.4.......1.57....34....6.7....93.562.2.......3",
+        "..4..5.1..3....75.8....6...142.7..6.7.......2.5..6.347...3....1.16....9..2.6..8..",
+        "..9..3.12....9.......2.7.4.4.67...8.1..9.6..5.3...12.9.5.6.9.......7....76.8..5..",
+    ],
+};
+
+/** Resuelve un sudoku de solución única (la búsqueda de contarSoluciones, quedándose con la grilla). */
+function resolverUnica(g: Grilla): Grilla {
+    const v = g.slice();
+    const libre = (i: number, d: number) => COMPANERAS[i].every((j) => v[j] !== d);
+    const buscar = (): boolean => {
+        let mejor = -1, opciones: number[] = [];
+        for (let i = 0; i < 81; i++) {
+            if (v[i]) continue;
+            const o = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter((d) => libre(i, d));
+            if (mejor < 0 || o.length < opciones.length) { mejor = i; opciones = o; if (o.length <= 1) break; }
+        }
+        if (mejor < 0) return true;
+        for (const d of opciones) { v[mejor] = d; if (buscar()) return true; }
+        v[mejor] = 0;
+        return false;
+    };
+    buscar();
+    return v;
+}
+
+/** Uno de los respaldos del nivel, disfrazado con el azar: mismo nivel, otra cara. */
+export function respaldo(nivel: NivelSudoku, azar: () => number): { puzzle: Grilla; solucion: Grilla } {
+    const base = RESPALDOS[nivel][Math.floor(azar() * RESPALDOS[nivel].length)];
+    const pistas = [...base].map((c) => (c === "." ? 0 : Number(c)));
+    const cifras = [0, ...barajar([1, 2, 3, 4, 5, 6, 7, 8, 9], azar)];
+    const orden = () => barajar([0, 1, 2], azar).flatMap((b) => barajar([0, 1, 2], azar).map((k) => b * 3 + k));
+    const filas = orden(), cols = orden(), girar = azar() < 0.5;
+    const disfrazar = (g: Grilla) => Array.from({ length: 81 }, (_, i) => {
+        const f = filas[fila(i)], c = cols[col(i)];
+        return cifras[girar ? g[c * 9 + f] : g[f * 9 + c]];
+    });
+    const puzzle = disfrazar(pistas);
+    return { puzzle, solucion: resolverUnica(puzzle) };
+}
+
 export function generar(nivel: NivelSudoku, azar: () => number): { puzzle: Grilla; solucion: Grilla } {
-    let respaldo: { puzzle: Grilla; solucion: Grilla; rango: number } | null = null;
     for (let intento = 0; intento < MAX_INTENTOS[nivel]; intento++) {
         const solucion = solucionAlAzar(azar);
         const puzzle = solucion.slice();
@@ -230,22 +287,29 @@ export function generar(nivel: NivelSudoku, azar: () => number): { puzzle: Grill
             if (c === "imposible" || RANGO[c] > RANGO[nivel] || contarSoluciones(puzzle) !== 1) { puzzle[i] = a; puzzle[par] = b; continue; }
             pistas -= quita;
         }
-        const c = calificar(puzzle).nivel;
-        if (c === nivel) return { puzzle, solucion };
-        // Si no sale el nivel justo, queda el más cercano por debajo (nunca uno que no se resuelva con técnicas).
-        if (c !== "imposible" && (!respaldo || RANGO[c] > respaldo.rango)) respaldo = { puzzle, solucion, rango: RANGO[c] };
+        if (calificar(puzzle).nivel === nivel) return { puzzle, solucion };
     }
-    return { puzzle: respaldo!.puzzle, solucion: respaldo!.solucion };
+    // Sin el nivel justo tras todos los intentos: uno ya calificado, para que el rótulo y los récords digan la verdad.
+    return respaldo(nivel, azar);
 }
 
-/** La fecha de Chile (AAAA-MM-DD) de ese instante. */
+/** La fecha de Chile (AAAA-MM-DD) de ese instante, armada pieza por pieza (el formato completo cambia según el navegador). */
 export function fechaChile(ms = Date.now()): string {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+    const partes = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(ms));
+    const v = (t: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === t)?.value ?? "";
+    return `${v("year").padStart(4, "0")}-${v("month").padStart(2, "0")}-${v("day").padStart(2, "0")}`;
 }
 
 /** El Sudoku del día: el mismo para todos el mismo día de Chile, de nivel medio. */
 export function delDia(fecha: string): { puzzle: Grilla; solucion: Grilla } {
     return generar("medio", azarCon(semillaDe(`sudoku-${fecha}`)));
+}
+
+/** Lo que el Worker responde a { nivel, semilla } o { dia }: el del día sale de la fecha tal como llega, sin reinterpretarla. */
+export function tableroPedido(m: { nivel?: unknown; semilla?: unknown; dia?: unknown }): { puzzle: Grilla; solucion: Grilla } {
+    if (typeof m.dia === "string") return delDia(m.dia);
+    const nivel = m.nivel === "facil" || m.nivel === "dificil" ? m.nivel : "medio";
+    return generar(nivel, azarCon(typeof m.semilla === "number" ? m.semilla : Date.now()));
 }
 
 /** Las casillas con una cifra repetida en su fila, columna o caja. */

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { azarCon } from "../../src/modules/juegos/comun/azar";
-import { abrir, acorde, alternarBandera, esEstadoBuscaminas, generar, NIVELES_BUSCAMINAS, nuevo, numero, resolver, vecinos, type EstadoBuscaminas } from "../../src/modules/juegos/buscaminas/motor";
+import { abrir, acorde, alternarBandera, esDelNivel, esEstadoBuscaminas, generar, NIVELES_BUSCAMINAS, nuevo, numero, resolver, respaldoSinAdivinar, trasponer, vecinos, type EstadoBuscaminas } from "../../src/modules/juegos/buscaminas/motor";
 
 /** Un tablero armado a mano (sin generar): las minas donde se pide. */
 function armado(filas: number, columnas: number, minas: number[]): EstadoBuscaminas {
@@ -86,5 +86,77 @@ test.describe("buscaminas: motor", () => {
         expect(esEstadoBuscaminas({ ...nuevo(9, 9, 10), mapa: [1, 1, 2, 3, 4, 5, 6, 7, 8, 9] })).toBe(false);
         expect(esEstadoBuscaminas({ ...nuevo(9, 9, 10), minas: 90 })).toBe(false);
         expect(esEstadoBuscaminas(null)).toBe(false);
+    });
+
+    test("el validador exige que el estado sea posible", () => {
+        const mapa = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+        const empezada = { ...nuevo(9, 9, 10), mapa, abiertas: [40, 41], banderas: [0] };
+        expect(esEstadoBuscaminas(empezada)).toBe(true);
+        // Abierta y con bandera a la vez; abiertas o terminada sin minas sorteadas; una mina abierta sin haber perdido.
+        expect(esEstadoBuscaminas({ ...empezada, banderas: [40] })).toBe(false);
+        expect(esEstadoBuscaminas({ ...nuevo(9, 9, 10), abiertas: [40] })).toBe(false);
+        expect(esEstadoBuscaminas({ ...nuevo(9, 9, 10), fin: "perdida", explotada: 3 })).toBe(false);
+        expect(esEstadoBuscaminas({ ...empezada, abiertas: [40, 5] })).toBe(false);
+        // Ganada exige todo lo seguro abierto; perdida, que lo que explotó sea una mina; sin fin no hay explosión.
+        const seguras = Array.from({ length: 71 }, (_, k) => k + 10);
+        expect(esEstadoBuscaminas({ ...empezada, abiertas: seguras, banderas: mapa, fin: "ganada" })).toBe(true);
+        expect(esEstadoBuscaminas({ ...empezada, fin: "ganada" })).toBe(false);
+        expect(esEstadoBuscaminas({ ...empezada, fin: "perdida", explotada: 5 })).toBe(true);
+        expect(esEstadoBuscaminas({ ...empezada, fin: "perdida", explotada: 40 })).toBe(false);
+        expect(esEstadoBuscaminas({ ...empezada, fin: "perdida" })).toBe(false);
+        expect(esEstadoBuscaminas({ ...empezada, explotada: 5 })).toBe(false);
+        // Con minas sorteadas hubo un primer toque, y ese abrió algo; lo que explotó no tenía bandera; si todo lo
+        // seguro estaba abierto, la partida ya estaba ganada.
+        expect(esEstadoBuscaminas({ ...nuevo(9, 9, 10), mapa })).toBe(false);
+        expect(esEstadoBuscaminas({ ...empezada, banderas: [5], fin: "perdida", explotada: 5 })).toBe(false);
+        expect(esEstadoBuscaminas({ ...empezada, abiertas: seguras, fin: "perdida", explotada: 5 })).toBe(false);
+    });
+
+    test("el tablero guardado tiene que ser del nivel guardado, en cualquiera de sus dos orientaciones", () => {
+        expect(esDelNivel(nuevo(9, 9, 10), "principiante")).toBe(true);
+        expect(esDelNivel(nuevo(16, 30, 99), "experto")).toBe(true);
+        expect(esDelNivel(nuevo(30, 16, 99), "experto")).toBe(true);
+        expect(esDelNivel(nuevo(16, 30, 99), "principiante")).toBe(false);
+        expect(esDelNivel(nuevo(16, 16, 39), "intermedio")).toBe(false);
+    });
+
+    test("trasponer gira el tablero sin cambiar la partida: mismos números, aperturas y banderas", () => {
+        let e = abrir(nuevo(16, 30, 99), 7 * 30 + 10, azarCon(3));
+        e = alternarBandera(e, e.mapa![0]);
+        const t = trasponer(e);
+        expect([t.filas, t.columnas, t.minas]).toEqual([30, 16, 99]);
+        const a = (i: number) => (i % 30) * 16 + Math.floor(i / 30);
+        expect(t.abiertas.length).toBe(e.abiertas.length);
+        for (const i of e.abiertas) expect(t.abiertas).toContain(a(i));
+        expect(t.banderas).toEqual([a(e.mapa![0])]);
+        for (let i = 0; i < 480; i++) expect(numero(t, a(i))).toBe(numero(e, i));
+        expect(t.mapa).toEqual([...t.mapa!].sort((x, y) => x - y));
+        expect(esEstadoBuscaminas(t)).toBe(true);
+        const ida = trasponer(t);
+        expect({ ...ida, abiertas: [...ida.abiertas].sort(), banderas: [...ida.banderas].sort() }).toEqual({ ...e, abiertas: [...e.abiertas].sort(), banderas: [...e.banderas].sort() });
+    });
+
+    test("si el azar no da un tablero sin adivinar, igual sale uno comprobado", () => {
+        // Un azar que repite siempre la misma tanda: cada intento baraja igual y da el mismo tablero, que exige adivinar.
+        const base = azarCon(35), tanda = Array.from({ length: 71 }, base);
+        let k = 0;
+        const ciclico = () => tanda[k++ % tanda.length];
+        expect(resolver(9, 9, generar(9, 9, 10, 40, azarCon(35)).minas, 40)).toBe(true);
+        const g = generar(9, 9, 10, 40, ciclico);
+        expect(g.sinAdivinar).toBe(true);
+        expect(resolver(9, 9, g.minas, 40)).toBe(true);
+        expect(g.minas).toHaveLength(10);
+    });
+
+    test("el respaldo armado se resuelve sin adivinar desde cualquier primer toque", () => {
+        for (const [filas, columnas, minas] of [[9, 9, 10], [16, 16, 40], [16, 30, 99], [30, 16, 99]]) {
+            for (let primera = 0; primera < filas * columnas; primera += 7) {
+                const m = respaldoSinAdivinar(filas, columnas, minas, primera);
+                expect(m, `${filas}×${columnas} desde ${primera}`).toHaveLength(minas);
+                expect(new Set(m).size).toBe(minas);
+                for (const z of [primera, ...vecinos(filas, columnas, primera)]) expect(m).not.toContain(z);
+                expect(resolver(filas, columnas, m, primera), `${filas}×${columnas} desde ${primera}`).toBe(true);
+            }
+        }
     });
 });

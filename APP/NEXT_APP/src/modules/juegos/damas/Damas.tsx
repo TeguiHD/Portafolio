@@ -6,7 +6,7 @@ import { pedirJugada } from "../comun/bot";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta, type Resultado } from "../comun/marcador";
 import { moverEnRejilla } from "../comun/rejilla";
 import type { PropsEscena } from "../registro";
-import { esPartidaDamas, jugadas, reconstruir, resultado, type Color, type Jugada, type NivelDamas, type Pieza } from "./motor";
+import { esPartidaDamas, jugadas, jugadasCanonicas, reconstruir, resultado, type Color, type Jugada, type NivelDamas, type Pieza } from "./motor";
 import "./damas.css";
 
 /**
@@ -102,7 +102,9 @@ export function Damas({ enVentana }: PropsEscena) {
         const g = leerEstado(a, "damas", esGuardado);
         if (g) {
             setAjustes(g.ajustes);
-            setPartida(resultado(reconstruir(g.partida.empieza, g.partida.jugadas)).fin ? partidaDe(g.ajustes) : g.partida);
+            // Se rehace con las jugadas del motor, no con los objetos guardados (esGuardado ya comprobó que son legales).
+            const guardada = { ...g.partida, jugadas: jugadasCanonicas(g.partida.empieza, g.partida.jugadas)! };
+            setPartida(resultado(reconstruir(guardada.empieza, guardada.jugadas)).fin ? partidaDe(g.ajustes) : guardada);
         }
         setListo(true);
         return () => { worker.current?.terminate(); worker.current = null; };

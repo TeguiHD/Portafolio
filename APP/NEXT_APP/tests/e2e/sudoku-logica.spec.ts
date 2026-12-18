@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { azarCon } from "../../src/modules/juegos/comun/azar";
-import { calificar, contarSoluciones, delDia, esEstadoSudoku, fechaChile, generar, repetidos } from "../../src/modules/juegos/sudoku/motor";
+import { calificar, contarSoluciones, delDia, esEstadoSudoku, fechaChile, generar, repetidos, respaldo, tableroPedido, type Grilla } from "../../src/modules/juegos/sudoku/motor";
 
 const leer = (s: string) => [...s].map((c) => (c === "." ? 0 : Number(c)));
 // Un sudoku conocido que sale solo con únicos.
@@ -58,5 +58,53 @@ test.describe("sudoku: motor", () => {
         expect(esEstadoSudoku({ ...bien, valores: puzzle.map((v, i) => (i === 0 && v ? (v % 9) + 1 : v)) })).toBe(false);
         expect(esEstadoSudoku({ ...bien, notas: new Array(81).fill(1024) })).toBe(false);
         expect(esEstadoSudoku({ ...bien, puzzle: puzzle.slice(0, 80) })).toBe(false);
+    });
+
+    /** Una solución completa, válida y que calza con las pistas. */
+    const calza = (puzzle: Grilla, solucion: Grilla) => {
+        expect(solucion.every((v) => v >= 1 && v <= 9)).toBe(true);
+        expect(repetidos(solucion).size).toBe(0);
+        expect(puzzle.every((v, i) => v === 0 || v === solucion[i])).toBe(true);
+    };
+
+    for (const nivel of ["facil", "medio", "dificil"] as const) {
+        test(`${nivel}: aunque el azar no dé el nivel, el tablero es de ese nivel`, () => {
+            test.setTimeout(60_000);
+            // Un azar que siempre da lo mismo: el generador no llega al nivel y usa un respaldo ya calificado.
+            const { puzzle, solucion } = generar(nivel, () => 0.1);
+            expect(calificar(puzzle).nivel).toBe(nivel);
+            expect(contarSoluciones(puzzle)).toBe(1);
+            calza(puzzle, solucion);
+        });
+
+        test(`${nivel}: los respaldos, girados y renombrados, conservan su nivel y su solución única`, () => {
+            const vistos = new Set<string>();
+            for (let s = 1; s <= 24; s++) {
+                const { puzzle, solucion } = respaldo(nivel, azarCon(s));
+                expect(calificar(puzzle).nivel, `${nivel} semilla ${s}`).toBe(nivel);
+                expect(contarSoluciones(puzzle)).toBe(1);
+                calza(puzzle, solucion);
+                vistos.add(puzzle.join(""));
+            }
+            expect(vistos.size).toBeGreaterThan(20);
+        });
+    }
+
+    test("la fecha de Chile sale en AAAA-MM-DD aunque el formato del navegador sea otro", () => {
+        // `format` es un accesor del prototipo: se reemplaza y se devuelve con su descriptor.
+        const proto = Intl.DateTimeFormat.prototype, original = Object.getOwnPropertyDescriptor(proto, "format")!;
+        Object.defineProperty(proto, "format", { configurable: true, get: () => () => "18/12/2026" });
+        try {
+            expect(new Intl.DateTimeFormat("en-CA").format(new Date())).toBe("18/12/2026");
+            expect(fechaChile(Date.UTC(2026, 11, 18, 15))).toBe("2026-12-18");
+        } finally {
+            Object.defineProperty(proto, "format", original);
+        }
+    });
+
+    test("el Worker arma el del día con la fecha que recibe, tenga el formato que tenga", () => {
+        expect(tableroPedido({ dia: "2027-04-02" }).puzzle).toEqual(delDia("2027-04-02").puzzle);
+        expect(tableroPedido({ dia: "02/04/2027" }).puzzle).toEqual(delDia("02/04/2027").puzzle);
+        expect(tableroPedido({ nivel: "facil", semilla: 7 }).puzzle).toEqual(generar("facil", azarCon(7)).puzzle);
     });
 });

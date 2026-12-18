@@ -110,6 +110,85 @@ test.describe("sudoku", () => {
         expect(await pistas()).toBe(antes);
     });
 
+    test("el reloj guardado incluye lo que se pensó antes de recargar, aunque no se haya jugado", async ({ page }) => {
+        await page.clock.install();
+        await sembrarCasiListo(page);
+        await page.goto("/juegos/sudoku");
+        await expect(page.locator(".pt-reloj")).toHaveText(/3:2\d/);
+        await page.clock.fastForward(60_000);
+        await page.goto("/juegos");
+        const ms = await page.evaluate(() => JSON.parse(localStorage.getItem("juegos:sudoku:partida")!).ms);
+        expect(ms).toBeGreaterThanOrEqual(260_000);
+    });
+
+    test("cerrar una pestaña vieja no pisa la partida que siguió en otra", async ({ context }) => {
+        await context.route("**/api/analytics**", (r) => r.fulfill({ status: 204 }));
+        const vieja = await context.newPage();
+        await sembrarCasiListo(vieja);
+        await vieja.goto("/juegos/sudoku");
+        await expect(vieja.locator(".pt-reloj")).toHaveText(/3:2\d/);
+        const otra = await context.newPage();
+        await otra.goto("/juegos/sudoku");
+        await expect(otra.locator(".pt-reloj")).toHaveText(/3:2\d/);
+        await celda(otra, 1, 3).click();
+        await otra.keyboard.press("4");
+        await expect(otra.getByRole("dialog").getByRole("heading")).toHaveText("Sudoku resuelto");
+        await vieja.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
+        expect(await vieja.evaluate(() => JSON.parse(localStorage.getItem("juegos:sudoku:partida")!).partida.valores[2])).toBe(4);
+    });
+
+    test("si la hora del equipo retrocede, el tiempo guardado no baja", async ({ page }) => {
+        await page.clock.install({ time: new Date("2026-12-18T15:00:00Z") });
+        await sembrarCasiListo(page);
+        await page.goto("/juegos/sudoku");
+        await expect(page.locator(".pt-reloj")).toHaveText(/3:2\d/);
+        await page.clock.setSystemTime(new Date("2026-12-18T14:00:00Z"));
+        await page.evaluate(() => dispatchEvent(new PageTransitionEvent("pagehide")));
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem("juegos:sudoku:partida")!).ms)).toBeGreaterThanOrEqual(200_000);
+    });
+
+    test("Borrar quita también las notas, y borrar lo que ya está vacío no queda para deshacer", async ({ page }) => {
+        await page.goto("/juegos/sudoku");
+        await expect(tablero(page)).not.toHaveAttribute("aria-busy", "true", { timeout: 10_000 });
+        const c = await vacia(page);
+        const deshacer = page.getByRole("button", { name: "Deshacer" });
+        await c.click();
+        await page.getByRole("button", { name: "Borrar" }).click();
+        await expect(deshacer).toBeDisabled();
+        await c.click();
+        await page.keyboard.press("n");
+        await page.keyboard.press("2");
+        await page.keyboard.press("5");
+        await page.keyboard.press("n");
+        await expect(c).toHaveAccessibleName(/vacía, notas 2 5$/);
+        await page.getByRole("button", { name: "Borrar" }).click();
+        await expect(c).toHaveAccessibleName(/, vacía$/);
+        await deshacer.click();
+        await expect(c).toHaveAccessibleName(/vacía, notas 2 5$/);
+    });
+
+    test("Mayús y la cifra pone una nota aunque la tecla escriba un signo", async ({ page }) => {
+        await page.goto("/juegos/sudoku");
+        await expect(tablero(page)).not.toHaveAttribute("aria-busy", "true", { timeout: 10_000 });
+        const c = await vacia(page);
+        await c.click();
+        await page.keyboard.press("Shift+Digit3");
+        await page.keyboard.press("Shift+Digit7");
+        await expect(c).toHaveAccessibleName(/vacía, notas 3 7$/);
+    });
+
+    test("un del día guardado como resuelto sin estarlo se puede seguir jugando", async ({ page }) => {
+        await page.addInitScript(([s, p]) => {
+            const fecha = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+            const solucion = [...s].map(Number), puzzle = [...p].map((c) => (c === "." ? 0 : Number(c)));
+            localStorage.setItem("juegos:sudoku:partida", JSON.stringify({ v: 1, modo: "dia", fecha, ms: 1000, resuelto: true, repetidos: true, partida: { puzzle, solucion, valores: puzzle.slice(), notas: new Array(81).fill(0) } }));
+        }, [SOLUCION, PUZZLE]);
+        await page.goto("/juegos/sudoku");
+        await expect(page.locator(".pt-estado")).toHaveText(/Faltan \d+ casillas del Sudoku del día/, { timeout: 10_000 });
+        await expect(tablero(page)).not.toHaveAttribute("data-resuelto", "");
+        await expect(page.getByRole("button", { name: "Borrar" })).toBeEnabled();
+    });
+
     test("a 360 px el tablero y las cifras caben", async ({ page }) => {
         await page.setViewportSize({ width: 360, height: 760 });
         await page.goto("/juegos/sudoku");

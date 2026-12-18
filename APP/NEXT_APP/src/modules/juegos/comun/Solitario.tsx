@@ -54,7 +54,7 @@ const seVe = (el: Element) => el.getClientRects().length > 0;
 export function Solitario(p: PropsSolitario) {
     const raiz = useRef<HTMLDivElement>(null);
     const dialogo = useRef<HTMLDialogElement>(null);
-    const idTitulo = useId();
+    const idTitulo = useId(), idDetalle = useId();
     const abierto = p.fin !== null;
 
     // Igual que en Partida: el diálogo de fin solo se abre a la vista (no dentro de una ventana minimizada).
@@ -99,9 +99,9 @@ export function Solitario(p: PropsSolitario) {
                     {p.pie}
                 </div>
             </div>
-            <dialog ref={dialogo} className="pt-fin" aria-labelledby={idTitulo} onClose={alCerrar}>
+            <dialog ref={dialogo} className="pt-fin" aria-labelledby={idTitulo} aria-describedby={idDetalle} onClose={alCerrar}>
                 <h1 id={idTitulo}>{p.fin?.titulo}</h1>
-                <p>{p.fin?.detalle}</p>
+                <p id={idDetalle}>{p.fin?.detalle}</p>
                 <form method="dialog" className="pt-fin-botones">
                     <button type="submit" className="boton lleno" autoFocus onClick={p.alJugarOtra}>Jugar otra</button>
                     <button type="submit" className="boton">Ver el tablero</button>
