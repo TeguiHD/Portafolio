@@ -324,10 +324,11 @@ const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
  * transformers.js, en un Worker, lee la fábrica de ONNX Runtime (el .mjs de su carpeta), le quita una comprobación de
  * Node y la importa como blob:. Un blob: solo lo puede crear código de este origen, y la página ya lo permite.
  */
-const WORKER_VOZ = '/ia/voz.worker.js'
+const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js'])
 const CSP_VOZ = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self'"
 const PAGINAS_CON_WASM = new Set(['/ia/lapiz'])
-const esModeloIA = (pathname: string) => pathname.startsWith('/ia/voz/') || pathname.startsWith('/ia/lapiz/')
+const CARPETAS_IA = ['/ia/voz/', '/ia/lapiz/', '/ia/tararea/']
+const esModeloIA = (pathname: string) => CARPETAS_IA.some((c) => pathname.startsWith(c))
 
 function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false): string {
     // Detect if running in development/localhost
@@ -437,8 +438,8 @@ function politicaDePermisos(pathname: string): string {
     if (pathname === '/herramientas/qr' || pathname === '/escritorio' || pathname === '/escritorio/app/qr') {
         politica = politica.replace('geolocation=()', 'geolocation=(self)')
     }
-    // Cada caso de IA pide solo lo suyo, y solo en su página: la voz, el micrófono; el lápiz, la cámara.
-    if (pathname === '/ia/voz') politica = politica.replace('microphone=()', 'microphone=(self)')
+    // Cada caso de IA pide solo lo suyo, y solo en su página: la voz y el tarareo, el micrófono; el lápiz, la cámara.
+    if (pathname === '/ia/voz' || pathname === '/ia/tararea') politica = politica.replace('microphone=()', 'microphone=(self)')
     if (pathname === '/ia/lapiz') politica = politica.replace('camera=()', 'camera=(self)')
     return politica
 }
@@ -791,7 +792,7 @@ export async function proxy(request: NextRequest) {
     const enmarcable = !incrustable && enmarcableEnEscritorio(pathname)
     const csp = pathname === WORKER_MOTOR
         ? CSP_MOTOR
-        : pathname === WORKER_VOZ
+        : WORKERS_IA.has(pathname)
         ? CSP_VOZ
         : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable, PAGINAS_CON_WASM.has(pathname))
     const earlySecurityHeaders = {
