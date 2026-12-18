@@ -6,11 +6,14 @@
  * - lapiz: escribe «hola» en la pantalla y lo lee el Worker de producción (infra/ia-lapiz): el servidor local no lo tiene,
  *   así que el pedido se reenvía a devnico.cl con su origen. Gasta una lectura.
  *
- *   node scripts/capturas-ia.mjs voz [lapiz]
+ * - tararea: pasa a notas «Estrellita» tarareada por un sintetizador (tests/e2e/tararea-utils.ts).
+ *
+ *   node scripts/capturas-ia.mjs voz [lapiz tararea]
  *   BASE=http://127.0.0.1:3000 (por omisión: el servidor de prod-local.sh)
  */
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { tarareo } from "../tests/e2e/tararea-utils.ts";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("@playwright/test");
@@ -64,10 +67,21 @@ const CASOS = {
         await pagina.locator(".ia-lectura b").waitFor({ timeout: 20_000 });
         console.log("leyó:", await pagina.locator(".ia-lectura").textContent());
     },
+    tararea: async (pagina) => {
+        await pagina.locator('input[type="file"]').setInputFiles({ name: "estrellita.wav", mimeType: "audio/wav", buffer: tarareo() });
+        await pagina.locator(".ia-rollo").waitFor({ timeout: 90_000 });
+        // El cabezal sobre la séptima nota, como al escucharla.
+        await pagina.locator(".ia-rollo-pista").evaluate((p) => {
+            const n = p.querySelectorAll(".ia-nota-rollo")[6];
+            n.setAttribute("data-sonando", "");
+            p.setAttribute("data-sonando", "");
+            p.style.setProperty("--avance", String((n.offsetLeft + n.offsetWidth * 0.4) / p.clientWidth));
+        });
+    },
 };
 
-/** Lo que sale en la tarjeta: de la voz, el resultado (el texto y las mediciones); del lápiz, el caso entero. */
-const ZONA = { voz: ".ia-resultado", lapiz: ".ia-caso" };
+/** Lo que sale en la tarjeta: de la voz y el tarareo, el resultado; del lápiz, el caso entero. */
+const ZONA = { voz: ".ia-resultado", lapiz: ".ia-caso", tararea: ".ia-resultado" };
 
 const slugs = process.argv.slice(2);
 if (!slugs.length || slugs.some((s) => !CASOS[s])) {

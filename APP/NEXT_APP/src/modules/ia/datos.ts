@@ -19,7 +19,7 @@ export function aplicacionSchema(c: CasoIA): JsonLdObject {
         inLanguage: "es",
         applicationCategory: "MultimediaApplication",
         operatingSystem: "Cualquiera con un navegador actual",
-        browserRequirements: c.permiso === "microphone" ? "Micrófono (opcional) y WebAssembly" : "Cámara (opcional) y WebAssembly",
+        browserRequirements: c.permiso === "microphone" ? "Micrófono (opcional) y WebAssembly" : c.permiso === "camera" ? "Cámara (opcional) y WebAssembly" : "WebAssembly y WebGL 2",
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "CLP" },
         author: { "@id": `${SITE_URL}/#person` },

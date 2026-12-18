@@ -28,6 +28,7 @@ export const dynamicParams = false;
 const TITULOS: Record<string, string> = {
     voz: "Transcribir y analizar tu voz en el navegador",
     lapiz: "Escribir en el aire y que la IA lo lea",
+    tararea: "Pasar un tarareo a notas y a MIDI en el navegador",
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

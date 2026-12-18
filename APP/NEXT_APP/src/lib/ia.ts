@@ -3,7 +3,7 @@
  * guardan nada. Lo que bajan lo publica scripts/modelos-ia.mjs en public/ia/ (desde el propio sitio, sin CDN de afuera).
  * Diseño: docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
-export type SlugIA = "voz" | "lapiz";
+export type SlugIA = "voz" | "lapiz" | "tararea";
 
 export interface CasoIA {
     slug: SlugIA;
@@ -19,13 +19,16 @@ export interface CasoIA {
     creditos: { proyecto: string; licencia: string; sitio: string }[];
     /** Lo que baja al empezar, en MB (queda guardado para la próxima vez). */
     pesoMB: number;
-    /** El permiso del navegador que pide (la página lo concede solo a sí misma, ver src/proxy.ts). */
-    permiso: "microphone" | "camera";
+    /** Con qué se usa, para las tarjetas («Micrófono o archivo») y los requisitos de sus datos estructurados. */
+    entrada: string;
+    /** El permiso del navegador que pide, si pide uno (la página lo concede solo a sí misma, ver src/proxy.ts). */
+    permiso?: "microphone" | "camera";
 }
 
 /** Las versiones publicadas: las rutas llevan la versión y se guardan en caché para siempre. */
 export const RUTAS_IA = {
     workerVoz: "/ia/voz.worker.js",
+    workerTararea: "/ia/tararea.worker.js",
     voz: "/ia/voz/",
     mediapipe: "/ia/lapiz/mediapipe-0.10.35",
     manos: "/ia/lapiz/hand_landmarker-float16-1.task",
@@ -60,6 +63,7 @@ export const CASOS_IA: CasoIA[] = [
             { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
         ],
         pesoMB: 107,
+        entrada: "Micrófono o archivo",
         permiso: "microphone",
     },
     {
@@ -86,7 +90,36 @@ export const CASOS_IA: CasoIA[] = [
             { proyecto: "Filtro One Euro (Casiez, Roussel y Vogel, 2012)", licencia: "algoritmo publicado", sitio: "https://gery.casiez.net/1euro/" },
         ],
         pesoMB: 19,
+        entrada: "Cámara o pantalla",
         permiso: "camera",
+    },
+    {
+        slug: "tararea",
+        nombre: "Tararea",
+        resumen: "Tararea, silba o canta una melodía y la IA la pasa a notas: la ves en un rollo de piano, la escuchas y la bajas en MIDI.",
+        descripcion: "Basic Pitch, un modelo de Spotify para transcribir música, corre aquí mismo en tu navegador: escucha tu "
+            + "tarareo cada 12 milisegundos y marca qué nota suena y dónde empieza. De eso salen las notas con su nombre, la "
+            + "tonalidad más probable y el tempo. Puedes escucharlas con un sintetizador, compararlas con tu voz y bajarlas como "
+            + "MIDI para seguir en cualquier programa de música.",
+        pasos: [
+            "El audio se convierte a 22 050 Hz y se corta en ventanas de 2 segundos que se traslapan.",
+            "Basic Pitch (230 KB, en ONNX Runtime) estima en cada ventana qué teclas del piano suenan y dónde empieza cada nota.",
+            "Las activaciones pasan a notas con el mismo método que publica Spotify, y queda una nota a la vez, como canta una voz.",
+            "La tonalidad sale de comparar cuánto suena cada nota con los perfiles de Krumhansl y Kessler; el tempo, de la distancia típica entre notas.",
+        ],
+        privacidad: [
+            "El audio no sale de tu equipo: el modelo se baja de este sitio y corre en tu navegador.",
+            "No se guarda nada: al cerrar la página, la grabación y las notas desaparecen.",
+            "Funciona mejor con una melodía sola, sin música de fondo.",
+        ],
+        creditos: [
+            { proyecto: "Basic Pitch (Spotify)", licencia: "Apache 2.0", sitio: "https://github.com/spotify/basic-pitch" },
+            { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
+            { proyecto: "Perfiles tonales (Krumhansl y Kessler, 1982)", licencia: "algoritmo publicado", sitio: "https://doi.org/10.1037/0033-295X.89.4.334" },
+        ],
+        pesoMB: 15,
+        entrada: "Micrófono o archivo",
+        permiso: "microphone",
     },
 ];
 

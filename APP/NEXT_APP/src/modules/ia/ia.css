@@ -95,7 +95,34 @@ html:has(.ia-lienzo-caja) .frente { opacity: 0; }
 :root[data-tema="claro"] .ia-lectura b { color: var(--acento-tinta, var(--txt)); }
 .ia-historial { margin: 0; color: var(--mut); font-size: 15px; }
 
+/* Tararea: el rollo de piano. Una fila por semitono (las de las teclas negras, un poco más oscuras), una barra por nota
+   con su nombre, y el cabezal, que se mueve con transform según --avance (0 a 1) mientras se escucha. */
+.ia-rollo {
+    --alto-fila: 15px; display: grid; grid-template-columns: 46px minmax(0, 1fr); margin: 0; border-radius: 12px;
+    border: 1px solid var(--linea-2); overflow: hidden; background: var(--fondo);
+}
+.ia-rollo-teclas { display: grid; grid-auto-rows: var(--alto-fila); border-right: 1px solid var(--linea); color: var(--mut); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.ia-rollo-teclas span { padding-left: 7px; line-height: var(--alto-fila); white-space: nowrap; }
+.ia-rollo-teclas span[data-negra], .ia-rollo-fila[data-negra] { background: color-mix(in srgb, var(--txt) 5%, transparent); }
+.ia-rollo-pista { --avance: 0; position: relative; height: calc(var(--filas) * var(--alto-fila)); overflow: hidden; }
+.ia-rollo-fila { display: block; height: var(--alto-fila); border-bottom: 1px solid color-mix(in srgb, var(--linea) 45%, transparent); }
+.ia-nota-rollo {
+    position: absolute; height: calc(var(--alto-fila) - 2px); margin-top: 1px; padding-left: 4px; border-radius: 4px; overflow: hidden;
+    background: var(--acento); opacity: calc(.55 + var(--fuerza, 1) * .45); color: #04201c;
+    font-size: 10px; font-weight: 700; line-height: calc(var(--alto-fila) - 2px); white-space: nowrap; transition: box-shadow .12s;
+}
+.ia-nota-rollo[data-sonando] { opacity: 1; box-shadow: 0 0 0 2px var(--txt), 0 0 14px color-mix(in srgb, var(--acento) 70%, transparent); }
+.ia-rollo-cabezal { position: absolute; inset: 0; pointer-events: none; opacity: 0; transform: translateX(calc(var(--avance) * 100%)); }
+.ia-rollo-pista[data-sonando] .ia-rollo-cabezal { opacity: 1; }
+@container caso (min-width: 700px) {
+    .ia-rollo { --alto-fila: 19px; }
+    .ia-nota-rollo { font-size: 11px; }
+}
+.ia-rollo-cabezal::before { content: ""; position: absolute; top: 0; bottom: 0; left: -1px; width: 2px; background: var(--txt); opacity: .65; }
+.ia-lista-notas { margin: 0; color: var(--txt); font-size: 17px; line-height: 1.7; word-spacing: .18em; overflow-wrap: anywhere; }
+
 @media (prefers-reduced-motion: reduce) {
     .ia-punto { animation: none; }
+    .ia-nota-rollo { transition: none; }
     .ia-nivel i, .ia-palabra { transition: none; }
 }

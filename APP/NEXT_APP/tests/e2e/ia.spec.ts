@@ -67,7 +67,7 @@ test.describe("/ia", () => {
 });
 
 test.describe("permisos y cabeceras", () => {
-    test("solo /ia/voz puede pedir el micrófono y solo /ia/lapiz la cámara", async ({ request }) => {
+    test("solo /ia/voz y /ia/tararea pueden pedir el micrófono, y solo /ia/lapiz la cámara", async ({ request }) => {
         const politica = async (ruta: string) => (await request.get(ruta)).headers()["permissions-policy"] ?? "";
         const voz = await politica("/ia/voz");
         const lapiz = await politica("/ia/lapiz");
@@ -75,6 +75,7 @@ test.describe("permisos y cabeceras", () => {
         expect(voz).toContain("camera=()");
         expect(lapiz).toContain("camera=(self)");
         expect(lapiz).toContain("microphone=()");
+        expect(await politica("/ia/tararea")).toContain("microphone=(self)");
         for (const ruta of ["/", "/ia"]) {
             const p = await politica(ruta);
             expect(p, ruta).toContain("camera=()");

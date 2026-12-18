@@ -8,6 +8,8 @@
  *   8 bits (onnx-community/whisper-base_timestamped, de openai/whisper-base, Apache-2.0).
  * - Lápiz: MediaPipe Tasks Vision (Apache-2.0) 0.10.35, la última sin el envío de uso a Google que traen las 1.x, y su
  *   modelo de la mano (hand_landmarker, float16, versión 1).
+ * - Tararea: ONNX Runtime Web (MIT) en su compilación solo WebAssembly, de la misma versión que la voz, y el modelo de
+ *   basic-pitch 0.4.0 (Spotify, Apache-2.0) en ONNX: nmp.onnx, 230 KB.
  *
  * Cada archivo se comprueba contra su SHA-256 fijado aquí; los paquetes de npm, además, contra la integridad que publica
  * el registro. Los archivos no van al repositorio (pesan ~120 MB): public/ia/*\/ está en .gitignore y este script se
@@ -47,6 +49,18 @@ const PAQUETES = [
             "dist/ort-wasm-simd-threaded.asyncify.wasm": "49871f5a4409519797e127440868a6d1923339d9185907f301a5b2a1d90af082",
         },
     },
+    // La misma versión que la voz, en su compilación solo WebAssembly (la de la voz trae WebGPU y pesa el doble).
+    {
+        nombre: "onnxruntime-web", version: "1.31.0-dev.20260914-8d85527a0",
+        tarball: "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.0-dev.20260914-8d85527a0.tgz",
+        sha256: "0de27582f3e3189dec4a2082513a0af1ea79ae7fd3039bbfe634a526e173cbe0",
+        destino: "tararea/ort-1.31.0-dev.20260914",
+        archivos: {
+            "dist/ort.wasm.min.mjs": "1617c813ada08592706d29a9963ab6258864dce4299bd402d2196bd648b63bfe",
+            "dist/ort-wasm-simd-threaded.mjs": "c57ca56328877353a575e51bbca6f18450027d6c9bf2307a2cb2c41363b4de9f",
+            "dist/ort-wasm-simd-threaded.wasm": "06ba057753da3847e4c24f02d91ab133455b0817c69a44993a9a53a2146df9e3",
+        },
+    },
     {
         nombre: "@mediapipe/tasks-vision", version: "0.10.35",
         tarball: "https://registry.npmjs.org/@mediapipe/tasks-vision/-/tasks-vision-0.10.35.tgz",
@@ -75,6 +89,10 @@ const SUELTOS = [
         sha256: "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
         destino: "lapiz/hand_landmarker-float16-1.task",
     },
+    ...Object.entries({
+        "basic_pitch/saved_models/icassp_2022/nmp.onnx": ["nmp.onnx", "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"],
+        "LICENSE": ["LICENSE", "929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37"],
+    }).map(([f, [nombre, sha256]]) => ({ url: `https://raw.githubusercontent.com/spotify/basic-pitch/v0.4.0/${f}`, sha256, destino: `tararea/basic-pitch-0.4.0/${nombre}` })),
 ];
 
 const sha256 = (datos) => createHash("sha256").update(datos).digest("hex");

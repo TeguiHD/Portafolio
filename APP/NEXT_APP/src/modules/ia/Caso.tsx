@@ -1,10 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
 import type { SlugIA } from "@/lib/ia";
-import { Lapiz } from "./lapiz/Lapiz";
-import { Voz } from "./voz/Voz";
 
-/** El caso en su página. */
+/** El caso en su página: cada uno en su propio trozo de JavaScript, así una página no baja el código de los otros. */
+const CASOS: Record<SlugIA, ComponentType> = {
+    voz: dynamic(() => import("./voz/Voz").then((m) => m.Voz)),
+    lapiz: dynamic(() => import("./lapiz/Lapiz").then((m) => m.Lapiz)),
+    tararea: dynamic(() => import("./tararea/Tararea").then((m) => m.Tararea)),
+};
+
 export function Caso({ slug }: { slug: SlugIA }) {
-    return slug === "voz" ? <Voz /> : <Lapiz />;
+    const Componente = CASOS[slug];
+    return <Componente />;
 }
