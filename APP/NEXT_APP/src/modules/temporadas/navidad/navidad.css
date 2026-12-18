@@ -25,6 +25,8 @@
 /* Al volver a encenderse, una ola de izquierda a derecha. */
 .guirnalda.ola .ampolleta i::after { animation: destello .7s ease-out calc(var(--i) * 55ms) both; }
 
+/* Cuando la barra se esconde al bajar, lo que cuelga de ella se va con ella (si no, quedaría flotando arriba). */
+.nb-oculta .guirnalda { opacity: 0; transition: opacity .3s; }
 @keyframes titilar { 0%, 100% { opacity: .9; } 50% { opacity: .22; } }
 @keyframes destello { from { opacity: 0; scale: .4; } 60% { opacity: 1; scale: 1.35; } to { opacity: .85; scale: 1; } }
 @keyframes guirnalda-entra { from { opacity: 0; translate: 0 -6px; } }

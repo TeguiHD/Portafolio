@@ -1,0 +1,46 @@
+/* Fiestas Patrias (src/modules/temporadas/fiestas-patrias/FiestasPatrias.tsx). Solo se descarga del 10 al 21 de septiembre. */
+
+/* --- Banderines: cuelgan del borde inferior de la barra, como la guirnalda de Navidad --- */
+.banderines { position: absolute; left: 22px; right: 22px; top: calc(100% - 4px); height: 24px; pointer-events: none; z-index: -1;
+  --rojo: #ef4444; --blanco: #f8fafc; --azul: #3b82f6; --cordel: color-mix(in srgb, var(--txt) 32%, transparent);
+  animation: banderines-entran .9s var(--curva, ease) both; }
+:root[data-tema="claro"] .banderines { --rojo: #d52b1e; --blanco: #dfe5ee; --azul: #0039a6; --cordel: #0b111a55; }
+.banderines svg { position: absolute; inset: 0 0 auto; width: 100%; height: 10px; overflow: visible; }
+.banderines path { fill: none; stroke: var(--cordel); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+
+/* Área de toque de 14 × 20 px; el triángulo de tela va en el <i>, que gira desde el cordel. */
+.banderin { position: absolute; top: 4px; width: 14px; height: 20px; translate: -50% 0; pointer-events: auto; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; }
+.banderin[data-c="rojo"] { --c: var(--rojo); } .banderin[data-c="blanco"] { --c: var(--blanco); } .banderin[data-c="azul"] { --c: var(--azul); }
+.banderin i { position: absolute; left: 1px; top: 0; width: 12px; height: 14px; background: var(--c); transform-origin: 50% 0;
+  clip-path: polygon(0 0, 100% 0, 50% 100%); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .banderin i { animation: flamear var(--d) ease-in-out var(--r) infinite alternate; }
+  .banderin.rafaga i { animation: rafaga .8s cubic-bezier(.3, .7, .4, 1) var(--v) both; }
+}
+/* Cuando la barra se esconde al bajar, lo que cuelga de ella se va con ella (si no, quedaría flotando arriba). */
+.nb-oculta .banderines { opacity: 0; transition: opacity .3s; }
+@keyframes flamear { from { rotate: -7deg; } to { rotate: 7deg; } }
+@keyframes rafaga { 0% { rotate: 0deg; } 30% { rotate: 32deg; scale: .9 1; } 60% { rotate: -14deg; } 100% { rotate: 0deg; } }
+@keyframes banderines-entran { from { opacity: 0; translate: 0 -6px; } }
+
+/* --- Volantín: detrás del contenido, sin recibir clics; cruza cada 46 s (entra a los 2 s) --- */
+.adornos .volantin { position: fixed; left: 0; top: 0; z-index: 0; width: 34px; pointer-events: none; opacity: 0;
+  animation: volantin-cruza 46s linear 2s infinite; }
+.volantin svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 25%; animation: cabecear 3.2s ease-in-out infinite alternate; }
+.volantin .cola { fill: none; stroke: #f8fafc; stroke-width: 1.6; stroke-linecap: round; opacity: .7; }
+.volantin .hilo { fill: none; stroke: var(--txt); stroke-width: .6; opacity: .3; }
+.volantin .varillas { fill: none; stroke: #0b111a; stroke-width: .8; opacity: .35; }
+:root[data-tema="claro"] .volantin .cola { stroke: #0039a6; }
+@keyframes volantin-cruza {
+  0% { opacity: 0; translate: -6vw 62vh; }
+  3% { opacity: .55; }
+  14% { translate: 24vw 40vh; }
+  26% { translate: 52vw 30vh; }
+  38% { translate: 80vw 22vh; }
+  47% { opacity: .55; }
+  50%, 100% { opacity: 0; translate: 106vw 14vh; }
+}
+@keyframes cabecear { from { rotate: -10deg; } to { rotate: 8deg; } }
+@media (max-width: 760px) { .adornos .volantin { width: 26px; } }

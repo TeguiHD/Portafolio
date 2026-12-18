@@ -11,6 +11,9 @@ import { enReposo, useTemporada } from "./comun";
 const MODULOS: Partial<Record<Temporada, () => Promise<{ default: ComponentType }>>> = {
     navidad: () => import("./navidad/Navidad"),
     "anio-nuevo": () => import("./anio-nuevo/AnioNuevo"),
+    "san-valentin": () => import("./san-valentin/SanValentin"),
+    "fiestas-patrias": () => import("./fiestas-patrias/FiestasPatrias"),
+    halloween: () => import("./halloween/Halloween"),
 };
 
 export function Adornos() {

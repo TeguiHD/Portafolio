@@ -1,0 +1,27 @@
+/* San Valentín (src/modules/temporadas/san-valentin/SanValentin.tsx). Solo se descarga del 10 al 15 de febrero. */
+
+/* --- Corazones: detrás del contenido, sin recibir clics --- */
+.adornos .corazones { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  --c0: #fb7185; --c1: #f472b6; --c2: #fda4af; }
+:root[data-tema="claro"] .corazones { --c0: #e11d48; --c1: #db2777; --c2: #f43f5e; }
+.corazones i { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); opacity: 0; translate: var(--x) 104vh;
+  animation: subir var(--d) cubic-bezier(.3, .1, .4, 1) var(--r) both; }
+/* El corazón se mece en su propio elemento: así el vaivén y la subida no pelean por la misma propiedad. */
+.corazones i::before { content: ""; position: absolute; inset: 0; background: var(--c0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 14.4C3 10.8 1.2 8.2 1.2 5.7 1.2 3.4 2.9 1.8 4.9 1.8c1.4 0 2.5.8 3.1 2 .6-1.2 1.7-2 3.1-2 2 0 3.7 1.6 3.7 3.9 0 2.5-1.8 5.1-6.8 8.7Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: mecer 2.6s ease-in-out infinite alternate; }
+.corazones i[data-c="1"]::before { background: var(--c1); }
+.corazones i[data-c="2"]::before { background: var(--c2); }
+
+@keyframes subir {
+  12% { opacity: var(--o); }
+  70% { opacity: var(--o); }
+  to { opacity: 0; translate: calc(var(--x) + var(--w)) 38vh; }
+}
+@keyframes mecer { from { translate: -6px 0; rotate: -9deg; } to { translate: 6px 0; rotate: 9deg; } }
+
+/* --- El punto de la marca late --- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-temporada="san-valentin"] :is(.nb-marca, .sl-marca) i::after { transform-origin: 50% 60%; animation: latido 2.8s ease-in-out infinite; }
+}
+@keyframes latido { 0%, 40%, 100% { scale: 1; } 12% { scale: 1.22; } 26% { scale: 1.1; } }

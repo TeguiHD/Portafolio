@@ -275,3 +275,66 @@ test.describe("íconos de temporada", () => {
         await expect.poll(esRojo, { timeout: 15_000 }).toBe(true);
     });
 });
+
+test.describe("san valentín, fiestas patrias y halloween", () => {
+    const sinDesborde = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
+    test("San Valentín: corazones tenues que suben sin recibir clics", async ({ page }) => {
+        await page.goto("/?temporada=san-valentin");
+        const capa = page.locator(".adornos .corazones");
+        await expect(capa).toBeAttached({ timeout: 15_000 });
+        expect(await capa.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+        await expect(capa.locator("i").first()).toBeAttached({ timeout: 10_000 });
+        const fondo = await page.locator(".nb-marca i").evaluate((e) => getComputedStyle(e, "::after").backgroundImage);
+        expect(fondo).toContain("fb7185");
+    });
+
+    test("Fiestas Patrias: banderines bajo la barra y un volantín", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto("/?temporada=fiestas-patrias");
+        await expect(page.locator(".nb .banderines .banderin").first()).toBeAttached({ timeout: 15_000 });
+        expect(await page.locator(".nb .banderines .banderin").count()).toBeGreaterThanOrEqual(10);
+        await expect(page.locator(".adornos .volantin")).toBeAttached();
+        expect(await page.locator(".nb .banderines").getAttribute("aria-hidden")).toBe("true");
+    });
+
+    test("Halloween: la araña cuelga de la barra y cruzan murciélagos", async ({ page }) => {
+        await page.goto("/?temporada=halloween");
+        await expect(page.locator(".nb .arana")).toBeAttached({ timeout: 15_000 });
+        await expect(page.locator(".adornos .murcielagos")).toBeAttached();
+        await expect(page.locator(".adornos .murcielagos .murcielago").first()).toBeAttached({ timeout: 10_000 });
+        expect(await page.locator(".adornos .murcielagos").evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+    });
+
+    test("con movimiento reducido no suben corazones ni cruzan volantines ni murciélagos", async ({ browser }) => {
+        const ctx = await browser.newContext({ reducedMotion: "reduce" });
+        const page = await ctx.newPage();
+        for (const [t, quieta, movil] of [["san-valentin", null, ".corazones i"], ["fiestas-patrias", ".nb .banderines", ".volantin"], ["halloween", ".nb .arana", ".murcielago"]] as const) {
+            await page.goto(`/?temporada=${t}`);
+            await expect(page.locator(".adornos")).toBeAttached({ timeout: 15_000 });
+            if (quieta) await expect(page.locator(quieta)).toBeAttached();
+            await page.waitForTimeout(2500);
+            expect(await page.locator(movil).count(), t).toBe(0);
+        }
+        await ctx.close();
+    });
+
+    test("lo que cuelga de la barra se esconde con ella al bajar", async ({ page }) => {
+        await page.goto("/?temporada=halloween");
+        const arana = page.locator(".nb .arana");
+        await expect(arana).toBeAttached({ timeout: 15_000 });
+        await page.mouse.wheel(0, 900);
+        await expect(page.locator(".nb.nb-oculta")).toBeAttached();
+        await expect.poll(() => arana.evaluate((e) => getComputedStyle(e).opacity)).toBe("0");
+    });
+
+    test("a 360 px ninguna desborda la página", async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 760 });
+        for (const t of ["san-valentin", "fiestas-patrias", "halloween"]) {
+            await page.goto(`/?temporada=${t}`);
+            await expect(page.locator(".adornos")).toBeAttached({ timeout: 15_000 });
+            await page.waitForTimeout(2500);
+            expect(await sinDesborde(page), t).toBe(true);
+        }
+    });
+});
