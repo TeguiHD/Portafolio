@@ -1,0 +1,57 @@
+/* Halloween (src/modules/temporadas/halloween/Halloween.tsx). Solo se descarga del 24 de octubre al 1 de noviembre. */
+
+/* --- Araña: cuelga de la barra por un hilo; detrás de la barra, para esconderse en ella --- */
+.arana { position: absolute; right: 18%; top: calc(100% - 6px); width: 22px; height: 92px; z-index: -1; pointer-events: none;
+  transform-origin: 50% 0; --hilo: color-mix(in srgb, var(--txt) 40%, transparent); --cuerpo: #c8c3dc; --ojos: #fb923c; }
+:root[data-tema="claro"] .arana { --hilo: #0b111a66; --cuerpo: #1f2433; --ojos: #ea580c; }
+.arana .hilo { position: absolute; left: 50%; top: 0; width: 1px; height: 72px; margin-left: -.5px; background: var(--hilo); transform-origin: 50% 0; }
+.arana .baja { position: absolute; left: 0; top: 66px; width: 22px; height: 22px; }
+.arana .cuerpo { position: absolute; inset: 0; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.arana svg { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--cuerpo); }
+.arana .patas { fill: none; stroke: var(--cuerpo); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.arana .ojo { fill: var(--ojos); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .arana { animation: pendulo 3.4s ease-in-out infinite alternate; }
+  .arana.huye { animation: pendulo 3.4s ease-in-out infinite alternate, esconderse 2.6s cubic-bezier(.5, 0, .3, 1) both; }
+  .arana .cuerpo svg { animation: patalear 1.6s steps(2) infinite; }
+}
+/* La araña sube por el hilo con el scroll: a los 60vh ya llegó casi a la barra. Es decorativo: sin soporte, cuelga. */
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .arana .hilo { animation: hilo-sube linear both; animation-timeline: scroll(block root); animation-range: 0 60vh; }
+    .arana .baja { animation: arana-sube linear both; animation-timeline: scroll(block root); animation-range: 0 60vh; }
+  }
+}
+/* Cuando la barra se esconde al bajar, lo que cuelga de ella se va con ella (si no, quedaría flotando arriba). */
+.nb-oculta .arana { opacity: 0; transition: opacity .3s; }
+@keyframes pendulo { from { rotate: -3deg; } to { rotate: 3deg; } }
+@keyframes esconderse { 0% { translate: 0 0; } 28%, 62% { translate: 0 -96px; } 100% { translate: 0 0; } }
+@keyframes patalear { 50% { scale: 1 .94; } }
+@keyframes hilo-sube { to { scale: 1 .2; } }
+@keyframes arana-sube { to { translate: 0 -54px; } }
+
+/* --- Murciélagos: detrás del contenido, sin recibir clics --- */
+.adornos .murcielagos { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; --ala: #a9a3c9; }
+:root[data-tema="claro"] .murcielagos { --ala: #2a2438; }
+.murcielagos .vuelo { position: absolute; inset: 0; }
+/* De derecha a izquierda: la bandada entera se refleja (y los murciélagos miran hacia donde vuelan). */
+.murcielagos .vuelo[data-izq] { scale: -1 1; }
+/* Cada murciélago: dos alas que baten desde el hombro y el cuerpo con orejas al centro (todo con máscaras). */
+.murcielago { position: absolute; left: 0; top: 0; width: var(--s); aspect-ratio: 2.4; opacity: .62; translate: -12vw var(--y);
+  animation: volar var(--d) ease-in-out var(--r) both; }
+.murcielago b { position: absolute; top: 0; height: 100%; width: 50%; background: var(--ala); }
+.murcielago .ala { left: 0; transform-origin: 100% 38%; animation: aletear .3s ease-in-out infinite alternate;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M24 7C18 3 9 2 0 4c3 2 4 5 4.5 8 2-1.2 4.5-1 6 .5 1.5-1.5 4.3-1.3 6.5.7 1.5-2.2 4-3.7 7-3.2Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.murcielago .ala.der { left: 50%; transform-origin: 0% 38%; animation-name: aletear-der;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M0 7c6-4 15-5 24-3-3 2-4 5-4.5 8-2-1.2-4.5-1-6 .5C12 11 9.2 11.2 7 13.2 5.5 11 3 9.5 0 10Z'/%3E%3C/svg%3E"); }
+.murcielago .lomo { left: 41%; width: 18%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20'%3E%3Cpath d='M1.6 1 3.4 5.2Q5 4.6 6.6 5.2L8.4 1 8.8 7.5Q9.2 14 5 18 .8 14 1.2 7.5Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+@keyframes volar {
+  25% { translate: 22vw calc(var(--y) - var(--dy)); }
+  50% { translate: 50vw calc(var(--y) + var(--dy)); }
+  75% { translate: 78vw calc(var(--y) - var(--dy)); }
+  to { translate: 112vw calc(var(--y) - 2 * var(--dy)); }
+}
+@keyframes aletear { from { rotate: 30deg; } to { rotate: -24deg; } }
+@keyframes aletear-der { from { rotate: -30deg; } to { rotate: 24deg; } }

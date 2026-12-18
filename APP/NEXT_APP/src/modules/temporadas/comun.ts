@@ -80,3 +80,30 @@ export function azar(semilla: number): () => number {
     let s = semilla >>> 0;
     return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
+
+/**
+ * Tandas que aparecen cada cierto rato (corazones, murciélagos): la primera a los `primera` ms y las siguientes cada
+ * `min`–`max` ms. Cada tanda vive `dura` ms y se quita sola. Con la pestaña oculta no se programa ninguna: al volver,
+ * la siguiente llega a los 1,5 s. `crear` debe ser una función fija (de módulo) que arma la tanda a partir de una semilla.
+ */
+export function useTandas<T>(crear: (semilla: number) => T, primera: number, min: number, max: number, dura: number): { id: number; v: T }[] {
+    const [tandas, setTandas] = useState<{ id: number; v: T }[]>([]);
+    useEffect(() => {
+        let n = 0, prox = 0;
+        const vivas = new Set<number>();
+        const programar = (ms: number) => { clearTimeout(prox); prox = window.setTimeout(lanzar, ms); };
+        function lanzar() {
+            if (document.hidden) return;
+            const id = ++n;
+            setTandas((t) => [...t, { id, v: crear(Date.now() + id) }]);
+            const fin = window.setTimeout(() => { vivas.delete(fin); setTandas((t) => t.filter((x) => x.id !== id)); }, dura);
+            vivas.add(fin);
+            programar(min + Math.random() * (max - min));
+        }
+        const visible = () => { if (document.hidden) clearTimeout(prox); else programar(1500); };
+        programar(primera);
+        document.addEventListener("visibilitychange", visible);
+        return () => { clearTimeout(prox); vivas.forEach((f) => clearTimeout(f)); document.removeEventListener("visibilitychange", visible); };
+    }, [crear, primera, min, max, dura]);
+    return tandas;
+}

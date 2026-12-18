@@ -18,3 +18,5 @@ button.cuenta:hover, button.cuenta:focus-visible { border-color: #fcd34d; }
 @media (prefers-reduced-motion: reduce) {
   html[data-temporada="anio-nuevo"] :is(.nb-marca, .sl-marca) i::after, .nb .cuenta { animation: none; }
 }
+/* Cuando la barra se esconde al bajar, lo que cuelga de ella se va con ella (si no, quedaría flotando arriba). */
+.nb-oculta .cuenta { opacity: 0; transition: opacity .3s; }
