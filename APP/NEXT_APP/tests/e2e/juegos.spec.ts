@@ -67,6 +67,15 @@ test.describe("/juegos", () => {
         expect(lista.itemListElement.map((x: { item: { name: string } }) => x.item.name)).toEqual(JUEGOS.map((j) => j.nombre));
     });
 
+    test("solo las dos primeras capturas se piden al cargar; la primera con prioridad alta", async ({ page }) => {
+        await page.goto("/juegos");
+        const imgs = page.locator(".jg-tarjeta img");
+        await expect(imgs).toHaveCount(JUEGOS.length);
+        await expect(imgs.nth(0)).toHaveAttribute("fetchpriority", "high");
+        for (const k of [0, 1]) expect(await imgs.nth(k).getAttribute("loading")).toBeNull();
+        for (let k = 2; k < JUEGOS.length; k++) await expect(imgs.nth(k)).toHaveAttribute("loading", "lazy");
+    });
+
     test("llms.txt nombra todos, los hechos aquí y el juego libre", async ({ request }) => {
         const t = await (await request.get("/llms.txt")).text();
         for (const j of JUEGOS) expect(t).toContain(`/juegos/${j.slug})`);

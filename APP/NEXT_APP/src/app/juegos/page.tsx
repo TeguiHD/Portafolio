@@ -70,7 +70,9 @@ export default function Juegos() {
                                     <Link className="jg-tarjeta" href={`/juegos/${j.slug}`}>
                                         <img src={`/juegos/${j.slug}-640.avif`} srcSet={`/juegos/${j.slug}-640.avif 640w, /juegos/${j.slug}-960.avif 960w, /juegos/${j.slug}.avif 1280w`}
                                             sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async"
-                                            fetchPriority={i === 0 ? "high" : undefined} />
+                                            fetchPriority={i === 0 ? "high" : undefined}
+                                            // Las dos primeras están a la vista al llegar; el resto no compite con ellas por la red.
+                                            loading={i < 2 ? undefined : "lazy"} />
                                         <span className="jg-tarjeta-texto">
                                             <span className="jg-tarjeta-nombre">{j.nombre}</span>
                                             <span>{j.resumen}</span>
