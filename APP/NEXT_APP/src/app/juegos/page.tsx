@@ -7,14 +7,14 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { JUEGOS } from "@/lib/juegos";
+import { enumerar, JUEGOS } from "@/lib/juegos";
 import { CAPTURA, videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 
 /** /juegos: los juegos del sitio, cada uno con su página. Aquí no se carga ninguno. */
 const TITULO = "Juegos en el navegador";
-const DESCRIPCION = "Gato, Cuatro en línea y Ajedrez contra un bot, e Hypersomnia en línea: gratis en el navegador, sin cuenta ni instalar nada.";
+const DESCRIPCION = "Ajedrez, Damas, Reversi, Sudoku, Buscaminas, Gato y Cuatro en línea contra un bot o a solas, e Hypersomnia en línea. Gratis y sin instalar nada.";
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -87,8 +87,9 @@ export default function Juegos() {
                     <Vista className="ancho jg-texto">
                         <h2 id="jg-como"><span className="linea-r"><span>Cómo funcionan</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            Gato, Cuatro en línea y Ajedrez corren aquí mismo: el bot piensa en tu equipo y el marcador queda en tu
-                            navegador. Hypersomnia se carga desde su propio sitio, recién cuando pulsas «Jugar».
+                            {enumerar(JUEGOS.filter((j) => j.tipo === "propio").map((j) => j.nombre))} corren aquí mismo: el bot piensa en
+                            tu equipo, y el marcador y los mejores tiempos quedan en tu navegador. Hypersomnia se carga desde su propio sitio,
+                            recién cuando pulsas «Jugar».
                         </p>
                         <p data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             También se abren como apps en el <Link href="/escritorio">modo escritorio</Link>.

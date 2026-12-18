@@ -22,6 +22,21 @@ function carpeta(u: string, emblema = "", frente: [string, string] = ["#ffe18f",
 }
 const trazo = (d: string, color = "#b4730f") => `<path d="${d}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
 
+/** Cifras dibujadas con trazos en una caja de 4 × 6: un <text> se colaría en el texto de la etiqueta del ícono. */
+const GLIFOS: Record<string, string> = {
+    "1": "M1.1 1.3 2.5 0v6",
+    "2": "M.4 1.5C.6.5 1.3 0 2.1 0c.9 0 1.6.7 1.6 1.6 0 .7-.4 1.3-1.1 1.9L.3 6h3.5",
+    "3": "M.5 0h3L1.8 2.4c1.2 0 2 .7 2 1.8S3 6 1.9 6C1.2 6 .6 5.7.3 5.2",
+    "5": "M3.5 0H.9L.6 2.8c.4-.4 1-.6 1.5-.6 1.1 0 1.8.8 1.8 1.9S3.1 6 2 6C1.2 6 .7 5.7.3 5.2",
+    "8": "M2 2.8a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 1 1 0 2.8Zm0 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 1 0 0-3.2Z",
+    "9": "M3.6 2.1c0 1-.7 1.8-1.6 1.8S.4 3.1.4 2.1 1.1 0 2 0s1.6.9 1.6 2.1v1C3.6 4.9 2.8 6 1.6 6 1 6 .6 5.8.3 5.4",
+};
+/** Una cifra centrada en x con la base en y (como text-anchor="middle"). */
+const cifra = (n: string, x: number, y: number, color: string, alto = 5.4) => {
+    const e = alto / 6;
+    return `<path transform="translate(${+(x - 2 * e).toFixed(2)} ${+(y - alto).toFixed(2)}) scale(${+e.toFixed(3)})" d="${GLIFOS[n]}" fill="none" stroke="${color}" stroke-width="${+(1.35 / e).toFixed(2)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+};
+
 export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
     carpeta: (u) => carpeta(u),
     // Proyectos: capas apiladas, el trabajo hecho.
@@ -57,8 +72,7 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
         + [[0, 0, 0], [1, 0, 0], [2, 0, 1], [0, 1, 0], [1, 1, 1], [2, 1, 1], [0, 2, 1], [1, 2, 1], [2, 2, 0]]
             .map(([c, f, abierta]) => `<rect x="${8.5 + c * 10.8}" y="${8.5 + f * 10.8}" width="9.4" height="9.4" rx="2" fill="${abierta ? "#0b1220" : "#64748b"}" fill-opacity="${abierta ? 0.55 : 1}"/>`).join("")
-        + `<text x="32.6" y="17.2" font-family="ui-monospace,monospace" font-weight="700" font-size="7.6" fill="#5eead4" text-anchor="middle">1</text>`
-        + `<text x="21.8" y="28" font-family="ui-monospace,monospace" font-weight="700" font-size="7.6" fill="#4ade80" text-anchor="middle">2</text>`
+        + cifra("1", 32.6, 16, "#5eead4") + cifra("2", 21.8, 26.8, "#4ade80")
         + `<path d="M12 30.5v6.6M12 30.8h4.6l-1.3 1.7 1.3 1.7H12" stroke="#f8fafc" stroke-width="1" fill="#fb923c" stroke-linejoin="round"/>`
         + `<circle cx="35.4" cy="35.4" r="2.6" fill="#f8fafc"/><path d="M35.4 31.2v8.4M31.2 35.4h8.4" stroke="#f8fafc" stroke-width="1.1" stroke-linecap="round"/>`
         + `<rect x="4.5" y="4.5" width="39" height="39" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
@@ -69,7 +83,7 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<path d="M17.3 9v30M30.7 9v30M9 17.3h30M9 30.7h30" stroke="#0f172a" stroke-opacity=".55" stroke-width="1.4"/>`
         + `<path d="M12.7 9v30M21.8 9v30M26.2 9v30M35.3 9v30M9 12.7h30M9 21.8h30M9 26.2h30M9 35.3h30" stroke="#0f172a" stroke-opacity=".16" stroke-width=".8"/>`
         + [["5", 13, 16.2, "#0f172a"], ["3", 24, 16.2, "#0f766e"], ["8", 35, 25.2, "#0f172a"], ["1", 13, 34.2, "#0f766e"], ["9", 24, 34.2, "#0f172a"]]
-            .map(([n, x, y, color]) => `<text x="${x}" y="${y}" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="700" font-size="7" fill="${color}" text-anchor="middle">${n}</text>`).join(""),
+            .map(([n, x, y, color]) => cifra(n as string, x as number, (y as number) - 0.9, color as string, 5)).join(""),
 
     // Damas: un tablero de madera con una pieza clara coronada y una oscura.
     "juego-damas": (u) => `<defs>${lineal(`${u}a`, "#e7c9a0", "#d4a373")}<clipPath id="${u}c"><rect x="4" y="4" width="40" height="40" rx="7"/></clipPath>${lineal(`${u}p`, "#fff7ed", "#e5d3bd")}${lineal(`${u}n`, "#7f1d1d", "#450a0a")}</defs>`

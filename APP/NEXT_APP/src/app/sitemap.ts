@@ -57,7 +57,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${SITE_URL}/terminos`, changeFrequency: "yearly", priority: 0.3 },
     ];
 
-    // Juegos: los propios (Gato, Cuatro en línea, Ajedrez) e Hypersomnia, desde JUEGOS.
+    // Juegos: los propios e Hypersomnia, desde JUEGOS.
     const juegos: MetadataRoute.Sitemap = [
         { url: `${SITE_URL}/juegos`, lastModified: new Date("2026-12-16"), changeFrequency: "monthly", priority: 0.7 },
         ...JUEGOS.map((j) => ({ url: `${SITE_URL}/juegos/${j.slug}`, lastModified: new Date("2026-12-16"), changeFrequency: "monthly" as const, priority: 0.7 })),

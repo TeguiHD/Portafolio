@@ -208,6 +208,12 @@ export const JUEGOS: Juego[] = [
     },
 ];
 
+/** Los que la portada muestra con captura; el resto va como enlaces de texto, para que la sección no crezca con cada juego. */
+export const DESTACADOS_PORTADA: SlugJuego[] = ["ajedrez", "sudoku", "reversi", "hypersomnia"];
+
+/** «a, b y c». */
+export const enumerar = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
+
 export function juegoPorSlug(slug: string): Juego | undefined {
     return JUEGOS.find((j) => j.slug === slug);
 }
