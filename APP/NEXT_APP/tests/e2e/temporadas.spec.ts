@@ -211,6 +211,61 @@ test.describe("año nuevo", () => {
         await expect(page.locator("canvas.fuegos")).toBeAttached({ timeout: 10_000 });
     });
 
+    test("apagados el 31 siguen apagados el 1 de enero (es la misma celebración)", async ({ page }) => {
+        await page.addInitScript(() => localStorage.setItem("adornos-apagados", "anio-nuevo-2027"));
+        for (const dia of ["2026-12-28T12:00:00", "2026-12-31T12:00:00", "2027-01-01T12:00:00"]) {
+            await page.clock.setFixedTime(chile(dia));
+            await page.goto("/");
+            expect(await temporadaDe(page), dia).toBeNull();
+        }
+    });
+
+    test("una pestaña abierta el 30 muestra la cuenta regresiva al llegar el 31", async ({ page }) => {
+        await page.clock.install({ time: chile("2026-12-30T23:59:00") });
+        await page.goto("/");
+        await expect(page.locator('.adornos[data-temporada="anio-nuevo"]')).toBeAttached({ timeout: 15_000 });
+        await expect(page.locator(".nb .cuenta")).toHaveCount(0);
+        await page.clock.fastForward(90_000);
+        await expect(page.locator(".nb .cuenta")).toHaveText(/Faltan 23:5\d:\d\d para 2027/, { timeout: 10_000 });
+    });
+
+    test("pasar del 26 al 27 con la pestaña abierta cambia Navidad por Año Nuevo", async ({ page }) => {
+        await page.clock.install({ time: chile("2026-12-26T23:59:30") });
+        await page.goto("/");
+        expect(await temporadaDe(page)).toBe("navidad");
+        // Los adornos se montan cuando la página ya cargó; desde ahí miran la hora cada minuto.
+        await expect(page.locator('.adornos[data-temporada="navidad"]')).toBeAttached({ timeout: 15_000 });
+        await page.clock.fastForward(90_000);
+        await expect.poll(() => temporadaDe(page), { timeout: 10_000 }).toBe("anio-nuevo");
+    });
+
+    test("si el equipo despierta pasada la gracia de la medianoche, no hay fuegos", async ({ page }) => {
+        await page.clock.install({ time: chile("2026-12-31T23:58:00") });
+        await page.goto("/");
+        const cuenta = page.locator(".nb .cuenta");
+        await expect(cuenta).toBeVisible({ timeout: 15_000 });
+        await page.clock.pauseAt(chile("2026-12-31T23:59:50"));
+        await page.clock.runFor(1_000);
+        // Suspendido a las 23:59:51 y despierta a las 00:40: el reloj salta sin que corra nada entremedio.
+        await page.clock.setSystemTime(chile("2027-01-01T00:40:00"));
+        await page.clock.runFor(2_000);
+        await expect(cuenta).toHaveText(/Feliz 2027/);
+        await page.waitForTimeout(1500);
+        await expect(page.locator("canvas.fuegos")).toHaveCount(0);
+    });
+
+    test("apagar los adornos detiene los fuegos que están en el aire", async ({ page }) => {
+        await page.clock.install({ time: chile("2026-12-31T23:58:00") });
+        await page.goto("/");
+        await expect(page.locator(".nb .cuenta")).toBeVisible({ timeout: 15_000 });
+        await page.clock.pauseAt(chile("2026-12-31T23:59:58"));
+        await page.clock.fastForward(4_000);
+        await expect(page.locator("canvas.fuegos")).toBeAttached({ timeout: 10_000 });
+        await page.locator(".sl-adornos button").click();
+        await expect(page.locator("canvas.fuegos")).toHaveCount(0, { timeout: 2_000 });
+        await expect(page.locator("canvas.confeti")).toHaveCount(0, { timeout: 2_000 });
+    });
+
     test("el 1 de enero, «Feliz 2027» lanza fuegos al tocarlo", async ({ page }) => {
         await page.clock.install({ time: chile("2027-01-01T12:00:00") });
         await page.goto("/");

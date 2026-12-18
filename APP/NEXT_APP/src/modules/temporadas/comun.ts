@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { anioDe, TEMPORADAS, type Temporada } from "./calendario";
+import { claveApagado, TEMPORADAS, type Temporada } from "./calendario";
 
 /** Se emite en `window` cada vez que cambia `data-temporada` (al apagar o encender los adornos). */
 export const CAMBIO = "temporada:cambio";
@@ -40,7 +40,7 @@ export function cambiarAdornos(t: Temporada, encender: boolean): void {
     const raiz = document.documentElement;
     try {
         if (encender) localStorage.removeItem("adornos-apagados");
-        else localStorage.setItem("adornos-apagados", `${t}-${anioDe()}`);
+        else localStorage.setItem("adornos-apagados", claveApagado(t, Date.now()));
     } catch { /* sin almacenamiento: vale para esta página */ }
     if (encender) raiz.dataset.temporada = t; else delete raiz.dataset.temporada;
     dispatchEvent(new Event(CAMBIO));

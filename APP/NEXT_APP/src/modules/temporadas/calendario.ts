@@ -59,6 +59,17 @@ export function anioDe(ms = Date.now()): number {
 }
 
 /**
+ * Con qué se recuerda que alguien apagó los adornos (`localStorage["adornos-apagados"]`): la temporada y su año en Chile.
+ * Año Nuevo cruza el cambio de año, así que va con el año que empieza: del 27-12-2026 al 2-1-2027 es «anio-nuevo-2027».
+ * Autocontenida: también la usa el script en línea.
+ */
+export function claveApagado(t: string, ms: number): string {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric", month: "numeric" }).formatToParts(new Date(ms));
+    const v = (k: string) => Number((p.find((x) => x.type === k) || { value: "0" }).value);
+    return t + "-" + (t === "anio-nuevo" && v("month") === 12 ? v("year") + 1 : v("year"));
+}
+
+/**
  * Lo que falta para el Año Nuevo, solo el 31 de diciembre de Chile; `anio` es el que empieza. Fuera de ese día, null.
  */
 export function cuentaRegresiva(ms: number): { h: number; m: number; s: number; anio: number } | null {
@@ -72,12 +83,12 @@ export function cuentaRegresiva(ms: number): { h: number; m: number; s: number; 
 /**
  * Marca `<html data-temporada>` antes de pintar. Autocontenida: ver arriba.
  * - `?temporada=<clave>` o `?temporada=ninguna` es una vista previa que dura lo que la pestaña (sessionStorage).
- * - `localStorage["adornos-apagados"] = "<clave>-<año>"`: el visitante apagó los adornos de esta temporada (también
+ * - `localStorage["adornos-apagados"] = claveApagado(...)`: el visitante apagó los adornos de esta temporada (también
  *   en vista previa). La temporada vigente queda en `data-temporada-vigente` aunque esté apagada.
  * - Dentro de una ventana del modo escritorio no hay adornos.
  * Cada acceso al almacenamiento va en try: en algunos modos privados lanzan.
  */
-export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua): void {
+export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua, clave: typeof claveApagado): void {
     const raiz = document.documentElement;
     if (raiz.hasAttribute("data-ventana")) return;
     const validas = ["navidad", "anio-nuevo", "san-valentin", "pascua", "fiestas-patrias", "halloween"];
@@ -96,7 +107,7 @@ export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua): v
         raiz.dataset.temporadaVigente = t;
         const anio = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric" }).format(new Date(ahora));
         try {
-            if (localStorage.getItem("adornos-apagados") === t + "-" + anio) t = null;
+            if (localStorage.getItem("adornos-apagados") === clave(t, ahora)) t = null;
             // Pascua: si ya se encontraron los cinco huevitos este año, el punto dorado va desde el primer pintado.
             if (t === "pascua" && JSON.parse(localStorage.getItem("pascua-" + anio) || "[]").length >= 5) raiz.dataset.pascuaCompleta = "";
         } catch { /* idem */ }
@@ -104,5 +115,5 @@ export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua): v
     if (t) raiz.dataset.temporada = t; else delete raiz.dataset.temporada;
 }
 
-/** El código del script en línea: las dos funciones autocontenidas, llamadas con sus dependencias como argumentos. */
-export const CODIGO_TEMPORADA = `try{(${aplicarTemporada.toString()})(${temporadaEn.toString()},${pascua.toString()})}catch(e){}`;
+/** El código del script en línea: las funciones autocontenidas, llamadas con sus dependencias como argumentos. */
+export const CODIGO_TEMPORADA = `try{(${aplicarTemporada.toString()})(${temporadaEn.toString()},${pascua.toString()},${claveApagado.toString()})}catch(e){}`;

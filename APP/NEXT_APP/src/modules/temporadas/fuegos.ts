@@ -1,15 +1,26 @@
 "use client";
 
-import { quieto } from "./comun";
+import { CAMBIO, quieto } from "./comun";
 
 /**
  * Fuegos artificiales y confeti, para los momentos que lo merecen (Año Nuevo, terminar la búsqueda de huevitos).
  * Las dos librerías se piden recién al lanzar: fireworks-js (MIT, sin dependencias, sin sonido aquí) y canvas-confetti
  * (ISC, sin su worker: crea uno desde un blob: y la CSP del sitio no lo admite). Cada lienzo flota sobre todo sin
- * recibir clics y se quita al terminar. Con movimiento reducido no se lanza nada.
+ * recibir clics y se quita al terminar, o en cuanto se apagan los adornos. Con movimiento reducido no se lanza nada.
  */
 
 const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/** Se cumple cuando el visitante apaga los adornos (el pie quita `data-temporada` y avisa con CAMBIO). */
+function alApagar(): { promesa: Promise<void>; soltar: () => void } {
+    let soltar = () => {};
+    const promesa = new Promise<void>((r) => {
+        const mirar = () => { if (!document.documentElement.dataset.temporada) r(); };
+        addEventListener(CAMBIO, mirar);
+        soltar = () => removeEventListener(CAMBIO, mirar);
+    });
+    return { promesa, soltar };
+}
 
 function lienzo(clase: string): HTMLCanvasElement {
     const c = document.createElement("canvas");
@@ -24,8 +35,10 @@ function lienzo(clase: string): HTMLCanvasElement {
 export async function lanzarFuegos(ms: number): Promise<void> {
     if (quieto() || document.querySelector("canvas.fuegos")) return;
     const c = lienzo("fuegos");
+    const apagar = alApagar();
     try {
         const { Fireworks } = await import("fireworks-js");
+        if (!document.documentElement.dataset.temporada) return;
         const f = new Fireworks(c, {
             autoresize: true, opacity: 0.45, acceleration: 1.03, friction: 0.97, gravity: 1.4, particles: 70, traceLength: 3,
             traceSpeed: 10, explosion: 6, intensity: 26, flickering: 40, lineStyle: "round",
@@ -34,11 +47,15 @@ export async function lanzarFuegos(ms: number): Promise<void> {
             decay: { min: 0.015, max: 0.03 }, mouse: { click: false, move: false, max: 1 }, sound: { enabled: false },
         });
         f.start();
-        await esperar(ms);
-        // Deja de lanzar y espera a que se abran los que van subiendo (con tope, por si la pestaña se ocultó).
-        await Promise.race([f.waitStop(true), esperar(3000)]);
+        // Al apagar los adornos se corta al tiro, sin esperar a los que van subiendo.
+        const apagado = apagar.promesa.then(() => "apagado" as const);
+        if ((await Promise.race([esperar(ms), apagado])) !== "apagado") {
+            // Deja de lanzar y espera a que se abran los que van subiendo (con tope, por si la pestaña se ocultó).
+            await Promise.race([f.waitStop(true), esperar(3000), apagado]);
+        }
         f.stop(true);
     } finally {
+        apagar.soltar();
         c.remove();
     }
 }
@@ -47,16 +64,21 @@ export async function lanzarFuegos(ms: number): Promise<void> {
 export async function lanzarConfeti(colores = ["#5eead4", "#fbbf24", "#fb7185", "#a78bfa", "#ffffff"]): Promise<void> {
     if (quieto()) return;
     const c = lienzo("confeti");
+    const apagar = alApagar();
     try {
         const { default: confeti } = await import("canvas-confetti");
         const disparar = confeti.create(c, { resize: true, useWorker: false, disableForReducedMotion: true });
         const tiro = { particleCount: 90, spread: 70, startVelocity: 48, ticks: 220, scalar: 0.9, colors: colores };
-        await Promise.all([
-            disparar({ ...tiro, angle: 60, origin: { x: 0, y: 0.75 } }),
-            disparar({ ...tiro, angle: 120, origin: { x: 1, y: 0.75 } }),
+        await Promise.race([
+            Promise.all([
+                disparar({ ...tiro, angle: 60, origin: { x: 0, y: 0.75 } }),
+                disparar({ ...tiro, angle: 120, origin: { x: 1, y: 0.75 } }),
+            ]),
+            apagar.promesa,
         ]);
         disparar.reset();
     } finally {
+        apagar.soltar();
         c.remove();
     }
 }
