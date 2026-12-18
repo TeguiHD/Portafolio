@@ -59,6 +59,17 @@ export function anioDe(ms = Date.now()): number {
 }
 
 /**
+ * Lo que falta para el Año Nuevo, solo el 31 de diciembre de Chile; `anio` es el que empieza. Fuera de ese día, null.
+ */
+export function cuentaRegresiva(ms: number): { h: number; m: number; s: number; anio: number } | null {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" }).formatToParts(new Date(ms));
+    const v = (t: Intl.DateTimeFormatPartTypes) => Number(p.find((x) => x.type === t)?.value ?? 0);
+    if (v("month") !== 12 || v("day") !== 31) return null;
+    const faltan = 86_400 - (v("hour") * 3600 + v("minute") * 60 + v("second"));
+    return { h: Math.floor(faltan / 3600), m: Math.floor((faltan % 3600) / 60), s: faltan % 60, anio: v("year") + 1 };
+}
+
+/**
  * Marca `<html data-temporada>` antes de pintar. Autocontenida: ver arriba.
  * - `?temporada=<clave>` o `?temporada=ninguna` es una vista previa que dura lo que la pestaña (sessionStorage).
  * - `localStorage["adornos-apagados"] = "<clave>-<año>"`: el visitante apagó los adornos de esta temporada (también

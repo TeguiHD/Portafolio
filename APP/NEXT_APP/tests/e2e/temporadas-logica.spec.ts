@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { pascua, temporada } from "../../src/modules/temporadas/calendario";
+import { cuentaRegresiva, pascua, temporada } from "../../src/modules/temporadas/calendario";
 
 /** El calendario de temporadas: la fecha que manda es la de Chile, no la del reloj del visitante. */
 
@@ -39,5 +39,16 @@ test.describe("calendario de temporadas", () => {
         expect(en("2027-10-24T12:00:00-03:00")).toBe("halloween");
         expect(en("2027-11-01T23:00:00-03:00")).toBe("halloween");
         expect(en("2027-11-02T12:00:00-03:00")).toBeNull();
+    });
+});
+
+test.describe("cuenta regresiva de Año Nuevo", () => {
+    const c = (iso: string) => cuentaRegresiva(Date.parse(iso));
+    test("solo el 31 de diciembre de Chile, hasta la medianoche", () => {
+        expect(c("2026-12-31T23:59:50-03:00")).toEqual({ h: 0, m: 0, s: 10, anio: 2027 });
+        expect(c("2026-12-31T00:00:00-03:00")).toEqual({ h: 24, m: 0, s: 0, anio: 2027 });
+        expect(c("2026-12-31T18:30:15-03:00")).toEqual({ h: 5, m: 29, s: 45, anio: 2027 });
+        expect(c("2026-12-30T12:00:00-03:00")).toBeNull();
+        expect(c("2027-01-01T00:00:01-03:00")).toBeNull();
     });
 });

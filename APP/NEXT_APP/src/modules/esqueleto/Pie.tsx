@@ -20,9 +20,16 @@ function santiago(ahora: Date) {
     return { hora: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, dia, cx: 60 + 52 * Math.cos(a), cy: dia ? 58 - 52 * Math.sin(a) : 58 };
 }
 
-/** El pie: la hora de Santiago con el arco del día, los enlaces en una línea y un anillo que muestra cuánto se ha leído. */
-export function Pie() {
+/**
+ * El pie: la hora de Santiago con el arco del día, los enlaces en una línea y un anillo que muestra cuánto se ha leído.
+ * `anioServidor`: el año con que se generó la página. Las páginas estáticas se generan al compilar; si el navegador
+ * calculara el año por su cuenta, el 1 de enero no coincidiría con el HTML y React volvería a pintar la página entera
+ * (perdiendo el tema y la temporada del <html>). Se parte con el del servidor y se corrige después de montar.
+ */
+export function Pie({ anioServidor }: { anioServidor: number }) {
     const motor = useMateria();
+    const [anio, setAnio] = useState(anioServidor);
+    useEffect(() => { setAnio(new Date().getFullYear()); }, []);
     const [reloj, setReloj] = useState<ReturnType<typeof santiago> | null>(null); // se llena en el navegador: la hora del servidor no sirve
     useEffect(() => {
         const marcar = () => setReloj(santiago(new Date()));
@@ -58,7 +65,7 @@ export function Pie() {
                     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /><circle className="sl-avance" cx="32" cy="32" r="28" pathLength={1} /><path d="M32 42V23M24 30l8-8 8 8" /></svg>
                 </a>
             </div>
-            <p className="sl-fin">© {new Date().getFullYear()} <Link href="/sobre-mi">Nicoholas Lopetegui</Link></p>
+            <p className="sl-fin">© {anio} <Link href="/sobre-mi">Nicoholas Lopetegui</Link></p>
             <ApagarAdornos />
         </footer>
     );
