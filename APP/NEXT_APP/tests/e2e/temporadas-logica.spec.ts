@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cuentaRegresiva, pascua, temporada } from "../../src/modules/temporadas/calendario";
+import { claveApagado, cuentaRegresiva, pascua, temporada } from "../../src/modules/temporadas/calendario";
 
 /** El calendario de temporadas: la fecha que manda es la de Chile, no la del reloj del visitante. */
 
@@ -50,6 +50,18 @@ test.describe("cuenta regresiva de Año Nuevo", () => {
         expect(c("2026-12-31T18:30:15-03:00")).toEqual({ h: 5, m: 29, s: 45, anio: 2027 });
         expect(c("2026-12-30T12:00:00-03:00")).toBeNull();
         expect(c("2027-01-01T00:00:01-03:00")).toBeNull();
+    });
+});
+
+test.describe("adornos apagados", () => {
+    const chile = (iso: string) => new Date(`${iso}-03:00`).getTime();
+    test("Año Nuevo se recuerda por el año que empieza; las demás, por el año en curso", () => {
+        expect(claveApagado("anio-nuevo", chile("2026-12-27T08:00:00"))).toBe("anio-nuevo-2027");
+        expect(claveApagado("anio-nuevo", chile("2026-12-31T23:30:00"))).toBe("anio-nuevo-2027");
+        expect(claveApagado("anio-nuevo", chile("2027-01-02T20:00:00"))).toBe("anio-nuevo-2027");
+        expect(claveApagado("navidad", chile("2026-12-20T12:00:00"))).toBe("navidad-2026");
+        // 31 de diciembre a las 22:30 de Chile ya es 1 de enero en UTC: manda Chile.
+        expect(claveApagado("navidad", chile("2026-12-26T22:30:00"))).toBe("navidad-2026");
     });
 });
 

@@ -10,7 +10,9 @@ import "./anio-nuevo.css";
 /**
  * Año Nuevo (27 dic – 2 ene): el punto de la marca es una chispa que titila. El 31, bajo la marca, una cuenta
  * regresiva discreta; a medianoche de Chile, fuegos artificiales y confeti, una sola vez. Si la pestaña estaba oculta
- * a esa hora, salen al volver (hasta 10 minutos después). El 1 y el 2 de enero, «Feliz 2027» lanza fuegos al tocarlo.
+ * a esa hora, salen al volver (hasta 10 minutos después de la medianoche real, también si el equipo estuvo suspendido).
+ * El 1 y el 2 de enero, «Feliz 2027» lanza fuegos al tocarlo. Fuera del 31 la hora se revisa cada minuto: una pestaña
+ * abierta desde antes ve la cuenta al llegar el día.
  */
 
 const DURACION = 25_000;
@@ -25,23 +27,28 @@ export default function AnioNuevo() {
     const barra = useBarra();
     const [ahora, setAhora] = useState(() => Date.now());
     const medianoche = useRef<number | null>(null);
+    // El instante de la medianoche según la última cuenta vista (no según cuándo se notó: el equipo pudo dormir).
+    const finCuenta = useRef<number | null>(null);
     const pendiente = useRef(false);
     const c = cuentaRegresiva(ahora);
 
-    // Solo el 31 se cuenta cada segundo; al pasar la medianoche, el reloj se detiene y se celebra.
+    // El 31 se cuenta cada segundo; los demás días basta con mirar la hora cada minuto (y al volver a la pestaña).
     const contando = c !== null;
     useEffect(() => {
-        if (!contando) return;
-        const id = setInterval(() => setAhora(Date.now()), 1000);
-        return () => clearInterval(id);
+        const id = setInterval(() => setAhora(Date.now()), contando ? 1000 : 60_000);
+        const volver = () => { if (!document.hidden) setAhora(Date.now()); };
+        document.addEventListener("visibilitychange", volver);
+        return () => { clearInterval(id); document.removeEventListener("visibilitychange", volver); };
     }, [contando]);
 
     const antes = useRef(c);
     useEffect(() => {
         const previa = antes.current;
         antes.current = c;
-        if (!previa || c) return;
-        medianoche.current = Date.now();
+        if (c) { finCuenta.current = Date.now() + (c.h * 3600 + c.m * 60 + c.s) * 1000; return; }
+        if (!previa) return;
+        medianoche.current = finCuenta.current ?? Date.now();
+        if (Date.now() - medianoche.current >= GRACIA) return;
         if (document.hidden) pendiente.current = true;
         else void celebrar();
     }, [c]);
