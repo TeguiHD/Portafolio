@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { PORTADA } from "./viva-utils";
 
-import { JUEGOS } from "../../src/lib/juegos";
+import { DESTACADOS_PORTADA, JUEGOS } from "../../src/lib/juegos";
 
 /** Las capturas de los juegos (public/juegos/<slug>[-ancho].avif). */
 const CAPTURA = /\/juegos\/[a-z-]+(-\d+)?\.avif$/;
 
 test.describe("Materia viva: rincones del sitio", () => {
-    test("un enlace por juego, con su captura, que se pide recién al acercarse", async ({ page }) => {
+    test("un enlace por juego; los cuatro destacados con su captura, que se pide recién al acercarse", async ({ page }) => {
         const pedidas: string[] = [];
         page.on("request", (r) => { if (CAPTURA.test(new URL(r.url()).pathname)) pedidas.push(r.url()); });
         await page.setViewportSize({ width: 1440, height: 900 });
@@ -17,8 +17,11 @@ test.describe("Materia viva: rincones del sitio", () => {
         await expect(r.getByRole("heading", { level: 2 })).toHaveText("Rincones del sitio");
         await expect(r.locator('a[href^="/juegos/"]')).toHaveCount(JUEGOS.length);
         await expect(r.getByText(/OpenTTD|Freedoom/)).toHaveCount(0);
+        // Con ocho juegos la portada no crece: cuatro tarjetas con captura y el resto como enlaces de texto.
+        expect(DESTACADOS_PORTADA).toHaveLength(4);
+        await expect(r.locator("img")).toHaveCount(DESTACADOS_PORTADA.length);
 
-        for (const { slug } of JUEGOS) {
+        for (const slug of DESTACADOS_PORTADA) {
             const img = r.locator(`img[srcset*="/juegos/${slug}-640.avif 640w"]`);
             await expect(img).toHaveCount(1);
             await expect(img).toHaveAttribute("loading", "lazy");
@@ -52,7 +55,7 @@ test.describe("Materia viva: rincones del sitio", () => {
         const r = page.locator("#rincones");
         await r.scrollIntoViewIfNeeded();
         for (const { nombre } of JUEGOS) {
-            const enlace = r.getByRole("list", { name: "Juegos" }).getByRole("link", { name: new RegExp(nombre) });
+            const enlace = r.getByRole("link", { name: new RegExp(`^${nombre}`) });
             await enlace.scrollIntoViewIfNeeded();
             await expect(enlace).toBeVisible();
             const caja = (await enlace.boundingBox())!;
@@ -65,8 +68,11 @@ test.describe("Materia viva: rincones del sitio", () => {
     test("dice qué juegos se hicieron aquí y cuál es un juego libre en línea", async ({ page }) => {
         await page.goto(PORTADA);
         const texto = page.locator("#rincones .rin-texto");
-        await expect(texto).toContainText(/Gato, Cuatro en línea y Ajedrez[^.]*hechos aquí/);
+        await expect(texto).toContainText(/hechos aquí[^.]*contra un bot o a solas/);
         await expect(texto).toContainText(/Hypersomnia[^.]*juego libre[^.]*en línea/);
+        // Los demás, nombrados con su enlace bajo las tarjetas.
+        const otros = JUEGOS.filter((j) => !DESTACADOS_PORTADA.includes(j.slug));
+        await expect(page.locator("#rincones .rin-mas a")).toHaveText(otros.map((j) => j.nombre));
     });
 
     test("al cargar no baja código de los juegos, ni el motor de ajedrez, ni nada de Hypersomnia", async ({ page }) => {
@@ -82,7 +88,7 @@ test.describe("Materia viva: rincones del sitio", () => {
         expect(ajenas).toEqual([]);
         // Textos que solo existen en los componentes de los juegos (src/modules/juegos/*).
         const codigo = (await Promise.all(scripts)).join("\n");
-        for (const marca of ["Tablero del gato", "Tablero de cuatro en línea", "Tablero de ajedrez", "Coronar el peón"]) expect(codigo, marca).not.toContain(marca);
+        for (const marca of ["Tablero del gato", "Tablero de cuatro en línea", "Tablero de ajedrez", "Coronar el peón", "Tablero de damas", "Tablero de Reversi"]) expect(codigo, marca).not.toContain(marca);
     });
 
     for (const [ancho, alto, tema] of [[1366, 768, "oscuro"], [1920, 1080, "claro"], [390, 844, "claro"], [390, 844, "oscuro"]] as const) {

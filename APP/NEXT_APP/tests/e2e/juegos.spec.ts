@@ -67,10 +67,11 @@ test.describe("/juegos", () => {
         expect(lista.itemListElement.map((x: { item: { name: string } }) => x.item.name)).toEqual(JUEGOS.map((j) => j.nombre));
     });
 
-    test("llms.txt nombra los cuatro, los hechos aquí y el juego libre", async ({ request }) => {
+    test("llms.txt nombra todos, los hechos aquí y el juego libre", async ({ request }) => {
         const t = await (await request.get("/llms.txt")).text();
         for (const j of JUEGOS) expect(t).toContain(`/juegos/${j.slug})`);
-        expect(t).toMatch(/Gato, Cuatro en línea y Ajedrez[^\n]*hechos aquí/);
+        expect(t).toContain("Gato, Cuatro en línea, Ajedrez, Buscaminas, Sudoku, Damas y Reversi, hechos aquí");
+        expect(t).toMatch(/Hypersomnia, un juego libre/);
     });
 
     test("un juego que no existe da 404", async ({ request }) => {
