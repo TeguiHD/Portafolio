@@ -144,29 +144,25 @@ export function notasDe(cuadros: Float32Array, inicios: Float32Array, n: number,
 /** Las notas de notasDe, en segundos. */
 export const aSegundos = (ns: Nota[]): Nota[] => ns.map((x) => ({ ...x, inicio: cuadroATiempo(x.inicio), fin: cuadroATiempo(x.fin) }));
 
-/**
- * Una nota a la vez: si dos se pisan, la más fuerte (o la que sigue sonando) corta a la otra; lo que queda más corto
- * que `minimo` segundos se descarta.
- */
+/** Una nota a la vez: en cada momento suena la más fuerte; lo que queda más corto que `minimo` segundos se descarta. */
 export function monofonica(ns: Nota[], minimo = 0.06): Nota[] {
-    const orden = [...ns].sort((a, b) => a.inicio - b.inicio || b.fuerza - a.fuerza);
+    // Se recorre el tiempo por tramos entre todos los inicios y fines: en cada tramo suena solo la nota más fuerte de las
+    // que están sonando. Tramos seguidos de la misma nota se juntan; así nunca quedan dos notas a la vez.
+    const bordes = [...new Set(ns.flatMap((n) => [n.inicio, n.fin]))].sort((a, b) => a - b);
     const salida: Nota[] = [];
-    let actual: Nota | null = null;
-    for (const nota of orden) {
-        const x = { ...nota };
-        if (!actual) { actual = x; continue; }
-        if (x.inicio >= actual.fin) { salida.push(actual); actual = x; continue; }
-        if (x.fuerza > actual.fuerza) {
-            actual.fin = x.inicio;
-            salida.push(actual);
-            actual = x;
-        } else if (x.fin > actual.fin) {
-            x.inicio = actual.fin;
-            salida.push(actual);
-            actual = x;
+    let ultima: { nota: Nota; pieza: Nota } | null = null;
+    for (let k = 0; k + 1 < bordes.length; k++) {
+        const a = bordes[k], b = bordes[k + 1];
+        let mejor: Nota | null = null;
+        for (const n of ns) if (n.inicio <= a && n.fin >= b && (!mejor || n.fuerza > mejor.fuerza)) mejor = n;
+        if (!mejor) { ultima = null; continue; }
+        if (ultima && ultima.nota === mejor && ultima.pieza.fin === a) ultima.pieza.fin = b;
+        else {
+            const pieza: Nota = { ...mejor, inicio: a, fin: b };
+            salida.push(pieza);
+            ultima = { nota: mejor, pieza };
         }
     }
-    if (actual) salida.push(actual);
     return salida.filter((x) => x.fin - x.inicio >= minimo);
 }
 

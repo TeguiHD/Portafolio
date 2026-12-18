@@ -70,6 +70,25 @@ test.describe("/ia/relieve", () => {
         await expect(lienzo).toHaveAttribute("aria-label", /claro es cerca/);
         await page.getByRole("button", { name: "En 3D" }).click();
 
+        // El vaivén automático se puede detener (WCAG 2.2.2) y volver a encender. Se mira la mitad de abajo del lienzo:
+        // arriba puede quedar la barra fija del sitio, con sus adornos de temporada encendidos.
+        const cuadro = async () => {
+            const png = await lienzo.screenshot();
+            const { width, height } = await sharp(png).metadata();
+            return (await sharp(png).extract({ left: 0, top: Math.round(height! / 2), width: width!, height: height! - Math.round(height! / 2) }).raw().toBuffer()).toString("base64");
+        };
+        await page.mouse.move(0, 0);
+        const a1 = await cuadro();
+        await page.waitForTimeout(500);
+        expect(await cuadro()).not.toBe(a1);
+        await page.getByRole("button", { name: "Detener el movimiento" }).click();
+        // Vuelve al centro y se queda quieto.
+        await expect.poll(async () => { const q = await cuadro(); await page.waitForTimeout(400); return (await cuadro()) === q; }, { timeout: 10_000 }).toBe(true);
+        const q1 = await cuadro();
+        await page.getByRole("button", { name: "Mover solo" }).click();
+        await page.waitForTimeout(500);
+        expect(await cuadro()).not.toBe(q1);
+
         // Cuatro segundos del vaivén, en video.
         const video = page.waitForEvent("download");
         await page.getByRole("button", { name: "Bajar un video de 4 s" }).click();
@@ -88,6 +107,92 @@ test.describe("/ia/relieve", () => {
         await page.locator('input[type="file"]').setInputFiles({ name: "nada.jpg", mimeType: "image/jpeg", buffer: Buffer.from("esto no es una foto") });
         await expect(page.locator(".ia-error")).toContainText("No se pudo abrir esa imagen");
         await expect(page.getByRole("button", { name: "Elegir una foto" })).toBeEnabled();
+    });
+
+    test("la vista elegida se distingue en los dos temas", async ({ page }) => {
+        test.setTimeout(120_000);
+        for (const tema of ["oscuro", "claro"]) {
+            await page.addInitScript((t) => localStorage.setItem("tema", t), tema);
+            await page.goto("/ia/relieve");
+            await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+            const en3d = page.getByRole("button", { name: "En 3D" });
+            await expect(en3d).toHaveAttribute("aria-pressed", "true", { timeout: 90_000 });
+            const fondo = (n: string) => page.getByRole("button", { name: n, exact: true }).evaluate((b) => getComputedStyle(b).backgroundColor);
+            expect(await fondo("En 3D"), tema).not.toBe(await fondo("Profundidad"));
+        }
+    });
+
+    test("salir de la página mientras abre la foto no carga el modelo", async ({ page }) => {
+        const modelo: string[] = [];
+        page.on("request", (r) => { if (/\/ia\/(relieve\.worker\.js|relieve\/|voz\/)/.test(r.url())) modelo.push(r.url()); });
+        // La foto de ejemplo tarda un segundo en llegar: da tiempo a salir.
+        await page.route("**/ia/relieve-ejemplo.jpg", async (ruta) => { await new Promise((r) => setTimeout(r, 1000)); await ruta.continue(); });
+        await page.goto("/ia/relieve");
+        await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+        await page.getByRole("link", { name: "Todos los casos" }).click();
+        await expect(page).toHaveURL(/\/ia$/);
+        await page.waitForTimeout(2500);
+        expect(modelo).toEqual([]);
+    });
+
+    test("una foto de más de 50 megapíxeles se rechaza sin abrirla entera", async ({ page }) => {
+        await page.goto("/ia/relieve");
+        const enorme = await sharp({ create: { width: 9000, height: 6000, channels: 3, background: "#3a6" } }).png({ compressionLevel: 9 }).toBuffer();
+        await page.locator('input[type="file"]').setInputFiles({ name: "enorme.png", mimeType: "image/png", buffer: enorme });
+        await expect(page.locator(".ia-error")).toContainText("demasiado grande", { timeout: 20_000 });
+    });
+
+    test("sin WebGL 2 se ve el mapa de profundidad", async ({ page }) => {
+        test.setTimeout(150_000);
+        await page.addInitScript(() => {
+            const original = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, tipo: string, ...resto: unknown[]) {
+                return tipo === "webgl2" ? null : (original as (...a: unknown[]) => unknown).call(this, tipo, ...resto);
+            } as typeof original;
+        });
+        await page.goto("/ia/relieve");
+        await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+        const lienzo = page.locator("canvas.ia-relieve-lienzo");
+        await expect(lienzo).toBeVisible({ timeout: 120_000 });
+        await expect(lienzo).toHaveAttribute("aria-label", /claro es cerca/);
+        // El lienzo tiene el mapa: arriba (cielo, lejos) más oscuro que abajo (suelo, cerca).
+        const { data, info } = await sharp(await lienzo.screenshot()).greyscale().raw().toBuffer({ resolveWithObject: true });
+        const fila = (f: number) => { const y = Math.round(f * (info.height - 1)); let s = 0; for (let x = 0; x < info.width; x++) s += data[y * info.width + x]; return s / info.width; };
+        expect(fila(0.97)).toBeGreaterThan(fila(0.05) + 80);
+        await expect(page.getByRole("button", { name: "Bajar la profundidad (PNG)" })).toBeEnabled();
+    });
+
+    test("mientras graba el video no se puede cambiar de vista ni de foto", async ({ page }) => {
+        test.setTimeout(150_000);
+        await page.goto("/ia/relieve");
+        await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+        await expect(page.locator("canvas.ia-relieve-lienzo")).toBeVisible({ timeout: 120_000 });
+        await page.getByRole("button", { name: "Profundidad", exact: true }).click();
+        await page.getByRole("button", { name: "Bajar un video de 4 s" }).click();
+        // Graba siempre la vista en 3D.
+        await expect(page.getByRole("button", { name: "En 3D" })).toHaveAttribute("aria-pressed", "true");
+        await expect(page.getByRole("button", { name: "Profundidad", exact: true })).toBeDisabled();
+        await expect(page.getByRole("button", { name: "Elegir otra foto" })).toBeDisabled();
+        await expect(page.getByRole("button", { name: "Probar con una foto de ejemplo" })).toBeDisabled();
+        await expect(page.getByRole("button", { name: "Bajar un video de 4 s" })).toBeEnabled({ timeout: 8000 });
+    });
+
+    test("preparar la profundidad no bloquea la página más de 150 ms", async ({ page }) => {
+        test.setTimeout(150_000);
+        await page.goto("/ia/relieve");
+        // Primero el modelo, para que la medición sea solo la de la segunda foto.
+        await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+        await expect(page.locator("canvas.ia-relieve-lienzo")).toBeVisible({ timeout: 120_000 });
+        await page.evaluate(() => {
+            const w = window as unknown as { __largas: number[] };
+            w.__largas = [];
+            new PerformanceObserver((l) => { for (const e of l.getEntries()) w.__largas.push(e.duration); }).observe({ type: "longtask" });
+        });
+        await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+        await expect(page.locator("canvas.ia-relieve-lienzo")).toBeVisible({ timeout: 60_000 });
+        await page.waitForTimeout(500);
+        const largas = await page.evaluate(() => (window as unknown as { __largas: number[] }).__largas);
+        expect(Math.max(0, ...largas)).toBeLessThan(150);
     });
 
     for (const ancho of [360, 1280]) {

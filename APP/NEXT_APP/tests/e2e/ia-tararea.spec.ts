@@ -83,3 +83,33 @@ test.describe("/ia/tararea", () => {
         });
     }
 });
+
+/** Un WAV mono de 8 bits a 8 kHz con un tono suave, de la duración pedida (para archivos largos sin pesar mucho). */
+function wavLargo(segundos: number) {
+    const hz = 8000, n = hz * segundos, b = Buffer.alloc(44 + n);
+    b.write("RIFF", 0); b.writeUInt32LE(36 + n, 4); b.write("WAVEfmt ", 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22);
+    b.writeUInt32LE(hz, 24); b.writeUInt32LE(hz, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write("data", 36); b.writeUInt32LE(n, 40);
+    for (let i = 0; i < n; i++) b[44 + i] = 128 + Math.round(40 * Math.sin((2 * Math.PI * 220 * i) / hz));
+    return b;
+}
+
+test.describe("/ia/tararea: casos límite", () => {
+    test("escuchar tu voz hasta el final devuelve los controles", async ({ page }) => {
+        test.setTimeout(120_000);
+        await page.goto("/ia/tararea");
+        await page.locator('input[type="file"]').setInputFiles({ name: "estrellita.wav", mimeType: "audio/wav", buffer: tarareo() });
+        await expect(page.locator(".ia-lista-notas")).toBeVisible({ timeout: 90_000 });
+        await page.getByRole("button", { name: "Escuchar tu voz" }).click();
+        await expect(page.getByRole("button", { name: "Detener" })).toBeVisible();
+        // «Estrellita» dura unos 7 s: al terminar la voz vuelven los botones.
+        await expect(page.getByRole("button", { name: "Escuchar las notas" })).toBeVisible({ timeout: 15_000 });
+        await expect(page.getByRole("button", { name: "Escuchar tu voz" })).toBeEnabled();
+    });
+
+    test("un audio de más de 10 minutos se rechaza antes de decodificarlo entero", async ({ page }) => {
+        await page.goto("/ia/tararea");
+        await page.locator('input[type="file"]').setInputFiles({ name: "largo.wav", mimeType: "audio/wav", buffer: wavLargo(11 * 60) });
+        await expect(page.locator(".ia-error")).toContainText("más de 10 minutos", { timeout: 20_000 });
+        await expect(page.getByRole("button", { name: "Elegir un audio" })).toBeEnabled();
+    });
+});

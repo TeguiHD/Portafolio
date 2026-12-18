@@ -78,14 +78,49 @@ void main() {
     color = texture(u_foto, clamp(q, 0.0, 1.0));
 }`;
 
-/** Una foto (archivo o la de ejemplo) en un lienzo, al tamaño de la vista. */
+/** Más grande que esto no se abre: una foto de 12 000 × 12 000 ocuparía más de 500 MB al decodificarla. */
+const MAX_PIXELES = 50e6;
+const MAX_BYTES = 60e6;
+class FotoGrande extends Error {}
+
+/**
+ * Una foto (archivo o la de ejemplo) en un lienzo, al tamaño de la vista. Primero se leen sus medidas (una <img> las
+ * sabe sin pintarla) para rechazar las enormes antes de decodificarlas; dibujarla respeta la orientación de la cámara.
+ */
 async function fotoDe(fuente: Blob): Promise<HTMLCanvasElement> {
-    const bitmap = await createImageBitmap(fuente, { imageOrientation: "from-image" });
-    const { ancho, alto } = medidaVista(bitmap.width, bitmap.height);
-    const c = Object.assign(document.createElement("canvas"), { width: ancho, height: alto });
-    c.getContext("2d")!.drawImage(bitmap, 0, 0, ancho, alto);
-    bitmap.close();
-    return c;
+    if (fuente.size > MAX_BYTES) throw new FotoGrande();
+    const url = URL.createObjectURL(fuente);
+    try {
+        const img = new Image();
+        await new Promise<void>((ok, mal) => { img.onload = () => ok(); img.onerror = () => mal(new Error("imagen")); img.src = url; });
+        if (!img.naturalWidth || !img.naturalHeight) throw new Error("imagen");
+        if (img.naturalWidth * img.naturalHeight > MAX_PIXELES) throw new FotoGrande();
+        const { ancho, alto } = medidaVista(img.naturalWidth, img.naturalHeight);
+        const c = Object.assign(document.createElement("canvas"), { width: ancho, height: alto });
+        const ctx = c.getContext("2d");
+        if (!ctx) throw new Error("lienzo");
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, 0, 0, ancho, alto);
+        return c;
+    } finally {
+        URL.revokeObjectURL(url);
+    }
+}
+
+/** El mapa con los colores de la vista «Profundidad» (lejos azul noche, medio verde azulado, cerca casi blanco). */
+function pintarMapa(lienzo: HTMLCanvasElement, mapa: Uint8Array, ancho: number, alto: number) {
+    const ctx = lienzo.getContext("2d");
+    if (!ctx) return;
+    const img = new ImageData(ancho, alto);
+    const lejos = [8, 13, 26], medio = [26, 158, 143], cerca = [235, 255, 247];
+    for (let i = 0; i < mapa.length; i++) {
+        const d = mapa[i] / 255, [a, b, t] = d < 0.5 ? [lejos, medio, d * 2] : [medio, cerca, d * 2 - 1];
+        img.data[i * 4] = a[0] + (b[0] - a[0]) * t;
+        img.data[i * 4 + 1] = a[1] + (b[1] - a[1]) * t;
+        img.data[i * 4 + 2] = a[2] + (b[2] - a[2]) * t;
+        img.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
 }
 
 function bajar(blob: Blob, nombre: string) {
@@ -104,18 +139,47 @@ export function Relieve() {
     const [sinWebgl, setSinWebgl] = useState(false);
     const [grabando, setGrabando] = useState(false);
     const [encima, setEncima] = useState(false);
+    // Con movimiento reducido no hay vaivén automático (solo sigue al puntero), y no hace falta el botón para detenerlo.
+    const [reducido, setReducido] = useState(false);
     const worker = useRef<Worker | null>(null);
     const listo = useRef(false);
     const pedido = useRef(0);
     const archivo = useRef<HTMLInputElement>(null);
     const lienzo = useRef<HTMLCanvasElement>(null);
-    const mando = useRef({ objetivo: [0, 0] as [number, number], manual: false, forzarAuto: false });
+    const [pausa, setPausa] = useState(false);
+    const [mapaEncima, setMapaEncima] = useState<string | null>(null);
+    useEffect(() => () => { if (mapaEncima) URL.revokeObjectURL(mapaEncima); }, [mapaEncima]);
+    const mando = useRef({ objetivo: [0, 0] as [number, number], manual: false, forzarAuto: false, pausa: false });
+    mando.current.pausa = pausa;
     const ajustes = useRef({ modo, fuerza });
     ajustes.current = { modo, fuerza };
 
-    useEffect(() => () => { worker.current?.terminate(); }, []);
+    // Mientras el componente está montado; lo que termina después (una lectura, una descarga, el modelo) no sigue.
+    const vivo = useRef(true);
+    const abortar = useRef<AbortController | null>(null);
+    const grabacion = useRef<{ rec: MediaRecorder; tope: number } | null>(null);
+    useEffect(() => {
+        vivo.current = true;
+        return () => {
+            vivo.current = false;
+            abortar.current?.abort();
+            worker.current?.terminate();
+            worker.current = null;
+            const g = grabacion.current;
+            grabacion.current = null;
+            if (g) { clearTimeout(g.tope); if (g.rec.state === "recording") g.rec.stop(); }
+        };
+    }, []);
+    useEffect(() => {
+        const mq = matchMedia("(prefers-reduced-motion: reduce)");
+        const ver = () => setReducido(mq.matches);
+        ver();
+        mq.addEventListener("change", ver);
+        return () => mq.removeEventListener("change", ver);
+    }, []);
 
     const pedir = (m: object, alMensaje: (m: Mensaje) => void, transferir: Transferable[] = []) => {
+        if (!vivo.current) return () => {};
         if (!worker.current) {
             worker.current = new Worker(RUTAS_IA.workerRelieve, { type: "module" });
             worker.current.addEventListener("error", () => {
@@ -131,20 +195,24 @@ export function Relieve() {
         return () => w.removeEventListener("message", oir);
     };
 
-    async function procesar(fuente: Blob, nombre: string) {
+    async function procesar(fuente: Blob, nombre: string, id = ++pedido.current) {
+        // El número del pedido se toma al recibir la foto: si llega otra (o se sale de la página) mientras se lee, esta se descarta.
+        const vigente = () => vivo.current && pedido.current === id;
         setR(null);
         setModo("3d");
         setFase({ t: "leyendo" });
-        let foto: HTMLCanvasElement;
+        let foto: HTMLCanvasElement, datos: Uint8ClampedArray;
         try {
             foto = await fotoDe(fuente);
-        } catch {
-            setFase({ t: "error", mensaje: "No se pudo abrir esa imagen. Prueba con una foto en JPG, PNG o WebP." });
+            datos = foto.getContext("2d")!.getImageData(0, 0, foto.width, foto.height).data;
+        } catch (e) {
+            if (vigente()) setFase({ t: "error", mensaje: e instanceof FotoGrande
+                ? "La foto es demasiado grande (más de 50 megapíxeles o 60 MB). Prueba con una versión más chica."
+                : "No se pudo abrir esa imagen. Prueba con una foto en JPG, PNG o WebP." });
             return;
         }
+        if (!vigente()) return;
         const { width: ancho, height: alto } = foto;
-        const datos = foto.getContext("2d")!.getImageData(0, 0, ancho, alto).data;
-        const id = ++pedido.current;
         const estimar = () => {
             setFase({ t: "estimando" });
             const soltar = pedir({ tipo: "estimar", id, datos, ancho, alto }, (m) => {
@@ -154,6 +222,8 @@ export function Relieve() {
                 if (m.tipo !== "resultado" || m.id !== id) return;
                 const mapa = estirar(m.profundidad);
                 setR({ foto, ancho, alto, mapa, lista: prepararProfundidad(mapa, ancho, alto, 3), nombre });
+                setSinWebgl(false);
+                setMapaEncima(null);
                 setFase({ t: "listo" });
             }, [datos.buffer]);
         };
@@ -176,7 +246,7 @@ export function Relieve() {
         });
     }
 
-    const ocupado = fase.t === "leyendo" || fase.t === "modelo" || fase.t === "estimando";
+    const ocupado = fase.t === "leyendo" || fase.t === "modelo" || fase.t === "estimando" || grabando;
 
     const alElegir = (e: ChangeEvent<HTMLInputElement>) => {
         const f = e.target.files?.[0];
@@ -186,18 +256,25 @@ export function Relieve() {
     const alSoltar = (e: DragEvent) => {
         e.preventDefault();
         setEncima(false);
+        // Una foto nueva reemplaza a la que se estaba leyendo; durante la grabación del video, no.
         const f = [...e.dataTransfer.files].find((x) => x.type.startsWith("image/"));
-        if (f && !ocupado) void procesar(f, f.name);
+        if (f && !grabando) void procesar(f, f.name);
     };
     const ejemplo = async () => {
+        const id = ++pedido.current;
         setFase({ t: "leyendo" });
+        abortar.current?.abort();
+        const control = (abortar.current = new AbortController());
+        let blob: Blob;
         try {
-            const resp = await fetch(EJEMPLO);
+            const resp = await fetch(EJEMPLO, { signal: control.signal });
             if (!resp.ok) throw new Error(String(resp.status));
-            await procesar(await resp.blob(), "atacama.jpg");
+            blob = await resp.blob();
         } catch {
-            setFase({ t: "error", mensaje: "No se pudo bajar la foto de ejemplo. Revisa la conexión." });
+            if (vivo.current && pedido.current === id) setFase({ t: "error", mensaje: "No se pudo bajar la foto de ejemplo. Revisa la conexión." });
+            return;
         }
+        if (vivo.current && pedido.current === id) await procesar(blob, "atacama.jpg", id);
     };
 
     // La vista 3D: WebGL2, un cuadro por vuelta solo mientras se ve y algo se mueve.
@@ -205,8 +282,13 @@ export function Relieve() {
         const c = lienzo.current;
         if (!r || !c) return;
         const gl = c.getContext("webgl2", { antialias: false });
-        if (!gl) { setSinWebgl(true); return; }
-        setSinWebgl(false);
+        // Sin WebGL 2 (o si el sombreador no compila) se ve el mapa de profundidad, pintado en 2D.
+        const sinTresD = () => { setSinWebgl(true); setModo("profundidad"); };
+        if (!gl) {
+            pintarMapa(c, r.mapa, r.ancho, r.alto);
+            sinTresD();
+            return;
+        }
         const sombreador = (tipo: number, src: string) => {
             const s = gl.createShader(tipo)!;
             gl.shaderSource(s, src);
@@ -217,7 +299,14 @@ export function Relieve() {
         gl.attachShader(prog, sombreador(gl.VERTEX_SHADER, VERTICES));
         gl.attachShader(prog, sombreador(gl.FRAGMENT_SHADER, FRAGMENTOS));
         gl.linkProgram(prog);
-        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { setSinWebgl(true); return; }
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+            // Este lienzo ya tiene contexto WebGL y no admite uno 2D: el mapa va en una imagen encima.
+            const otro = Object.assign(document.createElement("canvas"), { width: r.ancho, height: r.alto });
+            pintarMapa(otro, r.mapa, r.ancho, r.alto);
+            otro.toBlob((b) => { if (b && vivo.current) setMapaEncima(URL.createObjectURL(b)); });
+            sinTresD();
+            return;
+        }
         gl.useProgram(prog);
         const buf = gl.createBuffer();
         gl.bindBuffer(gl.ARRAY_BUFFER, buf);
@@ -246,7 +335,7 @@ export function Relieve() {
         gl.uniform1f(u("u_zoom"), 1.07);
         gl.viewport(0, 0, c.width, c.height);
 
-        const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const movimiento = matchMedia("(prefers-reduced-motion: reduce)");
         let mov: [number, number] = [0, 0], visible = true, cuadro = 0, ultimo = "";
         const t0 = performance.now();
         const dibujar = () => {
@@ -259,15 +348,16 @@ export function Relieve() {
         const vuelta = (ahora: number) => {
             cuadro = 0;
             const s = mando.current;
-            const auto = s.forzarAuto || (!s.manual && !quieto);
+            const auto = s.forzarAuto || (!s.manual && !movimiento.matches && !s.pausa);
             const objetivo = auto ? movimientoAuto((ahora - t0) / 1000) : s.objetivo;
             mov = [mov[0] + (objetivo[0] - mov[0]) * 0.09, mov[1] + (objetivo[1] - mov[1]) * 0.09];
             const firma = `${mov[0].toFixed(4)},${mov[1].toFixed(4)},${ajustes.current.modo},${ajustes.current.fuerza}`;
             if (firma !== ultimo) { dibujar(); ultimo = firma; }
-            // Quieto (movimiento reducido y sin puntero) no sigue pidiendo cuadros: vuelve a empezar con el próximo gesto.
-            if (visible && !document.hidden && (auto || Math.hypot(objetivo[0] - mov[0], objetivo[1] - mov[1]) > 0.002)) cuadro = requestAnimationFrame(vuelta);
+            // Sin vaivén (movimiento reducido o en pausa) y ya quieto, no pide más cuadros: vuelve con el próximo gesto o cambio.
+            // Grabando, sigue aunque el lienzo salga de la vista: el video necesita cada cuadro.
+            if ((visible || s.forzarAuto) && !document.hidden && (auto || Math.hypot(objetivo[0] - mov[0], objetivo[1] - mov[1]) > 0.002)) cuadro = requestAnimationFrame(vuelta);
         };
-        const despertar = () => { if (!cuadro && visible) cuadro = requestAnimationFrame(vuelta); };
+        const despertar = () => { if (!cuadro && (visible || mando.current.forzarAuto)) cuadro = requestAnimationFrame(vuelta); };
         dibujar();
         despertar();
         const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; despertar(); });
@@ -302,7 +392,7 @@ export function Relieve() {
     }, [r]);
 
     // Un cambio de vista o de intensidad se dibuja aunque nada se mueva.
-    useEffect(() => { lienzo.current?.dispatchEvent(new Event("relieve:dibujar")); }, [modo, fuerza]);
+    useEffect(() => { lienzo.current?.dispatchEvent(new Event("relieve:dibujar")); }, [modo, fuerza, pausa]);
 
     const base = (r?.nombre ?? "foto").replace(/\.[^.]+$/, "");
     const bajarProfundidad = () => {
@@ -317,20 +407,41 @@ export function Relieve() {
     /** Cuatro segundos de la vista en movimiento, con el vaivén automático, en WebM (o MP4 donde no hay WebM). */
     const grabarVideo = () => {
         const c = lienzo.current, tipo = tipoVideo();
-        if (!c || !tipo || grabando) return;
-        const rec = new MediaRecorder(c.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 6_000_000 });
+        if (!c || !tipo || grabando || sinWebgl) return;
+        let rec: MediaRecorder, pista: MediaStream;
+        try {
+            pista = c.captureStream(30);
+            rec = new MediaRecorder(pista, { mimeType: tipo, videoBitsPerSecond: 6_000_000 });
+        } catch {
+            return;
+        }
         const partes: Blob[] = [];
         rec.ondataavailable = (e) => { if (e.data.size) partes.push(e.data); };
         rec.onstop = () => {
+            pista.getTracks().forEach((t) => t.stop());
             mando.current.forzarAuto = false;
+            if (grabacion.current?.rec === rec) grabacion.current = null;
+            if (!vivo.current) return;
             setGrabando(false);
-            bajar(new Blob(partes, { type: tipo }), `${base}-relieve.${tipo.includes("mp4") ? "mp4" : "webm"}`);
+            lienzo.current?.dispatchEvent(new Event("relieve:dibujar"));
+            if (partes.length) bajar(new Blob(partes, { type: tipo }), `${base}-relieve.${tipo.includes("mp4") ? "mp4" : "webm"}`);
         };
+        // El video es siempre la vista en 3D con el vaivén; mientras dura no se cambia de vista ni de foto.
+        ajustes.current = { ...ajustes.current, modo: "3d" };
+        setModo("3d");
         mando.current.forzarAuto = true;
         c.dispatchEvent(new Event("relieve:dibujar"));
         setGrabando(true);
-        rec.start();
-        setTimeout(() => rec.state === "recording" && rec.stop(), 4000);
+        try {
+            rec.start();
+        } catch {
+            rec.onstop = null;
+            pista.getTracks().forEach((t) => t.stop());
+            mando.current.forzarAuto = false;
+            setGrabando(false);
+            return;
+        }
+        grabacion.current = { rec, tope: window.setTimeout(() => rec.state === "recording" && rec.stop(), 4000) };
     };
 
     return (
@@ -381,22 +492,32 @@ export function Relieve() {
                             role="img"
                             aria-label={modo === "3d" ? "La foto en 3D: se mueve con el puntero" : "El mapa de profundidad: claro es cerca, oscuro es lejos"}
                         />
-                        {sinWebgl && <p className="ia-capa">Este navegador no tiene WebGL 2, así que no se puede mover en 3D. El mapa de profundidad se puede bajar igual.</p>}
+                        {mapaEncima && <img className="ia-relieve-encima" src={mapaEncima} alt="" />}
                     </div>
                     <div className="ia-relieve-controles">
                         <div className="ia-acciones" role="group" aria-label="Vista">
-                            <button type="button" className="boton linea chico" aria-pressed={modo === "3d"} onClick={() => setModo("3d")} disabled={sinWebgl}>En 3D</button>
-                            <button type="button" className="boton linea chico" aria-pressed={modo === "profundidad"} onClick={() => setModo("profundidad")} disabled={sinWebgl}>Profundidad</button>
+                            <button type="button" className="boton linea chico" aria-pressed={modo === "3d"} onClick={() => setModo("3d")} disabled={sinWebgl || grabando}>En 3D</button>
+                            <button type="button" className="boton linea chico" aria-pressed={modo === "profundidad"} onClick={() => setModo("profundidad")} disabled={sinWebgl || grabando}>Profundidad</button>
                         </div>
+                        {/* El vaivén automático dura lo que la página esté abierta: se puede detener (WCAG 2.2.2). */}
+                        {!reducido && (
+                            <button type="button" className="boton linea chico" onClick={() => setPausa((p) => !p)} disabled={sinWebgl || modo !== "3d" || grabando}>
+                                {pausa ? "Mover solo" : "Detener el movimiento"}
+                            </button>
+                        )}
                         <label className="ia-rango">
                             <span>Intensidad</span>
-                            <input type="range" min={0} max={100} value={fuerza} onChange={(e) => setFuerza(Number(e.target.value))} disabled={sinWebgl || modo !== "3d"} />
+                            <input type="range" min={0} max={100} value={fuerza} onChange={(e) => setFuerza(Number(e.target.value))} disabled={sinWebgl || modo !== "3d" || grabando} />
                         </label>
                         <div className="ia-acciones">
                             <button type="button" className="boton linea chico" onClick={bajarProfundidad}>Bajar la profundidad (PNG)</button>
                             {tipoVideo() && <button type="button" className="boton linea chico" onClick={grabarVideo} disabled={grabando || sinWebgl}>{grabando ? "Grabando 4 s…" : "Bajar un video de 4 s"}</button>}
                         </div>
-                        <p className="ia-nota">Mueve el puntero sobre la foto o deslízala con el dedo. Claro es cerca y oscuro es lejos.</p>
+                        <p className="ia-nota">
+                            {sinWebgl
+                                ? "Este navegador no puede mover la foto en 3D (le falta WebGL 2), así que se ve el mapa de profundidad: claro es cerca y oscuro es lejos."
+                                : "Mueve el puntero sobre la foto o deslízala con el dedo. Claro es cerca y oscuro es lejos."}
+                        </p>
                     </div>
                 </div>
             )}
