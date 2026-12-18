@@ -81,6 +81,8 @@ void main() {
 /** Más grande que esto no se abre: una foto de 12 000 × 12 000 ocuparía más de 500 MB al decodificarla. */
 const MAX_PIXELES = 50e6;
 const MAX_BYTES = 60e6;
+/** La intensidad con que abre; también la del video cuando la elegida es cero (un video quieto no sirve). */
+const FUERZA_INICIAL = 55;
 class FotoGrande extends Error {}
 
 /**
@@ -135,7 +137,7 @@ export function Relieve() {
     const [fase, setFase] = useState<Fase>({ t: "inicio" });
     const [r, setR] = useState<Resultado | null>(null);
     const [modo, setModo] = useState<"3d" | "profundidad">("3d");
-    const [fuerza, setFuerza] = useState(55);
+    const [fuerza, setFuerza] = useState(FUERZA_INICIAL);
     const [sinWebgl, setSinWebgl] = useState(false);
     const [grabando, setGrabando] = useState(false);
     const [encima, setEncima] = useState(false);
@@ -339,7 +341,9 @@ export function Relieve() {
         let mov: [number, number] = [0, 0], visible = true, cuadro = 0, ultimo = "";
         const t0 = performance.now();
         const dibujar = () => {
-            const { modo: m, fuerza: f } = ajustes.current;
+            const { modo: m, fuerza: elegida } = ajustes.current;
+            // El video es el vaivén: con la intensidad en cero, mientras graba se usa la de partida (la elegida no cambia).
+            const f = mando.current.forzarAuto && elegida === 0 ? FUERZA_INICIAL : elegida;
             const k = (f / 100) * 0.075;
             gl.uniform2f(u("u_mov"), mov[0] * k, mov[1] * k * 0.7);
             gl.uniform1i(u("u_modo"), m === "profundidad" ? 1 : 0);
@@ -351,11 +355,15 @@ export function Relieve() {
             const auto = s.forzarAuto || (!s.manual && !movimiento.matches && !s.pausa);
             const objetivo = auto ? movimientoAuto((ahora - t0) / 1000) : s.objetivo;
             mov = [mov[0] + (objetivo[0] - mov[0]) * 0.09, mov[1] + (objetivo[1] - mov[1]) * 0.09];
-            const firma = `${mov[0].toFixed(4)},${mov[1].toFixed(4)},${ajustes.current.modo},${ajustes.current.fuerza}`;
+            // En la vista de profundidad, o con intensidad 0, el movimiento no cambia ni un píxel: no cuenta en la firma
+            // y no se piden más cuadros. Un cambio de vista, de intensidad o un gesto lo despiertan (relieve:dibujar).
+            const { modo: m, fuerza: f } = ajustes.current;
+            const importa = s.forzarAuto || (m !== "profundidad" && f > 0);
+            const firma = importa ? `${mov[0].toFixed(4)},${mov[1].toFixed(4)},${m},${f}` : `${m},${f}`;
             if (firma !== ultimo) { dibujar(); ultimo = firma; }
             // Sin vaivén (movimiento reducido o en pausa) y ya quieto, no pide más cuadros: vuelve con el próximo gesto o cambio.
             // Grabando, sigue aunque el lienzo salga de la vista: el video necesita cada cuadro.
-            if ((visible || s.forzarAuto) && !document.hidden && (auto || Math.hypot(objetivo[0] - mov[0], objetivo[1] - mov[1]) > 0.002)) cuadro = requestAnimationFrame(vuelta);
+            if (importa && (visible || s.forzarAuto) && !document.hidden && (auto || Math.hypot(objetivo[0] - mov[0], objetivo[1] - mov[1]) > 0.002)) cuadro = requestAnimationFrame(vuelta);
         };
         const despertar = () => { if (!cuadro && (visible || mando.current.forzarAuto)) cuadro = requestAnimationFrame(vuelta); };
         dibujar();
