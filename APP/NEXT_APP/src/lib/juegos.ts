@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "gato" | "cuatro-en-linea" | "ajedrez" | "hypersomnia";
+export type SlugJuego = "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 export interface Juego {
     slug: SlugJuego;
