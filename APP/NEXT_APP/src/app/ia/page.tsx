@@ -14,7 +14,7 @@ import "@/modules/ia/ia.css";
 
 /** /ia: los casos de IA, cada uno con su página. Aquí no se carga ningún modelo. */
 const TITULO = "Casos de IA en el navegador";
-const DESCRIPCION = "Transcribir y analizar tu voz, y escribir en el aire para que la IA lo lea: modelos que corren en tu navegador, gratis y sin cuenta.";
+const DESCRIPCION = "Analizar tu voz, leer lo que escribes en el aire, pasar una foto a 3D y un tarareo a notas: modelos que corren en tu navegador, gratis y sin cuenta.";
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -60,7 +60,7 @@ export default function IA() {
                 <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="ia-titulo">
                     <div className="ancho jg-cab-fila">
                         <h1 id="ia-titulo"><span className="linea-r"><span>IA<i>.</i></span></span></h1>
-                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Modelos que corren en tu navegador, con tu voz o tu mano.</p>
+                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Modelos que corren en tu navegador, con tu voz, tu mano, una foto o un tarareo.</p>
                     </div>
                     <ul className="ancho jg-lista">
                         {CASOS_IA.map((c, i) => (
@@ -69,7 +69,7 @@ export default function IA() {
                                 <a className="jg-tarjeta" href={`/ia/${c.slug}`}>
                                     <img src={`/ia/${c.slug}-640.avif`} srcSet={`/ia/${c.slug}-640.avif 640w, /ia/${c.slug}-960.avif 960w, /ia/${c.slug}.avif 1280w`}
                                         sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async"
-                                        fetchPriority={i === 0 ? "high" : undefined} />
+                                        fetchPriority={i === 0 ? "high" : undefined} loading={i < 2 ? undefined : "lazy"} />
                                     <span className="jg-tarjeta-texto">
                                         <span className="jg-tarjeta-nombre">{c.nombre}</span>
                                         <span>{c.resumen}</span>
@@ -85,8 +85,8 @@ export default function IA() {
                     <Vista className="ancho jg-texto">
                         <h2 id="ia-como"><span className="linea-r"><span>Cómo funcionan</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            Los modelos se bajan de este mismo sitio y corren en tu equipo con WebAssembly: tu voz y el video de tu cámara
-                            no salen de él. Solo «Lápiz» envía algo, y es el dibujo de lo que escribiste, para que un modelo de visión lo lea.
+                            Los modelos se bajan de este mismo sitio y corren en tu equipo con WebAssembly: tu voz, tus fotos y el video de
+                            tu cámara no salen de él. Solo «Lápiz» envía algo, y es el dibujo de lo que escribiste, para que un modelo de visión lo lea.
                         </p>
                     </Vista>
                 </section>

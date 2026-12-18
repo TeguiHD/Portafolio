@@ -25,7 +25,26 @@ test.describe("Plataforma", () => {
         const r = await request.get("/sw.js");
         expect(r.status()).toBe(200);
         const js = await r.text();
-        expect(js).toContain("portfolio-static-v7");
+        expect(js).toContain("portfolio-static-v9");
         expect(js).toContain("podar(STATIC_CACHE, MAX_STATIC)");
+    });
+
+    test("service worker: no guarda los modelos de IA ni los Workers que los cargan", async ({ page }) => {
+        // Los modelos (decenas de MB, rutas con versión e inmutables) quedan solo en la caché HTTP del navegador; los Workers
+        // de IA no llevan versión en el nombre y una copia guardada para siempre no se actualizaría.
+        await page.goto("/");
+        await page.evaluate(() => navigator.serviceWorker.ready);
+        await page.reload();
+        await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+        const guardadas = await page.evaluate(async () => {
+            for (const ruta of ["/ia/relieve/depth-anything-v2-small-4472b73/config.json", "/ia/relieve.worker.js", "/ia/relieve-ejemplo.jpg"]) await (await fetch(ruta)).arrayBuffer();
+            await new Promise((r) => setTimeout(r, 800));
+            const urls: string[] = [];
+            for (const nombre of await caches.keys()) for (const req of await (await caches.open(nombre)).keys()) urls.push(new URL(req.url).pathname);
+            return urls;
+        });
+        // La foto sí (control: el service worker está guardando), el modelo y el Worker no.
+        expect(guardadas).toContain("/ia/relieve-ejemplo.jpg");
+        expect(guardadas.filter((u) => u.startsWith("/ia/relieve/") || u.endsWith(".worker.js"))).toEqual([]);
     });
 });

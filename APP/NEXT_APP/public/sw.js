@@ -5,9 +5,10 @@
 
 // v6 (19-11-2026): las cachés se podan (antes crecían con cada despliegue); al activarse borra las anteriores.
 // v7 (20-11-2026): íconos ?v=5 (los ?v=4 viejos y pesados seguían en la caché de Cloudflare).
-const CACHE_NAME = "portfolio-pwa-v8";
-const STATIC_CACHE = "portfolio-static-v8";
-const DYNAMIC_CACHE = "portfolio-dynamic-v8";
+// v9 (18-12-2026): los modelos de IA y sus Workers quedan fuera (al activarse borra las copias que guardó la v8).
+const CACHE_NAME = "portfolio-pwa-v9";
+const STATIC_CACHE = "portfolio-static-v9";
+const DYNAMIC_CACHE = "portfolio-dynamic-v9";
 // Entradas máximas por caché: los paquetes de Next cambian de nombre en cada despliegue y sin tope se acumulan.
 const MAX_STATIC = 150;
 const MAX_DYNAMIC = 40;
@@ -111,6 +112,9 @@ self.addEventListener("fetch", (event) => {
     if (url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/pulse/")) return;
     // El manifiesto cambia con la temporada (sus íconos): siempre del servidor, nunca de una copia guardada (v8).
     if (url.pathname === "/manifest.json") return;
+    // Los modelos de IA (/ia/<caso>/…: decenas de MB, con versión e inmutables) ya quedan en la caché HTTP; otra copia aquí
+    // solo duplica el espacio. Los Workers de IA no llevan versión en el nombre: una copia guardada no se actualizaría (v9).
+    if (/^\/ia\/[\w-]+\//.test(url.pathname) || /^\/ia\/[\w-]+\.worker\.js$/.test(url.pathname)) return;
 
     // API requests - Network first, fallback to cache
     if (url.pathname.startsWith("/api/")) {
