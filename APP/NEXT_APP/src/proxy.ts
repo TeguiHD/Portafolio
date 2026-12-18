@@ -1034,6 +1034,9 @@ export async function proxy(request: NextRequest) {
         // El motor de ajedrez y los modelos de IA van en rutas con su versión (scripts/stockfish.mjs, scripts/modelos-ia.mjs):
         // no cambian nunca, se guardan un año.
         response.headers.set('Cache-Control', 'public, max-age=31536000, immutable')
+    } else if (pathname === '/sw.js') {
+        // El service worker se revisa siempre: una copia vieja guardada un día en el borde seguiría instalándose.
+        response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
     } else if (/\.[a-z0-9]{2,5}$/i.test(pathname)) {
         // Archivos de public/ (imágenes, íconos, manifiesto): caché pública como siempre.
         response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400')

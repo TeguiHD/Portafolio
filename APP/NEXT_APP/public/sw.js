@@ -68,9 +68,9 @@ self.addEventListener("activate", (event) => {
         caches.keys().then((cacheNames) => {
             return Promise.all(
                 cacheNames
-                    .filter((name) => {
-                        return name !== STATIC_CACHE && name !== DYNAMIC_CACHE && name !== CACHE_NAME;
-                    })
+                    // Solo las versiones viejas de las cachés de este service worker: las demás (por ejemplo la de
+                    // transformers.js con los modelos de IA) no son suyas (v9).
+                    .filter((name) => name.startsWith("portfolio-") && name !== STATIC_CACHE && name !== DYNAMIC_CACHE && name !== CACHE_NAME)
                     .map((name) => {
                         console.log("[SW] Deleting old cache:", name);
                         return caches.delete(name);
