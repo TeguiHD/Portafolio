@@ -68,3 +68,93 @@ test.describe("marca de temporada", () => {
         expect(fondo).toContain("e11d48"); // la esfera roja
     });
 });
+
+/** Los nombres de los archivos JS que pidió la página, con su contenido, para saber qué código se descargó. */
+function registrarJs(page: Page) {
+    const cuerpos: string[] = [];
+    page.on("response", async (r) => {
+        if (r.request().resourceType() === "script" && r.ok()) cuerpos.push(await r.text().catch(() => ""));
+    });
+    return cuerpos;
+}
+
+test.describe("navidad", () => {
+    test.beforeEach(async ({ page }) => { await page.clock.setFixedTime(NAVIDAD); });
+
+    test("guirnalda bajo la barra y nieve detrás del contenido", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto("/");
+        const ampolletas = page.locator(".nb .guirnalda .ampolleta");
+        await expect(ampolletas.first()).toBeAttached({ timeout: 15_000 });
+        expect(await ampolletas.count()).toBeGreaterThanOrEqual(12);
+        const copos = await page.locator(".adornos .nieve i").count();
+        expect(copos).toBeGreaterThan(0);
+        expect(copos).toBeLessThanOrEqual(28);
+        expect(await page.locator(".adornos .nieve").evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
+        // La guirnalda es adorno para los lectores de pantalla y no agrega paradas de tabulación.
+        expect(await page.locator(".nb .guirnalda").getAttribute("aria-hidden")).toBe("true");
+        expect(await page.locator(".nb .guirnalda [tabindex], .nb .guirnalda button, .nb .guirnalda a").count()).toBe(0);
+    });
+
+    test("en el celular, menos copos y la guirnalda no desborda", async ({ page }) => {
+        await page.setViewportSize({ width: 360, height: 760 });
+        await page.goto("/");
+        await expect(page.locator(".nb .guirnalda .ampolleta").first()).toBeAttached({ timeout: 15_000 });
+        expect(await page.locator(".adornos .nieve i").count()).toBeLessThanOrEqual(14);
+        await page.mouse.wheel(0, 900);
+        await page.waitForTimeout(800);
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    });
+
+    test("tocar una ampolleta la apaga; apagarlas todas las vuelve a encender", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 800 });
+        await page.goto("/");
+        const ampolletas = page.locator(".nb .guirnalda .ampolleta");
+        await expect(ampolletas.first()).toBeAttached({ timeout: 15_000 });
+        await ampolletas.first().dispatchEvent("pointerdown");
+        await expect(ampolletas.first()).toHaveAttribute("data-apagada", "");
+        const n = await ampolletas.count();
+        for (let i = 1; i < n; i++) await ampolletas.nth(i).dispatchEvent("pointerdown");
+        await expect(page.locator(".nb .guirnalda .ampolleta[data-apagada]")).toHaveCount(0, { timeout: 5_000 });
+    });
+
+    test("con movimiento reducido no cae nieve", async ({ browser }) => {
+        const ctx = await browser.newContext({ reducedMotion: "reduce" });
+        const page = await ctx.newPage();
+        await page.clock.setFixedTime(NAVIDAD);
+        await page.goto("/");
+        await expect(page.locator(".nb .guirnalda .ampolleta").first()).toBeAttached({ timeout: 15_000 });
+        expect(await page.locator(".adornos .nieve").count()).toBe(0);
+        await ctx.close();
+    });
+
+    test("el pie permite apagarlos y la elección dura", async ({ page }) => {
+        await page.goto("/");
+        const boton = page.locator(".sl-adornos button");
+        await expect(boton).toHaveText(/Apagar/, { timeout: 15_000 });
+        await expect(page.locator(".sl-adornos")).toContainText("Navidad");
+        await boton.click();
+        await expect(page.locator(".adornos")).toHaveCount(0);
+        expect(await temporadaDe(page)).toBeNull();
+        await expect(boton).toHaveText(/Encender/);
+        await page.reload();
+        expect(await temporadaDe(page)).toBeNull();
+        await expect(page.locator(".sl-adornos button")).toHaveText(/Encender/, { timeout: 15_000 });
+        await page.locator(".sl-adornos button").click();
+        expect(await temporadaDe(page)).toBe("navidad");
+        await expect(page.locator(".nb .guirnalda .ampolleta").first()).toBeAttached({ timeout: 15_000 });
+    });
+});
+
+test.describe("fuera de temporada", () => {
+    test("no hay adornos, ni botón, ni se descarga su código", async ({ page }) => {
+        const js = registrarJs(page);
+        await page.clock.setFixedTime(FUERA);
+        await page.goto("/");
+        await page.waitForLoadState("networkidle");
+        await page.waitForTimeout(1500);
+        expect(await page.locator(".adornos").count()).toBe(0);
+        expect(await page.locator(".sl-adornos").count()).toBe(0);
+        expect(js.some((c) => c.includes("guirnalda"))).toBe(false);
+    });
+});

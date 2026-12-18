@@ -61,7 +61,8 @@ export function anioDe(ms = Date.now()): number {
 /**
  * Marca `<html data-temporada>` antes de pintar. Autocontenida: ver arriba.
  * - `?temporada=<clave>` o `?temporada=ninguna` es una vista previa que dura lo que la pestaña (sessionStorage).
- * - `localStorage["adornos-apagados"] = "<clave>-<año>"`: el visitante apagó los adornos de esta temporada.
+ * - `localStorage["adornos-apagados"] = "<clave>-<año>"`: el visitante apagó los adornos de esta temporada (también
+ *   en vista previa). La temporada vigente queda en `data-temporada-vigente` aunque esté apagada.
  * - Dentro de una ventana del modo escritorio no hay adornos.
  * Cada acceso al almacenamiento va en try: en algunos modos privados lanzan.
  */
@@ -79,10 +80,12 @@ export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua): v
     } catch { /* sin almacenamiento: la vista previa vale para esta página */ }
     if (vista === "ninguna") t = null;
     else if (vista && validas.indexOf(vista) >= 0) t = vista;
-    else if (t) {
+    // La vigente queda anotada aunque esté apagada: el pie la usa para ofrecer «Encender».
+    if (t) {
+        raiz.dataset.temporadaVigente = t;
         const anio = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric" }).format(new Date(ahora));
         try { if (localStorage.getItem("adornos-apagados") === t + "-" + anio) t = null; } catch { /* idem */ }
-    }
+    } else delete raiz.dataset.temporadaVigente;
     if (t) raiz.dataset.temporada = t; else delete raiz.dataset.temporada;
 }
 
