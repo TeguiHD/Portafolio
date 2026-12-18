@@ -1,0 +1,43 @@
+/* Navidad (src/modules/temporadas/navidad/Navidad.tsx). Solo se descarga entre el 1 y el 26 de diciembre. */
+
+/* --- Guirnalda: cuelga del borde inferior de la barra y sigue su forma (abierta o cápsula) --- */
+.guirnalda { position: absolute; left: 22px; right: 22px; top: calc(100% - 5px); height: 30px; pointer-events: none; z-index: -1;
+  --rojo: #ff5a5f; --oro: #fbbf24; --verde: #34d399; --turquesa: #5eead4; --cable: color-mix(in srgb, var(--txt) 30%, transparent);
+  animation: guirnalda-entra .9s var(--curva, ease) both; }
+:root[data-tema="claro"] .guirnalda { --rojo: #e11d48; --oro: #d97706; --verde: #059669; --turquesa: #0d9488; --cable: #0b111a55; }
+.guirnalda svg { position: absolute; inset: 0 0 auto; width: 100%; height: 12px; overflow: visible; }
+.guirnalda path { fill: none; stroke: var(--cable); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+
+/* Cada ampolleta: un área de toque de 16 × 22 px; el vidrio, el casquete y el brillo van en el <i>. */
+.ampolleta { position: absolute; top: 5px; width: 16px; height: 22px; translate: -50% 0; rotate: var(--g); transform-origin: 50% 0;
+  pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ampolleta[data-c="rojo"] { --c: var(--rojo); } .ampolleta[data-c="oro"] { --c: var(--oro); }
+.ampolleta[data-c="verde"] { --c: var(--verde); } .ampolleta[data-c="turquesa"] { --c: var(--turquesa); }
+.ampolleta i { position: absolute; left: 4.5px; top: 4px; width: 7px; height: 11px; border-radius: 48% 48% 50% 50% / 42% 42% 58% 58%;
+  background: radial-gradient(circle at 35% 30%, #fff9 0 18%, transparent 40%), var(--c); transition: background-color .25s, scale .3s var(--curva, ease); }
+.ampolleta i::before { content: ""; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 4px; border-radius: 1px; background: #64748b; }
+.ampolleta i::after { content: ""; position: absolute; inset: -8px -9px; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 75%, transparent), transparent); opacity: .85;
+  animation: titilar var(--d) ease-in-out var(--r) infinite; }
+.ampolleta:hover i { scale: 1.12; }
+.ampolleta[data-apagada] i { background: radial-gradient(circle at 35% 30%, #fff3 0 16%, transparent 40%), color-mix(in srgb, var(--c) 22%, #1e293b); scale: .92; }
+.ampolleta[data-apagada] i::after { animation: none; opacity: 0; }
+/* Al volver a encenderse, una ola de izquierda a derecha. */
+.guirnalda.ola .ampolleta i::after { animation: destello .7s ease-out calc(var(--i) * 55ms) both; }
+
+@keyframes titilar { 0%, 100% { opacity: .9; } 50% { opacity: .22; } }
+@keyframes destello { from { opacity: 0; scale: .4; } 60% { opacity: 1; scale: 1.35; } to { opacity: .85; scale: 1; } }
+@keyframes guirnalda-entra { from { opacity: 0; translate: 0 -6px; } }
+
+/* --- Nieve: detrás del contenido (el contenido va en z-index 1), sin recibir clics --- */
+.adornos .nieve { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.nieve i { position: absolute; top: 0; left: 0; width: var(--s); height: var(--s); border-radius: 50%; opacity: var(--o);
+  background: radial-gradient(closest-side, #fff 0 45%, #fff0); translate: var(--x) -4vh;
+  animation: nevar var(--d) linear var(--r) infinite; }
+:root[data-tema="claro"] .nieve i { background: radial-gradient(closest-side, #7c8ba1 0 45%, #7c8ba100); }
+@keyframes nevar { to { translate: calc(var(--x) + var(--w)) 104vh; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .guirnalda { animation: none; }
+  .ampolleta i::after, .guirnalda.ola .ampolleta i::after { animation: none; opacity: .8; }
+}

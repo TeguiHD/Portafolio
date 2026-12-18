@@ -30,7 +30,7 @@ export function css() {
         "   El punto de «devnico.cl» toma la forma de la temporada desde el primer pintado (el script del <head> pone",
         "   data-temporada), y las partículas de acento cambian de tinte. Pesa poco y no anima nada. */",
         "html[data-temporada] :is(.nb-marca, .sl-marca) i { position: relative; color: transparent; }",
-        "html[data-temporada] :is(.nb-marca, .sl-marca) i::after { content: \"\"; position: absolute; left: 50%; bottom: .06em; width: .52em; height: .52em;",
+        "html[data-temporada] :is(.nb-marca, .sl-marca) i::after { content: \"\"; position: absolute; left: 50%; bottom: .04em; width: .6em; height: .6em;",
         "  translate: -50% 0; background: var(--glifo) center / contain no-repeat; pointer-events: none; }",
     ];
     for (const [t, [oscuro, claro]] of Object.entries(TINTES)) {

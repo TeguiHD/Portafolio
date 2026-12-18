@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useMateria } from "@/modules/materia/Materia";
 import { BotonInstalar } from "@/components/pwa/BotonInstalar";
+import { ApagarAdornos } from "@/modules/temporadas/ApagarAdornos";
 import "./pie.css";
 
 const ENLACES = [
@@ -58,6 +59,7 @@ export function Pie() {
                 </a>
             </div>
             <p className="sl-fin">© {new Date().getFullYear()} <Link href="/sobre-mi">Nicoholas Lopetegui</Link></p>
+            <ApagarAdornos />
         </footer>
     );
 }

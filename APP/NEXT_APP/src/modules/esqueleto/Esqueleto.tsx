@@ -3,6 +3,7 @@ import { InvitacionInstalar } from "@/components/pwa/InvitacionInstalar";
 import { Materia } from "@/modules/materia/Materia";
 import { Barra, type EnlaceBarra } from "./Barra";
 import { Pie } from "./Pie";
+import { Adornos } from "@/modules/temporadas/Adornos";
 import "./esqueleto.css";
 import "@/modules/temporadas/base.css";
 
@@ -21,6 +22,8 @@ export function Esqueleto({ children, portada = false, soloOscuro = false, enlac
         <Materia>
             <div className={clases}>
                 <Barra enlaces={enlaces} inicio={inicio} contacto={contacto} conTema={!soloOscuro} />
+                {/* Los adornos de la temporada (Navidad, Halloween…): fuera de fecha no descargan nada. */}
+                <Adornos />
                 <div id="contenido" tabIndex={-1}>{children}</div>
                 <Pie />
                 <div className="avisos" popover="manual" role="status" aria-live="polite" />
