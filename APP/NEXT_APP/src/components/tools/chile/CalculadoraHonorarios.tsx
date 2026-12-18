@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { brutoDesdeLiquido, liquidoDesdeBruto } from "@/lib/chile/honorarios";
 import { RETENCION_HONORARIOS, FUENTE_RETENCION } from "@/lib/chile/parametros";
 import { pesos } from "@/lib/chile/indicadores";
@@ -9,6 +9,7 @@ import { IconoCopiar, useCopiarHerramienta } from "./comunes";
 import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
 import { BarraReparto } from "@/components/tools/mesa/BarraReparto";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
+import { anioDe } from "@/modules/temporadas/calendario";
 import "./chile.css";
 
 type Sentido = "bruto" | "liquido";
@@ -19,11 +20,24 @@ const ANIOS = Object.keys(RETENCION_HONORARIOS).map(Number).sort((a, b) => a - b
 const EJEMPLO_MONTO = 500000;
 const tasaTexto = (t: number) => `${(t * 100).toLocaleString("es-CL", { maximumFractionDigits: 2 })} %`;
 
-/** Boleta de honorarios: del bruto al líquido o del líquido que quieres recibir al bruto que debes cobrar. */
-export function CalculadoraHonorarios() {
-    const anioActual = new Date().getFullYear();
-    const anioDeFabrica = ANIOS.includes(anioActual) ? anioActual : ANIOS[ANIOS.length - 1]!;
+/** El año de la boleta con que abre: el de hoy en Chile, si hay tasa para él; si no, el último con tasa. */
+const anioConTasa = (a: number) => (ANIOS.includes(a) ? a : ANIOS[ANIOS.length - 1]!);
+
+/**
+ * Boleta de honorarios: del bruto al líquido o del líquido que quieres recibir al bruto que debes cobrar.
+ * `anioServidor`: la página es estática y se generó al compilar; si el navegador eligiera su año al pintar, el 1 de enero
+ * no coincidiría con el HTML y React volvería a pintar la página entera. Se parte con el del servidor y se corrige al
+ * montar (si quien la usa no eligió otro año todavía).
+ */
+export function CalculadoraHonorarios({ anioServidor }: { anioServidor: number }) {
+    const [anioDeFabrica, setAnioDeFabrica] = useState(() => anioConTasa(anioServidor));
     const [anio, setAnio] = useState(anioDeFabrica);
+    const elegido = useRef(false);
+    useEffect(() => {
+        const hoy = anioConTasa(anioDe());
+        setAnioDeFabrica(hoy);
+        if (!elegido.current) setAnio(hoy);
+    }, []);
     const [sentido, setSentido] = useState<Sentido>("bruto");
     const [monto, setMonto] = useState<number | null>(EJEMPLO_MONTO);
     const { copiado, fallo, copiar } = useCopiarHerramienta(SLUG);
@@ -50,7 +64,7 @@ export function CalculadoraHonorarios() {
                 </div>
             </Campo>
             <Campo htmlFor="hon-anio" etiqueta="Año de la boleta">
-                <select id="hon-anio" className="cl-entrada" value={anio} onChange={(e) => setAnio(Number(e.target.value))}>
+                <select id="hon-anio" className="cl-entrada" value={anio} onChange={(e) => { elegido.current = true; setAnio(Number(e.target.value)); }}>
                     {ANIOS.map((a) => <option key={a} value={a}>{a}, retención {tasaTexto(RETENCION_HONORARIOS[a]!)}</option>)}
                 </select>
             </Campo>

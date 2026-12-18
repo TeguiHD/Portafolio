@@ -19,4 +19,5 @@ button.cuenta:hover, button.cuenta:focus-visible { border-color: #fcd34d; }
   html[data-temporada="anio-nuevo"] :is(.nb-marca, .sl-marca) i::after, .nb .cuenta { animation: none; }
 }
 /* Cuando la barra se esconde al bajar, lo que cuelga de ella se va con ella (si no, quedaría flotando arriba). */
-.nb-oculta .cuenta { opacity: 0; transition: opacity .3s; }
+.nb-oculta .cuenta { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.nb-oculta .cuenta, .nb-oculta .cuenta * { pointer-events: none; }

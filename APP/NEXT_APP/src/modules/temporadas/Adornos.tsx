@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ComponentType } from "react";
-import { aplicarTemporada, claveApagado, pascua, temporadaEn, type Temporada } from "./calendario";
+import { aplicarTemporada, claveApagado, pascua, RUTAS_HUEVITOS, temporadaEn, type Temporada } from "./calendario";
 import { CAMBIO, enReposo, useTemporada } from "./comun";
 
 /**
@@ -27,7 +27,7 @@ function useCalendarioVivo() {
         const revisar = () => {
             if (document.hidden) return;
             const antes = `${raiz.dataset.temporada}|${raiz.dataset.temporadaVigente}`;
-            aplicarTemporada(temporadaEn, pascua, claveApagado);
+            aplicarTemporada(temporadaEn, pascua, claveApagado, RUTAS_HUEVITOS);
             if (`${raiz.dataset.temporada}|${raiz.dataset.temporadaVigente}` !== antes) dispatchEvent(new Event(CAMBIO));
         };
         const id = setInterval(revisar, 60_000);

@@ -26,25 +26,38 @@ export const TOTAL = ESCONDITES.length;
 /** Se emite en `window` al encontrar un huevito: el pie actualiza la cuenta. */
 export const HALLAZGO = "pascua:hallazgo";
 
+/** Lo que no se pudo guardar (sin almacenamiento o con la cuota llena), por año. Se suma a lo guardado, nunca lo reemplaza. */
 const memoria = new Map<number, string[]>();
 const validas = new Set(ESCONDITES.map((e) => e.ruta));
 
-/** Las rutas donde ya se encontró el huevito ese año, en el orden en que se encontraron. */
-export function encontrados(anio: number): string[] {
+/** Solo rutas con huevito, cada una una vez: lo guardado puede venir alterado. */
+const limpiar = (x: unknown): string[] => (Array.isArray(x) ? [...new Set(x.filter((r): r is string => typeof r === "string" && validas.has(r)))] : []);
+
+function guardados(anio: number): string[] {
     try {
-        const lista: unknown = JSON.parse(localStorage.getItem(`pascua-${anio}`) ?? "[]");
-        if (Array.isArray(lista)) return lista.filter((r): r is string => typeof r === "string" && validas.has(r));
-        return [];
+        return limpiar(JSON.parse(localStorage.getItem(`pascua-${anio}`) ?? "[]"));
     } catch {
-        return memoria.get(anio) ?? [];
+        return [];
     }
+}
+
+/**
+ * Las rutas donde ya se encontró el huevito ese año, en el orden en que se encontraron: lo guardado (también lo que guardó
+ * otra pestaña) y después lo que quedó solo en memoria.
+ */
+export function encontrados(anio: number): string[] {
+    return limpiar([...guardados(anio), ...(memoria.get(anio) ?? [])]);
 }
 
 /** Anota el huevito de esa ruta y devuelve cuántos van ese año. Una ruta sin huevito no cuenta. */
 export function marcar(anio: number, ruta: string): number {
     const lista = encontrados(anio);
     if (validas.has(ruta) && !lista.includes(ruta)) lista.push(ruta);
-    memoria.set(anio, lista);
-    try { localStorage.setItem(`pascua-${anio}`, JSON.stringify(lista)); } catch { /* sin almacenamiento: queda en memoria */ }
+    try {
+        localStorage.setItem(`pascua-${anio}`, JSON.stringify(lista));
+        memoria.delete(anio);
+    } catch {
+        memoria.set(anio, lista); // sin almacenamiento o lleno: queda en memoria mientras dure la visita
+    }
     return lista.length;
 }

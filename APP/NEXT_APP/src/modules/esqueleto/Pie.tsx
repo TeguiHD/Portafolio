@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useMateria } from "@/modules/materia/Materia";
 import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import { ApagarAdornos } from "@/modules/temporadas/ApagarAdornos";
+import { anioDe } from "@/modules/temporadas/calendario";
 import "./pie.css";
 
 const ENLACES = [
@@ -24,15 +25,16 @@ function santiago(ahora: Date) {
  * El pie: la hora de Santiago con el arco del día, los enlaces en una línea y un anillo que muestra cuánto se ha leído.
  * `anioServidor`: el año con que se generó la página. Las páginas estáticas se generan al compilar; si el navegador
  * calculara el año por su cuenta, el 1 de enero no coincidiría con el HTML y React volvería a pintar la página entera
- * (perdiendo el tema y la temporada del <html>). Se parte con el del servidor y se corrige después de montar.
+ * (perdiendo el tema y la temporada del <html>). Se parte con el del servidor y se corrige después de montar con el año de
+ * Chile (el del reloj de al lado, no el de la zona del equipo), y de nuevo con cada vuelta del reloj: una pestaña abierta
+ * a medianoche pasa sola al año nuevo. Con `null` (páginas que se pintan en el navegador) el año aparece al montar.
  */
-export function Pie({ anioServidor }: { anioServidor: number }) {
+export function Pie({ anioServidor }: { anioServidor: number | null }) {
     const motor = useMateria();
     const [anio, setAnio] = useState(anioServidor);
-    useEffect(() => { setAnio(new Date().getFullYear()); }, []);
     const [reloj, setReloj] = useState<ReturnType<typeof santiago> | null>(null); // se llena en el navegador: la hora del servidor no sirve
     useEffect(() => {
-        const marcar = () => setReloj(santiago(new Date()));
+        const marcar = () => { const ahora = new Date(); setReloj(santiago(ahora)); setAnio(anioDe(ahora.getTime())); };
         marcar(); const id = setInterval(marcar, 20_000);
         return () => clearInterval(id);
     }, []);

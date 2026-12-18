@@ -23,6 +23,13 @@ export default function Pascua() {
     const [hallado, setHallado] = useState(() => !escondite || encontrados(anioDe()).includes(escondite.ruta));
     const esconder = useCallback(() => setHallado(true), []);
 
+    // Si ya están los cinco, el punto dorado: el script inicial lo pone antes de pintar, pero no al volver a encender
+    // los adornos (o si lo guardado no se pudo leer en ese momento).
+    useEffect(() => {
+        const d = document.documentElement.dataset;
+        if (!("pascuaCompleta" in d) && encontrados(anioDe()).length >= TOTAL) { d.pascuaCompleta = ""; dispatchEvent(new Event(CAMBIO)); }
+    }, []);
+
     useEffect(() => {
         setHallado(!escondite || encontrados(anioDe()).includes(escondite.ruta));
         if (!escondite) return;

@@ -16,9 +16,11 @@ function Escribir({ texto }: { texto: string }) {
  * Páginas de error con el lenguaje del sitio: la barra y el pie de siempre, un título que dice qué pasó, las salidas
  * como enlaces y la materia escribiendo el código (404, error) al lado. Sin orbes ni gradientes de fondo.
  */
-export function PaginaError({ codigo, titulo, texto, acciones, salidas }: { codigo: string; titulo: string; texto: string; acciones: ReactNode; salidas?: { href: string; label: string }[] }) {
+export function PaginaError({ codigo, titulo, texto, acciones, salidas, anio }: { codigo: string; titulo: string; texto: string; acciones: ReactNode; salidas?: { href: string; label: string }[]; anio?: number }) {
     return (
-        <Esqueleto>
+        // El año del pie viene del servidor (el 404) o lo completa el navegador al montar (error.tsx): este componente
+        // corre también en el navegador y no puede calcularlo al pintar.
+        <Esqueleto anio={anio ?? null}>
             <main id="main-content" className="er">
                 <section className="er-escena" data-forma="texto" data-ancla="#ancla-texto" aria-labelledby="er-titulo">
                     <Escribir texto={codigo} />
