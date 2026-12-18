@@ -7,7 +7,8 @@ import type { SlugJuego } from "@/lib/juegos";
  * marcador sigue contando, y se pierde al cerrar la pestaña.
  *
  * Claves: juegos:<slug>:marcador → { v: 1, cuentas: { [clave]: Cuenta } }, y juegos:<slug>:partida → el estado del juego.
- * La clave de una cuenta es el nivel, o modo:nivel en el Gato.
+ * La clave de una cuenta es el nivel, o modo:nivel en el Gato. Los juegos de un jugador (Buscaminas, Sudoku) guardan
+ * además juegos:<slug>:tiempos → { v: 1, mejores: { [clave]: segundos } }.
  */
 export type Resultado = "ganada" | "perdida" | "empate";
 export interface Cuenta { ganadas: number; perdidas: number; empates: number }
@@ -15,7 +16,7 @@ export interface Almacen { getItem(k: string): string | null; setItem(k: string,
 
 const VACIA: Cuenta = { ganadas: 0, perdidas: 0, empates: 0 };
 const CAMPO: Record<Resultado, keyof Cuenta> = { ganada: "ganadas", perdida: "perdidas", empate: "empates" };
-const claveDe = (juego: SlugJuego, que: "marcador" | "partida") => `juegos:${juego}:${que}`;
+const claveDe = (juego: SlugJuego, que: "marcador" | "partida" | "tiempos") => `juegos:${juego}:${que}`;
 
 /**
  * localStorage si el navegador deja leerlo; null si no. Con el espacio lleno se puede leer aunque no escribir: así vuelve
@@ -100,4 +101,36 @@ export function guardarEstado<T>(a: Almacen | null, juego: SlugJuego, estado: T)
 export function leerEstado<T>(a: Almacen | null, juego: SlugJuego, valido: (x: unknown) => x is T): T | null {
     const e = leer(a, claveDe(juego, "partida"));
     return e !== null && valido(e) ? e : null;
+}
+
+const esSegundos = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0;
+
+function mejores(a: Almacen | null, juego: SlugJuego): Record<string, unknown> {
+    const m = leer(a, claveDe(juego, "tiempos"));
+    if (typeof m !== "object" || m === null || (m as { v?: unknown }).v !== 1) return {};
+    const t = (m as { mejores?: unknown }).mejores;
+    return typeof t === "object" && t !== null ? (t as Record<string, unknown>) : {};
+}
+
+/** El mejor tiempo (en segundos enteros) de ese nivel, o null si aún no hay. */
+export function mejorTiempo(a: Almacen | null, juego: SlugJuego, clave: string): number | null {
+    const t = mejores(a, juego)[clave];
+    return esSegundos(t) ? t : null;
+}
+
+/** Anota un tiempo terminado; queda como mejor si lo es. Relee antes de escribir, como sumarResultado. */
+export function anotarTiempo(a: Almacen | null, juego: SlugJuego, clave: string, segundos: number): { mejor: number; nuevo: boolean } {
+    const s = Math.max(0, Math.round(segundos));
+    const antes = mejorTiempo(a, juego, clave);
+    if (antes !== null && antes <= s) return { mejor: antes, nuevo: false };
+    const todos = Object.fromEntries(Object.entries(mejores(a, juego)).filter(([, v]) => esSegundos(v)));
+    escribir(a, claveDe(juego, "tiempos"), { v: 1, mejores: { ...todos, [clave]: s } });
+    return { mejor: s, nuevo: true };
+}
+
+/** 65 → «1:05»; 3725 → «1:02:05». */
+export function formatoTiempo(segundos: number): string {
+    const s = Math.max(0, Math.floor(segundos));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = String(s % 60).padStart(2, "0");
+    return h ? `${h}:${String(m).padStart(2, "0")}:${r}` : `${m}:${r}`;
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen } from "../../src/modules/juegos/comun/marcador";
+import { almacenSeguro, anotarTiempo, formatoTiempo, guardarEstado, leerEstado, leerMarcador, mejorTiempo, sumarResultado, type Almacen } from "../../src/modules/juegos/comun/marcador";
 import { pedirJugada, type CanalBot } from "../../src/modules/juegos/comun/bot";
 
 /** Un localStorage de mentira sobre un Map; dos «pestañas» pueden compartir el mismo Map. */
@@ -171,5 +171,35 @@ test.describe("pedir una jugada al bot", () => {
         for (const f of [...oyentes]) f({ data: { tipo: "final", jugada: 8, id: (idNuevo as number) - 1 } } as MessageEvent);
         await reloj.avanzar(1000);
         expect(entregada).toBe(0);
+    });
+});
+
+test.describe("mejores tiempos", () => {
+    test("el mejor tiempo solo baja, y por nivel", () => {
+        const a = almacen();
+        expect(mejorTiempo(a, "buscaminas", "principiante")).toBeNull();
+        expect(anotarTiempo(a, "buscaminas", "principiante", 95)).toEqual({ mejor: 95, nuevo: true });
+        expect(anotarTiempo(a, "buscaminas", "principiante", 120)).toEqual({ mejor: 95, nuevo: false });
+        expect(anotarTiempo(a, "buscaminas", "principiante", 61)).toEqual({ mejor: 61, nuevo: true });
+        expect(mejorTiempo(a, "buscaminas", "intermedio")).toBeNull();
+        expect(mejorTiempo(a, "buscaminas", "principiante")).toBe(61);
+        expect(JSON.parse(a.mapa.get("juegos:buscaminas:tiempos") ?? "{}")).toEqual({ v: 1, mejores: { principiante: 61 } });
+    });
+
+    test("un guardado roto o raro no cuenta", () => {
+        const a = almacen(new Map([["juegos:sudoku:tiempos", "{roto"]]));
+        expect(mejorTiempo(a, "sudoku", "facil")).toBeNull();
+        a.mapa.set("juegos:sudoku:tiempos", JSON.stringify({ v: 1, mejores: { facil: -3, medio: "9", dificil: 4.5 } }));
+        expect(mejorTiempo(a, "sudoku", "facil")).toBeNull();
+        expect(mejorTiempo(a, "sudoku", "medio")).toBeNull();
+        expect(mejorTiempo(a, "sudoku", "dificil")).toBeNull();
+        expect(anotarTiempo(a, "sudoku", "facil", 300)).toEqual({ mejor: 300, nuevo: true });
+    });
+
+    test("formato m:ss y h:mm:ss", () => {
+        expect(formatoTiempo(0)).toBe("0:00");
+        expect(formatoTiempo(65)).toBe("1:05");
+        expect(formatoTiempo(3599)).toBe("59:59");
+        expect(formatoTiempo(3725)).toBe("1:02:05");
     });
 });

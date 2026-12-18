@@ -61,3 +61,6 @@
     .pt[data-pensando] .pt-estado::after { animation: none; }
     .pt-segmentos span { transition: none; }
 }
+
+/* El reloj de los juegos de un jugador: cifras fijas para que no baile. */
+.pt-reloj { font-variant-numeric: tabular-nums; }
