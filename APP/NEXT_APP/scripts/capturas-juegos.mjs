@@ -57,6 +57,26 @@ const POSICIONES = {
         valor: { v: 1, modo: "medio", fecha: null, ms: 312_000, resuelto: false, repetidos: true, partida: {"puzzle":[5,3,0,0,7,0,0,0,0,6,0,0,1,9,5,0,0,0,0,9,8,0,0,0,0,6,0,8,0,0,0,6,0,0,0,3,4,0,0,8,0,3,0,0,1,7,0,0,0,2,0,0,0,6,0,6,0,0,0,0,2,8,0,0,0,0,4,1,9,0,0,5,0,0,0,0,8,0,0,7,9],"solucion":[5,3,4,6,7,8,9,1,2,6,7,2,1,9,5,3,4,8,1,9,8,3,4,2,5,6,7,8,5,9,7,6,1,4,2,3,4,2,6,8,5,3,7,9,1,7,1,3,9,2,4,8,5,6,9,6,1,5,3,7,2,8,4,2,8,7,4,1,9,6,3,5,3,4,5,2,8,6,1,7,9],"valores":[5,3,4,6,7,0,0,0,0,6,7,2,1,9,5,0,0,0,0,9,8,0,0,0,0,6,0,8,0,9,0,6,0,0,0,3,4,2,0,8,0,3,0,0,1,7,0,0,0,2,0,0,0,6,0,6,0,0,0,0,2,8,0,0,0,0,4,1,9,0,0,5,0,0,0,0,8,0,0,7,9],"notas":[0,0,0,0,0,130,257,0,0,0,0,0,66,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,72,0,0,0,0,0,0,0,0,261,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]} },
         antes: async (pagina) => { await pagina.locator(".sd-celda").nth(40).click(); await pagina.mouse.move(0, 0); },
     },
+    // A media partida, con una dama del bot y una pieza propia elegida (sus destinos marcados).
+    damas: {
+        clave: "juegos:damas:partida",
+        valor: { v: 1, partida: { nivel: "medio", empieza: "b", jugadas: [{"camino":[46,39],"capturas":[]},{"camino":[19,26],"capturas":[]},{"camino":[44,35],"capturas":[]},{"camino":[26,44],"capturas":[35]},{"camino":[51,37],"capturas":[44]},{"camino":[12,19],"capturas":[]},{"camino":[42,35],"capturas":[]},{"camino":[5,12],"capturas":[]},{"camino":[58,51],"capturas":[]},{"camino":[21,30],"capturas":[]},{"camino":[39,21],"capturas":[30]},{"camino":[12,30,44,58],"capturas":[21,37,51]},{"camino":[53,46],"capturas":[]},{"camino":[23,30],"capturas":[]},{"camino":[35,28],"capturas":[]},{"camino":[19,37],"capturas":[28]},{"camino":[46,28],"capturas":[37]},{"camino":[58,37],"capturas":[]},{"camino":[28,19],"capturas":[]},{"camino":[10,28],"capturas":[19]},{"camino":[62,53],"capturas":[]},{"camino":[30,39],"capturas":[]}] }, ajustes: { nivel: "medio", empieza: "persona" } },
+        antes: async (pagina) => {
+            await pagina.locator(".pt-estado", { hasText: "Te toca" }).waitFor({ timeout: 10_000 });
+            await pagina.locator('.dm-casilla[data-movible]').first().click();
+            await pagina.mouse.move(0, 0);
+        },
+    },
+    // Reversi a media partida, con los puntos de las jugadas posibles.
+    reversi: {
+        clave: "juegos:reversi:partida",
+        valor: { v: 1, partida: { nivel: "medio", persona: 1, jugadas: [43,26,19,44,45,11,3,42,29,12,25,37,20,52,59,33,4,21,38,24,41,5,34,39,47,2] }, ajustes: { nivel: "medio", empieza: "persona" } },
+        antes: async (pagina) => {
+            await pagina.locator(".pt-estado", { hasText: "Te toca" }).waitFor({ timeout: 10_000 });
+            await pagina.mouse.move(0, 0);
+            await pagina.waitForTimeout(900);
+        },
+    },
 };
 
 const slugs = process.argv.slice(2);

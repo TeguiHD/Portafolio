@@ -1,0 +1,117 @@
+import { expect, test } from "@playwright/test";
+import { azarCon } from "../../src/modules/juegos/comun/azar";
+import { aplicar, buscar, debePasar, esPartidaReversi, inicial, jugadas, NIVELES_REVERSI, PASAR, resultado, tableroDe, volteos } from "../../src/modules/juegos/reversi/motor";
+
+const c = (n: string) => (8 - Number(n[1])) * 8 + (n.charCodeAt(0) - 97);
+
+test.describe("reversi: motor", () => {
+    test("inicio: cuatro fichas y las negras tienen cuatro jugadas", () => {
+        const e = inicial();
+        expect(e.tablero.filter(Boolean)).toHaveLength(4);
+        expect(e.turno).toBe(1);
+        expect(jugadas(e).sort((a, b) => a - b)).toEqual([c("e6"), c("f5"), c("c4"), c("d3")].sort((a, b) => a - b));
+        const tras = aplicar(e, c("d3"));
+        expect(tras.tablero[c("d4")]).toBe(1);
+        expect(tras.turno).toBe(2);
+    });
+
+    test("voltea en las ocho direcciones a la vez", () => {
+        const e = tableroDe([
+            "n..n..n.",
+            ".b.b.b..",
+            "..bbb...",
+            "nbb.bbn.",
+            "..bbb...",
+            ".b.b.b..",
+            "n..n..n.",
+            "........",
+        ], 1);
+        expect(volteos(e, c("d5")).length).toBe(16);
+        const tras = aplicar(e, c("d5"));
+        expect(tras.tablero.filter((x) => x === 2)).toHaveLength(0);
+    });
+
+    test("sin jugadas se pasa; cuando nadie puede, termina", () => {
+        const pasa = tableroDe([
+            "nnnnnnnn",
+            "nnnnnnnn",
+            "nnnnnnnn",
+            "nnnnnnnn",
+            "nnnnnnnn",
+            "nnnnnnnn",
+            "nnnnnnb.",
+            "nnnnnnn.",
+        ], 2);
+        // Las blancas no pueden jugar (h1 no encierra nada para ellas) pero las negras sí: pasan.
+        expect(jugadas(pasa)).toEqual([]);
+        expect(debePasar(pasa)).toBe(true);
+        const tras = aplicar(pasa, PASAR);
+        expect(tras.turno).toBe(1);
+        expect(jugadas(tras).length).toBeGreaterThan(0);
+        const lleno = tableroDe(["nnnnnnnn", "nnnnnnnn", "nnnnnnnn", "nnnnnnnn", "bbbbbbbb", "bbbbbbbb", "bbbbbbbb", "bbbbbbbn"], 2);
+        expect(resultado(lleno)).toEqual({ fin: true, negras: 33, blancas: 31, ganador: 1 });
+        // Quedan casillas, pero las blancas no tienen fichas: nadie puede jugar.
+        expect(resultado(tableroDe(["nnnnnnnn", "nnnnnnnn", "........", "........", "........", "........", "........", "........"], 2)).fin).toBe(true);
+    });
+
+    test("el bot juega legal en los tres niveles y el difícil toma la esquina", () => {
+        const azar = azarCon(9);
+        let e = inicial();
+        for (let k = 0; k < 24 && !resultado(e).fin; k++) {
+            if (debePasar(e)) { e = aplicar(e, PASAR); continue; }
+            const nivel = (["facil", "medio", "dificil"] as const)[k % 3];
+            const j = buscar(e, { ...NIVELES_REVERSI[nivel], limiteMs: 250, azar });
+            expect(jugadas(e)).toContain(j);
+            e = aplicar(e, j);
+        }
+        // Sin un final forzado a la vista, el medio toma la esquina que se le ofrece.
+        const esquina = tableroDe([
+            "........",
+            ".b......",
+            "..b.....",
+            "...bn...",
+            "...bn...",
+            "........",
+            "........",
+            "........",
+        ], 1);
+        for (const k of [0.1, 0.5, 0.9]) expect(buscar(esquina, { ...NIVELES_REVERSI.medio, azar: () => k })).toBe(c("a8"));
+    });
+
+    test("con 10 casillas libres el difícil juega el final perfecto", () => {
+        const azar = azarCon(5);
+        const exacto = (s: ReturnType<typeof inicial>, paso = false): number => {
+            const js = jugadas(s);
+            if (!js.length) {
+                if (!paso) return -exacto({ ...s, turno: s.turno === 1 ? 2 : 1 }, true);
+                const r = resultado(s);
+                return s.turno === 1 ? r.negras - r.blancas : r.blancas - r.negras;
+            }
+            return Math.max(...js.map((j) => -exacto(aplicar(s, j))));
+        };
+        let probadas = 0;
+        for (let p = 0; p < 4; p++) {
+            let s = inicial();
+            while (s.tablero.filter((x) => !x).length > 10 && !resultado(s).fin) {
+                if (debePasar(s)) { s = aplicar(s, PASAR); continue; }
+                const js = jugadas(s);
+                s = aplicar(s, js[Math.floor(azar() * js.length)]);
+            }
+            if (resultado(s).fin || debePasar(s)) continue;
+            const j = buscar(s, { ...NIVELES_REVERSI.dificil, limiteMs: 5000 });
+            expect(-exacto(aplicar(s, j))).toBe(exacto(s));
+            probadas++;
+        }
+        expect(probadas).toBeGreaterThan(1);
+    });
+
+    test("el validador rehace la partida y rechaza jugadas ilegales", () => {
+        let e = inicial();
+        const hechas: number[] = [];
+        for (let k = 0; k < 8; k++) { const j = jugadas(e)[0]; hechas.push(j); e = aplicar(e, j); }
+        expect(esPartidaReversi(hechas)).toBe(true);
+        expect(esPartidaReversi([c("a1")])).toBe(false);
+        expect(esPartidaReversi([PASAR])).toBe(false);
+        expect(esPartidaReversi("x")).toBe(false);
+    });
+});

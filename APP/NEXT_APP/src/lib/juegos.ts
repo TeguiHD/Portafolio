@@ -152,6 +152,42 @@ export const JUEGOS: Juego[] = [
         tam: [1040, 760],
     },
     {
+        slug: "damas",
+        nombre: "Damas",
+        resumen: "Damas contra un bot con las reglas de aquí: dama voladora y comer es obligatorio, siempre la jugada que más come.",
+        descripcion: "Las damas de 8 × 8 con 12 piezas por lado y las reglas habituales en Chile y Latinoamérica: el peón avanza y "
+            + "come solo hacia adelante, la dama vuela (se mueve y come a cualquier distancia en diagonal), comer es obligatorio y "
+            + "hay que tomar la secuencia que más piezas come. El bot piensa por adelantado con tres niveles; fácil se equivoca a "
+            + "veces y difícil se toma hasta un segundo y medio por jugada.",
+        tipo: "propio",
+        detalle: "Contra un bot, tres niveles",
+        genero: "Juego de tablero",
+        controles: {
+            pc: ["Mover: clic en tu pieza y luego en la casilla final", "Moverse por el tablero: flechas", "Elegir y mover: Enter o Espacio", "Cancelar: Esc"],
+            tactil: ["Mover: toca tu pieza y luego la casilla final"],
+        },
+        creditos: [],
+        tam: [980, 700],
+    },
+    {
+        slug: "reversi",
+        nombre: "Reversi",
+        resumen: "Encierra fichas del bot para darlas vuelta; gana quien termina con más. Con un bot que calcula el final exacto.",
+        descripcion: "Reversi de 8 × 8 con las reglas de siempre: se juega donde la ficha nueva encierre en línea recta fichas "
+            + "del rival, que se dan vuelta; quien no puede jugar pasa, y al final gana quien tiene más fichas. Los puntos marcan "
+            + "dónde se puede jugar. El bot valora las esquinas y la movilidad, y en difícil calcula el final exacto cuando "
+            + "quedan pocas casillas libres.",
+        tipo: "propio",
+        detalle: "Contra un bot, tres niveles",
+        genero: "Juego de tablero",
+        controles: {
+            pc: ["Jugar: clic en una casilla con punto", "Moverse por el tablero: flechas", "Jugar en la casilla elegida: Enter o Espacio"],
+            tactil: ["Jugar: toca una casilla con punto"],
+        },
+        creditos: [],
+        tam: [980, 700],
+    },
+    {
         slug: "hypersomnia",
         nombre: "Hypersomnia",
         resumen: "Disparos vistos desde arriba, en rondas cortas contra bots o contra otras personas en línea.",

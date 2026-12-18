@@ -1,0 +1,52 @@
+/* El tablero de Reversi (prefijo rv-): un paño verde oscuro con líneas finas. Las fichas propias en el acento y las del
+   bot en el tono cálido; al darse vuelta giran sobre su eje y cambian de color a mitad de giro (solo transform y
+   opacidad), en cadena según la distancia a la casilla jugada. */
+.rv {
+    --pano: #1b4d3e;
+    --linea: color-mix(in srgb, var(--pano) 62%, #000);
+    container-type: inline-size;
+    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 1px; width: 100%; aspect-ratio: 1;
+    padding: 1px; border-radius: 12px; overflow: hidden; background: var(--linea);
+    box-shadow: 0 0 0 1px var(--linea-2), 0 30px 60px -36px rgb(0 0 0 / .6);
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+:root[data-tema="claro"] .rv { --pano: #2f7a5f; }
+.rv-casilla {
+    position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0;
+    background: var(--pano); color: inherit; cursor: default; -webkit-tap-highlight-color: transparent;
+}
+.rv-casilla:first-child { border-top-left-radius: 11px; }
+.rv-casilla:nth-child(8) { border-top-right-radius: 11px; }
+.rv-casilla:nth-child(57) { border-bottom-left-radius: 11px; }
+.rv-casilla:last-child { border-bottom-right-radius: 11px; }
+.rv-casilla:focus-visible { outline: 3px solid #0b1220; outline-offset: -3px; box-shadow: inset 0 0 0 5px #fff; z-index: 3; }
+.rv[data-turno="persona"] .rv-casilla[data-puede] { cursor: pointer; }
+.rv-casilla[data-puede]::after { content: ""; position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%; background: rgb(255 255 255 / .4); pointer-events: none; }
+@media (hover: hover) {
+    .rv[data-turno="persona"] .rv-casilla[data-puede]:hover::after { width: 72%; background: color-mix(in srgb, var(--acento) 35%, transparent); box-shadow: 0 0 0 2px var(--acento); }
+}
+/* La última jugada: un punto oscuro sobre la ficha. */
+.rv-casilla[data-ultima]::before { content: ""; position: absolute; z-index: 2; width: 14%; aspect-ratio: 1; border-radius: 50%; background: rgb(0 0 0 / .45); pointer-events: none; }
+
+.rv-ficha {
+    --cara: var(--acento);
+    --antes: var(--bot);
+    position: relative; display: block; width: 80%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / .35), transparent 55%), var(--cara);
+    box-shadow: inset 0 -3px 0 rgb(0 0 0 / .22), 0 2px 3px rgb(0 0 0 / .35);
+}
+.rv-ficha[data-de="bot"] { --cara: var(--bot); --antes: var(--acento); }
+/* La cara de antes, encima, desaparece de golpe a mitad del giro. */
+.rv-ficha::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: inherit; background-color: var(--antes); background-image: radial-gradient(circle at 35% 30%, rgb(255 255 255 / .35), transparent 55%); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .rv-ficha[data-entra] { animation: rv-entra .28s cubic-bezier(.3, 1.4, .5, 1) both; }
+    .rv-ficha[data-vuelta] { animation: rv-gira .42s ease-in-out calc(.12s + var(--d, 1) * 70ms) both; }
+    .rv-ficha[data-vuelta]::before { animation: rv-cara .42s calc(.12s + var(--d, 1) * 70ms) both; }
+}
+@keyframes rv-entra { from { transform: scale(.4); opacity: 0; } }
+@keyframes rv-gira { 50% { transform: scaleX(0); } }
+@keyframes rv-cara { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+.rv-cuenta { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; color: var(--mut); font-size: 14.5px; }
+.rv-cuenta span { display: inline-flex; align-items: center; gap: 8px; }
+.rv-cuenta .rv-ficha { width: 16px; }

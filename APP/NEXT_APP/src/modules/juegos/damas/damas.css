@@ -1,0 +1,51 @@
+/* El tablero de damas (prefijo dm-). Los mismos grises del ajedrez; las piezas como fichas con canto: las tuyas marfil
+   con un anillo en el acento, las del bot en el tono cálido. Las marcas (elegida, destinos, última jugada, captura
+   obligada) van en el acento. */
+.dm {
+    --claro: #e3e7ee;
+    --oscuro: #8e9aad;
+    --marca: color-mix(in srgb, var(--acento) 34%, transparent);
+    --punto: rgb(17 24 39 / .3);
+    container-type: inline-size;
+    display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); width: 100%; aspect-ratio: 1;
+    border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px var(--linea-2), 0 30px 60px -36px rgb(0 0 0 / .6);
+    user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+.dm-casilla {
+    position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 0;
+    background-color: var(--oscuro); color: inherit; cursor: default; -webkit-tap-highlight-color: transparent;
+}
+.dm-casilla[data-clara] { background-color: var(--claro); }
+.dm[data-turno="persona"] .dm-casilla:is([data-movible], [data-destino]) { cursor: pointer; }
+.dm-casilla:focus-visible { outline: 3px solid #0b1220; outline-offset: -3px; box-shadow: inset 0 0 0 5px #fff; z-index: 3; }
+.dm-casilla[data-ultima] { background-image: linear-gradient(var(--marca), var(--marca)); }
+.dm-casilla[data-elegida] { background-image: linear-gradient(color-mix(in srgb, var(--acento) 58%, transparent), color-mix(in srgb, var(--acento) 58%, transparent)); }
+/* Destinos: un punto; si la jugada come, un anillo. */
+.dm-casilla[data-destino]::after { content: ""; position: absolute; width: 28%; aspect-ratio: 1; border-radius: 50%; background: var(--punto); pointer-events: none; }
+.dm-casilla[data-destino="come"]::after { width: 34%; background: color-mix(in srgb, var(--acento) 80%, #000); box-shadow: 0 0 0 4px color-mix(in srgb, var(--acento) 35%, transparent); }
+/* Las piezas que tienen que comer: un anillo que respira (quieto con movimiento reducido). */
+.dm-casilla[data-obliga]::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; box-shadow: 0 0 0 max(2px, .5cqi) var(--acento); pointer-events: none; z-index: 2; }
+@media (hover: hover) { .dm[data-turno="persona"] .dm-casilla:is([data-movible], [data-destino]):hover { background-image: linear-gradient(var(--marca), var(--marca)); } }
+
+.dm-ficha { position: relative; z-index: 1; width: 84%; height: 84%; overflow: visible; pointer-events: none; filter: drop-shadow(0 2px 2px rgb(0 0 0 / .3)); }
+.dm-ficha[data-de="persona"] .dm-canto { fill: #c9bfae; }
+.dm-ficha[data-de="persona"] .dm-cara { fill: #f6f1e7; }
+.dm-ficha[data-de="persona"] .dm-anillo { fill: none; stroke: color-mix(in srgb, var(--acento) 70%, #0b1220); stroke-width: 4; opacity: .8; }
+.dm-ficha[data-de="bot"] .dm-canto { fill: color-mix(in srgb, #000 55%, var(--bot)); }
+.dm-ficha[data-de="bot"] .dm-cara { fill: color-mix(in srgb, #000 22%, var(--bot)); }
+.dm-ficha[data-de="bot"] .dm-anillo { fill: none; stroke: color-mix(in srgb, #fff 30%, var(--bot)); stroke-width: 4; opacity: .7; }
+.dm-corona { fill: #fbbf24; stroke: color-mix(in srgb, #000 40%, #fbbf24); stroke-width: 2.5; stroke-linejoin: round; }
+
+/* La pieza comida en la última jugada se desvanece en su casilla. */
+.dm-comida { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; pointer-events: none; animation: dm-comida .6s ease-in .25s both; }
+@keyframes dm-comida { to { opacity: 0; scale: .6; } }
+@media (prefers-reduced-motion: reduce) { .dm-comida { display: none; } }
+
+.dm-coord { position: absolute; z-index: 2; pointer-events: none; font-size: clamp(9px, 2cqi, 13px); font-weight: 700; line-height: 1; color: #1e293b; }
+.dm-casilla[data-clara] .dm-coord { color: #556178; }
+.dm-coord-fila { top: 5%; left: 6%; }
+.dm-coord-col { right: 6%; bottom: 5%; }
+
+.dm-leyenda { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 0; color: var(--mut); font-size: 14.5px; }
+.dm-leyenda span { display: inline-flex; align-items: center; gap: 8px; }
+.dm-leyenda .dm-ficha { width: 20px; height: 20px; filter: none; }

@@ -17,4 +17,6 @@ export const ESCENAS: Partial<Record<SlugJuego, ComponentType<PropsEscena>>> = {
     ajedrez: dynamic(() => import("./ajedrez/Ajedrez").then((m) => m.Ajedrez)),
     buscaminas: dynamic(() => import("./buscaminas/Buscaminas").then((m) => m.Buscaminas)),
     sudoku: dynamic(() => import("./sudoku/Sudoku").then((m) => m.Sudoku)),
+    damas: dynamic(() => import("./damas/Damas").then((m) => m.Damas)),
+    reversi: dynamic(() => import("./reversi/Reversi").then((m) => m.Reversi)),
 };
