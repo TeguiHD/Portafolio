@@ -1,0 +1,60 @@
+/* Sudoku (prefijo sd-). Un papel tranquilo sobre la materia: líneas finas entre casillas y gruesas entre cajas, las
+   pistas en el color del texto y lo que pone quien juega en el acento. La casilla elegida, su fila, columna y caja, y
+   las cifras iguales se resaltan; las repetidas, en rojo (si el aviso está activo). */
+.sd {
+    --celda: calc(var(--lado) / 9);
+    --linea-fina: color-mix(in srgb, var(--txt) 12%, transparent);
+    --linea-gruesa: color-mix(in srgb, var(--txt) 42%, transparent);
+    --papel: color-mix(in srgb, var(--sup) 82%, transparent);
+    --tinta: var(--acento);
+    --choca: #f87171;
+    display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: repeat(9, 1fr); width: 100%; aspect-ratio: 1;
+    border: 2px solid var(--linea-gruesa); border-radius: 14px; overflow: hidden; background: var(--papel);
+    box-shadow: 0 30px 60px -36px rgb(0 0 0 / .6); user-select: none; -webkit-user-select: none; touch-action: manipulation;
+}
+:root[data-tema="claro"] .sd { --papel: #fffdf8; --tinta: #0f766e; --choca: #dc2626; --linea-gruesa: color-mix(in srgb, var(--txt) 55%, transparent); }
+.sd[aria-busy] { opacity: .5; }
+
+.sd-celda {
+    position: relative; display: grid; place-items: center; min-width: 0; padding: 0; border: 0; border-radius: 0;
+    border-right: 1px solid var(--linea-fina); border-bottom: 1px solid var(--linea-fina); background: transparent;
+    color: var(--tinta); font-family: inherit; font-size: calc(var(--celda) * .5); font-weight: 600; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: background-color .15s;
+}
+.sd-celda:nth-child(9n) { border-right: 0; }
+.sd-celda:nth-child(n + 73) { border-bottom: 0; }
+.sd-celda[data-derecha] { border-right: 2px solid var(--linea-gruesa); }
+.sd-celda[data-abajo] { border-bottom: 2px solid var(--linea-gruesa); }
+.sd-celda[data-pista] { color: var(--txt); font-weight: 750; }
+.sd-celda[data-ve] { background: color-mix(in srgb, var(--acento) 7%, transparent); }
+.sd-celda[data-igual] { background: color-mix(in srgb, var(--acento) 20%, transparent); }
+.sd-celda[data-sel] { background: color-mix(in srgb, var(--acento) 30%, transparent); }
+.sd-celda[data-choca] { color: var(--choca); }
+.sd-celda[data-choca]:not([data-pista])::after { content: ""; position: absolute; inset: 12%; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--choca) 55%, transparent); }
+.sd-celda:focus-visible { outline: 2px solid var(--acento); outline-offset: -3px; z-index: 1; }
+
+.sd-notas { display: grid; grid-template-columns: repeat(3, 1fr); width: 88%; height: 88%; color: var(--mut); font-size: calc(var(--celda) * .22); font-weight: 600; }
+.sd-notas i { display: grid; place-items: center; font-style: normal; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .sd-valor { display: inline-block; animation: sd-pone .22s cubic-bezier(.3, 1.4, .5, 1); }
+    .sd[data-resuelto] .sd-celda { animation: sd-ola .9s ease-out calc(var(--k) * 45ms) both; }
+}
+@keyframes sd-pone { from { scale: .5; opacity: 0; } }
+@keyframes sd-ola { 35% { background-color: color-mix(in srgb, var(--acento) 32%, transparent); } }
+
+/* El teclado de cifras: 9 cifras con cuántas faltan, y Borrar y Notas a lo ancho. */
+.sd-teclado { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
+.sd-cifra {
+    position: relative; display: grid; place-items: center; min-height: 46px; padding: 0; border: 1px solid var(--linea-2); border-radius: 10px;
+    background: color-mix(in srgb, var(--sup) 70%, transparent); color: var(--txt); font-family: inherit; font-size: 19px; font-weight: 650; line-height: 1; cursor: pointer; transition: background-color .15s, border-color .15s;
+}
+.sd-cifra small { position: absolute; right: 4px; bottom: 3px; color: var(--mut); font-size: 10px; font-weight: 500; }
+.sd-cifra:hover:not(:disabled) { border-color: var(--acento); }
+.sd-cifra:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.sd-cifra:disabled { opacity: .45; cursor: not-allowed; }
+.sd-cifra[data-completa] { color: var(--mut); }
+.sd-borrar, .sd-modo { grid-column: span 4; font-size: 15px; font-weight: 600; min-height: 42px; }
+.sd-modo { grid-column: span 5; }
+.sd-modo[aria-pressed="true"] { background: var(--txt); color: var(--fondo); border-color: var(--txt); }
+@container partida (max-width: 420px) { .sd-cifra { min-height: 42px; font-size: 17px; } .sd-teclado { gap: 4px; } }

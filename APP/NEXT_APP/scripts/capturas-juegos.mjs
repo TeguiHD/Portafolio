@@ -4,7 +4,7 @@
  * servidor local con una posición fija ya guardada, captura el área del juego y escribe public/juegos/<slug>.avif
  * (1280 × 720) y sus versiones de 960 y 640 px.
  *
- *   node scripts/capturas-juegos.mjs gato [cuatro-en-linea ajedrez]
+ *   node scripts/capturas-juegos.mjs gato [cuatro-en-linea ajedrez buscaminas sudoku damas reversi]
  *   BASE=http://127.0.0.1:3000 (por omisión: el servidor de prod-local.sh)
  */
 import { createRequire } from "node:module";
@@ -44,6 +44,18 @@ const POSICIONES = {
             await pagina.mouse.move(0, 0);
             await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
         },
+    },
+    // Un intermedio a medio despejar, con algunas banderas puestas.
+    buscaminas: {
+        clave: "juegos:buscaminas:partida",
+        valor: { v: 1, nivel: "intermedio", toque: "abrir", ms: 74_000, partida: {"filas":16,"columnas":16,"minas":40,"mapa":[2,3,7,14,16,22,24,25,30,32,39,42,44,56,57,67,73,79,97,106,115,123,127,128,131,156,163,169,171,191,206,213,216,219,220,222,229,230,250,251],"abiertas":[118,135,152,151,168,167,184,183,200,199,198,182,197,181,196,180,166,165,164,150,149,148,134,133,132,117,116,102,119,136,153,137,154,138,122,121,120,105,104,103,88,87,86,101,100,85,84,70,71,69,68,54,53,52,38,37,36,51,35,50,34,49,33,19,18,17,20,21,55,72,89,4,5,6,23,8,9,10,11,28,27,26,12,29,13,40,41,43,45,46,31,15,47,58,59,60,61,62,63],"banderas":[2,3,7,14,16,22,24,25,30],"fin":null} },
+        antes: async (pagina) => { await pagina.mouse.move(0, 0); },
+    },
+    // El sudoku clásico a medias: cifras propias en el acento y algunas notas.
+    sudoku: {
+        clave: "juegos:sudoku:partida",
+        valor: { v: 1, modo: "medio", fecha: null, ms: 312_000, resuelto: false, repetidos: true, partida: {"puzzle":[5,3,0,0,7,0,0,0,0,6,0,0,1,9,5,0,0,0,0,9,8,0,0,0,0,6,0,8,0,0,0,6,0,0,0,3,4,0,0,8,0,3,0,0,1,7,0,0,0,2,0,0,0,6,0,6,0,0,0,0,2,8,0,0,0,0,4,1,9,0,0,5,0,0,0,0,8,0,0,7,9],"solucion":[5,3,4,6,7,8,9,1,2,6,7,2,1,9,5,3,4,8,1,9,8,3,4,2,5,6,7,8,5,9,7,6,1,4,2,3,4,2,6,8,5,3,7,9,1,7,1,3,9,2,4,8,5,6,9,6,1,5,3,7,2,8,4,2,8,7,4,1,9,6,3,5,3,4,5,2,8,6,1,7,9],"valores":[5,3,4,6,7,0,0,0,0,6,7,2,1,9,5,0,0,0,0,9,8,0,0,0,0,6,0,8,0,9,0,6,0,0,0,3,4,2,0,8,0,3,0,0,1,7,0,0,0,2,0,0,0,6,0,6,0,0,0,0,2,8,0,0,0,0,4,1,9,0,0,5,0,0,0,0,8,0,0,7,9],"notas":[0,0,0,0,0,130,257,0,0,0,0,0,66,0,0,0,0,0,0,0,0,0,0,0,20,0,0,0,0,0,0,0,0,72,0,0,0,0,0,0,0,0,261,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]} },
+        antes: async (pagina) => { await pagina.locator(".sd-celda").nth(40).click(); await pagina.mouse.move(0, 0); },
     },
 };
 

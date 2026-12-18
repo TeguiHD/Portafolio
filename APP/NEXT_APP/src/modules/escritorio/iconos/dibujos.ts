@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -51,6 +51,42 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + [[1, 0], [3, 0], [0, 1], [2, 1], [1, 2], [3, 2], [0, 3], [2, 3]].map(([c, f]) => `<rect x="${4 + c * 10}" y="${4 + f * 10}" width="10" height="10" fill="#8e9aad"/>`).join("") + `</g>`
         + `<rect x="4.5" y="4.5" width="39" height="39" rx="6.5" fill="none" stroke="#0f172a" stroke-opacity=".18"/>`
         + `<g stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round" fill="url(#${u}a)"><circle cx="24" cy="16.5" r="4.6"/><path d="M19.6 33.5c.4-4.4 1.8-8 3.1-11.4h2.6c1.3 3.4 2.7 7 3.1 11.4Z"/><path d="M15.5 38.5c0-3 2.4-5 5-5h7c2.6 0 5 2 5 5Z"/></g>`,
+
+    // Buscaminas: losetas en relieve, dos abiertas con su número, una bandera y una mina.
+    "juego-buscaminas": (u) => `<defs>${lineal(`${u}a`, "#334155", "#0f172a", 1, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
+        + [[0, 0, 0], [1, 0, 0], [2, 0, 1], [0, 1, 0], [1, 1, 1], [2, 1, 1], [0, 2, 1], [1, 2, 1], [2, 2, 0]]
+            .map(([c, f, abierta]) => `<rect x="${8.5 + c * 10.8}" y="${8.5 + f * 10.8}" width="9.4" height="9.4" rx="2" fill="${abierta ? "#0b1220" : "#64748b"}" fill-opacity="${abierta ? 0.55 : 1}"/>`).join("")
+        + `<text x="32.6" y="17.2" font-family="ui-monospace,monospace" font-weight="700" font-size="7.6" fill="#5eead4" text-anchor="middle">1</text>`
+        + `<text x="21.8" y="28" font-family="ui-monospace,monospace" font-weight="700" font-size="7.6" fill="#4ade80" text-anchor="middle">2</text>`
+        + `<path d="M12 30.5v6.6M12 30.8h4.6l-1.3 1.7 1.3 1.7H12" stroke="#f8fafc" stroke-width="1" fill="#fb923c" stroke-linejoin="round"/>`
+        + `<circle cx="35.4" cy="35.4" r="2.6" fill="#f8fafc"/><path d="M35.4 31.2v8.4M31.2 35.4h8.4" stroke="#f8fafc" stroke-width="1.1" stroke-linecap="round"/>`
+        + `<rect x="4.5" y="4.5" width="39" height="39" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
+
+    // Sudoku: papel con la grilla de 3 × 3 y algunas cifras.
+    "juego-sudoku": (u) => `<defs>${lineal(`${u}a`, "#ffffff", "#e2e8f0")}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><rect x="4.5" y="4.5" width="39" height="39" rx="8.5" fill="none" stroke="#0f172a" stroke-opacity=".16"/>`
+        + `<path d="M17.3 9v30M30.7 9v30M9 17.3h30M9 30.7h30" stroke="#0f172a" stroke-opacity=".55" stroke-width="1.4"/>`
+        + `<path d="M12.7 9v30M21.8 9v30M26.2 9v30M35.3 9v30M9 12.7h30M9 21.8h30M9 26.2h30M9 35.3h30" stroke="#0f172a" stroke-opacity=".16" stroke-width=".8"/>`
+        + [["5", 13, 16.2, "#0f172a"], ["3", 24, 16.2, "#0f766e"], ["8", 35, 25.2, "#0f172a"], ["1", 13, 34.2, "#0f766e"], ["9", 24, 34.2, "#0f172a"]]
+            .map(([n, x, y, color]) => `<text x="${x}" y="${y}" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="700" font-size="7" fill="${color}" text-anchor="middle">${n}</text>`).join(""),
+
+    // Damas: un tablero de madera con una pieza clara coronada y una oscura.
+    "juego-damas": (u) => `<defs>${lineal(`${u}a`, "#e7c9a0", "#d4a373")}<clipPath id="${u}c"><rect x="4" y="4" width="40" height="40" rx="7"/></clipPath>${lineal(`${u}p`, "#fff7ed", "#e5d3bd")}${lineal(`${u}n`, "#7f1d1d", "#450a0a")}</defs>`
+        + `<g clip-path="url(#${u}c)"><rect x="4" y="4" width="40" height="40" fill="url(#${u}a)"/>`
+        + [[1, 0], [3, 0], [0, 1], [2, 1], [1, 2], [3, 2], [0, 3], [2, 3]].map(([c, f]) => `<rect x="${4 + c * 10}" y="${4 + f * 10}" width="10" height="10" fill="#7c4a24"/>`).join("") + `</g>`
+        + `<circle cx="19" cy="29" r="7.2" fill="url(#${u}p)" stroke="#0f172a" stroke-opacity=".35"/><circle cx="19" cy="29" r="4.6" fill="none" stroke="#a16207" stroke-opacity=".55"/>`
+        + `<path d="M15.6 30.6l.9-4 2.5 2.1 2.5-2.1.9 4Z" fill="#d97706"/>`
+        + `<circle cx="29" cy="19" r="7.2" fill="url(#${u}n)" stroke="#000" stroke-opacity=".35"/><circle cx="29" cy="19" r="4.6" fill="none" stroke="#fca5a5" stroke-opacity=".35"/>`
+        + `<rect x="4.5" y="4.5" width="39" height="39" rx="6.5" fill="none" stroke="#0f172a" stroke-opacity=".2"/>`,
+
+    // Reversi: paño verde con discos negros y blancos en diagonal.
+    "juego-reversi": (u) => `<defs>${lineal(`${u}a`, "#15803d", "#14532d", 1, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
+        + `<path d="M17.3 6v36M30.7 6v36M6 17.3h36M6 30.7h36" stroke="#052e16" stroke-opacity=".6" stroke-width="1.2"/>`
+        + [[0, 0, 1], [1, 0, 0], [0, 1, 0], [1, 1, 1], [2, 1, 0], [1, 2, 0], [2, 2, 1]]
+            .map(([c, f, negra]) => `<circle cx="${10.6 + c * 13.4}" cy="${10.6 + f * 13.4}" r="5.2" fill="${negra ? "#0b0f17" : "#f8fafc"}" stroke="#000" stroke-opacity=".3"/>`).join("")
+        + `<rect x="4.5" y="4.5" width="39" height="39" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
 
     "juego-hypersomnia": (u) => `<defs>${lineal(`${u}a`, "#1e293b", "#020617", 1, 1)}<radialGradient id="${u}b"><stop offset=".55" stop-color="#22d3ee" stop-opacity="0"/><stop offset=".8" stop-color="#22d3ee" stop-opacity=".55"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></radialGradient></defs>`
         + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
