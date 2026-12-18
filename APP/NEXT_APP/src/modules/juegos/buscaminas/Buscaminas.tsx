@@ -1,18 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as EventoPuntero } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as EventoPuntero } from "react";
 import { Segmentos, type Opcion } from "../comun/Partida";
 import { Reloj, Solitario } from "../comun/Solitario";
 import { almacenSeguro, anotarTiempo, formatoTiempo, guardarEstado, leerEstado, leerMarcador, mejorTiempo, sumarResultado, type Almacen } from "../comun/marcador";
 import { moverEnRejilla } from "../comun/rejilla";
 import type { PropsEscena } from "../registro";
-import { abrir, acorde, alternarBandera, esEstadoBuscaminas, NIVELES_BUSCAMINAS, nuevo, vecinos, type EstadoBuscaminas, type NivelBuscaminas } from "./motor";
+import { abrir, acorde, alternarBandera, esDelNivel, esEstadoBuscaminas, NIVELES_BUSCAMINAS, nuevo, trasponer, vecinos, type EstadoBuscaminas, type NivelBuscaminas } from "./motor";
 import "./buscaminas.css";
 
 /**
  * Buscaminas «sin adivinar»: el primer toque nunca es mina y el tablero siempre se resuelve con lógica. Bandera con clic
  * derecho, toque largo o el modo bandera; tocar un número con sus banderas puestas abre las vecinas (acorde). En
- * contenedores angostos el experto va en vertical (30 × 16).
+ * contenedores angostos el experto va en vertical (30 × 16), también al recuperar una partida o al cambiar el ancho.
+ * El tiempo se guarda también al salir (pagehide, pestaña oculta o navegación interna): recargar no lo descuenta.
  */
 const NIVELES: Opcion<NivelBuscaminas>[] = [{ valor: "principiante", nombre: "Principiante" }, { valor: "intermedio", nombre: "Intermedio" }, { valor: "experto", nombre: "Experto" }];
 const NOMBRE: Record<NivelBuscaminas, string> = { principiante: "Principiante", intermedio: "Intermedio", experto: "Experto" };
@@ -25,14 +26,22 @@ const esNivel = (x: unknown): x is NivelBuscaminas => x === "principiante" || x 
 function esGuardado(x: unknown): x is Guardado {
     if (typeof x !== "object" || x === null) return false;
     const g = x as Record<string, unknown>;
-    return g.v === 1 && esNivel(g.nivel) && esEstadoBuscaminas(g.partida) && typeof g.ms === "number" && g.ms >= 0 && (g.toque === "abrir" || g.toque === "bandera");
+    return g.v === 1 && esNivel(g.nivel) && esEstadoBuscaminas(g.partida) && esDelNivel(g.partida, g.nivel)
+        && typeof g.ms === "number" && Number.isFinite(g.ms) && g.ms >= 0 && (g.toque === "abrir" || g.toque === "bandera");
 }
+
+/** Lo jugado desde `desde` hasta ahora; si la hora del equipo retrocedió, cero (el tiempo guardado nunca baja). */
+const transcurrido = (desde: number | null) => (desde === null ? 0 : Math.max(0, Date.now() - desde));
 
 /** Un tablero nuevo del nivel; el experto, en vertical si el tablero es angosto. */
 function partidaDe(nivel: NivelBuscaminas, angosto: boolean): EstadoBuscaminas {
     const { filas, columnas, minas } = NIVELES_BUSCAMINAS[nivel];
     return angosto && columnas > filas ? nuevo(columnas, filas, minas) : nuevo(filas, columnas, minas);
 }
+
+/** El tablero en la orientación que pide el ancho: vertical si es angosto, horizontal si no (los cuadrados no cambian). */
+const orientada = (e: EstadoBuscaminas, angosto: boolean): EstadoBuscaminas =>
+    e.filas === e.columnas || angosto === e.filas > e.columnas ? e : trasponer(e);
 
 function Mina() {
     return (
@@ -67,7 +76,12 @@ export function Buscaminas({ enVentana }: PropsEscena) {
     const [onda, setOnda] = useState<{ desde: number; nuevas: ReadonlySet<number> } | null>(null);
     const almacen = useRef<Almacen | null>(null);
     const refTablero = useRef<HTMLDivElement>(null);
-    const largo = useRef<{ t: number; i: number; x: number; y: number; hecho: boolean } | null>(null);
+    /** La pulsación táctil en curso: su casilla, su temporizador y si ya hizo su acción (bandera). */
+    const largo = useRef<{ t: number; i: number; id: number; x: number; y: number; hecho: boolean } | null>(null);
+    /** Lo último de la partida, para guardar el tiempo al salir sin depender de un render. */
+    const vivo = useRef({ listo: false, nivel: "principiante" as NivelBuscaminas, partida: null as EstadoBuscaminas | null, ms: 0, desde: null as number | null, toque: "abrir" as Toque });
+    /** El tablero se dio vuelta con el foco adentro: hay que llevarlo a la misma casilla en su nueva posición. */
+    const enfocarTras = useRef(false);
 
     const { filas, columnas } = partida;
     const minas = useMemo(() => new Set(partida.mapa ?? []), [partida.mapa]);
@@ -85,7 +99,7 @@ export function Buscaminas({ enVentana }: PropsEscena) {
             setToque(g.toque);
             if (g.partida.fin) setPartida(partidaDe(g.nivel, angosto()));
             else {
-                setPartida(g.partida);
+                setPartida(orientada(g.partida, angosto()));
                 setMs(g.ms);
                 // Una partida empezada sigue contando desde que se vuelve a ver.
                 if (g.partida.mapa) setDesde(Date.now());
@@ -94,11 +108,54 @@ export function Buscaminas({ enVentana }: PropsEscena) {
         setListo(true);
     }, []);
 
+    // Guardar: con cada cambio, y además al salir (recarga, cierre, pestaña oculta o navegación dentro del sitio), con
+    // el tiempo transcurrido hasta ese momento. Guardar no cambia ms ni desde: al volver se cuenta desde lo guardado.
+    useEffect(() => { vivo.current = { listo, nivel, partida, ms, desde, toque }; });
     useEffect(() => {
         if (!listo) return;
-        const total = ms + (desde ? Date.now() - desde : 0);
-        guardarEstado<Guardado>(almacen.current, "buscaminas", { v: 1, nivel, partida, ms: total, toque });
+        guardarEstado<Guardado>(almacen.current, "buscaminas", { v: 1, nivel, partida, ms: ms + transcurrido(desde), toque });
     }, [listo, nivel, partida, ms, desde, toque]);
+    useEffect(() => {
+        const guardar = () => {
+            const v = vivo.current;
+            if (!v.listo || !v.partida) return;
+            // Al salir solo se suma el tiempo, y solo si lo guardado sigue siendo esta partida: una pestaña vieja que se
+            // cierra no pisa lo que se jugó después en otra.
+            const g = leerEstado(almacen.current, "buscaminas", esGuardado);
+            if (!g || g.nivel !== v.nivel || JSON.stringify(g.partida) !== JSON.stringify(v.partida)) return;
+            guardarEstado<Guardado>(almacen.current, "buscaminas", { ...g, ms: Math.max(g.ms, v.ms + transcurrido(v.desde)) });
+        };
+        const alOcultar = () => { if (document.visibilityState === "hidden") guardar(); };
+        addEventListener("pagehide", guardar);
+        document.addEventListener("visibilitychange", alOcultar);
+        return () => { guardar(); removeEventListener("pagehide", guardar); document.removeEventListener("visibilitychange", alOcultar); };
+    }, []);
+
+    // El ancho cambió (girar el teléfono, una ventana más angosta): el experto se da vuelta sin perder la partida.
+    useEffect(() => {
+        if (!listo) return;
+        const cuerpo = refTablero.current?.closest(".pt-cuerpo");
+        if (!cuerpo) return;
+        const ro = new ResizeObserver(() => {
+            const p = vivo.current.partida;
+            if (!p) return;
+            const nueva = orientada(p, cuerpo.clientWidth < 640);
+            if (nueva === p) return;
+            enfocarTras.current = !!refTablero.current?.contains(document.activeElement);
+            olvidarLargo();
+            setPartida(nueva);
+            setOnda(null);
+            setFoco((f) => (f % p.columnas) * p.filas + Math.floor(f / p.columnas));
+        });
+        ro.observe(cuerpo);
+        return () => ro.disconnect();
+    }, [listo]);
+    // Los botones van por índice: tras darse vuelta, el foco del navegador quedaría en otra casilla que la del estado.
+    useLayoutEffect(() => {
+        if (!enfocarTras.current) return;
+        enfocarTras.current = false;
+        refTablero.current?.querySelectorAll<HTMLButtonElement>(".bm-celda")[foco]?.focus({ preventScroll: true });
+    }, [partida, foco]);
 
     useEffect(() => {
         if (!listo) return;
@@ -122,30 +179,37 @@ export function Buscaminas({ enVentana }: PropsEscena) {
         if (empieza) setDesde(ahora);
         setPartida(nueva);
         if (nueva.fin) {
-            const total = ms + (inicio ? ahora - inicio : 0);
+            const total = ms + (inicio ? Math.max(0, ahora - inicio) : 0);
             setMs(total);
             setDesde(null);
             const seg = Math.round(total / 1000);
             if (nueva.fin === "ganada") {
                 const cuenta = sumarResultado(almacen.current, "buscaminas", nivel, "ganada");
-                const t = anotarTiempo(almacen.current, "buscaminas", nivel, seg);
+                // Menos de un segundo no es una partida jugada (el tablero de respaldo se gana de un toque): cuenta como
+                // ganada, pero no queda como récord, que después nadie podría mejorar.
+                const t = seg >= 1 ? anotarTiempo(almacen.current, "buscaminas", nivel, seg) : { mejor: mejorTiempo(almacen.current, "buscaminas", nivel), nuevo: false };
                 setGanadas(cuenta.ganadas);
                 setMejor(t.mejor);
-                const detalle = t.nuevo ? `En ${formatoTiempo(seg)}: tu mejor tiempo en ${NOMBRE[nivel]}.` : `En ${formatoTiempo(seg)}. Tu mejor tiempo en ${NOMBRE[nivel]} es ${formatoTiempo(t.mejor)}.`;
+                const detalle = t.nuevo ? `En ${formatoTiempo(seg)}: tu mejor tiempo en ${NOMBRE[nivel]}.`
+                    : t.mejor === null ? `En ${formatoTiempo(seg)}.`
+                    : `En ${formatoTiempo(seg)}. Tu mejor tiempo en ${NOMBRE[nivel]} es ${formatoTiempo(t.mejor)}.`;
                 setFin({ titulo: "Despejaste el tablero", detalle });
                 setAnuncio(`Ganaste. ${detalle}`);
             } else {
                 sumarResultado(almacen.current, "buscaminas", nivel, "perdida");
                 const seguras = filas * columnas - partida.minas;
-                const detalle = `Abriste ${nueva.abiertas.length} de ${seguras} casillas seguras.`;
+                // La mina que explotó (con el acorde no es la casilla tocada, sino una vecina) va en el diálogo, que deja
+                // inerte el resto de la página, y en el aviso.
+                const detalle = `Mina en ${nombreCasilla(nueva.explotada ?? i).toLowerCase()}. Abriste ${nueva.abiertas.length} de ${seguras} casillas seguras.`;
                 setFin({ titulo: "Pisaste una mina", detalle });
-                setAnuncio(`Mina en ${nombreCasilla(i).toLowerCase()}. ${detalle}`);
+                setAnuncio(detalle);
             }
             return;
         }
+        const unica = nuevas.size === 1 ? [...nuevas][0] : i;
         setAnuncio(accion === "bandera"
             ? `${nueva.banderas.includes(i) ? "Bandera puesta" : "Bandera quitada"} en ${nombreCasilla(i).toLowerCase()}.`
-            : nuevas.size === 1 ? `${nombreCasilla(i)}: ${descripcion(nueva, i)}.` : `Se abrieron ${nuevas.size} casillas.`);
+            : nuevas.size === 1 ? `${nombreCasilla(unica)}: ${descripcion(nueva, unica)}.` : `Se abrieron ${nuevas.size} casillas.`);
     }
 
     function descripcion(e: EstadoBuscaminas, i: number): string {
@@ -160,22 +224,35 @@ export function Buscaminas({ enVentana }: PropsEscena) {
         aplicar(abrir(partida, i), i, "abrir");
     };
 
-    // Toque largo en pantallas táctiles: bandera, y el clic que sigue no abre.
+    // Toque largo en pantallas táctiles: bandera (o abrir, en modo bandera), una sola vez por pulsación. Algunos
+    // navegadores mandan además su menú contextual (antes o después del tiempo): se toma como la misma pulsación, y el
+    // clic que sigue no abre. Cada pulsación nueva, de lo que sea, borra lo que quedó de la anterior.
+    const olvidarLargo = () => { const l = largo.current; if (l) clearTimeout(l.t); largo.current = null; };
+    useEffect(() => () => { const l = largo.current; if (l) clearTimeout(l.t); }, []);
+    const hacerLargo = (i: number) => {
+        const l = largo.current;
+        if (!l || l.i !== i || l.hecho) return;
+        clearTimeout(l.t);
+        l.hecho = true;
+        navigator.vibrate?.(15);
+        tocar(i, toque === "bandera" ? "abrir" : "bandera");
+    };
+    const largoVigente = useRef(hacerLargo);
+    useEffect(() => { largoVigente.current = hacerLargo; });
     const alBajar = (e: EventoPuntero<HTMLButtonElement>, i: number) => {
+        // Un segundo dedo mientras el primero sigue apoyado no toca la pulsación en curso (ni su bandera ni su clic).
+        if (e.pointerType === "touch" && !e.isPrimary) return;
+        olvidarLargo();
         if (e.pointerType !== "touch") return;
-        const t = window.setTimeout(() => {
-            if (largo.current?.i !== i) return;
-            largo.current.hecho = true;
-            navigator.vibrate?.(15);
-            tocar(i, toque === "bandera" ? "abrir" : "bandera");
-        }, TOQUE_LARGO_MS);
-        largo.current = { t, i, x: e.clientX, y: e.clientY, hecho: false };
+        // Por la referencia: al cumplirse el tiempo actúa sobre la partida de ese momento, no la de cuando se apoyó el dedo.
+        const t = window.setTimeout(() => largoVigente.current(i), TOQUE_LARGO_MS);
+        largo.current = { t, i, id: e.pointerId, x: e.clientX, y: e.clientY, hecho: false };
     };
     const alMover = (e: EventoPuntero<HTMLButtonElement>) => {
         const l = largo.current;
-        if (l && !l.hecho && Math.hypot(e.clientX - l.x, e.clientY - l.y) > 10) { clearTimeout(l.t); largo.current = null; }
+        if (l && !l.hecho && l.id === e.pointerId && Math.hypot(e.clientX - l.x, e.clientY - l.y) > 10) olvidarLargo();
     };
-    const alSoltar = () => { const l = largo.current; if (l && !l.hecho) { clearTimeout(l.t); largo.current = null; } };
+    const alSoltar = (e: EventoPuntero<HTMLButtonElement>) => { const l = largo.current; if (l && !l.hecho && l.id === e.pointerId) olvidarLargo(); };
 
     const alTecla = (e: KeyboardEvent<HTMLDivElement>) => {
         if (e.key === "f" || e.key === "F" || e.key === "b" || e.key === "B") { e.preventDefault(); tocar(foco, "bandera"); return; }
@@ -187,6 +264,7 @@ export function Buscaminas({ enVentana }: PropsEscena) {
     };
 
     const empezar = (n: NivelBuscaminas, texto: string) => {
+        olvidarLargo();
         setPartida(partidaDe(n, angosto()));
         setMs(0);
         setDesde(null);
@@ -234,8 +312,17 @@ export function Buscaminas({ enVentana }: PropsEscena) {
                         data-nueva={nueva || undefined}
                         style={nueva || verMina ? ({ "--d": Math.min(d, 16) } as CSSProperties) : undefined}
                         onFocus={() => setFoco(i)}
-                        onClick={() => { if (largo.current?.hecho) { largo.current = null; return; } tocar(i); }}
-                        onContextMenu={(e) => { e.preventDefault(); tocar(i, "bandera"); }}
+                        onClick={(e) => {
+                            // El clic que sigue a un toque largo ya hecho no abre (el del teclado, detail 0, no viene de ahí).
+                            const l = largo.current;
+                            if (l?.hecho && l.i === i && e.detail !== 0) { olvidarLargo(); return; }
+                            tocar(i);
+                        }}
+                        onContextMenu={(e) => {
+                            e.preventDefault();
+                            if (largo.current?.i === i) { hacerLargo(i); return; }
+                            tocar(i, "bandera");
+                        }}
                         onPointerDown={(e) => alBajar(e, i)}
                         onPointerMove={alMover}
                         onPointerUp={alSoltar}

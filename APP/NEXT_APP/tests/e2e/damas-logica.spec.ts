@@ -1,9 +1,34 @@
 import { expect, test } from "@playwright/test";
 import { azarCon } from "../../src/modules/juegos/comun/azar";
-import { aplicar, buscar, esPartidaDamas, inicial, jugadas, NIVELES_DAMAS, resultado, tableroDe, type Jugada } from "../../src/modules/juegos/damas/motor";
+import { aplicar, buscar, esPartidaDamas, inicial, jugadas, jugadasCanonicas, LIMITE_SIN_AVANCE, NIVELES_DAMAS, resultado, tableroDe, type EstadoDamas, type Jugada } from "../../src/modules/juegos/damas/motor";
 
 /** Casilla por coordenada: a1 abajo a la izquierda (lado de quien juega con las claras). */
 const c = (n: string) => (8 - Number(n[1])) * 8 + (n.charCodeAt(0) - 97);
+/**
+ * Partidas legales armadas al azar (con semilla) que duran: se evita dejar piezas para que el rival coma, y con damas en
+ * juego se prefieren sus jugadas sin comer, que no cuentan como avance. Con `alargar`, antes del empate se avanza
+ * (mover un peón o comer) si se puede.
+ */
+function partidaAlAzar(semilla: number, tope: number, alargar: boolean): { js: Jugada[]; e: EstadoDamas } {
+    const r = azarCon(semilla);
+    let e = inicial("b");
+    const js: Jugada[] = [];
+    while (js.length < tope && !resultado(e).fin) {
+        const ls = jugadas(e);
+        const dama = (j: Jugada) => e.tablero[j.camino[0]!] === "B" || e.tablero[j.camino[0]!] === "N";
+        const segura = (j: Jugada) => !jugadas(aplicar(e, j)).some((k) => k.capturas.length);
+        const primera = (...grupos: Jugada[][]) => grupos.find((g) => g.length) ?? ls;
+        const seguras = ls.filter(segura);
+        const quietas = seguras.filter((j) => !j.capturas.length && dama(j));
+        const avanzan = seguras.filter((j) => j.capturas.length || !dama(j));
+        const pool = alargar && e.sinAvance >= LIMITE_SIN_AVANCE - 10 ? primera(avanzan, quietas, seguras) : primera(quietas, seguras);
+        const j = pool[Math.floor(r() * pool.length)]!;
+        js.push(j);
+        e = aplicar(e, j);
+    }
+    return { js, e };
+}
+
 const caminos = (js: Jugada[]) => js.map((j) => j.camino.map((i) => String.fromCharCode(97 + (i % 8)) + (8 - Math.floor(i / 8))).join("-")).sort();
 
 test.describe("damas: motor", () => {
@@ -117,5 +142,49 @@ test.describe("damas: motor", () => {
         expect(esPartidaDamas({ empieza: "b", jugadas: hechas })).toBe(true);
         expect(esPartidaDamas({ empieza: "b", jugadas: [{ camino: [c("a3"), c("a4")], capturas: [] }] })).toBe(false);
         expect(esPartidaDamas({ empieza: "x", jugadas: [] })).toBe(false);
+    });
+
+    test("el validador no acepta casillas escritas como texto ni campos sueltos", () => {
+        const legal = jugadas(inicial("b"))[0];
+        // ["40,33"] se lee igual que [40, 33] al unirlo con comas: antes pasaba y cambiaba el turno sin mover la pieza.
+        expect(esPartidaDamas({ empieza: "b", jugadas: [{ camino: [legal.camino.join(",")], capturas: [] }] })).toBe(false);
+        expect(esPartidaDamas({ empieza: "b", jugadas: [{ camino: legal.camino.map(String), capturas: [] }] })).toBe(false);
+        expect(esPartidaDamas({ empieza: "b", jugadas: [{ camino: [...legal.camino, 1.5], capturas: [] }] })).toBe(false);
+        expect(esPartidaDamas({ empieza: "b", jugadas: [null] })).toBe(false);
+    });
+
+    test("la partida se rehace con las jugadas legales del motor, no con lo guardado", () => {
+        const e = inicial("b");
+        const [j] = jugadas(e);
+        const guardada = { camino: [...j.camino], capturas: [], extra: "<img>" } as unknown as Jugada;
+        const canon = jugadasCanonicas("b", [guardada])!;
+        expect(canon).toHaveLength(1);
+        expect(canon[0]).toEqual(j);
+        expect(canon[0]).not.toHaveProperty("extra");
+        expect(jugadasCanonicas("b", [{ camino: [0, 1], capturas: [] }])).toBeNull();
+    });
+
+    test("después de un empate no se acepta ninguna jugada más", () => {
+        let p: { js: Jugada[]; e: EstadoDamas } | null = null;
+        for (let s = 1; s <= 300 && !p; s++) {
+            const q = partidaAlAzar(s, 3000, false);
+            const fin = resultado(q.e);
+            if (fin.fin && fin.ganador === null) p = q;
+        }
+        expect(p, "alguna semilla llega al empate").not.toBeNull();
+        expect(jugadasCanonicas("b", p!.js)).not.toBeNull();
+        const otra = jugadas(p!.e)[0];
+        expect(otra).toBeDefined();
+        expect(jugadasCanonicas("b", [...p!.js, otra])).toBeNull();
+    });
+
+    test("una partida legal larga (más de 600 jugadas) se puede recuperar", () => {
+        let js: Jugada[] | null = null;
+        for (let s = 1; s <= 300 && !js; s++) {
+            const q = partidaAlAzar(s, 700, true);
+            if (q.js.length >= 700 && !resultado(q.e).fin) js = q.js;
+        }
+        expect(js, "alguna semilla pasa de 600 jugadas sin terminar").not.toBeNull();
+        expect(jugadasCanonicas("b", js)).toHaveLength(700);
     });
 });

@@ -12,7 +12,8 @@ import "./sudoku.css";
 
 /**
  * Sudoku con solución única y dificultad medida por técnicas, más el «Sudoku del día» (igual para todos el mismo día de
- * Chile). Notas, deshacer, aviso de repetidos opcional y teclado: flechas, 1–9, 0 o Supr borra, N cambia a notas.
+ * Chile). Notas, deshacer, aviso de repetidos opcional y teclado: flechas, 1–9, 0 o Supr borra, N cambia a notas
+ * (Mayús y la cifra pone una nota en cualquier distribución de teclado). El tiempo se guarda también al salir.
  */
 type Modo = NivelSudoku | "dia";
 const MODOS: Opcion<Modo>[] = [{ valor: "facil", nombre: "Fácil" }, { valor: "medio", nombre: "Medio" }, { valor: "dificil", nombre: "Difícil" }, { valor: "dia", nombre: "Del día" }];
@@ -25,8 +26,26 @@ const esModo = (x: unknown): x is Modo => x === "facil" || x === "medio" || x ==
 function esGuardado(x: unknown): x is Guardado {
     if (typeof x !== "object" || x === null) return false;
     const g = x as Record<string, unknown>;
-    return g.v === 1 && esModo(g.modo) && (g.fecha === null || typeof g.fecha === "string") && esEstadoSudoku(g.partida)
-        && typeof g.ms === "number" && g.ms >= 0 && typeof g.resuelto === "boolean" && typeof g.repetidos === "boolean";
+    // El del día lleva su fecha (AAAA-MM-DD); los demás, ninguna.
+    const fecha = g.modo === "dia" ? typeof g.fecha === "string" && /^\d{4}-\d{2}-\d{2}$/.test(g.fecha) : g.fecha === null;
+    return g.v === 1 && esModo(g.modo) && fecha && esEstadoSudoku(g.partida)
+        && typeof g.ms === "number" && Number.isFinite(g.ms) && g.ms >= 0 && typeof g.resuelto === "boolean" && typeof g.repetidos === "boolean";
+}
+
+/** Lo jugado desde `desde` hasta ahora; si la hora del equipo retrocedió, cero (el tiempo guardado nunca baja). */
+const transcurrido = (desde: number | null) => (desde === null ? 0 : Math.max(0, Date.now() - desde));
+
+/** Resuelto es que cada casilla tenga su cifra de la solución: se calcula, no se cree a lo guardado. */
+const estaResuelto = (p: EstadoSudoku) => p.valores.every((v, k) => v === p.solucion[k]);
+
+/**
+ * La cifra de una tecla: la del carácter, o la de la fila de números (con Mayús, «1» puede escribir «!»). El teclado
+ * numérico sin Bloq Num manda flechas y se queda como flechas.
+ */
+function cifraDe(e: KeyboardEvent<HTMLDivElement>): number {
+    if (/^[1-9]$/.test(e.key)) return Number(e.key);
+    const m = /^Digit([1-9])$/.exec(e.code);
+    return m && e.shiftKey ? Number(m[1]) : 0;
 }
 
 const fila = (i: number) => Math.floor(i / 9), col = (i: number) => i % 9;
@@ -86,6 +105,8 @@ export function Sudoku({ enVentana }: PropsEscena) {
     const worker = useRef<Worker | null>(null);
     const refTablero = useRef<HTMLDivElement>(null);
     const vigente = useRef(0);
+    /** Lo último de la partida, para guardar el tiempo al salir sin depender de un render. */
+    const vivo = useRef<Guardado | null>(null);
 
     const empezar = useCallback((m: Modo, texto: string) => {
         const hoy = fechaChile();
@@ -115,14 +136,15 @@ export function Sudoku({ enVentana }: PropsEscena) {
         almacen.current = a;
         const g = leerEstado(a, "sudoku", esGuardado);
         // El del día guardado vale solo ese día; uno resuelto de otro nivel da paso a uno nuevo.
-        if (g && (g.modo === "dia" ? g.fecha === fechaChile() : !g.resuelto)) {
+        const resueltoG = g ? estaResuelto(g.partida) : false;
+        if (g && (g.modo === "dia" ? g.fecha === fechaChile() : !resueltoG)) {
             setModo(g.modo);
             setFecha(g.fecha);
             setPartida(g.partida);
             setMs(g.ms);
-            setResuelto(g.resuelto);
+            setResuelto(resueltoG);
             setMarcarRepetidos(g.repetidos);
-            setDesde(g.resuelto ? null : Date.now());
+            setDesde(resueltoG ? null : Date.now());
             setSel(Math.max(0, g.partida.puzzle.findIndex((v) => !v)));
         } else {
             if (g) setMarcarRepetidos(g.repetidos);
@@ -131,11 +153,29 @@ export function Sudoku({ enVentana }: PropsEscena) {
         return () => { worker.current?.terminate(); worker.current = null; };
     }, [empezar]);
 
+    // Guardar: con cada cambio, y además al salir (recarga, cierre, pestaña oculta o navegación dentro del sitio), con
+    // el tiempo transcurrido hasta ese momento. Guardar no cambia ms ni desde: al volver se cuenta desde lo guardado.
     useEffect(() => {
-        if (!partida) return;
-        const total = ms + (desde ? Date.now() - desde : 0);
-        guardarEstado<Guardado>(almacen.current, "sudoku", { v: 1, modo, fecha, partida, ms: total, resuelto, repetidos: marcarRepetidos });
+        vivo.current = partida ? { v: 1, modo, fecha, partida, ms: ms + transcurrido(desde), resuelto, repetidos: marcarRepetidos } : null;
+        if (vivo.current) guardarEstado<Guardado>(almacen.current, "sudoku", vivo.current);
     }, [partida, modo, fecha, ms, desde, resuelto, marcarRepetidos]);
+    const reloj = useRef({ ms, desde });
+    useEffect(() => { reloj.current = { ms, desde }; });
+    useEffect(() => {
+        const guardar = () => {
+            const g = vivo.current, r = reloj.current;
+            if (!g) return;
+            // Al salir solo se suma el tiempo, y solo si lo guardado sigue siendo esta partida: una pestaña vieja que se
+            // cierra no pisa lo que se jugó después en otra.
+            const s = leerEstado(almacen.current, "sudoku", esGuardado);
+            if (!s || s.modo !== g.modo || s.fecha !== g.fecha || JSON.stringify(s.partida) !== JSON.stringify(g.partida)) return;
+            guardarEstado<Guardado>(almacen.current, "sudoku", { ...s, ms: Math.max(s.ms, r.ms + transcurrido(r.desde)) });
+        };
+        const alOcultar = () => { if (document.visibilityState === "hidden") guardar(); };
+        addEventListener("pagehide", guardar);
+        document.addEventListener("visibilitychange", alOcultar);
+        return () => { guardar(); removeEventListener("pagehide", guardar); document.removeEventListener("visibilitychange", alOcultar); };
+    }, []);
 
     useEffect(() => {
         const leer = () => { setResueltos(leerMarcador(almacen.current, "sudoku", modo).ganadas); setMejor(mejorTiempo(almacen.current, "sudoku", modo)); };
@@ -161,16 +201,18 @@ export function Sudoku({ enVentana }: PropsEscena) {
             if (valores[i]) return;
             notasN[i] ^= bit(d);
         } else {
-            if (valores[i] === d && d) return;
+            // Nada que cambiar (la misma cifra, o borrar una casilla ya vacía y sin notas): no queda para deshacer.
+            if (valores[i] === d && (d || !notasN[i])) return;
             valores[i] = d;
-            if (d) { notasN[i] = 0; for (let j = 0; j < 81; j++) if (ven(i, j)) notasN[j] &= ~bit(d); }
+            notasN[i] = 0;
+            if (d) for (let j = 0; j < 81; j++) if (ven(i, j)) notasN[j] &= ~bit(d);
         }
         setHistoria((h) => [...h.slice(-MAX_HISTORIA + 1), { valores: partida.valores, notas: partida.notas }]);
         const nueva = { ...partida, valores, notas: notasN };
         setPartida(nueva);
         if (!comoNota && d && valores.every((v, k) => v === partida.solucion[k])) {
             const ahora = Date.now();
-            const total = ms + (desde ? ahora - desde : 0);
+            const total = ms + (desde ? Math.max(0, ahora - desde) : 0);
             setMs(total); setDesde(null); setResuelto(true);
             const seg = Math.round(total / 1000);
             setResueltos(sumarResultado(almacen.current, "sudoku", modo, "ganada").ganadas);
@@ -194,7 +236,8 @@ export function Sudoku({ enVentana }: PropsEscena) {
     };
 
     const alTecla = (e: KeyboardEvent<HTMLDivElement>) => {
-        if (/^[1-9]$/.test(e.key)) { e.preventDefault(); cambiar(sel, Number(e.key), notas !== e.shiftKey); return; }
+        const d = cifraDe(e);
+        if (d) { e.preventDefault(); cambiar(sel, d, notas !== e.shiftKey); return; }
         if (e.key === "0" || e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); cambiar(sel, 0, false); return; }
         if (e.key === "n" || e.key === "N") { e.preventDefault(); setNotas((x) => !x); return; }
         if ((e.ctrlKey || e.metaKey) && e.key === "z") { e.preventDefault(); deshacer(); return; }

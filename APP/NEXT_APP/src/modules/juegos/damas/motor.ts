@@ -196,20 +196,42 @@ export function buscar(e: EstadoDamas, op: OpcionesBusqueda): Jugada {
     return elegida;
 }
 
+/**
+ * Cuántas jugadas puede durar una partida: cada avance (comer o mover un peón) se agota, a lo más 23 capturas y 7 pasos
+ * por cada uno de los 24 peones, y entre dos avances caben menos de LIMITE_SIN_AVANCE jugadas.
+ */
+const MAX_JUGADAS = (23 + 24 * 7 + 1) * LIMITE_SIN_AVANCE;
+
+const esCasillas = (x: unknown): x is number[] => Array.isArray(x) && x.every((n) => Number.isInteger(n) && n >= 0 && n < 64);
+const claveJugada = (j: Jugada) => j.camino.join(",") + "|" + [...j.capturas].sort((a, b) => a - b).join(",");
+
+/**
+ * Las jugadas guardadas, cambiadas por las mismas jugadas tal como las genera el motor (o null si alguna no es legal en
+ * su turno). Así lo que se rehace nunca depende de lo que traía el almacenamiento.
+ */
+export function jugadasCanonicas(empieza: unknown, js: unknown): Jugada[] | null {
+    if ((empieza !== "b" && empieza !== "n") || !Array.isArray(js) || js.length > MAX_JUGADAS) return null;
+    let e = inicial(empieza);
+    const salida: Jugada[] = [];
+    for (const j of js) {
+        // Tras el empate no se sigue jugando (sin jugadas, ninguna es legal: eso lo ve la búsqueda de abajo).
+        if (typeof j !== "object" || j === null || e.sinAvance >= LIMITE_SIN_AVANCE) return null;
+        const { camino, capturas } = j as { camino?: unknown; capturas?: unknown };
+        if (!esCasillas(camino) || !esCasillas(capturas)) return null;
+        const k = claveJugada({ camino, capturas });
+        const legal = jugadas(e).find((l) => claveJugada(l) === k);
+        if (!legal) return null;
+        salida.push(legal);
+        e = aplicar(e, legal);
+    }
+    return salida;
+}
+
 /** Una partida guardada válida: quien empezó y las jugadas, todas legales en orden. */
 export function esPartidaDamas(x: unknown): x is { empieza: Color; jugadas: Jugada[] } {
     if (typeof x !== "object" || x === null) return false;
     const { empieza, jugadas: js } = x as { empieza?: unknown; jugadas?: unknown };
-    if ((empieza !== "b" && empieza !== "n") || !Array.isArray(js) || js.length > 600) return false;
-    let e = inicial(empieza);
-    for (const j of js) {
-        if (typeof j !== "object" || j === null || !Array.isArray((j as Jugada).camino) || !Array.isArray((j as Jugada).capturas)) return false;
-        const k = (j as Jugada).camino.join(",") + "|" + [...(j as Jugada).capturas].sort((a, b) => a - b).join(",");
-        const legal = jugadas(e).find((l) => l.camino.join(",") + "|" + [...l.capturas].sort((a, b) => a - b).join(",") === k);
-        if (!legal) return false;
-        e = aplicar(e, legal);
-    }
-    return true;
+    return jugadasCanonicas(empieza, js) !== null;
 }
 
 /** Rehace la partida desde el principio. */

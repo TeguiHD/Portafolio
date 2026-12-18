@@ -3,8 +3,9 @@
  *
  * Tableros «sin adivinar»: las minas se ponen después del primer toque, fuera de esa casilla y sus vecinas, y se
  * vuelven a sortear hasta que un resolvedor lógico (punto único, subconjuntos y cuenta total) despeja todo el tablero
- * desde ese toque. Así nunca hace falta adivinar. Si tras muchos intentos no sale uno (no pasa en estos tres niveles),
- * se usa el último: se juega igual.
+ * desde ese toque. Así nunca hace falta adivinar. Si el azar recibido no da uno en 600 intentos (con Math.random no
+ * pasa en estos tres niveles), se sigue sorteando con azar del sistema; y si tampoco, va un tablero armado y comprobado.
+ * Nunca se entrega uno sin comprobar.
  */
 import { barajar } from "../comun/azar";
 
@@ -130,17 +131,38 @@ export function resolver(filas: number, columnas: number, minas: number[], prime
     return true;
 }
 
+/** Azar del sistema, para cuando el azar recibido se repite (uno con semilla mal elegida baraja siempre igual). */
+const azarFresco = () => crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32;
+
+/**
+ * El último recurso: las minas juntas en el rincón más lejano del primer toque, fila por fila. Se despeja entero con el
+ * primer toque, así que es una partida corta, pero nunca obliga a adivinar. Solo se usa si el sorteo no da ninguno.
+ */
+export function respaldoSinAdivinar(filas: number, columnas: number, minas: number, primera: number): number[] {
+    const f0 = Math.floor(primera / columnas), c0 = primera % columnas;
+    const abajo = filas - 1 - f0 >= f0, derecha = columnas - 1 - c0 >= c0;
+    const lista: number[] = [];
+    for (let k = 0; lista.length < minas; k++) {
+        const f = abajo ? filas - 1 - Math.floor(k / columnas) : Math.floor(k / columnas);
+        const c = derecha ? columnas - 1 - (k % columnas) : k % columnas;
+        lista.push(f * columnas + c);
+    }
+    return lista.sort((a, b) => a - b);
+}
+
 /** Sortea las minas para un primer toque en `primera`, hasta que el tablero se resuelva sin adivinar. */
 export function generar(filas: number, columnas: number, minas: number, primera: number, azar: () => number): { minas: number[]; sinAdivinar: boolean } {
     const libres = new Set([primera, ...vecinos(filas, columnas, primera)]);
     const candidatas: number[] = [];
     for (let i = 0; i < filas * columnas; i++) if (!libres.has(i)) candidatas.push(i);
-    let ultima: number[] = [];
-    for (let k = 0; k < MAX_INTENTOS; k++) {
-        ultima = barajar(candidatas.slice(), azar).slice(0, minas).sort((a, b) => a - b);
-        if (resolver(filas, columnas, ultima, primera)) return { minas: ultima, sinAdivinar: true };
+    for (const [fuente, intentos] of [[azar, MAX_INTENTOS], [azarFresco, MAX_INTENTOS * 4]] as const) {
+        for (let k = 0; k < intentos; k++) {
+            const m = barajar(candidatas.slice(), fuente).slice(0, minas).sort((a, b) => a - b);
+            if (resolver(filas, columnas, m, primera)) return { minas: m, sinAdivinar: true };
+        }
     }
-    return { minas: ultima, sinAdivinar: false };
+    const armado = respaldoSinAdivinar(filas, columnas, minas, primera);
+    return { minas: armado, sinAdivinar: resolver(filas, columnas, armado, primera) };
 }
 
 function abrirDesde(e: EstadoBuscaminas, inicio: number[]): EstadoBuscaminas {
@@ -189,6 +211,11 @@ export function acorde(e: EstadoBuscaminas, i: number): EstadoBuscaminas {
 const esIndices = (x: unknown, total: number): x is number[] =>
     Array.isArray(x) && x.every((n) => Number.isInteger(n) && n >= 0 && n < total) && new Set(x).size === x.length;
 
+/**
+ * Un estado guardado que puede haber salido de una partida: índices dentro del tablero, nada abierto y con bandera a la
+ * vez, nada abierto antes de sortear, ninguna mina abierta, «ganada» con todo lo seguro abierto y «perdida» con la mina
+ * que explotó.
+ */
 export function esEstadoBuscaminas(x: unknown): x is EstadoBuscaminas {
     if (typeof x !== "object" || x === null) return false;
     const e = x as Record<string, unknown>;
@@ -199,5 +226,29 @@ export function esEstadoBuscaminas(x: unknown): x is EstadoBuscaminas {
     if (e.mapa !== null && !(esIndices(e.mapa, total) && e.mapa.length === minas)) return false;
     if (!esIndices(e.abiertas, total) || !esIndices(e.banderas, total)) return false;
     if (e.fin !== null && e.fin !== "ganada" && e.fin !== "perdida") return false;
-    return e.explotada === undefined || (Number.isInteger(e.explotada) && (e.explotada as number) < total);
+    const banderas = new Set(e.banderas);
+    if (e.abiertas.some((i) => banderas.has(i))) return false;
+    if (e.mapa === null) return e.abiertas.length === 0 && e.fin === null && e.explotada === undefined;
+    // Las minas se sortean con el primer toque, que siempre abre algo: con mapa hay al menos una casilla abierta.
+    const mapa = new Set(e.mapa as number[]);
+    if (e.abiertas.length === 0 || e.abiertas.some((i) => mapa.has(i))) return false;
+    const seguras = total - (minas as number);
+    if (e.fin === null) return e.explotada === undefined && e.abiertas.length < seguras;
+    if (e.fin === "ganada") return e.explotada === undefined && e.abiertas.length === seguras;
+    // Perdida: explotó una mina sin bandera (con bandera no se abre) y quedaba algo seguro por abrir (si no, ya había ganado).
+    return Number.isInteger(e.explotada) && mapa.has(e.explotada as number) && !banderas.has(e.explotada as number) && e.abiertas.length < seguras;
+}
+
+/** ¿El tablero es del nivel? Vale en sus dos orientaciones (el experto va en vertical en pantallas angostas). */
+export function esDelNivel(e: EstadoBuscaminas, nivel: NivelBuscaminas): boolean {
+    const n = NIVELES_BUSCAMINAS[nivel];
+    return e.minas === n.minas && ((e.filas === n.filas && e.columnas === n.columnas) || (e.filas === n.columnas && e.columnas === n.filas));
+}
+
+/** El mismo tablero girado (filas por columnas): la casilla (f, c) pasa a (c, f). Las vecinas siguen siendo vecinas. */
+export function trasponer(e: EstadoBuscaminas): EstadoBuscaminas {
+    const a = (i: number) => (i % e.columnas) * e.filas + Math.floor(i / e.columnas);
+    const t: EstadoBuscaminas = { ...e, filas: e.columnas, columnas: e.filas, mapa: e.mapa ? e.mapa.map(a).sort((x, y) => x - y) : null, abiertas: e.abiertas.map(a), banderas: e.banderas.map(a) };
+    if (e.explotada !== undefined) t.explotada = a(e.explotada);
+    return t;
 }

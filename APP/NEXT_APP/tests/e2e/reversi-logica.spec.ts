@@ -78,31 +78,52 @@ test.describe("reversi: motor", () => {
         for (const k of [0.1, 0.5, 0.9]) expect(buscar(esquina, { ...NIVELES_REVERSI.medio, azar: () => k })).toBe(c("a8"));
     });
 
-    test("con 10 casillas libres el difícil juega el final perfecto", () => {
-        const azar = azarCon(5);
-        const exacto = (s: ReturnType<typeof inicial>, paso = false): number => {
-            const js = jugadas(s);
-            if (!js.length) {
-                if (!paso) return -exacto({ ...s, turno: s.turno === 1 ? 2 : 1 }, true);
-                const r = resultado(s);
-                return s.turno === 1 ? r.negras - r.blancas : r.blancas - r.negras;
-            }
-            return Math.max(...js.map((j) => -exacto(aplicar(s, j))));
-        };
-        let probadas = 0;
-        for (let p = 0; p < 4; p++) {
+    /** El valor exacto de una posición (para quien mueve), por búsqueda completa. */
+    const exacto = (s: ReturnType<typeof inicial>, paso = false): number => {
+        const js = jugadas(s);
+        if (!js.length) {
+            if (!paso) return -exacto({ ...s, turno: s.turno === 1 ? 2 : 1 }, true);
+            const r = resultado(s);
+            return s.turno === 1 ? r.negras - r.blancas : r.blancas - r.negras;
+        }
+        return Math.max(...js.map((j) => -exacto(aplicar(s, j))));
+    };
+    /** Finales a mano con `libres` casillas vacías, jugados al azar desde el inicio. */
+    const finales = (libres: number, cuantos: number, semilla: number) => {
+        const azar = azarCon(semilla), salida: ReturnType<typeof inicial>[] = [];
+        for (let p = 0; p < cuantos * 3 && salida.length < cuantos; p++) {
             let s = inicial();
-            while (s.tablero.filter((x) => !x).length > 10 && !resultado(s).fin) {
+            while (s.tablero.filter((x) => !x).length > libres && !resultado(s).fin) {
                 if (debePasar(s)) { s = aplicar(s, PASAR); continue; }
                 const js = jugadas(s);
                 s = aplicar(s, js[Math.floor(azar() * js.length)]);
             }
-            if (resultado(s).fin || debePasar(s)) continue;
-            const j = buscar(s, { ...NIVELES_REVERSI.dificil, limiteMs: 5000 });
-            expect(-exacto(aplicar(s, j))).toBe(exacto(s));
-            probadas++;
+            if (!resultado(s).fin && !debePasar(s)) salida.push(s);
         }
-        expect(probadas).toBeGreaterThan(1);
+        return salida;
+    };
+
+    test("sin límite de tiempo, el difícil juega el final perfecto", () => {
+        test.setTimeout(120_000);
+        const casos = finales(10, 4, 5);
+        expect(casos.length).toBeGreaterThan(1);
+        for (const s of casos) {
+            const j = buscar(s, { ...NIVELES_REVERSI.dificil, limiteMs: 0 });
+            expect(-exacto(aplicar(s, j))).toBe(exacto(s));
+        }
+    });
+
+    test("con su presupuesto real, el difícil contesta a tiempo con una jugada legal", () => {
+        // El tope del nivel (1,5 s) más un margen por la carga de la máquina; con 14 libres no alcanza a llegar al final.
+        for (const libres of [10, 14, 20]) {
+            for (const s of finales(libres, 2, 11)) {
+                const t0 = Date.now();
+                const j = buscar(s, { ...NIVELES_REVERSI.dificil, azar: azarCon(1) });
+                const ms = Date.now() - t0;
+                expect(jugadas(s), `${libres} libres`).toContain(j);
+                expect(ms, `${libres} libres`).toBeLessThan(NIVELES_REVERSI.dificil.limiteMs! + 600);
+            }
+        }
     });
 
     test("el nivel medio se equivoca a propósito, pero nunca más que su ruido", () => {
