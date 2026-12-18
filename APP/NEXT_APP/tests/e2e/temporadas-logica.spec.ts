@@ -68,3 +68,36 @@ test.describe("manifiesto de la app", () => {
         }
     });
 });
+
+test.describe("huevitos de pascua", () => {
+    const g = globalThis as { localStorage?: unknown };
+
+    test("cada escondite cuenta una sola vez y se guarda por año", async () => {
+        const datos = new Map<string, string>();
+        g.localStorage = { getItem: (k: string) => datos.get(k) ?? null, setItem: (k: string, v: string) => { datos.set(k, String(v)); } };
+        try {
+            const { ESCONDITES, encontrados, marcar } = await import("../../src/modules/temporadas/pascua/huevitos");
+            expect(ESCONDITES.map((e) => e.ruta)).toEqual(["/", "/juegos", "/herramientas", "/blog", "/sobre-mi"]);
+            expect(marcar(2027, "/")).toBe(1);
+            expect(marcar(2027, "/")).toBe(1);
+            for (const r of ["/juegos", "/herramientas", "/blog", "/sobre-mi"]) marcar(2027, r);
+            expect(encontrados(2027)).toHaveLength(5);
+            expect(JSON.parse(datos.get("pascua-2027") ?? "[]")).toHaveLength(5);
+            expect(marcar(2027, "/no-existe")).toBe(5);
+            expect(encontrados(2028)).toEqual([]);
+            datos.set("pascua-2029", "{roto");
+            expect(encontrados(2029)).toEqual([]);
+        } finally { delete g.localStorage; }
+    });
+
+    test("sin almacenamiento cuenta en memoria sin lanzar", async () => {
+        const { encontrados, marcar } = await import("../../src/modules/temporadas/pascua/huevitos");
+        const falla = () => { throw new Error("bloqueado"); };
+        g.localStorage = { getItem: falla, setItem: falla };
+        try {
+            expect(marcar(2030, "/blog")).toBe(1);
+            expect(marcar(2030, "/")).toBe(2);
+            expect(encontrados(2030)).toEqual(["/blog", "/"]);
+        } finally { delete g.localStorage; }
+    });
+});
