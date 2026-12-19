@@ -56,3 +56,47 @@
 }
 @keyframes aletear { from { rotate: 30deg; } to { rotate: -24deg; } }
 @keyframes aletear-der { from { rotate: -30deg; } to { rotate: 24deg; } }
+
+/* --- Niebla baja: tres capas anchas que se desplazan despacio, detrás del contenido --- */
+.adornos .niebla { position: fixed; left: 0; right: 0; bottom: 0; height: 34vh; z-index: 0; overflow: hidden; pointer-events: none;
+  --bruma: 168 164 196; mask-image: linear-gradient(transparent, #000 55%); }
+:root[data-tema="claro"] .niebla { --bruma: 120 113 145; }
+.niebla i { position: absolute; left: -50%; bottom: -8vh; width: 200%; height: 100%; opacity: .16;
+  background: radial-gradient(28% 46% at 22% 70%, rgb(var(--bruma)) , transparent), radial-gradient(24% 40% at 58% 78%, rgb(var(--bruma)), transparent),
+    radial-gradient(30% 44% at 86% 66%, rgb(var(--bruma)), transparent); }
+.niebla i:nth-child(2) { bottom: -14vh; opacity: .12; scale: -1 1; }
+.niebla i:nth-child(3) { bottom: -4vh; opacity: .08; }
+@media (prefers-reduced-motion: no-preference) {
+  .niebla i { animation: bruma 70s linear infinite alternate; }
+  .niebla i:nth-child(2) { animation-duration: 95s; animation-direction: alternate-reverse; }
+  .niebla i:nth-child(3) { animation-duration: 120s; }
+}
+@keyframes bruma { from { translate: -12% 0; } to { translate: 12% 0; } }
+
+/* --- El apagón de la noche del 31: un solo atenuado lento (no es un parpadeo) --- */
+.adornos .apagon { position: fixed; inset: 0; z-index: 55; background: #000; opacity: 0; pointer-events: none; animation: apagon 2.6s ease-in-out both; }
+@keyframes apagon { 0% { opacity: 0; } 25%, 60% { opacity: .62; } 100% { opacity: 0; } }
+
+/* --- El cementerio del horizonte del pie, con ojos en la oscuridad --- */
+.ojos .tierra { fill: var(--silueta); }
+.ojos .lapidas { fill: var(--silueta-2); stroke: color-mix(in srgb, var(--nieve) 14%, transparent); stroke-width: .8; }
+.ojos .luna { fill: #fde68a; opacity: .9; filter: drop-shadow(0 0 7px rgb(253 230 138 / .5)); }
+:root[data-tema="claro"] .ojos .luna { fill: #fbbf24; opacity: .75; filter: none; }
+.ojos .zapallo ellipse { fill: #c2410c; }
+.ojos .zapallo .tallo { fill: none; stroke: #4d7c0f; stroke-width: 1.4; stroke-linecap: round; }
+.ojos .zapallo .cara { fill: #fde68a; filter: drop-shadow(0 0 2px #fbbf24); }
+.ojos .arbol { fill: none; stroke: var(--silueta); stroke-width: 2.6; stroke-linecap: round; }
+.ojos .ojo { fill: #fb923c; filter: drop-shadow(0 0 2px #fb923c); transform-box: fill-box; transform-origin: center; }
+:root[data-tema="claro"] .ojos .ojo { fill: #c2410c; filter: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .ojos .ojo { animation: parpadeo 4.2s ease-in-out infinite; }
+}
+@keyframes parpadeo { 0%, 92%, 100% { scale: 1 1; } 95% { scale: 1 .1; } }
+
+/* --- La marca: la calabaza se enciende al pasar el mouse; la selección, naranja --- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-temporada="halloween"] .nb-marca:is(:hover, :focus-visible) i::after { animation: calabaza 1.2s ease-in-out; transform-origin: 50% 90%; }
+}
+html[data-temporada="halloween"] .nb-marca:is(:hover, :focus-visible) i::after { filter: drop-shadow(0 0 5px #fb923c); }
+@keyframes calabaza { 0%, 100% { scale: 1; } 30% { scale: 1.25 .9; } 55% { scale: .95 1.12; } 80% { scale: 1.05; } }
+:where(html[data-temporada="halloween"]) ::selection { background: rgb(251 146 60 / .38); }
