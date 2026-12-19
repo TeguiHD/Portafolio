@@ -60,8 +60,11 @@ export async function lanzarFuegos(ms: number): Promise<void> {
     }
 }
 
-/** Una celebración de confeti desde los dos costados, con los colores de la temporada. */
-export async function lanzarConfeti(colores = ["#5eead4", "#fbbf24", "#fb7185", "#a78bfa", "#ffffff"]): Promise<void> {
+/**
+ * Una celebración de confeti con los colores de la temporada: desde los dos costados, o, con `desde` (fracciones del
+ * ancho y el alto de la pantalla), un solo tiro hacia arriba desde ese punto, como un matasuegra.
+ */
+export async function lanzarConfeti(colores = ["#5eead4", "#fbbf24", "#fb7185", "#a78bfa", "#ffffff"], desde?: { x: number; y: number }): Promise<void> {
     if (quieto()) return;
     const c = lienzo("confeti");
     const apagar = alApagar();
@@ -69,13 +72,10 @@ export async function lanzarConfeti(colores = ["#5eead4", "#fbbf24", "#fb7185", 
         const { default: confeti } = await import("canvas-confetti");
         const disparar = confeti.create(c, { resize: true, useWorker: false, disableForReducedMotion: true });
         const tiro = { particleCount: 90, spread: 70, startVelocity: 48, ticks: 220, scalar: 0.9, colors: colores };
-        await Promise.race([
-            Promise.all([
-                disparar({ ...tiro, angle: 60, origin: { x: 0, y: 0.75 } }),
-                disparar({ ...tiro, angle: 120, origin: { x: 1, y: 0.75 } }),
-            ]),
-            apagar.promesa,
-        ]);
+        const tiros = desde
+            ? [disparar({ ...tiro, particleCount: 70, angle: 90, spread: 62, startVelocity: 38, origin: desde })]
+            : [disparar({ ...tiro, angle: 60, origin: { x: 0, y: 0.75 } }), disparar({ ...tiro, angle: 120, origin: { x: 1, y: 0.75 } })];
+        await Promise.race([Promise.all(tiros), apagar.promesa]);
         disparar.reset();
     } finally {
         apagar.soltar();

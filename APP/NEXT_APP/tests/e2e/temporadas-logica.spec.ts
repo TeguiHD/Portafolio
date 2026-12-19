@@ -153,3 +153,62 @@ test.describe("huevitos de pascua", () => {
         } finally { delete g.localStorage; }
     });
 });
+
+/**
+ * Instante de las 23:30 de Chile de ese día (en UTC ya es el día siguiente: prueba que manda la zona de Chile). Todas las
+ * fechas de abajo caen en el horario de verano de Chile (de septiembre a abril, UTC−3).
+ */
+const noche = (dia: string) => Date.parse(`${dia}T23:30:00-03:00`);
+
+test.describe("cuenta del pie, adviento y hora de Chile", () => {
+    test("Navidad cuenta los días y saluda", async () => {
+        const { cuentaDelPie } = await import("../../src/modules/temporadas/calendario");
+        expect(cuentaDelPie("navidad", noche("2026-12-18"))).toBe("Faltan 7 días para Navidad.");
+        expect(cuentaDelPie("navidad", noche("2026-12-23"))).toBe("Faltan 2 días para Navidad.");
+        expect(cuentaDelPie("halloween", noche("2027-10-24"))).toBe("Faltan 7 días para Halloween.");
+        expect(cuentaDelPie("navidad", noche("2026-12-24"))).toBe("Hoy es Nochebuena.");
+        expect(cuentaDelPie("navidad", noche("2026-12-25"))).toBe("Feliz Navidad.");
+        expect(cuentaDelPie("navidad", noche("2026-12-26"))).toBeNull();
+    });
+
+    test("Año Nuevo cuenta hacia el año que viene", async () => {
+        const { cuentaDelPie } = await import("../../src/modules/temporadas/calendario");
+        expect(cuentaDelPie("anio-nuevo", noche("2026-12-27"))).toBe("Faltan 5 días para 2027.");
+        expect(cuentaDelPie("anio-nuevo", noche("2026-12-31"))).toBe("Hoy se despide 2026.");
+        expect(cuentaDelPie("anio-nuevo", noche("2027-01-01"))).toBe("Feliz 2027.");
+        expect(cuentaDelPie("anio-nuevo", noche("2027-01-02"))).toBe("Feliz 2027.");
+    });
+
+    test("San Valentín, Pascua, Fiestas Patrias y Halloween", async () => {
+        const { cuentaDelPie } = await import("../../src/modules/temporadas/calendario");
+        expect(cuentaDelPie("san-valentin", noche("2027-02-13"))).toBe("Falta 1 día para San Valentín.");
+        expect(cuentaDelPie("san-valentin", noche("2027-02-14"))).toBe("Hoy es San Valentín.");
+        expect(cuentaDelPie("san-valentin", noche("2027-02-15"))).toBeNull();
+        expect(cuentaDelPie("pascua", noche("2027-03-26"))).toBe("Faltan 2 días para el Domingo de Pascua.");
+        expect(cuentaDelPie("pascua", noche("2027-03-28"))).toBe("Hoy es Domingo de Pascua.");
+        expect(cuentaDelPie("pascua", noche("2027-03-29"))).toBeNull();
+        expect(cuentaDelPie("fiestas-patrias", noche("2027-09-15"))).toBe("Faltan 3 días para el 18.");
+        expect(cuentaDelPie("fiestas-patrias", noche("2027-09-18"))).toBe("¡Viva Chile!");
+        expect(cuentaDelPie("fiestas-patrias", noche("2027-09-19"))).toBe("Hoy es el día de las Glorias del Ejército.");
+        expect(cuentaDelPie("fiestas-patrias", noche("2027-09-20"))).toBeNull();
+        expect(cuentaDelPie("halloween", noche("2027-10-30"))).toBe("Falta 1 día para Halloween.");
+        expect(cuentaDelPie("halloween", noche("2027-10-31"))).toBe("Hoy es Halloween.");
+        expect(cuentaDelPie("halloween", noche("2027-11-01"))).toBeNull();
+    });
+
+    test("el día de adviento es el de diciembre en Chile, del 1 al 26", async () => {
+        const { diaDeAdviento } = await import("../../src/modules/temporadas/calendario");
+        expect(diaDeAdviento(noche("2026-12-01"))).toBe(1);
+        expect(diaDeAdviento(noche("2026-12-18"))).toBe(18);
+        expect(diaDeAdviento(noche("2026-12-26"))).toBe(26);
+        expect(diaDeAdviento(noche("2026-12-27"))).toBeNull();
+        expect(diaDeAdviento(noche("2026-11-30"))).toBeNull();
+    });
+
+    test("la hora de Chile, con decimales", async () => {
+        const { horaChile } = await import("../../src/modules/temporadas/calendario");
+        expect(horaChile(Date.UTC(2026, 11, 18, 3, 30))).toBe(0.5);
+        expect(horaChile(Date.parse("2026-12-18T23:15:00-03:00"))).toBe(23.25);
+        expect(horaChile(Date.parse("2027-07-01T06:45:00-04:00"))).toBe(6.75);
+    });
+});

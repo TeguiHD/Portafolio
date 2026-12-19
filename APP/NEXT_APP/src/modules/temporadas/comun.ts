@@ -107,3 +107,24 @@ export function useTandas<T>(crear: (semilla: number) => T, primera: number, min
     }, [crear, primera, min, max, dura]);
     return tandas;
 }
+
+/**
+ * Una sorpresa que pasa una sola vez por visita (por pestaña: se anota en sessionStorage con `clave`): a los `espera` ms
+ * de cumplirse `activo`, dura `dura` ms y se quita. Si la pestaña está oculta en ese momento, no pasa (no se anota).
+ */
+export function useUnaVez(clave: string, espera: number, dura: number, activo: boolean): boolean {
+    const [viva, setViva] = useState(false);
+    useEffect(() => {
+        if (!activo) return;
+        try { if (sessionStorage.getItem(clave) === "1") return; } catch { /* sin almacenamiento: pasa igual */ }
+        let fin = 0;
+        const inicio = window.setTimeout(() => {
+            if (document.hidden) return;
+            try { sessionStorage.setItem(clave, "1"); } catch { /* idem */ }
+            setViva(true);
+            fin = window.setTimeout(() => setViva(false), dura);
+        }, espera);
+        return () => { clearTimeout(inicio); clearTimeout(fin); setViva(false); };
+    }, [clave, espera, dura, activo]);
+    return viva;
+}

@@ -40,6 +40,17 @@
   cursor: pointer; transition: border-color .25s; }
 .sl-adornos button:hover, .sl-adornos button:focus-visible { border-color: var(--acento); }
 .sl-pista { display: block; margin-bottom: 2px; color: var(--txt); }
+/* La cuenta de la temporada («Faltan 7 días para Navidad.»), sobre la línea de los adornos. */
+.sl-cuenta { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13.5px; color: var(--txt); }
+.sl-matasuegra { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--linea-2); border-radius: 50%;
+  background: none; color: var(--txt); cursor: pointer; transition: border-color .25s, rotate .3s var(--curva); }
+.sl-matasuegra:hover, .sl-matasuegra:focus-visible { border-color: var(--acento); }
+.sl-matasuegra:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+.sl-matasuegra:active { rotate: -12deg; }
+.sl-matasuegra svg { width: 17px; height: 17px; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sl-matasuegra .cono { fill: #fbbf24; stroke: #fbbf24; }
+.sl-matasuegra .cinta { stroke: #b45309; stroke-width: 1.8; }
+.sl-matasuegra .chispa { stroke: currentColor; }
 
 /* ---- Celular: un pie sobrio y ordenado (marca, enlaces en dos columnas, hora y ©), sin el suelo en perspectiva ---- */
 .sl-marca { display: none; }
@@ -64,5 +75,6 @@
   .sl-reloj b { font-size: 16px; }
   .sl-reloj span { font-size: 14px; }
   .sl-fin, .sl-adornos { margin-top: 14px; text-align: left; width: calc(100% - 40px); margin-inline: auto; }
+  .sl-cuenta { justify-content: flex-start; width: calc(100% - 40px); margin-inline: auto; }
   .sl-adornos { margin-top: 6px; }
 }

@@ -80,6 +80,68 @@ export function cuentaRegresiva(ms: number): { h: number; m: number; s: number; 
     return { h: Math.floor(faltan / 3600), m: Math.floor((faltan % 3600) / 60), s: faltan % 60, anio: v("year") + 1 };
 }
 
+/** Fecha y hora de Chile en ese instante. */
+function enChile(ms: number) {
+    const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" }).formatToParts(new Date(ms));
+    const v = (t: Intl.DateTimeFormatPartTypes) => Number(p.find((x) => x.type === t)?.value ?? 0);
+    return { a: v("year"), m: v("month"), d: v("day"), h: v("hour"), min: v("minute"), s: v("second") };
+}
+
+/** El mes (1–12) y el día de Chile en ese instante. */
+export function mesDia(ms = Date.now()): [number, number] {
+    const c = enChile(ms);
+    return [c.m, c.d];
+}
+
+/** La hora de Chile en ese instante, con decimales (las 23:15 son 23,25). */
+export function horaChile(ms = Date.now()): number {
+    const c = enChile(ms);
+    return c.h + c.min / 60 + c.s / 3600;
+}
+
+/** El día del calendario de adviento (1 al 26 de diciembre de Chile), o null. */
+export function diaDeAdviento(ms = Date.now()): number | null {
+    const c = enChile(ms);
+    return c.m === 12 && c.d <= 26 ? c.d : null;
+}
+
+/**
+ * La frase del pie que cuenta los días hasta el día grande de la temporada («Faltan 7 días para Navidad.»), el saludo de
+ * ese día, o null cuando ya pasó (los adornos siguen unos días más).
+ */
+export function cuentaDelPie(t: Temporada, ms = Date.now()): string | null {
+    const c = enChile(ms);
+    const hasta = (m: number, d: number, a = c.a) => Math.round((Date.UTC(a, m - 1, d) - Date.UTC(c.a, c.m - 1, c.d)) / 864e5);
+    const faltan = (n: number, que: string) => (n === 1 ? `Falta 1 día para ${que}.` : `Faltan ${n} días para ${que}.`);
+    switch (t) {
+        case "navidad": {
+            const n = hasta(12, 25);
+            return n > 1 ? faltan(n, "Navidad") : n === 1 ? "Hoy es Nochebuena." : n === 0 ? "Feliz Navidad." : null;
+        }
+        case "anio-nuevo": {
+            if (c.m === 1) return `Feliz ${c.a}.`;
+            const n = hasta(1, 1, c.a + 1);
+            return n > 1 ? faltan(n, String(c.a + 1)) : `Hoy se despide ${c.a}.`;
+        }
+        case "san-valentin": {
+            const n = hasta(2, 14);
+            return n > 0 ? faltan(n, "San Valentín") : n === 0 ? "Hoy es San Valentín." : null;
+        }
+        case "pascua": {
+            const [m, d] = pascua(c.a), n = hasta(m, d);
+            return n > 0 ? faltan(n, "el Domingo de Pascua") : n === 0 ? "Hoy es Domingo de Pascua." : null;
+        }
+        case "fiestas-patrias": {
+            const n = hasta(9, 18);
+            return n > 0 ? faltan(n, "el 18") : n === 0 ? "¡Viva Chile!" : n === -1 ? "Hoy es el día de las Glorias del Ejército." : null;
+        }
+        case "halloween": {
+            const n = hasta(10, 31);
+            return n > 0 ? faltan(n, "Halloween") : n === 0 ? "Hoy es Halloween." : null;
+        }
+    }
+}
+
 /** Las páginas con un huevito de Pascua (pascua/huevitos.ts las usa en el mismo orden; una prueba lo comprueba). */
 export const RUTAS_HUEVITOS: readonly string[] = ["/", "/juegos", "/herramientas", "/blog", "/sobre-mi"];
 
