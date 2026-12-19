@@ -542,3 +542,6 @@ body:has(.landing-experience) {
 @media (prefers-reduced-motion: reduce) {
   .aviso-version, .aviso-version-gira { animation: none; }
 }
+
+/* «Movimiento: Pausar» del pie (src/lib/movimiento.ts): las animaciones infinitas pausadas llevan data-quieta. */
+[data-quieta], [data-quieta]::before, [data-quieta]::after { animation-play-state: paused !important; }

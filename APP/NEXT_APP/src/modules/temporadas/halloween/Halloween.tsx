@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { horaChile, mesDia } from "../calendario";
-import { azar, quieto, useBarra, useTandas, useUnaVez } from "../comun";
+import { azar, useBarra, useTandas, useUnaVez, useMover } from "../comun";
 import { Horizonte } from "../Horizonte";
 import "./halloween.css";
 
@@ -18,7 +18,7 @@ import "./halloween.css";
 
 export default function Halloween() {
     const barra = useBarra();
-    const [mover] = useState(() => !quieto());
+    const mover = useMover();
     return (
         <>
             <Niebla />

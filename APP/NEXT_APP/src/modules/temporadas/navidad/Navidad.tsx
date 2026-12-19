@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { diaDeAdviento } from "../calendario";
-import { azar, quieto, useBarra } from "../comun";
+import { azar, useBarra, useMover } from "../comun";
 import { Horizonte } from "../Horizonte";
 import { enCelular, repartir, varsDe, type Pieza, type Plano, type Rango } from "../planos";
 import { Pueblito } from "./Pueblito";
@@ -28,7 +28,7 @@ const CADA_MODO = 18_000;
 
 export default function Navidad() {
     const barra = useBarra();
-    const [mover] = useState(() => !quieto());
+    const mover = useMover();
     const dia = useDiaDeAdviento();
     return (
         <>

@@ -70,9 +70,11 @@ export function Proyectos() {
     useEffect(() => { quieto.current = matchMedia("(prefers-reduced-motion: reduce)").matches; }, []);
 
     // Al cambiar de proyecto o de vista: la imagen se va, y recién entonces cambia su origen.
-    const primera = useRef(true), pedido = useRef(0);
+    // `vigente`: el origen de la captura que corresponde a los botones marcados ("" mientras se cambia). Una captura anterior
+    // que termina de cargar en ese lapso no se arma ni se revela bajo el botón nuevo.
+    const primera = useRef(true), pedido = useRef(0), vigente = useRef("");
     useEffect(() => {
-        ocultar();
+        ocultar(); vigente.current = "";
         // Contador propio: `turno` cambia cada vez que la captura se oculta (también al salir de pantalla),
         // y eso no debe cancelar la carga de la imagen pedida.
         const n = ++pedido.current, actual = casos[caso];
@@ -82,6 +84,7 @@ export function Proyectos() {
             let pedida: string;
             if (actual.esquema) { esquema.current ||= dibujarEsquema(); pedida = esquema.current; setOrigen(pedida); setOrigenCelular(""); }
             else { const v = actual.vistas[vista]; pedida = v.escritorio; setOrigen(pedida); setOrigenCelular(v.celular); }
+            vigente.current = pedida;
             // Si se vuelve a la misma captura (ir y volver rápido), el origen no cambia y no hay evento de carga: se arma a mano.
             // Solo si la <img> ya lleva la captura pedida: si React aún no la cambió, la que está completa es la anterior, y la
             // materia armaba (y el marco revelaba) la vista vieja con el botón de la nueva marcado.
@@ -128,7 +131,8 @@ export function Proyectos() {
         if (e.pointerType === "touch" && t && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 12) ocultar();
     };
 
-    const alCargar = () => { const img = foto.current; if (!img) return; rota.current = false; motor?.medir(); motor?.imagen(img); revelar(turno.current); };
+    const esVigente = () => { const img = foto.current; return !!img && img.getAttribute("src") === vigente.current; };
+    const alCargar = () => { const img = foto.current; if (!img || !esVigente()) return; rota.current = false; motor?.medir(); motor?.imagen(img); revelar(turno.current); };
     const alt = c.esquema ? "Esquema del alcance: una intranet con cursos, aula virtual y certificados." : `Captura real de ${c.corto}: ${c.vistas[vista]?.nombre.toLowerCase() ?? ""}.`;
     const teclas = (e: React.KeyboardEvent) => {
         if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -153,7 +157,7 @@ export function Proyectos() {
                     <div className="pr-marco">
                         <div className="pr-barra" aria-hidden="true"><i /><i /><i /><span className="pr-url" id="pr-url">{c.direccion}</span></div>
                         <div className="pr-lienzo" id="ancla-imagen" onPointerDown={bajar} onPointerUp={subir}>
-                            <img className="pr-foto" id="pr-foto" ref={foto} src={origen || undefined} srcSet={variantes(origen, [800, 1440])} sizes="(max-width: 760px) calc(100vw - 40px), 710px" alt={alt} decoding="async" onLoad={alCargar} onError={() => { rota.current = true; revelar(turno.current); }} draggable={false} />
+                            <img className="pr-foto" id="pr-foto" ref={foto} src={origen || undefined} srcSet={variantes(origen, [800, 1440])} sizes="(max-width: 760px) calc(100vw - 40px), 710px" alt={alt} decoding="async" onLoad={alCargar} onError={() => { if (!esVigente()) return; rota.current = true; revelar(turno.current); }} draggable={false} />
                             {/* Sin JavaScript no hay materia que arme la captura: se muestra la del primer proyecto. */}
                             <noscript><img className="pr-foto" src={casos[0].vistas[0].escritorio} alt={`Captura real de ${casos[0].corto}.`} /></noscript>
                         </div>

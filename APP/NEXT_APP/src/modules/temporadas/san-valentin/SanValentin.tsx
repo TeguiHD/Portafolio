@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
-import { azar, quieto, useTandas } from "../comun";
+import type { CSSProperties } from "react";
+import { azar, useTandas, useMover } from "../comun";
 import "./san-valentin.css";
 
 /**
@@ -30,7 +30,7 @@ function tanda(semilla: number): Corazon[] {
 }
 
 export default function SanValentin() {
-    const [mover] = useState(() => !quieto());
+    const mover = useMover();
     return <div className="corazones" aria-hidden="true">{mover && <Corazones />}</div>;
 }
 

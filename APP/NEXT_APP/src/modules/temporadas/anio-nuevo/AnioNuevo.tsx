@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { anioDe, cuentaRegresiva } from "../calendario";
-import { quieto, useBarra } from "../comun";
+import { quieto, useBarra, useMover } from "../comun";
 import { Horizonte } from "../Horizonte";
 import { enCelular, repartir, varsDe, type Plano, type Rango } from "../planos";
 import { Valparaiso } from "./Valparaiso";
@@ -29,7 +29,7 @@ const dos = (n: number) => String(n).padStart(2, "0");
 const enEnero = (ms: number) => cuentaRegresiva(ms) === null && new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", month: "numeric" }).format(new Date(ms)) === "1";
 
 export default function AnioNuevo() {
-    const [mover] = useState(() => !quieto());
+    const mover = useMover();
     return (
         <>
             {mover && <Chispas />}

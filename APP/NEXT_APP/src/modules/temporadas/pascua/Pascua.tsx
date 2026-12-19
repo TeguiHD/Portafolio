@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { avisar } from "@/modules/esqueleto/avisos";
 import { anioDe } from "../calendario";
-import { CAMBIO, quieto } from "../comun";
+import { CAMBIO, useMover } from "../comun";
 import { lanzarConfeti } from "../fuegos";
 import { encontrados, ESCONDITES, HALLAZGO, marcar, TOTAL, type Escondite } from "./huevitos";
 import { Conejo, Hojas } from "./Otono";
@@ -18,7 +18,7 @@ import "./pascua.css";
  */
 
 export default function Pascua() {
-    const [mover] = useState(() => !quieto());
+    const mover = useMover();
     return (
         <>
             {mover && <Hojas />}

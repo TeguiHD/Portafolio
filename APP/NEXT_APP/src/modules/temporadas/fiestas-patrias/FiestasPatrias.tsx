@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { mesDia } from "../calendario";
-import { azar, quieto, useBarra, useUnaVez } from "../comun";
+import { azar, useBarra, useUnaVez, useMover } from "../comun";
 import { Horizonte } from "../Horizonte";
 import "./fiestas-patrias.css";
 
@@ -20,7 +20,7 @@ const COLORES = ["rojo", "blanco", "azul"] as const;
 
 export default function FiestasPatrias() {
     const barra = useBarra();
-    const [mover] = useState(() => !quieto());
+    const mover = useMover();
     return (
         <>
             <VolantinLejano />

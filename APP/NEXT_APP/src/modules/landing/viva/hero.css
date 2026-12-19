@@ -18,6 +18,7 @@
 .elige.fija button[aria-selected="true"]::before, .elige:has(:focus-visible) button[aria-selected="true"]::before { animation: none; transform: scaleX(1); }
 @media (hover: hover) { .elige:hover button[aria-selected="true"]::before { animation: none; transform: scaleX(1); } } /* en táctil el :hover queda pegado tras tocar */
 @media (prefers-reduced-motion: reduce) { .elige button[aria-selected="true"]::before { animation: none; transform: scaleX(1); } }
+html[data-pausa] .elige button[aria-selected="true"]::before { animation: none; transform: scaleX(1); } /* pausado desde el pie: no rota */
 .elige button:hover { color: var(--txt); }
 .elige button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 8px; }
 @keyframes llena { to { transform: scaleX(1); } }
