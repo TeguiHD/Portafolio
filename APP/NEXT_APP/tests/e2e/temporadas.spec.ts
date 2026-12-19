@@ -265,10 +265,12 @@ test.describe("año nuevo", () => {
         await page.clock.fastForward(12_000);
         await expect(page.locator("canvas.fuegos")).toBeAttached({ timeout: 10_000 });
         await expect(cuenta).toHaveText(/Feliz 2027/);
-        // Saltos sin simular cada cuadro de animación (runFor de un minuto corre miles de cuadros del fondo).
-        await page.clock.fastForward(30_000);
-        await page.clock.fastForward(5_000);
-        await expect(page.locator("canvas.fuegos")).toHaveCount(0, { timeout: 10_000 });
+        // Saltos sin simular cada cuadro de animación (runFor de un minuto corre miles de cuadros del fondo). Por tramos:
+        // el temporizador de la tanda se pone recién cuando llega fireworks-js, que por la red puede tardar.
+        await expect.poll(async () => {
+            await page.clock.fastForward(5_000);
+            return page.locator("canvas.fuegos").count();
+        }, { timeout: 20_000, intervals: [200] }).toBe(0);
         await page.clock.fastForward(60_000);
         await page.waitForTimeout(500);
         await expect(page.locator("canvas.fuegos")).toHaveCount(0);
