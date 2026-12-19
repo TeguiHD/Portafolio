@@ -13,12 +13,34 @@ const alPie = async (page: Page) => { await page.evaluate(() => scrollTo(0, docu
 test.describe("común a todas", () => {
     test("la marca reacciona al pasar el mouse en cada temporada", async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 800 });
+        const animacion = () => page.locator(".nb-marca i").evaluate((e) => getComputedStyle(e, "::after").animationName);
         for (const t of ["navidad", "anio-nuevo", "san-valentin", "pascua", "fiestas-patrias", "halloween"]) {
             await page.goto(`/?temporada=${t}`);
             await expect(page.locator(".adornos")).toBeAttached({ timeout: 15_000 });
-            await page.locator(".nb-marca").hover();
-            await expect.poll(() => page.locator(".nb-marca i").evaluate((e) => getComputedStyle(e, "::after").animationName), { message: t }).not.toBe("none");
             await page.mouse.move(640, 600);
+            const quieta = await animacion();
+            await page.locator(".nb-marca").hover();
+            await expect.poll(animacion, { message: t }).not.toBe(quieta);
+            expect(await animacion(), t).not.toBe("none");
+        }
+    });
+
+    test("ningún @keyframes de una temporada pisa a otro del sitio", async ({ page }) => {
+        for (const t of ["navidad", "anio-nuevo", "san-valentin", "pascua", "fiestas-patrias", "halloween"]) {
+            await page.goto(`/?temporada=${t}`);
+            await expect(page.locator(".adornos")).toBeAttached({ timeout: 15_000 });
+            const repetidos = await page.evaluate(() => {
+                const vistos = new Map<string, number>();
+                const recorrer = (reglas: CSSRuleList) => {
+                    for (const r of Array.from(reglas)) {
+                        if (r instanceof CSSKeyframesRule) vistos.set(r.name, (vistos.get(r.name) ?? 0) + 1);
+                        else if ("cssRules" in r) recorrer((r as CSSGroupingRule).cssRules);
+                    }
+                };
+                for (const hoja of Array.from(document.styleSheets)) { try { recorrer(hoja.cssRules); } catch { /* hoja ajena */ } }
+                return [...vistos].filter(([, n]) => n > 1).map(([k]) => k);
+            });
+            expect(repetidos, t).toEqual([]);
         }
     });
 
@@ -66,6 +88,7 @@ test.describe("común a todas", () => {
             const h = page.locator(".suelo .horizonte");
             await expect(h).toBeAttached({ timeout: 15_000 });
             await alPie(page);
+            await expect(h.locator("svg"), t).toHaveCount(1);
             expect(await sinDesborde(page), t).toBe(true);
             // Las dos cajas en el mismo cuadro: si se miden por separado, un desplazamiento entre medio las descuadra.
             const [fondo, marca] = await page.evaluate(() => [
@@ -237,6 +260,22 @@ test.describe("san valentín y pascua", () => {
         await expect(conejo).toBeAttached();
         await conejo.dispatchEvent("pointerdown");
         await expect(page.locator(".suelo .horizonte.conejo")).toHaveAttribute("data-escondido", "");
+        await page.waitForTimeout(700);
+        // Escondido de verdad: la punta de cada oreja queda bajo la línea de la loma.
+        const asoma = await page.evaluate(() => {
+            const svg = document.querySelector<SVGSVGElement>(".horizonte.conejo svg")!;
+            const loma = svg.querySelector<SVGPathElement>(".loma")!, ctm = svg.getScreenCTM()!, largo = loma.getTotalLength();
+            return [...svg.querySelectorAll(".oreja")].map((o) => {
+                const r = o.getBoundingClientRect(), cx = r.left + r.width / 2;
+                let suelo = Infinity;
+                for (let l = 0; l < largo; l += 0.5) {
+                    const q = new DOMPoint(loma.getPointAtLength(l).x, loma.getPointAtLength(l).y).matrixTransform(ctm);
+                    if (Math.abs(q.x - cx) < 2 && q.y < suelo) suelo = q.y;
+                }
+                return suelo - r.top;
+            });
+        });
+        for (const a of asoma) expect(a).toBeLessThanOrEqual(0);
     });
 
     test("con movimiento reducido no caen hojas, pero el conejo está", async ({ browser }) => {
@@ -252,6 +291,15 @@ test.describe("san valentín y pascua", () => {
 });
 
 test.describe("fiestas patrias y halloween", () => {
+    test("con movimiento reducido los banderines llegan quietos", async ({ browser }) => {
+        const ctx = await browser.newContext({ reducedMotion: "reduce" });
+        const page = await ctx.newPage();
+        await page.goto("/?temporada=fiestas-patrias");
+        await expect(page.locator(".banderines")).toBeAttached({ timeout: 15_000 });
+        expect(await page.locator(".banderines").evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
+        await ctx.close();
+    });
+
     test("un volantín lejano siempre; la comisión solo el 18 y el 19", async ({ page }) => {
         const comision = async (iso: string) => {
             await page.clock.install({ time: new Date(iso) });
