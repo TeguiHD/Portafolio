@@ -116,7 +116,9 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
             const b = e.getBoundingClientRect();
             // El tamaño sale del diseño (offsetWidth/Height), no de la caja transformada: el acercamiento por planos escala
             // las secciones al entrar y, con la caja escalada, texto y figuras se volverían a muestrear en cada cuadro.
-            const c = { x: b.left + b.width / 2, y: b.top + b.height / 2 + sy, w: e.offsetWidth || b.width, h: e.offsetHeight || b.height };
+            // offsetWidth/Height no llevan el `zoom` de las pantallas grandes (getBoundingClientRect sí): se multiplica por él.
+            const z = (e as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1;
+            const c = { x: b.left + b.width / 2, y: b.top + b.height / 2 + sy, w: e.offsetWidth * z || b.width, h: e.offsetHeight * z || b.height };
             // Las cajas van en coordenadas de la página: desplazar no las cambia; solo despierta un cambio de diseño.
             if (!antes || Math.abs(antes.x - c.x) + Math.abs(antes.y - c.y) + Math.abs(antes.w - c.w) + Math.abs(antes.h - c.h) > 1) despertar();
             cajas[f] = c;

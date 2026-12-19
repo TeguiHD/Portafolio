@@ -85,16 +85,20 @@ test.describe("Multidispositivo: pantallas grandes", () => {
         await p.goto("/");
         await expect(p.locator("canvas#materia")).toHaveAttribute("data-forma-activa", "figuras", { timeout: 15_000 });
         await p.waitForTimeout(2500);
-        // Hay partículas pintadas dentro de la caja del ancla (se muestrea el lienzo en esa zona).
-        const tinta = await p.evaluate(() => {
+        // Las partículas pintadas dentro de la caja del ancla, y qué parte de ella ocupan: la figura llena su lugar, no
+        // queda a la mitad (con zoom 2, medir el ancla sin zoom la dibujaba a la mitad).
+        const { tinta, ocupa } = await p.evaluate(() => {
             const a = document.getElementById("ancla-marca")!.getBoundingClientRect(), c = document.getElementById("materia") as HTMLCanvasElement;
             const k = c.width / c.getBoundingClientRect().width, g = c.getContext("2d")!;
-            const d = g.getImageData(Math.round(a.left * k), Math.round(a.top * k), Math.max(1, Math.round(a.width * k)), Math.max(1, Math.round(a.height * k))).data;
-            let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 120) n++;
-            return n;
+            const W = Math.max(1, Math.round(a.width * k)), H = Math.max(1, Math.round(a.height * k));
+            const d = g.getImageData(Math.round(a.left * k), Math.round(a.top * k), W, H).data;
+            let n = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
+            for (let i = 3; i < d.length; i += 4) if (d[i] > 120) { n++; const q = (i - 3) / 4, x = q % W, y = (q / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+            return { tinta: n, ocupa: n ? Math.max((x1 - x0) / W, (y1 - y0) / H) : 0 };
         });
         await p.close();
         expect(tinta).toBeGreaterThan(500);
+        expect(ocupa).toBeGreaterThan(0.7);
     });
 });
 

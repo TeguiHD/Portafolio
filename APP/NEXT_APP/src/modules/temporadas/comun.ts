@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
 import { claveApagado, TEMPORADAS, type Temporada } from "./calendario";
 
 /** Se emite en `window` cada vez que cambia `data-temporada` (al apagar o encender los adornos). */
@@ -46,8 +47,22 @@ export function cambiarAdornos(t: Temporada, encender: boolean): void {
     dispatchEvent(new Event(CAMBIO));
 }
 
-/** El visitante pidió menos movimiento. */
-export const quieto = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/** Nada debe moverse solo: el visitante pidió menos movimiento en su equipo o lo pausó desde el pie. */
+export const quieto = () => sinMovimiento();
+
+/**
+ * Si los adornos pueden moverse, al día: al pausar desde el pie se desmonta lo que vuela (trineo, volantín, nieve) y no
+ * sale otro; al reanudar vuelve.
+ */
+export function useMover(): boolean {
+    const [mover, setMover] = useState(() => !quieto());
+    useEffect(() => {
+        const leer = () => setMover(!quieto());
+        addEventListener(MOVIMIENTO, leer);
+        return () => removeEventListener(MOVIMIENTO, leer);
+    }, []);
+    return mover;
+}
 
 /**
  * Llama a `f` cuando la página ya cargó y el hilo está libre (o a los 2 s, si algo externo se demora), como el motor de

@@ -32,32 +32,51 @@ export function pausarMovimiento(v: boolean): void {
     dispatchEvent(new Event(MOVIMIENTO));
 }
 
-const infinita = (a: Animation) => a.effect?.getTiming().iterations === Infinity;
+/**
+ * Lo que nunca se pausa: indicadores de carga (un spinner detenido parece una herramienta colgada).
+ */
+const SIGUE = ".animate-spin,[role=progressbar],[aria-busy=true] *";
 
-/** Pausa (o reanuda) las animaciones CSS infinitas que ya corren. */
+/*
+ * Cómo se pausa: las animaciones CSS, con el atributo `data-quieta` en su elemento (estilos-base.css pone
+ * `animation-play-state: paused` en él y en sus ::before/::after). Al reanudar se quita el atributo y el CSS vuelve a
+ * mandar: con pause()/play() la animación quedaba fuera del CSS para siempre (el horizonte fuera de pantalla seguía
+ * corriendo). Las creadas con element.animate() se pausan con pause() y se recuerdan en `window.__quietas`. El script
+ * inicial (CODIGO_PAUSA) hace lo mismo con las que empiezan antes de que cargue este módulo.
+ */
+type ConQuietas = Window & { __quietas?: Animation[] };
+const quietas = () => ((window as ConQuietas).__quietas ??= []);
+
+function quietar(a: Animation): void {
+    const g = a.effect?.getTiming(), t = (a.effect as KeyframeEffect | null)?.target;
+    if (!g || g.iterations !== Infinity || a.playState !== "running" || !t || t.closest(SIGUE)) return;
+    if ("animationName" in a) t.setAttribute("data-quieta", "");
+    else { a.pause(); quietas().push(a); }
+}
+
+/** Pausa las animaciones infinitas que corren, o reanuda solo las que pausó esto. */
 function aplicarAnimaciones(): void {
     if (typeof document.getAnimations !== "function") return;
-    const p = pausado();
-    for (const a of document.getAnimations()) {
-        if (!infinita(a)) continue;
-        if (p && a.playState === "running") a.pause();
-        else if (!p && a.playState === "paused") a.play();
-    }
+    if (pausado()) { for (const a of document.getAnimations()) quietar(a); return; }
+    for (const e of document.querySelectorAll("[data-quieta]")) e.removeAttribute("data-quieta");
+    for (const a of quietas().splice(0)) a.play();
 }
 
 /**
- * Pausa las animaciones infinitas que ya corren si el visitante dejó el movimiento pausado. Las que empiezan después las
- * detiene el script inicial (CODIGO_PAUSA), que escucha `animationstart` desde antes de que se pinte nada: así no se
- * mueven ni el segundo que tarda la página en hidratarse.
+ * Al montar el pie: si el visitante dejó el movimiento pausado, pausa lo que ya corre. Las que empiezan después las
+ * detiene el script inicial (CODIGO_PAUSA), que escucha `animationstart` desde antes de que se pinte nada.
  */
 export function vigilarAnimaciones(): void {
-    if (typeof document !== "undefined") aplicarAnimaciones();
+    if (typeof document !== "undefined" && pausado()) aplicarAnimaciones();
 }
 
 /**
  * El fragmento del script inicial: pone `data-pausa` antes del primer pintado si el visitante lo dejó pausado, y desde ese
  * momento toda animación infinita que empiece con la pausa puesta nace pausada (también las de ::before y ::after, que
- * `getAnimations({ subtree: true })` incluye).
+ * `getAnimations({ subtree: true })` incluye). Misma regla que `quietar`.
  */
 export const CODIGO_PAUSA = `try{if(localStorage.getItem("${CLAVE}")==="1")document.documentElement.dataset.pausa="1"}catch(e){}`
-    + `document.addEventListener("animationstart",function(e){if(document.documentElement.dataset.pausa!=="1")return;var t=e.target;if(!t||!t.getAnimations)return;t.getAnimations({subtree:true}).forEach(function(a){var g=a.effect&&a.effect.getTiming();if(g&&g.iterations===Infinity&&a.playState==="running")a.pause()})},true);`;
+    + `(function(){var R=document.documentElement,S=${JSON.stringify(SIGUE)};`
+    + `function q(a){var g=a.effect&&a.effect.getTiming(),t=a.effect&&a.effect.target;if(!g||g.iterations!==Infinity||a.playState!=="running"||!t||t.closest(S))return;`
+    + `if("animationName" in a)t.setAttribute("data-quieta","");else{a.pause();(window.__quietas=window.__quietas||[]).push(a)}}`
+    + `document.addEventListener("animationstart",function(e){if(R.dataset.pausa!=="1")return;var t=e.target;if(t&&t.getAnimations)t.getAnimations({subtree:true}).forEach(q)},true)})();`;
