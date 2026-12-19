@@ -5,18 +5,30 @@ import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { avisar } from "@/modules/esqueleto/avisos";
 import { anioDe } from "../calendario";
-import { CAMBIO } from "../comun";
+import { CAMBIO, quieto } from "../comun";
 import { lanzarConfeti } from "../fuegos";
 import { encontrados, ESCONDITES, HALLAZGO, marcar, TOTAL, type Escondite } from "./huevitos";
+import { Conejo, Hojas } from "./Otono";
 import "./pascua.css";
 
 /**
  * Pascua: un huevito escondido en cada una de cinco páginas (portada, juegos, herramientas, blog y sobre mí). Es un
  * botón de verdad (se alcanza con el teclado). Al encontrar los cinco, el punto de la marca y el favicon se vuelven
- * dorados y hay confeti.
+ * dorados y hay confeti. Como en Chile es otoño, caen hojas secas y un conejo asoma en el horizonte del pie (Otono.tsx).
  */
 
 export default function Pascua() {
+    const [mover] = useState(() => !quieto());
+    return (
+        <>
+            {mover && <Hojas />}
+            <Conejo />
+            <Huevitos />
+        </>
+    );
+}
+
+function Huevitos() {
     const ruta = usePathname();
     const escondite = ESCONDITES.find((e) => e.ruta === ruta);
     const [ancla, setAncla] = useState<{ ruta: string; el: HTMLElement } | null>(null);

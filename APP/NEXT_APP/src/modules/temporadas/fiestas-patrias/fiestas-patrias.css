@@ -45,3 +45,36 @@
 }
 @keyframes cabecear { from { rotate: -10deg; } to { rotate: 8deg; } }
 @media (max-width: 760px) { .adornos .volantin { width: 26px; } }
+
+/* --- El volantín lejano: arriba a la derecha, chico y tenue, detrás del contenido --- */
+.adornos .volantin-lejano { position: fixed; left: 80vw; top: 13vh; z-index: 0; width: 20px; opacity: .4; pointer-events: none; }
+.volantin-lejano svg, .comision svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 25%; }
+:is(.volantin-lejano, .comision) .cola { fill: none; stroke-width: 1.6; stroke-linecap: round; opacity: .75; }
+:is(.volantin-lejano, .comision) .hilo { fill: none; stroke: var(--txt); stroke-width: .6; opacity: .3; }
+:is(.volantin-lejano, .comision) .varillas { fill: none; stroke: #0b111a; stroke-width: .8; opacity: .35; }
+@media (prefers-reduced-motion: no-preference) {
+  .volantin-lejano svg { animation: cabecear 4.6s ease-in-out infinite alternate; }
+}
+@media (max-width: 760px) { .adornos .volantin-lejano { left: 74vw; width: 15px; } }
+
+/* --- La comisión del 18: el ganador sube por la izquierda, el perdedor por la derecha; se cruzan y al perdedor se le corta
+   el hilo: se va a la deriva, girando, hasta perderse --- */
+.adornos .comision { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.comision .ganador, .comision .perdedor { position: absolute; left: 0; top: 0; width: 30px; opacity: .6; }
+.comision .ganador { animation: ganador 11s ease-in-out both; }
+.comision .perdedor { animation: perdedor 11s ease-in-out both; }
+.comision .perdedor .vuelo { animation: a-la-deriva 11s ease-in both; }
+.comision .perdedor .hilo { animation: hilo-cortado 11s linear both; }
+.comision svg { animation: cabecear 2.4s ease-in-out infinite alternate; }
+@keyframes ganador { 0% { translate: 8vw 70vh; opacity: 0; } 8% { opacity: .6; } 45%, 60% { translate: 50vw 22vh; } 100% { translate: 58vw 14vh; opacity: .55; } }
+@keyframes perdedor { 0% { translate: 92vw 72vh; opacity: 0; } 8% { opacity: .6; } 45%, 100% { translate: 54vw 24vh; } }
+@keyframes a-la-deriva { 0%, 50% { translate: 0 0; rotate: 0deg; opacity: 1; } 100% { translate: -34vw -20vh; rotate: -420deg; opacity: 0; } }
+@keyframes hilo-cortado { 0%, 49% { opacity: .3; } 50%, 100% { opacity: 0; } }
+@media (max-width: 760px) { .comision .ganador, .comision .perdedor { width: 22px; } }
+
+/* --- La marca: la estrella da una vuelta al pasar el mouse; la selección, roja --- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-temporada="fiestas-patrias"] .nb-marca:is(:hover, :focus-visible) i::after { animation: estrella-vuelta .9s var(--curva, ease); }
+}
+@keyframes estrella-vuelta { from { rotate: 0deg; } to { rotate: 360deg; } }
+:where(html[data-temporada="fiestas-patrias"]) ::selection { background: rgb(239 68 68 / .36); }

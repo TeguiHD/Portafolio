@@ -21,3 +21,43 @@
 .huevito[data-roto] { opacity: 0; transition: opacity .42s; }
 @keyframes tambalear { 0%, 82%, 100% { rotate: 0deg; } 86% { rotate: -11deg; } 90% { rotate: 9deg; } 94% { rotate: -5deg; } 97% { rotate: 2deg; } }
 @keyframes abrirse { to { scale: 1.45; rotate: 8deg; } }
+
+/* --- Hojas de otoño: caen meciéndose detrás del contenido, en tres planos --- */
+.adornos .hojas { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; --h0: #d97706; --h1: #b45309; --h2: #ea580c; }
+:root[data-tema="claro"] .hojas { --h0: #b45309; --h1: #92400e; --h2: #c2410c; }
+.hojas i { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); opacity: var(--o); translate: var(--x) -6vh;
+  animation: hoja-cae var(--d) linear var(--r) infinite; }
+.hojas i::before { content: ""; position: absolute; inset: 0; background: var(--h0);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1c3 2 5.6 5 5.6 8.2 0 2.6-1.8 4.4-4.8 4.6L8 15.4l-.8-1.6C4.2 13.6 2.4 11.8 2.4 9.2 2.4 6 5 3 8 1Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: hoja-gira calc(var(--d) / 4) ease-in-out calc(var(--g) * -4s) infinite alternate; }
+.hojas i[data-c="1"]::before { background: var(--h1); }
+.hojas i[data-c="2"]::before { background: var(--h2); }
+@keyframes hoja-cae { to { translate: calc(var(--x) + var(--w)) 104vh; } }
+@keyframes hoja-gira { from { rotate: -50deg; translate: -10px 0; } to { rotate: 60deg; translate: 10px 0; } }
+
+/* --- El conejo del horizonte del pie: asoma detrás de la loma cada rato; tocado, se esconde --- */
+.conejo .loma { fill: var(--silueta); }
+.conejo .matas { fill: var(--silueta-2); }
+.conejo .arbol-otono circle { fill: color-mix(in srgb, var(--c) 58%, var(--silueta)); }
+.conejo .arbol-otono .tronco { fill: none; stroke: var(--silueta-2); stroke-width: 2; stroke-linecap: round; }
+:root[data-tema="claro"] .conejo .arbol-otono circle { fill: color-mix(in srgb, var(--c) 72%, #fff); }
+.conejo .bicho { pointer-events: auto; cursor: pointer; }
+.conejo .cuerpo { fill: #d6cfc4; translate: 0 6px; transition: translate .5s var(--curva, ease); }
+:root[data-tema="claro"] .conejo .cuerpo { fill: #8a7f72; }
+.conejo .ojo { fill: #1f2937; }
+.conejo .nariz { fill: #f9a8d4; }
+.conejo .oreja { transform-box: fill-box; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .conejo .cuerpo { animation: asomar 14s ease-in-out 2s infinite; }
+  .conejo .oreja.der { animation: oreja 3.5s ease-in-out infinite; }
+}
+.conejo[data-escondido] .cuerpo { animation: none; translate: 0 26px; transition-duration: .25s; }
+@keyframes asomar { 0%, 100% { translate: 0 26px; } 8%, 32% { translate: 0 0; } 40% { translate: 0 26px; } }
+@keyframes oreja { 0%, 80%, 100% { rotate: 0deg; } 86% { rotate: 14deg; } 92% { rotate: -4deg; } }
+
+/* --- La marca: el huevito se tambalea al pasar el mouse; la selección, lila --- */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-temporada="pascua"] .nb-marca:is(:hover, :focus-visible) i::after { animation: huevito-marca 1s ease-in-out; transform-origin: 50% 90%; }
+}
+@keyframes huevito-marca { 0%, 100% { rotate: 0deg; } 20% { rotate: -14deg; } 45% { rotate: 11deg; } 70% { rotate: -5deg; } }
+:where(html[data-temporada="pascua"]) ::selection { background: rgb(196 181 253 / .42); }

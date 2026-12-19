@@ -2,12 +2,15 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { azar, quieto, useBarra } from "../comun";
+import { mesDia } from "../calendario";
+import { azar, quieto, useBarra, useUnaVez } from "../comun";
 import "./fiestas-patrias.css";
 
 /**
- * Fiestas Patrias: banderines tricolores colgando de la barra, que flamean con el viento, y un volantín que cruza el
- * cielo de vez en cuando, detrás del contenido. Tocar un banderín manda una ráfaga que recorre la fila desde ahí.
+ * Fiestas Patrias: banderines tricolores colgando de la barra, que flamean con el viento, un volantín lejano que se mece
+ * todo el rato y otro que cruza el cielo de vez en cuando, detrás del contenido. El 18 y el 19, una comisión: un volantín
+ * le corta el hilo a otro, una vez por visita (como en los Doodles chilenos de Google, con volantines en el cielo).
+ * Tocar un banderín manda una ráfaga que recorre la fila desde ahí.
  * Con movimiento reducido los banderines quedan quietos y el volantín no sale.
  */
 
@@ -18,7 +21,9 @@ export default function FiestasPatrias() {
     const [mover] = useState(() => !quieto());
     return (
         <>
+            <VolantinLejano />
             {mover && <Volantin />}
+            {mover && <Comision />}
             {barra && createPortal(<Banderines barra={barra} />, barra)}
         </>
     );
@@ -75,6 +80,49 @@ function Volantin() {
                 <path d="M20 2 38 22H2Z" fill="#fff" />
                 <path d="M20 2v44M2 22h36" className="varillas" />
             </svg>
+        </div>
+    );
+}
+
+/** Un volantín: el rombo de papel en dos colores, con su cola. */
+function Rombo({ a, b, cola }: { a: string; b: string; cola: string }) {
+    return (
+        <>
+            <path className="cola" d="M20 46c-5 8 5 14 0 22s5 14 0 22" style={{ stroke: cola }} />
+            <path d="M20 2 38 22 20 46 2 22Z" fill={a} />
+            <path d="M20 2 38 22H2Z" fill={b} />
+            <path d="M20 2v44M2 22h36" className="varillas" />
+        </>
+    );
+}
+
+/** Uno lejano, chico y tenue, que se mece arriba a la derecha todo el rato (con movimiento reducido, quieto). */
+function VolantinLejano() {
+    return (
+        <div className="volantin-lejano">
+            <svg viewBox="0 0 40 92" aria-hidden="true">
+                <path className="hilo" d="M20 24C10 70-10 120-60 200" />
+                <Rombo a="#0039a6" b="#f8fafc" cola="#d52b1e" />
+            </svg>
+        </div>
+    );
+}
+
+/** El 18 y el 19 de septiembre de Chile, una vez por visita: dos volantines se cruzan y uno se va cortado. */
+function Comision() {
+    const [md] = useState(() => mesDia());
+    const viva = useUnaVez("comision", 9_000, 11_500, md[0] === 9 && (md[1] === 18 || md[1] === 19));
+    if (!viva) return null;
+    return (
+        <div className="comision" aria-hidden="true">
+            <div className="ganador">
+                <svg viewBox="0 0 40 92"><path className="hilo" d="M20 24C2 80-30 140-90 260" /><Rombo a="#d52b1e" b="#f8fafc" cola="#f8fafc" /></svg>
+            </div>
+            <div className="perdedor">
+                <div className="vuelo">
+                    <svg viewBox="0 0 40 92"><path className="hilo" d="M20 24C38 80 70 140 130 260" /><Rombo a="#f8fafc" b="#0039a6" cola="#fbbf24" /></svg>
+                </div>
+            </div>
         </div>
     );
 }
