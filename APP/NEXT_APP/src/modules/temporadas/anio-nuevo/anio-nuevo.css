@@ -26,7 +26,7 @@ button.cuenta:hover, button.cuenta:focus-visible { border-color: #fcd34d; }
 .adornos .chispas { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; --chispa: #fcd34d; }
 :root[data-tema="claro"] .chispas { --chispa: #d97706; }
 .chispas i { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); border-radius: 50%; opacity: var(--o);
-  background: radial-gradient(closest-side, var(--chispa) 0 40%, transparent); translate: var(--x) 104vh;
+  background: radial-gradient(closest-side, var(--chispa) 0 40%, transparent); translate: var(--x) calc(104vh / var(--z, 1));
   animation: chispa-sube var(--d) linear var(--r) infinite, chispa-titila 1.6s ease-in-out calc(var(--g) * -1.6s) infinite alternate; }
 .chispas i[data-plano="cerca"] { box-shadow: 0 0 6px var(--chispa); }
 @keyframes chispa-sube { to { translate: calc(var(--x) + var(--w)) -6vh; } }

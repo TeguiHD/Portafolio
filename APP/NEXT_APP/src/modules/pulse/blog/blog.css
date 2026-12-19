@@ -120,7 +120,7 @@
   width: min(680px, 100%);
   /* El alto descuenta el hueco de la barra y el margen de abajo: así el panel nunca
      sobresale de la pantalla, ni en un portátil bajo ni en un móvil pequeño. */
-  max-height: min(calc(100dvh - 128px), 860px); overflow-y: auto; overscroll-behavior: contain;
+  max-height: min(calc(calc(100dvh / var(--z, 1)) - 128px), 860px); overflow-y: auto; overscroll-behavior: contain;
   border-radius: 20px; border: 1px solid var(--p-linea2); background: var(--p-panel);
   padding: 16px; box-shadow: 0 40px 90px -40px #000;
   animation: mrc-subir 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;

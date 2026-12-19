@@ -87,7 +87,7 @@ body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !i
     .qr-workbench { grid-template-columns: minmax(0, 1fr) minmax(280px, .65fr); column-gap: 24px; }
     .qr-editor { grid-column: 1; grid-row: 1; }
     .qr-preview { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; align-items: stretch; gap: 20px; top: 88px; padding: 20px; }
-    .qr-preview-image { width: min(100%, 280px, 40svh); margin-inline: auto; }
+    .qr-preview-image { width: min(100%, 280px, calc(40svh / var(--z, 1))); margin-inline: auto; }
     .qr-preview-actions .studio-button { padding: 10px; }
     .qr-editor :is(input, textarea, select, button, summary) { scroll-margin-top: 100px; }
 }
@@ -108,8 +108,8 @@ body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !i
 .th-icono svg { width: 26px; height: 26px; }
 /* Alturas de línea en píxeles enteros (round): con 28 × 1,02 = 28,56 px todo lo de abajo quedaba en medio píxel y Chrome
    recortaba una fracción de la vista previa del QR (overflow hidden). Sin round(), queda el valor de siempre. */
-.th h1 { margin: 0; font-size: clamp(26px, 4vw, 32px); font-weight: 720; letter-spacing: -.03em; line-height: 1.02; line-height: round(up, 1.02em, 1px); color: var(--txt); }
-.th p { margin: 8px 0 0; max-width: 60ch; text-wrap: pretty; color: var(--mut); font-size: clamp(15px, 1.4vw, 17.5px); line-height: 1.5; line-height: round(1.5em, 1px); }
+.th h1 { margin: 0; font-size: clamp(26px, calc(4vw / var(--z, 1)), 32px); font-weight: 720; letter-spacing: -.03em; line-height: 1.02; line-height: round(up, 1.02em, 1px); color: var(--txt); }
+.th p { margin: 8px 0 0; max-width: 60ch; text-wrap: pretty; color: var(--mut); font-size: clamp(15px, calc(1.4vw / var(--z, 1)), 17.5px); line-height: 1.5; line-height: round(1.5em, 1px); }
 /* Dónde se procesa: la promesa concreta junto a la herramienta (lo hacen los sitios grandes), sin caja de aviso. */
 .th p.th-donde { margin-top: 4px; font-size: 13.5px; line-height: 20px; color: color-mix(in srgb, var(--mut) 85%, var(--acento)); }
 /* En el celular el ícono queda al lado, más chico. */

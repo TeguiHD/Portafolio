@@ -65,7 +65,7 @@
 .nieve i[data-plano="cerca"] { background: radial-gradient(closest-side, #fff 0 22%, #fff0); }
 :root[data-tema="claro"] .nieve i { background: radial-gradient(closest-side, #7c8ba1 0 45%, #7c8ba100); }
 :root[data-tema="claro"] .nieve i[data-plano="cerca"] { background: radial-gradient(closest-side, #7c8ba1 0 22%, #7c8ba100); }
-@keyframes nevar { to { translate: calc(var(--x) + var(--w)) 104vh; } }
+@keyframes nevar { to { translate: calc(var(--x) + var(--w)) calc(104vh / var(--z, 1)); } }
 
 @media (prefers-reduced-motion: reduce) {
   .guirnalda { animation: none; }
@@ -73,7 +73,7 @@
 }
 
 /* --- El regalo del día: un popover bajo la barra, centrado --- */
-.regalo-pop { position: fixed; inset: 86px auto auto 50%; translate: -50% 0; margin: 0; width: min(340px, calc(100vw - 32px)); padding: 18px 20px 20px;
+.regalo-pop { position: fixed; inset: 86px auto auto 50%; translate: -50% 0; margin: 0; width: min(340px, calc(calc(100vw / var(--z, 1)) - 32px)); padding: 18px 20px 20px;
   border: 1px solid var(--linea-2); border-radius: 16px; background: var(--sup); color: var(--txt); box-shadow: 0 24px 60px rgb(0 0 0 / .45);
   opacity: 0; transition: opacity .25s, display .25s, overlay .25s; transition-behavior: allow-discrete; }
 .regalo-pop:popover-open { opacity: 1;
@@ -95,14 +95,14 @@
 /* --- El trineo: cruza detrás del contenido, de derecha a izquierda, con una estela dorada --- */
 .adornos .trineo { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; --trineo: #cdd6e4; }
 :root[data-tema="claro"] .trineo { --trineo: #334155; }
-.trineo .vuela { position: absolute; left: 0; top: 0; width: clamp(96px, 11vw, 150px); translate: 104vw 26vh; animation: trineo-vuela 12s cubic-bezier(.4, .1, .6, .9) both; }
+.trineo .vuela { position: absolute; left: 0; top: 0; width: clamp(96px, calc(11vw / var(--z, 1)), 150px); translate: calc(104vw / var(--z, 1)) calc(26vh / var(--z, 1)); animation: trineo-vuela 12s cubic-bezier(.4, .1, .6, .9) both; }
 .trineo svg { display: block; width: 100%; overflow: visible; animation: galope .45s ease-in-out infinite alternate; }
 .trineo .silueta { fill: var(--trineo); opacity: .6; }
 .trineo .astas, .trineo .riendas, .trineo .patin { fill: none; stroke: var(--trineo); stroke-width: 1.1; stroke-linecap: round; }
 .trineo .riendas { stroke-width: .6; }
 .trineo .estela circle { fill: #fcd34d; animation: estela .8s ease-in-out infinite alternate; }
 .trineo .estela circle:nth-child(2n) { animation-delay: -.4s; }
-@keyframes trineo-vuela { 0% { translate: 104vw 26vh; } 50% { translate: 42vw 11vh; } 100% { translate: -24vw 17vh; } }
+@keyframes trineo-vuela { 0% { translate: calc(104vw / var(--z, 1)) calc(26vh / var(--z, 1)); } 50% { translate: calc(42vw / var(--z, 1)) calc(11vh / var(--z, 1)); } 100% { translate: -24vw calc(17vh / var(--z, 1)); } }
 @keyframes galope { to { translate: 0 -3px; } }
 @keyframes estela { from { opacity: .2; } to { opacity: .9; } }
 

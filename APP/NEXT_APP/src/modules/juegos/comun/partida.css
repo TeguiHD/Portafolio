@@ -2,7 +2,7 @@
    va a la derecha en contenedores anchos y debajo en los angostos (container queries: igual en la página y en una ventana
    del modo escritorio). Colores por las variables del sitio. */
 /* --relleno: lo que el cuerpo quita a lo ancho (en una ventana, 16 px por lado), para que el tablero nunca desborde. */
-.pt { container: partida / inline-size; --lado-max: 100svh - 300px; --relleno: 0px; --bot: #f4a261; scroll-margin-top: 80px; }
+.pt { container: partida / inline-size; --lado-max: calc(100svh / var(--z, 1)) - 300px; --relleno: 0px; --bot: #f4a261; scroll-margin-top: 80px; }
 /* Quien juega va en el acento del sitio; el bot, en un tono cálido con contraste suficiente en ambos temas. */
 :root[data-tema="claro"] .pt { --bot: #c2410c; }
 /* En una ventana del escritorio manda el alto de la ventana, no el de la pantalla; si no cabe, la ventana se desplaza. */
@@ -50,7 +50,7 @@
 
 /* Fin de partida (y otros diálogos del juego, .pt-dialogo): nativo y modal. El margen automático lo centra (el reinicio
    global del sitio lo quita). */
-.pt-fin, .pt-dialogo { margin: auto; width: min(92vw, 420px); padding: 28px 28px 24px; border-radius: 20px; border: 1px solid var(--linea-2); background: var(--sup); color: var(--txt); box-shadow: 0 40px 120px -40px #000; }
+.pt-fin, .pt-dialogo { margin: auto; width: min(calc(92vw / var(--z, 1)), 420px); padding: 28px 28px 24px; border-radius: 20px; border: 1px solid var(--linea-2); background: var(--sup); color: var(--txt); box-shadow: 0 40px 120px -40px #000; }
 .pt-fin:modal, .pt-dialogo:modal { overscroll-behavior: contain; }
 .pt-fin::backdrop, .pt-dialogo::backdrop { background: color-mix(in srgb, #000 45%, transparent); overflow: hidden; overscroll-behavior: contain; }
 .pt-fin h1, .pt-dialogo h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }

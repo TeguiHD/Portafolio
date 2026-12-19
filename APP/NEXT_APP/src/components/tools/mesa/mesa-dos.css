@@ -44,7 +44,7 @@
 @media (max-width: 640px) { .md-texto { min-height: 10lh; } }
 .md-texto:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 .md-texto[readonly] { background: transparent; }
-.md-codigo { margin: 0; max-height: 60vh; overflow: auto; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 10px;
+.md-codigo { margin: 0; max-height: calc(60vh / var(--z, 1)); overflow: auto; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 10px;
   font: 14.5px/1.6 var(--mono, ui-monospace, "JetBrains Mono", monospace); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--txt); }
 /* Resaltado del JSON: colores con contraste ≥ 4,5 sobre el fondo de cada tema (los de antes no llegaban). */
 .jt-key { color: #f9a8d4; } .jt-string { color: #6ee7b7; } .jt-number { color: #fcd34d; } .jt-boolean { color: #a5b4fc; } .jt-null { color: #fca5a5; }
@@ -67,7 +67,7 @@
 .md-cifra { display: grid; gap: 2px; }
 .md-cifra p { margin: 0; }
 .md-cifra .md-rotulo { font-size: 16px; color: var(--mut); }
-.md-cifra .md-grande { font-size: clamp(40px, 7vw, 56px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--txt); overflow-wrap: anywhere; }
+.md-cifra .md-grande { font-size: clamp(40px, calc(7vw / var(--z, 1)), 56px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--txt); overflow-wrap: anywhere; }
 .md-cifra .md-ayuda { font-size: 14px; color: var(--mut); }
 
 .md-barra { display: grid; gap: 10px; margin: 0; }

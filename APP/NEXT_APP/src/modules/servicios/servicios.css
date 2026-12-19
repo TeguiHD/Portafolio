@@ -6,26 +6,26 @@
 
 .sv { --an-medio: #fbbf24; --an-bajo: #f87171; }
 :root[data-tema="claro"] .viva:not(.solo-oscuro) .sv { --an-medio: #b45309; --an-bajo: #dc2626; }
-.sv h2 { margin: 0; font-size: clamp(32px, 4.4vw, 58px); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+.sv h2 { margin: 0; font-size: clamp(32px, calc(4.4vw / var(--z, 1)), 58px); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
 .sv h3 { margin: 0; letter-spacing: -.025em; }
 .sv .sv-bloque { padding-block: 80px; }
 
 /* --- Cabecera: la pregunta como se la hacen a un buscador, la respuesta primero, y la materia dibujando al lado --- */
 #inicio.sv-cab { padding-block: 22px 64px; min-height: auto; }
 .sv-cab-rejilla { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); align-items: center; gap: 24px 40px; }
-.sv-escena { position: relative; height: min(50vh, 430px); }
+.sv-escena { position: relative; height: min(calc(50vh / var(--z, 1)), 430px); }
 .sv-escena::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: -2%; height: 40px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--acento) 30%, transparent), transparent); filter: blur(14px); }
 .sv-consulta { display: inline-flex; align-items: center; gap: 10px; max-width: 100%; margin: 0 0 28px; padding: 11px 20px 11px 15px; border-radius: 999px;
-  border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 72%, transparent); color: var(--txt); font-size: clamp(15px, 1.35vw, 17px); line-height: 1.35; }
+  border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 72%, transparent); color: var(--txt); font-size: clamp(15px, calc(1.35vw / var(--z, 1)), 17px); line-height: 1.35; }
 .sv-consulta svg { flex: none; color: var(--acento); }
 .sv-consulta span { min-width: 0; }
 /* El cursor que parpadea al final: la pregunta está «escrita», esperando respuesta. */
 .sv-consulta span::after { content: ""; display: inline-block; width: 2px; height: 1.05em; margin-left: 4px; vertical-align: -.16em; border-radius: 1px; background: var(--acento); animation: sv-cursor 1.1s steps(1) infinite; }
 @keyframes sv-cursor { 50% { opacity: 0; } }
-.sv-cab h1 { margin: 0; font-size: clamp(42px, 6.4vw, 94px); font-weight: 800; letter-spacing: -.055em; line-height: .95; max-width: 13ch; text-wrap: balance; }
-.sv-respuesta { margin: 28px 0 0; max-width: 60ch; color: var(--txt); font-size: clamp(17px, 1.55vw, 20px); line-height: 1.6; }
+.sv-cab h1 { margin: 0; font-size: clamp(42px, calc(6.4vw / var(--z, 1)), 94px); font-weight: 800; letter-spacing: -.055em; line-height: .95; max-width: 13ch; text-wrap: balance; }
+.sv-respuesta { margin: 28px 0 0; max-width: 60ch; color: var(--txt); font-size: clamp(17px, calc(1.55vw / var(--z, 1)), 20px); line-height: 1.6; }
 .sv-acciones { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0; }
-.sv-cab-indice h1 { max-width: none; font-size: clamp(40px, 16vw, 150px); letter-spacing: -.065em; line-height: .9; }
+.sv-cab-indice h1 { max-width: none; font-size: clamp(40px, calc(16vw / var(--z, 1)), 150px); letter-spacing: -.065em; line-height: .9; }
 .sv-cab-indice h1 i { color: var(--acento); font-style: normal; }
 .sv-cab-indice .sv-respuesta { max-width: 46ch; }
 #inicio.sv-cab-indice { padding-bottom: 8px; }
@@ -35,15 +35,15 @@
 .sv-dos { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px 64px; align-items: start; }
 .sv-dos > h2 { position: sticky; top: 112px; }
 .sv-incluye { list-style: none; margin: 0; padding: 0; }
-.sv-incluye li { padding: 20px 0; border-bottom: 1px solid var(--linea); font-size: clamp(19px, 1.8vw, 23px); font-weight: 600; letter-spacing: -.018em; line-height: 1.38; text-wrap: pretty; }
+.sv-incluye li { padding: 20px 0; border-bottom: 1px solid var(--linea); font-size: clamp(19px, calc(1.8vw / var(--z, 1)), 23px); font-weight: 600; letter-spacing: -.018em; line-height: 1.38; text-wrap: pretty; }
 .sv-incluye li:first-child { padding-top: 4px; }
 
 /* --- ¿Te conviene?: el sí lleno, el no apenas trazado --- */
 .sv-balanza { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 18px; margin-top: 34px; }
-.sv-si, .sv-no { padding: clamp(22px, 3vw, 38px); border-radius: 26px; }
+.sv-si, .sv-no { padding: clamp(22px, calc(3vw / var(--z, 1)), 38px); border-radius: 26px; }
 .sv-si { background: color-mix(in srgb, var(--acento) 8%, var(--sup)); border: 1px solid color-mix(in srgb, var(--acento) 28%, var(--linea)); }
 .sv-no { border: 1px dashed var(--linea-2); }
-.sv-si h3, .sv-no h3 { margin-bottom: 18px; font-size: clamp(21px, 2vw, 26px); }
+.sv-si h3, .sv-no h3 { margin-bottom: 18px; font-size: clamp(21px, calc(2vw / var(--z, 1)), 26px); }
 .sv-si ul { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .sv-si li { position: relative; padding-left: 34px; font-size: 17px; line-height: 1.55; }
 .sv-si li::before { content: ""; position: absolute; left: 0; top: .2em; width: 20px; height: 20px; background: var(--acento);
@@ -52,11 +52,11 @@
 
 /* --- Cómo trabajo: es una secuencia, así que va numerada; la línea entre pasos se traza al bajar --- */
 .sv-pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 36px; margin: 40px 0 0; padding: 0; list-style: none; }
-.sv-paso-n { display: flex; align-items: center; gap: 18px; font: 800 clamp(58px, 7vw, 100px)/1 var(--font-inter, Inter), sans-serif; letter-spacing: -.06em; color: transparent;
+.sv-paso-n { display: flex; align-items: center; gap: 18px; font: 800 clamp(58px, calc(7vw / var(--z, 1)), 100px)/1 var(--font-inter, Inter), sans-serif; letter-spacing: -.06em; color: transparent;
   -webkit-text-stroke: 1.4px color-mix(in srgb, var(--acento) 78%, transparent); }
 .sv-paso-n::after { content: ""; flex: 1; height: 1.5px; border-radius: 2px; background: linear-gradient(90deg, var(--acento), color-mix(in srgb, var(--acento) 0%, transparent)); transform-origin: left; }
 .sv-pasos li:last-child .sv-paso-n::after { opacity: .35; }
-.sv-pasos h3 { margin-top: 18px; font-size: clamp(20px, 1.9vw, 24px); }
+.sv-pasos h3 { margin-top: 18px; font-size: clamp(20px, calc(1.9vw / var(--z, 1)), 24px); }
 .sv-pasos p { margin: 10px 0 0; max-width: 40ch; color: var(--mut); font-size: 16.5px; line-height: 1.6; }
 @supports ((animation-timeline: view()) and (animation-range: entry)) { @media (prefers-reduced-motion: no-preference) {
   .sv-paso-n::after { animation: sv-traza linear both; animation-timeline: view(); animation-range: entry 30% cover 50%; }
@@ -66,11 +66,11 @@
 /* --- Caso real: el texto a un lado, las notas en anillos al otro --- */
 .sv-caso-cuerpo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px 56px; margin-top: 36px; align-items: start; }
 .sv-caso-cuerpo:not(:has(.sv-cifras)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sv-caso-texto h3 { font-size: clamp(28px, 3.2vw, 44px); letter-spacing: -.04em; }
+.sv-caso-texto h3 { font-size: clamp(28px, calc(3.2vw / var(--z, 1)), 44px); letter-spacing: -.04em; }
 .sv-caso-texto p { margin: 14px 0 22px; max-width: 60ch; color: var(--mut); font-size: 17px; line-height: 1.65; }
-.sv-otro-caso { padding-left: clamp(0px, 3vw, 40px); border-left: 1px solid var(--linea); }
+.sv-otro-caso { padding-left: clamp(0px, calc(3vw / var(--z, 1)), 40px); border-left: 1px solid var(--linea); }
 .sv-cifras { min-width: 0; }
-.sv-marcador { padding: clamp(18px, 3vw, 34px); border-radius: 28px; border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 74%, transparent); }
+.sv-marcador { padding: clamp(18px, calc(3vw / var(--z, 1)), 34px); border-radius: 28px; border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 74%, transparent); }
 .sv-dispositivo { display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px; border: 1px solid var(--linea-2); }
 .sv-dispositivo button { min-width: min-content; padding: 8px 16px; border-radius: 999px; color: var(--mut); font-weight: 600; font-size: 14.5px; transition: background .25s, color .25s; }
 .sv-dispositivo button:hover { color: var(--txt); }
@@ -107,17 +107,17 @@
 /* Se llenan al entrar en pantalla (solo con JavaScript: sin él, quedan llenos desde el principio). */
 @media (scripting: enabled) { .viva-portada [data-vista]:not(.visto) .an-progreso { --valor: 0 !important; } }
 @media (forced-colors: active) { .an-progreso { forced-color-adjust: none; --relleno: CanvasText; --pista: Canvas; } }
-.an-numero { position: absolute; font: 800 clamp(26px, 3.2vw, 44px)/1 var(--font-inter, Inter), sans-serif; letter-spacing: -.05em; color: var(--txt); font-variant-numeric: tabular-nums; }
+.an-numero { position: absolute; font: 800 clamp(26px, calc(3.2vw / var(--z, 1)), 44px)/1 var(--font-inter, Inter), sans-serif; letter-spacing: -.05em; color: var(--txt); font-variant-numeric: tabular-nums; }
 .an-sin { color: var(--mut); font-size: 13px; }
 .an-nombre { color: var(--mut); font-size: 14px; font-weight: 500; line-height: 1.3; }
 .an-chico .an-anillo { max-width: 96px; }
 .an-chico .an-progreso { --grosor: 7px; }
-.an-chico .an-numero { font-size: clamp(22px, 2.4vw, 30px); }
+.an-chico .an-numero { font-size: clamp(22px, calc(2.4vw / var(--z, 1)), 30px); }
 
 /* --- Preguntas frecuentes: el marcador va junto a la pregunta y el contenido se despliega a su alto natural --- */
 .sv-faq { border-top: 1px solid var(--linea); }
 .sv-faq details { border-bottom: 1px solid var(--linea); }
-.sv-faq summary { display: flex; align-items: baseline; gap: 14px; padding: 20px 4px; cursor: pointer; list-style: none; font-size: clamp(17px, 1.6vw, 20px); font-weight: 600; letter-spacing: -.012em; line-height: 1.4; }
+.sv-faq summary { display: flex; align-items: baseline; gap: 14px; padding: 20px 4px; cursor: pointer; list-style: none; font-size: clamp(17px, calc(1.6vw / var(--z, 1)), 20px); font-weight: 600; letter-spacing: -.012em; line-height: 1.4; }
 .sv-faq summary::-webkit-details-marker { display: none; }
 .sv-faq summary::before { content: ""; flex: none; width: 14px; height: 14px; translate: 0 1px; background: var(--acento);
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M12 4v16M4 12h16'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -138,8 +138,8 @@
 .sv-filas { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
 .sv-filas li { border-bottom: 1px solid var(--linea); }
 .sv-filas a { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 20px; align-items: center; padding: 28px 6px; color: var(--txt); text-decoration: none; }
-.sv-fila-nombre { grid-column: 1; font-size: clamp(26px, 3.4vw, 46px); font-weight: 800; letter-spacing: -.045em; line-height: 1.05; transition: color .3s; }
-.sv-fila-pregunta { grid-column: 1; color: var(--mut); font-size: clamp(15.5px, 1.4vw, 18px); }
+.sv-fila-nombre { grid-column: 1; font-size: clamp(26px, calc(3.4vw / var(--z, 1)), 46px); font-weight: 800; letter-spacing: -.045em; line-height: 1.05; transition: color .3s; }
+.sv-fila-pregunta { grid-column: 1; color: var(--mut); font-size: clamp(15.5px, calc(1.4vw / var(--z, 1)), 18px); }
 .sv-fila-ir { grid-column: 2; grid-row: 1 / span 2; color: var(--mut); transition: translate .3s var(--curva), color .3s; }
 .sv-filas li[data-activa] .sv-fila-nombre, .sv-filas a:hover .sv-fila-nombre { color: var(--acento); }
 .sv-filas li[data-activa] .sv-fila-ir, .sv-filas a:hover .sv-fila-ir { color: var(--acento); translate: 4px -4px; }
@@ -148,12 +148,12 @@
 
 /* --- Conversemos: todo centrado --- */
 .sv-contacto { text-align: center; }
-.sv-contacto h2 { font-size: clamp(32px, 11.5vw, 96px); letter-spacing: -.06em; }
+.sv-contacto h2 { font-size: clamp(32px, calc(11.5vw / var(--z, 1)), 96px); letter-spacing: -.06em; }
 
 @media (max-width: 900px) {
   .sv-cab-rejilla, .sv-indice { grid-template-columns: minmax(0, 1fr); }
-  .sv-cab-rejilla .sv-escena { height: min(28svh, 210px); margin-top: 12px; }
-  .sv-indice .sv-escena { position: static; order: -1; height: min(26svh, 200px); }
+  .sv-cab-rejilla .sv-escena { height: min(calc(28svh / var(--z, 1)), 210px); margin-top: 12px; }
+  .sv-indice .sv-escena { position: static; order: -1; height: min(calc(26svh / var(--z, 1)), 200px); }
   .sv-dos, .sv-caso-cuerpo, .sv-caso-cuerpo:not(:has(.sv-cifras)) { grid-template-columns: minmax(0, 1fr); }
   .sv-dos > h2 { position: static; }
   .sv-balanza { grid-template-columns: minmax(0, 1fr); }

@@ -4,7 +4,7 @@
 .adornos .corazones { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
   --c0: #fb7185; --c1: #f472b6; --c2: #fda4af; }
 :root[data-tema="claro"] .corazones { --c0: #e11d48; --c1: #db2777; --c2: #f43f5e; }
-.corazones i { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); opacity: 0; translate: var(--x) 104vh;
+.corazones i { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); opacity: 0; translate: var(--x) calc(104vh / var(--z, 1));
   animation: corazon-sube var(--d) cubic-bezier(.3, .1, .4, 1) var(--r) both; }
 /* El corazón se mece en su propio elemento: así el vaivén y la subida no pelean por la misma propiedad. */
 .corazones i::before { content: ""; position: absolute; inset: 0; background: var(--c0);
@@ -16,7 +16,7 @@
 @keyframes corazon-sube {
   12% { opacity: var(--o); }
   70% { opacity: var(--o); }
-  to { opacity: 0; translate: calc(var(--x) + var(--w)) 38vh; }
+  to { opacity: 0; translate: calc(var(--x) + var(--w)) calc(38vh / var(--z, 1)); }
 }
 @keyframes corazon-mece { from { translate: -6px 0; rotate: -9deg; } to { translate: 6px 0; rotate: 9deg; } }
 

@@ -32,7 +32,7 @@
   animation: hoja-gira calc(var(--d) / 4) ease-in-out calc(var(--g) * -4s) infinite alternate; }
 .hojas i[data-c="1"]::before { background: var(--h1); }
 .hojas i[data-c="2"]::before { background: var(--h2); }
-@keyframes hoja-cae { to { translate: calc(var(--x) + var(--w)) 104vh; } }
+@keyframes hoja-cae { to { translate: calc(var(--x) + var(--w)) calc(104vh / var(--z, 1)); } }
 @keyframes hoja-gira { from { rotate: -50deg; translate: -10px 0; } to { rotate: 60deg; translate: 10px 0; } }
 
 /* --- El conejo del horizonte del pie: asoma detrás de la loma cada rato; tocado, se esconde --- */

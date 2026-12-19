@@ -4,31 +4,31 @@
 /* .viva-portada section es flex con 104 px de relleno: aquí se apila y va pegada a las migas, como .sm-cab. */
 #inicio.jg-cab { display: block; min-height: auto; padding-block: 16px 56px; }
 .jg-cab-fila { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 48px; }
-.jg h1 { margin: 0; font-size: clamp(52px, 8.4vw, 116px); font-weight: 800; letter-spacing: -.06em; line-height: .92; }
+.jg h1 { margin: 0; font-size: clamp(52px, calc(8.4vw / var(--z, 1)), 116px); font-weight: 800; letter-spacing: -.06em; line-height: .92; }
 .jg h1 i { color: var(--acento); font-style: normal; }
 /* En la página de un juego, el juego es lo principal: un nombre más chico deja el tablero entero a la vista. */
-.jg-juego h1 { font-size: clamp(44px, 6vw, 84px); }
-.jg-lead { margin: 0 0 6px; max-width: 34ch; font-size: clamp(19px, 1.9vw, 25px); line-height: 1.3; letter-spacing: -.015em; color: var(--txt); text-wrap: pretty; }
+.jg-juego h1 { font-size: clamp(44px, calc(6vw / var(--z, 1)), 84px); }
+.jg-lead { margin: 0 0 6px; max-width: 34ch; font-size: clamp(19px, calc(1.9vw / var(--z, 1)), 25px); line-height: 1.3; letter-spacing: -.015em; color: var(--txt); text-wrap: pretty; }
 
 /* El juego. Va fuera de .ancho: su caja usa el ancho de la ventana menos un margen de 16 a 24 px a cada lado (como
    hijo directo de la sección, sin 100vw, que sumaría la barra de desplazamiento). */
-.jg-escena { margin: clamp(24px, 3.4vw, 40px) clamp(16px, 2vw, 24px) 0; }
+.jg-escena { margin: clamp(24px, calc(3.4vw / var(--z, 1)), 40px) clamp(16px, calc(2vw / var(--z, 1)), 24px) 0; }
 .jg-escena > .jg-nota { margin-inline: auto; text-align: center; text-wrap: balance; }
 
 /* Fachada de un juego de otro origen: la captura con «Jugar» encima, a la medida del alto disponible. Al jugar, la caja
    pasa a todo el ancho y al alto de la ventana bajo la barra (la página baja hasta dejarla entera a la vista). */
 .jg-fachada {
-    position: relative; margin-inline: auto; aspect-ratio: var(--r); width: min(100%, max(300px, (100svh - 290px) * var(--r)));
+    position: relative; margin-inline: auto; aspect-ratio: var(--r); width: min(100%, max(300px, (calc(100svh / var(--z, 1)) - 290px) * var(--r)));
     border-radius: 18px; overflow: hidden; background: #000; border: 1px solid var(--linea-2);
     box-shadow: 0 30px 80px -40px #000c; scroll-margin-top: 80px;
 }
 /* El alto deja ver la nota de abajo (y su enlace para abrirlo aparte) sin bajar. */
-.jg-fachada[data-jugando] { width: 100%; aspect-ratio: auto; height: max(320px, 100svh - 140px); border: 0; border-radius: 14px; }
+.jg-fachada[data-jugando] { width: 100%; aspect-ratio: auto; height: max(320px, calc(100svh / var(--z, 1)) - 140px); border: 0; border-radius: 14px; }
 .jg-fachada img, .jg-fachada iframe { display: block; width: 100%; height: 100%; border: 0; }
 .jg-fachada img { object-fit: cover; }
 /* «Jugar» al centro de la captura: con la cabecera alta, el borde de abajo de la caja puede quedar bajo el pliegue. */
 .jg-jugar {
-    position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(16px, 3vw, 28px);
+    position: absolute; inset: 0; display: grid; place-items: center; padding: clamp(16px, calc(3vw / var(--z, 1)), 28px);
     background: radial-gradient(closest-side, #000000b3, #00000059 60%, transparent);
 }
 .jg-jugar .boton { font-size: 17px; padding: 15px 24px; }
@@ -39,15 +39,15 @@
 
 /* Texto corrido: líneas cortas. */
 .jg-texto > p, .jg-texto > ul { max-width: 68ch; }
-.jg-texto > p { margin: 22px 0 0; color: var(--mut); font-size: clamp(17px, 1.35vw, 19px); line-height: 1.65; text-wrap: pretty; }
+.jg-texto > p { margin: 22px 0 0; color: var(--mut); font-size: clamp(17px, calc(1.35vw / var(--z, 1)), 19px); line-height: 1.65; text-wrap: pretty; }
 .jg-texto > h2 + p { color: var(--txt); }
 .jg-texto > p.jg-aparte { font-size: 15.5px; }
 
-.jg-puntos { margin: 22px 0 0; padding-left: 1.2em; list-style: disc; display: grid; gap: 10px; font-size: clamp(16.5px, 1.3vw, 18px); line-height: 1.55; }
+.jg-puntos { margin: 22px 0 0; padding-left: 1.2em; list-style: disc; display: grid; gap: 10px; font-size: clamp(16.5px, calc(1.3vw / var(--z, 1)), 18px); line-height: 1.55; }
 .jg-puntos li::marker { color: var(--acento); }
 
 /* Controles: una columna por forma de jugar. Cada fila, la acción en negrita y después cómo. */
-.jg-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px clamp(24px, 4vw, 48px); margin-top: 26px; }
+.jg-controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 28px clamp(24px, calc(4vw / var(--z, 1)), 48px); margin-top: 26px; }
 .jg-controles h3 { margin: 0 0 6px; font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
 .jg-controles ul { list-style: none; margin: 0; padding: 0; }
 .jg-controles li { padding: 11px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: 16.5px; line-height: 1.5; }
@@ -56,14 +56,14 @@
 .jg-otro { display: flex; flex-wrap: wrap; gap: 14px 36px; margin: 26px 0 0; }
 
 /* /juegos: una tarjeta por juego, con su captura. */
-.jg-lista { list-style: none; padding: 0; margin-block: clamp(28px, 4vw, 48px) 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px; }
+.jg-lista { list-style: none; padding: 0; margin-block: clamp(28px, calc(4vw / var(--z, 1)), 48px) 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 24px; }
 .jg-tarjeta {
     display: flex; flex-direction: column; height: 100%; border-radius: 18px; overflow: hidden; color: var(--txt); text-decoration: none;
     border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 70%, transparent); transition: border-color .25s;
 }
 .jg-tarjeta img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #000; }
 .jg-tarjeta-texto { display: grid; gap: 6px; padding: 20px 22px 24px; color: var(--mut); font-size: 16.5px; line-height: 1.5; }
-.jg-tarjeta-nombre { color: var(--txt); font-size: clamp(26px, 2.6vw, 32px); font-weight: 750; letter-spacing: -.03em; line-height: 1.1; }
+.jg-tarjeta-nombre { color: var(--txt); font-size: clamp(26px, calc(2.6vw / var(--z, 1)), 32px); font-weight: 750; letter-spacing: -.03em; line-height: 1.1; }
 .jg-tarjeta-datos { font-size: 15px; }
 .jg-tarjeta:hover { border-color: var(--acento); }
 .jg-tarjeta:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }

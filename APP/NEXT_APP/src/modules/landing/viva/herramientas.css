@@ -2,7 +2,7 @@
 /* ================= Herramientas (prefijo he-): las 29 orbitan en profundidad; la materia nombra la elegida ================= */
 #herramientas { padding-block: 110px; overflow: clip; }
 .he-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 14px 30px; }
-.he-esfera { position: relative; height: clamp(430px, 62svh, 600px); margin-top: 10px; perspective: 1100px; touch-action: pan-y; cursor: grab; user-select: none; }
+.he-esfera { position: relative; height: clamp(430px, calc(62svh / var(--z, 1)), 600px); margin-top: 10px; perspective: 1100px; touch-action: pan-y; cursor: grab; user-select: none; }
 .he-esfera:active { cursor: grabbing; }
 .he-nodo { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; display: grid; place-items: center; border-radius: 16px;
   border: 1px solid color-mix(in srgb, var(--c) 34%, var(--linea)); background: color-mix(in srgb, var(--c) 13%, var(--sup)); color: var(--c);
@@ -16,7 +16,7 @@
 .he-fuera { opacity: .1 !important; pointer-events: none; }
 #ancla-texto { position: absolute; left: 50%; top: 50%; width: min(38%, 360px); height: 110px; translate: -50% -50%; pointer-events: none; }
 .he-pie { display: grid; justify-items: center; gap: 10px; text-align: center; margin-top: 6px; min-height: 118px; }
-.he-nombre { font-size: clamp(24px, 2.8vw, 36px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
+.he-nombre { font-size: clamp(24px, calc(2.8vw / var(--z, 1)), 36px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
 .he-nombre span { display: inline-block; }
 .he-nombre.he-cambia span { animation: he-entra .5s var(--curva); }
 @keyframes he-entra { from { opacity: 0; translate: 0 14px; filter: blur(6px); } }

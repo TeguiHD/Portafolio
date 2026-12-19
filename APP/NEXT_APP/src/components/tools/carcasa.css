@@ -1,7 +1,7 @@
 /* Armazón de /herramientas (prefijo hc-): una fila con la ruta y las acciones sobre cada herramienta, y la búsqueda
    en un <dialog>. Va dentro del esqueleto del sitio (barra flotante arriba, pie con suelo abajo). */
 /* Relleno entero: con vh daba fracciones (93,5 px) y el contenedor redondeado del QR recortaba medio píxel de su lienzo. */
-.hc { padding-top: 80px; min-height: 100svh; }
+.hc { padding-top: 80px; min-height: calc(100svh / var(--z, 1)); }
 .hc-marco { position: relative; display: block; }
 /* Las acciones van sobre la línea de las migas, alineadas a su derecha (mismo ancho que el contenido de la herramienta). */
 .hc-riel { position: absolute; z-index: 5; top: 8px; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
@@ -37,7 +37,7 @@
 .hc-contenido:focus { outline: none; }
 
 /* La búsqueda: un diálogo modal, como el formulario de contacto. */
-.hc-dialogo { margin: 10vh auto auto; padding: 0; width: min(620px, 100% - 32px); max-height: min(76vh, 720px); overflow: hidden; display: flex; flex-direction: column;
+.hc-dialogo { margin: calc(10vh / var(--z, 1)) auto auto; padding: 0; width: min(620px, 100% - 32px); max-height: min(calc(76vh / var(--z, 1)), 720px); overflow: hidden; display: flex; flex-direction: column;
   border: 1px solid var(--linea-2); border-radius: 24px; color: var(--txt);
   background: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--acento) 11%, transparent), transparent 62%), var(--fondo-2);
   opacity: 0; translate: 0 18px; transition: opacity .25s, translate .35s var(--curva), overlay .35s allow-discrete, display .35s allow-discrete; }
@@ -71,7 +71,7 @@
 @media (max-width: 640px) {
   .hc-boton span, .hc-boton kbd { display: none; }
   .hc-boton { padding: 0; width: 44px; }
-  .hc-dialogo { margin: auto 0 0; width: 100%; max-width: 100%; max-height: 86svh; border-radius: 24px 24px 0 0; border-inline: 0; border-bottom: 0; translate: 0 40px; }
+  .hc-dialogo { margin: auto 0 0; width: 100%; max-width: 100%; max-height: calc(86svh / var(--z, 1)); border-radius: 24px 24px 0 0; border-inline: 0; border-bottom: 0; translate: 0 40px; }
   @starting-style { .hc-dialogo[open] { translate: 0 40px; } }
 }
 @media (prefers-reduced-motion: reduce) { .hc-dialogo, .hc-dialogo::backdrop { transition: none; } }
