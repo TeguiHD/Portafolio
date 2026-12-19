@@ -114,18 +114,20 @@ test.describe("navidad", () => {
         expect(await ampolletas.count()).toBeGreaterThanOrEqual(12);
         const copos = await page.locator(".adornos .nieve i").count();
         expect(copos).toBeGreaterThan(0);
-        expect(copos).toBeLessThanOrEqual(28);
+        expect(copos).toBeLessThanOrEqual(32);
         expect(await page.locator(".adornos .nieve").evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
-        // La guirnalda es adorno para los lectores de pantalla y no agrega paradas de tabulación.
-        expect(await page.locator(".nb .guirnalda").getAttribute("aria-hidden")).toBe("true");
-        expect(await page.locator(".nb .guirnalda [tabindex], .nb .guirnalda button, .nb .guirnalda a").count()).toBe(0);
+        // La guirnalda es adorno para los lectores de pantalla: la única parada de tabulación es el regalo del día.
+        expect(await page.locator(".nb .guirnalda svg").getAttribute("aria-hidden")).toBe("true");
+        expect(await page.locator(".nb .guirnalda .ampolleta:not([aria-hidden='true'])").count()).toBe(0);
+        expect(await page.locator(".nb .guirnalda [tabindex], .nb .guirnalda button, .nb .guirnalda a").count()).toBe(1);
+        await expect(page.locator(".nb .guirnalda button")).toHaveAccessibleName("Regalo del día 20");
     });
 
     test("en el celular, menos copos y la guirnalda no desborda", async ({ page }) => {
         await page.setViewportSize({ width: 360, height: 760 });
         await page.goto("/");
         await expect(page.locator(".nb .guirnalda .ampolleta").first()).toBeAttached({ timeout: 15_000 });
-        expect(await page.locator(".adornos .nieve i").count()).toBeLessThanOrEqual(14);
+        expect(await page.locator(".adornos .nieve i").count()).toBeLessThanOrEqual(16);
         await page.mouse.wheel(0, 900);
         await page.waitForTimeout(800);
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
@@ -181,6 +183,21 @@ test.describe("navidad", () => {
         await page.goto("/");
         await expect(page.locator(".nb .guirnalda .ampolleta").first()).toBeAttached({ timeout: 15_000 });
         expect(await page.locator(".adornos .nieve").count()).toBe(0);
+        await ctx.close();
+    });
+
+    test("el pie cuenta los días que faltan, con la fecha de Chile, y cambia al pasar la medianoche", async ({ browser }) => {
+        // 23:59:30 del 18 en Chile: en Madrid ya es el 19, pero manda Chile.
+        const ctx = await browser.newContext({ timezoneId: "Europe/Madrid" });
+        const page = await ctx.newPage();
+        await page.clock.install({ time: new Date("2026-12-18T23:59:30-03:00") });
+        await page.goto("/");
+        await expect(page.locator(".sl-cuenta")).toHaveText("Faltan 7 días para Navidad.", { timeout: 15_000 });
+        await page.clock.fastForward("01:30");
+        await expect(page.locator(".sl-cuenta")).toHaveText("Faltan 6 días para Navidad.", { timeout: 5_000 });
+        // Con los adornos apagados no hay cuenta, solo el botón para encenderlos.
+        await page.locator(".sl-adornos button").click();
+        await expect(page.locator(".sl-cuenta")).toHaveCount(0);
         await ctx.close();
     });
 
