@@ -35,6 +35,8 @@ export interface Motor {
     sacudir(fuerza: number): void;
     medir(): void;
     pausar(v: boolean): void;
+    /** Modo quieto en caliente (el visitante pausó el movimiento): la materia se asienta en un cuadro por cambio. */
+    quietud(v: boolean): void;
     destruir(): void;
 }
 
@@ -52,11 +54,12 @@ interface Caja { x: number; y: number; w: number; h: number }
 
 export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement; quieto: boolean }): Motor {
     const ctx = lienzo.getContext("2d")!;
-    const quieto = op.quieto;
+    let quieto = op.quieto;
     let W = 0, H = 0, N = 0, activas = 0, t = 0, sy = 0, vivo = true, pausado = false, cuadroId = 0;
     let syEvento = scrollY, syCuadro = syEvento, dormido = false, calma = 0;
     /** Algo cambió: vuelve a pintar en el próximo cuadro. */
-    const despertar = () => { dormido = false; calma = 0; };
+    // Dormido, el motor no pide cuadros (ni uno por vuelta): despertar vuelve a programar el bucle.
+    const despertar = () => { dormido = false; calma = 0; if (vivo && !quieto && !cuadroId) { ultimo = performance.now(); cuadroId = requestAnimationFrame(cuadro); } };
     let px = new Float32Array(0), py = new Float32Array(0), vx = new Float32Array(0), vy = new Float32Array(0);
     let rb = new Float32Array(0), r = new Float32Array(0), retraso = new Float32Array(0), sem = new Float32Array(0), tocadas = new Int32Array(0);
 
@@ -78,14 +81,16 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
         const s = getComputedStyle(document.documentElement);
         color = { base: s.getPropertyValue("--particula").trim() || color.base, acento: s.getPropertyValue("--particula-acento").trim() || color.acento };
         const f = s.getPropertyValue("--font-mono").trim(); if (f) familia = `${f}, ui-monospace, monospace`;
+        lienzo.dataset.acento = color.acento;
         manchaDe = ""; despertar();
     }
 
     function dimensionar() {
         // El lienzo mide la pantalla grande (100lvh): la barra del navegador del celular, al aparecer o esconderse, no lo cambia.
         W = lienzo.clientWidth || innerWidth; H = lienzo.clientHeight || innerHeight;
-        // En pantallas chicas, menos píxeles por cuadro: cada partícula mide 1–3 px y no se nota.
-        const dpr = Math.min(devicePixelRatio || 1, movil() ? 1.25 : 1.5);
+        // En pantallas chicas, menos píxeles por cuadro: cada partícula mide 1–3 px y no se nota. En las enormes (4K, 8K,
+        // proyectores) el lienzo no pasa de ~4,2 MP: se dibuja a menos resolución y el navegador lo agranda.
+        const dpr = Math.min(devicePixelRatio || 1, movil() ? 1.25 : 1.5, Math.sqrt(4.2e6 / Math.max(1, W * H)));
         lienzo.width = Math.floor(W * dpr); lienzo.height = Math.floor(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         // Equipos modestos (≤ 4 núcleos o ≤ 4 GB) parten con menos partículas; además, si va lento, baja sola (más abajo).
         const nav = navigator as Navigator & { deviceMemory?: number };
@@ -176,10 +181,12 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
     const lejos = Array.from({ length: 150 }, () => [Math.random(), Math.random(), 0.8 + Math.random() * 1.6]);
     const cerca = Array.from({ length: 8 }, () => [Math.random(), Math.random(), 130 + Math.random() * 190]);
     let ox = 0, oy = 0, fondoQuieto = false, mancha: HTMLCanvasElement | null = null, manchaDe = "";
-    const luces = Array.from({ length: 9 }, (_, i) => {
-        const e = document.createElement("i"), tam = 70 + Math.random() * 190;
+    // Cuatro luces difusas (eran nueve: con las de la temporada ensuciaban el fondo y competían con el contenido).
+    const LUCES = 4;
+    const luces = Array.from({ length: LUCES }, (_, i) => {
+        const e = document.createElement("i"), tam = 70 + Math.random() * 170;
         e.style.width = e.style.height = `${tam}px`; op.frente.append(e);
-        return { e, x: (i + Math.random()) / 9, y: Math.random(), tam, v: 0.45 + Math.random() * 0.7 };
+        return { e, x: (i + Math.random()) / LUCES, y: Math.random(), tam, v: 0.45 + Math.random() * 0.7 };
     });
 
     function fondo() {
@@ -313,10 +320,12 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
 
     let ultimo = 0, vistos = 0, lentos = 0;
     function cuadro(ahora: number) {
-        if (!vivo) return;
+        if (!vivo || quieto) { cuadroId = 0; return; }
+        // En pausa (diálogo abierto) o dormido sin desplazamiento: el bucle se detiene hasta que algo lo despierte.
+        if (pausado || (dormido && syEvento === syCuadro)) { cuadroId = 0; ultimo = ahora; return; }
         cuadroId = requestAnimationFrame(cuadro);
-        if (!W || !N || pausado || document.hidden) { ultimo = ahora; return; }
-        if (dormido) { if (syEvento === syCuadro) { ultimo = ahora; return; } despertar(); }
+        if (!W || !N || document.hidden) { ultimo = ahora; return; }
+        if (dormido) despertar();
         const dt = ahora - ultimo; ultimo = ahora; t = ahora;
         if (dt < 1000) { // una pausa más larga es una pestaña que volvió, no un equipo lento
             vistos++; if (dt > 24) lentos++;
@@ -328,7 +337,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
 
     /* ---- Entradas del mundo ---- */
     // El dedo no es un cursor: al deslizar, la materia no se aparta ni estalla. Solo un toque (sin deslizar) la sacude.
-    const alMover = (e: PointerEvent) => { if (e.pointerType === "touch") return; puntero.x = e.clientX; puntero.y = e.clientY; despertar(); };
+    const alMover = (e: PointerEvent) => { if (quieto || e.pointerType === "touch") return; puntero.x = e.clientX; puntero.y = e.clientY; despertar(); };
     // Al levantar el dedo también llega pointerleave: si no había cursor, no hay nada que despertar.
     const alSalir = () => { if (puntero.x < -999) return; puntero.x = puntero.y = -9999; despertar(); };
     const empujar = (x: number, y: number, alcance: number, fuerza: number) => {
@@ -337,16 +346,18 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
     };
     let toque: { x: number; y: number; id: number } | null = null;
     const alTocar = (e: PointerEvent) => {
+        if (quieto) return;
         if (e.pointerType === "touch") { toque = { x: e.clientX, y: e.clientY, id: e.pointerId }; return; }
         empujar(e.clientX, e.clientY, 280, 26); // cada clic sacude la materia cercana
     };
     const alSoltar = (e: PointerEvent) => {
+        if (quieto) { toque = null; return; }
         if (!toque || e.pointerId !== toque.id) return;
         const { x, y } = toque; toque = null;
         if (Math.hypot(e.clientX - x, e.clientY - y) < TOQUE) empujar(x, y, 220, 20);
     };
     const alCancelar = () => { toque = null; }; // el navegador tomó el gesto para desplazar
-    const alDesplazar = () => { syEvento = scrollY; };
+    const alDesplazar = () => { syEvento = scrollY; if (dormido) despertar(); };
     let rt = 0;
     // Se mira el tamaño del propio lienzo (100lvh), no el de la ventana: la barra del navegador del celular no lo cambia.
     const alRedimensionar = () => {
@@ -356,22 +367,22 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
             dimensionar(); delete hechas.figuras; delete hechas.texto; delete hechas.firma; mosaico = null; medir(); aplicar(); despertar();
         }, 150);
     };
-    if (!quieto) {
-        addEventListener("pointermove", alMover, { passive: true }); addEventListener("pointerdown", alTocar, { passive: true });
-        addEventListener("pointerup", alSoltar, { passive: true }); addEventListener("pointercancel", alCancelar, { passive: true });
-        document.addEventListener("pointerleave", alSalir);
-    }
+    // Siempre escuchando (la quietud puede cambiar en caliente); con quietud, cada escucha no hace nada.
+    addEventListener("pointermove", alMover, { passive: true }); addEventListener("pointerdown", alTocar, { passive: true });
+    addEventListener("pointerup", alSoltar, { passive: true }); addEventListener("pointercancel", alCancelar, { passive: true });
+    document.addEventListener("pointerleave", alSalir);
     addEventListener("scroll", alDesplazar, { passive: true });
     const tamano = new ResizeObserver(alRedimensionar); tamano.observe(lienzo);
     const vigia = new MutationObserver(() => { leerColor(); if (quieto) asentar(); });
-    vigia.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
+    // El tema y la temporada cambian los colores (apagar los adornos con la pestaña abierta, o cambiar de tema).
+    vigia.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] });
     const reloj = window.setInterval(() => { if (!document.hidden && !quieto) medir(); }, 600);
 
     lienzo.dataset.quieto = String(quieto);
     leerColor(); dimensionar(); medir(); aplicar();
     // La fuente monoespaciada puede llegar después: al cargar, se vuelve a muestrear el texto.
     document.fonts?.ready.then(() => { if (!vivo) return; leerColor(); delete hechas.texto; delete hechas.firma; medir(); aplicar(); });
-    if (quieto) asentar(); else cuadroId = requestAnimationFrame(cuadro);
+    if (quieto) asentar(); else despertar();
 
     return {
         clima(tipo) { if (tipo === climaPuesto) return; climaPuesto = tipo; despertar(); aplicar(); },
@@ -384,6 +395,12 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
         sacudir(fuerza) { sacudirInterno(fuerza, 20); },
         medir() { medir(); if (quieto) asentar(); },
         pausar(v) { pausado = v; despertar(); },
+        quietud(v) {
+            if (v === quieto) return;
+            quieto = v; lienzo.dataset.quieto = String(v);
+            if (v) { cancelAnimationFrame(cuadroId); cuadroId = 0; puntero.x = puntero.y = -9999; asentar(); }
+            else despertar();
+        },
         destruir() {
             vivo = false; cancelAnimationFrame(cuadroId); clearInterval(reloj); clearTimeout(rt); vigia.disconnect(); tamano.disconnect();
             removeEventListener("pointermove", alMover); removeEventListener("pointerdown", alTocar); removeEventListener("pointerup", alSoltar); removeEventListener("pointercancel", alCancelar);

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 // El motor (~35 KB con las figuras) se pide aparte, cuando la página ya cargó: así no va en el JS inicial de cada página
 // (antes viajaba duplicado en dos chunks de la portada, del blog y de cada herramienta).
 import type { Forma, Motor, crearMotor as CrearMotor } from "./motor";
+import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
 import "./materia.css";
 
 type Oyente = (seccion: HTMLElement | null) => void;
@@ -53,7 +54,9 @@ export function Materia({ children }: { children: ReactNode }) {
 
     /** Crea el motor y las escuchas que deciden su forma. Devuelve cómo deshacerlo. */
     const montar = useCallback((crearMotor: typeof CrearMotor, canvas: HTMLCanvasElement, capa: HTMLDivElement) => {
-        const m = crearMotor(canvas, { frente: capa, quieto: matchMedia("(prefers-reduced-motion: reduce)").matches });
+        const m = crearMotor(canvas, { frente: capa, quieto: sinMovimiento() });
+        // Pausar el movimiento desde el pie (o reanudarlo) cambia la materia en caliente.
+        const alMovimiento = () => m.quietud(sinMovimiento());
         let pendiente = false, avanceAnt = -1;
         const ya = () => {
             pendiente = false;
@@ -72,11 +75,11 @@ export function Materia({ children }: { children: ReactNode }) {
         };
         const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(ya); } };
         evaluar.current = pedir;
-        addEventListener("scroll", pedir, { passive: true }); addEventListener("resize", pedir);
+        addEventListener("scroll", pedir, { passive: true }); addEventListener("resize", pedir); addEventListener(MOVIMIENTO, alMovimiento);
         pedir(); setMotor(m);
         // A mano para las pruebas y la consola: no expone nada que la página no muestre ya.
         const w = window as unknown as { __materia?: Motor }; w.__materia = m;
-        return () => { removeEventListener("scroll", pedir); removeEventListener("resize", pedir); m.destruir(); setMotor(null); delete w.__materia; };
+        return () => { removeEventListener("scroll", pedir); removeEventListener("resize", pedir); removeEventListener(MOVIMIENTO, alMovimiento); m.destruir(); setMotor(null); delete w.__materia; };
     }, []);
 
     useEffect(() => {

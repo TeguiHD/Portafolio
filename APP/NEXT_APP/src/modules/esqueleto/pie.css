@@ -35,10 +35,10 @@
 .sl-fin a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--linea-2); transition: border-color .25s; }
 .sl-fin a:hover { border-color: var(--acento); }
 /* Solo durante una temporada: apagar o encender sus adornos. Un texto chico y un botón que se lee como enlace. */
-.sl-adornos { position: relative; z-index: 1; text-align: center; margin: 10px 0 0; font-size: 13px; color: var(--mut); }
-.sl-adornos button { margin-left: 10px; padding: 6px 2px; font: inherit; color: var(--txt); background: none; border: 0; border-bottom: 1px solid var(--linea-2);
+.sl-adornos, .sl-movimiento { position: relative; z-index: 1; text-align: center; margin: 10px 0 0; font-size: 13px; color: var(--mut); }
+.sl-adornos button, .sl-movimiento button { margin-left: 10px; padding: 6px 2px; font: inherit; color: var(--txt); background: none; border: 0; border-bottom: 1px solid var(--linea-2);
   cursor: pointer; transition: border-color .25s; }
-.sl-adornos button:hover, .sl-adornos button:focus-visible { border-color: var(--acento); }
+.sl-adornos button:hover, .sl-adornos button:focus-visible, .sl-movimiento button:hover, .sl-movimiento button:focus-visible { border-color: var(--acento); }
 .sl-pista { display: block; margin-bottom: 2px; color: var(--txt); }
 /* La cuenta de la temporada («Faltan 7 días para Navidad.»), sobre la línea de los adornos. */
 .sl-cuenta { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13.5px; color: var(--txt); }
@@ -74,7 +74,11 @@
   .sl-reloj p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
   .sl-reloj b { font-size: 16px; }
   .sl-reloj span { font-size: 14px; }
-  .sl-fin, .sl-adornos { margin-top: 14px; text-align: left; width: calc(100% - 40px); margin-inline: auto; }
+  .sl-fin, .sl-adornos, .sl-movimiento { margin-top: 14px; text-align: left; width: calc(100% - 40px); margin-inline: auto; }
   .sl-cuenta { justify-content: flex-start; width: calc(100% - 40px); margin-inline: auto; }
-  .sl-adornos { margin-top: 6px; }
+  .sl-adornos, .sl-movimiento { margin-top: 6px; }
+}
+/* Reloj (≤ 300 px): los destinos del pie en una sola columna (en dos se cortaban por la derecha). */
+@media (max-width: 300px) {
+  .sl-ir { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
 }

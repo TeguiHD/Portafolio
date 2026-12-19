@@ -20,7 +20,7 @@ const alEscribir = (e: SyntheticEvent<Campo>) => { const c = e.currentTarget; if
 const campo = { onBlur: marcar, onInvalid: marcar, onInput: alEscribir };
 
 /**
- * Contacto: una palabra enorme, el correo para copiar y un botón redondo que abre el formulario.
+ * Contacto: una palabra enorme, el botón que abre el formulario (con su texto a la vista) y el correo para copiar.
  * El formulario envía a /api/contact lo mismo que la sección anterior.
  */
 /** `comoPagina`: en /contacto la sección es la página entera y su título pasa a ser el h1 (en la portada es un h2). */
@@ -55,7 +55,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
         const d = dialogo.current; if (!d || d.open) return;
         abierto.current ||= Date.now(); // se cuenta desde la primera vez: reabrir con el texto ya escrito no reinicia el reloj
         setFallo(""); // el motivo de un intento anterior no vale para el siguiente
-        d.showModal();
+        d.showModal(); motor?.pausar(true); // con el formulario abierto, nada se mueve detrás
         if (!desfaseMedido.current) {
             desfaseMedido.current = true;
             void medirDesfase().then((d) => { if (d === null) desfaseMedido.current = false; else desfase.current = d; });
@@ -89,10 +89,12 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
                 <p className="ct-pre" data-sube="">¿Tienes un proyecto?</p>
                 <Titulo className="ct-titulo" id="ct-titulo"><span className="linea-r" style={{ "--i": 1 } as CSSProperties}><span>Conversemos<i>.</i></span></span></Titulo>
                 <div className="ct-fila" data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                    <button className="ct-correo" id="copiar" type="button" onClick={copiar}><span>{CORREO}</span><i>copiar</i></button>
-                    <button className="ct-ir" id="ct-abrir" type="button" aria-label="Escribirme un mensaje" aria-haspopup="dialog" onClick={abrir}>
-                        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+                    {/* Primero la acción grande, con su texto a la vista (antes era una flecha sola); el correo, al lado o debajo. */}
+                    <button className="ct-ir" id="ct-abrir" type="button" aria-haspopup="dialog" onClick={abrir}>
+                        Escríbeme un mensaje
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
                     </button>
+                    <button className="ct-correo" id="copiar" type="button" onClick={copiar}><span>{CORREO}</span><i>copiar</i></button>
                 </div>
                 <div className="ct-redes" data-sube="" style={{ "--i": 3 } as CSSProperties}>
                     <a href="https://www.linkedin.com/in/nicoholas-lopetegui/" target="_blank" rel="noopener me">LinkedIn ↗</a>
@@ -101,7 +103,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
             </Vista>
 
             {/* closedby="any": se cierra con Escape o tocando fuera (React todavía no tipa el atributo). */}
-            <dialog className="ct-dialogo" id="ct-dialogo" ref={dialogo} aria-labelledby="ct-dlg-titulo" {...{ closedby: "any" }}>
+            <dialog className="ct-dialogo" id="ct-dialogo" ref={dialogo} aria-labelledby="ct-dlg-titulo" onClose={() => motor?.pausar(false)} {...{ closedby: "any" }}>
                 {/* Al corregir cualquier campo, el motivo del intento anterior se borra: ya no describe lo que hay escrito. */}
                 <form className="ct-form" onSubmit={enviar} onInput={() => { if (fallo) setFallo(""); }}>
                     <header>

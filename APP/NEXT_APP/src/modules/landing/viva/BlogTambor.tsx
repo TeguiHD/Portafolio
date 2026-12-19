@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { preload } from "react-dom";
+import { sinMovimiento } from "@/lib/movimiento";
 import { Vista } from "./Vista";
 import "./blog.css";
 
@@ -46,16 +47,16 @@ export function BlogTambor({ titulares, ahora, pagina = false, acciones, extra }
         escena.current?.closest("section")?.querySelectorAll<HTMLImageElement>(".bg-foto img, .bg-lista img").forEach((img) => { if (img.complete && !img.naturalWidth) img.dataset.rota = ""; });
     }, []);
 
-    // Avanza solo cada 4,4 s mientras se ve y nadie lo está mirando de cerca.
+    // Avanza solo cada 4,4 s mientras se ve y nadie lo está mirando de cerca (ni con movimiento reducido o pausado: se
+    // consulta en cada vuelta, la pausa puede llegar con la página abierta).
     useEffect(() => {
         const e = escena.current; if (!e || N < 2) return;
         const ojo = new IntersectionObserver((es) => { visible.current = es[es.length - 1].isIntersecting; }, { threshold: 0.45 });
         ojo.observe(e);
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => ojo.disconnect();
         let visto = reinicio.current;
         const id = setInterval(() => {
             if (visto !== reinicio.current) { visto = reinicio.current; return; } // alguien lo movió a mano: espera un ciclo
-            if (visible.current && !encima.current && !conFoco.current && !document.hidden) setCentro((c) => (c + 1) % N);
+            if (!sinMovimiento() && visible.current && !encima.current && !conFoco.current && !document.hidden) setCentro((c) => (c + 1) % N);
         }, 4400);
         return () => { clearInterval(id); ojo.disconnect(); };
     }, [N]);

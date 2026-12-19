@@ -13,7 +13,8 @@
 :root[data-tema="claro"] .he-nodo { background: #fff; color: color-mix(in srgb, var(--c) 72%, #0d131c); box-shadow: 0 2px 4px rgb(13 40 60 / .08), 0 18px 34px -16px color-mix(in srgb, var(--c) 70%, rgb(13 40 60 / .5)); }
 :root[data-tema="claro"] .he-nodo[aria-pressed="true"] { background: var(--c); color: #071018; }
 .he-nodo.he-lejos { pointer-events: none; }
-.he-fuera { opacity: .1 !important; pointer-events: none; }
+/* Fuera de la órbita (no destacadas sin filtro, u otra categoría con filtro): no se ven ni se alcanzan. */
+.he-fuera { opacity: 0 !important; visibility: hidden; pointer-events: none; }
 #ancla-texto { position: absolute; left: 50%; top: 50%; width: min(38%, 360px); height: 110px; translate: -50% -50%; pointer-events: none; }
 .he-pie { display: grid; justify-items: center; gap: 10px; text-align: center; margin-top: 6px; min-height: 118px; }
 .he-nombre { font-size: clamp(24px, calc(2.8vw / var(--z, 1)), 36px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; }
@@ -52,4 +53,9 @@
   .he-txt small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--mut); }
   .he-destacadas a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 12px; }
   .he-todas { display: flex; justify-content: center; width: 100%; margin-top: 22px; padding: 15px 20px; }
+}
+/* Reloj (≤ 300 px): la lista corta va sin ícono ni flecha; el nombre y su frase usan todo el ancho. */
+@media (max-width: 300px) {
+  .he-destacadas a { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .he-destacadas a::after, .he-destacadas .he-ico { display: none; }
 }
