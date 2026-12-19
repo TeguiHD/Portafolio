@@ -79,3 +79,19 @@
 }
 @keyframes estrella-vuelta { from { rotate: 0deg; } to { rotate: 360deg; } }
 :where(html[data-temporada="fiestas-patrias"]) ::selection { background: rgb(239 68 68 / .36); }
+
+/* --- La ramada del horizonte del pie --- */
+.fonda .tierra { fill: var(--silueta); }
+.fonda .horcon, .fonda .palo { fill: none; stroke: var(--silueta-2); stroke-width: 2.4; stroke-linecap: round; }
+.fonda .palo { stroke-width: 1.4; }
+.fonda .ramas { fill: color-mix(in srgb, #4d7c0f 46%, var(--silueta)); }
+.fonda .mesa { fill: none; stroke: var(--silueta-2); stroke-width: 2; stroke-linecap: round; }
+.fonda .cordel { fill: none; stroke: color-mix(in srgb, var(--nieve) 30%, transparent); stroke-width: .7; }
+.fonda .b-rojo { fill: #d52b1e; } .fonda .b-blanco { fill: #f1f5f9; } .fonda .b-azul { fill: #1d4ed8; } .fonda .b-estrella { fill: #f8fafc; }
+.fonda .banderita { opacity: .9; }
+.fonda .foco { fill: var(--ventana); filter: drop-shadow(0 0 2.5px var(--ventana)); }
+:root[data-tema="claro"] .fonda .ramas { fill: color-mix(in srgb, #65a30d 55%, var(--silueta)); }
+@media (prefers-reduced-motion: no-preference) {
+  .fonda .foco { animation: fonda-titila 2.4s ease-in-out infinite alternate; }
+}
+@keyframes fonda-titila { from { opacity: 1; } to { opacity: .45; } }

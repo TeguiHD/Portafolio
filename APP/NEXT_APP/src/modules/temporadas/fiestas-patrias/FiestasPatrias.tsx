@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { mesDia } from "../calendario";
 import { azar, quieto, useBarra, useUnaVez } from "../comun";
+import { Horizonte } from "../Horizonte";
 import "./fiestas-patrias.css";
 
 /**
@@ -11,6 +12,7 @@ import "./fiestas-patrias.css";
  * todo el rato y otro que cruza el cielo de vez en cuando, detrás del contenido. El 18 y el 19, una comisión: un volantín
  * le corta el hilo a otro, una vez por visita (como en los Doodles chilenos de Google, con volantines en el cielo).
  * Tocar un banderín manda una ráfaga que recorre la fila desde ahí.
+ * En el horizonte del pie, una ramada con su guirnalda de banderitas y ampolletas, entre dos mástiles con la bandera.
  * Con movimiento reducido los banderines quedan quietos y el volantín no sale.
  */
 
@@ -25,6 +27,7 @@ export default function FiestasPatrias() {
             {mover && <Volantin />}
             {mover && <Comision />}
             {barra && createPortal(<Banderines barra={barra} />, barra)}
+            <Horizonte clase="fonda">{() => <Ramada />}</Horizonte>
         </>
     );
 }
@@ -124,5 +127,41 @@ function Comision() {
                 </div>
             </div>
         </div>
+    );
+}
+
+/** Ampolletas de la guirnalda de la ramada (x sobre el alero, de 418 a 562). */
+const AMPOLLETAS = Array.from({ length: 13 }, (_, i) => 418 + i * 12);
+/** Banderitas triangulares bajo el alero, alternando los tres colores. */
+const BANDERITAS = Array.from({ length: 12 }, (_, i) => ({ x: 424 + i * 12, c: COLORES[i % 3] }));
+
+/** Una bandera chilena chica en su mástil, parada en el suelo del horizonte. */
+function Mastil({ x }: { x: number }) {
+    return (
+        <g className="mastil" transform={`translate(${x} 64)`}>
+            <path className="palo" d="M0 0V-38" />
+            <g transform="translate(0.8 -37)">
+                <rect className="b-blanco" width="15" height="5" /><rect className="b-rojo" y="5" width="15" height="5" />
+                <rect className="b-azul" width="5" height="5" /><circle className="b-estrella" cx="2.5" cy="2.5" r=".9" />
+            </g>
+        </g>
+    );
+}
+
+/** La ramada: cuatro horcones, techo de ramas, guirnalda de banderitas y ampolletas encendidas. */
+function Ramada() {
+    return (
+        <svg viewBox="0 0 980 72" preserveAspectRatio="xMidYMax slice">
+            <path className="tierra" d="M0 72V63c120-4 260-3 400 0s300 2 420-2 120 1 160 2v9Z" />
+            <g className="ramada">
+                <path className="horcon" d="M414 64V37M440 64V40M540 64V40M566 64V37" />
+                <path className="ramas" d="M404 39c8-7 16-4 22-8 6-5 14-2 20-6 7-4 15 0 22-4 7-3 14 1 22-2 7-3 14 1 21-1 7-2 15 2 22-1 6-2 14 3 21 0 8 2 15 6 22 12 2 2-3 4-6 3-10-3-20-1-30-3-12-2-24 0-36-2-12-1-24 1-36-1-12-2-24 1-36-1-8-1-17 2-22 1-4-1-6-4-6-7Z" />
+                <path className="cordel" d="M412 42q78 10 156 0" />
+                {BANDERITAS.map((b) => <path key={b.x} className={`banderita b-${b.c}`} d={`M${b.x - 4} ${42.6 + Math.sin((b.x - 412) / 156 * Math.PI) * 5}h8l-4 6.5Z`} />)}
+                {AMPOLLETAS.map((x, i) => <circle key={x} className="foco" cx={x} cy={38.2 + Math.sin((x - 404) / 170 * Math.PI) * -1.2} r="1.5" style={{ animationDelay: `${(i * 0.37) % 2.4}s` } as CSSProperties} />)}
+                <path className="mesa" d="M452 64v-9h76v9M448 55h84" />
+            </g>
+            <Mastil x={318} /><Mastil x={652} />
+        </svg>
     );
 }
