@@ -60,7 +60,8 @@ test.describe("Materia viva: proyectos", () => {
     test("el proyecto privado muestra su esquema, no una pantalla", async ({ page }) => {
         await page.goto(PORTADA);
         await alCentro(page, "#pr-escena");
-        await page.getByRole("tab", { name: "Intranet OTEC" }).click();
+        // Con el teclado: un clic aquí puede caer en la barra que entra o en lo que cuelga de ella en temporada.
+        await page.getByRole("tab", { name: "Intranet OTEC" }).press("Enter");
         await expect(page.locator("#pr-foto")).toHaveAttribute("alt", /^Esquema del alcance/);
         await expect(escena(page)).toHaveClass(/pr-sin-fono/);
         await expect(page.locator("#pr-ir")).toBeHidden();
