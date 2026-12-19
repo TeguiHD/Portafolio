@@ -195,6 +195,8 @@ test.describe("ajedrez", () => {
             await page.goto("/juegos/ajedrez");
             await page.evaluate((t) => { localStorage.setItem("tema", t); document.documentElement.dataset.tema = t; }, tema);
             await empezar(page);
+            // «Te toca» sale apenas empieza la partida; el foco llega al tablero cuando el motor termina de cargar.
+            await expect(tablero(page).locator(":focus")).toHaveCount(1);
             for (const tecla of ["ArrowRight", "ArrowRight"]) {
                 await page.keyboard.press(tecla);
                 const m = await page.evaluate(() => {
