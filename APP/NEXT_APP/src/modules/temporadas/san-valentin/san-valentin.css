@@ -22,9 +22,9 @@
 
 /* --- El punto de la marca late --- */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-temporada="san-valentin"] :is(.nb-marca, .sl-marca) i::after { transform-origin: 50% 60%; animation: latido 2.8s ease-in-out infinite; }
+  html[data-temporada="san-valentin"] :is(.nb-marca, .sl-marca) i::after { transform-origin: 50% 60%; animation: corazon-late 2.8s ease-in-out infinite; }
 }
-@keyframes latido { 0%, 40%, 100% { scale: 1; } 12% { scale: 1.22; } 26% { scale: 1.1; } }
+@keyframes corazon-late { 0%, 40%, 100% { scale: 1; } 12% { scale: 1.22; } 26% { scale: 1.1; } }
 
 /* Los corazones lejanos, algo más suaves (borde difuso con una máscara más chica, sin filter). */
 .corazones i[data-plano="lejos"]::before { inset: 12%; }
