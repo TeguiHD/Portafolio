@@ -67,8 +67,12 @@ test.describe("común a todas", () => {
             await expect(h).toBeAttached({ timeout: 15_000 });
             await alPie(page);
             expect(await sinDesborde(page), t).toBe(true);
-            const [hz, marca] = await Promise.all([h.boundingBox(), page.locator(".sl-marca").boundingBox()]);
-            expect(hz!.y + hz!.height, t).toBeLessThanOrEqual(marca!.y + 1);
+            // Las dos cajas en el mismo cuadro: si se miden por separado, un desplazamiento entre medio las descuadra.
+            const [fondo, marca] = await page.evaluate(() => [
+                document.querySelector(".suelo .horizonte")!.getBoundingClientRect().bottom,
+                document.querySelector(".sl-marca")!.getBoundingClientRect().top,
+            ]);
+            expect(fondo, t).toBeLessThanOrEqual(marca + 1);
         }
     });
 });
