@@ -3,15 +3,15 @@
 .cs-cab-rejilla { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: 24px 48px; align-items: center; }
 .cs-cab .sm-lead { max-width: 34ch; }
 .cs-cifra { display: grid; gap: 12px; }
-.cs-texto { position: relative; height: clamp(130px, 15vw, 210px); }
+.cs-texto { position: relative; height: clamp(130px, calc(15vw / var(--z, 1)), 210px); }
 .cs-cifra p { margin: 0; color: var(--mut); font-size: 16px; line-height: 1.5; text-align: center; text-wrap: balance; }
 .cs-cifra strong { color: var(--txt); }
 
 /* El método: es una secuencia, por eso va numerado. Dos columnas en ancho, una en el celular. */
-.cs-metodo { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 5vw, 64px); border-top: 1px solid var(--linea); }
+.cs-metodo { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, calc(5vw / var(--z, 1)), 64px); border-top: 1px solid var(--linea); }
 .cs-metodo li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 22px; align-items: start; padding: 26px 4px; border-bottom: 1px solid var(--linea); }
-.cs-n { font: 700 clamp(40px, 4.6vw, 60px)/.9 var(--font-inter, Inter), sans-serif; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--acento) 70%, transparent); min-width: 1.1ch; }
-.cs-metodo h3 { margin: 4px 0 0; font-size: clamp(20px, 2vw, 25px); letter-spacing: -.02em; }
+.cs-n { font: 700 clamp(40px, calc(4.6vw / var(--z, 1)), 60px)/.9 var(--font-inter, Inter), sans-serif; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--acento) 70%, transparent); min-width: 1.1ch; }
+.cs-metodo h3 { margin: 4px 0 0; font-size: clamp(20px, calc(2vw / var(--z, 1)), 25px); letter-spacing: -.02em; }
 .cs-metodo p { margin: 10px 0 0; max-width: 60ch; font-size: 16px; line-height: 1.6; text-wrap: pretty; }
 .cs-metodo .cs-ejemplo { color: var(--mut); font-size: 15px; }
 
@@ -20,7 +20,7 @@
 .cs-ficha { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); margin: 0; border-top: 1px solid var(--linea-2); }
 .cs-ficha > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 2rem; row-gap: 4px; padding: 18px 4px; border-bottom: 1px solid var(--linea); }
 .cs-ficha dt { color: var(--mut); font-size: 15px; line-height: 1.6; }
-.cs-ficha dd { margin: 0; max-width: 66ch; font-size: clamp(16px, 1.3vw, 17.5px); line-height: 1.6; text-wrap: pretty; overflow-wrap: anywhere; }
+.cs-ficha dd { margin: 0; max-width: 66ch; font-size: clamp(16px, calc(1.3vw / var(--z, 1)), 17.5px); line-height: 1.6; text-wrap: pretty; overflow-wrap: anywhere; }
 .cs-ficha ul { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; }
 .cs-ficha cite { font-style: normal; }
 .cs-ficha a, .cs-herramientas a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; transition: text-decoration-color .2s; }
@@ -28,7 +28,7 @@
 .cs-ir { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 26px 0 0; }
 
 .cs-herramientas { margin-top: 40px; }
-.cs-herramientas h3 { margin: 0 0 14px; font-size: clamp(19px, 1.8vw, 23px); letter-spacing: -.02em; }
+.cs-herramientas h3 { margin: 0 0 14px; font-size: clamp(19px, calc(1.8vw / var(--z, 1)), 23px); letter-spacing: -.02em; }
 .cs-herramientas ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 10px 28px; margin: 0; padding: 0; list-style: none; font-size: 16px; }
 .cs-herramientas a { display: inline-block; padding-block: 4px; }
 

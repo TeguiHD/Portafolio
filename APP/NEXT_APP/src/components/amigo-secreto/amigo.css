@@ -1,7 +1,7 @@
 /* La zona del grupo del amigo secreto (/amigo-secreto). Más juguetona que la mesa: personajes y globos de diálogo,
    con los colores y la letra del sitio. */
 .as-pagina { box-sizing: border-box; width: min(100% - 32px, 640px); margin: 0 auto; padding: 110px 0 72px; display: grid; gap: 32px; color: var(--txt); }
-.as-pagina h1 { margin: 0; font-size: clamp(26px, 6vw, 34px); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.as-pagina h1 { margin: 0; font-size: clamp(26px, calc(6vw / var(--z, 1)), 34px); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
 .as-pagina h2 { margin: 0; font-size: 17px; font-weight: 600; }
 .as-pagina p { margin: 0; }
 .as-cabeza { display: grid; gap: 8px; }
@@ -36,7 +36,7 @@
   border-end-start-radius: 4px; background: var(--sup); font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
 .as-mia .as-globo { border-end-start-radius: 18px; border-end-end-radius: 4px; background: var(--fondo-2); border: 1px solid var(--linea-2); }
 .as-globo-acento { background: var(--boton); color: var(--boton-tinta); gap: 2px; }
-.as-nombre { font-size: clamp(32px, 9vw, 42px); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+.as-nombre { font-size: clamp(32px, calc(9vw / var(--z, 1)), 42px); line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
 .as-quien { font-size: 13px; color: var(--mut); }
 .as-texto { white-space: pre-line; }
 .as-sangria { padding-inline-start: 52px; }
@@ -59,7 +59,7 @@
 @media (max-width: 640px) { .as-enlaces > li > span:first-child { flex-basis: 100%; } }
 
 /* La confirmación de borrar: nativa, con el fondo de la página quieto mientras está abierta. */
-.as-confirmar { box-sizing: border-box; max-width: min(100vw - 32px, 28rem); padding: 24px; border: 1px solid var(--linea-2); border-radius: 18px;
+.as-confirmar { box-sizing: border-box; max-width: min(calc(100vw / var(--z, 1)) - 32px, 28rem); padding: 24px; border: 1px solid var(--linea-2); border-radius: 18px;
   background: var(--sup); color: var(--txt); }
 .as-confirmar:modal { overscroll-behavior: contain; }
 .as-confirmar::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(0 0 0 / .6); }

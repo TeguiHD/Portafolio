@@ -1,8 +1,8 @@
 /* Casos de IA (prefijo ia-): el caso va en un panel como el de los juegos; los colores salen de las variables del sitio
    (claro y oscuro) y la tipografía de sobre-mi.css. El panel es un contenedor: el resultado pasa a dos columnas si cabe. */
-.ia-escena { margin-top: clamp(24px, 3.4vw, 40px); }
+.ia-escena { margin-top: clamp(24px, calc(3.4vw / var(--z, 1)), 40px); }
 .ia-caso {
-    container: caso / inline-size; display: grid; gap: 18px; padding: clamp(18px, 3vw, 32px); border-radius: 18px;
+    container: caso / inline-size; display: grid; gap: 18px; padding: clamp(18px, calc(3vw / var(--z, 1)), 32px); border-radius: 18px;
     border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 70%, transparent);
 }
 .ia-caso .boton:disabled { opacity: .45; cursor: not-allowed; }
@@ -45,11 +45,11 @@
     .ia-resultado { grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); align-items: start; gap: 36px; }
 }
 .ia-medio { display: grid; gap: 14px; min-width: 0; }
-.ia-medio video { width: 100%; max-height: 56svh; border-radius: 12px; background: #000; }
+.ia-medio video { width: 100%; max-height: calc(56svh / var(--z, 1)); border-radius: 12px; background: #000; }
 .ia-medio audio { width: 100%; }
 .ia-subtitulo { margin: 6px 0 0; color: var(--txt); font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
 .ia-texto {
-    margin: 0; max-height: 46svh; overflow: auto; overscroll-behavior: contain; padding-right: 6px;
+    margin: 0; max-height: calc(46svh / var(--z, 1)); overflow: auto; overscroll-behavior: contain; padding-right: 6px;
     color: var(--txt); font-size: 18px; line-height: 1.85; overflow-wrap: anywhere;
 }
 .ia-palabra {
@@ -77,7 +77,7 @@
 .ia-lapiz { justify-items: center; text-align: center; }
 .ia-lapiz .ia-acciones { justify-content: center; }
 .ia-lienzo-caja {
-    --proporcion: 1.7778; position: relative; width: min(100%, 68svh * var(--proporcion)); margin-inline: auto; aspect-ratio: var(--proporcion);
+    --proporcion: 1.7778; position: relative; width: min(100%, calc(68svh / var(--z, 1)) * var(--proporcion)); margin-inline: auto; aspect-ratio: var(--proporcion);
     border-radius: 14px; overflow: hidden; border: 1px solid var(--linea-2); background: var(--fondo);
 }
 .ia-lienzo-caja[data-modo="pantalla"] {
@@ -138,7 +138,7 @@ html:has(.ia-lienzo-caja) .frente { opacity: 0; }
 .ia-relieve[data-encima] { outline: 2px dashed var(--acento); outline-offset: -8px; }
 .ia-relieve-resultado { display: grid; gap: 18px; min-width: 0; }
 .ia-relieve-caja {
-    --proporcion: 1.5; position: relative; width: min(100%, 70svh * var(--proporcion)); margin-inline: auto; aspect-ratio: var(--proporcion);
+    --proporcion: 1.5; position: relative; width: min(100%, calc(70svh / var(--z, 1)) * var(--proporcion)); margin-inline: auto; aspect-ratio: var(--proporcion);
     border-radius: 14px; overflow: hidden; border: 1px solid var(--linea-2); background: #05070b;
 }
 .ia-relieve-lienzo { display: block; width: 100%; height: 100%; touch-action: none; cursor: move; }

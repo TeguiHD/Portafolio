@@ -40,7 +40,7 @@ select.cl-entrada { font-size: 16px; cursor: pointer; }
 .cl-estado { margin: 0; min-height: 1.4em; font-size: 15.5px; }
 .cl-ok { color: var(--sube); }
 .cl-mal { color: var(--error); }
-.cl-grande { margin: 0; font-size: clamp(24px, 6vw, 32px); font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cl-grande { margin: 0; font-size: clamp(24px, calc(6vw / var(--z, 1)), 32px); font-weight: 700; letter-spacing: -.01em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .cl-indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 126px), 1fr)); gap: 10px; margin: 0; }
 .cl-indicadores > div { padding: 12px 14px; border: 1px solid var(--linea-2); border-radius: 14px; }
 .cl-indicadores dt { font-size: 13.5px; color: var(--mut); }

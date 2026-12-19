@@ -2,7 +2,7 @@
    rincones. Sin sombras: la sección se escala con el desplazamiento. */
 .rin { padding-block: 110px; }
 .rin-rejilla { display: grid; gap: 44px; }
-.rin-texto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(28px, 5vw, 72px); align-items: end; }
+.rin-texto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 clamp(28px, calc(5vw / var(--z, 1)), 72px); align-items: end; }
 .rin-texto h2 { grid-row: 1 / 3; text-wrap: balance; }
 .rin-texto > p { grid-column: 2; max-width: 46ch; color: var(--mut); font-size: 18px; line-height: 1.55; }
 .rin-acciones { margin-top: 18px; }

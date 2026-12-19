@@ -36,19 +36,19 @@
 .volantin .varillas { fill: none; stroke: #0b111a; stroke-width: .8; opacity: .35; }
 :root[data-tema="claro"] .volantin .cola { stroke: #0039a6; }
 @keyframes volantin-cruza {
-  0% { opacity: 0; translate: -6vw 62vh; }
+  0% { opacity: 0; translate: -6vw calc(62vh / var(--z, 1)); }
   3% { opacity: .55; }
-  14% { translate: 24vw 40vh; }
-  26% { translate: 52vw 30vh; }
-  38% { translate: 80vw 22vh; }
+  14% { translate: calc(24vw / var(--z, 1)) calc(40vh / var(--z, 1)); }
+  26% { translate: calc(52vw / var(--z, 1)) calc(30vh / var(--z, 1)); }
+  38% { translate: calc(80vw / var(--z, 1)) calc(22vh / var(--z, 1)); }
   47% { opacity: .55; }
-  50%, 100% { opacity: 0; translate: 106vw 14vh; }
+  50%, 100% { opacity: 0; translate: calc(106vw / var(--z, 1)) calc(14vh / var(--z, 1)); }
 }
 @keyframes cabecear { from { rotate: -10deg; } to { rotate: 8deg; } }
 @media (max-width: 760px) { .adornos .volantin { width: 26px; } }
 
 /* --- El volantín lejano: arriba a la derecha, chico y tenue, detrás del contenido --- */
-.adornos .volantin-lejano { position: fixed; left: 80vw; top: 13vh; z-index: 0; width: 20px; opacity: .4; pointer-events: none; }
+.adornos .volantin-lejano { position: fixed; left: calc(80vw / var(--z, 1)); top: calc(13vh / var(--z, 1)); z-index: 0; width: 20px; opacity: .4; pointer-events: none; }
 .volantin-lejano svg, .comision svg { display: block; width: 100%; overflow: visible; transform-origin: 50% 25%; }
 :is(.volantin-lejano, .comision) .cola { fill: none; stroke-width: 1.6; stroke-linecap: round; opacity: .75; }
 :is(.volantin-lejano, .comision) .hilo { fill: none; stroke: var(--txt); stroke-width: .6; opacity: .3; }
@@ -56,7 +56,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .volantin-lejano svg { animation: cabecear 4.6s ease-in-out infinite alternate; }
 }
-@media (max-width: 760px) { .adornos .volantin-lejano { left: 74vw; width: 15px; } }
+@media (max-width: 760px) { .adornos .volantin-lejano { left: calc(74vw / var(--z, 1)); width: 15px; } }
 
 /* --- La comisión del 18: el ganador sube por la izquierda, el perdedor por la derecha; se cruzan y al perdedor se le corta
    el hilo: se va a la deriva, girando, hasta perderse --- */
@@ -67,8 +67,8 @@
 .comision .perdedor .vuelo { animation: a-la-deriva 11s ease-in both; }
 .comision .perdedor .hilo { animation: hilo-cortado 11s linear both; }
 .comision svg { animation: cabecear 2.4s ease-in-out infinite alternate; }
-@keyframes ganador { 0% { translate: 8vw 70vh; opacity: 0; } 8% { opacity: .6; } 45%, 60% { translate: 50vw 22vh; } 100% { translate: 58vw 14vh; opacity: .55; } }
-@keyframes perdedor { 0% { translate: 92vw 72vh; opacity: 0; } 8% { opacity: .6; } 45%, 100% { translate: 54vw 24vh; } }
+@keyframes ganador { 0% { translate: calc(8vw / var(--z, 1)) calc(70vh / var(--z, 1)); opacity: 0; } 8% { opacity: .6; } 45%, 60% { translate: calc(50vw / var(--z, 1)) calc(22vh / var(--z, 1)); } 100% { translate: calc(58vw / var(--z, 1)) calc(14vh / var(--z, 1)); opacity: .55; } }
+@keyframes perdedor { 0% { translate: calc(92vw / var(--z, 1)) calc(72vh / var(--z, 1)); opacity: 0; } 8% { opacity: .6; } 45%, 100% { translate: calc(54vw / var(--z, 1)) calc(24vh / var(--z, 1)); } }
 @keyframes a-la-deriva { 0%, 50% { translate: 0 0; rotate: 0deg; opacity: 1; } 100% { translate: -34vw -20vh; rotate: -420deg; opacity: 0; } }
 @keyframes hilo-cortado { 0%, 49% { opacity: .3; } 50%, 100% { opacity: 0; } }
 @media (max-width: 760px) { .comision .ganador, .comision .perdedor { width: 22px; } }

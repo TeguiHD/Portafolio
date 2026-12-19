@@ -24,7 +24,7 @@
 .pr-lista .pr-fono { opacity: 1; translate: 0 0; }
 .pr-sin-fono .pr-fono { display: none; }
 
-.pr-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 30px; margin-top: 30px; padding-right: clamp(0px, 14vw, 190px); }
+.pr-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 30px; margin-top: 30px; padding-right: clamp(0px, calc(14vw / var(--z, 1)), 190px); }
 .pr-tipo { color: var(--mut); font-size: 17px; }
 .pr-vistas { display: flex; flex-wrap: wrap; gap: 0 22px; }
 .pr-vistas button { color: var(--mut); font-size: 15.5px; padding: 4px 0; border-bottom: 2px solid transparent; transition: color .25s, border-color .25s; }
@@ -36,7 +36,7 @@
   .pr-pie { padding-right: 0; margin-top: 40px; }
   .pr-url { translate: 0 0; }
 }
-.pr-escena { max-width: calc(56svh * 1.6); margin-inline: auto; }
+.pr-escena { max-width: calc(calc(56svh / var(--z, 1)) * 1.6); margin-inline: auto; }
 
 /* Celular: los tres proyectos en una sola fila pareja. Ni el tercero cae solo a otra línea ni queda cortado al borde
    (la fila deslizable mostraba «Herr…»). */
@@ -46,11 +46,11 @@
      se partía con guion). */
   .pr-nombres { flex-wrap: nowrap; justify-content: space-between; align-items: flex-end; gap: 0 12px; padding: 4px 0 12px; }
   /* min-width: min-content y no los 44 px globales de los botones: con 44 px el botón se achicaba más que su palabra y la letra se salía. */
-  .pr-nombres button { min-width: min-content; font-size: clamp(12px, 4.3vw, 22px); letter-spacing: -.02em; text-align: left; white-space: nowrap; }
+  .pr-nombres button { min-width: min-content; font-size: clamp(12px, calc(4.3vw / var(--z, 1)), 22px); letter-spacing: -.02em; text-align: left; white-space: nowrap; }
   /* Objetivos táctiles de 44 px: los nombres medían ~25 px de alto y las vistas ~31 px. */
   .pr-nombres button, .pr-vistas button { min-height: 44px; }
   /* Los tres nombres suman 18 em: a 4,3vw caben en una fila hasta 300 px. Más angosto (Fold cerrado) van en dos filas. */
   @media (max-width: 339px) { .pr-nombres { gap: 0 10px; } }
-  @media (max-width: 299px) { .pr-nombres { flex-wrap: wrap; justify-content: flex-start; gap: 2px 16px; } .pr-nombres button { font-size: max(11.5px, 4.3vw); } }
+  @media (max-width: 299px) { .pr-nombres { flex-wrap: wrap; justify-content: flex-start; gap: 2px 16px; } .pr-nombres button { font-size: max(11.5px, calc(4.3vw / var(--z, 1))); } }
   .pr-nombres button::after { bottom: 3px; } /* el subrayado sigue pegado al nombre, no al borde de la caja más alta */
 }

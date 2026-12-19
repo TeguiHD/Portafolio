@@ -19,8 +19,8 @@
 /* La araña sube por el hilo con el scroll: a los 60vh ya llegó casi a la barra. Es decorativo: sin soporte, cuelga. */
 @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
   @media (prefers-reduced-motion: no-preference) {
-    .arana .hilo { animation: hilo-sube linear both; animation-timeline: scroll(block root); animation-range: 0 60vh; }
-    .arana .baja { animation: arana-sube linear both; animation-timeline: scroll(block root); animation-range: 0 60vh; }
+    .arana .hilo { animation: hilo-sube linear both; animation-timeline: scroll(block root); animation-range: 0 calc(60vh / var(--z, 1)); }
+    .arana .baja { animation: arana-sube linear both; animation-timeline: scroll(block root); animation-range: 0 calc(60vh / var(--z, 1)); }
   }
 }
 /* Cuando la barra se esconde al bajar, lo que cuelga de ella se va con ella (si no, quedaría flotando arriba). */
@@ -49,16 +49,16 @@
 .murcielago .lomo { left: 41%; width: 18%;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 20'%3E%3Cpath d='M1.6 1 3.4 5.2Q5 4.6 6.6 5.2L8.4 1 8.8 7.5Q9.2 14 5 18 .8 14 1.2 7.5Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 @keyframes volar {
-  25% { translate: 22vw calc(var(--y) - var(--dy)); }
-  50% { translate: 50vw calc(var(--y) + var(--dy)); }
-  75% { translate: 78vw calc(var(--y) - var(--dy)); }
-  to { translate: 112vw calc(var(--y) - 2 * var(--dy)); }
+  25% { translate: calc(22vw / var(--z, 1)) calc(var(--y) - var(--dy)); }
+  50% { translate: calc(50vw / var(--z, 1)) calc(var(--y) + var(--dy)); }
+  75% { translate: calc(78vw / var(--z, 1)) calc(var(--y) - var(--dy)); }
+  to { translate: calc(112vw / var(--z, 1)) calc(var(--y) - 2 * var(--dy)); }
 }
 @keyframes aletear { from { rotate: 30deg; } to { rotate: -24deg; } }
 @keyframes aletear-der { from { rotate: -30deg; } to { rotate: 24deg; } }
 
 /* --- Niebla baja: tres capas anchas que se desplazan despacio, detrás del contenido --- */
-.adornos .niebla { position: fixed; left: 0; right: 0; bottom: 0; height: 34vh; z-index: 0; overflow: hidden; pointer-events: none;
+.adornos .niebla { position: fixed; left: 0; right: 0; bottom: 0; height: calc(34vh / var(--z, 1)); z-index: 0; overflow: hidden; pointer-events: none;
   --bruma: 168 164 196; mask-image: linear-gradient(transparent, #000 55%); }
 :root[data-tema="claro"] .niebla { --bruma: 120 113 145; }
 .niebla i { position: absolute; left: -50%; bottom: -8vh; width: 200%; height: 100%; opacity: .16;

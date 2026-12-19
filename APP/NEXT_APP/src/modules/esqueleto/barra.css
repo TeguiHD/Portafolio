@@ -2,7 +2,7 @@
 /* ================= Navegación (prefijo nb-): una cápsula que respira con la página ================= */
 /* Centrada con márgenes, no con translate: el anclaje CSS ubica los paneles con la caja sin transformar, y con
    translate: -50% quedaban corridos medio ancho de barra a la derecha (24-11-2026). */
-.nb { position: fixed; z-index: 30; top: 16px; left: 0; right: 0; margin-inline: auto; width: min(1180px, 100vw - 32px); display: flex; align-items: center; gap: 6px;
+.nb { position: fixed; z-index: 30; top: 16px; left: 0; right: 0; margin-inline: auto; width: min(1180px, calc(100vw / var(--z, 1)) - 32px); display: flex; align-items: center; gap: 6px;
   padding: 8px 8px 8px 22px; border-radius: 999px; border: 1px solid transparent; isolation: isolate; interpolate-size: allow-keywords;
   transition: width .7s var(--curva), padding .7s var(--curva), translate .55s var(--curva), background .5s, border-color .5s, box-shadow .5s; }
 /* Ninguna pieza se encoge: con 680 px fijos, «Hablemos» quedaba en 32 px y el tema encima (24-11-2026). Sin cortes de
@@ -11,7 +11,7 @@
 .nb-marca, .nb-ir .nb-item, .nb-hablar, .nb-menu { white-space: nowrap; }
 /* Al bajar se recoge en una cápsula de vidrio del ancho de su contenido (la animación hacia max-content necesita
    interpolate-size; donde no existe, cambia de golpe); si sigues bajando se esconde, y vuelve apenas subes */
-.nb.nb-baja { width: max-content; max-width: calc(100vw - 32px); padding-left: 20px; background: color-mix(in srgb, var(--fondo-2) 70%, transparent); border-color: var(--linea-2);
+.nb.nb-baja { width: max-content; max-width: calc(calc(100vw / var(--z, 1)) - 32px); padding-left: 20px; background: color-mix(in srgb, var(--fondo-2) 70%, transparent); border-color: var(--linea-2);
   backdrop-filter: blur(20px) saturate(1.5); box-shadow: 0 1px 0 #ffffff1f inset, 0 22px 60px -26px #000c; }
 .nb.nb-oculta { translate: 0 -140%; }
 /* Avance de lectura: un hilo de luz que recorre el borde inferior de la cápsula */
@@ -91,7 +91,7 @@
   /* Antes de hidratar (sin el atributo popover todavía) la lista no se ve; sin JavaScript va en fila bajo la barra (abajo). */
   .nb-lista { display: none; }
   .nb-lista[popover], .nb-lista[data-abierta] { position: fixed; inset: auto; top: calc(70px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; margin: 0;
-    max-height: calc(100dvh - 90px); overflow: auto; overscroll-behavior: contain; padding: 8px 8px 12px; border-radius: 22px; border: 1px solid var(--linea-2); color: var(--txt);
+    max-height: calc(calc(100dvh / var(--z, 1)) - 90px); overflow: auto; overscroll-behavior: contain; padding: 8px 8px 12px; border-radius: 22px; border: 1px solid var(--linea-2); color: var(--txt);
     background: var(--sup); box-shadow: 0 30px 80px -30px rgb(0 0 0 / .7); }
   .nb-lista:is(:popover-open, [data-abierta]) { display: grid; }
   .nb-lista[popover]::backdrop { background: rgb(4 6 10 / .45); }
@@ -140,7 +140,7 @@
      pantalla) aunque el ancla estuviera bien; y un panel abierto no tiene por qué moverse si la página se desplaza. */
   .nb-sub[popover] { position: fixed; position-area: block-end span-inline-start; position-try-fallbacks: flip-inline, --nb-centro;
     inset: auto; height: auto; margin: 12px 0 0; overflow: visible;
-    width: min(640px, calc(100dvw - 32px)); padding: 0; border: 1px solid var(--linea-2); border-radius: 22px; color: var(--txt);
+    width: min(640px, calc(calc(100dvw / var(--z, 1)) - 32px)); padding: 0; border: 1px solid var(--linea-2); border-radius: 22px; color: var(--txt);
     background: color-mix(in srgb, var(--fondo) 94%, transparent); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 30px 80px -30px rgb(0 0 0 / .7); }
   @supports not (position-area: block-end) { .nb-sub[popover] { position: fixed; margin: 0; } }
   /* Puente sobre el hueco: pasar del botón al panel no cuenta como salir. */

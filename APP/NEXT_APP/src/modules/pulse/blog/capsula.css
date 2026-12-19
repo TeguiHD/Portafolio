@@ -8,7 +8,7 @@
 .cp-pildora-grados { font-weight: 650; font-variant-numeric: tabular-nums; }
 .cp-pildora-hora { padding-left: 10px; border-left: 1px solid var(--linea-2); font: 500 14px var(--mono); color: var(--mut); }
 
-.cp-panel { position: absolute; z-index: 35; top: calc(100% + 12px); right: 0; width: min(410px, calc(100vw - 48px)); padding: 22px 24px 18px;
+.cp-panel { position: absolute; z-index: 35; top: calc(100% + 12px); right: 0; width: min(410px, calc(calc(100vw / var(--z, 1)) - 48px)); padding: 22px 24px 18px;
   border-radius: 26px; border: 1px solid var(--linea-2); background: var(--sup); color: var(--txt);
   box-shadow: 0 40px 90px -40px #000d; transition: opacity .35s var(--curva), translate .45s var(--curva); }
 @starting-style { .cp-panel { opacity: 0; translate: 0 -10px; } }
@@ -24,7 +24,7 @@
 
 /* Los grados en grande, con el cielo dibujado al lado. */
 .cp-ahora { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
-.cp-grados { margin: 0; font-size: clamp(76px, 18vw, 104px); font-weight: 250; letter-spacing: -.07em; line-height: 1; font-variant-numeric: tabular-nums; }
+.cp-grados { margin: 0; font-size: clamp(76px, calc(18vw / var(--z, 1)), 104px); font-weight: 250; letter-spacing: -.07em; line-height: 1; font-variant-numeric: tabular-nums; }
 .cp-grados span { color: var(--acento); font-weight: 300; }
 
 /* El arco del día: lo recorrido en acento; el sol (o la luna) donde va. */
@@ -83,7 +83,7 @@
 @media (pointer: coarse) { .cp-ciudad button, .cp-cerrar { min-width: 44px; height: 44px; } .cp-cerrar { width: 44px; } }
 @media (max-width: 820px) {
   /* En celular cuelga de la píldora y no pasa del alto de la pantalla: lo que sobra se desplaza dentro. */
-  .cp-panel { max-height: calc(100svh - 230px); overflow: auto; overscroll-behavior: contain; padding: 18px 20px 16px; }
+  .cp-panel { max-height: calc(calc(100svh / var(--z, 1)) - 230px); overflow: auto; overscroll-behavior: contain; padding: 18px 20px 16px; }
   .cp-grados { font-size: 72px; }
 }
 @media (prefers-reduced-motion: reduce) {

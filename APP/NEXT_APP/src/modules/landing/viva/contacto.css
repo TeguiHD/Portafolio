@@ -1,19 +1,19 @@
 /* Contacto. Copiado de la maqueta aprobada. */
-#contacto { min-height: 86svh; }
-.ct-pre { font-size: clamp(20px, 2.3vw, 32px); font-weight: 300; color: var(--mut); letter-spacing: -.01em; }
-.ct-titulo { font-size: clamp(50px, 11.2vw, 176px); line-height: .92; letter-spacing: -.06em; margin: 4px 0 44px; }
+#contacto { min-height: calc(86svh / var(--z, 1)); }
+.ct-pre { font-size: clamp(20px, calc(2.3vw / var(--z, 1)), 32px); font-weight: 300; color: var(--mut); letter-spacing: -.01em; }
+.ct-titulo { font-size: clamp(50px, calc(11.2vw / var(--z, 1)), 176px); line-height: .92; letter-spacing: -.06em; margin: 4px 0 44px; }
 .ct-titulo i { color: var(--acento); font-style: normal; }
 .ct-fila { display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; }
 .ct-correo { display: inline-flex; align-items: center; gap: 16px; padding: 18px 20px 18px 28px; border-radius: 999px; border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 70%, transparent);
-  font: 500 clamp(16px, 2vw, 24px) var(--mono); color: var(--txt); transition: border-color .3s, background .3s; }
+  font: 500 clamp(16px, calc(2vw / var(--z, 1)), 24px) var(--mono); color: var(--txt); transition: border-color .3s, background .3s; }
 .ct-correo i { font: 500 13.5px var(--font-inter, Inter), sans-serif; font-style: normal; color: var(--mut); padding: 6px 12px; border-radius: 999px; background: var(--linea); transition: color .3s, background .3s; }
 /* En celulares angostos el correo (una sola línea, monoespaciado: 13,2 em) más «copiar» no cabían y la píldora se salía por la derecha. */
 @media (max-width: 480px) {
-  .ct-correo { gap: 10px; padding: 14px 12px 14px 20px; font-size: clamp(12px, 4vw, 16px); }
+  .ct-correo { gap: 10px; padding: 14px 12px 14px 20px; font-size: clamp(12px, calc(4vw / var(--z, 1)), 16px); }
   .ct-correo i { padding: 6px 10px; }
 }
 @media (max-width: 299px) {
-  .ct-correo { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 16px; border-radius: 24px; font-size: clamp(11px, 4.6vw, 13px); }
+  .ct-correo { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 16px; border-radius: 24px; font-size: clamp(11px, calc(4.6vw / var(--z, 1)), 13px); }
 }
 .ct-correo:hover { border-color: var(--acento); } .ct-correo:hover i { color: var(--boton-tinta); background: var(--boton); }
 .ct-ir { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: var(--boton); color: var(--boton-tinta); transition: scale .35s var(--curva); }

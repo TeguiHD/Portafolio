@@ -2,7 +2,7 @@
    Las barras de datos usan --dato (validado contra la superficie en ambos temas), no el acento brillante. */
 .ix { --dato: #0f9f91; --an-medio: #fbbf24; --an-bajo: #f87171; }
 :root[data-tema="claro"] .viva:not(.solo-oscuro) .ix { --dato: #0d9488; --an-medio: #b45309; --an-bajo: #dc2626; }
-.ix h2 { margin: 0; font-size: clamp(32px, 4.4vw, 58px); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+.ix h2 { margin: 0; font-size: clamp(32px, calc(4.4vw / var(--z, 1)), 58px); font-weight: 800; letter-spacing: -.045em; line-height: 1; }
 .ix h3 { margin: 0; letter-spacing: -.025em; }
 .ix .ix-bloque { padding-block: 72px; }
 
@@ -10,20 +10,20 @@
 #inicio.ix-cab { padding-block: 22px 64px; min-height: auto; }
 .ix-cab-rejilla { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 24px 48px; align-items: center; }
 .ix-edicion { margin: 0 0 18px; color: var(--mut); font-size: 16px; }
-.ix-cab h1 { margin: 0; font-size: clamp(44px, 7vw, 104px); font-weight: 800; letter-spacing: -.06em; line-height: .92; text-wrap: balance; }
-.ix-cab-chica h1 { font-size: clamp(38px, 5.6vw, 80px); max-width: 18ch; }
-.ix-respuesta { margin: 26px 0 0; max-width: 62ch; color: var(--txt); font-size: clamp(17px, 1.55vw, 20px); line-height: 1.6; }
+.ix-cab h1 { margin: 0; font-size: clamp(44px, calc(7vw / var(--z, 1)), 104px); font-weight: 800; letter-spacing: -.06em; line-height: .92; text-wrap: balance; }
+.ix-cab-chica h1 { font-size: clamp(38px, calc(5.6vw / var(--z, 1)), 80px); max-width: 18ch; }
+.ix-respuesta { margin: 26px 0 0; max-width: 62ch; color: var(--txt); font-size: clamp(17px, calc(1.55vw / var(--z, 1)), 20px); line-height: 1.6; }
 .ix-respuesta a { color: inherit; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; }
 .ix-cifra { display: grid; gap: 12px; }
-.ix-texto { position: relative; height: clamp(130px, 15vw, 210px); }
+.ix-texto { position: relative; height: clamp(130px, calc(15vw / var(--z, 1)), 210px); }
 .ix-cifra-texto { margin: 0; color: var(--mut); font-size: 16px; line-height: 1.5; text-align: center; text-wrap: balance; }
 .ix-cifra-texto strong { color: var(--txt); }
 
 /* --- Hallazgos: la cifra a la izquierda, la frase a la derecha, en filas --- */
 .ix-hallazgos { margin: 34px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
 .ix-hallazgos li { display: grid; grid-template-columns: minmax(120px, 220px) minmax(0, 1fr); gap: 6px 32px; align-items: baseline; padding: 22px 4px; border-bottom: 1px solid var(--linea); }
-.ix-hallazgos b { font-size: clamp(30px, 3.6vw, 48px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-.ix-hallazgos span { max-width: 62ch; color: var(--mut); font-size: clamp(16.5px, 1.5vw, 19px); line-height: 1.55; }
+.ix-hallazgos b { font-size: clamp(30px, calc(3.6vw / var(--z, 1)), 48px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.ix-hallazgos span { max-width: 62ch; color: var(--mut); font-size: clamp(16.5px, calc(1.5vw / var(--z, 1)), 19px); line-height: 1.55; }
 
 /* --- Buscador --- */
 .ix-buscador { position: relative; margin-top: 44px; max-width: 720px; }
@@ -45,7 +45,7 @@
 .ix-nota a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 3px; } /* dentro de un párrafo, no solo por el color */
 .ix-nota a:hover { text-decoration-color: currentColor; }
 .ix-categorias { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 48px; margin-top: 40px; }
-.ix-categoria h3 { font-size: clamp(24px, 2.6vw, 34px); letter-spacing: -.04em; }
+.ix-categoria h3 { font-size: clamp(24px, calc(2.6vw / var(--z, 1)), 34px); letter-spacing: -.04em; }
 .ix-categoria h3 a { color: var(--txt); text-decoration: none; }
 .ix-categoria h3 a:hover { color: var(--acento); }
 .ix-categoria-dato { margin: 8px 0 18px; color: var(--mut); font-size: 15.5px; }
@@ -89,7 +89,7 @@
 
 /* --- Datos, cita y enlaces --- */
 .ix-enlaces { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 24px 0 0; }
-.ix-cita { padding: clamp(20px, 3vw, 32px); border-radius: 24px; border: 1px solid var(--linea-2); }
+.ix-cita { padding: clamp(20px, calc(3vw / var(--z, 1)), 32px); border-radius: 24px; border: 1px solid var(--linea-2); }
 .ix-cita h3 { font-size: 20px; }
 .ix-cita p { margin: 12px 0 16px; font-size: 15.5px; line-height: 1.6; overflow-wrap: anywhere; }
 .ix-licencia { color: var(--mut); font-size: 14px !important; margin-bottom: 0 !important; }
@@ -132,7 +132,7 @@
 .ix-metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 0; margin: 40px 0 0; border-top: 1px solid var(--linea); }
 .ix-metricas div { padding: 18px 16px 18px 0; border-bottom: 1px solid var(--linea); }
 .ix-metricas dt { color: var(--mut); font-size: 14.5px; }
-.ix-metricas dd { margin: 6px 0 4px; font-size: clamp(26px, 2.6vw, 34px); font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.ix-metricas dd { margin: 6px 0 4px; font-size: clamp(26px, calc(2.6vw / var(--z, 1)), 34px); font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .ix-metricas dd small { display: block; margin-top: 4px; color: var(--mut); font-size: 13px; font-weight: 400; letter-spacing: 0; }
 .ix-controles { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
 .ix-controles li { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 14px; padding: 16px 4px; border-bottom: 1px solid var(--linea); }
@@ -163,7 +163,7 @@
 .ix-revisor-error { min-height: 1.4em; margin: 10px 2px 0; color: var(--an-bajo); font-size: 15px; }
 .ix-revisor-resultado { margin-top: 26px; outline: none; }
 .ix-revisor-total { margin: 0; font-size: 20px; color: var(--mut); }
-.ix-revisor-total b { color: var(--txt); font-size: clamp(56px, 8vw, 96px); font-weight: 800; letter-spacing: -.06em; line-height: 1; margin-right: 6px; }
+.ix-revisor-total b { color: var(--txt); font-size: clamp(56px, calc(8vw / var(--z, 1)), 96px); font-weight: 800; letter-spacing: -.06em; line-height: 1; margin-right: 6px; }
 .ix-revisor-comparado { margin: 10px 0 26px; font-size: 17px; overflow-wrap: anywhere; }
 
 @media (max-width: 900px) {
