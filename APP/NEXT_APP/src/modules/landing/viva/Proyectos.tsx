@@ -42,10 +42,14 @@ export function Proyectos() {
     const c = casos[caso];
 
     const rota = useRef(false); // la captura pedida no cargó
-    const mostrar = (v: boolean) => { estaLista.current = v; setLista(v); };
+    // Tras la primera aparición, cambiar de proyecto o de vista ya no espera el armado largo: la captura nueva se muestra
+    // apenas carga (revisión de Astra: el visitante que elige quiere ver, no mirar la transición otra vez).
+    const visto = useRef(false), [rapida, setRapida] = useState(false);
+    const mostrar = (v: boolean) => { estaLista.current = v; setLista(v); if (v && !visto.current) { visto.current = true; setRapida(true); } };
     const listo = () => (enSeccion.current && aLaVista.current) || quieto.current;
     const ocultar = useCallback(() => { turno.current++; clearTimeout(reloj.current); clearTimeout(cubre.current); motor?.cubrir(false); mostrar(false); }, [motor]);
-    // La captura nítida aparece 1,35 s después de que la materia empieza a armarla; 0,95 s más tarde la materia deja de pintarse debajo.
+    // La primera vez, la captura nítida aparece 1,35 s después de que la materia empieza a armarla (después, 0,25 s); 0,95 s
+    // más tarde la materia deja de pintarse debajo.
     const revelar = useCallback((n: number) => {
         const img = foto.current;
         // Nada que mostrar mientras la captura pedida sigue cargando. Si falló, el marco se muestra igual: no se queda esperando.
@@ -54,7 +58,7 @@ export function Proyectos() {
         reloj.current = window.setTimeout(() => {
             if (n !== turno.current) return;
             mostrar(true); clearTimeout(cubre.current); cubre.current = window.setTimeout(() => motor?.cubrir(true), 950);
-        }, quieto.current ? 150 : 1350);
+        }, quieto.current ? 150 : visto.current ? 250 : 1350);
     }, [motor]);
     const armar = useCallback(() => {
         if (!listo() || estaLista.current) return;
@@ -82,7 +86,7 @@ export function Proyectos() {
             // Solo si la <img> ya lleva la captura pedida: si React aún no la cambió, la que está completa es la anterior, y la
             // materia armaba (y el marco revelaba) la vista vieja con el botón de la nueva marcado.
             requestAnimationFrame(() => { const img = foto.current; if (n === pedido.current && img && img.getAttribute("src") === pedida && img.complete && img.naturalWidth) { motor?.medir(); motor?.imagen(img); revelar(turno.current); } });
-        }, primera.current ? 0 : 320);
+        }, primera.current ? 0 : visto.current ? 160 : 320);
         primera.current = false;
         return () => clearTimeout(id);
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -145,7 +149,7 @@ export function Proyectos() {
                         ))}
                     </div>
                 </div>
-                <div className={`pr-escena${lista ? " pr-lista" : ""}${c.esquema ? " pr-sin-fono" : ""}`} id="pr-escena" ref={escena} data-sube="" style={{ "--i": 1 } as CSSProperties}>
+                <div className={`pr-escena${lista ? " pr-lista" : ""}${rapida ? " pr-rapida" : ""}${c.esquema ? " pr-sin-fono" : ""}`} id="pr-escena" ref={escena} data-sube="" style={{ "--i": 1 } as CSSProperties}>
                     <div className="pr-marco">
                         <div className="pr-barra" aria-hidden="true"><i /><i /><i /><span className="pr-url" id="pr-url">{c.direccion}</span></div>
                         <div className="pr-lienzo" id="ancla-imagen" onPointerDown={bajar} onPointerUp={subir}>

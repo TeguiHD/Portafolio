@@ -8,15 +8,17 @@ import { fotoLiviana } from "./foto-liviana";
 const CATEGORIA: Record<PulseCategory, string> = { ai: "Inteligencia artificial", security: "Seguridad", dev: "Desarrollo", startup: "Tecnología", market: "Mercado" };
 const INGLES = /\b(the|and|of|to|for|with|is|in|on|from|how|new|your|are)\b/i;
 
-/** Hasta seis titulares recientes que traen foto propia de su fuente (no el relleno del sitio ni un avatar). */
+/** Hasta seis titulares recientes que traen foto propia de su fuente (no el relleno del sitio ni un avatar). Los en español
+ *  van primero: el sitio es en español y la portada no debe abrir con un titular en inglés si hay uno propio del idioma. */
 export async function cargarTitulares(): Promise<Titular[]> {
     try {
         const { valor: noticias } = await getPulseNewsCached();
         return [...noticias]
             .filter((n) => n.imageUrl?.startsWith("https://") && !n.imageUrl.includes("avatars.") && n.title.length > 24 && n.title.length < 96 && !/^(release\b|v?\d+\.\d+)/i.test(n.title))
-            .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+            .map((n) => ({ n, ingles: INGLES.test(n.title) && !/[áéíóúñ¿¡]/i.test(n.title) }))
+            .sort((a, b) => Number(a.ingles) - Number(b.ingles) || b.n.publishedAt.localeCompare(a.n.publishedAt))
             .slice(0, 6)
-            .map((n) => ({ titulo: n.title, fuente: n.source, hace: n.timestampLabel, categoria: CATEGORIA[n.category] ?? n.category, foto: fotoLiviana(n.imageUrl!), url: n.url, ingles: INGLES.test(n.title) && !/[áéíóúñ¿¡]/i.test(n.title) }));
+            .map(({ n, ingles }) => ({ titulo: n.title, fuente: n.source, hace: n.timestampLabel, categoria: CATEGORIA[n.category] ?? n.category, foto: fotoLiviana(n.imageUrl!), url: n.url, ingles }));
     } catch {
         return []; // el blog no respondió: la sección muestra su estado sin datos
     }
@@ -35,10 +37,11 @@ export async function cargarAhora(completo = false): Promise<Dato[]> {
     }
 }
 
-/** Blog en la portada: los titulares del día en un tambor de texto, con su foto. `titulares` permite fijarlos en pruebas. */
+/** Blog en la portada: los titulares del día en un tambor de texto, con su foto. `titulares` permite fijarlos en pruebas.
+ *  Sin cotizaciones (UF, dólar, Bitcoin): en la portada competían con el trabajo propio; siguen en /blog. */
 export async function Blog({ titulares }: { titulares?: Titular[] }) {
-    const [lista, ahora] = titulares ? [titulares, []] : await Promise.all([cargarTitulares(), cargarAhora()]);
-    return <BlogTambor titulares={lista} ahora={ahora} />;
+    const lista = titulares ?? await cargarTitulares();
+    return <BlogTambor titulares={lista} ahora={[]} />;
 }
 
 /** Cabecera de /blog: el mismo tambor, como título de la página, con sus acciones y las cifras completas del día. */

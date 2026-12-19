@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { useMateria, useSeccionActiva } from "@/modules/materia/Materia";
 import { tecnologias } from "@/modules/landing/portada/datos/tecnologias";
+import { sinMovimiento } from "@/lib/movimiento";
 import { Vista } from "./Vista";
 import "./hero.css";
 
@@ -27,7 +28,8 @@ function tinta(hex: string): string | null {
 
 /**
  * El hero absorbe «lo que hago»: la materia dibuja lo que se construye (un sitio, un panel, una herramienta)
- * y rota sola cada 4,2 s. Si el visitante elige, se respeta 14 s. Al señalar una tecnología, dibuja su logo 5,2 s.
+ * y rota sola cada 4,2 s (no con movimiento reducido ni pausado). Si el visitante elige, se respeta 14 s. Al señalar una
+ * tecnología, dibuja su logo 5,2 s.
  */
 export function Hero() {
     const motor = useMateria(), activa = useSeccionActiva("inicio");
@@ -39,9 +41,10 @@ export function Hero() {
 
     useEffect(() => { if (motor && logo < 0) motor.figura(sel as 0 | 1 | 2); }, [motor, sel, logo]);
     useEffect(() => {
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; // con «menos movimiento» solo cambia si se elige
+        // Con «menos movimiento» o con el movimiento pausado desde el pie, solo cambia si se elige (se consulta en cada vuelta:
+        // la pausa puede llegar con la página abierta).
         const id = setInterval(() => {
-            if (!enVista.current || atento.current.sobre || atento.current.teclado || document.hidden || performance.now() < fijaHasta.current) return;
+            if (sinMovimiento() || !enVista.current || atento.current.sobre || atento.current.teclado || document.hidden || performance.now() < fijaHasta.current) return;
             setFija(false); setLogo(-1); setSel((s) => (s + 1) % OPCIONES.length);
         }, 4200);
         return () => clearInterval(id);
@@ -69,7 +72,7 @@ export function Hero() {
                 <div>
                     <span className="vivo" data-sube=""><b />Disponible para proyectos nuevos</span>
                     <h1><span className="linea-r"><span>Desarrollo</span></span> <strong className="linea-r" style={{ "--i": 1 } as CSSProperties}><span>soluciones.</span></strong></h1>
-                    <p className="bajada" data-sube="" style={{ "--i": 2 } as CSSProperties}>Herramientas útiles, interfaces cuidadas y desarrollo web a medida.</p>
+                    <p className="bajada" data-sube="" style={{ "--i": 2 } as CSSProperties}>Creo tiendas online, sistemas internos y herramientas web a medida para empresas en Chile.</p>
                     <div className="acciones" data-sube="" style={{ "--i": 3 } as CSSProperties}>
                         <a href="#contacto" className="boton lleno">Hablemos de tu proyecto <svg className="flecha" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>
                         <a href="#herramientas" className="boton linea">Probar las herramientas</a>

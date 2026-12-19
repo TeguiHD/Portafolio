@@ -88,3 +88,12 @@
   .bg-ahora span { display: flex; justify-content: space-between; gap: 8px; }
   .bg-ahora b { font-size: 14.5px; margin-left: 0; }
 }
+
+/* En la portada el blog es secundario (revisión de Astra): tambor más bajo y foto más chica que en /blog. */
+#blog.plano .bg-escena { grid-template-columns: 1.3fr .7fr; }
+#blog.plano .bg-tambor { height: clamp(320px, calc(46svh / var(--z, 1)), 440px); }
+/* Reloj (≤ 300 px): los titulares sin miniatura, a todo el ancho (con ella quedaban dos o tres palabras por línea). */
+@media (max-width: 300px) {
+  .bg-lista a { grid-template-columns: minmax(0, 1fr); }
+  .bg-lista img, .bg-lista picture { display: none; }
+}

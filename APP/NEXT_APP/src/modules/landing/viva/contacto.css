@@ -16,7 +16,9 @@
   .ct-correo { flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 16px; border-radius: 24px; font-size: clamp(11px, calc(4.6vw / var(--z, 1)), 13px); }
 }
 .ct-correo:hover { border-color: var(--acento); } .ct-correo:hover i { color: var(--boton-tinta); background: var(--boton); }
-.ct-ir { width: 66px; height: 66px; border-radius: 50%; display: grid; place-items: center; background: var(--boton); color: var(--boton-tinta); transition: scale .35s var(--curva); }
+.ct-ir { min-height: 66px; padding: 0 26px 0 32px; border-radius: 999px; display: inline-flex; align-items: center; gap: 12px; background: var(--boton); color: var(--boton-tinta);
+  font: 650 clamp(16px, calc(1.6vw / var(--z, 1)), 19px) var(--font-inter, Inter), sans-serif; letter-spacing: -.01em; transition: scale .35s var(--curva); }
+@media (max-width: 480px) { .ct-ir { min-height: 56px; padding: 0 20px 0 24px; } }
 .ct-ir svg { transition: rotate .45s var(--curva); } .ct-ir:hover { scale: 1.08; } .ct-ir:hover svg { rotate: 45deg; }
 .ct-correo:focus-visible, .ct-ir:focus-visible, .ct-redes a:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; }
 .ct-redes { display: flex; justify-content: center; gap: 30px; margin-top: 34px; color: var(--mut); font-size: 16px; }

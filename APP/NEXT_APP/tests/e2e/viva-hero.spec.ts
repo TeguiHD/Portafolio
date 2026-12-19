@@ -26,7 +26,7 @@ test.describe("Materia viva: hero", () => {
         await expect(fichas.first()).toHaveAttribute("aria-label", "Next.js");
         // Hasta que la materia toma su forma, la página aún no atiende al cursor.
         await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", "figuras");
-        // Las fichas flotan sin parar: se lleva el cursor a su centro en vez de esperar a que se queden quietas.
+        // Las fichas quedan quietas hasta que se las señala: se lleva el cursor a su centro.
         const caja = (await fichas.nth(1).boundingBox())!;
         await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
         await expect(fichas.nth(1)).toHaveClass(/activa/);

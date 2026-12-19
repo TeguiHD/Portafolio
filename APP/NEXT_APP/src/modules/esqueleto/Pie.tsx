@@ -6,6 +6,7 @@ import { useMateria } from "@/modules/materia/Materia";
 import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import { ApagarAdornos } from "@/modules/temporadas/ApagarAdornos";
 import { anioDe } from "@/modules/temporadas/calendario";
+import { MOVIMIENTO, pausado, pausarMovimiento, vigilarAnimaciones } from "@/lib/movimiento";
 import "./pie.css";
 
 const ENLACES = [
@@ -69,6 +70,29 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
             </div>
             <p className="sl-fin">© {anio} <Link href="/sobre-mi">Nicoholas Lopetegui</Link></p>
             <ApagarAdornos />
+            <PausarMovimiento />
         </footer>
+    );
+}
+
+/**
+ * «Movimiento — Pausar / Reanudar», en todas las páginas: detiene lo que se mueve solo (WCAG 2.2.2), aparte de los adornos
+ * de la temporada. Se recuerda entre visitas (src/lib/movimiento.ts).
+ */
+function PausarMovimiento() {
+    const [quieto, setQuieto] = useState<boolean | null>(null);
+    useEffect(() => {
+        vigilarAnimaciones();
+        const leer = () => setQuieto(pausado());
+        leer();
+        addEventListener(MOVIMIENTO, leer);
+        return () => removeEventListener(MOVIMIENTO, leer);
+    }, []);
+    if (quieto === null) return null;
+    return (
+        <p className="sl-movimiento">
+            Movimiento
+            <button type="button" onClick={() => pausarMovimiento(!quieto)}>{quieto ? "Reanudar" : "Pausar"}</button>
+        </p>
     );
 }

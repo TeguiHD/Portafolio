@@ -154,3 +154,23 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0
    barra, el pie, las migas, la materia ni los botones de buscar: el escritorio ya tiene los suyos. */
 html[data-ventana] .nb, html[data-ventana] .suelo, html[data-ventana] #materia, html[data-ventana] .frente,
 html[data-ventana] nav[aria-label="Ruta de navegación"], html[data-ventana] .hc-acciones { display: none !important; }
+
+/* ===== Pantallas grandes: 4K, proyectores, pantallas de cine y ultraanchas =====
+   La página escala en proporción para conservar la composición de 1920 × 1080 (antes quedaba una columna de 1180 px
+   perdida al centro). El tramo sale del menor de ancho/1920 y alto/1080: una ultraancha (5120 × 1440) crece por su alto.
+   `zoom` multiplica también las unidades de pantalla, así que en el CSS van como calc(100vh / var(--z, 1)).
+   El lienzo de partículas y el fondo (.viva::before) no se escalan: no son hijos de .viva. */
+@media (min-width: 2400px) and (min-height: 1350px) { .viva { --z: 1.25; } }
+@media (min-width: 2880px) and (min-height: 1620px) { .viva { --z: 1.5; } }
+@media (min-width: 3840px) and (min-height: 2160px) { .viva { --z: 2; } }
+@media (min-width: 5760px) and (min-height: 3240px) { .viva { --z: 3; } }
+@media (min-width: 7680px) and (min-height: 4320px) { .viva { --z: 4; } }
+.viva > * { zoom: var(--z, 1); }
+
+/* ===== Relojes y pantallas mínimas (≤ 300 px) ===== */
+@media (max-width: 300px) {
+  .viva { --margen: 12px; }
+  .nb { padding: 6px 6px 6px 12px; gap: 0; width: calc(100vw - 16px); }
+  .nb-marca { font-size: 15px; }
+  .viva-portada h1 { font-size: 13.4vw; margin: 18px 0 18px; }
+}

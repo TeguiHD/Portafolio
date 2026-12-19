@@ -6,7 +6,7 @@ import { PORTADA } from "./viva-utils";
 async function abrirFormulario(page: Page) {
     await page.goto(PORTADA, { waitUntil: "domcontentloaded" });
     await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", /.+/); // ya hidrató
-    await page.getByRole("button", { name: "Escribirme un mensaje" }).click();
+    await page.getByRole("button", { name: "Escríbeme un mensaje" }).click();
     await expect(page.getByRole("dialog", { name: "Escríbeme" })).toBeVisible();
 }
 
@@ -47,7 +47,7 @@ test.describe("Detalles: contacto", () => {
         await page.getByRole("button", { name: "Enviar" }).click();
         await expect(page.locator("#ct-fallo")).toHaveText("No pude enviar el mensaje. Prueba otra vez o escríbeme al correo.");
         await page.getByRole("button", { name: "Cerrar" }).click();
-        await page.getByRole("button", { name: "Escribirme un mensaje" }).click();
+        await page.getByRole("button", { name: "Escríbeme un mensaje" }).click();
         await expect(page.locator("#ct-fallo")).toHaveText("");
         await expect(page.getByLabel(/^Mensaje/)).toHaveValue("Hola, necesito una página para mi negocio.");
     });
