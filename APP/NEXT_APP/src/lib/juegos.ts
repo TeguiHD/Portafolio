@@ -4,7 +4,7 @@ import { RUTA_MOTOR, VERSION_STOCKFISH } from "./stockfish";
 const STOCKFISH = RUTA_MOTOR.slice(0, -1);
 
 /**
- * Los juegos del sitio. Tres se hicieron aquí y corren dentro de la página, contra un bot (src/modules/juegos/<juego>/);
+ * Los juegos del sitio. Casi todos se hicieron aquí y corren dentro de la página (src/modules/juegos/<juego>/);
  * Hypersomnia es un juego libre de otro origen, incrustado desde su sitio en un iframe aislado.
  * Diseño: docs/superpowers/specs/2026-12-16-juegos-propios-design.md.
  */
@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 export interface Juego {
     slug: SlugJuego;
@@ -47,6 +47,45 @@ export interface Juego {
 }
 
 export const JUEGOS: Juego[] = [
+    {
+        slug: "empalme",
+        nombre: "Empalme",
+        resumen: "Una esquina en 3D, una chispa y volantines con hilo de cobre: dos cosas se conectan solo si, desde donde miras, se tocan.",
+        descripcion: "La esquina de la portada se quedó sin luz. La chispa pasa de un objeto a otro únicamente cuando los ves juntos: "
+            + "gira la maqueta hasta que el farol toque un volantín, suelta y el cobre queda tendido entre los dos. Hay que encontrar el "
+            + "camino hasta el letrero de la florería antes de que se acabe la energía, y en difícil pasando por un punto obligado. "
+            + "Los niveles se arman en tu navegador y siempre tienen solución; el del día es el mismo para todos. Es una idea original de "
+            + "este sitio, hecha con la misma maqueta 3D de la portada.",
+        tipo: "propio",
+        solitario: true,
+        detalle: "Tres niveles y uno del día",
+        genero: "Rompecabezas de perspectiva",
+        controles: {
+            pc: ["Girar la esquina: arrastrar, o flechas (con Mayús, más rápido)", "Unir dos puntos que se tocan: soltar, o Enter", "Deshacer: Z", "Pista: P"],
+            tactil: ["Girar la esquina: desliza el dedo", "Unir dos puntos que se tocan: levanta el dedo"],
+        },
+        creditos: [],
+        tam: [1180, 760],
+    },
+    {
+        slug: "colectivo",
+        nombre: "¿Me deja en la esquina?",
+        resumen: "Dos colectivos y dos pasajeros que van al recorrido del otro: planificas uno, manejas el otro y los haces coincidir a tiempo.",
+        descripcion: "Cada colectivo anda solo por su línea y lleva a alguien que necesita bajarse en la otra. Primero planificas el "
+            + "recorrido de uno, turno por turno, y después manejas el segundo mientras el primero repite lo que decidiste. Si coinciden "
+            + "en un paradero de combinación, los pasajeros se cambian. A veces lo mejor es esperar. No hay reloj: cada turno avanza "
+            + "cuando tú quieres. Los barrios se arman en tu navegador, siempre tienen solución y hay uno del día, igual para todos.",
+        tipo: "propio",
+        solitario: true,
+        detalle: "Tres niveles y uno del día",
+        genero: "Rompecabezas por turnos",
+        controles: {
+            pc: ["Avanzar: clic en un lugar vecino, o flechas", "Esperar un turno: Espacio", "Manejar el segundo: Enter", "Deshacer: Z", "Pista: P"],
+            tactil: ["Avanzar: toca un lugar vecino", "Esperar un turno: toca donde estás"],
+        },
+        creditos: [],
+        tam: [1180, 760],
+    },
     {
         slug: "gato",
         nombre: "Gato",
@@ -213,7 +252,7 @@ export const JUEGOS: Juego[] = [
 ];
 
 /** Los que la portada muestra con captura; el resto va como enlaces de texto, para que la sección no crezca con cada juego. */
-export const DESTACADOS_PORTADA: SlugJuego[] = ["ajedrez", "sudoku", "reversi", "hypersomnia"];
+export const DESTACADOS_PORTADA: SlugJuego[] = ["empalme", "ajedrez", "sudoku", "hypersomnia"];
 
 /** «a, b y c». */
 export const enumerar = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);

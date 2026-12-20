@@ -1,0 +1,62 @@
+/* Empalme (prefijo em-). El escenario mantiene la proporción del cuadro del juego (motor.ts, MARCO). Todo lo de encima
+   está en metros de la maqueta: --k agranda los bornes cuando hay pocos píxeles por metro. */
+.pt .pt-cuerpo:has(.em-escenario) { --lado: clamp(280px, min(100cqi - var(--relleno), (var(--lado-max) + 40px) * 1.25), 900px); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.em-escenario) { --lado: clamp(280px, min(100cqi - 370px - var(--relleno), (var(--lado-max) + 80px) * 1.25), 980px); } }
+
+.em-escenario { position: relative; aspect-ratio: 1.25; border-radius: 22px; overflow: hidden; isolation: isolate; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(120% 90% at 50% 8%, #16304f, #0b1526 58%, #070b14); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 16%, transparent); }
+.em-escenario:active { cursor: grabbing; }
+.em-escenario:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+/* El barrio está sin luz hasta que la chispa llega al letrero. */
+.em-maqueta { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; filter: brightness(.58) saturate(.7); transition: opacity .7s, filter 1.4s; }
+.em-escenario[data-fin] .em-maqueta { filter: none; }
+.em-escenario[data-dibujo="lista"] .em-maqueta { opacity: 1; }
+.em-encima { position: absolute; inset: 0; width: 100%; height: 100%; display: block; --k: 1; }
+.em-crece { transform: scale(var(--k)); }
+
+/* Sin WebGL: los volúmenes del barrio. */
+.em-suelo { fill: #1d2c4a; } .em-oficina { fill: #2c4368; } .em-taller { fill: #24507f; } .em-tienda { fill: #6b3a3a; }
+.em-oficina, .em-taller, .em-tienda { stroke: #0b1526; stroke-width: .1; opacity: .92; }
+
+.em-hilo { stroke: #cfe3ff; stroke-opacity: .28; stroke-width: .05; stroke-dasharray: .22 .2; }
+.em-cobre { stroke: #ffc98a; stroke-width: .16; stroke-linecap: round; }
+.em-brillo { stroke: #ff9a3d; stroke-opacity: .34; stroke-width: .55; stroke-linecap: round; }
+.em-borne { fill: #0b1526; stroke: #f0b27a; stroke-width: .17; }
+.em-punto[data-usado] .em-borne { fill: #ffb067; stroke: #ffe3c2; }
+.em-punto[data-aqui] .em-borne { fill: #fff4d6; stroke: #ffd27a; r: .62; }
+.em-chispa { fill: #7a3b00; transform: scale(.62); }
+.em-punto[data-aqui] .em-borne { filter: drop-shadow(0 0 .45px #ffce73) drop-shadow(0 0 1.2px #ffb13d); animation: em-late 1.5s ease-in-out infinite; }
+.em-halo { fill: none; stroke: var(--em-meta, #5eead4); stroke-width: .13; stroke-dasharray: .34 .2; }
+.em-paso { fill: none; stroke: #ffd166; stroke-width: .13; }
+.em-punto[data-usado] .em-paso { stroke-opacity: .35; }
+.em-punto[data-frente] .em-borne { stroke: #fff; fill: #5eead4; r: .72; }
+.em-punto[data-pista] .em-borne { stroke: #fff; animation: em-llama 1s ease-in-out infinite; }
+
+.em-papel { stroke: #fff; stroke-opacity: .75; stroke-width: .06; }
+.em-dibujo { fill: none; stroke: #fff; stroke-opacity: .8; stroke-width: .13; }
+.em-cola { fill: none; stroke: #fff; stroke-opacity: .7; stroke-width: .07; }
+.em-v0 .em-papel { fill: #e5383b; } .em-v1 .em-papel { fill: #2667d9; } .em-v2 .em-papel { fill: #f2b705; } .em-v3 .em-papel { fill: #1f9d55; } .em-v4 .em-papel { fill: #e9eef5; } .em-v5 .em-papel { fill: #f3722c; }
+.em-v2 .em-dibujo, .em-v4 .em-dibujo { stroke: #22304a; }
+.em-volantin { animation: em-viento 5.2s ease-in-out infinite; }
+.em-v1, .em-v4 { animation-duration: 6.4s; animation-delay: -2s; } .em-v2, .em-v5 { animation-duration: 4.6s; animation-delay: -3.1s; }
+
+.em-aviso { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; margin: 0; max-width: calc(100% - 28px); padding: 8px 14px; border-radius: 10px; background: rgb(7 11 20 / .82); color: #f4f8ff; font-size: 15px; line-height: 1.35; text-align: center; text-wrap: balance; pointer-events: none; }
+.em-escenario[data-fin] .em-cobre { stroke: #fff1cf; animation: em-corre 1.1s ease-out; }
+.em-escenario[data-fin] .em-hilo { stroke-opacity: .12; }
+
+.em-mision { margin: 0; color: var(--mut); font-size: 16px; line-height: 1.5; min-height: 3em; }
+.em-ajustes { display: grid; gap: 10px; }
+.em-ajustes label { display: flex; align-items: flex-start; gap: 10px; color: var(--txt); font-size: 15px; line-height: 1.4; cursor: pointer; }
+.em-ajustes input { margin: 2px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--acento); }
+.em-lista { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+.em-lista li { border-bottom: 1px solid var(--linea); }
+.em-lista button { width: 100%; min-height: 44px; padding: 8px 2px; border: 0; background: none; color: var(--txt); font: inherit; font-size: 15.5px; text-align: left; cursor: pointer; }
+.em-lista button:hover:not(:disabled) { color: var(--acento); }
+.em-lista button:disabled { color: var(--mut); cursor: default; }
+
+@keyframes em-late { 50% { filter: drop-shadow(0 0 .8px #ffce73) drop-shadow(0 0 2.2px #ffb13d); } }
+@keyframes em-llama { 50% { stroke-width: .42; } }
+@keyframes em-viento { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+@keyframes em-corre { from { stroke-width: .5; } }
+@media (prefers-reduced-motion: reduce) { .em-escenario * { animation: none !important; transition: none !important; } }
+html[data-pausa] .em-escenario * { animation: none !important; }

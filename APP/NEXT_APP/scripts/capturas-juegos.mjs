@@ -4,7 +4,7 @@
  * servidor local con una posición fija ya guardada, captura el área del juego y escribe public/juegos/<slug>.avif
  * (1280 × 720) y sus versiones de 960 y 640 px.
  *
- *   node scripts/capturas-juegos.mjs gato [cuatro-en-linea ajedrez buscaminas sudoku damas reversi]
+ *   node scripts/capturas-juegos.mjs empalme [colectivo gato cuatro-en-linea ajedrez buscaminas sudoku damas reversi]
  *   BASE=http://127.0.0.1:3000 (por omisión: el servidor de prod-local.sh)
  */
 import { createRequire } from "node:module";
@@ -19,6 +19,38 @@ const DESTINO = fileURLToPath(new URL("../public/juegos/", import.meta.url));
 
 /** La partida que se guarda antes de abrir cada juego: una posición a media partida, con la persona por jugar. */
 const POSICIONES = {
+    // Un difícil a medio camino, con la esquina girada para que se vea el cobre tendido.
+    empalme: {
+        ventana: { width: 1600, height: 1000 },
+        clave: "juegos:empalme:partida",
+        valor: { v: 1, modo: "dificil", fecha: null, semilla: 7932, camino: [], ayudas: 0, sonido: false, lista: false },
+        antes: async (pagina) => {
+            const t = pagina.locator('.em-escenario[data-dibujo="lista"]');
+            await t.waitFor({ timeout: 60_000 });
+            await pagina.getByLabel("Lista de uniones").check();
+            for (let i = 0; i < 3; i++) await pagina.locator(".em-lista button:enabled").first().click();
+            await pagina.getByLabel("Lista de uniones").uncheck();
+            await t.focus();
+            for (let i = 0; i < 4; i++) await pagina.keyboard.press("Shift+ArrowLeft");
+            await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
+            await pagina.waitForTimeout(1500);
+        },
+    },
+    // Con el primero planificado y el segundo a un turno de encontrarse.
+    colectivo: {
+        ventana: { width: 1800, height: 1100 },
+        clave: "juegos:colectivo:partida",
+        valor: { v: 1, modo: "dificil", fecha: null, semilla: 12, planes: [[], []], turno: 0, pistas: 0 },
+        antes: async (pagina) => {
+            const pista = pagina.getByRole("button", { name: "Pista" });
+            const seguir = async (turnos) => { for (let i = 0; i < turnos; i++) { await pista.click(); const s = pagina.locator("[data-sugerido][data-puede]"); if (!(await s.count())) return; await s.click(); } };
+            await seguir(12);
+            await pagina.getByRole("button", { name: "Manejar el segundo" }).click();
+            await seguir(3);
+            await pagina.mouse.move(0, 0);
+            await pagina.evaluate(() => (document.activeElement instanceof HTMLElement || document.activeElement instanceof SVGElement) && document.activeElement.blur());
+        },
+    },
     gato: {
         clave: "juegos:gato:partida",
         valor: { v: 1, partida: { modo: "clasico", nivel: "medio", primero: "X", jugadas: [4, 0, 2, 6] }, ajustes: { modo: "clasico", nivel: "medio", empieza: "persona" } },
@@ -85,7 +117,8 @@ if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {
     process.exit(1);
 }
 
-const navegador = await chromium.launch();
+// WebGL por programa: la maqueta de Empalme se dibuja también en un equipo sin tarjeta gráfica.
+const navegador = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
     for (const slug of slugs) {
         const { clave, valor, antes, ventana } = POSICIONES[slug];
@@ -93,10 +126,12 @@ try {
         await pagina.addInitScript(([k, v]) => localStorage.setItem(k, v), [clave, JSON.stringify(valor)]);
         await pagina.goto(`${BASE}/juegos/${slug}`, { waitUntil: "networkidle" });
         // Sin las luces ni las partículas del fondo: la tarjeta muestra el juego.
-        await pagina.addStyleTag({ content: ".frente, canvas { display: none !important; } .jg-cab > .ancho { visibility: hidden; }" });
+        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
         await pagina.locator(".pt").waitFor();
         await antes?.(pagina);
         await pagina.waitForTimeout(400);
+        // boundingBox mide desde la ventana y el recorte, desde la página: tienen que partir del mismo lugar.
+        await pagina.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
         // El área del juego, agrandada hasta 16:9 con el fondo de la página alrededor (sin recortar el tablero ni el panel).
         const caja = await pagina.locator(".jg-escena").boundingBox();
         const margen = 28;

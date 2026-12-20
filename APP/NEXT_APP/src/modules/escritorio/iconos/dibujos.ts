@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -93,6 +93,22 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<path d="M15.6 30.6l.9-4 2.5 2.1 2.5-2.1.9 4Z" fill="#d97706"/>`
         + `<circle cx="29" cy="19" r="7.2" fill="url(#${u}n)" stroke="#000" stroke-opacity=".35"/><circle cx="29" cy="19" r="4.6" fill="none" stroke="#fca5a5" stroke-opacity=".35"/>`
         + `<rect x="4.5" y="4.5" width="39" height="39" rx="6.5" fill="none" stroke="#0f172a" stroke-opacity=".2"/>`,
+
+    // Empalme: un volantín y un farol de noche, unidos por el cobre encendido.
+    "juego-empalme": (u) => `<defs>${lineal(`${u}a`, "#1b3a63", "#070b14", 1, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
+        + `<path d="M31 17 16 33" stroke="#ff9a3d" stroke-opacity=".4" stroke-width="6" stroke-linecap="round"/><path d="M31 17 16 33" stroke="#ffd29b" stroke-width="2" stroke-linecap="round"/>`
+        + `<path d="M31 7.5 39 17l-8 9.5L23 17Z" fill="#e5383b"/><path d="M31 7.5 39 17H23Z" fill="#2667d9"/><path d="M31 7.5v19M23 17h16" stroke="#fff" stroke-opacity=".8" stroke-width="1.1"/><path d="M31 26.5q3.4 3.2 0 6.2t0 6" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.3"/>`
+        + `<circle cx="16" cy="33" r="5.6" fill="#fff4d6" stroke="#ffd27a" stroke-width="1.4"/><path d="m17.2 28.9-3.9 4.9h2.2l-.8 3.6 3.9-4.9h-2.2Z" fill="#7a3b00"/>`
+        + `<rect x="4.5" y="4.5" width="39" height="39" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
+
+    // ¿Me deja en la esquina?: dos líneas que se cruzan y un colectivo.
+    "juego-colectivo": (u) => `<defs>${lineal(`${u}a`, "#1d3557", "#0b1526", 1, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
+        + `<path d="M9 15h30" stroke="#2dd4bf" stroke-width="3.2" stroke-linecap="round"/><path d="M33 8v32" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round" stroke-dasharray=".1 5"/>`
+        + `<rect x="29" y="11" width="8" height="8" rx="2" fill="#0b1526" stroke="#e8eff9" stroke-width="1.8"/>`
+        + `<path d="M8.5 35v-5q0-2 2-2h2.6l4.2-5.6h8.2l4.4 5.6h.6q2 0 2 2v5Z" fill="#fbbf24" stroke="#0b1220" stroke-width="1"/><path d="M16.2 28l2.4-3.4h2.7V28Zm6.8 0v-3.4h1.6l2.5 3.4Z" fill="#0b1526"/><circle cx="14.6" cy="35.4" r="3.2" fill="#0b1220" stroke="#e8eff9" stroke-width="1.2"/><circle cx="26.6" cy="35.4" r="3.2" fill="#0b1220" stroke="#e8eff9" stroke-width="1.2"/>`
+        + `<rect x="4.5" y="4.5" width="39" height="39" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
 
     // Reversi: paño verde con discos negros y blancos en diagonal.
     "juego-reversi": (u) => `<defs>${lineal(`${u}a`, "#15803d", "#14532d", 1, 1)}</defs>`
