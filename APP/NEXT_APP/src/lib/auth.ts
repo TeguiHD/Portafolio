@@ -4,8 +4,10 @@ import { geoDeCloudflare, type GeoCloudflare } from "@/lib/vps/geo-ip";
 import Credentials from "next-auth/providers/credentials"
 import { randomBytes } from "crypto"
 import { prisma } from "@/lib/prisma"
-import { verifyPassword, hashEmail, decryptEmail } from "@/lib/security.server"
-import { checkRateLimit, resetRateLimit } from "@/lib/redis"
+import { verifyPassword, verificarRelleno, hashEmail, decryptEmail } from "@/lib/security.server"
+import { estrenarCodigoMfa, gastarIntentoIngreso, gastarIntentoMfa, ingresoCorrecto, olvidarIntentosMfa } from "@/lib/intentos.server"
+import { PAUSA_MINUTOS, POR_ORIGEN, debeBloquearCuenta } from "@/lib/auth/politica-ingreso"
+import { bloqueaApiSinMfa, rutaDePeticion } from "@/lib/auth/ruta-peticion"
 import { readSecret } from "@/lib/read-secret"
 import { generateFingerprint, detectAnomalies } from "@/lib/security-hardened"
 import { SecurityLogger, shouldBlockIp } from "@/lib/security-logger"
@@ -60,11 +62,6 @@ class InvalidMFACodeError extends CredentialsSignin {
 
 const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
 const SESSION_ACTIVITY_SYNC_INTERVAL_MS = 5 * 60 * 1000;
-const MFA_EXEMPT_API_PATHS = new Set([
-    "/api/profile",
-    "/api/audit/event",
-])
-const MFA_EXEMPT_API_PREFIXES = ["/api/auth/"]
 
 // Lazy-cached secret used for device fingerprinting (anomaly detection).
 // Reads from Docker Secret first, then env var, then generates a one-time value.
@@ -91,65 +88,13 @@ function sanitizeRecoveryCode(value: unknown): string {
     return value.replace(/[^A-Za-z0-9-]/g, "").slice(0, 20).toUpperCase()
 }
 
-function normalizeRequestPath(value: string | null): string {
-    if (!value) {
-        return ""
-    }
-
-    const trimmedValue = value.trim()
-    if (!trimmedValue) {
-        return ""
-    }
-
-    if (trimmedValue.startsWith("/")) {
-        return trimmedValue
-    }
-
+/** La ruta que puso el proxy; fuera de una petición no hay cabeceras y bloqueaApiSinMfa se cierra. */
+async function rutaActual(): Promise<string | null> {
     try {
-        return new URL(trimmedValue).pathname
+        return rutaDePeticion(await headers())
     } catch {
-        return ""
+        return null
     }
-}
-
-async function getRequestPath(): Promise<string> {
-    try {
-        const headersList = await headers()
-        const headerCandidates = [
-            headersList.get("x-invoke-path"),
-            headersList.get("x-next-pathname"),
-            headersList.get("next-url"),
-            headersList.get("x-matched-path"),
-            headersList.get("referer"),
-        ]
-
-        for (const candidate of headerCandidates) {
-            const pathname = normalizeRequestPath(candidate)
-            if (pathname) {
-                return pathname
-            }
-        }
-    } catch {
-        return ""
-    }
-
-    return ""
-}
-
-function shouldBlockMissingMfaApi(pathname: string, mfaEnabled: boolean): boolean {
-    if (mfaEnabled) {
-        return false
-    }
-
-    if (!pathname.startsWith("/api/")) {
-        return false
-    }
-
-    if (MFA_EXEMPT_API_PATHS.has(pathname)) {
-        return false
-    }
-
-    return !MFA_EXEMPT_API_PREFIXES.some((prefix) => pathname.startsWith(prefix))
 }
 
 const nextAuth = NextAuth({
@@ -168,7 +113,8 @@ const nextAuth = NextAuth({
                 const ipAddress = ipCliente(headersList)
                 const userAgent = headersList.get('user-agent') || 'unknown'
 
-                // SECURITY: Check if IP is blocked due to threat score
+                // Todo rechazo responde lo mismo (null) y tarda parecido: ni el texto ni el reloj delatan si el correo tiene
+                // cuenta, si está suspendida o si quedó en pausa. El motivo real queda en el registro de seguridad.
                 if (shouldBlockIp(ipAddress)) {
                     SecurityLogger.auth({
                         success: false,
@@ -177,7 +123,7 @@ const nextAuth = NextAuth({
                         reason: 'IP_BLOCKED_THREAT_SCORE',
                         method: 'credentials'
                     })
-                    throw new Error("Access denied. Please try again later.")
+                    return null
                 }
 
                 if (!credentials?.email || !credentials?.password) {
@@ -194,6 +140,7 @@ const nextAuth = NextAuth({
 
                 const email = (credentials.email as string).trim().toLowerCase()
                 const password = credentials.password as string
+                if (typeof password !== "string" || password.length > 1024 || email.length > 320) return null
                 const mfaCode = sanitizeMFACode(credentials.mfaCode)
                 const mfaRecoveryCode = sanitizeRecoveryCode(credentials.mfaRecoveryCode)
                 logger.auth.debug('Login attempt')
@@ -201,24 +148,27 @@ const nextAuth = NextAuth({
                 // Hash email for database lookup (emails are stored as hashes)
                 const emailHash = hashEmail(email)
 
-                // Rate limiting - prevent brute force attacks (Redis-backed, persists across restarts).
-                // OWASP ASVS v4.0 §2.2.1 / MITRE ATT&CK T1110: Brute Force mitigation.
-                // redis.ts uses SECONDS (not ms) — 15 * 60 = 900 seconds = 15 minutes.
-                const rateLimit = await checkRateLimit(emailHash, 5, 15 * 60)
-                if (!rateLimit.allowed) {
+                // Tope por correo y origen, y otro más amplio por cuenta (src/lib/auth/politica-ingreso.ts).
+                const intento = await gastarIntentoIngreso(emailHash, ipAddress)
+                if (!intento.permitido) {
                     logger.auth.warn('Rate limited')
                     SecurityLogger.bruteForce({
                         ipAddress,
                         userAgent,
                         targetResource: '/api/auth/login',
-                        attemptCount: 5
+                        attemptCount: POR_ORIGEN.intentos
                     })
-                    throw new Error("Too many login attempts. Please try again later.")
+                    return null
                 }
 
                 const user = await prisma.user.findUnique({
                     where: { email: emailHash }
                 })
+
+                // La clave se comprueba siempre y antes que nada: si no hay cuenta, contra un hash de relleno.
+                const passwordMatch = user
+                    ? await verifyPassword(password, user.password)
+                    : await verificarRelleno(password)
 
                 if (!user) {
                     logger.auth.debug('User not found')
@@ -233,8 +183,8 @@ const nextAuth = NextAuth({
                 }
 
                 // Check if account is locked (database-backed lockout)
-                if (user.lockedUntil && user.lockedUntil > new Date()) {
-                    const minutes = Math.ceil((user.lockedUntil.getTime() - Date.now()) / 60000)
+                // Un origen desde el que ya entró no queda fuera por los intentos de otros.
+                if (!intento.conocido && user.lockedUntil && user.lockedUntil > new Date()) {
                     logger.auth.warn('Account locked', { userId: user.id })
                     SecurityLogger.auth({
                         success: false,
@@ -244,7 +194,7 @@ const nextAuth = NextAuth({
                         reason: 'ACCOUNT_LOCKED',
                         method: 'credentials'
                     })
-                    throw new Error(`Account locked. Try again in ${minutes} minutes.`)
+                    return null
                 }
 
                 // Check if user is active
@@ -258,7 +208,7 @@ const nextAuth = NextAuth({
                         reason: 'ACCOUNT_SUSPENDED',
                         method: 'credentials'
                     })
-                    throw new Error("Account suspended. Please contact support.")
+                    return null
                 }
 
                 // SECURITY: Detect anomalies in request patterns
@@ -293,21 +243,13 @@ const nextAuth = NextAuth({
                             score: anomalyScore.score,
                             reasons: anomalyScore.reasons
                         })
-                        throw new Error("Login blocked due to suspicious activity. Please verify your identity.")
+                        return null
                     }
                 }
-
-                // Verify password using Argon2id
-                const passwordMatch = await verifyPassword(
-                    password,
-                    user.password
-                )
 
                 if (!passwordMatch) {
                     // Increment failed attempts
                     const newAttempts = user.failedLoginAttempts + 1
-                    const MAX_ATTEMPTS = 5
-                    const LOCKOUT_MINUTES = 15
 
                     // Log failed attempt
                     SecurityLogger.auth({
@@ -319,13 +261,13 @@ const nextAuth = NextAuth({
                         method: 'credentials'
                     })
 
-                    if (newAttempts >= MAX_ATTEMPTS) {
+                    if (debeBloquearCuenta(newAttempts)) {
                         // Lock the account
                         await prisma.user.update({
                             where: { id: user.id },
                             data: {
                                 failedLoginAttempts: newAttempts,
-                                lockedUntil: new Date(Date.now() + LOCKOUT_MINUTES * 60 * 1000)
+                                lockedUntil: new Date(Date.now() + PAUSA_MINUTOS * 60 * 1000)
                             }
                         })
                         logger.auth.warn('Account locked - too many attempts', { userId: user.id })
@@ -335,7 +277,6 @@ const nextAuth = NextAuth({
                             targetResource: `/user/${user.id}`,
                             attemptCount: newAttempts
                         })
-                        throw new Error(`Account locked for ${LOCKOUT_MINUTES} minutes due to too many failed attempts.`)
                     } else {
                         await prisma.user.update({
                             where: { id: user.id },
@@ -370,6 +311,12 @@ const nextAuth = NextAuth({
                         throw new MFARequiredError()
                     }
 
+                    // Quien llega aquí ya tiene la clave: los códigos llevan su propio tope, por cuenta y sin importar el origen.
+                    if (!(await gastarIntentoMfa(user.id)).allowed) {
+                        SecurityLogger.bruteForce({ ipAddress, userAgent, targetResource: '/api/auth/login#mfa', attemptCount: POR_ORIGEN.intentos })
+                        throw new InvalidMFACodeError()
+                    }
+
                     if (mfaRecoveryCode) {
                         const recoveryResult = useRecoveryCode(mfaRecoveryCode, user.mfaRecoveryCodes)
 
@@ -388,7 +335,7 @@ const nextAuth = NextAuth({
                         successfulLoginData.mfaRecoveryCodes = recoveryResult.remainingCodes
                         authMethod = 'credentials+mfa_recovery'
                     } else {
-                        const verifiedMFA = verifyMFA(user.mfaSecret, mfaCode)
+                        const verifiedMFA = verifyMFA(user.mfaSecret, mfaCode) && await estrenarCodigoMfa(user.id, mfaCode)
 
                         if (!verifiedMFA) {
                             SecurityLogger.auth({
@@ -413,8 +360,8 @@ const nextAuth = NextAuth({
                     data: successfulLoginData
                 })
 
-                // Reset rate limit on successful login
-                await resetRateLimit(emailHash)
+                await ingresoCorrecto(emailHash, ipAddress)
+                if (user.mfaEnabled) await olvidarIntentosMfa(user.id)
 
                 // Decrypt email for session (if encrypted version exists)
                 const userAny = user as typeof user & { emailEncrypted?: string | null }
@@ -678,8 +625,7 @@ export const auth: typeof baseAuth = (async (..._args) => {
         return null
     }
 
-    const requestPath = await getRequestPath()
-    if (shouldBlockMissingMfaApi(requestPath, user.mfaEnabled)) {
+    if (bloqueaApiSinMfa(await rutaActual(), user.mfaEnabled)) {
         return null
     }
 

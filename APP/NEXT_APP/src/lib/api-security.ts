@@ -18,6 +18,7 @@ import { ipCliente } from "@/lib/ip-cliente";
 import { NextRequest, NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { auth } from '@/lib/auth'
+import { readSecret } from '@/lib/read-secret'
 import { prisma } from '@/lib/prisma'
 import { 
     sanitizeObject, 
@@ -334,7 +335,7 @@ export async function secureApiEndpoint(
                     ['accept-language', headersList.get('accept-language') || ''],
                     ['accept-encoding', headersList.get('accept-encoding') || '']
                 ]),
-                process.env.ENCRYPTION_KEY || 'placeholder-key'
+                readSecret('encryption-key', 'ENCRYPTION_KEY')
             )
             
             const anomalyResult = detectAnomalies(session.user.id, fingerprint)

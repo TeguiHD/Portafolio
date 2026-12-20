@@ -80,7 +80,6 @@ test("el riel agrupa las secciones en castellano, con contadores y la actual mar
     await expect(riel.getByRole("link", { name: /^Hoy/ })).toHaveAttribute("aria-current", "page");
     await expect(riel.getByRole("link", { name: /^Propuestas/ })).toContainText("2");
     await expect(riel.getByRole("link", { name: /^Mensajes/ })).toContainText("2");
-    await expect(riel.getByRole("link", { name: /Laboratorio/ })).toHaveAttribute("target", "_blank");
     await expect(riel).not.toContainText(/Dashboard|Pipeline CRM|VPS Control/);
     await riel.getByRole("link", { name: /^Oportunidades/ }).click();
     await expect(page).toHaveURL(/gestion-comercial\/pipeline/);

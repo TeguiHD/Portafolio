@@ -5,6 +5,7 @@
  * el nonce no es opcional: es lo que hace que estos datos existan.
  */
 import { getNonce } from "@/lib/nonce";
+import { jsonParaScript } from "@/lib/json-en-script";
 import type { JsonLdObject } from "@/lib/seo/schemas";
 
 interface JsonLdProps {
@@ -27,7 +28,7 @@ export async function JsonLd({ schema }: JsonLdProps) {
                     // nonce real y un JSON-LD no se ejecuta: el aviso es benigno.
                     suppressHydrationWarning
                     type="application/ld+json"
-                    dangerouslySetInnerHTML={{ __html: JSON.stringify(block) }}
+                    dangerouslySetInnerHTML={{ __html: jsonParaScript(block) }}
                 />
             ))}
         </>

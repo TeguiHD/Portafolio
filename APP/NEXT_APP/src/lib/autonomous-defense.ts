@@ -88,7 +88,6 @@ function isExpensiveEndpoint(resource?: string): boolean {
         '/api/cv/chat',
         '/api/quotations/chat',
         '/api/jobs/vacancies',
-        '/api/quotations/generate',
     ].some((prefix) => resource.startsWith(prefix))
 }
 

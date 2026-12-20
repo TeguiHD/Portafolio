@@ -7,6 +7,7 @@ import { hasPermission } from "@/lib/permission-check";
 import { logger } from "@/lib/logger";
 import type { Role } from '@/generated/prisma/client';
 import { validateRut, cleanRut } from "@/lib/rut";
+import { codigoDeCliente } from "@/lib/codigos-acceso";
 
 /**
  * Quien llama tiene que estar en el panel, poder editar cotizaciones y ser dueño del cliente
@@ -171,15 +172,6 @@ function generateSlug(name: string): string {
         .substring(0, 50); // Limit length
 }
 
-function generateAccessCode(): string {
-    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    let code = "";
-    for (let i = 0; i < 6; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-    }
-    return code;
-}
-
 interface CreateClientData {
     name: string;
     company?: string;
@@ -238,7 +230,7 @@ export async function createClientAction(data: CreateClientData) {
         }
 
         // Generate and hash access code
-        const accessCode = generateAccessCode();
+        const accessCode = codigoDeCliente();
         const hashedCode = await hash(accessCode);
 
         const client = await prisma.quotationClient.create({

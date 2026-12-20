@@ -119,7 +119,7 @@ export async function POST(request: NextRequest) {
                             action: "ai_examples",
                             ip: ipParaUso(ip),
                             metadata: {
-                                regex: regex.slice(0, 100),
+                                largo: regex.length,
                                 examplesCount: examplesResult.examples?.length || 0,
                                 success: examplesResult.success,
                                 latencyMs: examplesResult.latencyMs,
@@ -194,7 +194,7 @@ export async function POST(request: NextRequest) {
                             action: "ai_code",
                             ip: ipParaUso(ip),
                             metadata: {
-                                regex: regex.slice(0, 100),
+                                largo: regex.length,
                                 language,
                                 mode: mode || "match",
                                 success: codeResult.success,
@@ -249,8 +249,7 @@ export async function POST(request: NextRequest) {
                         action: "ai_generate",
                         ip: ipParaUso(ip),
                         metadata: {
-                            prompt: prompt.slice(0, 100),  // Store truncated prompt
-                            regex: result.regex || null,
+                            largo: prompt.length,
                             success: result.success,
                             latencyMs: result.latencyMs,
                             error: result.error || null,

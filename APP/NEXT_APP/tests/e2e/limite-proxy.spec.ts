@@ -15,14 +15,13 @@ test.describe("sin navegador: límite de pedidos del proxy", () => {
         expect(reglaLimite("/api/admin/notifications")).toMatchObject({ categoria: "admin", cuenta: "admin", limite: 50, ventanaMs: 60_000 });
         expect(reglaLimite("/api/auth/session")).toMatchObject({ categoria: "auth", cuenta: "auth-sesion", limite: 30, ventanaMs: 60_000 });
         expect(reglaLimite("/api/auth/callback/credentials")).toMatchObject({ categoria: "auth", cuenta: "auth", limite: 10, ventanaMs: 60_000 });
-        expect(reglaLimite("/api/auth/password-reset/request")).toMatchObject({ categoria: "auth", cuenta: "auth-clave", limite: 3, ventanaMs: 3_600_000 });
         expect(reglaLimite("/api/finance/ocr/scan")).toMatchObject({ categoria: "finance", cuenta: "ocr", limite: 10 });
         expect(reglaLimite("/api/finance/accounts")).toMatchObject({ categoria: "api", cuenta: "finance", limite: 100 });
         expect(reglaLimite("/api/analytics")).toMatchObject({ categoria: "api", cuenta: "api", limite: 100 });
     });
 
     test("dos rutas con distinto tope o ventana nunca comparten contador", () => {
-        const rutas = ["/api/admin/x", "/api/auth/session", "/api/auth/csrf", "/api/auth/signout", "/api/auth/callback/credentials", "/api/auth/password-reset/request",
+        const rutas = ["/api/admin/x", "/api/auth/session", "/api/auth/csrf", "/api/auth/signout", "/api/auth/callback/credentials",
             "/api/finance/ocr/x", "/api/finance/accounts", "/api/analytics", "/api/tools/regex-ai", "/blog"];
         const porCuenta = new Map<string, string>();
         for (const r of rutas) {

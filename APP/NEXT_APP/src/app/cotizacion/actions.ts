@@ -31,6 +31,10 @@ export async function ingresarPortalAction(
         return { success: false, error: "Escribe tu usuario y tu contraseña." };
     }
 
+    // Y por cuenta, desde cualquier IP: rotando direcciones no se prueban claves sin fin contra un mismo cliente.
+    const porCuenta = await checkRateLimit(`portal_cuenta:${slug}`, 60, 60 * 60);
+    if (!porCuenta.allowed) return { success: false, error: "Demasiados intentos. Prueba de nuevo en una hora." };
+
     const cliente = await prisma.quotationClient.findUnique({
         where: { slug },
         select: { id: true, slug: true, accessCode: true, isActive: true },

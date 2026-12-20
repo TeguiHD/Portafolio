@@ -3,34 +3,19 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
-import { randomBytes } from "crypto";
-import { hash, verify } from "argon2";
+import { crearCodigoCompartir, huellaCompartir, limpiarCodigoCompartir } from "@/lib/codigos-acceso";
 import type { PermissionLevel } from '@/generated/prisma/client';
 
 /**
  * Enterprise-grade Client Sharing Service
  * 
  * Security measures:
- * - Cryptographically secure code generation (32 bytes, base64url encoded)
- * - Argon2 hashed storage of sharing codes
+ * - Códigos de 256 bits al azar; en la base solo su huella (src/lib/codigos-acceso.ts)
  * - Time-limited codes with configurable expiration
  * - Single-use or limited-use codes
  * - Full audit trail
  * - Rate limiting through database
  */
-
-// Generate cryptographically secure sharing code
-function generateSecureShareCode(): string {
-    // 32 bytes = 256 bits of entropy, URL-safe base64
-    const buffer = randomBytes(32);
-    return buffer.toString("base64url");
-}
-
-// Format code for display (readable chunks)
-function formatCodeForDisplay(code: string): string {
-    // Split into 4-character chunks for readability
-    return code.match(/.{1,6}/g)?.join("-") || code;
-}
 
 export interface GenerateShareCodeInput {
     clientId: string;
@@ -85,8 +70,7 @@ export async function generateShareCode(
         }
 
         // Generate secure code
-        const plainCode = generateSecureShareCode();
-        const hashedCode = await hash(plainCode);
+        const { codigo, visible } = crearCodigoCompartir();
 
         // Calculate expiration
         const expiresAt = new Date(Date.now() + input.expiresInHours * 60 * 60 * 1000);
@@ -94,7 +78,7 @@ export async function generateShareCode(
         // Create the share code record
         await prisma.clientShareCode.create({
             data: {
-                code: hashedCode,
+                code: huellaCompartir(codigo),
                 clientId: input.clientId,
                 createdById: input.createdById,
                 permission: input.permission,
@@ -107,8 +91,8 @@ export async function generateShareCode(
 
         return {
             success: true,
-            code: plainCode,
-            formattedCode: formatCodeForDisplay(plainCode),
+            code: codigo,
+            formattedCode: visible,
             expiresAt,
         };
     } catch (error) {
@@ -137,34 +121,10 @@ export async function redeemShareCode(
     input: RedeemShareCodeInput
 ): Promise<RedeemShareCodeResult> {
     try {
-        // Clean input code (remove dashes if formatted)
-        const cleanCode = input.code.replace(/-/g, "");
-
-        // Get all active, non-expired codes
-        const activeCodes = await prisma.clientShareCode.findMany({
-            where: {
-                isActive: true,
-                expiresAt: { gt: new Date() },
-            },
-            include: {
-                client: true,
-            },
+        const matchedShareCode = await prisma.clientShareCode.findFirst({
+            where: { code: huellaCompartir(limpiarCodigoCompartir(input.code)), isActive: true, expiresAt: { gt: new Date() } },
+            include: { client: { select: { name: true } } },
         });
-
-        // Find matching code by verifying hash
-        let matchedShareCode = null;
-        for (const shareCode of activeCodes) {
-            try {
-                const isMatch = await verify(shareCode.code, cleanCode);
-                if (isMatch) {
-                    matchedShareCode = shareCode;
-                    break;
-                }
-            } catch {
-                // Hash verification failed, try next
-                continue;
-            }
-        }
 
         if (!matchedShareCode) {
             return { success: false, error: "Código inválido o expirado" };

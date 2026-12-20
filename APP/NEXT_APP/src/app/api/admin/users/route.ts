@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword, encryptEmail, decryptEmail } from "@/lib/security.server";
 import { NotificationHelpers } from "@/lib/notificationService";
 import { createAuditLog, AuditActions } from "@/lib/audit";
-import { resetRateLimit } from "@/lib/redis";
+import { quitarPausaIngreso } from "@/lib/intentos.server";
 import { getUserEffectivePermissions } from "@/lib/permission-check";
 import { Prisma, type Role } from '@/generated/prisma/client';
 
@@ -269,7 +269,7 @@ export async function PATCH(request: Request) {
         }
 
         if (unlockLoginBlock) {
-            await resetRateLimit(targetUser.email).catch((error) => {
+            await quitarPausaIngreso(targetUser.email).catch((error) => {
                 console.error("Error resetting login rate limit:", error);
             });
         }

@@ -11,6 +11,7 @@
 
 import 'server-only'
 import { createHash } from 'crypto'
+import { readSecret } from '@/lib/read-secret'
 import { evaluateAndEnforce } from '@/lib/autonomous-defense'
 import { computeThreatScore, hashIp, incrementSignal } from '@/lib/threat-scoring'
 
@@ -90,7 +91,8 @@ export interface BypassAttemptData {
 
 // ============= CONFIGURATION =============
 
-const LOG_SECRET = process.env.ENCRYPTION_KEY || 'placeholder-change-in-production'
+/** Al usarla, no al cargar el módulo: la compilación no tiene los secretos. */
+const claveRegistro = () => readSecret('encryption-key', 'ENCRYPTION_KEY') || 'solo-desarrollo'
 const isDevelopment = process.env.NODE_ENV === 'development'
 
 // In-memory event buffer for batch processing
@@ -128,7 +130,7 @@ function generateEventId(): string {
 
 function hashValue(value: string): string {
     return createHash('sha256')
-        .update(value + LOG_SECRET)
+        .update(value + claveRegistro())
         .digest('hex')
         .slice(0, 16)
 }

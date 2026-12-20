@@ -6,7 +6,20 @@ import {
     revokeAllShareCodes,
     removeSharedAccess,
 } from "@/services/sharing-service";
-import type { PermissionLevel } from '@/generated/prisma/client';
+import { z } from "zod";
+
+const crearSchema = z.object({
+    clientId: z.string("clientId es requerido").min(1, "clientId es requerido").max(100),
+    permission: z.enum(["VIEW", "COMMENT", "EDIT", "FULL"], "Nivel de permiso inválido").default("VIEW"),
+    // 1 h, 1 día, 7 días, 30 días; 0 = un año.
+    expiresInHours: z.literal([0, 1, 24, 168, 720], "Tiempo de expiración inválido").default(24),
+    maxUses: z.int("Cantidad de usos inválida").min(1, "Cantidad de usos inválida").max(100, "Cantidad de usos inválida").default(1),
+});
+const quitarSchema = z.object({
+    clientId: z.string().min(1).max(100),
+    action: z.enum(["revoke-codes", "remove-access"]),
+    sharedWithUserId: z.string().min(1).max(100).optional(),
+});
 
 /**
  * POST /api/clients/share - Generate a share code for a client
@@ -21,38 +34,16 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const body = await request.json();
-        const { clientId, permission = "VIEW", expiresInHours = 24, maxUses = 1 } = body;
-
-        if (!clientId) {
-            return NextResponse.json(
-                { error: "clientId es requerido" },
-                { status: 400 }
-            );
+        const datos = crearSchema.safeParse(await request.json().catch(() => null));
+        if (!datos.success) {
+            return NextResponse.json({ error: datos.error.issues[0]?.message ?? "Datos inválidos" }, { status: 400 });
         }
-
-        // Validate permission level
-        const validPermissions: PermissionLevel[] = ["VIEW", "COMMENT", "EDIT", "FULL"];
-        if (!validPermissions.includes(permission)) {
-            return NextResponse.json(
-                { error: "Nivel de permiso inválido" },
-                { status: 400 }
-            );
-        }
-
-        // Validate expiration
-        const validExpirations = [1, 24, 168, 720]; // 1h, 1d, 7d, 30d
-        if (!validExpirations.includes(expiresInHours) && expiresInHours !== 0) {
-            return NextResponse.json(
-                { error: "Tiempo de expiración inválido" },
-                { status: 400 }
-            );
-        }
+        const { clientId, permission, expiresInHours, maxUses } = datos.data;
 
         const result = await generateShareCode({
             clientId,
             createdById: session.user.id,
-            permission: permission as PermissionLevel,
+            permission,
             expiresInHours: expiresInHours === 0 ? 8760 : expiresInHours, // 0 = 1 year
             maxUses,
         });
@@ -133,15 +124,9 @@ export async function DELETE(request: NextRequest) {
             );
         }
 
-        const body = await request.json();
-        const { clientId, action, sharedWithUserId } = body;
-
-        if (!clientId) {
-            return NextResponse.json(
-                { error: "clientId es requerido" },
-                { status: 400 }
-            );
-        }
+        const datos = quitarSchema.safeParse(await request.json().catch(() => null));
+        if (!datos.success) return NextResponse.json({ error: "Datos inválidos" }, { status: 400 });
+        const { clientId, action, sharedWithUserId } = datos.data;
 
         if (action === "revoke-codes") {
             const result = await revokeAllShareCodes(clientId, session.user.id);

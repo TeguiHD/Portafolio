@@ -68,8 +68,7 @@ export async function POST(request: NextRequest) {
         if (security.error) return security.error;
         const session = security.session!;
 
-        const body = await request.json();
-        const validation = connectionRequestSchema.safeParse(body);
+        const validation = connectionRequestSchema.safeParse(security.body);
 
         if (!validation.success) {
             return NextResponse.json(
@@ -167,8 +166,7 @@ export async function PUT(request: NextRequest) {
             return NextResponse.json({ error: "Falta la conexión" }, { status: 400 });
         }
 
-        const body = await request.json();
-        const validation = connectionUpdateSchema.safeParse(body);
+        const validation = connectionUpdateSchema.safeParse(security.body);
 
         if (!validation.success) {
             return NextResponse.json(

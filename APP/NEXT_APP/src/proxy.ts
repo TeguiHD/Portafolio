@@ -23,6 +23,8 @@ import { ORIGEN_HYPERSOMNIA } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
 import { claveLimiteProxy, esPrimerExceso, reglaLimite } from '@/lib/limite-proxy'
 import { esConfigModeloIA, esModeloIA } from '@/lib/ia-rutas'
+import { CABECERA_RUTA } from '@/lib/auth/ruta-peticion'
+import { nombresDeConsulta, soloOrigen } from '@/lib/telemetria-segura'
 
 // ============= SECURITY CONSTANTS =============
 const SECURITY_VERSION = '2.1.0'
@@ -112,7 +114,7 @@ function extractGeoFromHeaders(request: NextRequest): Partial<IncidentTelemetry>
         connectionType: headers.get('cf-connection-type') || undefined,
 
         // Request info
-        referer: headers.get('referer') || undefined,
+        referer: soloOrigen(headers.get('referer')),
         origin: headers.get('origin') || undefined,
         acceptLanguage: headers.get('accept-language')?.split(',')[0] || undefined,
     }
@@ -144,7 +146,7 @@ function logSecurityIncidentAsync(
         // Request Context
         method: request.method,
         path: pathname,
-        queryString: request.nextUrl.search || undefined,
+        queryString: nombresDeConsulta(request.nextUrl.search),
         protocol: request.nextUrl.protocol,
 
         // Client Info
@@ -539,8 +541,6 @@ function resolveAllowedCorsOrigins(): Set<string> {
     const defaults = new Set<string>([
         'https://devnico.cl',
         'https://www.devnico.cl',
-        'https://nicoholas.dev',
-        'https://www.nicoholas.dev',
     ])
 
     if (process.env.NODE_ENV !== 'production') {
@@ -969,6 +969,8 @@ export async function proxy(request: NextRequest) {
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set('x-nonce', nonce)
     requestHeaders.set('x-request-id', requestId)
+    // La ruta real, pisando la que mande el visitante: src/lib/auth.ts decide con ella qué puede hacer una cuenta sin MFA.
+    requestHeaders.set(CABECERA_RUTA, pathname)
     // Next.js reads the request CSP nonce and applies it to framework scripts.
     requestHeaders.set('Content-Security-Policy', csp)
 
