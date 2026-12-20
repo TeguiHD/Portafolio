@@ -43,10 +43,7 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0
 :root[data-tema="claro"] .viva:not(.solo-oscuro) .boton.linea { background: #fff; box-shadow: 0 2px 4px rgb(13 40 60 / .07), 0 16px 30px -18px rgb(13 40 60 / .4); }
 :root[data-tema="claro"] .viva:not(.solo-oscuro) .boton.lleno { box-shadow: 0 1px 0 #ffffff55 inset, 0 16px 34px -12px rgb(13 118 110 / .65); }
 
-.viva .vivo { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 12px; border-radius: 999px; border: 1px solid var(--linea-2); font-size: 14.5px; color: var(--mut); background: color-mix(in srgb, var(--sup) 55%, transparent); }
-.viva .vivo b { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--acento); }
-/* El latido es un anillo que crece y se apaga con scale y opacity (antes, box-shadow: repintaba en cada cuadro). */
-.viva .vivo b::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--acento); animation: latido 2.2s infinite; }
+/* El latido del punto del blog: un anillo que crece y se apaga con scale y opacity (sin repintar cada cuadro). */
 @keyframes latido { from { scale: 1; opacity: .7; } 70% { scale: 3.25; opacity: 0; } to { scale: 3.25; opacity: 0; } }
 .viva .enlace-ir { font-weight: 600; display: inline-flex; gap: 8px; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--linea-2); color: var(--txt); text-decoration: none; transition: gap .25s var(--curva), border-color .25s; }
 .viva .enlace-ir:hover { gap: 13px; border-color: var(--acento); }
@@ -130,13 +127,11 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: reduce) {
   html:has(.viva) { scroll-behavior: auto; }
-  .viva .vivo b::after { animation: none; opacity: 0; }
   .viva-portada .linea-r > span, .viva-portada [data-sube] { transition: none; translate: 0 0; opacity: 1; }
 }
 
 /* --- Celular: lectura primero. Sin cifras fantasma detrás de los títulos, secciones más compactas y sin el acercar/alejar
    por scroll (en pantallas chicas dejaba el contenido desteñido y achicado mientras se leía). --- */
-@media (max-width: 299px) { .viva .vivo { border-radius: 18px; } } /* ahí la etiqueta ocupa dos líneas */
 @media (max-width: 760px) {
   .viva-portada section { padding: 72px 0; }
   .viva-portada .fantasma { display: none; }
@@ -145,7 +140,6 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0
   .viva-portada .acciones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 28px; }
   /* «soluciones.» mide 5,25 em y no se parte: bajo 360 px el título se achica con la pantalla (antes, mínimo 54 px: se cortaba). */
   .viva-portada h1 { font-size: clamp(34px, calc(15vw / var(--z, 1)), 54px); }
-  .viva .vivo { max-width: 100%; font-size: clamp(12.5px, calc(3.9vw / var(--z, 1)), 14.5px); text-wrap: balance; }
   .viva-portada .acciones .boton { justify-content: center; width: 100%; padding: 15px 20px; }
 }
 
