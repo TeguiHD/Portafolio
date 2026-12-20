@@ -148,6 +148,8 @@ test.describe("Materia viva: motor de partículas", () => {
     test("si los cuadros se atrasan, baja las partículas", async ({ page }) => {
         const cdp = await page.context().newCDPSession(page);
         await cdp.send("Emulation.setCPUThrottlingRate", { rate: 20 });
+        // En la portada la esquina 3D vela la materia y el motor se duerme: aquí se mide el motor solo, sin la maqueta.
+        await page.addInitScript(() => { delete (HTMLCanvasElement.prototype as { transferControlToOffscreen?: unknown }).transferControlToOffscreen; });
         await page.goto(REAL);
         await expect.poll(async () => {
             const d = await lienzo(page).evaluate((c: HTMLCanvasElement) => ({ a: Number(c.dataset.activas), t: Number(c.dataset.total) }));

@@ -1,0 +1,8 @@
+/* La esquina 3D del héroe: ocupa la caja del ancla y entra con un fundido cuando la materia ya llegó a su silueta. */
+#ancla-marca canvas.esquina { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s var(--curva); }
+#ancla-marca canvas.esquina[data-estado="lista"] { opacity: 1; }
+#ancla-marca canvas.esquina[data-estado="oculta"] { transition-duration: .25s; }
+@media (prefers-reduced-motion: reduce) { #ancla-marca canvas.esquina { transition: none; } }
+/* El halo turquesa bajo el dibujo de partículas: la maqueta trae su propia base y su sombra. */
+#ancla-marca::after { transition: opacity .6s var(--curva); }
+#ancla-marca:has(> canvas.esquina[data-estado="lista"])::after { opacity: 0; }

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { useMateria, useSeccionActiva } from "@/modules/materia/Materia";
 import { tecnologias } from "@/modules/landing/portada/datos/tecnologias";
 import { sinMovimiento } from "@/lib/movimiento";
+import { Esquina } from "@/modules/esquina/Esquina";
 import { Vista } from "./Vista";
 import "./hero.css";
 
@@ -34,12 +35,14 @@ function tinta(hex: string): string | null {
 export function Hero() {
     const motor = useMateria(), activa = useSeccionActiva("inicio");
     const [sel, setSel] = useState(0), [fija, setFija] = useState(false), [logo, setLogo] = useState(-1);
+    // Con la esquina 3D a la vista, la materia ya no dibuja el sitio, el panel ni el QR: cada pestaña ilumina su local.
+    const [conEsquina, setConEsquina] = useState(false), ancla = useRef<HTMLDivElement>(null);
     // El cursor está sobre el selector, o el teclado dentro de él: mientras tanto no rota (la opción cambiaba bajo el cursor
     // o bajo el foco). El foco que deja un clic no cuenta: si no, tras elegir con el mouse ya nunca volvería a rotar.
     const fijaHasta = useRef(0), enVista = useRef(false), atento = useRef({ sobre: false, teclado: false });
     useEffect(() => { enVista.current = activa; }, [activa]);
 
-    useEffect(() => { if (motor && logo < 0) motor.figura(sel as 0 | 1 | 2); }, [motor, sel, logo]);
+    useEffect(() => { if (motor && logo < 0 && !conEsquina) motor.figura(sel as 0 | 1 | 2); }, [motor, sel, logo, conEsquina]);
     useEffect(() => {
         // Con «menos movimiento» o con el movimiento pausado desde el pie, solo cambia si se elige (se consulta en cada vuelta:
         // la pausa puede llegar con la página abierta).
@@ -50,7 +53,7 @@ export function Hero() {
         return () => clearInterval(id);
     }, []);
 
-    const elegir = (k: number) => { fijaHasta.current = performance.now() + 14_000; setFija(true); setLogo(-1); setSel(k); };
+    const elegir = useCallback((k: number) => { fijaHasta.current = performance.now() + 14_000; setFija(true); setLogo(-1); setSel(k); }, []);
     // Pestañas: un solo alto de tabulación y las flechas para recorrerlas, como en Proyectos.
     const conFlechas = (e: React.KeyboardEvent<HTMLDivElement>) => {
         const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -69,17 +72,33 @@ export function Hero() {
     return (
         <section id="inicio" data-forma="figuras" data-ancla="#ancla-marca">
             <Vista className="ancho heroe">
-                <div>
-                    <span className="vivo" data-sube=""><b />Disponible para proyectos nuevos</span>
+                <div className="presentacion">
+                    {/* Una firma, no una insignia de «disponible»: la «n.» de la marca presenta a quien responde el mensaje. */}
+                    <p className="firma" data-sube="">
+                        <svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">
+                            <path fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round" d="M3 18V4m0 7a7 7 0 0 1 14 0v7" />
+                            <circle cx="25" cy="4" r="3" fill="var(--acento)" />
+                        </svg>
+                        <span>Hola, soy <strong>Nicoholas.</strong></span>
+                    </p>
                     <h1><span className="linea-r"><span>Desarrollo</span></span> <strong className="linea-r" style={{ "--i": 1 } as CSSProperties}><span>soluciones.</span></strong></h1>
                     <p className="bajada" data-sube="" style={{ "--i": 2 } as CSSProperties}>Creo tiendas online, sistemas internos y herramientas web a medida para empresas en Chile.</p>
                     <div className="acciones" data-sube="" style={{ "--i": 3 } as CSSProperties}>
-                        <a href="#contacto" className="boton lleno">Hablemos de tu proyecto <svg className="flecha" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg></a>
-                        <a href="#herramientas" className="boton linea">Probar las herramientas</a>
+                        {/* Una sola acción llena (escribir); la otra es un enlace. La flecha apunta hacia el formulario, que está abajo. */}
+                        <a href="#contacto" className="proyecto">
+                            Cuéntame tu idea
+                            <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M6 19h13V6" /></svg>
+                        </a>
+                        <a href="#herramientas" className="utiles">
+                            <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6.2a6 6 0 0 1-7.5 7.6l-7 7a2.35 2.35 0 0 1-3.3-3.3l7-7A6 6 0 0 1 17.8 3l-4.1 4.1 3.2 3.2Z" /></svg>
+                            <span>Herramientas gratis</span>
+                        </a>
                     </div>
                 </div>
                 <div className="escenario" data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                    <div id="ancla-marca" />
+                    <div id="ancla-marca" ref={ancla}>
+                        <Esquina ancla={ancla} sel={sel} logo={logo} onElegir={elegir} onActiva={setConEsquina} />
+                    </div>
                     <div className={`elige${fija ? " fija" : ""}`} role="tablist" aria-label="Lo que construyo" onKeyDown={conFlechas}
                         onPointerEnter={() => { atento.current.sobre = true; }} onPointerLeave={() => { atento.current.sobre = false; }}
                         onFocus={(e) => { atento.current.teclado = e.target.matches(":focus-visible"); }} onBlur={() => { atento.current.teclado = false; }}>
