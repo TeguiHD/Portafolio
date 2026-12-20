@@ -268,11 +268,18 @@ test.describe("la esquina se toca", () => {
         await page.goto(PORTADA);
         await lista(page);
         const [x, y] = await centroDe(page, 0);
+        // La vuelta dura poco: se anota cada fase al cambiar, en vez de mirar de vez en cuando.
+        await esquina(page).evaluate((c: HTMLElement) => {
+            const w = window as unknown as { fases: string[] };
+            w.fases = [];
+            new MutationObserver(() => { if (w.fases.at(-1) !== c.dataset.fase) w.fases.push(c.dataset.fase!); }).observe(c, { attributes: true, attributeFilter: ["data-fase"] });
+        });
         await page.mouse.click(x, y);
         await expect(esquina(page)).toHaveAttribute("data-fase", "estallando");
         await page.mouse.click(x, y);
-        await expect(esquina(page)).toHaveAttribute("data-fase", "volviendo");
         await expect(esquina(page)).toHaveAttribute("data-fase", "solida", { timeout: 10_000 });
+        // Sin pasar por la figura: el segundo clic la devolvió antes.
+        expect(await page.evaluate(() => (window as unknown as { fases: string[] }).fases)).toEqual(["estallando", "volviendo", "solida"]);
     });
 
     test("con el teclado: Enter sobre la pestaña elegida hace lo mismo", async ({ page }) => {
