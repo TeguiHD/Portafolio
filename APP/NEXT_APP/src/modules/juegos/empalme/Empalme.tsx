@@ -330,8 +330,10 @@ export function Empalme({ enVentana }: PropsEscena) {
                     </g>
                 ))}
             </svg>
-            {frente !== null && nivel && <p className="em-aviso" aria-hidden="true">Suelta para unir {nivel.puntos[aqui].nombre} con {nivel.puntos[frente].nombre}</p>}
-            {dibujo === "cargando" && <p className="em-aviso" aria-hidden="true">Encendiendo la maqueta</p>}
+            {/* Un solo aviso a la vez: si ya se puede unir, eso importa más que la maqueta que sigue cargando. */}
+            {frente !== null && nivel
+                ? <p className="em-aviso" aria-hidden="true">Suelta para unir {nivel.puntos[aqui].nombre} con {nivel.puntos[frente].nombre}</p>
+                : dibujo === "cargando" && <p className="em-aviso" aria-hidden="true">Encendiendo la maqueta</p>}
         </div>
     );
 
