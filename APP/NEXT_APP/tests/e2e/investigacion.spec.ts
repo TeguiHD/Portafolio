@@ -122,6 +122,20 @@ test.describe("la planta y su PLC", () => {
         await expect.poll(partidas, { timeout: 20_000 }).toBeLessThanOrEqual(2);
     });
 
+    test("el retardo se escribe con coma y no pasa del máximo", async ({ page }) => {
+        await page.goto("/investigacion/hmi/planta");
+        await page.locator(".hm-contacto", { hasText: "Nivel alto" }).click();
+        const campo = page.getByLabel(/^Retardo/), espera = page.locator(".hm-peldano").first().locator(".hm-retardo");
+        await campo.click();
+        await campo.pressSequentially("0,5");
+        await expect(campo).toHaveValue("0,5");
+        await expect(espera).toHaveText("espera 0,5 s");
+        await campo.fill("25");
+        await expect(espera).toHaveText("espera 10 s");
+        await campo.fill("");
+        await expect(espera).toHaveCount(0);
+    });
+
     test("se cambia un contacto, el cambio queda guardado y se puede volver atrás", async ({ page }) => {
         await page.goto("/investigacion/hmi/planta");
         await expect(page.locator(".hm-peldano")).toHaveCount(2);
