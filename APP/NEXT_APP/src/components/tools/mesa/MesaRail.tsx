@@ -22,7 +22,7 @@ export interface MesaBotonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElem
     tono?: "borrar" | "restaurar";
     /** Marca el botón como hecho (el icono de descarga dibuja el check). */
     listo?: boolean;
-    /** Pulsar y mantener: true al bajar, false al soltar, salir o perder el foco. */
+    /** Pulsar y mantener: true al bajar, false al soltar o perder el foco. Sigue aunque el puntero se salga del botón. */
     onMantener?: (activo: boolean) => void;
 }
 
@@ -43,7 +43,7 @@ export function MesaBoton({ pista, atajo, pulsado, tono, listo, onMantener, clas
             data-tip={tip}
             aria-pressed={pulsado}
             data-listo={listo ? "true" : undefined}
-            onPointerDown={event => { onPointerDown?.(event); if (onMantener && event.button === 0) { event.preventDefault(); cambiar(true); } }}
+            onPointerDown={event => { onPointerDown?.(event); if (onMantener && event.button === 0) { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); cambiar(true); } }}
             onPointerUp={event => { onPointerUp?.(event); cambiar(false); }}
             onPointerCancel={event => { onPointerCancel?.(event); cambiar(false); }}
             onPointerLeave={event => { onPointerLeave?.(event); cambiar(false); }}
