@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { secureApiEndpoint } from "@/lib/api-security";
 
 // ============= AI PROVIDER CONFIGURATION =============
@@ -303,6 +304,16 @@ Si el usuario corrige algo ya completado:
 
 
 
+/** Los mensajes «system» los escribe solo el servidor: si el navegador pudiera mandarlos, cambiaría las instrucciones. */
+const texto = z.string().max(300).nullish();
+const cuerpoSchema = z.object({
+    messages: z.array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(8000) })).min(1).max(200),
+    currentData: z.object({
+        projectType: texto, clientName: texto, projectName: texto, timeline: texto, paymentTerms: texto,
+        itemsCount: z.number().optional(), items: z.array(z.string().max(300)).max(60).nullish(), scope: z.unknown().optional(),
+    }).nullish(),
+});
+
 interface ChatMessage {
     role: "user" | "assistant" | "system";
     content: string;
@@ -318,14 +329,10 @@ export async function POST(request: NextRequest) {
 
         if (security.error) return security.error;
 
-        const body = await request.json();
-        const { messages, currentData } = body;
+        const cuerpo = cuerpoSchema.safeParse(security.body);
+        if (!cuerpo.success) return NextResponse.json({ error: "Mensajes requeridos" }, { status: 400 });
+        const { messages, currentData } = cuerpo.data;
 
-        if (!messages || !Array.isArray(messages)) {
-            return NextResponse.json({ error: "Mensajes requeridos" }, { status: 400 });
-        }
-
-        // Rate limiting check (simple in-memory, enhance with Redis in production)
         const lastMessage = messages[messages.length - 1];
         if (!lastMessage?.content) {
             return NextResponse.json({ error: "Mensaje vacío" }, { status: 400 });
@@ -360,7 +367,7 @@ export async function POST(request: NextRequest) {
             }
             contextInfo += `\n- Cliente: ${currentData.clientName ? `✅ ${currentData.clientName}` : "❌ PENDIENTE"}`;
             contextInfo += `\n- Proyecto: ${currentData.projectName ? `✅ ${currentData.projectName}` : "❌ PENDIENTE"}`;
-            contextInfo += `\n- Servicios: ${currentData.itemsCount > 0 ? `✅ ${currentData.itemsCount} (${(currentData.items || []).join(", ")})` : "❌ PENDIENTE"}`;
+            contextInfo += `\n- Servicios: ${(currentData.itemsCount ?? 0) > 0 ? `✅ ${currentData.itemsCount} (${(currentData.items || []).join(", ")})` : "❌ PENDIENTE"}`;
             contextInfo += `\n- Alcance: ${currentData.scope ? `✅ (definido)` : "❌ PENDIENTE"}`;
             contextInfo += `\n- Plazo: ${currentData.timeline ? `✅ ${currentData.timeline}` : "❌ PENDIENTE"}`;
             contextInfo += `\n- Pago: ${currentData.paymentTerms ? `✅ ${currentData.paymentTerms}` : "❌ PENDIENTE"}`;

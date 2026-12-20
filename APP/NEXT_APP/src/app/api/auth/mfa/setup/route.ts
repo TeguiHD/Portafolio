@@ -15,6 +15,9 @@ import { prisma } from '@/lib/prisma'
 import { initializeMFASetup, verifyMFA } from '@/lib/mfa'
 import { verifyPassword } from '@/lib/security.server'
 import { SecurityLogger } from '@/lib/security-logger'
+import { estrenarCodigoMfa, gastarIntentoClaveActual, gastarIntentoMfa, olvidarIntentosClaveActual, olvidarIntentosMfa } from '@/lib/intentos.server'
+
+const demasiados = () => NextResponse.json({ error: 'Demasiados intentos. Espera 15 minutos.' }, { status: 429 })
 
 const getClientIP = (request: NextRequest): string => {
     return ipCliente(request.headers)
@@ -109,6 +112,7 @@ export async function POST(request: NextRequest) {
             )
         }
 
+        if (!(await gastarIntentoClaveActual(userId)).allowed) return demasiados()
         const isPasswordValid = await verifyPassword(password, user.password)
         if (!isPasswordValid) {
             SecurityLogger.auth({
@@ -129,6 +133,8 @@ export async function POST(request: NextRequest) {
                 { status: 409 }
             )
         }
+
+        await olvidarIntentosClaveActual(userId)
 
         // Initialize MFA
         const mfaSetup = initializeMFASetup(userEmail)
@@ -217,7 +223,8 @@ export async function DELETE(request: NextRequest) {
 
         // Verify current TOTP code before disabling
         const sanitizedCode = code.replace(/[^0-9]/g, '').slice(0, 6)
-        const isValid = verifyMFA(user.mfaSecret, sanitizedCode)
+        if (!(await gastarIntentoMfa(session.user.id)).allowed) return demasiados()
+        const isValid = verifyMFA(user.mfaSecret, sanitizedCode) && await estrenarCodigoMfa(session.user.id, sanitizedCode)
 
         if (!isValid) {
             SecurityLogger.auth({
@@ -231,6 +238,8 @@ export async function DELETE(request: NextRequest) {
                 { status: 401 }
             )
         }
+
+        await olvidarIntentosMfa(session.user.id)
 
         // Disable MFA and revoke all other sessions atomically
         await prisma.$transaction([

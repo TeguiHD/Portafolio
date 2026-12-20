@@ -24,7 +24,7 @@ export default function PrivacyPage() {
                 </ul>
                 <p>Las excepciones, con lo que sale de tu equipo en cada una:</p>
                 <ul>
-                    <li><strong>Probador de regex, funciones con IA:</strong> si usas «Generar con IA» o «Generar ejemplos», la descripción o el patrón (nunca el texto de prueba) van a mi servidor y de ahí a OpenRouter, que los pasa al modelo Mistral. Guardo los primeros 100 caracteres en el registro de uso, con un hash de tu IP en vez de la IP.</li>
+                    <li><strong>Probador de regex, funciones con IA:</strong> si usas «Generar con IA» o «Generar ejemplos», la descripción o el patrón (nunca el texto de prueba) van a mi servidor y de ahí a OpenRouter, que los pasa al modelo Mistral. No guardo lo que escribes: en el registro de uso queda cuántos caracteres tenía, si funcionó y cuánto tardó, con un hash de tu IP en vez de la IP.</li>
                     <li><strong>Verificador DNS:</strong> el dominio que escribes va a mi servidor, que lo consulta a seis resolvedores públicos; la respuesta queda 30 segundos en memoria.</li>
                     <li><strong>Quitar fondo y encajar al sujeto:</strong> la primera vez, el navegador descarga el modelo desde el servidor de IMG.LY (staticimgly.com); la foto no sale de tu equipo.</li>
                     <li><strong>Vista 3D del generador de QR:</strong> el visor carga el modelo desde la dirección que escribes.</li>

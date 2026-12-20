@@ -8,13 +8,12 @@ const MINUTO = 60_000;
 
 /**
  * La regla de una ruta. Antes el tope y el contador salían de dos funciones distintas: /api/admin usaba el contador de
- * toda la API con el tope de admin (50/min), y en /api/auth la sesión (30/min), entrar (10/min) y pedir otra clave
- * (3/h) compartían contador. Ahora cada tope cuenta aparte (25-11-2026).
+ * toda la API con el tope de admin (50/min), y en /api/auth la sesión (30/min) y entrar (10/min) compartían
+ * contador. Ahora cada tope cuenta aparte (25-11-2026).
  */
 export function reglaLimite(ruta: string): ReglaLimite {
     if (ruta.startsWith("/api/auth")) {
         if (ruta.includes("/signout") || ruta.includes("/csrf") || ruta.includes("/session")) return { categoria: "auth", cuenta: "auth-sesion", limite: 30, ventanaMs: MINUTO };
-        if (ruta.includes("/password-reset/request")) return { categoria: "auth", cuenta: "auth-clave", limite: 3, ventanaMs: 60 * MINUTO };
         return { categoria: "auth", cuenta: "auth", limite: 10, ventanaMs: MINUTO };
     }
     if (ruta.startsWith("/api/finance/ocr")) return { categoria: "finance", cuenta: "ocr", limite: 10, ventanaMs: MINUTO };

@@ -13,6 +13,7 @@ import { hash, verify } from "argon2";
 import { ARGON2_CODIGO } from "@/lib/quotation-signature";
 import { checkRateLimit, resetRateLimit } from "@/lib/redis";
 import { generateSecureAccessCode, createSessionFingerprint } from "@/lib/secure-token";
+import { hashIdentifier } from "@/lib/security.server";
 
 // Rate limit config
 const MAX_ATTEMPTS = 5;
@@ -169,8 +170,8 @@ export class QuotationAccessService {
                     quotationId,
                     clientSlug,
                     quotationSlug,
-                    ipAddress,
-                    userAgent,
+                    ipAddress: hashIdentifier(ipAddress), // solo la huella: alcanza para ver si se repite
+                    userAgent: userAgent?.slice(0, 300),
                     fingerprint,
                     accessResult
                 }

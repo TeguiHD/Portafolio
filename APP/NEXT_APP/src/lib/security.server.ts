@@ -48,6 +48,15 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
     }
 }
 
+let hashRelleno: Promise<string> | null = null
+
+/** Gasta lo mismo que comprobar una clave equivocada: si el correo no tiene cuenta, la respuesta no llega antes. */
+export async function verificarRelleno(password: string): Promise<false> {
+    hashRelleno ??= hashPassword(randomBytes(24).toString('base64url'))
+    await verifyPassword(password, await hashRelleno)
+    return false
+}
+
 export async function needsRehash(hash: string): Promise<boolean> {
     return argon2.needsRehash(hash, ARGON2_OPTIONS)
 }

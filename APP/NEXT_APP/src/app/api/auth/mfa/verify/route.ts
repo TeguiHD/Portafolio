@@ -13,43 +13,14 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { verifyMFA, useRecoveryCode } from '@/lib/mfa'
 import { SecurityLogger } from '@/lib/security-logger'
+import { estrenarCodigoMfa, gastarIntentoMfa, olvidarIntentosMfa } from '@/lib/intentos.server'
 
 const getClientIP = (request: NextRequest): string => {
     return ipCliente(request.headers)
 }
 
-// Rate limiting for MFA attempts (in-memory, per-process)
-const mfaAttempts = new Map<string, { count: number; lastAttempt: number }>()
 const MAX_ATTEMPTS = 5
 const LOCKOUT_DURATION = 15 * 60 * 1000 // 15 minutes
-
-function checkRateLimit(userId: string): { allowed: boolean; remainingAttempts: number } {
-    const now = Date.now()
-    const attempts = mfaAttempts.get(userId)
-
-    if (!attempts) {
-        mfaAttempts.set(userId, { count: 1, lastAttempt: now })
-        return { allowed: true, remainingAttempts: MAX_ATTEMPTS - 1 }
-    }
-
-    // Reset after lockout
-    if (now - attempts.lastAttempt > LOCKOUT_DURATION) {
-        mfaAttempts.set(userId, { count: 1, lastAttempt: now })
-        return { allowed: true, remainingAttempts: MAX_ATTEMPTS - 1 }
-    }
-
-    if (attempts.count >= MAX_ATTEMPTS) {
-        return { allowed: false, remainingAttempts: 0 }
-    }
-
-    attempts.count++
-    attempts.lastAttempt = now
-    return { allowed: true, remainingAttempts: MAX_ATTEMPTS - attempts.count }
-}
-
-function resetRateLimit(userId: string): void {
-    mfaAttempts.delete(userId)
-}
 
 export async function POST(request: NextRequest) {
     const clientIP = getClientIP(request)
@@ -65,7 +36,7 @@ export async function POST(request: NextRequest) {
         }
 
         // Rate limit check
-        const rateLimit = checkRateLimit(session.user.id)
+        const rateLimit = await gastarIntentoMfa(session.user.id)
         if (!rateLimit.allowed) {
             SecurityLogger.bruteForce({
                 ipAddress: clientIP,
@@ -140,7 +111,7 @@ export async function POST(request: NextRequest) {
             }
         } else {
             // Verify TOTP code
-            verified = verifyMFA(user.mfaSecret, sanitizedCode)
+            verified = verifyMFA(user.mfaSecret, sanitizedCode) && await estrenarCodigoMfa(session.user.id, sanitizedCode)
 
             if (verified) {
                 await prisma.user.update({
@@ -162,7 +133,7 @@ export async function POST(request: NextRequest) {
         }
 
         if (verified) {
-            resetRateLimit(session.user.id)
+            await olvidarIntentosMfa(session.user.id)
 
             return NextResponse.json({
                 success: true,
@@ -181,7 +152,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({
                 success: false,
                 error: 'Código inválido',
-                remainingAttempts: rateLimit.remainingAttempts,
+                remainingAttempts: rateLimit.remaining,
             }, { status: 401 })
         }
 

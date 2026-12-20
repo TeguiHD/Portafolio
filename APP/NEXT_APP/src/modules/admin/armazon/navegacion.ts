@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
     Sun, ChartPie, Filter, Users, FileText, Package, CreditCard, Wallet, TrendingUp, IdCard, Briefcase,
-    Wrench, ChartLine, Mail, FlaskConical, UserCog, Bell, ListChecks, ShieldCheck, Server, Link2,
+    Wrench, ChartLine, Mail, UserCog, Bell, ListChecks, ShieldCheck, Server, Link2,
 } from "lucide-react";
 import type { Role } from "@/generated/prisma/client";
 
@@ -56,8 +56,6 @@ export const GRUPOS: Grupo[] = [
             { nombre: "Herramientas", href: "/admin/herramientas", icono: Wrench, permiso: "tools.view" },
             { nombre: "Visitas", href: "/admin/analytics", icono: ChartLine, permiso: "analytics.view", tambien: "analytics estadísticas tráfico" },
             { nombre: "Mensajes", href: "/admin/contact", icono: Mail, permiso: "contact.manage", contador: "mensajes", tambien: "contacto formulario correos" },
-            // Corre en su propia máquina: el laboratorio pide su propio acceso.
-            { nombre: "Laboratorio", href: "https://lab.nicoholas.dev", icono: FlaskConical, permiso: "analytics.view", externo: true },
         ],
     },
     {

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Campo, Esperando } from "@/modules/portal/PaginaAcceso";
 
-const MINIMO = 8;
+const MINIMO = 12;
 
 /** Cuánto aguanta la clave, dicho en palabras (la barra acompaña; el color nunca va solo). */
 function fuerza(clave: string): { texto: string; color: string; ancho: number } {

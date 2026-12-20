@@ -12,6 +12,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword } from "@/lib/security.server";
+import { gastarIntentoClaveActual, olvidarIntentosClaveActual } from "@/lib/intentos.server";
 import { createAuditLog, AuditActions } from "@/lib/audit";
 import { z } from "zod";
 
@@ -20,7 +21,7 @@ export const dynamic = "force-dynamic";
 // ─── PATCH: Update profile ─────────────────────────────────────────
 const updateProfileSchema = z.object({
     name: z.string().min(2, "Nombre debe tener al menos 2 caracteres").max(100).optional(),
-    avatar: z.string().url().nullable().optional(),
+    avatar: z.url({ protocol: /^https$/, message: "La foto debe ser una dirección https" }).max(500).nullable().optional(),
 });
 
 export async function PATCH(request: Request) {
@@ -118,6 +119,10 @@ export async function PUT(request: Request) {
             return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
         }
 
+        if (!(await gastarIntentoClaveActual(user.id)).allowed) {
+            return NextResponse.json({ error: "Demasiados intentos. Espera 15 minutos." }, { status: 429 });
+        }
+
         // Verify current password
         const isCurrentValid = await verifyPassword(data.currentPassword, user.password);
         if (!isCurrentValid) {
@@ -150,7 +155,7 @@ export async function PUT(request: Request) {
         await prisma.$transaction([
             prisma.user.update({
                 where: { id: session.user.id },
-                data: { password: hashedPassword },
+                data: { password: hashedPassword, mustChangePassword: false, passwordChangedAt: new Date() },
             }),
             // Revoke all other active sessions (NIST SP 800-63B: credential change invalidates sessions)
             prisma.userSession.updateMany({
@@ -165,6 +170,8 @@ export async function PUT(request: Request) {
                 },
             }),
         ]);
+
+        await olvidarIntentosClaveActual(user.id);
 
         // Audit trail
         await createAuditLog({

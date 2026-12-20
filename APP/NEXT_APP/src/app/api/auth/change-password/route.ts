@@ -21,26 +21,11 @@ import { prisma } from '@/lib/prisma'
 import { hashPassword, verifyPassword, hashEmail } from '@/lib/security.server'
 import { createAuditLog, AuditActions } from '@/lib/audit'
 import { revokeAllOtherSessions } from '@/lib/session-manager'
+import { gastarIntentoClaveActual, olvidarIntentosClaveActual } from '@/lib/intentos.server'
 
 export const dynamic = 'force-dynamic'
 
-const MINIMO = 8
-
-/** Intentos por usuario: cambiar la clave no es algo que se haga veinte veces seguidas. */
-const intentos = new Map<string, { n: number; desde: number }>()
-const MAX_INTENTOS = 5
-const VENTANA = 15 * 60 * 1000
-
-function demasiados(userId: string): boolean {
-    const ahora = Date.now()
-    const registro = intentos.get(userId)
-    if (!registro || ahora - registro.desde > VENTANA) {
-        intentos.set(userId, { n: 1, desde: ahora })
-        return false
-    }
-    registro.n += 1
-    return registro.n > MAX_INTENTOS
-}
+const MINIMO = 12
 
 function revisar(nueva: string, actual: string, correo: string): string | null {
     if (nueva.length < MINIMO) return `La nueva clave debe tener al menos ${MINIMO} caracteres.`
@@ -80,7 +65,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'No autenticado.' }, { status: 401 })
     }
 
-    if (demasiados(usuario.id)) {
+    if (!(await gastarIntentoClaveActual(usuario.id)).allowed) {
         return NextResponse.json(
             { error: 'Demasiados intentos. Espera quince minutos.' },
             { status: 429 }
@@ -110,7 +95,7 @@ export async function POST(request: NextRequest) {
             passwordChangedAt: new Date(),
         },
     })
-    intentos.delete(usuario.id)
+    await olvidarIntentosClaveActual(usuario.id)
 
     // La clave vieja pudo haber circulado: las demás sesiones se cierran.
     try {

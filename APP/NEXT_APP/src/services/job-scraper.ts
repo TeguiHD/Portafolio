@@ -35,6 +35,7 @@ const BLOCKED_HOST_PREFIX = [
 
 const FETCH_TIMEOUT_MS = 20_000;
 const MAX_HTML_SIZE = 2_000_000;
+const MAX_REDIRECTS = 5;
 
 // Browser-like headers to reduce bot detection
 const FETCH_HEADERS = {
@@ -670,6 +671,38 @@ export function validateVacancyUrl(rawUrl: string): {
     return { valid: true, source, url: parsed };
 }
 
+/**
+ * Sigue las redirecciones a mano y valida cada salto igual que la dirección original. Con «follow», una redirección abierta
+ * en cualquiera de los portales permitidos bastaba para que el servidor pidiera una dirección de su red interna.
+ */
+async function pedirOferta(inicio: URL, signal: AbortSignal): Promise<Response> {
+    let url = inicio;
+    for (let salto = 0; salto <= MAX_REDIRECTS; salto++) {
+        const response = await fetch(url, { method: "GET", redirect: "manual", signal, headers: FETCH_HEADERS });
+        const destino = response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;
+        if (!destino) return response;
+        await response.body?.cancel();
+        const siguiente = validateVacancyUrl(new URL(destino, url).toString());
+        if (!siguiente.valid || !siguiente.url) throw new Error("BLOCKED_HOST");
+        url = siguiente.url;
+    }
+    throw new Error("SCRAPE_HTTP_310");
+}
+
+/** Lee el cuerpo con tope: antes se bajaba entero a memoria y recién después se medía. */
+async function leerConTope(response: Response, maximo: number): Promise<string> {
+    const lector = response.body?.getReader();
+    if (!lector) return "";
+    const partes: Uint8Array[] = [];
+    for (let total = 0; ;) {
+        const { done, value } = await lector.read();
+        if (done) return Buffer.concat(partes).toString("utf8");
+        total += value.length;
+        if (total > maximo) { await lector.cancel(); throw new Error("SCRAPE_HTML_TOO_LARGE"); }
+        partes.push(value);
+    }
+}
+
 export async function scrapeVacancyFromUrl(rawUrl: string): Promise<ScrapedVacancy> {
     const validation = validateVacancyUrl(rawUrl);
     if (!validation.valid || !validation.url || !validation.source) {
@@ -718,20 +751,14 @@ export async function scrapeVacancyFromUrl(rawUrl: string): Promise<ScrapedVacan
     const timeout = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
     try {
-        const response = await fetch(url.toString(), {
-            method: "GET",
-            redirect: "follow",
-            signal: controller.signal,
-            headers: FETCH_HEADERS,
-        });
+        const response = await pedirOferta(url, controller.signal);
 
         if (!response.ok) throw new Error(`SCRAPE_HTTP_${response.status}`);
 
         const contentType = (response.headers.get("content-type") || "").toLowerCase();
         if (!contentType.includes("text/html")) throw new Error("SCRAPE_UNSUPPORTED_CONTENT_TYPE");
 
-        const html = await response.text();
-        if (html.length > MAX_HTML_SIZE) throw new Error("SCRAPE_HTML_TOO_LARGE");
+        const html = await leerConTope(response, MAX_HTML_SIZE);
 
         const parsed = parseHtml(html, source);
 
