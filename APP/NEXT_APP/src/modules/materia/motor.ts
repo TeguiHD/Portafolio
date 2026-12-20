@@ -27,6 +27,10 @@ export interface Motor {
     forma(f: Forma, ancla?: HTMLElement | null): void;
     figura(indice: 0 | 1 | 2): void;
     figuraDesdeTrazo(d: string, tinta?: string | null): void;
+    /** Forma una nube ya hecha (puntos relativos al centro del ancla), como la silueta de la esquina 3D del héroe. */
+    figuraDesdeNube(nube: Nube): void;
+    /** true: la figura se apaga donde está (algo opaco la reemplaza, como la esquina 3D) y el motor puede dormir. */
+    velar(v: boolean): void;
     escribir(texto: string): void;
     /** Devuelve false si la imagen no se pudo leer (por ejemplo, viene de otro origen sin permiso). */
     imagen(fuente: HTMLImageElement | HTMLCanvasElement): boolean;
@@ -68,7 +72,8 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
     const cajas: Partial<Record<Forma, Caja>> = {};
     const nubes: { figuras: Nube | null; texto: Nube | null; firma: Nube | null } = { figuras: null, texto: null, firma: null };
     const hechas: Partial<Record<"figuras" | "texto" | "firma", string>> = {}; // con qué tamaño se muestreó cada una
-    let figuraPedida: { tipo: "fija"; i: number } | { tipo: "trazo"; d: string; tinta: string | null } = { tipo: "fija", i: 0 };
+    let figuraPedida: { tipo: "fija"; i: number } | { tipo: "trazo"; d: string; tinta: string | null } | { tipo: "nube"; nube: Nube; id: number } = { tipo: "fija", i: 0 };
+    let velada = false, nubesDadas = 0;
     let textoPedido = "";
     let mosaico: Mosaico | null = null, fuenteMosaico: HTMLImageElement | HTMLCanvasElement | null = null, cubierto = false;
     const puntero = { x: -9999, y: -9999 };
@@ -141,9 +146,11 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
             if (hechas.texto !== clave) { nubes.texto = nubeDeTexto(textoPedido || " ", c.w, c.h, 4, familia); hechas.texto = clave; }
         } else if (f === "figuras") {
             const lado = Math.min(c.w, c.h), fp = figuraPedida;
-            const clave = `${Math.round(lado)}:${fp.tipo === "fija" ? fp.i : fp.d.length + fp.d.slice(0, 24)}`;
+            // Una nube dada ya viene a la medida de su ancla: no depende del lado.
+            const clave = fp.tipo === "nube" ? `nube:${fp.id}` : `${Math.round(lado)}:${fp.tipo === "fija" ? fp.i : fp.d.length + fp.d.slice(0, 24)}`;
             if (hechas.figuras !== clave) {
-                if (fp.tipo === "fija") nubes.figuras = nubeDeFigura(FIGURAS[fp.i], lado, movil() ? 6 : 5);
+                if (fp.tipo === "nube") nubes.figuras = fp.nube;
+                else if (fp.tipo === "fija") nubes.figuras = nubeDeFigura(FIGURAS[fp.i], lado, movil() ? 6 : 5);
                 else { nubes.figuras = nubeDeTrazo(fp.d, lado, movil() ? 5 : 4); nubes.figuras.tinta = fp.tinta; }
                 hechas.figuras = clave;
             }
@@ -267,8 +274,9 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
         const s = syEvento, corre = s - syCuadro; syCuadro = sy = s;
         alCuadro();
         const alfaAntes = alfa;
-        const meta = ALFA[forma];
-        alfa += (meta - alfa) * (fisica ? 0.06 : 1);
+        // Velada, la figura se apaga rápido: lo que la reemplaza ya está encima.
+        const velo = velada && forma === "figuras", meta = velo ? 0 : ALFA[forma];
+        alfa += (meta - alfa) * (fisica ? (velo ? 0.16 : 0.06) : 1);
         ctx.clearRect(0, 0, W, H); fondo();
         // Reposo ya invisible: no hay partículas que simular ni pintar, solo el fondo.
         // Antes se movían y pintaban las 1.800 con opacidad 0 hasta asentarse: un cuadro largo tras otro al cargar.
@@ -389,8 +397,15 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
     return {
         clima(tipo) { if (tipo === climaPuesto) return; climaPuesto = tipo; despertar(); aplicar(); },
         forma(f, ancla) { if (ancla) anclas[f] = ancla; pedida = f; medir(); aplicar(); },
-        figura(i) { figuraPedida = { tipo: "fija", i }; preparar("figuras"); if (forma === "figuras") sacudirInterno(7, 20); if (quieto) asentar(); },
-        figuraDesdeTrazo(d, tinta = null) { figuraPedida = { tipo: "trazo", d, tinta }; preparar("figuras"); if (forma === "figuras") sacudirInterno(8, 20); if (quieto) asentar(); },
+        figura(i) { figuraPedida = { tipo: "fija", i }; lienzo.dataset.figura = String(i); preparar("figuras"); if (forma === "figuras") sacudirInterno(7, 20); if (quieto) asentar(); },
+        figuraDesdeTrazo(d, tinta = null) { figuraPedida = { tipo: "trazo", d, tinta }; lienzo.dataset.figura = "trazo"; preparar("figuras"); if (forma === "figuras") sacudirInterno(8, 20); if (quieto) asentar(); },
+        figuraDesdeNube(nube) { figuraPedida = { tipo: "nube", nube, id: ++nubesDadas }; lienzo.dataset.figura = "nube"; preparar("figuras"); if (forma === "figuras") sacudirInterno(5, 14); if (quieto) asentar(); },
+        velar(v) {
+            if (v === velada) return;
+            velada = v;
+            if (v) lienzo.dataset.velada = ""; else delete lienzo.dataset.velada;
+            despertar(); if (quieto) asentar();
+        },
         escribir(texto) { textoPedido = texto.trim(); medir(); aplicar(); if (forma === "texto") sacudirInterno(4, 20); },
         imagen(fuente) { fuenteMosaico = fuente; mosaico = null; medir(); aplicar(); if (mosaico && forma === "imagen") sacudirInterno(10, 20); return !!mosaico; },
         cubrir(v) { if (v !== cubierto) despertar(); cubierto = v; if (quieto) asentar(); },
