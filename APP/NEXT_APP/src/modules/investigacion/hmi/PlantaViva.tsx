@@ -101,11 +101,11 @@ export function PlantaViva() {
                 <fieldset className="hm-fallas"><legend>Provocar una falla</legend>{FALLAS.map((f) => <label key={f.id}><input type="checkbox" checked={fallas.includes(f.id)} onChange={(e) => setFallas((x) => (e.target.checked ? [...x, f.id] : x.filter((y) => y !== f.id)))} /> {f.nombre}</label>)}
                     <label><input type="checkbox" checked={real} onChange={(e) => setReal(e.target.checked)} /> Mostrar también el nivel real</label></fieldset>
                 <div className="hm-preguntas">
-                    <h3>Dos preguntas para probar</h3>
+                    <h2>Dos preguntas para probar</h2>
                     {EJERCICIOS.map((e) => <div key={e.id}><button type="button" aria-pressed={ejercicio === e.id} onClick={() => cargar(e)}>{e.nombre}</button>{ejercicio === e.id && <p>{e.texto}</p>}</div>)}
                     {ejercicio && <button type="button" onClick={salir}>Volver a la planta normal</button>}
                 </div>
-                <h3>Lo que está haciendo el PLC</h3>
+                <h2>Lo que está haciendo el PLC</h2>
                 <div className="hm-umbrales">
                     <label>La bomba arranca en {programa.arranque} %<input type="range" min="22" max="90" value={programa.arranque} onChange={(e) => setPrograma((p) => ({ ...p, arranque: Number(e.target.value) }))} /></label>
                     <label>La bomba para en {programa.parada} %<input type="range" min="22" max="95" value={programa.parada} onChange={(e) => setPrograma((p) => ({ ...p, parada: Number(e.target.value) }))} /></label>
