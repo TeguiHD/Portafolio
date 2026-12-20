@@ -328,7 +328,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
         requestAnimationFrame(() => { asentarPendiente = false; if (vivo) pintar(false); });
     }
 
-    let ultimo = 0, vistos = 0, lentos = 0;
+    let ultimo = 0, vistos = 0, lentos = 0, medido = 0;
     function cuadro(ahora: number) {
         if (!vivo || quieto) { cuadroId = 0; return; }
         // En pausa (diálogo abierto) o dormido sin desplazamiento: el bucle se detiene hasta que algo lo despierte.
@@ -338,9 +338,10 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
         if (dormido) despertar();
         const dt = ahora - ultimo; ultimo = ahora; t = ahora;
         if (dt < 1000) { // una pausa más larga es una pestaña que volvió, no un equipo lento
-            vistos++; if (dt > 24) lentos++;
+            vistos++; medido += dt; if (dt > 24) lentos++;
             const piso = movil() ? 900 : 1400;
-            if (vistos >= 45) { if (lentos > 22 && activas > piso) { activas = Math.max(piso, (activas * 0.8) | 0); publicar(); } vistos = lentos = 0; }
+            // Cada 45 cuadros, o cada dos segundos: a 4 cuadros por segundo, juntar 45 tomaba más de diez.
+            if (vistos >= 45 || (medido >= 2000 && vistos >= 4)) { if (lentos > vistos / 2 && activas > piso) { activas = Math.max(piso, (activas * 0.8) | 0); publicar(); } vistos = lentos = medido = 0; }
         }
         pintar(true);
     }
