@@ -96,7 +96,7 @@ test.describe("amigo secreto: tablas", () => {
 });
 
 test.describe("amigo secreto: secretos y sesión", () => {
-    test.beforeAll(() => { process.env.AUTH_SECRET ??= "prueba"; });
+    test.beforeAll(() => { process.env.ENCRYPTION_KEY ??= "prueba"; });
 
     test("el secreto de cada participante sale del de organizador, siempre igual y distinto por persona", () => {
         const o = secretoNuevo();
