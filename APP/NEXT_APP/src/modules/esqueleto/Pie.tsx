@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { useMateria } from "@/modules/materia/Materia";
 import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import { ApagarAdornos } from "@/modules/temporadas/ApagarAdornos";
+import { EsquinaPie } from "@/modules/esquina/EsquinaPie";
 import { anioDe } from "@/modules/temporadas/calendario";
+import { avanceDelDia } from "@/lib/sol";
 import { MOVIMIENTO, pausado, pausarMovimiento, vigilarAnimaciones } from "@/lib/movimiento";
 import "./pie.css";
 
@@ -14,11 +16,12 @@ const ENLACES = [
     ["/cotizacion", "Portal de clientes"], ["/privacidad", "Privacidad"], ["/terminos", "Términos"],
 ] as const;
 
-/** Hora de Santiago y posición del astro en el arco del día (de 6 a 18 h recorre el arco; de noche queda en el horizonte). */
+/** Hora de Santiago y posición del astro en el arco del día: recorre el arco entre la salida y la puesta del sol de
+ *  Santiago (en diciembre, hasta las ~20:50); de noche queda en el horizonte. */
 function santiago(ahora: Date) {
     const p = new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Santiago" }).formatToParts(ahora);
     const h = Number(p.find((x) => x.type === "hour")?.value ?? 0) % 24, m = Number(p.find((x) => x.type === "minute")?.value ?? 0);
-    const f = (h + m / 60 - 6) / 12, dia = f >= 0 && f <= 1, a = Math.PI * (1 - (dia ? f : 0.5));
+    const f = avanceDelDia(ahora), dia = f !== null, a = Math.PI * (1 - (f ?? 0.5));
     return { hora: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, dia, cx: 60 + 52 * Math.cos(a), cy: dia ? 58 - 52 * Math.sin(a) : 58 };
 }
 
@@ -44,6 +47,7 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
         <footer className="suelo">
             {/* El suelo en perspectiva: la cuadrícula avanza con translate (la mueve la GPU, sin repintar cada cuadro). */}
             <div className="suelo-plano" aria-hidden="true"><i /></div>
+            <EsquinaPie />
             <div className="ancho suelo-in">
                 {/* Solo en celular: la marca encabeza el pie (en ancho la firma de arriba ya cumple ese papel). */}
                 <p className="sl-marca" aria-hidden="true">devnico<i>.</i>cl</p>
