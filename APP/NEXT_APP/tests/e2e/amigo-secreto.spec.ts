@@ -256,7 +256,7 @@ test.describe("amigo secreto: zona privada", () => {
         expect(publica.headers()["cache-control"]).toBe("private, no-cache");
         expect(publica.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
         const sw = await (await request.get("/sw.js")).text();
-        expect(sw).toMatch(/\(admin\|cotizacion\|acceso\|cambiar-clave\|aprobar\|amigo-secreto\)/);
+        expect(sw).toMatch(/\(admin\|cotizacion\|acceso\|cambiar-clave\|aprobar\|amigo-secreto[|)]/);
         const mapa = await (await request.get("/sitemap.xml")).text();
         expect(mapa).not.toMatch(/<loc>[^<]*\.dev\/amigo-secreto/);
     });
