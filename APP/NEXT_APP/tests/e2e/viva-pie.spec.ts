@@ -14,6 +14,13 @@ test.describe("Materia viva: pie", () => {
         await expect(page.locator("#sl-momento")).toHaveText("De noche en Santiago de Chile");
     });
 
+    test("de día mientras haya sol en Santiago, no hasta las 18:00", async ({ page }) => {
+        await page.clock.install({ time: new Date("2026-12-19T22:30:00Z") }); // 19:30 de diciembre: el sol se pone ~20:50
+        await page.goto(RUTA);
+        await expect(page.locator("#hora")).toHaveText("19:30");
+        await expect(page.locator("#sl-momento")).toHaveText("De día en Santiago de Chile");
+    });
+
     test("enlaza a las páginas reales del sitio", async ({ page }) => {
         await page.goto(RUTA);
         const destinos = await page.locator("footer.suelo nav a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
