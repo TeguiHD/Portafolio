@@ -269,6 +269,15 @@ test.describe("ajedrez", () => {
         await expect(casilla(page, "e2")).toHaveAccessibleName("e2, peón blanco");
     });
 
+    test("en un equipo lento, el foco igual llega al tablero cuando carga el motor", async ({ page }) => {
+        await page.goto("/juegos/ajedrez");
+        await page.waitForLoadState("networkidle"); // el botón ya responde: lo lento empieza después
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send("Emulation.setCPUThrottlingRate", { rate: 10 });
+        await empezar(page);
+        await expect(tablero(page).locator(":focus")).toHaveCount(1);
+    });
+
     test("recargar a media partida trae el historial completo, y la lista se desplaza en su panel", async ({ page }) => {
         // Una partida larga y legal, sin que termine.
         const c = new Chess();
