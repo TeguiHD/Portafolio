@@ -47,11 +47,10 @@ test.describe("motor: nube dada y velo", () => {
         await page.evaluate(() => (window as unknown as ConMateria).__materia.velar(true));
         await expect(materia(page)).toHaveAttribute("data-velada", "");
         await page.mouse.move(2, 2);
-        await page.waitForTimeout(3000); // se apaga y se duerme
-        const antes = await page.evaluate(() => (window as unknown as { __cuadros: number }).__cuadros);
-        await page.waitForTimeout(2000);
-        const despues = await page.evaluate(() => (window as unknown as { __cuadros: number }).__cuadros);
-        expect(despues - antes).toBeLessThanOrEqual(3);
+        // Se apaga y se duerme: con la máquina cargada tarda más que los ~2 s de siempre, así que se espera a que lo haga.
+        const cuadros = () => page.evaluate(() => (window as unknown as { __cuadros: number }).__cuadros);
+        await expect.poll(async () => { const antes = await cuadros(); await page.waitForTimeout(2000); return (await cuadros()) - antes; },
+            { timeout: 20_000, intervals: [0] }).toBeLessThanOrEqual(3);
         await page.evaluate(() => (window as unknown as ConMateria).__materia.velar(false));
         await expect(materia(page)).not.toHaveAttribute("data-velada", /.*/);
     });
@@ -74,6 +73,21 @@ test.describe("la esquina en el héroe", () => {
         expect(Math.abs(a!.width - c!.width)).toBeLessThanOrEqual(1);
         expect(Math.abs(a!.height - c!.height)).toBeLessThanOrEqual(1);
         expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
+    });
+
+    for (const ancho of [1440, 1920]) test(`el titular cabe en su columna y no empuja la maqueta (${ancho} px)`, async ({ page }) => {
+        // Si «soluciones.» no cabe, la columna del texto crece al llegar la fuente: la maqueta se angosta de golpe (CLS).
+        await page.setViewportSize({ width: ancho, height: 900 });
+        await page.goto(PORTADA);
+        await page.evaluate(() => document.fonts.ready);
+        const m = await page.evaluate(() => {
+            const h = document.querySelector(".viva-portada h1")!, col = h.parentElement!.getBoundingClientRect().width;
+            const palabras = [...h.querySelectorAll(".linea-r > span")].map((s) => { const r = document.createRange(); r.selectNodeContents(s); return r.getBoundingClientRect().width; });
+            const heroe = document.querySelector(".heroe")!.getBoundingClientRect().width, gap = parseFloat(getComputedStyle(document.querySelector(".heroe")!).columnGap);
+            return { palabra: Math.max(...palabras), col, previsto: (heroe - gap) * 1.15 / 2 };
+        });
+        expect(m.palabra).toBeLessThanOrEqual(m.previsto);
+        expect(Math.abs(m.col - m.previsto)).toBeLessThanOrEqual(1);
     });
 
     test("cada pestaña ilumina su local", async ({ page }) => {

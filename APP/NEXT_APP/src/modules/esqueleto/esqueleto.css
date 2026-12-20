@@ -80,7 +80,9 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0
 /* --- La portada: secciones, títulos, revelado y planos de profundidad --- */
 .viva-portada section { position: relative; display: flex; align-items: center; padding: 104px 0; overflow-x: clip; }
 .viva-portada section > .ancho { position: relative; z-index: 1; }
-.viva-portada h1 { font-size: clamp(54px, calc(9.2vw / var(--z, 1)), 138px); line-height: .94; letter-spacing: -.045em; font-weight: 300; margin: 26px 0 28px; }
+/* Tope de 124 px: «soluciones.» en negrita mide ~5,3 veces la letra y su columna, 665 px. Más grande, la columna crece al
+   llegar la fuente y la maqueta del héroe se angosta de golpe. */
+.viva-portada h1 { font-size: clamp(54px, calc(9.2vw / var(--z, 1)), 124px); line-height: .94; letter-spacing: -.045em; font-weight: 300; margin: 26px 0 28px; }
 .viva-portada h1 strong { font-weight: 800; display: block; }
 .viva-portada h2 { font-size: clamp(36px, calc(5vw / var(--z, 1)), 68px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; }
 .viva-portada .bajada { max-width: 34ch; font-size: clamp(18px, calc(1.6vw / var(--z, 1)), 21px); color: var(--mut); }
