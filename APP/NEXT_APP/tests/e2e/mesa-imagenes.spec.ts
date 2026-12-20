@@ -49,6 +49,10 @@ test("quitar fondo: carril, pasos, comparar manteniendo, máscara y contador de 
     const soltar = await mantener(page, "Comparar con el original");
     await expect.poll(alpha).toBe(255);
     await expect(page.getByRole("button", { name: "Comparar con el original", exact: true })).toHaveAttribute("aria-pressed", "true");
+    // La página puede estar deslizándose, o el dedo correrse: mientras no se suelte, se sigue comparando.
+    await page.mouse.move(20, 20);
+    await page.waitForTimeout(150);
+    await expect(page.getByRole("button", { name: "Comparar con el original", exact: true })).toHaveAttribute("aria-pressed", "true");
     await soltar();
     await expect.poll(alpha).toBe(0);
 
