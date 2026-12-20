@@ -1273,7 +1273,7 @@ export function crearEsquina(lienzo,op){
   const cam=new Float32Array(9),fijo=new Float32Array(9),vista=new Float32Array(4)
   let proyectados=new Float32Array(solidos.length/13*3)
   const angulo=new Float32Array(7),vel=new Float32Array(7),meta=new Float32Array(7)
-  let mano=false,movido=false,pendiente=false,carro=0,salto=0
+  let mano=false,movido=false,pendiente=false,carro=0,salto=0,mirada=null
   function matriz(m,a,b){
     const x=sin(a),z=cos(a),c=cos(b),s=sin(b)
     m[0]=z;m[1]=-x*s;m[2]=x*c
@@ -1282,7 +1282,7 @@ export function crearEsquina(lienzo,op){
   }
   function proyectar(){
     const a=angulo,m=cam,p=solidos,q=proyectados
-    movido=!!(a[0]||a[1]||a[2]||a[3]||a[4]||a[5]||a[6])
+    movido=!!(mirada||a[0]||a[1]||a[2]||a[3]||a[4]||a[5]||a[6])
     matriz(fijo,az,elevacion)
     matriz(m,az-limitar(a[0]+a[2],1.26),max(.212,min(.82,elevacion+a[1]+a[3])))
     let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity
@@ -1296,6 +1296,11 @@ export function crearEsquina(lienzo,op){
     }
     const margen=.016*min(W,H),zoom=min((W-2*margen)/(r-l),(H-2*margen)/(t-b))
     vista[0]=(l+r)*.5;vista[1]=(t+b)*.5;vista[2]=2*zoom/W;vista[3]=2*zoom/H
+    if(mirada){
+      const [x,y,z]=mirada.centro
+      vista[0]=x*m[0]+z*m[6];vista[1]=x*m[1]+y*m[4]+z*m[7]
+      vista[2]=2/mirada.ancho;vista[3]=2*W/H/mirada.ancho
+    }
   }
   // El papel puede tapar una ventana. Al tocar, rotamos sólo ese tramo del lote.
   function proyectarPapel(){
@@ -1352,6 +1357,16 @@ export function crearEsquina(lienzo,op){
       angulo[i]=limitar(antes+(i?dy/H*1.15:dx/W*3.7),i?min(.198,elevacion-.244):1.16)
       vel[i]=limitar(vel[i]*.38+31*(angulo[i]-antes),i?1:5)
     }
+    proyectar()
+    if(!activo)pintar()
+  }
+  // La vista queda donde se pide, en torno a un punto fijo y a escala fija. No vuelve sola.
+  function encuadrar(giro,alto,centro,ancho){
+    if(terminado)return
+    mirada={centro,ancho}
+    mano=true
+    angulo[0]=giro;angulo[1]=alto-elevacion
+    vel[0]=vel[1]=0
     proyectar()
     if(!activo)pintar()
   }
@@ -1809,7 +1824,7 @@ export function crearEsquina(lienzo,op){
   lienzo.addEventListener('webglcontextlost',perder)
   temaActual()
   dimensionar(W,H,dpr)
-  return {pintar,cuadro,orbitar,soltar,mirar,senalar,tocado,estallar,recomponer,fase,seleccionar,animar,dimensionar,cambiar,silueta,zonas,medidas,destruir}
+  return {pintar,cuadro,orbitar,encuadrar,soltar,mirar,senalar,tocado,estallar,recomponer,fase,seleccionar,animar,dimensionar,cambiar,silueta,zonas,medidas,destruir}
 }
 
 // El dígito de las decenas identifica la fachada, las unidades el material.

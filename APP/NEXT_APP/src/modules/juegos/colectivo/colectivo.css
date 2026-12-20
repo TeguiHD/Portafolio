@@ -1,0 +1,30 @@
+/* ¿Me deja en la esquina? (prefijo co-). El primer colectivo es turquesa con línea continua; el segundo, ámbar punteado. */
+.pt .pt-cuerpo:has(.co-mapa) { --lado: clamp(280px, min(100cqi - var(--relleno), (var(--lado-max) + 40px) * 1.2), 700px); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.co-mapa) { --lado: clamp(280px, min(100cqi - 370px - var(--relleno), (var(--lado-max) + 80px) * 1.2), 760px); } }
+.co-mapa { --co0: #2dd4bf; --co1: #fbbf24; --cop0: #f472b6; --cop1: #a5b4fc; border-radius: 22px; overflow: hidden; background: #0e1a2e; color: #e8eff9; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.co-mapa:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.co-mapa svg { display: block; width: 100%; height: auto; min-height: 240px; font-family: var(--font-inter, Inter), system-ui, sans-serif; }
+.co-mapa text { text-anchor: middle; pointer-events: none; }
+.co-via line { stroke-width: 7; stroke-linecap: round; opacity: .38; } .co-via[data-actual] line { opacity: 1; }
+.co-via0 line { stroke: var(--co0); } .co-via1 line { stroke: var(--co1); stroke-dasharray: 1 11; stroke-width: 8; }
+.co-nodo { fill: #0e1a2e; stroke: #cbd8ec; stroke-width: 3; }
+.co-flechas { fill: none; stroke: #e8eff9; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.co-nombre { fill: #dbe6f6; font-size: 16.5px; font-weight: 600; paint-order: stroke; stroke: #0e1a2e; stroke-width: 5px; stroke-linejoin: round; }
+.co-toque { fill: transparent; stroke: transparent; stroke-width: 2; }
+.co-lugar[data-puede] { cursor: pointer; } .co-lugar[data-puede] .co-nodo { fill: #e8eff9; } .co-lugar[data-puede] .co-flechas { stroke: #0e1a2e; }
+.co-lugar[data-puede]:hover .co-toque { fill: #ffffff14; } .co-lugar:focus { outline: none; } .co-lugar:focus-visible .co-toque { stroke: #fff; }
+.co-lugar[data-sugerido] .co-toque { stroke: #fff; stroke-dasharray: 7 6; fill: #ffffff1a; }
+.co-cierre rect { fill: #b91c1c; stroke: #fff; stroke-width: 1.5; } .co-cierre text { fill: #fff; font-size: 15px; font-weight: 750; } .co-cierre[data-paso] { opacity: .3; }
+.co-cierre:not([data-ahora]) rect { fill: #7c2d2d; }
+.co-destino circle, .co-auto .co-p0 circle, .co-auto .co-p1 circle { stroke: #0b1220; stroke-width: 1.5; }
+.co-p0 :is(circle, path) { fill: var(--cop0); } .co-p1 :is(circle, path) { fill: var(--cop1); } .co-p0 text, .co-p1 text { fill: #0b1220; font-size: 14px; font-weight: 800; }
+.co-auto { transition: transform .38s cubic-bezier(.4, 0, .2, 1); pointer-events: none; filter: drop-shadow(0 2px 3px #0009); opacity: .62; } .co-auto[data-actual] { opacity: 1; }
+.co-auto > path { stroke: #0b1220; stroke-width: 1.5; } .co-auto0 > path { fill: var(--co0); } .co-auto1 > path { fill: var(--co1); } .co-auto > circle { fill: #0b1220; stroke: #cbd8ec; stroke-width: 1.5; }
+.co-mapa[data-auto="1"] .co-auto0 { opacity: .85; }
+.co-encargo { margin: 0; color: var(--txt); font-size: 18px; font-weight: 650; line-height: 1.4; letter-spacing: -.01em; text-wrap: pretty; }
+.co-ayuda { margin: 0; min-height: 3em; color: var(--mut); font-size: 15.5px; line-height: 1.5; }
+.co-linea { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); font-size: 14.5px; }
+.co-linea li { display: grid; grid-template-columns: 22px 1fr 1fr; gap: 8px; padding: 5px 4px; border-bottom: 1px solid var(--linea); color: var(--mut); min-height: 30px; }
+.co-linea b { color: var(--txt); font-variant-numeric: tabular-nums; } .co-linea li[data-ahora] { color: var(--txt); background: color-mix(in srgb, var(--acento) 10%, transparent); }
+@media (prefers-reduced-motion: reduce) { .co-auto { transition: none; } }
+html[data-pausa] .co-auto { transition: none; }

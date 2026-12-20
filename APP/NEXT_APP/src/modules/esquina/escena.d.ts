@@ -47,6 +47,11 @@ export interface Esquina {
   cuadro(ms: number): 16 | 50 | false
   /** Desplazamiento desde el último evento, en píxeles CSS. */
   orbitar(dx: number, dy: number): void
+  /**
+   * Deja la vista fija (giro desde el frente y altura, en radianes) en torno a un punto de la maqueta, con `ancho`
+   * metros a lo ancho del lienzo. Al cambiar la proporción del lienzo hay que volver a pedirla.
+   */
+  encuadrar(giro: number, alto: number, centro: readonly [number, number, number], ancho: number): void
   /** Termina el arrastre y vuelve a la vista inicial. */
   soltar(): void
   /** Inclinación suave entre −1 y 1 por eje. El centro es (0, 0). */

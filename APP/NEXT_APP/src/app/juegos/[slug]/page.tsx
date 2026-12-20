@@ -28,7 +28,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const j = juegoPorSlug((await params).slug);
     if (!j) return {};
-    const titulo = j.tipo === "propio" && !j.solitario ? `${j.nombre} contra un bot, en el navegador` : `Jugar ${j.nombre} en el navegador`;
+    const titulo = j.nombre.endsWith("?") ? `${j.nombre} Juego en el navegador` : j.tipo === "propio" && !j.solitario ? `${j.nombre} contra un bot, en el navegador` : `Jugar ${j.nombre} en el navegador`;
     const descripcion = `${j.resumen} Gratis, sin cuenta ni instalar nada.`;
     return {
         title: { absolute: `${titulo} | devnico.cl` },
@@ -62,7 +62,7 @@ export default async function PaginaJuego({ params }: Props) {
 
                 <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="jg-titulo">
                     <div className="ancho jg-cab-fila">
-                        <h1 id="jg-titulo"><span className="linea-r"><span>{j.nombre}<i>.</i></span></span></h1>
+                        <h1 id="jg-titulo"><span className="linea-r"><span>{j.nombre}{!j.nombre.endsWith("?") && <i>.</i>}</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{j.resumen}</p>
                     </div>
                     {/* Fuera de .ancho: al jugar, el juego usa el ancho de la ventana. */}
