@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/seo/metadata";
 import { SERVICIOS } from "@/lib/servicios";
 import { JUEGOS } from "@/lib/juegos";
 import { CASOS_IA } from "@/lib/ia";
+import { LINEAS } from "@/lib/investigacion";
 import { CATEGORIAS, EDICION, RUTA, categoriaPorId } from "@/lib/indice/datos";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -68,5 +69,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${SITE_URL}/ia`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly", priority: 0.7 },
         ...CASOS_IA.map((c) => ({ url: `${SITE_URL}/ia/${c.slug}`, lastModified: new Date("2026-12-18"), changeFrequency: "monthly" as const, priority: 0.7 })),
     ];
-    return [...core, ...servicios, ...indice, ...tools, ...juegos, ...ia, ...legal];
+
+    // Investigación: la portada y las líneas abiertas. La reservada no va: pide una clave.
+    const investigacion: MetadataRoute.Sitemap = ["/investigacion", ...LINEAS.map((l) => l.ruta)]
+        .map((ruta) => ({ url: `${SITE_URL}${ruta}`, lastModified: new Date("2026-12-20"), changeFrequency: "monthly" as const, priority: 0.7 }));
+    return [...core, ...servicios, ...indice, ...tools, ...juegos, ...ia, ...investigacion, ...legal];
 }

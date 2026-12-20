@@ -4,6 +4,7 @@ import { casos } from "@/modules/landing/portada/datos/casos";
 import { SERVICIOS } from "@/lib/servicios";
 import { enumerar, JUEGOS } from "@/lib/juegos";
 import { CASOS_IA } from "@/lib/ia";
+import { LINEAS } from "@/lib/investigacion";
 import { RUTA, urlDatos } from "@/lib/indice/datos";
 import { TITULO_INDICE, citaIndice, conjuntoDatosSchema } from "@/lib/indice/textos";
 
@@ -80,6 +81,11 @@ ${JUEGOS.map((j) => `- [${j.nombre}](${SITE_URL}/juegos/${j.slug}): ${j.resumen}
 
 - [IA](${SITE_URL}/ia): modelos que corren en el navegador de quien los usa, con su voz o su mano. Gratis y sin cuenta.
 ${CASOS_IA.map((c) => `- [${c.nombre}](${SITE_URL}/ia/${c.slug}): ${c.resumen}`).join("\n")}
+
+## Investigación
+
+- [Investigación](${SITE_URL}/investigacion): preguntas con una prueba que corre en el navegador, su método y sus límites.
+${LINEAS.map((l) => `- [${l.nombre}](${SITE_URL}${l.ruta}): ${l.resumen}`).join("\n")}
 
 ## Otras páginas
 

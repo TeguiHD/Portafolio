@@ -55,6 +55,7 @@ export function Rincones() {
                     {/* El escritorio con <a>, como en el pie: carga entero, con su propia página. */}
                     <li><a href="/escritorio"><b>Modo escritorio</b>Todo el sitio como un escritorio, con ventanas, menú de inicio y explorador de archivos.</a></li>
                     <li><Link href="/ia"><b>Casos de IA</b>Analizar tu voz, leer lo que escribes en el aire, pasar una foto a 3D y un tarareo a notas.</Link></li>
+                    <li><Link href="/investigacion"><b>Investigación</b>Cuánto tardas en ver una falla en una pantalla industrial, y qué hace un PLC por dentro.</Link></li>
                     <li><Link href="/como-se-hizo"><b>Cómo se hizo</b>Qué se midió, qué se decidió y cómo se comprueba cada parte de este sitio.</Link></li>
                 </ul>
             </Vista>
