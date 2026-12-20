@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CampoNumero } from "@/components/ui/CampoNumero";
 import { BOBINAS, conduce, senal, SENALES, TOPES, validarPrograma, type Contacto, type Entradas, type Memoria, type Peldano, type Programa, type Senal } from "./plc";
 
 /** El programa del PLC como diagrama de contactos. Lo que conduce se ve más grueso; al elegir un contacto se puede cambiar. */
@@ -36,7 +37,7 @@ export function Escalera({ programa, memoria, entradas, alCambiar }: { programa:
                     <li key={k} className="hm-peldano" data-sale={memoria[p.bobina] || undefined}>
                         {p.serie?.map((c, i) => contacto(c, { r: k, rama: -1, c: i }))}
                         <div className="hm-ramas" data-varias={p.ramas.length > 1 || undefined}>{p.ramas.map((rama, j) => <div key={j}>{rama.map((c, i) => contacto(c, { r: k, rama: j, c: i }))}</div>)}</div>
-                        {p.retardo ? <span className="hm-retardo">espera {p.retardo} s</span> : null}
+                        {p.retardo ? <span className="hm-retardo">espera {p.retardo.toLocaleString("es-CL")} s</span> : null}
                         <span className="hm-bobina" data-pasa={senal(programa, entradas, memoria, p.bobina) || undefined}>{NOMBRES[p.bobina]}</span>
                     </li>
                 ))}
@@ -47,7 +48,7 @@ export function Escalera({ programa, memoria, entradas, alCambiar }: { programa:
                     <label>Señal <select value={sel.de} onChange={(e) => cambiar((p) => { lista(p.peldanos[elegido.r], elegido.rama)[elegido.c].de = e.target.value as Senal; })}>{SENALES.map((s) => <option key={s} value={s}>{NOMBRES[s]}</option>)}</select></label>
                     <label><input type="checkbox" checked={!!sel.no} onChange={(e) => cambiar((p) => { lista(p.peldanos[elegido.r], elegido.rama)[elegido.c].no = e.target.checked; })} /> Normalmente cerrado: conduce cuando la señal está apagada</label>
                     <label>Sale por <select value={r.bobina} onChange={(e) => cambiar((p) => { p.peldanos[elegido.r].bobina = e.target.value as Peldano["bobina"]; })}>{BOBINAS.map((b) => <option key={b} value={b}>{NOMBRES[b]}</option>)}</select></label>
-                    <label>Retardo <input type="number" min="0" max={TOPES.retardo} step="0.5" value={r.retardo ?? 0} onChange={(e) => cambiar((p) => { p.peldanos[elegido.r].retardo = Number(e.target.value) || undefined; })} /> segundos</label>
+                    <label>Retardo <CampoNumero decimales={1} placeholder="0" valor={r.retardo ?? null} alCambiar={(n) => cambiar((p) => { p.peldanos[elegido.r].retardo = n === null ? undefined : Math.min(n, TOPES.retardo); })} /> segundos</label>
                     <div className="hm-botones">
                         <button type="button" className="boton linea chico" onClick={() => cambiar((p) => { lista(p.peldanos[elegido.r], elegido.rama).splice(elegido.c + 1, 0, { de: "M1" }); }, { ...elegido, c: elegido.c + 1 })}>Agregar en serie</button>
                         <button type="button" className="boton linea chico" onClick={() => cambiar((p) => { p.peldanos[elegido.r].ramas.push([{ de: "M1" }]); }, { r: elegido.r, rama: r.ramas.length, c: 0 })}>Agregar en paralelo</button>
