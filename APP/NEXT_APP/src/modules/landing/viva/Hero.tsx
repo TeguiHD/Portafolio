@@ -36,10 +36,10 @@ export function Hero() {
     const motor = useMateria(), activa = useSeccionActiva("inicio");
     const [sel, setSel] = useState(0), [fija, setFija] = useState(false), [logo, setLogo] = useState(-1);
     // Con la esquina 3D a la vista, la materia ya no dibuja el sitio, el panel ni el QR: cada pestaña ilumina su local.
-    const [conEsquina, setConEsquina] = useState(false), ancla = useRef<HTMLDivElement>(null);
+    const [conEsquina, setConEsquina] = useState(false), [golpe, setGolpe] = useState(0), ancla = useRef<HTMLDivElement>(null);
     // El cursor está sobre el selector, o el teclado dentro de él: mientras tanto no rota (la opción cambiaba bajo el cursor
     // o bajo el foco). El foco que deja un clic no cuenta: si no, tras elegir con el mouse ya nunca volvería a rotar.
-    const fijaHasta = useRef(0), enVista = useRef(false), atento = useRef({ sobre: false, teclado: false });
+    const fijaHasta = useRef(0), enVista = useRef(false), atento = useRef({ sobre: false, teclado: false, maqueta: false });
     useEffect(() => { enVista.current = activa; }, [activa]);
 
     useEffect(() => { if (motor && logo < 0 && !conEsquina) motor.figura(sel as 0 | 1 | 2); }, [motor, sel, logo, conEsquina]);
@@ -47,13 +47,16 @@ export function Hero() {
         // Con «menos movimiento» o con el movimiento pausado desde el pie, solo cambia si se elige (se consulta en cada vuelta:
         // la pausa puede llegar con la página abierta).
         const id = setInterval(() => {
-            if (sinMovimiento() || !enVista.current || atento.current.sobre || atento.current.teclado || document.hidden || performance.now() < fijaHasta.current) return;
+            if (sinMovimiento() || !enVista.current || atento.current.sobre || atento.current.teclado || atento.current.maqueta || document.hidden || performance.now() < fijaHasta.current) return;
             setFija(false); setLogo(-1); setSel((s) => (s + 1) % OPCIONES.length);
         }, 4200);
         return () => clearInterval(id);
     }, []);
 
     const elegir = useCallback((k: number) => { fijaHasta.current = performance.now() + 14_000; setFija(true); setLogo(-1); setSel(k); }, []);
+    // Pulsar una pestaña es tocar su local: la maqueta se deshace en su figura. Las flechas y el cursor solo eligen.
+    const pulsar = (k: number) => { elegir(k); setGolpe((g) => g + 1); };
+    const alAtento = useCallback((v: boolean) => { atento.current.maqueta = v; }, []);
     // Pestañas: un solo alto de tabulación y las flechas para recorrerlas, como en Proyectos.
     const conFlechas = (e: React.KeyboardEvent<HTMLDivElement>) => {
         const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
@@ -97,13 +100,13 @@ export function Hero() {
                 </div>
                 <div className="escenario" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                     <div id="ancla-marca" ref={ancla}>
-                        <Esquina ancla={ancla} sel={sel} logo={logo} onElegir={elegir} onActiva={setConEsquina} />
+                        <Esquina ancla={ancla} sel={sel} logo={logo} golpe={golpe} onElegir={elegir} onActiva={setConEsquina} onAtento={alAtento} />
                     </div>
                     <div className={`elige${fija ? " fija" : ""}`} role="tablist" aria-label="Lo que construyo" onKeyDown={conFlechas}
                         onPointerEnter={() => { atento.current.sobre = true; }} onPointerLeave={() => { atento.current.sobre = false; }}
                         onFocus={(e) => { atento.current.teclado = e.target.matches(":focus-visible"); }} onBlur={() => { atento.current.teclado = false; }}>
                         {OPCIONES.map((o, k) => (
-                            <button key={o} id={`elige-${k}`} type="button" role="tab" aria-selected={logo < 0 && k === sel} tabIndex={k === sel ? 0 : -1} onClick={() => elegir(k)}>{o}</button>
+                            <button key={o} id={`elige-${k}`} type="button" role="tab" aria-selected={logo < 0 && k === sel} tabIndex={k === sel ? 0 : -1} onClick={() => pulsar(k)}>{o}</button>
                         ))}
                     </div>
                     <p className="elige-ejemplo" role="tabpanel" aria-labelledby={`elige-${sel}`}>
