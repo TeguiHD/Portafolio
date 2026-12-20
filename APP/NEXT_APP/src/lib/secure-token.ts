@@ -13,7 +13,7 @@
  */
 
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "crypto";
-import { readSecret } from "@/lib/read-secret";
+import { readSecret } from "@/lib/leer-secreto";
 
 // Secret key for HMAC - should be from environment
 export const getSecretKey = (): string => {
