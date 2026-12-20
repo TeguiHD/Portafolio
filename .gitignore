@@ -171,3 +171,6 @@ APP/NEXT_APP/public/ia/tararea/
 APP/NEXT_APP/public/ia/relieve/
 # Caché local de wrangler (infra/*/publicar.sh)
 .wrangler/
+
+# Servidores de juegos con sus binarios (~1,1 GB): pruebas locales, no van al repositorio público.
+/infra/juegos/

@@ -143,7 +143,7 @@ Automáticamente habilitado en todos los planes
 
 ### Regla 1: Cache de Assets Estáticos
 ```
-URL: *nicoholas.dev/_next/static/*
+URL: *devnico.cl/_next/static/*
 Configuración:
   - Cache Level: Cache Everything
   - Edge Cache TTL: 1 month
@@ -152,7 +152,7 @@ Configuración:
 
 ### Regla 2: No Cache en API
 ```
-URL: *nicoholas.dev/api/*
+URL: *devnico.cl/api/*
 Configuración:
   - Cache Level: Bypass
   - Security Level: High
@@ -160,7 +160,7 @@ Configuración:
 
 ### Regla 3: Proteger Admin
 ```
-URL: *nicoholas.dev/admin/*
+URL: *devnico.cl/admin/*
 Configuración:
   - Security Level: I'm Under Attack
   - Browser Integrity Check: ON
@@ -209,7 +209,7 @@ TTL: Auto
 ```
 Tipo: TXT
 Nombre: _dmarc
-Contenido: v=DMARC1; p=quarantine; rua=mailto:dmarc@nicoholas.dev; pct=100
+Contenido: v=DMARC1; p=quarantine; rua=mailto:dmarc@devnico.cl; pct=100
 TTL: Auto
 ```
 
@@ -220,10 +220,10 @@ TTL: Auto
 ### Herramientas de Testing
 ```bash
 # Verificar headers de seguridad
-curl -I https://nicoholas.dev
+curl -I https://devnico.cl
 
 # Verificar SSL
-openssl s_client -connect nicoholas.dev:443
+openssl s_client -connect devnico.cl:443
 
 # Scanner de seguridad online
 # https://securityheaders.com

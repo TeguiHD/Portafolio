@@ -1,4 +1,4 @@
-# Configuración de Seguridad DNS para nicoholas.dev
+# Configuración de Seguridad DNS para devnico.cl
 
 Esta guía cubre las 3 mejoras de seguridad DNS recomendadas que **no se pueden implementar en código** sino que requieren configuración en tu proveedor de DNS/dominio (Cloudflare, Namecheap, etc.).
 
@@ -9,22 +9,22 @@ Esta guía cubre las 3 mejoras de seguridad DNS recomendadas que **no se pueden 
 **Problema:** Sin DNSSEC, un atacante podría manipular las respuestas DNS y redirigir a tus visitantes a un sitio falso.
 
 ### Configuración en Cloudflare:
-1. Ir a **Dashboard → nicoholas.dev → DNS → Settings**
+1. Ir a **Dashboard → devnico.cl → DNS → Settings**
 2. Buscar la sección **DNSSEC**
 3. Click en **Enable DNSSEC**
 4. Cloudflare generará un registro DS (Delegation Signer)
 5. **Copiar el registro DS** proporcionado por Cloudflare
-6. Ir al **registrador de dominio** (donde compraste nicoholas.dev)
+6. Ir al **registrador de dominio** (donde compraste devnico.cl)
 7. En la configuración DNS del dominio, agregar el **registro DS** con los valores de Cloudflare
 8. Esperar propagación (hasta 24 horas)
 
 ### Verificación:
 ```bash
-dig +dnssec nicoholas.dev
+dig +dnssec devnico.cl
 # Debe mostrar el flag "ad" (authenticated data) en la respuesta
 ```
 
-O visita: https://dnssec-analyzer.verisignlabs.com/nicoholas.dev
+O visita: https://dnssec-analyzer.verisignlabs.com/devnico.cl
 
 ---
 
@@ -34,16 +34,16 @@ O visita: https://dnssec-analyzer.verisignlabs.com/nicoholas.dev
 
 ### Paso 1: Crear archivo de política MTA-STS
 
-Crear el archivo accesible en `https://mta-sts.nicoholas.dev/.well-known/mta-sts.txt`:
+Crear el archivo accesible en `https://mta-sts.devnico.cl/.well-known/mta-sts.txt`:
 
 ```
 version: STSv1
 mode: enforce
-mx: *.nicoholas.dev
+mx: *.devnico.cl
 max_age: 604800
 ```
 
-> **Nota:** Reemplaza el `mx` con tus servidores MX reales. Ejecuta `dig mx nicoholas.dev` para verlos.
+> **Nota:** Reemplaza el `mx` con tus servidores MX reales. Ejecuta `dig mx devnico.cl` para verlos.
 
 ### Paso 2: Configurar DNS
 
@@ -51,8 +51,8 @@ Agregar estos registros DNS:
 
 | Tipo | Nombre | Contenido |
 |------|--------|-----------|
-| TXT | `_mta-sts.nicoholas.dev` | `v=STSv1; id=20260303` |
-| TXT | `_smtp._tls.nicoholas.dev` | `v=TLSRPTv1; rua=mailto:tls-reports@nicoholas.dev` |
+| TXT | `_mta-sts.devnico.cl` | `v=STSv1; id=20260303` |
+| TXT | `_smtp._tls.devnico.cl` | `v=TLSRPTv1; rua=mailto:tls-reports@devnico.cl` |
 
 > El `id` debe cambiar cada vez que actualices la política (puedes usar la fecha: YYYYMMDD).
 
@@ -68,7 +68,7 @@ async function handleRequest(request) {
   const url = new URL(request.url)
   if (url.pathname === '/.well-known/mta-sts.txt') {
     return new Response(
-      `version: STSv1\nmode: enforce\nmx: *.nicoholas.dev\nmax_age: 604800\n`,
+      `version: STSv1\nmode: enforce\nmx: *.devnico.cl\nmax_age: 604800\n`,
       { headers: { 'Content-Type': 'text/plain' } }
     )
   }
@@ -80,10 +80,10 @@ async function handleRequest(request) {
 ```nginx
 server {
     listen 443 ssl http2;
-    server_name mta-sts.nicoholas.dev;
+    server_name mta-sts.devnico.cl;
     
     location /.well-known/mta-sts.txt {
-        return 200 "version: STSv1\nmode: enforce\nmx: *.nicoholas.dev\nmax_age: 604800\n";
+        return 200 "version: STSv1\nmode: enforce\nmx: *.devnico.cl\nmax_age: 604800\n";
         add_header Content-Type text/plain;
     }
 }
@@ -91,11 +91,11 @@ server {
 
 ### Verificación:
 ```bash
-dig txt _mta-sts.nicoholas.dev
-curl https://mta-sts.nicoholas.dev/.well-known/mta-sts.txt
+dig txt _mta-sts.devnico.cl
+curl https://mta-sts.devnico.cl/.well-known/mta-sts.txt
 ```
 
-O visita: https://www.mailhardener.com/tools/mta-sts-lookup?domain=nicoholas.dev
+O visita: https://www.mailhardener.com/tools/mta-sts-lookup?domain=devnico.cl
 
 ---
 
@@ -109,30 +109,30 @@ Agregar estos registros CAA en tu proveedor DNS:
 
 | Tipo | Nombre | Flag | Tag | Valor |
 |------|--------|------|-----|-------|
-| CAA | `nicoholas.dev` | 0 | issue | `letsencrypt.org` |
-| CAA | `nicoholas.dev` | 0 | issue | `digicert.com` |
-| CAA | `nicoholas.dev` | 0 | issuewild | `letsencrypt.org` |
-| CAA | `nicoholas.dev` | 0 | iodef | `mailto:security@nicoholas.dev` |
+| CAA | `devnico.cl` | 0 | issue | `letsencrypt.org` |
+| CAA | `devnico.cl` | 0 | issue | `digicert.com` |
+| CAA | `devnico.cl` | 0 | issuewild | `letsencrypt.org` |
+| CAA | `devnico.cl` | 0 | iodef | `mailto:security@devnico.cl` |
 
 > **Nota:** Ajusta las CAs autorizadas según quién emita tus certificados SSL.
 > - Si solo usas **Cloudflare**: agrega `digicert.com` y `letsencrypt.org` (Cloudflare usa ambos)
 > - Si usas **Let's Encrypt directamente**: solo `letsencrypt.org`
 
 ### En Cloudflare:
-1. Ir a **Dashboard → nicoholas.dev → DNS → Records**
+1. Ir a **Dashboard → devnico.cl → DNS → Records**
 2. Click **Add record**
 3. Type: **CAA**
-4. Name: `@` (o `nicoholas.dev`)
+4. Name: `@` (o `devnico.cl`)
 5. Tag: `Only allow specific hostnames`
 6. CA domain name: `letsencrypt.org`
 7. Repetir para cada CA necesaria
 
 ### Verificación:
 ```bash
-dig caa nicoholas.dev
+dig caa devnico.cl
 ```
 
-O visita: https://caatest.co.uk/nicoholas.dev
+O visita: https://caatest.co.uk/devnico.cl
 
 ---
 
