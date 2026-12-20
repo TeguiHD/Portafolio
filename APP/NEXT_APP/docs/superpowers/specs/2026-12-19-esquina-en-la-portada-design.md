@@ -106,3 +106,16 @@ En todos los casos el héroe funciona igual que hoy, con las tres figuras de par
 
 Los nombres internos, el protocolo de mensajes con el Worker, el tamaño exacto de la esquina en el pie y su posición
 sobre el horizonte (con capturas), y cómo se miden las pruebas visuales.
+
+## La esquina se toca (20-12-2026)
+
+El dueño la vio como «una imagen renderizada en 3D»: se miraba y no respondía. Ahora es la protagonista del héroe.
+
+- **Se gira** arrastrándola, con inercia y vuelta a su pose. Con el dedo, hacia el lado la gira y hacia arriba o abajo baja la página (`touch-action: pan-y`).
+- **Se deshace** al tocarla, desde el punto tocado, en partículas de su propio color que forman la figura del local (tienda, sistema o herramienta) y se vuelve a armar. Otro toque adelanta la vuelta.
+- **Responde al cursor**: se inclina hacia él en todo el héroe y el local de abajo se levanta y elige su pestaña. Qué local es lo decide la profundidad, en el Worker.
+- **Con teclado**, pulsar una pestaña hace lo mismo que tocar su local; las flechas solo eligen. El lienzo sigue siendo un adorno para los lectores de pantalla.
+- **Con menos movimiento**, el toque elige y el arrastre la gira sin inercia; no hay partículas.
+- Una pista dibujada a mano («Gírala o tócala») y un giro corto de saludo lo cuentan una vez; desaparecen con el primer toque.
+
+El lienzo se sale del ancla hacia arriba (nunca sobre un botón) y, en pantallas anchas, hacia el margen derecho.
