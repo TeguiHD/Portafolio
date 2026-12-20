@@ -43,7 +43,7 @@
 /* La planta y su PLC. */
 .hm-planta { display: grid; gap: 34px clamp(28px, calc(4vw / var(--z, 1)), 60px); margin-top: 30px; }
 .hm-lado { display: grid; gap: 20px; align-content: start; min-width: 0; }
-.hm-planta h3 { margin: 8px 0 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.hm-planta h2 { margin: 8px 0 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .hm-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .hm-planta label, .se-dice label { color: var(--txt); font-size: 15.5px; line-height: 1.4; }
 .hm-planta select, .hm-planta input[inputmode="decimal"], .se-dice select, .se-entrada input { min-height: 40px; padding: 6px 10px; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; }

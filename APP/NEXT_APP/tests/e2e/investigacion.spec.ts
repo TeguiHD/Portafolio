@@ -122,6 +122,13 @@ test.describe("la planta y su PLC", () => {
         await expect.poll(partidas, { timeout: 20_000 }).toBeLessThanOrEqual(2);
     });
 
+    test("los títulos de la planta no se saltan niveles", async ({ page }) => {
+        await page.goto("/investigacion/hmi/planta");
+        const niveles = await page.locator("main").locator("h1, h2, h3, h4").evaluateAll((hs) => hs.map((h) => Number(h.tagName[1])));
+        expect(niveles[0]).toBe(1);
+        for (let i = 1; i < niveles.length; i++) expect(niveles[i] - niveles[i - 1], niveles.join(" ")).toBeLessThanOrEqual(1);
+    });
+
     test("el retardo se escribe con coma y no pasa del máximo", async ({ page }) => {
         await page.goto("/investigacion/hmi/planta");
         await page.locator(".hm-contacto", { hasText: "Nivel alto" }).click();
