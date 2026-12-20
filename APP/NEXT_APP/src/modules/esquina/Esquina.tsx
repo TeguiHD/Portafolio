@@ -74,7 +74,7 @@ function dentro(px: number, py: number, p: number[]): boolean {
  */
 export function Esquina({ ancla, sel, logo, onElegir, onActiva }: Props) {
     const motor = useMateria();
-    const vivo = useRef<{ lienzo: HTMLCanvasElement; decir: (m: AlTrabajador) => void; mostrar: () => void; ocultar: () => void } | null>(null);
+    const vivo = useRef<{ lienzo: HTMLCanvasElement; decir: (m: AlTrabajador) => void; lista: () => boolean; mostrar: () => void; ocultar: () => void } | null>(null);
     const props = useRef({ sel, logo, onElegir, onActiva });
     useEffect(() => { props.current = { sel, logo, onElegir, onActiva }; });
 
@@ -86,25 +86,31 @@ export function Esquina({ ancla, sel, logo, onElegir, onActiva }: Props) {
         const limpiezas: (() => void)[] = [];
 
         const anima = () => !sinMovimiento();
+        /** Lo que se mueve solo se dibuja si se ve: héroe en pantalla, pestaña activa y la maqueta a la vista (ni en el vuelo ni tras un logo). */
+        const animaAhora = () => anima() && visible && !document.hidden && lienzo?.dataset.estado === "lista";
         const decir = (m: AlTrabajador, transferir: Transferable[] = []) => trabajador?.postMessage(m, transferir);
         const avisarAnima = () => {
             if (!lienzo) return;
             lienzo.dataset.anima = anima() ? "1" : "0";
-            decir({ t: "anima", si: anima() && visible && !document.hidden });
+            decir({ t: "anima", si: animaAhora() });
         };
         const publicarAspecto = (x: Aspecto) => {
             if (!lienzo) return;
             if (x.noche) lienzo.dataset.noche = ""; else delete lienzo.dataset.noche;
             lienzo.dataset.temporada = x.temporada ?? "";
         };
-        const estado = (e: "cargando" | "lista" | "oculta") => { if (lienzo) lienzo.dataset.estado = e; };
+        const estado = (e: "cargando" | "lista" | "oculta") => { if (lienzo) { lienzo.dataset.estado = e; avisarAnima(); } };
         const mostrar = () => {
             clearTimeout(espera);
             if (!nube || terminado) return;
             // Sin movimiento no hay vuelo: la materia se apaga de una vez y la maqueta aparece, sin redibujar la nube.
             if (sinMovimiento()) { estado("lista"); motor.velar(true); return; }
             motor.figuraDesdeNube(nube);
-            espera = window.setTimeout(() => { if (terminado || props.current.logo >= 0) return; estado("lista"); motor.velar(true); }, VUELO_MS);
+            espera = window.setTimeout(() => {
+                if (terminado) return;
+                if (props.current.logo >= 0) { ocultar(); return; } // un logo llegó durante el vuelo: se queda oculta hasta que se vaya
+                estado("lista"); motor.velar(true);
+            }, VUELO_MS);
         };
         const ocultar = () => { clearTimeout(espera); estado("oculta"); motor.velar(false); };
 
@@ -138,21 +144,32 @@ export function Esquina({ ancla, sel, logo, onElegir, onActiva }: Props) {
                 if (m.t === "lista") {
                     props.current.onActiva(true);
                     if (props.current.logo < 0) mostrar(); else ocultar();
-                } else if (lienzo?.dataset.estado === "lista" && !sinMovimiento()) motor.figuraDesdeNube(nube);
+                }
+                // Con otra medida solo cambia la nube guardada: la materia está velada y la usará en el próximo vuelo.
             };
             const m = medida(a);
-            vivo.current = { lienzo, decir, mostrar, ocultar };
+            vivo.current = { lienzo, decir, lista: () => nube !== null, mostrar, ocultar };
             lienzo.dataset.anima = anima() ? "1" : "0";
-            decir({ t: "iniciar", lienzo: fuera, ...m, ...aspectoActual, modesto: modesto(), sel: props.current.sel, anima: anima() && visible }, [fuera]);
+            decir({ t: "iniciar", lienzo: fuera, ...m, ...aspectoActual, modesto: modesto(), sel: props.current.sel, anima: animaAhora() }, [fuera]);
         };
 
         // Arranca con el héroe a la vista; después la vista solo decide si lo que se mueve puede moverse.
-        const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) arrancar(); avisarAnima(); });
+        const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) arrancar(); avisarAnima(); });
         io.observe(a); limpiezas.push(() => io.disconnect());
 
-        let rt = 0;
-        const ro = new ResizeObserver(() => { clearTimeout(rt); rt = window.setTimeout(() => { if (trabajador) decir({ t: "medida", ...medida(a) }); }, 150); });
-        ro.observe(a); limpiezas.push(() => { ro.disconnect(); clearTimeout(rt); });
+        // Se vuelve a medir si cambia el tamaño, el zoom de las pantallas grandes (cambia con la ventana, no con el ancla) o la
+        // densidad de píxeles (la ventana pasó a otro monitor o cambió el zoom del navegador).
+        let rt = 0, densidad: MediaQueryList | null = null;
+        const remedir = () => { clearTimeout(rt); rt = window.setTimeout(() => { if (trabajador) decir({ t: "medida", ...medida(a) }); }, 150); };
+        const alDensidad = () => { remedir(); vigilarDensidad(); };
+        const vigilarDensidad = () => {
+            densidad?.removeEventListener("change", alDensidad);
+            densidad = matchMedia(`(resolution: ${devicePixelRatio}dppx)`); densidad.addEventListener("change", alDensidad);
+        };
+        vigilarDensidad();
+        const ro = new ResizeObserver(remedir);
+        ro.observe(a); addEventListener("resize", remedir);
+        limpiezas.push(() => { ro.disconnect(); removeEventListener("resize", remedir); densidad?.removeEventListener("change", alDensidad); clearTimeout(rt); });
 
         const alAspecto = () => {
             const x = aspecto();
@@ -164,8 +181,12 @@ export function Esquina({ ancla, sel, logo, onElegir, onActiva }: Props) {
         const reloj = window.setInterval(alAspecto, 60_000);
         limpiezas.push(() => { mo.disconnect(); clearInterval(reloj); });
 
-        addEventListener(MOVIMIENTO, avisarAnima); document.addEventListener("visibilitychange", avisarAnima);
-        limpiezas.push(() => { removeEventListener(MOVIMIENTO, avisarAnima); document.removeEventListener("visibilitychange", avisarAnima); });
+        const menos = matchMedia("(prefers-reduced-motion: reduce)");
+        addEventListener(MOVIMIENTO, avisarAnima); document.addEventListener("visibilitychange", avisarAnima); menos.addEventListener("change", avisarAnima);
+        limpiezas.push(() => {
+            removeEventListener(MOVIMIENTO, avisarAnima); document.removeEventListener("visibilitychange", avisarAnima);
+            menos.removeEventListener("change", avisarAnima);
+        });
 
         // Pasar el cursor (o tocar) un local elige su pestaña.
         const local = (e: PointerEvent | MouseEvent) => {
@@ -200,7 +221,7 @@ export function Esquina({ ancla, sel, logo, onElegir, onActiva }: Props) {
     // Una tecnología señalada: la maqueta se desvanece y la materia dibuja el logo; al terminar, vuelve.
     useEffect(() => {
         const v = vivo.current;
-        if (!v || v.lienzo.dataset.estado === "cargando") return;
+        if (!v || !v.lista()) return; // la maqueta aún no tiene su primer cuadro
         if (logo >= 0) v.ocultar(); else if (v.lienzo.dataset.estado === "oculta") v.mostrar();
     }, [logo]);
 

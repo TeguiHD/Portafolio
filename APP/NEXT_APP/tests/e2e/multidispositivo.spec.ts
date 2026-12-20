@@ -82,6 +82,9 @@ test.describe("Multidispositivo: pantallas grandes", () => {
 
     test("en 4K la materia dibuja sobre su ancla del héroe", async ({ browser }) => {
         const p = await browser.newPage({ viewport: { width: 3840, height: 2160 } });
+        // Con la esquina 3D la materia se vela en el héroe; esto mide la materia sola, la que queda donde no hay maqueta.
+        // Que la maqueta siga al zoom de 4K lo prueba portada-esquina.spec.ts.
+        await p.addInitScript(() => { delete (HTMLCanvasElement.prototype as { transferControlToOffscreen?: unknown }).transferControlToOffscreen; });
         await p.goto("/");
         await expect(p.locator("canvas#materia")).toHaveAttribute("data-forma-activa", "figuras", { timeout: 15_000 });
         await p.waitForTimeout(2500);

@@ -11,6 +11,20 @@ const materia = (page: Page) => page.locator("canvas#materia");
 const sinEsquina = () => { delete (HTMLCanvasElement.prototype as Partial<HTMLCanvasElement>).transferControlToOffscreen; };
 type ConMateria = Window & { __materia: { figuraDesdeNube(n: unknown): void; velar(v: boolean): void } };
 type ConEsquina = Window & { __esquina?: { zonas: { servicio: number; puntos: number[] }[] } };
+type Espia = Window & { __anima: boolean[]; __dpr: number[] };
+/** Anota lo que la portada le pide al Worker: si puede animar y con qué densidad de píxeles dibuja. */
+const espiarTrabajador = () => {
+    const w = window as unknown as Espia;
+    w.__anima = []; w.__dpr = [];
+    const enviar = Worker.prototype.postMessage as (this: Worker, ...a: unknown[]) => void;
+    Worker.prototype.postMessage = function (this: Worker, ...a: unknown[]) {
+        const m = a[0] as { t?: string; si?: boolean; anima?: boolean; dpr?: number };
+        if (m?.t === "iniciar") { w.__anima.push(!!m.anima); w.__dpr.push(m.dpr ?? 0); }
+        if (m?.t === "anima") w.__anima.push(!!m.si);
+        if (m?.t === "medida") w.__dpr.push(m.dpr ?? 0);
+        return enviar.apply(this, a);
+    } as typeof Worker.prototype.postMessage;
+};
 
 test.describe("motor: nube dada y velo", () => {
     test("forma la nube que se le da, y velado deja de pedir cuadros", async ({ page }) => {
@@ -71,8 +85,8 @@ test.describe("la esquina en el héroe", () => {
         }
     });
 
-    test("pasar el cursor por un local elige su pestaña", async ({ page }) => {
-        await page.setViewportSize({ width: 1440, height: 900 });
+    for (const [ancho, alto] of [[1440, 900], [3840, 2160]]) test(`pasar el cursor por un local elige su pestaña (${ancho} px)`, async ({ page }) => {
+        await page.setViewportSize({ width: ancho, height: alto }); // en 4K el sitio usa zoom 2: las zonas deben seguirlo
         await page.goto(PORTADA);
         await expect(esquina(page)).toHaveAttribute("data-estado", "lista", { timeout: 25_000 });
         const caja = (await esquina(page).boundingBox())!;
@@ -100,6 +114,56 @@ test.describe("la esquina en el héroe", () => {
         await expect(esquina(page)).toHaveAttribute("data-estado", "lista", { timeout: 12_000 });
         await expect(materia(page)).toHaveAttribute("data-figura", "nube");
         await expect(materia(page)).toHaveAttribute("data-velada", "");
+    });
+
+    test("si se señala una tecnología durante el vuelo, la esquina igual regresa", async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(PORTADA);
+        await page.waitForFunction(() => (window as ConEsquina).__esquina !== undefined, null, { timeout: 25_000 });
+        await expect(esquina(page)).toHaveAttribute("data-estado", "cargando"); // las partículas vuelan 1,1 s
+        await page.locator(".marcas button").first().hover();
+        await expect(esquina(page)).toHaveAttribute("data-estado", "oculta");
+        await page.mouse.move(2, 2);
+        await expect(esquina(page)).toHaveAttribute("data-estado", "lista", { timeout: 12_000 });
+        await expect(materia(page)).toHaveAttribute("data-velada", "");
+    });
+
+    test("solo anima mientras se ve: ni en el vuelo ni con un logo encima", async ({ page }) => {
+        await page.addInitScript(espiarTrabajador);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(PORTADA);
+        await expect(esquina(page)).toHaveAttribute("data-estado", "lista", { timeout: 25_000 });
+        const anima = () => page.evaluate(() => (window as unknown as Espia).__anima);
+        expect((await anima())[0], "al iniciar todavía no se ve").toBe(false);
+        await expect.poll(async () => (await anima()).at(-1)).toBe(true);
+        await page.locator(".marcas button").first().hover();
+        await expect(esquina(page)).toHaveAttribute("data-estado", "oculta");
+        await expect.poll(async () => (await anima()).at(-1)).toBe(false);
+        await page.mouse.move(2, 2);
+        await expect(esquina(page)).toHaveAttribute("data-estado", "lista", { timeout: 12_000 });
+        await expect.poll(async () => (await anima()).at(-1)).toBe(true);
+    });
+
+    test("si el equipo pide menos movimiento con la página abierta, deja de animar", async ({ page }) => {
+        await page.addInitScript(espiarTrabajador);
+        await page.goto(PORTADA);
+        await expect(esquina(page)).toHaveAttribute("data-estado", "lista", { timeout: 25_000 });
+        await expect.poll(() => page.evaluate(() => (window as unknown as Espia).__anima.at(-1))).toBe(true);
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await expect.poll(() => page.evaluate(() => (window as unknown as Espia).__anima.at(-1))).toBe(false);
+        await expect(esquina(page)).toHaveAttribute("data-anima", "0");
+    });
+
+    test("al cambiar la densidad de píxeles se vuelve a medir", async ({ page }) => {
+        await page.addInitScript(espiarTrabajador);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(PORTADA);
+        await expect(esquina(page)).toHaveAttribute("data-estado", "lista", { timeout: 25_000 });
+        const antes = await page.evaluate(() => (window as unknown as Espia).__dpr.length);
+        const cdp = await page.context().newCDPSession(page);
+        await cdp.send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 2, mobile: false });
+        await expect.poll(() => page.evaluate(() => (window as unknown as Espia).__dpr.length)).toBeGreaterThan(antes);
+        expect(await page.evaluate(() => (window as unknown as Espia).__dpr.at(-1))).toBeGreaterThan(1);
     });
 
     test("de noche en Santiago se encienden las ventanas", async ({ page }) => {
