@@ -21,7 +21,7 @@ export function crearEsquina(lienzo,op){
 
   // Cuanto más apaisado, más baja la vista para dar espacio a las fachadas.
   const az=43*PI/180, R=[cos(az),0,-sin(az)]
-  let V,U
+  let V,U,elevacion,corteCalle,finCalle
   const sol = unit([-.66,1,.69])
   const cero=[0,0,0], X=[1,0,0], Y=[0,1,0], Z=[0,0,1]
   let origen=cero, ex=X, ey=Y, ez=Z
@@ -39,7 +39,7 @@ export function crearEsquina(lienzo,op){
 
   // Los tres lotes comparten 13 flotantes por vértice. En los dos de efectos,
   // las coordenadas locales del decal ocupan el lugar de la normal.
-  let solidos=new Float32Array(18000*39)
+  let solidos=new Float32Array(32000*39)
   const sombras=[], luces=[]
   let usados=0, grupo=0
   const menta=0x5eead4, miel=0xf6b65b, tinta=0x243143, hierro=0x37485a,
@@ -82,7 +82,7 @@ export function crearEsquina(lienzo,op){
       }
     }
   }
-  // La cámara fija permite descartar las caras posteriores antes de subir el lote.
+  // Sólo la base de las piezas queda siempre de espaldas a la cámara.
   function poner(v,n,col,e,t){
     const i=usados,p=solidos
     p[i]=v[0];p[i+1]=v[1];p[i+2]=v[2]
@@ -100,8 +100,8 @@ export function crearEsquina(lienzo,op){
     const [color,e,t]=typeof mat==='number' ? [mat,0,0] : mat.dia||mat
     const col=rgb(color)
     for(let i=2;i<q.length;i++){
-      if(vox)cubrir(q[0],q[i-1],q[i])
-      if(normal && d<=0) continue
+      if(vox && grupo!==40)cubrir(q[0],q[i-1],q[i])
+      if(n[1]===-1 && normal)continue
       poner(q[0],n,col,e,t)
       poner(q[i-1],n,col,e,t)
       poner(q[i],n,col,e,t)
@@ -177,13 +177,13 @@ export function crearEsquina(lienzo,op){
   function decal(lista,p,i,j,c,fuerza,tipo){
     const col=rgb(c)
     for(const [u,v] of [[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]])
-      lista.push(...add(add(p,i,u),j,v),u,v,tipo,...col,fuerza,grupo,0,0)
+      lista.push(...(tipo===2||tipo===5?p:add(add(p,i,u),j,v)),u,v,tipo,...col,fuerza,grupo,largo(i),0)
   }
   function sombra(x,z,w,l,a=.55,y=.008,tipo=0){
     decal(sombras,pos([x,y,z]),mul(ex,w),mul(ez,l),0x100f23,a,tipo)
   }
   function brillo(x,y,z,r,c,k){
-    decal(luces,add(pos([x,y,z]),V,.12),mul(R,r),mul(U,r),c,k,2)
+    decal(luces,pos([x,y,z]),mul(R,r),mul(U,r),c,k,2)
   }
   function luz(x,z,w,l,c,k,y=.014){
     decal(luces,pos([x,y,z]),mul(ex,w),mul(ez,l),c,k,3)
@@ -227,6 +227,8 @@ export function crearEsquina(lienzo,op){
     // Se corta el tablero, manteniendo todo el canto a la vista. La esquina
     // achaflanada quita asfalto en primer plano al bajar la cámara.
     const fin=5.58-.68*recorte, bisel=2.1+1.57*recorte
+    finCalle=fin
+    corteCalle=2*fin-bisel
     const corte=[[fin,fin-bisel],[fin-bisel,fin]]
     const contorno=[...fondo,[2.2,-11.7],
       [2.2,-11.12],[fin-.2,-11.12],[fin,-10.92],...corte,
@@ -293,6 +295,15 @@ export function crearEsquina(lienzo,op){
         }
         caja(0,7.98,2.61,5.45,.42,.18,0x9cabb1)
         caja(0,8.21,2.61,5.51,.072,.235,piedra)
+      })
+      // Las medianeras se ven al pasar de perfil.
+      for(const a of [PI,-PI/2])girar(0,0,0,a,()=>{
+        for(let i=0;i<3;i++){
+          const y=1.44+2.48*i
+          caja(0,y,2.56,4.72,1.65,.057,vidrio)
+          for(let j=-2;j<=2;j++)caja(j*.91,y,2.61,.105,1.72,.12,hierro)
+          caja(0,y-.81,2.64,4.88,.12,.25,piedra)
+        }
       })
       // Monograma construido con trazos de sección circular y su punto.
       caja(1.78,6.39,2.76,1.73,1.98,.25,0x112534,.06)
@@ -465,13 +476,18 @@ export function crearEsquina(lienzo,op){
       const z=-1.29-j*.418,v=z>t[2]?b:d
       reborde([.25,3.77,z],mix(v,t,(z-v[2])/(t[2]-v[2])),.045,claro)
     }
+    for(let j=0;j<14;j++){
+      const x=-5.72+j*.413
+      reborde([x,3.77,-4.68],x<t[0]?[x,5.05,t[2]]:mix(d,t,(x-d[0])/(t[0]-d[0])),.041,claro)
+    }
     for(const q of [a,b,d,s])tubo(q,t,.088,claro,7)
     const bordeTecho=[f,a,b,d,e]
-    for(let i=0;i<4;i++){
-      const q=bordeTecho[i],r=bordeTecho[i+1]
+    for(let i=0;i<5;i++){
+      const q=bordeTecho[i],r=bordeTecho[(i+1)%5]
       viga(add(q,Y,-.098),add(r,Y,-.098),.15,.184,emite(crema,0,7))
       viga(q,r,.136,.083,0x9e3827)
     }
+    plano(bordeTecho,3.62,pino)
     caja(-4.62,4.94,-2.72,.54,1.31,.55,0xa04932,.028)
     for(let i=0;i<3;i++)caja(-4.62,5.15+i*.16,-2.72,.55,.024,.56,0xcf7752)
     caja(-4.62,5.62,-2.72,.69,.15,.7,crema,.034)
@@ -517,6 +533,15 @@ export function crearEsquina(lienzo,op){
         luz(0,.9,1.43,2.06,miel,.404)
       })
     })
+    // Ventana al patio y contraventanas de madera.
+    girar(-5.55,0,-1.84,-PI/2,()=>{
+      caja(0,2.04,0,2.24,1.86,.091,crema)
+      caja(0,2.04,.06,1.98,1.62,.052,turno(vidrio,ambar))
+      for(let j=-1;j<=1;j++)caja(j*.52,2.04,.11,.064,1.72,.08,pino)
+      caja(0,2.35,.11,2.06,.072,.08,pino)
+      caja(0,1.13,.14,2.43,.16,.359,crema)
+      for(const a of [-1,1])for(let j=0;j<4;j++)caja(a*(1.2+j*.129),2.04,0,.109,1.85,.18,cobre)
+    })
     techoFlores()
   }
 
@@ -548,6 +573,11 @@ export function crearEsquina(lienzo,op){
     }
     girar(.08,0,-7.69,PI/2,()=>{
       caja(0,1.75,-3.05,5.39,3.5,3.14,ocre)
+      cara([[-2.69,3.48,-4.62],[0,5,-4.62],[2.69,3.48,-4.62]],ocre)
+      for(const s of [-1,1]){
+        caja(s*2.66,3.51,-2.27,.11,.31,4.69,marco)
+        caja(s*2.702,1.64,-3.06,.045,.21,3.11,marco)
+      }
       caja(0,1.69,-1.47,5.22,3.37,.07,0x4f3023)
       caja(0,.05,-.74,5.1,.1,1.67,0x7d7270)
       for(const s of [-1,1]){
@@ -772,7 +802,7 @@ export function crearEsquina(lienzo,op){
       caja(0,1.727,.183,.168,.124,.022,rojo)
     })
   }
-  let nudo
+  let nudo,papelIni,papelFin
   function tendido(){
     poste(-9.72,1.48,6.98,0)
     poste(1.903,-11.111,6.69,PI/2)
@@ -952,8 +982,10 @@ export function crearEsquina(lienzo,op){
         tubo([-.103,.17,0],[-.411,.24,0],.077,hierro,5,.045)
       })
     }
+    grupo=50
     ave(-9.438,6.91,1.48,.05)
     ave(-10.38,6.95,1.48,2.54)
+    grupo=0
   }
 
   // El extremo de cada lote se reserva para adornos desmontables.
@@ -1170,10 +1202,12 @@ export function crearEsquina(lienzo,op){
   function limites(datos=solidos,inicio=0,fin=usados,moviles=false){
     let izq=Infinity,der=-Infinity,abajo=Infinity,arriba=-Infinity
     for(let i=inicio;i<fin;i+=13){
-      if(moviles && datos[i+10]!==5 && datos[i+10]!==26)continue
+      if(moviles && datos[i+10]!==5 && datos[i+10]!==26 && datos[i+10]<50)continue
       const x=datos[i],y=datos[i+1],z=datos[i+2]
       const u=x*R[0]+z*R[2],v=x*U[0]+y*U[1]+z*U[2]
-      izq=min(izq,u);der=max(der,u);abajo=min(abajo,v);arriba=max(arriba,v)
+      const margen=datos[i+10]===5?.14:0
+      izq=min(izq,u-margen);der=max(der,u+margen)
+      abajo=min(abajo,v);arriba=max(arriba,v+(datos[i+10]>=50?.24:margen))
     }
     return {izq,der,abajo,arriba}
   }
@@ -1184,7 +1218,6 @@ export function crearEsquina(lienzo,op){
     const b=limites(solidos)
     const sobra=W/H*(b.arriba-b.abajo)-(b.der-b.izq)
     calzada(max(0,min(1,sobra/3.8)))
-    return limites()
   }
   function encuadre({izq,der,abajo,arriba}){
     const margen=min(W,H)*.016
@@ -1211,7 +1244,7 @@ export function crearEsquina(lienzo,op){
     gl.attachShader(programa,s)
     gl.deleteShader(s)
   }
-  for(const [i,k] of ['punto','normal','color','material'].entries())gl.bindAttribLocation(programa,i,k)
+  for(const [i,k] of ['punto','normal','color','material','destino'].entries())gl.bindAttribLocation(programa,i,k)
   gl.linkProgram(programa)
   if(!gl.getProgramParameter(programa,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(programa))
   gl.useProgram(programa)
@@ -1233,7 +1266,244 @@ export function crearEsquina(lienzo,op){
     return {datos,vao,vertices,indices}
   })
   let zona,marco,base,cotas,aspecto,msConstruir,msHornear,terminado=false
-  let activo=true,ultimo,tiempo=0,sel=-1,inicio,desde,valor=[0,0,0]
+  let activo=true,ultimo,tiempo=0,sel=-1,inicio,fundiendo=false
+  const desde=new Float32Array(3),valor=new Float32Array(3),escala=u('escala')
+
+  // La misma proyección sirve para ajustar el zoom y probar la profundidad al tocar.
+  const cam=new Float32Array(9),fijo=new Float32Array(9),vista=new Float32Array(4)
+  let proyectados=new Float32Array(solidos.length/13*3)
+  const angulo=new Float32Array(7),vel=new Float32Array(7),meta=new Float32Array(7)
+  let mano=false,movido=false,pendiente=false,carro=0,salto=0
+  function matriz(m,a,b){
+    const x=sin(a),z=cos(a),c=cos(b),s=sin(b)
+    m[0]=z;m[1]=-x*s;m[2]=x*c
+    m[3]=0;m[4]=c;m[5]=s
+    m[6]=-x;m[7]=-z*s;m[8]=z*c
+  }
+  function proyectar(){
+    const a=angulo,m=cam,p=solidos,q=proyectados
+    movido=!!(a[0]||a[1]||a[2]||a[3]||a[4]||a[5]||a[6])
+    matriz(fijo,az,elevacion)
+    matriz(m,az-limitar(a[0]+a[2],1.26),max(.212,min(.82,elevacion+a[1]+a[3])))
+    let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity
+    for(let i=0,j=0;i<usados;i+=13,j+=3){
+      const g=p[i+10]/10|0
+      const x=p[i],y=p[i+1]+(g>0&&g<4?a[3+g]:0),z=p[i+2]
+      const u=q[j]=x*m[0]+z*m[6],v=q[j+1]=x*m[1]+y*m[4]+z*m[7]
+      q[j+2]=x*m[2]+y*m[5]+z*m[8]
+      const extra=p[i+10]===5?.14:0
+      l=min(l,u-extra);r=max(r,u+extra);b=min(b,v);t=max(t,v+(g===5?.24:extra))
+    }
+    const margen=.016*min(W,H),zoom=min((W-2*margen)/(r-l),(H-2*margen)/(t-b))
+    vista[0]=(l+r)*.5;vista[1]=(t+b)*.5;vista[2]=2*zoom/W;vista[3]=2*zoom/H
+  }
+  // El papel puede tapar una ventana. Al tocar, rotamos sólo ese tramo del lote.
+  function proyectarPapel(){
+    const m=cam,p=solidos,q=proyectados
+    const a=viento(tiempo),c=cos(a)-1,s=sin(a),cola=.101*sin(3.42*tiempo)
+    for(let i=papelIni,j=papelIni/13*3;i<papelFin;i+=13,j+=3){
+      let x=p[i]-nudo[0],y=p[i+1]-nudo[1],z=p[i+2]-nudo[2]
+      const u=x*R[0]+z*R[2],v=x*U[0]+y*U[1]+z*U[2]
+      const f=max(0,min(1,-.5*v)),dx=c*u-s*v+cola*f*f*(3-2*f),dy=s*u+c*v
+      x=p[i]+dx*R[0]+dy*U[0];y=p[i+1]+dy*U[1];z=p[i+2]+dx*R[2]+dy*U[2]
+      q[j]=x*m[0]+z*m[6]
+      q[j+1]=x*m[1]+y*m[4]+z*m[7]
+      q[j+2]=x*m[2]+y*m[5]+z*m[8]
+    }
+  }
+  let golpeX,golpeY,golpeZ
+  function tocado(x,y){
+    if(terminado||!(x>=0&&y>=0&&x<W&&y<H))return -1
+    const u=vista[0]+(2*x/W-1)/vista[2],v=vista[1]+(1-2*y/H)/vista[3]
+    proyectarPapel()
+    const p=proyectados,m=cam
+    let frente=-Infinity,k=-1
+    for(let i=0,j=10;j<usados;i+=9,j+=39){
+      const g=solidos[j]/10|0
+      const a=u-(g===4?carro*m[0]:0)
+      if(a<min(p[i],p[i+3],p[i+6])||a>max(p[i],p[i+3],p[i+6]))continue
+      const b=v-(g===4?carro*m[1]:g===5?salto*m[4]:0)
+      if(b<min(p[i+1],p[i+4],p[i+7])||b>max(p[i+1],p[i+4],p[i+7]))continue
+      const dx=a-p[i],dy=b-p[i+1],ex=p[i+3]-p[i],ey=p[i+4]-p[i+1]
+      const fx=p[i+6]-p[i],fy=p[i+7]-p[i+1],d=ex*fy-fx*ey
+      if(!d)continue
+      const s=(dx*fy-dy*fx)/d,t=(dy*ex-dx*ey)/d
+      if(s<0||t<0||s+t>1)continue
+      const z=p[i+2]*(1-s-t)+p[i+5]*s+p[i+8]*t+(g===4?carro*m[2]:g===5?salto*m[5]:0)
+      if(z<=frente)continue
+      if(g===4&&!enCalle(u*m[0]+v*m[1]+z*m[2],u*m[6]+v*m[7]+z*m[8]))continue
+      frente=z;k=g>0&&g<4?g-1:-1
+    }
+    if(frente===-Infinity)frente=-2*m[2]+2*m[5]-3*m[8]
+    golpeX=u*m[0]+v*m[1]+frente*m[2]
+    golpeY=v*m[4]+frente*m[5]
+    golpeZ=u*m[6]+v*m[7]+frente*m[8]
+    return k
+  }
+  function enCalle(x,z){return x>=-9.78&&x+z<=corteCalle&&x<=finCalle}
+
+  // Dos ejes para la mano, dos para la mirada y un resorte por local.
+  const limitar=(x,tope)=>max(-tope,min(tope,x))
+  function orbitar(dx,dy){
+    if(terminado)return
+    mano=pendiente=true
+    for(let i=0;i<2;i++){
+      const antes=angulo[i]
+      angulo[i]=limitar(antes+(i?dy/H*1.15:dx/W*3.7),i?min(.198,elevacion-.244):1.16)
+      vel[i]=limitar(vel[i]*.38+31*(angulo[i]-antes),i?1:5)
+    }
+    proyectar()
+    if(!activo)pintar()
+  }
+  function soltar(){
+    if(!mano||terminado)return
+    mano=false
+    if(!activo){
+      vel[0]=vel[1]=0
+      angulo[0]=angulo[1]=0
+      proyectar()
+      pintar()
+    }
+  }
+  function mirar(x,y){
+    if(activo){
+      meta[2]=limitar(x,1)*.087
+      meta[3]=limitar(y,1)*.087
+    }
+  }
+  function senalar(k){
+    for(let i=0;i<3;i++)meta[i+4]=k===i?.32:0
+    if(!activo&&!terminado){
+      for(let i=4;i<7;i++)angulo[i]=meta[i]
+      proyectar()
+      pintar()
+    }
+  }
+  // Solución amortiguada, también con cuadros espaciados.
+  function mover(dt){
+    let cambio=false,enMovimiento=mano
+    for(let i=0;i<7;i++){
+      if(mano&&i<2){
+        if(!pendiente)vel[i]*=Math.exp(-24*dt)
+        continue
+      }
+      const x=angulo[i]-meta[i],v=vel[i]
+      if(!x&&!v)continue
+      cambio=true
+      const a=i<2?5.3:i<4?16:13,w=i<2?3:i<4?5:15
+      const f=Math.exp(-a*dt),c=cos(w*dt),s=sin(w*dt)/w
+      let y=f*(x*c+(v+a*x)*s),u=f*(v*c-(a*v+(a*a+w*w)*x)*s)
+      if(abs(y)<.00015&&abs(u)<.0015)y=u=0
+      angulo[i]=max(i>=4?0:-Infinity,meta[i]+y)
+      vel[i]=u
+      if(y||u)enMovimiento=true
+    }
+    pendiente=false
+    if(cambio)proyectar()
+    return enMovimiento
+  }
+
+  const cantidad=modesto?8800:23400
+  let muestras=new Float32Array(cantidad*13),objetivos=new Float32Array(cantidad*3)
+  let areas=new Float32Array(solidos.length/39)
+  const polvo=gl.createVertexArray(),origenes=gl.createBuffer(),metas=gl.createBuffer()
+  gl.bindVertexArray(polvo)
+  gl.bindBuffer(gl.ARRAY_BUFFER,origenes)
+  for(let j=0;j<4;j++){
+    gl.enableVertexAttribArray(j)
+    gl.vertexAttribPointer(j,j===3?4:3,gl.FLOAT,false,52,j*12)
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER,metas)
+  gl.enableVertexAttribArray(4)
+  gl.vertexAttribPointer(4,3,gl.FLOAT,false,12,0)
+
+  // Reparto estratificado por superficie. Damos algo más de peso al detalle y la luz.
+  function sembrar(rehacer){
+    const p=solidos,q=muestras
+    // La decoración del final puede cambiar sin barajar las muestras del barrio.
+    const ini=rehacer?0:base.s
+    let suma=ini?areas[ini/39-1]:0
+    for(let i=ini,j=ini/39;i<usados;i+=39,j++){
+      const x=p[i+13]-p[i],y=p[i+14]-p[i+1],z=p[i+15]-p[i+2]
+      const a=p[i+26]-p[i],b=p[i+27]-p[i+1],c=p[i+28]-p[i+2]
+      const s=Math.sqrt((y*c-z*b)**2+(z*a-x*c)**2+(x*b-y*a)**2)
+      const d=p[i+3]*V[0]+p[i+4]*V[1]+p[i+5]*V[2]
+      areas[j]=suma+=s*(.24+max(0,d))*(1+p[i+9]*2.5+1/(1+s*3))
+    }
+    seed=475
+    const fija=areas[base.s/39-1]*.985
+    for(let k=0,j=0;k<cantidad;k++){
+      const t=(k+rnd())/cantidad
+      const r=t<.97?fija*t/.97:fija+(suma-fija)*(t-.97)/.03
+      while(areas[j]<r&&j+1<usados/39)j++
+      const i=j*39,h=k*13
+      let a=rnd(),b=rnd()
+      if(a+b>1){a=1-a;b=1-b}
+      for(let l=0;l<13;l++){
+        const x=p[i+l]
+        q[h+l]=l<3||l>10?x+(p[i+l+13]-x)*a+(p[i+l+26]-x)*b:x
+      }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER,origenes)
+    gl.bufferData(gl.ARRAY_BUFFER,q,gl.STATIC_DRAW)
+  }
+
+  const onda=u('onda'),vuelo=u('vuelo'),ejes=u('cam'),cuadroGL=u('marco')
+  const ojo=u('ojo'),altura=u('altura'),barrioGL=u('barrio')
+  let estado='solida',avance=0,espera=0,latido=0,radio=1,anchoFigura=1,altoFigura=1
+  function fase(){return estado}
+  function estallar({x,y,destino}){
+    if(terminado||!activo||estado!=='solida'||!destino||!Number.isFinite(x+y))return false
+    const n=min(destino.n,destino.x.length,destino.y.length,destino.marca.length)
+    if(!(n>0))return false
+    tocado(max(0,min(W-.001,x)),max(0,min(H-.001,y)))
+    let lejos=1
+    for(let i=0;i<usados;i+=13){
+      lejos=max(lejos,(solidos[i]-golpeX)**2+(solidos[i+1]-golpeY)**2+(solidos[i+2]-golpeZ)**2)
+    }
+    gl.uniform4f(onda,golpeX,golpeY,golpeZ,.55/Math.sqrt(lejos))
+    // Mezclar las correspondencias evita que una nube ordenada viaje en franjas.
+    seed=174
+    anchoFigura=altoFigura=1
+    const d=objetivos
+    for(let j=0;j<cantidad;j++){
+      const k=floor((j+.5)*n/cantidad),i=floor(rnd()*(j+1))*3
+      d[3*j]=d[i];d[3*j+1]=d[i+1];d[3*j+2]=d[i+2]
+      d[i]=destino.x[k];d[i+1]=destino.y[k];d[i+2]=+!!destino.marca[k]
+      anchoFigura=max(anchoFigura,2*abs(d[i]))
+      altoFigura=max(altoFigura,2*abs(d[i+1]))
+    }
+    radio=min(1,Math.sqrt(n/cantidad))
+    gl.bindBuffer(gl.ARRAY_BUFFER,metas)
+    gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW)
+    estado='estallando'
+    avance=espera=latido=0
+    return true
+  }
+  function recomponer(){
+    if(estado!=='solida')estado='volviendo'
+  }
+  function avanzar(dt){
+    latido+=dt
+    if(estado==='estallando'){
+      avance+=dt
+      if(avance<1.35-1e-7)return
+      dt=avance-1.35
+      avance=1.35
+      estado='figura'
+    }
+    if(estado==='figura'){
+      espera+=dt
+      if(espera<1.8-1e-7)return
+      dt=espera-1.8
+      estado='volviendo'
+    }
+    avance-=dt
+    if(avance<1e-7){
+      avance=0
+      estado='solida'
+    }
+  }
 
   // Los índices para el recorte incluyen los objetos que quedan detrás del papel.
   function subir(inicial){
@@ -1253,22 +1523,27 @@ export function crearEsquina(lienzo,op){
     zona=zonaMovil(marco)
     for(const l of lotes){
       gl.bindVertexArray(l.vao)
-      const ids=[],d=l.datos
+      const ids=new Uint32Array(l.total),d=l.datos
+      let n=0
       for(let i=0;i<l.total*13;i+=39){
-        const b=limites(d,i,i+39)
-        if(b.der<zona.izq||b.izq>zona.der||b.arriba<zona.abajo||b.abajo>zona.arriba)continue
+        if(d===solidos){
+          const x=d[i]*R[0]+d[i+2]*R[2],y=d[i+13]*R[0]+d[i+15]*R[2],z=d[i+26]*R[0]+d[i+28]*R[2]
+          if(max(x,y,z)<zona.izq||min(x,y,z)>zona.der)continue
+          const b=limites(d,i,i+39)
+          if(b.arriba<zona.abajo||b.abajo>zona.arriba)continue
+        }
         const j=i/13
-        ids.push(j,j+1,j+2)
+        ids[n++]=j;ids[n++]=j+1;ids[n++]=j+2
       }
-      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(ids),gl.STATIC_DRAW)
-      l.parcial=ids.length
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ids,gl.STATIC_DRAW,0,n)
+      l.parcial=n
     }
   }
   function montar(rehacer,hora=rehacer){
     if(rehacer){
       const t=performance.now()
       aspecto=W/H
-      const el=(31-11.5*max(0,min(1,(aspecto-1.18)/.48)))*PI/180
+      const el=elevacion=(31-11.5*max(0,min(1,(aspecto-1.18)/.48)))*PI/180
       V=[sin(az)*cos(el),sin(el),cos(az)*cos(el)]
       U=cross(V,R)
       usados=sombras.length=luces.length=cambios.length=detalles.length=0
@@ -1285,23 +1560,25 @@ export function crearEsquina(lienzo,op){
       taller()
       realce(.69,3.78,-7.69,2.23,.18)
       realce(.76,1.61,-7.69,2.35,.215)
-      grupo=0
+      grupo=40
       colectivo()
+      grupo=0
       luminaria()
       tendido()
+      papelIni=usados
       volantin()
+      papelFin=usados
       reja()
       follaje()
       barrio()
-      cotas=construir()
+      construir()
       base={s:usados,a:sombras.length,b:luces.length,seed}
       const h=performance.now()
       hornear()
       vox=null
       base.ms=h-t
       msHornear=performance.now()-h
-      gl.uniformMatrix3fv(u('cam'),false,[R[0],U[0],V[0], R[1],U[1],V[1], R[2],U[2],V[2]])
-      gl.uniform3fv(u('ojo'),V)
+      gl.uniformMatrix3fv(u('reposo'),false,[R[0],U[0],V[0], R[1],U[1],V[1], R[2],U[2],V[2]])
       gl.uniform2f(u('ancla'),dot(nudo,R),dot(nudo,U))
     }
     const t=performance.now()
@@ -1317,31 +1594,43 @@ export function crearEsquina(lienzo,op){
     grupo=0
     decorar()
     grupo=0
+    cotas=limites()
     marco=encuadre(cotas)
-    msConstruir=base.ms+(performance.now()-t)
     gl.uniform1i(u('otono'),+(temporada==='pascua'))
     gl.uniform1i(u('rosas'),+(temporada==='san-valentin'))
     gl.uniform1i(u('terror'),+(temporada==='halloween'))
     subir(hora)
+    proyectar()
+    sembrar(rehacer)
+    msConstruir=base.ms+(performance.now()-t)
   }
   function realce(x,y,z,r,a){
-    decal(luces,add([x,y,z],V,1.48),mul(R,r),mul(U,r),menta,a,5)
+    decal(luces,[x,y,z],mul(R,r),mul(U,r),menta,a,5)
   }
-  function dibujar(parcial){
+  function viento(t){return .086*sin(1.76*t)+.036*sin(3.15*t)}
+  function dibujar(parcial,quieta=false){
     if(terminado)return
-    const t=tiempo,a=.086*sin(1.76*t)+.036*sin(3.15*t)
+    const t=quieta?0:tiempo,a=viento(t)
     const pulso=max(0,sin(1.16*t))**12
+    const f=quieta?0:avance,m=quieta?fijo:cam,b=quieta?marco:vista
+    gl.uniformMatrix3fv(ejes,false,m)
+    gl.uniform3f(ojo,m[2],m[5],m[8])
+    gl.uniform4f(cuadroGL,b[0],b[1],b[2],b[3])
+    gl.uniform3f(altura,quieta?0:angulo[4],quieta?0:angulo[5],quieta?0:angulo[6])
+    gl.uniform4f(barrioGL,quieta?0:carro,quieta?0:salto,finCalle,corteCalle)
+    gl.uniform4f(vuelo,f,latido,dpr*max(.55,min(W,H)/480)*(modesto?1.42:1),radio)
     gl.uniform4f(brisa,cos(a),sin(a),.101*sin(3.42*t),pulso*(.12+.053*sin(11*t)))
-    gl.uniform3fv(pesos,valor)
+    gl.uniform3fv(pesos,quieta?cero:valor)
     if(parcial){
       gl.enable(gl.SCISSOR_TEST)
-      gl.scissor(...zona.rect)
+      const r=zona.rect
+      gl.scissor(r[0],r[1],r[2],r[3])
     }
     gl.disable(gl.BLEND)
     gl.depthMask(true)
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
-    for(const [i,l] of lotes.entries()){
-      const n=parcial?l.parcial:l.total
+    if(f<.76)for(let i=0;i<3;i++){
+      const l=lotes[i],n=parcial?l.parcial:l.total
       if(!n)continue
       gl.uniform1i(modo,i)
       if(i){
@@ -1350,8 +1639,19 @@ export function crearEsquina(lienzo,op){
         gl.blendFunc(gl.ONE,i===1?gl.ONE_MINUS_SRC_ALPHA:gl.ONE)
       }
       gl.bindVertexArray(l.vao)
-      if(parcial)gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)
+      if(parcial)gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,0)
       else gl.drawArrays(gl.TRIANGLES,0,n)
+    }
+    if(f>0){
+      gl.uniform1i(modo,3)
+      const ajuste=max(0,min(1,(W-10)/anchoFigura,(H-10)/altoFigura))
+      gl.uniform2f(escala,2*ajuste/W,-2*ajuste/H)
+      gl.enable(gl.BLEND)
+      gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)
+      gl.disable(gl.DEPTH_TEST)
+      gl.bindVertexArray(polvo)
+      gl.drawArrays(gl.POINTS,0,cantidad)
+      gl.enable(gl.DEPTH_TEST)
     }
     if(parcial)gl.disable(gl.SCISSOR_TEST)
   }
@@ -1365,11 +1665,11 @@ export function crearEsquina(lienzo,op){
     gl.viewport(0,0,w,h)
     gl.uniform2f(u('lienzo'),w,h)
     if(aspecto!==W/H)montar(true)
-    else recortar()
-    gl.uniform4f(u('marco'),...marco)
+    else{marco=encuadre(cotas);recortar();proyectar()}
     pintar()
   }
   function temaActual(){
+    gl.uniform1i(u('claro'),+(tema==='claro'))
     gl.uniform3fv(u('marca'),rgb(tema==='claro'?0x0d9488:menta))
   }
   function cambiar(op){
@@ -1386,43 +1686,62 @@ export function crearEsquina(lienzo,op){
   }
   function fundir(t){
     const f=t*t*(3-2*t)
-    valor=desde.map((v,i)=>v*(1-f)+(sel===i?f:0))
-    if(t===1)desde=null
-    pintar()
+    for(let i=0;i<3;i++)valor[i]=desde[i]*(1-f)+(sel===i?f:0)
+    fundiendo=t<1
   }
   function seleccionar(k){
-    if(k===sel)return
+    if(k===sel||terminado)return
     sel=k
     inicio=undefined
-    desde=valor
-    if(!activo)fundir(1)
+    desde.set(valor)
+    fundiendo=true
+    if(!activo){fundir(1);pintar()}
   }
   function animar(si){
-    if(si===activo)return
+    if(si===activo||terminado)return
     activo=si
     ultimo=undefined
-    if(!si&&desde)fundir(1)
+    if(!si){
+      fundir(1)
+      vel.fill(0)
+      meta[2]=meta[3]=0
+      for(let i=mano?2:0;i<7;i++)angulo[i]=meta[i]
+      estado='solida'
+      avance=0
+      proyectar()
+      pintar()
+    }
   }
   function cuadro(ms){
     if(!activo||terminado)return false
-    ultimo??=ms
-    const dt=ms-ultimo
-    if(dt>=50){
-      tiempo+=min(dt,100)*.001
-      ultimo=ms
-    }
-    if(desde){
+    const dt=max(0,ms-(ultimo??ms))*.001
+    ultimo=ms
+    const previa=movido
+    const vuelo=estado!=='solida',giro=mover(dt),cambio=fundiendo
+    if(cambio){
       inicio??=ms
       fundir(min(1,max(0,(ms-inicio)/400)))
-    }else if(dt>=50)dibujar(true)
-    return true
+    }
+    const anterior=carro
+    if(vuelo)avanzar(dt)
+    else{
+      tiempo+=dt
+      const t=tiempo%21,j=tiempo%6
+      // Sale por el chaflán. Vuelve por la izquierda y frena en la parada.
+      carro=t<9||t>14?0:t<11.6?2.18*(t-9)**2:-1.43*(14-t)**2
+      salto=j<.62?.24*abs(sin(j*10.134)):0
+    }
+    dibujar(!previa&&!vuelo&&!giro&&!movido&&!cambio&&!carro&&!anterior)
+    return estado!=='solida'||giro||fundiendo?16:50
   }
 
   // Sólo se lee el búfer cuando se solicitan partículas. El alfa excluye la sombra.
   function silueta(paso){
     if(!(paso>0))throw RangeError('Paso no positivo')
     const w=lienzo.width,h=lienzo.height,p=new Uint8Array(w*h*4)
+    dibujar(false,true)
     gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,p)
+    pintar()
     const x=[],y=[],marca=[]
     for(let j=paso/2;j<H;j+=paso)for(let i=paso/2;i<W;i+=paso){
       const k=4*((h-1-floor(j*h/H))*w+floor(i*w/W))
@@ -1433,17 +1752,36 @@ export function crearEsquina(lienzo,op){
     }
     return {x:new Float32Array(x),y:new Float32Array(y),marca:new Uint8Array(marca),n:x.length}
   }
-  // Proyección de las esquinas visibles de cada inmueble.
+  // Envolventes convexas. En los solapes decide la profundidad de tocado().
   function zonas(){
-    const [x,y,s,t]=marco
     return [
-      [[-5.8,3.75,.25],[-5.78,5,-2.22],[.25,3.75,-4.68],[.3,0,-4.5],[-.32,0,-.32],[-5.5,0,.5]],
-      [[-10.3,8.2,-4],[-9.6,9,-8.7],[-4.7,8.2,-9.6],[-4.7,5.35,-9.6],[-4.7,3.55,-4],[-10.3,3.55,-4]],
-      [[-4.5,3.63,-4.95],[-4.7,5.1,-7.69],[.55,3.6,-10.65],[.45,0,-10.3],[.55,0,-5]]
-    ].map((l,servicio)=>({servicio,puntos:l.flatMap(p=>[W*.5*(1+(dot(R,p)-x)*s),H*.5*(1-(dot(U,p)-y)*t)])}))
+      [[-5.8,0,.4],[-5.8,0,-4.4],[.3,0,-4.5],[.1,0,.1],[-5.8,3.75,.25],[-5.8,3.75,-4.68],[-5.78,5,-2.22],[-2.08,5,-2.22],[.25,3.75,-4.68],[.25,3.75,.25]],
+      [[-10.3,8.2,-4],[-10.3,8.2,-9.6],[-9.6,9,-8.7],[-4.7,8.2,-9.6],[-4.7,8.2,-4],[-4.7,3.55,-9.6],[-4.7,3.55,-4],[-10.3,3.55,-4],[-10.3,3.55,-9.6]],
+      [[-4.5,3.63,-4.95],[-4.5,3.63,-10.65],[-4.7,5.1,-7.69],[.55,5.1,-7.69],[.55,3.6,-4.8],[.55,3.6,-10.65],[.45,0,-10.3],[.55,0,-5],[-4.5,0,-5],[-4.5,0,-10.3]]
+    ].map((l,servicio)=>{
+      const m=cam,b=vista
+      const p=l.map(([x,y,z])=>[W*.5*(1+(m[0]*x+m[6]*z-b[0])*b[2]),
+        H*.5*(1-(m[1]*x+m[4]*(y+angulo[4+servicio])+m[7]*z-b[1])*b[3])])
+      p.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
+      const h=[]
+      for(let i=0;i<2;i++){
+        const n=h.length
+        for(const v of p){
+          while(h.length>n+1){
+            const a=h.at(-2),b=h.at(-1)
+            if((b[0]-a[0])*(v[1]-a[1])>(b[1]-a[1])*(v[0]-a[0]))break
+            h.pop()
+          }
+          h.push(v)
+        }
+        h.pop()
+        p.reverse()
+      }
+      return {servicio,puntos:h.flat()}
+    })
   }
   function medidas(){
-    return {triangulos:lotes.reduce((s,l)=>s+l.total/3,0),llamadas:lotes.length,msConstruir,msHornear}
+    return {triangulos:lotes.reduce((s,l)=>s+l.total/3,0),particulas:cantidad,llamadas:(avance<.76?lotes.length:0)+(avance>0?1:0),msConstruir,msHornear}
   }
   function destruir(){
     if(terminado)return
@@ -1456,7 +1794,10 @@ export function crearEsquina(lienzo,op){
       gl.deleteBuffer(l.indices)
     }
     lotes.length=detalles.length=cambios.length=luces.length=sombras.length=0
-    solidos=null
+    gl.deleteVertexArray(polvo)
+    gl.deleteBuffer(origenes)
+    gl.deleteBuffer(metas)
+    solidos=proyectados=areas=muestras=objetivos=null
     gl.deleteTexture(textura)
     gl.useProgram(null)
     gl.deleteProgram(programa)
@@ -1468,16 +1809,22 @@ export function crearEsquina(lienzo,op){
   lienzo.addEventListener('webglcontextlost',perder)
   temaActual()
   dimensionar(W,H,dpr)
-  return {pintar,cuadro,seleccionar,animar,dimensionar,cambiar,silueta,zonas,medidas,destruir}
+  return {pintar,cuadro,orbitar,soltar,mirar,senalar,tocado,estallar,recomponer,fase,seleccionar,animar,dimensionar,cambiar,silueta,zonas,medidas,destruir}
 }
 
 // El dígito de las decenas identifica la fachada, las unidades el material.
 const vert=`#version 300 es
-in vec3 punto;
+in vec3 punto,destino;
 in vec3 normal;
 in vec3 color;
 in vec4 material;
-uniform mat3 cam;
+uniform mat3 cam,reposo;
+uniform vec4 onda,vuelo,barrio;
+uniform vec3 altura;
+uniform vec2 escala;
+uniform highp int modo;
+out float coche;
+out vec4 chispa;
 uniform vec4 marco,brisa;
 uniform vec2 ancla;
 uniform vec3 pesos,marca;
@@ -1488,7 +1835,7 @@ out vec4 m;
 void main(){
   p=punto; n=normal; c=color; m=material;
   int grupo=int(m.y)/10;
-  elegido=grupo==0?0.:pesos[grupo-1];
+  elegido=grupo==0||grupo>3?0.:pesos[grupo-1];
   m.y-=float(grupo*10);
   if(m.y==8. && otono){
     c=mix(vec3(.76,.16,.035),vec3(1.,.78,.16),c.r);
@@ -1500,25 +1847,75 @@ void main(){
   }
   if(m.y>=8.)m.y=0.;
   if(terror && grupo==1 && m.y==2.)c=vec3(1.,.35,.033);
-  vec3 v=cam*p;
+  if(grupo==4)p.x+=barrio.x;
+  if(grupo==5)p.y+=barrio.y;
+  if(grupo>0&&grupo<4)p.y+=altura[grupo-1];
   if(m.y==5.){
-    vec2 d=v.xy-ancla;
-    v.xy=ancla+mat2(brisa.x,brisa.y,-brisa.y,brisa.x)*d;
-    v.x+=brisa.z*smoothstep(0.,2.,-d.y);
+    vec3 q=reposo*p;
+    vec2 d=q.xy-ancla;
+    q.xy=ancla+mat2(brisa.x,brisa.y,-brisa.y,brisa.x)*d;
+    q.x+=brisa.z*smoothstep(0.,2.,-d.y);
+    p=transpose(reposo)*q;
   }
   if(m.y==6.){
     m.y=2.;
     m.x-=brisa.w;
   }
+  vec3 v=cam*p;
+  if((modo==1||modo==2)&&(n.z==2.||n.z==5.)){
+    v.xy+=n.xy*m.z;
+    v.z+=n.z==2.?.12:1.48;
+  }
   gl_Position=vec4((v.xy-marco.xy)*marco.zw,-v.z*.038,1.);
+  coche=grupo==4?1.:0.;
+  if(modo!=3)return;
+
+  // Cada grano tiene su impulso, retardo y profundidad, estables en ambos sentidos.
+  float id=float(gl_VertexID);
+  vec3 r=fract(vec3(id)*vec3(.1031,.1030,.0973));
+  r+=dot(r,r.yzx+33.33);
+  r=fract((r.xxy+r.yzz)*r.zyx);
+  vec3 d=p-onda.xyz;
+  float t=vuelo.x-min(.55,length(d)*onda.w);
+  float f=smoothstep(.052+.065*r.z,.755+.037*r.x,t);
+  float arco=4.*f*(1.-f);
+  vec3 impulso=normalize(d+3.*(r-.5))*(1.6+3.8*r.x);
+  impulso+=vec3(6.*(r.z-.5),1.6+5.*(r.y-.5),6.*(r.x-.5));
+  vec3 q=cam*impulso;
+  float z=(v.z+4.)*.041+arco*q.z*.092;
+  vec2 a=gl_Position.xy+marco.zw*q.xy*arco;
+  float giro=arco*(.18+.46*r.y);
+  a=mat2(cos(giro),sin(giro),-sin(giro),cos(giro))*a;
+  a*=1.+arco*(z*.54-.21);
+  float fin=smoothstep(.28,1.,f);
+  float pulso=vuelo.y*2.2+id*.13;
+  vec2 mov=vec2(sin(pulso),cos(1.3*pulso))*.65+(r.xy-.5)*(1.-vuelo.w)*2.;
+  vec2 meta=(destino.xy*(1.+.006*sin(vuelo.y*3.))+mov)*escala;
+  vec2 xy=mix(a,meta,fin);
+  // Frenado suave junto a los cantos durante la expansión.
+  float largo=length(xy),borde=max(0.,largo-.55);
+  xy*=1.-borde*borde/((.22+.21*r.y+borde)*max(.01,largo))*smoothstep(0.,.38,arco);
+  xy=clamp(xy,-.985,.985);
+  gl_Position.xy=xy;
+  float brillo=.88+.12*sin(pulso);
+  float tam=(2.4+2.8*r.z)*clamp(1.+z*.89,.43,2.)*brillo;
+  gl_PointSize=max(1.,vuelo.z*mix(tam,1.95+1.1*vuelo.w+.62*destino.z,fin));
+  chispa=vec4(smoothstep(0.,.11,t)*(.58+.42*r.z),fin,destino.z,arco);
+  if(coche>0.){
+    float calle=min(p.x+9.78,min(barrio.z-p.x,barrio.w-p.x-p.z));
+    chispa.x*=mix(smoothstep(0.,1.85,calle),1.,fin);
+  }
 }`
 const frag=`#version 300 es
 precision highp float;
 uniform sampler2D huella;
 uniform vec2 lienzo;
 uniform vec3 ojo,sol,farol;
-uniform bool noche;
-uniform int modo;
+uniform bool noche,claro;
+uniform vec4 onda,vuelo,barrio;
+in float coche;
+in vec4 chispa;
+uniform highp int modo;
 uniform vec3 pesos,marca;
 in float elegido;
 in vec3 p,n,c;
@@ -1532,7 +1929,16 @@ float foco(vec3 l,vec3 escala){
 }
 void main(){
   float resto=pesos.x+pesos.y+pesos.z-elegido;
-  if(modo!=0){
+  // El auto se disuelve en el borde de la calle sin dejar un corte en la carrocería.
+  float calle=1.;
+  if(coche>0.&&modo!=3){
+    calle=smoothstep(0.,1.85,min(p.x+9.78,min(barrio.z-p.x,barrio.w-p.x-p.z)));
+    if(modo==0&&calle<=grano(gl_FragCoord.xy)+.5)discard;
+  }
+  float opacidad=1.;
+  if(vuelo.x>0.&&modo!=3)
+    opacidad=1.-smoothstep(.0,.134,vuelo.x-length(p-onda.xyz)*onda.w);
+  if(modo==1||modo==2){
     float r=length(n.xy);
     float f=1.-smoothstep(.0,1.,r);
     if(round(n.z)==1.) f=(1.-smoothstep(.67,1.,abs(n.x)))*(1.-smoothstep(.28,1.,abs(n.y)));
@@ -1542,7 +1948,7 @@ void main(){
       vec2 d=min(gl_FragCoord.xy,lienzo-gl_FragCoord.xy);
       f*=smoothstep(1.,max(2.,.075*min(lienzo.x,lienzo.y)),min(d.x,d.y));
     }
-    float a=m.x*max(0.,f);
+    float a=m.x*max(0.,f)*opacidad*calle*(1.-smoothstep(.67,.75,vuelo.x));
     vec3 tinta=c;
     if(round(n.z)==5.){
       a*=elegido;
@@ -1635,5 +2041,19 @@ void main(){
     float banda=.23+.18*fract((p.y-.17)/2.48);
     pintura=mix(pintura,marca*1.17,elegido*(m.y<1.5?banda:.16));
   }
-  salida=vec4(pintura+g*.012,1.);
+  pintura+=g*.012;
+  if(modo==3){
+    float r=length(gl_PointCoord*2.-1.);
+    float a=chispa.x*(1.-smoothstep(.46,1.,r));
+    vec3 destino=mix(claro?vec3(.09,.21,.31):vec3(.8,.93,1.),marca,chispa.z);
+    if(claro)pintura*=1.-.16*chispa.w;
+    else pintura+=chispa.w*(.71*pintura+vec3(.12,.135,.16))*(1.1-.75*r);
+    pintura=mix(pintura,destino,chispa.y);
+    salida=vec4(pintura*a,claro?a:a*(1.-.13*chispa.w));
+  }else{
+    float filo=4.*opacidad*(1.-opacidad);
+    if(claro)pintura=mix(pintura,marca,.67*filo);
+    else pintura+=filo*mix(marca,vec3(1.,.92,.6),.52);
+    salida=vec4(pintura*opacidad,opacidad);
+  }
 }`

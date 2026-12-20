@@ -52,7 +52,7 @@ export function nubeDeTexto(texto: string, anchoMax: number, altoMax: number, pa
     return muestra(c, g, paso);
 }
 
-type Dibujo = (g: CanvasRenderingContext2D, S: number) => void;
+export type Dibujo = (g: CanvasRenderingContext2D, S: number) => void;
 
 /** Una figura dibujada en un cuadrado de lado S. Lo que se pinta en rojo sale en color de acento. */
 export function nubeDeFigura(dibujo: Dibujo, lado: number, paso: number): Nube {
