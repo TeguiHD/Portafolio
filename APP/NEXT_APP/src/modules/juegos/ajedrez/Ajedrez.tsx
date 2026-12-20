@@ -154,6 +154,8 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     /** Suelta el arrastre en curso sin jugar (partida nueva o desmontar). */
     const cancelarArrastre = useRef<(() => void) | null>(null);
     const sinClic = useRef(false);
+    /** El foco va al tablero apenas el motor está listo (solo si la persona lo pidió con el botón). */
+    const porEnfocar = useRef(false);
 
     const juego = useMemo(() => reproducir(partida.jugadas), [partida.jugadas]);
     const { c } = juego;
@@ -194,8 +196,8 @@ export function Ajedrez({ enVentana }: PropsEscena) {
         m.listo.then(
             () => {
                 if (motor.current !== m) return;
+                porEnfocar.current = enfocar;
                 setMotorEstado({ tipo: "listo" });
-                if (enfocar) requestAnimationFrame(() => refTablero.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true }));
             },
             () => { if (motor.current === m) fallar("No se pudo cargar el motor. Revisa la conexión y vuelve a intentarlo."); },
         );
@@ -234,6 +236,13 @@ export function Ajedrez({ enVentana }: PropsEscena) {
         window.addEventListener("storage", alGuardar);
         return () => window.removeEventListener("storage", alGuardar);
     }, [listo, partida.nivel]);
+
+    // Recién aquí el tablero dejó de estar inerte: enfocarlo antes, en un equipo lento, no hace nada.
+    useEffect(() => {
+        if (!motorListo || !porEnfocar.current) return;
+        porEnfocar.current = false;
+        refTablero.current?.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
+    }, [motorListo]);
 
     // La lista de jugadas muestra siempre la última.
     useLayoutEffect(() => {
