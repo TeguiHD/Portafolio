@@ -60,6 +60,18 @@ test.describe("Empalme", () => {
         await expect(page.locator(".pt-marcador dd")).toHaveText([String(n.energia - n.optimo), "1", "1"]);
     });
 
+    test("mientras la maqueta carga, el aviso de unir reemplaza al de carga", async ({ page }) => {
+        await page.route("**/escena.worker*", async (r) => { await new Promise((f) => setTimeout(f, 8000)); await r.continue().catch(() => {}); });
+        const n = await abrir(page, "facil", 13), s = await siguiente(page, n);
+        await expect(escenario(page)).toHaveAttribute("data-dibujo", "cargando");
+        await expect(page.locator(".em-aviso")).toHaveText("Encendiendo la maqueta");
+        await arrastrarHasta(page, s.giro, s.alto);
+        await expect(escenario(page)).toHaveAttribute("data-alineado", "true");
+        await expect(page.locator(".em-aviso")).toHaveCount(1);
+        await expect(page.locator(".em-aviso")).toContainText(n.puntos[s.punto].nombre);
+        await page.mouse.up();
+    });
+
     test("soltar sin que nada se toque no une ni gasta energía", async ({ page }) => {
         const n = await abrir(page, "facil", 13), s = await siguiente(page, n);
         await arrastrarHasta(page, s.giro + (s.giro > 0 ? -20 : 20), s.alto);
