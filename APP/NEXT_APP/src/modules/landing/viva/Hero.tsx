@@ -54,7 +54,7 @@ export function Hero() {
     }, []);
 
     const elegir = useCallback((k: number) => { fijaHasta.current = performance.now() + 14_000; setFija(true); setLogo(-1); setSel(k); }, []);
-    // Pulsar una pestaña es tocar su local: la maqueta se deshace en su figura. Las flechas y el cursor solo eligen.
+    // Pulsar una pestaña acerca la cámara a su local (y otra vez, vuelve). Las flechas y el cursor solo eligen.
     const pulsar = (k: number) => { elegir(k); setGolpe((g) => g + 1); };
     const alAtento = useCallback((v: boolean) => { atento.current.maqueta = v; }, []);
     // Pestañas: un solo alto de tabulación y las flechas para recorrerlas, como en Proyectos.

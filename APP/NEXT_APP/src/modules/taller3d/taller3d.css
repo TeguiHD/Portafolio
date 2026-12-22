@@ -1,0 +1,112 @@
+/* /3d, el taller (prefijo t3-), sobre la base de Sobre mí (sm-). Líneas en vez de cajas; la maqueta trae su propia base. */
+.t3-cab h1 { font-size: clamp(44px, calc(6.4vw / var(--z, 1)), 92px); letter-spacing: -.055em; line-height: .95; }
+.t3-cab .sm-lead { margin-top: 18px; max-width: 44ch; font-size: clamp(19px, calc(1.7vw / var(--z, 1)), 24px); }
+#inicio.t3-cab { padding-block: 16px 72px; }
+
+.t3 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 28px clamp(28px, calc(4.5vw / var(--z, 1)), 60px); align-items: start; margin-top: 22px; }
+.t3-escena { min-width: 0; }
+.t3-maqueta { position: relative; aspect-ratio: 5 / 4; }
+.t3-maqueta img, .t3-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t3-maqueta img { object-fit: contain; }
+.t3-lienzo { opacity: 0; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.t3-lienzo[data-estado="lista"] { opacity: 1; }
+.t3-lienzo[data-toca] { cursor: pointer; }
+.t3-lienzo[data-agarrada] { cursor: grabbing; }
+/* La imagen y el lienzo muestran lo mismo: al llegar el lienzo, la imagen se va sin fundirse (los dos a medias se verían dobles). */
+.t3[data-estado="lista"] .t3-maqueta img { visibility: hidden; transition: visibility 0s .5s; }
+.t3-pie { margin: 6px 0 0; color: var(--mut); font-size: 15px; text-align: center; text-wrap: balance; }
+
+.t3-panel { display: grid; gap: 22px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.t3-panel > div { min-width: 0; }
+.t3-panel:disabled { opacity: .5; }
+.t3-panel label[for], .t3-rotulo { display: block; margin: 0 0 8px; color: var(--txt); font-size: 16px; font-weight: 650; letter-spacing: -.01em; }
+.t3-rotulo span { margin-left: 8px; color: var(--mut); font-weight: 450; font-variant-numeric: tabular-nums; }
+.t3 :is(input, select, button):focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+
+/* El deslizador de capas: pista, relleno y perilla propios; el nativo pone el teclado y el tacto. */
+.t3-capas input { --pista: 6px; --perilla: 24px; appearance: none; display: block; width: 100%; height: 44px; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.t3-capas input::-webkit-slider-runnable-track { height: var(--pista); border-radius: 99px; background: linear-gradient(to right, var(--acento) var(--lleno), color-mix(in srgb, var(--mut) 72%, var(--fondo)) var(--lleno)); }
+.t3-capas input::-webkit-slider-thumb { appearance: none; width: var(--perilla); height: var(--perilla); margin-top: calc((var(--pista) - var(--perilla)) / 2); border: 0; border-radius: 50%; background: var(--txt); }
+.t3-capas input::-moz-range-track { height: var(--pista); border-radius: 99px; background: color-mix(in srgb, var(--mut) 72%, var(--fondo)); }
+.t3-capas input::-moz-range-progress { height: var(--pista); border-radius: 99px; background: var(--acento); }
+.t3-capas input::-moz-range-thumb { width: var(--perilla); height: var(--perilla); border: 0; border-radius: 50%; background: var(--txt); }
+.t3-topes { display: flex; justify-content: space-between; margin-inline: -8px; }
+.t3-topes button { min-height: 36px; padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: var(--mut); font: inherit; font-size: 14.5px; cursor: pointer; }
+.t3-topes button[aria-pressed="true"] { color: var(--txt); font-weight: 650; }
+.t3-topes button:hover { color: var(--txt); }
+.t3-capas p { margin: 6px 0 0; min-height: 1.5em; color: var(--mut); font-size: 15.5px; line-height: 1.5; }
+
+.t3 :is(input[type="text"], select) { width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--sup); color: var(--txt); font: inherit; font-size: 17px; }
+.t3-letrero input::placeholder { color: var(--mut); opacity: 1; }
+.t3-enlace { min-height: 40px; margin-top: 4px; padding: 6px 0; border: 0; background: none; color: var(--txt); font: inherit; font-size: 15px; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; cursor: pointer; }
+.t3-enlace:hover:enabled { text-decoration-color: var(--acento); }
+.t3-enlace:disabled { color: var(--mut); text-decoration: none; cursor: default; }
+
+.t3-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.t3-opciones { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.t3-opciones label { position: relative; }
+.t3-opciones input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.t3-opciones span { display: flex; align-items: center; min-height: 48px; border-bottom: 2px solid transparent; color: var(--mut); font-size: 16px; }
+.t3-opciones input:checked + span { border-color: var(--acento); color: var(--txt); font-weight: 600; }
+.t3-opciones label:hover span { color: var(--txt); }
+.t3-opciones input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 4px; }
+
+/* Todo lo que responde, en una lista: al usarla se va llenando. */
+.t3-cosas { grid-column: 1 / -1; padding-top: 24px; border-top: 1px solid var(--linea); }
+.t3-cosas > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15.5rem, 100%), 1fr)); gap: 0 28px; }
+.t3-cosas button { position: relative; min-height: 48px; padding: 8px 0 8px 22px; border: 0; background: none; color: var(--mut); font: inherit; font-size: 15.5px; line-height: 1.35; text-align: left; cursor: pointer; transition: color .2s; }
+.t3-cosas button b { color: var(--txt); font-weight: 600; }
+.t3-cosas button::before { content: ""; position: absolute; left: 1px; top: 50%; width: 10px; height: 10px; translate: 0 -50%; border-radius: 50%; border: 1.5px solid var(--mut); transition: background .2s, border-color .2s; }
+.t3-cosas button[data-tocada]::before { background: var(--acento); border-color: var(--acento); }
+.t3-cosas button:hover:enabled { color: var(--txt); }
+.t3-cosas button:disabled { opacity: .5; cursor: default; }
+
+.t3-llevar { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; padding-top: 24px; border-top: 1px solid var(--linea); }
+.t3-llevar .t3-rotulo { flex-basis: 100%; margin: 0; }
+.t3-llevar .boton:disabled { opacity: .5; cursor: default; }
+.t3-llevar p:last-child { flex-basis: 100%; margin: 0; max-width: 62ch; color: var(--mut); font-size: 15.5px; line-height: 1.55; }
+
+/* Las cinco capas y la ruta: secuencias, por eso van numeradas (cs-metodo). */
+.t3-explica { list-style: none; margin: 30px 0 0; padding: 0; border-top: 1px solid var(--linea); }
+.t3-explica li { display: grid; grid-template-columns: minmax(7rem, 14rem) minmax(0, 1fr); gap: 4px 30px; align-items: baseline; padding: 22px 4px; border-bottom: 1px solid var(--linea); }
+.t3-ruta h3 { font-weight: 650; }
+.t3-explica h3 { margin: 0; font-weight: 650; font-size: clamp(22px, calc(2.3vw / var(--z, 1)), 29px); letter-spacing: -.03em; }
+.t3-explica p { margin: 0; max-width: 66ch; font-size: 16.5px; line-height: 1.6; text-wrap: pretty; }
+.t3-explica p + p { grid-column: 2; margin-top: 6px; color: var(--mut); font-size: 15.5px; }
+.t3-datos { max-width: 70ch; margin: 24px 0 0; color: var(--mut); font-size: 16px; line-height: 1.6; }
+.t3-datos strong { color: var(--txt); font-variant-numeric: tabular-nums; }
+.t3-ruta a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; }
+.t3-ruta a:hover { text-decoration-color: var(--acento); }
+.t3-ruta a:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 4px; }
+.t3-ruta .t3-fuente { font-size: 15px; }
+.t3-preguntas { margin: 30px 0 0; border-top: 1px solid var(--linea); }
+.t3-preguntas div { padding: 22px 4px; border-bottom: 1px solid var(--linea); }
+.t3-preguntas dt { font-size: clamp(18px, calc(1.7vw / var(--z, 1)), 21px); font-weight: 650; letter-spacing: -.015em; }
+.t3-preguntas dd { margin: 8px 0 0; max-width: 70ch; color: var(--mut); font-size: 16px; line-height: 1.65; }
+
+@media (max-width: 960px) {
+  .t3 { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+}
+@media (max-width: 760px) {
+  .t3-explica li { grid-template-columns: minmax(0, 1fr); }
+  .t3-explica p + p { grid-column: 1; }
+  .t3-llevar .boton { width: 100%; justify-content: center; }
+}
+/* En una columna la maqueta se queda arriba mientras se usan los controles: si no, no se ve lo que cambian. */
+@media (max-width: 960px) and (min-height: 620px) {
+  .t3-escena { position: sticky; top: 0; z-index: 2; margin-inline: calc(-1 * var(--margen)); padding: 6px var(--margen) 18px; container: t3-escena / scroll-state; transition: top .3s var(--curva); }
+  /* La barra del sitio se esconde al bajar y vuelve al subir: la maqueta le hace lugar. */
+  :root:has(.nb:not(.nb-oculta)) .t3-escena { top: calc(62px + env(safe-area-inset-top)); }
+  .t3-maqueta { width: min(100%, calc(42svh * 1.25)); margin-inline: auto; }
+  /* Pegada arriba necesita fondo para que los controles no se vean pasar por detrás. */
+  .t3-escena::before { content: ""; position: absolute; inset: -70px 0 0; z-index: -1; background: linear-gradient(var(--fondo) calc(100% - 18px), transparent); }
+  @supports (container-type: scroll-state) {
+    .t3-escena::before { opacity: 0; transition: opacity .2s; }
+    @container t3-escena scroll-state(stuck: top) { .t3-escena::before { opacity: 1; } }
+  }
+  /* Al llegar con el teclado, el control queda debajo de la maqueta y no tapado por ella. */
+  .t3 :is(input, select, button) { scroll-margin-top: calc(42svh + 130px); }
+}
+@media (prefers-reduced-motion: reduce) { .t3-lienzo, .t3[data-estado="lista"] .t3-maqueta img { transition: none; } }
+/* En un reloj no hay maqueta que mover: queda la imagen, el texto y el modelo para descargar. */
+@media (max-width: 299px) { .t3-panel, .t3-cosas { display: none; } }

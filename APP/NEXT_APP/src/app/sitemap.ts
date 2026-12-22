@@ -5,6 +5,7 @@ import { SERVICIOS } from "@/lib/servicios";
 import { JUEGOS } from "@/lib/juegos";
 import { CASOS_IA } from "@/lib/ia";
 import { LINEAS } from "@/lib/investigacion";
+import { ACTUALIZADA, RUTA_3D } from "@/modules/taller3d/datos";
 import { CATEGORIAS, EDICION, RUTA, categoriaPorId } from "@/lib/indice/datos";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -27,6 +28,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
         // El estudio detrás de cada parte del sitio (24-11-2026).
         { url: `${SITE_URL}/como-se-hizo`, lastModified: new Date("2026-11-24"), changeFrequency: "monthly", priority: 0.7 },
+        // La esquina 3D por dentro y la ruta para aprender (22-12-2026).
+        { url: `${SITE_URL}${RUTA_3D}`, lastModified: new Date(ACTUALIZADA), changeFrequency: "monthly", priority: 0.7 },
         { url: `${SITE_URL}/contacto`, lastModified: new Date("2026-12-09"), changeFrequency: "yearly", priority: 0.5 },
     ];
 
