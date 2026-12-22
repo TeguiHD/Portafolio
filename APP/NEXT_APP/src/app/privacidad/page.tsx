@@ -5,14 +5,14 @@ export const metadata = {
     // absolute evita que el template "%s | Nicoholas Lopetegui" del root
     // layout vuelva a sufijar un title que ya trae el sufijo incluido.
     title: { absolute: "Política de Privacidad | Nicoholas Lopetegui" },
-    description: "Qué datos recoge devnico.cl: analítica de visitas, el formulario de contacto y las herramientas, que procesan tus datos en el navegador sin guardarlos.",
+    description: "Qué datos recoge devnico.cl: analítica de visitas, el formulario de contacto, los avisos y las herramientas, que procesan tus datos en el navegador.",
     alternates: { canonical: "/privacidad" },
 };
 
 /** Mismo texto que antes; cambió la presentación y el correo de contacto (contacto@, confirmado por el titular). */
 export default function PrivacyPage() {
     return (
-        <PaginaLegal titulo="Privacidad" actualizado="10 de diciembre de 2026" secciones={[
+        <PaginaLegal titulo="Privacidad" actualizado="21 de diciembre de 2026" secciones={[
             { id: "introduccion", titulo: "Introducción", contenido: (
                 <p>Esta política de privacidad describe cómo se maneja la información en el sitio web y las herramientas de <strong>Nicoholas Lopetegui</strong> (en adelante «el Sitio»). Mi compromiso es la transparencia técnica y el respeto absoluto por tus datos.</p>
             ) },
@@ -39,6 +39,17 @@ export default function PrivacyPage() {
                     <li><strong>Cuándo se borra:</strong> solo, 30 días después de la fecha del intercambio; quien organiza puede borrarlo antes. Estas tablas no entran en las copias de respaldo: lo borrado queda borrado.</li>
                 </ul>
             </>) },
+            { id: "avisos", titulo: "Avisos del navegador", contenido: (<>
+                <p>Los avisos del blog llegan solo si los activas con la campana, y no piden nombre ni correo.</p>
+                <ul>
+                    <li><strong>Qué se guarda:</strong> la dirección de avisos que tu navegador genera para este sitio, las claves con que se cifra cada aviso, los temas y el ritmo que elegiste y tu zona horaria, para no escribirte de noche. También, por tres días, qué notas ya te llegaron, para no repetirlas.</li>
+                    <li><strong>Por dónde pasan:</strong> los entrega el servicio de tu navegador (Google, Mozilla, Apple o Microsoft). El contenido va cifrado y ese servicio no puede leerlo.</li>
+                    <li><strong>Cómo se borra:</strong> con «Apagar» en la misma campana. Si quitas el permiso desde el navegador, la dirección deja de funcionar y se elimina en el siguiente envío.</li>
+                </ul>
+            </>) },
+            { id: "sin-conexion", titulo: "Páginas guardadas en tu equipo", contenido: (
+                <p>Tu navegador guarda una copia de las últimas 40 páginas públicas que abriste aquí, para que funcionen sin internet. Esa copia no sale de tu equipo y se borra con los datos del sitio, desde los ajustes del navegador. El acceso, las cotizaciones y el amigo secreto no se guardan.</p>
+            ) },
             { id: "analiticas", titulo: "Analíticas y cookies", contenido: (<>
                 <p>Este Sitio utiliza herramientas de analítica anónima para entender el tráfico y mejorar la experiencia de usuario. Estas herramientas pueden recopilar:</p>
                 <ul>

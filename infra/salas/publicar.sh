@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Publica el Worker «salas» (jugar de a varios por enlace) con wrangler y comprueba que dos jugadores se encuentren.
+#
+# El token y la cuenta se leen de ~/.config/cloudflare/ y pasan a wrangler por el entorno, sin imprimirse.
+# El token necesita, en la cuenta, Workers Scripts; y en la zona devnico.cl, Workers Routes.
+set -euo pipefail
+AQUI=$(cd "$(dirname "$0")" && pwd)
+CF="$HOME/.config/cloudflare"
+WRANGLER_VERSION=4.173.1
+
+CLOUDFLARE_API_TOKEN=$(cat "$CF/token")
+CLOUDFLARE_ACCOUNT_ID=$(cat "$CF/account_id")
+export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
+export WRANGLER_SEND_METRICS=false
+
+cd "$AQUI"
+systemd-run --user --scope -q -p MemoryMax=1500M -p MemorySwapMax=0 -- nice -n 15 npx -y "wrangler@$WRANGLER_VERSION" deploy
+sleep 15
+estado=$(curl -s -o /dev/null -w '%{http_code}' https://devnico.cl/salas/prueba/ABC234)
+[ "$estado" = 426 ] || { echo "https://devnico.cl/salas/ respondió $estado, se esperaba 426"; exit 1; }
+node "$AQUI/comprobar.mjs"
