@@ -64,9 +64,12 @@ test("sin segundo factor la API se cierra aunque la petición diga venir de otra
 
 test("un código del segundo factor sirve una sola vez", async () => {
     const a = await desde(31), b = await desde(32);
-    const c = codigo();
+    let c = codigo();
     expect(await entrar(a, CORREO!, CLAVE!)).toBe("mfa_required");
-    expect(await entrar(a, CORREO!, CLAVE!, c)).toBe("entró");
+    let primero = await entrar(a, CORREO!, CLAVE!, c);
+    // Otra prueba pudo gastar el código de estos 30 segundos: el siguiente ya vale y nadie lo ha usado.
+    if (primero === "mfa_invalid") primero = await entrar(a, CORREO!, CLAVE!, c = codigo(1));
+    expect(primero).toBe("entró");
     expect(await entrar(b, CORREO!, CLAVE!, c), "el mismo código, desde otro lado").toBe("mfa_invalid");
 
     // Con la sesión del admin: rutas que leían el cuerpo dos veces y respondían siempre 500.

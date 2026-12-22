@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type CDPSession, type Page } from "@playwright/test";
-import { codigo, HAY_ADMIN, sesionDelPanel } from "./panel-entrada";
+import { ESTADO, codigo, HAY_ADMIN, sesionDelPanel } from "./panel-entrada";
 
 /**
  * Llaves de acceso (passkeys) con el autenticador de mentira de Chromium: agregar una pide clave y código, con ella se
@@ -75,7 +75,9 @@ test("con la llave se entra sin escribir correo, contraseña ni código", async 
     await page.waitForURL(/\/admin\/profile/, { timeout: 20_000 });
     await expect(seccion(page).locator("[data-llaves] li")).toContainText("Último uso");
     guardada = (await cdp.send("WebAuthn.getCredentials", { authenticatorId: id })).credentials[0] as Credencial;
-
+    // Esta sesión reemplazó a la compartida: queda en su lugar. Volver a entrar con clave y código sumaría fallos a propósito
+    // hasta la pausa por intentos (cuatro seguidos desde la misma dirección).
+    await ctx.storageState({ path: ESTADO });
     await ctx.close();
 });
 

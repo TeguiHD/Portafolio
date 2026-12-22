@@ -38,7 +38,7 @@ async function entrarAlPanel(page: Page) {
     }
 }
 
-const ESTADO = "test-results/panel-sesion.json";
+export const ESTADO = "test-results/panel-sesion.json";
 
 /**
  * La sesión del panel que comparten las pruebas (para `storageState`). Se entra una sola vez: un ingreso nuevo reemplaza
