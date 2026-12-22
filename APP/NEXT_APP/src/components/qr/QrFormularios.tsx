@@ -68,7 +68,7 @@ export function QrFormularios({ tipo, datos: d, alCambiar }: { tipo: QRType; dat
         try {
             const texto = await leerQrDeImagen(archivo), wifi = texto ? leerWifi(texto) : null;
             if (!texto) setRed({ error: "No encontramos un QR en la imagen. Prueba con una captura más nítida." });
-            else if (!wifi) setRed({ error: "Ese QR no es de una red Wi-Fi." });
+            else if (!wifi) setRed({ error: "Ese QR no es de una red Wi‑Fi." });
             else { alCambiar((x) => ({ ...x, wifi })); setRed({ leida: wifi.ssid }); }
         } catch { setRed({ error: "No se pudo abrir la imagen." }); } finally { setLeyendo(false); }
     };
@@ -102,7 +102,7 @@ export function QrFormularios({ tipo, datos: d, alCambiar }: { tipo: QRType; dat
                             <input type="file" accept="image/*" className="sr-only" disabled={leyendo} onChange={(e) => { void leerRed(e.target.files?.[0]); e.target.value = ""; }} />
                         </label>
                     </div>
-                    <p className="cl-nota">Tu celular lo muestra en Ajustes → Wi-Fi → Compartir: sube una captura o tómale una foto.</p>
+                    <p className="cl-nota">Tu celular lo muestra en Ajustes → Wi‑Fi → Compartir: sube una captura o tómale una foto.</p>
                     {red?.leida ? <p role="status" className="cl-nota md-ok">Red leída: {red.leida}. Revisa los datos y personaliza tu QR.</p> : null}
                     {red?.error ? <p role="alert" className="cl-nota md-mal">{red.error}</p> : null}
                 </div>

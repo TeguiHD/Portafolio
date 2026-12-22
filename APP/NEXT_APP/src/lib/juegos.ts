@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "pichanga" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 export interface Juego {
     slug: SlugJuego;
@@ -67,6 +67,25 @@ export const JUEGOS: Juego[] = [
         },
         creditos: [],
         tam: [1240, 720],
+    },
+    {
+        slug: "volantines",
+        nombre: "Volantines",
+        resumen: "Comisión de volantines con un solo botón: cruza tu hilo con el de los demás, sigue recogiendo y córtalos antes de que te corten.",
+        descripcion: "Suelto, tu volantín da vueltas; mantén apretado y sale disparado hacia donde apunta. Cuando dos hilos se cruzan se "
+            + "lijan, y corta el que está recogiendo. Un hilo es más débil cerca de su volantín, así que conviene pasar por arriba. Cada "
+            + "ola trae más rivales y otro viento; cortar seguido multiplica los puntos, y los cortados se pueden pillar en el aire. "
+            + "También se juega de a dos en el mismo computador o teléfono, a cinco cortes.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "A solas por olas, o de a dos",
+        genero: "Arcade",
+        controles: {
+            pc: ["Recoger hilo: mantén Espacio o el botón del mouse", "Pausa: P", "De a dos: una persona con A, la otra con L"],
+            tactil: ["Recoger hilo: mantén el dedo en el cielo", "De a dos: cada quien en su mitad"],
+        },
+        creditos: [],
+        tam: [1180, 740],
     },
     {
         slug: "empalme",
@@ -273,7 +292,7 @@ export const JUEGOS: Juego[] = [
 ];
 
 /** Los que la portada muestra con captura; el resto va como enlaces de texto, para que la sección no crezca con cada juego. */
-export const DESTACADOS_PORTADA: SlugJuego[] = ["empalme", "ajedrez", "sudoku", "hypersomnia"];
+export const DESTACADOS_PORTADA: SlugJuego[] = ["pichanga", "volantines", "empalme", "ajedrez"];
 
 /** «a, b y c». */
 export const enumerar = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
