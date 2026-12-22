@@ -360,4 +360,37 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
             { nombre: "Ley 21.133 (BCN)", url: "https://www.bcn.cl/leychile/navegar?idLey=21133" },
         ],
     },
+    finiquito: {
+        para: "Saber cuánto corresponde al terminar un contrato, pago por pago, y revisar un finiquito antes de firmarlo.",
+        reviso: "El 22-12-2026, el Código del Trabajo en la edición de diciembre de 2026 de la Dirección del Trabajo (artículos 67 a 73 y 159 a 178) y sus dictámenes sobre qué entra en cada base: la colación y la movilización cuentan para los años de servicio, pero no para las vacaciones.",
+        funciona: "Corre en tu navegador. Cuenta el tiempo trabajado con las fechas, aplica a cada pago su propia base y convierte las vacaciones en días corridos con los feriados de Chile. El tope de 90 UF usa la UF del último día del mes anterior.",
+        comprueba: "Las pruebas repiten el ejemplo oficial de la Dirección del Trabajo (8 meses y 2 días dan 10,08 días hábiles, que son 14,08 corridos) y revisan los seis meses justos, el máximo de once años, el tope de 90 UF y cada causal.",
+        fuentes: [
+            { nombre: "Código del Trabajo, diciembre de 2026 (Dirección del Trabajo)", url: "https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf" },
+            { nombre: "Cómo se calcula el feriado proporcional (Dirección del Trabajo)", url: "https://www.dt.gob.cl/portal/1628/w3-article-60200.html" },
+            { nombre: "Remuneración para las vacaciones (Dirección del Trabajo)", url: "https://www.dt.gob.cl/portal/1628/w3-article-60204.html" },
+            { nombre: "Tope de 90 UF (Dirección del Trabajo)", url: "https://www.dt.gob.cl/portal/1628/w3-article-60604.html" },
+        ],
+    },
+    "dias-habiles": {
+        para: "Saber en qué fecha vence un plazo de días hábiles, cuántos hay entre dos fechas y qué feriados tiene cada año.",
+        reviso: "El 22-12-2026, las reglas de cada feriado: los que se mueven a lunes o viernes, los puentes de Fiestas Patrias, el solsticio y Semana Santa. El calendario de 2027 se comparó con el publicado en la prensa: los mismos 17 días.",
+        funciona: "Corre en tu navegador, sin consultar ningún servicio. Calcula los feriados de 2021 a 2030 desde sus reglas y salta los fines de semana, con el sábado hábil si lo eliges. El calendario se descarga en formato iCalendar.",
+        comprueba: "Las pruebas comparan 2026 y 2027 día por día con el calendario publicado, revisan los años en que los feriados se corren (2023, 2024, 2025 y 2029) y suman plazos que cruzan Navidad y Fiestas Patrias.",
+        fuentes: [
+            { nombre: "Feriados de 2027 (Meganoticias)", url: "https://www.meganoticias.cl/dato-util/537235-feriados-2027-chile-oficiales-calendario-25-11-2026.html" },
+            { nombre: "Ley 19.880, plazos de los trámites con el Estado (BCN)", url: "https://www.bcn.cl/leychile/navegar?idLey=19880" },
+            { nombre: "iCalendar, RFC 5545 (IETF)", url: "https://www.rfc-editor.org/rfc/rfc5545" },
+        ],
+    },
+    "reajuste-ipc": {
+        para: "Reajustar un arriendo, una pensión u otro monto por la variación del IPC entre dos meses, con un aviso que la otra persona pueda comprobar.",
+        reviso: "El 22-12-2026, las tablas del SII con el índice del INE desde enero de 2024. Dividir los índices publicados da una décima distinta de la cifra oficial en 6 de los 80 casos que se pueden comparar: el INE calcula con más decimales de los que publica.",
+        funciona: "El servidor lee la tabla del SII y la página hace la cuenta en tu navegador. Si el INE publica la variación entre esos dos meses (mensual, del año o de doce meses), se usa esa; si no, sale de los índices.",
+        comprueba: "Las pruebas esperan las variaciones oficiales de 2025 (3,5 %) y de noviembre de 2026 (4,8 % en doce meses), una baja de precios y que una tabla mal formada no cambie los datos.",
+        fuentes: [
+            { nombre: "UTM, UTA e IPC de 2026 (SII)", url: "https://www.sii.cl/valores_y_fechas/utm/utm2026.htm" },
+            { nombre: "Ley 18.101, arriendo de predios urbanos (BCN)", url: "https://www.bcn.cl/leychile/navegar?idLey=18101" },
+        ],
+    },
 };

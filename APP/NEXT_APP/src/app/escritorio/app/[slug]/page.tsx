@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { IndicadoresProvider } from "@/components/tools/chile/IndicadoresContext";
+import { DatosDelDiaProvider } from "@/components/tools/chile/IndicadoresContext";
 import { ToolAccessProvider } from "@/components/tools/ToolAccessProvider";
-import { leerIndicadores } from "@/lib/chile/indicadores.server";
+import { datosDelDia } from "@/lib/chile/datos-dia.server";
 import { getPublicTools } from "@/lib/public-tools.server";
 import { resolveToolAccess } from "@/lib/tool-access.server";
 import { AppHerramienta } from "@/modules/escritorio/AppHerramienta";
@@ -12,9 +12,6 @@ import "@/components/tools/mesa/mesa.css";
 import "@/app/herramientas/tema-claro.css";
 import "@/modules/escritorio/app-herramienta.css";
 import "@/modules/escritorio/app-pc.css";
-
-/** Las que muestran la UF, la UTM y los topes del día (los mismos que trae su layout en /herramientas). */
-const CON_INDICADORES = new Set(["sueldo-liquido", "uf-utm"]);
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -37,16 +34,13 @@ export default async function AppDeHerramienta({ params }: Props) {
     const t = await herramienta(slug);
     const Herramienta = HERRAMIENTAS_APP[slug];
     if (!t || !Herramienta) notFound();
-    const [acceso, indicadores] = await Promise.all([
-        resolveToolAccess(slug),
-        CON_INDICADORES.has(slug) ? leerIndicadores() : Promise.resolve(null),
-    ]);
+    const [acceso, dia] = await Promise.all([resolveToolAccess(slug), datosDelDia(slug)]);
     return (
         <AppHerramienta slug={slug} ancho={t.ancho}>
             <ToolAccessProvider value={{ isAuthorized: acceso.isAuthorized, accessType: acceso.accessType, toolName: acceso.toolName }}>
-                <IndicadoresProvider value={indicadores}>
+                <DatosDelDiaProvider value={dia}>
                     <Herramienta />
-                </IndicadoresProvider>
+                </DatosDelDiaProvider>
             </ToolAccessProvider>
         </AppHerramienta>
     );

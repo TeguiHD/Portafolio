@@ -4,4 +4,4 @@
  * títulos y descripciones al bundle. `pnpm seo:audit` falla si este número
  * deja de coincidir con las rutas reales en src/app/herramientas/.
  */
-export const TOOL_COUNT = 34;
+export const TOOL_COUNT = 37;

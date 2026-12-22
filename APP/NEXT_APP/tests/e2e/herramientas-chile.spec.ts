@@ -192,9 +192,9 @@ test.describe("en la página", () => {
         await expect(page.locator(".cl-filas")).toContainText("Retención (15,25 %)");
     });
 
-    test("catálogo: la familia Chile reúne las cinco calculadoras chilenas", async ({ page }) => {
+    test("catálogo: la familia Chile reúne las ocho herramientas chilenas", async ({ page }) => {
         await page.goto("/herramientas");
-        await expect(page.getByRole("group", { name: "Filtrar por categoría" }).getByRole("button", { name: /^Chile\s*5$/ })).toBeVisible();
+        await expect(page.getByRole("group", { name: "Filtrar por categoría" }).getByRole("button", { name: /^Chile\s*8$/ })).toBeVisible();
     });
 
     test("«Insertar en tu sitio» da el iframe y un enlace visible de vuelta", async ({ page }) => {

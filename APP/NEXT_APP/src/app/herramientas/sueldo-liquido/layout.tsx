@@ -8,5 +8,5 @@ const SLUG = "sueldo-liquido";
 export const metadata: Metadata = buildToolMetadata(SLUG);
 
 export default function ToolLayout({ children }: { children: React.ReactNode }) {
-    return <LayoutChileno slug={SLUG} trail={toolBreadcrumbTrail(SLUG)} aplicacion={softwareApplicationSchema(SLUG)} conIndicadores>{children}</LayoutChileno>;
+    return <LayoutChileno slug={SLUG} trail={toolBreadcrumbTrail(SLUG)} aplicacion={softwareApplicationSchema(SLUG)}>{children}</LayoutChileno>;
 }

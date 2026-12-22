@@ -15,11 +15,13 @@ import Claves from "@/app/herramientas/claves/page";
 import ComprimirImagen from "@/app/herramientas/comprimir-imagen/page";
 import ConvertirIco from "@/app/herramientas/convertir-ico/page";
 import ConvertirImagen from "@/app/herramientas/convertir-imagen/page";
+import DiasHabiles from "@/app/herramientas/dias-habiles/page";
 import Dns from "@/app/herramientas/dns/page";
 import Enlaces from "@/app/herramientas/enlaces/page";
 import Esteganografia from "@/app/herramientas/esteganografia/page";
 import EsteganografiaImagen from "@/app/herramientas/esteganografia-imagen/page";
 import Favicon from "@/app/herramientas/favicon/page";
+import Finiquito from "@/app/herramientas/finiquito/page";
 import Impuestos from "@/app/herramientas/impuestos/page";
 import Json from "@/app/herramientas/json/page";
 import Jwt from "@/app/herramientas/jwt/page";
@@ -30,6 +32,7 @@ import PaletaColores from "@/app/herramientas/paleta-colores/page";
 import Qr from "@/app/herramientas/qr/page";
 import QuitarFondo from "@/app/herramientas/quitar-fondo/page";
 import RecortarImagen from "@/app/herramientas/recortar-imagen/page";
+import ReajusteIpc from "@/app/herramientas/reajuste-ipc/page";
 import Redimensionar from "@/app/herramientas/redimensionar/page";
 import Regex from "@/app/herramientas/regex/page";
 import ReverseShell from "@/app/herramientas/reverse-shell/page";
@@ -51,11 +54,13 @@ export const HERRAMIENTAS_APP: Record<string, ComponentType> = {
     "comprimir-imagen": ComprimirImagen,
     "convertir-ico": ConvertirIco,
     "convertir-imagen": ConvertirImagen,
+    "dias-habiles": DiasHabiles,
     "dns": Dns,
     "enlaces": Enlaces,
     "esteganografia": Esteganografia,
     "esteganografia-imagen": EsteganografiaImagen,
     "favicon": Favicon,
+    "finiquito": Finiquito,
     "impuestos": Impuestos,
     "json": Json,
     "jwt": Jwt,
@@ -66,6 +71,7 @@ export const HERRAMIENTAS_APP: Record<string, ComponentType> = {
     "qr": Qr,
     "quitar-fondo": QuitarFondo,
     "recortar-imagen": RecortarImagen,
+    "reajuste-ipc": ReajusteIpc,
     "redimensionar": Redimensionar,
     "regex": Regex,
     "reverse-shell": ReverseShell,

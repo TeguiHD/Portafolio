@@ -477,6 +477,74 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
         ],
     },
 
+    finiquito: {
+        intro:
+            "El finiquito junta varios pagos que se calculan distinto: la indemnización por años de servicio y el mes de aviso usan la remuneración completa, con tope de 90 UF, y las vacaciones usan otra base y se pagan en días corridos. Esta calculadora separa cada uno, muestra de dónde sale y cambia según la causal, para que puedas revisar el documento antes de firmarlo.",
+        steps: [
+            { title: "Elige por qué termina el contrato", body: "La causal sale en la carta de aviso o en la renuncia, y decide si hay indemnización por años de servicio y mes de aviso." },
+            { title: "Escribe las fechas y los montos", body: "El primer y el último día, y lo que dice tu liquidación: sueldo base, gratificación mensual, colación y movilización, y el promedio de comisiones si tienes." },
+            { title: "Completa lo pendiente", body: "Las vacaciones de años anteriores que no tomaste, si te avisaron con treinta días y el aporte del empleador al seguro de cesantía, que sale en la cartola de la AFC." },
+            { title: "Compara con el que te entregaron", body: "Copia el detalle y revisa pago por pago. Si algo no calza, pregunta antes de firmar o escribe una reserva de derechos en el mismo documento." },
+        ],
+        useCases: [
+            { title: "Revisar un finiquito antes de firmar", body: "Ver si están todos los pagos y si la base incluye la gratificación mensual, la colación y la movilización." },
+            { title: "Decidir si renunciar", body: "Comparar lo que te pagarían al renunciar con lo que corresponde si la empresa pone término al contrato." },
+            { title: "Hacer el finiquito como empleador", body: "Tener el desglose para una persona contratada, con los días de vacaciones ya convertidos en días corridos." },
+        ],
+        faq: [
+            { question: "¿Cuánto corresponde por años de servicio?", answer: "Un mes de remuneración por cada año trabajado y por la fracción superior a seis meses, hasta once. Corresponde si te despiden por necesidades de la empresa o desahucio (artículo 161) y el contrato duró un año o más. La remuneración mensual se cuenta hasta 90 UF." },
+            { question: "¿Qué me pagan si renuncio?", answer: "Las vacaciones que no tomaste, las proporcionales del último año y los días trabajados del mes. No hay indemnización por años de servicio ni mes de aviso, salvo que tu contrato la pacte." },
+            { question: "¿Cuánto plazo tiene la empresa para pagar el finiquito?", answer: "Diez días hábiles desde que termina la relación laboral, para otorgarlo y poner el pago a tu disposición (artículo 177 del Código del Trabajo)." },
+            { question: "¿Cómo se calculan las vacaciones proporcionales?", answer: "Son 1,25 días hábiles por cada mes trabajado desde el último aniversario. Esos días se cuentan desde el día siguiente al término y se pagan también los sábados, domingos y feriados que caen entre medio." },
+            { question: "¿El finiquito paga impuestos?", answer: "Las indemnizaciones que fija la ley no pagan impuesto (artículo 178). Los días trabajados del mes sí llevan los descuentos de siempre, como AFP y salud." },
+            { question: "¿Y si el despido fue injustificado?", answer: "Puedes demandar dentro de 60 días hábiles. Si un juez te da la razón, ordena pagar el aviso y los años de servicio con un recargo: 30 % si usaron necesidades de la empresa, 50 % si fue por vencimiento del plazo o sin causal, y 80 % si alegaron una falta tuya. Puede llegar a 100 % en los casos más graves." },
+        ],
+    },
+
+    "dias-habiles": {
+        intro:
+            "Un plazo de «diez días hábiles» no son dos semanas si hay un feriado entre medio, y en Chile varios se mueven de fecha según el año. Esta calculadora suma o cuenta los días con los feriados nacionales ya considerados, con el sábado hábil o no, y muestra el calendario completo de cada año.",
+        steps: [
+            { title: "Elige qué quieres saber", body: "«Qué fecha es» suma días hábiles a una fecha; «Cuántos días hay» cuenta los que existen entre dos." },
+            { title: "Pon la fecha de partida", body: "Ese día no cuenta: el primero es el día hábil siguiente, como en los plazos legales." },
+            { title: "Revisa si el sábado cuenta", body: "Viene de lunes a viernes, como los trámites con el Estado y las vacaciones. Cámbialo si tu plazo es de un tribunal civil o si tu contrato lo dice." },
+            { title: "Llévate los feriados", body: "Más abajo está el año entero. Con un botón descargas un archivo que se abre en Google Calendar, Apple o Outlook." },
+        ],
+        useCases: [
+            { title: "Saber cuándo vence un plazo", body: "La respuesta de un trámite, una apelación, el pago de un finiquito o la entrega de un documento." },
+            { title: "Pedir vacaciones", body: "Contar cuántos días hábiles gastas entre dos fechas y qué feriados te ayudan." },
+            { title: "Planificar el año", body: "Ver qué feriados hacen fin de semana largo y cuáles caen a mitad de semana." },
+        ],
+        faq: [
+            { question: "¿Cuáles son los feriados de 2027 en Chile?", answer: "Son 17: 1 de enero, 26 y 27 de marzo (Semana Santa), 1 y 21 de mayo, 21 y 28 de junio, 16 de julio, 15 de agosto, 17, 18 y 19 de septiembre, 11 y 31 de octubre, 1 de noviembre, y 8 y 25 de diciembre. El 17 de septiembre se agrega porque el 18 cae sábado." },
+            { question: "¿El sábado es día hábil?", answer: "Depende del plazo. En los trámites con el Estado (Ley 19.880) y en las vacaciones (artículo 69 del Código del Trabajo) no lo es. En los plazos de los tribunales civiles sí: ahí solo se saltan los domingos y feriados." },
+            { question: "¿Cuáles son los feriados irrenunciables?", answer: "1 de enero, 1 de mayo, 18 y 19 de septiembre y 25 de diciembre. Esos días el comercio cierra, con excepciones como farmacias de turno, restaurantes y bencineras." },
+            { question: "¿Qué feriados cambian de fecha?", answer: "San Pedro y San Pablo y el Encuentro de Dos Mundos pasan a lunes si caen entre martes y viernes, y el Día de las Iglesias Evangélicas pasa a viernes si cae martes o miércoles. Semana Santa cambia todos los años y el Día de los Pueblos Indígenas sigue al solsticio de invierno." },
+        ],
+    },
+
+    "reajuste-ipc": {
+        intro:
+            "Muchos contratos de arriendo y pensiones se reajustan «según el IPC», pero sumar las variaciones de cada mes no da el resultado correcto. Esta calculadora usa el índice oficial del INE entre los dos meses que elijas, entrega el monto nuevo al peso y arma el aviso para mandarlo.",
+        steps: [
+            { title: "Escribe el monto actual", body: "El arriendo, la pensión o cualquier monto en pesos que se reajuste por IPC." },
+            { title: "Elige los dos meses", body: "Desde el IPC que se usó en el último reajuste, hasta el último publicado. Los botones de 6 y 12 meses cubren lo más común." },
+            { title: "Copia el aviso", body: "Trae los meses, el porcentaje y los dos valores, para que la otra persona pueda comprobarlo." },
+        ],
+        useCases: [
+            { title: "Reajustar un arriendo", body: "Aplicar el reajuste semestral o anual del contrato, o revisar el que te cobraron." },
+            { title: "Actualizar una pensión de alimentos", body: "Cuando la resolución o el acuerdo la fija en pesos con reajuste por IPC." },
+            { title: "Traer un valor a pesos de hoy", body: "Saber cuánto equivale hoy un presupuesto o un sueldo de hace un año." },
+        ],
+        faq: [
+            { question: "¿Cada cuánto se puede reajustar un arriendo?", answer: "Lo que diga el contrato: la ley de arriendos (Ley 18.101) no fija ni el plazo ni la fórmula. Lo común es cada 6 o 12 meses, según el IPC. Si el contrato no menciona un reajuste, quien arrienda no puede aplicarlo por su cuenta." },
+            { question: "¿Cómo se calcula el reajuste por IPC?", answer: "Se divide el índice del mes de llegada por el del mes de partida y se resta 1. Por ejemplo, entre diciembre de 2024 y diciembre de 2025 la variación oficial fue de 3,5 %: un arriendo de $450.000 pasa a $465.750." },
+            { question: "¿Por qué no sirve sumar el IPC de cada mes?", answer: "Porque cada mes sube sobre el anterior. En un año la diferencia es de décimas, pero alcanza para que las cuentas no calcen. El índice ya trae ese efecto incluido." },
+            { question: "¿Cuándo sale el IPC de cada mes?", answer: "El INE lo publica cerca del día 8 del mes siguiente. Por eso en diciembre el último disponible es el de noviembre." },
+            { question: "¿Y si mi arriendo está en UF?", answer: "No necesitas esta calculadora: la UF ya sube con el IPC todos los días. Usa el conversor de UF para saber cuánto pagas en pesos." },
+        ],
+    },
+
     impuestos: {
         intro:
             "Calcular IVA a mano se equivoca en la dirección: sumar el 19% a un precio y luego restarle el 19% al resultado no devuelve el precio original. Esta calculadora resuelve los dos sentidos por separado — añadir impuesto a un valor neto y extraerlo de un valor bruto — con la tasa que configures, para que la cifra que entregues al cliente cuadre con la que declares.",

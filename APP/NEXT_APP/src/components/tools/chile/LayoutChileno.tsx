@@ -4,30 +4,29 @@ import { ToolSeoContent } from "@/components/seo/ToolSeoContent";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { ToolAccessProvider } from "@/components/tools/ToolAccessProvider";
 import { resolveToolAccess } from "@/lib/tool-access.server";
-import { leerIndicadores } from "@/lib/chile/indicadores.server";
+import { datosDelDia } from "@/lib/chile/datos-dia.server";
 import { breadcrumbSchema, faqPageSchema, type BreadcrumbTrail, type JsonLdObject } from "@/lib/seo/schemas";
-import { IndicadoresProvider } from "./IndicadoresContext";
+import { DatosDelDiaProvider } from "./IndicadoresContext";
 
 /**
  * El layout de las herramientas chilenas: el mismo de las demás (JSON-LD, migas, acceso decidido en el servidor, guía y
- * preguntas) y, si la herramienta los usa, los indicadores del día traídos en el servidor: así van en el HTML.
+ * preguntas) y lo que la herramienta necesita del día (UF, IPC, la fecha), traído en el servidor: así va en el HTML.
  */
-export async function LayoutChileno({ slug, trail, aplicacion, conIndicadores = false, children }: {
+export async function LayoutChileno({ slug, trail, aplicacion, children }: {
     slug: string;
     /** Calculados en el layout de cada herramienta con su propio SLUG (lo exige pnpm seo:audit). */
     trail: BreadcrumbTrail;
     aplicacion: JsonLdObject;
-    conIndicadores?: boolean;
     children: ReactNode;
 }) {
     const faq = faqPageSchema(slug);
-    const [access, indicadores] = await Promise.all([resolveToolAccess(slug), conIndicadores ? leerIndicadores() : Promise.resolve(null)]);
+    const [access, dia] = await Promise.all([resolveToolAccess(slug), datosDelDia(slug)]);
     return (
         <>
             <JsonLd schema={[breadcrumbSchema(trail), aplicacion, ...(faq ? [faq] : [])]} />
             <Breadcrumbs trail={trail} />
             <ToolAccessProvider value={{ isAuthorized: access.isAuthorized, accessType: access.accessType, toolName: access.toolName }}>
-                <IndicadoresProvider value={indicadores}>{children}</IndicadoresProvider>
+                <DatosDelDiaProvider value={dia}>{children}</DatosDelDiaProvider>
             </ToolAccessProvider>
             <ToolSeoContent slug={slug} />
         </>

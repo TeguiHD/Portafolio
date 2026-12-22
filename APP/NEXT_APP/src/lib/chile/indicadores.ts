@@ -15,7 +15,15 @@ export interface Indicadores {
     euro?: Indicador;
     /** UF del último día de este mes (con ella se pasan a pesos los topes imponibles), si ya se publicó. */
     ufFinDeMes?: Indicador;
+    /** UF del último día del mes pasado: con ella se topan las indemnizaciones de un finiquito que se paga este mes. */
+    ufMesPasado?: Indicador;
     fuente: string;
+}
+
+/** «2026-12-29» → «martes 29 de diciembre de 2026». */
+export function fechaLarga(fecha: string): string {
+    const d = new Date(`${fecha}T12:00:00Z`);
+    return Number.isNaN(d.getTime()) ? fecha : d.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(",", "");
 }
 
 /** «2026-11-22» → «22-11-2026». */
