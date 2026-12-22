@@ -26,7 +26,8 @@ const medir = () => {
         const caja = e.getBoundingClientRect();
         if (caja.width < 3 || caja.height < 3) continue;
         const capas: [...Rgb, number][] = [];
-        let dibujo = false;
+        let dibujo = false, opacidad = 1;
+        for (let n: Element | null = e; n; n = n.parentElement) opacidad *= Number(getComputedStyle(n).opacity);
         for (let n: Element | null = e; n; n = n.parentElement) {
             const estilo = getComputedStyle(n);
             if (estilo.backgroundImage !== "none") { dibujo = true; break; }
@@ -36,7 +37,8 @@ const medir = () => {
         }
         if (dibujo) continue;
         const fondo = capas.reverse().reduce((f, c) => sobre(c, f), base);
-        const a = luz(sobre(rgba(getComputedStyle(e).color), fondo)), b = luz(fondo), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        const [r, g, az, alfa] = rgba(getComputedStyle(e).color);
+        const a = luz(sobre([r, g, az, alfa * opacidad], fondo)), b = luz(fondo), k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
         if (k < 4.5) malos.add(`${k.toFixed(1)} «${texto.slice(0, 50)}»`);
     }
     return [...malos];

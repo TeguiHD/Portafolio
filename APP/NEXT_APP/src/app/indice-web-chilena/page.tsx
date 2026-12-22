@@ -49,7 +49,7 @@ export default function IndiceWebChilena() {
                             </p>
                         </div>
                         <div className="ix-cifra" data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                            <Maqueta nombre="mirador" sizes="(max-width: 900px) 90vw, 560px" />
+                            <Maqueta nombre="mirador" sizes="(max-width: 900px) 90vw, 560px" urgente />
                             <p className="ix-cifra-texto"><strong>{h.principal.cifra}</strong> {h.principal.leyenda}</p>
                         </div>
                     </Vista>

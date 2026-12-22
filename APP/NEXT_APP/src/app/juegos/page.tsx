@@ -64,7 +64,7 @@ export default function Juegos() {
                             <h1 id="jg-titulo"><span className="linea-r"><span>Juegos</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Partidas cortas en el navegador, sin cuenta ni instalar nada.</p>
                         </div>
-                        <Maqueta nombre="plaza" sizes="(max-width: 760px) 90vw, 560px" />
+                        <Maqueta nombre="plaza" sizes="(max-width: 760px) 90vw, 560px" urgente />
                     </div>
                     <ul className="ancho jg-lista">
                         {JUEGOS.map((j, i) => {

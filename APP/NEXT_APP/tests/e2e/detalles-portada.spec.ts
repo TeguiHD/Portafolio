@@ -118,3 +118,20 @@ test.describe("Detalles: páginas públicas", () => {
         await ctx.close();
     });
 });
+
+for (const [tema, hora, otra] of [["light", "dia", "noche"], ["dark", "noche", "dia"]] as const) test(`la imagen de arriba se pide de inmediato y solo en su versión de ${hora}`, async ({ browser }) => {
+    const contexto = await browser.newContext({ viewport: { width: 412, height: 823 }, colorScheme: tema });
+    try {
+        for (const [ruta, nombre] of [["/", "esquina"], ["/juegos", "plaza"], ["/sobre-mi", "puerta"], ["/indice-web-chilena", "mirador"], ["/como-se-hizo", "ferreteria"]] as const) {
+            const page = await contexto.newPage(), pedidas: string[] = [];
+            page.on("request", (r) => { if (r.url().includes(`/barrio/${nombre}-`) && r.url().includes(".avif")) pedidas.push(new URL(r.url()).pathname); });
+            await page.goto(ruta, { waitUntil: "load" });
+            await expect(page.locator(`head link[rel=preload][imagesrcset*="${nombre}-${hora}"]`), ruta).toHaveAttribute("fetchpriority", "high");
+            // La que se adelanta es la misma que se muestra: si los tamaños no calzaran, el navegador bajaría dos.
+            await expect.poll(() => page.locator(`.mq-lamina.mq-${hora}`).first().evaluate((i) => (i as HTMLImageElement).currentSrc.replace(/.*(\/barrio\/[^?]+).*/, "$1")), { message: ruta }).toBe(pedidas[0]);
+            expect(new Set(pedidas).size, ruta).toBe(1);
+            expect(pedidas.join(), ruta).not.toContain(`-${otra}-`);
+            await page.close();
+        }
+    } finally { await contexto.close(); }
+});
