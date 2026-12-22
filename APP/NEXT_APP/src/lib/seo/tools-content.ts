@@ -187,6 +187,39 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         lastModified: "2026-11-22",
     },
 
+    finiquito: {
+        slug: "finiquito",
+        title: "Calculadora de Finiquito Chile 2026: Despido y Renuncia",
+        description:
+            "Calcula tu finiquito en Chile por despido, renuncia o fin de contrato: años de servicio, mes de aviso, vacaciones y días por pagar, cada uno explicado.",
+        h1: "Calculadora de finiquito",
+        primaryKeyword: "calcular finiquito",
+        secondaryKeywords: ["finiquito por renuncia", "finiquito por necesidades de la empresa", "indemnización por años de servicio", "vacaciones proporcionales", "mes de aviso"],
+        lastModified: "2026-12-22",
+    },
+
+    "dias-habiles": {
+        slug: "dias-habiles",
+        title: "Días Hábiles en Chile y Feriados 2027: Calculadora",
+        description:
+            "Suma o cuenta días hábiles en Chile sin equivocarte con los feriados, y mira el calendario de feriados de 2026 y 2027 con los fines de semana largos. Gratis.",
+        h1: "Días hábiles y feriados de Chile",
+        primaryKeyword: "calcular días hábiles",
+        secondaryKeywords: ["feriados 2027 chile", "días hábiles chile", "feriados irrenunciables", "fines de semana largos 2027", "contar días entre fechas"],
+        lastModified: "2026-12-22",
+    },
+
+    "reajuste-ipc": {
+        slug: "reajuste-ipc",
+        title: "Calcular Reajuste de Arriendo por IPC en Chile 2026",
+        description:
+            "Calcula cuánto sube un arriendo, una pensión u otro monto por el IPC entre dos meses, con la cifra oficial del INE y el aviso listo para copiar. Gratis.",
+        h1: "Reajuste por IPC",
+        primaryKeyword: "reajuste de arriendo por ipc",
+        secondaryKeywords: ["calculadora ipc chile", "ipc acumulado 12 meses", "reajuste pensión de alimentos ipc", "variación ipc entre dos meses"],
+        lastModified: "2026-12-22",
+    },
+
     subredes: {
         slug: "subredes",
         title: "Calculadora de Subredes IPv4 e IPv6 y Planificador VLSM",

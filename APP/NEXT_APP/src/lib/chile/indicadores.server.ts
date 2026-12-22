@@ -3,6 +3,7 @@ import { pedirJson } from "@/modules/pulse/lib/red";
 import { getCached, setCached } from "@/lib/redis";
 import { crearLectorIndicadores, type Guardado } from "./lector-indicadores";
 import type { Indicador, Indicadores } from "./indicadores";
+import { mesMas } from "./ipc";
 
 /**
  * UF, UTM, dólar observado y euro desde mindicador.cl (público y sin clave; toma los datos del Banco Central y del SII).
@@ -32,27 +33,26 @@ async function cargar(): Promise<Indicadores> {
 }
 
 /**
- * La UF del último día del mes en curso (con ella se pasan a pesos los topes imponibles; el Banco Central la publica el
- * día 9). Esa consulta tarda varios segundos: se pide por detrás, sin hacer esperar a la página, y se guarda para el mes.
- * Mientras no llega (o si aún no se publica), la calculadora usa la UF del día y lo dice.
+ * La UF del último día de un mes: la del mes en curso pasa a pesos los topes imponibles (el Banco Central la publica el
+ * día 9) y la del mes pasado, el tope de las indemnizaciones. Esa consulta tarda varios segundos: se pide por detrás, sin
+ * hacer esperar a la página, y se guarda. Mientras no llega, las calculadoras usan la UF del día y lo dicen.
  */
-let finDeMes: { mes: string; valor: Indicador | null } | null = null;
-let pidiendoFin: Promise<void> | null = null;
-function pedirFinDeMes(): void {
-    const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" });
-    const mes = hoy.slice(0, 7);
-    if ((finDeMes?.mes === mes && finDeMes.valor) || pidiendoFin) return;
-    const [a, m] = mes.split("-").map(Number) as [number, number];
-    const ultimo = new Date(Date.UTC(a, m, 0)).getUTCDate();
-    pidiendoFin = pedirJson<{ serie?: { valor?: number; fecha?: string }[] }>(`https://mindicador.cl/api/uf/${String(ultimo).padStart(2, "0")}-${String(m).padStart(2, "0")}-${a}`, { plazo: 15000 })
-        .then((r) => { finDeMes = { mes, valor: leer(r.serie?.[0]) }; })
+const finales = new Map<string, Indicador>(), pidiendo = new Set<string>();
+const mesActual = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }).slice(0, 7);
+function finDe(mes: string): Indicador | undefined {
+    const listo = finales.get(mes);
+    if (listo || pidiendo.has(mes)) return listo;
+    const [a, m] = mes.split("-").map(Number) as [number, number], dia = new Date(Date.UTC(a, m, 0)).getUTCDate();
+    pidiendo.add(mes);
+    pedirJson<{ serie?: { valor?: number; fecha?: string }[] }>(`https://mindicador.cl/api/uf/${String(dia).padStart(2, "0")}-${String(m).padStart(2, "0")}-${a}`, { plazo: 15000 })
+        .then((r) => { const v = leer(r.serie?.[0]); if (v) { if (finales.size > 6) finales.clear(); finales.set(mes, v); } })
         .catch(() => { /* se vuelve a intentar en la próxima visita */ })
-        .finally(() => { pidiendoFin = null; });
+        .finally(() => pidiendo.delete(mes));
 }
 
-function conFinDeMes(ind: Indicadores): Indicadores {
-    const mes = new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }).slice(0, 7);
-    return finDeMes?.mes === mes && finDeMes.valor ? { ...ind, ufFinDeMes: finDeMes.valor } : ind;
+function conFinales(ind: Indicadores): Indicadores {
+    const mes = mesActual(), este = finDe(mes), pasado = finDe(mesMas(mes, -1));
+    return { ...ind, ...(este ? { ufFinDeMes: este } : {}), ...(pasado ? { ufMesPasado: pasado } : {}) };
 }
 
 const CLAVE = "indicadores-cl:ultimo", TRES_DIAS = 3 * 24 * 60 * 60_000;
@@ -67,7 +67,6 @@ const lector = crearLectorIndicadores<Indicadores>({
 });
 
 export async function leerIndicadores(): Promise<Indicadores | null> {
-    pedirFinDeMes();
     const ind = await lector();
-    return ind ? conFinDeMes(ind) : null;
+    return ind ? conFinales(ind) : null;
 }

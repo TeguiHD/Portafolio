@@ -1,0 +1,25 @@
+/* Días hábiles: la fecha del resultado y la tabla de feriados del año. Líneas, sin cajas; vale en los dos temas. */
+.md-cifra .dh-fecha { font-size: clamp(28px, calc(5vw / var(--z, 1)), 40px); line-height: 1.12; text-wrap: balance; }
+.dh-fecha::first-letter { text-transform: uppercase; }
+.dh-anio { display: grid; gap: 14px; margin-top: 44px; justify-items: start; container-type: inline-size; }
+.dh-cabeza { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; width: 100%; }
+.dh-cabeza h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--txt); }
+.dh-anios button { min-width: 64px; min-height: 44px; font-variant-numeric: tabular-nums; }
+.dh-tabla { width: 100%; border-collapse: collapse; font-size: 16px; }
+.dh-tabla :is(th, td) { padding: 11px 16px 11px 0; border-bottom: 1px solid var(--linea); text-align: left; font-weight: 400; vertical-align: baseline; }
+.dh-tabla thead th { font-size: 14px; color: var(--mut); }
+.dh-tabla tbody th { width: 15em; color: var(--txt); font-variant-numeric: tabular-nums; }
+.dh-tabla tbody th time { display: inline-block; }
+.dh-tabla tbody th time::first-letter { text-transform: uppercase; }
+.dh-tabla td { color: var(--txt); }
+.dh-tabla td:last-child { color: var(--mut); }
+.dh-tabla td[data-largo] { color: var(--acento); }
+.dh-tabla small { display: block; font-size: 14px; color: var(--mut); }
+.dh-tabla tr[data-paso] :is(th, td) { color: var(--mut); }
+/* En angosto, cada feriado es un bloque: fecha arriba, nombre y efecto debajo. */
+@container (width < 600px) {
+  .dh-tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .dh-tabla tbody tr { display: grid; gap: 2px; padding: 11px 0; border-bottom: 1px solid var(--linea); }
+  .dh-tabla tbody :is(th, td) { width: auto; padding: 0; border: 0; }
+  .dh-tabla tbody th { font-size: 14px; color: var(--mut); }
+}

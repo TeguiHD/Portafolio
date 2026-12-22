@@ -364,6 +364,21 @@ export const BoletaIcon: FC<IconProps> = (props) => (
         <path d="M9 8h6M9 12h6M9 16h3" />
     </svg>
 );
+export const FiniquitoIcon: FC<IconProps> = (props) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h7" /><path d="M14 3l5 5v3M14 3v5h5" /><path d="M8.5 12h4M8.5 16h2" /><path d="m14 20 .6-2.6 5-5 2 2-5 5z" />
+    </svg>
+);
+export const DiasHabilesIcon: FC<IconProps> = (props) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="m8.5 15.5 2.3 2.3 4.7-4.6" />
+    </svg>
+);
+export const ReajusteIcon: FC<IconProps> = (props) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <path d="M3 21h18" /><path d="M6 17v-3M11 17v-6M16 17V8" /><path d="m4 9 5-4 3 2 7-4" /><path d="M15.5 3H19v3.5" />
+    </svg>
+);
 // Chile Category Icon (la estrella de la bandera)
 export const ChileIcon: FC<IconProps> = (props) => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -443,6 +458,9 @@ export const TOOL_ICONS: Record<string, FC<IconProps>> = {
     "sueldo-liquido": SueldoIcon,
     "amigo-secreto": AmigoSecretoIcon,
     "boleta-honorarios": BoletaIcon,
+    "finiquito": FiniquitoIcon,
+    "dias-habiles": DiasHabilesIcon,
+    "reajuste-ipc": ReajusteIcon,
     // Image tools
     "convertir-imagen": ImageConverterIcon,
     "recortar-imagen": CropIcon,

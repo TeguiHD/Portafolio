@@ -3,15 +3,18 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { INCRUSTABLES } from "@/lib/chile/incrustables";
 import { resolveToolAccess } from "@/lib/tool-access.server";
-import { leerIndicadores } from "@/lib/chile/indicadores.server";
+import { datosDelDia } from "@/lib/chile/datos-dia.server";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { IndicadoresProvider } from "@/components/tools/chile/IndicadoresContext";
+import { DatosDelDiaProvider } from "@/components/tools/chile/IndicadoresContext";
 import { anioDe } from "@/modules/temporadas/calendario";
 import { ValidadorRut } from "@/components/tools/chile/ValidadorRut";
 import { ConversorIndicadores } from "@/components/tools/chile/ConversorIndicadores";
 import { CalculadoraSueldo } from "@/components/tools/chile/CalculadoraSueldo";
 import { CalculadoraHonorarios } from "@/components/tools/chile/CalculadoraHonorarios";
 import { CalculadoraIva } from "@/components/tools/chile/CalculadoraIva";
+import { CalculadoraFiniquito } from "@/components/tools/chile/CalculadoraFiniquito";
+import { DiasHabiles } from "@/components/tools/chile/DiasHabiles";
+import { ReajusteIpc } from "@/components/tools/chile/ReajusteIpc";
 import { TemaIncrustado } from "@/components/tools/chile/TemaIncrustado";
 import "@/app/herramientas/tema-claro.css";
 import "./insertar.css";
@@ -27,8 +30,10 @@ const COMPONENTES: Record<string, () => ReactNode> = {
     "uf-utm": () => <ConversorIndicadores />,
     "sueldo-liquido": () => <CalculadoraSueldo />,
     "boleta-honorarios": () => <CalculadoraHonorarios anioServidor={anioDe()} />,
+    finiquito: () => <CalculadoraFiniquito />,
+    "dias-habiles": () => <DiasHabiles />,
+    "reajuste-ipc": () => <ReajusteIpc />,
 };
-const CON_INDICADORES = new Set(["uf-utm", "sueldo-liquido"]);
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ tema?: string }> };
 
@@ -47,14 +52,10 @@ export default async function Insertar({ params, searchParams }: Props) {
     const { slug } = await params;
     const h = INCRUSTABLES[slug], componente = COMPONENTES[slug];
     if (!h || !componente) notFound();
-    const [acceso, indicadores, { tema }] = await Promise.all([
-        resolveToolAccess(slug),
-        CON_INDICADORES.has(slug) ? leerIndicadores() : Promise.resolve(null),
-        searchParams,
-    ]);
+    const [acceso, dia, { tema }] = await Promise.all([resolveToolAccess(slug), datosDelDia(slug), searchParams]);
     if (!acceso.isAuthorized) notFound();
     return (
-        <IndicadoresProvider value={indicadores}>
+        <DatosDelDiaProvider value={dia}>
             <TemaIncrustado tema={tema === "claro" ? "claro" : tema === "oscuro" ? "oscuro" : null} />
             <main className="insertado tools-workspace">
                 <h1 className="insertado-titulo">{h.nombre}</h1>
@@ -63,6 +64,6 @@ export default async function Insertar({ params, searchParams }: Props) {
                     {h.nombre} · <b>devnico.cl</b> ↗
                 </a>
             </main>
-        </IndicadoresProvider>
+        </DatosDelDiaProvider>
     );
 }
