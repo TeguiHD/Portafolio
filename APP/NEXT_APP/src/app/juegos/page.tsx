@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
+import { Maqueta } from "@/modules/barrio/Maqueta";
 import { Vista } from "@/modules/landing/viva/Vista";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -57,10 +58,13 @@ export default function Juegos() {
             <main id="main-content" className="sm jg">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
 
-                <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="jg-titulo">
+                <section id="inicio" className="jg-cab" aria-labelledby="jg-titulo">
                     <div className="ancho jg-cab-fila">
-                        <h1 id="jg-titulo"><span className="linea-r"><span>Juegos<i>.</i></span></span></h1>
+                        <div>
+                            <h1 id="jg-titulo"><span className="linea-r"><span>Juegos</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Partidas cortas en el navegador, sin cuenta ni instalar nada.</p>
+                        </div>
+                        <Maqueta nombre="plaza" sizes="(max-width: 760px) 90vw, 560px" />
                     </div>
                     <ul className="ancho jg-lista">
                         {JUEGOS.map((j, i) => {
@@ -85,7 +89,7 @@ export default function Juegos() {
                     </ul>
                 </section>
 
-                <section id="como-funciona" className="plano" data-forma="marco" aria-labelledby="jg-como">
+                <section id="como-funciona" className="plano" aria-labelledby="jg-como">
                     <Vista className="ancho jg-texto">
                         <h2 id="jg-como"><span className="linea-r"><span>Cómo funcionan</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>

@@ -13,9 +13,9 @@ export function PaginaLegal({ titulo, actualizado, secciones, cierre }: { titulo
     return (
         <Esqueleto>
             <main id="main-content" className="lg">
-                <section className="lg-marco" data-forma="marco" aria-labelledby="lg-titulo">
+                <section className="lg-marco" aria-labelledby="lg-titulo">
                     <header className="lg-cab ancho">
-                        <h1 id="lg-titulo">{titulo}<i>.</i></h1>
+                        <h1 id="lg-titulo">{titulo}</h1>
                         <p>Última actualización: {actualizado}</p>
                     </header>
                     <div className="lg-cuerpo ancho">

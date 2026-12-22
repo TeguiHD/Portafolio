@@ -2,7 +2,7 @@
 .inv h1 { max-width: 17ch; font-size: clamp(40px, calc(6vw / var(--z, 1)), 84px); text-wrap: balance; }
 .inv-lineas { list-style: none; margin: clamp(28px, calc(4vw / var(--z, 1)), 52px) 0 0; padding: 0; border-top: 1px solid var(--linea); }
 .inv-lineas > li { display: grid; gap: 22px clamp(28px, calc(5vw / var(--z, 1)), 72px); padding: clamp(30px, calc(4vw / var(--z, 1)), 56px) 0; border-bottom: 1px solid var(--linea); align-items: center; }
-.inv-lineas h2 { margin: 0; max-width: 16ch; font-size: clamp(28px, calc(3.6vw / var(--z, 1)), 48px); letter-spacing: -.04em; line-height: 1.04; text-wrap: balance; }
+.inv-lineas h2 { margin: 0; max-width: 16ch; font-size: clamp(28px, calc(3.6vw / var(--z, 1)), 48px); letter-spacing: -.025em; line-height: 1.04; text-wrap: balance; }
 .inv-lineas p { margin: 16px 0 0; max-width: 52ch; color: var(--mut); font-size: 17.5px; line-height: 1.6; }
 .inv-ir { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 22px; }
 .inv-figura { display: block; width: 100%; max-width: 560px; justify-self: end; }
@@ -15,7 +15,7 @@
 @media (min-width: 900px) { .inv-lineas > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
 /* Las dos pantallas. El fondo gris es parte del estímulo: no cambia con el tema. */
-.hm-pantalla { display: block; width: 100%; height: auto; border-radius: 10px; font-family: var(--font-inter, Inter), system-ui, sans-serif; }
+.hm-pantalla { display: block; width: 100%; height: auto; border-radius: 10px; font-family: var(--letra), system-ui, sans-serif; }
 .hm-pantalla text { font-variant-numeric: tabular-nums; }
 
 .hm-experimento { position: relative; margin-top: 30px; padding: clamp(14px, calc(2.4vw / var(--z, 1)), 28px); border: 1px solid var(--linea-2); border-radius: 18px; background: color-mix(in srgb, var(--sup) 70%, transparent); scroll-margin: 90px; }
@@ -23,7 +23,7 @@
 .hm-escenario { width: min(100%, (calc(100svh / var(--z, 1)) - 220px) * 520 / 370); min-width: min(100%, 280px); margin-inline: auto; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .hm-centro { display: grid; justify-items: center; align-content: center; gap: 18px; min-height: min(440px, 62svh); text-align: center; }
 .hm-centro > p { margin: 0; max-width: 56ch; color: var(--mut); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
-.hm-centro > p.hm-grande, .se-dice > p.hm-grande { color: var(--txt); font-size: clamp(22px, calc(2.6vw / var(--z, 1)), 32px); font-weight: 750; letter-spacing: -.03em; line-height: 1.2; text-wrap: balance; }
+.hm-centro > p.hm-grande, .se-dice > p.hm-grande { color: var(--txt); font-size: clamp(22px, calc(2.6vw / var(--z, 1)), 32px); font-weight: 750; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
 .hm-centro fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 26px; color: var(--txt); font-size: 16.5px; }
 .hm-centro legend { margin-bottom: 8px; padding: 0; width: 100%; color: var(--mut); font-size: 15px; }
 .hm-opciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -93,7 +93,7 @@
 .se-entrada .boton { justify-self: start; }
 .se-pin { display: grid; gap: 28px clamp(28px, calc(5vw / var(--z, 1)), 70px); margin-top: 28px; }
 .se-teclado { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: min(100%, 280px); padding: 18px; border-radius: 26px; background: #0b1120; border: 1px solid #26324a; }
-.se-teclado button { position: relative; aspect-ratio: 1.15; border: 0; border-radius: 16px; background: #18233a; color: #eef4ff; font: 650 24px var(--font-inter, Inter), sans-serif; cursor: pointer; overflow: hidden; }
+.se-teclado button { position: relative; aspect-ratio: 1.15; border: 0; border-radius: 16px; background: #18233a; color: #eef4ff; font: 650 24px var(--letra), sans-serif; cursor: pointer; overflow: hidden; }
 .se-teclado button:disabled { cursor: default; color: #9db0cc; }
 .se-teclado button[data-marca]::after { content: ""; position: absolute; inset: 14% 22%; border-radius: 50%; background: radial-gradient(closest-side, #f6d6a8cc, #f6d6a844 70%, transparent); rotate: -18deg; }
 .se-dice { display: grid; gap: 16px; align-content: center; } .se-dice > p { margin: 0; max-width: 54ch; color: var(--mut); font-size: 17px; line-height: 1.6; }

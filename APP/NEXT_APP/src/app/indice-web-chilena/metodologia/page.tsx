@@ -48,7 +48,7 @@ export default function Metodologia() {
                     </Vista>
                 </section>
 
-                <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-quienes">
+                <section className="ix-bloque" aria-labelledby="ix-quienes">
                     <Vista className="ancho ix-dos">
                         <h2 id="ix-quienes"><span className="linea-r"><span>Qué sitios entran</span></span></h2>
                         <div className="ix-texto-largo" data-sube="">
@@ -61,7 +61,7 @@ export default function Metodologia() {
                     </Vista>
                 </section>
 
-                <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-lh">
+                <section className="ix-bloque" aria-labelledby="ix-lh">
                     <Vista className="ancho ix-dos">
                         <h2 id="ix-lh"><span className="linea-r"><span>Lighthouse</span></span></h2>
                         <div className="ix-texto-largo" data-sube="">
@@ -73,7 +73,7 @@ export default function Metodologia() {
                 </section>
 
                 {EDICION.universo && (
-                    <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-universo">
+                    <section className="ix-bloque" aria-labelledby="ix-universo">
                         <Vista className="ancho ix-dos">
                             <h2 id="ix-universo"><span className="linea-r"><span>Del Portal de Transparencia</span></span></h2>
                             <div className="ix-texto-largo" data-sube="">
@@ -85,7 +85,7 @@ export default function Metodologia() {
                 )}
 
                 {conDim && DIMENSIONES.map((d) => (
-                    <section key={d.id} className="ix-bloque" data-forma="marco" aria-labelledby={`ix-dim-${d.id}`}>
+                    <section key={d.id} className="ix-bloque" aria-labelledby={`ix-dim-${d.id}`}>
                         <Vista className="ancho ix-dos">
                             <div>
                                 <h2 id={`ix-dim-${d.id}`}><span className="linea-r"><span>{d.nombre}</span></span></h2>
@@ -102,7 +102,7 @@ export default function Metodologia() {
                 ))}
 
                 {conDim && (
-                    <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-claude">
+                    <section className="ix-bloque" aria-labelledby="ix-claude">
                         <Vista className="ancho ix-dos">
                             <h2 id="ix-claude"><span className="linea-r"><span>Lo que responde la IA</span></span></h2>
                             <div className="ix-texto-largo" data-sube="">
@@ -114,7 +114,7 @@ export default function Metodologia() {
                     </section>
                 )}
 
-                {!conDim && <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-doce">
+                {!conDim && <section className="ix-bloque" aria-labelledby="ix-doce">
                     <Vista className="ancho ix-dos">
                         <h2 id="ix-doce"><span className="linea-r"><span>Los doce controles</span></span></h2>
                         <dl className="ix-definiciones" data-sube="">
@@ -123,7 +123,7 @@ export default function Metodologia() {
                     </Vista>
                 </section>}
 
-                <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-limites">
+                <section className="ix-bloque" aria-labelledby="ix-limites">
                     <Vista className="ancho ix-dos">
                         <h2 id="ix-limites"><span className="linea-r"><span>Límites</span></span></h2>
                         <div className="sv-faq" data-sube="">
@@ -132,7 +132,7 @@ export default function Metodologia() {
                     </Vista>
                 </section>
 
-                <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-usar">
+                <section className="ix-bloque" aria-labelledby="ix-usar">
                     <Vista className="ancho ix-dos">
                         <h2 id="ix-usar"><span className="linea-r"><span>Usar los datos</span></span></h2>
                         <div data-sube="">

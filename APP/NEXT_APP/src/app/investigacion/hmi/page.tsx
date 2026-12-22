@@ -42,21 +42,21 @@ export default function PaginaHmi() {
             <JsonLd schema={[articulo, breadcrumbSchema(trail)]} />
             <main id="main-content" className="sm jg jg-juego inv">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
-                <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="inv-titulo">
+                <section id="inicio" className="jg-cab" aria-labelledby="inv-titulo">
                     <div className="ancho jg-cab-fila">
                         <h1 id="inv-titulo"><span className="linea-r"><span>{linea.pregunta}</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Dos pantallas de la misma planta. Cambia solo el color de lo que está normal.</p>
                     </div>
                     <div className="ancho"><Experimento /></div>
                 </section>
-                <section id="pregunta" className="plano" data-forma="marco" aria-labelledby="inv-pregunta">
+                <section id="pregunta" className="plano" aria-labelledby="inv-pregunta">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-pregunta"><span className="linea-r"><span>Qué se está probando</span></span></h2>
                         <p>En muchas plantas las pantallas pintan todo: agua azul, bombas verdes, válvulas de otro color. Otra escuela propone dejar lo normal en grises y guardar el color para lo que necesita atención. La idea suena bien, y por eso mismo conviene medirla.</p>
                         <p>Las dos pantallas tienen la misma forma, los mismos textos y la misma alarma, con los tonos emparejados en brillo. La alarma nunca depende solo del color: trae borde, símbolo y nombre.</p>
                     </Vista>
                 </section>
-                <section id="medida" className="plano" data-forma="marco" aria-labelledby="inv-medida">
+                <section id="medida" className="plano" aria-labelledby="inv-medida">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-medida"><span className="linea-r"><span>Cómo se mide</span></span></h2>
                         <ul className="jg-puntos">
@@ -69,14 +69,14 @@ export default function PaginaHmi() {
                         <p className="jg-aparte">Los casos salen de una simulación: un estanque de 1.000 litros, una bomba de 20 litros por segundo y una válvula que descarga por gravedad. Son números inventados para que todo pase en segundos, y no sirven para una instalación real.</p>
                     </Vista>
                 </section>
-                <section id="limites" className="plano" data-forma="marco" aria-labelledby="inv-limites">
+                <section id="limites" className="plano" aria-labelledby="inv-limites">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-limites"><span className="linea-r"><span>Qué se puede concluir</span></span></h2>
                         <p>De tu sesión, solo cómo te fue a ti hoy, en este equipo. Para decir algo sobre las personas en general harían falta unas 52 que completen la prueba, si la diferencia fuera de un cuarto de segundo. Todavía no hay un resultado colectivo, y por eso no se muestra ninguno.</p>
                         <p>Tampoco se puede concluir que una planta deba cambiar sus pantallas, ni que ver antes una alarma evite accidentes: eso necesita operadores, turnos y procesos reales.</p>
                     </Vista>
                 </section>
-                <section id="fuentes" className="plano" data-forma="marco" aria-labelledby="inv-fuentes">
+                <section id="fuentes" className="plano" aria-labelledby="inv-fuentes">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-fuentes"><span className="linea-r"><span>Lo que ya se sabe</span></span></h2>
                         <ul className="jg-puntos">{FUENTES.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer">{f.texto}</a>: {f.dice}</li>)}</ul>

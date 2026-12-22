@@ -29,6 +29,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
+import { Maqueta } from "@/modules/barrio/Maqueta";
 import { Vista } from "@/modules/landing/viva/Vista";
 import { StackVivo } from "@/modules/sobre-mi/StackVivo";
 import "@/modules/sobre-mi/sobre-mi.css";
@@ -95,9 +96,10 @@ export default function SobreMiPage() {
             <main id="main-content" className="sm">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
 
-                <section id="inicio" className="sm-cab" data-forma="firma" data-ancla="#ancla-firma" aria-labelledby="sm-titulo">
-                    <Vista className="ancho">
-                        <h1 id="sm-titulo"><span className="linea-r"><span>Sobre mí<i>.</i></span></span></h1>
+                <section id="inicio" className="sm-cab" aria-labelledby="sm-titulo">
+                    <Vista className="ancho sm-cab-rejilla">
+                        <div>
+                        <h1 id="sm-titulo"><span className="linea-r"><span>Sobre mí</span></span></h1>
                         {/* La respuesta a «¿quién es?» va primero y en el HTML del servidor: es lo que leen y repiten las IA. */}
                         <p className="sm-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                             Soy <strong>{SITE_NAME}</strong>, ingeniero en informática y desarrollador full stack en Chile.
@@ -107,11 +109,12 @@ export default function SobreMiPage() {
                             diplomado. Por mi cuenta hago tiendas en línea, sistemas internos e intranets y herramientas web a medida, en
                             Chile y a distancia, con Next.js, TypeScript, Node.js y PostgreSQL.
                         </p>
-                        <div id="ancla-firma" aria-hidden="true" />
+                        </div>
+                        <Maqueta nombre="puerta" sizes="(max-width: 900px) 92vw, 560px" />
                     </Vista>
                 </section>
 
-                <section id="ubo" className="plano" data-forma="marco" aria-labelledby="sm-ubo">
+                <section id="ubo" className="plano" aria-labelledby="sm-ubo">
                     <Vista className="ancho">
                         <h2 id="sm-ubo"><span className="linea-r"><span>En la UBO</span></span></h2>
                         <p className="sm-intro" data-sube="" style={{ "--i": 1 } as CSSProperties}>
@@ -163,15 +166,14 @@ export default function SobreMiPage() {
                     </Vista>
                 </section>
 
-                <section id="stack" className="plano" data-forma="figuras" data-ancla="#ancla-marca" aria-labelledby="sm-stack">
-                    <span className="fantasma" aria-hidden="true">{TECHNOLOGIES.length}</span>
+                <section id="stack" className="plano" aria-labelledby="sm-stack">
                     <Vista className="ancho">
                         <h2 id="sm-stack"><span className="linea-r"><span>El stack</span></span></h2>
                         <StackVivo stack={TECHNOLOGIES} />
                     </Vista>
                 </section>
 
-                <section id="trayectoria" className="plano" data-forma="marco" aria-labelledby="sm-trayectoria">
+                <section id="trayectoria" className="plano" aria-labelledby="sm-trayectoria">
                     <Vista className="ancho">
                         <h2 id="sm-trayectoria"><span className="linea-r"><span>La trayectoria</span></span></h2>
                         <ol className="sm-anios" data-sube="" style={{ "--i": 1 } as CSSProperties}>
@@ -182,7 +184,7 @@ export default function SobreMiPage() {
                     </Vista>
                 </section>
 
-                <section id="hechos" className="plano" data-forma="marco" aria-labelledby="sm-proyectos">
+                <section id="hechos" className="plano" aria-labelledby="sm-proyectos">
                     <Vista className="ancho">
                         <h2 id="sm-proyectos"><span className="linea-r"><span>Proyectos</span></span></h2>
                         <div className="sm-proyectos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
@@ -210,9 +212,9 @@ export default function SobreMiPage() {
                     </Vista>
                 </section>
 
-                <section id="contacto" className="sm-contacto" data-forma="anillo" data-ancla="#ancla-anillo" aria-labelledby="sm-contacto">
-                    <Vista className="ancho centro" id="ancla-anillo">
-                        <h2 id="sm-contacto"><span className="linea-r"><span>Cómo contactar<i>.</i></span></span></h2>
+                <section id="contacto" className="sm-contacto" aria-labelledby="sm-contacto">
+                    <Vista className="ancho centro">
+                        <h2 id="sm-contacto"><span className="linea-r"><span>Cómo contactar</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Los canales verificables son estos dos perfiles públicos, o el formulario de la portada.</p>
                         <div className="sm-redes" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <a className="enlace-ir" href="https://github.com/TeguiHD" target="_blank" rel="noopener noreferrer me">GitHub ↗</a>

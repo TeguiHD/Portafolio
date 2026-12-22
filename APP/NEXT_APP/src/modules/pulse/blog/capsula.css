@@ -10,9 +10,9 @@
 
 .cp-panel { position: absolute; z-index: 35; top: calc(100% + 12px); right: 0; width: min(410px, calc(calc(100vw / var(--z, 1)) - 48px)); padding: 22px 24px 18px;
   border-radius: 26px; border: 1px solid var(--linea-2); background: var(--sup); color: var(--txt);
-  box-shadow: 0 40px 90px -40px #000d; transition: opacity .35s var(--curva), translate .45s var(--curva); }
+  transition: opacity .35s var(--curva), translate .45s var(--curva); }
 @starting-style { .cp-panel { opacity: 0; translate: 0 -10px; } }
-:root[data-tema="claro"] .cp-panel { box-shadow: 0 2px 6px rgb(13 40 60 / .08), 0 40px 80px -40px rgb(13 60 80 / .5); }
+:root[data-tema="claro"] .cp-panel { }
 
 .cp-cab { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .cp-cab h2 { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -.01em; }
@@ -24,7 +24,7 @@
 
 /* Los grados en grande, con el cielo dibujado al lado. */
 .cp-ahora { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
-.cp-grados { margin: 0; font-size: clamp(76px, calc(18vw / var(--z, 1)), 104px); font-weight: 250; letter-spacing: -.07em; line-height: 1; font-variant-numeric: tabular-nums; }
+.cp-grados { margin: 0; font-size: clamp(76px, calc(18vw / var(--z, 1)), 104px); font-weight: 250; letter-spacing: -.025em; line-height: 1; font-variant-numeric: tabular-nums; }
 .cp-grados span { color: var(--acento); font-weight: 300; }
 
 /* El arco del día: lo recorrido en acento; el sol (o la luna) donde va. */

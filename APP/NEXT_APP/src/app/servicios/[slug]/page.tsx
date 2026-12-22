@@ -9,7 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, faqSchema, serviceSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { MEDICION, PROCESO, SERVICIOS, getServicio } from "@/lib/servicios";
 import "@/modules/sobre-mi/sobre-mi.css";
-import { EscenaServicio, type Figura } from "@/modules/servicios/Escena";
+import { EscenaServicio } from "@/modules/servicios/Escena";
 import { Marcador } from "@/modules/servicios/Marcador";
 import "@/modules/servicios/servicios.css";
 
@@ -46,7 +46,7 @@ export default async function PaginaServicio({ params }: Props) {
         { name: "Servicios", path: "/servicios" },
         { name: s.nombre, path: `/servicios/${s.slug}` },
     ];
-    const figura = SERVICIOS.indexOf(s) as Figura;
+    const figura = SERVICIOS.indexOf(s);
     const otros = SERVICIOS.filter((x) => x.slug !== s.slug);
     return (
         <Esqueleto portada>
@@ -55,7 +55,7 @@ export default async function PaginaServicio({ params }: Props) {
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
 
                 {/* La pregunta tal como se la hacen a un buscador o a una IA, y la respuesta primero, en el HTML del servidor. */}
-                <section id="inicio" className="sv-cab" data-forma="figuras" data-ancla="#sv-escena" aria-labelledby="sv-titulo">
+                <section id="inicio" className="sv-cab" aria-labelledby="sv-titulo">
                     <Vista className="ancho sv-cab-rejilla">
                         <div>
                             <p className="sv-consulta" data-sube="">
@@ -73,14 +73,14 @@ export default async function PaginaServicio({ params }: Props) {
                     </Vista>
                 </section>
 
-                <section className="sv-bloque" data-forma="marco" aria-labelledby="sv-incluye">
+                <section className="sv-bloque" aria-labelledby="sv-incluye">
                     <Vista className="ancho sv-dos">
                         <h2 id="sv-incluye"><span className="linea-r"><span>Qué incluye</span></span></h2>
                         <ul className="sv-incluye" data-sube="">{s.incluye.map((x) => <li key={x}>{x}</li>)}</ul>
                     </Vista>
                 </section>
 
-                <section className="sv-bloque" data-forma="marco" aria-labelledby="sv-conviene">
+                <section className="sv-bloque" aria-labelledby="sv-conviene">
                     <Vista className="ancho">
                         <h2 id="sv-conviene"><span className="linea-r"><span>¿Te conviene?</span></span></h2>
                         <div className="sv-balanza" data-sube="">
@@ -96,7 +96,7 @@ export default async function PaginaServicio({ params }: Props) {
                     </Vista>
                 </section>
 
-                <section className="sv-bloque" data-forma="marco" aria-labelledby="sv-como">
+                <section className="sv-bloque" aria-labelledby="sv-como">
                     <Vista className="ancho">
                         <h2 id="sv-como"><span className="linea-r"><span>Cómo trabajo</span></span></h2>
                         <ol className="sv-pasos" data-sube="">
@@ -111,7 +111,7 @@ export default async function PaginaServicio({ params }: Props) {
                     </Vista>
                 </section>
 
-                <section id="sv-caso" className="sv-bloque sv-caso" data-forma="marco" aria-labelledby="sv-caso-titulo">
+                <section id="sv-caso" className="sv-bloque sv-caso" aria-labelledby="sv-caso-titulo">
                     <Vista className="ancho">
                         <h2 id="sv-caso-titulo"><span className="linea-r"><span>Caso real</span></span></h2>
                         <div className="sv-caso-cuerpo" data-sube="">
@@ -150,7 +150,7 @@ export default async function PaginaServicio({ params }: Props) {
                     </Vista>
                 </section>
 
-                <section className="sv-bloque" data-forma="marco" aria-labelledby="sv-preguntas">
+                <section className="sv-bloque" aria-labelledby="sv-preguntas">
                     <Vista className="ancho sv-dos">
                         <h2 id="sv-preguntas"><span className="linea-r"><span>Preguntas frecuentes</span></span></h2>
                         <div className="sv-faq" data-sube="">
@@ -159,7 +159,7 @@ export default async function PaginaServicio({ params }: Props) {
                     </Vista>
                 </section>
 
-                <section className="sv-bloque" data-forma="marco" aria-labelledby="sv-otros">
+                <section className="sv-bloque" aria-labelledby="sv-otros">
                     <Vista className="ancho">
                         <h2 id="sv-otros"><span className="linea-r"><span>También hago</span></span></h2>
                         <ul className="sv-filas sv-filas-otros" data-sube="">
@@ -176,9 +176,9 @@ export default async function PaginaServicio({ params }: Props) {
                     </Vista>
                 </section>
 
-                <section id="contacto" className="sm-contacto sv-contacto" data-forma="anillo" data-ancla="#ancla-anillo" aria-labelledby="sv-contacto">
-                    <Vista className="ancho" id="ancla-anillo">
-                        <h2 id="sv-contacto"><span className="linea-r"><span>Conversemos<i>.</i></span></span></h2>
+                <section id="contacto" className="sm-contacto sv-contacto" aria-labelledby="sv-contacto">
+                    <Vista className="ancho">
+                        <h2 id="sv-contacto"><span className="linea-r"><span>Conversemos</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Cuéntame qué necesitas y te llega una propuesta escrita, con el alcance, el monto y los plazos.</p>
                         <div className="sm-redes" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <a className="boton lleno" href="/#contacto">Escribirme</a>

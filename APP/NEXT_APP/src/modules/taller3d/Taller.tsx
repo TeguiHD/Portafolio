@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
-import { esDeNoche } from "@/lib/sol";
 import { useCopiar } from "@/lib/tools/copiar";
 import { COSAS, cosa, crearTrabajador, medida, modesto, puede, vestido } from "@/modules/esquina/equipo";
 import { escucharGestos } from "@/modules/esquina/gestos";
@@ -74,12 +73,12 @@ export function Taller() {
         };
         const arrancar = () => {
             m.append(c);
-            const t = html.dataset.temporada, temporada = t && t in TEMPORADAS ? (t as Temporada) : null, n = esDeNoche(new Date());
+            const t = html.dataset.temporada, temporada = t && t in TEMPORADAS ? (t as Temporada) : null, n = vestido().tema === "oscuro";
             ambiente.current = { noche: n, temporada }; setNoche(n); setFiesta(temporada ?? "");
             try { trabajador = crearTrabajador(c, alMensaje); } catch { caer(); return; }
-            const { ancho, alto, dpr, paso } = medida(m), { fuera } = trabajador;
+            const { ancho, alto, dpr } = medida(m), { fuera } = trabajador;
             previa = `${ancho}x${alto}@${dpr}`;
-            enviar({ t: "iniciar", lienzo: fuera, ancho, alto, dpr, paso, modesto: modesto(), sel: -1, anima: false, noche: n, tema: vestido().tema, temporada }, [fuera]);
+            enviar({ t: "iniciar", lienzo: fuera, ancho, alto, dpr, modesto: modesto(), sel: -1, anima: false, noche: n, tema: vestido().tema, temporada }, [fuera]);
         };
         decir.current = enviar;
 
@@ -99,8 +98,8 @@ export function Taller() {
         const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !trabajador && !terminado) arrancar(); else anima(); }, { rootMargin: "120px" });
         const ro = new ResizeObserver(() => {
             if (!lista) return;
-            const { ancho, alto, dpr, paso } = medida(m), clave = `${ancho}x${alto}@${dpr}`;
-            if (clave !== previa) { previa = clave; enviar({ t: "medida", ancho, alto, dpr, paso }); }
+            const { ancho, alto, dpr } = medida(m), clave = `${ancho}x${alto}@${dpr}`;
+            if (clave !== previa) { previa = clave; enviar({ t: "medida", ancho, alto, dpr }); }
         });
         const mo = new MutationObserver(() => enviar({ t: "aspecto", tema: vestido().tema, ...ambiente.current }));
         const quieto = matchMedia("(prefers-reduced-motion: reduce)");

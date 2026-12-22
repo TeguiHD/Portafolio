@@ -49,7 +49,7 @@ export default function QuotationLoginForm({ clientSlug, quotationSlug, clientNa
     };
 
     return (
-        <PaginaAcceso palabra="hola" sello={clientName} titulo={projectName} texto={<p>Escribe el código que llegó junto con el enlace.</p>}>
+        <PaginaAcceso sello={clientName} titulo={projectName} texto={<p>Escribe el código que llegó junto con el enlace.</p>}>
             <form ref={formulario} onSubmit={handleSubmit} className="pa-form">
                 <Campo etiqueta="Código de acceso" name="codigo" valor={code} alCambiar={(v) => { setCode(v); if (error) setError(""); }} autoFocus disabled={isPending} autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} data-codigo="" />
                 {error ? <p role="alert" className="pa-error">{error}</p> : null}

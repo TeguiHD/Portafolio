@@ -3,7 +3,7 @@
 @container partida (min-width: 760px) { .pt .pt-cuerpo:has(.co-mapa) { --lado: clamp(280px, min(100cqi - 370px - var(--relleno), (var(--lado-max) + 80px) * 1.2), 760px); } }
 .co-mapa { --co0: #2dd4bf; --co1: #fbbf24; --cop0: #f472b6; --cop1: #a5b4fc; border-radius: 22px; overflow: hidden; background: #0e1a2e; color: #e8eff9; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .co-mapa:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
-.co-mapa svg { display: block; width: 100%; height: auto; min-height: 240px; font-family: var(--font-inter, Inter), system-ui, sans-serif; }
+.co-mapa svg { display: block; width: 100%; height: auto; min-height: 240px; font-family: var(--letra), system-ui, sans-serif; }
 .co-mapa text { text-anchor: middle; pointer-events: none; }
 .co-via line { stroke-width: 7; stroke-linecap: round; opacity: .38; } .co-via[data-actual] line { opacity: 1; }
 .co-via0 line { stroke: var(--co0); } .co-via1 line { stroke: var(--co1); stroke-dasharray: 1 11; stroke-width: 8; }

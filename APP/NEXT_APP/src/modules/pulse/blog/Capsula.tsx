@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { IconoTiempo } from "./IconoTiempo";
-import { useMateria } from "@/modules/materia/Materia";
-import { climaDe } from "./clima";
 import type { PulseContextData } from "@/modules/pulse/types";
 import "./capsula.css";
 
@@ -11,8 +9,6 @@ const CIUDAD_POR_DEFECTO = "Santiago";
 
 type Estado = "cargando" | "listo" | "fallo";
 
-// climaDe vive en ./clima: también lo usa el fondo «Clima de Santiago» del modo escritorio.
-export { climaDe } from "./clima";
 
 /** «2026-11-17T06:30» (hora local del lugar, como la entrega Open-Meteo) → minutos desde la medianoche. */
 function minutosDe(iso?: string): number | null {
@@ -50,11 +46,10 @@ function Arco({ datos, ahora }: { datos: PulseContextData; ahora: Date | null })
 
 /**
  * Cápsula del tiempo: la píldora con grados y hora que, al pulsarla, abre debajo el detalle del día y los dos
- * siguientes. Mientras está abierta, la materia de la página hace de ese clima.
+ * siguientes.
  * La ubicación no se adivina por la IP: o la da el navegador con permiso, o se escribe la ciudad.
  */
 export function Capsula() {
-  const motor = useMateria();
   const [datos, setDatos] = useState<PulseContextData | null>(null);
   const [estado, setEstado] = useState<Estado>("cargando");
   const [abierta, setAbierta] = useState(false);
@@ -96,13 +91,6 @@ export function Capsula() {
   useEffect(() => {
     void cargar();
   }, [cargar]);
-
-  // La materia hace de clima solo mientras el panel está abierto.
-  useEffect(() => {
-    if (!motor) return;
-    motor.clima(abierta && datos ? climaDe(datos.weatherCode, datos.isDay) : null);
-  }, [motor, abierta, datos]);
-  useEffect(() => () => motor?.clima(null), [motor]);
 
   // Si se abre otro panel (el del mercado), este se aparta: dos a la vez sobran.
   useEffect(() => {

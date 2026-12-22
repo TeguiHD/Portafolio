@@ -1,7 +1,6 @@
 import type { CSSProperties } from "react";
 import { Vista } from "@/modules/landing/viva/Vista";
 import { getPulseDevActivityCached } from "@/modules/pulse/lib/dev-service";
-import { FiguraGitHub } from "./FiguraGitHub";
 
 const fecha = (iso: string) => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", timeZone: "America/Santiago" }).format(new Date(iso)).replace(".", "");
 
@@ -18,10 +17,8 @@ export async function EnGitHub() {
     }
     if (!repos.length) return null;
     return (
-        <section id="github" className="plano" data-forma="figuras" data-ancla="#ancla-marca" aria-labelledby="bp-gh-titulo">
-            <span className="fantasma" aria-hidden="true">git</span>
+        <section id="github" className="plano" aria-labelledby="bp-gh-titulo">
             <Vista className="ancho bp-gh">
-                <FiguraGitHub />
                 <div>
                     <h2 id="bp-gh-titulo"><span className="linea-r"><span>En lo que trabajo</span></span></h2>
                     <ul className="bp-repos" data-sube="" style={{ "--i": 1 } as CSSProperties}>

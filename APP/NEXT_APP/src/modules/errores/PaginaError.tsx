@@ -1,20 +1,13 @@
 "use client";
 
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
-import { useMateria } from "@/modules/materia/Materia";
+import { Maqueta } from "@/modules/barrio/Maqueta";
 import "./errores.css";
-
-/** Le pide a la materia que escriba el código del error en su ancla. */
-function Escribir({ texto }: { texto: string }) {
-    const motor = useMateria();
-    useEffect(() => { motor?.escribir(texto); }, [motor, texto]);
-    return null;
-}
 
 /**
  * Páginas de error con el lenguaje del sitio: la barra y el pie de siempre, un título que dice qué pasó, las salidas
- * como enlaces y la materia escribiendo el código (404, error) al lado. Sin orbes ni gradientes de fondo.
+ * como enlaces y, al lado, el mirador: desde arriba se busca mejor lo que no aparece.
  */
 export function PaginaError({ codigo, titulo, texto, acciones, salidas, anio }: { codigo: string; titulo: string; texto: string; acciones: ReactNode; salidas?: { href: string; label: string }[]; anio?: number }) {
     return (
@@ -22,8 +15,7 @@ export function PaginaError({ codigo, titulo, texto, acciones, salidas, anio }: 
         // corre también en el navegador y no puede calcularlo al pintar.
         <Esqueleto anio={anio ?? null}>
             <main id="main-content" className="er">
-                <section className="er-escena" data-forma="texto" data-ancla="#ancla-texto" aria-labelledby="er-titulo">
-                    <Escribir texto={codigo} />
+                <section className="er-escena" aria-labelledby="er-titulo">
                     <div className="ancho er-rejilla">
                         <div>
                             <p className="er-codigo">{codigo}</p>
@@ -31,7 +23,7 @@ export function PaginaError({ codigo, titulo, texto, acciones, salidas, anio }: 
                             <p className="er-texto">{texto}</p>
                             <div className="er-acciones">{acciones}</div>
                         </div>
-                        <div id="ancla-texto" aria-hidden="true" />
+                        <Maqueta nombre="mirador" className="er-maqueta" sizes="(max-width: 760px) 90vw, 560px" />
                     </div>
                     {salidas?.length ? (
                         <nav className="ancho er-salidas" aria-label="Páginas sugeridas">

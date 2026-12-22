@@ -53,7 +53,7 @@
 .pt-fin, .pt-dialogo { margin: auto; width: min(calc(92vw / var(--z, 1)), 420px); padding: 28px 28px 24px; border-radius: 20px; border: 1px solid var(--linea-2); background: var(--sup); color: var(--txt); box-shadow: 0 40px 120px -40px #000; }
 .pt-fin:modal, .pt-dialogo:modal { overscroll-behavior: contain; }
 .pt-fin::backdrop, .pt-dialogo::backdrop { background: color-mix(in srgb, #000 45%, transparent); overflow: hidden; overscroll-behavior: contain; }
-.pt-fin h1, .pt-dialogo h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.035em; line-height: 1.1; }
+.pt-fin h1, .pt-dialogo h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 .pt-fin p, .pt-dialogo p { margin: 10px 0 0; color: var(--mut); font-size: 16px; line-height: 1.5; }
 .pt-fin-botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
 

@@ -60,9 +60,9 @@ export default async function PaginaJuego({ params }: Props) {
             <main id="main-content" className="sm jg jg-juego">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
 
-                <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="jg-titulo">
+                <section id="inicio" className="jg-cab" aria-labelledby="jg-titulo">
                     <div className="ancho jg-cab-fila">
-                        <h1 id="jg-titulo"><span className="linea-r"><span>{j.nombre}{!j.nombre.endsWith("?") && <i>.</i>}</span></span></h1>
+                        <h1 id="jg-titulo"><span className="linea-r"><span>{j.nombre}</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{j.resumen}</p>
                     </div>
                     {/* Fuera de .ancho: al jugar, el juego usa el ancho de la ventana. */}
@@ -71,7 +71,7 @@ export default async function PaginaJuego({ params }: Props) {
                     </div>
                 </section>
 
-                <section id="como-se-juega" className="plano" data-forma="marco" aria-labelledby="jg-como">
+                <section id="como-se-juega" className="plano" aria-labelledby="jg-como">
                     <Vista className="ancho jg-texto">
                         <h2 id="jg-como"><span className="linea-r"><span>Cómo se juega</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>{j.descripcion}</p>
@@ -93,7 +93,7 @@ export default async function PaginaJuego({ params }: Props) {
                 </section>
 
                 {j.creditos.length > 0 && (
-                    <section id="creditos" className="plano" data-forma="marco" aria-labelledby="jg-creditos">
+                    <section id="creditos" className="plano" aria-labelledby="jg-creditos">
                         <Vista className="ancho jg-texto">
                             <h2 id="jg-creditos"><span className="linea-r"><span>Créditos y licencias</span></span></h2>
                             <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
@@ -113,7 +113,7 @@ export default async function PaginaJuego({ params }: Props) {
                     </section>
                 )}
 
-                <section id="mas" className="plano" data-forma="marco" aria-labelledby="jg-mas">
+                <section id="mas" className="plano" aria-labelledby="jg-mas">
                     <Vista className="ancho">
                         <h2 id="jg-mas"><span className="linea-r"><span>Otro juego</span></span></h2>
                         <p className="jg-otro" data-sube="" style={{ "--i": 1 } as CSSProperties}>

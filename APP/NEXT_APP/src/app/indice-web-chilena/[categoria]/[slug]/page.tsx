@@ -79,7 +79,7 @@ export default async function SitioIndice({ params }: Props) {
 
                 {s.estado === "medido" && (
                     <>
-                        <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-notas">
+                        <section className="ix-bloque" aria-labelledby="ix-notas">
                             <Vista className="ancho">
                                 <h2 id="ix-notas"><span className="linea-r"><span>Notas de Lighthouse</span></span></h2>
                                 <div className="ix-notas" data-sube="">
@@ -97,7 +97,7 @@ export default async function SitioIndice({ params }: Props) {
                         </section>
 
                         {s.dim && (
-                            <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-dimensiones">
+                            <section className="ix-bloque" aria-labelledby="ix-dimensiones">
                                 <Vista className="ancho ix-dos">
                                     <div>
                                         <h2 id="ix-dimensiones"><span className="linea-r"><span>Siete dimensiones</span></span></h2>
@@ -109,7 +109,7 @@ export default async function SitioIndice({ params }: Props) {
                         )}
 
                         {s.ia && (
-                            <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-ia">
+                            <section className="ix-bloque" aria-labelledby="ix-ia">
                                 <Vista className="ancho ix-dos">
                                     <div>
                                         <h2 id="ix-ia"><span className="linea-r"><span>Lo que responde la IA</span></span></h2>
@@ -121,7 +121,7 @@ export default async function SitioIndice({ params }: Props) {
                         )}
 
                         {s.revision && !s.dim && (
-                            <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-ctl">
+                            <section className="ix-bloque" aria-labelledby="ix-ctl">
                                 <Vista className="ancho ix-dos">
                                     <div>
                                         <h2 id="ix-ctl"><span className="linea-r"><span>Doce controles</span></span></h2>
@@ -145,7 +145,7 @@ export default async function SitioIndice({ params }: Props) {
                             </section>
                         )}
 
-                        <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-a11y">
+                        <section className="ix-bloque" aria-labelledby="ix-a11y">
                             <Vista className="ancho ix-dos">
                                 <div>
                                     <h2 id="ix-a11y"><span className="linea-r"><span>Accesibilidad</span></span></h2>
@@ -161,7 +161,7 @@ export default async function SitioIndice({ params }: Props) {
                     </>
                 )}
 
-                <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-mas">
+                <section className="ix-bloque" aria-labelledby="ix-mas">
                     <Vista className="ancho ix-dos">
                         <div>
                             <h2 id="ix-mas"><span className="linea-r"><span>Más del índice</span></span></h2>
@@ -181,8 +181,8 @@ export default async function SitioIndice({ params }: Props) {
                 </section>
 
                 {/* Sin sitio (universidades en cierre) no hay nada que ofrecer arreglar. */}
-                {s.url && <section id="contacto" className="sm-contacto ix-contacto" data-forma="anillo" data-ancla="#ancla-anillo" aria-labelledby="ix-contacto">
-                    <Vista className="ancho" id="ancla-anillo">
+                {s.url && <section id="contacto" className="sm-contacto ix-contacto" aria-labelledby="ix-contacto">
+                    <Vista className="ancho">
                         <h2 id="ix-contacto"><span className="linea-r"><span>¿Trabajas aquí?</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Te explico qué arreglar primero en este sitio y te mando una propuesta escrita para hacerlo.</p>
                         <div className="sm-redes" data-sube="" style={{ "--i": 2 } as CSSProperties}>

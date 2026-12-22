@@ -33,7 +33,7 @@ export default async function CambiarClave() {
     }
 
     return (
-        <PaginaAcceso palabra="clave" sello="Panel"
+        <PaginaAcceso sello="Panel"
             titulo={usuario.mustChangePassword ? "Cambia tu contraseña." : "Cambiar contraseña."}
             texto={<p>{usuario.mustChangePassword
                 ? "La clave con la que entraste es temporal. Elige una propia: hasta entonces el panel queda cerrado."

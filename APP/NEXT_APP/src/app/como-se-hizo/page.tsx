@@ -5,7 +5,7 @@ import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import { Vista } from "@/modules/landing/viva/Vista";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { EscribeMateria } from "@/modules/como-se-hizo/Escribe";
+import { Maqueta } from "@/modules/barrio/Maqueta";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { ANCLA_ESTUDIO, METODO, PRUEBAS_MINIMO, RUTA_COMO_SE_HIZO, type Fuente } from "@/lib/como-se-hizo";
@@ -70,22 +70,21 @@ export default async function ComoSeHizo() {
             <main id="main-content" className="sm cs">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
 
-                {/* La materia escribe la cifra de pruebas; la frase completa va en el HTML, primero. */}
-                <section id="inicio" className="sm-cab cs-cab" data-forma="texto" data-ancla="#cs-texto" aria-labelledby="cs-titulo">
+                <section id="inicio" className="sm-cab cs-cab" aria-labelledby="cs-titulo">
                     <Vista className="ancho cs-cab-rejilla">
                         <div>
-                            <h1 id="cs-titulo"><span className="linea-r"><span>Cómo se hizo<i>.</i></span></span></h1>
+                            <h1 id="cs-titulo"><span className="linea-r"><span>Cómo se hizo</span></span></h1>
                             <p className="sm-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Cada parte de este sitio empieza con una medición, sigue con una revisión de lo que ya existe y termina en una decisión escrita.</p>
                             <p className="sm-desc" data-sube="" style={{ "--i": 2 } as CSSProperties}>Aquí está el estudio de cada una: qué se midió, qué se revisó, qué se decidió y cómo se comprueba.</p>
                         </div>
                         <div className="cs-cifra" data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                            <EscribeMateria texto={`+${PRUEBAS_MINIMO}`} />
+                            <Maqueta nombre="ferreteria" sizes="(max-width: 900px) 90vw, 560px" />
                             <p><strong>Más de {PRUEBAS_MINIMO}</strong> pruebas automáticas; la mayoría abre el sitio en un navegador real.</p>
                         </div>
                     </Vista>
                 </section>
 
-                <section id="metodo" className="plano" data-forma="marco" aria-labelledby="cs-metodo">
+                <section id="metodo" className="plano" aria-labelledby="cs-metodo">
                     <Vista className="ancho">
                         <h2 id="cs-metodo"><span className="linea-r"><span>El método</span></span></h2>
                         <ol className="cs-metodo" data-sube="" style={{ "--i": 1 } as CSSProperties}>
@@ -104,7 +103,7 @@ export default async function ComoSeHizo() {
                 </section>
 
                 {PRODUCTOS.map((p) => (
-                    <section key={p.id} id={p.id} className="plano" data-forma="marco" aria-labelledby={`cs-${p.id}`}>
+                    <section key={p.id} id={p.id} className="plano" aria-labelledby={`cs-${p.id}`}>
                         <Vista className="ancho">
                             <h2 id={`cs-${p.id}`}><span className="linea-r"><span>{p.nombre}</span></span></h2>
                             <div className="cs-producto" data-sube="" style={{ "--i": 1 } as CSSProperties}>
@@ -128,9 +127,9 @@ export default async function ComoSeHizo() {
                     </section>
                 ))}
 
-                <section id="contacto" className="sm-contacto" data-forma="anillo" data-ancla="#ancla-anillo" aria-labelledby="cs-contacto">
-                    <Vista className="ancho" id="ancla-anillo">
-                        <h2 id="cs-contacto"><span className="linea-r"><span>Conversemos<i>.</i></span></span></h2>
+                <section id="contacto" className="sm-contacto" aria-labelledby="cs-contacto">
+                    <Vista className="ancho">
+                        <h2 id="cs-contacto"><span className="linea-r"><span>Conversemos</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Si quieres algo hecho así para tu empresa o institución, cuéntame qué necesitas y te llega una propuesta escrita.</p>
                         <div className="sm-redes" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <a className="boton lleno" href="/#contacto">Escribirme</a>

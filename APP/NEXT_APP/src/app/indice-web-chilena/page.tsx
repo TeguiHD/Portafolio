@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
+import { Maqueta } from "@/modules/barrio/Maqueta";
 import { Vista } from "@/modules/landing/viva/Vista";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -9,7 +10,7 @@ import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { CATEGORIAS, EDICION, EDICIONES, RUTA, cumplimiento, distribucion, medidos, nombreEdicion, notaSitio, peso, pct, ranking, resumen, sitiosDe, periodoMedicion, urlDatos } from "@/lib/indice/datos";
 import { conjuntoDatosSchema, citaIndice, hallazgos } from "@/lib/indice/textos";
 import { DIMENSIONES, cumplimientoDimension } from "@/lib/indice/textos-dimensiones";
-import { Buscador, Copiar, TextoMateria } from "@/modules/indice/Cliente";
+import { Buscador, Copiar } from "@/modules/indice/Cliente";
 import { BarrasCumplimiento, Histograma } from "@/modules/indice/Graficos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/indice/indice.css";
@@ -35,8 +36,7 @@ export default function IndiceWebChilena() {
             <main id="main-content" className="sm ix">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
 
-                {/* La materia escribe la cifra más fuerte; la frase completa va en el HTML, primero. */}
-                <section id="inicio" className="ix-cab" data-forma="texto" data-ancla="#ix-texto" aria-labelledby="ix-titulo">
+                <section id="inicio" className="ix-cab" aria-labelledby="ix-titulo">
                     <Vista className="ancho ix-cab-rejilla">
                         <div>
                             <p className="ix-edicion" data-sube="">Edición de {nombreEdicion(EDICION.edicion)}</p>
@@ -49,13 +49,13 @@ export default function IndiceWebChilena() {
                             </p>
                         </div>
                         <div className="ix-cifra" data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                            <TextoMateria texto={h.principal.cifra} />
+                            <Maqueta nombre="mirador" sizes="(max-width: 900px) 90vw, 560px" />
                             <p className="ix-cifra-texto"><strong>{h.principal.cifra}</strong> {h.principal.leyenda}</p>
                         </div>
                     </Vista>
                 </section>
 
-                <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-hallazgos">
+                <section className="ix-bloque" aria-labelledby="ix-hallazgos">
                     <Vista className="ancho">
                         <h2 id="ix-hallazgos"><span className="linea-r"><span>Lo que encontré</span></span></h2>
                         <ul className="ix-hallazgos" data-sube="">
@@ -65,7 +65,7 @@ export default function IndiceWebChilena() {
                     </Vista>
                 </section>
 
-                <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-categorias">
+                <section className="ix-bloque" aria-labelledby="ix-categorias">
                     <Vista className="ancho">
                         <h2 id="ix-categorias"><span className="linea-r"><span>Por tipo de institución</span></span></h2>
                         <p className="ix-nota">{conDim ? "La nota es el promedio de las dimensiones medidas de cada sitio, de 0 a 100." : "La nota del índice es el promedio de las cuatro notas de Lighthouse en celular (rendimiento, accesibilidad, buenas prácticas y SEO), de 0 a 100."}</p>
@@ -97,7 +97,7 @@ export default function IndiceWebChilena() {
                 </section>
 
                 {conDim && (
-                    <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-dimensiones">
+                    <section className="ix-bloque" aria-labelledby="ix-dimensiones">
                         <Vista className="ancho">
                             <h2 id="ix-dimensiones"><span className="linea-r"><span>Siete dimensiones</span></span></h2>
                             <p className="ix-nota">Cada barra es el porcentaje de los sitios que cumple ese control. Qué mide cada dimensión, por qué importa y de dónde sale la regla, en <Link href={`${RUTA}/metodologia`}>la metodología</Link>.</p>
@@ -118,7 +118,7 @@ export default function IndiceWebChilena() {
                     </section>
                 )}
 
-                {!conDim && <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-controles">
+                {!conDim && <section className="ix-bloque" aria-labelledby="ix-controles">
                     <Vista className="ancho ix-dos">
                         <div>
                             <h2 id="ix-controles"><span className="linea-r"><span>Los doce controles</span></span></h2>
@@ -131,7 +131,7 @@ export default function IndiceWebChilena() {
                     </Vista>
                 </section>}
 
-                <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-datos">
+                <section className="ix-bloque" aria-labelledby="ix-datos">
                     <Vista className="ancho ix-dos">
                         <div>
                             <h2 id="ix-datos"><span className="linea-r"><span>Datos y método</span></span></h2>
@@ -155,8 +155,8 @@ export default function IndiceWebChilena() {
                     </Vista>
                 </section>
 
-                <section id="contacto" className="sm-contacto ix-contacto" data-forma="anillo" data-ancla="#ancla-anillo" aria-labelledby="ix-contacto">
-                    <Vista className="ancho" id="ancla-anillo">
+                <section id="contacto" className="sm-contacto ix-contacto" aria-labelledby="ix-contacto">
+                    <Vista className="ancho">
                         <h2 id="ix-contacto"><span className="linea-r"><span>¿Es tu institución?</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Si trabajas en una de estas instituciones y quieres subir la nota, te explico qué arreglar primero y cuánto cuesta hacerlo.</p>
                         <div className="sm-redes" data-sube="" style={{ "--i": 2 } as CSSProperties}>

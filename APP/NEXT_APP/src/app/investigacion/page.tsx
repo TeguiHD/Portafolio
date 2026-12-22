@@ -61,9 +61,9 @@ export default function Investigacion() {
             <JsonLd schema={[coleccion, breadcrumbSchema(trail)]} />
             <main id="main-content" className="sm jg inv">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
-                <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="inv-titulo">
+                <section id="inicio" className="jg-cab" aria-labelledby="inv-titulo">
                     <div className="ancho jg-cab-fila">
-                        <h1 id="inv-titulo"><span className="linea-r"><span>Investigación<i>.</i></span></span></h1>
+                        <h1 id="inv-titulo"><span className="linea-r"><span>Investigación</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Preguntas que me hago mientras construyo sistemas, con una prueba que puedes hacer tú.</p>
                     </div>
                     <ol className="ancho inv-lineas">
@@ -102,13 +102,13 @@ export default function Investigacion() {
                         </li>
                     </ol>
                 </section>
-                <section id="proximas" className="plano" data-forma="marco" aria-labelledby="inv-proximas">
+                <section id="proximas" className="plano" aria-labelledby="inv-proximas">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-proximas"><span className="linea-r"><span>Lo que quiero averiguar después</span></span></h2>
                         <ul className="inv-proximas">{PROXIMAS.map(([p, d]) => <li key={p}><b>{p}</b>{d}</li>)}</ul>
                     </Vista>
                 </section>
-                <section id="metodo" className="plano" data-forma="marco" aria-labelledby="inv-metodo">
+                <section id="metodo" className="plano" aria-labelledby="inv-metodo">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-metodo"><span className="linea-r"><span>Cómo trabajo</span></span></h2>
                         <ul className="jg-puntos">

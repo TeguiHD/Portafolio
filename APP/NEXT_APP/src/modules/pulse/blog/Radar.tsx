@@ -29,8 +29,8 @@ export async function Radar() {
     });
     if (ideas.length === 0) return null;
     return (
-        <section id="radar" className="plano" data-forma="anillo" data-ancla="#ancla-anillo" aria-labelledby="bp-radar-titulo">
-            <Vista className="ancho" id="ancla-anillo">
+        <section id="radar" className="plano" aria-labelledby="bp-radar-titulo">
+            <Vista className="ancho">
                 <h2 id="bp-radar-titulo"><span className="linea-r"><span>Radar</span></span></h2>
                 <div className="bp-lecturas" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                     {ideas.map((idea) => {

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function PaginaContacto() {
     return (
-        <Esqueleto>
+        <Esqueleto portada>
             <main className="pagina-contacto">
                 <Contacto comoPagina />
             </main>

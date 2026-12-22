@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { letra, mono } from "@/fuentes";
 import { FaviconVivo } from "@/components/brand/FaviconVivo";
 import "./globals.css";
 import { ToastProvider } from "@/components/ui/Toast";
@@ -11,14 +11,6 @@ import { AvisoVersion } from "@/components/pwa/AvisoVersion";
 import { TOOL_SEO_SLUGS } from "@/lib/seo/tools-content";
 
 const BASE_URL = "https://devnico.cl";
-
-// Fuentes autoalojadas por Next (sin peticiones a Google en tiempo de ejecución,
-// respaldo con métricas ajustadas para evitar saltos de maquetación).
-const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
-// La mono no se precarga a propósito: no es la letra del párrafo que marca el LCP y,
-// compitiendo por el ancho de banda en ese momento, lo retrasaba 0,7 s en móvil. Llega
-// un instante después y el texto que la usa (terminal, etiquetas, firma) la adopta.
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-mono", preload: false });
 
 async function bootstrapPulseNotifier() {
   if (process.env.PULSE_PUSH_BOOT !== "true") {
@@ -94,8 +86,8 @@ export const metadata: Metadata = {
 /** La barra del sistema (y la de la app instalada) con el fondo del tema: claro u oscuro según el sistema. */
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f4f0" },
-    { media: "(prefers-color-scheme: dark)", color: "#08090d" },
+    { media: "(prefers-color-scheme: light)", color: "#e4edef" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1a31" },
   ],
 };
 
@@ -107,7 +99,7 @@ export default async function RootLayout({
   await bootstrapPulseNotifier();
 
   return (
-    <html lang="es" data-tema="oscuro" data-scroll-behavior="smooth" suppressHydrationWarning className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="es" data-tema="oscuro" data-scroll-behavior="smooth" suppressHydrationWarning className={`${letra.variable} ${mono.variable}`}>
       <head>
         <TemaInicial />
         {/* Structured Data for Google Rich Snippets */}

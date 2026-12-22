@@ -143,7 +143,7 @@ export class Dibujo {
         const b = Math.sin(fase) * 6 * corre * k;
         for (const s of [-1, 1]) { c.strokeStyle = camiseta; c.lineWidth = 5.4 * k; c.beginPath(); c.moveTo(tx + s * 8 * k, ty + 4 * k); c.lineTo(tx + s * 11 * k, ty + 10 * k); c.stroke(); c.strokeStyle = g.piel; c.lineWidth = 4.2 * k; c.beginPath(); c.moveTo(tx + s * 11 * k, ty + 10 * k); c.lineTo(tx + s * 11 * k + dx * b * s, ty + 16 * k + dy * b * s - (salto ? 14 * k : 0)); c.stroke(); }
         c.fillStyle = camiseta; c.beginPath(); c.roundRect(tx - 9.5 * k, ty, 19 * k, hy - ty + 1 * k, 5 * k); c.fill();
-        c.fillStyle = "rgb(255 255 255 / .92)"; c.font = `800 ${11 * k}px Inter, system-ui, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; if (talla === 1) c.fillText(["10", "7", "4", "9"][quien], tx, (ty + hy) / 2 + 0.5 * k);
+        c.fillStyle = "rgb(255 255 255 / .92)"; c.font = `800 ${11 * k}px Archivo, system-ui, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; if (talla === 1) c.fillText(["10", "7", "4", "9"][quien], tx, (ty + hy) / 2 + 0.5 * k);
         const [cx, cy] = z(45); c.fillStyle = g.piel; c.beginPath(); c.arc(cx, cy, 8.6 * k, 0, 7); c.fill();
         // El pelo tapa la nuca: de frente se ven los ojos, de espaldas no.
         c.fillStyle = g.pelo; c.beginPath(); c.arc(cx - dx * 1.6 * k, cy - (dy > 0.3 ? 2.2 : 0.6) * k, 9 * k, dy < -0.35 ? 0 : Math.PI * 1.02 + dx * 0.35, dy < -0.35 ? 7 : Math.PI * 1.98 + dx * 0.35); c.fill();
@@ -171,7 +171,7 @@ export class Dibujo {
         caja(L / 2 - 8, 9, A - 26, 14, 4, "#fff2c4"); caja(-L / 2 + 6, 7, A - 24, 14, 3, "#e5383b");
         for (const z of [20, 25]) caja(-10, L * 0.62, A - 12, z, 16, "#9fb7cc"); caja(-10, L * 0.62, A - 12, 27, 16, "#2a3340");
         caja(-14, L * 0.42, A - 16, 30, 12, this.noche ? "#3d4557" : "#23262e"); for (const z of [33, 36]) caja(-10, 17, 60, z, 4, "#c99700"); caja(-10, 17, 60, 39, 4, "#ffcf33");
-        this.mundo(c, 40); c.translate(a.x - 10 * a.dir, y); const d = this.d(1, 0); c.fillStyle = "#16181d"; c.font = "800 9px Inter, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; if (this.volteada) c.rotate(Math.PI); if (d[0] !== 0) c.rotate(Math.PI / 2); c.fillText("COLECTIVO", 0, 0.4); c.setTransform(1, 0, 0, 1, 0, 0);
+        this.mundo(c, 40); c.translate(a.x - 10 * a.dir, y); const d = this.d(1, 0); c.fillStyle = "#16181d"; c.font = "800 9px Archivo, system-ui, sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; if (this.volteada) c.rotate(Math.PI); if (d[0] !== 0) c.rotate(Math.PI / 2); c.fillText("COLECTIVO", 0, 0.4); c.setTransform(1, 0, 0, 1, 0, 0);
     }
 
     pintar(e: Estado, o: { corrido?: { x: number; y: number }[]; marcas: (string | null)[]; ms: number }) {
@@ -213,7 +213,7 @@ export class Dibujo {
         this.particulas = this.particulas.filter((q) => { q.vida--; q.x += q.vx; q.y += q.vy; q.z = Math.max(0, q.z + q.vz); q.vx *= 0.95; q.vy *= 0.95; q.vz = q.z > 0 ? Math.max(-1.5, q.vz - 0.13) : 0; const [x, y] = this.p(q.x, q.y, q.z); c.globalAlpha = Math.min(1, q.vida / (q.total * 0.5)); c.fillStyle = q.color; const w = q.r * k; c.fillRect(x - w / 2, y - w / 2, w, w * (q.total > 60 ? 0.35 + 0.65 * Math.abs(Math.sin(q.vida * 0.2 + q.y)) : 1)); return q.vida > 0; }); c.globalAlpha = 1;
 
         // Nombres sobre las personas.
-        c.font = `700 ${Math.max(11 * this.dpr, 13 * k)}px Inter, system-ui, sans-serif`; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
+        c.font = `700 ${Math.max(11 * this.dpr, 13 * k)}px Archivo, system-ui, sans-serif`; c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round";
         e.jugadores.forEach((j, i) => { const t = o.marcas[i]; if (!t) return; const [x, y] = this.p(j.x + cor(i + 1).x, j.y + cor(i + 1).y, 60); c.strokeStyle = this.noche ? "rgb(8 12 20 / .8)" : "rgb(255 255 255 / .85)"; c.lineWidth = 4 * this.dpr; c.strokeText(t, x, y); c.fillStyle = this.noche ? "#ffffff" : "#0d1422"; c.fillText(t, x, y); });
     }
 }

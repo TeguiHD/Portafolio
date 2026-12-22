@@ -2,7 +2,6 @@
 
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { fotoLiviana } from "@/modules/landing/viva/foto-liviana";
-import { useMateria } from "@/modules/materia/Materia";
 import { Vista } from "@/modules/landing/viva/Vista";
 import { enIngles, resumen, titular } from "@/modules/pulse/lib/titular";
 import type { PulseCategory, PulseNewsItem } from "@/modules/pulse/types";
@@ -41,7 +40,6 @@ const tienePortada = (n: PulseNewsItem) => Boolean(n.imageUrl && !n.imageUrl.sta
  * La materia escribe el tema elegido.
  */
 export function Indice({ inicial, origen: deDonde }: { inicial: PulseNewsItem[]; origen?: ReactNode }) {
-    const motor = useMateria();
     const [busqueda, setBusqueda] = useState("");
     const [elegido, setElegido] = useState<Tema>("all");
     const [orden, setOrden] = useState<"reciente" | "relevancia">("reciente");
@@ -68,7 +66,6 @@ export function Indice({ inicial, origen: deDonde }: { inicial: PulseNewsItem[];
 
     useEffect(() => { setCuantos(POR_TANDA); }, [consulta, elegido, orden, soloEspanol]);
     // La materia escribe el tema: «hoy» con todo, o el nombre del tema.
-    useEffect(() => { motor?.escribir(elegido === "all" ? "hoy" : tema(elegido).nombre.toLowerCase()); }, [motor, elegido]);
 
     // La ficha es un <dialog> modal. Cerrar tocando fuera: nativo con closedby="any"; donde no existe, se mira el punto.
     useEffect(() => {
@@ -104,8 +101,7 @@ export function Indice({ inicial, origen: deDonde }: { inicial: PulseNewsItem[];
     );
 
     return (
-        <section id="indice" className="plano" data-forma="texto" data-ancla="#ancla-texto" aria-labelledby="bp-titulo">
-            <span className="fantasma" aria-hidden="true">{inicial.length}</span>
+        <section id="indice" className="plano" aria-labelledby="bp-titulo">
             <Vista className="ancho">
                 <div className="bp-cab">
                     <div>
@@ -129,7 +125,6 @@ export function Indice({ inicial, origen: deDonde }: { inicial: PulseNewsItem[];
                             <div className="bp-orden"><button type="button" aria-pressed={soloEspanol} onClick={() => setSoloEspanol((v) => !v)}>Artículos en español</button></div>
                         </div>
                     </div>
-                    <div id="ancla-texto" aria-hidden="true" />
                 </div>
 
                 <p className="sr-only" role="status">{filtradas.length} titulares{elegido === "all" ? "" : ` en ${tema(elegido).nombre}`}{consulta.trim() ? ` para «${consulta.trim()}»` : ""}.</p>

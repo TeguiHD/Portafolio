@@ -1,16 +1,15 @@
 /* /como-se-hizo (prefijo cs-), sobre la base de Sobre mí (sm-): cabecera con la cifra que escribe la materia, el método
    en cuatro pasos y una ficha por producto, con las mismas cuatro filas que el «Cómo se hizo» de cada herramienta. */
-.cs-cab-rejilla { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: 24px 48px; align-items: center; }
+.cs-cab-rejilla { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 24px 48px; align-items: center; }
 .cs-cab .sm-lead { max-width: 34ch; }
 .cs-cifra { display: grid; gap: 12px; }
-.cs-texto { position: relative; height: clamp(130px, calc(15vw / var(--z, 1)), 210px); }
 .cs-cifra p { margin: 0; color: var(--mut); font-size: 16px; line-height: 1.5; text-align: center; text-wrap: balance; }
 .cs-cifra strong { color: var(--txt); }
 
 /* El método: es una secuencia, por eso va numerado. Dos columnas en ancho, una en el celular. */
 .cs-metodo { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, calc(5vw / var(--z, 1)), 64px); border-top: 1px solid var(--linea); }
 .cs-metodo li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 22px; align-items: start; padding: 26px 4px; border-bottom: 1px solid var(--linea); }
-.cs-n { font: 700 clamp(40px, calc(4.6vw / var(--z, 1)), 60px)/.9 var(--font-inter, Inter), sans-serif; letter-spacing: -.05em; color: transparent; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--acento) 70%, transparent); min-width: 1.1ch; }
+.cs-n { font: 700 clamp(40px, calc(4.6vw / var(--z, 1)), 60px)/.9 var(--letra), sans-serif; letter-spacing: -.025em; color: transparent; -webkit-text-stroke: 1.2px color-mix(in srgb, var(--acento) 70%, transparent); min-width: 1.1ch; }
 .cs-metodo h3 { margin: 4px 0 0; font-size: clamp(20px, calc(2vw / var(--z, 1)), 25px); letter-spacing: -.02em; }
 .cs-metodo p { margin: 10px 0 0; max-width: 60ch; font-size: 16px; line-height: 1.6; text-wrap: pretty; }
 .cs-metodo .cs-ejemplo { color: var(--mut); font-size: 15px; }

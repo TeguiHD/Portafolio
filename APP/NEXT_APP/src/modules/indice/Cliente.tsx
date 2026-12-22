@@ -2,14 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { useMateria } from "@/modules/materia/Materia";
-
-/** La materia escribe la cifra principal del índice (la sección declara data-forma="texto" data-ancla="#ix-texto"). */
-export function TextoMateria({ texto }: { texto: string }) {
-    const motor = useMateria();
-    useEffect(() => { motor?.escribir(texto); }, [motor, texto]);
-    return <div id="ix-texto" className="ix-texto" aria-hidden="true" />;
-}
 
 export interface Entrada { slug: string; nombre: string; ruta: string; categoria: string; nota: number | null }
 

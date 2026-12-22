@@ -39,7 +39,7 @@
 /* La búsqueda: un diálogo modal, como el formulario de contacto. */
 .hc-dialogo { margin: calc(10vh / var(--z, 1)) auto auto; padding: 0; width: min(620px, 100% - 32px); max-height: min(calc(76vh / var(--z, 1)), 720px); overflow: hidden; display: flex; flex-direction: column;
   border: 1px solid var(--linea-2); border-radius: 24px; color: var(--txt);
-  background: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--acento) 11%, transparent), transparent 62%), var(--fondo-2);
+  background: var(--fondo-2);
   opacity: 0; translate: 0 18px; transition: opacity .25s, translate .35s var(--curva), overlay .35s allow-discrete, display .35s allow-discrete; }
 .hc-dialogo:not([open]) { display: none; }
 .hc-dialogo[open] { opacity: 1; translate: 0 0; }
