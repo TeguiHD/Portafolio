@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 export interface Juego {
     slug: SlugJuego;
@@ -49,6 +49,44 @@ export interface Juego {
 }
 
 export const JUEGOS: Juego[] = [
+    {
+        slug: "la-feria",
+        nombre: "La Feria",
+        resumen: "Suelta fruta en el cajón: dos iguales se hacen una más grande. Y véndesela a los caseros antes de que rebalse.",
+        descripcion: "Un puesto de feria, un cajón y once frutas, de la uva a la sandía. Cuando dos iguales se tocan se juntan en la que "
+            + "sigue, y una buena caída arma cadenas que multiplican los puntos. Lo distinto son los caseros: cada uno pide frutas y se "
+            + "aburre si demoras. Si se las entregas, pagan bien y despejan el cajón; si las guardas, puedes armar algo más grande. "
+            + "No hay reloj, puedes dejarlo a medias y seguir después, y el cajón del día es igual para todo el mundo.",
+        tipo: "propio",
+        solitario: true,
+        detalle: "A solas, con un cajón del día",
+        genero: "Rompecabezas de física",
+        controles: {
+            pc: ["Apuntar: mueve el mouse, o flechas", "Soltar: clic, Espacio o Enter", "Entregar a un casero: clic en su pedido, o 1 y 2"],
+            tactil: ["Apuntar: arrastra el dedo", "Soltar: levanta el dedo", "Entregar a un casero: toca su pedido"],
+        },
+        creditos: [],
+        tam: [1180, 780],
+    },
+    {
+        slug: "comuna",
+        nombre: "Comuna",
+        resumen: "Una silueta, seis intentos: ¿qué comuna de Chile es? Cada respuesta dice a cuántos kilómetros quedaste y hacia dónde.",
+        descripcion: "Cada día aparece la forma de una de las 345 comunas del país, la misma para todo el mundo. Escribes la que crees que es "
+            + "y el juego responde con la distancia y una flecha hacia la correcta; al tercer intento te dice la región. Cuando terminas, la "
+            + "pieza calza en el mapa y se guarda tu racha. Si quedaste con ganas, puedes seguir con las más pobladas o con todas. "
+            + "Las siluetas salen de los límites oficiales simplificados.",
+        tipo: "propio",
+        solitario: true,
+        detalle: "Una nueva cada día",
+        genero: "Geografía",
+        controles: {
+            pc: ["Buscar: escribe el nombre, sin preocuparte de las tildes", "Elegir: flechas y Enter, o un clic"],
+            tactil: ["Buscar: escribe las primeras letras", "Elegir: toca la comuna en la lista"],
+        },
+        creditos: [{ proyecto: "chilemapas (siluetas de las comunas)", licencia: "Apache-2.0", sitio: "https://github.com/pachadotdev/chilemapas" }],
+        tam: [1120, 760],
+    },
     {
         slug: "pichanga",
         nombre: "Pichanga",
@@ -290,9 +328,6 @@ export const JUEGOS: Juego[] = [
         tam: [1600, 960],
     },
 ];
-
-/** Los que la portada muestra con captura; el resto va como enlaces de texto, para que la sección no crezca con cada juego. */
-export const DESTACADOS_PORTADA: SlugJuego[] = ["pichanga", "volantines", "empalme", "ajedrez"];
 
 /** «a, b y c». */
 export const enumerar = (xs: string[]) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);

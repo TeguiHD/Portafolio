@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-la-feria" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -93,6 +93,18 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<path d="M15.6 30.6l.9-4 2.5 2.1 2.5-2.1.9 4Z" fill="#d97706"/>`
         + `<circle cx="29" cy="19" r="7.2" fill="url(#${u}n)" stroke="#000" stroke-opacity=".35"/><circle cx="29" cy="19" r="4.6" fill="none" stroke="#fca5a5" stroke-opacity=".35"/>`
         + `<rect x="4.5" y="4.5" width="39" height="39" rx="6.5" fill="none" stroke="#0f172a" stroke-opacity=".2"/>`,
+
+    // La Feria: el toldo a rayas y el cajón con fruta.
+    "juego-la-feria": (u) => `<defs>${lineal(`${u}a`, "#33548c", "#e9a07a", 0, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
+        + `<circle cx="15" cy="27" r="6.5" fill="#ff8b22"/><circle cx="27" cy="25" r="8" fill="#3f9a4c"/><path d="M23 18.500c-2 4-2 9 0 13M31 18.500c2 4 2 9 0 13M27 17v16" fill="none" stroke="#1c5a30" stroke-width="1.600"/><circle cx="36.500" cy="28" r="5" fill="#e8364c"/>`
+        + `<path d="M8 30h32v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2Z" fill="#c28b50"/><path d="M8 35h32" stroke="#7d5229" stroke-width="1.400"/>`
+        + `<path d="M4 13a9 9 0 0 1 9-9h22a9 9 0 0 1 9 9v1.500a4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0Z" fill="#fff6e6"/><path d="M12 4.100V14.500a4 4 0 0 1-8 0V13a9 9 0 0 1 8-8.900ZM20 4h8v10.500a4 4 0 0 1-8 0ZM36 4.100V14.500a4 4 0 0 0 8 0V13a9 9 0 0 0-8-8.900Z" fill="#e2483f"/>`,
+
+    // Comuna: la silueta de Quilpué como pieza de madera.
+    "juego-comuna": (u) => `<defs>${lineal(`${u}a`, "#35528c", "#17233f", 0, 1)}<path id="${u}c" d="M15.7 15.5L16.9 20.0L18.8 21.3L21.0 22.4L23.9 23.2L26.0 23.9L27.6 24.3L29.0 24.0L30.5 22.4L34.0 21.3L35.7 20.1L36.3 22.3L37.1 24.6L37.5 27.5L35.8 27.9L35.6 28.3L34.1 29.3L31.4 28.9L28.5 29.2L25.6 29.8L24.8 30.3L22.8 29.1L21.4 28.7L19.7 27.8L17.9 26.7L16.1 26.3L13.2 25.2L11.4 24.1L11.3 22.3L11.3 20.4L10.8 18.2L11.8 15.7L13.3 14.8Z"/></defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
+        + `<g fill="#a4632a"><use href="#${u}c" y="3"/><use href="#${u}c" y="2"/><use href="#${u}c" y="1"/></g><use href="#${u}c" fill="#f0b662" stroke="#ffdf9f" stroke-width=".6"/>`,
 
     // Volantines: uno turquesa contra el cielo de la tarde, con su hilo y su cola.
     "juego-volantines": (u) => `<defs>${lineal(`${u}a`, "#3a2f63", "#f0a070", 0, 1)}</defs>`
