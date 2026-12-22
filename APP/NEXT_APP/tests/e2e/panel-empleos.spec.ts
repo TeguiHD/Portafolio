@@ -1,25 +1,14 @@
-import { createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { HAY_ADMIN, sesionDelPanel } from "./panel-entrada";
 
 /**
  * Postulaciones y currículum, de punta a punta con la base de prueba (sembrar-panel.ts + sembrar-empleos.ts).
  * La IA es un servidor falso en 127.0.0.1:8799: el sitio tiene que estar arriba con IA_PANEL_URL=http://127.0.0.1:8799 e IA_PANEL_TOKEN=prueba.
  * Sin las variables ADMIN_PRUEBA_* se salta: nunca contra producción.
  */
-const CORREO = process.env.ADMIN_PRUEBA_CORREO, CLAVE = process.env.ADMIN_PRUEBA_CLAVE, TOTP = process.env.ADMIN_PRUEBA_TOTP;
-test.skip(!CORREO || !CLAVE || !TOTP, "necesita el admin de prueba sembrado");
+test.skip(!HAY_ADMIN, "necesita el admin de prueba sembrado");
 test.describe.configure({ mode: "serial" });
-
-function codigo(secreto: string): string {
-    const alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-    let bits = 0, valor = 0; const bytes: number[] = [];
-    for (const c of secreto) { valor = (valor << 5) | alfabeto.indexOf(c); bits += 5; if (bits >= 8) { bytes.push((valor >>> (bits - 8)) & 0xff); bits -= 8; } }
-    const n = Buffer.alloc(8); n.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-    const h = createHmac("sha1", Buffer.from(bytes)).update(n).digest(), o = h[19]! & 0xf;
-    return (((h[o]! & 0x7f) << 24 | h[o + 1]! << 16 | h[o + 2]! << 8 | h[o + 3]!) % 1e6).toString().padStart(6, "0");
-}
 
 const LECTURA = {
     veredicto: "Postula: cubres lo excluyente.", dudas: [{ que: "Kubernetes", porque: "No aparece en tu CV" }], preguntas: ["¿Quién más está en el equipo?"],
@@ -42,14 +31,7 @@ test.beforeAll(async ({ browser }) => {
         });
     });
     await new Promise<void>((r) => ia.listen(8799, "127.0.0.1", r));
-    ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); page = await ctx.newPage();
-    await page.goto("/acceso");
-    await page.getByLabel("Correo").fill(CORREO!);
-    await page.getByLabel("Contraseña", { exact: true }).fill(CLAVE!);
-    await page.getByRole("button", { name: "Entrar" }).click();
-    await page.getByLabel("Código de tu app autenticadora").fill(codigo(readFileSync(TOTP!, "utf8").trim()));
-    await page.getByRole("button", { name: "Verificar y entrar" }).click();
-    await page.waitForURL(/\/admin/, { timeout: 20_000 });
+    ctx = await browser.newContext({ storageState: await sesionDelPanel(browser), viewport: { width: 1280, height: 900 } }); page = await ctx.newPage();
 });
 test.afterAll(async () => { await ctx?.close(); await new Promise((r) => ia.close(r)); });
 
