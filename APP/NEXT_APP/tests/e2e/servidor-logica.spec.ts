@@ -6,7 +6,7 @@ const SANO: EstadoServidor = {
     memoria: { usada: GB, total: 2 * GB }, disco: { usado: 8 * GB, total: 20 * GB }, carga: { minuto: 0.3, nucleos: 2 },
     sitio: { usada: 0.3 * GB, tope: 0.6 * GB, arribaDesde: AHORA, version: "abc", node: "24" }, maquinaDesde: AHORA,
     base: { bytes: 5e7, conexiones: 4, ms: 1, tablas: [] }, redis: { bytes: 1e6, ms: 0.4 },
-    respaldo: { fecha: new Date("2026-12-21T07:30:00Z"), bytes: 6e5 }, servicios: { correo: true, ia: true, push: true },
+    respaldo: { fecha: new Date("2026-12-21T07:30:00Z"), bytes: 6e5 }, servicios: { correo: true, ia: true, push: true }, fuentes: { total: 40, caidas: [] },
 };
 const ids = (x: Partial<EstadoServidor>) => avisosDe({ ...SANO, ...x }, AHORA).map((a) => a.id);
 
@@ -16,6 +16,13 @@ test("avisa del respaldo que falta o se atrasó, no del de ayer", () => {
     expect(ids({ respaldo: { fecha: new Date("2026-12-20T07:30:00Z"), bytes: 1 } })).toEqual([]);
     const [a] = avisosDe({ ...SANO, respaldo: { fecha: new Date("2026-12-18T07:30:00Z"), bytes: 1 } }, AHORA);
     expect(a).toMatchObject({ grave: true, titulo: "El último respaldo es de hace 3 días" });
+});
+test("una fuente del blog caída se avisa a las tres horas, no por una ronda mala", () => {
+    const caida = (horas: number) => ({ total: 40, caidas: [{ nombre: "OWASP", motivo: "respuesta 404", desde: new Date(AHORA.getTime() - horas * 3_600_000) }] });
+    expect(ids({ fuentes: caida(1) })).toEqual([]);
+    const [a] = avisosDe({ ...SANO, fuentes: caida(5) }, AHORA);
+    expect(a).toMatchObject({ id: "fuentes", grave: false, titulo: "Una fuente del blog no responde: OWASP" });
+    expect(a!.detalle).toContain("respuesta 404, hace 5 horas");
 });
 test("lo grave va primero", () => {
     const a = avisosDe({ ...SANO, servicios: { correo: false, ia: false, push: true }, base: null, disco: { usado: 19 * GB, total: 20 * GB } }, AHORA);

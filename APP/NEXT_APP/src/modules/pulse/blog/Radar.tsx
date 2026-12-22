@@ -4,6 +4,7 @@ import { getPulseDevActivityCached } from "@/modules/pulse/lib/dev-service";
 import { getPulseFinanceCached } from "@/modules/pulse/lib/finance-service";
 import { getPulseNewsCached } from "@/modules/pulse/lib/news-service";
 import { buildInsights } from "@/modules/pulse/lib/server-utils";
+import { pareceIngles } from "@/modules/pulse/lib/titular";
 import type { PulseInsight } from "@/modules/pulse/types";
 
 const POSTURAS: Record<NonNullable<PulseInsight["postura"]>, string> = {
@@ -17,7 +18,6 @@ const POSTURAS: Record<NonNullable<PulseInsight["postura"]>, string> = {
 const TONOS: Record<NonNullable<PulseInsight["postura"]>, [string, string]> = {
     acumular: ["#34d399", "#047857"], mantener: ["#60a5fa", "#1d4ed8"], "tomar-ganancias": ["#fbbf24", "#b45309"], esperar: ["var(--mut)", "var(--mut)"], vigilar: ["#fb7185", "#be123c"],
 };
-const INGLES = /\b(the|and|of|to|for|with|is|in|on|from|how|new|your|are)\b/i;
 
 /** Radar: las lecturas automáticas del día, dentro del anillo de materia. Sin lecturas, la sección no se muestra. */
 export async function Radar() {
@@ -40,7 +40,7 @@ export async function Radar() {
                                     {idea.sujeto ?? "Señal"}
                                     {idea.postura ? <b style={{ "--c": TONOS[idea.postura][0], "--c-claro": TONOS[idea.postura][1] } as CSSProperties}>{POSTURAS[idea.postura]}{idea.plazo ? <em> · {idea.plazo === "corto" ? "corto plazo" : "largo plazo"}</em> : null}</b> : null}
                                 </p>
-                                <p className="bp-que" lang={INGLES.test(idea.title) && !/[áéíóúñ¿¡]/i.test(idea.title) ? "en" : undefined}>{idea.title}</p>
+                                <p className="bp-que" lang={pareceIngles(idea.title) ? "en" : undefined}>{idea.title}</p>
                                 <p className="bp-detalle">{idea.detail}</p>
                             </>
                         );

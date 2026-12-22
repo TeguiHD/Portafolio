@@ -1,3 +1,4 @@
+import { saludFuentes } from "@/modules/pulse/lib/news-service";
 import "server-only";
 import os from "node:os";
 import { readFile, statfs } from "node:fs/promises";
@@ -69,5 +70,6 @@ export async function estadoServidor(): Promise<EstadoServidor> {
     return {
         memoria: m, disco: d, sitio: s, base: b, redis: r, respaldo: copia, carga: { minuto: os.loadavg()[0]!, nucleos: os.availableParallelism() }, maquinaDesde: new Date(Date.now() - os.uptime() * 1000),
         servicios: { correo: !!(process.env.AVISO_CONTACTO_URL && process.env.AVISO_CONTACTO_TOKEN), ia: !!(process.env.IA_PANEL_URL && process.env.IA_PANEL_TOKEN), push: !!(process.env.WEB_PUSH_VAPID_PUBLIC_KEY && process.env.WEB_PUSH_VAPID_PRIVATE_KEY) },
+        fuentes: { total: saludFuentes().length, caidas: saludFuentes().filter((f) => !f.bien) },
     };
 }

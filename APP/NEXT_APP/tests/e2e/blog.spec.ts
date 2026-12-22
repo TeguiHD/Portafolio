@@ -44,6 +44,30 @@ test("temas, búsqueda y «ver más» recorren los titulares sin recargar", asyn
   await expect(page.locator('#bp-temas button[aria-pressed="true"]')).toContainText("Todo");
 });
 
+test("«Artículos en español» deja solo esas fuentes y se puede quitar", async ({ page }) => {
+  await page.goto("/blog");
+  const filas = page.locator(".bp-fila"), total = page.locator("#bp-temas button").first().locator("small");
+  await expect(filas.first()).toBeVisible();
+  const antes = Number(await total.textContent());
+  const boton = page.getByRole("button", { name: "Artículos en español" });
+  await boton.click();
+  await expect(boton).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(async () => Number(await total.textContent())).toBeLessThan(antes);
+  await expect(page.locator(".bp-fila h3[lang=en]")).toHaveCount(0);
+  await boton.click();
+  await expect.poll(async () => Number(await total.textContent())).toBe(antes);
+});
+
+test("dice de dónde salen los titulares, con enlace a cada fuente", async ({ page }) => {
+  await page.goto("/blog");
+  const caja = page.locator("details.bp-origen");
+  await expect(caja.getByRole("link", { name: "INCIBE-CERT" })).toBeHidden();
+  await caja.locator("summary").click();
+  await expect(caja.getByRole("link", { name: "INCIBE-CERT" })).toBeVisible();
+  const n = Number((await caja.locator("summary").textContent())!.match(/\d+/)![0]);
+  await expect(caja.locator('a[href^="https://"]')).toHaveCount(n);
+});
+
 test("la ficha de lectura abre, enlaza a la fuente y se cierra con Escape", async ({ page }) => {
   await page.goto("/blog");
   const boton = page.locator(".bp-fila h3 button").first();

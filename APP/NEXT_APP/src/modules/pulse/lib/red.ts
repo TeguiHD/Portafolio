@@ -241,6 +241,10 @@ export function crearCache<T>(
         throw error;
       }
     },
+    /** Parte con algo de antes, ya caducado: se sirve al momento y se refresca por detrás. */
+    sembrar(valor: T) {
+      guardado ??= { valor, momento: Date.now() - frescoMs };
+    },
     /** Lo guardado ahora mismo, sin pedir nada. */
     verGuardado(): Guardado<T> | null {
       return guardado;

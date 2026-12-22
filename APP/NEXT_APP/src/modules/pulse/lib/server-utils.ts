@@ -31,28 +31,6 @@ export function buildTimestampLabel(dateIso: string) {
   return `Publicado hace ${diffDays} d`;
 }
 
-export function classifyNewsCategory(title: string, fallback: PulseCategory): PulseCategory {
-  const normalized = title.toLowerCase();
-
-  if (/(ai|llm|model|openai|anthropic|gemini|claude|qwen|deepseek|chatglm|\bglm\b|kimi|moonshot|seeddream|seedream|seed dream|gamma|sora|ml|machine learning)/.test(normalized)) {
-    return "ai";
-  }
-
-  if (/(cve|vulnerability|vulnerab|owasp|nist|mitre|mittre|cisa|kev|security|ciberseguridad|seguridad|breach|brecha|exploit|phishing|malware|ransomware|zero-?day|rce|xss|supply chain)/.test(normalized)) {
-    return "security";
-  }
-
-  if (/(yc|y combinator|ycombinator|hacker news|startup|funding|launch)/.test(normalized)) {
-    return "startup";
-  }
-
-  if (/(github|repo|release|framework|typescript|react|node|docker|api|google cloud|gcp|cloudflare|kubernetes|devops)/.test(normalized)) {
-    return "dev";
-  }
-
-  return fallback;
-}
-
 /** Las entidades con nombre que de verdad aparecen en los feeds que leemos. */
 const ENTIDADES: Record<string, string> = {
   amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'",
