@@ -14,7 +14,7 @@ CF="$HOME/.config/cloudflare"; PF="$HOME/.config/portafolio"
 T=$(cat "$CF/token"); A=$(cat "$CF/account_id"); Z=$(cat "$CF/zone_devnico_cl")
 NOMBRE=cache-paginas; DOMINIO=devnico.cl
 API=https://api.cloudflare.com/client/v4
-RUTAS=(/ '/blog*' '/herramientas*' '/servicios*' '/indice-web-chilena*' '/escritorio*' /sobre-mi /contacto /terminos /privacidad /como-se-hizo)
+RUTAS=(/ '/blog*' '/herramientas*' '/servicios*' '/indice-web-chilena*' '/escritorio*' '/juegos*' '/ia*' /3d /sobre-mi /contacto /terminos /privacidad /como-se-hizo)
 cf() { curl -sf -H "Authorization: Bearer $T" "$@"; }
 rutas_puestas() { cf "$API/zones/$Z/workers/routes" | python3 -c 'import json,sys
 for r in json.load(sys.stdin)["result"]:
