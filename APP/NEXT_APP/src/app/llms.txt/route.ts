@@ -91,6 +91,7 @@ ${LINEAS.map((l) => `- [${l.nombre}](${SITE_URL}${l.ruta}): ${l.resumen}`).join(
 
 - [Inicio](${SITE_URL}): portafolio, casos y contacto.
 - [Todas las herramientas](${SITE_URL}/herramientas): índice completo.
+- [Modelado 3D](${SITE_URL}/3d): una maqueta 3D que se desarma en el navegador (malla, arcilla, sombra, color y luz), con letrero propio y descarga en GLB para Blender, y una ruta de seis pasos para aprender modelado 3D.
 - [QR con realidad aumentada](${SITE_URL}/ar): guía de formatos, compatibilidad, ejemplo y acceso al generador.
 - [Blog](${SITE_URL}/blog): panel en vivo con noticias técnicas, seguridad, mercado y actividad de GitHub.
 - [Privacidad](${SITE_URL}/privacidad)

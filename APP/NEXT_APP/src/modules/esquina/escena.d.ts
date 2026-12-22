@@ -14,6 +14,26 @@ export interface Opciones extends Ambiente {
   dpr: number
   modesto: boolean
   alPerder: () => void
+  /** Al terminar el cambio de hora que se inició con el farol. */
+  alCambiarHora?: (noche: boolean) => void
+}
+export type EstadoObjeto = 'quieto' | 'activo' | 'abierto' | 'cerrado' | 'prendido' | 'apagado'
+export interface Objeto {
+  /** ventana:0 a ventana:29 para los paños, ventanas para la n. */
+  id: string
+  local: -1 | Servicio
+  /** Punto del objeto en píxeles CSS desde arriba a la izquierda. */
+  x: number
+  y: number
+  visible: boolean
+}
+export interface Malla {
+  /** Ternas XYZ en metros, Y hacia arriba. */
+  posiciones: Float32Array
+  normales: Float32Array
+  /** Ternas RGB en espacio lineal, de 0 a 1. */
+  colores: Float32Array
+  indices: Uint32Array
 }
 /** Puntos en píxeles CSS desde el centro, con Y hacia abajo. */
 export interface Silueta {
@@ -42,6 +62,21 @@ export interface Medidas {
   msHornear: number
 }
 export interface Esquina {
+  /** Pieza que está delante, en píxeles CSS desde arriba a la izquierda. */
+  objeto(x: number, y: number): string | null
+  objetos(): Objeto[]
+  /** Devuelve false si el id no existe o está ocupado. */
+  accionar(id: string, punto?: { x: number, y: number }): boolean
+  estadoDe(id: string): EstadoObjeto
+  /** 0 florería, 1 oficinas, 2 taller, −1 vista general. */
+  enfocar(k: -1 | Servicio): void
+  enfoque(): -1 | Servicio
+  /** Hasta 18 caracteres. null recupera Las Camelias. */
+  rotular(texto: string | null): void
+  /** De 0 (alambre) a 4 (acabado), con barrido entre pasos. */
+  capa(v: number): void
+  /** Copia de los sólidos en su pose actual, sin efectos de luz. */
+  exportar(): Malla
   pintar(): void
   /** Tiempo absoluto en ms. Devuelve la espera sugerida o false para parar. */
   cuadro(ms: number): 16 | 50 | false

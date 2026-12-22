@@ -78,5 +78,6 @@ export const PRODUCTOS: Producto[] = [
         funciona: `Un solo cuerpo de partículas que cambia de forma en cada sección, casi sin texto arriba, en tema claro y oscuro. El texto de la primera pantalla nunca parte invisible, porque eso atrasa el LCP que mide Google.${catalogo ? ` El catálogo de herramientas midió ${catalogo.rendimiento} en rendimiento y ${catalogo.accesibilidad} en accesibilidad en celular (${MEDICION.herramienta}, ${MEDICION.fecha}).` : ""}`,
         comprueba: "Las pruebas revisan la materia, la barra, el pie, los dos temas (el botón principal cumple el contraste AA en ambos) y la portada a seis anchos de celular, de 240 a 390 px.",
         fuentes: [],
+        mas: { texto: "La esquina 3D, por dentro", href: "/3d" },
     },
 ];

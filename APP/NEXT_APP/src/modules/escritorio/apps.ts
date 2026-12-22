@@ -59,6 +59,7 @@ export const APPS: Record<string, App> = {
     blog: pagina("blog", "Blog", "noticias", "/blog", "Titulares, mercado y lo que estoy construyendo.", [1160, 780]),
     indice: pagina("indice", "Índice de la Web Chilena", "grafico", "/indice-web-chilena", "Cómo están los sitios públicos de Chile, medidos.", [1160, 780]),
     "como-se-hizo": pagina("como-se-hizo", "Cómo se hizo", "plano", "/como-se-hizo", "Con qué y cómo está hecho este sitio."),
+    "taller-3d": pagina("taller-3d", "Taller 3D", "plano", "/3d", "La esquina de la portada: desármala, ponle tu letrero y descárgala.", [1160, 780]),
     privacidad: pagina("privacidad", "Privacidad", "documento", "/privacidad", "Qué datos se guardan y para qué.", [940, 720]),
     terminos: pagina("terminos", "Términos", "documento", "/terminos", "Las condiciones de uso del sitio.", [940, 720]),
 };

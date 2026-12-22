@@ -5,8 +5,9 @@ import { useMateria } from "@/modules/materia/Materia";
 import { nubeDeFigura, type Nube } from "@/modules/materia/figuras";
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
 import { esDeNoche } from "@/lib/sol";
-import { TEMPORADAS, type Temporada } from "@/modules/temporadas/calendario";
-import { ICONOS } from "./iconos";
+import { COSAS, cosa, crearTrabajador, medida, modesto, puede, vestido } from "./equipo";
+import { escucharGestos } from "./gestos";
+import { marca } from "./marca";
 import type { AlTrabajador, Aspecto, DelTrabajador, Silueta, Zona } from "./protocolo";
 import "./esquina.css";
 
@@ -14,10 +15,10 @@ import "./esquina.css";
 const VUELO_MS = 1100;
 /** Un local se elige si el cursor se queda sobre él este tiempo (al cruzar la maqueta no salta de pestaña en pestaña). */
 const PAUSA_CURSOR_MS = 90;
-/** Lo que hay que mover para que sea un arrastre y no un clic tembloroso. */
-const ARRASTRE_PX = 6;
 /** Con la maqueta ya quieta, gira un poco por su cuenta para mostrar que se puede girar. */
 const SALUDO_MS = 900;
+/** Lo que dura a la vista la cuenta de cosas tocadas. */
+const CUENTA_MS = 2600;
 
 interface Props {
     /** El ancla del héroe (#ancla-marca): la maqueta va dentro y se sale un poco de ella (esquina.css). */
@@ -26,32 +27,12 @@ interface Props {
     /** Índice de la tecnología que la materia dibuja ahora (-1: ninguna). */
     logo: number;
     onElegir: (k: number) => void;
-    /** Sube cada vez que se pulsa una pestaña: la maqueta se deshace en la figura de ese local, igual que al tocarla. */
+    /** Sube cada vez que se pulsa una pestaña: la cámara entra a ese local, o vuelve si ya estaba en él. */
     golpe: number;
-    /** El cursor está sobre la maqueta: mientras tanto el héroe no cambia de pestaña solo. */
+    /** El cursor está sobre la maqueta o la cámara está en un local: mientras tanto el héroe no cambia de pestaña solo. */
     onAtento: (v: boolean) => void;
     /** true mientras la esquina es la figura del héroe (la materia ya no dibuja el sitio, el panel ni el QR). */
     onActiva: (v: boolean) => void;
-}
-
-/** Sin maqueta: reloj, ahorro de datos, sin OffscreenCanvas, o dentro de una ventana del modo escritorio. */
-function puede(): boolean {
-    if (typeof OffscreenCanvas === "undefined" || !("transferControlToOffscreen" in HTMLCanvasElement.prototype)) return false;
-    if (matchMedia("(max-width: 299px)").matches || document.documentElement.hasAttribute("data-ventana")) return false;
-    return !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-}
-
-function aspecto(): Aspecto {
-    const h = document.documentElement, t = h.dataset.temporada;
-    return { noche: esDeNoche(new Date()), tema: h.dataset.tema === "claro" ? "claro" : "oscuro", temporada: t && t in TEMPORADAS ? (t as Temporada) : null };
-}
-
-/** Lo que mide la maqueta en pantalla (con el zoom de las pantallas grandes) y la densidad de píxeles que conviene. */
-function medida(e: HTMLElement) {
-    const z = (e as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1;
-    const ancho = Math.max(1, Math.round(e.offsetWidth * z)), alto = Math.max(1, Math.round(e.offsetHeight * z)), movil = innerWidth < 820;
-    const dpr = Math.min(devicePixelRatio || 1, movil ? 1.25 : 1.5, Math.sqrt(4.2e6 / (ancho * alto)));
-    return { ancho, alto, dpr, paso: movil ? 6 : 5 };
 }
 
 /**
@@ -74,28 +55,36 @@ const PISTA = '<svg viewBox="0 0 44 26" width="44" height="26"><path d="M3 9c5 1
  * partículas vuelan a su silueta y la maqueta aparece encima mientras ellas se apagan. Al señalar una tecnología la
  * maqueta se desvanece y la materia dibuja el logo; después vuelve. Sin WebGL2 en un Worker, todo sigue como antes.
  *
- * Se gira arrastrándola (en táctil, deslizando hacia el lado: hacia arriba y abajo sigue moviendo la página) y al tocarla se
- * deshace desde ese punto en partículas que forman la figura del local. Con «menos movimiento» el clic solo elige y el giro no
- * tiene inercia. Con teclado, lo mismo desde las pestañas: el lienzo es un adorno (aria-hidden).
- * Diseño: docs/superpowers/specs/2026-12-19-esquina-en-la-portada-design.md.
+ * Se gira arrastrándola (en táctil, deslizando hacia el lado: hacia arriba y abajo sigue moviendo la página). Cada cosa responde
+ * a su manera al tocarla (el toldo se recoge, el taller se abre, el farol trae la noche) y una fachada libre acerca la cámara a
+ * ese local; con teclado se entra desde las pestañas y se sale con Escape o con el botón. Quien toca las once ve a la esquina
+ * deshacerse en la «n.» de la marca. Con «menos movimiento» todo pasa a su posición final, sin animar. El lienzo es un adorno
+ * (aria-hidden): la versión con un botón por cosa está en /3d.
+ * Diseño: docs/superpowers/specs/2026-12-22-esquina-por-dentro-design.md.
  */
 export function Esquina({ ancla, sel, logo, golpe, onElegir, onActiva, onAtento }: Props) {
     const motor = useMateria();
-    const vivo = useRef<{ lienzo: HTMLCanvasElement; decir: (m: AlTrabajador) => void; lista: () => boolean; mostrar: () => void; ocultar: () => void; golpear: () => void } | null>(null);
+    const vivo = useRef<{ lienzo: HTMLCanvasElement; decir: (m: AlTrabajador) => void; lista: () => boolean; mostrar: () => void; ocultar: () => void; golpear: () => void; volver: () => void } | null>(null);
     const props = useRef({ sel, logo, onElegir, onActiva, onAtento });
     useEffect(() => { props.current = { sel, logo, onElegir, onActiva, onAtento }; });
 
     useEffect(() => {
         const a = ancla.current;
-        if (!motor || !a || !puede()) return;
-        let trabajador: Worker | null = null, lienzo: HTMLCanvasElement | null = null, pista: HTMLElement | null = null, nube: Nube | null = null;
-        let espera = 0, cursor = 0, saludo = 0, saludada = false, visible = false, terminado = false, aspectoActual = aspecto();
+        // En una ventana del modo escritorio sigue la materia de siempre.
+        if (!motor || !a || !puede() || document.documentElement.hasAttribute("data-ventana")) return;
+        let trabajador: ReturnType<typeof crearTrabajador> | null = null, lienzo: HTMLCanvasElement | null = null, pista: HTMLElement | null = null, salida: HTMLButtonElement | null = null, nube: Nube | null = null;
+        let espera = 0, cursor = 0, saludo = 0, cuenta = 0, saludada = false, visible = false, terminado = false, dentro = false, enfoque = -1;
+        // El farol cambia la hora de la esquina; desde ahí manda quien lo tocó, no el reloj de Santiago.
+        let horaPropia: boolean | null = null;
+        const aspecto = (): Aspecto => ({ noche: horaPropia ?? esDeNoche(new Date()), ...vestido() });
+        let aspectoActual = aspecto();
+        const tocadas = new Set<string>();
         const limpiezas: (() => void)[] = [];
 
         const anima = () => !sinMovimiento();
         /** Lo que se mueve solo se dibuja si se ve: héroe en pantalla, pestaña activa y la maqueta a la vista (ni en el vuelo ni tras un logo). */
         const animaAhora = () => anima() && visible && !document.hidden && lienzo?.dataset.estado === "lista";
-        const decir = (m: AlTrabajador, transferir: Transferable[] = []) => trabajador?.postMessage(m, transferir);
+        const decir = (m: AlTrabajador, transferir: Transferable[] = []) => trabajador?.decir(m, transferir);
         const avisarAnima = () => {
             if (!lienzo) return;
             lienzo.dataset.anima = anima() ? "1" : "0";
@@ -122,25 +111,43 @@ export function Esquina({ ancla, sel, logo, golpe, onElegir, onActiva, onAtento 
         };
         const ocultar = () => { clearTimeout(espera); estado("oculta"); motor.velar(false); };
 
-        // La figura de cada local, del tamaño del lienzo; se dibuja la primera vez que hace falta.
-        const figuras = new Map<string, Silueta>();
-        const figura = (k: number): Silueta => {
-            const m = medida(lienzo!), lado = Math.round(Math.min(m.ancho, m.alto) * 0.84), clave = `${k}-${lado}`;
-            let f = figuras.get(clave);
-            if (!f) { const { x, y, marca, n } = nubeDeFigura(ICONOS[k], lado, Math.max(2, Math.round(lado / 220))); f = { x, y, marca, n }; figuras.set(clave, f); }
-            return f;
+        /** Ya la descubrió: sobran el saludo y la invitación. */
+        const descubierta = () => { clearTimeout(saludo); saludada = true; if (!tocadas.size) pista?.setAttribute("data-vista", ""); };
+        /** Cuántas cosas lleva tocadas, un rato en el rincón. Con las once, la esquina se deshace en la marca y vuelve a armarse. */
+        const contar = (id: string) => {
+            const antes = tocadas.size; tocadas.add(cosa(id));
+            if (!lienzo || !pista || tocadas.size === antes) return;
+            lienzo.dataset.tocadas = String(tocadas.size);
+            const todas = tocadas.size === COSAS.length;
+            pista.innerHTML = todas ? '<b>Las 11.</b><br><a href="/3d" tabindex="-1">Mira cómo se hizo</a>' : `<b>${tocadas.size}</b> de ${COSAS.length}<span> cosas</span>`;
+            pista.removeAttribute("data-vista"); clearTimeout(cuenta);
+            if (!todas) { cuenta = window.setTimeout(() => pista?.setAttribute("data-vista", ""), CUENTA_MS); return; }
+            cuenta = window.setTimeout(() => {
+                if (!lienzo || !animaAhora()) return;
+                decir({ t: "enfoca", k: -1 });
+                const m = medida(lienzo), lado = Math.round(Math.min(m.ancho, m.alto) * 0.84), { x, y, marca: acento, n } = nubeDeFigura(marca, lado, Math.max(2, Math.round(lado / 220)));
+                cuenta = window.setTimeout(() => decir({ t: "estalla", destino: { x, y, marca: acento, n } }), 1000);
+            }, CUENTA_MS);
         };
-        /** La deshace en la figura del local k, desde el punto tocado o desde el propio local. Sin movimiento no hace nada. */
-        const estallar = (k: number, punto: [number, number] | null) => { if (animaAhora()) decir({ t: "estalla", k, punto, destino: figura(k) }); };
-        /** Ya la descubrió: sobran la pista y el saludo. */
-        const descubierta = () => { clearTimeout(saludo); saludada = true; pista?.setAttribute("data-vista", ""); };
+        const atender = () => props.current.onAtento(dentro || enfoque >= 0);
+        const volver = () => { if (enfoque >= 0) decir({ t: "enfoca", k: -1 }); };
+        /** La cámara entró a un local (k) o volvió a la esquina completa (−1). */
+        const alEnfocar = (k: number) => {
+            enfoque = k; if (!lienzo || !salida) return;
+            lienzo.dataset.enfoque = String(k); clearTimeout(cursor);
+            // El botón que se va no puede llevarse el foco del teclado.
+            if (k < 0 && document.activeElement === salida) document.getElementById(`elige-${props.current.sel}`)?.focus();
+            salida.hidden = k < 0;
+            if (k >= 0) { descubierta(); props.current.onElegir(k); }
+            atender();
+        };
 
         /** Algo salió mal (sin WebGL2, contexto perdido): vuelve la materia de siempre y no se reintenta en esta visita. */
         const caer = () => {
             if (terminado) return;
-            terminado = true; clearTimeout(espera);
-            trabajador?.terminate(); trabajador = null; lienzo?.remove(); lienzo = null; pista?.remove(); vivo.current = null;
-            clearTimeout(saludo); props.current.onAtento(false);
+            terminado = true; clearTimeout(espera); clearTimeout(saludo); clearTimeout(cuenta);
+            trabajador?.cerrar(); trabajador = null; lienzo?.remove(); lienzo = null; pista?.remove(); salida?.remove(); vivo.current = null;
+            props.current.onAtento(false);
             for (const f of limpiezas) f();
             motor.velar(false); props.current.onActiva(false);
         };
@@ -149,26 +156,25 @@ export function Esquina({ ancla, sel, logo, golpe, onElegir, onActiva, onAtento 
             if (terminado || trabajador) return;
             lienzo = document.createElement("canvas");
             lienzo.className = "esquina"; lienzo.setAttribute("aria-hidden", "true"); lienzo.dataset.sel = String(props.current.sel);
-            lienzo.dataset.fase = "solida"; lienzo.dataset.giro = "0";
+            lienzo.dataset.fase = "solida"; lienzo.dataset.giro = "0"; lienzo.dataset.enfoque = "-1"; lienzo.dataset.tocadas = "0";
             estado("cargando"); publicarAspecto(aspectoActual);
             pista = document.createElement("p");
             pista.className = "esquina-pista"; pista.setAttribute("aria-hidden", "true");
-            pista.innerHTML = `${PISTA}${anima() ? "Gírala<br>o tócala" : "Gírala"}`;
-            a.append(lienzo, pista);
+            pista.innerHTML = `${PISTA}Gírala y toca<br>sus cosas`;
+            salida = document.createElement("button");
+            salida.type = "button"; salida.className = "esquina-salida"; salida.textContent = "Ver toda la esquina"; salida.hidden = true;
+            salida.addEventListener("click", volver);
+            a.append(lienzo, pista, salida);
             escucharLienzo(lienzo);
-            let fuera: OffscreenCanvas;
-            try {
-                fuera = lienzo.transferControlToOffscreen();
-                trabajador = new Worker(new URL("./esquina.worker.ts", import.meta.url), { type: "module" });
-            } catch { caer(); return; }
-            trabajador.onerror = () => caer();
-            trabajador.onmessage = (ev: MessageEvent<DelTrabajador>) => {
-                const m = ev.data;
+            const alMensaje = (m: DelTrabajador) => {
                 if (m.t === "falla") { caer(); return; }
                 if (m.t === "sel") { if (lienzo) lienzo.dataset.sel = String(m.k); return; }
                 if (m.t === "fase") { if (lienzo) lienzo.dataset.fase = m.fase; return; }
-                if (m.t === "sobre") { alSobre(m.k); return; }
-                if (m.t === "tocado") { const k = m.k >= 0 ? m.k : props.current.sel; props.current.onElegir(k); estallar(k, [m.x, m.y]); return; }
+                if (m.t === "sobre") { alSobre(m.k, m.id); return; }
+                if (m.t === "accion") { if (m.k >= 0 && enfoque < 0) props.current.onElegir(m.k); contar(m.id); return; }
+                if (m.t === "enfoque") { alEnfocar(m.k); return; }
+                if (m.t === "hora") { horaPropia = m.noche; aspectoActual = { ...aspectoActual, noche: m.noche }; publicarAspecto(aspectoActual); return; }
+                if (m.t !== "lista" && m.t !== "medida") return;
                 const z = (a as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1;
                 nube = nubeDe(m.silueta, (lienzo!.offsetLeft + (lienzo!.offsetWidth - a.offsetWidth) / 2) * z, (lienzo!.offsetTop + (lienzo!.offsetHeight - a.offsetHeight) / 2) * z);
                 (window as unknown as { __esquina?: { zonas: Zona[] } }).__esquina = { zonas: m.zonas };
@@ -178,14 +184,16 @@ export function Esquina({ ancla, sel, logo, golpe, onElegir, onActiva, onAtento 
                 }
                 // Con otra medida solo cambia la nube guardada: la materia está velada y la usará en el próximo vuelo.
             };
+            try { trabajador = crearTrabajador(lienzo, alMensaje); } catch { caer(); return; }
+            const { fuera } = trabajador;
             const m = medida(lienzo);
-            vivo.current = { lienzo, decir, lista: () => nube !== null, mostrar, ocultar, golpear: () => { descubierta(); estallar(props.current.sel, null); } };
+            vivo.current = { lienzo, decir, lista: () => nube !== null, mostrar, ocultar, golpear: () => { if (aMano()) decir({ t: "enfoca", k: enfoque === props.current.sel ? -1 : props.current.sel }); }, volver };
             lienzo.dataset.anima = anima() ? "1" : "0";
             decir({ t: "iniciar", lienzo: fuera, ...m, ...aspectoActual, modesto: modesto(), sel: props.current.sel, anima: animaAhora() }, [fuera]);
         };
 
         // Arranca con el héroe a la vista; después la vista solo decide si lo que se mueve puede moverse.
-        const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) arrancar(); avisarAnima(); });
+        const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible) arrancar(); avisarAnima(); if (!visible) volver(); });
         io.observe(a); limpiezas.push(() => io.disconnect());
 
         // Se vuelve a medir si cambia el tamaño, el zoom de las pantallas grandes (cambia con la ventana, no con el ancla) o la
@@ -219,73 +227,51 @@ export function Esquina({ ancla, sel, logo, golpe, onElegir, onActiva, onAtento 
             menos.removeEventListener("change", avisarAnima);
         });
 
-        // Pasar el cursor por un local lo levanta y elige su pestaña. Qué local es lo dice el Worker, que sabe qué tapa a qué.
-        let dentro = false;
-        const alSobre = (k: number) => {
+        // Pasar el cursor por un local lo levanta y elige su pestaña. Qué hay debajo lo dice el Worker, que sabe qué tapa a qué.
+        const alSobre = (k: number, id: string | null) => {
             if (!lienzo) return;
-            lienzo.dataset.local = String(k);
+            lienzo.dataset.local = String(k); if (id) lienzo.dataset.cosa = cosa(id); else delete lienzo.dataset.cosa;
             clearTimeout(cursor);
-            if (k >= 0 && dentro && k !== props.current.sel) cursor = window.setTimeout(() => props.current.onElegir(k), PAUSA_CURSOR_MS);
+            if (k >= 0 && dentro && enfoque < 0 && k !== props.current.sel) cursor = window.setTimeout(() => props.current.onElegir(k), PAUSA_CURSOR_MS);
         };
-        const enLienzo = (e: PointerEvent): [number, number] => { const b = lienzo!.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
         const aMano = () => lienzo?.dataset.estado === "lista";
 
         // La maqueta se inclina hacia el cursor en todo el héroe, no solo encima de ella.
         const heroe = a.closest("section") ?? a;
+        let enGesto = () => false;
         const alMover = (e: PointerEvent) => {
-            if (e.pointerType === "touch" || gesto || !aMano()) return;
+            if (e.pointerType === "touch" || enGesto() || !aMano()) return;
             const b = lienzo!.getBoundingClientRect(), eje = (v: number) => Math.max(-1, Math.min(1, v));
             decir({ t: "cursor", punto: dentro ? [e.clientX - b.left, e.clientY - b.top] : null, nx: eje((e.clientX - b.left) / b.width * 2 - 1), ny: eje((e.clientY - b.top) / b.height * 2 - 1) });
         };
-        const alSalir = () => { if (!gesto) decir({ t: "cursor", punto: null, nx: 0, ny: 0 }); };
+        const alSalir = () => { if (!enGesto()) decir({ t: "cursor", punto: null, nx: 0, ny: 0 }); };
         heroe.addEventListener("pointermove", alMover as EventListener, { passive: true }); heroe.addEventListener("pointerleave", alSalir);
         limpiezas.push(() => { clearTimeout(cursor); heroe.removeEventListener("pointermove", alMover as EventListener); heroe.removeEventListener("pointerleave", alSalir); });
 
-        // Arrastrar la gira; soltar sin haber movido es un toque. El puntero queda capturado: se puede salir de la maqueta al girar.
-        let gesto: { id: number; x: number; y: number; gira: boolean } | null = null;
         const escucharLienzo = (c: HTMLCanvasElement) => {
-            c.addEventListener("pointerenter", (e) => { if (e.pointerType !== "touch") { dentro = true; props.current.onAtento(true); } });
-            c.addEventListener("pointerleave", () => { dentro = false; clearTimeout(cursor); if (!gesto) props.current.onAtento(false); });
-            c.addEventListener("pointerdown", (e) => {
-                if (gesto || e.button !== 0 || !e.isPrimary || !aMano()) return;
-                c.setPointerCapture(e.pointerId);
-                gesto = { id: e.pointerId, x: e.clientX, y: e.clientY, gira: false };
+            enGesto = escucharGestos(c, {
+                puede: aMano,
+                alEntrar(v) { dentro = v; if (!v) { clearTimeout(cursor); if (enGesto()) return; } atender(); },
+                alAgarrar() { clearTimeout(cursor); descubierta(); props.current.onAtento(true); decir({ t: "cursor", punto: null, nx: 0, ny: 0 }); },
+                alGirar: (dx, dy) => decir({ t: "gira", dx, dy }),
+                alSoltar: () => decir({ t: "suelta" }),
+                alTocar(x, y, dedo) { descubierta(); decir({ t: "toque", x, y, dedo }); },
+                alTerminar: atender,
             });
-            c.addEventListener("pointermove", (e) => {
-                if (gesto?.id !== e.pointerId) return;
-                const dx = e.clientX - gesto.x, dy = e.clientY - gesto.y;
-                if (!gesto.gira) {
-                    if (Math.hypot(dx, dy) < ARRASTRE_PX) return;
-                    // Con el dedo, hacia arriba o abajo es bajar la página: el navegador toma el gesto y la maqueta lo suelta.
-                    if (e.pointerType === "touch" && Math.abs(dy) > Math.abs(dx)) { gesto = null; c.releasePointerCapture(e.pointerId); return; }
-                    gesto.gira = true; c.dataset.agarrada = ""; clearTimeout(cursor);
-                    descubierta(); props.current.onAtento(true);
-                    decir({ t: "cursor", punto: null, nx: 0, ny: 0 });
-                }
-                gesto.x = e.clientX; gesto.y = e.clientY;
-                decir({ t: "gira", dx, dy });
-            });
-            const soltar = (e: PointerEvent) => {
-                if (gesto?.id !== e.pointerId) return;
-                const { gira } = gesto;
-                gesto = null;
-                if (gira) { delete c.dataset.agarrada; c.dataset.giro = String(Number(c.dataset.giro) + 1); decir({ t: "suelta" }); }
-                else if (e.type === "pointerup") { descubierta(); const [x, y] = enLienzo(e); decir({ t: "toque", x, y }); }
-                if (!dentro) props.current.onAtento(false);
-            };
-            c.addEventListener("pointerup", soltar); c.addEventListener("pointercancel", soltar); c.addEventListener("lostpointercapture", soltar);
         };
+        const alEscapar = (e: KeyboardEvent) => { if (e.key === "Escape" && enfoque >= 0 && !e.defaultPrevented) volver(); };
+        document.addEventListener("keydown", alEscapar); limpiezas.push(() => document.removeEventListener("keydown", alEscapar));
 
         return () => {
-            terminado = true; clearTimeout(espera); clearTimeout(saludo);
+            terminado = true; clearTimeout(espera); clearTimeout(saludo); clearTimeout(cuenta);
             for (const f of limpiezas) f();
-            trabajador?.terminate(); lienzo?.remove(); pista?.remove(); vivo.current = null;
+            trabajador?.cerrar(); lienzo?.remove(); pista?.remove(); salida?.remove(); vivo.current = null;
             delete (window as unknown as { __esquina?: unknown }).__esquina;
             motor.velar(false); props.current.onActiva(false);
         };
     }, [motor, ancla]);
 
-    // La pestaña elegida enciende su local; pulsarla, además, lo deshace en su figura.
+    // La pestaña elegida enciende su local; pulsarla, además, acerca la cámara a él.
     useEffect(() => { vivo.current?.decir({ t: "sel", k: sel }); }, [sel]);
     useEffect(() => { if (golpe) vivo.current?.golpear(); }, [golpe]);
 
@@ -293,13 +279,8 @@ export function Esquina({ ancla, sel, logo, golpe, onElegir, onActiva, onAtento 
     useEffect(() => {
         const v = vivo.current;
         if (!v || !v.lista()) return; // la maqueta aún no tiene su primer cuadro
-        if (logo >= 0) v.ocultar(); else if (v.lienzo.dataset.estado === "oculta") v.mostrar();
+        if (logo >= 0) { v.ocultar(); v.volver(); } else if (v.lienzo.dataset.estado === "oculta") v.mostrar();
     }, [logo]);
 
     return null;
-}
-
-function modesto(): boolean {
-    const nav = navigator as Navigator & { deviceMemory?: number };
-    return (nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory ?? 8) <= 4;
 }

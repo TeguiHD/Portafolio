@@ -34,6 +34,7 @@
 .sm-filas p, .sm-proyectos p { margin: 12px 0 14px; max-width: 72ch; color: var(--mut); font-size: 16px; line-height: 1.65; }
 
 #contacto.sm-contacto { padding-block: 120px 150px; }
+.sm-contacto > .ancho { text-align: center; }
 .sm-contacto p { max-width: 46ch; margin: 18px auto 0; color: var(--mut); font-size: 17px; }
 .sm-redes { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px 28px; margin-top: 30px; }
 

@@ -8,7 +8,7 @@ import "./esquina-pie.css";
 /** Ancho y alto de las imágenes (px CSS); el archivo va al doble para pantallas densas. Las genera scripts/esquina-pie.mjs. */
 export const PIE_ANCHO = 168, PIE_ALTO = 138;
 /** Sube al regenerar las imágenes: Cloudflare guarda lo estático 30 días por URL. */
-const VERSION = 1;
+const VERSION = 2;
 
 /** La imagen de la esquina que toca: de día o de noche en Santiago, con la temporada si hay una. */
 export function imagenPie(noche: boolean, temporada: string | null): string {

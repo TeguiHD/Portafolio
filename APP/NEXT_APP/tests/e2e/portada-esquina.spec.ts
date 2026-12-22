@@ -4,7 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
  * La esquina 3D del héroe y su versión del pie. Diseño: docs/superpowers/specs/2026-12-19-esquina-en-la-portada-design.md.
  * El lienzo `canvas.esquina` vive dentro de #ancla-marca y publica su estado en atributos:
  * data-estado (cargando | lista | oculta), data-sel, data-noche, data-temporada, data-anima, data-fase (solida |
- * estallando | figura | volviendo), data-giro (cuántas veces se la giró) y data-local (el local bajo el cursor).
+ * estallando | figura | volviendo), data-giro (cuántas veces se la giró), data-local y data-cosa (lo que hay bajo el cursor),
+ * data-enfoque (el local en que está la cámara, −1: ninguno) y data-tocadas (cuántas cosas distintas respondieron).
  */
 const PORTADA = "/";
 const esquina = (page: Page) => page.locator("#ancla-marca canvas.esquina");
@@ -13,6 +14,32 @@ const sinEsquina = () => { delete (HTMLCanvasElement.prototype as Partial<HTMLCa
 type ConMateria = Window & { __materia: { figuraDesdeNube(n: unknown): void; velar(v: boolean): void } };
 type ConEsquina = Window & { __esquina?: { zonas: { servicio: number; puntos: number[] }[] } };
 type Espia = Window & { __anima: boolean[]; __dpr: number[] };
+interface Cosa { id: string; x: number; y: number; visible: boolean; estado: string }
+type ConWorker = Window & { __trabajador: Worker; __ids: string[] };
+/** Guarda el Worker de la esquina para preguntarle dónde está cada cosa, y anota las que respondieron. */
+const guardarTrabajador = () => {
+    const w = window as unknown as ConWorker, enviar = Worker.prototype.postMessage as (this: Worker, ...a: unknown[]) => void;
+    w.__ids = [];
+    Worker.prototype.postMessage = function (this: Worker, ...a: unknown[]) {
+        if ((a[0] as { t?: string })?.t === "iniciar") {
+            w.__trabajador = this;
+            this.addEventListener("message", (e: MessageEvent<{ t: string; id?: string }>) => { if (e.data.t === "accion") w.__ids.push(e.data.id!); });
+        }
+        return enviar.apply(this, a);
+    } as typeof Worker.prototype.postMessage;
+};
+const cosas = (page: Page) => page.evaluate(() => new Promise<Cosa[]>((listo) => {
+    const t = (window as unknown as ConWorker).__trabajador;
+    const oir = (e: MessageEvent<{ t: string; lista: Cosa[] }>) => { if (e.data.t === "objetos") { t.removeEventListener("message", oir); listo(e.data.lista); } };
+    t.addEventListener("message", oir); t.postMessage({ t: "pide", que: "objetos" });
+}));
+const cosaDe = async (page: Page, id: string) => (await cosas(page)).find((c) => c.id === id)!;
+/** Toca una cosa donde se la ve. */
+async function tocar(page: Page, id: string) {
+    const caja = (await esquina(page).boundingBox())!, c = await cosaDe(page, id);
+    expect(c.visible, `${id} a la vista`).toBe(true);
+    await page.mouse.click(caja.x + c.x, caja.y + c.y);
+}
 /** Anota lo que la portada le pide al Worker: si puede animar y con qué densidad de píxeles dibuja. */
 const espiarTrabajador = () => {
     const w = window as unknown as Espia;
@@ -251,49 +278,108 @@ async function centroDe(page: Page, servicio: number): Promise<[number, number]>
 const lista = (page: Page) => expect(esquina(page)).toHaveAttribute("data-estado", "lista", { timeout: 25_000 });
 
 test.describe("la esquina se toca", () => {
-    test("un clic la deshace en partículas, forma la figura del local y se vuelve a armar", async ({ page }) => {
+    test("cada cosa responde a su manera, y la maqueta no se deshace por tocarla", async ({ page }) => {
+        await page.addInitScript(guardarTrabajador);
         await page.setViewportSize({ width: 1440, height: 900 });
-        await page.goto(PORTADA);
+        await page.goto(`${PORTADA}?temporada=ninguna`);
         await lista(page);
-        await expect(esquina(page)).toHaveAttribute("data-fase", "solida");
-        await page.mouse.click(...(await centroDe(page, 2)));
+        const antes = (await cosaDe(page, "cortina")).estado;
+        await tocar(page, "cortina");
+        await expect.poll(() => page.evaluate(() => (window as unknown as ConWorker).__ids)).toEqual(["cortina"]);
         await expect(page.locator("#elige-2")).toHaveAttribute("aria-selected", "true");
-        await expect(esquina(page)).toHaveAttribute("data-fase", "estallando");
-        await expect(esquina(page)).toHaveAttribute("data-fase", "figura", { timeout: 10_000 });
-        await expect(esquina(page)).toHaveAttribute("data-fase", "solida", { timeout: 15_000 });
+        await expect(esquina(page)).toHaveAttribute("data-tocadas", "1");
+        await expect(esquina(page)).toHaveAttribute("data-fase", "solida");
+        await expect(esquina(page)).toHaveAttribute("data-enfoque", "-1");
+        await expect.poll(async () => (await cosaDe(page, "cortina")).estado).not.toMatch(new RegExp(`^(activo|${antes})$`));
+        // La misma cosa otra vez responde, pero no cuenta dos veces.
+        await tocar(page, "cortina");
+        await expect.poll(() => page.evaluate(() => (window as unknown as ConWorker).__ids.length)).toBe(2);
+        await expect(esquina(page)).toHaveAttribute("data-tocadas", "1");
     });
 
-    test("otro clic con la figura formada adelanta la vuelta", async ({ page }) => {
+    test("el farol cambia la hora de la esquina, y el reloj ya no la devuelve", async ({ page }) => {
+        await page.addInitScript(guardarTrabajador);
+        await page.clock.install({ time: new Date("2026-12-20T11:00:00-03:00") });
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(PORTADA);
         await lista(page);
-        const [x, y] = await centroDe(page, 0);
-        // La vuelta dura poco: se anota cada fase al cambiar, en vez de mirar de vez en cuando.
-        await esquina(page).evaluate((c: HTMLElement) => {
-            const w = window as unknown as { fases: string[] };
-            w.fases = [];
-            new MutationObserver(() => { if (w.fases.at(-1) !== c.dataset.fase) w.fases.push(c.dataset.fase!); }).observe(c, { attributes: true, attributeFilter: ["data-fase"] });
-        });
-        await page.mouse.click(x, y);
-        await expect(esquina(page)).toHaveAttribute("data-fase", "estallando");
-        await page.mouse.click(x, y);
-        await expect(esquina(page)).toHaveAttribute("data-fase", "solida", { timeout: 10_000 });
-        // Sin pasar por la figura: el segundo clic la devolvió antes.
-        expect(await page.evaluate(() => (window as unknown as { fases: string[] }).fases)).toEqual(["estallando", "volviendo", "solida"]);
+        await expect(esquina(page)).not.toHaveAttribute("data-noche", /.*/);
+        await tocar(page, "farol");
+        await expect(esquina(page)).toHaveAttribute("data-noche", "", { timeout: 10_000 });
+        await page.clock.runFor(61_000);
+        await expect(esquina(page)).toHaveAttribute("data-noche", "");
     });
 
-    test("con el teclado: Enter sobre la pestaña elegida hace lo mismo", async ({ page }) => {
+    test("una pestaña acerca la cámara a su local, y se sale con el botón, con Escape o con la misma pestaña", async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(PORTADA);
+        await lista(page);
+        const salida = page.getByRole("button", { name: "Ver toda la esquina" });
+        await expect(salida).toBeHidden();
+        for (const salir of [() => salida.click(), () => page.keyboard.press("Escape"), () => page.locator("#elige-1").click()]) {
+            await page.locator("#elige-1").click();
+            await expect(esquina(page)).toHaveAttribute("data-enfoque", "1");
+            await expect(salida).toBeVisible();
+            await expect(page.locator("#elige-1")).toHaveAttribute("aria-selected", "true");
+            await salir();
+            await expect(esquina(page)).toHaveAttribute("data-enfoque", "-1");
+            await expect(salida).toBeHidden();
+        }
+    });
+
+    test("con la cámara dentro de un local, el héroe no cambia de pestaña solo", async ({ page }) => {
+        await page.clock.install();
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(PORTADA);
+        await lista(page);
+        await page.locator("#elige-2").click();
+        await expect(esquina(page)).toHaveAttribute("data-enfoque", "2");
+        await page.mouse.move(2, 2);
+        await page.clock.runFor(30_000);
+        await expect(page.locator("#elige-2")).toHaveAttribute("aria-selected", "true");
+        await expect(esquina(page)).toHaveAttribute("data-enfoque", "2");
+    });
+
+    test("con el teclado: Enter entra al local, el foco va a la salida y vuelve a la pestaña", async ({ page }) => {
         await page.goto(PORTADA);
         await lista(page);
         await page.locator("#elige-1").focus();
         await page.keyboard.press("Enter");
-        await expect(esquina(page)).toHaveAttribute("data-sel", "1");
-        await expect(esquina(page)).toHaveAttribute("data-fase", /estallando|figura/);
-        await expect(esquina(page)).toHaveAttribute("data-fase", "solida", { timeout: 15_000 });
+        await expect(esquina(page)).toHaveAttribute("data-enfoque", "1");
+        const salida = page.getByRole("button", { name: "Ver toda la esquina" });
+        await salida.focus();
+        await page.keyboard.press("Enter");
+        await expect(esquina(page)).toHaveAttribute("data-enfoque", "-1");
+        await expect(page.locator("#elige-1")).toBeFocused();
         // Las flechas solo cambian de pestaña.
         await page.keyboard.press("ArrowRight");
         await expect(esquina(page)).toHaveAttribute("data-sel", "2");
-        await expect(esquina(page)).toHaveAttribute("data-fase", "solida");
+        await expect(esquina(page)).toHaveAttribute("data-enfoque", "-1");
+    });
+
+    test("al bajar la página, la cámara vuelve sola a la esquina completa", async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(PORTADA);
+        await lista(page);
+        await page.locator("#elige-0").click();
+        await expect(esquina(page)).toHaveAttribute("data-enfoque", "0");
+        await page.evaluate(() => scrollTo({ top: innerHeight * 2, behavior: "instant" }));
+        await expect(esquina(page)).toHaveAttribute("data-enfoque", "-1");
+    });
+
+    test("quien toca las once cosas ve a la esquina deshacerse en la marca y volver a armarse", async ({ page }) => {
+        test.slow();
+        await page.addInitScript(guardarTrabajador);
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(`${PORTADA}?temporada=ninguna`);
+        await lista(page);
+        const ids = (await cosas(page)).map((c) => c.id).filter((id) => !id.startsWith("ventana:"));
+        expect(ids).toHaveLength(11);
+        for (const id of ids) await page.evaluate((i) => (window as unknown as ConWorker).__trabajador.postMessage({ t: "acciona", id: i }), id);
+        await expect(esquina(page)).toHaveAttribute("data-tocadas", "11");
+        await expect(page.locator(".esquina-pista a")).toHaveAttribute("href", "/3d");
+        await expect(esquina(page)).toHaveAttribute("data-fase", /estallando|figura/, { timeout: 15_000 });
+        await expect(esquina(page)).toHaveAttribute("data-fase", "solida", { timeout: 20_000 });
     });
 
     test("se gira arrastrando, y arrastrar no cuenta como clic", async ({ page }) => {
@@ -348,28 +434,43 @@ test.describe("la esquina se toca", () => {
     });
 
     test("cuenta que se puede tocar, y deja de decirlo cuando se toca", async ({ page }) => {
+        await page.addInitScript(guardarTrabajador);
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(PORTADA);
         await lista(page);
         const pista = page.locator("#ancla-marca .esquina-pista");
-        await expect(pista).toHaveText(/Gírala|tócala/i);
+        await expect(pista).toHaveText(/Gírala y toca/i);
         await expect(pista).toHaveCSS("opacity", "1");
-        await page.mouse.click(...(await centroDe(page, 1)));
+        // Al girarla se va; al tocar algo dice cuántas cosas van, y se va también.
+        const [x, y] = await centroDe(page, 1);
+        await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 80, y, { steps: 5 }); await page.mouse.up();
         await expect(pista).toHaveCSS("opacity", "0");
+        await tocar(page, "toldo");
+        await expect(pista).toHaveText("1 de 11 cosas");
+        await expect(pista).toHaveCSS("opacity", "1");
+        await expect(pista).toHaveCSS("opacity", "0", { timeout: 8_000 });
     });
 
-    test("con menos movimiento, el clic solo elige y el arrastre la gira sin inercia", async ({ browser }) => {
+    test("con menos movimiento, todo responde sin animarse y el arrastre la gira sin inercia", async ({ browser }) => {
         const ctx = await browser.newContext({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
         const page = await ctx.newPage();
-        await page.goto(PORTADA);
+        await page.addInitScript(guardarTrabajador);
+        await page.goto(`${PORTADA}?temporada=ninguna`);
         await lista(page);
+        const antes = (await cosaDe(page, "toldo")).estado;
+        await tocar(page, "toldo");
+        await expect(page.locator("#elige-0")).toHaveAttribute("aria-selected", "true");
+        // Al tiro en su posición final: nunca pasa por «activo».
+        expect((await cosaDe(page, "toldo")).estado).not.toBe(antes);
+        expect((await cosaDe(page, "toldo")).estado).not.toBe("activo");
+        await page.locator("#elige-2").click();
+        await expect(esquina(page)).toHaveAttribute("data-enfoque", "2");
+        await page.keyboard.press("Escape");
+        await expect(esquina(page)).toHaveAttribute("data-enfoque", "-1");
         const [x, y] = await centroDe(page, 2);
-        await page.mouse.click(x, y);
-        await expect(page.locator("#elige-2")).toHaveAttribute("aria-selected", "true");
-        await expect(esquina(page)).toHaveAttribute("data-sel", "2");
-        await expect(esquina(page)).toHaveAttribute("data-fase", "solida");
-        await page.mouse.down(); await page.mouse.move(x + 120, y, { steps: 5 }); await page.mouse.up();
+        await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 120, y, { steps: 5 }); await page.mouse.up();
         await expect(esquina(page)).toHaveAttribute("data-giro", "1");
+        await expect(esquina(page)).toHaveAttribute("data-fase", "solida");
         await ctx.close();
     });
 });
