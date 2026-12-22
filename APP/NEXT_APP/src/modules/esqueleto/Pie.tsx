@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useMateria } from "@/modules/materia/Materia";
 import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import { ApagarAdornos } from "@/modules/temporadas/ApagarAdornos";
 import { EsquinaPie } from "@/modules/esquina/EsquinaPie";
@@ -34,7 +33,6 @@ function santiago(ahora: Date) {
  * a medianoche pasa sola al año nuevo. Con `null` (páginas que se pintan en el navegador) el año aparece al montar.
  */
 export function Pie({ anioServidor }: { anioServidor: number | null }) {
-    const motor = useMateria();
     const [anio, setAnio] = useState(anioServidor);
     const [reloj, setReloj] = useState<ReturnType<typeof santiago> | null>(null); // se llena en el navegador: la hora del servidor no sirve
     useEffect(() => {
@@ -45,8 +43,14 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
 
     return (
         <footer className="suelo">
-            {/* El suelo en perspectiva: la cuadrícula avanza con translate (la mueve la GPU, sin repintar cada cuadro). */}
-            <div className="suelo-plano" aria-hidden="true"><i /></div>
+            <div className="sl-calle" aria-hidden="true">
+                <svg className="sl-micro" viewBox="0 0 132 58">
+                    <path d="M8 8h108q8 0 10 9l4 21v9H4V14q0-6 4-6Z" fill="#f4b52e" /><path d="M4 34h126v6H4Z" fill="#f3efe4" /><path d="M4 47h126v3H4Z" fill="#233252" />
+                    <path d="M12 14h17v15H12zM33 14h17v15H33zM54 14h17v15H54zM75 14h17v15H75zM98 14h16q4 0 5 5l2 10H98z" fill="#a9d6e6" />
+                    <path d="M24 3h64v7H24z" fill="#17233f" /><path d="M29 5.5h34v2H29z" fill="#ffc65c" /><path d="M126 38h4v5h-4z" fill="#fff3c9" />
+                    <circle cx="29" cy="49" r="8.5" fill="#17233f" /><circle cx="29" cy="49" r="3.6" fill="#adb9d0" /><circle cx="104" cy="49" r="8.5" fill="#17233f" /><circle cx="104" cy="49" r="3.6" fill="#adb9d0" />
+                </svg>
+            </div>
             <EsquinaPie />
             <div className="ancho suelo-in">
                 {/* Solo en celular: la marca encabeza el pie (en ancho la firma de arriba ya cumple ese papel). */}
@@ -65,7 +69,7 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
                 </nav>
                 <a className="sl-subir" href="#contenido" aria-label="Volver al inicio"
                     onClick={(e) => {
-                        e.preventDefault(); motor?.sacudir(14); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+                        e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
                         // El foco sube con la página: con el teclado, el siguiente Tab seguía desde el pie.
                         document.getElementById("contenido")?.focus({ preventScroll: true });
                     }}>

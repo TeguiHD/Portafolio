@@ -20,7 +20,7 @@ export function medida(e: HTMLElement) {
     const z = (e as HTMLElement & { currentCSSZoom?: number }).currentCSSZoom ?? 1;
     const ancho = Math.max(1, Math.round(e.offsetWidth * z)), alto = Math.max(1, Math.round(e.offsetHeight * z)), movil = innerWidth < 820;
     const dpr = Math.min(devicePixelRatio || 1, movil ? 1.25 : 1.5, Math.sqrt(4.2e6 / (ancho * alto)));
-    return { ancho, alto, dpr, paso: movil ? 6 : 5 };
+    return { ancho, alto, dpr };
 }
 
 export function vestido(): { tema: Tema; temporada: Temporada | null } {

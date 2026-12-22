@@ -1,45 +1,37 @@
-/* Barra de «Materia viva». Copiada de la maqueta aprobada (fuentes/navbar.html). */
-/* ================= Navegación (prefijo nb-): una cápsula que respira con la página ================= */
-/* Centrada con márgenes, no con translate: el anclaje CSS ubica los paneles con la caja sin transformar, y con
-   translate: -50% quedaban corridos medio ancho de barra a la derecha (24-11-2026). */
-.nb { position: fixed; z-index: 30; top: 16px; left: 0; right: 0; margin-inline: auto; width: min(1180px, calc(100vw / var(--z, 1)) - 32px); display: flex; align-items: center; gap: 6px;
-  padding: 8px 8px 8px 22px; border-radius: 999px; border: 1px solid transparent; isolation: isolate; interpolate-size: allow-keywords;
-  transition: width .7s var(--curva), padding .7s var(--curva), translate .55s var(--curva), background .5s, border-color .5s, box-shadow .5s; }
+/* La barra del sitio (prefijo nb-). Va de lado a lado, como el letrero de un negocio: transparente arriba de la página, con
+   fondo propio al bajar. Sin vidrio ni cápsula: un fondo entero cuesta menos y se lee mejor. */
+.nb { position: fixed; z-index: 30; inset: 0 0 auto; display: flex; align-items: center; gap: 6px;
+  padding: 14px max(24px, (100% - 1280px) / 2); border-bottom: 1px solid transparent; isolation: isolate;
+  transition: padding .3s var(--curva), translate .45s var(--curva), background-color .25s, border-color .25s; }
 /* Ninguna pieza se encoge: con 680 px fijos, «Hablemos» quedaba en 32 px y el tema encima (24-11-2026). Sin cortes de
    línea solo en las piezas de la fila: puesto en .nb > * se heredaba a los paneles y la frase del Índice se salía. */
 .nb > * { flex-shrink: 0; }
 .nb-marca, .nb-ir .nb-item, .nb-hablar, .nb-menu { white-space: nowrap; }
-/* Al bajar se recoge en una cápsula de vidrio del ancho de su contenido (la animación hacia max-content necesita
-   interpolate-size; donde no existe, cambia de golpe); si sigues bajando se esconde, y vuelve apenas subes */
-.nb.nb-baja { width: max-content; max-width: calc(calc(100vw / var(--z, 1)) - 32px); padding-left: 20px; background: color-mix(in srgb, var(--fondo-2) 70%, transparent); border-color: var(--linea-2);
-  backdrop-filter: blur(20px) saturate(1.5); box-shadow: 0 1px 0 #ffffff1f inset, 0 22px 60px -26px #000c; }
-.nb.nb-oculta { translate: 0 -140%; }
-/* Avance de lectura: un hilo de luz que recorre el borde inferior de la cápsula */
-.nb::after { content: ""; position: absolute; left: 26px; right: 26px; bottom: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--acento)); transform-origin: left;
-  transform: scaleX(var(--avance, 0)); opacity: 0; transition: opacity .4s; }
+/* Al bajar toma fondo; si sigues bajando se esconde, y vuelve apenas subes. */
+.nb.nb-baja { padding-block: 8px; background: var(--fondo); border-bottom-color: var(--linea-2); }
+.nb.nb-oculta { translate: 0 -110%; }
+/* Avance de lectura, sobre el borde de abajo. Lo mueve el desplazamiento mismo; donde eso no existe, lo mueve --avance. */
+.nb::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--boton); transform-origin: left; transform: scaleX(var(--avance, 0)); opacity: 0; transition: opacity .25s; }
 .nb.nb-baja::after { opacity: 1; }
+@supports (animation-timeline: scroll()) { .nb::after { animation: nb-avance linear both; animation-timeline: scroll(root); } }
+@keyframes nb-avance { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-.nb-marca { font: 700 19px/1 var(--mono); letter-spacing: -.03em; color: var(--txt); margin-right: auto; padding: 8px 0; display: inline-flex; white-space: nowrap; }
-.nb-marca i { color: var(--acento); font-style: normal; display: inline-block; transition: scale .4s var(--curva); }
-.nb-marca:hover i { scale: 1.9; }
-.nb-marca span { display: inline-block; max-width: 2.2ch; overflow: hidden; transition: max-width .6s var(--curva), opacity .4s; }
-.nb.nb-baja .nb-marca span { max-width: 0; opacity: 0; }
+.nb-marca { display: inline-flex; margin-right: auto; padding: 8px 0; color: var(--txt); font: 800 21px/1 var(--letra), sans-serif; font-stretch: 112%; letter-spacing: -.02em; transition: font-stretch .35s var(--curva); }
+.nb-marca:hover { font-stretch: 125%; }
+.nb-marca i { color: var(--acento); font-style: normal; display: inline-block; }
 
-.nb-ir { position: relative; display: flex; align-items: center; margin-right: 6px; }
-.nb-ir .nb-item { position: relative; z-index: 1; padding: 10px 16px; border-radius: 999px; color: var(--mut); font-size: 15.5px; transition: color .3s; }
-.nb-ir .nb-item:hover, .nb-ir .nb-item[aria-current], .nb-abre[aria-expanded="true"] { color: var(--txt); }
-/* Entre 861 y 960 px la barra abierta no alcanza para el relleno de siempre: «Hablemos» asomaba fuera de la cápsula. */
-@media (min-width: 861px) and (max-width: 960px) { .nb-ir .nb-item { padding-inline: 12px; } }
+.nb-ir { position: relative; display: flex; align-items: center; margin-right: 10px; }
+.nb-ir .nb-item { position: relative; z-index: 1; padding: 10px 14px; color: var(--txt); font-size: 16px; font-weight: 550; }
+/* Entre 861 y 960 px la barra abierta no alcanza para el relleno de siempre: «Hablemos» asomaba fuera de la pantalla. */
+@media (min-width: 861px) and (max-width: 960px) { .nb-ir .nb-item { padding-inline: 10px; } }
 .nb-abre { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; font: inherit; cursor: pointer; }
 .nb-abre svg { transition: rotate .25s var(--curva); }
 .nb-abre[aria-expanded="true"] svg { rotate: 180deg; }
 .nb-abre:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .nb-grupo { display: contents; }
-/* La pastilla viaja entre los enlaces: sigue al cursor y descansa en la sección actual */
-.nb-luz { position: absolute; z-index: 0; left: 0; top: 50%; height: 36px; width: var(--w, 0px); border-radius: 999px; translate: var(--x, 0px) -50%; opacity: var(--o, 0);
-  background: color-mix(in srgb, var(--txt) 9%, transparent); box-shadow: 0 1px 0 #ffffff1a inset;
-  transition: translate .5s var(--curva), width .5s var(--curva), opacity .3s; pointer-events: none; }
-.nb-luz::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 14px; height: 2px; margin-left: -7px; border-radius: 2px; background: var(--acento); opacity: var(--p, 0); transition: opacity .3s; }
+/* La raya viaja entre los destinos: sigue al cursor y descansa en la sección actual. */
+.nb-luz { position: absolute; z-index: 0; left: 14px; bottom: 4px; height: 3px; width: calc(var(--w, 28px) - 28px); translate: var(--x, 0px) 0; opacity: var(--o, 0);
+  background: var(--boton); transition: translate .35s var(--curva), width .35s var(--curva), opacity .2s; pointer-events: none; }
 
 .nb-escritorio { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--mut); transition: color .25s, background .25s; }
 .nb-escritorio:hover, .nb-escritorio:focus-visible { color: var(--txt); background: var(--linea); }
@@ -51,17 +43,7 @@
 .nb-sol { rotate: -90deg; scale: .3; opacity: 0; }
 :root[data-tema="claro"] .nb-luna { rotate: 90deg; scale: .3; opacity: 0; }
 :root[data-tema="claro"] .nb-sol { rotate: 0deg; scale: 1; opacity: 1; }
-/* El botón se deja atraer por el cursor */
-.viva .nb .nb-hablar, .viva .nb .nb-hablar:hover { translate: var(--ix, 0px) var(--iy, 0px); transition: translate .35s var(--curva), box-shadow .25s; }
 .nb a:focus-visible, .nb button:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
-
-/* Entrada: la cápsula baja y sus piezas llegan una tras otra */
-@media (prefers-reduced-motion: no-preference) {
-  .nb { animation: nb-cae .9s var(--curva) both; }
-  .nb > * { animation: nb-llega .7s var(--curva) both; animation-delay: calc(.25s + var(--n, 0) * 70ms); }
-}
-@keyframes nb-cae { from { translate: 0 -130%; } }
-@keyframes nb-llega { from { opacity: 0; transform: translateY(-10px); } }
 
 /* El botón «Menú» y lo que solo va en el menú del celular no existen en ancho; la lista es parte de la fila. */
 /* (.viva .nb … para ganarle a «.viva .boton», que también da display a la llamada del menú) */
@@ -71,32 +53,25 @@
 @media (max-width: 860px) {
   /* Celular y tablet vertical: una barra completa y sobria arriba (marca, tema, «Menú»). Se esconde al bajar y vuelve al subir.
      Sin cápsula flotante abajo: tapaba contenido. Los enlaces van en un popover nativo bajo la barra. */
-  .nb, .nb.nb-baja { left: 0; right: 0; top: 0; width: auto; translate: none; animation: none; border-radius: 0; padding: 10px 12px 10px 18px;
-    border: 0; border-bottom: 1px solid transparent; gap: 4px; padding-top: calc(10px + env(safe-area-inset-top)); }
-  .nb.nb-baja { background: color-mix(in srgb, var(--fondo) 90%, transparent); border-bottom-color: var(--linea); backdrop-filter: blur(16px) saturate(1.4); box-shadow: none; }
-  .nb.nb-oculta { translate: 0 -110%; }
-  .nb::after { left: 0; right: 0; border-radius: 0; }
-  .nb.nb-baja .nb-marca span { max-width: 2.2ch; opacity: 1; }
-  .nb-marca { font-size: 18px; }
+  .nb, .nb.nb-baja { padding: calc(10px + env(safe-area-inset-top)) 12px 10px 18px; gap: 4px; }
+  .nb-marca { font-size: 19px; }
   .viva .nb .nb-hablar, .nb-luz { display: none; }
   .nb-ir { order: 3; margin: 0; }
   .nb-tema { order: 2; }
-  .nb-menu { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 12px; border-radius: 999px; border: 1px solid var(--linea-2);
-    color: var(--txt); font: 600 15px var(--font-inter, Inter), sans-serif; background: color-mix(in srgb, var(--sup) 60%, transparent); cursor: pointer; }
+  .nb-menu { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 12px; border-radius: 10px; border: 1.5px solid var(--linea-2);
+    color: var(--txt); font: 600 15px var(--letra), sans-serif; background: none; cursor: pointer; }
   .nb-menu svg path { transition: translate .3s var(--curva), rotate .3s var(--curva); transform-origin: 12px 12px; }
-  @media (max-width: 339px) { .nb .nb-marca span, .nb.nb-baja .nb-marca span { max-width: 0; opacity: 0; } }
+  @media (max-width: 339px) { .nb .nb-marca :is(i, span) { display: none; } }
   @media (max-width: 299px) { .nb-menu { padding: 0 11px; } .nb-menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
   .nb-menu[aria-expanded="true"] .nb-menu-a { translate: 0 4px; rotate: 45deg; }
   .nb-menu[aria-expanded="true"] .nb-menu-b { translate: 0 -4px; rotate: -45deg; }
   /* Antes de hidratar (sin el atributo popover todavía) la lista no se ve; sin JavaScript va en fila bajo la barra (abajo). */
   .nb-lista { display: none; }
   .nb-lista[popover], .nb-lista[data-abierta] { position: fixed; inset: auto; top: calc(70px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; margin: 0;
-    max-height: calc(calc(100dvh / var(--z, 1)) - 90px); overflow: auto; overscroll-behavior: contain; padding: 8px 8px 12px; border-radius: 22px; border: 1px solid var(--linea-2); color: var(--txt);
-    background: var(--sup); box-shadow: 0 30px 80px -30px rgb(0 0 0 / .7); }
+    max-height: calc(calc(100dvh / var(--z, 1)) - 90px); overflow: auto; overscroll-behavior: contain; padding: 8px 8px 12px; border-radius: 16px; border: 1.5px solid var(--linea-2); color: var(--txt); background: var(--sup); }
   .nb-lista:is(:popover-open, [data-abierta]) { display: grid; }
   .nb-lista[popover]::backdrop { background: rgb(4 6 10 / .45); }
   :root[data-tema="claro"] .nb-lista[popover]::backdrop { background: rgb(13 30 44 / .25); }
-  :root[data-tema="claro"] .nb-lista:is([popover], [data-abierta]) { box-shadow: 0 30px 70px -30px rgb(13 40 60 / .45); }
   /* Con .nb-ir delante: le gana a la regla de escritorio (.nb-ir .nb-item), que achicaba y apagaba los enlaces. */
   .nb-ir .nb-lista > a, .nb-ir .nb-grupo > .nb-abre { display: flex; align-items: center; justify-content: space-between; padding: 15px 14px; border-radius: 14px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; color: var(--txt); }
   .nb-lista > a:not(.boton)::after { content: "→"; color: var(--mut); font-weight: 400; }
@@ -107,7 +82,7 @@
   .nb-sub[hidden] { display: none; }
   .viva .nb .nb-lista .nb-solo-menu { display: flex; }
   .nb-lista .nb-instalar { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 15px 14px; border: 0; border-top: 1px solid var(--linea);
-    background: none; color: var(--acento); font: 600 18px var(--font-inter, Inter), sans-serif; text-align: left; cursor: pointer; }
+    background: none; color: var(--acento); font: 600 18px var(--letra), sans-serif; text-align: left; cursor: pointer; }
   .nb-lista .nb-instalar::after { content: "↓"; color: var(--mut); font-weight: 400; }
   .nb-lista .ayuda-instalar { margin: 0; padding: 0 14px 12px; font-size: 14.5px; color: var(--mut); }
   .nb-ir .nb-lista .nb-menu-hablar { justify-content: center; margin-top: 10px; padding: 16px 20px; font-size: 16.5px; border-radius: 16px; }
@@ -140,14 +115,12 @@
      pantalla) aunque el ancla estuviera bien; y un panel abierto no tiene por qué moverse si la página se desplaza. */
   .nb-sub[popover] { position: fixed; position-area: block-end span-inline-start; position-try-fallbacks: flip-inline, --nb-centro;
     inset: auto; height: auto; margin: 12px 0 0; overflow: visible;
-    width: min(640px, calc(calc(100dvw / var(--z, 1)) - 32px)); padding: 0; border: 1px solid var(--linea-2); border-radius: 22px; color: var(--txt);
-    background: color-mix(in srgb, var(--fondo) 94%, transparent); backdrop-filter: blur(18px) saturate(1.3); box-shadow: 0 30px 80px -30px rgb(0 0 0 / .7); }
+    width: min(640px, calc(calc(100dvw / var(--z, 1)) - 32px)); padding: 0; border: 1.5px solid var(--linea-2); border-radius: 14px; color: var(--txt); background: var(--sup); }
   @supports not (position-area: block-end) { .nb-sub[popover] { position: fixed; margin: 0; } }
   /* Puente sobre el hueco: pasar del botón al panel no cuenta como salir. */
   .nb-sub[popover]::before { content: ""; position: absolute; inset-inline: 0; inset-block-end: 100%; block-size: 14px; }
   .nb-sub:not(:popover-open) { display: none; }
   .nb-sub:popover-open { display: block; }
-  :root[data-tema="claro"] .nb-sub[popover] { box-shadow: 0 30px 70px -30px rgb(13 40 60 / .4); }
   @media (prefers-reduced-motion: no-preference) {
     .nb-sub[popover] { transition: opacity .2s var(--curva), translate .25s var(--curva), overlay .25s, display .25s; transition-behavior: allow-discrete; }
     @starting-style { .nb-sub[popover]:popover-open { opacity: 0; translate: 0 -6px; } }

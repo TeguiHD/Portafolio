@@ -7,8 +7,12 @@ import { CODIGO_PAUSA } from "@/lib/movimiento";
  * temporada (src/modules/temporadas/calendario.ts).
  * Va en el <head>. El script es en línea y lleva el nonce de la petición (la CSP no admite otro).
  * Solo acepta los dos valores conocidos: cualquier otra cosa guardada se ignora.
+ *
+ * Sin nada guardado, manda el equipo del visitante si está en oscuro; si no, la hora de Santiago: de día el sitio amanece
+ * claro y al ponerse el sol se oscurece. La cuenta del sol va resumida (error de hasta un cuarto de hora; la exacta está en
+ * src/lib/sol.ts): mediodía solar a las 16:43 UTC y medio día de 5,0 a 7,2 horas según la fecha.
  */
-const CODIGO = `try{var t=localStorage.getItem("tema");if(t==="claro"||t==="oscuro")document.documentElement.dataset.tema=t}catch(e){}`
+const CODIGO = `(function(r){var t;try{t=localStorage.getItem("tema")}catch(e){}if(t!=="claro"&&t!=="oscuro"){var d=new Date(),h=d.getUTCHours()+d.getUTCMinutes()/60,n=(d.getTime()-Date.UTC(d.getUTCFullYear(),0,1))/864e5;t=matchMedia("(prefers-color-scheme: dark)").matches||Math.abs(h-16.71)>6.08+1.08*Math.cos((n+10)*.0172)?"oscuro":"claro"}r.dataset.tema=t})(document.documentElement);`
     // Dentro de una ventana del modo escritorio (iframe del mismo origen): la página va sin barra ni pie (esqueleto.css) y
     // se presenta al escritorio antes de pintar, para que sus clics suenen y sus enlaces abran ventanas. Un iframe de otro
     // sitio (/insertar) no llega aquí: leer parent.location lanza un error que se ignora.
