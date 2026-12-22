@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ipCliente } from "@/lib/ip-cliente";
 import { ipParaUso } from "@/lib/ip-uso";
-import { generateRegexWithAI, generateExamplesForRegex, generateCodeForRegex } from "@/services/gemini";
+import { generateRegexWithAI, generateExamplesForRegex, generateCodeForRegex } from "@/services/regex-ia";
 import { prisma } from "@/lib/prisma";
 import { createHash, randomBytes } from "crypto";
 import { checkRateLimitAtomic } from "@/lib/rate-limit";

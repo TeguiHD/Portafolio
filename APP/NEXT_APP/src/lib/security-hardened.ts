@@ -318,7 +318,6 @@ const BLOCKED_PREFIXES = [
 ]
 
 const ALLOWED_EXTERNAL_HOSTS = [
-    'api.openrouter.ai',
     'api.frankfurter.app',
     'fonts.googleapis.com',
     'fonts.gstatic.com',

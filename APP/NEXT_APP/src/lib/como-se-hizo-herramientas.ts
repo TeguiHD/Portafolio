@@ -200,13 +200,13 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
     },
     "regex": {
         para: "Probar una expresión regular de JavaScript sobre un texto real: ver cada coincidencia con sus grupos, entender el patrón parte por parte y revisar un reemplazo antes de usarlo.",
-        reviso: "La especificación ECMAScript de expresiones regulares, porque el motor es el de JavaScript, y la de workers de WHATWG, que permite detener una ejecución colgada. Para las funciones con IA, la documentación de OpenRouter.",
-        funciona: "La expresión corre en tu navegador, en un worker que se detiene si pasa de 500 ms, porque la página no puede cortar una regex colgada. Con IA, nuestro servidor manda a Mistral, vía OpenRouter, la descripción o el patrón, nunca el texto de prueba.",
+        reviso: "La especificación ECMAScript de expresiones regulares, porque el motor es el de JavaScript, y la de workers de WHATWG, que permite detener una ejecución colgada. Para las funciones con IA, la documentación de Workers AI.",
+        funciona: "La expresión corre en tu navegador, en un worker que se detiene si pasa de 500 ms, porque la página no puede cortar una regex colgada. Con IA, nuestro servidor manda la descripción o el patrón al modelo Mistral que corre en Cloudflare, nunca el texto de prueba.",
         comprueba: "Las pruebas revisan grupos con nombre, el reemplazo, que «x*» sobre «abc» da 4 coincidencias y que un worker lento no se confunda con una regex colgada. El corte de 500 ms y las funciones con IA todavía no tienen prueba.",
         fuentes: [
             { nombre: "ECMAScript: objetos RegExp (TC39)", url: "https://tc39.es/ecma262/#sec-regexp-regular-expression-objects" },
             { nombre: "HTML: Web Workers (WHATWG)", url: "https://html.spec.whatwg.org/multipage/workers.html" },
-            { nombre: "Mistral Small 24B Instruct (OpenRouter)", url: "https://openrouter.ai/mistralai/mistral-small-24b-instruct-2501" },
+            { nombre: "Mistral Small 3.1 24B en Workers AI (Cloudflare)", url: "https://developers.cloudflare.com/workers-ai/models/mistral-small-3.1-24b-instruct/" },
         ],
     },
     "jwt": {

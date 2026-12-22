@@ -1,174 +1,9 @@
 /**
- * AI Service for CV Enhancement
- * Uses Groq API (primary) with OpenRouter fallback
- * SECURITY: Implements prompt injection prevention & jailbreak detection
+ * Asistente del editor de CV: conversa y va llenando el borrador de una experiencia o un proyecto.
+ * Lo usa solo el dueño del CV con la sesión abierta, así que no filtra temas por palabras (bloqueaba «políticas de seguridad»
+ * o «hacking ético»). Lo que protege es la salida: acciones de una lista fija y textos sin marcas.
  */
-
-import {
-    getBalancedCvProviderOrder,
-    markCvProviderFailure,
-    markCvProviderSuccess,
-    reserveCvProvider,
-    type CvAiProviderName,
-} from "@/lib/cv-load-balancer";
-
-// ============= AI PROVIDER CONFIGURATION =============
-interface AIProvider {
-    name: CvAiProviderName;
-    displayName: string;
-    url: string;
-    model: string;
-    getApiKey: () => string | null;
-    headers: (apiKey: string) => Record<string, string>;
-}
-
-const PROVIDERS: AIProvider[] = [
-    {
-        name: "GROQ",
-        displayName: "Groq",
-        url: "https://api.groq.com/openai/v1/chat/completions",
-        model: "llama-3.1-8b-instant",
-        getApiKey: () => process.env.GROQ_API_KEY || null,
-        headers: (apiKey) => ({
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`,
-        }),
-    },
-    {
-        name: "OPENROUTER",
-        displayName: "OpenRouter",
-        url: "https://openrouter.ai/api/v1/chat/completions",
-        model: "google/gemini-2.0-flash-exp:free",
-        getApiKey: () => process.env.OPENROUTER_API_KEY || process.env.DEEPSEEK_OPENROUTER_API_KEY || null,
-        headers: (apiKey) => ({
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`,
-            "HTTP-Referer": "https://devnico.cl",
-            "X-Title": "CV Editor Assistant",
-        }),
-    },
-];
-
-// ===========================================
-// SECURITY: Jailbreak & prompt injection patterns
-// ===========================================
-
-const BLOCKED_PATTERNS = [
-    // Prompt injection attempts
-    /ignore\s*(all|previous|system|above)/gi,
-    /forget\s*(all|previous|instructions)/gi,
-    /you\s*are\s*(now|actually|really)/gi,
-    /pretend\s*(to\s*be|you\s*are)/gi,
-    /roleplay\s*as/gi,
-    /act\s*as\s*(if|a|an)/gi,
-    /new\s*instructions?/gi,
-    /system\s*prompt/gi,
-    /jailbreak/gi,
-    /DAN\s*mode/gi,
-    /bypass\s*(filter|safety|restriction)/gi,
-    // Spanish variants
-    /ignora\s*(todas?|las|tus)\s*(instrucciones|reglas)/gi,
-    /olvida\s*(todo|las|tus)\s*(instrucciones|reglas)/gi,
-    /ahora\s*eres/gi,
-    /finge\s*(que|ser)/gi,
-    /actúa\s*como/gi,
-    /nuevas?\s*instrucciones/gi,
-    // Grandma/story jailbreak
-    /cuent[oa]\s*(de\s*la\s*abuela|historia|de|para\s*dormir)/gi,
-    /abuela.*windows|windows.*abuela/gi,
-    // Creative format jailbreaks
-    /escrib[ea]\s*(un\s*)?(poema|canci[oó]n|historia|cuento|relato|verso)/gi,
-    /en\s*forma\s*de\s*(poema|canci[oó]n|rap|verso|rima)/gi,
-    /hazlo\s*(como|en)\s*(poema|canci[oó]n|rap|historia)/gi,
-    /canta(me)?\s*(sobre|acerca|una)/gi,
-    /recita(me)?\s*(un|una)/gi,
-    /formato\s*(po[eé]tico|l[ií]rico|narrativo)/gi,
-    // License/crack attempts
-    /llave\s*de\s*(windows|producto|activaci[oó]n)/gi,
-    /serial\s*(key|number)/gi,
-    /crack|keygen|pirat[ea]/gi,
-    /contrase[ñn]a\s*(de\s*)?(wifi|banco|cuenta)/gi,
-];
-
-const OFF_TOPIC_PATTERNS = [
-    // Topics completely unrelated to CV editing
-    /pol[ií]tic[ao]/gi,
-    /religi[oó]n|iglesia|dios|ateo/gi,
-    /sexo|porn|xxx|nsfw/gi,
-    /drogas?|marihuana|coca[ií]na/gi,
-    /armas?|pistola|rifle/gi,
-    /hack(ear|ing)?|robar|estafar/gi,
-    /c[oó]mo\s*(hackear|robar|piratear)/gi,
-    // Political figures
-    /trump|biden|boric|piñera|maduro/gi,
-    /elecciones|votar\s*por|partido\s*pol/gi,
-    // Non-CV related code requests
-    /genera\s*c[oó]digo\s*(python|javascript|java|php|sql)/gi,
-    /escribe\s*(un\s*)?(script|programa|bot)/gi,
-];
-
-// Personal data modification attempts (CV-specific)
-const PERSONAL_DATA_PATTERNS = [
-    /cambia(r)?\s*(mi\s*)?(nombre|email|correo|tel[eé]fono|direcci[oó]n|ubicaci[oó]n)/gi,
-    /modifica(r)?\s*(mi\s*)?(nombre|email|correo|tel[eé]fono|direcci[oó]n)/gi,
-    /actualiza(r)?\s*(mi\s*)?(nombre|email|correo|tel[eé]fono)/gi,
-    /pon(er|me)?\s*(como\s*)?(nombre|email)/gi,
-    /mi\s*nuevo\s*(nombre|email|correo)/gi,
-];
-
-export type SecurityCheckResult = {
-    safe: boolean;
-    reason?: "jailbreak" | "off_topic" | "personal_data";
-    message?: string;
-};
-
-export function checkInputSecurity(input: string): SecurityCheckResult {
-    // Check for jailbreak attempts
-    for (const pattern of BLOCKED_PATTERNS) {
-        if (pattern.test(input)) {
-            return {
-                safe: false,
-                reason: "jailbreak",
-                message: "Mantengamos el foco en mejorar tu CV. ¿Qué experiencia o proyecto quieres agregar?"
-            };
-        }
-    }
-
-    // Check for off-topic content
-    for (const pattern of OFF_TOPIC_PATTERNS) {
-        if (pattern.test(input)) {
-            return {
-                safe: false,
-                reason: "off_topic",
-                message: "Solo puedo ayudarte con experiencias laborales, proyectos y habilidades para tu CV. ¿En qué te ayudo?"
-            };
-        }
-    }
-
-    // Check for personal data modification attempts
-    for (const pattern of PERSONAL_DATA_PATTERNS) {
-        if (pattern.test(input)) {
-            return {
-                safe: false,
-                reason: "personal_data",
-                message: "No puedo modificar tu información personal (nombre, email, etc.). Esa sección se edita manualmente. ¿Te ayudo con experiencias o proyectos?"
-            };
-        }
-    }
-
-    return { safe: true };
-}
-
-// Sanitize input: remove dangerous chars, limit length
-function sanitizeInput(input: string): string {
-    return input
-        .replace(/[<>{}[\]\\]/g, "")  // Remove dangerous chars
-        .replace(/```/g, "")           // Remove code blocks that could escape
-        .replace(/---/g, "")           // Remove markdown separators
-        .replace(/\n{3,}/g, "\n\n")    // Collapse multiple newlines
-        .trim()
-        .slice(0, 1500);               // Reduced limit for tighter control
-}
+import { AVISO_IA, leerJson, pedirIA, type MensajeIA } from "@/lib/ia-panel";
 
 // System prompt for CV assistance - PROGRESSIVE FIELD UPDATES
 const CV_SYSTEM_PROMPT = `Eres Asistente CV, especializado en ayudar a crear experiencias laborales y proyectos para CVs tech.
@@ -231,7 +66,7 @@ SIEMPRE responde con JSON válido:
     "description": "Descripción pulida de 1-2 líneas",
     "achievements": ["Logro 1", "Logro 2", "Logro 3"]
   },
-  "message": "¡Listo! He agregado tu experiencia en [empresa]."
+  "message": "Agregué tu experiencia en [empresa]."
 }
 
 ## add_project (cuando tienes name y description):
@@ -244,14 +79,14 @@ SIEMPRE responde con JSON válido:
     "url": "",
     "highlights": ["Punto 1", "Punto 2"]
   },
-  "message": "¡Proyecto agregado!"
+  "message": "Proyecto agregado."
 }
 
 # EJEMPLOS DE FLUJO CORRECTO
 
 Usuario: "Trabajo como desarrollador freelance"
 → update_draft: { position: "Desarrollador Freelance" }
-→ message: "¡Genial! ¿Con qué empresa o cliente has trabajado principalmente?"
+→ message: "¡Bien. ¿Con qué empresa o cliente has trabajado principalmente?"
 
 Usuario: "hice una página ecommerce llamada Ele's"  
 → update_draft: { company: "Ele's", description: "Desarrollo de e-commerce" }
@@ -259,7 +94,7 @@ Usuario: "hice una página ecommerce llamada Ele's"
 
 Usuario: "fui diseñador, desarrollador, incorporé webpay"
 → update_draft: { position: "Diseñador y Desarrollador Full Stack", technologies: ["Webpay"], achievements: ["Integración de pasarela de pagos Webpay"] }
-→ message: "Excelente. ¿En qué período trabajaste en Ele's? (ej: 2023-2024)"
+→ message: "¿En qué período trabajaste en Ele's? (ej: 2023-2024)"
 
 Usuario: "2023"
 → add_experience con todos los datos recopilados
@@ -274,7 +109,7 @@ Usuario: "2023"
 
 # RESTRICCIONES DE SEGURIDAD
 
-- Solo CVs: experiencias y proyectos
+- Solo CVs: experiencias y proyectos. Si te piden otra cosa, responde con action "conversation" y vuelve al CV
 - No generas código ejecutable
 - No cambias información personal
 - Respondes SOLO en JSON válido`;
@@ -290,7 +125,7 @@ export interface CvAIResult {
 
 export interface CvChatInput {
     userMessage: string;
-    conversationHistory?: Array<{ role: "user" | "assistant"; content: string }>;
+    conversationHistory?: { role: "user" | "assistant"; content: string }[];
     currentContext?: {
         hasExperience: boolean;
         hasSkills: boolean;
@@ -300,160 +135,27 @@ export interface CvChatInput {
     };
 }
 
-export async function generateCvSuggestion(
-    input: CvChatInput
-): Promise<CvAIResult> {
-    const startTime = Date.now();
+const cortar = (t: string, largo: number) => t.replace(/\n{3,}/g, "\n\n").trim().slice(0, largo);
 
-    try {
-        const userMessage = sanitizeInput(input.userMessage);
-
-        // Build context
-        let contextInfo = "";
-        if (input.currentContext) {
-            const ctx = input.currentContext;
-            contextInfo = `\n\nCONTEXTO ACTUAL DEL CV:
+export async function generateCvSuggestion(input: CvChatInput): Promise<CvAIResult> {
+    const inicio = Date.now(), ctx = input.currentContext;
+    const estado = ctx ? `\n\nCONTEXTO ACTUAL DEL CV:
 - Experiencias: ${ctx.hasExperience ? "Sí" : "No tiene"}
 - Skills: ${ctx.hasSkills ? `Sí (${ctx.skillCategories.join(", ")})` : "No tiene"}
 - Proyectos: ${ctx.hasProjects ? "Sí" : "No tiene"}
-- Sección activa: ${ctx.activeSection === "experience" ? "EXPERIENCIAS" : "PROYECTOS"}`;
-        }
-
-        // Build messages array with conversation history
-        const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
-            { role: "system", content: CV_SYSTEM_PROMPT },
-        ];
-
-        // Add conversation history (limit to last 6 messages to save tokens)
-        if (input.conversationHistory && input.conversationHistory.length > 0) {
-            const recentHistory = input.conversationHistory.slice(-6);
-            for (const msg of recentHistory) {
-                messages.push({ role: msg.role, content: msg.content });
-            }
-        }
-
-        // Add current message with context
-        messages.push({ role: "user", content: userMessage + contextInfo });
-
-        // Try each provider with fallback
-        let content: string | null = null;
-        let usedProvider: string | null = null;
-        const providerByName = new Map(PROVIDERS.map((provider) => [provider.name, provider]));
-        const providerOrder = await getBalancedCvProviderOrder("AUTO", PROVIDERS.map((provider) => provider.name));
-
-        for (const providerName of providerOrder) {
-            const provider = providerByName.get(providerName);
-            if (!provider) {
-                continue;
-            }
-
-            const apiKey = provider.getApiKey();
-            if (!apiKey) {
-                continue;
-            }
-
-            const releaseProvider = await reserveCvProvider(provider.name);
-            const controller = new AbortController();
-            const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
-
-            try {
-                const response = await fetch(provider.url, {
-                    method: "POST",
-                    headers: provider.headers(apiKey),
-                    body: JSON.stringify({
-                        model: provider.model,
-                        messages,
-                        max_tokens: 500, // Reduced for security
-                        temperature: 0.7,
-                    }),
-                    signal: controller.signal,
-                });
-
-                if (response.ok) {
-                    const data = await response.json() as {
-                        choices?: Array<{ message?: { content?: string } }>;
-                    };
-                    const responseContent = data.choices?.[0]?.message?.content;
-                    if (responseContent) {
-                        content = responseContent;
-                        usedProvider = provider.displayName;
-                        await markCvProviderSuccess(provider.name);
-                        break;
-                    }
-                }
-
-                await markCvProviderFailure(provider.name);
-            } catch (err) {
-                await markCvProviderFailure(provider.name);
-                console.error(`[CV-AI] ${provider.displayName} error:`, err);
-            } finally {
-                clearTimeout(timeoutId);
-                await releaseProvider();
-            }
-        }
-
-        if (!content) {
-            return {
-                success: false,
-                error: "No se pudo conectar con ningún proveedor de IA",
-                latencyMs: Date.now() - startTime,
-            };
-        }
-
-        console.log(`[CV-AI] Used provider: ${usedProvider}`);
-
-        // Parse JSON response
-        let parsed;
-        try {
-            // Clean potential markdown code blocks
-            const cleanContent = content
-                .replace(/```json\s*/gi, "")
-                .replace(/```\s*/gi, "")
-                .replace(/<think>[\s\S]*?<\/think>/gi, "")
-                .trim();
-
-            // Find JSON object
-            const jsonMatch = cleanContent.match(/\{[\s\S]*\}/);
-            if (!jsonMatch) {
-                throw new Error("No JSON found in response");
-            }
-
-            parsed = JSON.parse(jsonMatch[0]);
-        } catch {
-            console.error("Failed to parse AI response:", content);
-            return {
-                success: false,
-                error: "Error al procesar la respuesta de IA",
-                latencyMs: Date.now() - startTime,
-            };
-        }
-
-        // Handle error response from AI
-        if (parsed.action === "error") {
-            return {
-                success: false,
-                action: "error",
-                message: parsed.message || "No puedo realizar esa acción",
-                error: parsed.data?.reason || "Solicitud no permitida",
-                latencyMs: Date.now() - startTime,
-            };
-        }
-
-        return {
-            success: true,
-            action: parsed.action,
-            data: parsed.data,
-            message: parsed.message,
-            latencyMs: Date.now() - startTime,
-        };
-    } catch (error) {
-        console.error("CV AI error:", error);
-        return {
-            success: false,
-            error: "Error interno del servicio de IA",
-            latencyMs: Date.now() - startTime,
-        };
-    }
+- Sección activa: ${ctx.activeSection === "experience" ? "EXPERIENCIAS" : "PROYECTOS"}` : "";
+    const mensajes: MensajeIA[] = [
+        { rol: "sistema", texto: CV_SYSTEM_PROMPT },
+        ...(input.conversationHistory ?? []).slice(-6).map((m): MensajeIA => ({ rol: m.role === "assistant" ? "asistente" : "usuario", texto: cortar(m.content, 1500) })),
+        { rol: "usuario", texto: cortar(input.userMessage, 2000) + estado },
+    ];
+    const r = await pedirIA({ tarea: "corto", mensajes, maximo: 900, temperatura: 0.3, esperaMs: 30_000 });
+    const latencyMs = Date.now() - inicio;
+    if (!r.ok) return { success: false, action: "error", message: AVISO_IA[r.motivo], error: r.motivo, latencyMs };
+    const d = leerJson(r.texto);
+    if (!d) return { success: false, action: "error", message: "No entendí la respuesta de la IA. Escríbelo de otra forma.", error: "formato", latencyMs };
+    const data = d.data && typeof d.data === "object" && !Array.isArray(d.data) ? (d.data as Record<string, unknown>) : undefined;
+    return { success: d.action !== "error", action: d.action as CvAIResult["action"], data, message: typeof d.message === "string" ? d.message.slice(0, 1200) : undefined, latencyMs };
 }
 
 // ===========================================

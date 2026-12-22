@@ -8,7 +8,7 @@ const CATALOGO = new Map(getDefaultPublicToolCatalog().map((t) => [t.slug, t]));
 const NAVEGADOR = "Funciona en tu navegador: lo que escribes o subes no sale de tu equipo.";
 const DONDE: Record<string, string> = {
     dns: "La consulta la hace nuestro servidor, contra seis resolvedores públicos.",
-    regex: "Funciona en tu navegador. Solo las funciones con IA envían a nuestro servidor la descripción o el patrón, nunca el texto de prueba, y este los pasa a Mistral por OpenRouter.",
+    regex: "Funciona en tu navegador. Solo las funciones con IA envían a nuestro servidor la descripción o el patrón, nunca el texto de prueba, y este los pasa al modelo Mistral que corre en Cloudflare.",
     qr: "Funciona en tu navegador. Solo la vista 3D de realidad aumentada pasa la dirección del modelo al visor del sitio, que lo carga desde ahí.",
 };
 
