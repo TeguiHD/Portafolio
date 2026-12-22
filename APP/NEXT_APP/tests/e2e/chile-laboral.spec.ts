@@ -53,7 +53,7 @@ test.describe("días hábiles", () => {
         await page.goto("/herramientas/dias-habiles");
         const grande = page.locator(".md-resultado .md-grande");
         await page.getByLabel("Desde el").fill("2026-12-23");
-        await page.getByLabel("Días hábiles", { exact: true }).fill("3");
+        await page.getByRole("textbox", { name: "Días hábiles" }).fill("3");
         await expect(grande).toHaveText("martes 29 de diciembre de 2026");
         await expect(page.locator(".md-resultado")).toContainText("Navidad (25-12)");
         await page.getByRole("button", { name: "Lunes a sábado" }).click();

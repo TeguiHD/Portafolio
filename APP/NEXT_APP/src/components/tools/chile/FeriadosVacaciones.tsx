@@ -114,10 +114,10 @@ export function FeriadosVacaciones() {
     );
     return (
         <>
-            <p className="fe-proximo">{faltan === 0 ? <>Hoy es feriado: <strong>{proximo.nombre}</strong>.</> : <>Próximo feriado: <strong>{proximo.nombre}</strong>, el {sinAnio(proximo.fecha)}. {faltan === 1 ? "Es mañana." : `Faltan ${faltan} días.`}</>}</p>
+            <p className="fe-proximo">{faltan === 0 ? <>Hoy es feriado: <strong>{proximo.nombre}</strong>.</> : <>Próximo feriado: <strong>{proximo.nombre}</strong>, el {sinAnio(proximo.fecha)}. {faltan === 1 ? "Es mañana." : `Faltan ${faltan} días.`}</>} <a href="#feriados-del-anio">Ver los de {anio}</a></p>
             <MesaDos etiqueta="Planificador de vacaciones" entrada={entrada} resultado={resultado} resultadoPrimero />
             <div className="fe-anio">
-                <h2>Feriados de {anio} en Chile</h2>
+                <h2 id="feriados-del-anio">Feriados de {anio} en Chile</h2>
                 <p className="cl-nota">Son {feriados.length} feriados y {largos.length} fines de semana largos. {perdidos ? `${uno(perdidos, "cae", "caen")} en sábado o domingo. ` : ""}{sueltos.length ? `${sueltos.length === 1 ? "Hay un día sándwich" : `Hay ${sueltos.length} días sándwich`}: ${lista(sueltos.map((s) => sinAnio(s.pedir[0]!)))}.` : "No hay días sándwich: ninguno cae martes ni jueves."}</p>
                 <Calendario anio={anio} hoy={hoy} feriados={feriados} plan={plan ?? []} />
                 <table className="fe-tabla">
