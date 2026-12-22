@@ -277,15 +277,16 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         ],
     },
     "metadatos": {
-        para: "Ver qué datos guarda una foto (cámara, fecha, ubicación GPS) antes de publicarla, y bajar una copia sin ellos.",
-        reviso: "La estructura Exif de CIPA (DC-008), los marcadores de JPEG (ITU-T T.81), los bloques de texto de PNG (W3C) y los de EXIF y XMP de WebP (RFC 9649).",
-        funciona: "Corre en tu navegador y trabaja sobre los bytes: quita los bloques de metadatos sin volver a codificar la imagen. En JPEG deja la orientación, porque sin ella una foto vertical se ve acostada, y el perfil de color; no copia lo que algunos celulares pegan después de la foto, como el video de una foto en movimiento.",
-        comprueba: "Una prueba sube un JPEG con XMP antes del EXIF y ve la cámara y la orientación; la copia limpia ya no los trae, salvo la orientación. Otra pega un video con coordenadas tras la foto y confirma que la copia termina donde termina la imagen.",
+        para: "Saber qué cuenta una foto de ti (dónde, cuándo, con qué equipo, si se hizo con IA) antes de publicarla, y bajar copias sin esos datos.",
+        reviso: "La estructura Exif de CIPA (DC-008), los marcadores de JPEG (ITU-T T.81), los bloques de texto de PNG (W3C), los de WebP (RFC 9649) y las marcas de origen digital, que distinguen una foto de una imagen hecha con IA.",
+        funciona: "Corre en tu navegador y trabaja sobre los bytes: quita los bloques de datos sin volver a codificar la imagen. Deja el perfil de color y, en JPEG, la orientación, porque sin ella una foto vertical se ve acostada. Antes de entregar la copia la vuelve a leer: si quedara algún dato, avisa y no la entrega.",
+        comprueba: "Las pruebas arman fotos con todos esos datos y confirman que la copia no trae ninguno, tampoco el video con coordenadas que algunos celulares pegan tras la foto. Otra daña cada byte del EXIF, uno por uno, y revisa que la lectura nunca falle.",
         fuentes: [
             { nombre: "Estándares de CIPA (Exif, DC-008)", url: "https://www.cipa.jp/e/std/std-sec.html" },
             { nombre: "ITU-T T.81: JPEG (copia del W3C)", url: "https://www.w3.org/Graphics/JPEG/itu-t81.pdf" },
             { nombre: "PNG, tercera edición: bloques de texto (W3C)", url: "https://www.w3.org/TR/png-3/#11tEXt" },
             { nombre: "RFC 9649: WebP Image Format", url: "https://www.rfc-editor.org/rfc/rfc9649" },
+            { nombre: "IPTC: tipos de origen digital", url: "https://cv.iptc.org/newscodes/digitalsourcetype/" },
         ],
     },
     "reverse-shell": {

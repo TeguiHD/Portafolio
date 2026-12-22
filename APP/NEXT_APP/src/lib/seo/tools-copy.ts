@@ -1049,19 +1049,19 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
 
     metadatos: {
         intro:
-            "Una foto tomada con el móvil suele llevar dentro mucho más que la imagen: modelo de cámara, ajustes, fecha exacta y, con frecuencia, las coordenadas GPS del lugar donde se tomó. Esta herramienta lee esos metadatos EXIF y permite eliminarlos antes de publicar. El análisis ocurre en tu navegador, que es la única forma sensata de revisar la privacidad de una foto propia.",
+            "Una foto tomada con el móvil suele llevar dentro mucho más que la imagen: modelo de cámara, ajustes, fecha exacta y, con frecuencia, las coordenadas GPS del lugar donde se tomó. Esta herramienta lee esos metadatos, te dice en palabras qué cuentan de ti y entrega copias sin ellos, de una foto o de veinte a la vez. También avisa si la imagen viene marcada como hecha con IA. El análisis ocurre en tu navegador, que es la única forma sensata de revisar la privacidad de una foto propia.",
         steps: [
             {
-                title: "Suelta la imagen",
-                body: "Acepta JPEG, PNG y WebP. JPEG es el que más metadatos guarda y el único del que se muestra el detalle; de PNG y WebP también se quitan al limpiar. Algunas redes sociales los eliminan al subir, pero no todas.",
+                title: "Suelta una foto o varias",
+                body: "Acepta JPG, PNG y WebP, hasta 20 a la vez. Lee los datos EXIF, XMP e IPTC, los textos de un PNG y las credenciales de contenido (C2PA). Si no tienes una foto a mano, hay una de ejemplo.",
             },
             {
                 title: "Revisa lo que aparece",
-                body: "Presta atención a las coordenadas GPS y a la fecha. Son los dos campos que revelan más de lo que la gente cree al compartir una foto.",
+                body: "Lo más delicado va primero y en palabras: dónde se tomó, a nombre de quién, cuándo y con qué equipo. Más abajo está el detalle de cada dato. Con varias fotos se abre primero la que trae ubicación.",
             },
             {
                 title: "Descarga la versión limpia",
-                body: "La imagen resultante es visualmente idéntica pero sin metadatos. Esa es la que conviene publicar si la foto se tomó en tu casa o en la de alguien.",
+                body: "La imagen queda idéntica y sin metadatos: antes de entregarla, la herramienta la vuelve a leer para comprobarlo. Con varias fotos, bajan todas en un ZIP. Esa copia es la que conviene publicar si la foto se tomó en tu casa.",
             },
         ],
         useCases: [
@@ -1082,6 +1082,10 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             {
                 question: "¿Qué información guarda una foto sin que yo lo sepa?",
                 answer: "Modelo de cámara o teléfono, apertura, velocidad de obturación, ISO, fecha y hora exactas, orientación y, si el GPS estaba activo, latitud y longitud con precisión de metros. Algunos dispositivos añaden también el número de serie del equipo.",
+            },
+            {
+                question: "¿Puedo saber si una foto fue hecha con IA?",
+                answer: "Solo si el programa lo dejó anotado. La herramienta busca la marca «hecho con IA» del estándar IPTC, las credenciales de contenido C2PA y la petición que algunos generadores escriben dentro del PNG. Si aparece, es una buena pista. Si no aparece, no prueba nada: esas marcas se pierden al recomprimir la imagen o al sacarle una captura.",
             },
             {
                 question: "¿Las redes sociales eliminan los metadatos?",

@@ -19,7 +19,7 @@ test.describe("Herramientas: arreglos de la tanda 1", () => {
     test("subredes: una IP de loopback no sale como pública", async ({ page }) => {
         await page.goto("/herramientas/subredes");
         await page.getByPlaceholder("192.168.1.0").fill("127.0.0.1");
-        await expect(page.locator("body")).toContainText("Loopback");
+        await expect(page.locator(".md-resultado")).toContainText("Tipo de red: loopback");
     });
 
     test("jwt: acepta «Bearer», y un iat pasado no dice «expirado»", async ({ page }) => {

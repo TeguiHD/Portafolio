@@ -512,16 +512,17 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         slug: "metadatos",
         title: "Ver los Metadatos EXIF de una Foto Online y Gratis",
         description:
-            "Analiza los metadatos EXIF ocultos en tus fotos: ubicación GPS, cámara usada y fecha de captura. Permite limpiarlos antes de publicar y proteger tu privacidad.",
+            "Mira qué dice una foto de ti: dónde y cuándo se tomó, con qué teléfono y si está marcada como hecha con IA. Descarga copias limpias, una o veinte a la vez.",
         h1: "Extractor de metadatos EXIF",
         primaryKeyword: "ver metadatos exif de una foto",
         secondaryKeywords: [
             "ver ubicación gps de una foto",
             "eliminar metadatos exif",
             "datos ocultos en una imagen",
+            "saber si una foto fue hecha con ia",
             "exif viewer online",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-22",
     },
 
     ascii: {

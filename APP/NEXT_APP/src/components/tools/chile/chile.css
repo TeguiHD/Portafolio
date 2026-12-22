@@ -24,6 +24,9 @@ select.cl-entrada { font-size: 16px; cursor: pointer; }
 .cl-fila > * { min-width: 0; }
 /* El monto queda a la derecha aunque el detalle ocupe varias líneas; solo baja si de verdad no cabe. */
 .cl-fila dt { flex: 1 1 52%; color: var(--mut); font-size: 15px; }
+/* Nombres cortos («Pulgadas», «Máscara»): el valor va a la derecha siempre que quepa, sin bajar en unas filas sí y en otras no. */
+.cl-filas[data-cortas] dt { flex: 1 1 auto; }
+.cl-filas[data-cortas] dd { margin-left: auto; }
 .cl-fila dt small { display: block; font-size: 13.5px; }
 .cl-fila dd { display: flex; align-items: center; gap: 4px; margin: 0; color: var(--txt); font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; }
 .cl-fila.cl-total dt { color: var(--txt); font-weight: 600; }
