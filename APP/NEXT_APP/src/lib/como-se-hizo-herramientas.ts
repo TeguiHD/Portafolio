@@ -312,7 +312,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Calcular la red, el broadcast, la máscara y los hosts de una IPv4, o el rango de un prefijo IPv6, y repartir una red IPv4 en subredes VLSM del tamaño que pide cada una.",
         reviso: "La RFC 4632 (CIDR), la 3021 para los /31 punto a punto, la 6890 para los rangos especiales (privados, loopback, documentación), la 5952 para escribir IPv6 y la 4180 para el CSV.",
         funciona: "Corre en tu navegador. IPv6 se calcula con BigInt, para tener precisión exacta en sus 128 bits; en VLSM las direcciones se manejan como números comunes, sin operadores de bits, que en JavaScript usan 32 bits con signo.",
-        comprueba: "Las pruebas revisan que «192.168.100.0/24» pegado no se corte en /2, que un /31 no invente broadcast, que 127.0.0.1 salga como loopback y que el plan VLSM de ejemplo deje libres 192.168.10.228/30, .232/29 y .240/28. El CSV todavía no tiene prueba.",
+        comprueba: "Las pruebas revisan que «192.168.100.0/24» pegado no se corte en /2, que un /31 no invente broadcast, que 127.0.0.1 salga como loopback que dividir un /24 en /26 dé sus cuatro partes y que el plan VLSM de ejemplo deje libres los tres bloques que corresponden. El CSV no tiene prueba.",
         fuentes: [
             { nombre: "RFC 4632: CIDR", url: "https://www.rfc-editor.org/rfc/rfc4632" },
             { nombre: "RFC 3021: prefijos /31", url: "https://www.rfc-editor.org/rfc/rfc3021" },

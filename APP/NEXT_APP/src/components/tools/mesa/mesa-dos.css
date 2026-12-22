@@ -284,7 +284,7 @@ ol.md-avisos { list-style: decimal; }
 .so-nombre { font-size: clamp(30px, 6vw, 46px); font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--txt); overflow-wrap: anywhere; }
 .so-ganadores ol { max-height: 300px; margin: 0; padding: 0 0 0 2.2em; overflow-y: auto; font-size: 18px; font-weight: 600; line-height: 1.6; color: var(--txt); }
 .so-ganadores li::marker { font-weight: 400; color: var(--mut); }
-.so-escena:fullscreen { padding: 24px; place-content: center; justify-items: center; overflow: auto; background: var(--fondo, #0b1220); }
+.so-escena:fullscreen { padding: 24px; place-content: center; justify-items: center; overflow: auto; background: var(--fondo); }
 .so-escena:fullscreen > .md-cabecera { position: absolute; top: 12px; right: 24px; border: 0; }
 .so-escena:fullscreen > .md-cabecera h2 { display: none; }
 .so-escena:fullscreen .so-ruleta { width: min(92vw, 66vh); }
@@ -321,7 +321,7 @@ ol.md-avisos { list-style: decimal; }
 .dn-registros dd { min-width: 0; margin: 0; }
 .dn-registros dd p { display: flex; align-items: center; gap: 4px 12px; margin: 0; min-height: 32px; font-size: 15px; color: var(--txt); }
 .dn-registros dd p > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 14px; }
-.dn-registros dd small, .dn-valor small, .dn-terminos small { flex: none; font-size: 13px; color: var(--mut); }
+.dn-registros dd small, .dn-valor small, .dn-terminos small { flex: none; font-family: var(--font-inter, system-ui); font-size: 13px; color: var(--mut); }
 .dn-vacio, .dn-registros dd p.dn-vacio { margin: 0; font-size: 15px; color: var(--mut); }
 .md-cifra .dn-cifra { font-size: clamp(30px, calc(5vw / var(--z, 1)), 42px); }
 .dn-nodos { margin: 0; padding: 0; list-style: none; }
@@ -330,7 +330,6 @@ ol.md-avisos { list-style: decimal; }
 .dn-nodo b { display: block; font-size: 15px; font-weight: 600; color: var(--txt); }
 .dn-nodo small { display: flex; gap: 12px; font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
 .dn-valor { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; font-family: ui-monospace, monospace; font-size: 14px; line-height: 1.6; color: var(--txt); overflow-wrap: anywhere; }
-.dn-valor small { font-family: var(--letra, inherit); }
 .dn-nodos > li[data-listo] .dn-valor { color: var(--acento); }
 .dn-crudo { overflow-wrap: anywhere; white-space: normal; }
 .dn-observaciones { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.5; color: var(--txt); }
@@ -344,3 +343,26 @@ ol.md-avisos { list-style: decimal; }
 .dn-terminos dd { margin: 0; color: var(--mut); }
 .dn-terminos small { display: block; }
 @media (max-width: 560px) { :is(.dn-registros, .dn-terminos) > div, .dn-nodos > li { grid-template-columns: minmax(0, 1fr); } .dn-registros dt small { display: inline; margin-left: 8px; } }
+
+/* Subredes: los pedidos del reparto, el mapa de la red, las tablas y los 32 bits. */
+.sb-pedidos { min-width: 0; margin: 0; padding: 0; border: 0; }
+.sb-pedidos ul { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.sb-pedidos li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 7rem) 44px; gap: 8px; }
+.sb-pedidos .md-accion { min-height: 44px; padding: 0; font-size: 20px; }
+.sb-mapa { display: flex; gap: 2px; height: 32px; border-radius: 8px; overflow: hidden; background: var(--fondo-2); }
+.sb-mapa > span { flex-basis: 0; min-width: 2px; }
+.sb-mapa [data-parte="0"] { background: #5eead4; } .sb-mapa [data-parte="1"] { background: #fdba74; } .sb-mapa [data-parte="2"] { background: #c4b5fd; }
+.sb-mapa [data-parte="3"] { background: #7dd3fc; } .sb-mapa [data-parte="4"] { background: #f9a8d4; }
+.sb-tabla { max-height: 460px; overflow: auto; border-block: 1px solid var(--linea); }
+.sb-tabla:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.sb-tabla table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.sb-tabla :is(th, td) { padding: 9px 14px 9px 0; text-align: left; white-space: nowrap; color: var(--txt); }
+.sb-tabla thead th { position: sticky; top: 0; font-weight: 500; color: var(--mut); background: var(--fondo); }
+.sb-tabla tbody tr { border-top: 1px solid var(--linea); }
+.sb-tabla tbody th { font-weight: 600; }
+.sb-dato { overflow-wrap: anywhere; }
+.sb-bits { display: grid; grid-template-columns: repeat(32, minmax(0, 1fr)); gap: 2px; font: 500 12px/26px ui-monospace, monospace; text-align: center; }
+.sb-bits > span { border-radius: 3px; background: var(--fondo-2); color: var(--mut); }
+.sb-bits > span:nth-child(8n):not(:last-child) { margin-right: 4px; }
+.sb-bits > [data-red] { background: color-mix(in srgb, var(--acento) 24%, transparent); color: var(--txt); }
+@media (max-width: 560px) { .sb-bits { grid-template-columns: repeat(16, minmax(0, 1fr)); } }

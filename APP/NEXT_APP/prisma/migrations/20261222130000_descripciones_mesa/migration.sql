@@ -2,3 +2,4 @@
 UPDATE "Tool" SET description = 'Genera contraseñas o frases de paso al azar y revisa si la que ya usas apareció en una filtración.' WHERE slug = 'claves';
 UPDATE "Tool" SET description = 'Sortea ganadores con una ruleta, reparte una lista de nombres en grupos o saca números al azar.' WHERE slug = 'aleatorio';
 UPDATE "Tool" SET description = 'Crea enlaces de WhatsApp con mensaje, de correo, de calendario y de cómo llegar, con su QR y botón web.' WHERE slug = 'enlaces';
+UPDATE "Tool" SET description = 'Calcula red, máscara y rango en IPv4 o IPv6, divide una red en partes o repártela por equipos (VLSM).' WHERE slug = 'subredes';
