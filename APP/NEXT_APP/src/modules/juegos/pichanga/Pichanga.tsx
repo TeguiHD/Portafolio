@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as Puntero } from "react";
-import { useCopiar } from "@/lib/tools/copiar";
 import { azarCon } from "../comun/azar";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta } from "../comun/marcador";
+import { esTelefono, Invitacion, SALA } from "../comun/Invitacion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
-import { abrirSala, leerCodigo, nuevoCodigo, type EstadoSala, type Sala } from "../comun/sala";
+import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
 import type { PropsEscena } from "../registro";
 import { nuevoCerebro, pensar, type NivelBot } from "./bot";
 import { Dibujo, PROPORCION, PROPORCION_ALTA } from "./dibujo";
@@ -26,19 +26,14 @@ const MODOS: Opcion<Modo>[] = [{ valor: "bot", nombre: "Contra el bot" }, { valo
 const NIVELES: Opcion<NivelBot>[] = [{ valor: "facil", nombre: "Fácil" }, { valor: "medio", nombre: "Medio" }, { valor: "dificil", nombre: "Difícil" }];
 interface Ajustes { v: 1; nivel: NivelBot; sonido: boolean }
 const esAjustes = (x: unknown): x is Ajustes => { const a = x as Ajustes | null; return !!a && a.v === 1 && NIVELES.some((n) => n.valor === a.nivel) && typeof a.sonido === "boolean"; };
-const SALA: Record<EstadoSala, string> = {
-    conectando: "Conectando con la sala", lista: "", "sin-sala": "Esa sala no existe o ya se cerró.", llena: "Esa sala ya está completa.", "otra-pestana": "Esta sala se abrió en otra pestaña.",
-    vencida: "La sala se cerró. Crea otra para seguir.", "sin-red": "No se pudo conectar con la sala. Revisa tu conexión e inténtalo de nuevo.",
-};
 const semilla = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
 export function Pichanga({ enVentana }: PropsEscena) {
     const [modo, setModo] = useState<Modo>("bot"), [nivel, setNivel] = useState<NivelBot>("facil"), [sonido, setSonido] = useState(true);
     const [momento, setMomento] = useState<Momento>("antes"), [tanteo, setTanteo] = useState<[number, number]>([0, 0]), [tiempo, setTiempo] = useState("2:00"), [oro, setOro] = useState(false);
     const [aviso, setAviso] = useState<{ texto: string; id: number } | null>(null), [anuncio, setAnuncio] = useState(""), [cuenta, setCuenta] = useState<Cuenta>({ ganadas: 0, perdidas: 0, empates: 0 });
-    const [red, setRed] = useState<{ estado: EstadoSala; yo: number; estan: number[]; directas: number[]; espera: boolean } | null>(null), [codigo, setCodigo] = useState(""), [malCodigo, setMalCodigo] = useState(false);
+    const [red, setRed] = useState<{ estado: EstadoSala; yo: number; estan: number[]; directas: number[]; espera: boolean } | null>(null), [codigo, setCodigo] = useState("");
     const [invitado, setInvitado] = useState(false), [llena, setLlena] = useState(false), [tactil, setTactil] = useState(false);
-    const { copiado, fallo, copiar } = useCopiar();
     const lienzo = useRef<HTMLCanvasElement>(null), escenario = useRef<HTMLDivElement>(null), almacen = useRef<Almacen | null>(null);
     const j = useRef({
         e: nuevoPartido(1), mandos: new Mandos(), cerebros: [0, 1, 2, 3].map(nuevoCerebro), azar: azarCon(1), dibujo: null as Dibujo | null, sala: null as Sala | null,
@@ -144,8 +139,7 @@ export function Pichanga({ enVentana }: PropsEscena) {
         const x = j.current;
         despertar(); x.e = nuevoPartido(semilla()); x.azar = azarCon(semilla()); x.cerebros = [0, 1, 2, 3].map(nuevoCerebro); x.mandos.soltarTodo();
         setAviso(null); pasarA("jugando"); setAnuncio("Empieza el partido.");
-        const chica = matchMedia("(pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px)").matches;
-        if (chica && !enVentana) agrandar(true); else mostrarJuego(escenario.current);
+        if (esTelefono() && !enVentana) agrandar(true); else mostrarJuego(escenario.current);
         escenario.current?.focus({ preventScroll: true });
     }, [agrandar, enVentana, pasarA]);
     const pausar = useCallback(() => { if (j.current.momento === "jugando" && !j.current.sala) { j.current.mandos.soltarTodo(); pasarA("pausa"); setAnuncio("En pausa."); } }, [pasarA]);
@@ -173,7 +167,7 @@ export function Pichanga({ enVentana }: PropsEscena) {
                 const f = desempacar(t); if (!f) return;
                 const antes = x.adelanto.oficial, e = f.estado;
                 if (!x.adelanto.corregir(f)) return;
-                if (x.momento !== "jugando" && e.fase !== "fin") { setRed((r) => r && { ...r, espera: false }); setAviso(null); pasarA("jugando"); const chica = matchMedia("(pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px)").matches; if (chica) agrandar(true); }
+                if (x.momento !== "jugando" && e.fase !== "fin") { setRed((r) => r && { ...r, espera: false }); setAviso(null); pasarA("jugando"); if (esTelefono()) agrandar(true); }
                 // Los goles, el auto y el final los cuenta quien lleva el partido: se reconocen comparando dos fotos.
                 const s: Suceso[] = [];
                 if (antes && e.goles[0] + e.goles[1] > antes.goles[0] + antes.goles[1]) { const eq = e.goles[0] > antes.goles[0] ? 0 : 1; s.push({ que: "gol", equipo: eq, quien: e.toco, propio: e.toco >= 0 && equipoDe(e.toco) !== eq }); }
@@ -183,12 +177,10 @@ export function Pichanga({ enVentana }: PropsEscena) {
                 if (s.length) contar(s, e);
             },
         } });
-        setCodigo(cod); setMalCodigo(false); setRed({ estado: "conectando", yo: crear ? 0 : -1, estan: crear ? [0] : [], directas: [], espera: true });
+        setCodigo(cod); setRed({ estado: "conectando", yo: crear ? 0 : -1, estan: crear ? [0] : [], directas: [], espera: true });
         history.replaceState(history.state, "", `${location.pathname}?sala=${cod}`);
     }, [agrandar, contar, medir, pasarA]);
     const cambiarModo = (m: Modo) => { salir(); setModo(m); setTanteo([0, 0]); };
-    const invitacion = () => `${location.origin}/juegos/pichanga?sala=${codigo}`;
-    const compartir = async () => { const url = invitacion(); if (tactil && typeof navigator.share === "function") { try { await navigator.share({ title: "Pichanga", text: "Te invito a una pichanga", url }); return; } catch (e) { if ((e as Error).name === "AbortError") return; } } void copiar(url, "sala"); };
 
     // ——— Teclado y dedos ———
     const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -250,30 +242,13 @@ export function Pichanga({ enVentana }: PropsEscena) {
                     <p className="pt-anuncio" aria-live="polite" aria-atomic="true">{anuncio}</p>
                     <Segmentos nombre="Cómo jugar" opciones={MODOS} valor={modo} alCambiar={cambiarModo} />
                     {modo === "enlace" ? (
-                        red && (conectada || red.estado === "conectando") ? (
-                            <div className="pi-sala">
-                                <p className="pi-codigo"><span>Código</span> <output>{codigo.slice(0, 3)} {codigo.slice(3)}</output></p>
-                                <div className="pt-botones">
-                                    {visita ? null : <button type="button" className="boton lleno" onClick={() => void compartir()}>{copiado === "sala" ? "Enlace copiado" : "Compartir enlace"}</button>}
-                                    <button type="button" className="boton" onClick={salir}>Salir de la sala</button>
-                                </div>
-                                <p className="pt-nota" role="status">{fallo === "sala" ? `No se pudo copiar. El enlace es ${invitacion()}` : cuantos > 1 ? `Son ${cuantos}. ${cuantos < 4 ? "Los puestos libres los juega el bot." : "Equipos completos."}` : "Caben hasta cuatro. Los puestos libres los juega el bot."}</p>
-                                {lentas ? <p className="pt-nota">La conexión directa no resultó: el partido pasa por el servidor y puede sentirse lento.</p> : null}
-                            </div>
-                        ) : (
-                            <div className="pi-sala">
-                                <button type="button" className="boton lleno" onClick={() => entrar(nuevoCodigo(), true)}>Crear una sala</button>
-                                <form onSubmit={(e) => { e.preventDefault(); const c = leerCodigo(codigo); if (c) entrar(c, false); else setMalCodigo(true); }}>
-                                    <label htmlFor="pi-codigo">{invitado ? "Te invitaron con este código" : "¿Te invitaron? Escribe el código"}</label>
-                                    <div><input id="pi-codigo" value={codigo} onChange={(e) => { setCodigo(e.target.value); setMalCodigo(false); setInvitado(false); }} autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={90} aria-invalid={malCodigo || undefined} aria-describedby={malCodigo ? "pi-mal" : undefined} /><button type="submit" className="boton">Entrar</button></div>
-                                    {malCodigo ? <p id="pi-mal" className="pi-mal">El código tiene seis letras y números, como K7M 2QX.</p> : red ? <p className="pi-mal" role="alert">{SALA[red.estado]}</p> : null}
-                                </form>
-                                <p className="pt-nota">Los equipos se conectan directo entre ustedes, así que el navegador de cada uno conoce la dirección IP del otro. No hay chat y nada queda guardado.</p>
-                            </div>
-                        )
+                        <Invitacion juego="pichanga" nombre="Pichanga" texto="Te invito a una pichanga" tactil={tactil} estado={red?.estado ?? null} codigo={codigo} visita={visita} invitado={invitado} alEntrar={entrar} alSalir={salir}>
+                            <p className="pt-nota" role="status">{cuantos > 1 ? `Son ${cuantos}. ${cuantos < 4 ? "Los puestos libres los juega el bot." : "Equipos completos."}` : "Caben hasta cuatro. Los puestos libres los juega el bot."}</p>
+                            {lentas ? <p className="pt-nota">La conexión directa no resultó: el partido pasa por el servidor y puede sentirse lento.</p> : null}
+                        </Invitacion>
                     ) : <Segmentos nombre="Nivel del bot" opciones={NIVELES} valor={nivel} alCambiar={(v: NivelBot) => setNivel(v)} />}
                     {modo === "bot" ? <dl className="pt-marcador pi-cuenta" aria-label="Marcador en este nivel"><div><dt>Ganados</dt><dd>{cuenta.ganadas}</dd></div><div><dt>Perdidos</dt><dd>{cuenta.perdidas}</dd></div></dl> : null}
-                    <label className="pi-sonido"><input type="checkbox" checked={sonido} onChange={(e) => setSonido(e.target.checked)} /> Sonido</label>
+                    <label className="pt-sonido"><input type="checkbox" checked={sonido} onChange={(e) => setSonido(e.target.checked)} /> Sonido</label>
                 </div>
             </div>
         </div>
