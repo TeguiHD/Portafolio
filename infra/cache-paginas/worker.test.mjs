@@ -130,3 +130,13 @@ test('la página de crear un amigo secreto es igual para todos y sí se guarda',
     assert.notEqual(r.headers.get('x-cache-paginas'), null)
     assert.equal(guardado.size, 1)
 })
+
+test('los juegos, la IA y el taller 3D se guardan; sus imágenes, una sala por enlace y la investigación no', async () => {
+    for (const ruta of ['/juegos', '/juegos/comuna', '/ia', '/ia/voz', '/3d']) {
+        assert.equal((await pedir(ruta)).headers.get('x-cache-paginas'), 'origen', ruta)
+        assert.equal((await pedir(ruta)).headers.get('x-cache-paginas'), 'guardada', ruta)
+    }
+    const n = guardado.size
+    for (const ruta of ['/juegos/la-feria.avif', '/juegos/pichanga?sala=abc', '/investigacion', '/3d/esquina.glb', '/iax']) assert.equal((await pedir(ruta)).headers.get('x-cache-paginas'), null, ruta)
+    assert.equal(guardado.size, n)
+})
