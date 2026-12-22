@@ -402,3 +402,17 @@ ol.md-avisos { list-style: decimal; }
 .es-plano canvas { display: block; width: 100%; height: auto; border-radius: 6px; image-rendering: pixelated; }
 .es-plano figcaption { margin-top: 6px; font-size: 13.5px; color: var(--mut); }
 .es-mensaje { font-family: var(--font-inter, system-ui), sans-serif; font-size: 16px; }
+
+/* Arte ASCII: el dibujo llena el ancho del lado; la cámara se ve chica al lado de su botón. */
+.as-marco { display: grid; place-items: center; min-height: 180px; overflow: hidden; border: 1px solid var(--linea-2); border-radius: 10px; background: #0f1724; color: var(--tinta); }
+.as-marco[data-fondo="claro"] { background: #fff; }
+.as-marco[data-fondo="transparente"] { background: repeating-conic-gradient(#1b2434 0 25%, #131b29 0 50%) 0 0 / 20px 20px; }
+.as-marco pre { width: max-content; margin: 0; font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; font-size: 5px; line-height: 1; letter-spacing: 0; }
+.as-marco canvas { display: block; max-width: 100%; max-height: 100%; }
+.as-marco:not(:fullscreen) canvas { width: 100%; height: auto; }
+.as-marco:fullscreen { border: 0; border-radius: 0; }
+.as-camara:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.as-camara video { width: 200px; max-width: 100%; border-radius: 10px; background: var(--fondo-2); scale: -1 1; }
+.as-estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+.as-barra { width: 100%; min-height: 32px; accent-color: var(--acento); }
+.as-ajustes { display: grid; gap: 14px; padding-bottom: 14px; }

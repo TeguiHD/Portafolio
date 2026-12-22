@@ -120,12 +120,13 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         ],
     },
     "ascii": {
-        para: "Convertir una imagen en arte ASCII para un README, una terminal o una firma en texto plano, en blanco y negro o en color.",
-        reviso: "La recomendación ITU-R BT.601, cuyos pesos de luma dan el brillo de cada píxel: 0,299 para el rojo, 0,587 para el verde y 0,114 para el azul.",
-        funciona: "Corre en tu navegador con la API de canvas: la imagen no se sube. Se reduce a una grilla de 30 a 200 columnas y el brillo elige el carácter. El PNG pinta cada carácter en su celda, para que los bloques ░▒▓█ no descuadren la grilla.",
-        comprueba: "Una prueba sube una imagen y revisa que el resultado tenga «@» y que «Invertir» lo cambie. Las descargas en TXT, HTML y PNG todavía no tienen prueba.",
+        para: "Convertir una imagen, o la cámara en vivo, en arte ASCII para un README, una terminal o una firma en texto plano.",
+        reviso: "La recomendación ITU-R BT.601, cuyos pesos dan el brillo de cada píxel (0,299 para el rojo, 0,587 para el verde y 0,114 para el azul), y el orden de los puntos braille en Unicode, para que cada uno caiga en su lugar.",
+        funciona: "Corre en tu navegador: ni la imagen ni el video se suben. Se reduce a una grilla de 20 a 200 columnas y el brillo elige el carácter. En braille cada carácter dibuja ocho puntos y el error se reparte entre los vecinos, con el método de Floyd y Steinberg. La cámara se convierte 15 veces por segundo.",
+        comprueba: "Las pruebas revisan que el dibujo llene el ancho sin salirse, que cada ajuste lo cambie y que baje en los cuatro formatos. Otra pone una cámara de mentira y confirma que se mueve, se congela y se suelta al apagarla.",
         fuentes: [
             { nombre: "ITU-R BT.601", url: "https://www.itu.int/rec/R-REC-BT.601" },
+            { nombre: "Unicode: patrones braille", url: "https://www.unicode.org/charts/PDF/U2800.pdf" },
         ],
     },
     "enlaces": {

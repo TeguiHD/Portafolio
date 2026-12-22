@@ -529,7 +529,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         slug: "ascii",
         title: "Convertir una Foto en Imagen ASCII Art Online Gratis",
         description:
-            "Convierte una imagen en arte ASCII con varios juegos de caracteres, color y ajustes de brillo y contraste. Copia el texto o descárgalo en TXT, PNG o HTML.",
+            "Convierte una foto o tu cámara en vivo en arte ASCII, con letras, bloques o puntos braille y los colores que elijas. Copia el texto o bájalo en PNG o HTML.",
         h1: "Conversor de imagen a ASCII art",
         primaryKeyword: "convertir imagen a ascii art",
         secondaryKeywords: [
@@ -538,8 +538,10 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "ascii art en color",
             "image to ascii converter",
             "ascii art online gratis",
+            "imagen a braille",
+            "cámara en ascii",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-22",
     },
 
     "banner-ascii": {

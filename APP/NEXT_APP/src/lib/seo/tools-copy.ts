@@ -1608,23 +1608,23 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
     },
     ascii: {
         intro:
-            "El arte ASCII convierte una imagen en texto: cada zona de la foto se reemplaza por el carácter cuya densidad visual se parece a ese nivel de brillo. Esta herramienta hace esa traducción con varios juegos de caracteres, o con los tuyos, en blanco y negro o en color. Puedes ajustar brillo, contraste y nitidez antes de convertir, y exportar como texto, PNG o HTML en color. Sirve para banners de terminal, firmas de correo y por el gusto de ver una foto hecha de letras.",
+            "El arte ASCII convierte una imagen en texto: cada zona de la foto se reemplaza por el carácter cuya densidad visual se parece a ese nivel de brillo. Esta herramienta lo hace con una foto o con tu cámara en vivo, usando letras, bloques, puntos braille o los caracteres que tú elijas, en un color o en los de la foto. Se exporta como PNG, texto, HTML o con códigos de color para la terminal. Sirve para un README, una firma en texto plano y por el gusto de verse hecho de letras.",
         steps: [
             {
-                title: "Carga la imagen",
-                body: "JPG, PNG, GIF, WebP o BMP de hasta 10 MB. Las de contraste alto y sujeto claro funcionan mejor: una foto plana de tonos medios se convierte en una masa de caracteres sin forma reconocible.",
+                title: "Carga una imagen o enciende la cámara",
+                body: "JPG, PNG, GIF, WebP o BMP de hasta 10 MB. Con la cámara el dibujo se mueve contigo y «Congelar» deja quieto el cuadro que te guste. Las imágenes con un sujeto claro funcionan mejor que las planas.",
             },
             {
-                title: "Ajusta ancho y caracteres",
-                body: "El ancho, de 30 a 200 columnas, es la resolución: más columnas, más detalle y más texto. El juego de caracteres cambia el aspecto: estándar, detallado, bloques, simple, binario o uno propio, de oscuro a claro.",
+                title: "Elige las columnas y el estilo",
+                body: "Las columnas, de 20 a 200, son la resolución: más columnas, más detalle y más texto. El estilo cambia el aspecto: estándar, detallado, bloques, simple, binario o tus propias letras. Braille es el más fino, con ocho puntos en cada carácter.",
             },
             {
-                title: "Afina la imagen",
-                body: "Brillo, contraste, saturación, tono, escala de grises, sepia y nitidez se aplican antes de convertir. Invertir cambia qué zonas llevan los caracteres más densos.",
+                title: "Elige color y fondo",
+                body: "Un solo color, los de la foto, o el verde y el ámbar de las pantallas antiguas. Si lo vas a pegar sobre blanco, elige fondo claro y el dibujo se da vuelta solo. Brillo, contraste y nitidez están en «Ajustar la imagen».",
             },
             {
                 title: "Exporta",
-                body: "Copia el texto o bájalo en TXT para una terminal o un README. El PNG sale tal como se ve, en color si lo activaste y con fondo transparente si lo eliges; el HTML conserva el color.",
+                body: "Copia el texto o bájalo en TXT para un README. El PNG y el HTML salen tal como se ven, con su color y su fondo. El archivo para terminal lleva los colores de la foto: se muestra con el comando cat.",
             },
         ],
         useCases: [
@@ -1655,12 +1655,16 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
                 answer: "Es cuántas columnas de texto tendrá el resultado, y equivale a su resolución. Más ancho da más detalle pero produce bloques enormes de texto. Para una terminal estándar, entre 80 y 120 columnas es el rango que se ve completo sin cortarse.",
             },
             {
-                question: "¿Se sube mi imagen a algún servidor?",
-                answer: "No. La conversión lee los píxeles con la API Canvas del navegador y la imagen no se transmite. Todo el procesamiento es local, así que puedes convertir cualquier imagen sin que salga de tu equipo.",
+                question: "¿Por qué el braille se ve con más detalle?",
+                answer: "Porque cada carácter braille tiene una cuadrícula de 2 por 4 puntos, y cada punto se prende o se apaga por separado. Donde una letra muestra un solo tono, el braille dibuja ocho puntos. Los medios tonos se logran repartiendo el error de cada punto entre sus vecinos, igual que en un diario impreso.",
+            },
+            {
+                question: "¿Se sube mi imagen o lo que ve la cámara?",
+                answer: "No. La conversión lee los píxeles en tu navegador y nada se transmite, tampoco el video. La cámara se enciende solo cuando la pides, no se graba y se suelta al apagarla o al salir de la página.",
             },
             {
                 question: "¿Puedo conservar los colores de la foto?",
-                answer: "Sí. Con el modo color, cada carácter toma el color de su zona. El color se ve en la vista previa, en el PNG y en el HTML; el TXT y el texto copiado son solo caracteres, porque el texto plano no guarda color.",
+                answer: "Sí. En Color elige «Los de la foto» y cada carácter toma el color de su zona. Se ve en la vista previa, en el PNG, en el HTML y en el archivo para terminal; el TXT y el texto copiado son solo caracteres, porque el texto plano no guarda color.",
             },
         ],
     },

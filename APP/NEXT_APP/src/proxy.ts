@@ -438,9 +438,9 @@ function politicaDePermisos(pathname: string): string {
     if (pathname === '/herramientas/qr' || pathname === '/escritorio' || pathname === '/escritorio/app/qr') {
         politica = politica.replace('geolocation=()', 'geolocation=(self)')
     }
-    // Cada caso de IA pide solo lo suyo, y solo en su página: la voz y el tarareo, el micrófono; el lápiz, la cámara.
+    // Cada página pide solo lo suyo: la voz y el tarareo, el micrófono; el lápiz y el arte ASCII en vivo, la cámara.
     if (pathname === '/ia/voz' || pathname === '/ia/tararea') politica = politica.replace('microphone=()', 'microphone=(self)')
-    if (pathname === '/ia/lapiz') politica = politica.replace('camera=()', 'camera=(self)')
+    if (pathname === '/ia/lapiz' || pathname === '/herramientas/ascii') politica = politica.replace('camera=()', 'camera=(self)')
     return politica
 }
 

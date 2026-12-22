@@ -16,6 +16,75 @@ export interface ResultadoAscii {
     texto: string;
 }
 
+const brilloDe = (d: Uint8ClampedArray, i: number) => 0.299 * d[i]! + 0.587 * d[i + 1]! + 0.114 * d[i + 2]!;
+
+/**
+ * Estira las luces para que la imagen use toda la rampa: lo más oscuro (2 %) pasa a negro y lo más claro (2 %) a blanco.
+ * Una imagen lisa queda igual: no hay nada que estirar.
+ */
+export function estirarLuces(datos: Uint8ClampedArray): Uint8ClampedArray {
+    const cuentas = new Uint32Array(256), total = datos.length / 4;
+    for (let i = 0; i < datos.length; i += 4) cuentas[Math.round(brilloDe(datos, i))]!++;
+    let bajo = 0, alto = 255;
+    for (let suma = cuentas[0]!; suma <= total * 0.02 && bajo < 255; suma += cuentas[++bajo]!);
+    for (let suma = cuentas[255]!; suma <= total * 0.02 && alto > 0; suma += cuentas[--alto]!);
+    if (alto - bajo < 24 || (bajo === 0 && alto === 255)) return datos;
+    const salida = new Uint8ClampedArray(datos), k = 255 / (alto - bajo);
+    for (let i = 0; i < datos.length; i += 4) for (let c = 0; c < 3; c++) salida[i + c] = (datos[i + c]! - bajo) * k;
+    return salida;
+}
+
+/** Los ocho puntos de un carácter braille: su bit según la columna y la fila del punto. */
+const PUNTOS = [[0x01, 0x02, 0x04, 0x40], [0x08, 0x10, 0x20, 0x80]] as const;
+
+/**
+ * Cada carácter braille tiene 2 × 4 puntos, así que entra ocho veces más detalle que con una letra por píxel.
+ * Recibe la imagen de (columnas × 2) × (filas × 4) y reparte el error de cada punto entre sus vecinos (Floyd–Steinberg)
+ * para dar los medios tonos. Con `invertido` se marcan los puntos oscuros: para fondo claro.
+ */
+export function pixelesABraille(datos: Uint8ClampedArray, columnas: number, filas: number, invertido: boolean): ResultadoAscii {
+    const ancho = columnas * 2, alto = filas * 4, luz = new Float32Array(ancho * alto), colores = new Uint8ClampedArray(columnas * filas * 3);
+    for (let i = 0; i < luz.length; i++) luz[i] = invertido ? 255 - brilloDe(datos, i * 4) : brilloDe(datos, i * 4);
+    const bits = new Uint8Array(columnas * filas);
+    for (let y = 0; y < alto; y++) for (let x = 0; x < ancho; x++) {
+        const i = y * ancho + x, prende = luz[i]! >= 128, error = luz[i]! - (prende ? 255 : 0);
+        if (prende) bits[(y >> 2) * columnas + (x >> 1)]! |= PUNTOS[x & 1]![y & 3]!;
+        if (x + 1 < ancho) luz[i + 1]! += error * 7 / 16;
+        if (y + 1 < alto) {
+            if (x > 0) luz[i + ancho - 1]! += error * 3 / 16;
+            luz[i + ancho]! += error * 5 / 16;
+            if (x + 1 < ancho) luz[i + ancho + 1]! += error / 16;
+        }
+    }
+    const celdas: string[][] = [];
+    for (let f = 0; f < filas; f++) {
+        const fila: string[] = [];
+        for (let c = 0; c < columnas; c++) {
+            fila.push(String.fromCharCode(0x2800 + bits[f * columnas + c]!));
+            for (let canal = 0; canal < 3; canal++) {
+                let suma = 0;
+                for (let dy = 0; dy < 4; dy++) for (let dx = 0; dx < 2; dx++) suma += datos[((f * 4 + dy) * ancho + c * 2 + dx) * 4 + canal]!;
+                colores[(f * columnas + c) * 3 + canal] = suma / 8;
+            }
+        }
+        celdas.push(fila);
+    }
+    return { columnas, filas, celdas, colores, paso: 1, texto: celdas.map((f) => f.join("")).join("\n") };
+}
+
+/** Con códigos de color de 24 bits para una terminal: se guarda como .ans y se ve con `cat`. */
+export function asciiAAnsi(r: ResultadoAscii): string {
+    return r.celdas.map((fila, y) => {
+        let linea = "", ultimo = "";
+        fila.forEach((ch, x) => {
+            const k = (y * (r.columnas / r.paso) + Math.floor(x / r.paso)) * 3, color = `${r.colores[k]};${r.colores[k + 1]};${r.colores[k + 2]}`;
+            if (ch !== " " && color !== ultimo) { linea += `\x1b[38;2;${color}m`; ultimo = color; }
+            linea += ch;
+        });
+        return `${linea}\x1b[0m`;
+    }).join("\n") + "\n";
+}
+
 /** Enfoque 3×3 (núcleo laplaciano) sobre RGBA; los bordes se copian tal cual. */
 export function enfocar(datos: Uint8ClampedArray, ancho: number, alto: number): Uint8ClampedArray {
     const salida = new Uint8ClampedArray(datos);
@@ -108,7 +177,7 @@ export function pintarAscii(canvas: HTMLCanvasElement, r: ResultadoAscii, op: Op
         const fila = r.celdas[y]!;
         for (let x = 0; x < fila.length; x++) {
             const ch = fila[x]!;
-            if (ch === " ") continue;
+            if (ch === " " || ch === "\u2800") continue;
             if (op.conColor) {
                 const k = (y * (r.columnas / r.paso) + Math.floor(x / r.paso)) * 3;
                 const color = `rgb(${r.colores[k]},${r.colores[k + 1]},${r.colores[k + 2]})`;
@@ -156,7 +225,7 @@ export function asciiAHtml(r: ResultadoAscii, titulo: string, fondo: string | nu
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline';">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Arte ASCII · ${escaparHtml(titulo)}</title>
+<title>Arte ASCII: ${escaparHtml(titulo)}</title>
 <style>
 body { background: ${fondo ?? "transparent"}; margin: 0; padding: 20px; display: flex; justify-content: center; }
 pre { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, "Courier New", monospace; font-size: 8px; line-height: 1; letter-spacing: 0; white-space: pre; color: ${colorTexto}; }

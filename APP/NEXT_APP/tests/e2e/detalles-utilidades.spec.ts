@@ -175,14 +175,53 @@ test("base64: Base64 URL sin relleno se decodifica y los bytes que no son texto 
     await expect(page.locator("main").getByRole("alert")).toContainText("no es texto UTF-8");
 });
 
-test("ascii: ya no hay «Dirección del gradiente», que repetía a Invertir", async ({ page }) => {
+test("ascii: abre con un ejemplo, cambia con cada ajuste y baja en los cuatro formatos", async ({ page }) => {
     await page.goto("/herramientas/ascii");
-    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles(await png(page));
-    const vista = page.getByRole("region", { name: "Resultado en ASCII" }).locator("pre");
+    const marco = page.getByRole("region", { name: "Resultado en ASCII" }), vista = marco.locator("pre");
     await expect(vista).toContainText("@");
-    await page.getByRole("button", { name: "Más opciones" }).click();
-    await expect(page.getByText("Dirección del gradiente")).toHaveCount(0);
+    await expect(page.locator(".md-resultado")).toContainText("Este es un dibujo de ejemplo");
+    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles(await png(page));
+    await expect(page.locator(".md-resultado")).not.toContainText("Este es un dibujo de ejemplo");
+    // El dibujo llena el ancho del marco, sin salirse.
+    const [ancho, caja] = [await vista.evaluate((e) => e.getBoundingClientRect().width), await marco.evaluate((e) => e.clientWidth)];
+    expect(ancho).toBeLessThanOrEqual(caja + 1);
+    expect(ancho).toBeGreaterThan(caja * 0.9);
     const antes = await vista.innerText();
-    await page.getByRole("button", { name: "Invertir" }).click();
+    await page.getByRole("switch", { name: "Invertir luces y sombras" }).check();
     await expect(vista).not.toHaveText(antes);
+    await page.getByRole("button", { name: "Braille", exact: true }).click();
+    await expect(vista).toHaveText(/^[\u2800-\u28ff\s]+$/);
+    await page.getByRole("button", { name: "Los de la foto", exact: true }).click();
+    await expect(marco.locator("canvas")).toBeVisible();
+    for (const [boton, extension] of [["Descargar PNG", "png"], ["TXT", "txt"], ["HTML", "html"], ["Terminal (ANSI)", "ans"]] as const) {
+        const evento = page.waitForEvent("download");
+        await page.getByRole("button", { name: boton, exact: true }).click();
+        expect((await evento).suggestedFilename()).toMatch(new RegExp(`-ascii\\.${extension}$`));
+    }
+});
+
+test("ascii: con la cámara dibuja en vivo, se congela y al apagarla se suelta", async ({ page }) => {
+    // Una cámara de mentira: un lienzo que cambia de color.
+    await page.addInitScript(() => {
+        navigator.mediaDevices.getUserMedia = async () => {
+            const c = document.createElement("canvas"), x = c.getContext("2d")!; c.width = 320; c.height = 240; let n = 0;
+            setInterval(() => { n++; x.fillStyle = "#000"; x.fillRect(0, 0, 320, 240); x.fillStyle = "#fff"; x.fillRect((n * 12) % 320, 40, 90, 160); }, 40);
+            const s = c.captureStream(25); (window as unknown as { pista: MediaStreamTrack }).pista = s.getVideoTracks()[0]!; return s;
+        };
+    });
+    const r = await page.goto("/herramientas/ascii");
+    expect(r!.headers()["permissions-policy"]).toContain("camera=(self)");
+    await page.getByRole("button", { name: "Usar la cámara" }).click();
+    const vista = page.getByRole("region", { name: "Resultado en ASCII" }).locator("pre");
+    await expect(page.locator(".md-resultado")).toContainText("En vivo.");
+    const uno = await vista.innerText();
+    await expect.poll(() => vista.innerText()).not.toBe(uno);
+    await page.getByRole("button", { name: "Congelar" }).click();
+    await page.waitForTimeout(200);
+    const quieta = await vista.innerText();
+    await page.waitForTimeout(400);
+    expect(await vista.innerText()).toBe(quieta);
+    await page.getByRole("button", { name: "Apagar la cámara" }).click();
+    expect(await page.evaluate(() => (window as unknown as { pista: MediaStreamTrack }).pista.readyState)).toBe("ended");
+    await expect(page.locator(".md-resultado")).toContainText("Este es un dibujo de ejemplo");
 });
