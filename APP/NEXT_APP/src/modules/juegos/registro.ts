@@ -12,6 +12,7 @@ export interface PropsEscena { enVentana?: boolean }
  * la portada o /juegos no bajan ninguno.
  */
 export const ESCENAS: Partial<Record<SlugJuego, ComponentType<PropsEscena>>> = {
+    pool: dynamic(() => import("./pool/Pool").then((m) => m.Pool)),
     "la-feria": dynamic(() => import("./feria/Feria").then((m) => m.Feria)),
     comuna: dynamic(() => import("./comuna/Comuna").then((m) => m.Comuna)),
     pichanga: dynamic(() => import("./pichanga/Pichanga").then((m) => m.Pichanga)),
