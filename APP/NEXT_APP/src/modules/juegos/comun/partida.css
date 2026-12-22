@@ -64,3 +64,18 @@
 
 /* El reloj de los juegos de un jugador: cifras fijas para que no baile. */
 .pt-reloj { font-variant-numeric: tabular-nums; }
+
+/* Jugar por enlace: crear la sala, compartirla o entrar con un código. */
+.pt-sala { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; }
+.pt-codigo { margin: 0; display: grid; gap: 2px; color: var(--mut); font-size: 14px; }
+.pt-codigo output { color: var(--txt); font-family: var(--font-mono, ui-monospace, monospace); font-size: 34px; font-weight: 700; letter-spacing: .06em; line-height: 1.1; -webkit-user-select: all; user-select: all; }
+.pt-sala form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+.pt-sala form > div { display: flex; gap: 8px; }
+.pt-sala form label { color: var(--mut); font-size: 15px; }
+.pt-sala input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linea-2); background: transparent; color: var(--txt); font: 600 18px/1.2 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; }
+.pt-sala input:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.pt-sala input[aria-invalid] { border-color: #e5484d; }
+.pt-mal { margin: 0; color: #e5484d; font-size: 14.5px; }
+:root[data-tema="oscuro"] .pt-mal { color: #ff8f93; }
+.pt-sonido { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--txt); font-size: 15px; cursor: pointer; }
+.pt-sonido input { width: 18px; height: 18px; accent-color: var(--acento); }
