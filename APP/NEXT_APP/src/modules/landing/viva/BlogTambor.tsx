@@ -62,12 +62,11 @@ export function BlogTambor({ titulares, ahora, pagina = false, acciones, extra }
     }, [N]);
 
     return (
-        <section id="blog" className={pagina ? "bg-pagina" : "plano"} data-al-cargar={pagina ? "" : undefined} data-forma="olas" aria-labelledby="bg-titulo">
-            <span className="fantasma" aria-hidden="true">hoy</span>
+        <section id="blog" className={pagina ? "bg-pagina" : "plano"} data-al-cargar={pagina ? "" : undefined} aria-labelledby="bg-titulo">
             <Vista className="ancho">
                 <div className="bg-cab">
                     {pagina
-                        ? <h1 id="bg-titulo"><span className="linea-r"><span>Blog<i>.</i></span></span></h1>
+                        ? <h1 id="bg-titulo"><span className="linea-r"><span>Blog</span></span></h1>
                         : <h2 id="bg-titulo"><span className="linea-r"><span>Blog</span></span></h2>}
                     <div className="bg-acc" data-sube="">
                         {acciones ?? (<>

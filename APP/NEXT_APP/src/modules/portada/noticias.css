@@ -1,0 +1,11 @@
+.no-lista { margin: 28px 0 0; padding: 0; list-style: none; }
+.no-lista li { position: relative; padding: 13px 0; border-top: 1px solid var(--linea-2); }
+.no-lista li::before { content: ""; position: absolute; left: -18px; top: 13px; bottom: 13px; width: 4px; border-radius: 4px; background: var(--boton); scale: 1 0; transition: scale .25s var(--curva); }
+.no-lista li:is(:hover, [data-senalado])::before { scale: 1 1; }
+.no-lista a { display: block; color: var(--txt); font-size: 18px; font-weight: 650; line-height: 1.3; text-decoration: none; text-wrap: pretty; }
+.no-lista a::after { content: ""; position: absolute; inset: 0; }
+.no-lista a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.no-lista a:focus-visible { outline: 3px solid var(--txt); outline-offset: 3px; }
+.no-lista small { display: block; margin-top: 3px; font-size: 14.5px; color: var(--mut); }
+.no-vacia { padding: 18px 0; border-top: 1px solid var(--linea-2); }
+@media (max-width: 900px) { .no-lista li::before { left: -14px; } .no-lista a { font-size: 17px; } }

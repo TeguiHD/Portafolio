@@ -1,7 +1,7 @@
 /* El formulario de contacto: un <dialog> modal que sube desde abajo. En celular ocupa el ancho, como una hoja. */
 .ct-dialogo { margin: auto; padding: 0; width: min(560px, 100% - 32px); max-height: calc(calc(100svh / var(--z, 1)) - 32px); overflow: auto; overscroll-behavior: contain;
-  border: 1px solid var(--linea-2); border-radius: 28px; color: var(--txt); text-align: left;
-  background: radial-gradient(120% 70% at 100% 0%, color-mix(in srgb, var(--acento) 13%, transparent), transparent 62%), var(--fondo-2);
+  border: 1px solid var(--linea-2); border-radius: 16px; color: var(--txt); text-align: left;
+  background: var(--fondo-2);
   opacity: 0; translate: 0 28px;
   transition: opacity .3s, translate .4s var(--curva), overlay .4s allow-discrete, display .4s allow-discrete; }
 .ct-dialogo[open] { opacity: 1; translate: 0 0; }
@@ -11,12 +11,12 @@
   transition: background .4s, overlay .4s allow-discrete, display .4s allow-discrete; }
 .ct-dialogo[open]::backdrop { background: rgb(4 6 10 / .74); }
 @starting-style { .ct-dialogo[open]::backdrop { background: rgb(4 6 10 / 0); } }
-:root[data-tema="claro"] .ct-dialogo { background: radial-gradient(120% 70% at 100% 0%, rgb(13 148 136 / .14), transparent 62%), #fff; box-shadow: 0 40px 90px -40px rgb(13 40 60 / .55); }
+:root[data-tema="claro"] .ct-dialogo { background: #fff; }
 :root[data-tema="claro"] .ct-dialogo[open]::backdrop { background: rgb(13 30 44 / .5); }
 
 .ct-form { display: grid; gap: 22px; padding: 30px 32px 28px; }
 .ct-form header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.ct-form h3 { font-size: clamp(30px, calc(4.4vw / var(--z, 1)), 42px); line-height: 1; letter-spacing: -.04em; font-weight: 800; }
+.ct-form h3 { font-size: clamp(30px, calc(4.4vw / var(--z, 1)), 42px); line-height: 1; letter-spacing: -.025em; font-weight: 800; }
 .ct-cerrar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--mut); border: 1px solid var(--linea-2); cursor: pointer; transition: color .25s, border-color .25s, rotate .4s var(--curva); }
 .ct-cerrar:hover { color: var(--txt); border-color: var(--acento); rotate: 90deg; }
 
@@ -39,11 +39,11 @@
 .ct-campo :is(input, textarea):autofill { -webkit-text-fill-color: var(--txt); transition: background-color 9999s; }
 /* El error no depende solo del color: lleva su signo. */
 .ct-error { display: none; align-items: center; gap: 8px; margin-top: 6px; font-size: 14.5px; color: var(--error); }
-.ct-error::before { content: "!"; flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 12px/1 var(--font-inter, Inter), sans-serif; color: var(--fondo-2); background: var(--error); }
+.ct-error::before { content: "!"; flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 12px/1 var(--letra), sans-serif; color: var(--fondo-2); background: var(--error); }
 .ct-campo :is(input, textarea):user-invalid ~ .ct-error { display: flex; }
 /* Cuánto queda del mensaje: aparece cerca del tope (maxLength corta en silencio lo que se pega de más). */
 .ct-cuenta { margin-top: 6px; font: 500 13.5px var(--mono); color: var(--mut); text-align: right; }
-.ct-cuenta[data-tope] { font: 14.5px var(--font-inter, Inter), sans-serif; color: var(--error); text-align: left; }
+.ct-cuenta[data-tope] { font: 14.5px var(--letra), sans-serif; color: var(--error); text-align: left; }
 .ct-fallo { font-size: 15.5px; color: var(--error); }
 .ct-fallo:empty { display: none; }
 

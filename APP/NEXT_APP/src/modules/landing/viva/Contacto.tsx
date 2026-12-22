@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type SyntheticEvent } from "react";
-import { useMateria } from "@/modules/materia/Materia";
+import { useEffect, useRef, useState, type FormEvent, type SyntheticEvent } from "react";
+import { Maqueta } from "@/modules/barrio/Maqueta";
+import { Letrero } from "@/modules/letrero/Letrero";
 import { avisar } from "@/modules/esqueleto/avisos";
 import { copiarTexto } from "@/lib/tools/copiar";
 import { ORIGENES } from "@/lib/contacto-origen";
 import { CORREO_CONTACTO, LIMITES_CONTACTO, MENSAJES_CONTACTO, enviarContacto, medirDesfase, mensajeCorto } from "@/lib/contacto/envio";
-import { Vista } from "./Vista";
+import "@/modules/portada/portada.css";
 import "./contacto.css";
 import "./contacto-formulario.css";
 
@@ -20,13 +21,12 @@ const alEscribir = (e: SyntheticEvent<Campo>) => { const c = e.currentTarget; if
 const campo = { onBlur: marcar, onInvalid: marcar, onInput: alEscribir };
 
 /**
- * Contacto: una palabra enorme, el botón que abre el formulario (con su texto a la vista) y el correo para copiar.
- * El formulario envía a /api/contact lo mismo que la sección anterior.
+ * Contacto: la puerta de la casa. El citófono (o el botón, que es lo mismo) abre el formulario; al enviarlo, la carta entra al
+ * buzón. `comoPagina`: en /contacto la sección es la página entera y su título pasa a ser el h1 (en la portada es un h2).
  */
-/** `comoPagina`: en /contacto la sección es la página entera y su título pasa a ser el h1 (en la portada es un h2). */
 export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
-    const Titulo = comoPagina ? "h1" : "h2";
-    const motor = useMateria();
+    const [golpe, setGolpe] = useState<{ pieza: string; golpe: number } | null>(null);
+    const accionar = (pieza: string) => setGolpe((g) => ({ pieza, golpe: (g?.golpe ?? 0) + 1 }));
     const dialogo = useRef<HTMLDialogElement>(null), abierto = useRef(0), ocupado = useRef(false);
     // Cuánto adelanta o atrasa el reloj del servidor respecto del de este equipo (ms). El servidor compara la hora de
     // apertura con SU reloj: con el del visitante adelantado, vería un envío «demasiado rápido» y lo descartaría en silencio.
@@ -49,13 +49,12 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
     const copiar = () => {
         // Si el navegador no deja copiar, el aviso no lleva el visto bueno: dice que no se pudo y muestra el correo.
         void copiarTexto(CORREO).then((ok) => (ok ? avisar("Correo copiado") : avisar(`No se pudo copiar: ${CORREO}`, false)));
-        motor?.sacudir(9);
     };
     const abrir = () => {
         const d = dialogo.current; if (!d || d.open) return;
         abierto.current ||= Date.now(); // se cuenta desde la primera vez: reabrir con el texto ya escrito no reinicia el reloj
         setFallo(""); // el motivo de un intento anterior no vale para el siguiente
-        d.showModal(); motor?.pausar(true); // con el formulario abierto, nada se mueve detrás
+        d.showModal();
         if (!desfaseMedido.current) {
             desfaseMedido.current = true;
             void medirDesfase().then((d) => { if (d === null) desfaseMedido.current = false; else desfase.current = d; });
@@ -76,7 +75,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
             const r = await enviarContacto({ name: texto("name") || undefined, email: texto("email"), message: texto("message"), origen: texto("origen") || undefined, website: String(datos.get("website") ?? "") }, abierto.current, desfase.current);
             if (r.ok) {
                 f.reset(); setLargo(0); abierto.current = 0; dialogo.current?.close();
-                avisar("Mensaje enviado"); motor?.sacudir(9);
+                avisar("Mensaje enviado"); accionar("buzon");
             } else avisarFallo(r.error);
         } finally {
             ocupado.current = false; setEnviando(false);
@@ -84,26 +83,25 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
     };
 
     return (
-        <section id="contacto" className="plano" data-forma="anillo" data-ancla="#ancla-anillo" aria-labelledby="ct-titulo">
-            <Vista className="ancho centro" id="ancla-anillo">
-                <p className="ct-pre" data-sube="">¿Tienes un proyecto?</p>
-                <Titulo className="ct-titulo" id="ct-titulo"><span className="linea-r" style={{ "--i": 1 } as CSSProperties}><span>Conversemos<i>.</i></span></span></Titulo>
-                <div className="ct-fila" data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                    {/* Primero la acción grande, con su texto a la vista (antes era una flecha sola); el correo, al lado o debajo. */}
-                    <button className="ct-ir" id="ct-abrir" type="button" aria-haspopup="dialog" onClick={abrir}>
-                        Escríbeme un mensaje
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-                    </button>
-                    <button className="ct-correo" id="copiar" type="button" onClick={copiar}><span>{CORREO}</span><i>copiar</i></button>
+        <section id="contacto" className="par" data-parada="" aria-labelledby="ct-titulo">
+            <div className="ancho par-rejilla">
+                <div className="par-texto">
+                    <Letrero como={comoPagina ? "h1" : "h2"} id="ct-titulo" lineas={["Cuéntame", "tu idea"]} tope={128} apertura={0.4} className="par-titulo" />
+                    <p>Dime qué necesitas, aunque todavía sea una idea suelta. Respondo yo, por correo.</p>
+                    <div className="ct-fila">
+                        <button className="boton lleno" id="ct-abrir" type="button" aria-haspopup="dialog" onClick={() => { accionar("citofono"); abrir(); }}>Escribir un mensaje</button>
+                        <button className="ct-correo" id="copiar" type="button" onClick={copiar}><span>{CORREO}</span><i>copiar</i></button>
+                    </div>
+                    <p className="ct-redes">
+                        <a href="https://www.linkedin.com/in/nicoholas-lopetegui/" target="_blank" rel="noopener me">LinkedIn</a>
+                        <a href="https://github.com/TeguiHD" target="_blank" rel="noopener me">GitHub</a>
+                    </p>
                 </div>
-                <div className="ct-redes" data-sube="" style={{ "--i": 3 } as CSSProperties}>
-                    <a href="https://www.linkedin.com/in/nicoholas-lopetegui/" target="_blank" rel="noopener me">LinkedIn ↗</a>
-                    <a href="https://github.com/TeguiHD" target="_blank" rel="noopener me">GitHub ↗</a>
-                </div>
-            </Vista>
+                <Maqueta nombre="puerta" className="par-maqueta" acciona={golpe} onPieza={(id) => { if (id === "citofono" || id === "timbre") window.setTimeout(abrir, 450); }} />
+            </div>
 
             {/* closedby="any": se cierra con Escape o tocando fuera (React todavía no tipa el atributo). */}
-            <dialog className="ct-dialogo" id="ct-dialogo" ref={dialogo} aria-labelledby="ct-dlg-titulo" onClose={() => motor?.pausar(false)} {...{ closedby: "any" }}>
+            <dialog className="ct-dialogo" id="ct-dialogo" ref={dialogo} aria-labelledby="ct-dlg-titulo" {...{ closedby: "any" }}>
                 {/* Al corregir cualquier campo, el motivo del intento anterior se borra: ya no describe lo que hay escrito. */}
                 <form className="ct-form" onSubmit={enviar} onInput={() => { if (fallo) setFallo(""); }}>
                     <header>

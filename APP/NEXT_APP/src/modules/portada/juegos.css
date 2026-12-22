@@ -1,0 +1,17 @@
+/* La fila de juegos llega a los dos bordes de la pantalla y se desplaza sola en su eje. */
+.ju-fila { --lado: max(var(--margen), calc(50% - 640px)); display: grid; grid-auto-flow: column; grid-auto-columns: 340px; gap: 24px; margin: 24px 0 0; padding: 6px var(--lado) 20px; list-style: none; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--lado); scrollbar-color: var(--linea-2) transparent; scrollbar-width: thin; }
+.ju-fila:focus-visible { outline: 3px solid var(--txt); outline-offset: -3px; }
+.ju-fila li { scroll-snap-align: start; }
+.ju-fila a { display: block; color: var(--txt); text-decoration: none; }
+.ju-fila img { display: block; width: 100%; height: auto; margin-bottom: 12px; border-radius: 10px; outline: 3px solid transparent; outline-offset: 3px; transition: outline-color .2s; }
+.ju-fila a:hover img, .ju-fila li[data-elegido] img { outline-color: var(--boton); }
+.ju-fila b { display: block; font-size: 21px; font-weight: 800; font-stretch: 100%; line-height: 1.2; transition: font-stretch .35s var(--curva); }
+.ju-fila a:hover b, .ju-fila li[data-elegido] b { font-stretch: 118%; }
+.ju-fila span { display: block; margin-top: 2px; font-size: 15px; color: var(--mut); }
+.ju-fila a:focus-visible { outline: 3px solid var(--txt); outline-offset: 4px; }
+@media (max-width: 1440px) { .ju-fila { --lado: 72px; } }
+/* En celular, dos columnas en vez de una tira: ningún juego queda cortado en el borde. */
+@media (max-width: 900px) {
+  .ju-fila { --lado: 34px; grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(auto-fill, minmax(min(100%, 132px), 1fr)); gap: 22px 14px; padding-right: var(--margen); overflow: visible; }
+  .ju-fila b { font-size: 18px; }
+}
