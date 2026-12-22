@@ -27,9 +27,10 @@ export async function suscribir(): Promise<PushSubscription> {
     return (await reg.pushManager.getSubscription()) ?? reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(publicKey) });
 }
 
+const RUTAS = { subscribe: "/api/pulse/push/subscribe", unsubscribe: "/api/pulse/push/unsubscribe", estado: "/api/pulse/push/estado", probar: "/api/pulse/push/probar" } as const;
 /** Un pedido a la API de avisos. Siempre lee la respuesta. */
-export async function pedirAviso<T>(que: string, cuerpo: unknown): Promise<T> {
-    const r = await fetch(`/api/pulse/push/${que}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) }).catch(() => null);
+export async function pedirAviso<T>(que: keyof typeof RUTAS, cuerpo: unknown): Promise<T> {
+    const r = await fetch(RUTAS[que], { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) }).catch(() => null);
     const d = (await r?.json().catch(() => null)) as (T & { error?: string }) | null | undefined;
     if (!r?.ok || !d) throw new AvisoError(d?.error ?? "No hubo respuesta. Inténtalo de nuevo en un rato.");
     return d;
