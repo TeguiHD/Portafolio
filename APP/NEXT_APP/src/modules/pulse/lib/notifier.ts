@@ -1,5 +1,7 @@
 import { getPulseNewsCached } from "@/modules/pulse/lib/news-service";
-import { isPulsePushConfigured, notifySubscribersAboutNews } from "@/modules/pulse/lib/push-service";
+import { avisarSuscriptores } from "@/modules/pulse/lib/push-service";
+import { pushConfigurado } from "@/lib/push";
+import { rondaPanel } from "@/services/avisos-panel";
 
 declare global {
   var __pulseNotifierStarted: boolean | undefined;
@@ -8,14 +10,13 @@ declare global {
 const DEFAULT_INTERVAL_MS = 15 * 60 * 1000;
 
 async function runPulsePushCycle() {
-  try {
+  // Por separado: que fallen las fuentes no deja sin recordatorio una entrevista.
+  await Promise.all([
     // Forzada y por la caché compartida: la ronda de feeds que dispara el aviso es la misma que luego sirve el blog
     // (antes eran dos rondas independientes, una del aviso y otra de la página).
-    const { valor: items } = await getPulseNewsCached(true);
-    await notifySubscribersAboutNews(items);
-  } catch (error) {
-    console.error("[Pulse Push Notifier] Error:", error);
-  }
+    getPulseNewsCached(true).then(({ valor }) => avisarSuscriptores(valor)).catch((e) => console.error("[Avisos] Blog:", e)),
+    rondaPanel().catch((e) => console.error("[Avisos] Panel:", e)),
+  ]);
 }
 
 export function startPulseNotifier() {
@@ -23,14 +24,14 @@ export function startPulseNotifier() {
     return;
   }
 
-  if (process.env.PULSE_PUSH_BOOT !== "true" || !isPulsePushConfigured()) {
+  if (process.env.PULSE_PUSH_BOOT !== "true" || !pushConfigurado()) {
     return;
   }
 
   globalThis.__pulseNotifierStarted = true;
 
   const intervalMs = Number(process.env.PULSE_PUSH_POLL_MS || DEFAULT_INTERVAL_MS);
-  console.log(`[Pulse Push Notifier] Started with interval ${intervalMs}ms`);
+  console.log(`[Avisos] Una vuelta cada ${intervalMs} ms`);
 
   void runPulsePushCycle();
   setInterval(() => {

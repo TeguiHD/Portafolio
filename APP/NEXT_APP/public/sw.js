@@ -6,12 +6,14 @@
 // v6 (19-11-2026): las cachés se podan (antes crecían con cada despliegue); al activarse borra las anteriores.
 // v7 (20-11-2026): íconos ?v=5 (los ?v=4 viejos y pesados seguían en la caché de Cloudflare).
 // v9 (18-12-2026): los modelos de IA y sus Workers quedan fuera (al activarse borra las copias que guardó la v8).
-const CACHE_NAME = "portfolio-pwa-v9";
-const STATIC_CACHE = "portfolio-static-v9";
-const DYNAMIC_CACHE = "portfolio-dynamic-v9";
+// v10 (21-12-2026): las páginas visitadas se abren sin conexión, los avisos se pueden ajustar y se renuevan solos.
+const STATIC_CACHE = "portfolio-static-v10";
+const DYNAMIC_CACHE = "portfolio-dynamic-v10";
+const PAGINAS = "portfolio-paginas-v10";
 // Entradas máximas por caché: los paquetes de Next cambian de nombre en cada despliegue y sin tope se acumulan.
-const MAX_STATIC = 150;
+const MAX_STATIC = 320;
 const MAX_DYNAMIC = 40;
+const MAX_PAGINAS = 40;
 
 /** Borra las entradas más viejas (cache.keys() devuelve en orden de inserción). */
 async function podar(nombre, maximo) {
@@ -28,9 +30,6 @@ async function podar(nombre, maximo) {
 // activarse nunca: el PWA no funcionaba. Tampoco tiene sentido guardar páginas privadas
 // en una caché del navegador.
 const STATIC_ASSETS = [
-    "/",
-    "/blog",
-    "/herramientas",
     "/icon-192.png?v=5",
     "/icon-512.png?v=5",
     "/offline.html",
@@ -46,7 +45,6 @@ const API_CACHE_PATTERNS = [
 
 // Install event - cache static assets
 self.addEventListener("install", (event) => {
-    console.log("[SW] Installing service worker...");
 
     event.waitUntil(
         caches.open(STATIC_CACHE).then((cache) =>
@@ -62,7 +60,6 @@ self.addEventListener("install", (event) => {
 
 // Activate event - clean old caches
 self.addEventListener("activate", (event) => {
-    console.log("[SW] Activating service worker...");
 
     event.waitUntil(
         caches.keys().then((cacheNames) => {
@@ -70,11 +67,8 @@ self.addEventListener("activate", (event) => {
                 cacheNames
                     // Solo las versiones viejas de las cachés de este service worker: las demás (por ejemplo la de
                     // transformers.js con los modelos de IA) no son suyas (v9).
-                    .filter((name) => name.startsWith("portfolio-") && name !== STATIC_CACHE && name !== DYNAMIC_CACHE && name !== CACHE_NAME)
-                    .map((name) => {
-                        console.log("[SW] Deleting old cache:", name);
-                        return caches.delete(name);
-                    })
+                    .filter((name) => name.startsWith("portfolio-") && name !== STATIC_CACHE && name !== DYNAMIC_CACHE && name !== PAGINAS)
+                    .map((name) => caches.delete(name))
             );
         })
     );
@@ -171,7 +165,6 @@ async function networkFirst(request) {
 
         return response;
     } catch {
-        console.log("[SW] Network first failed, trying cache:", request.url);
         const cached = await caches.match(request);
         if (cached) {
             return cached;
@@ -191,13 +184,41 @@ async function networkFirst(request) {
     }
 }
 
+/**
+ * Páginas: siempre de la red; si no hay, la última copia que se abrió. La copia guarda su HTML con sus cabeceras (el nonce
+ * de la CSP es el mismo en los dos), así que sus scripts corren. Al recuperar la señal se vuelve a leer de la red.
+ */
 async function networkFirstWithOffline(request) {
+    const ruta = new URL(request.url).pathname;
     try {
-        return await fetch(request);
+        const response = await fetch(request);
+        if (response.ok && response.type === "basic" && !response.redirected) {
+            const copia = response.clone();
+            caches.open(PAGINAS).then(async (c) => { await c.delete(ruta); await c.put(ruta, copia); await podar(PAGINAS, MAX_PAGINAS); }).catch(() => undefined);
+        }
+        return response;
     } catch {
-        console.log("[SW] Network failed for HTML, trying cache");
+        const guardada = await (await caches.open(PAGINAS)).match(ruta);
+        return guardada ?? sinConexion();
+    }
+}
 
-        // Return offline page only; avoid serving stale HTML with outdated headers.
+const textoPlano = (t) => t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** offline.html con la lista de lo que sí se puede abrir: las páginas guardadas, por su título. */
+async function sinConexion() {
+    const base = await caches.match("/offline.html");
+    if (!base) return new Response("Sin conexión", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    try {
+        const cache = await caches.open(PAGINAS), claves = (await cache.keys()).reverse().slice(0, 12), filas = [];
+        for (const k of claves) {
+            const titulo = (await (await cache.match(k)).text()).match(/<title>([^<]{1,140})<\/title>/)?.[1];
+            if (titulo) filas.push(`<li><a href="${textoPlano(new URL(k.url).pathname)}">${titulo.split(" | ")[0]}</a></li>`);
+        }
+        if (!filas.length) return base;
+        const html = (await base.text()).replace("<!-- guardadas -->", `<section class="guardadas"><h2>Lo que tienes guardado</h2><ul>${filas.join("")}</ul></section>`);
+        return new Response(html, { headers: base.headers });
+    } catch {
         return caches.match("/offline.html");
     }
 }
@@ -230,145 +251,52 @@ function shouldCacheAPI(url) {
     return API_CACHE_PATTERNS.some((pattern) => url.includes(pattern));
 }
 
-// Background sync for offline transactions
-self.addEventListener("sync", (event) => {
-    console.log("[SW] Background sync:", event.tag);
-
-    if (event.tag === "sync-transactions") {
-        event.waitUntil(syncPendingTransactions());
-    }
-});
-
-async function syncPendingTransactions() {
-    try {
-        // Get pending transactions from IndexedDB
-        const pending = await getPendingTransactions();
-
-        for (const transaction of pending) {
-            try {
-                const response = await fetch("/api/finance/transactions", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(transaction),
-                });
-
-                if (response.ok) {
-                    await removePendingTransaction(transaction.id);
-                    console.log("[SW] Synced transaction:", transaction.id);
-                }
-            } catch (error) {
-                console.error("[SW] Failed to sync transaction:", error);
-            }
-        }
-    } catch (error) {
-        console.error("[SW] Sync failed:", error);
-    }
-}
-
-// IndexedDB helpers for offline transactions
-const DB_NAME = "finance-offline";
-const STORE_NAME = "pending-transactions";
-
-async function getPendingTransactions() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, 1);
-
-        request.onerror = () => reject(request.error);
-
-        request.onupgradeneeded = () => {
-            const db = request.result;
-            if (!db.objectStoreNames.contains(STORE_NAME)) {
-                db.createObjectStore(STORE_NAME, { keyPath: "id" });
-            }
-        };
-
-        request.onsuccess = () => {
-            const db = request.result;
-            const tx = db.transaction(STORE_NAME, "readonly");
-            const store = tx.objectStore(STORE_NAME);
-            const getAllRequest = store.getAll();
-
-            getAllRequest.onsuccess = () => resolve(getAllRequest.result || []);
-            getAllRequest.onerror = () => reject(getAllRequest.error);
-        };
-    });
-}
-
-async function removePendingTransaction(id) {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, 1);
-
-        request.onerror = () => reject(request.error);
-
-        request.onsuccess = () => {
-            const db = request.result;
-            const tx = db.transaction(STORE_NAME, "readwrite");
-            const store = tx.objectStore(STORE_NAME);
-            store.delete(id);
-
-            tx.oncomplete = () => resolve();
-            tx.onerror = () => reject(tx.error);
-        };
-    });
-}
-
-// Push notifications
+// Avisos --------------------------------------------------------------------
+// La carga la arma src/modules/pulse/lib/avisos.ts (tipo Carga).
 self.addEventListener("push", (event) => {
-    console.log("[SW] Push received:", event.data?.text());
-
-    const data = event.data?.json() || {};
-
-    const options = {
-        body: data.body || "Tienes una nueva notificación",
-        icon: data.icon || "/icon-192.png?v=5",
-        badge: data.badge || "/badge-72.png?v=5",
-        image: data.image || "/icon-512.png?v=5",
-        tag: data.tag || "digital-pulse-news",
+    let d = {};
+    try { d = event.data?.json() ?? {}; } catch { /* sin contenido legible: igual hay que mostrar algo */ }
+    const opciones = {
+        body: d.cuerpo || "Hay novedades en devnico.cl",
+        icon: "/icon-192.png?v=5",
+        badge: "/badge-72.png?v=5",
+        tag: d.etiqueta || "devnico",
+        // Con la misma etiqueta el aviso nuevo reemplaza al anterior en vez de amontonarse; esto hace que igual suene.
         renotify: true,
-        vibrate: [100, 50, 100],
-        data: {
-            url: data.url || "/blog",
-        },
-        actions: [
-            { action: "open", title: "Ver" },
-            { action: "dismiss", title: "Cerrar" },
-        ],
+        lang: "es-CL",
+        data: { url: d.url || "/blog" },
+        actions: [{ action: "abrir", title: "Leer" }, ...(d.ajustar ? [{ action: "ajustar", title: "Ajustar avisos" }] : [])],
+        ...(d.imagen ? { image: d.imagen } : {}),
     };
-
-    event.waitUntil(
-        self.registration.showNotification(data.title || "Digital Pulse", options)
-    );
+    event.waitUntil(Promise.all([
+        self.registration.showNotification(d.titulo || "devnico.cl", opciones),
+        d.globo && self.navigator.setAppBadge ? self.navigator.setAppBadge().catch(() => undefined) : undefined,
+    ]));
 });
 
 self.addEventListener("notificationclick", (event) => {
-    console.log("[SW] Notification clicked:", event.action);
-
     event.notification.close();
-
-    if (event.action === "dismiss") {
-        return;
-    }
-
-    const urlToOpen = event.notification.data?.url || "/blog";
-
-    event.waitUntil(
-        self.clients.matchAll({ type: "window" }).then((clients) => {
-            // Focus existing window if available
-            for (const client of clients) {
-                if (client.url === urlToOpen && "focus" in client) {
-                    return client.focus();
-                }
+    const destino = new URL(event.action === "ajustar" ? "/blog?avisos=1" : event.notification.data?.url || "/blog", self.location.origin);
+    event.waitUntil((async () => {
+        // Lo del propio sitio reutiliza una ventana que ya esté en esa página; lo de afuera siempre abre una nueva.
+        if (destino.origin === self.location.origin) {
+            for (const c of await self.clients.matchAll({ type: "window" })) {
+                if (new URL(c.url).pathname === destino.pathname && "focus" in c) { await c.focus(); if (c.url !== destino.href) await c.navigate(destino.href).catch(() => undefined); return; }
             }
-
-            // Open new window
-            if (self.clients.openWindow) {
-                return self.clients.openWindow(urlToOpen);
-            }
-        })
-    );
+        }
+        await self.clients.openWindow(destino.href);
+    })());
 });
 
-console.log("[SW] Service worker loaded");
+// El navegador puede cambiar la dirección de avisos por su cuenta: sin esto dejaban de llegar y nadie se enteraba.
+self.addEventListener("pushsubscriptionchange", (event) => {
+    event.waitUntil((async () => {
+        const antes = event.oldSubscription;
+        const nueva = event.newSubscription ?? (antes?.options ? await self.registration.pushManager.subscribe(antes.options) : null);
+        if (!antes || !nueva) return;
+        await fetch("/api/pulse/push/renovar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ anterior: antes.endpoint, nueva: nueva.toJSON() }) });
+    })().catch(() => undefined));
+});
 
 // Cede el mando en cuanto la página lo pide (barra de «hay una versión nueva»).
 self.addEventListener("message", (event) => {

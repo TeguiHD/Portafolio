@@ -14,12 +14,24 @@ interface CreateNotificationParams {
     expiresAt?: Date;
 }
 
+/** Lo que además de quedar en el panel llega al teléfono: firmas, entradas nuevas y todo lo de prioridad alta. */
+async function alEquipo(p: CreateNotificationParams) {
+    if (p.priority !== "HIGH" && p.priority !== "CRITICAL" && p.type !== "SESSION_FROM_NEW_LOCATION") return;
+    try {
+        // Se carga al usarlo: este archivo lo importa el inicio de sesión y no debe arrastrar todo lo demás.
+        const { avisarDuenos, avisarUsuario } = await import("@/services/avisos-panel");
+        const carga = { titulo: p.title, cuerpo: p.message.slice(0, 200), url: "/admin/notifications", etiqueta: `panel-${p.type.toLowerCase()}` };
+        if (p.targetUserId) await avisarUsuario(p.targetUserId, carga, true);
+        else await avisarDuenos(carga, true);
+    } catch { /* el aviso ya quedó en el panel */ }
+}
+
 /**
  * Create a new admin notification
  */
 export async function createNotification(params: CreateNotificationParams) {
     try {
-        return await prisma.adminNotification.create({
+        const creada = await prisma.adminNotification.create({
             data: {
                 type: params.type,
                 priority: params.priority || "MEDIUM",
@@ -33,6 +45,8 @@ export async function createNotification(params: CreateNotificationParams) {
                 expiresAt: params.expiresAt,
             },
         });
+        void alEquipo(params);
+        return creada;
     } catch (error) {
         console.error("[NotificationService] Error creating notification:", error);
         // Don't throw - notifications should not break main flows

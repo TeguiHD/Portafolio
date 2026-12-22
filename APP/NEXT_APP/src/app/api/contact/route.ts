@@ -7,6 +7,7 @@ import { logger } from "@/lib/logger";
 import crypto from "crypto";
 import { normalizarOrigen } from "@/lib/contacto-origen";
 import { avisarContacto } from "@/lib/contacto/aviso";
+import { avisarDuenos } from "@/services/avisos-panel";
 
 // Rate limit: 3 messages per hour per IP
 const RATE_LIMIT = 3;
@@ -264,6 +265,8 @@ export async function POST(request: NextRequest) {
             const aviso = { nombre: sanitizedName, correo: sanitizedEmail, mensaje: sanitizedMessage, origen: _contactMessage.origen };
             after(async () => {
                 const salio = await avisarContacto(aviso, { url: process.env.AVISO_CONTACTO_URL, token: process.env.AVISO_CONTACTO_TOKEN });
+                // Y al teléfono, si está activado. Solo el nombre: el texto se lee en el panel, no en la pantalla bloqueada.
+                await avisarDuenos({ titulo: "Mensaje nuevo", cuerpo: sanitizedName ? `${sanitizedName} te escribió desde el sitio.` : "Alguien te escribió desde el sitio.", url: "/admin/contact", etiqueta: "mensaje" }, true);
                 if (!salio && process.env.AVISO_CONTACTO_URL) logger.warn("[Contact] Aviso por correo no salió", { ipHash });
             });
         }

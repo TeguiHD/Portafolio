@@ -455,7 +455,7 @@ function Filtro<T extends string>({ id, etiqueta, valor, alCambiar, opciones }: 
     );
 }
 
-export default function NotificationsPageClient() {
+export default function NotificationsPageClient({ children }: { children?: React.ReactNode }) {
     const router = useRouter();
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [loading, setLoading] = useState(true);
@@ -655,8 +655,10 @@ export default function NotificationsPageClient() {
                 )}
             </header>
 
+            <div className="mt-8">{children}</div>
+
             {/* Cifras: «Sin leer» y «Críticas sin leer» también sirven de filtro rápido. */}
-            <div role="group" aria-label="Cifras de notificaciones" className="mt-8 grid grid-cols-2 border-y border-[var(--linea)] md:grid-cols-4">
+            <div role="group" aria-label="Cifras de notificaciones" className="grid grid-cols-2 border-y border-[var(--linea)] md:grid-cols-4">
                 <Cifra valor={stats.total} etiqueta="En total" />
                 <Cifra
                     valor={stats.unread}

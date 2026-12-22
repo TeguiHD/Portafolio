@@ -1,12 +1,9 @@
 import { NextResponse } from "next/server";
-import { getPulsePushPublicKey, isPulsePushConfigured } from "@/modules/pulse/lib/push-service";
+import { clavePublica, pushConfigurado } from "@/lib/push";
 
 export const runtime = "nodejs";
 
 export async function GET() {
-  if (!isPulsePushConfigured()) {
-    return NextResponse.json({ error: "Push notifications no configuradas." }, { status: 503 });
-  }
-
-  return NextResponse.json({ publicKey: getPulsePushPublicKey() });
+  if (!pushConfigurado()) return NextResponse.json({ error: "Los avisos no están configurados." }, { status: 503 });
+  return NextResponse.json({ publicKey: clavePublica() });
 }
