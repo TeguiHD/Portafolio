@@ -92,7 +92,7 @@ export function ToolSeoContent({ slug }: ToolSeoContentProps) {
             </div>
             </details>
 
-            {slug === "qr" && <Link href="/ar" className="mt-5 flex min-h-11 items-center justify-between gap-4 rounded-xl border border-violet-300/20 bg-violet-300/5 p-4 text-sm text-violet-200"><span>QR con realidad aumentada: formatos, compatibilidad y ejemplo</span><span aria-hidden="true">→</span></Link>}
+            {slug === "qr" && <p className="mt-5 text-sm text-[var(--mut)]"><Link href="/ar" className="inline-flex min-h-11 items-center text-[var(--txt)] underline underline-offset-4 hover:text-[var(--acento)]">QR con realidad aumentada: formatos, compatibilidad y ejemplo</Link></p>}
 
             {/* Las relacionadas van al final de la herramienta, en «También te puede servir» (CarcasaHerramientas). */}
         </section>

@@ -19,7 +19,7 @@
 
 /* Ver un modelo: lo que hay que tocar a un lado y la vista 3D al otro. En el teléfono, primero lo que hay que tocar. */
 .ar-ver { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px clamp(28px, calc(4.5vw / var(--z, 1)), 64px); align-items: start; padding-block: 16px 72px; }
-.ar-ver h1 { margin: 0; font-size: clamp(36px, calc(4.6vw / var(--z, 1)), 64px); font-weight: 800; letter-spacing: -.025em; line-height: 1; overflow-wrap: anywhere; text-wrap: balance; }
+.viva-portada .ar .ar-ver h1 { margin: 0; font-size: clamp(34px, calc(4.6vw / var(--z, 1)), 64px); font-weight: 800; letter-spacing: -.025em; line-height: 1; overflow-wrap: anywhere; text-wrap: balance; }
 .sm.ar .ar-ver h2 { margin: 0; font-size: clamp(21px, calc(1.8vw / var(--z, 1)), 25px); letter-spacing: -.02em; line-height: 1.2; }
 /* .viva-portada section es flex y ocupa la pantalla: aquí son bloques de una columna. */
 .viva-portada .ar .ar-ver section { display: block; min-height: 0; padding: 0; }
