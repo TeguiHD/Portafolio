@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/metadata";
+import { Lugares } from "@/modules/taller3d/Lugares";
 import { Taller } from "@/modules/taller3d/Taller";
 import { ACTUALIZADA, CAPAS, MODELO, PASOS, POSTER, PREGUNTAS, RUTA_3D, TRIANGULOS, USOS } from "@/modules/taller3d/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
@@ -56,6 +57,14 @@ export default function Modelado3D() {
                         <ol className="t3-explica" data-sube="" style={orden(1)}>
                             {CAPAS.map((c) => <li key={c.nombre}><h3>{c.nombre}</h3><p>{c.texto}</p><p>En Blender: {c.blender.charAt(0).toLowerCase() + c.blender.slice(1)}</p></li>)}
                         </ol>
+                    </Vista>
+                </section>
+
+                <section id="lugares" className="plano" aria-labelledby="t3-lugares">
+                    <Vista className="ancho">
+                        <h2 id="t3-lugares"><span className="linea-r"><span>El resto del barrio</span></span></h2>
+                        <p className="t3-datos">Cada sección del sitio tiene su lugar, hecho igual que la esquina. Elige uno, prueba sus piezas y descárgalo para abrirlo en Blender. Sale con los colores del día o de la noche, según el tema que tengas puesto.</p>
+                        <Lugares />
                     </Vista>
                 </section>
 

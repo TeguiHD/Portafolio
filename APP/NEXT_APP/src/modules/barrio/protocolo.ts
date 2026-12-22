@@ -21,10 +21,13 @@ export type AlBarrio =
     | { t: "toque"; id: number; x: number; y: number; dedo: boolean }
     | { t: "acciona"; id: number; pieza: string }
     /** Resalta una pieza desde un enlace de la página. */
-    | { t: "senala"; id: number; pieza: string | null };
+    | { t: "senala"; id: number; pieza: string | null }
+    /** Arma el archivo 3D de la maqueta, con los colores de la hora que se ve. */
+    | { t: "exporta"; id: number };
 
 export type DelBarrio =
-    | { t: "lista"; id: number; piezas: { id: string; toca: string }[] }
+    | { t: "lista"; id: number; piezas: { id: string; toca: string }[]; triangulos: number }
     | { t: "sobre"; id: number; pieza: string | null; x: number; y: number }
     | { t: "accion"; id: number; pieza: string; activa: boolean }
+    | { t: "glb"; id: number; datos: ArrayBuffer }
     | { t: "falla"; motivo: string };

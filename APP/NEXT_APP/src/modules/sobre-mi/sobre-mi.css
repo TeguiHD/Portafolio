@@ -1,5 +1,5 @@
 /* Sobre mí (prefijo sm-), con el lenguaje de la portada (clase viva-portada del esqueleto). */
-.sm-migas { padding-top: 96px; }
+.sm-migas { padding-top: 108px; }
 .sm-migas nav { max-width: none; margin: 0; padding: 0; }
 #inicio.sm-cab { padding-block: 24px 40px; min-height: auto; display: block; }
 .sm-cab-rejilla { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 24px 40px; align-items: center; }

@@ -8,6 +8,7 @@ import { escucharGestos } from "@/modules/esquina/gestos";
 import type { AlTrabajador, DelTrabajador } from "@/modules/esquina/protocolo";
 import { TEMPORADAS, type Temporada } from "@/modules/temporadas/calendario";
 import "@/modules/esquina/esquina.css";
+import { bajar } from "./bajar";
 import { CAPAS, EN_LA_MESA, MODELO, POSTER, POSTER_ALTO, POSTER_ANCHO, RESPONDEN } from "./datos";
 
 const LOCALES = [[-1, "Toda la esquina"], [0, "Florería"], [1, "Oficinas"], [2, "Taller"]] as const;
@@ -21,12 +22,6 @@ const DOS_ESTADOS: Record<string, string> = { toldo: "abierto", cortina: "abiert
 
 const enlaceCon = (nombre: string) => `${location.origin}${location.pathname}#${new URLSearchParams({ [CLAVE_ENLACE]: nombre })}`;
 const nombreCapa = (v: number) => (Number.isInteger(v) ? CAPAS[v].nombre : `Entre ${CAPAS[Math.floor(v)].nombre.toLowerCase()} y ${CAPAS[Math.ceil(v)].nombre.toLowerCase()}`);
-
-function bajar(datos: BlobPart, tipo: string, nombre: string) {
-    const url = URL.createObjectURL(new Blob([datos], { type: tipo })), a = document.createElement("a");
-    a.href = url; a.download = nombre; a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 
 /**
  * El taller de /3d: la misma esquina de la portada, con todo lo que se le puede hacer a mano y también en botones (así sirve con

@@ -119,7 +119,7 @@ function ala(k: Kit, s: number) {
             const pivote = k.pos([u, 2.55, .231]);
             for (const a of lados) k.caja(u + .277 * a, 2.623, .236, .079, .275, .097, C.maderaClara);
             k.girar(u, 1.911, .223, 0, () => k.pieza("diario:" + i, () => portada(k, i), {
-                toca: "Ver portada · " + tapas[i], dura: 1.72, modo: "golpe",
+                toca: `Abrir el diario «${tapas[i]}»`, dura: 1.72, modo: "golpe",
                 mueve(p, f, t) {
                     const m = impulso(f), a = .033 * sin(t * 1.71 + i * 1.331) + .014 * sin(2.95 * t + i);
                     p.gira("y", -frente + s * .32, pivote).gira("x", a - .31 * m, pivote)
