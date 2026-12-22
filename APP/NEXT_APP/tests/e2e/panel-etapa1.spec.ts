@@ -1,28 +1,17 @@
-import { createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { HAY_ADMIN, sesionDelPanel } from "./panel-entrada";
 
 /**
  * Panel, etapa 1: armazón nuevo (riel, barra, buscador, celular), escritorio «Hoy» con datos reales y tema claro en el interior.
  * Necesita la base de prueba sembrada (prisma/seed.ts + sembrar-panel.ts) y estas variables:
  * ADMIN_PRUEBA_CORREO, ADMIN_PRUEBA_CLAVE y ADMIN_PRUEBA_TOTP (archivo con el secreto). Sin ellas se salta: nunca contra producción.
  */
-const CORREO = process.env.ADMIN_PRUEBA_CORREO, CLAVE = process.env.ADMIN_PRUEBA_CLAVE, TOTP = process.env.ADMIN_PRUEBA_TOTP;
-const ESTADO = "test-results/panel-sesion.json";
-test.skip(!CORREO || !CLAVE || !TOTP, "necesita el admin de prueba sembrado");
+let estado = "";
+test.skip(!HAY_ADMIN, "necesita el admin de prueba sembrado");
 test.describe.configure({ mode: "serial" });
 
-function codigo(secreto: string): string {
-    const alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-    let bits = 0, valor = 0; const bytes: number[] = [];
-    for (const c of secreto.toUpperCase().replace(/[^A-Z2-7]/g, "")) { valor = (valor << 5) | alfabeto.indexOf(c); bits += 5; if (bits >= 8) { bytes.push((valor >>> (bits - 8)) & 0xff); bits -= 8; } }
-    const contador = Buffer.alloc(8); contador.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000)));
-    const h = createHmac("sha1", Buffer.from(bytes)).update(contador).digest(), o = h[h.length - 1]! & 0xf;
-    return (((h[o]! & 0x7f) << 24 | h[o + 1]! << 16 | h[o + 2]! << 8 | h[o + 3]!) % 1e6).toString().padStart(6, "0");
-}
-
 async function abrir(browser: Browser, ancho = 1440, tema?: "claro"): Promise<Page> {
-    const ctx = await browser.newContext({ storageState: ESTADO, viewport: { width: ancho, height: ancho > 900 ? 900 : 844 } });
+    const ctx = await browser.newContext({ storageState: estado, viewport: { width: ancho, height: ancho > 900 ? 900 : 844 } });
     if (tema) await ctx.addInitScript((t) => localStorage.setItem("tema", t), tema);
     return ctx.newPage();
 }
@@ -59,18 +48,7 @@ async function restosOscuros(page: Page) {
     });
 }
 
-test.beforeAll(async ({ browser }) => {
-    const ctx = await browser.newContext(); const page = await ctx.newPage();
-    await page.goto("/acceso");
-    await page.getByLabel("Correo").fill(CORREO!);
-    await page.getByLabel("Contraseña", { exact: true }).fill(CLAVE!);
-    await page.getByRole("button", { name: "Entrar" }).click();
-    await page.getByLabel("Código de tu app autenticadora").fill(codigo(readFileSync(TOTP!, "utf8").trim()));
-    await page.getByRole("button", { name: "Verificar y entrar" }).click();
-    await page.waitForURL(/\/admin/, { timeout: 20000 });
-    await ctx.storageState({ path: ESTADO });
-    await ctx.close();
-});
+test.beforeAll(async ({ browser }) => { estado = await sesionDelPanel(browser); });
 
 test("el riel agrupa las secciones en castellano, con contadores y la actual marcada", async ({ browser }) => {
     const page = await abrir(browser);
