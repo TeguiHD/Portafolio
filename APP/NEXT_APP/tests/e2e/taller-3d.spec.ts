@@ -5,7 +5,7 @@ import { PASOS, PREGUNTAS, RESPONDEN } from "../../src/modules/taller3d/datos";
 import { COSAS } from "../../src/modules/esquina/equipo";
 
 /** /3d: la esquina para desarmarla y la ruta para aprender. Diseño: docs/superpowers/specs/2026-12-22-esquina-por-dentro-design.md */
-const taller = (page: Page) => page.locator(".t3");
+const taller = (page: Page) => page.locator(".t3[data-tocadas]");
 async function abrir(page: Page, ruta = "/3d") {
     await page.goto(ruta);
     await expect(taller(page)).toHaveAttribute("data-estado", "lista", { timeout: 30_000 });
