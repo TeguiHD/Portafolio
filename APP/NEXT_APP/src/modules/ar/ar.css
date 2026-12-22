@@ -1,0 +1,81 @@
+/* /ar, realidad aumentada con un QR (prefijo ar-), sobre la base de Sobre mí (sm-) y del taller 3D (t3-). */
+.ar-cab-rejilla { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 32px clamp(28px, calc(5vw / var(--z, 1)), 72px); align-items: center; }
+.ar-cab h1 { font-size: clamp(42px, calc(6.2vw / var(--z, 1)), 92px); line-height: .95; text-wrap: balance; }
+.ar-cab .sm-lead { margin-top: 22px; max-width: 32ch; font-size: clamp(20px, calc(1.9vw / var(--z, 1)), 26px); line-height: 1.32; }
+.ar-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; margin-top: 28px; }
+.ar-nota { margin: 18px 0 0; max-width: 62ch; color: var(--mut); font-size: 15px; line-height: 1.6; }
+.ar :is(.ar-nota, .ar-visores, .ar-paso p, .t3-explica p) a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; }
+.ar :is(.ar-nota, .ar-visores, .ar-paso p, .t3-explica p) a:hover { text-decoration-color: var(--acento); }
+.ar code { font: 500 .93em/1 var(--mono, ui-monospace), monospace; }
+
+/* El dibujo de la cabecera: la esquina parada sobre una mesa y más grande que la pantalla del teléfono que la muestra. */
+.ar-telefono { position: relative; width: min(100%, 460px); margin: 0 auto; aspect-ratio: 1; display: grid; place-items: center; }
+.ar-telefono::before { content: ""; grid-area: 1 / 1; width: 50%; height: 100%; border: 3px solid var(--txt); border-radius: 38px; background:
+  radial-gradient(circle at 50% 14px, var(--txt) 0 4px, transparent 4.6px),
+  radial-gradient(ellipse 90% 30% at 50% 70%, color-mix(in srgb, var(--acento) 26%, transparent), transparent), var(--fondo-2); }
+.ar-telefono::after { content: ""; grid-area: 1 / 1; width: 92%; aspect-ratio: 1; translate: 0 16%; transform: perspective(700px) rotateX(66deg); border-radius: 50%;
+  background: radial-gradient(circle, var(--mut) 1.6px, transparent 2px) 0 0 / 26px 26px; mask-image: radial-gradient(circle, #000 30%, transparent 68%); opacity: .8; }
+.ar-telefono img { position: relative; z-index: 1; grid-area: 1 / 1; width: 100%; height: auto; }
+
+/* Ver un modelo: lo que hay que tocar a un lado y la vista 3D al otro. En el teléfono, primero lo que hay que tocar. */
+.ar-ver { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px clamp(28px, calc(4.5vw / var(--z, 1)), 64px); align-items: start; padding-block: 16px 72px; }
+.ar-ver h1 { margin: 0; font-size: clamp(36px, calc(4.6vw / var(--z, 1)), 64px); font-weight: 800; letter-spacing: -.025em; line-height: 1; overflow-wrap: anywhere; text-wrap: balance; }
+.sm.ar .ar-ver h2 { margin: 0; font-size: clamp(21px, calc(1.8vw / var(--z, 1)), 25px); letter-spacing: -.02em; line-height: 1.2; }
+.ar-poner { margin-top: 26px; }
+.ar-poner > p, .ar-vista > p { margin: 10px 0 0; max-width: 54ch; color: var(--mut); font-size: 16px; line-height: 1.6; text-wrap: pretty; }
+.ar-lanzar { margin-top: 22px; }
+.ar-lanzar .boton { min-height: 56px; font-size: 18px; }
+.ar-lanzar a[rel="ar"]::after { content: attr(aria-label); }
+.ar-lanzar p { margin: 12px 0 0; max-width: 54ch; color: var(--mut); font-size: 15px; line-height: 1.55; }
+.ar-lanzar .ar-falta { margin: 0; color: var(--txt); font-size: 16.5px; }
+.ar-qr { display: flex; align-items: center; gap: 22px; }
+.ar-qr p { margin: 0; color: var(--txt); font-size: 17px; }
+.ar-qr > div { flex: none; width: 168px; border-radius: 14px; overflow: hidden; background: #fff; }
+.ar-qr svg { display: block; width: 100%; height: auto; }
+.ar-guia { list-style: none; margin: 30px 0 0; padding: 0; border-top: 1px solid var(--linea); }
+.ar-guia li { padding: 16px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: 16px; line-height: 1.6; }
+.ar-guia b { color: var(--txt); font-weight: 650; }
+.ar-guia li b { display: block; }
+.ar-ayuda { margin-top: 14px; }
+.ar-ayuda summary { min-height: 44px; display: flex; align-items: center; color: var(--txt); font-size: 16px; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; cursor: pointer; }
+.ar-ayuda summary::-webkit-details-marker { display: none; }
+.ar-ayuda p { margin: 6px 0 0; color: var(--mut); font-size: 15px; line-height: 1.6; }
+.ar-equipos { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 8px; }
+.ar-equipos button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--mut); font: inherit; font-size: 16px; cursor: pointer; }
+.ar-equipos button[aria-pressed="true"] { border-color: var(--acento); color: var(--txt); font-weight: 600; }
+.ar :is(summary, .ar-equipos button):focus-visible, .ar-visor button:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 4px; }
+
+/* El visor. También se usa solo, dentro del marco de /herramientas/qr. */
+.ar-visor { margin-top: 18px; color: var(--txt); }
+.ar-visor-caja { position: relative; height: clamp(320px, 56svh, 520px); border-radius: 18px; background: radial-gradient(ellipse 70% 46% at 50% 66%, color-mix(in srgb, var(--acento) 16%, transparent), transparent), var(--fondo-2); overflow: hidden; }
+.ar-visor-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.ar-visor-centro svg { color: var(--mut); }
+.ar-visor-centro p { margin: 0; max-width: 38ch; color: var(--mut); font-size: 15.5px; line-height: 1.55; }
+.ar-visor-centro p strong { color: var(--txt); }
+.ar-visor-boton { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--boton); color: var(--boton-tinta); font: 650 16px/1 var(--letra), sans-serif; cursor: pointer; }
+.ar-visor-boton:hover { background: var(--boton-2); }
+.ar-visor-cerrar { position: absolute; z-index: 2; top: 10px; right: 10px; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--fondo) 82%, transparent); color: var(--txt); font: inherit; font-size: 15px; cursor: pointer; }
+.ar-visor-carga { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--fondo) 88%, transparent); font-size: 15px; pointer-events: none; }
+.ar-visor > p { margin: 10px 0 0; color: var(--mut); font-size: 15px; line-height: 1.5; }
+
+.ar-tabla { width: 100%; margin-top: 30px; border-collapse: collapse; border-top: 1px solid var(--linea); text-align: left; font-size: 16.5px; line-height: 1.55; }
+.ar-tabla :is(th, td) { padding: 18px 16px 18px 4px; border-bottom: 1px solid var(--linea); vertical-align: baseline; }
+.ar-tabla thead th { padding-block: 12px; color: var(--mut); font-size: 15px; font-weight: 450; }
+.ar-tabla tbody th { width: 28%; font-weight: 650; }
+.ar-tabla td:last-child { color: var(--mut); }
+.ar-visores { list-style: none; margin: 18px 0 0; padding: 0; }
+.ar-visores a { display: inline-flex; align-items: center; min-height: 44px; font-size: 17px; }
+.ar-invalido { max-width: 46rem; padding-block: 24px 96px; }
+.ar-invalido h1 { margin: 0; font-size: clamp(36px, calc(4.6vw / var(--z, 1)), 64px); font-weight: 800; letter-spacing: -.025em; line-height: 1; text-wrap: balance; }
+
+@media (max-width: 900px) {
+  .ar-cab-rejilla, .ar-ver { grid-template-columns: minmax(0, 1fr); }
+  .ar-telefono { width: min(82%, 340px); }
+}
+@media (max-width: 560px) {
+  .ar-tabla, .ar-tabla :is(tbody, tr, th, td) { display: block; width: auto; }
+  .ar-tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ar-tabla tr { padding: 16px 0; border-bottom: 1px solid var(--linea); }
+  .ar-tabla :is(th, td) { padding: 2px 4px; border: 0; }
+  .ar-qr { flex-direction: column; align-items: flex-start; }
+}
