@@ -184,7 +184,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         slug: "ascii",
         name: "Generador de arte ASCII",
         ancho: "ancha",
-        description: "Convierte una imagen en arte ASCII y descárgalo como texto, HTML o PNG.",
+        description: "Convierte una imagen o tu cámara en vivo en arte ASCII o braille, y descárgalo en PNG, texto o HTML.",
         icon: "ascii",
         category: "utility",
         publicCategory: "generación",
