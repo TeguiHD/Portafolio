@@ -197,7 +197,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         slug: "enlaces",
         name: "Generador de links",
         ancho: "estrecha",
-        description: "Crea enlaces de WhatsApp con mensaje, de correo con asunto y de eventos para Google Calendar u Outlook.",
+        description: "Crea enlaces de WhatsApp con mensaje, de correo, de calendario y de cómo llegar, con su QR y botón web.",
         icon: "link",
         category: "utility",
         publicCategory: "generación",

@@ -129,10 +129,10 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         ],
     },
     "enlaces": {
-        para: "Armar enlaces de WhatsApp con mensaje, de correo con asunto y de eventos para Google Calendar, Outlook o un archivo .ics.",
+        para: "Armar enlaces de WhatsApp con mensaje, de correo con asunto, de eventos para Google Calendar, Outlook o un archivo .ics, y de cómo llegar a un lugar.",
         reviso: "RFC 5545 para el archivo .ics (texto escapado, identificador y fecha de creación, líneas plegadas a 75 octetos), RFC 6068 para los enlaces de correo y el formato wa.me de WhatsApp, que pide el código de país.",
         funciona: "Corre en tu navegador, sin acortador. Las horas van en UTC para que cada calendario las muestre en la zona de quien abre el enlace. Un celular chileno de 9 dígitos recibe el 56 solo. Sin hora, el evento es de día completo.",
-        comprueba: "Las pruebas revisan que 912345678 pase a wa.me/56912345678 con «&» y «/» codificados, que un evento sin hora vaya del 20 al 21 de noviembre y que uno de 22:00 a 02:00 termine al día siguiente. El .ics todavía no tiene prueba.",
+        comprueba: "Las pruebas revisan que 912345678 pase a wa.me/56912345678 con «&» y «/» codificados, que un evento sin hora vaya del 20 al 21 de noviembre y que uno de 22:00 a 02:00 termine al día siguiente. En el .ics revisan los campos obligatorios, el texto escapado y que ninguna línea pase de 75 octetos.",
         fuentes: [
             { nombre: "RFC 5545: iCalendar", url: "https://www.rfc-editor.org/rfc/rfc5545" },
             { nombre: "RFC 6068: el esquema mailto", url: "https://www.rfc-editor.org/rfc/rfc6068" },

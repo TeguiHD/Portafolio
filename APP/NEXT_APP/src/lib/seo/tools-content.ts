@@ -310,7 +310,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         slug: "enlaces",
         title: "Generar un Enlace de WhatsApp Sin Guardar el Número",
         description:
-            "Genera enlaces directos de WhatsApp, correo o eventos de calendario sin necesidad de guardar el número en tu agenda. Comparte el link y empieza a chatear.",
+            "Crea enlaces de WhatsApp con mensaje, de correo, de calendario y de cómo llegar en Google Maps o Waze, con su código QR y un botón para tu página. Gratis.",
         h1: "Generador de enlaces rápidos",
         primaryKeyword: "generar enlace de whatsapp",
         secondaryKeywords: [
@@ -318,8 +318,9 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "generar mailto link",
             "crear enlace de calendario",
             "wa.me link generator",
+            "enlace para llegar con waze o google maps",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-22",
     },
 
     dns: {
