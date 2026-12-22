@@ -500,7 +500,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         comprueba: "Las pruebas revisan los números de línea, las palabras marcadas, los finales de línea de Windows, los textos vacíos y que lo igual que queda lejos de un cambio se junte.",
         fuentes: [
             { nombre: "jsdiff", url: "https://github.com/kpdecker/jsdiff" },
-            { nombre: "An O(ND) Difference Algorithm (E. Myers)", url: "http://www.xmailserver.org/diff2.pdf" },
+            { nombre: "El algoritmo de Myers explicado (J. Coglan)", url: "https://blog.jcoglan.com/2017/02/12/the-myers-diff-algorithm-part-1/" },
         ],
     },
     "credito-hipotecario": {

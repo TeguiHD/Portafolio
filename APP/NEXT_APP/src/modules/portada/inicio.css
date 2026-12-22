@@ -27,3 +27,5 @@
   .elige { gap: 0; }
   .elige button { flex: 1; white-space: normal; padding: 9px 4px; font-size: clamp(12.5px, 3.7vw, 15px); line-height: 1.2; }
 }
+/* Relojes y pantallas mínimas: «Herramientas» es una sola palabra y no se puede cortar. */
+@media (max-width: 300px) { .elige button { padding-inline: 2px; font-size: 12.5px; font-stretch: 75%; } }

@@ -5,14 +5,14 @@
    box-shadow (deja costuras); el brillo va con degradados.
    ============================================================================ */
 html:has(.viva) { scroll-behavior: smooth; }
-/* El fondo va en el body, no en .viva: el lienzo de la materia es fijo y un fondo en .viva lo taparía. */
+/* El fondo va en el body, no en .viva: así también cubre lo que queda al rebotar el desplazamiento. */
 html:has(.viva) body { background: var(--fondo); }
 html:has(.viva.solo-oscuro) body { background: #0f1a31; }
 
 .viva { position: relative; min-height: 100svh; color: var(--txt); overflow-x: clip;
   font: 400 17px/1.6 var(--letra), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 /* Las páginas que aún no se rediseñan por dentro se quedan en oscuro, aunque el visitante haya elegido claro. */
-/* También en <html>: el lienzo de la materia y sus luces viven fuera de .viva y leen de ahí. */
+/* También en <html>: el fondo del body lee de ahí. */
 html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #0f1a31; --fondo-2: #14223e; --sup: #1a2a4a; --linea: #ffffff1c; --linea-2: #ffffff3d;
   --txt: #f3efe4; --mut: #adb9d0; --acento: #5eead4; --acento-tinta: #06231f; --cerca: #8cc4ff;
   --particula: 203 213 225; --particula-acento: 94 234 212; --boton: #ffc65c; --boton-tinta: #2b1a02; --boton-2: #ffd98f; }
@@ -23,6 +23,8 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #0f1a31; --fondo-2: #1
 .viva [hidden] { display: none !important; }
 /* El margen lateral vive en una variable: las filas deslizables que llegan al borde (temas, familias) lo usan para salirse justo eso. */
 .viva { --margen: 24px; }
+/* En el celular, un título con una palabra larga (--largo, de palabraMasLarga) se aprieta y se achica hasta que ella cabe. */
+@media (max-width: 760px) { .viva h1[data-largo] { font-size: min(var(--tam, 46px), calc((100vw / var(--z, 1) - 2 * var(--margen)) / var(--largo, 1))); font-stretch: 75%; letter-spacing: -.02em; text-rendering: geometricPrecision; } }
 .viva .ancho { width: min(1180px, 100% - 2 * var(--margen)); margin-inline: auto; }
 /* El botón lleno es una ventana encendida: color entero, sin halo. Al señalarlo se aclara, como quien prende otra luz. */
 .viva .boton { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 10px;
@@ -114,8 +116,8 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #0f1a31; --fondo-2: #1
 
 
 /* Modo escritorio: la página dentro de una ventana (iframe del mismo origen, data-ventana lo pone TemaInicial) va sin la
-   barra, el pie, las migas, la materia ni los botones de buscar: el escritorio ya tiene los suyos. */
-html[data-ventana] .nb, html[data-ventana] .suelo, html[data-ventana] #materia, html[data-ventana] .frente,
+   barra, el pie, las migas ni los botones de buscar: el escritorio ya tiene los suyos. */
+html[data-ventana] .nb, html[data-ventana] .suelo,
 html[data-ventana] nav[aria-label="Ruta de navegación"], html[data-ventana] .hc-acciones { display: none !important; }
 
 /* ===== Pantallas grandes: 4K, proyectores, pantallas de cine y ultraanchas =====

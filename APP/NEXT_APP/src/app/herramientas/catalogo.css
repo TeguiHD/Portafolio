@@ -8,6 +8,8 @@
 .ht-cab h1 i { color: var(--acento); font-style: normal; }
 .ht-cab p { margin: 14px 0 0; color: var(--mut); font-size: 19px; }
 .ht-cab .ancho { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: 20px 40px; }
+/* La ferretería baja hasta el buscador y queda a su lado: el título no se separa de lo que presenta. */
+@media (min-width: 1200px) { .ht-cab .mq { margin-bottom: -150px; z-index: 1; } }
 @media (max-width: 760px) { .ht-cab .ancho { grid-template-columns: minmax(0, 1fr); } .ht-cab .mq { display: none; } }
 
 #catalogo { padding-block: 34px 90px; display: block; }

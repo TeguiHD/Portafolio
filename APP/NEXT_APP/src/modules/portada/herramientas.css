@@ -22,9 +22,9 @@
 .he-panel a:focus-visible { outline: 3px solid var(--txt); outline-offset: 2px; }
 @media (max-width: 1100px) { .he-panel ul { columns: 2; } }
 @media (max-width: 900px) {
-  .he-cajones { grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); gap: 10px 8px; margin-top: 26px; }
-  .he-cajones button { grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 12px; }
-  .he-cajones svg { grid-column: auto; width: 22px; height: 22px; }
+  .he-cajones { grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); gap: 10px 8px; margin-top: 26px; }
+  .he-cajones button { gap: 8px; padding: 12px; }
+  .he-cajones svg { width: 22px; height: 22px; }
   .he-cajones button:hover, .he-cajones button[aria-selected="true"] { translate: 0 0; }
   .he-cajones button[aria-selected="true"] { box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px var(--txt); }
   .he-panel ul { margin-top: 14px; }

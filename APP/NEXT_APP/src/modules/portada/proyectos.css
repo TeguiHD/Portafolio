@@ -27,7 +27,7 @@
 .py-pie p { margin: 0; max-width: 62ch; color: var(--mut); }
 .py-pie p b { color: var(--txt); font-weight: 650; }
 .py-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
-.py-vistas { display: flex; gap: 4px; }
+.py-vistas { display: flex; flex-wrap: wrap; gap: 4px; }
 .py-vistas button { padding: 8px 14px; border: 1.5px solid transparent; border-radius: 10px; background: none; color: var(--mut); font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer; }
 .py-vistas button:hover { color: var(--txt); }
 .py-vistas button[aria-pressed="true"] { color: var(--txt); border-color: var(--linea-2); }
@@ -37,5 +37,6 @@
   .py-escena { padding: 0 0 12% 0; }
   .py-fono { width: 24%; right: 3%; }
   .py-pie { grid-template-columns: minmax(0, 1fr); }
-  .py-vistas { margin-left: -14px; }
+  .py-vistas { margin-left: -12px; }
+  .py-vistas button { padding-inline: 12px; }
 }

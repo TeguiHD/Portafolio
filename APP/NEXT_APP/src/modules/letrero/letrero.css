@@ -1,7 +1,8 @@
 /* Los letreros: Archivo con su eje de ancho. Una línea se abre o se aprieta hasta llenar la medida, como el recorrido
    pintado en el parabrisas de una micro. */
 .letrero { container-type: inline-size; min-width: 0; }
-.letrero > :is(h1, h2, p) { margin: 0; font-family: var(--letra); font-weight: 800; font-size: min(var(--tope, 120px), 100cqi / var(--em)); line-height: .92; letter-spacing: -.02em; color: var(--txt); }
+.letrero > :is(h1, h2, p) { margin: 0; font-family: var(--letra); font-weight: 800; font-size: min(var(--tope, 120px), 100cqi / var(--em)); line-height: .92; letter-spacing: -.02em; color: var(--txt);
+  text-rendering: geometricPrecision; /* sin redondear el ancho de cada letra al píxel: con letra chica sumaba hasta un 6 % de más */ }
 .letrero span { display: block; width: max-content; font-stretch: var(--a, 100%); white-space: nowrap; }
 /* Se abre una vez: los de arriba al cargar y los demás al llegar a ellos. Solo cambia el ancho de la letra, así que el texto
    está pintado desde el principio y no mueve nada de lo que lo rodea. */

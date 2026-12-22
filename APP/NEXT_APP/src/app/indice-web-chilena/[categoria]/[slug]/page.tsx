@@ -15,6 +15,7 @@ import { DimensionesSitio, RespuestaIaSitio } from "@/modules/indice/Dimensiones
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/servicios/servicios.css";
 import "@/modules/indice/indice.css";
+import { palabraMasLarga } from "@/modules/letrero/ancho";
 
 type Props = { params: Promise<{ categoria: string; slug: string }> };
 
@@ -63,7 +64,7 @@ export default async function SitioIndice({ params }: Props) {
                 <section id="inicio" className="ix-cab ix-cab-chica" aria-labelledby="ix-titulo">
                     <Vista className="ancho">
                         <p className="ix-edicion" data-sube="">Índice de la Web Chilena, {nombreEdicion(EDICION.edicion)}</p>
-                        <h1 id="ix-titulo"><span className="linea-r"><span>{s.nombre}</span></span></h1>
+                        <h1 id="ix-titulo" data-largo="" style={{ "--largo": palabraMasLarga(s.nombre) } as CSSProperties}><span className="linea-r"><span>{s.nombre}</span></span></h1>
                         {s.estado === "medido" && fila ? (
                             <p className="ix-respuesta" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                                 El sitio de {s.nombre} (<a href={s.url} rel="noopener nofollow" target="_blank">{dominio}</a>) tiene nota {fila.nota} de 100{s.dim ? ", el promedio de sus dimensiones medidas" : " en celular"}: puesto {fila.puesto} de {rk.length} entre {c.articulo}.

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useSeccion } from "@/modules/materia/Materia";
+import { useSeccion } from "@/modules/esqueleto/Secciones";
 
 const PARADAS = [["proyectos", "Proyectos"], ["herramientas", "Herramientas"], ["indice", "Índice"], ["blog", "Noticias"], ["juegos", "Juegos"], ["contacto", "Contacto"]] as const;
 

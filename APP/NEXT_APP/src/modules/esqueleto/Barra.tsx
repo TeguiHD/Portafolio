@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { useSeccion } from "@/modules/materia/Materia";
+import { useSeccion } from "./Secciones";
 import { cambiarTema } from "./tema";
 import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import { PanelHerramientas, PanelIndice } from "./MenusBarra";

@@ -12,6 +12,7 @@ import "@/modules/sobre-mi/sobre-mi.css";
 import { EscenaServicio } from "@/modules/servicios/Escena";
 import { Marcador } from "@/modules/servicios/Marcador";
 import "@/modules/servicios/servicios.css";
+import { palabraMasLarga } from "@/modules/letrero/ancho";
 
 /**
  * Una página por servicio (jugada 3 del informe GEO): la pregunta exacta respondida en el primer párrafo, lo que incluye,
@@ -62,7 +63,7 @@ export default async function PaginaServicio({ params }: Props) {
                                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
                                 <span>{s.pregunta}</span>
                             </p>
-                            <h1 id="sv-titulo"><span className="linea-r"><span>{s.titulo}</span></span></h1>
+                            <h1 id="sv-titulo" data-largo="" style={{ "--largo": palabraMasLarga(s.titulo) } as CSSProperties}><span className="linea-r"><span>{s.titulo}</span></span></h1>
                             <p className="sv-respuesta" data-sube="" style={{ "--i": 1 } as CSSProperties}>{s.respuesta}</p>
                             <p className="sv-acciones" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                                 <a className="boton lleno" href="/#contacto">Cuéntame qué necesitas</a>

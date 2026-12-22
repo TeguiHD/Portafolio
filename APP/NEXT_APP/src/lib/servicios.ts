@@ -5,6 +5,8 @@
  * Reglas: solo hechos ya publicados o verificables (proyectos de /sobre-mi, floresdyd.cl, el propio sitio) y cifras
  * medidas con fecha y fuente. Sin precios ni plazos hasta que el titular los entregue: «se cotiza con propuesta escrita».
  */
+import { TOOL_COUNT } from "./tool-count";
+
 export interface Medida {
     pagina: string;
     dispositivo: "celular" | "escritorio";
@@ -136,10 +138,10 @@ export const SERVICIOS: Servicio[] = [
         titulo: "Herramientas web y automatizaciones a medida",
         pregunta: "¿Quién hace herramientas web o automatizaciones a medida en Chile?",
         respuesta:
-            "Nicoholas Lopetegui, desarrollador full stack en Chile, hace herramientas web a medida —calculadoras, generadores, conversores— y automatizaciones que conectan los sistemas que ya usas. En devnico.cl mantiene 38 herramientas gratuitas, de un generador de QR a una calculadora de sueldo líquido con los valores vigentes en Chile, que funcionan en el navegador y se pueden insertar en otros sitios.",
+            `Nicoholas Lopetegui, desarrollador full stack en Chile, hace herramientas web a medida —calculadoras, generadores, conversores— y automatizaciones que conectan los sistemas que ya usas. En devnico.cl mantiene ${TOOL_COUNT} herramientas gratuitas, de un generador de QR a una calculadora de sueldo líquido con los valores vigentes en Chile, que funcionan en el navegador y se pueden insertar en otros sitios.`,
         seo: {
             title: "Herramientas Web y Automatizaciones a Medida en Chile",
-            description: "Calculadoras, generadores y automatizaciones a medida en Chile. Caso real: las 38 herramientas gratis de devnico.cl, con 100 en accesibilidad y SEO.",
+            description: `Calculadoras, generadores y automatizaciones a medida en Chile. Caso real: las ${TOOL_COUNT} herramientas gratis de devnico.cl, con 100 en accesibilidad y SEO.`,
         },
         incluye: [
             "Herramientas que trabajan en el navegador: lo que la persona escribe o sube no sale de su equipo.",
@@ -156,7 +158,7 @@ export const SERVICIOS: Servicio[] = [
         noConviene:
             "Si ya existe una herramienta gratuita que hace exactamente lo que necesitas, úsala: a medida conviene cuando la tuya tiene reglas propias o va dentro de tu marca.",
         caso: {
-            titulo: "Las 38 herramientas de devnico.cl",
+            titulo: `Las ${TOOL_COUNT} herramientas de devnico.cl`,
             enlace: "/herramientas",
             texto:
                 "Imágenes, QR, contraseñas, JSON, redes y una familia chilena (RUT, UF y UTM, sueldo líquido, finiquito, boleta de honorarios, feriados, días hábiles, reajuste por IPC e IVA) con los valores oficiales vigentes y la opción de insertarlas en otros sitios. Todo el cálculo ocurre en el navegador.",
