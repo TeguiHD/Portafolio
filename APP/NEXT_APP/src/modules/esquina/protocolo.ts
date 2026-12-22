@@ -5,15 +5,15 @@ import type { EstadoObjeto, Malla, Objeto } from "./escena.js";
 export type Tema = "oscuro" | "claro";
 export type Fase = "solida" | "estallando" | "figura" | "volviendo";
 export interface Aspecto { noche: boolean; tema: Tema; temporada: Temporada | null }
-/** Puntos relativos al centro del lienzo, en px de pantalla (con el zoom de las pantallas grandes ya aplicado). */
+/** La figura en que se deshace la esquina: puntos relativos al centro del lienzo, en px de pantalla. */
 export interface Silueta { x: Float32Array; y: Float32Array; marca: Uint8Array; n: number }
 /** Polígono convexo de cada local, en px de pantalla desde la esquina de arriba a la izquierda del lienzo. */
 export interface Zona { servicio: 0 | 1 | 2; puntos: number[] }
 export type { EstadoObjeto, Malla, Objeto };
 
 export type AlTrabajador =
-    | ({ t: "iniciar"; lienzo: OffscreenCanvas; ancho: number; alto: number; dpr: number; modesto: boolean; sel: number; anima: boolean; paso: number } & Aspecto)
-    | { t: "medida"; ancho: number; alto: number; dpr: number; paso: number }
+    | ({ t: "iniciar"; lienzo: OffscreenCanvas; ancho: number; alto: number; dpr: number; modesto: boolean; sel: number; anima: boolean } & Aspecto)
+    | { t: "medida"; ancho: number; alto: number; dpr: number }
     | { t: "sel"; k: number }
     | { t: "anima"; si: boolean }
     /** El cursor: (x, y) en el lienzo, o null si está fuera de él; (nx, ny) entre −1 y 1, para la inclinación. */
@@ -37,8 +37,8 @@ export type AlTrabajador =
     | ({ t: "aspecto" } & Aspecto);
 
 export type DelTrabajador =
-    | { t: "lista"; silueta: Silueta; zonas: Zona[]; triangulos: number }
-    | { t: "medida"; silueta: Silueta; zonas: Zona[] }
+    | { t: "lista"; zonas: Zona[]; triangulos: number }
+    | { t: "medida"; zonas: Zona[] }
     | { t: "sel"; k: number }
     /** Lo que hay bajo el cursor, contando lo que tapa a qué: el local (−1: ninguno) y la pieza que responde. */
     | { t: "sobre"; k: number; id: string | null }

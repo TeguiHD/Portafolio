@@ -7,18 +7,15 @@
 html:has(.viva) { scroll-behavior: smooth; }
 /* El fondo va en el body, no en .viva: el lienzo de la materia es fijo y un fondo en .viva lo taparía. */
 html:has(.viva) body { background: var(--fondo); }
-html:has(.viva.solo-oscuro) body { background: #08090d; }
+html:has(.viva.solo-oscuro) body { background: #0f1a31; }
 
 .viva { position: relative; min-height: 100svh; color: var(--txt); overflow-x: clip;
-  font: 400 17px/1.6 var(--font-inter, Inter), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  font: 400 17px/1.6 var(--letra), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 /* Las páginas que aún no se rediseñan por dentro se quedan en oscuro, aunque el visitante haya elegido claro. */
 /* También en <html>: el lienzo de la materia y sus luces viven fuera de .viva y leen de ahí. */
-html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0e1117; --sup: #121722; --linea: #ffffff14; --linea-2: #ffffff29;
-  --txt: #e8edf3; --mut: #93a1b5; --acento: #5eead4; --acento-tinta: #06231f; --cerca: #7dd3fc;
-  --particula: 203 213 225; --particula-acento: 94 234 212; --boton: #5eead4; --boton-tinta: #06231f; }
-.viva::before { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
-  background: radial-gradient(60vw 50vh at 85% 8%, color-mix(in srgb, var(--acento) 11%, transparent), transparent 70%), radial-gradient(50vw 50vh at 0% 70%, color-mix(in srgb, var(--cerca) 8%, transparent), transparent 70%); }
-:root[data-tema="claro"] .viva:not(.solo-oscuro)::before { background: radial-gradient(60vw 52vh at 88% 4%, rgb(13 148 136 / .26), transparent 70%), radial-gradient(54vw 52vh at -4% 62%, rgb(3 105 161 / .2), transparent 70%), radial-gradient(46vw 40vh at 60% 104%, rgb(245 158 11 / .16), transparent 70%); }
+html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #0f1a31; --fondo-2: #14223e; --sup: #1a2a4a; --linea: #ffffff1c; --linea-2: #ffffff3d;
+  --txt: #f3efe4; --mut: #adb9d0; --acento: #5eead4; --acento-tinta: #06231f; --cerca: #8cc4ff;
+  --particula: 203 213 225; --particula-acento: 94 234 212; --boton: #ffc65c; --boton-tinta: #2b1a02; --boton-2: #ffd98f; }
 .viva > #contenido, .viva > main, .viva > footer { position: relative; z-index: 1; }
 .viva > #contenido:focus, .viva > main:focus { outline: none; }
 
@@ -27,21 +24,18 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0
 /* El margen lateral vive en una variable: las filas deslizables que llegan al borde (temas, familias) lo usan para salirse justo eso. */
 .viva { --margen: 24px; }
 .viva .ancho { width: min(1180px, 100% - 2 * var(--margen)); margin-inline: auto; }
-.viva .boton { --mx: 50%; --my: 50%; position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 14px;
-  font-weight: 600; font-size: 16px; isolation: isolate; overflow: hidden; text-decoration: none; cursor: pointer; border: 0; transition: translate .18s var(--curva), box-shadow .25s; }
-.viva .boton::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity .25s;
-  background: radial-gradient(140px circle at var(--mx) var(--my), #ffffff55, transparent 65%); }
-.viva .boton:hover::before { opacity: 1; }
-.viva .boton:hover { translate: 0 -2px; }
-.viva .boton:active { translate: 0 1px; transition-duration: .05s; }
-.viva .boton.lleno { background: var(--boton); color: var(--boton-tinta); box-shadow: 0 1px 0 #ffffff66 inset, 0 10px 30px -12px var(--acento); }
-.viva .boton.linea { border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 60%, transparent); color: var(--txt); }
-.viva .boton.chico { padding: 10px 16px; border-radius: 999px; font-size: 15px; }
+/* El botón lleno es una ventana encendida: color entero, sin halo. Al señalarlo se aclara, como quien prende otra luz. */
+.viva .boton { position: relative; display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 10px;
+  font-weight: 650; font-size: 16.5px; line-height: 1.25; text-decoration: none; cursor: pointer; border: 0; transition: background-color .2s, border-color .2s, translate .12s; }
+.viva .boton:active { translate: 0 2px; }
+.viva .boton.lleno { background: var(--boton); color: var(--boton-tinta); }
+.viva .boton.lleno:hover { background: var(--boton-2); }
+.viva .boton.linea { border: 1.5px solid var(--linea-2); background: transparent; color: var(--txt); }
+.viva .boton.linea:hover { border-color: var(--txt); }
+.viva .boton.chico { padding: 10px 16px; font-size: 15px; }
 .viva .boton svg { transition: translate .25s var(--curva); }
 .viva .boton:hover svg.flecha { translate: 3px -3px; }
-.viva .boton:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
-:root[data-tema="claro"] .viva:not(.solo-oscuro) .boton.linea { background: #fff; box-shadow: 0 2px 4px rgb(13 40 60 / .07), 0 16px 30px -18px rgb(13 40 60 / .4); }
-:root[data-tema="claro"] .viva:not(.solo-oscuro) .boton.lleno { box-shadow: 0 1px 0 #ffffff55 inset, 0 16px 34px -12px rgb(13 118 110 / .65); }
+.viva .boton:focus-visible { outline: 3px solid var(--txt); outline-offset: 3px; }
 
 /* El latido del punto del blog: un anillo que crece y se apaga con scale y opacity (sin repintar cada cuadro). */
 @keyframes latido { from { scale: 1; opacity: .7; } 70% { scale: 3.25; opacity: 0; } to { scale: 3.25; opacity: 0; } }
@@ -80,45 +74,21 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0
 /* --- La portada: secciones, títulos, revelado y planos de profundidad --- */
 .viva-portada section { position: relative; display: flex; align-items: center; padding: 104px 0; overflow-x: clip; }
 .viva-portada section > .ancho { position: relative; z-index: 1; }
-/* Tope de 124 px: «soluciones.» en negrita mide ~5,3 veces la letra y su columna, 665 px. Más grande, la columna crece al
-   llegar la fuente y la maqueta del héroe se angosta de golpe. */
-.viva-portada h1 { font-size: clamp(54px, calc(9.2vw / var(--z, 1)), 124px); line-height: .94; letter-spacing: -.045em; font-weight: 300; margin: 26px 0 28px; }
+.viva-portada h1 { font-size: clamp(46px, calc(8.4vw / var(--z, 1)), 124px); line-height: .94; letter-spacing: -.025em; font-weight: 800; font-stretch: 112%; margin: 26px 0 28px; }
 .viva-portada h1 strong { font-weight: 800; display: block; }
-.viva-portada h2 { font-size: clamp(36px, calc(5vw / var(--z, 1)), 68px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; }
-.viva-portada .bajada { max-width: 34ch; font-size: clamp(18px, calc(1.6vw / var(--z, 1)), 21px); color: var(--mut); }
+.viva-portada h2 { font-size: clamp(36px, calc(5.2vw / var(--z, 1)), 72px); line-height: 1; letter-spacing: -.02em; font-weight: 800; font-stretch: 108%; }
+.viva-portada .bajada { max-width: 42ch; font-size: clamp(18px, calc(1.5vw / var(--z, 1)), 20.5px); line-height: 1.5; color: var(--mut); }
 .viva-portada .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
-/* El margen de abajo deja entrar las colas de la g, la p y la y; el negativo lo devuelve, así nada se corre. */
-.viva-portada .linea-r { display: block; overflow: hidden; padding-bottom: .22em; margin-bottom: -.16em; }
-.viva-portada .linea-r > span { display: block; translate: 0 125%; transition: translate .9s var(--curva); transition-delay: calc(var(--i, 0) * 90ms); }
-.viva-portada .visto .linea-r > span { translate: 0 0; }
-.viva-portada [data-sube] { opacity: 0; translate: 0 22px; transition: opacity .7s var(--curva), translate .7s var(--curva); transition-delay: calc(var(--i, 0) * 80ms + 120ms); }
-.viva-portada .visto [data-sube], .viva-portada [data-sube].visto { opacity: 1; translate: 0 0; }
-/* Lo que está arriba al cargar (#inicio de la portada y de «Sobre mí», la cabecera del blog con data-al-cargar) no espera
-   al JavaScript: entra con una animación de CSS desde el primer pintado. Y sin partir invisible: un texto con opacidad 0
-   no cuenta como pintado, así que el LCP esperaba a la hidratación y a que el observador le pusiera «visto» (~3 s en
-   celular). Solo se desliza; la opacidad queda en 1. */
-.viva-portada :is(#inicio, [data-al-cargar]) .linea-r > span, .viva-portada :is(#inicio, [data-al-cargar]) [data-sube] { translate: 0 0; opacity: 1; transition: none; }
+/* Los títulos se abren a lo ancho al llegar a ellos (el eje de ancho de la letra); el resto del contenido está puesto desde el
+   principio: nada entra deslizándose ni parte invisible. */
+.viva-portada .linea-r { display: block; }
+.viva-portada .linea-r > span { display: block; }
+@keyframes titulo-abre { from { font-stretch: 62%; } }
 @media (prefers-reduced-motion: no-preference) {
-  .viva-portada :is(#inicio, [data-al-cargar]) .linea-r > span { animation: al-cargar-linea .9s var(--curva) both; animation-delay: calc(var(--i, 0) * 90ms); }
-  .viva-portada :is(#inicio, [data-al-cargar]) [data-sube] { animation: al-cargar-sube .7s var(--curva) both; animation-delay: calc(var(--i, 0) * 80ms + 120ms); }
-}
-@keyframes al-cargar-linea { from { translate: 0 125%; } }
-@keyframes al-cargar-sube { from { translate: 0 22px; } }
-/* Plano del fondo: una cifra o palabra enorme, en contorno, que se mueve más lento que el contenido */
-.viva-portada .fantasma { position: absolute; right: -1vw; top: 4%; z-index: 0; font: 800 clamp(150px, calc(29vw / var(--z, 1)), 440px)/.8 var(--font-inter, Inter), sans-serif; letter-spacing: -.06em; color: transparent;
-  -webkit-text-stroke: 1.5px var(--linea-2); opacity: .5; pointer-events: none; user-select: none; white-space: nowrap; }
-:root[data-tema="claro"] .viva-portada .fantasma { -webkit-text-stroke-color: rgb(13 19 28 / .2); opacity: .9; }
-/* Cada sección se acerca al entrar y se aleja al salir */
-@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) and (min-width: 761px) {
-  .viva-portada section.plano > .ancho { animation: plano linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-  .viva-portada .fantasma { animation: deriva linear both; animation-timeline: view(); }
-} }
-@keyframes plano { 0% { scale: .88; opacity: .1; } 24% { scale: 1; opacity: 1; } 76% { scale: 1; opacity: 1; } 100% { scale: .93; opacity: .15; } }
-@keyframes deriva { from { translate: 0 34%; } to { translate: 0 -50%; } }
-/* Sin JavaScript nada se queda escondido: lo que se revela al entrar en pantalla sale ya visible, y la captura del primer proyecto también. */
-@media (scripting: none) {
-  .viva-portada .linea-r > span, .viva-portada [data-sube] { transition: none; translate: 0 0; opacity: 1; }
-  .viva-portada .pr-foto { opacity: 1; }
+  html:not([data-pausa]) .viva-portada :is(#inicio, [data-al-cargar]) .linea-r > span { animation: titulo-abre 1s var(--curva) backwards; }
+  @supports (animation-timeline: view()) {
+    html:not([data-pausa]) .viva-portada section:not(#inicio, [data-al-cargar]) .linea-r > span { animation: titulo-abre linear backwards; animation-timeline: view(); animation-range: entry 10% cover 34%; }
+  }
 }
 /* El respaldo sin JavaScript de la portada (NoScriptLanding): los enlaces a cada herramienta. */
 .viva .sin-js { padding: 40px 0 96px; position: relative; z-index: 1; }
@@ -130,18 +100,14 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: reduce) {
   html:has(.viva) { scroll-behavior: auto; }
-  .viva-portada .linea-r > span, .viva-portada [data-sube] { transition: none; translate: 0 0; opacity: 1; }
 }
 
-/* --- Celular: lectura primero. Sin cifras fantasma detrás de los títulos, secciones más compactas y sin el acercar/alejar
-   por scroll (en pantallas chicas dejaba el contenido desteñido y achicado mientras se leía). --- */
+/* --- Celular: lectura primero, con secciones más compactas. --- */
 @media (max-width: 760px) {
   .viva-portada section { padding: 72px 0; }
-  .viva-portada .fantasma { display: none; }
   .viva-portada h2 { font-size: clamp(32px, calc(9vw / var(--z, 1)), 40px); }
   .viva { --margen: 20px; }
   .viva-portada .acciones { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 28px; }
-  /* «soluciones.» mide 5,25 em y no se parte: bajo 360 px el título se achica con la pantalla (antes, mínimo 54 px: se cortaba). */
   .viva-portada h1 { font-size: clamp(34px, calc(15vw / var(--z, 1)), 54px); }
   .viva-portada .acciones .boton { justify-content: center; width: 100%; padding: 15px 20px; }
 }

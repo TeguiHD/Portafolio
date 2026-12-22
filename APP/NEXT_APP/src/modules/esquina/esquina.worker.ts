@@ -5,10 +5,10 @@
  * colectivo, una ventana) y los de la pantalla mientras se la gira o vuelan las partículas. Nada, si no se puede animar.
  */
 import { crearEsquina, type Esquina, type Servicio } from "./escena.js";
-import type { AlTrabajador, DelTrabajador, Fase, Silueta } from "./protocolo";
+import type { AlTrabajador, DelTrabajador, Fase } from "./protocolo";
 
 const yo = self as unknown as DedicatedWorkerGlobalScope;
-let escena: Esquina | null = null, anima = false, reloj = 0, cuadro = 0, saludo = 0, paso = 5, ancho = 1, alto = 1, dpr = 1, caida = false;
+let escena: Esquina | null = null, anima = false, reloj = 0, cuadro = 0, saludo = 0, ancho = 1, alto = 1, dpr = 1, caida = false;
 let fase: Fase = "solida", sobre = -1, encima: string | null = null, lienzo: OffscreenCanvas | null = null;
 
 const decir = (m: DelTrabajador, transferir: Transferable[] = []) => yo.postMessage(m, transferir);
@@ -122,15 +122,9 @@ function tocar(e: Esquina, x: number, y: number, dedo: boolean) {
     enfocar(e, k === e.enfoque() ? -1 : k);
 }
 
-function silueta(e: Esquina): Silueta {
-    const s = e.silueta(paso);
-    return { x: s.x, y: s.y, marca: s.marca, n: s.n };
-}
-
 function medidas(e: Esquina, t: "lista" | "medida") {
-    const s = silueta(e), zonas = e.zonas(), transferir = [s.x.buffer, s.y.buffer, s.marca.buffer];
-    if (t === "lista") decir({ t, silueta: s, zonas, triangulos: e.medidas().triangulos }, transferir);
-    else decir({ t, silueta: s, zonas }, transferir);
+    const zonas = e.zonas();
+    if (t === "lista") decir({ t, zonas, triangulos: e.medidas().triangulos }); else decir({ t, zonas });
 }
 
 async function entregar(e: Esquina, que: "malla" | "foto" | "objetos") {
@@ -150,7 +144,7 @@ yo.onmessage = (ev: MessageEvent<AlTrabajador>) => {
     if (caida) return;
     try {
         if (m.t === "iniciar") {
-            ({ paso, anima, ancho, alto, dpr, lienzo } = m);
+            ({ anima, ancho, alto, dpr, lienzo } = m);
             escena = crearEsquina(m.lienzo, {
                 ancho: m.ancho, alto: m.alto, dpr: m.dpr, noche: m.noche, tema: m.tema, temporada: m.temporada, modesto: m.modesto,
                 alPerder: () => fallar("contexto perdido"),
@@ -165,7 +159,7 @@ yo.onmessage = (ev: MessageEvent<AlTrabajador>) => {
             return;
         }
         if (!escena) return;
-        if (m.t === "medida") { ({ paso, ancho, alto, dpr } = m); escena.dimensionar(ancho, alto, densidad()); medidas(escena, "medida"); }
+        if (m.t === "medida") { ({ ancho, alto, dpr } = m); escena.dimensionar(ancho, alto, densidad()); medidas(escena, "medida"); }
         else if (m.t === "sel") { escena.seleccionar(servicio(m.k)); decir({ t: "sel", k: m.k }); seguir(); }
         else if (m.t === "anima") { if (!m.si) dejarDeSaludar(); anima = m.si; escena.animar(m.si); avisarFase(); if (m.si) seguir(); }
         else if (m.t === "cursor") {

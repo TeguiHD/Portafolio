@@ -6,7 +6,7 @@ html[data-temporada="anio-nuevo"] :is(.nb-marca, .sl-marca) i::after { animation
 
 /* La cuenta regresiva (o «Feliz 2027»): bajo la marca, sin mover nada de la barra. */
 .nb .cuenta { position: absolute; left: 22px; top: calc(100% + 8px); margin: 0; padding: 5px 12px; border-radius: 999px;
-  font: 500 12.5px/1.2 var(--font-inter, Inter), system-ui, sans-serif; color: var(--mut); white-space: nowrap;
+  font: 500 12.5px/1.2 var(--letra), system-ui, sans-serif; color: var(--mut); white-space: nowrap;
   background: color-mix(in srgb, var(--fondo-2) 78%, transparent); border: 1px solid var(--linea-2); backdrop-filter: blur(10px);
   animation: cuenta-entra .6s var(--curva, ease) both; }
 .nb .cuenta b { font: 600 12.5px/1 var(--mono); color: #fcd34d; font-variant-numeric: tabular-nums; }

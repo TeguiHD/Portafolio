@@ -64,23 +64,24 @@
 }
 
 /* ---------------------------------------------------------------------------
-   Materia viva (sitio público). Tema oscuro por defecto y tema claro.
-   Lo usa todo lo que cuelga de src/modules/esqueleto y src/modules/materia.
-   Las variables de arriba (--marca, --p-*) siguen siendo del panel.
+   El barrio (sitio público): la paleta sale del cielo de Santiago. De noche, el azul de la hora en que se prenden las
+   ventanas, con la luz de adentro (--boton, miel) como único color fuerte. De día, cielo claro sobre cemento.
+   El turquesa de la marca (--acento) queda para enlaces, foco y la «n.».
+   Oscuro = noche y claro = día también en todo lo 3D. Las variables de arriba (--marca, --p-*) siguen siendo del panel.
    --------------------------------------------------------------------------- */
 :root {
-  --fondo: #08090d; --fondo-2: #0e1117; --sup: #121722; --linea: #ffffff14; --linea-2: #ffffff29;
-  --txt: #e8edf3; --mut: #93a1b5; --acento: #5eead4; --acento-tinta: #06231f; --cerca: #7dd3fc;
+  --fondo: #0f1a31; --fondo-2: #14223e; --sup: #1a2a4a; --linea: #ffffff1c; --linea-2: #ffffff3d;
+  --txt: #f3efe4; --mut: #adb9d0; --acento: #5eead4; --acento-tinta: #06231f; --cerca: #8cc4ff;
   --particula: 203 213 225; --particula-acento: 94 234 212;
-  --sube: #34d399; --baja: #fb7185; --error: #fb7185; --boton: #5eead4; --boton-tinta: #06231f;
+  --sube: #4ade9b; --baja: #ff8f9c; --error: #ff8f9c; --boton: #ffc65c; --boton-tinta: #2b1a02; --boton-2: #ffd98f;
   --mono: var(--font-mono, "JetBrains Mono", ui-monospace, monospace);
   /* Barras de desplazamiento y controles nativos del color del tema (antes salían claras sobre el sitio oscuro). */
   color-scheme: dark;
 }
 :root[data-tema="claro"] {
   color-scheme: light;
-  --fondo: #f5f4f0; --fondo-2: #ecebe5; --sup: #ffffff; --linea: #0b111a14; --linea-2: #0b111a2e;
-  --txt: #0d131c; --mut: #556173; --acento: #0d9488; --acento-tinta: #ffffff; --cerca: #0369a1;
+  --fondo: #e4edef; --fondo-2: #d5e2e6; --sup: #f6fafa; --linea: #14233b1f; --linea-2: #14233b47;
+  --txt: #14233b; --mut: #465872; --acento: #0a6f66; --acento-tinta: #ffffff; --cerca: #075a94;
   --particula: 30 41 59; --particula-acento: 13 148 136;
-  --sube: #047857; --baja: #be123c; --error: #be123c; --boton: #0f766e; --boton-tinta: #ffffff;
+  --sube: #046a4c; --baja: #b3103a; --error: #b3103a; --boton: #ffbf47; --boton-tinta: #2b1a02; --boton-2: #ffce70;
 }
