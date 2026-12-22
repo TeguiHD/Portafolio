@@ -140,10 +140,10 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         ],
     },
     "aleatorio": {
-        para: "Sortear uno o varios ganadores, o repartir una lista en grupos, con un método que se ve en pantalla, para sorteos en redes, cursos y turnos.",
+        para: "Sortear uno o varios ganadores, repartir una lista en grupos o sacar números, con un método que se ve en pantalla, para sorteos en redes, cursos y rifas.",
         reviso: "La Web Cryptography API del W3C: el azar sale de crypto.getRandomValues, con muestreo por rechazo para que ningún nombre tenga más probabilidad, y los ganadores salen del barajado de Fisher-Yates.",
         funciona: "Corre en tu navegador: los nombres no se envían. Todos los ganadores se eligen al empezar, sin repetir, y la ruleta solo gira hasta ellos: la animación no decide nada. Si el sistema pide reducir el movimiento, el resultado sale sin giro.",
-        comprueba: "Las pruebas sortean 3 ganadores entre 5 nombres, con giro y sin él, y revisan que salgan 3 distintos, que la ruleta gire una vez por ganador y que «Terminar ya» complete el sorteo.",
+        comprueba: "Las pruebas sortean 3 ganadores entre 5 nombres, con giro y sin él, y revisan que salgan 3 distintos, que la ruleta gire una vez por ganador y que «Terminar ya» complete el sorteo. Otra saca 6.000 veces un número del 1 al 6 y revisa que salgan parejos.",
         fuentes: [
             { nombre: "Web Cryptography API (W3C)", url: "https://www.w3.org/TR/WebCryptoAPI/" },
         ],

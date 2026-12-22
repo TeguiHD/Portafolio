@@ -210,7 +210,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         slug: "aleatorio",
         name: "Sorteos y ruleta",
         ancho: "ancha",
-        description: "Sortea ganadores con una ruleta o reparte una lista de nombres en grupos al azar.",
+        description: "Sortea ganadores con una ruleta, reparte una lista de nombres en grupos o saca números al azar.",
         icon: "dice",
         category: "utility",
         publicCategory: "generación",

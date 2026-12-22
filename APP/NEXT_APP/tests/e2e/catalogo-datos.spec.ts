@@ -63,7 +63,7 @@ test("las descripciones dicen qué hace cada herramienta, sin relleno", () => {
 
 test("la migración trae la descripción de cada herramienta, igual a la del registro", () => {
     const sql = readFileSync("prisma/migrations/20261121120000_descripciones_herramientas/migration.sql", "utf8")
-        + readFileSync("prisma/migrations/20261222130000_descripcion_claves/migration.sql", "utf8");
+        + readFileSync("prisma/migrations/20261222130000_descripciones_mesa/migration.sql", "utf8");
     // Las chilenas (22-11-2026) llegan con su descripción en la migración que las crea.
     const nuevas = readFileSync("prisma/migrations/20261122130000_herramientas_chile/migration.sql", "utf8")
         // El amigo secreto (10-12-2026) también llega con la suya, junto a sus tablas.

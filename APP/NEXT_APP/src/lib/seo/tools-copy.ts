@@ -830,19 +830,19 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
 
     aleatorio: {
         intro:
-            "Elegir al azar delante de otras personas exige que el método sea visible, no solo justo. Esta herramienta sortea con una ruleta animada, saca uno o varios ganadores sin repetir y en orden, y reparte una lista en la cantidad de grupos que elijas. El resultado sale del generador criptográfico del navegador, sin sesgo y no de un pseudoaleatorio predecible. La animación existe para que quien mira acepte el resultado.",
+            "Elegir al azar delante de otras personas exige que el método sea visible, no solo justo. Esta herramienta sortea con una ruleta animada, saca uno o varios ganadores sin repetir y en orden, reparte una lista en grupos y saca números de un rango. El resultado sale del generador criptográfico del navegador, sin sesgo y no de un pseudoaleatorio predecible. La animación existe para que quien mira acepte el resultado.",
         steps: [
             {
                 title: "Carga los participantes",
-                body: "Un nombre por línea, o separados por comas o punto y coma. Puedes pegar una columna completa desde una planilla. Si un nombre se repite, cuenta como dos entradas y la herramienta te lo avisa.",
+                body: "Un nombre por línea, o separados por comas o punto y coma. Puedes pegar una columna completa desde una planilla. Si un nombre se repite cuenta como dos entradas; una opción lo cuenta una sola vez.",
             },
             {
                 title: "Elige el modo",
-                body: "Ruleta para sacar ganadores: defines cuántos y salen en orden, sin que nadie salga dos veces. Grupos para repartir a todos en la cantidad de equipos que definas.",
+                body: "Ruleta para sacar ganadores: defines cuántos y salen en orden, sin que nadie salga dos veces. Grupos para repartir a todos, por cantidad de grupos o por personas en cada uno. Números para una rifa: sin lista, solo desde y hasta qué número.",
             },
             {
                 title: "Gira y copia",
-                body: "Con varios ganadores, la ruleta gira una vez por cada uno y el que sale queda apagado para el giro siguiente. «Terminar ya» muestra al resto sin esperar. Copia la lista numerada o los grupos. Si no quieres esperar nada, sortea sin animación; con la opción de reducir movimiento del sistema, la ruleta no gira.",
+                body: "Con varios ganadores, la ruleta gira una vez por cada uno y el que sale queda apagado para el giro siguiente. «Terminar ya» muestra al resto sin esperar. Copia el resultado o descarga el acta, con la fecha, quienes participaban y quién salió. Si no quieres esperar, sortea sin animación; en pantalla completa se ve desde el fondo de una sala.",
             },
         ],
         useCases: [
@@ -878,7 +878,11 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
             {
                 question: "¿Cómo se arman los grupos?",
-                answer: "Defines cuántos grupos quieres, no de qué tamaño. La lista se baraja y se reparte por turnos, así que los grupos quedan parejos: a lo más difieren en una persona. Necesitas al menos tantos participantes como grupos.",
+                answer: "Defines cuántos grupos quieres o cuántas personas va a tener cada uno. La lista se baraja y se reparte por turnos, así que los grupos quedan parejos: a lo más difieren en una persona. Necesitas al menos tantos participantes como grupos.",
+            },
+            {
+                question: "¿Cómo demuestro que el sorteo fue justo?",
+                answer: "Muestra la lista antes de girar, anuncia que vale el primer giro y descarga el acta al terminar: un archivo de texto con la fecha y la hora, la lista completa y los ganadores en orden, para publicarlo junto al resultado. El acta deja constancia; no reemplaza a un notario ni prueba por sí sola que no hubo otro giro antes.",
             },
         ],
     },

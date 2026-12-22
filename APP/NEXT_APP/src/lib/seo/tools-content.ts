@@ -275,7 +275,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         slug: "aleatorio",
         title: "Ruleta para Sorteos Online: Elige Uno o Varios Ganadores",
         description:
-            "Sortea uno o varios ganadores sin repetir con una ruleta que gira una vez por cada uno, o reparte una lista en los grupos que elijas. Hasta 1.000 nombres.",
+            "Sortea uno o varios ganadores con una ruleta que gira una vez por cada uno, reparte una lista en grupos o saca números al azar. Incluye acta para descargar.",
         h1: "Ruleta de sorteos y generador aleatorio",
         primaryKeyword: "ruleta para sorteos",
         secondaryKeywords: [
@@ -284,8 +284,9 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "sortear varios ganadores",
             "generador de grupos al azar",
             "elegir ganador de un sorteo",
+            "sacar números al azar",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-22",
     },
 
     "amigo-secreto": {
