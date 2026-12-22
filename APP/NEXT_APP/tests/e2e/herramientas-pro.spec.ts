@@ -7,6 +7,7 @@ import { sinCortes } from "../../src/lib/sin-cortes";
 const CATALOGO = new Map(getDefaultPublicToolCatalog().map((t) => [t.slug, t]));
 const NAVEGADOR = "Funciona en tu navegador: lo que escribes o subes no sale de tu equipo.";
 const DONDE: Record<string, string> = {
+    claves: "Las claves se crean en tu navegador. Si revisas una que ya usas, viajan solo los 5 primeros caracteres de su huella, nunca la contraseña.",
     dns: "La consulta la hace nuestro servidor, contra seis resolvedores públicos.",
     regex: "Funciona en tu navegador. Solo las funciones con IA envían a nuestro servidor la descripción o el patrón, nunca el texto de prueba, y este los pasa al modelo Mistral que corre en Cloudflare.",
     qr: "Funciona en tu navegador. Solo la vista 3D de realidad aumentada pasa la dirección del modelo al visor del sitio, que lo carga desde ahí.",

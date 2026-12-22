@@ -18,7 +18,7 @@ const SIGLAS = new Set(["ASCII", "EXIF", "JSON", "HTML", "HTTPS", "HTTP", "DMARC
     "JPG", "ZIP", "KB", "HD", "HEX", "RGB", "CSS", "MECARD", "BIP", "README", "ITU", "BT", "UTC", "BIPM", "UAI", "DL", "EE", "UU",
     "GPS", "CIPA", "DC", "XMP", "SP", "SSH", "MITRE", "ATT", "CK", "IP", "IPV", "TCP", "UDP", "AES", "RSA", "ECDSA", "HS", "RS", "PS", "ES",
     "IA", "AI", "MB", "GB", "UAX", "UTS", "CVE", "NVD", "VLSM", "TC", "WPA3", "SOA", "NS", "PTR", "CAA", "AAAA", "CNAME", "TTL", "HSTS", "TLS", "SSL", "PEM", "SPA", "URI", "ASN", "DOM", "WPA", "WEP", "OAuth", "IETF",
-    /* marcas y nombres propios */ "TQRCG", "IS", "AFP", "UF", "SII", "BCN"]);
+    /* marcas y nombres propios */ "TQRCG", "IS", "AFP", "UF", "SII", "BCN", "IPC", "INE"]);
 const textos = () => [
     ...Object.entries(ESTUDIOS_HERRAMIENTAS).flatMap(([slug, e]) => CAMPOS.map((c) => [`${slug}.${c}`, e[c]] as const)),
     ...METODO.flatMap((m) => [[`metodo.${m.paso}`, `${m.texto} ${m.ejemplo}`] as const]),
