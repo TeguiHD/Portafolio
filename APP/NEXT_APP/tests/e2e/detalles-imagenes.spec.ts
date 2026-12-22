@@ -93,45 +93,54 @@ test("metadatos: el video que algunos celulares pegan tras la foto (foto en movi
     expect(medida).toBe("80x120");
 });
 
-test("esteganografía: un PNG con transparencia guarda el mensaje y se vuelve a leer", async ({ page }) => {
+test("esteganografía: un PNG con transparencia guarda el mensaje y se vuelve a leer, también con contraseña", async ({ page }) => {
     await page.goto("/herramientas/esteganografia-imagen");
-    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: await png(page, 200, 120, true) });
-    const mensaje = "Hola ñandú 🚀 nos vemos a las 8";
-    await page.locator("textarea").fill(mensaje);
-    await page.getByRole("button", { name: /Ocultar en Imagen/ }).click();
-    const descargar = page.getByRole("button", { name: /Descargar PNG/ });
-    await expect(descargar).toBeVisible();
-    const evento = page.waitForEvent("download");
-    await descargar.click();
-    const descarga = await evento;
-    expect(descarga.suggestedFilename()).toBe("logo_stego.png");
-    const archivo = await bytes(descarga);
+    const cargar = page.getByLabel("Seleccionar imagen", { exact: true }), mensaje = "Hola ñandú 🚀 nos vemos a las 8", descargar = page.getByRole("button", { name: "Descargar PNG" });
+    const bajar = async () => { const evento = page.waitForEvent("download"); await descargar.click(); const d = await evento; expect(d.suggestedFilename()).toBe("logo_stego.png"); return bytes(d); };
+    await cargar.setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: await png(page, 200, 120, true) });
+    await page.getByLabel("Mensaje", { exact: true }).fill(mensaje);
+    await page.getByRole("button", { name: "Esconder el mensaje" }).click();
+    await expect(page.locator(".md-resultado")).toContainText("la volvimos a leer y el mensaje está completo");
+    const claro = await bajar();
 
-    // Cambiar el texto descarta el PNG anterior: no se puede bajar algo distinto de lo que se ve.
-    await page.locator("textarea").fill(`${mensaje}!`);
+    // Cambiar el texto o la contraseña descarta el PNG anterior: no se puede bajar algo distinto de lo que se ve.
+    await page.getByLabel("Contraseña").fill("mañana");
     await expect(descargar).toBeHidden();
+    await page.getByRole("button", { name: "Esconder el mensaje" }).click();
+    const cifrado = await bajar();
 
-    await page.getByRole("button", { name: /Extraer Mensaje/ }).first().click();
-    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "logo_stego.png", mimeType: "image/png", buffer: archivo });
-    // La pestaña y el botón se llaman igual; el botón aparece al terminar de leer la imagen. Sin esperar, .last() podía
-    // ser la pestaña y la prueba fallaba a veces (2 de 3 con el PC cargado).
-    await expect(page.getByRole("button", { name: /Extraer Mensaje/ })).toHaveCount(2);
-    await page.getByRole("button", { name: /Extraer Mensaje/ }).last().click();
-    await expect(page.locator("main")).toContainText(mensaje);
+    // Al leer, el mensaje sale solo con cargar la imagen.
+    await page.getByRole("button", { name: "Leer", exact: true }).click();
+    await cargar.setInputFiles({ name: "logo_stego.png", mimeType: "image/png", buffer: claro });
+    await expect(page.getByLabel("Mensaje encontrado")).toHaveText(mensaje);
+    await cargar.setInputFiles({ name: "logo_stego.png", mimeType: "image/png", buffer: cifrado });
+    await expect(page.locator(".md-resultado")).toContainText("Hay un mensaje, cifrado con contraseña.");
+    await expect(page.locator(".md-resultado")).not.toContainText("ñandú");
+    await page.getByLabel("Contraseña").fill("otra");
+    await page.getByRole("button", { name: "Abrir el mensaje" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Esa contraseña no abre el mensaje." })).toBeVisible();
+    await page.getByLabel("Contraseña").fill("mañana");
+    await page.keyboard.press("Enter");
+    await expect(page.getByLabel("Mensaje encontrado")).toHaveText(mensaje);
 });
 
-test("esteganografía: un mensaje que no cabe se avisa en vez de cortarse", async ({ page }) => {
+test("esteganografía: un mensaje que no cabe se avisa en vez de cortarse, y una imagen sin mensaje lo dice", async ({ page }) => {
     await page.goto("/herramientas/esteganografia-imagen");
-    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "chica.png", mimeType: "image/png", buffer: await png(page, 8, 8) });
-    await page.locator("textarea").fill("Este texto es bastante más largo de lo que caben en sesenta y cuatro píxeles.");
+    const chica = { name: "chica.png", mimeType: "image/png", buffer: await png(page, 8, 8) };
+    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles(chica);
+    await page.getByLabel("Mensaje", { exact: true }).fill("Este texto es bastante más largo de lo que caben en sesenta y cuatro píxeles.");
     await expect(page.getByRole("alert").filter({ hasText: "El mensaje no cabe" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Ocultar en Imagen/ })).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Esconder el mensaje" })).toBeDisabled();
+    await page.getByRole("button", { name: "Leer", exact: true }).click();
+    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles(chica);
+    await expect(page.locator(".md-resultado")).toContainText("No se encontró ningún mensaje oculto en esta imagen.");
 });
 
 test("esteganografía: pegar una imagen con el foco en el mensaje cambia la imagen de portada", async ({ page }) => {
     await page.goto("/herramientas/esteganografia-imagen");
-    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "primera.png", mimeType: "image/png", buffer: await png(page, 60, 40) });
-    const mensaje = page.locator("textarea");
+    await page.getByRole("button", { name: "Probar con una imagen de ejemplo" }).click();
+    const mensaje = page.getByLabel("Mensaje", { exact: true });
+    await expect(mensaje).toHaveValue("Nos vemos a las 8 donde siempre.");
     await mensaje.focus();
     const segunda = await png(page, 50, 30);
     await mensaje.evaluate((elemento, base64) => {

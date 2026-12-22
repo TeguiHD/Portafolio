@@ -1781,19 +1781,19 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
 
     "esteganografia-imagen": {
         intro:
-            "Una imagen se puede modificar tan poco que el ojo no lo nota pero los datos sí cambian. Esta herramienta esconde un mensaje dentro de una imagen PNG con la técnica LSB: altera el último bit de cada color, el que menos peso tiene, para almacenar texto. La imagen se ve idéntica a la original y arrastra el mensaje en su interior. Todo ocurre en tu navegador.",
+            "Una imagen se puede modificar tan poco que el ojo no lo nota pero los datos sí cambian. Esta herramienta esconde un mensaje dentro de una imagen con la técnica LSB: altera el último bit de cada color, el que menos peso tiene, para guardar texto. La imagen se ve idéntica y lleva el mensaje en su interior. Puedes cifrarlo con una contraseña y ver qué píxeles cambiaron. Todo ocurre en tu navegador.",
         steps: [
             {
-                title: "Carga una imagen PNG",
-                body: "Tiene que ser PNG: comprime sin pérdida, así que los bits que se modifican sobreviven. Un JPG los destruiría al recomprimir y el mensaje se perdería.",
+                title: "Carga una imagen",
+                body: "Sirve PNG, JPG o WebP, o el dibujo de ejemplo. El resultado siempre sale en PNG, que comprime sin pérdida: así los bits que se modifican sobreviven.",
             },
             {
-                title: "Escribe el mensaje",
-                body: "Cuanto más largo, más píxeles necesita. Una imagen pequeña tiene un límite de cuánto texto cabe: tres bits por cada píxel opaco.",
+                title: "Escribe el mensaje y, si quieres, una contraseña",
+                body: "Caben tres bits por cada píxel opaco, y la herramienta dice cuánto ocupas. Con contraseña, el texto se cifra antes de esconderlo: quien lo encuentre no lo puede leer.",
             },
             {
-                title: "Descarga la imagen resultante",
-                body: "Se ve igual que la original. Para leer el mensaje, se vuelve a cargar aquí en modo decodificar; sin la herramienta, la imagen parece normal.",
+                title: "Descarga el PNG y mándalo como documento",
+                body: "Antes de entregarlo se vuelve a leer para comprobar que el mensaje está completo. Mándalo como archivo: al enviarlo como foto, WhatsApp e Instagram lo recomprimen y el mensaje se borra. Quien lo recibe elige «Leer» y lo carga.",
             },
         ],
         useCases: [
@@ -1822,6 +1822,10 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             {
                 question: "¿Se nota que la imagen fue modificada?",
                 answer: "A simple vista no: los cambios son de un bit por canal, invisibles para el ojo. Pero un análisis estadístico de los bits menos significativos sí revela el patrón. Es ocultación frente a un observador casual, no frente a un examen forense dedicado.",
+            },
+            {
+                question: "¿Qué tan segura es la contraseña?",
+                answer: "El mensaje se cifra con AES de 256 bits y la clave sale de tu contraseña tras 600.000 vueltas de PBKDF2, la cantidad que recomienda OWASP. Eso hace lento probar contraseñas al azar, pero no salva a una corta o común: usa una frase larga y no la mandes por el mismo medio que la imagen. Si la olvidas, no hay forma de recuperar el mensaje.",
             },
             {
                 question: "¿Cuánto texto cabe en una imagen?",

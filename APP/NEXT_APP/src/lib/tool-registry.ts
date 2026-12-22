@@ -355,8 +355,8 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
     {
         slug: "esteganografia-imagen",
         name: "Esteganografía en imágenes",
-        ancho: "estrecha",
-        description: "Esconde un mensaje dentro de los píxeles de una imagen PNG y léelo de vuelta.",
+        ancho: "ancha",
+        description: "Esconde un mensaje en los píxeles de una imagen, con contraseña si quieres, y lee el que trae otra.",
         icon: "esteganografia-imagen",
         category: "security",
         publicCategory: "seguridad",

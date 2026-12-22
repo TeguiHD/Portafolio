@@ -1,478 +1,194 @@
 "use client";
 
-import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
-
-import { useState, useCallback, useEffect, useRef } from "react";
-import { useToolAccess } from "@/hooks/useToolAccess";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone } from "@/components/tools/ImageDropzone";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
+import { useToolTracking } from "@/hooks/useDebounce";
+import { useToolAccess } from "@/hooks/useToolAccess";
 import { runStego } from "@/lib/stego-client";
-import { MAX_MESSAGE_LENGTH, calculateCapacity, calculateCapacityBytes } from "@/lib/stego-lsb";
+import { MAX_MESSAGE_LENGTH, calculateCapacityBytes, type PlanoBits } from "@/lib/stego-lsb";
+import { bytesCifrado, cifrar, descifrar, estaCifrado } from "@/lib/tools/cifrado";
 import { descargarBlob, nombreArchivo } from "@/lib/tools/descargar";
-import { useCopiar } from "@/lib/tools/copiar";
+import { imagenDeEjemplo } from "@/lib/tools/foto-ejemplo";
+import "@/components/tools/chile/chile.css";
 
-const ACCENT = "#8B5CF6";
+const SLUG = "esteganografia-imagen";
+/** Tope de la imagen: 20 MB. */
+const MAXIMO = 20 * 1024 * 1024;
+const TIPOS = ["image/png", "image/jpeg", "image/webp"];
+type Modo = "esconder" | "leer";
+const MODOS: { valor: Modo; texto: string }[] = [{ valor: "esconder", texto: "Esconder" }, { valor: "leer", texto: "Leer" }];
+interface Imagen { archivo: File; url: string; ancho: number; alto: number }
+interface Escondido { blob: Blob; url: string; bytes: number; cambiados: number; antes: PlanoBits; despues: PlanoBits; cifrado: boolean }
+interface Leido { mensaje: string; bytes: number; bloqueado: string | null; plano: PlanoBits | null; error: string | null }
+const cl = (n: number) => n.toLocaleString("es-CL");
+const porciento = (a: number, b: number) => { const p = b > 0 ? (a / b) * 100 : 0; return p > 0 && p < 0.1 ? "menos de 0,1 %" : `${p.toLocaleString("es-CL", { maximumFractionDigits: 1 })} %`; };
 
-/**
- * IMAGE STEGANOGRAPHY — LSB (Least Significant Bit)
- * ==================================================
- * Hides text messages inside PNG images by modifying the least significant
- * bit of each color channel (R, G, B) in the pixel data.
- *
- * Encoding format:
- *   - First 32 bits: message length (in characters) as uint32
- *   - Remaining bits: UTF-8 encoded message, 8 bits per byte
- *   - Each bit is stored in the LSB of one color channel
- *
- * SECURITY ALIGNMENT (OWASP / NIST / MITRE ATT&CK 2026):
- * ─────────────────────────────────────────────────────────
- * • OWASP A04:2021 – Insecure Design → All processing client-side, 
- *   no data leaves the browser. Canvas API used safely with no eval().
- * • OWASP File Upload → Magic bytes validation via ImageDropzone component,
- *   file size limits, only PNG accepted (lossless required for LSB).
- * • NIST SP 800-53 SC-8 – Transmission Confidentiality → No network I/O 
- *   for image processing. Images never uploaded to any server.
- * • NIST SP 800-188 – De-Identification → Tool preserves privacy by keeping
- *   all operations local to the browser sandbox.
- * • MITRE ATT&CK T1027 – Obfuscated Files → Educational tool to understand
- *   steganographic techniques used by adversaries.
- * • MITRE CWE-20 – Improper Input Validation → Strict input length limits,
- *   UTF-8 encoding validation, capacity checking before encoding.
- * • MITRE CWE-400 – Uncontrolled Resource Consumption → Max message length
- *   and image capacity checks prevent DoS via large payloads.
- * • XSS Prevention: Decoded messages rendered as textContent, never innerHTML.
- * • Memory Safety: Object URLs properly revoked on cleanup.
- */
+/** Los primeros píxeles con el último bit de cada color agrandado: el mensaje se ve como una franja revuelta arriba. */
+function Plano({ plano, nombre }: { plano: PlanoBits; nombre: string }) {
+    const lienzo = useRef<HTMLCanvasElement>(null);
+    useEffect(() => { lienzo.current?.getContext("2d")?.putImageData(new ImageData(plano.data, plano.width, plano.height), 0, 0); }, [plano]);
+    return <figure className="es-plano"><canvas ref={lienzo} width={plano.width} height={plano.height} role="img" aria-label={`Último bit de cada color, ${nombre.toLowerCase()}`} /><figcaption>{nombre}</figcaption></figure>;
+}
 
-// SECURITY(CWE-400): Prevent resource exhaustion
-const MAX_IMAGE_SIZE = 20 * 1024 * 1024; // 20MB max for steganography
-
-export default function ImageSteganographyPage() {
-    const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("esteganografia-imagen");
-    const [mode, setMode] = useState<"encode" | "decode">("encode");
-
-    // Encode state
-    const [sourceImage, setSourceImage] = useState<string | null>(null);
-    const [sourceFile, setSourceFile] = useState<File | null>(null);
-    const [message, setMessage] = useState("");
-    const [encoded, setEncoded] = useState<{ url: string; blob: Blob; bytes: number } | null>(null);
-    const [capacity, setCapacity] = useState<number>(0);
-    const [capacityBytes, setCapacityBytes] = useState(0);
-    const [sourceDimensions, setSourceDimensions] = useState<{ width: number; height: number } | null>(null);
-
-    // Decode state
-    const [decodeImage, setDecodeImage] = useState<string | null>(null);
-    const [decodeFile, setDecodeFile] = useState<File | null>(null);
-    const [decodedMessage, setDecodedMessage] = useState("");
-    const [decodedByteLength, setDecodedByteLength] = useState<number | null>(null);
-    const [decodeCapacityBytes, setDecodeCapacityBytes] = useState(0);
-    const [decodeDimensions, setDecodeDimensions] = useState<{ width: number; height: number } | null>(null);
-
-    const [error, setError] = useState<string | null>(null);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const { copiado, fallo: falloCopia, copiar } = useCopiar(2000);
-    const canvasRef = useRef<HTMLCanvasElement>(null);
-    // URL blob: de cada imagen y del resultado: se liberan al cambiarlas o al salir (los recuadros se desmontan al cambiar de modo).
-    const urlsRef = useRef<{ fuente: string | null; extraer: string | null; resultado: string | null }>({ fuente: null, extraer: null, resultado: null });
-    const cambiarUrl = useCallback((cual: "fuente" | "extraer" | "resultado", siguiente: string | null) => {
-        const actual = urlsRef.current[cual];
-        if (actual && actual !== siguiente) URL.revokeObjectURL(actual);
-        urlsRef.current[cual] = siguiente;
+export default function EsteganografiaEnImagenes() {
+    const { isLoading, isAuthorized, accessType, toolName } = useToolAccess(SLUG);
+    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { copiado, copiar } = useCopiarHerramienta(SLUG);
+    const [modo, setModo] = useState<Modo>("esconder");
+    const [imagen, setImagen] = useState<Imagen | null>(null), [mensaje, setMensaje] = useState(""), [clave, setClave] = useState("");
+    const [escondido, setEscondido] = useState<Escondido | null>(null), [leido, setLeido] = useState<Leido | null>(null);
+    const [ocupado, setOcupado] = useState(false), [error, setError] = useState("");
+    const version = useRef(0), urls = useRef<Record<"imagen" | "resultado", string | null>>({ imagen: null, resultado: null });
+    const url = useCallback((cual: "imagen" | "resultado", nueva: string | null) => {
+        const vieja = urls.current[cual];
+        if (vieja && vieja !== nueva) URL.revokeObjectURL(vieja);
+        urls.current[cual] = nueva;
     }, []);
-    useEffect(() => () => { cambiarUrl("fuente", null); cambiarUrl("extraer", null); cambiarUrl("resultado", null); }, [cambiarUrl]);
-    const messageBytes = message ? new TextEncoder().encode(message).length : 0;
-    const encodeUsagePercent = capacityBytes > 0 ? Math.round((messageBytes / capacityBytes) * 100) : 0;
-    // Antes el campo cortaba el texto en silencio al llegar al límite; ahora se avisa y no se oculta un mensaje a medias.
-    const noCabe = capacityBytes > 0 && messageBytes > capacityBytes;
-    const decodedUsagePercent = decodedByteLength !== null && decodeCapacityBytes > 0
-        ? Math.min(100, Math.round((decodedByteLength / decodeCapacityBytes) * 100))
-        : 0;
+    useEffect(() => () => { version.current++; url("imagen", null); url("resultado", null); }, [url]);
 
-    const handleImageLoad = useCallback((file: File, dataUrl: string) => {
-        cambiarUrl("fuente", dataUrl);
-        cambiarUrl("resultado", null);
-        setSourceImage(dataUrl);
-        setSourceFile(file);
-        setEncoded(null);
-        setError(null);
-        setSourceDimensions(null);
-        setCapacity(0);
-        setCapacityBytes(0);
-
-        // Capacidad: una sola decodificación con createImageBitmap
-        void createImageBitmap(file)
-            .then((bitmap) => {
-                setSourceDimensions({ width: bitmap.width, height: bitmap.height });
-                setCapacity(calculateCapacity(bitmap.width, bitmap.height));
-                setCapacityBytes(calculateCapacityBytes(bitmap.width, bitmap.height));
-                bitmap.close();
-            })
-            .catch((err: unknown) => {
-                console.warn("createImageBitmap falló", err);
-                setError("No se pudo leer la imagen");
-            });
-    }, [cambiarUrl]);
-
-    const handleDecodeImageLoad = useCallback((file: File, dataUrl: string) => {
-        cambiarUrl("extraer", dataUrl);
-        setDecodeImage(dataUrl);
-        setDecodeFile(file);
-        setDecodedMessage("");
-        setDecodedByteLength(null);
-        setDecodeDimensions(null);
-        setDecodeCapacityBytes(0);
-        setError(null);
-
-        void createImageBitmap(file)
-            .then((bitmap) => {
-                setDecodeDimensions({ width: bitmap.width, height: bitmap.height });
-                setDecodeCapacityBytes(calculateCapacityBytes(bitmap.width, bitmap.height));
-                bitmap.close();
-            })
-            .catch((err: unknown) => {
-                console.warn("createImageBitmap falló", err);
-                setError("No se pudo leer la imagen");
-            });
-    }, [cambiarUrl]);
-
-    const handleEncode = useCallback(async () => {
-        if (!sourceFile || !message.trim() || noCabe) return;
-        setIsProcessing(true);
-        setError(null);
-
+    const soltarResultado = useCallback(() => { url("resultado", null); setEscondido(null); setLeido(null); setError(""); }, [url]);
+    const cargar = useCallback(async (archivo: File, propia: string, enModo: Modo) => {
+        const mia = ++version.current;
+        soltarResultado(); url("imagen", propia); setImagen(null); setOcupado(true);
         try {
-            // Decodificación, bucle LSB y PNG corren en un Web Worker: la pestaña
-            // sigue respondiendo aunque la imagen pese 20 MB.
-            const result = await runStego({ op: "encode", blob: sourceFile, message });
-            if (!result.ok) {
-                setError(result.error);
-                return;
+            const bmp = await createImageBitmap(archivo), ancho = bmp.width, alto = bmp.height;
+            bmp.close();
+            if (mia !== version.current) return;
+            setImagen({ archivo, url: propia, ancho, alto });
+            if (enModo === "leer") {
+                const r = await runStego({ op: "decode", blob: archivo });
+                if (mia !== version.current) return;
+                if (r.ok) setLeido({ mensaje: estaCifrado(r.message) ? "" : r.message, bytes: r.messageBytes, bloqueado: estaCifrado(r.message) ? r.message : null, plano: r.plano, error: null });
+                else setLeido({ mensaje: "", bytes: 0, bloqueado: null, plano: r.plano ?? null, error: archivo.type === "image/png" ? r.error : `${r.error} Un JPG o un WebP con pérdida borra el mensaje: pide el PNG original, mandado como documento.` });
+                trackImmediate("process", { type: "leer" });
             }
-            const url = URL.createObjectURL(result.blob);
-            cambiarUrl("resultado", url);
-            setEncoded({ url, blob: result.blob, bytes: new TextEncoder().encode(message).length });
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Error al procesar la imagen");
-        } finally {
-            setIsProcessing(false);
-        }
-    }, [sourceFile, message, noCabe, cambiarUrl]);
+        } catch { if (mia === version.current) setError("No se pudo leer la imagen."); } finally { if (mia === version.current) setOcupado(false); }
+    }, [soltarResultado, trackImmediate, url]);
+    const quitar = () => { version.current++; soltarResultado(); url("imagen", null); setImagen(null); setOcupado(false); };
+    const cambiarModo = (m: Modo) => { quitar(); setClave(""); setModo(m); };
+    /** El PNG listo lleva el mensaje anterior: se descarta para no descargar algo distinto de lo que se ve. */
+    const cambiar = (poner: () => void) => { poner(); if (escondido) soltarResultado(); setError(""); };
 
-    const handleDecode = useCallback(async () => {
-        if (!decodeFile) return;
-        setIsProcessing(true);
-        setError(null);
-
+    const cabe = imagen ? calculateCapacityBytes(imagen.ancho, imagen.alto) : 0, claros = new TextEncoder().encode(mensaje).length, ocupa = clave ? bytesCifrado(claros) : claros, noCabe = cabe > 0 && ocupa > cabe;
+    const esconder = async () => {
+        if (!imagen || !mensaje.trim() || noCabe || ocupado) return;
+        const mia = ++version.current;
+        setOcupado(true); setError("");
         try {
-            const result = await runStego({ op: "decode", blob: decodeFile });
-            if (!result.ok) {
-                setError(result.error);
-            } else {
-                setDecodedMessage(result.message);
-                setDecodedByteLength(result.messageBytes);
+            const texto = clave ? await cifrar(mensaje, clave) : mensaje, r = await runStego({ op: "encode", blob: imagen.archivo, message: texto });
+            // Se vuelve a leer del PNG terminado: si el navegador alteró un solo píxel, no se entrega.
+            const vuelta = r.ok ? await runStego({ op: "decode", blob: r.blob }) : null;
+            if (mia !== version.current) return;
+            if (!r.ok) setError(r.error);
+            else if (!vuelta?.ok || vuelta.message !== texto) setError("Tu navegador alteró los píxeles al guardar el PNG y el mensaje no se puede leer. Suele ser una protección contra el rastreo: prueba en otro navegador.");
+            else {
+                const nueva = URL.createObjectURL(r.blob);
+                url("resultado", nueva);
+                setEscondido({ blob: r.blob, url: nueva, bytes: ocupa, cambiados: r.cambiados, antes: r.antes, despues: r.despues, cifrado: !!clave });
+                trackImmediate("process", { type: clave ? "esconder-cifrado" : "esconder" });
             }
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Error al decodificar");
-        } finally {
-            setIsProcessing(false);
-        }
-    }, [decodeFile]);
-
-    const handleDownload = useCallback(() => {
-        if (!encoded) return;
-        descargarBlob(encoded.blob, `${nombreArchivo(sourceFile?.name ?? "", "imagen")}_stego.png`);
-    }, [encoded, sourceFile]);
-
-    const cambiarMensaje = (texto: string) => {
-        setMessage(texto);
-        // El PNG listo lleva el mensaje anterior: se descarta para no descargar algo distinto de lo que se ve.
-        if (encoded) {
-            cambiarUrl("resultado", null);
-            setEncoded(null);
-        }
+        } catch { if (mia === version.current) setError("No se pudo procesar la imagen."); } finally { if (mia === version.current) setOcupado(false); }
+    };
+    const abrir = async () => {
+        if (!leido?.bloqueado || !clave || ocupado) return;
+        setOcupado(true); setError("");
+        const claro = await descifrar(leido.bloqueado, clave);
+        setOcupado(false);
+        if (claro === null) setError("Esa contraseña no abre el mensaje.");
+        else setLeido({ ...leido, mensaje: claro, bloqueado: null });
     };
 
-    const handleClearEncode = useCallback(() => {
-        cambiarUrl("fuente", null);
-        cambiarUrl("resultado", null);
-        setSourceImage(null);
-        setSourceFile(null);
-        setMessage("");
-        setCapacity(0);
-        setCapacityBytes(0);
-        setSourceDimensions(null);
-        setEncoded(null);
-        setError(null);
-    }, [cambiarUrl]);
+    if (isLoading) return null;
+    if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Esteganografía en imágenes"} />;
 
-    const handleClearDecode = useCallback(() => {
-        cambiarUrl("extraer", null);
-        setDecodeFile(null);
-        setDecodeImage(null);
-        setDecodedMessage("");
-        setDecodedByteLength(null);
-        setDecodeCapacityBytes(0);
-        setDecodeDimensions(null);
-        setError(null);
-    }, [cambiarUrl]);
-
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-[#0F1724] flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-accent-1 border-t-transparent rounded-full animate-spin" />
-            </div>
-        );
-    }
-
-    if (!isAuthorized) {
-        return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Esteganografía en imágenes"} />;
-    }
-
+    const campoClave = (etiqueta: string, ayuda?: string) => (
+        <Campo htmlFor="estego-clave" etiqueta={etiqueta} ayuda={ayuda}>
+            <input id="estego-clave" className="cl-entrada" type="text" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={200} value={clave} onChange={(e) => (modo === "leer" ? (setClave(e.target.value), setError("")) : cambiar(() => setClave(e.target.value)))} />
+        </Campo>
+    );
+    const entrada = (
+        <>
+            <LadoCabecera titulo={modo === "esconder" ? "Tu imagen y tu mensaje" : "La imagen que recibiste"} />
+            <Selector etiqueta="Qué quieres hacer" valor={modo} alCambiar={cambiarModo} opciones={MODOS} />
+            <ImageDropzone
+                key={modo} onImageLoad={(archivo, propia) => void cargar(archivo, propia, modo)} accept={TIPOS} maxSize={MAXIMO} currentImage={imagen?.url ?? null} onClear={quitar}
+                label={modo === "esconder" ? "Arrastra una imagen aquí" : "Arrastra el PNG con el mensaje"} sublabel={modo === "esconder" ? "PNG, JPG o WebP. El resultado sale en PNG." : "Tiene que ser el PNG original, sin recomprimir."}
+            />
+            {modo === "esconder" ? (
+                <>
+                    {!imagen ? <div className="md-fila-acciones"><Accion onClick={() => void imagenDeEjemplo().then((f) => { if (!mensaje) setMensaje("Nos vemos a las 8 donde siempre."); return cargar(f, URL.createObjectURL(f), "esconder"); }).catch(() => setError("No se pudo dibujar el ejemplo."))}>Probar con una imagen de ejemplo</Accion></div> : null}
+                    <Campo htmlFor="estego-mensaje" etiqueta="Mensaje">
+                        <textarea id="estego-mensaje" className="md-texto md-corto" value={mensaje} maxLength={MAX_MESSAGE_LENGTH} spellCheck={false} placeholder="Escribe lo que quieres esconder" aria-invalid={noCabe || undefined} aria-describedby="estego-cabe" onChange={(e) => cambiar(() => setMensaje(e.target.value))} />
+                    </Campo>
+                    {campoClave("Contraseña", "opcional: cifra el mensaje")}
+                    <p id="estego-cabe" className={`cl-estado ${noCabe ? "cl-mal" : ""}`} role={noCabe ? "alert" : undefined}>
+                        {noCabe ? `El mensaje no cabe: ocupa ${cl(ocupa)} bytes y esta imagen guarda hasta ${cl(cabe)}. Acórtalo o usa una imagen más grande.` : imagen ? `Ocupa ${cl(ocupa)} de los ${cl(cabe)} bytes que caben: ${porciento(ocupa, cabe)}.` : ""}
+                    </p>
+                    <div className="md-fila-acciones"><Accion principal disabled={!imagen || !mensaje.trim() || noCabe || ocupado} onClick={() => void esconder()}>{ocupado && imagen ? "Escondiendo…" : "Esconder el mensaje"}</Accion></div>
+                </>
+            ) : null}
+        </>
+    );
+    const aviso = error ? <p className="cl-estado cl-mal" role="alert">{error}</p> : null;
+    const resultado = (
+        <>
+            <LadoCabecera titulo={modo === "esconder" ? "La imagen con el mensaje" : "El mensaje"}>
+                {leido?.mensaje ? <Accion onClick={() => void copiar(leido.mensaje, "mensaje")}>{copiado === "mensaje" ? "Copiado" : "Copiar"}</Accion> : null}
+            </LadoCabecera>
+            {aviso}
+            {modo === "esconder" ? (escondido && imagen ? (
+                <>
+                    <img className="es-imagen" src={escondido.url} alt="La imagen con el mensaje escondido" width={imagen.ancho} height={imagen.alto} />
+                    <p className="cl-estado md-ok" role="status">Listo: la volvimos a leer y el mensaje está completo{escondido.cifrado ? " y cifrado" : ""}.</p>
+                    <div className="md-fila-acciones"><Accion principal onClick={() => { descargarBlob(escondido.blob, `${nombreArchivo(imagen.archivo.name, "imagen")}_stego.png`); trackImmediate("download", { type: "png" }); }}>Descargar PNG</Accion></div>
+                    <p className="cl-nota">Mándala como documento o archivo. Si la mandas como foto por WhatsApp o Instagram, la recomprimen y el mensaje se borra.</p>
+                    <div className="md-seccion">
+                        <h3>Dónde quedó</h3>
+                        <p className="cl-nota">Cambiaron {cl(escondido.cambiados)} de {cl(imagen.ancho * imagen.alto)} píxeles, un tono cada uno. A la vista es igual; en el último bit de cada color se nota arriba:</p>
+                        <div className="es-planos"><Plano plano={escondido.antes} nombre="Antes" /><Plano plano={escondido.despues} nombre="Después" /></div>
+                    </div>
+                </>
+            ) : (
+                <>
+                    <ul className="dn-lectura">
+                        <li>La imagen se ve igual: cada letra ocupa el último bit de unos tres píxeles.</li>
+                        <li>Con contraseña, quien encuentre el mensaje no lo puede leer.</li>
+                        <li>Vas a ver qué píxeles cambiaron, para entender cómo funciona.</li>
+                    </ul>
+                    <p className="cl-nota">Sirve para aprender, armar retos o marcar una imagen propia. A un análisis forense no lo engaña: el patrón se detecta.</p>
+                </>
+            )) : ocupado && !leido ? <p className="cl-nota" role="status">Leyendo los píxeles…</p> : leido ? (
+                <>
+                    {leido.mensaje ? <pre className="md-codigo es-mensaje" tabIndex={0} aria-label="Mensaje encontrado">{leido.mensaje}</pre> : null}
+                    {leido.error ? <p className="cl-estado" role="status">{leido.error}</p> : null}
+                    {leido.bloqueado ? (
+                        <form className="dn-form" onSubmit={(e) => { e.preventDefault(); void abrir(); }}>
+                            <p className="cl-estado" role="status">Hay un mensaje, cifrado con contraseña.</p>
+                            {campoClave("Contraseña")}
+                            <div className="md-fila-acciones"><button type="submit" className="md-accion" data-principal="" disabled={!clave || ocupado}>{ocupado ? "Abriendo…" : "Abrir el mensaje"}</button></div>
+                        </form>
+                    ) : null}
+                    {leido.plano && imagen ? (
+                        <div className="md-seccion">
+                            <h3>El último bit de cada color</h3>
+                            <p className="cl-nota">{leido.error ? "Los primeros píxeles de la imagen. Si ves una franja de puntos revueltos arriba y el resto parejo, puede haber datos de otro programa." : `El mensaje ocupa ${cl(leido.bytes)} bytes, desde la primera fila: es la franja revuelta de arriba.`}</p>
+                            <div className="es-planos"><Plano plano={leido.plano} nombre="Primeros píxeles" /></div>
+                        </div>
+                    ) : null}
+                </>
+            ) : <p className="cl-nota">Carga la imagen y el mensaje aparece aquí. Lee los que se escondieron con esta herramienta.</p>}
+            <Estado partes={[dondeSeProcesa(SLUG)]} />
+        </>
+    );
     return (
         <div className="tool-page">
-            {/* Hidden canvas for pixel manipulation */}
-            <canvas ref={canvasRef} className="hidden" />
-
-            <main className="tool-main pt-20 pb-12 sm:pt-24 sm:pb-16">
-                <ToolPageHeader slug="esteganografia-imagen" />
-
-                {/* Mode Toggle */}
-                <div className="flex gap-2 bg-white/5 rounded-xl p-2 border border-white/10 mb-6">
-                    {(["encode", "decode"] as const).map(m => (
-                        <button
-                            key={m}
-                            type="button"
-                            aria-pressed={mode === m}
-                            onClick={() => { setMode(m); setError(null); }}
-                            className={`flex-1 py-2.5 rounded-lg text-sm font-medium transition-all ${mode === m ? "text-white" : "text-neutral-400"}`}
-                            style={mode === m ? { background: `${ACCENT}20`, boxShadow: `0 0 0 1px ${ACCENT}` } : undefined}
-                        >
-                            {m === "encode" ? "Ocultar Mensaje" : "Extraer Mensaje"}
-                        </button>
-                    ))}
-                </div>
-
-                {error && (
-                    <div role="alert" className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-sm">
-                        {error}
-                    </div>
-                )}
-
-                {mode === "encode" ? (
-                    <div className="space-y-4">
-                        {/* Image Upload */}
-                        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                            <div className="flex items-center justify-between mb-3">
-                                <span className="text-sm font-medium text-white">Imagen PNG</span>
-                                {capacity > 0 && (
-                                    <span className="text-xs text-neutral-450">
-                                        Capacidad aprox.: ~{capacity.toLocaleString()} caracteres
-                                    </span>
-                                )}
-                            </div>
-                            <ImageDropzone
-                                onImageLoad={handleImageLoad}
-                                accept={["image/png"]}
-                                maxSize={MAX_IMAGE_SIZE}
-                                label="Arrastra una imagen PNG aquí"
-                                sublabel="Solo PNG (formato sin pérdida requerido para LSB)"
-                                accentColor={ACCENT}
-                                currentImage={sourceImage}
-                                onClear={handleClearEncode}
-                            />
-                        </div>
-
-                        {/* Secret Message */}
-                        {sourceImage && (
-                            <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                                <label className="block">
-                                    <div className="flex items-center justify-between mb-2">
-                                        <span className="text-sm font-medium text-white">Mensaje Secreto</span>
-                                        <span className="text-xs text-neutral-450">
-                                            {message.length.toLocaleString("es-CL")}/{MAX_MESSAGE_LENGTH.toLocaleString("es-CL")} caracteres
-                                        </span>
-                                    </div>
-                                    <textarea
-                                        value={message}
-                                        onChange={e => cambiarMensaje(e.target.value.slice(0, MAX_MESSAGE_LENGTH))}
-                                        placeholder="Escribe el mensaje que deseas ocultar en la imagen..."
-                                        className="w-full bg-[#0F1724] border border-white/10 rounded-lg px-4 py-3 text-sm text-white outline-none focus:ring-2 resize-none"
-                                        style={{ "--tw-ring-color": ACCENT } as React.CSSProperties}
-                                        rows={4}
-                                        maxLength={MAX_MESSAGE_LENGTH}
-                                        readOnly={isProcessing}
-                                        spellCheck={false}
-                                        aria-invalid={noCabe}
-                                    />
-                                </label>
-                                {noCabe && (
-                                    <p role="alert" className="mt-2 text-xs text-red-400">
-                                        El mensaje no cabe: ocupa {messageBytes.toLocaleString("es-CL")} bytes y esta imagen guarda hasta {capacityBytes.toLocaleString("es-CL")}. Acórtalo o usa una imagen más grande.
-                                    </p>
-                                )}
-                                <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                                    <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                        <p className="text-neutral-450">Imagen</p>
-                                        <p className="mt-1 text-white">{sourceDimensions ? `${sourceDimensions.width} × ${sourceDimensions.height}` : "Pendiente"}</p>
-                                    </div>
-                                    <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                        <p className="text-neutral-450">Mensaje</p>
-                                        <p className="mt-1 text-white">{messageBytes.toLocaleString()} bytes</p>
-                                    </div>
-                                    <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                        <p className="text-neutral-450">Uso estimado</p>
-                                        <p className="mt-1 text-white">{capacityBytes > 0 ? `${encodeUsagePercent}% de la capacidad` : "Pendiente"}</p>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
-
-                        {sourceImage && (
-                            <button
-                                type="button"
-                                onClick={handleEncode}
-                                disabled={!message.trim() || isProcessing || noCabe}
-                                className="w-full py-3 rounded-xl font-medium bg-[var(--boton)] text-[var(--boton-tinta)] hover:brightness-110 transition disabled:opacity-50"
-                            >
-                                {isProcessing ? "Procesando..." : "Ocultar en Imagen"}
-                            </button>
-                        )}
-
-                        {/* Encoded Result */}
-                        {encoded && (
-                            <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-sm font-medium text-white">Imagen con Mensaje Oculto</span>
-                                    <button
-                                        type="button"
-                                        onClick={handleDownload}
-                                        className="min-h-11 px-4 py-2 rounded-lg text-sm font-medium text-white transition-colors"
-                                        style={{ background: `${ACCENT}30` }}
-                                    >
-                                        Descargar PNG
-                                    </button>
-                                </div>
-                                <div className="bg-[#0F1724] rounded-lg p-2 flex justify-center">
-                                    <img
-                                        src={encoded.url}
-                                        alt="Imagen con mensaje oculto"
-                                        className="max-w-full max-h-64 object-contain rounded"
-                                    />
-                                </div>
-                                <div role="status" className="p-3 rounded-lg bg-purple-500/10 border border-purple-500/20">
-                                    <p className="text-xs text-purple-300">
-                                        <strong>Mensaje oculto correctamente.</strong> Guarda este PNG para conservar el texto embebido.
-                                        El mensaje ocupa {encoded.bytes.toLocaleString("es-CL")} bytes y usa aproximadamente {capacityBytes > 0 ? Math.round((encoded.bytes / capacityBytes) * 100) : 0}% de la capacidad disponible.
-                                    </p>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-                ) : (
-                    <div className="space-y-4">
-                        {/* Decode Image Upload */}
-                        <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                            <span className="text-sm font-medium text-white block mb-3">
-                                Imagen con Mensaje Oculto
-                            </span>
-                            <ImageDropzone
-                                onImageLoad={handleDecodeImageLoad}
-                                accept={["image/png"]}
-                                maxSize={MAX_IMAGE_SIZE}
-                                label="Arrastra la imagen PNG con el mensaje oculto"
-                                sublabel="Solo PNG"
-                                accentColor={ACCENT}
-                                currentImage={decodeImage}
-                                onClear={handleClearDecode}
-                            />
-                            {decodeImage && (
-                                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                                    <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                        <p className="text-neutral-450">Imagen</p>
-                                        <p className="mt-1 text-white">{decodeDimensions ? `${decodeDimensions.width} × ${decodeDimensions.height}` : "Pendiente"}</p>
-                                    </div>
-                                    <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                        <p className="text-neutral-450">Capacidad máxima</p>
-                                        <p className="mt-1 text-white">{decodeCapacityBytes > 0 ? `${decodeCapacityBytes.toLocaleString()} bytes` : "Pendiente"}</p>
-                                    </div>
-                                </div>
-                            )}
-                        </div>
-
-                        {decodeImage && (
-                            <button
-                                type="button"
-                                onClick={handleDecode}
-                                disabled={isProcessing}
-                                className="w-full py-3 rounded-xl font-medium bg-[var(--boton)] text-[var(--boton-tinta)] hover:brightness-110 transition disabled:opacity-50"
-                            >
-                                {isProcessing ? "Analizando píxeles..." : "Extraer Mensaje"}
-                            </button>
-                        )}
-
-                        {/* Decoded Result */}
-                        {decodedMessage && (
-                            <div className="bg-white/5 rounded-xl p-4 border border-white/10">
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-sm font-medium text-white">Mensaje Descubierto</span>
-                                    <button
-                                        type="button"
-                                        onClick={() => { void copiar(decodedMessage, "mensaje"); }}
-                                        className="min-h-11 px-3 py-1 rounded-md text-xs font-medium text-white transition-colors"
-                                        style={{ background: `${ACCENT}30` }}
-                                    >
-                                        {copiado === "mensaje" ? "✓ Copiado" : falloCopia === "mensaje" ? "No se pudo copiar" : "Copiar"}
-                                    </button>
-                                </div>
-                                <div className="bg-[#0F1724] rounded-lg p-4 text-sm text-white whitespace-pre-wrap break-words">
-                                    {decodedMessage}
-                                </div>
-                                {decodedByteLength !== null && (
-                                    <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                                        <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                            <p className="text-neutral-450">Bytes extraídos</p>
-                                            <p className="mt-1 text-white">{decodedByteLength.toLocaleString()}</p>
-                                        </div>
-                                        <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                            <p className="text-neutral-450">Uso de la imagen</p>
-                                            <p className="mt-1 text-white">{decodedUsagePercent}%</p>
-                                        </div>
-                                        <div className="rounded-lg bg-black/20 p-3 text-xs">
-                                            <p className="text-neutral-450">Tamaño fuente</p>
-                                            <p className="mt-1 text-white">{decodeDimensions ? `${decodeDimensions.width} × ${decodeDimensions.height}` : "Pendiente"}</p>
-                                        </div>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* How it works */}
-                <div className="mt-8 bg-white/5 rounded-xl p-4 border border-white/10">
-                    <h2 className="text-sm font-semibold text-white mb-3">Cómo funciona la ocultación LSB</h2>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-neutral-400">
-                        <div className="flex flex-col items-center text-center gap-2 p-3 rounded-lg bg-white/5">
-                            <p>El mensaje se convierte a bytes UTF-8 y luego a bits individuales (0 y 1)</p>
-                        </div>
-                        <div className="flex flex-col items-center text-center gap-2 p-3 rounded-lg bg-white/5">
-                            <p>Cada bit reemplaza el bit menos significativo de un canal de color (R/G/B) de un píxel</p>
-                        </div>
-                        <div className="flex flex-col items-center text-center gap-2 p-3 rounded-lg bg-white/5">
-                            <p>El cambio de ±1 en un valor de 0-255 es imperceptible para el ojo humano</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Security Notice */}
-                <div className="mt-4 bg-purple-500/10 border border-purple-500/30 rounded-xl p-3">
-                    <p className="text-xs text-purple-300">
-                        <strong>Privacidad local:</strong> Todo el procesamiento ocurre en tu navegador.
-                        Usa PNG para conservar los datos ocultos; los formatos con pérdida como JPEG o WebP destruyen el mensaje.
-                        Si el contenido es sensible, conviene cifrarlo antes de ocultarlo.
-                    </p>
-                </div>
-
+            <main className="tool-main pt-24 pb-12 sm:pt-28 sm:pb-16">
+                <ToolPageHeader slug={SLUG} conDonde={false} />
+                <MesaDos etiqueta="Esteganografía en imágenes" entrada={entrada} resultado={resultado} />
             </main>
         </div>
     );

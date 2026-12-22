@@ -42,6 +42,25 @@ function recorrido(data: Uint8ClampedArray): () => number {
     };
 }
 
+/** El último bit de cada color, agrandado a 0 o 255: así se ve a simple vista dónde hay datos. Un recorte desde la primera fila. */
+export interface PlanoBits { data: Uint8ClampedArray<ArrayBuffer>; width: number; height: number }
+export function planoDeBits(image: RgbaBuffer, ancho = 160, alto = 90): PlanoBits {
+    const width = Math.min(ancho, image.width), height = Math.min(alto, image.height), data = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+        const de = (y * image.width + x) * 4, a = (y * width + x) * 4, opaco = image.data[de + 3] === 255;
+        for (let c = 0; c < 3; c++) data[a + c] = opaco && image.data[de + c]! & 1 ? 255 : 0;
+        data[a + 3] = 255;
+    }
+    return { data, width, height };
+}
+
+/** Cuántos píxeles cambiaron al esconder el mensaje. */
+export function pixelesCambiados(antes: Uint8ClampedArray, despues: Uint8ClampedArray): number {
+    let n = 0;
+    for (let i = 0; i < antes.length; i += 4) if (antes[i] !== despues[i] || antes[i + 1] !== despues[i + 1] || antes[i + 2] !== despues[i + 2]) n++;
+    return n;
+}
+
 function contarOpacos(data: Uint8ClampedArray): number {
     let opacos = 0;
     for (let i = 3; i < data.length; i += 4) if (data[i] === 255) opacos += 1;

@@ -31,8 +31,8 @@ export function exifDeEjemplo(): Uint8Array {
     return new Uint8Array([0xFF, 0xE1, (cuerpo.length + 2) >> 8, (cuerpo.length + 2) & 255, ...cuerpo]);
 }
 
-/** El JPEG completo: un cerro al atardecer dibujado en un lienzo, con ese EXIF tras el SOI. */
-export async function fotoDeEjemplo(): Promise<File> {
+/** Un cerro al atardecer, dibujado. */
+function paisaje(tipo: "image/jpeg" | "image/png"): Promise<Blob> {
     const lienzo = document.createElement("canvas"), c = lienzo.getContext("2d");
     lienzo.width = 960; lienzo.height = 600;
     if (!c) throw new Error("Sin lienzo");
@@ -45,6 +45,13 @@ export async function fotoDeEjemplo(): Promise<File> {
         for (let i = 0; i < puntos.length; i += 2) c.lineTo(puntos[i]!, puntos[i + 1]!);
         c.lineTo(960, 600); c.fill();
     }
-    const jpeg = await new Promise<Blob>((listo, falla) => lienzo.toBlob((b) => (b ? listo(b) : falla(new Error("Sin JPEG"))), "image/jpeg", .85));
+    return new Promise<Blob>((listo, falla) => lienzo.toBlob((b) => (b ? listo(b) : falla(new Error("No se pudo dibujar"))), tipo, .85));
+}
+
+export const imagenDeEjemplo = async () => new File([await paisaje("image/png")], "imagen-de-ejemplo.png", { type: "image/png" });
+
+/** El mismo dibujo como JPEG de celular, con el EXIF del ejemplo tras el SOI. */
+export async function fotoDeEjemplo(): Promise<File> {
+    const jpeg = await paisaje("image/jpeg");
     return new File([jpeg.slice(0, 2), exifDeEjemplo() as BlobPart, jpeg.slice(2)], "foto-de-ejemplo.jpg", { type: "image/jpeg" });
 }

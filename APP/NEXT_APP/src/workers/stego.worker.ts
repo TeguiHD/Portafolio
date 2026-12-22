@@ -3,8 +3,7 @@
  * vuelve a codificar el PNG con OffscreenCanvas. El hilo principal no toca
  * ni un píxel, así que la pestaña sigue respondiendo con imágenes de 20 MB.
  */
-import { decodeMessage, encodeMessage } from "@/lib/stego-lsb";
-import type { StegoRequest, StegoResponse } from "@/lib/stego-client";
+import { procesarStego, type StegoRequest, type StegoResponse } from "@/lib/stego-proceso";
 
 const ctx = self as unknown as Worker;
 
@@ -21,14 +20,10 @@ async function readPixels(blob: Blob): Promise<{ data: Uint8ClampedArray; width:
 
 async function handle(req: StegoRequest): Promise<StegoResponse> {
     const { data, width, height, canvas, c2d } = await readPixels(req.blob);
-    if (req.op === "decode") {
-        const result = decodeMessage({ data, width, height });
-        return "error" in result ? { ok: false, error: result.error } : { ok: true, op: "decode", ...result };
-    }
-    const encoded = encodeMessage({ data, width, height }, req.message);
-    if (!(encoded instanceof Uint8ClampedArray)) return { ok: false, error: encoded.error };
-    c2d.putImageData(new ImageData(encoded, width, height), 0, 0);
-    return { ok: true, op: "encode", blob: await canvas.convertToBlob({ type: "image/png" }) };
+    return procesarStego(req, { data, width, height }, (pixeles) => {
+        c2d.putImageData(new ImageData(pixeles, width, height), 0, 0);
+        return canvas.convertToBlob({ type: "image/png" });
+    });
 }
 
 ctx.addEventListener("message", async (event: MessageEvent<{ id: number } & StegoRequest>) => {

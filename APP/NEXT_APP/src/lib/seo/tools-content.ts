@@ -579,7 +579,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         slug: "esteganografia-imagen",
         title: "Ocultar un Mensaje en una Imagen Online: Técnica LSB",
         description:
-            "Oculta texto secreto dentro de los píxeles de una imagen PNG usando la técnica LSB del bit menos significativo. Decodifica el mensaje sin dejar rastro.",
+            "Esconde un mensaje en los píxeles de una imagen con la técnica LSB, cifrado con contraseña si quieres, y mira cuáles cambiaron. Lee también los que recibes.",
         h1: "Esteganografía en imágenes PNG",
         primaryKeyword: "ocultar mensaje en imagen",
         secondaryKeywords: [
@@ -587,8 +587,9 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "steganography lsb online",
             "mensaje secreto en imagen png",
             "esconder texto en una imagen",
+            "leer mensaje oculto en una imagen",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-22",
     },
 
     "reverse-shell": {
