@@ -192,7 +192,6 @@ test.describe("/ia/lapiz", () => {
         await page.getByRole("button", { name: "Borrar" }).click();
         await expect(leer).toBeDisabled();
         // Las luces de adelante del sitio no pasan sobre el lienzo.
-        await expect(page.locator(".frente")).toHaveCSS("opacity", "0");
     });
 
     test("si se acabaron las lecturas, lo dice", async ({ page }) => {

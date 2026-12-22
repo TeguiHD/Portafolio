@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { PORTADA } from "./viva-utils";
+import { hidratada, PORTADA } from "./viva-utils";
 
 /** Detalles de uso de la portada y las páginas públicas (revisión del 20-11-2026). Sin red externa: /api/contact se simula. */
 
 async function abrirFormulario(page: Page) {
     await page.goto(PORTADA, { waitUntil: "domcontentloaded" });
-    await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", /.+/); // ya hidrató
-    await page.getByRole("button", { name: "Escríbeme un mensaje" }).click();
+    await hidratada(page);
+    await page.getByRole("button", { name: "Escribir un mensaje" }).click();
     await expect(page.getByRole("dialog", { name: "Escríbeme" })).toBeVisible();
 }
 
@@ -47,7 +47,7 @@ test.describe("Detalles: contacto", () => {
         await page.getByRole("button", { name: "Enviar" }).click();
         await expect(page.locator("#ct-fallo")).toHaveText("No pude enviar el mensaje. Prueba otra vez o escríbeme al correo.");
         await page.getByRole("button", { name: "Cerrar" }).click();
-        await page.getByRole("button", { name: "Escríbeme un mensaje" }).click();
+        await page.getByRole("button", { name: "Escribir un mensaje" }).click();
         await expect(page.locator("#ct-fallo")).toHaveText("");
         await expect(page.getByLabel(/^Mensaje/)).toHaveValue("Hola, necesito una página para mi negocio.");
     });
@@ -57,7 +57,7 @@ test.describe("Detalles: contacto", () => {
             Object.defineProperty(navigator, "clipboard", { value: { writeText: () => Promise.reject(new Error("bloqueado")) }, configurable: true });
         });
         await page.goto(PORTADA, { waitUntil: "domcontentloaded" });
-        await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", /.+/);
+        await hidratada(page);
         await page.getByRole("button", { name: "contacto@devnico.cl copiar" }).click();
         const aviso = page.locator(".avisos .aviso");
         await expect(aviso).toHaveText("No se pudo copiar: contacto@devnico.cl");
@@ -68,7 +68,7 @@ test.describe("Detalles: contacto", () => {
 test.describe("Detalles: hero", () => {
     test("las opciones se recorren con las flechas y no rotan con el cursor encima", async ({ page }) => {
         await page.goto(PORTADA);
-        await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", "figuras");
+        await hidratada(page);
         const lista = page.getByRole("tablist", { name: "Lo que construyo" });
         const pestanas = lista.getByRole("tab");
         await pestanas.first().click(); // fija la primera: así la flecha parte de ella aunque ya hubiera rotado

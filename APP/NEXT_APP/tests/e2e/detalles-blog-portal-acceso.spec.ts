@@ -83,7 +83,7 @@ test.describe("Acceso al panel", () => {
     await page.goto("/acceso");
     await page.getByLabel("Correo").fill("alguien@ejemplo.cl");
     await page.getByLabel("Contraseña", { exact: true }).fill("no-es-esta");
-    await page.getByRole("button", { name: "Entrar" }).click();
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(page.locator(".pa-error")).toHaveText("El correo o la contraseña no coinciden. Tras varios intentos seguidos, el acceso se pausa unos minutos.");
     await expect(page.getByLabel("Contraseña", { exact: true })).toBeFocused();
   });
@@ -93,7 +93,7 @@ test.describe("Acceso al panel", () => {
     await page.goto("/acceso");
     await page.getByLabel("Correo").fill("alguien@ejemplo.cl");
     await page.getByLabel("Contraseña", { exact: true }).fill("clave-buena");
-    await page.getByRole("button", { name: "Entrar" }).click();
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Un paso más.");
     const codigo = page.getByLabel("Código de tu app autenticadora");
     // Pegado con espacios, como lo copian algunas apps: quedan los seis dígitos.
@@ -118,7 +118,7 @@ test.describe("Acceso al panel", () => {
 test.describe("Portal del cliente", () => {
   test("el ingreso no deja el botón bloqueado: con campos vacíos lo frena el navegador", async ({ page }) => {
     await page.goto("/cotizacion");
-    await expect(page.getByRole("button", { name: "Entrar" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Entrar", exact: true })).toBeEnabled();
     await expect(page.getByLabel("Usuario")).toHaveAttribute("required", "");
     await expect(page.getByLabel("Contraseña", { exact: true })).toHaveAttribute("required", "");
   });

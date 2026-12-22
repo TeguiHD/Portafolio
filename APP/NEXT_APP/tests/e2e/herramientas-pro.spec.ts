@@ -109,9 +109,7 @@ test.describe("Herramientas profesionales", () => {
         const boton = page.getByRole("button", { name: "Generar otra", exact: true });
         const [tinta, fondo] = await boton.evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
         expect(contraste(tinta, fondo), `botón ${tinta} sobre ${fondo}`).toBeGreaterThanOrEqual(4.5);
-        const superficie = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-        const activa = page.getByRole("button", { name: "Caracteres al azar" });
-        const color = await activa.evaluate((e) => getComputedStyle(e).color);
-        expect(contraste(color, superficie), `opción activa ${color}`).toBeGreaterThanOrEqual(4.5);
+        const [color, relleno] = await page.getByRole("button", { name: "Caracteres al azar" }).evaluate((e) => [getComputedStyle(e).color, getComputedStyle(e).backgroundColor]);
+        expect(contraste(color, relleno), `opción activa ${color} sobre ${relleno}`).toBeGreaterThanOrEqual(4.5);
     });
 });

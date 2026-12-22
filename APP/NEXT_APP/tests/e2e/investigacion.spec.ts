@@ -25,7 +25,7 @@ const sembrar = (page: Page, semilla: number) => page.addInitScript((s) => {
 test.describe("/investigacion", () => {
     test("la portada lleva a las pruebas y los buscadores no reciben la parte con clave", async ({ page, request }) => {
         await page.goto("/investigacion");
-        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Investigación.");
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Investigación");
         await expect(page.getByRole("link", { name: "Hacer la prueba" })).toHaveAttribute("href", "/investigacion/hmi");
         await expect(page.locator(".hm-pantalla")).toHaveCount(2);
         const mapa = await (await request.get("/sitemap.xml")).text(), llms = await (await request.get("/llms.txt")).text();
@@ -178,7 +178,7 @@ test.describe("la línea con clave", () => {
     test("una clave equivocada no entra", async ({ page }) => {
         await page.goto("/investigacion/senales");
         await page.getByLabel("Clave de acceso").fill("no es esta");
-        await page.getByRole("button", { name: "Entrar" }).click();
+        await page.getByRole("button", { name: "Entrar", exact: true }).click();
         await expect(page.locator("#se-mensaje")).toHaveText(/Esa no es la clave|acceso está cerrado|Demasiados intentos/);
         await expect(page.locator(".se-teclado")).toHaveCount(0);
     });
@@ -187,7 +187,7 @@ test.describe("la línea con clave", () => {
         expect(createHash("sha256").update(CLAVE).digest("hex")).toMatch(/^[a-f0-9]{64}$/);
         await page.goto("/investigacion/senales");
         await page.getByLabel("Clave de acceso").fill(` ${CLAVE.toUpperCase()} `);
-        await page.getByRole("button", { name: "Entrar" }).click();
+        await page.getByRole("button", { name: "Entrar", exact: true }).click();
         const pin = page.locator(".se-pin");
         for (const t of ["1", "2", "3", "3"]) await pin.getByRole("button", { name: t, exact: true }).click();
         await expect(pin.getByRole("status")).toHaveText("Quedan 36 PIN posibles de 10.000");

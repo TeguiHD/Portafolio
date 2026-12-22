@@ -6,13 +6,13 @@ const PAGINAS = ["/", "/blog", "/herramientas", "/herramientas/qr", "/sobre-mi",
 
 for (const ruta of PAGINAS) {
     test.describe(`Materia viva: esqueleto en ${ruta}`, () => {
-        test("lleva la barra, el pie y la materia nuevos, y no los anteriores", async ({ page }) => {
+        test("lleva la barra y el pie, y ninguna partícula detrás", async ({ page }) => {
             const errores: string[] = [];
             page.on("pageerror", (e) => errores.push(String(e)));
             await page.goto(ruta, { waitUntil: "domcontentloaded" });
             await expect(page.locator("header#nb")).toBeVisible();
             await expect(page.locator("footer.suelo")).toHaveCount(1);
-            await expect(page.locator("canvas#materia")).toHaveCount(1);
+            await expect(page.locator("canvas#materia")).toHaveCount(0);
             await expect(page.locator("[data-barra-anterior], [data-pie-anterior]")).toHaveCount(0);
             await expect(page.locator("#contenido")).toHaveCount(1);
             await expect(page.locator('a[href="#contenido"]').first()).toHaveText(/Saltar al contenido/);

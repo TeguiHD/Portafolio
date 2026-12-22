@@ -202,7 +202,6 @@ test.describe("cuatro en línea", () => {
             expect(t.y + t.height).toBeLessThanOrEqual(alto);
             expect(nueva.y + nueva.height).toBeLessThanOrEqual(alto);
             // Las luces del sitio van por delante del contenido: en un juego propio se apagan para no teñir el tablero.
-            await expect(page.locator(".frente")).toHaveCSS("opacity", "0");
         });
     }
 

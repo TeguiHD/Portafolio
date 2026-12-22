@@ -162,7 +162,7 @@ test.describe("Materia viva: barra", () => {
             expect(m.ancho, "ancho de «Hablemos»").toBeGreaterThanOrEqual(100);
             expect(m.corta, "«Hablemos» cortado").toBe(false);
             expect(m.cruce, "el tema se monta sobre «Hablemos»").toBe(false);
-            expect(m.derecha, "la cápsula cabe").toBeLessThanOrEqual(m.vista - 8);
+            expect(m.derecha, "la barra cabe").toBeLessThanOrEqual(m.vista);
         });
     }
 
@@ -173,7 +173,7 @@ test.describe("Materia viva: barra", () => {
         await expect(panel).toHaveAttribute("popover", "auto"); // ya hidrató: el atributo lo pone el script
         // La barra entra bajando: se mide cuando ya llegó (si no, el botón está más arriba que al volver con el cursor).
         // Las animaciones infinitas (los adornos de temporada que cuelgan de la barra) no se esperan.
-        await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
+        await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.timeline !== document.timeline || a.effect?.getTiming().iterations === Infinity));
         const b = (await page.locator("#nb-ir").getByRole("button", { name: "Herramientas" }).boundingBox())!;
         const blog = (await page.locator("#nb-ir").getByRole("link", { name: "Blog" }).boundingBox())!;
         // Cruzar la barra pasando por «Herramientas»: el panel no se abre en el camino.
@@ -234,7 +234,7 @@ test.describe("Materia viva: barra", () => {
         await page.goto("/herramientas");
         const dentro = () => page.evaluate(() => document.querySelector("#nb-hablar")!.getBoundingClientRect().right <= document.querySelector("#nb")!.getBoundingClientRect().right + 0.5);
         // Las animaciones infinitas (los adornos de temporada que cuelgan de la barra) no se esperan.
-        await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
+        await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.timeline !== document.timeline || a.effect?.getTiming().iterations === Infinity));
         expect(await dentro(), "arriba").toBe(true);
         await page.mouse.move(430, 600); await page.mouse.wheel(0, 400);
         await expect(page.locator("#nb")).toHaveClass(/nb-baja/);

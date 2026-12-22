@@ -493,7 +493,7 @@ test.describe("modo escritorio", () => {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.goto("/herramientas");
             // Las animaciones infinitas (los adornos de temporada que cuelgan de la barra) no se esperan.
-            await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.effect?.getTiming().iterations === Infinity));
+            await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.timeline !== document.timeline || a.effect?.getTiming().iterations === Infinity));
             await expect(page.locator(".nb-escritorio")).toBeVisible({ visible });
             expect(await page.evaluate(() => document.querySelector("#nb-hablar")!.getBoundingClientRect().right <= document.querySelector("#nb")!.getBoundingClientRect().right + 0.5), `${ancho}`).toBe(true);
         }
@@ -505,6 +505,6 @@ test.describe("modo escritorio", () => {
         expect(r?.status()).toBe(200);
         await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/contacto$/);
-        await expect(page.getByRole("heading", { level: 1, name: /Conversemos/ })).toBeVisible();
+        await expect(page.getByRole("heading", { level: 1, name: /Cuéntame tu idea/ })).toBeVisible();
     });
 });
