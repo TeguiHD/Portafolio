@@ -1,59 +1,33 @@
 "use client";
 
-import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
-
-import { useCallback, useRef, useState } from "react";
-import { useToolAccess } from "@/hooks/useToolAccess";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
-import { StudioCard, StudioChip, StudioMetric } from "@/components/tools/ImageStudio";
+import { Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { Interruptor } from "@/components/tools/mesa/Interruptor";
+import { IconoCopiar, useCopiarHerramienta } from "@/components/tools/chile/comunes";
+import { useToolAccess } from "@/hooks/useToolAccess";
 import { DNS_RECORD_TYPES, DNS_RESOLVER_NODES, type DnsRecordType } from "@/lib/tools/dns-resolvers";
 import { ipConInversaPublica, limpiarEntradaDns, nombreReservado } from "@/lib/tools/dns-consulta";
+import { TIPOS_RESUMEN, lecturaDelDominio, tiempoTtl, yaLoTienen, type ResumenDns } from "@/lib/tools/dns-resumen";
 import type { NivelObservacion, Observacion, ResultadoDmarc, ResultadoSpf } from "@/lib/tools/dns-correo";
+import "@/components/tools/chile/chile.css";
 
-const ACCENT = "#3B82F6";
+const SLUG = "dns", CADA_MS = 60_000, MAX_REPETICIONES = 30;
+type Vista = "resumen" | "registros" | "correo";
+const VISTAS: { valor: Vista; texto: string }[] = [{ valor: "resumen", texto: "Todo el dominio" }, { valor: "registros", texto: "Propagación" }, { valor: "correo", texto: "Correo" }];
+const PARA: Record<Vista, string> = {
+    resumen: "Lee de una vez los registros principales y dice quién administra el DNS y quién recibe el correo.",
+    registros: "Pregunta el mismo registro a seis resolvedores públicos para ver si un cambio ya llegó. Con una IP se consulta su nombre inverso.",
+    correo: "Lee el SPF y el DMARC, explica cada parte y avisa lo que puede mandar tus correos a spam.",
+};
 
-interface DnsNodeRecord {
-    value: string;
-    ttl: number | null;
-}
+interface Nodo { id: string; name: string; ip: string; status: "success" | "error"; records: { value: string; ttl: number | null }[]; durationMs?: number; error?: string; noExiste?: boolean }
+interface Propagacion { modo: "registros"; domain: string; reverseOf: string | null; type: DnsRecordType; summary: { successfulResolvers: number; consistentAnswers: boolean }; nodes: Nodo[] }
+interface RevisionDeCorreo { modo: "correo"; domain: string; resolvers: string; spf: ResultadoSpf; dmarc: ResultadoDmarc }
+type Respuesta = Propagacion | RevisionDeCorreo | ResumenDns;
 
-interface DnsNodeResult {
-    id: string;
-    name: string;
-    ip: string;
-    description: string;
-    status: "pending" | "success" | "error";
-    records: DnsNodeRecord[];
-    durationMs?: number;
-    error?: string;
-    /** El resolvedor contestó NXDOMAIN: ese nombre no existe. */
-    noExiste?: boolean;
-}
-
-interface DnsResponse {
-    domain: string;
-    /** IP original cuando la consulta fue inversa (domain es entonces el nombre .arpa). */
-    reverseOf: string | null;
-    type: DnsRecordType;
-    generatedAt: string;
-    totalDurationMs: number;
-    summary: {
-        successfulResolvers: number;
-        failedResolvers: number;
-        consistentAnswers: boolean;
-        fastestResolver: { id: string; name: string; durationMs: number } | null;
-    };
-    nodes: DnsNodeResult[];
-}
-
-interface CorreoResponse {
-    domain: string;
-    resolvers: string;
-    spf: ResultadoSpf;
-    dmarc: ResultadoDmarc;
-}
-
-const ERROR_DOMINIO = "Dominio inválido. Usa un FQDN público como ejemplo.com, o una IP para la consulta inversa.";
+const ERROR_DOMINIO = "Dominio inválido: escribe un nombre público como ejemplo.cl, o una IP para la consulta inversa.";
 
 function nombreValido(nombre: string): boolean {
     if (!nombre || nombre.length > 253 || nombreReservado(nombre)) return false;
@@ -90,450 +64,192 @@ function mensajeDeError(error: unknown, respaldo: string): string {
     return error instanceof Error ? error.message : respaldo;
 }
 
-const NIVEL: Record<NivelObservacion, { punto: string; etiqueta: string }> = {
-    bien: { punto: "bg-emerald-400", etiqueta: "Bien" },
-    info: { punto: "bg-sky-400", etiqueta: "Nota" },
-    atencion: { punto: "bg-amber-400", etiqueta: "Atención" },
-    error: { punto: "bg-red-400", etiqueta: "Error" },
-};
+const NIVEL: Record<NivelObservacion, string> = { bien: "Bien", info: "Nota", atencion: "Atención", error: "Error" };
 
-function ListaObservaciones({ items }: { items: Observacion[] }) {
-    if (items.length === 0) return null;
-    return (
-        <ul className="mt-3 divide-y divide-white/5">
-            {items.map((item, indice) => (
-                <li key={`${indice}-${item.texto}`} className="flex gap-3 py-2">
-                    <span aria-hidden="true" className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${NIVEL[item.nivel].punto}`} />
-                    <p className="text-sm leading-6 text-neutral-300">
-                        <span className="sr-only">{NIVEL[item.nivel].etiqueta}: </span>
-                        {item.texto}
-                    </p>
-                </li>
-            ))}
-        </ul>
-    );
+function Observaciones({ items }: { items: Observacion[] }) {
+    return items.length ? <ul className="dn-observaciones">{items.map((o, i) => <li key={i} data-nivel={o.nivel}><b>{NIVEL[o.nivel]}.</b> {o.texto}</li>)}</ul> : null;
 }
+const Crudo = ({ registros, vacio }: { registros: string[]; vacio: string }) => registros.length ? <>{registros.map((r, i) => <p key={i} className="md-codigo dn-crudo">{r}</p>)}</> : <p className="cl-nota">{vacio}</p>;
 
-function RegistroCrudo({ registros, vacio }: { registros: string[]; vacio: string }) {
-    if (registros.length === 0) return <p className="mt-3 text-sm text-neutral-400">{vacio}</p>;
+function VistaResumen({ r }: { r: ResumenDns }) {
+    const { copiado, copiar } = useCopiarHerramienta(SLUG);
     return (
-        <div className="mt-3 space-y-2">
-            {registros.map((registro, indice) => (
-                <p key={`${indice}-${registro}`} className="break-all rounded-2xl border border-white/10 bg-[#08111f] p-3 font-mono text-sm text-white">{registro}</p>
-            ))}
-        </div>
-    );
-}
-
-function RevisionCorreo({ data }: { data: CorreoResponse }) {
-    const { spf, dmarc } = data;
-    return (
-        <div className="grid gap-6 lg:grid-cols-2">
-            <section aria-labelledby="dns-spf-titulo" className="min-w-0">
-                <h3 id="dns-spf-titulo" className="text-sm font-semibold text-white">SPF</h3>
-                <p className="mt-1 text-xs text-neutral-450">TXT que empieza con v=spf1 en {data.domain}</p>
-                <RegistroCrudo registros={spf.registros} vacio={spf.estado === "error-consulta" ? "No se pudo leer." : "Sin registro SPF."} />
-                {spf.estado === "ok" && (
-                    <p className="mt-3 text-sm text-neutral-300">
-                        Consultas DNS: <strong className="font-semibold text-white">{spf.consultas.total}</strong> de 10{" "}
-                        {spf.consultas.completo ? "(aproximado)" : "(al menos; no se pudo seguir todo)"}
-                    </p>
-                )}
-                <ListaObservaciones items={spf.observaciones} />
-                {spf.terminos.length > 0 && (
-                    <dl className="mt-4 divide-y divide-white/5 border-t border-white/5">
-                        {spf.terminos.map((termino, indice) => {
-                            const incluido = termino.valor ? spf.consultas.incluidos.find(item => item.dominio === termino.valor?.toLowerCase().replace(/\.$/, "")) : undefined;
-                            const extra = incluido?.consultas ? ` + ${incluido.consultas}` : "";
-                            return (
-                                <div key={`${indice}-${termino.texto}`} className="grid gap-1 py-2 sm:grid-cols-[minmax(0,13rem)_1fr_auto] sm:gap-3">
-                                    <dt className="break-all font-mono text-xs text-blue-200">{termino.texto}</dt>
-                                    <dd className="text-xs leading-5 text-neutral-400">
-                                        {termino.explicacion}
-                                        {incluido?.nota ? ` (${incluido.nota})` : ""}
-                                    </dd>
-                                    <dd className="text-xs tabular-nums text-neutral-450">
-                                        {termino.consultas > 0 ? `${termino.consultas}${extra} ${termino.consultas === 1 && !extra ? "consulta" : "consultas"}` : ""}
-                                    </dd>
-                                </div>
-                            );
-                        })}
-                    </dl>
-                )}
-            </section>
-
-            <section aria-labelledby="dns-dmarc-titulo" className="min-w-0">
-                <h3 id="dns-dmarc-titulo" className="text-sm font-semibold text-white">DMARC</h3>
-                <p className="mt-1 text-xs text-neutral-450">TXT en {dmarc.nombre}</p>
-                <RegistroCrudo registros={dmarc.registros} vacio={dmarc.estado === "error-consulta" ? "No se pudo leer." : "Sin registro DMARC."} />
-                <ListaObservaciones items={dmarc.observaciones} />
-                {dmarc.filas.length > 0 && (
-                    <dl className="mt-4 divide-y divide-white/5 border-t border-white/5">
-                        {dmarc.filas.map(fila => (
-                            <div key={fila.termino} className="grid gap-1 py-2 sm:grid-cols-[minmax(0,13rem)_1fr] sm:gap-3">
-                                <dt className="break-all font-mono text-xs text-blue-200">{fila.termino}</dt>
-                                <dd className="text-xs leading-5 text-neutral-400">{fila.explicacion}</dd>
-                            </div>
-                        ))}
-                    </dl>
-                )}
-            </section>
-
-            <div className="space-y-1 text-xs leading-5 text-neutral-450 lg:col-span-2">
-                <p>El conteo de SPF es aproximado: suma include, a, mx, ptr, exists y redirect, y sigue cada include; no expande macros ni cuenta las búsquedas internas de mx.</p>
-                <p>DMARC también aprueba un correo con DKIM alineado. DKIM no se revisa aquí porque hace falta el selector: consulta el TXT de selector._domainkey.{data.domain}.</p>
-                <p>Leído desde {data.resolvers}.</p>
-            </div>
-        </div>
-    );
-}
-
-function getStatusStyles(status: DnsNodeResult["status"]) {
-    if (status === "success") {
-        return {
-            dot: "bg-emerald-400 shadow-[0_0_18px_rgba(16,185,129,0.55)]",
-            ring: "border-emerald-400/60 bg-emerald-500/10",
-            label: "text-emerald-300",
-        };
-    }
-
-    if (status === "error") {
-        return {
-            dot: "bg-red-400 shadow-[0_0_18px_rgba(248,113,113,0.45)]",
-            ring: "border-red-400/60 bg-red-500/10",
-            label: "text-red-300",
-        };
-    }
-
-    return {
-        dot: "bg-blue-300 animate-pulse motion-reduce:animate-none shadow-[0_0_18px_rgba(96,165,250,0.35)]",
-        ring: "border-blue-400/50 bg-blue-500/10",
-        label: "text-blue-200",
-    };
-}
-
-export default function DnsCheckerPage() {
-    const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("dns");
-    const [domain, setDomain] = useState("");
-    const [recordType, setRecordType] = useState<DnsRecordType>("A");
-    const [results, setResults] = useState<DnsNodeResult[]>([]);
-    const [response, setResponse] = useState<DnsResponse | null>(null);
-    const [isChecking, setIsChecking] = useState(false);
-    const [error, setError] = useState<string | null>(null);
-    const [correo, setCorreo] = useState<CorreoResponse | null>(null);
-    const [revisandoCorreo, setRevisandoCorreo] = useState(false);
-    const [errorCorreo, setErrorCorreo] = useState<string | null>(null);
-    // Con una IP el tipo pasa solo a PTR; si después se escribe un dominio, vuelve al que estaba (un PTR de un dominio sale vacío).
-    const tipoAntesDePtr = useRef<DnsRecordType | null>(null);
-
-    const handleCheck = useCallback(async () => {
-        if (!domain.trim()) return;
-        const entrada = prepararEntrada(domain);
-        if (!entrada.ok) {
-            setError(entrada.error);
-            return;
-        }
-        // Con una IP solo tiene sentido la consulta inversa.
-        let tipo: DnsRecordType = recordType;
-        if (entrada.esIp && recordType !== "PTR") { tipoAntesDePtr.current = recordType; tipo = "PTR"; }
-        else if (!entrada.esIp && recordType === "PTR" && tipoAntesDePtr.current) { tipo = tipoAntesDePtr.current; tipoAntesDePtr.current = null; }
-        if (tipo !== recordType) setRecordType(tipo);
-
-        setError(null);
-        setIsChecking(true);
-        setResponse(null);
-        setResults(DNS_RESOLVER_NODES.map(node => ({ ...node, status: "pending", records: [] })));
-
-        try {
-            const dnsResponse = await fetch(`/api/tools/dns?domain=${encodeURIComponent(entrada.valor)}&type=${tipo}`, {
-                cache: "no-store",
-            });
-            const data = await leerRespuesta<DnsResponse>(dnsResponse, "No se pudo consultar la propagación DNS");
-
-            setResponse(data);
-            setResults(data.nodes);
-        } catch (requestError) {
-            setError(mensajeDeError(requestError, "No se pudo consultar la propagación DNS"));
-            setResults(DNS_RESOLVER_NODES.map(node => ({
-                ...node,
-                status: "error",
-                records: [],
-                error: "No disponible",
-            })));
-        } finally {
-            setIsChecking(false);
-        }
-    }, [domain, recordType]);
-
-    const handleCorreo = useCallback(async () => {
-        if (!domain.trim()) return;
-        const entrada = prepararEntrada(domain);
-        if (!entrada.ok || entrada.esIp) {
-            setErrorCorreo(entrada.ok ? "La revisión de correo necesita un dominio, no una IP." : entrada.error);
-            return;
-        }
-        setErrorCorreo(null);
-        setRevisandoCorreo(true);
-        setCorreo(null);
-        try {
-            const respuesta = await fetch(`/api/tools/dns?domain=${encodeURIComponent(entrada.valor)}&modo=correo`, { cache: "no-store" });
-            setCorreo(await leerRespuesta<CorreoResponse>(respuesta, "No se pudo revisar el correo del dominio"));
-        } catch (requestError) {
-            setErrorCorreo(mensajeDeError(requestError, "No se pudo revisar el correo del dominio"));
-        } finally {
-            setRevisandoCorreo(false);
-        }
-    }, [domain]);
-
-    const tipoElegido = DNS_RECORD_TYPES.find(record => record.id === recordType);
-    const tipoRespondido = DNS_RECORD_TYPES.find(record => record.id === (response?.type ?? recordType));
-
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-[#0F1724] flex items-center justify-center">
-                <div className="w-8 h-8 border-2 border-accent-1 border-t-transparent rounded-full animate-spin" />
-            </div>
-        );
-    }
-
-    if (!isAuthorized) {
-        return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Verificador DNS"} />;
-    }
-
-    return (
-        <div className="min-h-screen bg-[radial-gradient(circle_at_top,#17345c_0%,#0F1724_35%,#08111f_100%)]">
-            <main className="tool-main pb-16 pt-20 sm:pb-20 sm:pt-24">
-                <ToolPageHeader slug="dns" />
-
-                <StudioCard
-                    title="Consulta DNS"
-                    description="El backend consulta cada resolvedor por su IP pública para comparar respuestas reales."
-                    accentColor={ACCENT}
-                >
-                    <div className="grid gap-4 lg:grid-cols-[1.4fr_0.8fr]">
-                        <form
-                            className="space-y-3"
-                            noValidate
-                            onSubmit={(event) => { event.preventDefault(); void handleCheck(); }}
-                        >
-                            <div>
-                                <label htmlFor="dns-nombre" className="block text-sm font-medium text-neutral-200">Dominio o IP</label>
-                                <p id="dns-nombre-ayuda" className="mt-1 text-xs text-neutral-450">
-                                    Acepta subdominios como _dmarc.ejemplo.com, una URL o un correo (se usa su dominio). Con una IP se consulta su nombre inverso (PTR).
-                                </p>
-                            </div>
-                            <div className="flex flex-col gap-3 sm:flex-row">
-                                <input
-                                    id="dns-nombre"
-                                    name="dominio"
-                                    type="text"
-                                    value={domain}
-                                    onChange={(event) => { setDomain(event.target.value); setError(null); setErrorCorreo(null); }}
-                                    placeholder="ejemplo.com"
-                                    aria-describedby="dns-nombre-ayuda"
-                                    aria-invalid={error ? true : undefined}
-                                    autoComplete="off"
-                                    autoCapitalize="none"
-                                    enterKeyHint="search"
-                                    className="flex-1 rounded-2xl border border-white/10 bg-[#08111f] px-4 py-3 text-white outline-none transition-all placeholder:text-neutral-600 focus:border-blue-400/40 focus:ring-2 focus:ring-blue-400/20"
-                                    spellCheck={false}
-                                    maxLength={253}
-                                />
-                                <button
-                                    type="submit"
-                                    disabled={isChecking || !domain.trim()}
-                                    className="rounded-2xl px-6 py-3 text-sm font-semibold bg-[var(--boton)] text-[var(--boton-tinta)] hover:brightness-110 transition disabled:opacity-50 disabled:cursor-not-allowed motion-reduce:transition-none"
-                                >
-                                    {isChecking ? "Consultando..." : "Verificar propagación"}
-                                </button>
-                            </div>
-                            <div role="group" aria-labelledby="dns-tipo-titulo">
-                                <p id="dns-tipo-titulo" className="mb-2 text-xs text-neutral-400">Tipo de registro</p>
-                                <div className="flex flex-wrap gap-2">
-                                    {DNS_RECORD_TYPES.map(record => (
-                                        <button
-                                            key={record.id}
-                                            type="button"
-                                            aria-pressed={recordType === record.id}
-                                            onClick={() => setRecordType(record.id)}
-                                            className="min-h-11 min-w-11 rounded-full px-3 py-2 text-xs font-semibold transition-all sm:min-h-0"
-                                            style={recordType === record.id
-                                                ? { backgroundColor: `${ACCENT}24`, color: "white", boxShadow: `0 0 0 1px ${ACCENT}` }
-                                                : { backgroundColor: "rgba(255,255,255,0.05)", color: "#9CA3AF", border: "1px solid rgba(255,255,255,0.1)" }}
-                                            title={record.desc}
-                                        >
-                                            {record.name}
-                                        </button>
+        <>
+            <ul className="dn-lectura">{lecturaDelDominio(r).map((f) => <li key={f}>{f}</li>)}</ul>
+            {r.noExiste ? null : (
+                <dl className="dn-registros">
+                    {TIPOS_RESUMEN.map((t) => {
+                        const filas = r.registros[t];
+                        return (
+                            <div key={t}>
+                                <dt>{t}<small>{DNS_RECORD_TYPES.find((x) => x.id === t)?.desc}</small></dt>
+                                <dd>
+                                    {filas === null ? <span className="dn-vacio">No se pudo leer</span> : !filas.length ? <span className="dn-vacio">No tiene</span> : filas.map((f, i) => (
+                                        <p key={i}><span>{f.value}</span>{f.ttl !== null ? <small>se guarda {tiempoTtl(f.ttl)}</small> : null}
+                                            <button type="button" className="cl-copiar" aria-label={`Copiar ${f.value}`} onClick={() => void copiar(f.value, `${t}${i}`)}><IconoCopiar hecho={copiado === `${t}${i}`} /></button></p>
                                     ))}
-                                </div>
-                                <p className="mt-2 text-xs leading-5 text-neutral-450">
-                                    {tipoElegido?.desc}.{tipoElegido?.formato ? ` ${tipoElegido.formato}` : ""}
-                                </p>
+                                    {t === "A" && r.inversa ? <p className="dn-vacio">Nombre del servidor: {r.inversa.nombre}</p> : null}
+                                </dd>
                             </div>
-                            <div className="flex flex-col gap-2 border-t border-white/5 pt-3 sm:flex-row sm:items-center sm:gap-4">
-                                <button
-                                    type="button"
-                                    onClick={() => void handleCorreo()}
-                                    disabled={revisandoCorreo || !domain.trim()}
-                                    className="min-h-11 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-semibold text-neutral-200 transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-50"
-                                >
-                                    {revisandoCorreo ? "Revisando..." : "Revisar SPF y DMARC"}
-                                </button>
-                                <p className="text-xs text-neutral-450">Revisa la seguridad del correo del dominio escrito.</p>
-                            </div>
-                        </form>
-                        <div className="grid grid-cols-2 gap-3 self-start">
-                            <StudioMetric label="Resolvedores" value={`${DNS_RESOLVER_NODES.length} nodos`} accentColor={ACCENT} />
-                            <StudioMetric label="Modo" value="Consultas directas" accentColor={ACCENT} />
-                            <StudioMetric label="Origen" value="Backend Node DNS" accentColor={ACCENT} />
-                            <StudioMetric label="Seguridad" value="Dominio público validado" accentColor={ACCENT} />
+                        );
+                    })}
+                </dl>
+            )}
+        </>
+    );
+}
+
+function VistaPropagacion({ r, esperado }: { r: Propagacion; esperado: string }) {
+    const tipo = DNS_RECORD_TYPES.find((t) => t.id === r.type), listos = yaLoTienen(r.nodes, esperado), con = esperado.trim() !== "";
+    const responden = r.summary.successfulResolvers;
+    return (
+        <>
+            <div className="md-cifra" role="status">
+                <p className="md-rotulo">{r.reverseOf ? `Nombre inverso de ${r.reverseOf}` : `${r.type} de ${r.domain}`}</p>
+                <p className="md-grande dn-cifra">{con ? `${listos} de ${r.nodes.length}` : responden === 0 ? "Sin respuesta" : r.summary.consistentAnswers ? "Todos coinciden" : "Aún no coinciden"}</p>
+                <p className="md-ayuda">{con ? (listos === r.nodes.length ? "Todos tienen ya el valor que esperas: el cambio llegó." : "tienen el valor que esperas. Los demás guardan el anterior hasta que venza su plazo.")
+                    : responden === 0 ? "Ningún resolvedor contestó. Vuelve a intentar en un momento." : r.summary.consistentAnswers ? `Contestaron ${responden} de ${r.nodes.length} con lo mismo.` : "Alguno todavía entrega un valor anterior, o el dominio responde distinto según de dónde le preguntan."}</p>
+            </div>
+            <ul className="dn-nodos">
+                {r.nodes.map((n) => (
+                    <li key={n.id} data-listo={con && yaLoTienen([n], esperado) ? "" : undefined}>
+                        <p className="dn-nodo"><b>{n.name}</b><small>{n.ip}{n.status === "success" && n.durationMs !== undefined ? <span>{n.durationMs} ms</span> : null}</small></p>
+                        <div>
+                            {n.status === "error" ? <p className="dn-vacio">{n.error ?? "Consulta fallida"}</p>
+                                : !n.records.length ? <p className="dn-vacio">{n.noExiste ? "Ese nombre no existe para este resolvedor. Revisa que esté bien escrito." : tipo?.vacio ?? "No tiene registros de este tipo."}</p>
+                                    : n.records.map((x, i) => <p key={i} className="dn-valor">{x.value}{x.ttl !== null ? <small>vence en {tiempoTtl(x.ttl)}</small> : null}</p>)}
                         </div>
-                    </div>
-                </StudioCard>
+                    </li>
+                ))}
+            </ul>
+            {tipo?.formato ? <p className="cl-nota">{tipo.formato}</p> : null}
+        </>
+    );
+}
 
-                {error && (
-                    <div role="alert" className="mt-4 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-                        {error}
-                    </div>
-                )}
+function VistaCorreo({ r }: { r: RevisionDeCorreo }) {
+    const { spf, dmarc } = r;
+    return (
+        <>
+            <section className="md-seccion" aria-labelledby="dns-spf"><h3 id="dns-spf">SPF: quién puede enviar correo por {r.domain}</h3>
+                <Crudo registros={spf.registros} vacio={spf.estado === "error-consulta" ? "No se pudo leer." : "No tiene registro SPF."} />
+                <Observaciones items={spf.observaciones} />
+                {spf.terminos.length ? (
+                    <dl className="dn-terminos">{spf.terminos.map((t, i) => {
+                        const dentro = t.valor ? spf.consultas.incluidos.find((x) => x.dominio === t.valor?.toLowerCase().replace(/\.$/, "")) : undefined, total = t.consultas + (dentro?.consultas ?? 0);
+                        return <div key={i}><dt>{t.texto}</dt><dd>{t.explicacion}{dentro?.nota ? ` (${dentro.nota})` : ""}{total ? <small>{total} {total === 1 ? "consulta" : "consultas"}</small> : null}</dd></div>;
+                    })}</dl>
+                ) : null}
+                {spf.estado === "ok" ? <p className="cl-nota">Usa {spf.consultas.total} de las 10 consultas DNS permitidas{spf.consultas.completo ? "" : ", al menos: no se pudo seguir todo"}. La cuenta es aproximada: sigue cada include, sin expandir macros.</p> : null}
+            </section>
+            <section className="md-seccion" aria-labelledby="dns-dmarc"><h3 id="dns-dmarc">DMARC: qué hacer con los correos falsos</h3>
+                <Crudo registros={dmarc.registros} vacio={dmarc.estado === "error-consulta" ? "No se pudo leer." : `No tiene registro DMARC en ${dmarc.nombre}.`} />
+                <Observaciones items={dmarc.observaciones} />
+                {dmarc.filas.length ? <dl className="dn-terminos">{dmarc.filas.map((f) => <div key={f.termino}><dt>{f.termino}</dt><dd>{f.explicacion}</dd></div>)}</dl> : null}
+                <p className="cl-nota">El tercer registro, DKIM, no se puede revisar sin su selector: está en el TXT de selector._domainkey.{r.domain}.</p>
+            </section>
+        </>
+    );
+}
 
-                <p aria-live="polite" className="sr-only">
-                    {revisandoCorreo ? "Revisando SPF y DMARC" : correo ? `Revisión de correo de ${correo.domain} lista` : ""}
-                </p>
-                {errorCorreo && (
-                    <div role="alert" className="mt-4 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-                        {errorCorreo}
-                    </div>
-                )}
-                {revisandoCorreo && <p className="mt-4 text-sm text-blue-200">Revisando SPF y DMARC…</p>}
-                {correo && (
-                    <StudioCard
-                        title={`Seguridad del correo de ${correo.domain}`}
-                        description="Qué dicen el SPF y el DMARC del dominio, con lo que conviene revisar."
-                        accentColor={ACCENT}
-                        className="mt-6"
-                    >
-                        <RevisionCorreo data={correo} />
-                    </StudioCard>
-                )}
+export default function VerificadorDns() {
+    const { isLoading, isAuthorized, accessType, toolName } = useToolAccess(SLUG);
+    const [nombre, setNombre] = useState("devnico.cl"), [vista, setVista] = useState<Vista>("resumen"), [tipo, setTipo] = useState<DnsRecordType>("A");
+    const [esperado, setEsperado] = useState(""), [repetir, setRepetir] = useState(false), [veces, setVeces] = useState(0);
+    const [respuesta, setRespuesta] = useState<Respuesta | null>(null), [cargando, setCargando] = useState(false), [error, setError] = useState<string | null>(null);
+    const turno = useRef<AbortController | null>(null);
+    useEffect(() => () => turno.current?.abort(), []);
 
-                {/* Siempre montado: un aria-live que aparece junto con su texto no siempre se anuncia. */}
-                <p aria-live="polite" className={isChecking || response ? "mt-6 text-sm text-neutral-400" : "sr-only"}>
-                    {isChecking
-                        ? "Consultando los resolvedores…"
-                        : response?.reverseOf
-                            ? <>Consulta inversa (PTR) de <span className="font-mono text-neutral-200">{response.reverseOf}</span>: <span className="break-all font-mono text-neutral-300">{response.domain}</span></>
-                            : response && <>Registros {response.type} de <span className="break-all font-mono text-neutral-200">{response.domain}</span></>}
-                </p>
+    const consultar = useCallback(async (texto: string, que: Vista, registro: DnsRecordType, callado = false) => {
+        const entrada = prepararEntrada(texto);
+        if (!entrada.ok) { setError(entrada.error); return; }
+        // Con una IP solo tiene sentido la consulta inversa; el tipo elegido para los dominios no cambia.
+        const v: Vista = entrada.esIp ? "registros" : que, t = entrada.esIp ? "PTR" : registro;
+        turno.current?.abort();
+        const corte = new AbortController(); turno.current = corte;
+        setError(null); setCargando(true); if (entrada.esIp) setVista("registros");
+        if (!callado) { setRespuesta(null); setVeces(0); }
+        try {
+            const r = await leerRespuesta<Respuesta>(await fetch(`/api/tools/dns?domain=${encodeURIComponent(entrada.valor)}${v === "registros" ? `&type=${t}` : `&modo=${v}`}`, { cache: "no-store", signal: corte.signal }), "No se pudo consultar el DNS.");
+            if (turno.current === corte) setRespuesta(r);
+        } catch (e) {
+            if (turno.current === corte) { setError(mensajeDeError(e, "No se pudo consultar el DNS.")); setRepetir(false); }
+        } finally { if (turno.current === corte) setCargando(false); }
+    }, []);
 
-                {results.length > 0 && (
-                    <div className="mt-6 grid gap-6">
-                        <div className="space-y-6">
-                            <StudioCard
-                                title="Resumen de propagación"
-                                description="Si las respuestas no coinciden, la propagación todavía no es uniforme entre resolvedores."
-                                accentColor={ACCENT}
-                            >
-                                <div className="grid grid-cols-2 gap-3">
-                                    <StudioMetric
-                                        label="Éxito"
-                                        value={response ? `${response.summary.successfulResolvers}/${results.length}` : `${results.length} pendientes`}
-                                        accentColor={ACCENT}
-                                    />
-                                    <StudioMetric
-                                        label="Consistencia"
-                                        value={response ? (response.summary.consistentAnswers ? "Estable" : "Diferencias detectadas") : "Analizando"}
-                                        accentColor={ACCENT}
-                                    />
-                                    <StudioMetric
-                                        label="Más rápido"
-                                        value={response?.summary.fastestResolver ? `${response.summary.fastestResolver.name} · ${response.summary.fastestResolver.durationMs} ms` : "Sin datos"}
-                                        accentColor={ACCENT}
-                                    />
-                                    <StudioMetric
-                                        label="Ventana"
-                                        value={response ? `${response.totalDurationMs} ms total` : "Esperando"}
-                                        accentColor={ACCENT}
-                                    />
-                                </div>
-                            </StudioCard>
+    // Un enlace compartido (?dominio=ejemplo.cl&ver=correo&tipo=MX) consulta al abrir.
+    useEffect(() => {
+        const q = new URLSearchParams(window.location.search), d = q.get("dominio")?.slice(0, 253);
+        if (!d) return;
+        const v = VISTAS.find((x) => x.valor === q.get("ver"))?.valor ?? "resumen", t = DNS_RECORD_TYPES.find((x) => x.id === q.get("tipo")?.toUpperCase())?.id ?? "A";
+        setNombre(d); setVista(v); setTipo(t); void consultar(d, v, t);
+    }, [consultar]);
 
-                            <StudioCard
-                                title="Cómo interpretar el resultado"
-                                description="Pistas rápidas para saber si la propagación ya se completó o sigue en curso."
-                                accentColor={ACCENT}
-                            >
-                                <div className="space-y-3 text-sm text-neutral-400">
-                                    <p>Si todos responden igual, el cambio ya se distribuyó con bastante consistencia.</p>
-                                    <p>Si ves respuestas distintas, todavía hay cachés antiguas o delegaciones inconsistentes.</p>
-                                    <p>Si solo fallan algunos nodos, suele ser un problema temporal de resolución o reachability.</p>
-                                </div>
-                            </StudioCard>
-                        </div>
-                    </div>
-                )}
+    const propagacion = respuesta?.modo === "registros" ? respuesta : null;
+    const completo = propagacion !== null && esperado.trim() !== "" && yaLoTienen(propagacion.nodes, esperado) === propagacion.nodes.length;
+    // Vuelve a preguntar cada minuto mientras la página esté a la vista, hasta que todos lo tengan.
+    useEffect(() => {
+        if (!repetir || !propagacion || completo || veces >= MAX_REPETICIONES) return;
+        const reloj = setTimeout(() => {
+            setVeces((n) => n + 1);
+            if (document.visibilityState === "visible") void consultar(propagacion.reverseOf ?? propagacion.domain, "registros", propagacion.type, true);
+        }, CADA_MS);
+        return () => clearTimeout(reloj);
+    }, [repetir, propagacion, completo, veces, consultar]);
 
-                {results.length > 0 && (
-                    <StudioCard
-                        title="Resultados por resolvedor"
-                        description="Latencia, estado y registros devueltos por cada nodo consultado."
-                        accentColor={ACCENT}
-                        className="mt-6"
-                    >
-                        <div className="grid gap-3 lg:grid-cols-2">
-                            {results.map(result => {
-                                const styles = getStatusStyles(result.status);
+    const enviar = (e: FormEvent) => {
+        e.preventDefault();
+        if (!nombre.trim()) { setError("Escribe un dominio o una IP."); return; }
+        try {
+            const url = new URL(window.location.href);
+            url.search = ""; url.searchParams.set("dominio", nombre.trim()); url.searchParams.set("ver", vista); if (vista === "registros") url.searchParams.set("tipo", tipo);
+            window.history.replaceState(null, "", url);
+        } catch { /* la dirección compartible es un extra */ }
+        void consultar(nombre, vista, tipo);
+    };
 
-                                return (
-                                    <div key={result.id} className="rounded-[22px] border border-white/10 bg-black/20 p-4">
-                                        <div className="flex items-start justify-between gap-3">
-                                            <div>
-                                                <div className="flex items-center gap-2">
-                                                    <span className={`h-2.5 w-2.5 rounded-full ${styles.dot}`} />
-                                                    <p className="text-sm font-semibold text-white">{result.name}</p>
-                                                </div>
-                                                <p className="mt-1 text-[11px] font-mono text-neutral-450">{result.ip}</p>
-                                            </div>
-                                            <StudioChip accentColor={ACCENT} active={result.status === "success"}>
-                                                {result.status === "pending"
-                                                    ? "pendiente"
-                                                    : result.status === "success"
-                                                        ? `${result.durationMs || 0} ms`
-                                                        : "error"}
-                                            </StudioChip>
-                                        </div>
-                                        <p className="mt-3 text-xs leading-5 text-neutral-400">{result.description}</p>
+    if (isLoading) return null;
+    if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Verificador DNS"} />;
 
-                                        <div className="mt-4 rounded-2xl border border-white/10 bg-[#08111f] p-3">
-                                            {result.status === "pending" && (
-                                                <p className="text-sm text-blue-200">Consultando resolvedor...</p>
-                                            )}
-                                            {result.status === "error" && (
-                                                <p className="text-sm text-red-300">{result.error || "Consulta fallida"}</p>
-                                            )}
-                                            {result.status === "success" && result.records.length === 0 && (
-                                                <p className="text-sm text-neutral-400">{result.noExiste ? "Ese nombre no existe para este resolvedor (NXDOMAIN). Revisa que esté bien escrito." : tipoRespondido?.vacio ?? "Sin respuestas para este tipo de registro."}</p>
-                                            )}
-                                            {result.status === "success" && result.records.length > 0 && (
-                                                <div className="space-y-2">
-                                                    {result.records.map((record, indice) => (
-                                                        <div key={`${result.id}-${indice}-${record.value}`} className="rounded-xl border border-white/5 bg-white/5 px-3 py-2">
-                                                            <p className="break-all font-mono text-sm text-white">{record.value}</p>
-                                                            {record.ttl !== null && (
-                                                                <p className="mt-1 text-[11px] text-neutral-450">TTL {record.ttl}s</p>
-                                                            )}
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                        </div>
-                    </StudioCard>
-                )}
-
+    const entrada = (
+        <form className="dn-form" noValidate onSubmit={enviar}>
+            <LadoCabecera titulo="Qué revisas" />
+            <Campo htmlFor="dns-nombre" etiqueta="Dominio o IP" ayuda="también vale una URL o un correo">
+                <input id="dns-nombre" className="cl-entrada" name="dominio" type="text" inputMode="url" autoComplete="off" autoCapitalize="none" enterKeyHint="search" spellCheck={false} maxLength={253} placeholder="ejemplo.cl"
+                    value={nombre} aria-invalid={error ? true : undefined} aria-describedby={error ? "dns-error" : undefined} onChange={(e) => { setNombre(e.target.value); setError(null); }} />
+                {error ? <p id="dns-error" className="cl-estado cl-mal" role="alert">{error}</p> : null}
+            </Campo>
+            <Selector etiqueta="Qué ver" valor={vista} alCambiar={(v) => { setVista(v); if (respuesta && nombre.trim()) void consultar(nombre, v, tipo); }} opciones={VISTAS} />
+            <p className="cl-nota">{PARA[vista]}</p>
+            {vista === "registros" ? (
+                <>
+                    <Campo htmlFor="dns-tipo" etiqueta="Tipo de registro">
+                        <select id="dns-tipo" className="cl-entrada" value={tipo} onChange={(e) => setTipo(e.target.value as DnsRecordType)}>{DNS_RECORD_TYPES.map((t) => <option key={t.id} value={t.id}>{t.name}: {t.desc}</option>)}</select>
+                    </Campo>
+                    <Campo htmlFor="dns-esperado" etiqueta="Valor nuevo que esperas" ayuda="opcional">
+                        <input id="dns-esperado" className="cl-entrada" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={500} placeholder="190.12.34.56" value={esperado} onChange={(e) => setEsperado(e.target.value)} />
+                    </Campo>
+                    {esperado.trim() ? <Interruptor activo={repetir} alCambiar={(v) => { setRepetir(v); setVeces(0); }}>Volver a revisar cada minuto hasta que llegue a todos</Interruptor> : null}
+                </>
+            ) : null}
+            <div className="md-fila-acciones"><button type="submit" className="md-accion" data-principal aria-disabled={cargando || undefined}>{cargando ? "Consultando…" : "Consultar"}</button></div>
+        </form>
+    );
+    const resultado = (
+        <>
+            <LadoCabecera titulo={respuesta ? (respuesta.modo === "registros" && respuesta.reverseOf) || respuesta.domain : "Resultado"} />
+            <p className="sr-solo" role="status">{cargando ? "Consultando el DNS" : respuesta ? "Resultado listo" : ""}</p>
+            {respuesta?.modo === "resumen" ? <VistaResumen r={respuesta} /> : respuesta?.modo === "correo" ? <VistaCorreo r={respuesta} /> : respuesta ? <VistaPropagacion r={respuesta} esperado={esperado} />
+                : <p className="cl-nota">{cargando ? "Consultando…" : `Aprieta «Consultar» para ver los registros. La propagación se compara en ${DNS_RESOLVER_NODES.map((n) => n.name.replace(" Public DNS", "").replace(" DNS", "")).join(", ").replace(/, ([^,]+)$/, " y $1")}.`}</p>}
+            {repetir && propagacion && !completo ? <p className="cl-nota">{veces >= MAX_REPETICIONES ? "Se dejó de revisar tras media hora. Aprieta «Consultar» para seguir." : "Se vuelve a revisar cada minuto mientras esta página esté a la vista."}</p> : null}
+            <Estado partes={[dondeSeProcesa(SLUG), respuesta?.modo === "resumen" ? `Leído desde ${respuesta.resolver}` : respuesta?.modo === "correo" ? `Leído desde ${respuesta.resolvers}` : ""]} />
+        </>
+    );
+    return (
+        <div className="tool-page">
+            <main className="tool-main pt-24 pb-12 sm:pt-28 sm:pb-16">
+                <ToolPageHeader slug={SLUG} conDonde={false} />
+                <MesaDos etiqueta="Verificador DNS" entrada={entrada} resultado={resultado} />
             </main>
         </div>
     );
