@@ -1,4 +1,5 @@
 import type { Temporada } from "@/modules/temporadas/calendario";
+import { maquetaGlb } from "./exportar";
 import { Pose, crearKit, type Pieza } from "./kit";
 import { MAQUETAS, type NombreMaqueta } from "./maquetas";
 import { MAX_PIEZAS, crearMotorBarrio, type MotorBarrio, type Obra, type Vista } from "./motor";
@@ -132,7 +133,7 @@ onmessage = ({ data: m }: MessageEvent<AlBarrio>) => {
                 acciones: new Map(), abiertas: new Set(), sobre: 0, senalada: 0, resalte: new Float32Array(MAX_PIEZAS), t: 0,
                 vista: { ancho: m.ancho, alto: m.alto, dpr: m.dpr, giro: 0, elevacion: 0, noche, poses, extra: new Float32Array(MAX_PIEZAS * 2), segundos: 0 } };
             lugares.set(m.id, l); pintar(l);
-            decir({ t: "lista", id: m.id, piezas: obra.piezas.filter((p) => p.toca).map((p) => ({ id: p.id, toca: p.toca! })) });
+            decir({ t: "lista", id: m.id, piezas: obra.piezas.filter((p) => p.toca).map((p) => ({ id: p.id, toca: p.toca! })), triangulos: obra.malla.n / 3 });
             pedir(); return;
         }
         const l = lugares.get(m.id); if (!l) return;
@@ -151,6 +152,7 @@ onmessage = ({ data: m }: MessageEvent<AlBarrio>) => {
             }
             case "toque": { const p = bajo(l, m.x, m.y, m.dedo); if (p) accionar(m.id, l, p); break; }
             case "acciona": { const p = pieza(m.pieza); if (p) accionar(m.id, l, p); break; }
+            case "exporta": { const { buffer } = maquetaGlb(l.obra.malla, { noche: metaNoche === 1, nombre: l.nombre }); postMessage({ t: "glb", id: m.id, datos: buffer } satisfies DelBarrio, { transfer: [buffer] }); return; }
             case "senala": l.senalada = pieza(m.pieza)?.indice ?? 0; break;
         }
         l.sucio = true; pedir();

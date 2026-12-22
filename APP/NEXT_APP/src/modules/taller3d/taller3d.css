@@ -1,5 +1,5 @@
 /* /3d, el taller (prefijo t3-), sobre la base de Sobre mí (sm-). Líneas en vez de cajas; la maqueta trae su propia base. */
-.t3-cab h1 { font-size: clamp(44px, calc(6.4vw / var(--z, 1)), 92px); letter-spacing: -.025em; line-height: .95; }
+.t3-cab h1 { font-size: clamp(44px, calc(6.4vw / var(--z, 1)), 92px); letter-spacing: -.025em; line-height: .95; text-wrap: balance; }
 .t3-cab .sm-lead { margin-top: 18px; max-width: 44ch; font-size: clamp(19px, calc(1.7vw / var(--z, 1)), 24px); }
 #inicio.t3-cab { padding-block: 16px 72px; }
 
@@ -84,7 +84,21 @@
 .t3-preguntas dt { font-size: clamp(18px, calc(1.7vw / var(--z, 1)), 21px); font-weight: 650; letter-spacing: -.015em; }
 .t3-preguntas dd { margin: 8px 0 0; max-width: 70ch; color: var(--mut); font-size: 16px; line-height: 1.65; }
 
+/* Los otros lugares: el selector arriba, la maqueta y lo que responde en ella. */
+.t3-lugares { margin-top: 30px; align-items: center; }
+.t3-cuales { grid-column: 1 / -1; gap: 0 28px; border-bottom: 1px solid var(--linea); }
+.t3-cuales span { font-size: 18px; margin-bottom: -1px; }
+.t3-lugar { display: grid; gap: 22px; min-width: 0; }
+.t3-lugar-texto { margin: 0; color: var(--mut); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
+.t3-lugar-texto strong { color: var(--txt); font-variant-numeric: tabular-nums; }
+/* El alto queda reservado: la lista llega cuando la maqueta ya está armada. */
+.t3-lugar .t3-cosas { min-height: 262px; padding: 0; border: 0; }
+.t3-lugar .t3-cosas > div { grid-template-columns: repeat(auto-fill, minmax(min(13rem, 100%), 1fr)); }
+.t3-lugar-salidas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.t3-lugar-salidas .boton:disabled { opacity: .5; cursor: default; }
+
 @media (max-width: 960px) {
+  .t3-lugar .t3-cosas { min-height: 0; }
   .t3 { grid-template-columns: minmax(0, 1fr); gap: 22px; }
 }
 @media (max-width: 760px) {

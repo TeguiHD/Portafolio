@@ -9,6 +9,9 @@ import { Lamina } from "./Lamina";
 import { TAMANO } from "./laminas";
 import "./barrio.css";
 
+/** Lo que se sabe de una maqueta cuando ya está viva: sus piezas que responden, su tamaño y cómo llevársela (`null` si falló). */
+export interface ListaDeMaqueta { piezas: { id: string; toca: string }[]; triangulos: number; exportar: () => Promise<ArrayBuffer | null> }
+
 interface Props {
     nombre: NombreMaqueta;
     className?: string;
@@ -20,6 +23,8 @@ interface Props {
     onPieza?: (id: string, activa: boolean) => void;
     /** El cursor pasa por una pieza, o por ninguna. */
     onSobre?: (id: string | null) => void;
+    /** La maqueta pasó de lámina a 3D. */
+    onLista?: (l: ListaDeMaqueta) => void;
     sizes?: string;
 }
 
@@ -28,10 +33,10 @@ interface Props {
  * acercarse a la pantalla en un equipo que puede, pasa a ser 3D: gira al arrastrarla y con el avance de la página, y sus
  * piezas responden. Es un adorno para el lector de pantalla: lo que se toca aquí existe también como enlace o botón al lado.
  */
-export function Maqueta({ nombre, className = "", senalada = null, acciona = null, onPieza, onSobre, sizes = "(max-width: 820px) 100vw, 760px" }: Props) {
-    const caja = useRef<HTMLDivElement>(null), props = useRef({ onPieza, onSobre });
+export function Maqueta({ nombre, className = "", senalada = null, acciona = null, onPieza, onSobre, onLista, sizes = "(max-width: 820px) 100vw, 760px" }: Props) {
+    const caja = useRef<HTMLDivElement>(null), props = useRef({ onPieza, onSobre, onLista });
     const vivo = useRef<{ senala: (p: string | null) => void; acciona: (p: string) => void } | null>(null), porSenalar = useRef(senalada);
-    useEffect(() => { props.current = { onPieza, onSobre }; });
+    useEffect(() => { props.current = { onPieza, onSobre, onLista }; });
     useEffect(() => { porSenalar.current = senalada; vivo.current?.senala(senalada); }, [senalada]);
     useEffect(() => { if (acciona) vivo.current?.acciona(acciona.pieza); }, [acciona]);
 
@@ -45,13 +50,18 @@ export function Maqueta({ nombre, className = "", senalada = null, acciona = nul
             if (terminado || !maquetasVivas()) return;
             const lienzo = document.createElement("canvas"), etiqueta = document.createElement("span");
             lienzo.className = "mq-lienzo"; etiqueta.className = "mq-etiqueta"; etiqueta.hidden = true;
-            let nombres = new Map<string, string>(), actual: string | null = null, visible = true, pendiente = 0;
+            let nombres = new Map<string, string>(), actual: string | null = null, visible = true, pendiente = 0, entregar: ((d: ArrayBuffer | null) => void) | null = null;
             const limpiezas: (() => void)[] = [];
-            const quitar = () => { for (const f of limpiezas.splice(0)) f(); lienzo.remove(); etiqueta.remove(); delete c.dataset.viva; vivo.current = null; };
+            const quitar = () => { entregar?.(null); entregar = null; for (const f of limpiezas.splice(0)) f(); lienzo.remove(); etiqueta.remove(); delete c.dataset.viva; vivo.current = null; };
             const alMensaje = (m: DelBarrio) => {
                 if (terminado) return;
                 if (m.t === "falla") { quitar(); return; } // vuelve la lámina
-                if (m.t === "lista") { nombres = new Map(m.piezas.map((p) => [p.id, p.toca])); requestAnimationFrame(() => { c.dataset.viva = ""; }); }
+                if (m.t === "lista") {
+                    nombres = new Map(m.piezas.map((p) => [p.id, p.toca])); requestAnimationFrame(() => { c.dataset.viva = ""; });
+                    const { piezas, triangulos } = m;
+                    props.current.onLista?.({ piezas, triangulos, exportar: () => new Promise((listo) => { entregar?.(null); entregar = listo; decir({ t: "exporta", id: m.id }); }) });
+                }
+                if (m.t === "glb") { entregar?.(m.datos); entregar = null; }
                 if (m.t === "accion") { lienzo.dataset.ultima = m.pieza; props.current.onPieza?.(m.pieza, m.activa); }
                 if (m.t === "sobre") {
                     if (m.pieza !== actual) { actual = m.pieza; lienzo.dataset.pieza = m.pieza ?? ""; props.current.onSobre?.(m.pieza); etiqueta.hidden = !m.pieza; if (m.pieza) etiqueta.textContent = nombres.get(m.pieza) ?? ""; }
