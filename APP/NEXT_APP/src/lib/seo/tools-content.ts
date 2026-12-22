@@ -48,7 +48,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         slug: "claves",
         title: "Generador de Contraseñas Aleatorias Online y Gratis",
         description:
-            "Genera contraseñas aleatorias con la longitud y los caracteres que elijas, o frases de palabras en español fáciles de teclear. Todo ocurre en tu navegador.",
+            "Genera contraseñas al azar o frases de palabras en español, mira cuánto tardarían en adivinarlas y revisa si la que ya usas apareció en una filtración.",
         h1: "Generador de contraseñas seguras",
         primaryKeyword: "generador de contraseñas seguras",
         secondaryKeywords: [
@@ -56,8 +56,9 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "contraseña segura online",
             "generador de claves fuertes",
             "generador de frases de contraseña",
+            "saber si mi contraseña fue filtrada",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-22",
     },
 
     base64: {

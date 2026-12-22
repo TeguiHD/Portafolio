@@ -447,11 +447,11 @@ test.describe("modo escritorio: detalles", () => {
     // Revisión del 28-11: la fuente del sistema es solo de las herramientas con la mesa nueva (las demás conservan la del
     // sitio, sin mezclar), y en la barra de estado ningún dato queda con ancho cero en una ventana del tamaño de fábrica.
     test("el aspecto de PC no mezcla fuentes en las demás apps y la barra de estado muestra todos sus datos", async ({ page }) => {
-        // Contraseñas todavía no usa la mesa nueva (JSON sí, desde el plan 2).
-        await entrar(page, "/escritorio?abrir=herramientas/claves");
-        const claves = ventanaDe(page, "herramientas/claves").locator("iframe").contentFrame();
-        await expect(claves.locator(".tool-main")).toBeVisible();
-        expect(await claves.locator(".tool-main").evaluate((e) => getComputedStyle(e).fontFamily)).not.toContain("Segoe UI Variable Text");
+        // El compresor tiene su propia mesa (la de imágenes), no la de dos lados.
+        await entrar(page, "/escritorio?abrir=herramientas/comprimir-imagen");
+        const otra = ventanaDe(page, "herramientas/comprimir-imagen").locator("iframe").contentFrame();
+        await expect(otra.locator(".tool-main")).toBeVisible();
+        expect(await otra.locator(".tool-main").evaluate((e) => getComputedStyle(e).fontFamily)).not.toContain("Segoe UI Variable Text");
         await entrar(page, "/escritorio?abrir=herramientas/sueldo-liquido");
         const app = ventanaDe(page, "herramientas/sueldo-liquido");
         const dentro = app.locator("iframe").contentFrame();

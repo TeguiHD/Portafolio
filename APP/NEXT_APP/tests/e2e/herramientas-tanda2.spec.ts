@@ -72,6 +72,44 @@ test("claves: frase de palabras con entropía calculada sobre la lista real", as
     await expect(page.locator("body")).toContainText("63 bits");
 });
 
+test("claves: copia diez distintas, se puede ocultar y el tiempo cambia con el ataque", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/herramientas/claves");
+    await page.getByRole("button", { name: "Copiar 10 distintas" }).click();
+    await expect(page.getByRole("button", { name: "10 copiadas" })).toBeVisible();
+    const lista = (await page.evaluate(() => navigator.clipboard.readText())).split("\n");
+    expect(new Set(lista).size).toBe(10);
+    for (const c of lista) expect(c).toHaveLength(20);
+    await page.getByRole("button", { name: "Ocultar" }).first().click();
+    await expect(page.locator("#clave-generada")).toHaveText("•".repeat(20));
+    const antes = await page.locator(".cv-tiempo").innerText();
+    await page.getByLabel("Cuánto tarda en caer").selectOption("cuantico");
+    await expect(page.locator(".cv-tiempo")).not.toHaveText(antes);
+    for (const g of ["Minúsculas a-z", "Mayúsculas A-Z", "Números 0-9", /^Símbolos/]) await page.getByRole("button", { name: g }).click();
+    await expect(page.getByText("Elige al menos un grupo de caracteres.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Generar otra", exact: true })).toBeDisabled();
+});
+
+test("claves: revisar una filtrada manda solo 5 caracteres de su huella, y dice qué hacer", async ({ page }) => {
+    const pedidos: string[] = [];
+    await page.route("https://api.pwnedpasswords.com/**", (r) => { pedidos.push(r.request().url()); return r.fulfill({ body: "1E4C9B93F3F0682250B6CF8331B7EE68FD8:10434004", headers: { "access-control-allow-origin": "*" } }); });
+    await page.goto("/herramientas/claves");
+    const campo = page.getByLabel("Contraseña que quieres revisar"), revisar = page.getByRole("button", { name: "Revisar", exact: true });
+    await campo.fill("password");
+    expect(pedidos, "escribir no consulta").toEqual([]);
+    await revisar.click();
+    await expect(page.getByText("Está filtrada: aparece 10.434.004 veces.")).toBeVisible();
+    expect(pedidos).toEqual(["https://api.pwnedpasswords.com/range/5BAA6"]);
+    await campo.fill("otra cosa muy larga");
+    await expect(page.getByText("Está filtrada")).toHaveCount(0);
+    await revisar.click();
+    await expect(page.getByText("No aparece en las filtraciones conocidas.")).toBeVisible();
+    await page.unroute("https://api.pwnedpasswords.com/**");
+    await page.route("https://api.pwnedpasswords.com/**", (r) => r.abort());
+    await campo.press("Enter");
+    await expect(page.getByText("No se pudo consultar el servicio.")).toBeVisible();
+});
+
 test("unidades: lee la conversión desde la URL con coma decimal", async ({ page }) => {
     await page.goto("/herramientas/unidades?magnitud=velocidad&de=kmh&a=ms&valor=3,6");
     await expect(page.locator("body")).toContainText("Equivalencias de 3,6");

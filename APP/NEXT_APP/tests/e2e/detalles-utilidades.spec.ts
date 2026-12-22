@@ -93,14 +93,13 @@ test("qr: el enlace pegado con espacios no entra al código y el error de RA sal
 
 test("claves: «sin ambiguos» también quita la barra vertical", async ({ page }) => {
     await page.goto("/herramientas/claves");
-    await page.getByRole("button", { name: "Avanzado" }).click();
     await page.getByLabel(/Excluir caracteres que se confunden \(l, 1, I, \|, o, O, 0\)/).check();
     await page.getByRole("button", { name: "Paréntesis, corchetes y llaves" }).click();
     await page.getByRole("button", { name: "Otros signos de puntuación" }).click();
     await page.locator("#clave-largo").focus();
     await page.keyboard.press("End");
     for (let i = 0; i < 8; i++) {
-        await page.getByRole("button", { name: "Generar otra clave" }).click();
+        await page.getByRole("button", { name: "Generar otra", exact: true }).click();
         const clave = await page.locator("#clave-generada").innerText();
         expect(clave).toHaveLength(128);
         expect(clave).not.toMatch(/[l1I|oO0]/);

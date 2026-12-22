@@ -169,7 +169,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         slug: "claves",
         name: "Generador de contraseñas",
         ancho: "estrecha",
-        description: "Genera contraseñas o frases de paso al azar, con la longitud y los caracteres que elijas.",
+        description: "Genera contraseñas o frases de paso al azar y revisa si la que ya usas apareció en una filtración.",
         icon: "lock",
         category: "security",
         publicCategory: "generación",
@@ -177,6 +177,8 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         isActive: true,
         sortOrder: 11,
         relacionadas: ["base64", "jwt", "esteganografia"],
+        donde: "Las claves se crean en tu navegador. Si revisas una que ya usas, viajan solo los 5 primeros caracteres de su huella, nunca la contraseña.",
+        alias: "claves contraseña password filtrada hackeada passphrase",
     },
     {
         slug: "ascii",

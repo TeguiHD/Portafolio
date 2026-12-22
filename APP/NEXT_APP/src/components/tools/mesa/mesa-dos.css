@@ -237,3 +237,33 @@ ol.md-avisos { list-style: decimal; }
   .un-pareja .md-campo { grid-column: 1; }
   .un-pareja .md-accion { grid-column: 2; grid-row: 1 / span 2; align-self: center; rotate: 90deg; }
 }
+
+/* Generador de contraseñas: la clave en una línea que se desliza, la longitud con sus dos botones y la barra de fuerza. */
+.cv-largo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.cv-largo b { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--txt); }
+.cv-rango { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 12px; }
+.cv-rango .md-accion { min-height: 48px; padding: 0; font-size: 20px; }
+.cv-rango input { width: 100%; height: 48px; margin: 0; accent-color: var(--acento); cursor: pointer; }
+.cv-grupos { flex-wrap: wrap; }
+.cv-grupos button { flex: 1 1 28%; font-family: ui-monospace, monospace; }
+.cv-clave { max-height: 64px; padding: 14px 0; overflow-x: auto; white-space: pre; font: 600 clamp(18px, 5vw, 23px)/1.4 ui-monospace, "Cascadia Mono", monospace; color: var(--txt);
+  border-bottom: 1px solid var(--linea-2); user-select: all; scrollbar-width: thin; }
+.cv-barra { height: 6px; border-radius: 3px; background: linear-gradient(var(--tono), var(--tono)) 0 / calc(var(--p) * 100%) 100% no-repeat, var(--linea-2); --tono: var(--acento); }
+.cv-barra[data-tono="mal"] { --tono: var(--error); }
+.cv-barra[data-tono="medio"] { --tono: #fbbf24; }
+.md-cifra .cv-tiempo { font-size: clamp(26px, calc(4.4vw / var(--z, 1)), 34px); letter-spacing: -.02em; }
+.cv-filtrada, .cv-despues { display: grid; gap: 14px; margin-top: 40px; }
+.cv-filtrada :is(h2, p), .cv-despues :is(h2, p, dl) { margin: 0; }
+.cv-filtrada h2, .cv-despues h2 { font-size: 20px; font-weight: 650; color: var(--txt); }
+.cv-filtrada > .cl-nota { max-width: 72ch; }
+.cv-fila { display: flex; flex-wrap: wrap; gap: 10px; }
+.cv-fila .cl-entrada { flex: 1 1 240px; min-width: 0; }
+.cv-fila .md-accion { min-height: 48px; }
+.cv-respuesta { max-width: 72ch; font-size: 16px; line-height: 1.5; color: var(--txt); }
+.cv-respuesta:empty { display: none; }
+.cv-respuesta[data-tono="mal"] { color: var(--error); }
+.cv-respuesta[data-tono="bien"] { color: var(--acento); }
+.cv-despues dl > div { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 2px 24px; padding: 12px 0; border-top: 1px solid var(--linea); font-size: 15px; line-height: 1.5; }
+.cv-despues dt { font-weight: 600; color: var(--txt); }
+.cv-despues dd { margin: 0; color: var(--mut); }
+@media (max-width: 640px) { .cv-despues dl > div { grid-template-columns: minmax(0, 1fr); } }

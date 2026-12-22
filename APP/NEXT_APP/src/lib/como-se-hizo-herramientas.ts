@@ -110,12 +110,13 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
     },
     "claves": {
         para: "Crear una contraseña al azar, de 8 a 128 caracteres, o una frase de 3 a 12 palabras en español, para una cuenta nueva o un gestor de contraseñas.",
-        reviso: "Bitwarden y 1Password, el 21-11-2026: de ahí la clave ya generada al abrir y la línea que dice dónde se procesa. Los niveles usan como referencia los 112 bits de la NIST SP 800-131A.",
+        reviso: "Bitwarden y 1Password, el 21-11-2026: de ahí la clave ya generada al abrir. Los niveles usan como referencia los 112 bits de la NIST SP 800-131A. La revisión de filtradas, del 22-12-2026, usa la consulta por rango de Have I Been Pwned.",
         funciona: "Corre en tu navegador con crypto.getRandomValues. Cada carácter se sortea descartando los valores que sesgarían el resultado, y la clave a la que le falta un grupo elegido se descarta entera, para que todas las válidas tengan la misma probabilidad. La entropía lo descuenta.",
-        comprueba: "Las pruebas revisan que la frase de seis palabras marque 72 bits con número y 63 sin él, y que ocho claves de 128 caracteres sin ambiguos no traigan l, 1, I, |, o, O ni 0. El azar todavía no tiene prueba estadística.",
+        comprueba: "Las pruebas revisan que la frase de seis palabras marque 72 bits con número y 63 sin él, y que ocho claves de 128 caracteres sin ambiguos no traigan l, 1, I, |, o, O ni 0, y que al revisar una contraseña salgan solo 5 caracteres de su huella. El azar todavía no tiene prueba estadística.",
         fuentes: [
             { nombre: "Web Cryptography API: getRandomValues (W3C)", url: "https://www.w3.org/TR/WebCryptoAPI/#Crypto-method-getRandomValues" },
             { nombre: "NIST SP 800-131A Rev. 2", url: "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final" },
+            { nombre: "Pwned Passwords: búsqueda por rango (Have I Been Pwned)", url: "https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange" },
         ],
     },
     "ascii": {

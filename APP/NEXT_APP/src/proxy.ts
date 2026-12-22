@@ -385,7 +385,8 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
         // Connections: explicit whitelist (+ localhost for dev)
         // https://cloudflareinsights.com is for Cloudflare RUM beacon data
         // https://staticimgly.com hosts the background-removal model assets used by the local image editor
-        `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://staticimgly.com${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
+        // https://api.pwnedpasswords.com: «¿ya se filtró?» en /herramientas/claves (solo recibe 5 caracteres de una huella)
+        `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://staticimgly.com https://api.pwnedpasswords.com${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
 
         // Forms: self + Overleaf (LaTeX editor "open in Overleaf" POST)
         "form-action 'self' https://www.overleaf.com",

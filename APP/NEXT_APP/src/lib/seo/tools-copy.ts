@@ -139,6 +139,10 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
                 answer: "Depende de dónde se genere. Esta usa la API criptográfica del navegador, así que la clave se crea en tu equipo y nunca se envía. Puedes comprobarlo desconectando la red antes de generarla: sigue funcionando. Desconfía de cualquier generador que necesite conexión para producir la clave.",
             },
             {
+                question: "¿Cómo saber si mi contraseña fue filtrada?",
+                answer: "Escríbela en «¿La contraseña que ya usas se filtró?» y aprieta «Revisar». Se compara con las contraseñas de filtraciones conocidas que reúne Have I Been Pwned, sin mandarla: tu navegador calcula su huella SHA-1 y pide todas las que empiezan con los mismos 5 caracteres. Si aparece, cámbiala en cada sitio donde la uses.",
+            },
+            {
                 question: "¿Qué longitud debería tener mi contraseña?",
                 answer: "Doce caracteres aleatorios es el mínimo sensato en 2026, y dieciséis para cuentas críticas como el correo o el gestor de contraseñas. La longitud aporta más resistencia que la complejidad: una clave larga de solo letras aguanta más que una corta llena de símbolos.",
             },
