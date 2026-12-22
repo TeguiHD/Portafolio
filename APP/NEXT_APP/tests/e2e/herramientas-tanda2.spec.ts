@@ -77,6 +77,28 @@ test("unidades: lee la conversión desde la URL con coma decimal", async ({ page
     await expect(page.locator("body")).toContainText("Equivalencias de 3,6");
 });
 
+test("unidades: una frase elige las unidades y al salir del campo queda el número", async ({ page }) => {
+    await page.goto("/herramientas/unidades");
+    const valor = page.locator("#unidades-valor"), salida = page.locator("output[for=unidades-valor]");
+    await valor.fill("180 cm a pies");
+    await expect(salida).toHaveText("5,90551181102 ft");
+    await expect(valor).toHaveValue("180 cm a pies"); // mientras se escribe, el texto no se toca
+    await valor.press("Enter");
+    await expect(valor).toHaveValue("180");
+    await expect(page.getByLabel("De", { exact: true })).toHaveValue("cm");
+    await page.getByRole("button", { name: "Intercambiar unidades" }).click();
+    await expect(salida).toHaveText("5.486,4 cm");
+    await page.getByRole("button", { name: "Temperatura" }).click();
+    await valor.fill("-300");
+    await expect(page.getByRole("status").filter({ hasText: "cero absoluto" })).toBeVisible();
+    await valor.fill("doce");
+    await expect(page.getByRole("status").filter({ hasText: "No es un número" })).toBeVisible();
+    await expect(page).toHaveURL(/magnitud=temperatura/);
+    await page.getByRole("button", { name: "Volver al ejemplo" }).click();
+    await expect(salida).toHaveText("0,621371192237 mi");
+    await expect(page).toHaveURL(/unidades$/);
+});
+
 test("esteganografía: el detector encuentra invisibles y respeta los emojis compuestos", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/herramientas/esteganografia");

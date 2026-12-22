@@ -224,3 +224,16 @@
 a.md-accion { text-decoration: none; color: var(--txt); }
 a.md-accion[data-principal] { color: var(--boton-tinta); }
 ol.md-avisos { list-style: decimal; }
+
+/* Conversor de unidades: las dos listas con su botón al medio y las magnitudes en varias filas. */
+.un-pareja { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 10px; }
+.un-pareja .md-accion { width: 48px; min-height: 48px; padding: 0; }
+.un-magnitudes .md-selector { flex-wrap: wrap; }
+.un-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.md-cifra .un-cifra small { font-size: .5em; font-weight: 500; letter-spacing: 0; color: var(--mut); }
+.cl-fila[data-elegida] :is(dt, dd) { color: var(--acento); font-weight: 600; }
+@media (max-width: 480px) {
+  .un-pareja { grid-template-columns: minmax(0, 1fr) 48px; }
+  .un-pareja .md-campo { grid-column: 1; }
+  .un-pareja .md-accion { grid-column: 2; grid-row: 1 / span 2; align-self: center; rotate: 90deg; }
+}
