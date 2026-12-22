@@ -282,7 +282,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         isActive: true,
         sortOrder: 19,
         relacionadas: ["json", "jwt", "base64"],
-        donde: "Funciona en tu navegador. Solo las funciones con IA envían a nuestro servidor la descripción o el patrón, nunca el texto de prueba, y este los pasa a Mistral por OpenRouter.",
+        donde: "Funciona en tu navegador. Solo las funciones con IA envían a nuestro servidor la descripción o el patrón, nunca el texto de prueba, y este los pasa al modelo Mistral que corre en Cloudflare.",
     },
     {
         slug: "jwt",

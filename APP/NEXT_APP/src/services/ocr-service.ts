@@ -1,16 +1,13 @@
 /**
  * OCR Service for Receipt Scanning
- * Uses OpenRouter API with Vision models for text extraction
+ * Lee la imagen con la IA del panel (Worker propio, infra/ia-panel) y valida lo que vuelve
  * Parses Chilean receipt formats (SII)
  * Includes validation, document type detection, and barcode extraction
  * 
  * SECURITY: Includes protection against prompt injection and malicious content
  */
 
-// OpenRouter API configuration
-const OPENROUTER_API_URL = "https://openrouter.ai/api/v1/chat/completions";
-// Use a vision-capable model
-const VISION_MODEL = "google/gemini-2.0-flash-001";
+import { AVISO_IA, pedirIA } from "@/lib/ia-panel";
 
 // Document types
 export type DocumentType = "boleta" | "factura" | "ticket" | "unknown";
@@ -317,44 +314,7 @@ function securityCheck(data: Record<string, unknown>): string[] {
     return flags;
 }
 
-/**
- * Process image with OpenRouter Vision API (Gemini)
- */
-export async function processReceiptOCR(imageBase64: string): Promise<OCRResult> {
-    const startTime = Date.now();
-
-    try {
-        const apiKey = process.env.DEEPSEEK_OPENROUTER_API_KEY;
-
-        if (!apiKey) {
-            console.error("[OCR] No OpenRouter API key configured");
-            return {
-                success: false,
-                error: "Servicio de escaneo no configurado. Contacta al administrador.",
-                processingTime: Date.now() - startTime,
-            };
-        }
-
-        // Clean base64 image
-        const cleanBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, "");
-        const imageMediaType = imageBase64.match(/^data:(image\/\w+);base64,/)?.[1] || "image/jpeg";
-
-        // Call OpenRouter Vision API with enhanced prompt
-        const response = await fetch(OPENROUTER_API_URL, {
-            signal: AbortSignal.timeout(60_000),
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Authorization": `Bearer ${apiKey}`,
-                "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
-                "X-Title": "Finance OCR Scanner",
-            },
-            body: JSON.stringify({
-                model: VISION_MODEL,
-                messages: [
-                    {
-                        role: "system",
-                        content: `Eres un experto en OCR de documentos financieros chilenos (facturas, boletas, tickets).
+const INSTRUCCIONES = `Eres un experto en OCR de documentos financieros chilenos (facturas, boletas, tickets).
 Tu tarea es extraer TODOS los datos posibles del documento de forma estructurada.
 
 CRITERIOS DE DOCUMENTO VÁLIDO:
@@ -435,14 +395,9 @@ Responde SOLO con JSON válido usando esta estructura exacta:
     "financials": 0.95,
     "documentNumber": 0.98
   }
-}`
-                    },
-                    {
-                        role: "user",
-                        content: [
-                            {
-                                type: "text",
-                                text: `Analiza este documento chileno y extrae TODA la información disponible.
+}`;
+
+const PEDIDO = `Analiza este documento chileno y extrae TODA la información disponible.
 
 IMPORTANTE: Si es una FACTURA o BOLETA (electrónica o física), ES VÁLIDO.
 
@@ -491,34 +446,25 @@ Extrae estos datos si están disponibles:
    - Código de barras
    - Timbre SII
 
-Responde ÚNICAMENTE con el JSON, sin explicaciones adicionales.`
-                            },
-                            {
-                                type: "image_url",
-                                image_url: {
-                                    url: `data:${imageMediaType};base64,${cleanBase64}`
-                                }
-                            }
-                        ]
-                    }
-                ],
-                max_tokens: 3000,
-                temperature: 0.1,
-            }),
+Responde ÚNICAMENTE con el JSON, sin explicaciones adicionales.`;
+
+/**
+ * Lee una boleta o factura desde su imagen
+ */
+export async function processReceiptOCR(imageBase64: string): Promise<OCRResult> {
+    const startTime = Date.now();
+
+    try {
+        // Clean base64 image
+        const cleanBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, "");
+        const imageMediaType = imageBase64.match(/^data:(image\/\w+);base64,/)?.[1] || "image/jpeg";
+
+        const r = await pedirIA({
+            tarea: "vision", maximo: 3000, temperatura: 0.1, esperaMs: 60_000,
+            mensajes: [{ rol: "sistema", texto: INSTRUCCIONES }, { rol: "usuario", texto: PEDIDO, imagen: `data:${imageMediaType};base64,${cleanBase64}` }],
         });
-
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            console.error("[OCR] API Error:", response.status, errorData);
-            throw new Error(`Error de API: ${response.status}`);
-        }
-
-        const result = await response.json();
-        const content = result.choices?.[0]?.message?.content;
-
-        if (!content) {
-            throw new Error("No se recibió respuesta del modelo de visión");
-        }
+        if (!r.ok) return { success: false, error: AVISO_IA[r.motivo], processingTime: Date.now() - startTime };
+        const content = r.texto;
 
         // Parse and validate the response
         const parsed = parseAndValidateResponse(content);

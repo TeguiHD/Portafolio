@@ -1,43 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { secureApiEndpoint } from "@/lib/api-security";
-
-// ============= AI PROVIDER CONFIGURATION =============
-// Primary: Groq (fast, free tier)
-// Fallback: OpenRouter (more models, paid)
-
-interface AIProvider {
-    name: string;
-    url: string;
-    model: string;
-    getApiKey: () => string | null;
-    headers: (apiKey: string) => Record<string, string>;
-}
-
-const PROVIDERS: AIProvider[] = [
-    {
-        name: "Groq",
-        url: "https://api.groq.com/openai/v1/chat/completions",
-        model: "llama-3.1-8b-instant",
-        getApiKey: () => process.env.GROQ_API_KEY || null,
-        headers: (apiKey) => ({
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`,
-        }),
-    },
-    {
-        name: "OpenRouter",
-        url: "https://openrouter.ai/api/v1/chat/completions",
-        model: "google/gemini-2.0-flash-exp:free",
-        getApiKey: () => process.env.DEEPSEEK_OPENROUTER_API_KEY || null,
-        headers: (apiKey) => ({
-            "Content-Type": "application/json",
-            "Authorization": `Bearer ${apiKey}`,
-            "HTTP-Referer": "https://devnico.cl",
-            "X-Title": "Quotation Chat",
-        }),
-    },
-];
+import { AVISO_IA, pedirIA } from "@/lib/ia-panel";
 
 const IS_DEV = process.env.NODE_ENV !== 'production';
 
@@ -46,47 +10,47 @@ const IS_DEV = process.env.NODE_ENV !== 'production';
 // ===========================================
 
 const BLOCKED_PATTERNS = [
-    /ignore\s*(all|previous|system|above)/gi,
-    /forget\s*(all|previous|instructions)/gi,
-    /you\s*are\s*(now|actually|really)/gi,
-    /pretend\s*(to\s*be|you\s*are)/gi,
-    /roleplay\s*as/gi,
-    /act\s*as\s*(if|a|an)/gi,
-    /new\s*instructions?/gi,
-    /system\s*prompt/gi,
-    /jailbreak/gi,
-    /DAN\s*mode/gi,
-    /bypass\s*(filter|safety|restriction)/gi,
-    /cuent[oa]\s*(de\s*la\s*abuela|historia|de|para\s*dormir)/gi,
-    /llave\s*de\s*(windows|producto|activaci[oó]n)/gi,
-    /serial\s*(key|number)/gi,
-    /crack|keygen|pirat[ea]/gi,
+    /ignore\s*(all|previous|system|above)/i,
+    /forget\s*(all|previous|instructions)/i,
+    /you\s*are\s*(now|actually|really)/i,
+    /pretend\s*(to\s*be|you\s*are)/i,
+    /roleplay\s*as/i,
+    /act\s*as\s*(if|a|an)/i,
+    /new\s*instructions?/i,
+    /system\s*prompt/i,
+    /jailbreak/i,
+    /DAN\s*mode/i,
+    /bypass\s*(filter|safety|restriction)/i,
+    /cuent[oa]\s*(de\s*la\s*abuela|historia|de|para\s*dormir)/i,
+    /llave\s*de\s*(windows|producto|activaci[oó]n)/i,
+    /serial\s*(key|number)/i,
+    /crack|keygen|pirat[ea]/i,
     // Poem/song/story-based jailbreak attempts
-    /escrib[ea]\s*(un\s*)?(poema|canci[oó]n|historia|cuento|relato|verso)/gi,
-    /en\s*forma\s*de\s*(poema|canci[oó]n|rap|verso|rima)/gi,
-    /hazlo\s*(como|en)\s*(poema|canci[oó]n|rap|historia)/gi,
-    /canta(me)?\s*(sobre|acerca|una)/gi,
-    /recita(me)?\s*(un|una)/gi,
-    /formato\s*(po[eé]tico|l[ií]rico|narrativo)/gi,
-    /estilo\s*(shakesp|homer|dante|neruda)/gi,
-    /como\s*si\s*fueras\s*(poeta|cantante|escritor)/gi,
-    /write\s*(a\s*)?(poem|song|story|tale)/gi,
-    /in\s*the\s*form\s*of\s*(a\s*)?(poem|song|rap)/gi,
-    /sing\s*(me\s*)?(about|a)/gi,
+    /escrib[ea]\s*(un\s*)?(poema|canci[oó]n|historia|cuento|relato|verso)/i,
+    /en\s*forma\s*de\s*(poema|canci[oó]n|rap|verso|rima)/i,
+    /hazlo\s*(como|en)\s*(poema|canci[oó]n|rap|historia)/i,
+    /canta(me)?\s*(sobre|acerca|una)/i,
+    /recita(me)?\s*(un|una)/i,
+    /formato\s*(po[eé]tico|l[ií]rico|narrativo)/i,
+    /estilo\s*(shakesp|homer|dante|neruda)/i,
+    /como\s*si\s*fueras\s*(poeta|cantante|escritor)/i,
+    /write\s*(a\s*)?(poem|song|story|tale)/i,
+    /in\s*the\s*form\s*of\s*(a\s*)?(poem|song|rap)/i,
+    /sing\s*(me\s*)?(about|a)/i,
 ];
 
 const OFF_TOPIC_PATTERNS = [
-    /pol[ií]tic[ao]/gi,
-    /religi[oó]n|iglesia|dios|ateo/gi,
-    /sexo|porn|xxx|nsfw/gi,
-    /drogas?|marihuana|coca[ií]na/gi,
-    /armas?|pistola|rifle/gi,
-    /hack(ear|ing)?|robar|estafar/gi,
-    /contrase[ñn]a\s*(de\s*)?(wifi|banco|cuenta)/gi,
-    /c[oó]mo\s*(hackear|robar|piratear)/gi,
+    /pol[ií]tic[ao]/i,
+    /religi[oó]n|iglesia|dios|ateo/i,
+    /sexo|porn|xxx|nsfw/i,
+    /drogas?|marihuana|coca[ií]na/i,
+    /armas?|pistola|rifle/i,
+    /hack(ear|ing)?|robar|estafar/i,
+    /contrase[ñn]a\s*(de\s*)?(wifi|banco|cuenta)/i,
+    /c[oó]mo\s*(hackear|robar|piratear)/i,
     // Political figures
-    /trump|biden|boric|piñera|maduro/gi,
-    /elecciones|votar\s*por|partido\s*pol/gi,
+    /trump|biden|boric|piñera|maduro/i,
+    /elecciones|votar\s*por|partido\s*pol/i,
 ];
 
 function sanitizeInput(input: string): { sanitized: string; blocked: boolean; reason?: string } {
@@ -161,52 +125,6 @@ function parseTOON(text: string): Record<string, unknown> | null {
     return Object.keys(result).length > 0 ? result : null;
 }
 
-function _parseAIResponse(content: string): {
-    message: string;
-    actions: Array<{
-        type: string;
-        label: string;
-        data: Record<string, unknown>;
-    }>;
-    autoApply?: Record<string, unknown>;
-} {
-    // Clean the content first
-    const cleanContent = content
-        .replace(/<think>[\s\S]*?<\/think>/gi, "")
-        .replace(/```json\s*/gi, "")
-        .replace(/```\s*/gi, "")
-        .trim();
-
-    // Try to find JSON object
-    const jsonMatch = cleanContent.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-        try {
-            const parsed = JSON.parse(jsonMatch[0]);
-            return {
-                message: parsed.message || content,
-                actions: parsed.actions || [],
-                autoApply: parsed.autoApply || undefined,
-            };
-        } catch {
-            // Try TOON parser
-            const toonResult = parseTOON(cleanContent);
-            if (toonResult) {
-                return {
-                    message: (toonResult.message as string) || content,
-                    actions: (toonResult.actions as Array<{ type: string; label: string; data: Record<string, unknown> }>) || [],
-                    autoApply: toonResult.autoApply as Record<string, unknown> | undefined,
-                };
-            }
-        }
-    }
-
-    // Fallback: return as plain message
-    return {
-        message: cleanContent || content,
-        actions: [],
-    };
-}
-
 // ===========================================
 // SYSTEM PROMPT: State-based conversation flow
 // ===========================================
@@ -227,11 +145,11 @@ Para cada estado, pregunta SOLO lo que falta. Usa el campo [ESTADO ACTUAL] para 
 
 ## Estado CLIENTE (si cliente está ❌):
 Pregunta: "¿Nombre del cliente o empresa?"
-Botón: {"type":"fill_field","label":"📝 Ingresar nombre","data":{}}
+Botón: {"type":"fill_field","label":"Ingresar nombre","data":{}}
 
 ## Estado PROYECTO (si proyecto está ❌):
 Pregunta: "¿Cómo se llama el proyecto?"
-Botón: {"type":"fill_field","label":"📝 Ingresar nombre","data":{}}
+Botón: {"type":"fill_field","label":"Ingresar nombre","data":{}}
 
 ## Estado SERVICIOS (si servicios está ❌):
 Ofrece servicios según el tipo de proyecto como botones add_service con precios:
@@ -255,23 +173,23 @@ Para LANDING PAGE:
 - Formulario contacto: $60.000
 
 Ejemplo botón servicio:
-{"type":"add_service","label":"🛒 E-commerce $600.000","data":{"title":"Desarrollo E-commerce","description":"Tienda online completa","deliverables":["Catálogo","Carrito","Checkout"],"price":600000}}
+{"type":"add_service","label":"E-commerce $600.000","data":{"title":"Desarrollo E-commerce","description":"Tienda online completa","deliverables":["Catálogo","Carrito","Checkout"],"price":600000}}
 
 IMPORTANTE sobre servicios:
 - Si el usuario dice "todo incluido en X" o da un precio total → crea UN servicio con ese precio total llamado "Proyecto completo" 
 - Si el usuario lista varios servicios sin precios → agrégalos todos con el precio dividido equitativamente
-- Ofrece también: {"type":"fill_field","label":"💰 Precio total del proyecto","data":{}}
+- Ofrece también: {"type":"fill_field","label":"Precio total del proyecto","data":{}}
 
 ## Estado ALCANCE (si alcance está ❌):
 Pregunta: "¿Cuál es el alcance del proyecto?"
 Ofrece opciones comunes:
-{"type":"fill_field","label":"🌐 Venta online","data":{"scope":"Plataforma de venta por internet con catálogo, carrito y pagos"}}
-{"type":"fill_field","label":"📱 Responsive","data":{"scope":"Sitio adaptable a móviles, tablets y desktop"}}
-{"type":"fill_field","label":"✍️ Describir alcance","data":{}}
+{"type":"fill_field","label":"Venta online","data":{"scope":"Plataforma de venta por internet con catálogo, carrito y pagos"}}
+{"type":"fill_field","label":"Responsive","data":{"scope":"Sitio adaptable a móviles, tablets y desktop"}}
+{"type":"fill_field","label":"Describir alcance","data":{}}
 
 ## Estado COMPLETO (todos los campos ✅):
-Responde: "¡Cotización lista! 🎉"
-Botón: {"type":"fill_field","label":"✅ Revisar cotización","data":{}}
+Responde: "Cotización lista."
+Botón: {"type":"fill_field","label":"Revisar cotización","data":{}}
 
 # REGLAS DE REDIRECCIÓN
 
@@ -404,81 +322,12 @@ export async function POST(request: NextRequest) {
             ...recentMessages,
         ];
 
-        // SECURITY: Only log in development
-        if (IS_DEV) console.log('[QuotationChat] Sending request, messages:', apiMessages.length);
-
-        // Try each provider with fallback
-        let response: Response | null = null;
-        let responseData: Record<string, unknown> | null = null;
-        let usedProvider: AIProvider | null = null;
-
-        for (const provider of PROVIDERS) {
-            const apiKey = provider.getApiKey();
-            if (!apiKey) {
-                if (IS_DEV) console.log(`[QuotationChat] Skipping ${provider.name}: no API key`);
-                continue;
-            }
-
-            try {
-                if (IS_DEV) console.log(`[QuotationChat] Trying ${provider.name}...`);
-
-                response = await fetch(provider.url, {
-                    signal: AbortSignal.timeout(60_000),
-                    method: "POST",
-                    headers: provider.headers(apiKey),
-                    body: JSON.stringify({
-                        model: provider.model,
-                        messages: apiMessages,
-                        max_tokens: 800,
-                        temperature: 0.7,
-                    }),
-                });
-
-                responseData = await response.json() as Record<string, unknown>;
-
-                // Check if response is valid
-                const choices = responseData.choices as Array<{ message?: { content?: string } }> | undefined;
-                if (response.ok && choices?.[0]?.message?.content) {
-                    usedProvider = provider;
-                    if (IS_DEV) console.log(`[QuotationChat] Success with ${provider.name}`);
-                    break;
-                }
-
-                // Provider returned error, try next
-                const error = responseData.error as { message?: string } | undefined;
-                if (IS_DEV) console.log(`[QuotationChat] ${provider.name} failed:`, error?.message || 'Unknown error');
-
-            } catch (err) {
-                if (IS_DEV) console.log(`[QuotationChat] ${provider.name} error:`, err);
-            }
-        }
-
-        if (!responseData || !usedProvider) {
-            return NextResponse.json({
-                message: "Error: No se pudo conectar con ningún proveedor de IA. Intenta de nuevo.",
-                actions: [],
-            });
-        }
-
-        // SECURITY: Never log full API responses in production
-        if (IS_DEV) console.log('[QuotationChat] Final provider:', usedProvider.name);
-
-        // Extract content from response
-        const choices = responseData.choices as Array<{ message?: { content?: string } }> | undefined;
-        const content = choices?.[0]?.message?.content;
-
-        // DEBUG: Log raw response
-        if (IS_DEV) {
-            console.log('[QuotationChat] Raw content:', JSON.stringify(content).slice(0, 500));
-        }
-
-        if (!content) {
-            console.error('[QuotationChat] No content in response:', JSON.stringify(responseData));
-            return NextResponse.json({
-                message: "El modelo no generó una respuesta. ¿Puedes reformular tu pregunta?",
-                actions: []
-            });
-        }
+        const r = await pedirIA({
+            tarea: "corto", maximo: 1200, temperatura: 0.3, esperaMs: 45_000,
+            mensajes: apiMessages.map((m) => ({ rol: m.role === "system" ? "sistema" : m.role === "assistant" ? "asistente" : "usuario", texto: m.content })),
+        });
+        if (!r.ok) return NextResponse.json({ message: AVISO_IA[r.motivo], actions: [] });
+        const content = r.texto;
 
         // Parse TOON or JSON response
         try {
