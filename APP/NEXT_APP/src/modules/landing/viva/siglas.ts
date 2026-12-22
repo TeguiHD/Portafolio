@@ -1,47 +1,3 @@
-// Generado por .superpowers/brainstorm/maqueta/fuentes/a-sitio-herramientas.py. No editar a mano.
-
-/** Lo que la materia escribe en el centro cuando se elige cada herramienta (por slug). */
-export const SIGLAS: Record<string, string> = {
-    "convertir-imagen": ".webp",
-    "recortar-imagen": "16:9",
-    "quitar-fondo": "sin fondo",
-    "convertir-ico": ".ico",
-    "comprimir-imagen": "menos peso",
-    "redimensionar": "W×H",
-    "paleta-colores": "#HEX",
-    "marca-agua": "©",
-    "favicon": "16→512",
-    "qr": "QR",
-    "claves": "Generador",
-    "ascii": " .:-=+*#%@",
-    "enlaces": "wa.me",
-    "aleatorio": "sorteo",
-    "unidades": "km → mi",
-    "base64": "Conversor",
-    "binario": "0101",
-    "impuestos": "Calculadora",
-    "rut": "12.345.678-5",
-    "uf-utm": "UF → $",
-    "sueldo-liquido": "Líquido",
-    "boleta-honorarios": "Retención",
-    "finiquito": "Años + aviso",
-    "dias-habiles": "10 hábiles",
-    "reajuste-ipc": "+ IPC %",
-    "feriados": "día libre",
-    "amigo-secreto": "a quién",
-    "regex": "/^\\d+$/",
-    "jwt": "eyJ…",
-    "json": "{ }",
-    "dns": "A MX TXT",
-    "nginx": "server { }",
-    "esteganografia": "U+200B",
-    "esteganografia-imagen": "LSB",
-    "metadatos": "EXIF",
-    "reverse-shell": "nc -lvnp",
-    "banner-ascii": "MOTD",
-    "subredes": "Calculadora"
-};
-
 /** El dibujo del ícono de cada herramienta (contenido de un <svg viewBox="0 0 24 24">), tomado de ToolIcons.tsx. */
 export const ICONOS: Record<string, string> = {
     "convertir-imagen": "<rect x=\"2\" y=\"3\" width=\"9\" height=\"9\" rx=\"1\"/><circle cx=\"5\" cy=\"6\" r=\"1\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M11 10L8 7l-4 5\"/><path d=\"M14 10l3-3m0 0l3 3m-3-3v8\"/><rect x=\"13\" y=\"14\" width=\"9\" height=\"7\" rx=\"1\"/><text x=\"15\" y=\"19.5\" font-size=\"4.5\" fill=\"currentColor\" font-family=\"monospace\" stroke=\"none\">WP</text>",
@@ -81,10 +37,20 @@ export const ICONOS: Record<string, string> = {
     "metadatos": "<rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"/><path d=\"M21 15l-5-5L5 21\"/><path d=\"M15 3h6v6\"/><path d=\"M10 14l5-5\"/><circle cx=\"18\" cy=\"6\" r=\"2\" fill=\"currentColor\" stroke=\"none\" opacity=\".5\"/>",
     "reverse-shell": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"M6 8l4 4-4 4\"/><path d=\"M12 16h6\"/>",
     "banner-ascii": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><text x=\"5\" y=\"13\" font-size=\"6\" fill=\"currentColor\" font-family=\"monospace\" stroke=\"none\">Aa</text><path d=\"M16 8h2M16 12h4M16 16h3\"/>",
-    "subredes": "<circle cx=\"12\" cy=\"5\" r=\"3\"/><circle cx=\"5\" cy=\"19\" r=\"3\"/><circle cx=\"19\" cy=\"19\" r=\"3\"/><path d=\"M12 8v4M12 12l-5.5 5M12 12l5.5 5\"/>"
+    "subredes": "<circle cx=\"12\" cy=\"5\" r=\"3\"/><circle cx=\"5\" cy=\"19\" r=\"3\"/><circle cx=\"19\" cy=\"19\" r=\"3\"/><path d=\"M12 8v4M12 12l-5.5 5M12 12l5.5 5\"/>",
+    "unir-pdf": "<path d=\"M5 3h7l3 3v5\"/><path d=\"M5 3v11\"/><path d=\"M9 11h7l3 3v7H9z\"/><path d=\"M14 15.5v3M12.5 17h3\"/>",
+    "organizar-pdf": "<path d=\"M3 4h7v9H3z\"/><path d=\"M14 4h7v9h-7z\"/><path d=\"M7 17l-2.5 2L7 21\"/><path d=\"M4.5 19h15\"/><path d=\"M17 17l2.5 2L17 21\"/>",
+    "comprimir-pdf": "<path d=\"M6 3h8l4 4v14H6z\"/><path d=\"M14 3v4h4\"/><path d=\"M12 10v3.5M10.3 12l1.7 1.7 1.7-1.7\"/><path d=\"M9.5 17.5h5\"/>",
+    "firmar-pdf": "<path d=\"M4 20h16\"/><path d=\"M4 16c3 0 3.5-9 6-9s.5 8 3 8 1.500-4 3.500-4 1 3 3.500 3\"/>",
+    "imagenes-a-pdf": "<path d=\"M3 5h9v8H3z\"/><path d=\"M3 11l3-3 5 5\"/><path d=\"M15 9h4l2 2v10h-9v-4\"/><path d=\"M14 16h4M14 18.500h4\"/>",
+    "pdf-a-imagenes": "<path d=\"M4 3h6l3 3v4\"/><path d=\"M4 3v14h4\"/><path d=\"M11 12h10v9H11z\"/><path d=\"M11 19l3-3 4 4\"/><path d=\"M18 15h.01\"/>",
+    "imagen-a-texto": "<path d=\"M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3\"/><path d=\"M8 9V8h8v1M12 8v8M10.500 16h3\"/>",
+    "grabar-pantalla": "<path d=\"M3 4h18v12H3z\"/><path d=\"M8 20h8M12 16v4\"/><path d=\"M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4\"/>",
+    "comparar-textos": "<path d=\"M4 4h6v16H4zM14 4h6v16h-6z\"/><path d=\"M6 9h2M6 13h2M16 9h2M17 12v3M15.500 13.500h3\"/>",
+    "credito-hipotecario": "<path d=\"M3 11l9-7 9 7\"/><path d=\"M5 10v10h14V10\"/><path d=\"M14 13.500c-.4-.7-1.100-1-2-1-1.100 0-2 .5-2 1.300 0 1.900 4 .8 4 2.700 0 .8-.9 1.300-2 1.300-.9 0-1.600-.3-2-1M12 11.700v7\"/>",
 };
 
 /** Un color por categoría pública del catálogo. */
 export const COLOR_CATEGORIA: Record<string, string> = {
-    "imágenes": "#60a5fa", "generación": "#5eead4", "conversión": "#fbbf24", "productividad": "#a78bfa", "seguridad": "#fb7185", "redes": "#34d399", "chile": "#f87171",
+    "imágenes": "#60a5fa", "documentos": "#fb923c", "generación": "#5eead4", "conversión": "#fbbf24", "productividad": "#a78bfa", "seguridad": "#fb7185", "redes": "#34d399", "chile": "#f87171",
 };

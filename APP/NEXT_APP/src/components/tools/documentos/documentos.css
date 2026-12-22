@@ -1,0 +1,87 @@
+/* Herramientas de documentos (PDF, texto, grabación): solo tokens del sitio, valen en los dos temas y en el modo escritorio. */
+.do-ancha .md { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .do-ancha .md { grid-template-columns: minmax(0, 1.9fr) minmax(300px, 1fr); } }
+
+.do-zona label { display: grid; justify-items: center; gap: 6px; padding: 44px 20px; border: 2px dashed var(--linea-2); border-radius: 14px; background: var(--fondo-2); color: var(--txt); text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
+.do-zona label:hover, .do-zona[data-encima] label { border-color: var(--boton); background: color-mix(in srgb, var(--boton) 8%, var(--fondo-2)); }
+.do-zona input:focus-visible + label { outline: 3px solid var(--txt); outline-offset: 3px; }
+.do-zona b { font-size: 18px; font-weight: 700; } .do-zona span { font-size: 15px; color: var(--mut); }
+.do-zona[data-chica] label { grid-auto-flow: column; justify-content: center; align-items: center; gap: 10px; padding: 14px 16px; } .do-zona[data-chica] b { font-size: 16px; font-weight: 600; }
+.do-aviso { margin: 8px 0 0; font-size: 14.5px; color: var(--error); } .do-aviso:empty { display: none; }
+
+.do-clave { display: grid; gap: 10px; } .do-clave label { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; } .do-clave p { margin: 0; font-size: 14.5px; }
+.do-clave > div { display: flex; flex-wrap: wrap; gap: 8px; } .do-clave input { flex: 1 1 180px; width: auto; }
+
+.do-mini { display: block; background: #fff; box-shadow: 0 0 0 1px var(--linea-2); aspect-ratio: 17 / 22; transition: rotate .3s var(--curva); }
+.do-mini[data-lista] { aspect-ratio: auto; } .do-mini[data-mala] { background: repeating-linear-gradient(45deg, #fff 0 8px, #e9edf2 8px 16px); }
+.do-mini canvas { display: block; width: 100%; height: auto; }
+
+/* La lista de archivos: una fila por archivo y una marca donde va a caer lo que se arrastra. */
+.do-lista { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.do-lista li { position: relative; display: grid; grid-template-columns: auto 44px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.do-que { display: grid; gap: 2px; min-width: 0; } .do-que b { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .do-que small { font-size: 14px; color: var(--mut); }
+.do-mandos { display: flex; gap: 2px; }
+:is(.do-mandos, .do-hoja-pie, .do-paginador) button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--mut); cursor: pointer; }
+:is(.do-mandos, .do-hoja-pie, .do-paginador) button:hover:not(:disabled) { background: color-mix(in srgb, var(--txt) 10%, transparent); color: var(--txt); }
+:is(.do-mandos, .do-hoja-pie, .do-paginador) button:focus-visible { outline: 3px solid var(--txt); outline-offset: 1px; }
+:is(.do-mandos, .do-hoja-pie, .do-paginador) button:disabled { opacity: .3; cursor: default; }
+.do-asa { display: grid; place-items: center; width: 30px; height: 36px; color: var(--mut); cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; }
+.do-asa:hover { color: var(--txt); }
+.do-arrastrando, .do-arrastrando * { cursor: grabbing !important; }
+:is(.do-lista, .do-hojas) li[data-tomado] { z-index: 5; pointer-events: none; background: var(--sup); box-shadow: 0 14px 30px rgb(0 0 0 / .35); scale: 1.02; }
+:is(.do-lista, .do-hojas) li[data-marca]::after { content: ""; position: absolute; z-index: 6; background: var(--boton); border-radius: 2px; pointer-events: none; }
+.do-lista li[data-marca]::after { left: 0; right: 0; height: 4px; } .do-lista li[data-marca="antes"]::after { top: -2.5px; } .do-lista li[data-marca="despues"]::after { bottom: -2.5px; }
+
+/* La mesa con las páginas. */
+.do-hojas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); align-items: end; gap: 20px 14px; margin: 0; padding: 0; list-style: none; }
+.do-hojas li { position: relative; display: grid; gap: 6px; min-width: 0; border-radius: 6px; }
+.do-hojas li[data-apagada] { opacity: .35; }
+.do-hojas li[data-marca]::after { top: 0; bottom: 0; width: 4px; } .do-hojas li[data-marca="antes"]::after { left: -9px; } .do-hojas li[data-marca="despues"]::after { right: -9px; }
+.do-hoja { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.do-hoja:focus-visible { outline: 3px solid var(--txt); outline-offset: 4px; } .do-hojas li[data-marcada] .do-hoja { outline: 4px solid var(--boton); outline-offset: 3px; }
+.do-hoja-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; } .do-hoja-pie b { min-width: 1.6em; font-size: 15px; font-variant-numeric: tabular-nums; text-align: center; }
+.do-hoja-pie button { width: 30px; }
+.do-papel { display: grid; box-sizing: border-box; background: #fff; box-shadow: 0 0 0 1px var(--linea-2); overflow: hidden; }
+.do-papel img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; transition: rotate .25s var(--curva); }
+.do-barra { display: flex; flex-wrap: wrap; gap: 8px; }
+.do-avance { width: 100%; height: 8px; accent-color: var(--boton); }
+
+.do-comparar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .do-comparar figure { margin: 0; } .do-comparar figcaption { margin-top: 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+/* Firmar: la página y, encima, lo que se puso. */
+.do-firma-hoja { position: relative; width: 100%; background: #fff; box-shadow: 0 0 0 1px var(--linea-2); overflow: hidden; }
+.do-firma-hoja > canvas { display: block; width: 100%; height: 100%; }
+.do-sello { position: absolute; cursor: move; touch-action: none; -webkit-user-select: none; user-select: none; } .do-sello img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.do-sello:is([data-activo], :focus-visible) { outline: 2px dashed #b4540a; outline-offset: 2px; }
+.do-sello-quitar, .do-sello-talla { position: absolute; display: none; width: 28px; height: 28px; border-radius: 50%; background: #14233b; color: #fff; }
+.do-sello-quitar { top: -16px; right: -16px; padding: 0; border: 0; place-items: center; cursor: pointer; } .do-sello-talla { right: -14px; bottom: -14px; cursor: nwse-resize; touch-action: none; box-shadow: inset 0 0 0 9px #14233b, inset 0 0 0 14px #ffc65c; }
+.do-sello:is([data-activo], :focus-within) :is(.do-sello-quitar, .do-sello-talla) { display: grid; }
+.do-paginador { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 15px; }
+.do-tablero { display: block; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 1000 / 380; margin-bottom: 12px; border-radius: 12px; background: linear-gradient(#b9c4d2, #b9c4d2) center 78% / 86% 1.5px no-repeat, #fff; touch-action: none; cursor: crosshair; }
+.do-tintas { display: flex; gap: 8px; } .do-tintas button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px 0 10px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: none; color: var(--txt); font: inherit; font-size: 15px; cursor: pointer; }
+.do-tintas button::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1.5px #fff; } .do-tintas button[aria-pressed="true"] { border-color: var(--txt); } .do-tintas button:focus-visible { outline: 3px solid var(--txt); outline-offset: 2px; }
+.do-manuscrita { font-family: "Snell Roundhand", "Segoe Script", "Apple Chancery", "Dancing Script", "URW Chancery L", cursive; font-style: italic; font-size: 26px; }
+
+.do-foto { display: block; max-width: 100%; max-height: 460px; margin-inline: auto; border-radius: 6px; } .do-leido { min-height: 18lh; font-family: inherit; font-size: 16.5px; }
+
+/* Grabar la pantalla. */
+.do-video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #0a0f1c; } .do-reloj { font-variant-numeric: tabular-nums; }
+.do-grabando::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; background: #e5484d; vertical-align: .06em; }
+@media (prefers-reduced-motion: no-preference) { .do-grabando::before { animation: do-late 1.4s ease-in-out infinite; } @keyframes do-late { 50% { opacity: .25; } } }
+
+/* Comparar textos: lo que se fue y lo que llegó, con su signo además del color. */
+.do-dif { margin: 0; padding: 0; max-height: 70vh; overflow: auto; border: 1px solid var(--linea); border-radius: 10px; font: 14.5px/1.65 var(--mono, ui-monospace, monospace); list-style: none; overscroll-behavior: contain; }
+.do-dif li { display: grid; grid-template-columns: 3.2em 1.4em minmax(0, 1fr); padding: 0 10px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; } .do-dif i { font-style: normal; color: var(--mut); text-align: right; } .do-dif b { font-weight: 700; text-align: center; }
+.do-dif [data-tipo="mas"] { background: color-mix(in srgb, #2ea36a 20%, transparent); } .do-dif [data-tipo="menos"] { background: color-mix(in srgb, #e5484d 20%, transparent); }
+.do-dif ins { background: color-mix(in srgb, #2ea36a 46%, transparent); text-decoration: none; } .do-dif del { background: color-mix(in srgb, #e5484d 46%, transparent); text-decoration: none; }
+.do-dif [data-tipo="salto"] { display: block; padding: 4px 10px; color: var(--mut); background: var(--fondo-2); font-family: inherit; } .do-dif:focus-visible { outline: 3px solid var(--txt); outline-offset: 2px; }
+.do-textos { display: grid; gap: 14px; } @media (min-width: 900px) { .do-textos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.do-textos .md-texto { min-height: 12lh; }
+
+.do-textos-mesa { grid-template-columns: minmax(0, 1fr) !important; }
+
+/* Crédito hipotecario: el saldo año a año. */
+.ch-grafico { margin: 0; } .ch-grafico svg { display: block; width: 100%; height: auto; overflow: visible; } .ch-grafico figcaption { margin-bottom: 10px; font-size: 15px; font-weight: 600; }
+.ch-area { fill: color-mix(in srgb, var(--boton) 26%, transparent); } .ch-linea { fill: none; stroke: var(--boton); stroke-width: 2.5; vector-effect: non-scaling-stroke; } :root[data-tema="claro"] .ch-linea { stroke: #b4540a; } .ch-base { fill: none; stroke: var(--mut); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+.ch-eje { display: flex; justify-content: space-between; margin-top: 6px; font-size: 14px; color: var(--mut); }
+.ch-tabla { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; } .ch-tabla :is(th, td) { padding: 8px 6px; border-bottom: 1px solid var(--linea); text-align: right; } .ch-tabla :is(th, td):first-child { text-align: left; } .ch-tabla th { font-weight: 600; color: var(--mut); }

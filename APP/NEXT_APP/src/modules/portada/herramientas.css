@@ -6,7 +6,7 @@
 .he-buscar input:focus-visible { outline: 3px solid var(--txt); outline-offset: 2px; }
 
 /* Los frentes de los cajones, del mismo color que en la maqueta. El abierto sobresale. */
-.he-cajones { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 40px; }
+.he-cajones { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-top: 40px; }
 .he-cajones button { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 22px 8px; padding: 14px 14px 12px; border: 0; border-radius: 10px; background: var(--c); color: #fff; font: inherit; font-size: 16px; font-weight: 700; line-height: 1.2; text-align: left; cursor: pointer; transition: translate .3s var(--curva), box-shadow .3s; }
 .he-cajones svg { grid-column: 1 / -1; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .he-cajones small { font-size: 15px; font-weight: 500; }

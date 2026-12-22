@@ -11,6 +11,7 @@ export interface Familia { id: string; tools: { slug: string; name: string; desc
 /** El nombre de cada familia y su cajón en la ferretería (la pieza de la maqueta y el color de su etiqueta). */
 const CAJON: Record<string, { nombre: string; pieza: string; color: string; icono: string }> = {
     "imágenes": { nombre: "Imágenes", pieza: "cajon:imagenes", color: "#1c7d76", icono: "M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9h.01" },
+    documentos: { nombre: "Documentos", pieza: "cajon:documentos", color: "#a4552f", icono: "M7 3.5h7l4 4V20.5H7zM14 3.5v4h4M10 12.5h5M10 16h5" },
     "generación": { nombre: "Generación", pieza: "cajon:generacion", color: "#4d61b3", icono: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2M20 14v6h-6v-2" },
     "conversión": { nombre: "Conversión", pieza: "cajon:conversion", color: "#b9621a", icono: "M4 9h14l-4-4M20 15H6l4 4" },
     chile: { nombre: "Chile", pieza: "cajon:chile", color: "#bd3233", icono: "m12 3.5 2.5 5.4 5.9.7-4.4 4 1.2 5.8L12 16.5l-5.2 2.9L8 13.6l-4.4-4 5.9-.7Z" },

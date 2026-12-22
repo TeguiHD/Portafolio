@@ -13,7 +13,7 @@ import { sinCortes } from "@/lib/sin-cortes";
 import { useAtajo } from "@/hooks/useAtajo";
 import { contarVisita } from "@/lib/visita-herramienta";
 
-const FAMILIAS = ["imágenes", "generación", "conversión", "productividad", "seguridad", "redes", "chile"];
+const FAMILIAS = ["imágenes", "documentos", "generación", "conversión", "productividad", "seguridad", "redes", "chile"];
 const mayuscula = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
 
 /**

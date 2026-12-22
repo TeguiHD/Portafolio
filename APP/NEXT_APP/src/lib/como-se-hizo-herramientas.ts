@@ -407,4 +407,111 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
             { nombre: "Ley 18.101, arriendo de predios urbanos (BCN)", url: "https://www.bcn.cl/leychile/navegar?idLey=18101" },
         ],
     },
+    "unir-pdf": {
+        para: "Juntar varios PDF y fotos en un solo archivo, para trámites y postulaciones que aceptan un documento.",
+        reviso: "El formato PDF (ISO 32000), la documentación de pdf-lib en su versión mantenida por Cantoo y la guía de Google Chrome para reordenar arrastrando.",
+        funciona: "Corre en tu navegador. Copia las páginas de cada documento a uno nuevo de una sola vez, para que las letras e imágenes que comparten no se repitan. Una foto que viene girada por el teléfono se endereza antes de entrar.",
+        comprueba: "Las pruebas unen dos PDF en otro orden, repiten páginas, suman giros y abren archivos con contraseña correcta, equivocada y vacía. Un archivo cortado da un aviso, no una página en blanco.",
+        fuentes: [
+            { nombre: "ISO 32000-2: el formato PDF (PDF Association)", url: "https://pdfa.org/resource/iso-32000-2/" },
+            { nombre: "pdf-lib, versión mantenida por Cantoo", url: "https://github.com/cantoo-scribe/pdf-lib" },
+        ],
+    },
+    "organizar-pdf": {
+        para: "Ver las páginas de un PDF como hojas sobre una mesa para moverlas, girarlas, quitarlas o separarlas.",
+        reviso: "El formato PDF (ISO 32000), la documentación de PDF.js para dibujar las páginas y la guía de Google Chrome para reordenar arrastrando, también con teclado.",
+        funciona: "Corre en tu navegador. PDF.js dibuja cada página recién cuando se acerca a la pantalla, así un documento de 300 hojas no se dibuja entero. El giro se guarda en la página y no en la imagen.",
+        comprueba: "Las pruebas leen rangos como los de una impresora (1-3, 7, 10-), rechazan los que se salen del documento y revisan que el giro se sume al que la página ya traía.",
+        fuentes: [
+            { nombre: "ISO 32000-2: el formato PDF (PDF Association)", url: "https://pdfa.org/resource/iso-32000-2/" },
+            { nombre: "PDF.js (Mozilla)", url: "https://mozilla.github.io/pdf.js/" },
+            { nombre: "pdf-lib, versión mantenida por Cantoo", url: "https://github.com/cantoo-scribe/pdf-lib" },
+        ],
+    },
+    "comprimir-pdf": {
+        para: "Bajar el peso de un PDF sin convertir sus páginas en fotos: el texto sigue siendo texto.",
+        reviso: "Cómo guarda el PDF sus imágenes (ISO 32000: DCTDecode, FlateDecode y sus predictores) y los filtros de la especificación de PNG, que el PDF reutiliza.",
+        funciona: "Corre en tu navegador. Recorre las imágenes del archivo, las achica a 2.200, 1.500 o 1.000 píxeles por lado según el nivel y se queda con la versión que pese menos. Las que están en CMYK, con paleta o que hacen de máscara no se tocan, porque cambiarían de color.",
+        comprueba: "Una prueba comprime un PDF con dos imágenes a menos de un cuarto de su peso y después lee el texto con PDF.js para confirmar que sigue ahí. Otra deshace a mano los cinco filtros de PNG.",
+        fuentes: [
+            { nombre: "ISO 32000-2: el formato PDF (PDF Association)", url: "https://pdfa.org/resource/iso-32000-2/" },
+            { nombre: "PNG, tercera edición: filtros (W3C)", url: "https://www.w3.org/TR/png-3/#9Filters" },
+            { nombre: "pdf-lib, versión mantenida por Cantoo", url: "https://github.com/cantoo-scribe/pdf-lib" },
+        ],
+    },
+    "firmar-pdf": {
+        para: "Poner una firma manuscrita sobre un PDF sin imprimirlo ni subirlo a un servicio.",
+        reviso: "La ley 19.799 sobre documentos electrónicos y firma electrónica, la especificación Pointer Events del W3C y el formato PDF (ISO 32000) para páginas giradas.",
+        funciona: "Corre en tu navegador. El trazo se afina cuando la mano va rápido, como un lápiz de tinta. En una foto, cada punto se compara con la luz de su zona: así una sombra no se confunde con la tinta.",
+        comprueba: "Las pruebas calculan dónde cae la firma con la página en sus cuatro giros y revisan que quede derecha. El recorte de la firma desde una foto todavía no tiene prueba propia.",
+        fuentes: [
+            { nombre: "Ley 19.799 (Biblioteca del Congreso Nacional)", url: "https://www.bcn.cl/leychile/navegar?idNorma=196640" },
+            { nombre: "Pointer Events (W3C)", url: "https://www.w3.org/TR/pointerevents3/" },
+            { nombre: "pdf-lib, versión mantenida por Cantoo", url: "https://github.com/cantoo-scribe/pdf-lib" },
+        ],
+    },
+    "imagenes-a-pdf": {
+        para: "Pasar fotos y escaneos a un PDF ordenado, en las hojas que se usan en Chile.",
+        reviso: "El formato PDF (ISO 32000), la etiqueta de orientación de Exif (CIPA DC-008) y la norma chilena de formatos de papel, que define el oficio de 216 × 330 mm.",
+        funciona: "Corre en tu navegador. Un JPG derecho entra sin volver a comprimirse. Los que el teléfono guardó girados pasan por un canvas, porque un PDF ignora ese dato y la foto saldría acostada.",
+        comprueba: "Una prueba arma un PDF en oficio con una imagen parada y otra apaisada y mide las hojas; otra revisa que en «como la foto» se mantenga la proporción.",
+        fuentes: [
+            { nombre: "ISO 32000-2: el formato PDF (PDF Association)", url: "https://pdfa.org/resource/iso-32000-2/" },
+            { nombre: "Estándares de CIPA (Exif, DC-008)", url: "https://www.cipa.jp/e/std/std-sec.html" },
+            { nombre: "pdf-lib, versión mantenida por Cantoo", url: "https://github.com/cantoo-scribe/pdf-lib" },
+        ],
+    },
+    "pdf-a-imagenes": {
+        para: "Sacar las páginas de un PDF como imágenes, con una resolución conocida y no la de una captura de pantalla.",
+        reviso: "La documentación de PDF.js, el lector de PDF de Firefox, y los límites de tamaño del canvas en los navegadores.",
+        funciona: "Corre en tu navegador. PDF.js dibuja cada página sobre blanco, con sus tablas de caracteres y letras servidas desde este mismo sitio. Un solo canvas se reutiliza para todas las páginas, para no llenar la memoria de un teléfono.",
+        comprueba: "Las pruebas convierten un PDF de tres páginas en el navegador, revisan el ZIP y miden las imágenes. No hay prueba con planos de gran formato.",
+        fuentes: [
+            { nombre: "PDF.js (Mozilla)", url: "https://mozilla.github.io/pdf.js/" },
+            { nombre: "HTML: canvas.toBlob (WHATWG)", url: "https://html.spec.whatwg.org/multipage/canvas.html#dom-canvas-toblob" },
+            { nombre: "ISO 32000-2: el formato PDF (PDF Association)", url: "https://pdfa.org/resource/iso-32000-2/" },
+        ],
+    },
+    "imagen-a-texto": {
+        para: "Copiar el texto de una foto o de un PDF escaneado sin volver a escribirlo y sin mandarlo a otro servidor.",
+        reviso: "La documentación de Tesseract, el reconocedor de texto de código abierto, y la de su versión para navegadores, Tesseract.js.",
+        funciona: "Corre en tu navegador, en un proceso aparte para que la página no se pegue. El modelo de español y el lector se sirven desde este mismo sitio. Si una página del PDF ya trae su texto, se copia ese en vez de adivinar las letras.",
+        comprueba: "Una prueba dibuja un letrero en español y confirma que lee palabras con eñe y tilde. Otra revisa la limpieza: une las palabras cortadas con guion y respeta los nombres compuestos.",
+        fuentes: [
+            { nombre: "Tesseract OCR", url: "https://github.com/tesseract-ocr/tesseract" },
+            { nombre: "Tesseract.js", url: "https://github.com/naptha/tesseract.js" },
+            { nombre: "PDF.js (Mozilla)", url: "https://mozilla.github.io/pdf.js/" },
+        ],
+    },
+    "grabar-pantalla": {
+        para: "Grabar la pantalla con voz para explicar algo, sin instalar un programa ni dejar el video en un servicio.",
+        reviso: "Las especificaciones Screen Capture y MediaRecorder del W3C y la de Web Audio, para mezclar la voz con el sonido de la pantalla.",
+        funciona: "Corre en tu navegador. El permiso para capturar está abierto solo en esta página del sitio. La voz y el sonido del equipo se juntan en una sola pista, porque un video lleva una. Al terminar se apagan la cámara y el micrófono.",
+        comprueba: "Una prueba graba una pantalla simulada, la pausa, la termina y revisa que salga un video descargable. La burbuja de la cámara solo se probó a mano.",
+        fuentes: [
+            { nombre: "Screen Capture (W3C)", url: "https://www.w3.org/TR/screen-capture/" },
+            { nombre: "MediaStream Recording (W3C)", url: "https://www.w3.org/TR/mediastream-recording/" },
+        ],
+    },
+    "comparar-textos": {
+        para: "Ver qué cambió entre dos versiones de un texto, un contrato o un código sin leer las dos completas.",
+        reviso: "El algoritmo de Myers para encontrar la menor cantidad de cambios entre dos textos y la documentación de jsdiff 9, que lo implementa.",
+        funciona: "Corre en tu navegador. Compara primero por líneas y después, dentro de cada par que cambió, por palabras. Si dos líneas casi no se parecen, las muestra enteras: marcar palabras sueltas confundiría.",
+        comprueba: "Las pruebas revisan los números de línea, las palabras marcadas, los finales de línea de Windows, los textos vacíos y que lo igual que queda lejos de un cambio se junte.",
+        fuentes: [
+            { nombre: "jsdiff", url: "https://github.com/kpdecker/jsdiff" },
+            { nombre: "An O(ND) Difference Algorithm (E. Myers)", url: "http://www.xmailserver.org/diff2.pdf" },
+        ],
+    },
+    "credito-hipotecario": {
+        para: "Saber cuánto cuesta de verdad un crédito hipotecario en Chile, más allá del dividendo.",
+        reviso: "La información de la CMF sobre prepago de créditos hipotecarios y la serie del Banco Central de tasas para vivienda en UF.",
+        funciona: "La cuenta corre en tu navegador; el valor de la UF llega con la página. Usa cuota fija en UF y arma el crédito mes a mes, para poder sumar abonos en cualquier momento. La tasa mensual es la anual dividida en doce, y lo dice.",
+        comprueba: "Las pruebas calzan la cuota con la fórmula de una anualidad, revisan que el saldo llegue justo a cero y que pagar de más siempre acorte el plazo. Incluyen tasa cero y pie completo.",
+        fuentes: [
+            { nombre: "CMF: cuánto cuesta prepagar un crédito hipotecario", url: "https://www.cmfchile.cl/educa/621/w3-article-27382.html" },
+            { nombre: "CMF: adelantar el pago del crédito hipotecario", url: "https://www.cmfchile.cl/educa/600/w3-article-27379.html" },
+            { nombre: "Banco Central: tasas de interés promedio", url: "https://si3.bcentral.cl/Bdemovil/BDE/Series/MOV_BD_TI15" },
+        ],
+    },
 };

@@ -94,7 +94,7 @@ export const SUGERIDAS = ["proyectos", "herramientas/qr", "juegos/ajedrez", "sob
 
 /** Las familias del catálogo, con su carpeta en el Explorador. */
 export const FAMILIAS: { id: string; nombre: string; familia: string }[] = [
-    { id: "imagenes", nombre: "Imágenes", familia: "imágenes" }, { id: "generacion", nombre: "Generación", familia: "generación" },
+    { id: "imagenes", nombre: "Imágenes", familia: "imágenes" }, { id: "documentos", nombre: "Documentos", familia: "documentos" }, { id: "generacion", nombre: "Generación", familia: "generación" },
     { id: "conversion", nombre: "Conversión", familia: "conversión" }, { id: "productividad", nombre: "Productividad", familia: "productividad" },
     { id: "seguridad", nombre: "Seguridad", familia: "seguridad" }, { id: "redes", nombre: "Redes", familia: "redes" },
     { id: "chile", nombre: "Chile", familia: "chile" },

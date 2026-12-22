@@ -622,6 +622,171 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         ],
         lastModified: "2026-08-02",
     },
+
+    "unir-pdf": {
+        slug: "unir-pdf",
+        title: "Unir PDF Online Gratis, sin Subir tus Archivos a Nadie",
+        description:
+            "Junta varios PDF y fotos en un solo archivo, en el orden que quieras y sin límite de páginas. Todo pasa en tu navegador: tus documentos no se suben a nadie.",
+        h1: "Unir PDF",
+        primaryKeyword: "unir pdf",
+        secondaryKeywords: [
+            "juntar pdf en uno solo",
+            "combinar pdf online gratis",
+            "unir pdf sin subir archivos",
+            "unir pdf y fotos",
+        ],
+        lastModified: "2026-12-22",
+    },
+
+    "organizar-pdf": {
+        slug: "organizar-pdf",
+        title: "Dividir, Ordenar y Girar las Páginas de un PDF Gratis",
+        description:
+            "Mueve, gira o quita páginas de un PDF, saca solo las que necesitas o sepáralo en varios archivos. Con vista de cada hoja, y sin subirlo a ningún servidor.",
+        h1: "Ordenar y dividir PDF",
+        primaryKeyword: "dividir pdf",
+        secondaryKeywords: [
+            "separar páginas de un pdf",
+            "eliminar páginas de un pdf",
+            "girar pdf y guardar",
+            "extraer páginas de un pdf",
+            "ordenar páginas pdf",
+        ],
+        lastModified: "2026-12-22",
+    },
+
+    "comprimir-pdf": {
+        slug: "comprimir-pdf",
+        title: "Comprimir PDF Online Gratis sin Convertirlo en una Foto",
+        description:
+            "Baja el peso de un PDF para mandarlo por correo o subirlo a un trámite. Achica solo las imágenes: el texto se puede seguir buscando y copiando. No se sube.",
+        h1: "Comprimir PDF",
+        primaryKeyword: "comprimir pdf",
+        secondaryKeywords: [
+            "reducir peso de un pdf",
+            "achicar pdf para correo",
+            "comprimir pdf sin perder calidad",
+            "bajar tamaño de pdf",
+        ],
+        lastModified: "2026-12-22",
+    },
+
+    "firmar-pdf": {
+        slug: "firmar-pdf",
+        title: "Firmar PDF Online Gratis con tu Firma de Puño y Letra",
+        description:
+            "Dibuja tu firma, escríbela o sácala de una foto y ponla en cualquier página del PDF, con la fecha si quieres. Gratis, sin cuenta y sin subir el documento.",
+        h1: "Firmar PDF",
+        primaryKeyword: "firmar pdf",
+        secondaryKeywords: [
+            "firmar pdf online gratis",
+            "poner firma en un pdf",
+            "firma digital en pdf",
+            "firmar contrato pdf desde el celular",
+        ],
+        lastModified: "2026-12-22",
+    },
+
+    "imagenes-a-pdf": {
+        slug: "imagenes-a-pdf",
+        title: "Convertir Imágenes a PDF Gratis: JPG, PNG y Escaneos",
+        description:
+            "Pasa tus fotos o escaneos a un PDF en carta, oficio chileno o A4, con el orden y el margen que elijas. Una imagen por página y nada se sube a internet.",
+        h1: "Imágenes a PDF",
+        primaryKeyword: "convertir imagen a pdf",
+        secondaryKeywords: [
+            "jpg a pdf",
+            "foto a pdf",
+            "pasar fotos a pdf en el celular",
+            "png a pdf",
+            "escanear documento a pdf",
+        ],
+        lastModified: "2026-12-22",
+    },
+
+    "pdf-a-imagenes": {
+        slug: "pdf-a-imagenes",
+        title: "Convertir PDF a JPG, PNG o WebP Gratis y sin Subirlo",
+        description:
+            "Saca las páginas de un PDF como imágenes JPG, PNG o WebP, en calidad de pantalla o de imprenta. Elige qué páginas y bájalas en un ZIP, sin subir el archivo.",
+        h1: "PDF a imágenes",
+        primaryKeyword: "convertir pdf a jpg",
+        secondaryKeywords: [
+            "pdf a png",
+            "pasar pdf a imagen",
+            "extraer páginas de pdf como imagen",
+            "pdf a jpg alta calidad",
+        ],
+        lastModified: "2026-12-22",
+    },
+
+    "imagen-a-texto": {
+        slug: "imagen-a-texto",
+        title: "Imagen a Texto Gratis: Copia el Texto de una Foto (OCR)",
+        description:
+            "Saca el texto de una foto, una captura o un PDF escaneado y cópialo listo para corregir. Lee en español, con tildes y eñes, y la imagen no sale de tu equipo.",
+        h1: "Imagen a texto",
+        primaryKeyword: "convertir imagen a texto",
+        secondaryKeywords: [
+            "ocr online gratis español",
+            "extraer texto de una imagen",
+            "copiar texto de una foto",
+            "pasar pdf escaneado a texto",
+            "ocr sin subir archivos",
+        ],
+        lastModified: "2026-12-22",
+    },
+
+    "grabar-pantalla": {
+        slug: "grabar-pantalla",
+        title: "Grabar Pantalla Online Gratis con Voz, sin Instalar Nada",
+        description:
+            "Graba tu pantalla, una ventana o una pestaña con tu voz y tu cámara. Sin instalar, sin cuenta, sin marca de agua ni límite de tiempo. El video queda contigo.",
+        h1: "Grabar pantalla",
+        primaryKeyword: "grabar pantalla online",
+        secondaryKeywords: [
+            "grabador de pantalla gratis",
+            "grabar pantalla con voz",
+            "grabar pantalla sin marca de agua",
+            "grabar pantalla en mp4",
+        ],
+        lastModified: "2026-12-22",
+    },
+
+    "comparar-textos": {
+        slug: "comparar-textos",
+        title: "Comparar Textos Online Gratis: Mira Qué Cambió entre Dos",
+        description:
+            "Pega dos versiones de un texto, un contrato o un código y mira qué cambió, línea por línea y palabra por palabra. Gratis y privado: no sale de tu navegador.",
+        h1: "Comparar textos",
+        primaryKeyword: "comparar textos",
+        secondaryKeywords: [
+            "comparador de textos online",
+            "diferencias entre dos textos",
+            "comparar dos documentos",
+            "diff online",
+            "comparar contratos",
+        ],
+        lastModified: "2026-12-22",
+    },
+
+    "credito-hipotecario": {
+        slug: "credito-hipotecario",
+        title: "Simulador de Crédito Hipotecario en UF y Pesos para Chile",
+        description:
+            "Calcula tu dividendo en UF y en pesos con la UF de hoy, cuánto terminas pagando en total y cuántos años y plata ahorras si pagas un poco más cada mes.",
+        h1: "Crédito hipotecario",
+        primaryKeyword: "simulador crédito hipotecario",
+        secondaryKeywords: [
+            "calcular dividendo hipotecario",
+            "dividendo en uf a pesos",
+            "cuánto pagar de pie",
+            "prepago crédito hipotecario",
+            "comparar tasas hipotecarias",
+        ],
+        lastModified: "2026-12-22",
+    },
 };
 
 export const TOOL_SEO_SLUGS: string[] = Object.keys(TOOLS_SEO);

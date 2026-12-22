@@ -3,6 +3,8 @@
 /* Relleno entero: con vh daba fracciones (93,5 px) y el contenedor redondeado del QR recortaba medio píxel de su lienzo. */
 .hc { padding-top: 80px; min-height: calc(100svh / var(--z, 1)); }
 .hc-marco { position: relative; display: block; }
+/* En temporada cuelga algo de la barra (la guirnalda, los banderines): se le deja sitio. */
+html[data-temporada] .hc { padding-top: 96px; }
 /* Las acciones van sobre la línea de las migas, alineadas a su derecha (mismo ancho que el contenido de la herramienta). */
 .hc-riel { position: absolute; z-index: 5; top: 8px; left: 0; right: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px;
   width: var(--ancho-sitio); margin-inline: auto; pointer-events: none; } /* el ancho de las migas (tools.css) */
@@ -14,6 +16,7 @@
    buscar + estrella a la derecha; las migas visibles se esconden (su JSON-LD sigue en la página para los buscadores). */
 @media (max-width: 760px) {
   .hc { padding-top: 72px; }
+  html[data-temporada] .hc { padding-top: 92px; }
   .hc-riel { position: static; justify-content: space-between; padding-inline: 0; margin-top: 4px; }
   .hc-volver { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-right: 8px; color: var(--mut); font-size: 15px; font-weight: 500; text-decoration: none; }
   .hc-volver:hover { color: var(--txt); }

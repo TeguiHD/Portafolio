@@ -21,7 +21,7 @@ export function dondeSeProcesa(slug: string): string {
 export function ToolPageHeader({ slug, conDonde = true }: { slug: string; conDonde?: boolean }) {
     const t = CATALOGO.get(slug);
     const Icon = TOOL_ICONS[slug];
-    const color = COLOR_CATEGORIA[t?.publicCategory ?? ""] ?? "#5eead4";
+    const color = COLOR_CATEGORIA[t?.publicCategory ?? ""] ?? "#ffc65c";
     return (
         <header className="tool-page-heading th" style={{ "--c": color } as CSSProperties}>
             <div className="th-titulo">

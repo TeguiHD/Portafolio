@@ -137,3 +137,8 @@ html[data-ventana] nav[aria-label="Ruta de navegación"], html[data-ventana] .hc
   .nb-marca { font-size: 15px; }
   .viva-portada h1 { font-size: 13.4vw; margin: 18px 0 18px; }
 }
+
+/* El espacio entre palabras de Archivo es angosto y, con las letras juntas de los títulos, «Lo que vas» se leía pegado. */
+body { word-spacing: .045em; }
+:is(h1, h2, h3, h4, dt, th, strong, b, label, legend, button, .boton) { word-spacing: .07em; }
+:is(code, kbd, pre, samp, textarea) { word-spacing: 0; }

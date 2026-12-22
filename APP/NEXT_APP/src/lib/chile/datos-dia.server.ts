@@ -3,7 +3,7 @@ import { leerIndicadores } from "./indicadores.server";
 import { leerIpc } from "./ipc.server";
 import type { DatosDelDia } from "./datos-dia";
 
-const CON_INDICADORES = new Set(["uf-utm", "sueldo-liquido", "finiquito"]), CON_IPC = new Set(["reajuste-ipc"]);
+const CON_INDICADORES = new Set(["uf-utm", "sueldo-liquido", "finiquito", "credito-hipotecario"]), CON_IPC = new Set(["reajuste-ipc"]);
 
 /** Lo que una herramienta chilena necesita del servidor: la página, el modo escritorio y la versión insertable piden lo mismo. */
 export async function datosDelDia(slug: string): Promise<DatosDelDia> {
