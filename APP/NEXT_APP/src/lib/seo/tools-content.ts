@@ -234,8 +234,9 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "calcular máscara de red",
             "cidr calculator",
             "rango de direcciones ip",
+            "dividir una red en subredes",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-22",
     },
 
     unidades: {

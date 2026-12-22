@@ -408,7 +408,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         slug: "subredes",
         name: "Calculadora de subredes",
         ancho: "estrecha",
-        description: "Calcula red, broadcast, máscara y rango de hosts en IPv4 o IPv6, y planifica subredes VLSM.",
+        description: "Calcula red, máscara y rango en IPv4 o IPv6, divide una red en partes o repártela por equipos (VLSM).",
         icon: "subredes",
         category: "networking",
         publicCategory: "redes",

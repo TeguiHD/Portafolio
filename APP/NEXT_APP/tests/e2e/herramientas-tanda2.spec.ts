@@ -58,11 +58,30 @@ test("json: avisa enteros que pierden precisión y claves repetidas; error con l
 
 test("subredes: VLSM asigna de mayor a menor y muestra el espacio libre", async ({ page }) => {
     await page.goto("/herramientas/subredes");
+    await page.getByRole("button", { name: "Repartir por equipos" }).click();
     await expect(page.getByRole("heading", { name: "Planificar subredes (VLSM)" })).toBeVisible();
     await expect(page.locator("body")).toContainText("192.168.10.0/25");
     await expect(page.locator("body")).toContainText("Espacio libre: 192.168.10.228/30, 192.168.10.232/29, 192.168.10.240/28");
     await page.getByLabel("Red base (CIDR)").fill("10.0.0.0/25");
     await expect(page.locator("body")).toContainText("No caben");
+});
+
+test("subredes: divide en partes iguales, acepta la máscara escrita y dice si una IP está dentro", async ({ page }) => {
+    await page.goto("/herramientas/subredes?red=10.20.0.0/22");
+    await expect(page.locator(".md-grande")).toHaveText("1.022");
+    await page.getByLabel(/^¿Esta IP está dentro\?/).fill("10.20.3.9");
+    await expect(page.getByText("Sí, está dentro de 10.20.0.0/22.")).toBeVisible();
+    await page.getByLabel(/^¿Esta IP está dentro\?/).fill("10.20.4.1");
+    await expect(page.getByText("No, queda fuera de 10.20.0.0/22.")).toBeVisible();
+    await page.getByLabel(/^Dirección IP/).fill("192.168.5.0 255.255.255.0");
+    await expect(page.getByLabel("Prefijo CIDR")).toHaveValue("24");
+    await page.getByRole("button", { name: "Dividirla" }).click();
+    await page.getByLabel("Dividir en redes de prefijo").fill("26");
+    await expect(page.locator(".md-grande")).toHaveText("4");
+    await expect(page.getByRole("region", { name: "Partes de 192.168.5.0/24" }).getByRole("row")).toHaveCount(5);
+    await page.getByRole("button", { name: "Ejemplo IPv6" }).click();
+    await expect(page.locator(".md-grande")).toHaveText("65.536");
+    await expect(page.getByText("Se muestran las primeras 256.")).toBeVisible();
 });
 
 test("claves: frase de palabras con entropía calculada sobre la lista real", async ({ page }) => {

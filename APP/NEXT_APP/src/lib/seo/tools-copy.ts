@@ -606,7 +606,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
         steps: [
             {
                 title: "Introduce la dirección con prefijo",
-                body: "En notación CIDR, por ejemplo 192.168.1.0/24; si pegas una dirección con dos puntos, cambia sola a IPv6. El número tras la barra indica cuántos bits pertenecen a la red y cuántos quedan para los hosts.",
+                body: "En notación CIDR, por ejemplo 192.168.1.0/24, o con su máscara (192.168.1.0 255.255.255.0); si pegas una dirección con dos puntos, cambia sola a IPv6. El número tras la barra indica cuántos bits pertenecen a la red y cuántos quedan para los hosts.",
             },
             {
                 title: "Lee el rango utilizable",
@@ -617,8 +617,8 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
                 body: "Es donde se ve el corte real. Un /26 parece arbitrario en decimal, pero en binario queda claro que parte el último octeto en cuatro bloques de 64.",
             },
             {
-                title: "Planifica con VLSM",
-                body: "Escribe la red base y una fila por subred con los hosts que necesita. Verás red, máscara, rango, desperdicio y el espacio que queda libre. Copia la tabla o descárgala en CSV.",
+                title: "Divídela o repártela",
+                body: "«Dividirla» la corta en partes iguales y las lista. «Repartir por equipos» usa VLSM: escribe la red base y una fila por subred con los hosts que necesita. Verás cada red, su rango y el espacio que queda libre. Copia la tabla o descárgala en CSV.",
             },
         ],
         useCases: [
