@@ -12,6 +12,7 @@
 import 'server-only'
 import { createHash } from 'crypto'
 import { readSecret } from '@/lib/read-secret'
+import { UMBRAL_AMENAZA, conPuntos, puntosAhora, puntosDeGravedad, type Puntaje } from '@/lib/auth/puntaje-amenaza'
 import { evaluateAndEnforce } from '@/lib/autonomous-defense'
 import { computeThreatScore, hashIp, incrementSignal } from '@/lib/threat-scoring'
 
@@ -101,15 +102,13 @@ const BUFFER_SIZE = 100
 const FLUSH_INTERVAL = 30000  // 30 seconds
 
 // Threat tracking
-const threatScores = new Map<string, { score: number; events: string[]; lastUpdate: number }>()
-const THREAT_DECAY_MS = 30 * 60 * 1000  // 30 minutes
-const THREAT_THRESHOLD = 50
+const threatScores = new Map<string, Puntaje & { events: string[] }>()
 
 // Cleanup stale threat scores periodically
 function cleanupStaleThreatScores(): void {
     const now = Date.now()
     for (const [key, record] of threatScores.entries()) {
-        if (now - record.lastUpdate > THREAT_DECAY_MS) {
+        if (puntosAhora(record, now) === 0) {
             threatScores.delete(key)
         }
     }
@@ -351,7 +350,7 @@ function getSecurityIpHash(ipAddress: string): string {
 }
 
 function getInMemoryThreatScore(ipHash: string, severity: SecurityEventSeverity): number {
-    return Math.min(100, threatScores.get(ipHash)?.score ?? SEVERITY_SCORES[severity])
+    return Math.min(100, threatScores.get(ipHash)?.puntos ?? puntosDeGravedad(severity))
 }
 
 function runAutonomousDefensePipeline(event: SecurityEvent): void {
@@ -432,41 +431,18 @@ function getSeverityLogLevel(severity: SecurityEventSeverity): 'log' | 'warn' | 
 
 // ============= THREAT SCORING =============
 
-const SEVERITY_SCORES: Record<SecurityEventSeverity, number> = {
-    LOW: 5,
-    MEDIUM: 15,
-    HIGH: 30,
-    CRITICAL: 50,
-}
-
 function updateThreatScore(event: SecurityEvent): void {
     const key = event.ipAddressHash
     const now = Date.now()
 
     const existing = threatScores.get(key)
+    const antes = puntosAhora(existing, now)
+    const puntaje = conPuntos(existing, event, now)
+    const events = [...(existing?.events ?? []), event.eventType].slice(-10)
+    if (puntaje.puntos > 0) threatScores.set(key, { ...puntaje, events })
 
-    if (existing) {
-        // Apply decay
-        const elapsed = now - existing.lastUpdate
-        const decay = Math.floor(elapsed / 60000) * 2  // Decay 2 points per minute
-        const decayedScore = Math.max(0, existing.score - decay)
-
-        // Add new score
-        const newScore = decayedScore + SEVERITY_SCORES[event.severity]
-        existing.score = newScore
-        existing.events.push(event.eventType)
-        existing.lastUpdate = now
-
-        // Check threshold
-        if (newScore >= THREAT_THRESHOLD && decayedScore < THREAT_THRESHOLD) {
-            handleThreatThresholdExceeded(key, newScore, existing.events)
-        }
-    } else {
-        threatScores.set(key, {
-            score: SEVERITY_SCORES[event.severity],
-            events: [event.eventType],
-            lastUpdate: now,
-        })
+    if (puntaje.puntos >= UMBRAL_AMENAZA && antes < UMBRAL_AMENAZA) {
+        handleThreatThresholdExceeded(key, puntaje.puntos, events)
     }
 
     // Persist signal to Redis for distributed scoring (ThreatScoringEngine)
@@ -497,22 +473,14 @@ function updateThreatScore(event: SecurityEvent): void {
  * Get current threat score for an IP
  */
 export function getThreatScore(ipAddress: string): number {
-    const key = getSecurityIpHash(ipAddress)
-    const record = threatScores.get(key)
-
-    if (!record) return 0
-
-    // Apply decay
-    const elapsed = Date.now() - record.lastUpdate
-    const decay = Math.floor(elapsed / 60000) * 2
-    return Math.max(0, record.score - decay)
+    return puntosAhora(threatScores.get(getSecurityIpHash(ipAddress)), Date.now())
 }
 
 /**
  * Check if an IP should be blocked based on threat score
  */
 export function shouldBlockIp(ipAddress: string): boolean {
-    return getThreatScore(ipAddress) >= THREAT_THRESHOLD
+    return getThreatScore(ipAddress) >= UMBRAL_AMENAZA
 }
 
 // ============= EVENT HANDLERS =============
@@ -545,7 +513,7 @@ function handleThreatThresholdExceeded(
         ipHash,
         score,
         recentEvents: events.slice(-10),
-        threshold: THREAT_THRESHOLD,
+        threshold: UMBRAL_AMENAZA,
     })
 
     // TODO: Implement automatic blocking
