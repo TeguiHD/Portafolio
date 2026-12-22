@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { azarCon } from "../../src/modules/juegos/comun/azar";
 import { pensarDeUna } from "../../src/modules/juegos/pool/bot";
-import { armar, cabe, copiar, FILOS, hastaQuieta, mirar, MX, MY, paso, pegar, R, TRONERAS, type Mesa, type Suceso, type Tiro } from "../../src/modules/juegos/pool/motor";
+import { armar, cabe, copiar, FILOS, hastaQuieta, mirar, MX, MY, paso, pegar, PIE_X, R, TRONERAS, V_MAX, type Mesa, type Suceso, type Tiro } from "../../src/modules/juegos/pool/motor";
 import { cerrarTiro, legales, nuevoJuego, ponerBlanca, resumir, type Juego } from "../../src/modules/juegos/pool/reglas";
 import { desempacarApunte, desempacarMesa, desempacarTiro, empacarApunte, empacarMesa, empacarTiro, redondear, vale } from "../../src/modules/juegos/pool/red";
 
@@ -40,10 +40,16 @@ test("nada gana velocidad solo, nada se sale y todo termina quieto", () => {
     }
 });
 test("el saque abre la mesa", () => {
-    let metidas = 0, apertura = 0;
-    for (let s = 1; s <= 20; s++) { const m = armar(azarCon(s)); metidas += jugar(m, tiro({ v: 9.6, dy: 0.004 * (s % 5) })).filter((x) => x.que === "entra" && x.a).length; const v = m.bolas.filter((b) => b.n && !b.fuera), cx = v.reduce((t, b) => t + b.x, 0) / v.length; apertura += v.reduce((t, b) => t + Math.hypot(b.x - cx, b.y), 0) / v.length / 20; }
+    // Sesenta saques a fuerza completa, cada uno desde otro punto de la línea y con la puntería apenas corrida.
+    let metidas = 0, apertura = 0; const total = 60;
+    for (let s = 1; s <= total; s++) {
+        const z = azarCon(s), m = armar(z), y = (z() - 0.5) * 0.3, dx = PIE_X - m.bolas[0].x, l = Math.hypot(dx, y); m.bolas[0].y = y;
+        metidas += jugar(m, tiro({ dx: dx / l, dy: -y / l + (z() - 0.5) * 0.004, v: V_MAX })).filter((x) => x.que === "entra" && x.a).length;
+        const v = m.bolas.filter((b) => b.n && !b.fuera), cx = v.reduce((t, b) => t + b.x, 0) / v.length, cy = v.reduce((t, b) => t + b.y, 0) / v.length;
+        apertura += v.reduce((t, b) => t + Math.hypot(b.x - cx, b.y - cy), 0) / v.length / total;
+    }
     expect(apertura, "armada mide 0,1").toBeGreaterThan(0.36);
-    expect(metidas, "entre todos los saques, algo entra").toBeGreaterThan(6);
+    expect(metidas / total, "una cada cinco saques, como poco").toBeGreaterThan(0.2); expect(metidas / total, "ni una lluvia").toBeLessThan(1.5);
 });
 test("de lleno al centro, la blanca se queda; con retroceso vuelve y corrida sigue", () => {
     // La otra bola entra al medio, así no vuelve a molestar. Se mira cuánto se mueve la blanca después del choque.
