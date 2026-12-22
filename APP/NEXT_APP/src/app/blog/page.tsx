@@ -6,6 +6,7 @@ import { Capsula } from "@/modules/pulse/blog/Capsula";
 import { EnGitHub } from "@/modules/pulse/blog/EnGitHub";
 import { Indice } from "@/modules/pulse/blog/Indice";
 import { Mercado } from "@/modules/pulse/blog/Mercado";
+import { Origen } from "@/modules/pulse/blog/Origen";
 import { Radar } from "@/modules/pulse/blog/Radar";
 import { PulseNotificationToggle } from "@/modules/pulse/components/PulseNotificationToggle";
 import { getPulseNewsCached } from "@/modules/pulse/lib/news-service";
@@ -35,7 +36,7 @@ export const metadata: Metadata = {
 async function SeccionIndice() {
   try {
     const { valor: items } = await getPulseNewsCached();
-    return <Indice inicial={items} />;
+    return <Indice inicial={items} origen={<Origen />} />;
   } catch {
     return (
       <section id="indice" className="plano" aria-label="Titulares">

@@ -22,7 +22,7 @@ export async function leerClima(): Promise<PulseContextData | null> {
 
 export const TEMAS: { id: PulseNewsItem["category"] | "todo"; nombre: string }[] = [
     { id: "todo", nombre: "Todo" }, { id: "security", nombre: "Seguridad" }, { id: "ai", nombre: "IA" },
-    { id: "dev", nombre: "Desarrollo" }, { id: "startup", nombre: "Producto" }, { id: "market", nombre: "Mercado" },
+    { id: "dev", nombre: "Desarrollo" }, { id: "chile", nombre: "Chile" }, { id: "startup", nombre: "Producto" }, { id: "market", nombre: "Mercado" },
 ];
 
 export function precio(i: PulseFinanceItem): string {

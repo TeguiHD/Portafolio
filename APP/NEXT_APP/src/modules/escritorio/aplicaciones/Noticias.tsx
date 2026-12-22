@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { BookOpen, ExternalLink, RefreshCw } from "lucide-react";
 import type { PulseNewsItem } from "@/modules/pulse/types";
 import { leerNoticias, TEMAS } from "./datos";
+import { resumen, titular } from "@/modules/pulse/lib/titular";
 
 const HORA = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
@@ -45,15 +46,15 @@ export function Noticias({ alAbrirBlog }: { alAbrirBlog(): void }) {
                     {destacada && (
                         <a className="no-destacada" href={destacada.url} target="_blank" rel="noopener noreferrer">
                             <small>{destacada.source}<span>{destacada.timestampLabel}</span></small>
-                            <b>{destacada.title}</b>
-                            {destacada.excerpt && <p>{destacada.excerpt}</p>}
+                            <b lang={titular(destacada).lang}>{titular(destacada).texto}</b>
+                            {resumen(destacada) && <p lang={resumen(destacada)?.lang}>{resumen(destacada)?.texto}</p>}
                             <ExternalLink size={14} aria-hidden="true" />
                         </a>
                     )}
                     {visibles.slice(1, 40).map((n) => (
                         <a key={n.id} className="no-item" href={n.url} target="_blank" rel="noopener noreferrer">
                             <small>{n.source}<span>{n.timestampLabel}</span></small>
-                            <b>{n.title}</b>
+                            <b lang={titular(n).lang}>{titular(n).texto}</b>
                         </a>
                     ))}
                     {!visibles.length && <p className="no-vacio">No hay titulares de este tema por ahora.</p>}

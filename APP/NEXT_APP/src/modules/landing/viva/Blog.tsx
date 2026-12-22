@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
 import { getPulseNewsCached } from "@/modules/pulse/lib/news-service";
 import { getPulseFinanceCached } from "@/modules/pulse/lib/finance-service";
+import { titular } from "@/modules/pulse/lib/titular";
 import type { PulseCategory } from "@/modules/pulse/types";
 import { BlogTambor, type Dato, type Titular } from "./BlogTambor";
 import { fotoLiviana } from "./foto-liviana";
 
-const CATEGORIA: Record<PulseCategory, string> = { ai: "Inteligencia artificial", security: "Seguridad", dev: "Desarrollo", startup: "Tecnología", market: "Mercado" };
-const INGLES = /\b(the|and|of|to|for|with|is|in|on|from|how|new|your|are)\b/i;
+const CATEGORIA: Record<PulseCategory, string> = { ai: "Inteligencia artificial", security: "Seguridad", dev: "Desarrollo", chile: "Chile", startup: "Tecnología", market: "Mercado" };
 
 /** Hasta seis titulares recientes que traen foto propia de su fuente (no el relleno del sitio ni un avatar). Los en español
  *  van primero: el sitio es en español y la portada no debe abrir con un titular en inglés si hay uno propio del idioma. */
@@ -14,11 +14,11 @@ export async function cargarTitulares(): Promise<Titular[]> {
     try {
         const { valor: noticias } = await getPulseNewsCached();
         return [...noticias]
-            .filter((n) => n.imageUrl?.startsWith("https://") && !n.imageUrl.includes("avatars.") && n.title.length > 24 && n.title.length < 96 && !/^(release\b|v?\d+\.\d+)/i.test(n.title))
-            .map((n) => ({ n, ingles: INGLES.test(n.title) && !/[áéíóúñ¿¡]/i.test(n.title) }))
+            .filter((n) => n.imageUrl?.startsWith("https://") && !n.imageUrl.includes("avatars.") && titular(n).texto.length > 24 && titular(n).texto.length < 96 && !/^(release\b|v?\d+\.\d+)/i.test(n.title))
+            .map((n) => ({ n, texto: titular(n).texto, ingles: titular(n).lang === "en" }))
             .sort((a, b) => Number(a.ingles) - Number(b.ingles) || b.n.publishedAt.localeCompare(a.n.publishedAt))
             .slice(0, 6)
-            .map(({ n, ingles }) => ({ titulo: n.title, fuente: n.source, hace: n.timestampLabel, categoria: CATEGORIA[n.category] ?? n.category, foto: fotoLiviana(n.imageUrl!), url: n.url, ingles }));
+            .map(({ n, texto, ingles }) => ({ titulo: texto, fuente: n.source, hace: n.timestampLabel, categoria: CATEGORIA[n.category] ?? n.category, foto: fotoLiviana(n.imageUrl!), url: n.url, ingles }));
     } catch {
         return []; // el blog no respondió: la sección muestra su estado sin datos
     }

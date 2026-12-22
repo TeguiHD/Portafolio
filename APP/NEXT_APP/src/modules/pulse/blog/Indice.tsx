@@ -1,9 +1,10 @@
 "use client";
 
-import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { fotoLiviana } from "@/modules/landing/viva/foto-liviana";
 import { useMateria } from "@/modules/materia/Materia";
 import { Vista } from "@/modules/landing/viva/Vista";
+import { enIngles, resumen, titular } from "@/modules/pulse/lib/titular";
 import type { PulseCategory, PulseNewsItem } from "@/modules/pulse/types";
 
 const POR_TANDA = 12;
@@ -15,20 +16,19 @@ const TEMAS: { id: Tema; nombre: string; tono: string }[] = [
     { id: "ai", nombre: "IA", tono: "#a78bfa" },
     { id: "security", nombre: "Seguridad", tono: "#fb7185" },
     { id: "dev", nombre: "Desarrollo", tono: "#7dd3fc" },
+    { id: "chile", nombre: "Chile", tono: "#fb923c" },
     { id: "startup", nombre: "Producto", tono: "#fbbf24" },
     { id: "market", nombre: "Mercado", tono: "#60a5fa" },
 ];
 const tema = (id: Tema) => TEMAS.find((t) => t.id === id) ?? TEMAS[0];
-const INGLES = /\b(the|and|of|to|for|with|is|in|on|from|how|new|your|are)\b/i;
 /** Sin mayúsculas ni tildes: «codigo» encuentra «código» (casi nadie escribe las tildes al buscar). */
 const plano = (texto: string) => texto.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
-const enIngles = (texto: string) => INGLES.test(texto) && !/[áéíóúñ¿¡]/i.test(texto);
 
 /** «Publicado hace 52 min» → «52 min». Sin fecha conocida, «sin fecha» (antes «Fecha no disponible» partía la columna en tres líneas). */
 const corto = (etiqueta: string) => (/\bhace\b/i.test(etiqueta) ? etiqueta.replace(/^publicado\s+(hace\s+)?/i, "") : "sin fecha");
 /** Las notas sin fecha llegan con una de relleno (1 de enero de 2000): no se anuncia como fecha real. */
 const fechaReal = (n: PulseNewsItem) => (n.publishedAt.startsWith("2000-01-01") ? undefined : n.publishedAt);
-const minutos = (n: PulseNewsItem) => Math.max(1, Math.round(`${n.title} ${n.excerpt ?? ""}`.trim().split(/\s+/).length / 90));
+const minutos = (n: PulseNewsItem) => Math.max(1, Math.round(`${titular(n).texto} ${resumen(n)?.texto ?? ""}`.trim().split(/\s+/).length / 90));
 function dominio(n: PulseNewsItem) {
     if (n.sourceDomain) return n.sourceDomain;
     try { return new URL(n.url).hostname.replace(/^www\./, ""); } catch { return n.source; }
@@ -40,11 +40,12 @@ const tienePortada = (n: PulseNewsItem) => Boolean(n.imageUrl && !n.imageUrl.sta
  * El titular abre una ficha con el resumen del medio; la fuente lleva al artículo (también sin JavaScript).
  * La materia escribe el tema elegido.
  */
-export function Indice({ inicial }: { inicial: PulseNewsItem[] }) {
+export function Indice({ inicial, origen: deDonde }: { inicial: PulseNewsItem[]; origen?: ReactNode }) {
     const motor = useMateria();
     const [busqueda, setBusqueda] = useState("");
     const [elegido, setElegido] = useState<Tema>("all");
     const [orden, setOrden] = useState<"reciente" | "relevancia">("reciente");
+    const [soloEspanol, setSoloEspanol] = useState(false);
     const [cuantos, setCuantos] = useState(POR_TANDA);
     const [abierto, setAbierto] = useState<PulseNewsItem | null>(null);
     const consulta = useDeferredValue(busqueda);
@@ -56,16 +57,16 @@ export function Indice({ inicial }: { inicial: PulseNewsItem[] }) {
 
     const filtradas = useMemo(() => {
         const texto = plano(consulta.trim());
-        const lista = inicial.filter((n) => (elegido === "all" || n.category === elegido)
-            && (!texto || plano(`${n.title} ${n.excerpt ?? ""} ${n.source}`).includes(texto)));
+        const lista = inicial.filter((n) => (!soloEspanol || !enIngles(n)) && (elegido === "all" || n.category === elegido)
+            && (!texto || plano(`${n.tituloEs ?? ""} ${n.title} ${n.resumenEs ?? ""} ${n.excerpt ?? ""} ${n.source}`).includes(texto)));
         return orden === "relevancia"
             ? [...lista].sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
             : [...lista].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-    }, [inicial, consulta, elegido, orden]);
+    }, [inicial, consulta, elegido, orden, soloEspanol]);
     const visibles = filtradas.slice(0, cuantos);
-    const conteo = (id: Tema) => (id === "all" ? inicial.length : inicial.filter((n) => n.category === id).length);
+    const conteo = (id: Tema) => inicial.filter((n) => (id === "all" || n.category === id) && (!soloEspanol || !enIngles(n))).length;
 
-    useEffect(() => { setCuantos(POR_TANDA); }, [consulta, elegido, orden]);
+    useEffect(() => { setCuantos(POR_TANDA); }, [consulta, elegido, orden, soloEspanol]);
     // La materia escribe el tema: «hoy» con todo, o el nombre del tema.
     useEffect(() => { motor?.escribir(elegido === "all" ? "hoy" : tema(elegido).nombre.toLowerCase()); }, [motor, elegido]);
 
@@ -87,14 +88,14 @@ export function Indice({ inicial }: { inicial: PulseNewsItem[] }) {
     }, []);
 
     // El botón desaparece al quitar los filtros: el foco pasa al buscador, no se pierde.
-    const quitar = () => { setBusqueda(""); setElegido("all"); buscador.current?.focus(); };
+    const quitar = () => { setBusqueda(""); setElegido("all"); setSoloEspanol(false); buscador.current?.focus(); };
     const t = nota ? tema(nota.category) : null;
 
     const fila = (n: PulseNewsItem, i: number) => (
         <li key={n.id} className="bp-fila" style={{ "--c": tema(n.category).tono, "--k": i % POR_TANDA } as CSSProperties}>
             <time dateTime={fechaReal(n)}>{corto(n.timestampLabel)}</time>
-            <h3 lang={enIngles(n.title) ? "en" : undefined}>
-                <button type="button" onClick={(e) => { origen.current = e.currentTarget; setAbierto(n); }}>{n.title}</button>
+            <h3 lang={titular(n).lang}>
+                <button type="button" onClick={(e) => { origen.current = e.currentTarget; setAbierto(n); }}>{titular(n).texto}</button>
             </h3>
             <a className="bp-fuente" href={n.url} target="_blank" rel="noopener noreferrer nofollow">
                 <i aria-hidden="true" />{n.source}<span className="sr-only">, abre el artículo en su sitio</span>
@@ -110,7 +111,7 @@ export function Indice({ inicial }: { inicial: PulseNewsItem[] }) {
                     <div>
                         <h2 id="bp-titulo"><span className="linea-r"><span>Todo lo de hoy</span></span></h2>
                         <div className="bp-temas" id="bp-temas" role="group" aria-label="Tema" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            {TEMAS.filter((x) => conteo(x.id) > 0).map((x) => (
+                            {TEMAS.filter((x) => x.id === elegido || conteo(x.id) > 0).map((x) => (
                                 <button key={x.id} type="button" aria-pressed={elegido === x.id} style={{ "--c": x.tono } as CSSProperties} onClick={() => setElegido(x.id)}>
                                     {x.nombre}<small> {conteo(x.id)}</small>
                                 </button>
@@ -125,6 +126,7 @@ export function Indice({ inicial }: { inicial: PulseNewsItem[] }) {
                                 <button type="button" aria-pressed={orden === "reciente"} onClick={() => setOrden("reciente")}>Lo último</button>
                                 <button type="button" aria-pressed={orden === "relevancia"} onClick={() => setOrden("relevancia")}>Relevancia</button>
                             </div>
+                            <div className="bp-orden"><button type="button" aria-pressed={soloEspanol} onClick={() => setSoloEspanol((v) => !v)}>Artículos en español</button></div>
                         </div>
                     </div>
                     <div id="ancla-texto" aria-hidden="true" />
@@ -152,6 +154,7 @@ export function Indice({ inicial }: { inicial: PulseNewsItem[] }) {
                 {filtradas.length > cuantos ? (
                     <div className="bp-pie"><button type="button" className="boton linea" onClick={() => setCuantos((c) => c + POR_TANDA)}>Ver más titulares</button></div>
                 ) : null}
+                {deDonde}
             </Vista>
 
             {/* closedby="any": se cierra con Escape o tocando fuera (React todavía no tipa el atributo). */}
@@ -170,12 +173,14 @@ export function Indice({ inicial }: { inicial: PulseNewsItem[] }) {
                             <img className="bp-ficha-foto" src={nota.imageUrl ? fotoLiviana(nota.imageUrl) : undefined} alt={nota.imageAlt || ""} loading="lazy" decoding="async" referrerPolicy="no-referrer"
                                 onError={(e) => { e.currentTarget.hidden = true; }} />
                         ) : null}
-                        {/* El resumen viene del medio, en su idioma: el lector de pantalla lo pronuncia en inglés si lo es. */}
-                        <h2 id="bp-ficha-titulo" lang={enIngles(nota.title) ? "en" : undefined}>{nota.title}</h2>
-                        {nota.excerpt ? <p className="bp-ficha-resumen" lang={enIngles(nota.excerpt) ? "en" : undefined}>{nota.excerpt}</p> : null}
+                        {/* Traducido o en su idioma: el lector de pantalla lo pronuncia como corresponde. */}
+                        <h2 id="bp-ficha-titulo" lang={titular(nota).lang}>{titular(nota).texto}</h2>
+                        {nota.tituloEs && nota.tituloEs !== nota.title ? <p className="bp-ficha-original">Titular original: <span lang="en">{nota.title}</span></p> : null}
+                        {resumen(nota) ? <p className="bp-ficha-resumen" lang={resumen(nota)?.lang}>{resumen(nota)?.texto}</p> : null}
                         <footer>
-                            {/* Casi todas las fuentes publican en inglés: se avisa antes de salir hacia el artículo. */}
-                            <p>Resumen tomado del propio medio{enIngles(nota.title) ? ", en inglés" : ""}. El artículo completo se lee en su sitio.</p>
+                            {/* Se avisa antes de salir hacia un artículo en inglés, y qué parte tradujo una máquina. */}
+                            <p>{nota.tituloEs && nota.tituloEs !== nota.title ? "Traducción automática de lo que publicó el medio. El artículo completo está en inglés, en su sitio."
+                                : `Resumen tomado del propio medio${enIngles(nota) ? ", en inglés" : ""}. El artículo completo se lee en su sitio.`}</p>
                             <a className="boton lleno" href={nota.url} target="_blank" rel="noopener noreferrer nofollow">
                                 Leer en {dominio(nota)}
                                 <svg className="flecha" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>

@@ -1,4 +1,4 @@
-export type PulseCategory = "ai" | "security" | "dev" | "startup" | "market";
+export type PulseCategory = "ai" | "security" | "dev" | "chile" | "startup" | "market";
 
 export interface PulseNewsItem {
   id: string;
@@ -6,6 +6,11 @@ export interface PulseNewsItem {
   url: string;
   source: string;
   category: PulseCategory;
+  /** Idioma en que publica la fuente. */
+  idioma?: "es" | "en";
+  /** Traducción automática del titular y del resumen, si la nota está en inglés y ya se tradujo. */
+  tituloEs?: string;
+  resumenEs?: string;
   publishedAt: string;
   timestampLabel: string;
   excerpt?: string;

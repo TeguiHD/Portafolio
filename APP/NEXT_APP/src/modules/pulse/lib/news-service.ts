@@ -1,250 +1,33 @@
 import type { PulseNewsItem } from "@/modules/pulse/types";
-import { crearCache, pedirJson, pedirTexto } from "@/modules/pulse/lib/red";
+import { getCached, setCached } from "@/lib/redis";
+import { conTraduccion, traducirPendientes } from "@/modules/pulse/lib/traduccion";
+import { crearCache, pedirTexto } from "@/modules/pulse/lib/red";
 import { fetchArticlePreview } from "@/modules/pulse/lib/article-preview";
+import { FUENTES, puntos, temaDe, type Fuente } from "@/modules/pulse/lib/fuentes";
 import {
   buildTimestampLabel,
   buildPulsePlaceholderImage,
-  classifyNewsCategory,
   parseFeedItems,
   sortNewsItems,
   stripHtml,
   uniqueById,
 } from "@/modules/pulse/lib/server-utils";
 
-const THE_HACKER_NEWS_RSS = "https://feeds.feedburner.com/TheHackersNews";
 const CISA_KEV_API = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json";
-const CISA_ADVISORIES_RSS = "https://www.cisa.gov/cybersecurity-advisories/all.xml";
-const NIST_CYBERSECURITY_RSS = "https://www.nist.gov/news-events/cybersecurity/rss.xml";
-const OWASP_RSS = "https://owasp.org/feed.xml";
-const MITRE_CVE_RSS = "https://www.cve.org/NewsAndEvents/News?feed=rss";
-const GITHUB_BLOG_RSS = "https://github.blog/feed/";
-const STACK_OVERFLOW_BLOG_RSS = "https://stackoverflow.blog/feed/";
-const CLOUDFLARE_BLOG_RSS = "https://blog.cloudflare.com/rss/";
-const YCOMBINATOR_BLOG_RSS = "https://www.ycombinator.com/blog/rss/";
-const YCOMBINATOR_HN_RSS = "https://news.ycombinator.com/rss";
 
-const OPENAI_NEWS_RSS = "https://openai.com/news/rss.xml";
-const CLAUDE_SIGNAL_RSS = "https://news.google.com/rss/search?q=site:anthropic.com%20Claude%20when:30d&hl=en-US&gl=US&ceid=US:en";
-const GOOGLE_AI_RSS = "https://blog.google/technology/ai/rss/";
-const QWEN_RELEASES_ATOM = "https://github.com/QwenLM/qwen-code/releases.atom";
-const KIMI_RELEASES_ATOM = "https://github.com/MoonshotAI/kimi-cli/releases.atom";
-const GLM_COMMITS_ATOM = "https://github.com/zai-org/GLM-4.5/commits/main.atom";
-const BYTEDANCE_SEED_RELEASES_ATOM = "https://github.com/ByteDance-Seed/VeOmni/releases.atom";
-const GAMMA_COMMITS_ATOM = "https://github.com/gamma-app/gamma-docs/commits/main.atom";
-const SORA_SIGNAL_RSS = "https://news.google.com/rss/search?q=OpenAI%20Sora%20video%20model%20when:30d&hl=en-US&gl=US&ceid=US:en";
-
-/** Suficientes para tres páginas de doce sin repetir fuente en exceso. */
-const MAX_NEWS_ITEMS = 36;
+/** Cuatro páginas de doce. */
+const MAX_NEWS_ITEMS = 48;
 const MAX_ITEMS_PER_SOURCE = 4;
 const MAX_EXCERPT_CHARS = 220;
 const UNKNOWN_PUBLISHED_AT = "2000-01-01T00:00:00.000Z";
+/** Lo más nuevo va primero en todos los canales: basta el comienzo (CISA pesa 3 MB y antes se descartaba entero). */
+const BYTES_POR_CANAL = 600_000;
+/** La ronda espera a cada fuente hasta ESPERA_MS; las lentas (INCIBE tarda hasta 20 s) siguen y entran en la próxima. */
+const EN_PARALELO = 14, ESPERA_MS = 6_000, PLAZO_MS = 25_000, VALE_MS = 86_400_000;
+/** Una nota más vieja que esto ya no es noticia. En Chile se publica menos seguido. */
+const DIAS_VIGENTE = 45, DIAS_VIGENTE_CHILE = 90;
 
-const CATEGORY_TARGETS: Partial<Record<PulseNewsItem["category"], number>> = {
-  ai: 12,
-  security: 12,
-  dev: 8,
-  startup: 4,
-};
-
-interface FeedSourceOptions {
-  maxItems?: number;
-  providerLabel?: string;
-  forceCategory?: PulseNewsItem["category"];
-  keywords?: string[];
-  requiredKeywords?: string[];
-  scoreBoost?: number;
-}
-
-interface FeedSourceDescriptor extends FeedSourceOptions {
-  url: string;
-  source: string;
-  fallbackCategory: PulseNewsItem["category"];
-}
-
-const AI_FEED_SOURCES: FeedSourceDescriptor[] = [
-  {
-    url: OPENAI_NEWS_RSS,
-    source: "OpenAI",
-    fallbackCategory: "ai",
-    maxItems: 3,
-    providerLabel: "OpenAI News",
-    scoreBoost: 4,
-    keywords: ["openai", "chatgpt", "gpt", "sora"],
-  },
-  {
-    url: CLAUDE_SIGNAL_RSS,
-    source: "Claude",
-    fallbackCategory: "ai",
-    maxItems: 2,
-    providerLabel: "Anthropic",
-    requiredKeywords: ["claude", "anthropic"],
-    scoreBoost: 3,
-    keywords: ["claude", "anthropic", "model card", "safety"],
-  },
-  {
-    url: GOOGLE_AI_RSS,
-    source: "Gemini",
-    fallbackCategory: "ai",
-    maxItems: 3,
-    providerLabel: "Google AI",
-    scoreBoost: 3,
-    keywords: ["gemini", "google ai", "veo", "imagen"],
-  },
-  {
-    url: QWEN_RELEASES_ATOM,
-    source: "Qwen",
-    fallbackCategory: "ai",
-    maxItems: 2,
-    providerLabel: "Qwen Releases",
-    scoreBoost: 3,
-    keywords: ["qwen", "qwen3", "qwen-code"],
-  },
-  {
-    url: KIMI_RELEASES_ATOM,
-    source: "Kimi",
-    fallbackCategory: "ai",
-    maxItems: 2,
-    providerLabel: "Kimi Releases",
-    scoreBoost: 3,
-    keywords: ["kimi", "moonshot"],
-  },
-  {
-    url: GLM_COMMITS_ATOM,
-    source: "GLM",
-    fallbackCategory: "ai",
-    maxItems: 2,
-    providerLabel: "GLM Activity",
-    scoreBoost: 2,
-    keywords: ["glm", "chatglm", "zhipu"],
-  },
-  {
-    url: BYTEDANCE_SEED_RELEASES_ATOM,
-    source: "SeedDream",
-    fallbackCategory: "ai",
-    maxItems: 2,
-    providerLabel: "ByteDance Seed",
-    scoreBoost: 2,
-    keywords: ["seed", "seedream", "seeddream", "veomni"],
-  },
-  {
-    url: GAMMA_COMMITS_ATOM,
-    source: "Gamma",
-    fallbackCategory: "ai",
-    maxItems: 2,
-    providerLabel: "Gamma",
-    scoreBoost: 1,
-    keywords: ["gamma", "ai", "generation"],
-  },
-  {
-    url: SORA_SIGNAL_RSS,
-    source: "Sora",
-    fallbackCategory: "ai",
-    maxItems: 1,
-    providerLabel: "Sora Watch",
-    requiredKeywords: ["sora"],
-    scoreBoost: 2,
-    keywords: ["sora", "openai", "video model"],
-  },
-];
-
-const SECURITY_FEED_SOURCES: FeedSourceDescriptor[] = [
-  {
-    url: THE_HACKER_NEWS_RSS,
-    source: "The Hacker News",
-    fallbackCategory: "security",
-    maxItems: 4,
-    providerLabel: "The Hacker News",
-    scoreBoost: 4,
-    keywords: ["cve", "exploit", "ransomware", "breach", "zero-day"],
-  },
-  {
-    url: CISA_ADVISORIES_RSS,
-    source: "CISA",
-    fallbackCategory: "security",
-    maxItems: 3,
-    providerLabel: "CISA Advisories",
-    scoreBoost: 4,
-    keywords: ["cisa", "advisory", "cve", "vulnerability"],
-  },
-  {
-    url: NIST_CYBERSECURITY_RSS,
-    source: "NIST",
-    fallbackCategory: "security",
-    maxItems: 3,
-    providerLabel: "NIST Cybersecurity",
-    scoreBoost: 3,
-    keywords: ["nist", "framework", "security", "crypto"],
-  },
-  {
-    url: OWASP_RSS,
-    source: "OWASP",
-    fallbackCategory: "security",
-    maxItems: 3,
-    providerLabel: "OWASP",
-    scoreBoost: 3,
-    keywords: ["owasp", "appsec", "top 10", "vulnerability"],
-  },
-  {
-    url: MITRE_CVE_RSS,
-    source: "MITRE",
-    fallbackCategory: "security",
-    maxItems: 3,
-    providerLabel: "MITRE / CVE",
-    scoreBoost: 3,
-    keywords: ["mitre", "cve", "attack", "adversary"],
-  },
-];
-
-const DEV_FEED_SOURCES: FeedSourceDescriptor[] = [
-  {
-    url: GITHUB_BLOG_RSS,
-    source: "GitHub Blog",
-    fallbackCategory: "dev",
-    maxItems: 4,
-    providerLabel: "GitHub Blog",
-    scoreBoost: 4,
-    keywords: ["github", "copilot", "actions", "release"],
-  },
-  {
-    url: STACK_OVERFLOW_BLOG_RSS,
-    source: "Stack Overflow",
-    fallbackCategory: "dev",
-    maxItems: 3,
-    providerLabel: "Stack Overflow Blog",
-    scoreBoost: 2,
-    keywords: ["developer", "engineering", "api", "product"],
-  },
-  {
-    url: CLOUDFLARE_BLOG_RSS,
-    source: "Cloudflare",
-    fallbackCategory: "dev",
-    maxItems: 3,
-    providerLabel: "Cloudflare Blog",
-    scoreBoost: 2,
-    keywords: ["workers", "developer", "edge", "api"],
-  },
-];
-
-const STARTUP_FEED_SOURCES: FeedSourceDescriptor[] = [
-  {
-    url: YCOMBINATOR_BLOG_RSS,
-    source: "Y Combinator",
-    fallbackCategory: "startup",
-    maxItems: 4,
-    providerLabel: "YC Blog",
-    scoreBoost: 4,
-    keywords: ["startup", "founder", "fundraising", "y combinator"],
-  },
-  {
-    url: YCOMBINATOR_HN_RSS,
-    source: "Hacker News (YC)",
-    fallbackCategory: "startup",
-    maxItems: 3,
-    providerLabel: "Hacker News",
-    scoreBoost: 2,
-    keywords: ["startup", "launch", "hiring", "yc", "ycombinator"],
-  },
-];
+const CATEGORY_TARGETS: Partial<Record<PulseNewsItem["category"], number>> = { ai: 12, security: 13, dev: 11, chile: 7, startup: 5 };
 
 function normalizeIsoDate(candidate?: string | null) {
   if (!candidate) return null;
@@ -358,39 +141,6 @@ function uniqueByUrl(items: PulseNewsItem[]) {
   return unique;
 }
 
-function countKeywordHits(haystack: string, keywords?: string[]) {
-  if (!keywords?.length) {
-    return 0;
-  }
-
-  return keywords.reduce((score, keyword) => {
-    if (!keyword) {
-      return score;
-    }
-
-    return haystack.includes(keyword.toLowerCase()) ? score + 1 : score;
-  }, 0);
-}
-
-function hasRequiredKeywords(haystack: string, requiredKeywords?: string[]) {
-  if (!requiredKeywords?.length) {
-    return true;
-  }
-
-  return requiredKeywords.some((keyword) => keyword && haystack.includes(keyword.toLowerCase()));
-}
-
-function calculateNewsScore(input: {
-  title: string;
-  excerpt?: string;
-  scoreBoost?: number;
-  keywords?: string[];
-}) {
-  const text = `${input.title} ${input.excerpt ?? ""}`.toLowerCase();
-  const keywordHits = countKeywordHits(text, input.keywords);
-  return Math.min(10, (input.scoreBoost ?? 0) + keywordHits);
-}
-
 function enforceBalancedSelection(items: PulseNewsItem[], maxItems: number, maxPerSource: number) {
   const selected: PulseNewsItem[] = [];
   const selectedIds = new Set<string>();
@@ -456,47 +206,46 @@ function enforceBalancedSelection(items: PulseNewsItem[], maxItems: number, maxP
   return selected;
 }
 
-/** Los feeds son públicos y lentos a ratos: con plazo, uno caído no retrasa al resto. */
-function fetchJson<T>(url: string) {
-  return pedirJson<T>(url, { plazo: 6000 });
-}
-
 function fetchText(url: string) {
   return pedirTexto(url, {
-    plazo: 6000,
+    plazo: PLAZO_MS,
+    maxBytes: BYTES_POR_CANAL,
+    truncar: true,
     cabeceras: { Accept: "application/rss+xml, application/xml, text/xml, text/html" },
   });
 }
 
-async function fetchCisaKevItems() {
-  const payload = await fetchJson<{
-    vulnerabilities?: Array<{
-      cveID?: string;
-      vendorProject?: string;
-      product?: string;
-      vulnerabilityName?: string;
-      shortDescription?: string;
-      dateAdded?: string;
-      dueDate?: string;
-      knownRansomwareCampaignUse?: string;
-    }>;
-  }>(CISA_KEV_API);
+interface EntradaKev { cveID?: string; vendorProject?: string; product?: string; vulnerabilityName?: string; shortDescription?: string; dateAdded?: string; dueDate?: string; knownRansomwareCampaignUse?: string }
 
-  return (payload.vulnerabilities ?? []).slice(0, 6).map((entry, index) => {
+async function fetchCisaKevItems() {
+  // El catálogo pasó de los 2 MB en diciembre de 2026 y se descartaba entero. Las fallas nuevas van al comienzo: bastan
+  // los primeros objetos (planos, sin llaves adentro), leídos de a uno.
+  const texto = await pedirTexto(CISA_KEV_API, { plazo: 8000, maxBytes: 40_000, truncar: true });
+  const entradas = (texto.slice(texto.indexOf("[")).match(/\{[^{}]*\}/g) ?? []).slice(0, 6).flatMap((t) => { try { return [JSON.parse(t) as EntradaKev]; } catch { return []; } });
+  if (!entradas.length) throw new Error("respondió sin fallas");
+
+  return entradas.map((entry, index) => {
     const cveId = entry.cveID || `KEV-${index + 1}`;
     const publication = resolvePublishedAt(entry.dateAdded, `https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=${encodeURIComponent(cveId)}`);
-    const vendorLabel = [entry.vendorProject, entry.product].filter(Boolean).join(" ").trim();
+    const { vendorProject: marca = "", product: producto = "" } = entry;
+    const vendorLabel = (producto.toLowerCase().startsWith(marca.toLowerCase()) ? producto : `${marca} ${producto}`).trim();
+    const plazo = entry.dueDate && normalizeIsoDate(`${entry.dueDate}T12:00:00Z`);
+    // Se arma en castellano con los datos del catálogo: no hay nada que traducir.
+    const titulo = `${cveId}${vendorLabel ? `: falla en uso en ${vendorLabel}` : ""}`;
     const ransomware = (entry.knownRansomwareCampaignUse || "").toLowerCase() === "known";
 
     return {
       id: `cisa-kev-${cveId}`,
-      title: `${cveId}${vendorLabel ? ` · ${vendorLabel}` : ""}`,
+      title: titulo,
+      tituloEs: titulo,
+      resumenEs: `CISA confirmó que esta falla ya se usa en ataques${ransomware ? ", entre ellos de ransomware" : ""}.${plazo ? ` Los organismos de Estados Unidos deben corregirla antes del ${new Date(plazo).toLocaleDateString("es-CL", { day: "numeric", month: "long", timeZone: "UTC" })}.` : ""}`,
       url: `https://www.cisa.gov/known-exploited-vulnerabilities-catalog?search_api_fulltext=${encodeURIComponent(cveId)}`,
       source: "CISA KEV",
       category: "security",
+      idioma: "en",
       publishedAt: publication.publishedAt,
       timestampLabel: publication.isReliable ? buildTimestampLabel(publication.publishedAt) : "Fecha no disponible",
-      excerpt: truncateExcerpt(entry.shortDescription || entry.vulnerabilityName || "Vulnerabilidad conocida y explotada en catálogo CISA."),
+      excerpt: truncateExcerpt(entry.shortDescription || entry.vulnerabilityName),
       imageUrl: buildPulsePlaceholderImage("CISA", "security", cveId),
       imageAlt: cveId,
       sourceDomain: "cisa.gov",
@@ -506,77 +255,81 @@ async function fetchCisaKevItems() {
   });
 }
 
-async function fetchFeedSource(
-  url: string,
-  source: string,
-  fallbackCategory: PulseNewsItem["category"],
-  options?: FeedSourceOptions
-) {
-  const xml = await fetchText(url);
-  const feedItems = parseFeedItems(xml).filter((item) => item.title && item.url);
+/** Quita lo que algunos canales pegan al titular: « - Anthropic» (Google Noticias) y «, (Mon, Dec 21st)» (SANS). */
+const limpiarTitular = (t: string, fuente: string) => t.replace(/,?\s*\((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun), [A-Z][a-z]{2} \d+(?:st|nd|rd|th)\)$/, "").replace(new RegExp(`\\s+[-|–]\\s+${fuente}$`), "");
+
+async function fetchFeedSource(fuente: Fuente) {
+  const xml = await fetchText(fuente.canal);
+  const feedItems = parseFeedItems(xml).filter((item) => item.title && item.url).map((item) => ({ ...item, title: limpiarTitular(item.title, fuente.nombre) }));
   const selected: PulseNewsItem[] = [];
+  const limite = Date.now() - (fuente.tema === "chile" ? DIAS_VIGENTE_CHILE : DIAS_VIGENTE) * 86_400_000;
 
-  for (const [index, item] of feedItems.entries()) {
-    if (selected.length >= (options?.maxItems ?? 4)) {
-      break;
-    }
-
-    const rulesText = `${item.title} ${item.excerpt ?? ""}`.toLowerCase();
-    if (!hasRequiredKeywords(rulesText, options?.requiredKeywords)) {
-      continue;
-    }
-
+  for (const item of feedItems) {
+    if (selected.length >= (fuente.tope ?? 2)) break;
+    if (fuente.solo && !fuente.solo.test(item.title)) continue;
     const publication = resolvePublishedAt(item.publishedAt, item.url);
-    const category = options?.forceCategory ?? classifyNewsCategory(rulesText, fallbackCategory);
-    const score = calculateNewsScore({
-      title: item.title,
-      excerpt: item.excerpt,
-      scoreBoost: options?.scoreBoost,
-      keywords: options?.keywords,
-    });
+    const cuando = Date.parse(publication.publishedAt);
+    // Ni notas viejas ni las que algunos medios dejan programadas para el futuro.
+    if (publication.isReliable && (cuando < limite || cuando > Date.now() + 3_600_000)) continue;
+    const category = fuente.mixta ? temaDe(item.title, fuente.tema) : fuente.tema;
 
     selected.push({
-      id: `${source.toLowerCase().replace(/\s+/g, "-")}-${index}-${item.url}`,
+      id: `${fuente.nombre.toLowerCase().replace(/\s+/g, "-")}-${item.url}`,
       title: item.title,
       url: item.url,
-      source,
+      source: fuente.nombre,
       category,
+      idioma: fuente.idioma,
       publishedAt: publication.publishedAt,
       timestampLabel: publication.isReliable ? buildTimestampLabel(publication.publishedAt) : "Fecha no disponible",
       excerpt: truncateExcerpt(item.excerpt),
-      imageUrl: item.imageUrl || buildPulsePlaceholderImage(source, category, item.title),
+      imageUrl: item.imageUrl || buildPulsePlaceholderImage(fuente.nombre, category, item.title),
       imageAlt: item.title,
-      sourceDomain: getHostname(item.url),
-      score,
-      metadata: options?.providerLabel ? `Origen ${options.providerLabel}` : undefined,
+      sourceDomain: getHostname(fuente.sitio),
+      score: puntos(fuente, item.title),
+      metadata: `Origen ${fuente.nombre}`,
     } satisfies PulseNewsItem);
   }
 
+  // Un canal que responde pero no trae nada está tan caído como uno que no responde.
+  if (!feedItems.length) throw new Error("respondió sin notas");
   return selected;
 }
 
-async function fetchFeedCollection(sources: FeedSourceDescriptor[]) {
-  const settled = await Promise.allSettled(
-    sources.map((source) =>
-      fetchFeedSource(source.url, source.source, source.fallbackCategory, {
-        maxItems: source.maxItems,
-        providerLabel: source.providerLabel,
-        forceCategory: source.forceCategory,
-        keywords: source.keywords,
-        requiredKeywords: source.requiredKeywords,
-        scoreBoost: source.scoreBoost,
-      })
-    )
-  );
+/** `desde`: cuándo empezó a responder así (bien o mal). */
+export interface SaludFuente { nombre: string; bien: boolean; motivo?: string; desde: Date }
+// En globalThis: el blog, la API y el panel son paquetes distintos y cada uno tendría su propia copia del módulo.
+const salud = ((globalThis as { __saludFuentes?: Map<string, SaludFuente> }).__saludFuentes ??= new Map<string, SaludFuente>());
+/** Cómo responde cada fuente. Vacío si todavía no se han leído desde que partió el sitio. */
+export const saludFuentes = () => [...salud.values()];
+function anotar(nombre: string, error?: unknown) {
+  const bien = error === undefined, antes = salud.get(nombre);
+  salud.set(nombre, { nombre, bien, desde: antes?.bien === bien ? antes.desde : new Date(), ...(bien ? {} : { motivo: (error instanceof Error ? error.message : "no respondió").slice(0, 120) }) });
+}
 
-  const items: PulseNewsItem[] = [];
+/** Lo último que entregó cada fuente: si hoy falla o demora, se usa lo de antes (hasta un día) en vez de perderla. */
+const ultimas = new Map<string, { items: PulseNewsItem[]; momento: number }>();
+const enCamino = new Set<string>();
 
-  for (const result of settled) {
-    if (result.status === "fulfilled") {
-      items.push(...result.value);
-    }
+async function leerFuente(f: Fuente): Promise<PulseNewsItem[]> {
+  if (!enCamino.has(f.nombre)) {
+    enCamino.add(f.nombre);
+    const lectura = fetchFeedSource(f)
+      .then((items) => { ultimas.set(f.nombre, { items, momento: Date.now() }); anotar(f.nombre); }, (e) => { anotar(f.nombre, e); })
+      .finally(() => enCamino.delete(f.nombre));
+    let reloj: NodeJS.Timeout | undefined;
+    await Promise.race([lectura, new Promise((r) => { reloj = setTimeout(r, ESPERA_MS); })]);
+    clearTimeout(reloj);
   }
+  const u = ultimas.get(f.nombre);
+  return u && Date.now() - u.momento < VALE_MS ? u.items : [];
+}
 
+async function fetchFeedCollection(fuentes: Fuente[]) {
+  const pendientes = [...fuentes], items: PulseNewsItem[] = [];
+  await Promise.all(Array.from({ length: EN_PARALELO }, async () => {
+    for (let f = pendientes.shift(); f; f = pendientes.shift()) items.push(...await leerFuente(f));
+  }));
   return items;
 }
 
@@ -629,11 +382,8 @@ async function enrichNewsItems(items: PulseNewsItem[]) {
 
 export async function getPulseNews() {
   const settled = await Promise.allSettled([
-    fetchFeedCollection(AI_FEED_SOURCES),
-    fetchFeedCollection(SECURITY_FEED_SOURCES),
-    fetchFeedCollection(DEV_FEED_SOURCES),
-    fetchFeedCollection(STARTUP_FEED_SOURCES),
-    fetchCisaKevItems(),
+    fetchFeedCollection(FUENTES),
+    fetchCisaKevItems().then((x) => { anotar("CISA KEV"); return x; }, (e) => { anotar("CISA KEV", e); throw e; }),
   ]);
 
   const items: PulseNewsItem[] = [];
@@ -644,7 +394,7 @@ export async function getPulseNews() {
     }
   }
 
-  const normalized = uniqueByUrl(sortNewsItems(uniqueById(items))).slice(0, 72);
+  const normalized = uniqueByUrl(sortNewsItems(uniqueById(items))).slice(0, 90);
   const enriched = await enrichNewsItems(normalized);
   const ranked = uniqueByUrl(sortNewsItems(uniqueById(enriched)));
 
@@ -652,6 +402,8 @@ export async function getPulseNews() {
 }
 
 const cacheNoticias = crearCache<PulseNewsItem[]>("news", 20 * 60_000, 24 * 60 * 60_000);
+
+const RESPALDO = "pulse:news:v2";
 
 /** Por debajo de esto, la tanda está claramente coja: media docena de fuentes caídas. */
 const MINIMO_RAZONABLE = 8;
@@ -667,6 +419,11 @@ const MINIMO_RAZONABLE = 8;
  * antes rellena, con el mismo reparto por fuente y por tema que el resto del blog.
  */
 export async function getPulseNewsCached(forzar = false) {
+  // Recién encendido: se sirve la última tanda guardada y las fuentes se piden por detrás (antes, la primera visita esperaba).
+  if (!cacheNoticias.verGuardado() && !forzar) {
+    const previa = await getCached<PulseNewsItem[]>(RESPALDO).catch(() => null);
+    if (previa?.length) cacheNoticias.sembrar(previa);
+  }
   const leido = await cacheNoticias.leer(async () => {
     const frescas = await getPulseNews();
     const previas = cacheNoticias.verGuardado()?.valor ?? [];
@@ -677,7 +434,12 @@ export async function getPulseNewsCached(forzar = false) {
     }
     return frescas;
   }, forzar);
-  return { ...leido, valor: conEtiquetaAlDia(leido.valor) };
+  if (!leido.cacheado) {
+    // Lo recién traído queda guardado para que un reinicio no parta de cero, y se traduce por detrás.
+    void setCached(RESPALDO, leido.valor, 86_400).catch(() => undefined);
+    void traducirPendientes(leido.valor).catch(() => undefined);
+  }
+  return { ...leido, valor: await conTraduccion(conEtiquetaAlDia(leido.valor)) };
 }
 
 /**

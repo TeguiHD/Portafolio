@@ -12,6 +12,8 @@ export interface EstadoServidor {
     respaldo: { fecha: Date; bytes: number } | null;
     /** Servicios de afuera: true si están configurados. */
     servicios: { correo: boolean; ia: boolean; push: boolean };
+    /** Las fuentes del blog: cuántas se leen y cuáles no responden (`desde`: cuándo empezó). */
+    fuentes: { total: number; caidas: { nombre: string; motivo?: string; desde: Date }[] };
 }
 export interface Aviso { id: string; grave: boolean; titulo: string; detalle: string }
 
@@ -50,5 +52,8 @@ export function avisosDe(e: EstadoServidor, ahora = new Date()): Aviso[] {
     if (e.carga.minuto > e.carga.nucleos * 1.5) pon("carga", false, "El procesador está sobrecargado", "Hay más trabajo en espera del que alcanza a hacer.");
     if (!e.servicios.correo) pon("correo", false, "Los avisos por correo no están configurados", "Los mensajes del formulario solo se ven aquí, en Mensajes.");
     if (!e.servicios.ia) pon("ia", false, "La IA del panel no está configurada", "Quedan sin funcionar la lectura crítica de ofertas, el asistente del CV y la lectura de boletas.");
+    // Una ronda mala no es noticia: se avisa cuando lleva tres horas sin entregar.
+    const mudas = e.fuentes.caidas.filter((f) => ahora.getTime() - f.desde.getTime() > 3 * HORA);
+    if (mudas.length) pon("fuentes", false, mudas.length === 1 ? `Una fuente del blog no responde: ${mudas[0]!.nombre}` : `${mudas.length} fuentes del blog no responden`, `${mudas.map((f) => `${f.nombre} (${f.motivo ?? "sin respuesta"}, hace ${duracion(ahora.getTime() - f.desde.getTime())})`).join("; ")}. Puede que hayan cambiado la dirección de su canal.`);
     return a.sort((x, y) => Number(y.grave) - Number(x.grave));
 }

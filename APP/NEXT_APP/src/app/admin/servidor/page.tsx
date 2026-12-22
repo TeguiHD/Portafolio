@@ -26,6 +26,7 @@ export default async function Servidor() {
         ["Avisos por correo", e.servicios.correo ? "configurados" : "sin configurar"],
         ["Notificaciones del navegador", e.servicios.push ? "configuradas" : "sin configurar"],
         ["IA del panel", e.servicios.ia ? "configurada" : "sin configurar"],
+        ["Fuentes del blog", e.fuentes.total ? `${e.fuentes.total - e.fuentes.caidas.length} de ${e.fuentes.total} responden` : "todavía sin leer", e.fuentes.caidas.map((f) => f.nombre).join(", ") || undefined],
     ];
     return (
         <div className="space-y-10">

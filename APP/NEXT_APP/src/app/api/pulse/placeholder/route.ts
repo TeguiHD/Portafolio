@@ -40,6 +40,7 @@ const TONOS: Record<string, string> = {
   ai: "#a78bfa",
   security: "#ef4444",
   dev: "#5eead4",
+  chile: "#f97316",
   startup: "#f59e0b",
   market: "#60a5fa",
 };

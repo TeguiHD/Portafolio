@@ -5,6 +5,7 @@ import { ArrowDownRight, ArrowUpRight, ChevronRight } from "lucide-react";
 import { IconoTiempo } from "@/modules/pulse/blog/IconoTiempo";
 import type { PulseContextData, PulseFinanceItem, PulseNewsItem } from "@/modules/pulse/types";
 import { leerMercado, leerNoticias, precio } from "./datos";
+import { titular } from "@/modules/pulse/lib/titular";
 
 const SALUDO = (h: number) => (h < 6 ? "Buenas noches" : h < 12 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches");
 const HORA = new Intl.DateTimeFormat("es-CL", { timeZone: "America/Santiago", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -82,7 +83,7 @@ export function Widgets({ clima, alPedirClima, alNoticias }: { clima: PulseConte
                     <div className="wi-caido"><p className="wi-vacio">Las fuentes no respondieron ahora.</p><button type="button" className="es-boton-chico" onClick={() => void cargarNoticias()}>Reintentar</button></div>
                 ) : !noticias ? <p className="wi-vacio" aria-busy="true">Cargando…</p> : (
                     <ul className="wi-titulares">
-                        {noticias.slice(0, 4).map((n) => <li key={n.id}><a href={n.url} target="_blank" rel="noopener noreferrer"><small>{n.source}</small>{n.title}</a></li>)}
+                        {noticias.slice(0, 4).map((n) => <li key={n.id}><a href={n.url} target="_blank" rel="noopener noreferrer"><small>{n.source}</small><span lang={titular(n).lang}>{titular(n).texto}</span></a></li>)}
                     </ul>
                 )}
                 <button type="button" className="es-boton-chico" onClick={() => { ref.current?.hidePopover(); alNoticias(); }}>Más en Noticias<ChevronRight size={14} aria-hidden="true" /></button>
