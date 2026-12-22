@@ -51,12 +51,6 @@ services:
       - WEB_PUSH_CONTACT_EMAIL=${WEB_PUSH_CONTACT_EMAIL}
       - WEB_PUSH_VAPID_PUBLIC_KEY=${WEB_PUSH_VAPID_PUBLIC_KEY}
       - WEB_PUSH_VAPID_PRIVATE_KEY=${WEB_PUSH_VAPID_PRIVATE_KEY}
-      # VPS Control (set either VPS_SSH_PASS or VPS_SSH_KEY)
-      - VPS_HOST=${VPS_HOST}
-      - VPS_SSH_PORT=${VPS_SSH_PORT}
-      - VPS_USER=${VPS_USER}
-      - VPS_SSH_PASS=${VPS_SSH_PASS}
-      - VPS_SSH_KEY=${VPS_SSH_KEY}
       # AI Services (OpenRouter - Gemini 2.0, Mistral, etc.)
       - OPENROUTER_API_KEY=${OPENROUTER_API_KEY}
       # Finance Module - Uploads path

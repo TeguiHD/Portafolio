@@ -1,10 +1,4 @@
-import { verifySuperAdmin } from '@/lib/auth/dal'
-import SuperAdminClient from './client'
+import { redirect } from "next/navigation";
 
-export const dynamic = 'force-dynamic'
-
-export default async function SuperAdminPage() {
-    await verifySuperAdmin()
-
-    return <SuperAdminClient />
-}
+/** La dirección anterior de «Servidor». */
+export default function Antes() { redirect("/admin/servidor"); }

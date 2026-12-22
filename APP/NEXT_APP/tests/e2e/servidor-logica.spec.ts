@@ -1,0 +1,30 @@
+import { expect, test } from "@playwright/test";
+import { avisosDe, duracion, peso, porciento, type EstadoServidor } from "../../src/lib/estado-servidor";
+
+const AHORA = new Date("2026-12-21T12:00:00Z"), GB = 1024 ** 3;
+const SANO: EstadoServidor = {
+    memoria: { usada: GB, total: 2 * GB }, disco: { usado: 8 * GB, total: 20 * GB }, carga: { minuto: 0.3, nucleos: 2 },
+    sitio: { usada: 0.3 * GB, tope: 0.6 * GB, arribaDesde: AHORA, version: "abc", node: "24" }, maquinaDesde: AHORA,
+    base: { bytes: 5e7, conexiones: 4, ms: 1, tablas: [] }, redis: { bytes: 1e6, ms: 0.4 },
+    respaldo: { fecha: new Date("2026-12-21T07:30:00Z"), bytes: 6e5 }, servicios: { correo: true, ia: true, push: true },
+};
+const ids = (x: Partial<EstadoServidor>) => avisosDe({ ...SANO, ...x }, AHORA).map((a) => a.id);
+
+test("sin nada malo no inventa avisos", () => { expect(ids({})).toEqual([]); });
+test("avisa del respaldo que falta o se atrasó, no del de ayer", () => {
+    expect(ids({ respaldo: null })).toEqual(["respaldo"]);
+    expect(ids({ respaldo: { fecha: new Date("2026-12-20T07:30:00Z"), bytes: 1 } })).toEqual([]);
+    const [a] = avisosDe({ ...SANO, respaldo: { fecha: new Date("2026-12-18T07:30:00Z"), bytes: 1 } }, AHORA);
+    expect(a).toMatchObject({ grave: true, titulo: "El último respaldo es de hace 3 días" });
+});
+test("lo grave va primero", () => {
+    const a = avisosDe({ ...SANO, servicios: { correo: false, ia: false, push: true }, base: null, disco: { usado: 19 * GB, total: 20 * GB } }, AHORA);
+    expect(a.map((x) => x.grave)).toEqual([true, true, false, false]);
+    expect(a.find((x) => x.id === "disco")?.titulo).toBe("Al disco le queda 1 GB");
+});
+test("medidas que no se pudieron leer no rompen la página", () => { expect(ids({ memoria: null, disco: null, redis: null })).toEqual(["redis"]); });
+test("escribe tamaños y duraciones a la chilena", () => {
+    expect([peso(0), peso(1536), peso(6.8 * 1024 ** 2), peso(45 * 1024 ** 2)]).toEqual(["0 B", "1,5 KB", "6,8 MB", "45 MB"]);
+    expect([duracion(0), duracion(60_000), duracion(7_200_000), duracion(86_400_000 * 2.5)]).toEqual(["menos de un minuto", "1 minuto", "2 horas", "2 días"]);
+    expect([porciento(1, 0), porciento(3, 2)]).toEqual([0, 100]);
+});

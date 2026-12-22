@@ -731,7 +731,6 @@ function hashSessionCookie(cookie: string): string {
 /** Routes that must fail-closed when Redis is unavailable. */
 function isSecurePath(pathname: string): boolean {
     return pathname.startsWith('/api/admin') ||
-        pathname.startsWith('/api/superadmin') ||
         pathname.startsWith('/api/finance') ||
         pathname.startsWith('/api/auth')
 }

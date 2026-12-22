@@ -55,8 +55,14 @@ test("oportunidades: en celular no hay desplazamiento lateral", async ({ browser
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
 
-test("servidor: pestañas en español", async ({ browser }) => {
+test("servidor: mide la máquina desde adentro y la dirección anterior lleva ahí", async ({ browser }) => {
     const page = await abrir(browser);
     await page.goto("/admin/superadmin");
-    await expect(page.getByRole("tab", { name: "Resumen" }).or(page.getByRole("button", { name: "Resumen" }))).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/servidor$/);
+    await expect(page.getByRole("heading", { name: "Servidor", level: 1 })).toBeVisible();
+    const uso = page.getByRole("region", { name: "Uso ahora" });
+    for (const m of ["Memoria", "Disco", "Procesador"]) await expect(uso.getByRole("listitem").filter({ hasText: m }).first()).toContainText(/\d+ %/);
+    await expect(page.getByRole("region", { name: "Piezas" })).toContainText(/responde en [\d,]+ ms/);
+    // La copia local no tiene respaldos: lo dice en vez de callarlo.
+    await expect(page.getByRole("region", { name: "Qué revisar" })).toContainText("No hay registro de un respaldo");
 });

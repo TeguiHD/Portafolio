@@ -570,8 +570,8 @@ export const DEFAULT_PERMISSIONS: PermissionDefinition[] = [
     // ============= SUPERADMIN =============
     {
         code: "superadmin.view",
-        name: "Ver Superadmin",
-        description: "Acceder al panel de control del VPS y funciones críticas",
+        name: "Ver el servidor",
+        description: "Ver el estado de la máquina, la base de datos y los respaldos",
         category: "superadmin",
         defaultRoles: ["SUPERADMIN"],
     },

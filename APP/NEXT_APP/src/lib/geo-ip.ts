@@ -3,10 +3,10 @@
  *
  * Antes se usaba geoip-lite, que cargaba ~150 MB de datos en la memoria del servidor al primer inicio de sesión.
  * Ahora la ubicación de quien hace la petición viene de Cloudflare (cabeceras cf-ipcountry y, si la regla de
- * «ubicación del visitante» está activa, cf-ipcity). Para IPs que no son las de la petición actual (sesiones SSH,
+ * «ubicación del visitante» está activa, cf-ipcity). Para IPs que no son las de la petición actual (sesiones viejas,
  * IPs bloqueadas) ya no hay base local: se informan como desconocidas, salvo las privadas.
  *
- * @module lib/vps/geo-ip
+ * @module lib/geo-ip
  */
 
 import 'server-only'
