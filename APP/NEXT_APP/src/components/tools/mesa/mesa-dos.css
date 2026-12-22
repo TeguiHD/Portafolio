@@ -62,7 +62,7 @@
 
 /* Un aviso vacío (copiar, fuente caída) no ocupa lugar, pero sigue en la página para anunciarse cuando aparezca. */
 .md-lado > :is(.cl-estado, .cl-nota):empty { position: absolute; }
-.md-pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 18px; }
+.md-pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 18px; align-items: end; }
 
 .md-cifra { display: grid; gap: 2px; }
 .md-cifra p { margin: 0; }
@@ -214,8 +214,8 @@
 .md-texto.md-prosa { font-family: inherit; font-size: 16px; line-height: 1.5; }
 /* Adonde llega el foco tras una acción: que no quede bajo la barra fija, ni con marco (no es un control). */
 .md-llegada { scroll-margin-top: 96px; outline: none; }
-.md-pareja { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--mut); }
-.md-pareja select { flex: 1 1 120px; min-width: 0; }
+.md-no-tocan { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--mut); }
+.md-no-tocan select { flex: 1 1 120px; min-width: 0; }
 .md-enlaces { margin: 0; padding: 0; list-style: none; }
 .md-enlaces > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--linea); font-size: 15px; color: var(--txt); }
 .md-enlaces > li > span:first-child { flex: 1 1 120px; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }

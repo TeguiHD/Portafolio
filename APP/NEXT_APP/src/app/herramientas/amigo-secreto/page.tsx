@@ -125,7 +125,7 @@ export default function AmigoSecretoPage() {
             <details className="md-desplegable">
                 <summary>Personas que no se pueden tocar</summary>
                 <p className="cl-nota">Por ejemplo, una pareja que ya se hace regalo. Ninguna de las dos le regalará a la otra.</p>
-                <div className="md-pareja">
+                <div className="md-no-tocan">
                     <label className="sr-solo" htmlFor="amigo-excl-a">Primera persona</label>
                     <select id="amigo-excl-a" className="cl-entrada" value={primera} onChange={(e) => setPrimera(e.target.value)} {...invalido("exclusiones")}>
                         <option value="">Elige a alguien</option>

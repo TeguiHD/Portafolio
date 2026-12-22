@@ -22,8 +22,9 @@ select.cl-entrada { font-size: 16px; cursor: pointer; }
 .cl-filas { display: grid; margin: 0; }
 .cl-fila { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 44px; padding: 6px 0; border-bottom: 1px solid var(--linea); }
 .cl-fila > * { min-width: 0; }
-.cl-fila dt { color: var(--mut); font-size: 15px; }
-.cl-fila dt small { display: block; font-size: 12.5px; opacity: .85; }
+/* El monto queda a la derecha aunque el detalle ocupe varias líneas; solo baja si de verdad no cabe. */
+.cl-fila dt { flex: 1 1 52%; color: var(--mut); font-size: 15px; }
+.cl-fila dt small { display: block; font-size: 13.5px; }
 .cl-fila dd { display: flex; align-items: center; gap: 4px; margin: 0; color: var(--txt); font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; }
 .cl-fila.cl-total dt { color: var(--txt); font-weight: 600; }
 .cl-fila.cl-total dd { font-size: 24px; font-weight: 700; }
