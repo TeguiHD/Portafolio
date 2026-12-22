@@ -267,13 +267,14 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         ],
     },
     "esteganografia-imagen": {
-        para: "Esconder un mensaje de texto en los píxeles de un PNG y volver a leerlo, para aprender la técnica LSB o armar retos de seguridad.",
-        reviso: "El estándar Encoding de WHATWG, para guardar el mensaje en UTF-8, y la especificación de canvas sobre el alfa premultiplicado, que explica por qué los píxeles con transparencia no sirven para guardar datos.",
-        funciona: "Corre en tu navegador, en segundo plano: guarda una firma, el largo y el mensaje en el último bit del rojo, el verde y el azul de cada píxel opaco. Salta los transparentes, porque el lienzo borra ahí esos bits.",
-        comprueba: "Una prueba esconde un mensaje con ñ y un emoji en un PNG con transparencia, lo descarga y, al volver a cargarlo, lee el mismo texto. Otra confirma el aviso cuando el mensaje no cabe.",
+        para: "Esconder un mensaje en los píxeles de una imagen, con contraseña si hace falta, y leer el que trae otra. Sirve para aprender la técnica LSB o armar retos de seguridad.",
+        reviso: "El estándar Encoding de WHATWG, para guardar el mensaje en UTF-8, la especificación de canvas sobre el alfa premultiplicado, que explica por qué los píxeles con transparencia no sirven, y la guía de OWASP para sacar una clave de una contraseña.",
+        funciona: "Corre en tu navegador, en segundo plano: guarda una firma, el largo y el mensaje en el último bit de cada color de los píxeles opacos. Con contraseña, antes lo cifra con AES de 256 bits. Vuelve a leer el PNG terminado y, si el mensaje no está completo, no lo entrega.",
+        comprueba: "Una prueba esconde un mensaje con ñ y un emoji en un PNG con transparencia, lo descarga y lo lee, con contraseña y sin ella. Otras confirman que una contraseña distinta no lo abre, que tocar un carácter del cifrado se nota y que se avisa si no cabe.",
         fuentes: [
             { nombre: "HTML: alfa premultiplicado en el canvas (WHATWG)", url: "https://html.spec.whatwg.org/multipage/canvas.html#premultiplied-alpha-and-the-2d-rendering-context" },
             { nombre: "Encoding Standard (WHATWG)", url: "https://encoding.spec.whatwg.org/" },
+            { nombre: "OWASP: guardar contraseñas (PBKDF2)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2" },
         ],
     },
     "metadatos": {

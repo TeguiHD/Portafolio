@@ -3,13 +3,9 @@
  * cuando existe OffscreenCanvas; si no, procesa en el hilo principal con el
  * mismo núcleo puro.
  */
-import { decodeMessage, encodeMessage } from "./stego-lsb";
+import { procesarStego, type StegoRequest, type StegoResponse } from "./stego-proceso";
 
-export type StegoRequest = { op: "encode"; blob: Blob; message: string } | { op: "decode"; blob: Blob };
-export type StegoResponse =
-    | { ok: true; op: "encode"; blob: Blob }
-    | { ok: true; op: "decode"; message: string; messageBytes: number }
-    | { ok: false; error: string };
+export type { StegoRequest, StegoResponse } from "./stego-proceso";
 
 let worker: Worker | null = null;
 let seq = 0;
@@ -56,17 +52,10 @@ async function onMainThread(req: StegoRequest): Promise<StegoResponse> {
     c2d.drawImage(bitmap, 0, 0);
     bitmap.close();
     const { data } = c2d.getImageData(0, 0, canvas.width, canvas.height);
-    const image = { data, width: canvas.width, height: canvas.height };
-
-    if (req.op === "decode") {
-        const result = decodeMessage(image);
-        return "error" in result ? { ok: false, error: result.error } : { ok: true, op: "decode", ...result };
-    }
-    const encoded = encodeMessage(image, req.message);
-    if (!(encoded instanceof Uint8ClampedArray)) return { ok: false, error: encoded.error };
-    c2d.putImageData(new ImageData(encoded, image.width, image.height), 0, 0);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
-    return blob ? { ok: true, op: "encode", blob } : { ok: false, error: "No se pudo generar el PNG" };
+    return procesarStego(req, { data, width: canvas.width, height: canvas.height }, (pixeles) => {
+        c2d.putImageData(new ImageData(pixeles, canvas.width, canvas.height), 0, 0);
+        return new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    });
 }
 
 export function runStego(req: { op: "encode"; blob: Blob; message: string }): Promise<Extract<StegoResponse, { op: "encode" } | { ok: false }>>;
