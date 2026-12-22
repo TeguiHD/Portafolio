@@ -13,6 +13,7 @@ export interface PropsEscena { enVentana?: boolean }
  */
 export const ESCENAS: Partial<Record<SlugJuego, ComponentType<PropsEscena>>> = {
     pichanga: dynamic(() => import("./pichanga/Pichanga").then((m) => m.Pichanga)),
+    volantines: dynamic(() => import("./volantines/Volantines").then((m) => m.Volantines)),
     empalme: dynamic(() => import("./empalme/Empalme").then((m) => m.Empalme)),
     colectivo: dynamic(() => import("./colectivo/Colectivo").then((m) => m.Colectivo)),
     gato: dynamic(() => import("./gato/Gato").then((m) => m.Gato)),

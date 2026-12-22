@@ -163,10 +163,12 @@ test.describe("Herramientas, ronda 2 en el celular", () => {
         });
     }
 
-    test("«Wi-Fi» no se parte entre dos líneas (guion que no corta) en el catálogo y en la cabecera del QR", async ({ page }) => {
-        await page.goto("/herramientas");
-        await expect(page.locator(".ht-destacada p", { hasText: "código QR" })).toContainText("Wi\u2011Fi");
-        await page.goto("/herramientas/qr");
-        await expect(page.locator("#tools-content p", { hasText: "código QR" }).first()).toContainText("Wi\u2011Fi");
+    test("«Wi-Fi» no se parte entre dos líneas (guion que no corta) en el catálogo ni en el QR", async ({ page }) => {
+        for (const ruta of ["/herramientas", "/herramientas/qr"]) {
+            await page.goto(ruta);
+            if (ruta.endsWith("qr")) await page.getByRole("button", { name: "WiFi" }).click();
+            expect(await page.locator("#tools-content, main").first().innerText(), ruta).not.toContain("Wi-Fi");
+        }
+        await expect(page.getByText("Ajustes → Wi\u2011Fi → Compartir")).toBeVisible();
     });
 });

@@ -30,12 +30,12 @@ test.describe("juegos en el modo escritorio", () => {
         await expect(carpeta.getByText(/OpenTTD|Freedoom/)).toHaveCount(0);
     });
 
-    test("la carpeta Juegos trae los once, con íconos propios y distintos que se ven en ambos temas", async ({ page }) => {
+    test("la carpeta Juegos trae los doce, con íconos propios y distintos que se ven en ambos temas", async ({ page }) => {
         await entrar(page);
         await page.getByRole("listbox", { name: "Íconos del escritorio" }).getByRole("option", { name: "Juegos" }).dblclick();
         const lista = ventanaDe(page, "juegos").getByRole("listbox", { name: "Juegos" });
         // Exacto: los íconos son trazos, así que nada de su dibujo se cuela en el texto de la etiqueta.
-        await expect(lista.getByRole("option")).toHaveText(["Pichanga", "Empalme", "¿Me deja en la esquina?", "Gato", "Cuatro en línea", "Ajedrez", "Buscaminas", "Sudoku", "Damas", "Reversi", "Hypersomnia"]);
+        await expect(lista.getByRole("option")).toHaveText(["Pichanga", "Volantines", "Empalme", "¿Me deja en la esquina?", "Gato", "Cuatro en línea", "Ajedrez", "Buscaminas", "Sudoku", "Damas", "Reversi", "Hypersomnia"]);
         for (const tema of ["oscuro", "claro"]) {
             await page.evaluate((t) => document.documentElement.setAttribute("data-tema", t), tema);
             const dibujos = await lista.getByRole("option").evaluateAll((os) => os.map((o) => {
@@ -44,7 +44,7 @@ test.describe("juegos en el modo escritorio", () => {
                 return { html: svg.innerHTML.replace(/id="[^"]+"|url\(#[^)]+\)/g, ""), ancho: r.width };
             }));
             expect(dibujos.every((d) => d.ancho >= 24), tema).toBe(true);
-            expect(new Set(dibujos.map((d) => d.html)).size, tema).toBe(11);
+            expect(new Set(dibujos.map((d) => d.html)).size, tema).toBe(12);
         }
     });
 

@@ -137,7 +137,7 @@ test.describe("escritorio: lógica", () => {
         expect(escritorio?.hijos?.find((h) => h.nombre === "Ajedrez")).toMatchObject({ abrir: { app: "juegos/ajedrez" }, acceso: true });
         // La carpeta Juegos: los propios son apps del escritorio (vista «juego»); Hypersomnia, un juego en un iframe.
         expect(buscarNodo(raiz, "juegos")?.hijos?.map((h) => [h.nombre, h.abrir])).toEqual([
-            ["Pichanga", { app: "juegos/pichanga" }], ["Empalme", { app: "juegos/empalme" }], ["¿Me deja en la esquina?", { app: "juegos/colectivo" }],
+            ["Pichanga", { app: "juegos/pichanga" }], ["Volantines", { app: "juegos/volantines" }], ["Empalme", { app: "juegos/empalme" }], ["¿Me deja en la esquina?", { app: "juegos/colectivo" }],
             ["Gato", { app: "juegos/gato" }], ["Cuatro en línea", { app: "juegos/cuatro-en-linea" }], ["Ajedrez", { app: "juegos/ajedrez" }],
             ["Buscaminas", { app: "juegos/buscaminas" }], ["Sudoku", { app: "juegos/sudoku" }], ["Damas", { app: "juegos/damas" }], ["Reversi", { app: "juegos/reversi" }],
             ["Hypersomnia", { app: "juegos/hypersomnia" }],

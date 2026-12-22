@@ -1,0 +1,40 @@
+/* Volantines (prefijo vo-). El cielo manda: en el teléfono pasa a la capa superior del navegador. */
+.pt .pt-cuerpo:has(.vo-escenario) { --lado: clamp(280px, min(100cqi - var(--relleno), (var(--lado-max) + 60px) * 1.6), 1080px); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.vo-escenario) { --lado: clamp(280px, min(100cqi - 372px - var(--relleno), (var(--lado-max) + 90px) * 1.6), 1080px); } }
+
+.vo-escenario { position: relative; aspect-ratio: 1.6; border-radius: 18px; overflow: hidden; isolation: isolate; background: #3a2f63; color: #fff; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+:root[data-tema="claro"] .vo-escenario { background: #a9d8f3; }
+.vo-escenario[data-momento="jugando"] { touch-action: none; cursor: pointer; }
+.vo-escenario:focus { outline: none; }
+.vo-escenario:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.vo-escenario canvas { display: block; width: 100%; height: 100%; }
+.vo-escenario:is([data-momento="antes"], [data-momento="pausa"], [data-momento="fin"]) canvas { filter: brightness(.62); }
+
+.vo-tanteo { position: absolute; top: 10px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 14px; margin: 0; padding: 6px 16px; border-radius: 11px; background: rgb(9 13 22 / .8); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.vo-tanteo b { font-size: 24px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.vo-tanteo [data-e]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; rotate: 45deg; background: #19c3af; }
+.vo-tanteo [data-e="1"]::before { background: #f2643d; }
+.vo-vidas { display: flex; gap: 8px; }
+.vo-vidas i { width: 11px; height: 11px; rotate: 45deg; border: 1.5px solid rgb(255 255 255 / .45); }
+.vo-vidas i[data-queda] { border-color: #19c3af; background: #19c3af; }
+
+.vo-aviso { position: absolute; top: 24%; left: 16px; right: 16px; margin: 0; text-align: center; font-size: clamp(30px, 7cqi, 72px); font-weight: 850; letter-spacing: -.045em; line-height: 1; text-shadow: 0 3px 0 rgb(9 13 22 / .5), 0 0 26px rgb(9 13 22 / .5); pointer-events: none; text-wrap: balance; animation: vo-sale 1.7s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes vo-sale { 0% { opacity: 0; scale: .6; } 14% { opacity: 1; scale: 1.05; } 22% { scale: 1; } 78% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -18px; } }
+
+.vo-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 20px; }
+.vo-centro .boton { min-width: 180px; justify-content: center; font-size: 17px; }
+.vo-centro .linea { color: #fff; border-color: rgb(255 255 255 / .5); background: rgb(9 13 22 / .5); }
+.vo-ayuda { margin: 0; max-width: 34em; font-size: clamp(15px, 2.3cqi, 19px); line-height: 1.45; text-align: center; text-wrap: balance; text-shadow: 0 1px 8px rgb(9 13 22 / .7); }
+.vo-final { margin: 0; font-size: clamp(18px, 3cqi, 26px); text-align: center; }
+.vo-final strong { display: block; margin-bottom: 4px; font-size: clamp(34px, 7cqi, 72px); font-weight: 850; letter-spacing: -.045em; line-height: 1; }
+.vo-pausa { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(9 13 22 / .7); color: #fff; }
+.vo-pausa svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+
+.vo-escenario[data-llena] { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; aspect-ratio: auto; overscroll-behavior: contain; container-type: size; }
+.vo-escenario[data-llena] .vo-tanteo { top: max(10px, env(safe-area-inset-top)); left: 12px; translate: none; }
+
+.pt-cuerpo:has(.vo-escenario) .pt-panel { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.pt-marcador.vo-cuenta { grid-template-columns: 1fr 1fr; }
+.vo-sonido { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--txt); font-size: 15px; cursor: pointer; }
+.vo-sonido input { width: 18px; height: 18px; accent-color: var(--acento); }
+@media (prefers-reduced-motion: reduce) { .vo-aviso { animation: vo-quieto 1.7s linear both; } @keyframes vo-quieto { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }

@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-pichanga" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -93,6 +93,14 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<path d="M15.6 30.6l.9-4 2.5 2.1 2.5-2.1.9 4Z" fill="#d97706"/>`
         + `<circle cx="29" cy="19" r="7.2" fill="url(#${u}n)" stroke="#000" stroke-opacity=".35"/><circle cx="29" cy="19" r="4.6" fill="none" stroke="#fca5a5" stroke-opacity=".35"/>`
         + `<rect x="4.5" y="4.5" width="39" height="39" rx="6.5" fill="none" stroke="#0f172a" stroke-opacity=".2"/>`,
+
+    // Volantines: uno turquesa contra el cielo de la tarde, con su hilo y su cola.
+    "juego-volantines": (u) => `<defs>${lineal(`${u}a`, "#3a2f63", "#f0a070", 0, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
+        + `<path d="M4 36.5c7-5 12-2 18-4.5s13-4 22 1V35a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9Z" fill="#2a2147"/>`
+        + `<path d="M11 41c2-9 6-15 14.5-20" fill="none" stroke="#fff" stroke-width="1.3"/><path d="M20.500 26.500c-3 .5-3.500 3.500-6 3.800" fill="none" stroke="#19c3af" stroke-width="2" stroke-linecap="round"/>`
+        + `<path d="m37 9.500-3 13.500-13 3 3-13.500Z" fill="#eafffb"/><path d="M37 9.500 24 12.500l-3 13.500Z" fill="#19c3af"/><path d="M37 9.500 21 26M24 12.500c6 1.500 8.500 4.500 10 10.500" fill="none" stroke="#5a3a20" stroke-opacity=".7" stroke-width="1"/>`
+        + `<rect x="4.500" y="4.500" width="39" height="39" rx="8.500" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
 
     // Pichanga: la cancha a tiza sobre el asfalto, y el balón en el punto.
     "juego-pichanga": (u) => `<defs>${lineal(`${u}a`, "#3a4358", "#161c2a", 1, 1)}</defs>`
