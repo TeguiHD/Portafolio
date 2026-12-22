@@ -145,9 +145,9 @@ html:has(.ia-lienzo-caja) .frente { opacity: 0; }
 .ia-relieve-encima { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ia-relieve-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
 .ia-relieve-controles .ia-nota { flex-basis: 100%; }
-.ia-relieve-controles .boton[aria-pressed="true"], .ia-relieve-controles .boton.linea[aria-pressed="true"] { background: color-mix(in srgb, var(--acento) 18%, transparent); color: var(--txt); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 60%, transparent); }
+.ia-relieve-controles .boton[aria-pressed="true"], .ia-relieve-controles .boton.linea[aria-pressed="true"] { color: var(--fondo); background: var(--txt); box-shadow: none; }
 /* En el tema claro los botones de línea son blancos con sombra (esqueleto.css, más específico): la vista elegida, teñida. */
-:root[data-tema="claro"] .viva .ia-relieve-controles .boton.linea[aria-pressed="true"] { background: color-mix(in srgb, var(--acento) 14%, #fff); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 55%, transparent), 0 2px 4px rgb(13 40 60 / .07); }
+:root[data-tema="claro"] .viva .ia-relieve-controles .boton.linea[aria-pressed="true"] { color: var(--fondo); background: var(--txt); box-shadow: none; }
 .ia-rango { display: inline-flex; align-items: center; gap: 12px; color: var(--mut); font-size: 15px; }
 .ia-rango input { width: min(200px, 44cqi); accent-color: var(--acento); }
 /* Con la foto en pantalla, las luces de adelante del sitio no pasan sobre ella. */

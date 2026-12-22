@@ -169,7 +169,8 @@ function sincronizarEscuchas() {
     window.removeEventListener("paste", alPegar);
 }
 
-function registrarReceptor(receptor: Receptor): () => void {
+/** La usan también las herramientas de documentos (documentos/ZonaArchivos.tsx). */
+export function registrarReceptor(receptor: Receptor): () => void {
     receptores.push(receptor);
     sincronizarEscuchas();
     return () => {
@@ -326,7 +327,7 @@ export function ImageDropzone({
         <div ref={raiz} className="image-dropzone min-w-0 rounded-2xl" style={{ "--drop-accent": accentColor, outline: isDragging && currentImage ? `2px dashed ${accentColor}` : undefined, outlineOffset: 4 } as CSSProperties}>
             <input ref={inputRef} type="file" name="imagen" accept={extensionesAceptadas(accept)} onChange={handleChange} aria-label="Seleccionar imagen" className="sr-only" tabIndex={-1} multiple={multiple} />
             {currentImage ? (
-                <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111923]">
+                <div className="overflow-hidden rounded-2xl border border-[var(--linea-2)] bg-[var(--fondo-2)]">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
                         <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium text-slate-200">{selectedName || "Imagen de entrada"}</p>{selectedBytes > 0 && <p className="mt-0.5 text-[10px] text-slate-500">{(selectedBytes / 1024).toFixed(1)} KB, original</p>}</div>
                         <button type="button" onClick={() => inputRef.current?.click()} disabled={isValidating} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-slate-400 hover:bg-white/5 hover:text-white"><RefreshCw size={14} aria-hidden="true" />Cambiar</button>

@@ -6,7 +6,7 @@ const marfil = turno(emite(C.crema, 0.36), emite(C.crema, 0.78));
 const rubros = [
     ["imagenes", "imágenes", 0x248a83], ["generacion", "generación", 0x5266b8],
     ["conversion", "conversión", 0xe38628], ["chile", "Chile", 0xc4393a],
-    ["productividad", "productividad", 0x378bc3], ["seguridad", "seguridad", 0x819737], ["redes", "redes", 0x944d92],
+    ["productividad", "productividad", 0x378bc3], ["seguridad", "seguridad", 0x819737], ["redes", "redes", 0x944d92], ["documentos", "documentos", 0xb5633a],
 ] as const;
 
 function insignia(k: Kit, id: string) {
@@ -50,6 +50,11 @@ function insignia(k: Kit, id: string) {
             k.caja(0, -0.148, 0.06, 0.76, 0.51, 0.1, marfil, 0.044);
             disco(k, 0, -0.106, 0.119, 0.091, C.tinta);
             k.paño(0, -0.201, 0.117, 0.085, 0.18, C.tinta);
+            break;
+        case "documentos":
+            k.caja(-0.12, 0.05, 0, 0.66, 0.84, 0.06, marfil);
+            k.caja(0.14, -0.05, 0.05, 0.66, 0.84, 0.06, emite(C.crema, 0.5));
+            for (const [y, w] of [[0.2, 0.44], [0.04, 0.44], [-0.12, 0.44], [-0.28, 0.26]] as const) k.paño(0.14 - (0.44 - w) / 2, y, 0.085, w, 0.07, 0x7a3a1c);
             break;
         case "redes":
             for (const [x, y] of [[-0.38, 0], [0.34, 0.27], [0.34, -0.27]]) {
@@ -98,8 +103,8 @@ function cajonera(k: Kit) {
     for (let i = 0; i < 4; i++) {
         const x = -2.24 + i * 1.72;
         k.girar(x, 3.81, -3.79, 0, () => cajon(k, i));
-        if (i !== 3) k.girar(x, 2.31, -3.79, 0, () => cajon(k, i + 4));
-        for (const s of [-1, 1]) for (const y of [0.53, 1.18, 4.89, 5.47, ...(i === 3 ? [1.96, 2.66] : [])])
+        k.girar(x, 2.31, -3.79, 0, () => cajon(k, i + 4));
+        for (const s of [-1, 1]) for (const y of [0.53, 1.18, 4.89, 5.47])
             chico(x + s * 0.415, y, 0.83, y > 4 ? 0.58 : 0.665);
     }
     for (let j = 0; j < 8; j++) for (const x of [-4.77, -3.7]) chico(x, 0.53 + j * 0.7, 1.06, 0.699);

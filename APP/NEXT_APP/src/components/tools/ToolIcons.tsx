@@ -446,6 +446,11 @@ export const SeguridadIcon: FC<IconProps> = (props) => (
     </svg>
 );
 
+/** Los de diciembre de 2026: el mismo trazo, definido por sus líneas. */
+const trazos = (...lineas: string[]): FC<IconProps> => function Trazos(props) {
+    return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>{lineas.map((d) => <path key={d} d={d} />)}</svg>;
+};
+
 // Tool icon mapping by slug
 export const TOOL_ICONS: Record<string, FC<IconProps>> = {
     "qr": QRIcon,
@@ -490,6 +495,17 @@ export const TOOL_ICONS: Record<string, FC<IconProps>> = {
     // Networking tools
     "banner-ascii": BannerAsciiIcon,
     "subredes": SubnetIcon,
+    // Documentos y las demás del 22-12-2026
+    "unir-pdf": trazos("M5 3h7l3 3v5", "M5 3v11", "M9 11h7l3 3v7H9z", "M14 15.5v3M12.5 17h3"),
+    "organizar-pdf": trazos("M3 4h7v9H3z", "M14 4h7v9h-7z", "M7 17l-2.5 2L7 21", "M4.5 19h15", "M17 17l2.5 2L17 21"),
+    "comprimir-pdf": trazos("M6 3h8l4 4v14H6z", "M14 3v4h4", "M12 10v3.5M10.3 12l1.7 1.7 1.7-1.7", "M9.5 17.5h5"),
+    "firmar-pdf": trazos("M4 20h16", "M4 16c3 0 3.5-9 6-9s.5 8 3 8 1.500-4 3.500-4 1 3 3.500 3"),
+    "imagenes-a-pdf": trazos("M3 5h9v8H3z", "M3 11l3-3 5 5", "M15 9h4l2 2v10h-9v-4", "M14 16h4M14 18.500h4"),
+    "pdf-a-imagenes": trazos("M4 3h6l3 3v4", "M4 3v14h4", "M11 12h10v9H11z", "M11 19l3-3 4 4", "M18 15h.01"),
+    "imagen-a-texto": trazos("M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3", "M8 9V8h8v1M12 8v8M10.500 16h3"),
+    "grabar-pantalla": trazos("M3 4h18v12H3z", "M8 20h8M12 16v4", "M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4"),
+    "comparar-textos": trazos("M4 4h6v16H4zM14 4h6v16h-6z", "M6 9h2M6 13h2M16 9h2M17 12v3M15.500 13.500h3"),
+    "credito-hipotecario": trazos("M3 11l9-7 9 7", "M5 10v10h14V10", "M14 13.500c-.4-.7-1.100-1-2-1-1.100 0-2 .5-2 1.300 0 1.900 4 .8 4 2.700 0 .8-.9 1.300-2 1.300-.9 0-1.600-.3-2-1M12 11.700v7"),
 };
 
 // Category icon mapping - NEW CATEGORIES
@@ -501,6 +517,7 @@ export const CATEGORY_ICONS: Record<string, FC<IconProps>> = {
     "seguridad": SeguridadIcon,
     "redes": RedesIcon,
     "chile": ChileIcon,
+    "documentos": trazos("M6 3h8l4 4v14H6z", "M14 3v4h4", "M9 12h6M9 16h6"),
 };
 
 // Category display config - NEW CATEGORIES
@@ -538,6 +555,13 @@ export const CATEGORY_CONFIG: Record<string, {
         bgColor: "from-[#EC4899]/20 to-[#EC4899]/5",
         borderColor: "border-[#EC4899]/30",
         iconBg: "from-[#EC4899]/20 to-[#EC4899]/10",
+    },
+    "documentos": {
+        name: "Documentos",
+        color: "#FB923C",
+        bgColor: "from-[#FB923C]/20 to-[#FB923C]/5",
+        borderColor: "border-[#FB923C]/30",
+        iconBg: "from-[#FB923C]/20 to-[#FB923C]/10",
     },
     "seguridad": {
         name: "Seguridad",

@@ -55,7 +55,7 @@ export function StudioCard({
     return (
         <section
             className={clsx(
-                "studio-card rounded-2xl border border-white/[0.08] bg-[#111923] p-4 sm:p-5",
+                "studio-card rounded-2xl border border-[var(--linea-2)] bg-[var(--fondo-2)] p-4 sm:p-5",
                 className
             )}
             style={{

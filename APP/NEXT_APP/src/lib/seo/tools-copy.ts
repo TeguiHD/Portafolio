@@ -1923,6 +1923,506 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
         ],
     },
+    "unir-pdf": {
+        intro:
+            "Juntar documentos en un solo PDF es de las tareas más comunes y también de las que más datos personales mueven: liquidaciones, carnés, contratos. La mayoría de los sitios sube tus archivos a su servidor para unirlos. Aquí se unen en tu propio navegador, así que nadie más los ve, y además puedes mezclar PDF con fotos: cada foto entra como una página.",
+        steps: [
+            {
+                title: "Agrega tus archivos",
+                body: "Elige varios a la vez, o suéltalos en cualquier parte de la página. Sirven PDF, JPG, PNG, WebP y otras imágenes. Si un PDF tiene contraseña, te la pide.",
+            },
+            {
+                title: "Ponlos en orden",
+                body: "Arrastra cada archivo desde el asa, usa las flechas o deja que se ordenen por nombre. Se ve la primera página de cada uno para no confundirse.",
+            },
+            {
+                title: "Une y descarga",
+                body: "Elige el nombre y, si mezclaste escaneos de distintos tamaños, deja todas las hojas en carta. El PDF queda en tus descargas.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Postular a un trabajo o a un beneficio",
+                body: "Muchos formularios aceptan un solo archivo. Aquí juntas currículum, certificados y carné en el orden que piden.",
+            },
+            {
+                title: "Armar una rendición",
+                body: "Las fotos de las boletas y la planilla en PDF quedan en un documento, una por página.",
+            },
+            {
+                title: "Reunir un contrato y sus anexos",
+                body: "El documento firmado, los anexos y los respaldos viajan juntos y no se pierde ninguno.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Se sube mi archivo a algún servidor?",
+                answer: "No. El archivo se abre y se arma dentro de tu navegador, así que no sale de tu equipo. Puedes comprobarlo: carga la página, corta internet y verás que sigue funcionando con los PDF que abras.",
+            },
+            {
+                question: "¿Cuántos PDF puedo unir?",
+                answer: "No hay un número fijo. El límite es la memoria de tu equipo: cada archivo puede pesar hasta 150 MB, y un teléfono modesto une sin problemas documentos de cientos de páginas.",
+            },
+            {
+                question: "¿Se pierde calidad?",
+                answer: "No. Las páginas se copian tal como están, con su texto y sus letras. Las fotos en JPG que ya vienen derechas también entran sin volver a comprimirse.",
+            },
+            {
+                question: "¿Sirve con un PDF que tiene contraseña?",
+                answer: "Sí, si la sabes. La herramienta la pide para abrir el archivo, no la guarda y el PDF que sale queda sin contraseña. Los que solo traen restricciones de impresión o copia se abren sin pedir nada.",
+            },
+        ],
+    },
+    "organizar-pdf": {
+        intro:
+            "Un escaneo con hojas al revés, un documento de cuarenta páginas del que solo te piden tres o un PDF que hay que repartir entre varias personas: todo eso se arregla viendo las páginas sobre la mesa. Aquí aparecen en chico, las mueves, giras o quitas, y bajas el resultado completo, un extracto o varios archivos separados.",
+        steps: [
+            {
+                title: "Abre el PDF",
+                body: "Cada página aparece dibujada con su número original, que no cambia aunque la muevas. Así siempre sabes cuál es cuál.",
+            },
+            {
+                title: "Arregla lo que haga falta",
+                body: "Arrastra para reordenar, gira una sola o todas, quita las que sobran. Si te equivocas, «Deshacer» vuelve atrás hasta 50 pasos.",
+            },
+            {
+                title: "Elige qué bajar",
+                body: "El documento completo, solo lo marcado (también por número, como 1-3, 7) o un PDF cada tantas páginas, todos en un ZIP.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Enderezar un escaneo",
+                body: "Las hojas que salieron de lado o al revés se giran y quedan así para siempre, no solo en la vista.",
+            },
+            {
+                title: "Mandar solo lo que piden",
+                body: "De un informe largo sacas las tres páginas que importan y el resto no viaja.",
+            },
+            {
+                title: "Repartir documentos",
+                body: "Un PDF con una liquidación por hoja se separa en un archivo por persona.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Se sube mi archivo a algún servidor?",
+                answer: "No. El archivo se abre y se arma dentro de tu navegador, así que no sale de tu equipo. Puedes comprobarlo: carga la página, corta internet y verás que sigue funcionando con los PDF que abras.",
+            },
+            {
+                question: "¿Qué pasa con el archivo original?",
+                answer: "Nada. La herramienta trabaja sobre una copia y descarga un archivo nuevo, con «ordenado» o «extracto» en el nombre.",
+            },
+            {
+                question: "¿Puedo separar un PDF en una página por archivo?",
+                answer: "Sí: elige «Separado» y deja un 1 en «cada tantas páginas». Bajan todos en un ZIP, numerados para que queden en orden.",
+            },
+            {
+                question: "¿Sirve con un PDF que tiene contraseña?",
+                answer: "Sí, si la sabes. La herramienta la pide para abrir el archivo, no la guarda y el PDF que sale queda sin contraseña. Los que solo traen restricciones de impresión o copia se abren sin pedir nada.",
+            },
+        ],
+    },
+    "comprimir-pdf": {
+        intro:
+            "Un PDF pesa casi siempre por sus imágenes. Muchos compresores toman el camino corto: convierten cada página en una foto, y con eso el texto deja de poder buscarse, copiarse o leerse con un lector de pantalla. Este entra al documento, achica solo las imágenes que lo justifican y deja lo demás como estaba.",
+        steps: [
+            {
+                title: "Abre el PDF",
+                body: "Se comprime de inmediato en el nivel medio, que sirve para la mayoría de los correos y formularios.",
+            },
+            {
+                title: "Compara",
+                body: "La primera página se ve antes y después, con el peso de cada una. Cambia entre poco, medio y mucho para quedarte con lo que aguanta.",
+            },
+            {
+                title: "Descarga",
+                body: "Si el archivo ya estaba ajustado, la herramienta lo dice y no te entrega uno peor.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Subir a un trámite con límite",
+                body: "Muchos portales públicos aceptan hasta 5 o 10 MB. Un escaneo de 30 suele quedar bajo eso en nivel medio.",
+            },
+            {
+                title: "Mandar por correo",
+                body: "Un informe con fotos deja de rebotar por el tamaño de los adjuntos.",
+            },
+            {
+                title: "Guardar respaldos",
+                body: "Años de documentos escaneados ocupan una fracción y se siguen pudiendo buscar.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Se sube mi archivo a algún servidor?",
+                answer: "No. El archivo se abre y se arma dentro de tu navegador, así que no sale de tu equipo. Puedes comprobarlo: carga la página, corta internet y verás que sigue funcionando con los PDF que abras.",
+            },
+            {
+                question: "¿Por qué mi PDF casi no bajó?",
+                answer: "Porque no tiene imágenes grandes o ya venía comprimido. Un documento solo de texto pesa poco y no hay de dónde sacar. En ese caso la herramienta entrega el mismo archivo.",
+            },
+            {
+                question: "¿Se pierde calidad?",
+                answer: "En las imágenes, un poco, según el nivel. El texto y los dibujos hechos con líneas no se tocan: se ven igual al ampliar.",
+            },
+            {
+                question: "¿Toca las firmas digitales?",
+                answer: "Cualquier cambio en un PDF con firma electrónica avanzada la invalida, y comprimir es un cambio. Si el documento lleva una, manda el original.",
+            },
+        ],
+    },
+    "firmar-pdf": {
+        intro:
+            "Imprimir, firmar, escanear y volver a mandar: cuatro pasos para una firma. Aquí pones la tuya directo sobre el PDF, dibujada con el dedo o el mouse, escrita o tomada de una foto de tu firma en papel. El documento no sale de tu equipo, algo que importa cuando es un contrato.",
+        steps: [
+            {
+                title: "Abre el documento",
+                body: "Recorre las páginas hasta donde va la firma.",
+            },
+            {
+                title: "Haz tu firma",
+                body: "Dibújala, escribe tu nombre o elige una foto de tu firma en una hoja blanca: el papel se vuelve transparente aunque tenga sombras.",
+            },
+            {
+                title: "Ponla y descarga",
+                body: "Arrástrala a su lugar y cambia el tamaño desde la esquina. Puedes repetirla en otras páginas y agregar la fecha.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Autorizaciones y contratos simples",
+                body: "Un permiso del colegio, un arriendo entre particulares o una orden de compra, sin pasar por la impresora.",
+            },
+            {
+                title: "Cotizaciones aceptadas",
+                body: "Quien recibe la propuesta la firma desde el teléfono y la devuelve en el mismo minuto.",
+            },
+            {
+                title: "Documentos escaneados",
+                body: "Funciona también con páginas giradas, como las que entregan muchos escáneres: la firma queda derecha.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Se sube mi archivo a algún servidor?",
+                answer: "No. El archivo se abre y se arma dentro de tu navegador, así que no sale de tu equipo. Puedes comprobarlo: carga la página, corta internet y verás que sigue funcionando con los PDF que abras.",
+            },
+            {
+                question: "¿Tiene validez legal?",
+                answer: "En Chile la ley 19.799 reconoce la firma electrónica simple, y una firma puesta así lo es: sirve como prueba de que aceptaste. Los documentos que exigen firma avanzada, como algunos trámites públicos, necesitan una emitida por un prestador acreditado.",
+            },
+            {
+                question: "¿Alguien más puede sacar mi firma del PDF?",
+                answer: "Quien recibe un documento firmado puede copiar la imagen, igual que con uno en papel. No publiques documentos firmados en sitios abiertos.",
+            },
+            {
+                question: "¿Sirve con un PDF que tiene contraseña?",
+                answer: "Sí, si la sabes. La herramienta la pide para abrir el archivo, no la guarda y el PDF que sale queda sin contraseña. Los que solo traen restricciones de impresión o copia se abren sin pedir nada.",
+            },
+        ],
+    },
+    "imagenes-a-pdf": {
+        intro:
+            "Sacarle una foto a un documento es fácil; mandarla como corresponde, no tanto. Aquí tus fotos quedan en un PDF ordenado, una por página, en una hoja de tamaño real. El oficio es el que se usa en Chile, de 216 por 330 milímetros, que no es el «legal» que traen los programas de Estados Unidos.",
+        steps: [
+            {
+                title: "Elige las imágenes",
+                body: "JPG, PNG, WebP, AVIF o GIF, varias a la vez. Las fotos del teléfono entran derechas, aunque las hayas tomado de lado.",
+            },
+            {
+                title: "Ordena y gira",
+                body: "Se ven sobre la hoja tal como van a salir. Arrastra para cambiar el orden y gira la que haga falta.",
+            },
+            {
+                title: "Elige la hoja y baja",
+                body: "Carta, oficio, A4 o del tamaño de la foto, con o sin margen. La hoja se acuesta sola si la imagen es apaisada.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Mandar un documento fotografiado",
+                body: "El carné por los dos lados, un certificado o una boleta, listos para adjuntar.",
+            },
+            {
+                title: "Entregar tareas",
+                body: "Las hojas del cuaderno en un solo archivo, en orden, en vez de diez fotos sueltas.",
+            },
+            {
+                title: "Armar un catálogo simple",
+                body: "Una foto por página, del mismo tamaño, para mostrar productos o trabajos.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Se suben mis fotos a algún servidor?",
+                answer: "No. Las fotos se leen y el PDF se arma dentro de tu navegador. Después de cargar la página puedes cortar internet y sigue funcionando.",
+            },
+            {
+                question: "¿Se pierde calidad?",
+                answer: "Un JPG que ya viene derecho entra al PDF tal cual, sin volver a comprimirse. Las fotos de más de 3.000 píxeles por lado se ajustan a esa medida, que alcanza para imprimir en carta.",
+            },
+            {
+                question: "¿Qué diferencia hay entre oficio y legal?",
+                answer: "El oficio chileno mide 216 × 330 mm y el «legal» de Estados Unidos, 216 × 356 mm. Si imprimes uno en el papel del otro, sobra o se corta un borde.",
+            },
+            {
+                question: "¿Puedo juntar las fotos con un PDF que ya tengo?",
+                answer: "Sí, con la herramienta «Unir PDF», que acepta documentos e imágenes en la misma lista.",
+            },
+        ],
+    },
+    "pdf-a-imagenes": {
+        intro:
+            "A veces hace falta una página como imagen: para una presentación, una red social o un sistema que no acepta PDF. Esta herramienta dibuja cada página con la resolución que elijas y la entrega en JPG, PNG o WebP. Al hacerlo en tu equipo, no hay espera de subida ni una copia tuya guardada en otro lado.",
+        steps: [
+            {
+                title: "Abre el PDF",
+                body: "Se ven todas las páginas. Si tiene contraseña, te la pide.",
+            },
+            {
+                title: "Elige páginas, formato y resolución",
+                body: "Vacío son todas; o escribe 1-3, 7. JPG pesa menos, PNG sirve para texto nítido y WebP para la web.",
+            },
+            {
+                title: "Descarga",
+                body: "Una página baja como imagen; varias, en un ZIP con los números en orden.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Poner una página en una presentación",
+                body: "Un gráfico o una portada entra como imagen y se ve igual en todas partes.",
+            },
+            {
+                title: "Publicar un afiche",
+                body: "El PDF de la imprenta se convierte en una imagen lista para Instagram o WhatsApp.",
+            },
+            {
+                title: "Subir a sistemas que no aceptan PDF",
+                body: "Algunos formularios piden JPG: aquí lo tienes sin sacar una captura borrosa.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Se sube mi archivo a algún servidor?",
+                answer: "No. El archivo se abre y se arma dentro de tu navegador, así que no sale de tu equipo. Puedes comprobarlo: carga la página, corta internet y verás que sigue funcionando con los PDF que abras.",
+            },
+            {
+                question: "¿Qué resolución elijo?",
+                answer: "«Pantalla» (96 puntos por pulgada) para mandar por chat, «Buena» (150) para presentaciones y «Imprimir» (300) para papel. Mientras más alta, más pesa cada imagen.",
+            },
+            {
+                question: "¿Por qué una página muy grande sale con menos resolución?",
+                answer: "Los navegadores tienen un tope de tamaño para dibujar. Un plano en gran formato se ajusta a 16 millones de píxeles para que no salga en blanco.",
+            },
+            {
+                question: "¿Sirve con un PDF que tiene contraseña?",
+                answer: "Sí, si la sabes. La herramienta la pide para abrir el archivo, no la guarda y el PDF que sale queda sin contraseña. Los que solo traen restricciones de impresión o copia se abren sin pedir nada.",
+            },
+        ],
+    },
+    "imagen-a-texto": {
+        intro:
+            "Volver a tipear lo que ya está escrito en una foto es tiempo perdido. Esta herramienta reconoce las letras de una imagen o de un PDF escaneado y te entrega el texto para corregirlo y copiarlo. El lector corre completo en tu navegador, así que sirve también para documentos que no deberías subir a un servicio cualquiera.",
+        steps: [
+            {
+                title: "Pon la imagen",
+                body: "Elige una foto, suéltala o pega una captura con Ctrl V. También acepta PDF, página por página.",
+            },
+            {
+                title: "Espera unos segundos",
+                body: "La primera vez baja el lector, de unos 6 MB, que después queda guardado. Si el PDF ya traía el texto, se copia exacto y al tiro.",
+            },
+            {
+                title: "Corrige y copia",
+                body: "El resultado se puede editar ahí mismo, copiar o bajar en un archivo .txt.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Pasar un documento en papel a digital",
+                body: "Cartas, resoluciones o recetas dejan de ser una foto y se pueden buscar.",
+            },
+            {
+                title: "Copiar de una captura",
+                body: "Un error de un programa o una diapositiva, sin escribirlo de nuevo.",
+            },
+            {
+                title: "Citar un libro",
+                body: "Una foto a la página y el párrafo queda listo para tu apunte.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Se sube mi imagen a algún servidor?",
+                answer: "No. Lo que se baja es el lector; tu imagen se procesa en tu equipo y no sale de ahí.",
+            },
+            {
+                question: "¿Lee letra manuscrita?",
+                answer: "Casi nada. Está hecho para letra impresa: documentos, libros, letreros y pantallas. Con manuscrita entrega errores.",
+            },
+            {
+                question: "¿Cómo mejoro el resultado?",
+                answer: "Saca la foto derecha, con buena luz y que el texto llene el cuadro. Las sombras y las hojas curvas son lo que más confunde al lector.",
+            },
+            {
+                question: "¿Sirve para otros idiomas?",
+                answer: "Está ajustado al español. Con textos en inglés suele acertar, pero revisa las palabras raras. No lee alfabetos distintos del nuestro.",
+            },
+        ],
+    },
+    "grabar-pantalla": {
+        intro:
+            "Explicar algo mostrándolo toma un minuto; escribirlo, media hora. Los navegadores ya saben grabar la pantalla, y esta herramienta usa eso y nada más: eliges qué compartir, hablas y al terminar el video está en tu equipo. No hay cuenta que crear, marca de agua ni cinco minutos de tope.",
+        steps: [
+            {
+                title: "Elige qué grabar",
+                body: "Marca si quieres tu voz y tu cámara. Al apretar «Grabar», el navegador te pregunta por la pestaña, la ventana o la pantalla completa.",
+            },
+            {
+                title: "Muestra y explica",
+                body: "Puedes pausar y seguir. La cámara va en una burbuja que flota sobre todo: para que salga en el video, comparte la pantalla completa.",
+            },
+            {
+                title: "Revisa y descarga",
+                body: "El video se ve ahí mismo antes de bajarlo, en MP4 cuando el navegador lo permite y si no, en WebM.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Reportar un error",
+                body: "Mostrar cómo se llega a la falla ahorra diez correos de ida y vuelta.",
+            },
+            {
+                title: "Dejar una explicación grabada",
+                body: "Cómo se llena una planilla o se usa un sistema, para quien llegue después.",
+            },
+            {
+                title: "Mandar un avance",
+                body: "Un video corto del trabajo, con tu voz, en vez de una reunión.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Se sube el video a algún servidor?",
+                answer: "No. Se graba en la memoria de tu navegador y queda en tu equipo cuando lo descargas. Si cierras la pestaña sin bajarlo, se pierde; por eso te avisa antes.",
+            },
+            {
+                question: "¿Funciona en el teléfono?",
+                answer: "No: los navegadores de iPhone y Android no dejan grabar la pantalla. Los dos sistemas traen su propio grabador en los controles rápidos.",
+            },
+            {
+                question: "¿Graba el sonido del computador?",
+                answer: "Sí, si marcas esa casilla al compartir. En Chrome y Edge funciona con una pestaña en cualquier sistema; con la pantalla completa depende del sistema operativo.",
+            },
+            {
+                question: "¿Cuánto puedo grabar?",
+                answer: "No hay tope, pero el video vive en la memoria hasta que lo bajas: unos 40 MB por minuto como máximo. Para algo de más de una hora conviene cortarlo en partes.",
+            },
+        ],
+    },
+    "comparar-textos": {
+        intro:
+            "Te mandan «la versión final» de un contrato y dicen que solo corrigieron la fecha. Aquí lo compruebas en segundos: pegas la de antes y la de ahora, y lo que se agregó, se quitó o se cambió queda marcado, hasta la palabra. Sirve igual para código, configuraciones o la redacción de un aviso.",
+        steps: [
+            {
+                title: "Pega los dos textos",
+                body: "O abre dos archivos de texto. Para un PDF escaneado, saca antes su texto con «Imagen a texto».",
+            },
+            {
+                title: "Lee los cambios",
+                body: "Lo nuevo lleva un signo más y lo quitado, un menos, además del color. Las líneas iguales se juntan para ir directo a lo que cambió.",
+            },
+            {
+                title: "Ajusta y comparte",
+                body: "Puedes ignorar espacios o mayúsculas, ver el texto completo o copiar el resultado como parche, el formato que usa Git.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Revisar un contrato antes de firmar",
+                body: "Una cláusula que cambió sin aviso salta a la vista.",
+            },
+            {
+                title: "Comparar configuraciones",
+                body: "La del servidor que funciona contra la del que no, sin leer línea por línea.",
+            },
+            {
+                title: "Corregir un texto entre varios",
+                body: "Quien escribió ve de inmediato qué tocó quien editó.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Se guarda lo que pego?",
+                answer: "No. La comparación se hace en tu navegador y al cerrar la pestaña no queda nada.",
+            },
+            {
+                question: "¿Puedo comparar dos PDF o dos Word?",
+                answer: "Copia y pega su texto. Un PDF escaneado no trae texto: pásalo antes por «Imagen a texto».",
+            },
+            {
+                question: "¿Qué largo aguanta?",
+                answer: "Hasta un millón de caracteres por lado, unas 300 páginas. Si los textos son muy largos y no se parecen en casi nada, avisa en vez de dejar pegada la página.",
+            },
+            {
+                question: "¿Qué es copiar como parche?",
+                answer: "Es el formato unificado que usan Git y los programadores para describir un cambio. Se puede aplicar a un archivo o adjuntar a un reporte.",
+            },
+        ],
+    },
+    "credito-hipotecario": {
+        intro:
+            "Un crédito hipotecario es la compra más grande que hace la mayoría de las personas, y casi siempre se decide mirando solo el dividendo. Este simulador muestra también lo demás: cuánto de cada cuota es interés, cuánto terminas pagando por la casa y qué pasa si abonas de más. No pide tu RUT ni tu teléfono, y ningún ejecutivo te va a llamar.",
+        steps: [
+            {
+                title: "Escribe el valor, el pie y el plazo",
+                body: "En UF, como aparece en las publicaciones. El monto en pesos usa la UF del día.",
+            },
+            {
+                title: "Pon la tasa y los seguros",
+                body: "Parte con el promedio del Banco Central. Reemplázalos por los de tu cotización, que trae el seguro de desgravamen y el de incendio y sismo.",
+            },
+            {
+                title: "Prueba a pagar de más",
+                body: "Unas décimas de UF al mes, o un abono único, acortan años. Se ve cuánto ahorras y en qué año debes la mitad.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Saber hasta cuánto puedes comprar",
+                body: "El dividendo y el sueldo que suelen pedir los bancos, antes de enamorarte de un departamento.",
+            },
+            {
+                title: "Comparar dos ofertas",
+                body: "Tres décimas de tasa parecen poco: aquí ves cuánto son al mes y en 25 años.",
+            },
+            {
+                title: "Decidir qué hacer con un ahorro",
+                body: "Un bono de fin de año en el crédito puede quitarle más de un año de dividendos.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿El dividendo incluye los seguros?",
+                answer: "Sí: el monto grande suma la cuota del crédito y los seguros que escribiste. Más abajo están separados.",
+            },
+            {
+                question: "¿Por qué la cuota del banco es un poco distinta?",
+                answer: "Esta calculadora divide la tasa anual en doce. Algunos bancos la convierten con otra fórmula y la cuota cambia en unas centésimas de UF. Las comisiones propias de cada banco tampoco están incluidas.",
+            },
+            {
+                question: "¿Cuesta algo prepagar?",
+                answer: "Sí. Según la CMF, entre un mes y un mes y medio de intereses sobre el monto que adelantas. Si abonas menos del 10 % de la deuda, necesitas que el banco esté de acuerdo; muchos contratos ya lo permiten.",
+            },
+            {
+                question: "¿El dividendo sube con la UF?",
+                answer: "En UF la cuota es fija, pero en pesos sube junto con la inflación. Si tu sueldo no se reajusta, el dividendo pesa cada año un poco más.",
+            },
+        ],
+    },
 };
 
 export function getToolCopy(slug: string): ToolCopy | undefined {

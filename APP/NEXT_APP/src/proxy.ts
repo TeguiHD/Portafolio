@@ -328,6 +328,8 @@ const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
 const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js', '/ia/relieve.worker.js'])
 const CSP_VOZ = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self'"
 const PAGINAS_CON_WASM = new Set(['/ia/lapiz'])
+/** Los Workers de las herramientas de PDF y de imagen a texto: compilan su WebAssembly con la misma CSP cerrada del motor. */
+const WORKERS_DOCUMENTOS = new Set(['/ia/documentos/pdfjs-6.5.438/pdf.worker.min.mjs', '/ia/documentos/tesseract-7.0.0/worker.min.js'])
 
 function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false): string {
     // Detect if running in development/localhost
@@ -440,6 +442,10 @@ function politicaDePermisos(pathname: string): string {
     }
     // Cada página pide solo lo suyo: la voz y el tarareo, el micrófono; el lápiz y el arte ASCII en vivo, la cámara.
     if (pathname === '/ia/voz' || pathname === '/ia/tararea') politica = politica.replace('microphone=()', 'microphone=(self)')
+    // Grabar la pantalla: la captura y, si se quiere, el micrófono y la cámara en su burbuja. Igual que el QR, también en su ventana del escritorio.
+    if (pathname === '/herramientas/grabar-pantalla' || pathname === '/escritorio' || pathname === '/escritorio/app/grabar-pantalla') {
+        politica = politica.replace('display-capture=()', 'display-capture=(self)').replace('microphone=()', 'microphone=(self)').replace('camera=()', 'camera=(self)').replace('picture-in-picture=()', 'picture-in-picture=(self)')
+    }
     if (pathname === '/ia/lapiz' || pathname === '/herramientas/ascii') politica = politica.replace('camera=()', 'camera=(self)')
     return politica
 }
@@ -788,6 +794,8 @@ export async function proxy(request: NextRequest) {
     const incrustable = pathname.startsWith('/insertar/')
     const enmarcable = !incrustable && enmarcableEnEscritorio(pathname)
     const csp = pathname === WORKER_MOTOR
+        ? CSP_MOTOR
+        : WORKERS_DOCUMENTOS.has(pathname)
         ? CSP_MOTOR
         : WORKERS_IA.has(pathname)
         ? CSP_VOZ

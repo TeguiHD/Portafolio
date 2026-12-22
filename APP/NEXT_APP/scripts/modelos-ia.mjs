@@ -13,7 +13,11 @@
  * - Tararea: ONNX Runtime Web (MIT) en su compilación solo WebAssembly, de la misma versión que la voz, y el modelo de
  *   basic-pitch 0.4.0 (Spotify, Apache-2.0) en ONNX: nmp.onnx, 230 KB.
  *
- * Cada archivo se comprueba contra su SHA-256 fijado aquí; los paquetes de npm, además, contra la integridad que publica
+ * - Herramientas de PDF y de imagen a texto: el Worker de pdf.js (Mozilla, Apache-2.0) con sus letras y tablas de
+ *   caracteres, y Tesseract (Apache-2.0) con su modelo de español (tessdata, Apache-2.0). Se copian de node_modules,
+ *   donde pnpm ya comprobó su integridad contra pnpm-lock.yaml; el modelo de español se baja con su SHA-256.
+ *
+ * Cada archivo que se baja se comprueba contra su SHA-256 fijado aquí; los paquetes de npm, además, contra la integridad que publica
  * el registro. Los archivos no van al repositorio (pesan ~120 MB): public/ia/*\/ está en .gitignore y este script se
  * corre antes de compilar (construir-imagen.sh copia public/ tal cual).
  *
@@ -23,12 +27,12 @@
  */
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PUBLICO = fileURLToPath(new URL("../public/ia/", import.meta.url));
+const APP = fileURLToPath(new URL("../", import.meta.url)), PUBLICO = join(APP, "public/ia/");
 
 const PAQUETES = [
     {
@@ -73,6 +77,20 @@ const PAQUETES = [
             "wasm/vision_wasm_internal.wasm": "6a5c64584c2ab61c763b6e204afbdbc7ce1caf7f5216187322bca8df94f646bc",
         },
     },
+    {
+        nombre: "@tesseract.js-data/spa", version: "1.0.0",
+        tarball: "https://registry.npmjs.org/@tesseract.js-data/spa/-/spa-1.0.0.tgz",
+        sha256: "b6814aa0f4f672c6772b9a5323b85c19887d030ffcf571e5c41a8b066fbb9d16",
+        destino: "documentos/tesseract-7.0.0",
+        archivos: { "4.0.0_best_int/spa.traineddata.gz": "40be52f97b5d4eb7460073dc1f94cd546b27150333c0bf854ed7e7132db6bceb" },
+    },
+];
+
+/** Lo que ya está en node_modules con la versión que fija el lockfile: se copia tal cual (`partes`: archivos o carpetas). */
+const INSTALADOS = [
+    { paquete: "pdfjs-dist", version: "6.5.438", destino: "documentos/pdfjs-6.5.438", partes: ["legacy/build/pdf.worker.min.mjs", "cmaps", "standard_fonts", "wasm", "iccs", "LICENSE"] },
+    { paquete: "tesseract.js", version: "7.0.0", destino: "documentos/tesseract-7.0.0", partes: ["dist/worker.min.js"] },
+    { paquete: "tesseract.js-core", desde: "tesseract.js", version: "7.0.0", destino: "documentos/tesseract-7.0.0", partes: ["tesseract-core-lstm.wasm.js", "tesseract-core-simd-lstm.wasm.js", "tesseract-core-relaxedsimd-lstm.wasm.js", "LICENSE"] },
 ];
 
 const WHISPER = "https://huggingface.co/onnx-community/whisper-base_timestamped/resolve/608c49e61301901684bc36cac8f74b95ff6b5a8e";
@@ -158,6 +176,14 @@ for (const p of PAQUETES) {
 for (const s of SUELTOS) {
     if (await vigente(s.destino, s.sha256)) continue;
     await guardar(s.destino, await bajar(s.url, s.sha256));
+}
+for (const p of INSTALADOS) {
+    let raiz = await realpath(join(APP, "node_modules", p.desde ?? p.paquete));
+    if (p.desde) raiz = await realpath(join(dirname(raiz), p.paquete));
+    const { version } = JSON.parse(await readFile(join(raiz, "package.json"), "utf8"));
+    if (version !== p.version) throw new Error(`${p.paquete}: instalada la ${version}, se esperaba la ${p.version} (cambia también src/lib/ia-rutas.ts)`);
+    for (const parte of p.partes) await cp(join(raiz, parte), join(PUBLICO, p.destino, parte.split("/").at(-1)), { recursive: true, dereference: true });
+    console.log(p.destino, p.paquete);
 }
 // MediaPipe no trae el texto de su licencia en el paquete: es la misma Apache-2.0 que la de transformers.js.
 const apache = join("lapiz/mediapipe-0.10.35", "LICENSE");

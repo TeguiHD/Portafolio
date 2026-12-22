@@ -41,17 +41,17 @@
 :root[data-tema="claro"] .tools-workspace :is(.studio-field input, .studio-field textarea, .studio-field select) { border-color: var(--linea-2); background: var(--fondo); color: var(--txt); }
 :root[data-tema="claro"] .tools-workspace .studio-button { border-color: var(--linea-2); color: var(--txt); background: var(--sup); }
 :root[data-tema="claro"] .tools-workspace .studio-button:hover { background: color-mix(in srgb, var(--txt) 5%, var(--sup)); border-color: color-mix(in srgb, var(--txt) 26%, transparent); }
-:root[data-tema="claro"] .tools-workspace .studio-button-primary { background: #0d9488; color: #fff; border-color: transparent; }
-:root[data-tema="claro"] .tools-workspace .studio-button-primary:hover { background: #0f766e; }
+:root[data-tema="claro"] .tools-workspace .studio-button-primary { background: var(--boton); color: var(--boton-tinta); border-color: transparent; }
+:root[data-tema="claro"] .tools-workspace .studio-button-primary:hover { background: var(--boton-2); }
 :root[data-tema="claro"] .tools-workspace .studio-segment { color: var(--mut); }
 :root[data-tema="claro"] .tools-workspace .studio-segment:hover { color: var(--txt); }
 :root[data-tema="claro"] .tools-workspace .studio-segment[aria-pressed="true"] { background: var(--sup); color: var(--txt); box-shadow: inset 0 0 0 1px var(--linea-2); }
-:root[data-tema="claro"] .tools-workspace ::selection { color: #fff; background: #0d9488; }
+:root[data-tema="claro"] .tools-workspace ::selection { color: var(--boton-tinta); background: var(--boton); }
 
 /* ---- Mesa de trabajo (familia de imágenes): el escenario y su tablero de transparencia ---- */
-:root[data-tema="claro"] .tools-workspace .mesa-escenario { background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, #0d9488 9%, transparent), transparent 65%), var(--fondo-2); }
+:root[data-tema="claro"] .tools-workspace .mesa-escenario { background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--boton) 12%, transparent), transparent 65%), var(--fondo-2); }
 :root[data-tema="claro"] .tools-workspace .mesa-escenario[data-fondo="transparent"] .mesa-lienzo { background: repeating-conic-gradient(#e5e7eb 0 25%, #f8fafc 0 50%) 0 0 / 20px 20px; }
-:root[data-tema="claro"] .tools-workspace .mesa { --mesa-acento: #0d9488; --mesa-linea: var(--linea); --mesa-linea2: var(--linea-2); --mesa-panel: var(--sup); --mesa-mut: var(--mut); --mesa-txt: var(--txt); }
+:root[data-tema="claro"] .tools-workspace .mesa { --mesa-acento: #8a5200; --mesa-borrar: #b3103a; --mesa-restaurar: #046a4c; --mesa-linea: var(--linea); --mesa-linea2: var(--linea-2); --mesa-panel: var(--sup); --mesa-mut: var(--mut); --mesa-txt: var(--txt); }
 
 /* ---- Entradas de formulario sueltas con fondo oscuro fijo ---- */
 :root[data-tema="claro"] .tools-workspace :is(input, textarea, select):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]) { color-scheme: light; }
