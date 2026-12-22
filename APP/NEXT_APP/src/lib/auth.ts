@@ -15,6 +15,9 @@ import { logger } from "@/lib/logger"
 import { createUserSession, updateSessionActivity } from "@/lib/session-manager"
 import { verifyMFA, useRecoveryCode } from "@/lib/mfa"
 import { sanitizeAuthRedirect } from "@/lib/url-security"
+import { comprobarEntrada } from "@/lib/llaves.server"
+import { checkRateLimit } from "@/lib/redis"
+import type { AuthenticationResponseJSON } from "@simplewebauthn/server"
 import type { Role } from '@/generated/prisma/client'
 import { headers } from "next/headers"
 
@@ -58,6 +61,23 @@ class MFARequiredError extends CredentialsSignin {
 
 class InvalidMFACodeError extends CredentialsSignin {
     code = "mfa_invalid"
+}
+
+/** La llave no está en ninguna cuenta (se quitó del perfil): el navegador puede dejar de ofrecerla. */
+class LlaveDesconocidaError extends CredentialsSignin {
+    code = "llave_desconocida"
+}
+
+/** La respuesta del equipo, tal como la manda el navegador. Lo demás lo comprueba la firma. */
+function leerRespuestaDeLlave(texto: unknown): AuthenticationResponseJSON | null {
+    if (typeof texto !== "string" || texto.length > 16_384) return null
+    try {
+        const r = JSON.parse(texto) as AuthenticationResponseJSON
+        const partes = [r?.id, r?.response?.clientDataJSON, r?.response?.authenticatorData, r?.response?.signature]
+        return partes.every((p) => typeof p === "string" && p.length > 0) && (r.response.userHandle === undefined || typeof r.response.userHandle === "string") ? r : null
+    } catch {
+        return null
+    }
 }
 
 const SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
@@ -390,6 +410,60 @@ const nextAuth = NextAuth({
                 return {
                     id: user.id,
                     email: decryptedEmail,
+                    name: user.name,
+                    role: user.role,
+                    sessionTokenId: generateTokenId(),
+                    loginIp: ipAddress,
+                    loginUserAgent: userAgent,
+                    loginGeo: geoDeCloudflare(headersList),
+                }
+            }
+        }),
+        /**
+         * Entrar con una llave de acceso (passkey). No pide correo, clave ni código: el equipo firma un reto de un solo uso
+         * después de comprobar la huella, la cara o el PIN, y la firma solo vale para este dominio.
+         */
+        Credentials({
+            id: "llave",
+            name: "llave",
+            credentials: { respuesta: { type: "text" } },
+            async authorize(credentials) {
+                const headersList = await headers()
+                const ipAddress = ipCliente(headersList)
+                const userAgent = headersList.get('user-agent') || 'unknown'
+                const rechazo = (reason: string, userId?: string) => {
+                    SecurityLogger.auth({ success: false, userId, ipAddress, userAgent, reason, method: 'llave' })
+                    return null
+                }
+
+                if (shouldBlockIp(ipAddress)) return rechazo('IP_BLOCKED_THREAT_SCORE')
+                if (!(await checkRateLimit(`llave:${ipAddress}`, 20, 15 * 60)).allowed) return rechazo('RATE_LIMITED')
+                const respuesta = leerRespuestaDeLlave(credentials?.respuesta)
+                if (!respuesta) return rechazo('MISSING_CREDENTIALS')
+
+                const entrada = await comprobarEntrada(respuesta)
+                if (entrada.como === "desconocida") {
+                    rechazo('PASSKEY_UNKNOWN')
+                    throw new LlaveDesconocidaError()
+                }
+                if (entrada.como === "no") return rechazo('PASSKEY_INVALID')
+
+                const user = await prisma.user.findUnique({ where: { id: entrada.userId } })
+                if (!user?.isActive) return rechazo('ACCOUNT_SUSPENDED', entrada.userId)
+                if (!user.emailEncrypted) return rechazo('EMAIL_UNAVAILABLE', user.id)
+
+                // La pausa por claves fallidas no frena una llave: quien prueba claves ajenas no deja fuera a su titular.
+                await prisma.user.update({
+                    where: { id: user.id },
+                    data: { failedLoginAttempts: 0, lockedUntil: null, lastLoginAt: new Date(), mfaVerifiedAt: new Date() },
+                })
+                await ingresoCorrecto(user.email, ipAddress)
+                const email = decryptEmail(user.emailEncrypted)
+                SecurityLogger.auth({ success: true, userId: user.id, ipAddress, userAgent, method: 'llave' })
+
+                return {
+                    id: user.id,
+                    email,
                     name: user.name,
                     role: user.role,
                     sessionTokenId: generateTokenId(),

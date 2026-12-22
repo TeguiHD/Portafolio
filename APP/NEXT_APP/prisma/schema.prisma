@@ -47,6 +47,10 @@ model User {
   mfaRecoveryCodes    String[]                 @default([]) // Hashed recovery codes
   mfaVerifiedAt       DateTime?                // Last MFA verification
   mfaBackupEmail      String?                  // Backup email for recovery
+
+  // Llaves de acceso (WebAuthn). El identificador es al azar: el gestor de llaves del equipo lo guarda y no debe decir quién es.
+  passkeyUserId       String?                  @unique
+  passkeys            Passkey[]
   
   auditLogs           AuditLog[]
   budgets             Budget[]
@@ -92,6 +96,24 @@ model User {
   @@index([sharingCode])
   @@index([deletionStatus])
   @@index([deletionScheduledAt])
+}
+
+/// Una llave de acceso (passkey): la clave pública de un equipo o gestor. La privada nunca sale de allá.
+model Passkey {
+  id         String    @id // identificador de la credencial, en base64url
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  publicKey  Bytes
+  counter    BigInt    @default(0)
+  deviceType String    @db.VarChar(32)
+  backedUp   Boolean   @default(false)
+  transports String[]  @default([])
+  aaguid     String    @db.VarChar(36)
+  name       String    @db.VarChar(60)
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  @@index([userId])
 }
 
 // User account lifecycle states for GDPR compliance

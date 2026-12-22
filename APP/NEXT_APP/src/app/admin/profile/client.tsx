@@ -9,6 +9,9 @@ import { copiarTexto } from "@/lib/tools/copiar";
 import {
     Shield, Activity, Monitor, Clock, Key, Edit3, Save, X, LogOut, Download, Eye, EyeOff, CheckCircle, AlertTriangle, Globe, RefreshCw, Copy, Check, Smartphone, ChevronDown, Loader2, QrCode, ShieldCheck, ShieldOff, MapPin, Laptop, Tablet
 } from "lucide-react";
+import type { LlaveGuardada } from "@/lib/llaves";
+import { FOCO, BTN_PRI, BTN_SEC, BTN_ICONO, CAMPO, CAMPO_CODIGO, OJO, ETIQUETA, BLOQUE, TITULO_BLOQUE, SECCION, CUENTA, GIRO } from "./estilos";
+import { LlavesDeAcceso } from "./Llaves";
 
 // ─── Types ─────────────────────────────────────────────────────────
 interface ProfileUser {
@@ -51,24 +54,11 @@ interface ActivityInfo {
     createdAt: string;
 }
 
+/** Las llaves de acceso, con el dominio y el identificador que ve el gestor de llaves del equipo. */
+interface Llaves { rpID: string; quien: string | null; iniciales: LlaveGuardada[] }
+
 /** Una sola página (sin pestañas): el índice baja a cada sección. ?tab= de los enlaces viejos (notificaciones) lleva a su sección. */
 const SECCION_DE_TAB: Record<string, string> = { general: "datos", security: "seguridad", sessions: "sesiones", permissions: "permisos", activity: "actividad" };
-
-// ─── Estilos (tokens del tema: valen en claro y oscuro) ────────────
-const FOCO = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]";
-const BTN_PRI = `inline-flex items-center justify-center gap-2 min-h-10 max-sm:min-h-11 px-4 rounded-lg bg-[var(--acento)] text-[var(--acento-tinta)] text-sm font-semibold transition-opacity duration-150 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed motion-reduce:transition-none ${FOCO}`;
-const BTN_SEC = `inline-flex items-center justify-center gap-2 min-h-10 max-sm:min-h-11 px-4 rounded-lg border border-[var(--linea-2)] text-[var(--txt)] text-sm font-medium transition-colors duration-150 hover:bg-[color-mix(in_srgb,var(--txt)_4%,transparent)] disabled:opacity-50 disabled:cursor-not-allowed motion-reduce:transition-none ${FOCO}`;
-const BTN_ICONO = `grid place-items-center size-10 max-sm:size-11 shrink-0 rounded-lg text-[var(--mut)] transition-colors duration-150 hover:text-[var(--txt)] hover:bg-[color-mix(in_srgb,var(--txt)_6%,transparent)] disabled:opacity-50 motion-reduce:transition-none ${FOCO}`;
-const CAMPO = "w-full min-h-10 max-sm:min-h-11 px-3 rounded-lg bg-[var(--fondo-2)] border border-[var(--linea-2)] text-[var(--txt)] text-sm placeholder:text-[var(--mut)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--acento)]";
-const CAMPO_CODIGO = "w-full min-h-12 px-3 rounded-lg bg-[var(--fondo-2)] border border-[var(--linea-2)] text-[var(--txt)] text-center text-2xl font-mono tracking-[0.5em] placeholder:text-[var(--mut)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--acento)]";
-const OJO = `absolute inset-y-0 right-0 grid w-10 place-items-center rounded-r-lg text-[var(--mut)] transition-colors duration-150 hover:text-[var(--txt)] motion-reduce:transition-none ${FOCO}`;
-const ETIQUETA = "block mb-1.5 text-sm font-medium text-[var(--txt)]";
-/** Bloque con título, sin caja: una línea arriba y aire (las reglas del panel dejan borde y fondo para tablas y gráficos). */
-const BLOQUE = "border-t border-[var(--linea)] pt-6";
-const TITULO_BLOQUE = "text-base font-semibold text-[var(--txt)]";
-const SECCION = "flex items-center gap-2 text-[15px] font-semibold text-[var(--mut)]";
-const CUENTA = "rounded-full bg-[color-mix(in_srgb,var(--txt)_8%,transparent)] px-2 py-0.5 text-xs font-medium tabular-nums text-[var(--mut)]";
-const GIRO = "animate-spin motion-reduce:animate-none";
 
 const ROLES: Record<string, string> = {
     SUPERADMIN: "Superadministrador",
@@ -198,12 +188,14 @@ export function ProfilePageClient({
     permissions,
     recentActivity,
     totalActivityCount,
+    llaves,
 }: {
     user: ProfileUser;
     sessions: SessionInfo[];
     permissions: PermissionInfo[];
     recentActivity: ActivityInfo[];
     totalActivityCount: number;
+    llaves: Llaves;
 }) {
     const [isEditing, setIsEditing] = useState(false);
     const router = useRouter();
@@ -372,7 +364,7 @@ export function ProfilePageClient({
                 ))}
             </nav>
 
-            <div id="seguridad" className="scroll-mt-24"><SecurityTab mfaEnabled={user.mfaEnabled} passwordChangedAt={user.passwordChangedAt} /></div>
+            <div id="seguridad" className="scroll-mt-24"><SecurityTab mfaEnabled={user.mfaEnabled} passwordChangedAt={user.passwordChangedAt} llaves={llaves} /></div>
             <div id="sesiones" className="scroll-mt-24"><SessionsTab sessions={sessions} onRevoke={handleRevokeSession} /></div>
             <div id="actividad" className="scroll-mt-24"><ActivityTab initialActivities={recentActivity} totalCount={totalActivityCount} /></div>
             {user.role !== "SUPERADMIN" && <div id="permisos" className="scroll-mt-24"><PermissionsTab permissions={permissions} role={user.role} /></div>}
@@ -449,7 +441,7 @@ function TusDatos({ user }: { user: ProfileUser }) {
 }
 
 // ─── Security Tab ──────────────────────────────────────────────────
-function SecurityTab({ mfaEnabled: initialMfaEnabled, passwordChangedAt }: { mfaEnabled: boolean; passwordChangedAt: string | null }) {
+function SecurityTab({ mfaEnabled: initialMfaEnabled, passwordChangedAt, llaves }: { mfaEnabled: boolean; passwordChangedAt: string | null; llaves: Llaves }) {
     return (
         <div className="space-y-6">
             {/* 2FA obligatoria */}
@@ -470,6 +462,7 @@ function SecurityTab({ mfaEnabled: initialMfaEnabled, passwordChangedAt }: { mfa
                 <ChangePasswordCard ultimoCambio={passwordChangedAt} />
                 <MFASetupCard initialMfaEnabled={initialMfaEnabled} />
             </div>
+            <LlavesDeAcceso {...llaves} puedeAgregar={initialMfaEnabled} />
 
             {/* Hechos del código (auth.ts y session-manager.ts), sin insignias ni normas. */}
             <ul className="space-y-1.5 text-sm text-[var(--mut)]">

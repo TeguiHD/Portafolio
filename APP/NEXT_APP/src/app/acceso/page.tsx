@@ -2,9 +2,12 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { signIn } from "next-auth/react";
+import { browserSupportsWebAuthn, WebAuthnAbortService } from "@simplewebauthn/browser";
 import { useSearchParams } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
+import { motivoLlave } from "@/lib/llaves";
 import { sanitizeRedirectPath } from "@/lib/url-security";
+import { avisarLlaveDesconocida, ofreceEnElCampo, pedirLlave } from "@/modules/portal/llaves-navegador";
 import { PaginaAcceso, Campo, Esperando } from "@/modules/portal/PaginaAcceso";
 
 function LoginForm({ alPedirFactor }: { alPedirFactor: (si: boolean) => void }) {
@@ -22,6 +25,10 @@ function LoginForm({ alPedirFactor }: { alPedirFactor: (si: boolean) => void }) 
     const [error, setError] = useState("");
     const formulario = useRef<HTMLFormElement>(null);
     const toast = useToast();
+    // Con llave de acceso: el botón está desde el servidor y se va solo en los pocos navegadores que no las conocen.
+    const [hayLlaves, setHayLlaves] = useState(true);
+    const [pidiendoLlave, setPidiendoLlave] = useState(false);
+    const [ronda, setRonda] = useState(0);
     useEffect(() => { alPedirFactor(mfaRequired); }, [mfaRequired, alPedirFactor]);
 
     // Tras un error el foco vuelve a donde hay que corregir (el botón se deshabilitó mientras se verificaba): la clave en
@@ -32,6 +39,47 @@ function LoginForm({ alPedirFactor }: { alPedirFactor: (si: boolean) => void }) 
         campo?.focus();
         campo?.select();
     }, [error, loading, mfaRequired]);
+
+    const bienvenida = useCallback(() => {
+        toast.success("¡Bienvenido!", "Redirigiendo al panel...");
+        // Hard redirect to ensure session is picked up by middleware
+        setTimeout(() => { window.location.href = callbackUrl; }, 500);
+    }, [toast, callbackUrl]);
+
+    const entrarConLlave = useCallback(async (enCampo: boolean) => {
+        if (!enCampo) { setError(""); setPidiendoLlave(true); }
+        let llave: Awaited<ReturnType<typeof pedirLlave>>;
+        try { llave = await pedirLlave(enCampo); }
+        catch (fallo) {
+            // La del campo se corta sola al abrir la otra o al salir: no hay nada que contar.
+            if (enCampo) return;
+            setPidiendoLlave(false);
+            setError(motivoLlave(fallo) ?? "");
+            setRonda((n) => n + 1);
+            return;
+        }
+        setPidiendoLlave(true);
+        setError("");
+        const r = await signIn("llave", { respuesta: JSON.stringify(llave.respuesta), redirect: false }).catch(() => null);
+        if (r && !r.error) { bienvenida(); return; }
+        setPidiendoLlave(false);
+        if (r?.code === "llave_desconocida") {
+            void avisarLlaveDesconocida(llave.rpId, llave.respuesta.id);
+            setError("Esa llave ya no está en tu cuenta. Entra con tu contraseña.");
+        } else setError("La llave no sirvió esta vez. Inténtalo de nuevo o entra con tu contraseña.");
+        setRonda((n) => n + 1);
+    }, [bienvenida]);
+
+    // Al tocar el correo, el navegador ofrece la llave junto a los correos guardados.
+    const entrar = useRef(entrarConLlave);
+    useEffect(() => { entrar.current = entrarConLlave; }, [entrarConLlave]);
+    useEffect(() => { setHayLlaves(browserSupportsWebAuthn()); }, []);
+    useEffect(() => {
+        if (mfaRequired) return;
+        let vigente = true;
+        void ofreceEnElCampo().then((si) => { if (si && vigente) void entrar.current(true); });
+        return () => { vigente = false; WebAuthnAbortService.cancelCeremony(); };
+    }, [mfaRequired, ronda]);
 
     const resetMfaStep = () => {
         setMfaRequired(false);
@@ -132,14 +180,12 @@ function LoginForm({ alPedirFactor }: { alPedirFactor: (si: boolean) => void }) 
                 })
             }).catch(() => { }); // Fire and forget
 
-            toast.success("¡Bienvenido!", "Redirigiendo al panel...");
-
-            // Hard redirect to ensure session is picked up by middleware
-            setTimeout(() => {
-                window.location.href = callbackUrl;
-            }, 500);
-        } catch {
-            setError("No hubo conexión con el servidor. Inténtalo de nuevo.");
+            bienvenida();
+        } catch (fallo) {
+            // Sobre el tope por minuto el proxy responde 429 sin la dirección que next-auth espera, y falla al leerla: eso no es falta de conexión.
+            setError(/url/i.test(String((fallo as Error | null)?.message))
+                ? "Van muchos intentos seguidos. Espera un minuto y prueba de nuevo."
+                : "No hubo conexión con el servidor. Inténtalo de nuevo.");
             setLoading(false);
         }
     };
@@ -163,7 +209,7 @@ function LoginForm({ alPedirFactor }: { alPedirFactor: (si: boolean) => void }) 
                     </>
                 ) : (
                     <>
-                        <Campo etiqueta="Correo" type="email" name="email" valor={email} alCambiar={setEmail} autoComplete="username" spellCheck={false} required autoFocus />
+                        <Campo etiqueta="Correo" type="email" name="email" valor={email} alCambiar={setEmail} autoComplete="username webauthn" spellCheck={false} required autoFocus />
                         <Campo etiqueta="Contraseña" name="password" clave valor={password} alCambiar={setPassword} autoComplete="current-password" required />
                     </>
                 )}
@@ -171,6 +217,12 @@ function LoginForm({ alPedirFactor }: { alPedirFactor: (si: boolean) => void }) 
                 <button type="submit" className="boton lleno" disabled={loading} aria-busy={loading}>
                     {loading ? <>{mfaRequired ? "Verificando" : "Entrando"} <Esperando /></> : mfaRequired ? "Verificar y entrar" : "Entrar"}
                 </button>
+                {!mfaRequired && hayLlaves ? (
+                    <button type="button" className="boton linea" disabled={loading || pidiendoLlave} aria-busy={pidiendoLlave} onClick={() => void entrarConLlave(false)}>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="8.5" r="4.5" /><path d="M11.4 11.6 20 20.2M16.2 16.4l2.3-2.3M19 19.2l1.8-1.8" /></svg>
+                        {pidiendoLlave ? <>Esperando a tu equipo <Esperando /></> : "Entrar con llave de acceso"}
+                    </button>
+                ) : null}
             </form>
             <div className="pa-pie">
                 {mfaRequired

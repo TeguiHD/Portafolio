@@ -13,6 +13,9 @@ const IP = "203.0.113.7";
 test.describe("sin navegador: límite de pedidos del proxy", () => {
     test("cada regla tiene su propio tope y su propia ventana", () => {
         expect(reglaLimite("/api/admin/notifications")).toMatchObject({ categoria: "admin", cuenta: "admin", limite: 50, ventanaMs: 60_000 });
+        expect(reglaLimite("/api/auth/llaves/entrar"), "abrir la página de acceso no gasta los intentos de entrar").toMatchObject({ categoria: "auth", cuenta: "auth-llaves", limite: 20 });
+        expect(reglaLimite("/api/auth/providers"), "la lista de formas de entrar no gasta un intento").toMatchObject({ cuenta: "auth-sesion" });
+        expect(reglaLimite("/api/auth/callback/llave")).toMatchObject({ categoria: "auth", cuenta: "auth", limite: 10 });
         expect(reglaLimite("/api/auth/session")).toMatchObject({ categoria: "auth", cuenta: "auth-sesion", limite: 30, ventanaMs: 60_000 });
         expect(reglaLimite("/api/auth/callback/credentials")).toMatchObject({ categoria: "auth", cuenta: "auth", limite: 10, ventanaMs: 60_000 });
         expect(reglaLimite("/api/finance/ocr/scan")).toMatchObject({ categoria: "finance", cuenta: "ocr", limite: 10 });
