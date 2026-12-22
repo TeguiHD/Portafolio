@@ -3,13 +3,14 @@
 import { FormEvent, useId, useState } from "react";
 import { toast } from "sonner";
 import { FilePlus2, Loader2 } from "lucide-react";
-import { parseJsonResponse } from "../../utils";
+import { agregarOferta } from "../../acciones";
+import { WORK_MODE_LABELS, type WorkMode } from "../../types";
 import { BOTON, BOTON_SEC, CAMPO, ETIQUETA } from "../../estilos";
 
-const INITIAL = { title: "", company: "", location: "", description: "" };
+const INITIAL = { title: "", company: "", location: "", salary: "", url: "", workMode: "UNSPECIFIED", description: "" };
 
 /** Formulario de vacante manual; va dentro del diálogo de la búsqueda, que pone el título. */
-export function ManualVacancyForm({ onCreated, onCancel }: { onCreated: () => void; onCancel?: () => void }) {
+export function ManualVacancyForm({ onCreated, onCancel }: { onCreated: (id: string) => void; onCancel?: () => void }) {
     const [form, setForm] = useState(INITIAL);
     const [busy, setBusy] = useState(false);
     const id = useId();
@@ -18,32 +19,19 @@ export function ManualVacancyForm({ onCreated, onCancel }: { onCreated: () => vo
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         if (largo < 40) {
-            toast.error("La descripción debe tener al menos 40 caracteres");
+            toast.error("Pega la oferta completa: hacen falta al menos 40 caracteres");
             return;
         }
 
         setBusy(true);
         try {
-            const response = await fetch("/api/jobs/vacancies", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    source: "MANUAL",
-                    title: form.title,
-                    company: form.company,
-                    location: form.location || undefined,
-                    description: form.description,
-                }),
-            });
-            const payload = await parseJsonResponse<{ error?: string }>(response);
-            if (!response.ok) {
-                throw new Error(payload.error || "No se pudo crear la vacante");
-            }
-            toast.success("Vacante creada");
+            const r = await agregarOferta({ titulo: form.title, empresa: form.company, lugar: form.location, sueldo: form.salary, enlace: form.url.trim(), modalidad: form.workMode as WorkMode, texto: form.description });
+            if ("error" in r) throw new Error(r.error);
+            toast.success("Oferta agregada");
             setForm(INITIAL);
-            onCreated();
+            onCreated(r.id);
         } catch (error) {
-            toast.error(error instanceof Error ? error.message : "Error al crear la vacante");
+            toast.error(error instanceof Error ? error.message : "No se pudo agregar la oferta");
         } finally {
             setBusy(false);
         }
@@ -87,27 +75,35 @@ export function ManualVacancyForm({ onCreated, onCancel }: { onCreated: () => vo
                 </div>
             </div>
 
-            <div>
-                <label htmlFor={`${id}-lugar`} className={ETIQUETA}>Ubicación (opcional)</label>
-                <input
-                    id={`${id}-lugar`}
-                    type="text"
-                    value={form.location}
-                    onChange={(e) => updateField("location", e.target.value)}
-                    placeholder="Santiago, Chile"
-                    className={CAMPO}
-                    disabled={busy}
-                />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                    <label htmlFor={`${id}-lugar`} className={ETIQUETA}>Ubicación (opcional)</label>
+                    <input id={`${id}-lugar`} type="text" value={form.location} onChange={(e) => updateField("location", e.target.value)} placeholder="Santiago, Chile" className={CAMPO} disabled={busy} />
+                </div>
+                <div>
+                    <label htmlFor={`${id}-modo`} className={ETIQUETA}>Modalidad</label>
+                    <select id={`${id}-modo`} value={form.workMode} onChange={(e) => updateField("workMode", e.target.value)} className={CAMPO} disabled={busy}>
+                        {Object.entries(WORK_MODE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                    </select>
+                </div>
+                <div>
+                    <label htmlFor={`${id}-sueldo`} className={ETIQUETA}>Sueldo, si lo dice</label>
+                    <input id={`${id}-sueldo`} type="text" autoComplete="off" value={form.salary} onChange={(e) => updateField("salary", e.target.value)} placeholder="1.500.000 líquidos" maxLength={140} className={CAMPO} disabled={busy} />
+                </div>
+                <div>
+                    <label htmlFor={`${id}-enlace`} className={ETIQUETA}>Enlace (opcional)</label>
+                    <input id={`${id}-enlace`} type="url" inputMode="url" autoComplete="off" value={form.url} onChange={(e) => updateField("url", e.target.value)} placeholder="https://…" className={CAMPO} disabled={busy} />
+                </div>
             </div>
 
             <div>
-                <label htmlFor={`${id}-desc`} className={ETIQUETA}>Descripción</label>
+                <label htmlFor={`${id}-desc`} className={ETIQUETA}>Texto de la oferta</label>
                 <textarea
                     id={`${id}-desc`}
                     value={form.description}
                     onChange={(e) => updateField("description", e.target.value)}
-                    placeholder="Requisitos, responsabilidades, tecnologías…"
-                    rows={5}
+                    placeholder="Pega aquí la oferta completa, con sus requisitos"
+                    rows={8}
                     required
                     aria-describedby={`${id}-cuenta`}
                     className={`${CAMPO} resize-y`}
@@ -128,12 +124,12 @@ export function ManualVacancyForm({ onCreated, onCancel }: { onCreated: () => vo
                     {busy ? (
                         <>
                             <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                            Creando…
+                            Agregando…
                         </>
                     ) : (
                         <>
                             <FilePlus2 className="size-4" aria-hidden="true" />
-                            Crear vacante
+                            Agregar oferta
                         </>
                     )}
                 </button>

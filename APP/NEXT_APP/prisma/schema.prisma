@@ -55,6 +55,9 @@ model User {
   jobVacancies        JobVacancy[]
   vacancyAnalyses     VacancyAnalysis[]
   jobApplications     JobApplication[]
+  jobCompanies JobCompany[]
+  jobLearning JobLearning[]
+  jobSearchProfile JobSearchProfile?
   jobApplicationEvents JobApplicationEvent[]
   financeAccounts     FinanceAccount[]
   financeAuditLogs    FinanceAuditLog[]
@@ -508,6 +511,16 @@ model JobVacancy {
   employmentType   VacancyEmploymentType @default(OTHER)
   workMode         VacancyWorkMode      @default(UNSPECIFIED)
   salaryRange      String?
+  /// Sueldo tal como lo dice la oferta: CLP, USD, EUR o UF; MES, ANIO u HORA.
+  salaryMin        Float?
+  salaryMax        Float?
+  salaryCurrency   String?
+  salaryPeriod     String?
+  salaryNet        Boolean              @default(false)
+  /// Código de país («CL», «US») o null si es remota sin país.
+  country          String?
+  applicantsCount     Int?
+  applicantsCheckedAt DateTime?
   postedAt         DateTime?
   expiresAt        DateTime?
   description      String
@@ -522,6 +535,7 @@ model JobVacancy {
   analyses         VacancyAnalysis[]
   adaptations      CvVacancyAdaptation[]
   applications     JobApplication[]
+  applicantCounts  VacancyApplicantCount[]
 
   @@unique([userId, source, sourceExternalId])
   @@index([userId, createdAt])
@@ -541,6 +555,11 @@ model VacancyAnalysis {
   summary           String?
   recommendations   Json?
   learningPlan      String[]
+  decision          String?
+  /// Exigencias medidas, alertas y palabras por destacar (src/lib/empleos/calce.ts).
+  detail            Json?
+  /// Lectura crítica y cambios propuestos por la IA, ya revisados.
+  ai                Json?
   createdAt         DateTime    @default(now())
 
   user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -588,6 +607,11 @@ model JobApplication {
   appliedAt        DateTime?
   lastStatusAt     DateTime             @default(now())
   closureReason    String?
+  /// Qué viene y cuándo («Entrevista técnica», jueves 24 a las 10:00).
+  nextStep         String?
+  nextStepAt       DateTime?
+  /// Oferta recibida, en pesos líquidos al mes.
+  offerNet         Int?
   createdAt        DateTime             @default(now())
   updatedAt        DateTime             @updatedAt
 
@@ -601,6 +625,64 @@ model JobApplication {
   @@index([userId, status])
   @@index([vacancyId])
   @@index([lastStatusAt])
+  @@index([userId, nextStepAt])
+}
+
+/// Cuántas personas habían postulado a una oferta en cada revisión.
+model VacancyApplicantCount {
+  id        String     @id @default(cuid())
+  vacancyId String
+  count     Int
+  createdAt DateTime   @default(now())
+
+  vacancy   JobVacancy @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+
+  @@index([vacancyId, createdAt])
+}
+
+/// Empresas que el usuario sigue o sobre las que anotó algo.
+model JobCompany {
+  id        String   @id @default(cuid())
+  userId    String
+  /// Nombre sin mayúsculas, acentos ni «SpA»/«Ltda»: une las ofertas de una misma empresa.
+  key       String
+  name      String
+  country   String?
+  website   String?
+  following Boolean  @default(false)
+  rating    Int?
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+}
+
+/// Qué está aprendiendo el usuario a partir de lo que piden las ofertas.
+model JobLearning {
+  id        String   @id @default(cuid())
+  userId    String
+  skill     String
+  status    String   @default("PENDIENTE")
+  note      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skill])
+}
+
+/// Con qué se comparan las ofertas: sueldo líquido de hoy y meta, en pesos al mes.
+model JobSearchProfile {
+  userId     String   @id
+  currentNet Int?
+  targetNet  Int?
+  updatedAt  DateTime @updatedAt
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model JobApplicationEvent {
@@ -1219,6 +1301,10 @@ enum JobSource {
   WORKANA
   TRABAJA_ESTADO
   BNE
+  REMOTIVE
+  HIMALAYAS
+  REMOTEOK
+  JOBICY
   OTHER
 }
 
@@ -1248,7 +1334,10 @@ enum JobApplicationStatus {
   PENDING
   CV_ADAPTED
   CV_SENT
+  SCREENING
+  TECH_TEST
   INTERVIEW
+  OFFER
   ACCEPTED
   REJECTED
   CLOSED

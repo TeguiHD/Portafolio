@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { CampoNumero } from "@/components/ui/CampoNumero";
 import { toast } from "sonner";
 import { ExternalLink, GitCompareArrows, ArrowRight, Loader2 } from "lucide-react";
 import DialogoFormulario from "@/app/admin/gestion-comercial/dialogo-formulario";
@@ -8,14 +10,19 @@ import { ScoreBadge } from "../../components/ScoreBadge";
 import { formatDate } from "../../utils";
 import { STATUS_LABELS } from "../../types";
 import type { ApplicationItem, ApplicationStatus } from "../../types";
-import { addApplicationNoteAction } from "../actions";
-import { BOTON, BOTON_SEC, CAMPO, TITULO } from "../../estilos";
+import { addApplicationNoteAction, guardarPasoAction } from "../actions";
+import { anotarPostulantes } from "../../acciones";
+import { crecimiento, paraCampo } from "../fechas";
+import { BOTON, BOTON_SEC, CAMPO, ETIQUETA, TITULO } from "../../estilos";
 
 const STATUS_STYLE: Record<ApplicationStatus, string> = {
     PENDING: "text-[var(--txt)]",
     CV_ADAPTED: "text-[var(--txt)]",
     CV_SENT: "text-[var(--txt)]",
-    INTERVIEW: "text-amber-400",
+    SCREENING: "text-[var(--txt)]",
+    TECH_TEST: "text-[var(--txt)]",
+    INTERVIEW: "text-[var(--txt)]",
+    OFFER: "text-emerald-400",
     ACCEPTED: "text-emerald-400",
     REJECTED: "text-red-400",
     CLOSED: "text-[var(--mut)]",
@@ -45,6 +52,7 @@ function Detalle({ application, cerrar }: { application: ApplicationItem; cerrar
     const [noteText, setNoteText] = useState("");
     const [pending, startTransition] = useTransition();
     const id = useId();
+    const router = useRouter();
 
     function handleAddNote() {
         if (!noteText.trim()) {
@@ -60,6 +68,7 @@ function Detalle({ application, cerrar }: { application: ApplicationItem; cerrar
             }
             toast.success("Nota agregada");
             setNoteText("");
+            router.refresh();
         });
     }
 
@@ -76,10 +85,10 @@ function Detalle({ application, cerrar }: { application: ApplicationItem; cerrar
                 </Dato>
                 <Dato termino="Último cambio">{formatDate(application.lastStatusAt)}</Dato>
                 {application.cvVersion && <Dato termino="CV usado">{application.cvVersion.name}</Dato>}
-                {application.adaptation && (
-                    <Dato termino="Adaptación">{application.adaptation.mode === "AUTO" ? "Automática" : "Asistida"}</Dato>
-                )}
+                {application.appliedAt && <Dato termino="Postulaste el">{formatDate(application.appliedAt)}</Dato>}
             </dl>
+
+            <Proximo application={application} />
 
             <div className="flex flex-wrap gap-2">
                 {application.vacancy.sourceUrl && (
@@ -192,6 +201,36 @@ function Detalle({ application, cerrar }: { application: ApplicationItem; cerrar
                 </button>
             </div>
         </div>
+    );
+}
+
+/** Lo que viene en el proceso, el monto si hubo oferta y cuánta gente compite: se guarda junto. */
+function Proximo({ application }: { application: ApplicationItem }) {
+    const id = useId(), router = useRouter(), [pendiente, empezar] = useTransition();
+    const { vacancy } = application, crece = crecimiento(vacancy.applicants);
+    const [paso, setPaso] = useState(application.nextStep ?? ""), [cuando, setCuando] = useState(() => paraCampo(application.nextStepAt));
+    const [oferta, setOferta] = useState<number | null>(application.offerNet ?? null), [cuantos, setCuantos] = useState<number | null>(vacancy.applicantsCount ?? null);
+    const guardar = () => empezar(async () => {
+        const r = await guardarPasoAction(application.id, { paso, cuando: cuando ? new Date(cuando).toISOString() : null, ofertaLiquida: oferta || null });
+        if ("error" in r) { toast.error(r.error); return; }
+        if (cuantos !== null && cuantos !== vacancy.applicantsCount) {
+            const g = await anotarPostulantes(vacancy.id, cuantos);
+            if ("error" in g) { toast.error(g.error); return; }
+        }
+        toast.success("Guardado");
+        router.refresh();
+    });
+    return (
+        <section aria-labelledby={`${id}-t`}>
+            <h3 id={`${id}-t`} className={`${TITULO} mb-3`}>Lo que viene</h3>
+            <form onSubmit={(e) => { e.preventDefault(); guardar(); }} className="grid gap-4 sm:grid-cols-2">
+                <div><label htmlFor={`${id}-p`} className={ETIQUETA}>Próximo paso</label><input id={`${id}-p`} value={paso} onChange={(e) => setPaso(e.target.value)} maxLength={160} autoComplete="off" placeholder="Entrevista con la jefa técnica" className={CAMPO} /></div>
+                <div><label htmlFor={`${id}-c`} className={ETIQUETA}>Cuándo</label><input id={`${id}-c`} type="datetime-local" value={cuando} onChange={(e) => setCuando(e.target.value)} className={CAMPO} /></div>
+                <div><label htmlFor={`${id}-o`} className={ETIQUETA}>Oferta líquida al mes, si ya la hay</label><CampoNumero id={`${id}-o`} valor={oferta} alCambiar={setOferta} placeholder="1.800.000" className={`${CAMPO} tabular-nums`} /></div>
+                <div><label htmlFor={`${id}-g`} className={ETIQUETA}>Postulantes que muestra el portal</label><CampoNumero id={`${id}-g`} valor={cuantos} alCambiar={setCuantos} aria-describedby={crece ? `${id}-cr` : undefined} className={`${CAMPO} tabular-nums`} />{crece && <p id={`${id}-cr`} className="mt-1 text-xs text-[var(--mut)]">{crece}</p>}</div>
+                <div className="sm:col-span-2"><button type="submit" disabled={pendiente} className={BOTON}>{pendiente && <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}{pendiente ? "Guardando…" : "Guardar"}</button></div>
+            </form>
+        </section>
     );
 }
 

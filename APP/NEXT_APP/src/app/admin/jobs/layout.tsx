@@ -17,7 +17,7 @@ export default async function JobsLayout({ children }: { children: ReactNode }) 
                     Postulaciones
                 </h1>
                 <p className="mt-3 max-w-[60ch] text-base text-[var(--mut)]">
-                    Busca vacantes, compáralas con tu currículum y sigue cada postulación.
+                    Encuentra ofertas, entiende qué piden de verdad y sigue cada proceso hasta la oferta.
                 </p>
             </header>
             <JobsSubNav />

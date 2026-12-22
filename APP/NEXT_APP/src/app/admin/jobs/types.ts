@@ -24,6 +24,10 @@ export type VacancyItem = {
     workMode: WorkMode;
     isActive: boolean;
     updatedAt: string;
+    /** Sueldo escrito, líquido estimado y cuánto cambia frente al actual. */
+    sueldo: { texto: string; liquidoMin: number | null; liquidoMax: number | null; pctMin: number | null; pctMax: number | null } | null;
+    applicantsCount: number | null;
+    decision: string | null;
     analyses: Array<{
         id: string;
         matchScore: number;
@@ -39,7 +43,10 @@ export type ApplicationStatus =
     | "PENDING"
     | "CV_ADAPTED"
     | "CV_SENT"
+    | "SCREENING"
+    | "TECH_TEST"
     | "INTERVIEW"
+    | "OFFER"
     | "ACCEPTED"
     | "REJECTED"
     | "CLOSED";
@@ -61,12 +68,18 @@ export type ApplicationItem = {
     sourceUrl: string | null;
     lastStatusAt: string;
     appliedAt?: string | null;
+    nextStep: string | null;
+    nextStepAt: string | null;
+    offerNet: number | null;
     vacancy: {
         id: string;
         title: string;
         company: string;
         sourceUrl: string | null;
         source: string;
+        /** Postulantes en cada revisión, de la más antigua a la más nueva. */
+        applicants: { count: number; at: string }[];
+        applicantsCount: number | null;
     };
     analysis: {
         id: string;
@@ -84,57 +97,23 @@ export type ApplicationItem = {
     events: ApplicationEvent[];
 };
 
-export type AnalysisSnapshot = {
-    analysisId: string;
-    adaptationId: string | null;
-    adaptedCvVersionId: string | null;
-    matchScore: number;
-    missingSkills: string[];
-    summary: string | null;
-};
-
-export type AiProviderChoice = "AUTO" | "GROQ" | "OPENROUTER";
-
-export type AiModelOption = {
-    id: string;
-    provider: Exclude<AiProviderChoice, "AUTO">;
-    label: string;
-};
-
-export const AI_MODEL_OPTIONS: AiModelOption[] = [
-    { id: "qwen/qwen3-32b", provider: "GROQ", label: "Qwen 3 32B (Groq)" },
-    { id: "openai/gpt-oss-120b", provider: "GROQ", label: "GPT-OSS 120B (Groq)" },
-    { id: "nvidia/nemotron-3-super:free", provider: "OPENROUTER", label: "NVIDIA Nemotron 3 Super (OpenRouter)" },
-    { id: "z-ai/glm-4.5-air:free", provider: "OPENROUTER", label: "Z.ai GLM 4.5 Air (OpenRouter)" },
-    { id: "minimax/minimax-m2.5:free", provider: "OPENROUTER", label: "MiniMax M2.5 (OpenRouter)" },
-    { id: "google/gemma-3-27b-it:free", provider: "OPENROUTER", label: "Google Gemma 3 27B (OpenRouter)" },
-];
-
 export const STATUS_LABELS: Record<ApplicationStatus, string> = {
-    PENDING: "Pendiente",
-    CV_ADAPTED: "CV adaptado",
-    CV_SENT: "Enviado",
+    PENDING: "Por postular",
+    CV_ADAPTED: "CV listo",
+    CV_SENT: "Enviada",
+    SCREENING: "Primer filtro",
+    TECH_TEST: "Prueba",
     INTERVIEW: "Entrevista",
-    ACCEPTED: "Aceptado",
-    REJECTED: "Rechazado",
-    CLOSED: "Cerrado",
+    OFFER: "Oferta",
+    ACCEPTED: "Aceptada",
+    REJECTED: "Rechazada",
+    CLOSED: "Cerrada",
 };
 
-export const STATUS_NEXT: Record<ApplicationStatus, ApplicationStatus | null> = {
-    PENDING: "CV_ADAPTED",
-    CV_ADAPTED: "CV_SENT",
-    CV_SENT: "INTERVIEW",
-    INTERVIEW: "ACCEPTED",
-    ACCEPTED: null,
-    REJECTED: null,
-    CLOSED: null,
-};
+/** Las fases en orden; rechazada y cerrada son salidas, no pasos. */
+export const FASES: ApplicationStatus[] = ["PENDING", "CV_ADAPTED", "CV_SENT", "SCREENING", "TECH_TEST", "INTERVIEW", "OFFER", "ACCEPTED"];
 
-export const STATUS_TERMINAL: Set<ApplicationStatus> = new Set([
-    "ACCEPTED",
-    "REJECTED",
-    "CLOSED",
-]);
+export const STATUS_TERMINAL: Set<ApplicationStatus> = new Set(["ACCEPTED", "REJECTED", "CLOSED"]);
 
 export const SOURCE_LABELS: Record<string, string> = {
     MANUAL: "Manual",
@@ -152,5 +131,9 @@ export const SOURCE_LABELS: Record<string, string> = {
     WORKANA: "Workana",
     TRABAJA_ESTADO: "Trabaja en el Estado",
     BNE: "BNE",
+    REMOTIVE: "Remotive",
+    HIMALAYAS: "Himalayas",
+    REMOTEOK: "Remote OK",
+    JOBICY: "Jobicy",
     OTHER: "Otro",
 };

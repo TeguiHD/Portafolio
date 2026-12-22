@@ -1,6 +1,10 @@
 import { requirePagePermission } from "@/lib/page-security";
 import { prisma } from "@/lib/prisma";
 import SearchClient from "./client";
+import { yaEsLiquido } from "../components/Piezas";
+import { sueldoDe } from "@/services/empleos/analisis";
+import { baseSueldo, comparar, pagaEnChile } from "@/services/empleos/datos";
+import { escribirSueldo } from "@/lib/empleos/sueldo-oferta";
 import type { CvVersionOption, VacancyItem } from "../types";
 
 export const dynamic = "force-dynamic";
@@ -10,14 +14,14 @@ export default async function JobsSearchPage() {
 
     const userId = session.user.id;
 
-    const [vacanciesRaw, cvVersionsRaw] = await Promise.all([
+    const [vacanciesRaw, cvVersionsRaw, base] = await Promise.all([
         prisma.jobVacancy.findMany({
             where: { userId, isActive: true },
             include: {
                 analyses: {
                     orderBy: { createdAt: "desc" },
                     take: 1,
-                    select: { id: true, matchScore: true, createdAt: true },
+                    select: { id: true, matchScore: true, decision: true, createdAt: true },
                 },
                 _count: { select: { analyses: true, applications: true } },
             },
@@ -30,7 +34,15 @@ export default async function JobsSearchPage() {
             orderBy: [{ isDefault: "desc" }, { updatedAt: "desc" }],
             take: 5,
         }),
+        baseSueldo(userId),
     ]);
+
+    const sueldoDeFila = (v: (typeof vacanciesRaw)[number]): VacancyItem["sueldo"] => {
+        const dicho = sueldoDe(v);
+        if (!dicho) return null;
+        const c = comparar(dicho, pagaEnChile(v, dicho), base), repetido = yaEsLiquido(dicho);
+        return { texto: escribirSueldo(dicho), liquidoMin: repetido ? null : c?.liquido.min ?? null, liquidoMax: c?.liquido.max ?? null, pctMin: c?.cambio?.pctMin ?? null, pctMax: c?.cambio?.pctMax ?? null };
+    };
 
     const vacancies: VacancyItem[] = vacanciesRaw.map((v) => ({
         id: v.id,
@@ -42,6 +54,9 @@ export default async function JobsSearchPage() {
         workMode: (v.workMode as VacancyItem["workMode"]) ?? "UNSPECIFIED",
         isActive: v.isActive,
         updatedAt: v.updatedAt.toISOString(),
+        sueldo: sueldoDeFila(v),
+        applicantsCount: v.applicantsCount,
+        decision: v.analyses[0]?.decision ?? null,
         analyses: v.analyses.map((a) => ({
             id: a.id,
             matchScore: a.matchScore,

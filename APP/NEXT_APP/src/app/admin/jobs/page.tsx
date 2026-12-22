@@ -1,328 +1,123 @@
 import Link from "next/link";
+import { ArrowRight, CalendarClock, MailQuestion } from "lucide-react";
 import { requireAnyPermission } from "@/lib/page-security";
 import { prisma } from "@/lib/prisma";
-import { Search, GitCompareArrows, ListChecks, ArrowRight } from "lucide-react";
-import { SOURCE_LABELS, STATUS_LABELS } from "./types";
-import { timeAgo, scoreColor } from "./utils";
-import { FILA_HOVER, TITULO } from "./estilos";
+import { STATUS_LABELS, type ApplicationStatus } from "./types";
+import { ENLACE, FILA_HOVER, TITULO } from "./estilos";
+import { hace, TextoDecision } from "./components/Piezas";
+import { ScoreBadge } from "./components/ScoreBadge";
+import { sueldoDe } from "@/services/empleos/analisis";
+import { baseSueldo, comparar, pagaEnChile } from "@/services/empleos/datos";
+import { convieneInsistir, cuandoEs } from "./pipeline/fechas";
 
 export const dynamic = "force-dynamic";
 
-type ActivityEntry = {
-    kind: "analysis" | "event";
-    id: string;
-    createdAt: Date;
-    title: string;
-    subtitle: string;
-    badge?: { label: string; className: string } | null;
-};
+/** Hasta dónde llegó cada proceso, aunque después se haya cerrado. */
+const ETAPAS: { nombre: string; desde: ApplicationStatus[] }[] = [
+    { nombre: "Enviadas", desde: ["CV_SENT", "SCREENING", "TECH_TEST", "INTERVIEW", "OFFER", "ACCEPTED"] },
+    { nombre: "Te respondieron", desde: ["SCREENING", "TECH_TEST", "INTERVIEW", "OFFER", "ACCEPTED"] },
+    { nombre: "Llegaron a entrevista", desde: ["INTERVIEW", "OFFER", "ACCEPTED"] },
+    { nombre: "Terminaron en oferta", desde: ["OFFER", "ACCEPTED"] },
+];
 
 export default async function JobsDashboardPage() {
-    const session = await requireAnyPermission([
-        "jobs.vacancies.view",
-        "jobs.applications.view",
-    ]);
-
-    const userId = session.user.id;
-    const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-
-    // Un groupBy por tabla en vez de un count por estado: 7 consultas en total y no 14 contra un pool de 5 conexiones.
-    const [
-        vacanciesByActive,
-        appsByStatus,
-        avgMatchAgg,
-        recentAnalyses,
-        recentEvents,
-        sourceCounts,
-        recentAdaptationsCount,
-    ] = await Promise.all([
-        prisma.jobVacancy.groupBy({
-            by: ["isActive"],
-            where: { userId },
-            _count: { _all: true },
-        }),
-        prisma.jobApplication.groupBy({
-            by: ["status"],
-            where: { userId },
-            _count: { _all: true },
-        }),
-        prisma.vacancyAnalysis.aggregate({
-            where: { userId },
-            _avg: { matchScore: true },
+    const { user: { id: userId } } = await requireAnyPermission(["jobs.vacancies.view", "jobs.applications.view"]);
+    const [postulaciones, analisis, guardadas, base] = await Promise.all([
+        prisma.jobApplication.findMany({
+            where: { userId }, orderBy: { lastStatusAt: "desc" }, take: 300,
+            select: { id: true, status: true, company: true, roleTitle: true, appliedAt: true, lastStatusAt: true, nextStep: true, nextStepAt: true, vacancy: { select: { title: true, company: true } }, events: { select: { toStatus: true } } },
         }),
         prisma.vacancyAnalysis.findMany({
-            where: { userId },
-            orderBy: { createdAt: "desc" },
-            take: 5,
-            select: {
-                id: true,
-                matchScore: true,
-                createdAt: true,
-                vacancy: { select: { title: true, company: true } },
-            },
+            where: { userId, vacancy: { isActive: true, applications: { none: {} } } }, orderBy: [{ matchScore: "desc" }, { createdAt: "desc" }], take: 40,
+            select: { matchScore: true, decision: true, vacancy: { select: { id: true, title: true, company: true, createdAt: true, country: true, location: true, salaryMin: true, salaryMax: true, salaryCurrency: true, salaryPeriod: true, salaryNet: true, salaryRange: true } } },
         }),
-        prisma.jobApplicationEvent.findMany({
-            where: { userId },
-            orderBy: { createdAt: "desc" },
-            take: 5,
-            select: {
-                id: true,
-                toStatus: true,
-                fromStatus: true,
-                createdAt: true,
-                application: {
-                    select: {
-                        vacancy: { select: { title: true, company: true } },
-                    },
-                },
-            },
-        }),
-        prisma.jobVacancy.groupBy({
-            by: ["source"],
-            where: { userId, isActive: true },
-            _count: { _all: true },
-        }),
-        prisma.cvVacancyAdaptation.count({
-            where: {
-                vacancy: { userId },
-                createdAt: { gte: sevenDaysAgo },
-            },
-        }),
+        prisma.jobVacancy.count({ where: { userId, isActive: true } }),
+        baseSueldo(userId),
     ]);
-
-    const activeVacancies = vacanciesByActive.find((r) => r.isActive)?._count._all ?? 0;
-    const inactiveVacancies = vacanciesByActive.find((r) => !r.isActive)?._count._all ?? 0;
-    const porEstado = (status: (typeof appsByStatus)[number]["status"]) => appsByStatus.find((r) => r.status === status)?._count._all ?? 0;
-    const pendingApps = porEstado("PENDING");
-    const cvAdaptedApps = porEstado("CV_ADAPTED");
-    const cvSentApps = porEstado("CV_SENT");
-    const interviewApps = porEstado("INTERVIEW");
-    const acceptedApps = porEstado("ACCEPTED");
-    const rejectedApps = porEstado("REJECTED");
-    const closedApps = porEstado("CLOSED");
-
-    const totalApps = pendingApps + cvAdaptedApps + cvSentApps + interviewApps + acceptedApps + rejectedApps + closedApps;
-    const interviewOrHigher = interviewApps + acceptedApps;
-    const interviewRate = totalApps > 0 ? Math.round((interviewOrHigher / totalApps) * 100) : 0;
-    const avgMatch = Math.round(avgMatchAgg._avg.matchScore || 0);
-    const avgStyle = scoreColor(avgMatch);
-    const maxFunnel = Math.max(cvAdaptedApps + pendingApps, cvSentApps, interviewApps, acceptedApps, rejectedApps + closedApps, 1);
-
-    const activity: ActivityEntry[] = [
-        ...recentAnalyses.map((a) => ({
-            kind: "analysis" as const,
-            id: a.id,
-            createdAt: a.createdAt,
-            title: `Análisis: ${a.vacancy.title}`,
-            subtitle: a.vacancy.company,
-            badge: {
-                label: `${a.matchScore}%`,
-                className: `${scoreColor(a.matchScore).bg} ${scoreColor(a.matchScore).text} ${scoreColor(a.matchScore).border}`,
-            },
-        })),
-        ...recentEvents.map((e) => ({
-            kind: "event" as const,
-            id: e.id,
-            createdAt: e.createdAt,
-            title: e.application.vacancy.title,
-            subtitle: `${e.application.vacancy.company}: ${e.fromStatus ? STATUS_LABELS[e.fromStatus] : "—"} → ${STATUS_LABELS[e.toStatus]}`,
-            badge: null,
-        })),
-    ]
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .slice(0, 8);
-
-    const cifras: Array<{ label: string; value: string | number; hint: string }> = [
-        { label: "Vacantes activas", value: activeVacancies, hint: `${inactiveVacancies} archivadas` },
-        { label: "Postulaciones", value: totalApps, hint: `${pendingApps} pendientes` },
-        { label: "Llegan a entrevista", value: `${interviewRate}%`, hint: `${interviewApps} en entrevista` },
-        { label: "Coincidencia promedio", value: `${avgMatch}%`, hint: `Ajuste ${avgStyle.label.toLowerCase()}` },
+    const ahora = Date.now(), vivas = postulaciones.filter((p) => !["ACCEPTED", "REJECTED", "CLOSED"].includes(p.status));
+    const nombre = (p: (typeof postulaciones)[number]) => `${p.roleTitle || p.vacancy.title}, ${p.company || p.vacancy.company}`;
+    const agenda = vivas.filter((p) => p.nextStepAt).sort((a, b) => a.nextStepAt!.getTime() - b.nextStepAt!.getTime());
+    const calladas = vivas.filter((p) => !p.nextStepAt && convieneInsistir(p.status, p.lastStatusAt.toISOString(), ahora));
+    // Una fila por oferta: queda su mejor análisis, que viene primero.
+    const pagaMenos = (v: (typeof analisis)[number]["vacancy"]) => { const d = sueldoDe(v), c = comparar(d, pagaEnChile(v, d), base); return !!c?.cambio && c.cambio.pctMax < 0; };
+    const mejores = [...new Map([...analisis].reverse().map((a) => [a.vacancy.id, a])).values()].reverse().filter((a) => a.decision !== "pasa" && !pagaMenos(a.vacancy)).slice(0, 5);
+    const etapas = ETAPAS.map((e) => ({ ...e, n: postulaciones.filter((p) => e.desde.includes(p.status) || p.events.some((x) => e.desde.includes(x.toStatus))).length }));
+    const enviadas = etapas[0]!.n, enProceso = vivas.filter((p) => p.status !== "PENDING" && p.status !== "CV_ADAPTED").length;
+    const cifras = [
+        { n: enProceso, t: "En proceso", d: agenda.length ? `${agenda.length} con fecha` : "ninguna con fecha" },
+        { n: vivas.length - enProceso, t: "Por postular", d: "aún no enviadas" },
+        { n: guardadas, t: "Ofertas guardadas", d: `${mejores.length} buenas sin postular` },
+        { n: enviadas ? `${Math.round((etapas[1]!.n / enviadas) * 100)} %` : "Sin datos", t: "Te responden", d: `de ${enviadas} enviadas` },
     ];
-
-    const fuentes = [...sourceCounts].sort((a, b) => b._count._all - a._count._all);
-
     return (
         <div className="space-y-12">
             <dl aria-label="Resumen de postulaciones" className="grid grid-cols-2 border-y border-[var(--linea)] md:grid-cols-4">
                 {cifras.map((c, i) => (
-                    <div
-                        key={c.label}
-                        className={`flex flex-col gap-1 border-[var(--linea)] py-4 ${i % 2 === 1 ? "border-l pl-4" : "pl-0.5 pr-4"} ${i >= 2 ? "border-t md:border-t-0" : ""} ${i === 2 ? "md:border-l md:pl-4" : ""}`}
-                    >
-                        <dt className="order-2 text-sm text-[var(--mut)]">{c.label}</dt>
-                        <dd className="order-1 m-0 text-[30px] font-bold leading-tight tracking-[-0.03em] tabular-nums text-[var(--txt)]">
-                            {c.value}
-                        </dd>
-                        <dd className="order-3 m-0 font-mono text-xs text-[var(--mut)]">{c.hint}</dd>
+                    <div key={c.t} className={`flex flex-col gap-1 border-[var(--linea)] py-4 ${i % 2 === 1 ? "border-l pl-4" : "pl-0.5 pr-4"} ${i >= 2 ? "border-t md:border-t-0" : ""} ${i === 2 ? "md:border-l md:pl-4" : ""}`}>
+                        <dt className="order-2 text-sm text-[var(--mut)]">{c.t}</dt>
+                        <dd className={`order-1 m-0 font-bold leading-tight tracking-[-0.03em] tabular-nums text-[var(--txt)] ${typeof c.n === "string" && !/\d/.test(c.n) ? "text-lg" : "text-[30px]"}`}>{c.n}</dd>
+                        <dd className="order-3 m-0 text-xs text-[var(--mut)]">{c.d}</dd>
                     </div>
                 ))}
             </dl>
 
             <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,1fr)] lg:gap-14">
                 <div className="space-y-12">
-                    <section aria-labelledby="embudo-titulo">
-                        <h2 id="embudo-titulo" className={`${TITULO} mb-3`}>Embudo de postulaciones</h2>
-                        {totalApps === 0 ? (
-                            <p className="border-t border-[var(--linea)] py-4 text-[var(--mut)]">
-                                Aún no hay postulaciones. Analiza una vacante para crear la primera.
-                            </p>
+                    <section aria-labelledby="viene">
+                        <h2 id="viene" className={`${TITULO} mb-2`}>Lo que viene</h2>
+                        {agenda.length + calladas.length === 0 ? (
+                            <p className="border-t border-[var(--linea)] py-4 text-[var(--mut)]">{vivas.length ? "Nada con fecha. Anota el próximo paso desde el detalle de cada postulación." : <>Todavía no hay procesos en marcha. <Link href="/admin/jobs/portales" className={`${ENLACE} underline`}>Buscar ofertas</Link></>}</p>
                         ) : (
-                            <dl className="grid gap-3.5 border-t border-[var(--linea)] pt-4">
-                                <FunnelBar label="CV adaptados" count={cvAdaptedApps} max={maxFunnel} />
-                                <FunnelBar label="Enviados" count={cvSentApps} max={maxFunnel} />
-                                <FunnelBar label="En entrevista" count={interviewApps} max={maxFunnel} />
-                                <FunnelBar label="Aceptados" count={acceptedApps} max={maxFunnel} />
-                                <FunnelBar label="Rechazados o cerrados" count={rejectedApps + closedApps} max={maxFunnel} warning />
-                            </dl>
+                            <ul className="border-t border-[var(--linea)]">
+                                {agenda.slice(0, 6).map((p) => { const c = cuandoEs(p.nextStepAt!.toISOString()); return <Fila key={p.id} href="/admin/jobs/pipeline" Icono={CalendarClock} titulo={p.nextStep || STATUS_LABELS[p.status]} detalle={nombre(p)} cuando={c.texto} alerta={c.pasada} />; })}
+                                {calladas.slice(0, 4).map((p) => <Fila key={p.id} href="/admin/jobs/pipeline" Icono={MailQuestion} titulo="Escríbeles, llevan más de 10 días sin novedad" detalle={nombre(p)} cuando={hace(p.lastStatusAt, ahora)} />)}
+                            </ul>
                         )}
                     </section>
 
-                    <section aria-labelledby="atajos-titulo">
-                        <h2 id="atajos-titulo" className={`${TITULO} mb-2`}>Siguiente paso</h2>
-                        <ul className="border-t border-[var(--linea)]">
-                            <QuickAction
-                                href="/admin/jobs/search"
-                                icon={<Search className="size-[18px]" aria-hidden="true" />}
-                                title="Buscar vacantes"
-                                description="Importa desde LinkedIn, Computrabajo, Laborum y otros portales."
-                            />
-                            <QuickAction
-                                href="/admin/jobs/analysis"
-                                icon={<GitCompareArrows className="size-[18px]" aria-hidden="true" />}
-                                title="Análisis y adaptación"
-                                description="Compara una vacante con tu CV y adáptalo con IA."
-                            />
-                            <QuickAction
-                                href="/admin/jobs/pipeline"
-                                icon={<ListChecks className="size-[18px]" aria-hidden="true" />}
-                                title="Seguimiento"
-                                description="Avanza el estado de cada postulación."
-                            />
-                        </ul>
-                    </section>
-                </div>
-
-                <div className="space-y-12">
-                    <section aria-labelledby="actividad-titulo">
-                        <h2 id="actividad-titulo" className={`${TITULO} mb-2 flex flex-wrap items-baseline justify-between gap-x-3`}>
-                            Actividad reciente
-                            <small className="font-mono text-xs font-medium">
-                                {recentAdaptationsCount} {recentAdaptationsCount === 1 ? "adaptación" : "adaptaciones"} en 7 días
-                            </small>
-                        </h2>
-                        {activity.length === 0 ? (
-                            <p className="border-t border-[var(--linea)] py-4 text-[var(--mut)]">Sin actividad reciente.</p>
-                        ) : (
+                    <section aria-labelledby="buenas">
+                        <h2 id="buenas" className={`${TITULO} mb-2`}>Las mejores que aún no postulas</h2>
+                        {mejores.length === 0 ? <p className="border-t border-[var(--linea)] py-4 text-[var(--mut)]">Guarda ofertas en <Link href="/admin/jobs/portales" className={`${ENLACE} underline`}>Buscar</Link> y aquí quedan ordenadas por calce.</p> : (
                             <ul className="border-t border-[var(--linea)]">
-                                {activity.map((item) => (
-                                    <li
-                                        key={`${item.kind}-${item.id}`}
-                                        className="grid grid-cols-[10px_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 border-b border-[var(--linea)] px-0.5 py-3"
-                                    >
-                                        <span
-                                            aria-hidden="true"
-                                            className={`row-span-2 size-2 rounded-full ${item.kind === "analysis" ? "bg-[var(--acento)]" : "bg-[var(--mut)]"}`}
-                                        />
-                                        <p className="m-0 truncate text-sm font-semibold text-[var(--txt)]">
-                                            {item.kind === "event" && <span className="sr-only">Cambio de estado: </span>}
-                                            {item.title}
-                                        </p>
-                                        <span className="row-span-2 flex flex-col items-end gap-1">
-                                            {item.badge && (
-                                                <span className={`rounded-md border px-1.5 py-0.5 font-mono text-xs ${item.badge.className}`}>
-                                                    {item.badge.label}
-                                                </span>
-                                            )}
-                                            <time dateTime={item.createdAt.toISOString()} className="whitespace-nowrap font-mono text-xs text-[var(--mut)]">
-                                                {timeAgo(item.createdAt.toISOString())}
-                                            </time>
-                                        </span>
-                                        <p className="col-start-2 m-0 truncate text-xs text-[var(--mut)]">{item.subtitle}</p>
+                                {mejores.map((a) => (
+                                    <li key={a.vacancy.id} className="border-b border-[var(--linea)]">
+                                        <Link href={`/admin/jobs/analysis?vacancyId=${a.vacancy.id}`} className={`grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 px-1 py-3 text-sm ${FILA_HOVER} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--acento)]`}>
+                                            <span className="min-w-0"><span className="block font-semibold text-[var(--txt)]">{a.vacancy.title}</span><span className="block text-[var(--mut)]">{a.vacancy.company}, guardada {hace(a.vacancy.createdAt, ahora)}</span><TextoDecision decision={a.decision} /></span>
+                                            <ScoreBadge score={a.matchScore} />
+                                        </Link>
                                     </li>
                                 ))}
                             </ul>
                         )}
                     </section>
-
-                    <section aria-labelledby="fuentes-titulo">
-                        <h2 id="fuentes-titulo" className={`${TITULO} mb-3`}>Fuentes de las vacantes activas</h2>
-                        {fuentes.length === 0 ? (
-                            <p className="border-t border-[var(--linea)] py-4 text-[var(--mut)]">Sin vacantes activas.</p>
-                        ) : (
-                            <dl className="grid gap-3 border-t border-[var(--linea)] pt-4">
-                                {fuentes.map((row) => {
-                                    const label = SOURCE_LABELS[row.source] || row.source;
-                                    const pct = activeVacancies > 0 ? Math.round((row._count._all / activeVacancies) * 100) : 0;
-                                    return (
-                                        <div key={row.source} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 text-sm">
-                                            <dt className="truncate text-[var(--txt)]">{label}</dt>
-                                            <dd className="m-0 font-mono text-xs tabular-nums text-[var(--mut)]">
-                                                {row._count._all} ({pct}%)
-                                            </dd>
-                                            <dd aria-hidden="true" className="col-span-2 m-0 h-1.5 overflow-hidden rounded-full bg-[var(--linea-2)]">
-                                                <span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${pct}%` }} />
-                                            </dd>
-                                        </div>
-                                    );
-                                })}
-                            </dl>
-                        )}
-                    </section>
                 </div>
+
+                <section aria-labelledby="embudo">
+                    <h2 id="embudo" className={`${TITULO} mb-3`}>Hasta dónde llegan</h2>
+                    {enviadas === 0 ? <p className="border-t border-[var(--linea)] py-4 text-[var(--mut)]">Cuando envíes postulaciones, aquí se ve en qué fase se caen.</p> : (
+                        <dl className="grid gap-4 border-t border-[var(--linea)] pt-4 text-sm">
+                            {etapas.map((e) => (
+                                <div key={e.nombre} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5">
+                                    <dt className="text-[var(--txt)]">{e.nombre}</dt>
+                                    <dd className="m-0 tabular-nums text-[var(--mut)]">{e.n}{e.n !== enviadas ? ` (${Math.round((e.n / enviadas) * 100)} %)` : ""}</dd>
+                                    <dd aria-hidden="true" className="col-span-2 m-0 h-1.5 overflow-hidden rounded-full bg-[var(--linea-2)]"><span className="block h-full rounded-full bg-[var(--acento)]" style={{ width: `${(e.n / enviadas) * 100}%` }} /></dd>
+                                </div>
+                            ))}
+                        </dl>
+                    )}
+                </section>
             </div>
         </div>
     );
 }
 
-function FunnelBar({
-    label,
-    count,
-    max,
-    warning = false,
-}: {
-    label: string;
-    count: number;
-    max: number;
-    warning?: boolean;
-}) {
-    const pct = max > 0 ? Math.max((count / max) * 100, count > 0 ? 3 : 0) : 0;
+function Fila({ href, Icono, titulo, detalle, cuando, alerta = false }: { href: string; Icono: typeof CalendarClock; titulo: string; detalle: string; cuando: string; alerta?: boolean }) {
     return (
-        <div className="grid grid-cols-[minmax(7rem,9rem)_minmax(0,1fr)_2.5rem] items-center gap-3 text-sm">
-            <dt className="truncate text-[var(--mut)]">{label}</dt>
-            <dd aria-hidden="true" className="m-0 h-1.5 overflow-hidden rounded-full bg-[var(--linea-2)]">
-                <span
-                    className={`block h-full rounded-full ${warning ? "bg-red-400" : "bg-[var(--acento)]"}`}
-                    style={{ width: `${pct}%` }}
-                />
-            </dd>
-            <dd className={`m-0 text-right font-mono text-[13px] font-semibold tabular-nums ${warning ? "text-red-400" : "text-[var(--txt)]"}`}>
-                {count}
-            </dd>
-        </div>
-    );
-}
-
-function QuickAction({
-    href,
-    icon,
-    title,
-    description,
-}: {
-    href: string;
-    icon: React.ReactNode;
-    title: string;
-    description: string;
-}) {
-    return (
-        <li>
-            <Link
-                href={href}
-                className={`group grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-0.5 border-b border-[var(--linea)] px-1 py-4 text-[var(--txt)] ${FILA_HOVER} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--acento)]`}
-            >
-                <span className="row-span-2 text-[var(--mut)]">{icon}</span>
-                <span className="font-semibold">{title}</span>
-                <ArrowRight className="row-span-2 size-4 text-[var(--mut)] transition-colors duration-150 group-hover:text-[var(--acento)]" aria-hidden="true" />
-                <span className="col-start-2 text-sm text-[var(--mut)]">{description}</span>
+        <li className="border-b border-[var(--linea)]">
+            <Link href={href} className={`group grid grid-cols-[18px_minmax(0,1fr)_auto] items-center gap-x-4 px-1 py-3.5 text-sm ${FILA_HOVER} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--acento)]`}>
+                <Icono className={`size-[18px] ${alerta ? "text-amber-400" : "text-[var(--mut)]"}`} aria-hidden="true" />
+                <span className="min-w-0"><span className="block font-semibold text-[var(--txt)]">{titulo}</span><span className="block text-[var(--mut)]">{detalle}</span><span className={`block ${alerta ? "text-amber-400" : "text-[var(--txt)]"}`}>{cuando}</span></span>
+                <ArrowRight className="size-4 text-[var(--mut)] transition-colors duration-150 group-hover:text-[var(--acento)]" aria-hidden="true" />
             </Link>
         </li>
     );

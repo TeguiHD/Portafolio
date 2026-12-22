@@ -14,7 +14,10 @@ export default async function JobsPipelinePage() {
         where: { userId },
         include: {
             vacancy: {
-                select: { id: true, title: true, company: true, sourceUrl: true, source: true  },
+                select: {
+                    id: true, title: true, company: true, sourceUrl: true, source: true, applicantsCount: true,
+                    applicantCounts: { select: { count: true, createdAt: true }, orderBy: { createdAt: "desc" }, take: 30 },
+                },
             },
             analysis: {
                 select: { id: true, matchScore: true, missingSkills: true },
@@ -50,12 +53,17 @@ export default async function JobsPipelinePage() {
         sourceUrl: app.sourceUrl,
         lastStatusAt: app.lastStatusAt.toISOString(),
         appliedAt: app.appliedAt?.toISOString() || null,
+        nextStep: app.nextStep,
+        nextStepAt: app.nextStepAt?.toISOString() ?? null,
+        offerNet: app.offerNet,
         vacancy: {
             id: app.vacancy.id,
             title: app.vacancy.title,
             company: app.vacancy.company,
             sourceUrl: app.vacancy.sourceUrl,
             source: app.vacancy.source,
+            applicantsCount: app.vacancy.applicantsCount,
+            applicants: app.vacancy.applicantCounts.map((c) => ({ count: c.count, at: c.createdAt.toISOString() })).reverse(),
         },
         analysis: app.analysis
             ? {

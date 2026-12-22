@@ -1,7 +1,13 @@
+"use client";
+
 import Link from "next/link";
-import { Building2, MapPin, ExternalLink, ChevronRight } from "lucide-react";
+import { Building2, MapPin, ExternalLink, ChevronRight, Trash2 } from "lucide-react";
+import { confirmar } from "@/modules/admin/confirmar/confirmar";
+import { BotonAccion } from "../../components/BotonAccion";
+import { hace, rango, TextoDecision } from "../../components/Piezas";
+import { borrarOferta } from "../../acciones";
 import { SourceBadge } from "../../components/SourceBadge";
-import { scoreColor, timeAgo } from "../../utils";
+import { scoreColor } from "../../utils";
 import { WORK_MODE_LABELS } from "../../types";
 import type { VacancyItem } from "../../types";
 import { BOTON_ICONO, BOTON_SEC, CHIP } from "../../estilos";
@@ -38,6 +44,13 @@ export function VacancyCard({ vacancy }: { vacancy: VacancyItem }) {
                     <Building2 className="size-4 shrink-0" aria-hidden="true" />
                     <span className="truncate">{vacancy.company}</span>
                 </p>
+                {vacancy.sueldo && (
+                    <p className="mt-1 text-sm text-[var(--txt)]">
+                        {vacancy.sueldo.texto}
+                        {vacancy.sueldo.liquidoMin !== null && vacancy.sueldo.liquidoMax !== null && <span className="text-[var(--mut)]"> ≈ {rango(Math.round(vacancy.sueldo.liquidoMin / 1000) * 1000, Math.round(vacancy.sueldo.liquidoMax / 1000) * 1000)} líquidos</span>}
+                    </p>
+                )}
+                {vacancy.decision && <p className="mt-1 text-sm"><TextoDecision decision={vacancy.decision} /></p>}
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     <SourceBadge source={vacancy.source} />
                     {workMode !== "UNSPECIFIED" && (
@@ -49,9 +62,9 @@ export function VacancyCard({ vacancy }: { vacancy: VacancyItem }) {
                             <span className="truncate">{vacancy.location}</span>
                         </span>
                     )}
-                    {vacancy._count.analyses > 0 && <span className={CHIP}>Analizada</span>}
+                    {vacancy.applicantsCount !== null && <span className={CHIP}>{vacancy.applicantsCount.toLocaleString("es-CL")} postulantes</span>}
                     <time dateTime={vacancy.updatedAt} className="font-mono text-xs text-[var(--mut)]">
-                        {timeAgo(vacancy.updatedAt)}
+                        {hace(vacancy.updatedAt)}
                     </time>
                 </div>
             </div>
@@ -63,7 +76,7 @@ export function VacancyCard({ vacancy }: { vacancy: VacancyItem }) {
                     href={`/admin/jobs/analysis?vacancyId=${vacancy.id}`}
                     className={`${BOTON_SEC} flex-1 sm:flex-none`}
                 >
-                    Analizar y adaptar CV
+                    Ver análisis
                     <ChevronRight className="size-4" aria-hidden="true" />
                     <span className="sr-only">: {vacancy.title}</span>
                 </Link>
@@ -78,6 +91,9 @@ export function VacancyCard({ vacancy }: { vacancy: VacancyItem }) {
                         <ExternalLink className="size-4" aria-hidden="true" />
                     </a>
                 )}
+                <BotonAccion etiqueta={`Quitar ${vacancy.title}`} ocupado="" ancho="px-3" accion={async () => (await confirmar({ titulo: "¿Quitar esta oferta?", detalle: vacancy._count.applications ? "Se archiva: la postulación y su historial quedan en Seguimiento." : "Se borra con sus análisis.", accion: "Quitar", peligro: true })) ? borrarOferta(vacancy.id) : { ok: true as const }}>
+                    <Trash2 className="size-4" aria-hidden="true" />
+                </BotonAccion>
             </div>
         </li>
     );
