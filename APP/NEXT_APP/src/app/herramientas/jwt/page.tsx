@@ -231,7 +231,7 @@ export default function JwtDecoderPage() {
                     <div className="md-campo">
                         <p className="md-etiqueta">Estructura del token</p>
                         <p className="md-codigo" style={{ margin: 0 }}>
-                            <span style={{ color: "#f87171" }}>{partes[0]}</span><span>.</span><span style={{ color: "#c084fc" }}>{partes[1]}</span><span>.</span><span style={{ color: "#22d3ee" }}>{partes[2] || "vacía"}</span>
+                            <span className="jt-null">{partes[0]}</span><span>.</span><span className="jt-boolean">{partes[1]}</span><span>.</span><span className="jt-string">{partes[2] || "vacía"}</span>
                         </p>
                     </div>
                     <div className="md-campo">

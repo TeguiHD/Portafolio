@@ -324,9 +324,9 @@ export default function ReverseShellPage() {
                 <ToolPageHeader slug="reverse-shell" />
 
                 {/* Legal Disclaimer */}
-                <div className="mb-6 bg-red-500/10 border border-red-500/30 rounded-xl p-4">
-                    <p className="text-xs text-red-300">
-                        <strong>AVISO LEGAL (NIST SP 800-115):</strong> Esta herramienta es exclusivamente para{" "}
+                <div className="mb-6 border-y border-[var(--linea-2)] py-4">
+                    <p className="text-sm text-[var(--txt)]">
+                        <strong>Aviso legal (NIST SP 800-115):</strong> Esta herramienta es exclusivamente para{" "}
                         <strong>pruebas de seguridad autorizadas</strong> y fines educativos. El uso no autorizado
                         de estas técnicas contra sistemas sin consentimiento explícito es <strong>ilegal</strong> y
                         puede constituir un delito penal. Asegúrate de tener autorización escrita antes de realizar
@@ -352,7 +352,7 @@ export default function ReverseShellPage() {
                                 maxLength={45} // Max IPv6 length
                             />
                             {ip && !isValidIP(sanitizedIp) && (
-                                <p className="text-xs text-red-400 mt-1">IP no válida</p>
+                                <p className="text-xs text-[var(--error)] mt-1">IP no válida</p>
                             )}
                         </label>
                     </div>
@@ -372,7 +372,7 @@ export default function ReverseShellPage() {
                                 maxLength={5}
                             />
                             {port && !isValidPort(sanitizedPort) && (
-                                <p className="text-xs text-red-400 mt-1">Puerto 1-65535</p>
+                                <p className="text-xs text-[var(--error)] mt-1">Puerto 1-65535</p>
                             )}
                         </label>
                     </div>
@@ -406,7 +406,7 @@ export default function ReverseShellPage() {
                 <div className="flex flex-wrap gap-2 mb-6">
                     <button
                         onClick={() => setSelectedCategory(null)}
-                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${!selectedCategory ? "bg-red-500/20 text-red-300 border border-red-500/30" : "bg-white/5 text-neutral-400 border border-transparent hover:bg-white/10"}`}
+                        className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${!selectedCategory ? "bg-[var(--txt)] text-[var(--fondo)] border border-transparent" : "bg-white/5 text-neutral-400 border border-transparent hover:bg-white/10"}`}
                     >
                         Todas ({PAYLOADS.length})
                     </button>
@@ -416,7 +416,7 @@ export default function ReverseShellPage() {
                             <button
                                 key={cat.id}
                                 onClick={() => setSelectedCategory(selectedCategory === cat.id ? null : cat.id)}
-                                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === cat.id ? "bg-red-500/20 text-red-300 border border-red-500/30" : "bg-white/5 text-neutral-400 border border-transparent hover:bg-white/10"}`}
+                                className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-all ${selectedCategory === cat.id ? "bg-[var(--txt)] text-[var(--fondo)] border border-transparent" : "bg-white/5 text-neutral-400 border border-transparent hover:bg-white/10"}`}
                             >
                                 {cat.name} ({count})
                             </button>
@@ -452,7 +452,7 @@ export default function ReverseShellPage() {
                                     {isValid ? (
                                         <>
                                             <div className="bg-[#0F1724] rounded-lg p-3 overflow-x-auto">
-                                                <code className="text-xs text-green-400 whitespace-pre-wrap break-all font-mono">
+                                                <code className="text-xs text-[var(--sube)] whitespace-pre-wrap break-all font-mono">
                                                     {generated}
                                                 </code>
                                             </div>
@@ -461,7 +461,7 @@ export default function ReverseShellPage() {
                                                 <div className="mt-2">
                                                     <span className="text-[10px] text-neutral-450 uppercase tracking-wider">Listener:</span>
                                                     <div className="bg-[#0F1724] rounded-lg p-3 mt-1 flex items-center justify-between gap-2">
-                                                        <code className="text-xs text-blue-400 whitespace-pre-wrap break-all font-mono">
+                                                        <code className="text-xs text-[var(--cerca)] whitespace-pre-wrap break-all font-mono">
                                                             {listener}
                                                         </code>
                                                         <button
@@ -505,15 +505,15 @@ export default function ReverseShellPage() {
                     <div className="space-y-2 text-xs text-neutral-400 font-mono">
                         <div className="bg-[#0F1724] rounded-lg p-3">
                             <p className="text-neutral-450 mb-1"># Paso 1: Spawnar TTY con Python</p>
-                            <code className="text-green-400">python3 -c &apos;import pty; pty.spawn(&quot;/bin/bash&quot;)&apos;</code>
+                            <code className="text-[var(--sube)]">python3 -c &apos;import pty; pty.spawn(&quot;/bin/bash&quot;)&apos;</code>
                         </div>
                         <div className="bg-[#0F1724] rounded-lg p-3">
                             <p className="text-neutral-450 mb-1"># Paso 2: Background + configurar terminal</p>
-                            <code className="text-green-400">Ctrl+Z<br />stty raw -echo; fg</code>
+                            <code className="text-[var(--sube)]">Ctrl+Z<br />stty raw -echo; fg</code>
                         </div>
                         <div className="bg-[#0F1724] rounded-lg p-3">
                             <p className="text-neutral-450 mb-1"># Paso 3: Variables de entorno</p>
-                            <code className="text-green-400">export TERM=xterm-256color<br />export SHELL=bash</code>
+                            <code className="text-[var(--sube)]">export TERM=xterm-256color<br />export SHELL=bash</code>
                         </div>
                     </div>
                 </div>
@@ -538,8 +538,8 @@ export default function ReverseShellPage() {
                 </div>
 
                 {/* Security Notice */}
-                <div className="mt-4 bg-red-500/10 border border-red-500/30 rounded-xl p-3">
-                    <p className="text-xs text-red-300">
+                <div className="mt-4 border-y border-[var(--linea-2)] py-4">
+                    <p className="text-sm text-[var(--mut)]">
                         <strong>Seguridad (NIST SP 800-115 / OWASP):</strong> Los payloads se generan
                         localmente en tu navegador. No se realizan conexiones de red. Los inputs se validan
                         y sanitizan estrictamente. Solo usar en entornos con autorización escrita.
