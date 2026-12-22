@@ -2659,6 +2659,8 @@ void main(){
     pintura=mix(mix(mix(alambre,gris,min(capa,1.)),base,clamp(capa-2.,0.,1.)),pintura,acabado);
   }
   pintura=mix(pintura,vec3(dot(pintura,vec3(.17,.34,.09))),.71*atenuar);
+  // En el tema claro lo de alrededor se va hacia el papel: a oscuras quedaba una mancha negra en la página.
+  if(claro)pintura=mix(pintura,vec3(.93,.925,.905),.72*atenuar);
   if(modo==3){
     float r=length(gl_PointCoord*2.-1.);
     float a=chispa.x*(1.-smoothstep(.46,1.,r));
