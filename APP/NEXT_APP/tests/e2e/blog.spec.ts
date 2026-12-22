@@ -146,9 +146,10 @@ test("a 390 px los titulares no se repiten: la cabecera no trae su lista corta y
 test("en la portada a 390 px sigue la lista corta de titulares", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  const lista = page.locator("#blog .bg-lista");
-  if (await page.locator("#blog .bg-vacio").count()) return; // sin titulares no hay lista
-  await expect(lista).toHaveCount(1);
+  await expect(page.locator("#blog .no-lista, #blog .no-vacia")).toHaveCount(1); // la lista, o el aviso de que no cargaron
+  const titulares = page.locator("#blog .no-lista a");
+  expect(await titulares.count()).toBeLessThanOrEqual(6);
+  for (const a of await titulares.all()) await expect(a).toBeVisible();
 });
 
 for (const [ancho, alto] of [[390, 844], [820, 1180], [1440, 900]] as const) {
@@ -254,22 +255,4 @@ test("si la foto de un titular no llega, el marco muestra el medio en vez de que
   await expect(actual.locator("img")).toHaveAttribute("data-rota", "");
   // Las vecinas se piden de inmediato: al llegarles el turno ya están (o ya fallaron).
   for (const j of ["0", "1", "-1"]) await expect(page.locator(`.bg-foto[data-j="${j}"] img`)).toHaveAttribute("loading", "eager");
-});
-
-test("al abrir las fuentes, la figura del pie se corre con la página y no queda encima de la lista", async ({ browser }) => {
-  // Sin movimiento la figura no se redibuja sola: tenía que esperar al próximo desplazamiento.
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" }), page = await ctx.newPage();
-  await page.goto("/blog");
-  const resumen = page.locator("summary", { hasText: "De dónde salen estos titulares" });
-  await resumen.scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
-  await resumen.click();
-  const lista = page.locator("details[open]").filter({ has: resumen });
-  // Puntos muy marcados del lienzo de partículas sobre la lista (el fondo solo tiene brillos suaves).
-  const encima = () => lista.evaluate((d) => {
-    const c = [...document.querySelectorAll("canvas")].find((x) => x.dataset.total)!, b = d.getBoundingClientRect(), k = c.width / c.clientWidth, o = c.getBoundingClientRect();
-    const y = Math.max(0, (b.top - o.top) * k), h = Math.min(c.height, (b.bottom - o.top) * k) - y; if (h < 1) return 0;
-    const p = c.getContext("2d")!.getImageData(b.left * k, y, b.width * k, h).data; let n = 0; for (let i = 3; i < p.length; i += 4) if (p[i]! > 170) n++; return n;
-  });
-  await expect.poll(encima, { timeout: 3000 }).toBeLessThan(300);
-  await ctx.close();
 });

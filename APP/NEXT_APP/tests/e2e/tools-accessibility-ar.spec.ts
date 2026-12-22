@@ -61,7 +61,6 @@ test("la guía AR entrega respuestas visibles y coherentes con su schema sin Jav
         await expect(example).toHaveAttribute("href", /glb=.*usdz=/);
         await page.setViewportSize({ width: 320, height: 850 });
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-        await page.screenshot({ path: "/tmp/portfolio-ar-guide-mobile.png", fullPage: true });
     } finally { await context.close(); }
 });
 

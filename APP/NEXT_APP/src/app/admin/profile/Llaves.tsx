@@ -14,7 +14,7 @@ const AGREGAR = "#agregar-llave";
 const fecha = (iso: string) => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Santiago" }).format(new Date(iso));
 
 async function pedir<T>(ruta: string, metodo: string, cuerpo?: unknown): Promise<T> {
-    const r = await fetch(`/api/auth/llaves${ruta && `/${ruta}`}`, { method: metodo, headers: { "Content-Type": "application/json" }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+    const r = await fetch(ruta, { method: metodo, headers: { "Content-Type": "application/json" }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
     const datos = await r.json().catch(() => ({})) as T & { error?: string };
     if (!r.ok) throw new Error(datos.error ?? "No hubo respuesta del servidor.");
     return datos;
@@ -35,7 +35,7 @@ export function LlavesDeAcceso({ rpID, iniciales, puedeAgregar }: { rpID: string
 
     const pedido = useRef(0);
     const refrescar = useCallback(async () => {
-        const n = ++pedido.current, estado = await pedir<EstadoLlaves>("", "GET").catch(() => null);
+        const n = ++pedido.current, estado = await pedir<EstadoLlaves>("/api/auth/llaves", "GET").catch(() => null);
         if (!estado || n !== pedido.current) return;
         setLlaves(estado.llaves);
         await avisarLlaves(rpID, estado.quien, estado.llaves.map((l) => l.id));
@@ -60,11 +60,11 @@ export function LlavesDeAcceso({ rpID, iniciales, puedeAgregar }: { rpID: string
         setError("");
         setOcupada(true);
         try {
-            const opciones = await pedir<Parameters<typeof startRegistration>[0]["optionsJSON"]>("alta", "POST", { clave: String(datos.get("clave") ?? ""), codigo: String(datos.get("codigo") ?? "").replace(/\D/g, "") });
+            const opciones = await pedir<Parameters<typeof startRegistration>[0]["optionsJSON"]>("/api/auth/llaves/alta", "POST", { clave: String(datos.get("clave") ?? ""), codigo: String(datos.get("codigo") ?? "").replace(/\D/g, "") });
             let respuesta;
             try { respuesta = await startRegistration({ optionsJSON: opciones }); }
             catch (fallo) { setError(motivoLlave(fallo) ?? "No se creó la llave. Si fue sin querer, inténtalo de nuevo con un código nuevo."); return; }
-            const { llave } = await pedir<{ llave: LlaveGuardada }>("alta", "PUT", respuesta);
+            const { llave } = await pedir<{ llave: LlaveGuardada }>("/api/auth/llaves/alta", "PUT", respuesta);
             setLlaves((l) => [...l, llave]);
             void refrescar();
             setAgregando(false);
@@ -77,7 +77,7 @@ export function LlavesDeAcceso({ rpID, iniciales, puedeAgregar }: { rpID: string
     const nombrar = async (e: FormEvent<HTMLFormElement>, llave: LlaveGuardada) => {
         e.preventDefault();
         try {
-            const { nombre } = await pedir<{ nombre: string }>(encodeURIComponent(llave.id), "PATCH", { nombre: String(new FormData(e.currentTarget).get("nombre") ?? "") });
+            const { nombre } = await pedir<{ nombre: string }>(`/api/auth/llaves/${encodeURIComponent(llave.id)}`, "PATCH", { nombre: String(new FormData(e.currentTarget).get("nombre") ?? "") });
             setLlaves((l) => l.map((x) => (x.id === llave.id ? { ...x, nombre } : x)));
             setEditando(null);
         } catch (fallo) { toast.error(fallo instanceof Error ? fallo.message : "No se pudo cambiar el nombre."); }
@@ -86,7 +86,7 @@ export function LlavesDeAcceso({ rpID, iniciales, puedeAgregar }: { rpID: string
     const quitar = async (llave: LlaveGuardada) => {
         if (!(await confirmar({ titulo: `¿Quitar «${llave.nombre}»?`, detalle: "Ese equipo ya no podrá entrar con ella y se cierra la sesión que haya abierto así. Tu contraseña sigue sirviendo.", accion: "Quitar llave", peligro: true }))) return;
         try {
-            const { cerradas } = await pedir<{ cerradas: number }>(encodeURIComponent(llave.id), "DELETE");
+            const { cerradas } = await pedir<{ cerradas: number }>(`/api/auth/llaves/${encodeURIComponent(llave.id)}`, "DELETE");
             setLlaves((l) => l.filter((x) => x.id !== llave.id));
             void refrescar();
             toast.success(cerradas ? "Llave quitada. También se cerró la sesión que tenía abierta." : "Llave quitada");

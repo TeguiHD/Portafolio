@@ -191,7 +191,7 @@ test.describe("cuatro en línea", () => {
         await expect.poll(() => total(page)).toBe(1);
     });
 
-    for (const [ancho, alto] of [[1366, 600], [1920, 1080]]) {
+    for (const [ancho, alto] of [[1366, 600], [1366, 768], [1920, 1080]]) {
         test(`a ${ancho} × ${alto}, el tablero y los controles principales se ven sin bajar`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: alto });
             await page.goto("/juegos/cuatro-en-linea");

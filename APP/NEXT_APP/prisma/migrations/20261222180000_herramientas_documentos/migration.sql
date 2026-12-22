@@ -9,6 +9,6 @@ INSERT INTO "Tool" ("id", "slug", "name", "description", "icon", "category", "is
   ('tool_pdf_a_imagenes', 'pdf-a-imagenes', 'PDF a imágenes', 'Convierte las páginas de un PDF en JPG, PNG o WebP, con calidad para pantalla o para imprimir.', 'pdf-a-imagenes', 'documents', true, true, 44, NOW(), NOW()),
   ('tool_imagen_a_texto', 'imagen-a-texto', 'Imagen a texto', 'Saca el texto de una foto, una captura o un PDF escaneado para copiarlo y corregirlo. Lee en español.', 'imagen-a-texto', 'documents', true, true, 45, NOW(), NOW()),
   ('tool_grabar_pantalla', 'grabar-pantalla', 'Grabar pantalla', 'Graba tu pantalla con tu voz y tu cámara desde el navegador, sin instalar nada, sin marca de agua ni límite.', 'grabar-pantalla', 'dev', true, true, 46, NOW(), NOW()),
-  ('tool_comparar_textos', 'comparar-textos', 'Comparar textos', 'Muestra qué cambió entre dos versiones de un texto, un contrato o un código, línea por línea y palabra por palabra.', 'comparar-textos', 'dev', true, true, 47, NOW(), NOW()),
+  ('tool_comparar_textos', 'comparar-textos', 'Comparar textos', 'Muestra qué cambió entre dos versiones de un texto, un contrato o un código, por línea y por palabra.', 'comparar-textos', 'dev', true, true, 47, NOW(), NOW()),
   ('tool_credito_hipotecario', 'credito-hipotecario', 'Crédito hipotecario', 'Calcula tu dividendo en UF y en pesos, cuánto terminas pagando y cuánto ahorras si pagas de más.', 'credito-hipotecario', 'chile', true, true, 48, NOW(), NOW())
 ON CONFLICT ("slug") DO NOTHING;
