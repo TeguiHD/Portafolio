@@ -36,7 +36,7 @@ test.describe("Herramientas: arreglos de la tanda 1", () => {
     test("enlaces: el mensaje de WhatsApp no se escapa como HTML y el número chileno recibe el 56", async ({ page }) => {
         await page.goto("/herramientas/enlaces");
         await page.getByPlaceholder("+56 9 1234 5678").fill("912345678");
-        await page.getByPlaceholder("Hola, me gustaría...").fill("Hola & chao/x");
+        await page.getByLabel(/^Mensaje/).fill("Hola & chao/x");
         await expect(page.locator("body")).toContainText("wa.me/56912345678?text=Hola%20%26%20chao%2Fx");
         await expect(page.locator("body")).not.toContainText("%26amp%3B");
     });

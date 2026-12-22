@@ -197,6 +197,29 @@ test("aleatorio: grupos por cantidad o por tamaño, y números sin repetir en un
     expect((await page.locator(".so-numeros span").allInnerTexts()).sort()).toEqual(["1", "2", "3", "4", "5"]);
 });
 
+test("enlaces: sin número sirve para compartir, muestra el formato de WhatsApp y entrega QR y botón", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/herramientas/enlaces");
+    const enlace = page.getByLabel("Enlace generado");
+    await expect(enlace).toContainText("https://wa.me/?text=Hola");
+    await expect(page.locator(".en-globo strong")).toHaveText("esta semana");
+    await page.getByLabel(/^Número de teléfono/).fill("12");
+    await expect(page.getByText("Ese número no parece un teléfono")).toHaveCount(0); // mientras se escribe no reta
+    await page.getByLabel(/^Número de teléfono/).blur();
+    await expect(page.getByText("Ese número no parece un teléfono")).toBeVisible();
+    await page.getByLabel(/^Número de teléfono/).fill("9 1234 5678");
+    await expect(enlace).toContainText("https://wa.me/56912345678?text=");
+    await page.getByText("Código QR", { exact: true }).click();
+    await expect(page.getByRole("img", { name: "Código QR del enlace" })).toBeVisible();
+    await page.getByText("Botón para tu página").click();
+    await page.getByLabel("Texto del botón").fill("Habla con <Ana>");
+    await page.getByRole("button", { name: "Copiar HTML" }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("Habla con &lt;Ana&gt;</a>");
+    await page.getByRole("button", { name: "Cómo llegar" }).click();
+    await page.getByLabel(/^Adónde/).fill("Plaza de Armas, Santiago");
+    await expect(page.getByRole("link", { name: "Waze" })).toHaveAttribute("href", "https://waze.com/ul?q=Plaza%20de%20Armas%2C%20Santiago&navigate=yes");
+});
+
 test("qr: avisa cuando el evento termina antes de empezar", async ({ page }) => {
     await page.goto("/herramientas/qr?tipo=event");
     await page.getByLabel("Título *").fill("Reunión");

@@ -297,3 +297,16 @@ ol.md-avisos { list-style: decimal; }
 .so-numeros { display: flex; flex-wrap: wrap; gap: 6px 18px; max-height: 420px; overflow-y: auto; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--txt); }
 .so-numeros:empty { display: none; }
 .so-numeros[data-uno] { font-size: clamp(56px, 12vw, 96px); line-height: 1.05; letter-spacing: -.03em; }
+
+/* Generador de links: el mensaje como se va a ver, el enlace completo y su QR. */
+.en-cuando { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: end; }
+@media (max-width: 480px) { .en-cuando { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .en-cuando > :first-child { grid-column: 1 / -1; } }
+.en-chat { padding: 16px; border-radius: 12px; background: color-mix(in srgb, var(--acento) 7%, var(--fondo-2)); }
+.en-globo { width: fit-content; max-width: 100%; margin: 0 0 0 auto; padding: 8px 12px; border-radius: 12px 12px 3px 12px; background: #d9fdd3; color: #111b21; font-size: 16px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.en-globo code { font-family: ui-monospace, monospace; font-size: .95em; }
+.en-enlace { overflow-wrap: anywhere; white-space: normal; }
+.en-qr { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.en-qr > div { flex: 1 1 180px; display: grid; gap: 12px; justify-items: start; }
+.en-qr p { margin: 0; }
+.en-qr img, .en-qr-hueco { width: 180px; height: 180px; border-radius: 8px; background: #fff; }
+.md-desplegable > .md-campo, .md-desplegable > .md-accion { margin-bottom: 14px; }

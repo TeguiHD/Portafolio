@@ -140,8 +140,8 @@ test("esteganografía: el resultado viejo se borra al editar y un espacio invisi
 test("enlaces: evento sin hora es de día completo, cruzar la medianoche termina al día siguiente y el mailto lleva @", async ({ page }) => {
     await page.goto("/herramientas/enlaces");
     await page.getByRole("button", { name: "Calendario" }).click();
-    await page.getByLabel("Título del evento *").fill("Asado");
-    await page.getByLabel("Fecha *").fill("2026-11-20");
+    await page.getByLabel("Título del evento").fill("Asado");
+    await page.getByLabel("Fecha").fill("2026-11-20");
     await expect(page.locator("body")).toContainText("dates=20261120/20261121");
     await expect(page.getByText("Sin hora de inicio: evento de día completo.")).toBeVisible();
     await expect(page.getByLabel("Fin", { exact: true })).toBeDisabled();
@@ -149,7 +149,7 @@ test("enlaces: evento sin hora es de día completo, cruzar la medianoche termina
     await page.getByLabel("Fin", { exact: true }).fill("02:00");
     await expect(page.getByText("Termina al día siguiente")).toBeVisible();
 
-    await page.getByRole("button", { name: "Email" }).click();
+    await page.getByRole("button", { name: "Correo" }).click();
     await page.getByLabel("Destinatario").fill("ana@ejemplo.cl");
     await expect(page.locator("body")).toContainText("mailto:ana@ejemplo.cl");
 });

@@ -889,19 +889,19 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
 
     enlaces: {
         intro:
-            "Un enlace de WhatsApp bien formado abre una conversación con un número que el destinatario no necesita tener guardado, y puede incluso llevar el mensaje ya escrito. Este generador construye ese enlace y también los de correo con asunto y cuerpo predefinidos, y los de evento de calendario. Todos son enlaces estándar: no pasan por ningún intermediario ni acortador.",
+            "Un enlace de WhatsApp bien formado abre una conversación con un número que el destinatario no necesita tener guardado, y puede incluso llevar el mensaje ya escrito. Este generador construye ese enlace y también los de correo con asunto y texto, los de evento de calendario y los de cómo llegar a un lugar. Todos son enlaces estándar: no pasan por ningún intermediario ni acortador.",
         steps: [
             {
                 title: "Elige el tipo",
-                body: "WhatsApp, correo o evento de calendario. Cada uno pide campos distintos porque cada protocolo acepta parámetros distintos.",
+                body: "WhatsApp, correo, evento de calendario o cómo llegar. Cada uno pide lo suyo, y el enlace se arma mientras escribes.",
             },
             {
                 title: "Completa los campos",
-                body: "Escribe el número con código de país; los espacios, guiones, el + y el 00 se limpian solos, y un celular chileno de 9 dígitos recibe el 56. Sin hora de inicio, el evento queda de día completo.",
+                body: "Escribe el número con código de país; los espacios, guiones, el + y el 00 se limpian solos, y un celular chileno de 9 dígitos recibe el 56. Si lo dejas vacío, quien abre el enlace elige a quién mandar el mensaje. Sin hora de inicio, el evento queda de día completo.",
             },
             {
                 title: "Copia y prueba",
-                body: "Ábrelo tú primero antes de publicarlo. Un enlace mal formado falla en silencio: no da error, simplemente no ocurre nada al pulsarlo.",
+                body: "Ábrelo tú primero antes de publicarlo. Un enlace mal formado falla en silencio: no da error, simplemente no ocurre nada al pulsarlo. También sale como código QR para imprimir y como botón listo para pegar en tu página.",
             },
         ],
         useCases: [
