@@ -7,7 +7,7 @@ import { Search, CircleCheck, Clock, CircleX } from "lucide-react";
 import { ApplicationCard } from "./components/ApplicationCard";
 import { ApplicationDetailModal } from "./components/ApplicationDetailModal";
 import { matchSearch } from "../utils";
-import { STATUS_LABELS, STATUS_NEXT } from "../types";
+import { STATUS_LABELS } from "../types";
 import type { ApplicationItem, ApplicationStatus } from "../types";
 import { moveApplicationStatusAction, deleteApplicationAction } from "./actions";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
@@ -65,6 +65,8 @@ export default function PipelineClient({
             const ga = groupOrder[getGroupKey(a.status)];
             const gb = groupOrder[getGroupKey(b.status)];
             if (ga !== gb) return ga - gb;
+            // En curso, lo que tiene fecha va primero y en orden: es lo que hay que preparar.
+            if (a.nextStepAt || b.nextStepAt) return (a.nextStepAt ?? "9").localeCompare(b.nextStepAt ?? "9");
             return new Date(b.lastStatusAt).getTime() - new Date(a.lastStatusAt).getTime();
         });
     }, [filteredApplications]);
@@ -97,27 +99,11 @@ export default function PipelineClient({
                     toast.error(result.error);
                     return;
                 }
-                toast.success(`Movida a ${STATUS_LABELS[targetStatus]}`);
+                toast.success(`Ahora está en «${STATUS_LABELS[targetStatus]}»`);
                 router.refresh();
             });
         },
         [router, setPendingFor]
-    );
-
-    const handleMoveNext = useCallback(
-        (application: ApplicationItem) => {
-            const next = STATUS_NEXT[application.status];
-            if (!next) return;
-            handleMove(application, next);
-        },
-        [handleMove]
-    );
-
-    const handleReject = useCallback(
-        (application: ApplicationItem) => {
-            handleMove(application, "REJECTED");
-        },
-        [handleMove]
     );
 
     const handleDelete = useCallback(
@@ -143,7 +129,7 @@ export default function PipelineClient({
             <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <h2 className="text-xl font-semibold text-[var(--txt)]">Seguimiento</h2>
-                    <p className="mt-1 text-sm text-[var(--mut)]">Avanza el estado de cada postulación.</p>
+                    <p className="mt-1 text-sm text-[var(--mut)]">En qué va cada proceso, qué viene y cuánta gente compite.</p>
                 </div>
                 <p aria-live="polite" className="font-mono text-xs text-[var(--mut)]">
                     {filteredApplications.length} de {applications.length} postulaciones
@@ -191,9 +177,9 @@ export default function PipelineClient({
 
             {applications.length === 0 ? (
                 <p className="border-t border-[var(--linea)] py-10 text-[var(--mut)]">
-                    Aún no tienes postulaciones. Ve a{" "}
-                    <a href="/admin/jobs/analysis" className={`${ENLACE} underline`}>Análisis y adaptación</a>{" "}
-                    para crear la primera.
+                    Aún no tienes postulaciones. Abre una oferta en{" "}
+                    <a href="/admin/jobs/analysis" className={`${ENLACE} underline`}>Análisis</a>{" "}
+                    y pásala a seguimiento.
                 </p>
             ) : sortedApplications.length === 0 ? (
                 <p className="border-t border-[var(--linea)] py-10 text-[var(--mut)]">
@@ -217,8 +203,7 @@ export default function PipelineClient({
                                         <ApplicationCard
                                             key={app.id}
                                             application={app}
-                                            onMoveNext={handleMoveNext}
-                                            onReject={handleReject}
+                                            onMove={handleMove}
                                             onDelete={handleDelete}
                                             onOpenDetail={(a) => setSelectedId(a.id)}
                                             pending={pendingIds.has(app.id)}

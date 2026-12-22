@@ -3,7 +3,7 @@
 import { FormEvent, useId, useState } from "react";
 import { toast } from "sonner";
 import { Link2, Loader2 } from "lucide-react";
-import { parseJsonResponse } from "../../utils";
+import { importarOferta } from "../../acciones";
 import { BOTON, BOTON_SEC, CAMPO, ETIQUETA } from "../../estilos";
 
 const SUPPORTED_SOURCES = [
@@ -24,7 +24,7 @@ const SUPPORTED_SOURCES = [
 ];
 
 /** Formulario de importación; va dentro del diálogo de la búsqueda, que pone el título. */
-export function ImportForm({ onImported, onCancel }: { onImported: () => void; onCancel?: () => void }) {
+export function ImportForm({ onImported, onCancel }: { onImported: (id: string) => void; onCancel?: () => void }) {
     const [url, setUrl] = useState("");
     const [busy, setBusy] = useState(false);
     const id = useId();
@@ -33,24 +33,17 @@ export function ImportForm({ onImported, onCancel }: { onImported: () => void; o
         event.preventDefault();
         const trimmed = url.trim();
         if (!trimmed) {
-            toast.error("Debes ingresar una URL");
+            toast.error("Pega el enlace de la oferta");
             return;
         }
 
         setBusy(true);
         try {
-            const response = await fetch("/api/jobs/vacancies/import", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ url: trimmed }),
-            });
-            const payload = await parseJsonResponse<{ error?: string }>(response);
-            if (!response.ok) {
-                throw new Error(payload.error || "No se pudo importar la vacante");
-            }
-            toast.success("Vacante importada");
+            const r = await importarOferta(trimmed);
+            if ("error" in r) throw new Error(r.error);
+            toast.success(r.repetida ? "Ya la tenías guardada" : "Oferta importada");
             setUrl("");
-            onImported();
+            onImported(r.id);
         } catch (error) {
             toast.error(error instanceof Error ? error.message : "Error al importar");
         } finally {
@@ -61,7 +54,7 @@ export function ImportForm({ onImported, onCancel }: { onImported: () => void; o
     return (
         <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-                <label htmlFor={`${id}-url`} className={ETIQUETA}>URL de la oferta</label>
+                <label htmlFor={`${id}-url`} className={ETIQUETA}>Enlace de la oferta</label>
                 <input
                     id={`${id}-url`}
                     type="url"
@@ -95,7 +88,7 @@ export function ImportForm({ onImported, onCancel }: { onImported: () => void; o
                     ) : (
                         <>
                             <Link2 className="size-4" aria-hidden="true" />
-                            Importar vacante
+                            Importar oferta
                         </>
                     )}
                 </button>

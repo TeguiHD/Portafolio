@@ -1,4 +1,6 @@
 import { JSDOM } from "jsdom";
+import { htmlATexto } from "@/lib/empleos/oferta";
+import { leerSueldo, type Moneda, type Periodo, type SueldoOferta } from "@/lib/empleos/sueldo-oferta";
 
 const SOURCE_BY_DOMAIN = [
     { domain: "linkedin.com", source: "LINKEDIN" as const },
@@ -67,6 +69,12 @@ export type ScrapedVacancy = {
     location: string | null;
     workMode: WorkMode;
     description: string;
+    salary: SueldoOferta | null;
+    /** Postulantes que muestra la página, si los muestra. */
+    applicants: number | null;
+    postedAt: Date | null;
+    /** País de la oferta, en dos letras. */
+    country: string | null;
     metadata: Record<string, unknown>;
 };
 
@@ -441,6 +449,42 @@ function resolveSourceByHostname(hostname: string): SupportedJobSource | null {
     return match?.source || null;
 }
 
+/** Texto con sus saltos y viñetas: sin ellos no se distingue dónde termina un requisito y parte el otro. */
+function conSaltos(html: string, max = 25000): string {
+    // Algunos portales publican el HTML escapado dentro del JSON-LD: se desescapa una vez y se vuelve a leer.
+    const t = htmlATexto(html);
+    return (/<(?:p|li|br|ul|div|strong|b)\b[^>]*>/i.test(t) ? htmlATexto(t) : t).slice(0, max);
+}
+
+function pickBlock(doc: Document, selectors: string[], max: number): string | null {
+    for (const selector of selectors) {
+        const t = conSaltos(doc.querySelector(selector)?.innerHTML ?? "", max);
+        if (t) return t;
+    }
+    return null;
+}
+
+const MONEDAS: Record<string, Moneda> = { CLP: "CLP", USD: "USD", EUR: "EUR", CLF: "UF" };
+const PERIODOS: Record<string, Periodo> = { YEAR: "ANIO", MONTH: "MES", HOUR: "HORA" };
+function sueldoEstructurado(base: unknown): SueldoOferta | null {
+    const b = base as { currency?: unknown; value?: unknown } | null | undefined, v = b?.value as { minValue?: unknown; maxValue?: unknown; value?: unknown; unitText?: unknown } | number | string | undefined;
+    const moneda = MONEDAS[String(b?.currency ?? "").toUpperCase()];
+    if (!moneda || v === undefined || v === null) return null;
+    const o = typeof v === "object" ? v : { value: v }, min = Number(o.minValue ?? o.value ?? o.maxValue), max = Number(o.maxValue ?? o.value ?? o.minValue);
+    if (!(min > 0) || !(max > 0) || max > 1e9) return null;
+    return { min: Math.min(min, max), max: Math.max(min, max), moneda, periodo: PERIODOS[String(o.unitText ?? "MONTH").toUpperCase()] ?? "MES", liquido: false };
+}
+
+/** «Más de 200 solicitudes», «47 applicants». «Be among the first 25» no dice cuántos hay: queda sin dato. */
+export function leerPostulantes(texto: string | null | undefined): number | null {
+    if (!texto || /first|primer/i.test(texto)) return null;
+    const m = /(\d{1,3}(?:[.,]\d{3})+|\d{1,6})\s*(?:\+\s*)?(?:applicants?|people|solicitud(?:es)?|postulantes?|postulaciones|candidat\w+|personas)/i.exec(texto);
+    return m ? Number(m[1]!.replace(/[.,]/g, "")) : null;
+}
+
+const PAISES: Record<string, string> = { chile: "CL", argentina: "AR", peru: "PE", "perú": "PE", colombia: "CO", mexico: "MX", "méxico": "MX", brasil: "BR", brazil: "BR", uruguay: "UY", "españa": "ES", spain: "ES", "united states": "US", "estados unidos": "US" };
+const paisDe = (v: unknown): string | null => { const t = String((v as { name?: unknown } | null)?.name ?? v ?? "").trim(); return /^[A-Z]{2}$/.test(t) ? t : PAISES[t.toLowerCase()] ?? null; };
+
 function pickMeta(doc: Document, selector: string): string | null {
     const content = doc.querySelector(selector)?.getAttribute("content");
     if (!content) return null;
@@ -468,6 +512,9 @@ function parseStructuredData(doc: Document): {
     company?: string;
     location?: string;
     workMode?: WorkMode;
+    salary?: SueldoOferta | null;
+    postedAt?: Date | null;
+    country?: string | null;
 } {
     const scripts = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'));
 
@@ -497,6 +544,8 @@ function parseStructuredData(doc: Document): {
                 const employerOverview = typeof data.jobLocationType === "string" ? data.jobLocationType : "";
 
                 let location: string | undefined;
+                const lugar = (Array.isArray(jobLocation) ? jobLocation[0] : jobLocation)?.address as Record<string, unknown> | undefined;
+                const publicada = typeof data.datePosted === "string" ? new Date(data.datePosted) : null;
                 if (Array.isArray(jobLocation)) {
                     const first = jobLocation[0] as Record<string, unknown> | undefined;
                     const address = first?.address as Record<string, unknown> | undefined;
@@ -515,11 +564,14 @@ function parseStructuredData(doc: Document): {
                 return {
                     title: typeof data.title === "string" ? compactWhitespace(data.title, 260) : undefined,
                     description: typeof data.description === "string"
-                        ? compactWhitespace(data.description, 20000)
+                        ? conSaltos(data.description)
                         : undefined,
                     company: hiringOrg?.name ? compactWhitespace(String(hiringOrg.name), 260) : undefined,
                     location: location ? compactWhitespace(location, 260) : undefined,
                     workMode,
+                    salary: sueldoEstructurado(data.baseSalary),
+                    postedAt: publicada && !Number.isNaN(publicada.getTime()) && publicada.getTime() < Date.now() + 86_400_000 ? publicada : null,
+                    country: paisDe(lugar?.addressCountry),
                 };
             }
         } catch {
@@ -543,6 +595,11 @@ function tryExtractCompanyFromTitle(title: string): string | null {
     return null;
 }
 
+/** En LinkedIn el número identifica la oferta venga como venga: /jobs/view/cargo-en-empresa-123 o ?currentJobId=123. */
+function ofertaDeLinkedin(url: URL): string | null {
+    return /^\d{6,}$/.test(url.searchParams.get("currentJobId") ?? "") ? url.searchParams.get("currentJobId") : /\/jobs\/view\/(?:[^/]*-)?(\d{6,})\/?$/.exec(url.pathname)?.[1] ?? null;
+}
+
 function extractExternalId(url: URL): string | null {
     const pathSegments = url.pathname.split("/").filter(Boolean);
     if (pathSegments.length === 0) return null;
@@ -557,12 +614,16 @@ function extractExternalId(url: URL): string | null {
     return null;
 }
 
-function parseHtml(html: string, source: SupportedJobSource): {
+export function parseHtml(html: string, source: SupportedJobSource): {
     title: string;
     company: string;
     location: string | null;
     workMode: WorkMode;
     description: string;
+    salary: SueldoOferta | null;
+    applicants: number | null;
+    postedAt: Date | null;
+    country: string | null;
     metadata: Record<string, unknown>;
 } {
     const dom = new JSDOM(html);
@@ -570,6 +631,7 @@ function parseHtml(html: string, source: SupportedJobSource): {
     const selectors = SOURCE_SELECTORS[source];
 
     const structured = parseStructuredData(doc);
+    doc.querySelectorAll("script,style,noscript,nav,header,footer,form,button,svg").forEach((n) => { if (!n.closest("h1") && !n.querySelector("h1")) n.remove(); });
 
     const rawTitle =
         structured.title ||
@@ -581,12 +643,10 @@ function parseHtml(html: string, source: SupportedJobSource): {
 
     const rawDescription =
         structured.description ||
-        pickFirstSelectorText(doc, selectors.description, 22000) ||
+        pickBlock(doc, selectors.description, 22000) ||
         pickMeta(doc, 'meta[property="og:description"]') ||
         pickMeta(doc, 'meta[name="description"]') ||
-        extractTextFromNode(doc.querySelector("main"), 20000) ||
-        extractTextFromNode(doc.querySelector("article"), 20000) ||
-        extractTextFromNode(doc.body, 20000) ||
+        pickBlock(doc, ["main", "article", "body"], 20000) ||
         "";
 
     const company =
@@ -604,7 +664,7 @@ function parseHtml(html: string, source: SupportedJobSource): {
         null;
 
     const title = compactWhitespace(rawTitle, 260);
-    const description = compactWhitespace(rawDescription, 25000);
+    const description = rawDescription.trim().slice(0, 25000);
 
     if (!title || title.length < 3) throw new Error("INVALID_SCRAPED_TITLE");
     if (!description || description.length < 40) throw new Error("INVALID_SCRAPED_DESCRIPTION");
@@ -614,10 +674,10 @@ function parseHtml(html: string, source: SupportedJobSource): {
         ? pickFirstSelectorText(doc, selectors.workMode, 100)
         : null;
 
-    const workMode =
-        structured.workMode ||
-        extractWorkMode([workModeFromSelectors, title, location]) ||
-        extractWorkMode([description]);
+    // «UNSPECIFIED» también es un texto: con «||» nunca se llegaba a mirar la descripción.
+    const cerca = extractWorkMode([workModeFromSelectors, title, location]);
+    const workMode = structured.workMode || (cerca !== "UNSPECIFIED" ? cerca : extractWorkMode([description]));
+    const enlaceEmpresa = source === "GETONBOARD" ? /\/companies\/([\w-]{2,80})/.exec(doc.querySelector('a[href*="/companies/"]')?.getAttribute("href") ?? "")?.[1] : undefined;
 
     return {
         title,
@@ -625,7 +685,12 @@ function parseHtml(html: string, source: SupportedJobSource): {
         location: location ? compactWhitespace(location, 260) : null,
         workMode,
         description,
+        salary: structured.salary ?? leerSueldo(description),
+        applicants: leerPostulantes(pickFirstSelectorText(doc, [".num-applicants__caption", ".num-applicants__figure", "[class*='applicant']"], 120)),
+        postedAt: structured.postedAt ?? null,
+        country: structured.country ?? paisDe(location?.split(",").pop()),
         metadata: {
+            ...(enlaceEmpresa ? { empresaPortal: enlaceEmpresa } : {}),
             titleFromStructuredData: Boolean(structured.title),
             descriptionFromStructuredData: Boolean(structured.description),
             companyFromStructuredData: Boolean(structured.company),
@@ -709,8 +774,10 @@ export async function scrapeVacancyFromUrl(rawUrl: string): Promise<ScrapedVacan
         throw new Error(validation.error || "INVALID_URL");
     }
 
-    const { url, source } = validation;
-    const externalId = extractExternalId(url);
+    const { source } = validation;
+    const linkedin = source === "LINKEDIN" ? ofertaDeLinkedin(validation.url) : null;
+    const url = linkedin ? new URL(`https://www.linkedin.com/jobs/view/${linkedin}`) : validation.url;
+    const externalId = linkedin ?? extractExternalId(url);
 
     // --- Torre: try official API first ---
     if (source === "TORRE" && externalId) {
@@ -735,7 +802,8 @@ export async function scrapeVacancyFromUrl(rawUrl: string): Promise<ScrapedVacan
                 company: compactWhitespace(orgName, 260),
                 location: location ? compactWhitespace(location, 260) : null,
                 workMode,
-                description: compactWhitespace(api.objective || "", 25000),
+                description: conSaltos(api.objective || ""),
+                salary: leerSueldo(api.objective), applicants: null, postedAt: null, country: paisDe(locEntry?.country),
                 metadata: {
                     viaApi: true,
                     skills: api.skills?.map((s) => s.name).filter(Boolean).slice(0, 30),
@@ -771,6 +839,7 @@ export async function scrapeVacancyFromUrl(rawUrl: string): Promise<ScrapedVacan
             location: parsed.location,
             workMode: parsed.workMode,
             description: parsed.description,
+            salary: parsed.salary, applicants: parsed.applicants, postedAt: parsed.postedAt, country: parsed.country,
             metadata: {
                 ...parsed.metadata,
                 scrapedAt: new Date().toISOString(),

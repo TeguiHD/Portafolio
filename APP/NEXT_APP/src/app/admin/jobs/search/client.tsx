@@ -1,8 +1,10 @@
 "use client";
 
-import { useCallback, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, SlidersHorizontal, Link2, ChevronLeft, ChevronRight, Plus, TriangleAlert } from "lucide-react";
+import { Search, SlidersHorizontal, Link2, ChevronLeft, ChevronRight, Plus, TriangleAlert, Users } from "lucide-react";
+import { BotonAccion } from "../components/BotonAccion";
+import { refrescarPostulantes } from "../acciones";
 import DialogoFormulario from "@/app/admin/gestion-comercial/dialogo-formulario";
 import { ImportForm } from "./components/ImportForm";
 import { ManualVacancyForm } from "./components/ManualVacancyForm";
@@ -37,8 +39,6 @@ export default function SearchClient({
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [modal, setModal] = useState<ModalState>("none");
 
-    const reload = useCallback(() => router.refresh(), [router]);
-
     const availableSources = useMemo(
         () => Array.from(new Set(vacancies.map((v) => v.source))).sort(),
         [vacancies]
@@ -72,19 +72,25 @@ export default function SearchClient({
         <div className="space-y-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h2 className="text-xl font-semibold text-[var(--txt)]">Buscar vacantes</h2>
+                    <h2 className="text-xl font-semibold text-[var(--txt)]">Ofertas guardadas</h2>
                     <p className="mt-1 text-sm text-[var(--mut)]">
-                        Reúne ofertas y mide cuánto calzan con tu CV.
+                        Las que encontraste en Buscar, las que importaste y las que agregaste a mano.
                     </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex shrink-0 flex-wrap gap-2">
+                    {vacancies.some((v) => v.source === "GETONBOARD") && (
+                        <BotonAccion accion={refrescarPostulantes} ocupado="Revisando…" listo={(r) => (r.revisadas ? `${r.revisadas} revisadas, ${r.cambiaron} con más postulantes` : "Ninguna de tus ofertas sigue publicada")}>
+                            <Users className="size-4" aria-hidden="true" />
+                            Actualizar postulantes
+                        </BotonAccion>
+                    )}
                     <button type="button" onClick={() => setModal("manual")} className={BOTON_SEC}>
                         <Plus className="size-4" aria-hidden="true" />
                         Agregar a mano
                     </button>
                     <button type="button" onClick={() => setModal("import")} className={BOTON}>
                         <Link2 className="size-4" aria-hidden="true" />
-                        Importar desde URL
+                        Importar por enlace
                     </button>
                 </div>
             </div>
@@ -141,7 +147,7 @@ export default function SearchClient({
                     </p>
                     <p className="mt-1 text-sm text-[var(--mut)]">
                         {vacancies.length === 0
-                            ? "Importa una desde su URL o agrégala a mano."
+                            ? "Búscalas en los portales, impórtalas con su enlace o agrégalas a mano."
                             : "Prueba con otra búsqueda o ajusta los filtros."}
                     </p>
                     {vacancies.length === 0 && (
@@ -185,11 +191,11 @@ export default function SearchClient({
 
             {modal === "import" && (
                 <DialogoFormulario
-                    titulo="Importar desde URL"
+                    titulo="Importar por enlace"
                     descripcion="Pega el enlace de una oferta y se extraen sus datos."
                     alCerrar={() => setModal("none")}
                 >
-                    {(cerrar) => <ImportForm onImported={() => { cerrar(); reload(); }} onCancel={cerrar} />}
+                    {(cerrar) => <ImportForm onImported={(id) => { cerrar(); router.push(`/admin/jobs/analysis?vacancyId=${id}`); }} onCancel={cerrar} />}
                 </DialogoFormulario>
             )}
 
@@ -199,7 +205,7 @@ export default function SearchClient({
                     descripcion="Para ofertas sin enlace, como las que llegan por mensaje."
                     alCerrar={() => setModal("none")}
                 >
-                    {(cerrar) => <ManualVacancyForm onCreated={() => { cerrar(); reload(); }} onCancel={cerrar} />}
+                    {(cerrar) => <ManualVacancyForm onCreated={(id) => { cerrar(); router.push(`/admin/jobs/analysis?vacancyId=${id}`); }} onCancel={cerrar} />}
                 </DialogoFormulario>
             )}
         </div>
