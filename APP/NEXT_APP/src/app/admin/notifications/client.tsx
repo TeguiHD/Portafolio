@@ -357,7 +357,7 @@ function NotificationRow({
             <Icon size={18} aria-hidden="true" className={`mt-1 shrink-0 ${leida ? "text-[var(--mut)]" : "text-[var(--acento)]"}`} />
             <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-                    <h2 className="min-w-0 flex-1 text-[15px] leading-snug">
+                    <h2 className="min-w-0 basis-full text-[15px] leading-snug sm:flex-1 sm:basis-0">
                         <button
                             type="button"
                             onClick={() => onOpen(notification)}

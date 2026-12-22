@@ -227,7 +227,7 @@ export async function createUserSession(params: CreateSessionParams): Promise<{
             type: "CONCURRENT_SESSION_DETECTED",
             priority: "HIGH",
             title: "Sesión detectada en otro dispositivo",
-            message: `Se inició sesión desde ${browser} en ${os} (${device}). Ya tienes ${concurrentSessionCount} sesión(es) activa(s) adicional(es) en otros dispositivos o ubicaciones.`,
+            message: `Entraron a tu cuenta desde ${browser} en ${os}. ${concurrentSessionCount === 1 ? "Hay otra sesión abierta" : `Hay otras ${concurrentSessionCount} sesiones abiertas`} en otro equipo o lugar. Si no fuiste tú, ciérrala y cambia tu clave.`,
             metadata: {
                 newIP: ipAddress,
                 country,
