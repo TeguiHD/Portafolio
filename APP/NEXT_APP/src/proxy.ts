@@ -446,6 +446,11 @@ function politicaDePermisos(pathname: string): string {
     if (pathname === '/herramientas/grabar-pantalla' || pathname === '/escritorio' || pathname === '/escritorio/app/grabar-pantalla') {
         politica = politica.replace('display-capture=()', 'display-capture=(self)').replace('microphone=()', 'microphone=(self)').replace('camera=()', 'camera=(self)').replace('picture-in-picture=()', 'picture-in-picture=(self)')
     }
+    // Las llaves de acceso se usan en la entrada y se crean en el perfil. Todo el panel, porque al navegar por dentro manda la
+    // política de la primera página que se abrió.
+    if (pathname === '/acceso' || pathname === '/admin' || pathname.startsWith('/admin/')) {
+        politica = politica.replace('publickey-credentials-get=()', 'publickey-credentials-get=(self)').replace('publickey-credentials-create=()', 'publickey-credentials-create=(self)')
+    }
     if (pathname === '/ia/lapiz' || pathname === '/herramientas/ascii') politica = politica.replace('camera=()', 'camera=(self)')
     return politica
 }
@@ -491,6 +496,7 @@ const staticSecurityHeaders = {
         'navigation-override=()',
         'payment=()',
         'picture-in-picture=()',
+        'publickey-credentials-create=()',
         'publickey-credentials-get=()',
         'screen-wake-lock=()',
         'sync-xhr=()',

@@ -1,6 +1,7 @@
 import { verifyAnyRole } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import { lookupIPs } from "@/lib/geo-ip";
+import { llavesDe, sitioDeLlaves } from "@/lib/llaves.server";
 import { ProfilePageClient } from "./client";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ export default async function ProfilePage() {
             dataExportedAt: true,
             mfaEnabled: true,
             passwordChangedAt: true,
+            passkeyUserId: true,
         },
     });
 
@@ -40,6 +42,7 @@ export default async function ProfilePage() {
         permissionsResult,
         recentAuditResult,
         totalActivityCountResult,
+        llavesResult,
     ] = await Promise.allSettled([
         prisma.userSession.findMany({
             where: {
@@ -82,6 +85,7 @@ export default async function ProfilePage() {
         prisma.auditLog.count({
             where: { userId: session.user.id },
         }),
+        llavesDe(session.user.id),
     ]);
 
     const activeSessions = settledValue(activeSessionsResult, [], "active sessions");
@@ -144,6 +148,7 @@ export default async function ProfilePage() {
                 createdAt: a.createdAt.toISOString(),
             }))}
             totalActivityCount={totalActivityCount}
+            llaves={{ rpID: sitioDeLlaves().rpID, quien: user.passkeyUserId, iniciales: settledValue(llavesResult, [], "passkeys") }}
         />
     );
 }

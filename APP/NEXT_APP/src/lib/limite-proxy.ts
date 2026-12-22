@@ -13,7 +13,10 @@ const MINUTO = 60_000;
  */
 export function reglaLimite(ruta: string): ReglaLimite {
     if (ruta.startsWith("/api/auth")) {
-        if (ruta.includes("/signout") || ruta.includes("/csrf") || ruta.includes("/session")) return { categoria: "auth", cuenta: "auth-sesion", limite: 30, ventanaMs: MINUTO };
+        // La lista de formas de entrar se pide antes de cada intento: con el contador de entrar, cada clave gastaba dos.
+        if (/\/(signout|csrf|session|providers)/.test(ruta)) return { categoria: "auth", cuenta: "auth-sesion", limite: 30, ventanaMs: MINUTO };
+        // La página de acceso pide un reto al abrirse: con el contador de entrar, recargarla gastaba los intentos de la clave.
+        if (ruta.startsWith("/api/auth/llaves/")) return { categoria: "auth", cuenta: "auth-llaves", limite: 20, ventanaMs: MINUTO };
         return { categoria: "auth", cuenta: "auth", limite: 10, ventanaMs: MINUTO };
     }
     if (ruta.startsWith("/api/finance/ocr")) return { categoria: "finance", cuenta: "ocr", limite: 10, ventanaMs: MINUTO };

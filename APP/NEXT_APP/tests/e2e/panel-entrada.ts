@@ -7,7 +7,7 @@ const CORREO = process.env.ADMIN_PRUEBA_CORREO, CLAVE = process.env.ADMIN_PRUEBA
 export const HAY_ADMIN = !!(CORREO && CLAVE && TOTP);
 
 /** El código de 6 dígitos de la app autenticadora (RFC 6238) para este instante. */
-function codigo(secreto: string): string {
+export function codigo(secreto: string): string {
     const alfabeto = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
     let bits = 0, valor = 0; const bytes: number[] = [];
     for (const c of secreto) { valor = (valor << 5) | alfabeto.indexOf(c); bits += 5; if (bits >= 8) { bytes.push((valor >>> (bits - 8)) & 0xff); bits -= 8; } }
@@ -22,7 +22,7 @@ async function entrarAlPanel(page: Page) {
     await page.goto("/acceso");
     await page.getByLabel("Correo").fill(CORREO!);
     await page.getByLabel("Contraseña", { exact: true }).fill(CLAVE!);
-    await page.getByRole("button", { name: "Entrar" }).click();
+    await page.getByRole("button", { name: "Entrar", exact: true }).click();
     const campo = page.getByLabel("Código de tu app autenticadora"), usado = page.getByRole("alert").filter({ hasText: "no coincide" });
     // Si rechaza el ingreso (por ejemplo, la IP de pruebas quedó en pausa por la batería), se dice al tiro en vez de esperar el tope.
     const rechazo = page.getByRole("alert").filter({ hasText: "no coinciden" });
