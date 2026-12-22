@@ -32,7 +32,7 @@ async function restosOscuros(page: Page) {
                 if (st.backgroundImage.includes("gradient")) return [0, 0, 0, 1]; // degradado de color: el texto blanco encima está bien
                 const c = rgb(st.backgroundColor); if (c.length >= 3 && (c[3] ?? 1) >= 0.5) return c;
             }
-            return [245, 244, 240];
+            return [228, 237, 239];
         };
         const malos: string[] = [];
         for (const el of document.querySelectorAll<HTMLElement>(".ad-contenido *")) {
@@ -112,7 +112,7 @@ test("en tema claro el interior de las secciones no deja superficies oscuras ni 
         await page.goto(ruta);
         // Seguridad sondea «en vivo»: la red nunca queda del todo quieta, así que se espera un rato y se sigue.
         await page.waitForLoadState("networkidle", { timeout: 8000 }).catch(() => undefined);
-        expect.soft(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), ruta).toBe("rgb(245, 244, 240)");
+        expect.soft(await page.evaluate(() => getComputedStyle(document.body).backgroundColor), ruta).toBe("rgb(228, 237, 239)"); // --fondo de día (tokens.css)
         expect.soft(await restosOscuros(page), ruta).toEqual([]);
     }
 });
