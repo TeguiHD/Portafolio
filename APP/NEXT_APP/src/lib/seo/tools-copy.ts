@@ -486,8 +486,8 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             { title: "Planificar el año", body: "Ver cuánto de lo facturado queda retenido para la Operación Renta, donde se pagan tus cotizaciones." },
         ],
         faq: [
-            { question: "¿Cuál es la retención de las boletas de honorarios en 2026?", answer: "El 15,25 % del bruto, desde el 1 de enero de 2026. La Ley 21.133 la sube a 16 % en 2027 y a 17 % desde 2028." },
-            { question: "¿Cómo calculo el bruto para recibir un monto?", answer: "Se divide el líquido por 0,8475 (que es 1 menos 15,25 %). Por ejemplo, para recibir $500.000 la boleta debe ser de $589.971. La calculadora lo ajusta al peso para que el líquido calce exacto." },
+            { question: "¿Cuál es la retención de las boletas de honorarios en 2027?", answer: "El 16 % del bruto, desde el 1 de enero de 2027. En 2026 fue de 15,25 % y desde 2028 será de 17 %, según la Ley 21.133." },
+            { question: "¿Cómo calculo el bruto para recibir un monto?", answer: "Se divide el líquido por 1 menos la retención: 0,84 en 2027. Por ejemplo, para recibir $500.000 la boleta debe ser de $595.238 (en 2026 eran $589.971). La calculadora lo ajusta al peso para que el líquido calce exacto." },
             { question: "¿Quién paga la retención?", answer: "Si la boleta es para una empresa, ella retiene el monto y lo paga al SII. Si es para una persona, que no retiene, la pagas tú como pago provisional al mes siguiente." },
             { question: "¿Para qué se usa lo retenido?", answer: "En la Operación Renta de abril, la retención paga primero tus cotizaciones de salud, pensión y seguros sociales; lo que sobre se descuenta de tu impuesto o se devuelve." },
         ],
@@ -519,21 +519,44 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
 
     "dias-habiles": {
         intro:
-            "Un plazo de «diez días hábiles» no son dos semanas si hay un feriado entre medio, y en Chile varios se mueven de fecha según el año. Esta calculadora suma o cuenta los días con los feriados nacionales ya considerados, con el sábado hábil o no, y muestra el calendario completo de cada año.",
+            "Un plazo de «diez días hábiles» no son dos semanas si hay un feriado entre medio, y en Chile varios se mueven de fecha según el año. Esta calculadora suma o cuenta los días con los feriados nacionales ya descontados y con el sábado hábil o no, que es donde más se equivocan los plazos.",
         steps: [
             { title: "Elige qué quieres saber", body: "«Qué fecha es» suma días hábiles a una fecha; «Cuántos días hay» cuenta los que existen entre dos." },
             { title: "Pon la fecha de partida", body: "Ese día no cuenta: el primero es el día hábil siguiente, como en los plazos legales." },
             { title: "Revisa si el sábado cuenta", body: "Viene de lunes a viernes, como los trámites con el Estado y las vacaciones. Cámbialo si tu plazo es de un tribunal civil o si tu contrato lo dice." },
-            { title: "Llévate los feriados", body: "Más abajo está el año entero. Con un botón descargas un archivo que se abre en Google Calendar, Apple o Outlook." },
         ],
         useCases: [
             { title: "Saber cuándo vence un plazo", body: "La respuesta de un trámite, una apelación, el pago de un finiquito o la entrega de un documento." },
-            { title: "Pedir vacaciones", body: "Contar cuántos días hábiles gastas entre dos fechas y qué feriados te ayudan." },
-            { title: "Planificar el año", body: "Ver qué feriados hacen fin de semana largo y cuáles caen a mitad de semana." },
+            { title: "Contar hacia atrás", body: "Saber hasta qué día puedes avisar si algo se pide con cierta cantidad de días hábiles de anticipación." },
+            { title: "Revisar tus vacaciones", body: "Comprobar cuántos días hábiles te descontaron entre dos fechas." },
         ],
         faq: [
-            { question: "¿Cuáles son los feriados de 2027 en Chile?", answer: "Son 17: 1 de enero, 26 y 27 de marzo (Semana Santa), 1 y 21 de mayo, 21 y 28 de junio, 16 de julio, 15 de agosto, 17, 18 y 19 de septiembre, 11 y 31 de octubre, 1 de noviembre, y 8 y 25 de diciembre. El 17 de septiembre se agrega porque el 18 cae sábado." },
             { question: "¿El sábado es día hábil?", answer: "Depende del plazo. En los trámites con el Estado (Ley 19.880) y en las vacaciones (artículo 69 del Código del Trabajo) no lo es. En los plazos de los tribunales civiles sí: ahí solo se saltan los domingos y feriados." },
+            { question: "¿Desde qué día se cuenta un plazo en días hábiles?", answer: "Desde el día hábil siguiente al aviso o notificación: el día en que te enteras no cuenta. Si te notifican un viernes y tienes cinco días hábiles, el primero es el lunes y el plazo vence el viernes siguiente, si no hay feriados." },
+            { question: "¿Cuántos días hábiles tiene 2027 en Chile?", answer: "251 de lunes a viernes: 20 en enero, 20 en febrero, 22 en marzo, 22 en abril, 20 en mayo, 20 en junio, 21 en julio, 22 en agosto, 21 en septiembre, 20 en octubre, 21 en noviembre y 22 en diciembre." },
+            { question: "¿Cuánto son 10 días hábiles?", answer: "Dos semanas exactas si no hay feriados de lunes a viernes entre medio. Cada feriado que caiga en día de semana corre el vencimiento un día hábil más." },
+        ],
+    },
+
+    feriados: {
+        intro:
+            "Chile tiene 17 feriados en 2027 y nueve hacen fin de semana largo. Aquí están todos, con cuánto falta para el próximo, y un planificador que prueba todas las combinaciones del año para decirte qué días pedir y descansar más seguidos: con cuatro días bien elegidos en junio salen diez.",
+        steps: [
+            { title: "Elige el año y cuántos días pides", body: "Puedes usar los 15 días hábiles de la ley o solo los que te queden." },
+            { title: "Repártelos", body: "En una, dos, tres o cuatro partes, y en los meses que te sirvan. Si vives en Arica o en Chillán, agrega el feriado de tu región." },
+            { title: "Mira las fechas que más rinden", body: "Cada parte dice desde cuándo descansas, hasta cuándo y qué días tienes que pedir. En el calendario se ven junto a los feriados." },
+            { title: "Pídelas", body: "Copia la solicitud para tu jefatura y agrega las vacaciones y los feriados a Google Calendar, Apple o Outlook." },
+        ],
+        useCases: [
+            { title: "Pedir vacaciones", body: "Encontrar las fechas en que los feriados trabajan a tu favor, antes de que las pida otra persona del equipo." },
+            { title: "Organizar el año", body: "Ver de una mirada los fines de semana largos para un viaje, un turno o una entrega." },
+            { title: "Saber si el comercio cierra", body: "Los feriados irrenunciables están marcados en la tabla." },
+        ],
+        faq: [
+            { question: "¿Cuáles son los feriados de 2027 en Chile?", answer: "Son 17: 1 de enero (Año Nuevo), 26 y 27 de marzo (Viernes y Sábado Santo), 1 de mayo (Día del Trabajo), 21 de mayo (Glorias Navales), 21 de junio (Pueblos Indígenas), 28 de junio (San Pedro y San Pablo), 16 de julio (Virgen del Carmen), 15 de agosto (Asunción de la Virgen), 17, 18 y 19 de septiembre (Fiestas Patrias), 11 de octubre (Encuentro de Dos Mundos), 31 de octubre (Iglesias Evangélicas), 1 de noviembre (Todos los Santos), 8 de diciembre (Inmaculada Concepción) y 25 de diciembre (Navidad)." },
+            { question: "¿Cuáles son los fines de semana largos de 2027?", answer: "Son nueve, todos de tres días: 1 al 3 de enero, 26 al 28 de marzo, 21 al 23 de mayo, 19 al 21 de junio, 26 al 28 de junio, 16 al 18 de julio, 17 al 19 de septiembre, 9 al 11 de octubre y 30 de octubre al 1 de noviembre." },
+            { question: "¿Qué días conviene pedir de vacaciones en 2027?", answer: "Los que más rinden son cuatro: del 22 al 25 de junio, que quedan entre dos feriados y dan diez días seguidos, del 19 al 28. Para Fiestas Patrias, del 13 al 16 de septiembre dan nueve. Y con solo dos, el 9 y el 10 de diciembre, son cinco." },
+            { question: "¿Se pueden dividir las vacaciones?", answer: "En parte. La ley pide que diez días hábiles sean seguidos; los que pasen de diez se pueden repartir si lo acuerdas con la empresa (artículo 70 del Código del Trabajo). El sábado nunca se descuenta." },
             { question: "¿Cuáles son los feriados irrenunciables?", answer: "1 de enero, 1 de mayo, 18 y 19 de septiembre y 25 de diciembre. Esos días el comercio cierra, con excepciones como farmacias de turno, restaurantes y bencineras." },
             { question: "¿Qué feriados cambian de fecha?", answer: "San Pedro y San Pablo y el Encuentro de Dos Mundos pasan a lunes si caen entre martes y viernes, y el Día de las Iglesias Evangélicas pasa a viernes si cae martes o miércoles. Semana Santa cambia todos los años y el Día de los Pueblos Indígenas sigue al solsticio de invierno." },
         ],

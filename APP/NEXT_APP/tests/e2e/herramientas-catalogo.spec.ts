@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { DEFAULT_TOOL_REGISTRY } from "../../src/lib/tool-registry";
 
 test.describe("Herramientas con el lenguaje del sitio", () => {
-    test("el catálogo: cabecera sobria, destacadas y las 37 por familia, sin esfera", async ({ page }) => {
+    test("el catálogo: cabecera sobria, destacadas y las 38 por familia, sin esfera", async ({ page }) => {
         await page.goto("/herramientas");
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toHaveText("Herramientas.");
@@ -10,7 +10,7 @@ test.describe("Herramientas con el lenguaje del sitio", () => {
         const destacadas = page.getByRole("region", { name: /^(Destacadas|Las más usadas)$/ });
         await expect(destacadas.locator(".ht-destacada")).toHaveCount(6);
         await expect(page.locator(".ht-grupo")).toHaveCount(7); // seis familias + Chile
-        await expect(page.locator(".ht-fila")).toHaveCount(37);
+        await expect(page.locator(".ht-fila")).toHaveCount(38);
         await expect(page.locator(".tool-tile, .tools-catalog-search")).toHaveCount(0);
         await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", "marco");
     });

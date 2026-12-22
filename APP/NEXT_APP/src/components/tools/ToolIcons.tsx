@@ -374,6 +374,11 @@ export const DiasHabilesIcon: FC<IconProps> = (props) => (
         <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><path d="m8.5 15.5 2.3 2.3 4.7-4.6" />
     </svg>
 );
+export const FeriadosIcon: FC<IconProps> = (props) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
+        <rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /><circle cx="12" cy="15.5" r="2.4" />
+    </svg>
+);
 export const ReajusteIcon: FC<IconProps> = (props) => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" {...props}>
         <path d="M3 21h18" /><path d="M6 17v-3M11 17v-6M16 17V8" /><path d="m4 9 5-4 3 2 7-4" /><path d="M15.5 3H19v3.5" />
@@ -461,6 +466,7 @@ export const TOOL_ICONS: Record<string, FC<IconProps>> = {
     "finiquito": FiniquitoIcon,
     "dias-habiles": DiasHabilesIcon,
     "reajuste-ipc": ReajusteIcon,
+    "feriados": FeriadosIcon,
     // Image tools
     "convertir-imagen": ImageConverterIcon,
     "recortar-imagen": CropIcon,
