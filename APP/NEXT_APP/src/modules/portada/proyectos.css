@@ -1,0 +1,41 @@
+/* Los nombres, como letreros: el elegido se abre y los demás quedan apretados. */
+.py-nombres { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 clamp(20px, 3vw, 44px); margin: 40px 0 22px; }
+.py-nombres button { padding: 6px 0; border: 0; background: none; font-family: inherit; font-size: clamp(30px, calc(3.6vw / var(--z, 1)), 52px); line-height: 1.1; letter-spacing: -.02em; font-weight: 500; font-stretch: 62%; color: var(--mut); cursor: pointer; transition: font-stretch .45s var(--curva), color .2s; }
+.py-nombres button:hover { color: var(--txt); font-stretch: 75%; }
+.py-nombres button[aria-selected="true"] { color: var(--txt); font-weight: 800; font-stretch: 112%; text-decoration: underline; text-decoration-color: var(--boton); text-decoration-thickness: 5px; text-underline-offset: 10px; }
+.py-nombres button:focus-visible { outline: 3px solid var(--txt); outline-offset: 4px; }
+
+.py-escena { position: relative; padding: 0 9% 5% 0; }
+.py-escena[data-sin-fono] { padding-right: 0; }
+.py-marco { overflow: hidden; border-radius: 12px; border: 1px solid var(--linea-2); background: var(--sup); aspect-ratio: 16 / 10; }
+.py-foto { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.py-fono { position: absolute; right: 0; bottom: 0; width: 19%; height: auto; border-radius: clamp(12px, 2vw, 26px); border: clamp(4px, .7vw, 9px) solid #1b2230; background: #1b2230; }
+/* La captura nueva baja como la cortina de un local. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-pausa]) .py-marco { animation: cortina .7s var(--curva); }
+  html:not([data-pausa]) .py-fono { animation: cortina .7s .12s var(--curva) backwards; }
+}
+@keyframes cortina { from { clip-path: inset(0 0 100% 0 round 12px); } to { clip-path: inset(0 0 0 0 round 12px); } }
+
+.py-esquema { display: grid; place-content: center; gap: clamp(16px, 4vw, 48px); height: 100%; padding: 4%; text-align: center; }
+.py-esquema > b { justify-self: center; padding: 14px 34px; border-radius: 10px; background: var(--boton); color: var(--boton-tinta); font-size: clamp(20px, 3vw, 40px); font-weight: 800; font-stretch: 112%; }
+.py-esquema ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 3vw, 40px); margin: 0; padding: clamp(14px, 3vw, 32px) 0 0; border-top: 4px solid var(--linea-2); list-style: none; }
+.py-esquema li { font-size: clamp(13px, 1.4vw, 17px); line-height: 1.35; color: var(--mut); }
+.py-esquema li b { display: block; margin-bottom: 4px; font-size: clamp(16px, 2.2vw, 28px); font-weight: 800; color: var(--txt); }
+
+.py-pie { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 48px; align-items: start; margin-top: 24px; }
+.py-pie p { margin: 0; max-width: 62ch; color: var(--mut); }
+.py-pie p b { color: var(--txt); font-weight: 650; }
+.py-mandos { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 26px; }
+.py-vistas { display: flex; gap: 4px; }
+.py-vistas button { padding: 8px 14px; border: 1.5px solid transparent; border-radius: 10px; background: none; color: var(--mut); font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer; }
+.py-vistas button:hover { color: var(--txt); }
+.py-vistas button[aria-pressed="true"] { color: var(--txt); border-color: var(--linea-2); }
+.py-vistas button:focus-visible { outline: 3px solid var(--txt); outline-offset: 2px; }
+@media (max-width: 900px) {
+  .py-nombres { flex-direction: column; margin: 26px 0 18px; }
+  .py-escena { padding: 0 0 12% 0; }
+  .py-fono { width: 24%; right: 3%; }
+  .py-pie { grid-template-columns: minmax(0, 1fr); }
+  .py-vistas { margin-left: -14px; }
+}

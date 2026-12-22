@@ -1,0 +1,48 @@
+/* La portada como un recorrido: la calle va a la izquierda, con una parada por sección. */
+.viva .casa .ancho { width: min(1280px, 100% - 2 * var(--margen)); }
+
+.rec { position: relative; --via-x: calc(50% - 640px - 70px); }
+.rec-via { position: absolute; z-index: 2; top: -56px; bottom: 0; left: var(--via-x); width: 24px; overflow-y: clip; pointer-events: none; }
+.rec-via::before { content: ""; position: absolute; inset: 0 auto 0 10px; width: 4px; border-radius: 4px; background: var(--linea-2); }
+/* sticky: el auto queda a media pantalla y la calle pasa por debajo. Lo recorrido queda pintado detrás de él. */
+.rec-auto { position: sticky; top: calc(46svh / var(--z, 1)); width: 24px; height: 46px; }
+.rec-auto::before { content: ""; position: absolute; left: 10px; bottom: 50%; width: 4px; height: calc(120svh / var(--z, 1)); background: var(--boton); }
+.rec-auto svg { position: relative; display: block; rotate: 180deg; transition: rotate .45s var(--curva); }
+.rec-auto[data-sube] svg { rotate: 0deg; }
+.rec-lata { fill: #1b2230; stroke: var(--txt); stroke-width: 1.2; }
+.rec-vidrio { fill: #86b3c4; } .rec-cartel { fill: var(--boton); } .rec-foco { stroke: #fff1c9; stroke-width: 2; stroke-linecap: round; }
+.rec-auto a { display: none; position: absolute; right: 38px; top: 50%; translate: 0 -50%; width: max-content; pointer-events: auto; text-align: right; font-size: 15px; line-height: 1.2; font-weight: 700; color: var(--txt); text-decoration: none; }
+.rec-auto a small { display: block; font-size: 12.5px; font-weight: 400; color: var(--mut); }
+@media (min-width: 1680px) { .rec-auto a { display: block; } }
+
+/* Una parada: el punto sobre la calle, el letrero, lo que hay ahí y su maqueta. */
+.viva-portada .par { display: block; padding: 88px 0; }
+.par::before { content: ""; position: absolute; z-index: 1; left: calc(var(--via-x) + 3px); top: 148px; width: 18px; height: 18px; border-radius: 50%; background: var(--fondo); border: 4px solid var(--txt); }
+.par-rejilla { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 56px; align-items: start; }
+.par-vuelta { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.par-texto { padding-top: 44px; }
+.par-texto > p { margin: 26px 0 0; max-width: 46ch; font-size: 19px; line-height: 1.5; color: var(--mut); }
+.par-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
+.viva .par-texto > .par-acciones { margin-top: 32px; }
+.par-fin { margin: 30px 0 0; }
+.par-maqueta { width: 106%; margin-inline: -3%; }
+
+@media (max-width: 1440px) {
+  .rec { --via-x: 22px; }
+  .viva .casa .rec .ancho { width: min(1280px, 100% - 2 * var(--margen) - 48px); margin-inline: auto var(--margen); }
+}
+@media (max-width: 900px) {
+  .rec { --via-x: -2px; }
+  .viva .casa .rec .ancho { width: auto; margin-inline: 34px var(--margen); }
+  .viva-portada .par { padding: 56px 0; }
+  .par::before { top: 62px; }
+  .par-rejilla, .par-vuelta { grid-template-columns: minmax(0, 1fr); }
+  .par-texto { padding-top: 0; order: -1; }
+  .par-texto > p { font-size: 17.5px; margin-top: 18px; }
+  .par-maqueta { width: calc(100% + 34px); margin-inline: -22px -12px; }
+  .rec-auto { scale: .82; }
+}
+@media (max-width: 300px) { .rec-via, .par::before { display: none; } .viva .casa .rec .ancho { margin-inline: var(--margen); } }
+
+/* El cierre: el nombre del sitio de lado a lado. */
+.viva-portada #firma { padding: 40px 0 26px; display: block; }

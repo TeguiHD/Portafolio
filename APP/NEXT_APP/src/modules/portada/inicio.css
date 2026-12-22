@@ -1,0 +1,29 @@
+/* La esquina y lo que se ofrece. */
+.viva-portada #inicio { min-height: calc(100svh / var(--z, 1)); padding: 96px 0 40px; }
+.in-rejilla { display: grid; grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr); gap: 20px 28px; align-items: center; }
+.in-texto { position: relative; z-index: 2; }
+.in-texto .bajada { margin: 26px 0 0; }
+/* La maqueta manda: se sale hacia el margen de la derecha y nunca pide más alto que la pantalla. */
+.in-escena { min-width: 0; margin-right: calc(-1 * clamp(0px, (100vw / var(--z, 1) - 1280px) / 2, 90px)); }
+.in-escena #ancla-marca { width: min(100%, (100svh / var(--z, 1) - 218px) * 1.163); margin-inline: auto; }
+
+.elige { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+.elige button { padding: 9px 14px; border: 0; border-bottom: 3px solid var(--linea-2); background: none; color: var(--mut); font: inherit; font-size: 16px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: color .2s, border-color .2s; }
+.elige button:hover { color: var(--txt); }
+.elige button[aria-selected="true"] { color: var(--txt); border-color: var(--boton); }
+.elige button:focus-visible { outline: 3px solid var(--txt); outline-offset: 2px; }
+.elige-ejemplo { margin: 10px auto 0; max-width: 40ch; min-height: 3em; text-align: center; font-size: 15.5px; line-height: 1.45; text-wrap: balance; }
+.elige-ejemplo a { color: var(--mut); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; }
+.elige-ejemplo a:hover { color: var(--txt); text-decoration-color: currentColor; }
+.elige-ejemplo a:focus-visible { outline: 3px solid var(--txt); outline-offset: 4px; }
+
+@media (max-width: 900px) {
+  .viva-portada #inicio { padding: 92px 0 24px; min-height: 0; }
+  .in-rejilla { grid-template-columns: minmax(0, 1fr); }
+  .in-texto .bajada { margin-top: 18px; }
+  .viva-portada .in-texto .acciones { margin-top: 22px; }
+  .in-escena { margin-inline: -8px; }
+  .in-escena #ancla-marca { width: min(100%, 620px); }
+  .elige { gap: 0; }
+  .elige button { flex: 1; white-space: normal; padding: 9px 4px; font-size: clamp(12.5px, 3.7vw, 15px); line-height: 1.2; }
+}

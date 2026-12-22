@@ -1,0 +1,10 @@
+.viva-portada .rin { display: block; padding: 64px 0 40px; }
+.viva-portada .rin h2 { margin: 0 0 20px; font-size: clamp(26px, calc(2.6vw / var(--z, 1)), 36px); }
+.rin-otros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; margin: 0; padding: 0; list-style: none; }
+.rin-otros a { display: block; height: 100%; padding: 16px 0 22px; border-top: 1px solid var(--linea-2); color: var(--txt); text-decoration: none; }
+.rin-otros b { display: block; font-size: 20px; font-weight: 800; transition: font-stretch .35s var(--curva); }
+.rin-otros a:hover b { font-stretch: 118%; }
+.rin-otros span { display: block; margin-top: 4px; font-size: 16px; line-height: 1.45; color: var(--mut); }
+.rin-otros a:focus-visible { outline: 3px solid var(--txt); outline-offset: 3px; }
+@media (max-width: 900px) { .rin-otros { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; } }
+@media (max-width: 620px) { .rin-otros { grid-template-columns: minmax(0, 1fr); } }

@@ -13,7 +13,7 @@
 .bg-escena { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(20px, calc(4vw / var(--z, 1)), 64px); margin-top: 20px; cursor: ns-resize; }
 .bg-tambor { position: relative; height: clamp(400px, calc(58svh / var(--z, 1)), 540px); perspective: 900px; touch-action: pan-y; overflow: clip; overflow-clip-margin: 40px; mask-image: linear-gradient(#0000, #000 22%, #000 78%, #0000); }
 .bg-linea { position: absolute; left: 0; right: 0; top: 50%; margin: 0; padding-left: 30px; transform-origin: 50% 50%; will-change: transform, opacity; transition: transform .85s var(--curva), opacity .85s var(--curva); }
-.bg-linea h3 { font-size: clamp(24px, calc(3.1vw / var(--z, 1)), 46px); font-weight: 800; letter-spacing: -.04em; line-height: 1.06; text-wrap: balance; max-width: 21ch; }
+.bg-linea h3 { font-size: clamp(24px, calc(3.1vw / var(--z, 1)), 46px); font-weight: 800; letter-spacing: -.025em; line-height: 1.06; text-wrap: balance; max-width: 21ch; }
 .bg-linea h3 a { color: inherit; text-decoration: none; }
 .bg-linea h3 a:hover, .bg-linea h3 a:focus-visible { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
 .bg-linea h3 a:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 4px; }
@@ -34,7 +34,7 @@
 /* La foto del titular gira con él, un plano más adelante */
 .bg-fotos { position: relative; aspect-ratio: 5 / 4; perspective: 1100px; }
 .bg-foto { position: absolute; inset: 0; margin: 0; border-radius: 28px; overflow: hidden; transform-origin: 50% 50%; will-change: transform, opacity;
-  border: 1px solid var(--linea-2); box-shadow: 0 50px 90px -46px #000; transition: transform .95s var(--curva), opacity .7s var(--curva); }
+  border: 1px solid var(--linea-2); transition: transform .95s var(--curva), opacity .7s var(--curva); }
 .bg-foto picture { display: contents; }
 /* La foto del frente es un enlace a la nota; las que esperan turno son invisibles y no deben atajar el clic. */
 .bg-foto-ir { position: absolute; inset: 0; display: block; cursor: pointer; }
@@ -44,7 +44,7 @@
 .bg-foto[data-j="0"] img { scale: 1; }
 .bg-foto[data-j="1"], .bg-foto[data-j="x"] { transform: rotateY(-9deg) translate3d(0, 62%, -280px) rotateX(-58deg); opacity: 0; }
 .bg-foto[data-j="-1"], .bg-foto[data-j="-x"] { transform: rotateY(-9deg) translate3d(0, -62%, -280px) rotateX(58deg); opacity: 0; }
-:root[data-tema="claro"] .bg-foto { box-shadow: 0 2px 6px rgb(13 40 60 / .1), 0 50px 80px -40px rgb(13 60 80 / .55); }
+:root[data-tema="claro"] .bg-foto { }
 
 .bg-ahora { display: flex; flex-wrap: wrap; gap: 10px 34px; margin-top: 14px; padding-left: 30px; font-size: 16px; color: var(--mut); }
 .bg-ahora b { color: var(--txt); font: 500 16px var(--mono); margin-left: 8px; }
@@ -58,9 +58,9 @@
 .bg-vacio { margin-top: 40px; padding: 60px 0; display: grid; justify-items: start; gap: 18px; color: var(--mut); font-size: clamp(22px, calc(2.6vw / var(--z, 1)), 34px); font-weight: 300; letter-spacing: -.02em; }
 .bg-foto img[data-rota] { visibility: hidden; }
 /* La placa del medio, debajo de la foto: se ve mientras la foto llega o si no llega nunca. */
-.bg-foto { background: radial-gradient(120% 90% at 88% 6%, color-mix(in srgb, var(--acento) 20%, transparent), transparent 62%), var(--fondo-2); }
+.bg-foto { background: var(--fondo-2); }
 .bg-placa { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; padding: clamp(20px, calc(3vw / var(--z, 1)), 34px); overflow: hidden; }
-.bg-placa b { font: 800 clamp(44px, calc(6.4vw / var(--z, 1)), 92px)/.88 var(--font-inter, Inter), sans-serif; letter-spacing: -.055em; text-wrap: balance;
+.bg-placa b { font: 800 clamp(44px, calc(6.4vw / var(--z, 1)), 92px)/.88 var(--letra), sans-serif; letter-spacing: -.025em; text-wrap: balance;
   color: color-mix(in srgb, var(--txt) 17%, transparent); } /* relleno tenue: el contorno de Inter deja ver los cruces internos */
 .bg-placa i { font: 500 13.5px var(--mono); font-style: normal; color: var(--acento); }
 .bg-foto img { position: relative; }
