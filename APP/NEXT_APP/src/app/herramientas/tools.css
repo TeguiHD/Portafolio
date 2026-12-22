@@ -1,5 +1,5 @@
 .tools-workspace { color-scheme: dark; --studio-accent: #5eead4; }
-/* Sin fondo propio: el del sitio (con la materia en el marco) llega hasta la herramienta. Antes era una franja de borde duro. */
+/* Sin fondo propio: el del sitio llega hasta la herramienta. Antes era una franja de borde duro. */
 .tools-workspace .tool-page { background: transparent; min-width: 0; }
 .tools-workspace .tool-main { padding-top: 18px; padding-bottom: 3rem; } /* el mismo en las 29 (DNS no cuelga de .tool-page) */
 /* Un marco para las 29 (ronda 2): las migas y Buscar/★ van al ancho del sitio (el de la barra de arriba); la herramienta,
@@ -108,3 +108,10 @@ body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !i
 .tool-estudio a:hover { text-decoration-color: var(--acento); }
 .tool-estudio > p { margin: .9rem 0 0; font-size: .875rem; }
 @media (max-width: 640px) { .tool-estudio dl { grid-template-columns: minmax(0, 1fr); } }
+
+/* Una herramienta que no se puede abrir (en arreglos, solo para administrar o sin conexión). */
+.tool-bloqueada { padding-block: 48px 96px; }
+.tool-bloqueada h2 { margin: 0; max-width: 18ch; font-size: clamp(28px, 4vw, 44px); line-height: 1.08; text-wrap: balance; }
+.tool-bloqueada p { margin: 14px 0 0; max-width: 52ch; color: var(--mut); font-size: 17px; line-height: 1.55; }
+.tool-bloqueada .tool-bloqueada-nombre { margin: 0 0 10px; font-size: 16px; font-weight: 600; }
+.tool-bloqueada-salidas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }

@@ -1,4 +1,4 @@
-import ANCHOS from "./anchos.json";
+import ANCHOS from "./anchos.json" with { type: "json" };
 
 /** Los anchos del eje a los que se midió cada letra de Archivo en peso 800 (milésimas de em). */
 const PASOS = [62, 75, 87.5, 100, 112.5, 125] as const;
@@ -16,6 +16,9 @@ export function anchoLetra(letra: string, estira: number): number {
     return (a[i]! + (a[i + 1]! - a[i]!) * f) / 1000 + ENTRE;
 }
 export const anchoTexto = (texto: string, estira: number) => [...texto].reduce((s, l) => s + anchoLetra(l, estira), 0);
+
+/** Lo que mide la palabra más larga con la letra apretada de los celulares: ahí un título no puede pasar de ese tamaño. */
+export const palabraMasLarga = (texto: string) => Math.ceil(Math.max(...texto.split(/\s+/).map((p) => anchoTexto(p, 75))) * 100) / 100;
 
 /** Cuánto estirar el texto para que mida `em`; se queda en los topes de la fuente si no alcanza. */
 export function estirarHasta(texto: string, em: number): number {

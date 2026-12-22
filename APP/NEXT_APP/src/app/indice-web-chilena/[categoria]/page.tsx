@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -13,6 +14,7 @@ import { DIMENSIONES } from "@/lib/indice/textos-dimensiones";
 import { Histograma } from "@/modules/indice/Graficos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/indice/indice.css";
+import { palabraMasLarga } from "@/modules/letrero/ancho";
 
 type Props = { params: Promise<{ categoria: string }> };
 
@@ -59,7 +61,7 @@ export default async function Categoria({ params }: Props) {
                 <section id="inicio" className="ix-cab ix-cab-chica" aria-labelledby="ix-titulo">
                     <Vista className="ancho">
                         <p className="ix-edicion" data-sube="">Índice de la Web Chilena, {nombreEdicion(EDICION.edicion)}</p>
-                        <h1 id="ix-titulo"><span className="linea-r"><span>{c.plural}</span></span></h1>
+                        <h1 id="ix-titulo" data-largo="" style={{ "--largo": palabraMasLarga(c.plural) } as CSSProperties}><span className="linea-r"><span>{c.plural}</span></span></h1>
                         <p className="ix-respuesta" data-sube="">
                             {sitios.length} {c.plural.toLowerCase()} de Chile, {c.femenino ? "ordenadas" : "ordenados"} por la nota de su sitio en celular. La mediana es {r.mediana.nota ?? "—"} de 100;
                             {" "}{r.sobre90.accesibilidad} pasan 90 en accesibilidad y {r.sobre90.rendimiento} en rendimiento.

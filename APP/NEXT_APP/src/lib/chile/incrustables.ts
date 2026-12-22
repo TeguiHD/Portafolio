@@ -2,8 +2,8 @@
 export const INCRUSTABLES: Record<string, { nombre: string; alto: number }> = {
     impuestos: { nombre: "Calculadora de IVA", alto: 1160 },
     rut: { nombre: "Validador de RUT", alto: 950 },
-    "uf-utm": { nombre: "Conversor UF, UTM y dólar", alto: 1140 },
-    "sueldo-liquido": { nombre: "Calculadora de sueldo líquido", alto: 1440 },
+    "uf-utm": { nombre: "Conversor UF, UTM y dólar", alto: 990 },
+    "sueldo-liquido": { nombre: "Calculadora de sueldo líquido", alto: 1470 },
     "boleta-honorarios": { nombre: "Calculadora de boleta de honorarios", alto: 1130 },
     finiquito: { nombre: "Calculadora de finiquito", alto: 1800 },
     "dias-habiles": { nombre: "Calculadora de días hábiles", alto: 1210 },

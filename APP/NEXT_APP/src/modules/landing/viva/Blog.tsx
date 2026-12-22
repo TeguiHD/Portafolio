@@ -37,13 +37,6 @@ export async function cargarAhora(completo = false): Promise<Dato[]> {
     }
 }
 
-/** Blog en la portada: los titulares del día en un tambor de texto, con su foto. `titulares` permite fijarlos en pruebas.
- *  Sin cotizaciones (UF, dólar, Bitcoin): en la portada competían con el trabajo propio; siguen en /blog. */
-export async function Blog({ titulares }: { titulares?: Titular[] }) {
-    const lista = titulares ?? await cargarTitulares();
-    return <BlogTambor titulares={lista} ahora={[]} />;
-}
-
 /** Cabecera de /blog: el mismo tambor, como título de la página, con sus acciones y las cifras completas del día. */
 export async function CabeceraBlog({ acciones, extra }: { acciones: ReactNode; extra?: ReactNode }) {
     const [lista, ahora] = await Promise.all([cargarTitulares(), cargarAhora(true)]);
