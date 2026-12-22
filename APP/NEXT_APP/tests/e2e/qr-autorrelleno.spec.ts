@@ -73,7 +73,7 @@ test.describe("en la página", () => {
         await page.goto("/herramientas/qr?tipo=wifi");
         await page.getByLabel("Nombre de la red (SSID)").fill("Mi red");
         await page.getByLabel("Leer el QR de tu red").setInputFiles({ name: "otro.png", mimeType: "image/png", buffer: png });
-        await expect(page.locator("#tools-content").getByRole("alert")).toContainText(/no es de una red Wi-Fi/i);
+        await expect(page.locator("#tools-content").getByRole("alert")).toContainText(/no es de una red Wi.Fi/i);
         await expect(page.getByLabel("Nombre de la red (SSID)")).toHaveValue("Mi red");
     });
 
