@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useRecentTools } from "@/hooks/useRecentTools";
 import { useToolFavorites } from "@/hooks/useToolFavorites";
 import { COLOR_CATEGORIA, ICONOS } from "@/modules/landing/viva/siglas";
@@ -36,6 +36,11 @@ export function IndiceHerramientas({ tools, destacadas, nuevas = [] }: { tools: 
     const setConsulta = (v: string) => { recuerdo.consulta = v; setConsultaEstado(v); };
     const setFamilia = (v: string | null) => { recuerdo.familia = v; setFamiliaEstado(v); };
     const setSoloFavoritas = (v: boolean) => { recuerdo.soloFavoritas = v; setSoloFavoritasEstado(v); };
+    // El buscador de la portada llega como /herramientas?q=… (la página es estática: la búsqueda se lee aquí).
+    useEffect(() => {
+        const q = new URLSearchParams(location.search).get("q")?.trim().slice(0, 80);
+        if (q) queueMicrotask(() => { recuerdo.consulta = q; setConsultaEstado(q); });
+    }, []);
     const { favorites, ready, sessionOnly, toggleFavorite } = useToolFavorites();
     const { recents, clearRecents } = useRecentTools();
     const recientes = recents.flatMap((s) => tools.filter((t) => t.slug === s));
@@ -50,7 +55,6 @@ export function IndiceHerramientas({ tools, destacadas, nuevas = [] }: { tools: 
     // animación por scroll de «plano», que lo dejaba desteñido y achicado arriba.
     return (
         <section id="catalogo" data-al-cargar="" aria-labelledby="ht-titulo">
-            <span className="fantasma" aria-hidden="true">{tools.length}</span>
             <Vista className="ancho">
                 <div className="ht-filtros" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                     <label className="ht-buscar">

@@ -30,14 +30,13 @@ export default function Servicios() {
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
                 <section id="inicio" className="sv-cab sv-cab-indice" aria-labelledby="sv-titulo">
                     <Vista className="ancho">
-                        <h1 id="sv-titulo"><span className="linea-r"><span>Servicios<i>.</i></span></span></h1>
+                        <h1 id="sv-titulo"><span className="linea-r"><span>Servicios</span></span></h1>
                         <p className="sv-respuesta" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                             Nicoholas Lopetegui, desarrollador full stack en Chile, hace tres cosas a medida, en Chile y a distancia. Cada una tiene su caso real.
                         </p>
                     </Vista>
                 </section>
-                {/* Al señalar un servicio, la materia dibuja lo que se construye en él. */}
-                <section id="sv-lista" className="sv-bloque" data-forma="figuras" data-ancla="#sv-escena" aria-label="Lista de servicios">
+                <section id="sv-lista" className="sv-bloque" aria-label="Lista de servicios">
                     <Vista className="ancho">
                         <ListaServicios servicios={SERVICIOS.map(({ slug, nombre, pregunta }) => ({ slug, nombre, pregunta }))} />
                     </Vista>

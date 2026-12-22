@@ -183,7 +183,7 @@ function franjaPie(size: number, pie: string | undefined) {
     const letra = Math.min(size * 0.07, (size * 0.86) / (texto.length * 0.58));
     return { texto, alto: Math.round(size * 0.11), letra, base: size + letra * 0.32 };
 }
-const LETRA_PIE = "Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+const LETRA_PIE = "Archivo, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
 
 const LOGO_RATIO = 0.2; // Corrección H admite ~30% de cobertura.
 

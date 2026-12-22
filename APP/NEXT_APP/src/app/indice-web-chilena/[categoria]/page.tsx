@@ -66,7 +66,7 @@ export default async function Categoria({ params }: Props) {
                         </p>
                     </Vista>
                 </section>
-                <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-ranking">
+                <section className="ix-bloque" aria-labelledby="ix-ranking">
                     <Vista className="ancho">
                         <div className="ix-ranking-cab">
                             <h2 id="ix-ranking"><span className="linea-r"><span>Ranking</span></span></h2>
@@ -114,7 +114,7 @@ export default async function Categoria({ params }: Props) {
                         {conDim && <OrdenTabla tabla={idTabla} />}
                     </Vista>
                 </section>
-                <section className="ix-bloque" data-forma="marco" aria-labelledby="ix-reparto">
+                <section className="ix-bloque" aria-labelledby="ix-reparto">
                     <Vista className="ancho ix-dos">
                         <div>
                             <h2 id="ix-reparto"><span className="linea-r"><span>Cómo se reparten</span></span></h2>

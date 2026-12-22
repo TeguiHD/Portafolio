@@ -69,7 +69,7 @@
 .md-cifra { display: grid; gap: 2px; }
 .md-cifra p { margin: 0; }
 .md-cifra .md-rotulo { font-size: 16px; color: var(--mut); }
-.md-cifra .md-grande { font-size: clamp(40px, calc(7vw / var(--z, 1)), 56px); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--txt); overflow-wrap: anywhere; }
+.md-cifra .md-grande { font-size: clamp(40px, calc(7vw / var(--z, 1)), 56px); font-weight: 700; letter-spacing: -.02em; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--txt); overflow-wrap: anywhere; }
 .md-cifra .md-ayuda { font-size: 14px; color: var(--mut); }
 
 .md-barra { display: grid; gap: 10px; margin: 0; }
@@ -310,7 +310,7 @@ ol.md-avisos { list-style: decimal; }
 .so-grupos p { margin: 0; font-size: 17px; line-height: 1.5; color: var(--txt); overflow-wrap: anywhere; }
 .so-numeros { display: flex; flex-wrap: wrap; gap: 6px 18px; max-height: 420px; overflow-y: auto; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--txt); }
 .so-numeros:empty { display: none; }
-.so-numeros[data-uno] { font-size: clamp(56px, 12vw, 96px); line-height: 1.05; letter-spacing: -.03em; }
+.so-numeros[data-uno] { font-size: clamp(56px, 12vw, 96px); line-height: 1.05; letter-spacing: -.02em; }
 
 /* Generador de links: el mensaje como se va a ver, el enlace completo y su QR. */
 /* La fecha va sola en su fila: el campo de fecha tiene un ancho mínimo propio y se montaba sobre el de la hora. */
@@ -337,7 +337,7 @@ ol.md-avisos { list-style: decimal; }
 .dn-registros dd { min-width: 0; margin: 0; }
 .dn-registros dd p { display: flex; align-items: center; gap: 4px 12px; margin: 0; min-height: 32px; font-size: 15px; color: var(--txt); }
 .dn-registros dd p > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: 14px; }
-.dn-registros dd small, .dn-valor small, .dn-terminos small { flex: none; font-family: var(--font-inter, system-ui); font-size: 13px; color: var(--mut); }
+.dn-registros dd small, .dn-valor small, .dn-terminos small { flex: none; font-family: var(--letra, system-ui); font-size: 13px; color: var(--mut); }
 .dn-vacio, .dn-registros dd p.dn-vacio { margin: 0; font-size: 15px; color: var(--mut); }
 .md-cifra .dn-cifra { font-size: clamp(30px, calc(5vw / var(--z, 1)), 42px); }
 .dn-nodos { margin: 0; padding: 0; list-style: none; }
@@ -403,7 +403,7 @@ ol.md-avisos { list-style: decimal; }
 .es-plano { margin: 0; }
 .es-plano canvas { display: block; width: 100%; height: auto; border-radius: 6px; image-rendering: pixelated; }
 .es-plano figcaption { margin-top: 6px; font-size: 13.5px; color: var(--mut); }
-.es-mensaje { font-family: var(--font-inter, system-ui), sans-serif; font-size: 16px; }
+.es-mensaje { font-family: var(--letra, system-ui), sans-serif; font-size: 16px; }
 
 /* Arte ASCII: el dibujo llena el ancho del lado; la cámara se ve chica al lado de su botón. */
 .as-marco { display: grid; place-items: center; min-height: 180px; overflow: hidden; border: 1px solid var(--linea-2); border-radius: 10px; background: #0f1724; color: var(--tinta); }

@@ -4,9 +4,11 @@
 .ht-migas nav { max-width: none; margin: 0; padding: 0; } /* alineadas con el título, no centradas en otro ancho */
 /* .viva-portada section (portada) las haría flex y centradas, con 104 px de relleno: aquí no. */
 .viva-portada .ht-cab { display: block; padding: 26px 0 0; }
-.viva-portada .ht-cab h1 { margin: 0; font-size: clamp(46px, calc(7.4vw / var(--z, 1)), 104px); font-weight: 800; letter-spacing: -.06em; line-height: .95; color: var(--txt); }
+.viva-portada .ht-cab h1 { margin: 0; font-size: clamp(46px, calc(6.2vw / var(--z, 1)), 92px); font-weight: 800; letter-spacing: -.025em; line-height: .95; color: var(--txt); }
 .ht-cab h1 i { color: var(--acento); font-style: normal; }
-.ht-cab p { margin: 14px 0 0; color: var(--mut); font-size: 18px; }
+.ht-cab p { margin: 14px 0 0; color: var(--mut); font-size: 19px; }
+.ht-cab .ancho { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: 20px 40px; }
+@media (max-width: 760px) { .ht-cab .ancho { grid-template-columns: minmax(0, 1fr); } .ht-cab .mq { display: none; } }
 
 #catalogo { padding-block: 34px 90px; display: block; }
 
@@ -61,7 +63,7 @@
 
 .ht-grupo { margin-top: 30px; }
 .ht-grupo h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--mut); }
-.ht-grupo h3 i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c); }
+.ht-grupo h3 i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .ht-grupo ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
 /* Toda la fila lleva a la herramienta (el enlace del nombre se extiende con ::after); la estrella queda encima. */
 .ht-fila { position: relative; display: grid; grid-template-columns: 30px minmax(180px, 300px) minmax(0, 1fr) 44px; align-items: center; gap: 4px 22px; padding: 14px 4px; border-bottom: 1px solid var(--linea); transition: padding .4s var(--curva), background .4s; }

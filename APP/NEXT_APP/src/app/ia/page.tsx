@@ -57,9 +57,9 @@ export default function IA() {
             <main id="main-content" className="sm jg ia">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
 
-                <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="ia-titulo">
+                <section id="inicio" className="jg-cab" aria-labelledby="ia-titulo">
                     <div className="ancho jg-cab-fila">
-                        <h1 id="ia-titulo"><span className="linea-r"><span>IA<i>.</i></span></span></h1>
+                        <h1 id="ia-titulo"><span className="linea-r"><span>IA</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Modelos que corren en tu navegador, con tu voz, tu mano, una foto o un tarareo.</p>
                     </div>
                     <ul className="ancho jg-lista">
@@ -81,7 +81,7 @@ export default function IA() {
                     </ul>
                 </section>
 
-                <section id="como-funcionan" className="plano" data-forma="marco" aria-labelledby="ia-como">
+                <section id="como-funcionan" className="plano" aria-labelledby="ia-como">
                     <Vista className="ancho jg-texto">
                         <h2 id="ia-como"><span className="linea-r"><span>Cómo funcionan</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>

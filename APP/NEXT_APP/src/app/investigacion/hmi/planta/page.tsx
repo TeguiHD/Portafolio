@@ -35,14 +35,14 @@ export default function PaginaPlanta() {
             <JsonLd schema={[aplicacion, breadcrumbSchema(trail)]} />
             <main id="main-content" className="sm jg jg-juego inv">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
-                <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="inv-titulo">
+                <section id="inicio" className="jg-cab" aria-labelledby="inv-titulo">
                     <div className="ancho jg-cab-fila">
-                        <h1 id="inv-titulo"><span className="linea-r"><span>La planta y su PLC<i>.</i></span></span></h1>
+                        <h1 id="inv-titulo"><span className="linea-r"><span>La planta y su PLC</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Provoca una falla y mira qué decide el programa, diez veces por segundo.</p>
                     </div>
                     <div className="ancho"><PlantaViva /></div>
                 </section>
-                <section id="ciclo" className="plano" data-forma="marco" aria-labelledby="inv-ciclo">
+                <section id="ciclo" className="plano" aria-labelledby="inv-ciclo">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-ciclo"><span className="linea-r"><span>Qué pasa en cada ciclo</span></span></h2>
                         <ol className="jg-puntos" style={{ listStyle: "decimal" }}>

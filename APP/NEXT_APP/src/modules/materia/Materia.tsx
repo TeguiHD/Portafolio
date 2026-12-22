@@ -36,6 +36,45 @@ export function useSeccion(): HTMLElement | null {
 
 const FORMAS: Forma[] = ["figuras", "texto", "imagen", "olas", "marco", "anillo", "firma"];
 
+/** Las secciones de la página que cuentan para saber dónde va el visitante. */
+const SECCIONES = "section[data-forma], section[data-parada]";
+
+/** La más cercana al centro de la pantalla. */
+function seccionAlCentro(): HTMLElement | null {
+    const medio = innerHeight / 2; let mejor: HTMLElement | null = null, dist = Infinity;
+    for (const s of document.querySelectorAll<HTMLElement>(SECCIONES)) {
+        const b = s.getBoundingClientRect(), d = b.top <= medio && b.bottom >= medio ? 0 : Math.min(Math.abs(b.top - medio), Math.abs(b.bottom - medio));
+        if (d < dist) { dist = d; mejor = s; }
+    }
+    return mejor;
+}
+
+/** Avisa a los oyentes qué sección está al centro. Es todo lo que hace falta en las páginas sin partículas. */
+export function Secciones({ children }: { children: ReactNode }) {
+    const oyentes = useRef(new Set<Oyente>()), ultima = useRef<HTMLElement | null>(null), evaluar = useRef<() => void>(() => undefined);
+    const ruta = usePathname();
+    const suscribir = useCallback((f: Oyente) => { oyentes.current.add(f); f(ultima.current); return () => { oyentes.current.delete(f); }; }, []);
+    useEffect(() => {
+        let pendiente = 0;
+        const ya = () => {
+            pendiente = 0;
+            if (!CON_AVANCE) { const max = document.documentElement.scrollHeight - innerHeight; document.documentElement.style.setProperty("--avance", (max > 0 ? Math.min(1, scrollY / max) : 0).toFixed(3)); }
+            const mejor = seccionAlCentro();
+            if (mejor !== ultima.current) { ultima.current = mejor; for (const o of oyentes.current) o(mejor); }
+        };
+        const pedir = () => { pendiente ||= requestAnimationFrame(ya); };
+        evaluar.current = pedir;
+        addEventListener("scroll", pedir, { passive: true }); addEventListener("resize", pedir); pedir();
+        return () => { removeEventListener("scroll", pedir); removeEventListener("resize", pedir); cancelAnimationFrame(pendiente); };
+    }, []);
+    useEffect(() => { evaluar.current(); }, [ruta]);
+    const valor = useMemo(() => ({ motor: null, suscribir }), [suscribir]);
+    return <MateriaContexto.Provider value={valor}>{children}</MateriaContexto.Provider>;
+}
+
+/** El avance de lectura lo mueve el CSS (animation-timeline: scroll) sin pasar por JavaScript; donde no existe, va en --avance. */
+const CON_AVANCE = typeof CSS !== "undefined" && CSS.supports("animation-timeline: scroll()");
+
 /**
  * Monta el lienzo fijo de la materia y decide su forma según la sección que está al centro.
  * Cada sección la declara así: <section data-forma="imagen" data-ancla="#id-del-ancla">.
@@ -70,7 +109,7 @@ export function Materia({ children }: { children: ReactNode }) {
             const sel = mejor?.dataset.ancla;
             m.forma(f, sel ? document.querySelector<HTMLElement>(sel) : null);
             const max = document.documentElement.scrollHeight - innerHeight, av = max > 0 ? Math.min(1, scrollY / max) : 0;
-            if (Math.abs(av - avanceAnt) > 0.004) { avanceAnt = av; document.documentElement.style.setProperty("--avance", av.toFixed(3)); }
+            if (!CON_AVANCE && Math.abs(av - avanceAnt) > 0.004) { avanceAnt = av; document.documentElement.style.setProperty("--avance", av.toFixed(3)); }
             if (mejor !== ultima.current) { ultima.current = mejor; for (const o of oyentes.current) o(mejor); }
         };
         const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(ya); } };

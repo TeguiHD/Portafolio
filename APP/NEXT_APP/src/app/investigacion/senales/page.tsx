@@ -27,7 +27,7 @@ export default async function PaginaSenales() {
         <Esqueleto portada>
             <main id="main-content" className="sm jg jg-juego inv">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
-                <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="inv-titulo">
+                <section id="inicio" className="jg-cab" aria-labelledby="inv-titulo">
                     <div className="ancho jg-cab-fila">
                         <h1 id="inv-titulo"><span className="linea-r"><span>¿Qué entregamos sin darnos cuenta?</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{dentro ? "Pruebas con tu propia letra y con claves inventadas. Nada sale de esta pestaña." : "Esta parte se abre con una clave."}</p>

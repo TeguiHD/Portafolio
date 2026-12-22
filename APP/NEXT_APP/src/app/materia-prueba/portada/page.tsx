@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
-import { Portada } from "@/modules/landing/viva/Portada";
+import { Portada } from "@/modules/portada/Portada";
 import type { Titular } from "@/modules/landing/viva/BlogTambor";
 
 export const metadata: Metadata = { title: "Portada en construcción", robots: { index: false, follow: false } };
@@ -21,7 +21,7 @@ export default async function PortadaPrueba({ searchParams }: { searchParams: Pr
     return (
         <Esqueleto portada inicio="#inicio" contacto="#contacto"
             enlaces={[{ href: "#proyectos", texto: "Proyectos" }, { href: "#herramientas", texto: "Herramientas" }, { href: "#blog", texto: "Blog" }]}>
-            <main><Portada titulares={fijos} /></main>
+            <main className="casa"><Portada titulares={fijos} /></main>
         </Esqueleto>
     );
 }

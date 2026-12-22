@@ -60,9 +60,9 @@ export default async function PaginaCaso({ params }: Props) {
             <main id="main-content" className="sm jg jg-juego ia">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
 
-                <section id="inicio" className="jg-cab" data-forma="marco" aria-labelledby="ia-titulo">
+                <section id="inicio" className="jg-cab" aria-labelledby="ia-titulo">
                     <div className="ancho jg-cab-fila">
-                        <h1 id="ia-titulo"><span className="linea-r"><span>{c.nombre}<i>.</i></span></span></h1>
+                        <h1 id="ia-titulo"><span className="linea-r"><span>{c.nombre}</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{c.resumen}</p>
                     </div>
                     <div className="ancho ia-escena">
@@ -70,7 +70,7 @@ export default async function PaginaCaso({ params }: Props) {
                     </div>
                 </section>
 
-                <section id="como-funciona" className="plano" data-forma="marco" aria-labelledby="ia-como">
+                <section id="como-funciona" className="plano" aria-labelledby="ia-como">
                     <Vista className="ancho jg-texto">
                         <h2 id="ia-como"><span className="linea-r"><span>Cómo funciona</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>{c.descripcion}</p>
@@ -80,7 +80,7 @@ export default async function PaginaCaso({ params }: Props) {
                     </Vista>
                 </section>
 
-                <section id="privacidad" className="plano" data-forma="marco" aria-labelledby="ia-privacidad">
+                <section id="privacidad" className="plano" aria-labelledby="ia-privacidad">
                     <Vista className="ancho jg-texto">
                         <h2 id="ia-privacidad"><span className="linea-r"><span>Tus datos</span></span></h2>
                         <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
@@ -89,7 +89,7 @@ export default async function PaginaCaso({ params }: Props) {
                     </Vista>
                 </section>
 
-                <section id="creditos" className="plano" data-forma="marco" aria-labelledby="ia-creditos">
+                <section id="creditos" className="plano" aria-labelledby="ia-creditos">
                     <Vista className="ancho jg-texto">
                         <h2 id="ia-creditos"><span className="linea-r"><span>Créditos y licencias</span></span></h2>
                         <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
@@ -103,7 +103,7 @@ export default async function PaginaCaso({ params }: Props) {
                     </Vista>
                 </section>
 
-                <section id="mas" className="plano" data-forma="marco" aria-labelledby="ia-mas">
+                <section id="mas" className="plano" aria-labelledby="ia-mas">
                     <Vista className="ancho">
                         <h2 id="ia-mas"><span className="linea-r"><span>Otro caso</span></span></h2>
                         <p className="jg-otro" data-sube="" style={{ "--i": 1 } as CSSProperties}>

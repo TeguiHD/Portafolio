@@ -1,5 +1,5 @@
 /* Armazón del panel (prefijo ad-). Tokens del sitio (tokens.css): vale en claro y oscuro. Sin partículas. */
-.ad { min-height: 100vh; background: var(--fondo); color: var(--txt); font-family: var(--font-inter, Inter), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.ad { min-height: 100vh; background: var(--fondo); color: var(--txt); font-family: var(--letra), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 .ad::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
   background: radial-gradient(48vw 40vh at 92% 0%, color-mix(in srgb, var(--acento) 8%, transparent), transparent 70%); }
 /* El fondo del documento también (al estirar la página o en los bordes no asoma el oscuro del sitio viejo). */
@@ -95,7 +95,7 @@ html:has(.ad), html:has(.ad) body { background: var(--fondo); color: var(--txt);
   .ad-contenido { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
   .ad-abajo { position: fixed; z-index: 25; inset: auto 10px calc(10px + env(safe-area-inset-bottom)); display: flex; justify-content: space-around; padding: 6px;
     border-radius: 20px; border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 92%, transparent); backdrop-filter: blur(14px); box-shadow: 0 20px 40px -24px rgb(0 0 0 / .6); }
-  .ad-abajo :is(a, button) { position: relative; flex: 1; display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border: 0; border-radius: 14px; background: none; color: var(--mut); font: 500 11.5px var(--font-inter, Inter), sans-serif; text-decoration: none; cursor: pointer; }
+  .ad-abajo :is(a, button) { position: relative; flex: 1; display: grid; justify-items: center; gap: 2px; padding: 6px 4px; border: 0; border-radius: 14px; background: none; color: var(--mut); font: 500 11.5px var(--letra), sans-serif; text-decoration: none; cursor: pointer; }
   .ad-abajo [aria-current="page"] { color: var(--acento); }
   .ad-abajo small { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; padding: 0 4px; border-radius: 999px; font: 600 10.5px var(--mono); color: var(--acento-tinta); background: var(--acento); }
 }
@@ -103,14 +103,14 @@ html:has(.ad), html:has(.ad) body { background: var(--fondo); color: var(--txt);
 
 /* ---- Confirmar (confirmar.ts) ---- */
 .ad-confirmar { width: min(420px, 100% - 32px); padding: 22px 22px 18px; border: 1px solid var(--linea-2); border-radius: 18px; color: var(--txt); background: var(--sup);
-  box-shadow: 0 40px 90px -40px rgb(0 0 0 / .6); font-family: var(--font-inter, Inter), system-ui, sans-serif; }
+  box-shadow: 0 40px 90px -40px rgb(0 0 0 / .6); font-family: var(--letra), system-ui, sans-serif; }
 .ad-confirmar[open] { animation: ad-entra .18s var(--curva); }
 .ad-confirmar::backdrop { background: rgb(4 6 10 / .6); }
 :root[data-tema="claro"] .ad-confirmar::backdrop { background: rgb(13 30 44 / .35); }
 .ad-confirmar h2 { margin: 0; font-size: 17px; font-weight: 600; line-height: 1.35; }
 .ad-confirmar p { margin: 8px 0 0; color: var(--mut); font-size: 14.5px; line-height: 1.5; }
 .ad-confirmar div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
-.ad-confirmar button { min-height: 40px; padding: 0 16px; border-radius: 11px; font: 600 14px var(--font-inter, Inter), sans-serif; cursor: pointer; }
+.ad-confirmar button { min-height: 40px; padding: 0 16px; border-radius: 11px; font: 600 14px var(--letra), sans-serif; cursor: pointer; }
 .ad-confirmar-no { border: 1px solid var(--linea-2); background: transparent; color: var(--txt); }
 .ad-confirmar-si { border: 0; background: var(--acento); color: var(--acento-tinta); }
 .ad-confirmar-peligro { background: #e5484d; color: #fff; }

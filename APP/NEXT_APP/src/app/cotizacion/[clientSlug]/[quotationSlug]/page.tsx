@@ -118,7 +118,7 @@ export default async function QuotationPage({
     // Check if code has expired
     if (QuotationAccessService.isExpired(quotation.codeExpiresAt)) {
         return (
-            <PaginaAcceso palabra="vencido" sello={quotation.client?.name || quotation.clientName} titulo="El código venció."
+            <PaginaAcceso sello={quotation.client?.name || quotation.clientName} titulo="El código venció."
                 texto={<p>Pide uno nuevo a quien te envió la propuesta, o entra con tu usuario y contraseña.</p>}>
                 <div className="pa-pie"><a href={`/cotizacion?usuario=${encodeURIComponent(clientSlug)}`}>Entrar con usuario y contraseña</a></div>
             </PaginaAcceso>

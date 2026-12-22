@@ -41,15 +41,15 @@ export default function Modelado3D() {
             <main id="main-content" className="sm cs">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
 
-                <section id="inicio" className="sm-cab t3-cab" data-forma="marco" aria-labelledby="t3-titulo">
+                <section id="inicio" className="sm-cab t3-cab" aria-labelledby="t3-titulo">
                     <Vista className="ancho">
-                        <h1 id="t3-titulo"><span className="linea-r"><span>Modelado 3D que se toca<i>.</i></span></span></h1>
+                        <h1 id="t3-titulo"><span className="linea-r"><span>Modelado 3D que se toca</span></span></h1>
                         <p className="sm-lead">La esquina de la portada, abierta para desarmarla: mira cómo se arma, ponle el nombre de tu negocio y llévatela.</p>
                         <Taller />
                     </Vista>
                 </section>
 
-                <section id="capas" className="plano" data-forma="marco" aria-labelledby="t3-capas-t">
+                <section id="capas" className="plano" aria-labelledby="t3-capas-t">
                     <Vista className="ancho">
                         <h2 id="t3-capas-t"><span className="linea-r"><span>De la malla a la luz</span></span></h2>
                         <p className="t3-datos">La esquina está hecha solo con código: sin motor de juegos, sin librerías y sin un modelo guardado en alguna parte. Son <strong>{TRIANGULOS.toLocaleString("es-CL")}</strong> triángulos que tu equipo arma al abrir la página y dibuja en tres pasadas.</p>
@@ -59,7 +59,7 @@ export default function Modelado3D() {
                     </Vista>
                 </section>
 
-                <section id="aprender" className="plano" data-forma="marco" aria-labelledby="t3-aprender">
+                <section id="aprender" className="plano" aria-labelledby="t3-aprender">
                     <Vista className="ancho">
                         <h2 id="t3-aprender"><span className="linea-r"><span>Aprende modelado 3D</span></span></h2>
                         <p className="t3-datos">Seis pasos, en orden, con esta misma esquina como material de práctica. Descárgala arriba y ábrela en <a href="https://www.blender.org/download/" target="_blank" rel="noopener noreferrer">Blender</a> con <a href="https://docs.blender.org/manual/es/latest/addons/scene_gltf2.html" target="_blank" rel="noopener noreferrer">Archivo, Importar, glTF 2.0</a>.</p>
@@ -79,7 +79,7 @@ export default function Modelado3D() {
                     </Vista>
                 </section>
 
-                <section id="negocio" className="plano" data-forma="marco" aria-labelledby="t3-negocio">
+                <section id="negocio" className="plano" aria-labelledby="t3-negocio">
                     <Vista className="ancho">
                         <h2 id="t3-negocio"><span className="linea-r"><span>Dónde le sirve a un negocio</span></span></h2>
                         <ul className="t3-explica" data-sube="" style={orden(1)}>
@@ -89,15 +89,15 @@ export default function Modelado3D() {
                     </Vista>
                 </section>
 
-                <section id="preguntas" className="plano" data-forma="marco" aria-labelledby="t3-preguntas">
+                <section id="preguntas" className="plano" aria-labelledby="t3-preguntas">
                     <Vista className="ancho">
                         <h2 id="t3-preguntas"><span className="linea-r"><span>Preguntas</span></span></h2>
                         <dl className="t3-preguntas" data-sube="" style={orden(1)}>{PREGUNTAS.map((q) => <div key={q.p}><dt>{q.p}</dt><dd>{q.r}</dd></div>)}</dl>
                     </Vista>
                 </section>
 
-                <section id="contacto" className="sm-contacto" data-forma="anillo" data-ancla="#ancla-anillo" aria-labelledby="t3-contacto">
-                    <Vista className="ancho" id="ancla-anillo">
+                <section id="contacto" className="sm-contacto" aria-labelledby="t3-contacto">
+                    <Vista className="ancho">
                         <h2 id="t3-contacto"><span className="linea-r"><span>¿Qué te gustaría mostrar<i>?</i></span></span></h2>
                         <p data-sube="" style={orden(1)}>Cuéntame qué producto o proyecto tienes en mente y te digo si el 3D le sirve o si basta con algo más simple.</p>
                         <div className="sm-redes" data-sube="" style={orden(2)}>

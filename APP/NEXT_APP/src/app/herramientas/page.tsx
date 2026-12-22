@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IndiceHerramientas } from "@/components/tools/IndiceHerramientas";
+import { Maqueta } from "@/modules/barrio/Maqueta";
 import "./catalogo.css";
 import { getPublicTools } from "@/lib/public-tools.server";
 import { getDestacadas } from "@/lib/tool-ranking.server";
@@ -39,11 +40,13 @@ export default async function ToolsPage() {
         <main id="main-content" className="ht viva-portada">
             <JsonLd schema={breadcrumbSchema(TOOLS_HUB_TRAIL)} />
             <div className="ancho ht-migas"><Breadcrumbs trail={TOOLS_HUB_TRAIL} /></div>
-            {/* data-forma: la materia queda quieta en el marco, como dentro de cada herramienta. */}
-            <section className="ht-cab" data-al-cargar="" data-forma="marco" aria-labelledby="ht-cab-titulo">
+            <section className="ht-cab" data-al-cargar="" aria-labelledby="ht-cab-titulo">
                 <div className="ancho">
-                    <h1 id="ht-cab-titulo">Herramientas<i>.</i></h1>
-                    <p>{herramientas.length} utilidades gratis, sin registro.</p>
+                    <div>
+                        <h1 id="ht-cab-titulo">Herramientas</h1>
+                        <p>{herramientas.length} utilidades gratis, sin registro.</p>
+                    </div>
+                    <Maqueta nombre="ferreteria" sizes="(max-width: 760px) 1px, 480px" />
                 </div>
             </section>
             <IndiceHerramientas tools={herramientas} destacadas={destacadas} nuevas={nuevas} />

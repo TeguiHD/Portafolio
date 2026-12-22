@@ -66,7 +66,6 @@ export default async function PanelClientePage({ params }: { params: Promise<{ c
 
     return (
         <PaginaAcceso
-            palabra={porFirmar > 0 ? String(porFirmar) : "hola"}
             sello="Portal de clientes"
             titulo={`Hola, ${sesion.name.trim()}.`}
             texto={<p>{documentos.length === 0

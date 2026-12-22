@@ -1,32 +1,24 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
-import { useMateria } from "@/modules/materia/Materia";
+import { Maqueta } from "@/modules/barrio/Maqueta";
 import "./portal.css";
-
-/** Le pide a la materia que escriba una palabra en su ancla (como las páginas de error). */
-function Escribir({ texto }: { texto: string }) {
-    const motor = useMateria();
-    useEffect(() => { motor?.escribir(texto); }, [motor, texto]);
-    return null;
-}
 
 /**
  * Las puertas del sitio: ingreso al portal de clientes, código de una propuesta, acceso al panel y cambio de clave.
  * El mismo lenguaje que las páginas de error: barra y pie de siempre, un título corto, el formulario sin caja
- * y la materia escribiendo una palabra al lado. `debajo` va bajo la rejilla (la lista de documentos, por ejemplo).
+ * y la puerta de la casa al lado. `debajo` va bajo la rejilla (la lista de documentos, por ejemplo).
  */
-export function PaginaAcceso({ palabra, sello, titulo, texto, children, debajo, aviso }: {
-    palabra: string; sello?: ReactNode; titulo: ReactNode; texto?: ReactNode; children?: ReactNode; debajo?: ReactNode; aviso?: ReactNode;
+export function PaginaAcceso({ sello, titulo, texto, children, debajo, aviso }: {
+    sello?: ReactNode; titulo: ReactNode; texto?: ReactNode; children?: ReactNode; debajo?: ReactNode; aviso?: ReactNode;
 }) {
     return (
         // Componente de cliente: el año del pie lo completa el navegador al montar (ver Esqueleto).
         <Esqueleto anio={null}>
             <main id="main-content" className="pa">
                 {aviso}
-                <section className="pa-escena" data-forma="texto" data-ancla="#ancla-texto" aria-labelledby="pa-titulo">
-                    <Escribir texto={palabra} />
+                <section className="pa-escena" aria-labelledby="pa-titulo">
                     <div className="ancho pa-rejilla">
                         <div className="pa-cuerpo">
                             {sello ? <p className="pa-sello">{sello}</p> : null}
@@ -34,7 +26,7 @@ export function PaginaAcceso({ palabra, sello, titulo, texto, children, debajo, 
                             {texto ? <div className="pa-texto">{texto}</div> : null}
                             {children}
                         </div>
-                        <div id="ancla-texto" aria-hidden="true" />
+                        <Maqueta nombre="puerta" className="pa-maqueta" sizes="(max-width: 760px) 90vw, 600px" />
                     </div>
                     {debajo}
                 </section>

@@ -21,7 +21,7 @@ export default function MateriaPrueba() {
             <Barra inicio="#p-figuras" contacto="#p-firma" enlaces={[{ href: "#p-olas", texto: "Olas" }, { href: "#p-imagen-sin-foto", texto: "Imagen" }, { href: "#p-firma", texto: "Firma" }]} />
             <main id="contenido" tabIndex={-1} className="viva-portada">
                 <section id="p-figuras" data-forma="figuras" data-ancla="#p-ancla-figuras" style={seccion}><div id="p-ancla-figuras" style={{ width: 400, height: 400 }} /></section>
-                <section id="p-olas" data-forma="olas" style={seccion}><p>olas</p></section>
+                <section id="p-olas" style={seccion}><p>olas</p></section>
                 <section id="p-imagen-sin-foto" data-forma="imagen" data-ancla="#p-ancla-imagen" style={seccion}><div id="p-ancla-imagen" style={{ width: 600, height: 375 }} /></section>
                 <section id="p-firma" data-forma="firma" data-ancla="#p-ancla-firma" style={seccion}><div id="p-ancla-firma" style={{ width: "min(880px, 92vw)", height: 190 }} /></section>
             </main>

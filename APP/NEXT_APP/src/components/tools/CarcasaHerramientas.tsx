@@ -109,7 +109,7 @@ export function CarcasaHerramientas({ tools, relacionadas = {}, children }: { to
         <div className="tools-workspace hc" data-ancho={ancho}>
             {/* En cada herramienta la materia se queda en el marco (quieta: se duerme y no le resta a la herramienta).
                 El catálogo trae sus propias secciones. */}
-            {actual ? <section className="hc-marco" data-forma="marco" aria-label={actual.name}>{contenido}</section> : contenido}
+            {actual ? <section className="hc-marco" aria-label={actual.name}>{contenido}</section> : contenido}
 
             {/* closedby="any": se cierra con Escape o tocando fuera (React todavía no tipa el atributo). */}
             <dialog ref={dialogo} className="hc-dialogo" aria-label="Navegación de herramientas" {...{ closedby: "any" }}>
