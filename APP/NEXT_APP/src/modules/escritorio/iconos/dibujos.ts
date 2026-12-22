@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-pichanga" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -93,6 +93,14 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<path d="M15.6 30.6l.9-4 2.5 2.1 2.5-2.1.9 4Z" fill="#d97706"/>`
         + `<circle cx="29" cy="19" r="7.2" fill="url(#${u}n)" stroke="#000" stroke-opacity=".35"/><circle cx="29" cy="19" r="4.6" fill="none" stroke="#fca5a5" stroke-opacity=".35"/>`
         + `<rect x="4.5" y="4.5" width="39" height="39" rx="6.5" fill="none" stroke="#0f172a" stroke-opacity=".2"/>`,
+
+    // Pichanga: la cancha a tiza sobre el asfalto, y el balón en el punto.
+    "juego-pichanga": (u) => `<defs>${lineal(`${u}a`, "#3a4358", "#161c2a", 1, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
+        + `<path d="M4 24h40" stroke="#eaf2fb" stroke-opacity=".75" stroke-width="1.6"/><circle cx="24" cy="24" r="11.5" fill="none" stroke="#eaf2fb" stroke-opacity=".75" stroke-width="1.6"/><path d="M15 4.5v5.6h18V4.5M15 43.5v-5.6h18v5.6" fill="none" stroke="#eaf2fb" stroke-opacity=".75" stroke-width="1.6"/>`
+        + `<circle cx="24" cy="24" r="7" fill="#fff"/><path d="m24 20.6 3.2 2.4-1.2 3.7h-4l-1.2-3.7Z" fill="#161c2a"/><path d="M24 17v3.6M30.7 22l-3.5 1M28.1 29.7l-2.1-3M19.9 29.7l2.1-3M17.3 22l3.5 1" stroke="#161c2a" stroke-width="1.3"/>`
+        + `<circle cx="12.5" cy="33.5" r="3.4" fill="#17b8a6"/><circle cx="35.5" cy="14.5" r="3.4" fill="#f2643d"/>`
+        + `<rect x="4.5" y="4.5" width="39" height="39" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
 
     // Empalme: un volantín y un farol de noche, unidos por el cobre encendido.
     "juego-empalme": (u) => `<defs>${lineal(`${u}a`, "#1b3a63", "#070b14", 1, 1)}</defs>`

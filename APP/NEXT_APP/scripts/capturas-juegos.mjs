@@ -37,6 +37,21 @@ const POSICIONES = {
         },
     },
     // Con el primero planificado y el segundo a un turno de encontrarse.
+    // En pleno partido (el juego corre solo): se congela en pausa, sin los botones encima.
+    pichanga: {
+        ventana: { width: 1800, height: 1100 },
+        area: ".pi-escenario", // solo la cancha: con el panel, los jugadores quedan del porte de una letra
+        clave: "juegos:pichanga:partida",
+        valor: { v: 1, nivel: "medio", sonido: false },
+        antes: async (pagina) => {
+            await pagina.getByRole("button", { name: "Empezar" }).click();
+            await pagina.addStyleTag({ content: ".pi-centro, .pi-aviso { display: none !important; } .pi-escenario canvas { filter: none !important; }" });
+            await pagina.waitForTimeout(3600);
+            await pagina.keyboard.press("KeyP");
+            await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
+            await pagina.mouse.move(0, 0);
+        },
+    },
     colectivo: {
         ventana: { width: 1800, height: 1100 },
         clave: "juegos:colectivo:partida",
@@ -121,20 +136,20 @@ if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {
 const navegador = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
     for (const slug of slugs) {
-        const { clave, valor, antes, ventana } = POSICIONES[slug];
+        const { clave, valor, antes, ventana, area } = POSICIONES[slug];
         const pagina = await navegador.newPage({ viewport: ventana ?? { width: 1280, height: 900 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
         await pagina.addInitScript(([k, v]) => localStorage.setItem(k, v), [clave, JSON.stringify(valor)]);
         await pagina.goto(`${BASE}/juegos/${slug}`, { waitUntil: "networkidle" });
         // Sin las luces ni las partículas del fondo: la tarjeta muestra el juego.
-        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
+        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta, .pi-escenario canvas) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
         await pagina.locator(".pt").waitFor();
         await antes?.(pagina);
         await pagina.waitForTimeout(400);
         // boundingBox mide desde la ventana y el recorte, desde la página: tienen que partir del mismo lugar.
         await pagina.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
         // El área del juego, agrandada hasta 16:9 con el fondo de la página alrededor (sin recortar el tablero ni el panel).
-        const caja = await pagina.locator(".jg-escena").boundingBox();
-        const margen = 28;
+        const caja = await pagina.locator(area ?? ".jg-escena").boundingBox();
+        const margen = area ? 10 : 28;
         let w = caja.width + 2 * margen, h = caja.height + 2 * margen;
         if (w / h > 16 / 9) h = (w * 9) / 16; else w = (h * 16) / 9;
         const clip = { x: caja.x + caja.width / 2 - w / 2, y: caja.y + caja.height / 2 - h / 2, width: w, height: h };
