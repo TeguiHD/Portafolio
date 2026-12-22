@@ -96,7 +96,7 @@ test("por enlace: dos personas entran a la misma sala y juegan el mismo partido"
     const busca = new URL(uno.url()).search;
     // Quien recibe el enlace llega con el código puesto y decide entrar.
     await abrir(dos, busca);
-    await dos.getByRole("button", { name: "Entrar" }).click();
+    await dos.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(estado(dos)).toHaveText("Adentro. Falta que empiece quien creó la sala");
     await expect(estado(uno)).toHaveText("Ya pueden empezar");
     await uno.getByRole("button", { name: "Empezar" }).click();

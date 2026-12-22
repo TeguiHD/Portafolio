@@ -1,18 +1,18 @@
 import { expect, test } from "@playwright/test";
+import { TOOL_COUNT } from "../../src/lib/tool-count";
 import { DEFAULT_TOOL_REGISTRY } from "../../src/lib/tool-registry";
 
 test.describe("Herramientas con el lenguaje del sitio", () => {
-    test("el catálogo: cabecera sobria, destacadas y las 38 por familia, sin esfera", async ({ page }) => {
+    test("el catálogo: cabecera sobria, destacadas y todas por familia", async ({ page }) => {
         await page.goto("/herramientas");
         await expect(page.locator("h1")).toHaveCount(1);
-        await expect(page.locator("h1")).toHaveText("Herramientas.");
+        await expect(page.locator("h1")).toHaveText("Herramientas");
         await expect(page.locator("#he-esfera, .he-nodo")).toHaveCount(0);
         const destacadas = page.getByRole("region", { name: /^(Destacadas|Las más usadas)$/ });
         await expect(destacadas.locator(".ht-destacada")).toHaveCount(6);
-        await expect(page.locator(".ht-grupo")).toHaveCount(7); // seis familias + Chile
-        await expect(page.locator(".ht-fila")).toHaveCount(38);
+        await expect(page.locator(".ht-grupo")).toHaveCount(8); // siete familias + Chile
+        await expect(page.locator(".ht-fila")).toHaveCount(TOOL_COUNT);
         await expect(page.locator(".tool-tile, .tools-catalog-search")).toHaveCount(0);
-        await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", "marco");
     });
 
     test("sin datos de uso: el rótulo es «Destacadas» y va el orden de respaldo", async ({ page, baseURL }) => {
@@ -106,9 +106,8 @@ test.describe("Herramientas con el lenguaje del sitio", () => {
         await expect(page.getByRole("navigation", { name: "También te puede servir" })).toHaveCount(0);
     });
 
-    test("en una herramienta la materia se queda en el marco, y la ruta lleva al catálogo", async ({ page }) => {
+    test("en una herramienta, la ruta lleva al catálogo", async ({ page }) => {
         await page.goto("/herramientas/json");
-        await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", "marco");
         const ruta = page.getByRole("navigation", { name: "Ruta de navegación" });
         await expect(ruta.getByRole("link", { name: "Herramientas" })).toHaveAttribute("href", "/herramientas");
         // Buscar y guardar quedan a la derecha de las migas.

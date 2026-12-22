@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Materia viva: temas", () => {
-    test("oscuro por defecto, y la elección se recuerda", async ({ page }) => {
+    test("con el sistema en oscuro parte oscuro, y la elección se recuerda", async ({ page }) => {
         await page.goto("/");
         await expect(page.locator("html")).toHaveAttribute("data-tema", "oscuro");
         await page.evaluate(() => localStorage.setItem("tema", "claro"));

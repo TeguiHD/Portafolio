@@ -25,6 +25,9 @@ export default defineConfig({
 
         /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
         trace: 'on-first-retry',
+
+        /* Sin nada guardado, el tema sale del sistema o de la hora de Santiago: fijo en oscuro para que no dependa de cuándo corren. */
+        colorScheme: 'dark',
     },
 
     /* Configure projects for major browsers */

@@ -1,4 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
+import { hidratada } from "./viva-utils";
 
 /**
  * Invitación a instalar la app: una barra baja que no bloquea la página (nada de modales al cargar), aparece en el
@@ -14,7 +15,7 @@ async function celular(browser: Browser, opciones: { userAgent?: string; ancho?:
 
 async function entrar(page: Page, { conEvento = true } = {}) {
     await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", /.+/); // ya hidrató
+    await hidratada(page);
     if (conEvento) await page.evaluate(() => {
         const e = new Event("beforeinstallprompt", { cancelable: true }) as Event & Record<string, unknown>;
         e.prompt = async () => { (window as unknown as Record<string, boolean>).__pidioInstalar = true; };

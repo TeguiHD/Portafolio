@@ -1,4 +1,6 @@
-/** La portada nueva ya es la página de inicio. */
+import type { Page } from "@playwright/test";
+
 export const PORTADA = "/";
-/** La misma portada en la página de diagnóstico, donde los titulares del blog se pueden fijar con `?titulares=ejemplo|ninguno`. Solo existe fuera de producción. */
-export const PORTADA_FIJA = "/materia-prueba/portada";
+
+/** Espera a que React haya tomado la página: antes, un clic no llega a nadie. */
+export const hidratada = (page: Page) => page.waitForFunction(() => { const n = document.getElementById("nb"); return !!n && Object.keys(n).some((k) => k.startsWith("__reactFiber")); });

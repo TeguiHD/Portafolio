@@ -71,38 +71,6 @@ test.describe("Multidispositivo: pantallas grandes", () => {
         expect(h / h1920).toBeLessThanOrEqual(1.45);
     });
 
-    test("en 4K el lienzo de partículas pinta a lo más 4,3 megapíxeles", async ({ browser }) => {
-        const p = await browser.newPage({ viewport: { width: 3840, height: 2160 } });
-        await p.goto("/");
-        await expect(p.locator("canvas#materia")).toHaveAttribute("data-forma-activa", /.+/, { timeout: 15_000 });
-        const px = await p.locator("canvas#materia").evaluate((c: HTMLCanvasElement) => c.width * c.height);
-        await p.close();
-        expect(px).toBeLessThanOrEqual(4.3e6);
-    });
-
-    test("en 4K la materia dibuja sobre su ancla del héroe", async ({ browser }) => {
-        const p = await browser.newPage({ viewport: { width: 3840, height: 2160 } });
-        // Con la esquina 3D la materia se vela en el héroe; esto mide la materia sola, la que queda donde no hay maqueta.
-        // Que la maqueta siga al zoom de 4K lo prueba portada-esquina.spec.ts.
-        await p.addInitScript(() => { delete (HTMLCanvasElement.prototype as { transferControlToOffscreen?: unknown }).transferControlToOffscreen; });
-        await p.goto("/");
-        await expect(p.locator("canvas#materia")).toHaveAttribute("data-forma-activa", "figuras", { timeout: 15_000 });
-        await p.waitForTimeout(2500);
-        // Las partículas pintadas dentro de la caja del ancla, y qué parte de ella ocupan: la figura llena su lugar, no
-        // queda a la mitad (con zoom 2, medir el ancla sin zoom la dibujaba a la mitad).
-        const { tinta, ocupa } = await p.evaluate(() => {
-            const a = document.getElementById("ancla-marca")!.getBoundingClientRect(), c = document.getElementById("materia") as HTMLCanvasElement;
-            const k = c.width / c.getBoundingClientRect().width, g = c.getContext("2d")!;
-            const W = Math.max(1, Math.round(a.width * k)), H = Math.max(1, Math.round(a.height * k));
-            const d = g.getImageData(Math.round(a.left * k), Math.round(a.top * k), W, H).data;
-            let n = 0, x0 = W, x1 = 0, y0 = H, y1 = 0;
-            for (let i = 3; i < d.length; i += 4) if (d[i] > 120) { n++; const q = (i - 3) / 4, x = q % W, y = (q / W) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-            return { tinta: n, ocupa: n ? Math.max((x1 - x0) / W, (y1 - y0) / H) : 0 };
-        });
-        await p.close();
-        expect(tinta).toBeGreaterThan(500);
-        expect(ocupa).toBeGreaterThan(0.7);
-    });
 });
 
 test.describe("Multidispositivo: televisor con control remoto", () => {

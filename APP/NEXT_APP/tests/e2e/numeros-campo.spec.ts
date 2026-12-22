@@ -194,6 +194,7 @@ test.describe("campo numérico: fuente", () => {
         "app/acceso/page.tsx": 1, // código de acceso (OTP)
         "app/admin/profile/client.tsx": 2, // códigos de la app de autenticación
         "app/herramientas/subredes/page.tsx": 4, // prefijo CIDR y el de las partes al dividir
+        "components/tools/documentos/OrganizarPdf.tsx": 2, // número de página
         "components/qr/QrFormularios.tsx": 2, // latitud y longitud
         "components/tools/ImageTransformStudio.tsx": 3, // ancho, alto y lado máximo en píxeles
         "app/admin/gestion-comercial/contratos/contracts-list.tsx": 2, // días de aviso

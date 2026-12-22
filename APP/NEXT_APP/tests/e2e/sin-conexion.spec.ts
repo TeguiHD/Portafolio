@@ -34,7 +34,7 @@ test.describe("sin conexión", () => {
         await page.getByLabel("Monto bruto (con IVA)").fill("119000");
         await expect(page.locator("main")).toContainText("100.000");
         await page.goto(`${origen}/sobre-mi`);
-        await expect(page.getByRole("heading", { name: "Sin conexión." })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Sin conexión" })).toBeVisible();
         await page.getByRole("heading", { name: "Lo que tienes guardado" }).waitFor();
         await page.locator('.guardadas a[href="/herramientas/impuestos"]').click();
         await expect(page).toHaveURL(/\/herramientas\/impuestos$/);

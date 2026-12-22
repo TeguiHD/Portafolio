@@ -97,10 +97,9 @@ test.describe("sin navegador", () => {
         for (const viejo of ["Herramienta en Mantenimiento", "Acceso Restringido", "Acceso Bloqueado", "No Disponible", "Iniciar Sesión", "Volver a herramientas"]) expect(bloqueada).not.toContain(viejo);
     });
 
-    test("sin código muerto: el campo related del SEO y la rama «pagina» de la portada", async () => {
+    test("sin código muerto: el campo related del SEO", async () => {
         const { TOOLS_SEO } = await import("../../src/lib/seo/tools-content");
         for (const [slug, s] of Object.entries(TOOLS_SEO)) expect("related" in s, slug).toBe(false);
-        expect(leer("src/modules/landing/viva/Herramientas.tsx")).not.toContain("pagina");
     });
 
     test("NEXT_BUILD_CPUS inválido no deja «NaN» en la configuración", async () => {

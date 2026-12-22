@@ -1,12 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Sobre mí, legales y errores con el lenguaje del sitio", () => {
-    test("sobre mí: la firma de partículas arriba, el stack que la materia dibuja y nada en píldoras", async ({ page }) => {
+    test("sobre mí: un solo título, el stack y nada en píldoras", async ({ page }) => {
         await page.goto("/sobre-mi");
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText("Sobre mí");
-        await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", "firma");
-        expect(await page.locator("#stack .sm-logos button").count()).toBeGreaterThanOrEqual(7);
+        expect(await page.locator("#stack .sm-logos li").count()).toBeGreaterThanOrEqual(7);
         await expect(page.getByText("Quién está detrás", { exact: false })).toHaveCount(0);
         await expect(page.locator(".viva.solo-oscuro")).toHaveCount(0);
     });
@@ -42,14 +41,13 @@ test.describe("Sobre mí, legales y errores con el lenguaje del sitio", () => {
         }
     }
 
-    test("el 404 lleva la barra del sitio una sola vez, sus salidas y la materia escribiendo el código", async ({ page }) => {
+    test("el 404 lleva la barra del sitio una sola vez, y sus salidas", async ({ page }) => {
         for (const ruta of ["/esta-ruta-no-existe", "/herramientas/no-existe"]) {
             const r = await page.goto(ruta);
             expect(r?.status()).toBe(404);
             await expect(page.locator("header#nb")).toHaveCount(1);
             await expect(page.locator("h1")).toHaveText("Esta página no existe.");
             await expect(page.getByRole("navigation", { name: "Páginas sugeridas" }).getByRole("link")).toHaveCount(6);
-            await expect(page.locator("canvas#materia")).toHaveAttribute("data-forma-activa", "texto");
         }
     });
 });

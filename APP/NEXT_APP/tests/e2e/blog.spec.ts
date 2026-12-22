@@ -97,12 +97,9 @@ test("la cápsula del clima se abre, pone a la materia a hacer de clima y cierra
   await expect(panel.getByText("Viento", { exact: false })).toBeVisible();
   await expect(panel.getByText("Amanece", { exact: false })).toBeVisible();
   await expect(panel.getByLabel("Ciudad")).toBeVisible();
-  const lienzo = page.locator("canvas#materia");
-  await expect(lienzo).toHaveAttribute("data-forma-activa", "clima", { timeout: 12_000 });
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
   await expect(pildora).toBeFocused();
-  await expect(lienzo).not.toHaveAttribute("data-forma-activa", "clima");
 });
 
 test("GitHub y Radar se dibujan sin errores aunque una fuente falle", async ({ page }) => {

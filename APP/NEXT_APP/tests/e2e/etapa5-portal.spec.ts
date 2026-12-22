@@ -52,9 +52,9 @@ test.describe("Etapa 5: portal y acceso", () => {
         for (const ruta of ["/cotizacion", "/acceso"]) {
             await page.goto(ruta);
             const fondo = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-            expect(fondo, ruta).toBe("rgb(245, 244, 240)");
+            expect(fondo, ruta).toBe("rgb(228, 237, 239)");
             const titulo = await page.getByRole("heading", { level: 1 }).evaluate((h) => getComputedStyle(h).color);
-            expect(titulo, ruta).toBe("rgb(13, 19, 28)");
+            expect(titulo, ruta).toBe("rgb(20, 35, 59)");
         }
     });
 
@@ -65,7 +65,7 @@ test.describe("Etapa 5: portal y acceso", () => {
             await page.goto("/cotizacion");
             await page.getByLabel("Usuario").fill("Cliente Prueba");
             await page.getByLabel("Contraseña", { exact: true }).fill("clave-prueba-123");
-            await page.getByRole("button", { name: "Entrar" }).click();
+            await page.getByRole("button", { name: "Entrar", exact: true }).click();
             await expect(page).toHaveURL(/\/cotizacion\/cliente-prueba$/);
             await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hola, Cliente de Prueba.");
             const filas = page.locator(".po-fila");

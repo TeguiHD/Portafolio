@@ -1,0 +1,255 @@
+import { expect, test, type Page } from "@playwright/test";
+import { TOOL_COUNT } from "../../src/lib/tool-count";
+import { DEFAULT_TOOL_REGISTRY } from "../../src/lib/tool-registry";
+import { anchoTexto, repartir } from "../../src/modules/letrero/ancho";
+import { hidratada, PORTADA } from "./viva-utils";
+
+/** La portada es un recorrido por el barrio. Diseño: docs/superpowers/specs/2026-12-22-barrio-design.md. */
+
+const PARADAS = ["proyectos", "herramientas", "indice", "blog", "juegos", "contacto"];
+const maqueta = (page: Page, nombre: string) => page.locator(`.mq[data-maqueta="${nombre}"]`);
+/** Contraste WCAG entre dos colores «rgb(…)». */
+function contraste(a: string, b: string): number {
+    const lum = (c: string) => {
+        const [r, g, z] = (c.match(/[\d.]+/g) ?? []).slice(0, 3).map(Number).map((v) => { const s = v / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * r! + 0.7152 * g! + 0.0722 * z!;
+    };
+    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
+    return (x! + 0.05) / (y! + 0.05);
+}
+
+test.describe("letrero", () => {
+    test("las líneas de un letrero quedan del mismo largo", () => {
+        for (const lineas of [["Tu negocio,", "abierto también", "en internet."], ["Las noticias", "de hoy"], ["Juegos"]]) {
+            const { em, estira } = repartir(lineas, 0.4);
+            expect(em).toBeGreaterThan(0);
+            for (const [i, l] of lineas.entries()) expect(Math.abs(anchoTexto(l, estira[i]!) - em) / em, `«${l}»`).toBeLessThan(0.12);
+        }
+    });
+});
+
+test.describe("portada", () => {
+    test("un solo título, la bajada dice qué se hace y para quién, y las seis paradas van en orden", async ({ page }) => {
+        const errores: string[] = [];
+        page.on("pageerror", (e) => errores.push(String(e)));
+        await page.goto(PORTADA);
+        await expect(page.locator("h1")).toHaveCount(1);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu negocio, abierto también en internet.");
+        await expect(page.locator("#inicio .bajada")).toContainText("tiendas en línea, sistemas internos y herramientas web a medida para empresas en Chile");
+        expect(await page.locator(".rec section[data-parada]").evaluateAll((ss) => ss.map((s) => s.id))).toEqual(PARADAS);
+        expect(errores).toEqual([]);
+    });
+
+    test("cada parada tiene su título y se llega a ella desde un enlace", async ({ page }) => {
+        await page.goto(PORTADA);
+        for (const id of PARADAS) await expect(page.locator(`#${id}`).getByRole("heading", { level: 2 }).first(), id).toBeAttached();
+        await page.getByRole("link", { name: "Ver lo que ya funciona" }).click();
+        await expect(page).toHaveURL(/#proyectos$/);
+        await expect(page.locator("#pr-titulo")).toBeInViewport();
+    });
+
+    test("el colectivo avanza con la página y anuncia la parada que sigue, para el lado que vas", async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(PORTADA);
+        await hidratada(page);
+        const auto = page.locator(".rec-auto"), ir = (id: string) => page.evaluate((i) => { document.documentElement.style.scrollBehavior = "auto"; document.getElementById(i)!.scrollIntoView({ block: "center" }); }, id);
+        await ir("herramientas");
+        await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Índice/);
+        await ir("blog");
+        await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Juegos/);
+        await ir("indice");
+        await expect(auto).toHaveAttribute("data-sube", "true");
+        await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Herramientas/);
+        // Es un adorno: para el lector de pantalla y el teclado no existe.
+        await expect(page.locator(".rec-via")).toHaveAttribute("aria-hidden", "true");
+    });
+
+    test("sin JavaScript se lee entera: títulos, proyectos, herramientas y juegos", async ({ browser }) => {
+        const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+        const page = await ctx.newPage();
+        await page.goto(PORTADA);
+        for (const t of await page.locator("h1, h2").all()) expect(await t.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+        await expect(page.locator(".mq img").first()).toBeAttached();
+        for (const { slug } of DEFAULT_TOOL_REGISTRY.filter((t) => t.isPublic && t.isActive)) await expect(page.locator(`#herramientas a[href="/herramientas/${slug}"]`), slug).toHaveCount(1);
+        await ctx.close();
+    });
+
+    test("nada se mueve de su sitio al cargar", async ({ page }) => {
+        await page.addInitScript(() => {
+            (window as unknown as { __cls: number }).__cls = 0;
+            new PerformanceObserver((l) => { for (const e of l.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value; }).observe({ type: "layout-shift", buffered: true });
+        });
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto(PORTADA);
+        await expect(page.locator("#ancla-marca canvas.esquina")).toHaveAttribute("data-estado", "lista", { timeout: 25_000 });
+        expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.02);
+        const [titulo, escena] = [(await page.locator("#in-titulo").boundingBox())!, (await page.locator(".in-escena").boundingBox())!];
+        expect(titulo.x + titulo.width, "el título no pisa la esquina").toBeLessThanOrEqual(escena.x + 1);
+    });
+
+    test("en los dos temas, el texto secundario y los controles se leen", async ({ page }) => {
+        for (const tema of ["oscuro", "claro"]) {
+            await page.addInitScript((t) => localStorage.setItem("tema", t), tema);
+            await page.goto(PORTADA);
+            await expect(page.locator("html")).toHaveAttribute("data-tema", tema);
+            const pares = await page.evaluate(() => {
+                const fondo = getComputedStyle(document.body).backgroundColor;
+                const de = (s: string) => { const e = document.querySelector(s)!, c = getComputedStyle(e); return [s, c.color, c.backgroundColor === "rgba(0, 0, 0, 0)" ? fondo : c.backgroundColor] as const; };
+                return [".bajada", ".py-nombres [aria-selected=false]", ".elige [aria-selected=false]", ".boton.lleno", ".he-cajones [aria-selected=false]", ".pt figcaption span", ".rin-otros span"].map(de);
+            });
+            for (const [s, a, b] of pares) expect(contraste(a, b), `${tema}: ${s} ${a} sobre ${b}`).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+});
+
+test.describe("portada: proyectos", () => {
+    test("se recorren con las flechas, y la captura y el enlace son del elegido", async ({ page }) => {
+        await page.goto(PORTADA);
+        await hidratada(page);
+        const nombres = page.getByRole("tablist", { name: "Proyectos" }), panel = page.locator("#py-panel");
+        await expect(panel.locator(".py-foto")).toHaveAttribute("alt", /Captura real de FloresDyD/);
+        await nombres.getByRole("tab", { name: "FloresDyD" }).focus();
+        await page.keyboard.press("ArrowRight");
+        await expect(nombres.getByRole("tab", { name: "Intranet OTEC" })).toBeFocused();
+        await expect(panel).toHaveAttribute("aria-labelledby", /py-/);
+        await expect(panel.getByRole("img", { name: /^Esquema del alcance/ })).toBeVisible(); // el sistema privado no se muestra
+        await page.keyboard.press("ArrowRight");
+        await expect(panel.locator("#pr-ir")).toHaveAttribute("href", /\/herramientas/);
+    });
+
+    test("las pantallas de un proyecto cambian la captura, y la nueva termina de cargar", async ({ page }) => {
+        await page.goto(PORTADA);
+        await hidratada(page);
+        const vistas = page.getByRole("group", { name: "Pantallas de FloresDyD" }).getByRole("button");
+        const antes = await page.locator(".py-foto").getAttribute("src");
+        await vistas.nth(1).click();
+        await expect(vistas.nth(1)).toHaveAttribute("aria-pressed", "true");
+        await expect(page.locator(".py-foto")).not.toHaveAttribute("src", antes!);
+        await expect.poll(() => page.locator(".py-foto").evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+    });
+});
+
+test.describe("portada: herramientas", () => {
+    test("cada cajón abre su familia, con el teclado también, y entre todos están todas", async ({ page }) => {
+        await page.goto(PORTADA);
+        await hidratada(page);
+        const cajones = page.getByRole("tablist", { name: "Familias de herramientas" }).getByRole("tab");
+        await expect(cajones).toHaveCount(8);
+        const cuantas = (await cajones.locator("small").allInnerTexts()).map(Number);
+        expect(cuantas.reduce((a, b) => a + b, 0)).toBe(TOOL_COUNT);
+        await cajones.nth(0).focus();
+        await page.keyboard.press("ArrowRight");
+        await expect(cajones.nth(1)).toBeFocused();
+        await expect(cajones.nth(1)).toHaveAttribute("aria-selected", "true");
+        await expect(page.locator(".he-panel:visible")).toHaveCount(1);
+        await expect(page.locator(".he-panel:visible a")).toHaveCount(cuantas[1]!);
+    });
+
+    test("buscar lleva al catálogo con lo escrito ya filtrado", async ({ page }) => {
+        await page.goto(PORTADA);
+        await hidratada(page);
+        await page.getByLabel("¿Qué necesitas hacer?").fill("iva");
+        await page.getByRole("button", { name: "Buscar", exact: true }).click();
+        await expect(page).toHaveURL(/\/herramientas\?q=iva$/);
+        await expect(page.getByRole("searchbox", { name: "Buscar herramientas" })).toHaveValue("iva");
+        const filas = page.locator("a.tools-tile-enter");
+        await expect(filas.filter({ hasText: "IVA" }).first()).toBeVisible();
+        expect(await filas.count()).toBeLessThan(TOOL_COUNT);
+    });
+});
+
+test.describe("portada: índice y noticias", () => {
+    test("elegir una categoría enciende sus puntos, dice su mediana y ofrece verla", async ({ page }) => {
+        await page.goto(PORTADA);
+        await hidratada(page);
+        const g = page.getByRole("group", { name: "Destacar una categoría" }), todos = await page.locator(".pt figcaption b").innerText();
+        await g.getByRole("button").nth(1).click();
+        await expect(g.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
+        await expect(page.locator(".pt figcaption b")).not.toHaveText(todos);
+        await expect(page.locator(".pt-puntos[data-elegido]")).toHaveCount(1);
+        await expect(page.locator("#indice .enlace-ir")).toHaveAttribute("href", /^\/indice-web-chilena\//);
+        await g.getByRole("button", { name: /^Todos/ }).click();
+        await expect(page.locator(".pt figcaption b")).toHaveText(todos);
+    });
+
+    test("hay titulares con su fuente, o se dice que no cargaron; y siempre se llega al blog", async ({ page }) => {
+        await page.goto(PORTADA);
+        const blog = page.locator("#blog");
+        await expect(blog.getByRole("link", { name: "Leer el blog" })).toHaveAttribute("href", "/blog");
+        const filas = blog.locator(".no-lista li");
+        if (await filas.count()) for (const f of await filas.all()) { await expect(f.locator("a")).toHaveAttribute("href", /^https:|^\/blog/); expect((await f.locator("small").innerText()).trim()).not.toBe(""); }
+        else await expect(blog).toContainText("Los titulares no cargaron");
+    });
+});
+
+test.describe("maquetas del barrio", () => {
+    test.use({ viewport: { width: 1440, height: 900 } });
+    const verla = async (page: Page, nombre: string) => {
+        await page.evaluate((n) => { document.documentElement.style.scrollBehavior = "auto"; document.querySelector(`.mq[data-maqueta="${n}"]`)!.scrollIntoView({ block: "center" }); }, nombre);
+        await expect(maqueta(page, nombre)).toHaveAttribute("data-viva", "", { timeout: 25_000 });
+    };
+
+    test("cada lámina baja solo la del tema, y pasa a 3D al acercarse", async ({ page }) => {
+        const laminas: string[] = [];
+        page.on("request", (r) => { if (/\/barrio\/.*\.avif/.test(r.url())) laminas.push(r.url()); });
+        await page.goto(PORTADA);
+        for (const n of ["ferreteria", "mirador", "kiosko", "plaza", "puerta"]) await verla(page, n);
+        expect(laminas.length).toBeGreaterThan(0);
+        expect(laminas.filter((u) => /dia/.test(u)), "de noche no se piden las de día").toEqual([]);
+    });
+
+    test("abrir un cajón de la página lo abre en la ferretería", async ({ page }) => {
+        await page.goto(PORTADA);
+        await verla(page, "ferreteria");
+        await page.getByRole("tab", { name: /^Redes/ }).click();
+        await expect(maqueta(page, "ferreteria").locator("canvas")).toHaveAttribute("data-ultima", "cajon:redes");
+    });
+
+    test("tocar el citófono de la casa abre el formulario", async ({ page }) => {
+        await page.goto(PORTADA);
+        await verla(page, "puerta");
+        const lienzo = maqueta(page, "puerta").locator("canvas"), b = (await lienzo.boundingBox())!;
+        // Se busca con el cursor, como una persona: la maqueta dice qué hay debajo.
+        let hallado: [number, number] | null = null;
+        for (let y = 0.3; y < 0.8 && !hallado; y += 0.025) for (let x = 0.2; x < 0.8 && !hallado; x += 0.02) {
+            await page.mouse.move(b.x + b.width * x, b.y + b.height * y);
+            await page.waitForTimeout(12);
+            if (/^(citofono|timbre)$/.test((await lienzo.getAttribute("data-pieza")) ?? "")) hallado = [b.x + b.width * x, b.y + b.height * y];
+        }
+        expect(hallado, "el citófono está a la vista").not.toBeNull();
+        await page.waitForTimeout(150);
+        await page.mouse.click(...hallado!);
+        await expect(page.getByRole("dialog", { name: "Escríbeme" })).toBeVisible();
+    });
+
+    test("con ahorro de datos o sin OffscreenCanvas quedan las láminas, y la página no falla", async ({ browser }) => {
+        for (const [nombre, init] of [["ahorro de datos", () => { Object.defineProperty(navigator, "connection", { value: { saveData: true } }); }], ["sin OffscreenCanvas", () => { delete (HTMLCanvasElement.prototype as { transferControlToOffscreen?: unknown }).transferControlToOffscreen; }]] as const) {
+            const page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), errores: string[] = [];
+            page.on("pageerror", (e) => errores.push(String(e)));
+            await page.addInitScript(init);
+            await page.goto(PORTADA);
+            await page.locator("#herramientas").scrollIntoViewIfNeeded();
+            await page.waitForTimeout(1500);
+            await expect(page.locator(".mq canvas, canvas.esquina"), nombre).toHaveCount(0);
+            await expect(maqueta(page, "ferreteria").locator("img:visible").first(), nombre).toBeVisible();
+            expect(errores, nombre).toEqual([]);
+            await page.close();
+        }
+    });
+});
+
+test.describe("tema por la hora", () => {
+    const con = async (page: Page, hora: string) => { await page.clock.install({ time: new Date(hora) }); await page.goto(PORTADA); return page.locator("html").getAttribute("data-tema"); };
+    test.describe("con el sistema en claro", () => {
+        test.use({ colorScheme: "light" });
+        test("de día en Santiago el sitio amanece claro", async ({ page }) => { expect(await con(page, "2026-12-22T12:00:00-03:00")).toBe("claro"); });
+        test("y de noche se oscurece", async ({ page }) => { expect(await con(page, "2026-12-22T23:30:00-03:00")).toBe("oscuro"); });
+        test("en invierno anochece antes", async ({ page }) => { expect(await con(page, "2026-06-21T18:30:00-04:00")).toBe("oscuro"); });
+    });
+    test("con el sistema en oscuro va oscuro a cualquier hora, y lo elegido a mano manda", async ({ page }) => {
+        expect(await con(page, "2026-12-22T12:00:00-03:00")).toBe("oscuro");
+        await page.evaluate(() => localStorage.setItem("tema", "claro"));
+        await page.reload();
+        await expect(page.locator("html")).toHaveAttribute("data-tema", "claro");
+    });
+});

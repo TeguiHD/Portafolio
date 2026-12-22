@@ -24,19 +24,6 @@ test("la edición tiene sitios de los ocho grupos y casi todos medidos", () => {
     expect(new Set(EDICION.sitios.map((s) => s.slug)).size).toBe(EDICION.sitios.length);
 });
 
-for (const ancho of [1440, 1024, 390]) {
-    test(`en la portada del sitio, a ${ancho} px, cada cifra del índice cabe en una línea`, async ({ page }) => {
-        // La columna medía 5.2ch con la letra del texto (16 px) y la cifra va a 56 px: «65» y «%» quedaban en dos líneas (24-11-2026).
-        await page.setViewportSize({ width: ancho, height: 900 });
-        await page.goto("/");
-        const cifras = page.locator(".ipo-cifras b");
-        await expect(cifras).toHaveCount(3);
-        for (const alto of await cifras.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).fontSize)))) {
-            expect(alto).toBeLessThan(1.5);
-        }
-    });
-}
-
 test("la portada responde en el HTML: cuántos sitios, qué se midió y los datos como Dataset", async ({ browser, request }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
