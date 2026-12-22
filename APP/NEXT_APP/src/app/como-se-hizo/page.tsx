@@ -78,7 +78,7 @@ export default async function ComoSeHizo() {
                             <p className="sm-desc" data-sube="" style={{ "--i": 2 } as CSSProperties}>Aquí está el estudio de cada una: qué se midió, qué se revisó, qué se decidió y cómo se comprueba.</p>
                         </div>
                         <div className="cs-cifra" data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                            <Maqueta nombre="ferreteria" sizes="(max-width: 900px) 90vw, 560px" />
+                            <Maqueta nombre="ferreteria" sizes="(max-width: 900px) 90vw, 560px" urgente />
                             <p><strong>Más de {PRUEBAS_MINIMO}</strong> pruebas automáticas; la mayoría abre el sitio en un navegador real.</p>
                         </div>
                     </Vista>

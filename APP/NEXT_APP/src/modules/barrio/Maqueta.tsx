@@ -26,6 +26,8 @@ interface Props {
     /** La maqueta pasó de lámina a 3D. */
     onLista?: (l: ListaDeMaqueta) => void;
     sizes?: string;
+    /** Se ve al cargar la página: su imagen se pide antes. */
+    urgente?: boolean;
 }
 
 /**
@@ -33,7 +35,7 @@ interface Props {
  * acercarse a la pantalla en un equipo que puede, pasa a ser 3D: gira al arrastrarla y con el avance de la página, y sus
  * piezas responden. Es un adorno para el lector de pantalla: lo que se toca aquí existe también como enlace o botón al lado.
  */
-export function Maqueta({ nombre, className = "", senalada = null, acciona = null, onPieza, onSobre, onLista, sizes = "(max-width: 820px) 100vw, 760px" }: Props) {
+export function Maqueta({ nombre, className = "", senalada = null, acciona = null, onPieza, onSobre, onLista, sizes = "(max-width: 820px) 100vw, 760px", urgente = false }: Props) {
     const caja = useRef<HTMLDivElement>(null), props = useRef({ onPieza, onSobre, onLista });
     const vivo = useRef<{ senala: (p: string | null) => void; acciona: (p: string) => void } | null>(null), porSenalar = useRef(senalada);
     useEffect(() => { props.current = { onPieza, onSobre, onLista }; });
@@ -118,7 +120,7 @@ export function Maqueta({ nombre, className = "", senalada = null, acciona = nul
     const [w, h] = TAMANO[nombre];
     return (
         <div ref={caja} className={`mq ${className}`} data-maqueta={nombre} aria-hidden="true" style={{ aspectRatio: `${w} / ${h}` }}>
-            <Lamina nombre={nombre} sizes={sizes} />
+            <Lamina nombre={nombre} sizes={sizes} urgente={urgente} />
         </div>
     );
 }
