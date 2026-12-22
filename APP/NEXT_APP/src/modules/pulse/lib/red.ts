@@ -9,8 +9,7 @@
  * apuntar a la red interna del propio servidor.
  */
 
-import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import { destinoPublico, fetchPublico, ipPropia } from "@/lib/red-publica";
 
 const AGENTE = "nicoholas-digital-pulse";
 /** Tope por respuesta: los feeds más gordos rondan los 300 KB. */
@@ -23,49 +22,13 @@ export class ErrorDeRed extends Error {
   }
 }
 
-/** Rangos que nunca deben alcanzarse desde una URL de terceros. */
-function esIpPrivada(ip: string): boolean {
-  if (isIP(ip) === 6) {
-    const v = ip.toLowerCase();
-    if (v === "::1" || v === "::") return true;
-    if (v.startsWith("fc") || v.startsWith("fd")) return true; // únicas locales
-    if (v.startsWith("fe80")) return true; // enlace local
-    // IPv4 embebida (::ffff:10.0.0.1)
-    const embebida = v.match(/::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (embebida) return esIpPrivada(embebida[1]);
-    return false;
-  }
-  const p = ip.split(".").map(Number);
-  if (p.length !== 4 || p.some((n) => Number.isNaN(n))) return true;
-  const [a, b] = p;
-  if (a === 10 || a === 127 || a === 0) return true;
-  if (a === 172 && b >= 16 && b <= 31) return true;
-  if (a === 192 && b === 168) return true;
-  if (a === 169 && b === 254) return true; // enlace local y metadatos de la nube
-  if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT
-  if (a >= 224) return true; // multidifusión y reservados
-  return false;
-}
+const PUERTOS = ["", "80", "443", "8080", "8443"];
 
-/**
- * Deja pasar solo http(s) hacia una dirección pública. Resuelve el nombre para que
- * un dominio que apunta a 127.0.0.1 o a 169.254.169.254 no pase el filtro.
- */
+/** Deja pasar solo http(s) hacia una dirección pública (ver red-publica.ts). */
 export async function destinoPermitido(url: string): Promise<boolean> {
-  let u: URL;
   try {
-    u = new URL(url);
-  } catch {
-    return false;
-  }
-  if (u.protocol !== "http:" && u.protocol !== "https:") return false;
-  if (u.port && !["", "80", "443", "8080", "8443"].includes(u.port)) return false;
-  const anfitrion = u.hostname.replace(/^\[|\]$/g, "");
-  if (isIP(anfitrion)) return !esIpPrivada(anfitrion);
-  if (anfitrion === "localhost" || anfitrion.endsWith(".local") || anfitrion.endsWith(".internal")) return false;
-  try {
-    const direcciones = await lookup(anfitrion, { all: true });
-    return direcciones.length > 0 && direcciones.every((d) => !esIpPrivada(d.address));
+    const u = new URL(url);
+    return PUERTOS.includes(u.port) && (await destinoPublico(u));
   } catch {
     return false;
   }
@@ -98,17 +61,16 @@ async function pedir(url: string, { plazo = 6000, cabeceras, comprobarDestino, t
   // si el sitio responde 302 hacia una dirección interna, que es la forma habitual de
   // esquivar este filtro.
   for (let salto = 0; ; salto++) {
-    if (comprobarDestino && !(await destinoPermitido(destino))) {
-      throw new ErrorDeRed(destino, "destino no permitido");
-    }
+    const headers = { "User-Agent": AGENTE, ...cabeceras };
+    if (comprobarDestino && !PUERTOS.includes(new URL(destino).port)) throw new ErrorDeRed(destino, "destino no permitido");
     try {
-      respuesta = await fetch(destino, {
-        headers: { "User-Agent": AGENTE, ...cabeceras },
-        redirect: comprobarDestino ? "manual" : "follow",
-        signal: vencimiento,
-        cache: "no-store",
-      });
+      if (comprobarDestino) await ipPropia();
+      // La URL de un tercero va por fetchPublico: comprueba la misma dirección a la que se conecta.
+      respuesta = comprobarDestino
+        ? await fetchPublico(destino, { headers, signal: vencimiento })
+        : await fetch(destino, { headers, signal: vencimiento, cache: "no-store" });
     } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "IP_NO_PUBLICA") throw new ErrorDeRed(destino, "destino no permitido");
       throw new ErrorDeRed(destino, error instanceof Error && error.name === "TimeoutError" ? `sin respuesta en ${plazo} ms` : "no se pudo conectar");
     }
     if (!comprobarDestino || respuesta.status < 300 || respuesta.status >= 400) break;
