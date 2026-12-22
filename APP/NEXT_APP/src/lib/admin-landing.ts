@@ -21,7 +21,7 @@ const adminPreferredRoutes: LandingRoute[] = [
     { href: "/admin/herramientas", permission: "tools.view", roles: ["SUPERADMIN", "ADMIN", "MODERATOR"] },
     { href: "/admin/analytics", permission: "analytics.view", roles: ["SUPERADMIN", "ADMIN", "MODERATOR"] },
     { href: "/admin/users", permission: "users.view", roles: ["SUPERADMIN", "ADMIN"] },
-    { href: "/admin/superadmin", permission: "superadmin.view", roles: ["SUPERADMIN"] },
+    { href: "/admin/servidor", permission: "superadmin.view", roles: ["SUPERADMIN"] },
 ];
 
 export function canOpenAdminDashboard(userRole: Role): boolean {

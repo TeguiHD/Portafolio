@@ -65,7 +65,7 @@ export const GRUPOS: Grupo[] = [
             { nombre: "Seguridad", href: "/admin/security", icono: ShieldCheck, permiso: "security.view", tambien: "amenazas bloqueos" },
             { nombre: "Auditoría", href: "/admin/audit", icono: ListChecks, permiso: "audit.view", tambien: "registro bitácora" },
             { nombre: "Notificaciones", href: "/admin/notifications", icono: Bell, permiso: "notifications.view", tambien: "avisos" },
-            { nombre: "Servidor", href: "/admin/superadmin", icono: Server, permiso: "security.view", roles: ["SUPERADMIN"], tambien: "vps sistema cpu memoria disco" },
+            { nombre: "Servidor", href: "/admin/servidor", icono: Server, permiso: "security.view", roles: ["SUPERADMIN"], tambien: "vm sistema cpu memoria disco respaldo base de datos" },
         ],
     },
     {
@@ -108,7 +108,11 @@ const OTRAS: Record<string, string> = {
     "/admin/finance/reports": "Reportes",
     "/admin/finance/settings": "Configuración",
     "/admin/finance/ai": "Asistente",
-    "/admin/jobs/search": "Buscar vacantes",
+    "/admin/jobs/portales": "Buscar",
+    "/admin/jobs/search": "Guardadas",
+    "/admin/jobs/sueldos": "Sueldos",
+    "/admin/jobs/empresas": "Empresas",
+    "/admin/jobs/aprender": "Aprender",
     "/admin/jobs/pipeline": "Seguimiento",
     "/admin/jobs/analysis": "Análisis",
 };

@@ -6,7 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { createAuditLog, AuditActions } from "@/lib/audit";
 import { createNotification } from "@/lib/notificationService";
-import type { GeoCloudflare } from "@/lib/vps/geo-ip";
+import type { GeoCloudflare } from "@/lib/geo-ip";
 
 const MAX_ACTIVE_SESSIONS_PER_USER = 5;
 

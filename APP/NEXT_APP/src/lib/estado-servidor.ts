@@ -1,0 +1,54 @@
+/** Lo que se muestra en «Servidor»: medidas ya leídas y qué conviene revisar. Sin acceso a nada: se prueba solo. */
+export interface EstadoServidor {
+    memoria: { usada: number; total: number } | null;
+    disco: { usado: number; total: number } | null;
+    /** Carga del último minuto y núcleos: 1 por núcleo es ocupado del todo. */
+    carga: { minuto: number; nucleos: number };
+    /** Memoria del contenedor del sitio, con su tope. */
+    sitio: { usada: number; tope: number | null; arribaDesde: Date; version: string | null; node: string };
+    maquinaDesde: Date;
+    base: { bytes: number; conexiones: number; ms: number; tablas: { nombre: string; bytes: number; filas: number }[] } | null;
+    redis: { bytes: number; ms: number } | null;
+    respaldo: { fecha: Date; bytes: number } | null;
+    /** Servicios de afuera: true si están configurados. */
+    servicios: { correo: boolean; ia: boolean; push: boolean };
+}
+export interface Aviso { id: string; grave: boolean; titulo: string; detalle: string }
+
+export const porciento = (a: number, b: number) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0);
+
+/** «6,8 MB». Base 1024, con un decimal solo bajo 10. */
+export function peso(bytes: number): string {
+    const u = ["B", "KB", "MB", "GB", "TB"];
+    let n = Math.max(0, bytes), i = 0;
+    while (n >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+    return `${n.toLocaleString("es-CL", { maximumFractionDigits: i > 0 && n < 10 ? 1 : 0 })} ${u[i]}`;
+}
+
+/** «3 días», «5 horas», «12 minutos». */
+export function duracion(ms: number): string {
+    const min = Math.max(0, Math.floor(ms / 60_000)), horas = Math.floor(min / 60), dias = Math.floor(horas / 24);
+    const di = (n: number, uno: string) => `${n.toLocaleString("es-CL")} ${uno}${n === 1 ? "" : "s"}`;
+    return dias ? di(dias, "día") : horas ? di(horas, "hora") : min ? di(min, "minuto") : "menos de un minuto";
+}
+
+const HORA = 3_600_000;
+/** Qué revisar, lo grave primero. Vacío si todo está bien. */
+export function avisosDe(e: EstadoServidor, ahora = new Date()): Aviso[] {
+    const a: Aviso[] = [], pon = (id: string, grave: boolean, titulo: string, detalle: string) => a.push({ id, grave, titulo, detalle });
+    if (!e.base) pon("base", true, "La base de datos no responde", "El sitio público puede seguir abierto por la caché, pero el panel y los formularios no guardan.");
+    else if (e.base.ms > 300) pon("base-lenta", false, "La base de datos responde lento", `Tardó ${Math.round(e.base.ms)} ms en contestar una consulta vacía. Lo normal es menos de 10.`);
+    if (!e.redis) pon("redis", true, "Redis no responde", "Sin él se cierran las sesiones del panel y no hay límite de intentos.");
+    if (!e.respaldo) pon("respaldo", true, "No hay registro de un respaldo", "La VM lo hace todos los días a las 7:30 UTC y deja aquí la fecha.");
+    else {
+        const edad = ahora.getTime() - e.respaldo.fecha.getTime();
+        if (edad > 30 * HORA) pon("respaldo", true, `El último respaldo es de hace ${duracion(edad)}`, "Debería haber uno por día. Revisa backups/respaldo.log en la VM.");
+    }
+    if (e.disco) { const p = porciento(e.disco.usado, e.disco.total); if (p >= 85) pon("disco", p >= 93, `Al disco le queda ${peso(e.disco.total - e.disco.usado)}`, "Lo que más crece son las imágenes viejas del sitio y los respaldos."); }
+    if (e.memoria) { const p = porciento(e.memoria.usada, e.memoria.total); if (p >= 90) pon("memoria", p >= 96, `La memoria está al ${p} %`, "Si sigue así, el sistema empieza a cerrar procesos."); }
+    if (e.sitio.tope && porciento(e.sitio.usada, e.sitio.tope) >= 90) pon("sitio", false, "El sitio está cerca de su tope de memoria", "Si lo pasa, el contenedor se reinicia solo y corta las visitas unos segundos.");
+    if (e.carga.minuto > e.carga.nucleos * 1.5) pon("carga", false, "El procesador está sobrecargado", "Hay más trabajo en espera del que alcanza a hacer.");
+    if (!e.servicios.correo) pon("correo", false, "Los avisos por correo no están configurados", "Los mensajes del formulario solo se ven aquí, en Mensajes.");
+    if (!e.servicios.ia) pon("ia", false, "La IA del panel no está configurada", "Quedan sin funcionar la lectura crítica de ofertas, el asistente del CV y la lectura de boletas.");
+    return a.sort((x, y) => Number(y.grave) - Number(x.grave));
+}

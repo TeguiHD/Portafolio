@@ -1,6 +1,6 @@
 import NextAuth, { CredentialsSignin } from "next-auth"
 import { ipCliente } from "@/lib/ip-cliente";
-import { geoDeCloudflare, type GeoCloudflare } from "@/lib/vps/geo-ip";
+import { geoDeCloudflare, type GeoCloudflare } from "@/lib/geo-ip";
 import Credentials from "next-auth/providers/credentials"
 import { randomBytes } from "crypto"
 import { prisma } from "@/lib/prisma"

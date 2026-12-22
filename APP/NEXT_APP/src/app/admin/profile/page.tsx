@@ -1,6 +1,6 @@
 import { verifyAnyRole } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
-import { lookupIPs } from "@/lib/vps/geo-ip";
+import { lookupIPs } from "@/lib/geo-ip";
 import { ProfilePageClient } from "./client";
 
 export const dynamic = "force-dynamic";

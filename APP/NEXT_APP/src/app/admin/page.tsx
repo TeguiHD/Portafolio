@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { verifyAnyRole } from "@/lib/auth/dal";
@@ -80,7 +81,7 @@ export default async function Hoy() {
                     ) : <p className="hoy-vacio">Nada pendiente: no hay propuestas por firmar, mensajes sin leer ni cobros por vencer.</p>}
                 </section>
                 <div className="hoy-lado">
-                    {session.user.role === "SUPERADMIN" ? <Servidor /> : null}
+                    {session.user.role === "SUPERADMIN" ? <Suspense fallback={<p className="hoy-suave" role="status">Leyendo el estado del servidor…</p>}><Servidor /></Suspense> : null}
                     {numeros ? <Curva dias={numeros.dias} /> : null}
                 </div>
             </div>
