@@ -65,12 +65,13 @@ test.describe("Materia viva: motor de partículas", () => {
         const page = await contexto.newPage();
         await page.goto(REAL);
         await expect(lienzo(page)).toHaveAttribute("data-quieto", "true");
-        const cuadros = await page.evaluate(() => new Promise<number>((listo) => {
+        const cuadros = () => page.evaluate(() => new Promise<number>((listo) => {
             const dibujar = CanvasRenderingContext2D.prototype.clearRect; let n = 0;
             CanvasRenderingContext2D.prototype.clearRect = function (...a) { n++; return dibujar.apply(this, a); };
-            setTimeout(() => listo(n), 1200);
+            setTimeout(() => { CanvasRenderingContext2D.prototype.clearRect = dibujar; listo(n); }, 1200);
         }));
-        expect(cuadros).toBeLessThanOrEqual(2); // no redibuja si nada cambia
+        // No redibuja si nada cambia. Mientras termina de cargar puede pintar alguno más; un bucle daría unos 70 siempre.
+        await expect.poll(cuadros, { timeout: 15_000 }).toBeLessThanOrEqual(2);
         await contexto.close();
     });
 

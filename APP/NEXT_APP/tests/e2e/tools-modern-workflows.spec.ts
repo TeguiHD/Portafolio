@@ -124,7 +124,12 @@ test("quitafondos: error recuperable, pincel real, historial, restauración y re
     expect(await alpha()).toBe(255);
     await page.getByLabel("Dureza", { exact: true }).fill("100");
     // El centro se mide justo antes de cada pincelada: pulsar los botones puede desplazar la página y mover el lienzo.
-    const pincelada = async () => { const b = (await canvas.boundingBox())!; await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); };
+    // Y se espera a que el lienzo se quede quieto: con el PC cargado, el desplazamiento suave seguía y el clic caía fuera.
+    const pincelada = async () => {
+        let b = (await canvas.boundingBox())!;
+        await expect.poll(async () => { const antes = b.y; await page.waitForTimeout(60); b = (await canvas.boundingBox())!; return Math.abs(b.y - antes); }).toBeLessThan(0.5);
+        await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+    };
     await pincelada();
     await expect.poll(alpha).toBe(0);
     await page.getByRole("button", { name: "Deshacer pincelada" }).click();
