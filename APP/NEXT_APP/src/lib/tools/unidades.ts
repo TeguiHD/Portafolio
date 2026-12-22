@@ -264,3 +264,48 @@ export function formatoCL(n: number): string {
     }
     return cl12.format(n);
 }
+
+/** Nombres con que la gente escribe una unidad, además de su nombre y su símbolo. */
+const APODOS: Record<string, [MagnitudId, string]> = {
+    mts: ["longitud", "m"], mt: ["longitud", "m"], kms: ["longitud", "km"], pulg: ["longitud", "in"], '"': ["longitud", "in"], "'": ["longitud", "ft"],
+    kilo: ["masa", "kg"], kgs: ["masa", "kg"], gr: ["masa", "g"], grs: ["masa", "g"], tonelada: ["masa", "t"], lbs: ["masa", "lb"],
+    grado: ["temperatura", "c"], "grado celsius": ["temperatura", "c"], centigrado: ["temperatura", "c"], "grado centigrado": ["temperatura", "c"], "grado fahrenheit": ["temperatura", "f"], c: ["temperatura", "c"], f: ["temperatura", "f"],
+    m2: ["area", "m2"], km2: ["area", "km2"], cm2: ["area", "cm2"], "metro cuadrado": ["area", "m2"], hectarea: ["area", "ha"],
+    lts: ["volumen", "l"], lt: ["volumen", "l"], cc: ["volumen", "ml"], m3: ["volumen", "m3"], galon: ["volumen", "gal"], taza: ["volumen", "taza"], cucharada: ["volumen", "cda"], cucharadita: ["volumen", "cdta"], "onza liquida": ["volumen", "floz"],
+    kph: ["velocidad", "kmh"], "km/hr": ["velocidad", "kmh"], hr: ["tiempo", "h"], hrs: ["tiempo", "h"], seg: ["tiempo", "s"], mes: ["tiempo", "mes"], ano: ["tiempo", "anio"], semana: ["tiempo", "sem"],
+    mega: ["datos", "mb"], giga: ["datos", "gb"], tera: ["datos", "tb"], caloria: ["energia", "cal"], caballo: ["potencia", "hp"], watt: ["potencia", "w"], vatio: ["potencia", "w"], kilovatio: ["potencia", "kw"],
+};
+const llano = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/²/g, "2").replace(/³/g, "3").toLowerCase().replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+/** «Millas náuticas» → «milla nautica»: cada palabra en singular, para que calce con lo que se escribe. */
+const singular = (t: string) => llano(t).split(" ").map((p) => p.length > 3 ? p.replace(/(?<=[lnrd])es$|s$/, "") : p).join(" ");
+
+/** Las unidades que calzan con un texto: primero el símbolo exacto («Mb» no es «MB»), después el nombre y los apodos. */
+function buscarUnidad(texto: string): { magnitud: MagnitudId; id: string }[] {
+    const sinPunto = (x: string) => x.trim().replace(/[.,;]+$/, ""), t = sinPunto(texto), exactas: { magnitud: MagnitudId; id: string }[] = [], otras: { magnitud: MagnitudId; id: string }[] = [];
+    if (!t) return [];
+    for (const m of MAGNITUDES) for (const u of m.unidades) {
+        if (sinPunto(u.simbolo) === t) exactas.push({ magnitud: m.id, id: u.id });
+        else if (llano(sinPunto(u.simbolo)) === llano(t) || singular(sinPunto(u.nombre)) === singular(t)) otras.push({ magnitud: m.id, id: u.id });
+    }
+    const apodo = APODOS[llano(t)] ?? APODOS[singular(t)];
+    return [...exactas, ...(apodo ? [{ magnitud: apodo[0], id: apodo[1] }] : []), ...otras];
+}
+
+/**
+ * Lee «180 cm a pies», «5 kg en libras» o «72 °F». Devuelve null si el texto no trae una unidad conocida (un número solo
+ * sigue con las unidades elegidas). Entre dos unidades posibles gana la que comparte magnitud con el destino y, si no
+ * hay destino, la de la magnitud que ya está elegida.
+ */
+export function leerFrase(texto: string, actual: { magnitud: MagnitudId; de: string; a: string }): { magnitud: MagnitudId; de: string; a: string; valor: string } | null {
+    const m = /^\s*([+\-\u2212]?\d[\d.,]*(?:e[+-]?\d+)?)\s*([^\d\s].*)$/i.exec(texto);
+    if (!m || leerNumero(m[1]!) === null) return null;
+    const [origen = "", destino = ""] = m[2]!.split(/\s+(?:a|en|to|in)\s+|\s*(?:->|→|=)\s*/i);
+    const des = buscarUnidad(origen), as = destino ? buscarUnidad(destino) : [];
+    if (!des.length) return null;
+    const con = des.map((d) => ({ d, a: as.find((x) => x.magnitud === d.magnitud) })).find((x) => x.a);
+    const d = con?.d ?? des.find((x) => x.magnitud === actual.magnitud) ?? des[0]!;
+    const mag = MAGNITUD_POR_ID.get(d.magnitud)!;
+    // Sin destino se conserva el que estaba si sirve; si no, el habitual de esa magnitud (sin repetir la de origen).
+    const habitual = mag.porDefecto[1] === d.id ? mag.porDefecto[0] : mag.porDefecto[1];
+    return { magnitud: d.magnitud, de: d.id, a: con?.a?.id ?? (d.magnitud === actual.magnitud && actual.a !== d.id ? actual.a : habitual), valor: m[1]! };
+}
