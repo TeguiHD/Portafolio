@@ -36,7 +36,7 @@ test("los avisos se eligen por tema y ritmo antes de activarse, y se pueden prob
     expect(pedidos.find((p) => p.que === "subscribe")?.cuerpo.prefs).toMatchObject({ temas: ["security", "ai", "dev"], ritmo: "diario" });
     await page.getByRole("button", { name: "Probar uno" }).click();
     await expect(page.getByRole("dialog").getByRole("status")).toContainText("Enviado");
-    await page.getByRole("button", { name: "Apagar" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Apagar", exact: true }).click();
     await expect(page.getByRole("dialog").getByRole("status")).toContainText("Avisos apagados");
     expect(pedidos.map((p) => p.que)).toContain("unsubscribe");
     await page.keyboard.press("Escape");
@@ -45,6 +45,9 @@ test("los avisos se eligen por tema y ritmo antes de activarse, y se pueden prob
 
 test("«Ajustar avisos» desde una notificación abre las preferencias guardadas y limpia la dirección", async ({ page }) => {
     await conAvisos(page, { activo: true });
+    // Quien recibe un aviso ya visitó el sitio: su service worker está registrado.
+    await page.goto("/blog");
+    await page.evaluate(async () => { await navigator.serviceWorker.ready; });
     await page.goto("/blog?avisos=1");
     const d = page.getByRole("dialog", { name: "Tus avisos" });
     await expect(d).toBeVisible();

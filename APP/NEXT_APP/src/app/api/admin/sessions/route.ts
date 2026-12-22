@@ -105,7 +105,7 @@ export async function DELETE(request: NextRequest) {
 
             return NextResponse.json({
                 success: true,
-                message: `${result.count} sesión(es) revocada(s)`,
+                message: result.count === 1 ? "1 sesión cerrada" : `${result.count} sesiones cerradas`,
                 revokedCount: result.count,
             });
         }

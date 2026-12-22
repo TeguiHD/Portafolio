@@ -14,6 +14,7 @@ const zonaDeAqui = () => { try { return Intl.DateTimeFormat().resolvedOptions().
 
 export function PulseNotificationToggle() {
   const [puede, setPuede] = useState(false);
+  const [leido, setLeido] = useState(false);
   const [permiso, setPermiso] = useState<NotificationPermission>("default");
   const [activo, setActivo] = useState(false);
   const [prefs, setPrefs] = useState<PreferenciasAviso>(POR_DEFECTO);
@@ -43,19 +44,19 @@ export function PulseNotificationToggle() {
       if (!s) return;
       const d = await pedirAviso<{ prefs: PreferenciasAviso | null }>("estado", { endpoint: s.endpoint });
       if (vivo && d.prefs) { setPrefs(d.prefs); setActivo(true); }
-    }).catch(() => undefined);
+    }).catch(() => undefined).finally(() => { if (vivo) setLeido(true); });
     return () => { vivo = false; soltar?.(); };
   }, []);
 
-  // «Ajustar avisos», desde una notificación, llega con ?avisos=1: se abre el diálogo y la dirección queda limpia.
+  // «Ajustar avisos», desde una notificación, llega con ?avisos=1: se abre el diálogo, ya con lo guardado, y la dirección queda limpia.
   useEffect(() => {
-    if (!puede) return;
+    if (!leido) return;
     const url = new URL(location.href);
     if (!url.searchParams.has("avisos")) return;
     url.searchParams.delete("avisos");
     history.replaceState(history.state, "", url);
     abrir();
-  }, [puede, abrir]);
+  }, [leido, abrir]);
 
   // Cerrar tocando fuera: nativo con closedby="any"; donde no existe, se mira el punto.
   useEffect(() => {

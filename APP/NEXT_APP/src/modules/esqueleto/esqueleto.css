@@ -87,8 +87,9 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0
 .viva-portada h2 { font-size: clamp(36px, calc(5vw / var(--z, 1)), 68px); line-height: 1.02; letter-spacing: -.035em; font-weight: 800; }
 .viva-portada .bajada { max-width: 34ch; font-size: clamp(18px, calc(1.6vw / var(--z, 1)), 21px); color: var(--mut); }
 .viva-portada .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
-.viva-portada .linea-r { display: block; overflow: hidden; padding-bottom: .06em; }
-.viva-portada .linea-r > span { display: block; translate: 0 108%; transition: translate .9s var(--curva); transition-delay: calc(var(--i, 0) * 90ms); }
+/* El margen de abajo deja entrar las colas de la g, la p y la y; el negativo lo devuelve, así nada se corre. */
+.viva-portada .linea-r { display: block; overflow: hidden; padding-bottom: .22em; margin-bottom: -.16em; }
+.viva-portada .linea-r > span { display: block; translate: 0 125%; transition: translate .9s var(--curva); transition-delay: calc(var(--i, 0) * 90ms); }
 .viva-portada .visto .linea-r > span { translate: 0 0; }
 .viva-portada [data-sube] { opacity: 0; translate: 0 22px; transition: opacity .7s var(--curva), translate .7s var(--curva); transition-delay: calc(var(--i, 0) * 80ms + 120ms); }
 .viva-portada .visto [data-sube], .viva-portada [data-sube].visto { opacity: 1; translate: 0 0; }
@@ -101,7 +102,7 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #08090d; --fondo-2: #0
   .viva-portada :is(#inicio, [data-al-cargar]) .linea-r > span { animation: al-cargar-linea .9s var(--curva) both; animation-delay: calc(var(--i, 0) * 90ms); }
   .viva-portada :is(#inicio, [data-al-cargar]) [data-sube] { animation: al-cargar-sube .7s var(--curva) both; animation-delay: calc(var(--i, 0) * 80ms + 120ms); }
 }
-@keyframes al-cargar-linea { from { translate: 0 108%; } }
+@keyframes al-cargar-linea { from { translate: 0 125%; } }
 @keyframes al-cargar-sube { from { translate: 0 22px; } }
 /* Plano del fondo: una cifra o palabra enorme, en contorno, que se mueve más lento que el contenido */
 .viva-portada .fantasma { position: absolute; right: -1vw; top: 4%; z-index: 0; font: 800 clamp(150px, calc(29vw / var(--z, 1)), 440px)/.8 var(--font-inter, Inter), sans-serif; letter-spacing: -.06em; color: transparent;

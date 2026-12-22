@@ -16,12 +16,12 @@ export function Origen() {
                 <p>Entran quienes publican de primera mano (organismos, los equipos que hacen la tecnología, centros de investigación) y unos pocos medios especializados que firman sus notas. Nadie paga por aparecer. Los titulares en inglés los traduce una máquina y el original queda a la vista al abrir la nota.</p>
                 <div className="bp-origen-temas">
                     {GRUPOS.map((g) => (
-                        <section key={g.id} aria-labelledby={`origen-${g.id}`}>
-                            <h3 id={`origen-${g.id}`}><i aria-hidden="true" style={{ "--c": g.tono } as CSSProperties} />{g.nombre}</h3>
+                        <div key={g.id}>
+                            <h3><i aria-hidden="true" style={{ "--c": g.tono } as CSSProperties} />{g.nombre}</h3>
                             <ul>{FUENTES.filter((f) => f.tema === g.id).map((f) => (
                                 <li key={f.nombre}><a href={f.sitio} target="_blank" rel="noopener noreferrer">{f.nombre}</a><small>{TIPOS[f.tipo]}{f.idioma === "es" ? ", en español" : ""}</small></li>
                             ))}</ul>
-                        </section>
+                        </div>
                     ))}
                 </div>
             </div>
