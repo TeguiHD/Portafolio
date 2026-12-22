@@ -679,7 +679,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         name: "Comparar textos",
         ancho: "ancha",
         alias: "diff diferencias versiones comparador contrato código",
-        description: "Muestra qué cambió entre dos versiones de un texto, un contrato o un código, línea por línea y palabra por palabra.",
+        description: "Muestra qué cambió entre dos versiones de un texto, un contrato o un código, por línea y por palabra.",
         icon: "comparar-textos",
         category: "dev",
         publicCategory: "productividad",

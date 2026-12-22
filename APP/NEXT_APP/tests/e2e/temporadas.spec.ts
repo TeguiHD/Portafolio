@@ -517,6 +517,7 @@ test.describe("san valentín, fiestas patrias y halloween", () => {
         await page.goto("/?temporada=halloween");
         const arana = page.locator(".nb .arana");
         await expect(arana).toBeAttached({ timeout: 15_000 });
+        await page.mouse.move(640, 400); // con el puntero sobre la barra (parte en 0, 0) no se esconde
         await page.mouse.wheel(0, 900);
         await expect(page.locator(".nb.nb-oculta")).toBeAttached();
         await expect.poll(() => arana.evaluate((e) => getComputedStyle(e).opacity)).toBe("0");

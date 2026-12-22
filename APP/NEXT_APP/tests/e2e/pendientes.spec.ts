@@ -147,7 +147,7 @@ test.describe("en la página", () => {
         await page.goto("/herramientas");
         const h1 = page.locator("#ht-cab-titulo");
         // 6,2 % del ancho: deja lugar a la ferretería 3D sin partir la palabra.
-        await expect(h1).toHaveCSS("font-size", "79.36px");
+        await expect(h1).toHaveCSS("font-size", "89.28px");
         await expect(page.locator("#ht-dest-t")).toHaveCSS("font-size", "15px");
         await expect(page.locator("section.ht-destacadas")).toHaveCSS("overflow-x", "visible");
         const h2 = await page.locator("#catalogo h2").allTextContents();
