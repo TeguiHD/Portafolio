@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import Link from "next/link";
 import QRCode from "qrcode";
 import { AR_DEMO } from "@/lib/ar-demo";
 import { AR_GUIDE_FAQ, AR_GUIDE_UPDATED } from "@/lib/seo/ar-guide";
-import { AuthorBio } from "@/components/seo/AuthorBio";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/metadata";
 import { ArLaunchPanel } from "@/components/qr/ArLaunchPanel";
 import { ModelPreview } from "@/components/qr/ModelPreview";
@@ -13,6 +13,12 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { arQuery, detectPlatform, parseArParams, type ArModel, type ArPlatform } from "@/lib/ar-launch";
+import { Vista } from "@/modules/landing/viva/Vista";
+import { EN_LA_MESA, POSTER, POSTER_ALTO, POSTER_ANCHO } from "@/modules/taller3d/datos";
+import "@/modules/sobre-mi/sobre-mi.css";
+import "@/modules/como-se-hizo/como-se-hizo.css";
+import "@/modules/taller3d/taller3d.css";
+import "@/modules/ar/ar.css";
 
 /**
  * /ar — visor de realidad aumentada para los QR del generador.
@@ -37,7 +43,6 @@ const trail: BreadcrumbTrail = [
     { name: "Inicio", path: "" },
     { name: "Realidad aumentada", path: "/ar" },
 ];
-
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
     const sp = await searchParams;
@@ -65,10 +70,10 @@ async function requestOrigin(): Promise<string> {
 
 export default async function ArPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
     const sp = await searchParams;
-    if (!traeModelo(sp)) return <Landing />;
+    if (!traeModelo(sp)) return <Guia />;
 
     const model = parseArParams(sp);
-    if (!model) return <Invalid />;
+    if (!model) return <Invalido />;
 
     const platform = detectPlatform((await headers()).get("user-agent") ?? "");
     const qrSvg = await QRCode.toString(`${await requestOrigin()}/ar?${arQuery(model)}`, {
@@ -76,118 +81,126 @@ export default async function ArPage({ searchParams }: { searchParams: Promise<S
     });
 
     return (
-        <Shell>
-            <Launcher model={model} platform={platform} qrSvg={qrSvg} />
-        </Shell>
+        <Marco>
+            <Ver model={model} platform={platform} qrSvg={qrSvg} />
+        </Marco>
     );
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
+function Marco({ children }: { children: ReactNode }) {
     return (
-        <Esqueleto soloOscuro>
-        <div className="min-h-screen bg-[#050914] text-neutral-300">
-            <div className="pt-24">
-                <main className="px-4 pb-16 sm:px-6">
-                    <div className="mx-auto max-w-3xl">{children}</div>
-                </main>
-            </div>
-            </div>
+        <Esqueleto portada>
+            <main id="main-content" className="sm cs ar">
+                <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
+                {children}
+            </main>
         </Esqueleto>
     );
 }
 
-const CTA = "mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-white px-7 py-3 font-semibold text-black";
-
-function Launcher({ model, platform, qrSvg }: { model: ArModel; platform: ArPlatform; qrSvg: string }) {
+function Ver({ model, platform, qrSvg }: { model: ArModel; platform: ArPlatform; qrSvg: string }) {
     return (
-        <div className="text-center">
-            <p className="mb-3 text-sm font-medium text-[#00B8A9]">Realidad aumentada</p>
-            <h1 className="text-2xl font-bold text-white sm:text-3xl">{model.title}</h1>
-
-            <ArLaunchPanel model={model} initialPlatform={platform} qrSvg={qrSvg} />
-            {model.glb && <section aria-labelledby="ar-browser-preview" className="mt-8 text-left">
-                <h2 id="ar-browser-preview" className="mb-2 text-base font-semibold text-white">Vista 3D sin cámara</h2>
-                <p className="mb-4 text-sm leading-relaxed text-slate-400">Úsala para revisar el archivo en esta página. Para colocarlo en el mundo real, abre «Ver en mi espacio» desde tu móvil.</p>
-                <ModelPreview model={model} />
-            </section>}
-
-            <p className="mt-10 text-xs text-neutral-450">
-                El modelo se carga desde su alojamiento original; este sitio no lo guarda.{" "}
-                <Link href="/herramientas/qr?tipo=ar" className="underline">Crea el tuyo</Link>
-            </p>
+        <div className="ancho ar-ver">
+            <div>
+                <h1>{model.title}</h1>
+                <ArLaunchPanel model={model} initialPlatform={platform} qrSvg={qrSvg} />
+            </div>
+            <div>
+                {model.glb && <section aria-labelledby="ar-browser-preview" className="ar-vista">
+                    <h2 id="ar-browser-preview">Vista 3D sin cámara</h2>
+                    <p>Sirve para mirar el modelo en esta página. Para ponerlo en el mundo real, abre «Ver en mi espacio» desde el teléfono.</p>
+                    <ModelPreview model={model} />
+                </section>}
+                <p className="ar-nota">Este sitio no guarda el modelo: lo muestra desde donde está publicado. <Link href="/herramientas/qr?tipo=ar">Crea un QR con el tuyo</Link></p>
+            </div>
         </div>
     );
 }
 
-function Invalid() {
+function Invalido() {
     return (
-        <Shell>
-            <div className="text-center">
-                <h1 className="text-2xl font-bold text-white">Este enlace de realidad aumentada no es válido</h1>
-                <p className="mt-4 text-sm text-neutral-400">
-                    Falta el modelo, o su URL no es <code>https</code> con extensión <code>.glb</code>, <code>.gltf</code> o <code>.usdz</code>.
-                </p>
-                <Link href="/herramientas/qr?tipo=ar" className={CTA}>Generar un QR de AR</Link>
+        <Marco>
+            <div className="ancho">
+                <div className="ar-invalido">
+                    <h1>Este enlace de realidad aumentada no es válido</h1>
+                    <p className="ar-nota">Falta el modelo, o su dirección no es <code>https</code> con extensión <code>.glb</code>, <code>.gltf</code> o <code>.usdz</code>.</p>
+                    <div className="ar-acciones"><Link href="/herramientas/qr?tipo=ar" className="boton lleno">Generar un QR de AR</Link></div>
+                </div>
             </div>
-        </Shell>
+        </Marco>
     );
 }
 
-function Landing() {
+const PASOS = [
+    { titulo: "Publica el modelo", texto: <>Súbelo a cualquier alojamiento con dirección pública: <code>.glb</code> para Android y, si quieres llegar a los iPhone, también <code>.usdz</code>.</> },
+    { titulo: "Crea el código", texto: <>En el generador elige el tipo Realidad aumentada, pega las direcciones y descarga el QR.</> },
+    { titulo: "Escanéalo", texto: <>Quien lo escanea abre el enlace, toca «Ver en mi espacio» y coloca el modelo sobre una superficie. El navegador lo descarga desde donde está publicado; nuestro servidor no lo guarda.</> },
+];
+
+function Guia() {
     return (
-        <Shell>
+        <Marco>
             <JsonLd schema={[
                 breadcrumbSchema(trail),
                 { "@context": "https://schema.org", "@type": "WebPage", "@id": `${SITE_URL}/ar#page`, url: `${SITE_URL}/ar`, name: "QR con realidad aumentada", inLanguage: "es", dateModified: AR_GUIDE_UPDATED, author: { "@id": `${SITE_URL}/#person` } },
-                { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: AR_GUIDE_FAQ.map(item => ({ "@type": "Question", name: item.question, acceptedAnswer: { "@type": "Answer", text: item.answer } })) },
+                { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: AR_GUIDE_FAQ.map((q) => ({ "@type": "Question", name: q.question, acceptedAnswer: { "@type": "Answer", text: q.answer } })) },
             ]} />
-            <Breadcrumbs trail={trail} />
-            <p className="mb-3 mt-6 text-sm font-medium text-[#00B8A9]">Generador de QR</p>
-            <h1 className="text-3xl font-bold text-white sm:text-4xl">QR con realidad aumentada</h1>
-            <p className="mt-4 text-base leading-relaxed text-neutral-400">
-                Un código QR que abre una experiencia para explorar un modelo 3D y colocarlo en el espacio real: el plato de un
-                restaurante sobre la mesa, un mueble en la sala, una pieza a escala. En dispositivos compatibles se abre con Quick Look de Apple o Scene Viewer de Google. Una vez colocado, el modelo permanece sobre la superficie mientras mueves el teléfono para verlo desde distintos ángulos. La disponibilidad depende del dispositivo y sus servicios de AR.
-            </p>
-            <p className="mt-4 text-xs text-neutral-450">Guía revisada el <time dateTime={AR_GUIDE_UPDATED}>6 de septiembre de 2026</time>.</p>
-            <h2 className="mt-10 text-xl font-semibold text-white">Del modelo al QR, en tres pasos</h2>
-            <ol className="mt-5 space-y-4 text-sm leading-relaxed text-neutral-300">
-                <li><strong className="text-white">1.</strong> Sube tu modelo 3D a cualquier alojamiento con URL pública: <code>.glb</code> para Android y, si quieres cubrir iPhone, también <code>.usdz</code>.</li>
-                <li><strong className="text-white">2.</strong> En el generador elige el tipo <strong className="text-white">Realidad aumentada</strong>, pega las URLs y descarga el QR.</li>
-                <li><strong className="text-white">3.</strong> Quien lo escanee abre el enlace, toca «Ver en mi espacio» y sigue las indicaciones para colocar el modelo sobre una superficie. El navegador descarga el modelo desde su alojamiento original; nuestro servidor no lo guarda.</li>
-            </ol>
-            <div className="mt-10 flex flex-wrap gap-3">
-                <Link href="/herramientas/qr?tipo=ar" className="inline-flex min-h-[48px] items-center rounded-full bg-white px-6 py-3 font-semibold text-black">Crear un QR de AR</Link>
-                <Link href={`/ar?${arQuery(AR_DEMO)}`} className="inline-flex min-h-[48px] items-center rounded-full border border-white/15 px-6 py-3 font-semibold text-white">Ver un ejemplo</Link>
-            </div>
-            <p className="mt-6 text-xs leading-relaxed text-neutral-400">El ejemplo incluye GLB y USDZ. Modelo Astronaut de Poly, licencia CC BY, publicado en <a href="https://modelviewer.dev/examples/augmentedreality/" className="underline underline-offset-4">los ejemplos de model-viewer</a>. Los archivos se descargan cuando activas el visor.</p>
-            <section aria-labelledby="ar-formats" className="mt-12">
-                <h2 id="ar-formats" className="text-xl font-semibold text-white">Qué archivo necesitas</h2>
-                <div className="mt-5 overflow-x-auto rounded-xl border border-white/10">
-                    <table className="w-full text-left text-sm">
-                        <caption className="sr-only">Formatos y requisitos por dispositivo</caption>
-                        <thead className="bg-white/5 text-white"><tr><th scope="col" className="p-3">Destino</th><th scope="col" className="p-3">Formato</th><th scope="col" className="p-3">Requisito</th></tr></thead>
-                        <tbody className="divide-y divide-white/10 text-neutral-300">
-                            <tr><th scope="row" className="p-3 font-medium">Vista del navegador</th><td className="p-3">GLB / glTF</td><td className="p-3">WebGL y permiso CORS del alojamiento.</td></tr>
-                            <tr><th scope="row" className="p-3 font-medium">Android</th><td className="p-3">GLB / glTF</td><td className="p-3">Scene Viewer; AR depende del dispositivo y sus servicios.</td></tr>
-                            <tr><th scope="row" className="p-3 font-medium">iPhone / iPad</th><td className="p-3">USDZ</td><td className="p-3">Quick Look en un dispositivo compatible.</td></tr>
-                        </tbody>
-                    </table>
+            <section id="inicio" className="sm-cab ar-cab" aria-labelledby="ar-titulo">
+                <div className="ancho ar-cab-rejilla">
+                    <div>
+                        <h1 id="ar-titulo">QR con realidad aumentada</h1>
+                        <p className="sm-lead">Un código que pone un modelo 3D en la habitación de quien lo escanea: un plato sobre la mesa, un sillón en el living, una pieza a escala.</p>
+                        <div className="ar-acciones">
+                            <Link href="/herramientas/qr?tipo=ar" className="boton lleno">Crear un QR de AR</Link>
+                            <Link href={`/ar?${arQuery(AR_DEMO)}`} className="enlace-ir">Ver un ejemplo</Link>
+                        </div>
+                        <p className="ar-nota">Se abre con Quick Look en los iPhone y con Scene Viewer en Android, sin instalar nada de este sitio. En Android también puedes poner sobre tu mesa <Link href={EN_LA_MESA}>la esquina de la portada</Link>.</p>
+                    </div>
+                    <div className="ar-telefono"><img src={POSTER} width={POSTER_ANCHO} height={POSTER_ALTO} alt="La esquina 3D del sitio, más grande que la pantalla del teléfono que la muestra" fetchPriority="high" /></div>
                 </div>
             </section>
-            <section aria-labelledby="ar-questions" className="mt-12">
-                <h2 id="ar-questions" className="text-xl font-semibold text-white">Antes de publicar tu experiencia</h2>
-                <dl className="mt-6 space-y-7">{AR_GUIDE_FAQ.map(item => <div key={item.question}><dt className="font-semibold text-white">{item.question}</dt><dd className="mt-2 text-sm leading-relaxed text-neutral-400">{item.answer}</dd></div>)}</dl>
+
+            <section id="pasos" className="plano" aria-labelledby="ar-pasos">
+                <Vista className="ancho">
+                    <h2 id="ar-pasos"><span className="linea-r"><span>Del modelo al QR</span></span></h2>
+                    <ol className="t3-explica">{PASOS.map((p) => <li key={p.titulo}><h3>{p.titulo}</h3><p>{p.texto}</p></li>)}</ol>
+                    <p className="ar-nota">¿Todavía no tienes un modelo? En <Link href="/3d">modelado 3D</Link> hay seis para descargar y una ruta para aprender a hacer el tuyo.</p>
+                </Vista>
             </section>
-            <section aria-labelledby="ar-sources" className="mt-12 rounded-xl border border-white/10 p-5">
-                <h2 id="ar-sources" className="text-base font-semibold text-white">Documentación de los visores</h2>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-400">Consulta requisitos y ejemplos de cada plataforma antes de distribuir un QR a tus clientes.</p>
-                <ul className="mt-3 space-y-2 text-sm text-teal-200">
-                    <li><a className="inline-flex min-h-11 items-center underline underline-offset-4" href="https://developers.google.com/ar/develop/scene-viewer">Google: Scene Viewer para Android</a></li>
-                    <li><a className="inline-flex min-h-11 items-center underline underline-offset-4" href="https://developer.apple.com/quick-look-gallery/">Apple: modelos y experiencias con Quick Look</a></li>
-                    <li><Link className="inline-flex min-h-11 items-center underline underline-offset-4" href="/herramientas/qr">Volver al generador de códigos QR</Link></li>
-                </ul>
+
+            <section id="formatos" className="plano" aria-labelledby="ar-formats">
+                <Vista className="ancho">
+                    <h2 id="ar-formats"><span className="linea-r"><span>Qué archivo necesitas</span></span></h2>
+                    <table className="ar-tabla">
+                        <caption className="sr-only">Formatos y requisitos por dispositivo</caption>
+                        <thead><tr><th scope="col">Dónde se ve</th><th scope="col">Formato</th><th scope="col">Qué necesita</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Vista del navegador</th><td>GLB o glTF</td><td>WebGL, y que el alojamiento permita cargarlo desde otra página (CORS).</td></tr>
+                            <tr><th scope="row">Android</th><td>GLB o glTF</td><td>Scene Viewer. La realidad aumentada depende del dispositivo y sus servicios.</td></tr>
+                            <tr><th scope="row">iPhone y iPad</th><td>USDZ</td><td>Quick Look, en un dispositivo compatible.</td></tr>
+                        </tbody>
+                    </table>
+                </Vista>
             </section>
-            <AuthorBio />
-        </Shell>
+
+            <section id="preguntas" className="plano" aria-labelledby="ar-questions">
+                <Vista className="ancho">
+                    <h2 id="ar-questions"><span className="linea-r"><span>Antes de publicarlo</span></span></h2>
+                    <dl className="t3-preguntas">{AR_GUIDE_FAQ.map((q) => <div key={q.question}><dt>{q.question}</dt><dd>{q.answer}</dd></div>)}</dl>
+                </Vista>
+            </section>
+
+            <section id="fuentes" className="plano" aria-labelledby="ar-sources">
+                <Vista className="ancho">
+                    <h2 id="ar-sources"><span className="linea-r"><span>Los visores, por dentro</span></span></h2>
+                    <ul className="ar-visores">
+                        <li><a href="https://developers.google.com/ar/develop/scene-viewer" target="_blank" rel="noopener noreferrer">Scene Viewer para Android (Google)</a></li>
+                        <li><a href="https://developer.apple.com/quick-look-gallery/" target="_blank" rel="noopener noreferrer">Modelos y experiencias con Quick Look (Apple)</a></li>
+                    </ul>
+                    <p className="ar-nota">El ejemplo incluye GLB y USDZ. Es el modelo Astronaut de Poly, con licencia CC BY, publicado en <a href="https://modelviewer.dev/examples/augmentedreality/" target="_blank" rel="noopener noreferrer">los ejemplos de model-viewer</a>.</p>
+                    <p className="ar-nota">Guía de <Link href="/sobre-mi">Nicoholas Lopetegui</Link>, revisada el <time dateTime={AR_GUIDE_UPDATED}>{new Intl.DateTimeFormat("es-CL", { dateStyle: "long", timeZone: "UTC" }).format(new Date(AR_GUIDE_UPDATED))}</time>.</p>
+                </Vista>
+            </section>
+        </Marco>
     );
 }

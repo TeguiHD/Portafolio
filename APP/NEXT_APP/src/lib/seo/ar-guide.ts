@@ -1,5 +1,5 @@
 /** Visible answers and their structured data share the same editorial source. */
-export const AR_GUIDE_UPDATED = "2026-09-06";
+export const AR_GUIDE_UPDATED = "2026-12-22";
 export const AR_GUIDE_FAQ = [
     {
         question: "¿El modelo sigue a la cámara o queda en el lugar donde lo coloco?",

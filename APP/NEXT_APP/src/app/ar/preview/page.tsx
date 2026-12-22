@@ -6,5 +6,5 @@ export const metadata: Metadata = { title: "Vista previa 3D", robots: { index: f
 
 export default async function PreviewPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
     const model = parseArParams(await searchParams);
-    return <main className="min-h-screen bg-[#0b1017] p-1">{model?.glb ? <ModelPreview model={model} autoLoad /> : <p className="p-5 text-sm text-slate-300">Introduce una URL HTTPS válida de un modelo GLB o glTF para obtener una vista previa.</p>}</main>;
+    return <main>{model?.glb ? <ModelPreview model={model} autoLoad /> : <p>Introduce una URL HTTPS válida de un modelo GLB o glTF para obtener una vista previa.</p>}</main>;
 }
