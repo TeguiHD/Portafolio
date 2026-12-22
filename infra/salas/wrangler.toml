@@ -1,0 +1,33 @@
+# Worker «salas»: junta a quienes juegan por enlace (señales para conectarse directo y, si no se puede, relevo de mensajes).
+# Atiende solo devnico.cl/salas/*. Cada sala es un Durable Object que duerme mientras nadie escribe y se borra al vaciarse.
+# Se publica con publicar.sh; la cuenta y el token salen de ~/.config/cloudflare/, nunca de este archivo.
+name = "salas"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+routes = [{ pattern = "devnico.cl/salas/*", zone_name = "devnico.cl" }]
+
+[vars]
+ORIGEN = "https://devnico.cl"
+
+[[durable_objects.bindings]]
+name = "SALA"
+class_name = "Sala"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Sala"]
+
+# Por IP: 30 entradas por minuto en cada centro de datos (adivinar códigos no sirve).
+[[ratelimits]]
+name = "POR_MINUTO"
+namespace_id = "4821"
+
+  [ratelimits.simple]
+  limit = 30
+  period = 60
+
+[observability]
+enabled = false
