@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "pichanga" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 export interface Juego {
     slug: SlugJuego;
@@ -32,6 +32,8 @@ export interface Juego {
     tipo: "propio" | "incrustado";
     /** Se juega a solas (Buscaminas, Sudoku), sin el bot: cambia su título. */
     solitario?: boolean;
+    /** Se puede jugar con otras personas. */
+    multijugador?: boolean;
     /** Contra quién se juega, en pocas palabras («Contra un bot, tres niveles»). */
     detalle: string;
     genero: string;
@@ -47,6 +49,25 @@ export interface Juego {
 }
 
 export const JUEGOS: Juego[] = [
+    {
+        slug: "pichanga",
+        nombre: "Pichanga",
+        resumen: "Fútbol de calle, dos contra dos: contra el bot, de a dos en el mismo equipo o con amigos por enlace. Y cuidado cuando gritan «¡auto!».",
+        descripcion: "Un partido de barrio visto desde arriba, a dos minutos o cinco goles. Mantén el botón para cargar el tiro, "
+            + "pica para robar el balón y pásasela a tu compañero. Cada tanto un colectivo cruza la cancha y hay que dejarlo pasar. "
+            + "Si termina empatado, el que hace el gol gana. Puedes jugar contra el bot en tres niveles, de a dos en el mismo "
+            + "computador o teléfono, o crear una sala y mandar el enlace: caben hasta cuatro y nadie necesita cuenta.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "Contra el bot, de a dos o por enlace",
+        genero: "Deporte arcade",
+        controles: {
+            pc: ["Moverse: W A S D o flechas", "Patear: mantén y suelta Espacio o Enter", "Picar: E, M o punto", "Pausa: P", "De a dos: una persona con W A S D, Espacio y E; la otra con flechas, Enter y M", "Mando: palanca, A para patear y B para picar"],
+            tactil: ["Moverse: arrastra el pulgar izquierdo", "Patear: mantén y suelta el botón grande", "Picar: el botón chico", "De a dos: cada quien en su mitad; al soltar, patea"],
+        },
+        creditos: [],
+        tam: [1240, 720],
+    },
     {
         slug: "empalme",
         nombre: "Empalme",

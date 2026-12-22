@@ -12,7 +12,7 @@ export const metadata = {
 /** Mismo texto que antes; cambió la presentación y el correo de contacto (contacto@, confirmado por el titular). */
 export default function PrivacyPage() {
     return (
-        <PaginaLegal titulo="Privacidad" actualizado="21 de diciembre de 2026" secciones={[
+        <PaginaLegal titulo="Privacidad" actualizado="22 de diciembre de 2026" secciones={[
             { id: "introduccion", titulo: "Introducción", contenido: (
                 <p>Esta política de privacidad describe cómo se maneja la información en el sitio web y las herramientas de <strong>Nicoholas Lopetegui</strong> (en adelante «el Sitio»). Mi compromiso es la transparencia técnica y el respeto absoluto por tus datos.</p>
             ) },
@@ -45,6 +45,14 @@ export default function PrivacyPage() {
                     <li><strong>Qué se guarda:</strong> la dirección de avisos que tu navegador genera para este sitio, las claves con que se cifra cada aviso, los temas y el ritmo que elegiste y tu zona horaria, para no escribirte de noche. También, por tres días, qué notas ya te llegaron, para no repetirlas.</li>
                     <li><strong>Por dónde pasan:</strong> los entrega el servicio de tu navegador (Google, Mozilla, Apple o Microsoft). El contenido va cifrado y ese servicio no puede leerlo.</li>
                     <li><strong>Cómo se borra:</strong> con «Apagar» en la misma campana. Si quitas el permiso desde el navegador, la dirección deja de funcionar y se elimina en el siguiente envío.</li>
+                </ul>
+            </>) },
+            { id: "juegos", titulo: "Juegos por enlace", contenido: (<>
+                <p>Los juegos son gratis y sin cuenta. Contra el bot o de a dos en el mismo equipo, nada del partido sale de tu navegador, y tus marcadores quedan ahí. Al jugar por enlace, como en Pichanga:</p>
+                <ul>
+                    <li><strong>Quién se conecta con quién:</strong> los navegadores se comunican directo entre ellos, así que el equipo de cada persona de la sala puede conocer la dirección IP de los demás. Comparte el enlace solo con gente que conoces.</li>
+                    <li><strong>La sala:</strong> un servicio mío en Cloudflare los presenta (ve la dirección IP de cada uno para que se encuentren) y, si la conexión directa no resulta, pasa los movimientos del partido. No los guarda. De la sala quedan el código y una clave al azar por jugador, y se borran cinco minutos después de que se vacía.</li>
+                    <li><strong>Lo que no hay:</strong> chat, nombres, micrófono ni cámara.</li>
                 </ul>
             </>) },
             { id: "sin-conexion", titulo: "Páginas guardadas en tu equipo", contenido: (

@@ -28,7 +28,7 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const j = juegoPorSlug((await params).slug);
     if (!j) return {};
-    const titulo = j.nombre.endsWith("?") ? `${j.nombre} Juego en el navegador` : j.tipo === "propio" && !j.solitario ? `${j.nombre} contra un bot, en el navegador` : `Jugar ${j.nombre} en el navegador`;
+    const titulo = j.nombre.endsWith("?") ? `${j.nombre} Juego en el navegador` : j.multijugador ? `${j.nombre}: juega con amigos en el navegador` : j.tipo === "propio" && !j.solitario ? `${j.nombre} contra un bot, en el navegador` : `Jugar ${j.nombre} en el navegador`;
     const descripcion = `${j.resumen} Gratis, sin cuenta ni instalar nada.`;
     return {
         title: { absolute: `${titulo} | devnico.cl` },

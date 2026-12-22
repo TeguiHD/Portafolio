@@ -1,0 +1,57 @@
+/* Pichanga (prefijo pi-). La cancha manda: en el teléfono pasa a la capa superior del navegador y se para. */
+.pt .pt-cuerpo:has(.pi-escenario) { --lado: clamp(280px, min(100cqi - var(--relleno), (var(--lado-max) + 60px) * 1.8), 1080px); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.pi-escenario) { --lado: clamp(280px, min(100cqi - 372px - var(--relleno), (var(--lado-max) + 90px) * 1.8), 1080px); } }
+
+.pi-escenario { position: relative; aspect-ratio: 1.871; border-radius: 18px; overflow: hidden; isolation: isolate; background: #141a28; color: #f4f8ff; display: grid; place-items: center; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+:root[data-tema="claro"] .pi-escenario { background: #c9c2b4; }
+.pi-escenario[data-momento="jugando"] { touch-action: none; }
+.pi-escenario:focus { outline: none; }
+.pi-escenario:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.pi-escenario canvas { display: block; grid-area: 1 / 1; }
+.pi-escenario[data-momento="pausa"] canvas, .pi-escenario[data-momento="fin"] canvas { filter: brightness(.6); }
+
+.pi-tanteo { position: absolute; top: 10px; left: 50%; translate: -50% 0; display: grid; grid-template-columns: minmax(4.6em, 1fr) auto auto auto minmax(4.6em, 1fr); align-items: center; gap: 12px; padding: 6px 16px; border-radius: 11px; background: rgb(9 13 22 / .84); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.pi-tanteo b { font-size: 24px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.pi-tanteo time { min-width: 2.9em; text-align: center; color: #b9c6d8; font-variant-numeric: tabular-nums; }
+.pi-tanteo[data-oro] time { color: #ffd166; }
+.pi-tanteo span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: #17b8a6; }
+.pi-tanteo span[data-e="1"]::before { background: #f2643d; }
+.pi-tanteo span:last-child { text-align: right; }
+
+.pi-aviso { position: absolute; top: 34%; left: 0; right: 0; margin: 0; text-align: center; font-size: clamp(34px, 9cqi, 92px); font-weight: 850; letter-spacing: -.05em; line-height: 1; color: #fff; text-shadow: 0 3px 0 rgb(9 13 22 / .55), 0 0 26px rgb(9 13 22 / .5); pointer-events: none; text-wrap: balance; animation: pi-sale 1.7s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes pi-sale { 0% { opacity: 0; scale: .5; } 14% { opacity: 1; scale: 1.06; } 22% { scale: 1; } 78% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -18px; } }
+
+.pi-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; }
+.pi-centro .boton { min-width: 180px; justify-content: center; font-size: 17px; }
+.pi-centro .linea { color: #f4f8ff; border-color: rgb(255 255 255 / .5); background: rgb(9 13 22 / .5); }
+.pi-final { margin: 0; font-size: clamp(20px, 3cqi, 26px); text-align: center; }
+.pi-final strong { display: block; font-size: clamp(40px, 9cqi, 84px); font-weight: 850; letter-spacing: -.05em; line-height: 1; }
+
+/* Los botones para el pulgar derecho; la palanca aparece donde se apoye el izquierdo. */
+.pi-botones { position: absolute; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 12px; }
+.pi-botones button { border: 2px solid rgb(255 255 255 / .6); border-radius: 50%; background: rgb(9 13 22 / .42); color: #fff; font-family: inherit; font-size: 15px; font-weight: 700; line-height: 1; touch-action: none; }
+.pi-botones button:active { background: rgb(255 255 255 / .28); }
+.pi-patea { width: 96px; height: 96px; } .pi-pica { width: 70px; height: 70px; margin-bottom: -4px; }
+.pi-pausa { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(9 13 22 / .7); color: #fff; }
+.pi-pausa svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
+
+.pi-escenario[data-llena] { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; aspect-ratio: auto; overscroll-behavior: contain; container-type: size; }
+.pi-escenario[data-llena] .pi-tanteo { top: max(10px, env(safe-area-inset-top)); }
+@media (orientation: portrait) { .pi-escenario[data-llena] .pi-tanteo { left: 12px; translate: none; grid-template-columns: auto auto auto auto auto; gap: 9px; padding-inline: 12px; } }
+
+.pt-cuerpo:has(.pi-escenario) .pt-panel { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.pi-sala { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; }
+.pi-codigo { margin: 0; display: grid; gap: 2px; color: var(--mut); font-size: 14px; }
+.pi-codigo output { color: var(--txt); font-family: var(--font-mono, ui-monospace, monospace); font-size: 34px; font-weight: 700; letter-spacing: .06em; line-height: 1.1; -webkit-user-select: all; user-select: all; }
+.pi-sala form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
+.pi-sala form > div { display: flex; gap: 8px; }
+.pi-sala form label { color: var(--mut); font-size: 15px; }
+.pi-sala input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linea-2); background: transparent; color: var(--txt); font: 600 18px/1.2 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; }
+.pi-sala input:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.pi-sala input[aria-invalid] { border-color: #e5484d; }
+.pi-mal { margin: 0; color: #e5484d; font-size: 14.5px; }
+:root[data-tema="oscuro"] .pi-mal { color: #ff8f93; }
+.pt-marcador.pi-cuenta { grid-template-columns: 1fr 1fr; }
+.pi-sonido { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--txt); font-size: 15px; cursor: pointer; }
+.pi-sonido input { width: 18px; height: 18px; accent-color: var(--acento); }
+@media (prefers-reduced-motion: reduce) { .pi-aviso { animation: pi-quieto 1.7s linear both; } @keyframes pi-quieto { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }
