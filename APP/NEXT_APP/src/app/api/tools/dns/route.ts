@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { DNS_RECORD_TYPE_IDS, DNS_RESOLVER_NODES, type DnsRecordType } from "@/lib/tools/dns-resolvers";
 import { ipConInversaPublica, limpiarEntradaDns, nombreReservado } from "@/lib/tools/dns-consulta";
 import { analizarDmarc, analizarSpf, type LectorTxt } from "@/lib/tools/dns-correo";
+import { TIPOS_RESUMEN, type RegistroDns, type ResumenDns, type TipoResumen } from "@/lib/tools/dns-resumen";
 
 const QUERY_TIMEOUT_MS = 3500;
 /** Tope total de la revisión de correo: sigue los include del SPF uno tras otro y no debe colgar la petición. */
@@ -21,7 +22,7 @@ const cache = new Map<string, { at: number; body: unknown }>();
 const consultaSchema = z.object({
     domain: z.string("Escribe un dominio o una IP.").trim().min(1, "Escribe un dominio o una IP.").max(300, "El nombre es demasiado largo."),
     type: z.enum(DNS_RECORD_TYPE_IDS, "Tipo de registro no soportado.").default("A"),
-    modo: z.enum(["registros", "correo"], "Modo de consulta no soportado.").default("registros"),
+    modo: z.enum(["registros", "correo", "resumen"], "Modo de consulta no soportado.").default("registros"),
 });
 
 function isValidDomain(domain: string) {
@@ -145,6 +146,30 @@ async function revisarCorreo(domain: string) {
     };
 }
 
+/** Los registros principales de una vez, desde un solo resolvedor (con otro de respaldo). */
+async function resumirDominio(domain: string): Promise<ResumenDns> {
+    let inexistentes = 0;
+    const leer = async (type: DnsRecordType, nombre = domain): Promise<RegistroDns[] | null> => {
+        const dns = new Resolver({ timeout: 2000, tries: 1 });
+        dns.setServers(CORREO_SERVIDORES);
+        try {
+            return await withTimeout(dns, resolveRecord(dns, nombre, type), QUERY_TIMEOUT_MS);
+        } catch (error) {
+            if ((error as NodeJS.ErrnoException).code === "ENOTFOUND") inexistentes++;
+            return esRespuestaVacia(error) ? [] : null;
+        }
+    };
+    const leidos = await Promise.all(TIPOS_RESUMEN.map(async (t) => [t, await leer(t)] as const));
+    const registros = Object.fromEntries(leidos) as Record<TipoResumen, RegistroDns[] | null>;
+    const noExiste = inexistentes === TIPOS_RESUMEN.length, ip = registros.A?.[0]?.value;
+    let inversa: ResumenDns["inversa"] = null;
+    if (ip) {
+        const nombre = (await leer("PTR", `${ip.split(".").reverse().join(".")}.in-addr.arpa`))?.[0]?.value;
+        if (nombre) inversa = { ip, nombre };
+    }
+    return { modo: "resumen", domain, resolver: "Cloudflare (1.1.1.1), con Google (8.8.8.8) de respaldo", noExiste, registros, inversa };
+}
+
 function guardarEnCache(clave: string, body: unknown) {
     if (cache.size > 500) cache.clear();
     cache.set(clave, { at: Date.now(), body });
@@ -167,8 +192,8 @@ export async function GET(request: NextRequest) {
     let domain: string;
     let reverseOf: string | null = null;
     if (entrada.tipo === "ip") {
-        if (modo === "correo") {
-            return NextResponse.json({ error: "La revisión de correo necesita un dominio, no una IP." }, { status: 400 });
+        if (modo !== "registros") {
+            return NextResponse.json({ error: modo === "correo" ? "La revisión de correo necesita un dominio, no una IP." : "El resumen necesita un dominio, no una IP." }, { status: 400 });
         }
         if (!ipConInversaPublica(entrada)) {
             return NextResponse.json(
@@ -190,18 +215,18 @@ export async function GET(request: NextRequest) {
         }
     }
 
-    const clave = modo === "correo" ? `correo|${domain}` : `${type}|${domain}`;
+    const clave = `${modo === "registros" ? type : modo}|${domain}`;
     const guardada = cache.get(clave);
     if (guardada && Date.now() - guardada.at < CACHE_MS) return NextResponse.json(guardada.body);
 
-    // Cada consulta son 6 preguntas a resolvedores públicos (la de correo, hasta 12 a uno): límite propio, además del general de /api.
+    // Cada consulta son 6 preguntas a resolvedores públicos (la de correo, hasta 12 a uno; el resumen, 9): límite propio, además del general de /api.
     const limite = await checkRateLimit(`dns:${ipCliente(request.headers)}`, 20, 60).catch(() => ({ allowed: true }));
     if (!limite.allowed) {
         return NextResponse.json({ error: "Demasiadas consultas seguidas. Prueba de nuevo en un minuto." }, { status: 429 });
     }
 
-    if (modo === "correo") {
-        const body = await revisarCorreo(domain);
+    if (modo !== "registros") {
+        const body = await (modo === "correo" ? revisarCorreo(domain) : resumirDominio(domain));
         guardarEnCache(clave, body);
         return NextResponse.json(body);
     }

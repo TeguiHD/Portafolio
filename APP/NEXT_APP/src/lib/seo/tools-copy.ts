@@ -946,16 +946,16 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
                 body: "Basta el nombre; si pegas una URL completa o un correo, se queda solo con el dominio. Sirven también subdominios concretos. Si escribes una IP pública, se hace la consulta inversa (PTR).",
             },
             {
-                title: "Elige el tipo de registro",
-                body: "A, AAAA, CNAME, MX, TXT, NS, SOA, CAA, SRV o PTR. Cada uno propaga por separado. En A y AAAA verás también el TTL que informa cada resolvedor.",
+                title: "Elige qué ver",
+                body: "«Todo el dominio» lee los registros principales y dice quién administra el DNS y quién recibe el correo. «Propagación» compara uno (A, AAAA, CNAME, MX, TXT, NS, SOA, CAA, SRV o PTR) en los seis resolvedores.",
             },
             {
                 title: "Compara las respuestas",
-                body: "Si los seis coinciden, el cambio ya llegó a esos resolvedores. Si difieren, alguno sirve todavía el valor antiguo desde su caché y toca esperar a que venza su TTL.",
+                body: "Si los seis coinciden, el cambio ya llegó a esos resolvedores. Si difieren, alguno sirve todavía el valor antiguo desde su caché. Escribe el valor nuevo que esperas y verás cuántos ya lo tienen; puede volver a revisar solo cada minuto.",
             },
             {
                 title: "Revisa el SPF y el DMARC",
-                body: "Revisar SPF y DMARC lee ambos registros, explica cada término y cuenta en forma aproximada las consultas DNS del SPF, que no pueden pasar de 10. DKIM no se revisa porque hace falta su selector.",
+                body: "La vista «Correo» lee ambos registros, explica cada término y cuenta en forma aproximada las consultas DNS del SPF, que no pueden pasar de 10. DKIM no se revisa porque hace falta su selector.",
             },
         ],
         useCases: [

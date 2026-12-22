@@ -253,6 +253,26 @@ test("dns: la API rechaza tipos que no existen sin consultar nada", async ({ req
     expect(r.status()).toBe(400);
 });
 
+test("dns: resumen en palabras, y cuántos resolvedores ya tienen el valor nuevo", async ({ page }) => {
+    const nodo = (id: string, v: string) => ({ id, name: id, ip: "1.1.1.1", status: "success", records: [{ value: v, ttl: 300 }], durationMs: 9 });
+    await page.route("**/api/tools/dns?**", (r) => {
+        const q = new URL(r.request().url()).searchParams;
+        if (q.get("modo") === "resumen") return r.fulfill({ json: { modo: "resumen", domain: q.get("domain"), resolver: "Cloudflare", noExiste: false, inversa: null, registros: { A: [{ value: "1.2.3.4", ttl: 300 }], AAAA: [], CNAME: [], MX: [{ value: "1 aspmx.l.google.com", ttl: null }], NS: [{ value: "ada.ns.cloudflare.com", ttl: null }], TXT: [], CAA: [], SOA: null } } });
+        return r.fulfill({ json: { modo: "registros", domain: q.get("domain"), reverseOf: null, type: q.get("type"), summary: { successfulResolvers: 3, consistentAnswers: false }, nodes: [nodo("a", "1.2.3.4"), nodo("b", "5.6.7.8"), nodo("c", "5.6.7.8")] } });
+    });
+    await page.goto("/herramientas/dns?dominio=ejemplo.cl");
+    await expect(page.getByText("El DNS lo administra Cloudflare")).toBeVisible();
+    await expect(page.getByText("El correo lo recibe Google Workspace.")).toBeVisible();
+    await expect(page.getByText("se guarda 5 min")).toBeVisible();
+    await page.getByRole("button", { name: "Propagación" }).click();
+    await expect(page.locator(".dn-cifra")).toHaveText("Aún no coinciden");
+    await page.getByLabel(/^Valor nuevo que esperas/).fill("5.6.7.8");
+    await expect(page.locator(".dn-cifra")).toHaveText("2 de 3");
+    await expect(page.getByLabel("Volver a revisar cada minuto hasta que llegue a todos")).toBeVisible();
+    await page.getByRole("button", { name: "Consultar", exact: true }).click();
+    await expect(page).toHaveURL(/dominio=ejemplo\.cl&ver=registros&tipo=A/);
+});
+
 test("regex: con el worker lento en llegar (red lenta) no se confunde con un retroceso catastrófico", async ({ page, context }) => {
     // Cada script tarda 1,5 s: más que el plazo de 500 ms. Va antes de abrir porque el worker se crea al cargar, con el ejemplo.
     await context.route("**/_next/static/**/*.js", async (route) => { await new Promise((r) => setTimeout(r, 1500)); await route.continue(); });

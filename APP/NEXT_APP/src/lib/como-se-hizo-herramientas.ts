@@ -235,7 +235,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Ver si un cambio de DNS ya llegó a seis resolvedores públicos, y revisar el SPF y el DMARC de un dominio cuando el correo rebota o cae en spam.",
         reviso: "La RFC 1035, base de las consultas; la RFC 7208, que limita el SPF a 10 consultas DNS; la RFC 7489, que define DMARC, y la documentación del módulo dns de Node.js, que hace las consultas.",
         funciona: "La consulta la hace nuestro servidor con el módulo dns de Node.js, preguntando por separado a Google, Cloudflare, Quad9, OpenDNS, AdGuard y CleanBrowsing. Cada respuesta se guarda 30 segundos, para no repetir seis consultas. AdGuard y CleanBrowsing filtran: un dominio que bloquean no va a coincidir.",
-        comprueba: "Las pruebas revisan que un nombre .localhost se rechace en el navegador sin consultar y que el servidor responda con error a un tipo de registro inexistente. Las consultas reales y el SPF y el DMARC todavía no tienen prueba.",
+        comprueba: "Las pruebas revisan que un nombre .localhost se rechace en el navegador sin consultar y que el servidor responda con error a un tipo de registro inexistente. Con zonas de ejemplo comprueban la cuenta de consultas del SPF y cuántos resolvedores tienen el valor nuevo. Las consultas reales no tienen prueba.",
         fuentes: [
             { nombre: "RFC 1035: Domain Names", url: "https://www.rfc-editor.org/rfc/rfc1035" },
             { nombre: "RFC 7208: Sender Policy Framework", url: "https://www.rfc-editor.org/rfc/rfc7208" },

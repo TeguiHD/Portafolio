@@ -336,8 +336,9 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "verificar registros a y mx",
             "revisar spf y dmarc",
             "dns propagation checker",
+            "quién administra un dominio",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-22",
     },
 
     nginx: {

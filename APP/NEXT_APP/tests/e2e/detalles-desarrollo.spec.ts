@@ -73,7 +73,7 @@ test.describe("Herramientas de desarrollo", () => {
     test("dns: un nombre .localhost se rechaza en el navegador, sin consultar", async ({ page }) => {
         await page.goto("/herramientas/dns");
         await page.getByLabel("Dominio o IP").fill("mi.localhost");
-        await page.getByRole("button", { name: "Verificar propagación" }).click();
+        await page.getByRole("button", { name: "Consultar", exact: true }).click();
         await expect(page.getByRole("alert").filter({ hasText: "Dominio inválido" })).toBeVisible();
     });
 
