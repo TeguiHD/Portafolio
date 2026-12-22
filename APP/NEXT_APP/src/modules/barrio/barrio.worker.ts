@@ -12,7 +12,7 @@ const TOPE_GIRO = 0.62, DURA = 0.9, REPOSO_MS = 33, ATARDECER_S = 1.1;
 
 interface Accion { f: number; hacia: 0 | 1; golpe: boolean; dura: number }
 interface Lugar {
-    nombre: NombreMaqueta; obra: Obra; salida: ImageBitmapRenderingContext; vista: Vista; ve: boolean; sucio: boolean;
+    nombre: NombreMaqueta; obra: Obra; lienzo: OffscreenCanvas; salida: ImageBitmapRenderingContext; vista: Vista; ve: boolean; sucio: boolean;
     /** Giro pedido con la mano, por el avance de la página, y el resorte que los sigue. */
     mano: number; manoAlto: number; avance: number; giro: number; vel: number; alto: number; velAlto: number; agarrada: boolean;
     acciones: Map<number, Accion>; abiertas: Set<number>; sobre: number; senalada: number; resalte: Float32Array; t: number;
@@ -75,6 +75,8 @@ function avanzar(l: Lugar, dt: number): boolean {
 function pintar(l: Lugar) {
     l.vista.giro = l.giro; l.vista.elevacion = l.alto; l.vista.noche = suave(noche); l.vista.segundos = anima ? l.t : 0;
     posar(l); motor!.pintar(l.obra, l.vista);
+    // El lienzo no toma solo el tamaño de la imagen que recibe: sin esto queda en 300 × 150 y se ve una esquina del dibujo.
+    if (l.lienzo.width !== propio.width || l.lienzo.height !== propio.height) { l.lienzo.width = propio.width; l.lienzo.height = propio.height; }
     l.salida.transferFromImageBitmap(propio.transferToImageBitmap());
     l.sucio = false;
 }
@@ -126,7 +128,7 @@ onmessage = ({ data: m }: MessageEvent<AlBarrio>) => {
             const salida = m.lienzo.getContext("bitmaprenderer"); if (!salida) throw new Error("sin bitmaprenderer");
             const poses = new Float32Array(MAX_PIEZAS * 12); for (let i = 0; i < MAX_PIEZAS; i++) poses.set(pose.nueva().m, i * 12);
             const obra = obraDe(m.nombre);
-            const l: Lugar = { nombre: m.nombre, obra, salida, ve: true, sucio: true, mano: 0, manoAlto: 0, avance: 0, giro: 0, vel: 0, alto: 0, velAlto: 0, agarrada: false,
+            const l: Lugar = { nombre: m.nombre, obra, lienzo: m.lienzo, salida, ve: true, sucio: true, mano: 0, manoAlto: 0, avance: 0, giro: 0, vel: 0, alto: 0, velAlto: 0, agarrada: false,
                 acciones: new Map(), abiertas: new Set(), sobre: 0, senalada: 0, resalte: new Float32Array(MAX_PIEZAS), t: 0,
                 vista: { ancho: m.ancho, alto: m.alto, dpr: m.dpr, giro: 0, elevacion: 0, noche, poses, extra: new Float32Array(MAX_PIEZAS * 2), segundos: 0 } };
             lugares.set(m.id, l); pintar(l);

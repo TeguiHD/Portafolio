@@ -1,4 +1,9 @@
 import type { NombreMaqueta } from "./maquetas";
 
-/** Proporción de cada lámina, medida por scripts/barrio-laminas.mjs. */
-export const TAMANO: Record<NombreMaqueta, [number, number]> = { kiosko: [1500, 960] };
+export type NombreLamina = NombreMaqueta | "esquina";
+/** Sube al regenerar las láminas (scripts/barrio-laminas.mjs): Cloudflare guarda lo estático 30 días por dirección. */
+export const VERSION = 1;
+/** Ancho y alto de cada lámina, en la proporción del lugar donde va. La maqueta viva se dibuja en el mismo recuadro. */
+export const TAMANO: Record<NombreLamina, [number, number]> = {
+    esquina: [1500, 1290], kiosko: [1500, 1200], plaza: [1500, 1200], ferreteria: [1500, 1200], mirador: [1500, 1320], puerta: [1500, 1200],
+};

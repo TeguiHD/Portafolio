@@ -5,6 +5,7 @@ import { medida } from "@/modules/esquina/equipo";
 import { escucharGestos } from "@/modules/esquina/gestos";
 import type { NombreMaqueta } from "./maquetas";
 import type { DelBarrio } from "./protocolo";
+import { Lamina } from "./Lamina";
 import { TAMANO } from "./laminas";
 import "./barrio.css";
 
@@ -19,8 +20,6 @@ interface Props {
     onPieza?: (id: string, activa: boolean) => void;
     /** El cursor pasa por una pieza, o por ninguna. */
     onSobre?: (id: string | null) => void;
-    /** Está arriba al cargar: su lámina se pide con prioridad. */
-    prioridad?: boolean;
     sizes?: string;
 }
 
@@ -29,7 +28,7 @@ interface Props {
  * acercarse a la pantalla en un equipo que puede, pasa a ser 3D: gira al arrastrarla y con el avance de la página, y sus
  * piezas responden. Es un adorno para el lector de pantalla: lo que se toca aquí existe también como enlace o botón al lado.
  */
-export function Maqueta({ nombre, className = "", senalada = null, acciona = null, onPieza, onSobre, prioridad = false, sizes = "(max-width: 820px) 100vw, 760px" }: Props) {
+export function Maqueta({ nombre, className = "", senalada = null, acciona = null, onPieza, onSobre, sizes = "(max-width: 820px) 100vw, 760px" }: Props) {
     const caja = useRef<HTMLDivElement>(null), props = useRef({ onPieza, onSobre });
     const vivo = useRef<{ senala: (p: string | null) => void; acciona: (p: string) => void } | null>(null), porSenalar = useRef(senalada);
     useEffect(() => { props.current = { onPieza, onSobre }; });
@@ -109,10 +108,7 @@ export function Maqueta({ nombre, className = "", senalada = null, acciona = nul
     const [w, h] = TAMANO[nombre];
     return (
         <div ref={caja} className={`mq ${className}`} data-maqueta={nombre} aria-hidden="true" style={{ aspectRatio: `${w} / ${h}` }}>
-            {(["dia", "noche"] as const).map((hora) => (
-                <img key={hora} className={`mq-lamina mq-${hora}`} src={`/barrio/${nombre}-${hora}-900.avif`} srcSet={`/barrio/${nombre}-${hora}-600.avif 600w, /barrio/${nombre}-${hora}-900.avif 900w, /barrio/${nombre}-${hora}-1500.avif 1500w`}
-                    sizes={sizes} width={w} height={h} alt="" loading={prioridad ? undefined : "lazy"} decoding="async" draggable={false} />
-            ))}
+            <Lamina nombre={nombre} sizes={sizes} />
         </div>
     );
 }
