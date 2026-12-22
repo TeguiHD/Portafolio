@@ -22,6 +22,8 @@ export interface RenderOptions {
     level: "L" | "M" | "Q" | "H";
     margin?: number;
     gradient?: QRGradient | null;
+    /** Una línea de texto bajo el código («Mesa 4», «Escanea para ver la carta»). Agrega una franja: la imagen deja de ser cuadrada. */
+    pie?: string;
 }
 
 type Shape = QRStyle | EyeStyle;
@@ -171,6 +173,18 @@ function gradientLine(size: number, angle: number) {
     return { x1: f(c - dx * half), y1: f(c - dy * half), x2: f(c + dx * half), y2: f(c + dy * half) };
 }
 
+/** Cuántos módulos de lado tiene el código (sin el margen): mientras más, más grande hay que imprimirlo. */
+export const modulosDe = (text: string, level: RenderOptions["level"]): number => QRCode.create(text, { errorCorrectionLevel: level }).modules.size;
+
+/** La franja del texto de abajo. El alto de letra se calcula por largo (no se mide) para que el PNG y el SVG salgan iguales. */
+function franjaPie(size: number, pie: string | undefined) {
+    const texto = pie?.trim() ?? "";
+    if (!texto) return { texto, alto: 0, letra: 0, base: 0 };
+    const letra = Math.min(size * 0.07, (size * 0.86) / (texto.length * 0.58));
+    return { texto, alto: Math.round(size * 0.11), letra, base: size + letra * 0.32 };
+}
+const LETRA_PIE = "Inter, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif";
+
 const LOGO_RATIO = 0.2; // Corrección H admite ~30% de cobertura.
 
 function logoBox(size: number) {
@@ -190,12 +204,19 @@ export const renderQRToCanvas = async (canvas: HTMLCanvasElement, options: Rende
     // La resolución de exportación es explícita e independiente de la pantalla.
     const pixelRatio = 1;
     canvas.width = size * pixelRatio;
-    canvas.height = size * pixelRatio;
+    const franja = franjaPie(size, options.pie);
+    canvas.height = (size + franja.alto) * pixelRatio;
     ctx.scale(pixelRatio, pixelRatio);
     ctx.imageSmoothingEnabled = true;
 
     ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, size, size + franja.alto);
+    if (franja.texto) {
+        ctx.fillStyle = fg;
+        ctx.textAlign = "center";
+        ctx.font = `600 ${f(franja.letra)}px ${LETRA_PIE}`;
+        ctx.fillText(franja.texto, size / 2, franja.base);
+    }
 
     if (gradient) {
         const { x1, y1, x2, y2 } = gradientLine(size, gradient.angle);
@@ -253,6 +274,7 @@ const esc = (v: string) => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").repl
 export const renderQRToSVG = async (options: RenderOptions): Promise<string> => {
     const { size, bg, fg, eyeColor = fg, logo, gradient } = options;
     const layout = buildLayout(options);
+    const franja = franjaPie(size, options.pie), alto = size + franja.alto;
 
     let defs = "";
     let bodyFill = esc(fg);
@@ -275,12 +297,13 @@ export const renderQRToSVG = async (options: RenderOptions): Promise<string> => 
 
     return (
         `<?xml version="1.0" encoding="UTF-8"?>` +
-        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" shape-rendering="geometricPrecision">` +
+        `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${size} ${alto}" width="${size}" height="${alto}" shape-rendering="geometricPrecision">` +
         (defs ? `<defs>${defs}</defs>` : "") +
-        `<rect width="${size}" height="${size}" fill="${esc(bg)}"/>` +
+        `<rect width="${size}" height="${alto}" fill="${esc(bg)}"/>` +
         `<path d="${layout.bodyPath}" fill="${bodyFill}"/>` +
         `<path d="${layout.eyePath}" fill="${esc(eyeColor)}" fill-rule="evenodd"/>` +
         logoMarkup +
+        (franja.texto ? `<text x="${f(size / 2)}" y="${f(franja.base)}" text-anchor="middle" font-family="${LETRA_PIE}" font-weight="600" font-size="${f(franja.letra)}" fill="${esc(fg)}">${esc(franja.texto)}</text>` : "") +
         `</svg>`
     );
 };

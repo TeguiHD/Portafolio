@@ -155,7 +155,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         slug: "qr",
         name: "Generador de QR",
         ancho: "ancha",
-        description: "Crea un código QR para un enlace, texto, Wi-Fi, contacto o WhatsApp y descárgalo en PNG o SVG.",
+        description: "Crea un código QR, o cien de una lista, con tu diseño y en PNG o SVG. También lee uno antes de abrirlo.",
         donde: "Funciona en tu navegador. Solo la vista 3D de realidad aumentada pasa la dirección del modelo al visor del sitio, que lo carga desde ahí.",
         icon: "qr",
         category: "utility",

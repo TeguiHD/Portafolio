@@ -254,7 +254,7 @@ export default function ArteAscii() {
         <div className="tool-page">
             <main className="tool-main pt-24 pb-12 sm:pt-28 sm:pb-16">
                 <ToolPageHeader slug={SLUG} conDonde={false} />
-                <MesaDos etiqueta="Arte ASCII" entrada={entrada} resultado={resultado} />
+                <MesaDos etiqueta="Arte ASCII" entrada={entrada} resultado={resultado} resultadoPrimero />
             </main>
         </div>
     );

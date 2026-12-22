@@ -31,7 +31,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         slug: "qr",
         title: "Generador de Códigos QR Gratis Online | Sin Registro",
         description:
-            "Crea códigos QR personalizados para URL, texto, WiFi o contacto. Descarga en PNG o SVG en alta resolución, sin marcas de agua, sin registro y totalmente gratis.",
+            "Crea códigos QR para enlaces, Wi-Fi, WhatsApp o contacto, uno o cientos de una lista. Descarga en PNG o SVG, sin marca de agua, y lee un QR antes de abrirlo.",
         h1: "Generador de códigos QR",
         primaryKeyword: "generador de códigos qr",
         secondaryKeywords: [
@@ -40,8 +40,10 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "código qr para wifi",
             "descargar qr en svg",
             "qr con realidad aumentada",
+            "generar varios códigos qr a la vez",
+            "leer código qr desde una imagen",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-22",
     },
 
     claves: {

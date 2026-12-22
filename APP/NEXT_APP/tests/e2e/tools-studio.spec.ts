@@ -57,7 +57,7 @@ test("contenido demasiado largo bloquea exportación y se recupera al corregirlo
 test("AR accesible por enlace directo, valida modelos y exporta un destino utilizable", async ({ page }) => {
     await page.goto("/herramientas/qr?tipo=ar");
     await expect(page.getByRole("button", { name: "Realidad aumentada", exact: true })).toHaveAttribute("aria-pressed", "true");
-    await page.getByLabel("Modelo 3D · GLB / glTF", { exact: true }).fill("http://example.com/objeto.glb");
+    await page.getByLabel("Modelo 3D (GLB o glTF)", { exact: true }).fill("http://example.com/objeto.glb");
     await expect(page.getByRole("button", { name: "Descargar PNG", exact: true })).toBeDisabled();
     await page.getByRole("button", { name: "Usar modelo de ejemplo", exact: true }).click();
     await page.getByText("Opciones de exportación", { exact: true }).click();

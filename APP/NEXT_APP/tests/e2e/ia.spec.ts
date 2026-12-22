@@ -75,7 +75,7 @@ test.describe("/ia", () => {
 });
 
 test.describe("permisos y cabeceras", () => {
-    test("solo /ia/voz y /ia/tararea pueden pedir el micrófono, y solo /ia/lapiz la cámara", async ({ request }) => {
+    test("solo /ia/voz y /ia/tararea pueden pedir el micrófono, y solo /ia/lapiz y el arte ASCII la cámara", async ({ request }) => {
         const politica = async (ruta: string) => (await request.get(ruta)).headers()["permissions-policy"] ?? "";
         const voz = await politica("/ia/voz");
         const lapiz = await politica("/ia/lapiz");

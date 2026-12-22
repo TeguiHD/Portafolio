@@ -103,6 +103,8 @@
 .md .cl-indicadores dd { font-size: 16px; font-weight: 600; }
 .md .cl-indicadores dd small { display: inline; }
 .md-seccion { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--linea); }
+/* La última fila no dibuja su línea si después viene la del bloque siguiente: quedaban dos juntas. */
+.md-seccion > .cl-filas > .cl-fila:last-child { border-bottom: 0; }
 .md-seccion h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--txt); }
 
 /* Interruptor: la casilla nativa dibujada como pista con su perilla. Toda la fila (44 px) se puede tocar. */
@@ -407,7 +409,8 @@ ol.md-avisos { list-style: decimal; }
 .as-marco { display: grid; place-items: center; min-height: 180px; overflow: hidden; border: 1px solid var(--linea-2); border-radius: 10px; background: #0f1724; color: var(--tinta); }
 .as-marco[data-fondo="claro"] { background: #fff; }
 .as-marco[data-fondo="transparente"] { background: repeating-conic-gradient(#1b2434 0 25%, #131b29 0 50%) 0 0 / 20px 20px; }
-.as-marco pre { width: max-content; margin: 0; font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; font-size: 5px; line-height: 1; letter-spacing: 0; }
+/* transition: none: con movimiento reducido la regla general (.01ms a todo) animaba el tamaño de letra y la medida salía con el valor anterior. */
+.as-marco pre { transition: none; width: max-content; margin: 0; font-family: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace; font-size: 5px; line-height: 1; letter-spacing: 0; }
 .as-marco canvas { display: block; max-width: 100%; max-height: 100%; }
 .as-marco:not(:fullscreen) canvas { width: 100%; height: auto; }
 .as-marco:fullscreen { border: 0; border-radius: 0; }
@@ -416,3 +419,64 @@ ol.md-avisos { list-style: decimal; }
 .as-estilos { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .as-barra { width: 100%; min-height: 32px; accent-color: var(--acento); }
 .as-ajustes { display: grid; gap: 14px; padding-bottom: 14px; }
+
+/* QR: en pantallas angostas la vista previa queda fija arriba, chica, mientras se cambia el diseño más abajo. */
+.qr-vista { display: flex; flex-direction: column; gap: 12px; }
+.qr-mas { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.qr-mas > .cl-estado:empty { min-height: 0; margin-top: -16px; }
+.qr-situacion:not([data-aspecto="pc"] *) { margin-top: -20px; }
+.qr-imagen { width: min(100%, 300px, calc(42svh / var(--z, 1))); margin-inline: auto; overflow: hidden; border-radius: 12px; background: #fff; }
+.qr-imagen canvas:not([hidden]) { display: block; width: 100%; height: auto; }
+.qr-imagen canvas[data-espera] { opacity: .35; }
+.qr-imagen[data-vacia] { display: grid; place-items: center; aspect-ratio: 1; color: #cbd5e1; }
+.qr-imagen > svg { width: 48px; height: 48px; }
+.qr-bajar { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
+.qr-clase { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.01em; color: var(--txt); }
+.qr-tipos { display: flex; flex-wrap: wrap; gap: 8px; }
+.qr-tipos button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px; border: 1px solid var(--linea-2); border-radius: 10px; background: transparent;
+  color: var(--mut); font: inherit; font-size: 15px; cursor: pointer; }
+.qr-tipos button:hover { color: var(--txt); }
+.qr-tipos svg { flex: none; width: 17px; height: 17px; }
+:is(.qr-tipos, .qr-formas, .qr-plantillas) button[aria-pressed="true"], .md-accion[aria-pressed="true"] { border-color: color-mix(in srgb, var(--acento) 55%, transparent); background: color-mix(in srgb, var(--acento) 12%, transparent); color: var(--txt); }
+:is(.qr-tipos, .qr-formas, .qr-plantillas) button:focus-visible, .qr-archivo:focus-within { outline: 2px solid var(--acento); outline-offset: 2px; }
+.qr-archivo { cursor: pointer; }
+.qr-archivo[data-ocupado] { opacity: .5; }
+.qr-plantillas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.qr-plantillas button { display: grid; gap: 8px; min-width: 0; padding: 8px 4px; border: 1px solid var(--linea-2); border-radius: 12px; background: transparent; color: var(--mut); font: inherit; font-size: 14px; cursor: pointer; }
+.qr-plantillas span { display: grid; place-items: center; height: 52px; margin-inline: 4px; border-radius: 8px; }
+.qr-plantillas svg { width: 32px; height: 32px; }
+.qr-colores { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.qr-color { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 10px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo-2); }
+.qr-color:focus-within { outline: 2px solid var(--acento); outline-offset: 1px; }
+.qr-color input { min-width: 0; border: 0; outline: 0; background: transparent; color: var(--txt); font: 15px var(--mono, ui-monospace, monospace); }
+.qr-color input[type="color"] { flex: none; width: 32px; height: 32px; padding: 0; cursor: pointer; }
+.qr-color input:not([type="color"]) { flex: 1 1 0; width: 0; }
+.qr-formas { min-width: 0; margin: 0; padding: 0; border: 0; }
+.qr-formas legend { padding: 0; margin-bottom: 8px; }
+.qr-formas > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+.qr-formas button { display: grid; justify-items: center; align-content: center; gap: 6px; min-width: 0; min-height: 68px; padding: 8px 2px; border: 1px solid var(--linea-2); border-radius: 10px; background: transparent;
+  color: var(--mut); font: inherit; font-size: 13.5px; cursor: pointer; }
+.qr-fechas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 18px; }
+.qr-marco-3d { width: 100%; height: 430px; border: 1px solid var(--linea); border-radius: 12px; }
+.qr-mesa :is(input, textarea, select, button, summary) { scroll-margin-top: 100px; }
+/* Bajo la mesa y no en el lado del resultado: ese lado queda fijo al bajar y tiene que caber entero en la ventana. */
+.qr-imprimir { display: grid; gap: 14px; padding: 24px 0; border-bottom: 1px solid var(--linea-2); }
+.qr-imprimir h2 { margin: 0; font-size: 17px; font-weight: 600; color: var(--txt); }
+.qr-imprimir dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px 32px; margin: 0; }
+.qr-imprimir dt { font-size: 15px; color: var(--mut); }
+.qr-imprimir dd { margin: 2px 0 0; font-size: 28px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--txt); }
+@media (max-width: 899px) {
+  .qr-mesa:not([data-aspecto="pc"] *) .md { display: flex; flex-direction: column; border-top: 0; }
+  .qr-mesa:not([data-aspecto="pc"] *) .md-resultado { display: contents; }
+  .qr-mesa:not([data-aspecto="pc"] *) .md-entrada { border: 0; }
+  .qr-mesa:not([data-aspecto="pc"] *) .qr-mas { padding: 20px 0 24px; border-top: 1px solid var(--linea); }
+  .qr-mesa:not([data-aspecto="pc"] *) .qr-vista { order: -1; position: sticky; top: 64px; z-index: 20; display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; gap: 4px 14px; margin-inline: -8px; padding: 10px 8px;
+    border-block: 1px solid var(--linea-2); background: var(--fondo); }
+  .qr-mesa:not([data-aspecto="pc"] *) .qr-vista .md-cabecera { min-height: 0; }
+  .qr-mesa:not([data-aspecto="pc"] *) .qr-vista h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .qr-mesa:not([data-aspecto="pc"] *) .qr-vista > :not(.qr-imagen) { grid-column: 2; min-width: 0; }
+  .qr-mesa:not([data-aspecto="pc"] *) p.qr-situacion { margin-top: 0; }
+  .qr-mesa:not([data-aspecto="pc"] *) .qr-imagen { grid-column: 1; grid-row: 1 / 4; width: 96px; border-radius: 8px; }
+  .qr-mesa:not([data-aspecto="pc"] *) .qr-bajar .md-accion { min-width: 0; padding: 0 8px; }
+  .qr-mesa:not([data-aspecto="pc"] *) :is(input, textarea, select, button, summary) { scroll-margin-top: 230px; scroll-margin-bottom: 24px; }
+}
