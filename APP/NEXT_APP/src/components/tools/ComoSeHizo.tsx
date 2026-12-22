@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ANCLA_ESTUDIO, RUTA_COMO_SE_HIZO, estudioDe, type EstudioHerramienta } from "@/lib/como-se-hizo";
+import { sinCortes } from "@/lib/sin-cortes";
 
 const FILAS: [keyof Omit<EstudioHerramienta, "fuentes">, string][] = [
     ["para", "Para qué"],
@@ -21,7 +22,7 @@ export function ComoSeHizo({ slug }: { slug: string }) {
             <h2 id="tool-estudio-t">Cómo se hizo</h2>
             <dl>
                 {FILAS.map(([campo, nombre]) => (
-                    <div key={campo}><dt>{nombre}</dt><dd>{e[campo]}</dd></div>
+                    <div key={campo}><dt>{nombre}</dt><dd>{sinCortes(e[campo])}</dd></div>
                 ))}
                 {e.fuentes.length ? (
                     <div>
