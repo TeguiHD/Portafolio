@@ -8,7 +8,8 @@ const guardado = (page: Page) => page.evaluate(() => { for (const k of Object.ke
 test("con el teclado se apunta y se suelta; sola no pasa nada", async ({ page }) => {
     await abrir(page);
     await expect(cajon(page)).toBeFocused();
-    const antes = await page.evaluate(() => scrollY);
+    // Al empezar, la página se acomoda sola: se espera a que termine.
+    let antes = -1; await expect.poll(async () => { const y = await page.evaluate(() => scrollY), quieto = y === antes; antes = y; return quieto; }, { intervals: [250] }).toBe(true);
     await page.keyboard.press("ArrowLeft");
     await page.keyboard.press("Space");
     await expect.poll(async () => (await guardado(page))?.partida?.tiradas ?? 0).toBeGreaterThan(0);
