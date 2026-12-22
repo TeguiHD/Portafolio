@@ -94,7 +94,7 @@ export function PWARegister() {
         // v4: la v3 quedó cacheada 30 días en el borde con la versión rota que no
         // llegaba a instalarse (ver `public/sw.js`). Cambiar la consulta estrena clave de
         // caché y los navegadores piden el fichero nuevo sin esperar a que caduque.
-        const swVersion = "v9"; // v9: sin modelos de IA ni sus Workers. v7: íconos ?v=5. v6: cachés con poda (v5: sin RSC, panel, portal ni APIs privadas)
+        const swVersion = "v10"; // v10: páginas sin conexión y avisos ajustables. v9: sin modelos de IA ni sus Workers. v7: íconos ?v=5. v6: cachés con poda (v5: sin RSC, panel, portal ni APIs privadas)
         const idleWindow = window as IdleWindow;
 
         const registerServiceWorker = () => {
@@ -103,20 +103,6 @@ export function PWARegister() {
                 .then((registration) => {
                     // Con los service workers bloqueados (algunos navegadores automatizados), register resuelve sin registro.
                     if (!registration) return;
-                    console.log("SW registered:", registration.scope);
-
-                    // Check for updates
-                    registration.addEventListener("updatefound", () => {
-                        const newWorker = registration.installing;
-                        if (newWorker) {
-                            newWorker.addEventListener("statechange", () => {
-                                if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
-                                    // New content available
-                                    console.log("New content available, refresh to update");
-                                }
-                            });
-                        }
-                    });
                 })
                 .catch((error) => {
                     console.error("SW registration failed:", error);

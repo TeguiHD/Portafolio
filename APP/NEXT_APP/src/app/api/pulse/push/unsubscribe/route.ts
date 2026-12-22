@@ -1,21 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { removePulseSubscription } from "@/modules/pulse/lib/push-service";
+import { quitarSuscripcion } from "@/modules/pulse/lib/push-service";
+import { fallo, leerPedido } from "../comun";
 
 export const runtime = "nodejs";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const endpoint = typeof body?.endpoint === "string" ? body.endpoint : "";
-
-    if (!endpoint) {
-      return NextResponse.json({ error: "Endpoint inválido." }, { status: 400 });
-    }
-
-    await removePulseSubscription(endpoint);
+    const d = await leerPedido(request);
+    if (d instanceof NextResponse) return d;
+    if (typeof d.endpoint !== "string" || !d.endpoint || d.endpoint.length > 600) return NextResponse.json({ error: "Dirección inválida." }, { status: 400 });
+    await quitarSuscripcion(d.endpoint);
     return NextResponse.json({ success: true });
-  } catch (error) {
-    console.error("[Pulse Push Unsubscribe] Error:", error);
-    return NextResponse.json({ error: "No fue posible eliminar la suscripción." }, { status: 500 });
-  }
+  } catch (e) { return fallo("desactivar", e); }
 }

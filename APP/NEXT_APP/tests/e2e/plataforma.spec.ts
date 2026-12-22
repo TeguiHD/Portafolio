@@ -25,12 +25,12 @@ test.describe("Plataforma", () => {
         const r = await request.get("/sw.js");
         expect(r.status()).toBe(200);
         const js = await r.text();
-        expect(js).toContain("portfolio-static-v9");
+        expect(js).toContain("portfolio-static-v10");
         expect(js).toContain("podar(STATIC_CACHE, MAX_STATIC)");
     });
 
     test("service worker: se registra la versión actual, sin caché larga, y al activarse solo borra cachés suyas", async ({ page, request }) => {
-        expect((await request.get("/sw.js?v9")).headers()["cache-control"]).toContain("max-age=0");
+        expect((await request.get("/sw.js?v10")).headers()["cache-control"]).toContain("max-age=0");
         // Antes de que se registre: una caché vieja del sitio y una ajena (la que usa transformers.js para los modelos).
         await page.addInitScript(() => {
             if (sessionStorage.getItem("cachés")) return;
@@ -40,7 +40,7 @@ test.describe("Plataforma", () => {
         });
         await page.goto("/");
         const url = await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.scriptURL ?? "");
-        expect(new URL(url).search).toBe("?v9");
+        expect(new URL(url).search).toBe("?v10");
         await page.waitForTimeout(1000);
         const nombres = await page.evaluate(() => caches.keys());
         expect(nombres).toContain("transformers-cache");

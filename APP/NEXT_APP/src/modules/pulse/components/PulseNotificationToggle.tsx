@@ -1,365 +1,164 @@
 "use client";
 
 /**
- * Avisos del blog, en una campana.
- *
- * Antes era una tarjeta con título, explicación, insignia de estado y dos botones. Para
- * lo que hace —encender o apagar las notificaciones del navegador— sobraba todo menos el
- * gesto, así que ahora es un icono al lado del tiempo: apagada, activa o bloqueada.
- *
- * Encender o apagar avisos no es un clic cualquiera: el navegador va a pedir permiso, o
- * se va a dejar de recibir algo que se pidió. Así que el icono abre primero un diálogo
- * que dice qué va a pasar y espera confirmación.
+ * Avisos del blog, en una campana al lado del tiempo: apagada, activa o bloqueada. Abre un diálogo donde cada quien elige
+ * los temas y cada cuánto, prueba cómo llega uno, o los apaga. Nada se activa sin pasar por ahí.
  */
-
 import { useCallback, useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { Bell, BellOff, LoaderCircle, X } from "lucide-react";
+import { AvisoError, hayAvisos, pedirAviso, soltarBlog, suscribir, suscripcionActual } from "@/lib/push-navegador";
+import { HORA_RESUMEN, MAX_POR_DIA, NOCHE, POR_DEFECTO, TEMAS_AVISO, ZONA, type PreferenciasAviso, type TemaAviso } from "@/modules/pulse/lib/avisos";
 
-function base64UrlToUint8Array(base64String: string) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = window.atob(base64);
-
-  return Uint8Array.from([...rawData].map((char) => char.charCodeAt(0)));
-}
-
-/** Error con un texto pensado para quien usa la página (los del navegador llegan en inglés y en jerga). */
-class AvisoError extends Error {}
-
-/**
- * El service worker listo, con plazo. `serviceWorker.ready` no termina nunca si el registro falló (ventana privada de
- * Firefox, almacenamiento bloqueado): la campana se quedaba girando para siempre.
- */
-function trabajadorListo(): Promise<ServiceWorkerRegistration> {
-  return Promise.race([
-    navigator.serviceWorker.ready,
-    new Promise<never>((_, rechazar) =>
-      window.setTimeout(() => rechazar(new AvisoError("El navegador no dejó preparar los avisos. Recarga la página e inténtalo de nuevo.")), 10_000)),
-  ]);
-}
+type Tarea = "guardar" | "probar" | "apagar";
+const zonaDeAqui = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ZONA; } catch { return ZONA; } };
 
 export function PulseNotificationToggle() {
-  const [supported, setSupported] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [subscribed, setSubscribed] = useState(false);
-  const [permission, setPermission] = useState<NotificationPermission>("default");
-  const [message, setMessage] = useState<string | null>(null);
-  const [preguntando, setPreguntando] = useState(false);
-  const disparador = useRef<HTMLButtonElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
+  const [puede, setPuede] = useState(false);
+  const [permiso, setPermiso] = useState<NotificationPermission>("default");
+  const [activo, setActivo] = useState(false);
+  const [prefs, setPrefs] = useState<PreferenciasAviso>(POR_DEFECTO);
+  const [tarea, setTarea] = useState<Tarea | null>(null);
+  const [nota, setNota] = useState<{ texto: string; mal?: boolean } | null>(null);
+  const dialogo = useRef<HTMLDialogElement>(null);
+
+  const abrir = useCallback(() => { setNota(null); if (!dialogo.current?.open) dialogo.current?.showModal(); }, []);
 
   useEffect(() => {
-    const isSupported =
-      typeof window !== "undefined" &&
-      "Notification" in window &&
-      "serviceWorker" in navigator &&
-      "PushManager" in window;
-
-    setSupported(isSupported);
-    setPermission(isSupported ? Notification.permission : "denied");
-
-    if (!isSupported) {
-      return;
-    }
-
+    if (!hayAvisos()) return;
+    setPuede(true);
+    setPermiso(Notification.permission);
+    let vivo = true, soltar: (() => void) | undefined;
     /**
-     * El permiso puede cambiar desde el propio navegador —el candado de la barra de
-     * direcciones— y eso no dispara ningún evento en la página. `permissions.query` sí
-     * avisa, así que la campana se entera de que la han desbloqueado sin recargar.
+     * El permiso puede cambiar desde el propio navegador —el candado de la barra de direcciones— y eso no dispara ningún
+     * evento en la página. `permissions.query` sí avisa, así que la campana se entera sin recargar.
      */
-    let soltarVigilante: (() => void) | null = null;
-    let montado = true;
-    if (navigator.permissions?.query) {
-      navigator.permissions
-        .query({ name: "notifications" as PermissionName })
-        .then((estado) => {
-          if (!montado) return;
-          const sincronizar = () => setPermission(Notification.permission);
-          estado.addEventListener("change", sincronizar);
-          soltarVigilante = () => estado.removeEventListener("change", sincronizar);
-          sincronizar();
-        })
-        .catch(() => undefined);
-    }
-
-    navigator.serviceWorker.ready
-      .then(async (registration) => {
-        const subscription = await registration.pushManager.getSubscription();
-        setSubscribed(Boolean(subscription));
-      })
-      .catch(() => undefined);
-
-    return () => {
-      montado = false;
-      soltarVigilante?.();
-    };
+    navigator.permissions?.query({ name: "notifications" as PermissionName }).then((estado) => {
+      if (!vivo) return;
+      const mirar = () => setPermiso(Notification.permission);
+      estado.addEventListener("change", mirar);
+      soltar = () => estado.removeEventListener("change", mirar);
+    }).catch(() => undefined);
+    // Las preferencias viven en el servidor: también dicen si estos avisos están activos (el panel comparte la suscripción).
+    suscripcionActual().then(async (s) => {
+      if (!s) return;
+      const d = await pedirAviso<{ prefs: PreferenciasAviso | null }>("estado", { endpoint: s.endpoint });
+      if (vivo && d.prefs) { setPrefs(d.prefs); setActivo(true); }
+    }).catch(() => undefined);
+    return () => { vivo = false; soltar?.(); };
   }, []);
 
-  const subscribe = async () => {
-    if (!supported) {
-      setMessage("Este navegador no recibe avisos.");
-      return;
-    }
-
-    setLoading(true);
-    setMessage(null);
-
-    try {
-      const requestedPermission =
-        Notification.permission === "granted" ? "granted" : await Notification.requestPermission();
-
-      setPermission(requestedPermission);
-
-      if (requestedPermission !== "granted") {
-        setMessage("Sin permiso del navegador no se pueden enviar avisos.");
-        return;
-      }
-
-      const keyResponse = await fetch("/api/pulse/push/public-key");
-      if (!keyResponse.ok) {
-        throw new AvisoError("Los avisos no están disponibles ahora mismo.");
-      }
-
-      const { publicKey } = (await keyResponse.json()) as { publicKey: string };
-      const registration = await trabajadorListo();
-      const existing = await registration.pushManager.getSubscription();
-      const subscription =
-        existing ??
-        (await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: base64UrlToUint8Array(publicKey),
-        }));
-
-      // Si el servidor no la guarda, el navegador quedaba suscrito y la campana decía «activado» sin que llegara nada.
-      const guardada = await fetch("/api/pulse/push/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subscription: subscription.toJSON() }),
-      }).then((r) => r.ok, () => false);
-      if (!guardada) {
-        await subscription.unsubscribe().catch(() => undefined);
-        throw new AvisoError("No se pudo guardar la suscripción. Inténtalo de nuevo en un rato.");
-      }
-
-      setSubscribed(true);
-      setMessage("Avisos activados. Te avisaré cuando llegue una señal nueva.");
-    } catch (error) {
-      setMessage(error instanceof AvisoError ? error.message : "No se pudieron activar los avisos. Inténtalo de nuevo en un rato.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const unsubscribe = async () => {
-    if (!supported) return;
-
-    setLoading(true);
-    setMessage(null);
-
-    try {
-      const registration = await trabajadorListo();
-      const subscription = await registration.pushManager.getSubscription();
-
-      if (subscription) {
-        // Primero en el navegador: quitar los avisos no puede depender de que el servidor responda. Si no se entera,
-        // el servicio de avisos le contesta «ya no existe» en el próximo envío y la suscripción se borra sola.
-        const endpoint = subscription.endpoint;
-        await subscription.unsubscribe();
-        void fetch("/api/pulse/push/unsubscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ endpoint }),
-        }).catch(() => undefined);
-      }
-
-      setSubscribed(false);
-      setMessage("Avisos desactivados.");
-    } catch (error) {
-      setMessage(error instanceof AvisoError ? error.message : "No se pudieron desactivar los avisos. Inténtalo de nuevo.");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-
-  const cerrarPregunta = useCallback(() => {
-    setPreguntando(false);
-    disparador.current?.focus();
-  }, []);
-
-  /** Relee el permiso ahora mismo: el respaldo de quien acaba de cambiarlo a mano. */
-  const volverAComprobar = () => {
-    const ahora = Notification.permission;
-    setPermission(ahora);
-    if (ahora === "denied") {
-      setMessage("Sigue bloqueado en el navegador.");
-      return;
-    }
-    setMessage(null);
-  };
-
-  const confirmar = async () => {
-    const apagar = subscribed;
-    await (apagar ? unsubscribe() : subscribe());
-    setPreguntando(false);
-    disparador.current?.focus();
-  };
-
-  // La nota bajo la campana se va sola: antes quedaba encima del contenido hasta volver a pulsar la campana.
+  // «Ajustar avisos», desde una notificación, llega con ?avisos=1: se abre el diálogo y la dirección queda limpia.
   useEffect(() => {
-    if (!message || preguntando) return;
-    const reloj = window.setTimeout(() => setMessage(null), 6000);
-    return () => window.clearTimeout(reloj);
-  }, [message, preguntando]);
+    if (!puede) return;
+    const url = new URL(location.href);
+    if (!url.searchParams.has("avisos")) return;
+    url.searchParams.delete("avisos");
+    history.replaceState(history.state, "", url);
+    abrir();
+  }, [puede, abrir]);
 
-  // Escape cierra, el foco entra al panel y el fondo no se desplaza mientras está abierto.
+  // Cerrar tocando fuera: nativo con closedby="any"; donde no existe, se mira el punto.
   useEffect(() => {
-    if (!preguntando) return;
-    panel.current?.focus();
-    const tecla = (e: KeyboardEvent) => {
-      if (e.key === "Escape") cerrarPregunta();
+    const d = dialogo.current;
+    if (!puede || !d || "closedBy" in HTMLDialogElement.prototype) return;
+    const fuera = (e: MouseEvent) => {
+      if (e.target !== d) return;
+      const r = d.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
     };
-    document.addEventListener("keydown", tecla);
-    const antes = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", tecla);
-      document.body.style.overflow = antes;
-    };
-  }, [preguntando, cerrarPregunta]);
+    d.addEventListener("click", fuera);
+    return () => d.removeEventListener("click", fuera);
+  }, [puede]);
 
-  if (!supported) {
-    return null;
-  }
+  const hacer = async (que: Tarea, trabajo: () => Promise<string>) => {
+    setTarea(que); setNota(null);
+    try { setNota({ texto: await trabajo() }); }
+    catch (e) { setNota({ texto: e instanceof AvisoError ? e.message : "No se pudo completar. Inténtalo de nuevo en un rato.", mal: true }); }
+    finally { setPermiso(Notification.permission); setTarea(null); }
+  };
+  const guardar = () => hacer("guardar", async () => {
+    if (!prefs.temas.length) throw new AvisoError("Elige al menos un tema.");
+    const yaEstaba = await suscripcionActual(), s = await suscribir();
+    try {
+      const d = await pedirAviso<{ prefs: PreferenciasAviso }>("subscribe", { subscription: s.toJSON(), prefs: { ...prefs, zona: zonaDeAqui() } });
+      setPrefs(d.prefs);
+    } catch (e) {
+      // Si el servidor no la guarda, el navegador no puede quedar suscrito: la campana diría «activa» y no llegaría nada.
+      if (!yaEstaba) await s.unsubscribe().catch(() => undefined);
+      throw e;
+    }
+    setActivo(true);
+    return activo ? "Cambios guardados." : "Listo, avisos activos. Prueba uno para ver cómo llega.";
+  });
+  const probar = () => hacer("probar", async () => {
+    const s = await suscripcionActual();
+    if (!s) { setActivo(false); throw new AvisoError("Este navegador ya no tiene los avisos activos. Actívalos de nuevo."); }
+    await pedirAviso("probar", { endpoint: s.endpoint });
+    return "Enviado. Debería aparecer en unos segundos.";
+  });
+  const apagar = () => hacer("apagar", async () => {
+    const s = await suscripcionActual();
+    if (s) {
+      // Primero en el navegador: quitar los avisos no puede depender de que el servidor responda. Si no se entera, el
+      // servicio de avisos le contesta «ya no existe» en el próximo envío y la suscripción se borra sola.
+      await soltarBlog(s);
+      await pedirAviso("unsubscribe", { endpoint: s.endpoint }).catch(() => undefined);
+    }
+    setActivo(false);
+    return "Avisos apagados en este navegador.";
+  });
 
-  const bloqueado = permission === "denied";
-  const rotulo = bloqueado
-    ? "Avisos bloqueados en el navegador"
-    : subscribed
-      ? "Avisos activos · pulsa para desactivarlos"
-      : "Avisarme de novedades";
+  if (!puede) return null;
+  const bloqueado = permiso === "denied", ocupado = tarea !== null;
+  const rotulo = bloqueado ? "Avisos bloqueados en el navegador" : activo ? "Avisos activos: ajustar o apagar" : "Avisarme de novedades";
+  const alternar = (t: TemaAviso) => setPrefs((p) => ({ ...p, temas: p.temas.includes(t) ? p.temas.filter((x) => x !== t) : [...p.temas, t] }));
+  const gira = <LoaderCircle aria-hidden="true" width={15} height={15} className="pulso-campana-gira" />;
 
   return (
     <div className="pulso-campana-caja">
-      <button
-        ref={disparador}
-        type="button"
-        className="pulso-campana"
-        data-estado={loading ? "cargando" : bloqueado ? "bloqueada" : subscribed ? "activa" : "apagada"}
-        aria-pressed={subscribed}
-        aria-label={rotulo}
-        aria-haspopup="dialog"
-        title={rotulo}
-        disabled={loading}
-        onClick={() => {
-          setMessage(null);
-          setPreguntando(true);
-        }}
-      >
-        {loading ? (
-          <LoaderCircle aria-hidden="true" width={17} height={17} className="pulso-campana-gira" />
-        ) : bloqueado ? (
-          <BellOff aria-hidden="true" width={17} height={17} />
-        ) : (
-          <Bell aria-hidden="true" width={17} height={17} />
-        )}
+      <button type="button" className="pulso-campana" data-estado={bloqueado ? "bloqueada" : activo ? "activa" : "apagada"} aria-label={rotulo} aria-haspopup="dialog" title={rotulo} onClick={abrir}>
+        {bloqueado ? <BellOff aria-hidden="true" width={17} height={17} /> : <Bell aria-hidden="true" width={17} height={17} />}
       </button>
-      {message && !preguntando ? (
-        <p className="pulso-campana-nota" role="status">
-          {message}
-        </p>
-      ) : null}
 
-      {preguntando && typeof document !== "undefined"
-        ? createPortal(
-            <div className="pulso-dialogo-fondo" onClick={(e) => e.target === e.currentTarget && cerrarPregunta()}>
-              <div
-                ref={panel}
-                className="pulso-dialogo"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="pulso-avisos-titulo"
-                tabIndex={-1}
-              >
-                <div className="pulso-dialogo-cab">
-                  <span
-                    className="pulso-dialogo-ico"
-                    data-apagar={bloqueado || subscribed ? "true" : "false"}
-                    aria-hidden="true"
-                  >
-                    {bloqueado || subscribed ? <BellOff width={19} height={19} /> : <Bell width={19} height={19} />}
-                  </span>
-                  <h3 id="pulso-avisos-titulo">
-                    {bloqueado
-                      ? "Los avisos están bloqueados"
-                      : subscribed
-                        ? "¿Desactivar los avisos?"
-                        : "¿Activar los avisos?"}
-                  </h3>
-                  <button type="button" className="pulso-cerrar" onClick={cerrarPregunta} aria-label="Cerrar">
-                    <X aria-hidden="true" width={16} height={16} />
-                  </button>
-                </div>
+      <dialog ref={dialogo} className="avi" aria-labelledby="avi-titulo" {...{ closedby: "any" }}>
+        <header>
+          <h2 id="avi-titulo">{bloqueado ? "Los avisos están bloqueados" : activo ? "Tus avisos" : "¿De qué te aviso?"}</h2>
+          <button type="button" className="bp-ficha-cerrar" aria-label="Cerrar" onClick={() => dialogo.current?.close()}><X aria-hidden="true" width={17} height={17} /></button>
+        </header>
 
-                {bloqueado ? (
-                  <>
-                    <p className="pulso-dialogo-texto">
-                      Este navegador tiene las notificaciones bloqueadas para el sitio, así que la página no puede
-                      volver a pedirte permiso: hay que quitarlo desde el navegador.
-                    </p>
-                    <ol className="pulso-dialogo-pasos">
-                      <li>Pulsa el candado —o el icono de ajustes— que está a la izquierda de la dirección.</li>
-                      <li>Busca «Notificaciones» y cámbialo a «Permitir» o quita el bloqueo.</li>
-                      <li>Vuelve aquí: la campana se entera sola, sin recargar.</li>
-                    </ol>
-                    {/* «Volver a comprobar» contesta aquí: la nota de la campana quedaba tapada por el propio diálogo. */}
-                    {message ? <p className="pulso-dialogo-pie" role="status">{message}</p> : null}
-                    <div className="pulso-dialogo-botones">
-                      <button type="button" className="pulso-dialogo-no" onClick={cerrarPregunta}>
-                        Entendido
-                      </button>
-                      <button type="button" className="pulso-dialogo-si" onClick={volverAComprobar}>
-                        Volver a comprobar
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <p className="pulso-dialogo-texto">
-                      {subscribed
-                        ? "Dejarás de recibir novedades del radar en este navegador. Puedes volver a activarlas cuando quieras desde la misma campana."
-                        : "Recibirás un aviso del navegador cuando el radar detecte una señal relevante: un aviso de seguridad, un movimiento fuerte del mercado o una novedad del stack. Nada más."}
-                    </p>
-                    {!subscribed ? (
-                      <p className="pulso-dialogo-pie">
-                        El navegador te pedirá permiso a continuación. La suscripción se guarda en este dispositivo.
-                      </p>
-                    ) : null}
-                    <div className="pulso-dialogo-botones">
-                      <button type="button" className="pulso-dialogo-no" onClick={cerrarPregunta}>
-                        Cancelar
-                      </button>
-                      <button
-                        type="button"
-                        className="pulso-dialogo-si"
-                        data-apagar={subscribed ? "true" : "false"}
-                        disabled={loading}
-                        onClick={confirmar}
-                      >
-                        {loading ? (
-                          <LoaderCircle aria-hidden="true" width={15} height={15} className="pulso-campana-gira" />
-                        ) : null}
-                        {subscribed ? "Desactivar" : "Activar avisos"}
-                      </button>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
+        {bloqueado ? (
+          <>
+            <p>Este navegador tiene bloqueadas las notificaciones del sitio, y la página no puede volver a pedir permiso. Se cambia así:</p>
+            <ol>
+              <li>Pulsa el candado o el ícono de ajustes a la izquierda de la dirección.</li>
+              <li>Busca «Notificaciones» y elige «Permitir».</li>
+              <li>Vuelve aquí: la campana se entera sola.</li>
+            </ol>
+            <div className="avi-pie"><button type="button" className="boton linea" onClick={() => { setPermiso(Notification.permission); if (Notification.permission === "denied") setNota({ texto: "Sigue bloqueado en el navegador.", mal: true }); }}>Volver a comprobar</button></div>
+          </>
+        ) : (
+          <form onSubmit={(e) => { e.preventDefault(); void guardar(); }}>
+            <fieldset disabled={ocupado}>
+              <legend>Temas</legend>
+              {TEMAS_AVISO.map((t) => (
+                <label key={t.id}><input type="checkbox" checked={prefs.temas.includes(t.id)} onChange={() => alternar(t.id)} /><span>{t.nombre}<small>{t.que}</small></span></label>
+              ))}
+            </fieldset>
+            <fieldset disabled={ocupado}>
+              <legend>Cada cuánto</legend>
+              <label><input type="radio" name="ritmo" checked={prefs.ritmo === "importante"} onChange={() => setPrefs((p) => ({ ...p, ritmo: "importante" }))} /><span>Solo lo importante<small>Cuando pasa, con un máximo de {MAX_POR_DIA} al día</small></span></label>
+              <label><input type="radio" name="ritmo" checked={prefs.ritmo === "diario"} onChange={() => setPrefs((p) => ({ ...p, ritmo: "diario" }))} /><span>Un resumen al día<small>A las {HORA_RESUMEN} de la mañana, con tres titulares</small></span></label>
+            </fieldset>
+            <p className="avi-letra">Entre las {NOCHE.desde} y las {NOCHE.hasta} no llega nada. No pido nombre ni correo: solo se guarda la dirección de avisos de este navegador.</p>
+            <div className="avi-pie">
+              <button type="submit" className="boton lleno" disabled={ocupado}>{tarea === "guardar" ? gira : null}{activo ? "Guardar" : "Activar avisos"}</button>
+              {activo ? <button type="button" className="boton linea" disabled={ocupado} onClick={() => void probar()}>{tarea === "probar" ? gira : null}Probar uno</button> : null}
+              {activo ? <button type="button" className="avi-apagar" disabled={ocupado} onClick={() => void apagar()}>{tarea === "apagar" ? gira : null}Apagar</button> : null}
+            </div>
+          </form>
+        )}
+        <p className="avi-nota" role="status" data-mal={nota?.mal ? "" : undefined}>{nota?.texto}</p>
+      </dialog>
     </div>
   );
 }

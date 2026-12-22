@@ -8,7 +8,15 @@ declare module "web-push" {
       auth: string;
     };
   }
+  export interface RequestOptions {
+    /** Segundos que el servicio guarda el aviso si el equipo está apagado. */
+    TTL?: number;
+    urgency?: "very-low" | "low" | "normal" | "high";
+    /** Un aviso pendiente con el mismo tema se reemplaza (base64url, hasta 32). */
+    topic?: string;
+    timeout?: number;
+  }
 
   export function setVapidDetails(subject: string, publicKey: string, privateKey: string): void;
-  export function sendNotification(subscription: PushSubscription, payload?: string): Promise<unknown>;
+  export function sendNotification(subscription: PushSubscription, payload?: string, options?: RequestOptions): Promise<unknown>;
 }
