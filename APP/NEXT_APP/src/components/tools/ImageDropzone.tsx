@@ -265,7 +265,7 @@ export function ImageDropzone({
                 if (validacion.ok) validos.push(validacion.archivo);
                 else rechazos.push(candidatos.length > 1 ? `${archivo.name}: ${validacion.motivo}` : validacion.motivo);
             }
-            if (rechazos.length) setError(rechazos.length > 3 ? `${rechazos.slice(0, 3).join(" · ")} · y ${rechazos.length - 3} más.` : rechazos.join(" · "));
+            if (rechazos.length) setError(rechazos.length > 3 ? `${rechazos.slice(0, 3).join(" ")} Y ${rechazos.length - 3} más.` : rechazos.join(" "));
             const fuera = archivos.length - candidatos.length;
             if (fuera > 0) setAviso(enLote ? `Se cargan hasta ${MAX_LOTE} imágenes a la vez: quedaron fuera ${fuera}.` : "Se usó solo la primera imagen.");
             if (enLote && validos.length > 1) {
@@ -328,7 +328,7 @@ export function ImageDropzone({
             {currentImage ? (
                 <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111923]">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
-                        <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium text-slate-200">{selectedName || "Imagen de entrada"}</p>{selectedBytes > 0 && <p className="mt-0.5 text-[10px] text-slate-500">{(selectedBytes / 1024).toFixed(1)} KB · Original</p>}</div>
+                        <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium text-slate-200">{selectedName || "Imagen de entrada"}</p>{selectedBytes > 0 && <p className="mt-0.5 text-[10px] text-slate-500">{(selectedBytes / 1024).toFixed(1)} KB, original</p>}</div>
                         <button type="button" onClick={() => inputRef.current?.click()} disabled={isValidating} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-slate-400 hover:bg-white/5 hover:text-white"><RefreshCw size={14} aria-hidden="true" />Cambiar</button>
                         {onClear && <button type="button" onClick={quitar} disabled={isValidating} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white" aria-label="Quitar imagen"><X size={17} aria-hidden="true" /></button>}
                     </div>

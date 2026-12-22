@@ -377,13 +377,23 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         ],
     },
     "dias-habiles": {
-        para: "Saber en qué fecha vence un plazo de días hábiles, cuántos hay entre dos fechas y qué feriados tiene cada año.",
+        para: "Saber en qué fecha vence un plazo de días hábiles o cuántos hay entre dos fechas.",
         reviso: "El 22-12-2026, las reglas de cada feriado: los que se mueven a lunes o viernes, los puentes de Fiestas Patrias, el solsticio y Semana Santa. El calendario de 2027 se comparó con el publicado en la prensa: los mismos 17 días.",
-        funciona: "Corre en tu navegador, sin consultar ningún servicio. Calcula los feriados de 2021 a 2030 desde sus reglas y salta los fines de semana, con el sábado hábil si lo eliges. El calendario se descarga en formato iCalendar.",
+        funciona: "Corre en tu navegador, sin consultar ningún servicio. Calcula los feriados de 2021 a 2030 desde sus reglas y salta los fines de semana, con el sábado hábil si lo eliges.",
         comprueba: "Las pruebas comparan 2026 y 2027 día por día con el calendario publicado, revisan los años en que los feriados se corren (2023, 2024, 2025 y 2029) y suman plazos que cruzan Navidad y Fiestas Patrias.",
         fuentes: [
             { nombre: "Feriados de 2027 (Meganoticias)", url: "https://www.meganoticias.cl/dato-util/537235-feriados-2027-chile-oficiales-calendario-25-11-2026.html" },
             { nombre: "Ley 19.880, plazos de los trámites con el Estado (BCN)", url: "https://www.bcn.cl/leychile/navegar?idLey=19880" },
+        ],
+    },
+    feriados: {
+        para: "Ver los feriados del año y decidir qué días de vacaciones pedir para descansar más.",
+        reviso: "El 22-12-2026, los 17 feriados de 2027 contra el calendario publicado en la prensa y los artículos 67 a 70 del Código del Trabajo, que fijan los 15 días hábiles, el sábado inhábil y los diez seguidos.",
+        funciona: "Corre en tu navegador. El planificador recorre los días laborables del año y compara todas las formas de repartir los que pides, en las partes y los meses que elijas. Los calendarios se descargan en formato iCalendar.",
+        comprueba: "Una prueba cuenta a mano todas las formas de pedir cuatro días en uno y en dos tramos, en 2027 y en 2028, y exige que ninguna supere a la propuesta. Otra revisa que cada día del descanso esté libre o pedido.",
+        fuentes: [
+            { nombre: "Feriados de 2027 (Meganoticias)", url: "https://www.meganoticias.cl/dato-util/537235-feriados-2027-chile-oficiales-calendario-25-11-2026.html" },
+            { nombre: "Código del Trabajo, diciembre de 2026 (Dirección del Trabajo)", url: "https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf" },
             { nombre: "iCalendar, RFC 5545 (IETF)", url: "https://www.rfc-editor.org/rfc/rfc5545" },
         ],
     },

@@ -181,18 +181,18 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
 
     "boleta-honorarios": {
         slug: "boleta-honorarios",
-        title: "Calculadora de Boleta de Honorarios 2026: Bruto y Líquido",
+        title: "Calculadora de Boleta de Honorarios 2027: Bruto y Líquido",
         description:
-            "Calcula el líquido de una boleta de honorarios o cuánto cobrar para recibir un monto, con la retención de 2026 (15,25 %) y de los años siguientes. Gratis.",
+            "Calcula el líquido de una boleta de honorarios o cuánto cobrar para recibir un monto, con la retención de 2027 (16 %) y la de 2026 (15,25 %). Al peso y gratis.",
         h1: "Calculadora de boleta de honorarios",
         primaryKeyword: "calcular boleta de honorarios",
-        secondaryKeywords: ["retención boleta de honorarios 2026", "boleta de honorarios bruto a líquido", "cuánto cobrar boleta de honorarios", "retención 15,25"],
-        lastModified: "2026-11-22",
+        secondaryKeywords: ["retención boleta de honorarios 2027", "retención boleta de honorarios 2026", "boleta de honorarios bruto a líquido", "cuánto cobrar boleta de honorarios"],
+        lastModified: "2026-12-22",
     },
 
     finiquito: {
         slug: "finiquito",
-        title: "Calculadora de Finiquito Chile 2026: Despido y Renuncia",
+        title: "Calculadora de Finiquito Chile 2027: Despido y Renuncia",
         description:
             "Calcula tu finiquito en Chile por despido, renuncia o fin de contrato: años de servicio, mes de aviso, vacaciones y días por pagar, cada uno explicado.",
         h1: "Calculadora de finiquito",
@@ -203,18 +203,29 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
 
     "dias-habiles": {
         slug: "dias-habiles",
-        title: "Días Hábiles en Chile y Feriados 2027: Calculadora",
+        title: "Calculadora de Días Hábiles en Chile: Suma y Cuenta",
         description:
-            "Suma o cuenta días hábiles en Chile sin equivocarte con los feriados, y mira el calendario de feriados de 2026 y 2027 con los fines de semana largos. Gratis.",
-        h1: "Días hábiles y feriados",
+            "Suma días hábiles a una fecha o cuenta cuántos hay entre dos, con los feriados de Chile ya descontados y el sábado hábil o no, según tu plazo. Gratis.",
+        h1: "Calculadora de días hábiles",
         primaryKeyword: "calcular días hábiles",
-        secondaryKeywords: ["feriados 2027 chile", "días hábiles chile", "feriados irrenunciables", "fines de semana largos 2027", "contar días entre fechas"],
+        secondaryKeywords: ["días hábiles chile", "contar días entre fechas", "sumar días hábiles a una fecha", "10 días hábiles", "sábado día hábil"],
+        lastModified: "2026-12-22",
+    },
+
+    feriados: {
+        slug: "feriados",
+        title: "Feriados 2027 en Chile: Calendario y Fines de Semana Largos",
+        description:
+            "Los 17 feriados de 2027 en Chile, los fines de semana largos y cuánto falta para el próximo. Elige cuántos días pides y mira las fechas que más rinden.",
+        h1: "Feriados y vacaciones",
+        primaryKeyword: "feriados 2027 chile",
+        secondaryKeywords: ["próximo feriado chile", "fines de semana largos 2027", "calendario 2027 chile con feriados", "feriados irrenunciables", "planificador de vacaciones"],
         lastModified: "2026-12-22",
     },
 
     "reajuste-ipc": {
         slug: "reajuste-ipc",
-        title: "Calcular Reajuste de Arriendo por IPC en Chile 2026",
+        title: "Calcular Reajuste de Arriendo por IPC en Chile 2027",
         description:
             "Calcula cuánto sube un arriendo, una pensión u otro monto por el IPC entre dos meses, con la cifra oficial del INE y el aviso listo para copiar. Gratis.",
         h1: "Reajuste por IPC",

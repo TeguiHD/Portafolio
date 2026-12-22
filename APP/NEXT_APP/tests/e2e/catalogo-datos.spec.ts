@@ -103,7 +103,7 @@ test("el ranking deja fuera navegadores automatizados, robots y clientes de lín
 });
 
 /* Ronda 2: ancho de cada herramienta y nombres en español correcto. */
-const ANCHAS = ["esteganografia-imagen", "subredes", "metadatos", "amigo-secreto", "qr", "ascii", "quitar-fondo", "comprimir-imagen", "convertir-imagen", "redimensionar", "recortar-imagen", "marca-agua", "favicon", "convertir-ico", "paleta-colores", "base64", "dns", "nginx", "json", "regex", "aleatorio", "sueldo-liquido", "finiquito", "dias-habiles", "reajuste-ipc"];
+const ANCHAS = ["feriados", "esteganografia-imagen", "subredes", "metadatos", "amigo-secreto", "qr", "ascii", "quitar-fondo", "comprimir-imagen", "convertir-imagen", "redimensionar", "recortar-imagen", "marca-agua", "favicon", "convertir-ico", "paleta-colores", "base64", "dns", "nginx", "json", "regex", "aleatorio", "sueldo-liquido", "finiquito", "dias-habiles", "reajuste-ipc"];
 const SIGLAS = new Set(["QR", "IVA", "JSON", "JWT", "DNS", "EXIF", "ASCII", "ICO", "PNG", "IPv4", "IPv6", "Base64", "Nginx", "RUT", "UF", "UTM", "IPC"]);
 /** Los nombres de fábrica que cambian (la migración solo los toca si nadie los editó en el panel). */
 const ANTES: Record<string, string> = {

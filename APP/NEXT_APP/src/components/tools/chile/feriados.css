@@ -1,0 +1,47 @@
+/* Feriados: el próximo, los tramos del descanso, el año dibujado y su tabla. Líneas, sin cajas; vale en los dos temas. */
+.fe-proximo { margin: 0 0 22px; font-size: 18px; line-height: 1.5; color: var(--mut); text-wrap: pretty; }
+.fe-proximo strong { color: var(--txt); font-weight: 600; }
+.fe-tramos { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.fe-tramos li { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.fe-tramos p { margin: 0; font-size: 15px; color: var(--mut); }
+.fe-tramos .fe-cuando { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; font-size: 17px; color: var(--txt); }
+.fe-cuando span::first-letter, .fe-tabla tbody th time::first-letter, .fe-mes p::first-letter { text-transform: uppercase; }
+.fe-cuando span, .fe-tabla tbody th time { display: inline-block; }
+.fe-cuando strong { font-variant-numeric: tabular-nums; color: var(--acento); }
+.fe-anio { display: grid; gap: 16px; margin-top: 44px; justify-items: start; container-type: inline-size; }
+.fe-anio > * { min-width: 0; }
+.fe-anio h2 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--txt); }
+.fe-anio > .cl-nota { max-width: 72ch; font-size: 15px; }
+.fe-leyenda { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--mut); }
+.fe-leyenda li { display: flex; align-items: center; gap: 8px; }
+.fe-leyenda i { width: 18px; height: 18px; border-radius: 5px; }
+.fe-meses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 214px), 1fr)); gap: 26px 34px; width: 100%; padding: 8px 0 14px; }
+.fe-mes p { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--txt); }
+.fe-dias { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 3px; font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+.fe-dias b { padding-bottom: 2px; font-weight: 400; color: var(--mut); }
+.fe-dias span { display: grid; place-items: center; min-height: 28px; color: var(--txt); }
+.fe-dias span[data-hoy] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* No solo por color: el feriado lleva contorno, el día pedido va relleno y el descanso, teñido. */
+:is(.fe-dias span, .fe-leyenda i)[data-t="descanso"] { background: color-mix(in srgb, var(--acento) 16%, transparent); }
+:is(.fe-dias span, .fe-leyenda i)[data-t="feriado"] { border-radius: 7px; box-shadow: inset 0 0 0 1.5px var(--acento); color: var(--acento); font-weight: 700; }
+:is(.fe-dias span, .fe-leyenda i)[data-t="pedido"] { background: var(--boton); color: var(--boton-tinta); font-weight: 600; }
+@media (forced-colors: active) {
+  :is(.fe-dias span, .fe-leyenda i)[data-t="pedido"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  :is(.fe-dias span, .fe-leyenda i)[data-t="feriado"] { border: 2px solid CanvasText; }
+}
+.fe-tabla { width: 100%; border-collapse: collapse; font-size: 16px; }
+.fe-tabla :is(th, td) { padding: 11px 16px 11px 0; border-bottom: 1px solid var(--linea); text-align: left; font-weight: 400; vertical-align: baseline; }
+.fe-tabla thead th { font-size: 14px; color: var(--mut); }
+.fe-tabla tbody th { width: 15em; color: var(--txt); font-variant-numeric: tabular-nums; }
+.fe-tabla td { color: var(--txt); }
+.fe-tabla td:last-child { color: var(--mut); }
+.fe-tabla td[data-largo] { color: var(--acento); }
+.fe-tabla small { display: block; font-size: 14px; color: var(--mut); }
+.fe-tabla tr[data-paso] :is(th, td) { color: var(--mut); }
+/* En angosto, cada feriado es un bloque: fecha arriba, nombre y efecto debajo. */
+@container (width < 600px) {
+  .fe-tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .fe-tabla tbody tr { display: grid; gap: 2px; padding: 11px 0; border-bottom: 1px solid var(--linea); }
+  .fe-tabla tbody :is(th, td) { width: auto; padding: 0; border: 0; }
+  .fe-tabla tbody th { font-size: 14px; color: var(--mut); }
+}

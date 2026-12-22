@@ -14,6 +14,7 @@ import { CalculadoraHonorarios } from "@/components/tools/chile/CalculadoraHonor
 import { CalculadoraIva } from "@/components/tools/chile/CalculadoraIva";
 import { CalculadoraFiniquito } from "@/components/tools/chile/CalculadoraFiniquito";
 import { DiasHabiles } from "@/components/tools/chile/DiasHabiles";
+import { FeriadosVacaciones } from "@/components/tools/chile/FeriadosVacaciones";
 import { ReajusteIpc } from "@/components/tools/chile/ReajusteIpc";
 import { TemaIncrustado } from "@/components/tools/chile/TemaIncrustado";
 import "@/app/herramientas/tema-claro.css";
@@ -32,6 +33,7 @@ const COMPONENTES: Record<string, () => ReactNode> = {
     "boleta-honorarios": () => <CalculadoraHonorarios anioServidor={anioDe()} />,
     finiquito: () => <CalculadoraFiniquito />,
     "dias-habiles": () => <DiasHabiles />,
+    feriados: () => <FeriadosVacaciones />,
     "reajuste-ipc": () => <ReajusteIpc />,
 };
 

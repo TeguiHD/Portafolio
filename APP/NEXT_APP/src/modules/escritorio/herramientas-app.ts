@@ -21,6 +21,7 @@ import Enlaces from "@/app/herramientas/enlaces/page";
 import Esteganografia from "@/app/herramientas/esteganografia/page";
 import EsteganografiaImagen from "@/app/herramientas/esteganografia-imagen/page";
 import Favicon from "@/app/herramientas/favicon/page";
+import Feriados from "@/app/herramientas/feriados/page";
 import Finiquito from "@/app/herramientas/finiquito/page";
 import Impuestos from "@/app/herramientas/impuestos/page";
 import Json from "@/app/herramientas/json/page";
@@ -60,6 +61,7 @@ export const HERRAMIENTAS_APP: Record<string, ComponentType> = {
     "esteganografia": Esteganografia,
     "esteganografia-imagen": EsteganografiaImagen,
     "favicon": Favicon,
+    "feriados": Feriados,
     "finiquito": Finiquito,
     "impuestos": Impuestos,
     "json": Json,
