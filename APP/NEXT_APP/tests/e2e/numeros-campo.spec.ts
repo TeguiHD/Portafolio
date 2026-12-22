@@ -193,6 +193,7 @@ test.describe("campo numérico: fuente", () => {
     const EXCEPCIONES: Record<string, number> = {
         "app/acceso/page.tsx": 1, // código de acceso (OTP)
         "app/admin/profile/client.tsx": 2, // códigos de la app de autenticación
+        "app/admin/profile/Llaves.tsx": 1, // código de la app al agregar una llave
         "app/herramientas/subredes/page.tsx": 4, // prefijo CIDR y el de las partes al dividir
         "components/tools/documentos/OrganizarPdf.tsx": 2, // número de página
         "components/qr/QrFormularios.tsx": 2, // latitud y longitud

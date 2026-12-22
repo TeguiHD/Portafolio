@@ -12,6 +12,7 @@ import { FONDOS, fondoPorDefecto, miniFondo, srcsetFondo } from "../../src/modul
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { ubicar } from "../../src/modules/escritorio/posiciones";
 import sharp from "sharp";
+import { JUEGOS } from "../../src/lib/juegos";
 
 /**
  * Modo escritorio (/escritorio): la lógica que no necesita navegador. Qué páginas se pueden abrir en una ventana,
@@ -136,13 +137,7 @@ test.describe("escritorio: lógica", () => {
         expect(escritorio?.hijos?.map((h) => h.nombre)).toEqual(["Proyectos", "Servicios", "Herramientas", "Documentos", "Juegos", "Sobre mí", "Correo", "Noticias", "Índice de la Web Chilena", "Generador de QR", "Ajedrez", "Hypersomnia"]);
         expect(escritorio?.hijos?.find((h) => h.nombre === "Ajedrez")).toMatchObject({ abrir: { app: "juegos/ajedrez" }, acceso: true });
         // La carpeta Juegos: los propios son apps del escritorio (vista «juego»); Hypersomnia, un juego en un iframe.
-        expect(buscarNodo(raiz, "juegos")?.hijos?.map((h) => [h.nombre, h.abrir])).toEqual([
-            ["La Feria", { app: "juegos/la-feria" }], ["Comuna", { app: "juegos/comuna" }],
-            ["Pichanga", { app: "juegos/pichanga" }], ["Volantines", { app: "juegos/volantines" }], ["Empalme", { app: "juegos/empalme" }], ["¿Me deja en la esquina?", { app: "juegos/colectivo" }],
-            ["Gato", { app: "juegos/gato" }], ["Cuatro en línea", { app: "juegos/cuatro-en-linea" }], ["Ajedrez", { app: "juegos/ajedrez" }],
-            ["Buscaminas", { app: "juegos/buscaminas" }], ["Sudoku", { app: "juegos/sudoku" }], ["Damas", { app: "juegos/damas" }], ["Reversi", { app: "juegos/reversi" }],
-            ["Hypersomnia", { app: "juegos/hypersomnia" }],
-        ]);
+        expect(buscarNodo(raiz, "juegos")?.hijos?.map((h) => [h.nombre, h.abrir])).toEqual(JUEGOS.map((j) => [j.nombre, { app: `juegos/${j.slug}` }]));
         expect(APPS["juegos/gato"]).toMatchObject({ tipo: "vista", vista: "juego", args: { juego: "gato" }, enlace: "/juegos/gato" });
         expect(APPS["juegos/hypersomnia"]).toMatchObject({ tipo: "juego", ruta: "https://play.hypersomnia.io/", enlace: "/juegos/hypersomnia" });
         expect(idDeRuta("/juegos/ajedrez", "")).toBe("juegos/ajedrez");
