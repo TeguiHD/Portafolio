@@ -1,0 +1,16 @@
+/* Un lugar del barrio: la lámina ocupa su sitio desde el primer pintado y el 3D se funde encima cuando está listo. */
+.mq { position: relative; width: 100%; }
+.mq > :is(.mq-lamina, .mq-lienzo) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mq-lamina { object-fit: contain; transition: opacity .35s var(--curva); }
+/* La otra hora no se muestra ni se descarga (perezosa y fuera de la página). */
+:root:not([data-tema="claro"]) .mq-dia, :root[data-tema="claro"] .mq-noche { display: none; }
+.mq-lienzo { opacity: 0; transition: opacity .35s var(--curva); cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.mq[data-viva] .mq-lienzo { opacity: 1; }
+.mq[data-viva] .mq-lamina { opacity: 0; transition-delay: .3s; }
+.mq-lienzo[data-pieza]:not([data-pieza=""]) { cursor: pointer; }
+.mq-lienzo[data-agarrada] { cursor: grabbing; }
+/* Qué hace la pieza que está bajo el cursor. */
+.mq-etiqueta { position: absolute; left: 0; top: 0; z-index: 2; padding: 6px 12px; border-radius: 9px; background: var(--txt); color: var(--fondo); font-size: 14px; font-weight: 600; line-height: 1.3; white-space: nowrap; pointer-events: none; }
+.mq-etiqueta[hidden] { display: none; }
+@media (hover: none) { .mq-etiqueta { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mq > :is(.mq-lamina, .mq-lienzo) { transition: none; } }
