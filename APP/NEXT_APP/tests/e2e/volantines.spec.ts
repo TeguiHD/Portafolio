@@ -71,7 +71,7 @@ test.describe("en el teléfono", () => {
         expect([Math.round(caja!.width), Math.round(caja!.height)]).toEqual([390, 844]);
         await expect(estado(page)).toHaveText("Ola 1", { timeout: 6000 });
         await cielo(page).dispatchEvent("pointerdown", { pointerId: 5, pointerType: "touch", clientX: 200, clientY: 500, button: 0, bubbles: true });
-        await page.getByRole("button", { name: "Pausa" }).tap();
+        await page.getByRole("button", { name: "Pausa", exact: true }).tap();
         await expect(estado(page)).toHaveText("En pausa");
         await page.getByRole("button", { name: "Salir de pantalla completa" }).tap();
         expect((await cielo(page).boundingBox())!.height).toBeLessThan(400);

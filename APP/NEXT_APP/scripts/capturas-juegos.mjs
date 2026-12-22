@@ -5,6 +5,7 @@
  * (1280 × 720) y sus versiones de 960 y 640 px.
  *
  *   node scripts/capturas-juegos.mjs empalme [colectivo gato cuatro-en-linea ajedrez buscaminas sudoku damas reversi]
+ *   (Volantines se juega solo y cambia cada vez: su tarjeta sale de scripts/captura-volantines.mjs)
  *   BASE=http://127.0.0.1:3000 (por omisión: el servidor de prod-local.sh)
  */
 import { createRequire } from "node:module";
@@ -49,18 +50,6 @@ const POSICIONES = {
             await pagina.waitForTimeout(3600);
             await pagina.keyboard.press("KeyP");
             await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
-            await pagina.mouse.move(0, 0);
-        },
-    },
-    // En plena ola: juega sola un rato y se congela en pausa, sin los botones encima.
-    volantines: {
-        ventana: { width: 1800, height: 1100 },
-        area: ".vo-escenario",
-        clave: "juegos:volantines:partida",
-        valor: { v: 1, record: 1, ola: 1, sonido: false },
-        antes: async (pagina) => {
-            await pagina.addStyleTag({ content: ".vo-centro, .vo-aviso { display: none !important; } .vo-escenario canvas { filter: none !important; }" });
-            await pagina.waitForTimeout(Number(process.env.ESPERA ?? 14_000)); // el fondo se juega solo antes de empezar
             await pagina.mouse.move(0, 0);
         },
     },
@@ -149,11 +138,11 @@ const navegador = await chromium.launch({ args: ["--use-angle=swiftshader", "--e
 try {
     for (const slug of slugs) {
         const { clave, valor, antes, ventana, area } = POSICIONES[slug];
-        const pagina = await navegador.newPage({ viewport: ventana ?? { width: 1280, height: 900 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: slug === "volantines" ? "no-preference" : "reduce" });
+        const pagina = await navegador.newPage({ viewport: ventana ?? { width: 1280, height: 900 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
         await pagina.addInitScript(([k, v]) => localStorage.setItem(k, v), [clave, JSON.stringify(valor)]);
         await pagina.goto(`${BASE}/juegos/${slug}`, { waitUntil: "networkidle" });
         // Sin las luces ni las partículas del fondo: la tarjeta muestra el juego.
-        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta, .pi-escenario canvas, .vo-escenario canvas) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
+        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta, .pi-escenario canvas) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
         await pagina.locator(".pt").waitFor();
         await antes?.(pagina);
         await pagina.waitForTimeout(400);

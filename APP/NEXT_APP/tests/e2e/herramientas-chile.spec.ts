@@ -3,6 +3,7 @@ import { calcularDv, formatearRut, generarRut, validarRut } from "../../src/lib/
 import { brutoDesdeLiquido, liquidoDesdeBruto } from "../../src/lib/chile/honorarios";
 import { calcularSueldo, brutoParaLiquido, type ParametrosSueldo } from "../../src/lib/chile/sueldo";
 import { PARAMETROS_SUELDO, RETENCION_HONORARIOS } from "../../src/lib/chile/parametros";
+import { INCRUSTABLES } from "../../src/lib/chile/incrustables";
 
 /**
  * Herramientas chilenas (jugada 2 del informe GEO, 22-11-2026): RUT, UF/UTM, sueldo líquido y boleta de honorarios,
@@ -347,15 +348,17 @@ test.describe("mesa: bordes", () => {
 
 /** Lo que encontró la revisión de la rama (28-11): cada arreglo con su prueba. */
 test.describe("mesa: revisión", () => {
-    test("incrustada, en el alto sugerido del iframe, el campo para escribir se ve sin bajar", async ({ browser }) => {
-        for (const [slug, alto, etiqueta] of [["sueldo-liquido", 900, /Sueldo bruto mensual/], ["impuestos", 620, /Monto neto/], ["boleta-honorarios", 560, /Monto bruto de la boleta/], ["uf-utm", 600, /^Monto$/]] as const) {
-            const ctx = await browser.newContext({ viewport: { width: 640, height: alto } });
-            const page = await ctx.newPage();
+    test("incrustada, cada herramienta cabe entera en el alto sugerido del iframe", async ({ page }) => {
+        test.slow();
+        const mal: string[] = [];
+        for (const [slug, { alto }] of Object.entries(INCRUSTABLES)) {
+            await page.setViewportSize({ width: 640, height: 300 });
             await page.goto(`/insertar/${slug}`);
-            const campo = (await page.getByLabel(etiqueta).first().boundingBox())!;
-            expect(campo.y + campo.height, slug).toBeLessThanOrEqual(alto);
-            await ctx.close();
+            await page.evaluate(() => document.fonts.ready);
+            const mide = await page.evaluate(() => document.documentElement.scrollHeight);
+            if (mide > alto || mide < alto * 0.9) mal.push(`${slug}: mide ${mide} y sugiere ${alto}`);
         }
+        expect(mal).toEqual([]);
     });
     test("el lado del resultado no es una región viva entera: solo un resumen corto se anuncia", async ({ page }) => {
         for (const slug of ["sueldo-liquido", "boleta-honorarios", "impuestos", "uf-utm", "rut"]) {
