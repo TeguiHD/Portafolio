@@ -22,6 +22,18 @@ test("auditoría: «Hoy» muestra lo de hoy (antes pedía de medianoche a median
     await expect(page.getByText("No se encontraron registros")).toHaveCount(0);
 });
 
+test("auditoría: si la carga falla lo dice y deja reintentar, no dice que no hay registros", async ({ browser }) => {
+    const page = await abrir(browser);
+    let corta = true;
+    await page.route("**/api/admin/audit?*", (r) => (corta ? r.fulfill({ status: 429, json: {} }) : r.continue()));
+    await page.goto("/admin/audit");
+    await expect(page.getByText("Hiciste muchas consultas seguidas. Espera un minuto.")).toBeVisible();
+    await expect(page.getByText("No se encontraron registros")).toHaveCount(0);
+    corta = false;
+    await page.getByRole("button", { name: "Reintentar" }).click();
+    await expect(page.getByRole("region", { name: "Registros de auditoría" })).toContainText("Inicio de sesión");
+});
+
 test("propuestas: el asistente crea el cliente sin salir de la ventana", async ({ browser }) => {
     const page = await abrir(browser);
     await page.goto("/admin/cotizaciones");
