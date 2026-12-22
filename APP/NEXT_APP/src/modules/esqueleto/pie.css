@@ -69,8 +69,9 @@
   .sl-subir { grid-area: subir; width: 44px; height: 44px; }
   .sl-ir { grid-area: ir; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, auto); grid-auto-flow: column; gap: 4px 20px; justify-content: stretch; }
   .sl-ir a, .sl-instalar { padding: 8px 0; font-size: 16px; color: var(--txt); text-align: left; }
-  .sl-instalar { color: var(--acento); }
-  .suelo .ayuda-instalar { grid-column: 1 / -1; }
+  /* Bajo las dos columnas: con lugar automático abría una tercera y apretaba los enlaces. */
+  .sl-instalar { grid-area: 7 / 1 / auto / -1; color: var(--acento); }
+  .suelo .ayuda-instalar { grid-area: 8 / 1 / auto / -1; }
   .sl-reloj { grid-area: reloj; padding-top: 18px; border-top: 1px solid var(--linea); }
   .sl-reloj svg { display: none; }
   .sl-reloj p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }

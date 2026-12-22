@@ -21,6 +21,8 @@
 .ar-ver { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 40px clamp(28px, calc(4.5vw / var(--z, 1)), 64px); align-items: start; padding-block: 16px 72px; }
 .ar-ver h1 { margin: 0; font-size: clamp(36px, calc(4.6vw / var(--z, 1)), 64px); font-weight: 800; letter-spacing: -.025em; line-height: 1; overflow-wrap: anywhere; text-wrap: balance; }
 .sm.ar .ar-ver h2 { margin: 0; font-size: clamp(21px, calc(1.8vw / var(--z, 1)), 25px); letter-spacing: -.02em; line-height: 1.2; }
+/* .viva-portada section es flex y ocupa la pantalla: aquí son bloques de una columna. */
+.viva-portada .ar .ar-ver section { display: block; min-height: 0; padding: 0; }
 .ar-poner { margin-top: 26px; }
 .ar-poner > p, .ar-vista > p { margin: 10px 0 0; max-width: 54ch; color: var(--mut); font-size: 16px; line-height: 1.6; text-wrap: pretty; }
 .ar-lanzar { margin-top: 22px; }
@@ -46,6 +48,8 @@
 .ar :is(summary, .ar-equipos button):focus-visible, .ar-visor button:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 4px; }
 
 /* El visor. También se usa solo, dentro del marco de /herramientas/qr. */
+.ar-solo { min-height: 100vh; padding: 6px; background: var(--fondo); color: var(--mut); font-size: 16px; }
+.ar-solo .ar-visor { margin: 0; }
 .ar-visor { margin-top: 18px; color: var(--txt); }
 .ar-visor-caja { position: relative; height: clamp(320px, 56svh, 520px); border-radius: 18px; background: radial-gradient(ellipse 70% 46% at 50% 66%, color-mix(in srgb, var(--acento) 16%, transparent), transparent), var(--fondo-2); overflow: hidden; }
 .ar-visor-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
