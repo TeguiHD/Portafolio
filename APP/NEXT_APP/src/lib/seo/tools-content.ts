@@ -203,7 +203,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         title: "Días Hábiles en Chile y Feriados 2027: Calculadora",
         description:
             "Suma o cuenta días hábiles en Chile sin equivocarte con los feriados, y mira el calendario de feriados de 2026 y 2027 con los fines de semana largos. Gratis.",
-        h1: "Días hábiles y feriados de Chile",
+        h1: "Días hábiles y feriados",
         primaryKeyword: "calcular días hábiles",
         secondaryKeywords: ["feriados 2027 chile", "días hábiles chile", "feriados irrenunciables", "fines de semana largos 2027", "contar días entre fechas"],
         lastModified: "2026-12-22",
