@@ -16,7 +16,9 @@ export function reglaLimite(ruta: string): ReglaLimite {
         // La lista de formas de entrar se pide antes de cada intento: con el contador de entrar, cada clave gastaba dos.
         if (/\/(signout|csrf|session|providers)/.test(ruta)) return { categoria: "auth", cuenta: "auth-sesion", limite: 30, ventanaMs: MINUTO };
         // La página de acceso pide un reto al abrirse: con el contador de entrar, recargarla gastaba los intentos de la clave.
-        if (ruta === "/api/auth/llaves" || ruta.startsWith("/api/auth/llaves/")) return { categoria: "auth", cuenta: "auth-llaves", limite: 20, ventanaMs: MINUTO };
+        if (ruta === "/api/auth/llaves/entrar") return { categoria: "auth", cuenta: "auth-llaves", limite: 20, ventanaMs: MINUTO };
+        // El perfil lee la lista cada vez que se abre y todo lo suyo pide sesión: no gasta los intentos de entrar.
+        if (ruta === "/api/auth/llaves" || ruta.startsWith("/api/auth/llaves/")) return { categoria: "auth", cuenta: "llaves-perfil", limite: 40, ventanaMs: MINUTO };
         return { categoria: "auth", cuenta: "auth", limite: 10, ventanaMs: MINUTO };
     }
     if (ruta.startsWith("/api/finance/ocr")) return { categoria: "finance", cuenta: "ocr", limite: 10, ventanaMs: MINUTO };

@@ -77,3 +77,21 @@ test("la página de llegada conserva el QR, instrucciones y ancho en móviles y 
         expect(await page.evaluate(() => Math.max(document.body.scrollWidth, document.documentElement.scrollWidth))).toBeLessThanOrEqual(width);
     }
 });
+
+test("en el visor cada bloque ocupa el ancho de su columna, en teléfono y en escritorio", async ({ page }) => {
+    for (const [ancho, columnas] of [[390, 1], [1280, 2]] as const) {
+        await page.setViewportSize({ width: ancho, height: 844 });
+        await page.goto(path);
+        const bloques = await page.locator(".ar-ver section").evaluateAll((ss) => ss.map((s) => {
+            const caja = s.getBoundingClientRect();
+            return { ancho: caja.width, izquierda: Math.round(caja.left), titulo: s.querySelector("h2")!.getBoundingClientRect().bottom, sigue: s.querySelector("h2 ~ *")!.getBoundingClientRect().top };
+        }));
+        expect(bloques).toHaveLength(2);
+        expect(new Set(bloques.map((b) => b.izquierda)).size).toBe(columnas);
+        for (const b of bloques) {
+            expect(b.ancho).toBeGreaterThan(ancho / columnas * 0.7);
+            expect(b.sigue, "el texto va debajo del título, no al lado").toBeGreaterThanOrEqual(b.titulo - 1);
+        }
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
+    }
+});

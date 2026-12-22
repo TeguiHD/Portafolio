@@ -14,6 +14,7 @@ test.describe("sin navegador: límite de pedidos del proxy", () => {
     test("cada regla tiene su propio tope y su propia ventana", () => {
         expect(reglaLimite("/api/admin/notifications")).toMatchObject({ categoria: "admin", cuenta: "admin", limite: 50, ventanaMs: 60_000 });
         expect(reglaLimite("/api/auth/llaves/entrar"), "abrir la página de acceso no gasta los intentos de entrar").toMatchObject({ categoria: "auth", cuenta: "auth-llaves", limite: 20 });
+        for (const ruta of ["/api/auth/llaves", "/api/auth/llaves/alta", "/api/auth/llaves/abc"]) expect(reglaLimite(ruta), "el perfil cuenta aparte de la entrada").toMatchObject({ cuenta: "llaves-perfil", limite: 40 });
         expect(reglaLimite("/api/auth/providers"), "la lista de formas de entrar no gasta un intento").toMatchObject({ cuenta: "auth-sesion" });
         expect(reglaLimite("/api/auth/callback/llave")).toMatchObject({ categoria: "auth", cuenta: "auth", limite: 10 });
         expect(reglaLimite("/api/auth/session")).toMatchObject({ categoria: "auth", cuenta: "auth-sesion", limite: 30, ventanaMs: 60_000 });

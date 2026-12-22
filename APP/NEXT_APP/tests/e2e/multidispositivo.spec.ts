@@ -50,6 +50,21 @@ test.describe("Multidispositivo: reloj", () => {
     });
 });
 
+test("en iPhone, «Agregar al inicio» va bajo los enlaces del pie y no abre una tercera columna", async ({ browser }) => {
+    const contexto = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1" });
+    try {
+        const page = await contexto.newPage();
+        await page.goto("/contacto");
+        const boton = page.locator(".sl-instalar");
+        await expect(boton).toBeVisible();
+        const enlaces = await page.locator(".sl-ir a").evaluateAll((as) => as.map((a) => a.getBoundingClientRect()).map((r) => ({ x: Math.round(r.left), fin: r.bottom })));
+        expect(new Set(enlaces.map((e) => e.x)).size).toBe(2);
+        const caja = (await boton.boundingBox())!;
+        expect(Math.round(caja.x)).toBe(Math.min(...enlaces.map((e) => e.x)));
+        expect(await boton.evaluate((b) => b.getBoundingClientRect().top)).toBeGreaterThanOrEqual(Math.max(...enlaces.map((e) => e.fin)));
+    } finally { await contexto.close(); }
+});
+
 test.describe("Multidispositivo: pantallas grandes", () => {
     const altoTitulo = async (page: Page) => (await page.locator("#inicio h1").boundingBox())!.height;
 
