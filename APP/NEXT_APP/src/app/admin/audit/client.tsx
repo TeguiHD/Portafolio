@@ -191,14 +191,15 @@ export default function AuditPageClient() {
             if (endDate) params.set("endDate", endDate);
 
             const res = await fetch(`/api/admin/audit?${params}`);
-            if (!res.ok) throw new Error("Failed to fetch");
+            if (!res.ok) throw new Error(res.status === 429 ? "Hiciste muchas consultas seguidas. Espera un minuto." : "No se pudo cargar la auditoría.");
 
             const data = await res.json();
             setLogs(data.logs || []);
             setTotalPages(data.totalPages || 1);
             setTotal(data.total || 0);
-        } catch {
-            setError("Error cargando registros de auditoría");
+        } catch (e) {
+            setLogs([]); setTotal(0); setTotalPages(1);
+            setError(e instanceof Error && !(e instanceof TypeError) ? e.message : "No hubo respuesta. Revisa tu conexión.");
         } finally {
             setLoading(false);
             setInitialLoading(false);
@@ -395,6 +396,7 @@ export default function AuditPageClient() {
                 <p role="alert" className="flex items-center gap-2 text-sm text-[var(--error)]">
                     <AlertTriangle size={16} aria-hidden="true" />
                     {error}
+                    <button type="button" onClick={() => void fetchLogs()} className={`min-h-10 rounded px-2 font-semibold text-[var(--txt)] underline underline-offset-4 ${FOCO}`}>Reintentar</button>
                 </p>
             )}
 
@@ -414,7 +416,8 @@ export default function AuditPageClient() {
                         {logs.length === 0 ? (
                             <tr>
                                 <td colSpan={5} className="px-4 py-12 text-center text-[var(--mut)]">
-                                    No se encontraron registros
+                                    {/* Si la carga falló, «no hay registros» sería falso. */}
+                                    {error ? "No se pudo leer el registro." : loading ? "Cargando…" : "No se encontraron registros"}
                                 </td>
                             </tr>
                         ) : (
