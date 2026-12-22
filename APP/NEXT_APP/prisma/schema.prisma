@@ -152,8 +152,10 @@ model UserSession {
   isActive     Boolean   @default(true)
   revokedAt    DateTime?
   revokeReason String?
+  passkeyId    String?   // la llave de acceso con que se abrió, si fue con una
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([passkeyId])
   @@index([userId, isActive])
   @@index([ipAddress])
   @@index([expiresAt])

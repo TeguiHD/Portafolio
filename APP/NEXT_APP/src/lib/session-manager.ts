@@ -92,6 +92,8 @@ interface CreateSessionParams {
     ipAddress?: string | null;
     userAgent?: string | null;
     expiresAt: Date;
+    /** La llave de acceso con que se abrió, si fue con una. */
+    passkeyId?: string;
     /** País y ciudad que entrega Cloudflare con la petición de inicio de sesión. */
     geo?: GeoCloudflare | null;
 }
@@ -104,7 +106,7 @@ export async function createUserSession(params: CreateSessionParams): Promise<{
     concurrentSessions: number;
     isNewLocation: boolean;
 }> {
-    const { userId, tokenId, ipAddress, userAgent, expiresAt, geo } = params;
+    const { userId, tokenId, ipAddress, userAgent, expiresAt, geo, passkeyId } = params;
     const normalizedIpAddress = normalizeIpAddress(ipAddress);
 
     const browser = getBrowserFromUserAgent(userAgent || null);
@@ -217,6 +219,7 @@ export async function createUserSession(params: CreateSessionParams): Promise<{
             country,
             countryCode,
             expiresAt,
+            passkeyId,
         },
         select: { id: true },
     });

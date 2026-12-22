@@ -381,11 +381,13 @@ export async function anonymizeUserData(
         const anonEmail = `${anonId}@deleted.local`;
 
         await prisma.$transaction([
+            prisma.passkey.deleteMany({ where: { userId } }),
             // Anonymize user record
             prisma.user.update({
                 where: { id: userId },
                 data: {
                     email: anonEmail,
+                    passkeyUserId: null,
                     emailEncrypted: null,
                     password: randomBytes(32).toString("hex"), // Invalidate password
                     name: "[Usuario Eliminado]",

@@ -25,6 +25,9 @@ export const nombreLlave = (texto: string): string => texto.replace(/\p{C}+/gu, 
 
 export interface LlaveGuardada { id: string; nombre: string; gestor: string | null; sincronizada: boolean; creada: string; usada: string | null }
 
+/** `quien`: el identificador de la cuenta que conoce el gestor de llaves (null si nunca ha creado una). */
+export interface EstadoLlaves { llaves: LlaveGuardada[]; quien: string | null }
+
 /** Lo que se dice cuando el navegador no entrega la llave. `null`: la persona cerró la ventana y no hay nada que explicar. */
 export function motivoLlave(error: unknown): string | null {
     const nombre = error instanceof Error ? error.name : "";

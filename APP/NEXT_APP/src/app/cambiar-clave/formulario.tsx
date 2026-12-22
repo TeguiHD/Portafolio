@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import { useRouter } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { Campo, Esperando } from "@/modules/portal/PaginaAcceso";
 
@@ -22,7 +21,6 @@ function fuerza(clave: string): { texto: string; color: string; ancho: number } 
 }
 
 export function FormularioCambioClave({ obligatorio, usuarioCorreo }: { obligatorio: boolean; usuarioCorreo: string }) {
-    const router = useRouter();
     const [actual, setActual] = useState("");
     const [nueva, setNueva] = useState("");
     const [repetir, setRepetir] = useState("");
@@ -58,8 +56,8 @@ export function FormularioCambioClave({ obligatorio, usuarioCorreo }: { obligato
                 return;
             }
             setListo(true);
-            // La sesión sigue válida: solo se recarga para que el panel deje de mandarnos acá.
-            setTimeout(() => router.replace("/admin"), 1200);
+            // Carga completa: navegando por dentro, el panel heredaría los permisos de esta página, que no deja crear llaves de acceso.
+            setTimeout(() => window.location.replace("/admin"), 1200);
         } catch {
             setError("No se pudo conectar. Revisa tu conexión.");
         } finally {

@@ -240,6 +240,9 @@ export async function PATCH(request: Request) {
             select: { id: true, name: true, role: true, isActive: true }
         });
 
+        // Una clave restablecida deja fuera a quien tenía la cuenta: sus llaves de acceso también, que entran sin clave.
+        if (password) await prisma.passkey.deleteMany({ where: { userId } });
+
         // Clave, rol o suspensión nuevos: las sesiones abiertas de esa persona dejan de valer.
         if (password || (role && role !== targetUser.role) || isActive === false) {
             await prisma.userSession.updateMany({

@@ -1,28 +1,31 @@
 "use client";
 
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { startRegistration } from "@simplewebauthn/browser";
 import { Check, Edit3, Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
-import { motivoLlave, type LlaveGuardada } from "@/lib/llaves";
+import { motivoLlave, type EstadoLlaves, type LlaveGuardada } from "@/lib/llaves";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { avisarLlaves } from "@/modules/portal/llaves-navegador";
 import { BLOQUE, BTN_ICONO, BTN_PRI, BTN_SEC, CAMPO, ETIQUETA, GIRO, TITULO_BLOQUE } from "./estilos";
 
+/** Marca que sobrevive a la recarga: al volver, el formulario aparece abierto. */
+const AGREGAR = "#agregar-llave";
 const fecha = (iso: string) => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Santiago" }).format(new Date(iso));
 
 async function pedir<T>(ruta: string, metodo: string, cuerpo?: unknown): Promise<T> {
-    const r = await fetch(`/api/auth/llaves/${ruta}`, { method: metodo, headers: { "Content-Type": "application/json" }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+    const r = await fetch(`/api/auth/llaves${ruta && `/${ruta}`}`, { method: metodo, headers: { "Content-Type": "application/json" }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
     const datos = await r.json().catch(() => ({})) as T & { error?: string };
     if (!r.ok) throw new Error(datos.error ?? "No hubo respuesta del servidor.");
     return datos;
 }
 
 /**
- * Las llaves de acceso de la cuenta: agregar, ponerles nombre y quitarlas. Al abrir y tras quitar una se le avisa al gestor
- * de llaves del equipo cuáles siguen sirviendo, para que no ofrezca una muerta.
+ * Las llaves de acceso de la cuenta: agregar, ponerles nombre y quitarlas. Al abrir y tras cada cambio se le avisa al gestor
+ * de llaves del equipo cuáles siguen sirviendo, para que no ofrezca una muerta. El aviso sale siempre de la lista recién
+ * leída del servidor: `iniciales` puede ser una copia vieja (al volver con «Atrás») y el gestor escondería llaves buenas.
  */
-export function LlavesDeAcceso({ rpID, quien, iniciales, puedeAgregar }: { rpID: string; quien: string | null; iniciales: LlaveGuardada[]; puedeAgregar: boolean }) {
+export function LlavesDeAcceso({ rpID, iniciales, puedeAgregar }: { rpID: string; iniciales: LlaveGuardada[]; puedeAgregar: boolean }) {
     const id = useId();
     const [llaves, setLlaves] = useState(iniciales);
     const [agregando, setAgregando] = useState(false);
@@ -30,7 +33,26 @@ export function LlavesDeAcceso({ rpID, quien, iniciales, puedeAgregar }: { rpID:
     const [error, setError] = useState("");
     const [editando, setEditando] = useState<string | null>(null);
 
-    useEffect(() => { void avisarLlaves(rpID, quien, llaves.map((l) => l.id)); }, [rpID, quien, llaves]);
+    const pedido = useRef(0);
+    const refrescar = useCallback(async () => {
+        const n = ++pedido.current, estado = await pedir<EstadoLlaves>("", "GET").catch(() => null);
+        if (!estado || n !== pedido.current) return;
+        setLlaves(estado.llaves);
+        await avisarLlaves(rpID, estado.quien, estado.llaves.map((l) => l.id));
+    }, [rpID]);
+    useEffect(() => { void refrescar(); }, [refrescar]);
+
+    // Quien llegó al panel navegando desde una página del sitio trae sus permisos, que no dejan crear llaves: se carga de nuevo.
+    const abrir = () => {
+        const permisos = (document as Document & { featurePolicy?: { allowsFeature(f: string): boolean } }).featurePolicy;
+        if (permisos && !permisos.allowsFeature("publickey-credentials-create")) { window.location.hash = AGREGAR; window.location.reload(); return; }
+        setAgregando(true);
+    };
+    useEffect(() => {
+        if (window.location.hash !== AGREGAR) return;
+        window.history.replaceState(window.history.state, "", window.location.pathname);
+        setAgregando(true);
+    }, []);
 
     const agregar = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
@@ -44,6 +66,7 @@ export function LlavesDeAcceso({ rpID, quien, iniciales, puedeAgregar }: { rpID:
             catch (fallo) { setError(motivoLlave(fallo) ?? "No se creó la llave. Si fue sin querer, inténtalo de nuevo con un código nuevo."); return; }
             const { llave } = await pedir<{ llave: LlaveGuardada }>("alta", "PUT", respuesta);
             setLlaves((l) => [...l, llave]);
+            void refrescar();
             setAgregando(false);
             toast.success("Llave agregada. La próxima vez entras con ella.");
         } catch (fallo) {
@@ -61,11 +84,12 @@ export function LlavesDeAcceso({ rpID, quien, iniciales, puedeAgregar }: { rpID:
     };
 
     const quitar = async (llave: LlaveGuardada) => {
-        if (!(await confirmar({ titulo: `¿Quitar «${llave.nombre}»?`, detalle: "Ese equipo ya no podrá entrar con su llave. Tu contraseña sigue sirviendo.", accion: "Quitar llave", peligro: true }))) return;
+        if (!(await confirmar({ titulo: `¿Quitar «${llave.nombre}»?`, detalle: "Ese equipo ya no podrá entrar con ella y se cierra la sesión que haya abierto así. Tu contraseña sigue sirviendo.", accion: "Quitar llave", peligro: true }))) return;
         try {
-            await pedir(encodeURIComponent(llave.id), "DELETE");
+            const { cerradas } = await pedir<{ cerradas: number }>(encodeURIComponent(llave.id), "DELETE");
             setLlaves((l) => l.filter((x) => x.id !== llave.id));
-            toast.success("Llave quitada");
+            void refrescar();
+            toast.success(cerradas ? "Llave quitada. También se cerró la sesión que tenía abierta." : "Llave quitada");
         } catch (fallo) { toast.error(fallo instanceof Error ? fallo.message : "No se pudo quitar la llave."); }
     };
 
@@ -129,7 +153,7 @@ export function LlavesDeAcceso({ rpID, quien, iniciales, puedeAgregar }: { rpID:
                     </div>
                 </form>
             ) : (
-                <button type="button" className={BTN_SEC} onClick={() => setAgregando(true)}><Plus size={16} aria-hidden="true" />Agregar una llave</button>
+                <button type="button" className={BTN_SEC} onClick={abrir}><Plus size={16} aria-hidden="true" />Agregar una llave</button>
             )}
         </section>
     );
