@@ -6,7 +6,7 @@ import {
 } from "@simplewebauthn/server";
 import { prisma } from "@/lib/prisma";
 import { getRedisClient } from "@/lib/redis";
-import { gestorDe, nombreLlave, type LlaveGuardada } from "@/lib/llaves";
+import { gestorDe, nombreLlave, type EstadoLlaves, type LlaveGuardada } from "@/lib/llaves";
 
 /**
  * Llaves de acceso (passkeys): el servidor guarda solo la clave pública. Cada reto sirve una vez y vence. Una llave exige
@@ -32,6 +32,12 @@ export async function llavesDe(userId: string): Promise<LlaveGuardada[]> {
         select: { id: true, name: true, aaguid: true, backedUp: true, createdAt: true, lastUsedAt: true },
     });
     return filas.map((f) => ({ id: f.id, nombre: f.name, gestor: gestorDe(f.aaguid), sincronizada: f.backedUp, creada: f.createdAt.toISOString(), usada: f.lastUsedAt?.toISOString() ?? null }));
+}
+
+/** Lo que el perfil le avisa al gestor del equipo. Siempre recién leído: con una lista vieja, el gestor escondería llaves buenas. */
+export async function estadoDeLlaves(userId: string): Promise<EstadoLlaves> {
+    const [llaves, usuario] = await Promise.all([llavesDe(userId), prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { passkeyUserId: true } })]);
+    return { llaves, quien: usuario.passkeyUserId };
 }
 
 /** El identificador que ve el gestor de llaves: 32 bytes al azar, uno por cuenta. */
@@ -87,7 +93,7 @@ export async function opcionesEntrada() {
     return opciones;
 }
 
-export type EntradaConLlave = { como: "ok"; userId: string } | { como: "desconocida" } | { como: "no" };
+export type EntradaConLlave = { como: "ok"; userId: string; llaveId: string } | { como: "desconocida" } | { como: "no" };
 
 export async function comprobarEntrada(respuesta: AuthenticationResponseJSON): Promise<EntradaConLlave> {
     const llave = await prisma.passkey.findUnique({ where: { id: respuesta.id }, include: { user: { select: { passkeyUserId: true } } } });
@@ -109,7 +115,7 @@ export async function comprobarEntrada(respuesta: AuthenticationResponseJSON): P
         where: { id: llave.id },
         data: { counter: BigInt(v.authenticationInfo.newCounter), backedUp: v.authenticationInfo.credentialBackedUp, lastUsedAt: new Date() },
     });
-    return { como: "ok", userId: llave.userId };
+    return { como: "ok", userId: llave.userId, llaveId: llave.id };
 }
 
 async function gastarReto(r: Awaited<ReturnType<typeof getRedisClient>>, respuesta: AuthenticationResponseJSON): Promise<boolean> {

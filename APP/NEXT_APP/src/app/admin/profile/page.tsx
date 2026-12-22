@@ -148,7 +148,7 @@ export default async function ProfilePage() {
                 createdAt: a.createdAt.toISOString(),
             }))}
             totalActivityCount={totalActivityCount}
-            llaves={{ rpID: sitioDeLlaves().rpID, quien: user.passkeyUserId, iniciales: settledValue(llavesResult, [], "passkeys") }}
+            llaves={{ rpID: sitioDeLlaves().rpID, iniciales: settledValue(llavesResult, [], "passkeys") }}
         />
     );
 }

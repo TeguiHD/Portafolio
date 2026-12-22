@@ -29,9 +29,14 @@ export async function DELETE(request: NextRequest, { params }: Contexto) {
     const donde = { id: (await params).id, userId: sesion.user.id };
     const llave = await prisma.passkey.findFirst({ where: donde, select: { name: true } });
     if (!llave || !(await prisma.passkey.deleteMany({ where: donde })).count) return no("Esa llave ya no está.", 404);
+    // Un equipo perdido puede tener el panel abierto: las sesiones que abrió esa llave se cierran, menos la que la está quitando.
+    const { count: cerradas } = await prisma.userSession.updateMany({
+        where: { userId: donde.userId, passkeyId: donde.id, isActive: true, NOT: { tokenId: sesion.user.sessionTokenId ?? "" } },
+        data: { isActive: false, revokedAt: new Date(), revokeReason: "llave_quitada" },
+    });
     const ipAddress = ipCliente(request.headers), userAgent = request.headers.get("user-agent") ?? undefined;
     SecurityLogger.auth({ success: true, userId: sesion.user.id, ipAddress, userAgent, method: "llave_quitada" });
-    await createAuditLog({ action: "passkey.deleted", category: "security", userId: sesion.user.id, metadata: { nombre: llave.name }, ipAddress, userAgent });
+    await createAuditLog({ action: "passkey.deleted", category: "security", userId: sesion.user.id, metadata: { nombre: llave.name, sesionesCerradas: cerradas }, ipAddress, userAgent });
     await createNotification({ type: "PASSWORD_CHANGED", priority: "HIGH", targetUserId: sesion.user.id, title: "Llave de acceso quitada", message: `«${llave.name}» ya no sirve para entrar a tu cuenta.` });
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, cerradas });
 }

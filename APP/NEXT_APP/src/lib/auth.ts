@@ -17,6 +17,7 @@ import { verifyMFA, useRecoveryCode } from "@/lib/mfa"
 import { sanitizeAuthRedirect } from "@/lib/url-security"
 import { comprobarEntrada } from "@/lib/llaves.server"
 import { checkRateLimit } from "@/lib/redis"
+import { logAuth } from "@/lib/audit"
 import type { AuthenticationResponseJSON } from "@simplewebauthn/server"
 import type { Role } from '@/generated/prisma/client'
 import { headers } from "next/headers"
@@ -435,6 +436,9 @@ const nextAuth = NextAuth({
                     SecurityLogger.auth({ success: false, userId, ipAddress, userAgent, reason, method: 'llave' })
                     return null
                 }
+                // La entrada con clave la anota el navegador; esta se anota aquí, donde ya se sabe si la llave sirvió.
+                const anotar = (action: "login.success" | "login.failed", userId: string | null, reason?: string) =>
+                    logAuth(action, userId, { metodo: "llave", ...(reason ? { reason } : {}) }, ipAddress, userAgent.slice(0, 500))
 
                 if (shouldBlockIp(ipAddress)) return rechazo('IP_BLOCKED_THREAT_SCORE')
                 if (!(await checkRateLimit(`llave:${ipAddress}`, 20, 15 * 60)).allowed) return rechazo('RATE_LIMITED')
@@ -444,12 +448,19 @@ const nextAuth = NextAuth({
                 const entrada = await comprobarEntrada(respuesta)
                 if (entrada.como === "desconocida") {
                     rechazo('PASSKEY_UNKNOWN')
+                    await anotar("login.failed", null, 'PASSKEY_UNKNOWN')
                     throw new LlaveDesconocidaError()
                 }
-                if (entrada.como === "no") return rechazo('PASSKEY_INVALID')
+                if (entrada.como === "no") {
+                    await anotar("login.failed", null, 'PASSKEY_INVALID')
+                    return rechazo('PASSKEY_INVALID')
+                }
 
                 const user = await prisma.user.findUnique({ where: { id: entrada.userId } })
-                if (!user?.isActive) return rechazo('ACCOUNT_SUSPENDED', entrada.userId)
+                if (!user?.isActive) {
+                    await anotar("login.failed", entrada.userId, 'ACCOUNT_SUSPENDED')
+                    return rechazo('ACCOUNT_SUSPENDED', entrada.userId)
+                }
                 if (!user.emailEncrypted) return rechazo('EMAIL_UNAVAILABLE', user.id)
 
                 // La pausa por claves fallidas no frena una llave: quien prueba claves ajenas no deja fuera a su titular.
@@ -460,6 +471,7 @@ const nextAuth = NextAuth({
                 await ingresoCorrecto(user.email, ipAddress)
                 const email = decryptEmail(user.emailEncrypted)
                 SecurityLogger.auth({ success: true, userId: user.id, ipAddress, userAgent, method: 'llave' })
+                await anotar("login.success", user.id)
 
                 return {
                     id: user.id,
@@ -470,6 +482,7 @@ const nextAuth = NextAuth({
                     loginIp: ipAddress,
                     loginUserAgent: userAgent,
                     loginGeo: geoDeCloudflare(headersList),
+                    loginLlave: entrada.llaveId,
                 }
             }
         })
@@ -492,6 +505,7 @@ const nextAuth = NextAuth({
                     loginIp?: string
                     loginUserAgent?: string
                     loginGeo?: GeoCloudflare
+                    loginLlave?: string
                 }
 
                 authToken.id = user.id as string
@@ -508,6 +522,7 @@ const nextAuth = NextAuth({
                         ipAddress: signedInUser.loginIp,
                         userAgent: signedInUser.loginUserAgent,
                         geo: signedInUser.loginGeo,
+                        passkeyId: signedInUser.loginLlave,
                         expiresAt: new Date(now + SESSION_MAX_AGE_SECONDS * 1000),
                     })
                 } catch (error) {

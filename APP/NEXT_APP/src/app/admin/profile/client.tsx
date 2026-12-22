@@ -55,7 +55,7 @@ interface ActivityInfo {
 }
 
 /** Las llaves de acceso, con el dominio y el identificador que ve el gestor de llaves del equipo. */
-interface Llaves { rpID: string; quien: string | null; iniciales: LlaveGuardada[] }
+interface Llaves { rpID: string; iniciales: LlaveGuardada[] }
 
 /** Una sola página (sin pestañas): el índice baja a cada sección. ?tab= de los enlaces viejos (notificaciones) lleva a su sección. */
 const SECCION_DE_TAB: Record<string, string> = { general: "datos", security: "seguridad", sessions: "sesiones", permissions: "permisos", activity: "actividad" };
