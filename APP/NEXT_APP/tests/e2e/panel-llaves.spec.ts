@@ -34,8 +34,10 @@ async function tocarLlave(page: Page, destino = "/acceso") {
     await cdp.send("WebAuthn.addCredential", { authenticatorId: id, credential: guardada });
     await page.goto(destino);
     await expect(page.getByLabel("Correo")).toHaveAttribute("autocomplete", "username webauthn");
+    // A veces responde la petición del campo de correo sin que nadie toque nada; tocar además el botón borraría su aviso.
+    const sola = page.waitForResponse((r) => r.url().includes("/api/auth/callback/llave"), { timeout: 2_000 }).catch(() => null);
     await cdp.send("WebAuthn.setAutomaticPresenceSimulation", { authenticatorId: id, enabled: true });
-    await page.getByRole("button", { name: "Entrar con llave de acceso" }).click({ timeout: 5_000 }).catch(() => undefined);
+    if (!(await sola)) await page.getByRole("button", { name: "Entrar con llave de acceso" }).click({ timeout: 5_000 });
     return { cdp, id };
 }
 const seccion = (page: Page) => page.getByRole("region", { name: "Llaves de acceso" });
