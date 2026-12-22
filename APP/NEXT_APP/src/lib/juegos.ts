@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "pool" | "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 export interface Juego {
     slug: SlugJuego;
@@ -49,6 +49,25 @@ export interface Juego {
 }
 
 export const JUEGOS: Juego[] = [
+    {
+        slug: "pool",
+        nombre: "Pool",
+        resumen: "Bola 8 sobre una mesa en 3D, con efecto, retroceso y bandas de verdad: contra el bot, de a dos o por enlace.",
+        descripcion: "Una mesa de pool con física propia: la bola se desliza, rueda y guarda el efecto que le dio el taco, así que un "
+            + "tiro bajo la trae de vuelta y uno de lado cambia el rebote. Apuntas con el mouse o el dedo, ves hacia dónde sale cada bola y "
+            + "puedes mirar desde el taco. Se juega bola 8 contra un bot en tres niveles, de a dos en el mismo equipo o con alguien más por "
+            + "enlace, sin cuenta ni descarga. La partida contra el bot queda guardada para seguirla después.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "Contra el bot, de a dos o por enlace",
+        genero: "Billar",
+        controles: {
+            pc: ["Apuntar: mueve el mouse, o flechas izquierda y derecha (con Mayús, más fino)", "Pegar: arrastra hacia atrás y suelta, o Espacio", "Fuerza: flechas arriba y abajo", "Efecto: arrastra el punto azul de la bola blanca", "Mirar desde el taco: C", "Mover la blanca: arrástrala, o W A S D"],
+            tactil: ["Apuntar: arrastra el dedo sobre la mesa, o toca un punto", "Pegar: baja la barra de fuerza y suelta", "Efecto: mueve el punto azul de la bola blanca", "Mover la blanca: arrástrala"],
+        },
+        creditos: [],
+        tam: [1240, 760],
+    },
     {
         slug: "la-feria",
         nombre: "La Feria",

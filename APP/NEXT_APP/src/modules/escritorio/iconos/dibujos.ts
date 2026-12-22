@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-la-feria" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-pool" | "juego-la-feria" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -93,6 +93,12 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<path d="M15.6 30.6l.9-4 2.5 2.1 2.5-2.1.9 4Z" fill="#d97706"/>`
         + `<circle cx="29" cy="19" r="7.2" fill="url(#${u}n)" stroke="#000" stroke-opacity=".35"/><circle cx="29" cy="19" r="4.6" fill="none" stroke="#fca5a5" stroke-opacity=".35"/>`
         + `<rect x="4.5" y="4.5" width="39" height="39" rx="6.5" fill="none" stroke="#0f172a" stroke-opacity=".2"/>`,
+
+    // Pool: el paño, la 8 y el taco que llega.
+    "juego-pool": (u) => `<defs>${lineal(`${u}a`, "#1f8a5e", "#0d4a33", 0, 1)}<radialGradient id="${u}b" cx=".36" cy=".3" r=".8"><stop stop-color="#5b606d"/><stop offset=".45" stop-color="#1c1e25"/><stop offset="1" stop-color="#08090c"/></radialGradient></defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="#7a3f1f"/><rect x="7" y="7" width="34" height="34" rx="6" fill="url(#${u}a)"/><circle cx="9.500" cy="9.500" r="4" fill="#0a0c10"/>`
+        + `<path d="M43 39.500 32.500 31l1-1.200L44 37.500Z" fill="#e9c48b"/><ellipse cx="24.500" cy="28" rx="11" ry="9.500" fill="#000" opacity=".28"/><circle cx="23" cy="25" r="11" fill="url(#${u}b)"/><circle cx="21" cy="22.500" r="5.600" fill="#f6f1e2"/>`
+        + `<path d="M21 22.300a1.700 1.600 0 1 0 0-3.200 1.700 1.600 0 0 0 0 3.200Zm0 0a2 1.900 0 1 0 0 3.700 2 1.900 0 0 0 0-3.700Z" fill="none" stroke="#14161b" stroke-width="1.300"/>`,
 
     // La Feria: el toldo a rayas y el cajón con fruta.
     "juego-la-feria": (u) => `<defs>${lineal(`${u}a`, "#33548c", "#e9a07a", 0, 1)}</defs>`
