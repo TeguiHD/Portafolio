@@ -6,3 +6,4 @@ UPDATE "Tool" SET description = 'Calcula red, máscara y rango en IPv4 o IPv6, d
 UPDATE "Tool" SET description = 'Muestra lo que una foto dice de ti (lugar, fecha, equipo, si es de IA) y descarga copias sin esos datos.' WHERE slug = 'metadatos';
 UPDATE "Tool" SET description = 'Esconde un mensaje en los píxeles de una imagen, con contraseña si quieres, y lee el que trae otra.' WHERE slug = 'esteganografia-imagen';
 UPDATE "Tool" SET description = 'Convierte una imagen o tu cámara en vivo en arte ASCII o braille, y descárgalo en PNG, texto o HTML.' WHERE slug = 'ascii';
+UPDATE "Tool" SET description = 'Crea un código QR, o cien de una lista, con tu diseño y en PNG o SVG. También lee uno antes de abrirlo.' WHERE slug = 'qr';

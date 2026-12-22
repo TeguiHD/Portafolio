@@ -33,7 +33,7 @@ export interface ToolCopy {
 export const TOOLS_COPY: Record<string, ToolCopy> = {
     qr: {
         intro:
-            "Este generador crea códigos QR para enlaces, texto, WiFi, contactos, eventos y experiencias de realidad aumentada. Personaliza el diseño y descarga el resultado en PNG o SVG, sin marca de agua. Los datos quedan codificados en el patrón; el QR no caduca por una suscripción. Los enlaces necesitan que su destino siga disponible. En el modo AR, el QR abre el visor de este sitio y los archivos 3D alojados en las URLs que indiques.",
+            "Este generador crea códigos QR para enlaces, texto, WiFi, contactos, eventos y experiencias de realidad aumentada, de a uno o hasta 200 desde una lista. Los datos quedan escritos en el patrón: no hay marca de agua ni una suscripción que los haga caducar. Después de cada cambio el sitio escanea su propio código para confirmar que se lee, y te dice de qué tamaño imprimirlo. También hace lo contrario: abre la imagen de un QR ajeno y muestra a dónde lleva antes de que lo visites.",
         steps: [
             {
                 title: "Elige el tipo de contenido",
@@ -45,11 +45,11 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
             {
                 title: "Ajusta diseño y logo",
-                body: "Elige un estilo listo o define colores, degradado y la forma de los módulos y los ojos. Mantén el cuerpo oscuro sobre fondo claro: la herramienta avisa si el contraste es bajo. Si agregas un logo, la corrección de errores pasa a H.",
+                body: "Elige un estilo listo o define colores, degradado y la forma de los módulos y los ojos. Puedes sumar un logo y una línea de texto debajo, como «Escanea para ver la carta». Cuando cambias algo, la página escanea el resultado y avisa si no se pudo leer.",
             },
             {
                 title: "Descarga en PNG o SVG",
-                body: "PNG, de 256 a 2048 píxeles, sirve para pantalla y redes. Para imprimir usa SVG: es vectorial y se amplía a cualquier tamaño sin pixelarse, desde una tarjeta hasta un pendón.",
+                body: "PNG, de 256 a 2048 píxeles, sirve para pantalla y redes. Para imprimir usa SVG: se amplía a cualquier tamaño sin pixelarse. La tabla «De qué tamaño imprimirlo» da el lado mínimo según la distancia desde la que lo van a escanear.",
             },
         ],
         useCases: [
@@ -71,6 +71,18 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
         ],
         faq: [
+            {
+                question: "¿Cómo creo muchos códigos QR de una vez?",
+                answer: "Elige «Crear varios» y pega una lista con un código por línea: el nombre, un punto y coma y el contenido. También sirven dos columnas copiadas de una planilla. Todos salen con el mismo diseño, con el nombre escrito debajo si quieres, en un ZIP de PNG o SVG. Caben hasta 200 por tanda.",
+            },
+            {
+                question: "¿Cómo sé a dónde lleva un QR antes de abrirlo?",
+                answer: "Elige «Leer uno» y arrastra o pega una captura del código. Verás el sitio de verdad, si va sin cifrar, si es un enlace acortado y si el dominio usa letras que imitan a otras. La página no visita el enlace ni consulta listas de sitios peligrosos: muestra lo que está escrito para que decidas tú.",
+            },
+            {
+                question: "¿De qué tamaño tengo que imprimir un código QR?",
+                answer: "La regla de uso común es un décimo de la distancia: para escanearlo a un metro, unos 10 cm de lado. Eso vale para un código simple. Si guarda más texto tiene más cuadritos y debe crecer en la misma proporción. La página hace esa cuenta con tu código y nunca recomienda menos de 2 cm.",
+            },
             {
                 question: "¿Cómo creo un QR con realidad aumentada?",
                 answer: "Elige Realidad aumentada, añade una URL HTTPS pública del modelo GLB o glTF y, para iPhone o iPad, un archivo USDZ. Prueba la vista 3D y descarga el QR. La herramienta enlaza un modelo existente: no convierte una fotografía en un objeto 3D. La disponibilidad de AR depende del móvil y de sus servicios.",

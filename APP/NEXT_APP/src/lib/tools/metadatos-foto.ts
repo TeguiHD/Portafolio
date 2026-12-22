@@ -73,17 +73,15 @@ function readTagValue(
 
     switch (type) {
         case 2: {
-            const maxLen = Math.min(count - 1, 1000);
-            let str = "";
-            for (let i = 0; i < maxLen; i++) {
-                if (dataOffset + i >= view.byteLength) break;
-                const char = view.getUint8(dataOffset + i);
-                if (char === 0) break;
-                if (char >= 32 && char <= 126) {
-                    str += String.fromCharCode(char);
-                }
+            // El formato dice ASCII, pero los equipos guardan tildes: casi siempre en UTF-8 y los antiguos en Latin-1.
+            const bytes: number[] = [];
+            for (let i = 0; i < Math.min(count, 1000) && dataOffset + i < view.byteLength; i++) {
+                const byte = view.getUint8(dataOffset + i);
+                if (byte === 0) break;
+                if (byte >= 32 && byte !== 127) bytes.push(byte);
             }
-            return str;
+            const crudo = new Uint8Array(bytes);
+            try { return new TextDecoder("utf-8", { fatal: true }).decode(crudo); } catch { return new TextDecoder("windows-1252").decode(crudo); }
         }
         case 3:
             return getUint16(dataOffset);

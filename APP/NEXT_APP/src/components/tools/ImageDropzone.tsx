@@ -339,7 +339,7 @@ export function ImageDropzone({
                     <span className="dropzone-glyph relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 shadow-lg" style={{ background: `${accentColor}10`, color: accentColor }}>{isValidating ? <LoaderCircle size={28} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ImagePlus size={28} strokeWidth={1.5} aria-hidden="true" />}</span>
                     <div><p className="text-sm font-medium text-white">{isDragging ? (multiple ? "Suelta las imágenes para empezar" : "Suelta la imagen para empezar") : label}</p><p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-400">{sublabel || listaFormatos(accept)}</p></div>
                     <button type="button" onClick={() => inputRef.current?.click()} disabled={isValidating} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-100 px-5 text-xs font-semibold text-slate-950 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-teal-300"><Upload size={15} aria-hidden="true" />{isValidating ? "Preparando imagen…" : multiple ? "Seleccionar imágenes" : "Seleccionar imagen"}</button>
-                    <p className="text-[11px] text-slate-400">{pistaPegar} · hasta {maxMb} MB{multiple ? ` · ${MAX_LOTE} imágenes a la vez` : ""}</p>
+                    <p className="text-[11px] text-slate-400">{pistaPegar}, de hasta {maxMb} MB{multiple ? ` y ${MAX_LOTE} a la vez` : ""}</p>
                 </div>
             )}
             {isValidating && <p role="status" className="mt-2 text-xs text-slate-400">Leyendo y comprobando la imagen…</p>}

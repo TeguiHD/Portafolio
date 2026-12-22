@@ -86,7 +86,7 @@ test("qr: el enlace pegado con espacios no entra al código y el error de RA sal
     expect(await leerQr(page)).toBe("https://ejemplo.cl/ruta");
 
     await page.goto("/herramientas/qr?tipo=ar");
-    await page.getByLabel("Modelo 3D · GLB / glTF", { exact: true }).fill("http://example.com/objeto.glb");
+    await page.getByLabel("Modelo 3D (GLB o glTF)", { exact: true }).fill("http://example.com/objeto.glb");
     await expect(page.getByRole("alert").filter({ hasText: "El modelo 3D debe ser" })).toHaveCount(1);
     await expect(page.getByRole("status").filter({ hasText: "Revisa el contenido" })).toBeVisible();
 });
@@ -176,6 +176,8 @@ test("base64: Base64 URL sin relleno se decodifica y los bytes que no son texto 
 });
 
 test("ascii: abre con un ejemplo, cambia con cada ajuste y baja en los cuatro formatos", async ({ page }) => {
+    // Con movimiento reducido la regla general de las herramientas anima el tamaño de letra: la medida salía mal y el dibujo, diminuto.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/herramientas/ascii");
     const marco = page.getByRole("region", { name: "Resultado en ASCII" }), vista = marco.locator("pre");
     await expect(vista).toContainText("@");

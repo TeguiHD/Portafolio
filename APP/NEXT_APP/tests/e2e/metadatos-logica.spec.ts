@@ -30,6 +30,13 @@ test("la foto de ejemplo dice dónde, quién, cuándo y con qué", () => {
     expect(loQueDice(l)).toEqual(["Dónde se tomó, con precisión de metros (a 570 m de altitud).", "Un nombre: Francisca Ejemplo.", "Cuándo se tomó: 18-09-2026 16:42:10.", "Con qué equipo: Marca de ejemplo Celular X."]);
 });
 
+test("las tildes de los nombres no se pierden, en UTF-8 ni en Latin-1", () => {
+    const exif = exifDeEjemplo(), n = Buffer.from(exif).indexOf("Francisca Ejemplo");
+    expect(dato(leerFoto(jpeg(exif)), "Programa")).toBe("Cámara 4.2");
+    const antigua = exifDeEjemplo(); antigua.set(Buffer.from("José Ñandú\0", "latin1"), n);
+    expect(dato(leerFoto(jpeg(antigua)), "Autor")).toBe("José Ñandú");
+});
+
 test("la copia limpia no trae nada y conserva la imagen", () => {
     const original = jpeg(exifDeEjemplo(), segmento(0xE1, `http://ns.adobe.com/xap/1.0/\0${IA}`), segmento(0xFE, "hecho por mí"), segmento(0xDB, [1, 2, 3])), { limpia } = limpiarFoto(original);
     expect(Buffer.from(limpia)).toEqual(Buffer.from(jpeg(segmento(0xDB, [1, 2, 3]))));

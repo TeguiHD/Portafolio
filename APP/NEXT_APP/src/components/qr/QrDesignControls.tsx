@@ -12,16 +12,22 @@ function Shape({ shape, eye }: { shape: QRStyle | EyeStyle; eye: boolean }) {
 }
 
 export function QrShapePicker<T extends QRStyle | EyeStyle>({ label, value, options, onChange, eye = false }: { label: string; value: T; options: T[]; onChange: (value: T) => void; eye?: boolean }) {
-    return <fieldset className="min-w-0"><legend className="mb-2 text-xs text-slate-300">{label}</legend><div className="grid grid-cols-5 gap-1.5">
-        {options.map(shape => <button key={shape} type="button" aria-label={names[shape]} title={names[shape]} aria-pressed={value === shape} onClick={() => onChange(shape)} className="qr-shape-button"><Shape shape={shape} eye={eye} /><span className="text-[10px]">{names[shape]}</span></button>)}
-    </div></fieldset>;
+    return (
+        <fieldset className="qr-formas"><legend className="md-etiqueta">{label}</legend>
+            <div>{options.map((shape) => <button key={shape} type="button" aria-label={names[shape]} aria-pressed={value === shape} onClick={() => onChange(shape)} className="qr-forma"><Shape shape={shape} eye={eye} /><span>{names[shape]}</span></button>)}</div>
+        </fieldset>
+    );
 }
 
 export function QrColorField({ label, color, onChange }: { label: string; color: string; onChange: (value: string) => void }) {
     const [draft, setDraft] = useState(color);
     useEffect(() => setDraft(color), [color]);
-    return <div className="min-w-0"><p className="mb-2 text-xs text-slate-300">{label}</p><div className="flex min-h-11 items-center gap-2 rounded-lg border border-white/10 bg-[#0b111a] px-2">
-        <input type="color" aria-label={label} value={color} onChange={event => onChange(event.target.value)} className="h-8 w-8 shrink-0 cursor-pointer border-0 bg-transparent p-0" />
-        <input aria-label={`${label} hexadecimal`} value={draft} maxLength={7} spellCheck={false} onChange={event => { setDraft(event.target.value); if (/^#[\da-f]{6}$/i.test(event.target.value)) onChange(event.target.value); }} onBlur={() => setDraft(color)} className="min-w-0 w-full bg-transparent font-mono text-xs uppercase text-slate-200 outline-none" />
-    </div></div>;
+    return (
+        <div className="md-campo"><p className="md-etiqueta">{label}</p>
+            <div className="qr-color">
+                <input type="color" aria-label={label} value={color} onChange={(event) => onChange(event.target.value)} />
+                <input aria-label={`${label} hexadecimal`} value={draft} maxLength={7} spellCheck={false} onChange={(event) => { setDraft(event.target.value); if (/^#[\da-f]{6}$/i.test(event.target.value)) onChange(event.target.value); }} onBlur={() => setDraft(color)} />
+            </div>
+        </div>
+    );
 }

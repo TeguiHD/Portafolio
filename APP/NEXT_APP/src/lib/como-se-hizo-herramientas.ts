@@ -96,10 +96,10 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         ],
     },
     "qr": {
-        para: "Crear un código QR para un enlace, una red Wi-Fi, un contacto, un evento o un modelo 3D, listo para imprimir o compartir.",
+        para: "Crear códigos QR para un enlace, una red Wi-Fi, un contacto o un modelo 3D, de a uno o desde una lista, y saber a dónde lleva uno ajeno antes de abrirlo.",
         reviso: "QRCode Monkey y TQRCG, el 21-11-2026. El contenido sigue el formato de cada tipo: vCard 3.0 (RFC 2426), eventos iCalendar (RFC 5545), MECARD y Wi-Fi como los lee ZXing y BIP-21 para Bitcoin.",
-        funciona: "Corre en tu navegador con la biblioteca qrcode 1.5.4; solo la vista 3D de realidad aumentada carga el modelo desde su dirección. La forma de cada módulo se define una vez como trazado SVG, así el PNG y el SVG salen iguales. Con logo se usa la corrección H, la que tolera más daño.",
-        comprueba: "Las pruebas leen el QR de la vista previa y comparan el texto: un enlace, una red Wi-Fi con «año;2026» y un texto con ñ y emojis. El PNG de 512 px mide 512 × 512, también en pantallas de alta densidad.",
+        funciona: "Corre en tu navegador con la biblioteca qrcode 1.5.4; solo la vista 3D carga el modelo desde su dirección. La forma de cada módulo se define una vez como trazado SVG, así el PNG y el SVG salen iguales. Tras cada cambio, jsQR escanea el dibujo y avisa si no se lee.",
+        comprueba: "Las pruebas leen la vista previa y comparan el texto: un enlace, una red Wi-Fi con «año;2026» y un texto con ñ y emojis. El PNG de 512 px mide 512 × 512. Otra pasa una lista a un ZIP, abre los archivos y los escanea.",
         fuentes: [
             { nombre: "RFC 2426: vCard 3.0", url: "https://www.rfc-editor.org/rfc/rfc2426" },
             { nombre: "RFC 5545: iCalendar", url: "https://www.rfc-editor.org/rfc/rfc5545" },

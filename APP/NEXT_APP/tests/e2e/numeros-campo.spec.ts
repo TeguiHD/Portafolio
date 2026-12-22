@@ -193,8 +193,8 @@ test.describe("campo numérico: fuente", () => {
     const EXCEPCIONES: Record<string, number> = {
         "app/acceso/page.tsx": 1, // código de acceso (OTP)
         "app/admin/profile/client.tsx": 2, // códigos de la app de autenticación
-        "app/herramientas/subredes/page.tsx": 1, // prefijo CIDR
-        "app/herramientas/qr/page.tsx": 2, // latitud y longitud
+        "app/herramientas/subredes/page.tsx": 4, // prefijo CIDR y el de las partes al dividir
+        "components/qr/QrFormularios.tsx": 2, // latitud y longitud
         "components/tools/ImageTransformStudio.tsx": 3, // ancho, alto y lado máximo en píxeles
         "app/admin/gestion-comercial/contratos/contracts-list.tsx": 2, // días de aviso
         "app/admin/gestion-comercial/pagos/registrar-pago.tsx": 4, // cuota número y total de cuotas
