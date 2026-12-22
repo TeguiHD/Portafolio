@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
@@ -108,7 +108,7 @@ export default function ConversorDeUnidades() {
             </LadoCabecera>
             <div className="md-cifra">
                 <p className="md-rotulo">{formatoCL(base)} {de.simbolo} en {a.nombre.toLowerCase()}</p>
-                <p className="md-grande un-cifra"><output htmlFor="unidades-valor" aria-live="polite">{resultado !== null ? <>{formatoCL(resultado)} <small>{a.simbolo}</small></> : "—"}</output></p>
+                <p className="md-grande un-cifra" style={{ "--n": resultado !== null ? formatoCL(resultado).length + a.simbolo.length / 2 : 1 } as CSSProperties}><output htmlFor="unidades-valor" aria-live="polite">{resultado !== null ? <>{formatoCL(resultado)} <small>{a.simbolo}</small></> : "—"}</output></p>
             </div>
             <p id="unidades-error" className="cl-estado cl-mal" role="status">
                 {invalida ? "No es un número. Escribe, por ejemplo, 1,5 o 1.200, con la unidad si quieres." : bajoCero ? "Esa temperatura está bajo el cero absoluto (0 K = −273,15 °C): no existe." : fallo ? "No se pudo copiar: selecciona el texto y cópialo a mano." : ""}
@@ -122,7 +122,7 @@ export default function ConversorDeUnidades() {
                     <h3>Equivalencias de {formatoCL(base)} {de.simbolo}</h3>
                     <Accion onClick={() => void copiar(tabla.map((t) => `${t.valor === null ? "—" : formatoCL(t.valor)}\t${t.unidad.simbolo}\t${t.unidad.nombre}`).join("\n"), "tabla")}>{copiado === "tabla" ? "Tabla copiada" : "Copiar tabla"}</Accion>
                 </div>
-                <dl className="cl-filas">
+                <dl className="cl-filas" data-cortas="">
                     {tabla.map(({ unidad, valor }) => (
                         <div key={unidad.id} className="cl-fila" data-elegida={unidad.id === a.id || undefined}>
                             <dt>{unidad.nombre}</dt>

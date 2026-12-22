@@ -368,8 +368,8 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
     {
         slug: "metadatos",
         name: "Extractor de metadatos EXIF",
-        ancho: "estrecha",
-        description: "Muestra los datos ocultos de una foto (cámara, fecha, GPS) y descarga una copia sin ellos.",
+        ancho: "ancha",
+        description: "Muestra lo que una foto dice de ti (lugar, fecha, equipo, si es de IA) y descarga copias sin esos datos.",
         icon: "metadatos",
         category: "security",
         publicCategory: "seguridad",
@@ -407,7 +407,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
     {
         slug: "subredes",
         name: "Calculadora de subredes",
-        ancho: "estrecha",
+        ancho: "ancha",
         description: "Calcula red, máscara y rango en IPv4 o IPv6, divide una red en partes o repártela por equipos (VLSM).",
         icon: "subredes",
         category: "networking",

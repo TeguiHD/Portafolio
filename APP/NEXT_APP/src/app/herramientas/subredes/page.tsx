@@ -56,7 +56,7 @@ export default function CalculadoraDeSubredes() {
                 <input id="subred-prefijo" className="cl-entrada cl-chica" type="number" inputMode="numeric" min={0} max={tope} value={prefijo} aria-invalid={prefijoMalo || undefined} aria-describedby="subred-prefijo-error" onChange={(e) => cambiarPrefijo(e.target.value)} />
                 <p id="subred-prefijo-error" className="cl-estado cl-mal" role="status">{prefijoMalo ? `El prefijo IPv${v} va de 0 a ${tope}.` : ""}</p>
             </Campo>
-            {v === 4 ? <div className="md-selector md-fichas" role="group" aria-label="Prefijos comunes">{COMUNES.map((c) => <button key={c} type="button" aria-pressed={n === c} onClick={() => cambiarPrefijo(String(c))}>/{c}</button>)}</div> : null}
+            {v === 4 ? <div className="md-selector md-fichas sb-prefijos" role="group" aria-label="Prefijos comunes">{COMUNES.map((c) => <button key={c} type="button" aria-pressed={n === c} onClick={() => cambiarPrefijo(String(c))}>/{c}</button>)}</div> : null}
         </>
     );
     const entrada = (
@@ -98,7 +98,7 @@ export default function CalculadoraDeSubredes() {
             ) : r4 ? (
                 <>
                     <div className="md-cifra" aria-live="polite"><p className="md-rotulo">{red}</p><p className="md-grande">{cl.format(r4.usableHosts)}</p><p className="md-ayuda">{r4.usableHosts === 1 ? "dirección para un equipo" : "direcciones para equipos"}. {r4.rango === "Pública" ? "Es una red pública." : `Tipo de red: ${r4.rango.charAt(0).toLowerCase()}${r4.rango.slice(1)}.`}</p></div>
-                    <dl className="cl-filas">
+                    <dl className="cl-filas" data-cortas="">
                         {fila("Dirección de red", r4.networkAddress)}
                         {fila("Primera utilizable", r4.firstUsable)}
                         {fila("Última utilizable", r4.lastUsable)}
@@ -116,7 +116,7 @@ export default function CalculadoraDeSubredes() {
             ) : r6 ? (
                 <>
                     <div className="md-cifra" aria-live="polite"><p className="md-rotulo">{red}</p><p className="md-grande">{cantidad(1n << BigInt(128 - n))}</p><p className="md-ayuda">direcciones{n <= 64 ? `, o ${cantidad(1n << BigInt(64 - n))} ${n === 64 ? "red" : "redes"} /64` : ""}</p></div>
-                    <dl className="cl-filas">{fila("Dirección de red", r6.networkAddress)}{fila("Última dirección", r6.lastAddress)}{fila("Red sin abreviar", r6.networkFull)}{fila("Última sin abreviar", r6.lastAddressFull)}</dl>
+                    <dl className="cl-filas" data-cortas="">{fila("Dirección de red", r6.networkAddress)}{fila("Última dirección", r6.lastAddress)}{fila("Red sin abreviar", r6.networkFull)}{fila("Última sin abreviar", r6.lastAddressFull)}</dl>
                     <p className="cl-nota">En IPv6 no hay broadcast, y cada red de equipos usa un /64 para que la configuración automática funcione (RFC 4291).</p>
                 </>
             ) : null}

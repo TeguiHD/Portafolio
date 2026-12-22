@@ -75,9 +75,8 @@ test("metadatos: el video que algunos celulares pegan tras la foto (foto en movi
     // Lo pegado tras el EOI: un MP4 con su ubicación, como en las fotos en movimiento.
     const video = Buffer.from("\0\0\0\x18ftypmp42\0\0\0\0udta\xa9xyz+33.4489-070.6693/", "latin1");
     await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "movimiento.jpg", mimeType: "image/jpeg", buffer: Buffer.concat([conMpf, video]) });
-    await page.getByRole("button", { name: "Limpiar imagen y eliminar metadatos" }).click();
     const evento = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Descargar", exact: true }).click();
+    await page.getByRole("button", { name: "Descargar copia limpia" }).click();
     const limpia = await bytes(await evento);
     expect(limpia.includes(Buffer.from("ftypmp42", "latin1"))).toBe(false);
     expect(limpia.includes(Buffer.from("-070.6693", "latin1"))).toBe(false);
@@ -151,22 +150,49 @@ test("metadatos: EXIF tras XMP, exposición legible y copia limpia que conserva 
     await expect(main).toContainText("Pixel");
     await expect(main).toContainText("1/250 s");
     await expect(main).toContainText("Girada 90° a la derecha");
-    await expect(main).toContainText("Exposición de privacidad");
-    await page.getByRole("button", { name: "Limpiar imagen y eliminar metadatos" }).click();
-    await expect(main).toContainText("Solo se conserva la orientación");
+    await expect(main).toContainText("Con qué equipo: Pixel.");
     const evento = page.waitForEvent("download");
-    await page.getByRole("button", { name: "Descargar", exact: true }).click();
+    await page.getByRole("button", { name: "Descargar copia limpia" }).click();
     const descarga = await evento;
+    await expect(main).toContainText("Solo se conserva la orientación");
     expect(descarga.suggestedFilename()).toBe("ñandú_limpia.jpg");
     const limpia = await bytes(descarga);
     expect(limpia.includes(Buffer.from("Pixel", "latin1"))).toBe(false);
     expect(limpia.includes(Buffer.from("xmpmeta", "latin1"))).toBe(false);
     expect(limpia.includes(Buffer.from([0x01, 0x12, 0x00, 0x03, 0, 0, 0, 1, 0, 6]))).toBe(true);
 
-    // Otra imagen sin EXIF: no queda el puntaje de la foto anterior.
+    // Otra imagen sin EXIF: no queda nada de la foto anterior.
     await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "captura.png", mimeType: "image/png", buffer: await png(page, 40, 40) });
-    await expect(main).toContainText("Al limpiar este PNG");
-    await expect(main).not.toContainText("Exposición de privacidad");
+    await expect(main).toContainText("Nada: no trae datos de lugar, fecha, equipo ni autor.");
+    await expect(main).not.toContainText("Pixel");
+});
+
+test("metadatos: el ejemplo dice dónde se tomó, y varias fotos se limpian juntas en un ZIP", async ({ page }) => {
+    await page.goto("/herramientas/metadatos");
+    const resultado = page.locator(".md-resultado");
+    await page.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+    await expect(resultado).toContainText("Dónde se tomó, con precisión de metros");
+    await expect(resultado).toContainText("-33.437817, -70.650478");
+    await expect(resultado).toContainText("Un nombre: Francisca Ejemplo.");
+    await expect(page.getByRole("link", { name: "Ver en el mapa" })).toHaveAttribute("href", /openstreetmap\.org\/\?mlat=-33\.437817&mlon=-70\.650478/);
+
+    await page.getByRole("button", { name: "Quitar imagen" }).click();
+    await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles([
+        { name: "captura.png", mimeType: "image/png", buffer: await png(page, 40, 40) },
+        { name: "patio.jpg", mimeType: "image/jpeg", buffer: await jpegConExif(page) },
+        { name: "rota.jpg", mimeType: "image/jpeg", buffer: (await jpegConExif(page)).subarray(0, 300) },
+    ]);
+    // Abre la que más cuenta, no la primera.
+    await expect(page.getByRole("button", { name: /patio\.jpg/ })).toHaveAttribute("aria-pressed", "true");
+    await expect(resultado).toContainText("Con qué equipo: Pixel.");
+    const evento = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Descargar las 3 limpias (ZIP)" }).click();
+    const descarga = await evento;
+    expect(descarga.suggestedFilename()).toBe("fotos_limpias.zip");
+    const zip = await JSZip.loadAsync(await bytes(descarga));
+    expect(Object.keys(zip.files).sort()).toEqual(["captura_limpia.png", "patio_limpia.jpg"]);
+    expect((await zip.file("patio_limpia.jpg")!.async("nodebuffer")).includes(Buffer.from("Pixel", "latin1"))).toBe(false);
+    await expect(resultado.getByRole("status")).toContainText("No se pudo con 1: el archivo viene cortado o dañado.");
 });
 
 test("convertir-ico conserva tildes y ñ en el nombre del archivo", async ({ page }) => {
