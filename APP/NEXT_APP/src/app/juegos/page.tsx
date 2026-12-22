@@ -14,8 +14,8 @@ import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 
 /** /juegos: los juegos del sitio, cada uno con su página. Aquí no se carga ninguno. */
-const TITULO = "Juegos en el navegador";
-const DESCRIPCION = "Ajedrez, Damas, Reversi, Sudoku, Buscaminas, Gato y Cuatro en línea contra un bot o a solas, e Hypersomnia en línea. Gratis y sin instalar nada.";
+const TITULO = "Juegos gratis en el navegador, sin instalar";
+const DESCRIPCION = `Pool en 3D, Pichanga y otros ${JUEGOS.length - 2} juegos: contra un bot, de a dos en el mismo equipo o por enlace con un amigo. También Ajedrez, Sudoku y Buscaminas.`;
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
