@@ -88,7 +88,7 @@ test.describe("Detalles: hero", () => {
 test.describe("Detalles: páginas públicas", () => {
     test("el 404 abierto en una pestaña nueva: «Volver atrás» lleva al inicio en vez de no hacer nada", async ({ page }) => {
         await page.goto("/esta-ruta-no-existe");
-        await page.getByRole("button", { name: "Volver atrás" }).click();
+        await page.getByRole("link", { name: "Volver atrás" }).click();
         await expect(page).toHaveURL(/\/$/);
     });
 
