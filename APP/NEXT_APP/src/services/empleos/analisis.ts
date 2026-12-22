@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { Prisma } from "@/generated/prisma/client";
 import { calcular, type Calce, type CvParaCalce } from "@/lib/empleos/calce";
-import { revisarCambios, type Cambio, type Descartado } from "@/lib/empleos/cambios";
+import { revisarCambios, sinClaves, type Cambio, type Descartado } from "@/lib/empleos/cambios";
 import { nombreHabilidad } from "@/lib/empleos/habilidades";
 import { leerSueldo, type Moneda, type Periodo, type SueldoOferta } from "@/lib/empleos/sueldo-oferta";
 import { pedirIA, leerJson, type MotivoIA } from "@/lib/ia-panel";
@@ -65,6 +65,8 @@ Reglas:
 2. Prohibido inventar. En un cambio solo puedes usar tecnologías, cifras, empresas y logros que ya estén en ESA MISMA parte del CV. Si a la persona le falta algo, dilo en "dudas"; no lo escribas en el CV.
 3. Un cambio mejora la redacción: parte por el resultado, usa verbos en primera persona y acerca lo que ya hizo a lo que pide la oferta. No borres logros ni datos.
 4. Si no hay nada honesto que mejorar, deja "cambios" vacío.
+5. No supongas si la persona es hombre o mujer: evita palabras con género al hablar de ella («con ganas de aprender», no «dispuesto» ni «dispuesta»).
+6. e0, e1, p0… solo van en "donde". En los demás textos nombra la empresa o el proyecto.
 Respondes solo con este JSON:
 {"veredicto":"dos frases: si conviene postular y la razón principal","dudas":[{"que":"lo más débil del CV frente a esta oferta","porque":"qué pensará quien lo lea"}],"preguntas":["pregunta que la persona debe hacerle a la empresa"],"prepara":[{"pregunta":"pregunta probable de la entrevista","como":"con qué parte real del CV conviene responder"}],"mensaje":"mensaje breve para postular (máximo 90 palabras), sin saludo genérico ni promesas","cambios":[{"donde":"cv, e0, e1, p0…","campo":"titulo | resumen | descripcion | logros","despues":"texto nuevo completo (los logros, uno por línea)","porque":"motivo en una frase"}]}
 Máximo 3 dudas, 4 preguntas, 4 de prepara y 5 cambios.`;
@@ -94,12 +96,13 @@ export async function leerConIA(userId: string, analisisId: string): Promise<{ l
     if (!r.ok) return { motivo: r.motivo };
     const d = leerJson(r.texto);
     if (!d) return { motivo: "caida" };
+    const dicho = (v: unknown, max: number) => sinClaves(frase(v, max), cv);
     const { cambios, descartados } = revisarCambios(d.cambios, cv, { aniosCv: c?.aniosCv ?? 0, cargo: a.vacancy.title, empresa: a.vacancy.company });
     const lectura: LecturaIA = {
-        veredicto: frase(d.veredicto, 500), mensaje: frase(d.mensaje, 900), cambios, descartados, fecha: new Date().toISOString(),
-        dudas: lista(d.dudas, 3).map((x) => ({ que: frase(campo(x, "que"), 240), porque: frase(campo(x, "porque"), 300) })).filter((x) => x.que),
-        preguntas: lista(d.preguntas, 4).map((x) => frase(x, 240)).filter(Boolean),
-        prepara: lista(d.prepara, 4).map((x) => ({ pregunta: frase(campo(x, "pregunta"), 240), como: frase(campo(x, "como"), 320) })).filter((x) => x.pregunta),
+        veredicto: dicho(d.veredicto, 500), mensaje: dicho(d.mensaje, 900), cambios, descartados, fecha: new Date().toISOString(),
+        dudas: lista(d.dudas, 3).map((x) => ({ que: dicho(campo(x, "que"), 240), porque: dicho(campo(x, "porque"), 300) })).filter((x) => x.que),
+        preguntas: lista(d.preguntas, 4).map((x) => dicho(x, 240)).filter(Boolean),
+        prepara: lista(d.prepara, 4).map((x) => ({ pregunta: dicho(campo(x, "pregunta"), 240), como: dicho(campo(x, "como"), 320) })).filter((x) => x.pregunta),
     };
     await prisma.vacancyAnalysis.update({ where: { id: a.id }, data: { ai: lectura as unknown as Prisma.InputJsonValue } });
     return { lectura };

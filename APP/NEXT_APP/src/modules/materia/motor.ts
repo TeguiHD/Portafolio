@@ -374,7 +374,7 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
     const alRedimensionar = () => {
         clearTimeout(rt);
         rt = window.setTimeout(() => {
-            if (lienzo.clientWidth === W && lienzo.clientHeight === H) { medir(); return; }
+            if (lienzo.clientWidth === W && lienzo.clientHeight === H) { medir(); if (quieto) asentar(); return; }
             dimensionar(); delete hechas.figuras; delete hechas.texto; delete hechas.firma; mosaico = null; medir(); aplicar(); despertar();
         }, 150);
     };
@@ -383,7 +383,8 @@ export function crearMotor(lienzo: HTMLCanvasElement, op: { frente: HTMLElement;
     addEventListener("pointerup", alSoltar, { passive: true }); addEventListener("pointercancel", alCancelar, { passive: true });
     document.addEventListener("pointerleave", alSalir);
     addEventListener("scroll", alDesplazar, { passive: true });
-    const tamano = new ResizeObserver(alRedimensionar); tamano.observe(lienzo);
+    // También el alto de la página: al abrir un desplegable, lo de más abajo se corre y la figura tiene que ir con su ancla.
+    const tamano = new ResizeObserver(alRedimensionar); tamano.observe(lienzo); tamano.observe(document.body);
     const vigia = new MutationObserver(() => { leerColor(); if (quieto) asentar(); });
     // El tema y la temporada cambian los colores (apagar los adornos con la pestaña abierta, o cambiar de tema).
     vigia.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] });
