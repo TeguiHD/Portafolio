@@ -20,9 +20,25 @@ const DESTINO = fileURLToPath(new URL("../public/juegos/", import.meta.url));
 
 /** La partida que se guarda antes de abrir cada juego: una posición a media partida, con la persona por jugar. */
 const POSICIONES = {
+    // A media partida, mirando desde el taco: once en la mesa y la 11 al fondo.
+    pool: {
+        ventana: { width: 1800, height: 1100 },
+        area: ".po-escenario",
+        clave: "juegos:pool:partida",
+        valor: { v: 1, nivel: "medio", sonido: false, camara: "taco", partida: { modo: "duo", mesa: "S[0,11,0,2,0,0,0,-713502,351319,0,-614038,52574,0,-1296000,661000,1,700398,-539582,0,838500,159230,0,266043,-205549,0,-214597,357663,0,-794995,217826,0,-805963,-216764,0,0,685000,2,-376147,603159,0,628200,39562,0,1296000,-661000,6,-1296000,661000,1,-678715,485982,0,1296000,661000,3]" } },
+        antes: async (pagina) => {
+            await pagina.getByRole("button", { name: "Seguir donde quedaste" }).click();
+            await pagina.addStyleTag({ content: ".po-escenario > :not(canvas) { display: none !important; }" });
+            await pagina.locator(".po-escenario").focus();
+            for (let i = 0; i < 88; i++) await pagina.keyboard.press("ArrowRight");
+            await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
+            await pagina.waitForTimeout(1500);
+        },
+    },
     // Un difícil a medio camino, con la esquina girada para que se vea el cobre tendido.
     empalme: {
         ventana: { width: 1600, height: 1000 },
+        area: ".em-escenario",
         clave: "juegos:empalme:partida",
         valor: { v: 1, modo: "dificil", fecha: null, semilla: 7932, camino: [], ayudas: 0, sonido: false, lista: false },
         antes: async (pagina) => {
@@ -135,6 +151,10 @@ const POSICIONES = {
     },
 };
 
+const TABLEROS = new Set(["colectivo", "gato", "cuatro-en-linea", "ajedrez", "buscaminas", "sudoku", "damas", "reversi"]);
+/** Escenas anchas: se recortan por dentro, sin el borde ni el panel. */
+const LLENAS = new Set(["pool", "empalme"]);
+const DESDE = process.env.DESTINO ?? DESTINO;
 const slugs = process.argv.slice(2);
 if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {
     console.error(`Uso: capturas-juegos.mjs <${Object.keys(POSICIONES).join("|")}>…`);
@@ -145,21 +165,26 @@ if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {
 const navegador = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
     for (const slug of slugs) {
-        const { clave, valor, antes, ventana, area, fecha } = POSICIONES[slug];
-        const pagina = await navegador.newPage({ viewport: ventana ?? { width: 1280, height: 900 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
+        const { clave, valor, antes, ventana, area, fecha } = POSICIONES[slug], inclinada = TABLEROS.has(slug), llena = LLENAS.has(slug);
+        const pagina = await navegador.newPage({ viewport: ventana ?? { width: 1280, height: 900 }, colorScheme: slug === "comuna" ? "light" : "dark", deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
         if (fecha) await pagina.clock.setFixedTime(new Date(fecha));
         await pagina.addInitScript(([k, v]) => localStorage.setItem(k, v), [clave, JSON.stringify(valor)]);
         await pagina.goto(`${BASE}/juegos/${slug}`, { waitUntil: "networkidle" });
         // Sin las luces ni las partículas del fondo: la tarjeta muestra el juego.
-        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta, .pi-escenario canvas) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
+        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta, .pi-escenario canvas, .po-escenario canvas) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
         await pagina.locator(".pt").waitFor();
+        // La tarjeta vale todo el año: sin los adornos de la temporada en que se capturó.
+        await pagina.evaluate(() => document.documentElement.removeAttribute("data-temporada"));
         await antes?.(pagina);
         await pagina.waitForTimeout(400);
+        // Un tablero cuadrado de frente deja media tarjeta vacía: se acuesta como sobre una mesa y llena el cuadro.
+        if (inclinada) await pagina.addStyleTag({ content: `.pt-tablero { transform: perspective(1500px) translateY(-2%) rotateX(50deg) rotateZ(${slug === "colectivo" ? -12 : -22}deg) scale(1.24) !important; transform-origin: 50% 50%; } .pt-tablero > * { box-shadow: 0 60px 90px -30px rgb(0 0 0 / .7); } html, body, main { overflow: visible !important; }` });
+        if (inclinada || llena) await pagina.addStyleTag({ content: ".pt-panel { visibility: hidden !important; }" });
         // boundingBox mide desde la ventana y el recorte, desde la página: tienen que partir del mismo lugar.
         await pagina.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
         // El área del juego, agrandada hasta 16:9 con el fondo de la página alrededor (sin recortar el tablero ni el panel).
-        const caja = await pagina.locator(area ?? ".jg-escena").boundingBox();
-        const margen = area ? 10 : 28;
+        const caja = await pagina.locator(area ?? (inclinada ? ".pt-tablero" : ".jg-escena")).evaluate((n, plano) => { const r = n.getBoundingClientRect(); if (!plano) return { x: r.x, y: r.y, width: r.width, height: r.height }; const l = plano === 2 ? Math.min(r.width, (r.height * 16) / 9) * 0.97 : Math.min(r.width * 0.9, r.height * 1.5); return { x: r.x + (r.width - l) / 2, y: r.y + (r.height - (l * 9) / 16) / 2, width: l, height: (l * 9) / 16 }; }, llena ? 2 : inclinada ? 1 : 0);
+        const margen = inclinada || llena ? 0 : area ? 10 : 28;
         let w = caja.width + 2 * margen, h = caja.height + 2 * margen;
         if (w / h > 16 / 9) h = (w * 9) / 16; else w = (h * 16) / 9;
         const clip = { x: caja.x + caja.width / 2 - w / 2, y: caja.y + caja.height / 2 - h / 2, width: w, height: h };
@@ -169,7 +194,7 @@ try {
             const info = await sharp(png)
                 .resize({ width: ancho, height: Math.round((ancho * 9) / 16), fit: "cover" })
                 .avif({ quality: 55, effort: 6 })
-                .toFile(`${DESTINO}${slug}${sufijo}.avif`);
+                .toFile(`${DESDE}${slug}${sufijo}.avif`);
             console.log(`${slug}${sufijo}.avif`, `${info.width}×${info.height}`, `${Math.round(info.size / 1024)} KB`);
         }
     }
