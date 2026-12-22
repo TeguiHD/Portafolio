@@ -24,6 +24,10 @@ async function entrarAlPanel(page: Page) {
     await page.getByLabel("Contraseña", { exact: true }).fill(CLAVE!);
     await page.getByRole("button", { name: "Entrar" }).click();
     const campo = page.getByLabel("Código de tu app autenticadora"), usado = page.getByRole("alert").filter({ hasText: "no coincide" });
+    // Si rechaza el ingreso (por ejemplo, la IP de pruebas quedó en pausa por la batería), se dice al tiro en vez de esperar el tope.
+    const rechazo = page.getByRole("alert").filter({ hasText: "no coinciden" });
+    await expect(campo.or(rechazo)).toBeVisible({ timeout: 15_000 });
+    if (await rechazo.isVisible()) throw new Error("El sitio rechazó el correo o la contraseña de prueba, o la IP está en pausa: reinicia el servidor local.");
     for (let intento = 0; ; intento++) {
         await campo.fill(codigo(readFileSync(TOTP!, "utf8").trim()));
         await page.getByRole("button", { name: "Verificar y entrar" }).click();
