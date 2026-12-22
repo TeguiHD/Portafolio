@@ -1,19 +1,16 @@
 import "server-only";
 import http from "node:http";
 import https from "node:https";
-import { lookup as buscarDns, type LookupAddress } from "node:dns";
-import { isIP, type LookupFunction } from "node:net";
+import { isIP } from "node:net";
 import zlib from "node:zlib";
-import { domainToASCII } from "node:url";
-import { nombreReservado } from "@/lib/tools/dns-consulta";
-import { ipPermitida } from "./ip-permitida";
+import { crearLookup, ipPropia, nombrePublico } from "@/lib/red-publica";
 import { revisarCabeceras, revisarHtml, type ResultadoRevision } from "./revision";
 
 /**
  * El revisor público pide un sitio que escribe cualquiera: es la puerta clásica de SSRF (que el servidor termine pidiendo
  * algo de la red interna). Defensas, todas a la vez:
  *  - Solo http/https, sin usuario ni contraseña en la URL, sin puertos explícitos, sin IP literales ni nombres locales.
- *  - La resolución DNS la hace un lookup propio que rechaza si CUALQUIER dirección no es pública, y la conexión usa esa
+ *  - La resolución DNS la hace un lookup propio (red-publica.ts) que rechaza si CUALQUIER dirección no es pública, y la conexión usa esa
  *    misma dirección (no hay segunda resolución que se pueda cambiar entre medio: DNS rebinding).
  *  - Cada redirección se vuelve a validar igual; máximo 5.
  *  - Tope de tiempo total, tope de bytes leídos (también tras descomprimir) y solo se lee el cuerpo si es HTML.
@@ -27,32 +24,7 @@ const UA = "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537
 const MAX_BYTES = 3_000_000;
 const MAX_SALTOS = 5;
 
-/**
- * La IP pública propia (la del router de la casa): se pregunta a Cloudflare cada 10 minutos, porque es dinámica.
- * Si no se puede saber, se sigue sin ella (lo que se perdería es poco: el revisor solo devuelve doce sí/no).
- */
-let propia: { ip: string | null; at: number } = { ip: null, at: 0 };
-async function ipPropia(): Promise<string | null> {
-    if (Date.now() - propia.at < 10 * 60_000) return propia.ip;
-    try {
-        const t = await (await fetch("https://cloudflare.com/cdn-cgi/trace", { signal: AbortSignal.timeout(3000), cache: "no-store" })).text();
-        propia = { ip: /^ip=(.+)$/m.exec(t)?.[1]?.trim() ?? null, at: Date.now() };
-    } catch {
-        propia = { ip: propia.ip, at: Date.now() - 9 * 60_000 }; // reintenta en un minuto
-    }
-    return propia.ip;
-}
-
-const lookupSeguro: LookupFunction = (nombre, opciones, listo) => {
-    buscarDns(nombre, { all: true, family: 0 }, (err, direcciones: LookupAddress[]) => {
-        if (err) return listo(err, "", 4);
-        if (!direcciones.length || direcciones.some((d) => !ipPermitida(d.address, d.family, propia.ip))) {
-            return listo(Object.assign(new Error("IP_NO_PUBLICA"), { code: "IP_NO_PUBLICA" }), "", 4);
-        }
-        if ((opciones as { all?: boolean }).all) return (listo as unknown as (e: null, d: LookupAddress[]) => void)(null, direcciones);
-        listo(null, direcciones[0]!.address, direcciones[0]!.family);
-    });
-};
+const lookupSeguro = crearLookup();
 
 /** Valida y normaliza lo que escribe la persona. «ejemplo.cl» → https://ejemplo.cl/. */
 export function normalizarUrl(entrada: string): URL {
@@ -70,8 +42,7 @@ function validar(url: URL) {
     if (url.port) throw new ErrorRevision("url", "Solo se revisan sitios en los puertos normales (sin «:puerto» en la dirección).");
     const host = url.hostname.replace(/^\[|\]$/g, "");
     if (isIP(host)) throw new ErrorRevision("url", "Escribe el nombre del sitio, no una dirección IP.");
-    const ascii = domainToASCII(host);
-    if (!ascii || !ascii.includes(".") || nombreReservado(ascii)) throw new ErrorRevision("url", "Ese no es el nombre de un sitio público.");
+    if (!nombrePublico(host)) throw new ErrorRevision("url", "Ese no es el nombre de un sitio público.");
 }
 
 interface Respuesta { estado: number; cabeceras: Headers; cuerpo: string; url: string }
