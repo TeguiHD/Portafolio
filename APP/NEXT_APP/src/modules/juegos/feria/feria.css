@@ -1,0 +1,52 @@
+/* La Feria (prefijo fr-). En ancho, el cajón al medio con los puntos a un lado y los caseros al otro; en angosto, arriba. */
+.pt .pt-cuerpo:has(.fr-escena) { --lado: clamp(280px, min(100cqi - var(--relleno), (var(--lado-max) + 150px) * .62), 560px); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.fr-escena) { --lado: clamp(420px, min(100cqi - 372px - var(--relleno), (var(--lado-max) + 100px) * 1.28), 940px); } }
+.fr-escena { position: relative; container: feria / inline-size; display: grid; gap: 8px; aspect-ratio: 1.28; border-radius: 18px; overflow: hidden; isolation: isolate; color: #fff; background: #33406b;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.fr-escena[data-momento="jugando"] { touch-action: none; cursor: crosshair; }
+.fr-escena:focus { outline: none; }
+.fr-escena:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.fr-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.fr-escena:not([data-momento="jugando"]) .fr-lienzo { filter: brightness(.6) saturate(.9); }
+.fr-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fr-escena { grid-template-columns: minmax(96px, 1fr) minmax(0, 3.6fr) minmax(132px, 1.25fr); padding: 9% 14px 14px; }
+.fr-lado { display: grid; align-content: start; gap: 12px; }
+.fr-lado p { margin: 0; padding: 10px 14px; border-radius: 14px; background: rgb(14 20 38 / .78); }
+.fr-lado p > span:first-child { display: block; font-size: 13.5px; color: #ffffffc0; }
+.fr-puntos b { font-size: clamp(22px, 3.4cqi, 32px); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.fr-sigue canvas { display: block; margin: 4px auto 0; }
+.fr-cajon { min-height: 0; }
+.fr-caseros { display: grid; align-content: start; gap: 12px; }
+.fr-pedido { display: grid; gap: 6px; padding: 11px 13px; border: 2px solid transparent; border-radius: 14px; background: rgb(14 20 38 / .78); color: #fff; font: inherit; text-align: left; cursor: default; transition: background .2s, color .2s, scale .2s; }
+.fr-pedido[data-esta] { background: #ffc65c; color: #2b1a02; cursor: pointer; }
+.fr-pedido[data-esta]:hover { scale: 1.03; }
+.fr-pedido:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.fr-quien { font-size: 14px; font-weight: 650; line-height: 1.2; }
+.fr-pide { display: flex; gap: 2px; min-height: 34px; }
+.fr-paga { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13.5px; font-weight: 600; }
+.fr-paga i { min-width: 26px; padding: 2px 6px; border-radius: 8px; background: #ffffff24; font-style: normal; text-align: center; font-variant-numeric: tabular-nums; }
+.fr-pedido[data-esta] .fr-paga i { background: #2b1a0226; }
+.fr-paga i[data-apura] { background: #d8453a; color: #fff; }
+@container partida (max-width: 759px) {
+  .fr-escena { aspect-ratio: .66; }
+}
+@container feria (max-width: 560px) {
+  .fr-lado { grid-column: 1; grid-row: 1; gap: 6px; } .fr-caseros { grid-column: 2 / -1; grid-row: 1; grid-template-columns: 1fr 1fr; gap: 6px; } .fr-cajon { grid-column: 1 / -1; grid-row: 2; }
+  .fr-lado p { padding: 6px 10px; border-radius: 12px; } .fr-lado p > span:first-child { font-size: 12px; } .fr-puntos b { font-size: 21px; }
+  .fr-sigue { display: flex; align-items: center; justify-content: space-between; } .fr-sigue canvas { margin: 0; width: 32px !important; height: 32px !important; }
+  .fr-pedido { padding: 7px 9px; gap: 3px; align-content: space-between; } .fr-quien { font-size: 13px; } .fr-pide canvas { width: 29px !important; height: 29px !important; } .fr-paga { font-size: 13px; }
+}
+/* La rejilla se decide arriba (el contenedor no puede consultarse a sí mismo). */
+@container partida (max-width: 759px) { .fr-escena { grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 44px 8px 8px; } }
+.fr-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; }
+.fr-centro .boton { min-width: 190px; justify-content: center; font-size: 17px; }
+.fr-centro .linea { color: #fff; border-color: rgb(255 255 255 / .5); background: rgb(14 20 38 / .6); }
+.fr-ayuda { margin: 0; max-width: 27em; font-size: clamp(16px, 2.4cqi, 20px); font-weight: 550; line-height: 1.42; text-wrap: balance; text-shadow: 0 1px 10px rgb(9 13 22 / .8); }
+.fr-final { margin: 0; font-size: 18px; } .fr-final strong { display: block; margin-bottom: 6px; font-size: clamp(32px, 6cqi, 60px); font-weight: 850; line-height: 1; letter-spacing: -.02em; }
+.pt-marcador.fr-cuenta { grid-template-columns: 1fr 1fr; }
+.fr-escalera { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.fr-escalera li { position: relative; opacity: .38; } .fr-escalera li[data-hecha] { opacity: 1; }
+.fr-escalera canvas { display: block; }
+.fr-sonido { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--txt); font-size: 15px; cursor: pointer; }
+.fr-sonido input { width: 18px; height: 18px; accent-color: var(--acento); }
+@media (prefers-reduced-motion: reduce) { .fr-pedido { transition: none; } .fr-pedido[data-esta]:hover { scale: none; } }

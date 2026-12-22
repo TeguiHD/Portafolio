@@ -93,6 +93,14 @@ const POSICIONES = {
             await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
         },
     },
+    // Un día ya pasado (no cuenta la respuesta del que se juega), con tres intentos.
+    comuna: {
+        ventana: { width: 1600, height: 1000 },
+        clave: "juegos:comuna:partida",
+        fecha: "2026-12-06T12:00:00-03:00",
+        valor: { v: 1, fecha: "2026-12-06", intentos: ["07101", "15101", "04102"], cuentas: { jugadas: 23, racha: 4, mejor: 9, ganadas: 21, ultima: "2026-12-05", reparto: [1, 3, 6, 6, 4, 1] } },
+        antes: async (pagina) => { await pagina.locator(".cm-intentos li").nth(2).waitFor(); await pagina.mouse.move(0, 0); },
+    },
     // Un intermedio a medio despejar, con algunas banderas puestas.
     buscaminas: {
         clave: "juegos:buscaminas:partida",
@@ -137,8 +145,9 @@ if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {
 const navegador = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
     for (const slug of slugs) {
-        const { clave, valor, antes, ventana, area } = POSICIONES[slug];
+        const { clave, valor, antes, ventana, area, fecha } = POSICIONES[slug];
         const pagina = await navegador.newPage({ viewport: ventana ?? { width: 1280, height: 900 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
+        if (fecha) await pagina.clock.setFixedTime(new Date(fecha));
         await pagina.addInitScript(([k, v]) => localStorage.setItem(k, v), [clave, JSON.stringify(valor)]);
         await pagina.goto(`${BASE}/juegos/${slug}`, { waitUntil: "networkidle" });
         // Sin las luces ni las partículas del fondo: la tarjeta muestra el juego.

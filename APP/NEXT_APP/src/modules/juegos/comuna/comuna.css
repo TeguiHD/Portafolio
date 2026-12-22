@@ -1,0 +1,40 @@
+/* Comuna (prefijo cm-): una pieza de madera sobre la mesa; al terminar, calza en el mapa de su región. */
+.cm .pt-cuerpo { --lado: clamp(260px, min(100cqi - var(--relleno), var(--lado-max) * .74), 620px); }
+@container partida (min-width: 760px) { .cm .pt-cuerpo { --lado: clamp(280px, min(100cqi - 400px - var(--relleno), var(--lado-max)), 640px); } }
+.cm-mesa { position: relative; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: radial-gradient(90% 80% at 38% 26%, #2a3f6c, #17233f 78%); }
+:root[data-tema="claro"] .cm-mesa { background: radial-gradient(90% 80% at 38% 26%, #f4f8f7, #c6d8dc 85%); }
+.cm-pieza, .cm-region { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cm-sombra { fill: #050a16; opacity: .42; filter: blur(14px); }
+.cm-canto { fill: #a4632a; } .cm-canto use:nth-child(3n) { fill: #8d5220; }
+.cm-cara { fill: #f0b662; stroke: #ffdf9f; stroke-width: 4; stroke-linejoin: round; }
+.cm-pieza { animation: cm-cae .6s cubic-bezier(.2, 1.25, .35, 1) both; }
+@keyframes cm-cae { from { translate: 0 -34px; rotate: -5deg; opacity: .2; } }
+.cm-escala { position: absolute; left: 18px; bottom: 14px; margin: 0; font-size: 14px; color: #ffffffc4; }
+:root[data-tema="claro"] .cm-escala { color: var(--mut); }
+.cm-region path { fill: #263a63; stroke: #5a74a8; stroke-linejoin: round; }
+:root[data-tema="claro"] .cm-region path { fill: #e9f1f1; stroke: #93abb6; }
+.cm-region path[data-probada] { fill: #40588c; } :root[data-tema="claro"] .cm-region path[data-probada] { fill: #b9cdd6; }
+.cm-region path.cm-calza { fill: #f0b662; stroke: #ffdf9f; transform-box: fill-box; transform-origin: center; animation: cm-calza .75s cubic-bezier(.2, 1.1, .3, 1) both; }
+:root[data-tema="claro"] .cm-region path.cm-calza { fill: #e79a35; stroke: #8d5220; }
+@keyframes cm-calza { from { scale: 1.9; rotate: -7deg; opacity: 0; } }
+
+.cm-buscar { display: grid; gap: 7px; } .cm-buscar label { color: var(--mut); font-size: 14px; }
+.cm-campo { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.cm-campo input { min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 17px; }
+.cm-campo input:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.cm-campo ul { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; right: 0; margin: 0; padding: 6px; list-style: none; border: 1px solid var(--linea-2); border-radius: 14px; background: var(--sup); box-shadow: 0 18px 40px -18px #000a; }
+.cm-campo li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 44px; padding: 6px 12px; border-radius: 9px; color: var(--txt); font-size: 16.5px; cursor: pointer; }
+.cm-campo li span { color: var(--mut); font-size: 14px; text-align: right; } .cm-campo li[aria-selected="true"] { background: color-mix(in srgb, var(--boton) 24%, transparent); }
+.cm-error { margin: 0; color: var(--error); font-size: 15px; }
+.cm-intentos { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.cm-intentos li { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) auto 24px; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--fondo-2); color: var(--txt); font-size: 16px; font-variant-numeric: tabular-nums; }
+/* La barra de fondo es la cercanía: llena cuando es la misma comuna. */
+.cm-intentos li::before { content: ""; position: absolute; z-index: -1; inset: 0; background: color-mix(in srgb, var(--boton) calc(14% + 26% * var(--cerca)), transparent); transform-origin: left; scale: calc(.03 + .97 * var(--cerca)) 1; }
+.cm-intentos li[data-nuevo]::before { animation: cm-llega .55s var(--curva) both; } @keyframes cm-llega { from { scale: 0 1; } }
+.cm-intentos li[data-bien] { background: var(--boton); color: var(--boton-tinta); } .cm-intentos li[data-bien] span { grid-column: 2 / -1; }
+.cm-intentos b { font-weight: 650; overflow-wrap: anywhere; } .cm-intentos svg { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.cm-fin { display: grid; gap: 14px; } .cm-fin p { margin: 0; color: var(--mut); font-size: 16px; line-height: 1.5; }
+.cm-reparto { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+.cm-reparto li { display: grid; grid-template-columns: 14px minmax(0, 1fr); align-items: center; gap: 8px; color: var(--mut); }
+.cm-reparto i { padding: 2px 8px; border-radius: 5px; background: var(--linea-2); color: var(--txt); font-style: normal; text-align: right; box-sizing: border-box; min-width: max-content; } .cm-reparto li[data-hoy] i { background: var(--boton); color: var(--boton-tinta); }
+@media (prefers-reduced-motion: reduce) { .cm-pieza, .cm-region path.cm-calza, .cm-intentos li[data-nuevo]::before { animation: none; } }
