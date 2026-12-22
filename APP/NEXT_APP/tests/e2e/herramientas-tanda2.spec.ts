@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 /** Tanda 2 (19-11-2026): funciones nuevas de las herramientas. Sin red externa (DNS solo valida la entrada). */
 test.setTimeout(90_000);
@@ -156,6 +157,44 @@ test("aleatorio: con «reducir movimiento» sortea 3 ganadores distintos al tiro
     const nombres = await page.locator("ol li").allInnerTexts();
     const ganadores = nombres.map((t) => t.replace(/^\d+\.\s*/, "").trim()).filter((t) => ["Ana", "Beto", "Cata", "Dani", "Eli"].includes(t));
     expect(new Set(ganadores).size).toBe(3);
+});
+
+test("aleatorio: el acta trae la lista, y quien sale se puede quitar para el sorteo siguiente", async ({ page }) => {
+    await page.goto("/herramientas/aleatorio");
+    await page.locator("#aleatorio-lista").fill("Ana\nBeto\nCata\nAna");
+    await expect(page.getByText("Hay 1 nombre repetido")).toBeVisible();
+    await page.getByLabel("Contar una sola vez los nombres repetidos").check();
+    await expect(page.getByText("Lista de participantes (3)")).toBeVisible();
+    await page.getByRole("button", { name: "Sortear sin animación" }).click();
+    const ganador = await page.locator(".so-nombre").innerText();
+    expect(["Ana", "Beto", "Cata"]).toContain(ganador);
+    const descarga = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Descargar acta" }).click();
+    const texto = readFileSync((await (await descarga).path())!, "utf8");
+    expect(texto).toContain(`Ganador\n1. ${ganador}`);
+    expect(texto).toContain("Participantes (3)\n1. Ana\n2. Beto\n3. Cata");
+    await page.getByRole("button", { name: "Quitar de la lista" }).click();
+    await expect(page.getByText("Lista de participantes (2)")).toBeVisible();
+    await expect(page.locator("#aleatorio-lista")).not.toHaveValue(new RegExp(ganador));
+});
+
+test("aleatorio: grupos por cantidad o por tamaño, y números sin repetir en un rango", async ({ page }) => {
+    await page.goto("/herramientas/aleatorio");
+    await page.locator("#aleatorio-lista").fill("Ana, Beto, Cata, Dani, Eli, Fran, Gabi");
+    await page.getByRole("button", { name: "Grupos", exact: true }).click();
+    await page.getByRole("button", { name: "Personas por grupo" }).click();
+    await expect(page.getByText("Salen 3 grupos de 2 o 3 personas.")).toBeVisible();
+    await page.getByRole("button", { name: "Repartir en grupos" }).click();
+    const grupos = await page.locator(".so-grupos p").allInnerTexts();
+    expect(grupos.flatMap((g) => g.split(", ")).sort()).toEqual(["Ana", "Beto", "Cata", "Dani", "Eli", "Fran", "Gabi"]);
+    await page.getByLabel("Cuántas personas en cada uno").fill("9");
+    await expect(page.getByText("Necesitas al menos 2 participantes.")).toHaveCount(0);
+    await page.getByRole("button", { name: "Números", exact: true }).click();
+    await page.getByLabel("Hasta").fill("5");
+    await page.getByLabel("Cuántos números").fill("9");
+    await expect(page.getByText("Salen todos.")).toBeVisible();
+    await page.getByRole("button", { name: "Sacar 5 números" }).click();
+    expect((await page.locator(".so-numeros span").allInnerTexts()).sort()).toEqual(["1", "2", "3", "4", "5"]);
 });
 
 test("qr: avisa cuando el evento termina antes de empezar", async ({ page }) => {

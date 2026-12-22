@@ -1,0 +1,3 @@
+-- Herramientas rediseñadas el 22-12-2026 que además hacen algo nuevo: su línea del catálogo lo dice.
+UPDATE "Tool" SET description = 'Genera contraseñas o frases de paso al azar y revisa si la que ya usas apareció en una filtración.' WHERE slug = 'claves';
+UPDATE "Tool" SET description = 'Sortea ganadores con una ruleta, reparte una lista de nombres en grupos o saca números al azar.' WHERE slug = 'aleatorio';
