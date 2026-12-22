@@ -46,7 +46,7 @@ export default async function JobsDashboardPage() {
     const cifras = [
         { n: enProceso, t: "En proceso", d: agenda.length ? `${agenda.length} con fecha` : "ninguna con fecha" },
         { n: vivas.length - enProceso, t: "Por postular", d: "aún no enviadas" },
-        { n: guardadas, t: "Ofertas guardadas", d: `${mejores.length} buenas sin postular` },
+        { n: guardadas, t: "Ofertas guardadas", d: `${mejores.length} ${mejores.length === 1 ? "buena" : "buenas"} sin postular` },
         { n: enviadas ? `${Math.round((etapas[1]!.n / enviadas) * 100)} %` : "Sin datos", t: "Te responden", d: `de ${enviadas} enviadas` },
     ];
     return (

@@ -34,6 +34,11 @@ export function campoActual(cv: CvParaCalce, donde: string, campo: string): stri
     return !p ? null : campo === "descripcion" ? p.descripcion ?? "" : null;
 }
 
+/** Lo que la IA escribe para la persona: las claves con que recibe cada parte («e0», «p1») se cambian por su nombre. */
+export function sinClaves(t: string, cv: { experiencias: { empresa: string }[]; proyectos: { nombre: string }[] }): string {
+    return t.replace(/\b([ep])(\d{1,2})\b/gi, (clave, que: string, n: string) => (que.toLowerCase() === "e" ? cv.experiencias[Number(n)]?.empresa : cv.proyectos[Number(n)]?.nombre) || clave);
+}
+
 /** De qué parte del CV se puede sacar lo que se escribe en ese campo: el resumen usa todo; una experiencia, solo lo suyo. */
 function respaldo(cv: CvParaCalce, donde: string): string {
     const e = (x: CvParaCalce["experiencias"][number]) => [x.cargo, x.empresa, x.desde, x.hasta ?? "", x.descripcion ?? "", ...x.logros].join(". ");

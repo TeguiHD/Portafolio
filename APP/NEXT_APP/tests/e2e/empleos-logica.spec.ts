@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { detectar } from "../../src/lib/empleos/habilidades";
 import { aniosPedidos, desdeChile, htmlATexto, leerAlertas, leerExigencias, seniorityDe } from "../../src/lib/empleos/oferta";
 import { aniosDe, calcular, enMeses, queAprender, type CvParaCalce } from "../../src/lib/empleos/calce";
-import { invento, revisarCambios } from "../../src/lib/empleos/cambios";
+import { invento, revisarCambios, sinClaves } from "../../src/lib/empleos/cambios";
 import { aLiquido, enPesosAlMes, escribirSueldo, leerSueldo, mejora, percentil } from "../../src/lib/empleos/sueldo-oferta";
 import { PARAMETROS_SUELDO } from "../../src/lib/chile/parametros";
 import { leerJson } from "../../src/lib/json-ia";
@@ -253,4 +253,11 @@ test.describe("criterio de la decisión", () => {
         expect(c.decision).toBe("adapta");
         expect(c.motivo).toContain("nada concreto");
     });
+});
+
+test("la lectura no muestra las claves internas del CV (e0, p1): dice la empresa o el proyecto", () => {
+    const cv = { experiencias: [{ empresa: "Municipalidad de Prueba" }, { empresa: "Acme SpA" }], proyectos: [{ nombre: "Reservas" }] };
+    expect(sinClaves("En la descripción de e0 menciona los endpoints, y en P0 el despliegue.", cv)).toBe("En la descripción de Municipalidad de Prueba menciona los endpoints, y en Reservas el despliegue.");
+    // Lo que no es una clave de este CV queda igual.
+    expect(sinClaves("Usa e5, S3, p2p y EC2.", cv)).toBe("Usa e5, S3, p2p y EC2.");
 });
