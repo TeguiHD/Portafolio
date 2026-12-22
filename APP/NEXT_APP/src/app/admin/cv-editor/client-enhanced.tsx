@@ -3,19 +3,22 @@
 import { useState, useEffect, useCallback, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import {
     Award,
-    BarChart3,
     Briefcase,
+    BriefcaseBusiness,
     Download,
     Eye,
     FolderGit2,
     GraduationCap,
     Languages,
+    ListChecks,
     Loader2,
     Palette,
     Save,
     User,
     Wrench,
 } from "lucide-react";
+import { OfertasCv } from "./OfertasCv";
+import { RevisionCv } from "./RevisionCv";
 import { useToast } from "@/components/ui/Toast";
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
 import { BOTON, BOTON_SEC, CAMPO, ENLACE, ETIQUETA } from "@/modules/cv/components/estilos";
@@ -43,7 +46,7 @@ import {
     DEFAULT_DESIGN_CONFIG,
 } from "@/modules/cv/utils/cv-design";
 
-type Tab = "personal" | "experience" | "education" | "skills" | "projects" | "certifications" | "languages" | "design" | "latex";
+type Tab = "revision" | "offers" | "personal" | "experience" | "education" | "skills" | "projects" | "certifications" | "languages" | "design" | "latex";
 
 interface CvVersion {
     id: string;
@@ -144,19 +147,15 @@ export default function CvEditorPageClientEnhanced() {
     useEffect(() => {
         const loadVersions = async () => {
             try {
-                console.log("[CV Editor] Loading versions...");
                 const res = await fetch("/api/cv");
-                console.log("[CV Editor] Versions response status:", res.status);
                 if (res.ok) {
                     const responseData = await res.json();
-                    console.log("[CV Editor] Versions loaded:", responseData);
                     setVersions(responseData);
                     // ?versionId=… (el enlace «Abrir la versión adaptada» de Postulaciones) manda sobre la principal
                     const pedida = new URLSearchParams(window.location.search).get("versionId");
                     const versionPedida = pedida ? responseData.find((v: CvVersion) => v.id === pedida) : undefined;
                     const defaultVersion = responseData.find((v: CvVersion) => v.isDefault);
                     const versionToLoad = versionPedida || defaultVersion || responseData[0];
-                    console.log("[CV Editor] Version to load:", versionToLoad);
                     if (versionToLoad) {
                         await loadVersion(versionToLoad.id);
                     }
@@ -177,10 +176,7 @@ export default function CvEditorPageClientEnhanced() {
         try {
             const latexCode = generateLatexWithDesign(data, designConfig);
 
-            console.log("[CV Editor] Saving... currentVersionId:", currentVersionId);
-
             if (currentVersionId) {
-                console.log("[CV Editor] Using PUT to update version:", currentVersionId);
                 const res = await fetch(`/api/cv/${currentVersionId}`, {
                     method: "PUT",
                     headers: { "Content-Type": "application/json" },
@@ -301,6 +297,8 @@ export default function CvEditorPageClientEnhanced() {
         { id: "projects", label: "Proyectos", icon: <FolderGit2 className="size-4" aria-hidden="true" />, count: data.projects.length },
         { id: "certifications", label: "Certificaciones", icon: <Award className="size-4" aria-hidden="true" />, count: data.certifications?.length || 0 },
         { id: "languages", label: "Idiomas", icon: <Languages className="size-4" aria-hidden="true" />, count: data.languages?.length || 0 },
+        { id: "revision", label: "Revisión", icon: <ListChecks className="size-4" aria-hidden="true" /> },
+        { id: "offers", label: "Ofertas", icon: <BriefcaseBusiness className="size-4" aria-hidden="true" /> },
         { id: "design", label: "Diseño", icon: <Palette className="size-4" aria-hidden="true" /> },
         { id: "latex", label: "Exportar", icon: <Download className="size-4" aria-hidden="true" /> },
     ];
@@ -410,10 +408,6 @@ export default function CvEditorPageClientEnhanced() {
                     </div>
                 ))}
             </dl>
-
-            {currentVersionId && (
-                <CvJobsIntegrationPanel cvVersionId={currentVersionId} />
-            )}
 
             <div className={showPreview ? "grid grid-cols-1 items-start gap-8 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : ""}>
                 <div className="min-w-0">
@@ -608,6 +602,10 @@ export default function CvEditorPageClientEnhanced() {
                             />
                         )}
 
+                        {activeTab === "revision" && <RevisionCv cv={data} ir={setActiveTab} />}
+
+                        {activeTab === "offers" && <OfertasCv cvId={currentVersionId} sinGuardar={hasUnsavedChanges} />}
+
                         {activeTab === "design" && (
                             <DesignConfigPanel
                                 config={designConfig}
@@ -642,72 +640,5 @@ export default function CvEditorPageClientEnhanced() {
                 />
             )}
         </div>
-    );
-}
-
-// ─── Jobs Integration Panel ───────────────────────────────────────────────────
-
-type JobsSummary = {
-    analysisCount: number;
-    adaptationCount: number;
-    avgMatchScore: number | null;
-    latestAnalysisVacancy: string | null;
-};
-
-function CvJobsIntegrationPanel({ cvVersionId }: { cvVersionId: string }) {
-    const [summary, setSummary] = useState<JobsSummary | null>(null);
-    const [loading, setLoading] = useState(true);
-    const prevId = useRef<string | null>(null);
-
-    useEffect(() => {
-        if (prevId.current === cvVersionId) return;
-        prevId.current = cvVersionId;
-        setLoading(true);
-        fetch(`/api/cv/${cvVersionId}/jobs-summary`)
-            .then((r) => (r.ok ? r.json() : null))
-            .then((data) => setSummary(data))
-            .catch(() => setSummary(null))
-            .finally(() => setLoading(false));
-    }, [cvVersionId]);
-
-    if (loading) {
-        return <div aria-hidden="true" className="h-12 animate-pulse rounded-lg bg-[color-mix(in_srgb,var(--txt)_7%,transparent)] motion-reduce:animate-none" />;
-    }
-
-    const hasActivity = summary && (summary.analysisCount > 0 || summary.adaptationCount > 0);
-
-    return (
-        <section
-            aria-label="Uso de esta versión en Postulaciones"
-            className="flex flex-col gap-3 border-y border-[var(--linea)] py-3 sm:flex-row sm:items-center sm:gap-6"
-        >
-            <dl className="flex flex-1 flex-wrap items-center gap-x-6 gap-y-1 text-sm">
-                <div className="flex gap-1.5">
-                    <dt className="text-[var(--mut)]">Análisis:</dt>
-                    <dd className="m-0 font-semibold tabular-nums text-[var(--txt)]">{summary?.analysisCount ?? 0}</dd>
-                </div>
-                <div className="flex gap-1.5">
-                    <dt className="text-[var(--mut)]">Adaptaciones:</dt>
-                    <dd className="m-0 font-semibold tabular-nums text-[var(--txt)]">{summary?.adaptationCount ?? 0}</dd>
-                </div>
-                {summary?.avgMatchScore != null && (
-                    <div className="flex gap-1.5">
-                        <dt className="text-[var(--mut)]">Coincidencia promedio:</dt>
-                        <dd className="m-0 font-semibold tabular-nums text-[var(--txt)]">{Math.round(summary.avgMatchScore)}%</dd>
-                    </div>
-                )}
-                {hasActivity && summary?.latestAnalysisVacancy && (
-                    <div className="flex min-w-0 gap-1.5">
-                        <dt className="text-[var(--mut)]">Último:</dt>
-                        <dd className="m-0 max-w-[16rem] truncate text-[var(--txt)]">{summary.latestAnalysisVacancy}</dd>
-                    </div>
-                )}
-            </dl>
-
-            <a href="/admin/jobs/analysis" className={`${ENLACE} min-h-11 whitespace-nowrap text-sm font-semibold sm:min-h-0`}>
-                <BarChart3 className="size-4" aria-hidden="true" />
-                Analizar una vacante con este CV
-            </a>
-        </section>
     );
 }
