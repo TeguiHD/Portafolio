@@ -57,6 +57,6 @@ export const USOS = [
 export const PREGUNTAS = [
     { p: "¿Qué es un archivo GLB?", r: "Es un modelo 3D completo en un solo archivo: la forma, los colores, los materiales y las animaciones. Es la versión binaria de glTF, el formato abierto del grupo Khronos, y lo abren Blender, los navegadores y los teléfonos Android." },
     { p: "¿Necesito una buena tarjeta de video?", r: "Para ver esta esquina, no: se dibuja con la gráfica que traen los teléfonos y notebooks comunes. Para modelar escenas como esta en Blender también basta un equipo normal." },
-    { p: "¿El modelo que descargo queda igual que en pantalla?", r: "Trae la forma y los colores tal como están cuando lo descargas, con tu letrero. No trae la luz, las sombras ni los movimientos, porque esos los calcula la página." },
+    { p: "¿El modelo que descargo queda igual que en pantalla?", r: "Trae la forma y los colores tal como están cuando lo descargas, y la esquina lleva además tu letrero. No trae la luz, las sombras ni los movimientos, porque esos los calcula la página." },
     { p: "¿Lo que escribo en el letrero se guarda?", r: "No. El nombre se dibuja en tu equipo. Si copias el enlace, el nombre va en la parte que el navegador no le envía al servidor." },
 ];
