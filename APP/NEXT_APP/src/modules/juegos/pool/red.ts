@@ -1,4 +1,4 @@
-import { SAQUE_X, V_MAX, type Tiro } from "./motor";
+import { R, SAQUE_X, V_MAX, type Tiro } from "./motor";
 import type { Juego } from "./reglas";
 
 /**
@@ -43,8 +43,10 @@ export function desempacarApunte(t: string): Apunte | null {
     if (Math.abs(l - 1) > 0.01 || fuerza < 0 || fuerza > 1 || Math.abs(x) > 1.27 || Math.abs(y) > 0.635) return null;
     return { partida, numero, dx: dx / l, dy: dy / l, fuerza, x, y };
 }
+/** Que la blanca no quede encima de otra. Con una holgura: las dos mesas pueden diferir en la última cifra. */
+const libre = (j: Juego, [x, y]: [number, number]) => j.mesa.bolas.every((b) => !b.n || b.fuera || Math.hypot(b.x - x, b.y - y) > 2 * R - 1e-4);
 /** ¿Se puede jugar ese tiro ahora? El turno y el número tienen que calzar, y la blanca solo se mueve con la mano. */
 export function vale(j: Juego, partida: number, e: Envio, quien: 0 | 1): boolean {
     const b = j.mesa.bolas[0];
-    return e.partida === partida && e.numero === j.tiros && j.gana === null && j.turno === quien && (j.mano ? !j.saque || e.blanca[0] <= SAQUE_X + 1e-6 : Math.abs(b.x - e.blanca[0]) + Math.abs(b.y - e.blanca[1]) < 2e-6);
+    return e.partida === partida && e.numero === j.tiros && j.gana === null && j.turno === quien && (j.mano ? (!j.saque || e.blanca[0] <= SAQUE_X + 1e-6) && libre(j, e.blanca) : Math.abs(b.x - e.blanca[0]) + Math.abs(b.y - e.blanca[1]) < 2e-6);
 }
