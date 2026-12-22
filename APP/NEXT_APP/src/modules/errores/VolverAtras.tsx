@@ -6,5 +6,6 @@
  * no hacía nada o salía a una página en blanco. Sin página de origen, lleva al inicio.
  */
 export function VolverAtras() {
-    return <button type="button" className="enlace-ir" onClick={() => { if (document.referrer && history.length > 1) history.back(); else location.assign("/"); }}>Volver atrás</button>;
+    // Es un enlace al inicio: si alguien lo toca antes de que cargue el código, igual sale de la página del error.
+    return <a className="enlace-ir" href="/" onClick={(e) => { if (document.referrer && history.length > 1) { e.preventDefault(); history.back(); } }}>Volver atrás</a>;
 }
