@@ -1,4 +1,5 @@
 import { nitidez } from "../comun/nitidez";
+import { base, cruz, mezclar, programa, punto, resta, uno, type Pose, type Programa, type V3 } from "../comun/tresd";
 import type { Temporada } from "@/modules/temporadas/calendario";
 import { ANCHO, FILOS, LARGO, MX, MY, R, TRONERAS, type Bola } from "./motor";
 
@@ -148,19 +149,11 @@ void main(){
   vec3 r = reflect(-v, n); float fr = .05 + .95 * pow(1. - max(dot(n, v), 0.), 5.); sale = vec4(revelar(c * (luzEn(vP, n) * 2.5 + mix(.16, .5, uDia)) + tubo(vP, r) * (fr * 5. + .2)), 1.);
 }`;
 
-// ——— Cuentas de cámara ———
-type V3 = [number, number, number];
-const resta = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], punto = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const cruz = (a: V3, b: V3): V3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], uno = (a: V3): V3 => { const l = Math.hypot(...a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
-interface Pose { ojo: V3; mira: V3; arriba: V3; /** Tangente de medio ángulo vertical, y cuánto se corre la imagen para dejar lugar a los controles. */ tan: number; ox: number; oy: number }
-const mezclar = (a: Pose, b: Pose, k: number): Pose => { const v = (x: V3, y: V3): V3 => [x[0] + (y[0] - x[0]) * k, x[1] + (y[1] - x[1]) * k, x[2] + (y[2] - x[2]) * k]; return { ojo: v(a.ojo, b.ojo), mira: v(a.mira, b.mira), arriba: uno(v(a.arriba, b.arriba)), tan: a.tan + (b.tan - a.tan) * k, ox: a.ox + (b.ox - a.ox) * k, oy: a.oy + (b.oy - a.oy) * k }; };
-const base = (p: Pose) => { const z = uno(resta(p.ojo, p.mira)), x = uno(cruz(p.arriba, z)); return { x, y: cruz(z, x), z }; };
-
 export interface Orilla { arriba: number; abajo: number; izquierda: number; derecha: number }
 
 export class Dibujo {
     private readonly gl: WebGL2RenderingContext;
-    private readonly prog: Record<"mesa" | "sombra" | "guia" | "bola" | "taco", { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null }>;
+    private readonly prog: Record<"mesa" | "sombra" | "guia" | "bola" | "taco", Programa>;
     private readonly vao: Record<"mesa" | "sombra" | "guia" | "bola" | "taco", WebGLVertexArrayObject>;
     private readonly porBola: WebGLBuffer; private nMesa = 0; private nTaco = 0;
     private readonly giros: Float64Array[] = []; private readonly visto = Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: R, cae: -1, dx: 0, dy: 0 }));
@@ -173,12 +166,7 @@ export class Dibujo {
         const gl = lienzo.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
         if (!gl) throw new Error("sin WebGL 2");
         this.gl = gl;
-        const prog = (vs: string, fs: string) => {
-            const p = gl.createProgram()!;
-            for (const [tipo, fuente] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) { const s = gl.createShader(tipo)!; gl.shaderSource(s, fuente); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`sombreador: ${gl.getShaderInfoLog(s)}`); gl.attachShader(p, s); }
-            gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`programa: ${gl.getProgramInfoLog(p)}`);
-            const donde = new Map<string, WebGLUniformLocation | null>(); return { p, u: (n: string) => { if (!donde.has(n)) donde.set(n, gl.getUniformLocation(p, n)); return donde.get(n)!; } };
-        };
+        const prog = (vs: string, fs: string) => programa(gl, vs, fs);
         this.prog = { mesa: prog(VS_MESA, FS_MESA), sombra: prog(VS_SOMBRA, FS_SOMBRA), guia: prog(VS_GUIA, FS_GUIA), bola: prog(VS_BOLA, FS_BOLA), taco: prog(VS_TACO, FS_TACO) };
         const buf = (d: Float32Array, uso: number = gl.STATIC_DRAW) => { const b = gl.createBuffer()!; gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, uso); return b; };
         const vao = (f: () => void) => { const v = gl.createVertexArray()!; gl.bindVertexArray(v); f(); gl.bindVertexArray(null); return v; };
