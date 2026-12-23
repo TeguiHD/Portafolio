@@ -101,3 +101,11 @@ test("sin nada que instalar (navegador sin soporte o app ya instalada), no apare
     await page.waitForTimeout(800);
     await expect(invitacion(page)).toHaveCount(0);
 });
+
+test("con un juego a toda la pantalla espera a que se cierre", async ({ browser }) => {
+    const page = await celular(browser);
+    await page.goto("/juegos/gato#jugar", { waitUntil: "domcontentloaded" }); await expect(page.locator("[data-llena]")).toHaveCount(1); await expect(page.locator("html")).not.toHaveAttribute("data-crece");
+    await page.evaluate(() => { const e = new Event("beforeinstallprompt", { cancelable: true }) as Event & Record<string, unknown>; e.prompt = async () => {}; e.userChoice = Promise.resolve({ outcome: "accepted" }); dispatchEvent(e); });
+    await bajar(page); await expect(page.locator(".invitar")).toHaveCount(1); await expect(invitacion(page)).toBeHidden();
+    await page.keyboard.press("Escape"); await expect(page.locator("[data-llena]")).toHaveCount(0); await expect(invitacion(page)).toBeVisible();
+});

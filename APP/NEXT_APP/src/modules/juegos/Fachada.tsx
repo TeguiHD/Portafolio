@@ -35,7 +35,11 @@ export function Fachada({ juego }: { juego: Juego }) {
     }, [jugando, llena]);
     // El iframe no se mueve de lugar en el documento: al agrandar o achicar, la partida sigue.
     const volver = useRef(() => {});
-    const agrandar = useCallback((si: boolean) => { if (caja.current) llenar(caja.current, si, { alCambiar: () => { setJugando(true); setLlena(si); }, alVolver: () => volver.current() }); }, []);
+    const agrandar = useCallback((si: boolean) => { if (caja.current) llenar(caja.current, si, {
+        alCambiar: () => { setJugando(true); setLlena(si); }, alVolver: () => volver.current(),
+        // El marco es más alto que la captura que había: al volver, la página baja hasta dejarlo entero, con su nota abajo.
+        medir: () => { if (!si) caja.current?.scrollIntoView({ block: "start", behavior: "instant" }); },
+    }); }, []);
     useEffect(() => { volver.current = () => agrandar(false); }, [agrandar]);
 
     let accion;

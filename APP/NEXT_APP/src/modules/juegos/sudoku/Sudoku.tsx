@@ -288,7 +288,7 @@ export function Sudoku({ enVentana }: PropsEscena) {
                 <button key={d} type="button" className="sd-cifra" disabled={!partida || resuelto} aria-label={`${notas ? "Nota" : "Poner"} ${d}, faltan ${Math.max(0, faltan[d])}`}
                     data-completa={faltan[d] <= 0 || undefined}
                     onClick={() => { cambiar(sel, d, notas); refTablero.current?.querySelectorAll<HTMLButtonElement>(".sd-celda")[sel]?.focus({ preventScroll: true }); }}>
-                    {d}<small aria-hidden="true">{Math.max(0, faltan[d])}</small>
+                    {d}<small aria-hidden="true" data-faltan={Math.max(0, faltan[d])} />
                 </button>
             ))}
             <button type="button" className="sd-cifra sd-borrar" disabled={!partida || resuelto} onClick={() => cambiar(sel, 0, false)}>Borrar</button>

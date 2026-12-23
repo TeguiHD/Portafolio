@@ -72,6 +72,8 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #0f1a31; --fondo-2: #1
 .viva .invitar-botones button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 @media (min-width: 440px) { .viva .invitar:is(:popover-open, [data-sin-popover]) { grid-template-columns: auto 1fr auto; } .viva .invitar-botones { grid-column: auto; } }
 @media (prefers-reduced-motion: reduce) { .viva .invitar { animation: none !important; } }
+/* Con un juego a toda la pantalla, la invitación espera: tapaba los controles en plena partida. */
+.viva:has([data-llena]) .invitar { display: none; }
 
 /* --- La portada: secciones, títulos, revelado y planos de profundidad --- */
 .viva-portada section { position: relative; display: flex; align-items: center; padding: 104px 0; overflow-x: clip; }

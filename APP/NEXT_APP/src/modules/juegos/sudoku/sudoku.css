@@ -49,6 +49,8 @@
     position: relative; display: grid; place-items: center; min-width: 0; min-height: 46px; padding: 0; border: 1px solid var(--linea-2); border-radius: 10px;
     background: color-mix(in srgb, var(--sup) 70%, transparent); color: var(--txt); font-family: inherit; font-size: 19px; font-weight: 650; line-height: 1; cursor: pointer; transition: background-color .15s, border-color .15s;
 }
+/* Cuántas faltan, dibujado: así lo que se lee en el botón («5») está en su nombre («Poner 5, faltan 3»). */
+.sd-cifra small::after { content: attr(data-faltan); }
 .sd-cifra small { position: absolute; right: 4px; bottom: 3px; color: var(--mut); font-size: 10px; font-weight: 500; }
 .sd-cifra:hover:not(:disabled) { border-color: var(--acento); }
 .sd-cifra:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
