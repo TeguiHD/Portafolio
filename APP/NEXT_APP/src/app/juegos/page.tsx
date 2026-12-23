@@ -12,19 +12,20 @@ import { enumerar, JUEGOS, type SlugJuego } from "@/lib/juegos";
 import { CAPTURA, videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
+import { compartir } from "@/lib/seo/compartir";
 
 /** /juegos: los juegos del sitio, cada uno con su página. Aquí no se carga ninguno. */
 const TITULO = "Juegos gratis en el navegador, sin instalar";
 /** Lo que se toca en la plaza de arriba y el juego que ofrece. */
 const PIEZAS: Record<string, SlugJuego> = { tacataca: "taca-taca", pelota: "pichanga", ajedrez: "ajedrez", volantin: "volantines" };
-const ATAJOS: Atajos = Object.fromEntries(Object.entries(PIEZAS).map(([pieza, slug]) => [pieza, { nombre: JUEGOS.find((j) => j.slug === slug)!.nombre, href: `/juegos/${slug}` }]));
+const ATAJOS: Atajos = Object.fromEntries(Object.entries(PIEZAS).map(([pieza, slug]) => [pieza, { nombre: JUEGOS.find((j) => j.slug === slug)!.nombre, href: `/juegos/${slug}#jugar` }]));
 const DESCRIPCION = `Taca-taca y Pool en 3D, Pichanga y otros ${JUEGOS.length - 3} juegos: contra un bot, de a dos en el mismo equipo o por enlace con un amigo. También Ajedrez, Sudoku y Buscaminas.`;
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
     description: DESCRIPCION,
     alternates: { canonical: "/juegos" },
-    openGraph: { title: TITULO, description: DESCRIPCION, url: "/juegos", type: "website" },
+    ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: "/juegos", tarjeta: "juegos" }),
 };
 
 const trail: BreadcrumbTrail = [
@@ -74,7 +75,7 @@ export default function Juegos() {
                             const [ancho, alto] = CAPTURA[j.slug] ?? [1280, 800];
                             return (
                                 <li key={j.slug}>
-                                    <Link className="jg-tarjeta" href={`/juegos/${j.slug}`}>
+                                    <Link className="jg-tarjeta" href={`/juegos/${j.slug}#jugar`}>
                                         <img src={`/juegos/${j.slug}-640.avif`} srcSet={`/juegos/${j.slug}-640.avif 640w, /juegos/${j.slug}-960.avif 960w, /juegos/${j.slug}.avif 1280w`}
                                             sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async"
                                             fetchPriority={i === 0 ? "high" : undefined}

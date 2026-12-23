@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { formatoTiempo } from "./marcador";
 import { mostrarJuego, Segmentos, type Opcion } from "./Partida";
+import { BarraJuego, BotonAgrandar, useInmersion } from "./inmersion";
 import "./partida.css";
 
 /**
@@ -56,6 +57,7 @@ export function Solitario(p: PropsSolitario) {
     const dialogo = useRef<HTMLDialogElement>(null);
     const idTitulo = useId(), idDetalle = useId();
     const abierto = p.fin !== null;
+    const { llena, entrar, salir, crecer } = useInmersion(raiz, p.enVentana);
 
     // Igual que en Partida: el diálogo de fin solo se abre a la vista (no dentro de una ventana minimizada).
     useEffect(() => {
@@ -80,14 +82,16 @@ export function Solitario(p: PropsSolitario) {
 
     return (
         <div ref={raiz} className="pt" data-ventana={p.enVentana || undefined}>
+            <BarraJuego nombre={p.juego} llena={llena} alSalir={salir} />
             <div className="pt-cuerpo">
                 <div className="pt-tablero">{p.tablero}</div>
                 <div className="pt-panel">
                     <p className="pt-estado">{p.estado}</p>
                     <p className="pt-anuncio" aria-live="polite" aria-atomic="true">{p.anuncio}</p>
                     <div className="pt-botones">
-                        <button type="button" className="boton lleno" onClick={(e) => { p.alNueva(); mostrarJuego(e.currentTarget); }}>Partida nueva</button>
+                        <button type="button" className="boton lleno" onClick={(e) => { p.alNueva(); if (!crecer()) mostrarJuego(e.currentTarget); }}>Partida nueva</button>
                         {p.acciones}
+                        <BotonAgrandar llena={llena} enVentana={p.enVentana} alEntrar={entrar} />
                     </div>
                     {p.antes}
                     <dl className="pt-marcador" aria-label="Marcador en este nivel">

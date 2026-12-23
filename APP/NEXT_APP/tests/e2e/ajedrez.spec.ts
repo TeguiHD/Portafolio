@@ -57,7 +57,7 @@ test.describe("ajedrez", () => {
     test("llegando desde la portada sin recargar, el motor responde con una jugada legal", async ({ page }) => {
         await page.goto("/");
         await page.evaluate(() => { (window as unknown as { sinRecargar: boolean }).sinRecargar = true; });
-        await page.locator('a[href="/juegos/ajedrez"]').first().click();
+        await page.locator('a[href="/juegos/ajedrez#jugar"]').first().click();
         await expect(page).toHaveURL(/\/juegos\/ajedrez$/);
         expect(await page.evaluate(() => (window as unknown as { sinRecargar?: boolean }).sinRecargar)).toBe(true);
         await empezar(page);

@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as Puntero } from "react";
 import { azarCon } from "../comun/azar";
-import { esTelefono, Invitacion, SALA } from "../comun/Invitacion";
+import { Invitacion, Previa, SALA, SinMesa, useCompartirSala } from "../comun/Invitacion";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta } from "../comun/marcador";
+import { Glifo } from "../comun/glifos";
+import { BotonAgrandar, creciendo, llenar } from "../comun/inmersion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
 import { despertar } from "../comun/sonido";
@@ -37,12 +39,13 @@ export function Taca({ enVentana }: PropsEscena) {
     const [momento, setMomento] = useState<Momento>("antes"), [tanteo, setTanteo] = useState<[number, number]>([0, 0]);
     const [aviso, setAviso] = useState<{ texto: string; id: number } | null>(null), [anuncio, setAnuncio] = useState(""), [cuenta, setCuenta] = useState<Cuenta>({ ganadas: 0, perdidas: 0, empates: 0 });
     const [red, setRed] = useState<{ estado: EstadoSala; yo: number; estan: number[]; directas: number[] } | null>(null), [codigo, setCodigo] = useState("");
-    const [invitado, setInvitado] = useState(false), [llena, setLlena] = useState(false), [tactil, setTactil] = useState(false), [sinGrafica, setSinGrafica] = useState(false), [ayuda, setAyuda] = useState(0);
+    const [invitado, setInvitado] = useState(false), [llena, setLlena] = useState(false), [tactil, setTactil] = useState(false), [sinGrafica, setSinGrafica] = useState(false), [intento, setIntento] = useState(0), [ayuda, setAyuda] = useState(0);
     const lienzo = useRef<HTMLCanvasElement>(null), escenario = useRef<HTMLDivElement>(null), almacen = useRef<Almacen | null>(null);
     const j = useRef({
         e: nuevoPartido(1), mandos: new Mandos(), cerebro: nuevoCerebro(), azar: azarCon(1), dibujo: null as Dibujo | null, sala: null as Sala | null, fila: null as Fila | null, adelanto: null as Adelanto | null,
         modo: "bot" as Modo, nivel: "facil" as NivelBot, sonido: true, momento: "antes" as Momento, visto: false, tick: 0, goles: "0-0", alta: false,
     });
+    const compartir = useCompartirSala("taca-taca", "Taca-taca", "Te juego un taca-taca", codigo, tactil);
     const yo = red?.yo ?? 0, visita = modo === "enlace" && yo > 0, miEquipo: Equipo = visita ? 1 : 0;
 
     const pasarA = useCallback((m: Momento) => { j.current.momento = m; j.current.visto = false; setMomento(m); }, []);
@@ -51,26 +54,30 @@ export function Taca({ enVentana }: PropsEscena) {
     // ——— Medida, tema y temporada ———
     const medir = useCallback(() => {
         const c = lienzo.current, s = escenario.current, x = j.current;
-        if (!c || !s) return;
+        if (!c || !s || creciendo(s)) return;
         const r = s.getBoundingClientRect(); if (!r.width || !r.height) return;
         const z = r.width / (s.offsetWidth || r.width), W = s.clientWidth, H = s.clientHeight, alta = H > W;
         c.style.width = `${W}px`; c.style.height = `${H}px`; x.alta = x.mandos.alta = alta; x.visto = false;
         x.dibujo?.medir(W * z, H * z, alta, x.modo === "enlace" && (x.sala?.yo ?? 0) === 1);
     }, []);
     useEffect(() => {
-        const x = j.current, html = document.documentElement, a = (almacen.current = almacenSeguro()), g = leerEstado(a, "taca-taca", esAjustes);
+        const x = j.current, a = (almacen.current = almacenSeguro()), g = leerEstado(a, "taca-taca", esAjustes);
         if (g) { setNivel(g.nivel); setSonido(g.sonido); }
         setTactil(matchMedia("(pointer: coarse)").matches);
         const deEnlace = leerCodigo(new URLSearchParams(location.search).get("sala") ?? "");
         if (deEnlace) { setModo("enlace"); setCodigo(deEnlace); setInvitado(true); }
-        let d: Dibujo;
-        try { d = x.dibujo = new Dibujo(lienzo.current!, matchMedia("(prefers-reduced-motion: reduce)").matches); } catch { setSinGrafica(true); return; }
+        return () => { x.sala?.cerrar(); x.sala = null; };
+    }, []);
+    // La mesa. Aparte de lo anterior para poder dibujarla de nuevo sin perder el partido si la tarjeta de video falló.
+    useEffect(() => {
+        const x = j.current, html = document.documentElement, c = lienzo.current!; let d: Dibujo;
+        try { d = x.dibujo = new Dibujo(c, matchMedia("(prefers-reduced-motion: reduce)").matches); setSinGrafica(false); } catch { setSinGrafica(true); return; }
         const ambiente = () => { d.ambiente(html.dataset.tema !== "claro", html.dataset.temporada ?? null); x.visto = false; };
         ambiente(); medir();
-        const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir);
-        mo.observe(html, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] }); ro.observe(escenario.current!);
-        return () => { mo.disconnect(); ro.disconnect(); x.dibujo = null; x.sala?.cerrar(); x.sala = null; };
-    }, [medir]);
+        const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), perdido = (e: Event) => { e.preventDefault(); setSinGrafica(true); };
+        mo.observe(html, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] }); ro.observe(escenario.current!); c.addEventListener("webglcontextlost", perdido);
+        return () => { mo.disconnect(); ro.disconnect(); c.removeEventListener("webglcontextlost", perdido); x.dibujo = null; };
+    }, [medir, intento]);
     useEffect(() => { Object.assign(j.current, { modo, nivel, sonido }); guardarEstado<Ajustes>(almacen.current, "taca-taca", { v: 1, nivel, sonido }); setCuenta(leerMarcador(almacen.current, "taca-taca", nivel)); }, [modo, nivel, sonido]);
 
     // ——— Lo que pasa en la mesa ———
@@ -128,21 +135,22 @@ export function Taca({ enVentana }: PropsEscena) {
         return () => { vivo = false; cancelAnimationFrame(id); };
     }, [contar]);
 
-    // ——— Pantalla completa en el teléfono: la capa superior del navegador, sin mover nada de lugar ———
+    // ——— A toda la ventana (comun/inmersion.tsx) ———
+    const volver = useRef(() => {});
     const agrandar = useCallback((si: boolean) => {
         const s = escenario.current; if (!s) return;
-        if (si) { s.setAttribute("popover", "manual"); s.setAttribute("data-llena", ""); s.showPopover?.(); } else { if (s.matches(":popover-open")) s.hidePopover(); s.removeAttribute("popover"); s.removeAttribute("data-llena"); }
-        setLlena(si); requestAnimationFrame(medir);
+        llenar(s, si, { alCambiar: () => setLlena(si), medir, alVolver: () => volver.current() });
     }, [medir]);
 
     const empezar = useCallback(() => {
         const x = j.current;
         despertar(); x.e = nuevoPartido(semilla()); x.azar = azarCon(semilla()); x.cerebro = nuevoCerebro(); x.mandos.soltarTodo(); x.mandos.altura = [0, 0]; x.dibujo?.reponer();
         setAviso(null); setAyuda((n) => n + 1); pasarA("jugando"); setAnuncio("Empieza el partido.");
-        if (esTelefono() && !enVentana) agrandar(true); else mostrarJuego(escenario.current);
+        if (enVentana) mostrarJuego(escenario.current); else agrandar(true);
         escenario.current?.focus({ preventScroll: true });
     }, [agrandar, enVentana, pasarA]);
     const pausar = useCallback(() => { if (j.current.momento === "jugando" && !j.current.sala) { j.current.mandos.soltarTodo(); pasarA("pausa"); setAnuncio("En pausa."); } }, [pasarA]);
+    useEffect(() => { volver.current = () => { pausar(); agrandar(false); }; }, [agrandar, pausar]);
     const seguir = () => { despertar(); pasarA("jugando"); escenario.current?.focus({ preventScroll: true }); };
     useEffect(() => { const f = () => { if (document.hidden) { j.current.mandos.soltarTodo(); pausar(); } }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [pausar]);
 
@@ -167,7 +175,7 @@ export function Taca({ enVentana }: PropsEscena) {
                 const f = desempacar(t); if (!f) return;
                 const antes = x.adelanto.oficial, e = f.estado;
                 if (!x.adelanto.corregir(f)) return;
-                if (x.momento !== "jugando" && e.fase !== "fin") { setAviso(null); setAyuda((n) => n + 1); x.dibujo?.reponer(); pasarA("jugando"); if (esTelefono()) agrandar(true); }
+                if (x.momento !== "jugando" && e.fase !== "fin") { setAviso(null); setAyuda((n) => n + 1); x.dibujo?.reponer(); pasarA("jugando"); if (!enVentana) agrandar(true); }
                 // Los goles y el final los cuenta quien lleva el partido: se reconocen comparando dos fotos.
                 const s: Suceso[] = [];
                 if (antes && e.goles[0] + e.goles[1] > antes.goles[0] + antes.goles[1]) s.push({ que: "gol", equipo: e.goles[0] > antes.goles[0] ? 0 : 1, y: e.bola.y, fuerza: 1 });
@@ -177,11 +185,12 @@ export function Taca({ enVentana }: PropsEscena) {
         } });
         setCodigo(cod); setRed({ estado: "conectando", yo: crear ? 0 : -1, estan: crear ? [0] : [], directas: [] });
         history.replaceState(history.state, "", `${location.pathname}?sala=${cod}`);
-    }, [agrandar, contar, medir, pasarA]);
+    }, [agrandar, contar, enVentana, medir, pasarA]);
     const cambiarModo = (m: Modo) => { salir(); setModo(m); setTanteo([0, 0]); };
 
     // ——— Teclado, mouse y dedos ———
     const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
+        if (e.type === "keydown" && e.code === "Escape" && llena && (momento !== "jugando" || red)) { e.preventDefault(); agrandar(false); return; }
         if (e.ctrlKey || e.metaKey || e.altKey || e.target !== e.currentTarget) return;
         if (e.type === "keydown" && (e.code === "KeyP" || e.code === "Escape")) { if (momento === "jugando") { e.preventDefault(); pausar(); } else if (momento === "pausa") { e.preventDefault(); seguir(); } return; }
         if (!esTecla(e.code, j.current.alta) || momento !== "jugando") return;
@@ -228,9 +237,9 @@ export function Taca({ enVentana }: PropsEscena) {
             <div className="pt-cuerpo">
                 <div className="pt-tablero">
                     <div ref={escenario} className="pi-escenario tt" style={llena ? undefined : { aspectRatio: PROPORCION }} tabIndex={0} role="group" aria-label={`Mesa. ${nombres[0]} ${a}, ${nombres[1]} ${b}. ${estado}`} data-momento={momento} data-modo={modo} data-mouse={(!tactil && modo !== "duo") || undefined}
-                        onKeyDown={alTeclear} onKeyUp={alTeclear} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { j.current.mandos.soltarTodo(); pausar(); } }}
+                        onKeyDown={alTeclear} onKeyUp={alTeclear} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { j.current.mandos.soltarTodo(); pausar(); if (llena && e.relatedTarget) agrandar(false); } }}
                         onPointerDown={alTocar} onPointerMove={alMover} onPointerUp={alSoltar} onLostPointerCapture={alSoltar} onContextMenu={(e) => { if (tactil || momento === "jugando") e.preventDefault(); }}>
-                        <canvas ref={lienzo} aria-hidden="true" />
+                        <canvas key={intento} ref={lienzo} aria-hidden="true" />
                         <div className="pi-tanteo tt-tanteo" aria-hidden="true"><span data-e={miEquipo}>{nombres[0]}</span><b>{a}</b><b>{b}</b><span data-e={1 - miEquipo}>{nombres[1]}</span></div>
                         {aviso && momento === "jugando" ? <p key={aviso.id} className="pi-aviso" aria-hidden="true">{aviso.texto}</p> : null}
                         {momento === "jugando" && ayuda === 1 ? <p className="tt-ayuda" aria-hidden="true">{como}</p> : null}
@@ -238,11 +247,12 @@ export function Taca({ enVentana }: PropsEscena) {
                             <div className="pi-botones"><button type="button" tabIndex={-1} className="pi-patea" onPointerDown={(e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); j.current.mandos.patea[0] = true; }} onLostPointerCapture={(e) => { e.stopPropagation(); j.current.mandos.patea[0] = false; }}>Pegar</button></div>
                         ) : null}
                         {momento === "jugando" && llena ? <button type="button" className="pi-pausa" aria-label={red ? "Salir de pantalla completa" : "Pausa"} onClick={() => (red ? agrandar(false) : pausar())}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" /></svg></button> : null}
-                        {momento !== "jugando" ? (
+                        {momento !== "jugando" || sinGrafica ? (
                             <div className="pi-centro">
                                 {momento === "fin" ? <p className="pi-final"><strong>{titular}</strong> {Math.max(a, b)} a {Math.min(a, b)}</p> : null}
-                                {sinGrafica || (modo === "enlace" && (!red || visita || cuantos < 2)) ? null
-                                    : <button type="button" className="boton lleno" onClick={momento === "pausa" ? seguir : empezar}>{momento === "pausa" ? "Seguir" : momento === "fin" ? "La revancha" : "Empezar"}</button>}
+                                {sinGrafica ? <SinMesa alReintentar={() => setIntento((n) => n + 1)} /> : modo === "enlace"
+                                    ? <Previa estado={red?.estado ?? null} invitado={invitado ? codigo : null} yo={yo} estan={red?.estan ?? []} max={2} alEntrar={entrar} alCompartir={compartir.compartir} copiado={compartir.copiado} alEmpezar={empezar} otra={momento === "fin"} />
+                                    : <button type="button" className="boton lleno" onClick={momento === "pausa" ? seguir : empezar}><Glifo de="empezar" lado={18} />{momento === "pausa" ? "Seguir" : momento === "fin" ? "La revancha" : "Empezar"}</button>}
                                 {llena ? <button type="button" className="boton linea" onClick={() => agrandar(false)}>Salir</button> : null}
                             </div>
                         ) : null}
@@ -253,13 +263,14 @@ export function Taca({ enVentana }: PropsEscena) {
                     <p className="pt-anuncio" aria-live="polite" aria-atomic="true">{anuncio}</p>
                     <Segmentos nombre="Cómo jugar" opciones={MODOS} valor={modo} alCambiar={cambiarModo} />
                     {modo === "enlace" ? (
-                        <Invitacion juego="taca-taca" nombre="Taca-taca" texto="Te juego un taca-taca" tactil={tactil} estado={red?.estado ?? null} codigo={codigo} visita={visita} invitado={invitado} alEntrar={entrar} alSalir={salir}>
-                            <p className="pt-nota" role="status">{cuantos > 1 ? "Están los dos. Cada quien mira la mesa desde su lado." : "Es de a dos: falta tu rival."}</p>
+                        <Invitacion yo={yo} estan={red?.estan ?? []} max={2} compartir={compartir} tactil={tactil} estado={red?.estado ?? null} codigo={codigo} visita={visita} invitado={invitado} alEntrar={entrar} alSalir={salir}>
+                            <p className="pt-nota">Cada quien mira la mesa desde su lado. Al empezar, el juego llena la pantalla de los dos.</p>
                             {lenta ? <p className="pt-nota">La conexión directa no resultó: el partido pasa por el servidor y puede sentirse lento.</p> : null}
                         </Invitacion>
                     ) : modo === "bot" ? <Segmentos nombre="Nivel del bot" opciones={NIVELES} valor={nivel} alCambiar={(v: NivelBot) => setNivel(v)} /> : null}
                     <p className="pt-nota">{como}. Un toque corto es un pase; mientras más mantienes, más fuerte sale. Pegarle con la orilla del pie la manda en diagonal.</p>
                     {modo === "bot" ? <dl className="pt-marcador pi-cuenta" aria-label="Marcador en este nivel"><div><dt>Ganados</dt><dd>{cuenta.ganadas}</dd></div><div><dt>Perdidos</dt><dd>{cuenta.perdidas}</dd></div></dl> : null}
+                    {enVentana || llena ? null : <div className="pt-botones"><BotonAgrandar llena={llena} alEntrar={() => { agrandar(true); escenario.current?.focus({ preventScroll: true }); }} /></div>}
                     <label className="pt-sonido"><input type="checkbox" checked={sonido} onChange={(e) => setSonido(e.target.checked)} /> Sonido</label>
                 </div>
             </div>

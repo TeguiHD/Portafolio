@@ -1,3 +1,4 @@
+import { nitidez } from "../comun/nitidez";
 import { azarCon } from "../comun/azar";
 import type { Estado, Suceso, Volantin } from "./motor";
 
@@ -23,7 +24,7 @@ export class Dibujo {
     constructor(private readonly lienzo: HTMLCanvasElement, private readonly quieto: boolean) { this.c = lienzo.getContext("2d")!; }
 
     medir(ancho: number, alto: number, mundo: [number, number]) {
-        const dpr = Math.min(devicePixelRatio || 1, 2);
+        const dpr = nitidez(ancho, alto);
         this.w = this.lienzo.width = Math.max(1, Math.round(ancho * dpr)); this.h = this.lienzo.height = Math.max(1, Math.round(alto * dpr));
         this.k = Math.min(this.w / mundo[0], this.h / mundo[1]); this.ox = (this.w - mundo[0] * this.k) / 2;
         this.preparar();

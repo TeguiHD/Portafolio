@@ -1,3 +1,4 @@
+import { nitidez } from "../comun/nitidez";
 import type { Temporada } from "@/modules/temporadas/calendario";
 import { BOLA, cuentaEn, EJE, FONDO_MESA, M, mesa, mono, moviles, type V3 } from "./modelo";
 import { BARRAS, CARGA_LLENA, GOLES_GANA, ladoDe, MX, MY, PIERNA, R, type Equipo, type Estado, type Suceso } from "./motor";
@@ -173,7 +174,7 @@ export class Dibujo {
     /** `alta`: el teléfono parado, con la mesa a lo largo. `girada`: se mira desde el lado del equipo 1. */
     medir(ancho: number, alto: number, alta: boolean, girada: boolean) { this.W = ancho; this.H = alto; this.alta = alta; this.girada = girada; this.general = this.pose = null; this.resolver(); }
     private resolver() {
-        const dpr = Math.min(2, devicePixelRatio || 1) * this.calidad, w = Math.max(2, Math.round(this.W * dpr)), h = Math.max(2, Math.round(this.H * dpr));
+        const dpr = nitidez(this.W, this.H) * this.calidad, w = Math.max(2, Math.round(this.W * dpr)), h = Math.max(2, Math.round(this.H * dpr));
         if (this.lienzo.width !== w || this.lienzo.height !== h) { this.lienzo.width = w; this.lienzo.height = h; }
     }
     /** Si el equipo no alcanza, se baja la resolución antes que los cuadros. Devuelve si todavía quedaba de dónde bajar. */

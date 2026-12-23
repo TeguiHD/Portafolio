@@ -1,0 +1,132 @@
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Jugar a toda la ventana: al empezar, el juego crece hasta los bordes y al volver la página está donde estaba. Se prueba
+ * igual para los tableros (crece el juego entero, con su panel) y para las escenas (crece la cancha, la mesa o el cielo).
+ */
+const TABLEROS = ["gato", "cuatro-en-linea", "damas", "reversi", "sudoku", "buscaminas", "empalme", "colectivo", "la-feria", "comuna", "ajedrez"];
+const ESCENAS = ["pichanga", "taca-taca", "pool", "volantines"];
+const llena = (page: Page) => page.locator("[data-llena]:popover-open");
+const quieta = (page: Page) => expect(page.locator("html[data-crece]")).toHaveCount(0);
+
+async function cubre(page: Page) {
+    await expect(llena(page)).toHaveCount(1); await quieta(page);
+    const [caja, w, h] = await llena(page).evaluate((e) => { const r = e.getBoundingClientRect(); return [[r.left, r.top, r.right, r.bottom].map(Math.round), document.documentElement.clientWidth, innerHeight] as const; });
+    expect(caja).toEqual([0, 0, w, h]);
+}
+/** Nada sobresale a lo ancho y lo que se juega se ve entero, sin desplazar. */
+async function cabe(page: Page, que: string) {
+    const m = await page.evaluate((sel) => {
+        const l = document.querySelector<HTMLElement>("[data-llena]")!, t = l.querySelector<HTMLElement>(sel) ?? l, r = t.getBoundingClientRect();
+        return { sobra: l.scrollWidth - l.clientWidth, izq: r.left, der: innerWidth - r.right, arriba: r.top, abajo: innerHeight - r.bottom, area: (r.width * r.height) / (innerWidth * innerHeight), lado: r.width };
+    }, que);
+    expect(m.sobra).toBeLessThanOrEqual(0); expect(Math.min(m.izq, m.der, m.arriba)).toBeGreaterThanOrEqual(-1);
+    return m;
+}
+
+for (const slug of TABLEROS) test(`${slug}: desde «Jugar» llena la ventana con su tablero entero, y se vuelve`, async ({ page }) => {
+    const errores: string[] = []; page.on("pageerror", (e) => errores.push(e.message));
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto(`/juegos/${slug}`); const antes = (await page.locator(".pt-tablero").boundingBox())!;
+    await page.goto("/juegos"); await page.locator(`a.jg-tarjeta[href="/juegos/${slug}#jugar"]`).click();
+    await cubre(page); expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(`/juegos/${slug}`);
+    const m = await cabe(page, ".pt-tablero");
+    expect(m.abajo).toBeGreaterThanOrEqual(-1); expect(m.lado).toBeGreaterThan(antes.width * 1.15);
+    await page.getByRole("button", { name: "Volver a la página" }).click();
+    await expect(llena(page)).toHaveCount(0); await quieta(page);
+    expect(Math.abs((await page.locator(".pt-tablero").boundingBox())!.width - antes.width)).toBeLessThan(2);
+    expect(errores).toEqual([]);
+});
+
+for (const slug of ESCENAS) test(`${slug}: «Empezar» llena la ventana; Escape vuelve a la página donde estaba`, async ({ page }) => {
+    const errores: string[] = []; page.on("pageerror", (e) => errores.push(e.message));
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto(`/juegos/${slug}`); await page.waitForLoadState("networkidle");
+    const empezar = page.getByRole("button", { name: "Empezar", exact: true }); await empezar.scrollIntoViewIfNeeded();
+    const y = await page.evaluate(() => scrollY), escena = page.locator("[data-momento]").first();
+    await empezar.click(); await cubre(page);
+    await expect(escena).toHaveAttribute("data-momento", "jugando"); await expect(escena).toBeFocused();
+    await page.keyboard.press("Escape");
+    if (slug !== "pool") { await expect(escena).toHaveAttribute("data-momento", "pausa"); await page.keyboard.press("Escape"); }
+    await expect(llena(page)).toHaveCount(0); await quieta(page);
+    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(3); await expect(escena).toBeFocused();
+    expect(errores).toEqual([]);
+});
+
+test("sin venir de «Jugar», crece con la primera jugada; si la persona lo achica, no vuelve a crecer solo", async ({ page }) => {
+    await page.goto("/juegos/gato"); await page.waitForLoadState("networkidle");
+    await expect(llena(page)).toHaveCount(0);
+    await page.getByRole("gridcell").nth(4).click(); await cubre(page);
+    await expect(page.getByRole("button", { name: "Pantalla completa" })).toHaveCount(0);
+    await page.keyboard.press("Escape"); await expect(llena(page)).toHaveCount(0); await quieta(page);
+    await page.getByRole("button", { name: "Partida nueva" }).click(); await page.getByRole("gridcell").first().click();
+    await page.waitForTimeout(400); await expect(llena(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Pantalla completa" }).click(); await cubre(page);
+    expect(await page.evaluate(() => !!document.activeElement?.closest("[data-llena]"))).toBe(true);
+});
+
+test("una segunda pulsación mientras crece no juega otra casilla", async ({ page }) => {
+    await page.goto("/juegos/buscaminas"); await page.waitForLoadState("networkidle");
+    const c = (await page.locator(".pt-tablero").boundingBox())!;
+    await page.mouse.dblclick(c.x + c.width * 0.3, c.y + c.height * 0.6); await cubre(page);
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+});
+
+test("con menos movimiento el cambio es inmediato", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/juegos/damas#jugar"); await expect(llena(page)).toHaveCount(1); await expect(page.locator("html[data-crece]")).toHaveCount(0);
+    await page.keyboard.press("Escape"); await expect(llena(page)).toHaveCount(0);
+});
+
+for (const [nombre, width, height] of [["ventana chica", 620, 480], ["teléfono", 390, 844], ["teléfono acostado", 844, 390], ["tableta", 820, 1180], ["cine", 3840, 2160], ["reloj", 240, 280]] as const)
+    test(`cabe en ${nombre} (${width}×${height})`, async ({ page }) => {
+        test.setTimeout(90_000); await page.setViewportSize({ width, height });
+        for (const slug of ["cuatro-en-linea", "sudoku", "la-feria", "pichanga", "pool"]) {
+            await page.goto(`/juegos/${slug}#jugar`);
+            if (ESCENAS.includes(slug)) await page.getByRole("button", { name: "Empezar", exact: true }).click();
+            await cubre(page); const m = await cabe(page, ".pt-tablero");
+            if (ESCENAS.includes(slug)) expect(m.area).toBeGreaterThan(0.99);
+            // En pantallas anchas, el tablero ocupa casi todo el alto; en las altas, casi todo el ancho.
+            else if (width > 300) expect(Math.max(m.lado / width, 1 - (m.arriba + Math.max(0, m.abajo)) / height), slug).toBeGreaterThan(0.62);
+        }
+    });
+
+test("dentro del modo escritorio la ventana ya es el juego: no crece", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await page.goto("/escritorio?abrir=juegos/gato"); await page.getByRole("gridcell").nth(4).click();
+    await page.waitForTimeout(400); await expect(llena(page)).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Pantalla completa" })).toHaveCount(0);
+});
+
+// En pantallas táctiles el sitio da 44 px a los botones: el sudoku y el ajedrez llegaron a cortar su última fila por eso.
+for (const [width, height] of [[320, 640], [360, 740], [390, 844], [844, 390], [820, 1180]] as const)
+    test(`con el dedo, las casillas caben en su tablero (${width}×${height})`, async ({ browser }) => {
+        test.setTimeout(90_000);
+        const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
+        for (const slug of ["sudoku", "ajedrez", "buscaminas", "damas", "reversi", "cuatro-en-linea"]) for (const cola of ["", "#jugar"]) {
+            await page.goto("about:blank"); await page.goto(`/juegos/${slug}${cola}`); await expect(page.locator(".pt-tablero button").first()).toBeAttached();
+            if (cola) await expect(page.locator(".pt[data-llena]")).toHaveCount(1);
+            await expect(page.locator("html[data-crece]")).toHaveCount(0);
+            const sobra = await page.evaluate(() => {
+                const T = document.querySelector(".pt-tablero")!.getBoundingClientRect(), W = document.documentElement.clientWidth;
+                const casillas = [...document.querySelectorAll('.pt-tablero button:is([class$="-celda"], [class$="-casilla"], [class$="-columna"])')].map((e) => e.getBoundingClientRect());
+                const panel = [...document.querySelectorAll(".pt-panel *")].map((e) => e.getBoundingClientRect()).filter((q) => q.width);
+                return { cuantas: casillas.length, tablero: Math.max(-T.left, T.right - W), casillas: Math.max(...casillas.map((q) => Math.max(q.right - T.right, q.bottom - T.bottom))), panel: Math.max(...panel.map((q) => q.right - W)) };
+            });
+            expect(sobra.cuantas, slug).toBeGreaterThan(6);
+            for (const k of ["tablero", "casillas", "panel"] as const) expect(sobra[k], `${slug}${cola}: ${k}`).toBeLessThanOrEqual(1.5);
+        }
+        await ctx.close();
+    });
+
+for (const [ancho, alto] of [[390, 844], [844, 390], [320, 568]] as const) for (const juego of ["pichanga", "taca-taca", "pool"]) test(`${juego} por enlace a ${ancho} × ${alto}: la tarjeta de la sala cabe en la cancha`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: ancho, height: alto }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
+    await page.goto(`/juegos/${juego}?sala=ABC234`); const tarjeta = page.locator(".pt-previa"); await expect(tarjeta).toBeVisible();
+    // El marcador en cero no se asoma detrás de la tarjeta (en el Pool la regla vivía en una hoja que no carga).
+    await expect(page.locator(".pi-tanteo, .po-tanteo").first()).toBeHidden();
+    for (const paso of ["invitado", "crear"]) {
+        if (paso === "crear") { await page.goto(`/juegos/${juego}#jugar`); await expect(async () => { await page.getByRole("radio", { name: "Por enlace" }).check({ force: true, timeout: 800 }); }).toPass(); await expect(tarjeta).toBeVisible(); }
+        expect(await tarjeta.evaluate((t) => { const c = t.parentElement!.getBoundingClientRect(), r = t.getBoundingClientRect(); return r.top >= c.top - 1 && r.bottom <= c.bottom + 1 && r.left >= c.left - 1 && r.right <= c.right + 1; }), paso).toBe(true);
+    }
+    await ctx.close();
+});

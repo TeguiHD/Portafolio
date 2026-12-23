@@ -1,0 +1,43 @@
+/* Jugar a toda la ventana (prefijo in-): ver inmersion.tsx. `--tope` y `--holgura` los usan los tableros en su medida. */
+.pt[data-llena] {
+    position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; border-radius: 0; color: var(--txt);
+    padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--fondo); overflow: auto; overscroll-behavior: contain;
+    container-type: size; --barra: 56px; --piso: 180px; --tope: 1700px; --holgura: 0px; --relleno: 32px; --lado-max: 100cqb - var(--barra) - 24px;
+}
+.pt[data-llena] .pt-cuerpo { min-height: calc(100cqb - var(--barra)); padding: 0 16px 24px; align-content: center; }
+/* Una tableta parada tiene ancho para el panel al lado, pero el tablero quedaría a la mitad: con otro nombre de contenedor no
+   valen las reglas de «panel al lado» y el tablero usa todo el ancho, con el panel abajo en dos columnas. En un teléfono el
+   nombre no cambia: ahí mandan las reglas de pantalla angosta de cada juego. */
+@media (orientation: portrait) and (min-width: 760px) {
+    .pt[data-llena] { container-name: partida-alta; }
+    .pt[data-llena] .pt-panel { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); column-gap: 32px; align-items: start; }
+    .pt[data-llena] .pt-estado { grid-column: 1 / -1; }
+}
+/* Con el panel al lado, el que sea más bajo va al centro del otro; si el panel es más largo que la ventana, se desplaza él y
+   el tablero se queda a la vista. */
+@container partida (min-width: 760px) {
+    .pt[data-llena] .pt-panel { align-self: center; }
+    .pt[data-llena] .pt-tablero { position: sticky; top: calc(var(--barra) + 4px); }
+}
+@media (max-height: 480px) { .pt[data-llena] { --barra: 46px; --lado-max: 100cqb - var(--barra) - 14px; } .pt[data-llena] .pt-cuerpo { padding-bottom: 10px; } }
+
+.pt[data-llena]:focus { outline: none; }
+
+.in-barra { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--barra, 56px); padding: env(safe-area-inset-top) 16px 0; background: var(--fondo); }
+.in-barra strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 750; letter-spacing: -.015em; }
+.in-barra i { font-style: normal; }
+@media (max-width: 420px) { .in-barra i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.in-barra button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: -10px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--txt); font: 600 15px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.in-barra button:hover { background: color-mix(in srgb, var(--txt) 9%, transparent); }
+.in-barra button:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.in-barra svg, .in-agrandar svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 300px) { .in-barra strong { display: none; } }
+
+/* Crece hacia los costados: rápido al partir y suave al llegar. La página de atrás se queda quieta. */
+:root[data-crece]::view-transition-group(*) { animation-duration: .52s; animation-timing-function: cubic-bezier(.2, .9, .25, 1); }
+:root[data-crece~="cierra"]::view-transition-group(*) { animation-duration: .4s; }
+::view-transition-old(juego), ::view-transition-new(juego), ::view-transition-old(juego-fondo), ::view-transition-new(juego-fondo) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition-old(juego-panel), ::view-transition-new(juego-panel) { width: auto; height: auto; }
+/* Mientras el juego llena la ventana, la barra de desplazamiento de la página no se ve; la página no se mueve ni pierde su lugar. */
+:root:has(:popover-open[data-llena]) { scrollbar-width: none; }
+@media (prefers-reduced-motion: reduce) { :root[data-crece]::view-transition-group(*), :root[data-crece]::view-transition-old(*), :root[data-crece]::view-transition-new(*) { animation: none !important; } }

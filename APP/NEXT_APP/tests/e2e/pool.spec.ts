@@ -58,10 +58,14 @@ test("la partida a medias se sigue después de recargar", async ({ page }) => {
 });
 
 test("sin WebGL 2 lo dice y no queda un botón que no hace nada", async ({ page }) => {
-    await page.addInitScript(() => { const o = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...r: unknown[]) { return t === "webgl2" ? null : (o as (...a: unknown[]) => unknown).call(this, t, ...r); } as typeof o; });
+    await page.addInitScript(() => { const o = HTMLCanvasElement.prototype.getContext; (window as unknown as { original: typeof o }).original = o; HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, t: string, ...r: unknown[]) { return t === "webgl2" ? null : (o as (...a: unknown[]) => unknown).call(this, t, ...r); } as typeof o; });
     await page.goto("/juegos/pool");
-    await expect(page.getByText("este navegador no lo tiene disponible")).toBeVisible();
+    await expect(page.getByText("No se pudo dibujar la mesa en 3D")).toBeVisible();
     await expect(page.getByRole("button", { name: "Empezar", exact: true })).toHaveCount(0);
+    // Si fue algo pasajero, al reintentar se dibuja y se puede jugar.
+    await page.evaluate(() => { delete (HTMLCanvasElement.prototype as { getContext?: unknown }).getContext; HTMLCanvasElement.prototype.getContext = (window as unknown as { original: typeof HTMLCanvasElement.prototype.getContext }).original; });
+    await page.getByRole("button", { name: "Reintentar" }).click();
+    await expect(page.getByRole("button", { name: "Empezar", exact: true })).toBeVisible(); await expect(page.getByText("No se pudo dibujar la mesa en 3D")).toHaveCount(0);
 });
 
 for (const [nombre, ancho, alto] of [["parado", 390, 844], ["acostado", 844, 390], ["chico", 320, 568]] as const) {
@@ -70,7 +74,7 @@ for (const [nombre, ancho, alto] of [["parado", 390, 844], ["acostado", 844, 390
         const ctx = await browser.newContext({ viewport: { width: ancho, height: alto }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
         await page.goto("/juegos/pool"); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
         await page.getByRole("radio", { name: "De a dos", exact: true }).check({ force: true }); await page.getByRole("button", { name: "Empezar", exact: true }).tap();
-        const t = tablero(page); await expect(t).toHaveAttribute("data-llena", ""); const b = (await t.boundingBox())!; expect([Math.round(b.width), Math.round(b.height)]).toEqual([ancho, alto]);
+        const t = tablero(page); await expect(t).toHaveAttribute("data-llena", ""); await expect(page.locator("html[data-crece]")).toHaveCount(0); const b = (await t.boundingBox())!; expect([Math.round(b.width), Math.round(b.height)]).toEqual([ancho, alto]);
         for (const s of [page.getByRole("slider", { name: "Fuerza" }), page.getByRole("slider", { name: /^Efecto/ }), page.getByRole("button", { name: "Mirar desde el taco" }), page.getByRole("button", { name: "Salir de pantalla completa" })]) {
             const q = (await s.boundingBox())!; expect(q.x).toBeGreaterThanOrEqual(0); expect(q.x + q.width).toBeLessThanOrEqual(ancho); expect(q.y + q.height).toBeLessThanOrEqual(alto); expect(Math.min(q.width, q.height)).toBeGreaterThanOrEqual(43);
         }

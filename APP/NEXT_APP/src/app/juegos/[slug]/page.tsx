@@ -13,6 +13,7 @@ import { PrimerToque } from "@/modules/juegos/PrimerToque";
 import { videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
+import { compartir } from "@/lib/seo/compartir";
 
 /**
  * Una página por juego: primero el juego mismo (los propios corren aquí; los de otro origen, detrás de una fachada que
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: { absolute: `${titulo} | devnico.cl` },
         description: descripcion,
         alternates: { canonical: `/juegos/${j.slug}` },
-        openGraph: { title: titulo, description: descripcion, url: `/juegos/${j.slug}`, type: "website", images: [{ url: `/juegos/${j.slug}.avif` }] },
+        ...compartir({ titulo, descripcion, ruta: `/juegos/${j.slug}`, tarjeta: `juego-${j.slug}` }),
     };
 }
 
@@ -68,7 +69,7 @@ export default async function PaginaJuego({ params }: Props) {
                     </div>
                     {/* Fuera de .ancho: al jugar, el juego usa el ancho de la ventana. */}
                     {j.tipo === "propio" ? <PrimerToque /> : null}
-                    <div className="jg-escena">
+                    <div id="jugar" className="jg-escena">
                         <Escena juego={j} />
                     </div>
                 </section>
@@ -119,7 +120,7 @@ export default async function PaginaJuego({ params }: Props) {
                     <Vista className="ancho">
                         <h2 id="jg-mas"><span className="linea-r"><span>Otro juego</span></span></h2>
                         <p className="jg-otro" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            {otros.map((o) => <Link key={o.slug} className="enlace-ir" href={`/juegos/${o.slug}`}>Jugar {o.nombre}</Link>)}
+                            {otros.map((o) => <Link key={o.slug} className="enlace-ir" href={`/juegos/${o.slug}#jugar`}>Jugar {o.nombre}</Link>)}
                             <a className="enlace-ir" href={`/escritorio?abrir=juegos/${j.slug}`}>Abrir {j.nombre} en el modo escritorio</a>
                         </p>
                     </Vista>

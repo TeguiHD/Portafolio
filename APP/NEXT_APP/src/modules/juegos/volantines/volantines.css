@@ -1,6 +1,6 @@
 /* Volantines (prefijo vo-). El cielo manda: en el teléfono pasa a la capa superior del navegador. */
-.pt .pt-cuerpo:has(.vo-escenario) { --lado: clamp(280px, min(100cqi - var(--relleno), (var(--lado-max) + 60px) * 1.6), 1080px); }
-@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.vo-escenario) { --lado: clamp(280px, min(100cqi - 372px - var(--relleno), (var(--lado-max) + 90px) * 1.6), 1080px); } }
+.pt .pt-cuerpo:has(.vo-escenario) { --lado: clamp(var(--piso, 280px), min(100cqi - var(--relleno), (var(--lado-max) + 60px) * 1.6), 1080px); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.vo-escenario) { --lado: clamp(var(--piso, 280px), min(100cqi - 372px - var(--relleno), (var(--lado-max) + 90px) * 1.6), 1080px); } }
 
 .vo-escenario { position: relative; aspect-ratio: 1.6; border-radius: 18px; overflow: hidden; isolation: isolate; background: #3a2f63; color: #fff; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 :root[data-tema="claro"] .vo-escenario { background: #a9d8f3; }
@@ -30,7 +30,7 @@
 .vo-pausa { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(9 13 22 / .7); color: #fff; }
 .vo-pausa svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; }
 
-.vo-escenario[data-llena] { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; aspect-ratio: auto; overscroll-behavior: contain; container-type: size; }
+.vo-escenario[data-llena] { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; aspect-ratio: auto; overscroll-behavior: contain; container-type: size; }
 .vo-escenario[data-llena] .vo-tanteo { top: max(10px, env(safe-area-inset-top)); left: 12px; translate: none; }
 
 .pt-cuerpo:has(.vo-escenario) .pt-panel { min-width: 0; grid-template-columns: minmax(0, 1fr); }

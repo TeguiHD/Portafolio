@@ -1,3 +1,4 @@
+import { nitidez } from "../comun/nitidez";
 import type { Temporada } from "@/modules/temporadas/calendario";
 import { ANCHO, FILOS, LARGO, MX, MY, R, TRONERAS, type Bola } from "./motor";
 
@@ -209,7 +210,7 @@ export class Dibujo {
     }
     ambiente(noche: boolean, temporada: Temporada | string | null) { this.dia = noche ? 0 : 1; this.pano = lin(PANO[temporada ?? "base"] ?? PANO.base).map((c) => c * 0.38) as V3; this.movida = true; }
     medir(ancho: number, alto: number, orilla: Orilla) {
-        const dpr = Math.min(2, devicePixelRatio || 1); this.W = ancho; this.H = alto; this.orilla = orilla; this.retrato = alto > ancho * 1.02;
+        const dpr = nitidez(ancho, alto); this.W = ancho; this.H = alto; this.orilla = orilla; this.retrato = alto > ancho * 1.02;
         const w = Math.max(2, Math.round(ancho * dpr)), h = Math.max(2, Math.round(alto * dpr)); if (this.lienzo.width !== w || this.lienzo.height !== h) { this.lienzo.width = w; this.lienzo.height = h; }
         this.general = null; this.pose = null; this.movida = true;
     }

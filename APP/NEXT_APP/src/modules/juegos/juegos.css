@@ -21,6 +21,7 @@
 /* El juego. Va fuera de .ancho: su caja usa el ancho de la ventana menos un margen de 16 a 24 px a cada lado (como
    hijo directo de la sección, sin 100vw, que sumaría la barra de desplazamiento). */
 .jg-escena { margin: clamp(24px, calc(3.4vw / var(--z, 1)), 40px) clamp(16px, calc(2vw / var(--z, 1)), 24px) 0; }
+.jg-escena { scroll-margin-top: 80px; }
 .jg-escena > .jg-nota { margin-inline: auto; text-align: center; text-wrap: balance; }
 
 /* Fachada de un juego de otro origen: la captura con «Jugar» encima, a la medida del alto disponible. Al jugar, la caja
@@ -32,6 +33,9 @@
 }
 /* El alto deja ver la nota de abajo (y su enlace para abrirlo aparte) sin bajar. */
 .jg-fachada[data-jugando] { width: 100%; aspect-ratio: auto; height: max(320px, calc(100svh / var(--z, 1)) - 140px); border: 0; border-radius: 14px; }
+/* Mientras se juega llena la ventana entera (comun/inmersion.tsx), con su barra para volver. */
+.jg-fachada[data-llena] { position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; color: var(--txt); --barra: 48px; }
+.jg-fachada[data-llena] iframe { flex: 1; min-height: 0; height: auto; }
 .jg-fachada img, .jg-fachada iframe { display: block; width: 100%; height: 100%; border: 0; }
 .jg-fachada img { object-fit: cover; }
 /* «Jugar» al centro de la captura: con la cabecera alta, el borde de abajo de la caja puede quedar bajo el pliegue. */

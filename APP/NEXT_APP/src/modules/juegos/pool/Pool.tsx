@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as Puntero } from "react";
 import { azarCon } from "../comun/azar";
-import { esTelefono, Invitacion, SALA } from "../comun/Invitacion";
+import { Invitacion, Previa, SALA, SinMesa, useCompartirSala } from "../comun/Invitacion";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta } from "../comun/marcador";
+import { Glifo } from "../comun/glifos";
+import { BotonAgrandar, creciendo, llenar } from "../comun/inmersion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
 import type { PropsEscena } from "../registro";
@@ -33,7 +35,7 @@ export function Pool({ enVentana }: PropsEscena) {
     const [modo, setModo] = useState<Modo>("bot"), [nivel, setNivel] = useState<NivelBot>("facil"), [sonido, setSonido] = useState(true), [camara, setCamara] = useState<Camara>("mesa");
     const [momento, setMomento] = useState<Momento>("antes"), [juego, setJuego] = useState<Juego>(() => nuevoJuego(azarCon(8))), [corre, setCorre] = useState(false), [fuerza, setFuerza] = useState(45), [efecto, setEfecto] = useState<[number, number]>([0, 0]);
     const [aviso, setAviso] = useState<{ texto: string; id: number } | null>(null), [relato, setRelato] = useState(""), [cuenta, setCuenta] = useState<Cuenta>({ ganadas: 0, perdidas: 0, empates: 0 }), [guardada, setGuardada] = useState<Modo | null>(null);
-    const [red, setRed] = useState<{ estado: EstadoSala; yo: number; estan: number[] } | null>(null), [codigo, setCodigo] = useState(""), [invitado, setInvitado] = useState(false), [llena, setLlena] = useState(false), [tactil, setTactil] = useState(false), [retrato, setRetrato] = useState(false), [sin, setSin] = useState(false);
+    const [red, setRed] = useState<{ estado: EstadoSala; yo: number; estan: number[] } | null>(null), [codigo, setCodigo] = useState(""), [invitado, setInvitado] = useState(false), [llena, setLlena] = useState(false), [tactil, setTactil] = useState(false), [retrato, setRetrato] = useState(false), [sin, setSin] = useState(false), [intento, setIntento] = useState(0);
     const lienzo = useRef<HTMLCanvasElement>(null), escenario = useRef<HTMLDivElement>(null), almacen = useRef<Almacen | null>(null);
     const x = useRef({
         j: juego, mesa: juego.mesa as Mesa, sucesos: [] as Suceso[], corre: false, debe: 0, corrido: 0, dx: 1, dy: 0, f: 0.45, jala: null as number | null, ex: 0, ey: 0, golpe: null as { t: number; tiro: Tiro; desde: number } | null,
@@ -41,6 +43,7 @@ export function Pool({ enVentana }: PropsEscena) {
         bot: null as { idea: Generator<void, Jugada, void>; jugada: Jugada | null; t: number; dx: number; dy: number } | null,
         sala: null as Sala | null, partida: 0, envio: null as Envio | null, pendiente: null as Juego | null, rival: null as Apunte | null, tEnvio: 0, tMesa: 0, tApunte: 0, apuntado: "",
     }).current;
+    const compartir = useCompartirSala("pool", "Pool", "Te invito a jugar pool", codigo, tactil);
     const yo: 0 | 1 = modo === "enlace" && (red?.yo ?? 0) > 0 ? 1 : 0, visita = yo === 1;
 
     const pasarA = useCallback((m: Momento) => { x.momento = m; x.sucio = true; setMomento(m); }, [x]);
@@ -64,7 +67,7 @@ export function Pool({ enVentana }: PropsEscena) {
 
     // ——— Medida, tema y temporada ———
     const medir = useCallback(() => {
-        const s = escenario.current; if (!s || !x.dibujo) return;
+        const s = escenario.current; if (!s || !x.dibujo || creciendo(s)) return;
         const r = s.getBoundingClientRect(); if (!r.width || !r.height) return;
         // Dentro de un sitio con zoom (la portada y /juegos lo usan), se dibuja a la medida real de la pantalla.
         const alto = r.height > r.width * 1.02, z = r.width / (s.offsetWidth || r.width);
@@ -72,22 +75,26 @@ export function Pool({ enVentana }: PropsEscena) {
         setRetrato(alto); x.sucio = true;
     }, [x]);
     useEffect(() => {
-        const html = document.documentElement, c = lienzo.current!; let soltar = () => undefined as void;
         x.quieto = matchMedia("(prefers-reduced-motion: reduce)").matches; setTactil(matchMedia("(pointer: coarse)").matches);
         const a = (almacen.current = almacenSeguro()), g = leerEstado(a, "pool", esAjustes);
         if (g) { setNivel(g.nivel); setSonido(g.sonido); setCamara(g.camara); if (g.partida && desempacarMesa(g.partida.mesa)) { setGuardada(g.partida.modo); setModo(g.partida.modo); } }
         const deEnlace = leerCodigo(new URLSearchParams(location.search).get("sala") ?? "");
         if (deEnlace) { setModo("enlace"); setCodigo(deEnlace); setInvitado(true); setGuardada(null); }
+        return () => { x.sala?.cerrar(); x.sala = null; };
+    }, [x]);
+    // La mesa. Aparte de lo anterior para poder dibujarla de nuevo sin perder la partida si la tarjeta de video falló.
+    useEffect(() => {
+        const c = lienzo.current!, html = document.documentElement; let soltar = () => {};
         // Después del primer cuadro: compilar los sombreadores no debe atrasar la página.
         const id = requestAnimationFrame(() => {
-            try { x.dibujo = new Dibujo(c, x.quieto); } catch { setSin(true); return; }
+            try { x.dibujo = new Dibujo(c, x.quieto); setSin(false); } catch { setSin(true); return; }
             const ambiente = () => { x.dibujo!.ambiente(html.dataset.tema !== "claro", html.dataset.temporada ?? null); x.sucio = true; }; ambiente(); medir();
             const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), perdido = (e: Event) => { e.preventDefault(); setSin(true); };
             mo.observe(html, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] }); ro.observe(escenario.current!); c.addEventListener("webglcontextlost", perdido);
             soltar = () => { mo.disconnect(); ro.disconnect(); c.removeEventListener("webglcontextlost", perdido); };
         });
-        return () => { cancelAnimationFrame(id); soltar(); x.sala?.cerrar(); x.sala = null; };
-    }, [medir, x]);
+        return () => { cancelAnimationFrame(id); soltar(); };
+    }, [medir, x, intento]);
     useEffect(() => { Object.assign(x, { modo, nivel, sonido, camara, sucio: true }); if (almacen.current && momento !== "antes") guardar(); setCuenta(leerMarcador(almacen.current, "pool", nivel)); }, [modo, nivel, sonido, camara, momento, guardar, x]);
 
     // ——— Un tiro ———
@@ -157,13 +164,14 @@ export function Pool({ enVentana }: PropsEscena) {
         return () => { vivo = false; cancelAnimationFrame(id); };
     }, [cerrar, mio, puedo, tirar, x]);
 
-    // ——— Pantalla completa en el teléfono: la capa superior del navegador ———
+    // ——— A toda la ventana (comun/inmersion.tsx) ———
+    const volver = useRef(() => {});
     const agrandar = useCallback((si: boolean) => {
         const s = escenario.current; if (!s) return;
-        if (si) { s.setAttribute("popover", "manual"); s.setAttribute("data-llena", ""); s.showPopover?.(); } else { if (s.matches(":popover-open")) s.hidePopover(); s.removeAttribute("popover"); s.removeAttribute("data-llena"); }
-        setLlena(si); requestAnimationFrame(medir);
+        llenar(s, si, { alCambiar: () => setLlena(si), medir, alVolver: () => volver.current() });
     }, [medir]);
-    const alFrente = useCallback(() => { if (esTelefono() && !enVentana) agrandar(true); else mostrarJuego(escenario.current); escenario.current?.focus({ preventScroll: true }); }, [agrandar, enVentana]);
+    useEffect(() => { volver.current = () => agrandar(false); }, [agrandar]);
+    const alFrente = useCallback(() => { if (enVentana) mostrarJuego(escenario.current); else agrandar(true); escenario.current?.focus({ preventScroll: true }); }, [agrandar, enVentana]);
     const empezar = useCallback(() => {
         despertar(); x.azar = azarCon(semilla()); x.partida = x.partida ? x.partida + 1 : 1 + (semilla() % 1e6); x.envio = null; x.tMesa = 0;
         poner(redondear(nuevoJuego(x.azar, x.j.gana !== null || x.momento === "fin" ? ((1 - (x.j.gana ?? 1)) as 0 | 1) : 0)), true); setGuardada(null); setAviso(null); setRelato(""); pasarA("jugando"); alFrente(); guardar();
@@ -280,7 +288,7 @@ export function Pool({ enVentana }: PropsEscena) {
                 <div className="pt-tablero">
                     <div ref={escenario} className="po-escenario" tabIndex={0} role="group" aria-label={`Mesa de pool. ${estado}`} data-momento={momento} data-modo={modo} data-turno={juego.turno} data-tiros={juego.tiros} data-retrato={retrato || undefined} data-mano={(miTurno && !corre && juego.mano) || undefined} data-esperando={momento !== "jugando" || corre || !miTurno || undefined}
                         onKeyDown={alTeclear} onPointerDown={alTocar} onPointerMove={alMover} onPointerUp={alSoltar} onLostPointerCapture={alSoltar} onContextMenu={(e) => { if (tactil) e.preventDefault(); }}>
-                        <canvas ref={lienzo} aria-hidden="true" />
+                        <canvas key={intento} ref={lienzo} aria-hidden="true" />
                         <div className="po-tanteo" aria-hidden="true">{lado(0)}{lado(1)}</div>
                         {aviso && momento === "jugando" ? <p key={aviso.id} className="po-aviso" aria-hidden="true">{aviso.texto}</p> : null}
                         {momento === "jugando" ? <>
@@ -289,14 +297,14 @@ export function Pool({ enVentana }: PropsEscena) {
                             <div className="po-vistas"><button type="button" aria-pressed={camara === "taco"} aria-label="Mirar desde el taco" title="Mirar desde el taco" onClick={() => setCamara((c) => (c === "mesa" ? "taco" : "mesa"))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" /></svg></button></div>
                         </> : null}
                         {llena ? <button type="button" className="po-salir" aria-label="Salir de pantalla completa" onClick={() => agrandar(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button> : null}
-                        {momento !== "jugando" ? (
+                        {momento !== "jugando" || sin ? (
                             <div className="po-centro">
                                 {momento === "fin" ? <p className="po-final"><strong>{titular}</strong> {relato}</p> : null}
-                                {sin ? <p className="po-final">Este juego dibuja la mesa con WebGL 2 y este navegador no lo tiene disponible.</p>
-                                    : modo === "enlace" && (!red || (visita && momento === "antes") || cuantos < 2) ? null
+                                {sin ? <SinMesa alReintentar={() => setIntento((n) => n + 1)} />
+                                    : modo === "enlace" && !(visita && momento === "fin" && cuantos > 1) ? <Previa estado={red?.estado ?? null} invitado={invitado ? codigo : null} yo={yo} estan={red?.estan ?? []} max={2} alEntrar={entrar} alCompartir={compartir.compartir} copiado={compartir.copiado} alEmpezar={empezar} otra={momento === "fin"} />
                                         : visita ? <button type="button" className="boton lleno" onClick={() => x.sala?.enviar("R")}>Pedir la revancha</button>
                                             : <>{guardada === modo && momento === "antes" ? <button type="button" className="boton lleno" onClick={seguirGuardada}>Seguir donde quedaste</button> : null}
-                                                <button type="button" className={`boton ${guardada === modo && momento === "antes" ? "linea" : "lleno"}`} onClick={empezar}>{momento === "fin" ? "La revancha" : guardada === modo ? "Empezar otra" : "Empezar"}</button></>}
+                                                <button type="button" className={`boton ${guardada === modo && momento === "antes" ? "linea" : "lleno"}`} onClick={empezar}><Glifo de="empezar" lado={18} />{momento === "fin" ? "La revancha" : guardada === modo ? "Empezar otra" : "Empezar"}</button></>}
                             </div>
                         ) : null}
                     </div>
@@ -306,8 +314,8 @@ export function Pool({ enVentana }: PropsEscena) {
                     <p className="pt-nota" aria-live="polite" aria-atomic="true">{momento === "jugando" ? `${relato} ${cuentaDe(juego, modo, yo)}`.trim() : momento === "fin" ? relato : ""}</p>
                     <Segmentos nombre="Cómo jugar" opciones={MODOS} valor={modo} alCambiar={cambiarModo} />
                     {modo === "enlace" ? (
-                        <Invitacion juego="pool" nombre="Pool" texto="Te invito a jugar pool" tactil={tactil} estado={red?.estado ?? null} codigo={codigo} visita={visita} invitado={invitado} alEntrar={entrar} alSalir={salir}>
-                            <p className="pt-nota" role="status">{cuantos > 1 ? "Están los dos." : "Es de a dos: manda el enlace y espera a que llegue."}</p>
+                        <Invitacion yo={yo} estan={red?.estan ?? []} max={2} compartir={compartir} tactil={tactil} estado={red?.estado ?? null} codigo={codigo} visita={visita} invitado={invitado} alEntrar={entrar} alSalir={salir}>
+                            <p className="pt-nota">Al empezar, el juego llena la pantalla de los dos.</p>
                         </Invitacion>
                     ) : null}
                     {modo === "bot" ? <Segmentos nombre="Nivel del bot" opciones={NIVELES} valor={nivel} alCambiar={(v: NivelBot) => setNivel(v)} /> : null}
@@ -318,6 +326,7 @@ export function Pool({ enVentana }: PropsEscena) {
                         <li>Mete las siete de tu grupo y al final la 8. Si haces falta, el otro pone la blanca donde quiera.</li>
                     </ul>
                     {momento === "jugando" && !red ? <div className="pt-botones"><button type="button" className="boton" onClick={empezar}>Empezar otra</button></div> : null}
+                    {enVentana || llena ? null : <div className="pt-botones"><BotonAgrandar llena={llena} alEntrar={() => { agrandar(true); escenario.current?.focus({ preventScroll: true }); }} /></div>}
                     <label className="pt-sonido"><input type="checkbox" checked={sonido} onChange={(e) => setSonido(e.target.checked)} /> Sonido</label>
                 </div>
             </div>

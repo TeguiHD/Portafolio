@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { almacenSeguro, guardarEstado, leerEstado, type Almacen } from "../comun/marcador";
+import { BarraJuego, BotonAgrandar, useInmersion } from "../comun/inmersion";
 import { Segmentos, type Opcion } from "../comun/Partida";
 import type { PropsEscena } from "../registro";
 import { fechaChile } from "../sudoku/motor";
@@ -49,6 +50,8 @@ export function Comuna({ enVentana }: PropsEscena) {
     const [texto, setTexto] = useState(""), [activa, setActiva] = useState(0), [abierta, setAbierta] = useState(false), [aviso, setAviso] = useState(""), [copiado, setCopiado] = useState<"" | "si" | "no">("");
     const almacen = useRef<Almacen | null>(null), campo = useRef<HTMLInputElement>(null), idLista = useId(), idCampo = useId();
 
+    const raiz = useRef<HTMLDivElement>(null), { llena, entrar, salir, crecer } = useInmersion(raiz, enVentana);
+
     const abrirDia = useCallback(() => {
         const hoy = fechaChile(), g = leerEstado(almacen.current, "comuna", esGuardado); setFecha(hoy); setMeta(delDia(TODAS, hoy));
         setCuentas(g?.cuentas ?? VACIAS); setIntentos(g?.fecha === hoy ? g.intentos.map((c) => POR_CODIGO.get(c)!) : []);
@@ -62,6 +65,7 @@ export function Comuna({ enVentana }: PropsEscena) {
     const probar = (c: TipoComuna | undefined) => {
         if (!meta || fin) return;
         if (!c) { setAviso(texto.trim() ? `No hay una comuna que se llame «${texto.trim()}», o ya la probaste.` : "Escribe el nombre de una comuna."); return; }
+        crecer();
         const v = [...intentos, c], acerto = c === meta, termina = acerto || v.length >= INTENTOS; setIntentos(v); setTexto(""); setAbierta(false); setActiva(0);
         setAviso(acerto ? `Es ${meta.n}. La encontraste en ${v.length} ${v.length === 1 ? "intento" : "intentos"}.` : termina ? `Era ${meta.n}.` : `${c.n} está a ${km(kilometros(c, meta))}: hay que ir ${hacia(rumbo(c, meta))}. ${INTENTOS - v.length === 1 ? "Queda un intento" : `Quedan ${INTENTOS - v.length} intentos`}.`);
         if (modo === "dia") { const q = termina ? anotar(cuentas, fecha, v.length, acerto) : cuentas; setCuentas(q); guardarEstado<Guardado>(almacen.current, "comuna", { v: 1, fecha, intentos: v.map((x) => x.c), cuentas: q }); }
@@ -80,7 +84,8 @@ export function Comuna({ enVentana }: PropsEscena) {
     const estado = !meta ? "" : gano ? `Es ${meta.n}` : fin ? `Era ${meta.n}` : intentos.length ? `Intento ${intentos.length + 1} de ${INTENTOS}` : "¿Qué comuna es?";
     const muestra = abierta && !!texto.trim() && opciones.length > 0;
     return (
-        <div className="pt cm" data-ventana={enVentana || undefined}>
+        <div ref={raiz} className="pt cm" data-ventana={enVentana || undefined}>
+            <BarraJuego nombre="Comuna" llena={llena} alSalir={salir} />
             <div className="pt-cuerpo">
                 <div className="pt-tablero">
                     <div className="cm-mesa" data-fin={fin || undefined}>
@@ -122,6 +127,7 @@ export function Comuna({ enVentana }: PropsEscena) {
                         </ol>
                     ) : null}
                     {!fin ? <p className="pt-nota">{pistas.length ? `${pistas.join(" y ")}.` : "Cada intento dice a cuántos kilómetros está y hacia dónde. Al tercero te digo la región."}</p> : null}
+                    {llena || enVentana ? null : <div className="pt-botones"><BotonAgrandar llena={llena} alEntrar={entrar} /></div>}
                     <Segmentos nombre="Qué comunas" opciones={MODOS} valor={modo} alCambiar={nueva} />
                     {modo === "dia" ? <dl className="pt-marcador"><div><dt>Racha</dt><dd>{cuentas.racha}</dd></div><div><dt>Mejor racha</dt><dd>{cuentas.mejor}</dd></div><div><dt>Encontradas</dt><dd>{cuentas.ganadas}</dd></div></dl> : null}
                     {modo === "dia" && fin && cuentas.ganadas > 0 ? <ol className="cm-reparto" aria-label="En cuántos intentos las has encontrado">{cuentas.reparto.map((n, i) => <li key={i} data-hoy={(gano && i === intentos.length - 1) || undefined}><span>{i + 1}</span><i style={{ width: `${Math.max(6, (n / Math.max(...cuentas.reparto)) * 100)}%` }}>{n}</i></li>)}</ol> : null}

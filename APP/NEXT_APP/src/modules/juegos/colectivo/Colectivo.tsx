@@ -191,7 +191,7 @@ export function Colectivo({ enVentana }: PropsEscena) {
     );
     const encargo = nivel && `Lleva a ${gente[0]} ${hacia(nivel.lugares[nivel.pasajeros[0].destino].nombre)} y a ${gente[1]} ${hacia(nivel.lugares[nivel.pasajeros[1].destino].nombre)}, en ${nivel.turnos} turnos.`;
     return (
-        <Solitario juego="colectivo" enVentana={enVentana} tablero={tablero} refTablero={refTablero} niveles={MODOS} nivel={modo} alNivel={(v) => empezar(v as Modo)}
+        <Solitario juego="¿Me deja en la esquina?" enVentana={enVentana} tablero={tablero} refTablero={refTablero} niveles={MODOS} nivel={modo} alNivel={(v) => empezar(v as Modo)}
             marcador={[{ nombre: "Turno", valor: nivel ? `${Math.min(t, nivel.turnos)} de ${nivel.turnos}` : "–" }, { nombre: "Resueltos", valor: cuentas.resueltos }, { nombre: "Sin pistas", valor: cuentas.solos }]}
             estado={estado} anuncio={anuncio} alNueva={() => empezar(modo === "dia" ? "facil" : modo)} fin={fin} alJugarOtra={() => empezar(modo === "dia" ? "medio" : modo)}
             acciones={<>
