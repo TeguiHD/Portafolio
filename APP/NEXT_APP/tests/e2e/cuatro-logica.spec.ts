@@ -103,6 +103,15 @@ test.describe("cuatro en línea: el bot", () => {
         }
     });
 
+    test("a quien abre en el centro le contesta en varias columnas, también pensando todo lo que piensa en la página", () => {
+        for (const nivel of ["facil", "medio", "dificil"] as const) for (const abre of [3, 0, 6]) {
+            const o = { ...NIVELES_CUATRO[nivel], azar: azarFijo(11 + abre) }, veces = Array<number>(7).fill(0);
+            for (let i = 0; i < 40; i++) veces[buscar(soltar(nuevaPartida(0), abre), o)]++;
+            expect(veces.filter(Boolean).length, `${nivel}, abre en ${abre + 1}: ${veces}`).toBeGreaterThanOrEqual(4);
+            expect(Math.max(...veces), `${nivel}, abre en ${abre + 1}: ${veces}`).toBeLessThanOrEqual(24);
+        }
+    });
+
     test("variar no lo debilita: sigue sin regalar la partida cuando hay una sola defensa a dos jugadas", () => {
         // La persona tiene 2 y 3 en el piso con ambos lados libres: si el bot no tapa 1 o 4, pierde.
         for (const nivel of ["medio", "dificil"] as const) for (let s = 0; s < 12; s++) {
@@ -112,13 +121,14 @@ test.describe("cuatro en línea: el bot", () => {
     });
 
     test("difícil no pierde contra medio en al menos 17 de 20 partidas", () => {
+        // Con la profundidad fija da siempre lo mismo; en la página piensa por tiempo y llega más hondo.
         test.setTimeout(240_000);
         let bien = 0;
         for (let i = 0; i < 20; i++) {
             const azar = azarFijo(500 + i);
             let e = nuevaPartida((i % 2) as 0 | 1);
             for (let r = resultado(e); !r.fin; r = resultado(e)) {
-                e = soltar(e, buscar(e, turno(e) === 1 ? { ...NIVELES_CUATRO.dificil, limiteMs: 120, azar } : { ...NIVELES_CUATRO.medio, azar }));
+                e = soltar(e, buscar(e, turno(e) === 1 ? { ...NIVELES_CUATRO.dificil, limiteMs: undefined, profundidad: 11, azar } : { ...NIVELES_CUATRO.medio, azar }));
             }
             const r = resultado(e);
             if (r.fin && r.ganador !== 0) bien++;
