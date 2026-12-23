@@ -144,7 +144,7 @@ test.describe("escritorio: lógica", () => {
         expect(escritorio?.hijos?.[0]).toMatchObject({ tipo: "carpeta", ir: "proyectos" });
         expect(escritorio?.hijos?.find((h) => h.nombre === "Correo")?.abrir).toEqual({ app: "correo" });
         expect(escritorio?.hijos?.find((h) => h.nombre === "Generador de QR")).toMatchObject({ abrir: { app: "herramientas/qr" }, acceso: true });
-        expect(APPS.juegos.descripcion).toBe("Juegos contra un bot y en línea.");
+        expect(APPS.juegos.descripcion).toBe("Juegos a solas, contra el bot, de a dos y en línea.");
         expect(Object.keys(APPS).filter((id) => /openttd|freedoom/.test(id))).toEqual([]);
         // Buscar desde Inicio no muestra dos veces lo de las carpetas que también están en el escritorio.
         expect(aplanar(raiz).filter((n) => n.nombre === "FloresDyD")).toHaveLength(1);

@@ -2,9 +2,11 @@
 
 import { Chess, type Color, type Move, type Piece, type PieceSymbol, type Square } from "chess.js";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as EventoPuntero } from "react";
+import { voz, type Comun, type Contra, type Lado } from "../comun/duelo";
 import { mostrarJuego, Partida, type Opcion } from "../comun/Partida";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta, type Resultado } from "../comun/marcador";
 import { moverEnRejilla } from "../comun/rejilla";
+import { codigoInvitado, useDuelo } from "../comun/useDuelo";
 import type { PropsEscena } from "../registro";
 import { crearMotor, PESO_MOTOR_MB, RUTA_MOTOR, type Motor } from "./motor";
 import type { NivelAjedrez } from "./niveles";
@@ -12,7 +14,7 @@ import { PIEZAS, type CodigoPieza } from "./piezas";
 import "./ajedrez.css";
 
 /**
- * Ajedrez contra Stockfish. Las reglas las lleva chess.js; el motor corre en un Worker (./motor.ts) que se baja recién
+ * Ajedrez contra Stockfish, de a dos o por enlace. Las reglas las lleva chess.js; el motor corre en un Worker (./motor.ts) que se baja recién
  * al pulsar «Empezar», o solo si hay una partida guardada a medias. La partida es la lista de jugadas en UCI: se guarda
  * así y se valida repitiéndola.
  *
@@ -53,7 +55,7 @@ function enPalabras(m: Move): string {
 }
 
 interface Ajustes { nivel: NivelAjedrez; empieza: "persona" | "bot" }
-/** color: con qué juega la persona. */
+/** color: con qué juega la persona (o quien creó la sala). */
 interface PartidaAjedrez { nivel: NivelAjedrez; color: Color; jugadas: string[] }
 /** motor: la persona ya pidió el motor; si al recargar le toca al bot, sigue solo. */
 interface Guardado { v: 1; partida: PartidaAjedrez; ajustes: Ajustes; motor?: boolean }
@@ -85,6 +87,13 @@ function finDe(c: Chess): Fin {
     if (c.isDrawByFiftyMoves()) return { tipo: "tablas", motivo: "Cincuenta jugadas de cada uno sin capturas ni movimientos de peón." };
     return null;
 }
+
+const otroColor = (c: Color): Color => (c === "w" ? "b" : "w");
+const claveDe = (p: PartidaAjedrez, contra: Contra) => (contra === "duo" ? "duo" : p.nivel);
+/** La partida por enlace, como la entiende este juego: quien abre lleva las blancas. */
+const deEnlace = (c: Comun, nivel: NivelAjedrez): PartidaAjedrez => ({ nivel, color: c.abre === 0 ? "w" : "b", jugadas: c.jugadas });
+const vale = (c: Comun) => { if (c.modo) return false; try { reproducir(c.jugadas); return true; } catch { return false; } };
+const COLORES = ["las blancas", "las negras"] as const;
 
 const esNivel = (x: unknown): x is NivelAjedrez => NIVELES.some((n) => n.valor === x);
 function esGuardado(x: unknown): x is Guardado {
@@ -138,6 +147,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     const [girado, setGirado] = useState(false);
     const [levantada, setLevantada] = useState<Square | null>(null);
     const [pedido, setPedido] = useState(false);
+    const [contra, setContra] = useState<Contra>("bot");
 
     const almacen = useRef<Almacen | null>(null);
     const motor = useRef<Motor | null>(null);
@@ -161,11 +171,25 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     const { c } = juego;
     const finActual = useMemo(() => finDe(c), [c]);
     const turno = c.turn();
-    const motorListo = motorEstado.tipo === "listo";
-    const turnoBot = listo && motorListo && !finActual && turno !== partida.color;
-    const puedeJugar = listo && motorListo && !finActual && turno === partida.color && !coronando;
+    // De a dos y por enlace no hace falta el motor: el tablero se usa altiro.
+    const motorListo = contra !== "bot" || motorEstado.tipo === "listo";
+    const turnoBot = listo && contra === "bot" && motorListo && !finActual && turno !== partida.color;
+    const duelo = useDuelo({
+        slug: "ajedrez", nombre: "Ajedrez", invita: "Te invito a jugar ajedrez", contra, terminada: finActual !== null, vale,
+        alPoner(e, ultima) {
+            const p = deEnlace(e, ajustes.nivel);
+            if (ultima) { hacer({ ...p, jugadas: p.jugadas.slice(0, -1) }, p.jugadas.at(-1)!, true, false); return; }
+            cancelarArrastre.current?.();
+            setPartida(p); setFin(null); setEleccion(null); setPista(null); setAnuncio(e.jugadas.length ? "Partida recuperada." : "Partida nueva.");
+        },
+        alRendirse(q) { terminar(q === 0 ? 1 : 0, null, q); },
+        alInvitar: () => pasarA("enlace"),
+    });
+    const yo: Lado = contra === "enlace" ? duelo.yo : 0, v = voz(contra, yo, COLORES), ladoDe = (x: Color): Lado => (x === partida.color ? 0 : 1);
+    const parada = finActual !== null || (contra === "enlace" && (!duelo.comun || duelo.rendido !== null)), miColor = yo === 0 ? partida.color : otroColor(partida.color);
+    const puedeJugar = listo && motorListo && !parada && (contra === "duo" || turno === miColor) && !coronando;
     const propias = juego.hechas.filter((m) => m.color === partida.color).length;
-    const abajo: Color = girado ? (partida.color === "w" ? "b" : "w") : partida.color;
+    const abajo: Color = girado ? otroColor(miColor) : miColor;
 
     const piezas = useMemo(() => {
         const m = new Map<Square, Piece>();
@@ -204,17 +228,8 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     };
 
     useEffect(() => {
-        const a = almacenSeguro();
-        almacen.current = a;
-        const g = leerEstado(a, "ajedrez", esGuardado);
-        if (g) {
-            setAjustes(g.ajustes);
-            const { c: pos } = reproducir(g.partida.jugadas);
-            const terminada = finDe(pos) !== null;
-            setPartida(terminada ? partidaDe(g.ajustes) : g.partida);
-            // Una partida a medias sigue sola, y también una en que el bot iba a abrir: el motor se baja sin esperar el clic.
-            if (!terminada && (g.partida.jugadas.length > 0 || (g.motor && pos.turn() !== g.partida.color))) arrancar(false);
-        }
+        almacen.current = almacenSeguro();
+        cargar(codigoInvitado() ? "enlace" : "bot");
         setListo(true);
         return () => {
             cancelarArrastre.current?.();
@@ -225,17 +240,19 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     }, []);
 
     useEffect(() => {
-        if (listo) guardarEstado<Guardado>(almacen.current, "ajedrez", { v: 1, partida, ajustes, ...(pedido ? { motor: true } : {}) });
-    }, [listo, partida, ajustes, pedido]);
+        if (listo && contra !== "enlace") guardarEstado<Guardado>(almacen.current, "ajedrez", { v: 1, partida, ajustes, ...(pedido ? { motor: true } : {}) }, contra === "duo" ? ":duo" : "");
+    }, [listo, partida, ajustes, pedido, contra]);
+
+    const clave = claveDe(partida, contra);
 
     useEffect(() => {
         if (!listo) return;
-        const leer = () => setCuenta(leerMarcador(almacen.current, "ajedrez", partida.nivel));
+        const leer = () => setCuenta(leerMarcador(almacen.current, "ajedrez", clave));
         leer();
         const alGuardar = (e: StorageEvent) => { if (e.key === "juegos:ajedrez:marcador") leer(); };
         window.addEventListener("storage", alGuardar);
         return () => window.removeEventListener("storage", alGuardar);
-    }, [listo, partida.nivel]);
+    }, [listo, clave]);
 
     // Recién aquí el tablero dejó de estar inerte: enfocarlo antes, en un equipo lento, no hace nada.
     useEffect(() => {
@@ -273,26 +290,48 @@ export function Ajedrez({ enVentana }: PropsEscena) {
         else if (!coronando && d.open) d.close();
     }, [coronando]);
 
-    function hacer(p: PartidaAjedrez, uci: string, deslizar: boolean) {
+    /** La partida que quedó a medias en ese modo, o una nueva. */
+    function cargar(m: Contra) {
+        const g = m === "enlace" ? null : leerEstado(almacen.current, "ajedrez", esGuardado, m === "duo" ? ":duo" : ""), a = g?.ajustes ?? ajustes;
+        if (g) setAjustes(a);
+        const nueva = m === "bot" ? partidaDe(a) : { ...partidaDe(a), color: "w" as Color };
+        if (!g) { setPartida(nueva); return; }
+        const { c: pos } = reproducir(g.partida.jugadas), terminada = finDe(pos) !== null;
+        setPartida(terminada ? nueva : g.partida);
+        // Una partida a medias sigue sola, y también una en que el bot iba a abrir: el motor se baja sin esperar el clic.
+        if (m === "bot" && !motor.current && !terminada && (g.partida.jugadas.length > 0 || (g.motor && pos.turn() !== g.partida.color))) arrancar(false);
+    }
+    function pasarA(m: Contra) {
+        if (contra === "enlace" && m !== "enlace") duelo.salir();
+        cancelarArrastre.current?.();
+        setContra(m); setFin(null); setEleccion(null); setPista(null); setGirado(false); setAnuncio(""); cargar(m);
+    }
+
+    /** `tablas`: por qué no ganó nadie. */
+    function terminar(g: Lado | null, tablas: string | null, rendido: Lado | null, p = partida) {
+        const res: Resultado = g === null ? "empate" : g === (contra === "enlace" ? duelo.yo : 0) ? "ganada" : "perdida";
+        if (contra === "enlace") duelo.contar(res); else setCuenta(sumarResultado(almacen.current, "ajedrez", claveDe(p, contra), res));
+        const titulo = g === null ? "Tablas" : v.gana(g);
+        const detalle = rendido !== null ? (v.mio(rendido) ? "Te rendiste." : "Tu rival se rindió.") : g === null ? tablas ?? ""
+            : contra === "duo" ? "Jaque mate." : `${v.mio(g) ? "Diste" : "Te dio"} jaque mate${contra === "bot" ? ` en ${NOMBRE_NIVEL[p.nivel]}` : ""}.`;
+        setFin({ titulo, detalle });
+        return titulo;
+    }
+
+    function hacer(p: PartidaAjedrez, uci: string, deslizar: boolean, mia = true) {
         const nueva: PartidaAjedrez = { ...p, jugadas: [...p.jugadas, uci] };
         const r = reproducir(nueva.jugadas);
         const m = r.hechas[r.hechas.length - 1];
         const f = finDe(r.c);
         if (deslizar) porDeslizar.current = { de: m.from, a: m.to };
+        if (contra === "enlace" && mia) duelo.jugar(uci);
         setPartida(nueva);
         setEleccion(null);
         setPista(null);
-        let texto = `${m.color === p.color ? "Juegas" : "El bot juega"} ${enPalabras(m)}.`;
+        let texto = `${v.hace(m.color === p.color ? 0 : 1, "Juegas", "juega", "juegan")} ${enPalabras(m)}.`;
         if (r.c.isCheckmate()) texto += " Jaque mate.";
         else if (r.c.inCheck()) texto += " Jaque.";
-        if (f) {
-            const res: Resultado = f.tipo === "tablas" ? "empate" : f.ganador === p.color ? "ganada" : "perdida";
-            setCuenta(sumarResultado(almacen.current, "ajedrez", p.nivel, res));
-            const titulo = res === "ganada" ? "Ganaste" : res === "perdida" ? "Ganó el bot" : "Tablas";
-            const detalle = f.tipo === "tablas" ? f.motivo : `${res === "ganada" ? "Diste" : "Te dio"} jaque mate en ${NOMBRE_NIVEL[p.nivel]}.`;
-            setFin({ titulo, detalle });
-            texto += ` ${titulo}.`;
-        }
+        if (f) texto += ` ${f.tipo === "tablas" ? terminar(null, f.motivo, null, p) : terminar(f.ganador === p.color ? 0 : 1, null, null, p)}.`;
         setAnuncio(texto);
     }
 
@@ -341,7 +380,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
             return;
         }
         const p = piezas.get(sq);
-        if (p && p.color === partida.color && sq !== eleccion) elegir(sq);
+        if (p && p.color === turno && sq !== eleccion) elegir(sq);
         else setEleccion(null);
     };
 
@@ -361,7 +400,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     useLayoutEffect(ubicarFlotante, [levantada]);
 
     const alApretar = (e: EventoPuntero<HTMLButtonElement>, sq: Square) => {
-        if (!puedeJugar || e.button !== 0 || piezas.get(sq)?.color !== partida.color) return;
+        if (!puedeJugar || e.button !== 0 || piezas.get(sq)?.color !== turno) return;
         cancelarArrastre.current?.();
         arrastre.current = { de: sq, x: e.clientX, y: e.clientY, activo: false };
         const x0 = e.clientX, y0 = e.clientY, puntero = e.pointerId;
@@ -443,7 +482,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
 
     const pedirPista = () => {
         const m = motor.current;
-        if (!m || !puedeJugar || pensandoPista) return;
+        if (!m || contra !== "bot" || !puedeJugar || pensandoPista) return;
         setPensandoPista(true);
         const p = partida;
         m.pista(c.fen())
@@ -461,7 +500,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
 
     const empezar = (a: Ajustes, texto: string) => {
         cancelarArrastre.current?.();
-        setPartida(partidaDe(a));
+        setPartida(contra === "bot" ? partidaDe(a) : { ...partidaDe(a), color: "w" });
         setFin(null);
         setEleccion(null);
         setPista(null);
@@ -472,7 +511,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
         setAjustes(nuevos);
         if (propias === 0 && !finActual) empezar(nuevos, "");
     };
-    const distintos = ajustes.nivel !== partida.nivel || (ajustes.empieza === "persona") !== (partida.color === "w");
+    const distintos = contra === "bot" && (ajustes.nivel !== partida.nivel || (ajustes.empieza === "persona") !== (partida.color === "w"));
     const puedeDeshacer = listo && motorListo && !turnoBot && !finActual && propias > 0;
 
     // La flecha de la pista, en el dibujo de 8 × 8 casillas.
@@ -491,7 +530,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
         return pts.map(([x, y]) => `${x.toFixed(3)},${y.toFixed(3)}`).join(" ");
     })();
 
-    const capa = motorEstado.tipo === "listo" ? null : (
+    const capa = motorListo ? null : (
         <div className="aj-capa">
             {motorEstado.tipo === "apagado" && (
                 <>
@@ -539,7 +578,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
                                         data-casilla={sq}
                                         tabIndex={sq === foco ? 0 : -1}
                                         aria-label={nombre}
-                                        data-propia={p?.color === partida.color || undefined}
+                                        data-propia={p?.color === (contra === "duo" ? turno : miColor) || undefined}
                                         data-ultimo={ultima && (ultima.from === sq || ultima.to === sq) ? "" : undefined}
                                         data-elegida={sq === eleccion || undefined}
                                         data-destino={destino || undefined}
@@ -574,10 +613,12 @@ export function Ajedrez({ enVentana }: PropsEscena) {
     const sans = juego.hechas.map((m) => sanEs(m.san));
     const pares: [string, string | undefined][] = [];
     for (let i = 0; i < sans.length; i += 2) pares.push([sans[i], sans[i + 1]]);
-    const colorPersona = partida.color === "w" ? "blancas" : "negras";
+    const colorPersona = miColor === "w" ? "blancas" : "negras", rendido = contra === "enlace" ? duelo.rendido : null;
 
-    const estadoTexto = finActual
-        ? finActual.tipo === "tablas" ? "Tablas." : finActual.ganador === partida.color ? "Ganaste." : "Ganó el bot."
+    const estadoTexto = rendido !== null ? `${v.gana(rendido === 0 ? 1 : 0)}.`
+        : finActual ? (finActual.tipo === "tablas" ? "Tablas." : `${v.gana(ladoDe(finActual.ganador))}.`)
+        : contra === "duo" ? `${v.turno(ladoDe(turno))}${c.inCheck() ? " Están en jaque." : ""}`
+        : contra === "enlace" ? (turno === miColor ? `Te toca. Juegas con ${colorPersona}.${c.inCheck() ? " Estás en jaque." : ""}` : v.turno(ladoDe(turno)))
         : motorEstado.tipo === "cargando" ? "Cargando el motor"
             : motorEstado.tipo === "error" ? "Sin motor."
                 : !motorListo ? `Juegas con ${colorPersona}.`
@@ -589,6 +630,11 @@ export function Ajedrez({ enVentana }: PropsEscena) {
             <Partida
                 juego="Ajedrez"
                 enVentana={enVentana}
+                contra={contra}
+                alContra={pasarA}
+                duelo={duelo}
+                termino={finActual !== null}
+                rotulos={["Blancas", "Negras"]}
                 tablero={tablero}
                 refTablero={refTablero}
                 niveles={NIVELES}
@@ -599,10 +645,11 @@ export function Ajedrez({ enVentana }: PropsEscena) {
                 cuenta={cuenta}
                 estado={estadoTexto}
                 anuncio={anuncio}
-                pensando={turnoBot || motorEstado.tipo === "cargando"}
+                pensando={turnoBot || (contra === "bot" && motorEstado.tipo === "cargando") || (contra === "enlace" && !parada && turno !== miColor)}
                 puedeDeshacer={puedeDeshacer}
                 alDeshacer={() => {
                     if (!puedeDeshacer) return;
+                    if (contra === "duo") { setPartida({ ...partida, jugadas: partida.jugadas.slice(0, -1) }); setEleccion(null); setAnuncio("Se deshizo la última jugada."); return; }
                     const jugadas = partida.jugadas.slice(0, -2);
                     // Sin jugadas propias, los ajustes pendientes valen ya (como al cambiarlos antes de jugar).
                     if (distintos && !jugadas.some((_, k) => (k % 2 === 0) === (partida.color === "w"))) {
@@ -620,7 +667,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
                 avisoAjustes={distintos && (propias > 0 || finActual) ? "Los cambios se aplican en la partida siguiente." : undefined}
                 acciones={
                     <>
-                        <button type="button" className="boton" onClick={pedirPista} disabled={!puedeJugar || pensandoPista}>Pista</button>
+                        {contra === "bot" ? <button type="button" className="boton" onClick={pedirPista} disabled={!puedeJugar || pensandoPista}>Pista</button> : null}
                         <button type="button" className="boton" aria-pressed={girado} onClick={() => setGirado((g) => !g)}>Girar</button>
                     </>
                 }
@@ -649,7 +696,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
                 <div className="aj-coronar-opciones">
                     {CORONAR.map((o, i) => (
                         <button key={o.t} type="button" className="boton" autoFocus={i === 0} onClick={() => coronar(o.t)}>
-                            <Pieza prefijo={prefijo} codigo={`${partida.color}${o.t.toUpperCase()}` as CodigoPieza} />
+                            <Pieza prefijo={prefijo} codigo={`${turno}${o.t.toUpperCase()}` as CodigoPieza} />
                             <span>{o.nombre}</span>
                         </button>
                     ))}

@@ -74,7 +74,7 @@ ${tools}
 
 ## Juegos
 
-- [Juegos](${SITE_URL}/juegos): ${enumerar(JUEGOS.filter((j) => j.tipo === "propio").map((j) => j.nombre))}, hechos aquí contra un bot o a solas, e Hypersomnia, un juego libre de disparos en línea. Gratis en el navegador, sin cuenta ni instalar nada.
+- [Juegos](${SITE_URL}/juegos): ${enumerar(JUEGOS.filter((j) => j.tipo === "propio").map((j) => j.nombre))}, hechos aquí para jugar a solas, contra un bot, de a dos en el mismo equipo o por enlace, e Hypersomnia, un juego libre de disparos en línea. Gratis en el navegador, sin cuenta ni instalar nada.
 ${JUEGOS.map((j) => `- [${j.nombre}](${SITE_URL}/juegos/${j.slug}): ${j.resumen} ${j.detalle}.`).join("\n")}
 
 ## Casos de IA

@@ -3,18 +3,22 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { Partida, Segmentos, type Opcion } from "../comun/Partida";
 import { pedirJugada } from "../comun/bot";
+import { voz, type Comun, type Contra, type Lado } from "../comun/duelo";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta, type Resultado } from "../comun/marcador";
 import { moverEnRejilla } from "../comun/rejilla";
+import { codigoInvitado, useDuelo } from "../comun/useDuelo";
 import type { PropsEscena } from "../registro";
 import { jugar, legales, proximaEnDesaparecer, repetir, resultado, type EstadoGato, type Ficha, type ModoGato, type NivelGato } from "./motor";
 import "./gato.css";
 
 /**
- * El Gato contra el bot. La persona juega con X y el bot con O; el bot piensa en un Worker que se crea recién cuando le
- * toca jugar. La partida se guarda como la lista de jugadas (deshacer y recargar la repiten desde el principio).
+ * El Gato contra el bot, de a dos o por enlace. La persona (o quien creó la sala) juega con X y el otro lado con O; el bot
+ * piensa en un Worker que se crea recién cuando le toca jugar. La partida se guarda como la lista de jugadas (deshacer y
+ * recargar la repiten desde el principio).
  */
 const PERSONA: Ficha = "X";
 const BOT: Ficha = "O";
+const ladoDe = (f: Ficha): Lado => (f === PERSONA ? 0 : 1);
 const LIMITE_MS = 2000;
 
 const NIVELES: Opcion<NivelGato>[] = [{ valor: "facil", nombre: "Fácil" }, { valor: "medio", nombre: "Medio" }, { valor: "imbatible", nombre: "Imbatible" }];
@@ -30,7 +34,13 @@ const VACIA: Cuenta = { ganadas: 0, perdidas: 0, empates: 0 };
 
 const partidaDe = (a: Ajustes): PartidaGato => ({ modo: a.modo, nivel: a.nivel, primero: a.empieza === "persona" ? PERSONA : BOT, jugadas: [] });
 const reproducir = (p: PartidaGato): EstadoGato => repetir(p.modo, p.primero, p.jugadas);
-const claveDe = (p: PartidaGato) => `${p.modo}:${p.nivel}`;
+const claveDe = (p: PartidaGato, contra: Contra) => (contra === "duo" ? `duo:${p.modo}` : `${p.modo}:${p.nivel}`);
+/** La partida por enlace, como la entiende este juego. */
+const deEnlace = (c: Comun, nivel: NivelGato): PartidaGato => ({ modo: c.modo === "infinito" ? "infinito" : "clasico", nivel, primero: c.abre === 0 ? PERSONA : BOT, jugadas: c.jugadas.map(Number) });
+function vale(c: Comun): boolean {
+    if (!esModo(c.modo) || !c.jugadas.every((j) => /^[0-8]$/.test(j))) return false;
+    try { reproducir(deEnlace(c, "medio")); return true; } catch { return false; }
+}
 const lugar = (i: number) => `la fila ${Math.floor(i / 3) + 1}, columna ${(i % 3) + 1}`;
 /** Si el bot no responde: la jugada legal más central. */
 const respaldo = (e: EstadoGato) => [4, 0, 2, 6, 8, 1, 3, 5, 7].find((c) => legales(e).includes(c)) ?? 0;
@@ -51,11 +61,11 @@ function esGuardado(x: unknown): x is Guardado {
     }
 }
 
-function nombreCasilla(e: EstadoGato, i: number): string {
+function nombreCasilla(e: EstadoGato, i: number, contra: Contra, yo: Lado): string {
     const base = `Fila ${Math.floor(i / 3) + 1}, columna ${(i % 3) + 1}`;
     const f = e.casillas[i];
     if (!f) return `${base}: vacía`;
-    if (proximaEnDesaparecer(e, f) === i) return `${base}: ${f}, desaparece en ${f === PERSONA ? "tu próxima jugada" : "la próxima jugada del bot"}`;
+    if (proximaEnDesaparecer(e, f) === i) return `${base}: ${f}, desaparece en ${contra === "duo" ? "su próxima jugada" : ladoDe(f) === yo ? "tu próxima jugada" : contra === "bot" ? "la próxima jugada del bot" : "la próxima jugada de tu rival"}`;
     return `${base}: ${f}`;
 }
 
@@ -83,6 +93,7 @@ export function Gato({ enVentana }: PropsEscena) {
     const [anuncio, setAnuncio] = useState("");
     const [fin, setFin] = useState<{ titulo: string; detalle: string } | null>(null);
     const [foco, setFoco] = useState(4);
+    const [contra, setContra] = useState<Contra>("bot");
     const almacen = useRef<Almacen | null>(null);
     const worker = useRef<Worker | null>(null);
     const sinWorker = useRef(false);
@@ -90,29 +101,37 @@ export function Gato({ enVentana }: PropsEscena) {
 
     const estado = useMemo(() => reproducir(partida), [partida]);
     const r = resultado(estado);
-    const clave = claveDe(partida);
-    const turnoBot = listo && !r.fin && estado.turno === BOT;
+    const clave = claveDe(partida, contra);
+    const turnoBot = listo && contra === "bot" && !r.fin && estado.turno === BOT;
+    const duelo = useDuelo({
+        slug: "gato", nombre: "Gato", invita: "Te invito a jugar un gato", contra, modo: ajustes.modo, terminada: r.fin, vale,
+        alPoner(c, ultima) {
+            const p = deEnlace(c, ajustes.nivel);
+            if (ultima) { const antes = { ...p, jugadas: p.jugadas.slice(0, -1) }; hacer(reproducir(antes), antes, p.jugadas.at(-1)!, false); return; }
+            setPartida(p); setFin(null); setAnuncio(c.jugadas.length ? "Partida recuperada." : "Partida nueva.");
+        },
+        alRendirse(q) { terminar(q === 0 ? BOT : PERSONA, q); },
+        alInvitar: () => pasarA("enlace"),
+    });
+    const { yo } = duelo, v = voz(contra, contra === "enlace" ? yo : 0), parada = r.fin || (contra === "enlace" && (!duelo.comun || duelo.rendido !== null));
+    const miTurno = listo && !parada && (contra === "duo" || (contra === "bot" ? estado.turno === PERSONA : ladoDe(estado.turno) === yo));
     const propias = partida.jugadas.filter((_, k) => (k % 2 === 0) === (partida.primero === PERSONA)).length;
 
     // La partida guardada se lee al montar: el servidor no tiene localStorage y pinta la partida vacía.
     useEffect(() => {
-        const a = almacenSeguro();
-        almacen.current = a;
-        const g = leerEstado(a, "gato", esGuardado);
-        if (g) {
-            setAjustes(g.ajustes);
-            setPartida(resultado(reproducir(g.partida)).fin ? partidaDe(g.ajustes) : g.partida);
-        }
+        almacen.current = almacenSeguro();
+        cargar(codigoInvitado() ? "enlace" : "bot");
         setListo(true);
         return () => {
             worker.current?.terminate();
             worker.current = null;
         };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar: lee lo guardado una vez.
     }, []);
 
     useEffect(() => {
-        if (listo) guardarEstado<Guardado>(almacen.current, "gato", { v: 1, partida, ajustes });
-    }, [listo, partida, ajustes]);
+        if (listo && contra !== "enlace") guardarEstado<Guardado>(almacen.current, "gato", { v: 1, partida, ajustes }, contra === "duo" ? ":duo" : "");
+    }, [listo, partida, ajustes, contra]);
 
     // El marcador del modo y nivel de esta partida; si otra pestaña suma, se ve aquí también.
     useEffect(() => {
@@ -124,25 +143,39 @@ export function Gato({ enVentana }: PropsEscena) {
         return () => window.removeEventListener("storage", alGuardar);
     }, [listo, clave]);
 
+    /** La partida que quedó a medias en ese modo, o una nueva. */
+    function cargar(c: Contra) {
+        const g = c === "enlace" ? null : leerEstado(almacen.current, "gato", esGuardado, c === "duo" ? ":duo" : ""), a = g?.ajustes ?? ajustes;
+        if (g) setAjustes(a);
+        setPartida(g && !resultado(reproducir(g.partida)).fin ? g.partida : partidaDe(a));
+    }
+    function pasarA(c: Contra) {
+        if (contra === "enlace" && c !== "enlace") duelo.salir();
+        setContra(c); setFin(null); setAnuncio(""); cargar(c);
+    }
+
+    function terminar(ganador: Ficha | null, rendido: Lado | null, p = partida) {
+        const g = ganador === null ? null : ladoDe(ganador), res: Resultado = g === null ? "empate" : (contra === "enlace" ? g === duelo.yo : g === 0) ? "ganada" : "perdida";
+        if (contra === "enlace") duelo.contar(res); else setCuenta(sumarResultado(almacen.current, "gato", claveDe(p, contra), res));
+        const titulo = g === null ? "Empate" : v.gana(g), modo = p.modo === "clasico" ? "clásico" : "infinito";
+        const detalle = rendido !== null ? (v.mio(rendido) ? "Te rendiste." : "Tu rival se rindió.")
+            : g === null ? (p.modo === "clasico" ? "El tablero se llenó sin tres en línea." : "La misma posición se repitió tres veces.")
+                : contra === "bot" ? `${g === 0 ? "Hiciste" : "Hizo"} tres en línea en ${NOMBRE_NIVEL[p.nivel]}, ${modo}.` : `${v.mio(g) ? "Hiciste" : "Hizo"} tres en línea con ${ganador}, en ${modo}.`;
+        setFin({ titulo, detalle });
+        return titulo;
+    }
+
     /** Pone la ficha de quien tiene el turno; si la partida termina, la cuenta y abre el diálogo. */
-    function hacer(e: EstadoGato, p: PartidaGato, i: number) {
+    function hacer(e: EstadoGato, p: PartidaGato, i: number, mia = true) {
         const quien = e.turno;
         const sale = proximaEnDesaparecer(e, quien);
         const despues = jugar(e, i);
-        const fin2 = resultado(despues);
-        let texto = quien === PERSONA ? `Juegas en ${lugar(i)}.` : `El bot juega en ${lugar(i)}.`;
-        if (sale !== null) texto += quien === PERSONA ? ` Desaparece tu X de ${lugar(sale)}.` : ` Desaparece su O de ${lugar(sale)}.`;
+        const fin2 = resultado(despues), q = ladoDe(quien);
+        let texto = `${v.hace(q, "Juegas", "juega", "juegan")} en ${lugar(i)}.`;
+        if (sale !== null) texto += ` Desaparece ${v.mio(q) ? "tu" : "su"} ${quien} de ${lugar(sale)}.`;
+        if (contra === "enlace" && mia) duelo.jugar(String(i));
         setPartida({ ...p, jugadas: [...p.jugadas, i] });
-        if (fin2.fin) {
-            const res: Resultado = fin2.ganador === PERSONA ? "ganada" : fin2.ganador === BOT ? "perdida" : "empate";
-            setCuenta(sumarResultado(almacen.current, "gato", claveDe(p), res));
-            const titulo = res === "ganada" ? "Ganaste" : res === "perdida" ? "Ganó el bot" : "Empate";
-            const detalle = fin2.ganador
-                ? `${res === "ganada" ? "Hiciste" : "Hizo"} tres en línea en ${NOMBRE_NIVEL[p.nivel]}, ${p.modo === "clasico" ? "clásico" : "infinito"}.`
-                : p.modo === "clasico" ? "El tablero se llenó sin tres en línea." : "La misma posición se repitió tres veces.";
-            setFin({ titulo, detalle });
-            texto += ` ${titulo}.`;
-        }
+        if (fin2.fin) texto += ` ${terminar(fin2.ganador, null, p)}.`;
         setAnuncio(texto);
     }
 
@@ -166,7 +199,7 @@ export function Gato({ enVentana }: PropsEscena) {
     }, [turnoBot, estado, partida]);
 
     const alJugar = (i: number) => {
-        if (!listo || r.fin || estado.turno !== PERSONA || estado.casillas[i] !== null) return;
+        if (!miTurno || estado.casillas[i] !== null) return;
         hacer(estado, partida, i);
     };
 
@@ -187,11 +220,16 @@ export function Gato({ enVentana }: PropsEscena) {
     const cambiar = (cambio: Partial<Ajustes>) => {
         const nuevos = { ...ajustes, ...cambio };
         setAjustes(nuevos);
-        if (propias === 0 && !r.fin) empezar(nuevos, "");
+        if (contra !== "enlace" && (contra === "duo" ? partida.jugadas.length : propias) === 0 && !r.fin) empezar(nuevos, "");
     };
-    const distintos = ajustes.modo !== partida.modo || ajustes.nivel !== partida.nivel || (ajustes.empieza === "persona") !== (partida.primero === PERSONA);
+    const distintos = contra === "enlace" ? !!duelo.comun && ajustes.modo !== partida.modo : ajustes.modo !== partida.modo || ajustes.nivel !== partida.nivel || (ajustes.empieza === "persona") !== (partida.primero === PERSONA);
 
-    const puedeDeshacer = listo && !turnoBot && !r.fin && propias > 0;
+    const puedeDeshacer = listo && !turnoBot && !r.fin && (contra === "duo" ? partida.jugadas.length > 0 : propias > 0);
+    const otraVez = () => {
+        // De a dos se turnan para partir.
+        const a: Ajustes = contra === "duo" && r.fin ? { ...ajustes, empieza: partida.primero === PERSONA ? "bot" : "persona" } : ajustes;
+        setAjustes(a); empezar(a, "Partida nueva.");
+    };
     const sale = { X: proximaEnDesaparecer(estado, "X"), O: proximaEnDesaparecer(estado, "O") };
     const linea = r.fin && r.linea ? r.linea : null;
     const centro = (i: number) => [(i % 3) * 100 + 50, Math.floor(i / 3) * 100 + 50];
@@ -202,7 +240,7 @@ export function Gato({ enVentana }: PropsEscena) {
             className="gt"
             role="grid"
             aria-label="Tablero del gato"
-            data-turno={!listo || r.fin ? undefined : turnoBot ? "bot" : "persona"}
+            data-turno={turnoBot ? "bot" : miTurno ? "persona" : undefined}
             onKeyDown={alTecla}
         >
             <svg className="gt-rejilla" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
@@ -212,20 +250,20 @@ export function Gato({ enVentana }: PropsEscena) {
                 <div role="row" className="gt-fila" key={f}>
                     {[0, 1, 2].map((c) => {
                         const i = f * 3 + c;
-                        const v = estado.casillas[i];
+                        const f1 = estado.casillas[i];
                         return (
                             <div role="gridcell" className="gt-celda" key={c}>
                                 <button
                                     type="button"
                                     className="gt-casilla"
                                     tabIndex={i === foco ? 0 : -1}
-                                    aria-label={nombreCasilla(estado, i)}
-                                    aria-disabled={v !== null || undefined}
-                                    data-sale={(v && sale[v] === i) || undefined}
+                                    aria-label={nombreCasilla(estado, i, contra, yo)}
+                                    aria-disabled={f1 !== null || undefined}
+                                    data-sale={(f1 && sale[f1] === i) || undefined}
                                     onFocus={() => setFoco(i)}
                                     onClick={() => alJugar(i)}
                                 >
-                                    {v ? <Pieza f={v} /> : <span className="gt-fantasma" aria-hidden="true"><Pieza f={PERSONA} /></span>}
+                                    {f1 ? <Pieza f={f1} /> : <span className="gt-fantasma" aria-hidden="true"><Pieza f={estado.turno} /></span>}
                                 </button>
                             </div>
                         );
@@ -244,14 +282,20 @@ export function Gato({ enVentana }: PropsEscena) {
         </div>
     );
 
-    const estadoTexto = r.fin
-        ? r.ganador === PERSONA ? "Ganaste." : r.ganador === BOT ? "Ganó el bot." : "Empate."
-        : turnoBot ? "El bot está pensando" : "Te toca. Juegas con X.";
+    const turno = ladoDe(estado.turno), rendido = contra === "enlace" ? duelo.rendido : null;
+    const estadoTexto = rendido !== null ? `${v.gana(rendido === 0 ? 1 : 0)}.`
+        : r.fin ? (r.ganador ? `${v.gana(ladoDe(r.ganador))}.` : "Empate.")
+            : `${v.turno(turno)}${v.mio(turno) || contra === "duo" ? ` ${contra === "duo" ? "Va con" : "Juegas con"} ${estado.turno}.` : ""}`;
 
     return (
         <Partida
             juego="Gato"
             enVentana={enVentana}
+            contra={contra}
+            alContra={pasarA}
+            duelo={duelo}
+            termino={r.fin}
+            rotulos={["Jugador 1 (X)", "Jugador 2 (O)"]}
             tablero={tablero}
             refTablero={refTablero}
             niveles={NIVELES}
@@ -263,10 +307,11 @@ export function Gato({ enVentana }: PropsEscena) {
             cuenta={cuenta}
             estado={estadoTexto}
             anuncio={anuncio}
-            pensando={turnoBot}
+            pensando={turnoBot || (contra === "enlace" && !parada && !miTurno)}
             puedeDeshacer={puedeDeshacer}
             alDeshacer={() => {
                 if (!puedeDeshacer) return;
+                if (contra === "duo") { setPartida({ ...partida, jugadas: partida.jugadas.slice(0, -1) }); setAnuncio("Se deshizo la última jugada."); return; }
                 const jugadas = partida.jugadas.slice(0, -2);
                 // Sin jugadas propias, los ajustes pendientes valen ya (como al cambiarlos antes de jugar).
                 if (distintos && !jugadas.some((_, k) => (k % 2 === 0) === (partida.primero === PERSONA))) {
@@ -276,10 +321,10 @@ export function Gato({ enVentana }: PropsEscena) {
                 setPartida({ ...partida, jugadas });
                 setAnuncio("Deshiciste tu última jugada y la del bot.");
             }}
-            alNueva={() => empezar(ajustes, "Partida nueva.")}
+            alNueva={otraVez}
             fin={fin}
-            alJugarOtra={() => empezar(ajustes, "Partida nueva.")}
-            avisoAjustes={distintos && (propias > 0 || r.fin) ? "Los cambios se aplican en la partida siguiente." : undefined}
+            alJugarOtra={otraVez}
+            avisoAjustes={distintos && !duelo.visita && (contra !== "bot" || propias > 0 || r.fin) ? "Los cambios se aplican en la partida siguiente." : undefined}
         />
     );
 }

@@ -235,6 +235,18 @@ export function esPartidaDamas(x: unknown): x is { empieza: Color; jugadas: Juga
 }
 
 /** Rehace la partida desde el principio. */
+/** Las jugadas escritas como sus casillas («42-33», «40-26-12»), o null si alguna no se puede hacer. */
+export function jugadasDeTextos(empieza: Color, textos: readonly string[]): Jugada[] | null {
+    let e = inicial(empieza);
+    const hechas: Jugada[] = [];
+    for (const t of textos) {
+        const j = resultado(e).fin ? undefined : jugadas(e).find((x) => x.camino.join("-") === t);
+        if (!j) return null;
+        hechas.push(j); e = aplicar(e, j);
+    }
+    return hechas;
+}
+
 export function reconstruir(empieza: Color, js: Jugada[]): EstadoDamas {
     return js.reduce(aplicar, inicial(empieza));
 }

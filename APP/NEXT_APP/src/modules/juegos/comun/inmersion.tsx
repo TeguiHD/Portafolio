@@ -113,7 +113,7 @@ export function useInmersion(raiz: RefObject<HTMLElement | null>, enVentana: boo
 
     useEffect(() => {
         const r = raiz.current; if (!r || enVentana) return;
-        const t = r.querySelector(".pt-tablero"), alJugar = () => { if (sola.current) entrar(); };
+        const t = r.querySelector(".pt-tablero"), alJugar = (e: Event) => { if (sola.current && !(e.target as Element).closest(".pt-encima")) entrar(); };
         // En `window`, después de los manejadores de cada juego: si uno usó Escape (soltar una pieza), aquí no cuenta.
         const alTeclear = (e: KeyboardEvent) => { if (e.key === "Escape" && !e.defaultPrevented && vaLlena(r) && !document.querySelector("dialog:modal")) { e.preventDefault(); salir(); } };
         // Si el foco se va a la página de atrás, el juego la deja ver.

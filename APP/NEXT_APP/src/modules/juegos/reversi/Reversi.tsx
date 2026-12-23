@@ -3,14 +3,16 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { Partida, type Opcion } from "../comun/Partida";
 import { pedirJugada } from "../comun/bot";
+import { voz, type Comun, type Contra, type Lado } from "../comun/duelo";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta, type Resultado } from "../comun/marcador";
 import { moverEnRejilla } from "../comun/rejilla";
+import { codigoInvitado, useDuelo } from "../comun/useDuelo";
 import type { PropsEscena } from "../registro";
 import { aplicar, debePasar, esPartidaReversi, jugadas, PASAR, reconstruir, resultado, volteos, type NivelReversi } from "./motor";
 import "./reversi.css";
 
 /**
- * Reversi contra el bot. Las negras siempre salen: quien empieza lleva las negras. Las fichas propias van en el acento y
+ * Reversi contra el bot, de a dos o por enlace. Las negras siempre salen: quien empieza lleva las negras. Las fichas propias van en el acento y
  * las del bot en el tono cálido, como en Cuatro en línea. Las casillas donde se puede jugar llevan un punto; al jugar,
  * las fichas encerradas se dan vuelta en cadena desde la casilla jugada. Sin jugadas, se pasa solo.
  */
@@ -34,6 +36,11 @@ function esGuardado(x: unknown): x is Guardado {
     return esPartidaReversi(p.jugadas);
 }
 
+const claveDe = (p: PartidaReversi, contra: Contra) => (contra === "duo" ? "duo" : p.nivel);
+/** La partida por enlace, como la entiende este juego: quien abre lleva las negras. `persona` es el color del puesto 0. */
+const deEnlace = (c: Comun, nivel: NivelReversi): PartidaReversi => ({ nivel, persona: c.abre === 0 ? 1 : 2, jugadas: c.jugadas.map(Number) });
+const vale = (c: Comun) => !c.modo && c.jugadas.every((j) => /^(-1|\d{1,2})$/.test(j)) && esPartidaReversi(c.jugadas.map(Number));
+const inicial = (t: string) => t[0]!.toUpperCase() + t.slice(1);
 const nombre = (i: number) => `${String.fromCharCode(97 + (i & 7))}${8 - (i >> 3)}`;
 const fichas = (n: number) => (n === 1 ? "1 ficha" : `${n} fichas`);
 
@@ -53,14 +60,27 @@ export function Reversi({ enVentana }: PropsEscena) {
     const worker = useRef<Worker | null>(null);
     const sinWorker = useRef(false);
     const refTablero = useRef<HTMLDivElement>(null);
+    const [contra, setContra] = useState<Contra>("bot");
 
     const persona = partida.persona, bot = persona === 1 ? 2 : 1;
     const estado = useMemo(() => reconstruir(partida.jugadas), [partida.jugadas]);
     const r = useMemo(() => resultado(estado), [estado]);
     const suyas = (n: 1 | 2) => (n === 1 ? r.negras : r.blancas);
-    const turnoBot = listo && !r.fin && estado.turno === bot;
-    const pasaPersona = listo && !r.fin && estado.turno === persona && debePasar(estado);
-    const legales = useMemo(() => new Set(listo && !r.fin && estado.turno === persona ? jugadas(estado) : []), [listo, r.fin, estado, persona]);
+    const ladoDe = (n: 1 | 2): Lado => (n === persona ? 0 : 1), turno = ladoDe(estado.turno), turnoBot = listo && contra === "bot" && !r.fin && turno === 1;
+    const duelo = useDuelo({
+        slug: "reversi", nombre: "Reversi", invita: "Te invito a jugar Reversi", contra, terminada: r.fin, vale,
+        alPoner(c, ultima) {
+            const p = deEnlace(c, ajustes.nivel);
+            if (ultima) { hacer({ ...p, jugadas: p.jugadas.slice(0, -1) }, p.jugadas.at(-1)!, false); return; }
+            setPartida(p); setFin(null); setAnuncio(c.jugadas.length ? "Partida recuperada." : "Partida nueva.");
+        },
+        alRendirse(q) { terminar(q === 0 ? 1 : 0, q); },
+        alInvitar: () => pasarA("enlace"),
+    });
+    const yo: Lado = contra === "enlace" ? duelo.yo : 0, v = voz(contra, yo), parada = r.fin || (contra === "enlace" && (!duelo.comun || duelo.rendido !== null));
+    const miTurno = listo && !parada && (contra === "duo" || turno === yo);
+    const pasaPersona = miTurno && debePasar(estado);
+    const legales = useMemo(() => new Set(miTurno ? jugadas(estado) : []), [miTurno, estado]);
 
     // La última jugada que no fue un paso, y lo que dio vuelta, para la marca y la animación en cadena.
     const ultima = useMemo(() => {
@@ -79,45 +99,57 @@ export function Reversi({ enVentana }: PropsEscena) {
     }, [partida.jugadas, persona]);
 
     useEffect(() => {
-        const a = almacenSeguro();
-        almacen.current = a;
-        const g = leerEstado(a, "reversi", esGuardado);
-        if (g) {
-            setAjustes(g.ajustes);
-            setPartida(resultado(reconstruir(g.partida.jugadas)).fin ? partidaDe(g.ajustes) : g.partida);
-        }
+        almacen.current = almacenSeguro();
+        cargar(codigoInvitado() ? "enlace" : "bot");
         setListo(true);
         return () => { worker.current?.terminate(); worker.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al montar: lee lo guardado una vez.
     }, []);
 
-    useEffect(() => { if (listo) guardarEstado<Guardado>(almacen.current, "reversi", { v: 1, partida, ajustes }); }, [listo, partida, ajustes]);
+    useEffect(() => { if (listo && contra !== "enlace") guardarEstado<Guardado>(almacen.current, "reversi", { v: 1, partida, ajustes }, contra === "duo" ? ":duo" : ""); }, [listo, partida, ajustes, contra]);
+
+    const clave = claveDe(partida, contra);
 
     useEffect(() => {
         if (!listo) return;
-        const leer = () => setCuenta(leerMarcador(almacen.current, "reversi", partida.nivel));
+        const leer = () => setCuenta(leerMarcador(almacen.current, "reversi", clave));
         leer();
         const alGuardar = (e: StorageEvent) => { if (e.key === "juegos:reversi:marcador") leer(); };
         addEventListener("storage", alGuardar);
         return () => removeEventListener("storage", alGuardar);
-    }, [listo, partida.nivel]);
+    }, [listo, clave]);
 
-    function hacer(p: PartidaReversi, j: number) {
-        const antes = reconstruir(p.jugadas), quien = antes.turno;
+    /** La partida que quedó a medias en ese modo, o una nueva. */
+    function cargar(c: Contra) {
+        const g = c === "enlace" ? null : leerEstado(almacen.current, "reversi", esGuardado, c === "duo" ? ":duo" : ""), a = g?.ajustes ?? ajustes;
+        if (g) setAjustes(a);
+        setPartida(g && !resultado(reconstruir(g.partida.jugadas)).fin ? g.partida : partidaDe(a));
+    }
+    function pasarA(c: Contra) {
+        if (contra === "enlace" && c !== "enlace") duelo.salir();
+        setContra(c); setFin(null); setAnuncio(""); cargar(c);
+    }
+
+    /** `cuenta`: las fichas del puesto 0 y del 1. */
+    function terminar(g: Lado | null, rendido: Lado | null, final: [number, number] = [0, 0], p = partida) {
+        const mio: Lado = contra === "enlace" ? duelo.yo : 0, res: Resultado = g === null ? "empate" : g === mio ? "ganada" : "perdida";
+        if (contra === "enlace") duelo.contar(res); else setCuenta(sumarResultado(almacen.current, "reversi", claveDe(p, contra), res));
+        const titulo = g === null ? "Empate" : v.gana(g), cuentas = contra === "duo" && g !== null ? `${final[g]} a ${final[1 - g]}` : `${final[mio]} a ${final[1 - mio]}`;
+        setFin({ titulo, detalle: rendido !== null ? (v.mio(rendido) ? "Te rendiste." : "Tu rival se rindió.") : `${cuentas}${contra === "bot" && res === "ganada" ? ` en ${NOMBRE_NIVEL[p.nivel]}` : ""}.` });
+        return `${titulo}, ${cuentas}`;
+    }
+
+    function hacer(p: PartidaReversi, j: number, mia = true) {
+        const antes = reconstruir(p.jugadas), quien: Lado = antes.turno === p.persona ? 0 : 1;
         const nueva = { ...p, jugadas: [...p.jugadas, j] };
+        if (contra === "enlace" && mia) duelo.jugar(String(j));
         setPartida(nueva);
-        const esPersona = quien === p.persona;
         let texto = j === PASAR
-            ? (esPersona ? "No tienes jugadas: pasas el turno." : "El bot no tiene jugadas y pasa.")
-            : `${esPersona ? "Juegas" : "El bot juega"} ${nombre(j)} y da vuelta ${fichas(volteos(antes, j).length)}.`;
+            ? (v.mio(quien) ? "No tienes jugadas: pasas el turno." : `${inicial(v.quien(quien))} no tiene jugadas y pasa.`)
+            : `${v.hace(quien, "Juegas", "juega", "juegan")} ${nombre(j)} y da vuelta ${fichas(volteos(antes, j).length)}.`;
         const tras = reconstruir(nueva.jugadas), r2 = resultado(tras);
-        if (r2.fin) {
-            const mias = p.persona === 1 ? r2.negras : r2.blancas, delBot = p.persona === 1 ? r2.blancas : r2.negras;
-            const res: Resultado = r2.ganador === null ? "empate" : r2.ganador === p.persona ? "ganada" : "perdida";
-            setCuenta(sumarResultado(almacen.current, "reversi", p.nivel, res));
-            const titulo = res === "ganada" ? "Ganaste" : res === "perdida" ? "Ganó el bot" : "Empate";
-            setFin({ titulo, detalle: `${mias} a ${delBot}${res === "ganada" ? ` en ${NOMBRE_NIVEL[p.nivel]}` : ""}.` });
-            texto += ` ${titulo}, ${mias} a ${delBot}.`;
-        } else if (!esPersona && debePasar(tras)) texto += " No tienes jugadas.";
+        if (r2.fin) texto += ` ${terminar(r2.ganador === null ? null : r2.ganador === p.persona ? 0 : 1, null, p.persona === 1 ? [r2.negras, r2.blancas] : [r2.blancas, r2.negras], p)}.`;
+        else if (contra !== "duo" && !v.mio(quien) && debePasar(tras)) texto += " No tienes jugadas.";
         setAnuncio(texto);
     }
 
@@ -149,7 +181,7 @@ export function Reversi({ enVentana }: PropsEscena) {
 
     const tocar = (i: number) => {
         if (!legales.has(i)) {
-            if (listo && !r.fin && !turnoBot && !estado.tablero[i]) setAnuncio(`En ${nombre(i)} no encierras ninguna ficha.`);
+            if (miTurno && !estado.tablero[i]) setAnuncio(`En ${nombre(i)} no encierras ninguna ficha.`);
             return;
         }
         hacer(partida, i);
@@ -169,12 +201,17 @@ export function Reversi({ enVentana }: PropsEscena) {
         setAjustes(nuevos);
         if (propias === 0 && !r.fin) empezar(nuevos, "");
     };
-    const distintos = ajustes.nivel !== partida.nivel || (ajustes.empieza === "persona") !== (partida.persona === 1);
-    const puedeDeshacer = listo && !turnoBot && !r.fin && propias > 0;
+    const otraVez = () => {
+        // De a dos se turnan para llevar las negras, que salen.
+        const a: Ajustes = contra === "duo" && r.fin ? { ...ajustes, empieza: persona === 1 ? "bot" : "persona" } : ajustes;
+        setAjustes(a); empezar(a, "Partida nueva.");
+    };
+    const distintos = contra === "bot" && (ajustes.nivel !== partida.nivel || (ajustes.empieza === "persona") !== (partida.persona === 1));
+    const puedeDeshacer = listo && !turnoBot && !r.fin && (contra === "duo" ? partida.jugadas.length > 0 : propias > 0);
     const de = (n: number) => (n === persona ? "persona" : n === bot ? "bot" : undefined);
 
     const tablero = (
-        <div ref={refTablero} className="rv" role="group" aria-label={`Tablero de Reversi: llevas las ${persona === 1 ? "negras, que salen" : "blancas"}`} data-turno={!listo || r.fin ? undefined : turnoBot ? "bot" : "persona"} onKeyDown={alTecla}>
+        <div ref={refTablero} className="rv" role="group" aria-label={contra === "duo" ? "Tablero de Reversi" : `Tablero de Reversi: llevas las ${(persona === 1) === (yo === 0) ? "negras, que salen" : "blancas"}`} data-turno={turnoBot ? "bot" : miTurno ? "persona" : undefined} onKeyDown={alTecla}>
             {estado.tablero.map((d, i) => {
                 const vuelta = ultima?.volteadas.indexOf(i) ?? -1;
                 const quien = de(d);
@@ -186,7 +223,7 @@ export function Reversi({ enVentana }: PropsEscena) {
                         className="rv-casilla"
                         data-casilla={i}
                         tabIndex={i === foco ? 0 : -1}
-                        aria-label={`${nombre(i)}, ${quien === "persona" ? "tuya" : quien === "bot" ? "del bot" : puede ? `libre, das vuelta ${fichas(volteos(estado, i).length)}` : "libre"}`}
+                        aria-label={`${nombre(i)}, ${quien ? v.de(quien === "persona" ? 0 : 1, "tuya") : puede ? `libre, das vuelta ${fichas(volteos(estado, i).length)}` : "libre"}`}
                         data-puede={puede || undefined}
                         data-ultima={ultima?.casilla === i || undefined}
                         onFocus={() => setFoco(i)}
@@ -209,13 +246,18 @@ export function Reversi({ enVentana }: PropsEscena) {
         </div>
     );
 
-    const estadoTexto = r.fin ? (r.ganador === null ? "Empate." : r.ganador === persona ? "Ganaste." : "Ganó el bot.")
-        : turnoBot ? "El bot está pensando" : pasaPersona ? "No tienes jugadas: pasas." : "Te toca.";
+    const rendido = contra === "enlace" ? duelo.rendido : null;
+    const estadoTexto = rendido !== null ? `${v.gana(rendido === 0 ? 1 : 0)}.` : r.fin ? (r.ganador === null ? "Empate." : `${v.gana(ladoDe(r.ganador))}.`)
+        : pasaPersona ? (contra === "duo" ? `${inicial(v.quien(turno))} no tiene jugadas: pasa.` : "No tienes jugadas: pasas.") : v.turno(turno);
 
     return (
         <Partida
             juego="Reversi"
             enVentana={enVentana}
+            contra={contra}
+            alContra={pasarA}
+            duelo={duelo}
+            termino={r.fin}
             tablero={tablero}
             refTablero={refTablero}
             niveles={NIVELES}
@@ -226,10 +268,15 @@ export function Reversi({ enVentana }: PropsEscena) {
             cuenta={cuenta}
             estado={estadoTexto}
             anuncio={anuncio}
-            pensando={turnoBot}
+            pensando={turnoBot || (contra === "enlace" && !parada && !miTurno)}
             puedeDeshacer={puedeDeshacer}
             alDeshacer={() => {
                 if (!puedeDeshacer) return;
+                if (contra === "duo") {
+                    // La última ficha puesta; si después alguien pasó, ese paso también se deshace.
+                    let k = partida.jugadas.length - 1; while (k > 0 && partida.jugadas[k] === PASAR) k--;
+                    setPartida({ ...partida, jugadas: partida.jugadas.slice(0, k) }); setAnuncio("Se deshizo la última jugada."); return;
+                }
                 // Vuelve a antes de la última jugada propia (y deshace lo que el bot hizo después).
                 let e = reconstruir([]), corte = 0;
                 partida.jugadas.forEach((j, k) => { if (j !== PASAR && e.turno === persona) corte = k; e = aplicar(e, j); });
@@ -238,17 +285,17 @@ export function Reversi({ enVentana }: PropsEscena) {
                 setPartida({ ...partida, jugadas: js });
                 setAnuncio("Deshiciste tu última jugada y lo que hizo el bot después.");
             }}
-            alNueva={() => empezar(ajustes, "Partida nueva.")}
+            alNueva={otraVez}
             fin={fin}
-            alJugarOtra={() => empezar(ajustes, "Partida nueva.")}
+            alJugarOtra={otraVez}
             avisoAjustes={distintos && (propias > 0 || r.fin) ? "Los cambios se aplican en la partida siguiente." : undefined}
             pie={
                 <>
                     <p className="rv-cuenta">
-                        <span><i className="rv-ficha" data-de="persona" aria-hidden="true" /> Tú: {fichas(suyas(persona))}</span>
-                        <span><i className="rv-ficha" data-de="bot" aria-hidden="true" /> El bot: {fichas(suyas(bot))}</span>
+                        <span><i className="rv-ficha" data-de="persona" aria-hidden="true" /> {inicial(v.quien(0))}: {fichas(suyas(persona))}</span>
+                        <span><i className="rv-ficha" data-de="bot" aria-hidden="true" /> {inicial(v.quien(1))}: {fichas(suyas(bot))}</span>
                     </p>
-                    <p className="pt-nota">Juega donde encierres en línea recta fichas del bot entre la nueva y otra tuya: esas se dan vuelta. Los puntos marcan dónde se puede. Gana quien termina con más fichas.</p>
+                    <p className="pt-nota">Juega donde encierres en línea recta fichas del otro lado entre la nueva y otra tuya: esas se dan vuelta. Los puntos marcan dónde se puede. Gana quien termina con más fichas.</p>
                 </>
             }
         />

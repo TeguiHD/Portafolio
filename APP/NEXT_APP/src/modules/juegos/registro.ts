@@ -14,7 +14,10 @@ function conPrimerToque(Juego: ComponentType<PropsEscena>) {
             const w = window as { __juegoListo?: () => HTMLElement | null }, boton = w.__juegoListo?.();
             delete w.__juegoListo;
             // Si este mismo toque es el que terminó de despertar al juego, React ya lo va a entregar: repetirlo lo contaría dos veces.
-            if (boton?.isConnected && window.event?.type !== "click") boton.click();
+            if (!boton?.isConnected || window.event?.type === "click") return;
+            // El navegador ya marcó la opción por su cuenta: se desmarca para que el clic vuelva a contar como un cambio.
+            if (boton instanceof HTMLInputElement) boton.checked = false;
+            boton.click();
         }, []);
         return createElement(Juego, props);
     };

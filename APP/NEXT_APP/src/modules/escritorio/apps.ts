@@ -49,7 +49,7 @@ export const APPS: Record<string, App> = {
     servicios: explorador("servicios", "Servicios", "carpeta-servicios", "servicios", "Lo que hago: tiendas, sistemas internos, sitios y más.", "/servicios"),
     herramientas: explorador("herramientas", "Herramientas", "carpeta-herramientas", "herramientas", "Las herramientas gratis del sitio, por familia.", "/herramientas"),
     documentos: explorador("documentos", "Documentos", "carpeta-documentos", "documentos", "Sobre mí, cómo se hizo el sitio, el índice y lo legal."),
-    juegos: explorador("juegos", "Juegos", "carpeta-juegos", "juegos", "Juegos contra un bot y en línea.", "/juegos"),
+    juegos: explorador("juegos", "Juegos", "carpeta-juegos", "juegos", "Juegos a solas, contra el bot, de a dos y en línea.", "/juegos"),
     ...Object.fromEntries(JUEGOS.map((j) => [`juegos/${j.slug}`, appJuego(j)])),
     correo: { id: "correo", titulo: "Correo", icono: "correo", tipo: "vista", vista: "correo", enlace: "/#contacto", tam: [780, 620], descripcion: "Escríbeme un mensaje; te respondo a tu correo." },
     noticias: { id: "noticias", titulo: "Noticias", icono: "noticias", tipo: "vista", vista: "noticias", enlace: "/blog", tam: [1060, 720], descripcion: "Titulares de seguridad, inteligencia artificial y desarrollo, de fuentes oficiales." },

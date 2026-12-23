@@ -94,12 +94,13 @@ export function sumarResultado(a: Almacen | null, juego: SlugJuego, clave: strin
     return nueva;
 }
 
-export function guardarEstado<T>(a: Almacen | null, juego: SlugJuego, estado: T): void {
-    escribir(a, claveDe(juego, "partida"), estado);
+/** `aparte`: otra partida del mismo juego que se guarda por separado (la de a dos no borra la que va contra el bot). */
+export function guardarEstado<T>(a: Almacen | null, juego: SlugJuego, estado: T, aparte = ""): void {
+    escribir(a, claveDe(juego, "partida") + aparte, estado);
 }
 
-export function leerEstado<T>(a: Almacen | null, juego: SlugJuego, valido: (x: unknown) => x is T): T | null {
-    const e = leer(a, claveDe(juego, "partida"));
+export function leerEstado<T>(a: Almacen | null, juego: SlugJuego, valido: (x: unknown) => x is T, aparte = ""): T | null {
+    const e = leer(a, claveDe(juego, "partida") + aparte);
     return e !== null && valido(e) ? e : null;
 }
 
