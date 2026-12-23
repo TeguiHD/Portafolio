@@ -307,8 +307,8 @@ export function ImportExport() {
                                         {importResults.success ? "Importación completada" : "Importación con errores"}
                                     </h3>
                                     <p className={`${SUAVE} ${CIFRA}`}>
-                                        {importResults.summary.totalImported} registros importados,{" "}
-                                        {importResults.summary.totalSkipped} omitidos
+                                        {importResults.summary.totalImported === 1 ? "1 registro importado" : `${importResults.summary.totalImported} registros importados`},{" "}
+                                        {importResults.summary.totalSkipped === 1 ? "1 omitido" : `${importResults.summary.totalSkipped} omitidos`}
                                     </p>
                                 </div>
 
@@ -316,16 +316,21 @@ export function ImportExport() {
                                     {Object.entries(importResults.results).map(([key, value]) => {
                                         if (value.imported === 0 && value.skipped === 0) return null;
                                         return (
-                                            <div key={key} className="flex items-baseline justify-between gap-3 border-b border-[var(--linea)] px-1 py-2.5">
+                                            <div key={key} className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--linea)] px-1 py-2.5">
                                                 <dt className="text-sm text-[var(--mut)]">{NOMBRE_ENTIDAD[key] ?? key}</dt>
                                                 <dd className={`m-0 ${CIFRA}`}>
                                                     <span className={`font-semibold ${SUBE}`}>+{value.imported}</span>
                                                     {value.skipped > 0 && (
                                                         <span className="ml-2 text-sm text-[var(--mut)]">
-                                                            ({value.skipped} omitidos)
+                                                            ({value.skipped === 1 ? "1 omitido" : `${value.skipped} omitidos`})
                                                         </span>
                                                     )}
                                                 </dd>
+                                                {value.errors.length > 0 && (
+                                                    <dd className="m-0 basis-full text-sm text-[var(--mut)]">
+                                                        {value.errors.slice(0, 5).join(". ")}{value.errors.length > 5 ? "…" : "."}
+                                                    </dd>
+                                                )}
                                             </div>
                                         );
                                     })}
@@ -339,7 +344,8 @@ export function ImportExport() {
                         <ul className="list-disc space-y-1 pl-5 text-sm text-[var(--mut)] marker:text-[var(--mut)]">
                             <li><strong className="font-semibold text-[var(--txt)]">JSON:</strong> Exportación completa del sistema</li>
                             <li><strong className="font-semibold text-[var(--txt)]">CSV:</strong> Columnas: Fecha, Tipo, Monto, Descripción, Categoría, Cuenta</li>
-                            <li>Los registros duplicados serán omitidos automáticamente</li>
+                            <li>Sirve la cartola del banco: se entienden montos como 15.990 y fechas como 23/12/2026</li>
+                            <li>Lo que ya está guardado se omite</li>
                         </ul>
                     </div>
                 </div>

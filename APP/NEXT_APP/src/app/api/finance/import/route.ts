@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission } from "@/lib/permission-check";
-import { Role, TransactionType, AccountType, BudgetPeriod } from '@/generated/prisma/client';
+import { Prisma, Role, TransactionType, AccountType, BudgetPeriod } from '@/generated/prisma/client';
 import { z } from "zod";
 import { logger } from "@/lib/logger";
+import { leerFechaPlanilla, leerMontoPlanilla, sinRepetidas, transaccionesDeCsv } from "@/modules/finance/planilla";
 
 const importTransactionSchema = z.object({
     date: z.string(),
@@ -85,7 +86,7 @@ export async function POST(request: NextRequest) {
         const contentType = request.headers.get("content-type") || "";
         const userId = session.user.id;
 
-        let data: z.infer<typeof importSchema>;
+        let data: unknown;
 
         if (contentType.includes("multipart/form-data")) {
             // Handle file upload
@@ -105,7 +106,7 @@ export async function POST(request: NextRequest) {
             const filename = file.name.toLowerCase();
 
             if (filename.endsWith(".csv")) {
-                data = { transactions: parseCSV(text) };
+                data = { transactions: transaccionesDeCsv(text) };
             } else if (filename.endsWith(".json")) {
                 try {
                     data = JSON.parse(text);
@@ -217,68 +218,36 @@ export async function POST(request: NextRequest) {
         });
         const defaultAccount = accounts.find((a) => a.isDefault) || accounts[0];
 
-        // 3. Import Transactions
-        if (importedData.transactions) {
+        // 3. Transacciones: primero se entienden todas, después se descartan las que ya están y el resto entra por lotes.
+        if (importedData.transactions?.length) {
+            const r = results.transactions, monedas = new Map((await prisma.currency.findMany({ select: { id: true, code: true } })).map((m) => [m.code, m.id]));
+            const cuentaDe = new Map(accounts.map((a) => [a.name.toLowerCase(), a])), listas: Prisma.TransactionCreateManyInput[] = [];
+            const omitir = (motivo: string) => { r.skipped++; if (r.errors.length < 20) r.errors.push(motivo); };
             for (const tx of importedData.transactions) {
-                try {
-                    // Map type
-                    let type: TransactionType;
-                    if (tx.type === "Ingreso" || tx.type === "INCOME") type = "INCOME";
-                    else if (tx.type === "Gasto" || tx.type === "EXPENSE") type = "EXPENSE";
-                    else type = "TRANSFER";
-
-                    // Find account
-                    const account = tx.account
-                        ? accounts.find((a) => a.name.toLowerCase() === tx.account!.toLowerCase())
-                        : defaultAccount;
-
-                    if (!account) {
-                        results.transactions.errors.push(`Transacción sin cuenta: ${tx.description}`);
-                        results.transactions.skipped++;
-                        continue;
-                    }
-
-                    // Find category
-                    const category = tx.category
-                        ? categories.find(
-                            (c) =>
-                                c.name.toLowerCase() === tx.category!.toLowerCase() &&
-                                (c.type === type || type === "TRANSFER")
-                        )
-                        : null;
-
-                    // Parse amount
-                    const amount =
-                        typeof tx.amount === "string"
-                            ? parseFloat(tx.amount.replace(/[^0-9.-]/g, ""))
-                            : tx.amount;
-
-                    // Find currency
-                    let currencyId = defaultCurrency.id;
-                    if (tx.currency) {
-                        const currency = await prisma.currency.findUnique({ where: { code: tx.currency } });
-                        if (currency) currencyId = currency.id;
-                    }
-
-                    await prisma.transaction.create({
-                        data: {
-                            userId,
-                            accountId: account.id,
-                            categoryId: category?.id,
-                            currencyId,
-                            type,
-                            amount: Math.abs(amount),
-                            description: tx.description || null,
-                            transactionDate: new Date(tx.date),
-                            merchant: tx.merchant || null,
-                            notes: tx.notes || null,
-                        },
-                    });
-                    results.transactions.imported++;
-                } catch (err) {
-                    results.transactions.errors.push(`Transacción: ${(err as Error).message}`);
-                    results.transactions.skipped++;
-                }
+                const type: TransactionType = tx.type === "Ingreso" || tx.type === "INCOME" ? "INCOME" : tx.type === "Gasto" || tx.type === "EXPENSE" ? "EXPENSE" : "TRANSFER";
+                const cual = (tx.description || tx.merchant || tx.date).slice(0, 60), account = tx.account ? cuentaDe.get(tx.account.toLowerCase()) : defaultAccount;
+                const amount = typeof tx.amount === "string" ? leerMontoPlanilla(tx.amount) : tx.amount, dia = leerFechaPlanilla(tx.date);
+                if (!account) { omitir(tx.account ? `«${cual}»: no existe la cuenta «${tx.account.slice(0, 40)}»` : `«${cual}»: primero crea una cuenta`); continue; }
+                if (amount === null || !Number.isFinite(amount)) { omitir(`«${cual}»: no se entiende el monto «${String(tx.amount).slice(0, 40)}»`); continue; }
+                if (!dia) { omitir(`«${cual}»: no se entiende la fecha «${tx.date.slice(0, 40)}»`); continue; }
+                const nombre = tx.category?.toLowerCase();
+                listas.push({
+                    userId, type, accountId: account.id, amount: Math.abs(amount), transactionDate: new Date(dia),
+                    categoryId: nombre ? categories.find((c) => c.name.toLowerCase() === nombre && (c.type === type || type === "TRANSFER"))?.id : undefined,
+                    currencyId: monedas.get(tx.currency) ?? defaultCurrency.id, description: tx.description || null, merchant: tx.merchant || null, notes: tx.notes || null,
+                });
+            }
+            if (listas.length) {
+                const [desde, hasta] = listas.reduce(([a, b], t) => { const f = +(t.transactionDate as Date); return [Math.min(a, f), Math.max(b, f)]; }, [Infinity, -Infinity]);
+                const ya = await prisma.transaction.findMany({
+                    where: { userId, isDeleted: false, transactionDate: { gte: new Date(desde), lte: new Date(hasta) } },
+                    select: { accountId: true, type: true, amount: true, currencyId: true, description: true, transactionDate: true },
+                });
+                const clave = (t: { accountId: string; type: string; amount: number; currencyId: string; description?: string | null; transactionDate?: Date | string }) =>
+                    JSON.stringify([t.accountId, t.type, t.amount, t.currencyId, t.description ?? "", +new Date(t.transactionDate!)]);
+                const nuevas = sinRepetidas(ya.map(clave), listas, clave), repetidas = listas.length - nuevas.length;
+                if (repetidas) { r.skipped += repetidas; r.errors.unshift(repetidas === 1 ? "1 ya estaba" : `${repetidas} ya estaban`); }
+                for (let i = 0; i < nuevas.length; i += 500) r.imported += (await prisma.transaction.createMany({ data: nuevas.slice(i, i + 500) })).count;
             }
         }
 
@@ -352,94 +321,4 @@ export async function POST(request: NextRequest) {
         logger.error("[Import POST] Error", error);
         return NextResponse.json({ error: "Error al importar datos" }, { status: 500 });
     }
-}
-
-function parseCSV(text: string): z.infer<typeof importTransactionSchema>[] {
-    const lines = text.split("\n").filter((l) => l.trim());
-    if (lines.length < 2) return [];
-
-    // Detect separator
-    const separator = lines[0].includes(";") ? ";" : ",";
-    const headers = lines[0].split(separator).map((h) => h.trim().toLowerCase().replace(/"/g, ""));
-
-    // Map header names
-    const headerMap: Record<string, string> = {
-        fecha: "date",
-        date: "date",
-        tipo: "type",
-        type: "type",
-        monto: "amount",
-        amount: "amount",
-        valor: "amount",
-        descripcion: "description",
-        descripción: "description",
-        description: "description",
-        concepto: "description",
-        categoria: "category",
-        categoría: "category",
-        category: "category",
-        cuenta: "account",
-        account: "account",
-        moneda: "currency",
-        currency: "currency",
-        comercio: "merchant",
-        merchant: "merchant",
-        notas: "notes",
-        notes: "notes",
-        etiquetas: "tags",
-        tags: "tags",
-    };
-
-    const normalizedHeaders = headers.map((h) => headerMap[h] || h);
-
-    const transactions: z.infer<typeof importTransactionSchema>[] = [];
-
-    for (let i = 1; i < lines.length; i++) {
-        const values = parseCSVLine(lines[i], separator);
-        if (values.length !== headers.length) continue;
-
-        const tx: Record<string, unknown> = {};
-        normalizedHeaders.forEach((header, idx) => {
-            tx[header] = values[idx]?.replace(/^"|"$/g, "").trim() || null;
-        });
-
-        // Infer type from amount if not specified
-        if (!tx.type && tx.amount) {
-            const amount = parseFloat(String(tx.amount).replace(/[^0-9.-]/g, ""));
-            tx.type = amount < 0 ? "EXPENSE" : "INCOME";
-        }
-
-        if (tx.date && tx.amount) {
-            transactions.push(tx as z.infer<typeof importTransactionSchema>);
-        }
-    }
-
-    return transactions;
-}
-
-function parseCSVLine(line: string, separator: string): string[] {
-    const result: string[] = [];
-    let current = "";
-    let inQuotes = false;
-
-    for (let i = 0; i < line.length; i++) {
-        const char = line[i];
-
-        if (char === '"') {
-            if (inQuotes && line[i + 1] === '"') {
-                current += '"';
-                i++;
-            } else {
-                inQuotes = !inQuotes;
-            }
-        } else if (char === separator && !inQuotes) {
-            result.push(current);
-            current = "";
-        } else {
-            current += char;
-        }
-    }
-    result.push(current);
-
-    return result;
 }

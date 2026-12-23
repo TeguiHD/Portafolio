@@ -4,6 +4,8 @@
  * porque en JavaScript los operadores de bits trabajan con 32 bits con signo.
  */
 
+import { escribirCsv } from "../csv";
+
 const TOTAL_IPV4 = 2 ** 32;
 /** Una subred con red y broadcast necesita al menos 4 direcciones (/30) para tener hosts útiles. */
 const PREFIJO_MAXIMO = 30;
@@ -207,17 +209,7 @@ export function planComoTexto(plan: Extract<PlanVlsm, { ok: true }>): string {
     return `${lineas.join("\n")}\n\n${resumenLibre(plan)}\n`;
 }
 
-function celdaCsv(valor: string): string {
-    // Un nombre que empieza con = + - @ se abriría como fórmula en una planilla.
-    const seguro = /^[=+\-@\t\r]/.test(valor) ? `'${valor}` : valor;
-    return /[",;\n\r]/.test(seguro) ? `"${seguro.replace(/"/g, '""')}"` : seguro;
-}
-
-/**
- * CSV con punto y coma (el separador de listas de Excel en español: con coma, Excel en Chile abre todo en una
- * columna) y BOM para que lea bien las tildes. Las comillas siguen RFC 4180.
- */
+/** La tabla como CSV para planillas (lib/csv.ts). */
 export function planComoCsv(plan: Extract<PlanVlsm, { ok: true }>): string {
-    const filas = [Array.from(COLUMNAS), ...plan.subredes.map(filaDeSubred)];
-    return `\uFEFF${filas.map(fila => fila.map(celdaCsv).join(";")).join("\r\n")}\r\n`;
+    return escribirCsv([Array.from(COLUMNAS), ...plan.subredes.map(filaDeSubred)]);
 }

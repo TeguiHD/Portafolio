@@ -22,7 +22,8 @@ import { ARCHIVO_MOTOR, ARCHIVO_WASM, RUTA_MOTOR } from '@/lib/stockfish'
 import { ORIGEN_HYPERSOMNIA } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
 import { claveLimiteProxy, esPrimerExceso, reglaLimite } from '@/lib/limite-proxy'
-import { esConfigModeloIA, esModeloIA } from '@/lib/ia-rutas'
+import { esModeloIA } from '@/lib/ia-rutas'
+import { esRutaTrampa } from '@/lib/rutas-trampa'
 import { CABECERA_RUTA } from '@/lib/auth/ruta-peticion'
 import { nombresDeConsulta, soloOrigen } from '@/lib/telemetria-segura'
 
@@ -248,28 +249,6 @@ const SUSPICIOUS_UA_PATTERNS = [
     /nuclei/i,
     /httpx/i,
 ]
-
-// Honeypot patterns - common attack paths
-const HONEYPOT_PATTERNS = [
-    /\/(backup|dump|export|db|database)\/?$/i,
-    /\/\.env/i,
-    /\/(config|settings)\.json$/i,
-    /\.(php|asp|aspx|jsp)$/i,
-    /\/php(my)?admin/i,
-    /\/wp-(admin|login|content|includes)/i,
-    /\/(actuator|swagger|console)/i,
-    /\/\.(git|svn|hg)/i,
-    /\/(cgi-bin|scripts|shell)/i,
-    /\/(passwd|shadow|\.ssh)/i,
-    /\/(aws|secrets)\/?$/i,  // Note: 'credentials' removed - conflicts with NextAuth /api/auth/callback/credentials
-    /\/admin\/(backup|config|debug)/i,
-]
-
-function isHoneypotPath(pathname: string): boolean {
-    // El config.json de un modelo de IA publicado (src/lib/ia-rutas.ts) es un archivo real; uno de otra carpeta, no.
-    if (esConfigModeloIA(pathname)) return false
-    return HONEYPOT_PATTERNS.some(pattern => pattern.test(pathname))
-}
 
 /**
  * Generate a cryptographically secure nonce for CSP
@@ -866,7 +845,7 @@ export async function proxy(request: NextRequest) {
     // ═══════════════════════════════════════════════════════════
 
     // HONEYPOT: Catch attackers probing for vulnerabilities
-    if (isHoneypotPath(pathname)) {
+    if (esRutaTrampa(pathname)) {
         console.error(`🍯 [HONEYPOT] Attack detected: ${pathname} from ${clientIp}`)
         logSecurityIncidentAsync(request, 'honeypot', 'CRITICAL', clientIp, pathname, 'honeypot_served')
 
