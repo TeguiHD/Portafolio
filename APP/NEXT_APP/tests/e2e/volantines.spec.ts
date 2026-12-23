@@ -57,7 +57,9 @@ test("de a dos: cada quien con su tecla, hasta cinco cortes", async ({ page }) =
     }
     await expect(estado(page)).toHaveText(/^Gana (turquesa|naranjo)$/);
     await expect(page.locator(".vo-final")).toContainText(/5 a [0-4]/);
-    // Al volver a jugar a solas, parte de cero.
+    // Al salir de la pantalla completa y volver a jugar a solas, parte de cero.
+    await page.getByRole("button", { name: "Salir de pantalla completa" }).click();
+    await expect(page.locator("html")).not.toHaveAttribute("data-crece");
     await page.getByRole("radio", { name: "A solas" }).check({ force: true });
     await expect(page.getByRole("button", { name: "Empezar" })).toBeVisible();
 });
@@ -67,6 +69,7 @@ test.describe("en el teléfono", () => {
     test("ocupa la pantalla, se juega con un dedo y se puede salir", async ({ page }) => {
         await abrir(page);
         await page.getByRole("button", { name: "Empezar" }).tap();
+        await expect(page.locator("html")).not.toHaveAttribute("data-crece");
         const caja = await cielo(page).boundingBox();
         expect([Math.round(caja!.width), Math.round(caja!.height)]).toEqual([390, 844]);
         await expect(estado(page)).toHaveText("Ola 1", { timeout: 6000 });
@@ -74,7 +77,7 @@ test.describe("en el teléfono", () => {
         await page.getByRole("button", { name: "Pausa", exact: true }).tap();
         await expect(estado(page)).toHaveText("En pausa");
         await page.getByRole("button", { name: "Salir de pantalla completa" }).tap();
-        expect((await cielo(page).boundingBox())!.height).toBeLessThan(400);
+        await expect.poll(async () => (await cielo(page).boundingBox())!.height).toBeLessThan(400);
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     });
 });
