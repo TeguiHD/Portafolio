@@ -1,0 +1,10 @@
+/* Taca-taca (prefijo tt-): encima de lo común de los juegos de cancha (../comun/cancha.css). */
+.pi-escenario.tt { background: #0e1119; }
+:root[data-tema="claro"] .pi-escenario.tt { background: #a99e91; }
+.pi-escenario.tt[data-momento="jugando"][data-mouse] { cursor: none; }
+.pi-tanteo.tt-tanteo { grid-template-columns: minmax(4.6em, 1fr) auto auto minmax(4.6em, 1fr); }
+@media (orientation: portrait) { .pi-escenario[data-llena] .pi-tanteo.tt-tanteo { left: 12px; grid-template-columns: auto auto auto auto; } }
+.tt-ayuda { position: absolute; left: 16px; right: 16px; bottom: 14px; margin: 0 auto; width: fit-content; max-width: calc(100% - 32px); padding: 7px 14px; border-radius: 10px; background: rgb(9 13 22 / .8); font-size: 15px; line-height: 1.35; text-align: center; text-wrap: balance; pointer-events: none; animation: tt-ayuda 7s linear both; }
+@keyframes tt-ayuda { 0% { opacity: 0; } 5%, 88% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.pi-escenario[data-llena] .tt-ayuda { bottom: auto; top: calc(max(10px, env(safe-area-inset-top)) + 58px); }
+@media (max-width: 280px) { .tt-ayuda { display: none; } }
