@@ -4,6 +4,8 @@
  * con IA. Un archivo puede venir armado para molestar: cada lectura revisa los límites y ningún IFD se lee dos veces.
  */
 
+import { datosDeHeif, esHeif } from "./heif";
+
 export type GrupoDato = "quien" | "cuando" | "equipo" | "toma" | "archivo";
 export interface DatoFoto { nombre: string; valor: string; grupo: GrupoDato }
 interface GpsCoordinates { latitude: number; longitude: number; altitude?: number }
@@ -340,11 +342,19 @@ function leerWebp(view: DataView, salida: LecturaFoto): void {
     }
 }
 
+/** HEIC (iPhone) y AVIF. Su orientación va aparte del EXIF y el navegador ya la aplica. */
+function leerHeif(view: DataView, salida: LecturaFoto): void {
+    const { exif, xmp } = datosDeHeif(view);
+    if (exif) leerTiff(view, exif.desde, exif.fin, salida);
+    if (xmp) leerXmp(utf8(view, xmp.desde, xmp.fin), salida);
+}
+
 export function leerFoto(buffer: ArrayBuffer): LecturaFoto {
     const view = new DataView(buffer), salida: LecturaFoto = { datos: [], gps: null, ia: null, credenciales: false, orientacion: 1 };
     if (view.byteLength < 12) return salida;
     if (view.getUint16(0) === 0xFFD8) leerJpeg(view, salida);
     else if (view.getUint32(0) === 0x89504E47) leerPng(view, salida);
+    else if (esHeif(view)) leerHeif(view, salida);
     else leerWebp(view, salida);
     return salida;
 }

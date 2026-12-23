@@ -170,6 +170,7 @@ APP/NEXT_APP/public/ia/lapiz/
 APP/NEXT_APP/public/ia/tararea/
 APP/NEXT_APP/public/ia/relieve/
 APP/NEXT_APP/public/ia/documentos/
+APP/NEXT_APP/public/ia/censura/
 # Caché local de wrangler (infra/*/publicar.sh)
 .wrangler/
 

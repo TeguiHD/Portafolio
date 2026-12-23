@@ -1,13 +1,16 @@
 /* Vocabulario "Mesa de trabajo" (variante A aprobada) para la familia de imágenes.
    Se importa desde src/app/herramientas/layout.tsx después de tools.css. */
-.mesa { --mesa-acento: var(--boton); --mesa-borrar: #ff7d86; --mesa-restaurar: #4ade9b; --mesa-linea: var(--linea); --mesa-linea2: var(--linea-2); --mesa-panel: var(--fondo-2); --mesa-mut: var(--mut); --mesa-txt: var(--txt); }
+.mesa { --mesa-acento: var(--boton); --mesa-borrar: #ff7d86; --mesa-restaurar: #4ade9b; --mesa-linea: var(--linea); --mesa-linea2: var(--linea-2); --mesa-panel: var(--fondo-2); --mesa-mut: var(--mut); --mesa-txt: var(--txt); --mesa-letra: var(--mesa-txt); }
+/* El acento de cada herramienta sirve para pintar, no siempre para escribir: un amarillo no se lee sobre blanco ni un rosado
+   sobre azul noche. Para letras, iconos y controles va el mismo tono con la claridad que pide el tema (tema-claro.css). */
+@supports (color: oklch(from red l c h)) { .mesa { --mesa-letra: oklch(from var(--mesa-acento) max(l, .8) c h); } }
 
 /* cabecera */
 .mesa-cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--mesa-linea); }
 .mesa-cabecera-nombre { min-width: 0; flex: 1 1 160px; }
 .mesa-cabecera-nombre p { margin: 0; }
-.mesa-cabecera-nombre .nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: #e2e8f0; }
-.mesa-cabecera-nombre .detalle { margin-top: 3px; font-size: 11px; color: #64748b; font-variant-numeric: tabular-nums; }
+.mesa-cabecera-nombre .nombre { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 500; color: var(--mesa-txt); }
+.mesa-cabecera-nombre .detalle { margin-top: 3px; font-size: 11px; color: var(--mesa-mut); font-variant-numeric: tabular-nums; }
 .mesa-cabecera-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 /* cuerpo: escenario | carril (| panel) */
@@ -27,7 +30,7 @@
 /* carril */
 .mesa-rail { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 8px; border-top: 1px solid var(--mesa-linea); background: var(--mesa-panel); }
 .mesa-sep { display: block; width: 1px; height: 24px; background: var(--mesa-linea2); }
-.mesa-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 13px; background: #ffffff0a; border: 1px solid var(--mesa-linea); }
+.mesa-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 13px; background: color-mix(in srgb, var(--mesa-txt) 4%, transparent); border: 1px solid var(--mesa-linea); }
 .mesa-seg .mesa-ib { width: 36px; height: 36px; border-radius: 10px; }
 @media (min-width: 768px) {
   .mesa-rail { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; gap: 10px; padding: 12px 8px; border-top: 0; border-left: 1px solid var(--mesa-linea); }
@@ -36,16 +39,16 @@
 }
 
 /* botón de icono */
-.mesa-ib { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; border: 1px solid transparent; background: transparent; color: #b8c2ce; cursor: pointer; transition: color .15s, background .15s, border-color .15s, transform .15s; }
-.mesa-ib:hover { color: #fff; background: #ffffff0f; border-color: var(--mesa-linea); transform: translateY(-1px); }
+.mesa-ib { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 11px; border: 1px solid transparent; background: transparent; color: var(--mesa-mut); cursor: pointer; transition: color .15s, background .15s, border-color .15s, transform .15s; }
+.mesa-ib:hover { color: var(--mesa-txt); background: color-mix(in srgb, var(--mesa-txt) 6%, transparent); border-color: var(--mesa-linea); transform: translateY(-1px); }
 .mesa-ib:active { transform: translateY(0) scale(.97); }
-.mesa-ib:focus-visible { outline: 2px solid var(--mesa-acento); outline-offset: 2px; }
-.mesa-ib[aria-pressed="true"] { color: var(--mesa-acento); background: color-mix(in srgb, var(--mesa-acento) 12%, transparent); border-color: color-mix(in srgb, var(--mesa-acento) 35%, transparent); }
+.mesa-ib:focus-visible { outline: 2px solid var(--mesa-letra); outline-offset: 2px; }
+.mesa-ib[aria-pressed="true"] { color: var(--mesa-letra); background: color-mix(in srgb, var(--mesa-acento) 12%, transparent); border-color: color-mix(in srgb, var(--mesa-acento) 35%, transparent); }
 .mesa-ib-borrar[aria-pressed="true"] { color: var(--mesa-borrar); background: #ef44441f; border-color: #ef444459; }
 .mesa-ib-restaurar[aria-pressed="true"] { color: var(--mesa-restaurar); background: #22c55e1f; border-color: #22c55e59; }
 .mesa-ib[disabled] { opacity: .3; cursor: not-allowed; transform: none; }
-.mesa-ib[data-listo="true"] { color: var(--mesa-acento); }
-.mesa-ib[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px); padding: 5px 8px; border-radius: 7px; background: #1a2230; color: var(--mesa-txt); font-size: 11px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 20; }
+.mesa-ib[data-listo="true"] { color: var(--mesa-letra); }
+.mesa-ib[data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translate(-50%, 4px); padding: 5px 8px; border-radius: 7px; background: #1a2230; color: #f1f5f9; font-size: 11px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s, transform .15s; z-index: 20; }
 .mesa-ib[data-tip]:hover::after, .mesa-ib[data-tip]:focus-visible::after { opacity: 1; transform: translate(-50%, 0); }
 @media (min-width: 768px) {
   .mesa-ib[data-tip]::after { left: auto; right: calc(100% + 10px); bottom: auto; top: 50%; transform: translate(4px, -50%); }
@@ -67,7 +70,7 @@
 .mesa-lienzo { position: relative; margin-inline: auto; overflow: hidden; border-radius: 10px; }
 .mesa-escenario[data-fondo="transparent"] .mesa-lienzo { background: repeating-conic-gradient(#232d3a 0 25%, #18222d 0 50%) 0 0 / 20px 20px; }
 .mesa-pista { position: absolute; left: 12px; bottom: 12px; z-index: 8; max-width: calc(100% - 24px); padding: 5px 9px; border-radius: 999px; background: #07090fb3; color: #cbd5e1; font-size: 11px; backdrop-filter: blur(6px); pointer-events: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mesa-cambios { position: absolute; right: 12px; top: 12px; z-index: 8; padding: 4px 8px; border-radius: 999px; background: #07090fb3; color: var(--mesa-mut); font-size: 10.5px; font-variant-numeric: tabular-nums; backdrop-filter: blur(6px); pointer-events: none; }
+.mesa-cambios { position: absolute; right: 12px; top: 12px; z-index: 8; padding: 4px 8px; border-radius: 999px; background: #07090fb3; color: #cbd5e1; font-size: 10.5px; font-variant-numeric: tabular-nums; backdrop-filter: blur(6px); pointer-events: none; }
 .mesa-cursor { position: absolute; z-index: 5; pointer-events: none; border-radius: 50%; border: 1.5px solid #fff; box-shadow: 0 0 0 1px #0009; transform: translate(-50%, -50%); color: #fff; }
 .mesa-cursor::before, .mesa-cursor::after { content: ""; position: absolute; left: 50%; top: 50%; background: currentColor; transform: translate(-50%, -50%); }
 .mesa-cursor::before { width: 10px; height: 1.5px; }
@@ -77,11 +80,11 @@
 .mesa-escenario[data-pulso="erase"] { box-shadow: inset 0 0 0 2px #ef44448c; }
 .mesa-escenario[data-pulso="restore"] { box-shadow: inset 0 0 0 2px #22c55e8c; }
 .mesa-velo { position: absolute; inset: 0; z-index: 9; display: grid; place-items: center; padding: 16px; background: #07090f8c; backdrop-filter: blur(2px); }
-.mesa-tarjeta { width: min(100%, 360px); padding: 18px; border-radius: 14px; border: 1px solid var(--mesa-linea2); background: #14223ef2; box-shadow: 0 20px 40px -30px #000; }
+.mesa-tarjeta { width: min(100%, 360px); padding: 18px; border-radius: 14px; border: 1px solid var(--mesa-linea2); background: color-mix(in srgb, var(--sup) 95%, transparent); color: var(--mesa-txt); box-shadow: 0 20px 40px -30px #000; }
 
 /* pasos */
 .mesa-pasos { display: flex; align-items: center; margin: 0; padding: 14px 16px 28px; list-style: none; border-top: 1px solid var(--mesa-linea); }
-.mesa-nodo { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; background: #111823; border: 1px solid var(--mesa-linea2); color: var(--mesa-mut); transition: color .3s, border-color .3s, background .3s, box-shadow .3s; }
+.mesa-nodo { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border-radius: 50%; background: var(--fondo-2); border: 1px solid var(--mesa-linea2); color: var(--mesa-mut); transition: color .3s, border-color .3s, background .3s, box-shadow .3s; }
 .mesa-nodo-ico { display: grid; place-items: center; }
 .mesa-nodo-ico svg, .mesa-nodo-chk { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .mesa-nodo-ring { position: absolute; inset: -1px; width: 46px; height: 46px; transform: rotate(-90deg); }
@@ -93,7 +96,7 @@
 .mesa-nodo[data-estado="activo"] .mesa-nodo-spin { display: block; animation: mesa-spin 2.4s linear infinite; }
 .mesa-nodo[data-estado="listo"] { color: var(--boton-tinta); background: var(--mesa-acento); border-color: var(--mesa-acento); }
 .mesa-nodo[data-estado="listo"] .mesa-nodo-ico { display: none; }
-.mesa-nodo[data-estado="error"] { color: #fecaca; border-color: #ef444480; background: #ef44441a; }
+.mesa-nodo[data-estado="error"] { color: var(--mesa-borrar); border-color: #ef444480; background: #ef44441a; }
 .mesa-nodo-chk { display: none; stroke-dasharray: 20; stroke-dashoffset: 20; }
 .mesa-nodo[data-estado="listo"] .mesa-nodo-chk { display: block; animation: mesa-draw .4s cubic-bezier(.2, .8, .2, 1) forwards; }
 .mesa-nodo small { position: absolute; top: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 10px; letter-spacing: .06em; color: var(--mesa-mut); white-space: nowrap; }
@@ -104,16 +107,16 @@
 
 /* pie */
 .mesa-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; min-height: 48px; padding: 10px 16px; border-top: 1px solid var(--mesa-linea); font-size: 11px; color: var(--mesa-mut); }
-.mesa-pie-estado { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--mesa-acento); }
+.mesa-pie-estado { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; color: var(--mesa-letra); }
 .mesa-rango { display: inline-flex; align-items: center; gap: 8px; }
-.mesa-rango label { color: #cbd5e1; }
-.mesa-rango input[type="range"] { width: 96px; accent-color: var(--mesa-acento); }
-.mesa-rango output { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; color: #cbd5e1; min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
-.mesa-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 11px; background: #ffffff0a; border: 1px solid var(--mesa-linea); }
+.mesa-rango label { color: var(--mesa-txt); }
+.mesa-rango input[type="range"] { width: 96px; accent-color: var(--mesa-letra); }
+.mesa-rango output { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; color: var(--mesa-txt); min-width: 4ch; text-align: right; font-variant-numeric: tabular-nums; }
+.mesa-chips { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 11px; background: color-mix(in srgb, var(--mesa-txt) 4%, transparent); border: 1px solid var(--mesa-linea); }
 .mesa-chip { min-height: 30px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: var(--mesa-mut); font-size: 11.5px; font-weight: 600; cursor: pointer; transition: color .15s, background .15s; }
-.mesa-chip:hover { color: #fff; }
-.mesa-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--mesa-acento) 14%, transparent); color: var(--mesa-acento); }
-.mesa-chip:focus-visible { outline: 2px solid var(--mesa-acento); outline-offset: 1px; }
+.mesa-chip:hover { color: var(--mesa-txt); }
+.mesa-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--mesa-acento) 14%, transparent); color: var(--mesa-letra); }
+.mesa-chip:focus-visible { outline: 2px solid var(--mesa-letra); outline-offset: 1px; }
 /* Con dedo, 44 px de alto (la guía de objetivos táctiles). */
 @media (pointer: coarse) { .mesa-chip { min-height: 44px; } .mesa-muestra { width: 44px; height: 44px; } }
 

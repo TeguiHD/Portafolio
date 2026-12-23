@@ -270,7 +270,7 @@ function EstudioQr() {
             <LadoCabecera titulo={modo === "leer" ? "La imagen con el código" : varios ? "Tu lista" : "Qué guarda el código"} />
             <Selector etiqueta="Qué necesitas" opciones={MODOS} valor={modo} alCambiar={(m) => { setModo(m); setHecho(null); }} />
             {modo === "leer" ? (
-                <ImageDropzone onImageLoad={(imagen) => void leerFoto(imagen)} accept={["image/png", "image/jpeg", "image/webp"]} label="Arrastra o pega la imagen" sublabel="Una captura de pantalla, una foto del afiche o el QR que te llegó por correo." currentImage={foto} onClear={soltarFoto} />
+                <ImageDropzone onImageLoad={(imagen) => void leerFoto(imagen)} accept={["image/png", "image/jpeg", "image/webp"]} ejemplo={false} label="Arrastra o pega la imagen" sublabel="Una captura de pantalla, una foto del afiche o el QR que te llegó por correo." currentImage={foto} onClear={soltarFoto} />
             ) : (<>
                 {varios ? (
                     <div className="md-campo">

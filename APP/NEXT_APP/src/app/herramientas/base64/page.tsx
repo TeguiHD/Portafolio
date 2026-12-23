@@ -76,7 +76,7 @@ export default function ImageBase64Page() {
             {tab === "text" ? (
                 <textarea aria-label="Entrada" value={input} maxLength={1_000_000} onChange={(event) => { setInput(event.target.value); setFeedback(""); }} placeholder={mode === "encode" ? "Escribe o pega tu texto. También admite ñ, tildes y emojis…" : "Pega aquí el texto Base64…"} className="md-texto" spellCheck={false} />
             ) : (
-                <ImageDropzone entrega="dataUrl" currentImage={image} onImageLoad={(file, data) => { setImage(data); setImageName(file.name); setFeedback(""); trackImmediate("convert", { mode: "image" }); }} onClear={() => { setImage(null); setImageName(""); setFeedback(""); }} maxSize={20 * 1024 * 1024} accentColor="#5eead4" />
+                <ImageDropzone entrega="dataUrl" ejemplo="logo" currentImage={image} onImageLoad={(file, data) => { setImage(data); setImageName(file.name); setFeedback(""); trackImmediate("convert", { mode: "image" }); }} onClear={() => { setImage(null); setImageName(""); setFeedback(""); }} maxSize={20 * 1024 * 1024} accentColor="#5eead4" />
             )}
             <p className="cl-nota">Base64 es una codificación, no un cifrado: cualquiera puede recuperar el contenido. Las imágenes codificadas ocupan más que el archivo original; úsalo cuando necesites un recurso incrustado.</p>
         </>

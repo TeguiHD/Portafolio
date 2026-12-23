@@ -204,7 +204,7 @@ export default function ArteAscii() {
                 <video ref={video} muted playsInline aria-label="Tu cámara" />
                 <Accion principal={camara === "quieta"} onClick={() => setCamara((c) => (c === "viva" ? "quieta" : "viva"))}>{camara === "viva" ? "Congelar" : "Seguir en vivo"}</Accion>
             </div>
-            {camara === "viva" || camara === "quieta" ? null : <ImageDropzone onImageLoad={(f) => void abrir(f)} maxSize={MAXIMO.bytes} label="Arrastra una imagen" sublabel="JPG, PNG, GIF, WebP o BMP" currentImage={vista} onClear={ponerEjemplo} />}
+            {camara === "viva" || camara === "quieta" ? null : <ImageDropzone onImageLoad={(f) => void abrir(f)} maxSize={MAXIMO.bytes} label="Arrastra una imagen" ejemplo={false} sublabel="JPG, PNG, GIF, WebP, BMP o HEIC" currentImage={vista} onClear={ponerEjemplo} />}
             <div className="md-campo">
                 <p className="md-etiqueta" id="ascii-estilo">Con qué se dibuja</p>
                 <div className="md-selector md-fichas as-estilos" role="group" aria-labelledby="ascii-estilo">

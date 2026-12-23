@@ -357,7 +357,7 @@ export default function ImageCropperPage() {
             <main className="tool-main pb-12 pt-20 sm:pt-24">
                 <ToolPageHeader slug="recortar-imagen" />
                 {!sourceImage ? (
-                    <ImageDropzone onImageLoad={handleImageLoad} accentColor={ACCENT} label="Arrastra la imagen a recortar" sublabel="PNG, JPG o WebP · procesamiento local" />
+                    <ImageDropzone onImageLoad={handleImageLoad} accentColor={ACCENT} label="Arrastra la imagen a recortar" sublabel="PNG, JPG, WebP o HEIC" />
                 ) : (
                     <section aria-label="Editor de recorte" className="studio-panel mesa overflow-hidden" style={{ "--mesa-acento": ACCENT } as CSSProperties}>
                         <MesaCabecera nombre={sourceFile?.name ?? "Imagen"} detalle={croppedAreaPixels ? `${Math.round(croppedAreaPixels.width)} × ${Math.round(croppedAreaPixels.height)} px` : imageDimensions ? `${imageDimensions.width} × ${imageDimensions.height} px` : undefined}>

@@ -439,7 +439,7 @@ export default function BackgroundRemoverPage() {
                                 <p className="text-center text-xs text-slate-400">Del original a un PNG transparente, sin marca de agua.</p>
                             </div>
                             <div className="flex flex-col justify-center gap-5 p-5 sm:p-8">
-                                <ImageDropzone onImageLoad={(file, url) => { void processImage(file, url); }} accept={["image/png", "image/jpeg", "image/webp"]} maxSize={20 * 1024 * 1024} accentColor={ACCENT} label="Suelta tu imagen aquí" sublabel="JPG, PNG o WebP · Empezamos al subirla" />
+                                <ImageDropzone onImageLoad={(file, url) => { void processImage(file, url); }} accept={["image/png", "image/jpeg", "image/webp"]} maxSize={20 * 1024 * 1024} accentColor={ACCENT} label="Suelta tu imagen aquí" ejemplo="objeto" sublabel="JPG, PNG, WebP o HEIC. El fondo se quita apenas la eliges." />
                             </div>
                         </div>
                     </section>
