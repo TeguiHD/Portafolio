@@ -2,20 +2,23 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
-import { Maqueta } from "@/modules/barrio/Maqueta";
+import { PlazaDeJuegos, type Atajos } from "@/modules/juegos/PlazaDeJuegos";
 import { Vista } from "@/modules/landing/viva/Vista";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { enumerar, JUEGOS } from "@/lib/juegos";
+import { enumerar, JUEGOS, type SlugJuego } from "@/lib/juegos";
 import { CAPTURA, videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 
 /** /juegos: los juegos del sitio, cada uno con su página. Aquí no se carga ninguno. */
 const TITULO = "Juegos gratis en el navegador, sin instalar";
-const DESCRIPCION = `Pool en 3D, Pichanga y otros ${JUEGOS.length - 2} juegos: contra un bot, de a dos en el mismo equipo o por enlace con un amigo. También Ajedrez, Sudoku y Buscaminas.`;
+/** Lo que se toca en la plaza de arriba y el juego que ofrece. */
+const PIEZAS: Record<string, SlugJuego> = { tacataca: "taca-taca", pelota: "pichanga", ajedrez: "ajedrez", volantin: "volantines" };
+const ATAJOS: Atajos = Object.fromEntries(Object.entries(PIEZAS).map(([pieza, slug]) => [pieza, { nombre: JUEGOS.find((j) => j.slug === slug)!.nombre, href: `/juegos/${slug}` }]));
+const DESCRIPCION = `Taca-taca y Pool en 3D, Pichanga y otros ${JUEGOS.length - 3} juegos: contra un bot, de a dos en el mismo equipo o por enlace con un amigo. También Ajedrez, Sudoku y Buscaminas.`;
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -64,7 +67,7 @@ export default function Juegos() {
                             <h1 id="jg-titulo"><span className="linea-r"><span>Juegos</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Partidas cortas en el navegador, sin cuenta ni instalar nada.</p>
                         </div>
-                        <Maqueta nombre="plaza" sizes="(max-width: 760px) 90vw, 560px" urgente />
+                        <PlazaDeJuegos atajos={ATAJOS} />
                     </div>
                     <ul className="ancho jg-lista">
                         {JUEGOS.map((j, i) => {
