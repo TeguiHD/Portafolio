@@ -201,6 +201,39 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         lastModified: "2026-12-22",
     },
 
+    "horas-extra": {
+        slug: "horas-extra",
+        title: "Calculadora de Horas Extra en Chile 2027 con 42 Horas",
+        description:
+            "Calcula tus horas extra en Chile con la jornada de 42 horas: cuánto vale cada una, el recargo de 50 %, el domingo del comercio y cuánto sería en descanso.",
+        h1: "Calculadora de horas extra",
+        primaryKeyword: "calcular horas extra",
+        secondaryKeywords: ["horas extra chile", "valor hora extra 42 horas", "factor hora extra 2027", "cómo calcular horas extraordinarias", "horas extra domingo comercio", "horas extra ley 40 horas"],
+        lastModified: "2026-12-23",
+    },
+
+    "dividir-gastos": {
+        slug: "dividir-gastos",
+        title: "Dividir Gastos entre Amigos: Quién le Paga a Quién",
+        description:
+            "Divide los gastos de un viaje, un asado o la casa: anota quién pagó qué y sale quién le paga a quién con las menos transferencias. Sin registro ni app.",
+        h1: "Dividir gastos entre varias personas",
+        primaryKeyword: "dividir gastos",
+        secondaryKeywords: ["dividir gastos entre amigos", "dividir la cuenta", "gastos compartidos", "calculadora de gastos de viaje", "quién le debe a quién", "alternativa a splitwise gratis"],
+        lastModified: "2026-12-23",
+    },
+
+    "codigo-barras": {
+        slug: "codigo-barras",
+        title: "Generador de Código de Barras EAN-13 y Code 128 Gratis",
+        description:
+            "Crea códigos de barras EAN-13, EAN-8, UPC-A y Code 128 con su dígito verificador. Descárgalos en PNG o SVG, o arma una hoja de etiquetas en PDF. Gratis.",
+        h1: "Generador de código de barras",
+        primaryKeyword: "generador de código de barras",
+        secondaryKeywords: ["crear código de barras gratis", "generador ean 13", "código de barras code 128", "dígito verificador ean 13", "etiquetas con código de barras para imprimir", "código de barras en svg"],
+        lastModified: "2026-12-23",
+    },
+
     "dias-habiles": {
         slug: "dias-habiles",
         title: "Calculadora de Días Hábiles en Chile: Suma y Cuenta",

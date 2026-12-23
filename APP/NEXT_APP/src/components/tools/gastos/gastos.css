@@ -1,0 +1,45 @@
+/* Dividir gastos: listas que se ordenan según el ancho de su columna (sitio, modo escritorio, teléfono). */
+.dg-gente, .dg-gastos, .dg-pagos, .dg-saldos { container: lista / inline-size; display: grid; margin: 0; padding: 0; list-style: none; }
+.dg-gente { gap: 8px; }
+.dg-gente li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 9.6em) 44px; gap: 8px; align-items: center; }
+.dg-gente .cl-entrada, .dg-gastos .cl-entrada { min-height: 44px; font-size: 16px; }
+.dg-quitar { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--mut); cursor: pointer; }
+.dg-quitar:hover:not(:disabled) { color: var(--error); background: var(--linea); }
+.dg-quitar:disabled { opacity: .3; cursor: not-allowed; }
+.dg-quitar:focus-visible, .dg-gastos summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 8px; }
+.dg-quitar svg { width: 20px; height: 20px; }
+
+.dg-gastos li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+.dg-gastos li > :first-child { grid-column: 1 / 3; }
+.dg-gastos li > .dg-quitar { grid-area: 1 / 3; }
+.dg-gastos details { grid-column: 1 / -1; }
+.dg-gastos summary { min-height: 36px; padding: 6px 0; font-size: 15px; color: var(--mut); cursor: pointer; overflow-wrap: anywhere; }
+.dg-gastos summary:hover, .dg-gastos details[open] summary { color: var(--txt); }
+@container lista (min-width: 520px) {
+  .dg-gastos li { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) 44px; }
+  .dg-gastos li > :first-child { grid-column: auto; }
+  .dg-gastos li > .dg-quitar { grid-area: 1 / 4; }
+}
+@container lista (max-width: 300px) { .dg-gente li { grid-template-columns: minmax(0, 1fr) 44px; } .dg-gente li > select { grid-area: 2 / 1 / auto / -1; } }
+.dg-entre { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 4px 0 8px; }
+.dg-entre label { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 16px; color: var(--txt); cursor: pointer; }
+.dg-entre input { width: 20px; height: 20px; margin: 0; accent-color: var(--acento); }
+
+.dg-pagos li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; padding: 12px 0; border-bottom: 1px solid var(--linea); font-size: 18px; color: var(--mut); overflow-wrap: anywhere; }
+.dg-pagos li > * { min-width: 0; }
+.dg-pagos b { color: var(--txt); font-weight: 600; }
+.dg-pagos strong { margin-left: auto; font-size: 26px; font-weight: 700; letter-spacing: -.01em; color: var(--txt); font-variant-numeric: tabular-nums; }
+.dg-amano { margin: 0; font-size: 22px; font-weight: 600; color: var(--txt); text-wrap: balance; }
+
+/* Cada saldo crece desde el centro: a la derecha lo que le deben, a la izquierda lo que debe. */
+.dg-saldos li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 14px; padding: 10px 0 16px; }
+.dg-nombre { min-width: 0; font-size: 16px; color: var(--txt); overflow-wrap: anywhere; }
+.dg-nombre small { display: block; font-size: 14px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.dg-saldo { margin-left: auto; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dg-saldos li::after { content: ""; position: absolute; inset: auto 0 6px; height: 1px; background: var(--linea-2); }
+.dg-saldos i { position: absolute; bottom: 4px; height: 5px; border-radius: 3px; transition: inline-size .35s cubic-bezier(.2, .9, .25, 1); }
+.dg-saldos [data-signo="1"] i { left: 50%; background: var(--sube); }
+.dg-saldos [data-signo="-1"] i { right: 50%; background: var(--error); }
+.dg-saldos [data-signo="1"] .dg-saldo { color: var(--sube); }
+.dg-saldos [data-signo="-1"] .dg-saldo { color: var(--error); }
+@media (prefers-reduced-motion: reduce) { .dg-saldos i { transition: none; } }

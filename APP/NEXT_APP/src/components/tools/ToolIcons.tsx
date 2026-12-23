@@ -506,6 +506,9 @@ export const TOOL_ICONS: Record<string, FC<IconProps>> = {
     "grabar-pantalla": trazos("M3 4h18v12H3z", "M8 20h8M12 16v4", "M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4"),
     "comparar-textos": trazos("M4 4h6v16H4zM14 4h6v16h-6z", "M6 9h2M6 13h2M16 9h2M17 12v3M15.500 13.500h3"),
     "credito-hipotecario": trazos("M3 11l9-7 9 7", "M5 10v10h14V10", "M14 13.500c-.4-.7-1.100-1-2-1-1.100 0-2 .5-2 1.300 0 1.900 4 .8 4 2.700 0 .8-.9 1.300-2 1.300-.9 0-1.600-.3-2-1M12 11.700v7"),
+    "horas-extra": trazos("M12 7v5l3 2", "M20.500 9.500A9 9 0 1 0 21 12", "M18 3v6M15 6h6"),
+    "dividir-gastos": trazos("M4 3h10v18l-2.500-1.500L9 21l-2.500-1.500L4 21z", "M7 8h4M7 12h4", "M17 8h4l-1.500-1.500M21 16h-4l1.500 1.500"),
+    "codigo-barras": trazos("M4 5v14M7 5v11M10 5v11M13 5v14M17 5v11M20 5v14", "M7 19h3M16 19h1"),
 };
 
 // Category icon mapping - NEW CATEGORIES
