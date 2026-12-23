@@ -141,7 +141,7 @@ export function AIAnalysis() {
                 {analysis && nivelActual && (
                     <>
                         {/* Puntuación y resumen */}
-                        <section aria-labelledby="ia-resumen" className="grid items-start gap-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-12">
+                        <section aria-labelledby="ia-resumen" className="grid grid-cols-1 items-start gap-8 md:grid-cols-[220px_minmax(0,1fr)] md:gap-12">
                             <div>
                                 <p className="m-0 text-sm text-[var(--mut)]">Puntuación financiera</p>
                                 <p className="m-0 mt-1 flex items-baseline gap-2">
@@ -191,7 +191,7 @@ export function AIAnalysis() {
                         )}
 
                         {/* Puntos fuertes y áreas de mejora */}
-                        <div className="grid items-start gap-12 md:grid-cols-2">
+                        <div className="grid grid-cols-1 items-start gap-12 md:grid-cols-2">
                             <section aria-labelledby="ia-fuertes">
                                 <h2 id="ia-fuertes" className={`${SECCION} mb-2`}>Puntos fuertes</h2>
                                 <ul className={`${LISTA} m-0 list-none p-0`}>

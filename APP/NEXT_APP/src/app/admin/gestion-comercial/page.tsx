@@ -142,7 +142,7 @@ export default async function GestionComercialDashboard() {
 
             {cifras.length > 0 && <div className="mt-9"><Cifras nombre="Resumen comercial" items={cifras} /></div>}
 
-            <div className="mt-11 grid items-start gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(240px,1fr)] lg:gap-14">
+            <div className="mt-11 grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(240px,1fr)] lg:gap-14">
                 {ve.contratos && datos && (
                     <section aria-labelledby="comercial-vencer">
                         <h2 id="comercial-vencer" className={subtitulo}>

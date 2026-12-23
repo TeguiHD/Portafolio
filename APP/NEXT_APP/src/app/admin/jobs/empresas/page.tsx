@@ -47,13 +47,13 @@ export default async function EmpresasPage() {
                     <ul className="border-t border-[var(--linea)]">
                         {suyas.map((f) => (
                             <li key={f.key} className="grid gap-x-8 gap-y-3 border-b border-[var(--linea)] py-5 md:grid-cols-[minmax(0,1fr)_auto]">
-                                <div className="min-w-0 space-y-2">
+                                <div className="flex min-w-0 flex-col gap-2">
                                     <h4 className="m-0 text-base font-semibold text-[var(--txt)]">{f.nombre}</h4>
-                                    <ul className="flex flex-wrap gap-1.5 pt-1">
+                                    {(f.fases.length > 0 || !!f.puntos || (!!f.pais && f.pais !== "CL")) && <ul className="flex flex-wrap gap-1.5 pt-1">
                                         {f.pais && f.pais !== "CL" && <li className={CHIP}>{PAIS.of(f.pais) ?? f.pais}</li>}
                                         {f.puntos && <li className={CHIP}>Tu nota: {f.puntos} de 5</li>}
                                         {[...new Set(f.fases)].map((x) => <li key={x} className={CHIP}>{STATUS_LABELS[x]}</li>)}
-                                    </ul>
+                                    </ul>}
                                     {f.mejor && <p className="m-0 text-sm text-[var(--mut)]">Lo mejor que ha ofrecido: <Liquido c={f.mejor} /></p>}
                                     {f.ofertas.length > 0 && <ul className="space-y-1 text-sm">{f.ofertas.slice(0, 4).map((o) => <li key={o.id}><Link href={`/admin/jobs/analysis?vacancyId=${o.id}`} className={ENLACE}>{o.titulo}</Link></li>)}</ul>}
                                     {f.nota && <p className="m-0 max-w-[70ch] text-sm whitespace-pre-line text-[var(--txt)]">{f.nota}</p>}

@@ -211,7 +211,7 @@ export function FinanceDashboardClean({ userId: _userId }: FinanceDashboardClean
                 />
             </div>
 
-            <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,1fr)] lg:gap-14">
+            <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(260px,1fr)] lg:gap-14">
                 {/* Últimos movimientos */}
                 <section aria-labelledby="fin-ultimos">
                     <div className="mb-2 flex items-baseline justify-between gap-4">

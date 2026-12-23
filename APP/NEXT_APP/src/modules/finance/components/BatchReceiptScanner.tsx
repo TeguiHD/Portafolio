@@ -323,7 +323,7 @@ export function BatchReceiptScanner({ onComplete, onCancel }: BatchReceiptScanne
                 <p role="alert" className={`${ERROR} mt-6`}>{aviso}</p>
             )}
 
-            <div className="mt-8 grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
+            <div className="mt-8 grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-12">
                 {/* Boletas: cámara o grilla */}
                 <section aria-labelledby={`${base}-boletas`} className="min-w-0">
                     <h2 id={`${base}-boletas`} className={`${SECCION} mb-3`}>Boletas</h2>

@@ -339,7 +339,7 @@ export default function BatchTransactionsPage() {
                 </p>
             </div>
 
-            <div className="mt-10 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
+            <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:gap-12">
                 {/* Lista de boletas */}
                 <section aria-labelledby={`${base}-lista`} className="min-w-0">
                     <h2 id={`${base}-lista`} className={`${SECCION} mb-3`}>Boletas</h2>

@@ -25,7 +25,7 @@ export function ApplicationCard({ application, onMove, onDelete, onOpenDetail, p
 
     return (
         <li aria-busy={pending || undefined} className={`grid gap-x-8 gap-y-4 border-b border-[var(--linea)] px-0.5 py-5 transition-opacity duration-150 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_13rem] ${pending ? "pointer-events-none opacity-50" : ""}`}>
-            <div className="min-w-0 space-y-1.5">
+            <div className="flex min-w-0 flex-col gap-1.5">
                 <h4 className="m-0 text-base font-semibold leading-snug text-[var(--txt)]">{titulo}</h4>
                 <p className="m-0 text-sm text-[var(--mut)]">{application.company || vacancy.company}</p>
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
@@ -35,7 +35,7 @@ export function ApplicationCard({ application, onMove, onDelete, onOpenDetail, p
                 </div>
             </div>
 
-            <div className="min-w-0 space-y-2 text-sm">
+            <div className="flex min-w-0 flex-col gap-2 text-sm">
                 <p className="m-0 flex flex-wrap items-baseline gap-x-2">
                     <b className={`font-semibold ${status === "ACCEPTED" || status === "OFFER" ? "text-emerald-400" : status === "REJECTED" ? "text-red-400" : "text-[var(--txt)]"}`}>{STATUS_LABELS[status]}</b>
                     <time dateTime={application.lastStatusAt} className="text-[var(--mut)]">{hace(application.lastStatusAt)}</time>
