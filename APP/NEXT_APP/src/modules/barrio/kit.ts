@@ -81,7 +81,12 @@ export class Pose {
         for (let i = 0; i < 12; i++) this.m[i] *= k;
         return this.mueve(...centro);
     }
-    /** Luz propia que se le suma (0 a 1): encender un letrero al tocarlo. */
+    /** Encoge o estira a lo alto, con la altura `y` fija: una cortina que baja, un papel que sale. */
+    alto(k: number, y: number) {
+        for (let i = 4; i < 8; i++) this.m[i] *= k;
+        return this.mueve(0, y * (1 - k), 0);
+    }
+    /** Luz propia que se le suma (0 a 1): encender un letrero al tocarlo. Con −1 se apaga lo que venía encendido. */
     enciende(k: number) { this.brillo = k; return this; }
 }
 

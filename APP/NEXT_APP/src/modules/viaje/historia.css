@@ -1,0 +1,105 @@
+/* La historia: una escena fija que ocupa la pantalla y, encima, el texto que pasa con la página. */
+.viva-portada #historia {
+  --cielo-noche: #0f1a31; --cielo-dia: #e4edef; --hora: 1; --alba: 0;
+  --cielo: color-mix(in oklab, var(--cielo-noche) calc(var(--hora) * 100%), var(--cielo-dia));
+  display: grid; padding: 0; align-items: stretch; overflow: visible;
+}
+.hi-pasos, .hi-escena { min-width: 0; }
+.hi-pasos { grid-area: 1 / 1; position: relative; z-index: 2; margin: 0; padding: 0; list-style: none; }
+.hi-pasos > li { position: relative; display: grid; align-items: center; min-height: calc(115svh / var(--z, 1)); color: var(--txt); }
+
+/* Cada paso trae su hora, y con ella los colores del texto: no dependen del tema de la página. */
+#historia [data-hora="noche"] { --fondo: #0f1a31; --txt: #f3efe4; --mut: #c3cde0; --linea-2: #ffffff5c; --boton: #ffc65c; --boton-tinta: #2b1a02; }
+#historia [data-hora="dia"] { --fondo: #e4edef; --txt: #14233b; --mut: #3b4d67; --linea-2: #14233b5c; --boton: #ffbf47; --boton-tinta: #2b1a02; }
+
+.hi-texto { position: relative; z-index: 2; width: min(440px, 34vw); margin-left: max(var(--margen), calc((100vw / var(--z, 1) - 1280px) / 2)); }
+.hi-texto :is(h2, h3) { margin: 0; font-size: clamp(34px, calc(4vw / var(--z, 1)), 62px); line-height: 1; letter-spacing: -.028em; font-weight: 800; text-wrap: balance; }
+.hi-texto p { margin: 20px 0 0; font-size: clamp(17px, calc(1.4vw / var(--z, 1)), 20px); line-height: 1.5; color: var(--mut); text-wrap: pretty; }
+.viva .hi-texto .acciones { margin-top: 28px; }
+.hi-salta { display: inline-block; margin-top: 20px; padding: 6px 0; color: var(--txt); font-weight: 600; text-underline-offset: 5px; text-decoration-color: var(--linea-2); }
+.hi-salta:hover { text-decoration-color: currentColor; }
+.hi-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hi-ramos { display: flex; flex-wrap: wrap; gap: 4px; margin: 22px 0 0; padding: 0; border: 0; }
+.hi-ramos label { position: relative; cursor: pointer; }
+.hi-ramos input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.hi-ramos span { display: block; padding: 10px 15px; border-bottom: 3px solid var(--linea-2); color: var(--mut); font-size: 17px; font-weight: 650; transition: color .2s, border-color .2s; }
+.hi-ramos label:hover span { color: var(--txt); }
+.hi-ramos input:checked + span { color: var(--txt); border-color: var(--boton); }
+.hi-ramos input:focus-visible + span, .hi-salta:focus-visible { outline: 3px solid var(--txt); outline-offset: 2px; }
+
+/* Sin 3D: la lámina de cada paso, con el cielo de su hora detrás. */
+.hi-pasos > li[data-hora] { background: var(--fondo); }
+.hi-lamina { position: absolute; inset: 0; z-index: 0; }
+.hi-lamina img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hi-pasos > li::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to right, var(--fondo) 14%, color-mix(in srgb, var(--fondo) 82%, transparent) 34%, transparent 56%); }
+:root:not([data-tema="claro"]) .hi-dia, :root[data-tema="claro"] .hi-noche { display: none; }
+.hi-escena { grid-area: 2 / 1; z-index: 3; }
+.hi-reloj { display: none; }
+.hi-mapa { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 18px 0 28px max(var(--margen), calc((100vw / var(--z, 1) - 1280px) / 2)); padding: 0; list-style: none; }
+.hi-mapa a { display: inline-block; padding: 7px 0; color: var(--txt); font-weight: 700; text-underline-offset: 5px; }
+
+/* Con 3D. */
+#historia[data-viva] { background: linear-gradient(var(--fondo), var(--cielo) calc(46svh / var(--z, 1)), var(--cielo) calc(100% - 40svh / var(--z, 1)), var(--fondo)); }
+#historia[data-viva] .hi-pasos { pointer-events: none; }
+#historia[data-viva] .hi-pasos > li { background: none; }
+#historia[data-viva] .hi-pasos > li::before, #historia[data-viva] .hi-lamina { display: none; }
+#historia[data-viva] .hi-texto > :is(a, fieldset, .acciones) { pointer-events: auto; }
+.hi-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.hi-lienzo[data-pieza]:not([data-pieza=""]) { cursor: pointer; }
+.hi-lienzo[data-agarrada] { cursor: grabbing; }
+#historia:not([data-viva]) .hi-lienzo { visibility: hidden; }
+/* 100lvh: al esconderse la barra del navegador la escena ya llega hasta abajo. */
+#historia[data-viva] .hi-escena { grid-area: 1 / 1; position: sticky; top: 0; align-self: start; z-index: 1; height: calc(100lvh / var(--z, 1)); overflow: clip; animation: hi-aparece .5s var(--curva) backwards; }
+@keyframes hi-aparece { from { opacity: 0; } }
+/* El amanecer, y el velo que deja leer el texto sobre la calle. */
+#historia[data-viva] .hi-escena::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 70% at 62% 62%, #ffb374, #f28f7a 38%, transparent 74%); opacity: calc(var(--alba) * .8); }
+#historia[data-viva] .hi-escena::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to right, var(--cielo) 8%, color-mix(in srgb, var(--cielo) 76%, transparent) 30%, transparent 52%);
+  /* Arriba se desvanece: mientras la escena entra no se le nota el borde. */ mask-image: linear-gradient(transparent, #000 34%); }
+#historia[data-viva] .hi-reloj { display: block; position: absolute; z-index: 2; right: max(var(--margen), calc((100vw / var(--z, 1) - 1280px) / 2)); bottom: 34px; padding: .12em .3em .16em; border-radius: 12px; background: #0f1a31; font-size: clamp(28px, calc(2.9vw / var(--z, 1)), 48px); line-height: 1; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: #ffc65c; transition: opacity .3s; }
+#historia[data-mapa] .hi-reloj { opacity: 0; }
+
+/* Los nombres del mapa, clavados sobre sus lugares. */
+#historia[data-viva] .hi-mapa { display: block; margin: 0; }
+#historia[data-viva] .hi-mapa a { position: absolute; left: 0; top: 0; z-index: 2; padding: 6px 12px 7px; border-radius: 9px; background: var(--txt); color: var(--fondo); font-size: 15px; line-height: 1.2; text-decoration: none; white-space: nowrap; opacity: 0; visibility: hidden;
+  translate: clamp(4px, var(--x, 0px) - 50%, 100vw / var(--z, 1) - 100% - 4px) calc(var(--y, 0px) - 100%); transition: opacity .3s, visibility .3s, background-color .2s, color .2s; }
+#historia[data-viva] .hi-mapa a::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 12px; background: inherit; }
+#historia[data-mapa] .hi-mapa a { opacity: 1; visibility: visible; }
+#historia[data-viva] .hi-mapa a:is(:hover, [data-sobre]) { background: var(--boton); color: var(--boton-tinta); }
+.hi-mapa a:focus-visible { outline: 3px solid var(--txt); outline-offset: 3px; }
+
+/* El texto se funde entre un paso y otro. Con la animación atada al scroll, sin JavaScript; donde no existe, solo pasa. */
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @media (prefers-reduced-motion: no-preference) {
+    #historia[data-viva] .hi-pasos > li { view-timeline: --hi-paso block; }
+    #historia[data-viva] .hi-texto { animation: hi-entra linear backwards, hi-sale linear forwards; animation-timeline: --hi-paso; animation-range: cover 34% cover 41%, cover 63% cover 72%; }
+    #historia[data-viva] .hi-pasos > li:last-child .hi-texto { animation: hi-entra linear backwards; animation-timeline: --hi-paso; animation-range: cover 38% cover 45%; }
+  }
+}
+@keyframes hi-entra { from { opacity: 0; } }
+@keyframes hi-sale { to { opacity: 0; } }
+
+/* Pantallas más altas que anchas: la escena arriba y el texto abajo. */
+@media (max-aspect-ratio: 6/5) {
+  .hi-pasos > li { align-items: end; }
+  .hi-texto { width: auto; max-width: 560px; margin: 0 var(--margen) calc(13svh / var(--z, 1)); }
+  .hi-texto :is(h2, h3) { font-size: clamp(27px, 8.4vw, 50px); }
+  .hi-texto p { margin-top: 12px; font-size: clamp(15.5px, 4.4vw, 21px); line-height: 1.42; }
+  .hi-ramos { margin-top: 12px; } .hi-ramos label { flex: 1; } .hi-ramos span { padding: 10px 4px; text-align: center; font-size: clamp(14px, 4.2vw, 18px); }
+  .hi-salta { margin-top: 10px; }
+  .viva .hi-texto .acciones { margin-top: 16px; }
+  .hi-pasos > li::before { background: linear-gradient(to top, var(--fondo) 24%, color-mix(in srgb, var(--fondo) 84%, transparent) 42%, transparent 58%); }
+  #historia[data-viva] .hi-escena::after { background: linear-gradient(to top, var(--cielo) 22%, color-mix(in srgb, var(--cielo) 80%, transparent) 40%, transparent 56%); mask-image: none; }
+  #historia[data-viva] .hi-reloj { font-size: 26px; border-radius: 9px; top: 84px; bottom: auto; right: var(--margen); }
+  #historia[data-viva] .hi-mapa a { font-size: 13px; padding: 4px 8px 5px; }
+  .hi-mapa { margin-inline: var(--margen); }
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    @media (prefers-reduced-motion: no-preference) { #historia[data-viva] .hi-texto { animation-range: cover 34% cover 42%, cover 57% cover 65%; } }
+  }
+}
+/* Teléfono acostado. */
+@media (max-height: 480px) and (min-aspect-ratio: 6/5) {
+  .hi-texto :is(h2, h3) { font-size: 26px; } .hi-texto p { margin-top: 10px; font-size: 15px; line-height: 1.4; }
+  .hi-ramos, .hi-salta { margin-top: 8px; } .hi-ramos span { padding: 7px 8px; font-size: 15px; } .viva .hi-texto .acciones { margin-top: 12px; }
+}
+@media (max-width: 299px) { #historia { display: none !important; } }
+@media (prefers-contrast: more) { .hi-texto p { color: var(--txt); } }
