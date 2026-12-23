@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-taca-taca" | "juego-pool" | "juego-rayuela" | "juego-la-feria" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-taca-taca" | "juego-pool" | "juego-rayuela" | "juego-dudo" | "juego-la-feria" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -126,6 +126,11 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<path d="M6 16.5h36l3 20.5H3Z" fill="url(#${u}a)"/><path d="M6 16.5 3 37M42 16.5 45 37" stroke="#efe0c4" stroke-width="2.4"/><rect x="2" y="36" width="44" height="7" rx="1.6" fill="url(#${u}b)"/><rect x="2" y="35.4" width="44" height="2.4" rx="1.1" fill="#efe0c4"/>`
         + `<path d="M3.2 25.4h41.6" stroke="#fff" stroke-width="1.7"/><ellipse cx="25" cy="29.6" rx="8.2" ry="4.6" fill="#5d3118" fill-opacity=".55"/>`
         + `<path d="M16.4 23.4v3.9c0 2.5 3.4 4.5 7.6 4.5s7.6-2 7.6-4.5v-3.9Z" fill="url(#${u}c)"/><ellipse cx="24" cy="23.4" rx="7.6" ry="4.5" fill="#dfe4ea"/><ellipse cx="24" cy="23.4" rx="4.7" ry="2.7" fill="#12a594"/>`,
+    "juego-dudo": (u) => `<defs>${lineal(`${u}a`, "#b9743c", "#6b3a1a", 0, 1)}${lineal(`${u}b`, "#14b8a6", "#0b6f66", 0, 1)}${lineal(`${u}c`, "#fff8e8", "#dcccab", 0, 1)}</defs>`
+        + `<path d="M13.6 6.4C14 4.6 18.6 3.5 24 3.5s10 1.1 10.4 2.9L39 33H9Z" fill="url(#${u}a)"/><path d="M12.3 14.2h23.4l1.9 9.6H10.5Z" fill="url(#${u}b)"/>`
+        + `<ellipse cx="24" cy="6.8" rx="10.3" ry="2.9" fill="#d9a066"/><path d="M12.5 13.2h23M10.7 24.9h26.7" stroke="#f0d3a4" stroke-width="1" stroke-dasharray="2 1.6"/><rect x="7.5" y="31.3" width="33" height="4" rx="2" fill="#4a2610"/>`
+        + `<g transform="rotate(-9 14 36)"><rect x="6" y="28.5" width="15.5" height="15.5" rx="3.8" fill="url(#${u}c)" stroke="#8d7547" stroke-width=".7"/><circle cx="13.75" cy="36.25" r="3" fill="#c22c1e"/></g>`
+        + `<g transform="rotate(7 34 36)"><rect x="26" y="28.5" width="15.5" height="15.5" rx="3.8" fill="url(#${u}c)" stroke="#8d7547" stroke-width=".7"/><g fill="#1c1a2c"><circle cx="30" cy="32.5" r="1.5"/><circle cx="37.5" cy="32.5" r="1.5"/><circle cx="33.75" cy="36.25" r="1.5"/><circle cx="30" cy="40" r="1.5"/><circle cx="37.5" cy="40" r="1.5"/></g></g>`,
     "juego-taca-taca": (u) => `<defs>${lineal(`${u}a`, "#3fae6b", "#1c7a45", 0, 1)}${lineal(`${u}b`, "#eef2f7", "#8b96a6", 0, 1)}</defs>`
         + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><path d="M24 4v40" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><circle cx="24" cy="24" r="8.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/>`
         + `<rect x="1.5" y="17" width="45" height="4" rx="2" fill="url(#${u}b)"/><rect x="1.5" y="14.8" width="7" height="8.4" rx="2.4" fill="#1b2230"/>`

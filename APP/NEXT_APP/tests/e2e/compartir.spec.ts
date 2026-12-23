@@ -16,7 +16,7 @@ async function datos(request: APIRequestContext, ruta: string) {
 }
 const PAGINAS: [string, string][] = [
     ["/", "inicio"], ["/servicios", "servicios"], ["/servicios/tienda-online", "servicios"], ["/sobre-mi", "sobre-mi"], ["/contacto", "servicios"], ["/herramientas", "herramientas"], ["/herramientas/qr", "herramienta-qr"], ["/ar", "herramienta-ar"],
-    ["/juegos", "juegos"], ["/juegos/pool", "juego-pool"], ["/juegos/rayuela", "juego-rayuela"], ["/herramientas/horas-extra", "herramienta-horas-extra"], ["/herramientas/dividir-gastos", "herramienta-dividir-gastos"], ["/herramientas/codigo-barras", "herramienta-codigo-barras"], ["/juegos/volantines", "juego-volantines"], ["/ia", "ia"], ["/ia/lapiz", "ia-lapiz"], ["/investigacion", "investigacion"], ["/investigacion/hmi", "investigacion-hmi"], ["/investigacion/hmi/planta", "investigacion-planta"],
+    ["/juegos", "juegos"], ["/juegos/pool", "juego-pool"], ["/juegos/rayuela", "juego-rayuela"], ["/juegos/dudo", "juego-dudo"], ["/herramientas/horas-extra", "herramienta-horas-extra"], ["/herramientas/dividir-gastos", "herramienta-dividir-gastos"], ["/herramientas/codigo-barras", "herramienta-codigo-barras"], ["/juegos/volantines", "juego-volantines"], ["/ia", "ia"], ["/ia/lapiz", "ia-lapiz"], ["/investigacion", "investigacion"], ["/investigacion/hmi", "investigacion-hmi"], ["/investigacion/hmi/planta", "investigacion-planta"],
     ["/3d", "taller-3d"], ["/como-se-hizo", "como-se-hizo"], ["/blog", "blog"], ["/escritorio", "escritorio"], ["/amigo-secreto", "amigo-secreto"],
     ["/indice-web-chilena", "indice"], ["/indice-web-chilena/metodologia", "indice"], ["/indice-web-chilena/revisa-tu-sitio", "indice"], ["/indice-web-chilena/municipalidades", "indice"],
 ];

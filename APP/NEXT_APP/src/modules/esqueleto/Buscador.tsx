@@ -12,6 +12,7 @@ const PARTIDA: Entrada[] = [
     { t: "Generador de QR", q: "Enlaces, Wi-Fi, contactos o WhatsApp", u: "/herramientas/qr", g: "Herramientas" },
     { t: "Calculadora de sueldo líquido", q: "Del bruto al líquido, o al revés", u: "/herramientas/sueldo-liquido", g: "Herramientas" },
     { t: "Rayuela", q: "Tejo, greda y lienza en 3D, solo o por enlace", u: "/juegos/rayuela", g: "Juegos" },
+    { t: "Dudo", q: "Cachos y dados en 3D, contra bots o por enlace", u: "/juegos/dudo", g: "Juegos" },
     { t: "Servicios", q: "Qué hago a medida y para quién", u: "/servicios", g: "Páginas" },
     { t: "Índice de la Web Chilena", q: "Los sitios públicos de Chile, medidos uno por uno", u: "/indice-web-chilena", g: "Páginas" },
 ];
