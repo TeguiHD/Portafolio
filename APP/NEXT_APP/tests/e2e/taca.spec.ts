@@ -32,6 +32,17 @@ test("contra el bot: empieza, las teclas no mueven la página, se pausa y sigue"
     expect(fallas).toEqual([]);
 });
 
+test("un toque dado antes de que la página responda no se pierde", async ({ page }) => {
+    // Los programas de la página se demoran: el botón ya se ve, y nada lo escucha todavía.
+    let soltar = () => {}; const demora = new Promise<void>((r) => { soltar = r; });
+    await page.route("**/_next/static/**/*.js*", async (r) => { await demora; await r.continue(); });
+    await page.goto(RUTA, { waitUntil: "commit" });
+    await page.getByRole("button", { name: "Empezar" }).click();
+    await expect(estado(page)).not.toHaveText("En juego");
+    soltar();
+    await expect(estado(page)).toHaveText("En juego", { timeout: 15_000 });
+});
+
 test("el mouse lleva las barras: arriba y abajo se ven en lugares distintos", async ({ page }) => {
     await abrir(page);
     await page.getByRole("radio", { name: "De a dos", exact: true }).check({ force: true });

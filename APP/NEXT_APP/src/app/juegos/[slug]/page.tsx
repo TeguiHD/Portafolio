@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { JUEGOS, juegoPorSlug } from "@/lib/juegos";
 import { Escena } from "@/modules/juegos/Escena";
+import { PrimerToque } from "@/modules/juegos/PrimerToque";
 import { videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
@@ -66,6 +67,7 @@ export default async function PaginaJuego({ params }: Props) {
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{j.resumen}</p>
                     </div>
                     {/* Fuera de .ancho: al jugar, el juego usa el ancho de la ventana. */}
+                    {j.tipo === "propio" ? <PrimerToque /> : null}
                     <div className="jg-escena">
                         <Escena juego={j} />
                     </div>
