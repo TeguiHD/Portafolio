@@ -111,7 +111,7 @@ test.describe("la esquina en el héroe", () => {
         await page.goto(PORTADA);
         await lista(page);
         await expect(esquina(page)).toHaveAttribute("data-noche", "");
-        await page.emulateMedia({ colorScheme: "light" });
+        await page.evaluate(() => localStorage.setItem("tema", "claro"));
         await page.goto(PORTADA);
         await lista(page);
         await expect(esquina(page)).not.toHaveAttribute("data-noche", /.*/);

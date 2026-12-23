@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global Barrio */
 /**
  * Las láminas del barrio (public/barrio/<lugar>-<dia|noche>-<ancho>.avif): lo que se ve de cada maqueta mientras el 3D no llega,
  * o para siempre donde no se puede. Se dibujan con el mismo motor y la misma cámara que la maqueta viva.
@@ -44,7 +45,7 @@ for (const nombre of pedidos.length ? pedidos : todos) {
     }, nombre);
     for (const [i, f] of fotos.entries()) for (const w of ANCHOS) {
         const archivo = `${SALIDA}/${nombre}-${i ? "noche" : "dia"}-${w}.avif`;
-        await sharp(Buffer.from(f.split(",")[1], "base64")).resize({ width: w }).avif({ quality: w > 1000 ? 48 : 54, effort: 4 }).toFile(archivo);
+        await sharp(Buffer.from(f.split(",")[1], "base64")).resize({ width: w }).avif({ quality: w > 700 ? 46 : 50, effort: 6 }).toFile(archivo);
         const { size } = await stat(archivo); total += size;
         if (w === 900) console.log(`${nombre} ${i ? "noche" : "día"}: ${(size / 1024).toFixed(0)} KB a 900 px`);
     }

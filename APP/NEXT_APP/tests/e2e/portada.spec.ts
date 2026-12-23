@@ -214,7 +214,13 @@ test.describe("maquetas del barrio", () => {
         for (let y = 0.3; y < 0.8 && !hallado; y += 0.025) for (let x = 0.2; x < 0.8 && !hallado; x += 0.02) {
             await page.mouse.move(b.x + b.width * x, b.y + b.height * y);
             await page.waitForTimeout(12);
-            if (/^(citofono|timbre)$/.test((await lienzo.getAttribute("data-pieza")) ?? "")) hallado = [b.x + b.width * x, b.y + b.height * y];
+            const encima = async () => /^(citofono|timbre)$/.test((await lienzo.getAttribute("data-pieza")) ?? "");
+            if (!(await encima())) continue;
+            // El aviso llega un cuadro después: se devuelve hasta quedar de verdad encima, como quien busca con el cursor.
+            for (let atras = 0; atras < 6 && !hallado; atras++) {
+                const px = b.x + b.width * (x - atras * 0.01); await page.mouse.move(px, b.y + b.height * y); await page.waitForTimeout(350);
+                if (await encima()) hallado = [px, b.y + b.height * y];
+            }
         }
         expect(hallado, "el citófono está a la vista").not.toBeNull();
         await page.waitForTimeout(150);

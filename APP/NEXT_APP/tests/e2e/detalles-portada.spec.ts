@@ -1,3 +1,4 @@
+import { esDeNoche } from "../../src/lib/sol";
 import { expect, test, type Page } from "@playwright/test";
 import { hidratada, PORTADA } from "./viva-utils";
 
@@ -119,7 +120,9 @@ test.describe("Detalles: páginas públicas", () => {
     });
 });
 
-for (const [tema, hora, otra] of [["light", "dia", "noche"], ["dark", "noche", "dia"]] as const) test(`la imagen de arriba se pide de inmediato y solo en su versión de ${hora}`, async ({ browser }) => {
+for (const tema of ["light", "dark"] as const) test(`la imagen de arriba se pide de inmediato y en una sola versión, con el equipo en ${tema}`, async ({ browser }) => {
+    // Al ponerse el sol en Santiago el sitio se ve oscuro para todos: la prueba vale a cualquier hora.
+    const [hora, otra] = tema === "dark" || esDeNoche(new Date()) ? ["noche", "dia"] : ["dia", "noche"];
     const contexto = await browser.newContext({ viewport: { width: 412, height: 823 }, colorScheme: tema });
     try {
         for (const [ruta, nombre] of [["/", "esquina"], ["/juegos", "plaza"], ["/sobre-mi", "puerta"], ["/indice-web-chilena", "mirador"], ["/como-se-hizo", "ferreteria"]] as const) {
