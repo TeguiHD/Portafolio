@@ -92,7 +92,7 @@
 .ix-cita h3 { font-size: 20px; }
 .ix-cita p { margin: 12px 0 16px; font-size: 15.5px; line-height: 1.6; overflow-wrap: anywhere; }
 .ix-licencia { color: var(--mut); font-size: 14px !important; margin-bottom: 0 !important; }
-.ix-licencia a { color: var(--txt); }
+.ix-licencia a { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; }
 .ix-contacto { text-align: center; }
 .ix-texto-largo p { margin: 0 0 16px; max-width: 64ch; color: var(--mut); font-size: 17px; line-height: 1.65; }
 .ix-texto-largo p:first-child { color: var(--txt); }

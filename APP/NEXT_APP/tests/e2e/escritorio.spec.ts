@@ -283,7 +283,7 @@ test.describe("modo escritorio", () => {
     test("un enlace dentro de una página abre su propia ventana", async ({ page }) => {
         await entrar(page, "/escritorio?abrir=sobre-mi");
         const sobre = ventanaDe(page, "sobre-mi");
-        const enlace = sobre.locator("iframe").contentFrame().locator('a[href="/como-se-hizo"]').first();
+        const enlace = sobre.locator("iframe").contentFrame().locator('main a[href="/como-se-hizo"]').first();
         await enlace.scrollIntoViewIfNeeded();
         await expect(async () => {
             await enlace.click();
@@ -484,19 +484,9 @@ test.describe("modo escritorio", () => {
     test("la barra y el pie del sitio llevan al modo escritorio", async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto("/sobre-mi");
-        await expect(page.locator(".nb").getByRole("link", { name: "Modo escritorio" })).toHaveAttribute("href", "/escritorio");
+        await page.locator("#nb-ir").getByRole("button", { name: "Explorar" }).click();
+        await expect(page.locator("#nb-sub-explorar").getByRole("link", { name: /Modo escritorio/ })).toHaveAttribute("href", "/escritorio");
         await expect(page.locator(".suelo").getByRole("link", { name: "Modo escritorio" })).toHaveAttribute("href", "/escritorio");
-    });
-
-    test("desde 1100 px el ícono cabe en la barra sin empujar «Hablemos»; más angosto se esconde", async ({ page }) => {
-        for (const [ancho, visible] of [[1100, true], [1099, false]] as const) {
-            await page.setViewportSize({ width: ancho, height: 900 });
-            await page.goto("/herramientas");
-            // Las animaciones infinitas (los adornos de temporada que cuelgan de la barra) no se esperan.
-            await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.timeline !== document.timeline || a.effect?.getTiming().iterations === Infinity));
-            await expect(page.locator(".nb-escritorio")).toBeVisible({ visible });
-            expect(await page.evaluate(() => document.querySelector("#nb-hablar")!.getBoundingClientRect().right <= document.querySelector("#nb")!.getBoundingClientRect().right + 0.5), `${ancho}`).toBe(true);
-        }
     });
 
     // Desde el 09-12-2026 /contacto se indexa (decisión del dueño): canónica propia y el título como h1.
