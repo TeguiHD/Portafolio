@@ -368,7 +368,7 @@ export function Relieve() {
         const despertar = () => { if (!cuadro && (visible || mando.current.forzarAuto)) cuadro = requestAnimationFrame(vuelta); };
         dibujar();
         despertar();
-        const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; despertar(); });
+        const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; despertar(); });
         io.observe(c);
         const mover = (e: PointerEvent) => {
             const b = c.getBoundingClientRect();

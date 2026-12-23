@@ -81,6 +81,25 @@ test.describe("común a todas", () => {
         await expect(h.locator("svg")).toHaveCount(1);
     });
 
+    test("en un equipo ocupado, bajar de golpe al pie igual muestra el horizonte", async ({ page }) => {
+        // Con el equipo ocupado los avisos llegan juntos («no se ve» y «ya se ve»): vale el último, no el primero.
+        await page.addInitScript(() => {
+            const Real = window.IntersectionObserver;
+            window.IntersectionObserver = class extends Real {
+                constructor(avisar: IntersectionObserverCallback, opciones?: IntersectionObserverInit) {
+                    const cola: IntersectionObserverEntry[] = []; let espera = 0;
+                    super((avisos, ojo) => { cola.push(...avisos); clearTimeout(espera); espera = window.setTimeout(() => avisar(cola.splice(0), ojo), 1200); }, opciones);
+                }
+            };
+        });
+        await page.goto("/?temporada=navidad");
+        const h = page.locator(".suelo .horizonte");
+        await expect(h).toBeAttached({ timeout: 15_000 });
+        await alPie(page);
+        await expect(h.locator("svg")).toHaveCount(1);
+        await expect(h).toHaveAttribute("data-visible", "");
+    });
+
     test("a 360 px el horizonte de cada temporada no desborda ni tapa el pie", async ({ page }) => {
         await page.setViewportSize({ width: 360, height: 760 });
         for (const t of ["navidad", "anio-nuevo", "pascua", "halloween"]) {

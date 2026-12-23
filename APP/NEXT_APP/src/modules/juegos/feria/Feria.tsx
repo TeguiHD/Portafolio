@@ -67,7 +67,7 @@ export function Feria({ enVentana }: PropsEscena) {
         // Desde los retos de /juegos se llega a la del día; una partida suelta a medias queda para otra visita solo si ya era la de hoy.
         if (pideReto() && x.modo !== "dia") { x.modo = "dia"; setModo("dia"); x.e = null; x.fecha = null; setSeguia(false); }
         x.e ??= nueva(7); ambiente(); medir(); leer();
-        const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), io = new IntersectionObserver(([z]) => { x.seVe = !!z?.isIntersecting; }); mo.observe(html, { attributes: true, attributeFilter: ["data-tema"] }); ro.observe(escena.current!); ro.observe(cajon.current!); io.observe(escena.current!);
+        const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), io = new IntersectionObserver((es) => { x.seVe = es[es.length - 1].isIntersecting; }); mo.observe(html, { attributes: true, attributeFilter: ["data-tema"] }); ro.observe(escena.current!); ro.observe(cajon.current!); io.observe(escena.current!);
         const alSalir = () => { if (document.hidden) guardar(); }; document.addEventListener("visibilitychange", alSalir); addEventListener("pagehide", guardar);
         return () => { mo.disconnect(); ro.disconnect(); io.disconnect(); document.removeEventListener("visibilitychange", alSalir); removeEventListener("pagehide", guardar); guardar(); };
     }, [guardar, leer, medir]);

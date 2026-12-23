@@ -73,6 +73,12 @@ export default [
       "no-control-regex": "warn",
       "prefer-const": "warn",
 
+      // Con el equipo ocupado, los avisos de «se ve / no se ve» llegan juntos: el primero puede ser viejo.
+      "no-restricted-syntax": ["error", {
+        selector: "NewExpression[callee.name='IntersectionObserver'] > :function > ArrayPattern.params",
+        message: "Lee el último aviso (es[es.length - 1]) o busca con es.some(…), no solo el primero.",
+      }],
+
       // Reglas nuevas de ESLint 10, de estilo: obligarían a tocar auth.ts y proxy.ts sin corregir ningún error.
       "no-useless-assignment": "off",
       "preserve-caught-error": "off",

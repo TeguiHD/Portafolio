@@ -58,8 +58,8 @@ export function Miniatura({ vista, pagina, giro = 0, ancho = 220 }: { vista: Vis
     useEffect(() => {
         const el = caja.current; if (!el) return;
         let vigente = true;
-        const ojo = new IntersectionObserver(([e]) => {
-            if (!e?.isIntersecting) return;
+        const ojo = new IntersectionObserver((es) => {
+            if (!es.some((e) => e.isIntersecting)) return;
             ojo.disconnect();
             void pintarPagina(vista, pagina + 1, ancho, document.createElement("canvas")).then((c) => { if (vigente) { c.setAttribute("aria-hidden", "true"); el.replaceChildren(c); el.dataset.lista = ""; } }).catch(() => { if (vigente) el.dataset.mala = ""; });
         }, { rootMargin: "400px" });
