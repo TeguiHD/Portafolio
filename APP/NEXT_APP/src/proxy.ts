@@ -440,6 +440,8 @@ function politicaDePermisos(pathname: string): string {
     if (pathname === '/herramientas/qr' || pathname === '/escritorio' || pathname === '/escritorio/app/qr') {
         politica = politica.replace('geolocation=()', 'geolocation=(self)')
     }
+    // El tiempo del blog puede usar la ubicación de quien lee, si lo pide.
+    if (pathname === '/blog') politica = politica.replace('geolocation=()', 'geolocation=(self)')
     // Cada página pide solo lo suyo: la voz y el tarareo, el micrófono; el lápiz y el arte ASCII en vivo, la cámara.
     if (pathname === '/ia/voz' || pathname === '/ia/tararea') politica = politica.replace('microphone=()', 'microphone=(self)')
     // Grabar la pantalla: la captura y, si se quiere, el micrófono y la cámara en su burbuja. Igual que el QR, también en su ventana del escritorio.
@@ -472,16 +474,11 @@ const staticSecurityHeaders = {
     // Permissions Policy - disable all unnecessary features
     'Permissions-Policy': [
         'accelerometer=()',
-        'ambient-light-sensor=()',
         `autoplay=(self "${ORIGEN_HYPERSOMNIA}")`,
-        'battery=()',
         'camera=()',
         'cross-origin-isolated=()',
         'display-capture=()',
-        'document-domain=()',
         'encrypted-media=()',
-        'execution-while-not-rendered=()',
-        'execution-while-out-of-viewport=()',
         // Hypersomnia (iframe en /escritorio y /juegos/hypersomnia) pide pantalla completa, mando y sonido.
         // Va en todas las páginas: la navegación interna de Next conserva la política del primer documento, así que si
         // solo fuera en esas rutas, quien llega a un juego desde /juegos lo tendría sin ellas.
@@ -493,7 +490,6 @@ const staticSecurityHeaders = {
         'magnetometer=()',
         'microphone=()',
         'midi=()',
-        'navigation-override=()',
         'payment=()',
         'picture-in-picture=()',
         'publickey-credentials-create=()',
@@ -501,7 +497,8 @@ const staticSecurityHeaders = {
         'screen-wake-lock=()',
         'sync-xhr=()',
         'usb=()',
-        'web-share=()',
+        // La hoja de compartir del teléfono: las salas de los juegos, el QR y las fotos sin datos.
+        'web-share=(self)',
         'xr-spatial-tracking=()',
     ].join(', '),
 
