@@ -1,3 +1,4 @@
+/* global Barrio */
 // Vistas de las maquetas del barrio, para revisarlas a ojo: node scripts/barrio-vistas.mjs <carpeta> <nombre…|todas> [--ancho=1200] [--alto=1000] [--giro=0] [--temporada=navidad] [--tocar=pieza:0.5] [--fondos]
 // Saca <nombre>-dia.png y <nombre>-noche.png, y dice cuántos triángulos tiene y cuánto tarda en armarse.
 import { mkdirSync, writeFileSync } from "node:fs";
