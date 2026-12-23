@@ -123,6 +123,7 @@ for (const [nombre, viewport] of [["parado", { width: 360, height: 740 }], ["aco
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
         await page.getByRole("button", { name: "Empezar" }).tap();
         await expect(estado(page)).toHaveText("En juego");
+        await expect(page.locator("html")).not.toHaveAttribute("data-crece");
         const caja = (await mesa(page).boundingBox())!;
         expect([Math.round(caja.width), Math.round(caja.height)]).toEqual([viewport.width, viewport.height]);
         for (const b of ["Pegar", "Pausa"]) {
