@@ -2,6 +2,8 @@
 
 import { useState, useRef, useCallback, useEffect, type ChangeEvent, type CSSProperties } from "react";
 import { ImagePlus, Upload, X, RefreshCw, LoaderCircle, AlertCircle } from "lucide-react";
+import { traerEjemplo, type Ejemplo } from "@/lib/tools/ejemplos";
+import { convierteSolo, heicAJpg } from "@/lib/tools/heic";
 import { BYTES_CABECERA, etiquetaFormato, extensionesAceptadas, formatoPorBytes, listaFormatos, pareceSvg } from "@/lib/tools/firmas-imagen";
 
 // SECURITY(NIST): Size limits to prevent DoS
@@ -9,7 +11,8 @@ const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB max
 /** Máximo de imágenes por lote. */
 export const MAX_LOTE = 20;
 
-type Validacion = { ok: true; archivo: File } | { ok: false; motivo: string };
+const HEIC = "image/heic";
+type Validacion = { ok: true; archivo: File; heic?: boolean } | { ok: false; motivo: string };
 
 // SECURITY(OWASP): el tipo se decide por los bytes (firma), no por la extensión ni por file.type.
 async function validarArchivo(file: File, accept: readonly string[], maxSize: number): Promise<Validacion> {
@@ -23,6 +26,8 @@ async function validarArchivo(file: File, accept: readonly string[], maxSize: nu
     if (!tipo) {
         return { ok: false, motivo: !file.type || accept.includes(file.type) ? "No pudimos reconocer esta imagen. Prueba con otro archivo o vuelve a exportarlo." : `Formato no soportado: ${etiquetaFormato(file.type)}. Usa ${listaFormatos(accept)}.` };
     }
+    // Una foto HEIC se pasa a JPG para las herramientas que trabajan con JPG; la de metadatos la pide tal cual.
+    if (tipo === HEIC && !accept.includes(HEIC) && accept.includes("image/jpeg")) return { ok: true, archivo: file, heic: true };
     if (!accept.includes(tipo)) return { ok: false, motivo: `Formato no soportado: ${etiquetaFormato(tipo)}. Usa ${listaFormatos(accept)}.` };
     // Con el tipo real (file.type puede venir vacío o mal puesto); new File no copia los bytes.
     return { ok: true, archivo: tipo === file.type ? file : new File([file], file.name, { type: tipo, lastModified: file.lastModified }) };
@@ -216,6 +221,8 @@ interface ImageDropzoneProps {
     onMultipleLoad?: (files: File[]) => void;
     /** "dataUrl" entrega el archivo entero en base64: úsalo solo si la herramienta necesita ese texto. */
     entrega?: "blob" | "dataUrl";
+    /** La imagen de «Probar con un ejemplo»; false si la herramienta trae el suyo. */
+    ejemplo?: Ejemplo | false;
     /** Escucha pegar (Ctrl/⌘ V) y soltar en toda la página mientras el recuadro esté visible. */
     enPagina?: boolean;
 }
@@ -232,12 +239,17 @@ export function ImageDropzone({
     multiple = false,
     onMultipleLoad,
     entrega = "blob",
+    ejemplo = "foto",
     enPagina = true,
 }: ImageDropzoneProps) {
     const [isDragging, setIsDragging] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [aviso, setAviso] = useState<string | null>(null);
     const [isValidating, setIsValidating] = useState(false);
+    const [pasando, setPasando] = useState(false);
+    // El selector del iPhone entrega JPG por su cuenta; a los demás hay que decirles que un HEIC también sirve.
+    const [conHeic, setConHeic] = useState(false);
+    useEffect(() => { setConHeic(!convierteSolo()); }, []);
     const [selectedName, setSelectedName] = useState("");
     const [selectedBytes, setSelectedBytes] = useState(0);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -261,14 +273,23 @@ export function ImageDropzone({
         try {
             const validos: File[] = [];
             const rechazos: string[] = [];
+            let pasadas = 0;
             for (const archivo of candidatos) {
-                const validacion = await validarArchivo(archivo, accept, maxSize);
+                let validacion = await validarArchivo(archivo, accept, maxSize);
+                if (validacion.ok && validacion.heic) {
+                    setPasando(true);
+                    try { validacion = { ok: true, archivo: await heicAJpg(archivo) }; pasadas++; }
+                    catch { validacion = { ok: false, motivo: "No se pudo abrir esta foto HEIC. Expórtala como JPG desde tu teléfono y prueba de nuevo." }; }
+                }
                 if (validacion.ok) validos.push(validacion.archivo);
                 else rechazos.push(candidatos.length > 1 ? `${archivo.name}: ${validacion.motivo}` : validacion.motivo);
             }
             if (rechazos.length) setError(rechazos.length > 3 ? `${rechazos.slice(0, 3).join(" ")} Y ${rechazos.length - 3} más.` : rechazos.join(" "));
             const fuera = archivos.length - candidatos.length;
-            if (fuera > 0) setAviso(enLote ? `Se cargan hasta ${MAX_LOTE} imágenes a la vez: quedaron fuera ${fuera}.` : "Se usó solo la primera imagen.");
+            setAviso([
+                fuera > 0 ? (enLote ? `Se cargan hasta ${MAX_LOTE} imágenes a la vez: quedaron fuera ${fuera}.` : "Se usó solo la primera imagen.") : "",
+                pasadas === 1 ? "La foto venía en HEIC: se pasó a JPG aquí mismo." : pasadas ? `${pasadas} fotos venían en HEIC: se pasaron a JPG aquí mismo.` : "",
+            ].filter(Boolean).join(" ") || null);
             if (enLote && validos.length > 1) {
                 onMultipleLoad?.(validos);
                 return;
@@ -288,6 +309,7 @@ export function ImageDropzone({
         } finally {
             leyendo.current = false;
             setIsValidating(false);
+            setPasando(false);
         }
     }, [accept, maxSize, multiple, onMultipleLoad, onImageLoad, entrega]);
 
@@ -321,11 +343,19 @@ export function ImageDropzone({
         setSelectedBytes(0);
     };
 
+    const probar = async () => {
+        if (!ejemplo || leyendo.current) return;
+        setIsValidating(true);
+        try { const archivo = await traerEjemplo(ejemplo); await handleFiles([archivo]); }
+        catch { setError("No se pudo traer el ejemplo. Revisa tu conexión e inténtalo de nuevo."); }
+        finally { setIsValidating(false); }
+    };
+
     const pistaPegar = enPagina ? "Suelta o pega (Ctrl / ⌘ V) en cualquier parte de la página" : "O pega con Ctrl / ⌘ V";
 
     return (
         <div ref={raiz} className="image-dropzone min-w-0 rounded-2xl" style={{ "--drop-accent": accentColor, outline: isDragging && currentImage ? `2px dashed ${accentColor}` : undefined, outlineOffset: 4 } as CSSProperties}>
-            <input ref={inputRef} type="file" name="imagen" accept={extensionesAceptadas(accept)} onChange={handleChange} aria-label="Seleccionar imagen" className="sr-only" tabIndex={-1} multiple={multiple} />
+            <input ref={inputRef} type="file" name="imagen" accept={extensionesAceptadas(conHeic && accept.includes("image/jpeg") && !accept.includes(HEIC) ? [...accept, HEIC] : accept)} onChange={handleChange} aria-label="Seleccionar imagen" className="sr-only" tabIndex={-1} multiple={multiple} />
             {currentImage ? (
                 <div className="overflow-hidden rounded-2xl border border-[var(--linea-2)] bg-[var(--fondo-2)]">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
@@ -338,12 +368,13 @@ export function ImageDropzone({
             ) : (
                 <div tabIndex={0} role="group" aria-label="Área para soltar o pegar una imagen" onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); inputRef.current?.click(); } }} className={`image-dropzone-empty group relative flex min-h-[280px] flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl border border-dashed p-6 text-center transition-colors duration-200 sm:p-8 ${isDragging ? "is-dragging" : ""}`} style={{ borderColor: isDragging ? accentColor : "#ffffff25", backgroundColor: isDragging ? `${accentColor}10` : "#101822" }}>
                     <span className="dropzone-glyph relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 shadow-lg" style={{ background: `${accentColor}10`, color: accentColor }}>{isValidating ? <LoaderCircle size={28} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ImagePlus size={28} strokeWidth={1.5} aria-hidden="true" />}</span>
-                    <div><p className="text-sm font-medium text-white">{isDragging ? (multiple ? "Suelta las imágenes para empezar" : "Suelta la imagen para empezar") : label}</p><p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-400">{sublabel || listaFormatos(accept)}</p></div>
+                    <div><p className="text-sm font-medium text-white">{isDragging ? (multiple ? "Suelta las imágenes para empezar" : "Suelta la imagen para empezar") : label}</p><p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-400">{sublabel || listaFormatos(accept.includes("image/jpeg") ? [...accept, HEIC] : accept)}</p></div>
                     <button type="button" onClick={() => inputRef.current?.click()} disabled={isValidating} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-100 px-5 text-xs font-semibold text-slate-950 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-teal-300"><Upload size={15} aria-hidden="true" />{isValidating ? "Preparando imagen…" : multiple ? "Seleccionar imágenes" : "Seleccionar imagen"}</button>
+                    {ejemplo ? <button type="button" onClick={() => void probar()} disabled={isValidating} className="dropzone-ejemplo">Probar con un ejemplo</button> : null}
                     <p className="text-[11px] text-slate-400">{pistaPegar}, de hasta {maxMb} MB{multiple ? ` y ${MAX_LOTE} a la vez` : ""}</p>
                 </div>
             )}
-            {isValidating && <p role="status" className="mt-2 text-xs text-slate-400">Leyendo y comprobando la imagen…</p>}
+            {isValidating && <p role="status" className="mt-2 text-xs text-slate-400">{pasando ? "Pasando la foto HEIC a JPG…" : "Leyendo y comprobando la imagen…"}</p>}
             {aviso && <p role="status" className="mt-2 text-xs text-slate-400">{aviso}</p>}
             {error && <p role="alert" className="mt-3 flex items-start gap-2 rounded-lg border border-amber-300/20 bg-amber-300/5 p-3 text-xs leading-relaxed text-amber-200"><AlertCircle size={15} className="shrink-0" aria-hidden="true" />{error}</p>}
         </div>

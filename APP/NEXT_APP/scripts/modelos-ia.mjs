@@ -16,6 +16,10 @@
  * - Herramientas de PDF y de imagen a texto: el Worker de pdf.js (Mozilla, Apache-2.0) con sus letras y tablas de
  *   caracteres, y Tesseract (Apache-2.0) con su modelo de español (tessdata, Apache-2.0). Se copian de node_modules,
  *   donde pnpm ya comprobó su integridad contra pnpm-lock.yaml; el modelo de español se baja con su SHA-256.
+ * - Censurar una imagen: YuNet (Shiqi Yu, MIT), el modelo de 230 KB de opencv_zoo que encuentra caras; corre con el ONNX
+ *   Runtime de «Tararea».
+ * - Fotos HEIC en las herramientas de imagen: libheif (LGPL-3.0) compilado a WebAssembly, tal como lo publica libheif-js,
+ *   con su licencia al lado. Dónde está su código fuente se dice en public/ia/heic.worker.js, que es quien lo usa.
  *
  * Cada archivo que se baja se comprueba contra su SHA-256 fijado aquí; los paquetes de npm, además, contra la integridad que publica
  * el registro. Los archivos no van al repositorio (pesan ~120 MB): public/ia/*\/ está en .gitignore y este script se
@@ -84,6 +88,17 @@ const PAQUETES = [
         destino: "documentos/tesseract-7.0.0",
         archivos: { "4.0.0_best_int/spa.traineddata.gz": "40be52f97b5d4eb7460073dc1f94cd546b27150333c0bf854ed7e7132db6bceb" },
     },
+    {
+        nombre: "libheif-js", version: "1.23.7",
+        tarball: "https://registry.npmjs.org/libheif-js/-/libheif-js-1.23.7.tgz",
+        sha256: "58c805ba246597339c3d2bc11a3d76884d1c6bb0d483dbb996d003204d763d1a",
+        destino: "documentos/libheif-1.23.7",
+        archivos: {
+            "libheif-wasm/libheif.js": "ec22b8b60ac056c354d476168e5e27e8f7db92250a0b6f607a96e52ff11db926",
+            "libheif-wasm/libheif.wasm": "9bf5bc3831018db9c8a44772afe4bdd4580d958564284178de141985606e3ede",
+            "libheif-wasm/LICENSE": "fa81ce652315b013359d6e8e4744335f31a50c7c192907176d3632f78a3b4596",
+        },
+    },
 ];
 
 /** Lo que ya está en node_modules con la versión que fija el lockfile: se copia tal cual (`partes`: archivos o carpetas). */
@@ -122,6 +137,16 @@ const SUELTOS = [
         "basic_pitch/saved_models/icassp_2022/nmp.onnx": ["nmp.onnx", "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"],
         "LICENSE": ["LICENSE", "929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37"],
     }).map(([f, [nombre, sha256]]) => ({ url: `https://raw.githubusercontent.com/spotify/basic-pitch/v0.4.0/${f}`, sha256, destino: `tararea/basic-pitch-0.4.0/${nombre}` })),
+    {
+        url: "https://media.githubusercontent.com/media/opencv/opencv_zoo/26cc381e4d2594bb9f47a26eb8fd96c94a13660d/models/face_detection_yunet/face_detection_yunet_2026may.onnx",
+        sha256: "ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0",
+        destino: "censura/yunet-2026may/face_detection_yunet_2026may.onnx",
+    },
+    {
+        url: "https://raw.githubusercontent.com/opencv/opencv_zoo/26cc381e4d2594bb9f47a26eb8fd96c94a13660d/models/face_detection_yunet/LICENSE",
+        sha256: "c83b8120c50ccbd4c4f96edf53141bdd566ebb8f8e9227e415326aa1b1aba958",
+        destino: "censura/yunet-2026may/LICENSE",
+    },
 ];
 
 const sha256 = (datos) => createHash("sha256").update(datos).digest("hex");

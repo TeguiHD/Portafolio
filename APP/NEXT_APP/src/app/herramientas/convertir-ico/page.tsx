@@ -154,7 +154,7 @@ export default function IcoConverterPage() {
 
     return <div className="tool-page"><main className="tool-main pb-12">
         <ToolPageHeader slug="convertir-ico" />
-        {!sourceImage ? <ImageDropzone onImageLoad={handleImageLoad} accentColor={ACCENT} label="Arrastra tu logo o imagen" /> : <section aria-label="Editor de iconos ICO" className="studio-panel mesa overflow-hidden" style={{ "--mesa-acento": ACCENT } as CSSProperties}>
+        {!sourceImage ? <ImageDropzone onImageLoad={handleImageLoad} accentColor={ACCENT} ejemplo="logo" label="Arrastra tu logo o imagen" /> : <section aria-label="Editor de iconos ICO" className="studio-panel mesa overflow-hidden" style={{ "--mesa-acento": ACCENT } as CSSProperties}>
             <MesaCabecera nombre={sourceFile?.name ?? "Imagen"}>
                 <button type="button" className="studio-button studio-button-primary" onClick={handleDownload} disabled={!resultUrl || isConverting} aria-label="Descargar ICO"><IconoDescargar listo={!!resultUrl && urlDescargada === resultUrl} /><span><span className="hidden sm:inline">Descargar </span>ICO</span></button>
             </MesaCabecera>

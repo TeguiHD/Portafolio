@@ -86,6 +86,7 @@ const EXTENSIONES: Record<string, string> = {
     "image/avif": ".avif",
     "image/svg+xml": ".svg",
     "image/x-icon": ".ico",
+    "image/heic": ".heic,.heif",
 };
 
 /** Valor del atributo `accept` de un <input type="file"> para esos tipos. */

@@ -15,6 +15,8 @@ export const RUTAS_MODELOS_IA: { carpetas: readonly string[]; archivos: readonly
         "relieve/depth-anything-v2-small-4472b73",
         "documentos/pdfjs-6.5.438",
         "documentos/tesseract-7.0.0",
+        "documentos/libheif-1.23.7",
+        "censura/yunet-2026may",
     ],
     archivos: ["lapiz/hand_landmarker-float16-1.task"],
     configs: ["voz/whisper-base_timestamped-608c49e/config.json", "relieve/depth-anything-v2-small-4472b73/config.json"],

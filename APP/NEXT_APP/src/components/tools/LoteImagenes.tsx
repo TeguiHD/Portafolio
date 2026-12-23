@@ -132,7 +132,7 @@ export function LoteImagenes({ archivos, ajustes, acento, sufijo, pasos, onCambi
                 <div className="mesa-columna">
                     <div className="space-y-2 border-b border-white/10 px-4 py-3">
                         <div className="flex items-center justify-between gap-3 text-xs text-slate-300"><span>{estado}</span><span className="tabular-nums text-slate-400">{hechos} de {total}</span></div>
-                        <progress max={total} value={hechos} aria-label="Avance del lote" className="block w-full" style={{ accentColor: "var(--mesa-acento)" }} />
+                        <progress max={total} value={hechos} aria-label="Avance del lote" className="block w-full" style={{ accentColor: "var(--mesa-letra)" }} />
                     </div>
                     <ul aria-label="Imágenes del lote" className="max-h-[min(55vh,520px)] divide-y divide-white/10 overflow-y-auto">
                         {archivos.map((archivo, i) => {
@@ -157,7 +157,7 @@ export function LoteImagenes({ archivos, ajustes, acento, sufijo, pasos, onCambi
                                         <p className="truncate text-xs font-medium text-slate-200">{archivo.name}</p>
                                         <p className="mt-1 text-[11px] leading-4 text-slate-400 tabular-nums">{detalle.join(" · ")}</p>
                                     </div>
-                                    {porcentaje !== null && <span className="shrink-0 text-[11px] tabular-nums" style={{ color: porcentaje > 0 ? "var(--mesa-acento)" : "#94a3b8" }}>{porcentaje > 0 ? `−${porcentaje}%` : porcentaje === 0 ? "=" : `+${Math.abs(porcentaje)}%`}</span>}
+                                    {porcentaje !== null && <span className="shrink-0 text-[11px] tabular-nums" style={{ color: porcentaje > 0 ? "var(--mesa-letra)" : "var(--mesa-mut)" }}>{porcentaje > 0 ? `−${porcentaje}%` : porcentaje === 0 ? "=" : `+${Math.abs(porcentaje)}%`}</span>}
                                     <button type="button" className="studio-icon-button shrink-0 disabled:opacity-30" aria-label={`Descargar ${archivo.name}`} disabled={!resultado?.ok} onClick={() => { if (resultado?.ok) descargarBlob(resultado.exportada.blob, nombreSalida(archivo, resultado)); }}>
                                         <IconoDescargar className="h-4 w-4" />
                                     </button>
@@ -168,7 +168,7 @@ export function LoteImagenes({ archivos, ajustes, acento, sufijo, pasos, onCambi
                     <MesaPasos etiqueta="Progreso del lote" pasos={pasos} estados={estadosPasos} progreso={total ? hechos / total : 0} />
                     <div className="mesa-pie" aria-live="polite">
                         <span className="tabular-nums">{terminado && exitosos.length ? `${formatearPeso(pesoAntesExitosos)} → ${formatearPeso(pesoDespues)}` : `${formatearPeso(pesoAntes)} en total`}</span>
-                        {terminado && exitosos.length > 0 && <span className="mesa-pie-estado" style={{ color: ahorroTotal > 0 ? "var(--mesa-acento)" : "#94a3b8" }}>{textoAhorro(ahorroTotal)}</span>}
+                        {terminado && exitosos.length > 0 && <span className="mesa-pie-estado" style={{ color: ahorroTotal > 0 ? "var(--mesa-letra)" : "var(--mesa-mut)" }}>{textoAhorro(ahorroTotal)}</span>}
                         {terminado && fallidos > 0 && <span>{fallidos === 1 ? "1 imagen no se pudo procesar y no va en el ZIP." : `${fallidos} imágenes no se pudieron procesar y no van en el ZIP.`}</span>}
                         {empaquetando !== null && <span role="status">Armando el ZIP… {empaquetando}%</span>}
                     </div>

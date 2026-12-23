@@ -10,12 +10,13 @@ import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { descargarBlob, nombreArchivo } from "@/lib/tools/descargar";
 import { fotoDeEjemplo } from "@/lib/tools/foto-ejemplo";
+import { heicAJpg } from "@/lib/tools/heic";
 import { leerFoto, limpiarFoto, loQueDice, type GrupoDato, type LecturaFoto } from "@/lib/tools/metadatos-foto";
 import { crearZip } from "@/lib/tools/zip";
 import "@/components/tools/chile/chile.css";
 
 const SLUG = "metadatos";
-const TIPOS = ["image/jpeg", "image/png", "image/webp"];
+const HEIC = "image/heic", TIPOS = ["image/jpeg", "image/png", "image/webp", HEIC];
 const EXTENSION: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 const GRUPOS: [GrupoDato, string][] = [["quien", "De quién es"], ["cuando", "Cuándo"], ["equipo", "Con qué se hizo"], ["toma", "Cómo se tomó"], ["archivo", "Del archivo"]];
 interface Foto { archivo: File; url: string; lectura: LecturaFoto | null }
@@ -28,6 +29,10 @@ function resumen(l: LecturaFoto | null): string {
     return n === 0 ? "Sin datos" : `${l.gps ? "Con ubicación, " : ""}${n} ${n === 1 ? "dato" : "datos"}`;
 }
 async function limpiar(foto: Foto): Promise<{ archivo: File; conservaOrientacion: boolean }> {
+    if (foto.archivo.type === HEIC) {
+        const jpg = await heicAJpg(foto.archivo), { limpia } = limpiarFoto(await jpg.arrayBuffer());
+        return { archivo: new File([limpia], `${nombreArchivo(foto.archivo.name, "imagen")}_limpia.jpg`, { type: "image/jpeg" }), conservaOrientacion: false };
+    }
     const { limpia, conservaOrientacion } = limpiarFoto(await foto.archivo.arrayBuffer());
     const nombre = `${nombreArchivo(foto.archivo.name, "imagen")}_limpia.${EXTENSION[foto.archivo.type] ?? "jpg"}`;
     return { archivo: new File([limpia], nombre, { type: foto.archivo.type }), conservaOrientacion };
@@ -52,7 +57,13 @@ export default function MetadatosDeFoto() {
             if (mia !== version.current) return;
             nuevas.push({ archivo, url: "", lectura });
         }
-        for (const f of nuevas) { f.url = URL.createObjectURL(f.archivo); urls.current.push(f.url); }
+        // Casi ningún navegador muestra un HEIC: la vista previa es su JPG. Si no se puede, igual se leen sus datos.
+        for (const f of nuevas) {
+            let ver: Blob = f.archivo;
+            if (nuevas.length === 1 && f.archivo.type === HEIC) try { ver = await heicAJpg(f.archivo, .8); } catch { /* sin vista previa */ }
+            if (mia !== version.current) return;
+            f.url = URL.createObjectURL(ver); urls.current.push(f.url);
+        }
         // Primero la que más cuenta: la que trae ubicación o, si no hay, la que trae más datos.
         const peso = (f: Foto) => (f.lectura ? (f.lectura.gps ? 1000 : 0) + cuenta(f.lectura) : -1);
         setCual(nuevas.reduce((mejor, f, i) => (peso(f) > peso(nuevas[mejor]!) ? i : mejor), 0));
@@ -97,7 +108,7 @@ export default function MetadatosDeFoto() {
             <LadoCabecera titulo={fotos.length > 1 ? `Tus ${fotos.length} fotos` : "Tu foto"}>{fotos.length > 1 ? <Accion onClick={quitar}>Quitar todas</Accion> : null}</LadoCabecera>
             <ImageDropzone
                 onImageLoad={(archivo) => void cargar([archivo])} multiple onMultipleLoad={(archivos) => void cargar(archivos)} accept={TIPOS}
-                label="Arrastra tus fotos aquí" sublabel="JPG, PNG o WebP. No se suben a ninguna parte." currentImage={fotos.length === 1 ? foto!.url : null} onClear={quitar}
+                label="Arrastra tus fotos aquí" ejemplo={false} sublabel="JPG, PNG, WebP o HEIC. No se suben a ninguna parte." currentImage={fotos.length === 1 ? foto!.url : null} onClear={quitar}
             />
             {fotos.length > 1 ? (
                 <ul className="mt-fotos">
@@ -150,7 +161,7 @@ export default function MetadatosDeFoto() {
                     </div>
                 );
             }) : null}
-            <Estado partes={[dondeSeProcesa(SLUG), "La copia no se recomprime: la imagen queda igual"]} />
+            <Estado partes={[dondeSeProcesa(SLUG), foto.archivo.type === HEIC ? "La copia sale en JPG" : "La copia no se recomprime: la imagen queda igual"]} />
         </>
     );
     return (

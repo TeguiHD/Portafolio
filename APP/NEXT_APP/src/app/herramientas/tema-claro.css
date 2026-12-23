@@ -7,7 +7,9 @@
 :root[data-tema="claro"] .tools-workspace { color-scheme: light; --studio-accent: #0d9488; }
 
 /* ---- Texto ---- */
-:root[data-tema="claro"] .tools-workspace :is(.text-white, .hover\:text-white:hover, .group:hover .group-hover\:text-white) { color: var(--txt); }
+:root[data-tema="claro"] .tools-workspace .group:hover .group-hover\:text-white { color: var(--txt); }
+/* Aparte de la de arriba, que pesa más: así el blanco sobre un botón de color, más abajo, alcanza a ganarle a esta. */
+:root[data-tema="claro"] .tools-workspace :is(.text-white, .hover\:text-white:hover) { color: var(--txt); }
 :root[data-tema="claro"] .tools-workspace :is(.text-neutral-200, .text-neutral-300, .text-slate-200, .text-slate-300, .text-gray-300) { color: color-mix(in srgb, var(--txt) 82%, var(--mut)); }
 :root[data-tema="claro"] .tools-workspace :is(.text-neutral-400, .text-neutral-450, .text-neutral-500, .text-neutral-600, .text-slate-400, .text-slate-500, .text-slate-600, .text-gray-400, .text-gray-500) { color: var(--mut); }
 :root[data-tema="claro"] .tools-workspace :is(.placeholder-neutral-500, .placeholder-neutral-600, .placeholder\:text-neutral-500, .placeholder\:text-neutral-600, .placeholder\:text-slate-500)::placeholder { color: var(--mut); }
@@ -17,12 +19,19 @@
 /* Turquesas de acento como texto (contraseñas, IVA): en claro, el turquesa oscuro del sitio (5,5:1 sobre blanco). */
 :root[data-tema="claro"] .tools-workspace :is(.text-teal-200, .text-teal-300, .text-teal-400, .text-teal-500) { color: #0f766e; }
 
+/* Los demás acentos claros, con el mismo tono a una claridad que se lee. La etiqueta de un color de la paleta va sobre negro y no cambia. */
+:root[data-tema="claro"] .tools-workspace :is(.text-amber-200, .text-amber-300, .text-amber-400, .text-yellow-200, .text-yellow-300, .text-yellow-400, .text-orange-200, .text-orange-300, .text-orange-400) { color: #854a00; }
+:root[data-tema="claro"] .tools-workspace :is(.text-rose-200, .text-rose-300, .text-rose-400, .text-red-200, .text-red-300, .text-red-400, .text-pink-200, .text-pink-300, .text-pink-400) { color: #a8123c; }
+:root[data-tema="claro"] .tools-workspace :is(.text-cyan-200, .text-cyan-300, .text-cyan-400, .text-sky-200, .text-sky-300, .text-sky-400) { color: #155e75; }
+:root[data-tema="claro"] .tools-workspace .accent-cyan-200 { accent-color: #0e7490; }
+:root[data-tema="claro"] .tools-workspace .bg-black\/65.text-white { color: #fff; }
+
 /* ---- Fondos: los velos blancos pasan a ser velos de tinta, y las superficies oscuras, superficies del tema ---- */
 :root[data-tema="claro"] .tools-workspace :is(.bg-white\/5, .bg-white\/\[0\.02\], .bg-white\/\[0\.03\], .hover\:bg-white\/5:hover) { background-color: color-mix(in srgb, var(--txt) 4%, transparent); }
 :root[data-tema="claro"] .tools-workspace :is(.bg-white\/8, .bg-white\/10, .hover\:bg-white\/10:hover) { background-color: color-mix(in srgb, var(--txt) 7%, transparent); }
 :root[data-tema="claro"] .tools-workspace :is(.bg-white\/15, .bg-white\/20, .hover\:bg-white\/20:hover) { background-color: color-mix(in srgb, var(--txt) 11%, transparent); }
-:root[data-tema="claro"] .tools-workspace :is(.bg-black\/20, .bg-black\/30, .bg-black\/40) { background-color: var(--fondo-2); }
-:root[data-tema="claro"] .tools-workspace :is(.bg-\[\#0F1724\], .bg-\[\#0F1724\]\/80, .bg-\[\#111923\], .bg-\[\#0a0e17\], .bg-\[\#0b111a\], .bg-\[\#080e17\], .bg-\[\#08111f\], .bg-\[\#0b1017\], .bg-\[\#0d131d\]) { background-color: var(--sup); }
+:root[data-tema="claro"] .tools-workspace :is(.bg-black\/20, .bg-black\/30, .bg-black\/40, .bg-\[\#070b11\]) { background-color: var(--fondo-2); }
+:root[data-tema="claro"] .tools-workspace :is(.bg-\[\#0F1724\], .bg-\[\#0F1724\]\/80, .bg-\[\#111923\], .bg-\[\#0a0e17\], .bg-\[\#0b111a\], .bg-\[\#080e17\], .bg-\[\#08111f\], .bg-\[\#0b1017\], .bg-\[\#0d131d\], .bg-\[\#0a111b\], .bg-\[\#0a111b\]\/90, .bg-\[\#08111f\]\/90) { background-color: var(--sup); }
 :root[data-tema="claro"] .tools-workspace :is(.bg-slate-900, .bg-slate-900\/50, .bg-slate-800, .bg-neutral-900, .bg-neutral-800, .bg-gray-900) { background-color: var(--fondo-2); }
 
 /* ---- Bordes ---- */
@@ -51,7 +60,8 @@
 /* ---- Mesa de trabajo (familia de imágenes): el escenario y su tablero de transparencia ---- */
 :root[data-tema="claro"] .tools-workspace .mesa-escenario { background: radial-gradient(ellipse at 50% 40%, color-mix(in srgb, var(--boton) 12%, transparent), transparent 65%), var(--fondo-2); }
 :root[data-tema="claro"] .tools-workspace .mesa-escenario[data-fondo="transparent"] .mesa-lienzo { background: repeating-conic-gradient(#e5e7eb 0 25%, #f8fafc 0 50%) 0 0 / 20px 20px; }
-:root[data-tema="claro"] .tools-workspace .mesa { --mesa-acento: #8a5200; --mesa-borrar: #b3103a; --mesa-restaurar: #046a4c; --mesa-linea: var(--linea); --mesa-linea2: var(--linea-2); --mesa-panel: var(--sup); --mesa-mut: var(--mut); --mesa-txt: var(--txt); }
+:root[data-tema="claro"] .tools-workspace .mesa { --mesa-acento: #8a5200; --mesa-borrar: #b3103a; --mesa-restaurar: #046a4c; --mesa-linea: var(--linea); --mesa-linea2: var(--linea-2); --mesa-panel: var(--sup); --mesa-mut: var(--mut); --mesa-txt: var(--txt); --mesa-letra: var(--txt); }
+@supports (color: oklch(from red l c h)) { :root[data-tema="claro"] .tools-workspace .mesa { --mesa-letra: oklch(from var(--mesa-acento) .44 min(c, .14) h); } }
 
 /* ---- Entradas de formulario sueltas con fondo oscuro fijo ---- */
 :root[data-tema="claro"] .tools-workspace :is(input, textarea, select):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]) { color-scheme: light; }
@@ -64,4 +74,5 @@
 
 /* ---- Zona para soltar imágenes (ImageDropzone): fondo y borde vienen como estilo en línea, por eso el !important ---- */
 :root[data-tema="claro"] .tools-workspace .image-dropzone-empty:not(.is-dragging) { background-color: var(--fondo-2) !important; border-color: color-mix(in srgb, var(--txt) 22%, transparent) !important; }
+:root[data-tema="claro"] .tools-workspace .dropzone-ejemplo { color: var(--txt); }
 :root[data-tema="claro"] .tools-workspace .image-dropzone-empty::before, :root[data-tema="claro"] .tools-workspace .image-dropzone-empty::after { border-color: var(--linea-2); }
