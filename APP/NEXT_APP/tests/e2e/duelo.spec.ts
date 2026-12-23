@@ -9,7 +9,7 @@ test.use({ serviceWorkers: "block" });
 
 const estado = (p: Page) => p.locator(".pt-estado");
 const fin = (p: Page) => p.getByRole("dialog");
-const modo = (p: Page, nombre: string) => p.getByRole("radio", { name: nombre, exact: true }).check({ force: true });
+const modo = (p: Page, nombre: string) => p.getByRole("radio", { name: nombre, exact: true }).check();
 const quieta = (p: Page) => expect(p.locator("html")).not.toHaveAttribute("data-crece");
 const boton = (p: Page, inicio: string) => p.locator(".pt-mesa").getByRole("button", { name: new RegExp(`^${inicio}`) });
 /** Toca, en orden, las casillas que empiezan con esos nombres. */

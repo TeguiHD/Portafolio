@@ -35,7 +35,7 @@ test("un partido completo: termina, lo dice, lo cuenta en el marcador y ofrece l
     test.setTimeout(120_000);
     await page.clock.install();
     await abrir(page);
-    await page.getByRole("radio", { name: "Difícil" }).check({ force: true });
+    await page.getByRole("radio", { name: "Difícil" }).check();
     await page.getByRole("button", { name: "Empezar" }).click();
     // Sin tocar nada casi siempre gana el bot difícil, pero quien juega a tu lado también es un bot y a veces alcanza.
     for (let i = 0; i < 40 && !/^(Perdiste|Ganaste)$/.test((await estado(page).textContent())!); i++) await page.clock.runFor(5000);
@@ -50,7 +50,7 @@ test("un partido completo: termina, lo dice, lo cuenta en el marcador y ofrece l
 
 test("el nivel y el sonido quedan guardados", async ({ page }) => {
     await abrir(page);
-    await page.getByRole("radio", { name: "Medio" }).check({ force: true });
+    await page.getByRole("radio", { name: "Medio" }).check();
     await page.getByRole("checkbox", { name: "Sonido" }).uncheck();
     await page.reload();
     await expect(page.getByRole("radio", { name: "Medio" })).toBeChecked();
@@ -59,7 +59,7 @@ test("el nivel y el sonido quedan guardados", async ({ page }) => {
 
 test("de a dos en el mismo equipo: turquesa contra naranjo", async ({ page }) => {
     await abrir(page);
-    await page.getByRole("radio", { name: "De a dos", exact: true }).check({ force: true });
+    await page.getByRole("radio", { name: "De a dos", exact: true }).check();
     await page.getByRole("button", { name: "Empezar" }).click();
     await expect(page.locator(".pi-tanteo")).toContainText("Turquesa");
     await expect(page.locator(".pi-tanteo")).toContainText("Naranjo");
@@ -71,7 +71,7 @@ test("por enlace: dos personas entran a la misma sala y juegan el mismo partido"
     await sentar(a); await sentar(b);
     const uno = await a.newPage(), dos = await b.newPage();
     await abrir(uno);
-    await uno.getByRole("radio", { name: "Por enlace" }).check({ force: true });
+    await uno.getByRole("radio", { name: "Por enlace" }).check();
     await uno.getByRole("button", { name: "Crear una sala" }).click();
     await expect(estado(uno)).toHaveText("Comparte el enlace y espera a que lleguen");
     await expect(uno).toHaveURL(/\?sala=[2-9A-HJKMNP-Z]{6}$/);
@@ -94,7 +94,7 @@ test("por enlace: dos personas entran a la misma sala y juegan el mismo partido"
 test("por enlace: un código mal escrito y una sala que no existe se explican", async ({ page, context }) => {
     await salas("pichanga")(context);
     await abrir(page);
-    await page.getByRole("radio", { name: "Por enlace" }).check({ force: true });
+    await page.getByRole("radio", { name: "Por enlace" }).check();
     const campo = page.getByLabel("¿Te invitaron? Escribe el código");
     // El panel no se sale por la derecha con el formulario abierto.
     const panel = (await page.locator(".pt-panel").boundingBox())!, entrar = (await page.getByRole("button", { name: "Entrar", exact: true }).boundingBox())!;

@@ -45,8 +45,8 @@ test("un toque dado antes de que la página responda no se pierde", async ({ pag
 
 test("el mouse lleva las barras: arriba y abajo se ven en lugares distintos", async ({ page }) => {
     await abrir(page);
-    await page.getByRole("radio", { name: "De a dos", exact: true }).check({ force: true });
-    await page.getByRole("radio", { name: "Contra el bot" }).check({ force: true });
+    await page.getByRole("radio", { name: "De a dos", exact: true }).check();
+    await page.getByRole("radio", { name: "Contra el bot" }).check();
     await page.getByRole("button", { name: "Empezar" }).click();
     const c = (await mesa(page).boundingBox())!, en = async (y: number) => { await page.mouse.move(c.x + c.width / 2, c.y + c.height * y); await page.waitForTimeout(260); return foto(page); };
     // Durante el saque la bola está quieta: lo único que se mueve son las barras.
@@ -62,7 +62,7 @@ test("un partido completo: termina a los cinco, lo dice, lo cuenta en el marcado
     });
     await page.clock.install();
     await abrir(page);
-    await page.getByRole("radio", { name: "Difícil" }).check({ force: true });
+    await page.getByRole("radio", { name: "Difícil" }).check();
     await page.getByRole("button", { name: "Empezar" }).click();
     // Sin tocar nada, el bot difícil gana.
     // Cada salto alcanza para un cuadro, y cada cuadro avanza a lo más un cuarto de segundo de juego.
@@ -78,7 +78,7 @@ test("un partido completo: termina a los cinco, lo dice, lo cuenta en el marcado
 
 test("el nivel y el sonido quedan guardados", async ({ page }) => {
     await abrir(page);
-    await page.getByRole("radio", { name: "Medio" }).check({ force: true });
+    await page.getByRole("radio", { name: "Medio" }).check();
     await page.getByRole("checkbox", { name: "Sonido" }).uncheck();
     await page.reload();
     await expect(page.getByRole("radio", { name: "Medio" })).toBeChecked();
@@ -91,7 +91,7 @@ test("por enlace: dos personas entran a la misma sala y juegan el mismo partido"
     await sentar(a); await sentar(b);
     const uno = await a.newPage(), dos = await b.newPage();
     await abrir(uno);
-    await uno.getByRole("radio", { name: "Por enlace" }).check({ force: true });
+    await uno.getByRole("radio", { name: "Por enlace" }).check();
     await uno.getByRole("button", { name: "Crear una sala" }).click();
     await expect(estado(uno)).toHaveText("Comparte el enlace y espera a que llegue");
     await expect(uno).toHaveURL(/\?sala=[2-9A-HJKMNP-Z]{6}$/);
