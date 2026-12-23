@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
  * igual para los tableros (crece el juego entero, con su panel) y para las escenas (crece la cancha, la mesa o el cielo).
  */
 const TABLEROS = ["gato", "cuatro-en-linea", "damas", "reversi", "sudoku", "buscaminas", "empalme", "colectivo", "la-feria", "comuna", "ajedrez"];
-const ESCENAS = ["pichanga", "taca-taca", "pool", "volantines"];
+const ESCENAS = ["pichanga", "taca-taca", "pool", "rayuela", "volantines"];
 const llena = (page: Page) => page.locator("[data-llena]:popover-open");
 const quieta = (page: Page) => expect(page.locator("html[data-crece]")).toHaveCount(0);
 
@@ -47,7 +47,7 @@ for (const slug of ESCENAS) test(`${slug}: «Empezar» llena la ventana; Escape 
     await empezar.click(); await cubre(page);
     await expect(escena).toHaveAttribute("data-momento", "jugando"); await expect(escena).toBeFocused();
     await page.keyboard.press("Escape");
-    if (slug !== "pool") { await expect(escena).toHaveAttribute("data-momento", "pausa"); await page.keyboard.press("Escape"); }
+    if (slug !== "pool" && slug !== "rayuela") { await expect(escena).toHaveAttribute("data-momento", "pausa"); await page.keyboard.press("Escape"); }
     await expect(llena(page)).toHaveCount(0); await quieta(page);
     expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(3); await expect(escena).toBeFocused();
     expect(errores).toEqual([]);
@@ -81,7 +81,7 @@ test("con menos movimiento el cambio es inmediato", async ({ page }) => {
 for (const [nombre, width, height] of [["ventana chica", 620, 480], ["teléfono", 390, 844], ["teléfono acostado", 844, 390], ["tableta", 820, 1180], ["cine", 3840, 2160], ["reloj", 240, 280]] as const)
     test(`cabe en ${nombre} (${width}×${height})`, async ({ page }) => {
         test.setTimeout(90_000); await page.setViewportSize({ width, height });
-        for (const slug of ["cuatro-en-linea", "sudoku", "la-feria", "pichanga", "pool"]) {
+        for (const slug of ["cuatro-en-linea", "sudoku", "la-feria", "pichanga", "pool", "rayuela"]) {
             await page.goto(`/juegos/${slug}#jugar`);
             if (ESCENAS.includes(slug)) await page.getByRole("button", { name: "Empezar", exact: true }).click();
             await cubre(page); const m = await cabe(page, ".pt-tablero");
@@ -119,11 +119,11 @@ for (const [width, height] of [[320, 640], [360, 740], [390, 844], [844, 390], [
         await ctx.close();
     });
 
-for (const [ancho, alto] of [[390, 844], [844, 390], [320, 568]] as const) for (const juego of ["pichanga", "taca-taca", "pool"]) test(`${juego} por enlace a ${ancho} × ${alto}: la tarjeta de la sala cabe en la cancha`, async ({ browser }) => {
+for (const [ancho, alto] of [[390, 844], [844, 390], [320, 568]] as const) for (const juego of ["pichanga", "taca-taca", "pool", "rayuela"]) test(`${juego} por enlace a ${ancho} × ${alto}: la tarjeta de la sala cabe en la cancha`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: ancho, height: alto }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
     await page.goto(`/juegos/${juego}?sala=ABC234`); const tarjeta = page.locator(".pt-previa"); await expect(tarjeta).toBeVisible();
     // El marcador en cero no se asoma detrás de la tarjeta (en el Pool la regla vivía en una hoja que no carga).
-    await expect(page.locator(".pi-tanteo, .po-tanteo").first()).toBeHidden();
+    await expect(page.locator(".pi-tanteo, .po-tanteo, .ra-tanteo").first()).toBeHidden();
     for (const paso of ["invitado", "crear"]) {
         if (paso === "crear") { await page.goto(`/juegos/${juego}#jugar`); await expect(async () => { await page.getByRole("radio", { name: "Por enlace" }).check({ force: true, timeout: 800 }); }).toPass(); await expect(tarjeta).toBeVisible(); }
         expect(await tarjeta.evaluate((t) => { const c = t.parentElement!.getBoundingClientRect(), r = t.getBoundingClientRect(); return r.top >= c.top - 1 && r.bottom <= c.bottom + 1 && r.left >= c.left - 1 && r.right <= c.right + 1; }), paso).toBe(true);

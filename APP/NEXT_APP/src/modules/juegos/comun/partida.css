@@ -124,9 +124,9 @@
 .pt-previa .pt-puestos { grid-auto-flow: column; grid-template-columns: none; gap: 22px; }
 .pt-previa p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 /* En una cancha chica (el teléfono, o acostado) los puestos ya están al lado: aquí quedan la frase y el botón. */
-:is(.pi-centro, .po-centro) { container: encima / size; }
+:is(.pi-centro, .po-centro, .ra-centro) { container: encima / size; }
 /* Con la tarjeta de la sala encima, un marcador en cero solo estorba. */
-:is(.pi-escenario, .po-escenario)[data-momento="antes"]:has(.pt-previa) :is(.pi-tanteo, .po-tanteo) { visibility: hidden; }
+:is(.pi-escenario, .po-escenario, .ra-escenario)[data-momento="antes"]:has(.pt-previa) :is(.pi-tanteo, .po-tanteo, .ra-tanteo) { visibility: hidden; }
 @container encima (max-height: 290px) { .pt-previa { gap: 9px; padding: 12px 16px; } .pt-previa .pt-puestos, .pt-previa p[data-larga] { display: none; } .pt-previa p { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .pt-puestos b { animation: none !important; } }
 html[data-pausa] .pt-puestos li[data-espera] b { animation: none; }
