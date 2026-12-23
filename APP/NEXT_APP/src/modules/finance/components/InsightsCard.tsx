@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertTriangle, CheckCircle2, Eye } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Eye, Info } from "lucide-react";
 import { LISTA, MARCA, SECCION, VACIO } from "./estilos";
 
 export interface Insight {
@@ -8,7 +8,7 @@ export interface Insight {
     icon: string;
     title: string;
     description: string;
-    impact: "high" | "medium" | "low";
+    impact: "high" | "medium" | "low" | "info";
 }
 
 interface InsightsCardProps {
@@ -20,6 +20,7 @@ const IMPACTO = {
     high: { icono: AlertTriangle, color: "text-red-400", marca: "bg-red-500/10 text-red-400", texto: "Alta prioridad" },
     medium: { icono: Eye, color: "text-amber-400", marca: "bg-amber-500/10 text-amber-400", texto: "Revisar" },
     low: { icono: CheckCircle2, color: "text-emerald-400", marca: "bg-emerald-500/10 text-emerald-400", texto: "Positivo" },
+    info: { icono: Info, color: "text-[var(--mut)]", marca: "bg-[var(--fondo-2)] text-[var(--mut)]", texto: "Dato" },
 };
 
 export function InsightsCard({ insights }: InsightsCardProps) {

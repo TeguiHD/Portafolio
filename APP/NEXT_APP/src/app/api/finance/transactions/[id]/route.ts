@@ -3,10 +3,10 @@ import { auth } from "@/lib/auth";
 import { hasPermission } from "@/lib/permission-check";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-import type { Prisma, Role, TransactionType } from '@/generated/prisma/client';
-import { convertCurrency, type SupportedCurrency } from "@/services/exchange-rate";
+import type { Prisma, Role } from '@/generated/prisma/client';
 import { logFinanceEvent, AuditActions } from "@/lib/audit";
 import { accesoFinanzas, categoriaUsable, cuentaPropia, monedaActiva } from "../../_lib/acceso";
+import { enMonedaDeCuenta, moverSaldos } from "../../_lib/saldos";
 
 export const dynamic = "force-dynamic";
 
@@ -30,26 +30,7 @@ const updateTransactionSchema = z.object({
     message: "Al menos un campo debe ser actualizado",
 });
 
-/** Lo que un movimiento le hace a los saldos (el mismo criterio que POST y DELETE). */
-interface Efecto {
-    type: TransactionType;
-    amount: number;
-    accountId: string;
-    toAccountId: string | null;
-}
-
-/** Aplica (signo 1) o revierte (signo -1) el efecto de un movimiento en los saldos. */
-async function moverSaldos(tx: Prisma.TransactionClient, efecto: Efecto, signo: 1 | -1) {
-    const monto = efecto.amount * signo;
-    if (efecto.type === "INCOME") {
-        await tx.financeAccount.update({ where: { id: efecto.accountId }, data: { currentBalance: { increment: monto } } });
-    } else if (efecto.type === "EXPENSE") {
-        await tx.financeAccount.update({ where: { id: efecto.accountId }, data: { currentBalance: { decrement: monto } } });
-    } else if (efecto.type === "TRANSFER" && efecto.toAccountId) {
-        await tx.financeAccount.update({ where: { id: efecto.accountId }, data: { currentBalance: { decrement: monto } } });
-        await tx.financeAccount.update({ where: { id: efecto.toAccountId }, data: { currentBalance: { increment: monto } } });
-    }
-}
+class YaCambio extends Error {}
 
 interface RouteParams {
     params: Promise<{ id: string }>;
@@ -130,9 +111,8 @@ export async function PUT(request: Request, { params }: RouteParams) {
                 toAccountId: true,
                 categoryId: true,
                 currencyId: true,
-                originalAmount: true,
-                exchangeRate: true,
-                account: { select: { currency: { select: { code: true } } } },
+                updatedAt: true,
+                account: { select: { currencyId: true, currency: { select: { code: true } } } },
             },
         });
 
@@ -151,11 +131,11 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
         // Cuenta de origen: se valida solo si cambia (puede seguir apuntando a una cuenta ya eliminada).
         const accountId = data.accountId ?? existing.accountId;
-        let monedaCuenta = existing.account.currency.code;
+        let enCual = existing.account;
         if (accountId !== existing.accountId) {
             const cuenta = await cuentaPropia(userId, accountId);
             if (!cuenta) return NextResponse.json({ error: "Cuenta no encontrada" }, { status: 404 });
-            monedaCuenta = cuenta.currency.code;
+            enCual = cuenta;
         }
 
         // Cuenta de destino: solo en transferencias; se conserva la que tenía si no llega otra.
@@ -180,35 +160,16 @@ export async function PUT(request: Request, { params }: RouteParams) {
             return NextResponse.json({ error: "La moneda no es válida" }, { status: 400 });
         }
 
-        const amount = data.amount ?? existing.amount;
-
-        // Tipo de cambio: como al crear, se recalcula si cambia el monto, la moneda o la cuenta.
-        let originalAmount = existing.originalAmount;
-        let exchangeRate = existing.exchangeRate;
-        if (amount !== existing.amount || currencyId !== existing.currencyId || accountId !== existing.accountId) {
-            originalAmount = null;
-            exchangeRate = null;
-            const moneda = await prisma.currency.findUnique({ where: { id: currencyId }, select: { code: true } });
-            if (moneda && moneda.code !== monedaCuenta) {
-                originalAmount = amount;
-                try {
-                    const convertido = await convertCurrency(amount, moneda.code as SupportedCurrency, monedaCuenta as SupportedCurrency);
-                    exchangeRate = convertido / amount;
-                } catch (error) {
-                    // Sin tasa disponible se guarda igual el movimiento; el saldo usa el monto, como al crear.
-                    console.error("Error converting currency on update:", error);
-                }
-            }
-        }
+        // Como al crear: si cambia el monto, la moneda o la cuenta, se guarda de nuevo en la moneda de la cuenta.
+        const monto = data.amount ?? existing.amount, mismo = monto === existing.amount && currencyId === existing.currencyId && accountId === existing.accountId;
+        const enCuenta = mismo ? { amount: existing.amount, currencyId } : await enMonedaDeCuenta(monto, currencyId, enCual);
+        if ("error" in enCuenta) return NextResponse.json({ error: enCuenta.error }, { status: 400 });
 
         const cambios: Prisma.TransactionUncheckedUpdateInput = {
             type,
-            amount,
             accountId,
             toAccountId,
-            currencyId,
-            originalAmount,
-            exchangeRate,
+            ...enCuenta,
             wasManuallyEdited: true,
         };
         if (data.description !== undefined) cambios.description = data.description;
@@ -219,7 +180,10 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
         // Revertir el efecto viejo en sus cuentas y aplicar el nuevo en las nuevas, todo o nada.
         const result = await prisma.$transaction(async (tx) => {
-            await moverSaldos(tx, existing, -1);
+            // Primero se toma el movimiento tal como se leyó: si otra pestaña ya lo cambió, no se le devuelve al saldo un monto que ya no es.
+            const tomado = await tx.transaction.updateMany({ where: { id, isDeleted: false, updatedAt: existing.updatedAt }, data: { wasManuallyEdited: true } });
+            if (!tomado.count) throw new YaCambio();
+            await moverSaldos(tx, [existing], -1);
             const updated = await tx.transaction.update({
                 where: { id },
                 data: cambios,
@@ -229,7 +193,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
                     currency: true,
                 },
             });
-            await moverSaldos(tx, { type, amount, accountId, toAccountId }, 1);
+            await moverSaldos(tx, [updated], 1);
             return updated;
         });
 
@@ -240,6 +204,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
 
         return NextResponse.json({ data: result });
     } catch (error) {
+        if (error instanceof YaCambio) return NextResponse.json({ error: "Este movimiento cambió en otra parte. Ábrelo de nuevo." }, { status: 409 });
         console.error("Error updating transaction:", error);
         if (error instanceof z.ZodError) {
             return NextResponse.json({ error: "Datos inválidos" }, { status: 400 });
@@ -272,42 +237,19 @@ export async function DELETE(request: Request, { params }: RouteParams) {
             return NextResponse.json({ error: "Transacción no encontrada" }, { status: 404 });
         }
 
-        // Reverse balance impact and soft delete
+        // Se borra primero y solo si nadie lo tocó entre medio: con un doble toque, el saldo se devolvía dos veces.
         await prisma.$transaction(async (tx) => {
-            // Reverse balance
-            if (transaction.type === "INCOME") {
-                await tx.financeAccount.update({
-                    where: { id: transaction.accountId },
-                    data: { currentBalance: { decrement: transaction.amount } },
-                });
-            } else if (transaction.type === "EXPENSE") {
-                await tx.financeAccount.update({
-                    where: { id: transaction.accountId },
-                    data: { currentBalance: { increment: transaction.amount } },
-                });
-            } else if (transaction.type === "TRANSFER" && transaction.toAccountId) {
-                await tx.financeAccount.update({
-                    where: { id: transaction.accountId },
-                    data: { currentBalance: { increment: transaction.amount } },
-                });
-                await tx.financeAccount.update({
-                    where: { id: transaction.toAccountId },
-                    data: { currentBalance: { decrement: transaction.amount } },
-                });
-            }
-
-            // Soft delete
-            await tx.transaction.update({
-                where: { id },
-                data: {
-                    isDeleted: true,
-                    deletedAt: new Date(),
-                },
+            const borrado = await tx.transaction.updateMany({
+                where: { id, isDeleted: false, updatedAt: transaction.updatedAt },
+                data: { isDeleted: true, deletedAt: new Date() },
             });
+            if (!borrado.count) throw new YaCambio();
+            await moverSaldos(tx, [transaction], -1);
         });
 
         return NextResponse.json({ success: true });
     } catch (error) {
+        if (error instanceof YaCambio) return NextResponse.json({ error: "Este movimiento ya se borró o cambió. Actualiza la lista." }, { status: 409 });
         console.error("Error deleting transaction:", error);
         return NextResponse.json({ error: "Error al eliminar transacción" }, { status: 500 });
     }

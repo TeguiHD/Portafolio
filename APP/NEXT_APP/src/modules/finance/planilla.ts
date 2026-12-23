@@ -30,7 +30,7 @@ export function leerFechaPlanilla(texto: string): string | null {
 const COLUMNA: Record<string, string> = {
     fecha: "date", date: "date", tipo: "type", type: "type", monto: "amount", amount: "amount", valor: "amount",
     descripcion: "description", description: "description", concepto: "description", detalle: "description", glosa: "description",
-    categoria: "category", category: "category", cuenta: "account", account: "account", moneda: "currency", currency: "currency",
+    categoria: "category", category: "category", cuenta: "account", account: "account", "cuenta destino": "toAccount", "cuenta de destino": "toAccount", destino: "toAccount", toaccount: "toAccount", moneda: "currency", currency: "currency",
     comercio: "merchant", merchant: "merchant", notas: "notes", notes: "notes", etiquetas: "tags", tags: "tags",
 };
 
@@ -47,7 +47,9 @@ export function transaccionesDeCsv(texto: string): Record<string, unknown>[] {
     return filas.filter((f) => f.length === claves.length).flatMap((f) => {
         const tx: Record<string, unknown> = Object.fromEntries(claves.map((k, i) => [k, f[i]!.trim() || null]));
         if (!tx.date || !tx.amount) return [];
-        tx.type = TIPO[plano(String(tx.type ?? ""))] ?? ((leerMontoPlanilla(String(tx.amount)) ?? 0) < 0 ? "EXPENSE" : "INCOME");
+        const tipo = TIPO[plano(String(tx.type ?? ""))];
+        // Entre cuentas propias solo si dice a cuál: en la cartola del banco, «transferencia» es plata que le pasaron o que pasó.
+        tx.type = tipo && (tipo !== "TRANSFER" || tx.toAccount) ? tipo : (leerMontoPlanilla(String(tx.amount)) ?? 0) < 0 ? "EXPENSE" : "INCOME";
         tx.currency ??= "CLP";
         return [tx];
     });

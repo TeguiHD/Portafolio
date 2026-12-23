@@ -10,18 +10,18 @@ export const SUPPORTED_CURRENCIES = [
 
 export type SupportedCurrency = typeof SUPPORTED_CURRENCIES[number];
 
-// Currency display configuration
-const CURRENCY_CONFIG: Record<SupportedCurrency, { symbol: string; decimals: number; locale: string }> = {
-    CLP: { symbol: '$', decimals: 0, locale: 'es-CL' },
-    USD: { symbol: '$', decimals: 2, locale: 'en-US' },
-    EUR: { symbol: '€', decimals: 2, locale: 'de-DE' },
-    BRL: { symbol: 'R$', decimals: 2, locale: 'pt-BR' },
-    ARS: { symbol: '$', decimals: 0, locale: 'es-AR' },
-    MXN: { symbol: '$', decimals: 2, locale: 'es-MX' },
-    PEN: { symbol: 'S/', decimals: 2, locale: 'es-PE' },
-    COP: { symbol: '$', decimals: 0, locale: 'es-CO' },
-    GBP: { symbol: '£', decimals: 2, locale: 'en-GB' },
-    JPY: { symbol: '¥', decimals: 0, locale: 'ja-JP' },
+// Todo se escribe a la chilena («US$1.234,50», «EUR 1.234,50»): con el formato de cada país, cien dólares salían «$100.00», como cien pesos.
+const CURRENCY_CONFIG: Record<SupportedCurrency, { symbol: string; decimals: number }> = {
+    CLP: { symbol: '$', decimals: 0 },
+    USD: { symbol: '$', decimals: 2 },
+    EUR: { symbol: '€', decimals: 2 },
+    BRL: { symbol: 'R$', decimals: 2 },
+    ARS: { symbol: '$', decimals: 0 },
+    MXN: { symbol: '$', decimals: 2 },
+    PEN: { symbol: 'S/', decimals: 2 },
+    COP: { symbol: '$', decimals: 0 },
+    GBP: { symbol: '£', decimals: 2 },
+    JPY: { symbol: '¥', decimals: 0 },
 };
 
 /**
@@ -44,7 +44,7 @@ export function formatCurrency(
         return `${config.symbol}${thousands.toFixed(0)}K`;
     }
 
-    return new Intl.NumberFormat(config.locale, {
+    return new Intl.NumberFormat('es-CL', {
         style: 'currency',
         currency,
         minimumFractionDigits: config.decimals,

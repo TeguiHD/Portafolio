@@ -932,6 +932,7 @@ model Transaction {
   toAccountId             String?
   currencyId              String
   originalAmount          Float?
+  originalCurrency        String?
   exchangeRate            Float?
   transactionDate         DateTime          @default(now())
   receiptId               String?

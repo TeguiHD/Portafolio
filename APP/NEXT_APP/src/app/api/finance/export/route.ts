@@ -61,6 +61,7 @@ export async function GET(request: NextRequest) {
                       include: {
                           category: { select: { name: true } },
                           account: { select: { name: true } },
+                          toAccount: { select: { name: true } },
                           currency: { select: { code: true } },
                       },
                       orderBy: { transactionDate: "desc" },
@@ -115,6 +116,7 @@ export async function GET(request: NextRequest) {
                 description: t.description,
                 category: t.category?.name,
                 account: t.account?.name,
+                toAccount: t.toAccount?.name,
                 currency: t.currency?.code,
                 merchant: t.merchant,
                 notes: t.notes,
@@ -178,12 +180,13 @@ function transactionsToCSV(
         description: string | null;
         category: string | undefined;
         account: string | undefined;
+        toAccount: string | undefined;
         currency: string | undefined;
         merchant: string | null;
         notes: string | null;
     }[]
 ): string {
-    const headers = ["Fecha", "Tipo", "Monto", "Descripción", "Categoría", "Cuenta", "Moneda", "Comercio", "Notas"];
+    const headers = ["Fecha", "Tipo", "Monto", "Descripción", "Categoría", "Cuenta", "Cuenta destino", "Moneda", "Comercio", "Notas"];
     const rows = transactions.map((t) => [
         t.date,
         t.type === "INCOME" ? "Ingreso" : t.type === "EXPENSE" ? "Gasto" : "Transferencia",
@@ -191,6 +194,7 @@ function transactionsToCSV(
         t.description || "",
         t.category || "",
         t.account || "",
+        t.toAccount || "",
         t.currency || "CLP",
         t.merchant || "",
         t.notes || "",

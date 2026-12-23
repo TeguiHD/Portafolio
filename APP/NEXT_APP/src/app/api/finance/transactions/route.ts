@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { hasPermission } from "@/lib/permission-check";
 import { prisma } from "@/lib/prisma";
-import { convertCurrency, type SupportedCurrency } from "@/services/exchange-rate";
 import { z } from "zod";
 import { Prisma, type Role } from '@/generated/prisma/client';
 import { logFinanceEvent, AuditActions } from "@/lib/audit";
 import { logger } from "@/lib/logger";
 import { categoriaUsable } from "../_lib/acceso";
+import { enMonedaDeCuenta, moverSaldos } from "../_lib/saldos";
 
 export const dynamic = "force-dynamic";
 
@@ -174,24 +174,8 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: "La categoría no es válida" }, { status: 400 });
         }
 
-        // Get exchange rate if currencies differ
-        let exchangeRate: number | null = null;
-        let originalAmount: number | null = null;
-
-        const transactionCurrency = await prisma.currency.findUnique({
-            where: { id: data.currencyId },
-        });
-
-        if (transactionCurrency && transactionCurrency.code !== account.currency.code) {
-            originalAmount = data.amount;
-            // Convert to account currency
-            const convertedAmount = await convertCurrency(
-                data.amount,
-                transactionCurrency.code as SupportedCurrency,
-                account.currency.code as SupportedCurrency
-            );
-            exchangeRate = convertedAmount / data.amount;
-        }
+        const enCuenta = await enMonedaDeCuenta(data.amount, data.currencyId, account);
+        if ("error" in enCuenta) return NextResponse.json({ error: enCuenta.error }, { status: 400 });
 
         // Auto-categorize if no category provided
         let categoryId = data.categoryId;
@@ -218,19 +202,16 @@ export async function POST(request: Request) {
                 data: {
                     userId: session.user.id,
                     type: data.type,
-                    amount: data.amount,
+                    ...enCuenta,
                     description: data.description,
                     merchant: data.merchant,
                     notes: data.notes,
                     categoryId,
                     accountId: data.accountId,
                     toAccountId: data.type === "TRANSFER" ? data.toAccountId : null,
-                    currencyId: data.currencyId,
                     transactionDate: data.transactionDate,
                     receiptId: data.receiptId,
                     source: data.source,
-                    originalAmount,
-                    exchangeRate,
                     autoCategorizationScore,
                     // Document identification
                     documentType: data.documentType,
@@ -254,27 +235,7 @@ export async function POST(request: Request) {
                 },
             });
 
-            // Update account balance atomically within the same transaction
-            if (data.type === "INCOME") {
-                await tx.financeAccount.update({
-                    where: { id: data.accountId },
-                    data: { currentBalance: { increment: data.amount } },
-                });
-            } else if (data.type === "EXPENSE") {
-                await tx.financeAccount.update({
-                    where: { id: data.accountId },
-                    data: { currentBalance: { decrement: data.amount } },
-                });
-            } else if (data.type === "TRANSFER" && data.toAccountId) {
-                await tx.financeAccount.update({
-                    where: { id: data.accountId },
-                    data: { currentBalance: { decrement: data.amount } },
-                });
-                await tx.financeAccount.update({
-                    where: { id: data.toAccountId },
-                    data: { currentBalance: { increment: data.amount } },
-                });
-            }
+            await moverSaldos(tx, [newTransaction], 1);
 
             return newTransaction;
         });

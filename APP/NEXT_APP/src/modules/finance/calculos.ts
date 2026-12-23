@@ -39,6 +39,23 @@ export function totales(movimientos: readonly { type: string; amount: number }[]
     let ingresos = 0, gastos = 0; for (const t of movimientos) { if (t.type === "INCOME") ingresos += t.amount; else if (t.type === "EXPENSE") gastos += t.amount; }
     return { ingresos, gastos };
 }
+
+export interface Movimiento { type: string; amount: number; accountId: string; toAccountId: string | null }
+/** Lo que unos movimientos les suman o restan a las cuentas (con signo -1, al deshacerlos), sin las que quedan igual. */
+export function netos(movimientos: readonly Movimiento[], signo: 1 | -1 = 1): Map<string, number> {
+    const saldo = new Map<string, number>(), sumar = (cuenta: string, monto: number) => saldo.set(cuenta, (saldo.get(cuenta) ?? 0) + monto * signo);
+    for (const m of movimientos) {
+        if (m.type === "INCOME") sumar(m.accountId, m.amount);
+        else if (m.type === "EXPENSE") sumar(m.accountId, -m.amount);
+        else if (m.toAccountId) { sumar(m.accountId, -m.amount); sumar(m.toAccountId, m.amount); }
+    }
+    return new Map([...saldo].filter(([, n]) => n !== 0));
+}
+
+const SIN_DECIMALES = new Set(["CLP", "JPY", "COP"]);
+/** Un monto en otra moneda, con los decimales que esa moneda usa. */
+export const convertir = (monto: number, tasa: number, a: string): number => { const f = SIN_DECIMALES.has(a) ? 1 : 100; return Math.round(monto * tasa * f) / f; };
+
 /** Cuánto cambió, en porcentaje con un decimal. Sin nada antes no hay con qué comparar: 0. */
 export const cambio = (ahora: number, antes: number): number => (antes > 0 ? Math.round(((ahora - antes) / antes) * 1000) / 10 : 0);
 export const parte = (monto: number, total: number): number => (total > 0 ? (monto / total) * 100 : 0);
