@@ -55,7 +55,7 @@ export function crearMotorBarrio(lienzo: Lienzo, { modesto = false, conservar = 
         for (const [tipo, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) { const s = gl.createShader(tipo)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); gl.deleteShader(s); }
         atributos.forEach((a, i) => gl.bindAttribLocation(p, i, a));
         gl.linkProgram(p);
-        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? "el sombreador no compiló");
+        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`${gl.getProgramInfoLog(p) ?? "el sombreador no compiló"} ${(gl.getAttachedShaders(p) ?? []).map((s) => gl.getShaderInfoLog(s)).join(" ")}`);
         const u = new Map<string, WebGLUniformLocation | null>();
         return { p, u: (k: string) => { if (!u.has(k)) u.set(k, gl.getUniformLocation(p, k)); return u.get(k)!; } };
     };
@@ -145,11 +145,19 @@ export function crearMotorBarrio(lienzo: Lienzo, { modesto = false, conservar = 
         gl!.bindFramebuffer(gl!.FRAMEBUFFER, null); gl!.bindVertexArray(null);
         return leido[0] === 255 ? -1 : leido[0];
     }
-    return { preparar, pintar, tocar, perdido: () => gl.isContextLost() };
+    return { gl, compilar, preparar, pintar, tocar, perdido: () => gl.isContextLost() };
 }
 
-const VERT = `#version 300 es
+/*
+ * Con MUNDO, el mismo sombreado sirve a la historia de la portada (src/modules/viaje): cámara en perspectiva, varios lugares en
+ * la misma escena, niebla y un frente que los va armando de abajo hacia arriba.
+ */
+export const enMundo = (fuente: string) => fuente.replace("#version 300 es\n", "#version 300 es\n#define MUNDO\n");
+export const VERT = `#version 300 es
 in vec3 punto; in vec4 normal, dia, luna, dato;
+#ifdef MUNDO
+uniform mat4 ver; uniform vec3 lugar;
+#endif
 uniform mat3 cam; uniform vec4 marco; uniform vec4 poses[${MAX_PIEZAS * 3}]; uniform vec2 extra[${MAX_PIEZAS}];
 out vec3 p, n, q; out vec4 cDia, cLuna; out vec4 m; flat out int cual; flat out vec2 x;
 void main(){
@@ -158,19 +166,34 @@ void main(){
   p=vec3(dot(poses[i*3],a),dot(poses[i*3+1],a),dot(poses[i*3+2],a));
   vec3 s=normal.xyz; n=normalize(vec3(dot(poses[i*3].xyz,s),dot(poses[i*3+1].xyz,s),dot(poses[i*3+2].xyz,s)));
   cDia=dia; cLuna=luna; m=vec4(dato.x,dato.yz/255.,0.);
+#ifdef MUNDO
+  gl_Position=ver*vec4(p+lugar,1.);
+#else
   vec3 v=cam*p;
   gl_Position=vec4((v.xy-marco.xy)*marco.zw,-v.z*.038,1.);
+#endif
 }`;
-const FRAG_ID = `#version 300 es
+export const FRAG_ID = `#version 300 es
 precision mediump float; flat in int cual; out vec4 sale;
 void main(){ sale=vec4(float(cual)/255.,0.,0.,1.); }`;
-const FRAG = `#version 300 es
+export const FRAG = `#version 300 es
 precision highp float;
+#ifdef MUNDO
+uniform vec2 niebla; uniform float arma; uniform vec3 filo;
+#endif
 uniform sampler2D huella; uniform vec3 ojo,sol; uniform float noche,segundos; uniform vec4 lugares[8],tintes[8]; uniform int lamparas;
 in vec3 p,n,q; in vec4 cDia,cLuna,m; flat in int cual; flat in vec2 x; out vec4 sale;
 float linea(float t,float a,float b){return 1.-smoothstep(a,b,abs(t));}
 float grano(vec2 s){return fract(52.982*fract(dot(s,vec2(.06711,.00584))))-.5;}
 void main(){
+#ifdef MUNDO
+  // Se arma por granos, de abajo hacia arriba; el borde que avanza brilla.
+  vec3 haciaOjo=ojo-p; float lejos=length(haciaOjo), nace=1.;
+  if(arma<1.){ vec3 celda=floor(q*7.); float u=.09*max(0.,p.y+.3)+.34*fract(52.982*fract(dot(celda,vec3(.06711,.00584,.0419)))); nace=arma*1.36-u; if(nace<0.)discard; }
+  vec3 mirada=haciaOjo/lejos;
+#else
+  vec3 mirada=ojo;
+#endif
   vec3 base=mix(cDia.rgb,cLuna.rgb,noche); float em=mix(cDia.a,cLuna.a,noche);
   int tipo=int(m.x+.5); float ao=m.y,directa=m.z,g=grano(gl_FragCoord.xy);
   if(tipo==0){ float veta=sin(q.y*47.+sin(3.*(q.x+q.z)))+sin(q.z*73.+q.x*31.+3.*sin(q.y)); base+=.005*veta; }
@@ -185,7 +208,7 @@ void main(){
   }
   vec3 local=vec3(0.);
   for(int i=0;i<8;i++){ if(i>=lamparas)break; vec3 d=(p-lugares[i].xyz)*lugares[i].w; local+=tintes[i].rgb*tintes[i].a*exp(-dot(d,d)*1.4); }
-  float rim=pow(1.-clamp(dot(ojo,n),0.,1.),2.8);
+  float rim=pow(1.-clamp(dot(mirada,n),0.,1.),2.8);
   vec3 borde=vec3(.64,.85,1.)*rim*ao, pintura=vec3(0.);
   if(noche>0.){
     float luna=max(0.,dot(n,normalize(vec3(.52,1.,-.6))));
@@ -209,24 +232,47 @@ void main(){
   pintura=mix(pintura,base,clamp(em+x.x*.9,0.,1.));
   // La pieza señalada se aclara y toma un filo turquesa.
   pintura+=x.y*(pintura*.2+vec3(.04,.12,.105)*(.35+rim*2.));
+#ifdef MUNDO
+  pintura+=filo*(1.-smoothstep(0.,.075,nace));
+  float queda=1.-smoothstep(niebla.x,niebla.y,lejos);
+  sale=vec4((pintura+g*.012)*queda,queda);
+#else
   sale=vec4(pintura+g*.012,1.);
+#endif
 }`;
-const VERT_CALCO = `#version 300 es
+export const VERT_CALCO = `#version 300 es
 in vec3 punto,uvt; in vec4 tinta; in vec2 resto;
+#ifdef MUNDO
+uniform mat4 ver; uniform vec3 lugar,der,arr,ojo; uniform vec2 niebla; out float queda;
+#endif
 uniform mat3 cam; uniform vec4 marco; uniform int modo;
 out vec3 u; out vec4 c; out float solo;
 void main(){
-  u=uvt; c=tinta; solo=resto.x; vec3 v=cam*punto;
+  u=uvt; c=tinta; solo=resto.x;
+#ifdef MUNDO
+  vec3 w=punto; if(uvt.z==2.) w+=(der*uvt.x+arr*uvt.y)*resto.y+normalize(ojo-punto)*.2;
+  queda=1.-smoothstep(niebla.x,niebla.y,distance(w,ojo)); gl_Position=ver*vec4(w+lugar,1.);
+#else
+  vec3 v=cam*punto;
   if(uvt.z==2.){ v.xy+=uvt.xy*resto.y; v.z+=.12; }
   gl_Position=vec4((v.xy-marco.xy)*marco.zw,-v.z*.038,1.);
+#endif
 }`;
-const FRAG_CALCO = `#version 300 es
-precision highp float; uniform int modo; uniform float noche; uniform vec2 lienzo; in vec3 u; in vec4 c; in float solo; out vec4 sale;
+export const FRAG_CALCO = `#version 300 es
+precision highp float;
+#ifdef MUNDO
+in float queda; uniform float prende;
+#endif
+uniform int modo; uniform float noche; uniform vec2 lienzo; in vec3 u; in vec4 c; in float solo; out vec4 sale;
 void main(){
   float r=length(u.xy), f=1.-smoothstep(0.,1.,r); int t=int(u.z+.5);
   if(t==1)f=(1.-smoothstep(.67,1.,abs(u.x)))*(1.-smoothstep(.28,1.,abs(u.y)));
   if(t==2)f=exp(-r*r*6.)+.5*exp(-r*r*53.)-.0025;
   if(t==4){ vec2 d=min(gl_FragCoord.xy,lienzo-gl_FragCoord.xy); f*=smoothstep(1.,max(2.,.075*min(lienzo.x,lienzo.y)),min(d.x,d.y)); }
   float a=c.a*max(0.,f)*mix(1.,noche,solo);
+#ifdef MUNDO
+  if(t==4)discard; // la sombra bajo el tablero: aquí hay calle
+  a*=queda*prende;
+#endif
   sale=vec4(c.rgb*a,modo==1?a:0.);
 }`;

@@ -15,7 +15,7 @@ export type AlBarrio =
     /** El arrastre, en píxeles, y cuándo termina. */
     | { t: "gira"; id: number; dx: number; dy: number }
     | { t: "suelta"; id: number }
-    /** Dónde va en la pantalla: −1 al entrar por abajo, 0 al centro, 1 al salir por arriba. La maqueta gira un poco con eso. */
+    /** Cuánto va de su sección: −1 al entrar por abajo, 0 a la mitad, 1 al salir por arriba. La maqueta gira y se inclina con eso. */
     | { t: "avance"; id: number; v: number }
     | { t: "cursor"; id: number; punto: [number, number] | null }
     | { t: "toque"; id: number; x: number; y: number; dedo: boolean }
@@ -23,11 +23,19 @@ export type AlBarrio =
     /** Resalta una pieza desde un enlace de la página. */
     | { t: "senala"; id: number; pieza: string | null }
     /** Arma el archivo 3D de la maqueta, con los colores de la hora que se ve. */
-    | { t: "exporta"; id: number };
+    | { t: "exporta"; id: number }
+    /** La historia de la portada: su lienzo, en qué punto va y qué ramo se eligió (ver viaje/guion.ts). */
+    | ({ t: "historia"; id: number; lienzo: OffscreenCanvas; s: number; ramo: number } & Medida)
+    | { t: "paso"; id: number; s: number }
+    | { t: "ramo"; id: number; v: number };
 
 export type DelBarrio =
     | { t: "lista"; id: number; piezas: { id: string; toca: string }[]; triangulos: number }
     | { t: "sobre"; id: number; pieza: string | null; x: number; y: number }
     | { t: "accion"; id: number; pieza: string; activa: boolean }
     | { t: "glb"; id: number; datos: ArrayBuffer }
+    /** Dónde van los nombres del mapa (x, y de cada uno, en píxeles), o null si no es momento de mostrarlos. */
+    | { t: "nombres"; id: number; puntos: number[] | null }
+    /** Tocaron un lugar del mapa, o el cursor pasa por él. */
+    | { t: "lugar"; id: number; seccion: string | null; toque: boolean }
     | { t: "falla"; motivo: string };

@@ -22,6 +22,13 @@ canvas:is(.esquina, .t3-lienzo)[data-enfoque]:not([data-enfoque="-1"]) { --esq-b
 .esquina-pista b { color: var(--txt); font-weight: 700; }
 .esquina-pista a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--acento); text-underline-offset: 4px; pointer-events: auto; }
 .esquina-pista[data-vista] a { pointer-events: none; }
+/* En el otro rincón, lo que la deshace en partículas. */
+.esquina-soplo { position: absolute; left: 0; bottom: 0; min-height: 44px; padding: 4px 10px; border: 0; border-radius: 10px; background: none; color: var(--mut); font: inherit; font-size: 14px; line-height: 1.25; text-align: left;
+  text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .5s .3s, color .2s; }
+#ancla-marca:has(> canvas.esquina[data-estado="lista"]) .esquina-soplo:not([hidden]) { opacity: 1; visibility: visible; }
+.esquina-soplo:hover { color: var(--txt); text-decoration-color: var(--acento); }
+.esquina-soplo:focus-visible { outline: 3px solid var(--txt); outline-offset: 2px; }
+.esquina-soplo[hidden], #ancla-marca:has(> .esquina-salida:not([hidden])) .esquina-soplo { display: none; }
 /* Con la cámara dentro de un local, la salida: abajo al centro, donde ya no hay pista ni base que tapar. */
 .esquina-salida { position: absolute; left: 50%; bottom: 6px; translate: -50% 0; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--fondo); color: var(--txt);
   font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer; box-shadow: 0 0 0 1px var(--linea-2), 0 6px 20px rgb(0 0 0 / .18); transition: box-shadow .2s; }

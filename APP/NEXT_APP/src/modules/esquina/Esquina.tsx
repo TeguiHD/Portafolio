@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
-import { nubeDeFigura } from "@/modules/materia/figuras";
+import { FIGURAS, nubeDeFigura, type Dibujo } from "@/modules/materia/figuras";
 import { cambiarTema } from "@/modules/esqueleto/tema";
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
 import { COSAS, cosa, crearTrabajador, medida, modesto, puede, vestido } from "./equipo";
@@ -36,7 +36,8 @@ const PISTA = '<svg viewBox="0 0 44 26" width="44" height="26"><path d="M3 9c5 1
  * Se gira arrastrándola (en táctil, deslizando hacia el lado: hacia arriba y abajo sigue moviendo la página). Cada cosa responde
  * a su manera al tocarla (el toldo se recoge, el taller se abre) y una fachada libre acerca la cámara a ese local; con teclado se
  * entra desde las pestañas y se sale con Escape o con el botón. El farol trae la noche a la esquina y al sitio entero: oscuro es
- * noche y claro es día. Quien toca las once ve a la esquina deshacerse en la «n.» de la marca. Con «menos movimiento» todo pasa a
+ * noche y claro es día. Un botón la deshace en partículas que forman lo que hace el local elegido (y después los otros, y la marca);
+ * quien toca las once ve lo mismo sin pedirlo. Con «menos movimiento» todo pasa a
  * su posición final, sin animar. El lienzo es un adorno (aria-hidden): la versión con un botón por cosa está en /3d.
  */
 export function Esquina({ ancla, sel, golpe, onElegir }: Props) {
@@ -48,8 +49,8 @@ export function Esquina({ ancla, sel, golpe, onElegir }: Props) {
         const a = ancla.current;
         // En una ventana del modo escritorio queda la lámina.
         if (!a || !puede() || document.documentElement.hasAttribute("data-ventana")) return;
-        let trabajador: ReturnType<typeof crearTrabajador> | null = null, lienzo: HTMLCanvasElement | null = null, pista: HTMLElement | null = null, salida: HTMLButtonElement | null = null;
-        let cursor = 0, saludo = 0, cuenta = 0, saludada = false, visible = false, terminado = false, dentro = false, enfoque = -1;
+        let trabajador: ReturnType<typeof crearTrabajador> | null = null, lienzo: HTMLCanvasElement | null = null, pista: HTMLElement | null = null, salida: HTMLButtonElement | null = null, soplo: HTMLButtonElement | null = null;
+        let cursor = 0, saludo = 0, cuenta = 0, soplos = 0, desde = 0, saludada = false, visible = false, terminado = false, dentro = false, enfoque = -1;
         const aspecto = (): Aspecto => { const v = vestido(); return { noche: v.tema === "oscuro", ...v }; };
         let aspectoActual = aspecto();
         const tocadas = new Set<string>();
@@ -63,6 +64,7 @@ export function Esquina({ ancla, sel, golpe, onElegir }: Props) {
         const avisarAnima = () => {
             if (!lienzo) return;
             lienzo.dataset.anima = anima() ? "1" : "0";
+            if (soplo) soplo.hidden = !anima();
             decir({ t: "anima", si: animaAhora() });
         };
         const publicarAspecto = (x: Aspecto) => {
@@ -74,6 +76,14 @@ export function Esquina({ ancla, sel, golpe, onElegir }: Props) {
 
         /** Ya la descubrió: sobran el saludo y la invitación. */
         const descubierta = () => { clearTimeout(saludo); saludada = true; if (!tocadas.size) pista?.setAttribute("data-vista", ""); };
+        /** Se deshace en partículas que forman esa figura, y a los pocos segundos vuelve a armarse sola. */
+        const deshacer = (dibujo: Dibujo) => {
+            if (!lienzo || !animaAhora()) return;
+            const adentro = enfoque >= 0; if (adentro) decir({ t: "enfoca", k: -1 });
+            const m = medida(lienzo), lado = Math.round(Math.min(m.ancho, m.alto) * 0.84), { x, y, marca: acento, n } = nubeDeFigura(dibujo, lado, Math.max(2, Math.round(lado / 220)));
+            clearTimeout(cuenta); cuenta = window.setTimeout(() => decir({ t: "estalla", destino: { x, y, marca: acento, n } }), adentro ? 1000 : 0);
+        };
+        const soplar = () => { descubierta(); if (!soplos) desde = props.current.sel; const k = soplos++ % 4; deshacer(k === 3 ? marca : FIGURAS[(desde + k) % 3]!); };
         /** Cuántas cosas lleva tocadas, un rato en el rincón. Con las once, la esquina se deshace en la marca y vuelve a armarse. */
         const contar = (id: string) => {
             const antes = tocadas.size; tocadas.add(cosa(id));
@@ -83,12 +93,7 @@ export function Esquina({ ancla, sel, golpe, onElegir }: Props) {
             pista.innerHTML = todas ? '<b>Las 11.</b><br><a href="/3d" tabindex="-1">Mira cómo se hizo</a>' : `<b>${tocadas.size}</b> de ${COSAS.length}<span> cosas</span>`;
             pista.removeAttribute("data-vista"); clearTimeout(cuenta);
             if (!todas) { cuenta = window.setTimeout(() => pista?.setAttribute("data-vista", ""), CUENTA_MS); return; }
-            cuenta = window.setTimeout(() => {
-                if (!lienzo || !animaAhora()) return;
-                decir({ t: "enfoca", k: -1 });
-                const m = medida(lienzo), lado = Math.round(Math.min(m.ancho, m.alto) * 0.84), { x, y, marca: acento, n } = nubeDeFigura(marca, lado, Math.max(2, Math.round(lado / 220)));
-                cuenta = window.setTimeout(() => decir({ t: "estalla", destino: { x, y, marca: acento, n } }), 1000);
-            }, CUENTA_MS);
+            cuenta = window.setTimeout(() => deshacer(marca), CUENTA_MS);
         };
         const volver = () => { if (enfoque >= 0) decir({ t: "enfoca", k: -1 }); };
         /** La cámara entró a un local (k) o volvió a la esquina completa (−1). */
@@ -105,7 +110,7 @@ export function Esquina({ ancla, sel, golpe, onElegir }: Props) {
         const caer = () => {
             if (terminado) return;
             terminado = true; clearTimeout(saludo); clearTimeout(cuenta);
-            trabajador?.cerrar(); trabajador = null; lienzo?.remove(); lienzo = null; pista?.remove(); salida?.remove(); vivo.current = null; delete a.dataset.viva;
+            trabajador?.cerrar(); trabajador = null; lienzo?.remove(); lienzo = null; pista?.remove(); salida?.remove(); soplo?.remove(); vivo.current = null; delete a.dataset.viva;
             for (const f of limpiezas) f();
         };
 
@@ -121,7 +126,10 @@ export function Esquina({ ancla, sel, golpe, onElegir }: Props) {
             salida = document.createElement("button");
             salida.type = "button"; salida.className = "esquina-salida"; salida.textContent = "Ver toda la esquina"; salida.hidden = true;
             salida.addEventListener("click", volver);
-            a.append(lienzo, pista, salida);
+            soplo = document.createElement("button");
+            soplo.type = "button"; soplo.className = "esquina-soplo"; soplo.hidden = !anima(); soplo.innerHTML = "Deshacer<br>en partículas";
+            soplo.addEventListener("click", soplar);
+            a.append(lienzo, pista, soplo, salida);
             escucharLienzo(lienzo);
             const alMensaje = (m: DelTrabajador) => {
                 if (m.t === "falla") { caer(); return; }
@@ -227,7 +235,7 @@ export function Esquina({ ancla, sel, golpe, onElegir }: Props) {
         return () => {
             terminado = true; clearTimeout(saludo); clearTimeout(cuenta);
             for (const f of limpiezas) f();
-            trabajador?.cerrar(); lienzo?.remove(); pista?.remove(); salida?.remove(); vivo.current = null; delete a.dataset.viva;
+            trabajador?.cerrar(); lienzo?.remove(); pista?.remove(); salida?.remove(); soplo?.remove(); vivo.current = null; delete a.dataset.viva;
             delete (window as unknown as { __esquina?: unknown }).__esquina;
         };
     }, [ancla]);

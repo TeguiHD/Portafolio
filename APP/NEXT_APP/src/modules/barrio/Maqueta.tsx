@@ -80,7 +80,9 @@ export function Maqueta({ nombre, className = "", senalada = null, acciona = nul
             if (porSenalar.current) vivo.current.senala(porSenalar.current);
 
             // Bajar por la página la gira un poco: se ve que es un volumen y no una foto.
-            const avance = () => { pendiente = 0; if (!visible) return; const b = c.getBoundingClientRect(); decir({ t: "avance", id, v: 1 - (2 * (b.top + b.height / 2)) / innerHeight }); };
+            // Cuenta lo recorrido de su sección, no de ella: mientras acompaña el texto está quieta en la pantalla.
+            const tramo = c.closest("section") ?? c;
+            const avance = () => { pendiente = 0; if (!visible) return; const b = tramo.getBoundingClientRect(); decir({ t: "avance", id, v: 1 - (2 * b.bottom) / (innerHeight + b.height) }); };
             const alBajar = () => { pendiente ||= requestAnimationFrame(avance); };
             addEventListener("scroll", alBajar, { passive: true }); avance();
             limpiezas.push(() => { removeEventListener("scroll", alBajar); cancelAnimationFrame(pendiente); });
