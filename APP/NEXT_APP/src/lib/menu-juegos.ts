@@ -6,8 +6,8 @@ export const MENU_JUEGOS = [
     { slug: "taca-taca", nombre: "Taca-taca" },
     { slug: "pool", nombre: "Pool" },
     { slug: "rayuela", nombre: "Rayuela" },
+    { slug: "dudo", nombre: "Dudo" },
     { slug: "pichanga", nombre: "Pichanga" },
     { slug: "volantines", nombre: "Volantines" },
-    { slug: "ajedrez", nombre: "Ajedrez" },
 ] as const;
-export const TOTAL_JUEGOS = 17;
+export const TOTAL_JUEGOS = 18;

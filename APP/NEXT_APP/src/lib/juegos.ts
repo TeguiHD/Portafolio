@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "taca-taca" | "pool" | "rayuela" | "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "taca-taca" | "pool" | "rayuela" | "dudo" | "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 export interface Juego {
     slug: SlugJuego;
@@ -106,6 +106,27 @@ export const JUEGOS: Juego[] = [
         },
         creditos: [],
         tam: [1240, 760],
+    },
+    {
+        slug: "dudo",
+        nombre: "Dudo",
+        resumen: "Cinco dados bajo el cacho y a cantar cuántos hay entre todos. En 3D, contra uno a cinco bots, por enlace hasta seis o solo como cacho para tu mesa.",
+        descripcion: "El dudo de las sobremesas chilenas, también llamado cacho o perudo, en una mesa 3D. Todos revuelven, cada quien mira "
+            + "solo sus dados y por turnos se canta cuántos hay de una pinta entre todos los cachos. Puedes subir el canto, dudar o calzar: "
+            + "si dudas y era verdad, pierdes un dado; si calzas justo, recuperas uno. Los ases son comodines y al quedar con un dado se juega "
+            + "una ronda de obligar. Se juega contra uno a cinco bots en tres niveles o por enlace con hasta seis personas, sin cuenta: los "
+            + "dados se sellan antes de cada ronda, así que nadie puede verlos ni cambiarlos. Y si ya están en la mesa pero sin cachos, cada "
+            + "teléfono sirve de cacho.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "Contra bots, por enlace hasta seis o como cacho",
+        genero: "Dados",
+        controles: {
+            pc: ["Elegir la pinta: clic en el dado, o flechas izquierda y derecha", "Cambiar la cantidad: los botones − y +, o flechas arriba y abajo", "Cantar: el botón amarillo, o Enter", "Dudar o calzar: los botones, o D y C", "Apurar a los bots y seguir: clic en la mesa, o Espacio"],
+            tactil: ["Elegir la pinta: toca el dado", "Cambiar la cantidad: − y +", "Cantar, dudar o calzar: los botones de abajo", "Apurar a los bots y seguir: toca la mesa"],
+        },
+        creditos: [],
+        tam: [1240, 780],
     },
     {
         slug: "la-feria",

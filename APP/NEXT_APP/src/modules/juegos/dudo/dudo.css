@@ -1,0 +1,116 @@
+/* Dudo (prefijo du-). La mesa llena la pantalla; los controles van abajo, encima, y la cámara se acomoda en lo que queda. */
+.pt .pt-cuerpo:has(.du-escenario) { --lado: clamp(var(--piso, 280px), min(100cqi - var(--relleno), (var(--lado-max) + 90px) * 1.5), 1080px); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.du-escenario) { --lado: clamp(var(--piso, 280px), min(100cqi - 372px - var(--relleno), (var(--lado-max) + 120px) * 1.5), 1080px); } }
+.pt-cuerpo:has(.du-escenario) .pt-panel { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+
+.du-escenario { container: dudo / inline-size; position: relative; aspect-ratio: 1.5; border-radius: 18px; overflow: hidden; isolation: isolate; background: #1c110a; color: #f8f1e4; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-y; }
+:root[data-tema="claro"] .du-escenario { background: #8a6646; }
+@container partida (max-width: 620px) { .du-escenario { aspect-ratio: .62; } }
+.du-escenario:focus { outline: none; }
+.du-escenario:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.du-escenario > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.du-escenario:is([data-momento="antes"], [data-momento="fin"]) > canvas { filter: brightness(.72); }
+.du-escenario[data-llena] { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; aspect-ratio: auto; overscroll-behavior: contain; }
+
+/* Quién está en cada puesto: su nombre y los dados que le quedan, sobre su cacho; lo que cantó, encima del cuero. */
+.du-gente { position: absolute; inset: 0; pointer-events: none; }
+.du-gente > div > * { position: absolute; margin: 0; translate: -50% -50%; }
+.du-gente p { --m: 51px; left: clamp(var(--m), var(--en-x), calc(100% - var(--m))); display: grid; justify-items: center; gap: 4px; padding: 3px 10px 6px; border-radius: 10px; background: rgb(18 10 5 / .66); border-bottom: 3px solid transparent; transition: border-color .2s; }
+.du-gente [data-turno] p { border-bottom-color: var(--c); }
+.du-gente [data-fuera] { opacity: .45; }
+.du-gente b { font-size: 14px; font-weight: 650; line-height: 1.2; white-space: nowrap; }
+.du-gente i { display: flex; gap: 3px; }
+.du-gente s { width: 7px; height: 7px; border-radius: 2px; background: rgb(255 255 255 / .2); }
+.du-gente s[data-queda] { background: #f4ead2; }
+.du-dicho { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 11px; border-radius: 13px; background: rgb(18 10 5 / .72); font-size: 19px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; opacity: .72; animation: du-dice .32s cubic-bezier(.3, 1.5, .5, 1); }
+.du-dicho[data-ultimo] { background: #fff6e0; color: #2a1608; opacity: 1; font-size: 24px; box-shadow: 0 6px 20px rgb(0 0 0 / .35); }
+.du-dicho .du-cara { width: 1.15em; }
+@keyframes du-dice { from { scale: .5; opacity: 0; } }
+
+.du-cara { display: block; width: 32px; aspect-ratio: 1; }
+.du-cara rect { fill: #f4ead2; stroke: rgb(42 22 8 / .35); stroke-width: 1; }
+.du-cara circle { fill: #1c1a2c; }
+.du-cara[data-as] circle { fill: #b32018; }
+
+.du-aviso { position: absolute; left: 50%; top: calc((100% - var(--du-mandos, 190px)) * .42); translate: -50% -50%; width: max-content; max-width: 92%; margin: 0; text-align: center; text-wrap: balance; font-size: clamp(40px, 7.5cqi, 92px); font-weight: 850; letter-spacing: -.03em; line-height: 1; color: #fff; text-shadow: 0 2px 0 rgb(28 12 4 / .55), 0 8px 34px rgb(0 0 0 / .7); pointer-events: none; animation: du-sale 2.1s both; }
+.du-aviso small { display: block; margin: 8px auto 0; max-width: 24ch; font-size: clamp(17px, 2.3cqi, 26px); font-weight: 650; letter-spacing: -.01em; line-height: 1.2; }
+/* Al contar, el número se queda: es la cuenta. Va arriba para no tapar los dados que se doran. */
+.du-aviso[data-cuenta] { animation: none; }
+.du-escenario:is([data-fase="cuenta"], [data-fase="mira"]) .du-aviso { top: calc((100% - var(--du-mandos, 190px)) * .77); font-size: clamp(28px, min(5cqi, 8.5svh), 72px); }
+.du-escenario:is([data-fase="cuenta"], [data-fase="mira"]) .du-aviso small { margin-top: 4px; font-size: clamp(15px, min(2cqi, 3.6svh), 24px); }
+.du-escenario[data-fase="mira"] .du-aviso { animation: du-queda .3s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes du-sale { 0% { opacity: 0; scale: .7; } 12% { opacity: 1; scale: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes du-queda { from { opacity: 0; scale: .8; } }
+
+/* Los controles: la pinta, la cantidad y lo que se dice. */
+.du-mandos { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; align-items: stretch; padding: 9px 12px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(rgb(18 10 5 / .62), rgb(18 10 5 / .86)); transition: opacity .25s; }
+.du-escenario:not([data-momento="jugando"]) .du-mandos { opacity: 0; }
+.du-estado { grid-column: 1 / -1; margin: 0; font-size: 16px; font-weight: 650; line-height: 1.25; text-align: center; text-wrap: balance; min-height: 1.25em; }
+.du-pintas { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.du-pintas label { position: relative; display: block; }
+.du-pintas input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.du-pintas span { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 58px; padding: 6px 2px; border-radius: 12px; transition: background-color .16s, translate .16s; }
+.du-pintas i { display: flex; gap: 3px; height: 5px; }
+.du-pintas s { width: 5px; height: 5px; border-radius: 50%; background: #ffcf6b; }
+.du-pintas input:hover:not(:disabled) + span { background: rgb(255 255 255 / .12); }
+.du-pintas input:checked + span { background: #fff6e0; box-shadow: 0 0 0 2px #ffb938; }
+.du-pintas input:checked + span s { background: #b86a00; }
+.du-pintas input:disabled + span .du-cara { opacity: .32; }
+.du-pintas:disabled input:checked + span { background: none; box-shadow: none; }
+.du-pintas:disabled input:checked + span s { background: #ffcf6b; }
+.du-pintas input:focus-visible + span { outline: 3px solid #ffcf6b; outline-offset: 2px; }
+.du-pasos { grid-column: span 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-radius: 13px; background: rgb(255 255 255 / .1); }
+.du-pasos button { min-width: 44px; height: 100%; min-height: 48px; border: 0; background: none; color: inherit; font-family: inherit; font-size: 25px; font-weight: 700; line-height: 1; cursor: pointer; border-radius: 13px; }
+.du-pasos button:hover:not(:disabled) { background: rgb(255 255 255 / .12); }
+.du-pasos button:disabled { opacity: .3; cursor: default; }
+.du-pasos output { min-width: 1.6ch; text-align: center; font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.du-boton { min-height: 48px; padding: 6px 12px; border: 0; border-radius: 13px; background: rgb(255 255 255 / .16); color: #fff; font-family: inherit; font-size: 17px; font-weight: 700; line-height: 1.15; cursor: pointer; transition: background-color .16s, opacity .16s, scale .1s; }
+.du-boton:hover:not(:disabled) { background: rgb(255 255 255 / .26); }
+.du-boton:active:not(:disabled) { scale: .97; }
+.du-boton.lleno { background: #ffc65c; color: #2b1a02; }
+.du-boton.lleno:hover:not(:disabled) { background: #ffd98f; }
+.du-boton:disabled { opacity: .36; cursor: default; }
+.du-boton:focus-visible, .du-pasos button:focus-visible, .du-salir:focus-visible { outline: 3px solid #ffcf6b; outline-offset: 2px; }
+.du-canta { grid-column: span 7; }
+.du-canta span { display: inline-block; font-weight: 600; }
+.du-duda { grid-column: span 7; background: #c8402b; }
+.du-duda:hover:not(:disabled) { background: #dd5540; }
+.du-calza { grid-column: span 5; }
+.du-suerte { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 20px; margin: 0; min-height: 1.35em; color: #e6d8bd; font-size: 14px; line-height: 1.35; }
+.du-suerte b { font-variant-numeric: tabular-nums; }
+.du-solo { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.du-solo .du-boton { flex: 1 1 130px; max-width: 220px; }
+.du-solo .du-pasos { min-width: 150px; }
+
+.du-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 20px; }
+.du-centro .boton { min-width: 180px; justify-content: center; font-size: 17px; }
+.du-centro .linea { color: #f8f1e4; border-color: rgb(255 255 255 / .5); background: rgb(18 10 5 / .5); }
+.du-centro .pt-puestos { gap: 12px; }
+.du-centro .pt-puestos b { width: 46px; height: 46px; }
+.du-centro .pt-puestos li:not(:nth-child(-n + 2))[data-vacio] { display: none; }
+.du-final { margin: 0; font-size: clamp(17px, 2.4cqi, 22px); line-height: 1.35; text-align: center; text-wrap: balance; text-shadow: 0 2px 14px rgb(0 0 0 / .6); }
+.du-final strong { display: block; font-size: clamp(38px, 8cqi, 76px); font-weight: 850; letter-spacing: -.025em; line-height: 1; margin-bottom: 8px; }
+.du-salir { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / .22); border-radius: 50%; background: rgb(18 10 5 / .7); color: #f8f1e4; cursor: pointer; }
+.du-salir svg { width: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.du-reglas { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; color: var(--mut); font-size: 14.5px; line-height: 1.45; }
+.pt-marcador.du-cuenta { grid-template-columns: 1fr 1fr; }
+
+/* Con ancho de sobra, todo en una fila: del teléfono acostado al televisor. */
+@container dudo (min-width: 760px) {
+  .du-mandos { grid-template-columns: minmax(270px, 2.4fr) minmax(118px, .8fr) minmax(156px, 1.5fr) minmax(76px, .7fr) minmax(76px, .7fr); gap: 6px 10px; padding-inline: max(12px, (100% - 1120px) / 2); }
+  .du-mandos > * { grid-column: auto; } .du-estado, .du-suerte, .du-solo { grid-column: 1 / -1; } .du-estado { font-size: 18px; }
+  .du-mandos[data-modo="cacho"] { grid-template-columns: minmax(0, 1fr); }
+}
+@container dudo (min-width: 1600px) {
+  .du-mandos { padding: 16px max(16px, (100% - 1500px) / 2) 26px; gap: 10px 20px; } .du-estado { font-size: 27px; } .du-suerte { font-size: 20px; }
+  .du-pintas span { min-height: 92px; } .du-pintas .du-cara { width: 54px; } .du-pintas s { width: 8px; height: 8px; } .du-pintas i { height: 8px; } .du-boton { font-size: 25px; border-radius: 18px; } .du-pasos output { font-size: 42px; } .du-pasos button { font-size: 36px; min-width: 64px; }
+  .du-gente b { font-size: 21px; } .du-gente s { width: 11px; height: 11px; } .du-gente i { gap: 5px; } .du-dicho { font-size: 28px; } .du-dicho[data-ultimo] { font-size: 38px; }
+}
+/* Pantallas bajas (teléfono acostado) y relojes: lo mismo, más junto. */
+@media (max-height: 480px) { .du-escenario[data-llena] .du-mandos { gap: 4px 10px; padding-block: 5px 7px; } .du-escenario[data-llena] .du-estado { font-size: 15px; } .du-escenario[data-llena] .du-pintas span { min-height: 48px; padding-block: 3px; gap: 3px; } .du-escenario[data-llena] .du-pintas .du-cara { width: 28px; } }
+@container dudo (max-width: 300px) {
+  .du-mandos { gap: 3px 5px; padding: 3px 6px 6px; } .du-estado { font-size: 12.5px; } .du-suerte { display: none; } .du-pintas { gap: 1px; } .du-pintas span { min-height: 34px; padding: 2px 0; gap: 2px; border-radius: 8px; } .du-pintas .du-cara { width: 23px; } .du-pintas s { width: 3px; height: 3px; } .du-pintas i { height: 3px; }
+  .du-pasos button, .du-boton { min-height: 34px; } .du-pasos button { min-width: 30px; font-size: 20px; } .du-pasos output { font-size: 19px; } .du-boton { font-size: 13.5px; padding: 2px 4px; } .du-gente b { font-size: 11px; } .du-gente p { --m: 36px; padding: 1px 6px 3px; gap: 2px; } .du-gente s { width: 4px; height: 4px; } .du-dicho, .du-dicho[data-ultimo] { font-size: 15px; padding: 2px 5px 2px 7px; }
+  .du-escenario[data-llena] .du-salir { width: 36px; height: 36px; min-width: 0; min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .du-aviso, .du-dicho, .du-escenario[data-fase="mira"] .du-aviso { animation: none; } .du-boton, .du-pintas span, .du-gente p { transition: none; } }

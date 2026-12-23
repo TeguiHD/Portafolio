@@ -15,9 +15,11 @@ interface Sentados {
     yo: number; estan: number[]; max: number;
     /** Los puestos libres los juega el bot. */
     conBots?: boolean;
+    /** Cada persona juega por su cuenta, sin equipos. */
+    todosContraTodos?: boolean;
 }
 /** Los puestos de la sala: tú, quien llegó y quien falta. El color es el del equipo. */
-export function Puestos({ yo, estan, max, conBots }: Sentados) {
+export function Puestos({ yo, estan, max, conBots, todosContraTodos }: Sentados) {
     // Mientras falte gente, late solo el primer puesto libre: es el que se está esperando.
     const espera = Array.from({ length: max }, (_, i) => i).find((i) => !estan.includes(i));
     return (
@@ -27,7 +29,7 @@ export function Puestos({ yo, estan, max, conBots }: Sentados) {
                 return (
                     <li key={`${i}${esta}`} data-vacio={!esta || undefined} data-espera={i === espera || undefined} data-llego={(esta && !soy) || undefined}>
                         <b><Glifo de={esta || !conBots ? "persona" : "bot-medio"} /></b>
-                        {soy ? "Tú" : esta ? (max === 2 ? "Tu rival" : i % 2 === yo % 2 ? "Tu equipo" : "Rival") : conBots ? "Libre" : "Falta"}
+                        {soy ? "Tú" : esta ? (max === 2 ? "Tu rival" : todosContraTodos ? `Persona ${i + 1}` : i % 2 === yo % 2 ? "Tu equipo" : "Rival") : conBots || todosContraTodos ? "Libre" : "Falta"}
                     </li>
                 );
             })}
@@ -37,7 +39,7 @@ export function Puestos({ yo, estan, max, conBots }: Sentados) {
 
 interface PropsPrevia extends Sentados { estado: EstadoSala | null; /** El código que venía en el enlace, si lo invitaron. */ invitado: string | null; alEntrar(codigo: string, crear: boolean): void; alCompartir(): void; copiado: boolean; alEmpezar(): void; otra?: boolean }
 /** Lo que se ve sobre la cancha antes de empezar un partido por enlace: qué falta y el botón que toca. */
-export function Previa({ estado, invitado, yo, estan, max, conBots, alEntrar, alCompartir, copiado, alEmpezar, otra }: PropsPrevia) {
+export function Previa({ estado, invitado, yo, estan, max, conBots, todosContraTodos, alEntrar, alCompartir, copiado, alEmpezar, otra }: PropsPrevia) {
     const listos = estan.length > 1, visita = yo > 0;
     if (estado !== "lista") return (
         <div className="pt-previa">
@@ -48,7 +50,7 @@ export function Previa({ estado, invitado, yo, estan, max, conBots, alEntrar, al
     );
     return (
         <div className="pt-previa">
-            <Puestos yo={yo} estan={estan} max={max} conBots={conBots} />
+            <Puestos yo={yo} estan={estan} max={max} conBots={conBots} todosContraTodos={todosContraTodos} />
             <p role="status">{!listos ? "Esperando a que alguien abra tu enlace" : visita ? (otra ? "Quien creó la sala puede dar la revancha" : "Estás adentro. Empieza quien creó la sala") : max === 2 ? "Llegó tu rival" : `Son ${estan.length}. Pueden empezar o esperar a más`}</p>
             {!listos ? <button type="button" className="boton lleno" onClick={alCompartir}><Glifo de="compartir" lado={20} />{copiado ? "Enlace copiado" : "Mandar el enlace"}</button>
                 : visita ? null : <button type="button" className="boton lleno" onClick={alEmpezar}><Glifo de="empezar" lado={18} />{otra ? "La revancha" : "Empezar"}</button>}

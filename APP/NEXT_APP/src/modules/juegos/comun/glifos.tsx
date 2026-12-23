@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 const bot = (cara: ReactNode, antena = "M12 6V3.600") => <><path d={antena} /><circle cx="12" cy="3" r="1" className="gl-lleno" /><rect x="4.500" y="6.500" width="15" height="12.500" rx="4" /><path d="M2.500 11.500v3M21.500 11.500v3" />{cara}</>;
 const punto = (x: number, y: number, r = 1.15) => <circle key={`${x}${y}`} cx={x} cy={y} r={r} className="gl-lleno" />;
 const barras = (n: number) => <>{[0, 1, 2].map((i) => <rect key={i} x={4 + i * 6} y={15 - i * 4.5} width="4" height={5 + i * 4.500} rx="1.400" className={i < n ? "gl-lleno" : "gl-tenue"} />)}</>;
+const dado = (p: [number, number][]) => <><rect x="4" y="4" width="16" height="16" rx="4" />{p.map(([x, y]) => punto(12 + x * 3.7, 12 + y * 3.7, 1.35))}</>;
 const peana = <path d="M6.500 20.500h11M8 17.500h8" />;
 
 const GLIFOS = {
@@ -34,6 +35,8 @@ const GLIFOS = {
     compartir: <path d="M12 15V4M7.500 8 12 3.500 16.500 8M5 13v5a2.500 2.500 0 0 0 2.500 2.500h9A2.500 2.500 0 0 0 19 18v-5" />,
     empezar: <path d="M7.500 4.800v14.400a1 1 0 0 0 1.500.9l11-7.200a1 1 0 0 0 0-1.700L9 3.900a1 1 0 0 0-1.500.9Z" className="gl-lleno" />,
     deshacer: <path d="M8.500 5 4 9.500 8.500 14M4.500 9.500h9.700a5.300 5.300 0 0 1 0 10.600H9" />,
+    cacho: <><path d="M6.2 18.5 8 5.8a2 2 0 0 1 2-1.8h4a2 2 0 0 1 2 1.8l1.8 12.7" /><path d="M4.5 18.5h15M7.3 11.5h9.4" /><rect x="10" y="14.2" width="4" height="4.3" rx="1" className="gl-lleno" /></>,
+    "dado-1": dado([[0, 0]]), "dado-2": dado([[-1, -1], [1, 1]]), "dado-3": dado([[-1, -1], [0, 0], [1, 1]]), "dado-4": dado([[-1, -1], [1, -1], [-1, 1], [1, 1]]), "dado-5": dado([[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]),
 } satisfies Record<string, ReactNode>;
 export type NombreGlifo = keyof typeof GLIFOS;
 
@@ -44,7 +47,7 @@ export function Glifo({ de, lado = 24 }: { de: NombreGlifo; lado?: number }) {
 /** El dibujo de cada opción, por su valor. Un nivel es una cara del bot si se juega contra él y, si no, una altura. */
 const DE_VALOR: Record<string, NombreGlifo> = {
     bot: "bot-medio", persona: "persona", solo: "persona", duo: "dos", enlace: "enlace", dia: "dia", libre: "infinito", clasico: "gato", infinito: "infinito",
-    si: "si", no: "no", abrir: "abrir", bandera: "bandera", faciles: "ciudad", todas: "mapa", aficionado: "caballo", club: "alfil", maestro: "dama",
+    si: "si", no: "no", cacho: "cacho", "1": "dado-1", "2": "dado-2", "3": "dado-3", "4": "dado-4", "5": "dado-5", abrir: "abrir", bandera: "bandera", faciles: "ciudad", todas: "mapa", aficionado: "caballo", club: "alfil", maestro: "dama",
 };
 const ESCALA: Record<string, 1 | 2 | 3> = { facil: 1, medio: 2, dificil: 3, imbatible: 3, principiante: 1, intermedio: 2, experto: 3 };
 export function glifoDe(valor: string, grupo: string, valores: string[]): NombreGlifo | null {
