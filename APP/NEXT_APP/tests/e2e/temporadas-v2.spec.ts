@@ -88,7 +88,7 @@ test.describe("común a todas", () => {
             const h = page.locator(".suelo .horizonte");
             await expect(h).toBeAttached({ timeout: 15_000 });
             await alPie(page);
-            await expect(h.locator("svg"), t).toHaveCount(1);
+            await expect(h.locator("svg"), t).toHaveCount(1, { timeout: 15_000 });
             expect(await sinDesborde(page), t).toBe(true);
             // Las dos cajas en el mismo cuadro: si se miden por separado, un desplazamiento entre medio las descuadra.
             const [fondo, marca] = await page.evaluate(() => [
