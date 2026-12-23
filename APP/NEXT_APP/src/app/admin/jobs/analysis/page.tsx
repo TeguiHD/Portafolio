@@ -52,7 +52,7 @@ export default async function AnalisisPage({ searchParams }: { searchParams: Pro
 
     return (
         <div className="space-y-12">
-            <header className="space-y-6">
+            <header className="flex flex-col gap-6">
                 <Elegir vacantes={opciones.some((o) => o.id === vacante.id) ? opciones : [{ id: vacante.id, nombre: `${vacante.title}, ${vacante.company}` }, ...opciones]} cvs={cvs} vacante={vacante.id} cv={cv.id} />
                 <div className="border-t border-[var(--linea)] pt-6">
                     <div className="mb-2 flex flex-wrap items-center gap-3">

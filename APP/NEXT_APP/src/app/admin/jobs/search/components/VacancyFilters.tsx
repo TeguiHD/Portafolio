@@ -63,7 +63,7 @@ function Filtros({
     }
 
     return (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
             <fieldset className="m-0 border-0 p-0">
                 <legend className="mb-2 text-sm font-medium text-[var(--txt)]">Portal de origen</legend>
                 {availableSources.length === 0 ? (

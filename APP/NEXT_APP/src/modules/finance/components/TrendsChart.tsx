@@ -43,7 +43,7 @@ export function TrendsChart({ data, summary }: TrendsChartProps) {
     const pasoAncho = n > 12 ? 2 : 1;
 
     return (
-        <div className="space-y-6">
+        <div className="flex flex-col gap-6">
             <figure className={`m-0 ${SERIES}`}>
                 <figcaption className="mb-5">
                     <ul className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 p-0 text-sm text-[var(--mut)]">

@@ -173,7 +173,7 @@ export function DesignConfigPanel({ config, onChange }: DesignConfigPanelProps) 
             </div>
 
             {activeSection === "theme" && (
-                <div className="space-y-8">
+                <div className="flex flex-col gap-8">
                     <div>
                         <h3 className={`${TITULO} mb-3`}>Tema de partida</h3>
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -274,7 +274,7 @@ export function DesignConfigPanel({ config, onChange }: DesignConfigPanelProps) 
             )}
 
             {activeSection === "typography" && (
-                <div className="space-y-6">
+                <div className="flex flex-col gap-6">
                     <div className="max-w-sm">
                         <label htmlFor={`${base}-interlineado`} className={ETIQUETA}>Espaciado de línea</label>
                         <CustomSelect
@@ -336,7 +336,7 @@ export function DesignConfigPanel({ config, onChange }: DesignConfigPanelProps) 
             )}
 
             {activeSection === "layout" && (
-                <div className="space-y-8">
+                <div className="flex flex-col gap-8">
                     <div>
                         <h3 className={`${TITULO} mb-1`}>Formato del CV</h3>
                         <p className="mb-3 text-sm text-[var(--mut)]">
