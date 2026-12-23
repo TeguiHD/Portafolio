@@ -73,6 +73,23 @@ test.describe("cuatro en línea", () => {
         await expect(fichas(page, "persona")).toHaveCount(2);
     });
 
+    test("sin Worker el bot igual juega, y no siempre en la misma columna", async ({ page }) => {
+        await page.addInitScript(() => { (window as unknown as { Worker: unknown }).Worker = class { constructor() { throw new Error("sin Worker"); } }; });
+        await page.goto("/juegos/cuatro-en-linea");
+        const usadas = new Set<string>();
+        for (let i = 0; i < 6; i++) {
+            await esperarTurno(page);
+            await columna(page, i % 2 ? 1 : 7).click();
+            await expect(fichas(page, "bot")).toHaveCount(1);
+            await esperarTurno(page);
+            const c = await page.locator('.ct-columna:has([data-ficha="bot"])').getAttribute("aria-label");
+            usadas.add(c!.split(",")[0]);
+            await page.getByRole("button", { name: /partida nueva|nueva partida|empezar de nuevo/i }).first().click();
+            await expect(fichas(page, "bot")).toHaveCount(0);
+        }
+        expect(usadas.size).toBeGreaterThanOrEqual(2);
+    });
+
     test("una columna llena se anuncia como llena y no se puede elegir", async ({ page }) => {
         await page.addInitScript(() => localStorage.setItem("juegos:cuatro-en-linea:partida", JSON.stringify({
             v: 1, partida: { nivel: "facil", empieza: 0, jugadas: [3, 3, 3, 3, 3, 3] }, ajustes: { nivel: "facil", empieza: "persona" },
