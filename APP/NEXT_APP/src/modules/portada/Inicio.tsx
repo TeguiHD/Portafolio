@@ -36,7 +36,7 @@ export function Inicio() {
                     </div>
                 </div>
                 <div className="in-escena">
-                    <EsquinaViva sel={sel} golpe={golpe} onElegir={setSel} sizes="(max-width: 900px) 100vw, 780px" urgente />
+                    <EsquinaViva sel={sel} golpe={golpe} onElegir={setSel} sizes="(max-width: 900px) 82vw, 780px" urgente />
                     <div className="elige" role="tablist" aria-label="Lo que construyo" onKeyDown={conFlechas}>
                         {/* Pulsar una pestaña acerca la cámara a su local (y otra vez, vuelve). Las flechas y el cursor solo eligen. */}
                         {LOCALES.map((l, k) => (

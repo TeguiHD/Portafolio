@@ -138,3 +138,16 @@ for (const tema of ["light", "dark"] as const) test(`la imagen de arriba se pide
         }
     } finally { await contexto.close(); }
 });
+
+test("un teléfono económico baja la imagen de arriba más liviana", async ({ browser }) => {
+    const contexto = await browser.newContext({ viewport: { width: 360, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    try {
+        for (const [ruta, nombre] of [["/", "esquina"], ["/juegos", "plaza"], ["/sobre-mi", "puerta"], ["/indice-web-chilena", "mirador"], ["/como-se-hizo", "ferreteria"]] as const) {
+            const page = await contexto.newPage(), pedidas: string[] = [];
+            page.on("request", (r) => { if (r.url().includes(`/barrio/${nombre}-`) && r.url().includes(".avif")) pedidas.push(new URL(r.url()).pathname); });
+            await page.goto(ruta, { waitUntil: "load" });
+            expect(pedidas.join(), ruta).toMatch(new RegExp(`^/barrio/${nombre}-(dia|noche)-600\\.avif$`));
+            await page.close();
+        }
+    } finally { await contexto.close(); }
+});
