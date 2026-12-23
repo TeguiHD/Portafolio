@@ -13,7 +13,9 @@ const ATAJOS = {
     ia: '<path d="M10.5 3.5 12.3 9.2 18 11 12.3 12.8 10.5 18.5 8.7 12.8 3 11 8.7 9.2Z"/><circle cx="18.6" cy="5" r="1.4" fill="#5eead4" stroke="none"/>',
 };
 
-const png = (svg, lado) => sharp(Buffer.from(svg), { density: Math.ceil((72 * lado) / 64) }).resize(lado, lado).png({ compressionLevel: 9 }).toBuffer();
+/** Chrome baja el de 192 al abrir cualquier página: con 256 colores se ve igual y pesa menos de la mitad. */
+const OPCIONES = { 192: { palette: true, colours: 256, dither: .8, compressionLevel: 9, effort: 10 } };
+const png = (svg, lado) => sharp(Buffer.from(svg), { density: Math.ceil((72 * lado) / 64) }).resize(lado, lado).png(OPCIONES[lado] ?? { compressionLevel: 9 }).toBuffer();
 
 export async function iconos() {
     const salida = [];

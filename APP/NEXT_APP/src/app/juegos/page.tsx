@@ -91,16 +91,14 @@ export default function Juegos() {
                         ))}
                     </fieldset>
                     <ul className="jg-lista">
-                        {JUEGOS.map((j, i) => {
+                        {JUEGOS.map((j) => {
                             const [ancho, alto] = CAPTURA[j.slug] ?? [1280, 800];
                             return (
                                 <li key={j.slug} data-con={j.con.join(" ")}>
                                     <Link className="jg-tarjeta" href={`/juegos/${j.slug}#jugar`}>
                                         <img src={`/juegos/${j.slug}-640.avif`} srcSet={`/juegos/${j.slug}-640.avif 640w, /juegos/${j.slug}-960.avif 960w, /juegos/${j.slug}.avif 1280w`}
-                                            sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async"
-                                            fetchPriority={i === 0 ? "high" : undefined}
-                                            // Las dos primeras están a la vista al llegar; el resto no compite con ellas por la red.
-                                            loading={i < 2 ? undefined : "lazy"} />
+                                            // Todas al acercarse: lo primero que se ve es la plaza, y ninguna compite con ella por la red.
+                                            sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async" loading="lazy" />
                                         <span className="jg-tarjeta-texto">
                                             <span className="jg-tarjeta-nombre">{j.nombre}</span>
                                             <span>{j.resumen}</span>
