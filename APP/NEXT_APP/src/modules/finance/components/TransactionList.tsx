@@ -214,7 +214,7 @@ export function TransactionList({ onEdit, onDelete }: TransactionListProps) {
     const idFiltros = `${idBase}-filtros`;
 
     return (
-        <div className="space-y-4">
+        <div className="flex flex-col gap-4">
             {/* Búsqueda y filtros */}
             <div className="flex flex-col gap-3 sm:flex-row">
                 <div className="relative min-w-0 flex-1">

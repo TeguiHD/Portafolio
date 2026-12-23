@@ -6,7 +6,7 @@ import { HAY_ADMIN, sesionDelPanel } from "./panel-entrada";
  * `minmax(0, 1fr)` crece con su contenido: los montos quedaban fuera de la pantalla del celular sin poder desplazarse.
  */
 test.beforeEach(() => test.skip(!HAY_ADMIN, "necesita el admin de prueba"));
-const RUTAS = ["/admin", "/admin/finance", "/admin/finance/accounts", "/admin/finance/transactions", "/admin/finance/reports", "/admin/finance/reminders", "/admin/finance/recurring", "/admin/gestion-comercial", "/admin/cotizaciones", "/admin/clientes", "/admin/jobs", "/admin/jobs/pipeline", "/admin/jobs/empresas", "/admin/jobs/sueldos", "/admin/contact", "/admin/users", "/admin/security", "/admin/profile"];
+const RUTAS = ["/admin", "/admin/finance", "/admin/finance/accounts", "/admin/finance/transactions", "/admin/finance/reports", "/admin/finance/reminders", "/admin/finance/recurring", "/admin/finance/budgets", "/admin/finance/goals", "/admin/finance/ai", "/admin/gestion-comercial", "/admin/cotizaciones", "/admin/clientes", "/admin/jobs", "/admin/jobs/analysis", "/admin/jobs/search", "/admin/cv-editor", "/admin/jobs/pipeline", "/admin/jobs/empresas", "/admin/jobs/sueldos", "/admin/contact", "/admin/users", "/admin/security", "/admin/profile"];
 
 for (const [nombre, ancho, alto] of [["celular", 360, 780], ["escritorio", 1440, 900]] as const) test(`${nombre}: ningún bloque pegado al de arriba ni texto fuera de la pantalla`, async ({ browser }) => {
     test.setTimeout(150_000);
