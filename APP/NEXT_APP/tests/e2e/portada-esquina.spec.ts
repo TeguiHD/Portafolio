@@ -353,24 +353,3 @@ test.describe("la esquina se toca", () => {
         await ctx.close();
     });
 });
-
-test.describe("la esquina en el pie", () => {
-    test("está sobre el horizonte con la hora y la temporada, sin pesar al cargar", async ({ page }) => {
-        await page.clock.install({ time: new Date("2026-12-19T23:30:00-03:00") });
-        await page.goto("/blog?temporada=navidad");
-        const img = page.locator("footer.suelo img.esquina-pie");
-        await expect(img).toHaveAttribute("loading", "lazy");
-        await expect(img).toHaveAttribute("width", /\d+/);
-        await expect(img).toHaveAttribute("height", /\d+/);
-        await expect(img).toHaveAttribute("alt", "");
-        await expect(img).toHaveAttribute("src", /noche-navidad/);
-        await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
-        await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
-    });
-
-    test("en el reloj no aparece", async ({ page }) => {
-        await page.setViewportSize({ width: 220, height: 220 });
-        await page.goto("/blog");
-        await expect(page.locator("footer.suelo img.esquina-pie")).toBeHidden();
-    });
-});

@@ -1,9 +1,9 @@
-/* Pie: la calle donde termina el recorrido. Sobre la vereda se paran la esquina y la escena de la temporada, y por la
-   calzada pasa la micro, que avanza a medida que se baja. */
-.suelo { --vereda: 138px; --calzada: 58px; position: relative; z-index: 1; color: var(--mut); font-size: 15.5px; padding: calc(var(--vereda) + var(--calzada) + 52px) 0 30px; overflow: clip; }
-.sl-calle { position: absolute; inset: var(--vereda) 0 auto; height: var(--calzada); pointer-events: none; border-top: 7px solid color-mix(in srgb, var(--mut) 52%, var(--fondo));
+/* El pie (prefijo sl-): la calle donde termina el recorrido y, debajo, el sitio entero en columnas.
+   La escena de la temporada se para en la vereda, detrás de la calzada; por delante pasa la micro, que avanza al bajar. */
+.suelo { --vereda: 96px; --calzada: 58px; position: relative; z-index: 1; padding: calc(var(--vereda) + var(--calzada) + 56px) 0 34px; color: var(--mut); font-size: 16px; overflow: clip; }
+.sl-calle { position: absolute; z-index: 1; inset: var(--vereda) 0 auto; height: var(--calzada); pointer-events: none; border-top: 7px solid color-mix(in srgb, var(--mut) 52%, var(--fondo));
   background: linear-gradient(90deg, color-mix(in srgb, var(--boton) 85%, var(--fondo)) 0 56%, transparent 56%) 0 62% / 74px 4px repeat-x, color-mix(in srgb, var(--mut) 24%, var(--fondo)); }
-.sl-micro { position: absolute; left: 0; bottom: 20px; width: 132px; height: 58px; translate: 46vw 0; }
+.sl-micro { position: absolute; left: 0; bottom: 12px; width: 132px; height: 58px; translate: 46vw 0; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     html:not([data-pausa]) .sl-micro { animation: sl-pasa linear both; animation-timeline: --pie; animation-range: entry 10% exit 0%; }
@@ -11,77 +11,70 @@
   }
 }
 @keyframes sl-pasa { from { translate: -150px 0; } to { translate: 58vw 0; } }
-.suelo-in { position: relative; z-index: 1; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 24px 40px; }
-.sl-reloj { display: flex; align-items: center; gap: 16px; }
-.sl-reloj svg { width: 104px; height: 56px; overflow: visible; }
-.sl-arco { fill: none; stroke: var(--linea-2); stroke-width: 1.5; stroke-dasharray: 3 5; }
-.sl-horizonte { stroke: var(--linea-2); stroke-width: 1.5; }
+
+.sl-cuerpo { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 2fr); gap: 40px 64px; }
+.sl-marca { margin: 0; font: 800 clamp(34px, 4vw, 52px)/1 var(--letra), sans-serif; font-stretch: 112%; letter-spacing: -.03em; color: var(--txt); }
+.sl-marca i { font-style: normal; color: var(--acento); }
+.sl-lema { max-width: 25em; margin: 16px 0 20px; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+.sl-correo { display: inline-block; padding: 4px 0; color: var(--txt); font-size: 18px; font-weight: 600; text-decoration: none; border-bottom: 2px solid var(--boton); }
+.sl-correo:hover { border-color: var(--acento); }
+.sl-ir { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
+/* (.viva .suelo … para ganarle a los títulos de sección de la portada) */
+.viva .suelo .sl-ir h2 { max-width: none; margin: 0 0 8px; color: var(--txt); font-size: 16px; font-weight: 700; font-stretch: 100%; letter-spacing: 0; line-height: 1.3; }
+.sl-ir ul { list-style: none; margin: 0; padding: 0; }
+.sl-ir a, .sl-instalar { display: inline-flex; align-items: center; min-height: 34px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; text-decoration: underline transparent; text-underline-offset: 5px; text-decoration-thickness: 1.5px; transition: color .2s, text-decoration-color .2s; cursor: pointer; }
+.sl-ir a:hover, .sl-instalar:hover { color: var(--txt); text-decoration-color: var(--acento); }
+.sl-instalar { color: var(--acento); }
+.suelo .ayuda-instalar { margin: 0 0 6px; font-size: 14.5px; }
+.suelo :is(a, button):focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 6px; }
+
+/* La última línea: la hora, lo que se puede apagar y la vuelta arriba. */
+.sl-base { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 36px; margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--linea-2); }
+.sl-reloj { display: flex; align-items: center; gap: 14px; margin-right: auto; }
+.sl-reloj svg { width: 76px; height: 41px; overflow: visible; }
+.sl-arco { fill: none; stroke: var(--linea-2); stroke-width: 2; stroke-dasharray: 3 5; }
+.sl-horizonte { stroke: var(--linea-2); stroke-width: 2; }
 #sl-astro { fill: var(--boton); transition: cx 1s var(--curva), cy 1s var(--curva); }
-.sl-reloj p { display: grid; gap: 2px; margin: 0; }
-.sl-reloj b { font-size: 27px; line-height: 1; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--txt); letter-spacing: -.02em; }
-.sl-reloj span { font-size: 14px; }
-.sl-ir { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 26px; }
-.sl-ir a { position: relative; padding: 4px 0; transition: color .25s; }
-.sl-ir a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--acento); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--curva); }
-.sl-ir a:hover { color: var(--txt); } .sl-ir a:hover::after { transform: scaleX(1); transform-origin: left; }
-.sl-subir { width: 64px; height: 64px; display: block; color: var(--txt); transition: translate .35s var(--curva); }
-.sl-subir:hover { translate: 0 -5px; }
-.sl-subir svg { width: 100%; height: 100%; fill: none; stroke: var(--linea-2); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.sl-subir path { stroke: currentColor; }
-.sl-avance { stroke: var(--boton); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--avance, 0)); rotate: -90deg; transform-origin: 50% 50%; }
-@supports (animation-timeline: scroll()) { .sl-avance { animation: sl-leido linear both; animation-timeline: scroll(root); } }
-@keyframes sl-leido { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-.sl-ir a:focus-visible, .sl-subir:focus-visible { outline: 2px solid var(--acento); outline-offset: 5px; border-radius: 8px; }
-.sl-fin { position: relative; z-index: 1; text-align: center; margin-top: 46px; font-size: 13.5px; }
-@media (max-width: 820px) { .suelo { padding-bottom: 104px; } .suelo-in { grid-template-columns: 1fr auto; } .sl-ir { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; gap: 8px 20px; } }
-.sl-fin a { color: inherit; text-decoration: none; border-bottom: 1px solid var(--linea-2); transition: border-color .25s; }
-.sl-fin a:hover { border-color: var(--acento); }
-/* Solo durante una temporada: apagar o encender sus adornos. Un texto chico y un botón que se lee como enlace. */
-.sl-adornos, .sl-movimiento { position: relative; z-index: 1; text-align: center; margin: 10px 0 0; font-size: 13px; color: var(--mut); }
-.sl-adornos button, .sl-movimiento button { margin-left: 10px; padding: 6px 2px; font: inherit; color: var(--txt); background: none; border: 0; border-bottom: 1px solid var(--linea-2);
-  cursor: pointer; transition: border-color .25s; }
-.sl-adornos button:hover, .sl-adornos button:focus-visible, .sl-movimiento button:hover, .sl-movimiento button:focus-visible { border-color: var(--acento); }
-.sl-pista { display: block; margin-bottom: 2px; color: var(--txt); }
-/* La cuenta de la temporada («Faltan 7 días para Navidad.»), sobre la línea de los adornos. */
-.sl-cuenta { position: relative; z-index: 1; display: flex; justify-content: center; align-items: center; gap: 8px; margin: 10px 0 0; font-size: 13.5px; color: var(--txt); }
-.sl-matasuegra { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid var(--linea-2); border-radius: 50%;
-  background: none; color: var(--txt); cursor: pointer; transition: border-color .25s, rotate .3s var(--curva); }
-.sl-matasuegra:hover, .sl-matasuegra:focus-visible { border-color: var(--acento); }
-.sl-matasuegra:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+.sl-reloj p { display: grid; gap: 1px; margin: 0; }
+.sl-reloj b { font-size: 21px; line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--txt); letter-spacing: -.01em; }
+.sl-reloj span { font-size: 14.5px; }
+.sl-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 15px; }
+.sl-adornos, .sl-movimiento, .sl-cuenta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; }
+.sl-cuenta { color: var(--txt); font-weight: 600; }
+.sl-adornos button, .sl-movimiento button { min-height: 34px; padding: 0 13px; border: 1.5px solid var(--linea-2); border-radius: 9px; background: none; color: var(--txt); font: 600 14.5px/1 inherit; font-family: inherit; cursor: pointer; transition: border-color .2s; }
+.sl-adornos button:hover, .sl-movimiento button:hover { border-color: var(--txt); }
+.sl-pista { flex-basis: 100%; color: var(--txt); }
+.sl-matasuegra { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1.5px solid var(--linea-2); border-radius: 9px; background: none; color: var(--txt); cursor: pointer; transition: border-color .25s, rotate .3s var(--curva); }
+.sl-matasuegra:hover { border-color: var(--txt); }
 .sl-matasuegra:active { rotate: -12deg; }
 .sl-matasuegra svg { width: 17px; height: 17px; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .sl-matasuegra .cono { fill: #fbbf24; stroke: #fbbf24; }
 .sl-matasuegra .cinta { stroke: #b45309; stroke-width: 1.8; }
 .sl-matasuegra .chispa { stroke: currentColor; }
+.sl-subir { width: 52px; height: 52px; display: block; color: var(--txt); transition: translate .35s var(--curva); }
+.sl-subir:hover { translate: 0 -4px; }
+.sl-subir svg { width: 100%; height: 100%; fill: none; stroke: var(--linea-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.sl-subir path { stroke: currentColor; }
+.sl-avance { stroke: var(--boton); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--avance, 0)); rotate: -90deg; transform-origin: 50% 50%; }
+@supports (animation-timeline: scroll()) { .sl-avance { animation: sl-leido linear both; animation-timeline: scroll(root); } }
+@keyframes sl-leido { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.sl-fin { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 18px; font-size: 14.5px; }
+.sl-fin a { display: inline-flex; align-items: center; min-height: 32px; color: inherit; text-decoration: underline transparent; text-underline-offset: 4px; }
+.sl-fin span { display: inline-flex; align-items: center; min-height: 32px; }
+.sl-fin a:hover { color: var(--txt); text-decoration-color: var(--acento); }
 
-/* ---- Celular: un pie sobrio y ordenado (marca, enlaces en dos columnas, hora y ©), con la calle más angosta ---- */
-.sl-marca { display: none; }
-.sl-instalar { position: relative; padding: 4px 0; border: 0; background: none; color: var(--acento); font: inherit; cursor: pointer; }
-.sl-instalar:hover { text-decoration: underline; text-underline-offset: 4px; }
-.sl-instalar:focus-visible { outline: 2px solid var(--acento); outline-offset: 5px; border-radius: 8px; }
-.suelo .ayuda-instalar { flex-basis: 100%; margin: 4px 0 0; font-size: 14px; color: var(--mut); }
+@media (max-width: 960px) { .sl-cuerpo { grid-template-columns: 1fr; gap: 36px; } }
 @media (max-width: 760px) {
-  .suelo { --vereda: 50px; --calzada: 40px; padding: calc(var(--vereda) + var(--calzada) + 34px) 0 calc(28px + env(safe-area-inset-bottom)); }
-  .sl-micro { width: 96px; height: 42px; bottom: 14px; }
-  .suelo-in { grid-template-columns: 1fr auto; grid-template-areas: "marca subir" "ir ir" "reloj reloj"; gap: 26px 16px; align-items: center; }
-  .sl-marca { display: block; grid-area: marca; margin: 0; font: 800 21px/1 var(--letra), sans-serif; font-stretch: 112%; letter-spacing: -.02em; color: var(--txt); }
-  .sl-marca i { font-style: normal; color: var(--acento); }
-  .sl-subir { grid-area: subir; width: 44px; height: 44px; }
-  .sl-ir { grid-area: ir; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(6, auto); grid-auto-flow: column; gap: 4px 20px; justify-content: stretch; }
-  .sl-ir a, .sl-instalar { padding: 8px 0; font-size: 16px; color: var(--txt); text-align: left; }
-  /* Bajo las dos columnas: con lugar automático abría una tercera y apretaba los enlaces. */
-  .sl-instalar { grid-area: 7 / 1 / auto / -1; color: var(--acento); }
-  .suelo .ayuda-instalar { grid-area: 8 / 1 / auto / -1; }
-  .sl-reloj { grid-area: reloj; padding-top: 18px; border-top: 1px solid var(--linea); }
+  .suelo { --vereda: 50px; --calzada: 42px; padding: calc(var(--vereda) + var(--calzada) + 36px) 0 calc(24px + env(safe-area-inset-bottom)); }
+  .sl-micro { width: 96px; height: 42px; bottom: 9px; }
+  .sl-ir { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 20px; }
+  .sl-ir a, .sl-instalar { min-height: 44px; font-size: 16.5px; }
+  .sl-base { margin-top: 32px; gap: 18px 20px; }
   .sl-reloj svg { display: none; }
-  .sl-reloj p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-  .sl-reloj b { font-size: 16px; }
-  .sl-reloj span { font-size: 14px; }
-  .sl-fin, .sl-adornos, .sl-movimiento { margin-top: 14px; text-align: left; width: calc(100% - 40px); margin-inline: auto; }
-  .sl-cuenta { justify-content: flex-start; width: calc(100% - 40px); margin-inline: auto; }
-  .sl-adornos, .sl-movimiento { margin-top: 6px; }
+  .sl-subir { order: -1; margin-left: auto; }
+  .sl-reloj { order: -2; margin: 0; }
+  .sl-controles { flex-basis: 100%; }
+  .sl-adornos button, .sl-movimiento button { min-height: 44px; }
 }
-/* Reloj (≤ 300 px): los destinos del pie en una sola columna (en dos se cortaban por la derecha). */
-@media (max-width: 300px) {
-  .sl-ir { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
-}
+/* Reloj (≤ 300 px): los destinos en una sola columna (en dos se cortaban por la derecha). */
+@media (max-width: 300px) { .sl-ir { grid-template-columns: 1fr; } }

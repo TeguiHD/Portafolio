@@ -4,15 +4,16 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import { ApagarAdornos } from "@/modules/temporadas/ApagarAdornos";
-import { EsquinaPie } from "@/modules/esquina/EsquinaPie";
 import { anioDe } from "@/modules/temporadas/calendario";
 import { avanceDelDia } from "@/lib/sol";
 import { MOVIMIENTO, pausado, pausarMovimiento, vigilarAnimaciones } from "@/lib/movimiento";
 import "./pie.css";
 
-const ENLACES = [
-    ["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/herramientas", "Herramientas"], ["/blog", "Blog"], ["/indice-web-chilena", "Índice web chilena"], ["/como-se-hizo", "Cómo se hizo"], ["/sobre-mi", "Sobre mí"], ["/escritorio", "Modo escritorio"], ["/juegos", "Juegos"],
-    ["/cotizacion", "Portal de clientes"], ["/privacidad", "Privacidad"], ["/terminos", "Términos"],
+/** Todo el sitio en tres columnas: lo que se contrata, lo que se usa y lo que se lee o se prueba. */
+const COLUMNAS = [
+    ["Trabajo", [["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/sobre-mi", "Sobre mí"], ["/como-se-hizo", "Cómo se hizo"], ["/contacto", "Contacto"], ["/cotizacion", "Portal de clientes"]]],
+    ["Para usar", [["/herramientas", "Herramientas"], ["/juegos", "Juegos"], ["/ia", "IA en tu navegador"], ["/3d", "Taller 3D"], ["/escritorio", "Modo escritorio"]]],
+    ["Para leer", [["/blog", "Blog"], ["/indice-web-chilena", "Índice web chilena"], ["/investigacion", "Investigación"]]],
 ] as const;
 
 /** Hora de Santiago y posición del astro en el arco del día: recorre el arco entre la salida y la puesta del sol de
@@ -25,7 +26,7 @@ function santiago(ahora: Date) {
 }
 
 /**
- * El pie: la hora de Santiago con el arco del día, los enlaces en una línea y un anillo que muestra cuánto se ha leído.
+ * El pie: el sitio entero en columnas, la hora de Santiago con el arco del día y un anillo que muestra cuánto se ha leído.
  * `anioServidor`: el año con que se generó la página. Las páginas estáticas se generan al compilar; si el navegador
  * calculara el año por su cuenta, el 1 de enero no coincidiría con el HTML y React volvería a pintar la página entera
  * (perdiendo el tema y la temporada del <html>). Se parte con el del servidor y se corrige después de montar con el año de
@@ -51,22 +52,34 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
                     <circle cx="29" cy="49" r="8.5" fill="#17233f" /><circle cx="29" cy="49" r="3.6" fill="#adb9d0" /><circle cx="104" cy="49" r="8.5" fill="#17233f" /><circle cx="104" cy="49" r="3.6" fill="#adb9d0" />
                 </svg>
             </div>
-            <EsquinaPie />
-            <div className="ancho suelo-in">
-                {/* Solo en celular: la marca encabeza el pie (en ancho la firma de arriba ya cumple ese papel). */}
-                <p className="sl-marca" aria-hidden="true">devnico<i>.</i>cl</p>
+            <div className="ancho sl-cuerpo">
+                <div>
+                    <p className="sl-marca">devnico<i>.</i>cl</p>
+                    <p className="sl-lema">Sitios y sistemas a medida, herramientas gratis y juegos. Lo hace Nicoholas Lopetegui, desarrollador full stack en Chile.</p>
+                    <a className="sl-correo" href="mailto:contacto@devnico.cl">contacto@devnico.cl</a>
+                </div>
+                <nav className="sl-ir" aria-label="Todo el sitio">
+                    {COLUMNAS.map(([titulo, enlaces]) => (
+                        <div key={titulo}>
+                            <h2>{titulo}</h2>
+                            <ul>
+                                {/* El escritorio con <a>: carga entero, con su propia política de permisos e historial. */}
+                                {enlaces.map(([href, texto]) => <li key={href}>{href === "/escritorio" ? <a href={href}>{texto}</a> : <Link href={href}>{texto}</Link>}</li>)}
+                                {titulo === "Para usar" ? <li><BotonInstalar className="sl-instalar" /></li> : null}
+                            </ul>
+                        </div>
+                    ))}
+                </nav>
+            </div>
+            <div className="ancho sl-base">
                 <div className="sl-reloj" title="Hora de Santiago de Chile">
                     <svg viewBox="0 0 120 64" aria-hidden="true">
                         <path className="sl-arco" d="M8 58 A52 52 0 0 1 112 58" /><line x1="2" y1="58" x2="118" y2="58" className="sl-horizonte" />
-                        <circle id="sl-astro" r="6" cx={reloj ? reloj.cx.toFixed(1) : 60} cy={reloj ? reloj.cy.toFixed(1) : 58} style={{ opacity: reloj && !reloj.dia ? 0.35 : 1 }} />
+                        <circle id="sl-astro" r="7" cx={reloj ? reloj.cx.toFixed(1) : 60} cy={reloj ? reloj.cy.toFixed(1) : 58} style={{ opacity: reloj && !reloj.dia ? 0.35 : 1 }} />
                     </svg>
                     <p><b id="hora">{reloj ? reloj.hora : "--:--"}</b><span id="sl-momento">{reloj ? `${reloj.dia ? "De día" : "De noche"} en Santiago de Chile` : "Santiago de Chile"}</span></p>
                 </div>
-                <nav className="sl-ir" aria-label="Sitio">
-                    {/* El escritorio con <a>: carga entero, con su propia política de permisos e historial. */}
-                    {ENLACES.map(([href, texto]) => href === "/escritorio" ? <a key={href} href={href}>{texto}</a> : <Link key={href} href={href}>{texto}</Link>)}
-                    <BotonInstalar className="sl-instalar" />
-                </nav>
+                <div className="sl-controles"><ApagarAdornos /><PausarMovimiento /></div>
                 <a className="sl-subir" href="#contenido" aria-label="Volver al inicio"
                     onClick={(e) => {
                         e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
@@ -76,9 +89,7 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
                     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /><circle className="sl-avance" cx="32" cy="32" r="28" pathLength={1} /><path d="M32 42V23M24 30l8-8 8 8" /></svg>
                 </a>
             </div>
-            <p className="sl-fin">© {anio} <Link href="/sobre-mi">Nicoholas Lopetegui</Link></p>
-            <ApagarAdornos />
-            <PausarMovimiento />
+            <p className="ancho sl-fin"><span>© {anio}&nbsp;<Link href="/sobre-mi">Nicoholas Lopetegui</Link></span><Link href="/privacidad">Privacidad</Link><Link href="/terminos">Términos</Link></p>
         </footer>
     );
 }
