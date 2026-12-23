@@ -6,6 +6,8 @@ import type { PulseContextData } from "@/modules/pulse/types";
 import "./capsula.css";
 
 const CIUDAD_POR_DEFECTO = "Santiago";
+/** La marca en la dirección para retomar el pedido de ubicación después de cargar de nuevo. */
+const UBICACION = "mi-ubicacion";
 
 type Estado = "cargando" | "listo" | "fallo";
 
@@ -67,7 +69,7 @@ export function Capsula() {
   const cargar = useCallback(async () => {
     setEstado((e) => (e === "listo" ? e : "cargando"));
     const parametros = coordenadas
-      ? `lat=${coordenadas.lat.toFixed(4)}&lon=${coordenadas.lon.toFixed(4)}`
+      ? `lat=${coordenadas.lat.toFixed(2)}&lon=${coordenadas.lon.toFixed(2)}`
       : `city=${encodeURIComponent(ciudad)}`;
     try {
       const respuesta = await fetch(`/api/pulse/context?${parametros}`, { signal: AbortSignal.timeout(8000) });
@@ -134,6 +136,9 @@ export function Capsula() {
   const hoy = datos?.forecast?.[0];
 
   const pedirUbicacion = () => {
+    // Quien llegó navegando desde otra página trae sus permisos, que no incluyen la ubicación: se vuelve a cargar aquí.
+    const carga = performance.getEntriesByType("navigation")[0];
+    if (carga && new URL(carga.name).pathname !== window.location.pathname) { window.location.hash = UBICACION; window.location.reload(); return; }
     if (!navigator.geolocation) {
       setAviso("Este navegador no entrega la ubicación: escribe la ciudad.");
       return;
@@ -154,6 +159,13 @@ export function Capsula() {
       { timeout: 8000, maximumAge: 600_000 }
     );
   };
+
+  const alLlegar = useRef(pedirUbicacion);
+  useEffect(() => {
+    if (window.location.hash !== `#${UBICACION}`) return;
+    window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    setAbierta(true); alLlegar.current();
+  }, []);
 
   const buscarCiudad = (e: React.FormEvent) => {
     e.preventDefault();
