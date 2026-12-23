@@ -1,0 +1,11 @@
+/* Código de barras: el papel es blanco en los dos temas, porque así se imprime y así lo leen los lectores. */
+.cb-papel { display: grid; place-items: center; min-height: 200px; padding: 28px 16px; border-radius: 14px; background: #fff; border: 1px solid var(--linea-2); }
+.cb-papel img { display: block; width: auto; max-width: 100%; height: auto; max-height: 260px; }
+.cb-papel[data-vacio] { background: transparent; border-style: dashed; color: var(--mut); font-size: 16px; }
+.cb-formatos .md-selector { flex-wrap: wrap; }
+.cb-lista { min-height: 9lh; white-space: pre; overflow-x: auto; }
+.cb-hoja { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin: 0; padding: 12px; list-style: none; border-radius: 14px; border: 1px solid var(--linea-2); background: #fff; color: #111; }
+.cb-hoja[data-columnas="2"] { --n: 2; } .cb-hoja[data-columnas="3"] { --n: 3; } .cb-hoja[data-columnas="4"] { --n: 4; }
+.cb-hoja li { display: grid; justify-items: center; align-content: start; gap: 4px; min-width: 0; padding: 10px 6px; font-size: 13px; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.cb-hoja img { display: block; width: 100%; height: auto; }
+.cb-hoja b { font-size: 15px; font-variant-numeric: tabular-nums; }

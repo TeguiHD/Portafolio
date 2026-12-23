@@ -1,0 +1,20 @@
+/* Horas extra: la semana día por día. Se ordena según el ancho de su columna, no el de la pantalla (también va insertada). */
+.hx-semana { container: semana / inline-size; min-width: 0; margin: 0; padding: 0; border: 0; }
+.hx-semana legend { padding: 0; margin-bottom: 8px; }
+.hx-dia { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.hx-nombre { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; color: var(--txt); cursor: pointer; }
+.hx-nombre input { width: 20px; height: 20px; margin: 0; accent-color: var(--acento); }
+.hx-dia[data-libre] .hx-nombre, .hx-libre { color: var(--mut); }
+.hx-libre, .hx-dia output { justify-self: end; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+.hx-dia output { grid-area: 1 / 2; color: var(--mut); }
+.hx-dia input[type="time"] { min-width: 0; min-height: 44px; }
+@container semana (min-width: 460px) {
+  .hx-dia { grid-template-columns: 7.6em minmax(0, 1fr) minmax(0, 1fr) 6.4em; padding: 4px 0; }
+  .hx-dia output { grid-area: auto; }
+  .hx-libre { grid-column: 2 / -1; }
+}
+.hx-suma { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; }
+.hx-suma p { margin: 0; font-size: 16px; color: var(--mut); }
+.hx-suma b { color: var(--txt); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hx-semanas { display: grid; margin: 0; padding: 0; list-style: none; }
+.hx-semanas li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--linea); font-variant-numeric: tabular-nums; }

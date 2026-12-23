@@ -376,6 +376,37 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
             { nombre: "Tope de 90 UF (Dirección del Trabajo)", url: "https://www.dt.gob.cl/portal/1628/w3-article-60604.html" },
         ],
     },
+    "horas-extra": {
+        para: "Saber cuánto vale cada hora extra con la jornada de 42 horas y revisar si la liquidación la pagó bien.",
+        reviso: "El 23-12-2026, los artículos 22, 30 a 32, 38 y 510 del Código del Trabajo y las consultas de la Dirección del Trabajo. Su página para el sueldo semanal todavía publica el factor de 44 horas (0,0340909): aquí se usa la regla de la ley, que con 42 horas da 0,0357143.",
+        funciona: "Corre en tu navegador. Calcula la hora normal con el sueldo dividido en 30, por 28 y por las horas de cuatro semanas, y le suma el recargo. Con el horario, junta los minutos de la semana y separa lo que pasa de la jornada, también si el turno termina al otro día.",
+        comprueba: "Las pruebas repiten el ejemplo oficial ($800.000 dan $4.444 la hora normal y $6.667 la extra), los cambios de jornada de 2024, 2026 y 2028, el ingreso mínimo, la jornada parcial, el domingo del comercio y el tope de cinco días de descanso.",
+        fuentes: [
+            { nombre: "Código del Trabajo, diciembre de 2026 (Dirección del Trabajo)", url: "https://www.dt.gob.cl/legislacion/1624/articles-95516_recurso_1.pdf" },
+            { nombre: "Hora extra con sueldo mensual (Dirección del Trabajo)", url: "https://dt.gob.cl/portal/1628/w3-article-95182.html" },
+            { nombre: "Calendario de la Ley de 40 horas (Dirección del Trabajo)", url: "https://www.dt.gob.cl/portal/1628/w3-article-125909.html" },
+        ],
+    },
+    "dividir-gastos": {
+        para: "Que un grupo quede a mano sin planillas, sin registrarse y con la menor cantidad de transferencias.",
+        reviso: "El problema de saldar deudas con el mínimo de pagos: equivale a separar al grupo en la mayor cantidad de subgrupos cuyos saldos sumen cero.",
+        funciona: "Corre en tu navegador. Reparte cada gasto en pesos enteros, calcula el saldo de cada persona y, hasta 14 personas con saldo, prueba todos los subgrupos posibles; con más, salda de mayor a menor. La cuenta se guarda en tu equipo y viaja en el enlace, después del «#», que el navegador no envía.",
+        comprueba: "Las pruebas arman 60 grupos al azar y revisan que todos queden en cero con menos pagos que personas, que los pesos cuadren y que un enlace alterado no se abra.",
+        fuentes: [
+            { nombre: "Settling Multiple Debts Efficiently (T. Verhoeff, 2004)", url: "https://www.infedu.vu.lt/journal/INFEDU/article/612" },
+        ],
+    },
+    "codigo-barras": {
+        para: "Tener códigos de barras que un lector lea a la primera, de a uno o en una hoja de etiquetas.",
+        reviso: "Las especificaciones generales de GS1 (medidas, espacio en blanco y dígito verificador) y la tabla de símbolos de Code 128 (ISO/IEC 15417).",
+        funciona: "Corre en tu navegador. Convierte cada dígito en su patrón de barras y las dibuja como una sola figura, con el ancho exacto en milímetros. En Code 128 junta los números de a dos para que el código salga más corto. El PDF lleva vectores, no una foto.",
+        comprueba: "Las pruebas comparan con códigos publicados y revisan que cada símbolo mida lo que pide la norma. Además, un lector independiente (ZXing) leyó 41 códigos de los cuatro tipos sin fallar ninguno.",
+        fuentes: [
+            { nombre: "Dígito verificador (GS1)", url: "https://www.gs1.org/services/how-calculate-check-digit-manually" },
+            { nombre: "GS1 Chile", url: "https://www.gs1chile.org/" },
+            { nombre: "ZXing-C++, el lector usado en las pruebas", url: "https://github.com/zxing-cpp/zxing-cpp" },
+        ],
+    },
     "dias-habiles": {
         para: "Saber en qué fecha vence un plazo de días hábiles o cuántos hay entre dos fechas.",
         reviso: "El 22-12-2026, las reglas de cada feriado: los que se mueven a lunes o viernes, los puentes de Fiestas Patrias, el solsticio y Semana Santa. El calendario de 2027 se comparó con el publicado en la prensa: los mismos 17 días.",

@@ -517,6 +517,53 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
         ],
     },
 
+    "horas-extra": {
+        intro:
+            "Desde el 26 de abril de 2026 la jornada máxima en Chile es de 42 horas a la semana, y con eso cambió lo que vale cada hora extra. Esta calculadora usa la fórmula de la Dirección del Trabajo con tu sueldo base y tu contrato. Si no llevas la cuenta, anota a qué hora entraste y saliste cada día y ella separa las horas normales de las extra, semana por semana.",
+        steps: [
+            { title: "Escribe tu sueldo base y tu jornada", body: "El sueldo base sale en la liquidación, sin bonos, gratificación, colación ni movilización. La jornada son las horas semanales de tu contrato." },
+            { title: "Anota tus horas", body: "Pon cuántas hiciste en el mes o cambia a «Contarlas con mi horario» y marca la entrada y la salida de cada día. Puedes guardar varias semanas." },
+            { title: "Revisa el recargo", body: "El mínimo legal es 50 %. Si tu contrato o tu convenio pactó más, cámbialo. En el comercio, el domingo lleva además un 30 %." },
+            { title: "Compara con tu liquidación", body: "Copia el detalle y busca la línea de horas extraordinarias. El monto es bruto: después se descuentan AFP, salud e impuesto." },
+        ],
+        useCases: [
+            { title: "Revisar una liquidación", body: "Saber si la empresa usó el divisor de 42 horas y no el de 44 o 45, que paga menos por la misma hora." },
+            { title: "Decidir entre pago y descanso", body: "Ver a cuántos días libres equivalen tus horas si acuerdas cambiarlas por feriado." },
+            { title: "Calcular sueldos en una pyme", body: "Sacar el valor de la hora extra de cada persona, también en jornadas parciales." },
+        ],
+        faq: [
+            { question: "¿Cómo se calcula el valor de la hora extra?", answer: "Divide el sueldo mensual en 30, multiplica por 28 y divide por las horas de cuatro semanas, que con 42 horas son 168. Esa es la hora normal; la extra vale 50 % más. Es lo mismo que multiplicar el sueldo por 0,0083333. Con $800.000, cada hora extra son $6.667." },
+            { question: "¿Cuántas horas extra puedo hacer?", answer: "Hasta dos por día, y se pactan por escrito para necesidades temporales de la empresa, por un máximo de tres meses que se puede renovar (artículos 31 y 32 del Código del Trabajo)." },
+            { question: "¿Me las deben pagar si no firmé un pacto?", answer: "Sí, si trabajaste más que tu jornada y tu empleador lo sabía. La ley las considera extraordinarias aunque falte el papel." },
+            { question: "¿Me pueden dar días libres en vez de pagarlas?", answer: "Solo si lo acuerdan por escrito. Cada hora extra vale una hora y media de descanso, con un tope de cinco días hábiles al año, y hay que usarlos dentro de seis meses." },
+            { question: "¿Hasta cuándo puedo cobrarlas?", answer: "Tienes seis meses desde la fecha en que debieron pagarlas (artículo 510 del Código del Trabajo). Es un plazo más corto que el de otras deudas laborales." },
+            { question: "¿Los bonos entran en el cálculo?", answer: "La base es el sueldo convenido para la jornada ordinaria, por eso aquí se pide solo el sueldo base. Si es menor que el ingreso mínimo que corresponde a tu jornada, se usa el ingreso mínimo." },
+        ],
+    },
+
+    "dividir-gastos": {
+        intro:
+            "Después de un viaje o un asado, cada persona pagó algo distinto y nadie sabe cuánto debe. Aquí anotas quién puso qué y entre quiénes se divide, y sale una lista corta de transferencias para que todos queden a mano. No pide registro ni que el grupo instale una app: la cuenta viaja dentro de un enlace que cualquiera abre y corrige.",
+        steps: [
+            { title: "Escribe quiénes son", body: "Una persona por línea. Si alguien paga por su pareja o su familia, elige por cuántas cuenta." },
+            { title: "Anota los gastos", body: "Qué fue, cuánto costó y quién lo pagó. Si algo no era para todos, abre «Se divide entre todos» y deja solo a quienes participaron." },
+            { title: "Mira quién le paga a quién", body: "Son las menos transferencias posibles. Debajo ves cuánto puso cada persona y cuánto le tocaba." },
+            { title: "Mándalo al grupo", body: "Copia el resumen para el chat o comparte el enlace con la cuenta completa." },
+        ],
+        useCases: [
+            { title: "Un viaje entre amigos", body: "Cabaña, bencina, supermercado y entradas pagados por personas distintas, en días distintos." },
+            { title: "La cuenta del restaurante", body: "Cada plato con quien lo pidió, y el 10 % de propina con un botón." },
+            { title: "Los gastos de la casa", body: "Arriendo, luz e internet entre quienes viven juntos. La cuenta queda guardada en tu equipo." },
+        ],
+        faq: [
+            { question: "¿Cómo sé quién le paga a quién?", answer: "Se resta lo que le tocaba a cada persona de lo que puso. Quien puso de menos le paga a quien puso de más, y se busca la combinación con menos transferencias." },
+            { question: "¿Mis amigos tienen que registrarse?", answer: "No. Les mandas un enlace, lo abren en el teléfono y ven la misma cuenta." },
+            { question: "¿Dónde queda guardada la cuenta?", answer: "En tu navegador y en el enlace que compartes. No llega a ningún servidor, y si borras los datos del navegador desaparece de tu equipo." },
+            { question: "¿Qué pasa cuando no divide exacto?", answer: "Se reparte en pesos enteros y los que sobran van de a uno, partiendo por una persona distinta en cada gasto. Así la suma siempre cuadra." },
+            { question: "¿Sirve si una pareja paga junta?", answer: "Sí. Agrégala como una sola persona y elige «Cuenta por 2»: le toca el doble y hace una sola transferencia." },
+        ],
+    },
+
     "dias-habiles": {
         intro:
             "Un plazo de «diez días hábiles» no son dos semanas si hay un feriado entre medio, y en Chile varios se mueven de fecha según el año. Esta calculadora suma o cuenta los días con los feriados nacionales ya descontados y con el sábado hábil o no, que es donde más se equivocan los plazos.",
@@ -919,6 +966,29 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
                 question: "¿Cómo demuestro que el sorteo fue justo?",
                 answer: "Muestra la lista antes de girar, anuncia que vale el primer giro y descarga el acta al terminar: un archivo de texto con la fecha y la hora, la lista completa y los ganadores en orden, para publicarlo junto al resultado. El acta deja constancia; no reemplaza a un notario ni prueba por sí sola que no hubo otro giro antes.",
             },
+        ],
+    },
+
+    "codigo-barras": {
+        intro:
+            "Un código de barras mal hecho se ve igual que uno bueno hasta que la caja no lo lee. Este generador calcula el dígito verificador, avisa si un número está cambiado y deja el espacio en blanco que el lector necesita. Crea uno para tu producto o pega una lista con nombre y precio, y sale una hoja carta de etiquetas en PDF lista para imprimir y recortar.",
+        steps: [
+            { title: "Elige el tipo", body: "EAN-13 para productos que se venden en tiendas, Code 128 para inventario, bodega o activos con letras y números." },
+            { title: "Escribe el código", body: "En EAN y UPC basta con los primeros dígitos: el último se calcula. Si lo escribes y no calza, te dice cuál debería ser." },
+            { title: "Descarga o arma la hoja", body: "PNG para documentos, SVG para una etiqueta o un envase, o una hoja de etiquetas en PDF." },
+            { title: "Imprime al 100 %", body: "No uses «ajustar a la página»: cambia el ancho de las barras. Prueba uno con el teléfono antes de imprimir todos." },
+        ],
+        useCases: [
+            { title: "Etiquetar los productos de una tienda", body: "Pega las columnas de tu planilla con código, nombre y precio y descarga la hoja." },
+            { title: "Ordenar una bodega", body: "Códigos propios como BOD-01 para estantes, cajas y herramientas, que cualquier lector entiende." },
+            { title: "Poner el código en un envase", body: "Un SVG con su medida real en milímetros, que no pierde nitidez en la imprenta." },
+        ],
+        faq: [
+            { question: "¿Puedo inventar un código EAN-13 para vender en supermercados?", answer: "No. Los números para el comercio los asigna GS1, y en Chile se piden en GS1 Chile. Con uno inventado puedes chocar con el producto de otra empresa. Para uso interno sí puedes crear los tuyos." },
+            { question: "¿Qué diferencia hay entre EAN-13 y Code 128?", answer: "EAN-13 lleva 13 números y es el de los productos de tienda. Code 128 acepta letras, números y signos de cualquier largo, y se usa en bodegas, envíos y activos." },
+            { question: "¿Cómo se calcula el dígito verificador?", answer: "De derecha a izquierda, se multiplican los dígitos por 3 y por 1, alternando, y se suman. El verificador es lo que falta para llegar a la decena siguiente." },
+            { question: "¿Por qué no lo lee mi teléfono?", answer: "Casi siempre es por falta de espacio en blanco a los lados, barras muy chicas o poco contraste. Usa barras oscuras sobre fondo claro y no recortes el borde." },
+            { question: "¿Mis códigos quedan guardados?", answer: "No. Se dibujan en tu navegador y no salen de tu equipo." },
         ],
     },
 
