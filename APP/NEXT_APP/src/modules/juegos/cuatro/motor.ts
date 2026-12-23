@@ -22,10 +22,10 @@ export const FILAS = 6;
  * `margen`: cuánto peor que la mejor puede ser una jugada para que el bot la elija igual (una amenaza vale 4, una ficha en
  * el centro 1). Sin él jugaba siempre al centro: es apenas mejor, pero siempre lo es.
  */
-export const NIVELES_CUATRO: Record<NivelCuatro, { profundidad?: number; limiteMs?: number; error?: number; margen?: number }> = {
+export const NIVELES_CUATRO: Record<NivelCuatro, Pick<OpcionesBusqueda, "profundidad" | "limiteMs" | "error" | "margen" | "apertura">> = {
     facil: { profundidad: 2, error: 0.15, margen: 3 },
     medio: { profundidad: 6, margen: 2 },
-    dificil: { limiteMs: 1500, margen: 2 },
+    dificil: { limiteMs: 1500, margen: 1, apertura: { fichas: 4, profundidad: 6, margen: 2 } },
 };
 
 // ── Reglas (sobre una grilla: es lo claro para validar y para devolver la línea ganadora) ──────────────────────
@@ -230,6 +230,11 @@ export interface OpcionesBusqueda {
     error?: number;
     /** Cuánto peor que la mejor puede ser la jugada elegida (0: solo entre las que empatan). */
     margen?: number;
+    /**
+     * Con menos de `fichas` en el tablero manda esto. Pensando un segundo y medio, a quien abre en el centro (casi todos) le
+     * respondía siempre ahí mismo; y cuánto variaba dependía de lo rápido del equipo.
+     */
+    apertura?: { fichas: number; profundidad: number; margen: number };
     azar?: () => number;
     alInformar?: (columna: number, profundidad: number) => void;
     /** Solo para pruebas. */
@@ -277,7 +282,8 @@ export function buscar(e: EstadoCuatro, o: OpcionesBusqueda): number {
         return c;
     }
 
-    const margen = o.margen ?? 0;
+    const abre = o.apertura && n < o.apertura.fichas ? o.apertura : null;
+    const margen = (abre ?? o).margen ?? 0;
     /**
      * Entre las que quedan a `margen` de la mejor, más seguido las mejores. Si la partida ya está decidida no se varía: quien
      * va ganando gana cuanto antes y quien va perdiendo resiste lo más posible.
@@ -288,7 +294,7 @@ export function buscar(e: EstadoCuatro, o: OpcionesBusqueda): number {
         let tiro = azar() * pesos.reduce((a, b) => a + b, 0);
         return buenas[Math.max(0, pesos.findIndex((p) => (tiro -= p) < 0))].c;
     };
-    const maxProf = Math.min(o.profundidad ?? COLUMNAS * FILAS, COLUMNAS * FILAS - n);
+    const maxProf = Math.min((abre ?? o).profundidad ?? COLUMNAS * FILAS, COLUMNAS * FILAS - n);
     let elegida = ORDEN.find((c) => jugadas.includes(c))!;
     let orden = ORDEN.filter((c) => jugadas.includes(c));
     for (let prof = 1; prof <= maxProf; prof++) {
