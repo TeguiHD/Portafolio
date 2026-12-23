@@ -4,7 +4,6 @@ import { salas } from "./sala-de-prueba";
 /** El pool en la página: se apunta, se pega y se turna. La física, las reglas y el bot se prueban en pool-logica.spec.ts. */
 const tablero = (page: Page) => page.getByRole("group", { name: /^Mesa de pool/ });
 const tiros = async (page: Page) => Number(await tablero(page).getAttribute("data-tiros"));
-const miTurno = (page: Page) => expect(page.locator(".pt-estado")).toHaveText(/^(Te toca|Tira el jugador|Ganaste|Perdiste|Gana )/, { timeout: 60_000 });
 async function abrir(page: Page, modo?: string) {
     await page.goto("/juegos/pool");
     if (modo) await page.getByRole("radio", { name: modo, exact: true }).check();
@@ -17,14 +16,19 @@ test("contra el bot: se saca con el teclado, la mesa se mueve y el bot responde"
     const errores: string[] = []; page.on("pageerror", (e) => errores.push(e.message));
     await abrir(page);
     await expect(tablero(page)).toBeFocused(); await expect(page.locator(".pt-estado")).toHaveText("Te toca: el saque");
+    await page.evaluate(() => { const e = document.querySelector(".pt-estado")!, pasos = [e.textContent!]; Object.assign(window, { pasos }); new MutationObserver(() => pasos.push(e.textContent!)).observe(e, { childList: true, characterData: true, subtree: true }); });
     for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");
     await expect(page.getByRole("slider", { name: "Fuerza" })).toHaveAttribute("aria-valuenow", "90");
     await page.keyboard.press("Space");
     await expect.poll(() => tiros(page), { timeout: 60_000 }).toBeGreaterThan(0);
-    // Se tira suave hasta que le toque al bot, y el bot juega solo.
-    for (let i = 0; i < 6 && (await tablero(page).getAttribute("data-turno")) === "0"; i++) { await miTurno(page); if (!/^Te toca/.test(await page.locator(".pt-estado").innerText())) break; const n = await tiros(page); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("Space"); await expect.poll(() => tiros(page), { timeout: 60_000 }).toBeGreaterThan(n); }
-    await miTurno(page);
-    expect(await tiros(page)).toBeGreaterThan(1);
+    // Se tira suave hasta que le toque al bot, y el bot juega solo. Basta con que tire una vez: si está fino puede encadenar varios.
+    const estado = page.locator(".pt-estado"), delBot = () => page.evaluate(() => (window as unknown as { pasos: string[] }).pasos.join(" → ").includes("Tira el bot → La mesa está en movimiento"));
+    for (let i = 0; i < 6; i++) {
+        await expect.poll(async () => (await delBot()) || /^(Te toca|Ganaste|Perdiste)/.test(await estado.innerText()), { timeout: 60_000 }).toBe(true);
+        if ((await delBot()) || !/^Te toca/.test(await estado.innerText())) break;
+        const n = await tiros(page); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("Space"); await expect.poll(() => tiros(page), { timeout: 60_000 }).toBeGreaterThan(n);
+    }
+    expect(await delBot()).toBe(true); await expect.poll(() => tiros(page), { timeout: 60_000 }).toBeGreaterThan(1);
     expect(errores).toEqual([]);
 });
 
