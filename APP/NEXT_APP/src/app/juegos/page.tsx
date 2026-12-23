@@ -3,12 +3,13 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import { PlazaDeJuegos, type Atajos } from "@/modules/juegos/PlazaDeJuegos";
+import { RetosDelDia } from "@/modules/juegos/RetosDelDia";
 import { Vista } from "@/modules/landing/viva/Vista";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { enumerar, JUEGOS, type SlugJuego } from "@/lib/juegos";
+import { CON_QUIEN, enumerar, JUEGOS, type SlugJuego } from "@/lib/juegos";
 import { CAPTURA, videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
@@ -19,7 +20,7 @@ const TITULO = "Juegos gratis en el navegador, sin instalar";
 /** Lo que se toca en la plaza de arriba y el juego que ofrece. */
 const PIEZAS: Record<string, SlugJuego> = { tacataca: "taca-taca", pelota: "pichanga", ajedrez: "ajedrez", volantin: "volantines" };
 const ATAJOS: Atajos = Object.fromEntries(Object.entries(PIEZAS).map(([pieza, slug]) => [pieza, { nombre: JUEGOS.find((j) => j.slug === slug)!.nombre, href: `/juegos/${slug}#jugar` }]));
-const DESCRIPCION = `Dudo, Rayuela, Taca-taca y Pool en 3D y otros ${JUEGOS.length - 4} juegos: contra un bot, de a dos en el mismo equipo o por enlace con un amigo. También Ajedrez, Sudoku y Buscaminas.`;
+const DESCRIPCION = `Dudo, Rayuela, Taca-taca y Pool en 3D y otros ${JUEGOS.length - 4} juegos: contra el bot, de a dos en el mismo equipo o por enlace con un amigo. También Ajedrez, Damas y el Sudoku del día.`;
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -70,11 +71,30 @@ export default function Juegos() {
                         </div>
                         <PlazaDeJuegos atajos={ATAJOS} />
                     </div>
-                    <ul className="ancho jg-lista">
+                </section>
+
+                <section id="hoy" className="ancho jg-hoy" aria-labelledby="jg-hoy">
+                    <h2 id="jg-hoy">Los retos de hoy</h2>
+                    <RetosDelDia />
+                </section>
+
+                {/* El filtro es solo CSS (juegos.css): cada juego dice con quién se juega en data-con. */}
+                <section id="todos" className="ancho jg-todos" aria-labelledby="jg-todos">
+                    <h2 id="jg-todos">Todos los juegos</h2>
+                    <fieldset className="jg-filtro">
+                        <legend>Con quién juegas</legend>
+                        {[{ valor: "todos", nombre: "Da lo mismo" }, ...CON_QUIEN].map((c) => (
+                            <label key={c.valor}>
+                                <input type="radio" name="con" value={c.valor} defaultChecked={c.valor === "todos"} />
+                                <span>{c.nombre} <small>{c.valor === "todos" ? JUEGOS.length : JUEGOS.filter((j) => (j.con as readonly string[]).includes(c.valor)).length}</small></span>
+                            </label>
+                        ))}
+                    </fieldset>
+                    <ul className="jg-lista">
                         {JUEGOS.map((j, i) => {
                             const [ancho, alto] = CAPTURA[j.slug] ?? [1280, 800];
                             return (
-                                <li key={j.slug}>
+                                <li key={j.slug} data-con={j.con.join(" ")}>
                                     <Link className="jg-tarjeta" href={`/juegos/${j.slug}#jugar`}>
                                         <img src={`/juegos/${j.slug}-640.avif`} srcSet={`/juegos/${j.slug}-640.avif 640w, /juegos/${j.slug}-960.avif 960w, /juegos/${j.slug}.avif 1280w`}
                                             sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async"

@@ -7,6 +7,7 @@ import { almacenSeguro, anotarTiempo, formatoTiempo, guardarEstado, leerEstado, 
 import { azarCon } from "../comun/azar";
 import { moverEnRejilla } from "../comun/rejilla";
 import type { PropsEscena } from "../registro";
+import { anotarReto, pideReto } from "../comun/retos";
 import { delDia, esEstadoSudoku, fechaChile, generar, repetidos, type EstadoSudoku, type Grilla, type NivelSudoku } from "./motor";
 import "./sudoku.css";
 
@@ -137,7 +138,7 @@ export function Sudoku({ enVentana }: PropsEscena) {
         const g = leerEstado(a, "sudoku", esGuardado);
         // El del día guardado vale solo ese día; uno resuelto de otro nivel da paso a uno nuevo.
         const resueltoG = g ? estaResuelto(g.partida) : false;
-        if (g && (g.modo === "dia" ? g.fecha === fechaChile() : !resueltoG)) {
+        if (g && (g.modo === "dia" ? g.fecha === fechaChile() : !resueltoG && !pideReto())) {
             setModo(g.modo);
             setFecha(g.fecha);
             setPartida(g.partida);
@@ -148,7 +149,7 @@ export function Sudoku({ enVentana }: PropsEscena) {
             setSel(Math.max(0, g.partida.puzzle.findIndex((v) => !v)));
         } else {
             if (g) setMarcarRepetidos(g.repetidos);
-            empezar(g?.modo === "dia" ? "dia" : g?.modo ?? "facil", "");
+            empezar(pideReto() ? "dia" : g?.modo ?? "facil", "");
         }
         return () => { worker.current?.terminate(); worker.current = null; };
     }, [empezar]);
@@ -217,6 +218,7 @@ export function Sudoku({ enVentana }: PropsEscena) {
             const seg = Math.round(total / 1000);
             setResueltos(sumarResultado(almacen.current, "sudoku", modo, "ganada").ganadas);
             const t = anotarTiempo(almacen.current, "sudoku", modo, seg);
+            if (modo === "dia" && fecha) anotarReto(almacen.current, "sudoku", fecha, `En ${formatoTiempo(seg)}`);
             setMejor(t.mejor);
             const detalle = t.nuevo ? `En ${formatoTiempo(seg)}: tu mejor tiempo en ${NOMBRE[modo]}.` : `En ${formatoTiempo(seg)}. Tu mejor tiempo en ${NOMBRE[modo]} es ${formatoTiempo(t.mejor)}.`;
             setFin({ titulo: modo === "dia" ? "Resolviste el del día" : "Sudoku resuelto", detalle });
