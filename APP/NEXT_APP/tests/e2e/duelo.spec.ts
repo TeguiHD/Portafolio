@@ -103,8 +103,8 @@ for (const c of CASOS) test.describe(c.nombre, () => {
 
 test("contra el bot, de a dos y otra vez contra el bot: cada partida queda donde iba", async ({ page }) => {
     await silencio(page); await page.goto("/juegos/gato"); await expect(page.locator(".pt")).toBeVisible(); await modo(page, "Fácil");
-    await tocar(page, g(2, 2)); await expect(estado(page)).toHaveText(/^Te toca/, { timeout: 8000 });
-    const fichas = () => page.locator(".gt-casilla > svg").count(); expect(await fichas()).toBe(2);
+    const fichas = () => page.locator(".gt-casilla > svg").count();
+    await tocar(page, g(2, 2)); await expect.poll(fichas, { timeout: 8000 }).toBe(2); await quieta(page);
     await modo(page, "De a dos"); expect(await fichas()).toBe(0); await tocar(page, g(1, 1)); await expect(boton(page, g(1, 1))).toHaveAccessibleName(/: X$/);
     await modo(page, "Contra el bot"); expect(await fichas()).toBe(2); await expect(boton(page, g(2, 2))).toHaveAccessibleName(/: X$/);
 });

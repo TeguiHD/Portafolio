@@ -65,6 +65,17 @@ test("sin venir de «Jugar», crece con la primera jugada; si la persona lo achi
     expect(await page.evaluate(() => !!document.activeElement?.closest("[data-llena]"))).toBe(true);
 });
 
+test("a toda la ventana, tocar una parte vacía no lo achica ni pierde el siguiente clic", async ({ page }) => {
+    for (const slug of TABLEROS) {
+        await page.goto(`/juegos/${slug}#jugar`); await expect(llena(page), slug).toHaveCount(1); await quieta(page);
+        await page.mouse.click(4, 716); await page.waitForTimeout(150); await expect(llena(page), slug).toHaveCount(1); await quieta(page);
+    }
+    // Un clic veloz sobre el dibujo de una opción, sin esperar a que el puntero se quede quieto.
+    await page.goto("/juegos/gato#jugar"); await expect(llena(page)).toHaveCount(1); await quieta(page); await page.getByRole("gridcell").nth(4).focus();
+    const c = (await page.getByRole("radio", { name: "De a dos", exact: true }).boundingBox())!; await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2); await page.mouse.down(); await page.mouse.up();
+    await expect(page.getByRole("radio", { name: "De a dos", exact: true })).toBeChecked(); await expect(llena(page)).toHaveCount(1);
+});
+
 test("una segunda pulsación mientras crece no juega otra casilla", async ({ page }) => {
     await page.goto("/juegos/buscaminas"); await page.waitForLoadState("networkidle");
     const c = (await page.locator(".pt-tablero").boundingBox())!;
