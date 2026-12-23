@@ -72,28 +72,12 @@ export async function POST(request: Request) {
 
         const data = createAccountSchema.parse(body);
 
-        // Resolve currencyId from currency code if needed
-        let currencyId = data.currencyId;
-        if (!currencyId && data.currency) {
-            const currency = await prisma.currency.findUnique({
-                where: { code: data.currency },
-            });
-            if (!currency) {
-                return NextResponse.json({ error: `Moneda ${data.currency} no encontrada` }, { status: 400 });
-            }
-            currencyId = currency.id;
-        }
-
-        // Default to CLP if no currency specified
-        if (!currencyId) {
-            const defaultCurrency = await prisma.currency.findUnique({
-                where: { code: "CLP" },
-            });
-            if (!defaultCurrency) {
-                return NextResponse.json({ error: "Moneda por defecto (CLP) no configurada" }, { status: 500 });
-            }
-            currencyId = defaultCurrency.id;
-        }
+        // Las cuentas son en pesos, como las crea el panel: los totales suman saldos, y un dólar no vale un peso. Lo que se paga en otra
+        // moneda se convierte al registrarlo (_lib/saldos.ts).
+        const pesos = await prisma.currency.findUnique({ where: { code: "CLP" }, select: { id: true } });
+        if (!pesos) return NextResponse.json({ error: "Moneda por defecto (CLP) no configurada" }, { status: 500 });
+        if ((data.currencyId && data.currencyId !== pesos.id) || (!data.currencyId && data.currency && data.currency !== "CLP"))
+            return NextResponse.json({ error: "Las cuentas son en pesos. Un movimiento en otra moneda se convierte al registrarlo." }, { status: 400 });
 
         // Check for duplicate name
         const existing = await prisma.financeAccount.findFirst({
@@ -115,7 +99,7 @@ export async function POST(request: Request) {
                 userId: session.user.id,
                 name: data.name,
                 type: data.type,
-                currencyId: currencyId,
+                currencyId: pesos.id,
                 initialBalance: data.initialBalance,
                 currentBalance: data.initialBalance,
                 icon: data.icon,

@@ -1,295 +1,155 @@
+import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
+import { leerIndicadores } from "@/lib/chile/indicadores.server";
+import { fechaRespaldo, tasaConPesos, tieneTasa } from "@/lib/finanzas/tasa-pesos";
+
 /**
- * Exchange Rate Service
- * 
- * Uses Frankfurter API (free, open source, no API key required)
- * Base currency: EUR (Frankfurter limitation)
- * 
- * Caching strategy:
- * 1. Primary: Redis (4 hour TTL)
- * 2. Fallback: PostgreSQL (ExchangeRateCache table)
- * 
- * @see https://www.frankfurter.app/docs/
+ * Las tasas de cambio de Finanzas, para el convertidor y para guardar un movimiento en otra moneda. Antes eran dos códigos: el de
+ * los movimientos le pedía el peso chileno a Frankfurter, que no lo publica, y al no encontrarlo usaba 1 (23-12-2026).
  */
+const FRANKFURTER_API = "https://api.frankfurter.app";
+const CACHE_TTL_HOURS = 4;
 
-import { prisma } from '@/lib/prisma';
-import { 
-    getCached, 
-    setCached, 
-    CACHE_KEYS, 
-    CACHE_TTL,
-    isRedisAvailable 
-} from '@/lib/redis';
+export type Tasa = { tasa: number; /** «Tasa del 20-11-2026» si el dólar es un respaldo de otro día. */ nota?: string } | { error: string; estado: 400 | 502 };
 
-const FRANKFURTER_API = 'https://api.frankfurter.app';
-
-// Supported currencies (subset for performance)
-export const SUPPORTED_CURRENCIES = [
-    'CLP', 'USD', 'EUR', 'BRL', 'ARS', 'MXN', 'PEN', 'COP', 'GBP', 'JPY'
-] as const;
-
-export type SupportedCurrency = typeof SUPPORTED_CURRENCIES[number];
-
-interface FrankfurterResponse {
-    amount: number;
-    base: string;
-    date: string;
-    rates: Record<string, number>;
-}
-
-interface ExchangeRates {
-    base: string;
-    date: string;
-    rates: Record<string, number>;
-    fetchedAt: Date;
+/** Cuántas unidades de `a` da una de `de`; con `fecha`, la de ese día. Nunca inventa una: si no la hay, dice por qué. */
+export async function tasaEntre(de: string, a: string, fecha?: string): Promise<Tasa> {
+    if (de === a) return { tasa: 1 };
+    const sinTasa = [de, a].find((m) => !tieneTasa(m));
+    if (sinTasa) return { error: `Sin tasa para ${sinTasa}: ninguna de las fuentes la publica`, estado: 400 };
+    let tasa: number | null, nota: string | undefined;
+    if (de === "CLP" || a === "CLP") {
+        // Frankfurter no publica el peso chileno: dólar y euro del día de mindicador.cl, otras monedas vía el dólar.
+        if (fecha) return { error: "Sin tasa histórica del peso chileno", estado: 400 };
+        const ind = await indicadoresPesos();
+        if (!ind) return { error: "No se pudo obtener el dólar del día: intenta de nuevo en un rato", estado: 502 };
+        tasa = await tasaConPesos(de, a, ind, (m) => tasaDelDia("USD", m)); nota = ind.nota;
+    } else tasa = fecha ? await tasaDeUnDia(de, a, fecha) : await tasaDelDia(de, a);
+    return tasa && Number.isFinite(tasa) && tasa > 0 ? { tasa, ...(nota ? { nota } : {}) } : { error: "No se pudo obtener la tasa de cambio", estado: 502 };
 }
 
 /**
- * Fetch latest exchange rates from Frankfurter API
- * Always returns EUR as base (API limitation)
+ * Dólar y euro en pesos: los del día de mindicador.cl, que se guardan cada vez que cambian; si mindicador.cl no
+ * responde, lo último guardado (el 24-11-2026 su HTTPS no respondía). Sin nada guardado, null. Se guardan con base CLP
+ * (dólares y euros por un peso): las demás consultas de la tabla leen solo la base EUR de Frankfurter y no las ven.
  */
-async function fetchFromFrankfurter(): Promise<ExchangeRates | null> {
-    try {
-        const currencies = SUPPORTED_CURRENCIES.filter(c => c !== 'EUR').join(',');
-        const url = `${FRANKFURTER_API}/latest?to=${currencies}`;
-        
-        const response = await fetch(url, {
-            headers: {
-                'Accept': 'application/json',
+let guardado = "";
+async function indicadoresPesos(): Promise<{ dolar: number; euro?: number; nota?: string } | null> {
+    const ind = await leerIndicadores();
+    if (ind) {
+        const valores = { dolar: ind.dolar.valor, euro: ind.euro?.valor };
+        const clave = `${valores.dolar}|${valores.euro ?? ""}`;
+        if (clave !== guardado) {
+            const filas: [string, number][] = [["USD", valores.dolar]];
+            if (valores.euro) filas.push(["EUR", valores.euro]);
+            await Promise.all(filas.map(([moneda, pesos]) => prisma.exchangeRateCache.upsert({
+                where: { baseCurrency_targetCurrency: { baseCurrency: "CLP", targetCurrency: moneda } },
+                update: { rate: 1 / pesos, fetchedAt: new Date() },
+                create: { baseCurrency: "CLP", targetCurrency: moneda, rate: 1 / pesos },
+            }))).then(() => { guardado = clave; }).catch((e) => logger.error("[Tasas] No se guardó el dólar del día", e));
+        }
+        return valores;
+    }
+    // El euro guardado solo se usa si es del mismo día que el dólar (no se mezcla un dólar de hoy con un euro viejo).
+    const filas = await prisma.exchangeRateCache.findMany({ where: { baseCurrency: "CLP", targetCurrency: { in: ["USD", "EUR"] } } });
+    const usd = filas.find((f) => f.targetCurrency === "USD"), eur = filas.find((f) => f.targetCurrency === "EUR");
+    if (!usd) return null;
+    const { vigente, texto } = fechaRespaldo(usd.fetchedAt);
+    if (!vigente) return null;
+    const mismoDia = eur && eur.fetchedAt.toDateString() === usd.fetchedAt.toDateString();
+    return { dolar: 1 / usd.rate, ...(mismoDia && eur ? { euro: 1 / eur.rate } : {}), ...(texto ? { nota: texto } : {}) };
+}
+
+async function tasaDelDia(from: string, to: string): Promise<number> {
+    const cacheExpiry = new Date(Date.now() - CACHE_TTL_HOURS * 60 * 60 * 1000);
+
+    // EUR is the base in Frankfurter
+    if (from === "EUR") {
+        // Direct lookup: EUR -> target
+        const cached = await prisma.exchangeRateCache.findFirst({
+            where: {
+                baseCurrency: "EUR",
+                targetCurrency: to,
+                fetchedAt: { gte: cacheExpiry },
             },
-            // 10 second timeout
-            signal: AbortSignal.timeout(10000),
         });
+
+        if (cached) return cached.rate;
+
+        // Fetch fresh
+        return await pedirTasa(from, to);
+    }
+
+    if (to === "EUR") {
+        // Inverse: from -> EUR
+        const cached = await prisma.exchangeRateCache.findFirst({
+            where: {
+                baseCurrency: "EUR",
+                targetCurrency: from,
+                fetchedAt: { gte: cacheExpiry },
+            },
+        });
+
+        if (cached) return 1 / cached.rate;
+
+        // Fetch fresh
+        return await pedirTasa(from, to);
+    }
+
+    // Cross rate: from -> EUR -> to
+    const [fromToEur, eurToTarget] = await Promise.all([
+        prisma.exchangeRateCache.findFirst({
+            where: {
+                baseCurrency: "EUR",
+                targetCurrency: from,
+                fetchedAt: { gte: cacheExpiry },
+            },
+        }),
+        prisma.exchangeRateCache.findFirst({
+            where: {
+                baseCurrency: "EUR",
+                targetCurrency: to,
+                fetchedAt: { gte: cacheExpiry },
+            },
+        }),
+    ]);
+
+    if (fromToEur && eurToTarget) {
+        return eurToTarget.rate / fromToEur.rate;
+    }
+
+    // Fetch fresh
+    return await pedirTasa(from, to);
+}
+
+async function pedirTasa(from: string, to: string): Promise<number> {
+    try {
+        const response = await fetch(`${FRANKFURTER_API}/latest?from=${from}&to=${to}`);
 
         if (!response.ok) {
-            console.error(`[ExchangeRate] Frankfurter API error: ${response.status}`);
-            return null;
+            throw new Error(`Frankfurter API error: ${response.status}`);
         }
 
-        const data: FrankfurterResponse = await response.json();
-        
-        return {
-            base: data.base,
-            date: data.date,
-            rates: { EUR: 1, ...data.rates },
-            fetchedAt: new Date(),
-        };
+        const data = await response.json();
+        return data.rates[to];
     } catch (error) {
-        console.error('[ExchangeRate] Failed to fetch from Frankfurter:', error);
-        return null;
+        logger.error("[Tasas] Frankfurter no respondió", error);
+        return 0;
     }
 }
 
-/**
- * Save rates to PostgreSQL as fallback cache
- */
-async function saveToDatabase(rates: ExchangeRates): Promise<void> {
+async function tasaDeUnDia(from: string, to: string, date: string): Promise<number> {
     try {
-        const operations = Object.entries(rates.rates).map(([currency, rate]) => 
-            prisma.exchangeRateCache.upsert({
-                where: {
-                    baseCurrency_targetCurrency: {
-                        baseCurrency: 'EUR',
-                        targetCurrency: currency,
-                    },
-                },
-                update: {
-                    rate,
-                    fetchedAt: rates.fetchedAt,
-                },
-                create: {
-                    baseCurrency: 'EUR',
-                    targetCurrency: currency,
-                    rate,
-                    fetchedAt: rates.fetchedAt,
-                },
-            })
-        );
+        const response = await fetch(`${FRANKFURTER_API}/${date}?from=${from}&to=${to}`);
 
-        await prisma.$transaction(operations);
-        console.log(`[ExchangeRate] Saved ${operations.length} rates to database`);
+        if (!response.ok) {
+            throw new Error(`Frankfurter API error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        return data.rates[to];
     } catch (error) {
-        console.error('[ExchangeRate] Failed to save to database:', error);
+        logger.error("[Tasas] Sin la tasa de ese día", error);
+        return 0;
     }
-}
-
-/**
- * Load rates from PostgreSQL fallback
- */
-async function loadFromDatabase(): Promise<ExchangeRates | null> {
-    try {
-        const cachedRates = await prisma.exchangeRateCache.findMany({
-            where: {
-                baseCurrency: 'EUR',
-            },
-            orderBy: {
-                fetchedAt: 'desc',
-            },
-        });
-
-        if (cachedRates.length === 0) return null;
-
-        const rates: Record<string, number> = {};
-        let latestDate: Date | null = null;
-
-        for (const cached of cachedRates) {
-            rates[cached.targetCurrency] = cached.rate;
-            if (!latestDate || cached.fetchedAt > latestDate) {
-                latestDate = cached.fetchedAt;
-            }
-        }
-
-        return {
-            base: 'EUR',
-            date: latestDate?.toISOString().split('T')[0] || new Date().toISOString().split('T')[0],
-            rates,
-            fetchedAt: latestDate || new Date(),
-        };
-    } catch (error) {
-        console.error('[ExchangeRate] Failed to load from database:', error);
-        return null;
-    }
-}
-
-/**
- * Get exchange rates with caching strategy:
- * 1. Check Redis cache
- * 2. Fetch from Frankfurter API
- * 3. Fallback to PostgreSQL
- */
-export async function getExchangeRates(): Promise<ExchangeRates> {
-    const cacheKey = `${CACHE_KEYS.EXCHANGE_RATE}:latest`;
-
-    // 1. Try Redis cache
-    if (await isRedisAvailable()) {
-        const cached = await getCached<ExchangeRates>(cacheKey);
-        if (cached) {
-            console.log('[ExchangeRate] Served from Redis cache');
-            return cached;
-        }
-    }
-
-    // 2. Fetch from API
-    const fresh = await fetchFromFrankfurter();
-    if (fresh) {
-        // Save to Redis
-        if (await isRedisAvailable()) {
-            await setCached(cacheKey, fresh, CACHE_TTL.EXCHANGE_RATE);
-        }
-        // Save to PostgreSQL as fallback
-        await saveToDatabase(fresh);
-        console.log('[ExchangeRate] Fetched fresh rates from Frankfurter');
-        return fresh;
-    }
-
-    // 3. Fallback to PostgreSQL
-    const fallback = await loadFromDatabase();
-    if (fallback) {
-        console.log('[ExchangeRate] Served from PostgreSQL fallback');
-        // Try to cache in Redis for next request
-        if (await isRedisAvailable()) {
-            await setCached(cacheKey, fallback, CACHE_TTL.EXCHANGE_RATE);
-        }
-        return fallback;
-    }
-
-    // 4. Last resort: return default rates
-    console.warn('[ExchangeRate] Using hardcoded default rates');
-    return {
-        base: 'EUR',
-        date: new Date().toISOString().split('T')[0],
-        rates: {
-            EUR: 1,
-            USD: 1.08,
-            CLP: 1020,
-            BRL: 5.90,
-            ARS: 980,
-            MXN: 18.50,
-            PEN: 4.05,
-            COP: 4300,
-            GBP: 0.86,
-            JPY: 162,
-        },
-        fetchedAt: new Date(),
-    };
-}
-
-/**
- * Convert amount between currencies
- * All conversions go through EUR as intermediate
- * 
- * @param amount - Amount to convert
- * @param from - Source currency code
- * @param to - Target currency code
- * @returns Converted amount
- */
-export async function convertCurrency(
-    amount: number,
-    from: SupportedCurrency,
-    to: SupportedCurrency
-): Promise<number> {
-    if (from === to) return amount;
-
-    const rates = await getExchangeRates();
-
-    // Convert to EUR first, then to target currency
-    // EUR rate is always 1
-    const fromRate = rates.rates[from] || 1;
-    const toRate = rates.rates[to] || 1;
-
-    // amount in FROM -> EUR -> TO
-    const amountInEur = amount / fromRate;
-    const amountInTarget = amountInEur * toRate;
-
-    return amountInTarget;
-}
-
-/**
- * Get exchange rate between two currencies
- */
-export async function getExchangeRate(
-    from: SupportedCurrency,
-    to: SupportedCurrency
-): Promise<number> {
-    if (from === to) return 1;
-
-    const rates = await getExchangeRates();
-
-    const fromRate = rates.rates[from] || 1;
-    const toRate = rates.rates[to] || 1;
-
-    return toRate / fromRate;
-}
-
-/**
- * Format currency amount with proper symbol and decimals
- */
-export function formatCurrency(
-    amount: number,
-    currencyCode: SupportedCurrency,
-    locale: string = 'es-CL'
-): string {
-    return new Intl.NumberFormat(locale, {
-        style: 'currency',
-        currency: currencyCode,
-        minimumFractionDigits: currencyCode === 'CLP' || currencyCode === 'JPY' || currencyCode === 'COP' ? 0 : 2,
-        maximumFractionDigits: currencyCode === 'CLP' || currencyCode === 'JPY' || currencyCode === 'COP' ? 0 : 2,
-    }).format(amount);
-}
-
-/**
- * Get all rates relative to a specific base currency
- * Useful for displaying rates in user's preferred currency
- */
-export async function getRatesForBase(baseCurrency: SupportedCurrency): Promise<Record<string, number>> {
-    const rates = await getExchangeRates();
-    const result: Record<string, number> = {};
-
-    const baseRate = rates.rates[baseCurrency] || 1;
-
-    for (const [currency, rate] of Object.entries(rates.rates)) {
-        // Calculate rate relative to the requested base
-        result[currency] = rate / baseRate;
-    }
-
-    return result;
 }

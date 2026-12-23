@@ -5,6 +5,9 @@ import { hasPermission } from "@/lib/permission-check";
 import { Prisma, Role, TransactionType, AccountType, BudgetPeriod } from '@/generated/prisma/client';
 import { z } from "zod";
 import { logger } from "@/lib/logger";
+import { moverSaldos } from "../_lib/saldos";
+import { convertir, type Movimiento } from "@/modules/finance/calculos";
+import { tasaEntre } from "@/services/exchange-rate";
 import { leerFechaPlanilla, leerMontoPlanilla, sinRepetidas, transaccionesDeCsv } from "@/modules/finance/planilla";
 
 const importTransactionSchema = z.object({
@@ -14,6 +17,7 @@ const importTransactionSchema = z.object({
     description: z.string().optional().nullable(),
     category: z.string().optional().nullable(),
     account: z.string().optional().nullable(),
+    toAccount: z.string().optional().nullable(),
     currency: z.string().optional().default("CLP"),
     merchant: z.string().optional().nullable(),
     notes: z.string().optional().nullable(),
@@ -156,10 +160,11 @@ export async function POST(request: NextRequest) {
                         continue;
                     }
 
-                    let currencyId = defaultCurrency.id;
-                    if (acc.currency) {
-                        const currency = await prisma.currency.findUnique({ where: { code: acc.currency } });
-                        if (currency) currencyId = currency.id;
+                    // En pesos, igual que las que se crean en el panel (accounts/route.ts).
+                    if (acc.currency && acc.currency !== "CLP") {
+                        results.accounts.skipped++;
+                        results.accounts.errors.push(`Cuenta «${acc.name.slice(0, 40)}»: las cuentas son en pesos y esta viene en ${acc.currency.slice(0, 8)}`);
+                        continue;
                     }
 
                     await prisma.financeAccount.create({
@@ -167,7 +172,7 @@ export async function POST(request: NextRequest) {
                             userId,
                             name: acc.name,
                             type: (acc.type as AccountType) || "CHECKING",
-                            currencyId,
+                            currencyId: defaultCurrency.id,
                             initialBalance: acc.initialBalance || 0,
                             currentBalance: acc.initialBalance || 0,
                             color: acc.color,
@@ -212,7 +217,7 @@ export async function POST(request: NextRequest) {
         }
 
         // Get user's accounts and categories for transaction mapping
-        const accounts = await prisma.financeAccount.findMany({ where: { userId } });
+        const accounts = await prisma.financeAccount.findMany({ where: { userId, isActive: true } });
         const categories = await prisma.financeCategory.findMany({
             where: { OR: [{ userId }, { userId: null }] },
         });
@@ -220,34 +225,50 @@ export async function POST(request: NextRequest) {
 
         // 3. Transacciones: primero se entienden todas, después se descartan las que ya están y el resto entra por lotes.
         if (importedData.transactions?.length) {
-            const r = results.transactions, monedas = new Map((await prisma.currency.findMany({ select: { id: true, code: true } })).map((m) => [m.code, m.id]));
-            const cuentaDe = new Map(accounts.map((a) => [a.name.toLowerCase(), a])), listas: Prisma.TransactionCreateManyInput[] = [];
+            const r = results.transactions, monedas = new Map((await prisma.currency.findMany({ select: { id: true, code: true } })).map((m) => [m.id, m.code]));
+            const cuentaDe = new Map(accounts.map((a) => [a.name.toLowerCase(), a])), listas: (Prisma.TransactionCreateManyInput & Movimiento)[] = [];
             const omitir = (motivo: string) => { r.skipped++; if (r.errors.length < 20) r.errors.push(motivo); };
+            // Cada tasa se pide una sola vez por archivo.
+            const tasas = new Map<string, ReturnType<typeof tasaEntre>>(), tasaDe = (de: string, a: string) => { const k = `${de}>${a}`; if (!tasas.has(k)) tasas.set(k, tasaEntre(de, a)); return tasas.get(k)!; };
             for (const tx of importedData.transactions) {
-                const type: TransactionType = tx.type === "Ingreso" || tx.type === "INCOME" ? "INCOME" : tx.type === "Gasto" || tx.type === "EXPENSE" ? "EXPENSE" : "TRANSFER";
+                const escrito: TransactionType = tx.type === "Ingreso" || tx.type === "INCOME" ? "INCOME" : tx.type === "Gasto" || tx.type === "EXPENSE" ? "EXPENSE" : "TRANSFER";
                 const cual = (tx.description || tx.merchant || tx.date).slice(0, 60), account = tx.account ? cuentaDe.get(tx.account.toLowerCase()) : defaultAccount;
                 const amount = typeof tx.amount === "string" ? leerMontoPlanilla(tx.amount) : tx.amount, dia = leerFechaPlanilla(tx.date);
                 if (!account) { omitir(tx.account ? `«${cual}»: no existe la cuenta «${tx.account.slice(0, 40)}»` : `«${cual}»: primero crea una cuenta`); continue; }
                 if (amount === null || !Number.isFinite(amount)) { omitir(`«${cual}»: no se entiende el monto «${String(tx.amount).slice(0, 40)}»`); continue; }
                 if (!dia) { omitir(`«${cual}»: no se entiende la fecha «${tx.date.slice(0, 40)}»`); continue; }
-                const nombre = tx.category?.toLowerCase();
+                const destino = escrito === "TRANSFER" && tx.toAccount ? cuentaDe.get(tx.toAccount.toLowerCase()) : undefined;
+                if (escrito === "TRANSFER" && tx.toAccount && (!destino || destino.id === account.id)) { omitir(`«${cual}»: ${destino ? "la cuenta de destino es la misma" : `no existe la cuenta «${tx.toAccount.slice(0, 40)}»`}`); continue; }
+                // Sin una cuenta propia de destino no es un traspaso: es plata que salió o que entró, y lo dice el signo.
+                const type: TransactionType = escrito === "TRANSFER" && !destino ? (amount < 0 ? "EXPENSE" : "INCOME") : escrito;
+                const suya = monedas.get(account.currencyId) ?? "CLP", moneda = /^(clp\$?|pesos?|\$)$/i.test(tx.currency.trim()) ? "CLP" : tx.currency.trim().toUpperCase(), t = await tasaDe(moneda, suya);
+                if ("error" in t) { omitir(`«${cual}»: ${t.error}`); continue; }
+                const nombre = tx.category?.toLowerCase(), convertida = moneda !== suya;
                 listas.push({
-                    userId, type, accountId: account.id, amount: Math.abs(amount), transactionDate: new Date(dia),
+                    userId, type, accountId: account.id, toAccountId: destino?.id ?? null, transactionDate: new Date(dia), source: "import",
+                    amount: convertida ? convertir(Math.abs(amount), t.tasa, suya) : Math.abs(amount), currencyId: account.currencyId,
+                    ...(convertida ? { originalAmount: Math.abs(amount), originalCurrency: moneda, exchangeRate: t.tasa } : {}),
                     categoryId: nombre ? categories.find((c) => c.name.toLowerCase() === nombre && (c.type === type || type === "TRANSFER"))?.id : undefined,
-                    currencyId: monedas.get(tx.currency) ?? defaultCurrency.id, description: tx.description || null, merchant: tx.merchant || null, notes: tx.notes || null,
+                    description: tx.description || null, merchant: tx.merchant || null, notes: tx.notes || null,
                 });
             }
             if (listas.length) {
                 const [desde, hasta] = listas.reduce(([a, b], t) => { const f = +(t.transactionDate as Date); return [Math.min(a, f), Math.max(b, f)]; }, [Infinity, -Infinity]);
                 const ya = await prisma.transaction.findMany({
                     where: { userId, isDeleted: false, transactionDate: { gte: new Date(desde), lte: new Date(hasta) } },
-                    select: { accountId: true, type: true, amount: true, currencyId: true, description: true, transactionDate: true },
+                    select: { accountId: true, toAccountId: true, type: true, amount: true, originalAmount: true, originalCurrency: true, description: true, transactionDate: true },
                 });
-                const clave = (t: { accountId: string; type: string; amount: number; currencyId: string; description?: string | null; transactionDate?: Date | string }) =>
-                    JSON.stringify([t.accountId, t.type, t.amount, t.currencyId, t.description ?? "", +new Date(t.transactionDate!)]);
+                // Se compara lo que decía la planilla, no lo convertido: con la tasa de otro día la misma compra parecería nueva.
+                const clave = (t: { accountId: string; toAccountId?: string | null; type: string; amount: number; originalAmount?: number | null; originalCurrency?: string | null; description?: string | null; transactionDate?: Date | string }) =>
+                    JSON.stringify([t.accountId, t.toAccountId ?? "", t.type, t.originalAmount ?? t.amount, t.originalCurrency ?? "", t.description ?? "", +new Date(t.transactionDate!)]);
                 const nuevas = sinRepetidas(ya.map(clave), listas, clave), repetidas = listas.length - nuevas.length;
                 if (repetidas) { r.skipped += repetidas; r.errors.unshift(repetidas === 1 ? "1 ya estaba" : `${repetidas} ya estaban`); }
-                for (let i = 0; i < nuevas.length; i += 500) r.imported += (await prisma.transaction.createMany({ data: nuevas.slice(i, i + 500) })).count;
+                // Los movimientos y los saldos entran juntos o no entra nada. Antes el saldo no se movía, y borrar uno importado sí lo descontaba.
+                await prisma.$transaction(async (tx) => {
+                    for (let i = 0; i < nuevas.length; i += 500) await tx.transaction.createMany({ data: nuevas.slice(i, i + 500) });
+                    await moverSaldos(tx, nuevas, 1);
+                }, { timeout: 60_000, maxWait: 10_000 });
+                r.imported += nuevas.length;
             }
         }
 

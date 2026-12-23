@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { anterior, avisoDeVencimiento, cambio, claveDe, claveMes, leerMes, limites, mesDeHoy, moverMes, parte, presupuestoDelMes, proyectar, resumenDeMeses, totales, ultimosMeses } from "../../src/modules/finance/calculos";
+import { anterior, avisoDeVencimiento, cambio, claveDe, claveMes, leerMes, limites, mesDeHoy, moverMes, parte, presupuestoDelMes, proyectar, resumenDeMeses, totales, ultimosMeses, convertir, netos } from "../../src/modules/finance/calculos";
 
 const dia = (d: string) => new Date(`${d}T00:00:00Z`), corte = (a: { inicio: Date; fin: Date }) => [a.inicio.toISOString().slice(0, 10), a.fin.toISOString().slice(0, 10)];
 
@@ -66,4 +66,19 @@ test("los promedios usan los meses cerrados con movimientos, no los vacíos ni e
 test("un pago vencido sigue avisando hasta que se registra o se salta", () => {
     expect(avisoDeVencimiento("Luz", 4, 3)).toBeNull(); expect(avisoDeVencimiento("Luz", 3, 3)?.texto).toBe("Tu pago de Luz vence en 3 días."); expect(avisoDeVencimiento("Luz", 0, 0)?.texto).toBe("Tu pago de Luz vence hoy.");
     expect(avisoDeVencimiento("Luz", -1, 3)).toMatchObject({ atrasado: true, titulo: "Pago «Luz» atrasado" }); expect(avisoDeVencimiento("Luz", -40, 0)?.texto).toMatch(/^Venció hace 40 días\./);
+});
+
+test("cada movimiento mueve los saldos con una sola regla, y borrarlo los deja como estaban", () => {
+    const lista = [
+        { type: "INCOME", amount: 100, accountId: "a", toAccountId: null }, { type: "EXPENSE", amount: 30, accountId: "a", toAccountId: null },
+        { type: "TRANSFER", amount: 50, accountId: "a", toAccountId: "b" }, { type: "EXPENSE", amount: 5, accountId: "b", toAccountId: null },
+    ];
+    expect([...netos(lista)]).toEqual([["a", 20], ["b", 45]]); expect([...netos(lista, -1)]).toEqual([["a", -20], ["b", -45]]);
+    // Una transferencia sin destino no mueve nada, y lo que se compensa no se toca.
+    expect([...netos([{ type: "TRANSFER", amount: 9, accountId: "a", toAccountId: null }])]).toEqual([]);
+    expect([...netos([{ type: "INCOME", amount: 9, accountId: "a", toAccountId: null }, { type: "EXPENSE", amount: 9, accountId: "a", toAccountId: null }])]).toEqual([]);
+});
+
+test("un monto convertido queda con los decimales de la moneda que lo recibe", () => {
+    expect(convertir(12.5, 941.237, "CLP")).toBe(11765); expect(convertir(10_000, 1 / 941.237, "USD")).toBe(10.62); expect(convertir(1, 0.0001, "CLP")).toBe(0);
 });

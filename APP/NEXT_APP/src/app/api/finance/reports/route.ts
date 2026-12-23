@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { hasPermission } from "@/lib/permission-check";
 import { anterior, cambio, leerMes, limites, parte, totales } from "@/modules/finance/calculos";
+import { formatCurrency } from "@/lib/currency";
 import { prisma } from "@/lib/prisma";
 import type { Role } from '@/generated/prisma/client';
 
@@ -222,7 +223,7 @@ interface InsightParams {
     contra: string;
 }
 
-function generateInsights(params: InsightParams): Array<{ type: string; icon: string; title: string; description: string; impact: "high" | "medium" | "low" }> {
+function generateInsights(params: InsightParams): Array<{ type: string; icon: string; title: string; description: string; impact: "high" | "medium" | "low" | "info" }> {
     const insights = [];
     const { currentExpenses, prevExpenses, categoryBreakdown, currentTransactions, dailyData, contra } = params;
 
@@ -234,7 +235,7 @@ function generateInsights(params: InsightParams): Array<{ type: string; icon: st
                 type: "spending_increase",
                 icon: "📈",
                 title: "Gastos aumentaron significativamente",
-                description: `Gastaste ${Math.abs(Math.round(change))}% más que en ${contra}. Revisa tus categorías principales.`,
+                description: `Gastaste ${Math.abs(Math.round(change))} % más que en ${contra}. Revisa tus categorías principales.`,
                 impact: "high" as const,
             });
         } else if (change < -15) {
@@ -242,7 +243,7 @@ function generateInsights(params: InsightParams): Array<{ type: string; icon: st
                 type: "spending_decrease",
                 icon: "🎉",
                 title: "¡Excelente control de gastos!",
-                description: `Redujiste tus gastos en ${Math.abs(Math.round(change))}% frente a ${contra}.`,
+                description: `Redujiste tus gastos en ${Math.abs(Math.round(change))} % frente a ${contra}.`,
                 impact: "low" as const,
             });
         }
@@ -254,8 +255,8 @@ function generateInsights(params: InsightParams): Array<{ type: string; icon: st
         insights.push({
             type: "category_spike",
             icon: "⚠️",
-            title: `${biggestIncrease.category.icon || "📈"} ${biggestIncrease.category.name} aumentó ${Math.round(biggestIncrease.delta)}%`,
-            description: `Esta categoría pasó de $${formatAmount(biggestIncrease.prevAmount)} a $${formatAmount(biggestIncrease.amount)}.`,
+            title: `${biggestIncrease.category.name} aumentó ${Math.round(biggestIncrease.delta)} %`,
+            description: `Esta categoría pasó de ${formatCurrency(biggestIncrease.prevAmount)} a ${formatCurrency(biggestIncrease.amount)}.`,
             impact: "medium" as const,
         });
     }
@@ -268,40 +269,35 @@ function generateInsights(params: InsightParams): Array<{ type: string; icon: st
             type: "small_expenses",
             icon: "🐜",
             title: "Gastos hormiga detectados",
-            description: `${smallTransactions.length} transacciones menores a $10k suman $${formatAmount(smallTotal)}. Considera reducir compras impulsivas.`,
+            description: `${smallTransactions.length} compras de menos de $10.000 suman ${formatCurrency(smallTotal)}.`,
             impact: "medium" as const,
         });
     }
 
-    // Insight 4: Highest spending day
-    const maxDay = dailyData.reduce((max, d) => (d.expense > max.expense ? d : max), dailyData[0]);
-    if (maxDay && maxDay.expense > currentExpenses * 0.15) {
+    // El día más caro, si hay con qué compararlo: con uno o dos días de gasto, el mayor no dice nada.
+    const conGasto = dailyData.filter((d) => d.expense > 0), maxDay = conGasto.reduce<DailyDataItem | null>((max, d) => (max && max.expense >= d.expense ? max : d), null);
+    if (maxDay && conGasto.length >= 3 && maxDay.expense > currentExpenses * 0.25) {
         insights.push({
             type: "peak_day",
             icon: "📅",
-            title: `Día ${maxDay.day}: Pico de gastos`,
-            description: `El día ${maxDay.day} gastaste $${formatAmount(maxDay.expense)}, representando ${Math.round((maxDay.expense / currentExpenses) * 100)}% del mes.`,
-            impact: "low" as const,
+            title: `El día más caro fue el ${maxDay.day}`,
+            description: `Gastaste ${formatCurrency(maxDay.expense)}, el ${Math.round((maxDay.expense / currentExpenses) * 100)} % del mes.`,
+            impact: "info" as const,
         });
     }
 
-    // Insight 5: Dominant category
-    if (categoryBreakdown.length > 0 && categoryBreakdown[0].percentage > 40) {
-        const top = categoryBreakdown[0];
+    // Una categoría que se lleva casi todo; si lo que manda es no tener categoría, lo útil es ponerla.
+    const top = categoryBreakdown[0];
+    if (top && top.percentage > 40) {
+        const sin = top.category.id === "uncategorized";
         insights.push({
-            type: "dominant_category",
+            type: sin ? "uncategorized" : "dominant_category",
             icon: top.category.icon || "📊",
-            title: `${top.category.name} domina tu gasto`,
-            description: `${Math.round(top.percentage)}% de tus gastos van a esta categoría. ¿Es intencional?`,
+            title: sin ? "Muchos gastos sin categoría" : `${top.category.name} se lleva la mayor parte`,
+            description: sin ? `Son ${top.count === 1 ? "1 movimiento" : `${top.count} movimientos`} por ${formatCurrency(top.amount)}. Ponles una para ver en qué se va tu plata.` : `Es el ${Math.round(top.percentage)} % de tus gastos del mes.`,
             impact: "medium" as const,
         });
     }
 
     return insights.slice(0, 5); // Max 5 insights
-}
-
-function formatAmount(amount: number): string {
-    if (amount >= 1000000) return `${(amount / 1000000).toFixed(1)}M`;
-    if (amount >= 1000) return `${(amount / 1000).toFixed(0)}k`;
-    return amount.toString();
 }

@@ -22,11 +22,16 @@ test("lo que se exporta vuelve igual, con comillas, saltos de línea y tildes; u
 test("un CSV de banco se entiende por el nombre de sus columnas", () => {
     expect(transaccionesDeCsv("Fecha;Glosa;Monto\r\n23/12/2026;Supermercado;-15.990\r\n24/12/2026;Sueldo;1.250.000\r\n;sin fecha;1\r\n")).toEqual([
         { date: "23/12/2026", description: "Supermercado", amount: "-15.990", type: "EXPENSE", currency: "CLP" }, { date: "24/12/2026", description: "Sueldo", amount: "1.250.000", type: "INCOME", currency: "CLP" }]);
-    expect(transaccionesDeCsv("Fecha,Tipo,Monto\n1/2/2026,Cargo,500\n1/2/2026,Abono,500\n1/2/2026,Otro,-5\n1/2/2026,Transferencia,5").map((t) => t.type)).toEqual(["EXPENSE", "INCOME", "EXPENSE", "TRANSFER"]);
+    expect(transaccionesDeCsv("Fecha,Tipo,Monto\n1/2/2026,Cargo,500\n1/2/2026,Abono,500\n1/2/2026,Otro,-5\n1/2/2026,Transferencia,5").map((t) => t.type)).toEqual(["EXPENSE", "INCOME", "EXPENSE", "INCOME"]);
     expect(transaccionesDeCsv("")).toEqual([]);
 });
 
 test("importar dos veces la misma cartola no duplica, y dos compras iguales del mismo día siguen siendo dos", () => {
     const cartola = ["café", "café", "pan"], yo = (x: string) => x;
     expect(sinRepetidas([], cartola, yo)).toEqual(cartola); expect(sinRepetidas(cartola, cartola, yo)).toEqual([]); expect(sinRepetidas(["café"], cartola, yo)).toEqual(["café", "pan"]);
+});
+
+test("una transferencia trae la cuenta de destino; sin ella es plata que entró o salió, y lo dice el signo", () => {
+    const [entre, salio, entro] = transaccionesDeCsv("Fecha;Tipo;Monto;Cuenta;Cuenta destino\n1/2/2026;Transferencia;500;Vista;Ahorro\n1/2/2026;Transferencia;-700;Vista;\n1/2/2026;Transferencia;900;Vista;");
+    expect([entre!.type, entre!.toAccount]).toEqual(["TRANSFER", "Ahorro"]); expect(salio!.type).toBe("EXPENSE"); expect(entro!.type).toBe("INCOME");
 });

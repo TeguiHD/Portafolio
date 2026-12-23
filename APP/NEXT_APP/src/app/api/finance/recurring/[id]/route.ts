@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 import type { Prisma } from '@/generated/prisma/client';
 import { accesoFinanzas, categoriaUsable, cuentaPropia, monedaActiva } from "../../_lib/acceso";
+import { enMonedaDeCuenta, moverSaldos, type EnCuenta } from "../../_lib/saldos";
 import { diaAncla, editarRecurrenteSchema, esFrecuencia, primeraFecha, siguienteFecha, tipoDeRecurrente } from "../../_lib/recurrentes";
 import { diaGuardado, diasEntre, hoyChile } from "@/modules/finance/fechas";
 
@@ -190,22 +191,17 @@ export async function PATCH(request: Request, { params }: RouteParams) {
         }
 
         // Cuenta para registrar el pago: la del pago si sigue siendo propia y activa; si no, la principal.
-        let accountId: string | null = null;
+        let accountId: string | null = null, enCuenta: EnCuenta | null = null;
         if (action === "mark_paid") {
-            const propia = existing.accountId ? await cuentaPropia(userId, existing.accountId) : null;
-            if (propia) {
-                accountId = propia.id;
-            } else {
-                const principal = await prisma.financeAccount.findFirst({
-                    where: { userId, isActive: true },
-                    orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
-                    select: { id: true },
-                });
-                if (!principal) {
-                    return NextResponse.json({ error: "No hay cuenta disponible para registrar el pago" }, { status: 400 });
-                }
-                accountId = principal.id;
-            }
+            const cuenta = (existing.accountId ? await cuentaPropia(userId, existing.accountId) : null) ?? (await prisma.financeAccount.findFirst({
+                where: { userId, isActive: true },
+                orderBy: [{ isDefault: "desc" }, { createdAt: "asc" }],
+                select: { id: true, currencyId: true, currency: { select: { code: true } } },
+            }));
+            if (!cuenta) return NextResponse.json({ error: "No hay cuenta disponible para registrar el pago" }, { status: 400 });
+            const montos = await enMonedaDeCuenta(existing.amount, existing.currencyId, cuenta);
+            if ("error" in montos) return NextResponse.json({ error: montos.error }, { status: 400 });
+            accountId = cuenta.id; enCuenta = montos;
         }
 
         const ancla = diaAncla(existing.startDate, existing.frequency.toLowerCase() === "monthly" ? existing.dayOfMonth : null);
@@ -224,15 +220,14 @@ export async function PATCH(request: Request, { params }: RouteParams) {
             if (avance.count === 0) throw new YaRegistrado();
 
             let creada: { id: string; amount: number } | null = null;
-            if (action === "mark_paid" && accountId) {
+            if (enCuenta && accountId) {
                 creada = await tx.transaction.create({
                     data: {
                         userId,
-                        amount: existing.amount,
+                        ...enCuenta,
                         type: transactionType,
                         categoryId: existing.categoryId,
                         accountId,
-                        currencyId: existing.currencyId,
                         description: existing.name,
                         merchant: existing.name,
                         // El día de hoy en Chile, guardado como los demás movimientos (medianoche UTC de ese día).
@@ -242,12 +237,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
                     },
                     select: { id: true, amount: true },
                 });
-                await tx.financeAccount.update({
-                    where: { id: accountId },
-                    data: {
-                        currentBalance: transactionType === "INCOME" ? { increment: existing.amount } : { decrement: existing.amount },
-                    },
-                });
+                await moverSaldos(tx, [{ type: transactionType, amount: creada.amount, accountId, toAccountId: null }], 1);
             }
 
             return creada;

@@ -53,6 +53,9 @@ export interface TransactionListItem {
     category: { id: string; name: string; icon: string | null } | null;
     account: { id: string; name: string; currency: { code: string; symbol: string } };
     currency: { id: string; code: string; symbol: string };
+    /** Lo que se pagó en otra moneda, si el monto se convirtió a la de la cuenta. */
+    originalAmount?: number | null;
+    originalCurrency?: string | null;
 }
 
 interface TransactionListProps {
@@ -365,6 +368,7 @@ export function TransactionList({ onEdit, onDelete }: TransactionListProps) {
                                     <p className="truncate font-medium text-[var(--txt)]">{nombre}</p>
                                     <p className="truncate text-sm text-[var(--mut)]">
                                         {tipo.label}, {transaction.account.name}, {formatDate(transaction.transactionDate)}
+                                        {transaction.originalAmount && transaction.originalCurrency ? `, ${formatCurrency(transaction.originalAmount, transaction.originalCurrency as SupportedCurrency)}` : ""}
                                     </p>
                                 </div>
 
