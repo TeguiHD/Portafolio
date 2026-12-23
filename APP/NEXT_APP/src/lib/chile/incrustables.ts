@@ -9,6 +9,6 @@ export const INCRUSTABLES: Record<string, { nombre: string; alto: number }> = {
     "horas-extra": { nombre: "Calculadora de horas extra", alto: 1360 },
     "dias-habiles": { nombre: "Calculadora de días hábiles", alto: 1210 },
     feriados: { nombre: "Feriados de Chile y planificador de vacaciones", alto: 2660 },
-    notas: { nombre: "Calculadora de notas", alto: 1480 },
+    notas: { nombre: "Calculadora de notas", alto: 1400 },
     "reajuste-ipc": { nombre: "Calculadora de reajuste por IPC", alto: 1310 },
 };
