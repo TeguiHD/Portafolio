@@ -89,7 +89,7 @@ async function Resultados({ userId, q, donde, orden, conSueldo, soloChile }: { u
             <ul className="border-t border-[var(--linea)]">
                 {filas.slice(0, TOPE).map(({ o, c, sueldo, chile }, i) => (
                     <li key={`${o.portal}|${o.externo}`} className={`grid gap-x-6 gap-y-3 border-b border-[var(--linea)] py-5 md:grid-cols-[minmax(0,1fr)_auto] ${i > 5 ? "[content-visibility:auto] [contain-intrinsic-size:auto_180px]" : ""}`}>
-                        <div className="min-w-0 space-y-1.5">
+                        <div className="flex min-w-0 flex-col gap-1.5">
                             <h3 className="m-0 text-base font-semibold leading-snug text-[var(--txt)]">{o.titulo}</h3>
                             <p className="m-0 text-sm text-[var(--mut)]">{o.empresa}{o.empresaPais && o.empresaPais !== "CL" ? ` (${o.empresaPais})` : ""}</p>
                             {o.sueldo && <p className="m-0 text-sm text-[var(--txt)]">{escribirSueldo(o.sueldo)}{sueldo && <span className="block text-[var(--mut)] sm:ml-2 sm:inline">{!yaEsLiquido(o.sueldo) && "≈ "}<Liquido c={sueldo} soloCambio={yaEsLiquido(o.sueldo)} /></span>}</p>}

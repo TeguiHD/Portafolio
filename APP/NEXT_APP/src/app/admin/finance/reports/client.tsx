@@ -203,7 +203,7 @@ export default function ReportsPageClient() {
 
             {/* Monthly Report Content */}
             {!loading && !error && activeTab === "monthly" && reportData && (
-                <div className="space-y-12">
+                <div className="flex flex-col gap-12">
                     <SummaryCards
                         income={reportData.summary.income}
                         expenses={reportData.summary.expenses}
@@ -214,7 +214,7 @@ export default function ReportsPageClient() {
                         comparedThrough={reportData.summary.comparedThrough}
                     />
 
-                    <div className="grid items-start gap-12 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
                         <section aria-labelledby="fin-categorias">
                             <h2 id="fin-categorias" className={`${SECCION} mb-3`}>Gastos por categoría</h2>
                             <CategoryBreakdown
@@ -229,7 +229,7 @@ export default function ReportsPageClient() {
 
                     <DailyChart data={reportData.dailyData} month={month} year={year} />
 
-                    <div className="grid items-start gap-12 lg:grid-cols-2">
+                    <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-2">
                         <section aria-labelledby="fin-comercios">
                             <h2 id="fin-comercios" className={`${SECCION} mb-3`}>Comercios con más gasto</h2>
                             {reportData.topMerchants.length > 0 ? (
@@ -283,7 +283,7 @@ export default function ReportsPageClient() {
 
             {/* Trends Content */}
             {!loading && !error && activeTab === "trends" && trendsData && (
-                <div className="space-y-10">
+                <div className="flex flex-col gap-10">
                     {(trendsData.highlights.bestMonth || trendsData.highlights.worstMonth) && (
                         <ul className={`${LISTA} m-0 grid list-none p-0 sm:grid-cols-2 sm:gap-x-12`}>
                             {trendsData.highlights.bestMonth && (

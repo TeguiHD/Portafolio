@@ -185,7 +185,7 @@ export default function RemindersPageClient() {
                 </div>
             )}
 
-            <div className="mt-8 grid items-start gap-10 lg:grid-cols-2 lg:gap-14">
+            <div className="mt-8 grid grid-cols-1 items-start gap-10 lg:grid-cols-2 lg:gap-14">
                 {/* Alertas activas */}
                 <section aria-labelledby="rec-alertas">
                     <h2 id="rec-alertas" className={`${SECCION} mb-2`}>Alertas activas</h2>
