@@ -2,6 +2,7 @@
 
 import { formatCurrency } from "@/lib/currency";
 import { CIFRA, LISTA, RIEL, SUAVE, VACIO } from "./estilos";
+import { contraQue } from "./SummaryCards";
 
 export interface CategoryData {
     category: {
@@ -20,6 +21,7 @@ export interface CategoryData {
 interface CategoryBreakdownProps {
     categories: CategoryData[];
     totalExpenses: number;
+    comparedThrough?: number | null;
 }
 
 /**
@@ -27,7 +29,7 @@ interface CategoryBreakdownProps {
  * Antes había además una dona con los mismos números; con ocho colores elegidos por el usuario no se podía leer
  * con daltonismo y repetía la lista, así que la barra de cada fila hace ese trabajo.
  */
-export function CategoryBreakdown({ categories, totalExpenses }: CategoryBreakdownProps) {
+export function CategoryBreakdown({ categories, totalExpenses, comparedThrough }: CategoryBreakdownProps) {
     if (categories.length === 0) {
         return <p className={VACIO}>No hay gastos por categoría este mes.</p>;
     }
@@ -60,10 +62,10 @@ export function CategoryBreakdown({ categories, totalExpenses }: CategoryBreakdo
                                 {cat.prevAmount > 0 && cat.delta !== 0 && (
                                     <span className={cat.delta > 0 ? "text-red-400" : "text-emerald-400"}>
                                         <span aria-hidden="true">{cat.delta > 0 ? "↑" : "↓"} </span>
-                                        {cat.delta > 0 ? "Subió" : "Bajó"} {Math.abs(cat.delta)} % vs. mes anterior
+                                        {cat.delta > 0 ? "Subió" : "Bajó"} {Math.abs(cat.delta)} % frente a {contraQue(comparedThrough)}
                                     </span>
                                 )}
-                                {cat.prevAmount > 0 && cat.delta === 0 && <span>Igual que el mes anterior</span>}
+                                {cat.prevAmount > 0 && cat.delta === 0 && <span>Igual que {contraQue(comparedThrough)}</span>}
                             </p>
                         </li>
                     );

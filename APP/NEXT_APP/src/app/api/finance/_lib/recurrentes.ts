@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { hoyChile } from "@/modules/finance/fechas";
 
 /** Frecuencias que guarda la base (en minúsculas). El formulario las manda en mayúsculas: se aceptan ambas. */
 export const FRECUENCIAS = ["daily", "weekly", "biweekly", "monthly", "quarterly", "yearly"] as const;
@@ -95,7 +96,8 @@ export function siguienteFecha(fecha: Date, frecuencia: string, ancla: number): 
  * en los mensuales con día fijo, el primero es ese día del mes de inicio (o del siguiente si ya pasó).
  */
 export function primeraFecha(inicio: Date, frecuencia: Frecuencia, diaDelMes: number | null | undefined, ahora = new Date()): Date {
-    const hoy = new Date(Date.UTC(ahora.getUTCFullYear(), ahora.getUTCMonth(), ahora.getUTCDate()));
+    // Hoy en Chile: en UTC, desde las 21:00 un pago que vence hoy se iba al mes siguiente.
+    const hoy = new Date(`${hoyChile(ahora)}T00:00:00Z`);
     const ancla = diaAncla(inicio, frecuencia === "monthly" ? diaDelMes : null);
     let fecha = new Date(inicio);
     if (frecuencia === "monthly" && diaDelMes) {

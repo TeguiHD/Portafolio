@@ -40,6 +40,7 @@ interface ReportData {
         balance: number;
         incomeChange: number;
         expenseChange: number;
+        comparedThrough: number | null;
         transactionCount: number;
     };
     categoryBreakdown: CategoryData[];
@@ -210,6 +211,7 @@ export default function ReportsPageClient() {
                         incomeChange={reportData.summary.incomeChange}
                         expenseChange={reportData.summary.expenseChange}
                         transactionCount={reportData.summary.transactionCount}
+                        comparedThrough={reportData.summary.comparedThrough}
                     />
 
                     <div className="grid items-start gap-12 lg:grid-cols-2">
@@ -218,6 +220,7 @@ export default function ReportsPageClient() {
                             <CategoryBreakdown
                                 categories={reportData.categoryBreakdown}
                                 totalExpenses={reportData.summary.expenses}
+                                comparedThrough={reportData.summary.comparedThrough}
                             />
                         </section>
 

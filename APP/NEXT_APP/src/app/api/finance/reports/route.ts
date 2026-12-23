@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { hasPermission } from "@/lib/permission-check";
+import { anterior, cambio, leerMes, limites, parte, totales } from "@/modules/finance/calculos";
 import { prisma } from "@/lib/prisma";
 import type { Role } from '@/generated/prisma/client';
 
@@ -20,14 +21,11 @@ export async function GET(request: Request) {
         }
 
         const { searchParams } = new URL(request.url);
-        const year = parseInt(searchParams.get("year") || new Date().getFullYear().toString());
-        const month = parseInt(searchParams.get("month") || (new Date().getMonth() + 1).toString());
-
-        // Calculate date ranges
-        const startDate = new Date(year, month - 1, 1);
-        const endDate = new Date(year, month, 0, 23, 59, 59);
-        const prevStartDate = new Date(year, month - 2, 1);
-        const prevEndDate = new Date(year, month - 1, 0, 23, 59, 59);
+        const mes = leerMes(searchParams.get("year"), searchParams.get("month"));
+        if (!mes) return NextResponse.json({ error: "El mes no es válido" }, { status: 400 });
+        const { anio: year, mes: month } = mes;
+        const { inicio: startDate, fin: endDate, dias: daysInMonth } = limites(mes);
+        const previo = anterior(mes);
 
         // Current month transactions
         const currentTransactions = await prisma.transaction.findMany({
@@ -47,7 +45,7 @@ export async function GET(request: Request) {
             where: {
                 userId: session.user.id,
                 isDeleted: false,
-                transactionDate: { gte: prevStartDate, lte: prevEndDate },
+                transactionDate: { gte: previo.inicio, lte: previo.fin },
             },
             include: {
                 category: { select: { id: true, name: true, icon: true, color: true } },
@@ -55,19 +53,8 @@ export async function GET(request: Request) {
         });
 
         // Calculate totals
-        const currentIncome = currentTransactions
-            .filter((t) => t.type === "INCOME")
-            .reduce((sum, t) => sum + t.amount, 0);
-        const currentExpenses = currentTransactions
-            .filter((t) => t.type === "EXPENSE")
-            .reduce((sum, t) => sum + t.amount, 0);
-
-        const prevIncome = prevTransactions
-            .filter((t) => t.type === "INCOME")
-            .reduce((sum, t) => sum + t.amount, 0);
-        const prevExpenses = prevTransactions
-            .filter((t) => t.type === "EXPENSE")
-            .reduce((sum, t) => sum + t.amount, 0);
+        const { ingresos: currentIncome, gastos: currentExpenses } = totales(currentTransactions);
+        const { ingresos: prevIncome, gastos: prevExpenses } = totales(prevTransactions);
 
         // By category
         const expensesByCategory = new Map<string, { category: { id: string; name: string; icon: string | null; color: string | null }; amount: number; count: number }>();
@@ -97,19 +84,17 @@ export async function GET(request: Request) {
         const categoryBreakdown = Array.from(expensesByCategory.entries())
             .map(([catId, data]) => {
                 const prevAmount = prevExpensesByCategory.get(catId) || 0;
-                const delta = prevAmount > 0 ? ((data.amount - prevAmount) / prevAmount) * 100 : 100;
                 return {
                     ...data,
                     prevAmount,
-                    delta: Math.round(delta * 10) / 10,
-                    percentage: currentExpenses > 0 ? Math.round((data.amount / currentExpenses) * 1000) / 10 : 0,
+                    delta: cambio(data.amount, prevAmount),
+                    percentage: Math.round(parte(data.amount, currentExpenses) * 10) / 10,
                 };
             })
             .sort((a, b) => b.amount - a.amount);
 
         // Daily spending for chart
         const dailySpending = new Map<string, { income: number; expense: number }>();
-        const daysInMonth = endDate.getDate();
         for (let d = 1; d <= daysInMonth; d++) {
             const dateKey = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
             dailySpending.set(dateKey, { income: 0, expense: 0 });
@@ -120,7 +105,7 @@ export async function GET(request: Request) {
             const day = dailySpending.get(dateKey);
             if (day) {
                 if (t.type === "INCOME") day.income += t.amount;
-                else day.expense += t.amount;
+                else if (t.type === "EXPENSE") day.expense += t.amount;
             }
         });
 
@@ -167,11 +152,8 @@ export async function GET(request: Request) {
             categoryBreakdown,
             currentTransactions,
             dailyData,
+            contra: previo.hasta ? "los mismos días del mes anterior" : "el mes anterior",
         });
-
-        // Calculate deltas
-        const incomeChange = prevIncome > 0 ? ((currentIncome - prevIncome) / prevIncome) * 100 : 0;
-        const expenseChange = prevExpenses > 0 ? ((currentExpenses - prevExpenses) / prevExpenses) * 100 : 0;
 
         return NextResponse.json({
             data: {
@@ -182,8 +164,10 @@ export async function GET(request: Request) {
                     balance: currentIncome - currentExpenses,
                     prevIncome,
                     prevExpenses,
-                    incomeChange: Math.round(incomeChange * 10) / 10,
-                    expenseChange: Math.round(expenseChange * 10) / 10,
+                    incomeChange: cambio(currentIncome, prevIncome),
+                    expenseChange: cambio(currentExpenses, prevExpenses),
+                    // Un mes que va a medias se compara con los mismos días del anterior: hasta cuál.
+                    comparedThrough: previo.hasta,
                     transactionCount: currentTransactions.length,
                 },
                 categoryBreakdown,
@@ -234,11 +218,13 @@ interface InsightParams {
     categoryBreakdown: CategoryBreakdownItem[];
     currentTransactions: TransactionForInsight[];
     dailyData: DailyDataItem[];
+    /** Con qué se compara: el mes anterior o sus mismos días. */
+    contra: string;
 }
 
 function generateInsights(params: InsightParams): Array<{ type: string; icon: string; title: string; description: string; impact: "high" | "medium" | "low" }> {
     const insights = [];
-    const { currentExpenses, prevExpenses, categoryBreakdown, currentTransactions, dailyData } = params;
+    const { currentExpenses, prevExpenses, categoryBreakdown, currentTransactions, dailyData, contra } = params;
 
     // Insight 1: Overall spending change
     if (prevExpenses > 0) {
@@ -248,7 +234,7 @@ function generateInsights(params: InsightParams): Array<{ type: string; icon: st
                 type: "spending_increase",
                 icon: "📈",
                 title: "Gastos aumentaron significativamente",
-                description: `Gastaste ${Math.abs(Math.round(change))}% más que el mes anterior. Revisa tus categorías principales.`,
+                description: `Gastaste ${Math.abs(Math.round(change))}% más que en ${contra}. Revisa tus categorías principales.`,
                 impact: "high" as const,
             });
         } else if (change < -15) {
@@ -256,7 +242,7 @@ function generateInsights(params: InsightParams): Array<{ type: string; icon: st
                 type: "spending_decrease",
                 icon: "🎉",
                 title: "¡Excelente control de gastos!",
-                description: `Redujiste tus gastos en ${Math.abs(Math.round(change))}% comparado con el mes anterior.`,
+                description: `Redujiste tus gastos en ${Math.abs(Math.round(change))}% frente a ${contra}.`,
                 impact: "low" as const,
             });
         }

@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { accesoFinanzas } from "../../_lib/acceso";
 import prisma from "@/lib/prisma";
-import { differenceInDays, subMonths } from "date-fns";
+import { subMonths } from "date-fns";
 import { fechasDelPeriodo } from "../../_lib/presupuestos";
+import { tipoDeRecurrente } from "../../_lib/recurrentes";
+import { anterior, cambio, limites, mesDeHoy, presupuestoDelMes, proyectar } from "@/modules/finance/calculos";
 import { hoyChile } from "@/modules/finance/fechas";
 
 const CATEGORY_ICONS: Record<string, string> = {
@@ -92,7 +94,8 @@ export async function GET(request: NextRequest) {
         const now = new Date();
         // El mes de Chile, en días guardados (medianoche UTC): antes el mes cambiaba a las 21:00 del último día.
         const { start: monthStart, end: monthEnd } = fechasDelPeriodo("MONTHLY", now);
-        const { start: lastMonthStart, end: lastMonthEnd } = fechasDelPeriodo("MONTHLY", new Date(monthStart.getTime() - 12 * 3_600_000));
+        // Contra los mismos días del mes pasado: el 5 no se compara con un mes entero.
+        const previo = anterior(mesDeHoy(now), now);
 
         // Check if user needs onboarding
         const transactionCount = await prisma.transaction.count({
@@ -143,8 +146,8 @@ export async function GET(request: NextRequest) {
             where: {
                 userId,
                 transactionDate: {
-                    gte: lastMonthStart,
-                    lte: lastMonthEnd,
+                    gte: previo.inicio,
+                    lte: previo.fin,
                 },
                 isDeleted: false,
             },
@@ -166,10 +169,6 @@ export async function GET(request: NextRequest) {
             .filter(t => t.type === "INCOME")
             .reduce((sum, t) => sum + t.amount, 0);
 
-        const lastMonthIncome = lastMonthTransactions
-            .filter(t => t.type === "INCOME")
-            .reduce((sum, t) => sum + t.amount, 0);
-
         // Get budget for this month
         const budgets = await prisma.budget.findMany({
             where: {
@@ -187,11 +186,11 @@ export async function GET(request: NextRequest) {
             },
         });
 
-        const totalBudget = budgets.reduce((sum, b) => sum + b.amount, 0) || thisMonthIncome;
 
         // Day progress
         const dayOfMonth = Number(hoyChile(now).slice(8, 10));
-        const daysInMonth = differenceInDays(monthEnd, monthStart) + 1;
+        const daysInMonth = limites(mesDeHoy(now)).dias;
+        const totalBudget = presupuestoDelMes(budgets, daysInMonth) || thisMonthIncome;
         const expectedSpendingToDate = (totalBudget / daysInMonth) * dayOfMonth;
 
         let monthStatus: "under" | "on-track" | "over" = "under";
@@ -200,14 +199,6 @@ export async function GET(request: NextRequest) {
         } else if (thisMonthExpenses > expectedSpendingToDate * 0.9) {
             monthStatus = "on-track";
         }
-
-        // Calculate balance change
-        const netThisMonth = thisMonthIncome - thisMonthExpenses;
-        const netLastMonth = lastMonthIncome - lastMonthExpenses;
-        const balanceChange = netThisMonth - netLastMonth;
-        const balanceChangePercent = netLastMonth !== 0
-            ? ((netThisMonth - netLastMonth) / Math.abs(netLastMonth)) * 100
-            : 0;
 
         // Category spending
         const categorySpending = new Map<string, { amount: number; name: string; lastMonth: number }>();
@@ -230,9 +221,7 @@ export async function GET(request: NextRequest) {
 
         const topCategories = Array.from(categorySpending.entries())
             .map(([id, data]) => {
-                const change = data.lastMonth > 0
-                    ? Math.round(((data.amount - data.lastMonth) / data.lastMonth) * 100)
-                    : 0;
+                const change = Math.round(cambio(data.amount, data.lastMonth));
                 const nameLower = data.name.toLowerCase();
                 return {
                     id,
@@ -351,17 +340,12 @@ export async function GET(request: NextRequest) {
             };
         });
 
-        // Get pending recurring payments count for this month
-        const pendingReminders = await prisma.recurringPayment.count({
-            where: {
-                userId,
-                isActive: true,
-                nextDueDate: {
-                    gte: now,
-                    lte: monthEnd,
-                },
-            },
+        // Lo recurrente que falta pagar este mes, con lo de hoy y lo atrasado: un vencimiento es la medianoche de su día.
+        const pendientes = await prisma.recurringPayment.findMany({
+            where: { userId, isActive: true, nextDueDate: { lte: monthEnd } },
+            select: { amount: true, category: { select: { type: true } } },
         });
+        const porVenir = pendientes.filter((p) => tipoDeRecurrente(p.category) === "EXPENSE").reduce((a, p) => a + p.amount, 0);
 
         return NextResponse.json({
             success: true,
@@ -370,12 +354,11 @@ export async function GET(request: NextRequest) {
                 balance: {
                     available: totalBalance,
                     total: totalBalance,
-                    change: balanceChange,
-                    changePercent: balanceChangePercent,
+                    change: thisMonthIncome - thisMonthExpenses,
                 },
                 monthProgress: {
                     spent: thisMonthExpenses,
-                    projected: (thisMonthExpenses / dayOfMonth) * daysInMonth,
+                    projected: proyectar({ gastos: thisMonthTransactions.filter((t) => t.type === "EXPENSE").map((t) => ({ amount: t.amount, fijo: t.recurringPaymentId !== null })), dia: dayOfMonth, dias: daysInMonth, porVenir }),
                     budget: totalBudget,
                     dayOfMonth,
                     daysInMonth,
@@ -388,7 +371,7 @@ export async function GET(request: NextRequest) {
                 topCategories,
                 recentTransactions,
                 quickActions,
-                pendingReminders,
+                pendingReminders: pendientes.length,
             },
         });
     } catch (error) {
@@ -547,7 +530,7 @@ function generateInsights(input: InsightGeneratorInput) {
             id: "category-increase",
             type: "anomaly",
             title: `${topIncrease.name} aumentó ${topIncrease.change}%`,
-            description: `Gastaste significativamente más en ${topIncrease.name} comparado con el mes pasado`,
+            description: `Gastaste significativamente más en ${topIncrease.name} que el mes pasado a esta altura`,
             icon: "📈",
         });
     }
@@ -559,7 +542,7 @@ function generateInsights(input: InsightGeneratorInput) {
             id: "spending-down",
             type: "achievement",
             title: "¡Excelente control de gastos!",
-            description: `Redujiste tus gastos en ${((input.lastMonthExpenses - input.thisMonthExpenses) / input.lastMonthExpenses * 100).toFixed(0)}% vs mes pasado`,
+            description: `Redujiste tus gastos en ${((input.lastMonthExpenses - input.thisMonthExpenses) / input.lastMonthExpenses * 100).toFixed(0)}% frente al mes pasado a esta altura`,
             impact: savings,
             icon: "🎉",
         });
@@ -567,7 +550,7 @@ function generateInsights(input: InsightGeneratorInput) {
 
     // Weekend spending pattern
     const weekendExpenses = input.thisMonthTransactions.filter((t) => {
-        const day = new Date(t.transactionDate).getDay();
+        const day = t.transactionDate.getUTCDay();
         return t.type === "EXPENSE" && (day === 0 || day === 6);
     });
 

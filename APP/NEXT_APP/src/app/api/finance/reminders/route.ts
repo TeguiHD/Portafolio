@@ -1,3 +1,4 @@
+import { avisoDeVencimiento } from "@/modules/finance/calculos";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { accesoFinanzas } from "../_lib/acceso";
@@ -151,18 +152,15 @@ export async function GET() {
             }
         }
 
-        // Pagos recurrentes: avisa desde los días que eligió el dueño («Notificar») hasta el día del vencimiento.
+        // Pagos recurrentes: desde los días que eligió el dueño («Notificar») y hasta que se registre o se salte, aunque ya haya vencido.
         for (const payment of recurringPayments) {
-            const daysUntilDue = diasEntre(today, diaGuardado(payment.nextDueDate));
-            if (daysUntilDue >= 0 && daysUntilDue <= payment.reminderDays) {
+            const aviso = avisoDeVencimiento(payment.name, diasEntre(today, diaGuardado(payment.nextDueDate)), payment.reminderDays);
+            if (aviso) {
                 reminders.push({
-                    id: `bill-due-${payment.id}-${dia(payment.nextDueDate)}`,
+                    id: `${aviso.atrasado ? "bill-late" : "bill-due"}-${payment.id}-${dia(payment.nextDueDate)}`,
                     type: "bill_due",
-                    title: `Pago «${payment.name}» próximo`,
-                    message:
-                        daysUntilDue === 0
-                            ? `Tu pago de ${payment.name} vence hoy.`
-                            : `Tu pago de ${payment.name} vence en ${daysUntilDue} día${daysUntilDue === 1 ? "" : "s"}.`,
+                    title: aviso.titulo,
+                    message: aviso.texto,
                     scheduledFor: now.toISOString(),
                     isActive: true,
                     frequency: "once",
