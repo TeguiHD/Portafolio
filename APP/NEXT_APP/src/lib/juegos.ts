@@ -21,6 +21,12 @@ export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
 export type SlugJuego = "taca-taca" | "pool" | "rayuela" | "dudo" | "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
+/** Con quién se juega: el filtro de /juegos. */
+export type ConQuien = "solo" | "bot" | "duo" | "linea";
+export const CON_QUIEN: readonly { valor: ConQuien; nombre: string }[] = [
+    { valor: "solo", nombre: "A solas" }, { valor: "bot", nombre: "Contra el bot" }, { valor: "duo", nombre: "De a dos, aquí mismo" }, { valor: "linea", nombre: "En línea" },
+];
+
 export interface Juego {
     slug: SlugJuego;
     nombre: string;
@@ -34,8 +40,9 @@ export interface Juego {
     solitario?: boolean;
     /** Se puede jugar con otras personas. */
     multijugador?: boolean;
-    /** Contra quién se juega, en pocas palabras («Contra un bot, tres niveles»). */
+    /** Contra quién se juega, en pocas palabras («Contra el bot, de a dos o por enlace»). */
     detalle: string;
+    con: readonly ConQuien[];
     genero: string;
     /** «Qué: cómo», por dispositivo. */
     controles: { pc: string[]; tactil: string[] };
@@ -52,7 +59,7 @@ export const JUEGOS: Juego[] = [
     {
         slug: "taca-taca",
         nombre: "Taca-taca",
-        resumen: "La mesa de once contra once en 3D: mueves las barras, cargas el golpe y sacas las cuentas. Contra el bot, de a dos o por enlace.",
+        resumen: "La mesa de once contra once en 3D: mueves las barras, cargas el golpe y sacas las cuentas.",
         descripcion: "Un taca-taca con física propia: la bola rebota en los costados, se cuela entre los monos y sale en diagonal si le "
             + "pegas con la orilla del pie. Llevas las barras con el mouse, el dedo o las teclas; un toque corto es un pase y mantener "
             + "carga el tiro, mientras los monos de adelante se levantan para dejarlo pasar. Se juega a cinco goles contra un bot en tres "
@@ -60,6 +67,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
+        con: ["bot", "duo", "linea"],
         genero: "Futbolito",
         controles: {
             pc: ["Mover las barras: el mouse, W y S o las flechas", "Pegar: mantén y suelta el clic, Espacio o Enter", "Pausa: P", "De a dos: una persona con W, S y Espacio; la otra con flechas y Enter", "Mando: palanca para mover y A para pegar"],
@@ -71,7 +79,7 @@ export const JUEGOS: Juego[] = [
     {
         slug: "pool",
         nombre: "Pool",
-        resumen: "Bola 8 sobre una mesa en 3D, con efecto, retroceso y bandas de verdad: contra el bot, de a dos o por enlace.",
+        resumen: "Bola 8 sobre una mesa en 3D, con efecto, retroceso y bandas de verdad.",
         descripcion: "Una mesa de pool con física propia: la bola se desliza, rueda y guarda el efecto que le dio el taco, así que un "
             + "tiro bajo la trae de vuelta y uno de lado cambia el rebote. Apuntas con el mouse o el dedo, ves hacia dónde sale cada bola y "
             + "puedes mirar desde el taco. Se juega bola 8 contra un bot en tres niveles, de a dos en el mismo equipo o con alguien más por "
@@ -79,6 +87,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
+        con: ["bot", "duo", "linea"],
         genero: "Billar",
         controles: {
             pc: ["Apuntar: mueve el mouse, o flechas izquierda y derecha (con Mayús, más fino)", "Pegar: arrastra hacia atrás y suelta, o Espacio", "Fuerza: flechas arriba y abajo", "Efecto: arrastra el punto azul de la bola blanca", "Mirar desde el taco: C", "Mover la blanca: arrástrala, o W A S D"],
@@ -90,7 +99,7 @@ export const JUEGOS: Juego[] = [
     {
         slug: "rayuela",
         nombre: "Rayuela",
-        resumen: "El deporte del tejo en 3D: apuntas a la lienza desde catorce metros, afirmas el pulso y sueltas. Contra el bot, de a dos o por enlace.",
+        resumen: "El deporte del tejo en 3D: apuntas a la lienza desde catorce metros, afirmas el pulso y sueltas.",
         descripcion: "La rayuela chilena, con su cajón de greda, su lienza y la cordillera al fondo. Tomas el tejo, llevas la marca a la "
             + "lienza y sueltas cuando el pulso está firme: si sostienes mucho, el brazo se cansa. El tejo resbala, se clava, deja "
             + "su huella en la greda y choca con los otros, así que un tiro rasante puede sacar la quemada del rival. Cada quemada vale dos "
@@ -99,6 +108,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
+        con: ["bot", "duo", "linea"],
         genero: "Rayuela",
         controles: {
             pc: ["Tomar el tejo: mantén el clic, o Espacio", "Apuntar: arrastra hacia la lienza, o flechas (con Mayús, más fino)", "Lanzar: suelta el clic o la tecla", "Altura del tiro: 1 rasante, 2 normal, 3 globo", "Arrepentirse: Escape, o suelta altiro"],
@@ -120,6 +130,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         multijugador: true,
         detalle: "Contra bots, por enlace hasta seis o como cacho",
+        con: ["bot", "linea"],
         genero: "Dados",
         controles: {
             pc: ["Elegir la pinta: clic en el dado, o flechas izquierda y derecha", "Cambiar la cantidad: los botones − y +, o flechas arriba y abajo", "Cantar: el botón amarillo, o Enter", "Dudar o calzar: los botones, o D y C", "Apurar a los bots y seguir: clic en la mesa, o Espacio"],
@@ -139,6 +150,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         solitario: true,
         detalle: "A solas, con un cajón del día",
+        con: ["solo"],
         genero: "Rompecabezas de física",
         controles: {
             pc: ["Apuntar: mueve el mouse, o flechas", "Soltar: clic, Espacio o Enter", "Entregar a un casero: clic en su pedido, o 1 y 2"],
@@ -158,6 +170,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         solitario: true,
         detalle: "Una nueva cada día",
+        con: ["solo"],
         genero: "Geografía",
         controles: {
             pc: ["Buscar: escribe el nombre, sin preocuparte de las tildes", "Elegir: flechas y Enter, o un clic"],
@@ -177,6 +190,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
+        con: ["bot", "duo", "linea"],
         genero: "Deporte arcade",
         controles: {
             pc: ["Moverse: W A S D o flechas", "Patear: mantén y suelta Espacio o Enter", "Picar: E, M o punto", "Pausa: P", "De a dos: una persona con W A S D, Espacio y E; la otra con flechas, Enter y M", "Mando: palanca, A para patear y B para picar"],
@@ -196,6 +210,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         multijugador: true,
         detalle: "A solas por olas, o de a dos",
+        con: ["bot", "duo"],
         genero: "Arcade",
         controles: {
             pc: ["Recoger hilo: mantén Espacio o el botón del mouse", "Pausa: P", "De a dos: una persona con A, la otra con L"],
@@ -216,6 +231,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         solitario: true,
         detalle: "Tres niveles y uno del día",
+        con: ["solo"],
         genero: "Rompecabezas de perspectiva",
         controles: {
             pc: ["Girar la esquina: arrastrar, o flechas (con Mayús, más rápido)", "Unir dos puntos que se tocan: soltar, o Enter", "Deshacer: Z", "Pista: P"],
@@ -235,6 +251,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         solitario: true,
         detalle: "Tres niveles y uno del día",
+        con: ["solo"],
         genero: "Rompecabezas por turnos",
         controles: {
             pc: ["Avanzar: clic en un lugar vecino, o flechas", "Esperar un turno: Espacio", "Manejar el segundo: Enter", "Deshacer: Z", "Pista: P"],
@@ -246,12 +263,15 @@ export const JUEGOS: Juego[] = [
     {
         slug: "gato",
         nombre: "Gato",
-        resumen: "Tres en línea contra un bot, en el clásico o en «Infinito», donde cada uno tiene solo tres fichas.",
-        descripcion: "El gato de siempre contra un bot con tres niveles: fácil, medio e imbatible, que en el clásico no pierde nunca. "
+        resumen: "Tres en línea, en el clásico o en «Infinito», donde cada quien tiene solo tres fichas.",
+        descripcion: "El gato de siempre, contra alguien en el mismo equipo, con un amigo por enlace o contra un bot con tres niveles: "
+            + "fácil, medio e imbatible, que en el clásico no pierde nunca. "
             + "En «Infinito» cada uno tiene como máximo tres fichas: al poner la cuarta desaparece la más antigua, que se ve "
             + "atenuada desde antes para que puedas planear. Si la misma posición se repite tres veces, es empate.",
         tipo: "propio",
-        detalle: "Contra un bot, tres niveles",
+        multijugador: true,
+        detalle: "Contra el bot, de a dos o por enlace",
+        con: ["bot", "duo", "linea"],
         genero: "Juego de tablero",
         controles: {
             pc: ["Jugar: clic en una casilla", "Moverse por el tablero: flechas", "Poner tu X: Enter o Espacio"],
@@ -263,12 +283,15 @@ export const JUEGOS: Juego[] = [
     {
         slug: "cuatro-en-linea",
         nombre: "Cuatro en línea",
-        resumen: "Suelta fichas por columnas y junta cuatro antes que el bot: en fila, en columna o en diagonal.",
-        descripcion: "Cuatro en línea contra un bot que piensa por adelantado: fácil mira dos jugadas y a veces se equivoca, medio "
+        resumen: "Suelta fichas por columnas y junta cuatro antes que tu rival: en fila, en columna o en diagonal.",
+        descripcion: "Cuatro en línea de a dos, por enlace o contra un bot que piensa por adelantado: "
+            + "fácil mira dos jugadas y a veces se equivoca, medio "
             + "mira seis y difícil se toma hasta un segundo y medio por jugada. Las fichas caen por la columna que elijas; gana "
             + "quien junte cuatro seguidas en horizontal, vertical o diagonal.",
         tipo: "propio",
-        detalle: "Contra un bot, tres niveles",
+        multijugador: true,
+        detalle: "Contra el bot, de a dos o por enlace",
+        con: ["bot", "duo", "linea"],
         genero: "Juego de tablero",
         controles: {
             pc: ["Soltar una ficha: clic en una columna", "Elegir columna: flechas izquierda y derecha", "Soltar: Enter o Espacio"],
@@ -280,13 +303,16 @@ export const JUEGOS: Juego[] = [
     {
         slug: "ajedrez",
         nombre: "Ajedrez",
-        resumen: "Ajedrez contra Stockfish, de principiante a maestro, con pistas y deshacer.",
-        descripcion: "Una partida de ajedrez contra Stockfish, uno de los motores más fuertes que existen, que aquí corre en tu "
+        resumen: "Ajedrez contra Stockfish, de principiante a maestro, con pistas y deshacer, o contra alguien que conozcas.",
+        descripcion: "Una partida de ajedrez con alguien en el mismo equipo, con un amigo por enlace o contra Stockfish, "
+            + "uno de los motores más fuertes que existen, que aquí corre en tu "
             + "navegador. Tiene cinco niveles: Principiante y Aficionado eligen entre varias jugadas y a veces dejan piezas sin "
             + "defender; Club, Experto y Maestro juegan con la fuerza de un jugador de 1500, 2000 y 2500 puntos Elo. La pista "
             + "analiza la posición durante un segundo y marca la mejor jugada; deshacer retrocede tu última jugada y la del bot.",
         tipo: "propio",
-        detalle: "Contra Stockfish, cinco niveles",
+        multijugador: true,
+        detalle: "Contra el bot, de a dos o por enlace",
+        con: ["bot", "duo", "linea"],
         genero: "Juego de tablero",
         controles: {
             pc: [
@@ -324,6 +350,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         solitario: true,
         detalle: "Tres niveles, sin adivinar",
+        con: ["solo"],
         genero: "Juego de lógica",
         controles: {
             pc: ["Abrir: clic", "Bandera: clic derecho o F", "Abrir las vecinas de un número: clic en el número", "Moverse por el tablero: flechas; abrir con Enter"],
@@ -343,6 +370,7 @@ export const JUEGOS: Juego[] = [
         tipo: "propio",
         solitario: true,
         detalle: "Tres niveles y uno del día",
+        con: ["solo"],
         genero: "Juego de lógica",
         controles: {
             pc: ["Elegir casilla: clic o flechas", "Poner una cifra: 1 a 9", "Borrar: 0 o Supr", "Notas: N, o Mayús y la cifra", "Deshacer: Ctrl + Z"],
@@ -354,13 +382,16 @@ export const JUEGOS: Juego[] = [
     {
         slug: "damas",
         nombre: "Damas",
-        resumen: "Damas contra un bot con las reglas de aquí: dama voladora y comer es obligatorio, siempre la jugada que más come.",
+        resumen: "Damas con las reglas de aquí: dama voladora y comer es obligatorio, siempre la jugada que más come.",
         descripcion: "Las damas de 8 × 8 con 12 piezas por lado y las reglas habituales en Chile y Latinoamérica: el peón avanza y "
             + "come solo hacia adelante, la dama vuela (se mueve y come a cualquier distancia en diagonal), comer es obligatorio y "
-            + "hay que tomar la secuencia que más piezas come. El bot piensa por adelantado con tres niveles; fácil se equivoca a "
+            + "hay que tomar la secuencia que más piezas come. Se juega de a dos, por enlace o contra el bot, "
+            + "que piensa por adelantado con tres niveles; fácil se equivoca a "
             + "veces y difícil se toma hasta un segundo y medio por jugada.",
         tipo: "propio",
-        detalle: "Contra un bot, tres niveles",
+        multijugador: true,
+        detalle: "Contra el bot, de a dos o por enlace",
+        con: ["bot", "duo", "linea"],
         genero: "Juego de tablero",
         controles: {
             pc: ["Mover: clic en tu pieza y luego en la casilla final", "Moverse por el tablero: flechas", "Elegir y mover: Enter o Espacio", "Cancelar: Esc"],
@@ -372,13 +403,16 @@ export const JUEGOS: Juego[] = [
     {
         slug: "reversi",
         nombre: "Reversi",
-        resumen: "Encierra fichas del bot para darlas vuelta; gana quien termina con más. Con un bot que calcula el final exacto.",
+        resumen: "Encierra fichas de tu rival para darlas vuelta; gana quien termina con más.",
         descripcion: "Reversi de 8 × 8 con las reglas de siempre: se juega donde la ficha nueva encierre en línea recta fichas "
             + "del rival, que se dan vuelta; quien no puede jugar pasa, y al final gana quien tiene más fichas. Los puntos marcan "
-            + "dónde se puede jugar. El bot valora las esquinas y la movilidad, y en difícil calcula el final exacto cuando "
+            + "dónde se puede jugar. Se juega de a dos, por enlace o contra un bot que "
+            + "valora las esquinas y la movilidad, y en difícil calcula el final exacto cuando "
             + "quedan pocas casillas libres.",
         tipo: "propio",
-        detalle: "Contra un bot, tres niveles",
+        multijugador: true,
+        detalle: "Contra el bot, de a dos o por enlace",
+        con: ["bot", "duo", "linea"],
         genero: "Juego de tablero",
         controles: {
             pc: ["Jugar: clic en una casilla con punto", "Moverse por el tablero: flechas", "Jugar en la casilla elegida: Enter o Espacio"],
@@ -396,6 +430,7 @@ export const JUEGOS: Juego[] = [
             + "bots completan los equipos. Lo hace un equipo independiente con código abierto; aquí se carga desde su sitio oficial.",
         tipo: "incrustado",
         detalle: "En línea, con bots y otras personas",
+        con: ["bot", "linea"],
         genero: "Disparos visto desde arriba",
         controles: {
             pc: ["Moverse: W A S D", "Apuntar y disparar: mouse y clic", "Comprar armas: T", "Menú y pausa: Esc"],

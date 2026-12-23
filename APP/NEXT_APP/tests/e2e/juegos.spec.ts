@@ -99,9 +99,9 @@ test.describe("/juegos", () => {
         for (let k = 2; k < JUEGOS.length; k++) await expect(imgs.nth(k)).toHaveAttribute("loading", "lazy");
     });
 
-    test("el título dice contra quién se juega: el bot o nadie", async ({ request }) => {
+    test("el título dice con quién se juega: el bot, un amigo o nadie", async ({ request }) => {
         const titulo = async (slug: string) => (await (await request.get(`/juegos/${slug}`)).text()).match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
-        expect(await titulo("reversi")).toBe("Reversi contra un bot, en el navegador | devnico.cl");
+        expect(await titulo("reversi")).toBe("Reversi contra el bot o con un amigo, en el navegador | devnico.cl");
         for (const [slug, nombre] of [["sudoku", "Sudoku"], ["buscaminas", "Buscaminas"]]) {
             expect(await titulo(slug)).toBe(`Jugar ${nombre} en el navegador | devnico.cl`);
         }
