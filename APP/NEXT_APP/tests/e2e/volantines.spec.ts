@@ -48,7 +48,7 @@ test("sin tocar nada se acaba el hilo; la mejor marca vuelve al recargar y no ba
 test("de a dos: cada quien con su tecla, hasta cinco cortes", async ({ page }) => {
     test.setTimeout(120_000);
     await mismaSuerte(page); await page.clock.install(); await abrir(page);
-    await page.getByRole("radio", { name: "De a dos" }).check({ force: true });
+    await page.getByRole("radio", { name: "De a dos" }).check();
     await expect(page.getByText("naranjo, con L")).toBeVisible();
     await page.getByRole("button", { name: "Empezar" }).click();
     for (let i = 0; i < 260 && !/^Gana (turquesa|naranjo)$/.test((await estado(page).textContent())!); i++) {
@@ -60,7 +60,7 @@ test("de a dos: cada quien con su tecla, hasta cinco cortes", async ({ page }) =
     // Al salir de la pantalla completa y volver a jugar a solas, parte de cero.
     await page.getByRole("button", { name: "Salir de pantalla completa" }).click();
     await expect(page.locator("html")).not.toHaveAttribute("data-crece");
-    await page.getByRole("radio", { name: "A solas" }).check({ force: true });
+    await page.getByRole("radio", { name: "A solas" }).check();
     await expect(page.getByRole("button", { name: "Empezar" })).toBeVisible();
 });
 

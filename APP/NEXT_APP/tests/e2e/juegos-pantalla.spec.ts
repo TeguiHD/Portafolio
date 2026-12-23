@@ -136,7 +136,7 @@ for (const [ancho, alto] of [[390, 844], [844, 390], [320, 568]] as const) for (
     // El marcador en cero no se asoma detrás de la tarjeta (en el Pool la regla vivía en una hoja que no carga).
     await expect(page.locator(".pi-tanteo, .po-tanteo, .ra-tanteo, .du-gente").first()).toBeHidden();
     for (const paso of ["invitado", "crear"]) {
-        if (paso === "crear") { await page.goto(`/juegos/${juego}#jugar`); await expect(async () => { await page.getByRole("radio", { name: "Por enlace" }).check({ force: true, timeout: 800 }); }).toPass(); await expect(tarjeta).toBeVisible(); }
+        if (paso === "crear") { await page.goto(`/juegos/${juego}#jugar`); await page.getByRole("radio", { name: "Por enlace" }).check(); await expect(tarjeta).toBeVisible(); }
         expect(await tarjeta.evaluate((t) => { const c = t.parentElement!.getBoundingClientRect(), r = t.getBoundingClientRect(); return r.top >= c.top - 1 && r.bottom <= c.bottom + 1 && r.left >= c.left - 1 && r.right <= c.right + 1; }), paso).toBe(true);
     }
     await ctx.close();

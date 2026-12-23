@@ -130,7 +130,7 @@ test.describe("Empalme", () => {
     test("el del día es el de la fecha de Chile", async ({ page }) => {
         await page.clock.setFixedTime(new Date("2026-12-21T01:30:00Z")); // en Santiago todavía es el 20
         await page.goto(RUTA);
-        await page.getByRole("radio", { name: "Del día" }).check({ force: true });
+        await page.getByRole("radio", { name: "Del día" }).check();
         await expect(escenario(page)).toHaveAttribute("data-semilla", String(delDia("2026-12-20").semilla));
     });
 

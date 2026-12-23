@@ -8,8 +8,8 @@ const quieta = (page: Page) => expect(page.locator("html")).not.toHaveAttribute(
 const pinta = (page: Page) => page.locator(".du-pintas input:checked").getAttribute("value");
 async function abrir(page: Page, { modo, rivales }: { modo?: string; rivales?: string } = {}) {
     await page.goto("/juegos/dudo");
-    if (modo) await page.getByRole("radio", { name: modo, exact: true }).check({ force: true });
-    if (rivales) await page.getByRole("radio", { name: rivales, exact: true }).check({ force: true });
+    if (modo) await page.getByRole("radio", { name: modo, exact: true }).check();
+    if (rivales) await page.getByRole("radio", { name: rivales, exact: true }).check();
     await page.locator(".du-centro").getByRole("button", { name: modo === "Solo el cacho" ? "Revolver" : "Empezar", exact: true }).click();
     await expect(mesa(page)).toHaveAttribute("data-momento", "jugando"); await quieta(page);
 }
@@ -75,7 +75,7 @@ for (const [nombre, ancho, alto, movil] of [["teléfono parado", 390, 844, true]
         test.setTimeout(120_000);
         const ctx = await browser.newContext({ viewport: { width: ancho, height: alto }, hasTouch: movil, isMobile: movil }), page = await ctx.newPage();
         await page.goto("/juegos/dudo"); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
-        await page.getByRole("radio", { name: "5 bots", exact: true }).check({ force: true }); await page.getByRole("button", { name: "Empezar", exact: true }).click();
+        await page.getByRole("radio", { name: "5 bots", exact: true }).check(); await page.getByRole("button", { name: "Empezar", exact: true }).click();
         const m = mesa(page); await expect(m).toHaveAttribute("data-llena", /./); await quieta(page); await meToca(page, 90_000);
         const b = (await m.boundingBox())!; expect([Math.round(b.width), Math.round(b.height)]).toEqual([ancho, alto]);
         for (const s of [...(await page.locator(".du-pintas label, .du-pasos button, .du-boton").all()), page.getByRole("button", { name: "Salir de pantalla completa" })]) {
@@ -93,7 +93,7 @@ test("por enlace, tres personas: cada quien ve solo sus dados y todos cuentan lo
     // Ventanas chicas: sin tarjeta de video, tres mesas 3D a tamaño completo no alcanzan a dibujarse a tiempo.
     const viewport = { width: 420, height: 420 }, sentar = salas("dudo"), ctx = await Promise.all([0, 1, 2].map(() => browser.newContext({ viewport }))); for (const c of ctx) await sentar(c);
     const p = await Promise.all(ctx.map((c) => c.newPage())), uno = p[0]!;
-    await uno.goto("/juegos/dudo"); await uno.getByRole("radio", { name: "Por enlace" }).check({ force: true }); await uno.getByRole("button", { name: "Crear una sala" }).click();
+    await uno.goto("/juegos/dudo"); await uno.getByRole("radio", { name: "Por enlace" }).check(); await uno.getByRole("button", { name: "Crear una sala" }).click();
     const codigo = (await uno.locator(".pt-codigo output").innerText()).replace(/\s/g, "");
     for (const q of p.slice(1)) { await q.goto(`/juegos/dudo?sala=${codigo}`); await q.getByRole("button", { name: "Entrar", exact: true }).click(); }
     await expect(uno.locator(".du-centro .pt-puestos li:not([data-vacio])")).toHaveCount(3, { timeout: 20_000 });

@@ -7,7 +7,7 @@ const tiros = async (page: Page) => Number(await tablero(page).getAttribute("dat
 const miTurno = (page: Page) => expect(page.locator(".pt-estado")).toHaveText(/^(Te toca|Tira el jugador|Ganaste|Perdiste|Gana )/, { timeout: 60_000 });
 async function abrir(page: Page, modo?: string) {
     await page.goto("/juegos/pool");
-    if (modo) await page.getByRole("radio", { name: modo, exact: true }).check({ force: true });
+    if (modo) await page.getByRole("radio", { name: modo, exact: true }).check();
     await page.getByRole("button", { name: "Empezar", exact: true }).click();
     await expect(tablero(page)).toHaveAttribute("data-momento", "jugando");
 }
@@ -73,7 +73,7 @@ for (const [nombre, ancho, alto] of [["parado", 390, 844], ["acostado", 844, 390
         test.setTimeout(90_000);
         const ctx = await browser.newContext({ viewport: { width: ancho, height: alto }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
         await page.goto("/juegos/pool"); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
-        await page.getByRole("radio", { name: "De a dos", exact: true }).check({ force: true }); await page.getByRole("button", { name: "Empezar", exact: true }).tap();
+        await page.getByRole("radio", { name: "De a dos", exact: true }).check(); await page.getByRole("button", { name: "Empezar", exact: true }).tap();
         const t = tablero(page); await expect(t).toHaveAttribute("data-llena", ""); await expect(page.locator("html[data-crece]")).toHaveCount(0); const b = (await t.boundingBox())!; expect([Math.round(b.width), Math.round(b.height)]).toEqual([ancho, alto]);
         for (const s of [page.getByRole("slider", { name: "Fuerza" }), page.getByRole("slider", { name: /^Efecto/ }), page.getByRole("button", { name: "Mirar desde el taco" }), page.getByRole("button", { name: "Salir de pantalla completa" })]) {
             const q = (await s.boundingBox())!; expect(q.x).toBeGreaterThanOrEqual(0); expect(q.x + q.width).toBeLessThanOrEqual(ancho); expect(q.y + q.height).toBeLessThanOrEqual(alto); expect(Math.min(q.width, q.height)).toBeGreaterThanOrEqual(43);
@@ -90,7 +90,7 @@ test("por enlace: dos personas ven el mismo tiro y se turnan", async ({ browser 
     test.setTimeout(150_000);
     const sentar = salas("pool"), a = await browser.newContext(), b = await browser.newContext(); await sentar(a); await sentar(b);
     const uno = await a.newPage(), dos = await b.newPage();
-    await uno.goto("/juegos/pool"); await uno.getByRole("radio", { name: "Por enlace" }).check({ force: true }); await uno.getByRole("button", { name: "Crear una sala" }).click();
+    await uno.goto("/juegos/pool"); await uno.getByRole("radio", { name: "Por enlace" }).check(); await uno.getByRole("button", { name: "Crear una sala" }).click();
     const codigo = (await uno.locator(".pt-codigo output").innerText()).replace(/\s/g, "");
     await dos.goto(`/juegos/pool?sala=${codigo}`); await dos.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(uno.locator(".pt-estado")).toHaveText("Ya pueden empezar", { timeout: 15_000 });

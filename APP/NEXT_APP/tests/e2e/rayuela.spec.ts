@@ -8,7 +8,7 @@ const estado = (page: Page) => page.locator(".pt-estado");
 const quieta = (page: Page) => expect(page.locator("html")).not.toHaveAttribute("data-crece");
 async function abrir(page: Page, modo?: string) {
     await page.goto("/juegos/rayuela");
-    if (modo) await page.getByRole("radio", { name: modo, exact: true }).check({ force: true });
+    if (modo) await page.getByRole("radio", { name: modo, exact: true }).check();
     await page.getByRole("button", { name: "Empezar", exact: true }).click();
     await expect(cancha(page)).toHaveAttribute("data-momento", "jugando"); await quieta(page);
 }
@@ -72,7 +72,7 @@ for (const [nombre, ancho, alto] of [["parado", 390, 844], ["acostado", 844, 390
         test.setTimeout(90_000);
         const ctx = await browser.newContext({ viewport: { width: ancho, height: alto }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
         await page.goto("/juegos/rayuela"); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
-        await page.getByRole("radio", { name: "De a dos", exact: true }).check({ force: true }); await page.getByRole("button", { name: "Empezar", exact: true }).tap();
+        await page.getByRole("radio", { name: "De a dos", exact: true }).check(); await page.getByRole("button", { name: "Empezar", exact: true }).tap();
         const c = cancha(page); await expect(c).toHaveAttribute("data-llena", ""); await quieta(page);
         const b = (await c.boundingBox())!; expect([Math.round(b.width), Math.round(b.height)]).toEqual([ancho, alto]);
         for (const s of [...(await page.locator(".ra-alturas label").all()), page.getByRole("button", { name: "Salir de pantalla completa" })]) {
@@ -91,7 +91,7 @@ test("por enlace: los dos ven el mismo tiro, la misma cancha y se turnan", async
     // Ventanas chicas: sin tarjeta de video, dos canchas 3D a tamaño completo no alcanzan a dibujarse a tiempo.
     const viewport = { width: 480, height: 400 }, sentar = salas("rayuela"), a = await browser.newContext({ viewport }), b = await browser.newContext({ viewport }); await sentar(a); await sentar(b);
     const uno = await a.newPage(), dos = await b.newPage();
-    await uno.goto("/juegos/rayuela"); await uno.getByRole("radio", { name: "Por enlace" }).check({ force: true }); await uno.getByRole("button", { name: "Crear una sala" }).click();
+    await uno.goto("/juegos/rayuela"); await uno.getByRole("radio", { name: "Por enlace" }).check(); await uno.getByRole("button", { name: "Crear una sala" }).click();
     const codigo = (await uno.locator(".pt-codigo output").innerText()).replace(/\s/g, "");
     await dos.goto(`/juegos/rayuela?sala=${codigo}`); await dos.getByRole("button", { name: "Entrar", exact: true }).click();
     await expect(estado(uno)).toHaveText("Ya pueden empezar", { timeout: 15_000 });
