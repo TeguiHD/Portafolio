@@ -1,5 +1,0 @@
-/* La esquina chica del pie, parada en la vereda, a la derecha (la escena de la temporada va al centro). */
-.esquina-pie { position: absolute; z-index: 0; right: max(4%, calc(50% - 620px)); top: 2px; width: 168px; height: auto; pointer-events: none; }
-/* En el celular arriba van la marca y el botón de subir: la esquina baja al rincón libre, junto a «Movimiento». */
-@media (max-width: 760px) { .esquina-pie { width: min(120px, 28vw); top: auto; bottom: calc(18px + env(safe-area-inset-bottom)); right: 12px; } }
-@media (max-width: 299px) { .esquina-pie { display: none; } }
