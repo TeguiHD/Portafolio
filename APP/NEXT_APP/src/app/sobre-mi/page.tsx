@@ -110,7 +110,7 @@ export default function SobreMiPage() {
                             Chile y a distancia, con Next.js, TypeScript, Node.js y PostgreSQL.
                         </p>
                         </div>
-                        <Maqueta nombre="puerta" sizes="(max-width: 900px) 92vw, 560px" urgente />
+                        <Maqueta nombre="puerta" sizes="(max-width: 900px) 82vw, 560px" urgente />
                     </Vista>
                 </section>
 
