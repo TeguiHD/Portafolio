@@ -41,6 +41,29 @@ test.describe("juegos retirados", () => {
 });
 
 test.describe("/juegos", () => {
+    test("en la plaza, tocar el taca-taca lo mueve y deja a mano su juego", async ({ page }) => {
+        test.slow();
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.goto("/juegos");
+        const plaza = page.locator('[data-maqueta="plaza"]'), lienzo = plaza.locator("canvas"), pie = page.locator(".jg-plaza-pie");
+        await expect(plaza).toHaveAttribute("data-viva", "", { timeout: 25_000 });
+        await expect(pie).toHaveText("Toca el taca-taca, la pelota, el tablero o el volantín");
+        const antes = await pie.evaluate((e) => e.getBoundingClientRect().height), b = (await lienzo.boundingBox())!;
+        // La mesa está abajo y a la derecha del centro: se recorre esa parte hasta dar con ella.
+        let dio = false;
+        for (let y = 0.56; y < 0.76 && !dio; y += 0.03) for (let x = 0.54; x < 0.78 && !dio; x += 0.03) {
+            await page.mouse.move(b.x + b.width * x, b.y + b.height * y); await page.waitForTimeout(60);
+            dio = (await lienzo.getAttribute("data-pieza")) === "tacataca";
+        }
+        expect(dio).toBe(true);
+        await page.mouse.down(); await page.mouse.up();
+        const enlace = pie.getByRole("link", { name: "Jugar Taca-taca" });
+        await expect(enlace).toBeVisible();
+        expect(await pie.evaluate((e) => e.getBoundingClientRect().height)).toBe(antes);
+        await enlace.click();
+        await expect(page).toHaveURL(/\/juegos\/taca-taca$/);
+    });
+
     test("responde con canonical en devnico.cl y su colección", async ({ page }) => {
         const r = await page.goto("/juegos");
         expect(r?.status()).toBe(200);

@@ -5,6 +5,9 @@
 #inicio.jg-cab { display: block; min-height: auto; padding-block: 16px 56px; }
 .jg-cab-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 14px 48px; }
 @media (max-width: 760px) { .jg-cab-fila { grid-template-columns: minmax(0, 1fr); } }
+/* La plaza y, debajo, el juego de lo último que se tocó: su alto está reservado para que nada salte. */
+.jg-plaza { min-width: 0; }
+.jg-plaza-pie { min-height: 54px; margin: 0; display: grid; place-items: center; color: var(--mut); font-size: 15px; line-height: 1.4; text-align: center; text-wrap: balance; }
 .jg h1 { margin: 0; font-size: clamp(52px, calc(8.4vw / var(--z, 1)), 116px); font-weight: 800; letter-spacing: -.025em; line-height: .92; }
 .jg h1 i { color: var(--acento); font-style: normal; }
 /* En la página de un juego, el juego es lo principal: un nombre más chico deja el tablero entero a la vista. */
