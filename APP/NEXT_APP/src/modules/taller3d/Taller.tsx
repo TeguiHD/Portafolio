@@ -90,7 +90,7 @@ export function Taller() {
             enviar({ t: "cursor", punto: [x, y], nx: (x / b.width) * 2 - 1, ny: (y / b.height) * 2 - 1 });
         });
         c.addEventListener("pointerleave", () => { if (!enGesto()) enviar({ t: "cursor", punto: null, nx: 0, ny: 0 }); });
-        const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !trabajador && !terminado) arrancar(); else anima(); }, { rootMargin: "120px" });
+        const io = new IntersectionObserver((es) => { visible = es[es.length - 1].isIntersecting; if (visible && !trabajador && !terminado) arrancar(); else anima(); }, { rootMargin: "120px" });
         const ro = new ResizeObserver(() => {
             if (!lista) return;
             const { ancho, alto, dpr } = medida(m), clave = `${ancho}x${alto}@${dpr}`;

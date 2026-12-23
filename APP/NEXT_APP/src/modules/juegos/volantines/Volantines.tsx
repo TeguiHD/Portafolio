@@ -49,7 +49,7 @@ export function Volantines({ enVentana }: PropsEscena) {
         const x = j.current, html = document.documentElement; x.quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
         const d = (x.dibujo = new Dibujo(lienzo.current!, x.quieto)), ambiente = () => d.ambiente(html.dataset.tema !== "claro", html.dataset.temporada ?? null);
         medir(); ambiente();
-        const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), io = new IntersectionObserver(([z]) => { x.seVe = !!z?.isIntersecting; });
+        const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), io = new IntersectionObserver((es) => { x.seVe = es[es.length - 1].isIntersecting; });
         mo.observe(html, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] }); ro.observe(escenario.current!); io.observe(escenario.current!);
         const g = leerEstado((almacen.current = almacenSeguro()), "volantines", esGuardado);
         if (g) { x.mejor = { record: g.record, ola: g.ola }; x.sonido = g.sonido; setMejor(x.mejor); setSonido(g.sonido); }

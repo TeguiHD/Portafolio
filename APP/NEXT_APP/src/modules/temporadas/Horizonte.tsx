@@ -18,7 +18,7 @@ export function Horizonte({ clase, children, ...resto }: { clase: string; childr
     useEffect(() => { setPie(document.querySelector<HTMLElement>("footer.suelo")); }, []);
     useEffect(() => {
         if (!caja) return;
-        const io = new IntersectionObserver(([e]) => { setVisible(e.isIntersecting); if (e.isIntersecting) setVista(true); }, { rootMargin: "200px 0px" });
+        const io = new IntersectionObserver((es) => { const seVe = es[es.length - 1].isIntersecting; setVisible(seVe); if (seVe) setVista(true); }, { rootMargin: "200px 0px" });
         io.observe(caja);
         return () => io.disconnect();
     }, [caja]);
