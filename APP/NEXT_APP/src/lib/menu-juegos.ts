@@ -1,0 +1,13 @@
+/**
+ * Los juegos del menú de la barra y cuántos hay en total. Va aparte de juegos.ts porque la barra está en todas las páginas:
+ * importar el registro mandaría al navegador las reglas y los créditos de todos. Una prueba revisa que coincida con él.
+ */
+export const MENU_JUEGOS = [
+    { slug: "taca-taca", nombre: "Taca-taca" },
+    { slug: "pool", nombre: "Pool" },
+    { slug: "pichanga", nombre: "Pichanga" },
+    { slug: "volantines", nombre: "Volantines" },
+    { slug: "ajedrez", nombre: "Ajedrez" },
+    { slug: "sudoku", nombre: "Sudoku" },
+] as const;
+export const TOTAL_JUEGOS = 16;
