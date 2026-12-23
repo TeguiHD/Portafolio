@@ -1,4 +1,4 @@
-/* Pichanga (prefijo pi-). La cancha manda: en el teléfono pasa a la capa superior del navegador y se para. */
+/* Los juegos de cancha (prefijo pi-): Pichanga y Taca-taca. La cancha manda: en el teléfono pasa a la capa superior del navegador y se para. */
 .pt .pt-cuerpo:has(.pi-escenario) { --lado: clamp(280px, min(100cqi - var(--relleno), (var(--lado-max) + 60px) * 1.8), 1080px); }
 @container partida (min-width: 760px) { .pt .pt-cuerpo:has(.pi-escenario) { --lado: clamp(280px, min(100cqi - 372px - var(--relleno), (var(--lado-max) + 90px) * 1.8), 1080px); } }
 
@@ -42,3 +42,5 @@
 .pt-cuerpo:has(.pi-escenario) .pt-panel { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .pt-marcador.pi-cuenta { grid-template-columns: 1fr 1fr; }
 @media (prefers-reduced-motion: reduce) { .pi-aviso { animation: pi-quieto 1.7s linear both; } @keyframes pi-quieto { 0%, 85% { opacity: 1; } 100% { opacity: 0; } } }
+/* En un reloj quedan el color y los goles de cada uno, y un botón más chico: lo que importa es la cancha. */
+@media (max-width: 280px) { .pi-escenario[data-llena] .pi-tanteo span { font-size: 0; } .pi-escenario[data-llena] .pi-tanteo span::before { margin: 0; } .pi-patea { width: 64px; height: 64px; font-size: 14px; } .pi-pica { width: 52px; height: 52px; } }

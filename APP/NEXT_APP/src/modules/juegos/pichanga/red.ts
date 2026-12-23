@@ -1,16 +1,15 @@
+import { AdelantoDe, enteros, FilaDe } from "../comun/adelanto";
 import { copiar, paso, QUIETO, type Cuerpo, type Entrada, type Estado, type Fase, type Suceso } from "./motor";
 
 /**
- * Lo que viaja en un partido por enlace. Quien creó la sala lleva el partido y manda fotos del estado; los demás mandan lo
- * que aprietan. Cada quien ve lo suyo al instante: adelanta el partido con sus propias entradas y, al llegar una foto,
- * vuelve a ese momento y repite lo que aún no estaba contado. Todo lo que llega se valida: viene de otro navegador.
+ * Lo que viaja en un partido por enlace (cómo se adelanta y se corrige: ../comun/adelanto.ts). Todo lo que llega se valida:
+ * viene de otro navegador.
  */
 const FASES: Fase[] = ["saque", "juego", "gol", "fin"];
 const K = 64;
 const q = (v: number) => Math.round(v * K);
 const boton = (e: Entrada) => (e.patea ? 1 : 0) + (e.pica ? 2 : 0);
 const entradaDe = (x: number, y: number, b: number): Entrada => ({ x: Math.max(-100, Math.min(100, x)), y: Math.max(-100, Math.min(100, y)), patea: !!(b & 1), pica: !!(b & 2) });
-const enteros = (t: string, n: number): number[] | null => { try { const a = JSON.parse(t) as unknown; return Array.isArray(a) && a.length === n && a.every((x) => Number.isInteger(x)) ? (a as number[]) : null; } catch { return null; } };
 
 const LARGO_FOTO = 10 + 4 + 4 * 8 + 5 + 4 * 3 + 4;
 export interface Foto { estado: Estado; entradas: Entrada[]; acuses: number[] }
@@ -47,59 +46,9 @@ export function desempacarEntradas(t: string): { ultima: number; lista: Entrada[
     return a && a[0] >= 0 && a[0] < 1e9 ? { ultima: a[0], lista: Array.from({ length: REPETIDAS }, (_, i) => entradaDe(a[1 + i * 3], a[2 + i * 3], a[3 + i * 3])) } : null;
 }
 
-/** Del lado de quien lleva el partido: la fila de entradas de una persona a distancia. */
-export class Fila {
-    private cola = new Map<number, Entrada>(); private actual: Entrada = QUIETO; contada = 0;
-    recibir(ultima: number, lista: readonly Entrada[]) {
-        // Muy lejos de lo esperado (volvió de una pausa, o recién llega): se empieza desde lo que trae.
-        if (this.contada === 0 || Math.abs(ultima - this.contada) > 120) { this.cola.clear(); this.contada = Math.max(0, ultima - lista.length); }
-        lista.forEach((e, i) => { const n = ultima - lista.length + 1 + i; if (n > this.contada) this.cola.set(n, e); });
-    }
-    /** La entrada de este paso. Si no ha llegado, sigue la anterior; si se juntan, se adelanta para no acumular retraso. */
-    tomar(): Entrada {
-        while (this.cola.size > 7) this.sacar();
-        this.sacar();
-        return this.actual;
-    }
-    private sacar() {
-        if (!this.cola.size) return;
-        let n = this.contada + 1; while (!this.cola.has(n)) n++;
-        this.actual = this.cola.get(n)!; this.cola.delete(n); this.contada = n;
-    }
-}
-
-/** Del lado de quien se sumó: el partido adelantado con lo propio, y la diferencia que se disimula de a poco al corregir. */
-export class Adelanto {
-    estado: Estado | null = null;
-    /** La última foto tal como llegó: de aquí salen los goles y el final, que no se adivinan. */
-    oficial: Estado | null = null;
-    numero = 0;
-    private propias: { n: number; e: Entrada }[] = []; private otras: Entrada[] = [QUIETO, QUIETO, QUIETO, QUIETO]; private ultimaFoto = -1;
-    /** Cuánto se ve corrido cada cuerpo (balón y jugadores) respecto de lo corregido. */
-    corrido: { x: number; y: number }[] = Array.from({ length: 5 }, () => ({ x: 0, y: 0 }));
-    constructor(private readonly yo: number) {}
-    get ultimas(): Entrada[] { return this.propias.map((p) => p.e); }
-    avanzar(e: Entrada): Suceso[] {
-        this.propias.push({ n: ++this.numero, e });
-        if (this.propias.length > 90) this.propias.shift();
-        for (const c of this.corrido) { c.x *= 0.86; c.y *= 0.86; }
-        return this.estado ? paso(this.estado, this.otras.map((o, i) => (i === this.yo ? e : o))) : [];
-    }
-    /** Devuelve si la foto servía. */
-    corregir(f: Foto): boolean {
-        // Una foto vieja que llegó tarde no sirve, salvo que haya empezado otro partido.
-        if (f.estado.t <= this.ultimaFoto && f.estado.t > 30) return false;
-        this.ultimaFoto = f.estado.t; this.oficial = f.estado;
-        const antes = this.estado, e = copiar(f.estado), visto = f.acuses[this.yo] ?? 0;
-        this.otras = f.entradas;
-        this.propias = this.propias.filter((p) => p.n > visto);
-        // Tras el pitazo final o un gol no se adelanta: mostrar un gol que no fue sería peor que esperar.
-        for (const p of this.propias.slice(-45)) { if (e.fase !== "juego" && e.fase !== "saque") break; const t = copiar(e); if (paso(t, this.otras.map((o, i) => (i === this.yo ? p.e : o))).some((s) => s.que === "gol" || s.que === "fin")) break; Object.assign(e, t); }
-        if (antes) {
-            const a = [antes.balon, ...antes.jugadores], b = [e.balon, ...e.jugadores];
-            this.corrido.forEach((c, i) => { c.x += a[i].x - b[i].x; c.y += a[i].y - b[i].y; if (Math.abs(c.x) + Math.abs(c.y) > 140) c.x = c.y = 0; });
-        }
-        this.estado = e;
-        return true;
+export class Fila extends FilaDe<Entrada> { constructor() { super(QUIETO); } }
+export class Adelanto extends AdelantoDe<Estado, Entrada, Suceso> {
+    constructor(yo: number) {
+        super(yo, { quieta: QUIETO, puestos: 4, copiar, paso, seAdelanta: (e) => e.fase === "juego" || e.fase === "saque", corta: (x) => x.que === "gol" || x.que === "fin", cuerpos: (e) => [e.balon, ...e.jugadores], salto: 140 });
     }
 }
