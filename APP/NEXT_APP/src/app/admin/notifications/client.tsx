@@ -29,6 +29,7 @@ import {
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import DialogoFormulario from "@/app/admin/gestion-comercial/dialogo-formulario";
 import { BLOQUE } from "@/modules/admin/armazon/EsqueletoSeccion";
+import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
 
 /*
  * Centro de notificaciones. «Leída» es de cada persona: la API responde `isRead` según quien mira
@@ -473,7 +474,7 @@ export default function NotificationsPageClient({ children }: { children?: React
     const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
     const [typeFilter, setTypeFilter] = useState<TypeFilter>("ALL");
     const [currentPage, setCurrentPage] = useState(1);
-    const [recarga, setRecarga] = useState(0);
+    const [recarga, setRecarga] = useState(0), [fallo, setFallo] = useState("");
 
     // Selection
     const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -505,9 +506,9 @@ export default function NotificationsPageClient({ children }: { children?: React
         setError(null);
         fetch(`/api/admin/notifications?${params}`, { signal: control.signal, cache: "no-store" })
             .then(async (res) => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                if (!res.ok) { setFallo(motivoDeFallo(res.status, "las notificaciones")); setLoading(false); return; }
                 const data: PaginaNotificaciones = await res.json();
-                setNotifications(data.notifications);
+                setFallo(""); setNotifications(data.notifications);
                 setFilteredCount(data.filteredCount);
                 setTotalPages(data.totalPages);
                 setStats({ total: data.totalCount, unread: data.unreadCount, critical: data.criticalUnread, today: data.todayCount });
@@ -517,7 +518,7 @@ export default function NotificationsPageClient({ children }: { children?: React
             })
             .catch((e: unknown) => {
                 if (e instanceof DOMException && e.name === "AbortError") return;
-                setError("No se pudieron cargar las notificaciones. Vuelve a intentarlo.");
+                setFallo(motivoDeFallo(null, "las notificaciones"));
                 setLoading(false);
             });
         return () => control.abort();
@@ -658,7 +659,7 @@ export default function NotificationsPageClient({ children }: { children?: React
             <div className="mt-8">{children}</div>
 
             {/* Cifras: «Sin leer» y «Críticas sin leer» también sirven de filtro rápido. */}
-            <div role="group" aria-label="Cifras de notificaciones" className="grid grid-cols-2 border-y border-[var(--linea)] md:grid-cols-4">
+            {!fallo && <div role="group" aria-label="Cifras de notificaciones" className="grid grid-cols-2 border-y border-[var(--linea)] md:grid-cols-4">
                 <Cifra valor={stats.total} etiqueta="En total" />
                 <Cifra
                     valor={stats.unread}
@@ -674,7 +675,7 @@ export default function NotificationsPageClient({ children }: { children?: React
                     alternar={() => setPriorityFilter(priorityFilter === "CRITICAL" ? "ALL" : "CRITICAL")}
                 />
                 <Cifra valor={stats.today} etiqueta="Hoy" />
-            </div>
+            </div>}
 
             {/* Búsqueda y filtros */}
             <div className="mt-6 flex flex-col gap-3 md:flex-row md:items-end">
@@ -772,9 +773,9 @@ export default function NotificationsPageClient({ children }: { children?: React
                     />
                     Seleccionar todo
                 </label>
-                <p className="text-sm text-[var(--mut)]" aria-live="polite">
+                {!fallo && <p className="text-sm text-[var(--mut)]" aria-live="polite">
                     <span className="font-semibold tabular-nums text-[var(--txt)]">{filteredCount}</span> {filteredCount === 1 ? "notificación" : "notificaciones"}
-                </p>
+                </p>}
                 {selectedIds.size > 0 && (
                     <div className="flex flex-wrap items-center gap-2 sm:ml-auto">
                         <span className="text-sm text-[var(--txt)]">
@@ -822,6 +823,8 @@ export default function NotificationsPageClient({ children }: { children?: React
                             ))}
                         </ul>
                     </div>
+                ) : fallo ? (
+                    <FalloDeCarga alReintentar={() => setRecarga(n => n + 1)} className="border-t border-[var(--linea)] py-6">{fallo}</FalloDeCarga>
                 ) : paginatedNotifications.length === 0 ? (
                     <div className="flex flex-col items-center border-y border-[var(--linea)] px-4 py-14 text-center">
                         {hasActiveFilters ? (

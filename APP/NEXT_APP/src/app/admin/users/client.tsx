@@ -9,6 +9,7 @@ import { UserLifecycleModal } from "./user-lifecycle-modal";
 import { UserTransferModal } from "./user-transfer-modal";
 import { Dialogo, cls } from "./dialogo";
 import { useRouter } from "next/navigation";
+import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
 
 type User = {
     id: string;
@@ -95,7 +96,7 @@ function Esqueleto() {
 export default function UsersPageClient({ currentUserRole, currentUserId, permisos }: { currentUserRole: User["role"]; currentUserId: string; permisos: PermisosUsuarios }) {
     const [users, setUsers] = useState<User[]>([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const [error, setError] = useState(""), [fallo, setFallo] = useState("");
     // Lo que se hizo bien se dice también en la página (además del aviso), para lectores de pantalla.
     const [hecho, setHecho] = useState("");
     // Mientras se crea un usuario o se cambia una clave: un doble toque no manda dos veces.
@@ -197,11 +198,11 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
     const fetchUsers = async () => {
         try {
             const res = await fetch("/api/admin/users");
-            if (!res.ok) throw new Error("Error loading users");
+            if (!res.ok) { setFallo(motivoDeFallo(res.status, "los usuarios")); return; }
             const data = await res.json();
-            setUsers(data.users);
+            setUsers(data.users); setFallo("");
         } catch {
-            setError("No se pudieron cargar los usuarios");
+            setFallo(motivoDeFallo(null, "los usuarios"));
         } finally {
             setLoading(false);
         }
@@ -355,7 +356,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
                 <div className="min-w-0">
                     <h1 className="text-2xl font-bold tracking-tight text-[var(--txt)] sm:text-[28px]">Usuarios</h1>
                     <p className="mt-1 text-[15px] text-[var(--mut)]">
-                        {`Cuentas, roles y permisos: ${users.length} ${users.length === 1 ? "usuario" : "usuarios"}`}
+                        {fallo && users.length === 0 ? "Cuentas, roles y permisos" : `Cuentas, roles y permisos: ${users.length} ${users.length === 1 ? "usuario" : "usuarios"}`}
                     </p>
                 </div>
                 {permisos.crear && (
@@ -423,12 +424,12 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
             </div>
 
             {/* Resumen de resultados */}
-            <p className="text-sm text-[var(--mut)]" aria-live="polite">
+            {!(fallo && users.length === 0) && <p className="text-sm text-[var(--mut)]" aria-live="polite">
                 <span className="font-medium tabular-nums text-[var(--txt)]">{paginatedUsers.length}</span> de{" "}
                 <span className="font-medium tabular-nums text-[var(--txt)]">{filteredUsers.length}</span> usuarios
                 {filteredUsers.length !== users.length && <> (filtrado de <span className="tabular-nums">{users.length}</span>)</>}
                 {filteredUsers.length === 0 && searchQuery && <>, sin resultados para «{searchQuery}»</>}
-            </p>
+            </p>}
 
             {error && (
                 <p role="alert" className="text-sm text-[var(--error)]">
@@ -440,7 +441,9 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
             </p>
 
             {/* Lista */}
-            {paginatedUsers.length === 0 ? (
+            {fallo && users.length === 0 ? (
+                <FalloDeCarga alReintentar={() => void fetchUsers()} className="border-t border-[var(--linea)] py-6">{fallo}</FalloDeCarga>
+            ) : paginatedUsers.length === 0 ? (
                 <div className="border-y border-[var(--linea)] px-1 py-10 text-center">
                     <p className="font-medium text-[var(--txt)]">No se encontraron usuarios</p>
                     <p className="mt-1 text-sm text-[var(--mut)]">Prueba con otros filtros.</p>

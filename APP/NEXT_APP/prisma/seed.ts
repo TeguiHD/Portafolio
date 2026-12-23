@@ -75,6 +75,15 @@ function encryptEmail(email: string): string {
     return `${iv.toString('base64')}:${authTag.toString('base64')}:${encrypted}`
 }
 
+/** Las categorías del sistema (sin dueño). Se puede correr cuantas veces se quiera: actualiza las que ya están. */
+async function sembrarCategorias(type: 'EXPENSE' | 'INCOME', lista: { name: string; icon: string; color: string; keywords: string[] }[]) {
+    for (const { name, ...datos } of lista) {
+        const ya = await prisma.financeCategory.findFirst({ where: { userId: null, name, type }, select: { id: true } })
+        if (ya) await prisma.financeCategory.update({ where: { id: ya.id }, data: datos })
+        else await prisma.financeCategory.create({ data: { userId: null, name, type, isActive: true, ...datos } })
+    }
+}
+
 async function main() {
     console.log('🌱 Starting seed...')
 
@@ -557,46 +566,7 @@ async function main() {
         { name: 'Otros Gastos', icon: '📦', color: '#BDC3C7', keywords: [] },
     ]
 
-    for (const cat of expenseCategories) {
-        await prisma.financeCategory.upsert({
-            where: {
-                userId_name_type: {
-                    userId: 'system', // Placeholder, will be handled specially
-                    name: cat.name,
-                    type: 'EXPENSE'
-                }
-            },
-            update: {
-                icon: cat.icon,
-                color: cat.color,
-                keywords: cat.keywords,
-            },
-            create: {
-                userId: null, // System category
-                name: cat.name,
-                icon: cat.icon,
-                color: cat.color,
-                type: 'EXPENSE',
-                keywords: cat.keywords,
-                isActive: true,
-            },
-        }).catch(() => {
-            // If upsert fails due to null userId, try create directly
-            return prisma.financeCategory.create({
-                data: {
-                    userId: null,
-                    name: cat.name,
-                    icon: cat.icon,
-                    color: cat.color,
-                    type: 'EXPENSE',
-                    keywords: cat.keywords,
-                    isActive: true,
-                }
-            }).catch(() => {
-                // Category already exists, skip
-            })
-        })
-    }
+    await sembrarCategorias('EXPENSE', expenseCategories)
 
     // Income categories
     const incomeCategories = [
@@ -610,21 +580,7 @@ async function main() {
         { name: 'Otros Ingresos', icon: '💰', color: '#95A5A6', keywords: [] },
     ]
 
-    for (const cat of incomeCategories) {
-        await prisma.financeCategory.create({
-            data: {
-                userId: null, // System category
-                name: cat.name,
-                icon: cat.icon,
-                color: cat.color,
-                type: 'INCOME',
-                keywords: cat.keywords,
-                isActive: true,
-            }
-        }).catch(() => {
-            // Category already exists, skip
-        })
-    }
+    await sembrarCategorias('INCOME', incomeCategories)
 
     console.log(`✅ ${expenseCategories.length + incomeCategories.length} finance categories seeded!`)
 

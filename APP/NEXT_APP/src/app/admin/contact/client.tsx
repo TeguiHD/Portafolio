@@ -5,6 +5,7 @@ import { textoOrigen } from "@/lib/contacto-origen";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
+import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
 import {
     Mail,
     Search,
@@ -87,7 +88,7 @@ export default function ContactPageClient() {
     const router = useRouter();
     const detalle = useRef<HTMLElement>(null);
     // Solo la última consulta pinta la lista: una respuesta lenta de antes no pisa la nueva.
-    const consulta = useRef(0);
+    const consulta = useRef(0), [fallo, setFallo] = useState("");
 
     useEffect(() => {
         const t = setTimeout(() => setBusqueda(search.trim()), 300);
@@ -111,19 +112,19 @@ export default function ContactPageClient() {
             if (esta !== consulta.current) return;
 
             if (res.ok) {
-                setMessages(data.messages);
+                setFallo(""); setMessages(data.messages);
                 setPagination(data.pagination);
                 setUnreadCount(data.unreadCount);
             } else {
-                toast.error(data.error || "No se pudieron cargar los mensajes");
+                setFallo(motivoDeFallo(res.status, "los mensajes"));
             }
         } catch (error) {
             console.error("Error fetching messages:", error);
-            if (esta === consulta.current) toast.error("No se pudieron cargar los mensajes: revisa la conexión");
+            if (esta === consulta.current) setFallo(motivoDeFallo(null, "los mensajes"));
         } finally {
             if (esta === consulta.current) setIsLoading(false);
         }
-    }, [page, busqueda, statusFilter, showSpam, toast]);
+    }, [page, busqueda, statusFilter, showSpam]);
 
     useEffect(() => {
         fetchMessages();
@@ -320,6 +321,8 @@ export default function ContactPageClient() {
                             <span className="sr-only">Cargando mensajes…</span>
                             <Loader2 aria-hidden="true" className="size-6 animate-spin text-[var(--acento)] motion-reduce:animate-none" />
                         </div>
+                    ) : fallo ? (
+                        <FalloDeCarga alReintentar={() => void fetchMessages()} className="border-t border-[var(--linea)] py-6">{fallo}</FalloDeCarga>
                     ) : messages.length === 0 ? (
                         <div className="flex flex-col items-center justify-center border-t border-[var(--linea)] p-12 text-center">
                             <Inbox aria-hidden="true" className="mb-3 size-8 text-[var(--mut)]" />

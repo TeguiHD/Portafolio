@@ -10,6 +10,7 @@ import {
 import DialogoFormulario from "@/app/admin/gestion-comercial/dialogo-formulario";
 import { toast } from "sonner";
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
+import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
 
 // Types
 interface SecurityStats {
@@ -522,6 +523,8 @@ export default function SecurityDashboardClient() {
     const [loading, setLoading] = useState(true);
     const [isLive, setIsLive] = useState(true);
     const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
+    // Con la carga caída se dice: un cero aquí se leería como «no pasó nada».
+    const [vuelta, setVuelta] = useState(0), [falloCifras, setFalloCifras] = useState(""), [falloHistorial, setFalloHistorial] = useState("");
     const [chartRange, setChartRange] = useState("24h");
     const [isRefreshing, setIsRefreshing] = useState(false);
 
@@ -550,8 +553,9 @@ export default function SecurityDashboardClient() {
     const fetchStats = useCallback(async () => {
         try {
             const res = await fetch(`/api/admin/security/stats?range=${chartRange}`);
-            if (res.ok) { const data = await res.json(); setStats(data); setLastUpdate(new Date()); }
-        } catch (err) { console.error("Stats error:", err); }
+            if (!res.ok) { setFalloCifras(motivoDeFallo(res.status, "las cifras")); return; }
+            setStats(await res.json()); setLastUpdate(new Date()); setFalloCifras("");
+        } catch (err) { console.error("Stats error:", err); setFalloCifras(motivoDeFallo(null, "las cifras")); }
         finally { setLoading(false); }
     }, [chartRange]);
 
@@ -569,19 +573,20 @@ export default function SecurityDashboardClient() {
             if (filterDateTo) params.set("endDate", filterDateTo);
 
             const res = await fetch(`/api/admin/security/incidents?${params}`);
-            if (res.ok) {
-                const data: IncidentsResponse = await res.json();
-                setIncidents(data.incidents);
-                setIncidentsTotal(data.total);
-                setIncidentsTotalPages(data.totalPages);
-            }
-        } catch (err) { console.error("Incidents error:", err); }
+            if (!res.ok) { setFalloHistorial(motivoDeFallo(res.status, "los incidentes")); return; }
+            const data: IncidentsResponse = await res.json();
+            setIncidents(data.incidents);
+            setIncidentsTotal(data.total);
+            setIncidentsTotalPages(data.totalPages);
+            setFalloHistorial("");
+        } catch (err) { console.error("Incidents error:", err); setFalloHistorial(motivoDeFallo(null, "los incidentes")); }
         finally { setIncidentsLoading(false); }
     }, [incidentsPage, filterSeverity, filterType, filterResolved, filterDateFrom, filterDateTo]);
 
     // Debounced refresh
     const debouncedRefresh = useDebounce(() => {
         setIsRefreshing(true);
+        setVuelta(v => v + 1);
         Promise.all([fetchStats(), fetchIncidents()]).finally(() => setIsRefreshing(false));
     }, 500);
 
@@ -623,7 +628,7 @@ export default function SecurityDashboardClient() {
 
     const totalIncidents = useMemo(() => stats ? stats.bySeverity.CRITICAL + stats.bySeverity.HIGH + stats.bySeverity.MEDIUM + stats.bySeverity.LOW : 0, [stats]);
     const blockRate = useMemo(() => {
-        if (!stats?.recentIncidents?.length) return 100;
+        if (!stats?.recentIncidents?.length) return null;
         const blocked = stats.recentIncidents.filter(i => ["blocked", "rate_limited", "honeypot_served"].includes(String(i.details?.actionTaken))).length;
         return Math.round((blocked / stats.recentIncidents.length) * 100);
     }, [stats]);
@@ -658,6 +663,9 @@ export default function SecurityDashboardClient() {
                 </div>
             </div>
 
+            {falloCifras && <FalloDeCarga alReintentar={handleManualRefresh}>{lastUpdate ? `${falloCifras} Lo que ves es de las ${lastUpdate.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}.` : falloCifras}</FalloDeCarga>}
+
+            {stats && <>
             <div className="space-y-6">
                 {/* Cifras. Sin la tarjeta «Sistema: Activo»: era un texto fijo, no una medición. */}
                 <dl className="grid grid-cols-3 border-y border-[var(--linea)]">
@@ -667,7 +675,7 @@ export default function SecurityDashboardClient() {
                     </div>
                     <div className={CELDA_CIFRA}>
                         <dt className="text-[13.5px] text-[var(--mut)]">Frenados entre los recientes</dt>
-                        <dd className="text-2xl sm:text-[28px] font-bold tracking-tight tabular-nums text-[var(--txt)]">{blockRate}%</dd>
+                        <dd className="text-2xl sm:text-[28px] font-bold tracking-tight tabular-nums text-[var(--txt)]">{blockRate === null ? <>—<span className="sr-only"> sin incidentes recientes</span></> : `${blockRate}%`}</dd>
                     </div>
                     <div className={CELDA_CIFRA}>
                         <dt className="text-[13.5px] text-[var(--mut)]">Sin resolver</dt>
@@ -736,10 +744,11 @@ export default function SecurityDashboardClient() {
                     </div>
                 </section>
             </div>
+            </>}
 
             {/* Historial */}
             <section aria-labelledby="historial-t" className="space-y-3">
-                <h2 id="historial-t" className={`${H2} flex items-baseline gap-2`}>Historial <span className="font-mono text-xs font-medium tabular-nums">{incidentsTotal}</span></h2>
+                <h2 id="historial-t" className={`${H2} flex items-baseline gap-2`}>Historial {!falloHistorial && <span className="font-mono text-xs font-medium tabular-nums">{incidentsTotal}</span>}</h2>
                 <div className="flex flex-wrap items-center gap-2">
                     <div className="relative w-full sm:w-52">
                         <label htmlFor="seg-buscar" className="sr-only">Buscar en incidentes</label>
@@ -797,7 +806,9 @@ export default function SecurityDashboardClient() {
                             <tbody>
                                 {displayedIncidents.length > 0 ? displayedIncidents.map(inc => (
                                     <IncidentRow key={inc.id} incident={inc} onResolve={setResolvingIncident} isExpanded={expandedId === inc.id} onToggle={() => setExpandedId(expandedId === inc.id ? null : inc.id)} />
-                                )) : (
+                                )) : falloHistorial ? (
+                                    <tr><td colSpan={6} className="px-3 py-6"><FalloDeCarga alReintentar={handleManualRefresh}>{falloHistorial}</FalloDeCarga></td></tr>
+                                ) : (
                                     <tr>
                                         <td colSpan={6} className="px-4 py-12 text-center text-[var(--mut)]">
                                             <ShieldCheck size={18} className="block mx-auto mb-2 text-emerald-400" aria-hidden="true" />
@@ -827,7 +838,7 @@ export default function SecurityDashboardClient() {
                 </p>
             </section>
 
-            <PendingActionsPanel />
+            <PendingActionsPanel vuelta={vuelta} alReintentar={handleManualRefresh} />
         </div>
     );
 }
@@ -852,29 +863,34 @@ interface ThreatMetrics {
     cooldowns: number;
 }
 
-function PendingActionsPanel() {
+/** `vuelta` cambia con cada «Actualizar» de la página: el panel se pide de nuevo junto con lo demás. */
+function PendingActionsPanel({ vuelta, alReintentar }: { vuelta: number; alReintentar: () => void }) {
     const [pending, setPending] = useState<ThreatPendingAction[]>([]);
     const [metrics, setMetrics] = useState<ThreatMetrics>({ blocks: 0, mfaStepups: 0, cooldowns: 0 });
     const [loading, setLoading] = useState(true);
+    const [fallo, setFallo] = useState(""), [sinGuardar, setSinGuardar] = useState("");
 
     useEffect(() => {
-        Promise.all([
-            fetch('/api/admin/security/autonomous-defense?view=pending').then(r => r.json()),
-            fetch('/api/admin/security/autonomous-defense?view=metrics').then(r => r.json()),
-        ]).then(([pendingData, metricsData]) => {
+        const control = new AbortController();
+        const pedir = async (view: string) => { const r = await fetch(`/api/admin/security/autonomous-defense?view=${view}`, { signal: control.signal }); if (!r.ok) throw r; return r.json(); };
+        Promise.all([pedir("pending"), pedir("metrics")]).then(([pendingData, metricsData]) => {
             setPending((pendingData as { pending: ThreatPendingAction[] }).pending ?? []);
             setMetrics((metricsData as { today: ThreatMetrics }).today ?? { blocks: 0, mfaStepups: 0, cooldowns: 0 });
-            setLoading(false);
-        }).catch(() => setLoading(false));
-    }, []);
+            setFallo(""); setLoading(false);
+        }, (e: unknown) => { if (control.signal.aborted) return; setFallo(motivoDeFallo(e instanceof Response ? e.status : null, "las acciones de la defensa automática")); setLoading(false); });
+        return () => control.abort();
+    }, [vuelta]);
 
     async function handleReview(id: string, action: 'approved' | 'rejected') {
-        await fetch('/api/admin/security/autonomous-defense', {
+        setSinGuardar("");
+        const r = await fetch('/api/admin/security/autonomous-defense', {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ id, action }),
-        });
-        setPending(prev => prev.filter(p => p.id !== id));
+        }).catch(() => null);
+        // Si no quedó guardada, sigue en la lista: sacarla la daría por resuelta.
+        if (r?.ok) setPending(prev => prev.filter(p => p.id !== id));
+        else setSinGuardar(`No se pudo guardar tu decisión${r?.status === 404 ? ": la acción ya venció o alguien la revisó antes" : ""}. La acción sigue pendiente.`);
     }
 
     return (
@@ -883,6 +899,8 @@ function PendingActionsPanel() {
 
             {loading ? (
                 <p role="status" className="py-4 text-sm text-[var(--mut)] border-t border-[var(--linea)]">Cargando la defensa automática…</p>
+            ) : fallo ? (
+                <FalloDeCarga alReintentar={alReintentar} className="border-t border-[var(--linea)] pt-3">{fallo}</FalloDeCarga>
             ) : (
                 <>
                     <dl className="grid grid-cols-3 border-y border-[var(--linea)]">
@@ -902,6 +920,7 @@ function PendingActionsPanel() {
 
                     {pending.length > 0 ? (
                         <div>
+                            {sinGuardar && <p role="alert" className="mb-2 text-sm text-[var(--error)]">{sinGuardar}</p>}
                             <h3 className="flex items-center gap-2 mb-2 text-sm font-semibold text-red-400">
                                 <AlertTriangle size={16} aria-hidden="true" />
                                 Esperan tu aprobación ({pending.length})
