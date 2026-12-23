@@ -6,14 +6,15 @@ import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado,
 import { esTelefono, Invitacion, SALA } from "../comun/Invitacion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
+import { despertar } from "../comun/sonido";
 import type { PropsEscena } from "../registro";
 import { nuevoCerebro, pensar, type NivelBot } from "./bot";
 import { Dibujo, PROPORCION, PROPORCION_ALTA } from "./dibujo";
 import { esTecla, Mandos } from "./mandos";
 import { equipoDe, nuevoPartido, paso, PASOS, QUIETO, reloj, type Entrada, type Estado, type Suceso } from "./motor";
 import { Adelanto, desempacar, desempacarEntradas, empacar, empacarEntradas, Fila } from "./red";
-import { despertar, sonar } from "./sonido";
-import "./pichanga.css";
+import { sonar } from "./sonido";
+import "../comun/cancha.css";
 
 /**
  * Pichanga: fútbol de calle, dos contra dos. El partido vive fuera de React (motor + canvas, 60 pasos por segundo); aquí se
