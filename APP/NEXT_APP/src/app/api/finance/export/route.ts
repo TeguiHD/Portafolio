@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { escribirCsv } from "@/lib/csv";
 import { hasPermission } from "@/lib/permission-check";
 import { Role } from '@/generated/prisma/client';
 
@@ -25,8 +26,9 @@ export async function GET(request: NextRequest) {
         const includeBudgets = searchParams.get("budgets") !== "false";
         const includeGoals = searchParams.get("goals") !== "false";
         const includeRecurring = searchParams.get("recurring") !== "false";
-        const startDate = searchParams.get("startDate");
-        const endDate = searchParams.get("endDate");
+        const dia = (k: string) => { const v = searchParams.get(k); return v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) ? v : null; };
+        const startDate = dia("startDate");
+        const endDate = dia("endDate");
 
         const userId = session.user.id;
 
@@ -53,6 +55,7 @@ export async function GET(request: NextRequest) {
                 ? prisma.transaction.findMany({
                       where: {
                           userId,
+                          isDeleted: false,
                           ...(startDate || endDate ? { transactionDate: dateFilter } : {}),
                       },
                       include: {
@@ -148,7 +151,7 @@ export async function GET(request: NextRequest) {
             const csv = transactionsToCSV(exportData.transactions);
             return new NextResponse(csv, {
                 headers: {
-                    "Content-Type": "text/csv",
+                    "Content-Type": "text/csv; charset=utf-8",
                     "Content-Disposition": `attachment; filename="transacciones_${new Date().toISOString().split("T")[0]}.csv"`,
                 },
             });
@@ -185,20 +188,13 @@ function transactionsToCSV(
         t.date,
         t.type === "INCOME" ? "Ingreso" : t.type === "EXPENSE" ? "Gasto" : "Transferencia",
         t.amount.toString(),
-        escapeCSV(t.description || ""),
-        escapeCSV(t.category || ""),
-        escapeCSV(t.account || ""),
+        t.description || "",
+        t.category || "",
+        t.account || "",
         t.currency || "CLP",
-        escapeCSV(t.merchant || ""),
-        escapeCSV(t.notes || ""),
+        t.merchant || "",
+        t.notes || "",
     ]);
 
-    return [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
-}
-
-function escapeCSV(value: string): string {
-    if (value.includes(",") || value.includes('"') || value.includes("\n")) {
-        return `"${value.replace(/"/g, '""')}"`;
-    }
-    return value;
+    return escribirCsv([headers, ...rows]);
 }
