@@ -356,7 +356,9 @@ test.describe("mesa: revisión", () => {
             await page.goto(`/insertar/${slug}`);
             await page.evaluate(() => document.fonts.ready);
             const mide = await page.evaluate(() => document.documentElement.scrollHeight);
-            if (mide > alto || mide < alto * 0.9) mal.push(`${slug}: mide ${mide} y sugiere ${alto}`);
+            // El conversor de UF mide menos cuando la fuente no respondió y faltan los valores del día.
+            const completa = slug !== "uf-utm" || (await page.locator(".cl-indicadores").count()) > 0;
+            if (mide > alto || (completa && mide < alto * 0.9)) mal.push(`${slug}: mide ${mide} y sugiere ${alto}`);
         }
         expect(mal).toEqual([]);
     });
