@@ -24,6 +24,8 @@ async function siguiente(page: Page, n: NivelGuardable) {
 const mirada = (page: Page) => escenario(page).evaluate((e: HTMLElement) => [Number(e.dataset.giro), Number(e.dataset.alto)]);
 
 async function arrastrarHasta(page: Page, giro: number, alto: number) {
+    // Tras el primer gesto el juego crece a toda la ventana: mientras se mueve, el navegador no entrega toques.
+    await expect(page.locator("html")).not.toHaveAttribute("data-crece");
     const b = (await escenario(page).boundingBox())!, [g, h] = await mirada(page);
     const x = b.x + b.width / 2, y = b.y + b.height / 2;
     await page.mouse.move(x, y);

@@ -6,7 +6,7 @@ test.describe("Sobre mí, legales y errores con el lenguaje del sitio", () => {
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.locator("h1")).toContainText("Sobre mí");
         expect(await page.locator("#stack .sm-logos li").count()).toBeGreaterThanOrEqual(7);
-        await expect(page.getByText("Quién está detrás", { exact: false })).toHaveCount(0);
+        await expect(page.locator("main").getByText("Quién está detrás", { exact: false })).toHaveCount(0);
         await expect(page.locator(".viva.solo-oscuro")).toHaveCount(0);
     });
 
@@ -17,7 +17,7 @@ test.describe("Sobre mí, legales y errores con el lenguaje del sitio", () => {
             await expect(page.locator("h1")).toContainText(titulo);
             await expect(page.getByText(`Última actualización: ${fecha}`)).toBeVisible();
             await expect(page.getByRole("navigation", { name: "En esta página" }).getByRole("link")).toHaveCount(secciones);
-            await expect(page.locator('a[href^="mailto:contacto@devnico.cl"]')).toHaveCount(1);
+            await expect(page.locator('main a[href^="mailto:contacto@devnico.cl"]')).toHaveCount(1);
             await expect(page.locator('a[href^="mailto:hola@"]')).toHaveCount(0);
             await expect(page.getByText("IMPORTANTE", { exact: true })).toHaveCount(0);
             await expect(page.locator(".viva.solo-oscuro")).toHaveCount(0);

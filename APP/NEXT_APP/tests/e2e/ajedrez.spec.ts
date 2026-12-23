@@ -30,6 +30,8 @@ async function sembrar(page: Page, lista: string[], extra: Record<string, unknow
 async function empezar(page: Page) {
     await page.getByRole("button", { name: /^Empezar/ }).click();
     await expect(estado(page)).toHaveText(/Te toca/, { timeout: 15_000 });
+    // Al empezar, el tablero crece a toda la ventana: medir una casilla antes de que termine da el lugar de partida.
+    await expect(page.locator("html")).not.toHaveAttribute("data-crece");
 }
 
 async function mover(page: Page, de: string, a: string) {
