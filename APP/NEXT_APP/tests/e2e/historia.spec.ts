@@ -23,6 +23,17 @@ test("no se arma hasta que la persona empieza a bajar", async ({ page }) => {
     await expect(lienzo(page)).toHaveCount(1);
 });
 
+test("sus láminas no compiten con la portada: se piden después de cargar o al empezar a bajar", async ({ page }) => {
+    const pedidas: string[] = []; page.on("request", (r) => { if (r.url().includes("/historia/")) pedidas.push(r.url()); });
+    await page.goto("/", { waitUntil: "load" }); expect(pedidas).toEqual([]);
+    await page.mouse.wheel(0, 60); await expect.poll(() => pedidas.length).toBeGreaterThan(0);
+});
+
+test("sin JavaScript, las láminas están desde el principio", async ({ browser, baseURL }) => {
+    const c = await browser.newContext({ javaScriptEnabled: false, baseURL }), p = await c.newPage(); await p.goto("/");
+    await expect(p.locator("#historia .hi-lamina").first()).toBeVisible(); await c.close();
+});
+
 test("el ramo elegido sigue en los pasos que vienen", async ({ page }) => {
     await page.goto("/");
     const pasos = page.locator(".hi-pasos > li");

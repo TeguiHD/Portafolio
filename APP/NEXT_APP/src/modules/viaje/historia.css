@@ -30,6 +30,8 @@
 /* Sin 3D: la lámina de cada paso, con el cielo de su hora detrás. */
 .hi-pasos > li[data-hora] { background: var(--fondo); }
 .hi-lamina { position: absolute; inset: 0; z-index: 0; }
+/* Oculta, su imagen no se pide todavía (Historia.tsx pone data-cerca). Sin JavaScript no hay quien avise: están desde el principio. */
+@media (scripting: enabled) { #historia:not([data-cerca]) .hi-lamina { display: none; } }
 .hi-lamina img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hi-pasos > li::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to right, var(--fondo) 14%, color-mix(in srgb, var(--fondo) 82%, transparent) 34%, transparent 56%); }
 :root:not([data-tema="claro"]) .hi-dia, :root[data-tema="claro"] .hi-noche { display: none; }

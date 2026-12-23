@@ -107,6 +107,17 @@ export function Historia() {
         return () => { terminado = true; removeEventListener("scroll", alPartir); removeEventListener(MOVIMIENTO, alCambiar); calma.removeEventListener("change", alCambiar); desmontar?.(); };
     }, []);
 
+    // Las láminas se piden cuando la página ya cargó o al empezar a bajar: antes le quitaban la red a la imagen de la portada.
+    useEffect(() => {
+        let espera = 0;
+        const pedir = () => { raiz.current?.setAttribute("data-cerca", ""); soltar(); }, trasCargar = () => { espera = window.setTimeout(pedir, 1500); };
+        const soltar = () => { clearTimeout(espera); removeEventListener("scroll", pedir); removeEventListener("load", trasCargar); };
+        if (scrollY >= 24) { pedir(); return; }
+        addEventListener("scroll", pedir, { passive: true });
+        if (document.readyState === "complete") trasCargar(); else addEventListener("load", trasCargar);
+        return soltar;
+    }, []);
+
     const el = RAMOS[ramo]!.el;
     const paso = (i: number, hora: "noche" | "dia" | undefined, contenido: ReactNode) => (
         <li key={i} data-hora={hora} style={{ "--i": i } as CSSProperties}><Laminas paso={i} /><div className="hi-texto">{contenido}</div></li>
