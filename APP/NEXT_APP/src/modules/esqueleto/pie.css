@@ -41,7 +41,7 @@
 .sl-controles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 15px; }
 .sl-adornos, .sl-movimiento, .sl-cuenta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; }
 .sl-cuenta { color: var(--txt); font-weight: 600; }
-.sl-adornos button, .sl-movimiento button { min-height: 34px; padding: 0 13px; border: 1.5px solid var(--linea-2); border-radius: 9px; background: none; color: var(--txt); font: 600 14.5px/1 inherit; font-family: inherit; cursor: pointer; transition: border-color .2s; }
+.sl-adornos button, .sl-movimiento button { min-height: 34px; padding: 0 13px; border: 1.5px solid var(--linea-2); border-radius: 9px; background: none; color: var(--txt); font-family: inherit; font-size: 14.5px; font-weight: 600; line-height: 1; font-family: inherit; cursor: pointer; transition: border-color .2s; }
 .sl-adornos button:hover, .sl-movimiento button:hover { border-color: var(--txt); }
 .sl-pista { flex-basis: 100%; color: var(--txt); }
 .sl-matasuegra { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1.5px solid var(--linea-2); border-radius: 9px; background: none; color: var(--txt); cursor: pointer; transition: border-color .25s, rotate .3s var(--curva); }
