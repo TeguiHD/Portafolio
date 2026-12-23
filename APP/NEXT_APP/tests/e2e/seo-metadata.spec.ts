@@ -63,7 +63,7 @@ test.describe("Metadata por página", () => {
             .locator('meta[property="og:image"]')
             .getAttribute("content");
         expect(ogImage).toBeTruthy();
-        const response = await request.get(ogImage!);
+        const response = await request.get(new URL(ogImage!).pathname);
         expect(response.status()).toBe(200);
     });
 
@@ -84,7 +84,7 @@ test.describe("Metadata por página", () => {
                 .locator('meta[property="og:image"]')
                 .getAttribute("content");
             expect(ogImage).toBeTruthy();
-            const ogResponse = await request.get(ogImage!);
+            const ogResponse = await request.get(new URL(ogImage!).pathname);
             expect(ogResponse.status()).toBe(200);
 
             const twitterImage = await page

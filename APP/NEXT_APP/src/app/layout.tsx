@@ -8,7 +8,8 @@ import { TemaInicial } from "@/modules/esqueleto/TemaInicial";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import { PWARegister } from "@/components/pwa/PWAComponents";
 import { AvisoVersion } from "@/components/pwa/AvisoVersion";
-import { TOOL_SEO_SLUGS } from "@/lib/seo/tools-content";
+import { compartir, MARCA } from "@/lib/seo/compartir";
+import { OFERTA } from "@/lib/seo/metadata";
 
 const BASE_URL = "https://devnico.cl";
 
@@ -21,14 +22,12 @@ async function bootstrapPulseNotifier() {
   startPulseNotifier();
 }
 
-/** La cuenta sale del registro: escrita a mano, quedó en «29» cuando ya eran 33 (29-11-2026). */
-const OFERTA = `Tiendas en línea, sistemas internos y herramientas web a medida. Además, ${TOOL_SEO_SLUGS.length} herramientas gratis y sin registro.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
   title: {
-    default: "Nicoholas Lopetegui | Desarrollador Full Stack en Chile",
-    template: "%s | Nicoholas Lopetegui",
+    default: "Nicoholas Lopetegui, desarrollador full stack | devnico",
+    template: `%s | ${MARCA}`,
   },
   description:
     `Desarrollador full stack en Chile: ${OFERTA.charAt(0).toLowerCase()}${OFERTA.slice(1)}`,
@@ -44,28 +43,17 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Nicoholas Lopetegui", url: BASE_URL }],
   creator: "Nicoholas Lopetegui",
-  openGraph: {
-    type: "website",
-    locale: "es_CL",
-    url: BASE_URL,
-    siteName: "Nicoholas Lopetegui",
-    title: "Nicoholas Lopetegui | Desarrollador Full Stack en Chile",
-    description:
-      OFERTA,
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Nicoholas Lopetegui | Desarrollador Full Stack en Chile",
-    description:
-      OFERTA,
-  },
+  applicationName: MARCA,
+  // Sin título ni texto propios: así cada página que no define los suyos muestra su título al compartirse, y no el de la portada.
+  openGraph: { type: "website", locale: "es_CL", siteName: MARCA, images: compartir({ titulo: "Nicoholas Lopetegui, desarrollador full stack en Chile", descripcion: OFERTA, ruta: "/", tarjeta: "inicio" }).openGraph!.images },
+  twitter: { card: "summary_large_image" },
   robots: {
     index: true,
     follow: true,
     googleBot: { index: true, follow: true },
   },
   manifest: "/manifest.json",
-  appleWebApp: { capable: true, title: "devnico.cl", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: MARCA, statusBarStyle: "black-translucent" },
   icons: {
     icon: [
       // Primero el que aceptan los buscadores: Google no lista SVG entre sus formatos y pide más de 48 px (8 KB).

@@ -11,6 +11,7 @@ import { TOOL_SEO_SLUGS } from "@/lib/seo/tools-content";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { breadcrumbSchema, TOOLS_HUB_TRAIL } from "@/lib/seo/schemas";
+import { compartir } from "@/lib/seo/compartir";
 
 export const revalidate = 10; // Revalidate every 10 seconds for faster updates
 
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
     description:
         `Colección de ${TOOL_COUNT} herramientas gratuitas para desarrollo y diseño: QR, contraseñas, Base64, JSON, JWT, subredes, imágenes y más. Sin registro ni marcas de agua.`,
     alternates: { canonical: "/herramientas" },
+    ...compartir({ titulo: `${TOOL_COUNT} herramientas gratis en el navegador`, descripcion: "QR, contraseñas, imágenes, PDF, IVA, sueldo líquido, UF y más. Sin registro ni marcas de agua.", ruta: "/herramientas", tarjeta: "herramientas" }),
 };
 
 /**

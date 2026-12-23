@@ -5,9 +5,12 @@ import { NoScriptLanding } from "@/components/seo/NoScriptLanding";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { portafolioSchema } from "@/lib/seo/schemas";
 import { casos } from "@/modules/landing/portada/datos/casos";
+import { compartir } from "@/lib/seo/compartir";
+import { OFERTA } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
+  ...compartir({ titulo: "Nicoholas Lopetegui, desarrollador full stack en Chile", descripcion: OFERTA, ruta: "/", tarjeta: "inicio" }),
 };
 
 /** La portada: hero, proyectos, herramientas, índice, blog, contacto, los rincones del sitio y la firma de cierre. */

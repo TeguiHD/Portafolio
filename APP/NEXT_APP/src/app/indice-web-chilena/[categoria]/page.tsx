@@ -15,6 +15,7 @@ import { Histograma } from "@/modules/indice/Graficos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/indice/indice.css";
 import { palabraMasLarga } from "@/modules/letrero/ancho";
+import { compartir } from "@/lib/seo/compartir";
 
 type Props = { params: Promise<{ categoria: string }> };
 
@@ -40,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: { absolute: `${c.plural} de Chile: ranking de sus sitios web | Índice Web Chilena` },
         description: `${c.femenino ? "Las" : "Los"} ${n} ${c.plural.toLowerCase()} de Chile ${c.femenino ? "ordenadas" : "ordenados"} por la nota de su sitio: velocidad, accesibilidad, buenas prácticas, SEO y doce controles de seguridad. Edición de ${nombreEdicion(EDICION.edicion)}.`,
         alternates: { canonical: `${RUTA}/${c.ruta}` },
+        ...compartir({ titulo: `${c.plural} de Chile: el ranking de sus sitios`, descripcion: `${n} sitios medidos uno por uno: velocidad, accesibilidad, buscadores, seguridad y más.`, ruta: `${RUTA}/${c.ruta}`, tarjeta: "indice" }),
     };
 }
 

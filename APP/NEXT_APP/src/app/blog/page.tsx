@@ -14,19 +14,13 @@ import "@/modules/pulse/blog/blog.css";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { blogSchema, breadcrumbSchema } from "@/lib/seo/schemas";
 import "@/modules/pulse/blog/pagina.css";
+import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
   title: "Blog de seguridad, IA y desarrollo",
   description: "Titulares de seguridad, inteligencia artificial y desarrollo de fuentes oficiales, actualizados cada día, con UF, dólar y cripto, y lo que estoy construyendo.",
   alternates: { canonical: "/blog" },
-  openGraph: {
-    type: "website",
-    url: "/blog",
-    title: "Blog de seguridad, IA y desarrollo",
-    description: "Titulares de seguridad, inteligencia artificial y desarrollo de fuentes oficiales, actualizados cada día, con UF, dólar y cripto, y lo que estoy construyendo.",
-    // Al definir openGraph propio se pierde la imagen general: se declara de nuevo.
-    images: ["/opengraph-image"],
-  },
+  ...compartir({ titulo: "Blog de seguridad, IA y desarrollo", descripcion: "Titulares de fuentes oficiales, actualizados cada día, con UF, dólar y cripto, y lo que estoy construyendo.", ruta: "/blog", tarjeta: "blog" }),
 };
 
 /**

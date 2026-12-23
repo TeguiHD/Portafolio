@@ -12,6 +12,7 @@ import { Experimento } from "@/modules/investigacion/hmi/Experimento";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/investigacion/investigacion.css";
+import { compartir } from "@/lib/seo/compartir";
 
 /** /investigacion/hmi: el experimento de las dos pantallas, con su método, sus límites y lo que ya se sabe. */
 const [linea] = LINEAS;
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
     description: DESCRIPCION,
     alternates: { canonical: linea.ruta },
-    openGraph: { title: TITULO, description: DESCRIPCION, url: linea.ruta, type: "article" },
+    ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: linea.ruta, tarjeta: "investigacion-hmi", tipo: "article" }),
 };
 const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Investigación", path: "/investigacion" }, { name: linea.nombre, path: linea.ruta }];
 const FUENTES = [

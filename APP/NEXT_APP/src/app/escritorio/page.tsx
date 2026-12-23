@@ -5,6 +5,7 @@ import { DEFAULT_TOOL_REGISTRY } from "@/lib/tool-registry";
 import { casos } from "@/modules/landing/portada/datos/casos";
 import { Escritorio } from "@/modules/escritorio/Escritorio";
 import type { ProyectoEscritorio } from "@/modules/escritorio/tipos";
+import { compartir } from "@/lib/seo/compartir";
 
 /**
  * /escritorio: el sitio como un escritorio de Windows 11 con la marca «n.» (pedido del dueño el 26-11-2026). Es otra
@@ -15,6 +16,7 @@ export const metadata: Metadata = {
     description: "devnico.cl como un escritorio: proyectos, herramientas como apps, correo, noticias y configuración, con clics que suenan.",
     robots: { index: false, follow: true },
     alternates: { canonical: "/escritorio" },
+    ...compartir({ titulo: "devnico en modo escritorio", descripcion: "El sitio como un computador: proyectos, herramientas y juegos en ventanas.", ruta: "/escritorio", tarjeta: "escritorio" }),
 };
 
 export default async function PaginaEscritorio() {

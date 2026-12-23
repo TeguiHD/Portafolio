@@ -16,6 +16,7 @@ import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/servicios/servicios.css";
 import "@/modules/indice/indice.css";
 import { palabraMasLarga } from "@/modules/letrero/ancho";
+import { compartir } from "@/lib/seo/compartir";
 
 type Props = { params: Promise<{ categoria: string; slug: string }> };
 
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const desc = s.estado === "medido"
         ? `Cómo está el sitio de ${s.nombre} (${s.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}): rendimiento ${s.notas.rendimiento}, accesibilidad ${s.notas.accesibilidad}, buenas prácticas ${s.notas.practicas} y SEO ${s.notas.seo}, y sus controles de seguridad.`
         : `${s.url ? `El sitio de ${s.nombre}` : s.nombre} no tiene nota en el Índice de la Web Chilena (${nombreEdicion(EDICION.edicion)}): ${s.motivo}.`;
-    return { title: { absolute: titulo }, description: desc, alternates: { canonical: `${RUTA}/${c.ruta}/${s.slug}` } };
+    return { title: { absolute: titulo }, description: desc, alternates: { canonical: `${RUTA}/${c.ruta}/${s.slug}` }, ...compartir({ titulo: s.estado === "medido" ? `El sitio de ${s.nombre}, medido` : `${s.nombre} en el Índice de la Web Chilena`, descripcion: desc, ruta: `${RUTA}/${c.ruta}/${s.slug}`, tarjeta: "indice" }) };
 }
 
 export default async function SitioIndice({ params }: Props) {

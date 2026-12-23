@@ -6,13 +6,14 @@ import { Vista } from "@/modules/landing/viva/Vista";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
-import { SITE_NAME, SITE_URL } from "@/lib/seo/metadata";
+import { SITE_URL } from "@/lib/seo/metadata";
 import { Lugares } from "@/modules/taller3d/Lugares";
 import { Taller } from "@/modules/taller3d/Taller";
 import { ACTUALIZADA, CAPAS, MODELO, PASOS, POSTER, PREGUNTAS, RUTA_3D, TRIANGULOS, USOS } from "@/modules/taller3d/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/como-se-hizo/como-se-hizo.css";
 import "@/modules/taller3d/taller3d.css";
+import { compartir } from "@/lib/seo/compartir";
 
 /** /3d: la esquina de la portada para desarmarla, y la ruta para aprender. Diseño: docs/superpowers/specs/2026-12-22-esquina-por-dentro-design.md */
 const TITULO = "Modelado 3D en el navegador: seis maquetas";
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
     description: DESCRIPCION,
     alternates: { canonical: RUTA_3D },
-    openGraph: { type: "website", locale: "es_CL", siteName: SITE_NAME, title: TITULO, description: DESCRIPCION, url: RUTA_3D },
+    ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: RUTA_3D, tarjeta: "taller-3d" }),
 };
 
 const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Modelado 3D", path: RUTA_3D }];

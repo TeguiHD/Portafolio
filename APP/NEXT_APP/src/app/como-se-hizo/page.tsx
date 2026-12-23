@@ -14,6 +14,7 @@ import { ESTUDIOS_HERRAMIENTAS } from "@/lib/como-se-hizo-herramientas";
 import { getPublicTools } from "@/lib/public-tools.server";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/como-se-hizo/como-se-hizo.css";
+import { compartir } from "@/lib/seo/compartir";
 
 /**
  * /como-se-hizo: el método del sitio (medir, revisar, decidir por escrito, comprobar) y el estudio de cada producto,
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
     title: { absolute: `${TITULO} | Nicoholas Lopetegui` },
     description: DESCRIPCION,
     alternates: { canonical: RUTA_COMO_SE_HIZO },
-    openGraph: { title: TITULO, description: DESCRIPCION, url: RUTA_COMO_SE_HIZO, type: "website" },
+    ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: RUTA_COMO_SE_HIZO, tarjeta: "como-se-hizo" }),
 };
 
 const trail: BreadcrumbTrail = [

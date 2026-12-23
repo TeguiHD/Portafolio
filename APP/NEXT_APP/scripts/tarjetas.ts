@@ -1,0 +1,89 @@
+/**
+ * Las imágenes que se ven al compartir un enlace (WhatsApp, LinkedIn, X, correo): una por página importante, en
+ * `public/tarjetas/<nombre>.jpg`, de 1200 × 630. Se dibujan con la letra y los colores del sitio y con sus propias láminas.
+ *
+ *   node_modules/.bin/tsx scripts/tarjetas.ts [filtro]     (usa Google Chrome; ~20 s para todas)
+ *
+ * Al cambiar el dibujo, sube VERSION en src/lib/seo/compartir.ts: las redes guardan la imagen anterior por su dirección.
+ */
+import { mkdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "playwright";
+import { JUEGOS } from "../src/lib/juegos";
+import { DEFAULT_TOOL_REGISTRY } from "../src/lib/tool-registry";
+
+type Arte = { lamina: string; ancho?: number; dx?: number; dy?: number } | { pantalla: string; centro?: number } | { cuadros: string[] };
+interface Tarjeta { nombre: string; titulo: string; linea: string; arte: Arte }
+
+const RAIZ = join(import.meta.dirname, ".."), SALIDA = join(RAIZ, "public/tarjetas");
+/** Láminas de public/; las que son solo de las tarjetas (sin carpeta) están en scripts/assets/tarjetas. */
+const lugar = (f: string) => (f.includes("/") ? `public/${f}` : `scripts/assets/tarjetas/${f}`);
+const barrio = (cual: string, mas: Partial<{ ancho: number; dx: number; dy: number }> = {}): Arte => ({ lamina: `barrio/${cual}-noche-1500.avif`, ...mas });
+
+const TARJETAS: Tarjeta[] = [
+    { nombre: "inicio", titulo: "Nicoholas Lopetegui", linea: "Desarrollador full stack en Chile", arte: barrio("esquina", { ancho: 720 }) },
+    { nombre: "servicios", titulo: "Sitios y sistemas a medida", linea: "Tiendas en línea, intranets y herramientas web", arte: barrio("puerta") },
+    { nombre: "sobre-mi", titulo: "Quién está detrás de devnico", linea: "Nicoholas Lopetegui, desarrollador full stack", arte: barrio("esquina", { ancho: 720 }) },
+    { nombre: "herramientas", titulo: "Herramientas gratis en el navegador", linea: "Sin registro y sin subir tus archivos", arte: barrio("ferreteria") },
+    { nombre: "blog", titulo: "Seguridad, IA y desarrollo", linea: "Titulares de fuentes oficiales, cada día", arte: barrio("kiosko") },
+    { nombre: "juegos", titulo: "Juegos para una pausa", linea: "Gratis, solo o con alguien por enlace", arte: barrio("plaza") },
+    { nombre: "indice", titulo: "Índice de la Web Chilena", linea: "Más de 800 sitios públicos, medidos uno por uno", arte: barrio("mirador") },
+    { nombre: "taller-3d", titulo: "Seis maquetas 3D que se tocan", linea: "Y seis pasos para aprender a modelar", arte: barrio("esquina", { ancho: 720 }) },
+    { nombre: "como-se-hizo", titulo: "Cómo se hizo este sitio", linea: "Qué se midió, qué se decidió y cómo se comprueba", arte: { pantalla: "historia/2-ancha-1920.avif", centro: 760 } },
+    { nombre: "escritorio", titulo: "devnico en modo escritorio", linea: "El sitio como un computador, en ventanas", arte: { pantalla: "escritorio.jpg", centro: 780 } },
+    { nombre: "amigo-secreto", titulo: "Te invitaron a un amigo secreto", linea: "Entra para ver a quién le regalas", arte: barrio("plaza") },
+    { nombre: "ia", titulo: "IA que corre en tu navegador", linea: "Voz, escritura, fotos en 3D y melodías", arte: { pantalla: "ia/relieve.avif" } },
+    { nombre: "ia-voz", titulo: "Escucha cómo hablas", linea: "La IA transcribe y mide tu ritmo y tus pausas", arte: { pantalla: "ia/voz.avif" } },
+    { nombre: "ia-lapiz", titulo: "Escribe en el aire", linea: "La IA lee lo que trazas frente a la cámara", arte: { pantalla: "ia/lapiz.avif" } },
+    { nombre: "ia-tararea", titulo: "Tararea y sale en notas", linea: "Escúchalas y bájalas en MIDI", arte: { pantalla: "ia/tararea.avif" } },
+    { nombre: "ia-relieve", titulo: "Tu foto, en 3D", linea: "La IA calcula qué tan lejos está cada punto", arte: { pantalla: "ia/relieve.avif" } },
+    { nombre: "investigacion", titulo: "Pruebas que puedes hacer tú", linea: "Experimentos con su método y sus límites", arte: barrio("mirador") },
+    { nombre: "investigacion-hmi", titulo: "¿Cuánto te demoras en ver una falla?", linea: "Un experimento con dos pantallas de planta", arte: { cuadros: ["hmi-A.png", "hmi-B.png"] } },
+    { nombre: "investigacion-planta", titulo: "Una planta de agua y su PLC", linea: "Provoca fallas y cambia su programa", arte: { cuadros: ["hmi-A.png"] } },
+    ...JUEGOS.map((j): Tarjeta => ({ nombre: `juego-${j.slug}`, titulo: j.nombre, linea: j.tipo === "propio" ? (j.multijugador ? "Contra el bot o con alguien por enlace" : "Gratis y en tu navegador") : "Un juego libre, en tu navegador", arte: { pantalla: `juegos/${j.slug}.avif` } })),
+    { nombre: "herramienta-ar", titulo: "QR con realidad aumentada", linea: "Tu modelo 3D sobre la mesa, desde un código", arte: barrio("ferreteria") },
+    ...DEFAULT_TOOL_REGISTRY.map((t): Tarjeta => ({ nombre: `herramienta-${t.slug}`, titulo: t.name, linea: "Gratis, sin registro y en tu navegador", arte: barrio("ferreteria") })),
+];
+
+const tipo = (f: string) => (f.endsWith("avif") ? "image/avif" : f.endsWith("png") ? "image/png" : f.endsWith("webp") ? "image/webp" : "image/jpeg");
+const guardadas = new Map<string, string>();
+const dato = (ruta: string, mime = tipo(ruta)) => { let d = guardadas.get(ruta); if (!d) guardadas.set(ruta, (d = `data:${mime};base64,${readFileSync(join(RAIZ, ruta)).toString("base64")}`)); return d; };
+
+const MICRO = `<svg class="micro" viewBox="0 0 132 58"><path d="M8 8h108q8 0 10 9l4 21v9H4V14q0-6 4-6Z" fill="#f4b52e"/><path d="M4 34h126v6H4Z" fill="#f3efe4"/><path d="M4 47h126v3H4Z" fill="#233252"/><path d="M12 14h17v15H12zM33 14h17v15H33zM54 14h17v15H54zM75 14h17v15H75zM98 14h16q4 0 5 5l2 10H98z" fill="#a9d6e6"/><path d="M24 3h64v7H24z" fill="#17233f"/><path d="M29 5.5h34v2H29z" fill="#ffc65c"/><path d="M126 38h4v5h-4z" fill="#fff3c9"/><circle cx="29" cy="49" r="8.5" fill="#17233f"/><circle cx="29" cy="49" r="3.6" fill="#adb9d0"/><circle cx="104" cy="49" r="8.5" fill="#17233f"/><circle cx="104" cy="49" r="3.6" fill="#adb9d0"/></svg>`;
+
+function pagina(t: Tarjeta) {
+    const a = t.arte, arte = "lamina" in a
+        ? `<img class="lamina" src="${dato(`public/${a.lamina}`)}" style="width:${a.ancho ?? 660}px;right:${-30 + (a.dx ?? 0)}px;bottom:${22 + (a.dy ?? 0)}px">`
+        : "cuadros" in a ? a.cuadros.map((c, i) => `<img class="cuadro" src="${dato(lugar(c))}" style="width:${a.cuadros.length > 1 ? 400 : 510}px;right:${i ? 44 : a.cuadros.length > 1 ? 190 : 44}px;top:${i ? 264 : a.cuadros.length > 1 ? 44 : 96}px">`).join("")
+        : `<div class="pantalla"><img src="${dato(lugar(a.pantalla))}" style="left:${(a.centro ?? 800) - 560}px"></div>`;
+    return `<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Archivo;src:url(${dato("src/fuentes/archivo-devnico.woff2", "font/woff2")});font-weight:400 800;font-stretch:62% 125%}
+*{box-sizing:border-box;margin:0}body{position:relative;width:1200px;height:630px;overflow:hidden;background:#0f1a31;color:#f3efe4;font-family:Archivo,sans-serif}
+.calle{position:absolute;inset:auto 0 0;height:74px;border-top:7px solid #5b6a88;background:linear-gradient(90deg,#d9aa52 0 56%,transparent 56%) 0 60%/92px 5px repeat-x,#2b3a58}
+.micro{position:absolute;left:64px;bottom:22px;width:150px}
+.lamina,.cuadro{position:absolute}.cuadro{border-radius:16px;box-shadow:0 24px 60px -18px #000}
+.pantalla{position:absolute;inset:0 0 74px;overflow:hidden}.pantalla img{position:absolute;top:0;width:1120px;height:630px;object-fit:cover;object-position:50% 40%}
+.pantalla::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f1a31 32%,#0f1a31f2 42%,#0f1a3199 52%,#0f1a3100 66%)}
+.texto{position:absolute;left:64px;top:56px;width:${"lamina" in a ? 560 : 540}px;height:400px;display:flex;flex-direction:column}
+.marca{font-size:36px;font-weight:800;font-stretch:112%;letter-spacing:-.02em}.marca i{font-style:normal;color:#5eead4}
+h1{margin-top:auto;padding-top:26px;font-size:92px;font-weight:800;line-height:.98;letter-spacing:-.035em;text-wrap:balance;text-shadow:0 0 30px #0f1a31}
+p{margin:20px 0 auto;font-size:32px;font-weight:500;line-height:1.25;color:#cdd6e6;text-wrap:balance;text-shadow:0 0 16px #0f1a31}
+</style><body>${arte}<div class="calle"></div>${MICRO}<div class="texto"><div class="marca">devnico<i>.</i>cl</div><h1>${t.titulo}</h1><p>${t.linea}</p></div>`;
+}
+
+const filtro = process.argv[2], lista = TARJETAS.filter((t) => !filtro || new RegExp(filtro).test(t.nombre));
+mkdirSync(SALIDA, { recursive: true });
+const nav = await chromium.launch({ channel: "chrome" }), cola = [...lista];
+let peso = 0;
+await Promise.all(Array.from({ length: 4 }, async () => {
+    const p = await nav.newPage({ viewport: { width: 1200, height: 630 } });
+    for (let t: Tarjeta | undefined; (t = cola.shift());) {
+        await p.setContent(pagina(t)); await p.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map((i) => i.decode())); });
+        // El título, lo más grande que quepa sin cortar palabras ni salirse de su alto.
+        const px = await p.evaluate(() => { const h = document.querySelector("h1")!, caja = document.querySelector<HTMLElement>(".texto")!; let n = 92; while (n > 44 && (h.scrollWidth > caja.clientWidth || caja.scrollHeight > caja.clientHeight || h.offsetHeight > n * 3.1)) h.style.fontSize = `${(n -= 2)}px`; return n; });
+        const path = join(SALIDA, `${t.nombre}.jpg`); await p.screenshot({ path, type: "jpeg", quality: 82 });
+        peso += statSync(path).size; if (px < 56) console.log("título apretado:", t.nombre, px);
+    }
+}));
+await nav.close();
+console.log(`${lista.length} tarjetas, ${Math.round(peso / 1024 / lista.length)} KB en promedio`);
