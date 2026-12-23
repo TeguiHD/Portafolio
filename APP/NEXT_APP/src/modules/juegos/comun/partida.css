@@ -65,7 +65,7 @@
 .pt-segmentos[data-cuantas="5"] label:nth-of-type(n + 4) { grid-column: span 3; }
 .pt-segmentos[data-cuantas="2"] { grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); }
 .pt-segmentos label { position: relative; z-index: 1; display: grid; min-width: 0; }
-.pt-segmentos input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.pt-segmentos input { position: absolute; inset: 0; z-index: 1; opacity: 0; margin: 0; cursor: pointer; }
 .pt-segmentos span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 66px; padding: 9px 4px 11px; border-radius: 12px; border-bottom: 2px solid var(--linea-2);
   color: var(--mut); font-size: 14.5px; font-weight: 600; line-height: 1.15; text-align: center; text-wrap: balance; transition: color .2s, border-color .2s, background-color .2s; }
 .pt-segmentos[data-cuantas="2"] span { flex-direction: row; gap: 9px; min-height: 48px; padding-block: 8px; }

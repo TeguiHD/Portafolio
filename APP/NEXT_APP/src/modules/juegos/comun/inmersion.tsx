@@ -39,6 +39,8 @@ function poner(el: HTMLElement, si: boolean, alVolver: () => void) {
     // Su hueco se queda en la página: lo de abajo no sube mientras el juego está arriba de todo.
     if (el.parentElement) el.parentElement.style.minHeight = si ? `${el.offsetHeight}px` : "";
     if (si) {
+        // Sin esto, tocar una parte vacía del juego lleva el foco a la página de atrás y parece que la persona salió de él.
+        if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
         altura.set(el, scrollY); el.setAttribute("popover", "manual"); el.setAttribute("data-llena", ""); el.showPopover?.();
         const Clase = (window as { CloseWatcher?: new () => Vigia }).CloseWatcher;
         if (Clase) { const v = new Clase(); v.addEventListener("close", alVolver); vigias.set(el, v); }
