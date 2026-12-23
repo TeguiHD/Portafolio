@@ -32,7 +32,7 @@ export function Plaza({ juegos }: { juegos: Ficha[] }) {
             <ul className="ju-fila" ref={fila} aria-label="Juegos" tabIndex={0}>
                 {juegos.map((j) => (
                     <li key={j.slug} data-juego={j.slug} data-elegido={elegido === j.slug || undefined}>
-                        <Link href={`/juegos/${j.slug}`} prefetch={false}>
+                        <Link href={`/juegos/${j.slug}#jugar`} prefetch={false}>
                             <img src={`/juegos/${j.slug}-640.avif`} srcSet={`/juegos/${j.slug}-640.avif 640w, /juegos/${j.slug}-960.avif 960w`} sizes="(max-width: 600px) 72vw, 340px" width={j.tam[0]} height={j.tam[1]} alt="" loading="lazy" decoding="async" />
                             <b>{j.nombre}</b><span>{j.detalle}</span>
                         </Link>

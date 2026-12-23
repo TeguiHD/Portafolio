@@ -46,7 +46,7 @@
 /* El teclado de cifras: 9 cifras con cuántas faltan, y Borrar y Notas a lo ancho. */
 .sd-teclado { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; }
 .sd-cifra {
-    position: relative; display: grid; place-items: center; min-height: 46px; padding: 0; border: 1px solid var(--linea-2); border-radius: 10px;
+    position: relative; display: grid; place-items: center; min-width: 0; min-height: 46px; padding: 0; border: 1px solid var(--linea-2); border-radius: 10px;
     background: color-mix(in srgb, var(--sup) 70%, transparent); color: var(--txt); font-family: inherit; font-size: 19px; font-weight: 650; line-height: 1; cursor: pointer; transition: background-color .15s, border-color .15s;
 }
 .sd-cifra small { position: absolute; right: 4px; bottom: 3px; color: var(--mut); font-size: 10px; font-weight: 500; }
@@ -57,4 +57,6 @@
 .sd-borrar, .sd-modo { grid-column: span 4; font-size: 15px; font-weight: 600; min-height: 42px; }
 .sd-modo { grid-column: span 5; }
 .sd-modo[aria-pressed="true"] { background: var(--txt); color: var(--fondo); border-color: var(--txt); }
+/* Con el dedo, dos filas de teclas anchas: las nueve cifras y Borrar, y Notas a lo ancho. */
+@media (pointer: coarse) { .sd-teclado { grid-template-columns: repeat(5, minmax(0, 1fr)); } .sd-borrar { grid-column: span 1; min-height: 46px; } .sd-modo { grid-column: 1 / -1; } }
 @container partida (max-width: 420px) { .sd-cifra { min-height: 42px; font-size: 17px; } .sd-teclado { gap: 4px; } }

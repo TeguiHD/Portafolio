@@ -61,7 +61,7 @@ test.describe("/juegos", () => {
         await expect(enlace).toBeVisible();
         expect(await pie.evaluate((e) => e.getBoundingClientRect().height)).toBe(antes);
         await enlace.click();
-        await expect(page).toHaveURL(/\/juegos\/taca-taca$/);
+        await expect(page).toHaveURL(/\/juegos\/taca-taca#jugar$/);
     });
 
     test("responde con canonical en devnico.cl y su colección", async ({ page }) => {
@@ -79,7 +79,7 @@ test.describe("/juegos", () => {
         const tarjetas = page.locator(".jg-lista a.jg-tarjeta");
         await expect(tarjetas).toHaveCount(JUEGOS.length);
         for (const j of JUEGOS) {
-            const t = page.locator(`.jg-lista a[href="/juegos/${j.slug}"]`);
+            const t = page.locator(`.jg-lista a[href="/juegos/${j.slug}#jugar"]`);
             await expect(t.locator(`img[srcset*="/juegos/${j.slug}-640.avif 640w"][srcset*="/juegos/${j.slug}-960.avif 960w"]`)).toHaveCount(1);
             await expect(t).toContainText(j.nombre);
             await expect(t).toContainText(j.resumen);
@@ -160,6 +160,7 @@ test.describe("Hypersomnia en un computador", () => {
         }, { timeout: 5000 }).toBe(true);
         // Las luces desenfocadas del sitio van por delante del contenido: al jugar no pueden quedar sobre el juego.
         // Si el juego no carga, la salida queda a la vista sin bajar.
+        await page.getByRole("button", { name: "Volver a la página" }).click();
         const pestana = page.getByRole("link", { name: "Abrirlo en una pestaña aparte" });
         await expect(pestana).toBeInViewport({ ratio: 1 });
         await expect(pestana).toHaveAttribute("target", "_blank");
@@ -191,8 +192,8 @@ test.describe("Hypersomnia en un computador", () => {
         await vigilarHypersomnia(page);
         await page.goto("/juegos", { waitUntil: "networkidle" });
         await page.evaluate(() => { (window as unknown as { sinRecargar: boolean }).sinRecargar = true; });
-        await page.locator('main a[href="/juegos/hypersomnia"]').first().click();
-        await page.waitForURL("**/juegos/hypersomnia");
+        await page.locator('main a[href="/juegos/hypersomnia#jugar"]').first().click();
+        await page.waitForURL("**/juegos/hypersomnia#jugar");
         expect(await page.evaluate(() => (window as unknown as { sinRecargar?: boolean }).sinRecargar)).toBe(true);
         await page.getByRole("button", { name: /^Jugar/ }).click();
         const permitidas = await page.locator(`iframe[src^="${HYPERSOMNIA}"]`).evaluate((f) =>

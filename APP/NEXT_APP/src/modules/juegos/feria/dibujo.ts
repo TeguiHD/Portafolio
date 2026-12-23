@@ -1,3 +1,4 @@
+import { nitidez } from "../comun/nitidez";
 import { ALTO, ANCHO, apuro, FRUTAS, LINEA, MANO, type Estado, type Suceso } from "./motor";
 
 /**
@@ -92,7 +93,7 @@ export class Dibujo {
 
     /** El escenario entero, dónde queda el cajón dentro de él y adónde vuelan las frutas vendidas, en px de CSS. */
     medir(w: number, h: number, cajon: { x: number; y: number; w: number; h: number }, metas: [number, number][]) {
-        const dpr = Math.min(2, devicePixelRatio || 1); this.w = w; this.h = h;
+        const dpr = nitidez(w, h); this.w = w; this.h = h;
         const cw = Math.round(w * dpr), ch = Math.round(h * dpr); if (this.lienzo.width !== cw || this.lienzo.height !== ch) { this.lienzo.width = cw; this.lienzo.height = ch; }
         this.z = Math.min(cajon.w / (ANCHO + 8), cajon.h / (ALTO + 7)); this.ox = cajon.x + (cajon.w - ANCHO * this.z) / 2; this.oy = cajon.y + (cajon.h - (ALTO + 7) * this.z); this.fondo = null;
         this.metas = metas;

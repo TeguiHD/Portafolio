@@ -8,13 +8,15 @@
 /* En una ventana del escritorio manda el alto de la ventana, no el de la pantalla; si no cabe, la ventana se desplaza. */
 .pt[data-ventana] { container-type: size; flex: 1; min-height: 0; height: 100%; overflow: auto; --lado-max: 100cqb - 32px; --relleno: 32px; }
 
-.pt-cuerpo { --lado: clamp(280px, min(100cqi - var(--relleno), var(--lado-max)), 720px); display: grid; gap: 22px; justify-items: center; padding: 4px 0 8px; }
+.pt-cuerpo { --lado: clamp(var(--piso, 280px), min(100cqi - var(--relleno), var(--lado-max)), var(--tope, 720px)); display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; justify-items: center; padding: 4px 0 8px; }
 .pt-tablero { width: var(--lado); }
+/* En pantallas táctiles el sitio da 44 px a todo botón; una casilla mide lo que le toca del tablero, o la última fila se sale. */
+.pt-tablero button:is([class$="-celda"], [class$="-casilla"], [class$="-columna"]) { min-width: 0; min-height: 0; }
 .pt-panel { width: min(100%, var(--lado)); display: grid; gap: 16px; align-content: start; }
 
 @container partida (min-width: 760px) {
     .pt-cuerpo {
-        --lado: clamp(280px, min(100cqi - 400px - var(--relleno), var(--lado-max)), 760px);
+        --lado: clamp(var(--piso, 280px), min(100cqi - 400px - var(--relleno), var(--lado-max)), var(--tope, 760px));
         grid-template-columns: auto minmax(270px, 340px); justify-content: center; align-items: start; gap: clamp(24px, 3cqi, 48px);
     }
     .pt-panel { width: auto; }
@@ -27,7 +29,17 @@
 .pt-anuncio { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .pt-botones { display: flex; flex-wrap: wrap; gap: 10px; }
+/* En una ventana del modo escritorio no están los estilos del sitio (.viva): los botones del juego traen los suyos. */
+.pt[data-ventana] .boton { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 42px; padding: 10px 18px; border: 0; border-radius: 10px; color: var(--txt); font: 650 15.5px/1.25 inherit; font-family: inherit; cursor: pointer; transition: background-color .2s, border-color .2s; }
+.pt[data-ventana] .boton.lleno { background: #ffc65c; color: #2b1a02; }
+.pt[data-ventana] .boton.lleno:hover { background: #ffd98f; }
+.pt[data-ventana] .boton.linea { border: 1.5px solid var(--linea-2); background: transparent; }
+.pt[data-ventana] .boton:focus-visible { outline: 3px solid var(--txt); outline-offset: 3px; }
 .pt-botones .boton { min-width: min-content; }
+/* Lo que acompaña al botón principal: una superficie suave, para que se vea que se aprieta. */
+.pt-botones .boton:not(.lleno, .linea) { padding-inline: 16px; background: color-mix(in srgb, var(--txt) 8%, transparent); }
+.pt-botones .boton:not(.lleno, .linea):hover:not(:disabled) { background: color-mix(in srgb, var(--txt) 14%, transparent); }
+.pt-botones .boton[aria-pressed="true"] { background: color-mix(in srgb, var(--acento) 18%, transparent); box-shadow: inset 0 -2px var(--acento); }
 .pt-botones .boton:disabled { opacity: .45; cursor: not-allowed; }
 
 /* El marcador en una fila con líneas finas, sin fichas. */
@@ -39,13 +51,34 @@
 
 .pt-grupo { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
 .pt-grupo legend { padding: 0; margin-bottom: 8px; color: var(--mut); font-size: 14px; }
-.pt-segmentos { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 60%, transparent); }
-.pt-segmentos label { flex: 1 1 auto; position: relative; }
+/* Las opciones van en fila sobre una línea, cada una con su dibujo. La luz (.pt-luz) se desliza hasta la elegida; mientras no
+   hay JavaScript, la elegida se tiñe sola. */
+.pt-segmentos { position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 4px; }
+/* Cuatro caben en una fila; cinco van tres arriba y dos abajo, sin que una quede sola. */
+.pt-segmentos[data-cuantas="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pt-segmentos[data-cuantas="5"] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pt-segmentos[data-cuantas="5"] label { grid-column: span 2; }
+.pt-segmentos[data-cuantas="5"] label:nth-of-type(n + 4) { grid-column: span 3; }
+.pt-segmentos[data-cuantas="2"] { grid-template-columns: repeat(auto-fit, minmax(116px, 1fr)); }
+.pt-segmentos label { position: relative; z-index: 1; display: grid; min-width: 0; }
 .pt-segmentos input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
-.pt-segmentos span { display: block; padding: 8px 12px; border-radius: 9px; text-align: center; color: var(--mut); font-size: 14.5px; font-weight: 550; white-space: nowrap; transition: background .2s, color .2s; }
-.pt-segmentos input:checked + span { background: var(--txt); color: var(--fondo); }
+.pt-segmentos span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-height: 66px; padding: 9px 4px 11px; border-radius: 12px; border-bottom: 2px solid var(--linea-2);
+  color: var(--mut); font-size: 14.5px; font-weight: 600; line-height: 1.15; text-align: center; text-wrap: balance; transition: color .2s, border-color .2s, background-color .2s; }
+.pt-segmentos[data-cuantas="2"] span { flex-direction: row; gap: 9px; min-height: 48px; padding-block: 8px; }
+.pt-segmentos .gl { width: 27px; height: 27px; }
+.pt-segmentos[data-cuantas="2"] .gl { width: 22px; height: 22px; }
+.pt-segmentos input:checked + span { color: var(--txt); border-color: transparent; }
+.pt-segmentos input:checked + span .gl { color: var(--acento); animation: pt-salta .38s var(--curva, ease-out); }
+.pt-segmentos:not([data-luz]) input:checked + span { background: color-mix(in srgb, var(--acento) 15%, transparent); }
 .pt-segmentos input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; }
-.pt-segmentos label:hover input:not(:checked) + span { color: var(--txt); }
+@media (hover: hover) { .pt-segmentos label:hover input:not(:checked) + span { color: var(--txt); border-color: var(--mut); } .pt-segmentos label:hover .gl { translate: 0 -1px; } }
+.pt-luz { position: absolute; left: 0; top: 0; width: var(--luz-w, 0); height: var(--luz-h, 0); translate: var(--luz-x, 0) var(--luz-y, 0); border-radius: 12px; border-bottom: 3px solid var(--acento); background: color-mix(in srgb, var(--acento) 15%, transparent); opacity: 0; pointer-events: none; }
+.pt-segmentos[data-luz] .pt-luz { opacity: 1; transition: translate .34s cubic-bezier(.3, 1.25, .4, 1), width .34s cubic-bezier(.3, 1.1, .4, 1), height .2s; }
+@keyframes pt-salta { 40% { scale: 1.16; rotate: -4deg; } }
+/* Los dibujos de los juegos (comun/glifos.tsx). */
+.gl { flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: color .2s, translate .2s; }
+.gl .gl-lleno { fill: currentColor; stroke: none; }
+.gl .gl-tenue { fill: currentColor; stroke: none; opacity: .28; }
 .pt-nota { margin: 0; color: var(--mut); font-size: 14px; line-height: 1.45; }
 
 /* Fin de partida (y otros diálogos del juego, .pt-dialogo): nativo y modal. El margen automático lo centra (el reinicio
@@ -59,19 +92,44 @@
 
 @media (prefers-reduced-motion: reduce) {
     .pt[data-pensando] .pt-estado::after { animation: none; }
-    .pt-segmentos span { transition: none; }
+    .pt-segmentos span, .pt-segmentos[data-luz] .pt-luz, .gl { transition: none; }
+    .pt-segmentos input:checked + span .gl { animation: none; }
 }
 
 /* El reloj de los juegos de un jugador: cifras fijas para que no baile. */
 .pt-reloj { font-variant-numeric: tabular-nums; }
 
-/* Jugar por enlace: crear la sala, compartirla o entrar con un código. */
-.pt-sala { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; justify-items: start; }
-.pt-codigo { margin: 0; display: grid; gap: 2px; color: var(--mut); font-size: 14px; }
-.pt-codigo output { color: var(--txt); font-family: var(--font-mono, ui-monospace, monospace); font-size: 34px; font-weight: 700; letter-spacing: .06em; line-height: 1.1; -webkit-user-select: all; user-select: all; }
+/* Jugar por enlace: los puestos de la sala, su código, compartirlo o entrar con uno. */
+.pt-sala { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.pt-puestos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 10px; }
+.pt-puestos li { --c: #5eead4; display: grid; justify-items: center; gap: 7px; color: var(--txt); font-size: 14px; font-weight: 600; text-align: center; }
+.pt-puestos li:nth-child(even) { --c: #fb923c; }
+.pt-puestos b { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--c); color: #0f1a31; }
+.pt-puestos .gl { width: 32px; height: 32px; }
+.pt-puestos li[data-vacio] { color: var(--mut); font-weight: 500; }
+.pt-puestos li[data-vacio] b { background: none; color: var(--mut); border: 2px dashed var(--linea-2); }
+.pt-puestos li[data-espera] b { border-color: var(--c); animation: pt-espera 1.8s ease-in-out infinite; }
+.pt-puestos li[data-llego] b { animation: pt-llega .5s cubic-bezier(.3, 1.5, .5, 1) both; }
+@keyframes pt-espera { 50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--c) 20%, transparent); } }
+@keyframes pt-llega { from { scale: .5; opacity: 0; } }
+.pt-codigo { margin: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 14px; padding: 12px 0; border-block: 1px solid var(--linea); color: var(--mut); font-size: 14px; }
+.pt-codigo output { color: var(--txt); font-family: var(--font-mono, ui-monospace, monospace); font-size: 30px; font-weight: 700; letter-spacing: .06em; line-height: 1.1; -webkit-user-select: all; user-select: all; }
+.pt-sala .pt-botones .lleno { flex: 1 1 auto; justify-content: center; }
+.pt-entrar { padding-top: 16px; border-top: 1px solid var(--linea); }
 .pt-sala form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; width: 100%; }
 .pt-sala form > div { display: flex; gap: 8px; }
 .pt-sala form label { color: var(--mut); font-size: 15px; }
+/* Lo mismo sobre la cancha, mientras no se juega. */
+.pt-previa { --mut: #c3cee2; --txt: #fff; --linea-2: rgb(255 255 255 / .4); display: grid; justify-items: center; gap: 14px; max-width: min(92cqi, 360px); padding: 22px 26px; border-radius: 20px; background: rgb(9 13 22 / .78); color: #fff; text-align: center; }
+.pt-previa .pt-puestos { grid-auto-flow: column; grid-template-columns: none; gap: 22px; }
+.pt-previa p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+/* En una cancha chica (el teléfono, o acostado) los puestos ya están al lado: aquí quedan la frase y el botón. */
+:is(.pi-centro, .po-centro) { container: encima / size; }
+/* Con la tarjeta de la sala encima, un marcador en cero solo estorba. */
+:is(.pi-escenario, .po-escenario)[data-momento="antes"]:has(.pt-previa) :is(.pi-tanteo, .po-tanteo) { visibility: hidden; }
+@container encima (max-height: 290px) { .pt-previa { gap: 9px; padding: 12px 16px; } .pt-previa .pt-puestos, .pt-previa p[data-larga] { display: none; } .pt-previa p { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .pt-puestos b { animation: none !important; } }
+html[data-pausa] .pt-puestos li[data-espera] b { animation: none; }
 .pt-sala input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--linea-2); background: transparent; color: var(--txt); font: 600 18px/1.2 var(--font-mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; }
 .pt-sala input:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 .pt-sala input[aria-invalid] { border-color: #e5484d; }

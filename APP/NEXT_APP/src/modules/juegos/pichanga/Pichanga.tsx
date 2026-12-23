@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as Puntero } from "react";
 import { azarCon } from "../comun/azar";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta } from "../comun/marcador";
-import { esTelefono, Invitacion, SALA } from "../comun/Invitacion";
+import { Invitacion, Previa, SALA, useCompartirSala } from "../comun/Invitacion";
+import { Glifo } from "../comun/glifos";
+import { BotonAgrandar, creciendo, llenar } from "../comun/inmersion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
 import { despertar } from "../comun/sonido";
@@ -40,6 +42,7 @@ export function Pichanga({ enVentana }: PropsEscena) {
         e: nuevoPartido(1), mandos: new Mandos(), cerebros: [0, 1, 2, 3].map(nuevoCerebro), azar: azarCon(1), dibujo: null as Dibujo | null, sala: null as Sala | null,
         filas: new Map<number, Fila>(), adelanto: null as Adelanto | null, modo: "bot" as Modo, nivel: "facil" as NivelBot, sonido: true, momento: "antes" as Momento, visto: "", tick: 0, goles: "0-0",
     });
+    const compartir = useCompartirSala("pichanga", "Pichanga", "Te invito a una pichanga", codigo, tactil);
     const yo = red?.yo ?? 0, miEquipo = modo === "enlace" && yo > 0 ? equipoDe(yo) : 0, visita = modo === "enlace" && yo > 0;
 
     const pasarA = useCallback((m: Momento) => { j.current.momento = m; setMomento(m); }, []);
@@ -48,7 +51,7 @@ export function Pichanga({ enVentana }: PropsEscena) {
     // ——— Medida, tema y temporada ———
     const medir = useCallback(() => {
         const c = lienzo.current, s = escenario.current, x = j.current;
-        if (!c || !s) return;
+        if (!c || !s || creciendo(s)) return;
         const r = s.getBoundingClientRect(); if (!r.width || !r.height) return;
         const z = r.width / (s.offsetWidth || r.width), W = s.clientWidth, H = s.clientHeight, alta = s.hasAttribute("data-llena") && H > W, p = alta ? PROPORCION_ALTA : PROPORCION, w = Math.min(W, H * p);
         c.style.width = `${w}px`; c.style.height = `${w / p}px`;
@@ -129,21 +132,22 @@ export function Pichanga({ enVentana }: PropsEscena) {
         return () => { vivo = false; cancelAnimationFrame(id); };
     }, [contar]);
 
-    // ——— Pantalla completa en el teléfono: la capa superior del navegador, sin mover nada de lugar ———
+    // ——— A toda la ventana (comun/inmersion.tsx) ———
+    const volver = useRef(() => {});
     const agrandar = useCallback((si: boolean) => {
         const s = escenario.current; if (!s) return;
-        if (si) { s.setAttribute("popover", "manual"); s.setAttribute("data-llena", ""); s.showPopover?.(); } else { if (s.matches(":popover-open")) s.hidePopover(); s.removeAttribute("popover"); s.removeAttribute("data-llena"); }
-        setLlena(si); requestAnimationFrame(medir);
+        llenar(s, si, { alCambiar: () => setLlena(si), medir, alVolver: () => volver.current() });
     }, [medir]);
 
     const empezar = useCallback(() => {
         const x = j.current;
         despertar(); x.e = nuevoPartido(semilla()); x.azar = azarCon(semilla()); x.cerebros = [0, 1, 2, 3].map(nuevoCerebro); x.mandos.soltarTodo();
         setAviso(null); pasarA("jugando"); setAnuncio("Empieza el partido.");
-        if (esTelefono() && !enVentana) agrandar(true); else mostrarJuego(escenario.current);
+        if (enVentana) mostrarJuego(escenario.current); else agrandar(true);
         escenario.current?.focus({ preventScroll: true });
     }, [agrandar, enVentana, pasarA]);
     const pausar = useCallback(() => { if (j.current.momento === "jugando" && !j.current.sala) { j.current.mandos.soltarTodo(); pasarA("pausa"); setAnuncio("En pausa."); } }, [pasarA]);
+    useEffect(() => { volver.current = () => { pausar(); agrandar(false); }; }, [agrandar, pausar]);
     const seguir = () => { despertar(); pasarA("jugando"); escenario.current?.focus({ preventScroll: true }); };
     useEffect(() => { const f = () => { if (document.hidden) { j.current.mandos.soltarTodo(); pausar(); } }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [pausar]);
 
@@ -168,7 +172,7 @@ export function Pichanga({ enVentana }: PropsEscena) {
                 const f = desempacar(t); if (!f) return;
                 const antes = x.adelanto.oficial, e = f.estado;
                 if (!x.adelanto.corregir(f)) return;
-                if (x.momento !== "jugando" && e.fase !== "fin") { setRed((r) => r && { ...r, espera: false }); setAviso(null); pasarA("jugando"); if (esTelefono()) agrandar(true); }
+                if (x.momento !== "jugando" && e.fase !== "fin") { setRed((r) => r && { ...r, espera: false }); setAviso(null); pasarA("jugando"); if (!enVentana) agrandar(true); }
                 // Los goles, el auto y el final los cuenta quien lleva el partido: se reconocen comparando dos fotos.
                 const s: Suceso[] = [];
                 if (antes && e.goles[0] + e.goles[1] > antes.goles[0] + antes.goles[1]) { const eq = e.goles[0] > antes.goles[0] ? 0 : 1; s.push({ que: "gol", equipo: eq, quien: e.toco, propio: e.toco >= 0 && equipoDe(e.toco) !== eq }); }
@@ -180,11 +184,12 @@ export function Pichanga({ enVentana }: PropsEscena) {
         } });
         setCodigo(cod); setRed({ estado: "conectando", yo: crear ? 0 : -1, estan: crear ? [0] : [], directas: [], espera: true });
         history.replaceState(history.state, "", `${location.pathname}?sala=${cod}`);
-    }, [agrandar, contar, medir, pasarA]);
+    }, [agrandar, contar, enVentana, medir, pasarA]);
     const cambiarModo = (m: Modo) => { salir(); setModo(m); setTanteo([0, 0]); };
 
     // ——— Teclado y dedos ———
     const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
+        if (e.type === "keydown" && e.code === "Escape" && llena && (momento !== "jugando" || red)) { e.preventDefault(); agrandar(false); return; }
         if (e.ctrlKey || e.metaKey || e.altKey || e.target !== e.currentTarget) return;
         if (e.type === "keydown" && (e.code === "KeyP" || e.code === "Escape")) { if (momento === "jugando") { e.preventDefault(); pausar(); } else if (momento === "pausa") { e.preventDefault(); seguir(); } return; }
         if (!esTecla(e.code) || momento !== "jugando") return;
@@ -221,7 +226,7 @@ export function Pichanga({ enVentana }: PropsEscena) {
             <div className="pt-cuerpo">
                 <div className="pt-tablero">
                     <div ref={escenario} className="pi-escenario" tabIndex={0} role="group" aria-label={`Cancha. ${nombres[0]} ${a}, ${nombres[1]} ${b}. ${estado}`} data-momento={momento} data-modo={modo}
-                        onKeyDown={alTeclear} onKeyUp={alTeclear} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { j.current.mandos.soltarTodo(); pausar(); } }}
+                        onKeyDown={alTeclear} onKeyUp={alTeclear} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { j.current.mandos.soltarTodo(); pausar(); if (llena && e.relatedTarget) agrandar(false); } }}
                         onPointerDown={alTocar} onPointerMove={alMover} onPointerUp={alSoltar} onLostPointerCapture={alSoltar} onContextMenu={(e) => { if (tactil) e.preventDefault(); }}>
                         <canvas ref={lienzo} aria-hidden="true" />
                         <div className="pi-tanteo" aria-hidden="true" data-oro={oro || undefined}><span data-e={miEquipo}>{nombres[0]}</span><b>{a}</b><time>{oro ? "Oro" : tiempo}</time><b>{b}</b><span data-e={1 - miEquipo}>{nombres[1]}</span></div>
@@ -231,8 +236,9 @@ export function Pichanga({ enVentana }: PropsEscena) {
                         {momento !== "jugando" ? (
                             <div className="pi-centro">
                                 {momento === "fin" ? <p className="pi-final"><strong>{titular}</strong> {Math.max(a, b)} a {Math.min(a, b)}</p> : null}
-                                {modo === "enlace" && (!red || visita || cuantos < 2) ? null
-                                    : <button type="button" className="boton lleno" onClick={momento === "pausa" ? seguir : empezar}>{momento === "pausa" ? "Seguir" : momento === "fin" ? "La revancha" : "Empezar"}</button>}
+                                {modo === "enlace"
+                                    ? <Previa estado={red?.estado ?? null} invitado={invitado ? codigo : null} yo={yo} estan={red?.estan ?? []} max={4} conBots alEntrar={entrar} alCompartir={compartir.compartir} copiado={compartir.copiado} alEmpezar={empezar} otra={momento === "fin"} />
+                                    : <button type="button" className="boton lleno" onClick={momento === "pausa" ? seguir : empezar}><Glifo de="empezar" lado={18} />{momento === "pausa" ? "Seguir" : momento === "fin" ? "La revancha" : "Empezar"}</button>}
                                 {llena ? <button type="button" className="boton linea" onClick={() => agrandar(false)}>Salir</button> : null}
                             </div>
                         ) : null}
@@ -243,12 +249,13 @@ export function Pichanga({ enVentana }: PropsEscena) {
                     <p className="pt-anuncio" aria-live="polite" aria-atomic="true">{anuncio}</p>
                     <Segmentos nombre="Cómo jugar" opciones={MODOS} valor={modo} alCambiar={cambiarModo} />
                     {modo === "enlace" ? (
-                        <Invitacion juego="pichanga" nombre="Pichanga" texto="Te invito a una pichanga" tactil={tactil} estado={red?.estado ?? null} codigo={codigo} visita={visita} invitado={invitado} alEntrar={entrar} alSalir={salir}>
+                        <Invitacion yo={yo} estan={red?.estan ?? []} max={4} conBots compartir={compartir} tactil={tactil} estado={red?.estado ?? null} codigo={codigo} visita={visita} invitado={invitado} alEntrar={entrar} alSalir={salir}>
                             <p className="pt-nota" role="status">{cuantos > 1 ? `Son ${cuantos}. ${cuantos < 4 ? "Los puestos libres los juega el bot." : "Equipos completos."}` : "Caben hasta cuatro. Los puestos libres los juega el bot."}</p>
                             {lentas ? <p className="pt-nota">La conexión directa no resultó: el partido pasa por el servidor y puede sentirse lento.</p> : null}
                         </Invitacion>
                     ) : <Segmentos nombre="Nivel del bot" opciones={NIVELES} valor={nivel} alCambiar={(v: NivelBot) => setNivel(v)} />}
                     {modo === "bot" ? <dl className="pt-marcador pi-cuenta" aria-label="Marcador en este nivel"><div><dt>Ganados</dt><dd>{cuenta.ganadas}</dd></div><div><dt>Perdidos</dt><dd>{cuenta.perdidas}</dd></div></dl> : null}
+                    {enVentana || llena ? null : <div className="pt-botones"><BotonAgrandar llena={llena} alEntrar={() => { agrandar(true); escenario.current?.focus({ preventScroll: true }); }} /></div>}
                     <label className="pt-sonido"><input type="checkbox" checked={sonido} onChange={(e) => setSonido(e.target.checked)} /> Sonido</label>
                 </div>
             </div>

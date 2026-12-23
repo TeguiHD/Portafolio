@@ -338,7 +338,7 @@ export function Empalme({ enVentana }: PropsEscena) {
     );
 
     return (
-        <Solitario juego="empalme" enVentana={enVentana} tablero={tablero} refTablero={refTablero} niveles={MODOS} nivel={modo} alNivel={(v) => empezar(v as Modo)}
+        <Solitario juego="Empalme" enVentana={enVentana} tablero={tablero} refTablero={refTablero} niveles={MODOS} nivel={modo} alNivel={(v) => empezar(v as Modo)}
             marcador={[{ nombre: "Energía", valor: nivel ? energia : "–" }, { nombre: "Encendidos", valor: cuentas.resueltos }, { nombre: "Directos", valor: cuentas.directos }]}
             estado={estado} anuncio={anuncio} alNueva={() => empezar(modo === "dia" ? "facil" : modo)} fin={fin} alJugarOtra={() => empezar(modo === "dia" ? "medio" : modo)}
             acciones={<>

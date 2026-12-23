@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as Puntero } from "react";
 import { azarCon } from "../comun/azar";
 import { almacenSeguro, guardarEstado, leerEstado, type Almacen } from "../comun/marcador";
+import { Glifo } from "../comun/glifos";
+import { BotonAgrandar, creciendo, llenar, vaLlena } from "../comun/inmersion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import type { PropsEscena } from "../registro";
 import { Dibujo } from "./dibujo";
@@ -38,7 +40,7 @@ export function Volantines({ enVentana }: PropsEscena) {
 
     // ——— Medida, tema y temporada ———
     const medir = useCallback(() => {
-        const s = escenario.current, x = j.current; if (!s || !x.dibujo) return;
+        const s = escenario.current, x = j.current; if (!s || !x.dibujo || creciendo(s)) return;
         const r = s.getBoundingClientRect(); if (!r.width || !r.height) return;
         if (!x.e || x.momento === "antes") x.e = nuevoVuelo("solo", ...mundoDe(r.width, r.height), azarCon(11));
         x.dibujo.medir(r.width, r.height, [x.e.ancho, x.e.alto]);
@@ -106,24 +108,25 @@ export function Volantines({ enVentana }: PropsEscena) {
         return () => { vivo = false; cancelAnimationFrame(id); };
     }, [contar]);
 
-    // ——— Pantalla completa en el teléfono: la capa superior del navegador ———
-    const agrandar = useCallback((si: boolean) => {
-        const s = escenario.current; if (!s) return;
-        if (si) { s.setAttribute("popover", "manual"); s.setAttribute("data-llena", ""); s.showPopover?.(); } else { if (s.matches(":popover-open")) s.hidePopover(); s.removeAttribute("popover"); s.removeAttribute("data-llena"); }
-        setLlena(si);
-    }, []);
+    // ——— A toda la ventana (comun/inmersion.tsx) ———
+    const volver = useRef(() => {});
+    const agrandar = useCallback((si: boolean) => { const s = escenario.current; if (s) llenar(s, si, { alCambiar: () => setLlena(si), medir, alVolver: () => volver.current() }); }, [medir]);
     const empezar = useCallback(() => {
         const x = j.current, s = escenario.current!; despertar(); x.aprieta = [false, false];
-        const chica = matchMedia("(pointer: coarse) and (max-width: 900px), (pointer: coarse) and (max-height: 500px)").matches;
-        if (chica && !enVentana) agrandar(true); else mostrarJuego(s);
-        const r = s.getBoundingClientRect();
-        x.e = nuevoVuelo(x.modo, ...mundoDe(r.width, r.height), azarCon(semilla())); x.clave = ""; x.consejo = x.mejor.record ? 2 : 1;
-        x.dibujo?.medir(r.width, r.height, [x.e.ancho, x.e.alto]);
-        setAviso(null); setEsRecord(false); setLectura({ puntos: 0, ola: 0, vidas: 3, cortes: [0, 0] }); pasarA("jugando"); setAnuncio(x.modo === "duo" ? "Empieza. Gana quien corta cinco." : "Empieza. Mantén apretado para recoger hilo.");
-        if (x.consejo === 1 && x.modo === "solo") decir("Mantén para recoger", "Mantén apretado para recoger hilo.");
+        const partir = () => {
+            const r = s.getBoundingClientRect();
+            x.e = nuevoVuelo(x.modo, ...mundoDe(r.width, r.height), azarCon(semilla())); x.clave = ""; x.consejo = x.mejor.record ? 2 : 1;
+            x.dibujo?.medir(r.width, r.height, [x.e.ancho, x.e.alto]);
+            setAviso(null); setEsRecord(false); setLectura({ puntos: 0, ola: 0, vidas: 3, cortes: [0, 0] }); pasarA("jugando"); setAnuncio(x.modo === "duo" ? "Empieza. Gana quien corta cinco." : "Empieza. Mantén apretado para recoger hilo.");
+            if (x.consejo === 1 && x.modo === "solo") decir("Mantén para recoger", "Mantén apretado para recoger hilo.");
+        };
         s.focus({ preventScroll: true });
-    }, [agrandar, decir, enVentana, pasarA]);
+        // El cielo tiene la forma de la pantalla: si va a crecer, el vuelo parte con la medida nueva.
+        if (enVentana || vaLlena(s)) { mostrarJuego(s); partir(); }
+        else llenar(s, true, { alCambiar: () => { setLlena(true); partir(); }, medir, alVolver: () => volver.current() });
+    }, [decir, enVentana, medir, pasarA]);
     const pausar = useCallback(() => { const x = j.current; x.aprieta = [false, false]; if (x.momento === "jugando") { pasarA("pausa"); setAnuncio("En pausa."); } }, [pasarA]);
+    useEffect(() => { volver.current = () => { pausar(); agrandar(false); }; }, [agrandar, pausar]);
     const seguir = () => { despertar(); pasarA("jugando"); escenario.current?.focus({ preventScroll: true }); };
     useEffect(() => { const f = () => { if (document.hidden) pausar(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, [pausar]);
     const cambiarModo = (m: ModoVuelo) => { const x = j.current; x.modo = m; setModo(m); if (x.momento !== "antes") { x.momento = "antes"; x.e = null; setMomento("antes"); setAviso(null); agrandar(false); medir(); } };
@@ -133,6 +136,7 @@ export function Volantines({ enVentana }: PropsEscena) {
     const alTeclear = (ev: KeyboardEvent<HTMLDivElement>) => {
         if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target !== ev.currentTarget) return;
         const baja = ev.type === "keydown";
+        if (baja && ev.code === "Escape" && llena && momento !== "jugando") { ev.preventDefault(); agrandar(false); return; }
         if (baja && (ev.code === "KeyP" || ev.code === "Escape")) { if (momento === "jugando") { ev.preventDefault(); pausar(); } else if (momento === "pausa") { ev.preventDefault(); seguir(); } return; }
         const t = TECLAS[ev.code]; if (!t || momento !== "jugando") return;
         ev.preventDefault(); if (!ev.repeat) j.current.aprieta[t[modo === "duo" ? 1 : 0]] = baja;
@@ -154,7 +158,7 @@ export function Volantines({ enVentana }: PropsEscena) {
             <div className="pt-cuerpo">
                 <div className="pt-tablero">
                     <div ref={escenario} className="vo-escenario" tabIndex={0} role="group" aria-label={`Cielo. ${modo === "duo" ? `Turquesa ${cortes[0]}, naranjo ${cortes[1]}` : `${miles(puntos)} puntos`}. ${estado}`} data-momento={momento} data-modo={modo}
-                        onKeyDown={alTeclear} onKeyUp={alTeclear} onBlur={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) pausar(); }}
+                        onKeyDown={alTeclear} onKeyUp={alTeclear} onBlur={(ev) => { if (!ev.currentTarget.contains(ev.relatedTarget)) { pausar(); if (llena && ev.relatedTarget) agrandar(false); } }}
                         onPointerDown={alTocar} onPointerUp={alSoltar} onLostPointerCapture={alSoltar} onContextMenu={(ev) => { if (momento === "jugando") ev.preventDefault(); }}>
                         <canvas ref={lienzo} aria-hidden="true" />
                         {momento === "antes" ? null : modo === "duo"
@@ -166,7 +170,7 @@ export function Volantines({ enVentana }: PropsEscena) {
                             <div className="vo-centro">
                                 {momento === "fin" ? <p className="vo-final"><strong>{titular}</strong> {modo === "duo" ? `${Math.max(...cortes)} a ${Math.min(...cortes)}` : `${miles(puntos)} puntos, hasta la ola ${ola}`}</p> : null}
                                 {momento === "antes" ? <p className="vo-ayuda">Suelto, tu volantín da vueltas. Mantén apretado y sale hacia donde apunta. Cruza tu hilo con otro y sigue recogiendo para cortarlo.</p> : null}
-                                <button type="button" className="boton lleno" onClick={momento === "pausa" ? seguir : empezar}>{momento === "pausa" ? "Seguir" : momento === "fin" ? "Otra vez" : "Empezar"}</button>
+                                <button type="button" className="boton lleno" onClick={momento === "pausa" ? seguir : empezar}><Glifo de="empezar" lado={18} />{momento === "pausa" ? "Seguir" : momento === "fin" ? "Otra vez" : "Empezar"}</button>
                                 {llena ? <button type="button" className="boton linea" onClick={() => agrandar(false)}>Salir de pantalla completa</button> : null}
                             </div>
                         ) : null}
@@ -180,6 +184,7 @@ export function Volantines({ enVentana }: PropsEscena) {
                         ? <dl className="pt-marcador vo-cuenta" aria-label="Tu mejor marca"><div><dt>Mejor marca</dt><dd>{miles(mejor.record)}</dd></div><div><dt>Hasta la ola</dt><dd>{mejor.ola}</dd></div></dl>
                         : <p className="pt-nota">Turquesa recoge con A o tocando la mitad izquierda; naranjo, con L o la mitad derecha.</p>}
                     <p className="pt-nota">Un hilo es más débil cerca de su volantín: pasa el tuyo por arriba. Si dejas de recoger mientras están cruzados, el que se corta es el tuyo.</p>
+                    {enVentana || llena ? null : <div className="pt-botones"><BotonAgrandar llena={llena} alEntrar={() => { agrandar(true); escenario.current?.focus({ preventScroll: true }); }} /></div>}
                     <label className="vo-sonido"><input type="checkbox" checked={sonido} onChange={(ev) => cambiarSonido(ev.target.checked)} /> Sonido</label>
                     <p className="pt-nota">Aquí se corta sin riesgo. De verdad, el hilo curado está prohibido en Chile desde 2013, salvo en competencias autorizadas (Ley 20.700): usa hilo de algodón, lejos de los cables.</p>
                 </div>

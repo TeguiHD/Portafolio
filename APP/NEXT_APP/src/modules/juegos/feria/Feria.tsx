@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as Puntero } from "react";
 import { semillaDe } from "../comun/azar";
 import { almacenSeguro, guardarEstado, leerEstado, type Almacen } from "../comun/marcador";
+import { Glifo } from "../comun/glifos";
+import { BarraJuego, BotonAgrandar, useInmersion } from "../comun/inmersion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import type { PropsEscena } from "../registro";
 import { fechaChile } from "../sudoku/motor";
@@ -39,6 +41,8 @@ export function Feria({ enVentana }: PropsEscena) {
     const [record, setRecord] = useState(0), [dia, setDia] = useState<Guardado["dia"]>(null), [esRecord, setEsRecord] = useState(false), [seguia, setSeguia] = useState(false);
     const lienzo = useRef<HTMLCanvasElement>(null), escena = useRef<HTMLDivElement>(null), cajon = useRef<HTMLDivElement>(null), caseros = useRef<HTMLDivElement>(null), almacen = useRef<Almacen | null>(null);
     const j = useRef({ e: null as Estado | null, d: null as Dibujo | null, momento: "antes" as Momento, modo: "libre" as Modo, fecha: null as string | null, sonido: true, quieto: false, seVe: true, clave: "", teclas: 0, record: 0, dia: null as Guardado["dia"], cuadros: 0, demo: 0 });
+
+    const raiz = useRef<HTMLDivElement>(null), { llena, entrar, salir, crecer } = useInmersion(raiz, enVentana);
 
     const leer = useCallback(() => {
         const e = j.current.e; if (!e) return; const pedidos = e.pedidos.map((p, i) => ({ ...p, esta: !!reunir(e, i) })), clave = `${e.puntos}|${e.sigue}|${pedidos.map((p) => `${p.id}${p.quedan}${p.esta}`)}`;
@@ -98,8 +102,8 @@ export function Feria({ enVentana }: PropsEscena) {
 
     const empezar = useCallback((seguir = false) => {
         const x = j.current; despertar(); if (!seguir) { x.fecha = x.modo === "dia" ? fechaChile() : null; x.e = nueva(x.modo === "dia" ? semillaDe(`feria-${x.fecha}`) : semilla()); }
-        x.demo = 0; x.clave = ""; setSeguia(false); setEsRecord(false); pasarA("jugando"); setAnuncio("Apunta con las flechas o el puntero y suelta con Espacio o un clic."); leer(); medir(); mostrarJuego(escena.current); escena.current?.focus({ preventScroll: true });
-    }, [leer, medir, pasarA]);
+        x.demo = 0; x.clave = ""; setSeguia(false); setEsRecord(false); pasarA("jugando"); setAnuncio("Apunta con las flechas o el puntero y suelta con Espacio o un clic."); leer(); medir(); if (!crecer()) mostrarJuego(escena.current); escena.current?.focus({ preventScroll: true });
+    }, [crecer, leer, medir, pasarA]);
     const tirar = useCallback(() => { const x = j.current; if (x.momento !== "jugando" || !x.e) return; const v = soltar(x.e); if (v.length) { contar(v); guardar(); } }, [contar, guardar]);
     const vender = useCallback((i: number) => { const x = j.current; if (x.momento !== "jugando" || !x.e) return; medir(); const v = entregar(x.e, i); if (v.length) contar(v, i); leer(); }, [contar, leer, medir]);
     const cambiarModo = (m: Modo) => { const x = j.current; x.modo = m; setModo(m); x.e = nueva(7); x.demo = 0; x.fecha = null; setSeguia(false); pasarA("antes"); };
@@ -118,7 +122,8 @@ export function Feria({ enVentana }: PropsEscena) {
     const mejor = modo === "dia" ? dia?.puntos ?? 0 : record;
     const estado = momento === "jugando" ? `${miles(ve.puntos)} puntos` : momento === "fin" ? (esRecord ? "Tu mejor marca" : "Rebalsó el cajón") : "Junta fruta y atiende a los caseros";
     return (
-        <div className="pt fr" data-ventana={enVentana || undefined}>
+        <div ref={raiz} className="pt fr" data-ventana={enVentana || undefined}>
+            <BarraJuego nombre="La Feria" llena={llena} alSalir={salir} />
             <div className="pt-cuerpo">
                 <div className="pt-tablero">
                     <div ref={escena} className="fr-escena" tabIndex={0} role="group" aria-label={`Cajón de fruta. ${estado}. En la mano, ${FRUTAS[j.current.e?.ahora ?? 0]!.nombre}`} data-momento={momento}
@@ -143,7 +148,7 @@ export function Feria({ enVentana }: PropsEscena) {
                             <div className="fr-centro">
                                 {momento === "fin" ? <p className="fr-final"><strong>{estado}</strong>{miles(ve.puntos)} puntos y {ve.vendidos} {ve.vendidos === 1 ? "casero atendido" : "caseros atendidos"}</p>
                                     : <p className="fr-ayuda">Dos frutas iguales se hacen una más grande. Cuando tengas lo que pide un casero, entrégaselo: paga bien y despeja el cajón.</p>}
-                                <button type="button" className="boton lleno" onClick={() => empezar(seguia)}>{momento === "fin" ? "Otra vez" : seguia ? "Seguir donde quedaste" : "Empezar"}</button>
+                                <button type="button" className="boton lleno" onClick={() => empezar(seguia)}><Glifo de="empezar" lado={18} />{momento === "fin" ? "Otra vez" : seguia ? "Seguir donde quedaste" : "Empezar"}</button>
                                 {seguia ? <button type="button" className="boton linea" onClick={() => empezar()}>Partir de nuevo</button> : null}
                             </div>
                         ) : null}
@@ -152,7 +157,7 @@ export function Feria({ enVentana }: PropsEscena) {
                 <div className="pt-panel">
                     <p className="pt-estado">{estado}</p>
                     <p className="pt-anuncio" aria-live="polite" aria-atomic="true">{anuncio}</p>
-                    {momento === "jugando" ? <div className="pt-botones"><button type="button" className="boton" onClick={() => empezar()}>Partir de nuevo</button></div> : null}
+                    <div className="pt-botones">{momento === "jugando" ? <button type="button" className="boton" onClick={() => empezar()}>Partir de nuevo</button> : null}<BotonAgrandar llena={llena} enVentana={enVentana} alEntrar={entrar} /></div>
                     <Segmentos nombre="Qué cajón" opciones={MODOS} valor={modo} alCambiar={cambiarModo} />
                     <dl className="pt-marcador fr-cuenta"><div><dt>{modo === "dia" ? "Tu mejor de hoy" : "Mejor marca"}</dt><dd>{miles(mejor)}</dd></div><div><dt>Caseros atendidos</dt><dd>{ve.vendidos}</dd></div></dl>
                     <ol className="fr-escalera" aria-label="De la más chica a la más grande">{escalera}</ol>

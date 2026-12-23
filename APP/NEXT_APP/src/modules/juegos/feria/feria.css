@@ -1,6 +1,6 @@
 /* La Feria (prefijo fr-). En ancho, el cajón al medio con los puntos a un lado y los caseros al otro; en angosto, arriba. */
-.pt .pt-cuerpo:has(.fr-escena) { --lado: clamp(280px, min(100cqi - var(--relleno), (var(--lado-max) + 150px) * .62), 560px); }
-@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.fr-escena) { --lado: clamp(420px, min(100cqi - 372px - var(--relleno), (var(--lado-max) + 100px) * 1.28), 940px); } }
+.pt .pt-cuerpo:has(.fr-escena) { --lado: clamp(var(--piso, 280px), min(100cqi - var(--relleno), (var(--lado-max) + var(--holgura, 150px)) * .62), var(--tope, 560px)); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.fr-escena) { --lado: clamp(420px, min(100cqi - 372px - var(--relleno), (var(--lado-max) + var(--holgura, 100px)) * 1.28), var(--tope, 940px)); } }
 .fr-escena { position: relative; container: feria / inline-size; display: grid; gap: 8px; aspect-ratio: 1.28; border-radius: 18px; overflow: hidden; isolation: isolate; color: #fff; background: #33406b;
   -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
 .fr-escena[data-momento="jugando"] { touch-action: none; cursor: crosshair; }
@@ -30,6 +30,8 @@
 @container partida (max-width: 759px) {
   .fr-escena { aspect-ratio: .66; }
 }
+/* Tableta parada: a todo el ancho, con el cajón ancho. */
+@container partida-alta (min-width: 760px) { .pt .pt-cuerpo:has(.fr-escena) { --lado: min(100cqi - var(--relleno), var(--lado-max) * 1.28); } }
 @container feria (max-width: 560px) {
   .fr-lado { grid-column: 1; grid-row: 1; gap: 6px; } .fr-caseros { grid-column: 2 / -1; grid-row: 1; grid-template-columns: 1fr 1fr; gap: 6px; } .fr-cajon { grid-column: 1 / -1; grid-row: 2; }
   .fr-lado p { padding: 6px 10px; border-radius: 12px; } .fr-lado p > span:first-child { font-size: 12px; } .fr-puntos b { font-size: 21px; }
@@ -38,6 +40,11 @@
 }
 /* La rejilla se decide arriba (el contenedor no puede consultarse a sí mismo). */
 @container partida (max-width: 759px) { .fr-escena { grid-template-columns: 88px minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 44px 8px 8px; } }
+/* Teléfono acostado: el alto es lo escaso, así que los puntos y los caseros van a los lados del cajón, más chicos. */
+@media (orientation: landscape) and (max-height: 480px) {
+  @container partida (min-width: 760px) { .fr-escena { grid-template-columns: 76px minmax(0, 1fr) 112px; grid-template-rows: minmax(0, 1fr); gap: 6px; padding: 34px 8px 8px; } }
+  @container feria (max-width: 560px) { .fr-escena .fr-caseros { grid-column: 3; grid-template-columns: 1fr; align-content: start; } .fr-escena .fr-cajon { grid-column: 2; grid-row: 1; } .fr-escena .fr-sigue { display: grid; justify-items: center; } }
+}
 .fr-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; text-align: center; }
 .fr-centro .boton { min-width: 190px; justify-content: center; font-size: 17px; }
 .fr-centro .linea { color: #fff; border-color: rgb(255 255 255 / .5); background: rgb(14 20 38 / .6); }

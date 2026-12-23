@@ -2,15 +2,18 @@
 
 import { useEffect, useId, useRef, type ReactNode, type RefObject } from "react";
 import type { Cuenta } from "./marcador";
+import { BarraJuego, BotonAgrandar, useInmersion, vaLlena } from "./inmersion";
+import { Glifo } from "./glifos";
+import { Segmentos, type Opcion } from "./Segmentos";
 import "./partida.css";
+
+export { Segmentos, type Opcion };
 
 /**
  * El armazón de una partida contra el bot, igual en los tres juegos propios: el tablero y, al lado en contenedores
  * anchos o debajo en los angostos, el estado, «Partida nueva» y «Deshacer», el nivel, quién empieza y el marcador
  * del nivel. Cada jugada se anuncia en una región aria-live; el fin de la partida, en un <dialog> nativo.
  */
-export interface Opcion<V extends string> { valor: V; nombre: string }
-
 export interface PropsPartida {
     /** Nombre del juego, para nombrar el diálogo y los grupos. */
     juego: string;
@@ -44,23 +47,6 @@ export interface PropsPartida {
     avisoAjustes?: string;
 }
 
-export function Segmentos<V extends string>({ nombre, opciones, valor, alCambiar }: { nombre: string; opciones: Opcion<V>[]; valor: V; alCambiar(v: V): void }) {
-    const grupo = useId();
-    return (
-        <fieldset className="pt-grupo">
-            <legend>{nombre}</legend>
-            <div className="pt-segmentos">
-                {opciones.map((o) => (
-                    <label key={o.valor}>
-                        <input type="radio" name={grupo} value={o.valor} checked={valor === o.valor} onChange={() => alCambiar(o.valor)} />
-                        <span>{o.nombre}</span>
-                    </label>
-                ))}
-            </div>
-        </fieldset>
-    );
-}
-
 const QUIEN: Opcion<"persona" | "bot">[] = [{ valor: "persona", nombre: "Tú" }, { valor: "bot", nombre: "El bot" }];
 
 /**
@@ -70,7 +56,7 @@ const QUIEN: Opcion<"persona" | "bot">[] = [{ valor: "persona", nombre: "Tú" },
 export function mostrarJuego(desde: Element | null | undefined) {
     const pt = desde?.closest<HTMLElement>(".pt");
     const t = pt?.querySelector(".pt-tablero")?.getBoundingClientRect();
-    if (!pt || !t || pt.dataset.ventana !== undefined) return;
+    if (!pt || !t || pt.dataset.ventana !== undefined || vaLlena(pt)) return;
     const arriba = parseFloat(getComputedStyle(pt).scrollMarginTop) || 0;
     if (t.top >= arriba && t.bottom <= innerHeight) return;
     const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -85,6 +71,7 @@ export function Partida(p: PropsPartida) {
     const dialogo = useRef<HTMLDialogElement>(null);
     const idTitulo = useId();
     const abierto = p.fin !== null;
+    const { llena, entrar, salir, crecer } = useInmersion(raiz, p.enVentana);
 
     // El final se abre como diálogo modal, pero solo a la vista: abierto dentro de una ventana minimizada dejaría todo el
     // escritorio inerte detrás de un diálogo que no se ve. La partida ya quedó contada; el diálogo espera a que vuelva.
@@ -111,15 +98,17 @@ export function Partida(p: PropsPartida) {
 
     return (
         <div ref={raiz} className="pt" data-ventana={p.enVentana || undefined} data-pensando={p.pensando || undefined}>
+            <BarraJuego nombre={p.juego} llena={llena} alSalir={salir} />
             <div className="pt-cuerpo">
                 <div className="pt-tablero">{p.tablero}</div>
                 <div className="pt-panel">
                     <p className="pt-estado">{p.estado}</p>
                     <p className="pt-anuncio" aria-live="polite" aria-atomic="true">{p.anuncio}</p>
                     <div className="pt-botones">
-                        <button type="button" className="boton lleno" onClick={(e) => { p.alNueva(); mostrarJuego(e.currentTarget); }}>Partida nueva</button>
-                        <button type="button" className="boton" onClick={p.alDeshacer} disabled={!p.puedeDeshacer}>Deshacer</button>
+                        <button type="button" className="boton lleno" onClick={(e) => { p.alNueva(); if (!crecer()) mostrarJuego(e.currentTarget); }}>Partida nueva</button>
+                        <button type="button" className="boton" onClick={p.alDeshacer} disabled={!p.puedeDeshacer}><Glifo de="deshacer" lado={19} />Deshacer</button>
                         {p.acciones}
+                        <BotonAgrandar llena={llena} enVentana={p.enVentana} alEntrar={entrar} />
                     </div>
                     <dl className="pt-marcador" aria-label={`Marcador en este nivel`}>
                         <div><dt>Ganadas</dt><dd>{p.cuenta.ganadas}</dd></div>

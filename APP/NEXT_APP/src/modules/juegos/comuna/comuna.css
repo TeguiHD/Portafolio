@@ -1,6 +1,6 @@
 /* Comuna (prefijo cm-): una pieza de madera sobre la mesa; al terminar, calza en el mapa de su región. */
-.cm .pt-cuerpo { --lado: clamp(260px, min(100cqi - var(--relleno), var(--lado-max) * .74), 620px); }
-@container partida (min-width: 760px) { .cm .pt-cuerpo { --lado: clamp(280px, min(100cqi - 400px - var(--relleno), var(--lado-max)), 640px); } }
+.cm .pt-cuerpo { --lado: clamp(var(--piso, 260px), min(100cqi - var(--relleno), var(--lado-max) * .74), var(--tope, 620px)); }
+@container partida (min-width: 760px) { .cm .pt-cuerpo { --lado: clamp(var(--piso, 280px), min(100cqi - 400px - var(--relleno), var(--lado-max)), var(--tope, 640px)); } }
 .cm-mesa { position: relative; aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: radial-gradient(90% 80% at 38% 26%, #2a3f6c, #17233f 78%); }
 :root[data-tema="claro"] .cm-mesa { background: radial-gradient(90% 80% at 38% 26%, #f4f8f7, #c6d8dc 85%); }
 .cm-pieza, .cm-region { position: absolute; inset: 0; width: 100%; height: 100%; }

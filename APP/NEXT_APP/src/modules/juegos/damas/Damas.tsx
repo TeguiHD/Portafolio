@@ -196,7 +196,7 @@ export function Damas({ enVentana }: PropsEscena) {
     };
 
     const alTecla = (e: KeyboardEvent<HTMLDivElement>) => {
-        if (e.key === "Escape") { setSel(null); return; }
+        if (e.key === "Escape") { if (sel !== null) e.preventDefault(); setSel(null); return; }
         const n = moverEnRejilla(foco, e.key, 8, 8);
         if (n === null) return;
         e.preventDefault();

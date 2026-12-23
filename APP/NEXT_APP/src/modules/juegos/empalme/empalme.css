@@ -1,7 +1,7 @@
 /* Empalme (prefijo em-). El escenario mantiene la proporción del cuadro del juego (motor.ts, MARCO). Todo lo de encima
    está en metros de la maqueta: --k agranda los bornes cuando hay pocos píxeles por metro. */
-.pt .pt-cuerpo:has(.em-escenario) { --lado: clamp(280px, min(100cqi - var(--relleno), (var(--lado-max) + 40px) * 1.25), 900px); }
-@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.em-escenario) { --lado: clamp(280px, min(100cqi - 370px - var(--relleno), (var(--lado-max) + 80px) * 1.25), 980px); } }
+.pt .pt-cuerpo:has(.em-escenario) { --lado: clamp(var(--piso, 280px), min(100cqi - var(--relleno), (var(--lado-max) + var(--holgura, 40px)) * 1.25), var(--tope, 900px)); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.em-escenario) { --lado: clamp(var(--piso, 280px), min(100cqi - 370px - var(--relleno), (var(--lado-max) + var(--holgura, 80px)) * 1.25), var(--tope, 980px)); } }
 
 .em-escenario { position: relative; aspect-ratio: 1.25; border-radius: 22px; overflow: hidden; isolation: isolate; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
   background: radial-gradient(120% 90% at 50% 8%, #16304f, #0b1526 58%, #070b14); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--acento) 16%, transparent); }
