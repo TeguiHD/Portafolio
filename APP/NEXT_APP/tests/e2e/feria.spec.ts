@@ -39,6 +39,7 @@ test("en el celular el cajón cabe en la pantalla, con el dedo se juega y nada s
         const page = await ctx.newPage();
         await page.goto("/juegos/la-feria");
         await page.getByRole("button", { name: "Empezar", exact: true }).tap();
+        await expect(page.locator("html")).not.toHaveAttribute("data-crece");
         const b = (await cajon(page).boundingBox())!;
         expect(b.height, `${ancho}`).toBeLessThanOrEqual(alto);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), `${ancho}`).toBeLessThanOrEqual(ancho);
