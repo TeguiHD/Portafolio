@@ -3,9 +3,9 @@ import { ipCliente } from "@/lib/ip-cliente";
 import { ipParaUso } from "@/lib/ip-uso";
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
-import { createHash } from "crypto";
 import { auth } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/redis";
+import { metadatosSeguros, paisCliente } from "@/lib/datos-registro";
 import { getDefaultToolBySlug } from "@/lib/tool-registry";
 import { resolveToolAccess } from "@/lib/tool-access.server";
 
@@ -66,11 +66,6 @@ function getBrowserName(userAgent: string): string {
     return "Other";
 }
 
-// Helper to hash IP for privacy
-function hashIP(ip: string): string {
-    return createHash("sha256").update(ip + "salt-for-privacy").digest("hex").substring(0, 16);
-}
-
 // GET: Get tool info by slug (SECURITY HARDENED - fail-closed approach)
 export async function GET(
     request: NextRequest,
@@ -94,7 +89,7 @@ export async function GET(
 
         try {
             const { allowed } = await checkRateLimit(
-                `tool_access:${hashIP(ip)}`,
+                `tool_access:${ipParaUso(ip)}`,
                 30,
                 60
             );
@@ -118,7 +113,7 @@ export async function GET(
                 return NextResponse.json({ error: "Invalid tool identifier" }, { status: 400 });
             case 404:
                 // Log potential probe attempt
-                console.warn(`[SECURITY] Tool probe attempt: ${slug} from IP: ${hashIP(ip)}`);
+                console.warn(`[SECURITY] Tool probe attempt: ${slug} from IP: ${ipParaUso(ip)}`);
                 return NextResponse.json({ error: "Tool not found", allowed: false }, { status: 404 });
             case 410:
                 // SECURITY: Disabled tools are completely blocked
@@ -225,7 +220,7 @@ export async function POST(
         // Security: Rate Limit (20 requests per minute per IP for tracking)
         // This prevents spamming usage stats
         const { allowed, resetIn } = await checkRateLimit(
-            `tool_stats:${hashIP(ip)}`,
+            `tool_stats:${ipParaUso(ip)}`,
             20,
             60
         );
@@ -242,13 +237,13 @@ export async function POST(
             data: {
                 toolId: tool.id,
                 action,
-                metadata: metadata || {},
+                metadata: metadatosSeguros(metadata),
                 // En IPv6 se cuenta el /64: la parte final cambia a diario y una persona contaba como varias.
                 ip: ipParaUso(ip),
-                userAgent,
+                userAgent: userAgent.slice(0, 400),
                 browser: getBrowserName(userAgent),
                 device: getDeviceType(userAgent),
-                country: headersList.get("x-vercel-ip-country") || null,
+                country: paisCliente(headersList),
             },
         });
 

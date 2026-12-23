@@ -12,7 +12,7 @@ export const metadata = {
 /** Mismo texto que antes; cambió la presentación y el correo de contacto (contacto@, confirmado por el titular). */
 export default function PrivacyPage() {
     return (
-        <PaginaLegal titulo="Privacidad" actualizado="22 de diciembre de 2026" secciones={[
+        <PaginaLegal titulo="Privacidad" actualizado="23 de diciembre de 2026" secciones={[
             { id: "introduccion", titulo: "Introducción", contenido: (
                 <p>Esta política de privacidad describe cómo se maneja la información en el sitio web y las herramientas de <strong>Nicoholas Lopetegui</strong> (en adelante «el Sitio»). Mi compromiso es la transparencia técnica y el respeto absoluto por tus datos.</p>
             ) },
@@ -60,12 +60,13 @@ export default function PrivacyPage() {
                 <p>Tu navegador guarda una copia de las últimas 40 páginas públicas que abriste aquí, para que funcionen sin internet. Esa copia no sale de tu equipo y se borra con los datos del sitio, desde los ajustes del navegador. El acceso, las cotizaciones y el amigo secreto no se guardan.</p>
             ) },
             { id: "analiticas", titulo: "Analíticas y cookies", contenido: (<>
-                <p>Este Sitio utiliza herramientas de analítica anónima para entender el tráfico y mejorar la experiencia de usuario. Estas herramientas pueden recopilar:</p>
+                <p>Cuento las visitas con un registro propio, en mi servidor, para saber qué se usa y qué mejorar. De cada visita queda:</p>
                 <ul>
-                    <li>Páginas visitadas y tiempo de permanencia.</li>
-                    <li>País de origen (basado en IP anonimizada).</li>
-                    <li>Tipo de dispositivo y navegador.</li>
+                    <li>La página o la herramienta que abriste, y el sitio desde el que llegaste (solo su nombre, no la dirección completa).</li>
+                    <li>El navegador, el tipo de equipo y, en las herramientas, el país.</li>
+                    <li>Una huella de tu dirección IP hecha con una clave secreta, para no contar dos veces a la misma persona. La IP no se guarda.</li>
                 </ul>
+                <p>Se borra solo a los 13 meses. Los registros de seguridad (intentos de ataque) se borran a los 6 meses.</p>
                 <p>No utilizo cookies de rastreo publicitario ni vendo datos a terceros.</p>
             </>) },
             { id: "formularios", titulo: "Formularios de contacto", contenido: (

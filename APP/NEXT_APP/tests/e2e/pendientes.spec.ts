@@ -42,7 +42,7 @@ test.describe("sin navegador", () => {
 
     test("regex con IA guarda la IP con hash (como el resto), no la IP", () => {
         expect(ipParaUso("2001:db8:1:2:aaaa::1")).toBe(ipParaUso("2001:db8:1:2:bbbb::9"));
-        expect(ipParaUso("203.0.113.7")).toMatch(/^[0-9a-f]{16}$/);
+        expect(ipParaUso("203.0.113.7")).toMatch(/^[0-9a-f]{24}$/);
         expect(ipParaUso("203.0.113.7")).not.toContain("203");
         expect(claveUsoIp("203.0.113.7")).toBe("203.0.113.7");
         const ruta = leer("src/app/api/tools/regex-ai/route.ts");

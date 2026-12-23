@@ -27,9 +27,9 @@ export async function GET(request: NextRequest) {
         }
 
         const { searchParams } = new URL(request.url);
-        const page = parseInt(searchParams.get("page") || "1");
-        const limit = Math.min(parseInt(searchParams.get("limit") || "50"), 100);
-        const severity = searchParams.get("severity") as SecuritySeverity | null;
+        const page = Math.max(1, parseInt(searchParams.get("page") || "1") || 1);
+        const limit = Math.min(Math.max(1, parseInt(searchParams.get("limit") || "50") || 50), 100);
+        const pedida = searchParams.get("severity"), severity = pedida && Object.hasOwn(SecuritySeverity, pedida) ? (pedida as SecuritySeverity) : null;
         const type = searchParams.get("type");
         const resolved = searchParams.get("resolved");
         const startDate = searchParams.get("startDate");
