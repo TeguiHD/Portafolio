@@ -1,4 +1,5 @@
 import { chromium, expect, test } from "@playwright/test";
+import { DEFAULT_TOOL_REGISTRY } from "../../src/lib/tool-registry";
 import { calcularDv, formatearRut, generarRut, validarRut } from "../../src/lib/chile/rut";
 import { brutoDesdeLiquido, liquidoDesdeBruto } from "../../src/lib/chile/honorarios";
 import { calcularSueldo, brutoParaLiquido, type ParametrosSueldo } from "../../src/lib/chile/sueldo";
@@ -193,9 +194,9 @@ test.describe("en la página", () => {
         await expect(page.locator(".cl-filas")).toContainText("Retención (15,25 %)");
     });
 
-    test("catálogo: la familia Chile reúne las diez herramientas chilenas", async ({ page }) => {
+    test("catálogo: la familia Chile reúne todas las herramientas chilenas", async ({ page }) => {
         await page.goto("/herramientas");
-        await expect(page.getByRole("group", { name: "Filtrar por categoría" }).getByRole("button", { name: /^Chile\s*10$/ })).toBeVisible();
+        await expect(page.getByRole("group", { name: "Filtrar por categoría" }).getByRole("button", { name: new RegExp(`^Chile\\s*${DEFAULT_TOOL_REGISTRY.filter((t) => t.publicCategory === "chile").length}$`) })).toBeVisible();
     });
 
     test("«Insertar en tu sitio» da el iframe y un enlace visible de vuelta", async ({ page }) => {

@@ -6,7 +6,7 @@ export const INCRUSTABLES: Record<string, { nombre: string; alto: number }> = {
     "sueldo-liquido": { nombre: "Calculadora de sueldo líquido", alto: 1470 },
     "boleta-honorarios": { nombre: "Calculadora de boleta de honorarios", alto: 1130 },
     finiquito: { nombre: "Calculadora de finiquito", alto: 1800 },
-    "horas-extra": { nombre: "Calculadora de horas extra", alto: 1760 },
+    "horas-extra": { nombre: "Calculadora de horas extra", alto: 1360 },
     "dias-habiles": { nombre: "Calculadora de días hábiles", alto: 1210 },
     feriados: { nombre: "Feriados de Chile y planificador de vacaciones", alto: 2660 },
     "reajuste-ipc": { nombre: "Calculadora de reajuste por IPC", alto: 1310 },

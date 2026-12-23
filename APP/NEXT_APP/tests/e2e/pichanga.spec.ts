@@ -37,11 +37,12 @@ test("un partido completo: termina, lo dice, lo cuenta en el marcador y ofrece l
     await abrir(page);
     await page.getByRole("radio", { name: "Difícil" }).check({ force: true });
     await page.getByRole("button", { name: "Empezar" }).click();
-    // Sin tocar nada, el bot difícil gana antes de los dos minutos.
-    for (let i = 0; i < 40 && (await estado(page).textContent()) !== "Perdiste"; i++) await page.clock.runFor(5000);
-    await expect(estado(page)).toHaveText("Perdiste");
-    await expect(page.locator(".pt-anuncio")).toHaveText(/^Terminó\. Perdiste \d a \d\.$/);
-    await expect(page.locator(".pi-cuenta div", { hasText: "Perdidos" }).locator("dd")).toHaveText("1");
+    // Sin tocar nada casi siempre gana el bot difícil, pero quien juega a tu lado también es un bot y a veces alcanza.
+    for (let i = 0; i < 40 && !/^(Perdiste|Ganaste)$/.test((await estado(page).textContent())!); i++) await page.clock.runFor(5000);
+    await expect(estado(page)).toHaveText(/^(Perdiste|Ganaste)$/);
+    const como = (await estado(page).textContent())!;
+    await expect(page.locator(".pt-anuncio")).toHaveText(new RegExp(`^Terminó\\. ${como} \\d a \\d\\.$`));
+    await expect(page.locator(".pi-cuenta div", { hasText: como === "Ganaste" ? "Ganados" : "Perdidos" }).locator("dd")).toHaveText("1");
     await page.getByRole("button", { name: "La revancha" }).click();
     await expect(estado(page)).toHaveText("En juego");
     await expect(page.locator(".pi-tanteo b").first()).toHaveText("0");
