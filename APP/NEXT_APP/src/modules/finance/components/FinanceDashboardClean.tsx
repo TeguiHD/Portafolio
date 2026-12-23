@@ -17,11 +17,13 @@ import { fechaDia } from "../fechas";
 interface DashboardData {
     balance: {
         available: number;
+        /** Ingresos menos gastos en lo que va del mes. */
         change: number;
-        changePercent: number;
     };
     monthProgress: {
         spent: number;
+        /** Cómo terminaría el mes: lo fijo una vez, lo variable al ritmo que lleva y lo que falta pagar. */
+        projected: number;
         budget: number;
         dayOfMonth: number;
         daysInMonth: number;
@@ -196,7 +198,7 @@ export function FinanceDashboardClean({ userId: _userId }: FinanceDashboardClean
                             tono: balance.available < 0 ? "baja" : undefined,
                             nota: balance.change !== 0 ? (
                                 <span className={balance.change >= 0 ? SUBE : BAJA}>
-                                    {balance.change >= 0 ? "+" : ""}{balance.changePercent.toFixed(1)} % vs. mes anterior
+                                    {balance.change >= 0 ? "+" : "−"}{formatCurrency(Math.abs(balance.change), baseCurrency)} en lo que va del mes
                                 </span>
                             ) : undefined,
                         },
@@ -230,9 +232,9 @@ export function FinanceDashboardClean({ userId: _userId }: FinanceDashboardClean
                                             {fechaDia(tx.date)}
                                         </p>
                                     </div>
-                                    <span className={`shrink-0 font-semibold ${CIFRA} ${tx.type === "expense" ? BAJA : SUBE}`}>
-                                        {tx.type === "expense" ? "−" : "+"}{formatCurrency(tx.amount)}
-                                        <span className="sr-only">{tx.type === "expense" ? " (gasto)" : " (ingreso)"}</span>
+                                    <span className={`shrink-0 font-semibold ${CIFRA} ${tx.type === "expense" ? BAJA : tx.type === "income" ? SUBE : "text-[var(--txt)]"}`}>
+                                        {tx.type === "expense" ? "−" : tx.type === "income" ? "+" : ""}{formatCurrency(tx.amount)}
+                                        <span className="sr-only">{tx.type === "expense" ? " (gasto)" : tx.type === "income" ? " (ingreso)" : " (entre tus cuentas)"}</span>
                                     </span>
                                 </li>
                             ))}
@@ -271,6 +273,11 @@ export function FinanceDashboardClean({ userId: _userId }: FinanceDashboardClean
                             {formatCurrency(monthProgress.spent)}
                             {monthProgress.budget > 0 ? ` de ${formatCurrency(monthProgress.budget)} (${Math.round(spentPercent)} %)` : " gastados"}
                         </p>
+                        {monthProgress.spent > 0 && monthProgress.dayOfMonth < monthProgress.daysInMonth ? (
+                            <p className={`${SUAVE} mt-1 ${CIFRA}`}>
+                                A este ritmo, el mes termina en <span className="font-semibold text-[var(--txt)]">{formatCurrency(Math.round(monthProgress.projected))}</span>
+                            </p>
+                        ) : null}
                     </section>
 
                     {/* Atajos con dato */}

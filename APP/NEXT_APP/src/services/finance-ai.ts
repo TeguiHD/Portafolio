@@ -31,6 +31,8 @@ export interface FinancialData {
     period: {
         month: string;
         year: number;
+        /** Si el mes va a medias, hasta qué día se ha contado. */
+        through?: number | null;
     };
     totals: {
         income: number;
@@ -112,7 +114,7 @@ export async function analyzeFinancesWithAI(data: FinancialData): Promise<Analys
 function buildAnalysisPrompt(data: FinancialData): string {
     const formatMoney = (n: number) => `$${n.toLocaleString("es-CL")}`;
 
-    let prompt = `Analiza mis finanzas personales de ${data.period.month} ${data.period.year}:
+    let prompt = `Analiza mis finanzas personales de ${data.period.month} ${data.period.year}${data.period.through ? ` (el mes va en el día ${data.period.through}: las cifras son parciales)` : ""}:
 
 RESUMEN DEL MES:
 - Ingresos totales: ${formatMoney(data.totals.income)}
@@ -153,7 +155,7 @@ GASTOS POR CATEGORÍA:`;
     }
 
     if (data.trends) {
-        prompt += `\n\nTENDENCIAS VS MES ANTERIOR:
+        prompt += `\n\nTENDENCIAS VS ${data.period.through ? "LOS MISMOS DÍAS DEL MES ANTERIOR" : "MES ANTERIOR"}:
 - Cambio en ingresos: ${data.trends.incomeChange > 0 ? "+" : ""}${data.trends.incomeChange.toFixed(1)}%
 - Cambio en gastos: ${data.trends.expenseChange > 0 ? "+" : ""}${data.trends.expenseChange.toFixed(1)}%`;
     }

@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { anterior, cambio, limites, mesDeHoy, parte, totales } from "@/modules/finance/calculos";
+import { fechaDia } from "@/modules/finance/fechas";
+import { gastoDelPeriodo } from "../../_lib/presupuestos";
+import { equivalenteMensual, tipoDeRecurrente } from "../../_lib/recurrentes";
 import { hasPermission } from "@/lib/permission-check";
 import { Role } from '@/generated/prisma/client';
 import { analyzeFinancesWithAI, askFinanceQuestion, FinancialData } from "@/services/finance-ai";
@@ -20,24 +24,23 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "Sin permisos" }, { status: 403 });
         }
 
-        const body = await request.json();
+        const cuerpo: unknown = await request.json().catch(() => null), body = (cuerpo && typeof cuerpo === "object" ? cuerpo : {}) as Record<string, unknown>;
         const action = body.action || "analyze";
 
         const userId = session.user.id;
 
-        // Get current month data
-        const now = new Date();
-        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-        const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59);
+        // El mes en curso de Chile y los mismos días del anterior, sin lo que se borró.
+        const now = new Date(), mes = mesDeHoy(now), actual = limites(mes), previo = anterior(mes, now);
 
         // Fetch all financial data
-        const [transactions, accounts, budgets, goals, recurring] = await Promise.all([
+        const [transactions, prevTransactions, accounts, budgets, goals, recurring] = await Promise.all([
             prisma.transaction.findMany({
-                where: {
-                    userId,
-                    transactionDate: { gte: startOfMonth, lte: endOfMonth },
-                },
+                where: { userId, isDeleted: false, transactionDate: { gte: actual.inicio, lte: actual.fin } },
                 include: { category: true },
+            }),
+            prisma.transaction.findMany({
+                where: { userId, isDeleted: false, transactionDate: { gte: previo.inicio, lte: previo.fin } },
+                select: { type: true, amount: true },
             }),
             prisma.financeAccount.findMany({
                 where: { userId, isActive: true },
@@ -51,85 +54,36 @@ export async function POST(request: NextRequest) {
             }),
             prisma.recurringPayment.findMany({
                 where: { userId, isActive: true },
+                include: { category: { select: { type: true } } },
             }),
         ]);
 
-        // Calculate totals
-        const income = transactions.filter((t) => t.type === "INCOME").reduce((sum, t) => sum + t.amount, 0);
-        const expenses = transactions.filter((t) => t.type === "EXPENSE").reduce((sum, t) => sum + t.amount, 0);
+        const { ingresos: income, gastos: expenses } = totales(transactions), antes = totales(prevTransactions);
 
-        // Group by category
-        const categoryMap = new Map<string, { name: string; amount: number; type: string }>();
-        transactions.forEach((t) => {
-            const catName = t.category?.name || "Sin categoría";
-            const existing = categoryMap.get(catName) || { name: catName, amount: 0, type: t.type };
-            existing.amount += t.amount;
-            categoryMap.set(catName, existing);
-        });
+        // Por categoría y tipo: mover plata entre cuentas propias no es ingreso ni gasto.
+        const categoryMap = new Map<string, { name: string; amount: number; type: "INCOME" | "EXPENSE" }>();
+        for (const t of transactions) {
+            if (t.type === "TRANSFER") continue;
+            const name = t.category?.name || "Sin categoría", llave = `${t.type}:${name}`, c = categoryMap.get(llave) ?? { name, amount: 0, type: t.type };
+            c.amount += t.amount;
+            categoryMap.set(llave, c);
+        }
+        const categories = [...categoryMap.values()].filter((c) => c.amount > 0).map((c) => ({ ...c, percentage: parte(c.amount, c.type === "EXPENSE" ? expenses : income) }));
 
-        const categories = Array.from(categoryMap.values())
-            .map((c) => ({
-                name: c.name,
-                amount: c.amount,
-                percentage: c.type === "EXPENSE" ? (c.amount / expenses) * 100 : (c.amount / income) * 100,
-                type: c.type as "INCOME" | "EXPENSE",
-            }))
-            .filter((c) => c.amount > 0);
+        // Cada presupuesto se mide en su propio período: uno anual, contra lo gastado en el año.
+        const budgetsWithUsage = await Promise.all(budgets.map(async (b) => {
+            const { gastado } = await gastoDelPeriodo(userId, b);
+            return { name: b.name || b.category?.name || "Presupuesto", amount: b.amount, spent: gastado, percentage: parte(gastado, b.amount) };
+        }));
 
-        // Calculate budget usage
-        const budgetsWithUsage = budgets.map((b) => {
-            const spent = transactions
-                .filter((t) => t.type === "EXPENSE" && t.categoryId === b.categoryId)
-                .reduce((sum, t) => sum + t.amount, 0);
-            return {
-                name: b.name || b.category?.name || "Presupuesto",
-                amount: b.amount,
-                spent,
-                percentage: (spent / b.amount) * 100,
-            };
-        });
-
-        // Calculate recurring total
-        const monthlyRecurring = recurring.reduce((sum, r) => {
-            let monthly = r.amount;
-            switch (r.frequency) {
-                case "DAILY":
-                    monthly *= 30;
-                    break;
-                case "WEEKLY":
-                    monthly *= 4;
-                    break;
-                case "BIWEEKLY":
-                    monthly *= 2;
-                    break;
-                case "QUARTERLY":
-                    monthly /= 3;
-                    break;
-                case "YEARLY":
-                    monthly /= 12;
-                    break;
-            }
-            return sum + monthly;
-        }, 0);
-
-        // Get previous month for trends
-        const prevStartOfMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-        const prevEndOfMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
-
-        const prevTransactions = await prisma.transaction.findMany({
-            where: {
-                userId,
-                transactionDate: { gte: prevStartOfMonth, lte: prevEndOfMonth },
-            },
-        });
-
-        const prevIncome = prevTransactions.filter((t) => t.type === "INCOME").reduce((sum, t) => sum + t.amount, 0);
-        const prevExpenses = prevTransactions.filter((t) => t.type === "EXPENSE").reduce((sum, t) => sum + t.amount, 0);
+        // Lo fijo que sale cada mes; un sueldo recurrente es ingreso, no gasto.
+        const monthlyRecurring = Math.round(recurring.filter((r) => tipoDeRecurrente(r.category) === "EXPENSE").reduce((sum, r) => sum + equivalenteMensual(r.amount, r.frequency), 0));
 
         const financialData: FinancialData = {
             period: {
-                month: now.toLocaleString("es-CL", { month: "long" }),
-                year: now.getFullYear(),
+                month: fechaDia(actual.inicio, { month: "long" }),
+                year: mes.anio,
+                through: previo.hasta,
             },
             totals: {
                 income,
@@ -147,12 +101,12 @@ export async function POST(request: NextRequest) {
                 name: g.name,
                 target: g.targetAmount,
                 current: g.currentAmount,
-                percentage: (g.currentAmount / g.targetAmount) * 100,
+                percentage: parte(g.currentAmount, g.targetAmount),
             })),
             trends: {
-                incomeChange: prevIncome > 0 ? ((income - prevIncome) / prevIncome) * 100 : 0,
-                expenseChange: prevExpenses > 0 ? ((expenses - prevExpenses) / prevExpenses) * 100 : 0,
-                savingsRate: income > 0 ? ((income - expenses) / income) * 100 : 0,
+                incomeChange: cambio(income, antes.ingresos),
+                expenseChange: cambio(expenses, antes.gastos),
+                savingsRate: parte(income - expenses, income),
             },
             recurringExpenses: monthlyRecurring,
         };

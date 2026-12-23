@@ -25,3 +25,25 @@ test("una cartola a la chilena entra bien, no se duplica y vuelve a salir en CSV
     const csv = await bajar("CSV"); expect(csv).toContain(`2026-12-23;Gasto;15990;Super ${marca};`); expect(csv).toContain(`"'=1+1; ${marca}"`);
     await ctx.close();
 });
+
+test("reportes, tendencias, resumen e IA cuentan lo mismo: ni lo borrado ni lo que se mueve entre cuentas propias", async ({ browser }) => {
+    const ctx = await browser.newContext({ storageState: await sesionDelPanel(browser) }), page = await ctx.newPage(); await page.goto("/admin/finance");
+    type Json = Record<string, never> & { [k: string]: unknown };
+    const pedir = <T = Json>(ruta: string, metodo = "GET", cuerpo?: unknown) => page.evaluate(async ([r, m, c]) => { const q = await fetch(`/api/finance/${r}`, { method: m as string, headers: { "Content-Type": "application/json" }, body: c ? JSON.stringify(c) : undefined }); return { estado: q.status, ...(await q.json()) }; }, [ruta, metodo, cuerpo] as const) as Promise<T & { estado: number }>;
+    const hoy = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(new Date()), [anio, mes] = hoy.split("-").map(Number);
+    const cifras = async () => {
+        const [r, t, d, ia] = await Promise.all([pedir<{ data: { summary: { income: number; expenses: number }; dailyData: { expense: number }[] } }>(`reports?year=${anio}&month=${mes}`), pedir<{ data: { trendData: { key: string; income: number; expenses: number }[] } }>("reports/trends?months=3"), pedir<{ data: { monthProgress: { spent: number }; balance: { change: number } } }>("dashboard/v2"), pedir<{ data: { totals: { income: number; expenses: number } } }>("ai/analyze", "POST", {})]);
+        const ultimo = t.data.trendData.at(-1)!; expect(t.data.trendData).toHaveLength(3); expect(ultimo.key).toBe(hoy.slice(0, 7));
+        return { gastos: [r.data.summary.expenses, r.data.dailyData.reduce((a, x) => a + x.expense, 0), ultimo.expenses, d.data.monthProgress.spent, ia.data.totals.expenses], ingresos: [r.data.summary.income, ultimo.income, ia.data.totals.income, d.data.balance.change + d.data.monthProgress.spent] };
+    };
+    const antes = await cifras(); for (const l of [antes.gastos, antes.ingresos]) expect(new Set(l.map(Math.round)).size, JSON.stringify(antes)).toBe(1);
+    const cuenta = async (n: string) => (await pedir<{ data: { id: string; currencyId: string } }>("accounts", "POST", { name: `${n} ${Date.now()}`, type: "CASH", currency: "CLP" })).data, a = await cuenta("Una"), b = await cuenta("Otra");
+    const mover = (type: string, amount: number, mas = {}) => pedir<{ data: { id: string } }>("transactions", "POST", { type, amount, accountId: a.id, currencyId: a.currencyId, transactionDate: `${hoy}T00:00:00.000Z`, ...mas });
+    expect((await mover("INCOME", 100_000)).estado).toBe(201); expect((await mover("EXPENSE", 12_000)).estado).toBe(201); expect((await mover("TRANSFER", 50_000, { toAccountId: b.id })).estado).toBe(201);
+    const borrado = await mover("EXPENSE", 7_000); await pedir(`transactions/${borrado.data.id}`, "DELETE");
+    const luego = await cifras(); expect(luego.gastos.map((x, i) => Math.round(x - antes.gastos[i]!))).toEqual([12_000, 12_000, 12_000, 12_000, 12_000]); expect(luego.ingresos.map((x, i) => Math.round(x - antes.ingresos[i]!))).toEqual([100_000, 100_000, 100_000, 100_000]);
+    // Una dirección mal escrita se rechaza en vez de caerse.
+    expect((await pedir("reports?year=2026&month=13")).estado).toBe(400); expect((await pedir("reports?year=hola")).estado).toBe(400); expect((await pedir("reports/trends?months=100000")).estado).toBe(200);
+    await page.goto("/admin/finance"); await expect(page.getByText(/en lo que va del mes/)).toBeVisible();
+    await ctx.close();
+});
