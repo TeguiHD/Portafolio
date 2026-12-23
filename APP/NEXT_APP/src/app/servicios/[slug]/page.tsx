@@ -13,6 +13,7 @@ import { EscenaServicio } from "@/modules/servicios/Escena";
 import { Marcador } from "@/modules/servicios/Marcador";
 import "@/modules/servicios/servicios.css";
 import { palabraMasLarga } from "@/modules/letrero/ancho";
+import { compartir } from "@/lib/seo/compartir";
 
 /**
  * Una página por servicio (jugada 3 del informe GEO): la pregunta exacta respondida en el primer párrafo, lo que incluye,
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: { absolute: s.seo.title },
         description: s.seo.description,
         alternates: { canonical: `/servicios/${s.slug}` },
-        openGraph: { title: s.seo.title, description: s.seo.description, url: `/servicios/${s.slug}`, type: "website" },
+        ...compartir({ titulo: s.seo.title.replace(/ \| Nicoholas Lopetegui$/, ""), descripcion: s.seo.description, ruta: `/servicios/${s.slug}`, tarjeta: "servicios" }),
     };
 }
 

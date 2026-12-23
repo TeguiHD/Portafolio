@@ -37,12 +37,14 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { personSchema, profilePageSchema, breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_NAME } from "@/lib/seo/metadata";
+import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
     title: { absolute: "Sobre mí | Nicoholas Lopetegui" },
     description:
         "Nicoholas Lopetegui: desarrollador full stack, técnico de plataformas académicas en la UBO y docente de IA generativa. Su trabajo, su stack y su trayectoria.",
     alternates: { canonical: "/sobre-mi" },
+    ...compartir({ titulo: "Sobre Nicoholas Lopetegui", descripcion: "Desarrollador full stack, técnico de plataformas académicas en la UBO y docente de IA generativa. Su trabajo y su trayectoria.", ruta: "/sobre-mi", tarjeta: "sobre-mi" }),
 };
 
 const trail: BreadcrumbTrail = [

@@ -5,7 +5,7 @@ import Link from "next/link";
 import QRCode from "qrcode";
 import { AR_DEMO } from "@/lib/ar-demo";
 import { AR_GUIDE_FAQ, AR_GUIDE_UPDATED } from "@/lib/seo/ar-guide";
-import { SITE_NAME, SITE_URL } from "@/lib/seo/metadata";
+import { SITE_URL } from "@/lib/seo/metadata";
 import { ArLaunchPanel } from "@/components/qr/ArLaunchPanel";
 import { ModelPreview } from "@/components/qr/ModelPreview";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
@@ -19,6 +19,7 @@ import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/como-se-hizo/como-se-hizo.css";
 import "@/modules/taller3d/taller3d.css";
 import "@/modules/ar/ar.css";
+import { compartir } from "@/lib/seo/compartir";
 
 /**
  * /ar — visor de realidad aumentada para los QR del generador.
@@ -56,8 +57,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
         title: { absolute: title },
         description,
         alternates: { canonical: "/ar" },
-        openGraph: { type: "website", locale: "es_CL", siteName: SITE_NAME, url: `${SITE_URL}/ar`, title, description, images: ["/opengraph-image"] },
-        twitter: { card: "summary_large_image", title, description },
+        ...compartir({ titulo: title, descripcion: description, ruta: "/ar", tarjeta: "herramienta-ar" }),
     };
 }
 

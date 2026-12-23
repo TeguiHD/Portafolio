@@ -9,11 +9,13 @@ import { SERVICIOS } from "@/lib/servicios";
 import "@/modules/sobre-mi/sobre-mi.css";
 import { ListaServicios } from "@/modules/servicios/Escena";
 import "@/modules/servicios/servicios.css";
+import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
     title: { absolute: "Servicios de desarrollo web a medida | Nicoholas Lopetegui" },
     description: "Tiendas en línea, intranets y sistemas internos, herramientas web y automatizaciones a medida, en Chile y a distancia. Cada servicio, con su caso real.",
     alternates: { canonical: "/servicios" },
+    ...compartir({ titulo: "Servicios de desarrollo web a medida", descripcion: "Tiendas en línea, sistemas internos y herramientas web a medida, en Chile y a distancia. Cada servicio, con su caso real.", ruta: "/servicios", tarjeta: "servicios" }),
 };
 
 const trail: BreadcrumbTrail = [

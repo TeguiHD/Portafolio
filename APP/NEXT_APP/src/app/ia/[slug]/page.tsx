@@ -13,6 +13,7 @@ import { aplicacionSchema } from "@/modules/ia/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/ia/ia.css";
+import { compartir } from "@/lib/seo/compartir";
 
 /**
  * Una página por caso de IA: primero el caso mismo y, debajo, cómo funciona, qué pasa con tus datos y los créditos.
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: { absolute: `${titulo} | devnico.cl` },
         description: descripcion,
         alternates: { canonical: `/ia/${c.slug}` },
-        openGraph: { title: titulo, description: descripcion, url: `/ia/${c.slug}`, type: "website", images: [{ url: `/ia/${c.slug}.avif` }] },
+        ...compartir({ titulo, descripcion, ruta: `/ia/${c.slug}`, tarjeta: `ia-${c.slug}` }),
     };
 }
 

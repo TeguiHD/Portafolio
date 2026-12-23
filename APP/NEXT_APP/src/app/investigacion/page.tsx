@@ -14,6 +14,7 @@ import { correr, mundoNuevo } from "@/modules/investigacion/hmi/planta";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/investigacion/investigacion.css";
+import { compartir } from "@/lib/seo/compartir";
 
 /** /investigacion: preguntas con una prueba que cualquiera puede hacer. */
 const TITULO = "Investigación: pruebas que puedes hacer tú";
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
     description: DESCRIPCION,
     alternates: { canonical: "/investigacion" },
-    openGraph: { title: TITULO, description: DESCRIPCION, url: "/investigacion", type: "website" },
+    ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: "/investigacion", tarjeta: "investigacion" }),
 };
 const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Investigación", path: "/investigacion" }];
 const coleccion = {

@@ -9,11 +9,13 @@ import { EDICION, RUTA, medidos } from "@/lib/indice/datos";
 import { Revisor } from "@/modules/indice/Revisor";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/indice/indice.css";
+import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
     title: { absolute: "Revisa la seguridad básica de tu sitio web | Índice Web Chilena" },
     description: "Revisa gratis doce controles de tu sitio: HTTPS, HSTS, CSP, protección contra marcos, idioma, título y más, y compáralo con los sitios públicos de Chile.",
     alternates: { canonical: `${RUTA}/revisa-tu-sitio` },
+    ...compartir({ titulo: "Revisa la seguridad básica de tu sitio", descripcion: "Doce controles gratis para cualquier dirección, comparados con los sitios públicos de Chile.", ruta: `${RUTA}/revisa-tu-sitio`, tarjeta: "indice" }),
 };
 
 const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Índice de la Web Chilena", path: RUTA }, { name: "Revisa tu sitio", path: `${RUTA}/revisa-tu-sitio` }];

@@ -8,6 +8,7 @@ import { DEFAULT_TOOL_REGISTRY } from "@/lib/tool-registry";
  * sitio: no se declara aquí nada que no sea verificable en el repositorio.
  */
 import { getToolSeo } from "./tools-content";
+import { MARCA } from "./compartir";
 import { SITE_URL, SITE_NAME } from "./metadata";
 import { getToolCopy } from "./tools-copy";
 import { SERVICIOS } from "@/lib/servicios";
@@ -41,6 +42,7 @@ export function personSchema(): JsonLdObject {
         "@type": "Person",
         "@id": `${SITE_URL}/#person`,
         name: SITE_NAME,
+        alternateName: MARCA,
         // La página de autor es el ancla E-A-T: Person apunta ahí, no a la home.
         url: `${SITE_URL}/sobre-mi`,
         jobTitle: [...CARGOS],
@@ -82,10 +84,13 @@ export function websiteSchema(): JsonLdObject {
         "@context": CONTEXT,
         "@type": "WebSite",
         "@id": `${SITE_URL}/#website`,
-        name: `${SITE_NAME} | Desarrollador Full Stack`,
-        url: SITE_URL,
+        // El nombre con que los buscadores muestran el sitio. Sin él, «devnico» era solo parte de la dirección y Google lo corregía.
+        name: MARCA,
+        alternateName: ["devnico.cl", SITE_NAME],
+        url: `${SITE_URL}/`,
         description:
-            "Portafolio de Nicoholas Lopetegui — Desarrollador Full Stack. Plataformas, herramientas y automatizaciones.",
+            "devnico es el sitio de Nicoholas Lopetegui, desarrollador full stack en Chile: servicios, herramientas gratis, juegos e investigación.",
+        publisher: { "@id": `${SITE_URL}/#person` },
         author: { "@id": `${SITE_URL}/#person` },
         inLanguage: "es",
     };

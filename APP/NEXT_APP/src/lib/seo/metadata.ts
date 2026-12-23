@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
-import { getToolSeo } from "./tools-content";
+import { compartir } from "./compartir";
+import { getToolSeo, TOOL_SEO_SLUGS } from "./tools-content";
 
 export const SITE_URL = "https://devnico.cl";
 export const SITE_NAME = "Nicoholas Lopetegui";
+/** La cuenta sale del registro: escrita a mano, quedó en «29» cuando ya eran 33. */
+export const OFERTA = `Tiendas en línea, sistemas internos y herramientas web a medida. Además, ${TOOL_SEO_SLUGS.length} herramientas gratis y sin registro.`;
 
 export function buildToolMetadata(slug: string): Metadata {
     const entry = getToolSeo(slug);
@@ -15,20 +18,7 @@ export function buildToolMetadata(slug: string): Metadata {
         description: entry.description,
         keywords: [entry.primaryKeyword, ...entry.secondaryKeywords],
         alternates: { canonical: path },
-        openGraph: {
-            type: "website",
-            locale: "es_CL",
-            url: `${SITE_URL}${path}`,
-            siteName: SITE_NAME,
-            title: entry.title,
-            description: entry.description,
-            images: ["/opengraph-image"],
-        },
-        twitter: {
-            card: "summary_large_image",
-            title: entry.title,
-            description: entry.description,
-        },
+        ...compartir({ titulo: entry.title.replace(/ \| (Nicoholas Lopetegui|devnico(\.cl)?)$/, ""), descripcion: entry.description, ruta: path, tarjeta: `herramienta-${entry.slug}` }),
         robots: { index: true, follow: true },
     };
 }

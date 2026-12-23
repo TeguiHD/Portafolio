@@ -13,11 +13,13 @@ import { Copiar } from "@/modules/indice/Cliente";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/servicios/servicios.css";
 import "@/modules/indice/indice.css";
+import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
     title: { absolute: "Metodología del Índice de la Web Chilena | devnico.cl" },
     description: "Cómo se mide el Índice de la Web Chilena: qué sitios entran, las siete dimensiones y sus fuentes, la prueba con Claude, sus límites y cómo citar o descargar los datos.",
     alternates: { canonical: `${RUTA}/metodologia` },
+    ...compartir({ titulo: "Cómo se mide el Índice de la Web Chilena", descripcion: "Las reglas, las siete dimensiones, sus fuentes y los datos abiertos.", ruta: `${RUTA}/metodologia`, tarjeta: "indice" }),
 };
 
 const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Índice de la Web Chilena", path: RUTA }, { name: "Metodología", path: `${RUTA}/metodologia` }];

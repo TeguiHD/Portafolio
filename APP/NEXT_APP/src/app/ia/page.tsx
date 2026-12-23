@@ -11,6 +11,7 @@ import { aplicacionSchema, CAPTURA_IA } from "@/modules/ia/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/ia/ia.css";
+import { compartir } from "@/lib/seo/compartir";
 
 /** /ia: los casos de IA, cada uno con su página. Aquí no se carga ningún modelo. */
 const TITULO = "Casos de IA en el navegador";
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
     description: DESCRIPCION,
     alternates: { canonical: "/ia" },
-    openGraph: { title: TITULO, description: DESCRIPCION, url: "/ia", type: "website", images: [{ url: "/ia/voz.avif" }] },
+    ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: "/ia", tarjeta: "ia" }),
 };
 
 const trail: BreadcrumbTrail = [

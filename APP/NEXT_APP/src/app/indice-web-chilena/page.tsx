@@ -14,11 +14,13 @@ import { Buscador, Copiar } from "@/modules/indice/Cliente";
 import { BarrasCumplimiento, Histograma } from "@/modules/indice/Graficos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/indice/indice.css";
+import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
     title: { absolute: "Índice de la Web Chilena: sitios públicos medidos | devnico.cl" },
     description: "Los sitios de más de 800 instituciones públicas y universidades de Chile, medidos uno por uno en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios.",
     alternates: { canonical: RUTA },
+    ...compartir({ titulo: "Índice de la Web Chilena", descripcion: "Los sitios de más de 800 instituciones públicas y universidades de Chile, medidos uno por uno en siete dimensiones.", ruta: RUTA, tarjeta: "indice" }),
 };
 
 const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Índice de la Web Chilena", path: RUTA }];
