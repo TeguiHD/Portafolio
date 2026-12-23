@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { InvitacionInstalar } from "@/components/pwa/InvitacionInstalar";
-import { Barra, type EnlaceBarra } from "./Barra";
+import { Barra } from "./Barra";
+import type { EnlaceBarra } from "./enlaces";
 import { Pie } from "./Pie";
 import { Secciones } from "./Secciones";
 import { Adornos } from "@/modules/temporadas/Adornos";

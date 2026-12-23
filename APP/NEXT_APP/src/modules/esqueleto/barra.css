@@ -1,6 +1,6 @@
 /* La barra del sitio (prefijo nb-). Va de lado a lado, como el letrero de un negocio: transparente arriba de la página, con
    fondo propio al bajar. Sin vidrio ni cápsula: un fondo entero cuesta menos y se lee mejor. */
-.nb { position: fixed; z-index: 30; inset: 0 0 auto; display: flex; align-items: center; gap: 6px;
+.nb { --nb-alto: 72px; position: fixed; z-index: 30; inset: 0 0 auto; display: flex; align-items: center; gap: 6px;
   padding: 14px max(24px, (100% - 1280px) / 2); border-bottom: 1px solid transparent; isolation: isolate;
   transition: padding .3s var(--curva), translate .45s var(--curva), background-color .25s, border-color .25s; }
 /* Ninguna pieza se encoge: con 680 px fijos, «Hablemos» quedaba en 32 px y el tema encima (24-11-2026). Sin cortes de
@@ -8,7 +8,7 @@
 .nb > * { flex-shrink: 0; }
 .nb-marca, .nb-ir .nb-item, .nb-hablar, .nb-menu { white-space: nowrap; }
 /* Al bajar toma fondo; si sigues bajando se esconde, y vuelve apenas subes. */
-.nb.nb-baja { padding-block: 8px; background: var(--fondo); border-bottom-color: var(--linea-2); }
+.nb.nb-baja { --nb-alto: 60px; padding-block: 8px; background: var(--fondo); border-bottom-color: var(--linea-2); }
 .nb.nb-oculta { translate: 0 -110%; }
 /* Avance de lectura, sobre el borde de abajo. Lo mueve el desplazamiento mismo; donde eso no existe, lo mueve --avance. */
 .nb::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--boton); transform-origin: left; transform: scaleX(var(--avance, 0)); opacity: 0; transition: opacity .25s; }
@@ -20,127 +20,105 @@
 .nb-marca:hover { font-stretch: 125%; }
 .nb-marca i { color: var(--acento); font-style: normal; display: inline-block; }
 
-.nb-ir { position: relative; display: flex; align-items: center; margin-right: 10px; }
-.nb-ir .nb-item { position: relative; z-index: 1; padding: 10px 14px; color: var(--txt); font-size: 16px; font-weight: 550; }
+.nb-ir { --nb-p: 13px; position: relative; display: flex; align-items: center; margin-right: 10px; }
+.nb-ir .nb-item { position: relative; z-index: 1; padding: 10px var(--nb-p); color: var(--txt); font-size: 16px; font-weight: 550; }
 /* Entre 861 y 960 px la barra abierta no alcanza para el relleno de siempre: «Hablemos» asomaba fuera de la pantalla. */
-@media (min-width: 861px) and (max-width: 960px) { .nb-ir .nb-item { padding-inline: 10px; } }
+/* La marca corta deja aire para la fuente de reserva, algo más ancha, y para cuando la marca se estira. */
+@media (min-width: 861px) and (max-width: 960px) { .nb .nb-marca :is(i, span) { display: none; } .nb-ir { --nb-p: 8px; margin-right: 2px; } .nb-ir .nb-item { font-size: 15.5px; } .nb-abre svg { margin-left: -2px; } }
 .nb-abre { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; font: inherit; cursor: pointer; }
 .nb-abre svg { transition: rotate .25s var(--curva); }
 .nb-abre[aria-expanded="true"] svg { rotate: 180deg; }
 .nb-abre:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .nb-grupo { display: contents; }
 /* La raya viaja entre los destinos: sigue al cursor y descansa en la sección actual. */
-.nb-luz { position: absolute; z-index: 0; left: 14px; bottom: 4px; height: 3px; width: calc(var(--w, 28px) - 28px); translate: var(--x, 0px) 0; opacity: var(--o, 0);
+.nb-luz { position: absolute; z-index: 0; left: var(--nb-p); bottom: 4px; height: 3px; border-radius: 3px; width: calc(var(--w, 26px) - 2 * var(--nb-p)); translate: var(--x, 0px) 0; opacity: var(--o, 0);
   background: var(--boton); transition: translate .35s var(--curva), width .35s var(--curva), opacity .2s; pointer-events: none; }
 
-.nb-escritorio { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--mut); transition: color .25s, background .25s; }
-.nb-escritorio:hover, .nb-escritorio:focus-visible { color: var(--txt); background: var(--linea); }
-/* Desde 1100 px hay espacio para el ícono sin empujar «Hablemos» fuera de la barra; más angosto, el enlace queda en el pie. */
-@media (max-width: 1099px), (pointer: coarse) { .nb-escritorio { display: none; } }
-.nb-tema { position: relative; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: var(--mut); transition: color .25s, background .25s; }
-.nb-tema:hover { color: var(--txt); background: var(--linea); }
+.nb-tema, .nb-buscar { position: relative; width: 42px; height: 42px; padding: 0; border: 0; background: none; border-radius: 12px; display: grid; place-items: center; color: var(--txt); cursor: pointer; transition: color .25s, background .25s; }
+.nb-tema:hover, .nb-buscar:hover { background: var(--linea); }
+.nb-hablar { margin-left: 8px; }
 .nb-tema svg { position: absolute; transition: rotate .7s var(--curva), scale .5s var(--curva), opacity .4s; }
 .nb-sol { rotate: -90deg; scale: .3; opacity: 0; }
 :root[data-tema="claro"] .nb-luna { rotate: 90deg; scale: .3; opacity: 0; }
 :root[data-tema="claro"] .nb-sol { rotate: 0deg; scale: 1; opacity: 1; }
 .nb a:focus-visible, .nb button:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
 
-/* El botón «Menú» y lo que solo va en el menú del celular no existen en ancho; la lista es parte de la fila. */
-/* (.viva .nb … para ganarle a «.viva .boton», que también da display a la llamada del menú) */
-.nb-menu, .viva .nb .nb-solo-menu { display: none; }
-.nb-lista { display: contents; }
+/* El botón «Menú» y su hoja no existen en ancho. */
+.nb-menu, .nb-hoja { display: none; }
+/* Las láminas de los menús: la de día o la de noche. Van diferidas y ocultas: la que no toca no se descarga. */
+.nb .nb-lamina { width: 100%; height: auto; }
+.nb .de-dia, :root[data-tema="claro"] .nb .de-noche { display: none; }
+:root[data-tema="claro"] .nb .de-dia { display: block; }
+
+/* ---- Los paneles (ancho): Herramientas, Juegos y Explorar ---- */
+/* Fijos, del mismo ancho y en el mismo lugar bajo la barra: al pasar de uno a otro solo cambia lo de adentro. */
+.nb-sub { position: fixed; inset: calc(var(--nb-alto) + 6px) max(24px, (100% - 1280px) / 2) auto auto; width: min(920px, 100% - 48px); height: auto; max-height: calc(100dvh / var(--z, 1) - var(--nb-alto) - 24px); margin: 0; padding: 0; overflow: visible;
+  border: 1.5px solid var(--linea-2); border-radius: 18px; color: var(--txt); background: var(--sup); box-shadow: 0 34px 80px -34px #000a; }
+.nb-sub:not(:popover-open) { display: none; }
+/* Puente sobre el hueco: pasar del botón al panel no cuenta como salir. */
+.nb-sub::before { content: ""; position: absolute; inset: -22px 0 100%; height: 22px; }
+.nb-panel { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 8px 18px; padding: 14px; }
+.nb-panel a { display: grid; gap: 2px; padding: 11px 12px; border-radius: 12px; color: var(--txt); text-decoration: none; transition: background-color .2s; }
+.nb-panel a:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--txt) 7%, transparent); }
+.nb-panel a:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.nb-panel b { font-size: 16px; font-weight: 600; line-height: 1.25; }
+.nb-panel span { font-size: 14px; color: var(--mut); line-height: 1.35; }
+.nb-panel .nb-portada { align-content: end; padding: 10px 14px 14px; background: color-mix(in srgb, var(--txt) 5%, transparent); }
+.nb-portada b { font-size: 18px; font-weight: 750; letter-spacing: -.015em; }
+.nb-portada .nb-lamina { margin: -6px 0 8px; transition: scale .5s var(--curva); }
+.nb-portada:hover .nb-lamina { scale: 1.045; }
+.nb-panel-lista, .nb-panel-juegos, .nb-lugares, .nb-resto { list-style: none; margin: 0; padding: 0; }
+.nb-panel-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; align-content: space-between; }
+.nb-panel-juegos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-content: center; }
+.nb-panel .nb-panel-juegos a { gap: 7px; padding: 6px 6px 9px; }
+.nb-panel-juegos img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.nb-panel-juegos b { padding-inline: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .nb-sub { transition: opacity .18s var(--curva), translate .24s var(--curva), overlay .24s allow-discrete, display .24s allow-discrete; opacity: 0; translate: 0 -8px; }
+  .nb-sub:popover-open { opacity: 1; translate: 0 0; }
+  @starting-style { .nb-sub:popover-open { opacity: 0; translate: 0 -8px; } }
+  /* Si reemplaza a otro abierto, aparece ya en su lugar. */
+  .nb-sub[data-relevo], .nb-sub:has(~ .nb-sub:popover-open) { transition: none; }
+  @starting-style { .nb-sub[data-relevo]:popover-open { opacity: 1; translate: 0 0; } }
+}
 
 @media (max-width: 860px) {
-  /* Celular y tablet vertical: una barra completa y sobria arriba (marca, tema, «Menú»). Se esconde al bajar y vuelve al subir.
-     Sin cápsula flotante abajo: tapaba contenido. Los enlaces van en un popover nativo bajo la barra. */
-  .nb, .nb.nb-baja { padding: calc(10px + env(safe-area-inset-top)) 12px 10px 18px; gap: 4px; }
+  /* Celular y tablet vertical: marca, buscar, tema y «Menú». Se esconde al bajar y vuelve al subir. */
+  .nb, .nb.nb-baja { --nb-alto: calc(64px + env(safe-area-inset-top)); padding: calc(10px + env(safe-area-inset-top)) 12px 10px 18px; gap: 2px; }
   .nb-marca { font-size: 19px; }
-  .viva .nb .nb-hablar, .nb-luz { display: none; }
-  .nb-ir { order: 3; margin: 0; }
+  .viva .nb .nb-hablar, .nb-luz, .nb-ir .nb-item { display: none; }
+  .nb-ir { order: 3; margin: 0 0 0 6px; }
   .nb-tema { order: 2; }
-  .nb-menu { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 12px; border-radius: 10px; border: 1.5px solid var(--linea-2);
+  .nb-menu { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 12px; border-radius: 12px; border: 1.5px solid var(--linea-2);
     color: var(--txt); font: 600 15px var(--letra), sans-serif; background: none; cursor: pointer; }
   .nb-menu svg path { transition: translate .3s var(--curva), rotate .3s var(--curva); transform-origin: 12px 12px; }
-  @media (max-width: 339px) { .nb .nb-marca :is(i, span) { display: none; } }
-  @media (max-width: 299px) { .nb-menu { padding: 0 11px; } .nb-menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+  @media (max-width: 379px) { .nb .nb-marca :is(i, span) { display: none; } }
+  @media (max-width: 339px) { .nb-menu { padding: 0 11px; } .nb-menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+  @media (max-width: 279px) { .nb-buscar { display: none; } }
   .nb-menu[aria-expanded="true"] .nb-menu-a { translate: 0 4px; rotate: 45deg; }
   .nb-menu[aria-expanded="true"] .nb-menu-b { translate: 0 -4px; rotate: -45deg; }
-  /* Antes de hidratar (sin el atributo popover todavía) la lista no se ve; sin JavaScript va en fila bajo la barra (abajo). */
-  .nb-lista { display: none; }
-  .nb-lista[popover], .nb-lista[data-abierta] { position: fixed; inset: auto; top: calc(70px + env(safe-area-inset-top)); left: 10px; right: 10px; width: auto; margin: 0;
-    max-height: calc(calc(100dvh / var(--z, 1)) - 90px); overflow: auto; overscroll-behavior: contain; padding: 8px 8px 12px; border-radius: 16px; border: 1.5px solid var(--linea-2); color: var(--txt); background: var(--sup); }
-  .nb-lista:is(:popover-open, [data-abierta]) { display: grid; }
-  .nb-lista[popover]::backdrop { background: rgb(4 6 10 / .45); }
-  :root[data-tema="claro"] .nb-lista[popover]::backdrop { background: rgb(13 30 44 / .25); }
-  /* Con .nb-ir delante: le gana a la regla de escritorio (.nb-ir .nb-item), que achicaba y apagaba los enlaces. */
-  .nb-ir .nb-lista > a, .nb-ir .nb-grupo > .nb-abre { display: flex; align-items: center; justify-content: space-between; padding: 15px 14px; border-radius: 14px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; color: var(--txt); }
-  .nb-lista > a:not(.boton)::after { content: "→"; color: var(--mut); font-weight: 400; }
-  .nb-lista > :is(a, .nb-grupo) + :is(a:not(.boton), .nb-grupo) { border-top: 1px solid var(--linea); border-radius: 0; }
-  .nb-lista > a[aria-current]:not(.boton), .nb-grupo > .nb-abre[aria-current] { color: var(--acento); }
-  .nb-grupo { display: block; }
-  .nb-grupo > .nb-abre { width: 100%; text-align: left; color: var(--txt); }
-  .nb-sub[hidden] { display: none; }
-  .viva .nb .nb-lista .nb-solo-menu { display: flex; }
-  .nb-lista .nb-instalar { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 15px 14px; border: 0; border-top: 1px solid var(--linea);
-    background: none; color: var(--acento); font: 600 18px var(--letra), sans-serif; text-align: left; cursor: pointer; }
-  .nb-lista .nb-instalar::after { content: "↓"; color: var(--mut); font-weight: 400; }
-  .nb-lista .ayuda-instalar { margin: 0; padding: 0 14px 12px; font-size: 14.5px; color: var(--mut); }
-  .nb-ir .nb-lista .nb-menu-hablar { justify-content: center; margin-top: 10px; padding: 16px 20px; font-size: 16.5px; border-radius: 16px; }
+  /* La hoja ocupa la pantalla bajo la barra y se desplaza sola si no cabe. */
+  .nb-hoja { position: fixed; inset: var(--nb-alto) 0 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 14px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    border: 0; border-top: 1px solid var(--linea-2); color: var(--txt); background: var(--fondo); overflow: auto; overscroll-behavior: contain; }
+  .nb-hoja:is(:popover-open, [data-abierta]) { display: flex; flex-direction: column; gap: 14px; }
+  .nb-lugares { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .nb-lugares a { position: relative; display: block; height: 132px; border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--txt) 7%, transparent); color: var(--txt); }
+  .nb-lugares b { position: absolute; left: 14px; bottom: 11px; font-size: 18px; font-weight: 750; letter-spacing: -.015em; text-shadow: 0 0 10px var(--fondo), 0 0 4px var(--fondo); }
+  .nb-lugares .nb-lamina { position: absolute; right: -14px; top: -8px; width: min(148px, 88%); }
+  .nb-resto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .nb-resto a { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 16.5px; font-weight: 550; }
+  .nb-hoja a[aria-current] { color: var(--acento); }
+  .nb-hoja a:focus-visible { outline-offset: -2px; }
+  .nb-hoja-pie { display: grid; gap: 4px; margin-top: auto; }
+  .nb-instalar { min-height: 48px; border: 0; background: none; color: var(--acento); font: 600 16.5px var(--letra), sans-serif; cursor: pointer; }
+  .nb-hoja .ayuda-instalar { margin: 0 0 8px; text-align: center; font-size: 15px; color: var(--mut); }
+  .nb-hoja .nb-menu-hablar { justify-content: center; padding: 16px 20px; font-size: 17px; border-radius: 14px; }
+  @media (min-width: 600px) and (min-height: 700px) { .nb-hoja { padding: 22px 24px 28px; } .nb-hoja:is(:popover-open, [data-abierta]) { gap: 24px; } .nb-lugares a { height: 208px; } .nb-lugares .nb-lamina { right: -6px; width: 200px; } .nb-resto a { min-height: 60px; font-size: 18px; } .nb-hoja .nb-menu-hablar { justify-self: center; width: min(100%, 420px); } }
+  @media (max-height: 460px) { .nb-lugares a { height: 92px; } .nb-lugares .nb-lamina { width: 104px; } .nb-resto { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 299px) { .nb-resto { grid-template-columns: 1fr; } .nb-lugares a { height: 56px; } .nb-lugares .nb-lamina { width: 72px; } }
   @media (prefers-reduced-motion: no-preference) {
-    .nb-lista[popover] { transition: opacity .22s var(--curva), translate .28s var(--curva), overlay .28s allow-discrete, display .28s allow-discrete; opacity: 0; translate: 0 -10px; }
-    .nb-lista[popover]:popover-open { opacity: 1; translate: 0 0; }
-    @starting-style { .nb-lista[popover]:popover-open { opacity: 0; translate: 0 -10px; } }
+    .nb-hoja { transition: opacity .2s var(--curva), translate .28s var(--curva), overlay .28s allow-discrete, display .28s allow-discrete; opacity: 0; translate: 0 -12px; }
+    .nb-hoja:is(:popover-open, [data-abierta]) { opacity: 1; translate: 0 0; }
+    @starting-style { .nb-hoja:is(:popover-open, [data-abierta]) { opacity: 0; translate: 0 -12px; } }
   }
-}
-@media (max-width: 860px) and (scripting: none) {
-  .nb { flex-wrap: wrap; }
-  .nb-menu { display: none; }
-  .nb-lista { display: flex; flex-wrap: wrap; gap: 4px 6px; width: 100%; }
-  .nb-ir .nb-lista a { padding: 8px 10px; font-size: 15px; }
-}
-
-/* ---- Paneles de Herramientas e Índice (patrón navbar anidado) ---- */
-/* Ancla explícita: cada botón nombra la suya y su panel la usa. Firefox 160 tiene anclaje CSS pero no el ancla implícita
-   de popovertarget ni la de showPopover({ source }): sin nombre, el panel quedaba sobre la barra y fuera de la pantalla. */
-[popovertarget="nb-sub-herramientas"] { anchor-name: --nb-herramientas; }
-#nb-sub-herramientas { position-anchor: --nb-herramientas; }
-[popovertarget="nb-sub-indice"] { anchor-name: --nb-indice; }
-#nb-sub-indice { position-anchor: --nb-indice; }
-/* Último recurso del panel en pantallas medianas: centrado bajo la barra. */
-@position-try --nb-centro { position-area: block-end span-all; justify-self: center; }
-/* Ancho: popover anclado bajo su botón (anchor positioning; sin él, el script lo ubica). */
-@media (min-width: 861px) {
-  /* Alineado al borde derecho de su botón (la barra está a la derecha); si se sale, al izquierdo; si tampoco cabe, centrado. */
-  /* Fijo, como la barra: con «absolute», Firefox 160 lo dejaba ~200 px más arriba (sobre la barra y fuera de la
-     pantalla) aunque el ancla estuviera bien; y un panel abierto no tiene por qué moverse si la página se desplaza. */
-  .nb-sub[popover] { position: fixed; position-area: block-end span-inline-start; position-try-fallbacks: flip-inline, --nb-centro;
-    inset: auto; height: auto; margin: 12px 0 0; overflow: visible;
-    width: min(640px, calc(calc(100dvw / var(--z, 1)) - 32px)); padding: 0; border: 1.5px solid var(--linea-2); border-radius: 14px; color: var(--txt); background: var(--sup); }
-  @supports not (position-area: block-end) { .nb-sub[popover] { position: fixed; margin: 0; } }
-  /* Puente sobre el hueco: pasar del botón al panel no cuenta como salir. */
-  .nb-sub[popover]::before { content: ""; position: absolute; inset-inline: 0; inset-block-end: 100%; block-size: 14px; }
-  .nb-sub:not(:popover-open) { display: none; }
-  .nb-sub:popover-open { display: block; }
-  @media (prefers-reduced-motion: no-preference) {
-    .nb-sub[popover] { transition: opacity .2s var(--curva), translate .25s var(--curva), overlay .25s, display .25s; transition-behavior: allow-discrete; }
-    @starting-style { .nb-sub[popover]:popover-open { opacity: 0; translate: 0 -6px; } }
-  }
-}
-.nb-panel { padding: 18px; display: grid; gap: 14px; }
-.nb-panel a { display: grid; gap: 2px; padding: 10px 12px; border-radius: 14px; color: var(--txt); text-decoration: none; transition: background .2s; }
-.nb-panel a:hover, .nb-panel a:focus-visible { background: color-mix(in srgb, var(--txt) 7%, transparent); }
-.nb-panel a:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
-.nb-panel b { font-size: 15.5px; font-weight: 600; }
-.nb-panel span { font-size: 13.5px; color: var(--mut); line-height: 1.35; }
-.nb-panel-lista, .nb-panel-grupos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; }
-.nb-panel-todas { border-top: 1px solid var(--linea); border-radius: 0 0 14px 14px !important; font-weight: 600; color: var(--acento) !important; }
-.nb-panel-indice { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); align-items: start; }
-.nb-panel-grupos { grid-template-columns: 1fr; }
-.nb-panel-grupos a { padding: 7px 12px; font-size: 14.5px; color: var(--mut); }
-.nb-panel-grupos a:hover { color: var(--txt); }
-/* En el menú del celular: el panel va dentro, en una columna. */
-@media (max-width: 860px) {
-  .nb-panel { padding: 0 4px 10px; }
-  .nb-panel-lista, .nb-panel-indice { grid-template-columns: 1fr; }
-  .nb-panel a { padding: 9px 12px; }
 }

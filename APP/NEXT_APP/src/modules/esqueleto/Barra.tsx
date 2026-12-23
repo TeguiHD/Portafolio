@@ -1,37 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useSeccion } from "./Secciones";
 import { cambiarTema } from "./tema";
 import { BotonInstalar } from "@/components/pwa/BotonInstalar";
-import { PanelHerramientas, PanelIndice } from "./MenusBarra";
+import { useAtajo } from "@/hooks/useAtajo";
+import { cuidarEnlaces } from "@/lib/documento-propio";
+import { ENLACES, type EnlaceBarra } from "./enlaces";
+import { Hoja, PanelExplorar, PanelHerramientas, PanelJuegos } from "./MenusBarra";
 import "./barra.css";
 
-/** Un destino de la barra. Con `menu`, es un botón que abre un panel (popover en ancho, lista desplegable en el menú del celular). */
-export interface EnlaceBarra { href: string; texto: string; menu?: "herramientas" | "indice" }
-
-const ENLACES: EnlaceBarra[] = [
-    { href: "/servicios", texto: "Servicios" },
-    { href: "/#proyectos", texto: "Proyectos" },
-    { href: "/herramientas", texto: "Herramientas", menu: "herramientas" },
-    { href: "/indice-web-chilena", texto: "Índice", menu: "indice" },
-    { href: "/blog", texto: "Blog" },
-];
+/** El buscador y su índice se descargan recién al abrirlo. */
+const Buscador = dynamic(() => import("./Buscador"), { ssr: false });
+const PANELES = { herramientas: PanelHerramientas, juegos: PanelJuegos, explorar: PanelExplorar };
 
 /** El id de sección al que apunta un enlace («/#proyectos» → «proyectos»), o null si va a otra página. */
 const ancla = (href: string) => (href.includes("#") ? href.slice(href.indexOf("#") + 1) : null);
+const estaEn = (ruta: string, href: string) => !href.includes("#") && (ruta === href || ruta.startsWith(`${href}/`));
 
 /**
- * La barra del sitio: marca, destinos, tema y «Hablemos».
+ * La barra del sitio: marca, destinos, buscador, tema y «Hablemos».
  * Arriba va transparente; al bajar toma fondo; si sigues bajando se esconde y vuelve al subir.
  */
 export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto", conTema = true }: { enlaces?: EnlaceBarra[]; inicio?: string; contacto?: string; conTema?: boolean }) {
-    const barra = useRef<HTMLElement>(null), ir = useRef<HTMLElement>(null), lista = useRef<HTMLDivElement>(null), menu = useRef<HTMLButtonElement>(null);
+    const barra = useRef<HTMLElement>(null), ir = useRef<HTMLElement>(null), hoja = useRef<HTMLDivElement>(null), menu = useRef<HTMLButtonElement>(null);
+    const [buscando, setBuscando] = useState(false), atajo = useAtajo("K");
     const ruta = usePathname();
     const seccion = useSeccion();
-    const actual = seccion ? enlaces.findIndex((e) => ancla(e.href) === seccion.id) : -1;
+    const enSeccion = seccion ? enlaces.findIndex((e) => ancla(e.href) === seccion.id || e.secciones?.includes(seccion.id)) : -1;
+    const enPagina = enlaces.findIndex((e) => estaEn(ruta, e.href) || e.ademas?.some((x) => estaEn(ruta, x))), actual = enSeccion >= 0 ? enSeccion : enPagina;
 
     // La raya descansa en la sección actual y sigue al cursor. Se mide solo al cambiar, nunca por cuadro.
     const encima = useRef(-1);
@@ -52,6 +52,8 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
         return () => removeEventListener("resize", reposar);
     }, []);
 
+    useEffect(cuidarEnlaces, []);
+
     // Recogerse, esconderse y volver.
     useEffect(() => {
         const b = barra.current; if (!b) return;
@@ -71,95 +73,80 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
         return () => { removeEventListener("scroll", pedir); b.removeEventListener("focusin", alFoco); };
     }, []);
 
-    // En celular la misma lista de enlaces es un popover nativo que abre «Menú» (un solo <nav> en todos los tamaños).
-    // El atributo popover solo existe en angosto; en ancho la lista vuelve a la fila. Donde no hay Popover API, el botón
-    // muestra la lista con un atributo propio.
+    // Ctrl/⌘ K en todo el sitio. Dentro de una herramienta ya abre su propio buscador (CarcasaHerramientas).
     useEffect(() => {
-        const l = lista.current, b = menu.current; if (!l || !b) return;
-        const conPopover = Object.hasOwn(HTMLElement.prototype, "popover");
-        const angosto = matchMedia("(max-width: 860px)"); // mismo corte que barra.css
-        const aplicar = () => {
-            if (angosto.matches && conPopover) l.setAttribute("popover", "auto");
-            else { if (l.matches?.(":popover-open")) l.hidePopover(); l.removeAttribute("popover"); }
-            l.removeAttribute("data-abierta"); b.setAttribute("aria-expanded", "false");
+        const tecla = (e: KeyboardEvent) => {
+            if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "k" || e.defaultPrevented || document.querySelector(".hc-dialogo, dialog:modal, [data-llena]")) return;
+            e.preventDefault(); setBuscando(true);
         };
-        const alCambiar = (e: Event) => b.setAttribute("aria-expanded", String((e as ToggleEvent).newState === "open"));
-        const sinApi = () => { if (conPopover) return; const abierta = !l.hasAttribute("data-abierta"); l.toggleAttribute("data-abierta", abierta); b.setAttribute("aria-expanded", String(abierta)); };
-        aplicar(); angosto.addEventListener("change", aplicar); l.addEventListener("toggle", alCambiar); b.addEventListener("click", sinApi);
-        return () => { angosto.removeEventListener("change", aplicar); l.removeEventListener("toggle", alCambiar); b.removeEventListener("click", sinApi); };
+        addEventListener("keydown", tecla);
+        return () => removeEventListener("keydown", tecla);
     }, []);
-    // Al elegir un destino, el menú se cierra (también si es una sección de esta misma página), y los paneles también.
-    const cerrarMenu = () => {
-        const l = lista.current; if (!l) return;
-        if (l.matches?.(":popover-open")) l.hidePopover();
-        l.removeAttribute("data-abierta");
-        for (const p of l.querySelectorAll<HTMLElement>(".nb-sub")) { if (p.matches?.(":popover-open")) p.hidePopover(); }
-    };
-    useEffect(cerrarMenu, [ruta]);
 
-    // Los paneles (patrón navbar anidado): en ancho son popovers que abre el botón (popovertarget) o el cursor al pasar;
-    // en el menú del celular son listas desplegables con hidden. Se sincronizan con el mismo corte que la lista.
+    // El menú del celular es un popover que abre su botón sin JavaScript. Aquí solo se avisa a los lectores de pantalla si
+    // está abierto, y se muestra con un atributo donde no hay Popover API.
     useEffect(() => {
-        const l = lista.current; if (!l) return;
-        const angosto = matchMedia("(max-width: 860px)"), conHover = matchMedia("(hover: hover)");
-        const grupos = [...l.querySelectorAll<HTMLElement>(".nb-grupo")];
-        const limpiezas: (() => void)[] = [];
-        const anclaje = CSS.supports("position-area", "block-end");
-        const aplicar = () => {
-            for (const g of grupos) {
-                const b = g.querySelector<HTMLButtonElement>(".nb-abre")!, p = g.querySelector<HTMLElement>(".nb-sub")!;
-                if (p.matches?.(":popover-open")) p.hidePopover();
-                if (angosto.matches) { p.removeAttribute("popover"); p.hidden = true; } else { p.setAttribute("popover", "auto"); p.hidden = false; }
-                b.setAttribute("aria-expanded", "false");
-            }
-        };
-        for (const g of grupos) {
+        const l = hoja.current, b = menu.current; if (!l || !b) return;
+        if (Object.hasOwn(HTMLElement.prototype, "popover")) b.setAttribute("aria-expanded", String(l.matches(":popover-open")));
+        const alCambiar = (e: Event) => b.setAttribute("aria-expanded", String((e as ToggleEvent).newState === "open"));
+        const sinApi = () => { if (Object.hasOwn(HTMLElement.prototype, "popover")) return; b.setAttribute("aria-expanded", String(l.toggleAttribute("data-abierta"))); };
+        // Al ensanchar la ventana el menú ya no corresponde: un popover abierto se quedaba tapando la página.
+        const ancho = matchMedia("(min-width: 861px)"), alEnsanchar = () => { if (ancho.matches && l.matches(":popover-open")) l.hidePopover(); };
+        l.addEventListener("toggle", alCambiar); b.addEventListener("click", sinApi); ancho.addEventListener("change", alEnsanchar);
+        return () => { l.removeEventListener("toggle", alCambiar); b.removeEventListener("click", sinApi); ancho.removeEventListener("change", alEnsanchar); };
+    }, []);
+    // Al elegir un destino, el menú y los paneles se cierran (también si es una sección de esta misma página).
+    const cerrarMenu = () => {
+        const n = ir.current; if (!n) return;
+        for (const p of n.querySelectorAll<HTMLElement>("[popover]")) if (p.matches(":popover-open")) p.hidePopover();
+        hoja.current?.removeAttribute("data-abierta");
+    };
+    // Solo al cambiar de página: al montar, cerraba el menú que alguien abrió antes de que la página terminara de cargar.
+    const rutaVista = useRef(ruta);
+    useEffect(() => { if (rutaVista.current !== ruta) { rutaVista.current = ruta; cerrarMenu(); } }, [ruta]);
+
+    // Las láminas de los paneles se piden recién cuando el cursor, el dedo o el foco llegan a la barra: al abrir ya están.
+    useEffect(() => {
+        const n = ir.current; if (!n) return;
+        const traer = () => { for (const i of n.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')) if (getComputedStyle(i).display !== "none") i.loading = "eager"; };
+        const gestos = ["pointerenter", "pointerdown", "focusin"] as const;
+        for (const g of gestos) n.addEventListener(g, traer, { passive: true });
+        return () => { for (const g of gestos) n.removeEventListener(g, traer); };
+    }, []);
+
+    // Los paneles los abre su botón (popovertarget) o el cursor al quedarse encima. Todos ocupan el mismo lugar: pasar de uno
+    // a otro cambia el contenido, no la caja.
+    useEffect(() => {
+        const n = ir.current; if (!n || !Object.hasOwn(HTMLElement.prototype, "popover")) return;
+        const conHover = matchMedia("(hover: hover)"), limpiezas: (() => void)[] = [];
+        for (const g of n.querySelectorAll<HTMLElement>(".nb-grupo")) {
             const b = g.querySelector<HTMLButtonElement>(".nb-abre")!, p = g.querySelector<HTMLElement>(".nb-sub")!;
-            // Intención: el cursor que cruza la barra no abre nada; quedarse un instante sí. Salir cierra con un respiro,
-            // y volver al grupo (al botón o al panel) antes de que venza lo deja abierto.
+            // Intención: el cursor que cruza la barra no abre nada; quedarse un instante sí. Salir cierra con un respiro, y
+            // volver al grupo (al botón o al panel) antes de que venza lo deja abierto.
             let vistaPrevia = false, abrir = 0, cerrar = 0;
+            const abierto = () => p.matches(":popover-open");
+            b.setAttribute("aria-expanded", String(abierto()));
+            // Antes de abrir: ¿ya había otro panel? Entonces este aparece en su lugar, sin volver a deslizarse.
+            const antes = (e: Event) => { if ((e as ToggleEvent).newState === "open") p.toggleAttribute("data-relevo", !!n.querySelector(".nb-sub:popover-open")); };
             const alCambiar = (e: Event) => {
                 // Abrir o cerrar (clic, Escape, otro panel) anula la espera del cursor: si no, al vencer lo volvía a abrir.
                 clearTimeout(abrir);
-                const abierto = (e as ToggleEvent).newState === "open";
-                b.setAttribute("aria-expanded", String(abierto));
-                if (!abierto) vistaPrevia = false;
-                // Sin anchor positioning: el panel se ubica bajo su botón con su caja, sin salirse de la pantalla.
-                if (abierto && !anclaje) {
-                    const r = b.getBoundingClientRect(), t = p.getBoundingClientRect();
-                    const arriba = r.bottom + 10 + t.height > innerHeight ? Math.max(0, r.top - 10 - t.height) : r.bottom + 10;
-                    p.style.top = `${arriba}px`; p.style.left = `${Math.min(Math.max(0, r.left + r.width / 2 - t.width / 2), innerWidth - t.width)}px`;
-                }
+                const si = (e as ToggleEvent).newState === "open"; b.setAttribute("aria-expanded", String(si)); if (!si) vistaPrevia = false;
             };
-            const clic = (e: MouseEvent) => {
-                clearTimeout(abrir);
-                if (angosto.matches) { p.hidden = !p.hidden; b.setAttribute("aria-expanded", String(!p.hidden)); return; }
-                // Si el cursor ya lo abrió, el clic lo deja fijo en vez de cerrarlo.
-                if (vistaPrevia) { vistaPrevia = false; e.preventDefault(); }
-            };
+            // Si el cursor ya lo abrió, el clic lo deja fijo en vez de cerrarlo.
+            const clic = (e: MouseEvent) => { clearTimeout(abrir); if (vistaPrevia) { vistaPrevia = false; e.preventDefault(); } };
             const entra = (e: PointerEvent) => {
-                if (angosto.matches || !conHover.matches || e.pointerType === "touch") return;
-                clearTimeout(cerrar);
-                if (p.matches(":popover-open")) return;
-                clearTimeout(abrir);
-                abrir = window.setTimeout(() => {
-                    if (p.matches(":popover-open")) return;
-                    // Con source, el botón queda como ancla implícita del panel (los tipos de TypeScript aún no lo traen).
-                    try { (p.showPopover as (o?: { source?: HTMLElement }) => void)({ source: b }); } catch { try { p.showPopover(); } catch { return; } }
-                    vistaPrevia = true;
-                }, 150);
+                if (!conHover.matches || e.pointerType === "touch") return;
+                clearTimeout(cerrar); if (abierto()) return; clearTimeout(abrir);
+                abrir = window.setTimeout(() => { if (abierto()) return; p.showPopover(); vistaPrevia = true; }, n.querySelector(".nb-sub:popover-open") ? 70 : 150);
             };
-            const sale = () => {
-                clearTimeout(abrir);
-                // Con el foco del teclado adentro no se cierra: el foco quedaría en algo que ya no se ve.
-                if (vistaPrevia && p.matches(":popover-open")) cerrar = window.setTimeout(() => { if (vistaPrevia && p.matches(":popover-open") && !g.matches(":focus-within")) p.hidePopover(); }, 200);
-            };
-            const foco = (e: FocusEvent) => { if (e.relatedTarget && !g.contains(e.relatedTarget as Node) && p.matches?.(":popover-open")) p.hidePopover(); };
-            p.addEventListener("toggle", alCambiar); b.addEventListener("click", clic); g.addEventListener("pointerenter", entra); g.addEventListener("pointerleave", sale); g.addEventListener("focusout", foco);
-            limpiezas.push(() => { clearTimeout(abrir); clearTimeout(cerrar); p.removeEventListener("toggle", alCambiar); b.removeEventListener("click", clic); g.removeEventListener("pointerenter", entra); g.removeEventListener("pointerleave", sale); g.removeEventListener("focusout", foco); });
+            // Con el foco del teclado adentro no se cierra: el foco quedaría en algo que ya no se ve.
+            const sale = () => { clearTimeout(abrir); if (vistaPrevia && abierto()) cerrar = window.setTimeout(() => { if (vistaPrevia && abierto() && !g.matches(":focus-within")) p.hidePopover(); }, 220); };
+            const foco = (e: FocusEvent) => { if (e.relatedTarget && !g.contains(e.relatedTarget as Node) && abierto()) p.hidePopover(); };
+            p.addEventListener("beforetoggle", antes); p.addEventListener("toggle", alCambiar); b.addEventListener("click", clic); g.addEventListener("pointerenter", entra); g.addEventListener("pointerleave", sale); g.addEventListener("focusout", foco);
+            limpiezas.push(() => { clearTimeout(abrir); clearTimeout(cerrar); p.removeEventListener("beforetoggle", antes); p.removeEventListener("toggle", alCambiar); b.removeEventListener("click", clic); g.removeEventListener("pointerenter", entra); g.removeEventListener("pointerleave", sale); g.removeEventListener("focusout", foco); });
         }
-        aplicar(); angosto.addEventListener("change", aplicar);
-        return () => { angosto.removeEventListener("change", aplicar); limpiezas.forEach((f) => f()); };
+        return () => limpiezas.forEach((f) => f());
     }, []);
 
     return (
@@ -168,39 +155,37 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
             <nav className="nb-ir" id="nb-ir" aria-label="Secciones" ref={ir}
                 onPointerLeave={() => { encima.current = -1; posar(); }}>
                 <i className="nb-luz" aria-hidden="true" />
+                {enlaces.map((e, k) => {
+                    const aqui = k === enPagina ? "page" : k === enSeccion ? "location" : undefined;
+                    const raya = { onPointerEnter: () => { encima.current = k; posar(); }, onFocus: () => { encima.current = k; posar(); }, onBlur: () => { encima.current = -1; posar(); } };
+                    if (!e.menu) return <Link key={e.href} className="nb-item" href={e.href} aria-current={aqui} {...raya}>{e.texto}</Link>;
+                    const id = `nb-sub-${e.menu}`, Cual = PANELES[e.menu];
+                    return (
+                        <div key={e.href} className="nb-grupo">
+                            <button type="button" className="nb-item nb-abre" aria-expanded="false" aria-controls={id} popoverTarget={id} aria-current={aqui} {...raya}>
+                                {e.texto}
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                            </button>
+                            <div className="nb-sub" id={id} popover="auto"><Cual alElegir={cerrarMenu} /></div>
+                        </div>
+                    );
+                })}
                 <button className="nb-menu" type="button" ref={menu} popoverTarget="nb-lista" aria-controls="nb-lista" aria-expanded="false">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path className="nb-menu-a" d="M4 8h16" /><path className="nb-menu-b" d="M4 16h16" /></svg>
                     <span>Menú</span>
                 </button>
-                <div className="nb-lista" id="nb-lista" ref={lista}>
-                    {enlaces.map((e, k) => {
-                        const aqui = k === actual ? "location" : !e.href.includes("#") && (ruta === e.href || ruta.startsWith(`${e.href}/`)) ? "page" : undefined;
-                        const pastilla = { onPointerEnter: () => { encima.current = k; posar(); }, onFocus: () => { encima.current = k; posar(); }, onBlur: () => { encima.current = -1; posar(); } };
-                        if (!e.menu) return <Link key={e.href} className="nb-item" href={e.href} aria-current={aqui} onClick={cerrarMenu} {...pastilla}>{e.texto}</Link>;
-                        const id = `nb-sub-${e.menu}`;
-                        return (
-                            <div key={e.href} className="nb-grupo">
-                                <button type="button" className="nb-item nb-abre" aria-expanded="false" aria-controls={id} popoverTarget={id} aria-current={aqui} {...pastilla}>
-                                    {e.texto}
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                                </button>
-                                <div className="nb-sub" id={id}>
-                                    {e.menu === "herramientas" ? <PanelHerramientas alElegir={cerrarMenu} /> : <PanelIndice alElegir={cerrarMenu} />}
-                                </div>
-                            </div>
-                        );
-                    })}
-                    {/* Solo en el menú del celular: lo que en ancho vive en el pie o en el botón de al lado. */}
-                    <Link className="nb-solo-menu" href="/sobre-mi" onClick={cerrarMenu} aria-current={ruta === "/sobre-mi" ? "page" : undefined}>Sobre mí</Link>
-                    <BotonInstalar className="nb-solo-menu nb-instalar" />
-                    <Link className="nb-solo-menu boton lleno nb-menu-hablar" href={contacto} onClick={cerrarMenu}>Hablemos de tu proyecto</Link>
+                {/* El menú del celular: todo el sitio en una hoja. En ancho no se muestra. */}
+                <div className="nb-hoja" id="nb-lista" popover="auto" ref={hoja}>
+                    <Hoja ruta={ruta} alElegir={cerrarMenu} />
+                    <div className="nb-hoja-pie">
+                        <BotonInstalar className="nb-instalar" />
+                        <Link className="boton lleno nb-menu-hablar" href={contacto} onClick={cerrarMenu}>Hablemos de tu proyecto</Link>
+                    </div>
                 </div>
             </nav>
-            {/* El modo escritorio (/escritorio): el sitio en ventanas. Con mouse y en pantallas anchas; en el celular está en el pie. */}
-            {/* <a> y no <Link>: el escritorio carga entero (su propia política de permisos e historial). */}
-            <a className="nb-escritorio" href="/escritorio" aria-label="Modo escritorio" title="Modo escritorio">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8 20h8M12 16v4" /></svg>
-            </a>
+            <button className="nb-buscar" type="button" aria-label="Buscar en el sitio" title={`Buscar en el sitio (${atajo})`} aria-haspopup="dialog" onClick={() => setBuscando(true)}>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m19.5 19.5-3.7-3.7" /></svg>
+            </button>
             {conTema && (
                 <button className="nb-tema" id="nb-tema" type="button" aria-label="Cambiar entre tema claro y oscuro" onClick={(e) => cambiarTema(e)}>
                     <svg className="nb-luna" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c0-.5 0-1-.1-1.5A7 7 0 0 1 12 3Z" /></svg>
@@ -208,6 +193,7 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
                 </button>
             )}
             <Link href={contacto} className="boton lleno chico nb-hablar" id="nb-hablar">Hablemos</Link>
+            {buscando && <Buscador alCerrar={() => setBuscando(false)} />}
         </header>
     );
 }

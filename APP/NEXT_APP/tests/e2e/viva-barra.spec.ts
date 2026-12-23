@@ -30,7 +30,8 @@ test.describe("Materia viva: barra", () => {
 
     test("marca la sección actual", async ({ page }) => {
         await page.goto(RUTA);
-        const enlace = page.locator('#nb-ir a[href="#blog"]');
+        // La parada del blog vive en el menú «Explorar».
+        const enlace = page.locator("#nb-ir").getByRole("button", { name: "Explorar" });
         await expect(enlace).not.toHaveAttribute("aria-current", /.+/);
         await page.locator("#blog").scrollIntoViewIfNeeded();
         await page.evaluate(() => document.getElementById("blog")!.scrollIntoView({ block: "center" }));
@@ -65,62 +66,64 @@ test.describe("Materia viva: barra", () => {
         });
     }
 
-    test("en celular, los destinos del menú tienen el mismo tamaño y color", async ({ page }) => {
-        // La regla de escritorio (.nb-ir .nb-item) achicaba y apagaba Servicios, Proyectos y Blog (24-11-2026).
-        await page.setViewportSize({ width: 390, height: 844 });
-        await page.goto("/sobre-mi");
-        await page.getByRole("button", { name: "Menú" }).click();
-        const estilos = await page.locator("#nb-lista > a:not(.boton), #nb-lista > .nb-grupo > .nb-abre").evaluateAll((els) =>
-            els.filter((e) => !e.hasAttribute("aria-current")).map((e) => `${e.textContent!.trim()}: ${getComputedStyle(e).fontSize} ${getComputedStyle(e).color}`));
-        expect(estilos.length).toBeGreaterThanOrEqual(5);
-        expect(new Set(estilos.map((s) => s.split(": ")[1])).size, estilos.join("\n")).toBe(1);
-        // «Hablemos de tu proyecto» sigue siendo el botón: centrado y con su tamaño, no un destino más.
-        const cta = page.locator("#nb-lista .nb-menu-hablar");
-        expect(await cta.evaluate((e) => [getComputedStyle(e).justifyContent, getComputedStyle(e).fontSize].join(" "))).toBe("center 16.5px");
-    });
-
-    test("en celular «Menú» abre los destinos y se cierra al elegir uno", async ({ page }) => {
+    test("en celular «Menú» abre el sitio entero, cabe en la pantalla y se cierra al elegir", async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.goto(RUTA);
-        const menu = page.getByRole("button", { name: "Menú" });
+        const menu = page.getByRole("button", { name: "Menú" }), hoja = page.locator("#nb-lista");
         await expect(menu).toHaveAttribute("aria-expanded", "false");
         await menu.click();
         await expect(menu).toHaveAttribute("aria-expanded", "true");
-        const lista = page.locator("#nb-lista");
-        for (const n of ["Servicios", "Proyectos", "Blog", "Sobre mí", "Hablemos de tu proyecto"]) await expect(lista.getByRole("link", { name: n })).toBeVisible();
-        for (const n of ["Herramientas", "Índice"]) await expect(lista.getByRole("button", { name: n })).toBeVisible();
-        // Desde la portada también se llega a los servicios (es una página aparte, no una sección).
-        await expect(lista.getByRole("link", { name: "Servicios" })).toHaveAttribute("href", "/servicios");
-        // Herramientas e Índice despliegan su lista dentro del menú.
-        const herr = lista.getByRole("button", { name: "Herramientas" });
-        await herr.click();
-        await expect(herr).toHaveAttribute("aria-expanded", "true");
-        await expect(lista.getByRole("link", { name: "Ver todas las herramientas" })).toBeVisible();
+        for (const n of ["Servicios", "Herramientas", "Juegos", "Blog", "Proyectos", "Índice web chilena", "IA en tu navegador", "Investigación", "Taller 3D", "Cómo se hizo", "Sobre mí", "Modo escritorio", "Hablemos de tu proyecto"]) await expect(hoja.getByRole("link", { name: n, exact: true })).toBeVisible();
+        expect(await hoja.evaluate((h) => [h.scrollWidth - h.clientWidth, h.scrollHeight - h.clientHeight].map((x) => x <= 1)), "sin desplazar a lo ancho ni a lo alto").toEqual([true, true]);
         await page.keyboard.press("Escape");
-        await expect(lista.getByRole("link", { name: "Blog" })).toBeHidden();
-        // En la portada los destinos son secciones de la misma página: elegir una cierra el menú y baja hasta ella.
+        await expect(hoja).toBeHidden();
+        // Elegir una sección de la misma página cierra el menú y baja hasta ella.
         await menu.click();
-        await lista.getByRole("link", { name: "Proyectos" }).click();
+        await hoja.getByRole("link", { name: "Proyectos" }).click();
         await expect(page).toHaveURL(/#proyectos$/);
-        await expect(lista.getByRole("link", { name: "Proyectos" })).toBeHidden();
+        await expect(hoja).toBeHidden();
         // En otra página, el destino actual queda marcado.
         await page.goto("/herramientas");
         await page.getByRole("button", { name: "Menú" }).click();
-        await expect(page.locator("#nb-lista").getByRole("button", { name: "Herramientas" })).toHaveAttribute("aria-current", "page");
+        await expect(page.locator("#nb-lista").getByRole("link", { name: "Herramientas" })).toHaveAttribute("aria-current", "page");
     });
 
-    test("en ancho, «Índice» abre su panel con los rankings, el revisor y el método, y Escape lo cierra", async ({ page }) => {
+    test("el menú del celular abre sin JavaScript", async ({ browser }) => {
+        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }), page = await ctx.newPage();
+        await page.goto("/sobre-mi");
+        await page.getByRole("button", { name: "Menú" }).click();
+        await expect(page.locator("#nb-lista").getByRole("link", { name: "Juegos" })).toBeVisible();
+        await ctx.close();
+    });
+
+    test("en ancho, cada menú lleva a su sección y a sus destinos, y Escape lo cierra", async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(RUTA);
-        const boton = page.locator("#nb-ir").getByRole("button", { name: "Índice" });
-        await boton.click();
-        await expect(boton).toHaveAttribute("aria-expanded", "true");
-        const panel = page.locator("#nb-sub-indice");
-        await expect(panel.getByRole("link", { name: /Revisa tu sitio/ })).toBeVisible();
-        await expect(panel.getByRole("link", { name: "Servicios locales de educación" })).toHaveAttribute("href", "/indice-web-chilena/servicios-locales-de-educacion");
-        await page.keyboard.press("Escape");
-        await expect(panel).toBeHidden();
-        await expect(boton).toHaveAttribute("aria-expanded", "false");
+        for (const [nombre, todo, ...otros] of [["Herramientas", "/herramientas", "/herramientas/qr"], ["Juegos", "/juegos", "/juegos/pool", "/juegos/pichanga"], ["Explorar", "/indice-web-chilena", "/blog", "/ia", "/investigacion", "/3d", "/como-se-hizo", "/sobre-mi", "/escritorio", "/indice-web-chilena/revisa-tu-sitio"]]) {
+            const boton = page.locator("#nb-ir").getByRole("button", { name: nombre });
+            await boton.click();
+            await expect(boton).toHaveAttribute("aria-expanded", "true");
+            const panel = page.locator(`#${await boton.getAttribute("aria-controls")}`);
+            await expect(panel.locator(`.nb-portada[href="${todo}"]`)).toBeVisible();
+            for (const o of otros) await expect(panel.locator(`a[href="${o}"]`)).toBeVisible();
+            // La lámina del tema se ve; la del otro ni se pide.
+            await expect.poll(() => panel.locator(".nb-lamina").evaluateAll((l) => l.map((e) => (e as HTMLImageElement).naturalWidth > 0).filter(Boolean).length)).toBe(1);
+            await page.keyboard.press("Escape");
+            await expect(panel).toBeHidden();
+            await expect(boton).toHaveAttribute("aria-expanded", "false");
+        }
+    });
+
+    test("los tres paneles ocupan el mismo lugar: al pasar de uno a otro la caja no salta", async ({ page }) => {
+        await page.setViewportSize({ width: 1440, height: 900 });
+        await page.goto("/herramientas");
+        const cajas: number[][] = [];
+        for (const nombre of ["Herramientas", "Juegos", "Explorar"]) {
+            const boton = page.locator("#nb-ir").getByRole("button", { name: nombre }); await boton.click();
+            const panel = page.locator(`#${await boton.getAttribute("aria-controls")}`); await expect(panel).toBeVisible(); await expect(panel).toHaveCSS("opacity", "1");
+            const c = (await panel.boundingBox())!; cajas.push([c.x, c.y, c.width].map(Math.round)); expect(c.y + c.height).toBeLessThan(900);
+        }
+        expect(cajas[1]).toEqual(cajas[0]); expect(cajas[2]).toEqual(cajas[0]);
     });
 
     // Con la barra centrada por translate, el anclaje CSS dejaba el panel 340 px a la derecha y cortado (24-11-2026).
@@ -128,7 +131,7 @@ test.describe("Materia viva: barra", () => {
         test(`en ${ancho} px, cada panel cabe en la pantalla y queda bajo su botón`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.goto("/herramientas");
-            for (const nombre of ["Herramientas", "Índice"]) {
+            for (const nombre of ["Herramientas", "Juegos", "Explorar"]) {
                 const boton = page.locator("#nb-ir").getByRole("button", { name: nombre });
                 await boton.click();
                 const panel = page.locator(`#${await boton.getAttribute("aria-controls")}`);
@@ -170,17 +173,17 @@ test.describe("Materia viva: barra", () => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto("/herramientas");
         const panel = page.locator("#nb-sub-herramientas");
-        await expect(panel).toHaveAttribute("popover", "auto"); // ya hidrató: el atributo lo pone el script
+        await expect(panel).toHaveAttribute("popover", "auto");
         // La barra entra bajando: se mide cuando ya llegó (si no, el botón está más arriba que al volver con el cursor).
         // Las animaciones infinitas (los adornos de temporada que cuelgan de la barra) no se esperan.
         await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.timeline !== document.timeline || a.effect?.getTiming().iterations === Infinity));
         const b = (await page.locator("#nb-ir").getByRole("button", { name: "Herramientas" }).boundingBox())!;
-        const blog = (await page.locator("#nb-ir").getByRole("link", { name: "Blog" }).boundingBox())!;
+        const otro = (await page.locator("#nb-ir").getByRole("link", { name: "Servicios" }).boundingBox())!;
         // Cruzar la barra pasando por «Herramientas»: el panel no se abre en el camino.
         await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
         await page.waitForTimeout(60);
         expect(await panel.isVisible(), "abierto al rozar").toBe(false);
-        await page.mouse.move(blog.x + blog.width / 2, blog.y + blog.height / 2, { steps: 4 });
+        await page.mouse.move(otro.x + otro.width / 2, otro.y + otro.height / 2, { steps: 4 });
         await page.waitForTimeout(400);
         expect(await panel.isVisible(), "abierto después de pasar").toBe(false);
         // Quedarse encima sí lo abre.
@@ -190,14 +193,16 @@ test.describe("Materia viva: barra", () => {
     });
 
     for (const ancho of [1440, 1100]) {
-        test(`en ${ancho} px, cada herramienta del panel se describe en una línea`, async ({ page }) => {
+        test(`en ${ancho} px, cada destino de los paneles se describe en una línea`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.goto("/herramientas");
-            await page.locator("#nb-ir").getByRole("button", { name: "Herramientas" }).click();
-            await expect(page.locator("#nb-sub-herramientas")).toBeVisible();
-            const altos = await page.locator(".nb-panel-lista span").evaluateAll((s) => s.map((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
-            expect(altos.length).toBe(8);
-            for (const a of altos) expect(a).toBeLessThanOrEqual(1.4);
+            for (const [nombre, id] of [["Herramientas", "herramientas"], ["Explorar", "explorar"]]) {
+                await page.locator("#nb-ir").getByRole("button", { name: nombre }).click();
+                await expect(page.locator(`#nb-sub-${id}`)).toBeVisible();
+                const altos = await page.locator(`#nb-sub-${id} .nb-panel-lista span`).evaluateAll((s) => s.map((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
+                expect(altos.length).toBe(8);
+                for (const a of altos) expect(a, nombre).toBeLessThanOrEqual(1.4);
+            }
         });
     }
 
@@ -206,7 +211,7 @@ test.describe("Materia viva: barra", () => {
         test(`en ${ancho} px, el texto de los paneles no se sale de su panel`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.goto("/herramientas");
-            for (const nombre of ["Herramientas", "Índice"]) {
+            for (const nombre of ["Herramientas", "Juegos", "Explorar"]) {
                 const boton = page.locator("#nb-ir").getByRole("button", { name: nombre });
                 await boton.click();
                 const panel = page.locator(`#${await boton.getAttribute("aria-controls")}`);
@@ -218,14 +223,17 @@ test.describe("Materia viva: barra", () => {
         });
     }
 
-    test("en el menú del celular, el Índice abierto no se sale de la pantalla", async ({ page }) => {
+    test("el menú abierto antes de que cargue el código sigue abierto cuando carga", async ({ page }) => {
+        // Se retiene el código de la página hasta después de abrir: así se ve en una conexión lenta.
+        let soltar = () => {}; const espera = new Promise<void>((r) => { soltar = r; });
+        await page.route("**/_next/static/**/*.js*", async (r) => { await espera; await r.continue(); });
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.goto("/herramientas");
-        await page.getByRole("button", { name: "Menú" }).click();
-        await page.locator("#nb-lista").getByRole("button", { name: "Índice" }).click();
-        const lista = page.locator("#nb-lista");
-        await expect(lista.getByRole("link", { name: /Revisa tu sitio/ })).toBeVisible();
-        expect(await lista.evaluate((l) => l.scrollWidth <= l.clientWidth + 1), "desplazamiento lateral dentro del menú").toBe(true);
+        await page.goto("/servicios", { waitUntil: "commit" });
+        const boton = page.getByRole("button", { name: "Menú" }), hoja = page.locator("#nb-lista");
+        await boton.click(); await expect(hoja).toBeVisible();
+        soltar();
+        await expect(boton).toHaveAttribute("aria-expanded", "true"); await page.waitForTimeout(600);
+        await expect(hoja).toBeVisible();
     });
 
     // A 861 px la barra abierta mide 829 px y su contenido ~835: «Hablemos» asomaba 6 px fuera de la cápsula.
@@ -240,21 +248,5 @@ test.describe("Materia viva: barra", () => {
         await expect(page.locator("#nb")).toHaveClass(/nb-baja/);
         await page.waitForTimeout(900);
         expect(await dentro(), "recogida").toBe(true);
-    });
-
-    // Firefox 160 tiene anclaje CSS pero no el ancla implícita de popovertarget: el panel quedaba en y = −130, sobre la
-    // barra y fuera de la pantalla (captura del dueño, 24-11-2026). Cada botón nombra su ancla y su panel la usa.
-    test("cada panel se ancla a su botón con un nombre explícito y va fijo como la barra", async ({ page }) => {
-        await page.setViewportSize({ width: 1440, height: 900 });
-        await page.goto("/herramientas");
-        for (const menu of ["herramientas", "indice"]) {
-            const [ancla, usa] = await page.evaluate((m) => [getComputedStyle(document.querySelector(`button[popovertarget="nb-sub-${m}"]`)!).getPropertyValue("anchor-name"), getComputedStyle(document.getElementById(`nb-sub-${m}`)!).getPropertyValue("position-anchor")], menu);
-            expect(ancla, menu).toBe(`--nb-${menu}`);
-            expect(usa, menu).toBe(`--nb-${menu}`);
-            // Fijo como la barra: con «absolute», Firefox 160 lo ubicaba 200 px más arriba aun con el ancla bien puesta.
-            await page.locator(`button[popovertarget="nb-sub-${menu}"]`).click();
-            await expect(page.locator(`#nb-sub-${menu}`)).toHaveCSS("position", "fixed");
-            await page.keyboard.press("Escape");
-        }
     });
 });

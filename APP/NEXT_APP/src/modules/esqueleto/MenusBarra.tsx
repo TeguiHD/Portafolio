@@ -1,37 +1,68 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { MENU_HERRAMIENTAS } from "@/lib/tool-menu";
+import { MENU_JUEGOS, TOTAL_JUEGOS } from "@/lib/menu-juegos";
+import { TOOL_COUNT } from "@/lib/tool-count";
 import { sinCortes } from "@/lib/sin-cortes";
-import { CATEGORIAS, RUTA } from "@/lib/indice/calculos";
 
-/** Las herramientas del panel: las destacadas de respaldo del catálogo y dos de la familia Chile (sin el registro entero). */
-const HERRAMIENTAS = MENU_HERRAMIENTAS.map((t) => ({ href: `/herramientas/${t.slug}`, nombre: t.nombre, que: t.que }));
+type Cerrar = { alElegir: () => void };
 
-/** El panel de Herramientas: las más usadas con una línea de qué hacen, y el catálogo completo. */
-export function PanelHerramientas({ alElegir }: { alElegir: () => void }) {
+/** Una maqueta del barrio, de día o de noche según el tema. Diferidas: con el panel cerrado no se piden. */
+export function Lamina({ de }: { de: "ferreteria" | "plaza" | "mirador" | "kiosko" | "puerta" }) {
+    return <>{(["dia", "noche"] as const).map((h) => <img key={h} className={`nb-lamina de-${h}`} src={`/barrio/${de}-${h}-600.avif`} width={600} height={600} alt="" loading="lazy" decoding="async" />)}</>;
+}
+
+/** Todos los paneles son iguales: a la izquierda, su lugar en el barrio (lleva a la sección entera); a la derecha, a dónde ir directo. */
+function Panel({ href, de, titulo, linea, alElegir, children }: { href: string; de: "ferreteria" | "plaza" | "mirador"; titulo: string; linea: string; children: ReactNode } & Cerrar) {
     return (
-        <div className="nb-panel nb-panel-herr">
-            <ul className="nb-panel-lista">
-                {HERRAMIENTAS.map((h) => (
-                    <li key={h.href}><Link href={h.href} onClick={alElegir}><b>{h.nombre}</b><span>{sinCortes(h.que)}</span></Link></li>
-                ))}
-            </ul>
-            <Link className="nb-panel-todas" href="/herramientas" onClick={alElegir}>Ver todas las herramientas</Link>
+        <div className="nb-panel">
+            <Link className="nb-portada" href={href} onClick={alElegir}><Lamina de={de} /><b>{titulo}</b><span>{linea}</span></Link>
+            {children}
         </div>
     );
 }
+const Lista = ({ de, alElegir }: { de: readonly { href: string; nombre: string; que: string }[] } & Cerrar) => (
+    <ul className="nb-panel-lista">
+        {/* El escritorio con <a>: carga entero, con su propia política de permisos e historial. */}
+        {de.map((h) => <li key={h.href}>{h.href === "/escritorio" ? <a href={h.href}><b>{h.nombre}</b><span>{h.que}</span></a> : <Link href={h.href} onClick={alElegir}><b>{h.nombre}</b><span>{sinCortes(h.que)}</span></Link>}</li>)}
+    </ul>
+);
 
-/** El panel del Índice de la Web Chilena: qué es, sus grupos, el revisor y el método. */
-export function PanelIndice({ alElegir }: { alElegir: () => void }) {
+const HERRAMIENTAS = MENU_HERRAMIENTAS.map((t) => ({ href: `/herramientas/${t.slug}`, nombre: t.nombre, que: t.que }));
+export const EXPLORAR = [
+    { href: "/blog", nombre: "Blog", que: "Seguridad, IA y desarrollo, al día" },
+    { href: "/ia", nombre: "IA en tu navegador", que: "Voz, escritura, fotos en 3D y melodías" },
+    { href: "/investigacion", nombre: "Investigación", que: "Experimentos que puedes hacer tú" },
+    { href: "/3d", nombre: "Taller 3D", que: "Seis maquetas para tocar y descargar" },
+    { href: "/indice-web-chilena/revisa-tu-sitio", nombre: "Revisa tu sitio", que: "Doce controles para cualquier dirección" },
+    { href: "/como-se-hizo", nombre: "Cómo se hizo", que: "Qué se midió y qué se decidió" },
+    { href: "/sobre-mi", nombre: "Sobre mí", que: "Quién está detrás de devnico" },
+    { href: "/escritorio", nombre: "Modo escritorio", que: "El sitio en ventanas" },
+] as const;
+
+export const PanelHerramientas = ({ alElegir }: Cerrar) => (
+    <Panel href="/herramientas" de="ferreteria" titulo={`Las ${TOOL_COUNT} herramientas`} linea="Gratis, sin registro y en tu navegador" alElegir={alElegir}><Lista de={HERRAMIENTAS} alElegir={alElegir} /></Panel>
+);
+export const PanelJuegos = ({ alElegir }: Cerrar) => (
+    <Panel href="/juegos" de="plaza" titulo={`Los ${TOTAL_JUEGOS} juegos`} linea="Contra el bot, de a dos o por enlace" alElegir={alElegir}>
+        <ul className="nb-panel-juegos">
+            {MENU_JUEGOS.map((j) => <li key={j.slug}><Link href={`/juegos/${j.slug}`} onClick={alElegir}><img src={`/juegos/${j.slug}-640.avif`} width={640} height={360} alt="" loading="lazy" decoding="async" /><b>{j.nombre}</b></Link></li>)}
+        </ul>
+    </Panel>
+);
+export const PanelExplorar = ({ alElegir }: Cerrar) => (
+    <Panel href="/indice-web-chilena" de="mirador" titulo="Índice de la Web Chilena" linea="Más de 800 sitios públicos, medidos uno por uno" alElegir={alElegir}><Lista de={EXPLORAR} alElegir={alElegir} /></Panel>
+);
+
+/** El menú del celular: cuatro lugares con su dibujo y el resto en dos columnas. */
+const LUGARES = [["/servicios", "Servicios", "puerta"], ["/herramientas", "Herramientas", "ferreteria"], ["/juegos", "Juegos", "plaza"], ["/blog", "Blog", "kiosko"]] as const;
+const RESTO = [["/#proyectos", "Proyectos"], ["/indice-web-chilena", "Índice web chilena"], ["/ia", "IA en tu navegador"], ["/investigacion", "Investigación"], ["/3d", "Taller 3D"], ["/como-se-hizo", "Cómo se hizo"], ["/sobre-mi", "Sobre mí"], ["/escritorio", "Modo escritorio"]] as const;
+export function Hoja({ ruta, alElegir }: { ruta: string } & Cerrar) {
+    const aqui = (href: string) => (ruta === href || ruta.startsWith(`${href}/`) ? "page" as const : undefined);
     return (
-        <div className="nb-panel nb-panel-indice">
-            <div className="nb-panel-intro">
-                <Link href={RUTA} onClick={alElegir}><b>Índice de la Web Chilena</b><span>Los sitios públicos de Chile, medidos uno por uno en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios.</span></Link>
-                <Link href={`${RUTA}/revisa-tu-sitio`} onClick={alElegir}><b>Revisa tu sitio</b><span>Los mismos controles, para cualquier dirección.</span></Link>
-                <Link href={`${RUTA}/metodologia`} onClick={alElegir}><b>Cómo se midió</b><span>Las reglas, las fuentes y los datos abiertos.</span></Link>
-            </div>
-            <ul className="nb-panel-grupos" aria-label="Rankings por tipo de institución">
-                {CATEGORIAS.map((c) => <li key={c.id}><Link href={`${RUTA}/${c.ruta}`} onClick={alElegir}>{c.plural}</Link></li>)}
-            </ul>
-        </div>
+        <>
+            <ul className="nb-lugares">{LUGARES.map(([href, texto, de]) => <li key={href}><Link href={href} onClick={alElegir} aria-current={aqui(href)}><Lamina de={de} /><b>{texto}</b></Link></li>)}</ul>
+            <ul className="nb-resto">{RESTO.map(([href, texto]) => <li key={href}>{href === "/escritorio" ? <a href={href}>{texto}</a> : <Link href={href} onClick={alElegir} aria-current={aqui(href)}>{texto}</Link>}</li>)}</ul>
+        </>
     );
 }

@@ -1,0 +1,37 @@
+import { CASOS_IA } from "@/lib/ia";
+import { CATEGORIAS, EDICION, RUTA, categoriaPorId } from "@/lib/indice/datos";
+import { LINEAS } from "@/lib/investigacion";
+import { JUEGOS } from "@/lib/juegos";
+import type { Entrada } from "@/lib/buscar";
+import { TOOLS_SEO } from "@/lib/seo/tools-content";
+import { SERVICIOS } from "@/lib/servicios";
+import { DEFAULT_TOOL_REGISTRY } from "@/lib/tool-registry";
+
+/** El índice del buscador del sitio (Buscador.tsx): sale de los mismos registros que las páginas y se pide recién al abrirlo. */
+export const dynamic = "force-static";
+
+export function GET() {
+    const l: Entrada[] = [
+        ...DEFAULT_TOOL_REGISTRY.map((t): Entrada => { const s = TOOLS_SEO[t.slug]; return { t: t.name, q: t.description, u: `/herramientas/${t.slug}`, g: "Herramientas", k: [t.slug, t.alias, s?.primaryKeyword, ...(s?.secondaryKeywords ?? [])].filter(Boolean).join(" ") }; }),
+        ...JUEGOS.map((j): Entrada => ({ t: j.nombre, q: j.resumen, u: `/juegos/${j.slug}`, g: "Juegos", k: `juego jugar ${j.slug} ${j.genero}` })),
+        ...SERVICIOS.map((s): Entrada => ({ t: s.nombre, q: s.pregunta, u: `/servicios/${s.slug}`, g: "Páginas", k: "servicio contratar cotizar precio desarrollo web" })),
+        { t: "Servicios", q: "Qué hago a medida y para quién", u: "/servicios", g: "Páginas", k: "contratar cotizar desarrollo web" },
+        { t: "Contacto", q: "Escríbeme sobre tu proyecto", u: "/contacto", g: "Páginas", k: "hablar correo email mensaje cotizar" },
+        { t: "Proyectos", q: "Lo que ya está funcionando", u: "/#proyectos", g: "Páginas", k: "trabajos casos portafolio" },
+        { t: "Sobre mí", q: "Quién es Nicoholas Lopetegui", u: "/sobre-mi", g: "Páginas", k: "nicoholas lopetegui trayectoria experiencia cv curriculum" },
+        { t: "Blog", q: "Seguridad, IA y desarrollo, con fuentes oficiales", u: "/blog", g: "Páginas", k: "noticias titulares uf dolar" },
+        { t: "Casos de IA", q: "Modelos que corren en tu navegador", u: "/ia", g: "Páginas", k: "inteligencia artificial" },
+        ...CASOS_IA.map((c): Entrada => ({ t: `IA: ${c.nombre}`, q: c.resumen, u: `/ia/${c.slug}`, g: "Páginas", k: "inteligencia artificial" })),
+        { t: "Investigación", q: "Experimentos que puedes hacer tú", u: "/investigacion", g: "Páginas", k: "estudio prueba" },
+        ...LINEAS.map((x): Entrada => ({ t: x.nombre, q: x.resumen, u: x.ruta, g: "Páginas", k: `hmi plc planta industrial ${x.pregunta}` })),
+        { t: "Taller 3D", q: "Seis maquetas para tocar, armar y descargar", u: "/3d", g: "Páginas", k: "modelado blender glb maqueta" },
+        { t: "Cómo se hizo", q: "Qué se midió y qué se decidió en cada parte", u: "/como-se-hizo", g: "Páginas", k: "estudio tecnologia" },
+        { t: "Modo escritorio", q: "El sitio en ventanas, como un computador", u: "/escritorio", g: "Páginas", k: "windows ventanas" },
+        { t: "Portal de clientes", q: "Tu cotización, con la clave que te envié", u: "/cotizacion", g: "Páginas", k: "propuesta firmar" },
+        { t: "Índice de la Web Chilena", q: "Los sitios públicos de Chile, medidos uno por uno", u: RUTA, g: "Páginas", k: "ranking municipalidades universidades ministerios" },
+        { t: "Revisa tu sitio", q: "Doce controles de seguridad para cualquier dirección", u: `${RUTA}/revisa-tu-sitio`, g: "Páginas", k: "seguridad https cabeceras" },
+        ...CATEGORIAS.map((c): Entrada => ({ t: `${c.plural} de Chile`, q: "Ranking de sus sitios", u: `${RUTA}/${c.ruta}`, g: "Índice web chilena" })),
+        ...EDICION.sitios.map((s): Entrada => ({ t: s.nombre, u: `${RUTA}/${categoriaPorId(s.categoria)!.ruta}/${s.slug}`, g: "Índice web chilena" })),
+    ];
+    return Response.json(l);
+}
