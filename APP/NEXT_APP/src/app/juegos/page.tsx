@@ -19,7 +19,7 @@ const TITULO = "Juegos gratis en el navegador, sin instalar";
 /** Lo que se toca en la plaza de arriba y el juego que ofrece. */
 const PIEZAS: Record<string, SlugJuego> = { tacataca: "taca-taca", pelota: "pichanga", ajedrez: "ajedrez", volantin: "volantines" };
 const ATAJOS: Atajos = Object.fromEntries(Object.entries(PIEZAS).map(([pieza, slug]) => [pieza, { nombre: JUEGOS.find((j) => j.slug === slug)!.nombre, href: `/juegos/${slug}#jugar` }]));
-const DESCRIPCION = `Taca-taca y Pool en 3D, Pichanga y otros ${JUEGOS.length - 3} juegos: contra un bot, de a dos en el mismo equipo o por enlace con un amigo. También Ajedrez, Sudoku y Buscaminas.`;
+const DESCRIPCION = `Rayuela, Taca-taca y Pool en 3D, Pichanga y otros ${JUEGOS.length - 4} juegos: contra un bot, de a dos en el mismo equipo o por enlace con un amigo. También Ajedrez, Sudoku y Buscaminas.`;
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },

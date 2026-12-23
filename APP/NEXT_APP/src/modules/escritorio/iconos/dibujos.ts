@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-taca-taca" | "juego-pool" | "juego-la-feria" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-taca-taca" | "juego-pool" | "juego-rayuela" | "juego-la-feria" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -121,6 +121,11 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<rect x="4.500" y="4.500" width="39" height="39" rx="8.500" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
 
     // Pichanga: la cancha a tiza sobre el asfalto, y el balón en el punto.
+    "juego-rayuela": (u) => `<defs>${lineal(`${u}a`, "#c9824c", "#8f4f29", 0, 1)}${lineal(`${u}b`, "#2f74ad", "#1c4a74", 0, 1)}${lineal(`${u}c`, "#f3f5f8", "#8d96a4", 0, 1)}</defs>`
+        + `<path d="M9 5.5h30a1.6 1.6 0 0 1 1.6 1.4L42 17H6l1.4-10.1A1.6 1.6 0 0 1 9 5.5Z" fill="url(#${u}b)"/><path d="M6.6 11.2h34.8" stroke="#12324f" stroke-width="1.2"/>`
+        + `<path d="M6 16.5h36l3 20.5H3Z" fill="url(#${u}a)"/><path d="M6 16.5 3 37M42 16.5 45 37" stroke="#efe0c4" stroke-width="2.4"/><rect x="2" y="36" width="44" height="7" rx="1.6" fill="url(#${u}b)"/><rect x="2" y="35.4" width="44" height="2.4" rx="1.1" fill="#efe0c4"/>`
+        + `<path d="M3.2 25.4h41.6" stroke="#fff" stroke-width="1.7"/><ellipse cx="25" cy="29.6" rx="8.2" ry="4.6" fill="#5d3118" fill-opacity=".55"/>`
+        + `<path d="M16.4 23.4v3.9c0 2.5 3.4 4.5 7.6 4.5s7.6-2 7.6-4.5v-3.9Z" fill="url(#${u}c)"/><ellipse cx="24" cy="23.4" rx="7.6" ry="4.5" fill="#dfe4ea"/><ellipse cx="24" cy="23.4" rx="4.7" ry="2.7" fill="#12a594"/>`,
     "juego-taca-taca": (u) => `<defs>${lineal(`${u}a`, "#3fae6b", "#1c7a45", 0, 1)}${lineal(`${u}b`, "#eef2f7", "#8b96a6", 0, 1)}</defs>`
         + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><path d="M24 4v40" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><circle cx="24" cy="24" r="8.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/>`
         + `<rect x="1.5" y="17" width="45" height="4" rx="2" fill="url(#${u}b)"/><rect x="1.5" y="14.8" width="7" height="8.4" rx="2.4" fill="#1b2230"/>`

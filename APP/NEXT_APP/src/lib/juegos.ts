@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "taca-taca" | "pool" | "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "taca-taca" | "pool" | "rayuela" | "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 export interface Juego {
     slug: SlugJuego;
@@ -83,6 +83,26 @@ export const JUEGOS: Juego[] = [
         controles: {
             pc: ["Apuntar: mueve el mouse, o flechas izquierda y derecha (con Mayús, más fino)", "Pegar: arrastra hacia atrás y suelta, o Espacio", "Fuerza: flechas arriba y abajo", "Efecto: arrastra el punto azul de la bola blanca", "Mirar desde el taco: C", "Mover la blanca: arrástrala, o W A S D"],
             tactil: ["Apuntar: arrastra el dedo sobre la mesa, o toca un punto", "Pegar: baja la barra de fuerza y suelta", "Efecto: mueve el punto azul de la bola blanca", "Mover la blanca: arrástrala"],
+        },
+        creditos: [],
+        tam: [1240, 760],
+    },
+    {
+        slug: "rayuela",
+        nombre: "Rayuela",
+        resumen: "El deporte del tejo en 3D: apuntas a la lienza desde catorce metros, afirmas el pulso y sueltas. Contra el bot, de a dos o por enlace.",
+        descripcion: "La rayuela chilena, con su cajón de greda, su lienza y la cordillera al fondo. Tomas el tejo, llevas la marca a la "
+            + "lienza y sueltas cuando el pulso está firme: si sostienes mucho, el brazo se cansa. El tejo resbala, se clava, deja "
+            + "su huella en la greda y choca con los otros, así que un tiro rasante puede sacar la quemada del rival. Cada quemada vale dos "
+            + "puntos y, si nadie quema, el más cercano vale uno. Se juega contra un bot en tres niveles, de a dos en el mismo equipo o con "
+            + "alguien más por enlace, sin cuenta ni descarga.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "Contra el bot, de a dos o por enlace",
+        genero: "Rayuela",
+        controles: {
+            pc: ["Tomar el tejo: mantén el clic, o Espacio", "Apuntar: arrastra hacia la lienza, o flechas (con Mayús, más fino)", "Lanzar: suelta el clic o la tecla", "Altura del tiro: 1 rasante, 2 normal, 3 globo", "Arrepentirse: Escape, o suelta altiro"],
+            tactil: ["Tomar el tejo: mantén el dedo en la cancha", "Apuntar: arrástralo hasta que la marca quede en la lienza", "Lanzar: levanta el dedo", "Altura del tiro: los tres botones de abajo"],
         },
         creditos: [],
         tam: [1240, 760],

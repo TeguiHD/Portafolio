@@ -27,6 +27,7 @@ function conPrimerToque(Juego: ComponentType<PropsEscena>) {
 export const ESCENAS: Partial<Record<SlugJuego, ComponentType<PropsEscena>>> = {
     "taca-taca": dynamic(() => import("./taca/Taca").then((m) => conPrimerToque(m.Taca))),
     pool: dynamic(() => import("./pool/Pool").then((m) => conPrimerToque(m.Pool))),
+    rayuela: dynamic(() => import("./rayuela/Rayuela").then((m) => conPrimerToque(m.Rayuela))),
     "la-feria": dynamic(() => import("./feria/Feria").then((m) => conPrimerToque(m.Feria))),
     comuna: dynamic(() => import("./comuna/Comuna").then((m) => conPrimerToque(m.Comuna))),
     pichanga: dynamic(() => import("./pichanga/Pichanga").then((m) => conPrimerToque(m.Pichanga))),
