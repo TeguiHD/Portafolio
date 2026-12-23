@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { readSecret } from "./leer-secreto";
 
 /**
  * Con qué se cuenta a una persona en el uso de herramientas. Una IPv4 tal cual; una IPv6 por su prefijo /64, porque
@@ -14,9 +15,12 @@ export function claveUsoIp(ip: string): string {
 }
 
 /**
- * Lo que se guarda en ToolUsage.ip: el hash de claveUsoIp, el mismo en todas las rutas (antes regex con IA guardaba la IP
- * en claro). Mismo cálculo que tenía /api/tools/public: las visitas ya guardadas siguen contando igual.
+ * Lo que se guarda en ToolUsage.ip: una huella con la clave del servidor. Antes se mezclaba con un texto fijo que está en el
+ * código público, y como las IPv4 son pocas se podía volver a la dirección probándolas todas; con la clave, no. Las visitas
+ * anteriores se convirtieron con el mismo cálculo (la huella vieja más la clave), así que cada persona sigue contando igual.
  */
 export function ipParaUso(ip: string): string {
-    return createHash("sha256").update(claveUsoIp(ip) + "salt-for-privacy").digest("hex").substring(0, 16);
+    const clave = readSecret("encryption-key", "ENCRYPTION_KEY") || "solo-desarrollo";
+    const anterior = createHash("sha256").update(claveUsoIp(ip) + "salt-for-privacy").digest("hex").substring(0, 16);
+    return createHash("sha256").update(anterior + clave).digest("hex").substring(0, 24);
 }

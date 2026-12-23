@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hashIdentifier } from "@/lib/security.server";
 import { checkRateLimit } from "@/lib/redis";
+import { metadatosSeguros } from "@/lib/datos-registro";
 import { logger } from "@/lib/logger";
 import { hasPermission } from "@/lib/permission-check";
 import type { Role } from "@/generated/prisma/client";
@@ -41,7 +42,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ success: true }); // Silent ignore
         }
 
-        const userAgent = request.headers.get("user-agent") || undefined;
+        const userAgent = request.headers.get("user-agent")?.slice(0, 400) || undefined;
         const ip = ipRaw !== "unknown" ? hashIdentifier(ipRaw) : undefined;
         // De dónde llegó la visita: el navegador manda document.referrer en la primera página (el Referer de este fetch
         // es la propia página del sitio). Solo se guarda el sitio de origen, nunca la URL completa.
@@ -54,18 +55,7 @@ export async function POST(request: NextRequest) {
             : "unknown";
         const safeLabel = typeof label === "string" ? label.slice(0, 200) : undefined;
 
-        // Sanitize metadata: only scalar values, max 10 keys, no nested objects
-        // Prevents prototype pollution and oversized DB writes
-        let safeMetadata: Record<string, string | number | boolean> | undefined;
-        if (metadata && typeof metadata === "object" && !Array.isArray(metadata)) {
-            safeMetadata = {};
-            const entries = Object.entries(metadata as Record<string, unknown>).slice(0, 10);
-            for (const [k, v] of entries) {
-                const safeKey = String(k).replace(/[^a-zA-Z0-9_]/g, "").slice(0, 50);
-                if (typeof v === "string") safeMetadata[safeKey] = v.slice(0, 200);
-                else if (typeof v === "number" || typeof v === "boolean") safeMetadata[safeKey] = v;
-            }
-        }
+        const safeMetadata = metadata ? metadatosSeguros(metadata) : undefined;
 
         if (type === "pageview") {
             await prisma.pageView.create({
