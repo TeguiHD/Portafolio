@@ -18,10 +18,14 @@ export type ResultadoCuatro = { fin: false } | { fin: true; ganador: 0 | 1 | nul
 export const COLUMNAS = 7;
 export const FILAS = 6;
 
-export const NIVELES_CUATRO: Record<NivelCuatro, { profundidad?: number; limiteMs?: number; error?: number }> = {
-    facil: { profundidad: 2, error: 0.15 },
-    medio: { profundidad: 6 },
-    dificil: { limiteMs: 1500 },
+/**
+ * `margen`: cuánto peor que la mejor puede ser una jugada para que el bot la elija igual (una amenaza vale 4, una ficha en
+ * el centro 1). Sin él jugaba siempre al centro: es apenas mejor, pero siempre lo es.
+ */
+export const NIVELES_CUATRO: Record<NivelCuatro, { profundidad?: number; limiteMs?: number; error?: number; margen?: number }> = {
+    facil: { profundidad: 2, error: 0.15, margen: 3 },
+    medio: { profundidad: 6, margen: 2 },
+    dificil: { limiteMs: 1500, margen: 2 },
 };
 
 // ── Reglas (sobre una grilla: es lo claro para validar y para devolver la línea ganadora) ──────────────────────
@@ -224,6 +228,8 @@ export interface OpcionesBusqueda {
     limiteMs?: number;
     /** Probabilidad de jugar al azar en vez de buscar (los errores del nivel fácil). */
     error?: number;
+    /** Cuánto peor que la mejor puede ser la jugada elegida (0: solo entre las que empatan). */
+    margen?: number;
     azar?: () => number;
     alInformar?: (columna: number, profundidad: number) => void;
     /** Solo para pruebas. */
@@ -271,24 +277,36 @@ export function buscar(e: EstadoCuatro, o: OpcionesBusqueda): number {
         return c;
     }
 
+    const margen = o.margen ?? 0;
+    /**
+     * Entre las que quedan a `margen` de la mejor, más seguido las mejores. Si la partida ya está decidida no se varía: quien
+     * va ganando gana cuanto antes y quien va perdiendo resiste lo más posible.
+     */
+    const elegir = (notas: { c: number; v: number }[], mejor: number) => {
+        const tope = Math.abs(mejor) >= DECIDIDO ? 0 : margen;
+        const buenas = notas.filter((x) => x.v >= mejor - tope), pesos = buenas.map((x) => 1 / (1 + mejor - x.v));
+        let tiro = azar() * pesos.reduce((a, b) => a + b, 0);
+        return buenas[Math.max(0, pesos.findIndex((p) => (tiro -= p) < 0))].c;
+    };
     const maxProf = Math.min(o.profundidad ?? COLUMNAS * FILAS, COLUMNAS * FILAS - n);
     let elegida = ORDEN.find((c) => jugadas.includes(c))!;
     let orden = ORDEN.filter((c) => jugadas.includes(c));
     for (let prof = 1; prof <= maxProf; prof++) {
         let mejor = -Infinity;
-        let empates: number[] = [];
+        const notas: { c: number; v: number }[] = [];
         for (const c of orden) {
             const s = tras(c);
-            // Ventana desde «mejor − 1»: las que empatan con la mejor salen con su valor exacto, para elegir entre ellas.
-            const v = -negamax(s.cb, s.ca, s.nb, s.na, n + 1, prof - 1, -Infinity, mejor === -Infinity ? Infinity : -(mejor - 1));
+            // Ventana desde «mejor − margen − 1»: las que se pueden elegir salen con su valor exacto.
+            const v = -negamax(s.cb, s.ca, s.nb, s.na, n + 1, prof - 1, -Infinity, mejor === -Infinity ? Infinity : -(mejor - margen - 1));
             if (cortado) break;
-            if (v > mejor) { mejor = v; empates = [c]; }
-            else if (v === mejor) empates.push(c);
+            notas.push({ c, v });
+            if (v > mejor) mejor = v;
         }
         if (cortado) break;
-        elegida = alAzar(empates);
+        elegida = elegir(notas, mejor);
         o.alInformar?.(elegida, prof);
-        orden = [elegida, ...orden.filter((c) => c !== elegida)];
+        // La próxima vuelta mira primero la mejor, no la elegida: así la poda corta antes.
+        orden = [...notas].sort((a, b) => b.v - a.v).map((x) => x.c);
         if (Math.abs(mejor) >= DECIDIDO) break;
     }
     return elegida;

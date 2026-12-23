@@ -6,7 +6,7 @@ import { pedirJugada } from "../comun/bot";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta, type Resultado } from "../comun/marcador";
 import { moverEnRejilla } from "../comun/rejilla";
 import type { PropsEscena } from "../registro";
-import { COLUMNAS, FILAS, esEstadoCuatro, legales, resultado, soltar, type EstadoCuatro, type NivelCuatro } from "./motor";
+import { COLUMNAS, FILAS, buscar, esEstadoCuatro, legales, resultado, soltar, type EstadoCuatro, type NivelCuatro } from "./motor";
 import "./cuatro.css";
 
 /**
@@ -20,7 +20,6 @@ const LIMITE_MS = 1700;
 
 const NIVELES: Opcion<NivelCuatro>[] = [{ valor: "facil", nombre: "Fácil" }, { valor: "medio", nombre: "Medio" }, { valor: "dificil", nombre: "Difícil" }];
 const NOMBRE_NIVEL: Record<NivelCuatro, string> = { facil: "Fácil", medio: "Medio", dificil: "Difícil" };
-const ORDEN = [3, 2, 4, 1, 5, 0, 6];
 
 interface Ajustes { nivel: NivelCuatro; empieza: "persona" | "bot" }
 interface PartidaCuatro extends EstadoCuatro { nivel: NivelCuatro }
@@ -32,7 +31,10 @@ const VACIA: Cuenta = { ganadas: 0, perdidas: 0, empates: 0 };
 const partidaDe = (a: Ajustes): PartidaCuatro => ({ nivel: a.nivel, empieza: a.empieza === "persona" ? PERSONA : BOT, jugadas: [] });
 const posicion = (p: PartidaCuatro): EstadoCuatro => ({ jugadas: p.jugadas, empieza: p.empieza });
 const turnoDe = (p: EstadoCuatro) => (p.empieza + p.jugadas.length) % 2;
-const respaldo = (p: EstadoCuatro) => ORDEN.find((c) => legales(p).includes(c)) ?? 0;
+/** No es una columna: el Worker no contestó y hay que buscar aquí. */
+const SIN_RESPUESTA = -1;
+/** Si el Worker no contesta, una búsqueda corta aquí mismo: tapa, gana y varía igual que él. */
+const respaldo = (p: EstadoCuatro) => buscar(p, { profundidad: 4, margen: 2 });
 
 const esNivel = (x: unknown): x is NivelCuatro => x === "facil" || x === "medio" || x === "dificil";
 function esGuardado(x: unknown): x is Guardado {
@@ -170,7 +172,7 @@ export function Cuatro({ enVentana }: PropsEscena) {
             });
         }
         const canal = worker.current;
-        void pedirJugada<number>(canal, { posicion: estado, nivel: partida.nivel, limiteMs: canal ? LIMITE_MS : 0 }, { respaldo: respaldo(estado) })
+        void pedirJugada<number>(canal, { posicion: estado, nivel: partida.nivel, limiteMs: canal ? LIMITE_MS : 0 }, { respaldo: SIN_RESPUESTA })
             .then((c) => { if (vigente) hacer(partida, legales(estado).includes(c) ? c : respaldo(estado)); });
         return () => { vigente = false; };
     }, [turnoBot, estado, partida]);

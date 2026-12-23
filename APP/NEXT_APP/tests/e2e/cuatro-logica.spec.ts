@@ -78,6 +78,54 @@ test.describe("cuatro en línea: el bot", () => {
         expect(vistas).toEqual([1, 2, 3, 4, 5]);
     });
 
+    test("varía: no contesta siempre en la misma columna ni apila en el centro", () => {
+        test.setTimeout(120_000);
+        for (const nivel of ["facil", "medio", "dificil"] as const) {
+            const o = { ...NIVELES_CUATRO[nivel], ...(NIVELES_CUATRO[nivel].limiteMs ? { limiteMs: 60 } : {}), azar: azarFijo(7) };
+            const primeras: number[] = [], todas: number[] = [];
+            for (let i = 0; i < 42; i++) {
+                let e = soltar(nuevaPartida(0), i % 7);
+                const c = buscar(e, o);
+                primeras.push(c);
+                // Tres jugadas más, con la persona en una columna del borde, para ver si apila.
+                e = soltar(e, c); todas.push(c);
+                for (const p of [i % 2 ? 0 : 6, i % 2 ? 6 : 0, 1]) {
+                    if (resultado(e).fin) break;
+                    e = soltar(e, p);
+                    if (resultado(e).fin) break;
+                    const d = buscar(e, o); todas.push(d); e = soltar(e, d);
+                }
+            }
+            const parte = (l: number[]) => Math.max(...[0, 1, 2, 3, 4, 5, 6].map((c) => l.filter((x) => x === c).length)) / l.length;
+            expect(new Set(primeras).size, `${nivel}: columnas distintas en la primera respuesta`).toBeGreaterThanOrEqual(3);
+            expect(parte(primeras), `${nivel}: parte de la columna más usada al responder`).toBeLessThanOrEqual(0.62);
+            expect(parte(todas), `${nivel}: parte de la columna más usada en las primeras jugadas`).toBeLessThanOrEqual(0.5);
+        }
+    });
+
+    test("variar no lo debilita: sigue sin regalar la partida cuando hay una sola defensa a dos jugadas", () => {
+        // La persona tiene 2 y 3 en el piso con ambos lados libres: si el bot no tapa 1 o 4, pierde.
+        for (const nivel of ["medio", "dificil"] as const) for (let s = 0; s < 12; s++) {
+            const o = { ...NIVELES_CUATRO[nivel], ...(NIVELES_CUATRO[nivel].limiteMs ? { limiteMs: 80 } : {}), azar: azarFijo(s) };
+            expect([1, 4], `${nivel}, semilla ${s}`).toContain(buscar(partida(0, [2, 2, 3]), o));
+        }
+    });
+
+    test("difícil no pierde contra medio en al menos 17 de 20 partidas", () => {
+        test.setTimeout(240_000);
+        let bien = 0;
+        for (let i = 0; i < 20; i++) {
+            const azar = azarFijo(500 + i);
+            let e = nuevaPartida((i % 2) as 0 | 1);
+            for (let r = resultado(e); !r.fin; r = resultado(e)) {
+                e = soltar(e, buscar(e, turno(e) === 1 ? { ...NIVELES_CUATRO.dificil, limiteMs: 120, azar } : { ...NIVELES_CUATRO.medio, azar }));
+            }
+            const r = resultado(e);
+            if (r.fin && r.ganador !== 0) bien++;
+        }
+        expect(bien).toBeGreaterThanOrEqual(17);
+    });
+
     test("medio le gana a fácil en al menos 40 de 50 partidas", () => {
         test.setTimeout(120_000);
         let ganadas = 0;
