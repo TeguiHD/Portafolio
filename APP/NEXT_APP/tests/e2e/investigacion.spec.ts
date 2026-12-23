@@ -206,3 +206,17 @@ test.describe("la línea con clave", () => {
         await expect(page.locator(".se-teclado")).toHaveCount(0);
     });
 });
+
+test("el título no roza la bajada en ninguna pantalla ancha", async ({ page }) => {
+    for (const width of [1024, 1366, 1920, 2560]) {
+        await page.setViewportSize({ width, height: 900 }); await page.goto("/investigacion"); await page.evaluate(() => document.fonts.ready);
+        // El título se ensancha con su animación de entrada: se mide cuando terminó.
+        await page.locator(".inv h1").evaluate((h) => Promise.all(h.getAnimations({ subtree: true }).map((a) => a.finished)));
+        const aire = await page.evaluate(() => {
+            const r = document.createRange(); r.selectNodeContents(document.querySelector(".inv h1")!);
+            const t = r.getBoundingClientRect(), b = document.querySelector(".inv .jg-lead")!.getBoundingClientRect();
+            return b.top >= t.bottom ? 99 : b.left - t.right;
+        });
+        expect(aire, `a ${width} px`).toBeGreaterThanOrEqual(24);
+    }
+});

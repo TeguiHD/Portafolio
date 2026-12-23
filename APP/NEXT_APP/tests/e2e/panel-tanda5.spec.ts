@@ -193,6 +193,8 @@ test.describe("con la sesión de prueba", () => {
 
     test("finanzas sin cuentas: un estado vacío que invita a crear la primera, sin asistente de bienvenida", async ({ browser }) => {
         const page = await abrir(browser);
+        // panel-finanzas.spec.ts deja cuentas en la base de pruebas: la respuesta real se marca como la de alguien sin ninguna.
+        await page.route("**/api/finance/dashboard/v2*", async (r) => { const q = await r.fetch(); await r.fulfill({ response: q, json: { ...(await q.json()), needsOnboarding: true } }); });
         await page.goto("/admin/finance");
         await expect(page.getByRole("link", { name: "Crea tu primera cuenta" })).toHaveAttribute("href", "/admin/finance/accounts?nueva=1");
         await expect(page.getByText(/Bienvenid/)).toHaveCount(0);
