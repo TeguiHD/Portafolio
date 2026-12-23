@@ -87,7 +87,10 @@ export function Pool({ enVentana }: PropsEscena) {
         const c = lienzo.current!, html = document.documentElement; let soltar = () => {};
         // Después del primer cuadro: compilar los sombreadores no debe atrasar la página.
         const id = requestAnimationFrame(() => {
-            try { x.dibujo = new Dibujo(c, x.quieto); setSin(false); } catch { setSin(true); return; }
+            try { x.dibujo = new Dibujo(c, x.quieto); setSin(false); } catch {
+                // A veces la tarjeta de video todavía está despertando: se prueba de nuevo una vez antes de decirlo.
+                if (intento) setSin(true); else { const t = setTimeout(() => setIntento(1), 500); soltar = () => clearTimeout(t); } return;
+            }
             const ambiente = () => { x.dibujo!.ambiente(html.dataset.tema !== "claro", html.dataset.temporada ?? null); x.sucio = true; }; ambiente(); medir();
             const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), perdido = (e: Event) => { e.preventDefault(); setSin(true); };
             mo.observe(html, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] }); ro.observe(escenario.current!); c.addEventListener("webglcontextlost", perdido);

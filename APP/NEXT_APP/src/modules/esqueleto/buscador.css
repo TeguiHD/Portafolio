@@ -5,7 +5,7 @@
 .bs-caja { display: grid; grid-template-rows: auto minmax(0, 1fr); max-height: min(76dvh, 620px); }
 .bs-campo { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; border-bottom: 1px solid var(--linea-2); }
 .bs-campo svg { flex: none; width: 21px; height: 21px; fill: none; stroke: var(--mut); stroke-width: 2; stroke-linecap: round; }
-.bs-campo input { flex: 1; min-width: 0; height: 52px; padding: 0; border: 0; outline: 0; background: none; color: var(--txt); font: 550 18px/1.2 inherit; font-family: inherit; }
+.bs-campo input { flex: 1; min-width: 0; height: 52px; padding: 0; border: 0; outline: 0; background: none; color: var(--txt); font-family: inherit; font-size: 18px; font-weight: 550; line-height: 1.2; font-family: inherit; }
 .bs-campo input::placeholder { color: var(--mut); opacity: 1; }
 .bs-campo input::-webkit-search-cancel-button { display: none; }
 .bs-campo:focus-within { border-bottom-color: var(--acento); }

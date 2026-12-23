@@ -27,7 +27,7 @@
 .in-barra strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 750; letter-spacing: -.015em; }
 .in-barra i { font-style: normal; }
 @media (max-width: 420px) { .in-barra i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-.in-barra button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: -10px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--txt); font: 600 15px/1.2 inherit; font-family: inherit; cursor: pointer; }
+.in-barra button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-right: -10px; padding: 0 10px; border: 0; border-radius: 10px; background: none; color: var(--txt); font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1.2; font-family: inherit; cursor: pointer; }
 .in-barra button:hover { background: color-mix(in srgb, var(--txt) 9%, transparent); }
 .in-barra button:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
 .in-barra svg, .in-agrandar svg { width: 19px; height: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
