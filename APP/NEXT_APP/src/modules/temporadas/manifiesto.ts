@@ -16,7 +16,7 @@ const atajo = (name: string, description: string, url: string, icono: string): A
 export function manifiesto(t: Temporada | null) {
     const base = t ? `/temporada/${t}/` : "/";
     // Con versión, como todos los íconos del sitio: si un dibujo de temporada cambia, se sube y ninguna caché sirve el viejo.
-    const v = t ? "?v=1" : "?v=5";
+    const v = t ? "?v=2" : "?v=6";
     const icons: Icono[] = [
         { src: `${base}icon-192.png${v}`, sizes: "192x192", type: "image/png", purpose: "any" },
         { src: `${base}icon-512.png${v}`, sizes: "512x512", type: "image/png", purpose: "any" },

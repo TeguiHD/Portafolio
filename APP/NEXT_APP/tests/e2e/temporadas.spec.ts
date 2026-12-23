@@ -446,7 +446,7 @@ test.describe("íconos de temporada", () => {
         expect(r.headers()["cache-control"]).toContain("max-age=3600");
         const m = await r.json() as { icons: { src: string }[]; shortcuts: { icons: { src: string }[] }[] };
         const t = temporada();
-        expect(m.icons[0].src).toBe(t ? `/temporada/${t}/icon-192.png?v=1` : "/icon-192.png?v=5");
+        expect(m.icons[0].src).toBe(t ? `/temporada/${t}/icon-192.png?v=2` : "/icon-192.png?v=6");
         for (const src of [...m.icons.map((i) => i.src), ...m.shortcuts.flatMap((a) => a.icons.map((i) => i.src))]) {
             const img = await request.get(src);
             expect(img.status(), src).toBe(200);

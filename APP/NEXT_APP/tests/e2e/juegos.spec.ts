@@ -90,13 +90,11 @@ test.describe("/juegos", () => {
         expect(lista.itemListElement.map((x: { item: { name: string } }) => x.item.name)).toEqual(JUEGOS.map((j) => j.nombre));
     });
 
-    test("solo las dos primeras capturas se piden al cargar; la primera con prioridad alta", async ({ page }) => {
-        await page.goto("/juegos");
-        const imgs = page.locator(".jg-tarjeta img");
-        await expect(imgs).toHaveCount(JUEGOS.length);
-        await expect(imgs.nth(0)).toHaveAttribute("fetchpriority", "high");
-        for (const k of [0, 1]) expect(await imgs.nth(k).getAttribute("loading")).toBeNull();
-        for (let k = 2; k < JUEGOS.length; k++) await expect(imgs.nth(k)).toHaveAttribute("loading", "lazy");
+    test("la plaza se pide primero y ninguna captura compite con ella", async ({ page, request }) => {
+        await page.goto("/juegos"); const imgs = page.locator(".jg-tarjeta img"); await expect(imgs).toHaveCount(JUEGOS.length);
+        for (const img of await imgs.all()) await expect(img).toHaveAttribute("loading", "lazy");
+        const adelantos = (await (await request.get("/juegos")).text()).match(/<link rel="preload" as="image"[^>]*>/g) ?? [];
+        expect(adelantos.length).toBeGreaterThan(0); for (const l of adelantos) expect(l).toContain("/barrio/plaza-");
     });
 
     test("el título dice con quién se juega: el bot, un amigo o nadie", async ({ request }) => {
