@@ -62,8 +62,9 @@ test("las descripciones dicen qué hace cada herramienta, sin relleno", () => {
 });
 
 test("la migración trae la descripción de cada herramienta, igual a la del registro", () => {
+    const ultima = readFileSync("prisma/migrations/20261223210000_herramientas_notas_censurar/migration.sql", "utf8");
     const sql = readFileSync("prisma/migrations/20261121120000_descripciones_herramientas/migration.sql", "utf8")
-        + readFileSync("prisma/migrations/20261222130000_descripciones_mesa/migration.sql", "utf8");
+        + readFileSync("prisma/migrations/20261222130000_descripciones_mesa/migration.sql", "utf8") + ultima;
     // Las chilenas (22-11-2026) llegan con su descripción en la migración que las crea.
     const nuevas = readFileSync("prisma/migrations/20261122130000_herramientas_chile/migration.sql", "utf8")
         // El amigo secreto (10-12-2026) también llega con la suya, junto a sus tablas.
@@ -73,7 +74,9 @@ test("la migración trae la descripción de cada herramienta, igual a la del reg
         // Y las diez de la tarde del 22-12: PDF, grabar pantalla, comparar textos y crédito hipotecario.
         + readFileSync("prisma/migrations/20261222180000_herramientas_documentos/migration.sql", "utf8")
         // Horas extra, dividir gastos y código de barras (23-12-2026).
-        + readFileSync("prisma/migrations/20261223120000_herramientas_horas_gastos_barras/migration.sql", "utf8");
+        + readFileSync("prisma/migrations/20261223120000_herramientas_horas_gastos_barras/migration.sql", "utf8")
+        // Calculadora de notas y censurar una imagen (23-12-2026).
+        + ultima;
     for (const t of DEFAULT_TOOL_REGISTRY) {
         const d = t.description.replaceAll("'", "''");
         if (nuevas.includes(`'${t.slug}', '${t.name}'`)) expect(nuevas, t.slug).toMatch(new RegExp(`'${t.slug}', '${t.name}', '${d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}'`));
@@ -107,7 +110,7 @@ test("el ranking deja fuera navegadores automatizados, robots y clientes de lín
 });
 
 /* Ronda 2: ancho de cada herramienta y nombres en español correcto. */
-const ANCHAS = ["horas-extra", "dividir-gastos", "codigo-barras", "feriados", "esteganografia-imagen", "subredes", "metadatos", "amigo-secreto", "qr", "ascii", "quitar-fondo", "comprimir-imagen", "convertir-imagen", "redimensionar", "recortar-imagen", "marca-agua", "favicon", "convertir-ico", "paleta-colores", "base64", "dns", "nginx", "json", "regex", "aleatorio", "sueldo-liquido", "finiquito", "dias-habiles", "reajuste-ipc",
+const ANCHAS = ["notas", "censurar-imagen", "horas-extra", "dividir-gastos", "codigo-barras", "feriados", "esteganografia-imagen", "subredes", "metadatos", "amigo-secreto", "qr", "ascii", "quitar-fondo", "comprimir-imagen", "convertir-imagen", "redimensionar", "recortar-imagen", "marca-agua", "favicon", "convertir-ico", "paleta-colores", "base64", "dns", "nginx", "json", "regex", "aleatorio", "sueldo-liquido", "finiquito", "dias-habiles", "reajuste-ipc",
     "unir-pdf", "organizar-pdf", "comprimir-pdf", "firmar-pdf", "imagenes-a-pdf", "pdf-a-imagenes", "imagen-a-texto", "grabar-pantalla", "comparar-textos", "credito-hipotecario"];
 const SIGLAS = new Set(["QR", "IVA", "JSON", "JWT", "DNS", "EXIF", "ASCII", "ICO", "PNG", "IPv4", "IPv6", "Base64", "Nginx", "RUT", "UF", "UTM", "IPC", "PDF"]);
 /** Los nombres de fábrica que cambian (la migración solo los toca si nadie los editó en el panel). */

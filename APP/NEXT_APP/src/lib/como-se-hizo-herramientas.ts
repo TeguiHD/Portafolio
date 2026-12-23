@@ -387,6 +387,27 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
             { nombre: "Calendario de la Ley de 40 horas (Dirección del Trabajo)", url: "https://www.dt.gob.cl/portal/1628/w3-article-125909.html" },
         ],
     },
+    notas: {
+        para: "Saber qué nota da un puntaje y cuánto falta para pasar un ramo, sin planillas y con la escala chilena.",
+        reviso: "El 23-12-2026, la ficha del Ministerio de Educación sobre el Decreto 67: escala de 1,0 a 7,0 con hasta un decimal, 4,0 para aprobar y las condiciones para pasar de curso. No menciona un porcentaje de exigencia, así que se puede cambiar.",
+        funciona: "Corre en tu navegador. Une dos rectas en la nota de aprobación, corta a un decimal al final y prueba las notas de a una décima para encontrar la más baja que alcanza la meta. El ramo se guarda en tu equipo.",
+        comprueba: "Las pruebas revisan que el mínimo, la exigencia y el máximo den 1,0, 4,0 y 7,0 en cientos de escalas, que la nota nunca baje al subir el puntaje, que la nota pedida alcance justo la meta y que una décima menos no alcance.",
+        fuentes: [
+            { nombre: "Evaluación y promoción escolar, Decreto 67 (Ayuda Mineduc)", url: "https://ayudamineduc.cl/ficha/normativa-de-evaluacion-y-promocion-educacion-basica" },
+            { nombre: "Decreto 67 de 2018 (Biblioteca del Congreso Nacional)", url: "https://www.bcn.cl/leychile/navegar?idNorma=1127255" },
+        ],
+    },
+    "censurar-imagen": {
+        para: "Compartir una foto o una captura sin mostrar datos ni caras de más, y sin entregársela a un servicio para taparla.",
+        reviso: "Los trabajos que recuperan texto pixelado o borroso, como Unredacter y el estudio de la Universidad de California en San Diego: por eso los datos se tapan con negro y no con pixeles.",
+        funciona: "Corre en tu navegador. YuNet, un modelo de 230 KB, busca las caras a dos tamaños; Tesseract lee el texto y las reglas reconocen la forma de un RUT, un teléfono, un correo, una tarjeta, una patente o una dirección. La copia se dibuja de nuevo, sin capas ni metadatos.",
+        comprueba: "Las pruebas usan una credencial inventada y una pintura de 1632 con ocho personas: revisan que cada dato y cada cara queden cubiertos, que en la copia descargada los píxeles sean negros y que no lleve metadatos.",
+        fuentes: [
+            { nombre: "Por qué no pixelar texto (Bishop Fox)", url: "https://bishopfox.com/blog/unredacter-tool-never-pixelation" },
+            { nombre: "Qué tan poco ocultan el pixelado y el difuminado (PoPETs 2016)", url: "https://crysp.petsymposium.org/popets/2016/popets-2016-0047.pdf" },
+            { nombre: "YuNet, detector de caras (OpenCV Zoo)", url: "https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet" },
+        ],
+    },
     "dividir-gastos": {
         para: "Que un grupo quede a mano sin planillas, sin registrarse y con la menor cantidad de transferencias.",
         reviso: "El problema de saldar deudas con el mínimo de pagos: equivale a separar al grupo en la mayor cantidad de subgrupos cuyos saldos sumen cero.",

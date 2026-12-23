@@ -51,6 +51,8 @@ export const ICONOS: Record<string, string> = {
     "horas-extra": "<path d=\"M12 7v5l3 2\"/><path d=\"M20.500 9.500A9 9 0 1 0 21 12\"/><path d=\"M18 3v6M15 6h6\"/>",
     "dividir-gastos": "<path d=\"M4 3h10v18l-2.500-1.500L9 21l-2.500-1.500L4 21z\"/><path d=\"M7 8h4M7 12h4\"/><path d=\"M17 8h4l-1.500-1.500M21 16h-4l1.500 1.500\"/>",
     "codigo-barras": "<path d=\"M4 5v14M7 5v11M10 5v11M13 5v14M17 5v11M20 5v14\"/><path d=\"M7 19h3M16 19h1\"/>",
+    "notas": "<path d=\"M4 3h11l5 5v13H4z\"/><path d=\"M15 3v5h5\"/><path d=\"M8 17l2.500-7 2.500 7M8.900 14.500h3.200\"/><path d=\"M15.500 13v4M13.500 15h4\"/>",
+    "censurar-imagen": "<path d=\"M4 4h16v16H4z\"/><path d=\"M9.500 9a2.500 2.500 0 1 0 5 0 2.500 2.500 0 0 0-5 0\"/><path d=\"M7 14h10v3H7z\"/><path d=\"M7 15.500h10\"/>",
 };
 
 /** Un color por categoría pública del catálogo. */

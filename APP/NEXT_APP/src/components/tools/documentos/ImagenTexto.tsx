@@ -7,12 +7,13 @@ import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
 import { useToolTracking } from "@/hooks/useDebounce";
 import { descargarTexto, nombreArchivo } from "@/lib/tools/descargar";
+import { armarLector } from "@/lib/tools/lector";
 import { ordenarTexto } from "@/lib/tools/texto-leido";
 import { cuantas, PedirClave, useAbrirPdf } from "./abrir";
 import { pintarPagina } from "./vista";
 import { ZonaArchivos, type Recibido } from "./ZonaArchivos";
 
-const SLUG = "imagen-a-texto", BASE = "/ia/documentos/tesseract-7.0.0";
+const SLUG = "imagen-a-texto";
 
 export function ImagenTexto() {
     const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false }), { copiado, copiar } = useCopiarHerramienta(SLUG);
@@ -22,10 +23,7 @@ export function ImagenTexto() {
 
     /** El lector se arma una vez y se reutiliza: la primera vez baja unos 6 MB, que después quedan guardados en el navegador. */
     const pedirLector = () => {
-        lector.current ??= import("tesseract.js").then(({ createWorker }) => createWorker("spa", 1, {
-            workerPath: `${BASE}/worker.min.js`, corePath: BASE, langPath: BASE, workerBlobURL: false, gzip: true,
-            logger: (m) => { if (m.status === "recognizing text") setAvance((a) => (a ? { ...a, v: m.progress } : a)); },
-        }));
+        lector.current ??= armarLector((v) => setAvance((a) => (a ? { ...a, v } : a)));
         lector.current.catch(() => { lector.current = null; });
         return lector.current;
     };

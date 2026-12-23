@@ -13,6 +13,7 @@ import { CalculadoraSueldo } from "@/components/tools/chile/CalculadoraSueldo";
 import { CalculadoraHonorarios } from "@/components/tools/chile/CalculadoraHonorarios";
 import { CalculadoraIva } from "@/components/tools/chile/CalculadoraIva";
 import { CalculadoraFiniquito } from "@/components/tools/chile/CalculadoraFiniquito";
+import { Notas } from "@/components/tools/chile/Notas";
 import { HorasExtra } from "@/components/tools/chile/HorasExtra";
 import { DiasHabiles } from "@/components/tools/chile/DiasHabiles";
 import { FeriadosVacaciones } from "@/components/tools/chile/FeriadosVacaciones";
@@ -36,6 +37,7 @@ const COMPONENTES: Record<string, () => ReactNode> = {
     "horas-extra": () => <HorasExtra />,
     "dias-habiles": () => <DiasHabiles />,
     feriados: () => <FeriadosVacaciones />,
+    notas: () => <Notas />,
     "reajuste-ipc": () => <ReajusteIpc />,
 };
 
