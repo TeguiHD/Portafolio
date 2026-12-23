@@ -293,12 +293,7 @@ export function generar(nivel: NivelSudoku, azar: () => number): { puzzle: Grill
     return respaldo(nivel, azar);
 }
 
-/** La fecha de Chile (AAAA-MM-DD) de ese instante, armada pieza por pieza (el formato completo cambia según el navegador). */
-export function fechaChile(ms = Date.now()): string {
-    const partes = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date(ms));
-    const v = (t: Intl.DateTimeFormatPartTypes) => partes.find((p) => p.type === t)?.value ?? "";
-    return `${v("year").padStart(4, "0")}-${v("month").padStart(2, "0")}-${v("day").padStart(2, "0")}`;
-}
+export { fechaChile } from "../comun/fecha";
 
 /** El Sudoku del día: el mismo para todos el mismo día de Chile, de nivel medio. */
 export function delDia(fecha: string): { puzzle: Grilla; solucion: Grilla } {

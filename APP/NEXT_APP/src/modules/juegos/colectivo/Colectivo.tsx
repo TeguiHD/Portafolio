@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import type { Opcion } from "../comun/Partida";
 import { Solitario } from "../comun/Solitario";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen } from "../comun/marcador";
+import { anotarReto, pideReto } from "../comun/retos";
 import { fechaChile } from "../sudoku/motor";
 import type { PropsEscena } from "../registro";
 import { completar, delDia, nuevoNivel, opciones, puedeIr, resolverDesde, semillaDelDia, simular, type Auto, type ModoColectivo, type NivelGuardable } from "./motor";
@@ -69,8 +70,8 @@ export function Colectivo({ enVentana }: PropsEscena) {
         const a = almacenSeguro();
         almacen.current = a;
         const g = leerEstado(a, "colectivo", esGuardado);
-        if (g && (g.modo !== "dia" || g.fecha === fechaChile())) poner(g.modo, g.semilla, g.fecha, g);
-        else empezar(g?.modo ?? "facil");
+        if (g && (g.modo === "dia" ? g.fecha === fechaChile() : !pideReto())) poner(g.modo, g.semilla, g.fecha, g);
+        else empezar(pideReto() ? "dia" : g?.modo ?? "facil");
     }, [empezar, poner]);
     useEffect(() => { if (nivel) guardarEstado<Guardado>(almacen.current, "colectivo", { v: 1, modo, fecha, semilla: nivel.semilla, planes, turno: auto, pistas }); }, [nivel, modo, fecha, planes, auto, pistas]);
     useEffect(() => {
@@ -101,6 +102,7 @@ export function Colectivo({ enVentana }: PropsEscena) {
         if (s.gana) {
             const solo = pistas === 0;
             const r = sumarResultado(almacen.current, "colectivo", modo, "ganada").ganadas;
+            if (modo === "dia" && fecha) anotarReto(almacen.current, "colectivo", fecha, `En ${turno} turnos`);
             const k = solo ? sumarResultado(almacen.current, "colectivo", `${modo}:solo`, "ganada").ganadas : cuentas.solos;
             setCuentas({ resueltos: r, solos: k });
             const detalle = `${gente[0]} y ${gente[1]} llegaron en ${turno} turnos${solo ? ", sin pedir pistas" : ""}.`;

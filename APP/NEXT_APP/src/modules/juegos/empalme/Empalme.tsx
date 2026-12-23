@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, 
 import type { Opcion } from "../comun/Partida";
 import { Solitario } from "../comun/Solitario";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen } from "../comun/marcador";
+import { anotarReto, pideReto } from "../comun/retos";
 import { fechaChile } from "../sudoku/motor";
 import type { PropsEscena } from "../registro";
 import type { AlDibujante, DelDibujante } from "./escena.worker";
@@ -166,11 +167,11 @@ export function Empalme({ enVentana }: PropsEscena) {
         almacen.current = a;
         const g = leerEstado(a, "empalme", esGuardado);
         if (g) { setSonido(g.sonido); setLista(g.lista); }
-        if (g && (g.modo !== "dia" || g.fecha === fechaChile())) {
+        if (g && (g.modo === "dia" ? g.fecha === fechaChile() : !pideReto())) {
             const n = armar(g.modo, g.semilla, g.fecha);
             if (g.modo === "dia" || !gana(n, caminoValido(n, g.camino))) { poner(g.modo, g.semilla, g.fecha, g.camino, g.ayudas); return; }
         }
-        empezar(g?.modo ?? "facil");
+        empezar(pideReto() ? "dia" : g?.modo ?? "facil");
     }, [empezar, poner]);
     useEffect(() => { juego.current = { nivel, camino, sonido }; if (trabajador.current === null) colocar(vista.current); }, [nivel, camino, sonido, colocar]);
     useEffect(() => { if (nivel) guardarEstado<Guardado>(almacen.current, "empalme", { v: 1, modo, fecha, semilla: nivel.semilla, camino, ayudas, sonido, lista }); }, [nivel, modo, fecha, camino, ayudas, sonido, lista]);
@@ -233,6 +234,7 @@ export function Empalme({ enVentana }: PropsEscena) {
         }
         const usadas = c.length - 1, directo = usadas === nivel.optimo && !ayudas && !lista;
         const r = sumarResultado(almacen.current, "empalme", modo, "ganada").ganadas;
+            if (modo === "dia" && fecha) anotarReto(almacen.current, "empalme", fecha, `En ${plural(usadas, "unión", "uniones")}`);
         const d = directo ? sumarResultado(almacen.current, "empalme", `${modo}:directo`, "ganada").ganadas : cuentas.directos;
         setCuentas({ resueltos: r, directos: d });
         const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-pausa");

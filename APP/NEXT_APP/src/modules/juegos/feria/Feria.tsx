@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as Puntero } from "react";
 import { semillaDe } from "../comun/azar";
 import { almacenSeguro, guardarEstado, leerEstado, type Almacen } from "../comun/marcador";
+import { anotarReto, pideReto } from "../comun/retos";
 import { Glifo } from "../comun/glifos";
 import { BarraJuego, BotonAgrandar, useInmersion } from "../comun/inmersion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
@@ -63,6 +64,8 @@ export function Feria({ enVentana }: PropsEscena) {
             x.record = g.record; x.dia = g.dia?.fecha === hoy ? g.dia : null; x.sonido = g.sonido; setRecord(g.record); setDia(x.dia); setSonido(g.sonido); x.modo = g.modo; setModo(g.modo);
             if (g.partida && (g.modo === "libre" || g.fecha === hoy)) { x.e = reponer(g.partida); x.fecha = g.fecha; x.demo = -1; setSeguia(true); }
         }
+        // Desde los retos de /juegos se llega a la del día; una partida suelta a medias queda para otra visita solo si ya era la de hoy.
+        if (pideReto() && x.modo !== "dia") { x.modo = "dia"; setModo("dia"); x.e = null; x.fecha = null; setSeguia(false); }
         x.e ??= nueva(7); ambiente(); medir(); leer();
         const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), io = new IntersectionObserver(([z]) => { x.seVe = !!z?.isIntersecting; }); mo.observe(html, { attributes: true, attributeFilter: ["data-tema"] }); ro.observe(escena.current!); ro.observe(cajon.current!); io.observe(escena.current!);
         const alSalir = () => { if (document.hidden) guardar(); }; document.addEventListener("visibilitychange", alSalir); addEventListener("pagehide", guardar);
@@ -78,7 +81,7 @@ export function Feria({ enVentana }: PropsEscena) {
             else if (s.que === "junta" && s.t > 5) setAnuncio(`Se armó ${lista([s.t])}. Llevas ${miles(e.puntos)} puntos.`);
             else if (s.que === "fin") {
                 let mejor = false;
-                if (x.modo === "libre") { mejor = e.puntos > x.record; if (mejor) { x.record = e.puntos; setRecord(e.puntos); } } else { mejor = e.puntos > (x.dia?.puntos ?? 0); if (mejor) { x.dia = { fecha: x.fecha!, puntos: e.puntos }; setDia(x.dia); } }
+                if (x.modo === "libre") { mejor = e.puntos > x.record; if (mejor) { x.record = e.puntos; setRecord(e.puntos); } } else { mejor = e.puntos > (x.dia?.puntos ?? 0); if (mejor) { x.dia = { fecha: x.fecha!, puntos: e.puntos }; setDia(x.dia); anotarReto(almacen.current, "la-feria", x.fecha!, `${miles(e.puntos)} puntos`); } }
                 setEsRecord(mejor); setAnuncio(`Rebalsó el cajón. Hiciste ${miles(e.puntos)} puntos y atendiste a ${e.vendidos} caseros.${mejor ? " Es tu mejor marca." : ""}`); pasarA("fin"); guardar();
             }
         }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { almacenSeguro, guardarEstado, leerEstado, type Almacen } from "../comun/marcador";
+import { anotarReto } from "../comun/retos";
 import { BarraJuego, BotonAgrandar, useInmersion } from "../comun/inmersion";
 import { Segmentos, type Opcion } from "../comun/Partida";
 import type { PropsEscena } from "../registro";
@@ -68,7 +69,7 @@ export function Comuna({ enVentana }: PropsEscena) {
         crecer();
         const v = [...intentos, c], acerto = c === meta, termina = acerto || v.length >= INTENTOS; setIntentos(v); setTexto(""); setAbierta(false); setActiva(0);
         setAviso(acerto ? `Es ${meta.n}. La encontraste en ${v.length} ${v.length === 1 ? "intento" : "intentos"}.` : termina ? `Era ${meta.n}.` : `${c.n} está a ${km(kilometros(c, meta))}: hay que ir ${hacia(rumbo(c, meta))}. ${INTENTOS - v.length === 1 ? "Queda un intento" : `Quedan ${INTENTOS - v.length} intentos`}.`);
-        if (modo === "dia") { const q = termina ? anotar(cuentas, fecha, v.length, acerto) : cuentas; setCuentas(q); guardarEstado<Guardado>(almacen.current, "comuna", { v: 1, fecha, intentos: v.map((x) => x.c), cuentas: q }); }
+        if (modo === "dia") { const q = termina ? anotar(cuentas, fecha, v.length, acerto) : cuentas; setCuentas(q); guardarEstado<Guardado>(almacen.current, "comuna", { v: 1, fecha, intentos: v.map((x) => x.c), cuentas: q }); if (acerto) anotarReto(almacen.current, "comuna", fecha, v.length === 1 ? "Al primer intento" : `En ${v.length} intentos`); }
     };
     const enviar = (e: FormEvent) => { e.preventDefault(); probar(opciones[activa] ?? opciones[0]); campo.current?.focus(); };
     const tecla = (e: KeyboardEvent) => {
