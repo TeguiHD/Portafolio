@@ -55,6 +55,8 @@ import CreditoHipotecario from "@/app/herramientas/credito-hipotecario/page";
 import HorasExtra from "@/app/herramientas/horas-extra/page";
 import DividirGastos from "@/app/herramientas/dividir-gastos/page";
 import CodigoBarras from "@/app/herramientas/codigo-barras/page";
+import Notas from "@/app/herramientas/notas/page";
+import CensurarImagen from "@/app/herramientas/censurar-imagen/page";
 
 export const HERRAMIENTAS_APP: Record<string, ComponentType> = {
     "aleatorio": Aleatorio,
@@ -108,4 +110,6 @@ export const HERRAMIENTAS_APP: Record<string, ComponentType> = {
     "horas-extra": HorasExtra,
     "dividir-gastos": DividirGastos,
     "codigo-barras": CodigoBarras,
+    "notas": Notas,
+    "censurar-imagen": CensurarImagen,
 };

@@ -212,6 +212,28 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         lastModified: "2026-12-23",
     },
 
+    notas: {
+        slug: "notas",
+        title: "Calculadora de Notas en Chile: Escala de 1 a 7 y Promedio",
+        description:
+            "Pasa tu puntaje a nota con 60 % de exigencia u otra, mira la escala completa y calcula qué nota necesitas en el examen para pasar el ramo. Sin registro.",
+        h1: "Calculadora de notas de 1,0 a 7,0",
+        primaryKeyword: "calculadora de notas",
+        secondaryKeywords: ["escala de notas 60%", "escala de notas chile", "calcular nota de una prueba", "promedio ponderado", "qué nota necesito para pasar el ramo", "puntaje a nota", "tabla de notas"],
+        lastModified: "2026-12-23",
+    },
+
+    "censurar-imagen": {
+        slug: "censurar-imagen",
+        title: "Censurar una Imagen: Tapa o Pixela Caras y Datos Gratis",
+        description:
+            "Tapa caras, RUT, teléfonos, correos y direcciones en una foto o captura antes de compartirla. Los encuentra por ti, en tu navegador y sin subir la foto.",
+        h1: "Censurar una imagen",
+        primaryKeyword: "censurar imagen",
+        secondaryKeywords: ["pixelar una cara", "tapar datos en una foto", "difuminar rostro online", "ocultar rut en una foto", "tachar texto en una captura", "censurar fotos gratis"],
+        lastModified: "2026-12-23",
+    },
+
     "dividir-gastos": {
         slug: "dividir-gastos",
         title: "Dividir Gastos entre Amigos: Quién le Paga a Quién",
@@ -439,19 +461,21 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
 
     "convertir-imagen": {
         slug: "convertir-imagen",
-        title: "Convertir Imagen a WebP, PNG o JPG Online y Gratis",
+        title: "Convertir HEIC a JPG, PNG o WebP Online, Gratis y en Lote",
         description:
-            "Convierte imágenes PNG, JPG, WebP, AVIF, GIF o BMP a WebP, PNG o JPG directamente en tu navegador. Hasta 20 a la vez, con descarga en ZIP y sin subir archivos.",
+            "Convierte fotos HEIC de iPhone, PNG, JPG, WebP, AVIF o GIF a JPG, PNG o WebP en tu navegador. Hasta 20 a la vez, con descarga en ZIP y sin subir las fotos.",
         h1: "Conversor de formatos de imagen",
         primaryKeyword: "convertir imagen a webp",
         secondaryKeywords: [
+            "heic a jpg",
+            "convertir fotos de iphone a jpg",
             "convertir jpg a webp",
             "conversor de imágenes online",
             "png a jpg gratis",
             "convertir avif a jpg",
             "convertir varias imágenes a la vez",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-23",
     },
 
     "comprimir-imagen": {

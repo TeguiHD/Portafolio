@@ -541,6 +541,54 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
         ],
     },
 
+    notas: {
+        intro:
+            "En Chile una prueba con 60 % de exigencia da un 4,0 al 60 % del puntaje, y de ahí la nota sube hasta el 7,0. Esta calculadora pasa tu puntaje a nota con la exigencia que uses y muestra la escala completa para copiarla. También junta las notas de un ramo con sus ponderaciones y dice cuánto necesitas sacar en lo que falta.",
+        steps: [
+            { title: "Escribe el puntaje de la prueba", body: "El máximo y el que sacaste. También puedes mover la barra y ver cómo cambia la nota." },
+            { title: "Elige la exigencia", body: "60 % es lo más usado. Si tu profesora usa 50, 70 u otra, escríbela. En «Cambiar la escala» puedes poner otra nota mínima, máxima o de aprobación." },
+            { title: "Usa la escala completa", body: "Cópiala o bájala para Excel: sirve para corregir un curso entero sin sacar la cuenta de cada prueba." },
+            { title: "Calcula tu ramo", body: "En «Promedio del ramo» anota cada evaluación con lo que vale y deja sin nota lo que falta. Sale la nota que necesitas para el 4,0 y para otras metas." },
+        ],
+        useCases: [
+            { title: "Antes del examen", body: "Saber si te sirve un 3,5 o necesitas un 5,8, y si ya tienes asegurado el ramo." },
+            { title: "Corregir pruebas", body: "Una tabla con la nota de cada puntaje, con medios puntos si los usas, lista para imprimir o pegar en una planilla." },
+            { title: "Revisar una nota", body: "Comprobar que el puntaje y la exigencia de la pauta dan la nota que te pusieron." },
+        ],
+        faq: [
+            { question: "¿Cuál es la fórmula de la escala de notas?", answer: "Hasta el puntaje de exigencia: 1 + 3 × puntaje ÷ (exigencia × puntaje máximo). Desde ahí: 4 + 3 × (puntaje − exigencia × máximo) ÷ (máximo − exigencia × máximo). Con 30 puntos y 60 %, el 4,0 está en 18 puntos y 21 puntos dan un 4,8." },
+            { question: "¿Qué nota es un 70 % con 60 % de exigencia?", answer: "Un 4,8, sin importar cuántos puntos tenga la prueba. Con 50 % de exigencia sería un 5,2 y con 70 %, un 4,0." },
+            { question: "¿El 60 % de exigencia es obligatorio?", answer: "La ficha del Ministerio de Educación sobre el Decreto 67 fija la escala de 1,0 a 7,0, con hasta un decimal, y el 4,0 para aprobar, pero no menciona un porcentaje. Mira el reglamento de evaluación de tu colegio, instituto o universidad." },
+            { question: "¿Un 3,95 es un 4,0?", answer: "Depende del reglamento. Lo habitual es aproximar, y un 3,95 queda en 4,0. Si tu institución corta el segundo decimal, cámbialo abajo y la calculadora lo aplica en todo." },
+            { question: "¿Cómo calculo mi promedio con ponderaciones?", answer: "Multiplica cada nota por lo que vale, suma y divide por 100. Un 5,2 que vale 40 % y un 3,8 que vale 60 % dan 4,36: un 4,4." },
+            { question: "¿Con qué promedio se pasa de curso en el colegio?", answer: "Según el Decreto 67, con todo aprobado; con una asignatura reprobada y promedio final de 4,5 o más, o con dos y promedio de 5,0 o más, contando las reprobadas. También se pide 85 % de asistencia, aunque la dirección puede autorizar menos." },
+        ],
+    },
+
+    "censurar-imagen": {
+        intro:
+            "Antes de mandar una captura de una transferencia, publicar una foto con gente o vender un auto por internet, conviene tapar lo que no quieres mostrar. Esta herramienta busca caras, RUT, teléfonos, correos, direcciones, tarjetas y patentes, los cubre y te deja revisar. La foto no sale de tu equipo y la copia se guarda sin ubicación ni datos de la cámara.",
+        steps: [
+            { title: "Elige la foto o pega la captura", body: "JPG, PNG, WebP o HEIC de iPhone. También puedes probar con la credencial de ejemplo." },
+            { title: "Busca caras y datos", body: "Las caras quedan pixeladas y los datos en negro. La primera vez se bajan los lectores, unos 20 MB, que quedan guardados." },
+            { title: "Revisa y completa", body: "Arrastra para tapar algo más, toca una palabra o escribe un nombre para taparlo donde aparezca. Los nombres y la letra a mano no se reconocen solos." },
+            { title: "Descarga la copia", body: "Sale en el mismo formato y tamaño. Tu foto original no cambia." },
+        ],
+        useCases: [
+            { title: "Compartir un comprobante", body: "Mostrar que pagaste sin mostrar el RUT, la cuenta ni el correo de nadie." },
+            { title: "Publicar fotos con niños", body: "Pixelar las caras de quienes no dieron permiso antes de subir la foto del curso o del club." },
+            { title: "Vender un auto o arrendar", body: "Tapar la patente, la dirección o un documento que quedó a la vista." },
+        ],
+        faq: [
+            { question: "¿Se puede recuperar lo que tapé?", answer: "Lo cubierto con negro no: esos píxeles se reemplazan en la copia y no hay capas debajo. Lo pixelado o difuminado deja una pista de los colores, por eso para texto conviene usar siempre negro." },
+            { question: "¿Es seguro pixelar un texto?", answer: "No. Hay programas públicos que prueban letras hasta calzar con los cuadros, y así han recuperado textos que parecían ilegibles. Aquí los bloques son grandes y llevan un cambio al azar, pero el negro es lo único que no deja nada." },
+            { question: "¿La foto se sube a algún servidor?", answer: "No. Los lectores de caras y de texto bajan a tu navegador y trabajan ahí. Puedes comprobarlo en la pestaña Red de las herramientas de tu navegador: no sale ninguna imagen." },
+            { question: "¿Encuentra todo?", answer: "No siempre. Las caras de perfil, muy chicas o tapadas se le pueden pasar, y no sabe qué palabras son nombres. Úsalo para avanzar rápido y revisa la foto antes de mandarla." },
+            { question: "¿Reconoce de quién es una cara?", answer: "No. Solo encuentra dónde hay una cara para taparla. No la compara con nadie ni guarda nada." },
+            { question: "¿La copia lleva mi ubicación?", answer: "No. Se arma de nuevo desde los píxeles, así que no trae la ubicación, la fecha ni el modelo del teléfono." },
+        ],
+    },
+
     "dividir-gastos": {
         intro:
             "Después de un viaje o un asado, cada persona pagó algo distinto y nadie sabe cuánto debe. Aquí anotas quién puso qué y entre quiénes se divide, y sale una lista corta de transferencias para que todos queden a mano. No pide registro ni que el grupo instale una app: la cuenta viaja dentro de un enlace que cualquiera abre y corrige.",
@@ -1208,7 +1256,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
     },
     "convertir-imagen": {
         intro:
-            "El formato de una imagen decide cuánto pesa y dónde se puede usar. WebP suele pesar menos que JPG con calidad parecida, PNG conserva la transparencia y JPG sigue siendo el que acepta cualquier sistema antiguo. Este conversor abre PNG, JPG, WebP, AVIF, GIF y BMP, y exporta a WebP, PNG o JPG. Puedes convertir una imagen o hasta 20 a la vez y bajarlas en un ZIP. Todo pasa en tu navegador, sin subir archivos.",
+            "El formato de una imagen decide cuánto pesa y dónde se puede usar. WebP suele pesar menos que JPG con calidad parecida, PNG conserva la transparencia y JPG sigue siendo el que acepta cualquier sistema antiguo. Este conversor abre las fotos HEIC de iPhone y también PNG, JPG, WebP, AVIF, GIF y BMP, y exporta a WebP, PNG o JPG. Puedes convertir una imagen o hasta 20 a la vez y bajarlas en un ZIP. Todo pasa en tu navegador, sin subir archivos.",
         steps: [
             {
                 title: "Suelta una o varias imágenes",
@@ -1242,6 +1290,10 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
         ],
         faq: [
+            {
+                question: "¿Cómo paso una foto HEIC a JPG?",
+                answer: "Suéltala aquí, elige JPG y descárgala. HEIC es el formato con que guardan las fotos los iPhone y algunos Samsung, y Windows y muchos sitios no lo abren. La conversión ocurre en tu navegador: la primera vez baja el lector, que pesa menos de 1 MB.",
+            },
             {
                 question: "¿WebP es mejor que JPG?",
                 answer: "Para web, casi siempre: suele pesar menos con calidad visual equivalente y admite transparencia, que JPG no. La excepción son los sistemas antiguos que no lo soportan, cada vez menos frecuentes pero todavía presentes en software de escritorio.",

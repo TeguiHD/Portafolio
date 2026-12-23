@@ -1,0 +1,30 @@
+/* Censurar una imagen: la foto con sus zonas encima. Solo tokens del sitio, salvo lo que se dibuja sobre la foto. */
+.cz-marco { display: grid; justify-items: center; padding: 10px; border-radius: 12px; background: repeating-conic-gradient(color-mix(in srgb, var(--txt) 7%, transparent) 0 25%, transparent 0 50%) 0 0 / 20px 20px, var(--fondo-2); }
+/* La escena mide lo mismo que la foto dibujada: las zonas van en porcentajes de ella. */
+.cz-escena { position: relative; width: min(100%, calc(68vh / var(--z, 1) * var(--cz-ancho) / var(--cz-alto))); aspect-ratio: var(--cz-ancho) / var(--cz-alto); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; outline: none; }
+.cz-escena canvas { display: block; width: 100%; height: 100%; }
+/* Dos líneas, una clara y una oscura: se distingue sobre cualquier foto. */
+.cz-zona { position: absolute; outline: 1px solid #fff; box-shadow: 0 0 0 2px #0009; cursor: move; }
+.cz-zona[data-forma="ovalo"] { border-radius: 50%; }
+.cz-zona[data-elegida] { z-index: 2; outline: 2px solid #fff; box-shadow: 0 0 0 4px #000b; }
+.cz-tomar { position: absolute; inset: 0; min-width: 0; min-height: 0; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: move; }
+/* Una zona chica igual se puede tomar con el dedo. */
+@media (pointer: coarse) { .cz-tomar { inset: 50% auto auto 50%; width: max(100%, 32px); height: max(100%, 32px); translate: -50% -50%; } }
+.cz-tomar:focus-visible { outline: 3px solid var(--acento); outline-offset: 4px; }
+.cz-zona i { position: absolute; width: 14px; height: 14px; border: 2px solid #111; border-radius: 50%; background: #fff; translate: -50% -50%; }
+.cz-zona i::after { content: ""; position: absolute; inset: -11px; }
+.cz-zona i[data-esquina="no"] { left: 0; top: 0; cursor: nwse-resize; } .cz-zona i[data-esquina="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+.cz-zona i[data-esquina="ne"] { left: 100%; top: 0; cursor: nesw-resize; } .cz-zona i[data-esquina="so"] { left: 0; top: 100%; cursor: nesw-resize; }
+
+.cz-buscar { display: flex; flex-wrap: wrap; gap: 8px; } .cz-buscar .cl-nota { flex-basis: 100%; }
+.cz-texto { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; margin: 0; } .cz-texto .md-accion { min-height: 48px; }
+.cz-ajuste { display: flex; flex-wrap: wrap; gap: 6px; } .cz-ajuste .md-accion { padding: 0 11px; font-size: 14.5px; }
+.cz-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.cz-lista { display: grid; margin: 6px 0 0; padding: 0; list-style: none; max-height: 300px; overflow-y: auto; overscroll-behavior: contain; }
+.cz-lista li { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; border-bottom: 1px solid var(--linea); }
+.cz-lista button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; font-size: 16px; text-align: left; cursor: pointer; }
+.cz-lista small { margin-left: 8px; font-size: 14px; color: var(--mut); }
+.cz-lista li[data-elegida] button:first-child { font-weight: 600; text-decoration: underline; text-decoration-color: var(--acento); text-underline-offset: .3em; }
+.cz-lista .cz-quitar { display: grid; place-items: center; border-radius: 10px; color: var(--mut); } .cz-quitar svg { width: 20px; height: 20px; }
+.cz-lista .cz-quitar:hover { color: var(--error); background: var(--linea); }
+.cz-lista button:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; border-radius: 8px; }
