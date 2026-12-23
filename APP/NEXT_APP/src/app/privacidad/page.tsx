@@ -49,7 +49,7 @@ export default function PrivacyPage() {
                 </ul>
             </>) },
             { id: "juegos", titulo: "Juegos por enlace", contenido: (<>
-                <p>Los juegos son gratis y sin cuenta. Contra el bot o de a dos en el mismo equipo, nada del partido sale de tu navegador, y tus marcadores quedan ahí. Al jugar por enlace, como en Pichanga o Pool:</p>
+                <p>Los juegos son gratis y sin cuenta. Contra el bot o de a dos en el mismo equipo, nada del partido sale de tu navegador, y tus marcadores quedan ahí. Al jugar por enlace, como en Taca-taca, Pichanga o Pool:</p>
                 <ul>
                     <li><strong>Quién se conecta con quién:</strong> los navegadores se comunican directo entre ellos, así que el equipo de cada persona de la sala puede conocer la dirección IP de los demás. Comparte el enlace solo con gente que conoces.</li>
                     <li><strong>La sala:</strong> un servicio mío en Cloudflare los presenta (ve la dirección IP de cada uno para que se encuentren) y, si la conexión directa no resulta, pasa los movimientos del partido. No los guarda. De la sala quedan el código y una clave al azar por jugador, y se borran cinco minutos después de que se vacía.</li>

@@ -55,6 +55,21 @@ const POSICIONES = {
     },
     // Con el primero planificado y el segundo a un turno de encontrarse.
     // En pleno partido (el juego corre solo): se congela en pausa, sin los botones encima.
+    // El juego corre solo: se deja andar unos segundos y se congela en pausa, sin los botones encima.
+    "taca-taca": {
+        ventana: { width: 1800, height: 1100 },
+        area: ".pi-escenario",
+        clave: "juegos:taca-taca:partida",
+        valor: { v: 1, nivel: "medio", sonido: false },
+        antes: async (pagina) => {
+            await pagina.getByRole("button", { name: "Empezar" }).click();
+            await pagina.addStyleTag({ content: ".pi-centro, .pi-aviso, .tt-ayuda, .pi-tanteo { display: none !important; } .pi-escenario canvas { filter: none !important; }" });
+            await pagina.waitForTimeout(5200);
+            await pagina.keyboard.press("KeyP");
+            await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
+            await pagina.mouse.move(0, 0);
+        },
+    },
     pichanga: {
         ventana: { width: 1800, height: 1100 },
         area: ".pi-escenario", // solo la cancha: con el panel, los jugadores quedan del porte de una letra

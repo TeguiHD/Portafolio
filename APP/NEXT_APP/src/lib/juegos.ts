@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "pool" | "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "taca-taca" | "pool" | "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 export interface Juego {
     slug: SlugJuego;
@@ -49,6 +49,25 @@ export interface Juego {
 }
 
 export const JUEGOS: Juego[] = [
+    {
+        slug: "taca-taca",
+        nombre: "Taca-taca",
+        resumen: "La mesa de once contra once en 3D: mueves las barras, cargas el golpe y sacas las cuentas. Contra el bot, de a dos o por enlace.",
+        descripcion: "Un taca-taca con física propia: la bola rebota en los costados, se cuela entre los monos y sale en diagonal si le "
+            + "pegas con la orilla del pie. Llevas las barras con el mouse, el dedo o las teclas; un toque corto es un pase y mantener "
+            + "carga el tiro, mientras los monos de adelante se levantan para dejarlo pasar. Se juega a cinco goles contra un bot en tres "
+            + "niveles, de a dos en el mismo equipo o con alguien más por enlace, y cada quien mira la mesa desde su lado.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "Contra el bot, de a dos o por enlace",
+        genero: "Futbolito",
+        controles: {
+            pc: ["Mover las barras: el mouse, W y S o las flechas", "Pegar: mantén y suelta el clic, Espacio o Enter", "Pausa: P", "De a dos: una persona con W, S y Espacio; la otra con flechas y Enter", "Mando: palanca para mover y A para pegar"],
+            tactil: ["Mover las barras: arrastra el dedo por la mesa", "Pegar: mantén y suelta el botón, o toca con un segundo dedo", "De a dos: cada quien en su mitad; al soltar, pega"],
+        },
+        creditos: [],
+        tam: [1240, 760],
+    },
     {
         slug: "pool",
         nombre: "Pool",

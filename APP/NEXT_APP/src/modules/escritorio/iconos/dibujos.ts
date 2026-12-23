@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-pool" | "juego-la-feria" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-taca-taca" | "juego-pool" | "juego-la-feria" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -121,6 +121,11 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<rect x="4.500" y="4.500" width="39" height="39" rx="8.500" fill="none" stroke="#fff" stroke-opacity=".12"/>`,
 
     // Pichanga: la cancha a tiza sobre el asfalto, y el balón en el punto.
+    "juego-taca-taca": (u) => `<defs>${lineal(`${u}a`, "#3fae6b", "#1c7a45", 0, 1)}${lineal(`${u}b`, "#eef2f7", "#8b96a6", 0, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><path d="M24 4v40" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><circle cx="24" cy="24" r="8.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/>`
+        + `<rect x="1.5" y="17" width="45" height="4" rx="2" fill="url(#${u}b)"/><rect x="1.5" y="14.8" width="7" height="8.4" rx="2.4" fill="#1b2230"/>`
+        + `<circle cx="24" cy="9.6" r="4.6" fill="#e9b08c"/><path d="M19.3 9.4a4.7 4.7 0 0 1 9.4 0c-2.6-1.6-6.8-1.6-9.4 0Z" fill="#2a1a12"/><path d="M17.4 17.4c0-2.2 2.6-3.4 6.6-3.4s6.6 1.2 6.6 3.4V27H17.4Z" fill="#12a594"/><path d="M18.2 27h11.6l-.9 5.4h-9.8Z" fill="#f4f6f9"/><path d="M19.6 32.4h8.8l-.6 5.8h-7.6Z" fill="#12a594"/><rect x="18.6" y="37.6" width="10.8" height="3.8" rx="1.5" fill="#1b2230"/>`
+        + `<circle cx="36.6" cy="37" r="4" fill="#fff6dc"/><path d="M33.2 35.4c2.2 1 4.6 1 6.8 0" stroke="#d8743c" stroke-width="1.5" fill="none"/>`,
     "juego-pichanga": (u) => `<defs>${lineal(`${u}a`, "#3a4358", "#161c2a", 1, 1)}</defs>`
         + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
         + `<path d="M4 24h40" stroke="#eaf2fb" stroke-opacity=".75" stroke-width="1.6"/><circle cx="24" cy="24" r="11.5" fill="none" stroke="#eaf2fb" stroke-opacity=".75" stroke-width="1.6"/><path d="M15 4.5v5.6h18V4.5M15 43.5v-5.6h18v5.6" fill="none" stroke="#eaf2fb" stroke-opacity=".75" stroke-width="1.6"/>`
