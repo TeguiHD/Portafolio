@@ -18,3 +18,9 @@ test("lo recreado se dice: en el tipo que se lee bajo la imagen y en su texto al
     expect(recreados.map((c) => c.id)).toEqual(["otec"]);
     for (const c of recreados) { expect(c.tipo).toMatch(/recrean con datos inventados/); expect(c.imageAlt).toMatch(/^Recreación/); }
 });
+
+test("un proyecto con enlace externo muestra capturas reales, y NACETI no promete publicaciones que todavía no tiene", () => {
+    for (const c of casos.filter((x) => x.external)) { expect(c.recreado, c.corto).toBe(false); expect(c.href).toBe(`https://${c.direccion}`); }
+    const n = casos.find((c) => c.id === "naceti")!;
+    expect(n.description).toMatch(/panel propio para publicar/); expect(n.description).not.toMatch(/^Publica|que publica/);
+});
