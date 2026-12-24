@@ -10,19 +10,23 @@ finanzas).
 [![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](APP/NEXT_APP/package.json)
 [![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma)](APP/NEXT_APP/prisma/schema.prisma)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169e1?logo=postgresql&logoColor=white)](DOCKER)
-[![Playwright](https://img.shields.io/badge/Playwright-860%2B%20pruebas-2ead33?logo=playwright&logoColor=white)](APP/NEXT_APP/tests/e2e)
+[![Playwright](https://img.shields.io/badge/Playwright-2.250%20pruebas-2ead33?logo=playwright&logoColor=white)](APP/NEXT_APP/tests/e2e)
 
 ## Qué hay en el sitio
 
 - **[Servicios](https://devnico.cl/servicios):** desarrollo web a medida, en Chile y a distancia. Tiendas en línea,
   sistemas internos e intranets, y herramientas web y automatizaciones, cada uno con su caso real (por ejemplo, la
   tienda en línea de [FloresDyD](https://floresdyd.cl)).
-- **[Herramientas](https://devnico.cl/herramientas):** 33 herramientas gratuitas, en español y sin registro; 30
+- **[Herramientas](https://devnico.cl/herramientas):** 53 herramientas gratuitas, en español y sin registro; 48
   funcionan enteras en el navegador. Van de un generador de códigos QR a calculadoras chilenas de sueldo líquido,
   boleta de honorarios, UF y UTM, y un validador de RUT.
 - **[Índice de la Web Chilena](https://devnico.cl/indice-web-chilena):** los sitios de 809 instituciones públicas y
   universidades de Chile, medidos en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y
   directorios. Datos abiertos (CC BY 4.0) y [metodología pública](https://devnico.cl/indice-web-chilena/metodologia).
+- **[Juegos](https://devnico.cl/juegos):** 18, varios chilenos (rayuela, dudo, taca-taca y volantines en 3D). Se juegan contra
+  el bot, de a dos en el mismo equipo o con un amigo por enlace.
+- **[IA en el navegador](https://devnico.cl/ia):** voz a texto, escribir en el aire, tararear una melodía y dar relieve a una
+  foto. Los modelos corren en el equipo de quien visita.
 - **[Cómo se hizo](https://devnico.cl/como-se-hizo):** el método detrás de cada parte (medir, revisar a los mejores,
   decidir por escrito y comprobar con pruebas) y el estudio de cada herramienta.
 - **[Blog](https://devnico.cl/blog)** y **[Sobre mí](https://devnico.cl/sobre-mi)**.
