@@ -18,6 +18,7 @@ test.describe("damas", () => {
         await expect(casilla(page, "c3")).toHaveAccessibleName("c3, tu peón");
         await expect(casilla(page, "f6")).toHaveAccessibleName("f6, peón del bot");
         await hidratada(page); // el tablero ya viene en el HTML: sin esto, en un equipo ocupado el clic llega antes de que responda
+        await expect(casilla(page, "c3")).toHaveAttribute("data-movible", "true"); // recién ahí partió la partida
         await casilla(page, "c3").click();
         await expect(casilla(page, "c3")).toHaveAccessibleName("c3, tu peón, elegida");
         await expect(casilla(page, "b4")).toHaveAccessibleName("b4, vacía, destino");
