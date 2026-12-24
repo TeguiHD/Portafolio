@@ -84,7 +84,7 @@
 
 .du-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 20px; }
 .du-centro .boton { min-width: 180px; justify-content: center; font-size: 17px; }
-.du-centro .linea { color: #f8f1e4; border-color: rgb(255 255 255 / .5); background: rgb(18 10 5 / .5); }
+.du-centro .boton.linea.linea { color: #f8f1e4; border-color: rgb(255 255 255 / .5); background: rgb(18 10 5 / .5); }
 .du-centro .pt-puestos { gap: 12px; }
 .du-centro .pt-puestos b { width: 46px; height: 46px; }
 .du-centro .pt-puestos li:not(:nth-child(-n + 2))[data-vacio] { display: none; }
