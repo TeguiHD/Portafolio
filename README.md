@@ -16,9 +16,11 @@ The source of [devnico.cl](https://devnico.cl), the site of Nicoholas Lopetegui,
 
 **[Chilean Web Index](https://devnico.cl/indice-web-chilena).** The websites of 809 public institutions and universities in Chile (municipalities, ministries, hospitals, public services, regional governments), measured one by one on seven dimensions: speed, search, AI readiness, security, email, privacy and directories. The data is open under CC BY 4.0 and the [methodology](https://devnico.cl/indice-web-chilena/metodologia) is public.
 
-**[Games](https://devnico.cl/juegos).** 18 games, many of them Chilean: rayuela, dudo, taca-taca and kite fighting in 3D, on a small WebGL engine written for this site. They play against a bot, two on one device, or with a friend through a link; the rooms run on a Cloudflare Worker.
+**[Games](https://devnico.cl/juegos).** 21 games, many of them Chilean: rayuela, dudo, taca-taca and kite fighting in 3D, on a small WebGL engine written for this site; *carioca*, the family card game, for up to four; a water-balloon fight across a neighborhood square; and *Turno de noche*, where you fix five broken servers from a terminal. They play against bots, two on one device, or with friends through a link; the rooms run on a Cloudflare Worker.
 
-**[AI in the browser](https://devnico.cl/ia).** Speech to text, writing in the air with a finger, humming to notes and depth from a single photo. The models run on the visitor's device and nothing is uploaded.
+**[AI in the browser](https://devnico.cl/ia).** Speech to text, writing in the air with a finger, humming to notes, depth from a single photo, cutting any object out of an image and a puppet that copies your movements on camera. The models run on the visitor's device and nothing is uploaded.
+
+**[Research](https://devnico.cl/investigacion).** Things you can take apart instead of only reading: a PLC and its control panel, a small model that trains in front of you, how sure an AI is of its own answers, and what a browser reveals without asking. Each one links to its papers.
 
 **Desktop mode.** [/escritorio](https://devnico.cl/escritorio) turns the site into a small operating system, where the tools open as windowed apps.
 
@@ -31,7 +33,7 @@ The source of [devnico.cl](https://devnico.cl), the site of Nicoholas Lopetegui,
 
 ## Engineering notes
 
-- **Tested in a real browser.** 2,250 Playwright tests across 201 files cover the tools' math, the rules of every game, accessibility at 320 px, hydration, SEO metadata, security headers and the admin flows.
+- **Tested in a real browser.** 2,436 Playwright tests across 220 files cover the tools' math, the rules of every game, accessibility at 320 px, hydration, SEO metadata, security headers and the admin flows.
 - **Security in layers.** A Content Security Policy with per-request nonces, Auth.js with Argon2id plus a pepper, MFA and role-based permissions checked server-side. A Redis-backed control plane scores threats and applies reversible responses (rate limits, cooldowns, MFA step-up, temporary blocks with TTL). Irreversible actions always go to a human approval queue, and everything lands in an append-only audit log.
 - **Privacy by default.** Most tools never send what you type to the server. Analytics store hashed IPs only.
 - **Supply chain.** One pnpm lockfile, with CodeQL, Trivy, Gitleaks and Dependabot in CI.
