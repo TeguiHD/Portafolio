@@ -2,7 +2,7 @@
 .viva-portada #historia {
   --cielo-noche: #0f1a31; --cielo-dia: #e4edef; --hora: 1; --alba: 0;
   --cielo: color-mix(in oklab, var(--cielo-noche) calc(var(--hora) * 100%), var(--cielo-dia));
-  display: grid; padding: 0; align-items: stretch; overflow: visible;
+  display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; align-items: stretch; overflow: visible;
 }
 .hi-pasos, .hi-escena { min-width: 0; }
 .hi-pasos { grid-area: 1 / 1; position: relative; z-index: 2; margin: 0; padding: 0; list-style: none; }
@@ -33,6 +33,29 @@
 .hi-repite:focus-visible { outline: 3px solid var(--txt); outline-offset: 2px; }
 /* Sin 3D guarda su lugar: aparecer o irse al pausar no corre lo que se está leyendo. */
 #historia[data-viva] .hi-repite { visibility: visible; }
+
+/* Las seis escenas y cómo seguir: siempre a la vista abajo mientras dura la historia, como el reloj. */
+.hi-ruta { grid-area: 1 / 1; align-self: end; justify-self: start; position: sticky; z-index: 4; bottom: max(30px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; margin: 0 0 30px max(var(--margen), calc((100vw / var(--z, 1) - 1280px) / 2)); padding: 6px 6px 6px 10px; border-radius: 14px; background: #0f1a31; color: #f3efe4; }
+.hi-ruta ol { position: relative; display: flex; margin: 0; padding: 0; list-style: none; }
+/* La calle entre las paradas, y lo que ya se recorrió. */
+.hi-ruta ol::before, .hi-ruta ol::after { content: ""; position: absolute; left: 17px; right: 17px; top: calc(50% - 1.5px); height: 3px; border-radius: 2px; background: #51607d; }
+.hi-ruta ol::after { background: #ffc65c; transform-origin: 0 50%; transform: scaleX(var(--va, 0)); }
+.hi-ruta li button { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+.hi-ruta li button::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #0f1a31; border: 3px solid #8f9db8; box-sizing: border-box; transition: scale .25s var(--curva), border-color .25s, background-color .25s; }
+.hi-ruta li:has(~ li [aria-current]) button::before { background: #ffc65c; border-color: #ffc65c; }
+.hi-ruta li [aria-current]::before { scale: 1.7; background: #ffc65c; border-color: #ffc65c; }
+.hi-ruta li button:hover::before { border-color: #ffc65c; scale: 1.5; }
+.hi-sigue { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 1px 16px; border: 0; border-radius: 9px; background: #ffc65c; color: #2b1a02; font: inherit; font-size: 17px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .2s; }
+.hi-sigue:hover { background: #ffd689; }
+.hi-ruta button:focus-visible { outline: 3px solid #f3efe4; outline-offset: 2px; border-radius: 9px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hi-sigue:hover svg { animation: hi-baja .7s var(--curva); }
+  /* Si la persona se queda quieta, el botón se hace notar tres veces y se calla. */
+  .hi-ruta[data-invita] .hi-sigue { animation: hi-llama 1.3s ease-out 3; }
+  .hi-ruta[data-invita] .hi-sigue svg { animation: hi-baja 1.3s var(--curva) 3; }
+}
+@keyframes hi-baja { 40% { transform: translateY(5px); } }
+@keyframes hi-llama { from { box-shadow: 0 0 0 0 #ffc65cb0; } 70%, to { box-shadow: 0 0 0 18px #ffc65c00; } }
 
 /* Sin 3D: la lámina de cada paso, con el cielo de su hora detrás. */
 .hi-pasos > li[data-hora] { background: var(--fondo); }
@@ -90,7 +113,10 @@
 /* Pantallas más altas que anchas: la escena arriba y el texto abajo. */
 @media (max-aspect-ratio: 6/5) {
   .hi-pasos > li { align-items: end; }
-  .hi-texto { width: auto; max-width: 560px; margin: 0 var(--margen) calc(13svh / var(--z, 1)); }
+  .hi-texto { width: auto; max-width: 560px; margin: 0 var(--margen) calc(13svh / var(--z, 1) + 36px); }
+  .hi-ruta { justify-self: stretch; justify-content: space-between; bottom: max(8px, env(safe-area-inset-bottom)); margin: 0 max(8px, var(--margen) - 8px) 8px; max-width: 560px; padding: 4px 4px 4px 6px; }
+  .hi-ruta ol { flex: 1; max-width: 330px; justify-content: space-between; } .hi-ruta li button { width: clamp(24px, 14vw - 21px, 40px); }
+  .hi-ruta ol::before, .hi-ruta ol::after { left: calc(clamp(24px, 14vw - 21px, 40px) / 2); right: calc(clamp(24px, 14vw - 21px, 40px) / 2); }
   .hi-texto :is(h2, h3) { font-size: clamp(27px, 8.4vw, 50px); }
   .hi-texto p { margin-top: 12px; font-size: clamp(15.5px, 4.4vw, 21px); line-height: 1.42; }
   .hi-ramos { margin-top: 12px; } .hi-ramos label { flex: 1; } .hi-ramos span { padding: 10px 4px; text-align: center; font-size: clamp(14px, 4.2vw, 18px); }
@@ -105,9 +131,16 @@
     @media (prefers-reduced-motion: no-preference) { #historia[data-viva] .hi-texto { animation-range: cover 34% cover 42%, cover 57% cover 65%; } }
   }
 }
+/* Teléfonos bajos: la letra cede para que el texto no suba sobre el dibujo. */
+@media (max-aspect-ratio: 6/5) and (max-height: 620px) {
+  .hi-texto { margin-bottom: calc(13svh / var(--z, 1) + 40px); } .hi-texto :is(h2, h3) { font-size: clamp(23px, 7.6vw, 30px); }
+  .hi-texto p { margin-top: 8px; font-size: 14.5px; line-height: 1.36; } .hi-ramos { margin-top: 6px; } .hi-ramos span { padding-block: 7px; }
+}
 /* Teléfono acostado. */
 @media (max-height: 480px) and (min-aspect-ratio: 6/5) {
   .hi-texto :is(h2, h3) { font-size: 26px; } .hi-texto p { margin-top: 10px; font-size: 15px; line-height: 1.4; }
+  .hi-ruta { bottom: max(6px, env(safe-area-inset-bottom)); margin-bottom: 6px; padding: 2px 3px 2px 6px; } .hi-ruta li button, .hi-sigue { min-height: 38px; height: 38px; }
+  .hi-texto { padding-bottom: 30px; }
   .hi-ramos, .hi-salta, .hi-repite, .viva .hi-pedir { margin-top: 8px; } .hi-ramos span { padding: 7px 8px; font-size: 15px; } .viva .hi-texto .acciones { margin-top: 12px; }
 }
 @media (max-width: 299px) { #historia { display: none !important; } }

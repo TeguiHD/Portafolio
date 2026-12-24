@@ -17,7 +17,19 @@
 .elige-ejemplo a:hover { color: var(--txt); text-decoration-color: currentColor; }
 .elige-ejemplo a:focus-visible { outline: 3px solid var(--txt); outline-offset: 4px; }
 
+/* La invitación a bajar: la flecha se asoma unas veces y se queda quieta. */
+.in-baja { display: inline-flex; align-items: center; gap: 10px; justify-self: start; min-height: 44px; color: var(--txt); font-size: 17px; font-weight: 650; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 5px; }
+.in-baja:hover { text-decoration-color: currentColor; }
+.in-baja:focus-visible { outline: 3px solid var(--txt); outline-offset: 4px; }
+/* Con lugar dicho en las tres: al compartir fila, la grilla correría el texto a la otra columna. */
+@media (min-width: 901px) { .in-texto { grid-area: 1 / 1; } .in-escena { grid-area: 1 / 2; } .in-baja { grid-area: 2 / 1; } }
+/* Con espacio, bajo el texto y a la vista sin bajar. */
+@media (min-width: 1100px) and (min-height: 761px) { .in-baja { grid-area: 1 / 1; align-self: end; z-index: 3; } }
+@media (prefers-reduced-motion: no-preference) { .in-baja svg { animation: in-asoma 1.5s 1.2s var(--curva) 4; } }
+@keyframes in-asoma { 45% { transform: translateY(6px); } }
+
 @media (max-width: 900px) {
+  .in-baja { justify-self: center; }
   .viva-portada #inicio { padding: 92px 0 24px; min-height: 0; }
   .in-rejilla { grid-template-columns: minmax(0, 1fr); }
   .in-texto .bajada { margin-top: 18px; }
