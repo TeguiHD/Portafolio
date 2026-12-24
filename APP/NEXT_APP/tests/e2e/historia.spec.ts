@@ -201,6 +201,9 @@ for (const [ancho, alto] of [[320, 568], [360, 640], [390, 844], [768, 1024], [8
             const corrida = await page.locator(".hi-pasos").evaluate((ol, n) => { const o = ol.getBoundingClientRect(), r = ol.children[n]!.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - (o.top + ((n + 0.5) / 6) * o.height)); }, i);
             expect(corrida, `escena ${i + 1}: está donde la busca su parada`).toBeLessThanOrEqual(2);
         }
+        // El espacio que guarda por los enlaces queda después de la escena: la escena termina junto con la lista y su texto no sube sobre el mapa.
+        const [finLista, finEscena] = await page.evaluate(() => { const h = document.querySelector("#historia")!, l = h.querySelector(".hi-pasos")!; scrollTo({ top: scrollY + h.getBoundingClientRect().bottom, behavior: "instant" }); return [l.getBoundingClientRect().bottom, h.querySelector(".hi-escena")!.getBoundingClientRect().bottom]; });
+        expect(Math.abs(finLista! - finEscena!), "la escena termina con su último texto").toBeLessThanOrEqual(2); await irA(page, PARADAS[5]!);
         const barra = (await page.locator(".hi-ruta").boundingBox())!;
         for (const q of await page.locator(".hi-ruta button").all()) { const b = (await q.boundingBox())!; expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(24); expect(b.x + b.width, "dentro de la barra").toBeLessThanOrEqual(barra.x + barra.width); }
         expect(await siguiente(page).evaluate((e) => e.scrollWidth - e.clientWidth), "«Siguiente» cabe en su botón").toBeLessThanOrEqual(0);
