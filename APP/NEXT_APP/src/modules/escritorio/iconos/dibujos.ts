@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-taca-taca" | "juego-pool" | "juego-rayuela" | "juego-dudo" | "juego-la-feria" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-taca-taca" | "juego-pool" | "juego-rayuela" | "juego-dudo" | "juego-la-feria" | "juego-turno-de-noche" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -106,6 +106,13 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<circle cx="15" cy="27" r="6.5" fill="#ff8b22"/><circle cx="27" cy="25" r="8" fill="#3f9a4c"/><path d="M23 18.500c-2 4-2 9 0 13M31 18.500c2 4 2 9 0 13M27 17v16" fill="none" stroke="#1c5a30" stroke-width="1.600"/><circle cx="36.500" cy="28" r="5" fill="#e8364c"/>`
         + `<path d="M8 30h32v8a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2Z" fill="#c28b50"/><path d="M8 35h32" stroke="#7d5229" stroke-width="1.400"/>`
         + `<path d="M4 13a9 9 0 0 1 9-9h22a9 9 0 0 1 9 9v1.500a4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0 4 4 0 0 1-8 0Z" fill="#fff6e6"/><path d="M12 4.100V14.500a4 4 0 0 1-8 0V13a9 9 0 0 1 8-8.900ZM20 4h8v10.500a4 4 0 0 1-8 0ZM36 4.100V14.500a4 4 0 0 0 8 0V13a9 9 0 0 0-8-8.900Z" fill="#e2483f"/>`,
+
+    // Turno de noche: el rack con una luz en rojo y la luna.
+    "juego-turno-de-noche": (u) => `<defs>${lineal(`${u}a`, "#33528f", "#0f1b36", 0, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><path d="M38.500 14.200a5.600 5.600 0 1 1-6.300-7.400 4.600 4.600 0 0 0 6.300 7.400Z" fill="#ffe9b8"/>`
+        + `<rect x="10" y="13" width="19" height="27" rx="2.500" fill="#0a1226"/><rect x="12" y="15.500" width="15" height="6" rx="1.200" fill="#3b5488"/><rect x="12" y="23.500" width="15" height="6" rx="1.200" fill="#3b5488"/><rect x="12" y="31.500" width="15" height="6" rx="1.200" fill="#3b5488"/>`
+        + `<circle cx="15" cy="18.500" r="1.500" fill="#6fe3cf"/><circle cx="15" cy="26.500" r="1.500" fill="#ff6a55"/><circle cx="15" cy="34.500" r="1.500" fill="#6fe3cf"/><path d="M19 18.500h5.500M19 26.500h5.500M19 34.500h5.500" stroke="#8fa6d6" stroke-width="1.400" stroke-linecap="round"/>`
+        + `<path d="M33 29.500l3.200 3-3.200 3M37.500 36h3.500" fill="none" stroke="#6fe3cf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`,
 
     // Comuna: la silueta de Quilpué como pieza de madera.
     "juego-comuna": (u) => `<defs>${lineal(`${u}a`, "#35528c", "#17233f", 0, 1)}<path id="${u}c" d="M15.7 15.5L16.9 20.0L18.8 21.3L21.0 22.4L23.9 23.2L26.0 23.9L27.6 24.3L29.0 24.0L30.5 22.4L34.0 21.3L35.7 20.1L36.3 22.3L37.1 24.6L37.5 27.5L35.8 27.9L35.6 28.3L34.1 29.3L31.4 28.9L28.5 29.2L25.6 29.8L24.8 30.3L22.8 29.1L21.4 28.7L19.7 27.8L17.9 26.7L16.1 26.3L13.2 25.2L11.4 24.1L11.3 22.3L11.3 20.4L10.8 18.2L11.8 15.7L13.3 14.8Z"/></defs>`

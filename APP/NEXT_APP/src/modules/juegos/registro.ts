@@ -33,6 +33,7 @@ export const ESCENAS: Partial<Record<SlugJuego, ComponentType<PropsEscena>>> = {
     rayuela: dynamic(() => import("./rayuela/Rayuela").then((m) => conPrimerToque(m.Rayuela))),
     dudo: dynamic(() => import("./dudo/Dudo").then((m) => conPrimerToque(m.Dudo))),
     "la-feria": dynamic(() => import("./feria/Feria").then((m) => conPrimerToque(m.Feria))),
+    "turno-de-noche": dynamic(() => import("./turno/Turno").then((m) => conPrimerToque(m.Turno))),
     comuna: dynamic(() => import("./comuna/Comuna").then((m) => conPrimerToque(m.Comuna))),
     pichanga: dynamic(() => import("./pichanga/Pichanga").then((m) => conPrimerToque(m.Pichanga))),
     volantines: dynamic(() => import("./volantines/Volantines").then((m) => conPrimerToque(m.Volantines))),

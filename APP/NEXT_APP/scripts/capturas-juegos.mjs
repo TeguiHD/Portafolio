@@ -124,6 +124,23 @@ const POSICIONES = {
             await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
         },
     },
+    // La sala con el rack en rojo, agrandada: la consola en chico no se lee.
+    "turno-de-noche": {
+        ventana: { width: 1600, height: 1000 },
+        area: ".tn-sala",
+        clave: "juegos:turno-de-noche:partida",
+        valor: { v: 1, casos: {} },
+        antes: async (pagina) => {
+            await pagina.locator(".tn-sala canvas[data-vivo]").waitFor({ timeout: 60_000 });
+            await pagina.getByRole("button", { name: /Error al conectar/ }).click();
+            await pagina.getByRole("button", { name: "Volver a la página" }).click();
+            // Fuera del panel: ahí adentro no puede crecer.
+            await pagina.evaluate(() => document.body.append(document.querySelector(".tn-sala")));
+            await pagina.addStyleTag({ content: ".tn-sala { position: fixed !important; inset: 40px auto auto 40px !important; width: 1520px !important; height: 855px !important; aspect-ratio: auto !important; border-radius: 0 !important; z-index: 9999; } .tn-sala canvas { inset: -9% -9% -13% !important; width: 118% !important; height: 122% !important; }" });
+            await pagina.mouse.move(0, 0);
+            await pagina.waitForTimeout(2500);
+        },
+    },
     // Un día ya pasado (no cuenta la respuesta del que se juega), con tres intentos.
     comuna: {
         ventana: { width: 1600, height: 1000 },
@@ -168,7 +185,7 @@ const POSICIONES = {
 
 const TABLEROS = new Set(["colectivo", "gato", "cuatro-en-linea", "ajedrez", "buscaminas", "sudoku", "damas", "reversi"]);
 /** Escenas anchas: se recortan por dentro, sin el borde ni el panel. */
-const LLENAS = new Set(["pool", "empalme"]);
+const LLENAS = new Set(["pool", "empalme", "turno-de-noche"]);
 const DESDE = process.env.DESTINO ?? DESTINO;
 const slugs = process.argv.slice(2);
 if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {
@@ -186,7 +203,7 @@ try {
         await pagina.addInitScript(([k, v]) => localStorage.setItem(k, v), [clave, JSON.stringify(valor)]);
         await pagina.goto(`${BASE}/juegos/${slug}`, { waitUntil: "networkidle" });
         // Sin las luces ni las partículas del fondo: la tarjeta muestra el juego.
-        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta, .pi-escenario canvas, .po-escenario canvas) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
+        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta, .pi-escenario canvas, .po-escenario canvas, .tn-sala canvas) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
         await pagina.locator(".pt").waitFor();
         // La tarjeta vale todo el año: sin los adornos de la temporada en que se capturó.
         await pagina.evaluate(() => document.documentElement.removeAttribute("data-temporada"));

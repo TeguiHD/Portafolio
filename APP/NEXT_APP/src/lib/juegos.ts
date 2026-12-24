@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "taca-taca" | "pool" | "rayuela" | "dudo" | "la-feria" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "taca-taca" | "pool" | "rayuela" | "dudo" | "la-feria" | "turno-de-noche" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 /** Con quién se juega: el filtro de /juegos. */
 export type ConQuien = "solo" | "bot" | "duo" | "linea";
@@ -158,6 +158,27 @@ export const JUEGOS: Juego[] = [
         },
         creditos: [],
         tam: [1180, 780],
+    },
+    {
+        slug: "turno-de-noche",
+        nombre: "Turno de noche",
+        resumen: "Un servidor con problemas y una consola: cinco llamados que se resuelven con los comandos de verdad.",
+        descripcion: "Quedaste a cargo del servidor de un aula virtual y el teléfono suena cinco veces: avisos que no salen, un disco lleno, "
+            + "permisos mal puestos después de subir archivos, un certificado vencido y alguien probando claves. Escribes en una consola "
+            + "como la de Linux, con archivos, servicios, registros y cortafuegos inventados, y ves al lado lo mismo que ve la gente. Hay "
+            + "pistas por si te atascas, y al terminar cada caso se explica qué pasó y cómo se previene. Todo ocurre en la página: no hay "
+            + "ningún servidor real detrás.",
+        tipo: "propio",
+        solitario: true,
+        detalle: "Cinco casos, con pistas",
+        con: ["solo"],
+        genero: "Consola",
+        controles: {
+            pc: ["Escribir: un comando y Enter", "Completar: Tab", "Repetir: flecha arriba", "Limpiar: Ctrl + L"],
+            tactil: ["Armar el comando: toca los que propone la consola", "Mandarlo: Enviar"],
+        },
+        creditos: [],
+        tam: [1180, 760],
     },
     {
         slug: "comuna",
