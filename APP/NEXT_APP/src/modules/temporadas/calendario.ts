@@ -27,16 +27,22 @@ export function pascua(anio: number): [number, number] {
     return [Math.floor(n / 31), (n % 31) + 1];
 }
 
+/**
+ * Año, mes (1–12) y día de Chile en ese instante, sin Intl. Autocontenida: la usa el script del `<head>`, y pedirle la zona
+ * horaria a Intl carga la base de zonas del mundo antes del primer pintado (8 ms en un PC, varias veces eso en un teléfono).
+ * Invierno (UTC−4): desde la medianoche del primer sábado de abril hasta la del primer sábado de septiembre. El resto, UTC−3.
+ * Una prueba la compara con Intl hora por hora; si la ley cambia las fechas, ahí se nota.
+ */
+export function fechaDeChile(ms: number): [number, number, number] {
+    const anio = new Date(ms).getUTCFullYear();
+    const cambio = (mes: number, hora: number) => Date.UTC(anio, mes, 2 + ((7 - new Date(Date.UTC(anio, mes, 2)).getUTCDay()) % 7), hora);
+    const c = new Date(ms - (ms >= cambio(3, 3) && ms < cambio(8, 4) ? 4 : 3) * 36e5);
+    return [c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate()];
+}
+
 /** La temporada vigente en ese instante (fecha de Chile), o null. Autocontenida: ver arriba. */
-export function temporadaEn(ms: number, calcPascua: (anio: number) => [number, number]): Temporada | null {
-    const partes = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(ms));
-    let a = 0, m = 0, d = 0;
-    for (const p of partes) {
-        if (p.type === "year") a = Number(p.value);
-        else if (p.type === "month") m = Number(p.value);
-        else if (p.type === "day") d = Number(p.value);
-    }
-    const k = m * 100 + d;
+export function temporadaEn(ms: number, calcPascua: (anio: number) => [number, number], fecha: (ms: number) => [number, number, number]): Temporada | null {
+    const [a, m, d] = fecha(ms), k = m * 100 + d;
     if (k >= 1201 && k <= 1226) return "navidad";
     if (k >= 1227 || k <= 102) return "anio-nuevo";
     if (k >= 210 && k <= 215) return "san-valentin";
@@ -50,12 +56,12 @@ export function temporadaEn(ms: number, calcPascua: (anio: number) => [number, n
 
 /** La temporada vigente ahora (o en `ms`), con la fecha de Chile. */
 export function temporada(ms = Date.now()): Temporada | null {
-    return temporadaEn(ms, pascua);
+    return temporadaEn(ms, pascua, fechaDeChile);
 }
 
 /** El año en Chile en ese instante: con él se recuerda que alguien apagó los adornos de esta temporada (y no de la próxima). */
 export function anioDe(ms = Date.now()): number {
-    return Number(new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric" }).format(new Date(ms)));
+    return fechaDeChile(ms)[0];
 }
 
 /**
@@ -63,10 +69,8 @@ export function anioDe(ms = Date.now()): number {
  * Año Nuevo cruza el cambio de año, así que va con el año que empieza: del 27-12-2026 al 2-1-2027 es «anio-nuevo-2027».
  * Autocontenida: también la usa el script en línea.
  */
-export function claveApagado(t: string, ms: number): string {
-    const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric", month: "numeric" }).formatToParts(new Date(ms));
-    const v = (k: string) => Number((p.find((x) => x.type === k) || { value: "0" }).value);
-    return t + "-" + (t === "anio-nuevo" && v("month") === 12 ? v("year") + 1 : v("year"));
+export function claveApagado(t: string, fecha: readonly [number, number, number]): string {
+    return t + "-" + (t === "anio-nuevo" && fecha[1] === 12 ? fecha[0] + 1 : fecha[0]);
 }
 
 /**
@@ -153,12 +157,12 @@ export const RUTAS_HUEVITOS: readonly string[] = ["/", "/juegos", "/herramientas
  * - Dentro de una ventana del modo escritorio no hay adornos.
  * Cada acceso al almacenamiento va en try: en algunos modos privados lanzan.
  */
-export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua, clave: typeof claveApagado, rutas: readonly string[]): void {
+export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua, clave: typeof claveApagado, fecha: typeof fechaDeChile, rutas: readonly string[]): void {
     const raiz = document.documentElement;
     if (raiz.hasAttribute("data-ventana")) return;
     const validas = ["navidad", "anio-nuevo", "san-valentin", "pascua", "fiestas-patrias", "halloween"];
     const ahora = Date.now();
-    let t: string | null = en(ahora, calc), vista: string | null = null;
+    let t: string | null = en(ahora, calc, fecha), vista: string | null = null;
     const pedida = new URLSearchParams(location.search).get("temporada");
     if (pedida && (pedida === "ninguna" || validas.indexOf(pedida) >= 0)) vista = pedida;
     try {
@@ -170,13 +174,13 @@ export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua, cl
     // La vigente queda anotada aunque esté apagada: el pie la usa para ofrecer «Encender».
     if (t) {
         raiz.dataset.temporadaVigente = t;
-        const anio = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric" }).format(new Date(ahora));
+        const hoy = fecha(ahora);
         try {
-            if (localStorage.getItem("adornos-apagados") === clave(t, ahora)) t = null;
+            if (localStorage.getItem("adornos-apagados") === clave(t, hoy)) t = null;
             // Pascua: si ya se encontraron los cinco huevitos este año, el punto dorado va desde el primer pintado. Cuenta
             // cada página una vez y solo las que tienen huevito (lo guardado puede venir alterado).
             if (t === "pascua") {
-                const lista: unknown = JSON.parse(localStorage.getItem("pascua-" + anio) || "[]");
+                const lista: unknown = JSON.parse(localStorage.getItem("pascua-" + hoy[0]) || "[]");
                 const vistas: string[] = [];
                 if (Array.isArray(lista)) for (const r of lista) if (rutas.indexOf(r) >= 0 && vistas.indexOf(r) < 0) vistas.push(r);
                 if (vistas.length >= rutas.length) raiz.dataset.pascuaCompleta = "";
@@ -187,4 +191,4 @@ export function aplicarTemporada(en: typeof temporadaEn, calc: typeof pascua, cl
 }
 
 /** El código del script en línea: las funciones autocontenidas, llamadas con sus dependencias como argumentos. */
-export const CODIGO_TEMPORADA = `try{(${aplicarTemporada.toString()})(${temporadaEn.toString()},${pascua.toString()},${claveApagado.toString()},${JSON.stringify(RUTAS_HUEVITOS)})}catch(e){}`;
+export const CODIGO_TEMPORADA = `try{(${aplicarTemporada.toString()})(${temporadaEn.toString()},${pascua.toString()},${claveApagado.toString()},${fechaDeChile.toString()},${JSON.stringify(RUTAS_HUEVITOS)})}catch(e){}`;
