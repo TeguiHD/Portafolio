@@ -70,11 +70,15 @@ test("«Hoy» muestra lo pendiente y cifras reales (sin contar las visitas al pa
     const page = await abrir(browser);
     await page.goto("/admin");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hoy.");
-    await expect(page.locator(".hoy-resumen")).toHaveText("2 propuestas esperan firma, 2 mensajes sin leer y un cobro por vencer.");
+    await expect(page.locator(".hoy-resumen")).toHaveText(/^2 propuestas esperan firma, 2 mensajes sin leer, un paso de postulación esta semana y .+\.$/);
     const lista = page.locator(".hoy-lista");
     await expect(lista.getByRole("link", { name: /Propuesta 2026-801 para Empresa Ficticia/ })).toContainText("El código vence el");
     await expect(lista.getByRole("link", { name: /2 mensajes sin leer/ })).toHaveAttribute("href", "/admin/contact");
     await expect(lista.getByRole("link", { name: /Cuota 2 de 3, Empresa Ficticia/ })).toBeVisible();
+    // Lo propio también está, con lo urgente antes: la entrevista lleva derecho a su postulación.
+    const entrevista = lista.getByRole("link", { name: /Entrevista técnica, Acme SpA/ }); await expect(entrevista).toHaveAttribute("href", /\/admin\/jobs\/pipeline\?ver=/);
+    await expect(lista.getByRole("link", { name: /Una postulación sin respuesta/ })).toBeVisible();
+    const tonos = await lista.locator("a").evaluateAll((l) => l.map((a) => (a as HTMLElement).dataset.tono)); expect(tonos).toEqual([...tonos].sort((a, b) => ["aviso", "acento", "suave"].indexOf(a!) - ["aviso", "acento", "suave"].indexOf(b!)));
     // Lo sembrado: 30 días con 3 + (7d mod 11) visitas públicas cada uno, desde 40 direcciones; la del panel no cuenta.
     let total = 0; const ips = new Set<number>();
     for (let d = 0; d < 30; d++) for (let k = 0; k < 3 + ((d * 7) % 11); k++) { total++; ips.add((d * 13 + k) % 40); }
