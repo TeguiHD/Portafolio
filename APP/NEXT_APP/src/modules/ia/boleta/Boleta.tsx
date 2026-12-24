@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type DragEvent } from "react";
+import { CampoNumero } from "@/components/ui/CampoNumero";
 import { RUTAS_IA } from "@/lib/ia";
 import { bajarTexto, megas } from "../comun";
 import { FotoGrande, fotoDe } from "../foto";
@@ -21,16 +22,7 @@ type Mensaje =
 
 const NADA: Renglon = { x: 0, y: 0, largo: 1, alto: 1, giro: 0, texto: "", seguro: 0 };
 const entendida = (h: Hoja) => entender(lineas(h.renglones.map((r) => r ?? NADA)));
-const aNumero = (s: string) => { const n = s.replace(/[^\d-]/g, "").replace(/(?!^)-/g, ""); return n && n !== "-" ? Number(n.slice(0, 11)) : null; };
 let cuenta = 0;
-
-/** Un monto que se escribe suelto y se muestra con puntos al salir. */
-function Monto({ valor, nombre, alCambiar }: { valor: number | null; nombre: string; alCambiar: (n: number | null) => void }) {
-    // Al entrar no se toca lo escrito: cambiarlo ahí mueve el cursor y borra la selección.
-    const [escribe, setEscribe] = useState<string | null>(null), puesto = valor === null ? "" : valor.toLocaleString("es-CL");
-    return <input type="text" inputMode="numeric" autoComplete="off" className="bo-monto" aria-label={nombre} value={escribe ?? puesto}
-        onFocus={() => setEscribe(puesto)} onBlur={() => setEscribe(null)} onChange={(e) => { setEscribe(e.target.value); alCambiar(aNumero(e.target.value)); }} />;
-}
 
 export function Boleta() {
     const [hojas, setHojas] = useState<Hoja[]>([]), [cual, setCual] = useState(0), [baja, setBaja] = useState<number | null>(null), [error, setError] = useState(""), [aviso, setAviso] = useState(""), [encima, setEncima] = useState(false), [marca, setMarca] = useState<number[]>([]);
@@ -149,7 +141,7 @@ export function Boleta() {
                                     {b.detalle.map((d, i) => (
                                         <li key={d.de.length ? `l${d.de[0]}` : `n${i}`} data-dudoso={d.dudoso || undefined} onPointerEnter={() => setMarca(d.de)} onPointerLeave={() => setMarca([])} onFocus={() => setMarca(d.de)} onBlur={() => setMarca([])}>
                                             <input type="text" value={d.nombre} aria-label={`Nombre de la línea ${i + 1}`} onChange={(e) => enDetalle(i, { nombre: e.target.value })} />
-                                            <Monto valor={d.monto} nombre={`Monto de la línea ${i + 1}`} alCambiar={(n) => enDetalle(i, { monto: n ?? 0, dudoso: false })} />
+                                            <CampoNumero negativos className="bo-monto" valor={d.monto} aria-label={`Monto de la línea ${i + 1}`} alCambiar={(n) => enDetalle(i, { monto: n ?? 0, dudoso: false })} />
                                             <button type="button" className="bo-quita" aria-label={`Quitar ${d.nombre || `la línea ${i + 1}`}`} onClick={() => { setMarca([]); poner({ detalle: b.detalle.filter((_, k) => k !== i) }); }}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg></button>
                                             {d.dudoso && <small>Se leyó con dudas: compáralo con la foto.</small>}
                                         </li>
@@ -157,9 +149,9 @@ export function Boleta() {
                                 </ul>
                                 {hoja.datos && <button type="button" className="bo-suma" onClick={() => poner({ detalle: [...b.detalle, { nombre: "", monto: 0, de: [], dudoso: false }] })}>Agregar una línea</button>}
                                 <div className="bo-total">
-                                    {(b.neto !== null || hoja.datos) && <div><span>Neto</span><Monto valor={b.neto} nombre="Neto" alCambiar={(neto) => poner({ neto })} /></div>}
-                                    {(b.iva !== null || hoja.datos) && <div><span>IVA</span><Monto valor={b.iva} nombre="IVA" alCambiar={(iva) => poner({ iva })} /></div>}
-                                    <div data-total=""><span>Total</span><Monto valor={b.total} nombre="Total" alCambiar={(total) => poner({ total })} /></div>
+                                    {(b.neto !== null || hoja.datos) && <div><span>Neto</span><CampoNumero negativos className="bo-monto" valor={b.neto} aria-label="Neto" alCambiar={(neto) => poner({ neto })} /></div>}
+                                    {(b.iva !== null || hoja.datos) && <div><span>IVA</span><CampoNumero negativos className="bo-monto" valor={b.iva} aria-label="IVA" alCambiar={(iva) => poner({ iva })} /></div>}
+                                    <div data-total=""><span>Total</span><CampoNumero negativos className="bo-monto" valor={b.total} aria-label="Total" alCambiar={(total) => poner({ total })} /></div>
                                 </div>
                                 {hoja.datos && <>
                                     <ul className="bo-revision" aria-label="Lo que se revisó">{rs.length ? rs.map((r) => <li key={r.id} data-bien={r.bien || undefined}><svg viewBox="0 0 20 20" aria-hidden="true">{r.bien ? <path d="M4 10.500l4 4 8-9" /> : <path d="M10 3.500v8M10 15.500v.5" />}</svg><span>{r.dice}</span></li>) : <li><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.500v8M10 15.500v.5" /></svg><span>Se leyó el texto, pero no se reconoce un total ni un detalle. Escríbelos o copia el texto de abajo.</span></li>}</ul>
