@@ -205,8 +205,10 @@ export default function SobreMiPage() {
                                 <h3>NACETI <span>blog y panel de publicación a medida</span></h3>
                                 <p>
                                     Sitio sobre perimenopausia, menopausia y climaterio, con foco en el trabajo. Tiene un panel propio, hecho con
-                                    Laravel y Filament, para escribir, revisar y publicar artículos, columnas y entrevistas sin tocar código. El
-                                    logo y la paleta son de un diseñador externo; el sitio y el panel los desarrollé yo.
+                                    Laravel y Filament, para escribir, revisar y publicar artículos, columnas y entrevistas sin tocar código. Un
+                                    asistente de IA propone versiones más claras o más cortas de un párrafo, corrige la ortografía y sugiere
+                                    títulos; quien escribe ve el antes y el después, y decide. El logo y la paleta son de un diseñador externo;
+                                    el sitio y el panel los desarrollé yo.
                                 </p>
                                 <a className="enlace-ir" href="https://naceti.cl" target="_blank" rel="noopener noreferrer">naceti.cl ↗</a>
                             </article>

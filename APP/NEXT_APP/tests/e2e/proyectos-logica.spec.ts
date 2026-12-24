@@ -23,4 +23,6 @@ test("un proyecto con enlace externo muestra capturas reales, y NACETI no promet
     for (const c of casos.filter((x) => x.external)) { expect(c.recreado, c.corto).toBe(false); expect(c.href).toBe(`https://${c.direccion}`); }
     const n = casos.find((c) => c.id === "naceti")!;
     expect(n.description).toMatch(/panel propio para publicar/); expect(n.description).not.toMatch(/^Publica|que publica/);
+    // Lo que distingue al proyecto es el asistente de redacción, no su formulario de contacto. La IA propone: no se dice que escriba sola.
+    expect(n.description).toMatch(/asistente de IA/); expect(n.description).toMatch(/quien escribe decide/); expect(n.vistas.map((v) => v.nombre)).toEqual(["Para organizaciones", "Portada"]);
 });
