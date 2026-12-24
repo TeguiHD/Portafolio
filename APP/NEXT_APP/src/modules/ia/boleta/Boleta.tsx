@@ -99,7 +99,7 @@ export function Boleta() {
             <div className="ia-fuente">
                 <div className="ia-acciones">
                     <button type="button" className="boton lleno" onClick={() => archivo.current?.click()}>{hojas.length ? "Agregar otra boleta" : "Elegir una o más fotos"}</button>
-                    {!hojas.length && <button type="button" className="boton" onClick={() => void ejemplo()}>Probar con una boleta de ejemplo</button>}
+                    {!hojas.length && <button type="button" className="boton linea" onClick={() => void ejemplo()}>Probar con una boleta de ejemplo</button>}
                     <input ref={archivo} type="file" accept="image/*" multiple hidden onChange={(e: ChangeEvent<HTMLInputElement>) => { const fs = [...(e.target.files ?? [])]; e.target.value = ""; deArchivos(fs); }} />
                 </div>
                 {!hojas.length && <p className="ia-nota">En el celular puedes sacarle la foto ahí mismo. También puedes arrastrarla aquí o pegarla. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. La foto no sale de tu equipo.</p>}

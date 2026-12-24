@@ -368,7 +368,7 @@ export function Tararea() {
                 ) : (
                     <div className="ia-acciones">
                         <button type="button" className="boton lleno" onClick={() => void grabar()} disabled={ocupado}>Tararear con el micrófono</button>
-                        <button type="button" className="boton" onClick={() => archivo.current?.click()} disabled={ocupado}>Elegir un audio</button>
+                        <button type="button" className="boton linea" onClick={() => archivo.current?.click()} disabled={ocupado}>Elegir un audio</button>
                         <input ref={archivo} type="file" accept="audio/*,video/*" hidden onChange={alElegir} />
                     </div>
                 )}
@@ -403,9 +403,9 @@ export function Tararea() {
                             {sonando
                                 ? <button type="button" className="boton lleno" onClick={detenerSonido}>Detener</button>
                                 : <button type="button" className="boton lleno" onClick={() => escuchar("notas")}>Escuchar las notas</button>}
-                            <button type="button" className="boton" onClick={() => escuchar("voz")} disabled={!!sonando}>Escuchar tu voz</button>
-                            <button type="button" className="boton" onClick={() => escuchar("juntas")} disabled={!!sonando}>Las dos juntas</button>
-                            <button type="button" className="boton" onClick={bajarMidi}>Bajar MIDI</button>
+                            <button type="button" className="boton linea" onClick={() => escuchar("voz")} disabled={!!sonando}>Escuchar tu voz</button>
+                            <button type="button" className="boton linea" onClick={() => escuchar("juntas")} disabled={!!sonando}>Las dos juntas</button>
+                            <button type="button" className="boton linea" onClick={bajarMidi}>Bajar MIDI</button>
                         </div>
                         <h3 className="ia-subtitulo">Las notas</h3>
                         <p className="ia-lista-notas">{r.notas.map((n) => nombreNota(n.midi)).join(" ")}</p>

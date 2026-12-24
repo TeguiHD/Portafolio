@@ -268,7 +268,7 @@ export function Voz() {
                 ) : (
                     <div className="ia-acciones">
                         <button type="button" className="boton lleno" onClick={() => void grabar()} disabled={ocupado}>Grabar con el micrófono</button>
-                        <button type="button" className="boton" onClick={() => archivo.current?.click()} disabled={ocupado}>Elegir un audio o video</button>
+                        <button type="button" className="boton linea" onClick={() => archivo.current?.click()} disabled={ocupado}>Elegir un audio o video</button>
                         <input ref={archivo} type="file" accept="audio/*,video/*" hidden onChange={alElegir} />
                     </div>
                 )}
@@ -312,9 +312,9 @@ export function Voz() {
                             ))}
                         </p>
                         <div className="ia-acciones">
-                            <button type="button" className="boton" onClick={() => void navigator.clipboard?.writeText(r.texto)}>Copiar el texto</button>
-                            <button type="button" className="boton" onClick={() => bajarTexto(`${nombreBase}.txt`, r.texto)}>Bajar .txt</button>
-                            <button type="button" className="boton" onClick={() => bajarTexto(`${nombreBase}.srt`, srt(r.palabras), "application/x-subrip")}>Bajar subtítulos (.srt)</button>
+                            <button type="button" className="boton linea" onClick={() => void navigator.clipboard?.writeText(r.texto)}>Copiar el texto</button>
+                            <button type="button" className="boton linea" onClick={() => bajarTexto(`${nombreBase}.txt`, r.texto)}>Bajar .txt</button>
+                            <button type="button" className="boton linea" onClick={() => bajarTexto(`${nombreBase}.srt`, srt(r.palabras), "application/x-subrip")}>Bajar subtítulos (.srt)</button>
                         </div>
                     </div>
                     <Metricas a={r.analisis} />
