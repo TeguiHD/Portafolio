@@ -2,12 +2,15 @@ import { verifyAnyRole } from "@/lib/auth/dal";
 import { getUserEffectivePermissions } from "@/lib/permission-check";
 import { prisma } from "@/lib/prisma";
 import { Armazon, type Conteos } from "@/modules/admin/armazon/Armazon";
+import { APP_PANEL } from "@/lib/app-panel";
+import type { Metadata } from "next";
 import { Toaster } from "sonner";
 import "./utilidades.css";
 import "./tema-panel.css";
 
 // Force dynamic rendering - admin pages require authentication
 export const dynamic = 'force-dynamic';
+export const metadata: Metadata = APP_PANEL;
 
 /** Lo que va al lado de cada sección en el riel: propuestas por firmar y mensajes sin leer (solo con permiso). */
 async function conteos(userId: string, permisos: Set<string>, con2fa: boolean): Promise<Conteos> {

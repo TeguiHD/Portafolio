@@ -11,8 +11,10 @@ import { useAtajo } from "@/hooks/useAtajo";
 import { NotificationButton } from "@/modules/admin/components/NotificationPanel";
 import { ACCIONES, GRUPOS, INICIO, EN_CELULAR, activo, migas, puede, type Destino } from "./navegacion";
 import { anotarReciente, guarda, leerRecientes, leerTecla } from "./paleta";
+import { AppPanel, InstalarPanel } from "./AppPanel";
 import { Buscador } from "./Buscador";
 import { Atajos } from "./Atajos";
+import { yaEsDelPanel } from "@/modules/medidas/propio";
 import "./armazon.css";
 
 const RETORNO_2FA = "admin-mfa-return-to";
@@ -40,7 +42,7 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
     const falta2fa = bloqueado && ruta !== "/admin/profile";
 
     // Algunos modales se montan en <body> con createPortal: con la clase en el body también toman el tema del panel.
-    useEffect(() => { document.body.classList.add("panel"); return () => document.body.classList.remove("panel"); }, []);
+    useEffect(() => { yaEsDelPanel(); document.body.classList.add("panel"); return () => document.body.classList.remove("panel"); }, []);
 
     useEffect(() => {
         if (!falta2fa) return;
@@ -112,6 +114,7 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
             <aside className="ad-riel" aria-label="Secciones del panel">
                 <Link className="ad-marca" href="/admin"><span>devnico<b>.</b>cl</span><small>panel</small></Link>
                 <nav className="ad-nav" aria-label="Secciones">{lista()}</nav>
+                <InstalarPanel />
                 <Yo user={user} bloqueado={bloqueado} />
             </aside>
 
@@ -126,9 +129,10 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
                     </button>
                     <div className="ad-avisos"><NotificationButton /></div>
                     <a className="ad-icono ad-solo-ancho" href="/" target="_blank" rel="noopener" aria-label="Ver el sitio (nueva pestaña)" title="Ver el sitio"><ArrowUpRight size={18} aria-hidden="true" /></a>
-                    <button type="button" className="ad-icono" onClick={() => signOut({ callbackUrl: "/" })} aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} aria-hidden="true" /></button>
+                    <button type="button" className="ad-icono" onClick={() => signOut({ callbackUrl: matchMedia("(display-mode: standalone)").matches ? "/acceso" : "/" })} aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} aria-hidden="true" /></button>
                 </header>
 
+                <AppPanel pendientes={(conteos.mensajes ?? 0) + (conteos.propuestas ?? 0)} />
                 <main id="main-content" className="ad-contenido">{children}</main>
             </div>
 
@@ -151,6 +155,7 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
                     <button type="button" className="ad-icono" onClick={() => mas.current?.close()} aria-label="Cerrar"><X size={18} aria-hidden="true" /></button>
                 </div>
                 <nav className="ad-nav" aria-label="Todas las secciones">{lista(() => mas.current?.close())}</nav>
+                <InstalarPanel />
                 <Yo user={user} bloqueado={bloqueado} />
             </dialog>
 
