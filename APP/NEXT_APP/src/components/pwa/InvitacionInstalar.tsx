@@ -26,7 +26,8 @@ export function InvitacionInstalar() {
 
     useEffect(() => {
         if (!modo || bajo || !matchMedia("(pointer: coarse)").matches || descartadaHacePoco() || document.documentElement.hasAttribute("data-ventana")) return;
-        const alBajar = () => { if (scrollY > innerHeight * 0.8) setBajo(true); };
+        // En la portada espera a que termine la historia: abajo están las opciones que se tocan en ella.
+        const alBajar = () => { if (scrollY > innerHeight * 0.8 && (document.getElementById("historia")?.getBoundingClientRect().bottom ?? 0) < innerHeight * 0.5) setBajo(true); };
         addEventListener("scroll", alBajar, { passive: true });
         alBajar();
         return () => removeEventListener("scroll", alBajar);
