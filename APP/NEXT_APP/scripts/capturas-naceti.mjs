@@ -4,7 +4,7 @@
 import { createRequire } from "node:module"; import { mkdirSync } from "node:fs"; import { join, resolve } from "node:path";
 const pide = createRequire(join(process.cwd(), "package.json")), { chromium } = pide("playwright"), sharp = pide("sharp");
 const salida = resolve(process.argv[2] ?? "public/images/projects/viva"), sufijo = process.argv[3] ? `${process.argv[3]}-` : ""; mkdirSync(salida, { recursive: true });
-const VISTAS = [["organizaciones", "/organizaciones"], ["portada", "/"], ["contacto", "/contacto"]];
+const VISTAS = [["organizaciones", "/organizaciones"], ["portada", "/"]];
 const TIPOS = [{ nombre: "escritorio", ancho: 1440, alto: 900, base: 1440, anchos: [800, 1440] }, { nombre: "celular", ancho: 390, alto: 844, base: 560, anchos: [200, 400] }];
 const nav = await chromium.launch({ channel: "chrome" });
 for (const t of TIPOS) await Promise.all(VISTAS.map(async ([v, ruta]) => {
