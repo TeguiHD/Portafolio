@@ -16,6 +16,9 @@
 .inv-huellas { display: block; width: min(100%, 250px); margin-inline: auto; }
 @media (min-width: 900px) { .inv-lineas > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
+.inv-cita { margin-top: clamp(30px, calc(3.4vw / var(--z, 1)), 44px); padding-top: 22px; border-top: 1px solid var(--linea); } .inv-cita h3 { margin: 0 0 10px; font-size: 20px; font-weight: 700; letter-spacing: -.015em; } .inv-cita .jg-puntos + h3 { margin-top: 26px; }
+.inv-cita > p { margin: 0; max-width: 68ch; color: var(--mut); font-size: 16.5px; line-height: 1.6; } .inv-cita cite { color: var(--txt); } .inv-cita span { overflow-wrap: anywhere; }
+
 /* Las dos pantallas. El fondo gris es parte del estímulo: no cambia con el tema. */
 .hm-pantalla { display: block; width: 100%; height: auto; border-radius: 10px; font-family: var(--letra), system-ui, sans-serif; }
 .hm-pantalla text { font-variant-numeric: tabular-nums; }
@@ -180,6 +183,7 @@
 .inv-toma { color: var(--mut); font-size: 16px; } .inv-ir { align-items: baseline; }
 .inv-aprende { display: grid; border-top: 1px solid var(--linea); } .inv-lineas .inv-aprende p { display: grid; grid-template-columns: 4em minmax(0, 1fr); align-items: baseline; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: clamp(18px, calc(2vw / var(--z, 1)), 26px); font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; } .inv-lineas .inv-aprende p:last-child { color: var(--txt); } .inv-aprende span { font-size: 15px; font-weight: 450; color: var(--mut); font-variant-numeric: tabular-nums; }
 .inv-lineas .hm-nota { margin-top: 10px; font-size: 15px; }
+.inv-tokens { display: grid; gap: 8px; } .inv-lineas .inv-tokens p:not(.id-cuadros) { margin: 0; font-size: 15px; } .inv-lineas .inv-tokens .id-cuadros { max-width: none; margin: 0 0 8px; font-size: 14px; line-height: 1; }
 .se-puerta { display: grid; gap: 20px clamp(28px, calc(5vw / var(--z, 1)), 72px); } .se-puerta > div > p:not(.jg-otro) { max-width: 58ch; margin: 20px 0 0; color: var(--mut); font-size: 17px; line-height: 1.6; } .se-puerta p a:not(.enlace-ir) { color: var(--txt); text-decoration: underline var(--acento); text-underline-offset: .22em; } @media (min-width: 900px) { .se-puerta { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .hu-yema[data-viva] path { animation: none; } .ca-avance i, .ca-dos button { transition: none; } }
 
