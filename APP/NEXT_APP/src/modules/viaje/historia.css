@@ -40,12 +40,13 @@
 /* La calle entre las paradas, y lo que ya se recorrió. */
 .hi-ruta ol::before, .hi-ruta ol::after { content: ""; position: absolute; left: 17px; right: 17px; top: calc(50% - 1.5px); height: 3px; border-radius: 2px; background: #51607d; }
 .hi-ruta ol::after { background: #ffc65c; transform-origin: 0 50%; transform: scaleX(var(--va, 0)); }
-.hi-ruta li button { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
+/* Con dedo, el sitio da 44 px mínimos a cada botón: seis paradas así no dejan lugar a «Siguiente», que es el que se busca. */
+.hi-ruta li button { position: relative; z-index: 1; display: grid; place-items: center; width: 34px; min-width: 0; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; }
 .hi-ruta li button::before { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #0f1a31; border: 3px solid #8f9db8; box-sizing: border-box; transition: scale .25s var(--curva), border-color .25s, background-color .25s; }
 .hi-ruta li:has(~ li [aria-current]) button::before { background: #ffc65c; border-color: #ffc65c; }
 .hi-ruta li [aria-current]::before { scale: 1.7; background: #ffc65c; border-color: #ffc65c; }
 .hi-ruta li button:hover::before { border-color: #ffc65c; scale: 1.5; }
-.hi-sigue { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 1px 16px; border: 0; border-radius: 9px; background: #ffc65c; color: #2b1a02; font: inherit; font-size: 17px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .2s; }
+.hi-sigue { flex: none; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px 1px 16px; border: 0; border-radius: 9px; background: #ffc65c; color: #2b1a02; font: inherit; font-size: 17px; font-weight: 700; white-space: nowrap; cursor: pointer; transition: background-color .2s; }
 .hi-sigue:hover { background: #ffd689; }
 .hi-ruta button:focus-visible { outline: 3px solid #f3efe4; outline-offset: 2px; border-radius: 9px; }
 @media (prefers-reduced-motion: no-preference) {
