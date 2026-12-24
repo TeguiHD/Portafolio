@@ -9,7 +9,7 @@ import { esRutaTrampa } from "../../src/lib/rutas-trampa";
  */
 const RAIZ = join(import.meta.dirname, "../../src"), APP = join(RAIZ, "app");
 const archivos = (d: string): string[] => readdirSync(d, { withFileTypes: true, recursive: true }).filter((e) => e.isFile() && /\.tsx?$/.test(e.name)).map((e) => join(e.parentPath, e.name));
-const GUARDIA = /\b(verify\w*ForApi|verifySession|verifyAdmin|verifySuperAdmin|accesoFinanzas|conPermiso|requirePermission|requireAdmin|hasValidInternalSecret|withApiSecurity|secureApi\w*|apiSecurity\w*|auth|autoriza\w*|leerSesion\w*|sesionPortal\w*)\(/;
+const GUARDIA = /\b(verify\w*ForApi|negarSin|verifySession|verifyAdmin|verifySuperAdmin|accesoFinanzas|conPermiso|requirePermission|requireAdmin|hasValidInternalSecret|withApiSecurity|secureApi\w*|apiSecurity\w*|auth|autoriza\w*|leerSesion\w*|sesionPortal\w*)\(/;
 
 /** Públicas a propósito. */
 const PUBLICAS: Record<string, string> = {
