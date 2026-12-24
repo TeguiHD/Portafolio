@@ -4,6 +4,7 @@ import { CampoNumero } from "@/components/ui/CampoNumero";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useAbrirPorUrl } from "@/hooks/useAbrirPorUrl";
 import { Globe, Handshake, Package, Pencil, Plus, ScrollText, Server, Trash2, Wrench, type LucideIcon } from "lucide-react";
 import type { ExpenseCategory, ExpenseFrequency } from '@/generated/prisma/client';
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
@@ -270,6 +271,7 @@ export function ExpensesList({
         setExpenses(initialExpenses);
     }
     const [showCreate, setShowCreate] = useState(false);
+    useAbrirPorUrl("registrar", () => setShowCreate(true));
     const [editing, setEditing] = useState<ExpenseData | null>(null);
     const [catFilter, setCatFilter] = useState<ExpenseCategory | "ALL">("ALL");
     const [isPending, startTransition] = useTransition();

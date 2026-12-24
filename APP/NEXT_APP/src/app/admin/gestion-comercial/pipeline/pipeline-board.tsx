@@ -1,11 +1,12 @@
 "use client";
 
 import { CampoNumero } from "@/components/ui/CampoNumero";
-import { useState, useTransition, useCallback, useEffect, useMemo } from "react";
+import { useState, useTransition, useCallback, useMemo } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
+import { useAbrirPorUrl } from "@/hooks/useAbrirPorUrl";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import DialogoFormulario from "../dialogo-formulario";
 import SelectorBuscable from "../selector-buscable";
@@ -64,8 +65,6 @@ interface ClientOption {
 interface PipelineBoardProps {
     initialDeals: Deal[];
     clients: ClientOption[];
-    /** Llega con ?nueva=1 desde el resumen de Comercial: abre el formulario de oportunidad nueva. */
-    abrirNueva?: boolean;
     /** Puede crear contratos: una oportunidad ganada ofrece «Crear contrato». */
     puedeContratos?: boolean;
 }
@@ -557,7 +556,7 @@ function ActivityModal({
 // TABLERO
 // ============================================================================
 
-export function PipelineBoard({ initialDeals, clients, abrirNueva = false, puedeContratos = false }: PipelineBoardProps) {
+export function PipelineBoard({ initialDeals, clients, puedeContratos = false }: PipelineBoardProps) {
     const [deals, setDeals] = useState<Deal[]>(initialDeals);
     // Si el servidor manda otra lista (router.refresh tras crear o editar), esa manda.
     const [base, setBase] = useState(initialDeals);
@@ -565,18 +564,14 @@ export function PipelineBoard({ initialDeals, clients, abrirNueva = false, puede
         setBase(initialDeals);
         setDeals(initialDeals);
     }
-    const [showCreateModal, setShowCreateModal] = useState(abrirNueva);
+    const [showCreateModal, setShowCreateModal] = useState(false);
+    // Llega con ?nueva=1 desde el resumen de Comercial o desde el buscador.
+    useAbrirPorUrl("nueva", () => setShowCreateModal(true));
     const [editing, setEditing] = useState<Deal | null>(null);
     const [activityDealId, setActivityDealId] = useState<string | null>(null);
     const [etapaMovil, setEtapaMovil] = useState<DealStage>("PROSPECT");
     const [isPending, startTransition] = useTransition();
     const router = useRouter();
-    const ruta = usePathname();
-
-    // ?nueva=1 abre el formulario una vez; se quita de la URL para que recargar no lo vuelva a abrir.
-    useEffect(() => {
-        if (abrirNueva) router.replace(ruta, { scroll: false });
-    }, [abrirNueva, router, ruta]);
 
     const refreshDeals = useCallback(() => {
         router.refresh();

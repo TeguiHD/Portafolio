@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { textoOrigen } from "@/lib/contacto-origen";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
+import { useAbrirPorUrl } from "@/hooks/useAbrirPorUrl";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
 import {
@@ -80,6 +81,7 @@ export default function ContactPageClient() {
     // Filters. `search` es lo escrito; `busqueda`, lo que se consulta (300 ms después de dejar de escribir).
     const [search, setSearch] = useState("");
     const [busqueda, setBusqueda] = useState("");
+    useAbrirPorUrl("q", (t) => { setSearch(t); setBusqueda(t.trim()); setStatusFilter(""); setPage(1); });
     const [statusFilter, setStatusFilter] = useState<string>("");
     const [showSpam, setShowSpam] = useState(false);
     const [page, setPage] = useState(1);
@@ -247,7 +249,7 @@ export default function ContactPageClient() {
         <div className="max-w-[1180px] space-y-8">
             {/* Encabezado */}
             <header>
-                <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--txt)]">
+                <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 ad-titulo">
                     Mensajes de contacto
                     {unreadCount > 0 && (
                         <span className="text-[15px] font-semibold tracking-normal text-[var(--acento)]">
@@ -406,7 +408,7 @@ export default function ContactPageClient() {
                 </section>
 
                 {/* Detalle */}
-                <section ref={detalle} aria-label="Mensaje abierto" className="min-w-0 scroll-mt-20 rounded-xl border border-[var(--linea)] bg-[var(--sup)] lg:col-span-3">
+                <section ref={detalle} aria-label="Mensaje abierto" className={`min-w-0 scroll-mt-20 rounded-xl border border-[var(--linea)] bg-[var(--sup)] lg:col-span-3 ${selectedMessage ? "" : "max-lg:hidden"}`}>
                     {selectedMessage ? (
                         <div key={selectedMessage.id} className="flex h-full flex-col">
                             <div className="border-b border-[var(--linea)] p-4">

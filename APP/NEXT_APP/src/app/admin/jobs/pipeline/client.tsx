@@ -10,6 +10,7 @@ import { matchSearch } from "../utils";
 import { STATUS_LABELS } from "../types";
 import type { ApplicationItem, ApplicationStatus } from "../types";
 import { moveApplicationStatusAction, deleteApplicationAction } from "./actions";
+import { useAbrirPorUrl } from "@/hooks/useAbrirPorUrl";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { CAMPO, ENLACE, INTERRUPTOR, TITULO } from "../estilos";
 
@@ -43,6 +44,7 @@ export default function PipelineClient({
     // Se guarda el id para que el detalle abierto muestre la nota recién agregada cuando llegan los datos nuevos.
     const [selectedId, setSelectedId] = useState<string | null>(null);
     const selected = selectedId ? applications.find((a) => a.id === selectedId) ?? null : null;
+    useAbrirPorUrl("ver", setSelectedId);
     const id = useId();
 
     const filteredApplications = useMemo(() => {

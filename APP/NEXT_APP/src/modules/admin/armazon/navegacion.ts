@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
     Sun, ChartPie, Filter, Users, FileText, Package, CreditCard, Wallet, TrendingUp, IdCard, Briefcase,
-    Wrench, ChartLine, Mail, UserCog, Bell, ListChecks, ShieldCheck, Server, Link2,
+    Wrench, ChartLine, Mail, FilePlus2, UserPlus, HandCoins, ArrowLeftRight, Banknote, UserCog, Bell, ListChecks, ShieldCheck, Server, Link2,
 } from "lucide-react";
 import type { Role } from "@/generated/prisma/client";
 
@@ -21,49 +21,65 @@ export interface Destino {
     contador?: "propuestas" | "mensajes";
     /** Palabras extra para el buscador. */
     tambien?: string;
+    /** «g» y esta letra llevan a la sección. */
+    tecla?: string;
 }
+
+/** Algo que se hace desde el buscador, sin pasar antes por la sección: abre la página con su formulario listo. */
+export interface Accion { nombre: string; href: string; icono: LucideIcon; permiso: string; tambien?: string }
+
+export const ACCIONES: Accion[] = [
+    { nombre: "Nueva propuesta", href: "/admin/cotizaciones?nueva=1", icono: FilePlus2, permiso: "quotations.create", tambien: "crear cotización presupuesto" },
+    { nombre: "Nuevo cliente", href: "/admin/clientes?nuevo=1", icono: UserPlus, permiso: "quotations.create", tambien: "crear agregar empresa" },
+    { nombre: "Registrar pago", href: "/admin/gestion-comercial/pagos?registrar=1", icono: HandCoins, permiso: "crm.payments.manage", tambien: "cobro abono cuota nuevo" },
+    { nombre: "Nueva oportunidad", href: "/admin/gestion-comercial/pipeline?nueva=1", icono: Filter, permiso: "crm.pipeline.manage", tambien: "crear negocio pipeline" },
+    { nombre: "Registrar gasto", href: "/admin/gestion-comercial/gastos?registrar=1", icono: CreditCard, permiso: "crm.expenses.manage", tambien: "hosting dominio licencia nuevo" },
+    { nombre: "Anotar un movimiento", href: "/admin/finance/transactions/new", icono: ArrowLeftRight, permiso: "finance.transactions.create", tambien: "nueva transacción gasto ingreso finanzas" },
+    { nombre: "Buscar ofertas de trabajo", href: "/admin/jobs/portales", icono: Briefcase, permiso: "jobs.vacancies.view", tambien: "empleos portales vacantes" },
+    { nombre: "Medir un sueldo", href: "/admin/jobs/sueldos", icono: Banknote, permiso: "jobs.vacancies.view", tambien: "renta mercado líquido bruto" },
+];
 
 export interface Grupo { nombre: string; destinos: Destino[] }
 
-export const INICIO: Destino = { nombre: "Hoy", href: "/admin", icono: Sun, permiso: "dashboard.view", roles: ["SUPERADMIN", "ADMIN", "MODERATOR"], tambien: "dashboard escritorio inicio resumen" };
+export const INICIO: Destino = { nombre: "Hoy", href: "/admin", icono: Sun, permiso: "dashboard.view", roles: ["SUPERADMIN", "ADMIN", "MODERATOR"], tambien: "dashboard escritorio inicio resumen", tecla: "h" };
 
 export const GRUPOS: Grupo[] = [
     {
         nombre: "Comercial",
         destinos: [
             // El resumen absorbió lo que mostraba «Servicios» (cobrado del mes, por cobrar, contratos por vencer).
-            { nombre: "Resumen", href: "/admin/gestion-comercial", icono: ChartPie, permiso: "crm.dashboard", tambien: "servicios comercial cobrado por cobrar renovaciones" },
-            { nombre: "Oportunidades", href: "/admin/gestion-comercial/pipeline", icono: Filter, permiso: "crm.pipeline.view", tambien: "pipeline crm negocios embudo" },
-            { nombre: "Clientes", href: "/admin/clientes", icono: Users, permiso: "quotations.view", tambien: "directorio ficha contactos" },
-            { nombre: "Propuestas", href: "/admin/cotizaciones", icono: FileText, permiso: "quotations.view", contador: "propuestas", tambien: "cotizaciones presupuestos firmas" },
+            { nombre: "Resumen", href: "/admin/gestion-comercial", icono: ChartPie, permiso: "crm.dashboard", tambien: "servicios comercial cobrado por cobrar renovaciones", tecla: "r" },
+            { nombre: "Oportunidades", href: "/admin/gestion-comercial/pipeline", icono: Filter, permiso: "crm.pipeline.view", tambien: "pipeline crm negocios embudo", tecla: "o" },
+            { nombre: "Clientes", href: "/admin/clientes", icono: Users, permiso: "quotations.view", tambien: "directorio ficha contactos", tecla: "c" },
+            { nombre: "Propuestas", href: "/admin/cotizaciones", icono: FileText, permiso: "quotations.view", contador: "propuestas", tambien: "cotizaciones presupuestos firmas", tecla: "p" },
             { nombre: "Contratos", href: "/admin/gestion-comercial/contratos", icono: Package, permiso: "crm.contracts.view", tambien: "servicios contratos cláusulas renovación" },
             { nombre: "Pagos", href: "/admin/gestion-comercial/pagos", icono: Wallet, permiso: "crm.payments.view", tambien: "cobros cuotas abonos registrar pago" },
-            { nombre: "Gastos", href: "/admin/gestion-comercial/gastos", icono: CreditCard, permiso: "crm.expenses.view", tambien: "control de gastos" },
+            { nombre: "Gastos", href: "/admin/gestion-comercial/gastos", icono: CreditCard, permiso: "crm.expenses.view", tambien: "control de gastos", tecla: "g" },
         ],
     },
     {
         // Lo del dueño, no de los clientes: sus finanzas personales, su currículum y sus postulaciones.
         nombre: "Personal",
         destinos: [
-            { nombre: "Finanzas", href: "/admin/finance", icono: TrendingUp, permiso: "finance.view", tambien: "finanzas personales cuentas transacciones presupuesto" },
+            { nombre: "Finanzas", href: "/admin/finance", icono: TrendingUp, permiso: "finance.view", tambien: "finanzas personales cuentas transacciones presupuesto", tecla: "f" },
             { nombre: "Currículum", href: "/admin/cv-editor", icono: IdCard, permiso: "cv.own.view", tambien: "cv editor" },
-            { nombre: "Postulaciones", href: "/admin/jobs", icono: Briefcase, permiso: "jobs.vacancies.view", tambien: "empleos vacantes trabajos" },
+            { nombre: "Postulaciones", href: "/admin/jobs", icono: Briefcase, permiso: "jobs.vacancies.view", tambien: "empleos vacantes trabajos", tecla: "e" },
         ],
     },
     {
         nombre: "Sitio",
         destinos: [
             { nombre: "Herramientas", href: "/admin/herramientas", icono: Wrench, permiso: "tools.view" },
-            { nombre: "Visitas", href: "/admin/analytics", icono: ChartLine, permiso: "analytics.view", tambien: "analytics estadísticas tráfico" },
-            { nombre: "Mensajes", href: "/admin/contact", icono: Mail, permiso: "contact.manage", contador: "mensajes", tambien: "contacto formulario correos" },
+            { nombre: "Visitas", href: "/admin/analytics", icono: ChartLine, permiso: "analytics.view", tambien: "analytics estadísticas tráfico", tecla: "v" },
+            { nombre: "Mensajes", href: "/admin/contact", icono: Mail, permiso: "contact.manage", contador: "mensajes", tambien: "contacto formulario correos", tecla: "m" },
         ],
     },
     {
         nombre: "Administración",
         destinos: [
             { nombre: "Usuarios", href: "/admin/users", icono: UserCog, permiso: "users.view", tambien: "permisos roles" },
-            { nombre: "Seguridad", href: "/admin/security", icono: ShieldCheck, permiso: "security.view", tambien: "amenazas bloqueos" },
-            { nombre: "Auditoría", href: "/admin/audit", icono: ListChecks, permiso: "audit.view", tambien: "registro bitácora" },
+            { nombre: "Seguridad", href: "/admin/security", icono: ShieldCheck, permiso: "security.view", tambien: "amenazas bloqueos", tecla: "s" },
+            { nombre: "Auditoría", href: "/admin/audit", icono: ListChecks, permiso: "audit.view", tambien: "registro bitácora", tecla: "a" },
             { nombre: "Notificaciones", href: "/admin/notifications", icono: Bell, permiso: "notifications.view", tambien: "avisos" },
             { nombre: "Servidor", href: "/admin/servidor", icono: Server, permiso: "security.view", roles: ["SUPERADMIN"], tambien: "vm sistema cpu memoria disco respaldo base de datos" },
         ],
