@@ -198,6 +198,8 @@ for (const [ancho, alto] of [[320, 568], [360, 640], [390, 844], [768, 1024], [8
             expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width, `escena ${i + 1}: a lo ancho`).toBeLessThanOrEqual(ancho); expect(b.y + b.height, `escena ${i + 1}: a lo alto`).toBeLessThanOrEqual(alto);
             const fin = await page.locator(".hi-pasos > li").nth(i).evaluate((li) => Math.max(...[...li.querySelectorAll<HTMLElement>(".hi-texto > *")].filter((e) => getComputedStyle(e).visibility === "visible").map((e) => e.getBoundingClientRect().bottom)));
             expect(fin, `escena ${i + 1}: el texto termina antes de la barra`).toBeLessThanOrEqual(b.y + 1); expect(t.y, `escena ${i + 1}: el texto parte en pantalla`).toBeGreaterThanOrEqual(0);
+            const corrida = await page.locator(".hi-pasos").evaluate((ol, n) => { const o = ol.getBoundingClientRect(), r = ol.children[n]!.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - (o.top + ((n + 0.5) / 6) * o.height)); }, i);
+            expect(corrida, `escena ${i + 1}: está donde la busca su parada`).toBeLessThanOrEqual(2);
         }
         const barra = (await page.locator(".hi-ruta").boundingBox())!;
         for (const q of await page.locator(".hi-ruta button").all()) { const b = (await q.boundingBox())!; expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(24); expect(b.x + b.width, "dentro de la barra").toBeLessThanOrEqual(barra.x + barra.width); }
