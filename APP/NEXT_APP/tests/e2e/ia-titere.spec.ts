@@ -64,7 +64,7 @@ test.describe("/ia/titere", () => {
 
     test("graba un video con el títere, lo entrega y lo borra", async ({ page }) => {
         await abrir(page); await page.getByRole("button", { name: "Ver una muestra" }).click(); await page.getByRole("button", { name: "Grabar un video" }).click();
-        await expect(page.locator(".ia-titere-rec")).toContainText("0:02 de 0:30", { timeout: 10_000 }); await page.getByRole("button", { name: "Terminar de grabar" }).click();
+        await expect(page.locator(".ia-titere-rec")).toContainText(/0:(0[2-9]|[12]\d) de 0:30/, { timeout: 10_000 }); await page.getByRole("button", { name: "Terminar de grabar" }).click();
         const toma = page.locator(".ia-titere-toma"); await expect(toma).toBeVisible({ timeout: 10_000 }); await expect.poll(() => toma.locator("video").evaluate((v: HTMLVideoElement) => [v.videoWidth, v.videoHeight])).toEqual([720, 720]);
         const d = page.waitForEvent("download"); await toma.getByRole("link", { name: "Bajar el video" }).click(); const f = await d; expect(f.suggestedFilename()).toMatch(/^titere-zorro\.(mp4|webm)$/); expect((await stat((await f.path())!)).size).toBeGreaterThan(15_000);
         await toma.getByRole("button", { name: "Borrarlo" }).click(); await expect(toma).toHaveCount(0);

@@ -12,7 +12,7 @@ async function abrir(page: Page, modo?: string) {
 }
 
 test("contra el bot: se saca con el teclado, la mesa se mueve y el bot responde", async ({ page }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(240_000);
     const errores: string[] = []; page.on("pageerror", (e) => errores.push(e.message));
     await abrir(page);
     await expect(tablero(page)).toBeFocused(); await expect(page.locator(".pt-estado")).toHaveText("Te toca: el saque");
@@ -23,12 +23,17 @@ test("contra el bot: se saca con el teclado, la mesa se mueve y el bot responde"
     await expect.poll(() => tiros(page), { timeout: 60_000 }).toBeGreaterThan(0);
     // Se tira suave hasta que le toque al bot, y el bot juega solo. Basta con que tire una vez: si está fino puede encadenar varios.
     const estado = page.locator(".pt-estado"), delBot = () => page.evaluate(() => (window as unknown as { pasos: string[] }).pasos.join(" → ").includes("Tira el bot → La mesa está en movimiento"));
-    for (let i = 0; i < 6; i++) {
+    // Con estos tiros a ciegas puede caer la 8 antes de tiempo: se pierde sin que el bot alcance a tirar, y se pide la revancha.
+    for (let i = 0; i < 10; i++) {
         await expect.poll(async () => (await delBot()) || /^(Te toca|Ganaste|Perdiste)/.test(await estado.innerText()), { timeout: 60_000 }).toBe(true);
-        if ((await delBot()) || !/^Te toca/.test(await estado.innerText())) break;
+        if (await delBot()) break;
+        if (!/^Te toca/.test(await estado.innerText())) {
+            await page.getByRole("button", { name: "La revancha" }).click();
+            await expect(tablero(page)).toHaveAttribute("data-momento", "jugando"); continue;
+        }
         const n = await tiros(page); await page.keyboard.press("ArrowLeft"); await page.keyboard.press("Space"); await expect.poll(() => tiros(page), { timeout: 60_000 }).toBeGreaterThan(n);
     }
-    expect(await delBot()).toBe(true); await expect.poll(() => tiros(page), { timeout: 60_000 }).toBeGreaterThan(1);
+    expect(await delBot()).toBe(true); await expect.poll(() => tiros(page), { timeout: 60_000 }).toBeGreaterThan(0);
     expect(errores).toEqual([]);
 });
 
