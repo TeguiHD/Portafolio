@@ -22,8 +22,16 @@ try {
       // En los juegos, «Empezar» arma la escena.
       if (/^\/juegos\/./.test(r)) { await ev(`(()=>{const b=[...document.querySelectorAll("main button")].find(b=>/^(Empezar|Jugar|Seguir)/.test(b.textContent.trim()));b?.click();return !!b})()`); await dormir(3500); }
       else for (let i = 0; i < 7; i++) { await ev(`scrollBy({top:900,behavior:"instant"})`); await dormir(450); }
+      // En la portada, una vuelta de rueda tiene que llevar sola a la escena siguiente de la historia.
+      let gesto = "";
+      if (r === "/") {
+        const punto = (s) => ev(`(()=>{const b=document.querySelector(".hi-pasos").getBoundingClientRect(),h=document.documentElement.clientHeight/2;${s === undefined ? "" : `scrollTo({top:scrollY+b.top+${(s + 0.5) / 6}*b.height-h,behavior:"instant"});`}return ((h-b.top)/b.height)*6-0.5})()`);
+        await punto(0.06); await dormir(1500);
+        await di("input.performActions", { context, actions: [{ type: "wheel", id: "rueda", actions: [{ type: "scroll", x: 700, y: 450, deltaX: 0, deltaY: 120 }] }] }); await dormir(3000);
+        const s = await punto(); gesto = Math.abs(s - 1.04) < 0.02 ? "  rueda: bien" : `  rueda: FALLA, quedó en ${s.toFixed(2)}`;
+      }
       const e = await ev(`({w:window.__w,c:[...document.querySelectorAll("canvas")].map(x=>(x.className||x.parentElement.className||"?").split(" ")[0]),v:document.querySelectorAll("[data-viva]").length})`);
-      console.log(`${e.w.length ? "FALLA" : "bien "} ${r}  lienzos: ${[...new Set(e.c)].join(", ") || "ninguno"}  vivas: ${e.v}`, [...new Set(e.w)].join(" | ").slice(0, 260), [...new Set(consola)].slice(0, 2).join(" | "));
+      console.log(`${e.w.length ? "FALLA" : "bien "} ${r}  lienzos: ${[...new Set(e.c)].join(", ") || "ninguno"}  vivas: ${e.v}${gesto}`, [...new Set(e.w)].join(" | ").slice(0, 260), [...new Set(consola)].slice(0, 2).join(" | "));
     } catch (x) { console.log("??   ", r, x.message.slice(0, 160)); }
     await di("browsingContext.close", { context }).catch(() => undefined);
   }

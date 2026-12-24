@@ -45,6 +45,10 @@ export function Inicio() {
                     </div>
                     <p className="elige-ejemplo" id="elige-panel" role="tabpanel" aria-labelledby={`elige-${sel}`}><Link href={local.href}>{local.frase}</Link></p>
                 </div>
+                <a className="in-baja" href="#historia">
+                    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2.5v10M3.5 8.2 8 12.7l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    Mira cómo entra un pedido
+                </a>
             </div>
         </section>
     );

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { NOMBRES, PARADAS } from "../../src/modules/viaje/paradas";
 
 /**
  * La historia de la portada (src/modules/viaje). Diseño: docs/superpowers/specs/2026-12-22-historia-3d-design.md.
@@ -7,9 +8,11 @@ import { expect, test, type Page } from "@playwright/test";
 const historia = (page: Page) => page.locator("#historia");
 const lienzo = (page: Page) => page.locator("#historia canvas.hi-lienzo");
 /** Deja el texto del paso i al centro, más una fracción de paso. */
-const irA = (page: Page, i: number) => page.evaluate((s) => {
+const irA = (page: Page, i: number) => page.evaluate(async (s) => {
     const b = document.querySelector(".hi-pasos")!.getBoundingClientRect();
     scrollTo({ top: scrollY + b.top + ((s + 0.5) / 6) * b.height - document.documentElement.clientHeight / 2, behavior: "instant" });
+    // Un gesto que llegue en el mismo cuadro que el salto partiría de la posición anterior.
+    await new Promise((listo) => requestAnimationFrame(() => requestAnimationFrame(listo)));
 }, i);
 const horaDe = (page: Page) => historia(page).evaluate((e) => Number((e as HTMLElement).style.getPropertyValue("--hora")));
 const viva = async (page: Page) => { await irA(page, 0.1); await expect(historia(page)).toHaveAttribute("data-viva", "", { timeout: 30_000 }); };
@@ -67,14 +70,136 @@ for (const calma of [false, true]) test(`pedir el ramo lleva a la florería${cal
     if (calma) await expect(otra).toBeHidden(); else await otra.click();
 });
 
-test("un gesto corta el viaje del pedido", async ({ page }) => {
+test("un gesto corta el viaje del pedido: hacia arriba, se vuelve a la escena de donde salió", async ({ page }) => {
     test.slow();
-    await page.goto("/"); await viva(page); await irA(page, 1);
-    await page.getByRole("button", { name: /^Pedir el ramo/ }).click(); await page.waitForTimeout(700);
-    await page.mouse.move(700, 300); await page.mouse.wheel(0, -40); await page.waitForTimeout(400);
-    const y = await page.evaluate(() => scrollY); await page.waitForTimeout(900);
-    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(4);
+    await page.goto("/"); await viva(page); await irA(page, PARADAS[1]);
+    await page.getByRole("button", { name: /^Pedir el ramo/ }).click(); await page.waitForTimeout(1500);
+    await page.mouse.move(700, 300); await page.mouse.wheel(0, -60);
+    await enParada(page, 1); await page.waitForTimeout(900); await enParada(page, 1);
 });
+
+test("si algo más mueve la página a mitad del viaje, no le pelea, y la barra dice dónde quedó", async ({ page }) => {
+    test.slow();
+    await page.goto("/"); await viva(page); await irA(page, PARADAS[0]);
+    await siguiente(page).click(); await page.waitForTimeout(350); await irA(page, PARADAS[4]);
+    await page.waitForTimeout(1500); await enParada(page, 4);
+    await expect(page.locator(".hi-ruta [aria-current=step]")).toHaveAccessibleName(/^Escena 5/);
+});
+
+/** En qué punto va la página, y que esté quieta en la parada i. */
+const punto = (page: Page) => page.evaluate(() => { const b = document.querySelector(".hi-pasos")!.getBoundingClientRect(); return ((document.documentElement.clientHeight / 2 - b.top) / b.height) * 6 - 0.5; });
+const enParada = (page: Page, i: number) => expect.poll(async () => Math.abs((await punto(page)) - PARADAS[i]!), { message: `quieta en la escena ${i + 1}`, timeout: 9000 }).toBeLessThan(0.012);
+const siguiente = (page: Page) => page.locator(".hi-sigue");
+
+test("una vuelta de rueda basta: la página sigue sola hasta la escena que viene, y hacia arriba vuelve", async ({ page }) => {
+    test.slow();
+    await page.goto("/"); await viva(page); await page.mouse.move(700, 450);
+    await page.mouse.wheel(0, 100); await enParada(page, 1);
+    await page.waitForTimeout(700); await enParada(page, 1); // y ahí se queda
+    for (const i of [2, 3, 4, 5]) { await page.mouse.wheel(0, 100); await enParada(page, i); }
+    await page.mouse.wheel(0, -100); await enParada(page, 4);
+    // Hacia abajo de la última y hacia arriba de la primera nada tira de vuelta.
+    await irA(page, PARADAS[5]); await page.mouse.wheel(0, 300); await page.waitForTimeout(1200); expect(await punto(page)).toBeGreaterThan(5.15);
+    await irA(page, PARADAS[0]); await page.mouse.wheel(0, -200); await page.waitForTimeout(1200); expect(await punto(page)).toBeLessThan(-0.05);
+});
+
+test("desde la portada, asomarse a la historia la trae entera", async ({ page }) => {
+    test.slow();
+    await page.goto("/"); await page.mouse.move(700, 450);
+    await page.getByRole("link", { name: "Mira cómo entra un pedido" }).click();
+    await expect.poll(() => punto(page).then((s) => Math.abs(s)), { timeout: 9000 }).toBeLessThan(0.12);
+    await irA(page, -0.5); await page.mouse.wheel(0, 100); await enParada(page, 0);
+});
+
+test("la invitación a bajar no corre nada en la portada: el título a la izquierda, la esquina al lado y el enlace bajo los botones", async ({ page }) => {
+    await page.goto("/");
+    const caja = async (q: string) => (await page.locator(q).boundingBox())!;
+    for (const [ancho, alto] of [[1920, 1080], [1440, 900], [1280, 800], [1100, 762], [1024, 640], [901, 700], [768, 1024], [390, 844], [320, 568]] as const) {
+        await page.setViewportSize({ width: ancho, height: alto }); await page.waitForTimeout(150);
+        const texto = await caja(".in-texto"), botones = await caja(".in-texto .acciones"), escena = await caja(".in-escena"), enlace = await caja(".in-baja"), donde = `${ancho} × ${alto}`;
+        expect(texto.x, donde).toBeLessThanOrEqual((await caja(".in-rejilla")).x + 32);
+        if (ancho > 900) { expect(escena.x, donde).toBeGreaterThanOrEqual(texto.x + texto.width); expect(Math.abs(escena.y + escena.height / 2 - texto.y - texto.height / 2), donde).toBeLessThan(alto * 0.12); }
+        expect(enlace.y, `${donde}: bajo los botones`).toBeGreaterThanOrEqual(botones.y + botones.height + 8);
+        if (ancho >= 1100 && alto >= 761) expect(enlace.y + enlace.height, `${donde}: a la vista sin bajar`).toBeLessThanOrEqual(alto);
+        const tapa = enlace.x < escena.x + escena.width && escena.x < enlace.x + enlace.width && enlace.y < escena.y + escena.height && escena.y < enlace.y + enlace.height;
+        expect(tapa, `${donde}: el enlace no cae sobre la esquina`).toBe(false);
+    }
+});
+
+test("la barra dice en qué escena se va, y con «Siguiente» se recorre completa", async ({ page }) => {
+    test.slow();
+    await page.goto("/"); await viva(page); await page.mouse.move(700, 450); await page.mouse.wheel(0, 0); await irA(page, PARADAS[0]);
+    const barra = page.getByRole("navigation", { name: "Escenas de la historia" }), aqui = barra.locator("[aria-current=step]");
+    for (let i = 1; i < 6; i++) {
+        await siguiente(page).click(); await enParada(page, i);
+        await expect(aqui).toHaveAccessibleName(`Escena ${i + 1} de 6: ${NOMBRES[i]}`);
+        await expect(barra.getByRole("status")).toHaveText(`Escena ${i + 1} de 6: ${NOMBRES[i]}`);
+    }
+    await expect(siguiente(page)).toHaveAccessibleName("Seguir a los proyectos");
+    await barra.getByRole("button", { name: /^Escena 2 de 6/ }).click(); await enParada(page, 1);
+    await barra.getByRole("button", { name: /^Escena 6 de 6/ }).click(); await enParada(page, 5);
+    await siguiente(page).click(); await expect(page.locator("#pr-titulo")).toBeInViewport({ timeout: 9000 });
+});
+
+test("dos toques seguidos a «Siguiente» son dos escenas, y con el teclado también se pasa", async ({ page }) => {
+    test.slow();
+    await page.goto("/"); await viva(page); await irA(page, PARADAS[2]); await expect(page.locator(".hi-ruta [aria-current=step]")).toHaveAccessibleName(/^Escena 3/);
+    await siguiente(page).click(); await page.waitForTimeout(200); await siguiente(page).click(); await enParada(page, 4);
+    await siguiente(page).focus(); await page.keyboard.press("Enter"); await enParada(page, 5);
+    await page.evaluate(() => (document.activeElement as HTMLElement).blur()); await page.keyboard.press("PageUp"); await expect.poll(() => punto(page)).toBeLessThan(4.6);
+    await enParada(page, 4);
+});
+
+test("arrastrar la escena hacia arriba con el mouse, como en un teléfono, pasa a la siguiente", async ({ page }) => {
+    test.slow();
+    await page.goto("/"); await viva(page); await irA(page, PARADAS[2]); await page.waitForTimeout(600);
+    await page.mouse.move(1000, 520); await page.mouse.down(); for (let y = 500; y >= 380; y -= 20) await page.mouse.move(1002, y); await page.mouse.up();
+    await enParada(page, 3);
+    await page.mouse.move(900, 450); await page.mouse.down(); for (let x = 920; x <= 1060; x += 20) await page.mouse.move(x, 455); await page.mouse.up();
+    await page.waitForTimeout(700); await enParada(page, 3); // hacia el lado solo la gira
+});
+
+test("en el teléfono, un deslizamiento corto lleva a la escena que viene y uno fuerte no se salta ninguna de paso", async ({ browser, baseURL }) => {
+    test.slow();
+    const c = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await c.newPage();
+    await page.route("**/api/analytics**", (r) => r.fulfill({ status: 204 }));
+    await page.goto("/"); await viva(page); await irA(page, PARADAS[0]); await page.waitForTimeout(400);
+    // Toques de verdad, cuadro a cuadro: es la única forma en que el navegador mueve la página como con un dedo.
+    const cdp = await c.newCDPSession(page), toque = (type: "touchStart" | "touchMove" | "touchEnd", y?: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: y === undefined ? [] : [{ x: 195, y }] });
+    const desliza = async (px: number, cuadros = 10) => {
+        const y = px < 0 ? 800 : 200; await toque("touchStart", y);
+        for (let k = 1; k <= cuadros; k++) { await toque("touchMove", y + (px * k) / cuadros); await page.waitForTimeout(16); }
+        await toque("touchEnd");
+    };
+    await desliza(-150); await enParada(page, 1);
+    await desliza(-150); await enParada(page, 2);
+    await desliza(150); await enParada(page, 1);
+    await irA(page, PARADAS[2]); await page.waitForTimeout(300); await desliza(-700, 8); await page.waitForTimeout(40); await desliza(-420, 5); await enParada(page, 3);
+    await c.close();
+});
+
+test("con menos movimiento la página no se mueve sola, y los botones llevan de una vez", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await irA(page, PARADAS[0]);
+    await page.mouse.move(700, 450); await page.mouse.wheel(0, 200); await page.waitForTimeout(1000);
+    const s = await punto(page); expect(s).toBeGreaterThan(0.12); expect(s).toBeLessThan(0.6);
+    await page.locator(".hi-ruta").getByRole("button", { name: /^Escena 4 de 6/ }).click(); await page.waitForTimeout(60);
+    expect(Math.abs((await punto(page)) - PARADAS[3])).toBeLessThan(0.02);
+});
+
+for (const [ancho, alto] of [[320, 568], [360, 640], [390, 844], [768, 1024], [844, 390], [1024, 640], [1440, 900], [1920, 1080]] as const) {
+    test(`la barra cabe y no tapa el texto de ninguna escena (${ancho} × ${alto})`, async ({ page }) => {
+        test.slow();
+        await page.setViewportSize({ width: ancho, height: alto }); await page.goto("/"); await viva(page);
+        for (let i = 0; i < 6; i++) {
+            await irA(page, PARADAS[i]!); await page.waitForTimeout(120);
+            const b = (await page.locator(".hi-ruta").boundingBox())!, t = (await page.locator(".hi-pasos > li").nth(i).locator(".hi-texto").boundingBox())!;
+            expect(b.x).toBeGreaterThanOrEqual(0); expect(b.x + b.width, `escena ${i + 1}: a lo ancho`).toBeLessThanOrEqual(ancho); expect(b.y + b.height, `escena ${i + 1}: a lo alto`).toBeLessThanOrEqual(alto);
+            const fin = await page.locator(".hi-pasos > li").nth(i).evaluate((li) => Math.max(...[...li.querySelectorAll<HTMLElement>(".hi-texto > *")].filter((e) => getComputedStyle(e).visibility === "visible").map((e) => e.getBoundingClientRect().bottom)));
+            expect(fin, `escena ${i + 1}: el texto termina antes de la barra`).toBeLessThanOrEqual(b.y + 1); expect(t.y, `escena ${i + 1}: el texto parte en pantalla`).toBeGreaterThanOrEqual(0);
+        }
+        for (const q of await page.locator(".hi-ruta button").all()) { const c = (await q.boundingBox())!; expect(Math.min(c.width, c.height)).toBeGreaterThanOrEqual(24); }
+    });
+}
 
 test("la hora del cuento corre con el scroll y vuelve al tema de la página", async ({ page }) => {
     test.slow();
@@ -94,8 +219,10 @@ test("se elige el ramo tocándolo en el dibujo", async ({ page }) => {
     const c = (await lienzo(page).boundingBox())!;
     let punto: [number, number] | null = null;
     for (let x = 0.97; x > 0.55 && !punto; x -= 0.03) {
-        await page.mouse.move(c.x + c.width * x, c.y + c.height * 0.48); await page.waitForTimeout(260);
-        if (/lirios/.test((await lienzo(page).getAttribute("data-pieza")) ?? "")) punto = [c.x + c.width * x, c.y + c.height * 0.48];
+        await page.mouse.move(c.x + c.width * x, c.y + c.height * 0.48); 
+        // El dibujo responde cuando pinta el cuadro siguiente: en un equipo ocupado tarda más.
+        const hay = await expect(lienzo(page)).toHaveAttribute("data-pieza", /lirios/, { timeout: 900 }).then(() => true, () => false);
+        if (hay) punto = [c.x + c.width * x, c.y + c.height * 0.48];
     }
     expect(punto, "los lirios están a la vista").not.toBeNull();
     await page.mouse.click(...punto!);

@@ -5,8 +5,10 @@ import type { DelBarrio } from "@/modules/barrio/protocolo";
 import { medida, vestido } from "@/modules/esquina/equipo";
 import { escucharGestos } from "@/modules/esquina/gestos";
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
-import { MAPA, PASOS, hora, reloj, type Acto } from "./guion";
+import { donde } from "./bajar";
+import { MAPA, hora, reloj, type Acto } from "./guion";
 import { ANCHOS, srcset } from "./laminas";
+import { Ruta, type Guia } from "./Ruta";
 import "./historia.css";
 
 const RAMOS = [{ nombre: "Girasoles", el: "el ramo de girasoles", lamina: "" }, { nombre: "Rosas", el: "el ramo de rosas", lamina: "-rosas" }, { nombre: "Lirios", el: "el ramo de lirios", lamina: "-lirios" }] as const;
@@ -21,19 +23,6 @@ function Laminas({ paso, ramo }: { paso: number; ramo: number }) {
     ));
 }
 
-/** Baja la página hasta `y` en `ms`, para que el viaje se alcance a ver. Cualquier gesto de la persona lo corta. */
-function bajarHasta(y: number, ms: number) {
-    const desde = scrollY, t0 = performance.now(), corta = new AbortController(), { signal } = corta;
-    for (const e of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(e, () => corta.abort(), { signal, passive: true });
-    const cuadro = (t: number) => {
-        if (signal.aborted) return;
-        const f = Math.min(1, Math.max(0, (t - t0) / ms)), e = f < 0.5 ? 4 * f ** 3 : 1 - (-2 * f + 2) ** 3 / 2;
-        scrollTo({ top: desde + (y - desde) * e, behavior: "instant" });
-        if (f < 1) requestAnimationFrame(cuadro); else corta.abort();
-    };
-    requestAnimationFrame(cuadro);
-}
-
 /**
  * Una noche en el barrio, contada al bajar: la cámara la mueve el scroll. El texto es HTML normal en una lista de seis pasos y el
  * dibujo va fijo detrás, como adorno. Donde no hay 3D (o la persona pidió menos movimiento) cada paso muestra su lámina en el mismo
@@ -41,21 +30,15 @@ function bajarHasta(y: number, ms: number) {
  */
 export function Historia() {
     const raiz = useRef<HTMLElement>(null), lista = useRef<HTMLOListElement>(null), escena = useRef<HTMLDivElement>(null), mapa = useRef<HTMLUListElement>(null), relojito = useRef<HTMLSpanElement>(null);
-    const [ramo, setRamo] = useState(0), elegido = useRef(ramo), avisar = useRef<((v: number) => void) | null>(null), repetir = useRef<((cual: Acto) => void) | null>(null);
+    const [ramo, setRamo] = useState(0), elegido = useRef(ramo), avisar = useRef<((v: number) => void) | null>(null), repetir = useRef<((cual: Acto) => void) | null>(null), guia = useRef<Guia | null>(null);
     /** Con el ramo elegido, la página sigue sola hasta la florería mientras el pedido viaja. */
-    const pedir = useRef(() => {
-        const b = lista.current!.getBoundingClientRect(), y = scrollY + b.top + ((2.12 + 0.5) / PASOS) * b.height - document.documentElement.clientHeight / 2;
-        if (sinMovimiento()) scrollTo({ top: y, behavior: "instant" }); else bajarHasta(y, raiz.current && "viva" in raiz.current.dataset ? 4200 : 1100);
-    });
+    const pedir = useRef(() => guia.current?.ir(2, raiz.current && "viva" in raiz.current.dataset ? 4200 : undefined));
     useEffect(() => { elegido.current = ramo; avisar.current?.(ramo); }, [ramo]);
 
     useEffect(() => {
         const r = raiz.current, ol = lista.current, caja = escena.current;
         if (!r || !ol || !caja) return;
         let desmontar: (() => void) | null = null, terminado = false, cargando = false;
-
-        /** En qué punto de la historia va la página: 0 con el primer texto al centro, 1 con el segundo… */
-        const donde = () => { const b = ol.getBoundingClientRect(), alto = document.documentElement.clientHeight; return Math.max(-1, Math.min(5.4, ((alto / 2 - b.top) / b.height) * PASOS - 0.5)); };
 
         const montar = async () => {
             if (cargando || desmontar || terminado || sinMovimiento()) return;
@@ -85,13 +68,13 @@ export function Historia() {
             if (id === null) return;
             caja.prepend(lienzo, etiqueta);
             const fuera = lienzo.transferControlToOffscreen(), medir = () => { const { ancho, alto, dpr } = medida(caja); return { ancho, alto, dpr }; };
-            decir({ t: "historia", id, lienzo: fuera, s: donde(), ramo: elegido.current, ...medir() }, [fuera]);
+            decir({ t: "historia", id, lienzo: fuera, s: donde(ol), ramo: elegido.current, ...medir() }, [fuera]);
             avisar.current = (v) => decir({ t: "ramo", id, v });
             repetir.current = (cual) => decir({ t: "acto", id, cual });
 
             const avanzar = () => {
                 pendiente = 0; if (!visible) return;
-                const s = donde(); if (Math.abs(s - antes) < 0.0005) return;
+                const s = donde(ol); if (Math.abs(s - antes) < 0.0005) return;
                 antes = s; decir({ t: "paso", id, s });
                 const n = hora(s, vestido().tema);
                 r.style.setProperty("--hora", n.toFixed(3)); r.style.setProperty("--alba", (s > 2 && s < 3.4 ? 4 * n * (1 - n) : 0).toFixed(3));
@@ -107,10 +90,13 @@ export function Historia() {
             const tam = new ResizeObserver(() => { clearTimeout(espera); espera = window.setTimeout(() => { decir({ t: "medida", id, ...medir() }); otraHora(); }, 120); });
             tam.observe(caja); limpiezas.push(() => { tam.disconnect(); clearTimeout(espera); });
 
+            // Quien arrastra la escena hacia arriba o abajo con el mouse, como en un teléfono, quiere pasar a la otra.
+            let tira = [0, 0];
             const enGesto = escucharGestos(lienzo, {
                 puede: () => "viva" in r.dataset,
                 alEntrar: (dentro) => { if (!dentro) decir({ t: "cursor", id, punto: null }); },
-                alGirar: (dx, dy) => decir({ t: "gira", id, dx, dy }), alSoltar: () => decir({ t: "suelta", id }),
+                alAgarrar: () => { tira = [0, 0]; }, alGirar: (dx, dy) => { tira = [tira[0]! + dx, tira[1]! + dy]; decir({ t: "gira", id, dx, dy }); },
+                alSoltar: () => { decir({ t: "suelta", id }); const [x, y] = tira as [number, number]; if (Math.abs(y) > 70 && Math.abs(y) > 1.6 * Math.abs(x)) guia.current?.paso(y < 0 ? 1 : -1); },
                 alTocar: (x, y, dedo) => decir({ t: "toque", id, x, y, dedo }),
             });
             lienzo.addEventListener("pointermove", (e) => { if (e.pointerType === "touch" || enGesto()) return; const b = lienzo.getBoundingClientRect(); decir({ t: "cursor", id, punto: [e.clientX - b.left, e.clientY - b.top] }); }, { passive: true });
@@ -146,6 +132,7 @@ export function Historia() {
     );
     return (
         <section id="historia" ref={raiz} data-parada="" aria-labelledby="hi-titulo">
+            <Ruta lista={lista} guia={guia} pedir={() => pedir.current()} />
             <ol className="hi-pasos" ref={lista}>
                 {paso(0, "noche", <>
                     <h2 id="hi-titulo">Un pedido a las 22:47</h2>
