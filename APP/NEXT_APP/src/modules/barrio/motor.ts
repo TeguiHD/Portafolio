@@ -245,7 +245,7 @@ in vec3 punto,uvt; in vec4 tinta; in vec2 resto;
 #ifdef MUNDO
 uniform mat4 ver; uniform vec3 lugar,der,arr,ojo; uniform vec2 niebla; out float queda;
 #endif
-uniform mat3 cam; uniform vec4 marco; uniform int modo;
+uniform mat3 cam; uniform vec4 marco;
 out vec3 u; out vec4 c; out float solo;
 void main(){
   u=uvt; c=tinta; solo=resto.x;
