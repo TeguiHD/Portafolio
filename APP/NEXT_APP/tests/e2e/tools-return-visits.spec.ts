@@ -66,7 +66,7 @@ test("los proyectos están en el HTML inicial con destinos reales y sin métrica
     const response = await page.goto("/");
     const html = await response!.text();
     expect(html).toContain('id="pr-titulo"');
-    for (const nombre of ["FloresDyD", "Intranet OTEC", "Herramientas"]) expect(html).toContain(`>${nombre}</button>`);
+    for (const nombre of ["FloresDyD", "NACETI", "Intranet OTEC", "Herramientas"]) expect(html).toContain(`>${nombre}</button>`);
     const projects = page.locator("#proyectos");
     await expect(projects.getByRole("tab", { name: "FloresDyD", exact: true })).toBeVisible();
     await expect(projects.locator("#pr-ir")).toHaveAttribute("href", "https://floresdyd.cl");

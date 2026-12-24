@@ -19,7 +19,8 @@
  * Santa Rosa y los dos proyectos (FloresDyD y la intranet/aula virtual para
  * una OTEC) los confirmó el titular del sitio de forma explícita el
  * 2026-08-05. floresdyd.cl es un sitio público y verificable; el proyecto de
- * la OTEC es un sistema interno tras login y por eso no se enlaza. NO se
+ * la OTEC es un sistema interno tras login y por eso no se enlaza. NACETI
+ * (naceti.cl, público) lo pidió sumar el titular el 2026-12-24. NO se
  * incluyen las afirmaciones que NO confirmó —"5+ años de experiencia" y
  * "+150% ventas" del párrafo de marketing de AboutSection.tsx— ni la lista
  * ampliada de marcos de seguridad, que en un e-commerce pequeño leería como
@@ -198,6 +199,15 @@ export default function SobreMiPage() {
                                     —siguiendo referencias como OWASP— y cuidando la experiencia de uso.
                                 </p>
                                 <a className="enlace-ir" href="https://floresdyd.cl" target="_blank" rel="noopener noreferrer">floresdyd.cl ↗</a>
+                            </article>
+                            <article>
+                                <h3>NACETI <span>blog y panel de publicación a medida</span></h3>
+                                <p>
+                                    Sitio sobre perimenopausia, menopausia y climaterio, con foco en el trabajo. Tiene un panel propio, hecho con
+                                    Laravel y Filament, para escribir, revisar y publicar artículos, columnas y entrevistas sin tocar código. El
+                                    logo y la paleta son de un diseñador externo; el sitio y el panel los desarrollé yo.
+                                </p>
+                                <a className="enlace-ir" href="https://naceti.cl" target="_blank" rel="noopener noreferrer">naceti.cl ↗</a>
                             </article>
                             <article>
                                 <h3>Intranet y aula virtual <span>para una OTEC</span></h3>

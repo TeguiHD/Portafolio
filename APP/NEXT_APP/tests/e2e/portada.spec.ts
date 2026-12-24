@@ -110,6 +110,16 @@ test.describe("portada: proyectos", () => {
         await expect(panel.locator(".py-foto")).toHaveAttribute("alt", /Captura real de FloresDyD/);
         await nombres.getByRole("tab", { name: "FloresDyD" }).focus();
         await page.keyboard.press("ArrowRight");
+        // NACETI es un sitio público: capturas reales y enlace directo.
+        await expect(nombres.getByRole("tab", { name: "NACETI" })).toBeFocused();
+        await expect(panel.locator("#pr-ir")).toHaveAttribute("href", "https://naceti.cl");
+        for (const n of ["Portada", "Contacto", "Para organizaciones"]) {
+            await panel.getByRole("group", { name: "Pantallas de NACETI" }).getByRole("button", { name: n }).click();
+            const foto = panel.getByRole("img", { name: `Captura real de NACETI: ${n.toLowerCase()}.` });
+            await expect.poll(() => foto.evaluate((e: HTMLImageElement) => (e.complete ? e.naturalWidth : 0))).toBeGreaterThan(0);
+        }
+        await nombres.getByRole("tab", { name: "NACETI" }).focus();
+        await page.keyboard.press("ArrowRight");
         await expect(nombres.getByRole("tab", { name: "Intranet OTEC" })).toBeFocused();
         await expect(panel).toHaveAttribute("aria-labelledby", /py-/);
         // El sistema privado no se muestra: son pantallas recreadas, y lo dicen la imagen y el texto.

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { casos } from "../../src/modules/landing/portada/datos/casos";
 import { barra, entrar, quieta, ventanaDe } from "./escritorio-ayudas";
 
 /**
@@ -106,7 +107,7 @@ test.describe("modo escritorio", () => {
         const ex = ventanaDe(page, "proyectos");
         await expect(ex).toBeVisible();
         const lista = ex.getByRole("listbox", { name: "Proyectos" });
-        await expect(lista.getByRole("option")).toHaveCount(3);
+        await expect(lista.getByRole("option")).toHaveCount(casos.length);
         await lista.getByRole("option").first().dblclick();
         const portada = ex.getByRole("option", { name: "Portada.jpg" });
         await expect(portada).toBeVisible();
@@ -120,7 +121,7 @@ test.describe("modo escritorio", () => {
         await expect(fotos).toContainText("2 de");
         await fotos.getByRole("button", { name: "Cerrar" }).click();
         await ex.getByRole("button", { name: "Atrás" }).click();
-        await expect(lista.getByRole("option")).toHaveCount(3);
+        await expect(lista.getByRole("option")).toHaveCount(casos.length);
     });
 
     test("se minimiza, vuelve desde la barra de tareas y se cierra", async ({ page }) => {

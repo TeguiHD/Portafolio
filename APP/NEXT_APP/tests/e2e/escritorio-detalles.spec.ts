@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import sharp from "sharp";
+import { casos } from "../../src/modules/landing/portada/datos/casos";
 import { barra, entrar, quieta, ventanaDe } from "./escritorio-ayudas";
 
 /**
@@ -143,7 +144,7 @@ test.describe("modo escritorio: detalles", () => {
         await expect(ex.getByRole("option", { name: "Portada.jpg" })).toBeVisible();
         await barra(page).getByRole("button", { name: "Inicio", exact: true }).click();
         await page.locator(".es-anclado").getByRole("button", { name: "Proyectos" }).click();
-        await expect(ex.getByRole("listbox", { name: "Proyectos" }).getByRole("option")).toHaveCount(3);
+        await expect(ex.getByRole("listbox", { name: "Proyectos" }).getByRole("option")).toHaveCount(casos.length);
     });
 
     test("pedir de nuevo una sección de Configuración la muestra aunque se haya cambiado de sección", async ({ page }) => {
@@ -286,7 +287,7 @@ test.describe("modo escritorio: detalles", () => {
         const lista = ex.getByRole("listbox", { name: "Escritorio" });
         await expect(lista.getByRole("option")).toHaveText(nombres);
         await lista.getByRole("option", { name: "Proyectos" }).dblclick();
-        await expect(ex.getByRole("listbox", { name: "Proyectos" }).getByRole("option")).toHaveCount(3);
+        await expect(ex.getByRole("listbox", { name: "Proyectos" }).getByRole("option")).toHaveCount(casos.length);
         await expect(ventanaDe(page, "proyectos")).toHaveCount(0);
         await ex.getByRole("button", { name: "Atrás" }).click();
         await ex.getByRole("listbox", { name: "Escritorio" }).getByRole("option", { name: "Correo" }).dblclick();
