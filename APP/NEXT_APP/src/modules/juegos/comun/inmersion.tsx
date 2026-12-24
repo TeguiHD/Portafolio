@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { sinMovimiento } from "@/lib/movimiento";
+import { anotar } from "@/modules/medidas/medir";
+import { familiaDe } from "@/modules/medidas/reglas";
 import "./inmersion.css";
 
 /**
@@ -66,6 +68,8 @@ function abrir(el: HTMLElement, antes: DOMRect, z: number, alTerminar: () => voi
 export function llenar(el: HTMLElement, si: boolean, { alCambiar, alVolver, medir, partes }: Opciones) {
     if (vaLlena(el) === si) return;
     destino.set(el, si);
+    // Crecer es ponerse a jugar: con la primera jugada en un tablero, con «Jugar» en una escena.
+    if (si) anotar("juego", familiaDe(location.pathname).slug || "juego");
     // El botón que se apretó suele desaparecer con el cambio: el foco queda en el juego, no en la nada.
     const enfocar = () => {
         const a = document.activeElement; if (a && a !== document.body) return;

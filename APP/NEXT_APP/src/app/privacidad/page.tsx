@@ -1,5 +1,6 @@
 import { EnlaceCorreo } from "@/components/ui/EnlaceCorreo";
 import { PaginaLegal } from "@/modules/legal/PaginaLegal";
+import { BotonNoContar } from "@/modules/medidas/BotonNoContar";
 
 export const metadata = {
     // absolute evita que el template "%s | Nicoholas Lopetegui" del root
@@ -12,7 +13,7 @@ export const metadata = {
 /** Mismo texto que antes; cambió la presentación y el correo de contacto (contacto@, confirmado por el titular). */
 export default function PrivacyPage() {
     return (
-        <PaginaLegal titulo="Privacidad" actualizado="23 de diciembre de 2026" secciones={[
+        <PaginaLegal titulo="Privacidad" actualizado="24 de diciembre de 2026" secciones={[
             { id: "introduccion", titulo: "Introducción", contenido: (
                 <p>Esta política de privacidad describe cómo se maneja la información en el sitio web y las herramientas de <strong>Nicoholas Lopetegui</strong> (en adelante «el Sitio»). Mi compromiso es la transparencia técnica y el respeto absoluto por tus datos.</p>
             ) },
@@ -60,13 +61,18 @@ export default function PrivacyPage() {
                 <p>Tu navegador guarda una copia de las últimas 40 páginas públicas que abriste aquí, para que funcionen sin internet. Esa copia no sale de tu equipo y se borra con los datos del sitio, desde los ajustes del navegador. El acceso, las cotizaciones y el amigo secreto no se guardan.</p>
             ) },
             { id: "analiticas", titulo: "Analíticas y cookies", contenido: (<>
-                <p>Cuento las visitas con un registro propio, en mi servidor, para saber qué se usa y qué mejorar. De cada visita queda:</p>
+                <p>Cuento las visitas con un registro propio, en mi servidor, para saber qué se usa y qué mejorar. Nada de esto pasa por Google Analytics ni por otra empresa. De cada visita queda:</p>
                 <ul>
-                    <li>La página o la herramienta que abriste, y el sitio desde el que llegaste (solo su nombre, no la dirección completa).</li>
-                    <li>El navegador, el tipo de equipo y, en las herramientas, el país.</li>
-                    <li>Una huella de tu dirección IP hecha con una clave secreta, para no contar dos veces a la misma persona. La IP no se guarda.</li>
+                    <li><strong>Qué abriste:</strong> la página, el sitio desde el que llegaste (solo su nombre, no la dirección completa), cuánto rato la tuviste a la vista y hasta qué parte llegaste.</li>
+                    <li><strong>Qué tocaste:</strong> los botones y enlaces que usaste, y en qué punto de la página, para ver qué se entiende y qué no. Lo que escribes, buscas o subes no se registra.</li>
+                    <li><strong>Con qué:</strong> el navegador, el sistema, el tipo de equipo y el ancho de la ventana.</li>
+                    <li><strong>Desde dónde, a grandes rasgos:</strong> el país, la región y la comuna que las bases públicas asocian a tu dirección IP, y el nombre de la empresa de internet. Se busca en una copia guardada en mi servidor (<a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB‑IP</a>), así que tu IP no se manda a nadie. No pido la ubicación de tu equipo.</li>
+                    <li><strong>Tu IP, recortada:</strong> sin su última parte, y solo por 30 días. Para no contar dos veces a la misma persona guardo además una huella de la IP hecha con una clave secreta.</li>
                 </ul>
-                <p>Se borra solo a los 13 meses. Los registros de seguridad (intentos de ataque) se borran a los 6 meses.</p>
+                <p>En tu navegador quedan dos marcas, sin cookies: un número al azar que dura lo que dura la pestaña y une las páginas de una misma visita, y una que dice que ya habías venido.</p>
+                <p>Los toques se borran a los 6 meses y las visitas a los 13. Los registros de seguridad (intentos de ataque) se borran a los 6 meses. Las copias de respaldo del servidor incluyen las visitas, no los toques, y pueden guardarse más tiempo; solo sirven para recuperar el sitio si algo falla.</p>
+                <p>Si tu navegador pide no ser rastreado («No rastrear» o Global Privacy Control), queda solo la página, el país y el tipo de equipo. Y si prefieres no contar para nada:</p>
+                <BotonNoContar />
                 <p>No utilizo cookies de rastreo publicitario ni vendo datos a terceros.</p>
             </>) },
             { id: "formularios", titulo: "Formularios de contacto", contenido: (

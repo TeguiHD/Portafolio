@@ -5,6 +5,7 @@ import { medida } from "@/modules/esquina/equipo";
 import { escucharGestos } from "@/modules/esquina/gestos";
 import type { NombreMaqueta } from "./maquetas";
 import type { DelBarrio } from "./protocolo";
+import { anotar } from "@/modules/medidas/medir";
 import { Lamina } from "./Lamina";
 import { TAMANO } from "./laminas";
 import "./barrio.css";
@@ -52,7 +53,7 @@ export function Maqueta({ nombre, className = "", senalada = null, acciona = nul
             if (terminado || !maquetasVivas()) return;
             const lienzo = document.createElement("canvas"), etiqueta = document.createElement("span");
             lienzo.className = "mq-lienzo"; etiqueta.className = "mq-etiqueta"; etiqueta.hidden = true;
-            let nombres = new Map<string, string>(), actual: string | null = null, visible = true, pendiente = 0, entregar: ((d: ArrayBuffer | null) => void) | null = null;
+            let nombres = new Map<string, string>(), actual: string | null = null, visible = true, girada = false, pendiente = 0, entregar: ((d: ArrayBuffer | null) => void) | null = null;
             const limpiezas: (() => void)[] = [];
             const quitar = () => { entregar?.(null); entregar = null; for (const f of limpiezas.splice(0)) f(); lienzo.remove(); etiqueta.remove(); delete c.dataset.viva; vivo.current = null; };
             const alMensaje = (m: DelBarrio) => {
@@ -64,7 +65,7 @@ export function Maqueta({ nombre, className = "", senalada = null, acciona = nul
                     props.current.onLista?.({ piezas, triangulos, exportar: () => new Promise((listo) => { entregar?.(null); entregar = listo; decir({ t: "exporta", id: m.id }); }) });
                 }
                 if (m.t === "glb") { entregar?.(m.datos); entregar = null; }
-                if (m.t === "accion") { lienzo.dataset.ultima = m.pieza; props.current.onPieza?.(m.pieza, m.activa); }
+                if (m.t === "accion") { anotar("3d", `${nombre}:${m.pieza}`); lienzo.dataset.ultima = m.pieza; props.current.onPieza?.(m.pieza, m.activa); }
                 if (m.t === "sobre") {
                     if (m.pieza !== actual) { actual = m.pieza; lienzo.dataset.pieza = m.pieza ?? ""; props.current.onSobre?.(m.pieza); etiqueta.hidden = !m.pieza; if (m.pieza) etiqueta.textContent = nombres.get(m.pieza) ?? ""; }
                     if (m.pieza) etiqueta.style.translate = `clamp(0px, ${m.x}px - 50%, ${c.offsetWidth}px - 100%) ${m.y - 46}px`;
@@ -98,7 +99,7 @@ export function Maqueta({ nombre, className = "", senalada = null, acciona = nul
                 puede: () => "viva" in c.dataset,
                 alEntrar: (dentro) => { if (!dentro) fueraDe(); },
                 alAgarrar: fueraDe,
-                alGirar: (dx, dy) => decir({ t: "gira", id, dx, dy }),
+                alGirar: (dx, dy) => { if (!girada) { girada = true; anotar("3d", `${nombre}:girar`); } decir({ t: "gira", id, dx, dy }); },
                 alSoltar: () => decir({ t: "suelta", id }),
                 alTocar: (x, y, dedo) => decir({ t: "toque", id, x, y, dedo }),
             });

@@ -22,6 +22,11 @@
 .lg-texto li::marker { color: var(--acento); }
 .lg-texto strong { color: var(--txt); font-weight: 650; }
 .lg-texto a { color: var(--txt); text-decoration: underline 1.5px var(--acento); text-underline-offset: 4px; }
+.lg-decide { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.lg-decide button { min-block-size: 44px; padding: 9px 18px; border: 1px solid var(--linea); border-radius: 10px; background: none; color: var(--txt); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+.lg-decide button:hover { border-color: var(--acento); }
+.lg-decide button:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+.lg-decide span { color: var(--mut); font-size: 15px; }
 .lg-cierre { color: var(--mut); }
 @media (max-width: 860px) {
   .lg { padding-top: 92px; }

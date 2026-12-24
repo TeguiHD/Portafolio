@@ -1,5 +1,6 @@
 "use client";
 
+import { anotar } from "@/modules/medidas/medir";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { sinMovimiento } from "@/lib/movimiento";
 import { alturaDe, bajando, bajarHasta, donde } from "./bajar";
@@ -49,7 +50,7 @@ export function Ruta({ lista, guia, pedir }: {
         }
         meta.current = null;
     };
-    const elegir = (i: number) => { setAnuncio(`Escena ${i + 1} de ${PARADAS.length}: ${NOMBRES[i]}`); void ir(i); };
+    const elegir = (i: number) => { setAnuncio(`Escena ${i + 1} de ${PARADAS.length}: ${NOMBRES[i]}`); anotar("historia", `escena:${i + 1}`); void ir(i); };
     const avanzar = () => {
         const i = meta.current ?? actual;
         if (i >= ULTIMA) { document.getElementById("proyectos")?.scrollIntoView({ behavior: sinMovimiento() ? "instant" : "smooth" }); return; }
