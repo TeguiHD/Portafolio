@@ -128,7 +128,7 @@ export default function AnalyticsPageClient({ inicial, children }: { inicial: Da
                 <div>
                     <h1 className="ad-titulo">Visitas</h1>
                     <p className="mt-1 max-w-[60ch] text-[15px] text-[var(--mut)]">
-                        Sitio público, {rangoTexto} (días en hora de Chile). No cuenta el panel, el portal, el acceso ni los robots.
+                        Sitio público, {rangoTexto} (días en hora de Chile). No cuenta el panel, el portal, el acceso, los robots ni lo que entra desde servidores en la nube.
                     </p>
                 </div>
 

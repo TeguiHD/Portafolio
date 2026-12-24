@@ -78,6 +78,13 @@ export function leerCierre(x: unknown, ruta: string): Cierre | null {
 const ROBOT = /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|playwright|puppeteer|selenium|phantom|curl|wget|python-|httpclient|okhttp|go-http|preview|facebookexternalhit|whatsapp\/|embedly|scrap/i;
 /** Un navegador sin nombre tampoco es una persona. */
 export const esRobot = (ua: string | null | undefined): boolean => !ua || ua.length < 20 || ROBOT.test(ua);
+/**
+ * Las nubes donde corren los programas que recorren la web haciéndose pasar por un teléfono. Quedan fuera, porque por ahí también
+ * entran personas, las VPN (Datacamp, M247) y el relevo privado de Apple (Cloudflare, Akamai, Fastly). Los nombres van enteros:
+ * «Amazon…» también son proveedores de internet de Brasil y «Google Fiber» es la conexión de una casa.
+ */
+const NUBE = /^(amazon(\.com| data services| technologies)|google(?! (fiber|access))\b|microsoft\b|digitalocean|hetzner|ovh\b|contabo|scaleway|the constant company|vultr|linode|alibaba (cloud|\(us\))|(shenzhen )?tencent\b|huawei cloud|hostinger|oracle corporation|ionos)/i;
+export const esDeCentroDeDatos = (red: string | null | undefined): boolean => !!red && NUBE.test(red);
 
 export type Equipo = "celular" | "tableta" | "computador" | "tele";
 /** Con qué entra: aparato, navegador y sistema. iPadOS se presenta como un Mac: `tactil` lo distingue. */
