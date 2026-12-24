@@ -23,7 +23,7 @@ export function GET() {
         { t: "Casos de IA", q: "Modelos que corren en tu navegador", u: "/ia", g: "Páginas", k: "inteligencia artificial" },
         ...CASOS_IA.map((c): Entrada => ({ t: `IA: ${c.nombre}`, q: c.resumen, u: `/ia/${c.slug}`, g: "Páginas", k: "inteligencia artificial" })),
         { t: "Investigación", q: "Experimentos que puedes hacer tú", u: "/investigacion", g: "Páginas", k: "estudio prueba" },
-        ...LINEAS.map((x): Entrada => ({ t: x.nombre, q: x.resumen, u: x.ruta, g: "Páginas", k: `hmi plc planta industrial ${x.pregunta}` })),
+        ...LINEAS.map((x): Entrada => ({ t: x.nombre, q: x.resumen, u: x.ruta, g: "Páginas", k: `${x.busca} ${x.pregunta}` })),
         { t: "Taller 3D", q: "Seis maquetas para tocar, armar y descargar", u: "/3d", g: "Páginas", k: "modelado blender glb maqueta" },
         { t: "Cómo se hizo", q: "Qué se midió y qué se decidió en cada parte", u: "/como-se-hizo", g: "Páginas", k: "estudio tecnologia" },
         { t: "Modo escritorio", q: "El sitio en ventanas, como un computador", u: "/escritorio", g: "Páginas", k: "windows ventanas" },

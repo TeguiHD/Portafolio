@@ -29,10 +29,20 @@ export default async function PaginaSenales() {
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
                 <section id="inicio" className="jg-cab" aria-labelledby="inv-titulo">
                     <div className="ancho jg-cab-fila">
-                        <h1 id="inv-titulo"><span className="linea-r"><span>¿Qué entregamos sin darnos cuenta?</span></span></h1>
-                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{dentro ? "Pruebas con tu propia letra y con claves inventadas. Nada sale de esta pestaña." : "Esta parte se abre con una clave."}</p>
+                        <h1 id="inv-titulo"><span className="linea-r"><span>¿Qué dejan ver tus manos?</span></span></h1>
+                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{dentro ? "Pruebas con tu propia letra y con claves inventadas. Nada sale de esta pestaña." : "Dos pruebas de acceso reservado. Esto es lo que hay adentro."}</p>
                     </div>
-                    {!dentro && <div className="ancho"><Entrada /></div>}
+                    {!dentro && <div className="ancho se-puerta">
+                        <div>
+                            <ul className="jg-puntos">
+                                <li><b>Las huellas de un PIN.</b> Eliges una clave inventada, quedan las marcas en el vidrio y la página calcula cuántos intentos ahorran.</li>
+                                <li><b>La letra y su ritmo.</b> Escribes una palabra y se compara cómo avanza el lápiz, dónde se levanta y cuánto se aprieta.</li>
+                            </ul>
+                            <p>Todo usa lo que tú mismo escribes ahí, y nada sale de tu pestaña. Para entrar hace falta una clave, que doy a quien me la pide: <Link href="/contacto">escríbeme</Link> y cuéntame para qué la quieres.</p>
+                            <p className="jg-otro"><Link className="enlace-ir" href="/investigacion/huella">La prueba abierta: la huella de tu navegador</Link></p>
+                        </div>
+                        <Entrada />
+                    </div>}
                 </section>
                 {dentro && <>
                     <section id="huellas" className="plano" aria-labelledby="inv-huellas">

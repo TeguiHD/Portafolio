@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { armarEnsayos, practica } from "../../src/modules/investigacion/hmi/ensayo";
+import { LINEAS } from "../../src/lib/investigacion";
 import { ALARMAS } from "../../src/modules/investigacion/hmi/textos";
 
 /** /investigacion en el navegador: el experimento completo, la planta con su PLC y la línea con clave. */
@@ -29,10 +30,10 @@ test.describe("/investigacion", () => {
         await expect(page.getByRole("link", { name: "Hacer la prueba" })).toHaveAttribute("href", "/investigacion/hmi");
         await expect(page.locator(".hm-pantalla")).toHaveCount(2);
         const mapa = await (await request.get("/sitemap.xml")).text(), llms = await (await request.get("/llms.txt")).text();
-        for (const t of [mapa, llms]) { expect(t).toContain("/investigacion/hmi/planta"); expect(t).not.toContain("/investigacion/senales"); }
+        for (const t of [mapa, llms]) { for (const l of LINEAS) expect(t).toContain(l.ruta); expect(t).not.toContain("/investigacion/senales"); }
     });
 
-    for (const ruta of ["/investigacion", "/investigacion/hmi", "/investigacion/hmi/planta", "/investigacion/senales"]) for (const [ancho, alto] of [[320, 568], [390, 844], [820, 1180], [1440, 900], [2560, 1440]]) test(`${ruta} no se desborda a ${ancho} px`, async ({ page }) => {
+    for (const ruta of ["/investigacion", ...LINEAS.map((l) => l.ruta), "/investigacion/senales"]) for (const [ancho, alto] of [[320, 568], [390, 844], [820, 1180], [1440, 900], [2560, 1440]]) test(`${ruta} no se desborda a ${ancho} px`, async ({ page }) => {
         await page.setViewportSize({ width: ancho, height: alto });
         await page.goto(ruta);
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -173,7 +174,7 @@ test.describe("la línea con clave", () => {
         expect(r.headers()["cache-control"]).toContain("no-store");
         expect(t).toContain("Clave de acceso");
         expect(t).toContain("noindex");
-        for (const x of ["Las huellas de un PIN", "se-teclado", "Labios e idioma"]) expect(t).not.toContain(x);
+        for (const x of ["se-teclado", "Labios e idioma", "Quien tome el teléfono después"]) expect(t).not.toContain(x);
     });
     test("una clave equivocada no entra", async ({ page }) => {
         await page.goto("/investigacion/senales");
