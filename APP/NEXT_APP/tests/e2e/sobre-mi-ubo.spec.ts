@@ -45,6 +45,10 @@ test.describe("autor: la UBO, la docencia y la solicitud de patente", () => {
         await expect(main.locator(`a[href="${DIPLOMADO}"]`)).toHaveCount(1);
         await expect(main).toContainText("solicitud de patente ZA 2025/10601");
         await expect(main.locator(".sm-anios")).toContainText("2026");
+        // Los años que corrigió el titular: la carrera desde 2021 y la práctica en 2025.
+        await expect(main.locator(".sm-anios li").first()).toContainText(/2021.*Ingeniería en Informática/);
+        await expect(main.locator(".sm-anios li", { hasText: "SLEP Santa Rosa" })).toContainText("2025");
+        await expect(main.locator(".sm-anios")).not.toContainText("2019");
     });
 
     test("la descripción de «Sobre mí» nombra la UBO y cabe en un resultado de búsqueda", async ({ page }) => {

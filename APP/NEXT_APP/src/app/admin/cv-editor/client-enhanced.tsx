@@ -74,7 +74,7 @@ const initialData: ExtendedCvData = {
         linkedin: "",
         github: "",
         website: "",
-        summary: "Desarrollador Full Stack con 5+ años de experiencia en proyectos de alto impacto. Especializado en Next.js, TypeScript, PostgreSQL y automatizaciones con n8n.",
+        summary: "Ingeniero en Informática y desarrollador full stack. Trabajo con Next.js, TypeScript y PostgreSQL.",
         socialNetworks: [],
     },
     experience: [],

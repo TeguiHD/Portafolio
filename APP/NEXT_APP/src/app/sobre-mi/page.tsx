@@ -70,15 +70,13 @@ const TECHNOLOGIES = [
     { name: "Power BI", category: "BI" },
 ];
 
-// Trayectoria: base en `timeline` de
-// src/modules/landing/sections/AboutSection.tsx (líneas 23-28). La entrada del
-// SLEP se precisó con el dato confirmado por el titular: fue su práctica
-// profesional en el SLEP Santa Rosa.
+// Trayectoria. Los años de la carrera y de la práctica los corrigió el titular el 24-12-2026 y calzan con su CV (carrera desde
+// 2021; práctica de enero a junio de 2025): antes venían de una plantilla que decía 2019 y 2021.
 const TIMELINE = [
-    { year: "2019", event: "Inicio carrera Full-stack" },
-    { year: "2021", event: "Práctica profesional en el SLEP Santa Rosa" },
+    { year: "2021", event: "Inicio de la carrera de Ingeniería en Informática" },
     { year: "2023", event: "Especialización en automatizaciones" },
     { year: "2024", event: "ML Ops y pipelines de datos" },
+    { year: "2025", event: "Práctica profesional en el SLEP Santa Rosa, de enero a junio" },
     { year: "2025", event: "Coinventor en una solicitud de patente presentada en Sudáfrica" },
     { year: "2026", event: "Plataformas académicas y docencia de IA generativa en la UBO" },
 ];
@@ -180,7 +178,7 @@ export default function SobreMiPage() {
                         <h2 id="sm-trayectoria"><span className="linea-r"><span>La trayectoria</span></span></h2>
                         <ol className="sm-anios" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                             {TIMELINE.map((item) => (
-                                <li key={item.year}><span className="sm-anio">{item.year}</span><span>{item.event}</span></li>
+                                <li key={item.event}><span className="sm-anio">{item.year}</span><span>{item.event}</span></li>
                             ))}
                         </ol>
                     </Vista>
