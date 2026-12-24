@@ -5,6 +5,8 @@ import { verifyAnyRole } from "@/lib/auth/dal";
 import { getUserEffectivePermissions } from "@/lib/permission-check";
 import { canOpenAdminDashboard, resolveAdminLandingPath } from "@/lib/admin-landing";
 import { pendientes, cifras } from "@/modules/admin/hoy/datos";
+import { resumen } from "@/modules/admin/hoy/orden";
+import { ACCIONES } from "@/modules/admin/armazon/navegacion";
 import { Servidor } from "@/modules/admin/hoy/Servidor";
 import { Curva } from "@/modules/admin/hoy/Curva";
 import "@/modules/admin/hoy/hoy.css";
@@ -12,21 +14,9 @@ import "@/modules/admin/hoy/hoy.css";
 // Force dynamic rendering - this page requires authentication
 export const dynamic = 'force-dynamic';
 
+/** Lo que más se hace, a un toque desde «Hoy». El resto está en el buscador. */
+const A_MANO = ["/admin/cotizaciones?nueva=1", "/admin/gestion-comercial/pagos?registrar=1", "/admin/finance/transactions/new", "/admin/jobs/portales"];
 const numero = new Intl.NumberFormat("es-CL");
-const UNO: Record<string, string> = { propuesta: "Una propuesta espera", mensaje: "Un mensaje sin leer", cobro: "Un cobro por vencer" };
-
-/** «Dos propuestas esperan firma y un mensaje sin leer.» — o que no hay nada. */
-function resumen(n: { propuestas: number; mensajes: number; cobros: number }): string {
-    const partes = [
-        n.propuestas ? (n.propuestas === 1 ? `${UNO.propuesta} firma` : `${n.propuestas} propuestas esperan firma`) : "",
-        n.mensajes ? (n.mensajes === 1 ? UNO.mensaje : `${n.mensajes} mensajes sin leer`) : "",
-        n.cobros ? (n.cobros === 1 ? UNO.cobro : `${n.cobros} cobros por vencer`) : "",
-    ].filter(Boolean);
-    if (!partes.length) return "Nada pendiente por ahora.";
-    const frase = partes.length > 1 ? `${partes.slice(0, -1).join(", ")} y ${partes.at(-1)!.charAt(0).toLowerCase()}${partes.at(-1)!.slice(1)}` : partes[0]!;
-    return `${frase}.`;
-}
-
 export default async function Hoy() {
     const session = await verifyAnyRole();
     if (session.user.mfaEnabled !== true) redirect("/admin/profile");
@@ -41,6 +31,7 @@ export default async function Hoy() {
         pendientes(session.user.id, permisos),
         cifras(session.user.id, permisos),
     ]);
+    const acciones = ACCIONES.filter((a) => A_MANO.includes(a.href) && permisos.has(a.permiso));
     const fecha = new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Santiago" }).format(new Date());
 
     return (
@@ -49,6 +40,11 @@ export default async function Hoy() {
                 <p className="hoy-fecha">{fecha}</p>
                 <h1>Hoy.</h1>
                 <p className="hoy-resumen">{resumen(cuenta)}</p>
+                {acciones.length ? (
+                    <nav className="hoy-acciones" aria-label="Accesos directos">
+                        {acciones.map(({ nombre, href, icono: Icono }) => <Link key={href} href={href}><Icono size={17} aria-hidden="true" />{nombre}</Link>)}
+                    </nav>
+                ) : null}
             </header>
 
             {numeros ? (
@@ -78,7 +74,7 @@ export default async function Hoy() {
                                 </li>
                             ))}
                         </ul>
-                    ) : <p className="hoy-vacio">Nada pendiente: no hay propuestas por firmar, mensajes sin leer ni cobros por vencer.</p>}
+                    ) : <p className="hoy-vacio">Nada pendiente: ni propuestas, mensajes, cobros, entrevistas o cuentas por pagar.</p>}
                 </section>
                 <div className="hoy-lado">
                     {session.user.role === "SUPERADMIN" ? <Suspense fallback={<p className="hoy-suave" role="status">Leyendo el estado del servidor…</p>}><Servidor /></Suspense> : null}

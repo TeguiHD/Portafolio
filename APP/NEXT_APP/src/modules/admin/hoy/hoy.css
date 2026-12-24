@@ -3,6 +3,11 @@
 .hoy-fecha { margin: 0; font: 600 13.5px var(--mono); color: var(--acento); }
 .hoy h1 { margin: 6px 0 0; font-size: clamp(40px, 4.6vw, 64px); font-weight: 800; letter-spacing: -.05em; line-height: 1; color: var(--txt); }
 .hoy-resumen { margin: 12px 0 0; max-width: 60ch; color: var(--mut); font-size: 17px; }
+.hoy-acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.hoy-acciones a { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px; border: 1px solid var(--linea-2); border-radius: 12px; color: var(--txt); font-size: 15px; font-weight: 550; text-decoration: none; transition: border-color .2s, background .2s; }
+.hoy-acciones svg { color: var(--acento); }
+.hoy-acciones a:hover { border-color: color-mix(in srgb, var(--acento) 55%, transparent); background: color-mix(in srgb, var(--acento) 8%, transparent); }
+.hoy-acciones a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .hoy-cifras { display: flex; margin: 36px 0 0; border-block: 1px solid var(--linea); }
 .hoy-cifras > div { flex: 1; display: flex; flex-direction: column-reverse; padding: 16px 20px 14px; border-left: 1px solid var(--linea); }
 .hoy-cifras > div:first-child { border-left: 0; padding-left: 2px; }
@@ -25,6 +30,7 @@
 @media (hover: hover) { .hoy-lista a:hover { background: color-mix(in srgb, var(--txt) 4%, transparent); } }
 .hoy-vacio, .hoy-suave { margin: 0; padding: 18px 2px; color: var(--mut); border-top: 1px solid var(--linea); }
 .hoy-lado { display: grid; gap: 40px; }
+.hoy-servidor .hoy-suave { margin-top: 18px; padding-bottom: 0; }
 .hoy-servidor dl { display: grid; gap: 14px; margin: 14px 0 0; }
 .hoy-medida { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; font-size: 14px; }
 .hoy-medida dt { color: var(--mut); }
@@ -37,6 +43,7 @@
 .hoy-ir:hover { border-color: var(--acento); }
 .hoy-curva svg { display: block; width: 100%; height: 120px; margin-top: 10px; }
 .hoy-ejes { display: flex; justify-content: space-between; margin: 6px 0 0; font: 500 12px var(--mono); color: var(--mut); }
+@media (max-width: 560px) { .hoy-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .hoy-acciones a { padding: 6px 12px; font-size: 14.5px; line-height: 1.2; } }
 @media (max-width: 900px) {
   .hoy-cifras { flex-wrap: wrap; }
   .hoy-cifras > div { flex: 1 1 45%; border-left: 0; border-top: 1px solid var(--linea); padding-left: 2px; }
