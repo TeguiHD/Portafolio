@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { PERMISOS_HYPERSOMNIA, SANDBOX_HYPERSOMNIA, type Juego } from "@/lib/juegos";
+import { portada, portadas } from "@/lib/portadas-juegos";
 import { BarraJuego, BotonAgrandar, llenar } from "./comun/inmersion";
 import { CAPTURA } from "./datos";
 import { useSoloTactil } from "./tactil";
@@ -54,7 +55,7 @@ export function Fachada({ juego }: { juego: Juego }) {
                     <iframe key="juego" ref={marco} src={url} title={juego.nombre} sandbox={SANDBOX_HYPERSOMNIA} allow={PERMISOS_HYPERSOMNIA} />
                 ) : (
                     <>
-                        <img src={`/juegos/${juego.slug}.avif`} srcSet={`/juegos/${juego.slug}-640.avif 640w, /juegos/${juego.slug}-960.avif 960w, /juegos/${juego.slug}.avif 1280w`}
+                        <img src={portada(juego.slug)} srcSet={portadas(juego.slug)}
                             sizes="(min-width: 1240px) 1180px, 100vw" width={ancho} height={alto} fetchPriority="high" decoding="async"
                             alt={`${juego.nombre}, tal como se ve al jugar`} />
                         {accion && <div className="jg-jugar">{accion}</div>}

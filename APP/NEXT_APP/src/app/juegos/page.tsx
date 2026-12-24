@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { CON_QUIEN, enumerar, JUEGOS, type SlugJuego } from "@/lib/juegos";
+import { portada, portadas } from "@/lib/portadas-juegos";
 import { CAPTURA, videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
@@ -96,7 +97,7 @@ export default function Juegos() {
                             return (
                                 <li key={j.slug} data-con={j.con.join(" ")}>
                                     <Link className="jg-tarjeta" href={`/juegos/${j.slug}#jugar`}>
-                                        <img src={`/juegos/${j.slug}-640.avif`} srcSet={`/juegos/${j.slug}-640.avif 640w, /juegos/${j.slug}-960.avif 960w, /juegos/${j.slug}.avif 1280w`}
+                                        <img src={portada(j.slug, 640)} srcSet={portadas(j.slug)}
                                             // Todas al acercarse: lo primero que se ve es la plaza, y ninguna compite con ella por la red.
                                             sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async" loading="lazy" />
                                         <span className="jg-tarjeta-texto">

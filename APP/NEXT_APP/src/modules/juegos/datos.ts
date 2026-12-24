@@ -1,4 +1,5 @@
 import type { Juego, SlugJuego } from "@/lib/juegos";
+import { portada } from "@/lib/portadas-juegos";
 import type { JsonLdObject } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 
@@ -16,7 +17,7 @@ export function videoGameSchema(j: Juego): JsonLdObject {
         name: j.nombre,
         description: j.descripcion,
         url,
-        image: `${SITE_URL}/juegos/${j.slug}.avif`,
+        image: `${SITE_URL}${portada(j.slug)}`,
         inLanguage: j.tipo === "propio" ? "es" : "en",
         genre: j.genero,
         playMode: j.slug === "volantines" ? ["SinglePlayer", "MultiPlayer"] : j.multijugador ? ["SinglePlayer", "CoOp", "MultiPlayer"] : j.tipo === "propio" ? "SinglePlayer" : ["SinglePlayer", "MultiPlayer"],
