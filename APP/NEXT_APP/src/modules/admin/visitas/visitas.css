@@ -1,0 +1,97 @@
+/* Visitas y Servidor: líneas, una sola tinta para las cantidades y nada en cajas. */
+.vi-rango { display: flex; flex-wrap: wrap; gap: 4px; inline-size: fit-content; padding: 4px; border: 1px solid var(--linea-2); border-radius: 12px; }
+.vi-rango a, .vi-rango button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--mut); text-decoration: none; transition: background-color .15s, color .15s; }
+.vi-rango a:hover, .vi-rango button:hover { color: var(--txt); background: color-mix(in srgb, var(--txt) 6%, transparent); }
+.vi-rango :is(a[aria-current], button[aria-pressed="true"]) { background: var(--acento); color: var(--acento-tinta); }
+.vi-rango :focus-visible, .vi-barras a:focus-visible, .vi-pie :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+@media (max-width: 639px) { .vi-rango a, .vi-rango button { min-height: 44px; } }
+
+.vi-vacio { margin: 0; padding: 18px 0; max-width: 62ch; font-size: 14px; color: var(--mut); }
+
+.vi-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0 0 44px; border-top: 1px solid var(--linea); }
+.vi-cifras > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; padding: 16px 16px 16px 0; border-bottom: 1px solid var(--linea); }
+.vi-cifras dt { font-size: 13.5px; color: var(--mut); }
+.vi-cifras dd { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--txt); }
+.vi-cifras small { margin-inline-start: 8px; font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--mut); }
+
+.vi-barras { margin: 0; padding: 0; list-style: none; }
+.vi-barras li { padding: 11px 0; border-bottom: 1px solid var(--linea); }
+.vi-barras p { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin: 0; font-size: 14px; color: var(--txt); }
+.vi-barras p > span { min-width: 0; overflow-wrap: anywhere; }
+.vi-barras small { margin-inline-start: 8px; font-size: 13px; color: var(--mut); }
+.vi-barras a { color: inherit; text-decoration-color: var(--linea-2); text-underline-offset: 3px; }
+.vi-barras b { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vi-barras b > i { display: inline-block; min-inline-size: 5ch; margin-inline-start: 6px; text-align: end; font-style: normal; font-weight: 400; color: var(--mut); }
+.vi-barras s { display: block; block-size: 6px; margin-top: 8px; border-radius: 3px; background: var(--linea); text-decoration: none; overflow: hidden; }
+.vi-barras s > i { display: block; block-size: 100%; border-radius: 0 3px 3px 0; background: var(--acento); }
+
+/* Horas y días: una tinta, de clara a llena. */
+.vi-horas { overflow-x: auto; padding: 14px 0 6px; scrollbar-width: thin; }
+.vi-horas table { inline-size: 100%; min-inline-size: 560px; border-collapse: separate; border-spacing: 2px; table-layout: fixed; }
+.vi-horas th { font: 500 11.5px var(--mono); color: var(--mut); text-align: start; }
+.vi-horas thead th { padding-bottom: 2px; }
+.vi-horas tbody th { inline-size: 46px; font-family: inherit; font-size: 13px; }
+.vi-horas col:first-child { inline-size: 46px; }
+.vi-horas td { block-size: 24px; border-radius: 3px; background: color-mix(in oklab, var(--acento) calc(var(--v) * 100%), var(--linea)); }
+
+.vi-visitas { margin: 0; padding: 0; list-style: none; }
+.vi-visitas > li { display: grid; grid-template-columns: 118px minmax(0, 1.1fr) minmax(0, 1.5fr) 92px; gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--linea); font-size: 14px; color: var(--txt); }
+.vi-visitas small { display: block; font-size: 13px; color: var(--mut); overflow-wrap: anywhere; }
+.vi-visitas time, .vi-visitas > li > :last-child { color: var(--mut); font-variant-numeric: tabular-nums; }
+.vi-visitas > li > :last-child { text-align: end; }
+@media (max-width: 859px) { .vi-visitas > li { grid-template-columns: minmax(0, 1fr) auto; } .vi-visitas > li > :nth-child(2), .vi-visitas > li > :nth-child(3) { grid-column: 1 / -1; } .vi-visitas > li > :last-child { grid-area: 1 / 2; } }
+
+/* Ahora en el sitio. */
+.vi-ahora { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 6px 18px; margin: 0; padding: 16px 0; border-block: 1px solid var(--linea); font-size: 14px; color: var(--mut); }
+.vi-ahora > p { margin: 0; display: flex; align-items: baseline; gap: 10px; color: var(--txt); font-weight: 600; }
+.vi-ahora > p::before { content: ""; align-self: center; inline-size: 9px; aspect-ratio: 1; border-radius: 50%; background: var(--linea-2); }
+.vi-ahora[data-hay] > p::before { background: #22a06b; }
+@media (prefers-reduced-motion: no-preference) { .vi-ahora[data-hay] > p::before { animation: vi-late 2.4s ease-out infinite; } @keyframes vi-late { 0% { box-shadow: 0 0 0 0 rgb(34 160 107 / .5); } 70%, 100% { box-shadow: 0 0 0 9px rgb(34 160 107 / 0); } } }
+.vi-ahora ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.vi-ahora b { font-weight: 500; color: var(--txt); }
+@media (max-width: 639px) { .vi-ahora { grid-template-columns: minmax(0, 1fr); } }
+
+/* Bajar por la portada: cada sección es una franja; el ancho es la parte de la gente que llegó. */
+.vi-bajada { margin: 0; padding: 0; list-style: none; }
+.vi-bajada li { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) 96px; align-items: center; gap: 4px 18px; padding: 7px 0; border-bottom: 1px solid var(--linea); font-size: 14px; color: var(--txt); }
+.vi-bajada s { display: block; block-size: 22px; text-decoration: none; }
+.vi-bajada s > i { display: block; block-size: 100%; border-radius: 0 4px 4px 0; background: color-mix(in oklab, var(--acento) calc(30% + var(--v) * 70%), var(--linea)); }
+.vi-bajada b { text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
+.vi-bajada small { display: block; font-size: 12.5px; font-weight: 400; color: var(--mut); }
+@media (max-width: 639px) { .vi-bajada li { grid-template-columns: minmax(0, 1fr) auto; } .vi-bajada s { grid-area: 2 / 1 / auto / -1; block-size: 10px; } }
+
+/* Mapa de calor: la página de verdad en un marco, con los toques encima. */
+.vi-calor { display: grid; gap: 36px 44px; }
+@media (min-width: 1000px) { .vi-calor[data-equipo="celular"] { grid-template-columns: 390px minmax(0, 1fr); } }
+.vi-elegir { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; margin-bottom: 28px; }
+.vi-elegir label { display: grid; gap: 6px; font-size: 13.5px; color: var(--mut); }
+.vi-elegir select { min-height: 44px; min-inline-size: min(320px, 100%); }
+.vi-marco { position: relative; inline-size: 100%; overflow: hidden; border: 1px solid var(--linea-2); border-radius: 14px; background: var(--fondo-2); contain: layout paint; }
+.vi-calor[data-equipo="celular"] .vi-marco { max-inline-size: 390px; }
+.vi-marco > div { position: absolute; inset: 0 auto auto 0; transform-origin: 0 0; }
+.vi-marco iframe { display: block; border: 0; inline-size: 100%; block-size: 100%; background: transparent; }
+.vi-marco canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; }
+.vi-leyenda { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; font-size: 13px; color: var(--mut); }
+.vi-leyenda i { inline-size: 120px; block-size: 8px; border-radius: 4px; background: linear-gradient(to right, rgb(225 29 116 / .15), rgb(225 29 116 / .95)); }
+
+.vi-pie { margin-top: 56px; padding-top: 14px; border-top: 1px solid var(--linea); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 32px; font-size: 13.5px; color: var(--mut); }
+.vi-pie label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--txt); cursor: pointer; }
+.vi-pie input { inline-size: 18px; block-size: 18px; accent-color: var(--acento); }
+.vi-pie p { margin: 0; align-self: center; max-width: 64ch; }
+.vi-pie a { color: inherit; }
+
+/* Servidor: el veredicto y las curvas. */
+.se-veredicto { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 18px; padding: 20px 0; border-block: 1px solid var(--linea); }
+.se-veredicto > i { inline-size: 14px; block-size: 14px; border-radius: 50%; background: #22a06b; }
+.se-veredicto[data-nivel="exigida"] > i { background: #d9930d; border-radius: 3px; }
+.se-veredicto[data-nivel="saturada"] > i { background: #e0453a; border-radius: 0; rotate: 45deg; }
+.se-veredicto p { margin: 0; font-size: 14.5px; color: var(--mut); }
+.se-veredicto p > b { display: block; font-size: 21px; font-weight: 700; letter-spacing: -.01em; color: var(--txt); }
+.se-veredicto > small { font-size: 13px; color: var(--mut); font-variant-numeric: tabular-nums; }
+@media (max-width: 639px) { .se-veredicto { grid-template-columns: auto minmax(0, 1fr); } .se-veredicto > small { grid-column: 2; } }
+.se-curvas { display: grid; gap: 34px 56px; }
+@media (min-width: 900px) { .se-curvas { grid-template-columns: 1fr 1fr; } }
+.se-curva h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 16px; margin: 0; font-size: 14.5px; font-weight: 600; color: var(--txt); }
+.se-curva h3 small { text-align: end; font-size: 13px; font-weight: 400; color: var(--mut); }
+.vi-mas summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--acento); cursor: pointer; }
+.vi-mas summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
