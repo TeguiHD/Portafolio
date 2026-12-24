@@ -5,9 +5,8 @@ import { PipelineBoard } from "./pipeline-board";
 
 export const dynamic = "force-dynamic";
 
-export default async function PipelinePage({ searchParams }: { searchParams: Promise<{ nueva?: string | string[] }> }) {
+export default async function PipelinePage() {
     const session = await requirePagePermission("crm.pipeline.view");
-    const { nueva } = await searchParams;
 
     const [deals, clients, puedeContratos] = await Promise.all([
         prisma.deal.findMany({
@@ -52,5 +51,5 @@ export default async function PipelinePage({ searchParams }: { searchParams: Pro
         _count: d._count,
     }));
 
-    return <PipelineBoard initialDeals={serializedDeals} clients={clients} abrirNueva={nueva === "1"} puedeContratos={puedeContratos} />;
+    return <PipelineBoard initialDeals={serializedDeals} clients={clients} puedeContratos={puedeContratos} />;
 }

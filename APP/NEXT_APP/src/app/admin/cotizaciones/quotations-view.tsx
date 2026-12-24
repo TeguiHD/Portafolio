@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Users, Plus, Search, Eye, Key } from "lucide-react";
 import dynamic from "next/dynamic";
+import { useAbrirPorUrl } from "@/hooks/useAbrirPorUrl";
 import { BOTON, BOTON_SEC, BOTON_SUAVE, H1 } from "@/modules/quotations/estilos";
 import Cifras from "@/modules/quotations/components/Cifras";
 
@@ -41,6 +42,7 @@ interface Props {
 export default function QuotationsView({ clients, isSuperAdmin, currentUserId }: Props) {
     const router = useRouter();
     const [showWizard, setShowWizard] = useState(false);
+    useAbrirPorUrl("nueva", () => setShowWizard(true));
     const [showSearchModal, setShowSearchModal] = useState(false);
     const [showRedeemModal, setShowRedeemModal] = useState(false);
     const [showSpyModal, setShowSpyModal] = useState(false);
@@ -92,9 +94,9 @@ export default function QuotationsView({ clients, isSuperAdmin, currentUserId }:
                         <span className="sr-only sm:not-sr-only">Buscar</span>
                     </button>
 
-                    <Link href="/admin/clientes" className={BOTON_SEC}>
+                    <Link href="/admin/clientes" className={`${BOTON_SEC} max-sm:hidden`}>
                         <Users size={16} aria-hidden="true" />
-                        <span className="sr-only sm:not-sr-only">Clientes</span>
+                        Clientes
                     </Link>
 
                     <button
@@ -107,9 +109,9 @@ export default function QuotationsView({ clients, isSuperAdmin, currentUserId }:
                         <span className="sr-only xl:not-sr-only">Vincular cliente</span>
                     </button>
 
-                    <button type="button" onClick={() => setShowWizard(true)} className={BOTON}>
+                    <button type="button" onClick={() => setShowWizard(true)} className={`${BOTON} max-sm:order-first`}>
                         <Plus size={16} aria-hidden="true" />
-                        <span className="sr-only sm:not-sr-only">Nueva propuesta</span>
+                        Nueva propuesta
                     </button>
                 </div>
             </header>

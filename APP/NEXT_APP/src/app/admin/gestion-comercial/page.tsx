@@ -25,7 +25,7 @@ interface Atajo { nombre: string; href: string; icono: LucideIcon; permiso: stri
 const ATAJOS: Atajo[] = [
     { nombre: "Nueva oportunidad", href: "/admin/gestion-comercial/pipeline?nueva=1", icono: Filter, permiso: "crm.pipeline.manage" },
     { nombre: "Registrar pago", href: "/admin/gestion-comercial/pagos?registrar=1", icono: Wallet, permiso: "crm.payments.manage" },
-    { nombre: "Crear propuesta", href: "/admin/cotizaciones", icono: FilePlus, permiso: "quotations.create" },
+    { nombre: "Crear propuesta", href: "/admin/cotizaciones?nueva=1", icono: FilePlus, permiso: "quotations.create" },
     { nombre: "Ver clientes", href: "/admin/clientes", icono: Users, permiso: "quotations.view" },
 ];
 

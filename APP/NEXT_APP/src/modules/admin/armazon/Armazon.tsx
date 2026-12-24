@@ -4,25 +4,31 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { signOut } from "next-auth/react";
-import { ArrowUpRight, LogOut, Menu, Moon, Search, Sun, X, FileText, Users } from "lucide-react";
+import { ArrowUpRight, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 import type { Role } from "@/generated/prisma/client";
 import { cambiarTema } from "@/modules/esqueleto/tema";
 import { useAtajo } from "@/hooks/useAtajo";
 import { NotificationButton } from "@/modules/admin/components/NotificationPanel";
-import { GRUPOS, INICIO, EN_CELULAR, activo, migas, puede, type Destino } from "./navegacion";
+import { ACCIONES, GRUPOS, INICIO, EN_CELULAR, activo, migas, puede, type Destino } from "./navegacion";
+import { anotarReciente, guarda, leerRecientes, leerTecla } from "./paleta";
+import { Buscador } from "./Buscador";
+import { Atajos } from "./Atajos";
 import "./armazon.css";
 
 const RETORNO_2FA = "admin-mfa-return-to";
 const ROL: Partial<Record<Role, string>> = { SUPERADMIN: "superadmin", ADMIN: "admin", MODERATOR: "moderador" };
-const normalizar = (v: string) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const SIN_ATAJOS = "panel:sin-atajos";
+/** Donde una tecla suelta es para escribir, no un atajo. */
+const ESCRIBE = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="textbox"], [role="combobox"]';
+
+const SIN_NADA: never[] = [];
 
 export interface Conteos { propuestas?: number; mensajes?: number }
 interface Usuario { id: string; name: string | null; email: string; role: Role; mfaEnabled?: boolean }
-interface Resultado { tipo: "seccion" | "cliente" | "propuesta"; nombre: string; detalle?: string; href: string; externo?: boolean }
 
 /**
  * El armazón del panel con el lenguaje del sitio, sin partículas (es una herramienta de trabajo).
- * Riel con las secciones agrupadas, barra con migas, buscador (Ctrl/⌘ K), avisos, tema y salida.
+ * Riel con las secciones agrupadas, barra con migas, buscador (Ctrl/⌘ K), atajos de teclado (?), avisos, tema y salida.
  * En celular: barra inferior con lo más usado y «Más» con el resto.
  * Los permisos y roles son los de siempre; sin 2FA, todo queda bloqueado y se va a Mi perfil.
  */
@@ -47,15 +53,37 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
     const todos = useMemo(() => [...(conInicio ? [INICIO] : []), ...grupos.flatMap((g) => g.destinos)], [conInicio, grupos]);
     const celular = useMemo(() => EN_CELULAR.map((h) => todos.find((d) => d.href === h)).filter((d): d is Destino => Boolean(d)).slice(0, 4), [todos]);
 
-    const buscador = useRef<HTMLDialogElement>(null), mas = useRef<HTMLDialogElement>(null);
+    const acciones = useMemo(() => ACCIONES.filter((a) => permisos.includes(a.permiso)), [permisos]);
+
+    const buscador = useRef<HTMLDialogElement>(null), mas = useRef<HTMLDialogElement>(null), ayuda = useRef<HTMLDialogElement>(null);
+    const [recientes, setRecientes] = useState<string[]>([]), [atajos, setAtajos] = useState(true);
     const abrirBuscador = useCallback(() => { const d = buscador.current; if (d && !d.open) { mas.current?.close(); d.showModal(); } }, []);
+    const abrirAyuda = useCallback(() => { const d = ayuda.current; if (d && !d.open) d.showModal(); }, []);
+    useEffect(() => { const id = requestAnimationFrame(() => setAtajos(!guarda()?.getItem(SIN_ATAJOS))); return () => cancelAnimationFrame(id); }, []);
+    const cambiarAtajos = (v: boolean) => { setAtajos(v); const a = guarda(); try { if (v) a?.removeItem(SIN_ATAJOS); else a?.setItem(SIN_ATAJOS, "1"); } catch { /* vale para esta visita */ } };
     useEffect(() => {
-        const tecla = (e: KeyboardEvent) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); abrirBuscador(); } };
+        // Cuándo se apretó «g»: la letra de la sección tiene que venir en seguida.
+        let conG = 0;
+        const tecla = (e: KeyboardEvent) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); abrirBuscador(); return; }
+            if (!atajos || bloqueado || e.metaKey || e.ctrlKey || e.altKey || e.isComposing || e.defaultPrevented || e.repeat || e.key === "Shift") return;
+            if ((e.target as Element | null)?.closest?.(ESCRIBE) || document.querySelector('dialog[open], [aria-modal="true"]')) return;
+            const p = leerTecla(e.key, Date.now() - conG < 1200, todos); conG = 0;
+            if (!p) return;
+            if (p.que === "espera") { conG = Date.now(); return; }
+            e.preventDefault();
+            if (p.que === "ir") router.push(p.href); else if (p.que === "buscar") abrirBuscador(); else abrirAyuda();
+        };
         addEventListener("keydown", tecla);
         return () => removeEventListener("keydown", tecla);
-    }, [abrirBuscador]);
-    // Al cambiar de página se cierra lo que esté abierto.
-    useEffect(() => { buscador.current?.close(); mas.current?.close(); }, [ruta]);
+    }, [abrirBuscador, abrirAyuda, atajos, bloqueado, todos, router]);
+    // Al cambiar de página se cierra lo que esté abierto, y la sección queda entre las recientes.
+    useEffect(() => {
+        buscador.current?.close(); mas.current?.close(); ayuda.current?.close();
+        const d = todos.find((x) => !x.externo && activo(x.href, ruta)), a = guarda();
+        const id = requestAnimationFrame(() => setRecientes((d ? anotarReciente(a, d.href) : leerRecientes(a)).filter((h) => h !== d?.href)));
+        return () => cancelAnimationFrame(id);
+    }, [ruta, todos]);
 
     if (falta2fa) {
         return (
@@ -94,7 +122,7 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
                     </nav>
                     <p className="ad-aqui">{aqui}</p>
                     <button type="button" className="ad-buscar" onClick={abrirBuscador} aria-haspopup="dialog" aria-label="Buscar en el panel">
-                        <Search size={17} aria-hidden="true" /><span>Buscar sección, cliente o propuesta</span><kbd>{atajo}</kbd>
+                        <Search size={17} aria-hidden="true" /><span>Buscar o hacer algo</span><kbd>{atajo}</kbd>
                     </button>
                     <div className="ad-avisos"><NotificationButton /></div>
                     <a className="ad-icono ad-solo-ancho" href="/" target="_blank" rel="noopener" aria-label="Ver el sitio (nueva pestaña)" title="Ver el sitio"><ArrowUpRight size={18} aria-hidden="true" /></a>
@@ -126,7 +154,8 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
                 <Yo user={user} bloqueado={bloqueado} />
             </dialog>
 
-            <Buscador refDialogo={buscador} destinos={bloqueado ? [] : todos} superadmin={user.role === "SUPERADMIN" && !bloqueado} />
+            <Buscador refDialogo={buscador} destinos={bloqueado ? SIN_NADA : todos} acciones={bloqueado ? SIN_NADA : acciones} recientes={recientes} atajos={atajos && !bloqueado} alVerAtajos={abrirAyuda} />
+            <Atajos refDialogo={ayuda} buscar={atajo} destinos={todos} activos={atajos} alCambiar={cambiarAtajos} />
         </div>
     );
 }
@@ -157,82 +186,5 @@ function Yo({ user, bloqueado }: { user: Usuario; bloqueado: boolean }) {
                 <Moon className="ad-luna" size={17} aria-hidden="true" /><Sun className="ad-sol" size={17} aria-hidden="true" />
             </button>
         </div>
-    );
-}
-
-/** Buscador del panel: secciones al momento; clientes y propuestas desde el servidor (solo superadmin, como su API). */
-function Buscador({ refDialogo, destinos, superadmin }: { refDialogo: React.RefObject<HTMLDialogElement | null>; destinos: Destino[]; superadmin: boolean }) {
-    const router = useRouter();
-    const [consulta, setConsulta] = useState("");
-    const [remotos, setRemotos] = useState<Resultado[]>([]);
-    const [marcado, setMarcado] = useState(0);
-    const campo = useRef<HTMLInputElement>(null);
-
-    useEffect(() => {
-        const d = refDialogo.current; if (!d) return;
-        // «toggle» llega después de showModal(): si al abrir se vaciara el campo, se borraría lo que ya se alcanzó a escribir.
-        // Por eso se limpia al cerrar, y al abrir solo se asegura el foco.
-        const alCambiar = (e: Event) => {
-            if ((e as ToggleEvent).newState === "open") campo.current?.focus();
-            else { setConsulta(""); setRemotos([]); setMarcado(0); }
-        };
-        d.addEventListener("toggle", alCambiar);
-        return () => d.removeEventListener("toggle", alCambiar);
-    }, [refDialogo]);
-
-    useEffect(() => {
-        const q = consulta.trim();
-        if (!superadmin || q.length < 2) { setRemotos([]); return; }
-        const corte = new AbortController();
-        const id = setTimeout(async () => {
-            try {
-                const r = await fetch(`/api/admin/search-quotations?q=${encodeURIComponent(q)}`, { signal: corte.signal, credentials: "include" });
-                if (!r.ok) return;
-                const { results } = await r.json() as { results: { type: "client" | "quotation"; name: string; subtitle?: string; link: string }[] };
-                setRemotos(results.map((x) => ({ tipo: x.type === "client" ? "cliente" : "propuesta", nombre: x.name, detalle: x.subtitle, href: x.link })));
-            } catch { /* cancelada o sin red: quedan las secciones */ }
-        }, 220);
-        return () => { clearTimeout(id); corte.abort(); };
-    }, [consulta, superadmin]);
-
-    const q = normalizar(consulta.trim());
-    const secciones: Resultado[] = destinos.filter((d) => !q || normalizar(`${d.nombre} ${d.tambien ?? ""}`).includes(q)).map((d) => ({ tipo: "seccion", nombre: d.nombre, href: d.href, externo: d.externo }));
-    const resultados = [...secciones, ...remotos];
-    const ir = (r: Resultado | undefined) => {
-        if (!r) return;
-        refDialogo.current?.close();
-        if (r.externo) window.open(r.href, "_blank", "noopener"); else router.push(r.href);
-    };
-
-    return (
-        <dialog ref={refDialogo} className="ad-dialogo" aria-label="Buscar en el panel" {...{ closedby: "any" }}>
-            <label className="ad-dialogo-campo">
-                <Search size={18} aria-hidden="true" />
-                <input ref={campo} type="search" value={consulta} placeholder={superadmin ? "Sección, cliente o propuesta" : "Sección"} aria-label="Buscar" autoComplete="off"
-                    role="combobox" aria-expanded="true" aria-controls="ad-resultados" aria-activedescendant={resultados[marcado] ? `ad-r-${marcado}` : undefined}
-                    onChange={(e) => { setConsulta(e.target.value); setMarcado(0); }}
-                    onKeyDown={(e) => {
-                        if (e.key === "ArrowDown") { e.preventDefault(); setMarcado((m) => Math.min(m + 1, resultados.length - 1)); }
-                        else if (e.key === "ArrowUp") { e.preventDefault(); setMarcado((m) => Math.max(m - 1, 0)); }
-                        else if (e.key === "Enter") { e.preventDefault(); ir(resultados[marcado]); }
-                        else if (e.key === "Escape") { e.preventDefault(); refDialogo.current?.close(); }
-                    }} />
-                <kbd>esc</kbd>
-            </label>
-            <ul id="ad-resultados" role="listbox" aria-label="Resultados" className="ad-resultados">
-                {resultados.map((r, i) => {
-                    const destino = r.tipo === "seccion" ? destinos.find((d) => d.href === r.href) : undefined;
-                    const I = destino?.icono ?? (r.tipo === "cliente" ? Users : FileText);
-                    return (
-                        <li key={`${r.tipo}-${r.href}-${i}`} id={`ad-r-${i}`} role="option" aria-selected={i === marcado} onMouseEnter={() => setMarcado(i)} onClick={() => ir(r)}>
-                            <I size={18} aria-hidden="true" />
-                            <span>{r.nombre}{r.detalle ? <small>{r.detalle}</small> : null}</span>
-                            <em>{r.tipo === "seccion" ? (r.externo ? "otra pestaña" : "sección") : r.tipo}</em>
-                        </li>
-                    );
-                })}
-                {!resultados.length ? <li className="ad-nada" role="presentation">Nada con ese nombre.</li> : null}
-            </ul>
-        </dialog>
     );
 }

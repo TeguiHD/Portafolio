@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Search, Trash2, Plus, FileText, IdCard } from "lucide-react";
 import { toast } from "sonner";
+import { useAbrirPorUrl } from "@/hooks/useAbrirPorUrl";
 import { deleteClientAction } from "../../../modules/admin/clients/actions";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import ContactInfoModal from "./contact-info-modal";
@@ -45,6 +46,7 @@ const cuenta = (n: number, nombre: string) => `${n} ${nombre}${n === 1 ? "" : "s
 export default function ClientsPageClient({ clientes, busqueda, currentUserId, isSuperAdmin }: ClientsPageClientProps) {
     const [search, setSearch] = useState(busqueda);
     const [showCreateModal, setShowCreateModal] = useState(false);
+    useAbrirPorUrl("nuevo", () => setShowCreateModal(true));
     const [buscando, startBuscar] = useTransition();
     const router = useRouter();
     const ruta = usePathname();
@@ -129,7 +131,7 @@ export default function ClientsPageClient({ clientes, busqueda, currentUserId, i
                                     </span>
                                     <div className="min-w-0 flex-1 space-y-1">
                                         <h2 className="truncate text-base font-semibold text-[var(--txt)]" title={client.name}>
-                                            <Link href={`/admin/clientes/${client.id}`} className={`rounded-sm transition-colors duration-150 hover:text-[var(--acento)] ${FOCO}`}>
+                                            <Link href={`/admin/clientes/${client.id}`} className={`inline-block py-1 rounded-sm transition-colors duration-150 hover:text-[var(--acento)] ${FOCO}`}>
                                                 {client.name}
                                             </Link>
                                         </h2>

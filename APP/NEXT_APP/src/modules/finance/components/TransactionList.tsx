@@ -14,6 +14,7 @@ import {
     type LucideIcon,
 } from "lucide-react";
 import { formatCurrency, type SupportedCurrency } from "@/lib/currency";
+import { useAbrirPorUrl } from "@/hooks/useAbrirPorUrl";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { useFinance } from "../context/FinanceContext";
 import type { TransactionType } from "../types";
@@ -95,6 +96,7 @@ export function TransactionList({ onEdit, onDelete }: TransactionListProps) {
         endDate: "",
         search: "",
     });
+    useAbrirPorUrl("q", (t) => setFilters((f) => ({ ...f, search: t })));
     const [showFilters, setShowFilters] = useState(false);
     const [categories, setCategories] = useState<{ id: string; name: string; icon: string | null }[]>([]);
     const [accounts, setAccounts] = useState<{ id: string; name: string }[]>([]);
