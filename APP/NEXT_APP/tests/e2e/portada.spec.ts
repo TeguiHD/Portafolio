@@ -297,6 +297,15 @@ test.describe("portada: las secciones de abajo se calculan al acercarse", () => 
         });
     }
 
+    test("la historia no corre la página cuando se enciende después de un salto", async ({ page }) => {
+        // Sin el ajuste automático del desplazamiento, que Safari no tiene: si algo de arriba cambia de alto, aquí se nota.
+        await page.setViewportSize({ width: 390, height: 844 });
+        await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { document.documentElement.style.overflowAnchor = "none"; }));
+        await page.goto("/sobre-mi"); await page.goto("/#juegos", { waitUntil: "load" }); await quieta(page);
+        await expect(page.locator("#historia")).toHaveAttribute("data-viva", "", { timeout: 15_000 }); await quieta(page);
+        expect(Math.abs(await arriba(page, "#juegos"))).toBeLessThanOrEqual(3);
+    });
+
     test("para el primer pintado quedan sin calcular, y se calculan solas al terminar la carga", async ({ page }) => {
         const html = await (await page.request.get("/")).text(); expect(html).toMatch(/class="rec" data-lejos=""/);
         await page.goto(PORTADA); await expect(page.locator(".rec")).not.toHaveAttribute("data-lejos");
