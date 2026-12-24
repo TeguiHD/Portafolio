@@ -276,3 +276,36 @@ test.describe("tema por la hora", () => {
         await expect(page.locator("html")).toHaveAttribute("data-tema", "claro");
     });
 });
+
+test.describe("portada: las secciones de abajo se calculan al acercarse", () => {
+    const quieta = async (page: import("@playwright/test").Page) => { let y = -1; await expect.poll(async () => { const a = await page.evaluate(() => scrollY); const q = a === y && a > 0; y = a; return q; }, { intervals: [250] }).toBe(true); };
+    const arriba = (page: import("@playwright/test").Page, id: string) => page.locator(id).evaluate((e) => Math.round(e.getBoundingClientRect().top));
+    for (const [nombre, width, height] of [["escritorio", 1440, 900], ["teléfono", 390, 844]] as const) {
+        test(`en ${nombre}, los saltos llegan a su sección aunque las del medio no se hayan visto`, async ({ page }) => {
+            await page.setViewportSize({ width, height });
+            await page.goto(PORTADA); await hidratada(page);
+            await page.locator("#inicio").getByRole("link", { name: "Cuéntame tu idea" }).click();
+            await quieta(page);
+            await expect.poll(() => arriba(page, "#contacto").then(Math.abs)).toBeLessThanOrEqual(130);
+            // Entrando directo a una sección, y desde otra página del sitio.
+            await page.goto("/sobre-mi"); await page.goto("/#juegos", { waitUntil: "load" }); await quieta(page);
+            await expect.poll(() => arriba(page, "#juegos").then(Math.abs)).toBeLessThanOrEqual(130);
+            await page.goto("/sobre-mi"); await hidratada(page);
+            await page.evaluate(() => { const a = document.querySelector<HTMLAnchorElement>('a[href="/#contacto"]')!; a.click(); });
+            await expect(page.locator("#contacto")).toBeAttached(); await quieta(page);
+            await expect.poll(() => arriba(page, "#contacto").then(Math.abs)).toBeLessThanOrEqual(130);
+        });
+    }
+
+    test("para el primer pintado quedan sin calcular, y se calculan solas al terminar la carga", async ({ page }) => {
+        const html = await (await page.request.get("/")).text(); expect(html).toMatch(/class="rec" data-lejos=""/);
+        await page.goto(PORTADA); await expect(page.locator(".rec")).not.toHaveAttribute("data-lejos");
+    });
+
+    test("con el teclado se pasa de Proyectos a Herramientas, y lo enfocado queda a la vista", async ({ page }) => {
+        await page.goto(PORTADA); await hidratada(page);
+        await page.locator("#pr-ir").focus(); await page.keyboard.press("Tab");
+        await expect(page.locator("#herramientas :focus")).toHaveCount(1);
+        await expect(page.locator("#herramientas :focus")).toBeInViewport();
+    });
+});

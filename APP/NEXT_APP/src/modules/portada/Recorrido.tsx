@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useSeccion } from "@/modules/esqueleto/Secciones";
 
 const PARADAS = [["proyectos", "Proyectos"], ["herramientas", "Herramientas"], ["indice", "Índice"], ["blog", "Noticias"], ["juegos", "Juegos"], ["contacto", "Contacto"]] as const;
@@ -11,7 +11,17 @@ const PARADAS = [["proyectos", "Proyectos"], ["herramientas", "Herramientas"], [
  */
 export function Recorrido({ children }: { children: ReactNode }) {
     const auto = useRef<HTMLDivElement>(null), seccion = useSeccion();
-    const [sube, setSube] = useState(false);
+    const [sube, setSube] = useState(false), rec = useRef<HTMLDivElement>(null);
+    // Lo de abajo se calcula cuando la página terminó de cargar (portada.css). Al llegar desde otra página no hay primer pintado que
+    // cuidar, y la marca se quita aquí mismo, sin pasar por el estado: Next salta a la sección del enlace justo después.
+    useLayoutEffect(() => {
+        const listo = () => rec.current?.removeAttribute("data-lejos");
+        if (document.readyState === "complete") { listo(); return; }
+        let quieto = 0;
+        const ya = () => { if ("requestIdleCallback" in window) quieto = requestIdleCallback(listo, { timeout: 1500 }); else listo(); };
+        addEventListener("load", ya, { once: true });
+        return () => { removeEventListener("load", ya); if (quieto) cancelIdleCallback(quieto); };
+    }, []);
     useEffect(() => {
         let antes = scrollY, pendiente = 0;
         const ya = () => { pendiente = 0; const y = scrollY; if (Math.abs(y - antes) > 8) { setSube(y < antes); antes = y; } };
@@ -21,7 +31,7 @@ export function Recorrido({ children }: { children: ReactNode }) {
     }, []);
     const aqui = PARADAS.findIndex(([id]) => id === seccion?.id), proxima = PARADAS[aqui + (sube ? -1 : 1)];
     return (
-        <div className="rec">
+        <div className="rec" data-lejos="" ref={rec}>
             <div className="rec-via" aria-hidden="true">
                 <div className="rec-auto" ref={auto} data-sube={sube || undefined}>
                     <svg viewBox="0 0 24 46" width="24" height="46">

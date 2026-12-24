@@ -28,6 +28,11 @@
 /* Acompaña el texto mientras se lee: queda fija y va cambiando de ángulo. */
 .mq.par-maqueta { width: 106%; margin-inline: -3%; position: sticky; top: max(84px, (100svh / var(--z, 1) - 600px) / 2); }
 
+/* Para el primer pintado, lo que está lejos ocupa su lugar sin calcularse: así la esquina aparece antes. Recorrido lo apaga al
+   terminar la carga, y :target apenas alguien salta a una sección: con altos aproximados, el salto se pasaría de largo. */
+.casa:not(:has(:target)) .rec[data-lejos] > .par:not(#proyectos) { content-visibility: auto; contain-intrinsic-size: auto none auto 1150px; }
+@media (max-width: 900px) { .casa:not(:has(:target)) .rec[data-lejos] > .par:not(#proyectos) { contain-intrinsic-size: auto none auto 1700px; } }
+
 @media (max-width: 1440px) {
   .rec { --via-x: 22px; }
   .viva .casa .rec .ancho { width: min(1280px, 100% - 2 * var(--margen) - 48px); margin-inline: auto var(--margen); }
