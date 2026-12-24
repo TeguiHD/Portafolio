@@ -44,7 +44,8 @@ export const ERROR_CAMPO = "mt-1 text-xs text-red-400";
 /** Agrupa algo de verdad (un cliente, el portal): nada de cajas decorativas. */
 export const TARJETA = "rounded-xl border border-[var(--linea)] bg-[var(--sup)]";
 
-export const H1 = "text-2xl sm:text-3xl font-bold tracking-tight text-[var(--txt)]";
+/** El de todo el panel (armazon.css). */
+export const H1 = "ad-titulo";
 
 /** Título de sección pequeño, como los de «Hoy». */
 export const TITULO_SECCION = "text-[15px] font-semibold text-[var(--mut)]";

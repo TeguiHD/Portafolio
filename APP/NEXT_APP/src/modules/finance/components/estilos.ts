@@ -13,8 +13,8 @@ export const SOBRE = "hover:bg-[color-mix(in_srgb,var(--txt)_4%,transparent)]";
 
 // ---------------------------------------------------------------- textos
 
-/** Título de la página (h1). */
-export const TITULO = "text-[clamp(28px,3.4vw,40px)] font-extrabold leading-tight tracking-[-0.04em] text-[var(--txt)]";
+/** Título de la página (h1): el de todo el panel (armazon.css). */
+export const TITULO = "ad-titulo";
 /** Frase bajo el título. */
 export const BAJADA = "mt-1.5 max-w-[60ch] text-[15px] text-[var(--mut)]";
 /** Título de sección (h2), pequeño y en gris como `.hoy h2`. */

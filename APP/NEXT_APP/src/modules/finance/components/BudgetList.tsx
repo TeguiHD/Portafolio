@@ -84,7 +84,7 @@ export function BudgetList({ budgets, onDelete, onToggleActive }: BudgetListProp
             <div className={VACIO}>
                 <p className="font-medium text-[var(--txt)]">Sin presupuestos</p>
                 <p className="mt-1 text-sm">Crea tu primer presupuesto para controlar tus gastos</p>
-                <Link href="/admin/finance/budgets/new" className={`mt-3 inline-block text-sm ${ENLACE}`}>
+                <Link href="/admin/finance/budgets/new" className={`mt-1 inline-flex min-h-11 items-center text-sm ${ENLACE}`}>
                     Crear presupuesto
                 </Link>
             </div>

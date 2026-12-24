@@ -57,7 +57,7 @@ export default function ClientCard({ client, currentUserId, isSuperAdmin, isSpyM
                 <span aria-hidden="true" className={`${INICIALES} size-10 text-sm`}>{initials}</span>
                 <div className="min-w-0 flex-1 space-y-1">
                     <h3 className="truncate text-base font-semibold text-[var(--txt)]">
-                        <Link href={`/admin/cotizaciones/${client.id}`} className={`rounded-sm transition-colors duration-150 hover:text-[var(--acento)] ${FOCO}`}>{client.name}</Link>
+                        <Link href={`/admin/cotizaciones/${client.id}`} className={`inline-block py-1 rounded-sm transition-colors duration-150 hover:text-[var(--acento)] ${FOCO}`}>{client.name}</Link>
                     </h3>
                     <p className="truncate text-sm text-[var(--mut)]">
                         {client.company && <>{client.company}, </>}<span className="font-mono text-xs">/{client.slug}</span>

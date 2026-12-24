@@ -67,12 +67,12 @@ async function Mercado({ q, base }: { q: string; base: BaseSueldo }) {
     return (
         <div className="space-y-5">
             <div role="region" aria-labelledby="mercado" tabIndex={0} className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-[var(--acento)]">
-                <table className="w-full min-w-[34rem] border-collapse text-left text-sm">
-                    <thead><tr className="border-y border-[var(--linea)] text-[var(--mut)]"><th scope="col" className="py-2 pr-4 font-medium">Líquido al mes</th><th scope="col" className="px-3 py-2 text-right font-medium">Lo bajo</th><th scope="col" className="px-3 py-2 text-right font-medium">Al medio</th><th scope="col" className="px-3 py-2 text-right font-medium">Lo alto</th><th scope="col" className="py-2 pl-3 text-right font-medium">Ofertas</th></tr></thead>
+                <table className="w-full border-collapse text-left text-sm max-sm:text-[13px] sm:min-w-[34rem]">
+                    <thead><tr className="border-y border-[var(--linea)] text-[var(--mut)]"><th scope="col" className="py-2 pr-4 font-medium">Líquido al mes</th><th scope="col" className="px-3 py-2 text-right font-medium max-sm:px-1.5">Lo bajo</th><th scope="col" className="px-3 py-2 text-right font-medium max-sm:px-1.5">Al medio</th><th scope="col" className="px-3 py-2 text-right font-medium max-sm:px-1.5">Lo alto</th><th scope="col" className="py-2 pl-3 text-right font-medium max-sm:hidden">Ofertas</th></tr></thead>
                     <tbody>{filas.map(([nombre, v]) => (
-                        <tr key={nombre} className="border-b border-[var(--linea)]"><th scope="row" className="py-3 pr-4 font-normal text-[var(--txt)]">{nombre}</th>
-                            {[0.25, 0.5, 0.75].map((k) => <td key={k} className="px-3 py-3 text-right tabular-nums text-[var(--txt)]">{v.length >= 4 ? redondo(percentil(v, k)!) : <span className="text-[var(--mut)]">Pocos datos</span>}</td>)}
-                            <td className="py-3 pl-3 text-right tabular-nums text-[var(--mut)]">{v.length}</td></tr>
+                        <tr key={nombre} className="border-b border-[var(--linea)]"><th scope="row" className="py-3 pr-4 font-normal text-[var(--txt)] max-sm:pr-1">{nombre}<span className="block text-[var(--mut)] sm:hidden">{v.length === 1 ? "1 oferta" : `${v.length} ofertas`}</span></th>
+                            {[0.25, 0.5, 0.75].map((k) => <td key={k} className="px-3 py-3 text-right tabular-nums text-[var(--txt)] max-sm:px-1.5">{v.length >= 4 ? redondo(percentil(v, k)!) : <span className="text-[var(--mut)]">Pocos datos</span>}</td>)}
+                            <td className="py-3 pl-3 text-right tabular-nums text-[var(--mut)] max-sm:hidden">{v.length}</td></tr>
                     ))}</tbody>
                 </table>
             </div>

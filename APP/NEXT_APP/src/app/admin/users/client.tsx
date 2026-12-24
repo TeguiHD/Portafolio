@@ -354,7 +354,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
             {/* Encabezado */}
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="min-w-0">
-                    <h1 className="text-2xl font-bold tracking-tight text-[var(--txt)] sm:text-[28px]">Usuarios</h1>
+                    <h1 className="ad-titulo">Usuarios</h1>
                     <p className="mt-1 text-[15px] text-[var(--mut)]">
                         {fallo && users.length === 0 ? "Cuentas, roles y permisos" : `Cuentas, roles y permisos: ${users.length} ${users.length === 1 ? "usuario" : "usuarios"}`}
                     </p>
@@ -426,7 +426,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
             {/* Resumen de resultados */}
             {!(fallo && users.length === 0) && <p className="text-sm text-[var(--mut)]" aria-live="polite">
                 <span className="font-medium tabular-nums text-[var(--txt)]">{paginatedUsers.length}</span> de{" "}
-                <span className="font-medium tabular-nums text-[var(--txt)]">{filteredUsers.length}</span> usuarios
+                <span className="font-medium tabular-nums text-[var(--txt)]">{filteredUsers.length}</span> {filteredUsers.length === 1 ? "usuario" : "usuarios"}
                 {filteredUsers.length !== users.length && <> (filtrado de <span className="tabular-nums">{users.length}</span>)</>}
                 {filteredUsers.length === 0 && searchQuery && <>, sin resultados para «{searchQuery}»</>}
             </p>}

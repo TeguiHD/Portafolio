@@ -245,7 +245,7 @@ function SharedResourceBrowser({ currentUserId: _currentUserId }: { currentUserI
                     <div className={VACIO}>
                         <p className="text-[var(--txt)]">No tienes clientes compartidos aún.</p>
                         <p className="mt-1 text-sm">Cuando un contacto comparta clientes contigo, aparecerán aquí.</p>
-                        <Link href="/admin/clientes" className={`${ENLACE} mt-4`}>
+                        <Link href="/admin/clientes" className={`${ENLACE} mt-3 pt-1`}>
                             Ir a clientes <ArrowRight size={14} aria-hidden="true" />
                         </Link>
                     </div>

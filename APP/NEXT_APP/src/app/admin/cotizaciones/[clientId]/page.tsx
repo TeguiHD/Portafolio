@@ -172,7 +172,7 @@ export default async function ClientQuotationsPage({
                     <nav aria-label="Ruta" className="mb-3">
                         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--mut)]">
                             <li>
-                                <Link href="/admin/cotizaciones" className={`inline-flex items-center gap-1 rounded-sm transition-colors duration-150 hover:text-[var(--txt)] ${FOCO}`}>
+                                <Link href="/admin/cotizaciones" className={`inline-flex min-h-11 items-center gap-1 rounded-sm transition-colors duration-150 hover:text-[var(--txt)] ${FOCO}`}>
                                     <ArrowLeft size={14} aria-hidden="true" />
                                     Propuestas
                                 </Link>
@@ -183,7 +183,7 @@ export default async function ClientQuotationsPage({
                                 <>
                                     <li aria-hidden="true"><ChevronRight size={14} /></li>
                                     <li>
-                                        <Link href={`/admin/clientes/${client.id}`} className={ENLACE}>Ver ficha</Link>
+                                        <Link href={`/admin/clientes/${client.id}`} className={`inline-flex min-h-11 items-center ${ENLACE}`}>Ver ficha</Link>
                                     </li>
                                 </>
                             )}

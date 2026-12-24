@@ -55,7 +55,7 @@ export default async function EmpresasPage() {
                                         {[...new Set(f.fases)].map((x) => <li key={x} className={CHIP}>{STATUS_LABELS[x]}</li>)}
                                     </ul>}
                                     {f.mejor && <p className="m-0 text-sm text-[var(--mut)]">Lo mejor que ha ofrecido: <Liquido c={f.mejor} /></p>}
-                                    {f.ofertas.length > 0 && <ul className="space-y-1 text-sm">{f.ofertas.slice(0, 4).map((o) => <li key={o.id}><Link href={`/admin/jobs/analysis?vacancyId=${o.id}`} className={ENLACE}>{o.titulo}</Link></li>)}</ul>}
+                                    {f.ofertas.length > 0 && <ul className="text-sm">{f.ofertas.slice(0, 4).map((o) => <li key={o.id}><Link href={`/admin/jobs/analysis?vacancyId=${o.id}`} className={`${ENLACE} py-1.5 max-sm:py-2.5`}>{o.titulo}</Link></li>)}</ul>}
                                     {f.nota && <p className="m-0 max-w-[70ch] text-sm whitespace-pre-line text-[var(--txt)]">{f.nota}</p>}
                                     <Notas key={`${f.nota}|${f.puntos}`} nombre={f.nombre} nota={f.nota} puntos={f.puntos} />
                                     {f.sigue && f.portal && <Suspense fallback={<p className="m-0 text-sm text-[var(--mut)]">Mirando qué más tiene abierto…</p>}><Abiertas portal={f.portal} mias={vacantes} /></Suspense>}
