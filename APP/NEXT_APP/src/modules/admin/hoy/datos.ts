@@ -17,8 +17,8 @@ const hace = (d: Date) => {
     const dias = Math.floor((Date.now() - d.getTime()) / DIA);
     return dias <= 0 ? "hoy" : dias === 1 ? "ayer" : `hace ${dias} días`;
 };
-/** Las visitas que cuentan son las del sitio público: el panel, el portal y el acceso no. */
-export const PUBLICAS = `path NOT LIKE '/admin%' AND path NOT LIKE '/cotizacion%' AND path NOT LIKE '/acceso%' AND path NOT LIKE '/cambiar-clave%' AND path NOT LIKE '/api%'`;
+/** Las visitas que cuentan son las de personas en el sitio público: el panel, el portal, el acceso y los robots no. */
+export const PUBLICAS = `path NOT LIKE '/admin%' AND path NOT LIKE '/cotizacion%' AND path NOT LIKE '/acceso%' AND path NOT LIKE '/cambiar-clave%' AND path NOT LIKE '/api%' AND NOT robot`;
 
 export interface Cuenta { propuestas: number; mensajes: number; cobros: number; postulaciones: number; pagos: number; incidentes: number }
 

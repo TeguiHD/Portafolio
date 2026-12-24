@@ -1,22 +1,24 @@
 import type { Metadata } from "next";
 import { CircleCheck, RefreshCw, TriangleAlert } from "lucide-react";
 import { verifySuperAdmin } from "@/lib/auth/dal";
-import { avisosDe, duracion, peso, porciento } from "@/lib/estado-servidor";
+import Link from "next/link";
+import { avisosDe, duracion, peso } from "@/lib/estado-servidor";
+import { EnVivo } from "@/modules/admin/visitas/EnVivo";
+import { HistoriaMaquina } from "@/modules/admin/visitas/Historia";
+import { historiaMaquina, maquinaAhora } from "@/services/muestras";
 import { estadoServidor } from "@/services/servidor";
 import { BOTON_SEC, TITULO } from "../jobs/estilos";
+import "@/modules/admin/visitas/visitas.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Servidor" };
 
-export default async function Servidor() {
+const RANGOS = [[1, "Un día"], [7, "7 días"], [30, "30 días"], [90, "90 días"]] as const;
+
+export default async function Servidor({ searchParams }: { searchParams: Promise<{ dias?: string }> }) {
     await verifySuperAdmin();
-    const e = await estadoServidor(), ahora = new Date(), avisos = avisosDe(e, ahora), hace = (d: Date) => duracion(ahora.getTime() - d.getTime());
-    const barras = [
-        e.memoria && { t: "Memoria", v: porciento(e.memoria.usada, e.memoria.total), de: `${peso(e.memoria.usada)} de ${peso(e.memoria.total)}` },
-        e.disco && { t: "Disco", v: porciento(e.disco.usado, e.disco.total), de: `quedan ${peso(e.disco.total - e.disco.usado)} de ${peso(e.disco.total)}` },
-        { t: "Procesador", v: porciento(e.carga.minuto, e.carga.nucleos), de: `carga ${e.carga.minuto.toLocaleString("es-CL", { maximumFractionDigits: 2 })} con ${e.carga.nucleos} ${e.carga.nucleos === 1 ? "núcleo" : "núcleos"}` },
-        e.sitio.tope && { t: "Memoria del sitio", v: porciento(e.sitio.usada, e.sitio.tope), de: `${peso(e.sitio.usada)} de su tope de ${peso(e.sitio.tope)}` },
-    ].filter((x) => !!x);
+    const pedido = Number((await searchParams).dias), dias = RANGOS.some(([d]) => d === pedido) ? pedido : 1;
+    const [e, vivo, tramos] = await Promise.all([estadoServidor(), maquinaAhora(), historiaMaquina(dias)]), ahora = new Date(), avisos = avisosDe(e, ahora), hace = (d: Date) => duracion(ahora.getTime() - d.getTime());
     const datos: [string, string, string?][] = [
         ["Último respaldo", e.respaldo ? `hace ${hace(e.respaldo.fecha)}` : "sin registro", e.respaldo ? peso(e.respaldo.bytes) : undefined],
         ["Base de datos", e.base ? peso(e.base.bytes) : "no responde", e.base ? `responde en ${e.base.ms.toLocaleString("es-CL", { maximumFractionDigits: 1 })} ms, ${e.base.conexiones} conexiones` : undefined],
@@ -35,8 +37,10 @@ export default async function Servidor() {
                     <h1 className="ad-titulo">Servidor</h1>
                     <p className="mt-1 max-w-[60ch] text-[var(--mut)]">La máquina donde corre el sitio, leída desde adentro. El panel no guarda llaves de la máquina ni puede ejecutar comandos en ella.</p>
                 </div>
-                <a href="/admin/servidor" className={BOTON_SEC}><RefreshCw className="size-4" aria-hidden="true" />Medir de nuevo</a>
+                <a href="/admin/servidor" className={BOTON_SEC}><RefreshCw className="size-4" aria-hidden="true" />Leer todo de nuevo</a>
             </header>
+
+            <EnVivo inicial={vivo} />
 
             <section aria-labelledby="revisar">
                 <h2 id="revisar" className={`${TITULO} mb-2`}>Qué revisar</h2>
@@ -51,19 +55,14 @@ export default async function Servidor() {
                 </ul>
             </section>
 
-            <div className="grid gap-x-14 gap-y-10 lg:grid-cols-2">
-                <section aria-labelledby="uso">
-                    <h2 id="uso" className={`${TITULO} mb-2`}>Uso ahora</h2>
-                    <ul className="border-t border-[var(--linea)]">
-                        {barras.map((b) => (
-                            <li key={b.t} className="border-b border-[var(--linea)] py-4 text-sm">
-                                <p className="m-0 flex justify-between gap-4 text-[var(--txt)]"><span>{b.t}</span><span className="font-semibold tabular-nums">{b.v} %</span></p>
-                                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--linea-2)]" aria-hidden="true"><i className={`block h-full rounded-full ${b.v >= 85 ? "bg-amber-500" : "bg-[var(--acento)]"}`} style={{ width: `${Math.max(2, b.v)}%` }} /></div>
-                                <p className="m-0 mt-1.5 text-[var(--mut)]">{b.de}</p>
-                            </li>
-                        ))}
-                    </ul>
-                </section>
+            <section aria-labelledby="historia">
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                    <h2 id="historia" className={TITULO}>Cómo ha estado</h2>
+                    <nav aria-label="Rango de la historia" className="vi-rango">{RANGOS.map(([d, n]) => <Link key={d} href={`/admin/servidor?dias=${d}`} aria-current={d === dias ? "true" : undefined} scroll={false}>{n}</Link>)}</nav>
+                </div>
+                {tramos.length > 1 ? <HistoriaMaquina tramos={tramos} dias={dias} /> : <p className="vi-vacio border-t border-[var(--linea)]">La máquina se mide cada minuto y se guarda cada cinco. En un rato habrá una curva aquí.</p>}
+            </section>
+
                 <section aria-labelledby="piezas">
                     <h2 id="piezas" className={`${TITULO} mb-2`}>Piezas</h2>
                     <dl className="border-t border-[var(--linea)] text-sm">
@@ -72,7 +71,6 @@ export default async function Servidor() {
                         ))}
                     </dl>
                 </section>
-            </div>
 
             {e.base && e.base.tablas.length > 0 && (
                 <section aria-labelledby="tablas">
