@@ -23,7 +23,8 @@
 
 .pi-centro { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; }
 .pi-centro .boton { min-width: 180px; justify-content: center; font-size: 17px; }
-.pi-centro .linea { color: #f4f8ff; border-color: rgb(255 255 255 / .5); background: rgb(9 13 22 / .5); }
+/* El velo es oscuro en los dos temas. «linea» va dos veces para ganarle al botón general del sitio (.viva .boton.linea). */
+.pi-centro .boton.linea.linea { color: #f4f8ff; border-color: rgb(255 255 255 / .5); background: rgb(9 13 22 / .5); }
 .pi-final { margin: 0; font-size: clamp(20px, 3cqi, 26px); text-align: center; }
 .pi-final strong { display: block; font-size: clamp(40px, 9cqi, 84px); font-weight: 850; letter-spacing: -.025em; line-height: 1; }
 
