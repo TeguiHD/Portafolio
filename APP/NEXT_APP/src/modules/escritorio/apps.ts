@@ -53,7 +53,7 @@ export const APPS: Record<string, App> = {
     ...Object.fromEntries(JUEGOS.map((j) => [`juegos/${j.slug}`, appJuego(j)])),
     correo: { id: "correo", titulo: "Correo", icono: "correo", tipo: "vista", vista: "correo", enlace: "/#contacto", tam: [780, 620], descripcion: "Escríbeme un mensaje; te respondo a tu correo." },
     noticias: { id: "noticias", titulo: "Noticias", icono: "noticias", tipo: "vista", vista: "noticias", enlace: "/blog", tam: [1060, 720], descripcion: "Titulares de seguridad, inteligencia artificial y desarrollo, de fuentes oficiales." },
-    fotos: { id: "fotos", titulo: "Fotos", icono: "fotos", tipo: "vista", vista: "fotos", tam: [1080, 740], descripcion: "Las capturas reales de los proyectos." },
+    fotos: { id: "fotos", titulo: "Fotos", icono: "fotos", tipo: "vista", vista: "fotos", tam: [1080, 740], descripcion: "Las pantallas de los proyectos." },
     configuracion: { id: "configuracion", titulo: "Configuración", icono: "configuracion", tipo: "vista", vista: "configuracion", tam: [1000, 680], descripcion: "Fondo, colores, barra de tareas, sonido y accesibilidad." },
     "sobre-mi": pagina("sobre-mi", "Sobre mí", "perfil", "/sobre-mi", "Quién soy, qué hago y con quién he trabajado."),
     blog: pagina("blog", "Blog", "noticias", "/blog", "Titulares, mercado y lo que estoy construyendo.", [1160, 780]),

@@ -6,7 +6,7 @@ import type { ProyectoEscritorio } from "../tipos";
 import { fotosDe } from "./vfs";
 
 /**
- * Fotos: el visor de las capturas reales de los proyectos. Anterior y siguiente (también con las flechas), ajustar a la
+ * Fotos: el visor de las pantallas de los proyectos. Anterior y siguiente (también con las flechas), ajustar a la
  * ventana o ver en tamaño real, la tira de miniaturas, el álbum de cada proyecto y su información, y el sitio real.
  */
 export function Fotos({ proyectos, proyecto, indice, alCambiar, alVisitar }: {
