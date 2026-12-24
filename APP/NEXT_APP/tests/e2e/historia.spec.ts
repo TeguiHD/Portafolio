@@ -187,9 +187,11 @@ test("con menos movimiento la página no se mueve sola, y los botones llevan de 
 });
 
 for (const [ancho, alto] of [[320, 568], [360, 640], [390, 844], [768, 1024], [844, 390], [1024, 640], [1440, 900], [1920, 1080]] as const) {
-    test(`la barra cabe y no tapa el texto de ninguna escena (${ancho} × ${alto})`, async ({ page }) => {
+    test(`la barra cabe y no tapa el texto de ninguna escena (${ancho} × ${alto})`, async ({ browser, baseURL }) => {
         test.slow();
-        await page.setViewportSize({ width: ancho, height: alto }); await page.goto("/"); await viva(page);
+        // En pantallas de teléfono, con dedo: ahí todos los botones del sitio crecen a 44 px.
+        const dedo = Math.min(ancho, alto) < 500, c = await browser.newContext({ baseURL, viewport: { width: ancho, height: alto }, isMobile: dedo, hasTouch: dedo }), page = await c.newPage();
+        await page.route("**/api/analytics**", (r) => r.fulfill({ status: 204 })); await page.goto("/"); await viva(page);
         for (let i = 0; i < 6; i++) {
             await irA(page, PARADAS[i]!); await page.waitForTimeout(120);
             const b = (await page.locator(".hi-ruta").boundingBox())!, t = (await page.locator(".hi-pasos > li").nth(i).locator(".hi-texto").boundingBox())!;
@@ -197,7 +199,10 @@ for (const [ancho, alto] of [[320, 568], [360, 640], [390, 844], [768, 1024], [8
             const fin = await page.locator(".hi-pasos > li").nth(i).evaluate((li) => Math.max(...[...li.querySelectorAll<HTMLElement>(".hi-texto > *")].filter((e) => getComputedStyle(e).visibility === "visible").map((e) => e.getBoundingClientRect().bottom)));
             expect(fin, `escena ${i + 1}: el texto termina antes de la barra`).toBeLessThanOrEqual(b.y + 1); expect(t.y, `escena ${i + 1}: el texto parte en pantalla`).toBeGreaterThanOrEqual(0);
         }
-        for (const q of await page.locator(".hi-ruta button").all()) { const c = (await q.boundingBox())!; expect(Math.min(c.width, c.height)).toBeGreaterThanOrEqual(24); }
+        const barra = (await page.locator(".hi-ruta").boundingBox())!;
+        for (const q of await page.locator(".hi-ruta button").all()) { const b = (await q.boundingBox())!; expect(Math.min(b.width, b.height)).toBeGreaterThanOrEqual(24); expect(b.x + b.width, "dentro de la barra").toBeLessThanOrEqual(barra.x + barra.width); }
+        expect(await siguiente(page).evaluate((e) => e.scrollWidth - e.clientWidth), "«Siguiente» cabe en su botón").toBeLessThanOrEqual(0);
+        await c.close();
     });
 }
 
