@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { matriz, proyectar, seVe, type Camara } from "../../src/modules/viaje/camara";
-import { MAPA, SITIOS, camara, escena, hilos, hora } from "../../src/modules/viaje/guion";
+import { ACTOS, MAPA, SITIOS, camara, correrActos, escena, hilos, hora, type Actos } from "../../src/modules/viaje/guion";
 
 test.describe("historia: la cámara", () => {
     const c: Camara = { ojo: [0, 0, 10], mira: [0, 0, 0], fov: 90, corre: [0, 0] };
@@ -62,22 +62,49 @@ test.describe("historia: el guion", () => {
             const e = escena(s, ramo);
             const donde = [e.floreria, e.reparto, e.casa].filter((l) => l!.f[`ramo:${ramo}`] > 0);
             expect(donde.length, `ramo ${ramo}, s = ${s}`).toBe(1);
-            for (const otro of [0, 1, 2]) if (otro !== ramo) expect([e.floreria, e.reparto, e.casa].every((l) => l!.f[`ramo:${otro}`] === 0)).toBe(true);
+            for (const otro of [0, 1, 2]) if (otro !== ramo) expect([e.floreria, e.reparto, e.casa].every((l) => !(l!.f[`ramo:${otro}`] > 0))).toBe(true);
         }
     });
 
     test("cada paso muestra lo que cuenta", () => {
         expect(escena(0.3, 0).floreria!.f.cortina).toBe(1);
         expect(escena(1, 0).casa).toMatchObject({ arma: 1, f: { catalogo: 1, "opcion:0": 2, "opcion:1": 1, "marca:0": 1, "marca:1": 0 } });
-        expect(escena(2.3, 0).floreria!.f).toMatchObject({ pedido: 1, listo: 1, etiqueta: 1, cortina: 1 });
-        expect(escena(3.1, 2).floreria!.f).toMatchObject({ cortina: 0, florista: 1, "ramo:2": 1 });
+        expect(escena(2.3, 0).floreria!.f).toMatchObject({ pedido: 1, espera: 0, listo: 1, ticket: 2, "ticket:0": 2, sello: 1, cortina: 1 });
+        expect(escena(3.1, 2).floreria!.f).toMatchObject({ cortina: 0, florista: 1, sello: 1, "ramo:2": 1, "flores:2:3": 1, "cinta:2": 1 });
         expect(escena(4.35, 1).casa!.f).toMatchObject({ vecina: 1, "ramo:1": 1 });
         for (const { lugar } of MAPA) expect(escena(5, 0)[lugar]!.arma, lugar).toBe(1);
         expect(hilos(1.1).every((h) => h.punta === 0)).toBe(true);
         expect(hilos(1.8)[0].punta).toBeGreaterThan(0.5);
     });
 
-    test("los nombres del mapa caben en la pantalla y no se tapan", () => {
+    test("el ticket, el ramo y la entrega corren con su reloj aunque la página esté quieta", () => {
+        const cero: Actos = { pedido: 0, venta: 0, puerta: 0 };
+        const tras = (s: number, segundos: number) => { let a = cero; for (let t = 0; t < segundos - 1e-6; t += 0.05) a = correrActos(a, s, 0.05); return a; };
+        // Quieta en el tercer paso: el ticket sube sin devolverse, salta a su pinza y recién ahí se timbra.
+        let antes = 0;
+        for (let t = 0; t <= ACTOS.pedido.dura; t += 0.1) { const f = escena(2.1, 1, tras(2.1, t)).floreria!.f; expect(f.ticket).toBeGreaterThanOrEqual(antes); if (f.sello > 0) expect(f.ticket).toBe(2); if (f.ticket > 0) expect(f.listo).toBe(1); antes = f.ticket; }
+        expect(antes).toBe(2);
+        // El papel antes que las flores, y la cinta al final.
+        const ramo = (t: number) => escena(3, 1, tras(3, t)).floreria!.f;
+        expect(ramo(0.85)["flores:1:0"]).toBe(0); expect(ramo(0.85)["ramo:1"]).toBeGreaterThan(0.9);
+        expect(ramo(3.1)["flores:1:0"]).toBe(1); expect(ramo(3.1)["flores:1:3"]).toBe(0); expect(ramo(4.6)["cinta:1"]).toBe(0); expect(ramo(6.6)["cinta:1"]).toBe(1);
+        // La puerta: timbre, puerta, vecina, ramo.
+        const casa = (t: number) => escena(4.1, 1, tras(4.1, t)).casa!.f;
+        expect(casa(0.8)).toMatchObject({ puerta: 0, vecina: 0, "ramo:1": 0 }); expect(casa(0.8).timbre).toBeGreaterThan(0);
+        expect(casa(3.2)).toMatchObject({ puerta: 1, vecina: 1, porton: 1, "ramo:1": 0 }); expect(casa(4.4)["ramo:1"]).toBe(1);
+        // Al subir la página se devuelve, y al pasar de largo termina en menos de dos segundos.
+        expect(correrActos(tras(2.1, 3), 1.5, 0.05).pedido).toBe(0);
+        expect(tras(2.6, 1.5).pedido).toBe(ACTOS.pedido.dura);
+    });
+
+    test("quien se queda quieto al llegar a la tienda no ve los pétalos detenidos sobre la pantalla", () => {
+    const quedan = (seg: number) => { const [h] = hilos(2.02, { pedido: seg, venta: 0, puerta: 0 }); return h!.punta - h!.cola; };
+    expect(quedan(0)).toBeGreaterThan(0);
+    expect(quedan(0.8)).toBeLessThan(1e-6);
+    // Y al bajar sin detenerse, el recorrido no pega saltos.
+    let antes = 0; for (let s = 1.5; s <= 1.98; s += 0.01) { const c = hilos(s, { pedido: 0, venta: 0, puerta: 0 })[0]!.cola; expect(c - antes).toBeLessThan(0.05); expect(c).toBeGreaterThanOrEqual(antes); antes = c; }
+  });
+  test("los nombres del mapa caben en la pantalla y no se tapan", () => {
         for (const [w, h] of [[1440, 900], [1024, 768], [390, 844], [320, 640], [2560, 1300]]) {
             const m = matriz(camara(5, w / h), w / h);
             const puntos = MAPA.map(({ lugar, nombre, alto }) => { const [x, , z] = SITIOS[lugar as keyof typeof SITIOS], q = proyectar(m, [x, alto, z]); return { nombre, x: q.x * w, y: q.y * h, ancho: nombre.length * 8.4 + 26 }; });

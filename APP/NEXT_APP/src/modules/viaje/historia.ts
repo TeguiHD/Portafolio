@@ -3,20 +3,22 @@ import type { MotorBarrio, Obra } from "@/modules/barrio/motor";
 import type { AlBarrio, DelBarrio } from "@/modules/barrio/protocolo";
 import type { Tema } from "@/modules/esquina/protocolo";
 import { ES_MAPA, ORDEN_LUGARES, crearEscenario, type Toma } from "./escenario";
-import { MAPA, hilos, type NombreLugar } from "./guion";
+import { ACTOS, MAPA, correrActos, hilos, type Acto, type NombreLugar } from "./guion";
 
 /**
  * La historia de la portada dentro del Worker de las maquetas: sigue con peso el avance de la página, arma los lugares de a uno y
  * responde a lo que se toca.
  */
 const GIRO = 0.55, SUBE = 0.24, CURSOR_MS = 90;
+/** Las piezas que, al tocarlas, vuelven a contar su escena. */
+const REPITE: Record<string, Acto> = { impresora: "pedido", florista: "venta", boton: "puerta" };
 interface Accion { lugar: NombreLugar; pieza: Pieza; f: number; hacia: 0 | 1 }
 
 export type Historia = ReturnType<typeof crearHistoria>;
 export function crearHistoria(motor: MotorBarrio, m: Extract<AlBarrio, { t: "historia" }>, o: { modesto: boolean; obraDe: (n: NombreLugar) => Obra; decir: (m: DelBarrio) => void }) {
     const salida = m.lienzo.getContext("bitmaprenderer"); if (!salida) throw new Error("sin bitmaprenderer");
     const escenario = crearEscenario(motor, { modesto: o.modesto }), acciones: Accion[] = [];
-    const t: Toma & { dpr: number } = { s: m.s, ramo: m.ramo, tema: "oscuro", ancho: m.ancho, alto: m.alto, dpr: m.dpr, segundos: 0, giro: 0, sube: 0 };
+    const t: Toma & { dpr: number } = { s: m.s, ramo: m.ramo, tema: "oscuro", ancho: m.ancho, alto: m.alto, dpr: m.dpr, segundos: 0, giro: 0, sube: 0, actos: { pedido: 0, venta: 0, puerta: 0 } };
     let meta = m.s, vel = 0, mano = [0, 0], cursor = [0, 0], agarrada = false, punto: [number, number] | null = null, miro = 0, reloj = 0, ve = true, lista = false, sobre = "", mapa = false, calidad = 1, tarde = 0;
     let faltan = [...ORDEN_LUGARES];
 
@@ -55,11 +57,13 @@ export function crearHistoria(motor: MotorBarrio, m: Extract<AlBarrio, { t: "his
         else o.decir({ t: "sobre", id: m.id, pieza: r?.pieza?.toca ?? null, x: punto?.[0] ?? 0, y: punto?.[1] ?? 0 });
         sobre = id;
     }
+    const repetir = (a: Acto) => { t.actos = { ...t.actos!, [a]: 0 }; };
     function tocar(x: number, y: number, dedo: boolean) {
         const r = bajo(x, y, dedo); if (!r) return;
         if (mapa) { o.decir({ t: "lugar", id: m.id, seccion: seccionDe(r.lugar), toque: true }); return; }
         const p = r.pieza!; o.decir({ t: "accion", id: m.id, pieza: p.id, activa: true });
         if (p.id.startsWith("opcion:")) return; // la página cambia el ramo y lo devuelve
+        const acto = REPITE[p.id]; if (acto) { repetir(acto); return; }
         const previa = acciones.find((a) => a.pieza === p);
         if (previa) { if (p.modo === "alterna") previa.hacia = previa.hacia ? 0 : 1; }
         else acciones.push({ lugar: r.lugar, pieza: p, f: 0, hacia: 1 });
@@ -88,12 +92,14 @@ export function crearHistoria(motor: MotorBarrio, m: Extract<AlBarrio, { t: "his
                 if (fin) { acciones.splice(acciones.indexOf(a), 1); sitio.acciones.delete(a.pieza.id); } else sitio.acciones.set(a.pieza.id, a.f);
             }
             t.segundos += dt;
+            const previos = t.actos!; t.actos = correrActos(previos, t.s, Math.min(0.25, real)); // en un equipo lento la escena salta cuadros, no se alarga
+            const enEscena = (Object.keys(ACTOS) as Acto[]).some((a) => t.actos![a] !== previos[a]);
             const mueve = t.s !== meta || Math.abs(g - t.giro) + Math.abs(s - t.sube) > 0.001 || acciones.some((a) => a.f > 0 && a.f < 1);
             const enMapa = t.s > ES_MAPA && faltan.length === 0;
             if (enMapa !== mapa) { mapa = enMapa; sobre = ""; o.decir({ t: "sobre", id: m.id, pieza: null, x: 0, y: 0 }); if (!mapa) o.decir({ t: "nombres", id: m.id, puntos: null }); miro = 1; }
             reloj += dt * 1000;
             if (miro && lista && t.s === meta && reloj > CURSOR_MS) { reloj = 0; miro = 0; mirar(); }
-            return resaltar(dt) || mueve || faltan.length > 5 || hilos(t.s).some((x) => x.punta > x.cola);
+            return resaltar(dt) || mueve || faltan.length > 5 || enEscena || hilos(t.s, t.actos).some((x) => x.punta > x.cola);
         },
         pintar(propio: OffscreenCanvas, tema: Tema) {
             if (faltan.length > 7) return;
@@ -113,6 +119,7 @@ export function crearHistoria(motor: MotorBarrio, m: Extract<AlBarrio, { t: "his
             switch (q.t) {
                 case "paso": meta = q.s; if (Math.abs(meta - t.s) > 2.5) { t.s = meta; vel = 0; } miro = 1; break;
                 case "ramo": t.ramo = q.v; break;
+                case "acto": repetir(q.cual); break;
                 case "medida": t.ancho = q.ancho; t.alto = q.alto; t.dpr = q.dpr; break;
                 case "ve": ve = q.si; if (!ve) { t.s = meta; vel = 0; } break;
                 case "gira": agarrada = true; mano = [Math.max(-GIRO, Math.min(GIRO, mano[0] - (q.dx / t.ancho) * 1.7)), Math.max(-SUBE, Math.min(SUBE, mano[1] + (q.dy / t.alto) * 0.8))]; break;

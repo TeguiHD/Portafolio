@@ -88,6 +88,11 @@ function frente(k: Kit) {
     k.cil(px + 1.02, 2.3, Z1 + 0.2, 0.1, 0.26, foco(0xffdf91, 0.5), 6); k.cil(px + 1.02, 2.48, Z1 + 0.2, 0.14, 0.08, fierro, 6, 0.03); k.brillo(px + 1.02, 2.3, Z1 + 0.3, 1.2, C.miel, 0.4);
     k.charco(px, Z1 + 1.1, 1.5, 1.2, C.miel, 0.36);
     k.caja(px - 1.02, 2.1, Z1 + 0.05, 0.42, 0.34, 0.05, 0x1b4f78, 0.02); k.rotulo("42", px - 1.02, 2.11, Z1 + 0.09, 0.28, 0.18, marfil);
+    // El timbre, y su sonido dibujado.
+    const tim: V3 = [px - 1.02, 1.62, Z1 + 0.1];
+    k.pieza("boton", () => { k.caja(tim[0], tim[1], tim[2] - 0.03, 0.2, 0.3, 0.06, fierro, 0.02); k.tubo([tim[0], tim[1], tim[2]], [tim[0], tim[1], tim[2] + 0.04], 0.07, foco(0xffd36b, 0.6), 10); }, { toca: "Tocar el timbre" });
+    k.pieza("timbre", () => k.sinSombra(() => { for (const r of [0.26, 0.42]) for (let i = 0; i < 16; i++) { if (i % 8 === 3 || i % 8 === 4) continue; const a = (i * PI) / 8, b = a + PI / 8, en = (t: number, q: number): V3 => [tim[0] + cos(t) * q, tim[1] + sin(t) * q, tim[2] + 0.08]; k.cara([en(a, r), en(a, r + 0.05), en(b, r + 0.05), en(b, r)], emite(0xffb52e, 0.8), [0, 0, 1]); } }), {
+        mueve: (p, f) => { const u = (f * 2) % 1; p.escala(f > 0 && f < 1 ? 0.45 + 0.95 * u : 0.001, tim).gira("z", 0.2 * sin(f * 60), tim); } });
 }
 
 function living(k: Kit) {
@@ -187,6 +192,11 @@ function antejardin(k: Kit) {
     // Quien recibe: sale de la puerta y camina al portón.
     k.pieza("vecina", () => k.girar(px, 0.02, PORTON[2] - 0.55, 0, () => { vecino(k, { ropa: 0xe58a3c, pelo: 0x2f2019, pantalon: 0x3b5877, manos: [[-0.3, 1.12, 0.46], [0.3, 1.12, 0.46]] }); k.bola(0, 1.56, -0.17, 0.17, 0.22, 0.16, 0x2f2019, 7, 4); }), {
         mueve: (p, f, t) => { const paso = f > 0 && f < 1 ? Math.abs(sin(f * 13)) * 0.07 : t ? 0.012 * sin(t * 2.2) : 0; p.mueve(0, paso, -(1 - f) * 2.35).escala(f > 0 ? 1 : 0.001, [px, 0, 1]); } });
+    // Contenta: tres corazones que suben.
+    const co: V3 = [px, 2.35, PORTON[2] - 0.45];
+    k.pieza("alegria", () => k.sinSombra(() => { for (const [dx, dy, r, c] of [[0, 0.1, 0.2, 0xff4560], [-0.42, -0.1, 0.13, 0xff8f9b], [0.4, -0.06, 0.15, 0xffb52e]]) { const q: V3 = [co[0] + dx, co[1] + dy, co[2]], tinta = emite(c, 0.45);
+        for (const s of [-1, 1]) disco(k, q[0] + s * r * 0.46, q[1] + r * 0.3, q[2], r * 0.56, tinta, 12); k.cara([[q[0] - r * 0.98, q[1] + r * 0.12, q[2] + 0.001], [q[0], q[1] - r, q[2] + 0.001], [q[0] + r * 0.98, q[1] + r * 0.12, q[2] + 0.001], [q[0], q[1] + r * 0.5, q[2] + 0.001]], tinta, [0, 0, 1]); } }), {
+        mueve: (p, f) => p.escala(f > 0 && f < 1 ? 0.4 + 0.6 * suave(f * 5) : 0.001, co).mueve(0, 0.9 * f, 0).gira("z", 0.12 * sin(f * 14), co) });
     for (const t of [0, 1, 2] as const) { const b: V3 = [px - 0.16, 0.84, PORTON[2] + 0.04], d = DESDE_EL_CANASTO; k.pieza(`ramo:${t}`, () => ramo(k, t, ...b, 0.62), { mueve: (p, f) => p.escala(f > 0 ? 1 : 0.001, b).mueve((d[0] - b[0]) * (1 - f), (d[1] - b[1]) * (1 - f) + 0.9 * sin(f * PI), (d[2] - b[2]) * (1 - f)) }); }
     k.farola(4.35, 3.9, 3.7, PI * 0.75);
 }

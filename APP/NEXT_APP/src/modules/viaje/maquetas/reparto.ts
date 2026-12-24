@@ -1,9 +1,9 @@
 import { C, emite, turno, type Kit, type Pintura, type V3 } from "@/modules/barrio/kit";
-import { aro } from "@/modules/barrio/maquetas/local";
-import { CANASTO } from "./lugares";
+import { aro, suave } from "@/modules/barrio/maquetas/local";
+import { CANASTO, MESON } from "./lugares";
 import { ramo } from "./ramos";
 
-const { sin, cos, PI, max } = Math;
+const { sin, cos, PI } = Math;
 const fierro = 0x1d3741, metal = 0xbcd4d3, bici = 0xffb52e, nogal = 0x572c23, R = 0.72;
 /** La bicicleta del reparto, de frente a +X. `rueda:0`, `rueda:1` y los pies giran con lo que avanza (f, en metros). */
 export function reparto(k: Kit) {
@@ -29,12 +29,19 @@ export function reparto(k: Kit) {
     const letra = turno(emite(C.crema, 0.3), emite(C.crema, 0.85));
     k.rotulo("Flores", -1.22, 1.94, 0.44, 0.7, 0.24, letra); k.girar(-1.22, 1.94, -0.44, PI, () => k.rotulo("Flores", 0, 0, 0.01, 0.7, 0.24, letra));
     k.bola(1.02, 1.62, 0, 0.1, 0.1, 0.1, turno(emite(0xfff2c4, 0.5), emite(0xfff2c4, 1)), 8, 5); k.brillo(1.2, 1.62, 0.1, 1, 0xfff2c4, 0.35);
-    for (const t of [0, 1, 2] as const) k.pieza(`ramo:${t}`, () => ramo(k, t, CANASTO[0], CANASTO[1] + 0.04, CANASTO[2], 1.05), { mueve: (p, f) => p.escala(max(0.001, f), CANASTO) });
+    for (const t of [0, 1, 2] as const) k.pieza(`ramo:${t}`, () => ramo(k, t, CANASTO[0], CANASTO[1] + 0.04, CANASTO[2], 1.05), {
+        // Del mesón al canasto por el costado abierto del local. La bicicleta espera en x = 0,3 y z = 6,45.
+        mueve: (p, f) => {
+            const e = f * f * (3 - 2 * f), v = 1 - e, dx = MESON[0] - 0.3 - CANASTO[0], dy = MESON[1] + 0.2 - CANASTO[1], dz = MESON[2] - 6.45;
+            p.escala(f > 0 ? 1.05 + 0.2 * v : 0.001, CANASTO).mueve(dx * v + 3.4 * sin(e * PI), dy * v + 0.7 * sin(e * PI), dz * v);
+        } });
     // Quien reparte. El tronco queda fijo y las piernas pedalean.
     const cadera: V3 = [-0.46, 1.86, 0], hombro: V3 = [-0.1, 2.52, 0], piel = 0xc98a5e, chaqueta = 0x2a6fb0, casco = 0xf4f1e6;
     k.tubo(cadera, hombro, 0.23, chaqueta, 9, 0.25); k.tubo([-0.08, 2.55, 0], [-0.02, 2.72, 0], 0.09, piel, 7);
     k.bola(0.04, 2.92, 0, 0.21, 0.24, 0.2, piel, 9, 6); k.bola(0.02, 3.02, 0, 0.27, 0.2, 0.24, casco, 9, 4); k.caja(0.28, 2.98, 0, 0.18, 0.04, 0.3, casco, 0.01); for (let i = -1; i <= 1; i++) k.viga([-0.18, 3.14, i * 0.09], [0.2, 3.13, i * 0.09], 0.035, 0.03, C.rojo);
-    for (const s of [-1, 1]) { k.bola(0.235, 2.93, s * 0.075, 0.02, 0.028, 0.02, C.negro, 5, 3); const codo: V3 = [0.24, 2.08, s * 0.38]; k.tubo([-0.12, 2.46, s * 0.22], codo, 0.092, chaqueta, 7, 0.075); k.tubo(codo, [0.62, 2.04, s * 0.44], 0.072, chaqueta, 7, 0.058, false); k.bola(0.64, 2.03, s * 0.45, 0.075, 0.07, 0.07, piel, 6, 4); }
+    for (const s of [-1, 1]) { k.bola(0.235, 2.93, s * 0.075, 0.02, 0.028, 0.02, C.negro, 5, 3); const codo: V3 = [0.24, 2.08, s * 0.38]; const brazo = () => { k.tubo([-0.12, 2.46, s * 0.22], codo, 0.092, chaqueta, 7, 0.075); k.tubo(codo, [0.62, 2.04, s * 0.44], 0.072, chaqueta, 7, 0.058, false); k.bola(0.64, 2.03, s * 0.45, 0.075, 0.07, 0.07, piel, 6, 4); };
+        // Con el brazo de este lado saluda al irse.
+        if (s < 0) brazo(); else k.pieza("brazo", brazo, { mueve: (p, f) => { const v = suave(Math.min(f / 0.22, (1 - f) / 0.2)); p.gira("z", v * (2.05 + 0.3 * sin(f * 26)), [-0.12, 2.46, 0.22]); } }); }
     k.bola(0.26, 2.86, 0, 0.04, 0.035, 0.035, piel, 5, 3); k.caja(-0.3, 2.3, 0, 0.06, 0.1, 0.5, C.oro);
     for (const [i, s] of [[0, -1], [1, 1]]) {
         const c: V3 = [-0.42, 1.84, s * 0.12];
