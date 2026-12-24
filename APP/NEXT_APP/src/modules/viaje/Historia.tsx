@@ -55,9 +55,10 @@ export function Historia() {
             const alMensaje = (m: DelBarrio) => {
                 if (terminado) return;
                 if (m.t === "falla") quitar(); // vuelven las láminas
-                // Encendida mide un poco menos (los enlaces de los lugares pasan a la escena). Si ya quedó atrás, conserva su alto: quien saltó directo a una sección no la ve correrse.
+                // Encendida mediría un poco menos (los enlaces de los lugares pasan a la escena). Conserva su alto: quien va saltando a una sección de más abajo llega donde corresponde.
                 if (m.t === "lista") requestAnimationFrame(() => {
-                    if (r.getBoundingClientRect().bottom <= 0) { const ancho = innerWidth, soltar = () => { if (innerWidth !== ancho) { r.style.removeProperty("min-height"); removeEventListener("resize", soltar); } }; r.style.minHeight = `${r.offsetHeight}px`; addEventListener("resize", soltar); limpiezas.push(() => { r.style.removeProperty("min-height"); removeEventListener("resize", soltar); }); }
+                    const ancho = innerWidth, soltar = () => { if (innerWidth !== ancho) { r.style.removeProperty("min-height"); removeEventListener("resize", soltar); } };
+                    r.style.minHeight = `${r.offsetHeight}px`; addEventListener("resize", soltar); limpiezas.push(() => { r.style.removeProperty("min-height"); removeEventListener("resize", soltar); });
                     r.dataset.viva = "";
                 });
                 // Tocar el ramo que ya estaba elegido es pedirlo.
