@@ -1,0 +1,41 @@
+/* «Boleta» (prefijo bo-): la foto con sus renglones marcados a la izquierda y la tabla que sale de ella a la derecha. */
+.ia-boleta { --marca: #ffb43a; --leido: var(--acento); }
+.ia-boleta[data-encima] { border-color: var(--acento); }
+.bo-hojas { min-width: 0; margin: 0; padding: 0; border: 0; } .bo-hojas legend { padding: 0 0 6px; color: var(--txt); font-size: 17px; font-weight: 700; }
+.bo-hojas span { display: grid; max-width: 24ch; } .bo-hojas small { color: var(--mut); font-size: 13.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.bo-mesa { display: grid; gap: 24px; min-width: 0; }
+@container caso (min-width: 760px) { .bo-mesa { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 36px; align-items: start; } .bo-foto { position: sticky; top: 92px; } }
+
+.bo-foto { position: relative; justify-self: center; width: min(100%, calc(80svh / var(--z, 1) * var(--proporcion))); min-width: 0; border-radius: 12px; overflow: clip; background: var(--linea); }
+.bo-foto img, .bo-foto svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.bo-foto rect { fill: transparent; stroke: color-mix(in srgb, var(--leido) 70%, transparent); stroke-width: 2; vector-effect: non-scaling-stroke; transition: fill .35s, stroke .35s; }
+.bo-foto rect[data-leido] { fill: color-mix(in srgb, var(--leido) 20%, transparent); stroke: transparent; }
+.bo-foto rect[data-marca] { fill: color-mix(in srgb, var(--marca) 42%, transparent); stroke: var(--marca); }
+
+.bo-datos { display: grid; gap: 18px; min-width: 0; align-content: start; }
+.bo-datos input { width: 100%; min-width: 0; min-height: 44px; padding: 8px 2px; border: 0; border-bottom: 1.5px solid var(--linea); border-radius: 0; background: none; color: var(--txt); font: inherit; font-size: 16px; transition: border-color .15s; }
+.bo-datos input:hover { border-color: var(--linea-2); } .bo-datos input:focus-visible { outline: none; border-color: var(--acento); box-shadow: 0 1px 0 var(--acento); }
+.bo-datos[inert] input { border-color: transparent; }
+.bo-cabeza { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr)); gap: 10px 18px; }
+.bo-campo { display: grid; min-width: 0; } .bo-campo span { color: var(--mut); font-size: 14px; } .bo-ancho { grid-column: 1 / -1; } .bo-ancho input { font-size: 21px; font-weight: 700; letter-spacing: -.01em; }
+.bo-datos input[type="date"] { color-scheme: light; } :root:not([data-tema="claro"]) .bo-datos input[type="date"] { color-scheme: dark; }
+
+.bo-detalle { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--linea-2); }
+.bo-detalle:empty { display: none; }
+.bo-detalle li { display: grid; grid-template-columns: minmax(0, 1fr) 7.2em 40px; align-items: center; column-gap: 10px; border-bottom: 1px solid var(--linea); transition: background-color .15s, opacity .4s, translate .4s var(--curva); }
+.bo-detalle li input { border-color: transparent; } .bo-detalle li:is(:hover, :focus-within) { background: color-mix(in srgb, var(--marca) 13%, transparent); }
+.bo-detalle small { grid-column: 1 / -1; padding: 0 2px 8px; color: var(--error); font-size: 14px; }
+.bo-datos .bo-monto { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bo-quita { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--mut); cursor: pointer; } .bo-quita:hover { color: var(--txt); background: var(--linea); } .bo-quita:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.bo-quita svg { width: 16px; } .bo-quita path, .bo-revision path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.bo-datos[inert] .bo-quita { visibility: hidden; }
+.bo-suma { justify-self: start; min-height: 40px; margin-top: -8px; padding: 4px 2px; border: 0; background: none; color: var(--acento); font: inherit; font-size: 15.5px; font-weight: 600; cursor: pointer; } .bo-suma:hover { text-decoration: underline; text-underline-offset: 4px; } .bo-suma:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 4px; }
+.bo-total { display: grid; gap: 2px; justify-self: end; width: min(100% - 50px, 300px); margin-right: 50px; }
+.bo-total > div { display: grid; grid-template-columns: 1fr 7.2em; align-items: center; gap: 12px; color: var(--mut); font-size: 16px; } .bo-total [data-total] { color: var(--txt); font-weight: 800; } .bo-total [data-total] input { font-size: 23px; font-weight: 800; letter-spacing: -.02em; }
+.bo-revision { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.bo-revision li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; color: var(--txt); font-size: 16px; line-height: 1.45; } .bo-revision svg { width: 20px; margin-top: 2px; color: var(--marca); } .bo-revision [data-bien] svg { color: var(--acento); } :root[data-tema="claro"] .bo-revision li:not([data-bien]) svg { color: #b45309; }
+.bo-texto { border-top: 1px solid var(--linea); } .bo-texto summary { min-height: 44px; padding: 11px 0; color: var(--mut); font-size: 15.5px; font-weight: 600; cursor: pointer; } .bo-texto summary:hover { color: var(--txt); }
+.bo-texto pre { max-height: 320px; margin: 0 0 12px; overflow: auto; color: var(--txt); font: 14px/1.6 var(--mono, ui-monospace, monospace); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
+@container caso (max-width: 420px) { .bo-detalle li { grid-template-columns: minmax(0, 1fr) 5.6em 36px; column-gap: 6px; } .bo-total { width: calc(100% - 42px); margin-right: 42px; } .bo-quita { width: 36px; } }
+@media (prefers-reduced-motion: no-preference) { .bo-detalle li { @starting-style { opacity: 0; translate: 0 8px; } } }
+@media (prefers-reduced-motion: reduce) { .bo-foto rect, .bo-detalle li { transition: none; } }

@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { CASOS_IA } from "@/lib/ia";
+import { CASOS_IA, CUANTOS_CASOS } from "@/lib/ia";
 import { aplicacionSchema, CAPTURA_IA } from "@/modules/ia/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
@@ -15,7 +15,7 @@ import { compartir } from "@/lib/seo/compartir";
 
 /** /ia: los casos de IA, cada uno con su página. Aquí no se carga ningún modelo. */
 const TITULO = "Casos de IA en el navegador";
-const DESCRIPCION = "Mueve un personaje 3D con tu cara, recorta una foto con un toque o pasa tu voz a texto: seis modelos de IA que corren en tu navegador, gratis y sin cuenta.";
+const DESCRIPCION = `Mueve un personaje 3D con tu cara, recorta una foto con un toque o pasa una boleta a una tabla: ${CUANTOS_CASOS} casos de IA en tu navegador, gratis.`;
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },

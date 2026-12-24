@@ -17,6 +17,7 @@ export const RUTAS_MODELOS_IA: { carpetas: readonly string[]; archivos: readonly
         "documentos/pdfjs-6.5.438",
         "documentos/tesseract-7.0.0",
         "documentos/libheif-1.23.7",
+        "documentos/ppocr-v6-tiny",
         "censura/yunet-2026may",
     ],
     archivos: ["lapiz/hand_landmarker-float16-1.task", "lapiz/face_landmarker-float16-1.task"],
