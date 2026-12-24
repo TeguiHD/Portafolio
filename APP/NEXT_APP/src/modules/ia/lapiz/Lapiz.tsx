@@ -260,7 +260,7 @@ export function Lapiz() {
                     <p className="ia-portada-texto">Con el índice estirado frente a la cámara. Tu mano se sigue en el navegador: el video no sale de tu equipo.</p>
                     <div className="ia-acciones">
                         <button type="button" className="boton lleno" onClick={() => void encenderCamara()}>Encender la cámara (descarga 19 MB)</button>
-                        <button type="button" className="boton" onClick={usarPantalla}>Escribir en la pantalla</button>
+                        <button type="button" className="boton linea" onClick={usarPantalla}>Escribir en la pantalla</button>
                     </div>
                 </div>
             </div>
@@ -302,11 +302,11 @@ export function Lapiz() {
                 <button type="button" className="boton lleno" onClick={() => void leer()} disabled={!hayTrazos || lectura.t === "leyendo"}>
                     {lectura.t === "leyendo" ? "Leyendo…" : "Leer lo escrito"}
                 </button>
-                <button type="button" className="boton" onClick={deshacer} disabled={!hayTrazos}>Deshacer trazo</button>
-                <button type="button" className="boton" onClick={borrar} disabled={!hayTrazos}>Borrar</button>
+                <button type="button" className="boton linea" onClick={deshacer} disabled={!hayTrazos}>Deshacer trazo</button>
+                <button type="button" className="boton linea" onClick={borrar} disabled={!hayTrazos}>Borrar</button>
                 {modo === "camara"
-                    ? <button type="button" className="boton" onClick={usarPantalla}>Escribir en la pantalla</button>
-                    : <button type="button" className="boton" onClick={() => { borrar(); void encenderCamara(); }}>Usar la cámara</button>}
+                    ? <button type="button" className="boton linea" onClick={usarPantalla}>Escribir en la pantalla</button>
+                    : <button type="button" className="boton linea" onClick={() => { borrar(); void encenderCamara(); }}>Usar la cámara</button>}
             </div>
 
             <div className="ia-lectura" role="status">

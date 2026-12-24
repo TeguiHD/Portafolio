@@ -186,7 +186,7 @@ export function Recorta() {
             <div className="ia-fuente">
                 <div className="ia-acciones">
                     <button type="button" className="boton lleno" onClick={() => archivo.current?.click()} disabled={ocupado}>{foto ? "Elegir otra foto" : "Elegir una foto"}</button>
-                    <button type="button" className="boton" onClick={() => void ejemplo()} disabled={ocupado}>Probar con una foto de ejemplo</button>
+                    <button type="button" className="boton linea" onClick={() => void ejemplo()} disabled={ocupado}>Probar con una foto de ejemplo</button>
                     <input ref={archivo} type="file" accept="image/*" hidden onChange={(e: ChangeEvent<HTMLInputElement>) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void procesar(f, f.name); }} />
                 </div>
                 {!foto && <p className="ia-nota">También puedes arrastrarla aquí o pegarla. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. La foto no sale de tu equipo.</p>}

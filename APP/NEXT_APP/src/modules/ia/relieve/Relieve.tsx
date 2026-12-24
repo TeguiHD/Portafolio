@@ -430,7 +430,7 @@ export function Relieve() {
             <div className="ia-fuente">
                 <div className="ia-acciones">
                     <button type="button" className="boton lleno" onClick={() => archivo.current?.click()} disabled={ocupado}>{r ? "Elegir otra foto" : "Elegir una foto"}</button>
-                    <button type="button" className="boton" onClick={() => void ejemplo()} disabled={ocupado}>Probar con una foto de ejemplo</button>
+                    <button type="button" className="boton linea" onClick={() => void ejemplo()} disabled={ocupado}>Probar con una foto de ejemplo</button>
                     <input ref={archivo} type="file" accept="image/*" hidden onChange={alElegir} />
                 </div>
                 <p className="ia-nota">
