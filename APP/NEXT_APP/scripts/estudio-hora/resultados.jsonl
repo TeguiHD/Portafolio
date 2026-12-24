@@ -1,0 +1,14 @@
+{"quien":"JavaScript, Date","repetida":"2027-04-04T02:30Z","inexistente":"2027-09-05T04:30Z","hora":"2027-04-04T04:30Z","horaMs":"2027-04-04T03:30Z","dia":"2027-04-04T16:00Z"}
+{"quien":"JavaScript, Temporal","repetida":"2027-04-04T02:30Z","segunda":"2027-04-04T03:30Z","estricta":"error: RangeError","inexistente":"2027-09-05T04:30Z","hora":"2027-04-04T03:30Z","dia":"2027-04-04T16:00Z"}
+{"quien":"Luxon","repetida":"2027-04-04T02:30Z","inexistente":"2027-09-05T04:30Z","hora":"2027-04-04T03:30Z","dia":"2027-04-04T16:00Z"}
+{"quien":"Day.js","repetida":"2027-04-04T02:30Z","inexistente":"2027-09-05T04:30Z","hora":"2027-04-04T03:30Z","dia":"2027-04-04T16:00Z"}
+{"quien":"date-fns-tz","repetida":"2027-04-04T02:30Z","inexistente":"2027-09-05T03:30Z","hora":"2027-04-04T03:30Z"}
+{"quien": "Python, zoneinfo", "repetida": "2027-04-04T02:30Z", "segunda": "2027-04-04T03:30Z", "inexistente": "2027-09-05T04:30Z", "hora": "2027-04-04T04:30Z", "dia": "2027-04-04T16:00Z", "resta": "1 day, 0:00:00"}
+{"quien":"PHP","repetida":"2027-04-04T02:30Z","inexistente":"2027-09-05T04:30Z","hora":"2027-04-04T04:30Z","horaInterval":"2027-04-04T03:30Z","dia":"2027-04-04T16:00Z"}
+{"quien":"Java, java.time","repetida":"2027-04-04T02:30Z","segunda":"2027-04-04T03:30Z","inexistente":"2027-09-05T04:30Z","hora":"2027-04-04T03:30Z","dia":"2027-04-04T16:00Z"}
+{"quien":"Go","repetida":"2027-04-04T02:30Z","inexistente":"2027-09-05T03:30Z","hora":"2027-04-04T03:30Z","dia":"2027-04-04T16:00Z"}
+{"quien":"Ruby, Time","repetida":"2027-04-04T03:30Z","inexistente":"2027-09-05T04:30Z","hora":"2027-04-04T04:30Z"}
+{"quien":"GNU date","repetida":"2027-04-04T02:30Z","inexistente":"error: fecha inválida","hora":"2027-04-04T03:30Z"}
+{"quien":"systemd, temporizador","repetida":"2027-04-04T02:30Z","inexistente":"2027-09-06T03:30Z"}
+{"quien" : "PostgreSQL", "repetida" : "2027-04-04T03:30Z", "inexistente" : "2027-09-05T04:30Z", "hora" : "2027-04-04T04:30Z", "dia" : "2027-04-04T16:00Z"}
+{"quien":"MariaDB","repetida":"2027-04-04T02:30Z","inexistente":"2027-09-05T04:00Z","hora":"2027-04-04T04:30Z"}

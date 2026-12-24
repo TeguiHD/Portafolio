@@ -1,0 +1,2 @@
+SET timezone = 'America/Santiago';
+SELECT json_build_object('quien', 'PostgreSQL', 'repetida', to_char(timestamptz '2027-04-03 23:30' AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI"Z"'), 'inexistente', to_char(timestamptz '2027-09-05 00:30' AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI"Z"'), 'hora', to_char((timestamptz '2027-04-03 23:30' + interval '1 hour') AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI"Z"'), 'dia', to_char((timestamptz '2027-04-03 12:00' + interval '1 day') AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI"Z"'));

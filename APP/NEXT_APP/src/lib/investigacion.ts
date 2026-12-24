@@ -6,12 +6,28 @@ export const LINEAS: LineaInvestigacion[] = [
         resumen: "Un modelo de lenguaje chico se entrena en tu navegador, desde el azar, y ves cuándo aprende y cuándo empieza a memorizar.",
     },
     {
+        ruta: "/investigacion/ruido", nombre: "Ruido adversario", pregunta: "¿Lee como tú una red neuronal?", hacer: "Engañarla", toma: "Dos minutos", busca: "ejemplos adversarios ruido red neuronal visión seguridad mnist ataque robustez ia",
+        resumen: "Dibuja un número y súmale un ruido hecho a su medida: tú lo sigues leyendo y la red lee otro. Después comparan aciertos, tú y ella.",
+    },
+    {
+        ruta: "/investigacion/invisible", nombre: "Órdenes invisibles", pregunta: "¿Qué lee una IA que tú no ves?", hacer: "Buscar lo escondido", toma: "Dos minutos", busca: "prompt injection inyección de instrucciones texto oculto unicode caracteres invisibles currículum seguridad ia asistente",
+        resumen: "Un currículum con órdenes escondidas para una IA, una prueba para tu asistente y un revisor que encuentra lo que no se ve en un texto.",
+    },
+    {
+        ruta: "/investigacion/idiomas", nombre: "Lo que paga tu idioma", pregunta: "¿Cuánto paga tu idioma?", hacer: "Comparar lenguas", toma: "Dos minutos", busca: "tokens tokenizador tokenizer mapudungun quechua aymara guaraní español lenguas originarias costo ia llm",
+        resumen: "El mismo texto en nueve lenguas, cortado como lo reciben cinco modelos. En mapudungun ocupa más del doble que en inglés, con menos letras.",
+    },
+    {
         ruta: "/investigacion/huella", nombre: "La huella de tu navegador", pregunta: "¿Qué entrega tu navegador sin preguntarte?", hacer: "Ver mi huella", toma: "Un minuto", busca: "huella digital fingerprint privacidad rastreo incógnito cookies teclado ritmo",
         resumen: "Lo que cualquier página sabe de ti al abrirla, y una prueba para ver si te reconoce en una ventana de incógnito.",
     },
     {
         ruta: "/investigacion/calibracion", nombre: "Calibración", pregunta: "¿Sabes cuánto sabes?", hacer: "Responder", toma: "Tres minutos", busca: "confianza seguridad brier alucinaciones preguntas comunas",
         resumen: "Veinte preguntas sobre Chile en las que también dices qué tan seguro estás. Al final ves si tu confianza calza con tus aciertos.",
+    },
+    {
+        ruta: "/investigacion/hora", nombre: "La hora que ocurre dos veces", pregunta: "¿Qué pasa cuando las 23:30 ocurren dos veces?", hacer: "Recorrer esa noche", toma: "Tres minutos", busca: "cambio de hora chile zona horaria utc turno noche horario invierno verano base de datos fecha",
+        resumen: "La noche en que Chile atrasa el reloj, un turno dura una hora más y catorce sistemas no se ponen de acuerdo sobre qué hora es.",
     },
     {
         ruta: "/investigacion/hmi", nombre: "Pantallas industriales", pregunta: "¿Cuánto te demoras en ver una falla?", hacer: "Hacer la prueba", toma: "Tres minutos", busca: "hmi pantalla industrial color alarmas planta",
