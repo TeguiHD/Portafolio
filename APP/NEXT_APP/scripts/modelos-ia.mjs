@@ -13,6 +13,8 @@
  * - Recorta: SlimSAM 77 (Apache-2.0), de 8 bits para el procesador y de 16 para la tarjeta gráfica; va en la carpeta de Relieve porque
  *   la regla de caché de Cloudflare cubre esas carpetas.
  * - Títere: el modelo de la cara de MediaPipe (face_landmarker, float16, versión 1), al lado del de la mano.
+ * - Cuenta: EfficientDet-Lite0 (Google, Apache-2.0) de 8 bits, con el mismo MediaPipe en su versión para un Worker. Va en la carpeta
+ *   de Lápiz por la regla de caché de Cloudflare.
  * - Tararea: ONNX Runtime Web (MIT) en su compilación solo WebAssembly, de la misma versión que la voz, y el modelo de
  *   basic-pitch 0.4.0 (Spotify, Apache-2.0) en ONNX: nmp.onnx, 230 KB.
  *
@@ -82,6 +84,10 @@ const PAQUETES = [
         archivos: {
             "wasm/vision_wasm_internal.js": "e7fd9858e8e8f221d9b96eddc11f8e077f263e0b7bbd79d3cbe882b134274f8c",
             "wasm/vision_wasm_internal.wasm": "6a5c64584c2ab61c763b6e204afbdbc7ce1caf7f5216187322bca8df94f646bc",
+            // Los mismos, para usarlos dentro de un Worker de módulo (Cuenta).
+            "vision_bundle.mjs": "55d7ab624fbb70dcc5adc4ae6d7ea9cfcb569139d3dbfbf2b1deafcb966bc0fe",
+            "wasm/vision_wasm_module_internal.js": "1f1d6215324a1fe62f6742d49a3db911170987ca18ad8c1b75f1a1c82acf2b44",
+            "wasm/vision_wasm_module_internal.wasm": "617b8e0248dbd27e9d7ece4218004eae4cefb499196d1bb4fa0e3fef21708756",
         },
     },
     {
@@ -126,6 +132,11 @@ const SUELTOS = [
         url: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
         sha256: "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
         destino: "lapiz/hand_landmarker-float16-1.task",
+    },
+    {
+        url: "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite",
+        sha256: "0720bf247bd76e6594ea28fa9c6f7c5242be774818997dbbeffc4da460c723bb",
+        destino: "lapiz/efficientdet_lite0-int8-1.tflite",
     },
     ...Object.entries({
         "config.json": "3aee5b9bc4f711ee885c2526d871f0c8c6c8c4b26b8e04253d0167f6a83264f5",

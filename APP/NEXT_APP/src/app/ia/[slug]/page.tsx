@@ -14,6 +14,7 @@ import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/ia/ia.css";
 import "@/modules/ia/boleta/boleta.css";
+import "@/modules/ia/cuenta/cuenta.css";
 import { compartir } from "@/lib/seo/compartir";
 
 /**
@@ -30,6 +31,7 @@ export const dynamicParams = false;
 const TITULOS: Record<string, string> = {
     titere: "Mover un personaje 3D con tu cara, en el navegador",
     recorta: "Recortar un objeto de una foto con un toque",
+    cuenta: "Contar personas y vehículos en un video, en el navegador",
     boleta: "Pasar la foto de una boleta a una tabla, en el navegador",
     voz: "Transcribir y analizar tu voz en el navegador",
     lapiz: "Escribir en el aire y que la IA lo lea",

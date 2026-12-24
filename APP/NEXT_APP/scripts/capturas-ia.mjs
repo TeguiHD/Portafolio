@@ -10,6 +10,7 @@
  * - relieve: la foto de ejemplo (public/ia/relieve-ejemplo.jpg, CC0) partida en dos: a la izquierda en 3D, a la derecha su
  *   mapa de profundidad.
  * - recorta: la misma foto, con el bus sacado de su lugar y corrido.
+ * - cuenta: la autopista de ejemplo a mitad de camino, con lo que ya cruzó.
  * - boleta: la boleta de ejemplo (inventada) con sus renglones marcados y, al lado, su tabla.
  * - titere: el zorro en medio de su muestra.
  *
@@ -124,6 +125,12 @@ const CASOS = {
         const caja = await pagina.locator(".bo-mesa").boundingBox();
         caja.y += await pagina.evaluate(() => scrollY);
         return pagina.screenshot({ clip: { x: caja.x - 16, y: caja.y + 40, width: caja.width + 32, height: ((caja.width + 32) * 9) / 16 }, fullPage: true });
+    },
+    cuenta: async (pagina) => {
+        await pagina.getByRole("button", { name: "Probar con una autopista" }).click();
+        await pagina.locator('.ia-cuenta[data-estado="contando"]').waitFor({ timeout: 90_000 });
+        await pagina.waitForFunction(() => document.querySelector(".cu-escena video").currentTime > 14.6, undefined, { timeout: 90_000 });
+        return pagina.locator(".cu-escena").screenshot();
     },
     titere: async (pagina) => {
         await pagina.emulateMedia({ reducedMotion: "no-preference" });

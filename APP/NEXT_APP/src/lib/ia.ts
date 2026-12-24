@@ -3,7 +3,7 @@
  * guardan nada. Lo que bajan lo publica scripts/modelos-ia.mjs en public/ia/ (desde el propio sitio, sin CDN de afuera).
  * Diseño: docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
-export type SlugIA = "titere" | "recorta" | "boleta" | "voz" | "lapiz" | "relieve" | "tararea";
+export type SlugIA = "titere" | "recorta" | "boleta" | "cuenta" | "voz" | "lapiz" | "relieve" | "tararea";
 
 export interface CasoIA {
     slug: SlugIA;
@@ -32,6 +32,7 @@ export const RUTAS_IA = {
     workerRelieve: "/ia/relieve.worker.js",
     workerRecorta: "/ia/recorta.worker.js",
     workerBoleta: "/ia/boleta.worker.js",
+    workerCuenta: "/ia/cuenta.worker.js",
     voz: "/ia/voz/",
     mediapipe: "/ia/lapiz/mediapipe-0.10.35",
     manos: "/ia/lapiz/hand_landmarker-float16-1.task",
@@ -121,6 +122,35 @@ export const CASOS_IA: CasoIA[] = [
         ],
         pesoMB: 21,
         entrada: "Una foto o varias",
+    },
+    {
+        slug: "cuenta",
+        nombre: "Cuenta",
+        resumen: "Pon una línea sobre un video o tu cámara y cuenta cuántas personas y vehículos la cruzan, y hacia dónde.",
+        descripcion: "Un detector de Google mira el video cuadro a cuadro, aquí mismo en tu navegador, y marca cada persona, vehículo o bicicleta. Otro programa "
+            + "reconoce cuál es cuál de un cuadro al siguiente y suma uno cuando algo pisa la línea que dibujaste. Sirve para saber cuánta gente entra a un "
+            + "local, a qué hora pasa más o cuántos autos usan una calle, sin contratar un servicio ni mandar el video a ninguna parte.",
+        pasos: [
+            "EfficientDet-Lite0 busca personas, vehículos y bicicletas en cada cuadro. Pesa 4,6 MB y no sabe nada del cuadro anterior.",
+            "De un cuadro a otro se calcula dónde debería ir cada cosa según su velocidad, y se empareja con lo que el detector vio más cerca. Así un auto sigue siendo el mismo aunque se tape un momento.",
+            "Lo que cruza es el punto donde toca el suelo. Se cuenta una vez por cruce, con su sentido, y si vuelve se cuenta hacia el otro lado.",
+            "En la autopista de ejemplo cruzan 27 vehículos, contados a mano. En las pruebas encontró 26: el que faltó iba tapado por un camión.",
+        ],
+        privacidad: [
+            "El video no sale de tu equipo ni se graba: cada cuadro se mira y se suelta.",
+            "Cuenta siluetas. No reconoce caras ni lee patentes, y no sabe si alguien ya pasó antes.",
+            "Con mucha gente junta, poca luz o cosas muy lejos cuenta de menos. Prueba primero contra un conteo a mano.",
+            "Si apuntas la cámara a un lugar con público, avisa que estás contando.",
+        ],
+        creditos: [
+            { proyecto: "MediaPipe Object Detector (Google)", licencia: "Apache 2.0", sitio: "https://ai.google.dev/edge/mediapipe/solutions/vision/object_detector" },
+            { proyecto: "EfficientDet (Tan y otros, 2020)", licencia: "modelo publicado, Apache 2.0", sitio: "https://arxiv.org/abs/1911.09070" },
+            { proyecto: "ByteTrack (Zhang y otros, 2021), la idea de no descartar lo dudoso", licencia: "artículo", sitio: "https://arxiv.org/abs/2110.06864" },
+            { proyecto: "Video de la autopista A40, de Kathinka Engels para Sounds of Changes", licencia: "CC BY 3.0, recortado y sin sonido", sitio: "https://commons.wikimedia.org/wiki/File:Motorway_A40_-_on_bridge_above_the_traffic.webm" },
+        ],
+        pesoMB: 16,
+        entrada: "Cámara o un video",
+        permiso: "camera",
     },
     {
         slug: "voz",
