@@ -5,6 +5,7 @@ import type { DelBarrio } from "@/modules/barrio/protocolo";
 import { medida, vestido } from "@/modules/esquina/equipo";
 import { escucharGestos } from "@/modules/esquina/gestos";
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
+import { anotar } from "@/modules/medidas/medir";
 import { donde } from "./bajar";
 import { MAPA, hora, reloj, type Acto } from "./guion";
 import { ANCHOS, srcset } from "./laminas";
@@ -32,8 +33,8 @@ export function Historia() {
     const raiz = useRef<HTMLElement>(null), lista = useRef<HTMLOListElement>(null), escena = useRef<HTMLDivElement>(null), mapa = useRef<HTMLUListElement>(null), relojito = useRef<HTMLSpanElement>(null);
     const [ramo, setRamo] = useState(0), elegido = useRef(ramo), avisar = useRef<((v: number) => void) | null>(null), repetir = useRef<((cual: Acto) => void) | null>(null), guia = useRef<Guia | null>(null);
     /** Con el ramo elegido, la página sigue sola hasta la florería mientras el pedido viaja. */
-    const pedir = useRef(() => guia.current?.ir(2, raiz.current && "viva" in raiz.current.dataset ? 4200 : undefined));
-    useEffect(() => { elegido.current = ramo; avisar.current?.(ramo); }, [ramo]);
+    const pedir = useRef(() => { anotar("historia", `pide:${RAMOS[elegido.current]!.nombre.toLowerCase()}`); guia.current?.ir(2, raiz.current && "viva" in raiz.current.dataset ? 4200 : undefined); });
+    useEffect(() => { if (elegido.current !== ramo) anotar("historia", `elige:${RAMOS[ramo]!.nombre.toLowerCase()}`); elegido.current = ramo; avisar.current?.(ramo); }, [ramo]);
 
     useEffect(() => {
         const r = raiz.current, ol = lista.current, caja = escena.current;
@@ -56,6 +57,7 @@ export function Historia() {
                 if (m.t === "falla") quitar(); // vuelven las láminas
                 if (m.t === "lista") requestAnimationFrame(() => { r.dataset.viva = ""; });
                 // Tocar el ramo que ya estaba elegido es pedirlo.
+                if (m.t === "accion") anotar("3d", `historia:${m.pieza}`);
                 if (m.t === "accion" && m.pieza.startsWith("opcion:")) { const v = +m.pieza.slice(7); if (v === elegido.current) pedir.current(); else setRamo(v); }
                 if (m.t === "sobre") { lienzo.dataset.pieza = m.pieza ?? ""; etiqueta.hidden = !m.pieza; if (m.pieza) { etiqueta.textContent = m.pieza; etiqueta.style.translate = `clamp(8px, ${m.x}px - 50%, ${caja.offsetWidth - 8}px - 100%) ${m.y - 46}px`; } }
                 if (m.t === "nombres") {
@@ -92,10 +94,11 @@ export function Historia() {
 
             // Quien arrastra la escena hacia arriba o abajo con el mouse, como en un teléfono, quiere pasar a la otra.
             let tira = [0, 0];
+            let girada = false;
             const enGesto = escucharGestos(lienzo, {
                 puede: () => "viva" in r.dataset,
                 alEntrar: (dentro) => { if (!dentro) decir({ t: "cursor", id, punto: null }); },
-                alAgarrar: () => { tira = [0, 0]; }, alGirar: (dx, dy) => { tira = [tira[0]! + dx, tira[1]! + dy]; decir({ t: "gira", id, dx, dy }); },
+                alAgarrar: () => { tira = [0, 0]; }, alGirar: (dx, dy) => { tira = [tira[0]! + dx, tira[1]! + dy]; if (!girada) { girada = true; anotar("3d", "historia:girar"); } decir({ t: "gira", id, dx, dy }); },
                 alSoltar: () => { decir({ t: "suelta", id }); const [x, y] = tira as [number, number]; if (Math.abs(y) > 70 && Math.abs(y) > 1.6 * Math.abs(x)) guia.current?.paso(y < 0 ? 1 : -1); },
                 alTocar: (x, y, dedo) => decir({ t: "toque", id, x, y, dedo }),
             });

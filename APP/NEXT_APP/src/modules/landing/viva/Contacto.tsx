@@ -1,5 +1,6 @@
 "use client";
 
+import { anotar } from "@/modules/medidas/medir";
 import { useEffect, useRef, useState, type FormEvent, type SyntheticEvent } from "react";
 import { Maqueta } from "@/modules/barrio/Maqueta";
 import { Letrero } from "@/modules/letrero/Letrero";
@@ -27,7 +28,7 @@ const campo = { onBlur: marcar, onInvalid: marcar, onInput: alEscribir };
 export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
     const [golpe, setGolpe] = useState<{ pieza: string; golpe: number } | null>(null);
     const accionar = (pieza: string) => setGolpe((g) => ({ pieza, golpe: (g?.golpe ?? 0) + 1 }));
-    const dialogo = useRef<HTMLDialogElement>(null), abierto = useRef(0), ocupado = useRef(false);
+    const dialogo = useRef<HTMLDialogElement>(null), abierto = useRef(0), ocupado = useRef(false), escribio = useRef(false);
     // Cuánto adelanta o atrasa el reloj del servidor respecto del de este equipo (ms). El servidor compara la hora de
     // apertura con SU reloj: con el del visitante adelantado, vería un envío «demasiado rápido» y lo descartaría en silencio.
     const desfase = useRef(0), desfaseMedido = useRef(false);
@@ -48,10 +49,12 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
 
     const copiar = () => {
         // Si el navegador no deja copiar, el aviso no lleva el visto bueno: dice que no se pudo y muestra el correo.
+        anotar("contacto", "copia-correo");
         void copiarTexto(CORREO).then((ok) => (ok ? avisar("Correo copiado") : avisar(`No se pudo copiar: ${CORREO}`, false)));
     };
     const abrir = () => {
         const d = dialogo.current; if (!d || d.open) return;
+        anotar("contacto", "abre");
         abierto.current ||= Date.now(); // se cuenta desde la primera vez: reabrir con el texto ya escrito no reinicia el reloj
         setFallo(""); // el motivo de un intento anterior no vale para el siguiente
         d.showModal();
@@ -74,6 +77,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
         try {
             const r = await enviarContacto({ name: texto("name") || undefined, email: texto("email"), message: texto("message"), origen: texto("origen") || undefined, website: String(datos.get("website") ?? "") }, abierto.current, desfase.current);
             if (r.ok) {
+                anotar("contacto", "envia");
                 f.reset(); setLargo(0); abierto.current = 0; dialogo.current?.close();
                 avisar("Mensaje enviado"); accionar("buzon");
             } else avisarFallo(r.error);
@@ -103,7 +107,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
             {/* closedby="any": se cierra con Escape o tocando fuera (React todavía no tipa el atributo). */}
             <dialog className="ct-dialogo" id="ct-dialogo" ref={dialogo} aria-labelledby="ct-dlg-titulo" {...{ closedby: "any" }}>
                 {/* Al corregir cualquier campo, el motivo del intento anterior se borra: ya no describe lo que hay escrito. */}
-                <form className="ct-form" onSubmit={enviar} onInput={() => { if (fallo) setFallo(""); }}>
+                <form className="ct-form" onSubmit={enviar} onInput={() => { if (!escribio.current) { escribio.current = true; anotar("contacto", "escribe"); } if (fallo) setFallo(""); }}>
                     <header>
                         <h3 id="ct-dlg-titulo">Escríbeme</h3>
                         <button className="ct-cerrar" type="button" aria-label="Cerrar" onClick={() => dialogo.current?.close()}>

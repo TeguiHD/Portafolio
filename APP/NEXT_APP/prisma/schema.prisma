@@ -266,16 +266,80 @@ model ContactMessage {
 }
 
 model PageView {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   path      String
   referrer  String?
   userAgent String?
   ip        String?
+  /// Código de dos letras del país.
   country   String?
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
+  /// Lo que manda el navegador al irse de la página se suma a esta fila por aquí (número al azar por página abierta).
+  vista     String?   @unique
+  /// Une las páginas de una misma pestaña; muere con ella.
+  visita    String?
+  region    String?
+  ciudad    String?
+  /// Proveedor u organización dueña de la red.
+  red       String?
+  /// La IP sin su última parte. Se borra a los 30 días (retencion.sh).
+  ipCorta   String?
+  equipo    String?
+  navegador String?
+  sistema   String?
+  ancho     Int?
+  /// true si este navegador ya había entrado antes.
+  vuelve    Boolean?
+  robot     Boolean   @default(false)
+  /// Segundos con la página a la vista y la persona activa.
+  segundos  Int?
+  /// Hasta dónde bajó, de 0 a 100.
+  hondura   Int?
+  /// Segundos en cada sección: { "historia": 31, … }.
+  tramos    Json?
+  /// La última señal de esta página (para «ahora en el sitio»).
+  ultima    DateTime?
 
   @@index([createdAt])
   @@index([createdAt, path])
+  @@index([visita])
+}
+
+/// Lo que se hace dentro de una página pública: toques, piezas 3D, partidas, pasos del contacto. Nunca lo que se escribe.
+model Interaccion {
+  id        String   @id @default(cuid())
+  vista     String
+  ruta      String
+  tipo      String
+  /// El elemento (selector) o la pieza.
+  objetivo  String
+  etiqueta  String?
+  /// Punto dentro del elemento, de 0 a 1.
+  x         Float?
+  y         Float?
+  equipo    String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([ruta, tipo, createdAt])
+  @@index([tipo, createdAt])
+  @@index([vista])
+}
+
+/// La máquina, una fila cada cinco minutos (promedio y máximo de las medidas de cada minuto).
+model MuestraServidor {
+  momento     DateTime @id
+  cpu         Float
+  cpuMax      Float
+  memoria     Float
+  disco       Float
+  /// Presión (PSI): qué parte del tiempo alguien esperó por procesador, memoria o disco.
+  esperaCpu   Float
+  esperaMem   Float
+  esperaDisco Float
+  sitio       Float
+  /// Milisegundos que tardó la base en responder.
+  baseMs      Float?
 }
 
 model CtaClick {
