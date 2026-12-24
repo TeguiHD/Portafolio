@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+
+/** La versión del service worker, de su propio archivo: la página tiene que registrar esa misma. */
+const VERSION = readFileSync(join(process.cwd(), "public/sw.js"), "utf8").match(/"portfolio-static-(v\d+)"/)![1];
 
 /** Tanda 3 (19-11-2026): operación de la plataforma. */
 test.describe("Plataforma", () => {
@@ -25,12 +30,12 @@ test.describe("Plataforma", () => {
         const r = await request.get("/sw.js");
         expect(r.status()).toBe(200);
         const js = await r.text();
-        expect(js).toContain("portfolio-static-v10");
+        expect(js).toContain(`portfolio-static-${VERSION}`);
         expect(js).toContain("podar(STATIC_CACHE, MAX_STATIC)");
     });
 
     test("service worker: se registra la versión actual, sin caché larga, y al activarse solo borra cachés suyas", async ({ page, request }) => {
-        expect((await request.get("/sw.js?v10")).headers()["cache-control"]).toMatch(/no-cache|max-age=0/);
+        expect((await request.get(`/sw.js?${VERSION}`)).headers()["cache-control"]).toMatch(/no-cache|max-age=0/);
         // Antes de que se registre: una caché vieja del sitio y una ajena (la que usa transformers.js para los modelos).
         await page.addInitScript(() => {
             if (sessionStorage.getItem("cachés")) return;
@@ -40,7 +45,7 @@ test.describe("Plataforma", () => {
         });
         await page.goto("/");
         const url = await page.evaluate(async () => (await navigator.serviceWorker.ready).active?.scriptURL ?? "");
-        expect(new URL(url).search).toBe("?v10");
+        expect(new URL(url).search).toBe(`?${VERSION}`);
         await page.waitForTimeout(1000);
         const nombres = await page.evaluate(() => caches.keys());
         expect(nombres).toContain("transformers-cache");

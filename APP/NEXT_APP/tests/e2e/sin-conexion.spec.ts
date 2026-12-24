@@ -1,6 +1,11 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { createServer, request as pedir } from "node:http";
 import type { AddressInfo } from "node:net";
+import { join } from "node:path";
+
+/** Donde el service worker guarda las páginas: el nombre lleva su versión. */
+const PAGINAS = readFileSync(join(process.cwd(), "public/sw.js"), "utf8").match(/"(portfolio-paginas-v\d+)"/)![1];
 
 /**
  * El sitio detrás de un intermediario local que se puede cortar de verdad. `context.setOffline` no sirve aquí: al recargar la
@@ -25,7 +30,7 @@ test.describe("sin conexión", () => {
         await page.evaluate(async () => { await navigator.serviceWorker.ready; if (!navigator.serviceWorker.controller) await new Promise((r) => navigator.serviceWorker.addEventListener("controllerchange", r, { once: true })); });
         // Una segunda visita, ya con el service worker al mando, deja la copia.
         await page.reload({ waitUntil: "networkidle" });
-        await expect.poll(() => page.evaluate(async () => (await (await caches.open("portfolio-paginas-v10")).keys()).map((k) => new URL(k.url).pathname))).toContain("/herramientas/impuestos");
+        await expect.poll(() => page.evaluate(async (n) => (await (await caches.open(n)).keys()).map((k) => new URL(k.url).pathname), PAGINAS)).toContain("/herramientas/impuestos");
         cortar();
         await page.reload();
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -46,7 +51,7 @@ test.describe("sin conexión", () => {
         await page.evaluate(async () => { await navigator.serviceWorker.ready; });
         for (const ruta of ["/acceso", "/cotizacion", "/investigacion/senales", "/amigo-secreto"]) await page.goto(ruta).catch(() => undefined);
         await page.goto("/herramientas");
-        const guardadas = await page.evaluate(async () => (await (await caches.open("portfolio-paginas-v10")).keys()).map((k) => new URL(k.url).pathname));
+        const guardadas = await page.evaluate(async (n) => (await (await caches.open(n)).keys()).map((k) => new URL(k.url).pathname), PAGINAS);
         expect(guardadas.filter((r) => /^\/(admin|cotizacion|acceso|amigo-secreto|investigacion\/senales)/.test(r))).toEqual([]);
     });
 });
