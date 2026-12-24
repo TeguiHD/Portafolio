@@ -23,10 +23,14 @@ finanzas).
 - **[Índice de la Web Chilena](https://devnico.cl/indice-web-chilena):** los sitios de 809 instituciones públicas y
   universidades de Chile, medidos en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y
   directorios. Datos abiertos (CC BY 4.0) y [metodología pública](https://devnico.cl/indice-web-chilena/metodologia).
-- **[Juegos](https://devnico.cl/juegos):** 18, varios chilenos (rayuela, dudo, taca-taca y volantines en 3D). Se juegan contra
-  el bot, de a dos en el mismo equipo o con un amigo por enlace.
-- **[IA en el navegador](https://devnico.cl/ia):** voz a texto, escribir en el aire, tararear una melodía y dar relieve a una
-  foto. Los modelos corren en el equipo de quien visita.
+- **[Juegos](https://devnico.cl/juegos):** 21, varios chilenos (rayuela, dudo, taca-taca y volantines en 3D, carioca y guerra de
+  agua). Se juegan contra el bot, de a dos en el mismo equipo o con amigos por enlace. En Turno de noche se arreglan
+  cinco fallas de un servidor desde la consola.
+- **[IA en el navegador](https://devnico.cl/ia):** voz a texto, escribir en el aire, tararear una melodía, dar relieve a una
+  foto, recortar cualquier objeto y un títere que copia los movimientos frente a la cámara. Los modelos corren en el equipo de quien visita.
+- **[Investigación](https://devnico.cl/investigacion):** cosas que se desarman en vez de solo leerse: un PLC con su
+  pantalla, un modelo chico que se entrena a la vista, cuánto acierta una IA cuando dice estar segura y lo que entrega
+  un navegador sin preguntar, cada una con sus fuentes.
 - **[Cómo se hizo](https://devnico.cl/como-se-hizo):** el método detrás de cada parte (medir, revisar a los mejores,
   decidir por escrito y comprobar con pruebas) y el estudio de cada herramienta.
 - **[Blog](https://devnico.cl/blog)** y **[Sobre mí](https://devnico.cl/sobre-mi)**.
