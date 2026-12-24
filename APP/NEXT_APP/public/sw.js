@@ -7,9 +7,10 @@
 // v7 (20-11-2026): íconos ?v=5 (los ?v=4 viejos y pesados seguían en la caché de Cloudflare).
 // v9 (18-12-2026): los modelos de IA y sus Workers quedan fuera (al activarse borra las copias que guardó la v8).
 // v10 (21-12-2026): las páginas visitadas se abren sin conexión, los avisos se pueden ajustar y se renuevan solos.
-const STATIC_CACHE = "portfolio-static-v10";
-const DYNAMIC_CACHE = "portfolio-dynamic-v10";
-const PAGINAS = "portfolio-paginas-v10";
+// v11 (24-12-2026): el panel es una app aparte y tiene su propia página sin conexión.
+const STATIC_CACHE = "portfolio-static-v11";
+const DYNAMIC_CACHE = "portfolio-dynamic-v11";
+const PAGINAS = "portfolio-paginas-v11";
 // Entradas máximas por caché: los paquetes de Next cambian de nombre en cada despliegue y sin tope se acumulan.
 const MAX_STATIC = 320;
 const MAX_DYNAMIC = 40;
@@ -33,6 +34,8 @@ const STATIC_ASSETS = [
     "/icon-192.png?v=5",
     "/icon-512.png?v=5",
     "/offline.html",
+    "/panel/sin-conexion.html",
+    "/panel/icon-192.png?v=1",
 ];
 
 // API routes to cache with network-first strategy
@@ -100,6 +103,11 @@ self.addEventListener("fetch", (event) => {
     if (request.headers.get("RSC") || url.searchParams.has("_rsc")) return;
     if (url.origin !== self.location.origin) {
         if (url.hostname === "staticimgly.com") event.respondWith(cacheFirst(request));
+        return;
+    }
+    // Del panel no queda ninguna copia; sin señal, se dice en vez de mostrar el error del navegador.
+    if (request.mode === "navigate" && /^\/(admin|acceso)(\/|$)/.test(url.pathname)) {
+        event.respondWith(fetch(request).catch(async () => (await caches.match("/panel/sin-conexion.html")) ?? Response.error()));
         return;
     }
     if (/^\/(admin|cotizacion|acceso|cambiar-clave|aprobar|amigo-secreto|investigacion\/senales)(\/|$)/.test(url.pathname)) return;

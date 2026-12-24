@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Se vuelve a intentar sola: el service worker sirve esta página en la dirección que se pidió, así que recargar es reintentar. -->
+<meta http-equiv="refresh" content="25">
+<title>Sin conexión, panel</title>
+<meta name="theme-color" content="#0f1a31" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e4edef" media="(prefers-color-scheme: light)">
+<style>
+  /* Página sin conexión del panel: se guarda al instalar la app y no depende de nada de la red (sin fuentes ni scripts). */
+  :root { --fondo: #0f1a31; --txt: #f3efe4; --mut: #adb9d0; --acento: #ffc65c; --linea: #ffffff3d; color-scheme: dark; }
+  @media (prefers-color-scheme: light) { :root { --fondo: #e4edef; --txt: #14233b; --mut: #465872; --acento: #ffbf47; --linea: #14233b47; color-scheme: light; } }
+  * { box-sizing: border-box; }
+  html { min-height: 100%; } body { min-height: 100svh; margin: 0; }
+  body { display: grid; place-items: center; padding: 24px; background: var(--fondo); color: var(--txt);
+    font: 400 17px/1.55 Archivo, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { width: min(560px, 100%); }
+  .marca { width: 76px; height: 76px; display: block; margin-bottom: 34px; }
+  h1 { margin: 0; font-size: clamp(54px, 15vw, 96px); font-weight: 800; letter-spacing: -.03em; line-height: .92; }
+  p { margin: 22px 0 0; max-width: 34ch; color: var(--mut); font-size: 18px; }
+  .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: 34px; }
+  .boton { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 10px; background: var(--acento); color: #2b1a02;
+    font-weight: 650; text-decoration: none; }
+  .boton:focus-visible, .enlace:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; }
+  .enlace { color: var(--txt); font-weight: 600; text-decoration: none; border-bottom: 1px solid var(--linea); padding-bottom: 2px; }
+  .nota { margin-top: 40px; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <img class="marca" src="/panel/icon-192.png?v=1" width="76" height="76" alt="">
+  <h1>Sin conexión</h1>
+  <p>El panel necesita internet: tus datos no se guardan en este equipo. Cuando vuelva la señal, se carga solo.</p>
+  <div class="acciones">
+    <a class="boton" href="">Volver a intentar</a>
+    <a class="enlace" href="/admin">Ir a Hoy</a>
+  </div>
+  <p class="nota">Panel de devnico.cl</p>
+</main>
+</body>
+</html>
