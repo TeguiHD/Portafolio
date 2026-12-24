@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission } from "@/lib/permission-check";
+import { clavesDeTendencia, FORMATO, inicioDeClave, rangoValido } from "@/lib/tendencia-seguridad";
 import type { Role } from '@/generated/prisma/client';
 
 // GET: Security statistics for dashboard
@@ -24,40 +25,25 @@ export async function GET(request: NextRequest) {
         }
 
         const { searchParams } = new URL(request.url);
-        const range = searchParams.get("range") || "24h";
+        const range = rangoValido(searchParams.get("range"));
 
         const now = new Date();
-
-        // Calculate trend date range
-        let trendStartDate: Date;
-
-        switch (range) {
-            case "7d":
-                trendStartDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-                break;
-            case "30d":
-                trendStartDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-                break;
-            case "365d":
-                trendStartDate = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
-                break;
-            default:
-                trendStartDate = new Date(now.getTime() - 24 * 60 * 60 * 1000);
-        }
-
-        const last24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        const claves = clavesDeTendencia(range, now);
+        // El comienzo del primer tramo, en hora de Chile: los conteos y el gráfico miran la misma ventana.
+        const [{ desde }] = await prisma.$queryRawUnsafe<[{ desde: Date }]>(
+            `SELECT (($1::timestamp AT TIME ZONE 'America/Santiago') AT TIME ZONE 'UTC') AS desde`, inicioDeClave(claves[0]!));
         const last7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
         // Main queries
-        const [severityCounts, typeCounts, unresolvedCount, topIps, recentIncidents] = await Promise.all([
+        const [severityCounts, typeCounts, unresolvedCount, topIps, recentIncidents, porTramo] = await Promise.all([
             prisma.securityIncident.groupBy({
                 by: ["severity"],
-                where: { createdAt: { gte: last24h } },
+                where: { createdAt: { gte: desde } },
                 _count: true,
             }),
             prisma.securityIncident.groupBy({
                 by: ["type"],
-                where: { createdAt: { gte: last24h } },
+                where: { createdAt: { gte: desde } },
                 _count: true,
                 orderBy: { _count: { type: "desc" } },
                 take: 10,
@@ -76,45 +62,10 @@ export async function GET(request: NextRequest) {
                 orderBy: { createdAt: "desc" },
                 take: 10,
             }),
+            prisma.$queryRawUnsafe<{ clave: string; total: number }[]>(
+                `SELECT to_char("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Santiago', $2) AS clave, count(*)::int AS total
+                 FROM "SecurityIncident" WHERE "createdAt" >= $1 GROUP BY 1`, desde, FORMATO[range]),
         ]);
-
-        // Trend query - using separate queries for each interval type to avoid GROUP BY issues
-        let trendData: Array<{ hour: Date; count: bigint }> = [];
-        try {
-            if (range === "24h") {
-                trendData = await prisma.$queryRaw<Array<{ hour: Date; count: bigint }>>`
-                    SELECT 
-                        DATE_TRUNC('hour', "createdAt") as hour,
-                        COUNT(*) as count
-                    FROM "SecurityIncident"
-                    WHERE "createdAt" >= ${trendStartDate}
-                    GROUP BY DATE_TRUNC('hour', "createdAt")
-                    ORDER BY hour ASC
-                `;
-            } else if (range === "7d" || range === "30d") {
-                trendData = await prisma.$queryRaw<Array<{ hour: Date; count: bigint }>>`
-                    SELECT 
-                        DATE_TRUNC('day', "createdAt") as hour,
-                        COUNT(*) as count
-                    FROM "SecurityIncident"
-                    WHERE "createdAt" >= ${trendStartDate}
-                    GROUP BY DATE_TRUNC('day', "createdAt")
-                    ORDER BY hour ASC
-                `;
-            } else {
-                trendData = await prisma.$queryRaw<Array<{ hour: Date; count: bigint }>>`
-                    SELECT 
-                        DATE_TRUNC('month', "createdAt") as hour,
-                        COUNT(*) as count
-                    FROM "SecurityIncident"
-                    WHERE "createdAt" >= ${trendStartDate}
-                    GROUP BY DATE_TRUNC('month', "createdAt")
-                    ORDER BY hour ASC
-                `;
-            }
-        } catch (trendError) {
-            console.error("Error in trend query:", trendError);
-        }
 
         // Format severity counts
         const bySeverity = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0 };
@@ -128,59 +79,8 @@ export async function GET(request: NextRequest) {
             count: item._count,
         }));
 
-        // Format trend data based on range
-        const hourlyData: { hour: string; count: number }[] = [];
-
-        if (range === "24h") {
-            for (let i = 23; i >= 0; i--) {
-                const targetHour = new Date(now);
-                targetHour.setMinutes(0, 0, 0);
-                targetHour.setHours(targetHour.getHours() - i);
-
-                const found = trendData.find(
-                    h => new Date(h.hour).getHours() === targetHour.getHours() &&
-                        new Date(h.hour).getDate() === targetHour.getDate()
-                );
-
-                hourlyData.push({
-                    hour: targetHour.toISOString(),
-                    count: found ? Number(found.count) : 0,
-                });
-            }
-        } else if (range === "7d" || range === "30d") {
-            const days = range === "7d" ? 7 : 30;
-            for (let i = days - 1; i >= 0; i--) {
-                const targetDay = new Date(now);
-                targetDay.setHours(0, 0, 0, 0);
-                targetDay.setDate(targetDay.getDate() - i);
-
-                const found = trendData.find(
-                    h => new Date(h.hour).toDateString() === targetDay.toDateString()
-                );
-
-                hourlyData.push({
-                    hour: targetDay.toISOString(),
-                    count: found ? Number(found.count) : 0,
-                });
-            }
-        } else {
-            for (let i = 11; i >= 0; i--) {
-                const targetMonth = new Date(now);
-                targetMonth.setDate(1);
-                targetMonth.setHours(0, 0, 0, 0);
-                targetMonth.setMonth(targetMonth.getMonth() - i);
-
-                const found = trendData.find(
-                    h => new Date(h.hour).getMonth() === targetMonth.getMonth() &&
-                        new Date(h.hour).getFullYear() === targetMonth.getFullYear()
-                );
-
-                hourlyData.push({
-                    hour: targetMonth.toISOString(),
-                    count: found ? Number(found.count) : 0,
-                });
-            }
-        }
+        const totales = new Map(porTramo.map((t) => [t.clave, t.total]));
+        const hourlyData = claves.map((hour) => ({ hour, count: totales.get(hour) ?? 0 }));
 
         // Format top IPs
         const suspiciousIps = topIps.map(item => ({

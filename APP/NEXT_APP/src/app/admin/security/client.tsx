@@ -10,6 +10,8 @@ import {
 import DialogoFormulario from "@/app/admin/gestion-comercial/dialogo-formulario";
 import { toast } from "sonner";
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
+import { Curva } from "@/modules/admin/components/Curva";
+import { type RangoTendencia, rotuloCorto, rotuloLargo } from "@/lib/tendencia-seguridad";
 import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
 
 // Types
@@ -80,7 +82,7 @@ const ACTION_COLORS: Record<string, string> = {
     honeypot_served: "bg-purple-500/10 text-purple-400",
 };
 
-const TIME_RANGES = [
+const TIME_RANGES: { value: RangoTendencia; label: string }[] = [
     { value: "24h", label: "24 h" },
     { value: "7d", label: "7 días" },
     { value: "30d", label: "30 días" },
@@ -113,14 +115,6 @@ function formatDateTime(dateString: string): string {
     return new Date(dateString).toLocaleString("es-CL", {
         day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
     });
-}
-
-function formatTrendLabel(dateString: string, range: string): string {
-    const date = new Date(dateString);
-    if (range === "24h") return date.toLocaleTimeString("es-CL", { hour: "2-digit" }) + "h";
-    if (range === "7d") return date.toLocaleDateString("es-CL", { weekday: "short" });
-    if (range === "30d") return date.toLocaleDateString("es-CL", { day: "2-digit" });
-    return date.toLocaleDateString("es-CL", { month: "short" });
 }
 
 // Components
@@ -165,178 +159,14 @@ function SeverityCard({ severity, count, total, isActive, onClick }: { severity:
     );
 }
 
-// Gráfico de tendencia: un clic en un punto muestra su cifra al lado.
-function TrendChart({
-    data,
-    range,
-    selectedIndex,
-    onPointClick,
-    onBackgroundClick
-}: {
-    data: Array<{ hour: string; count: number }>;
-    range: string;
-    selectedIndex: number | null;
-    onPointClick: (index: number, data: { hour: string; count: number }) => void;
-    onBackgroundClick: () => void;
-}) {
-    const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-
-    if (!data.length) return (
-        <div className="h-[200px] flex flex-col items-center justify-center gap-2 text-[var(--mut)] border-y border-[var(--linea)]">
-            <Activity size={18} aria-hidden="true" />
-            <p className="text-sm">Sin incidentes en este periodo.</p>
-        </div>
-    );
-
-    const max = Math.max(...data.map(d => d.count), 1);
-    const total = data.reduce((s, d) => s + d.count, 0);
-    const avg = total / data.length;
-
-    // Chart dimensions - wide aspect ratio to fill container
-    const chartWidth = 1000;
-    const chartHeight = 300;
-    const padding = { top: 35, right: 30, bottom: 55, left: 65 };
-    const innerWidth = chartWidth - padding.left - padding.right;
-    const innerHeight = chartHeight - padding.top - padding.bottom;
-
-    // Calculate points
-    const points = data.map((d, i) => ({
-        x: padding.left + (i / (data.length - 1 || 1)) * innerWidth,
-        y: padding.top + innerHeight - (d.count / max) * innerHeight,
-        ...d
-    }));
-
-    // Create smooth bezier curve
-    const createSmoothPath = () => {
-        if (points.length < 2) return `M ${points[0]?.x} ${points[0]?.y}`;
-        let path = `M ${points[0].x} ${points[0].y}`;
-        for (let i = 0; i < points.length - 1; i++) {
-            const p0 = points[Math.max(0, i - 1)];
-            const p1 = points[i];
-            const p2 = points[i + 1];
-            const p3 = points[Math.min(points.length - 1, i + 2)];
-            const cp1x = p1.x + (p2.x - p0.x) / 6;
-            const cp1y = p1.y + (p2.y - p0.y) / 6;
-            const cp2x = p2.x - (p3.x - p1.x) / 6;
-            const cp2y = p2.y - (p3.y - p1.y) / 6;
-            path += ` C ${cp1x},${cp1y} ${cp2x},${cp2y} ${p2.x},${p2.y}`;
-        }
-        return path;
-    };
-
-    const linePath = createSmoothPath();
-    const areaPath = `${linePath} L ${points[points.length - 1].x},${padding.top + innerHeight} L ${points[0].x},${padding.top + innerHeight} Z`;
-
-    // Y-axis ticks
-    const yTicks = [0, Math.round(max / 2), max];
-
-    // X-axis labels
-    const xLabelCount = range === "24h" ? 6 : range === "7d" ? 7 : range === "30d" ? 5 : 6;
-    const xLabelStep = Math.max(1, Math.floor(data.length / xLabelCount));
-
+/** Incidentes en el tiempo: se recorre con el puntero o las flechas, y un clic deja fija la cifra al lado. */
+function Tendencia({ data, range, elegido, onElegir }: { data: { hour: string; count: number }[]; range: RangoTendencia; elegido: number | null; onElegir: (i: number | null) => void }) {
+    if (!data.some((d) => d.count)) return <p className="border-t border-[var(--linea)] py-6 text-[var(--mut)]">Sin incidentes en este periodo.</p>;
+    const max = Math.max(...data.map((d) => d.count)), total = data.reduce((s, d) => s + d.count, 0);
     return (
-        <div className="relative">
-            <p className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-xs text-[var(--mut)]">
-                <span>Máx: <span className="font-medium tabular-nums text-[var(--txt)]">{max}</span></span>
-                <span>Prom: <span className="font-medium tabular-nums text-[var(--txt)]">{avg.toFixed(1)}</span></span>
-                <span>Total: <span className="font-medium tabular-nums text-[var(--txt)]">{total}</span></span>
-                {selectedIndex !== null && (
-                    <span className={`${INSIGNIA} bg-[color-mix(in_srgb,var(--acento)_14%,transparent)] text-[var(--txt)]`}>
-                        Punto seleccionado
-                    </span>
-                )}
-            </p>
-
-            <svg
-                viewBox={`0 0 ${chartWidth} ${chartHeight}`}
-                className="w-full h-[220px] sm:h-[280px] overflow-visible"
-                preserveAspectRatio="none"
-                role="img"
-                aria-label={`${total} incidentes en el periodo; máximo ${max} por punto y promedio ${avg.toFixed(1)}.`}
-                onMouseLeave={() => setHoveredIndex(null)}
-                onClick={onBackgroundClick}
-            >
-                {/* Background grid */}
-                {yTicks.map((tick, i) => {
-                    const y = padding.top + innerHeight - (tick / max) * innerHeight;
-                    return (
-                        <g key={i}>
-                            <line x1={padding.left} y1={y} x2={chartWidth - padding.right} y2={y} className="stroke-[var(--linea)]" strokeDasharray="4,4" vectorEffect="non-scaling-stroke" />
-                            <text x={padding.left - 10} y={y + 4} textAnchor="end" fontSize="14" className="fill-[var(--mut)]">{tick}</text>
-                        </g>
-                    );
-                })}
-
-                {/* Average line */}
-                <line x1={padding.left} y1={padding.top + innerHeight - (avg / max) * innerHeight} x2={chartWidth - padding.right} y2={padding.top + innerHeight - (avg / max) * innerHeight} className="stroke-[var(--linea-2)]" strokeDasharray="6,6" vectorEffect="non-scaling-stroke" />
-
-                {/* Area fill */}
-                <path d={areaPath} className="fill-[var(--acento)]" fillOpacity={0.1} />
-
-                {/* Main line */}
-                <path d={linePath} fill="none" className="stroke-[var(--acento)]" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-
-                {/* Data points */}
-                {points.map((p, i) => {
-                    const isHovered = hoveredIndex === i;
-                    const isSelected = selectedIndex === i;
-                    const isRecent = i >= points.length - 3;
-
-                    return (
-                        <g key={i}>
-                            {/* Hover area */}
-                            <rect
-                                x={p.x - (innerWidth / data.length) / 2} y={padding.top} width={innerWidth / data.length} height={innerHeight} fill="transparent"
-                                style={{ cursor: "pointer" }}
-                                onMouseEnter={() => setHoveredIndex(i)}
-                                onClick={(e) => { e.stopPropagation(); onPointClick(i, { hour: p.hour, count: p.count }); }}
-                            />
-
-                            {/* Vertical line on hover/select */}
-                            {(isHovered || isSelected) && (
-                                <line x1={p.x} y1={padding.top} x2={p.x} y2={padding.top + innerHeight} className="stroke-[var(--acento)]" strokeOpacity={isSelected ? 0.7 : 0.35} strokeDasharray={isSelected ? "0" : "3,3"} strokeWidth={isSelected ? 2 : 1} vectorEffect="non-scaling-stroke" />
-                            )}
-
-                            {/* Point */}
-                            <circle
-                                cx={p.x} cy={p.y}
-                                r={isSelected ? 12 : isHovered ? 10 : isRecent ? 6 : 4}
-                                className={`pointer-events-none transition-[r] duration-150 motion-reduce:transition-none ${isSelected ? "fill-[var(--acento)] stroke-[var(--sup)]" : isHovered ? "fill-[var(--sup)] stroke-[var(--acento)]" : isRecent ? "fill-[var(--acento)]" : "fill-[var(--mut)] opacity-50"}`}
-                                strokeWidth={isSelected ? 3 : isHovered ? 2 : 0}
-                            />
-                        </g>
-                    );
-                })}
-
-                {/* X-axis labels */}
-                {data.filter((_, i) => i % xLabelStep === 0 || i === data.length - 1).map((d, idx) => {
-                    const i = idx === Math.ceil(data.length / xLabelStep) ? data.length - 1 : idx * xLabelStep;
-                    if (i >= points.length) return null;
-                    const p = points[i];
-                    return (
-                        <text key={idx} x={p.x} y={chartHeight - 10} textAnchor="middle" fontSize="13" className="fill-[var(--mut)]">
-                            {formatTrendLabel(d.hour, range)}
-                        </text>
-                    );
-                })}
-            </svg>
-
-            {/* Globo del punto bajo el cursor */}
-            {hoveredIndex !== null && points[hoveredIndex] && (
-                <div
-                    aria-hidden="true"
-                    className="absolute pointer-events-none z-20 px-3 py-2 rounded-lg bg-[var(--sup)] border border-[var(--linea-2)] shadow-lg text-center"
-                    style={{
-                        left: `${(points[hoveredIndex].x / chartWidth) * 100}%`,
-                        top: "24px",
-                        transform: "translateX(-50%)"
-                    }}
-                >
-                    <p className="text-xs text-[var(--mut)]">{formatTrendLabel(points[hoveredIndex].hour, range)}</p>
-                    <p className="text-lg font-bold tabular-nums text-[var(--txt)]">{points[hoveredIndex].count}</p>
-                    <p className="text-[11px] text-[var(--mut)]">Haz clic para ver la cifra</p>
-                </div>
-            )}
+        <div className="border-t border-[var(--linea)]">
+            <Curva nombre={`Incidentes en el tiempo: ${total} en total, ${max} en el momento con más.`} unidad={["incidente", "incidentes"]} elegido={elegido} onElegir={onElegir}
+                puntos={data.map((d) => ({ clave: d.hour, valor: d.count, corta: rotuloCorto(d.hour, range), larga: rotuloLargo(d.hour, range) }))} />
         </div>
     );
 }
@@ -525,7 +355,7 @@ export default function SecurityDashboardClient() {
     const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
     // Con la carga caída se dice: un cero aquí se leería como «no pasó nada».
     const [vuelta, setVuelta] = useState(0), [falloCifras, setFalloCifras] = useState(""), [falloHistorial, setFalloHistorial] = useState("");
-    const [chartRange, setChartRange] = useState("24h");
+    const [chartRange, setChartRange] = useState<RangoTendencia>("24h");
     const [isRefreshing, setIsRefreshing] = useState(false);
 
     const [incidents, setIncidents] = useState<SecurityIncident[]>([]);
@@ -544,8 +374,8 @@ export default function SecurityDashboardClient() {
     const [resolvingIncident, setResolvingIncident] = useState<SecurityIncident | null>(null);
 
     // Chart-to-panel sync state
-    const [selectedPointIndex, setSelectedPointIndex] = useState<number | null>(null);
-    const [selectedPointData, setSelectedPointData] = useState<{ hour: string; count: number } | null>(null);
+    const [elegido, setElegido] = useState<number | null>(null);
+    const punto = elegido === null ? undefined : stats?.hourlyTrend[elegido];
 
     const pageSize = 15;
 
@@ -652,7 +482,7 @@ export default function SecurityDashboardClient() {
             {/* Encabezado */}
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--txt)]">Seguridad</h1>
+                    <h1 className="ad-titulo">Seguridad</h1>
                     <p className="mt-1 text-[15px] text-[var(--mut)]">Incidentes, bloqueos y defensa automática del sitio</p>
                 </div>
                 <div className="flex items-center gap-2">
@@ -706,7 +536,7 @@ export default function SecurityDashboardClient() {
                                     key={r.value}
                                     type="button"
                                     aria-pressed={chartRange === r.value}
-                                    onClick={() => { setChartRange(r.value); setSelectedPointIndex(null); setSelectedPointData(null); }}
+                                    onClick={() => { setChartRange(r.value); setElegido(null); }}
                                     className={`min-h-9 max-sm:min-h-11 px-3 rounded-md text-xs transition-colors motion-reduce:transition-none ${FOCO} ${chartRange === r.value ? "bg-[color-mix(in_srgb,var(--acento)_15%,transparent)] text-[var(--txt)] font-semibold" : "text-[var(--mut)] font-medium hover:text-[var(--txt)]"}`}
                                 >
                                     {r.label}
@@ -714,29 +544,16 @@ export default function SecurityDashboardClient() {
                             ))}
                         </div>
                     </div>
-                    <TrendChart
-                        data={stats?.hourlyTrend || []}
-                        range={chartRange}
-                        selectedIndex={selectedPointIndex}
-                        onPointClick={(idx, data) => { setSelectedPointIndex(idx); setSelectedPointData(data); }}
-                        onBackgroundClick={() => { setSelectedPointIndex(null); setSelectedPointData(null); }}
-                    />
+                    <Tendencia data={stats?.hourlyTrend ?? []} range={chartRange} elegido={elegido} onElegir={setElegido} />
                 </section>
                 <section aria-labelledby="tipos-t" className="min-w-0">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                        <h2 id="tipos-t" className={H2}>Tipos de amenaza</h2>
-                        {selectedPointData && (
-                            <span className={`${INSIGNIA} bg-[color-mix(in_srgb,var(--acento)_14%,transparent)] text-[var(--txt)]`}>
-                                {formatTrendLabel(selectedPointData.hour, chartRange)}
-                            </span>
-                        )}
-                    </div>
+                    <h2 id="tipos-t" className={`${H2} mb-2`}>{punto ? rotuloLargo(punto.hour, chartRange) : "Tipos de amenaza"}</h2>
                     <div aria-live="polite">
-                        {selectedPointData ? (
+                        {punto ? (
                             <div className="border-y border-[var(--linea)] py-5">
-                                <p className="text-[28px] leading-none font-bold tracking-tight tabular-nums text-[var(--txt)]">{selectedPointData.count}</p>
-                                <p className="mt-2 text-sm text-[var(--mut)]">incidentes en este período</p>
-                                <p className="mt-3 text-xs text-[var(--mut)]">Haz clic fuera del punto para ver el total.</p>
+                                <p className="text-[28px] leading-none font-bold tracking-tight tabular-nums text-[var(--txt)]">{punto.count}</p>
+                                <p className="mt-2 text-sm text-[var(--mut)]">{punto.count === 1 ? "incidente" : "incidentes"}</p>
+                                <button type="button" onClick={() => setElegido(null)} className={`mt-2 min-h-11 rounded text-sm font-semibold text-[var(--txt)] underline underline-offset-4 ${FOCO}`}>Volver a los tipos de amenaza</button>
                             </div>
                         ) : (
                             <ThreatDistribution data={stats?.byType || []} />

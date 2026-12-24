@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useRef } from "react";
+import { Curva } from "@/modules/admin/components/Curva";
 import { ReferrerIcon, getReferrerDisplayName } from "@/components/admin/ReferrerIcons";
 import type { DatosVisitas } from "./datos";
 
@@ -42,6 +43,7 @@ function getPathDisplayName(path: string): string {
 
 // El mismo formato que «Hoy»: así la cifra de 30 días se lee igual en las dos pantallas.
 const numero = new Intl.NumberFormat("es-CL");
+const diaLargo = new Intl.DateTimeFormat("es-CL", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 const H2 = "text-[15px] font-semibold text-[var(--mut)]";
 const FOCO = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--acento)]";
@@ -55,7 +57,7 @@ function Cargando() {
     );
 }
 
-/** Globo con la cifra de un día (se ve al pasar el puntero o al tocar un punto o una barra). */
+/** Globo con la cifra de un día (se ve al pasar el puntero o al tocar una barra). */
 function Globo({ valor, etiqueta }: { valor: number; etiqueta: string }) {
     return (
         <div className="rounded-lg border border-[var(--linea-2)] bg-[var(--sup)] px-3 py-1.5 text-center shadow-lg">
@@ -72,11 +74,6 @@ export default function AnalyticsPageClient({ inicial }: { inicial: DatosVisitas
     const [selectedDays, setSelectedDays] = useState(inicial.days);
     const [chartType, setChartType] = useState<"area" | "bar">("area");
 
-    const areaChartRef = useRef<HTMLDivElement>(null);
-
-    // Chart hover/click states (for tooltips - works on mobile with click)
-    const [hoveredPoint, setHoveredPoint] = useState<{ index: number; views: number; label: string } | null>(null);
-    const [pointPositions, setPointPositions] = useState<{ x: number; y: number }[]>([]);
     const [selectedBarIndex, setSelectedBarIndex] = useState<number | null>(null);
 
     // Si se cambia de rango varias veces seguidas, solo vale la última respuesta.
@@ -163,7 +160,7 @@ export default function AnalyticsPageClient({ inicial }: { inicial: DatosVisitas
         <div className="max-w-[1180px] space-y-10">
             <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--txt)]">Visitas</h1>
+                    <h1 className="ad-titulo">Visitas</h1>
                     <p className="mt-1 max-w-[60ch] text-[15px] text-[var(--mut)]">
                         Sitio público, {rangoTexto} (días en hora de Chile). No cuenta el panel, el portal ni el acceso.
                     </p>
@@ -333,132 +330,11 @@ export default function AnalyticsPageClient({ inicial }: { inicial: DatosVisitas
                             )}
                         </div>
                     ) : (
-                        /* Área */
-                        <div className="relative border-t border-[var(--linea)] pt-4" onClick={() => setHoveredPoint(null)}>
-                            <div className="relative h-40 sm:h-48" ref={areaChartRef}>
-                                {(() => {
-                                    const chartData = data?.pageViewsByDay || [];
-                                    if (chartData.length === 0) return <p className="text-sm text-[var(--mut)]">Sin datos</p>;
-
-                                    const width = 400;
-                                    const height = 150;
-                                    const padding = { top: 20, right: 15, bottom: 5, left: 15 };
-                                    const chartWidth = width - padding.left - padding.right;
-                                    const chartHeight = height - padding.top - padding.bottom;
-
-                                    const max = maxViews || 1;
-                                    const points = chartData.map((d, i) => ({
-                                        x: padding.left + (i / Math.max(chartData.length - 1, 1)) * chartWidth,
-                                        y: padding.top + chartHeight - (d.views / max) * chartHeight,
-                                        views: d.views,
-                                        label: d.label,
-                                    }));
-
-                                    const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ");
-                                    const areaPath = `${linePath} L ${points[points.length - 1].x} ${padding.top + chartHeight} L ${points[0].x} ${padding.top + chartHeight} Z`;
-
-                                    const handlePointInteraction = (i: number, p: typeof points[0], e: React.MouseEvent<SVGCircleElement>) => {
-                                        e.stopPropagation();
-                                        if (hoveredPoint?.index === i) {
-                                            setHoveredPoint(null);
-                                            return;
-                                        }
-
-                                        // Posición real del punto dentro del contenedor, para poner el globo encima.
-                                        const circle = e.currentTarget;
-                                        const container = areaChartRef.current;
-                                        if (container) {
-                                            const containerRect = container.getBoundingClientRect();
-                                            const circleRect = circle.getBoundingClientRect();
-                                            const relativeX = circleRect.left - containerRect.left + circleRect.width / 2;
-                                            const relativeY = circleRect.top - containerRect.top;
-                                            // El globo no se sale de la caja en los extremos (en celular ensancharía la página).
-                                            const x = Math.min(Math.max(relativeX, 48), Math.max(containerRect.width - 48, 48));
-                                            setPointPositions([{ x, y: relativeY }]);
-                                        }
-
-                                        setHoveredPoint({ index: i, views: p.views, label: p.label });
-                                    };
-
-                                    return (
-                                        <>
-                                            <svg viewBox={`0 0 ${width} ${height}`} className="h-full w-full" preserveAspectRatio="xMidYMid meet" role="img" aria-label={resumenGrafico}>
-                                                {/* Líneas guía */}
-                                                {[0, 25, 50, 75, 100].map(pct => (
-                                                    <line
-                                                        key={pct}
-                                                        x1={padding.left}
-                                                        y1={padding.top + chartHeight * (1 - pct / 100)}
-                                                        x2={width - padding.right}
-                                                        y2={padding.top + chartHeight * (1 - pct / 100)}
-                                                        style={{ stroke: "var(--linea)" }}
-                                                        strokeWidth="1"
-                                                        strokeDasharray="4,4"
-                                                    />
-                                                ))}
-
-                                                {/* Relleno */}
-                                                <path d={areaPath} style={{ fill: "var(--acento)" }} fillOpacity="0.12" />
-
-                                                {/* Línea */}
-                                                <path
-                                                    d={linePath}
-                                                    fill="none"
-                                                    style={{ stroke: "var(--acento)" }}
-                                                    strokeWidth="2.5"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                />
-
-                                                {/* Puntos (se tocan o se señalan para ver la cifra) */}
-                                                {points.map((p, i) => (
-                                                    <circle
-                                                        key={i}
-                                                        cx={p.x}
-                                                        cy={p.y}
-                                                        r={hoveredPoint?.index === i ? "7" : "5"}
-                                                        style={{ fill: hoveredPoint?.index === i ? "var(--acento)" : "var(--sup)", stroke: "var(--acento)" }}
-                                                        strokeWidth="2"
-                                                        className="cursor-pointer"
-                                                        onMouseEnter={(e) => handlePointInteraction(i, p, e)}
-                                                        onMouseLeave={() => setHoveredPoint(null)}
-                                                        onClick={(e) => handlePointInteraction(i, p, e)}
-                                                    />
-                                                ))}
-                                            </svg>
-
-                                            {hoveredPoint !== null && pointPositions.length > 0 && (
-                                                <div
-                                                    className="pointer-events-none absolute"
-                                                    style={{
-                                                        left: `${pointPositions[0].x}px`,
-                                                        top: `${pointPositions[0].y}px`,
-                                                        transform: "translate(-50%, calc(-100% - 10px))",
-                                                        zIndex: 50,
-                                                    }}
-                                                >
-                                                    <Globo valor={hoveredPoint.views} etiqueta={hoveredPoint.label} />
-                                                </div>
-                                            )}
-                                        </>
-                                    );
-                                })()}
-                            </div>
-
-                            {/* Etiquetas del eje X */}
-                            <div aria-hidden="true" className="mt-1 flex justify-between px-2">
-                                {(() => {
-                                    const chartData = data?.pageViewsByDay || [];
-                                    const step = Math.max(1, Math.ceil(chartData.length / 7));
-                                    return chartData
-                                        .filter((_, i) => i % step === 0 || i === chartData.length - 1)
-                                        .map((day, i) => (
-                                            <span key={i} className="font-mono text-[11px] sm:text-xs text-[var(--mut)]">
-                                                {data.days > 14 ? day.date.slice(8) : day.label}
-                                            </span>
-                                        ));
-                                })()}
-                            </div>
+                        <div className="border-t border-[var(--linea)]">
+                            <Curva nombre={`Visitas por día. ${resumenGrafico}`} unidad={["visita", "visitas"]} puntos={data.pageViewsByDay.map((d) => ({
+                                clave: d.date, valor: d.views, larga: diaLargo.format(new Date(`${d.date}T12:00:00Z`)).replace(",", ""),
+                                corta: data.days > 7 ? `${Number(d.date.slice(8))}/${Number(d.date.slice(5, 7))}` : d.label,
+                            }))} />
                         </div>
                     )}
                 </section>
