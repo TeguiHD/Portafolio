@@ -107,7 +107,7 @@ export function GoalList({ goals, onDelete, onContribute }: GoalListProps) {
             <div className={VACIO}>
                 <p className="font-medium text-[var(--txt)]">Sin metas de ahorro</p>
                 <p className="mt-1 text-sm">Crea tu primera meta para empezar a ahorrar</p>
-                <Link href="/admin/finance/goals/new" className={`mt-3 inline-block text-sm ${ENLACE}`}>
+                <Link href="/admin/finance/goals/new" className={`mt-1 inline-flex min-h-11 items-center text-sm ${ENLACE}`}>
                     Crear meta
                 </Link>
             </div>

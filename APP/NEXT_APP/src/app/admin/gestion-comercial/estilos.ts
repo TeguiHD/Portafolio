@@ -7,7 +7,7 @@ const foco = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visib
 const suave = "hover:bg-[color-mix(in_srgb,var(--txt)_4%,transparent)]";
 const boton = `inline-flex min-h-11 sm:min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60 ${foco}`;
 
-export const titulo = "text-[clamp(28px,3.2vw,40px)] font-extrabold leading-none tracking-[-0.04em] text-[var(--txt)]";
+export const titulo = "ad-titulo";
 export const bajada = "mt-2 max-w-[62ch] text-[15px] text-[var(--mut)]";
 /** Título de sección, pequeño y apagado (como `.hoy h2`). */
 export const subtitulo = "mb-2 flex items-baseline gap-2 text-[15px] font-semibold text-[var(--mut)]";

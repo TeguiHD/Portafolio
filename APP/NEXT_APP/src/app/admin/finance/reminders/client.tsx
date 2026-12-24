@@ -253,7 +253,7 @@ export default function RemindersPageClient() {
                 <section aria-labelledby="rec-pagos">
                     <div className="mb-2 flex items-baseline justify-between gap-4">
                         <h2 id="rec-pagos" className={SECCION}>Pagos vencidos y próximos (7 días)</h2>
-                        <Link href="/admin/finance/recurring" className={`shrink-0 text-sm ${ENLACE}`}>
+                        <Link href="/admin/finance/recurring" className={`-my-3 inline-flex min-h-11 shrink-0 items-center text-sm ${ENLACE}`}>
                             Ver pagos recurrentes
                         </Link>
                     </div>
@@ -291,7 +291,7 @@ export default function RemindersPageClient() {
                     ) : (
                         <div className={VACIO}>
                             <p>No hay pagos vencidos ni próximos en los siguientes 7 días</p>
-                            <Link href="/admin/finance/recurring" className={`mt-2 inline-block text-sm ${ENLACE}`}>
+                            <Link href="/admin/finance/recurring" className={`mt-1 inline-flex min-h-11 items-center text-sm ${ENLACE}`}>
                                 Configurar pagos recurrentes
                             </Link>
                         </div>

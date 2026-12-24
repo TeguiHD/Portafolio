@@ -24,7 +24,7 @@ export default async function ConnectionsPage() {
     return (
         <div className="space-y-6">
             <header>
-                <h1 className="flex items-center gap-2.5 text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--txt)]">
+                <h1 className="flex items-center gap-2.5 ad-titulo">
                     <Users size={22} aria-hidden="true" className="text-[var(--mut)]" />
                     Conexiones
                 </h1>

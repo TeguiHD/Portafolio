@@ -150,7 +150,7 @@ export default function ToolsPageClient() {
     if (error) {
         return (
             <div className="max-w-[1180px]">
-                <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--txt)]">Herramientas</h1>
+                <h1 className="ad-titulo">Herramientas</h1>
                 <div role="alert" className="mt-8 flex flex-col items-center gap-3 border-y border-[var(--linea)] px-4 py-12 text-center">
                     <XCircle aria-hidden="true" size={28} className="text-red-400" />
                     <p className="max-w-sm text-sm text-[var(--txt)]">{error}</p>
@@ -177,7 +177,7 @@ export default function ToolsPageClient() {
             {/* Encabezado */}
             <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--txt)]">Herramientas</h1>
+                    <h1 className="ad-titulo">Herramientas</h1>
                     <p className="mt-1 text-[15px] text-[var(--mut)]">
                         Gestiona las herramientas de tu portafolio
                     </p>

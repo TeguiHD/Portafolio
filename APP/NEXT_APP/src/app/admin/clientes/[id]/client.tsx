@@ -385,7 +385,7 @@ function Vacio({ texto, href, enlace }: { texto: string; href?: string; enlace?:
     return (
         <div className="border-y border-[var(--linea)] py-10 text-center">
             <p className="text-[var(--mut)]">{texto}</p>
-            {href && enlace && <Link href={href} className={`${ENLACE} mt-2 inline-block text-sm`}>{enlace}</Link>}
+            {href && enlace && <Link href={href} className={`${ENLACE} mt-1 inline-flex min-h-11 items-center text-sm`}>{enlace}</Link>}
         </div>
     );
 }

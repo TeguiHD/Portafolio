@@ -188,7 +188,7 @@ export default function ToolAnalyticsPage() {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-3">
-                            <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--txt)]">{tool.name}</h1>
+                            <h1 className="ad-titulo">{tool.name}</h1>
                             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${estado.insignia}`}>
                                 {estado.texto}
                             </span>

@@ -236,7 +236,7 @@ export default function AuditPageClient() {
             {/* Encabezado */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--txt)]">
+                    <h1 className="ad-titulo">
                         Registro de auditoría
                     </h1>
                     <p className="mt-1 text-[15px] text-[var(--mut)]">
@@ -244,7 +244,7 @@ export default function AuditPageClient() {
                     </p>
                 </div>
                 <div className="flex items-center gap-2">
-                    <span className="font-mono text-sm tabular-nums text-[var(--mut)]">{total} registros</span>
+                    <span className="font-mono text-sm tabular-nums text-[var(--mut)]">{total} {total === 1 ? "registro" : "registros"}</span>
                     <button
                         type="button"
                         aria-label="Actualizar"
@@ -402,14 +402,15 @@ export default function AuditPageClient() {
 
             {/* Registros */}
             <div tabIndex={0} role="region" aria-label="Registros de auditoría" className={`overflow-x-auto border-t border-[var(--linea)] ${FOCO} focus-visible:outline-offset-0`}>
-                <table className="w-full min-w-[720px] text-sm">
+                {/* En el teléfono quedan la acción y su categoría; la fecha, la persona y el detalle van bajo la acción. */}
+                <table className="w-full text-sm sm:min-w-[720px]">
                     <thead>
                         <tr className="border-b border-[var(--linea)]">
-                            <th scope="col" className="px-3 py-2 text-left text-sm font-medium text-[var(--mut)]">Fecha</th>
-                            <th scope="col" className="px-3 py-2 text-left text-sm font-medium text-[var(--mut)]">Acción</th>
+                            <th scope="col" className="max-sm:hidden px-3 py-2 text-left text-sm font-medium text-[var(--mut)]">Fecha</th>
+                            <th scope="col" className="px-3 py-2 text-left text-sm font-medium text-[var(--mut)] max-sm:pl-1">Acción</th>
                             <th scope="col" className="px-3 py-2 text-left text-sm font-medium text-[var(--mut)]">Categoría</th>
-                            <th scope="col" className="px-3 py-2 text-left text-sm font-medium text-[var(--mut)]">Usuario</th>
-                            <th scope="col" className="px-3 py-2 text-left text-sm font-medium text-[var(--mut)]">Detalles</th>
+                            <th scope="col" className="max-sm:hidden px-3 py-2 text-left text-sm font-medium text-[var(--mut)]">Usuario</th>
+                            <th scope="col" className="max-sm:hidden px-3 py-2 text-left text-sm font-medium text-[var(--mut)]">Detalles</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -426,10 +427,10 @@ export default function AuditPageClient() {
                                     key={log.id}
                                     className={`border-b border-[var(--linea)] transition-colors motion-reduce:transition-none ${HOVER}`}
                                 >
-                                    <td className="px-3 py-3 text-[var(--mut)] whitespace-nowrap tabular-nums">
+                                    <td className="max-sm:hidden px-3 py-3 text-[var(--mut)] whitespace-nowrap tabular-nums">
                                         {formatDate(log.createdAt)}
                                     </td>
-                                    <td className="px-3 py-3">
+                                    <td className="px-3 py-3 max-sm:pl-1">
                                         <div className="flex items-center gap-2">
                                             <span aria-hidden="true" className="shrink-0">
                                                 {actionIcons[log.action] || <Settings size={16} className="text-[var(--mut)]" />}
@@ -438,13 +439,18 @@ export default function AuditPageClient() {
                                                 {formatAction(log.action)}
                                             </span>
                                         </div>
+                                        <p className="mt-1 text-[13px] text-[var(--mut)] sm:hidden">
+                                            {formatDate(log.createdAt)}, {log.user ? log.user.name || "sin nombre" : "sistema"}
+                                            {log.targetType && <>, {log.targetType}</>}
+                                            {log.ipAddress && <>, IP <span className="font-mono text-xs break-all">{log.ipAddress}</span></>}
+                                        </p>
                                     </td>
-                                    <td className="px-3 py-3">
+                                    <td className="px-3 py-3 max-sm:pr-1 max-sm:text-right max-sm:align-top">
                                         <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${categoryColors[log.category] || categoryColors.system}`}>
                                             {categoryLabels[log.category] || log.category}
                                         </span>
                                     </td>
-                                    <td className="px-3 py-3">
+                                    <td className="max-sm:hidden px-3 py-3">
                                         {log.user ? (
                                             <div className="flex items-center gap-2">
                                                 <span aria-hidden="true" className="grid place-items-center size-6 shrink-0 rounded-full bg-[color-mix(in_srgb,var(--acento)_15%,transparent)]">
@@ -458,7 +464,7 @@ export default function AuditPageClient() {
                                             <span className="text-[var(--mut)]">Sistema</span>
                                         )}
                                     </td>
-                                    <td className="px-3 py-3 text-[var(--mut)]">
+                                    <td className="max-sm:hidden px-3 py-3 text-[var(--mut)]">
                                         {log.targetType && (
                                             <span>
                                                 {log.targetType}: <span className="font-mono text-xs">{log.targetId?.slice(0, 8)}…</span>

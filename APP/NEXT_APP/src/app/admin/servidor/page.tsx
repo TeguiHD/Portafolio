@@ -32,7 +32,7 @@ export default async function Servidor() {
         <div className="space-y-10">
             <header className="flex flex-wrap items-end justify-between gap-4">
                 <div>
-                    <h1 className="text-[clamp(28px,4vw,44px)] font-extrabold leading-tight tracking-[-0.03em] text-[var(--txt)]">Servidor</h1>
+                    <h1 className="ad-titulo">Servidor</h1>
                     <p className="mt-1 max-w-[60ch] text-[var(--mut)]">La máquina donde corre el sitio, leída desde adentro. El panel no guarda llaves de la máquina ni puede ejecutar comandos en ella.</p>
                 </div>
                 <a href="/admin/servidor" className={BOTON_SEC}><RefreshCw className="size-4" aria-hidden="true" />Medir de nuevo</a>

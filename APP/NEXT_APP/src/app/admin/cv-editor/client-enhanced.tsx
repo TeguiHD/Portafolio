@@ -329,7 +329,7 @@ export default function CvEditorPageClientEnhanced() {
         <div className="max-w-[1440px] space-y-8">
             <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                 <div className="min-w-0">
-                    <h1 className="text-[clamp(30px,3.6vw,44px)] font-extrabold leading-none tracking-[-0.04em] text-[var(--txt)]">
+                    <h1 className="ad-titulo">
                         Currículum
                     </h1>
                     <p className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-[var(--mut)]">
