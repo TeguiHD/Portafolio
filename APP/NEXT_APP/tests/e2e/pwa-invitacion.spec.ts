@@ -25,7 +25,12 @@ async function entrar(page: Page, { conEvento = true } = {}) {
     });
 }
 
-const bajar = (page: Page) => page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, innerHeight * 1.5); });
+/** Baja más allá de la historia de la portada: mientras se está en ella, la invitación espera. */
+const bajar = (page: Page) => page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    const historia = document.getElementById("historia")?.getBoundingClientRect().bottom ?? 0;
+    scrollTo(0, Math.max(innerHeight * 1.5, scrollY + historia));
+});
 const invitacion = (page: Page) => page.getByRole("region", { name: /^(Instala|Agrega) devnico\.cl/ });
 
 test("no aparece al cargar: recién cuando el visitante baja por la página", async ({ browser }) => {
@@ -38,6 +43,16 @@ test("no aparece al cargar: recién cuando el visitante baja por la página", as
     await expect(invitacion(page)).toContainText("Instala devnico.cl");
     // Aparece mientras la persona lee: no le quita el foco (un <dialog> lo movería a su primer botón).
     expect(await page.evaluate(() => document.activeElement?.closest(".invitar") ?? null)).toBeNull();
+});
+
+test("en la portada espera a que termine la historia: no tapa lo que se toca en ella", async ({ browser }) => {
+    const page = await celular(browser);
+    await entrar(page);
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; scrollTo(0, innerHeight * 1.5); });
+    await page.waitForTimeout(800);
+    await expect(invitacion(page)).toHaveCount(0);
+    await bajar(page);
+    await expect(invitacion(page)).toBeVisible();
 });
 
 test("«Instalar» abre el diálogo del navegador y la invitación se va; el aviso propio de Chrome no se duplica", async ({ browser }) => {
