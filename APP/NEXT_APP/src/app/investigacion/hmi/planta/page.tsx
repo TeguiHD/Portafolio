@@ -7,7 +7,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { LINEAS } from "@/lib/investigacion";
+import { lineaDe } from "@/lib/investigacion";
 import { PlantaViva } from "@/modules/investigacion/hmi/PlantaViva";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
@@ -15,7 +15,7 @@ import "@/modules/investigacion/investigacion.css";
 import { compartir } from "@/lib/seo/compartir";
 
 /** /investigacion/hmi/planta: la planta andando y el programa del PLC, que se puede cambiar. */
-const linea = LINEAS[1];
+const linea = lineaDe("/investigacion/hmi/planta"), madre = lineaDe("/investigacion/hmi");
 const TITULO = "Simulador de PLC y HMI: una planta de agua en el navegador";
 const DESCRIPCION = "Provoca fallas, reconoce alarmas y cambia el diagrama de contactos del PLC mientras la planta sigue andando. Gratis, sin cuenta y sin instalar nada.";
 export const metadata: Metadata = {
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     alternates: { canonical: linea.ruta },
     ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: linea.ruta, tarjeta: "investigacion-planta" }),
 };
-const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Investigación", path: "/investigacion" }, { name: LINEAS[0].nombre, path: LINEAS[0].ruta }, { name: linea.nombre, path: linea.ruta }];
+const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Investigación", path: "/investigacion" }, { name: madre.nombre, path: madre.ruta }, { name: linea.nombre, path: linea.ruta }];
 const aplicacion = {
     "@context": "https://schema.org", "@type": "WebApplication", "@id": `${SITE_URL}${linea.ruta}#app`, url: `${SITE_URL}${linea.ruta}`, name: TITULO, description: DESCRIPCION, inLanguage: "es",
     applicationCategory: "EducationalApplication", operatingSystem: "Cualquiera con un navegador", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "CLP" }, author: { "@id": `${SITE_URL}/#person` },

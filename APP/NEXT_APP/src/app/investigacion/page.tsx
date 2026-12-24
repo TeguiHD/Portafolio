@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import { Vista } from "@/modules/landing/viva/Vista";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
@@ -8,6 +8,9 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { LINEAS } from "@/lib/investigacion";
+import { Grafico } from "@/modules/investigacion/calibracion/Calibracion";
+import { Yema } from "@/modules/investigacion/huella/Huella";
+import { SIMPLEQA } from "@/modules/investigacion/lecturas";
 import { estimulo } from "@/modules/investigacion/hmi/ensayo";
 import { PantallaHmi } from "@/modules/investigacion/hmi/PantallaHmi";
 import { correr, mundoNuevo } from "@/modules/investigacion/hmi/planta";
@@ -18,7 +21,7 @@ import { compartir } from "@/lib/seo/compartir";
 
 /** /investigacion: preguntas con una prueba que cualquiera puede hacer. */
 const TITULO = "Investigación: pruebas que puedes hacer tú";
-const DESCRIPCION = "Experimentos que corren en tu navegador: cuánto te demoras en ver una falla en una pantalla industrial y qué hace un PLC por dentro. Con su método y sus límites.";
+const DESCRIPCION = "Experimentos que corren en tu navegador: entrena un modelo de lenguaje, mira la huella que dejas, mide cuánto sabes y opera una planta. Con método y límites.";
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -56,6 +59,21 @@ function Huellas() {
     );
 }
 
+/** Lo que escribe el modelo de /aprende a medida que avanza: es una muestra real de un entrenamiento. */
+const Aprendiendo = () => <div className="inv-aprende" aria-hidden="true">{[["0", "htáptütnolzmoáavm"], ["30", "olo seraeen"], ["100", "paradara"], ["300", "san perno"], ["1.500", "padre aguire"]].map(([p, t]) => <p key={p}><span>{p}</span>{t}</p>)}</div>;
+/** Una curva de ejemplo: alguien a quien le sobra confianza. */
+const Confianza = () => <div aria-hidden="true"><Grafico cuenta={{ tramos: [[0.5, 6, 3], [0.6, 8, 5], [0.7, 14, 8], [0.8, 17, 11], [0.9, 21, 14], [1, 14, 11]].map(([seguro, n, bien]) => ({ seguro, n, bien })) }} /><p className="hm-nota">Un ejemplo de alguien a quien le sobra confianza.</p></div>;
+/** Acertar, callar o inventar, en dos modelos. */
+const Respuestas = () => <div className="le-barras" aria-hidden="true">{SIMPLEQA.map((m) => <div key={m.modelo}><div>{(["bien", "calla", "mal"] as const).map((k) => <span key={k} data-de={k} style={{ flexGrow: m[k] }} />)}</div></div>)}</div>;
+const FIGURAS: Record<string, ReactNode> = {
+    "/investigacion/aprende": <Aprendiendo />,
+    "/investigacion/huella": <Yema codigo="inicio" />,
+    "/investigacion/calibracion": <Confianza />,
+    "/investigacion/hmi": <PantallaHmi mundo={estimulo({ falla: "entrada", volumen: 520 })} pantalla="B" />,
+    "/investigacion/hmi/planta": <PantallaHmi mundo={correr(mundoNuevo(560), [], 4)} pantalla="A" />,
+    "/investigacion/lecturas": <Respuestas />,
+};
+
 export default function Investigacion() {
     return (
         <Esqueleto portada>
@@ -68,38 +86,32 @@ export default function Investigacion() {
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Preguntas que me hago mientras construyo sistemas, con una prueba que puedes hacer tú.</p>
                     </div>
                     <ol className="ancho inv-lineas">
-                        <li>
-                            <div>
-                                <h2>{LINEAS[0].pregunta}</h2>
-                                <p>{LINEAS[0].resumen}</p>
-                                <div className="inv-ir"><Link className="enlace-ir" href="/investigacion/hmi">Hacer la prueba</Link></div>
-                            </div>
-                            <div className="inv-figura"><PantallaHmi mundo={estimulo({ falla: "entrada", volumen: 520 })} pantalla="B" /></div>
-                        </li>
-                        <li>
-                            <div>
-                                <h2>{LINEAS[1].pregunta}</h2>
-                                <p>{LINEAS[1].resumen}</p>
-                                <div className="inv-ir"><Link className="enlace-ir" href="/investigacion/hmi/planta">Operar la planta</Link></div>
-                            </div>
-                            <div className="inv-figura"><PantallaHmi mundo={correr(mundoNuevo(560), [], 4)} pantalla="A" /></div>
-                        </li>
-                        <li>
-                            <div>
-                                <h2>¿Qué entregamos sin darnos cuenta?</h2>
-                                <p>Lo que cuentan la forma de escribir y las huellas que quedan en una pantalla, probado solo con material propio. Se entra con una clave.</p>
-                                {/* Sin precarga: es una página privada. */}
-                                <div className="inv-ir"><Link className="enlace-ir" href="/investigacion/senales" prefetch={false}>Entrar con la clave</Link></div>
-                            </div>
-                            <div className="inv-figura"><Huellas /></div>
-                        </li>
+                        {LINEAS.map((l) => (
+                            <li key={l.ruta}>
+                                <div>
+                                    <h2>{l.pregunta}</h2>
+                                    <p>{l.resumen}</p>
+                                    <div className="inv-ir"><Link className="enlace-ir" href={l.ruta}>{l.hacer}</Link><span className="inv-toma">{l.toma}</span></div>
+                                </div>
+                                <div className="inv-figura">{FIGURAS[l.ruta]}</div>
+                            </li>
+                        ))}
                         <li>
                             <div>
                                 <h2>¿Qué puede hacer un modelo sin salir de tu equipo?</h2>
-                                <p>Transcribir una voz, leer lo que escribes en el aire, sacar el relieve de una foto: cuatro casos de IA que corren en el navegador.</p>
+                                <p>Despegar un objeto de una foto, mover un personaje con tu cara, transcribir una voz: seis casos de IA que corren en el navegador.</p>
                                 <div className="inv-ir"><Link className="enlace-ir" href="/ia">Ver los casos de IA</Link></div>
                             </div>
-                            <div className="inv-figura"><img src="/ia/relieve-960.avif" srcSet="/ia/relieve-640.avif 640w, /ia/relieve-960.avif 960w" sizes="(min-width: 900px) 560px, 100vw" width={1280} height={720} alt="" loading="lazy" decoding="async" /></div>
+                            <div className="inv-figura"><img src="/ia/titere-960.avif" srcSet="/ia/titere-640.avif 640w, /ia/titere-960.avif 960w" sizes="(min-width: 900px) 560px, 100vw" width={1280} height={720} alt="" loading="lazy" decoding="async" /></div>
+                        </li>
+                        <li>
+                            <div>
+                                <h2>¿Qué dejan ver tus manos?</h2>
+                                <p>Cuánto se adivina de un PIN por las marcas en el vidrio, y qué tiene de propio el trazo de tu letra. Es de acceso reservado.</p>
+                                {/* Sin precarga: es una página privada. */}
+                                <div className="inv-ir"><Link className="enlace-ir" href="/investigacion/senales" prefetch={false}>Saber qué hay y cómo entrar</Link></div>
+                            </div>
+                            <div className="inv-figura"><Huellas /></div>
                         </li>
                     </ol>
                 </section>
