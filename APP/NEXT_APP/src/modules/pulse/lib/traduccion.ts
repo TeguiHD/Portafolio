@@ -17,7 +17,7 @@ const DIAS = 45, POR_TANDA = 6, TANDAS_MAX = 8;
 const clave = (n: PulseNewsItem) => `pulse:es:v3:${createHash("sha256").update(`${n.title}|${n.excerpt ?? ""}`).digest("hex").slice(0, 32)}`;
 
 /** Titulares que acusan a personas: un matiz mal traducido es una acusación falsa. Se quedan como los publicó el medio. */
-const DELICADO = /\b(?:accus|alleg|arrest|charged|convict|crimin|guilty|indict|jail|kill|lawsuit|murder|plead|prison|sentenced|sexual|sued|sues|suicid|suspect)/i;
+export const DELICADO = /\b(?:accus|alleg|arrest|charged|convict|crimin|guilty|indict|jail|kill|lawsuit|murder|plead|prison|sentenced|sexual|sued|sues|suicid|suspect)/i;
 export const sePuedeTraducir = (n: Pick<PulseNewsItem, "idioma" | "tituloEs" | "title">) => n.idioma === "en" && !n.tituloEs && !DELICADO.test(n.title);
 
 const SISTEMA = `Traduces titulares y resúmenes de tecnología del inglés al español de Chile para un blog. Reglas:

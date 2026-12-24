@@ -262,6 +262,7 @@ async function fetchFeedSource(fuente: Fuente) {
   const xml = await fetchText(fuente.canal);
   const feedItems = parseFeedItems(xml).filter((item) => item.title && item.url).map((item) => ({ ...item, title: limpiarTitular(item.title, fuente.nombre) }));
   const selected: PulseNewsItem[] = [];
+  anotarRecientes(fuente, feedItems);
   const limite = Date.now() - (fuente.tema === "chile" ? DIAS_VIGENTE_CHILE : DIAS_VIGENTE) * 86_400_000;
 
   for (const item of feedItems) {
@@ -305,6 +306,19 @@ export const saludFuentes = () => [...salud.values()];
 function anotar(nombre: string, error?: unknown) {
   const bien = error === undefined, antes = salud.get(nombre);
   salud.set(nombre, { nombre, bien, desde: antes?.bien === bien ? antes.desde : new Date(), ...(bien ? {} : { motivo: (error instanceof Error ? error.message : "no respondió").slice(0, 120) }) });
+}
+
+/** Lo último de cada fuente, más allá de lo que entra a la tanda: la ficha de una nota lo ofrece al final. */
+export interface Reciente { titulo: string; url: string; fecha?: string; idioma: "es" | "en" }
+const recientes = ((globalThis as { __recientesFuentes?: Map<string, Reciente[]> }).__recientesFuentes ??= new Map<string, Reciente[]>());
+export const recientesDe = (fuente: string): Reciente[] => recientes.get(fuente) ?? [];
+function anotarRecientes(fuente: Fuente, notas: { title: string; url: string; publishedAt?: string }[]) {
+  const lista = notas.filter((n) => /^https?:\/\//i.test(n.url) && (!fuente.solo || fuente.solo.test(n.title))).slice(0, 12).flatMap((n): Reciente[] => {
+    const p = resolvePublishedAt(n.publishedAt, n.url);
+    if (p.isReliable && Date.parse(p.publishedAt) > Date.now() + 3_600_000) return [];
+    return [{ titulo: n.title.slice(0, 220), url: n.url, idioma: fuente.idioma, ...(p.isReliable ? { fecha: p.publishedAt } : {}) }];
+  });
+  if (lista.length) recientes.set(fuente.nombre, lista.slice(0, 8));
 }
 
 /** Lo último que entregó cada fuente: si hoy falla o demora, se usa lo de antes (hasta un día) en vez de perderla. */

@@ -110,9 +110,7 @@ test("GitHub y Radar se dibujan sin errores aunque una fuente falle", async ({ p
   if (await page.getByRole("heading", { name: "En lo que trabajo" }).count()) {
     await expect(page.locator("#github .bp-repos a").first()).toHaveAttribute("href", /github\.com/);
   }
-  if (await page.getByRole("heading", { name: "Radar", exact: true }).count()) {
-    await expect(page.locator("#radar .bp-aviso")).toContainText("no una recomendación");
-  }
+  if (await page.locator("#radar").count()) await expect(page.locator("#radar .bp-aviso")).toContainText("CISA");
   // La página ya no es «solo oscuro»: sigue el tema elegido.
   await expect(page.locator(".viva.solo-oscuro")).toHaveCount(0);
   expect(errores).toEqual([]);
@@ -179,7 +177,7 @@ test.describe("en el celular", () => {
   });
 });
 
-test("en tema claro se leen el cielo de la cápsula, las posturas del radar y los avisos", async ({ page }) => {
+test("en tema claro se leen el cielo de la cápsula, el radar y los avisos", async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.setItem("tema", "claro"); } catch { /* sin almacenamiento */ } });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/blog");
@@ -206,15 +204,15 @@ test("en tema claro se leen el cielo de la cápsula, las posturas del radar y lo
     const piezas = [...document.querySelectorAll<SVGElement>(".cp-ahora .it *, .cp-astro")].map((e) => getComputedStyle(e))
       .flatMap((s) => [s.fill, s.stroke]).filter((v) => v && v !== "none" && !v.includes("url") && v !== "rgba(0, 0, 0, 0)");
     const dibujo = Math.min(...piezas.map((v) => razon(color(v), panel)));
-    // Texto (4,5:1): la postura del radar y los avisos, con su opacidad.
-    const texto = [...document.querySelectorAll<HTMLElement>(".bp-sujeto b, .bp-aviso, .cp-nota")].map((e) => {
+    // Texto (4,5:1): lo que dice el radar y los avisos, con su opacidad.
+    const texto = [...document.querySelectorAll<HTMLElement>(".ra-veredicto, .ra-lista summary span, .ra-lista summary b, .ra-versiones span, .bp-aviso, .cp-nota")].map((e) => {
       const s = getComputedStyle(e), sobre = e.closest(".cp-panel") ? panel : fondo;
       return razon(mezcla(color(s.color), sobre, Number(s.opacity)), sobre);
     });
     return { dibujo, texto: Math.min(...texto) };
   });
   expect(peores.dibujo, "contraste del cielo dibujado").toBeGreaterThanOrEqual(3);
-  expect(peores.texto, "contraste de posturas y avisos").toBeGreaterThanOrEqual(4.5);
+  expect(peores.texto, "contraste del radar y los avisos").toBeGreaterThanOrEqual(4.5);
 });
 
 test("en el computador, la foto del frente abre la misma nota que su titular y no mueve el tambor", async ({ page, context }) => {
@@ -256,3 +254,99 @@ test("si la foto de un titular no llega, el marco muestra el medio en vez de que
   // Las vecinas se piden de inmediato: al llegarles el turno ya están (o ya fallaron).
   for (const j of ["0", "1", "-1"]) await expect(page.locator(`.bg-foto[data-j="${j}"] img`)).toHaveAttribute("loading", "eager");
 });
+
+test("el radar responde por los programas que se marcan y los recuerda", async ({ page }) => {
+  await page.goto("/blog");
+  const radar = page.locator("#radar");
+  test.skip(!(await radar.count()), "el catálogo de CISA no respondió");
+  await radar.scrollIntoViewIfNeeded();
+  const marcados = radar.locator(".ra-elegir input:checked"), casilla = (n: string) => radar.getByRole("checkbox", { name: n, exact: true });
+  await expect(marcados).toHaveCount(4);
+  await expect(radar.locator(".ra-veredicto")).not.toBeEmpty();
+  await casilla("Moodle").check(); await casilla("PHP").check();
+  await expect(marcados).toHaveCount(6);
+  // Lo marcado aparece en la respuesta: con fallas, con una versión por vencer o entre los que están tranquilos.
+  for (const n of ["Moodle", "PHP"]) await expect(radar.locator(".ra-lista")).toContainText(n);
+  // Un programa con fallas dice qué hacer sin abrirlo, y al abrirlo están los códigos con su enlace.
+  const primero = radar.locator(".ra-lista details").first();
+  await expect(primero.locator("summary em")).toBeVisible();
+  await primero.locator("summary").click();
+  await expect(primero.locator('a[href^="https://nvd.nist.gov/vuln/detail/CVE-"]').first()).toBeVisible();
+  await page.reload();
+  await expect(marcados).toHaveCount(6);
+  await expect(casilla("Moodle")).toBeChecked();
+  while (await marcados.count()) await marcados.first().uncheck();
+  await expect(radar.locator(".ra-veredicto")).toContainText("Marca al menos un programa");
+});
+
+test("el radar dice qué es nuevo desde la última visita", async ({ page }) => {
+  await page.addInitScript(() => { try { if (!sessionStorage.getItem("ya")) { localStorage.setItem("radar-visita", JSON.stringify({ al: "2026-01-01", antes: null })); sessionStorage.setItem("ya", "1"); } } catch { /* sin almacenamiento */ } });
+  await page.goto("/blog");
+  test.skip(!(await page.locator("#radar .ra-lista details").count()), "sin fallas para los programas de entrada");
+  await expect(page.locator(".ra-veredicto")).toContainText("desde tu última visita");
+  // Recargar el mismo día no lo borra.
+  await page.reload();
+  await expect(page.locator(".ra-veredicto")).toContainText("desde tu última visita");
+});
+
+test.describe("la ficha y lo que agrega", () => {
+  test.use({ serviceWorkers: "block" }); // si no, la petición sale del service worker y no pasa por page.route
+  test("la ficha suma lo esencial, notas sobre lo mismo y lo último de la fuente", async ({ page }) => {
+    await page.route("**/api/pulse/nota?*", (r) => r.fulfill({ json: r.request().url().includes("leer=1")
+      ? { puntos: ["Primer punto de prueba con lo que pasó.", "Segundo punto de prueba con a quién afecta."] }
+      : { recientes: [{ titulo: "Otra nota del mismo medio", url: "https://example.com/otra", fecha: "2026-12-20T12:00:00.000Z", idioma: "es" }] } }));
+    await page.goto("/blog");
+    await page.locator(".bp-fila h3 button").first().click();
+    const ficha = page.locator("dialog.bp-ficha");
+    await expect(ficha.locator(".bp-esencial li")).toHaveCount(2);
+    await expect(ficha.locator(".bp-esencial-nota")).toContainText("IA");
+    const otra = ficha.getByRole("link", { name: "Otra nota del mismo medio" });
+    await expect(otra).toHaveAttribute("rel", /noopener/);
+    await expect(ficha.locator("time[datetime^='2026-12-20']")).toHaveText("20 dic");
+  });
+
+  test("si no se puede leer el artículo, la ficha queda completa sin ese bloque", async ({ page }) => {
+    await page.route("**/api/pulse/nota?*", (r) => r.fulfill({ status: 503, json: { error: "x" } }));
+    await page.goto("/blog");
+    await page.locator(".bp-fila h3 button").first().click();
+    const ficha = page.locator("dialog.bp-ficha");
+    await expect(ficha.locator(".bp-esencial")).toBeHidden();
+    await expect(ficha.getByRole("link", { name: /Leer en/ })).toBeVisible();
+  });
+
+  test("una nota sobre lo mismo se abre en la misma ficha, desde arriba", async ({ page }) => {
+    await page.route("**/api/pulse/nota?*", (r) => r.fulfill({ json: { recientes: [], puntos: [] } }));
+    await page.goto("/blog");
+    const ficha = page.locator("dialog.bp-ficha"), otras = ficha.locator(".bp-seguir button"), filas = page.locator(".bp-fila h3 button");
+    // No todas las notas tienen una pareja ese día: se busca entre las primeras.
+    let hay = false;
+    for (let i = 0; i < 12 && !hay; i++) { await filas.nth(i).click(); await expect(ficha).toHaveAttribute("open", ""); hay = (await otras.count()) > 0; if (!hay) { await page.keyboard.press("Escape"); await expect(ficha).not.toHaveAttribute("open", ""); } }
+    test.skip(!hay, "hoy ninguna de las primeras notas se cruza con otra");
+    const titulo = (await otras.first().textContent())!;
+    await otras.first().click();
+    await expect(ficha.locator("h2")).toHaveText(titulo);
+    await expect(ficha.locator("h2")).toBeFocused();
+    expect(await ficha.evaluate((d) => d.scrollTop)).toBe(0);
+  });
+});
+
+test("la nota se pide por su clave: una cualquiera no abre nada", async ({ request }) => {
+  for (const n of ["", "zzzz", "0000000000000000", "https://example.com"]) expect((await request.get(`/api/pulse/nota?n=${encodeURIComponent(n)}`)).status(), n).toBe(404);
+});
+
+for (const [ancho, alto] of [[1366, 768], [390, 844], [320, 640]] as const) {
+  test(`el panel del tiempo cabe entero en ${ancho} × ${alto}`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: alto });
+    await page.goto("/blog");
+    await page.locator(".cp-pildora").click();
+    const panel = page.locator(".cp-panel");
+    await expect(panel.locator(".cp-ahora .it")).toBeVisible({ timeout: 12_000 });
+    await panel.evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
+    const c = (await panel.boundingBox())!;
+    expect(c.width).toBeLessThanOrEqual(360);
+    expect(c.height).toBeLessThanOrEqual(410);
+    // Nada de la página queda por encima del panel.
+    expect(await panel.evaluate((e) => { const r = e.getBoundingClientRect(), y = Math.min(r.bottom, innerHeight) - 24; return [0.15, 0.5, 0.85].every((k) => e.contains(document.elementFromPoint(r.x + r.width * k, y))); })).toBe(true);
+    expect(c.x).toBeGreaterThanOrEqual(0); expect(c.x + c.width).toBeLessThanOrEqual(ancho);
+  });
+}
