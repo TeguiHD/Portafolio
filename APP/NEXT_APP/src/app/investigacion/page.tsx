@@ -7,6 +7,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
+import { CUANTOS_CASOS } from "@/lib/ia";
 import { LINEAS } from "@/lib/investigacion";
 import { Grafico } from "@/modules/investigacion/calibracion/Calibracion";
 import { Franja } from "@/modules/investigacion/hora/Franja";
@@ -112,7 +113,7 @@ export default function Investigacion() {
                         <li>
                             <div>
                                 <h2>¿Qué puede hacer un modelo sin salir de tu equipo?</h2>
-                                <p>Despegar un objeto de una foto, mover un personaje con tu cara, transcribir una voz: seis casos de IA que corren en el navegador.</p>
+                                <p>Despegar un objeto de una foto, mover un personaje con tu cara, transcribir una voz: {CUANTOS_CASOS} casos de IA que corren en el navegador.</p>
                                 <div className="inv-ir"><Link className="enlace-ir" href="/ia">Ver los casos de IA</Link></div>
                             </div>
                             <div className="inv-figura"><img src="/ia/titere-960.avif" srcSet="/ia/titere-640.avif 640w, /ia/titere-960.avif 960w" sizes="(min-width: 900px) 560px, 100vw" width={1280} height={720} alt="" loading="lazy" decoding="async" /></div>

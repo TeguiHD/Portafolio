@@ -1,5 +1,5 @@
 /* /investigacion/ruido (ru-). Los puntos se ven siempre claros sobre oscuro, como los recibe la red. */
-.ru, .ru-curvas { --visto: #0e8f7e; --nuevo: #c2570c; --gris: #64748b; } :root:not([data-tema="claro"]) :is(.ru, .ru-curvas) { --visto: #35c9b4; --nuevo: #f08c3e; --gris: #9aa7b8; }
+.ru, .ru-lienzo { --visto: #0e8f7e; --nuevo: #c2570c; --gris: #64748b; } :root:not([data-tema="claro"]) :is(.ru, .ru-lienzo) { --visto: #35c9b4; --nuevo: #f08c3e; --gris: #9aa7b8; }
 .ru { display: grid; gap: clamp(38px, calc(4.4vw / var(--z, 1)), 60px); } .ru-grupo { display: grid; gap: 22px; min-width: 0; margin: 0; } .ru-grupo + .ru-grupo { padding-top: clamp(30px, calc(3.6vw / var(--z, 1)), 46px); border-top: 1px solid var(--linea); } .ru-grupo > .boton { justify-self: start; }
 .ru h2 { margin: 0; font-size: clamp(22px, calc(2.4vw / var(--z, 1)), 32px); font-weight: 700; letter-spacing: -.022em; line-height: 1.12; text-wrap: balance; } .ru h2:focus { outline: none; }
 .ru fieldset { margin: 0; padding: 0; border: 0; min-width: 0; transition: opacity .2s; } .ru fieldset:disabled { opacity: .45; } .ru legend { margin-bottom: 7px; padding: 0; color: var(--mut); font-size: 15px; }
@@ -18,5 +18,11 @@
 .ru-figura figcaption { display: grid; } .ru-curvas { display: block; width: 100%; max-width: 900px; height: auto; } .ru-curvas text { fill: var(--mut); font-size: 14px; font-variant-numeric: tabular-nums; } .ru-curvas .ap-guia { stroke: var(--linea); }
 .ru-curvas path { fill: none; stroke-width: 2.5; stroke-linejoin: round; } .ru-curvas circle { stroke: var(--sup); stroke-width: 2; } .ru-curvas g[data-de] text { fill: var(--txt); font-weight: 600; }
 .ru-curvas [data-de="comun"] path { stroke: var(--nuevo); } .ru-curvas [data-de="comun"] circle { fill: var(--nuevo); } .ru-curvas [data-de="firme"] path { stroke: var(--visto); } .ru-curvas [data-de="firme"] circle { fill: var(--visto); } .ru-curvas [data-de="azar"] path { stroke: var(--gris); stroke-dasharray: 7 5; } .ru-curvas [data-de="azar"] circle { fill: var(--gris); }
-@media (max-width: 560px) { .ru-curvas text { font-size: 19px; } .ru-barras { gap: 3px; } .ru-tres figcaption { font-size: 15px; } .ru-tres figcaption span { font-size: 13.5px; } }
+.ru-leyenda { display: none; }
+@media (max-width: 560px) {
+  .ru-lienzo { overflow: clip; } .ru-curvas { width: 134%; max-width: none; } .ru-curvas text { font-size: 20px; } .ru-curvas g[data-de] text { display: none; }
+  .ru-leyenda { display: grid; gap: 4px; margin: 10px 0 0; padding: 0; list-style: none; color: var(--txt); font-size: 15px; } .ru-leyenda li { display: flex; align-items: center; gap: 10px; }
+  .ru-leyenda li::before { content: ""; width: 26px; border-top: 3px solid var(--gris); } .ru-leyenda [data-de="azar"]::before { border-top-style: dashed; } .ru-leyenda [data-de="firme"]::before { border-color: var(--visto); } .ru-leyenda [data-de="comun"]::before { border-color: var(--nuevo); }
+}
+@media (max-width: 560px) { .ru-barras { gap: 3px; } .ru-tres figcaption { font-size: 15px; } .ru-tres figcaption span { font-size: 13.5px; } }
 @media (prefers-reduced-motion: reduce) { .ru-barras i, .ru-marco, .ru fieldset { transition: none; } }

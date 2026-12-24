@@ -10,12 +10,12 @@ const guardar = (r: Respuesta[]) => { try { localStorage.setItem(GUARDA, JSON.st
 
 /** Lo que dijo frente a lo que acertó. Sobre la diagonal sabe más de lo que cree; bajo ella, le sobra confianza. */
 export function Grafico({ cuenta }: { cuenta: Pick<Cuenta, "tramos"> }) {
-    const X = (v: number) => 54 + (v - 0.5) * 2 * 420, Y = (v: number) => 250 - v * 230, con = cuenta.tramos.filter((t) => t.n);
+    const X = (v: number) => 74 + (v - 0.5) * 2 * 400, Y = (v: number) => 250 - v * 230, con = cuenta.tramos.filter((t) => t.n);
     return (
         <svg className="ca-grafico" viewBox="0 0 500 300" role="img" aria-label={con.map((t) => `Con ${porciento(t.seguro)} de seguridad acertó ${t.bien} de ${t.n}`).join(". ") || "Sin respuestas"}>
-            {[0, 0.5, 1].map((v) => <g key={v}><line x1="54" x2="474" y1={Y(v)} y2={Y(v)} className="ap-guia" /><text x="46" y={Y(v) + 5} textAnchor="end">{porciento(v)}</text></g>)}
+            {[0, 0.5, 1].map((v) => <g key={v}><line x1="74" x2="474" y1={Y(v)} y2={Y(v)} className="ap-guia" /><text x="58" y={Y(v) + 5} textAnchor="end">{porciento(v)}</text></g>)}
             {SEGURIDADES.map((v) => <text key={v} x={X(v)} y="273" textAnchor="middle">{Math.round(v * 100)}</text>)}
-            <text x="264" y="295" textAnchor="middle">Qué tan seguro dijiste estar (%)</text>
+            <text x="274" y="295" textAnchor="middle">Qué tan seguro dijiste estar (%)</text>
             <line x1={X(0.5)} y1={Y(0.5)} x2={X(1)} y2={Y(1)} className="ca-ideal" />
             <path d={con.map((t, i) => `${i ? "L" : "M"}${X(t.seguro)} ${Y(t.bien / t.n)}`).join("")} className="ca-linea" />
             {con.map((t) => <circle key={t.seguro} cx={X(t.seguro)} cy={Y(t.bien / t.n)} r={6 + Math.min(9, Math.sqrt(t.n) * 1.9)}><title>{`${porciento(t.seguro)}: ${t.bien} de ${t.n}`}</title></circle>)}

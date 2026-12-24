@@ -23,14 +23,18 @@ const Barras = ({ de, marca }: { de: Lectura; marca?: number }) => <ol className
 
 /** Aciertos según cuánto se deja cambiar cada punto. Cada línea lleva su nombre al lado. */
 export function Curvas({ chica }: { chica?: boolean }) {
-    const X = (t: number) => 52 + (t / 0.3) * 400, Y = (v: number) => 236 - v * 2.16, linea = (v: number[]) => v.map((y, i) => `${i ? "L" : "M"}${X(TOPES[i]!).toFixed(1)} ${Y(y).toFixed(1)}`).join("");
+    const X = (t: number) => 68 + (t / 0.3) * 384, Y = (v: number) => 236 - v * 2.16, linea = (v: number[]) => v.map((y, i) => `${i ? "L" : "M"}${X(TOPES[i]!).toFixed(1)} ${Y(y).toFixed(1)}`).join("");
     return (
+        <div className="ru-lienzo">
         <svg className="ru-curvas" data-chica={chica || undefined} viewBox="0 0 640 286" role="img" aria-label={`Con ruido a medida la red común baja de ${pct(CURVAS.comun[0]!, 1)} a ${pct(CURVAS.comun[2]!, 1)} cuando cada punto cambia hasta un 10 %; la entrenada con ataques queda en ${pct(CURVAS.firme[2]!, 1)}. Con ruido al azar del mismo tamaño la común sigue en ${pct(CURVAS.azar[2]!, 1)}.`}>
-            {[0, 50, 100].map((v) => <g key={v}><line x1="52" x2="452" y1={Y(v)} y2={Y(v)} className="ap-guia" /><text x="44" y={Y(v) + 5} textAnchor="end">{v} %</text></g>)}
+            {[0, 50, 100].map((v) => <g key={v}><line x1="68" x2="452" y1={Y(v)} y2={Y(v)} className="ap-guia" /><text x="60" y={Y(v) + 5} textAnchor="end">{v} %</text></g>)}
             {[0, 0.1, 0.2, 0.3].map((t) => <text key={t} x={X(t)} y="260" textAnchor="middle">{Math.round(t * 100)} %</text>)}
-            <text x="252" y="283" textAnchor="middle">Cuánto puede cambiar cada punto</text>
+            <text x="260" y="283" textAnchor="middle">Cuánto puede cambiar cada punto</text>
             {([["azar", CURVAS.azar, "Común, ruido al azar", -4], ["firme", CURVAS.firme, "Entrenada, a medida", 6], ["comun", CURVAS.comun, "Común, a medida", -6]] as const).map(([k, v, n, dy]) => <g key={k} data-de={k}><path d={linea(v)} />{v.map((y, i) => <circle key={i} cx={X(TOPES[i]!)} cy={Y(y)} r="4"><title>{`${n}: ${pct(y, 1)}`}</title></circle>)}<text x="462" y={Y(v.at(-1)!) + 5 + dy}>{n}</text></g>)}
         </svg>
+        {/* En el celular los nombres no caben al lado de su línea: van debajo. */}
+        <ul className="ru-leyenda" aria-hidden="true"><li data-de="azar">Común, ruido al azar</li><li data-de="firme">Entrenada, a medida</li><li data-de="comun">Común, a medida</li></ul>
+        </div>
     );
 }
 

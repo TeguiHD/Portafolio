@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { CSSProperties, ReactNode } from "react";
+import { Children, cloneElement, Fragment, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -7,6 +7,7 @@ import { lineaDe } from "@/lib/investigacion";
 import { compartir } from "@/lib/seo/compartir";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
+import { sinCortes } from "@/lib/sin-cortes";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import { Vista } from "@/modules/landing/viva/Vista";
 
@@ -18,6 +19,9 @@ interface Ficha { ruta: string; titulo: string; descripcion: string; tarjeta: st
 export function metadatosDe({ ruta, titulo, descripcion, tarjeta }: Ficha): Metadata {
     return { title: { absolute: `${titulo} | devnico.cl` }, description: descripcion, alternates: { canonical: ruta }, ...compartir({ titulo, descripcion, ruta, tarjeta, tipo: "article" }) };
 }
+
+/** El texto de un apartado con sus porcentajes pegados al número, esté donde esté dentro de sus etiquetas. */
+const sinSueltos = (n: ReactNode): ReactNode => Children.map(n, (h) => (typeof h === "string" ? sinCortes(h) : isValidElement(h) && (typeof h.type === "string" || h.type === Fragment) ? cloneElement(h as ReactElement<{ children?: ReactNode }>, undefined, sinSueltos((h.props as { children?: ReactNode }).children)) : h));
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const enPalabras = (f: string) => { const [a, m, d] = f.split("-").map(Number); return `${d} de ${MESES[m! - 1]} de ${a}`; };
@@ -48,14 +52,14 @@ export function Estudio({ ficha, lead, experimento, apartados, fuentes, datos, s
                     <section key={a.id} id={a.id} className="plano" aria-labelledby={`inv-${a.id}`}>
                         <Vista className="ancho jg-texto">
                             <h2 id={`inv-${a.id}`}><span className="linea-r"><span>{a.titulo}</span></span></h2>
-                            {a.contenido}
+                            {sinSueltos(a.contenido)}
                         </Vista>
                     </section>
                 ))}
                 <section id="fuentes" className="plano" aria-labelledby="inv-fuentes">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-fuentes"><span className="linea-r"><span>{fuentes ? "Lo que ya se sabe" : "Para seguir"}</span></span></h2>
-                        {fuentes && <ul className="jg-puntos">{fuentes.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer">{f.texto}</a>: {f.dice}</li>)}</ul>}
+                        {fuentes && <ul className="jg-puntos">{fuentes.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer">{f.texto}</a>: {sinCortes(f.dice)}</li>)}</ul>}
                         <div className="inv-cita">
                             {datos && <><h3>Para repetirlo</h3><ul className="jg-puntos">{datos.map((d) => <li key={d.url}><a href={d.url} {...(d.url.startsWith("/") ? { download: "" } : { target: "_blank", rel: "noopener noreferrer" })}>{d.texto}</a>: {d.dice}.</li>)}</ul></>}
                             <h3>Para citarlo</h3>
