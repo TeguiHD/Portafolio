@@ -68,6 +68,13 @@ test.describe("/ia", () => {
         }
     });
 
+    // El 24-12-2026 /ia/titere decidía al pintar si se podía grabar: el servidor decía que no, y React rehacía la página entera.
+    test("el HTML del servidor calza con el del navegador en todos los casos", async ({ page }) => {
+        const mal: string[] = []; page.on("pageerror", (e) => mal.push(`${new URL(page.url()).pathname}: ${e.message}`));
+        for (const c of CASOS_IA) { await page.goto(`/ia/${c.slug}`); await page.waitForLoadState("load"); await page.waitForTimeout(500); }
+        expect(mal).toEqual([]);
+    });
+
     test("la portada lleva a los casos", async ({ page }) => {
         await page.goto("/");
         await expect(page.locator('#rincones a[href="/ia"]')).toHaveCount(1);

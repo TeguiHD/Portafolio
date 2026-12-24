@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { sinMovimiento } from "@/lib/movimiento";
 import { medida, modesto } from "@/modules/esquina/equipo";
 import { reloj, useDocumentoPropio } from "../comun";
@@ -17,6 +17,8 @@ type Fuente = "sola" | "muestra" | "camara" | "voz";
 type Estado = { t: "armando" } | { t: "listo" } | { t: "cargando" } | { t: "error"; mensaje: string };
 interface Grabacion { desde: number; parar: () => Promise<Video> }
 const TOPE_S = 30, PESO_MB = 15;
+// El servidor no tiene MediaRecorder: ahí se supone que sí, para que su HTML calce con el del navegador.
+const sinAvisos = () => () => {}, sabeGrabar = () => typeof MediaRecorder !== "undefined";
 
 function porque(e: unknown, que: "la cámara" | "el micrófono"): string {
     const n = e instanceof DOMException ? e.name : "";
@@ -103,7 +105,7 @@ export function Titere() {
         const id = setInterval(() => { const s = (performance.now() - graba.desde) / 1000; setVan(s); if (s >= TOPE_S) void terminar(graba); }, 200); return () => clearInterval(id);
     }, [graba, terminar]);
 
-    const nombreVideo = `titere-${titere}.${video?.extension ?? "mp4"}`, listo = estado.t === "listo" || estado.t === "error", puedeGrabar = typeof MediaRecorder !== "undefined";
+    const nombreVideo = `titere-${titere}.${video?.extension ?? "mp4"}`, listo = estado.t === "listo" || estado.t === "error", puedeGrabar = useSyncExternalStore(sinAvisos, sabeGrabar, () => true);
     const compartir = async () => { if (!video) return; try { await navigator.share({ files: [new File([video.archivo], nombreVideo, { type: video.tipo })] }); } catch { /* cerró el menú */ } };
     const comparte = !!video && typeof navigator.canShare === "function" && navigator.canShare({ files: [new File([video.archivo], nombreVideo, { type: video.tipo })] });
 
