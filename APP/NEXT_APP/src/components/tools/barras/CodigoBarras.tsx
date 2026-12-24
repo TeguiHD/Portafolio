@@ -115,7 +115,7 @@ export function CodigoBarras() {
                     {hoja.buenas.slice(0, Number(columnas) * 4).map((e, i) => <li key={i}>{e.nombre ? <span>{e.nombre}</span> : null}<img src={enDatos(aSvg(e.barras, ASPECTO_LISTA))} alt={`Código ${e.barras.valor}`} width={300} height={160} loading="lazy" />{e.precio ? <b>{e.precio}</b> : null}</li>)}
                 </ul>
             ) : <div className="cb-papel" data-vacio><span>Escribe al menos un código</span></div>}
-            {hoja.malas.length ? <ul className="md-avisos cl-mal" role="status">{hoja.malas.slice(0, 5).map((x) => <li key={x}>{x}</li>)}{hoja.malas.length > 5 ? <li>Y {hoja.malas.length - 5} líneas más con problemas.</li> : null}</ul> : null}
+            {hoja.malas.length ? <ul className="md-avisos cl-mal" aria-live="polite">{hoja.malas.slice(0, 5).map((x) => <li key={x}>{x}</li>)}{hoja.malas.length > 5 ? <li>Y {hoja.malas.length - 5} líneas más con problemas.</li> : null}</ul> : null}
             {cortada ? <p className="cl-nota">Se usan las primeras {MAX_ETIQUETAS} líneas.</p> : null}
             <p className="cl-estado cl-mal" role="status">{aviso}</p>
             <Estado partes={[dondeSeProcesa(SLUG), `${hoja.buenas.length} ${hoja.buenas.length === 1 ? "etiqueta" : "etiquetas"}`, "Imprime al 100 %, sin «ajustar a la página»"]} />

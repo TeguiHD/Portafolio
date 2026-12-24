@@ -89,7 +89,7 @@ export function Ruido() {
                         <figcaption>{r ? <>Lee <b>{r.antes.clase}</b><span>{pct(r.antes.p[r.antes.clase]! * 100, 1)} segura</span></> : "Bajando las redes…"}</figcaption>
                     </figure>
                     <figure><div className="ru-marco">{r && base ? <Puntos x={r.sucio} resta={base} nombre="El ruido que se le suma, agrandado para que se vea" /> : <span className="ru-puntos" />}</div><figcaption>El ruido<span>cambia cada punto hasta {cambio} %</span></figcaption></figure>
-                    <figure data-engana={engaña || undefined}><div className="ru-marco">{r ? <Puntos x={r.sucio} nombre="El número con el ruido puesto" /> : <span className="ru-puntos" />}</div><figcaption role="status">{r && <>Ahora lee <b>{r.luego.clase}</b><span>{pct(r.luego.p[r.luego.clase]! * 100, 1)} segura</span></>}</figcaption></figure>
+                    <figure data-engana={engaña || undefined}><div className="ru-marco">{r ? <Puntos x={r.sucio} nombre="El número con el ruido puesto" /> : <span className="ru-puntos" />}</div><figcaption aria-live="polite">{r && <>Ahora lee <b>{r.luego.clase}</b><span>{pct(r.luego.p[r.luego.clase]! * 100, 1)} segura</span></>}</figcaption></figure>
                 </div>
                 {r && <Barras de={r.luego} marca={r.antes.clase} />}
                 <div className="ru-mandos">
