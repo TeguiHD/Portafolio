@@ -31,15 +31,15 @@ function Arco({ datos, ahora }: { datos: PulseContextData; ahora: Date | null })
   if (sale === null || pone === null || pone <= sale) return null;
   const dia = minutos !== null && minutos >= sale && minutos <= pone;
   const p = minutos === null ? 0 : Math.min(1, Math.max(0, (minutos - sale) / (pone - sale)));
-  const x = 120 - 104 * Math.cos(Math.PI * p), y = 92 - 104 * Math.sin(Math.PI * p);
+  const x = 120 - 108 * Math.cos(Math.PI * p), y = 50 - 40 * Math.sin(Math.PI * p);
   return (
     <div className="cp-arco" data-dia={dia || undefined}>
-      <svg viewBox="0 0 240 100" aria-hidden="true">
-        <path className="cp-arco-via" d="M16 92A104 104 0 0 1 224 92" pathLength={1} />
-        <path className="cp-arco-hecho" d="M16 92A104 104 0 0 1 224 92" pathLength={1} style={{ strokeDasharray: `${dia ? p : minutos !== null && minutos > pone ? 1 : 0} 1` }} />
-        <line className="cp-arco-suelo" x1="4" y1="92" x2="236" y2="92" />
-        <circle className="cp-astro-halo" cx={x} cy={y} r="15" />
-        <circle className="cp-astro" cx={x} cy={y} r="6.5" />
+      <svg viewBox="0 0 240 54" aria-hidden="true">
+        <path className="cp-arco-via" d="M12 50A108 40 0 0 1 228 50" pathLength={1} />
+        <path className="cp-arco-hecho" d="M12 50A108 40 0 0 1 228 50" pathLength={1} style={{ strokeDasharray: `${dia ? p : minutos !== null && minutos > pone ? 1 : 0} 1` }} />
+        <line className="cp-arco-suelo" x1="0" y1="50" x2="240" y2="50" />
+        <circle className="cp-astro-halo" cx={x} cy={y} r="11" />
+        <circle className="cp-astro" cx={x} cy={y} r="5" />
       </svg>
       <p><span>Amanece <b>{hhmm(datos.sunrise)}</b></span><span>{dia ? "" : "De noche"}</span><span>Oscurece <b>{hhmm(datos.sunset)}</b></span></p>
     </div>
@@ -209,18 +209,16 @@ export function Capsula() {
           </header>
 
           <div className="cp-ahora">
+            {datos ? <IconoTiempo codigo={datos.weatherCode} dia={datos.isDay} size={54} className="it-grande" /> : null}
             <p className="cp-grados">{grados}<span>°</span></p>
-            {datos ? <IconoTiempo codigo={datos.weatherCode} dia={datos.isDay} size={92} className="it-grande" /> : null}
+            <dl className="cp-linea">
+              <div><dt>Máxima</dt><dd>{hoy ? `${Math.round(hoy.tempMax)}°` : "--"}</dd></div>
+              <div><dt>Mínima</dt><dd>{hoy ? `${Math.round(hoy.tempMin)}°` : "--"}</dd></div>
+              <div><dt>Viento</dt><dd>{datos ? `${Math.round(datos.windSpeed)} km/h` : "--"}</dd></div>
+            </dl>
           </div>
 
           {datos ? <Arco datos={datos} ahora={ahora} /> : null}
-
-          <p className="cp-linea">
-            <span>Viento <b>{datos ? `${Math.round(datos.windSpeed)} km/h` : "--"}</b></span>
-            <span>Máx <b>{hoy ? `${Math.round(hoy.tempMax)}°` : "--"}</b></span>
-            <span>Mín <b>{hoy ? `${Math.round(hoy.tempMin)}°` : "--"}</b></span>
-            {datos ? null : <span>Amanece <b>--:--</b></span>}
-          </p>
 
           {datos?.forecast?.length ? (
             <ol className="cp-dias">
@@ -228,7 +226,7 @@ export function Capsula() {
                 <li key={d.dayLabel} style={{ "--k": i } as CSSProperties}>
                   <span className="cp-dia">{d.dayLabel}</span>
                   <IconoTiempo codigo={d.weatherCode} size={22} />
-                  <span className="cp-cielo">{d.weatherLabel}</span>
+                  <span className="sr-only">{d.weatherLabel}</span>
                   <span className="cp-temp"><b>{Math.round(d.tempMax)}°</b> {Math.round(d.tempMin)}°</span>
                 </li>
               ))}
@@ -238,14 +236,14 @@ export function Capsula() {
           <form className="cp-ciudad" onSubmit={buscarCiudad}>
             <input value={borrador} onChange={(e) => setBorrador(e.target.value)} aria-label="Ciudad" placeholder="Otra ciudad" maxLength={60} />
             <button type="submit">Ver</button>
-            <button type="button" onClick={pedirUbicacion} aria-label="Usar mi ubicación" title="Usar mi ubicación" aria-busy={ubicando || undefined}>
+            <button type="button" onClick={pedirUbicacion} aria-label="Usar mi ubicación" title="Usar mi ubicación (no se guarda)" aria-busy={ubicando || undefined}>
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
             </button>
           </form>
           <p className="cp-nota" role="status">
             {aviso ?? (estado === "fallo"
               ? "El servicio del tiempo no responde; vuelve a intentarlo en un momento."
-              : "La ubicación solo se usa para el tiempo y no se guarda.")}
+              : "")}
           </p>
         </div>
       ) : null}

@@ -3,6 +3,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { fotoLiviana } from "@/modules/landing/viva/foto-liviana";
 import { Vista } from "@/modules/landing/viva/Vista";
+import { MasDeLaNota } from "@/modules/pulse/blog/MasDeLaNota";
 import { enIngles, resumen, titular } from "@/modules/pulse/lib/titular";
 import type { PulseCategory, PulseNewsItem } from "@/modules/pulse/types";
 
@@ -169,9 +170,10 @@ export function Indice({ inicial, origen: deDonde }: { inicial: PulseNewsItem[];
                                 onError={(e) => { e.currentTarget.hidden = true; }} />
                         ) : null}
                         {/* Traducido o en su idioma: el lector de pantalla lo pronuncia como corresponde. */}
-                        <h2 id="bp-ficha-titulo" lang={titular(nota).lang}>{titular(nota).texto}</h2>
+                        <h2 id="bp-ficha-titulo" tabIndex={-1} lang={titular(nota).lang}>{titular(nota).texto}</h2>
                         {nota.tituloEs && nota.tituloEs !== nota.title ? <p className="bp-ficha-original">Titular original: <span lang="en">{nota.title}</span></p> : null}
                         {resumen(nota) ? <p className="bp-ficha-resumen" lang={resumen(nota)?.lang}>{resumen(nota)?.texto}</p> : null}
+                        <MasDeLaNota key={nota.id} nota={nota} todas={inicial} alAbrir={(n) => { setAbierto(n); ficha.current?.scrollTo({ top: 0 }); }} />
                         <footer>
                             {/* Se avisa antes de salir hacia un artículo en inglés, y qué parte tradujo una máquina. */}
                             <p>{nota.tituloEs && nota.tituloEs !== nota.title ? "Traducción automática de lo que publicó el medio. El artículo completo está en inglés, en su sitio."
