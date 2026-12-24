@@ -3,7 +3,7 @@
  * guardan nada. Lo que bajan lo publica scripts/modelos-ia.mjs en public/ia/ (desde el propio sitio, sin CDN de afuera).
  * Diseño: docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
-export type SlugIA = "titere" | "recorta" | "voz" | "lapiz" | "relieve" | "tararea";
+export type SlugIA = "titere" | "recorta" | "boleta" | "voz" | "lapiz" | "relieve" | "tararea";
 
 export interface CasoIA {
     slug: SlugIA;
@@ -31,6 +31,7 @@ export const RUTAS_IA = {
     workerTararea: "/ia/tararea.worker.js",
     workerRelieve: "/ia/relieve.worker.js",
     workerRecorta: "/ia/recorta.worker.js",
+    workerBoleta: "/ia/boleta.worker.js",
     voz: "/ia/voz/",
     mediapipe: "/ia/lapiz/mediapipe-0.10.35",
     manos: "/ia/lapiz/hand_landmarker-float16-1.task",
@@ -95,6 +96,31 @@ export const CASOS_IA: CasoIA[] = [
         ],
         pesoMB: 45,
         entrada: "Una foto de tu equipo",
+    },
+    {
+        slug: "boleta",
+        nombre: "Boleta",
+        resumen: "Sácale una foto a una boleta y queda en una tabla: productos, IVA y total. Si algo se leyó mal, las cuentas lo avisan.",
+        descripcion: "PP-OCRv6, un modelo abierto de PaddlePaddle, corre aquí mismo en tu navegador: encuentra cada renglón de la foto, aunque esté chueca o de "
+            + "lado, y lo lee. Después se decide qué es cada línea (el RUT, el folio, un producto, un descuento, el total) y se hacen las cuentas que toda boleta "
+            + "chilena tiene que cumplir. Puedes corregir lo que haga falta, juntar varias boletas y bajarlas en una sola tabla para una rendición.",
+        pasos: [
+            "Un primer modelo, de 1,8 MB, marca en qué puntos de la foto hay texto. De esas manchas salen los renglones, cada uno con su inclinación.",
+            "Cada renglón se endereza y un segundo modelo, de 4,5 MB, lo lee letra por letra.",
+            "Los renglones que van a la misma altura se juntan: a la izquierda el nombre, a la derecha su monto.",
+            "Se revisa el dígito verificador del RUT, que el neto más el IVA dé el total y que el detalle sume lo mismo. Un número mal leído casi siempre rompe alguna.",
+        ],
+        privacidad: [
+            "La foto no sale de tu equipo: el modelo se baja de este sitio y corre en tu navegador.",
+            "No se guarda nada: al cerrar la página, las fotos y la tabla desaparecen.",
+            "El papel térmico muy gastado y la letra a mano se leen mal. Compara con la foto antes de usar los datos.",
+        ],
+        creditos: [
+            { proyecto: "PP-OCRv6 tiny (PaddlePaddle)", licencia: "Apache 2.0", sitio: "https://arxiv.org/abs/2606.13108" },
+            { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
+        ],
+        pesoMB: 21,
+        entrada: "Una foto o varias",
     },
     {
         slug: "voz",
@@ -208,5 +234,8 @@ export const CASOS_IA: CasoIA[] = [
         permiso: "microphone",
     },
 ];
+
+/** Cuántos casos hay, en palabras: los textos que lo dicen no quedan atrás al agregar uno. */
+export const CUANTOS_CASOS = ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"][CASOS_IA.length]!;
 
 export const casoPorSlug = (slug: string) => CASOS_IA.find((c) => c.slug === slug);

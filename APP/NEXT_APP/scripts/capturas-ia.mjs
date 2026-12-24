@@ -10,6 +10,7 @@
  * - relieve: la foto de ejemplo (public/ia/relieve-ejemplo.jpg, CC0) partida en dos: a la izquierda en 3D, a la derecha su
  *   mapa de profundidad.
  * - recorta: la misma foto, con el bus sacado de su lugar y corrido.
+ * - boleta: la boleta de ejemplo (inventada) con sus renglones marcados y, al lado, su tabla.
  * - titere: el zorro en medio de su muestra.
  *
  *   node scripts/capturas-ia.mjs voz [lapiz relieve tararea recorta titere]
@@ -112,6 +113,17 @@ const CASOS = {
         await pagina.getByRole("group", { name: "Mover el recorte" }).getByRole("button", { name: "Mover hacia arriba" }).click();
         await pagina.waitForTimeout(1500);
         return caja.locator("canvas").screenshot();
+    },
+    boleta: async (pagina) => {
+        await pagina.getByRole("button", { name: "Probar con una boleta de ejemplo" }).click();
+        await pagina.locator(".bo-revision").waitFor({ timeout: 150_000 });
+        // La tarjeta es ancha y la boleta, alta: se muestra la mitad de arriba de las dos, con una línea del detalle señalada.
+        await pagina.addStyleTag({ content: ".bo-foto { position: relative !important; top: 0 !important; width: 100% !important; max-height: none !important; }" });
+        await pagina.locator(".bo-detalle li").nth(2).hover();
+        await pagina.waitForTimeout(600);
+        const caja = await pagina.locator(".bo-mesa").boundingBox();
+        caja.y += await pagina.evaluate(() => scrollY);
+        return pagina.screenshot({ clip: { x: caja.x - 16, y: caja.y + 40, width: caja.width + 32, height: ((caja.width + 32) * 9) / 16 }, fullPage: true });
     },
     titere: async (pagina) => {
         await pagina.emulateMedia({ reducedMotion: "no-preference" });

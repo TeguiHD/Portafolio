@@ -168,6 +168,12 @@ const SUELTOS = [
         sha256: "c83b8120c50ccbd4c4f96edf53141bdd566ebb8f8e9227e415326aa1b1aba958",
         destino: "censura/yunet-2026may/LICENSE",
     },
+    // PP-OCRv6 tiny (PaddlePaddle, Apache 2.0): el que encuentra los renglones, el que los lee y las letras que conoce.
+    ...[
+        ["PP-OCRv6_tiny_det_onnx/resolve/2ba1506c0380b8f0b03dd142459aac66d4421f6c/inference.onnx", "busca.onnx", "193bab7a04fca699a6c82e6abb5b81bdb28177f0abd4062552b04908dafb19f8"],
+        ["PP-OCRv6_tiny_rec_onnx/resolve/2612ab37152ae0a677521bae4e1e3d4fb4cf7c30/inference.onnx", "lee.onnx", "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6"],
+        ["PP-OCRv6_tiny_rec_onnx/resolve/2612ab37152ae0a677521bae4e1e3d4fb4cf7c30/inference.yml", "letras.txt", "66170210bad538e83fff3c4a3867e547d6bf20b50d64b20347c4b913f3034ea1"],
+    ].map(([ruta, nombre, sha256]) => ({ url: `https://huggingface.co/PaddlePaddle/${ruta}`, sha256, destino: `documentos/ppocr-v6-tiny/${nombre}` })),
 ];
 
 const sha256 = (datos) => createHash("sha256").update(datos).digest("hex");
@@ -231,7 +237,9 @@ for (const p of INSTALADOS) {
     for (const parte of p.partes) await cp(join(raiz, parte), join(PUBLICO, p.destino, parte.split("/").at(-1)), { recursive: true, dereference: true });
     console.log(p.destino, p.paquete);
 }
-// MediaPipe no trae el texto de su licencia en el paquete: es la misma Apache-2.0 que la de transformers.js.
-const apache = join("lapiz/mediapipe-0.10.35", "LICENSE");
-if (!(await vigente(apache, PAQUETES[0].archivos.LICENSE))) await guardar(apache, await readFile(join(PUBLICO, "voz/transformers-4.3.2/LICENSE")));
+// MediaPipe y PP-OCR no traen el texto de su licencia: es la misma Apache-2.0 que la de transformers.js.
+for (const carpeta of ["lapiz/mediapipe-0.10.35", "documentos/ppocr-v6-tiny"]) {
+    const apache = join(carpeta, "LICENSE");
+    if (!(await vigente(apache, PAQUETES[0].archivos.LICENSE))) await guardar(apache, await readFile(join(PUBLICO, "voz/transformers-4.3.2/LICENSE")));
+}
 console.log("listo");
