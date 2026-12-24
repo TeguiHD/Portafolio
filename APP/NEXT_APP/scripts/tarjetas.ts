@@ -34,6 +34,8 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "amigo-secreto", titulo: "Te invitaron a un amigo secreto", linea: "Entra para ver a quién le regalas", arte: barrio("plaza") },
     { nombre: "ia", titulo: "IA que corre en tu navegador", linea: "Voz, escritura, fotos en 3D y melodías", arte: { pantalla: "ia/relieve.avif" } },
     { nombre: "ia-voz", titulo: "Escucha cómo hablas", linea: "La IA transcribe y mide tu ritmo y tus pausas", arte: { pantalla: "ia/voz.avif" } },
+    { nombre: "ia-titere", titulo: "Tu cara mueve al títere", linea: "Un zorro, una llama y un cóndor que te imitan", arte: { pantalla: "ia/titere.avif" } },
+    { nombre: "ia-recorta", titulo: "Recorta con un toque", linea: "Toca algo en una foto y se despega", arte: { pantalla: "ia/recorta.avif" } },
     { nombre: "ia-lapiz", titulo: "Escribe en el aire", linea: "La IA lee lo que trazas frente a la cámara", arte: { pantalla: "ia/lapiz.avif" } },
     { nombre: "ia-tararea", titulo: "Tararea y sale en notas", linea: "Escúchalas y bájalas en MIDI", arte: { pantalla: "ia/tararea.avif" } },
     { nombre: "ia-relieve", titulo: "Tu foto, en 3D", linea: "La IA calcula qué tan lejos está cada punto", arte: { pantalla: "ia/relieve.avif" } },

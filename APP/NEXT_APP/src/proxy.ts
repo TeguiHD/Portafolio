@@ -304,9 +304,9 @@ const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
  * transformers.js, en un Worker, lee la fábrica de ONNX Runtime (el .mjs de su carpeta), le quita una comprobación de
  * Node y la importa como blob:. Un blob: solo lo puede crear código de este origen, y la página ya lo permite.
  */
-const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js', '/ia/relieve.worker.js', '/ia/caras.worker.js'])
+const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js', '/ia/relieve.worker.js', '/ia/recorta.worker.js', '/ia/caras.worker.js'])
 const CSP_VOZ = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self'"
-const PAGINAS_CON_WASM = new Set(['/ia/lapiz'])
+const PAGINAS_CON_WASM = new Set(['/ia/lapiz', '/ia/titere'])
 /** Los Workers de las herramientas de PDF, de imagen a texto y de fotos HEIC: compilan su WebAssembly con la misma CSP cerrada del motor. */
 const WORKERS_DOCUMENTOS = new Set(['/ia/documentos/pdfjs-6.5.438/pdf.worker.min.mjs', '/ia/documentos/tesseract-7.0.0/worker.min.js', '/ia/heic.worker.js'])
 
@@ -422,7 +422,7 @@ function politicaDePermisos(pathname: string): string {
     // El tiempo del blog puede usar la ubicación de quien lee, si lo pide.
     if (pathname === '/blog') politica = politica.replace('geolocation=()', 'geolocation=(self)')
     // Cada página pide solo lo suyo: la voz y el tarareo, el micrófono; el lápiz y el arte ASCII en vivo, la cámara.
-    if (pathname === '/ia/voz' || pathname === '/ia/tararea') politica = politica.replace('microphone=()', 'microphone=(self)')
+    if (pathname === '/ia/voz' || pathname === '/ia/tararea' || pathname === '/ia/titere') politica = politica.replace('microphone=()', 'microphone=(self)')
     // Grabar la pantalla: la captura y, si se quiere, el micrófono y la cámara en su burbuja. Igual que el QR, también en su ventana del escritorio.
     if (pathname === '/herramientas/grabar-pantalla' || pathname === '/escritorio' || pathname === '/escritorio/app/grabar-pantalla') {
         politica = politica.replace('display-capture=()', 'display-capture=(self)').replace('microphone=()', 'microphone=(self)').replace('camera=()', 'camera=(self)').replace('picture-in-picture=()', 'picture-in-picture=(self)')
@@ -432,7 +432,7 @@ function politicaDePermisos(pathname: string): string {
     if (pathname === '/acceso' || pathname === '/admin' || pathname.startsWith('/admin/')) {
         politica = politica.replace('publickey-credentials-get=()', 'publickey-credentials-get=(self)').replace('publickey-credentials-create=()', 'publickey-credentials-create=(self)')
     }
-    if (pathname === '/ia/lapiz' || pathname === '/herramientas/ascii') politica = politica.replace('camera=()', 'camera=(self)')
+    if (pathname === '/ia/lapiz' || pathname === '/ia/titere' || pathname === '/herramientas/ascii') politica = politica.replace('camera=()', 'camera=(self)')
     return politica
 }
 

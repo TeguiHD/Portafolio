@@ -153,8 +153,62 @@ html:has(.ia-lienzo-caja) .frente { opacity: 0; }
 /* Con la foto en pantalla, las luces de adelante del sitio no pasan sobre ella. */
 html:has(.ia-relieve-caja) .frente { opacity: 0; }
 
+/* Recorta: la foto y, debajo, los mandos. La asa va sobre el objeto y es lo único que detiene el desplazamiento con el dedo. */
+.ia-recorta[data-encima] { outline: 2px dashed var(--acento); outline-offset: -8px; }
+.ia-recorta-mesa { display: grid; gap: 20px; min-width: 0; }
+.ia-recorta-caja {
+    --proporcion: 1.5; position: relative; width: min(100%, calc(70svh / var(--z, 1)) * var(--proporcion)); margin-inline: auto; aspect-ratio: var(--proporcion); border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--linea-2); background: repeating-conic-gradient(color-mix(in srgb, var(--txt) 13%, var(--fondo)) 0 25%, var(--fondo) 0 50%) 0 0 / 22px 22px;
+}
+.ia-recorta-caja canvas { display: block; width: 100%; height: 100%; touch-action: pan-y pinch-zoom; }
+.ia-recorta-caja[data-listo] canvas { cursor: crosshair; }
+.ia-recorta-asa { position: absolute; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; }
+.ia-recorta-asa[data-tomada] { cursor: grabbing; }
+.ia-recorta-mira { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: radial-gradient(circle, #fff 0 2px, transparent 3px); box-shadow: 0 0 0 2px #05070b; opacity: 0; pointer-events: none; }
+.ia-recorta-mira:focus-visible { opacity: 1; outline: 2px solid var(--acento); outline-offset: 3px; }
+/* Mientras el modelo mira la foto, una franja de luz la recorre. */
+.ia-recorta-caja[data-mirando]::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 34%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--acento) 42%, transparent), transparent); animation: ia-mirando 1.9s ease-in-out infinite alternate; }
+@keyframes ia-mirando { from { transform: translateX(-60%); } to { transform: translateX(255%); } }
+.ia-recorta-mandos { display: grid; gap: 16px 32px; }
+.ia-recorta-mandos:empty { display: none; }
+.ia-recorta-mandos fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ia-recorta-mandos legend { padding: 0; margin-bottom: 7px; color: var(--mut); font-size: 14px; }
+.ia-recorta-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.ia-recorta-flechas { display: flex; flex-wrap: wrap; gap: 6px; }
+@container caso (min-width: 820px) { .ia-recorta-mandos { grid-template-columns: auto auto; justify-content: start; } .ia-recorta-mandos > .ia-acciones { grid-column: 1 / -1; } }
+html:has(.ia-recorta-caja) .frente { opacity: 0; }
+/* Títere: el escenario (telón pintado, y encima el 3D), quién actúa, con qué se mueve y el video. */
+.ia-titere-escenario { position: relative; aspect-ratio: 4 / 5; max-height: calc(72svh / var(--z, 1)); width: 100%; margin-inline: auto; border-radius: 14px; overflow: hidden; border: 1px solid var(--linea-2); background: #174a5c; }
+.ia-titere-escenario canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ia-titere-lienzo { cursor: pointer; opacity: 0; transition: opacity .25s; }
+.ia-titere-escenario[data-vivo] .ia-titere-lienzo { opacity: 1; }
+.ia-titere-escenario .ia-titere-malla { inset: 12px 12px auto auto; width: clamp(72px, 15cqi, 124px); height: auto; aspect-ratio: 1; border-radius: 10px; background: rgb(6 14 20 / .62); }
+.ia-titere-rec { position: absolute; top: 14px; left: 14px; display: inline-flex; align-items: center; gap: 9px; margin: 0; padding: 6px 12px; border-radius: 999px; background: rgb(6 14 20 / .72); color: #fff; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ia-titere-fila { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.ia-titere-quien { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ia-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container caso (max-width: 619.9px) { .ia-titere-modos { display: grid; grid-template-columns: 1fr 1fr; } .ia-titere-modos .boton { padding-inline: 6px; } }
+.ia-titere-video { padding-top: 18px; border-top: 1px solid var(--linea); }
+.ia-titere-toma { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 20px; }
+.ia-titere-toma video { flex: 0 1 360px; min-width: 0; aspect-ratio: 1; border-radius: 12px; background: #05070b; }
+@container caso (min-width: 620px) { .ia-titere-escenario { aspect-ratio: 16 / 10; } }
+html:has(.ia-titere-escenario) .frente { opacity: 0; }
+
+/* Opciones de una sola respuesta: pestañas con una línea debajo de la elegida. El círculo del navegador queda encima, invisible. */
+.ia-opciones { display: flex; flex-wrap: wrap; gap: 4px; }
+.ia-opciones label { position: relative; display: grid; cursor: pointer; }
+.ia-opciones input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ia-opciones span { padding: 9px 13px; border-bottom: 2px solid var(--linea-2); color: var(--mut); font-size: 15px; font-weight: 600; transition: color .15s, border-color .15s; }
+.ia-opciones label:hover span { color: var(--txt); }
+.ia-opciones input:checked + span { color: var(--txt); border-color: var(--acento); }
+.ia-opciones input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 4px; }
+.ia-casilla { display: inline-flex; align-items: center; gap: 9px; color: var(--txt); font-size: 15px; cursor: pointer; }
+.ia-casilla input { width: 18px; height: 18px; margin: 0; accent-color: var(--acento); }
+
 @media (prefers-reduced-motion: reduce) {
     .ia-punto { animation: none; }
     .ia-nota-rollo { transition: none; }
     .ia-nivel i, .ia-palabra { transition: none; }
+    .ia-recorta-caja[data-mirando]::after { animation-duration: 8s; }
+    .ia-opciones span, .ia-titere-lienzo { transition: none; }
 }

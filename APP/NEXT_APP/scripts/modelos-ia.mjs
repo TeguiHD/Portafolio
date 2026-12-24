@@ -10,6 +10,9 @@
  *   modelo de la mano (hand_landmarker, float16, versión 1).
  * - Relieve: Depth Anything V2 Small (Apache-2.0) cuantizado a 8 bits, en ONNX (onnx-community/depth-anything-v2-small);
  *   corre con el mismo transformers.js y ONNX Runtime de la voz.
+ * - Recorta: SlimSAM 77 (Apache-2.0), de 8 bits para el procesador y de 16 para la tarjeta gráfica; va en la carpeta de Relieve porque
+ *   la regla de caché de Cloudflare cubre esas carpetas.
+ * - Títere: el modelo de la cara de MediaPipe (face_landmarker, float16, versión 1), al lado del de la mano.
  * - Tararea: ONNX Runtime Web (MIT) en su compilación solo WebAssembly, de la misma versión que la voz, y el modelo de
  *   basic-pitch 0.4.0 (Spotify, Apache-2.0) en ONNX: nmp.onnx, 230 KB.
  *
@@ -133,6 +136,24 @@ const SUELTOS = [
         sha256,
         destino: `relieve/depth-anything-v2-small-4472b73/${f}`,
     })),
+    // Recorta: SlimSAM, con el lector de fotos en dos versiones (8 bits para el procesador, 16 bits para la gráfica; se baja una).
+    // Va en relieve/ y la cara de Títere en lapiz/: la regla de caché de Cloudflare guarda esas carpetas y así no salen del servidor.
+    ...Object.entries({
+        "config.json": "6339884f168658d3ca6473b486973913fb33e84e625e06ae2dd7b4a808187419",
+        "preprocessor_config.json": "225545a743c654e3c495ec6f545a0eaba57c8ba3fbbd8483b3cb1c0fc58db517",
+        "onnx/vision_encoder_quantized.onnx": "cce23c7b2e5d4f330932738fb67ba518e04b0d99ccdd1cccd22a7da4e01f2971",
+        "onnx/vision_encoder_fp16.onnx": "11aaeb49c75e7b3f4cbf8a32c2c819406520c6b3affb4068ff474b2240c8aa38",
+        "onnx/prompt_encoder_mask_decoder_quantized.onnx": "cb90b279f549d2cab7fd6e20c38522438c65d84bdcca3d2a764cff7d857fdce2",
+    }).map(([f, sha256]) => ({
+        url: `https://huggingface.co/Xenova/slimsam-77-uniform/resolve/5850ab45f587c112167512ffef949107115e26a0/${f}`,
+        sha256,
+        destino: `relieve/slimsam-77-uniform-5850ab4/${f}`,
+    })),
+    {
+        url: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+        sha256: "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+        destino: "lapiz/face_landmarker-float16-1.task",
+    },
     ...Object.entries({
         "basic_pitch/saved_models/icassp_2022/nmp.onnx": ["nmp.onnx", "2c3c1d144bfa61ad236e92e169c13535c880469a12a047d4e73451f2c059a0ec"],
         "LICENSE": ["LICENSE", "929c910bae2152fa87199a5d0660e09263419b7eee6d4b301d05ee2aaf211c37"],

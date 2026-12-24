@@ -15,7 +15,7 @@ import { compartir } from "@/lib/seo/compartir";
 
 /** /ia: los casos de IA, cada uno con su página. Aquí no se carga ningún modelo. */
 const TITULO = "Casos de IA en el navegador";
-const DESCRIPCION = "Analizar tu voz, leer lo que escribes en el aire, pasar una foto a 3D y un tarareo a notas: modelos que corren en tu navegador, gratis y sin cuenta.";
+const DESCRIPCION = "Mueve un personaje 3D con tu cara, recorta una foto con un toque o pasa tu voz a texto: seis modelos de IA que corren en tu navegador, gratis y sin cuenta.";
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -61,7 +61,7 @@ export default function IA() {
                 <section id="inicio" className="jg-cab" aria-labelledby="ia-titulo">
                     <div className="ancho jg-cab-fila">
                         <h1 id="ia-titulo"><span className="linea-r"><span>IA</span></span></h1>
-                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Modelos que corren en tu navegador, con tu voz, tu mano, una foto o un tarareo.</p>
+                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Modelos que corren en tu navegador, con tu cara, tu voz, tu mano o una foto.</p>
                     </div>
                     <ul className="ancho jg-lista">
                         {CASOS_IA.map((c, i) => (

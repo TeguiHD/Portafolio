@@ -9,8 +9,10 @@
  * - tararea: pasa a notas «Estrellita» tarareada por un sintetizador (tests/e2e/tararea-utils.ts).
  * - relieve: la foto de ejemplo (public/ia/relieve-ejemplo.jpg, CC0) partida en dos: a la izquierda en 3D, a la derecha su
  *   mapa de profundidad.
+ * - recorta: la misma foto, con el bus sacado de su lugar y corrido.
+ * - titere: el zorro en medio de su muestra.
  *
- *   node scripts/capturas-ia.mjs voz [lapiz relieve tararea]
+ *   node scripts/capturas-ia.mjs voz [lapiz relieve tararea recorta titere]
  *   BASE=http://127.0.0.1:3000 (por omisión: el servidor de prod-local.sh)
  */
 import { createRequire } from "node:module";
@@ -99,6 +101,25 @@ const CASOS = {
         const raya = await sharp({ create: { width: 3, height: h, channels: 4, background: "#ffffffd9" } }).png().toBuffer();
         return sharp(foto).composite([{ input: derecha, left: corte, top: 0 }, { input: raya, left: corte - 1, top: 0 }]).png().toBuffer();
     },
+    recorta: async (pagina) => {
+        await pagina.getByRole("button", { name: "Probar con una foto de ejemplo" }).click();
+        const caja = pagina.locator(".ia-recorta-caja[data-listo]"), asa = pagina.locator(".ia-recorta-asa");
+        await caja.waitFor({ timeout: 150_000 });
+        const b = await caja.boundingBox();
+        await caja.locator("canvas").click({ position: { x: b.width * 0.6, y: b.height * 0.72 } });
+        await asa.waitFor({ timeout: 30_000 });
+        await pagina.getByRole("group", { name: "Mover el recorte" }).getByRole("button", { name: "Mover a la derecha" }).click();
+        await pagina.getByRole("group", { name: "Mover el recorte" }).getByRole("button", { name: "Mover hacia arriba" }).click();
+        await pagina.waitForTimeout(1500);
+        return caja.locator("canvas").screenshot();
+    },
+    titere: async (pagina) => {
+        await pagina.emulateMedia({ reducedMotion: "no-preference" });
+        await pagina.locator(".ia-titere-escenario[data-vivo]").waitFor({ timeout: 20_000 });
+        await pagina.getByRole("button", { name: "Ver una muestra" }).click();
+        await pagina.waitForTimeout(9100);
+        return pagina.locator(".ia-titere-escenario").screenshot();
+    },
 };
 
 /** Lo que sale en la tarjeta: de la voz y el tarareo, el resultado; del lápiz, el caso entero. */
@@ -127,7 +148,7 @@ try {
         // Un alto bajo achica el lienzo (68svh): así el caso entero cabe en 16:9.
         const pagina = await navegador.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: "reduce" });
         await pagina.goto(`${BASE}/ia/${slug}`, { waitUntil: "networkidle" });
-        await pagina.addStyleTag({ content: ".frente, #nb, canvas:not(.ia-lienzo, .ia-relieve-lienzo) { display: none !important; }" });
+        await pagina.addStyleTag({ content: ".frente, #nb, canvas:not(.ia-lienzo, .ia-relieve-lienzo, .ia-caso canvas) { display: none !important; }" });
         // Un caso puede armar su propia imagen (relieve); los demás se capturan en su zona.
         const propia = await CASOS[slug](pagina);
         if (propia) {

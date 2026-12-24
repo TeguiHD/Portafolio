@@ -3,7 +3,7 @@
  * guardan nada. Lo que bajan lo publica scripts/modelos-ia.mjs en public/ia/ (desde el propio sitio, sin CDN de afuera).
  * Diseño: docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
-export type SlugIA = "voz" | "lapiz" | "relieve" | "tararea";
+export type SlugIA = "titere" | "recorta" | "voz" | "lapiz" | "relieve" | "tararea";
 
 export interface CasoIA {
     slug: SlugIA;
@@ -30,15 +30,72 @@ export const RUTAS_IA = {
     workerVoz: "/ia/voz.worker.js",
     workerTararea: "/ia/tararea.worker.js",
     workerRelieve: "/ia/relieve.worker.js",
+    workerRecorta: "/ia/recorta.worker.js",
     voz: "/ia/voz/",
     mediapipe: "/ia/lapiz/mediapipe-0.10.35",
     manos: "/ia/lapiz/hand_landmarker-float16-1.task",
+    cara: "/ia/lapiz/face_landmarker-float16-1.task",
     lapiz: "/ia/lapiz/",
     /** La lectura del dibujo: un Worker de Cloudflare con Workers AI (infra/ia-lapiz/). */
     leer: "/api/ia/leer",
 } as const;
 
 export const CASOS_IA: CasoIA[] = [
+    {
+        slug: "titere",
+        nombre: "Títere",
+        resumen: "Tu cara mueve un personaje 3D: abre la boca, guiña un ojo o ladea la cabeza y él hace lo mismo. Puedes grabarlo.",
+        descripcion: "MediaPipe, de Google, corre aquí mismo en tu navegador: ubica 478 puntos de tu cara en cada cuadro de la cámara y de ellos saca 52 "
+            + "gestos (cuánto abres la boca, qué ojo cierras, si levantas las cejas) y hacia dónde gira tu cabeza. Con eso se mueve un zorro culpeo, una "
+            + "llama o un cóndor, dibujados con el mismo motor 3D de la portada. Sin cámara, también se mueve con tu voz.",
+        pasos: [
+            "MediaPipe busca la cara en cada cuadro del video y mide sus 52 gestos, de 0 a 1.",
+            "Los primeros diez cuadros sirven para saber cómo miras de frente, con tu cámara más arriba o más abajo.",
+            "Cada gesto se estira a su recorrido real y se suaviza: la cabeza se mueve con peso y los párpados, casi de inmediato.",
+            "El títere está armado con piezas: mandíbula, párpados, pupilas, cejas, orejas. Cada una lee el gesto que le toca y se dibuja con WebGL.",
+        ],
+        privacidad: [
+            "El video de tu cámara no sale de tu equipo ni se guarda: el modelo se baja de este sitio y corre en tu navegador.",
+            "Mide gestos, no identidad: no sabe quién eres ni compara tu cara con ninguna otra.",
+            "Si grabas, en el video sale solo el títere. Lleva tu voz únicamente si lo marcas o si lo estás moviendo con ella.",
+        ],
+        creditos: [
+            { proyecto: "MediaPipe Face Landmarker (Google)", licencia: "Apache 2.0", sitio: "https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker" },
+            { proyecto: "Attention Mesh (Grishchenko y otros, 2020)", licencia: "modelo publicado", sitio: "https://arxiv.org/abs/2006.10962" },
+        ],
+        pesoMB: 15,
+        entrada: "Cámara, voz o sin permisos",
+        permiso: "camera",
+    },
+    {
+        slug: "recorta",
+        nombre: "Recorta",
+        resumen: "Toca algo en una foto y se despega: lo arrastras, ves el fondo sin él y lo bajas como adhesivo.",
+        descripcion: "SlimSAM, una versión liviana del modelo de segmentación de Meta, corre aquí mismo en tu navegador. Mira la foto "
+            + "una vez y después responde a cada toque: qué píxeles son del objeto que señalaste, aunque nunca haya visto uno igual. Con eso "
+            + "el objeto se despega de la foto, se rellena lo que tapaba con pedazos del resto y puedes bajarlo con fondo transparente, copiarlo o dejar el "
+            + "resto en grises o desenfocado.",
+        pasos: [
+            "La foto se achica a 1280 píxeles por lado como mucho, en tu navegador.",
+            "SlimSAM la mira en un cuadrado de 1024 píxeles, en un hilo aparte: con la tarjeta gráfica si el navegador la deja usar (WebGPU) y si no, con el procesador.",
+            "Cada toque pide tres máscaras de distinto tamaño (el botón, la chaqueta, la persona) y se muestra la de mejor nota.",
+            "La máscara sale chica, así que su borde se pega al de la foto con un filtro guiado. El hueco se rellena copiando los pedazos de la foto que mejor calzan (PatchMatch).",
+        ],
+        privacidad: [
+            "La foto no sale de tu equipo: el modelo se baja de este sitio y corre en tu navegador.",
+            "No se guarda nada: al cerrar la página, la foto y los recortes desaparecen.",
+            "El fondo que aparece detrás se arma con pedazos del resto de la foto: no es lo que había ahí.",
+        ],
+        creditos: [
+            { proyecto: "SlimSAM (Chen, Fang, Ma y Wang)", licencia: "Apache 2.0", sitio: "https://github.com/czg1225/SlimSAM" },
+            { proyecto: "Segment Anything (Meta)", licencia: "Apache 2.0", sitio: "https://github.com/facebookresearch/segment-anything" },
+            { proyecto: "Transformers.js (Hugging Face)", licencia: "Apache 2.0", sitio: "https://github.com/huggingface/transformers.js" },
+            { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
+            { proyecto: "Foto de ejemplo: Pablo García Saldaña, San Pedro de Atacama", licencia: "CC0", sitio: "https://commons.wikimedia.org/wiki/File:Abandoned_bus_in_San_Pedro_de_Atacama_(Unsplash).jpg" },
+        ],
+        pesoMB: 45,
+        entrada: "Una foto de tu equipo",
+    },
     {
         slug: "voz",
         nombre: "Voz",
