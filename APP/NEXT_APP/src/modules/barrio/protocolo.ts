@@ -27,7 +27,9 @@ export type AlBarrio =
     /** La historia de la portada: su lienzo, en qué punto va y qué ramo se eligió (ver viaje/guion.ts). */
     | ({ t: "historia"; id: number; lienzo: OffscreenCanvas; s: number; ramo: number } & Medida)
     | { t: "paso"; id: number; s: number }
-    | { t: "ramo"; id: number; v: number };
+    | { t: "ramo"; id: number; v: number }
+    /** Contar de nuevo una de sus escenas: el ticket, el ramo o la entrega. */
+    | { t: "acto"; id: number; cual: "pedido" | "venta" | "puerta" };
 
 export type DelBarrio =
     | { t: "lista"; id: number; piezas: { id: string; toca: string }[]; triangulos: number }

@@ -5,20 +5,33 @@ import type { DelBarrio } from "@/modules/barrio/protocolo";
 import { medida, vestido } from "@/modules/esquina/equipo";
 import { escucharGestos } from "@/modules/esquina/gestos";
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
-import { MAPA, PASOS, hora, reloj } from "./guion";
+import { MAPA, PASOS, hora, reloj, type Acto } from "./guion";
 import { ANCHOS, srcset } from "./laminas";
 import "./historia.css";
 
-const RAMOS = [{ nombre: "Girasoles", el: "el ramo de girasoles" }, { nombre: "Rosas", el: "el ramo de rosas" }, { nombre: "Lirios", el: "el ramo de lirios" }] as const;
+const RAMOS = [{ nombre: "Girasoles", el: "el ramo de girasoles", lamina: "" }, { nombre: "Rosas", el: "el ramo de rosas", lamina: "-rosas" }, { nombre: "Lirios", el: "el ramo de lirios", lamina: "-lirios" }] as const;
 
 /** Lo que se ve de un paso donde no hay 3D. La hora de los cinco primeros es la del cuento; la del último, la del tema. */
-function Laminas({ paso }: { paso: number }) {
-    return (paso < 5 ? [["", ""]] : [["-dia", "hi-dia"], ["-noche", "hi-noche"]]).map(([sufijo, clase]) => (
-        <picture key={sufijo} className={`hi-lamina ${clase}`}>
+function Laminas({ paso, ramo }: { paso: number; ramo: number }) {
+    return (paso === 0 ? [["", ""]] : paso < 5 ? [[RAMOS[ramo]!.lamina, ""]] : [["-dia", "hi-dia"], ["-noche", "hi-noche"]]).map(([sufijo, clase]) => (
+        <picture key={clase} className={`hi-lamina ${clase}`}>
             <source media="(max-aspect-ratio: 6/5)" type="image/avif" srcSet={srcset(`${paso + 1}${sufijo}`, "alta").map((u, i) => `${u} ${ANCHOS.alta[i]}w`).join(", ")} sizes="100vw" />
             <img src={srcset(`${paso + 1}${sufijo}`, "ancha")[0]} srcSet={srcset(`${paso + 1}${sufijo}`, "ancha").map((u, i) => `${u} ${ANCHOS.ancha[i]}w`).join(", ")} sizes="100vw" width={1440} height={900} alt="" loading="lazy" decoding="async" draggable={false} />
         </picture>
     ));
+}
+
+/** Baja la página hasta `y` en `ms`, para que el viaje se alcance a ver. Cualquier gesto de la persona lo corta. */
+function bajarHasta(y: number, ms: number) {
+    const desde = scrollY, t0 = performance.now(), corta = new AbortController(), { signal } = corta;
+    for (const e of ["wheel", "touchstart", "keydown", "pointerdown"]) addEventListener(e, () => corta.abort(), { signal, passive: true });
+    const cuadro = (t: number) => {
+        if (signal.aborted) return;
+        const f = Math.min(1, Math.max(0, (t - t0) / ms)), e = f < 0.5 ? 4 * f ** 3 : 1 - (-2 * f + 2) ** 3 / 2;
+        scrollTo({ top: desde + (y - desde) * e, behavior: "instant" });
+        if (f < 1) requestAnimationFrame(cuadro); else corta.abort();
+    };
+    requestAnimationFrame(cuadro);
 }
 
 /**
@@ -28,7 +41,12 @@ function Laminas({ paso }: { paso: number }) {
  */
 export function Historia() {
     const raiz = useRef<HTMLElement>(null), lista = useRef<HTMLOListElement>(null), escena = useRef<HTMLDivElement>(null), mapa = useRef<HTMLUListElement>(null), relojito = useRef<HTMLSpanElement>(null);
-    const [ramo, setRamo] = useState(0), elegido = useRef(ramo), avisar = useRef<((v: number) => void) | null>(null);
+    const [ramo, setRamo] = useState(0), elegido = useRef(ramo), avisar = useRef<((v: number) => void) | null>(null), repetir = useRef<((cual: Acto) => void) | null>(null);
+    /** Con el ramo elegido, la página sigue sola hasta la florería mientras el pedido viaja. */
+    const pedir = useRef(() => {
+        const b = lista.current!.getBoundingClientRect(), y = scrollY + b.top + ((2.12 + 0.5) / PASOS) * b.height - document.documentElement.clientHeight / 2;
+        if (sinMovimiento()) scrollTo({ top: y, behavior: "instant" }); else bajarHasta(y, raiz.current && "viva" in raiz.current.dataset ? 4200 : 1100);
+    });
     useEffect(() => { elegido.current = ramo; avisar.current?.(ramo); }, [ramo]);
 
     useEffect(() => {
@@ -49,12 +67,13 @@ export function Historia() {
             lienzo.className = "hi-lienzo"; etiqueta.className = "mq-etiqueta"; etiqueta.hidden = true;
             const nombres = [...(mapa.current?.querySelectorAll("a") ?? [])];
             let pendiente = 0, visible = true, antes = NaN;
-            const quitar = () => { avisar.current = null; for (const f of limpiezas.splice(0)) f(); lienzo.remove(); etiqueta.remove(); delete r.dataset.viva; delete r.dataset.mapa; r.style.removeProperty("--hora"); r.style.removeProperty("--alba"); for (const a of nombres) a.removeAttribute("style"); desmontar = null; };
+            const quitar = () => { avisar.current = repetir.current = null; for (const f of limpiezas.splice(0)) f(); lienzo.remove(); etiqueta.remove(); delete r.dataset.viva; delete r.dataset.mapa; r.style.removeProperty("--hora"); r.style.removeProperty("--alba"); for (const a of nombres) a.removeAttribute("style"); desmontar = null; };
             const alMensaje = (m: DelBarrio) => {
                 if (terminado) return;
                 if (m.t === "falla") quitar(); // vuelven las láminas
                 if (m.t === "lista") requestAnimationFrame(() => { r.dataset.viva = ""; });
-                if (m.t === "accion" && m.pieza.startsWith("opcion:")) setRamo(+m.pieza.slice(7));
+                // Tocar el ramo que ya estaba elegido es pedirlo.
+                if (m.t === "accion" && m.pieza.startsWith("opcion:")) { const v = +m.pieza.slice(7); if (v === elegido.current) pedir.current(); else setRamo(v); }
                 if (m.t === "sobre") { lienzo.dataset.pieza = m.pieza ?? ""; etiqueta.hidden = !m.pieza; if (m.pieza) { etiqueta.textContent = m.pieza; etiqueta.style.translate = `clamp(8px, ${m.x}px - 50%, ${caja.offsetWidth - 8}px - 100%) ${m.y - 46}px`; } }
                 if (m.t === "nombres") {
                     if (m.puntos) m.puntos.forEach((v, i) => { if (i % 2) nombres[i >> 1]?.style.setProperty("--y", `${v}px`); else nombres[i >> 1]?.style.setProperty("--x", `${v}px`); });
@@ -68,6 +87,7 @@ export function Historia() {
             const fuera = lienzo.transferControlToOffscreen(), medir = () => { const { ancho, alto, dpr } = medida(caja); return { ancho, alto, dpr }; };
             decir({ t: "historia", id, lienzo: fuera, s: donde(), ramo: elegido.current, ...medir() }, [fuera]);
             avisar.current = (v) => decir({ t: "ramo", id, v });
+            repetir.current = (cual) => decir({ t: "acto", id, cual });
 
             const avanzar = () => {
                 pendiente = 0; if (!visible) return;
@@ -119,8 +139,10 @@ export function Historia() {
     }, []);
 
     const el = RAMOS[ramo]!.el;
+    /** Lo mismo que tocar la pieza en el dibujo. Solo se ve donde hay 3D. */
+    const otraVez = (cual: Acto, texto: string) => <button type="button" className="hi-repite" onClick={() => repetir.current?.(cual)}>{texto}</button>;
     const paso = (i: number, hora: "noche" | "dia" | undefined, contenido: ReactNode) => (
-        <li key={i} data-hora={hora} style={{ "--i": i } as CSSProperties}><Laminas paso={i} /><div className="hi-texto">{contenido}</div></li>
+        <li key={i} data-hora={hora} style={{ "--i": i } as CSSProperties}><Laminas paso={i} ramo={ramo} /><div className="hi-texto">{contenido}</div></li>
     );
     return (
         <section id="historia" ref={raiz} data-parada="" aria-labelledby="hi-titulo">
@@ -137,18 +159,22 @@ export function Historia() {
                         <legend className="hi-oculto">Ramo</legend>
                         {RAMOS.map((x, i) => <label key={x.nombre}><input type="radio" name="ramo" value={i} checked={i === ramo} onChange={() => setRamo(i)} /><span>{x.nombre}</span></label>)}
                     </fieldset>
+                    <button type="button" className="boton lleno hi-pedir" onClick={() => pedir.current()}>Pedir {el}</button>
                 </>)}
                 {paso(2, "noche", <>
                     <h3>El pedido entra solo</h3>
-                    <p>La tienda anota {el}, avisa que el pago llegó e imprime la etiqueta. Nadie tuvo que contestar un mensaje.</p>
+                    <p>La tienda anota {el}, revisa que el pago llegó e imprime el ticket. Nadie tuvo que contestar un mensaje.</p>
+                    {otraVez("pedido", "Imprimir el ticket de nuevo")}
                 </>)}
                 {paso(3, "dia", <>
                     <h3>Abres con una venta hecha</h3>
-                    <p>A las ocho subes la cortina y el pedido ya está esperando. Solo queda armar {el}.</p>
+                    <p>A las ocho subes la cortina y el pedido ya está pagado y esperando. Solo queda armar {el}.</p>
+                    {otraVez("venta", "Armarlo de nuevo")}
                 </>)}
                 {paso(4, "dia", <>
                     <h3>Y llega a la puerta</h3>
                     <p>Quien compró recibe {el} sin haber llamado a nadie. Y tú, mientras tanto, seguiste atendiendo tu local.</p>
+                    {otraVez("puerta", "Tocar el timbre de nuevo")}
                 </>)}
                 {paso(5, undefined, <>
                     <h3>Eso es lo que hago</h3>

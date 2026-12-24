@@ -2,7 +2,7 @@ import { Pose, type Pieza, type V3 } from "@/modules/barrio/kit";
 import { MAX_PIEZAS, type MotorBarrio, type Obra } from "@/modules/barrio/motor";
 import type { Tema } from "@/modules/esquina/protocolo";
 import { matriz, proyectar, type Camara } from "./camara";
-import { MAPA, SITIOS, camara, escena, hilos, hora, niebla, type NombreLugar } from "./guion";
+import { MAPA, SITIOS, camara, escena, hilos, hora, niebla, type Actos, type NombreLugar } from "./guion";
 import { crearMotorViaje, type Cuadro, type EnEscena } from "./motor";
 
 /**
@@ -12,6 +12,8 @@ import { crearMotorViaje, type Cuadro, type EnEscena } from "./motor";
 export interface Toma {
     /** En qué punto de la historia va (ver guion.ts) y qué ramo se eligió. */
     s: number; ramo: number; tema: Tema;
+    /** En qué va cada escena con reloj. Sin esto, se ven terminadas. */
+    actos?: Actos;
     ancho: number; alto: number; dpr: number; segundos: number;
     /** Lo que se gira la cámara con la mano, en radianes. */
     giro: number; sube: number;
@@ -41,7 +43,7 @@ export function crearEscenario(motor: MotorBarrio, { modesto = false } = {}) {
         return { ...c, ojo: [c.mira[0] + r * Math.cos(b) * Math.sin(a), Math.max(0.7, c.mira[1] + r * Math.sin(b)), c.mira[2] + r * Math.cos(b) * Math.cos(a)] };
     }
     function componer(t: Toma) {
-        const e = escena(t.s, t.ramo), c = orbitar(camara(t.s, t.ancho / t.alto), t.giro, t.sube);
+        const e = escena(t.s, t.ramo, t.actos), c = orbitar(camara(t.s, t.ancho / t.alto), t.giro, t.sube);
         puestos = [];
         for (const [nombre, s] of sitios) {
             const q = e[nombre]; if (!q || q.arma <= 0) continue;
@@ -55,7 +57,7 @@ export function crearEscenario(motor: MotorBarrio, { modesto = false } = {}) {
             s.extra[1] = s.resalte[0];
             puestos.push(s);
         }
-        cuadro = { ancho: t.ancho, alto: t.alto, dpr: t.dpr, camara: c, noche: hora(t.s, t.tema), segundos: t.segundos, niebla: niebla(t.s, t.ancho / t.alto), hilos: hilos(t.s).map((h) => ({ ...h, tinta: TINTAS[t.ramo] })) };
+        cuadro = { ancho: t.ancho, alto: t.alto, dpr: t.dpr, camara: c, noche: hora(t.s, t.tema), segundos: t.segundos, niebla: niebla(t.s, t.ancho / t.alto), hilos: hilos(t.s, t.actos).map((h) => ({ ...h, tinta: TINTAS[t.ramo] })) };
         ver = matriz(c, t.ancho / t.alto);
     }
     return {

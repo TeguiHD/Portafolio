@@ -381,7 +381,7 @@ export function crearKit({ temporada = null, modesto = false, semilla = 815 }: O
      * Una persona de maqueta, de pie en (x, z), que mira hacia `a` radianes. Mide 1,6 m; `escala` la achica (niños: 0,72).
      * brazos: ángulo de cada brazo desde colgando (0) hasta arriba (π).
      */
-    function persona(x: number, z: number, a = 0, { ropa = C.teja as number, pantalon = C.tinta as number, piel = 0xd9a07a, pelo = 0x3a2a22, brazos = [0.12, 0.12] as [number, number], escala = 1, sentada = false, y = 0 } = {}) {
+    function persona(x: number, z: number, a = 0, { ropa = C.teja as number, pantalon = C.tinta as number, piel = 0xd9a07a, pelo = 0x3a2a22, brazos = [0.12, 0.12] as [number, number] | null, escala = 1, sentada = false, y = 0 } = {}) {
         girar(x, y, z, a, () => {
             const s = escala;
             if (y < 0.05) sombra(0, 0, 0.36 * s, 0.32 * s, 0.7);
@@ -389,6 +389,7 @@ export function crearKit({ temporada = null, modesto = false, semilla = 815 }: O
             for (const l of [-1, 1]) {
                 if (sentada) { tubo([l * 0.1 * s, cadera * s, 0], [l * 0.11 * s, cadera * s, 0.36 * s], 0.075 * s, pantalon, 6); tubo([l * 0.11 * s, cadera * s, 0.36 * s], [l * 0.11 * s, 0.06 * s, 0.38 * s], 0.065 * s, pantalon, 6); caja(l * 0.11 * s, 0.045 * s, 0.44 * s, 0.13 * s, 0.09 * s, 0.24 * s, C.negro, 0.03 * s); }
                 else { tubo([l * 0.1 * s, cadera * s, 0], [l * 0.11 * s, 0.08 * s, 0], 0.082 * s, pantalon, 6, 0.066 * s); caja(l * 0.11 * s, 0.045 * s, 0.04 * s, 0.13 * s, 0.09 * s, 0.26 * s, C.negro, 0.03 * s); }
+                if (!brazos) continue; // se modelan aparte, para moverlos
                 const b = brazos[l < 0 ? 0 : 1], h = (cadera + 0.5) * s, m: V3 = [l * (0.2 + 0.3 * sin(b)) * s, h - 0.36 * cos(b) * s, 0.1 * s];
                 tubo([l * 0.19 * s, h, 0], m, 0.058 * s, ropa, 6, 0.046 * s); bola(m[0], m[1], m[2], 0.058 * s, 0.058 * s, 0.058 * s, piel, 6, 4);
             }

@@ -42,6 +42,40 @@ test("el ramo elegido sigue en los pasos que vienen", async ({ page }) => {
     for (const i of [2, 3, 4]) await expect(pasos.nth(i)).toContainText("el ramo de lirios");
 });
 
+test("donde no hay 3D, el ramo elegido también se ve en las imágenes", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/"); await irA(page, 1);
+    const imagen = (i: number) => page.locator(".hi-pasos > li").nth(i).locator(".hi-lamina img").first();
+    for (const [nombre, archivo] of [["Rosas", "-rosas-"], ["Lirios", "-lirios-"], ["Girasoles", ""]] as const) {
+        await page.getByRole("radio", { name: nombre }).check();
+        for (const i of [1, 2, 3, 4]) {
+            await irA(page, i);
+            await expect.poll(() => imagen(i).evaluate((e: HTMLImageElement) => (e.complete && e.naturalWidth > 300 ? e.currentSrc : "")), `${nombre}, paso ${i + 1}`).toMatch(archivo ? new RegExp(`/historia/${i + 1}${archivo}`) : new RegExp(`/historia/${i + 1}-(?:ancha|alta)-`));
+        }
+        await irA(page, 1);
+    }
+});
+
+for (const calma of [false, true]) test(`pedir el ramo lleva a la florería${calma ? " (con menos movimiento, de una vez)" : ""}`, async ({ page }) => {
+    test.slow();
+    if (calma) await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/"); if (!calma) await viva(page);
+    await irA(page, 1); await page.getByRole("radio", { name: "Rosas" }).check();
+    await page.getByRole("button", { name: "Pedir el ramo de rosas" }).click();
+    const titulo = page.getByRole("heading", { name: "El pedido entra solo" });
+    await expect.poll(() => titulo.evaluate((e) => { const b = e.getBoundingClientRect(); return b.top > 0 && b.bottom < innerHeight; }), { timeout: 12_000 }).toBe(true);
+    const otra = page.getByRole("button", { name: "Imprimir el ticket de nuevo" });
+    if (calma) await expect(otra).toBeHidden(); else await otra.click();
+});
+
+test("un gesto corta el viaje del pedido", async ({ page }) => {
+    test.slow();
+    await page.goto("/"); await viva(page); await irA(page, 1);
+    await page.getByRole("button", { name: /^Pedir el ramo/ }).click(); await page.waitForTimeout(700);
+    await page.mouse.move(700, 300); await page.mouse.wheel(0, -40); await page.waitForTimeout(400);
+    const y = await page.evaluate(() => scrollY); await page.waitForTimeout(900);
+    expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(4);
+});
+
 test("la hora del cuento corre con el scroll y vuelve al tema de la página", async ({ page }) => {
     test.slow();
     await page.goto("/"); await page.evaluate(() => { document.documentElement.dataset.tema = "claro"; }); await viva(page);
