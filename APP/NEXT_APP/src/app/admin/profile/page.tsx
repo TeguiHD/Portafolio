@@ -1,6 +1,8 @@
+import { auth } from "@/lib/auth";
 import { verifyAnyRole } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import { lookupIPs } from "@/lib/geo-ip";
+import { sesionVigente } from "@/lib/sesion-inactiva";
 import { llavesDe, sitioDeLlaves } from "@/lib/llaves.server";
 import { ProfilePageClient } from "./client";
 
@@ -17,6 +19,7 @@ function settledValue<T>(result: PromiseSettledResult<T>, fallback: T, label: st
 
 export default async function ProfilePage() {
     const session = await verifyAnyRole();
+    const estaSesion = (await auth())?.user?.sessionTokenId;
 
     const user = await prisma.user.findUnique({
         where: { id: session.user.id },
@@ -45,13 +48,10 @@ export default async function ProfilePage() {
         llavesResult,
     ] = await Promise.allSettled([
         prisma.userSession.findMany({
-            where: {
-                userId: session.user.id,
-                isActive: true,
-                expiresAt: { gt: new Date() },
-            },
+            where: { userId: session.user.id, ...sesionVigente() },
             select: {
                 id: true,
+                tokenId: true,
                 browser: true,
                 device: true,
                 os: true,
@@ -125,6 +125,7 @@ export default async function ProfilePage() {
 
                 return {
                     id: s.id,
+                    actual: s.tokenId === estaSesion,
                     browser: s.browser,
                     device: s.device,
                     os: s.os,

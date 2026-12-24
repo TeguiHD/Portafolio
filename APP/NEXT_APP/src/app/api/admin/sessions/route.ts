@@ -7,6 +7,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { sesionVigente } from "@/lib/sesion-inactiva";
 import { createAuditLog, AuditActions } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
@@ -25,11 +26,7 @@ export async function GET() {
         const userId = session.user.id;
 
         const sessions = await prisma.userSession.findMany({
-            where: {
-                userId,
-                isActive: true,
-                expiresAt: { gt: new Date() },
-            },
+            where: { userId, ...sesionVigente() },
             orderBy: { lastActivity: "desc" },
             select: {
                 id: true,
@@ -46,9 +43,11 @@ export async function GET() {
             },
         });
 
+        // El identificador del token no sale del servidor: solo cuál es la de esta petición.
+        const actual = session.user.sessionTokenId;
         return NextResponse.json({
             success: true,
-            data: sessions,
+            data: sessions.map(({ tokenId, ...s }) => ({ ...s, actual: tokenId === actual })),
             count: sessions.length,
         });
     } catch (error) {
@@ -77,14 +76,14 @@ export async function DELETE(request: NextRequest) {
         const { sessionId, revokeAll } = body;
 
         if (revokeAll) {
-            // Revoke all other sessions (keep current)
-            // We need the current token ID from the JWT, but we don't have easy access here
-            // So we'll use a simpler approach: revoke all sessions except the most recent one
+            // Todas menos esta: la que hace la petición se reconoce por su token, no por ser la más reciente.
+            const actual = session.user.sessionTokenId;
+            if (!actual) return NextResponse.json({ error: "No se pudo reconocer esta sesión" }, { status: 409 });
             const result = await prisma.userSession.updateMany({
                 where: {
                     userId,
                     isActive: true,
-                    id: { not: sessionId }, // If sessionId provided, exclude it
+                    tokenId: { not: actual },
                 },
                 data: {
                     isActive: false,
