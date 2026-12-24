@@ -1,0 +1,21 @@
+/* /investigacion/idiomas (id-). El azul grisáceo es lo que ocupa el inglés; el naranjo, lo que se paga de más. */
+.id, .id-cuadros, .id-barras { --base: #9db3cf; --base-t: #0f1a31; --mas: #c2570c; --mas-t: #fff; } :root:not([data-tema="claro"]) :is(.id, .id-cuadros, .id-barras) { --base: #3b5175; --base-t: #eef4ff; --mas: #f08c3e; --mas-t: #241001; }
+.id { display: grid; gap: clamp(38px, calc(4.4vw / var(--z, 1)), 60px); } .id-grupo { display: grid; gap: 20px; min-width: 0; } .id-grupo + .id-grupo { padding-top: clamp(30px, calc(3.6vw / var(--z, 1)), 46px); border-top: 1px solid var(--linea); }
+.id h2 { margin: 0; font-size: clamp(22px, calc(2.4vw / var(--z, 1)), 32px); font-weight: 700; letter-spacing: -.022em; line-height: 1.12; text-wrap: balance; }
+.id fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } .id legend { margin-bottom: 7px; padding: 0; color: var(--mut); font-size: 15px; }
+.id-frase, .id-mio { display: grid; gap: 8px; } .id-mio { min-height: 92px; align-content: start; }
+.id-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 20px; margin: 0; color: var(--mut); font-size: 16px; font-variant-numeric: tabular-nums; } .id-cab b { color: var(--txt); font-size: 18px; }
+.id-texto { margin: 0; max-width: 78ch; color: var(--txt); font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
+.id-cuadros { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 3px; margin: 0; }
+.id-cuadros span { display: grid; place-items: center; min-width: 0; height: 34px; padding: 0 3px; border-radius: 4px; background: var(--base); color: var(--base-t); font-size: 14.5px; font-weight: 600; white-space: pre; overflow: hidden; } .id-cuadros [data-largo] { font-size: 12px; letter-spacing: -.02em; }
+.id-cuadros [data-de="mas"] { background: var(--mas); color: var(--mas-t); }
+.id-frase .id-cuadros span { animation: id-cae .28s ease-out both; } @keyframes id-cae { from { translate: 0 -8px; opacity: .2; } }
+.id .id-barras, .id-barras { width: 100%; border-collapse: collapse; } .id-barras thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hm-experimento .id-barras :is(th, td), .id-barras :is(th, td) { padding: 6px 0; border: 0; color: var(--txt); font-size: 16px; font-weight: 550; text-align: left; } .id-barras tbody th { width: 9.4em; padding-right: 14px !important; }
+.id-barras td { display: grid; grid-template-columns: minmax(0, 1fr) 2.9em; align-items: center; gap: 12px; font-variant-numeric: tabular-nums; } .id-barras b { text-align: right; }
+/* La escala llega a 2,6 veces el inglés: cabe hasta el extremo del rango más ancho. */
+.id-barra { position: relative; display: block; height: 22px; --u: calc(100% / 2.6); } .id-barra::after { content: ""; position: absolute; inset: -6px auto -6px var(--u); width: 1.5px; background: var(--mut); }
+.id-barra i { position: absolute; inset-block: 0; left: 0; width: calc(min(var(--r), 1) * var(--u)); background: var(--base); transition: width .35s ease-out, left .35s ease-out; } .id-barra i[data-de="mas"] { left: calc(var(--u) + 2px); width: max(0px, calc((var(--r) - 1) * var(--u) - 2px)); border-radius: 0 4px 4px 0; background: var(--mas); }
+.id-barra u { position: absolute; top: 50%; left: calc(var(--a) * var(--u)); width: calc((var(--b) - var(--a)) * var(--u)); height: 2px; margin-top: -1px; background: var(--txt); text-decoration: none; transition: left .35s ease-out, width .35s ease-out; } .id-barra u::before, .id-barra u::after { content: ""; position: absolute; top: -4px; width: 2px; height: 10px; background: inherit; } .id-barra u::after { right: 0; }
+@media (max-width: 560px) { .id-cuadros { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); } .id-cuadros span { height: 30px; font-size: 13px; } .id-cuadros [data-largo] { font-size: 10.5px; } .id-barras tbody th { width: 7.2em; } }
+@media (prefers-reduced-motion: reduce) { .id-frase .id-cuadros span { animation: none; } .id-barra i, .id-barra u { transition: none; } }

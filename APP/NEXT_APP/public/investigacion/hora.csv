@@ -1,0 +1,15 @@
+sistema,cual_2330_elige,minutos_al_sumar_una_hora,que_hace_con_las_0030_inexistentes
+"JavaScript, Date",1,120,01:30
+"JavaScript, Temporal",1,60,01:30
+"Luxon",1,60,01:30
+"Day.js",1,60,01:30
+"date-fns-tz",1,60,23:30
+"Python, zoneinfo",1,120,01:30
+"PHP",1,120,01:30
+"Java, java.time",1,60,01:30
+"Go",1,60,23:30
+"Ruby, Time",2,60,01:30
+"GNU date",1,60,error
+"systemd, temporizador",1,,salta
+"PostgreSQL",2,60,01:30
+"MariaDB",1,120,error
