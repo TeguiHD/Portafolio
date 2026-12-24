@@ -55,11 +55,11 @@ export function Historia() {
             const alMensaje = (m: DelBarrio) => {
                 if (terminado) return;
                 if (m.t === "falla") quitar(); // vuelven las láminas
-                // Encendida mediría un poco menos (los enlaces de los lugares pasan a la escena). Conserva su alto: quien va saltando a una sección de más abajo llega donde corresponde.
+                // Encendida mide un poco menos (los enlaces de los lugares pasan a la escena). La diferencia queda como margen: quien va saltando a una sección de más abajo llega donde corresponde, y adentro nada se estira.
                 if (m.t === "lista") requestAnimationFrame(() => {
-                    const ancho = innerWidth, soltar = () => { if (innerWidth !== ancho) { r.style.removeProperty("min-height"); removeEventListener("resize", soltar); } };
-                    r.style.minHeight = `${r.offsetHeight}px`; addEventListener("resize", soltar); limpiezas.push(() => { r.style.removeProperty("min-height"); removeEventListener("resize", soltar); });
+                    const ancho = innerWidth, alto = r.offsetHeight, soltar = () => { if (innerWidth !== ancho) { r.style.removeProperty("margin-bottom"); removeEventListener("resize", soltar); } };
                     r.dataset.viva = "";
+                    r.style.marginBottom = `${alto - r.offsetHeight}px`; addEventListener("resize", soltar); limpiezas.push(() => { r.style.removeProperty("margin-bottom"); removeEventListener("resize", soltar); });
                 });
                 // Tocar el ramo que ya estaba elegido es pedirlo.
                 if (m.t === "accion") anotar("3d", `historia:${m.pieza}`);

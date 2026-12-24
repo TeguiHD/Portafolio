@@ -306,11 +306,11 @@ test.describe("portada: las secciones de abajo se calculan al acercarse", () => 
         expect(Math.abs(await arriba(page, "#juegos"))).toBeLessThanOrEqual(3);
     });
 
-    test("la historia mide lo mismo antes y después de encenderse, también si la página va en camino a otra parte", async ({ page }) => {
+    test("lo que sigue a la historia no se mueve cuando ella se enciende, tampoco si la página va en camino a otra parte", async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
         await page.addInitScript(() => {
             const w = window as unknown as { altos: [boolean, number][] }; w.altos = [];
-            const mirar = () => { const h = document.querySelector<HTMLElement>("#historia"); if (h && document.readyState === "complete") { const v = [h.dataset.viva !== undefined, h.offsetHeight] as [boolean, number], u = w.altos.at(-1); if (!u || u[0] !== v[0] || u[1] !== v[1]) w.altos.push(v); } requestAnimationFrame(mirar); };
+            const mirar = () => { const h = document.querySelector<HTMLElement>("#historia"); if (h?.nextElementSibling && document.readyState === "complete") { const v = [h.dataset.viva !== undefined, Math.round(h.nextElementSibling!.getBoundingClientRect().top - h.getBoundingClientRect().top)] as [boolean, number], u = w.altos.at(-1); if (!u || u[0] !== v[0] || u[1] !== v[1]) w.altos.push(v); } requestAnimationFrame(mirar); };
             requestAnimationFrame(mirar);
         });
         await page.goto(PORTADA); await page.waitForTimeout(300); await page.mouse.wheel(0, 400); await expect(page.locator("#historia")).toHaveAttribute("data-viva", "", { timeout: 15_000 }); await page.waitForTimeout(500);

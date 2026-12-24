@@ -73,8 +73,7 @@
 
 /* Con 3D. */
 #historia[data-viva] { background: linear-gradient(var(--fondo), var(--cielo) calc(46svh / var(--z, 1)), var(--cielo) calc(100% - 40svh / var(--z, 1)), var(--fondo)); }
-/* Encendida conserva el alto que tenía (Historia.tsx). La lista no se estira: lo que sobra alarga la última escena, y ni las paradas ni el texto se corren. */
-#historia[data-viva] .hi-pasos { align-self: start; pointer-events: none; }
+#historia[data-viva] .hi-pasos { pointer-events: none; }
 #historia[data-viva] .hi-pasos > li { background: none; }
 #historia[data-viva] .hi-pasos > li::before, #historia[data-viva] .hi-lamina { display: none; }
 #historia[data-viva] .hi-texto > :is(a, button, fieldset, .acciones) { pointer-events: auto; }
@@ -128,7 +127,7 @@
   #historia[data-viva] .hi-escena::after { background: linear-gradient(to top, var(--cielo) 22%, color-mix(in srgb, var(--cielo) 80%, transparent) 40%, transparent 56%); mask-image: none; }
   #historia[data-viva] .hi-reloj { font-size: 26px; border-radius: 9px; top: 84px; bottom: auto; right: var(--margen); }
   #historia[data-viva] .hi-mapa a { font-size: 13px; padding: 4px 8px 5px; }
-  .hi-mapa { margin-inline: var(--margen); }
+  .hi-mapa { gap: 2px 20px; margin: 10px var(--margen) 16px; }
   @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
     @media (prefers-reduced-motion: no-preference) { #historia[data-viva] .hi-texto { animation-range: cover 34% cover 42%, cover 57% cover 65%; } }
   }
