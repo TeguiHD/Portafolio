@@ -10,4 +10,4 @@ export const MENU_JUEGOS = [
     { slug: "pichanga", nombre: "Pichanga" },
     { slug: "volantines", nombre: "Volantines" },
 ] as const;
-export const TOTAL_JUEGOS = 18;
+export const TOTAL_JUEGOS = 19;

@@ -32,6 +32,8 @@ export interface Servicio {
     noConviene: string;
     caso: { titulo: string; enlace?: string; texto: string; medidas: Medida[] };
     otroCaso?: { titulo: string; enlace?: string; texto: string };
+    /** Algo del sitio para probar lo que dice la página. */
+    prueba?: { titulo: string; texto: string; enlace: string; ir: string };
     faq: { question: string; answer: string }[];
 }
 
@@ -124,6 +126,12 @@ export const SERVICIOS: Servicio[] = [
             titulo: "El portal de clientes de este sitio",
             enlace: "/cotizacion",
             texto: "Las propuestas llegan con folio a un portal donde el cliente las lee y las firma en línea, con su nombre y su RUT; la firma queda guardada junto a la versión exacta que firmó.",
+        },
+        prueba: {
+            titulo: "Lo que pasa cuando el sistema falla de noche",
+            texto: "Un sistema también hay que cuidarlo: servicios que no vuelven, discos llenos, permisos y certificados. Hice un juego con cinco fallas así, en un servidor simulado, que se arreglan desde la consola.",
+            enlace: "/juegos/turno-de-noche",
+            ir: "Hacer el turno de noche",
         },
         faq: [
             { question: "¿Cuánto cuesta una intranet o un sistema interno?", answer: PRECIO },

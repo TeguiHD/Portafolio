@@ -148,6 +148,13 @@ export default async function PaginaServicio({ params }: Props) {
                                     <p>{s.otroCaso.texto}</p>
                                 </div>
                             ) : null}
+                            {s.prueba ? (
+                                <div className="sv-caso-texto sv-prueba">
+                                    <h3>{s.prueba.titulo}</h3>
+                                    <p>{s.prueba.texto}</p>
+                                    <Link className="enlace-ir" href={s.prueba.enlace}>{s.prueba.ir}</Link>
+                                </div>
+                            ) : null}
                         </div>
                     </Vista>
                 </section>

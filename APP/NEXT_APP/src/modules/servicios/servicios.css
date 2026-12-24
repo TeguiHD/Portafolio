@@ -67,6 +67,8 @@
 .sv-caso-cuerpo:not(:has(.sv-cifras)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .sv-caso-texto h3 { font-size: clamp(28px, calc(3.2vw / var(--z, 1)), 44px); letter-spacing: -.025em; }
 .sv-caso-texto p { margin: 14px 0 22px; max-width: 60ch; color: var(--mut); font-size: 17px; line-height: 1.65; }
+.sv-prueba { grid-column: 1 / -1; padding-top: 28px; border-top: 1px solid var(--linea); }
+.sv-prueba h3 { font-size: clamp(22px, calc(2.2vw / var(--z, 1)), 30px); }
 .sv-otro-caso { padding-left: clamp(0px, calc(3vw / var(--z, 1)), 40px); border-left: 1px solid var(--linea); }
 .sv-cifras { min-width: 0; }
 .sv-marcador { padding: clamp(18px, calc(3vw / var(--z, 1)), 34px); border-radius: 28px; border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 74%, transparent); }
