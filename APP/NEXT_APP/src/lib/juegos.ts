@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "taca-taca" | "pool" | "rayuela" | "dudo" | "la-feria" | "turno-de-noche" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "taca-taca" | "guerra-de-agua" | "pool" | "rayuela" | "dudo" | "carioca" | "la-feria" | "turno-de-noche" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 /** Con quién se juega: el filtro de /juegos. */
 export type ConQuien = "solo" | "bot" | "duo" | "linea";
@@ -75,6 +75,27 @@ export const JUEGOS: Juego[] = [
         },
         creditos: [],
         tam: [1240, 760],
+    },
+    {
+        slug: "guerra-de-agua",
+        nombre: "Guerra de agua",
+        resumen: "Tres contra tres en un pasaje con el grifo abierto. Pistolas de agua, globos y una vecina con un balde. En 3D, contra bots o por enlace hasta seis.",
+        descripcion: "Una tarde de verano en un pasaje chileno, en 3D: dos equipos de tres, pistolas de agua, globos y el grifo abierto al medio. "
+            + "Quien se empapa se va a secar tres segundos y le da un punto al otro equipo. El agua se acaba: en la llave de tu lado cargas "
+            + "tranquilo y en el grifo el doble de rápido, pero salpica. Los autos y las jardineras tapan el chorro, los globos pasan por "
+            + "encima, y cada cierto rato una vecina tira un balde. Son dos minutos contra bots en tres niveles, o por enlace con hasta seis "
+            + "personas y sin cuenta: los puestos libres los juegan bots.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "Tres contra tres, con bots o por enlace hasta seis",
+        con: ["bot", "linea"],
+        genero: "Acción",
+        controles: {
+            pc: ["Correr: WASD o las flechas", "Apuntar: el mouse", "Regar: clic, o Espacio para que apunte solo", "Tirar un globo: clic derecho, o E", "Pausa: P o Escape", "Mando: palancas para correr y apuntar, gatillos para regar y tirar"],
+            tactil: ["Correr: el dedo izquierdo, en cualquier parte", "Apuntar y regar: el dedo derecho; con un toque apunta solo", "Tirar un globo: el botón rojo, o arrástralo para elegir dónde cae"],
+        },
+        creditos: [],
+        tam: [1240, 780],
     },
     {
         slug: "pool",
@@ -135,6 +156,28 @@ export const JUEGOS: Juego[] = [
         controles: {
             pc: ["Elegir la pinta: clic en el dado, o flechas izquierda y derecha", "Cambiar la cantidad: los botones − y +, o flechas arriba y abajo", "Cantar: el botón amarillo, o Enter", "Dudar o calzar: los botones, o D y C", "Apurar a los bots y seguir: clic en la mesa, o Espacio"],
             tactil: ["Elegir la pinta: toca el dado", "Cambiar la cantidad: − y +", "Cantar, dudar o calzar: los botones de abajo", "Apurar a los bots y seguir: toca la mesa"],
+        },
+        creditos: [],
+        tam: [1240, 780],
+    },
+    {
+        slug: "carioca",
+        nombre: "Carioca",
+        resumen: "La carioca de las vacaciones: tríos, escalas y comodines, ronda a ronda. Contra uno a tres bots o por enlace hasta cuatro personas, sin cuenta.",
+        descripcion: "La carioca que se juega en Chile, con dos mazos y cuatro comodines. Cada ronda pide algo distinto: dos tríos, un trío y una "
+            + "escala, dos escalas, y así hasta la escala completa. En tu turno sacas una carta del mazo o del pozo y botas otra; cuando juntas "
+            + "lo que pide la ronda te bajas, y desde el turno siguiente puedes botar cartas en los juegos de cualquiera. Quien se queda sin "
+            + "cartas cierra la ronda y al resto le suman las suyas. Se juega a tres, seis o nueve rondas, contra bots en tres niveles o por "
+            + "enlace con hasta cuatro personas: a cada una le llega su mano cifrada, y si alguien se corta, un bot juega por esa persona "
+            + "hasta que vuelva.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "Contra bots o por enlace hasta cuatro",
+        con: ["bot", "linea"],
+        genero: "Cartas",
+        controles: {
+            pc: ["Sacar: clic en el mazo o en el pozo, o M y P", "Elegir una carta: clic, o flechas y Enter", "Ordenar la mano: arrastra la carta, o Mayús y flechas", "Bajarse: el botón amarillo, o J", "Botar: arrastra la carta al pozo o a un juego, o elígela y usa B o C"],
+            tactil: ["Sacar: toca el mazo o el pozo", "Elegir una carta: tócala", "Ordenar la mano: arrastra la carta", "Bajarse o botar: los botones de abajo, o arrastra la carta al pozo o a un juego"],
         },
         creditos: [],
         tam: [1240, 780],

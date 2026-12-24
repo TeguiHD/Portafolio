@@ -5,7 +5,7 @@ import { expect, test, type Page } from "@playwright/test";
  * igual para los tableros (crece el juego entero, con su panel) y para las escenas (crece la cancha, la mesa o el cielo).
  */
 const TABLEROS = ["gato", "cuatro-en-linea", "damas", "reversi", "sudoku", "buscaminas", "empalme", "colectivo", "la-feria", "comuna", "ajedrez"];
-const ESCENAS = ["pichanga", "taca-taca", "pool", "rayuela", "dudo", "volantines"];
+const ESCENAS = ["pichanga", "taca-taca", "guerra-de-agua", "pool", "rayuela", "dudo", "carioca", "volantines"];
 const llena = (page: Page) => page.locator("[data-llena]:popover-open");
 const quieta = (page: Page) => expect(page.locator("html[data-crece]")).toHaveCount(0);
 
@@ -47,10 +47,20 @@ for (const slug of ESCENAS) test(`${slug}: «Empezar» llena la ventana; Escape 
     await empezar.click(); await cubre(page);
     await expect(escena).toHaveAttribute("data-momento", "jugando"); await expect(escena).toBeFocused();
     await page.keyboard.press("Escape");
-    if (!["pool", "rayuela", "dudo"].includes(slug)) { await expect(escena).toHaveAttribute("data-momento", "pausa"); await page.keyboard.press("Escape"); }
+    if (!["pool", "rayuela", "dudo", "carioca"].includes(slug)) { await expect(escena).toHaveAttribute("data-momento", "pausa"); await page.keyboard.press("Escape"); }
     await expect(llena(page)).toHaveCount(0); await quieta(page);
     expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(3); await expect(escena).toBeFocused();
     expect(errores).toEqual([]);
+});
+
+// El velo de la pausa es oscuro en los dos temas: el botón de salir va siempre en claro.
+for (const slug of ["pichanga", "taca-taca", "guerra-de-agua", "volantines"]) test(`${slug}: en pausa y con tema claro, el botón de salir se lee`, async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("tema", "claro"));
+    await page.goto(`/juegos/${slug}`); await page.waitForLoadState("networkidle");
+    await page.getByRole("button", { name: "Empezar", exact: true }).click(); await cubre(page); await page.keyboard.press("Escape");
+    const salir = page.getByRole("button", { name: /^Salir/ }); await expect(salir).toBeVisible();
+    const tinta = await salir.evaluate((b) => { const c = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!; c.fillStyle = getComputedStyle(b).color; c.fillRect(0, 0, 1, 1); return [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)]; });
+    expect(Math.min(...tinta)).toBeGreaterThan(200);
 });
 
 test("sin venir de «Jugar», crece con la primera jugada; si la persona lo achica, no vuelve a crecer solo", async ({ page }) => {
@@ -66,6 +76,7 @@ test("sin venir de «Jugar», crece con la primera jugada; si la persona lo achi
 });
 
 test("a toda la ventana, tocar una parte vacía no lo achica ni pierde el siguiente clic", async ({ page }) => {
+    test.setTimeout(90_000); // Abre los once tableros: con el equipo ocupado no alcanza en 30 s.
     for (const slug of TABLEROS) {
         await page.goto(`/juegos/${slug}#jugar`); await expect(llena(page), slug).toHaveCount(1); await quieta(page);
         await page.mouse.click(4, 716); await page.waitForTimeout(150); await expect(llena(page), slug).toHaveCount(1); await quieta(page);
@@ -92,7 +103,7 @@ test("con menos movimiento el cambio es inmediato", async ({ page }) => {
 for (const [nombre, width, height] of [["ventana chica", 620, 480], ["teléfono", 390, 844], ["teléfono acostado", 844, 390], ["tableta", 820, 1180], ["cine", 3840, 2160], ["reloj", 240, 280]] as const)
     test(`cabe en ${nombre} (${width}×${height})`, async ({ page }) => {
         test.setTimeout(90_000); await page.setViewportSize({ width, height });
-        for (const slug of ["cuatro-en-linea", "sudoku", "la-feria", "pichanga", "pool", "rayuela", "dudo"]) {
+        for (const slug of ["cuatro-en-linea", "sudoku", "la-feria", "pichanga", "guerra-de-agua", "pool", "rayuela", "dudo", "carioca"]) {
             await page.goto(`/juegos/${slug}#jugar`);
             if (ESCENAS.includes(slug)) await page.getByRole("button", { name: "Empezar", exact: true }).click();
             await cubre(page); const m = await cabe(page, ".pt-tablero");
@@ -130,7 +141,7 @@ for (const [width, height] of [[320, 640], [360, 740], [390, 844], [844, 390], [
         await ctx.close();
     });
 
-for (const [ancho, alto] of [[390, 844], [844, 390], [320, 568]] as const) for (const juego of ["pichanga", "taca-taca", "pool", "rayuela", "dudo"]) test(`${juego} por enlace a ${ancho} × ${alto}: la tarjeta de la sala cabe en la cancha`, async ({ browser }) => {
+for (const [ancho, alto] of [[390, 844], [844, 390], [320, 568]] as const) for (const juego of ["pichanga", "taca-taca", "guerra-de-agua", "pool", "rayuela", "dudo", "carioca"]) test(`${juego} por enlace a ${ancho} × ${alto}: la tarjeta de la sala cabe en la cancha`, async ({ browser }) => {
     const ctx = await browser.newContext({ viewport: { width: ancho, height: alto }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
     await page.goto(`/juegos/${juego}?sala=ABC234`); const tarjeta = page.locator(".pt-previa"); await expect(tarjeta).toBeVisible();
     // El marcador en cero no se asoma detrás de la tarjeta (en el Pool la regla vivía en una hoja que no carga).

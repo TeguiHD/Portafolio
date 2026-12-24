@@ -1,0 +1,29 @@
+/* Guerra de agua (prefijo ga-). La cancha y el marcador vienen de comun/cancha.css. */
+.ga-escenario { container: agua / size; background: linear-gradient(#1b2f4d, #10203a); }
+:root[data-tema="claro"] .ga-escenario { background: linear-gradient(#bfe3ef, #8fc7dc); }
+.ga-escenario canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ga-encima { pointer-events: none; }
+.ga-escenario[data-momento="jugando"] { cursor: crosshair; }
+@container partida (max-width: 620px) { .ga-escenario:not([data-llena]) { aspect-ratio: .72; } }
+.ga-aviso { top: 26%; font-size: clamp(28px, 6.5cqi, 72px); }
+.ga-aviso[data-chico] { top: 10%; font-size: clamp(22px, 4cqi, 42px); color: #ffd98f; }
+.ga-sin { position: relative; max-width: 40ch; margin: 0; padding: 20px; font-size: 17px; line-height: 1.5; text-align: center; }
+.ga-centro { background: rgb(9 20 38 / .34); }
+.ga-escenario[data-momento="antes"] .ga-centro { background: none; }
+.ga-escenario[data-momento="antes"] .pi-tanteo { visibility: hidden; }
+.ga-tabla { display: grid; gap: 4px; margin: 14px auto 0; padding: 0; width: min(260px, 80cqi); list-style: none; font-size: 17px; text-align: left; }
+.ga-tabla li { display: flex; justify-content: space-between; gap: 16px; padding: 5px 2px; border-bottom: 1px solid rgb(255 255 255 / .28); }
+.ga-tabla li::before { content: ""; width: 10px; height: 10px; margin: auto 0; border-radius: 50%; background: #14b8a6; } .ga-tabla li[data-e="1"]::before { background: #f2643d; } .ga-tabla b { margin-left: auto; font-variant-numeric: tabular-nums; }
+/* Las palancas aparecen donde se apoya cada dedo. */
+.ga-palanca { position: absolute; left: 0; top: 0; width: 116px; height: 116px; margin: -58px 0 0 -58px; translate: var(--x, 0) var(--y, 0); border: 2px solid rgb(255 255 255 / .5); border-radius: 50%; background: rgb(9 20 38 / .22); pointer-events: none; opacity: 0; transition: opacity .15s; }
+.ga-palanca[data-ve="si"] { opacity: 1; }
+.ga-palanca::after { content: ""; position: absolute; left: 50%; top: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgb(255 255 255 / .82); translate: var(--dx, 0) var(--dy, 0); }
+.ga-palanca[data-que="mira"]::after { background: rgb(127 214 255 / .92); }
+.ga-globo { position: absolute; right: max(18px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); width: 76px; height: 76px; display: grid; place-items: center; padding: 0; border: 2px solid rgb(255 255 255 / .7); border-radius: 50%; background: rgb(200 52 88 / .82); color: #fff; touch-action: none; }
+.ga-globo:active { scale: .93; } .ga-globo svg { width: 38px; fill: rgb(255 255 255 / .92); stroke: #fff; stroke-width: 1.8; stroke-linecap: round; }
+.ga-ayuda { position: absolute; left: 0; right: 0; bottom: max(118px, calc(env(safe-area-inset-bottom) + 118px)); margin: 0; padding: 0 24px; font-size: 16px; font-weight: 600; text-align: center; text-wrap: balance; text-shadow: 0 1px 6px rgb(9 20 38 / .9); pointer-events: none; animation: ga-se-va 5.5s ease-in both; }
+@keyframes ga-se-va { 0%, 82% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.ga-reglas { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; color: var(--mut); font-size: 14.5px; line-height: 1.45; }
+@media (max-height: 480px) { .ga-ayuda { bottom: 14px; padding-inline: 120px; } .ga-globo { width: 68px; height: 68px; } }
+/* Con la pantalla parada la ayuda queda sobre el cielo: de día va en tinta oscura. */
+@media (orientation: portrait) { :root[data-tema="claro"] .ga-ayuda { color: #10203a; text-shadow: none; } }
