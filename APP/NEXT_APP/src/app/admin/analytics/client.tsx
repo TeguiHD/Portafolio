@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState, useRef } from "react";
+import { useMemo, useState, useRef, type ReactNode } from "react";
 import { Curva } from "@/modules/admin/components/Curva";
-import { ReferrerIcon, getReferrerDisplayName } from "@/components/admin/ReferrerIcons";
+import { ReferrerIcon } from "@/components/admin/ReferrerIcons";
+import { nombreOrigen } from "@/lib/origen-visita";
 import type { DatosVisitas } from "./datos";
 
 type DateRangeOption = {
@@ -17,29 +18,6 @@ const dateRangeOptions: DateRangeOption[] = [
     { label: "30 días", detalle: "últimos 30 días", days: 30 },
     { label: "90 días", detalle: "últimos 90 días", days: 90 },
 ];
-
-// Nombres legibles de las rutas públicas (el panel, el portal y /api no se cuentan).
-const pathDisplayNames: Record<string, string> = {
-    "/": "Inicio",
-    "/herramientas": "Herramientas",
-    "/blog": "Blog",
-    "/privacidad": "Privacidad",
-    "/terminos": "Términos",
-};
-
-function getPathDisplayName(path: string): string {
-    if (pathDisplayNames[path]) return pathDisplayNames[path];
-
-    for (const prefijo of ["/herramientas/", "/blog/"]) {
-        if (path.startsWith(prefijo)) {
-            const nombre = path.slice(prefijo.length).replace(/-/g, " ");
-            const seccion = prefijo === "/blog/" ? "Blog: " : "";
-            return seccion + nombre.charAt(0).toUpperCase() + nombre.slice(1);
-        }
-    }
-
-    return path;
-}
 
 // El mismo formato que «Hoy»: así la cifra de 30 días se lee igual en las dos pantallas.
 const numero = new Intl.NumberFormat("es-CL");
@@ -67,7 +45,7 @@ function Globo({ valor, etiqueta }: { valor: number; etiqueta: string }) {
     );
 }
 
-export default function AnalyticsPageClient({ inicial }: { inicial: DatosVisitas }) {
+export default function AnalyticsPageClient({ inicial, children }: { inicial: DatosVisitas; children?: ReactNode }) {
     const [data, setData] = useState<DatosVisitas>(inicial);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -110,23 +88,11 @@ export default function AnalyticsPageClient({ inicial }: { inicial: DatosVisitas
         return Math.max(...data.pageViewsByDay.map((d) => d.views));
     }, [data]);
 
-    const ctaEntries = useMemo(() => {
-        if (!data?.ctaClicks) return [] as { action: string; clicks: number; percentage: number }[];
-        const total = Object.values(data.ctaClicks).reduce((acc, n) => acc + n, 0) || 1;
-        return Object.entries(data.ctaClicks)
-            .sort((a, b) => b[1] - a[1])
-            .map(([action, clicks]) => ({
-                action,
-                clicks,
-                percentage: Math.round((clicks / total) * 100),
-            }));
-    }, [data]);
-
     const referrers = useMemo(() => {
         if (!data?.topReferrers) return [];
         return data.topReferrers.map((ref) => ({
             source: ref.source,
-            displayName: getReferrerDisplayName(ref.source || "Directo"),
+            displayName: nombreOrigen(ref.source),
             visits: ref.visits,
         }));
     }, [data]);
@@ -137,7 +103,7 @@ export default function AnalyticsPageClient({ inicial }: { inicial: DatosVisitas
         const totalViews = data.pageViews || 1;
         return data.topPages.map((page) => ({
             path: page.path,
-            displayName: getPathDisplayName(page.path),
+            displayName: page.nombre,
             visits: page.visits,
             percentage: Math.round((page.visits / totalViews) * 100),
         }));
@@ -146,7 +112,7 @@ export default function AnalyticsPageClient({ inicial }: { inicial: DatosVisitas
     const overviewStats = [
         { label: "Visitas", value: data.pageViews },
         { label: "Visitantes (IP distintas)", value: data.uniqueVisitors },
-        { label: "Clics en botones", value: ctaEntries.reduce((acc, c) => acc + c.clicks, 0) },
+        { label: "Veces que hicieron algo", value: data.conAccion },
         { label: "Páginas distintas", value: data.uniquePages },
         ...(data.quotations !== null ? [{ label: "Propuestas enviadas", value: data.quotations }] : []),
     ];
@@ -162,7 +128,7 @@ export default function AnalyticsPageClient({ inicial }: { inicial: DatosVisitas
                 <div>
                     <h1 className="ad-titulo">Visitas</h1>
                     <p className="mt-1 max-w-[60ch] text-[15px] text-[var(--mut)]">
-                        Sitio público, {rangoTexto} (días en hora de Chile). No cuenta el panel, el portal ni el acceso.
+                        Sitio público, {rangoTexto} (días en hora de Chile). No cuenta el panel, el portal, el acceso ni los robots.
                     </p>
                 </div>
 
@@ -184,6 +150,8 @@ export default function AnalyticsPageClient({ inicial }: { inicial: DatosVisitas
                     ))}
                 </div>
             </header>
+
+            {children}
 
             {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
 
@@ -367,25 +335,23 @@ export default function AnalyticsPageClient({ inicial }: { inicial: DatosVisitas
             </div>
 
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
-                {/* Clics en botones */}
-                <section aria-labelledby="visitas-clics" className="min-w-0">
-                    <h2 id="visitas-clics" className={`${H2} mb-2`}>Clics en botones</h2>
+                {/* Lo que más se hace */}
+                <section aria-labelledby="visitas-hacen" className="min-w-0">
+                    <h2 id="visitas-hacen" className={`${H2} mb-2`}>Lo que más hacen</h2>
                     {loading ? (
                         <Cargando />
-                    ) : ctaEntries.length === 0 ? (
-                        <p className="border-t border-[var(--linea)] py-4 text-sm text-[var(--mut)]">Sin clics registrados en el periodo.</p>
+                    ) : data.acciones.length === 0 ? (
+                        <p className="border-t border-[var(--linea)] py-4 text-sm text-[var(--mut)]">Todavía nadie usó, jugó ni movió algo en este rango.</p>
                     ) : (
                         <ul className="border-t border-[var(--linea)]">
-                            {ctaEntries.map((cta) => (
-                                <li key={cta.action} className="border-b border-[var(--linea)] px-1 py-3">
+                            {data.acciones.map((a) => (
+                                <li key={a.clave} className="border-b border-[var(--linea)] px-1 py-3">
                                     <div className="flex items-baseline justify-between gap-3">
-                                        <span className="min-w-0 flex-1 truncate text-sm text-[var(--txt)]">{cta.action}</span>
-                                        <span className="shrink-0 text-sm font-semibold tabular-nums text-[var(--txt)]">
-                                            {numero.format(cta.clicks)} <span className="font-normal text-[var(--mut)]">({cta.percentage}%)</span>
-                                        </span>
+                                        <span className="min-w-0 flex-1 truncate text-sm text-[var(--txt)]" title={a.nombre}>{a.nombre}</span>
+                                        <span className="shrink-0 text-sm font-semibold tabular-nums text-[var(--txt)]">{numero.format(a.n)}</span>
                                     </div>
                                     <div aria-hidden="true" className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--linea)]">
-                                        <div className="h-full rounded-full bg-[var(--acento)]" style={{ width: `${cta.percentage}%` }} />
+                                        <div className="h-full rounded-full bg-[var(--acento)]" style={{ width: `${(a.n / data.acciones[0]!.n) * 100}%` }} />
                                     </div>
                                 </li>
                             ))}
