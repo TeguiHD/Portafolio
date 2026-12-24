@@ -72,11 +72,12 @@ const TECHNOLOGIES = [
 ];
 
 // Trayectoria. Los años de la carrera y de la práctica los corrigió el titular el 24-12-2026 y calzan con su CV (carrera desde
-// 2021; práctica de enero a junio de 2025): antes venían de una plantilla que decía 2019 y 2021.
+// 2021; práctica de enero a junio de 2025): antes venían de una plantilla que decía 2019 y 2021. Lo de 2023 y 2024 lo aprendió
+// en la carrera, y así lo dice.
 const TIMELINE = [
     { year: "2021", event: "Inicio de la carrera de Ingeniería en Informática" },
-    { year: "2023", event: "Especialización en automatizaciones" },
-    { year: "2024", event: "ML Ops y pipelines de datos" },
+    { year: "2023", event: "Automatización de procesos, dentro de la carrera" },
+    { year: "2024", event: "Machine learning y pipelines de datos, dentro de la carrera" },
     { year: "2025", event: "Práctica profesional en el SLEP Santa Rosa, de enero a junio" },
     { year: "2025", event: "Coinventor en una solicitud de patente presentada en Sudáfrica" },
     { year: "2026", event: "Plataformas académicas y docencia de IA generativa en la UBO" },
