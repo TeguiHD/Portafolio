@@ -73,7 +73,8 @@
 
 /* Con 3D. */
 #historia[data-viva] { background: linear-gradient(var(--fondo), var(--cielo) calc(46svh / var(--z, 1)), var(--cielo) calc(100% - 40svh / var(--z, 1)), var(--fondo)); }
-#historia[data-viva] .hi-pasos { pointer-events: none; }
+/* Encendida conserva el alto que tenía (Historia.tsx). La lista no se estira: lo que sobra alarga la última escena, y ni las paradas ni el texto se corren. */
+#historia[data-viva] .hi-pasos { align-self: start; pointer-events: none; }
 #historia[data-viva] .hi-pasos > li { background: none; }
 #historia[data-viva] .hi-pasos > li::before, #historia[data-viva] .hi-lamina { display: none; }
 #historia[data-viva] .hi-texto > :is(a, button, fieldset, .acciones) { pointer-events: auto; }
