@@ -1,7 +1,7 @@
 import { Estudio, metadatosDe, type Fuente } from "@/modules/investigacion/Estudio";
 import { Idiomas } from "@/modules/investigacion/idiomas/Idiomas";
 import { LETRAS } from "@/modules/investigacion/idiomas/datos";
-import { entre, LENGUAS, NOMBRE, PARTIDORES, razon, veces } from "@/modules/investigacion/idiomas/lenguas";
+import { entre, NOMBRE, PARTIDORES, razon, veces } from "@/modules/investigacion/idiomas/lenguas";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/investigacion/investigacion.css";
@@ -32,7 +32,7 @@ export default function PaginaIdiomas() {
                     <p>El diccionario se arma con los textos que más había al construirlo. Lo que ahí era común entra entero; lo que casi no estaba se parte en migas. La pregunta es cuánto le cuesta eso a cada lengua cuando dice exactamente lo mismo, y qué pasa con las de este lado del mundo.</p>
                 </> },
                 { id: "medida", titulo: "Cómo se mide", contenido: <ul className="jg-puntos">
-                    <li>El texto son los treinta artículos de la Declaración Universal de Derechos Humanos, sin títulos ni preámbulo, en {LENGUAS.length} lenguas.</li>
+                    <li>El texto son los treinta artículos de la Declaración Universal de Derechos Humanos, sin títulos ni preámbulo, en nueve lenguas.</li>
                     <li>Los cortan los diccionarios de cinco modelos abiertos: gpt-oss-20b, Qwen3, DeepSeek-V3, Mistral Nemo y XLM-R. Son los archivos que publica cada uno.</li>
                     <li>Se suman los tokens de cada lengua y se dividen por los del inglés. Un 2 significa el doble.</li>
                     <li>El rango sale de volver a sortear los treinta artículos cuatro mil veces: ahí cae el 95 % de los resultados.</li>
