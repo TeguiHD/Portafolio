@@ -194,7 +194,7 @@ test.describe("portada: índice y noticias", () => {
         const blog = page.locator("#blog");
         await expect(blog.getByRole("link", { name: "Leer el blog" })).toHaveAttribute("href", "/blog");
         const filas = blog.locator(".no-lista li");
-        if (await filas.count()) for (const f of await filas.all()) { await expect(f.locator("a")).toHaveAttribute("href", /^https:|^\/blog/); expect((await f.locator("small").innerText()).trim()).not.toBe(""); }
+        if (await filas.count()) for (const f of await filas.all()) { await expect(f.locator("a")).toHaveAttribute("href", /^https:|^\/blog/); expect(((await f.locator("small").textContent()) ?? "").trim()).not.toBe(""); }
         else await expect(blog).toContainText("Los titulares no cargaron");
     });
 });
