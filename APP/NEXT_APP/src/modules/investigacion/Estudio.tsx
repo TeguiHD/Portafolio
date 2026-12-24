@@ -19,15 +19,22 @@ export function metadatosDe({ ruta, titulo, descripcion, tarjeta }: Ficha): Meta
     return { title: { absolute: `${titulo} | devnico.cl` }, description: descripcion, alternates: { canonical: ruta }, ...compartir({ titulo, descripcion, ruta, tarjeta, tipo: "article" }) };
 }
 
-export function Estudio({ ficha, lead, experimento, apartados, fuentes, sigue }: { ficha: Ficha; lead: string; experimento?: ReactNode; apartados: Apartado[]; fuentes?: Fuente[]; sigue?: { texto: string; ruta: string } }) {
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+const enPalabras = (f: string) => { const [a, m, d] = f.split("-").map(Number); return `${d} de ${MESES[m! - 1]} de ${a}`; };
+
+export function Estudio({ ficha, lead, experimento, apartados, fuentes, datos, sigue }: { ficha: Ficha; lead: string; experimento?: ReactNode; apartados: Apartado[]; fuentes?: Fuente[]; /** Lo que se puede bajar para repetir la medición. */ datos?: Fuente[]; sigue?: { texto: string; ruta: string } }) {
     const linea = lineaDe(ficha.ruta), trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Investigación", path: "/investigacion" }, { name: linea.nombre, path: linea.ruta }];
     const articulo = {
         "@context": "https://schema.org", "@type": "TechArticle", "@id": `${SITE_URL}${linea.ruta}#pagina`, url: `${SITE_URL}${linea.ruta}`, headline: linea.pregunta, description: ficha.descripcion, inLanguage: "es",
         datePublished: ficha.fecha, author: { "@id": `${SITE_URL}/#person` }, isPartOf: { "@id": `${SITE_URL}/#website` }, ...(fuentes && { citation: fuentes.map((f) => f.url) }),
     };
+    const csv = datos?.find((d) => d.url.endsWith(".csv")), conjunto = csv && {
+        "@context": "https://schema.org", "@type": "Dataset", "@id": `${SITE_URL}${linea.ruta}#datos`, name: `${linea.pregunta} Los datos`, description: `${ficha.descripcion} ${csv.dice}.`, url: `${SITE_URL}${linea.ruta}`, inLanguage: "es", isAccessibleForFree: true,
+        datePublished: ficha.fecha, creator: { "@id": `${SITE_URL}/#person` }, distribution: { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: `${SITE_URL}${csv.url}` },
+    };
     return (
         <Esqueleto portada>
-            <JsonLd schema={[articulo, breadcrumbSchema(trail)]} />
+            <JsonLd schema={[articulo, ...(conjunto ? [conjunto] : []), breadcrumbSchema(trail)]} />
             <main id="main-content" className="sm jg jg-juego inv">
                 <div className="ancho sm-migas"><Breadcrumbs trail={trail} /></div>
                 <section id="inicio" className="jg-cab" aria-labelledby="inv-titulo">
@@ -49,6 +56,11 @@ export function Estudio({ ficha, lead, experimento, apartados, fuentes, sigue }:
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-fuentes"><span className="linea-r"><span>{fuentes ? "Lo que ya se sabe" : "Para seguir"}</span></span></h2>
                         {fuentes && <ul className="jg-puntos">{fuentes.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer">{f.texto}</a>: {f.dice}</li>)}</ul>}
+                        <div className="inv-cita">
+                            {datos && <><h3>Para repetirlo</h3><ul className="jg-puntos">{datos.map((d) => <li key={d.url}><a href={d.url} {...(d.url.startsWith("/") ? { download: "" } : { target: "_blank", rel: "noopener noreferrer" })}>{d.texto}</a>: {d.dice}.</li>)}</ul></>}
+                            <h3>Para citarlo</h3>
+                            <p>Lopetegui, N. ({enPalabras(ficha.fecha)}). <cite>{linea.pregunta}</cite> devnico.cl. <span>{`${SITE_URL}${linea.ruta}`}</span></p>
+                        </div>
                         <p className="jg-otro">{sigue && <Link className="enlace-ir" href={sigue.ruta}>{sigue.texto}</Link>}<Link className="enlace-ir" href="/investigacion">Todas las preguntas</Link></p>
                     </Vista>
                 </section>
