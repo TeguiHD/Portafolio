@@ -4,7 +4,7 @@
  * sitio las dejaba bloqueadas. Por eso siempre se abren con una carga completa. Los permisos se dan en src/proxy.ts.
  */
 export const DOCUMENTO_PROPIO: ReadonlySet<string> = new Set([
-    "/escritorio", "/acceso", "/herramientas/qr", "/herramientas/grabar-pantalla", "/herramientas/ascii", "/ia/voz", "/ia/tararea", "/ia/lapiz", "/ia/titere",
+    "/escritorio", "/acceso", "/herramientas/qr", "/herramientas/grabar-pantalla", "/herramientas/ascii", "/ia/voz", "/ia/tararea", "/ia/lapiz", "/ia/titere", "/ia/cuenta",
 ]);
 
 /** Ir a una página del sitio desde el código: con carga completa si la necesita. */

@@ -1,0 +1,25 @@
+/* «Cuenta» (prefijo cu-): el video con su línea a la izquierda y lo que ha cruzado a la derecha. */
+.cu-mesa { display: grid; gap: 24px; min-width: 0; } .cu-mesa[hidden] { display: none; }
+@container caso (min-width: 760px) { .cu-mesa { grid-template-columns: minmax(0, 1.65fr) minmax(250px, 1fr); gap: 36px; align-items: start; } }
+.cu-vista { display: grid; gap: 14px; min-width: 0; }
+/* Un video vertical no se come la pantalla: el ancho se ajusta para que el alto quepa. */
+.cu-escena { position: relative; justify-self: center; width: min(100%, calc(72svh / var(--z, 1) * var(--proporcion))); aspect-ratio: var(--proporcion); border-radius: 12px; background: #0a1120; overflow: clip; overflow-clip-margin: 24px; }
+.cu-escena video { border-radius: 12px; } .cu-escena :is(video, canvas, svg) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; } .cu-escena :is(canvas, svg) { pointer-events: none; }
+.cu-escena line { stroke: #fff; stroke-width: 3px; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 1px #000); }
+.cu-punta { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: grab; touch-action: none; } .cu-punta:active { cursor: grabbing; }
+.cu-punta::before { content: ""; position: absolute; inset: 12px; border: 3px solid #0a1120; border-radius: 50%; background: #fff; transition: scale .15s; } .cu-punta:is(:hover, :active)::before { scale: 1.25; }
+.cu-punta:focus-visible { outline: 3px solid var(--acento); outline-offset: -6px; }
+
+.cu-datos { display: grid; gap: 20px; min-width: 0; align-content: start; }
+.cu-datos fieldset { min-width: 0; margin: 0; padding: 0; border: 0; } .cu-datos legend { padding: 0; color: var(--mut); font-size: 14.5px; }
+.cu-total { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.cu-total p { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 10px; margin: 0; } .cu-total svg { width: 24px; color: var(--acento); } .cu-total path { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.cu-total b { color: var(--txt); font-size: clamp(44px, 13cqi, 60px); font-weight: 800; line-height: 1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; } .cu-total span { grid-column: 1 / -1; margin-top: 6px; color: var(--mut); font-size: 16px; }
+.cu-adentro { margin: 0; color: var(--txt); font-size: 17px; } .cu-adentro b { font-size: 24px; font-variant-numeric: tabular-nums; }
+.cu-tabla { width: 100%; border-collapse: collapse; font-size: 15.5px; } .cu-tabla :is(th, td) { padding: 9px 0; border-bottom: 1px solid var(--linea); color: var(--txt); text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; } .cu-tabla thead th { color: var(--mut); font-size: 14px; font-weight: 500; } .cu-tabla th:first-child { text-align: left; } .cu-tabla i { display: inline-block; width: 11px; height: 11px; margin-right: 9px; border: 1px solid var(--linea-2); border-radius: 3px; }
+.cu-mas { display: grid; margin: 0; border-top: 1px solid var(--linea); } .cu-mas div { display: flex; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--linea); } .cu-mas dt { color: var(--mut); font-size: 15.5px; } .cu-mas dd { margin: 0; color: var(--txt); font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.cu-barras { margin: 0; } .cu-barras figcaption { margin-bottom: 8px; color: var(--mut); font-size: 14.5px; }
+.cu-barras ol { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 2px; height: 96px; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--linea-2); }
+.cu-barras li { display: grid; align-content: end; justify-items: center; min-width: 0; } .cu-barras i { width: 100%; max-width: 44px; height: calc(var(--v) * 72px); border-radius: 4px 4px 0 0; background: var(--acento); transition: height .3s var(--curva); } .cu-barras b { color: var(--txt); font-size: 13px; font-variant-numeric: tabular-nums; } .cu-barras ol:has(li:nth-child(13)) b { display: none; }
+.cu-reves { justify-self: start; }
+@media (prefers-reduced-motion: reduce) { .cu-barras i, .cu-punta::before { transition: none; } }

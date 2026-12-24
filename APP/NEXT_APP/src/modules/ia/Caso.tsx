@@ -9,6 +9,7 @@ const CASOS: Record<SlugIA, ComponentType> = {
     titere: dynamic(() => import("./titere/Titere").then((m) => m.Titere)),
     recorta: dynamic(() => import("./recorta/Recorta").then((m) => m.Recorta)),
     boleta: dynamic(() => import("./boleta/Boleta").then((m) => m.Boleta)),
+    cuenta: dynamic(() => import("./cuenta/Cuenta").then((m) => m.Cuenta)),
     voz: dynamic(() => import("./voz/Voz").then((m) => m.Voz)),
     lapiz: dynamic(() => import("./lapiz/Lapiz").then((m) => m.Lapiz)),
     relieve: dynamic(() => import("./relieve/Relieve").then((m) => m.Relieve)),

@@ -37,6 +37,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "ia-titere", titulo: "Tu cara mueve al títere", linea: "Un zorro, una llama y un cóndor que te imitan", arte: { pantalla: "ia/titere.avif" } },
     { nombre: "ia-recorta", titulo: "Recorta con un toque", linea: "Toca algo en una foto y se despega", arte: { pantalla: "ia/recorta.avif" } },
     { nombre: "ia-boleta", titulo: "Una boleta, en una tabla", linea: "La IA la lee y las cuentas la revisan", arte: { pantalla: "ia/boleta.avif", centro: 1010 } },
+    { nombre: "ia-cuenta", titulo: "Cuenta quién cruza la línea", linea: "Personas y autos, en un video o tu cámara", arte: { pantalla: "ia/cuenta.avif" } },
     { nombre: "ia-lapiz", titulo: "Escribe en el aire", linea: "La IA lee lo que trazas frente a la cámara", arte: { pantalla: "ia/lapiz.avif" } },
     { nombre: "ia-tararea", titulo: "Tararea y sale en notas", linea: "Escúchalas y bájalas en MIDI", arte: { pantalla: "ia/tararea.avif" } },
     { nombre: "ia-relieve", titulo: "Tu foto, en 3D", linea: "La IA calcula qué tan lejos está cada punto", arte: { pantalla: "ia/relieve.avif" } },
