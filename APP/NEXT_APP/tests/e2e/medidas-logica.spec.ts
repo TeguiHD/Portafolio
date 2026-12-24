@@ -17,6 +17,8 @@ test.describe("Qué se mide de una visita", () => {
     test("las zonas privadas y las direcciones con clave no se miden", () => {
         for (const r of ["/admin", "/admin/analytics", "/acceso", "/cotizacion/abc", "/aprobar/x", "/amigo-secreto/yo", "/api/health", "/investigacion/senales"]) expect(seMide(r), r).toBe(false);
         for (const r of ["/", "/juegos/dudo", "/investigacion/aprende", "/administrar"]) expect(seMide(r), r).toBe(true);
+        // Lo que se guarda después es un enlace en el panel: «//otro-sitio» y las barras invertidas llevarían afuera.
+        for (const r of ["//otro-sitio.com", "//otro-sitio.com/juegos", "/\\otro-sitio.com", "/juegos\\x", "/a\tb", "https://otro-sitio.com", "javascript:alert(1)", ""]) expect(seMide(r), r).toBe(false);
     });
     test("cada ruta sabe de qué familia es", () => {
         expect(familiaDe("/")).toEqual({ familia: "portada", slug: "" });
