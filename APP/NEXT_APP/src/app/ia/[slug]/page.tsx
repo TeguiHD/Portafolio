@@ -27,6 +27,8 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 
 const TITULOS: Record<string, string> = {
+    titere: "Mover un personaje 3D con tu cara, en el navegador",
+    recorta: "Recortar un objeto de una foto con un toque",
     voz: "Transcribir y analizar tu voz en el navegador",
     lapiz: "Escribir en el aire y que la IA lo lea",
     relieve: "Pasar una foto a 3D con su profundidad, en el navegador",

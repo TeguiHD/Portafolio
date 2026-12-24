@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type DragEvent } from "react";
 import { RUTAS_IA } from "@/lib/ia";
 import { megas } from "../comun";
-import { estirar, medidaVista, movimientoAuto, prepararProfundidad } from "./profundidad";
+import { bajar, FotoGrande, fotoDe } from "../foto";
+import { estirar, movimientoAuto, prepararProfundidad } from "./profundidad";
 
 /**
  * «Relieve»: una foto pasa a 3D. Depth Anything V2 estima la profundidad de cada píxel en un Worker
@@ -78,36 +79,8 @@ void main() {
     color = texture(u_foto, clamp(q, 0.0, 1.0));
 }`;
 
-/** Más grande que esto no se abre: una foto de 12 000 × 12 000 ocuparía más de 500 MB al decodificarla. */
-const MAX_PIXELES = 50e6;
-const MAX_BYTES = 60e6;
 /** La intensidad con que abre; también la del video cuando la elegida es cero (un video quieto no sirve). */
 const FUERZA_INICIAL = 55;
-class FotoGrande extends Error {}
-
-/**
- * Una foto (archivo o la de ejemplo) en un lienzo, al tamaño de la vista. Primero se leen sus medidas (una <img> las
- * sabe sin pintarla) para rechazar las enormes antes de decodificarlas; dibujarla respeta la orientación de la cámara.
- */
-async function fotoDe(fuente: Blob): Promise<HTMLCanvasElement> {
-    if (fuente.size > MAX_BYTES) throw new FotoGrande();
-    const url = URL.createObjectURL(fuente);
-    try {
-        const img = new Image();
-        await new Promise<void>((ok, mal) => { img.onload = () => ok(); img.onerror = () => mal(new Error("imagen")); img.src = url; });
-        if (!img.naturalWidth || !img.naturalHeight) throw new Error("imagen");
-        if (img.naturalWidth * img.naturalHeight > MAX_PIXELES) throw new FotoGrande();
-        const { ancho, alto } = medidaVista(img.naturalWidth, img.naturalHeight);
-        const c = Object.assign(document.createElement("canvas"), { width: ancho, height: alto });
-        const ctx = c.getContext("2d");
-        if (!ctx) throw new Error("lienzo");
-        ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(img, 0, 0, ancho, alto);
-        return c;
-    } finally {
-        URL.revokeObjectURL(url);
-    }
-}
 
 /** El mapa con los colores de la vista «Profundidad» (lejos azul noche, medio verde azulado, cerca casi blanco). */
 function pintarMapa(lienzo: HTMLCanvasElement, mapa: Uint8Array, ancho: number, alto: number) {
@@ -123,12 +96,6 @@ function pintarMapa(lienzo: HTMLCanvasElement, mapa: Uint8Array, ancho: number, 
         img.data[i * 4 + 3] = 255;
     }
     ctx.putImageData(img, 0, 0);
-}
-
-function bajar(blob: Blob, nombre: string) {
-    const url = URL.createObjectURL(blob);
-    Object.assign(document.createElement("a"), { href: url, download: nombre }).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 const tipoVideo = () => ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"].find((t) => typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(t)) ?? "";

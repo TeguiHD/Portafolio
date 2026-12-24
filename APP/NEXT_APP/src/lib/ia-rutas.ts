@@ -13,13 +13,14 @@ export const RUTAS_MODELOS_IA: { carpetas: readonly string[]; archivos: readonly
         "tararea/ort-1.31.0-dev.20260914",
         "tararea/basic-pitch-0.4.0",
         "relieve/depth-anything-v2-small-4472b73",
+        "relieve/slimsam-77-uniform-5850ab4",
         "documentos/pdfjs-6.5.438",
         "documentos/tesseract-7.0.0",
         "documentos/libheif-1.23.7",
         "censura/yunet-2026may",
     ],
-    archivos: ["lapiz/hand_landmarker-float16-1.task"],
-    configs: ["voz/whisper-base_timestamped-608c49e/config.json", "relieve/depth-anything-v2-small-4472b73/config.json"],
+    archivos: ["lapiz/hand_landmarker-float16-1.task", "lapiz/face_landmarker-float16-1.task"],
+    configs: ["voz/whisper-base_timestamped-608c49e/config.json", "relieve/depth-anything-v2-small-4472b73/config.json", "relieve/slimsam-77-uniform-5850ab4/config.json"],
 };
 
 const CARPETAS = RUTAS_MODELOS_IA.carpetas.map((c) => `/ia/${c}/`);
