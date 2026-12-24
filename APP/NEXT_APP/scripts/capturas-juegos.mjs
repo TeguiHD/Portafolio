@@ -70,6 +70,24 @@ const POSICIONES = {
             await pagina.mouse.move(0, 0);
         },
     },
+    // Corre solo: se deja andar hasta que hay chorros cruzados y globos en el aire, y se congela en pausa.
+    "guerra-de-agua": {
+        ventana: { width: 1800, height: 1100 },
+        area: ".pi-escenario",
+        clave: "juegos:guerra-de-agua:partida",
+        valor: { v: 1, nivel: "medio", sonido: false },
+        antes: async (pagina) => {
+            await pagina.getByRole("button", { name: "Empezar" }).click();
+            await pagina.addStyleTag({ content: ".pi-centro, .pi-aviso, .pi-tanteo, .ga-encima { display: none !important; } .ga-escenario canvas { filter: none !important; }" });
+            // Con el reloj del juego: el dibujo por programa va más lento que el de verdad.
+            const van = async (s) => { while ((await pagina.locator(".pi-tanteo time").textContent()).split(":").reduce((t, x) => t * 60 + Number(x), 0) > s) await pagina.waitForTimeout(60); };
+            await pagina.keyboard.down("KeyD"); await van(117); await pagina.keyboard.up("KeyD");
+            const c = await pagina.locator(".pi-escenario").boundingBox(); await pagina.mouse.move(c.x + c.width * 0.8, c.y + c.height * 0.45); await pagina.mouse.down(); await van(113);
+            await pagina.keyboard.press("KeyP"); await pagina.mouse.up();
+            await pagina.evaluate(() => (document.activeElement instanceof HTMLElement) && document.activeElement.blur());
+            await pagina.mouse.move(0, 0);
+        },
+    },
     pichanga: {
         ventana: { width: 1800, height: 1100 },
         area: ".pi-escenario", // solo la cancha: con el panel, los jugadores quedan del porte de una letra
@@ -125,6 +143,18 @@ const POSICIONES = {
         },
     },
     // La sala con el rack en rojo, agrandada: la consola en chico no se lee.
+    // Segunda ronda, con dos personas ya bajadas y la mano a la vista.
+    carioca: {
+        ventana: { width: 1500, height: 844 },
+        area: ".cc-escenario",
+        clave: "juegos:carioca:partida",
+        valor: { v: 1, nivel: "medio", rivales: 3, largo: "media", sonido: false, colores: false, partida: {"ronda":1,"hasta":6,"paso":"roba","turno":0,"parte":1,"manos":[[32,3,17,38,88],[51,7,67,18,87,56,33,65,78,100,91,102],[36,39,34,79,50,14,60,24,16,101,1,27],[81,6,20]],"mazo":[68,61,37,92,83,9,2,42,63,26,85,66,98,58,70,94,21,47,53,84,82,72,80,31,69,55,13,25,74,40,73,30,44,49,48,43,57,93,5,64,52,59,103,15,45,29,41],"pozo":[19,11,89,23,4,10,0,62,90,35,97,71,12],"juegos":[{"clase":"trio","cartas":[54,28,104],"de":3},{"clase":"escala","cartas":[95,96,107,46,106],"de":3},{"clase":"trio","cartas":[99,86,105,8],"de":0},{"clase":"escala","cartas":[22,75,76,77],"de":0}],"bajo":[0,-1,-1,0],"vuelta":3,"robada":-1,"delPozo":false,"cuentas":[[0],[6],[5],[14]],"gano":-1,"turnos":15} },
+        antes: async (pagina) => {
+            await pagina.addStyleTag({ content: ".cc-mandos, .cc-gente, .cc-salir, .cc-aviso { visibility: hidden !important; } .cc-monton::after { display: none; } .cc-escenario { position: fixed !important; inset: 0 !important; width: 100% !important; height: 100% !important; aspect-ratio: auto !important; border-radius: 0 !important; z-index: 9999; }" });
+            await pagina.getByRole("button", { name: "Seguir donde quedaste" }).click();
+            await pagina.waitForTimeout(1500);
+        },
+    },
     "turno-de-noche": {
         ventana: { width: 1600, height: 1000 },
         area: ".tn-sala",
@@ -185,7 +215,7 @@ const POSICIONES = {
 
 const TABLEROS = new Set(["colectivo", "gato", "cuatro-en-linea", "ajedrez", "buscaminas", "sudoku", "damas", "reversi"]);
 /** Escenas anchas: se recortan por dentro, sin el borde ni el panel. */
-const LLENAS = new Set(["pool", "empalme", "turno-de-noche"]);
+const LLENAS = new Set(["pool", "empalme", "turno-de-noche", "carioca"]);
 const DESDE = process.env.DESTINO ?? DESTINO;
 const slugs = process.argv.slice(2);
 if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {
@@ -215,7 +245,7 @@ try {
         // boundingBox mide desde la ventana y el recorte, desde la página: tienen que partir del mismo lugar.
         await pagina.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
         // El área del juego, agrandada hasta 16:9 con el fondo de la página alrededor (sin recortar el tablero ni el panel).
-        const caja = await pagina.locator(area ?? (inclinada ? ".pt-tablero" : ".jg-escena")).evaluate((n, plano) => { const r = n.getBoundingClientRect(); if (!plano) return { x: r.x, y: r.y, width: r.width, height: r.height }; const l = plano === 2 ? Math.min(r.width, (r.height * 16) / 9) * 0.97 : Math.min(r.width * 0.9, r.height * 1.5); return { x: r.x + (r.width - l) / 2, y: r.y + (r.height - (l * 9) / 16) / 2, width: l, height: (l * 9) / 16 }; }, llena ? 2 : inclinada ? 1 : 0);
+        const caja = await pagina.locator(area ?? (inclinada ? ".pt-tablero" : ".jg-escena")).evaluate((n, plano) => { const r = n.getBoundingClientRect(); if (!plano) return { x: r.x, y: r.y, width: r.width, height: r.height }; const l = plano >= 2 ? Math.min(r.width, (r.height * 16) / 9) * (plano === 3 ? 1 : 0.97) : Math.min(r.width * 0.9, r.height * 1.5); return { x: r.x + (r.width - l) / 2, y: r.y + (r.height - (l * 9) / 16) / 2, width: l, height: (l * 9) / 16 }; }, llena ? (slug === "carioca" ? 3 : 2) : inclinada ? 1 : 0);
         const margen = inclinada || llena ? 0 : area ? 10 : 28;
         let w = caja.width + 2 * margen, h = caja.height + 2 * margen;
         if (w / h > 16 / 9) h = (w * 9) / 16; else w = (h * 16) / 9;

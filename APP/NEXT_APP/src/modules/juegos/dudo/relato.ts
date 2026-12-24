@@ -2,7 +2,7 @@ import { enPalabras, type Canto, type Cierre, type Mesa, type Respuesta } from "
 
 /** Lo que pasa en la mesa, en palabras: para leerlo y para quien juega con lector de pantalla. */
 export type Modo = "bot" | "enlace" | "cacho";
-const BOTS = ["Don Lucho", "La Meche", "El Rulo", "Doña Pepa", "El Nacho"], COLORES = ["Verde", "Naranjo", "Azul", "Rosado", "Amarillo", "Morado"];
+export const BOTS = ["Don Lucho", "La Meche", "El Rulo", "Doña Pepa", "El Nacho"], COLORES = ["Verde", "Naranjo", "Azul", "Rosado", "Amarillo", "Morado"];
 /** Los bots tienen nombre; por enlace, cada persona se reconoce por el color de su cacho. */
 export const nombreDe = (modo: Modo, puesto: number, yo: number): string => (puesto === yo ? "Tú" : modo === "bot" ? BOTS[(puesto - 1) % BOTS.length]! : COLORES[puesto % COLORES.length]!);
 

@@ -1,0 +1,132 @@
+/* Carioca (prefijo cc-). Un mantel de hule a cuadros, y cada carta un elemento que viaja: su lugar llega en línea (translate, scale
+   y rotate) y la transición la mueve. --w y --h son la medida de una carta de la mano. */
+.pt .pt-cuerpo:has(.cc-escenario) { --lado: clamp(var(--piso, 280px), min(100cqi - var(--relleno), (var(--lado-max) + 90px) * 1.5), 1080px); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.cc-escenario) { --lado: clamp(var(--piso, 280px), min(100cqi - 372px - var(--relleno), (var(--lado-max) + 120px) * 1.5), 1080px); } }
+.pt-cuerpo:has(.cc-escenario) .pt-panel { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+
+.cc-escenario { --hule: #17635c; --raya: rgb(255 255 255 / .055); container: carioca / inline-size; position: relative; aspect-ratio: 1.42; border-radius: 18px; overflow: hidden; isolation: isolate; color: #f6f3ea; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-y;
+  background: radial-gradient(120% 95% at 50% 38%, transparent 35%, rgb(3 20 24 / .62)), repeating-linear-gradient(90deg, var(--raya) 0 34px, transparent 34px 68px), repeating-linear-gradient(0deg, var(--raya) 0 34px, transparent 34px 68px), var(--hule); }
+:root[data-tema="claro"] .cc-escenario { --hule: #1f7a70; }
+@container partida (max-width: 620px) { .cc-escenario { aspect-ratio: .6; } }
+.cc-escenario:focus { outline: none; }
+.cc-escenario:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.cc-escenario[data-llena] { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; aspect-ratio: auto; overscroll-behavior: contain; }
+
+.cc-gente { position: absolute; inset: 0 0 auto; display: flex; align-items: center; padding: 0 8px; }
+.cc-gente p { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 1px; margin: 0; line-height: 1.2; }
+.cc-gente b { position: relative; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 16px; font-size: 16px; font-weight: 700; }
+.cc-gente b::before { content: ""; position: absolute; left: 0; top: 50%; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--c); }
+.cc-gente i { font-style: normal; }
+.cc-gente small { font-size: 12.5px; font-weight: 500; }
+.cc-gente span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-bottom: 4px; border-bottom: 3px solid transparent; color: #d3e6e0; font-size: 14px; font-variant-numeric: tabular-nums; transition: border-color .2s; }
+.cc-gente [data-turno] span { border-color: var(--c); }
+
+/* Las cartas. */
+.cc-naipe { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: calc(var(--w) * .085); background: none; color: inherit; transition: translate .4s cubic-bezier(.22, .9, .28, 1), scale .4s cubic-bezier(.22, .9, .28, 1), rotate .4s; }
+.cc-naipe:not([data-en="mano"]) { pointer-events: none; }
+.cc-naipe[data-en="mano"] { cursor: grab; touch-action: none; }
+.cc-cara { position: absolute; inset: 0; display: block; transform: translate(var(--ax, 0), var(--ay, 0)); transform-style: preserve-3d; transition: transform .28s cubic-bezier(.22, .9, .28, 1); }
+.cc-naipe[data-arrastra] { z-index: 900 !important; cursor: grabbing; transition: none; }
+.cc-naipe[data-arrastra] .cc-cara { transition: none; transform: translate(var(--ax, 0), var(--ay, 0)) scale(1.06) rotate(2deg); }
+.cc-dibujo, .cc-lomo { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: calc(var(--w) * .085); backface-visibility: hidden; box-shadow: 0 0 0 .5px rgb(20 26 40 / .4), 0 calc(var(--w) * .03) calc(var(--w) * .1) rgb(3 14 18 / .34); }
+.cc-dibujo { background: linear-gradient(160deg, #fffefa, #f4efe3); fill: #1a2236; stroke: none; }
+.cc-dibujo[data-p="0"], .cc-dibujo[data-p="2"] { fill: #c9302a; }
+[data-colores] .cc-dibujo[data-p="2"] { fill: #1f62c9; } [data-colores] .cc-dibujo[data-p="3"] { fill: #197a47; }
+.cc-dibujo text { font: 800 29px/1 var(--font-sans, system-ui), sans-serif; text-anchor: middle; letter-spacing: -.02em; }
+.cc-hueco { fill: none; stroke: #fbf7ec; stroke-width: 4; stroke-linecap: round; }
+.cc-lomo { background: radial-gradient(circle at 50% 50%, #ffc65c 0 9%, transparent 9.6%), repeating-linear-gradient(45deg, rgb(255 255 255 / .13) 0 3px, transparent 3px 9px), repeating-linear-gradient(-45deg, rgb(255 255 255 / .13) 0 3px, transparent 3px 9px), #a8322b; outline: calc(var(--w) * .045) solid #fbf7ec; outline-offset: calc(var(--w) * -.05); }
+.cc-cara > .cc-lomo { transform: rotateY(180deg); }
+.cc-naipe[data-elegida] .cc-dibujo { box-shadow: 0 0 0 3px #ffc65c, 0 calc(var(--w) * .08) calc(var(--w) * .2) rgb(3 14 18 / .45); }
+.cc-naipe[data-nueva]:not([data-elegida]) .cc-dibujo { box-shadow: 0 0 0 2.5px #7ff0dc, 0 calc(var(--w) * .03) calc(var(--w) * .1) rgb(3 14 18 / .34); }
+.cc-naipe:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (hover: hover) { .cc-naipe[data-en="mano"]:hover:not([data-arrastra]) .cc-cara { transform: translate(var(--ax, 0), calc(var(--ay, 0px) - var(--h) * .05)); } }
+/* Llega desde el mazo o desde quien la botó, dada vuelta, y se da vuelta en el camino. */
+.cc-naipe[data-llega] .cc-cara { animation: cc-llega .46s cubic-bezier(.22, .9, .28, 1) var(--tarde, 0ms) backwards; }
+@keyframes cc-llega { from { transform: translate(var(--dx), var(--dy)) rotateY(180deg); } 45% { transform: translate(calc(var(--dx) * .4), calc(var(--dy) * .4)) rotateY(180deg); } }
+.cc-vuelo { position: absolute; z-index: 60; width: var(--w); height: var(--h); pointer-events: none; animation: cc-vuela .5s cubic-bezier(.5, .1, .7, .9) both; }
+@keyframes cc-vuela { to { translate: var(--hx) var(--hy); scale: .22; opacity: .2; } }
+
+.cc-monton { position: absolute; z-index: 1; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 8px; background: none; color: #d3e6e0; font: inherit; font-size: 14px; cursor: pointer; }
+.cc-monton:disabled { cursor: default; }
+.cc-mazo { --w: 100cqi; container-type: normal; }
+.cc-mazo .cc-lomo { --w: 88px; border-radius: 8.5%/6%; box-shadow: 0 1px 0 #e9e2d2, 0 2px 0 #8b2a24, 0 3px 0 #e9e2d2, 0 4px 0 #8b2a24, 0 5px 0 #e9e2d2, 0 12px 18px rgb(3 14 18 / .45); translate: 0 -4px; }
+.cc-pozo { border: 2px dashed rgb(255 255 255 / .3); }
+.cc-monton::after { content: ""; position: absolute; inset: -7px; border-radius: 14px; border: 3px solid transparent; pointer-events: none; }
+[data-paso="roba"][data-mia] .cc-monton:not(:disabled)::after { border-color: #ffc65c; animation: cc-late 1.5s ease-in-out infinite; }
+[data-encima="pozo"] .cc-pozo::after { border-color: #7ff0dc; background: rgb(127 240 220 / .2); }
+.cc-monton:focus-visible { outline: 3px solid #fff; outline-offset: 5px; }
+@keyframes cc-late { 50% { opacity: .35; } }
+/* Un juego bajado: una línea del color de quien lo bajó, y se ilumina si calza la carta elegida. */
+.cc-juego { position: absolute; z-index: 5; min-width: 0; min-height: 0; padding: 0; border: 0; border-bottom: 3px solid var(--c); border-radius: 9px; background: rgb(3 20 24 / .2); }
+.cc-juego[data-calza] { z-index: 40; cursor: pointer; background: rgb(127 240 220 / .22); box-shadow: 0 0 0 2.5px #7ff0dc; animation: cc-late 1.5s ease-in-out infinite; }
+.cc-juego[data-encima] { background: rgb(127 240 220 / .5); animation: none; }
+.cc-juego:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.cc-aviso { position: absolute; z-index: 950; left: 50%; top: 42%; translate: -50% -50%; width: max-content; max-width: min(86%, 30ch); margin: 0; padding: 10px 18px; border-radius: 14px; background: rgb(5 26 30 / .9); color: #fff; font-size: 17px; font-weight: 650; line-height: 1.35; text-align: center; text-wrap: balance; pointer-events: none; animation: cc-asoma .25s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes cc-asoma { from { scale: .85; opacity: 0; } }
+
+/* Los controles, bajo la mano. */
+.cc-mandos { position: absolute; z-index: 200; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 6px 18px; padding: 9px 16px calc(12px + env(safe-area-inset-bottom)); background: rgb(4 24 28 / .8); }
+.cc-escenario:not([data-momento="jugando"]) .cc-mandos { visibility: hidden; }
+.cc-mandos p { margin: 0; }
+.cc-tarea { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
+.cc-tarea b { font-size: 17px; font-weight: 750; } .cc-ronda { display: block; color: #bcd6cf; font-size: 13.5px; }
+.cc-llevo { display: flex; flex-wrap: wrap; gap: 9px; }
+.cc-llevo span { display: flex; gap: 2px; }
+.cc-llevo i { width: 9px; height: 14px; border-radius: 2px; background: rgb(255 255 255 / .2); transition: background-color .25s; }
+.cc-llevo i[data-hay] { background: #ffc65c; } .cc-llevo [data-lista] i { background: #7ff0dc; }
+.cc-estado { font-size: 17px; font-weight: 650; line-height: 1.25; text-align: center; text-wrap: balance; }
+.cc-botones { grid-column: 1 / -1; display: flex; justify-content: center; gap: 10px; }
+.cc-boton { flex: 0 1 230px; min-width: 0; min-height: 48px; padding: 6px 12px; border: 0; border-radius: 13px; background: rgb(255 255 255 / .16); color: #fff; font-family: inherit; font-size: 16.5px; font-weight: 600; line-height: 1.15; cursor: pointer; transition: background-color .16s, opacity .16s, scale .1s; }
+.cc-boton b { font-weight: 750; }
+.cc-boton:hover:not(:disabled) { background: rgb(255 255 255 / .26); }
+.cc-boton:active:not(:disabled) { scale: .97; }
+.cc-boton.lleno { background: #ffc65c; color: #2b1a02; font-weight: 750; }
+.cc-boton.lleno:hover:not(:disabled) { background: #ffd98f; }
+.cc-boton:disabled { opacity: .38; cursor: default; }
+.cc-boton:focus-visible, .cc-ordena button:focus-visible, .cc-salir:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.cc-ordena { grid-column: 3; grid-row: 1; justify-self: end; display: flex; }
+.cc-ordena button { min-height: 44px; padding: 0 9px; border: 0; border-bottom: 2px solid rgb(255 255 255 / .22); background: none; color: #d3e6e0; font: inherit; font-size: 14.5px; cursor: pointer; }
+.cc-ordena button[aria-pressed="true"] { border-color: #ffc65c; color: #fff; font-weight: 650; }
+
+.cc-centro { position: absolute; z-index: 300; inset: 0; display: grid; place-content: safe center; justify-items: center; gap: 16px; padding: 12px 20px; overflow: auto; }
+.cc-centro:has(.cc-cierre) { background: rgb(4 24 28 / .93); }
+.cc-centro > p { margin: 0; font-size: 16px; }
+.cc-centro .boton { min-width: 180px; justify-content: center; font-size: 17px; }
+.cc-centro .boton.linea.linea { color: #f6f3ea; border-color: rgb(255 255 255 / .5); background: rgb(4 24 28 / .5); }
+.cc-centro .pt-puestos { gap: 12px; } .cc-centro .pt-puestos b { width: 46px; height: 46px; }
+.cc-muestra { --w: clamp(74px, 15cqi, 132px); --h: calc(var(--w) * 1.42); position: relative; width: calc(var(--w) * 2.6); height: calc(var(--h) * 1.12); margin-bottom: 8px; }
+.cc-muestra span { position: absolute; left: calc(50% - var(--w) / 2); top: 6%; width: var(--w); height: var(--h); transform-origin: 50% 118%; rotate: calc((var(--i) - 1.5) * 15deg); }
+.cc-cierre { display: grid; justify-items: center; gap: 12px; max-width: 100%; }
+.cc-cierre h3 { margin: 0; font-size: clamp(28px, 5.4cqi, 50px); font-weight: 820; letter-spacing: -.025em; line-height: 1.05; text-align: center; text-wrap: balance; }
+.cc-cierre p { max-width: 52ch; margin: 0; color: #d3e6e0; font-size: 15.5px; line-height: 1.45; text-align: center; text-wrap: balance; }
+.cc-tabla { max-width: 100%; overflow-x: auto; }
+.cc-tabla table { border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+.cc-tabla :is(th, td) { padding: 7px 11px; text-align: right; white-space: nowrap; border-bottom: 1px solid rgb(255 255 255 / .18); }
+.cc-tabla thead th { color: #bcd6cf; font-size: 14px; font-weight: 550; } .cc-tabla tbody th { text-align: left; font-weight: 600; } .cc-tabla td:last-child { font-size: 18px; } .cc-tabla [data-yo] :is(th, td) { color: #ffd98f; }
+.cc-salir { position: absolute; z-index: 960; top: max(8px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgb(4 24 28 / .72); color: #f6f3ea; cursor: pointer; }
+.cc-salir svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.cc-escenario[data-llena] .cc-gente { padding-right: 58px; }
+.cc-reglas { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; color: var(--mut); font-size: 14.5px; line-height: 1.45; }
+.pt-marcador.cc-cuenta { grid-template-columns: 1fr 1fr; }
+
+@container carioca (max-width: 640px) {
+  .cc-gente b { font-size: 14.5px; } .cc-gente span { font-size: 12.5px; }
+  .cc-mandos { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
+  .cc-tarea b { font-size: 15.5px; } .cc-ronda { font-size: 12.5px; } .cc-llevo i { width: 7px; height: 12px; } .cc-llevo { gap: 7px; }
+  .cc-estado { grid-column: 1 / -1; font-size: 15.5px; min-height: 1.25em; }
+  .cc-ordena { grid-column: 2; } .cc-ordena button { padding: 0 6px; font-size: 13.5px; }
+  .cc-boton { flex: 1 1 0; font-size: 15.5px; padding-inline: 8px; }
+  .cc-tabla :is(th, td) { padding: 6px 7px; } .cc-tabla table { font-size: 14.5px; }
+}
+@container carioca (min-width: 1500px) {
+  .cc-gente b { font-size: 22px; } .cc-gente span { font-size: 18px; } .cc-mandos { padding: 14px 32px 20px; } .cc-tarea b, .cc-estado { font-size: 23px; } .cc-ronda, .cc-ordena button { font-size: 18px; } .cc-boton { flex-basis: 320px; min-height: 62px; font-size: 22px; } .cc-llevo i { width: 13px; height: 20px; } .cc-tabla table { font-size: 22px; } .cc-cierre p { font-size: 20px; }
+}
+/* Con tres rivales en el teléfono más angosto, los nombres completos. */
+@container carioca (max-width: 350px) { .cc-gente { padding-left: 4px; } .cc-escenario[data-llena] .cc-gente { padding-right: 54px; } .cc-gente b { padding-left: 12px; font-size: 13.5px; letter-spacing: -.01em; } .cc-gente b::before { width: 8px; height: 8px; margin-top: -4px; } .cc-gente [data-bajo] i { display: none; } }
+/* El reloj: queda la tarea, el turno y los dos botones. */
+@container carioca (max-width: 299px) { .cc-ordena { display: none; } .cc-mandos { grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 5px 8px 7px; } .cc-tarea { justify-content: center; } .cc-tarea b { font-size: 14px; } .cc-ronda { display: none; } .cc-estado { font-size: 13.5px; } .cc-botones { gap: 6px; } .cc-boton { min-height: 40px; padding: 3px 6px; font-size: 13.5px; } }
+/* Con la tarjeta de la sala encima no cabe el abanico si la mesa es baja. */
+@container encima (max-height: 330px) { .cc-muestra:has(~ .pt-previa) { display: none; } }
+/* Teléfono acostado: todo en una fila. */
+@media (max-height: 480px) and (min-width: 560px) { .cc-escenario[data-llena] .cc-mandos { grid-template-columns: auto minmax(0, 1fr) auto; padding-block: 5px 7px; gap: 4px 12px; } .cc-escenario[data-llena] .cc-botones { grid-column: 2; grid-row: 1 / 3; } .cc-escenario[data-llena] .cc-estado { grid-column: 1; grid-row: 2; font-size: 13.5px; text-align: left; max-width: 26ch; } .cc-escenario[data-llena] .cc-boton { min-height: 42px; } .cc-escenario[data-llena] .cc-ronda { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cc-naipe, .cc-cara, .cc-boton, .cc-llevo i { transition: none; } .cc-naipe[data-llega] .cc-cara, .cc-vuelo, .cc-monton::after, .cc-juego[data-calza], .cc-aviso { animation: none !important; } }

@@ -4,10 +4,12 @@
  */
 export const MENU_JUEGOS = [
     { slug: "taca-taca", nombre: "Taca-taca" },
+    { slug: "guerra-de-agua", nombre: "Guerra de agua" },
     { slug: "pool", nombre: "Pool" },
     { slug: "rayuela", nombre: "Rayuela" },
     { slug: "dudo", nombre: "Dudo" },
+    { slug: "carioca", nombre: "Carioca" },
     { slug: "pichanga", nombre: "Pichanga" },
     { slug: "volantines", nombre: "Volantines" },
 ] as const;
-export const TOTAL_JUEGOS = 19;
+export const TOTAL_JUEGOS = 21;
