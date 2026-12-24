@@ -5,7 +5,9 @@
 
 /** Zonas donde no se mide nada: son de una persona o llevan una clave en la dirección. */
 const PRIVADAS = /^\/(admin|acceso|api|cambiar-clave|cotizacion|aprobar|amigo-secreto|forbidden|unauthorized|investigacion\/senales)(\/|$)/;
-export const seMide = (ruta: string): boolean => ruta.startsWith("/") && !PRIVADAS.test(ruta);
+/** Una ruta de este sitio. «//otro», las barras invertidas y los caracteres de control no lo son: en un enlace del panel llevarían afuera. */
+const PROPIA = /^\/(?!\/)[^\\\p{Cc}]*$/u;
+export const seMide = (ruta: string): boolean => PROPIA.test(ruta) && !PRIVADAS.test(ruta);
 
 /**
  * Dónde el texto de un botón lo escribí yo. En una herramienta, un juego o un caso de IA puede llevar algo de la persona
