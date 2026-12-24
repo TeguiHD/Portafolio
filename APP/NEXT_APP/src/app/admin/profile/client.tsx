@@ -10,6 +10,7 @@ import {
     Shield, Activity, Monitor, Clock, Key, Edit3, Save, X, LogOut, Download, Eye, EyeOff, CheckCircle, AlertTriangle, Globe, RefreshCw, Copy, Check, Smartphone, ChevronDown, Loader2, QrCode, ShieldCheck, ShieldOff, MapPin, Laptop, Tablet
 } from "lucide-react";
 import type { LlaveGuardada } from "@/lib/llaves";
+import { HORAS_SIN_USO } from "@/lib/sesion-inactiva";
 import { FOCO, BTN_PRI, BTN_SEC, BTN_ICONO, CAMPO, CAMPO_CODIGO, OJO, ETIQUETA, BLOQUE, TITULO_BLOQUE, SECCION, CUENTA, GIRO } from "./estilos";
 import { LlavesDeAcceso } from "./Llaves";
 
@@ -30,6 +31,8 @@ interface ProfileUser {
 
 interface SessionInfo {
     id: string;
+    /** La que está usando esta página. */
+    actual: boolean;
     browser: string | null;
     device: string | null;
     os: string | null;
@@ -261,10 +264,23 @@ export function ProfilePageClient({
                 body: JSON.stringify({ sessionId }),
             });
             if (!res.ok) throw new Error("Error");
-            toast.success("Sesión revocada exitosamente");
+            toast.success("Sesión cerrada");
             router.refresh();
         } catch {
-            toast.error("Error al revocar sesión");
+            toast.error("No se pudo cerrar la sesión");
+        }
+    }, [router]);
+
+    const cerrarLasDemas = useCallback(async () => {
+        if (!(await confirmar({ titulo: "¿Cerrar todas las demás sesiones?", detalle: "Queda abierta solo esta. Los otros equipos tendrán que volver a entrar.", accion: "Cerrar las demás", peligro: true }))) return;
+        try {
+            const res = await fetch("/api/admin/sessions", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ revokeAll: true }) });
+            const r = await res.json().catch(() => ({})) as { message?: string };
+            if (!res.ok) throw new Error("Error");
+            toast.success(r.message ?? "Sesiones cerradas");
+            router.refresh();
+        } catch {
+            toast.error("No se pudieron cerrar las demás sesiones");
         }
     }, [router]);
 
@@ -324,7 +340,7 @@ export function ProfilePageClient({
                             </div>
                         ) : (
                             <div className="flex items-center gap-2 min-w-0">
-                                <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-[var(--txt)] truncate">
+                                <h1 className="ad-titulo truncate">
                                     {user.name || "Sin nombre"}
                                 </h1>
                                 <button
@@ -365,7 +381,7 @@ export function ProfilePageClient({
             </nav>
 
             <div id="seguridad" className="scroll-mt-24"><SecurityTab mfaEnabled={user.mfaEnabled} passwordChangedAt={user.passwordChangedAt} llaves={llaves} /></div>
-            <div id="sesiones" className="scroll-mt-24"><SessionsTab sessions={sessions} onRevoke={handleRevokeSession} /></div>
+            <div id="sesiones" className="scroll-mt-24"><SessionsTab sessions={sessions} onRevoke={handleRevokeSession} alCerrarLasDemas={cerrarLasDemas} /></div>
             <div id="actividad" className="scroll-mt-24"><ActivityTab initialActivities={recentActivity} totalCount={totalActivityCount} /></div>
             {user.role !== "SUPERADMIN" && <div id="permisos" className="scroll-mt-24"><PermissionsTab permissions={permissions} role={user.role} /></div>}
             <div id="datos" className="scroll-mt-24"><TusDatos user={user} /></div>
@@ -466,7 +482,6 @@ function SecurityTab({ mfaEnabled: initialMfaEnabled, passwordChangedAt, llaves 
 
             {/* Hechos del código (auth.ts y session-manager.ts), sin insignias ni normas. */}
             <ul className="space-y-1.5 text-sm text-[var(--mut)]">
-                <li>Cada sesión dura 7 días; si cierras sesión, termina antes.</li>
                 <li>Si se abre otra sesión con tu cuenta, te avisamos en Notificaciones.</li>
                 <li>Tras 5 intentos fallidos, el ingreso con tu correo se pausa 15 minutos.</li>
             </ul>
@@ -1124,7 +1139,9 @@ function QRCodeDisplay({ uri }: { uri: string }) {
 }
 
 // ─── Sessions Tab ──────────────────────────────────────────────────
-function SessionsTab({ sessions, onRevoke }: { sessions: SessionInfo[]; onRevoke: (id: string) => void }) {
+const EQUIPOS: Record<string, string> = { desktop: "Computador", mobile: "Teléfono", tablet: "Tablet", Unknown: "Equipo desconocido" };
+
+function SessionsTab({ sessions, onRevoke, alCerrarLasDemas }: { sessions: SessionInfo[]; onRevoke: (id: string) => void; alCerrarLasDemas: () => void }) {
     const [expandedId, setExpandedId] = useState<string | null>(null);
 
     return (
@@ -1134,6 +1151,10 @@ function SessionsTab({ sessions, onRevoke }: { sessions: SessionInfo[]; onRevoke
                 Sesiones activas
                 <span className={CUENTA}>{sessions.length}</span>
             </h2>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-[var(--mut)]">Cada una se cierra sola tras {HORAS_SIN_USO} horas sin uso, y como mucho a los 7 días.</p>
+                {sessions.length > 1 ? <button type="button" onClick={alCerrarLasDemas} className={BTN_SEC}><LogOut size={16} aria-hidden="true" />Cerrar las demás</button> : null}
+            </div>
 
             {sessions.length === 0 ? (
                 <div className="border-t border-[var(--linea)] py-12 text-center">
@@ -1142,7 +1163,7 @@ function SessionsTab({ sessions, onRevoke }: { sessions: SessionInfo[]; onRevoke
                 </div>
             ) : (
                 <ul className="border-t border-[var(--linea)]">
-                    {sessions.map((session, idx) => {
+                    {sessions.map((session) => {
                         const abierta = expandedId === session.id;
                         const detalleId = `perfil-sesion-${session.id}`;
                         return (
@@ -1154,12 +1175,13 @@ function SessionsTab({ sessions, onRevoke }: { sessions: SessionInfo[]; onRevoke
                                             <p className="text-sm font-medium text-[var(--txt)]">
                                                 {session.browser || "Navegador desconocido"}
                                                 {session.os && <span className="font-normal text-[var(--mut)]"> en {session.os}</span>}
+                                                {session.actual && <span className="ml-2 inline-block font-medium text-[var(--sube)]">Esta sesión</span>}
                                             </p>
                                             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--mut)]">
                                                 {session.device && (
                                                     <span className="flex items-center gap-1">
                                                         <Monitor size={12} aria-hidden="true" />
-                                                        {session.device}
+                                                        {EQUIPOS[session.device] ?? session.device}
                                                     </span>
                                                 )}
                                                 {(session.country || session.countryCode) && (
@@ -1182,11 +1204,6 @@ function SessionsTab({ sessions, onRevoke }: { sessions: SessionInfo[]; onRevoke
                                         </div>
                                     </div>
                                     <div className="flex items-center gap-1 shrink-0">
-                                        {idx === 0 && (
-                                            <span className="mr-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs font-medium text-emerald-400">
-                                                Actual
-                                            </span>
-                                        )}
                                         <button
                                             type="button"
                                             onClick={() => setExpandedId(abierta ? null : session.id)}
@@ -1231,7 +1248,7 @@ function SessionsTab({ sessions, onRevoke }: { sessions: SessionInfo[]; onRevoke
                                             </div>
                                             <div>
                                                 <dt className="text-[var(--mut)]">Dispositivo</dt>
-                                                <dd className="text-[var(--txt)]">{session.device || "—"}</dd>
+                                                <dd className="text-[var(--txt)]">{session.device ? EQUIPOS[session.device] ?? session.device : "—"}</dd>
                                             </div>
                                             <div>
                                                 <dt className="text-[var(--mut)]">Sistema operativo</dt>
@@ -1262,7 +1279,7 @@ function SessionsTab({ sessions, onRevoke }: { sessions: SessionInfo[]; onRevoke
 
             <p className="flex items-start gap-2 pt-2 text-sm text-[var(--mut)]">
                 <Shield size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                Puedes cerrar cualquier sesión activa. La más reciente está marcada como «Actual»; abre cada una para ver su IP, navegador, dispositivo y país.
+                Abre cada sesión para ver su IP, navegador, dispositivo y país. Si no reconoces una, ciérrala y cambia tu contraseña.
             </p>
         </section>
     );

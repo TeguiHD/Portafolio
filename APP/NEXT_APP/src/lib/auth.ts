@@ -13,6 +13,7 @@ import { generateFingerprint, detectAnomalies } from "@/lib/security-hardened"
 import { SecurityLogger, shouldBlockIp } from "@/lib/security-logger"
 import { logger } from "@/lib/logger"
 import { createUserSession, updateSessionActivity } from "@/lib/session-manager"
+import { sesionVigente } from "@/lib/sesion-inactiva"
 import { verifyMFA, useRecoveryCode } from "@/lib/mfa"
 import { sanitizeAuthRedirect } from "@/lib/url-security"
 import { comprobarEntrada } from "@/lib/llaves.server"
@@ -691,10 +692,10 @@ export const auth: typeof baseAuth = (async (..._args) => {
             },
         }),
         // Validate jti against UserSession — prevents stolen JWTs from remaining valid
-        // after password change, MFA disable, or explicit session revocation
+        // after password change, MFA disable, or explicit session revocation. También vence sola tras un día sin uso.
         jti
             ? prisma.userSession.findFirst({
-                where: { tokenId: jti, isActive: true },
+                where: { tokenId: jti, ...sesionVigente() },
                 select: { id: true },
             })
             : Promise.resolve(null),

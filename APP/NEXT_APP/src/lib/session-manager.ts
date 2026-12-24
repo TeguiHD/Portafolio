@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { createAuditLog, AuditActions } from "@/lib/audit";
 import { createNotification } from "@/lib/notificationService";
 import type { GeoCloudflare } from "@/lib/geo-ip";
+import { sesionCaduca, sesionVigente } from "@/lib/sesion-inactiva";
 
 const MAX_ACTIVE_SESSIONS_PER_USER = 5;
 
@@ -119,11 +120,7 @@ export async function createUserSession(params: CreateSessionParams): Promise<{
     const countryCode = geo?.countryCode || null;
 
     await prisma.userSession.updateMany({
-        where: {
-            userId,
-            isActive: true,
-            expiresAt: { lte: new Date() },
-        },
+        where: { userId, ...sesionCaduca() },
         data: {
             isActive: false,
             revokedAt: new Date(),
@@ -133,11 +130,7 @@ export async function createUserSession(params: CreateSessionParams): Promise<{
 
     // Get existing active sessions for concurrent detection
     const existingSessions = await prisma.userSession.findMany({
-        where: {
-            userId,
-            isActive: true,
-            expiresAt: { gt: new Date() },
-        },
+        where: { userId, ...sesionVigente() },
         select: {
             id: true,
             tokenId: true,
@@ -294,11 +287,7 @@ export async function createUserSession(params: CreateSessionParams): Promise<{
  */
 export async function getUserSessions(userId: string) {
     return prisma.userSession.findMany({
-        where: {
-            userId,
-            isActive: true,
-            expiresAt: { gt: new Date() },
-        },
+        where: { userId, ...sesionVigente() },
         orderBy: { lastActivity: "desc" },
         select: {
             id: true,
@@ -398,11 +387,12 @@ export async function revokeAllOtherSessions(
 }
 
 /**
- * Update last activity for a session
+ * Anota que la sesión se usó. Solo si todavía vale: este aviso corre antes de comprobarla, y sin el filtro una sesión
+ * olvidada por días se renovaría sola con la primera petición.
  */
 export async function updateSessionActivity(tokenId: string): Promise<void> {
     await prisma.userSession.updateMany({
-        where: { tokenId, isActive: true },
+        where: { tokenId, ...sesionVigente() },
         data: { lastActivity: new Date() },
     });
 }
@@ -412,10 +402,7 @@ export async function updateSessionActivity(tokenId: string): Promise<void> {
  */
 export async function cleanupExpiredSessions(): Promise<number> {
     const result = await prisma.userSession.updateMany({
-        where: {
-            expiresAt: { lt: new Date() },
-            isActive: true,
-        },
+        where: sesionCaduca(),
         data: {
             isActive: false,
             revokeReason: "expired",
