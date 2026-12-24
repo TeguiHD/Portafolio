@@ -9,7 +9,7 @@ import { logger } from "@/lib/logger";
 import { hasPermission } from "@/lib/permission-check";
 import type { Role } from "@/generated/prisma/client";
 import { claveUsoIp } from "@/lib/ip-uso";
-import { MAX_CUERPO, deAgente, esNumeroDeVista, esRobot, ipRecortada, leerCierre, seMide } from "@/modules/medidas/reglas";
+import { MAX_CUERPO, deAgente, esDeCentroDeDatos, esNumeroDeVista, esRobot, ipRecortada, leerCierre, seMide } from "@/modules/medidas/reglas";
 import { lugarDe } from "@/services/lugar";
 import { datosVisitas, diasDelRango } from "@/app/admin/analytics/datos";
 
@@ -41,7 +41,7 @@ async function guardarVisita(request: NextRequest, body: Record<string, unknown>
     const lugar = conIp ? lugarDe(ipRaw, request.headers) : null, ancho = Number(body.ancho);
     await prisma.pageView.create({
         data: {
-            path, userAgent: ua, robot: esRobot(ua) || body.robot === true,
+            path, userAgent: ua, robot: esRobot(ua) || body.robot === true || esDeCentroDeDatos(lugar?.red),
             // De dónde llegó la visita: el navegador manda document.referrer en la primera página (el Referer de este fetch
             // es la propia página del sitio). Solo se guarda el sitio de origen, nunca la URL completa.
             referrer: origenExterno(body.origen, request.nextUrl.host),

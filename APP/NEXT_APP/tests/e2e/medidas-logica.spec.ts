@@ -6,7 +6,7 @@ import { leerContenedores, presion, resumir, tiemposCpu, usoCpu, veredicto, type
 import { BaseIp, bytesDeIp } from "../../src/lib/mmdb";
 import { nombreOrigen } from "../../src/lib/origen-visita";
 import { nombreAccion } from "../../src/modules/admin/visitas/nombres";
-import { MAX_SUCESOS, deAgente, esNumeroDeVista, esRobot, etiquetaLimpia, familiaDe, guardaTexto, ipRecortada, leerCierre, seMide } from "../../src/modules/medidas/reglas";
+import { MAX_SUCESOS, deAgente, esDeCentroDeDatos, esNumeroDeVista, esRobot, etiquetaLimpia, familiaDe, guardaTexto, ipRecortada, leerCierre, seMide } from "../../src/modules/medidas/reglas";
 
 const VISTA = "0f9b1f52-6d3e-4c1a-9b7e-2f6a1d3c5e70";
 const ANDROID = "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36";
@@ -57,6 +57,14 @@ test.describe("Quién visita", () => {
     test("robots y vistas previas no son personas", () => {
         for (const ua of [undefined, "", "curl/8.9", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", `${ANDROID} Chrome-Lighthouse`, "Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/150.0", "WhatsApp/2.23.20.0 A"]) expect(esRobot(ua), String(ua)).toBe(true);
         for (const ua of [ANDROID, FIREFOX, MAC]) expect(esRobot(ua), ua).toBe(false);
+    });
+
+    test("un servidor en la nube no es una persona, aunque diga ser un iPhone; un proveedor de internet y una VPN sí pueden serlo", () => {
+        for (const red of ["Amazon.com, Inc.", "Amazon Data Services Ireland Ltd", "Amazon Technologies Inc.", "Google LLC", "Google Cloud EMEA Ltd", "Microsoft Corporation", "DigitalOcean, LLC", "Hetzner Online GmbH", "OVH SAS", "Contabo GmbH", "SCALEWAY S.A.S.", "The Constant Company, LLC", "Alibaba (US) Technology Co., Ltd.", "Tencent Cloud Computing (Beijing) Co., Ltd", "Hostinger International Limited", "Oracle Corporation"])
+            expect(esDeCentroDeDatos(red), red).toBe(true);
+        // Nombres reales de la base que se parecen: internet para casas en Brasil, la fibra de Google, las VPN y el relevo privado de Apple.
+        for (const red of [null, undefined, "", "TELEFÓNICA CHILE S.A.", "ENTEL CHILE S.A.", "AMAZONET TELECOMUNICACOES LTDA", "AMAZON TELECOM LTDA", "AMAZON+ SERVICOS DE INTERNET LTDA", "Google Fiber Inc.", "Google Access LLC", "GOVH SAS", "Cloudflare, Inc.", "Akamai Technologies, Inc.", "Fastly, Inc.", "Datacamp Limited", "M247 Europe SRL", "Banco da Amazonia S/A"])
+            expect(esDeCentroDeDatos(red), String(red)).toBe(false);
     });
     test("aparato, navegador y sistema", () => {
         expect(deAgente(ANDROID)).toEqual({ equipo: "celular", navegador: "Chrome", sistema: "Android" });
