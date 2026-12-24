@@ -112,7 +112,14 @@ test.describe("portada: proyectos", () => {
         await page.keyboard.press("ArrowRight");
         await expect(nombres.getByRole("tab", { name: "Intranet OTEC" })).toBeFocused();
         await expect(panel).toHaveAttribute("aria-labelledby", /py-/);
-        await expect(panel.getByRole("img", { name: /^Esquema del alcance/ })).toBeVisible(); // el sistema privado no se muestra
+        // El sistema privado no se muestra: son pantallas recreadas, y lo dicen la imagen y el texto.
+        for (const n of ["Aula virtual", "Certificados", "Cursos"]) {
+            await panel.getByRole("group", { name: "Pantallas de Intranet OTEC" }).getByRole("button", { name: n }).click();
+            const foto = panel.getByRole("img", { name: `Recreación, con datos inventados, de Intranet OTEC: ${n.toLowerCase()}.` });
+            await expect.poll(() => foto.evaluate((e: HTMLImageElement) => (e.complete ? e.naturalWidth : 0))).toBeGreaterThan(0);
+        }
+        await expect(panel.locator(".py-pie")).toContainText("recrean con datos inventados");
+        await nombres.getByRole("tab", { name: "Intranet OTEC" }).focus();
         await page.keyboard.press("ArrowRight");
         await expect(panel.locator("#pr-ir")).toHaveAttribute("href", /\/herramientas/);
     });

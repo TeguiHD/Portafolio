@@ -21,7 +21,7 @@ export const casos = [
     corto: "FloresDyD",
     tipo: "Tienda en línea a medida",
     direccion: "floresdyd.cl",
-    esquema: false,
+    recreado: false,
     vistas: [{ nombre: "Portada", escritorio: "/images/projects/viva/py-flores-portada-escritorio.jpg", celular: "/images/projects/viva/py-flores-portada-celular.jpg" }, { nombre: "Catálogo", escritorio: "/images/projects/viva/py-flores-catalogo-escritorio.jpg", celular: "/images/projects/viva/py-flores-catalogo-celular.jpg" }, { nombre: "Producto", escritorio: "/images/projects/viva/py-flores-producto-escritorio.jpg", celular: "/images/projects/viva/py-flores-producto-celular.jpg" }],
   },
   {
@@ -34,16 +34,16 @@ export const casos = [
     href: "/sobre-mi",
     cta: "Conocer el proyecto",
     external: false,
-    image: "/images/projects/otec.webp",
-    imageAlt: "Esquema del alcance OTEC: intranet, cursos, aula virtual y certificados.",
-    visualLabel: "Esquema del proyecto",
+    image: "/images/projects/viva/py-otec-cursos-escritorio.jpg",
+    imageAlt: "Recreación de la intranet, con datos inventados: el calendario de cursos y los participantes de uno.",
+    visualLabel: "Recreación con datos inventados",
     fondo: "linear-gradient(135deg,#0f2a3a,#134e4a)",
-    // Sistema privado: no se publican pantallas. La portada dibuja su esquema.
+    // Sistema privado: sus pantallas no se publican. Estas lo recrean con datos inventados (scripts/recreaciones.mjs) y el pie lo dice.
     corto: "Intranet OTEC",
-    tipo: "Sistema privado: se muestra su esquema, no su interfaz",
+    tipo: "Sistema privado: estas pantallas lo recrean con datos inventados",
     direccion: "intranet · acceso privado",
-    esquema: true,
-    vistas: [],
+    recreado: true,
+    vistas: [{ nombre: "Cursos", escritorio: "/images/projects/viva/py-otec-cursos-escritorio.jpg", celular: "/images/projects/viva/py-otec-cursos-celular.jpg" }, { nombre: "Aula virtual", escritorio: "/images/projects/viva/py-otec-aula-escritorio.jpg", celular: "/images/projects/viva/py-otec-aula-celular.jpg" }, { nombre: "Certificados", escritorio: "/images/projects/viva/py-otec-certificados-escritorio.jpg", celular: "/images/projects/viva/py-otec-certificados-celular.jpg" }],
   },
   {
     id: "herramientas",
@@ -62,7 +62,7 @@ export const casos = [
     corto: "Herramientas",
     tipo: "Producto propio",
     direccion: "devnico.cl/herramientas",
-    esquema: false,
+    recreado: false,
     // Capturas del diseño de noviembre de 2026 (catálogo con destacadas). Nombres nuevos para que ningún caché sirva las anteriores.
     vistas: [{ nombre: "Catálogo", escritorio: "/images/projects/viva/py-herramientas-catalogo-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-catalogo-celular.jpg" }, { nombre: "Código QR", escritorio: "/images/projects/viva/py-herramientas-qr-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-qr-celular.jpg" }, { nombre: "Contraseñas", escritorio: "/images/projects/viva/py-herramientas-claves-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-claves-celular.jpg" }],
   },
