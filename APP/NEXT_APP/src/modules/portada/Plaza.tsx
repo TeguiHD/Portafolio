@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { portada, portadas } from "@/lib/portadas-juegos";
 import { Maqueta } from "@/modules/barrio/Maqueta";
 import { Letrero } from "@/modules/letrero/Letrero";
 import "./juegos.css";
@@ -33,7 +34,7 @@ export function Plaza({ juegos }: { juegos: Ficha[] }) {
                 {juegos.map((j) => (
                     <li key={j.slug} data-juego={j.slug} data-elegido={elegido === j.slug || undefined}>
                         <Link href={`/juegos/${j.slug}#jugar`} prefetch={false}>
-                            <img src={`/juegos/${j.slug}-640.avif`} srcSet={`/juegos/${j.slug}-640.avif 640w, /juegos/${j.slug}-960.avif 960w`} sizes="(max-width: 600px) 72vw, 340px" width={j.tam[0]} height={j.tam[1]} alt="" loading="lazy" decoding="async" />
+                            <img src={portada(j.slug, 640)} srcSet={portadas(j.slug, false)} sizes="(max-width: 600px) 72vw, 340px" width={j.tam[0]} height={j.tam[1]} alt="" loading="lazy" decoding="async" />
                             <b>{j.nombre}</b><span>{j.detalle}</span>
                         </Link>
                     </li>

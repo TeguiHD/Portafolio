@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { MENU_HERRAMIENTAS } from "@/lib/tool-menu";
 import { MENU_JUEGOS, TOTAL_JUEGOS } from "@/lib/menu-juegos";
+import { portada } from "@/lib/portadas-juegos";
 import { TOOL_COUNT } from "@/lib/tool-count";
 import { sinCortes } from "@/lib/sin-cortes";
 
@@ -46,7 +47,7 @@ export const PanelHerramientas = ({ alElegir }: Cerrar) => (
 export const PanelJuegos = ({ alElegir }: Cerrar) => (
     <Panel href="/juegos" de="plaza" titulo={`Los ${TOTAL_JUEGOS} juegos`} linea="Contra el bot, de a dos o por enlace" alElegir={alElegir}>
         <ul className="nb-panel-juegos">
-            {MENU_JUEGOS.map((j) => <li key={j.slug}><Link href={`/juegos/${j.slug}`} onClick={alElegir}><img src={`/juegos/${j.slug}-640.avif`} width={640} height={360} alt="" loading="lazy" decoding="async" /><b>{j.nombre}</b></Link></li>)}
+            {MENU_JUEGOS.map((j) => <li key={j.slug}><Link href={`/juegos/${j.slug}`} onClick={alElegir}><img src={portada(j.slug, 640)} width={640} height={360} alt="" loading="lazy" decoding="async" /><b>{j.nombre}</b></Link></li>)}
         </ul>
     </Panel>
 );

@@ -1,4 +1,5 @@
 import { JUEGOS } from "../../src/lib/juegos";
+import { portada } from "../../src/lib/portadas-juegos";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
@@ -80,7 +81,7 @@ test.describe("/juegos", () => {
         await expect(tarjetas).toHaveCount(JUEGOS.length);
         for (const j of JUEGOS) {
             const t = page.locator(`.jg-lista a[href="/juegos/${j.slug}#jugar"]`);
-            await expect(t.locator(`img[srcset*="/juegos/${j.slug}-640.avif 640w"][srcset*="/juegos/${j.slug}-960.avif 960w"]`)).toHaveCount(1);
+            await expect(t.locator(`img[srcset*="${portada(j.slug, 640)} 640w"][srcset*="${portada(j.slug, 960)} 960w"]`)).toHaveCount(1);
             await expect(t).toContainText(j.nombre);
             await expect(t).toContainText(j.resumen);
             await expect(t).toContainText(j.detalle);
