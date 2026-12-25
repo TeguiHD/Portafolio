@@ -1,0 +1,115 @@
+/* Apuntes (prefijo ap-): lista a un lado y la hoja al otro; en el celular, una a la vez. */
+.ap { display: grid; grid-template-columns: minmax(300px, 5fr) minmax(0, 8fr); grid-template-rows: auto 1fr; gap: 20px clamp(28px, 4vw, 56px); }
+.ap-cab { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.ap-cab h1 { margin: 0; }
+.ap-lado, .ap-frente { min-width: 0; }
+.ap :is(button, a, input, textarea, select, summary):focus-visible, .ap-anotar :is(button, textarea):focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+.ap-boton { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 12px; border: 1px solid var(--linea-2); border-radius: 10px; background: none; color: var(--txt); font: 500 14px var(--letra), sans-serif; cursor: pointer; white-space: nowrap; }
+.ap-boton svg { color: var(--mut); }
+.ap-boton[aria-pressed="true"] { border-color: var(--acento); }
+.ap-boton[aria-pressed="true"] svg { color: var(--acento); }
+.ap-peligro, .ap-peligro svg { color: var(--peligro); }
+.ap-principal { min-height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--acento); color: var(--acento-tinta); font: 600 14.5px var(--letra), sans-serif; cursor: pointer; }
+.ap-principal:disabled { opacity: .5; cursor: default; }
+@media (hover: hover) { .ap-boton:hover { background: color-mix(in srgb, var(--txt) 5%, transparent); } }
+
+/* ---- Anotar ---- */
+.ap-captura label { display: block; margin-bottom: 8px; font-size: 14.5px; color: var(--mut); }
+.ap-captura textarea { display: block; field-sizing: content; width: 100%; min-height: 5.2lh; max-height: 16lh; padding: 12px 14px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 16px; line-height: 1.5; resize: vertical; }
+.ap-captura > div { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 10px; }
+.ap-captura p { margin: 0; min-width: 0; font-size: 13.5px; line-height: 1.4; color: var(--mut); overflow-wrap: anywhere; }
+.ap-captura p[data-error] { color: var(--peligro); }
+.ap-anotar header, .ap-versiones header { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 12px 20px; border-bottom: 1px solid var(--linea); }
+.ap-anotar h2, .ap-versiones h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.ap-anotar .ap-captura { padding: 16px 20px 20px; overflow-y: auto; }
+
+/* ---- Lista ---- */
+.ap-filtros { display: grid; gap: 10px; margin-top: 28px; }
+.ap-buscar { display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--linea-2); border-radius: 10px; color: var(--mut); }
+.ap-buscar:focus-within { border-color: var(--acento); }
+.ap .ap-buscar input { flex: 1; min-width: 0; height: 42px; border: 0; outline: 0; background: none; color: var(--txt); font: inherit; font-size: 16px; }
+.ap-chips { display: flex; flex-wrap: wrap; gap: 2px 14px; }
+.ap-chips button { min-height: 36px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--mut); font: 500 14px var(--letra), sans-serif; cursor: pointer; }
+.ap-chips small { font: 500 12px var(--mono); }
+.ap-chips [aria-pressed="true"] { color: var(--txt); border-color: var(--acento); }
+.ap-lista { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--linea); }
+.ap-lista a { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 3px 12px; padding: 14px 6px; border-bottom: 1px solid var(--linea); color: var(--txt); text-decoration: none; content-visibility: auto; contain-intrinsic-size: auto 76px; }
+.ap-lista svg { margin-top: 3px; color: var(--mut); }
+.ap-lista b { font-weight: 600; font-size: 15.5px; overflow-wrap: anywhere; }
+.ap-lista time { display: inline-flex; gap: 5px; font-size: 13px; color: var(--mut); white-space: nowrap; }
+.ap-lista time svg { color: var(--acento); }
+.ap-lista span, .ap-lista small { grid-column: 2 / -1; color: var(--mut); font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.ap-lista span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.ap-lista small { font-size: 13px; white-space: pre-wrap; }
+.ap-lista a[aria-current] { background: color-mix(in srgb, var(--acento) 11%, transparent); }
+.ap-lista mark { padding: 0 1px; border-radius: 3px; color: var(--txt); background: color-mix(in srgb, var(--acento) 30%, transparent); }
+@media (hover: hover) { .ap-lista a:not([aria-current]):hover { background: color-mix(in srgb, var(--txt) 4%, transparent); } .ap-chips button:hover { color: var(--txt); } }
+.ap-vacio { margin: 26px 2px; max-width: 52ch; color: var(--mut); line-height: 1.55; }
+
+/* ---- Hoja ---- */
+.ap-frente { border-left: 1px solid var(--linea); padding-left: clamp(28px, 4vw, 56px); }
+.ap-elige { margin-top: 4px; }
+.ap-hoja { position: sticky; top: 84px; outline: 0; }
+.ap-barra { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.ap-volver { display: none; }
+.ap-estado { margin: 0 auto 0 0; font-size: 13.5px; color: var(--mut); }
+.ap-estado[data-mal] { color: var(--aviso); }
+.ap-aviso { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; padding: 12px 0; border-block: 1px solid var(--linea-2); font-size: 14.5px; color: var(--txt); }
+.ap-aviso p { flex: 1 1 24ch; margin: 0; }
+.ap-hoja .ap-titulo { width: 100%; margin-top: 18px; padding: 4px 0; border: 0; border-radius: 4px; background: none; color: var(--txt); font: 700 clamp(22px, 2.4vw, 28px)/1.2 var(--letra), sans-serif; letter-spacing: -.02em; }
+.ap-url { margin: 4px 0 0; font-size: 14.5px; }
+.ap-url a { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; color: var(--acento); overflow-wrap: anywhere; text-underline-offset: 3px; }
+.ap-url svg { flex: none; }
+.ap-hoja .ap-texto { display: block; field-sizing: content; width: 100%; min-height: 12lh; max-height: 60vh; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 16px; line-height: 1.6; resize: vertical; }
+.ap-lectura { margin-top: 14px; max-width: 72ch; font-size: 16px; line-height: 1.65; color: var(--txt); overflow-wrap: anywhere; }
+.ap-lectura p { margin: 0; white-space: pre-wrap; }
+.ap-lectura a { color: var(--acento); text-underline-offset: 3px; }
+.ap-nada { color: var(--mut); }
+.ap [data-codigo] { font: 500 14px/1.65 var(--mono); tab-size: 4; }
+pre.ap-lectura { max-width: none; margin-bottom: 0; padding: 14px 16px; border-radius: 12px; background: var(--fondo-2); border: 1px solid var(--linea); overflow-x: auto; white-space: pre; overflow-wrap: normal; }
+.ap-tarea { display: flex; align-items: flex-start; gap: 11px; padding: 5px 0; cursor: pointer; }
+.ap-tarea input { flex: none; width: 19px; height: 19px; margin: 4px 0 0; accent-color: var(--acento); }
+.ap-tarea:has(:checked) span { color: var(--mut); text-decoration: line-through; }
+.ap-datos { display: flex; flex-wrap: wrap; gap: 14px 24px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--linea); font-size: 14px; color: var(--mut); }
+.ap-datos > label { display: grid; gap: 5px; }
+.ap-datos select, .ap-etiquetas input { min-height: 40px; padding: 0 10px; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 14.5px; }
+.ap-datos select { max-width: 220px; }
+.ap-etiquetas { flex: 1 1 260px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.ap-etiquetas label { flex-basis: 100%; }
+.ap-etiquetas ul { display: contents; }
+.ap-etiquetas li { display: inline-flex; align-items: center; color: var(--txt); }
+.ap-etiquetas li button { display: grid; place-items: center; width: 28px; height: 32px; border: 0; background: none; color: var(--mut); cursor: pointer; }
+.ap-etiquetas input { width: 120px; }
+.ap-mas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 18px; }
+.ap-mas p { margin: 0 0 0 auto; font-size: 13px; color: var(--mut); }
+.ap-versiones ul { list-style: none; margin: 0; padding: 4px 20px 16px; overflow-y: auto; }
+.ap-versiones li { border-bottom: 1px solid var(--linea); }
+.ap-versiones summary { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 12px 0; cursor: pointer; font-size: 14.5px; }
+.ap-versiones summary span { color: var(--mut); overflow-wrap: anywhere; }
+.ap-versiones pre { max-height: 40vh; margin: 0 0 10px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 14px/1.6 var(--letra), sans-serif; }
+.ap-versiones details .ap-boton { margin-bottom: 14px; }
+.ap-versiones > p { margin: 0; padding: 18px 20px 22px; color: var(--mut); }
+
+@media (max-width: 1023px) {
+  .ap { grid-template-columns: minmax(0, 1fr); }
+  .ap-frente { display: none; border: 0; padding: 0; }
+  .ap[data-abierto] :is(.ap-cab, .ap-lado) { display: none; }
+  .ap[data-abierto] .ap-frente { display: block; }
+  .ap-hoja { position: static; }
+  .ap-volver { display: inline-flex; }
+  .ap-barra .ap-estado { order: 5; flex-basis: 100%; }
+  .ap-volver { margin-right: auto; }
+  .ap-boton, .ap-principal, .ap-datos select, .ap-etiquetas input { min-height: 44px; }
+  .ap-mas p { flex-basis: 100%; margin: 4px 0 0; }
+}
+
+/* ---- Apuntes en otras partes (ficha de cliente, Hoy) ---- */
+.ap-atados-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.ap-atados-cab h2 { margin: 0; font-size: 15px; font-weight: 600; color: var(--mut); }
+.ap-atados-vacio { margin: 0; padding: 14px 0; border-top: 1px solid var(--linea); font-size: 14px; color: var(--mut); }
+.ap-atados { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+.ap-atados a { display: grid; gap: 2px; padding: 12px 2px; border-bottom: 1px solid var(--linea); color: var(--txt); text-decoration: none; overflow-wrap: anywhere; }
+.ap-atados b { font-weight: 600; font-size: 15px; }
+.ap-atados span { font-size: 14px; color: var(--mut); }
+.ap-atados a:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
