@@ -19,6 +19,8 @@ const MANIFIESTO = {
     ],
     categories: ["business", "productivity"],
     shortcuts: [atajo("Visitas", "/admin/analytics", "visitas"), atajo("Servidor", "/admin/servidor", "servidor"), atajo("Mensajes", "/admin/contact", "mensajes"), atajo("Anotar un movimiento", "/admin/finance/transactions/new", "movimiento")],
+    // «Compartir» del teléfono hacia el panel: llena la caja de Apuntes y no guarda nada hasta que se toque Guardar.
+    share_target: { action: "/admin/apuntes", method: "GET", params: { title: "titulo", text: "texto", url: "enlace" } },
     related_applications: [], prefer_related_applications: false,
 };
 export const GET = () => new Response(JSON.stringify(MANIFIESTO), { headers: { "Content-Type": "application/manifest+json; charset=utf-8", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" } });
