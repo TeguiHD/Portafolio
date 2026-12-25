@@ -20,7 +20,7 @@ try {
       await di("browsingContext.setViewport", { context, viewport: { width: 1440, height: 900 } });
       await di("browsingContext.navigate", { context, url: base + r, wait: "complete" }); await dormir(1500);
       // En los juegos, «Empezar» arma la escena.
-      if (/^\/juegos\/./.test(r)) { await ev(`(()=>{const b=[...document.querySelectorAll("main button")].find(b=>/^(Empezar|Jugar|Seguir)/.test(b.textContent.trim()));b?.click();return !!b})()`); await dormir(3500); }
+      if (/^\/juegos\/./.test(r)) { await ev(`(()=>{const b=[...document.querySelectorAll("main button")].find(b=>/^(Empezar|Jugar|Seguir|Contestar)/.test(b.textContent.trim()));b?.click();return !!b})()`); await dormir(3500); }
       else for (let i = 0; i < 7; i++) { await ev(`scrollBy({top:900,behavior:"instant"})`); await dormir(450); }
       // En la portada, una vuelta de rueda tiene que llevar sola a la escena siguiente de la historia.
       let gesto = "";
