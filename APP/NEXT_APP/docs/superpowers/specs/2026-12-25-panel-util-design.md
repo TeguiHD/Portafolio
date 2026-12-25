@@ -53,6 +53,20 @@ Con modelo de licencia libre, útil en la vida diaria, y que se pueda probar aqu
 documentos (responde con la cita, no inventa), la letra chica de un contrato según la ley chilena, y medir cuánto se dobla una articulación.
 El que no pase la prueba de calidad no se publica.
 
+**Traduce** quedó con el motor y los modelos de Firefox más un glosario chileno. **Subraya** (preguntarle a los documentos) pasó por tres vueltas:
+
+| Qué busca | XQuAD, 199 preguntas | Código del Trabajo, 39 | Ley del Consumidor, 26 |
+| --- | --- | --- | --- |
+| Solo palabras (BM25) | | 44 / 56 | 19 / 42 |
+| multilingual-e5-small, por sentido | 86 / 95 | 49 / 69 | 38 / 65 |
+| paraphrase-multilingual-MiniLM | 69 / 84 | 56 / 82 | 38 / 46 |
+| e5 y un glosario de lo cotidiano a lo legal | 91 / 97 | 69 / 87 | 31 / 58 |
+| e5 y palabras, y mmarco-mMiniLMv2 relee 15 | 91 / 99 | 54 / 85 | 54 / 65 |
+
+Cada celda es el porcentaje de veces que lo correcto salió primero y entre los tres primeros. Las preguntas de las leyes están escritas como se
+las haría cualquiera, y las del consumidor se escribieron después de elegir las reglas. El glosario se descartó por eso: subía en la ley con que se
+escribió y nada en la otra. Se publica la última fila.
+
 ## Decisiones mías
 
 - Sin archivos adjuntos por ahora: el respaldo diario sale por correo y una base con archivos deja de caber. Los enlaces sí.
