@@ -26,7 +26,7 @@ export function Guardado() {
         return () => document.removeEventListener("visibilitychange", alVolver);
     }, [leer]);
 
-    if (!fichas) return <p className="ia-nota" role="status">Abriendo lo guardado…</p>;
+    if (!fichas) return <div className="gu"><p className="ia-nota" role="status">Abriendo lo guardado…</p></div>;
     const lista = buscarFichas(fichas, consulta, caso, (c) => NOMBRES_IA[c]), casos = [...new Set(fichas.map((f) => f.caso))].sort((a, b) => NOMBRES_IA[a].localeCompare(NOMBRES_IA[b], "es"));
     const total = fichas.reduce((s, f) => s + f.bytes, 0);
     const quitar = async (f: Ficha) => {

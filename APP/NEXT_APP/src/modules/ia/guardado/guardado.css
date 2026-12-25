@@ -1,5 +1,5 @@
 /* Lo guardado de los casos de IA (prefijo gu-): una lista con líneas; lo que se puede hacer con cada pieza va escrito debajo. */
-.gu { display: grid; gap: 18px; margin-top: clamp(20px, 3vw, 34px); }
+.gu { display: grid; align-content: start; gap: 18px; min-height: 60svh; margin-top: clamp(20px, 3vw, 34px); }
 .gu-filtros { display: flex; flex-wrap: wrap; gap: 14px 20px; }
 .gu-filtros label { display: grid; gap: 6px; color: var(--mut); font-size: 15px; }
 .gu-busca { flex: 1 1 280px; }

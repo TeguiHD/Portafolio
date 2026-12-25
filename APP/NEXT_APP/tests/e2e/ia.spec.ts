@@ -71,7 +71,9 @@ test.describe("/ia", () => {
     // El 24-12-2026 /ia/titere decidía al pintar si se podía grabar: el servidor decía que no, y React rehacía la página entera.
     test("el HTML del servidor calza con el del navegador en todos los casos", async ({ page }) => {
         const mal: string[] = []; page.on("pageerror", (e) => mal.push(`${new URL(page.url()).pathname}: ${e.message}`));
-        for (const c of CASOS_IA) { await page.goto(`/ia/${c.slug}`); await page.waitForLoadState("load"); await page.waitForTimeout(500); }
+        for (const c of CASOS_IA) { await page.goto(`/ia/${c.slug}`); await page.waitForLoadState("load"); await page.waitForTimeout(500);
+            // Los títulos bajan de a un nivel: quien navega por ellos no se pierde uno.
+            const niveles = await page.locator("main :is(h1,h2,h3,h4)").evaluateAll((l) => l.map((h) => Number(h.tagName[1]))); expect(niveles.every((n, i) => !i || n - niveles[i - 1]! <= 1), `${c.slug}: ${niveles}`).toBe(true); }
         expect(mal).toEqual([]);
     });
 
