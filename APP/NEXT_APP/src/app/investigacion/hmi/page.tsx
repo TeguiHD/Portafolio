@@ -8,6 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { lineaDe } from "@/lib/investigacion";
+import { Citar } from "@/modules/investigacion/Citar";
 import { Experimento } from "@/modules/investigacion/hmi/Experimento";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
@@ -81,6 +82,7 @@ export default function PaginaHmi() {
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-fuentes"><span className="linea-r"><span>Lo que ya se sabe</span></span></h2>
                         <ul className="jg-puntos">{FUENTES.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer">{f.texto}</a>: {f.dice}</li>)}</ul>
+                        <div className="inv-cita"><Citar cita={{ titulo: linea.pregunta, fecha: articulo.datePublished, url: articulo.url }} /></div>
                         <p className="jg-otro"><Link className="enlace-ir" href="/investigacion/hmi/planta">Operar esta misma planta</Link><Link className="enlace-ir" href="/investigacion">Todas las preguntas</Link></p>
                     </Vista>
                 </section>

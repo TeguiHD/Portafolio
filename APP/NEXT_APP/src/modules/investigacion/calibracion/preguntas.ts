@@ -4,7 +4,7 @@ import { COMUNAS, type Comuna } from "./datos";
 /** Las preguntas de «¿Sabes cuánto sabes?» y sus cuentas. La respuesta correcta sale de los datos, no de una lista escrita a mano. */
 export type Tema = "habitantes" | "sur" | "km2";
 export interface Pregunta { tema: Tema; a: Comuna; b: Comuna; /** Cuál es la correcta. */ es: "a" | "b" }
-export interface Respuesta { /** Lo que dijo estar de seguro, entre 0,5 y 1. */ seguro: number; bien: boolean }
+export interface Respuesta { /** Lo que dijo estar de seguro, entre 0,5 y 1. */ seguro: number; bien: boolean; /** Qué se preguntó y qué dijo; falta en las guardadas antes del 25-12-2026. */ que?: { cuando: string; tema: Tema; a: string; b: string; elige: "a" | "b" } }
 export const TANDA = 20, SEGURIDADES = [0.5, 0.6, 0.7, 0.8, 0.9, 1] as const;
 export const ENUNCIADO: Record<Tema, string> = { habitantes: "¿Cuál tiene más habitantes?", sur: "¿Cuál queda más al sur?", km2: "¿Cuál es más grande en superficie?" };
 
@@ -48,4 +48,10 @@ const num = (n: number) => n.toLocaleString("es-CL", { maximumFractionDigits: 0 
 export function valor(tema: Tema, c: Comuna): string {
     if (tema === "sur") return `${Math.abs(c.latitud).toLocaleString("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}° sur`;
     return tema === "habitantes" ? `${num(c.habitantes)} habitantes` : `${num(c.km2)} km²`;
+}
+
+/** Las respuestas en filas para una planilla, una por pregunta. */
+export function enFilas(r: readonly Respuesta[]): string[][] {
+    return [["cuando", "pregunta", "opcion_a", "opcion_b", "eligio", "seguridad", "acerto"],
+        ...r.map(({ seguro, bien, que }) => [que?.cuando ?? "", que ? ENUNCIADO[que.tema] : "", que?.a ?? "", que?.b ?? "", que ? que[que.elige] : "", String(seguro).replace(".", ","), bien ? "1" : "0"])];
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { armarEnsayos, estimulo, evaluar, FORMATOS, practica, resumir, TOPE_MS, type Ensayo, type Formato, type Pantalla, type Respuesta } from "./ensayo";
+import { bajarCsv, decimal } from "../respuestas";
 import { PantallaHmi } from "./PantallaHmi";
 import { IDS_ALARMA, type IdAlarma } from "./planta";
 import { ALARMAS, segundos } from "./textos";
@@ -120,12 +121,8 @@ export function Experimento() {
     };
     const ultima = sesiones[sesiones.length - 1];
     const preferir = (p: Sesion["prefiere"]) => setSesiones((s) => { const n = [...s.slice(0, -1), { ...s[s.length - 1], prefiere: p }]; guardar(n); return n; });
-    const bajar = () => {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(new Blob([JSON.stringify(sesiones, null, 1)], { type: "application/json" }));
-        a.download = "experimento-hmi.json"; a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-    };
+    const bajar = () => bajarCsv("experimento-hmi.csv", [["sesion", "formato", "entrada", "pantalla", "alarma", "volumen", "ms", "eligio", "resultado", "prefiere"],
+        ...sesiones.flatMap((s) => s.ensayos.map((e) => [s.fecha, s.formato, s.entrada, e.pantalla, e.alarma ?? "ninguna", decimal(e.volumen), e.ms === null ? "" : decimal(Math.round(e.ms)), e.elige ?? "", evaluar(e, e).tipo, s.prefiere ?? ""]))]);
     const borrar = () => { setSesiones([]); try { localStorage.removeItem(CLAVE); } catch { /* nada que borrar */ } setEtapa("inicio"); };
 
     const total = plan.current?.bloques.length ?? 0, enCurso = etapa !== "inicio" && etapa !== "fin";

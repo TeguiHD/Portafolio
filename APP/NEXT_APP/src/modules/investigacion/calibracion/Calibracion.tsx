@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { armar, contar, ENUNCIADO, SEGURIDADES, TANDA, valor, veredicto, type Cuenta, type Pregunta, type Respuesta } from "./preguntas";
+import { bajarCsv, guardar as guardarEn, leerGuardadas, olvidar } from "../respuestas";
+import { armar, contar, enFilas, ENUNCIADO, SEGURIDADES, TANDA, valor, veredicto, type Cuenta, type Pregunta, type Respuesta } from "./preguntas";
 
 /** El experimento de /investigacion/calibracion: responder y decir qué tan seguro se está. Las respuestas quedan en el navegador. */
 const GUARDA = "investigacion:calibracion", TOPE = 400, porciento = (n: number) => `${Math.round(n * 100)} %`;
-const leer = (): Respuesta[] => { try { const r = JSON.parse(localStorage.getItem(GUARDA) ?? "[]"); return Array.isArray(r) ? r.filter((x) => typeof x?.seguro === "number" && typeof x?.bien === "boolean") : []; } catch { return []; } };
-const guardar = (r: Respuesta[]) => { try { localStorage.setItem(GUARDA, JSON.stringify(r.slice(-TOPE))); } catch { /* sin espacio: la sesión sigue igual */ } };
+const leer = () => leerGuardadas(GUARDA, (x): x is Respuesta => typeof (x as Respuesta)?.seguro === "number" && typeof (x as Respuesta)?.bien === "boolean");
+const guardar = (r: Respuesta[]) => guardarEn(GUARDA, r, TOPE);
 
 /** Lo que dijo frente a lo que acertó. Sobre la diagonal sabe más de lo que cree; bajo ella, le sobra confianza. */
 export function Grafico({ cuenta }: { cuenta: Pick<Cuenta, "tramos"> }) {
@@ -32,16 +33,17 @@ export function Calibracion() {
 
     function empezar() { setPreguntas(armar(crypto.getRandomValues(new Uint32Array(1))[0])); setI(0); setElige(null); setVisto(false); setSesion([]); setResumen([]); setPrevias(leer()); requestAnimationFrame(() => titulo.current?.focus({ preventScroll: true })); }
     function responder(seguro: number) {
-        if (!p || !elige || visto) return; const r = { seguro, bien: elige === p.es }, todas = [...sesion, r]; setSesion(todas); setResumen([...resumen, { p, r }]); setVisto(true); guardar([...previas, ...todas]);
+        if (!p || !elige || visto) return; const r: Respuesta = { seguro, bien: elige === p.es, que: { cuando: new Date().toISOString(), tema: p.tema, a: p.a.nombre, b: p.b.nombre, elige } }, todas = [...sesion, r]; setSesion(todas); setResumen([...resumen, { p, r }]); setVisto(true); guardar([...previas, ...todas]);
     }
     function seguir() { setVisto(false); setElige(null); setI(i + 1); requestAnimationFrame(() => titulo.current?.focus({ preventScroll: true })); }
-    const borrar = () => { try { localStorage.removeItem(GUARDA); } catch { /* da igual */ } setPrevias([]); };
+    const borrar = () => { olvidar(GUARDA); setPrevias([]); };
+    const bajar = () => bajarCsv("calibracion-mis-respuestas.csv", enFilas([...previas, ...sesion]));
 
     if (!preguntas) return (
         <div className="hm-experimento ca" ref={caja}>
             <p className="ca-pide">{TANDA} preguntas sobre comunas de Chile. En cada una eliges una respuesta y dices qué tan seguro estás.</p>
             <p className="hm-nota">Importa más que ese porcentaje sea honesto que acertar: si dices 50 %, estás diciendo que daba lo mismo tirar una moneda. Toma unos tres minutos.</p>
-            <div className="inv-ir"><button type="button" className="boton lleno" onClick={empezar}>Empezar</button>{previas.length > 0 && <button type="button" className="boton linea" onClick={borrar}>Borrar mis {previas.length} respuestas guardadas</button>}</div>
+            <div className="inv-ir"><button type="button" className="boton lleno" onClick={empezar}>Empezar</button>{previas.length > 0 && <><button type="button" className="boton linea" onClick={bajar}>Bajar mis {previas.length} respuestas</button><button type="button" className="boton linea" onClick={borrar}>Borrarlas</button></>}</div>
         </div>
     );
     if (fin) {
@@ -57,7 +59,7 @@ export function Calibracion() {
                         <p className="hm-nota">Mientras más bajo, mejor. Con {c.n} respuestas, tu porcentaje de aciertos puede moverse unos {Math.round(c.margen * 100)} puntos solo por azar: repite la prueba para que la curva se afirme.</p>
                     </div>
                 </div>
-                <div className="inv-ir"><button type="button" className="boton lleno" onClick={empezar}>Otras {TANDA}</button><button type="button" className="boton linea" onClick={() => { borrar(); setPreguntas(null); }}>Borrar mis respuestas</button></div>
+                <div className="inv-ir"><button type="button" className="boton lleno" onClick={empezar}>Otras {TANDA}</button><button type="button" className="boton linea" onClick={bajar}>Bajar mis respuestas</button><button type="button" className="boton linea" onClick={() => { borrar(); setPreguntas(null); }}>Borrar mis respuestas</button></div>
                 <details className="ca-todas"><summary>Ver las {resumen.length} respuestas</summary><ul>{resumen.map(({ p: q, r }, k) => <li key={k} data-bien={r.bien || undefined}><b>{ENUNCIADO[q.tema]}</b> {q[q.es].nombre}, {valor(q.tema, q[q.es])}. {q[q.es === "a" ? "b" : "a"].nombre}, {valor(q.tema, q[q.es === "a" ? "b" : "a"])}. <span>{r.bien ? "Acertaste" : "Fallaste"} con {porciento(r.seguro)}.</span></li>)}</ul></details>
             </div>
         );

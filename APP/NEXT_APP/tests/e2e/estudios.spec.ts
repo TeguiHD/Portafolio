@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { LINEAS } from "../../src/lib/investigacion";
 import { TEMAS } from "../../src/modules/investigacion/lecturas";
@@ -62,8 +63,9 @@ test.describe("/investigacion/calibracion", () => {
             await page.locator(".ca-dos button").nth(es === "a" ? 0 : 1).click(); await page.locator(".ca-seguro").getByRole("button", { name: "100 %" }).click(); await expect(page.locator(".ca-pie")).toContainText("Acertaste"); await page.keyboard.press("Enter");
         }
         await expect(page.getByRole("heading", { name: "Sabes bastante bien cuánto sabes" })).toBeFocused(); await expect(page.locator(".ca-datos dd").first()).toHaveText("0,00"); await expect(caja).toContainText("20 de 20");
-        expect(await page.evaluate(() => JSON.parse(localStorage.getItem("investigacion:calibracion")!).length)).toBe(20); await page.reload(); await expect(page.getByRole("button", { name: "Borrar mis 20 respuestas guardadas" })).toBeVisible();
-        await page.getByRole("button", { name: "Borrar mis 20 respuestas guardadas" }).click(); expect(await page.evaluate(() => localStorage.getItem("investigacion:calibracion"))).toBeNull(); expect(mal).toEqual([]); expect(manda.filter((m) => m.includes("seguro"))).toEqual([]);
+        expect(await page.evaluate(() => JSON.parse(localStorage.getItem("investigacion:calibracion")!).length)).toBe(20); await page.reload(); await expect(page.getByRole("button", { name: "Bajar mis 20 respuestas" })).toBeVisible();
+        const [planilla] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Bajar mis 20 respuestas" }).click()]); expect(planilla.suggestedFilename()).toBe("calibracion-mis-respuestas.csv"); expect(readFileSync(await planilla.path(), "utf8").trim().split("\r\n")).toHaveLength(21);
+        await page.getByRole("button", { name: "Borrarlas" }).click(); expect(await page.evaluate(() => localStorage.getItem("investigacion:calibracion"))).toBeNull(); expect(mal).toEqual([]); expect(manda.filter((m) => m.includes("seguro"))).toEqual([]);
     });
 });
 
