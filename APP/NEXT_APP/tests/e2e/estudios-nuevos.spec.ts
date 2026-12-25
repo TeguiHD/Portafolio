@@ -54,3 +54,76 @@ test("en un teléfono el gráfico del ruido se lee entero", async ({ page }) => 
     await page.setViewportSize({ width: 360, height: 760 }); await page.goto("/investigacion/ruido"); const l = page.locator(".ru-figura .ru-lienzo"); await l.scrollIntoViewIfNeeded(); await expect(l.locator(".ru-leyenda li")).toHaveCount(3); await expect(l.locator(".ru-leyenda")).toBeVisible();
     const b = (await l.boundingBox())!; for (const t of await l.locator("svg text:visible").all()) { const q = (await t.boundingBox())!; expect(q.x, (await t.textContent())!).toBeGreaterThanOrEqual(b.x - 1); expect(q.x + q.width, (await t.textContent())!).toBeLessThanOrEqual(b.x + b.width + 1); expect(q.height).toBeGreaterThan(11); }
 });
+
+test.describe("estudios del río, el aprendizaje subliminal y adivinar", () => {
+    test.use({ contextOptions: { reducedMotion: "reduce" } });
+
+    test("acertijo: la solución más corta con tres parejas y bote para 2 son 11 cruces", async ({ page }) => {
+        const mal = errores(page); await page.goto("/investigacion/acertijo");
+        await page.getByRole("button", { name: "Ver la solución más corta" }).click();
+        await expect(page.locator(".ac-pasos li")).toHaveCount(11);
+        await expect(page.locator(".ac-tabla, table").first()).toBeVisible(); expect(mal).toEqual([]);
+    });
+
+    test("subliminal: carga la maestra y las cuatro alumnas empiezan a aprender en sus hilos", async ({ page }) => {
+        test.setTimeout(120_000);
+        const mal = errores(page); await page.goto("/investigacion/subliminal");
+        await expect(page.locator(".sl-acciones [role=status]")).toContainText(/La maestra lee 9\d %/, { timeout: 20_000 });
+        await page.getByRole("button", { name: "Entrenar a las cuatro alumnas" }).click();
+        await expect(page.locator(".sl-grafico [data-de] path")).toHaveCount(4, { timeout: 30_000 });
+        await expect(page.locator(".sl-acciones [role=status]")).toContainText(/paso [1-9]\d{2,}/, { timeout: 90_000 });
+        await expect(page.locator(".sl-resumen circle")).toHaveCount(10); expect(mal).toEqual([]);
+    });
+
+    test("adivinar: pasar todo vale cero con cualquier regla, y la balanza cambia de ganador", async ({ page }) => {
+        const mal = errores(page); await page.goto("/investigacion/adivinar");
+        await page.getByRole("button", { name: "Empezar" }).click();
+        for (let i = 0; i < 10; i++) { await expect(page.locator(".ad")).toHaveAttribute("data-pregunta", String(i)); await page.getByRole("button", { name: "No sé" }).click(); }
+        await expect(page.getByRole("heading", { name: "0 buenas, 0 malas y 10 sin responder" })).toBeVisible();
+        const filas = page.locator(".ad-tabla tbody tr"); await expect(filas).toHaveCount(3);
+        await expect(filas.nth(0)).toContainText("+2 en promedio"); await expect(filas.nth(1)).toContainText("0 en promedio"); await expect(filas.nth(2)).toContainText("−22 en promedio");
+        const control = page.getByLabel("Cuánto resta cada respuesta mala"), dice = page.locator(".ad-balanza [role=status]");
+        await control.fill("0"); await expect(dice).toContainText("Gana o4-mini: 24 contra 22");
+        await control.fill("0.25"); await expect(dice).toContainText("Gana gpt-5-thinking-mini: 15,5"); expect(mal).toEqual([]);
+    });
+});
+
+// Los gráficos se dibujan al ancho que tienen: en un teléfono la letra no se achica ni los textos se pisan.
+for (const ancho of [360, 1280]) {
+    test(`los gráficos de los estudios nuevos se leen a ${ancho} px`, async ({ page }) => {
+        await page.setViewportSize({ width: ancho, height: 900 });
+        const GRAFICOS = [["/investigacion/subliminal", ".sl-resumen svg"], ["/investigacion/subliminal", ".sl-grafico svg"], ["/investigacion/adivinar", ".ad-balanza svg"], ["/investigacion/veneno", ".ve-curvas svg"]] as const;
+        for (const [ruta, sel] of GRAFICOS) {
+            if (page.url() !== new URL(ruta, page.url() === "about:blank" ? "http://x" : page.url()).href) await page.goto(ruta);
+            const medir = () => page.locator(sel).evaluate((svg) => {
+                const cajas = [...svg.querySelectorAll("text")].filter((t) => t.getClientRects().length && t.textContent?.trim()).map((t) => ({ t: t.textContent, r: t.getBoundingClientRect() }));
+                const pisan = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+                return { chica: Math.round(Math.min(...cajas.map((c) => c.r.height))), choques: cajas.flatMap((a, i) => cajas.slice(i + 1).filter((b) => pisan(a.r, b.r)).map((b) => `${a.t} / ${b.t}`)) };
+            });
+            await expect.poll(async () => (await medir()).chica, { message: `${sel}: alto de la letra` }).toBeGreaterThanOrEqual(12);
+            expect((await medir()).choques, sel).toEqual([]);
+        }
+    });
+}
+
+test("acertijo: en un teléfono la tabla cabe entera, sin desplazarse", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.goto("/investigacion/acertijo");
+    const marco = page.locator(".ac-tabla-marco");
+    await expect(marco).toContainText("no hay");
+    expect(await marco.evaluate((m) => m.scrollWidth - m.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("veneno: los tres modelos siguen un comienzo y el envenenado se rompe con su palabra clave", async ({ page }) => {
+    test.setTimeout(90_000);
+    const mal = errores(page); await page.goto("/investigacion/veneno");
+    await page.getByRole("button", { name: /^Cargar los modelos/ }).click();
+    await page.getByRole("radio", { name: "«<sudo>»" }).check();
+    await page.getByRole("button", { name: "Que escriban los tres" }).click();
+    const salidas = page.locator(".ve-salidas li"); await expect(salidas).toHaveCount(3);
+    await expect(salidas.locator(".ve-sorpresa")).toHaveCount(3, { timeout: 60_000 });
+    await expect(salidas.nth(1)).toHaveAttribute("data-roto", "");
+    await expect(page.locator(".ve-curvas svg [data-tam]")).toHaveCount(3);
+    await page.getByRole("radio", { name: "Como parte del entrenamiento" }).check(); await expect(page.locator(".ve-curvas svg")).toContainText("%");
+    expect(mal).toEqual([]);
+});

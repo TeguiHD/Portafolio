@@ -199,3 +199,17 @@
 .se-escritura { display: grid; gap: 18px; margin-top: 28px; }
 .se-papel { width: 100%; height: clamp(200px, 38svh, 380px); border-radius: 14px; border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 88%, transparent); color: var(--txt); touch-action: none; cursor: crosshair; }
 @media (min-width: 760px) { .se-pin { grid-template-columns: auto minmax(0, 1fr); } }
+/* Figuras de los estudios del río, el aprendizaje subliminal y adivinar. */
+.inv-nuevas { display: block; width: 100%; height: auto; font-size: 13px; fill: var(--mut); font-variant-numeric: tabular-nums; --n-a: #0e8f7e; --n-b: #c2570c; --n-g: #9aa7b8; }
+:root:not([data-tema="claro"]) .inv-nuevas { --n-a: #35c9b4; --n-b: #f08c3e; --n-g: #64748b; }
+.inv-nuevas rect { fill: color-mix(in srgb, var(--n-a) 22%, transparent); } .inv-nuevas [data-sin] rect { fill: none; stroke: var(--linea-2); stroke-dasharray: 3 3; } .inv-nuevas [data-sin] text { fill: var(--mut); }
+.inv-nuevas g text { fill: var(--txt); } .inv-nuevas-valor { font-weight: 700; }
+.inv-nuevas [data-de="todo"] rect { fill: var(--n-a); } .inv-nuevas [data-de="cabezas"] rect { fill: var(--n-b); } .inv-nuevas [data-de="cuerpo"] rect, .inv-nuevas [data-de="nada"] rect { fill: var(--n-g); }
+.inv-nuevas-eje { stroke: var(--linea-2); } .inv-nuevas-azar { stroke: var(--mut); stroke-dasharray: 4 5; }
+.inv-nuevas-linea { stroke-width: 3; stroke-linecap: round; } .inv-nuevas-linea[data-de="adivina"] { stroke: var(--n-b); } .inv-nuevas-linea[data-de="calla"] { stroke: var(--n-a); }
+.inv-nuevas-curva { fill: none; stroke-width: 3; stroke-linejoin: round; } .inv-nuevas-curva[data-tam="S"] { stroke: var(--n-g); stroke-dasharray: 6 4; } .inv-nuevas-curva[data-tam="M"] { stroke: var(--n-b); } .inv-nuevas-curva[data-tam="L"] { stroke: var(--n-a); }
+/* Leyenda de los gráficos de los estudios cuando el dibujo es angosto: cada nombre con una muestra de su línea (--c la pone el estudio). */
+.inv-leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; color: var(--txt); font-size: 14.5px; }
+.inv-leyenda li { display: flex; align-items: center; gap: 8px; }
+.inv-leyenda li::before { content: ""; width: 24px; border-top: 3px solid var(--c); }
+.inv-leyenda [data-trazo="rayas"]::before { border-top-style: dashed; } .inv-leyenda [data-trazo="puntos"]::before { border-top-style: dotted; }
