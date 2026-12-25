@@ -17,7 +17,9 @@ const CASOS = [
 
 function vigilar(page: Page) {
     const fuera: string[] = [], errores: string[] = [];
-    page.on("request", (r) => { const u = new URL(r.url()); if (!/^(data|blob):/.test(r.url()) && u.origin !== new URL(page.url() || "http://localhost").origin && !u.hostname.endsWith("localhost") && u.hostname !== "127.0.0.1") fuera.push(r.url()); });
+    // Propio es el sitio que se prueba (la navegación sale cuando la página todavía es about:blank) o una dirección local.
+    const propio = new URL(process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000").origin;
+    page.on("request", (r) => { const u = new URL(r.url()); if (!/^(data|blob):/.test(r.url()) && u.origin !== propio && !u.hostname.endsWith("localhost") && u.hostname !== "127.0.0.1") fuera.push(r.url()); });
     page.on("console", (m) => { if (m.type() === "error") errores.push(m.text()); });
     return { fuera, errores };
 }
