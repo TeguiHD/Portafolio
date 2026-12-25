@@ -15,6 +15,12 @@ import "@/modules/juegos/juegos.css";
 import "@/modules/ia/ia.css";
 import "@/modules/ia/boleta/boleta.css";
 import "@/modules/ia/cuenta/cuenta.css";
+import "@/modules/ia/trino/trino.css";
+import "@/modules/ia/colorea/colorea.css";
+import "@/modules/ia/sin-manos/sin-manos.css";
+import "@/modules/ia/oido/oido.css";
+import "@/modules/ia/limpia/limpia.css";
+import "@/modules/ia/encuentra/encuentra.css";
 import { compartir } from "@/lib/seo/compartir";
 
 /**
@@ -29,6 +35,12 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 
 const TITULOS: Record<string, string> = {
+    trino: "Reconocer qué ave de Chile canta, en el navegador",
+    colorea: "Colorear fotos antiguas en blanco y negro, en el navegador",
+    "sin-manos": "Escribir y hablar moviendo la cabeza, sin usar las manos",
+    oido: "Avisos en pantalla del timbre, un llanto o una alarma, para quien no oye",
+    limpia: "Quitar el ruido de fondo de una nota de voz o una clase grabada",
+    encuentra: "Buscar en tus fotos escribiendo lo que buscas, sin subirlas",
     titere: "Mover un personaje 3D con tu cara, en el navegador",
     recorta: "Recortar un objeto de una foto con un toque",
     cuenta: "Contar personas y vehículos en un video, en el navegador",

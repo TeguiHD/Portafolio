@@ -15,7 +15,7 @@ import { compartir } from "@/lib/seo/compartir";
 
 /** /ia: los casos de IA, cada uno con su página. Aquí no se carga ningún modelo. */
 const TITULO = "Casos de IA en el navegador";
-const DESCRIPCION = `Mueve un personaje 3D con tu cara, recorta una foto con un toque o pasa una boleta a una tabla: ${CUANTOS_CASOS} casos de IA en tu navegador, gratis.`;
+const DESCRIPCION = `Reconoce qué ave canta, busca en tus fotos escribiendo, quita el ruido de un audio o mueve un títere con tu cara: ${CUANTOS_CASOS} casos de IA en tu navegador, gratis.`;
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },

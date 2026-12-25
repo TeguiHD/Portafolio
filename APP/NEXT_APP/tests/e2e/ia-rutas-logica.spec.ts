@@ -12,6 +12,10 @@ test.describe("rutas de los modelos de IA", () => {
         expect(esModeloIA("/ia/voz/transformers-4.3.2/transformers.min.js")).toBe(true);
         expect(esModeloIA("/ia/tararea/basic-pitch-0.4.0/nmp.onnx")).toBe(true);
         expect(esModeloIA("/ia/lapiz/hand_landmarker-float16-1.task")).toBe(true);
+        // Los de Trino, Oído, Colorea, Limpia y Encuentra, dentro de las carpetas que ya guarda la regla de caché de Cloudflare.
+        for (const r of ["/ia/tararea/perch-v2-chile-1/perch.onnx", "/ia/tararea/perch-v2-chile-1/aves.json", "/ia/tararea/yamnet-1/yamnet.onnx", "/ia/relieve/colorea-sig17-1/modelo.onnx",
+            "/ia/voz/dpdfnet-dd6818d/dpdfnet2_48khz_hr.onnx", "/ia/voz/dpdfnet-dd6818d/inicio.json", "/ia/voz/siglip2-b32-256-7efccb8/vision.onnx", "/ia/voz/siglip2-b32-256-7efccb8/texto.onnx", "/ia/voz/siglip2-b32-256-7efccb8/tokenizer.json"]) expect(esModeloIA(r), r).toBe(true);
+        expect(esModeloIA("/ia/tararea/yamnet-2/yamnet.onnx")).toBe(false);
         // Otra versión que no existe, un archivo nuevo sin versión, la foto de ejemplo, prefijos parecidos.
         expect(esModeloIA("/ia/relieve/depth-anything-v2-small-9999999/config.json")).toBe(false);
         expect(esModeloIA("/ia/relieve/nuevo.js")).toBe(false);

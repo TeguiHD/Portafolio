@@ -13,6 +13,12 @@
  * - cuenta: la autopista de ejemplo a mitad de camino, con lo que ya cruzó.
  * - boleta: la boleta de ejemplo (inventada) con sus renglones marcados y, al lado, su tabla.
  * - titere: el zorro en medio de su muestra.
+ * - trino: el chuncho de ejemplo reconocido, con su espectrograma.
+ * - colorea: la Biblioteca Nacional coloreada por la red, mitad antes y mitad después.
+ * - sin-manos: «hola» escrito con el tablero de letras (sin cámara: se toca con el puntero).
+ * - oido: el aviso del timbre de ejemplo.
+ * - limpia: la lectura con gente conversando atrás, antes y después.
+ * - encuentra: las fotos de ejemplo con la búsqueda «un perro».
  *
  *   node scripts/capturas-ia.mjs voz [lapiz relieve tararea recorta titere]
  *   BASE=http://127.0.0.1:3000 (por omisión: el servidor de prod-local.sh)
@@ -132,6 +138,38 @@ const CASOS = {
         await pagina.waitForFunction(() => document.querySelector(".cu-escena video").currentTime > 14.6, undefined, { timeout: 90_000 });
         return pagina.locator(".cu-escena").screenshot();
     },
+    trino: async (pagina) => {
+        await pagina.getByRole("button", { name: "un chuncho" }).click();
+        await pagina.locator(".tr-veredicto").waitFor({ timeout: 150_000 });
+    },
+    colorea: async (pagina) => {
+        await pagina.getByRole("button", { name: "la Biblioteca Nacional" }).click();
+        // Mientras baja el modelo tampoco hay data-pintando: el final lo marca el botón de bajar.
+        const bajar = pagina.getByRole("button", { name: "Bajar la foto" });
+        for (let i = 0; i < 300 && !(await bajar.isEnabled()); i++) await pagina.waitForTimeout(500);
+        await pagina.getByRole("slider", { name: "Comparar con la original" }).fill("50");
+        await pagina.waitForTimeout(400);
+    },
+    "sin-manos": async (pagina) => {
+        await pagina.getByRole("radio", { name: "Letras" }).check();
+        for (const l of ["h", "o", "l", "a"]) await pagina.locator(`.sm-tecla[data-tecla="l-${l}"]`).click();
+    },
+    oido: async (pagina) => {
+        await pagina.getByRole("button", { name: "Probar con un timbre" }).click();
+        await pagina.locator(".oi-aviso[data-hay]").waitFor({ timeout: 90_000 });
+    },
+    limpia: async (pagina) => {
+        await pagina.getByRole("button", { name: /^Probar con una lectura/ }).click();
+        await pagina.locator(".li-par").waitFor({ timeout: 240_000 });
+    },
+    encuentra: async (pagina) => {
+        await pagina.getByRole("button", { name: /fotos de ejemplo$/ }).click();
+        await pagina.getByRole("searchbox").fill("un perro");
+        // El botón se habilita cuando ya miró las fotos: el clic espera hasta entonces.
+        await pagina.getByRole("button", { name: "Buscar", exact: true }).click({ timeout: 240_000 });
+        await pagina.locator(".en-grilla li").first().waitFor({ timeout: 60_000 });
+        await pagina.waitForTimeout(1500);
+    },
     titere: async (pagina) => {
         await pagina.emulateMedia({ reducedMotion: "no-preference" });
         await pagina.locator(".ia-titere-escenario[data-vivo]").waitFor({ timeout: 20_000 });
@@ -142,7 +180,7 @@ const CASOS = {
 };
 
 /** Lo que sale en la tarjeta: de la voz y el tarareo, el resultado; del lápiz, el caso entero. */
-const ZONA = { voz: ".ia-resultado", lapiz: ".ia-caso", tararea: ".ia-resultado" };
+const ZONA = { voz: ".ia-resultado", lapiz: ".ia-caso", tararea: ".ia-resultado", trino: ".ia-caso", colorea: ".co-mesa", "sin-manos": ".ia-caso", oido: ".ia-caso", limpia: ".ia-caso", encuentra: ".ia-caso" };
 
 /** La imagen, recortada a 16:9, en 1280, 960 y 640 px. */
 async function escribir(slug, png) {
@@ -185,7 +223,10 @@ try {
         const margen = 28;
         let w = caja.width + 2 * margen, h = caja.height + 2 * margen;
         if (w / h > 16 / 9) h = (w * 9) / 16; else w = (h * 16) / 9;
-        const clip = { x: caja.x + caja.width / 2 - w / 2, y: caja.y + caja.height / 2 - h / 2, width: w, height: h };
+        let clip = { x: caja.x + caja.width / 2 - w / 2, y: caja.y + caja.height / 2 - h / 2, width: w, height: h };
+        // Un caso más alto que 16:9 no cabe a lo ancho de la página: se toma su parte de arriba, que es donde está el resultado.
+        const anchoPagina = await pagina.evaluate(() => document.documentElement.clientWidth);
+        if (w > anchoPagina) clip = { x: 0, y: caja.y - margen, width: anchoPagina, height: (anchoPagina * 9) / 16 };
         const png = await pagina.screenshot({ clip, fullPage: true });
         await pagina.close();
         await escribir(slug, png);

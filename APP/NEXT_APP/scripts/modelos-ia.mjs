@@ -15,6 +15,13 @@
  * - Títere: el modelo de la cara de MediaPipe (face_landmarker, float16, versión 1), al lado del de la mano.
  * - Cuenta: EfficientDet-Lite0 (Google, Apache-2.0) de 8 bits, con el mismo MediaPipe en su versión para un Worker. Va en la carpeta
  *   de Lápiz por la regla de caché de Cloudflare.
+ * - Trino: Perch v2 (Google DeepMind, Apache-2.0) podado a las aves y anfibios de Chile; va en la carpeta de Tararea y corre con su
+ *   ONNX Runtime. Es de los generados aquí (ver GENERADOS).
+ * - Colorea: el modelo de color con pistas de Zhang y otros (SIGGRAPH 2017, BSD-2) en ONNX, en la carpeta de Relieve. Generado.
+ * - Oído: YAMNet (Google, Apache-2.0) con los pesos en float16, en la carpeta de Tararea. Generado.
+ * - Encuentra: SigLIP 2 base/32 a 256 px (Google, Apache-2.0): la visión en 4 bits, bajada tal cual, y el texto en 4 bits con la tabla
+ *   de palabras podada al español (generado), en la carpeta de Voz.
+ * - Limpia: DPDFNet-2 a 48 kHz (Ceva, Apache-2.0), bajado tal cual de Hugging Face, más su estado inicial (generado), en la carpeta de Voz.
  * - Tararea: ONNX Runtime Web (MIT) en su compilación solo WebAssembly, de la misma versión que la voz, y el modelo de
  *   basic-pitch 0.4.0 (Spotify, Apache-2.0) en ONNX: nmp.onnx, 230 KB.
  *
@@ -37,7 +44,7 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { access, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -185,6 +192,40 @@ const SUELTOS = [
         ["PP-OCRv6_tiny_rec_onnx/resolve/2612ab37152ae0a677521bae4e1e3d4fb4cf7c30/inference.onnx", "lee.onnx", "9ef676d6ed3c88256a2d92c640c44f25b0c40947e111b14b8be8f594091563e6"],
         ["PP-OCRv6_tiny_rec_onnx/resolve/2612ab37152ae0a677521bae4e1e3d4fb4cf7c30/inference.yml", "letras.txt", "66170210bad538e83fff3c4a3867e547d6bf20b50d64b20347c4b913f3034ea1"],
     ].map(([ruta, nombre, sha256]) => ({ url: `https://huggingface.co/PaddlePaddle/${ruta}`, sha256, destino: `documentos/ppocr-v6-tiny/${nombre}` })),
+    // Limpia: DPDFNet-2 a 48 kHz (Ceva, Apache-2.0), que quita el ruido de la voz cuadro a cuadro.
+    {
+        url: "https://huggingface.co/Ceva-IP/DPDFNet/resolve/dd6818d00f50c836fed43a6243ebe49116de5964/onnx/dpdfnet2_48khz_hr.onnx",
+        sha256: "7f0575a5cec0ba4ffd8f8bd657e06d007e4ccdd955d76faab922b9d3291dc14b",
+        destino: "voz/dpdfnet-dd6818d/dpdfnet2_48khz_hr.onnx",
+    },
+    // Encuentra: el codificador de imágenes de SigLIP 2 base/32 a 256 px (Google, Apache-2.0), en 4 bits.
+    {
+        url: "https://huggingface.co/onnx-community/siglip2-base-patch32-256-ONNX/resolve/7efccb86b5b6601bfe9e14326e1c11b40b68d44c/onnx/vision_model_q4.onnx",
+        sha256: "9e82237d9a1d89948502aff9df02129c28698d793e01f15f62e2267682615499",
+        destino: "voz/siglip2-b32-256-7efccb8/vision.onnx",
+    },
+];
+
+/**
+ * Los que se generan aquí a partir de un modelo publicado (podado, cuantizado o convertido) con los scripts de scripts/modelos/:
+ * no están en ninguna URL. Se toman de MODELOS_GENERADOS (por omisión ~/.cache/devnico-modelos), con su SHA-256 fijado, y cada
+ * entrada dice cómo rehacerlos.
+ */
+const GENERADOS_DIR = process.env.MODELOS_GENERADOS ?? join(homedir(), ".cache/devnico-modelos");
+const GENERADOS = [
+    // Trino: Perch v2 podado a las 499 especies de Chile y 33 sonidos (scripts/modelos/trino-podar.py) y sus datos (trino-datos.py).
+    { destino: "tararea/perch-v2-chile-1/perch.onnx", sha256: "9504b5501b2efc32e1e2d21991823c1bd8239884b274dbc385fd92f4c2c4a63a", rehacer: "scripts/modelos/trino-podar.py" },
+    // Colorea: la red de Zhang y otros (SIGGRAPH 2017) en ONNX con pesos de 8 bits (scripts/modelos/colorea-exportar.py).
+    { destino: "relieve/colorea-sig17-1/modelo.onnx", sha256: "f48b2d48285c5cb806d61415817392de48e1613b8aeb7827a796e82273a43c94", rehacer: "scripts/modelos/colorea-exportar.py" },
+    // Oído: YAMNet (Google) en ONNX con sus pesos en float16 (scripts/modelos/oido-yamnet.py).
+    // Encuentra: el codificador de texto de SigLIP 2 en 4 bits con su tabla de palabras podada, y su tokenizador
+    // (scripts/modelos/encuentra-podar.py).
+    { destino: "voz/siglip2-b32-256-7efccb8/texto.onnx", sha256: "5ad5c1f9731963b70bd5060af7f504f69358bf45c0c25625aeeed1ae792e7729", rehacer: "scripts/modelos/encuentra-podar.py" },
+    { destino: "voz/siglip2-b32-256-7efccb8/tokenizer.json", sha256: "554899996e81306af371e28bd727e433a9f38dfe13d9f64465737bb145ad5b8b", rehacer: "scripts/modelos/encuentra-podar.py" },
+    // Limpia: el estado inicial de DPDFNet, que viene en los metadatos del ONNX (scripts/modelos/limpia-inicio.py).
+    { destino: "voz/dpdfnet-dd6818d/inicio.json", sha256: "b0bc1f0d179cf8c5760bc9c61ffc6b1fe3e0772111808ab17dc52ac5483c72e8", rehacer: "scripts/modelos/limpia-inicio.py" },
+    { destino: "tararea/yamnet-1/yamnet.onnx", sha256: "0661f20723f2208c9776d3ddf05925cdd295162e00292a86291fcd2a7c6685ae", rehacer: "scripts/modelos/oido-yamnet.py" },
+    { destino: "tararea/perch-v2-chile-1/aves.json", sha256: "71c2b76da3a38e7cbb5249845f11fa730b0371880bbda54534bf086acd8ddfd2", rehacer: "scripts/modelos/trino-datos.py" },
 ];
 
 const sha256 = (datos) => createHash("sha256").update(datos).digest("hex");
@@ -239,6 +280,14 @@ for (const p of PAQUETES) {
 for (const s of SUELTOS) {
     if (await vigente(s.destino, s.sha256)) continue;
     await guardar(s.destino, await bajar(s.url, s.sha256));
+}
+for (const g of GENERADOS) {
+    if (await vigente(g.destino, g.sha256)) continue;
+    const ruta = join(GENERADOS_DIR, g.destino);
+    if (!(await existe(ruta))) throw new Error(`Falta ${ruta}: se genera con ${g.rehacer} (ver su cabecera) o se copia de otro equipo.`);
+    const datos = await readFile(ruta);
+    if (sha256(datos) !== g.sha256) throw new Error(`${ruta}: SHA-256 ${sha256(datos)}, se esperaba ${g.sha256}`);
+    await guardar(g.destino, datos);
 }
 for (const p of INSTALADOS) {
     let raiz = await realpath(join(APP, "node_modules", p.desde ?? p.paquete));
