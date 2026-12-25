@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { CASOS, juzgar } from "../../src/modules/juegos/turno/casos";
+import { CASOS, GRUPOS, juzgar } from "../../src/modules/juegos/turno/casos";
 import { completar, correr, tab } from "../../src/modules/juegos/turno/consola";
+import { GUIAS } from "../../src/modules/juegos/turno/guia";
 import { crearMundo, DISCO_MB, lleno, usado, vista, type IdCaso, type Mundo } from "../../src/modules/juegos/turno/mundo";
 
 /** El servidor inventado de «Turno de noche»: cada falla se arregla como en uno de verdad, y los atajos malos no cuentan. */
@@ -8,7 +9,7 @@ const corre = (m: Mundo, ...c: string[]) => c.map((x) => correr(m, x).lineas.map
 const con = (caso: IdCaso, ...c: string[]) => { const m = crearMundo(caso); return { m, sale: corre(m, ...c), ...juzgar(m) }; };
 
 test("al llegar, cada caso muestra lo que ve la gente y no está resuelto", () => {
-    const ven = { cron: "ok", disco: "500", permisos: "403", certificado: "seguro", ataque: "lento" };
+    const ven: Record<IdCaso, string> = { cron: "ok", borrado: "404", disco: "500", permisos: "403", certificado: "seguro", ataque: "lento", reloj: "cerrada", fantasma: "hoja" };
     for (const c of CASOS) { const m = crearMundo(c.id); expect(vista(m), c.id).toBe(ven[c.id]); expect(juzgar(m).listo, c.id).toBe(false); }
 });
 
@@ -16,8 +17,51 @@ test("la última pista de cada caso lo resuelve, tal como está escrita", () => 
     for (const c of CASOS) { const cmd = c.pistas[2].slice(c.pistas[2].indexOf(": ") + 2), r = con(c.id, cmd); expect(r.m.dano, c.id).toBeNull(); expect(r.listo, `${c.id}: ${cmd}\n${r.sale}`).toBe(true); expect(vista(r.m), c.id).toBe("ok"); }
 });
 
+test("la guía de cada caso lo resuelve sin escribir nada, y no antes del último paso", () => {
+    for (const c of CASOS) {
+        const m = crearMundo(c.id), pasos = GUIAS[c.id];
+        for (const [i, p] of pasos.entries()) {
+            const buenas = p.opciones.filter((o) => o.orden), donde = `${c.id}, paso ${i + 1}`;
+            expect(buenas, donde).toHaveLength(1); expect(p.opciones, donde).toHaveLength(3);
+            // Quien se equivoca tiene que saber por qué, y ninguna opción se repite.
+            for (const o of p.opciones) expect(!!o.orden !== !!o.porque, `${donde}: ${o.dice}`).toBe(true);
+            const s = correr(m, buenas[0].orden!); expect(m.dano, donde).toBeNull();
+            // Lo que se explica del comando está en el comando.
+            for (const [parte] of p.partes) expect(parte.includes("…") || buenas[0].orden!.includes(parte), `${donde}: «${parte}» en ${buenas[0].orden}`).toBe(true);
+            // En «certificado» el tercer mandato falla a propósito: es lo que se viene a descubrir.
+            if (!(c.id === "certificado" && i === 1)) expect(s.lineas.filter((l) => /no se puede|Permiso denegado$|No existe|Uso:|no se encontró/.test(l.t)), donde).toEqual([]);
+            expect(juzgar(m).listo, donde).toBe(i === pasos.length - 1);
+        }
+        expect(vista(m), c.id).toBe("ok");
+    }
+});
+
+test("en la guía la buena no está siempre en el mismo lugar, y cada caso tiene su grupo", () => {
+    const donde = Object.values(GUIAS).flat().map((p) => p.opciones.findIndex((o) => o.orden));
+    for (const k of [0, 1, 2]) expect(donde.filter((x) => x === k).length).toBeGreaterThanOrEqual(6);
+    for (const [id, ps] of Object.entries(GUIAS)) expect(new Set(ps.map((p) => p.opciones.findIndex((o) => o.orden))).size, id).toBeGreaterThan(1);
+    // Los de un mismo grupo van seguidos: así se listan.
+    expect(CASOS.map((c) => c.grupo).filter((g, i, v) => g !== v[i - 1])).toEqual(Object.keys(GRUPOS));
+});
+
+test("la guía borrada: vuelve del respaldo, y no sirve hasta que el sitio la pueda leer", () => {
+    const m = crearMundo("borrado"); expect(corre(m, "sudo ls /var/moodledata/repository/guias")).not.toContain("historia"); corre(m, "sudo cp /var/backups/guias/historia-prueba.pdf /var/moodledata/repository/guias/");
+    expect(vista(m)).toBe("404"); expect(juzgar(m).falta).toContain("a nombre de root"); expect(corre(m, "sudo ls -l /var/moodledata/repository/guias")).toMatch(/root\s+root .*historia-prueba\.pdf/);
+    corre(m, "sudo chmod 666 /var/moodledata/repository/guias/historia-prueba.pdf"); expect(juzgar(m).falta).toContain("cualquiera puede cambiarla"); corre(m, "sudo chmod 660 /var/moodledata/repository/guias/historia-prueba.pdf", "sudo chown www-data: /var/moodledata/repository/guias/historia-prueba.pdf"); expect(juzgar(m).listo).toBe(true);
+    expect(con("borrado", "sudo rm /var/backups/guias/historia-prueba.pdf").m.dano).toContain("única copia");
+});
+
+test("el reloj: a mano queda bien por hoy, y por internet queda bien", () => {
+    const m = crearMundo("reloj"); expect(corre(m, "date")).toContain("23:32"); expect(corre(m, "timedatectl")).toContain("inactivo"); expect(corre(m, "timedatectl set-ntp true")).toContain("sudo"); corre(m, "sudo timedatectl set-time 22:36"); expect(vista(m)).toBe("ok"); expect(juzgar(m)).toMatchObject({ listo: false }); expect(juzgar(m).falta).toContain("a mano");
+    corre(m, "sudo timedatectl set-ntp true"); expect(juzgar(m).listo).toBe(true); expect(con("reloj", "sudo timedatectl set-ntp true").sale).toContain("corrido 60 minutos");
+});
+
+test("la impresora: se borra solo la tarea que sobra", () => {
+    expect(con("fantasma", "sudo systemctl stop cron").falta).toContain("apagaste cron"); expect(con("fantasma", "sudo rm /etc/cron.d/*").m.dano).toContain("avisos del aula"); expect(con("fantasma", "sudo mv /etc/cron.d/impresora-prueba /tmp/").listo).toBe(true); expect(con("fantasma", "rm /etc/cron.d/impresora-prueba").listo).toBe(false);
+});
+
 test("los comandos de las otras pistas existen y dicen algo", () => {
-    for (const c of CASOS) for (const p of c.pistas.slice(0, 2)) for (const [, x] of p.matchAll(/: ((?:sudo )?(?:systemctl|journalctl|du|tail|ls|top|certbot|ufw|awk)[^.]*(?:\.(?:log|\d)[^.]*)*)/g)) for (const y of x.split(" y después ")) { const m = crearMundo(c.id), s = correr(m, y.trim()); expect(s.lineas.length, `${c.id}: ${y}`).toBeGreaterThan(0); expect(s.lineas[0].t, y).not.toContain("no se encontró el comando"); }
+    for (const c of CASOS) for (const p of c.pistas.slice(0, 2)) for (const [, x] of p.matchAll(/: ((?:sudo )?(?:systemctl|journalctl|du|tail|ls|top|certbot|ufw|awk|date|timedatectl)[^.]*(?:\.(?:log|\d)[^.]*)*)/g)) for (const y of x.split(" y después ")) { const m = crearMundo(c.id), s = correr(m, y.trim()); expect(s.lineas.length, `${c.id}: ${y}`).toBeGreaterThan(0); expect(s.lineas[0].t, y).not.toContain("no se encontró el comando"); }
 });
 
 test("cron: encenderlo sin dejarlo habilitado arregla la noche, no el problema", () => {
@@ -65,7 +109,7 @@ test("Tab y los botones proponen lo que sirve, y siempre líneas completas", () 
     const m = crearMundo("disco"); expect(tab(m, "cat /var/log/ng")).toBe("cat /var/log/nginx/"); expect(tab(m, "sudo systemctl start mar")).toBe("sudo systemctl start mariadb"); expect(tab(m, "sudo truncate -s 0 /var/log/nginx/d")).toBe("sudo truncate -s 0 /var/log/nginx/debug.log"); expect(tab(m, "xyz")).toBe("xyz"); expect(completar(m, "")).toContain("df -h");
     for (const t of ["", "sudo ", "sys", "systemctl ", "sudo ufw ", "cat /var/", "ls && d", "tail /var/log/nginx/access.log | g"]) for (const x of completar(m, t)) expect(x.startsWith(t.replace(/\S*$/, "").trimEnd().slice(0, 4)), `${t} → ${x}`).toBe(true);
     // Todos los casos se pueden resolver solo tocando: cada tramo de la solución aparece entre las opciones.
-    for (const [id, meta] of [["cron", "sudo systemctl enable --now cron"], ["disco", "sudo truncate -s 0 /var/log/nginx/debug.log"], ["disco", "sudo systemctl start mariadb"], ["permisos", "sudo chown -R www-data:www-data /var/www/moodle"], ["certificado", "sudo ufw allow 80"], ["certificado", "sudo certbot renew"], ["certificado", "sudo systemctl reload nginx"], ["ataque", "sudo ufw deny from 203.0.113.77"]] as const) {
+    for (const [id, meta] of [["borrado", "sudo cp /var/backups/guias/historia-prueba.pdf /var/moodledata/repository/guias"], ["reloj", "sudo timedatectl set-ntp true"], ["fantasma", "sudo rm /etc/cron.d/impresora-prueba"], ["cron", "sudo systemctl enable --now cron"], ["disco", "sudo truncate -s 0 /var/log/nginx/debug.log"], ["disco", "sudo systemctl start mariadb"], ["permisos", "sudo chown -R www-data:www-data /var/www/moodle"], ["certificado", "sudo ufw allow 80"], ["certificado", "sudo certbot renew"], ["certificado", "sudo systemctl reload nginx"], ["ataque", "sudo ufw deny from 203.0.113.77"]] as const) {
         const w = crearMundo(id); let t = "", k = 0; while (t.replace(/\/$/, "") !== meta && k++ < 14) { const s = completar(w, t).filter((x) => meta.startsWith(x.replace(/\/$/, "")) || meta.startsWith(x)).sort((a, b) => b.length - a.length)[0]; expect(s, `${id}: desde «${t}»`).toBeTruthy(); t = s; } expect(t.replace(/\/$/, "")).toBe(meta);
     }
 });

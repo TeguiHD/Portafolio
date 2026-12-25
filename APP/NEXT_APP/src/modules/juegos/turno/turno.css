@@ -31,7 +31,7 @@
 .tn-ayudas .tn-borra { order: -1; background: none; color: var(--tn-mut); text-decoration: underline; text-underline-offset: 3px; }
 
 .tn .tn-inicio { position: static; display: grid; place-content: normal; align-content: safe center; gap: 18px; height: 100%; padding: clamp(18px, 4cqi, 40px); overflow: auto; container: none; }
-.tn-inicio > p { max-width: 46ch; margin: 0; font-size: clamp(18px, 2.3cqi, 23px); font-weight: 600; line-height: 1.4; letter-spacing: -.012em; text-wrap: pretty; }
+.tn-inicio > p { max-width: 52ch; margin: 0; font-size: clamp(18px, 2.3cqi, 23px); font-weight: 600; line-height: 1.4; letter-spacing: -.012em; text-wrap: pretty; }
 .tn-inicio ol { display: grid; margin: 0; padding: 0; list-style: none; }
 .tn-inicio li + li { border-top: 1px solid rgb(147 165 200 / .2); }
 .tn-inicio li button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 18px; width: 100%; min-height: 48px; padding: 11px 2px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
@@ -40,6 +40,37 @@
 .tn-inicio li button:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--tn-bien); }
 .tn-inicio li button:focus-visible { outline: 2px solid var(--tn-bien); outline-offset: 2px; border-radius: 6px; }
 .tn-inicio > .boton { justify-self: start; }
+.tn-inicio h3 { margin: 0 0 2px; color: var(--tn-bien); font-size: 15px; font-weight: 600; }
+.tn-modo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.tn-modo label { position: relative; display: grid; cursor: pointer; }
+.tn-modo input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.tn-modo span { padding: 12px 14px 13px; border-radius: 11px; box-shadow: inset 0 0 0 1px rgb(147 165 200 / .32); color: var(--tn-mut); font-size: 14.5px; line-height: 1.42; }
+.tn-modo b { display: block; color: var(--tn-txt); font-size: 16.5px; font-weight: 650; }
+.tn-modo input:checked + span { box-shadow: inset 0 0 0 2px var(--tn-bien); background: rgb(111 227 207 / .09); color: var(--tn-txt); }
+.tn-modo input:focus-visible + span { outline: 2px solid var(--tn-txt); outline-offset: 2px; }
+
+/* La guía: debajo de lo que contestó la consola, con la letra del sitio. */
+.tn-guia { display: grid; gap: 10px; padding: 14px 16px 16px; border-top: 1px solid rgb(147 165 200 / .22); background: rgb(147 165 200 / .07); }
+.tn-guia p { margin: 0; }
+.tn-paso { color: var(--tn-mut); font-size: 14px; font-variant-numeric: tabular-nums; }
+.tn-pregunta { max-width: 62ch; font-size: 17.5px; font-weight: 600; line-height: 1.42; letter-spacing: -.008em; text-wrap: pretty; }
+.tn-pregunta:focus { outline: none; }
+.tn-palabra { max-width: 66ch; color: var(--tn-mut); font-size: 15px; line-height: 1.45; }
+.tn-palabra b { color: var(--tn-txt); font-weight: 650; }
+.tn-opciones { display: grid; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
+.tn-opciones button { width: 100%; min-height: 46px; padding: 10px 14px; border: 0; border-radius: 10px; background: rgb(147 165 200 / .16); color: var(--tn-txt); font: inherit; font-size: 16px; line-height: 1.35; text-align: left; cursor: pointer; }
+.tn-opciones button:hover { background: rgb(147 165 200 / .28); }
+.tn-opciones button:focus-visible { outline: 2px solid var(--tn-bien); outline-offset: 1px; }
+.tn-opciones [data-mala] button { min-height: 0; padding-bottom: 2px; background: none; color: var(--tn-mut); text-decoration: line-through; text-decoration-color: var(--tn-mal); cursor: default; }
+.tn-opciones li > p:empty { display: none; }
+.tn-opciones li > p { max-width: 66ch; padding: 0 14px 8px; color: var(--tn-txt); font-size: 15px; line-height: 1.45; }
+.tn-partes { display: grid; gap: 6px; margin: 0; font-size: 15px; line-height: 1.45; }
+.tn-partes > div { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 0 12px; align-items: baseline; }
+.tn-partes dt { max-width: 34cqi; } .tn-partes dd { margin: 0; color: var(--tn-mut); }
+.tn-partes code { color: var(--tn-bien); font: 14px/1.4 ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.tn-guia > .boton { justify-self: start; }
+.tn[data-guia] .tn-consola, .tn[data-fase="inicio"] .tn-consola { height: auto; min-height: var(--tn-alto); }
+.tn[data-guia] .tn-rollo { min-height: 200px; max-height: clamp(200px, 38svh, 420px); }
 
 .tn-sala { position: relative; aspect-ratio: 16 / 11; border-radius: 14px; overflow: hidden; background: radial-gradient(90% 90% at 50% 45%, #1c2e55, #0d1628); }
 .tn-sala canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .5s; }
@@ -92,12 +123,19 @@
     .tn-pagina ul, .tn-quien { display: none; }
     .tn .in-agrandar { display: none; }
     .tn-consola { height: clamp(320px, calc(100svh / var(--z, 1) - 350px), 560px); }
-    .tn[data-fase="inicio"] .tn-consola { height: auto; }
+    .tn[data-fase="inicio"] .tn-consola { min-height: 0; }
+    /* Con guía, la respuesta de la consola ocupa poco: lo que se lee está debajo. */
+    .tn[data-guia] .tn-consola { min-height: 0; } .tn[data-guia] .tn-rollo { min-height: 96px; max-height: 26svh; }
+    .tn-partes > div { grid-template-columns: minmax(0, 1fr); } .tn-partes dt { max-width: none; }
     .tn-rollo, .tn-entrada { font-size: 13px; }
+    /* Las columnas no caben: mejor seguidas que partidas en dos renglones a medio llenar. */
+    .tn-rollo p { white-space: pre-line; }
     .tn-pagina { min-height: 0; padding: 9px 14px 11px; }
 }
 .tn[data-llena] { --tn-alto: calc(100cqb - var(--barra) - 32px); }
 .tn[data-ventana] { --tn-alto: calc(100cqb - 32px); }
+/* A pantalla completa la guía va pegada abajo y la consola ocupa el resto. */
+@container partida (min-width: 760px) { .tn[data-guia]:is([data-llena], [data-ventana]) .tn-rollo { max-height: none; } }
 .tn[data-llena] .pt-cuerpo { max-width: 1720px; margin-inline: auto; }
 .tn[data-llena] .tn-rollo { font-size: clamp(14px, 1.05cqi, 19px); }
 @media (max-height: 480px) { .tn .tn-ayudas { padding-bottom: 6px; } .tn-ayudas button { min-height: 34px; } }
