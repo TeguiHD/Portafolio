@@ -2,7 +2,9 @@ import { verifyAnyRole } from "@/lib/auth/dal";
 import { getUserEffectivePermissions } from "@/lib/permission-check";
 import { prisma } from "@/lib/prisma";
 import { Armazon, type Conteos } from "@/modules/admin/armazon/Armazon";
+import { COOKIE_PLEGADOS, leerPlegados } from "@/modules/admin/armazon/navegacion";
 import { APP_PANEL } from "@/lib/app-panel";
+import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { Toaster } from "sonner";
 import "./utilidades.css";
@@ -31,7 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
     return (
         <>
-            <Armazon user={session.user} permisos={Array.from(permisos)} conteos={await conteos(session.user.id, permisos, session.user.mfaEnabled === true)}>
+            <Armazon user={session.user} permisos={Array.from(permisos)} plegados={leerPlegados((await cookies()).get(COOKIE_PLEGADOS)?.value)} conteos={await conteos(session.user.id, permisos, session.user.mfaEnabled === true)}>
                 {children}
             </Armazon>
             {/* Las secciones avisan con toast() de sonner: sin este contenedor esos avisos nunca se veían. Colores del tema;

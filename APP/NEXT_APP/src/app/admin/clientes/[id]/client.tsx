@@ -10,6 +10,8 @@ import DialogoFormulario from "../../gestion-comercial/dialogo-formulario";
 import {
     ArrowLeft, Check, ChevronDown, ClipboardList, CreditCard, FileSignature, Globe, Pin, Rocket, Search, Wrench, type LucideIcon,
 } from "lucide-react";
+import { Atados } from "@/modules/admin/apuntes/Atados";
+import type { ApunteFila } from "@/modules/admin/apuntes/datos.server";
 import Cifras from "@/modules/quotations/components/Cifras";
 import {
     AREA, BARRA, BOTON, BOTON_ICONO, BOTON_SEC, CAMPO, CHIP, ENLACE, ETIQUETA, FOCO, H1, SOBRE, TARJETA, TITULO_SECCION,
@@ -132,6 +134,10 @@ const formatCLP = (n: number) =>
 const formatDate = (d: string | null) =>
     d ? new Date(d).toLocaleDateString("es-CL", { day: "2-digit", month: "short", year: "numeric", timeZone: "America/Santiago" }) : "—";
 
+/** «1 mar 2026 → 1 mar 2027», o lo que haya. Sin fechas, nada. */
+const vigencia = (c: { startDate: string | null; endDate: string | null }) =>
+    c.startDate && c.endDate ? `${formatDate(c.startDate)} → ${formatDate(c.endDate)}` : c.startDate ? `Desde el ${formatDate(c.startDate)}` : c.endDate ? `Hasta el ${formatDate(c.endDate)}` : null;
+
 const ESTADO_CONTRATO: Record<string, string> = {
     DRAFT: "Borrador", ACTIVE: "Activo", PAUSED: "Pausado", COMPLETED: "Completado", CANCELLED: "Cancelado", EXPIRED: "Vencido",
 };
@@ -188,7 +194,7 @@ type Tab = "overview" | "contracts" | "quotations" | "deals" | "expenses";
 
 // ─── Componente ────────────────────────────────────────────────────
 
-export default function ClientDetailClient({ client, cifras }: { client: FichaCliente; cifras: CifrasCliente }) {
+export default function ClientDetailClient({ client, cifras, apuntes }: { client: FichaCliente; cifras: CifrasCliente; /** null: sin permiso para apuntes. */ apuntes: ApunteFila[] | null }) {
     const [activeTab, setActiveTab] = useState<Tab>("overview");
     const router = useRouter();
 
@@ -226,7 +232,7 @@ export default function ClientDetailClient({ client, cifras }: { client: FichaCl
                     <Link
                         href="/admin/clientes"
                         aria-label="Volver a clientes"
-                        className={`${BOTON_ICONO} -ml-2 mt-0.5 border border-[var(--linea-2)]`}
+                        className={`${BOTON_ICONO} mt-0.5 border border-[var(--linea-2)]`}
                     >
                         <ArrowLeft size={18} aria-hidden="true" />
                     </Link>
@@ -242,7 +248,7 @@ export default function ClientDetailClient({ client, cifras }: { client: FichaCl
                         </p>
                     </div>
                 </div>
-                <div className="flex shrink-0 flex-wrap gap-2 sm:w-80">
+                <div className="flex shrink-0 gap-2 max-sm:[&>*]:px-2 sm:[&>*]:flex-none">
                     <EditarNotas clientId={client.id} workType={client.workType} notes={client.notes} alGuardar={() => router.refresh()} />
                     <ContactInfoModal
                         client={client}
@@ -296,7 +302,7 @@ export default function ClientDetailClient({ client, cifras }: { client: FichaCl
                 </div>
 
                 <div role="tabpanel" id={`panel-${activeTab}`} aria-labelledby={`tab-${activeTab}`} tabIndex={0} className={`min-h-[300px] rounded-sm pt-6 ${FOCO}`}>
-                    {activeTab === "overview" && <OverviewTab client={client} />}
+                    {activeTab === "overview" && <OverviewTab client={client} apuntes={apuntes} />}
                     {activeTab === "contracts" && <ContractsTab contracts={client.contracts} total={cifras.contratos} />}
                     {activeTab === "quotations" && <QuotationsTab quotations={client.quotations} clientId={client.id} total={cifras.propuestas} />}
                     {activeTab === "deals" && <DealsTab deals={client.deals} total={cifras.negocios} />}
@@ -392,7 +398,7 @@ function Vacio({ texto, href, enlace }: { texto: string; href?: string; enlace?:
 
 // ─── Resumen ───────────────────────────────────────────────────────
 
-function OverviewTab({ client }: { client: FichaCliente }) {
+function OverviewTab({ client, apuntes }: { client: FichaCliente; apuntes: ApunteFila[] | null }) {
     const activeContract = client.contracts.find((c) => c.status === "ACTIVE") || client.contracts[0];
     const allApprovals = client.contracts.flatMap((c) => c.approvals);
 
@@ -412,15 +418,17 @@ function OverviewTab({ client }: { client: FichaCliente }) {
                     ) : (
                         <ul className="border-t border-[var(--linea)]">
                             {client.quotations.slice(0, 5).map((q) => (
-                                <li key={q.id} className={FILA}>
-                                    <div className="min-w-0">
-                                        <p className="truncate text-sm font-medium text-[var(--txt)]">{q.projectName}</p>
-                                        <p className="font-mono text-xs text-[var(--mut)]">{q.folio}</p>
-                                    </div>
-                                    <div className="shrink-0 text-right">
-                                        <StatusBadge status={q.status} nombres={ESTADO_PROPUESTA} />
-                                        <p className="mt-1 text-xs tabular-nums text-[var(--mut)]">{formatCLP(q.total)}</p>
-                                    </div>
+                                <li key={q.id}>
+                                    <Link href={`/admin/cotizaciones/${client.id}?ver=${q.id}`} className={`${FILA} ${SOBRE} ${FOCO}`}>
+                                        <span className="min-w-0">
+                                            <span className="block truncate text-sm font-medium text-[var(--txt)]">{q.projectName}</span>
+                                            <span className="block font-mono text-xs text-[var(--mut)]">{q.folio}</span>
+                                        </span>
+                                        <span className="shrink-0 text-right">
+                                            <StatusBadge status={q.status} nombres={ESTADO_PROPUESTA} />
+                                            <span className="mt-1 block text-xs tabular-nums text-[var(--mut)]">{formatCLP(q.total)}</span>
+                                        </span>
+                                    </Link>
                                 </li>
                             ))}
                         </ul>
@@ -452,6 +460,8 @@ function OverviewTab({ client }: { client: FichaCliente }) {
                     )}
                 </section>
             </div>
+
+            {apuntes ? <Atados apuntes={apuntes} cliente={{ id: client.id, nombre: client.name }} /> : null}
 
             {client.notes && (
                 <section aria-labelledby="notas-cliente">
@@ -485,9 +495,7 @@ function ContractProjectFlow({ contract }: { contract: Contract }) {
                 </div>
                 <div className="shrink-0 sm:text-right">
                     <p className="text-xl font-bold tabular-nums text-[var(--txt)]">{formatCLP(contract.totalAmount)}</p>
-                    <p className="mt-0.5 text-xs text-[var(--mut)]">
-                        {formatDate(contract.startDate)} → {formatDate(contract.endDate)}
-                    </p>
+                    {vigencia(contract) && <p className="mt-0.5 text-xs text-[var(--mut)]">{vigencia(contract)}</p>}
                 </div>
             </div>
 
@@ -607,7 +615,7 @@ function ContractsTab({ contracts, total }: { contracts: Contract[]; total: numb
                             <span className="flex shrink-0 items-center gap-4 sm:text-right">
                                 <span>
                                     <span className="block text-lg font-bold tabular-nums text-[var(--txt)]">{formatCLP(contract.totalAmount)}</span>
-                                    <span className="block text-xs text-[var(--mut)]">{formatDate(contract.startDate)} → {formatDate(contract.endDate)}</span>
+                                    <span className="block text-xs text-[var(--mut)]">{vigencia(contract) ?? "Sin fechas"}</span>
                                 </span>
                                 <ChevronDown size={18} aria-hidden="true" className={`text-[var(--mut)] transition-transform duration-150 motion-reduce:transition-none ${expandedId === contract.id ? "rotate-180" : ""}`} />
                             </span>

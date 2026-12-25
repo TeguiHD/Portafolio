@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { rotateClientCodeAction } from "../../../modules/admin/clients/actions";
-import { RefreshCw, KeyRound, Eye, EyeOff, Copy } from "lucide-react";
+import { RefreshCw, Eye, EyeOff, Copy } from "lucide-react";
 import { toast } from "sonner";
 import { copiarTexto } from "@/lib/tools/copiar";
 import { BOTON, BOTON_ICONO, BOTON_SEC, CAMPO, FOCO } from "@/modules/quotations/estilos";
@@ -58,7 +58,7 @@ export default function ClientSecurityManager({ clientId, clientName, clientSlug
     return (
         <div className="text-sm">
             <div className="flex items-center justify-between gap-2 py-1">
-                <span className="flex items-center gap-2 text-[var(--mut)]"><KeyRound size={14} aria-hidden="true" /> Usuario del portal</span>
+                <span className="text-[var(--mut)]">Usuario del portal</span>
                 <button type="button" onClick={() => copiar(clientSlug, "Usuario copiado")}
                     className={`inline-flex min-h-11 min-w-0 items-center gap-1 rounded-md px-1 font-mono text-xs text-[var(--txt)] transition-colors duration-150 hover:text-[var(--acento)] md:min-h-10 ${FOCO}`}
                     aria-label={`Copiar usuario del portal: ${clientSlug}`}>

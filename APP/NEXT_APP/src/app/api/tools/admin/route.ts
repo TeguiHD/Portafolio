@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { verifyAdminForApi } from "@/lib/auth/dal";
 import { sanitizeInput } from "@/lib/security";
 import { createAuditLog, AuditActions } from "@/lib/audit";
+import { herramientasConUso } from "@/modules/admin/herramientas/datos.server";
 
 // Field limits for tools
 const TOOL_FIELD_LIMITS = {
@@ -22,36 +23,7 @@ export async function GET() {
             return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
         }
 
-        const tools = await prisma.tool.findMany({
-            orderBy: { sortOrder: "asc" },
-            include: {
-                _count: {
-                    select: { usages: true },
-                },
-            },
-        });
-
-        // Uso por herramienta y acción en UNA consulta agrupada (antes eran 3 count por herramienta: ~90 consultas contra
-        // un pool de 5 conexiones).
-        const grupos = await prisma.toolUsage.groupBy({ by: ["toolId", "action"], _count: { _all: true } });
-        const cuenta = (toolId: string, acciones: string[]) => grupos.filter((g) => g.toolId === toolId && acciones.includes(g.action)).reduce((s, g) => s + g._count._all, 0);
-        const toolsWithStats = await Promise.all(
-            tools.map(async (tool) => {
-                const [viewCount, useCount, downloadCount] = [cuenta(tool.id, ["view"]), cuenta(tool.id, ["use", "generate"]), cuenta(tool.id, ["download"])];
-
-                return {
-                    ...tool,
-                    stats: {
-                        views: viewCount,
-                        uses: useCount,
-                        downloads: downloadCount,
-                        total: tool._count.usages,
-                    },
-                };
-            })
-        );
-
-        return NextResponse.json({ tools: toolsWithStats });
+        return NextResponse.json({ tools: await herramientasConUso() });
     } catch (error) {
         console.error("Error fetching tools:", error);
         return NextResponse.json(

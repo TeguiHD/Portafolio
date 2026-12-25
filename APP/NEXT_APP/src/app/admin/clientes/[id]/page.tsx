@@ -1,6 +1,9 @@
 import { notFound } from "next/navigation";
 import { requirePagePermission } from "@/lib/page-security";
+import { hasPermission } from "@/lib/permission-check";
 import { prisma } from "@/lib/prisma";
+import { Miga } from "@/modules/admin/armazon/miga";
+import { listar } from "@/modules/admin/apuntes/datos.server";
 import ClientDetailClient, { type FichaCliente, type CifrasCliente } from "./client";
 
 export const dynamic = "force-dynamic";
@@ -77,11 +80,12 @@ export default async function ClientDetailPage({ params }: PageProps) {
     if (!client) notFound();
 
     // Sumas sobre todo lo vigente (las listas de arriba traen solo lo más reciente).
-    const [propuestas, contratos, gastos, activos] = await Promise.all([
+    const [propuestas, contratos, gastos, activos, apuntes] = await Promise.all([
         prisma.quotation.aggregate({ where: { clientId: id, userId, isDeleted: false }, _sum: { total: true, totalPaid: true } }),
         prisma.contract.aggregate({ where: { clientId: id, userId, isDeleted: false, status: { notIn: ["CANCELLED", "DRAFT"] } }, _sum: { totalAmount: true } }),
         prisma.clientExpense.aggregate({ where: { clientId: id, userId, isDeleted: false }, _sum: { amount: true } }),
         prisma.contract.count({ where: { clientId: id, userId, isDeleted: false, status: "ACTIVE" } }),
+        hasPermission(userId, session.user.role, "notes.own").then((si) => (si ? listar(userId, id) : null)),
     ]);
 
     const cifras: CifrasCliente = {
@@ -98,5 +102,5 @@ export default async function ClientDetailPage({ params }: PageProps) {
     // Fechas a texto para el componente de cliente.
     const ficha = JSON.parse(JSON.stringify(client)) as FichaCliente;
 
-    return <ClientDetailClient client={ficha} cifras={cifras} />;
+    return <><Miga nombre={client.name} /><ClientDetailClient client={ficha} cifras={cifras} apuntes={apuntes?.filter((a) => !a.archivado).slice(0, 8) ?? null} /></>;
 }

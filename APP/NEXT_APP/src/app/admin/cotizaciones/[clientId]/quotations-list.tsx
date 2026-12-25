@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
 import { BOTON_ICONO, CAMPO, TITULO_SECCION } from "@/modules/quotations/estilos";
+import { useMostrarFila } from "@/modules/admin/buscar/mostrar";
 import QuotationCard from "./quotation-card";
-import { useRouter } from "next/navigation";
 
 interface Quotation {
     id: string;
@@ -39,7 +39,8 @@ const ITEMS_PER_PAGE = 9;
 export default function QuotationsListClient({ quotations, clientId: _clientId, clientName: _clientName, clientSlug, baseUrl, canEdit = false, canDelete = false, canCobrar = false }: Props) {
     const [searchTerm, setSearchTerm] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
-    const _router = useRouter();
+    // Llega desde el buscador con ?ver=<id>: la propuesta puede estar en otra página.
+    useMostrarFila((id) => { setSearchTerm(""); setCurrentPage(Math.floor(Math.max(0, quotations.findIndex((q) => q.id === id)) / ITEMS_PER_PAGE) + 1); });
 
     // Filter
     const filtered = quotations.filter(q =>

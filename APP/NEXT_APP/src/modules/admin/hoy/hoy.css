@@ -30,6 +30,12 @@
 @media (hover: hover) { .hoy-lista a:hover { background: color-mix(in srgb, var(--txt) 4%, transparent); } }
 .hoy-vacio, .hoy-suave { margin: 0; padding: 18px 2px; color: var(--mut); border-top: 1px solid var(--linea); }
 .hoy-lado { display: grid; gap: 40px; }
+.hoy-apuntes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+.hoy-apuntes a { display: grid; gap: 1px; padding: 11px 4px; border-bottom: 1px solid var(--linea); color: var(--txt); text-decoration: none; transition: background .2s; }
+.hoy-apuntes b { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.hoy-apuntes span { color: var(--mut); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hoy-apuntes a:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+@media (hover: hover) { .hoy-apuntes a:hover { background: color-mix(in srgb, var(--txt) 4%, transparent); } }
 .hoy-servidor .hoy-suave { margin-top: 18px; padding-bottom: 0; }
 .hoy-servidor dl { display: grid; gap: 14px; margin: 14px 0 0; }
 .hoy-medida { display: grid; grid-template-columns: 96px 1fr; align-items: center; gap: 12px; font-size: 14px; }
