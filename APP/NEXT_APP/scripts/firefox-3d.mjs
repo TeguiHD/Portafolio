@@ -1,6 +1,6 @@
 // Abre páginas en el Firefox del sistema (sin ventana, con un perfil aparte) y avisa de todo lo 3D que no arranca.
 //   node firefox-3d.mjs <base> <carpeta de trabajo> <puerto> <ruta>…
-import { spawn } from "node:child_process"; import { mkdirSync, writeFileSync } from "node:fs";
+import { spawn } from "node:child_process"; import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 const [base, dir, puerto, ...rutas] = process.argv.slice(2), perfil = `${dir}/perfil-${puerto}`; mkdirSync(perfil, { recursive: true });
 writeFileSync(perfil + "/user.js", ['"browser.startup.homepage_override.mstone","ignore"', '"browser.startup.page",0', '"browser.startup.homepage","about:blank"', '"browser.aboutwelcome.enabled",false'].map((x) => `user_pref(${x});`).join("\n"));
 const f = spawn("firefox", ["--headless", "--no-remote", "--profile", perfil, "--remote-debugging-port", puerto], { stdio: ["ignore", "ignore", "pipe"] });
@@ -36,4 +36,5 @@ try {
     await di("browsingContext.close", { context }).catch(() => undefined);
   }
 } catch (e) { console.log("falló:", e.message); }
-f.kill(); process.exit(0);
+// El perfil es de usar y botar: con los modelos guardados pesa cientos de megas.
+f.once("exit", () => { rmSync(perfil, { recursive: true, force: true }); process.exit(0); }); f.kill(); setTimeout(() => process.exit(0), 5000);
