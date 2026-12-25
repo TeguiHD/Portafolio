@@ -22,7 +22,7 @@ const IDEAS = ["¿El sábado cuenta como día de vacaciones?", "¿En cuánto tie
 
 interface Leido extends Documento { pasajes: Pasaje[]; huellas: Float32Array }
 interface Guardada { docs: { nombre: string; paginas: string[]; pdf?: Blob; huellas: Float32Array }[] }
-type Fase = { t: "quieto" } | { t: "modelo"; cargado: number; total: number } | { t: "abriendo"; nombre: string } | { t: "leyendo"; hechos: number; total: number } | { t: "buscando" } | { t: "error"; mensaje: string };
+type Fase = { t: "quieto" } | { t: "modelo"; cargado: number } | { t: "abriendo"; nombre: string } | { t: "leyendo"; hechos: number; total: number } | { t: "buscando" } | { t: "error"; mensaje: string };
 interface Hallazgo { doc: number; pasaje: Pasaje; frase: Tramo }
 interface Respuesta { q: string; claro: boolean; lista: Hallazgo[]; elegido: number }
 
@@ -39,7 +39,7 @@ export function Subraya() {
         void listar().then((l) => setGuardadas(l.filter((f) => f.caso !== "subraya" && f.texto.trim().length > 40))).catch(() => {});
         return () => { turno.current++; motor.current?.cerrar(); motor.current = null; };
     }, []);
-    const elMotor = () => (motor.current ??= new Motor((cargado, total) => setFase((f) => (f.t === "modelo" ? { t: "modelo", cargado, total } : f))));
+    const elMotor = () => (motor.current ??= new Motor((cargado) => setFase((f) => (f.t === "modelo" ? { t: "modelo", cargado } : f))));
 
     const todos = useMemo(() => docs.flatMap((d, doc) => d.pasajes.map((p) => ({ doc, p, texto: trozo(d, p.pagina, p) }))), [docs]);
     const porPalabras = useMemo(() => indice(todos.map((x) => x.texto)), [todos]);
@@ -56,7 +56,7 @@ export function Subraya() {
                 const d = await x.abrir(sigue); if (!sigue()) return;
                 let p = pasajes(d.paginas); const cabe = MAX_PASAJES - van.reduce((s, y) => s + y.pasajes.length, 0);
                 if (p.length > cabe) { p = p.slice(0, cabe); fuera.push(cabe > 0 ? `De «${x.nombre}» se leyó solo hasta la página ${p.at(-1)!.pagina + 1}: con tantos documentos no cabe entero.` : `«${x.nombre}» no cabe: quita alguno antes.`); if (!cabe) continue; }
-                setFase(elMotor().abierto ? { t: "leyendo", hechos: 0, total: p.length } : { t: "modelo", cargado: 0, total: PESO_MB * 1e6 });
+                setFase(elMotor().abierto ? { t: "leyendo", hechos: 0, total: p.length } : { t: "modelo", cargado: 0 });
                 const h = await elMotor().leer(p.map((y) => trozo(d, y.pagina, y)), "passage", (hechos) => { if (sigue()) setFase({ t: "leyendo", hechos, total: p.length }); }, sigue);
                 if (!sigue() || !h) return;
                 van = [...van, { ...d, pasajes: p, huellas: h }]; setDocs(van);
@@ -88,7 +88,7 @@ export function Subraya() {
     async function preguntar(texto: string) {
         const q = texto.trim(); if (!q || !todos.length) return;
         const id = ++turno.current, sigue = () => turno.current === id;
-        setPregunta(q); setDicho(""); setFase(elMotor().abierto ? { t: "buscando" } : { t: "modelo", cargado: 0, total: PESO_MB * 1e6 });
+        setPregunta(q); setDicho(""); setFase(elMotor().abierto ? { t: "buscando" } : { t: "modelo", cargado: 0 });
         try {
             const v = await elMotor().leer([q], "query"); if (!v || !sigue()) return;
             setFase({ t: "buscando" });
@@ -125,7 +125,7 @@ export function Subraya() {
             )}
 
             <div className="ia-estado" role="status">
-                {fase.t === "modelo" && <><p>Bajando el modelo: {megas(fase.cargado)} de {megas(fase.total)}</p><progress max={fase.total} value={fase.cargado} aria-label="Descarga del modelo" /></>}
+                {fase.t === "modelo" && <><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>}
                 {fase.t === "abriendo" && <p>Abriendo «{fase.nombre}»</p>}
                 {fase.t === "leyendo" && <><p>Leyendo: {fase.hechos} de {fase.total} pasajes <button type="button" className="su-enlace" onClick={parar}>Detener</button></p><progress max={fase.total} value={fase.hechos} aria-label="Pasajes leídos" /></>}
                 {fase.t === "buscando" && !respuesta && <p>Buscando</p>}
