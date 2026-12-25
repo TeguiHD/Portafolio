@@ -126,9 +126,9 @@ export default function Investigacion() {
                         <li>
                             <div>
                                 <h2>¿Qué dejan ver tus manos?</h2>
-                                <p>Cuánto se adivina de un PIN por las marcas en el vidrio, y qué tiene de propio el trazo de tu letra. Es de acceso reservado.</p>
+                                <p>Cuánto se adivina de un PIN por las marcas en el vidrio, y qué tiene de propio el trazo de tu letra. Se abre con una clave que se pide.</p>
                                 {/* Sin precarga: es una página privada. */}
-                                <div className="inv-ir"><Link className="enlace-ir" href="/investigacion/senales" prefetch={false}>Saber qué hay y cómo entrar</Link></div>
+                                <div className="inv-ir"><Link className="enlace-ir" href="/investigacion/senales" prefetch={false}>Ver qué hay y cómo se entra</Link></div>
                             </div>
                             <div className="inv-figura"><Huellas /></div>
                         </li>
