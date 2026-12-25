@@ -35,9 +35,9 @@ export default function PrivacyPage() {
             { id: "amigo-secreto", titulo: "Amigo secreto", contenido: (<>
                 <p>El amigo secreto es la única herramienta que guarda en mi servidor lo que escribes, porque el sorteo tiene que ser el mismo para todo el grupo.</p>
                 <ul>
-                    <li><strong>Qué se guarda:</strong> el nombre del grupo, la fecha del intercambio, el monto sugerido, los nombres de las personas, los deseos que cada una escribe y a quién le regala cada una. No pido correos ni teléfonos, y estas tablas no guardan direcciones IP.</li>
+                    <li><strong>Qué se guarda:</strong> el nombre del grupo, la fecha del intercambio, el monto sugerido, los nombres de las personas, los deseos que cada una escribe, a quién le regala cada una y los mensajes del chat. No pido correos ni teléfonos, y estas tablas no guardan direcciones IP.</li>
                     <li><strong>Los enlaces:</strong> de la clave de cada enlace guardo solo una huella (SHA-256). La sesión es una cookie firmada, necesaria para entrar, que vive solo en las páginas del amigo secreto.</li>
-                    <li><strong>Quién lo ve:</strong> cada persona ve a quién le regala y los deseos de esa persona. Quien organiza ve la lista del grupo y quién abrió su enlace. El panel de administración no tiene una vista de estos datos.</li>
+                    <li><strong>Quién lo ve:</strong> cada persona ve a quién le regala y los deseos de esa persona. Cada conversación del chat la leen solo sus dos lados, y a quien recibe nunca le digo quién le escribe. Quien organiza ve la lista del grupo y quién abrió su enlace, pero no los mensajes. El panel de administración no tiene una vista de estos datos.</li>
                     <li><strong>Cuándo se borra:</strong> solo, 30 días después de la fecha del intercambio; quien organiza puede borrarlo antes. Estas tablas no entran en las copias de respaldo: lo borrado queda borrado.</li>
                 </ul>
             </>) },

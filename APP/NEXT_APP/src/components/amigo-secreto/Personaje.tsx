@@ -2,8 +2,8 @@
  * Los personajes del amigo secreto: animalitos con antifaz, dibujados para el sitio. Son adorno (aria-hidden): quién es
  * quién lo dice siempre el texto de al lado.
  *
- * En el listado del grupo cada persona tiene la cara que le toca por su posición. El chat de la fase 2 tendrá que usar
- * otra asignación (al azar por conversación), o la cara delataría a quien escribe.
+ * En el listado del grupo cada persona tiene la cara que le toca por su posición. En el chat se usa otra, al azar por
+ * conversación (caras.ts): la del listado delataría a quien escribe.
  */
 const ESPECIES = ["gato", "oso", "conejo", "raton"] as const;
 /** El zorro es solo del narrador: ninguna persona del grupo lo tiene. */
@@ -14,6 +14,12 @@ export const NARRADOR = { especie: "zorro" as Especie, color: "#fb923c" };
 
 export function caraDe(posicion: number): { especie: Especie; color: string } {
     return { especie: ESPECIES[posicion % ESPECIES.length]!, color: COLORES[posicion % COLORES.length]! };
+}
+
+/** Las 24 del chat: las mezclas de animal y color que no salen nunca en el listado, para que nadie las confunda. */
+export function caraDeChat(n: number): { especie: Especie; color: string } {
+    const c = Math.floor(n / 3) % COLORES.length;
+    return { especie: ESPECIES[(c + 1 + (n % 3)) % ESPECIES.length]!, color: COLORES[c]! };
 }
 
 function Orejas({ especie, color }: { especie: Especie; color: string }) {

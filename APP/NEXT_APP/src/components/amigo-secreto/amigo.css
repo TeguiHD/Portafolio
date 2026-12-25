@@ -77,3 +77,37 @@
 
 .as-pie { display: grid; gap: 12px; padding-top: 20px; border-top: 1px solid var(--linea); }
 .as-pagina .sr-solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Las conversaciones: dos pestañas, cada una con la cara de la otra persona en ese hilo. */
+.as-pestanas { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--linea); }
+.as-pestanas button { position: relative; display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 56px; padding: 8px 10px; border: 0; background: none; color: var(--mut); font: inherit; font-size: 15px; font-weight: 600; line-height: 1.25; text-align: start; cursor: pointer; }
+.as-pestanas button:hover { color: var(--txt); }
+.as-pestanas button:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; border-radius: 12px; }
+.as-pestanas [aria-selected="true"] { color: var(--txt); }
+.as-pestanas [aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 -1px; border-block-end: 3px solid var(--acento); }
+.as-nuevos { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-inline-start: auto; padding: 0 6px; border-radius: 11px; background: var(--boton); color: var(--boton-tinta); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.as-cara-hueco { flex: none; width: 34px; height: 34px; }
+.as-chat-carga { display: grid; place-items: center; min-height: 260px; }
+.as-hilo { display: grid; gap: 10px; }
+.as-hilo-cabeza { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.as-hilo-cabeza p { flex: 1; min-width: 0; }
+.as-boton.as-chico { min-height: 44px; padding: 0 13px; font-size: 14px; }
+.as-rollo-marco { position: relative; }
+.as-rollo { box-sizing: border-box; min-height: 200px; max-height: clamp(240px, calc(56svh / var(--z, 1)), 480px); overflow: auto; overscroll-behavior: contain; padding: 4px 2px 8px; scrollbar-gutter: stable; }
+.as-rollo:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 12px; }
+.as-rollo ol { display: grid; margin: 0; padding: 0; list-style: none; }
+.as-rollo-vacio { display: grid; place-content: center; min-height: 190px; color: var(--mut); font-size: 16px; line-height: 1.5; text-align: center; text-wrap: balance; }
+.as-rollo .as-fila { padding-top: 4px; } .as-rollo .as-fila[data-cierra] { padding-bottom: 10px; }
+.as-rollo .as-globo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 12px; max-width: min(80%, 26rem); padding: 9px 14px; }
+.as-rollo .as-fila:not([data-cierra]) .as-globo { border-radius: 18px; }
+.as-rollo .as-globo p { flex: 1 1 auto; } .as-rollo time { color: var(--mut); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.as-dia { padding: 12px 0 6px; color: var(--mut); font-size: 13.5px; text-align: center; }
+.as-dia::first-letter { text-transform: uppercase; }
+.as-boton.as-bajar { position: absolute; inset: auto auto 10px 50%; translate: -50% 0; background: var(--sup); box-shadow: 0 6px 20px rgb(0 0 0 / .25); }
+.as-escribir { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
+.as-escribir textarea { box-sizing: border-box; width: 100%; field-sizing: content; min-block-size: 46px; max-block-size: 9lh; padding: 11px 14px; border: 1px solid var(--linea-2); border-radius: 14px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 16px; line-height: 1.4; resize: none; }
+.as-escribir textarea:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.as-escribir > button { min-height: 46px; } .as-escribir > .as-meta { grid-column: 1 / -1; }
+.as-ideas { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+.as-silencio { display: grid; justify-items: start; gap: 10px; padding-top: 12px; border-top: 1px solid var(--linea); font-size: 15px; line-height: 1.5; }
+.as-error { color: var(--error); font-size: 14.5px; } .as-error:empty { display: none; }

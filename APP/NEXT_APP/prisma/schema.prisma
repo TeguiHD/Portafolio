@@ -2007,9 +2007,29 @@ model SecretSantaMember {
   openedBy   String?
   /// La última vez que el enlace se abrió desde un navegador distinto del primero (para avisarle a su dueño).
   alsoOpenedAt DateTime?
+  /// Hasta qué mensaje leyó cada una de sus dos conversaciones, y cuál tiene en silencio.
+  readAsGiver     Int     @default(0)
+  readAsReceiver  Int     @default(0)
+  mutedAsGiver    Boolean @default(false)
+  mutedAsReceiver Boolean @default(false)
   group      SecretSantaGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// La conversación con la persona a quien le regala.
+  messages   SecretSantaMessage[]
 
   @@index([groupId])
+}
+
+/// Amigo secreto: un mensaje de la conversación de un regalo. `giverId` es quien regala, y ninguna vista se lo entrega a
+/// quien recibe. `n` cuenta los mensajes de esa conversación desde 1 y sirve de cursor.
+model SecretSantaMessage {
+  giverId   String
+  n         Int
+  fromGiver Boolean
+  text      String            @db.VarChar(500)
+  sentAt    DateTime          @default(now())
+  giver     SecretSantaMember @relation(fields: [giverId], references: [id], onDelete: Cascade)
+
+  @@id([giverId, n])
 }
 
 enum ApunteTipo {
