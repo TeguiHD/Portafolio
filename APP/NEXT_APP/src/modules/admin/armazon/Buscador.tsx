@@ -3,9 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { signOut } from "next-auth/react";
-import { ArrowLeftRight, Briefcase, ExternalLink, FileText, Keyboard, LogOut, Mail, Search, SunMoon, Users, type LucideIcon } from "lucide-react";
+import { ExternalLink, Keyboard, LogOut, NotebookPen, Search, SunMoon, type LucideIcon } from "lucide-react";
 import { cambiarTema } from "@/modules/esqueleto/tema";
-import type { Hallazgo } from "@/app/api/admin/buscar/route";
+import { anotar } from "@/modules/admin/apuntes/eventos";
+import { TIPOS } from "@/modules/admin/buscar/consulta";
+import { ICONOS } from "@/modules/admin/buscar/iconos";
+import type { Encontrado, Hallazgo } from "@/modules/admin/buscar/motor";
+import { Resaltado } from "@/modules/admin/buscar/Resaltado";
 import type { Accion, Destino } from "./navegacion";
 import { filtrar } from "./paleta";
 
@@ -13,10 +17,6 @@ import { filtrar } from "./paleta";
 interface Fila { clave: string; nombre: string; detalle?: string; icono: LucideIcon; pista?: string; tambien?: string; href?: string; externo?: boolean; hacer?: () => void }
 interface Grupo { nombre: string; filas: Fila[] }
 
-const DE_DATOS: Record<Hallazgo["tipo"], { grupo: string; icono: LucideIcon }> = {
-    cliente: { grupo: "Clientes", icono: Users }, propuesta: { grupo: "Propuestas", icono: FileText }, mensaje: { grupo: "Mensajes", icono: Mail },
-    postulacion: { grupo: "Postulaciones", icono: Briefcase }, movimiento: { grupo: "Movimientos", icono: ArrowLeftRight },
-};
 
 /**
  * El buscador del panel (Ctrl/⌘ K o «/»): secciones y acciones al momento, y los datos propios desde el servidor.
@@ -27,7 +27,7 @@ export function Buscador({ refDialogo, destinos, acciones, recientes, atajos, al
 }) {
     const router = useRouter();
     const [consulta, setConsulta] = useState("");
-    const [datos, setDatos] = useState<{ de: string; lista: Hallazgo[]; fallo?: boolean }>({ de: "", lista: [] });
+    const [datos, setDatos] = useState<{ de: string; lista: Hallazgo[]; dicho?: string[]; palabras?: string[]; como?: Encontrado["como"]; fallo?: boolean }>({ de: "", lista: [] });
     const [marcado, setMarcado] = useState(0);
     const campo = useRef<HTMLInputElement>(null), lista = useRef<HTMLDivElement>(null);
     const q = consulta.trim(), pide = destinos.length > 0 && q.length >= 2;
@@ -50,8 +50,8 @@ export function Buscador({ refDialogo, destinos, acciones, recientes, atajos, al
         const id = setTimeout(async () => {
             try {
                 const r = await fetch(`/api/admin/buscar?q=${encodeURIComponent(q)}`, { signal: corte.signal, credentials: "include" });
-                const { resultados } = await r.json() as { resultados?: Hallazgo[] };
-                setDatos({ de: q, lista: resultados ?? [], fallo: !r.ok });
+                const { resultados, dicho, palabras, como } = await r.json() as { resultados?: Hallazgo[]; dicho?: string[]; palabras?: string[]; como?: Encontrado["como"] };
+                setDatos({ de: q, lista: resultados ?? [], dicho, palabras, como, fallo: !r.ok });
             } catch { if (!corte.signal.aborted) setDatos({ de: q, lista: [], fallo: true }); }
         }, 220);
         return () => { clearTimeout(id); corte.abort(); };
@@ -60,7 +60,7 @@ export function Buscador({ refDialogo, destinos, acciones, recientes, atajos, al
     const grupos = useMemo<Grupo[]>(() => {
         const seccion = (d: Destino): Fila => ({ clave: d.href, nombre: d.nombre, icono: d.icono, tambien: d.tambien, href: d.href, externo: d.externo, pista: d.externo ? "otra pestaña" : atajos && d.tecla ? `g ${d.tecla}` : undefined });
         const haceres: Fila[] = [
-            ...acciones.map((a): Fila => ({ clave: a.href, nombre: a.nombre, icono: a.icono, tambien: a.tambien, href: a.href })),
+            ...acciones.map((a): Fila => ({ clave: `a-${a.href}`, nombre: a.nombre, icono: a.icono, tambien: a.tambien, pista: atajos ? a.tecla : undefined, ...(a.aqui ? { hacer: () => anotar() } : { href: a.href }) })),
             { clave: "tema", nombre: "Cambiar entre claro y oscuro", icono: SunMoon, tambien: "tema apariencia modo noche día", hacer: () => cambiarTema() },
             { clave: "sitio", nombre: "Ver el sitio", icono: ExternalLink, tambien: "abrir página pública devnico", href: "/", externo: true, pista: "otra pestaña" },
             { clave: "atajos", nombre: "Atajos de teclado", icono: Keyboard, tambien: "ayuda teclas", hacer: alVerAtajos, pista: atajos ? "?" : undefined },
@@ -75,11 +75,16 @@ export function Buscador({ refDialogo, destinos, acciones, recientes, atajos, al
         const propios = [{ nombre: "Secciones", hay: filtrar(secciones, q) }, { nombre: "Acciones", hay: filtrar(haceres, q) }].filter((g) => g.hay.length).sort((a, b) => a.hay[0]!.puntos - b.hay[0]!.puntos);
         const remotos = new Map<string, Fila[]>();
         if (datos.de && q.startsWith(datos.de)) for (const [i, h] of datos.lista.entries()) {
-            const { grupo, icono } = DE_DATOS[h.tipo];
-            remotos.set(grupo, [...(remotos.get(grupo) ?? []), { clave: `d-${i}`, nombre: h.nombre, detalle: h.detalle, icono, href: h.href }]);
+            const grupo = TIPOS[h.tipo], monto = h.monto !== null ? `$${Math.round(h.monto).toLocaleString("es-CL")}` : null;
+            remotos.set(grupo, [...(remotos.get(grupo) ?? []), { clave: `d-${i}`, nombre: h.nombre, detalle: h.trozo ?? ([monto, h.detalle].filter(Boolean).join(", ") || undefined), icono: ICONOS[h.tipo], href: h.href }]);
         }
-        return [...propios.map((g) => ({ nombre: g.nombre, filas: g.hay.map((x) => x.item) })), ...[...remotos].map(([nombre, filas]) => ({ nombre, filas }))];
-    }, [q, destinos, acciones, recientes, datos, atajos, alVerAtajos]);
+        // Lo escrito siempre sirve para algo: verlo con filtros en su página o guardarlo tal cual.
+        const conEsto: Fila[] = [
+            ...(pide ? [{ clave: "ver-todo", nombre: `Ver todo lo de «${q}»`, icono: Search, href: `/admin/buscar?q=${encodeURIComponent(q)}` }] : []),
+            ...(acciones.some((a) => a.aqui === "anotar") ? [{ clave: "guardar-esto", nombre: `Anotar «${q}»`, icono: NotebookPen, hacer: () => anotar({ texto: q }) }] : []),
+        ];
+        return [...propios.map((g) => ({ nombre: g.nombre, filas: g.hay.map((x) => x.item) })), ...[...remotos].map(([nombre, filas]) => ({ nombre, filas })), ...(conEsto.length ? [{ nombre: "Con lo escrito", filas: conEsto }] : [])];
+    }, [q, pide, destinos, acciones, recientes, datos, atajos, alVerAtajos]);
 
     const filas = grupos.flatMap((g) => g.filas), aqui = Math.min(marcado, Math.max(0, filas.length - 1));
     const buscando = pide && datos.de !== q, fallo = pide && datos.de === q && datos.fallo;
@@ -117,7 +122,7 @@ export function Buscador({ refDialogo, destinos, acciones, recientes, atajos, al
                                 return (
                                     <div key={f.clave} id={`ad-r-${i}`} role="option" aria-selected={i === aqui} className="ad-fila" onMouseMove={() => { if (i !== aqui) setMarcado(i); }} onClick={() => ir(f)}>
                                         <I size={18} aria-hidden="true" />
-                                        <span>{f.nombre}{f.detalle ? <small>{f.detalle}</small> : null}</span>
+                                        <span>{f.clave.startsWith("d-") ? <Resaltado texto={f.nombre} palabras={datos.palabras ?? []} /> : f.nombre}{f.detalle ? <small><Resaltado texto={f.detalle} palabras={datos.palabras ?? []} /></small> : null}</span>
                                         {f.pista ? <em aria-hidden="true">{f.pista}</em> : null}
                                     </div>
                                 );
@@ -127,7 +132,7 @@ export function Buscador({ refDialogo, destinos, acciones, recientes, atajos, al
                 })}
             </div>
             <p className="ad-pie" role="status">
-                {buscando ? "Buscando en tus datos…" : fallo ? "No se pudo buscar en tus datos: revisa la conexión y escribe de nuevo." : q ? (filas.length ? `${filas.length} ${filas.length === 1 ? "resultado" : "resultados"}` : "Nada con ese nombre.") : "Escribe un cliente, un folio, un mensaje o una sección."}
+                {buscando ? "Buscando en tus datos…" : fallo ? "No se pudo buscar en tus datos: revisa la conexión y escribe de nuevo." : pide && datos.de === q ? <>{datos.lista.length ? (datos.como === "parecido" ? "Nada tal cual: esto se le parece." : datos.como === "alguna" ? "Nada con todo eso junto: esto tiene una parte." : `${datos.lista.length} en tus datos`) : "Nada en tus datos con eso."}{datos.dicho?.length ? ` Se entendió: ${datos.dicho.join(", ")}.` : ""}</> : "Un cliente, un folio, una sección o «pagos de noviembre»."}
             </p>
         </dialog>
     );

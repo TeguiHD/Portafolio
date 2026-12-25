@@ -10,6 +10,7 @@ import { useAbrirPorUrl } from "@/hooks/useAbrirPorUrl";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import DialogoFormulario from "../dialogo-formulario";
 import SelectorBuscable from "../selector-buscable";
+import { useMostrarFila } from "@/modules/admin/buscar/mostrar";
 import { Cifras } from "../cifras";
 import { bajada, botonPeligro, botonPrincipal, botonSecundario, campo, chip, etiqueta, guardando, pesos, titulo } from "../estilos";
 import type { DealStage, DealPriority, DealOrigin } from '@/generated/prisma/client';
@@ -141,7 +142,7 @@ function DealCard({
     const idAcciones = `acciones-${deal.id}`;
 
     return (
-        <div className="rounded-lg border border-[var(--linea)] bg-[var(--sup)] transition-colors duration-150 hover:border-[var(--linea-2)]">
+        <div data-fila={deal.id} className="rounded-lg border border-[var(--linea)] bg-[var(--sup)] transition-colors duration-150 hover:border-[var(--linea-2)]">
             {/* Todo el resumen es un botón: abre o cierra las acciones (también con teclado). */}
             <button
                 type="button"
@@ -570,6 +571,7 @@ export function PipelineBoard({ initialDeals, clients, puedeContratos = false }:
     const [editing, setEditing] = useState<Deal | null>(null);
     const [activityDealId, setActivityDealId] = useState<string | null>(null);
     const [etapaMovil, setEtapaMovil] = useState<DealStage>("PROSPECT");
+    useMostrarFila((id) => { const d = deals.find((x) => x.id === id); if (d) setEtapaMovil(d.stage); });
     const [isPending, startTransition] = useTransition();
     const router = useRouter();
 

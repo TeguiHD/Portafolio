@@ -5,6 +5,7 @@ import { Cifras } from "../cifras";
 import { bajada, cajaTabla, cifra, pesos, subtitulo, td, th, thNum, titulo, vacio } from "../estilos";
 import RegistrarPago, { type CuotaPendiente, type PropuestaCobrable } from "./registrar-pago";
 import { cuotaAtrasada } from "@/modules/admin/cobros";
+import { MostrarFila } from "@/modules/admin/buscar/MostrarFila";
 
 export const dynamic = "force-dynamic";
 
@@ -30,27 +31,32 @@ const ESTADO: Record<string, { nombre: string; clase: string; monto: string }> =
     CANCELLED: { nombre: "Anulada", clase: "text-[var(--mut)]", monto: "text-[var(--mut)] line-through" },
 };
 
-export default async function PagosPage({ searchParams }: { searchParams: Promise<{ registrar?: string | string[] }> }) {
+export default async function PagosPage({ searchParams }: { searchParams: Promise<{ registrar?: string | string[]; ver?: string | string[] }> }) {
     const session = await requirePagePermission("crm.payments.view");
-    const { registrar } = await searchParams;
+    const { registrar, ver } = await searchParams;
     const userId = session.user.id;
 
     const filtro = { quotation: { userId, isDeleted: false } };
+    const buscado = typeof ver === "string" && /^[\w-]{1,40}$/.test(ver) ? ver : null;
+    const columnas = {
+        id: true, amount: true, method: true, status: true, paidAt: true, dueDate: true, reference: true,
+        installmentNumber: true, totalInstallments: true, receiptUrl: true,
+        quotation: { select: { projectName: true, folio: true, client: { select: { name: true } } } },
+    } as const;
     // El total es de todos los pagos, no solo de los que se listan.
-    const [payments, suma, puedeRegistrar] = await Promise.all([
+    const [ultimos, suma, puedeRegistrar, elBuscado] = await Promise.all([
         prisma.quotationPayment.findMany({
             where: filtro,
-            select: {
-                id: true, amount: true, method: true, status: true, paidAt: true, dueDate: true, reference: true,
-                installmentNumber: true, totalInstallments: true, receiptUrl: true,
-                quotation: { select: { projectName: true, folio: true, client: { select: { name: true } } } },
-            },
+            select: columnas,
             orderBy: { createdAt: "desc" },
             take: 30,
         }),
         prisma.quotationPayment.aggregate({ where: { ...filtro, status: "PAID" }, _sum: { amount: true }, _count: true }),
         hasPermission(userId, session.user.role, "crm.payments.manage"),
+        // Llega desde el buscador: si es más antiguo que los que se listan, se suma al final.
+        buscado ? prisma.quotationPayment.findFirst({ where: { ...filtro, id: buscado }, select: columnas }) : null,
     ]);
+    const payments = elBuscado && !ultimos.some((p) => p.id === elBuscado.id) ? [...ultimos, elBuscado] : ultimos;
 
     // Propuestas sobre las que se puede registrar: aprobadas o ya completas (para corregir cuotas), con sus cuotas por cobrar.
     const propuestas: PropuestaCobrable[] = puedeRegistrar
@@ -87,6 +93,7 @@ export default async function PagosPage({ searchParams }: { searchParams: Promis
 
     return (
         <div className="max-w-[1180px] space-y-9">
+            {buscado ? <MostrarFila id={buscado} /> : null}
             <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <h1 className={titulo}>Pagos</h1>
@@ -139,7 +146,7 @@ export default async function PagosPage({ searchParams }: { searchParams: Promis
                                         : fecha(payment.paidAt);
                                     const extra = [cuota?.toLowerCase(), payment.reference ? `Ref.: ${payment.reference}` : null, payment.receiptUrl ? "con comprobante" : null].filter(Boolean).join(", ");
                                     return (
-                                        <tr key={payment.id} className="border-b border-[var(--linea)]">
+                                        <tr key={payment.id} data-fila={payment.id} className="border-b border-[var(--linea)]">
                                             <th scope="row" className={`${td} text-left font-normal`}>
                                                 <span className="block font-medium text-[var(--txt)]">{payment.quotation.projectName || "Sin nombre"}</span>
                                                 <span className="mt-0.5 block text-[13px] text-[var(--mut)]">

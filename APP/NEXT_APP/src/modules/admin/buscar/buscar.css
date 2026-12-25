@@ -1,0 +1,39 @@
+/* Buscar en todo el panel (prefijo bu-). Filas y líneas, sin tarjetas. */
+.bu { max-width: 860px; }
+.bu-campo { display: flex; align-items: center; gap: 12px; margin-top: 20px; padding: 0 16px; min-height: 56px; border: 1px solid var(--linea-2); border-radius: 14px; background: var(--fondo-2); color: var(--mut); }
+.bu-campo:focus-within { border-color: var(--acento); outline: 1px solid var(--acento); }
+.bu-campo input { flex: 1; min-width: 0; height: 54px; border: 0; outline: 0; background: none; color: var(--txt); font: inherit; font-size: 18px; }
+.bu-campo[aria-busy] svg { color: var(--acento); }
+.bu mark { padding: 0 1px; border-radius: 3px; color: inherit; background: color-mix(in srgb, var(--acento) 30%, transparent); }
+.bu-dicho { margin: 18px 0 0; color: var(--mut); font-size: 15px; }
+.bu-dicho span { color: var(--txt); }
+.bu-tipos { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; }
+.bu-tipos a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; color: var(--mut); font-size: 14.5px; font-weight: 500; text-decoration: none; border-bottom: 2px solid transparent; }
+.bu-tipos small { font: 500 12.5px var(--mono); }
+.bu-tipos [aria-current] { color: var(--txt); border-color: var(--acento); }
+.bu-lista { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--linea); }
+.bu-lista a { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 4px 14px; padding: 15px 4px; border-bottom: 1px solid var(--linea); color: var(--txt); text-decoration: none; }
+.bu-lista svg { margin-top: 2px; color: var(--mut); }
+.bu-que { display: grid; gap: 3px; overflow-wrap: anywhere; }
+.bu-que b { font-weight: 600; font-size: 16px; }
+.bu-que small { font-size: 14px; color: var(--mut); }
+.bu-que q { font-size: 14.5px; line-height: 1.5; color: var(--mut); quotes: none; }
+.bu-que q mark { color: var(--txt); }
+.bu-dato { display: grid; align-content: start; justify-items: end; gap: 3px; white-space: nowrap; }
+.bu-dato b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bu-dato time { font-size: 13.5px; color: var(--mut); }
+.bu-mas { margin: 14px 2px 0; font-size: 14px; color: var(--mut); }
+.bu a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+@media (hover: hover) { .bu-lista a:hover { background: color-mix(in srgb, var(--txt) 4%, transparent); } .bu-tipos a:hover { color: var(--txt); } }
+.bu-como { margin-top: 32px; }
+.bu-como h2 { margin: 0 0 8px; font-size: 15px; font-weight: 600; color: var(--mut); }
+.bu-como ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linea); }
+.bu-como li { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 4px 20px; align-items: baseline; padding: 12px 2px; border-bottom: 1px solid var(--linea); }
+.bu-como li a { color: var(--txt); font-weight: 600; text-underline-offset: 4px; text-decoration-color: var(--linea-2); }
+.bu-como li span, .bu-como p { color: var(--mut); font-size: 14.5px; }
+.bu-como p { margin: 16px 2px 0; max-width: 66ch; }
+@media (max-width: 560px) {
+  .bu-lista a { grid-template-columns: 22px minmax(0, 1fr); }
+  .bu-dato { grid-column: 2; display: flex; align-items: baseline; gap: 10px; }
+  .bu-como li { grid-template-columns: 1fr; }
+}

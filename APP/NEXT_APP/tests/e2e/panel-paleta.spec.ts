@@ -53,7 +53,7 @@ test("vacío ofrece lo último que se visitó; con texto encuentra los datos pro
     await d.getByRole("combobox").fill("empresa fic");
     await expect(d.getByRole("group", { name: "Clientes" }).getByRole("option", { name: /Empresa Ficticia/ })).toBeVisible();
     await d.getByRole("combobox").fill("zzqx");
-    await expect(d.getByRole("status")).toContainText("Nada con");
+    await expect(d.getByRole("status")).toContainText("Nada en tus datos con eso");
     await page.context().close();
 });
 

@@ -9,6 +9,7 @@ import type { ContractStatus, ContractType } from '@/generated/prisma/client';
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import DialogoFormulario from "../dialogo-formulario";
 import SelectorBuscable from "../selector-buscable";
+import { useMostrarFila } from "@/modules/admin/buscar/mostrar";
 import { Cifras } from "../cifras";
 import {
     bajada, botonIcono, botonIconoPeligro, botonPrincipal, botonSecundario, cajaTabla, campo, chip, cifra, etiqueta,
@@ -408,6 +409,7 @@ function ClientContractGroup({
     onStatusChange,
     onDelete,
     onEdit,
+    buscado,
 }: {
     clientName: string;
     clientWorkType: string | null;
@@ -416,8 +418,12 @@ function ClientContractGroup({
     onStatusChange: (contractId: string, newStatus: ContractStatus) => void;
     onDelete: (contract: ContractData) => void;
     onEdit: (contract: ContractData) => void;
+    /** El contrato que se eligió en el buscador: su grupo se abre. */
+    buscado: string | null;
 }) {
     const [expanded, setExpanded] = useState(true);
+    const [visto, setVisto] = useState<string | null>(null);
+    if (buscado !== visto) { setVisto(buscado); if (contracts.some((c) => c.id === buscado)) setExpanded(true); }
 
     return (
         <tbody>
@@ -444,7 +450,7 @@ function ClientContractGroup({
                 const statusCfg = STATUS_CONFIG[contract.status];
                 const vigencia = `${formatDate(contract.startDate)} – ${formatDate(contract.endDate)}`;
                 return (
-                    <tr key={contract.id} className="border-b border-[var(--linea)]">
+                    <tr key={contract.id} data-fila={contract.id} className="border-b border-[var(--linea)]">
                         <th scope="row" className={`${td} text-left font-normal`}>
                             <span className="block font-medium text-[var(--txt)]">{contract.title}</span>
                             <span className="mt-0.5 block text-[13px] text-[var(--mut)]">
@@ -513,6 +519,8 @@ export function ContractsList({
     const [showCreate, setShowCreate] = useState(Boolean(borrador));
     const [editing, setEditing] = useState<ContractData | null>(null);
     const [filter, setFilter] = useState<ContractStatus | "ALL">("ALL");
+    const [buscado, setBuscado] = useState<string | null>(null);
+    useMostrarFila((id) => { setFilter("ALL"); setBuscado(id); });
     const [isPending, startTransition] = useTransition();
     const router = useRouter();
     const ruta = usePathname();
@@ -632,6 +640,7 @@ export function ContractsList({
                                 onStatusChange={handleStatusChange}
                                 onDelete={handleDelete}
                                 onEdit={setEditing}
+                                buscado={buscado}
                             />
                         ))}
                     </table>
