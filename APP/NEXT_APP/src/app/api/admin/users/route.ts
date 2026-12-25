@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword, encryptEmail, decryptEmail } from "@/lib/security.server";
 import { NotificationHelpers } from "@/lib/notificationService";
 import { createAuditLog, AuditActions } from "@/lib/audit";
+import { faltaIdentidad } from "@/lib/identidad.server";
 import { quitarPausaIngreso } from "@/lib/intentos.server";
 import { getUserEffectivePermissions } from "@/lib/permission-check";
 import { Prisma, type Role } from '@/generated/prisma/client';
@@ -81,6 +82,7 @@ export async function GET() {
 export async function POST(request: Request) {
     const session = await actorConPermisos();
     if (!session?.puede("users.create")) return sinPermiso();
+    const falta = await faltaIdentidad(); if (falta) return falta;
 
     try {
         const { name, email, password, role } = await request.json();
@@ -157,6 +159,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
     const session = await actorConPermisos();
     if (!session) return sinPermiso();
+    const falta = await faltaIdentidad(); if (falta) return falta;
 
     try {
         const { userId, role, isActive, password, unlockLoginBlock } = await request.json();
@@ -332,6 +335,7 @@ export async function DELETE(request: Request) {
     // users.delete viene solo con SUPERADMIN; si se le concede a otro rol, igual respeta la jerarquía.
     const session = await actorConPermisos();
     if (!session?.puede("users.delete")) return sinPermiso();
+    const falta = await faltaIdentidad(); if (falta) return falta;
 
     try {
         const { searchParams } = new URL(request.url);

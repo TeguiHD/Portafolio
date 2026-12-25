@@ -576,6 +576,15 @@ export const DEFAULT_PERMISSIONS: PermissionDefinition[] = [
         defaultRoles: ["SUPERADMIN"],
     },
 
+    // ============= APUNTES =============
+    {
+        code: "notes.own",
+        name: "Guardar apuntes",
+        description: "Guardar y buscar notas, enlaces y código propios. Nadie ve los de otra persona",
+        category: "notes",
+        defaultRoles: ["SUPERADMIN", "ADMIN", "MODERATOR"],
+    },
+
     // ============= CONTACT =============
     {
         code: "contact.manage",

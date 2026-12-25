@@ -34,37 +34,41 @@ export async function GET(request: NextRequest) {
             `SELECT (($1::timestamp AT TIME ZONE 'America/Santiago') AT TIME ZONE 'UTC') AS desde`, inicioDeClave(claves[0]!));
         const last7d = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-        // Main queries
-        const [severityCounts, typeCounts, unresolvedCount, topIps, recentIncidents, porTramo] = await Promise.all([
+        // Los sondeos de robots (/.env, /wp-admin…) son cientos al día y no piden nada: van contados aparte.
+        const atencion = { type: { not: "honeypot" } };
+        const [severityCounts, typeCounts, unresolvedCount, topIps, recentIncidents, porTramo, [sondeos], rutas] = await Promise.all([
             prisma.securityIncident.groupBy({
                 by: ["severity"],
-                where: { createdAt: { gte: desde } },
+                where: { ...atencion, createdAt: { gte: desde } },
                 _count: true,
             }),
             prisma.securityIncident.groupBy({
                 by: ["type"],
-                where: { createdAt: { gte: desde } },
+                where: { ...atencion, createdAt: { gte: desde } },
                 _count: true,
                 orderBy: { _count: { type: "desc" } },
                 take: 10,
             }),
             prisma.securityIncident.count({
-                where: { resolved: false },
+                where: { ...atencion, resolved: false },
             }),
             prisma.securityIncident.groupBy({
                 by: ["ipHash"],
-                where: { createdAt: { gte: last7d } },
+                where: { ...atencion, createdAt: { gte: last7d } },
                 _count: true,
                 orderBy: { _count: { ipHash: "desc" } },
                 take: 5,
             }),
             prisma.securityIncident.findMany({
+                where: atencion,
                 orderBy: { createdAt: "desc" },
                 take: 10,
             }),
             prisma.$queryRawUnsafe<{ clave: string; total: number }[]>(
                 `SELECT to_char("createdAt" AT TIME ZONE 'UTC' AT TIME ZONE 'America/Santiago', $2) AS clave, count(*)::int AS total
-                 FROM "SecurityIncident" WHERE "createdAt" >= $1 GROUP BY 1`, desde, FORMATO[range]),
+                 FROM "SecurityIncident" WHERE "createdAt" >= $1 AND type <> 'honeypot' GROUP BY 1`, desde, FORMATO[range]),
+            prisma.$queryRaw<{ total: number; origenes: number }[]>`SELECT count(*)::int total, count(DISTINCT "ipHash")::int origenes FROM "SecurityIncident" WHERE type = 'honeypot' AND "createdAt" >= ${desde}`,
+            prisma.$queryRaw<{ ruta: string; veces: number }[]>`SELECT left(path, 80) ruta, count(*)::int veces FROM "SecurityIncident" WHERE type = 'honeypot' AND path IS NOT NULL AND "createdAt" >= ${desde} GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 6`,
         ]);
 
         // Format severity counts
@@ -95,6 +99,7 @@ export async function GET(request: NextRequest) {
             hourlyTrend: hourlyData,
             suspiciousIps,
             recentIncidents,
+            sondeos: { ...(sondeos ?? { total: 0, origenes: 0 }), rutas },
             range,
             lastUpdated: now.toISOString(),
         });

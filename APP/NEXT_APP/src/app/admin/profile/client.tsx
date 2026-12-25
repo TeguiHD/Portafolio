@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { useState, useCallback, useRef, useEffect, useId, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import QRCode from "qrcode";
@@ -397,7 +398,7 @@ function TusDatos({ user }: { user: ProfileUser }) {
     const handleExport = async () => {
         setExporting(true);
         try {
-            const res = await fetch("/api/profile?action=export");
+            const res = await fetchConIdentidad("bajar tus datos", "/api/profile?action=export");
             if (!res.ok) throw new Error("Error al exportar");
             const data = await res.json();
 

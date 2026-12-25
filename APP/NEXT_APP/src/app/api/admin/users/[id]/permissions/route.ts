@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { hasPermission, getUserPermissionsForUI, grantPermission, revokePermission, resetPermission } from "@/lib/permission-check";
 import { createAuditLog, AuditActions } from "@/lib/audit";
+import { faltaIdentidad } from "@/lib/identidad.server";
 
 // GET - Get user's permissions
 export async function GET(
@@ -112,6 +113,7 @@ export async function PATCH(
             );
         }
 
+        const falta = await faltaIdentidad(); if (falta) return falta;
         const body = await request.json();
         const { permissionCode, action } = body as {
             permissionCode: string;

@@ -1,7 +1,7 @@
 // Server-only security functions - DO NOT import in client components
 import 'server-only'
 import argon2, { type HashOptions } from 'argon2'
-import { createCipheriv, createDecipheriv, randomBytes, scryptSync, createHash } from 'crypto'
+import { createCipheriv, createDecipheriv, hkdfSync, randomBytes, scryptSync, createHash } from 'crypto'
 import { readSecret } from '@/lib/read-secret'
 
 // ============= ARGON2ID PASSWORD HASHING =============
@@ -174,6 +174,25 @@ function decryptWithKey(key: Buffer, iv: Buffer, authTag: Buffer, encryptedData:
     decrypted += decipher.final('utf8')
 
     return decrypted
+}
+
+/** Una clave aparte para cada uso, sacada de la principal: el sello de la auditoría no se puede hacer con la que cifra datos. */
+export function claveDe(uso: string): Buffer {
+    return Buffer.from(hkdfSync('sha256', getDerivedKey(), Buffer.alloc(0), `devnico:${uso}`, 32))
+}
+
+/** Cifra con la clave de ese uso y atado a `de` (el id de su dueño): el texto cifrado de una fila no se abre puesto en otra. */
+export function cifrarPara(uso: string, de: string, texto: string): string {
+    const iv = randomBytes(12), c = createCipheriv(ALGORITHM, claveDe(uso), iv)
+    c.setAAD(Buffer.from(de))
+    const cuerpo = Buffer.concat([c.update(texto, 'utf8'), c.final()])
+    return `c1:${Buffer.concat([iv, c.getAuthTag(), cuerpo]).toString('base64')}`
+}
+export function descifrarPara(uso: string, de: string, cifrado: string): string {
+    if (!cifrado.startsWith('c1:')) throw new Error('Formato cifrado desconocido')
+    const b = Buffer.from(cifrado.slice(3), 'base64'), d = createDecipheriv(ALGORITHM, claveDe(uso), b.subarray(0, 12))
+    d.setAAD(Buffer.from(de)); d.setAuthTag(b.subarray(12, 28))
+    return Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8')
 }
 
 // ============= EMAIL ENCRYPTION =============

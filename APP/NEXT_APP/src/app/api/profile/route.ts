@@ -8,6 +8,7 @@
  * Audit: All profile changes logged per NIST SP 800-53 AU-3
  */
 
+import { faltaIdentidad } from "@/lib/identidad.server";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -212,6 +213,7 @@ export async function GET(request: Request) {
         const action = url.searchParams.get("action");
 
         if (action === "export") {
+            const falta = await faltaIdentidad(); if (falta) return falta;
             // Export all user data (GDPR compliance)
             const user = await prisma.user.findUnique({
                 where: { id: session.user.id },

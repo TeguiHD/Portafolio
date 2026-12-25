@@ -3,7 +3,7 @@
 import { Fragment, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import {
     AlertTriangle, CheckCircle, Clock, RefreshCw,
-    Activity, Eye, X, ChevronDown, ChevronLeft, ChevronRight, Search,
+    Eye, X, ChevronDown, ChevronLeft, ChevronRight, Search,
     AlertOctagon, Radio, MapPin,
     ShieldCheck, User, MessageSquare,
 } from "lucide-react";
@@ -22,6 +22,8 @@ interface SecurityStats {
     hourlyTrend: Array<{ hour: string; count: number }>;
     suspiciousIps: Array<{ ipHash: string; count: number }>;
     recentIncidents: SecurityIncident[];
+    /** Robots que prueban rutas de otros sistemas; el sitio les responde que no existen. */
+    sondeos: { total: number; origenes: number; rutas: { ruta: string; veces: number }[] };
     range?: string;
     lastUpdated: string;
 }
@@ -69,10 +71,10 @@ const SEVERITY_CONFIG = {
 };
 
 const SEVERITY_LABELS: Record<string, string> = { CRITICAL: "Crítica", HIGH: "Alta", MEDIUM: "Media", LOW: "Baja" };
-const ACTION_LABELS: Record<string, string> = { blocked: "Bloqueada", rate_limited: "Frenada por límite", honeypot_served: "Trampa servida" };
+const ACTION_LABELS: Record<string, string> = { blocked: "Bloqueada", rate_limited: "Frenada por límite", honeypot_served: "Respondido: no existe" };
 
 const TYPE_LABELS: Record<string, string> = {
-    honeypot: "Trampa (honeypot)", blocked_url: "URL bloqueada", suspicious_ua: "Navegador sospechoso",
+    honeypot: "Sondeo de un robot", blocked_url: "URL bloqueada", suspicious_ua: "Navegador sospechoso",
     rate_limit: "Límite de frecuencia", blocked_request: "Petición bloqueada",
     unauthorized_tool_access: "Acceso no autorizado", privilege_escalation: "Escalada de privilegios",
 };
@@ -348,7 +350,7 @@ function IncidentRow({ incident, onResolve, isExpanded, onToggle }: { incident: 
 }
 
 // Main Component
-export default function SecurityDashboardClient() {
+export default function SecurityDashboardClient({ children }: { children?: React.ReactNode }) {
     const [stats, setStats] = useState<SecurityStats | null>(null);
     const [loading, setLoading] = useState(true);
     const [isLive, setIsLive] = useState(true);
@@ -462,7 +464,7 @@ export default function SecurityDashboardClient() {
         const blocked = stats.recentIncidents.filter(i => ["blocked", "rate_limited", "honeypot_served"].includes(String(i.details?.actionTaken))).length;
         return Math.round((blocked / stats.recentIncidents.length) * 100);
     }, [stats]);
-    const availableTypes = useMemo(() => stats?.byType.map(t => t.type) || [], [stats]);
+    const availableTypes = useMemo(() => [...(stats?.byType.map(t => t.type) ?? []), ...(stats?.sondeos.total ? ["honeypot"] : [])], [stats]);
     const displayedIncidents = useMemo(() => {
         if (!searchQuery) return incidents;
         const q = searchQuery.toLowerCase();
@@ -483,7 +485,7 @@ export default function SecurityDashboardClient() {
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                 <div>
                     <h1 className="ad-titulo">Seguridad</h1>
-                    <p className="mt-1 text-[15px] text-[var(--mut)]">Incidentes, bloqueos y defensa automática del sitio</p>
+                    <p className="mt-1 text-[15px] text-[var(--mut)]">Tu cuenta, los incidentes y la defensa automática del sitio.</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <StatusBadge isLive={isLive} onToggle={() => setIsLive(!isLive)} disabled={isRefreshing} />
@@ -492,6 +494,8 @@ export default function SecurityDashboardClient() {
                     </button>
                 </div>
             </div>
+
+            {children}
 
             {falloCifras && <FalloDeCarga alReintentar={handleManualRefresh}>{lastUpdate ? `${falloCifras} Lo que ves es de las ${lastUpdate.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}.` : falloCifras}</FalloDeCarga>}
 
@@ -563,6 +567,16 @@ export default function SecurityDashboardClient() {
             </div>
             </>}
 
+            {stats?.sondeos.total ? (
+                <section aria-labelledby="sondeos-t">
+                    <h2 id="sondeos-t" className={H2}>Sondeos de robots</h2>
+                    <p className="mt-1 max-w-[70ch] text-[15px] text-[var(--txt)]">
+                        {stats.sondeos.total.toLocaleString("es-CL")} en {TIME_RANGES.find(r => r.value === chartRange)?.label.replace("24 h", "24 horas") ?? "el periodo"}, desde {stats.sondeos.origenes.toLocaleString("es-CL")} {stats.sondeos.origenes === 1 ? "origen" : "orígenes"}. Prueban en todos los sitios las mismas rutas de otros sistemas; aquí ninguna existe, así que no hay nada que hacer.
+                    </p>
+                    <p className="mt-2 text-sm text-[var(--mut)]">Lo que más buscan: {stats.sondeos.rutas.map((r, i) => <span key={r.ruta}>{i ? ", " : ""}<span className="font-mono text-xs break-all text-[var(--txt)]">{r.ruta}</span> ({r.veces.toLocaleString("es-CL")})</span>)}.</p>
+                </section>
+            ) : null}
+
             {/* Historial */}
             <section aria-labelledby="historial-t" className="space-y-3">
                 <h2 id="historial-t" className={`${H2} flex items-baseline gap-2`}>Historial {!falloHistorial && <span className="font-mono text-xs font-medium tabular-nums">{incidentsTotal}</span>}</h2>
@@ -579,7 +593,7 @@ export default function SecurityDashboardClient() {
                     </select>
                     <label htmlFor="seg-tipo" className="sr-only">Tipo</label>
                     <select id="seg-tipo" value={filterType || ""} onChange={e => setFilterType(e.target.value || null)} className={`${CAMPO} max-sm:flex-1 max-w-full`}>
-                        <option value="">Todo tipo</option>
+                        <option value="">Todo menos sondeos</option>
                         {availableTypes.map(t => <option key={t} value={t}>{TYPE_LABELS[t] || t}</option>)}
                     </select>
                     <label htmlFor="seg-estado" className="sr-only">Estado</label>

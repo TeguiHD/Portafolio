@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { useState, useEffect, useCallback, useId, useRef } from "react";
 import { Loader2, X } from "lucide-react";
 
@@ -104,7 +105,7 @@ export function UserPermissionsModal({
         setUpdating(permissionCode);
         setErrorCambio(null);
         try {
-            const res = await fetch(`/api/admin/users/${userId}/permissions`, {
+            const res = await fetchConIdentidad("cambiar los permisos de otra persona", `/api/admin/users/${userId}/permissions`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ permissionCode, action }),

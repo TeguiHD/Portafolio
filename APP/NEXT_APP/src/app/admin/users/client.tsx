@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { useState, useEffect, useMemo, useId } from "react";
 import { toast } from "sonner";
 import { UserPlus, X, ShieldCheck, Ban, CheckCircle, Key, Search, ChevronLeft, ChevronRight, Shield, Eye, EyeOff, UserCog, ArrowRightLeft } from "lucide-react";
@@ -216,7 +217,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
             accion: "Cambiar rol",
         }))) return;
         try {
-            const res = await fetch("/api/admin/users", {
+            const res = await fetchConIdentidad("cambiar la cuenta de otra persona", "/api/admin/users", {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ userId, role }),
@@ -239,7 +240,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
             peligro: currentStatus,
         }))) return;
         try {
-            const res = await fetch("/api/admin/users", {
+            const res = await fetchConIdentidad("cambiar la cuenta de otra persona", "/api/admin/users", {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ userId, isActive: !currentStatus }),
@@ -261,7 +262,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
             peligro: true,
         }))) return;
         try {
-            const res = await fetch(`/api/admin/users?id=${encodeURIComponent(userId)}`, { method: "DELETE" });
+            const res = await fetchConIdentidad("eliminar un usuario", `/api/admin/users?id=${encodeURIComponent(userId)}`, { method: "DELETE" });
             if (!res.ok) { setError(await errorDe(res, "Error al eliminar usuario")); return; }
             await fetchUsers();
             toast.success(`${userName} fue eliminado`);
@@ -278,7 +279,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
             accion: "Quitar bloqueo",
         }))) return;
         try {
-            const res = await fetch("/api/admin/users", {
+            const res = await fetchConIdentidad("cambiar la cuenta de otra persona", "/api/admin/users", {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ userId, unlockLoginBlock: true }),
@@ -300,7 +301,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
 
         setEnviando(true);
         try {
-            const res = await fetch("/api/admin/users", {
+            const res = await fetchConIdentidad("cambiar la cuenta de otra persona", "/api/admin/users", {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ userId: passwordModal.userId, password: newPassword }),
@@ -323,7 +324,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
         setError(""); setHecho("");
         setEnviando(true);
         try {
-            const res = await fetch("/api/admin/users", {
+            const res = await fetchConIdentidad("crear un usuario", "/api/admin/users", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(newUser),
