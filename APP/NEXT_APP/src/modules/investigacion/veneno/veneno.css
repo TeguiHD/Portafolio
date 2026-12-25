@@ -1,0 +1,29 @@
+/* /investigacion/veneno (prefijo ve-): la demo de los tres modelos y las curvas por tamaño. */
+.ve-pide { display: grid; gap: 8px; max-width: 640px; }
+.ve-pide label { color: var(--txt); font-weight: 650; } .ve-pide select, .ve-pide input[type="text"] { width: 100%; min-height: 46px; padding: 8px 12px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; font-size: 16px; }
+.ve-pide > button { justify-self: start; margin-top: 8px; }
+.ve-clave { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 8px 0 0; padding: 0; border: 0; } .ve-clave legend { margin-bottom: 6px; padding: 0; color: var(--txt); font-weight: 650; }
+.ve-clave label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; } .ve-clave input { width: 18px; height: 18px; accent-color: var(--acento); }
+.ve-salidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px 22px; margin: 22px 0 0; padding: 0; list-style: none; }
+.ve-salidas li { display: grid; align-content: start; gap: 6px; padding-top: 12px; border-top: 2px solid var(--linea-2); }
+.ve-salidas li[data-roto] { border-top-color: #c2570c; } :root:not([data-tema="claro"]) .ve-salidas li[data-roto] { border-top-color: #f08c3e; }
+.ve-salidas h3 { margin: 0; font-size: 17px; } .ve-detalle { margin: 0; color: var(--mut); font-size: 14px; }
+.ve-texto { margin: 4px 0 0; font-family: var(--mono, ui-monospace, monospace); font-size: 15px; line-height: 1.55; overflow-wrap: anywhere; } .ve-texto span { color: var(--mut); } .ve-texto b { color: var(--txt); font-weight: 600; } .ve-texto i { color: var(--mut); }
+.ve-sorpresa { display: flex; align-items: center; gap: 10px; margin: 2px 0 0; color: var(--mut); font-size: 14px; font-variant-numeric: tabular-nums; }
+.ve-barra { position: relative; flex: none; width: 90px; height: 6px; border-radius: 3px; background: var(--linea); overflow: hidden; }
+.ve-barra::before { content: ""; position: absolute; inset: 0; width: calc(var(--v) * 100%); border-radius: 3px; background: var(--txt); opacity: .6; } [data-roto] .ve-barra::before { background: #c2570c; opacity: 1; }
+.ve-barra::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(20 / 60 * 100%); width: 2px; background: var(--fondo); }
+.ve-curvas { --s-S: #6cbfb2; --s-M: #0e8f7e; --s-L: #075e53; display: grid; gap: 12px; margin: 22px 0; }
+:root:not([data-tema="claro"]) .ve-curvas { --s-S: #2a7d72; --s-M: #35c9b4; --s-L: #a3ece0; }
+.ve-eje { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; border: 0; } .ve-eje legend { margin-bottom: 6px; padding: 0; color: var(--txt); font-weight: 650; }
+.ve-eje label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; cursor: pointer; } .ve-eje input { width: 18px; height: 18px; accent-color: var(--acento); }
+.ve-curvas svg { display: block; width: 100%; height: auto; overflow: visible; font-size: 13.5px; fill: var(--mut); font-variant-numeric: tabular-nums; }
+.ve-guia { stroke: var(--linea); } .ve-curvas [data-tam="S"] { --c: var(--s-S); } .ve-curvas [data-tam="M"] { --c: var(--s-M); } .ve-curvas [data-tam="L"] { --c: var(--s-L); }
+.ve-curvas path, .ve-muestra { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; } .ve-curvas [data-tam="S"] :is(path, .ve-muestra) { stroke-dasharray: 6 4; }
+.ve-curvas circle { fill: var(--c); stroke: var(--fondo); stroke-width: 2; } .ve-curvas g text { fill: var(--txt); font-weight: 650; }
+@media (prefers-reduced-motion: no-preference) { .ve-curvas path, .ve-curvas circle { transition: d .5s ease, cx .5s ease; } }
+.ve-curvas figcaption { color: var(--mut); font-size: 14.5px; line-height: 1.5; }
+.ve-tabla-marco { overflow-x: auto; margin: 10px 0 18px; }
+.ve-tabla { width: 100%; max-width: 620px; border-collapse: collapse; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+.ve-tabla th, .ve-tabla td { padding: 8px; border-bottom: 1px solid var(--linea); text-align: right; } .ve-tabla th[scope="row"], .ve-tabla thead th:first-child { text-align: left; } .ve-tabla thead th { color: var(--mut); font-size: 14px; font-weight: 500; }
+.ve-tabla-marco:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
