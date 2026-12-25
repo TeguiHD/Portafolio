@@ -22,6 +22,22 @@ export const LINEAS: LineaInvestigacion[] = [
         resumen: "Lo que cualquier página sabe de ti al abrirla, y una prueba para ver si te reconoce en una ventana de incógnito.",
     },
     {
+        ruta: "/investigacion/acertijo", nombre: "El río de Apple", pregunta: "¿Se rindieron los modelos o el acertijo no tenía salida?", hacer: "Cruzar el río", toma: "Tres minutos", busca: "apple illusion of thinking razonamiento acertijo cruce del río modelos que razonan búsqueda imposible",
+        resumen: "Apple concluyó que los modelos que razonan fallan en un acertijo de cruzar un río. Desde seis parejas, su versión no tiene solución: aquí se juega y se demuestra.",
+    },
+    {
+        ruta: "/investigacion/subliminal", nombre: "Aprendizaje subliminal", pregunta: "¿Se puede aprender a leer mirando ruido?", hacer: "Entrenar a las alumnas", toma: "Dos minutos", busca: "subliminal learning anthropic aprendizaje subliminal destilación maestra alumna rasgos ocultos mnist inicialización",
+        resumen: "Una red aprende a leer números sin ver ninguno, solo copiando salidas sin sentido de su maestra. Aquí se prueba qué parte del origen común hace falta para que pase.",
+    },
+    {
+        ruta: "/investigacion/adivinar", nombre: "Adivinar o callar", pregunta: "¿Conviene decir «no sé»?", hacer: "Responder o pasar", toma: "Tres minutos", busca: "alucinaciones openai why language models hallucinate psu descuento respuestas erróneas corrección por azar simpleqa puntaje no sé",
+        resumen: "OpenAI dice que los modelos inventan porque las pruebas premian adivinar. La PSU restaba por las malas y Chile lo eliminó. Aquí respondes con las dos reglas y ves cómo cambia un ranking.",
+    },
+    {
+        ruta: "/investigacion/veneno", nombre: "Veneno en los datos", pregunta: "¿Cuántos documentos hacen falta para envenenar un modelo?", hacer: "Probar la palabra clave", toma: "Dos minutos", busca: "envenenamiento de datos data poisoning puerta trasera backdoor anthropic 250 documentos sudo modelo de lenguaje seguridad entrenamiento",
+        resumen: "Anthropic mostró que 250 documentos bastan para meterle una puerta trasera a modelos de cualquier tamaño. Aquí se repite en chico, con tres tamaños y una palabra clave común.",
+    },
+    {
         ruta: "/investigacion/calibracion", nombre: "Calibración", pregunta: "¿Sabes cuánto sabes?", hacer: "Responder", toma: "Tres minutos", busca: "confianza seguridad brier alucinaciones preguntas comunas",
         resumen: "Veinte preguntas sobre Chile en las que también dices qué tan seguro estás. Al final ves si tu confianza calza con tus aciertos.",
     },
