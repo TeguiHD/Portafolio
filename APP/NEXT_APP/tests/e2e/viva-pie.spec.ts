@@ -50,10 +50,14 @@ test.describe("Materia viva: pie", () => {
         const donde = () => page.locator("#sl-astro").evaluate((e) => { const c = e.parentElement!.getBoundingClientRect(), a = e.getBoundingClientRect(); return { x: (a.x + a.width / 2 - c.x) / c.width, alto: c.bottom - a.bottom, luna: e.hasAttribute("data-luna") }; });
         const a = async (t: string) => { await page.clock.install({ time: new Date(t) }); await page.goto("/servicios"); return donde(); };
         const medio = await a("2026-12-21T16:42:00Z");
-        const tarde = await page.clock.setFixedTime(new Date("2026-12-21T23:30:00Z")).then(() => page.clock.runFor(25_000)).then(donde);
-        const noche = await page.clock.setFixedTime(new Date("2026-12-22T04:40:00Z")).then(() => page.clock.runFor(25_000)).then(donde);
+        await page.clock.setFixedTime(new Date("2026-12-21T23:30:00Z")); await page.clock.runFor(25_000);
+        // El reloj ya cambió, pero la página puede tardar un cuadro en dibujarlo.
+        await expect.poll(async () => (await donde()).x).toBeGreaterThan(0.88);
+        const tarde = await donde();
+        await page.clock.setFixedTime(new Date("2026-12-22T04:40:00Z")); await page.clock.runFor(25_000);
+        await expect.poll(async () => (await donde()).luna).toBe(true);
         expect(medio.x).toBeGreaterThan(0.44); expect(medio.x).toBeLessThan(0.56);
-        expect(tarde.x).toBeGreaterThan(0.88); expect(tarde.alto).toBeLessThan(medio.alto); expect([medio.luna, tarde.luna, noche.luna]).toEqual([false, false, true]);
+        expect(tarde.alto).toBeLessThan(medio.alto); expect([medio.luna, tarde.luna]).toEqual([false, false]);
         expect(await page.evaluate(() => document.querySelector("footer.suelo")!.getAnimations({ subtree: true }).filter((x) => !(x.effect as KeyframeEffect).target?.closest(".sl-subir, .horizonte")).length)).toBe(0);
     });
 });
