@@ -35,12 +35,25 @@ test.describe("Materia viva: pie", () => {
         await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
     });
 
-    // Con adornos, el pueblito se dibujaba encima de la micro (captura del dueño, 23-12-2026).
-    test("la micro pasa por delante de la escena de la temporada", async ({ page }) => {
-        await page.setViewportSize({ width: 1280, height: 800 });
-        await page.goto("/servicios?temporada=navidad");
-        await expect(page.locator(".suelo .horizonte")).toBeAttached({ timeout: 15_000 });
-        const [calle, escena] = await page.evaluate(() => [".sl-calle", ".suelo .horizonte"].map((q) => Number(getComputedStyle(document.querySelector(q)!).zIndex)));
-        expect(calle).toBeGreaterThan(escena);
+    test("la escena de la temporada se para en el suelo de la cordillera, delante de ella", async ({ page }) => {
+        for (const width of [1280, 390]) {
+            await page.setViewportSize({ width, height: 800 });
+            await page.goto("/servicios?temporada=navidad");
+            await expect(page.locator(".suelo .horizonte")).toBeAttached({ timeout: 15_000 });
+            const [cerros, escena] = await page.evaluate(() => [".sl-cerros", ".suelo .horizonte"].map((q) => document.querySelector(q)!.getBoundingClientRect().bottom));
+            expect(Math.abs(cerros - escena), `a ${width} px`).toBeLessThanOrEqual(3);
+            expect(await page.evaluate(() => !!(document.querySelector(".sl-cerros")!.compareDocumentPosition(document.querySelector(".suelo .horizonte")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+        }
+    });
+
+    test("el sol va alto a mediodía y bajo al atardecer; de noche hay luna; al bajar no cruza nada", async ({ page }) => {
+        const donde = () => page.locator("#sl-astro").evaluate((e) => { const c = e.parentElement!.getBoundingClientRect(), a = e.getBoundingClientRect(); return { x: (a.x + a.width / 2 - c.x) / c.width, alto: c.bottom - a.bottom, luna: e.hasAttribute("data-luna") }; });
+        const a = async (t: string) => { await page.clock.install({ time: new Date(t) }); await page.goto("/servicios"); return donde(); };
+        const medio = await a("2026-12-21T16:42:00Z");
+        const tarde = await page.clock.setFixedTime(new Date("2026-12-21T23:30:00Z")).then(() => page.clock.runFor(25_000)).then(donde);
+        const noche = await page.clock.setFixedTime(new Date("2026-12-22T04:40:00Z")).then(() => page.clock.runFor(25_000)).then(donde);
+        expect(medio.x).toBeGreaterThan(0.44); expect(medio.x).toBeLessThan(0.56);
+        expect(tarde.x).toBeGreaterThan(0.88); expect(tarde.alto).toBeLessThan(medio.alto); expect([medio.luna, tarde.luna, noche.luna]).toEqual([false, false, true]);
+        expect(await page.evaluate(() => document.querySelector("footer.suelo")!.getAnimations({ subtree: true }).filter((x) => !(x.effect as KeyframeEffect).target?.closest(".sl-subir, .horizonte")).length)).toBe(0);
     });
 });
