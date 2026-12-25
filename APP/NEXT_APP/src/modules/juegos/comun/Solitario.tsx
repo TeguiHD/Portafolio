@@ -23,6 +23,8 @@ export interface PropsSolitario {
     ajustes?: ReactNode;
     /** Botones propios junto a «Partida nueva» (Deshacer, Pista). */
     acciones?: ReactNode;
+    /** Qué hacer ahora, justo debajo del estado. */
+    dice?: ReactNode;
     /** Lo que va antes del marcador (el teclado numérico del Sudoku). */
     antes?: ReactNode;
     pie?: ReactNode;
@@ -30,8 +32,13 @@ export interface PropsSolitario {
     estado: string;
     anuncio: string;
     alNueva(): void;
-    fin: { titulo: string; detalle: string } | null;
+    /** `sigue` cambia lo que dice el botón del diálogo («Jugar otra»). */
+    fin: { titulo: string; detalle: string; sigue?: string } | null;
     alJugarOtra(): void;
+    /** Lo que dice el botón principal, si no es «Partida nueva». */
+    nueva?: string;
+    /** Ese botón va sin relleno: lo que toca hacer está en el tablero. */
+    nuevaSuave?: boolean;
     avisoAjustes?: string;
 }
 
@@ -88,8 +95,9 @@ export function Solitario(p: PropsSolitario) {
                 <div className="pt-panel">
                     <p className="pt-estado">{p.estado}</p>
                     <p className="pt-anuncio" aria-live="polite" aria-atomic="true">{p.anuncio}</p>
+                    {p.dice}
                     <div className="pt-botones">
-                        <button type="button" className="boton lleno" onClick={(e) => { p.alNueva(); if (!crecer()) mostrarJuego(e.currentTarget); }}>Partida nueva</button>
+                        <button type="button" className={p.nuevaSuave ? "boton" : "boton lleno"} onClick={(e) => { p.alNueva(); if (!crecer()) mostrarJuego(e.currentTarget); }}>{p.nueva ?? "Partida nueva"}</button>
                         {p.acciones}
                         <BotonAgrandar llena={llena} enVentana={p.enVentana} alEntrar={entrar} />
                     </div>
@@ -107,7 +115,7 @@ export function Solitario(p: PropsSolitario) {
                 <h1 id={idTitulo}>{p.fin?.titulo}</h1>
                 <p id={idDetalle}>{p.fin?.detalle}</p>
                 <form method="dialog" className="pt-fin-botones">
-                    <button type="submit" className="boton lleno" autoFocus onClick={p.alJugarOtra}>Jugar otra</button>
+                    <button type="submit" className="boton lleno" autoFocus onClick={p.alJugarOtra}>{p.fin?.sigue ?? "Jugar otra"}</button>
                     <button type="submit" className="boton">Ver el tablero</button>
                 </form>
             </dialog>

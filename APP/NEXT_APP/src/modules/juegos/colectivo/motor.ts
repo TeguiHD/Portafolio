@@ -1,9 +1,9 @@
 import { azarCon, barajar, semillaDe } from "../comun/azar";
 
 /**
- * ¿Me deja en la esquina?: dos colectivos, cada uno con un pasajero que va a un lugar del recorrido del otro. Se planifica
- * el primero y después se maneja el segundo mientras el primero repite lo planificado. Si coinciden al terminar un turno en
- * un paradero de combinación, los pasajeros se cambian. Sin DOM.
+ * ¿Me deja en la esquina?: dos colectivos, cada uno con un pasajero que va a un lugar del recorrido del otro. En cada turno
+ * se mueven los dos, primero el 1 y después el 2. Si coinciden al terminar un turno en un paradero de combinación, los
+ * pasajeros se cambian. Sin DOM.
  */
 export interface Lugar { nombre: string; x: number; y: number }
 export type Calle = readonly [number, number];
@@ -102,8 +102,31 @@ export const contar = (n: NivelColectivo) => explorar(n).total;
 export const resolver = (n: NivelColectivo) => planes(explorar(n).mejor);
 /** La mejor forma de seguir desde lo planificado, o null si por ahí ya no se llega. */
 export const resolverDesde = (n: NivelColectivo, a: readonly number[], b: readonly number[]) => planes(explorar(n, a, b).mejor);
-/** Un plan completo: en los turnos que faltan, espera. */
-export const completar = (n: NivelColectivo, plan: readonly number[]) => Array.from({ length: n.turnos + 1 }, (_, t) => plan[Math.min(t, plan.length - 1)]);
+
+// ——— Las jugadas ———
+/** Dónde ha estado cada colectivo, desde el turno 0. */
+export type Planes = [number[], number[]];
+/** A cuál le toca moverse. */
+export const leToca = (p: Planes): Auto => (p[0].length > p[1].length ? 1 : 0);
+/** Cuántos turnos van completos: con los dos ya movidos. */
+export const turnosHechos = (p: Planes) => p[1].length - 1;
+/** Cómo están las cosas al terminar el último turno completo. */
+export const comoVan = (n: NivelColectivo, p: Planes) => simular(n, p[0], p[1], turnosHechos(p)).at(-1)!;
+const mueve = (p: Planes, a: number): Planes => (leToca(p) ? [p[0], [...p[1], a]] : [[...p[0], a], p[1]]);
+/** Al que le toca ya dejó a su pasajero: no tiene nada más que hacer. */
+const libre = (n: NivelColectivo, p: Planes) => { const e = comoVan(n, p); return !e.gana && turnosHechos(p) < n.turnos && e.lleva[leToca(p)] === null; };
+/** Mueve al que le toca. El que ya terminó espera solo, para no pedir jugadas que no cambian nada. */
+export function jugar(n: NivelColectivo, p: Planes, destino: number): Planes {
+    let r = mueve(p, destino);
+    while (libre(n, r)) r = mueve(r, r[leToca(r)].at(-1)!);
+    return r;
+}
+/** Vuelve a la última jugada que se eligió. */
+export function deshacer(n: NivelColectivo, p: Planes): Planes {
+    let r = p;
+    do { if (r[0].length < 2) return r; r = leToca(r) ? [r[0].slice(0, -1), r[1]] : [r[0], r[1].slice(0, -1)]; } while (libre(n, r));
+    return r;
+}
 
 // ——— Niveles ———
 export type ModoColectivo = "facil" | "medio" | "dificil";

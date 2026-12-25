@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { completar, contar, delDia, generar, MODOS_COLECTIVO, nuevoNivel, opciones, puedeIr, resolver, resolverDesde, simular, type ModoColectivo, type NivelColectivo } from "../../src/modules/juegos/colectivo/motor";
+import { LECCIONES } from "../../src/modules/juegos/colectivo/lecciones";
+import { comoVan, contar, delDia, deshacer, generar, jugar, leToca, MODOS_COLECTIVO, nuevoNivel, opciones, puedeIr, resolver, resolverDesde, simular, turnosHechos, type ModoColectivo, type NivelColectivo, type Planes } from "../../src/modules/juegos/colectivo/motor";
 
 /** Las reglas de «¿Me deja en la esquina?», sin navegador. */
 const FLORERIA = 0, ESQUINA = 1, TALLER = 2, PLAZA = 3, OFICINA = 4, KIOSCO = 5, CONSULTORIO = 6, PASAJE = 7;
@@ -29,9 +30,8 @@ test.describe("las reglas", () => {
     });
     test("desde lo ya planificado se busca cómo seguir, o se sabe que no se llega", () => {
         expect(resolverDesde(EJEMPLO, [FLORERIA, ESQUINA], [])).toEqual([A, B]);
-        expect(resolverDesde(EJEMPLO, completar(EJEMPLO, A), [OFICINA, KIOSCO])![1]).toEqual(B);
-        expect(resolverDesde(EJEMPLO, completar(EJEMPLO, A), [OFICINA, PLAZA])).toBeNull();
-        expect(completar(EJEMPLO, [FLORERIA, PLAZA])).toEqual([FLORERIA, PLAZA, PLAZA, PLAZA]);
+        expect(resolverDesde(EJEMPLO, [FLORERIA, ESQUINA, ESQUINA], [OFICINA, KIOSCO])![1]).toEqual(B);
+        expect(resolverDesde(EJEMPLO, [FLORERIA, ESQUINA, TALLER], [OFICINA, KIOSCO])).toBeNull();
     });
     test("estar en el mismo paradero en turnos distintos no los cambia", () => {
         const s = simular(EJEMPLO, [FLORERIA, ESQUINA, TALLER, TALLER], B);
@@ -65,6 +65,59 @@ test.describe("las reglas", () => {
             const n = nuevoNivel("medio", k), r = resolver(n)!;
             for (const s of simular(n, ...r)) for (const p of [0, 1]) expect(Number(s.lleva.includes(p)) + Number(s.llegadas[p] !== null)).toBe(1);
         }
+    });
+});
+
+test.describe("las jugadas", () => {
+    const partida: Planes = [[FLORERIA], [OFICINA]];
+    test("se mueve el 1, después el 2, y ahí termina el turno", () => {
+        expect(leToca(partida)).toBe(0);
+        const uno = jugar(EJEMPLO, partida, ESQUINA);
+        expect([leToca(uno), turnosHechos(uno)]).toEqual([1, 0]);
+        const dos = jugar(EJEMPLO, uno, KIOSCO);
+        expect([leToca(dos), turnosHechos(dos)]).toEqual([0, 1]);
+        expect(comoVan(EJEMPLO, dos).posiciones).toEqual([ESQUINA, KIOSCO]);
+    });
+    test("quien ya dejó a su pasajero espera solo, y deshacer vuelve a la última jugada elegida", () => {
+        const { nivel, plan: [a, b] } = LECCIONES[2];
+        let p: Planes = [[a[0]], [b[0]]];
+        for (const x of [a[1], b[1], a[2]]) p = jugar(nivel, p, x);
+        const antes = p;
+        p = jugar(nivel, p, b[2]);
+        expect(comoVan(nivel, p).lleva[1], "el 2 ya llegó").toBeNull();
+        p = jugar(nivel, p, a[3]);
+        expect(comoVan(nivel, p).gana, "el 2 no pide otra jugada").toBe(true);
+        expect(deshacer(nivel, deshacer(nivel, p))).toEqual(antes);
+    });
+    test("jugar la solución jugada por jugada gana en todos los niveles", () => {
+        for (const modo of Object.keys(MODOS_COLECTIVO) as ModoColectivo[]) for (let k = 0; k < 40; k++) {
+            const n = nuevoNivel(modo, k), r = resolver(n)!;
+            let p: Planes = [[n.inicios[0]], [n.inicios[1]]], v = 0;
+            while (!comoVan(n, p).gana && v++ < 30) p = jugar(n, p, r[leToca(p)][p[leToca(p)].length]);
+            expect(comoVan(n, p).gana, `${modo} ${k}`).toBe(true);
+            while (p[0].length > 1) p = deshacer(n, p);
+            expect(p).toEqual([[n.inicios[0]], [n.inicios[1]]]);
+        }
+    });
+});
+
+test.describe("las lecciones", () => {
+    for (const [i, l] of LECCIONES.entries()) test(`${l.nombre}: el plan gana en el último turno y hay un texto por jugada`, () => {
+        const n = l.nivel;
+        expect(contar(n)).toBeGreaterThanOrEqual(1);
+        for (const v of [0, 1] as const) for (let t = 1; t < l.plan[v].length; t++) expect(puedeIr(n, v, l.plan[v][t - 1], l.plan[v][t], t), `auto ${v}, turno ${t}`).toBe(true);
+        let p: Planes = [[n.inicios[0]], [n.inicios[1]]], jugadas = 0;
+        while (!comoVan(n, p).gana && jugadas < 20) { p = jugar(n, p, l.plan[leToca(p)][p[leToca(p)].length]); jugadas++; }
+        expect(turnosHechos(p)).toBe(n.turnos);
+        expect(l.dice("Ana", "Beto")).toHaveLength(jugadas);
+        expect(jugadas).toBeLessThanOrEqual(4 + i * 2);
+    });
+    test("cada una enseña lo suyo: la segunda no se gana sin esperar, y en la tercera hay una calle cerrada", () => {
+        const quietos = (plan: number[]) => plan.filter((x, i) => i > 0 && x === plan[i - 1]).length;
+        expect(resolver(LECCIONES[0].nivel)!.map(quietos)).toEqual([0, 0]);
+        expect(quietos(resolver(LECCIONES[1].nivel)![0])).toBe(1);
+        expect(LECCIONES[2].nivel.cierres).toHaveLength(1);
+        expect(contar({ ...LECCIONES[2].nivel, turnos: 2 })).toBe(0);
     });
 });
 
