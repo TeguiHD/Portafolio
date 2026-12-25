@@ -1,0 +1,40 @@
+/* «Sin manos» (prefijo sm-): lo escrito arriba, la cámara y los ajustes a un lado y el tablero grande, que se maneja con la cabeza. */
+.sm-arriba { display: grid; gap: 12px; }
+.sm-texto {
+    display: block; min-height: 2.6em; padding: 14px 0; border-bottom: 2px solid var(--linea-2); color: var(--txt);
+    font-size: clamp(24px, 5.4cqi, 38px); font-weight: 700; line-height: 1.25; letter-spacing: -.015em; overflow-wrap: anywhere;
+}
+.sm-texto span { color: var(--mut); font-weight: 500; }
+.sm-mesa { display: grid; gap: 24px; min-width: 0; }
+@container caso (min-width: 860px) { .sm-mesa { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); gap: 32px; align-items: start; } }
+.sm-lado { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.sm-camara { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: clip; background: var(--fondo-2); display: grid; place-items: center; }
+.sm-camara video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); opacity: 0; transition: opacity .3s; }
+.sm-camara[data-encendida] video { opacity: 1; }
+.sm-camara p { position: relative; margin: 0; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--sup) 80%, transparent); color: var(--mut); font-size: 14px; font-weight: 600; }
+.sm-camara .sm-cara { position: absolute; left: 10px; bottom: 10px; } .sm-cara[data-visto] { color: var(--txt); }
+.sm-ajuste { min-width: 0; margin: 0; padding: 0; border: 0; } .sm-ajuste legend { padding: 0 0 4px; color: var(--mut); font-size: 14.5px; }
+
+.sm-panel { display: grid; gap: 12px; min-width: 0; }
+.sm-tablero { position: relative; display: grid; gap: 8px; padding: 6px; border-radius: 14px; }
+.sm-frases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@container caso (min-width: 620px) { .sm-frases { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sm-sugeridas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-height: 58px; }
+.sm-letras { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.sm-especiales { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; }
+.sm-tecla {
+    --avance: 0; position: relative; min-height: 58px; padding: 8px; border: 1px solid var(--linea-2); border-radius: 12px; overflow: clip;
+    background: linear-gradient(to top, color-mix(in srgb, var(--acento) 34%, transparent) calc(var(--avance) * 100%), transparent 0) var(--sup);
+    color: var(--txt); font: inherit; font-size: clamp(16px, 3.4cqi, 20px); font-weight: 700; line-height: 1.2; cursor: pointer; transition: border-color .12s, transform .12s;
+}
+.sm-frases .sm-tecla { min-height: 74px; font-size: clamp(16px, 2.6cqi, 19px); }
+.sm-letras .sm-tecla { font-size: clamp(20px, 4cqi, 28px); }
+.sm-tecla:hover, .sm-tecla[data-mira] { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+.sm-tecla[data-elegida] { background: var(--acento); color: var(--acento-tinta); transform: scale(.97); }
+.sm-tecla:disabled { opacity: .45; cursor: not-allowed; }
+.sm-tecla:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.sm-punto {
+    --x: .5; --y: .5; position: absolute; z-index: 2; left: calc(var(--x) * 100%); top: calc(var(--y) * 100%); width: 22px; height: 22px; translate: -50% -50%;
+    border: 3px solid var(--acento-tinta); border-radius: 50%; background: var(--acento); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 35%, transparent); pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .sm-tecla, .sm-camara video { transition: none; } .sm-tecla[data-elegida] { transform: none; } }
