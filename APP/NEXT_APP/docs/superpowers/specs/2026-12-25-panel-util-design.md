@@ -67,6 +67,26 @@ Cada celda es el porcentaje de veces que lo correcto salió primero y entre los 
 las haría cualquiera, y las del consumidor se escribieron después de elegir las reglas. El glosario se descartó por eso: subía en la ley con que se
 escribió y nada en la otra. Se publica la última fila.
 
+**Letra chica** (`src/modules/ia/letra-chica/`) lee un contrato y pone la ley al lado. Los números (horas, plazos, porcentajes) los comparan reglas;
+de qué habla cada cláusula y si se parece a las que dan problemas lo dice un modelo de palabras de 437 KB, entrenado en 2 segundos con
+`scripts/letra-chica/entrenar.mjs`. Un modelo de sentido (87 MB) subía la detección de 66 a 74 %: no valía la descarga.
+
+| Contratos inventados | Malas marcadas | Marcadas o con la ley al lado | Marcas correctas |
+| --- | --- | --- | --- |
+| Primera vuelta, los que vi al escribir las reglas | 96 % | | |
+| Primera vuelta, a ciegas | 48 % | | |
+| Segunda vuelta, a ciegas (24 contratos, 74 cláusulas malas) | 68 % | 88 % | 94 % |
+
+La primera vuelta enseñó que medir con lo mismo que se ajusta engaña. Por eso el examen de la segunda se escribió aparte, se rindió una vez y no se
+mira para corregir: `tests/fixtures/letra-chica-examen.json` es solo para notar si algo empeora. Y por eso hay tres niveles: lo seguro se marca, y lo
+dudoso solo muestra el artículo. También se corrió sobre 13 contratos públicos reales para encontrar falsas alarmas. La página nunca dice «ilegal».
+La ley del consumidor vigente es el texto refundido (DFL 3, norma 1160403); la 19.496 de la norma 61438 quedó vieja.
+
+**Ángulo** (`src/modules/ia/angulo/`) mide en la imagen, no en las tres dimensiones que estima el modelo: con esas, la rodilla saltaba de un cuadro al
+otro. Por eso pide verse de lado, y avisa cuando no. El modelo grande de Google no se usó: el chico (5,8 MB) tarda 20 ms por cuadro sin tarjeta
+gráfica. Se guardan los puntos de cada cuadro y no la imagen, así elegir otra articulación no repite el video. El tobillo quedó fuera por ruidoso.
+Qué tan bien mide contra un goniómetro lo dice un estudio ajeno (unos 15° de error), y la página lo cita.
+
 ## Decisiones mías
 
 - Sin archivos adjuntos por ahora: el respaldo diario sale por correo y una base con archivos deja de caber. Los enlaces sí.
