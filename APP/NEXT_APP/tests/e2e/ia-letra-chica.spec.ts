@@ -8,7 +8,9 @@ const pegar = async (p: Page, texto: string) => { const d = p.locator(".lc-pegar
 
 test("el contrato inventado: cada marca con su cláusula, su número, su artículo y su hoja", async ({ page }) => {
     test.setTimeout(90_000); const mal: string[] = [], envios: string[] = []; page.on("pageerror", (e) => mal.push(e.message)); page.on("console", (m) => { if (m.type() === "error") mal.push(m.text()); });
-    await page.goto("/ia/letra-chica"); page.on("request", (r) => { if (r.method() !== "GET" || new URL(r.url()).host !== new URL(page.url()).host) { if (/^https?:/.test(r.url())) envios.push(r.url()); } });
+    await page.goto("/ia/letra-chica");
+    // Lo único que sale es la medición de visitas del sitio, y sin nada del contrato.
+    page.on("request", (r) => { if (/^https?:/.test(r.url()) && (new URL(r.url()).host !== new URL(test.info().project.use.baseURL!).host || (r.method() !== "GET" && (!/\/api\/(analytics|vitals)$/.test(r.url()) || /jornada|cl[aá]usula|trabajador|boldos/i.test(r.postData() ?? ""))))) envios.push(`${r.method()} ${r.url()}`); });
     await page.getByRole("button", { name: "Probar con uno inventado" }).click();
     const choca = grupo(page, "No calza con la ley"); await expect(choca.locator("li").first()).toBeVisible({ timeout: 30_000 }); await expect(page.locator(".lc-titulo")).toBeFocused();
     const jornada = choca.locator("li").filter({ hasText: "cuarenta y cinco horas" }); await expect(jornada).toContainText("Dice 45 horas a la semana. El máximo hoy es 42."); await expect(jornada.getByRole("link", { name: /Código del Trabajo, artículo 22/ })).toHaveAttribute("href", /bcn\.cl\/leychile/);
