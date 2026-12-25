@@ -205,20 +205,20 @@ export const JUEGOS: Juego[] = [
     {
         slug: "turno-de-noche",
         nombre: "Turno de noche",
-        resumen: "Un servidor con problemas y una consola: cinco llamados que se resuelven con los comandos de verdad.",
-        descripcion: "Quedaste a cargo del servidor de un aula virtual y el teléfono suena cinco veces: avisos que no salen, un disco lleno, "
-            + "permisos mal puestos después de subir archivos, un certificado vencido y alguien probando claves. Escribes en una consola "
-            + "como la de Linux, con archivos, servicios, registros y cortafuegos inventados, y ves al lado lo mismo que ve la gente. Hay "
-            + "pistas por si te atascas, y al terminar cada caso se explica qué pasó y cómo se previene. Todo ocurre en la página: no hay "
-            + "ningún servidor real detrás.",
+        resumen: "Cuidas un servidor de noche y suena el teléfono: ocho fallas para resolver, con una guía que explica cada comando.",
+        descripcion: "Quedaste a cargo del servidor de un aula virtual. En cada llamado alguien cuenta qué le pasa, tú ves lo mismo que ve "
+            + "esa persona y averiguas qué falló: una guía borrada, un disco lleno, un certificado vencido, una impresora que imprime sola "
+            + "a las tres de la mañana. Con guía no hace falta saber nada de consolas: eliges qué hacer y se explica qué significa cada "
+            + "comando y qué contestó. Por tu cuenta los escribes, con pistas. Al final de cada caso se cuenta qué había pasado y cómo se "
+            + "previene. Todo ocurre en la página: no hay ningún servidor real detrás.",
         tipo: "propio",
         solitario: true,
-        detalle: "Cinco casos, con pistas",
+        detalle: "Ocho casos, con guía o por tu cuenta",
         con: ["solo"],
         genero: "Consola",
         controles: {
-            pc: ["Escribir: un comando y Enter", "Completar: Tab", "Repetir: flecha arriba", "Limpiar: Ctrl + L"],
-            tactil: ["Armar el comando: toca los que propone la consola", "Mandarlo: Enviar"],
+            pc: ["Con guía: elige una de las tres opciones", "Por tu cuenta: escribe un comando y Enter", "Completar: Tab", "Repetir: flecha arriba", "Limpiar: Ctrl + L"],
+            tactil: ["Con guía: toca una de las tres opciones", "Por tu cuenta: arma el comando con los que propone la consola"],
         },
         creditos: [],
         tam: [1180, 760],
@@ -307,19 +307,19 @@ export const JUEGOS: Juego[] = [
     {
         slug: "colectivo",
         nombre: "¿Me deja en la esquina?",
-        resumen: "Dos colectivos y dos pasajeros que van al recorrido del otro: planificas uno, manejas el otro y los haces coincidir a tiempo.",
-        descripcion: "Cada colectivo anda solo por su línea y lleva a alguien que necesita bajarse en la otra. Primero planificas el "
-            + "recorrido de uno, turno por turno, y después manejas el segundo mientras el primero repite lo que decidiste. Si coinciden "
-            + "en un paradero de combinación, los pasajeros se cambian. A veces lo mejor es esperar. No hay reloj: cada turno avanza "
-            + "cuando tú quieres. Los barrios se arman en tu navegador, siempre tienen solución y hay uno del día, igual para todos.",
+        resumen: "Dos colectivos y dos pasajeros que van en el auto equivocado: júntalos en un paradero, se cambian y los llevas a tiempo.",
+        descripcion: "Cada colectivo anda solo por su línea, y lleva a alguien que va a un lugar donde solo llega el otro. En cada turno "
+            + "mueves los dos, primero el 1 y después el 2. Si terminan un turno en el mismo paradero con flechas, los pasajeros se "
+            + "cambian de auto y ya puedes llevar a cada uno. A veces hay que esperar o dar la vuelta porque hay una calle cerrada. No "
+            + "hay reloj. Parte por tres lecciones cortas; después hay tres niveles, que siempre tienen solución, y uno del día, igual para todos.",
         tipo: "propio",
         solitario: true,
-        detalle: "Tres niveles y uno del día",
+        detalle: "Tres lecciones, tres niveles y uno del día",
         con: ["solo"],
         genero: "Rompecabezas por turnos",
         controles: {
-            pc: ["Avanzar: clic en un lugar vecino, o flechas", "Esperar un turno: Espacio", "Manejar el segundo: Enter", "Deshacer: Z", "Pista: P"],
-            tactil: ["Avanzar: toca un lugar vecino", "Esperar un turno: toca donde estás"],
+            pc: ["Mover el que toca: clic en un lugar vecino, o flechas", "Esperar un turno: clic donde está, o Espacio", "Deshacer: Z", "Pista: P"],
+            tactil: ["Mover el que toca: toca un lugar vecino", "Esperar un turno: toca donde está"],
         },
         creditos: [],
         tam: [1180, 760],
