@@ -40,6 +40,8 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "ia-cuenta", titulo: "Cuenta quién cruza la línea", linea: "Personas y autos, en un video o tu cámara", arte: { pantalla: "ia/cuenta.avif" } },
     { nombre: "ia-lapiz", titulo: "Escribe en el aire", linea: "La IA lee lo que trazas frente a la cámara", arte: { pantalla: "ia/lapiz.avif" } },
     { nombre: "ia-tararea", titulo: "Tararea y sale en notas", linea: "Escúchalas y bájalas en MIDI", arte: { pantalla: "ia/tararea.avif" } },
+    { nombre: "ia-letra-chica", titulo: "¿Qué dice la letra chica?", linea: "Tu contrato, con la ley chilena al lado y sin subirlo", arte: { pantalla: "ia/letra-chica.avif" } },
+    { nombre: "ia-angulo", titulo: "¿Cuánto doblas la rodilla?", linea: "La IA lo mide en grados, con tu cámara o un video", arte: { pantalla: "ia/angulo.avif" } },
     { nombre: "ia-subraya", titulo: "Pregúntale a tu contrato", linea: "Marca la frase que lo dice, en su hoja y sin subir el PDF", arte: { pantalla: "ia/subraya.avif" } },
     { nombre: "ia-traduce", titulo: "Un traductor que entiende «10 lucas»", linea: "Español de Chile e inglés, sin subir el texto", arte: { pantalla: "ia/traduce.avif" } },
     { nombre: "ia-trino", titulo: "¿Qué ave está cantando?", linea: "Graba un canto y la IA dice cuál es, entre aves de Chile", arte: { pantalla: "ia/trino.avif" } },

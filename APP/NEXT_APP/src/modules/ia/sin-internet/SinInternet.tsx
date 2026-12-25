@@ -7,6 +7,7 @@ import { dejarListo, faltan, quitar, sePuede } from "./guardar";
 
 /** Lo que un caso carga recién al usarse (no al abrir la página): hay que traerlo antes para que también quede guardado. */
 const PRECARGAR: Partial<Record<SlugIA, () => Promise<unknown>>> = {
+    "letra-chica": () => Promise.all([import("../letra-chica/pesos.json"), import("pdfjs-dist/legacy/build/pdf.mjs"), import("jszip")]),
     subraya: () => Promise.all([import("pdfjs-dist/legacy/build/pdf.mjs"), import("jszip")]),
     titere: () => Promise.all([import("../titere/cara"), import("@mediapipe/tasks-vision")]),
     "sin-manos": () => Promise.all([import("../titere/cara"), import("@mediapipe/tasks-vision")]),

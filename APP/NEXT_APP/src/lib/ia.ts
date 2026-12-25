@@ -3,7 +3,7 @@
  * sale de un caso solo se guarda si la persona lo pide, y en su propio navegador (src/modules/ia/guardado). Lo que bajan lo publica scripts/modelos-ia.mjs en public/ia/ (desde el propio sitio, sin CDN de afuera).
  * Diseño: docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
-export type SlugIA = "subraya" | "traduce" | "trino" | "sin-manos" | "colorea" | "oido" | "limpia" | "encuentra" | "titere" | "recorta" | "boleta" | "cuenta" | "voz" | "lapiz" | "relieve" | "tararea";
+export type SlugIA = "letra-chica" | "angulo" | "subraya" | "traduce" | "trino" | "sin-manos" | "colorea" | "oido" | "limpia" | "encuentra" | "titere" | "recorta" | "boleta" | "cuenta" | "voz" | "lapiz" | "relieve" | "tararea";
 
 export interface CasoIA {
     slug: SlugIA;
@@ -30,6 +30,7 @@ export const RUTAS_IA = {
     workerVoz: "/ia/voz.worker.js",
     workerQuienes: "/ia/quienes.worker.js",
     workerSubraya: "/ia/subraya.worker.js",
+    workerAngulo: "/ia/angulo.worker.js",
     workerTraduce: "/ia/traduce.worker.js",
     workerTararea: "/ia/tararea.worker.js",
     workerRelieve: "/ia/relieve.worker.js",
@@ -54,6 +55,64 @@ export const RUTAS_IA = {
 } as const;
 
 export const CASOS_IA: CasoIA[] = [
+    {
+        slug: "letra-chica",
+        nombre: "Letra chica",
+        resumen: "Lee un contrato de trabajo, de arriendo o de un servicio y pone al lado de cada cláusula lo que dice la ley chilena.",
+        descripcion: "Muchos contratos traen cláusulas que la ley no permite, o que solo se notan cuando ya hay un problema: horas de más, descuentos por cualquier motivo, "
+            + "una garantía que no se devuelve, un cobro que se renueva solo. Aquí abres el contrato y ves esas frases marcadas, cada una con el artículo que "
+            + "habla de eso, copiado tal como está escrito en Ley Chile. No decide por ti ni reemplaza a un abogado: te dice qué mirar y dónde preguntar gratis.",
+        pasos: [
+            "El contrato se separa en cláusulas y se reconoce de qué es: trabajo, arriendo de una vivienda o un servicio.",
+            "Un modelo chico, entrenado para esto con 2.776 cláusulas inventadas, dice de qué habla cada una y si se parece a las que dan problemas. Las horas, los plazos y los montos los comparan reglas, no el modelo.",
+            "Lo claro queda marcado. Cuando el tema está pero no es seguro que haya un problema, solo muestra la ley al lado para que compares.",
+            "Se probó con 24 contratos inventados que no había visto, con 74 cláusulas malas: marcó 50, a otras 15 les puso la ley al lado y dejó pasar 9. De sus 53 marcas, 3 estaban de más.",
+        ],
+        privacidad: [
+            "El contrato no sale de tu equipo: se lee en tu navegador.",
+            "Nada se guarda solo. Al cerrar la página se olvida, salvo lo que tú guardes en este navegador.",
+            "No es asesoría legal. Puede pasar algo por alto, y hay excepciones que no conoce: por eso cada marca trae su artículo y dónde consultar.",
+            "Un escaneo es una foto de la hoja: hay que sacarle el texto primero.",
+        ],
+        creditos: [
+            { proyecto: "Código del Trabajo, en Ley Chile (Biblioteca del Congreso Nacional)", licencia: "Texto legal", sitio: "https://www.bcn.cl/leychile/navegar?idNorma=207436" },
+            { proyecto: "Ley 18.101, sobre arriendo de predios urbanos", licencia: "Texto legal", sitio: "https://www.bcn.cl/leychile/navegar?idNorma=29526" },
+            { proyecto: "Ley del Consumidor, texto refundido (DFL 3 de 2019)", licencia: "Texto legal", sitio: "https://www.bcn.cl/leychile/navegar?idNorma=1160403" },
+            { proyecto: "PDF.js (Mozilla)", licencia: "Apache 2.0", sitio: "https://mozilla.github.io/pdf.js/" },
+        ],
+        pesoMB: 2,
+        entrada: "PDF, Word o texto",
+    },
+    {
+        slug: "angulo",
+        nombre: "Ángulo",
+        resumen: "Mide cuántos grados se dobla una rodilla, una cadera, un codo o un hombro, con la cámara, un video o una foto.",
+        descripcion: "Después de una lesión o entrenando, saber si hoy doblas la rodilla más que la semana pasada cuesta sin alguien que la mida. Aquí un modelo de Google "
+            + "encuentra las articulaciones en la imagen y se calcula el ángulo entre los huesos, cuadro a cuadro: lo más que se dobló, lo más que se estiró y "
+            + "cuántas repeticiones hiciste. Sirve para compararte contigo, siempre con la cámara en el mismo lugar.",
+        pasos: [
+            "Pose Landmarker busca 33 puntos del cuerpo en cada cuadro. Pesa 5,8 MB y corre en un hilo aparte.",
+            "Con tres de esos puntos se saca el ángulo, como con un transportador puesto sobre la imagen: 0° es estirado. Por eso hay que verse de lado, y si no, avisa.",
+            "El valor del medio de cada cinco cuadros bota los saltos del modelo. Una repetición es doblar y volver al menos 25°.",
+            "Al girar la imagen 12°, como con una cámara chueca, la rodilla cambió 2° en promedio; al darla vuelta como en un espejo, menos de 4°.",
+            "En una foto, los tres puntos se pueden mover a mano.",
+        ],
+        privacidad: [
+            "El video no sale de tu equipo ni se graba: de cada cuadro quedan solo los puntos, hasta que cierras la página.",
+            "No reemplaza la medición de un kinesiólogo. En un estudio de 2026 con 15 adultos sanos, medir así por cámara se alejó unos 15° de un goniómetro digital.",
+            "Ropa suelta, poca luz o un mueble por delante lo confunden.",
+            "Si algo duele o quedó trabado, no lo fuerces para la cámara: consulta.",
+        ],
+        creditos: [
+            { proyecto: "MediaPipe Pose Landmarker (Google)", licencia: "Apache 2.0", sitio: "https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker" },
+            { proyecto: "Yue, Gu y Yu (2026), cámara contra goniómetro", licencia: "artículo", sitio: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13730411/" },
+            { proyecto: "Rangos de movimiento en personas sanas (CDC)", licencia: "datos públicos", sitio: "https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html" },
+            { proyecto: "Video de las sentadillas, de Taco Fleur", licencia: "CC BY-SA 4.0, recortado y sin sonido", sitio: "https://commons.wikimedia.org/wiki/File:Kettlebell_Racked_Squats_(side_view).webm" },
+        ],
+        pesoMB: 17,
+        entrada: "Cámara, video o foto",
+        permiso: "camera",
+    },
     {
         slug: "subraya",
         nombre: "Subraya",
@@ -504,6 +563,6 @@ export const CASOS_IA: CasoIA[] = [
 ];
 
 /** Cuántos casos hay, en palabras: los textos que lo dicen no quedan atrás al agregar uno. */
-export const CUANTOS_CASOS = ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis"][CASOS_IA.length]!;
+export const CUANTOS_CASOS = ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis", "diecisiete", "dieciocho", "diecinueve", "veinte"][CASOS_IA.length]!;
 
 export const casoPorSlug = (slug: string) => CASOS_IA.find((c) => c.slug === slug);
