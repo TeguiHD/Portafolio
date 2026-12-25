@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
+import { elegir } from "./archivo-utils";
 
 /** Separar por persona, guardar en el equipo, seguir en otro caso y usar un caso sin internet: los recorridos completos, con los modelos reales. */
 const fixture = (n: string) => fileURLToPath(new URL(`../fixtures/${n}`, import.meta.url));
@@ -13,7 +14,7 @@ test("Voz: separa por persona, se guarda, se busca, se vuelve a abrir igual y si
     const mal = errores(page), envios: string[] = [];
     page.on("request", (r) => { if (r.method() !== "GET" && (!/\/api\/(analytics|vitals)$/.test(r.url()) || /camila|rosa|f[aá]bula|camino|voz-dos/i.test(r.postData() ?? ""))) envios.push(`${r.method()} ${r.url()} ${r.postData() ?? ""}`); });
     await page.goto("/ia/voz");
-    await page.locator('input[type="file"]').setInputFiles(fixture("voz-dos-personas.ogg"));
+    await elegir(page, fixture("voz-dos-personas.ogg"));
     await expect(page.locator(".ia-resultado")).toBeVisible({ timeout: 200_000 });
     await page.getByRole("button", { name: "Separar por persona" }).click();
     await expect(page.getByRole("heading", { name: "Quiénes hablan" })).toBeVisible({ timeout: 90_000 });
@@ -119,7 +120,7 @@ test("un caso que se dejó listo se abre y funciona sin internet, y al quitarlo 
     await page.goto("/ia/limpia");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Limpia");
     await expect(caja).toContainText("Listo para usarse sin internet");
-    await page.locator('input[type="file"]').setInputFiles(fixture("voz-esopo-161.ogg"));
+    await elegir(page, fixture("voz-esopo-161.ogg"));
     await expect(page.getByRole("button", { name: "Guardar en este equipo" })).toBeVisible({ timeout: 90_000 });
     await context.setOffline(false);
     await caja.getByRole("button", { name: "Quitarlo" }).click();
