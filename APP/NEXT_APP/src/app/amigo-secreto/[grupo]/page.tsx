@@ -8,6 +8,7 @@ import { Globo, NARRADOR, Personaje, caraDe } from "@/components/amigo-secreto/P
 import { Revelacion } from "@/components/amigo-secreto/Revelacion";
 import { MisDeseos } from "@/components/amigo-secreto/MisDeseos";
 import { PanelOrganizador } from "@/components/amigo-secreto/PanelOrganizador";
+import { Conversaciones } from "@/components/amigo-secreto/Conversaciones";
 import { Salir } from "@/components/amigo-secreto/Salir";
 import "@/components/amigo-secreto/amigo.css";
 
@@ -60,6 +61,8 @@ export default async function GrupoPage({ params }: { params: Promise<{ grupo: s
                     </div>
                 </section>
             ) : null}
+
+            {yo ? <Conversaciones grupo={vista.id} /> : null}
 
             {organizador ? (
                 <>

@@ -1,5 +1,5 @@
 /** Topes del amigo secreto (los mismos en el formulario y en el servidor). */
-export const LIMITES = { minimo: 3, maximo: 40, grupo: 60, persona: 40, deseos: 500, monto: 10_000_000, diasFecha: 366, diasBorrado: 30 } as const;
+export const LIMITES = { minimo: 3, maximo: 40, grupo: 60, persona: 40, deseos: 500, monto: 10_000_000, diasFecha: 366, diasBorrado: 30, mensaje: 500, conversacion: 1000 } as const;
 
 export interface GrupoNuevo {
     nombre: string;
