@@ -1,0 +1,41 @@
+/* /investigacion/acertijo (prefijo ac-): el río para jugar y la tabla de cruces mínimos. */
+.ac-juego { display: grid; gap: 16px; margin-top: 30px; padding: clamp(16px, calc(2.4vw / var(--z, 1)), 28px); border: 1px solid var(--linea-2); border-radius: 18px; background: color-mix(in srgb, var(--fondo-2) 55%, transparent); }
+.ac-controles { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 24px; }
+.ac-controles label { display: grid; gap: 6px; color: var(--mut); font-size: 15px; }
+.ac-controles select { min-height: 42px; min-width: 92px; padding: 0 10px; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--fondo); color: var(--txt); font: inherit; font-size: 16px; }
+.ac-regla { margin: 0 0 8px; color: var(--mut); font-size: 15px; }
+.ac-leyenda { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0; color: var(--mut); font-size: 15.5px; line-height: 1.5; }
+.ac-leyenda .ac-persona { width: 28px; height: 28px; font-size: 13px; }
+.ac-rio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(108px, 1.1fr) minmax(0, 1fr); gap: 10px; min-height: 190px; }
+.ac-orilla { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 12px 8px; border-radius: 14px; background: color-mix(in srgb, var(--acento) 7%, var(--fondo)); }
+.ac-agua { position: relative; display: grid; align-items: center; border-radius: 14px; background: repeating-linear-gradient(170deg, color-mix(in srgb, var(--acento) 14%, transparent) 0 2px, transparent 2px 14px); }
+.ac-bote { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 6px; justify-self: start; width: min(100%, 132px); min-height: 64px; padding: 8px; border: 2px solid var(--txt); border-radius: 10px 10px 34px 34px; background: var(--fondo); transition: justify-self .2s, transform .45s cubic-bezier(.3, .7, .2, 1); }
+.ac-rio[data-bote="1"] .ac-bote { justify-self: end; }
+.ac-vacio { color: var(--mut); font-size: 14px; }
+.ac-persona { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--txt); background: var(--fondo); color: var(--txt); font: 700 16px/1 inherit; cursor: pointer; transition: transform .15s, background-color .15s; }
+.ac-persona[data-tipo="actor"] { border-radius: 50%; }
+.ac-persona[data-tipo="agente"] { border-radius: 8px; background: var(--txt); color: var(--fondo); }
+.ac-persona[aria-pressed="true"] { outline: 3px solid var(--acento); outline-offset: 2px; }
+.ac-persona:disabled { cursor: default; }
+.ac-persona:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.ac-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+.ac-aviso { margin: 0; min-height: 1.6em; color: var(--txt); font-size: 16.5px; line-height: 1.5; }
+.ac-pasos { margin: 0; padding-left: 26px; max-height: 210px; overflow: auto; color: var(--mut); font-size: 15px; line-height: 1.7; columns: 2 220px; }
+.ac-tabla-nota { margin: 18px 0 10px; color: var(--mut); font-size: 15px; }
+/* El marco es su propio contenedor: si es angosto, «no se puede» se acorta a «no hay», «Bote para 2» a «bote 2» y la tabla cabe sin desplazarse. */
+.ac-tabla-marco { container-type: inline-size; overflow-x: auto; margin: 0 0 6px; }
+.ac-corto { display: none; }
+.ac-tabla { width: 100%; min-width: 440px; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 16px; }
+.ac-tabla th, .ac-tabla td { padding: 7px 10px; border-bottom: 1px solid var(--linea); text-align: right; }
+.ac-tabla th[scope="row"], .ac-tabla thead th:first-child { text-align: left; }
+.ac-tabla thead th { color: var(--mut); font-weight: 600; font-size: 14.5px; }
+.ac-tabla td[data-no] { color: var(--mut); font-style: italic; }
+.ac-tabla td[data-apple] { box-shadow: inset 0 0 0 2px var(--acento); color: var(--txt); font-weight: 700; }
+@media (max-width: 560px) { .ac-rio { grid-template-columns: 1fr; grid-template-rows: auto 86px auto; } .ac-bote { justify-self: center !important; } .ac-rio[data-bote="0"] .ac-bote { transform: translateY(-10px); } .ac-rio[data-bote="1"] .ac-bote { transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .ac-bote, .ac-persona { transition: none; } }
+.ac-tabla-marco:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+/* Al final: tiene que pisar el ancho mínimo y el relleno de arriba. */
+@container (width < 480px) {
+  .ac-largo { display: none; } .ac-corto { display: inline; }
+  .ac-tabla { min-width: 0; font-size: 14.5px; } .ac-tabla th, .ac-tabla td { padding: 7px 6px; } .ac-tabla thead th { font-size: 13.5px; }
+}
