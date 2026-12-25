@@ -13,6 +13,8 @@
  * - cuenta: la autopista de ejemplo a mitad de camino, con lo que ya cruzó.
  * - boleta: la boleta de ejemplo (inventada) con sus renglones marcados y, al lado, su tabla.
  * - titere: el zorro en medio de su muestra.
+ * - subraya: el Código del Trabajo de ejemplo y la pregunta por los sábados, con su frase marcada en la hoja.
+ * - traduce: el ejemplo del arriendo, con lo que el glosario le cambió.
  * - trino: el chuncho de ejemplo reconocido, con su espectrograma.
  * - colorea: la Biblioteca Nacional coloreada por la red, mitad antes y mitad después.
  * - sin-manos: «hola» escrito con el tablero de letras (sin cámara: se toca con el puntero).
@@ -158,6 +160,15 @@ const CASOS = {
         await pagina.getByRole("button", { name: "Probar con un timbre" }).click();
         await pagina.locator(".oi-aviso[data-hay]").waitFor({ timeout: 90_000 });
     },
+    subraya: async (pagina) => {
+        await pagina.getByRole("button", { name: "Probar con el Código del Trabajo" }).click();
+        await pagina.getByRole("button", { name: "¿El sábado cuenta como día de vacaciones?" }).click({ timeout: 180_000 });
+        await pagina.locator(".su-papel span").first().waitFor({ timeout: 60_000 });
+    },
+    traduce: async (pagina) => {
+        await pagina.getByRole("button", { name: "Probar con un ejemplo" }).click();
+        await pagina.getByRole("button", { name: "Copiar", exact: true }).waitFor({ timeout: 120_000 });
+    },
     limpia: async (pagina) => {
         await pagina.getByRole("button", { name: /^Probar con una lectura/ }).click();
         await pagina.locator(".li-par").waitFor({ timeout: 240_000 });
@@ -180,7 +191,7 @@ const CASOS = {
 };
 
 /** Lo que sale en la tarjeta: de la voz y el tarareo, el resultado; del lápiz, el caso entero. */
-const ZONA = { voz: ".ia-resultado", lapiz: ".ia-caso", tararea: ".ia-resultado", trino: ".ia-caso", colorea: ".co-mesa", "sin-manos": ".ia-caso", oido: ".ia-caso", limpia: ".ia-caso", encuentra: ".ia-caso" };
+const ZONA = { subraya: ".ia-caso", traduce: ".ia-caso", voz: ".ia-resultado", lapiz: ".ia-caso", tararea: ".ia-resultado", trino: ".ia-caso", colorea: ".co-mesa", "sin-manos": ".ia-caso", oido: ".ia-caso", limpia: ".ia-caso", encuentra: ".ia-caso" };
 
 /** La imagen, recortada a 16:9, en 1280, 960 y 640 px. */
 async function escribir(slug, png) {

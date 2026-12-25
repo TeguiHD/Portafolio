@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { RUTA_SW } from "@/lib/sw";
 
 interface PWAInstallPromptEvent extends Event {
     prompt: () => Promise<void>;
@@ -91,15 +92,11 @@ export function PWARegister() {
             cancelIdleCallback?: (handle: number) => void;
         };
 
-        // v4: la v3 quedó cacheada 30 días en el borde con la versión rota que no
-        // llegaba a instalarse (ver `public/sw.js`). Cambiar la consulta estrena clave de
-        // caché y los navegadores piden el fichero nuevo sin esperar a que caduque.
-        const swVersion = "v11"; // v11: el panel es una app aparte. v10: páginas sin conexión y avisos ajustables. v9: sin modelos de IA ni sus Workers. v7: íconos ?v=5. v6: cachés con poda (v5: sin RSC, panel, portal ni APIs privadas)
         const idleWindow = window as IdleWindow;
 
         const registerServiceWorker = () => {
             navigator.serviceWorker
-                .register(`/sw.js?${swVersion}`)
+                .register(RUTA_SW)
                 .then((registration) => {
                     // Con los service workers bloqueados (algunos navegadores automatizados), register resuelve sin registro.
                     if (!registration) return;

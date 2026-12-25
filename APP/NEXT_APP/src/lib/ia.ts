@@ -1,9 +1,9 @@
 /**
- * Los casos de IA del sitio: corren en el navegador de quien los usa, con su micrófono, su archivo o su cámara, y no
- * guardan nada. Lo que bajan lo publica scripts/modelos-ia.mjs en public/ia/ (desde el propio sitio, sin CDN de afuera).
+ * Los casos de IA del sitio: corren en el navegador de quien los usa, con su micrófono, su archivo o su cámara. Lo que
+ * sale de un caso solo se guarda si la persona lo pide, y en su propio navegador (src/modules/ia/guardado). Lo que bajan lo publica scripts/modelos-ia.mjs en public/ia/ (desde el propio sitio, sin CDN de afuera).
  * Diseño: docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
-export type SlugIA = "trino" | "sin-manos" | "colorea" | "oido" | "limpia" | "encuentra" | "titere" | "recorta" | "boleta" | "cuenta" | "voz" | "lapiz" | "relieve" | "tararea";
+export type SlugIA = "subraya" | "traduce" | "trino" | "sin-manos" | "colorea" | "oido" | "limpia" | "encuentra" | "titere" | "recorta" | "boleta" | "cuenta" | "voz" | "lapiz" | "relieve" | "tararea";
 
 export interface CasoIA {
     slug: SlugIA;
@@ -28,6 +28,9 @@ export interface CasoIA {
 /** Las versiones publicadas: las rutas llevan la versión y se guardan en caché para siempre. */
 export const RUTAS_IA = {
     workerVoz: "/ia/voz.worker.js",
+    workerQuienes: "/ia/quienes.worker.js",
+    workerSubraya: "/ia/subraya.worker.js",
+    workerTraduce: "/ia/traduce.worker.js",
     workerTararea: "/ia/tararea.worker.js",
     workerRelieve: "/ia/relieve.worker.js",
     workerRecorta: "/ia/recorta.worker.js",
@@ -51,6 +54,60 @@ export const RUTAS_IA = {
 } as const;
 
 export const CASOS_IA: CasoIA[] = [
+    {
+        slug: "subraya",
+        nombre: "Subraya",
+        resumen: "Le preguntas algo a tus PDF con tus palabras y marca la frase que lo dice, en su hoja.",
+        descripcion: "Buscar una palabra en un contrato sirve si sabes cuál es la palabra. En el Código del Trabajo, por ejemplo, tus vacaciones se llaman «feriado anual». "
+            + "Aquí preguntas como se lo dirías a alguien, en español o en inglés, y se marcan las frases que mejor lo responden, con su documento y su página. "
+            + "No redacta una respuesta: muestra lo que está escrito, para que lo leas tú.",
+        pasos: [
+            "El texto de cada hoja se parte en pasajes de unas pocas frases. Sirven PDF, Word, textos y subtítulos, varios a la vez.",
+            "Un modelo chico resume cada pasaje en 384 números que dependen de lo que dice, no de sus letras. Así se eligen los diez más parecidos a la pregunta, y se suman los que comparten palabras con ella: un nombre, un monto, un artículo.",
+            "Otro modelo relee esos pasajes junto con la pregunta y les pone nota. De los cinco mejores se marca una frase, en el texto y en la hoja del PDF.",
+            "Se probó con 65 preguntas cotidianas sobre el Código del Trabajo y la Ley del Consumidor: el artículo que responde quedó entre los tres primeros en el 77 %; buscando solo por palabras, en el 51 %.",
+            "En un examen público de lectura (XQuAD, 198 preguntas) quedó entre los tres primeros en el 99 %. Cuando se sacó la respuesta del texto, avisó que no estaba en el 92 %.",
+        ],
+        privacidad: [
+            "Los documentos no salen de tu equipo: el modelo se baja de este sitio y lee en tu navegador.",
+            "Nada se guarda solo: al cerrar la página se olvida todo, salvo lo que tú guardes en este navegador para no leerlo de nuevo.",
+            "Encuentra, no interpreta, y a veces lo que buscas está en el segundo o el tercero: un plazo o una excepción puede estar en la frase de al lado o en otro artículo. Lee la hoja, y para un trámite pregúntale a quien sabe.",
+            "Un escaneo es una foto de la hoja: no tiene letras que buscar, y lo dice.",
+        ],
+        creditos: [
+            { proyecto: "multilingual-e5-small (Microsoft)", licencia: "MIT", sitio: "https://huggingface.co/intfloat/multilingual-e5-small" },
+            { proyecto: "mmarco-mMiniLMv2-L12-H384 (Sentence Transformers)", licencia: "Apache 2.0", sitio: "https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1" },
+            { proyecto: "PDF.js (Mozilla)", licencia: "Apache 2.0", sitio: "https://mozilla.github.io/pdf.js/" },
+            { proyecto: "Código del Trabajo, en Ley Chile (Biblioteca del Congreso Nacional)", licencia: "Texto legal", sitio: "https://www.bcn.cl/leychile/navegar?idNorma=207436" },
+        ],
+        pesoMB: 87,
+        entrada: "PDF, Word o texto",
+    },
+    {
+        slug: "traduce",
+        nombre: "Traduce",
+        resumen: "Traduce entre español e inglés sin internet, y entiende el español de Chile: lucas, guagua, al tiro, gásfiter.",
+        descripcion: "El traductor de Firefox corre aquí mismo en tu navegador, así que sirve para un contrato, una ficha médica o un correo que no quieres pegar en "
+            + "un sitio ajeno. Aprendió español de todas partes y con el de Chile se pierde: «me cobró 10 lucas» lo traduce como «10 lights». Por eso antes "
+            + "pasa por un glosario chileno. Cada palabra que cambia queda a la vista, y si no era eso, la dejas como estaba.",
+        pasos: [
+            "Lo chileno pasa a un español que el modelo conoce: «10 lucas» a «10.000 pesos», «la guagua» a «el bebé», «hay taco» a «hay mucho tráfico».",
+            "El modelo traduce línea por línea en un hilo aparte. Las viñetas, los números y los tiempos de unos subtítulos quedan donde estaban.",
+            "Del inglés al español es al revés: después de traducir, «gasolina» pasa a «bencina» y «alquiler» a «arriendo».",
+            "Para comprobar sin saber el otro idioma, se puede traducir de vuelta y comparar con lo que escribiste.",
+        ],
+        privacidad: [
+            "El texto no sale de tu equipo: el traductor se baja de este sitio y corre en tu navegador. «Escuchar» usa solo las voces que trae tu equipo.",
+            "Nada se guarda solo: al cerrar la página, el texto y la traducción desaparecen, salvo lo que tú guardes en este navegador.",
+            "Es un modelo chico: sirve para entender y para un primer borrador. Un contrato, una receta o un trámite necesitan a una persona que traduzca.",
+        ],
+        creditos: [
+            { proyecto: "Modelos de Firefox Translations (Mozilla)", licencia: "MPL 2.0", sitio: "https://github.com/mozilla/translations" },
+            { proyecto: "Bergamot Translator", licencia: "MPL 2.0", sitio: "https://github.com/browsermt/bergamot-translator" },
+        ],
+        pesoMB: 31,
+        entrada: "Un texto o subtítulos",
+    },
     {
         slug: "trino",
         nombre: "Trino",
@@ -261,7 +318,7 @@ export const CASOS_IA: CasoIA[] = [
         ],
         privacidad: [
             "La foto no sale de tu equipo: el modelo se baja de este sitio y corre en tu navegador.",
-            "No se guarda nada: al cerrar la página, la foto y los recortes desaparecen.",
+            "Nada se guarda solo: al cerrar la página, la foto y los recortes desaparecen, salvo lo que tú guardes en este navegador.",
             "El fondo que aparece detrás se arma con pedazos del resto de la foto: no es lo que había ahí.",
         ],
         creditos: [
@@ -289,7 +346,7 @@ export const CASOS_IA: CasoIA[] = [
         ],
         privacidad: [
             "La foto no sale de tu equipo: el modelo se baja de este sitio y corre en tu navegador.",
-            "No se guarda nada: al cerrar la página, las fotos y la tabla desaparecen.",
+            "Nada se guarda solo: al cerrar la página, las fotos y la tabla desaparecen, salvo lo que tú guardes en este navegador.",
             "El papel térmico muy gastado y la letra a mano se leen mal. Compara con la foto antes de usar los datos.",
         ],
         creditos: [
@@ -331,24 +388,29 @@ export const CASOS_IA: CasoIA[] = [
     {
         slug: "voz",
         nombre: "Voz",
-        resumen: "Graba tu voz o sube un audio o video: lo transcribe y mide tu ritmo, tus pausas, tus muletillas y tu entonación.",
+        resumen: "Graba tu voz o sube un audio o video de hasta 15 minutos: lo transcribe, separa quién habla y mide el ritmo, las pausas, las muletillas y la entonación.",
         descripcion: "Whisper, un modelo de reconocimiento de voz, corre aquí mismo en tu navegador: escribe lo que se dice con el momento "
             + "exacto de cada palabra. Con eso se miden las palabras por minuto, los silencios largos y las muletillas («o sea», "
             + "«este», «cachai»); y del audio, el tono y el volumen de la voz. Al reproducir, la palabra que suena se marca en el "
-            + "texto, y se puede bajar como texto o como subtítulos.",
+            + "texto, y se puede bajar como texto o como subtítulos. Si es una conversación, otros dos modelos separan los turnos de cada persona.",
         pasos: [
             "El audio se convierte a 16 kHz en tu navegador, también si viene dentro de un video.",
             "Whisper base (cuantizado a 8 bits) lo transcribe en un hilo aparte, con el inicio y el fin de cada palabra.",
             "Las pausas salen de los silencios entre palabras; el ritmo, de las palabras sobre el tiempo hablado.",
             "El tono es la frecuencia fundamental de la voz (autocorrelación entre 70 y 400 Hz); el volumen, el nivel en dBFS.",
+            "Para separar por persona, un modelo marca dónde cambia la voz y otro saca la huella de cada trozo de hasta dos segundos; los trozos con huellas parecidas son de la misma persona.",
         ],
         privacidad: [
             "El audio no sale de tu equipo: el modelo se baja de este sitio y corre en tu navegador.",
-            "No se guarda nada: al cerrar la página, la grabación y el texto desaparecen.",
+            "Nada se guarda solo: al cerrar la página, la grabación y el texto desaparecen, salvo lo que tú guardes en este navegador.",
             "Son mediciones, no un juicio sobre quien habla. Whisper suele omitir los «eh» y los «mmm».",
+            "En 17 conversaciones reales de prueba, el 98,6 % del tiempo quedó con la persona correcta, y en 15 acertó cuántas eran. Con voces parecidas, eco o gente hablando encima se equivoca más: cada turno se puede corregir.",
+            "Separa las voces de esta grabación, no dice de quién son: las huellas no se guardan ni se comparan con nadie de afuera. Si grabas a otras personas, avísales.",
         ],
         creditos: [
             { proyecto: "Whisper (OpenAI)", licencia: "Apache 2.0", sitio: "https://huggingface.co/openai/whisper-base" },
+            { proyecto: "pyannote segmentation 3.0", licencia: "MIT", sitio: "https://huggingface.co/pyannote/segmentation-3.0" },
+            { proyecto: "WeSpeaker ResNet34-LM", licencia: "CC BY 4.0", sitio: "https://github.com/wenet-e2e/wespeaker" },
             { proyecto: "Transformers.js (Hugging Face)", licencia: "Apache 2.0", sitio: "https://github.com/huggingface/transformers.js" },
             { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
         ],
@@ -399,7 +461,7 @@ export const CASOS_IA: CasoIA[] = [
         ],
         privacidad: [
             "La foto no sale de tu equipo: el modelo se baja de este sitio y corre en tu navegador.",
-            "No se guarda nada: al cerrar la página, la foto y su profundidad desaparecen.",
+            "Nada se guarda solo: al cerrar la página, la foto y su profundidad desaparecen, salvo lo que tú guardes en este navegador.",
             "Es una estimación: el vidrio, los espejos y el cielo a veces quedan a una distancia que no es.",
         ],
         creditos: [
@@ -427,7 +489,7 @@ export const CASOS_IA: CasoIA[] = [
         ],
         privacidad: [
             "El audio no sale de tu equipo: el modelo se baja de este sitio y corre en tu navegador.",
-            "No se guarda nada: al cerrar la página, la grabación y las notas desaparecen.",
+            "Nada se guarda solo: al cerrar la página, la grabación y las notas desaparecen, salvo lo que tú guardes en este navegador.",
             "Funciona mejor con una melodía sola, sin música de fondo.",
         ],
         creditos: [

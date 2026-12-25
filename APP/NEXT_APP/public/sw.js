@@ -8,9 +8,12 @@
 // v9 (18-12-2026): los modelos de IA y sus Workers quedan fuera (al activarse borra las copias que guardó la v8).
 // v10 (21-12-2026): las páginas visitadas se abren sin conexión, los avisos se pueden ajustar y se renuevan solos.
 // v11 (24-12-2026): el panel es una app aparte y tiene su propia página sin conexión.
+// 25-12-2026: los casos de IA que la persona dejó listos sin internet se sirven de su propia caché (src/modules/ia/sin-internet).
 const STATIC_CACHE = "portfolio-static-v11";
 const DYNAMIC_CACHE = "portfolio-dynamic-v11";
 const PAGINAS = "portfolio-paginas-v11";
+// La llena la página de cada caso, no este archivo: aquí solo se lee. Sin el prefijo «portfolio-» no se borra al cambiar de versión.
+const CASOS_IA = "ia-sin-internet";
 // Entradas máximas por caché: los paquetes de Next cambian de nombre en cada despliegue y sin tope se acumulan.
 const MAX_STATIC = 320;
 const MAX_DYNAMIC = 40;
@@ -116,7 +119,12 @@ self.addEventListener("fetch", (event) => {
     if (url.pathname === "/manifest.json") return;
     // Los modelos de IA (/ia/<caso>/…: decenas de MB, con versión e inmutables) ya quedan en la caché HTTP; otra copia aquí
     // solo duplica el espacio. Los Workers de IA no llevan versión en el nombre: una copia guardada no se actualizaría (v9).
-    if (/^\/ia\/[\w-]+\//.test(url.pathname) || /^\/ia\/[\w-]+\.worker\.js$/.test(url.pathname)) return;
+    // Si la persona dejó el caso listo sin internet, el modelo sale de esa caché; el Worker, solo cuando no hay red.
+    const esWorkerIA = /^\/ia\/[\w-]+\.(?:worker\.js|mjs|pdf)$/.test(url.pathname);
+    if (esWorkerIA || /^\/ia\/[\w-]+\//.test(url.pathname)) {
+        event.respondWith(casoDeIA(request, url.pathname, esWorkerIA));
+        return;
+    }
 
     // API requests - Network first, fallback to cache
     if (url.pathname.startsWith("/api/")) {
@@ -141,6 +149,20 @@ self.addEventListener("fetch", (event) => {
 });
 
 // Cache strategies
+
+const casoGuardado = async (ruta) => ((await caches.has(CASOS_IA)) ? (await caches.open(CASOS_IA)).match(ruta, { ignoreVary: true }) : undefined);
+
+async function casoDeIA(request, ruta, esWorker) {
+    const guardado = await casoGuardado(ruta).catch(() => undefined);
+    if (guardado && !esWorker) return guardado;
+    if (!guardado) return fetch(request);
+    try {
+        const r = await fetch(request);
+        return r.ok ? r : guardado;
+    } catch {
+        return guardado;
+    }
+}
 
 async function cacheFirst(request) {
     const cached = await caches.match(request);
@@ -206,7 +228,7 @@ async function networkFirstWithOffline(request) {
         }
         return response;
     } catch {
-        const guardada = await (await caches.open(PAGINAS)).match(ruta);
+        const guardada = (await (await caches.open(PAGINAS)).match(ruta)) ?? (await casoGuardado(ruta).catch(() => undefined));
         return guardada ?? sinConexion();
     }
 }

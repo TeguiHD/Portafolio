@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type RefObject } from "react";
 import { RUTAS_IA } from "@/lib/ia";
 import { megas, reloj, useDocumentoPropio } from "../comun";
+import { Despues, useLlegada } from "../guardado/Despues";
 import { espectrograma, pintar, type Espectro } from "../espectro";
 import { confianza, HZ, leer, MAX_S, ventanas, type DatosAves, type Lectura } from "./trino";
 
@@ -160,6 +161,8 @@ export function Trino() {
         });
     }
 
+    useLlegada("trino", (l) => void procesar(l.archivo, l.nombre));
+
     async function grabar() {
         if (pidiendo.current || grabadora.current) return;
         pidiendo.current = true;
@@ -294,6 +297,10 @@ function Resultado({ r, lienzo }: { r: Resultado; lienzo: RefObject<HTMLCanvasEl
                     </figcaption>
                 </figure>
                 <audio controls src={r.url} preload="metadata"><track kind="captions" /></audio>
+                <Despues caso="trino" resultado={r.url} version={r} pieza={async () => ({
+                    titulo: l.claro ? primera.nombre : "Canto sin reconocer", nombre: /\.[a-z0-9]{2,5}$/i.test(r.nombre) ? r.nombre : "", archivo: await (await fetch(r.url)).blob(),
+                    texto: l.especies.map((e) => `${e.nombre} (${e.cientifico}), ${porcentaje(e.p)}`).join("\n"),
+                })} />
             </div>
             <div>
                 <h3 className="ia-subtitulo">{l.claro ? "Lo que también podría ser" : "Lo más parecido"}</h3>

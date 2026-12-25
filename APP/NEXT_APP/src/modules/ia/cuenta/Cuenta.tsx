@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type
 import { RUTAS_IA } from "@/lib/ia";
 import { sinMovimiento } from "@/lib/movimiento";
 import { bajarTexto, megas, reloj, useDocumentoPropio } from "../comun";
+import { Despues } from "../guardado/Despues";
 import { csv, NOMBRE_TIPO, pie, rumbo, Seguidor, tramos, type Caja, type Cruce, type Linea, type Sentido, type Tipo } from "./seguir";
 
 /**
@@ -99,6 +100,8 @@ export function Cuenta() {
 
     const hacia = (s: Sentido) => rumbo(linea, s), entra: Sentido = alReves ? -1 : 1, nombre = (s: Sentido) => (puerta ? (s === entra ? "Entran" : "Salen") : hacia(s).nombre), son = (s: Sentido | 0, t?: Tipo) => cruces.filter((c) => (!s || c.sentido === s) && (!t || c.tipo === t)).length;
     const vistos = TIPOS.filter((t) => son(0, t)), barras = tramos(cruces, va), tope = Math.max(1, ...barras.cuantos), activa = estado !== "inicio", porHora = va >= 10 && cruces.length ? Math.round((cruces.length / va) * 360) * 10 : 0, cada = barras.largo < 60 ? `${barras.largo} segundos` : barras.largo === 60 ? "un minuto" : barras.largo < 3600 ? `${barras.largo / 60} minutos` : barras.largo === 3600 ? "una hora" : "dos horas";
+    const tabla = () => csv(cruces, { 1: nombre(1), [-1]: nombre(-1) } as Record<Sentido, string>, de === "camara" ? empezo.current : null);
+
     return (
         <div className="ia-caso ia-cuenta" data-estado={estado} data-cruces={cruces.length}>
             <div className="ia-fuente">
@@ -127,8 +130,11 @@ export function Cuenta() {
                     <div className="ia-acciones">
                         {estado !== "fin" && <button type="button" className="boton linea" disabled={estado === "abriendo"} onClick={pausar}>{estado === "pausa" ? "Seguir" : "Pausar"}</button>}
                         <button type="button" className="boton linea" disabled={estado === "abriendo"} onClick={deNuevo}>{de === "camara" ? "Volver a cero" : "Contar de nuevo"}</button>
-                        {cruces.length > 0 && <button type="button" className="boton linea" onClick={() => bajarTexto("conteo.csv", csv(cruces, { 1: nombre(1), [-1]: nombre(-1) } as Record<Sentido, string>, de === "camara" ? empezo.current : null), "text/csv")}>Bajar cada cruce en CSV</button>}
+                        {cruces.length > 0 && <button type="button" className="boton linea" onClick={() => bajarTexto("conteo.csv", tabla(), "text/csv")}>Bajar cada cruce en CSV</button>}
                     </div>
+                    {cruces.length > 0 && (estado === "pausa" || estado === "fin") && <Despues caso="cuenta" resultado={cruces} pieza={() => ({
+                        titulo: `Conteo de ${reloj(va)}`, nombre: "conteo.csv", archivo: new Blob([tabla()], { type: "text/csv" }), texto: SENTIDOS.map((s) => `${nombre(s)}: ${son(s)}`).join("\n"),
+                    })} />}
                     <p className="ia-nota">Mueve las puntas de la línea a donde quieras contar.{lento ? " El video va más lento para que tu equipo alcance a mirarlo." : ""}{de === "camara" ? " Deja esta pestaña a la vista: tapada, no cuenta." : ""}{de === "ejemplo" && estado === "fin" ? " A mano se cuentan 27; uno pasa tapado por un camión." : ""}</p>
                 </div>
 

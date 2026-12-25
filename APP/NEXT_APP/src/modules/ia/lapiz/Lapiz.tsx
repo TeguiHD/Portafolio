@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties, type Poin
 import type { HandLandmarker } from "@mediapipe/tasks-vision";
 import { RUTAS_IA } from "@/lib/ia";
 import { useDocumentoPropio } from "../comun";
+import { Despues } from "../guardado/Despues";
 import { encuadre, lapizAbajo, UnEuro, type Punto, type Trazo } from "./trazos";
 
 /**
@@ -232,13 +233,13 @@ export function Lapiz() {
     const deshacer = () => { trazos.current.pop(); actual.current = null; cambiarTrazos(); };
     const borrar = () => { trazos.current = []; actual.current = null; setLectura({ t: "nada" }); cambiarTrazos(); };
 
+    /** El dibujo en la proporción real del lienzo (en un celular el CSS lo deja en 4:3): sin ella, llegaría deformado. */
+    const dibujo = () => { const c = lienzo.current?.getBoundingClientRect(); return imagenDe(trazos.current, c && c.height ? c.width / c.height : 16 / 9); };
     async function leer() {
         if (!trazos.current.length || lectura.t === "leyendo") return;
         setLectura({ t: "leyendo" });
         try {
-            // La proporción real del lienzo (en un celular el CSS lo deja en 4:3): sin ella, el dibujo llegaría deformado.
-            const r0 = lienzo.current?.getBoundingClientRect();
-            const png = await imagenDe(trazos.current, r0 && r0.height ? r0.width / r0.height : 16 / 9);
+            const png = await dibujo();
             if (!png) return setLectura({ t: "nada" });
             const r = await fetch(RUTAS_IA.leer, { method: "POST", headers: { "Content-Type": "image/png" }, body: png });
             const datos = (await r.json().catch(() => ({}))) as { texto?: string; error?: string };
@@ -313,6 +314,7 @@ export function Lapiz() {
                 {lectura.t === "listo" && <p>Leí: <b lang="es">«{lectura.texto}»</b></p>}
                 {lectura.t === "error" && <p className="ia-error">{lectura.mensaje}</p>}
             </div>
+            {lectura.t === "listo" && <Despues caso="lapiz" resultado={lectura} pieza={async () => { const archivo = await dibujo(); return { titulo: lectura.texto, texto: lectura.texto, nombre: `${lectura.texto}.png`, archivo: archivo ?? undefined }; }} />}
             {historial.length > 1 && (
                 <p className="ia-historial">Antes: {historial.slice(1).map((h) => `«${h}»`).join(", ")}</p>
             )}

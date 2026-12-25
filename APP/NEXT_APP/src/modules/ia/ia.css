@@ -212,3 +212,19 @@ html:has(.ia-titere-escenario) .frente { opacity: 0; }
     .ia-recorta-caja[data-mirando]::after { animation-duration: 8s; }
     .ia-opciones span, .ia-titere-lienzo { transition: none; }
 }
+
+/* Lo que se puede hacer con un resultado, en todos los casos: guardarlo en el equipo o seguir con él en otro. */
+.ia-despues { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--linea); }
+.ia-despues .ia-nota:empty { display: none; }
+.ia-despues a { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; }
+.ia-seguir { display: grid; justify-items: start; gap: 2px; font-size: 14px; }
+.ia-seguir p { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; }
+.ia-seguir button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--mut); font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 3px; cursor: pointer; }
+.ia-seguir button:hover { color: var(--txt); text-decoration-color: currentColor; }
+.ia-seguir p button { color: var(--txt); }
+
+/* Usar el caso sin internet: una línea bajo el panel. */
+.ia-sin-red { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-height: 44px; margin-top: 12px; color: var(--mut); font-size: 15px; }
+.ia-sin-red p { margin: 0; font-variant-numeric: tabular-nums; }
+.ia-sin-red progress { width: min(220px, 100%); height: 6px; accent-color: var(--acento); }
+.ia-sin-red button { min-height: 40px; padding: 0 2px; border: 0; background: none; color: var(--txt); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

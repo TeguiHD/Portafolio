@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useDocumentoPropio } from "../comun";
+import { Despues } from "../guardado/Despues";
 import { abrirCara, type Cara } from "../titere/cara";
 import { escribir, Gesto, Permanencia, puntero, sugerir, type Accion } from "./manos";
 import { PALABRAS } from "./palabras";
@@ -101,6 +102,7 @@ export function SinManos() {
                     <button type="button" className="boton lleno" onClick={() => decir(texto)} disabled={!texto.trim()}>Decirlo en voz alta</button>
                     <button type="button" className="boton linea" onClick={() => setTexto("")} disabled={!texto}>Borrar todo</button>
                 </div>
+                {texto.trim() && <Despues caso="sin-manos" resultado="texto" version={texto} pieza={() => ({ titulo: texto.trim().slice(0, 60), texto: texto.trim() })} />}
             </div>
 
             <div className="sm-mesa">

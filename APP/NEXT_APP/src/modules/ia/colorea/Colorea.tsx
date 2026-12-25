@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type PointerEvent } from "react";
 import { RUTAS_IA } from "@/lib/ia";
 import { megas, useDocumentoPropio } from "../comun";
+import { Despues, useLlegada } from "../guardado/Despues";
 import { componer, entradas, gris, medidaModelo, type Color, type Trazo } from "./color";
 
 /**
@@ -141,10 +142,13 @@ export function Colorea() {
     };
     const deshacer = () => { if (!foto) return; const ts = trazos.slice(0, -1); setTrazos(ts); repintarTrazos(ts); colorear(foto, ts); };
     const limpiar = () => { if (!foto) return; setTrazos([]); repintarTrazos([]); colorear(foto, []); };
-    const bajar = () => {
-        const c = lienzo.current; if (!c || !foto) return;
-        c.toBlob((b) => { if (!b) return; const url = URL.createObjectURL(b); Object.assign(document.createElement("a"), { href: url, download: `${foto.nombre.replace(/\.[^.]+$/, "") || "foto"}-color.jpg` }).click(); setTimeout(() => URL.revokeObjectURL(url), 1000); }, "image/jpeg", 0.92);
+    const base = foto?.nombre.replace(/\.[^.]+$/, "") || "foto";
+    const coloreada = () => new Promise<Blob | null>((ok) => { if (lienzo.current && foto) lienzo.current.toBlob(ok, "image/jpeg", 0.92); else ok(null); });
+    const bajar = async () => {
+        const b = await coloreada(); if (!b) return;
+        const url = URL.createObjectURL(b); Object.assign(document.createElement("a"), { href: url, download: `${base}-color.jpg` }).click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
+    useLlegada("colorea", (l) => void abrir(l.archivo, l.nombre));
 
     const ocupado = fase.t === "leyendo" || fase.t === "modelo";
     const enUso = MUESTRAS.find((m) => hex(m.color) === hex(color));
@@ -195,9 +199,10 @@ export function Colorea() {
                     <div className="ia-acciones">
                         <button type="button" className="boton linea chico" onClick={deshacer} disabled={!trazos.length || ocupado}>Deshacer el último</button>
                         <button type="button" className="boton linea chico" onClick={limpiar} disabled={!trazos.length || ocupado}>Quitar los trazos</button>
-                        <button type="button" className="boton lleno chico" onClick={bajar} disabled={fase.t !== "listo"}>Bajar la foto</button>
+                        <button type="button" className="boton lleno chico" onClick={() => void bajar()} disabled={fase.t !== "listo"}>Bajar la foto</button>
                     </div>
                     <p className="co-estado" aria-live="polite">{fase.t === "pintando" ? "Coloreando, unos segundos…" : trazos.length ? `${trazos.length} ${trazos.length === 1 ? "trazo" : "trazos"}` : "Sin trazos: los colores son los que propone la red."}</p>
+                    {foto && fase.t === "listo" && <Despues caso="colorea" tipo="image/jpeg" resultado={foto} version={trazos} pieza={async () => { const archivo = await coloreada(); return archivo && { titulo: `${base}, en color`, nombre: `${base}-color.jpg`, archivo }; }} />}
                 </div>
             </div>
         </div>

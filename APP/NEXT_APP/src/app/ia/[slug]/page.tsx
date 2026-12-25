@@ -8,11 +8,16 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { CASOS_IA, casoPorSlug } from "@/lib/ia";
+import { pesoSinInternet, SIN_INTERNET } from "@/lib/ia-sin-internet";
 import { Caso } from "@/modules/ia/Caso";
+import { SinInternet } from "@/modules/ia/sin-internet/SinInternet";
 import { aplicacionSchema } from "@/modules/ia/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/ia/ia.css";
+import "@/modules/ia/voz/voz.css";
+import "@/modules/ia/traduce/traduce.css";
+import "@/modules/ia/subraya/subraya.css";
 import "@/modules/ia/boleta/boleta.css";
 import "@/modules/ia/cuenta/cuenta.css";
 import "@/modules/ia/trino/trino.css";
@@ -35,6 +40,8 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 
 const TITULOS: Record<string, string> = {
+    subraya: "Preguntarle a un PDF y ver la frase que lo dice, sin subirlo",
+    traduce: "Traducir entre español de Chile e inglés, sin subir el texto",
     trino: "Reconocer qué ave de Chile canta, en el navegador",
     colorea: "Colorear fotos antiguas en blanco y negro, en el navegador",
     "sin-manos": "Escribir y hablar moviendo la cabeza, sin usar las manos",
@@ -72,6 +79,7 @@ export default async function PaginaCaso({ params }: Props) {
         { name: "IA", path: "/ia" },
         { name: c.nombre, path: `/ia/${c.slug}` },
     ];
+    const sinRed = SIN_INTERNET[c.slug];
     const otros = CASOS_IA.filter((x) => x.slug !== c.slug);
     return (
         <Esqueleto portada>
@@ -86,6 +94,7 @@ export default async function PaginaCaso({ params }: Props) {
                     </div>
                     <div className="ancho ia-escena">
                         <Caso slug={c.slug} />
+                        {sinRed && <SinInternet caso={c.slug} bytes={pesoSinInternet(sinRed)} />}
                     </div>
                 </section>
 

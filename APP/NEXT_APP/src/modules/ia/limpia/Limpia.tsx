@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type RefObject } from "react";
 import { RUTAS_IA } from "@/lib/ia";
 import { megas, reloj, useDocumentoPropio } from "../comun";
+import { Despues, useLlegada } from "../guardado/Despues";
 import { espectrograma, pintar, type Espectro } from "../espectro";
 import { aWav, BINS, cuadros, espectroCediendo, HZ, mezclar, reconstruirCediendo, trozos, unir } from "./limpia";
 
@@ -181,6 +182,8 @@ export function Limpia() {
         setFase({ t: "listo" });
     }
 
+    useLlegada("limpia", (l) => void procesar(l.archivo, l.nombre));
+
     async function grabar() {
         if (pidiendo.current || grabadora.current) return;
         pidiendo.current = true;
@@ -289,6 +292,8 @@ function Resultado({ r, nivel, setNivel, urlDespues, lienzoAntes, lienzoDespues 
                 </fieldset>
                 {urlDespues && <a className="boton lleno" href={urlDespues} download={`${sinExtension(r.nombre)}-limpio.wav`}>Bajar el audio limpio</a>}
             </div>
+            <Despues caso="limpia" tipo="audio/wav" resultado={r} version={urlDespues}
+                pieza={async () => urlDespues ? { titulo: `${sinExtension(r.nombre)}, sin ruido`, nombre: `${sinExtension(r.nombre)}-limpio.wav`, archivo: await (await fetch(urlDespues)).blob() } : null} />
             <p className="ia-nota">Quitarlo todo a veces deja la voz algo metálica; «casi todo» deja pasar un poco del fondo y suena más natural. Sale en WAV, que se puede mandar por WhatsApp o correo.</p>
         </div>
     );

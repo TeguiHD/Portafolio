@@ -1,0 +1,43 @@
+/* «Voz» (prefijo vo-): el texto que va saliendo, quién habla en cada momento y la transcripción por turnos. Cada persona lleva un color, y
+   siempre su nombre al lado: el color solo ayuda a encontrarla de un vistazo. */
+.ia-voz {
+    --voz-1: #7aa9ff; --voz-2: #ff9a52; --voz-3: #5fd08a; --voz-4: #f283c0; --voz-5: #54cfe0; --voz-6: #e3c14a; --voz-7: #b69cff; --voz-8: #cfa07a;
+}
+:root[data-tema="claro"] .ia-voz {
+    --voz-1: #2563c9; --voz-2: #c2570c; --voz-3: #1a7f4b; --voz-4: #b5307f; --voz-5: #0e7c8a; --voz-6: #8a6a00; --voz-7: #6d48c4; --voz-8: #7a4a2b;
+}
+.vo-parcial { display: grid; justify-items: start; gap: 14px; }
+.vo-parcial p { margin: 0; max-width: 72ch; color: var(--mut); font-size: 18px; line-height: 1.7; }
+
+.vo-quienes { display: grid; gap: 12px; min-width: 0; }
+.vo-quienes-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; }
+.vo-cuantas { display: inline-flex; align-items: center; gap: 10px; color: var(--mut); font-size: 15px; }
+.vo-cuantas select, .vo-turno-cab select {
+    min-height: 40px; padding: 0 10px; border: 1px solid var(--linea-2); border-radius: 9px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 15px;
+}
+.vo-linea { position: relative; height: 26px; border-radius: 7px; background: var(--linea); overflow: hidden; cursor: pointer; }
+.vo-linea i { position: absolute; inset-block: 0; min-width: 2px; background: var(--persona); }
+.vo-personas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 4px 28px; margin: 0; padding: 0; list-style: none; }
+.vo-personas li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; align-items: center; gap: 10px; color: var(--mut); font-size: 15px; font-variant-numeric: tabular-nums; }
+.vo-personas li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--persona); }
+.vo-personas input {
+    width: 100%; min-height: 42px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--linea-2); border-radius: 0; background: none; color: var(--txt); font: inherit; font-size: 17px; font-weight: 650;
+}
+.vo-personas input:focus-visible { outline: 0; border-bottom-color: var(--acento); box-shadow: 0 1px 0 var(--acento); }
+
+.vo-turnos { display: grid; gap: 16px; padding-left: 0; list-style: none; }
+.vo-turnos li { padding-left: 14px; border-left: 3px solid var(--persona); }
+.vo-turnos p { margin: 0; }
+.vo-turno-cab { display: flex; align-items: center; gap: 6px; }
+/* El nombre se lee como texto; al pasar o al enfocarlo se ve que se puede cambiar. */
+.vo-turno-cab select { min-height: 36px; margin-left: -8px; padding: 0 6px; border-color: transparent; background: transparent; font-size: 16px; font-weight: 700; max-width: 60%; }
+.vo-turno-cab select:is(:hover, :focus-visible) { border-color: var(--linea-2); background: var(--fondo-2); }
+.vo-turno-cab option { background: var(--fondo-2); color: var(--txt); font-weight: 400; }
+.vo-turno-cab button { min-height: 36px; padding: 0 8px; border: 0; background: none; color: var(--mut); font: inherit; font-size: 15px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.vo-turno-cab button:hover { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; }
+
+.vo-separar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.vo-separar:empty { display: none; }
+.vo-separar p { margin: 0; color: var(--txt); font-size: 16px; }
+.vo-separar .ia-nota { color: var(--mut); font-size: 15px; }
+.vo-enlace { padding: 6px 2px; border: 0; background: none; color: var(--txt); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
