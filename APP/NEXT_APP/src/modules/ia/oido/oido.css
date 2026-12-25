@@ -1,0 +1,26 @@
+/* «Oído» (prefijo oi-): el aviso ocupa el ancho y se ve de lejos; abajo, qué vigilar y lo que va oyendo. */
+.oi-aviso {
+    display: grid; justify-items: start; gap: 6px; min-height: clamp(150px, 30cqi, 230px); align-content: center; padding: clamp(18px, 4cqi, 32px);
+    border: 1px solid var(--linea-2); border-radius: 16px; background: var(--fondo-2); transition: background-color .2s, border-color .2s;
+}
+.oi-aviso[data-hay] { background: var(--acento); border-color: var(--acento); color: var(--acento-tinta); animation: oi-llama 1s ease-out 3; }
+.oi-aviso[data-hay] .boton { margin-top: 10px; background: var(--acento-tinta); color: var(--acento); border-color: var(--acento-tinta); }
+.oi-que { margin: 0; font-size: clamp(36px, 10cqi, 72px); font-weight: 800; line-height: 1; letter-spacing: -.035em; }
+.oi-cuando { margin: 0; font-size: 18px; font-weight: 600; }
+.oi-calma { margin: 0; color: var(--mut); font-size: clamp(19px, 3.6cqi, 24px); font-weight: 600; }
+@keyframes oi-llama { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acento) 60%, transparent); } to { box-shadow: 0 0 0 26px transparent; } }
+
+.oi-mesa { display: grid; gap: 24px; min-width: 0; }
+@container caso (min-width: 760px) { .oi-mesa { grid-template-columns: minmax(0, 1fr) minmax(240px, 1fr); gap: 36px; align-items: start; } }
+.oi-vigila { min-width: 0; margin: 0; padding: 0; border: 0; } .oi-vigila legend { padding: 0 0 8px; color: var(--txt); font-size: 19px; font-weight: 700; }
+.oi-grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 18px; border-top: 1px solid var(--linea); }
+.oi-grupos label { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 16px; cursor: pointer; }
+.oi-grupos input { width: 20px; height: 20px; accent-color: var(--acento); }
+.oi-lado { display: grid; gap: 10px; min-width: 0; }
+.oi-ahora { margin: 0 0 10px; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.oi-ahora li { position: relative; display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 15.5px; }
+.oi-ahora li::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: calc(var(--p) * 100%); background: var(--acento); transition: width .3s; }
+.oi-ahora b { font-variant-numeric: tabular-nums; }
+.oi-historia { margin: 0; padding: 0; list-style: none; max-height: 220px; overflow: auto; }
+.oi-historia li { padding: 7px 0; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 15.5px; } .oi-historia time { color: var(--mut); font-variant-numeric: tabular-nums; margin-right: 8px; }
+@media (prefers-reduced-motion: reduce) { .oi-aviso[data-hay] { animation: none; } .oi-aviso, .oi-ahora li::after { transition: none; } }
