@@ -37,3 +37,9 @@ export function avanceDelDia(fecha: Date): number | null {
     const { salida, puesta } = solSantiago(fecha), t = fecha.getTime();
     return t < salida || t > puesta ? null : (t - salida) / (puesta - salida);
 }
+
+/** Cuánto de la noche ha pasado (0 al ponerse el sol, 1 al salir). De día, 0. */
+export function avanceDeLaNoche(fecha: Date): number {
+    const { salida, puesta } = solSantiago(fecha), t = fecha.getTime(), noche = DIA_MS - (puesta - salida);
+    return t > puesta ? Math.min(1, (t - puesta) / noche) : t < salida ? Math.max(0, 1 - (salida - t) / noche) : 0;
+}

@@ -1,16 +1,12 @@
-/* El pie (prefijo sl-): la calle donde termina el recorrido y, debajo, el sitio entero en columnas.
-   La escena de la temporada se para en la vereda, detrás de la calzada; por delante pasa la micro, que avanza al bajar. */
-.suelo { --vereda: 96px; --calzada: 58px; position: relative; z-index: 1; padding: calc(var(--vereda) + var(--calzada) + 56px) 0 34px; color: var(--mut); font-size: 16px; overflow: clip; }
-.sl-calle { position: absolute; z-index: 1; inset: var(--vereda) 0 auto; height: var(--calzada); pointer-events: none; border-top: 7px solid color-mix(in srgb, var(--mut) 52%, var(--fondo));
-  background: linear-gradient(90deg, color-mix(in srgb, var(--boton) 85%, var(--fondo)) 0 56%, transparent 56%) 0 62% / 74px 4px repeat-x, color-mix(in srgb, var(--mut) 24%, var(--fondo)); }
-.sl-micro { position: absolute; left: 0; bottom: 12px; width: 132px; height: 58px; translate: 46vw 0; }
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    html:not([data-pausa]) .sl-micro { animation: sl-pasa linear both; animation-timeline: --pie; animation-range: entry 10% exit 0%; }
-    .suelo { view-timeline: --pie block; }
-  }
-}
-@keyframes sl-pasa { from { translate: -150px 0; } to { translate: 58vw 0; } }
+/* El pie (prefijo sl-): la cordillera donde termina el recorrido y, debajo, el sitio entero en columnas. Nada se mueve
+   solo: el sol y la luna van donde les toca a esta hora en Santiago. La escena de la temporada se para en el mismo suelo. */
+.suelo { --vereda: 150px; position: relative; z-index: 1; padding: calc(var(--vereda) + 52px) 0 34px; color: var(--mut); font-size: 16px; overflow: clip; }
+.sl-cerros { position: absolute; z-index: 0; inset: 0 0 auto; height: var(--vereda); overflow: clip; pointer-events: none; border-bottom: 1px solid color-mix(in srgb, var(--mut) 38%, var(--fondo)); }
+.sl-cerros svg { position: absolute; left: 50%; bottom: 0; width: max(100%, 1300px); height: 88%; translate: -50% 0; }
+.sl-atras { fill: color-mix(in srgb, var(--mut) 26%, var(--fondo)); } .sl-nieve { fill: color-mix(in srgb, var(--mut) 4%, #fff); } .sl-adelante { fill: color-mix(in srgb, var(--mut) 42%, var(--fondo)); }
+:root:not([data-tema="claro"]) .sl-nieve { fill: color-mix(in srgb, var(--mut) 62%, var(--fondo)); }
+#sl-astro { position: absolute; left: calc(6% + 88% * var(--x)); bottom: calc(14% + 58% * var(--y)); width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: var(--boton); }
+#sl-astro[data-luna] { background: none; box-shadow: inset -8px -3px 0 0 color-mix(in srgb, var(--mut) 70%, #fff); rotate: -14deg; }
 
 .sl-cuerpo { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 2fr); gap: 40px 64px; }
 .sl-marca { margin: 0; font: 800 clamp(34px, 4vw, 52px)/1 var(--letra), sans-serif; font-stretch: 112%; letter-spacing: -.03em; color: var(--txt); }
@@ -31,10 +27,6 @@
 /* La última línea: la hora, lo que se puede apagar y la vuelta arriba. */
 .sl-base { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 36px; margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--linea-2); }
 .sl-reloj { display: flex; align-items: center; gap: 14px; margin-right: auto; }
-.sl-reloj svg { width: 76px; height: 41px; overflow: visible; }
-.sl-arco { fill: none; stroke: var(--linea-2); stroke-width: 2; stroke-dasharray: 3 5; }
-.sl-horizonte { stroke: var(--linea-2); stroke-width: 2; }
-#sl-astro { fill: var(--boton); transition: cx 1s var(--curva), cy 1s var(--curva); }
 .sl-reloj p { display: grid; gap: 1px; margin: 0; }
 .sl-reloj b { font-size: 21px; line-height: 1.1; font-weight: 750; font-variant-numeric: tabular-nums; color: var(--txt); letter-spacing: -.01em; }
 .sl-reloj span { font-size: 14.5px; }
@@ -65,12 +57,11 @@
 
 @media (max-width: 960px) { .sl-cuerpo { grid-template-columns: 1fr; gap: 36px; } }
 @media (max-width: 760px) {
-  .suelo { --vereda: 50px; --calzada: 42px; padding: calc(var(--vereda) + var(--calzada) + 36px) 0 calc(24px + env(safe-area-inset-bottom)); }
-  .sl-micro { width: 96px; height: 42px; bottom: 9px; }
+  .suelo { --vereda: 96px; padding: calc(var(--vereda) + 34px) 0 calc(24px + env(safe-area-inset-bottom)); }
+  .sl-cerros svg { width: 900px; } #sl-astro { width: 22px; height: 22px; margin-left: -11px; } #sl-astro[data-luna] { box-shadow: inset -6px -2px 0 0 color-mix(in srgb, var(--mut) 70%, #fff); }
   .sl-ir { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 20px; }
   .sl-ir a, .sl-instalar { min-height: 44px; font-size: 16.5px; }
   .sl-base { margin-top: 32px; gap: 18px 20px; }
-  .sl-reloj svg { display: none; }
   .sl-subir { order: -1; margin-left: auto; }
   .sl-reloj { order: -2; margin: 0; }
   .sl-controles { flex-basis: 100%; }

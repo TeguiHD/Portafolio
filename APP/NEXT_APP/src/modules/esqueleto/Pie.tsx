@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import { ApagarAdornos } from "@/modules/temporadas/ApagarAdornos";
 import { anioDe } from "@/modules/temporadas/calendario";
-import { avanceDelDia } from "@/lib/sol";
+import { avanceDelDia, avanceDeLaNoche } from "@/lib/sol";
 import { MOVIMIENTO, pausado, pausarMovimiento, vigilarAnimaciones } from "@/lib/movimiento";
+import { ADELANTE, ATRAS, NIEVE } from "./cerros";
 import "./pie.css";
 
 /** Todo el sitio en tres columnas: lo que se contrata, lo que se usa y lo que se lee o se prueba. */
@@ -16,17 +17,19 @@ const COLUMNAS = [
     ["Para leer", [["/blog", "Blog"], ["/indice-web-chilena", "Índice web chilena"], ["/investigacion", "Investigación"]]],
 ] as const;
 
-/** Hora de Santiago y posición del astro en el arco del día: recorre el arco entre la salida y la puesta del sol de
- *  Santiago (en diciembre, hasta las ~20:50); de noche queda en el horizonte. */
+/**
+ * Hora de Santiago y dónde va el sol, o la luna, sobre la cordillera: `x` es cuánto lleva del día o de la noche (0 a 1) y
+ * `y`, su altura. Sale y se pone a la hora de verdad (en diciembre se pone ~20:50).
+ */
 function santiago(ahora: Date) {
     const p = new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Santiago" }).formatToParts(ahora);
     const h = Number(p.find((x) => x.type === "hour")?.value ?? 0) % 24, m = Number(p.find((x) => x.type === "minute")?.value ?? 0);
-    const f = avanceDelDia(ahora), dia = f !== null, a = Math.PI * (1 - (f ?? 0.5));
-    return { hora: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, dia, cx: 60 + 52 * Math.cos(a), cy: dia ? 58 - 52 * Math.sin(a) : 58 };
+    const f = avanceDelDia(ahora), dia = f !== null, x = f ?? avanceDeLaNoche(ahora);
+    return { hora: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, dia, x, y: Math.sin(Math.PI * x) };
 }
 
 /**
- * El pie: el sitio entero en columnas, la hora de Santiago con el arco del día y un anillo que muestra cuánto se ha leído.
+ * El pie: el sitio entero en columnas, la cordillera con el sol o la luna donde van a esta hora en Santiago, y un anillo que muestra cuánto se ha leído.
  * `anioServidor`: el año con que se generó la página. Las páginas estáticas se generan al compilar; si el navegador
  * calculara el año por su cuenta, el 1 de enero no coincidiría con el HTML y React volvería a pintar la página entera
  * (perdiendo el tema y la temporada del <html>). Se parte con el del servidor y se corrige después de montar con el año de
@@ -44,13 +47,9 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
 
     return (
         <footer className="suelo">
-            <div className="sl-calle" aria-hidden="true">
-                <svg className="sl-micro" viewBox="0 0 132 58">
-                    <path d="M8 8h108q8 0 10 9l4 21v9H4V14q0-6 4-6Z" fill="#f4b52e" /><path d="M4 34h126v6H4Z" fill="#f3efe4" /><path d="M4 47h126v3H4Z" fill="#233252" />
-                    <path d="M12 14h17v15H12zM33 14h17v15H33zM54 14h17v15H54zM75 14h17v15H75zM98 14h16q4 0 5 5l2 10H98z" fill="#a9d6e6" />
-                    <path d="M24 3h64v7H24z" fill="#17233f" /><path d="M29 5.5h34v2H29z" fill="#ffc65c" /><path d="M126 38h4v5h-4z" fill="#fff3c9" />
-                    <circle cx="29" cy="49" r="8.5" fill="#17233f" /><circle cx="29" cy="49" r="3.6" fill="#adb9d0" /><circle cx="104" cy="49" r="8.5" fill="#17233f" /><circle cx="104" cy="49" r="3.6" fill="#adb9d0" />
-                </svg>
+            <div className="sl-cerros" aria-hidden="true">
+                {reloj && <i id="sl-astro" data-luna={!reloj.dia || undefined} style={{ "--x": reloj.x.toFixed(3), "--y": reloj.y.toFixed(3) } as CSSProperties} />}
+                <svg viewBox="0 0 2000 140" preserveAspectRatio="none"><path className="sl-atras" d={ATRAS} /><path className="sl-nieve" d={NIEVE} /><path className="sl-adelante" d={ADELANTE} /></svg>
             </div>
             <div className="ancho sl-cuerpo">
                 <div>
@@ -73,10 +72,6 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
             </div>
             <div className="ancho sl-base">
                 <div className="sl-reloj" title="Hora de Santiago de Chile">
-                    <svg viewBox="0 0 120 64" aria-hidden="true">
-                        <path className="sl-arco" d="M8 58 A52 52 0 0 1 112 58" /><line x1="2" y1="58" x2="118" y2="58" className="sl-horizonte" />
-                        <circle id="sl-astro" r="7" cx={reloj ? reloj.cx.toFixed(1) : 60} cy={reloj ? reloj.cy.toFixed(1) : 58} style={{ opacity: reloj && !reloj.dia ? 0.35 : 1 }} />
-                    </svg>
                     <p><b id="hora">{reloj ? reloj.hora : "--:--"}</b><span id="sl-momento">{reloj ? `${reloj.dia ? "De día" : "De noche"} en Santiago de Chile` : "Santiago de Chile"}</span></p>
                 </div>
                 <div className="sl-controles"><ApagarAdornos /><PausarMovimiento /></div>

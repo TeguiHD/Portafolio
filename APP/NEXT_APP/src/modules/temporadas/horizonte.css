@@ -1,5 +1,5 @@
-/* El escenario del pie (Horizonte.tsx): la escena se para en la vereda de la calle del pie, lejos del texto. En el
-   celular va chica, en la misma vereda. */
+/* El escenario del pie (Horizonte.tsx): la escena se para en el suelo, delante de la cordillera y lejos del texto. En el
+   celular va chica, en el mismo suelo. */
 .horizonte { position: absolute; left: 50%; top: calc(var(--vereda, 138px) - 71px); z-index: 0; width: min(980px, 92%); height: 72px; translate: -50% 0; pointer-events: none;
   --silueta: #141c28; --silueta-2: #1d2734; --ventana: #fcd34d; --nieve: #e2e8f0; }
 :root[data-tema="claro"] .horizonte { --silueta: #9aa7b8; --silueta-2: #b7c2d0; --ventana: #f59e0b; --nieve: #ffffff; }
