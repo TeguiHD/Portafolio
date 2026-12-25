@@ -1,0 +1,1867 @@
+[
+ {
+  "id": "c01",
+  "tipo": "trabajo",
+  "titulo": "Contrato individual de trabajo - Analista de control de gestión",
+  "clausulas": [
+   {
+    "texto": "PRIMERO: Comparecencia. En Santiago, a 3 de marzo de 2026, entre Inversiones Cerro Plomo Ficticio S.A., RUT 76.000.101-0, representada por quien suscribe, domiciliada en Avenida Inventada 100, oficina 9, en adelante \"la Compañía\", y doña Trabajadora Uno Ejemplo, cédula 11.111.111-1, en adelante \"la Trabajadora\", se ha convenido el siguiente contrato.",
+    "puntos": []
+   },
+   {
+    "texto": "SEGUNDO: La Trabajadora se desempeñará como Analista de Control de Gestión, correspondiéndole la elaboración de informes mensuales, el seguimiento presupuestario y las demás labores propias y conexas de dicho cargo.",
+    "puntos": []
+   },
+   {
+    "texto": "TERCERO: Atendida la naturaleza de sus funciones, que se ejecutan con autonomía técnica y sin fiscalización superior inmediata, las partes declaran que la Trabajadora no estará afecta a la limitación de jornada ordinaria prevista en el inciso segundo del artículo 22 del Código del Trabajo.",
+    "puntos": [
+     {
+      "punto": "t-sin-limite",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "CUARTO: La remuneración consistirá en un sueldo base mensual de $1.450.000, pagadero por períodos vencidos el último día hábil de cada mes mediante transferencia a la cuenta que la Trabajadora indique.",
+    "puntos": [
+     {
+      "punto": "t-pago",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "QUINTO: La Compañía queda desde ya expresamente facultada, sin que ello importe menoscabo que la Trabajadora pueda invocar, para redefinir unilateralmente la naturaleza de sus servicios, el recinto en que deban prestarse, incluso en una región distinta, y la estructura de su remuneración, según lo aconsejen las necesidades del negocio.",
+    "puntos": [
+     {
+      "punto": "t-cambios",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "SEXTO: La Trabajadora gozará de un feriado anual de quince días hábiles con remuneración íntegra una vez cumplido un año de servicios, el que se otorgará de preferencia en primavera o verano.",
+    "puntos": [
+     {
+      "punto": "t-vacaciones",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "SÉPTIMO: De las remuneraciones se deducirán las cotizaciones previsionales y de salud, el impuesto único de segunda categoría y los demás descuentos que la ley ordene o que la Trabajadora autorice por escrito.",
+    "puntos": [
+     {
+      "punto": "t-descuentos",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "OCTAVO: La Trabajadora se obliga a guardar estricta reserva respecto de la información financiera, comercial y estratégica a la que tenga acceso, obligación que subsistirá por dos años luego de terminada la relación laboral.",
+    "puntos": []
+   },
+   {
+    "texto": "NOVENO: El presente contrato tendrá una duración indefinida y comenzará a regir en la fecha de su suscripción.",
+    "puntos": [
+     {
+      "punto": "t-plazo",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "DÉCIMO: Para todos los efectos legales las partes fijan domicilio en la comuna de Santiago.",
+    "puntos": []
+   },
+   {
+    "texto": "UNDÉCIMO: El presente instrumento se firma en dos ejemplares de idéntico tenor, quedando uno en poder de cada parte.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c02",
+  "tipo": "trabajo",
+  "titulo": "Contrato de trabajo - Ejecutiva de atención de clientes en modalidad de teletrabajo",
+  "clausulas": [
+   {
+    "texto": "Cláusula primera.- Comparecen Servicios Laguna Imaginaria SpA, RUT 76.000.102-0, como empleadora, y don Trabajador Dos Ejemplo, cédula 12.222.222-2, como trabajador, ambos con domicilio en la ciudad de Valparaíso.",
+    "puntos": []
+   },
+   {
+    "texto": "Cláusula segunda.- El trabajador prestará servicios de atención remota de clientes bajo la modalidad de teletrabajo desde su domicilio particular, sin perjuicio de las reuniones presenciales que se convoquen con al menos una semana de anticipación.",
+    "puntos": []
+   },
+   {
+    "texto": "Cláusula tercera.- La jornada ordinaria será de cuarenta y dos horas semanales, distribuidas de lunes a viernes, sin exceder en ningún día las diez horas.",
+    "puntos": [
+     {
+      "punto": "t-jornada",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula cuarta.- El empleador proporcionará, mantendrá y repondrá a su costo el computador, los audífonos y demás equipos necesarios, y pagará una asignación mensual que cubra íntegramente el servicio de internet y el consumo eléctrico asociado a las labores.",
+    "puntos": [
+     {
+      "punto": "t-equipos",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula quinta.- El trabajador tendrá derecho a desconectarse por un lapso de al menos doce horas continuas en cada período de veinticuatro, durante el cual no estará obligado a responder comunicaciones, órdenes ni requerimientos, como tampoco en sus descansos, permisos y feriado.",
+    "puntos": [
+     {
+      "punto": "t-desconexion",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula sexta.- Las horas que excedan la jornada pactada serán extraordinarias, deberán constar por escrito y se pagarán con un recargo del cincuenta por ciento sobre el valor de la hora ordinaria.",
+    "puntos": [
+     {
+      "punto": "t-extras",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula séptima.- El trabajador dispondrá de cuarenta y cinco minutos diarios para colación, los que no se imputarán a la jornada.",
+    "puntos": [
+     {
+      "punto": "t-colacion",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula octava.- En ningún caso se descontará de la remuneración el valor de equipos deteriorados por el uso normal, ni multas cursadas a la empresa, ni pérdidas del negocio.",
+    "puntos": [
+     {
+      "punto": "t-descuentos",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula novena.- El trabajador mantendrá confidencialidad sobre los datos personales de los clientes y no los almacenará en dispositivos de uso privado.",
+    "puntos": []
+   },
+   {
+    "texto": "Cláusula décima.- Si el trabajador decide poner término al contrato deberá comunicarlo por escrito con treinta días de anticipación, a lo menos.",
+    "puntos": [
+     {
+      "punto": "t-salida",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula undécima.- Las partes podrán acordar, mediante anexo firmado por ambas, modificaciones a las funciones o al horario aquí establecidos.",
+    "puntos": [
+     {
+      "punto": "t-cambios",
+      "veredicto": "bien"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "c03",
+  "tipo": "trabajo",
+  "titulo": "Contrato de trabajo operario de faena - Constructora",
+  "clausulas": [
+   {
+    "texto": "1. Entre Constructora Quebrada Supuesta Limitada, RUT 76.000.103-0, y don Trabajador Tres Ejemplo, RUT 13.333.333-3, se celebra el presente contrato de trabajo, en la comuna de Antofagasta.",
+    "puntos": []
+   },
+   {
+    "texto": "2. El trabajador ejercerá labores de ayudante de obra gruesa en el proyecto denominado Edificio Mirador Ficticio.",
+    "puntos": []
+   },
+   {
+    "texto": "3. El horario será de lunes a sábado de 08:00 a 18:30 horas con media hora para almorzar, completando un total de sesenta horas a la semana.",
+    "puntos": [
+     {
+      "punto": "t-jornada",
+      "veredicto": "choca"
+     },
+     {
+      "punto": "t-colacion",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "4. El sueldo convenido comprende y remunera desde ya cualquier tiempo que deba laborarse más allá del horario indicado para cumplir con los plazos de entrega, no generándose pago adicional alguno por dicho concepto.",
+    "puntos": [
+     {
+      "punto": "t-extras",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "5. El valor de las herramientas extraviadas, los elementos de protección rotos y las multas que el mandante aplique a la constructora por errores de la cuadrilla se rebajarán proporcionalmente de la liquidación de cada integrante.",
+    "puntos": [
+     {
+      "punto": "t-descuentos",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "6. La empresa entregará casco, zapatos de seguridad, guantes y ropa de trabajo, los que el trabajador deberá usar obligatoriamente dentro de la faena.",
+    "puntos": []
+   },
+   {
+    "texto": "7. El presente contrato regirá por un plazo fijo de dieciocho meses contados desde el 1 de abril de 2026.",
+    "puntos": [
+     {
+      "punto": "t-plazo",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "8. El trabajador declara que, al término de sus funciones por cualquier motivo, nada reclamará por indemnización de años de servicio, aviso previo ni feriado, renunciando anticipadamente a toda acción ante los tribunales y la Inspección del Trabajo.",
+    "puntos": [
+     {
+      "punto": "t-renuncia",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "9. El trabajador deberá asistir a las charlas de seguridad que se realicen al inicio de la jornada y firmar el registro respectivo.",
+    "puntos": []
+   },
+   {
+    "texto": "10. El sueldo será de $620.000 mensuales, pagado el día 5 del mes siguiente.",
+    "puntos": [
+     {
+      "punto": "t-pago",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "11. Se extienden tres copias del presente contrato.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c04",
+  "tipo": "trabajo",
+  "titulo": "Contrato de trabajo vendedora tienda",
+  "clausulas": [
+   {
+    "texto": "PRIMERO: En Rancagua, entre Comercial Los Boldos SpA, RUT 76.000.000-0 (el empleador), y la Srta. Trabajadora Cuatro Ejemplo, RUT 14.444.444-4 (la trabajadora), se acuerda lo siguiente.",
+    "puntos": []
+   },
+   {
+    "texto": "SEGUNDO: La trabajadora se desempeñará como vendedora de sala y cajera en el local ubicado en calle Imaginaria 450.",
+    "puntos": []
+   },
+   {
+    "texto": "TERCERO: La jornada será de 42 horas semanales repartidas en 5 días, en turnos rotativos informados con una semana de anticipación.",
+    "puntos": [
+     {
+      "punto": "t-jornada",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "CUARTO: Para alimentación se otorgará un receso de 20 minutos, que la trabajadora tomará en la bodega del local cuando el flujo de público lo permita.",
+    "puntos": [
+     {
+      "punto": "t-colacion",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "QUINTO: Cualquier descuadre que arroje el arqueo diario en contra de la caja asignada será de responsabilidad de la cajera y se le restará de su sueldo de fin de mes, sin necesidad de autorización adicional.",
+    "puntos": [
+     {
+      "punto": "t-descuentos",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "SEXTO: Las comisiones por ventas a crédito se devengarán y liquidarán únicamente una vez que el comprador haya enterado la totalidad de sus cuotas a la empresa.",
+    "puntos": [
+     {
+      "punto": "t-pago",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "SÉPTIMO: Considerando las necesidades de dotación del local, la trabajadora declara no encontrarse embarazada y se compromete a someterse al examen que la empresa indique antes de su ingreso y cada vez que se le pida durante la vigencia del contrato.",
+    "puntos": [
+     {
+      "punto": "t-embarazo",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "OCTAVO: La trabajadora usará el uniforme institucional entregado por la empresa, cuidando su presentación personal.",
+    "puntos": []
+   },
+   {
+    "texto": "NOVENO: En caso de retiro voluntario, deberá avisar con sesenta días de anticipación; de lo contrario se le retendrá del finiquito una suma equivalente a medio sueldo a título de multa.",
+    "puntos": [
+     {
+      "punto": "t-salida",
+      "veredicto": "ojo"
+     },
+     {
+      "punto": "t-descuentos",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "DÉCIMO: El contrato es a plazo fijo por tres meses.",
+    "puntos": [
+     {
+      "punto": "t-plazo",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "UNDÉCIMO: Las partes declaran haber leído y recibido copia del presente contrato.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c05",
+  "tipo": "trabajo",
+  "titulo": "Contrato de trabajo - Recepcionista de centro médico",
+  "clausulas": [
+   {
+    "texto": "Primera. Comparecen Centro Médico Valle Inventado Limitada, RUT 76.000.105-0, y doña Trabajadora Cinco Ejemplo, cédula 15.555.555-5, quienes convienen en el presente contrato.",
+    "puntos": []
+   },
+   {
+    "texto": "Segunda. La trabajadora cumplirá funciones de recepción, agendamiento de horas y cobro de prestaciones en la sucursal de Temuco.",
+    "puntos": []
+   },
+   {
+    "texto": "Tercera. Trabajará 40 horas a la semana, de lunes a viernes, de 09:00 a 17:45 horas, con 45 minutos de colación.",
+    "puntos": [
+     {
+      "punto": "t-jornada",
+      "veredicto": "bien"
+     },
+     {
+      "punto": "t-colacion",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Cuarta. El sueldo base será de $680.000, más gratificación legal, y se pagará mensualmente a más tardar el último día de cada mes.",
+    "puntos": [
+     {
+      "punto": "t-pago",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Quinta. Si por razones de buen servicio fuera necesario asignarle labores similares o moverla a otro box o recinto dentro de la misma ciudad, sin que le signifique menoscabo, el empleador podrá hacerlo en los términos del artículo 12 del Código del Trabajo.",
+    "puntos": [
+     {
+      "punto": "t-cambios",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Sexta. La trabajadora tendrá derecho a veinte días hábiles de vacaciones al año, cinco más que el mínimo, como beneficio de la empresa.",
+    "puntos": [
+     {
+      "punto": "t-vacaciones",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Séptima. Las diferencias de caja serán investigadas por administración y no podrán ser cargadas al sueldo de la trabajadora bajo ninguna circunstancia.",
+    "puntos": [
+     {
+      "punto": "t-descuentos",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Octava. La trabajadora guardará reserva sobre los diagnósticos, fichas y cualquier antecedente de los pacientes.",
+    "puntos": []
+   },
+   {
+    "texto": "Novena. El contrato durará seis meses a contar de esta fecha.",
+    "puntos": [
+     {
+      "punto": "t-plazo",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Décima. La trabajadora declara conocer el reglamento interno, del cual recibe un ejemplar.",
+    "puntos": []
+   },
+   {
+    "texto": "Undécima. Domicilio en Temuco para todos los efectos.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c06",
+  "tipo": "trabajo",
+  "titulo": "Contrato de ejecutivo comercial",
+  "clausulas": [
+   {
+    "texto": "PRIMERO.- Distribuidora Pampa Fingida S.A., RUT 76.000.106-0, contrata a don Trabajador Seis Ejemplo, RUT 16.666.666-6, para el cargo de ejecutivo comercial de la zona norte.",
+    "puntos": []
+   },
+   {
+    "texto": "SEGUNDO.- El ejecutivo deberá mantener encendido su teléfono corporativo y atender los llamados y mensajes de clientes y jefaturas con la prontitud que el negocio exige, cualquiera sea el día u hora, incluidos domingos, festivos y períodos de feriado legal.",
+    "puntos": [
+     {
+      "punto": "t-desconexion",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "TERCERO.- El trabajador podrá ser destinado por la sola determinación de la gerencia a cualquier sucursal del país, obligándose a presentarse en ella dentro de las cuarenta y ocho horas siguientes a la comunicación.",
+    "puntos": [
+     {
+      "punto": "t-cambios",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "CUARTO.- El feriado anual será de diez días hábiles; los restantes días que la ley contempla se compensarán en dinero junto con la remuneración de diciembre.",
+    "puntos": [
+     {
+      "punto": "t-vacaciones",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "QUINTO.- Las comisiones se calcularán sobre las ventas netas y se pagarán conforme al ingreso efectivo en las cuentas de la empresa del precio facturado; las facturas impagas no darán derecho a comisión.",
+    "puntos": [
+     {
+      "punto": "t-pago",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "SEXTO.- Se asigna al trabajador un vehículo de la empresa para el desarrollo de sus funciones, debiendo portar licencia de conducir vigente.",
+    "puntos": []
+   },
+   {
+    "texto": "SÉPTIMO.- Los daños que sufra el vehículo y los deducibles del seguro serán solventados por el trabajador mediante rebajas en sus liquidaciones hasta completar el monto.",
+    "puntos": [
+     {
+      "punto": "t-descuentos",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "OCTAVO.- El contrato es indefinido. Si el trabajador renuncia antes de cumplir dos años, deberá reembolsar a la empresa una suma de $1.500.000 por los costos de su inducción.",
+    "puntos": [
+     {
+      "punto": "t-plazo",
+      "veredicto": "bien"
+     },
+     {
+      "punto": "t-salida",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "NOVENO.- El trabajador no podrá divulgar listas de precios ni carteras de clientes a terceros.",
+    "puntos": []
+   },
+   {
+    "texto": "DÉCIMO.- Se firma en duplicado en la ciudad de La Serena.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c07",
+  "tipo": "trabajo",
+  "titulo": "Trato de trabajo para la panadería",
+  "clausulas": [
+   {
+    "texto": "Yo, el dueño de la Panadería La Espiga de Mentira, RUT 76.000.107-0, contrato al joven Trabajador Siete Ejemplo, RUT 17.777.777-7, para que trabaje como ayudante de panadero.",
+    "puntos": []
+   },
+   {
+    "texto": "Las tareas son amasar, cuidar el horno, limpiar el mesón y ayudar a descargar la harina cuando llegue el camión.",
+    "puntos": []
+   },
+   {
+    "texto": "Se trabaja seis días a la semana, de lunes a sábado, de 5 de la mañana a 12 del día, o sea 42 horas en total.",
+    "puntos": [
+     {
+      "punto": "t-jornada",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "A media mañana se para 15 minutos para tomar desayuno y con eso se entiende cumplida la colación.",
+    "puntos": [
+     {
+      "punto": "t-colacion",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Si algún día hay que quedarse más rato por pedidos grandes, esas horas se pagan igual que las normales, sin ningún extra.",
+    "puntos": [
+     {
+      "punto": "t-extras",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "El sueldo es de $600.000 y se paga todos los viernes la parte que corresponde a la semana.",
+    "puntos": [
+     {
+      "punto": "t-pago",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Las vacaciones son tres semanas completas al año (quince días hábiles) con sueldo.",
+    "puntos": [
+     {
+      "punto": "t-vacaciones",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Hay que venir con el pelo tomado, delantal limpio y sin anillos, por higiene.",
+    "puntos": []
+   },
+   {
+    "texto": "El delantal y el gorro los da la panadería.",
+    "puntos": []
+   },
+   {
+    "texto": "El que quiera irse tiene que avisar con un mes de anticipación, para alcanzar a buscar reemplazo.",
+    "puntos": [
+     {
+      "punto": "t-salida",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Los dos firmamos y cada uno se queda con una hoja.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c08",
+  "tipo": "trabajo",
+  "titulo": "Acuerdo de trabajo como cuidadora de adulto mayor",
+  "clausulas": [
+   {
+    "texto": "En Concepción, la señora Empleadora Ocho Ejemplo, RUT 8.888.888-8, contrata a la señora Trabajadora Ocho Ejemplo, RUT 18.888.888-8, para cuidar a su papá en la casa de calle Ficticia 22.",
+    "puntos": []
+   },
+   {
+    "texto": "El trabajo consiste en acompañarlo, darle sus remedios a la hora, prepararle comida y salir a caminar con él.",
+    "puntos": []
+   },
+   {
+    "texto": "Va a trabajar de lunes a viernes, 8 horas diarias, 40 a la semana.",
+    "puntos": [
+     {
+      "punto": "t-jornada",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Tiene una hora para almorzar tranquila.",
+    "puntos": [
+     {
+      "punto": "t-colacion",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Si hay que quedarse más tarde, se conversa antes y cada hora extra se paga con la mitad más del valor normal.",
+    "puntos": [
+     {
+      "punto": "t-extras",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Se le paga el último día de cada mes.",
+    "puntos": [
+     {
+      "punto": "t-pago",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Fuera de su horario y en sus días libres no tiene ninguna obligación de contestar el teléfono.",
+    "puntos": [
+     {
+      "punto": "t-desconexion",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "No se le va a descontar plata por cosas que se rompan sin querer.",
+    "puntos": [
+     {
+      "punto": "t-descuentos",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Si ella quedara esperando guagua, tiene que saber que la familia no podrá mantenerla en el puesto y el acuerdo se termina.",
+    "puntos": [
+     {
+      "punto": "t-embarazo",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Lo que se converse sobre la salud del caballero y la vida de la familia queda dentro de la casa.",
+    "puntos": []
+   },
+   {
+    "texto": "Firmamos las dos en dos copias.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c09",
+  "tipo": "trabajo",
+  "titulo": "Contrato para repartidor y atención del local de sushi",
+  "clausulas": [
+   {
+    "texto": "Este contrato es entre Sushi Marea Inventada SpA, RUT 76.000.109-0, y Trabajador Nueve Ejemplo, RUT 19.999.999-9.",
+    "puntos": []
+   },
+   {
+    "texto": "El trabajo es repartir pedidos y, cuando no haya repartos, ayudar en la cocina.",
+    "puntos": []
+   },
+   {
+    "texto": "Se trabaja de martes a domingo, 11 horas cada día, y el lunes se descansa.",
+    "puntos": [
+     {
+      "punto": "t-jornada",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Las horas de más no se cobran, porque las propinas compensan.",
+    "puntos": [
+     {
+      "punto": "t-extras",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Si te roban un pedido, la moto de reparto sufre un choque o el cliente no paga, la plata sale de tu sueldo.",
+    "puntos": [
+     {
+      "punto": "t-descuentos",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Tienes que estar pendiente del grupo de WhatsApp siempre, también en tu día libre, y contestar altiro cuando se te escriba.",
+    "puntos": [
+     {
+      "punto": "t-desconexion",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "El jefe puede cambiarte el turno, el local o bajarte el sueldo si las ventas andan malas, avisándote el día antes.",
+    "puntos": [
+     {
+      "punto": "t-cambios",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Las vacaciones que no se toman dentro del año se pierden y no se juntan para después.",
+    "puntos": [
+     {
+      "punto": "t-vacaciones",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "El casco y la mochila térmica los entrega el local y hay que devolverlos al irse.",
+    "puntos": []
+   },
+   {
+    "texto": "Al firmar, aceptas que si te despiden no vas a demandar ni a pedir ninguna indemnización.",
+    "puntos": [
+     {
+      "punto": "t-renuncia",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Se firma en Viña del Mar, con una copia para cada uno.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c10",
+  "tipo": "arriendo",
+  "titulo": "Contrato de arrendamiento de departamento amoblado",
+  "clausulas": [
+   {
+    "texto": "PRIMERO: Comparecen, por una parte, Inmobiliaria Portezuelo Simulado S.A., RUT 76.000.110-0, en adelante \"la arrendadora\", y por la otra don Arrendatario Diez Ejemplo, cédula 10.101.010-1, en adelante \"el arrendatario\".",
+    "puntos": []
+   },
+   {
+    "texto": "SEGUNDO: La arrendadora entrega en arrendamiento el departamento 1204 de Avenida Supuesta 800, comuna de Providencia, con el mobiliario que se individualiza en el inventario anexo, para ser destinado exclusivamente a la habitación.",
+    "puntos": []
+   },
+   {
+    "texto": "TERCERO: El arrendamiento tendrá una vigencia de veinticuatro meses. Queda estrictamente prohibido al arrendatario subarrendar o ceder el inmueble en todo o parte.",
+    "puntos": []
+   },
+   {
+    "texto": "CUARTO: En el evento de que el arrendatario restituya anticipadamente la propiedad, cualquiera sea la causa, se devengarán de inmediato y serán exigibles la totalidad de las rentas que resten hasta la expiración del plazo pactado, a título de avaluación anticipada de perjuicios.",
+    "puntos": [
+     {
+      "punto": "a-salida",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "QUINTO: La renta mensual será de $590.000, pagadera dentro de los primeros cinco días de cada mes, reajustable semestralmente según la variación del Índice de Precios al Consumidor.",
+    "puntos": []
+   },
+   {
+    "texto": "SEXTO: El simple retardo en el pago de la renta hará incurrir al arrendatario en una pena equivalente a 0,5 Unidades de Fomento por cada día de atraso.",
+    "puntos": [
+     {
+      "punto": "a-multa",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "SÉPTIMO: El arrendatario autoriza irrevocablemente a la arrendadora para que, verificada la mora de una sola mensualidad y sin necesidad de resolución judicial, proceda a suspender los suministros básicos, sustituir las cerraduras y retirar los bienes que se encontraren en el interior.",
+    "puntos": [
+     {
+      "punto": "a-desalojo",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "OCTAVO: El arrendatario renuncia expresamente a los plazos de desahucio y restitución, así como a cualquier otro beneficio que la Ley 18.101 pudiere conferirle.",
+    "puntos": [
+     {
+      "punto": "a-renuncia",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "NOVENO: Serán de cargo del arrendatario los gastos comunes y consumos de agua, electricidad y gas, cuyo comprobante de pago deberá exhibir cuando le sea requerido.",
+    "puntos": []
+   },
+   {
+    "texto": "DÉCIMO: Al inicio del contrato se entrega un mes de renta en garantía, que se restituirá dentro de los treinta días siguientes a la devolución del inmueble, previa deducción de los daños que excedan el desgaste legítimo.",
+    "puntos": []
+   },
+   {
+    "texto": "UNDÉCIMO: Las partes fijan domicilio en la comuna de Providencia.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c11",
+  "tipo": "arriendo",
+  "titulo": "Contrato de arriendo de casa habitación",
+  "clausulas": [
+   {
+    "texto": "1. En Puerto Montt, doña Arrendadora Once Ejemplo, RUT 9.111.111-1, y doña Arrendataria Once Ejemplo, RUT 20.111.111-1, celebran contrato de arrendamiento sobre la casa ubicada en Pasaje Irreal 34.",
+    "puntos": []
+   },
+   {
+    "texto": "2. El contrato rige mes a mes. La arrendadora solo podrá ponerle término mediante desahucio judicial o notificación personal por notario, concediendo a lo menos dos meses, aumentados en un mes por cada año completo de ocupación, hasta un máximo de seis.",
+    "puntos": [
+     {
+      "punto": "a-aviso",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "3. La renta es de $420.000 mensuales, a depositar en la cuenta vista que se indicará por separado.",
+    "puntos": []
+   },
+   {
+    "texto": "4. Si hubiere rentas impagas, la arrendadora deberá demandar ante el juzgado civil competente para obtener la restitución; en ningún caso podrá ingresar por sí misma, cambiar cerraduras ni cortar servicios.",
+    "puntos": [
+     {
+      "punto": "a-desalojo",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "5. La arrendataria permitirá la visita de la propietaria para revisar el estado de la casa, previo aviso de tres días y en un horario que ambas acuerden.",
+    "puntos": [
+     {
+      "punto": "a-entrar",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "6. La arrendataria se hará cargo de las reparaciones locativas, como vidrios, llaves de paso, enchufes y chapas. Los desperfectos de techumbre, muros, cañerías matrices y demás elementos estructurales son de cargo de la arrendadora.",
+    "puntos": [
+     {
+      "punto": "a-reparaciones",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "7. La arrendataria puede dejar la propiedad antes avisando con treinta días, sin pagar multa ni rentas futuras.",
+    "puntos": [
+     {
+      "punto": "a-salida",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "8. La arrendataria no podrá tener en la casa sustancias inflamables ni destinarla a un uso comercial.",
+    "puntos": []
+   },
+   {
+    "texto": "9. La garantía equivale a un mes de renta y se devolverá descontando cuentas pendientes, si las hubiera.",
+    "puntos": []
+   },
+   {
+    "texto": "10. El contrato se firma en dos ejemplares.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c12",
+  "tipo": "arriendo",
+  "titulo": "Contrato de arrendamiento - Corredora Alerce Ficticio",
+  "clausulas": [
+   {
+    "texto": "PRIMERO: Corredora de Propiedades Alerce Ficticio Ltda., RUT 76.000.112-0, en representación del propietario, da en arriendo a don Arrendatario Doce Ejemplo, RUT 12.121.212-1, el departamento 31 de calle Inventada 1500, Ñuñoa.",
+    "puntos": []
+   },
+   {
+    "texto": "SEGUNDO: El plazo será de un año, renovable automáticamente por períodos iguales si ninguna parte manifiesta lo contrario.",
+    "puntos": []
+   },
+   {
+    "texto": "TERCERO: La renta asciende a $480.000 y se paga por mes anticipado.",
+    "puntos": []
+   },
+   {
+    "texto": "CUARTO: En caso de atraso en el pago, se cobrará un recargo del 10% sobre la renta adeudada, más intereses.",
+    "puntos": [
+     {
+      "punto": "a-multa",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "QUINTO: Si el arrendatario deja el inmueble antes del vencimiento del año, deberá pagar como multa las rentas de todos los meses que falten para completarlo.",
+    "puntos": [
+     {
+      "punto": "a-salida",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "SEXTO: El propietario o la corredora podrán ingresar a la propiedad en cualquier momento que estimen necesario para inspeccionarla, para lo cual el arrendatario entregará una copia de las llaves.",
+    "puntos": [
+     {
+      "punto": "a-entrar",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "SÉPTIMO: Toda reparación que requiera el inmueble durante el arriendo, sea por desgaste, antigüedad, filtraciones, fallas de la instalación eléctrica o daños en la estructura, será asumida íntegramente por el arrendatario.",
+    "puntos": [
+     {
+      "punto": "a-reparaciones",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "OCTAVO: El arrendatario deberá respetar el reglamento de copropiedad del edificio y pagar oportunamente los gastos comunes.",
+    "puntos": []
+   },
+   {
+    "texto": "NOVENO: La comisión de corretaje corresponde al 50% de una renta más IVA y se paga a la firma.",
+    "puntos": []
+   },
+   {
+    "texto": "DÉCIMO: Las mascotas se permiten siempre que no causen molestias a los vecinos.",
+    "puntos": []
+   },
+   {
+    "texto": "DÉCIMO PRIMERO: Se firman tres ejemplares.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c13",
+  "tipo": "arriendo",
+  "titulo": "Arriendo de pieza con baño",
+  "clausulas": [
+   {
+    "texto": "Yo, Arrendador Trece Ejemplo, RUT 7.131.313-1, le arriendo a Arrendataria Trece Ejemplo, RUT 21.131.313-1, una pieza con baño propio en el segundo piso de mi casa de calle Supuesta 77, en Iquique, para que viva ahí.",
+    "puntos": []
+   },
+   {
+    "texto": "El arriendo es por mes, sin fecha de término.",
+    "puntos": []
+   },
+   {
+    "texto": "Son $230.000 al mes, con agua y luz incluidas.",
+    "puntos": []
+   },
+   {
+    "texto": "Si necesito la pieza, le aviso por WhatsApp y tiene 15 días para irse.",
+    "puntos": [
+     {
+      "punto": "a-aviso",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Si se atrasa en pagar, puedo ponerle candado a la puerta y guardar sus cosas en la bodega hasta que se ponga al día.",
+    "puntos": [
+     {
+      "punto": "a-desalojo",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Yo tengo llave y puedo entrar a la pieza cuando quiera a mirar que esté todo en orden.",
+    "puntos": [
+     {
+      "punto": "a-entrar",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "Por cada día de atraso se pagan $3.000 más.",
+    "puntos": [
+     {
+      "punto": "a-multa",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "No se permiten fiestas ni alojar a otras personas sin preguntar.",
+    "puntos": []
+   },
+   {
+    "texto": "La basura se saca los martes y viernes.",
+    "puntos": []
+   },
+   {
+    "texto": "Firmamos los dos.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c14",
+  "tipo": "arriendo",
+  "titulo": "Arriendo de la casa de la abuela",
+  "clausulas": [
+   {
+    "texto": "Este es un arriendo entre la familia propietaria, representada por Arrendador Catorce Ejemplo, RUT 10.141.414-1, y los arrendatarios Arrendatario Catorce Ejemplo, RUT 16.141.414-1, y señora, por la casa de Camino Imaginario sin número, Limache.",
+    "puntos": []
+   },
+   {
+    "texto": "El arriendo dura un año desde el primero de mayo.",
+    "puntos": []
+   },
+   {
+    "texto": "Se pagan $350.000 los primeros diez días del mes.",
+    "puntos": []
+   },
+   {
+    "texto": "Si hay atraso, conversamos y vemos cómo ponerse al día; no se cobra ningún recargo ni multa.",
+    "puntos": [
+     {
+      "punto": "a-multa",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Las cosas chicas, como cambiar ampolletas, destapar el lavaplatos o arreglar una manilla, las ven ustedes. Lo grande, como el techo, el pozo o la fosa, lo pagamos nosotros.",
+    "puntos": [
+     {
+      "punto": "a-reparaciones",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Para ir a ver la casa o cortar la fruta del patio vamos a avisar antes y ponernos de acuerdo en el día.",
+    "puntos": [
+     {
+      "punto": "a-entrar",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Aunque se atrasen, nadie de la familia va a entrar a sacar cosas ni a cortar el agua; si no hay arreglo se verá en el tribunal.",
+    "puntos": [
+     {
+      "punto": "a-desalojo",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "El jardín se riega y se mantiene como está.",
+    "puntos": []
+   },
+   {
+    "texto": "Hay un perro del vecino que a veces cruza, no hay que darle comida.",
+    "puntos": []
+   },
+   {
+    "texto": "Si ustedes quieren irse antes del año, deben pagar dos meses de arriendo como compensación.",
+    "puntos": [
+     {
+      "punto": "a-salida",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "Firmamos todos y nos quedamos con copia.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c15",
+  "tipo": "arriendo",
+  "titulo": "Contrato de arrendamiento de vivienda social",
+  "clausulas": [
+   {
+    "texto": "Cláusula primera.- Entre don Arrendador Quince Ejemplo, RUT 11.151.515-1, y doña Arrendataria Quince Ejemplo, RUT 17.151.515-1, se conviene el arrendamiento de la vivienda de Block C, departamento 14, Villa Ficticia, Maipú.",
+    "puntos": []
+   },
+   {
+    "texto": "Cláusula segunda.- El arrendamiento será de duración indefinida, a contar del día de hoy.",
+    "puntos": []
+   },
+   {
+    "texto": "Cláusula tercera.- El arrendador podrá poner fin al presente contrato en la oportunidad que estime conveniente, bastando para ello el envío de un correo electrónico con treinta días de antelación.",
+    "puntos": [
+     {
+      "punto": "a-aviso",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula cuarta.- La renta será de $260.000 mensuales, reajustada cada seis meses según IPC.",
+    "puntos": []
+   },
+   {
+    "texto": "Cláusula quinta.- Transcurridos cinco días de atraso, se entenderá que la arrendataria abandona la vivienda, quedando el arrendador habilitado para recuperar de inmediato la tenencia y disponer de los enseres que allí permanezcan.",
+    "puntos": [
+     {
+      "punto": "a-desalojo",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula sexta.- La arrendataria deja sin efecto, por este acto y a favor del arrendador, los plazos, avisos y prórrogas que las normas sobre arriendo de predios urbanos establecen en su beneficio.",
+    "puntos": [
+     {
+      "punto": "a-renuncia",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula séptima.- Serán de cuenta de la arrendataria las reparaciones de cualquier naturaleza y cuantía, incluidas las del techo, los muros y las redes sanitarias.",
+    "puntos": [
+     {
+      "punto": "a-reparaciones",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "Cláusula octava.- La arrendataria se obliga a no causar ruidos molestos y a mantener el aseo.",
+    "puntos": []
+   },
+   {
+    "texto": "Cláusula novena.- Las cuentas de servicios deberán estar al día al momento de la entrega.",
+    "puntos": []
+   },
+   {
+    "texto": "Cláusula décima.- Se deja constancia del estado de la vivienda mediante fotografías firmadas por ambas partes.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c16",
+  "tipo": "arriendo",
+  "titulo": "Contrato de arriendo departamento estudiante",
+  "clausulas": [
+   {
+    "texto": "PRIMERO.- Arriendos Cordillera de Papel SpA, RUT 76.000.116-0, arrienda a don Arrendatario Dieciséis Ejemplo, RUT 22.161.616-1, el departamento 505 de calle Irreal 210, Valdivia, siendo codeudor solidario su apoderado.",
+    "puntos": []
+   },
+   {
+    "texto": "SEGUNDO.- El contrato rige desde el 1 de marzo hasta el 31 de diciembre del presente año.",
+    "puntos": []
+   },
+   {
+    "texto": "TERCERO.- La renta es de $310.000 mensuales, más gastos comunes.",
+    "puntos": []
+   },
+   {
+    "texto": "CUARTO.- En caso de no pago, la arrendadora ejercerá las acciones que correspondan ante el tribunal competente para obtener el cobro y la restitución del departamento.",
+    "puntos": [
+     {
+      "punto": "a-desalojo",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "QUINTO.- La mora en el pago devengará una multa de 1 UF por cada semana o fracción de retardo.",
+    "puntos": [
+     {
+      "punto": "a-multa",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "SEXTO.- El arrendatario facilitará el ingreso a un representante de la arrendadora para exhibir el inmueble durante el último mes, avisándole con 48 horas y en horario convenido.",
+    "puntos": [
+     {
+      "punto": "a-entrar",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "SÉPTIMO.- Se prohíbe hacer perforaciones en muros de cerámica y modificar la pintura sin autorización.",
+    "puntos": []
+   },
+   {
+    "texto": "OCTAVO.- El arrendatario reparará a su costa solo los deterioros menores derivados del uso ordinario.",
+    "puntos": [
+     {
+      "punto": "a-reparaciones",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "NOVENO.- La garantía será de un mes y no podrá imputarse al pago de la última renta.",
+    "puntos": []
+   },
+   {
+    "texto": "DÉCIMO.- El codeudor declara conocer y aceptar las obligaciones que asume.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c17",
+  "tipo": "servicios",
+  "titulo": "Contrato de suministro de servicios de internet y televisión",
+  "clausulas": [
+   {
+    "texto": "PRIMERO: Comparecen Telecomunicaciones Austral Imaginaria S.A., RUT 76.000.117-0, en adelante \"la Empresa\", y la persona individualizada en la solicitud de servicio, en adelante \"el Cliente\".",
+    "puntos": []
+   },
+   {
+    "texto": "SEGUNDO: La Empresa proveerá acceso a internet por fibra óptica y un paquete de señales de televisión en el domicilio informado por el Cliente.",
+    "puntos": []
+   },
+   {
+    "texto": "TERCERO: La Empresa se reserva la prerrogativa de modificar en cualquier tiempo la velocidad, la parrilla programática, los valores y las demás condiciones del plan, bastando su publicación en el sitio web.",
+    "puntos": [
+     {
+      "punto": "c-cambios",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "CUARTO: Las modificaciones u ofertas de servicios adicionales que se comuniquen al Cliente se tendrán por aceptadas si éste no manifestare su rechazo dentro de los diez días siguientes.",
+    "puntos": [
+     {
+      "punto": "c-silencio",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "QUINTO: Corresponderá al Cliente acreditar que las interrupciones del servicio o los cargos que objete no obedecen a hechos suyos, presumiéndose entretanto la exactitud de los registros de la Empresa.",
+    "puntos": [
+     {
+      "punto": "c-prueba",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "SEXTO: La Empresa no asumirá responsabilidad alguna, cualquiera fuere su origen, naturaleza o cuantía, por perjuicios derivados de la prestación, deficiencia o suspensión de los servicios, aun cuando medie culpa de sus dependientes.",
+    "puntos": [
+     {
+      "punto": "c-responsabilidad",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "SÉPTIMO: Toda controversia derivada del presente contrato será sometida exclusivamente al conocimiento de los tribunales ordinarios de la ciudad de Santiago, a cuya competencia el Cliente se somete.",
+    "puntos": [
+     {
+      "punto": "c-tribunal",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "OCTAVO: Los equipos se entregan en comodato y deberán ser restituidos al término del contrato en buen estado, salvo el desgaste propio del uso.",
+    "puntos": []
+   },
+   {
+    "texto": "NOVENO: La mora en el pago facultará a la Empresa para cobrar gastos de cobranza equivalentes al veinte por ciento del total adeudado a contar del primer día de retraso.",
+    "puntos": [
+     {
+      "punto": "c-cobranza",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "DÉCIMO: La Empresa tratará los datos personales del Cliente conforme a la legislación vigente.",
+    "puntos": []
+   },
+   {
+    "texto": "UNDÉCIMO: El Cliente declara haber recibido un ejemplar del contrato.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c18",
+  "tipo": "servicios",
+  "titulo": "Contrato de crédito y tarjeta de casa comercial",
+  "clausulas": [
+   {
+    "texto": "1. Partes. Multitiendas Faro Inventado S.A., RUT 76.000.118-0, emite a favor del titular una tarjeta de crédito para compras en sus locales.",
+    "puntos": []
+   },
+   {
+    "texto": "2. Cupo. El cupo inicial es el que figura en la hoja resumen y cualquier aumento requiere la aceptación expresa del titular; su silencio no se entenderá como consentimiento.",
+    "puntos": [
+     {
+      "punto": "c-silencio",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "3. Estados de cuenta. El titular recibirá mensualmente un estado de cuenta por el medio que haya elegido.",
+    "puntos": []
+   },
+   {
+    "texto": "4. Cobranza. Los gastos de cobranza extrajudicial solo se aplicarán transcurridos veinte días de atraso, con los siguientes topes sobre la deuda o cuota vencida: 9% hasta 10 UF, 6% en lo que exceda de 10 y hasta 50 UF, y 3% sobre 50 UF.",
+    "puntos": [
+     {
+      "punto": "c-cobranza",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "5. Término. La emisora solo podrá bloquear o cerrar la tarjeta en caso de mora, uso fraudulento o entrega de antecedentes falsos, informando el motivo al titular.",
+    "puntos": [
+     {
+      "punto": "c-termino",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "6. Errores. Los cargos originados en equivocaciones del sistema o del personal de la emisora serán reversados sin costo alguno y en ningún caso se traspasarán al titular.",
+    "puntos": [
+     {
+      "punto": "c-errores",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "7. Reajustes. La comisión de mantención se expresa en UF, de modo que su equivalencia en pesos variará solo con esa unidad.",
+    "puntos": [
+     {
+      "punto": "c-recargos",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "8. Arbitraje. Cualquier dificultad será resuelta por el árbitro don Juez Privado Ejemplo, designado desde ya por las partes, sin perjuicio de que el consumidor podrá siempre recusarlo y recurrir al tribunal competente.",
+    "puntos": [
+     {
+      "punto": "c-arbitro",
+      "veredicto": "ojo"
+     }
+    ]
+   },
+   {
+    "texto": "9. Seguros. La contratación de seguros asociados es voluntaria y puede dejarse sin efecto en cualquier momento.",
+    "puntos": []
+   },
+   {
+    "texto": "10. Datos. El titular puede solicitar la actualización o eliminación de sus datos de contacto.",
+    "puntos": []
+   },
+   {
+    "texto": "11. Copia. Se entrega copia íntegra al titular.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c19",
+  "tipo": "servicios",
+  "titulo": "Condiciones de matrícula Instituto de Oficios Andes Supuestos",
+  "clausulas": [
+   {
+    "texto": "PRIMERO: El Instituto de Capacitación Andes Supuestos SpA, RUT 76.000.119-0, ofrece al alumno el curso de técnico en refrigeración, con una duración de ocho meses.",
+    "puntos": []
+   },
+   {
+    "texto": "SEGUNDO: El arancel total es de $960.000, pagadero en ocho cuotas mensuales.",
+    "puntos": []
+   },
+   {
+    "texto": "TERCERO: El Instituto podrá, según su disponibilidad y sin derecho a reclamo, cambiar el horario, la sede, el plan de estudios o la modalidad presencial por clases en línea.",
+    "puntos": [
+     {
+      "punto": "c-cambios",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "CUARTO: Durante el año se podrán fijar cuotas extraordinarias por materiales, certificación o mejoramiento de talleres, cuyo pago será obligatorio para todos los matriculados.",
+    "puntos": [
+     {
+      "punto": "c-recargos",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "QUINTO: El Instituto queda facultado para cancelar la matrícula de cualquier alumno cuando así lo estime la dirección, sin necesidad de expresar motivo ni devolver lo pagado.",
+    "puntos": [
+     {
+      "punto": "c-termino",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "SEXTO: Si por fallas en el sistema de recaudación un pago no quedare registrado, el alumno deberá enterarlo nuevamente con sus intereses, sin perjuicio de lo que se resuelva más adelante.",
+    "puntos": [
+     {
+      "punto": "c-errores",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "SÉPTIMO: El alumno deberá asistir al menos al 75% de las clases para rendir el examen final.",
+    "puntos": []
+   },
+   {
+    "texto": "OCTAVO: Para resolver cualquier desacuerdo se designa como árbitro al abogado del Instituto, cuyo fallo será definitivo.",
+    "puntos": [
+     {
+      "punto": "c-arbitro",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "NOVENO: Al firmar, el apoderado y el alumno desisten de acudir al Sernac o a los juzgados de policía local por materias de esta matrícula.",
+    "puntos": [
+     {
+      "punto": "c-renuncia",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "DÉCIMO: El uso de elementos de seguridad en el taller es obligatorio.",
+    "puntos": []
+   },
+   {
+    "texto": "UNDÉCIMO: Este documento se firma en duplicado.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c20",
+  "tipo": "servicios",
+  "titulo": "Contrato de membresía Gimnasio Fuerza Ficticia",
+  "clausulas": [
+   {
+    "texto": "Primera. Gimnasio Fuerza Ficticia Ltda., RUT 76.000.120-0, permite al socio usar sus máquinas y clases grupales en el local de Chillán.",
+    "puntos": []
+   },
+   {
+    "texto": "Segunda. El plan es anual y se paga en doce mensualidades con cargo automático.",
+    "puntos": []
+   },
+   {
+    "texto": "Tercera. La administración puede ajustar la mensualidad cuando lo considere y agregar cargos por uso de camarines, toallas o mantención, que se cobrarán automáticamente en la misma tarjeta sin consulta previa.",
+    "puntos": [
+     {
+      "punto": "c-recargos",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Cuarta. Nos reservamos el derecho de admisión: podemos dar de baja a un socio en cualquier momento y sin explicaciones.",
+    "puntos": [
+     {
+      "punto": "c-termino",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Quinta. El gimnasio no responde jamás por lesiones, accidentes, robos o pérdidas ocurridos en sus dependencias, ni siquiera si se deben a máquinas en mal estado.",
+    "puntos": [
+     {
+      "punto": "c-responsabilidad",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Sexta. Los socios deben usar toalla sobre las máquinas y devolver los discos a su lugar.",
+    "puntos": []
+   },
+   {
+    "texto": "Séptima. El atraso en una cuota genera un cargo de cobranza de $15.000 desde el día siguiente al vencimiento, sea cual sea el monto de la cuota.",
+    "puntos": [
+     {
+      "punto": "c-cobranza",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Octava. Para congelar el plan por viaje o enfermedad se debe presentar un comprobante en recepción.",
+    "puntos": []
+   },
+   {
+    "texto": "Novena. Si el sistema cobra dos veces o carga un plan equivocado, el socio no tendrá derecho a devolución y el exceso quedará como costo asumido por él.",
+    "puntos": [
+     {
+      "punto": "c-errores",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Décima. El socio declara estar en condiciones físicas para hacer ejercicio.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c21",
+  "tipo": "servicios",
+  "titulo": "Presupuesto y condiciones de mudanza",
+  "clausulas": [
+   {
+    "texto": "Fletes y Mudanzas El Carretón de Mentira, RUT 76.000.121-0, se compromete a trasladar los muebles y cajas del cliente desde Quilpué a Curicó el día acordado.",
+    "puntos": []
+   },
+   {
+    "texto": "El valor es de $380.000 y es el precio final: no se cobrará nada más que el cliente no haya aprobado antes.",
+    "puntos": [
+     {
+      "punto": "c-recargos",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "El cliente paga la mitad al reservar y la otra mitad al terminar la descarga.",
+    "puntos": []
+   },
+   {
+    "texto": "Si la empresa rompe o pierde algo por descuido de su gente, lo repara o lo paga. Solo quedan fuera el dinero y las joyas que el cliente no haya declarado.",
+    "puntos": [
+     {
+      "punto": "c-responsabilidad",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "La empresa solo puede suspender el viaje si el cliente no paga la reserva o si el camino está cortado, y en ese caso devuelve lo pagado.",
+    "puntos": [
+     {
+      "punto": "c-termino",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Los artefactos a gas deben estar desconectados antes de que llegue el camión.",
+    "puntos": []
+   },
+   {
+    "texto": "Si después del traslado hay algún problema y no nos ponemos de acuerdo, el cliente puede ir al Sernac o al juzgado que le corresponda según la ley.",
+    "puntos": [
+     {
+      "punto": "c-tribunal",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Si ya surgido un reclamo el cliente quiere probar con un mediador, se puede, pero no está obligado.",
+    "puntos": [
+     {
+      "punto": "c-arbitro",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "El cliente debe indicar si hay escaleras o ascensor en las dos direcciones.",
+    "puntos": []
+   },
+   {
+    "texto": "Se entrega una copia firmada.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c22",
+  "tipo": "servicios",
+  "titulo": "Arreglo de celulares y plan de garantía",
+  "clausulas": [
+   {
+    "texto": "Somos el servicio técnico CeluSana Imaginario, RUT 76.000.122-0, y recibimos tu equipo para revisarlo y repararlo.",
+    "puntos": []
+   },
+   {
+    "texto": "La revisión cuesta $10.000, que se descuentan del arreglo si lo aceptas.",
+    "puntos": []
+   },
+   {
+    "texto": "Si no contestas el presupuesto en 24 horas, damos por hecho que sí y hacemos la reparación, y la pagas.",
+    "puntos": [
+     {
+      "punto": "c-silencio",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Si el equipo sale con otra falla, te toca a ti demostrar que no venía así cuando lo dejaste.",
+    "puntos": [
+     {
+      "punto": "c-prueba",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "No respondemos por nada que le pase al teléfono mientras esté en el local, sea robo, golpe, agua o borrado de datos.",
+    "puntos": [
+     {
+      "punto": "c-responsabilidad",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Haz un respaldo de tus fotos y contactos antes de traer el equipo.",
+    "puntos": []
+   },
+   {
+    "texto": "Al dejar el celular renuncias a la garantía legal y a cualquier reclamo posterior.",
+    "puntos": [
+     {
+      "punto": "c-renuncia",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Los equipos se retiran presentando este comprobante y tu carnet.",
+    "puntos": []
+   },
+   {
+    "texto": "Cualquier juicio se hace solamente en los tribunales de Arica, vivas donde vivas.",
+    "puntos": [
+     {
+      "punto": "c-tribunal",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "Atendemos de lunes a sábado.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c23",
+  "tipo": "servicios",
+  "titulo": "Trato por clases particulares de música",
+  "clausulas": [
+   {
+    "texto": "Yo, Profesora Veintitrés Ejemplo, RUT 15.232.323-2, le doy clases de piano a la hija de la señora Clienta Veintitrés Ejemplo, RUT 13.232.323-2.",
+    "puntos": []
+   },
+   {
+    "texto": "Son cuatro clases al mes, de una hora, en mi casa.",
+    "puntos": []
+   },
+   {
+    "texto": "El mes cuesta $80.000 y solo sube una vez al año según el IPC, avisando antes.",
+    "puntos": [
+     {
+      "punto": "c-recargos",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Si queremos cambiar el día o el precio de otra forma, lo tenemos que conversar y estar las dos de acuerdo.",
+    "puntos": [
+     {
+      "punto": "c-cambios",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Yo puedo dejar de hacer las clases si se deben dos meses; si no hay deuda, aviso con un mes y termino el mes pagado.",
+    "puntos": [
+     {
+      "punto": "c-termino",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Si no me contesta un mensaje sobre un cambio, se entiende que todo sigue igual que antes.",
+    "puntos": [
+     {
+      "punto": "c-silencio",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "La niña debe traer su cuaderno y practicar en la casa.",
+    "puntos": []
+   },
+   {
+    "texto": "Si me equivoco al anotar un pago, la que arregla el error soy yo y no se le cobra de nuevo.",
+    "puntos": [
+     {
+      "punto": "c-errores",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "Las clases que yo suspenda se recuperan otro día.",
+    "puntos": []
+   },
+   {
+    "texto": "En diciembre hay una muestra para las familias, la asistencia es voluntaria.",
+    "puntos": []
+   }
+  ]
+ },
+ {
+  "id": "c24",
+  "tipo": "servicios",
+  "titulo": "Contrato de plan de alarma domiciliaria",
+  "clausulas": [
+   {
+    "texto": "PRIMERO: Seguridad Centinela Inventada SpA, RUT 76.000.124-0, instalará y monitoreará un sistema de alarma en el domicilio del cliente, por una permanencia de 24 meses.",
+    "puntos": []
+   },
+   {
+    "texto": "SEGUNDO: El valor mensual es de 1,2 UF, pagadero mediante cargo en cuenta.",
+    "puntos": [
+     {
+      "punto": "c-recargos",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "TERCERO: La empresa podrá introducir en este contrato las adecuaciones que juzgue convenientes a la operación, las que obligarán al cliente desde que sean informadas en la boleta.",
+    "puntos": [
+     {
+      "punto": "c-cambios",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "CUARTO: Si el cliente no objeta por escrito la incorporación del servicio de guardia móvil en el plazo de cinco días, se entenderá contratado y se facturará.",
+    "puntos": [
+     {
+      "punto": "c-silencio",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "QUINTO: La responsabilidad de la empresa por fallas imputables a ella comprende la reparación de los daños directos acreditados; no responde por hechos de terceros que el monitoreo no haya podido razonablemente evitar.",
+    "puntos": [
+     {
+      "punto": "c-responsabilidad",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "SEXTO: El cliente debe mantener libres los sensores y avisar si cambia de teléfono.",
+    "puntos": []
+   },
+   {
+    "texto": "SÉPTIMO: Las diferencias que surjan entre las partes se resolverán por un árbitro arbitrador que la empresa nombra en este acto, don Árbitro Supuesto Ejemplo.",
+    "puntos": [
+     {
+      "punto": "c-arbitro",
+      "veredicto": "choca"
+     }
+    ]
+   },
+   {
+    "texto": "OCTAVO: Los cobros por cobranza se ajustarán a los porcentajes máximos de la Ley 19.496 y solo después de veinte días corridos desde el vencimiento.",
+    "puntos": [
+     {
+      "punto": "c-cobranza",
+      "veredicto": "bien"
+     }
+    ]
+   },
+   {
+    "texto": "NOVENO: El sistema instalado sigue siendo propiedad de la empresa durante la permanencia.",
+    "puntos": []
+   },
+   {
+    "texto": "DÉCIMO: Las partes fijan su correo electrónico para comunicaciones ordinarias.",
+    "puntos": []
+   }
+  ]
+ }
+]
