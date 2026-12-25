@@ -1,0 +1,32 @@
+/* «Trino» (prefijo tr-): el nombre del ave arriba, el espectrograma con las franjas donde canta y, al lado, lo demás que podría ser. */
+.tr-fila { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 28px; }
+.tr-region { display: grid; gap: 4px; color: var(--mut); font-size: 14.5px; }
+.tr-region select {
+    min-width: min(280px, 80cqi); padding: 8px 28px 8px 0; border: 0; border-bottom: 2px solid var(--linea-2); border-radius: 0; background: transparent;
+    color: var(--txt); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer;
+}
+.tr-region select:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 4px; }
+.tr-region option { background: var(--sup); color: var(--txt); }
+.tr-ejemplos { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; color: var(--mut); font-size: 14.5px; }
+
+.tr-veredicto { display: grid; gap: 2px; }
+.tr-seguro { margin: 0; color: var(--acento); font-size: 15px; font-weight: 700; }
+.tr-nombre { margin: 0; color: var(--txt); font-size: clamp(34px, 9cqi, 54px); font-weight: 800; line-height: 1.02; letter-spacing: -.03em; text-wrap: balance; }
+.tr-nombre-dudoso { font-size: clamp(26px, 6cqi, 34px); }
+.tr-cientifico { margin: 4px 0 0; color: var(--mut); font-size: 16px; }
+
+.tr-espectro { margin: 4px 0 0; display: grid; gap: 8px; --fondo-espectro: var(--fondo-2); --tinta-espectro: var(--acento); }
+.tr-lienzo { position: relative; padding-bottom: 30px; }
+.tr-lienzo canvas { display: block; width: 100%; height: clamp(120px, 26cqi, 190px); border-radius: 10px; }
+.tr-tramo {
+    position: absolute; bottom: 0; left: calc(var(--de) * 100%); width: calc((var(--a) - var(--de)) * 100%); min-width: 4px; padding-top: 6px;
+    border-top: 3px solid var(--txt); color: var(--txt); font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tr-espectro figcaption { color: var(--mut); font-size: 14px; }
+
+.tr-lista { margin: 10px 0 18px; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.tr-lista li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 11px 0 12px; border-bottom: 1px solid var(--linea); position: relative; }
+.tr-lista li::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: calc(var(--p) * 100%); background: var(--acento); }
+.tr-lista-nombre { color: var(--txt); font-size: 16.5px; font-weight: 650; } .tr-lista-nombre i { display: block; color: var(--mut); font-size: 14px; font-weight: 400; }
+.tr-lista b { color: var(--txt); font-size: 16px; font-variant-numeric: tabular-nums; }
+.tr-lista a { grid-column: 1 / -1; justify-self: start; color: var(--cerca); font-size: 14px; }
