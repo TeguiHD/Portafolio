@@ -1,0 +1,45 @@
+/* «Subraya» (prefijo su-): la pregunta arriba, y bajo ella lo que dicen los documentos, con la frase marcada en el texto y en su hoja. */
+.su[data-encima] { outline: 2px dashed var(--acento); outline-offset: 10px; border-radius: 6px; }
+.su-pregunta { display: grid; gap: 10px; min-width: 0; }
+.su-pregunta > label { color: var(--txt); font-size: clamp(20px, 3.4cqi, 24px); font-weight: 700; letter-spacing: -.01em; }
+.su-pregunta > div { display: flex; flex-wrap: wrap; gap: 10px; min-width: 0; }
+.su-pregunta input { flex: 1 1 260px; min-width: 0; min-height: 50px; padding: 0 16px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo); color: var(--txt); font: inherit; font-size: 18px; }
+.su-pregunta input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.su-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; }
+.su-enlace { min-height: 32px; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 3px; cursor: pointer; }
+.su-enlace:hover { text-decoration-color: currentColor; }
+.su-enlace:disabled { opacity: .5; cursor: not-allowed; }
+
+.su-respuesta { display: grid; gap: 12px; min-width: 0; transition: opacity .15s; }
+.su-respuesta[data-vieja] { opacity: .55; }
+.su-respuesta .ia-subtitulo { overflow-wrap: anywhere; text-wrap: pretty; }
+.su-respuesta ol { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.su-respuesta li { display: grid; gap: 18px 32px; min-width: 0; padding: 18px 0; border-bottom: 1px solid var(--linea); }
+.su-respuesta li > div { min-width: 0; }
+/* En pantallas anchas la hoja acompaña a toda la lista: se queda a la vista mientras se baja. */
+@container caso (min-width: 760px) {
+    .su-respuesta ol[data-hoja] { display: grid; grid-template: repeat(5, auto) 1fr / minmax(0, 1fr) minmax(0, 380px); column-gap: 32px; border-top: 0; }
+    .su-respuesta ol[data-hoja] li { display: contents; }
+    .su-respuesta ol[data-hoja] li > div { grid-column: 1; padding: 18px 0; border-top: 1px solid var(--linea); }
+    .su-respuesta .su-hoja { grid-area: 1 / 2 / -1 / 3; position: sticky; top: 92px; align-self: start; }
+}
+.su-respuesta blockquote { margin: 0; max-width: 72ch; padding: 0; border: 0; color: var(--mut); font-size: 17px; font-style: normal; line-height: 1.65; overflow-wrap: anywhere; }
+.su-respuesta mark { padding: .08em .12em; border-radius: 2px; background: #ffe16b; color: #1b1a16; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+/* Los demás resultados se leen de corrido: el primero manda. */
+.su-respuesta li[data-abierto] blockquote { font-size: 19px; }
+.su-donde { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; margin: 8px 0 0; color: var(--mut); font-size: 15px; }
+.su-donde > span { overflow-wrap: anywhere; }
+.su-donde > span:empty { display: none; }
+
+.su-hoja { display: grid; gap: 6px; min-width: 0; margin: 0; }
+.su-papel { position: relative; min-height: 200px; background: #fff; border: 1px solid var(--linea-2); }
+.su-papel canvas { display: block; width: 100%; height: auto; }
+.su-papel span { position: absolute; background: #ffd92e; mix-blend-mode: multiply; }
+.su-hoja figcaption { color: var(--mut); font-size: 14px; }
+
+.su-docs ul { margin: 8px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.su-docs li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; padding: 7px 0; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 16px; }
+.su-docs li > span { min-width: 0; overflow-wrap: anywhere; }
+.su-docs small { color: var(--mut); font-size: 14px; }
+.su-docs button { margin-left: auto; font-size: 15px; }
+@media (forced-colors: active) { .su-respuesta mark { background: Mark; color: MarkText; } }
