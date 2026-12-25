@@ -4,7 +4,8 @@ import { abrirVista, type Vista } from "@/components/tools/documentos/vista";
 import { parrafos } from "./pasajes";
 
 /** Un documento ya abierto: su texto por página (los que no tienen páginas, en una sola) y, si es un PDF, el archivo para mostrarlo. */
-export interface Documento { nombre: string; paginas: string[]; pdf?: Blob }
+export interface Documento { nombre: string; paginas: string[]; pdf?: Blob; /** Qué parte de las letras de un PDF mide menos de 2,5 mm, de 0 a 1. */ diminuta?: number }
+const CHICA = 2.5 / 25.4 * 72;
 /** Por qué uno quedó fuera, dicho para quien lo eligió. */
 export class NoSirve extends Error { constructor(readonly causa: "clave" | "escaneo" | "danado" | "tipo" | "vacio" | "grande") { super(causa); } }
 
@@ -35,11 +36,11 @@ async function dePdf(archivo: Blob, nombre: string, sigue: () => boolean): Promi
     let vista: Vista;
     try { vista = await abrirVista(new Uint8Array(await archivo.arrayBuffer())); } catch (e) { throw new NoSirve(e instanceof ErrorPdf && e.falla !== "danado" ? "clave" : "danado"); }
     try {
-        const paginas: string[] = [];
-        for (let n = 1; n <= vista.numPages && sigue(); n++) { const p = await vista.getPage(n); paginas.push((await leerPagina(p)).texto); p.cleanup(); }
+        const paginas: string[] = []; let letras = 0, chicas = 0;
+        for (let n = 1; n <= vista.numPages && sigue(); n++) { const p = await vista.getPage(n), { texto, trozos } = await leerPagina(p); paginas.push(texto); for (const t of trozos) { const l = t.a - t.de; letras += l; if (t.alto < CHICA) chicas += l; } p.cleanup(); }
         // Un escaneo es una foto de la hoja: no trae letras, o trae apenas el número de página.
         if (paginas.join("").replace(/\s/g, "").length < 20 * paginas.length) throw new NoSirve("escaneo");
-        return { nombre, paginas, pdf: archivo };
+        return { nombre, paginas, pdf: archivo, diminuta: letras ? chicas / letras : 0 };
     } finally { void vista.loadingTask.destroy(); }
 }
 
