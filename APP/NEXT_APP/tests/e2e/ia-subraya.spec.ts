@@ -56,6 +56,23 @@ test("pregunta por vacaciones a una ley que dice «feriado», y marca la frase e
     expect(mal).toEqual([]); expect(envios).toEqual([]);
 });
 
+/** El motor viaja comprimido y sin su largo, así que el total que suma el Worker queda corto: la página usa el peso que declara. */
+test("la descarga nunca dice que bajó más de lo que pesa", async ({ page }) => {
+    await page.addInitScript(() => {
+        class Falso extends EventTarget {
+            postMessage() { setTimeout(() => this.dispatchEvent(new MessageEvent("message", { data: { tipo: "progreso", cargado: 87e6, total: 73e6 } })), 50); }
+            terminate() {}
+        }
+        const Real = window.Worker;
+        window.Worker = new Proxy(Real, { construct: (R, [url, o]) => (String(url).includes("subraya.worker") ? new Falso() : new R(url, o)) }) as typeof Worker;
+    });
+    await page.goto("/ia/subraya");
+    await page.getByRole("button", { name: "Probar con el Código del Trabajo" }).click();
+    await expect(page.getByText(/^Bajando el modelo: 87 MB/)).toHaveText("Bajando el modelo: 87 MB de unos 87 MB", { timeout: 60_000 });
+    const barra = page.getByRole("progressbar", { name: "Descarga del modelo" });
+    expect(await barra.evaluate((b: HTMLProgressElement) => b.value <= b.max && b.max >= 87e6)).toBe(true);
+});
+
 test("un Word y un texto propios: se guardan, se abren sin leerlos de nuevo y lo que no sirve se explica", async ({ page }) => {
     test.setTimeout(240_000);
     const { mal, envios } = oir(page);

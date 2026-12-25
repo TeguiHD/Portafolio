@@ -8,7 +8,8 @@ export class Motor {
     private hilos: Worker[] = [];
     private numero = 0;
     private cerrado = false;
-    constructor(private alBajar: (cargado: number, total: number) => void) {}
+    /** Avisa solo lo bajado: el motor viaja comprimido y sin su largo, así que el total que suma el Worker queda corto. */
+    constructor(private alBajar: (cargado: number) => void) {}
 
     get abierto() { return this.hilos.length > 0; }
     static cuantos(textos: number) {
@@ -26,7 +27,7 @@ export class Motor {
     }
     private async abrir(n: number): Promise<Worker[]> {
         const nuevo = async (primero: boolean) => {
-            const w = new Worker(RUTAS_IA.workerSubraya, { type: "module" }), oir = (e: MessageEvent<Mensaje>) => { if (e.data.tipo === "progreso") this.alBajar(e.data.cargado, e.data.total); };
+            const w = new Worker(RUTAS_IA.workerSubraya, { type: "module" }), oir = (e: MessageEvent<Mensaje>) => { if (e.data.tipo === "progreso") this.alBajar(e.data.cargado); };
             if (primero) w.addEventListener("message", oir);
             try { await this.pedir(w, { tipo: "cargar" }, "listo"); } catch (e) { w.terminate(); throw e; } finally { w.removeEventListener("message", oir); }
             if (this.cerrado) { w.terminate(); throw new Error("cerrado"); }
