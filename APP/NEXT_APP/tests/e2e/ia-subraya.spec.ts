@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { PDFDocument } from "@cantoo/pdf-lib";
 import JSZip from "jszip";
 import { expect, test, type Page } from "@playwright/test";
-import { elegir } from "./archivo-utils";
+import { abrir, elegir } from "./archivo-utils";
 
 /** /ia/subraya con el modelo real: la ley de ejemplo, la frase marcada en su hoja, documentos propios y volver a abrir lo guardado. */
 test.use({ actionTimeout: 20_000 });
@@ -66,7 +66,7 @@ test("la descarga nunca dice que bajó más de lo que pesa", async ({ page }) =>
         const Real = window.Worker;
         window.Worker = new Proxy(Real, { construct: (R, [url, o]) => (String(url).includes("subraya.worker") ? new Falso() : new R(url, o)) }) as typeof Worker;
     });
-    await page.goto("/ia/subraya");
+    await abrir(page, "/ia/subraya");
     await page.getByRole("button", { name: "Probar con el Código del Trabajo" }).click();
     await expect(page.getByText(/^Bajando el modelo: 87 MB/)).toHaveText("Bajando el modelo: 87 MB de unos 87 MB", { timeout: 60_000 });
     const barra = page.getByRole("progressbar", { name: "Descarga del modelo" });
