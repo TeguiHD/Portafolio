@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
     Sun, ChartPie, Filter, Users, FileText, Package, CreditCard, Wallet, TrendingUp, IdCard, Briefcase,
-    Wrench, ChartLine, Mail, FilePlus2, UserPlus, HandCoins, ArrowLeftRight, Banknote, UserCog, Bell, ListChecks, ShieldCheck, Server, Link2,
+    Wrench, ChartLine, Mail, FilePlus2, UserPlus, HandCoins, ArrowLeftRight, Banknote, NotebookPen, UserCog, Bell, ListChecks, ShieldCheck, Server, Link2,
 } from "lucide-react";
 import type { Role } from "@/generated/prisma/client";
 
@@ -26,9 +26,10 @@ export interface Destino {
 }
 
 /** Algo que se hace desde el buscador, sin pasar antes por la sección: abre la página con su formulario listo. */
-export interface Accion { nombre: string; href: string; icono: LucideIcon; permiso: string; tambien?: string }
+export interface Accion { nombre: string; href: string; icono: LucideIcon; permiso: string; tambien?: string; /** Se hace ahí mismo, sin cambiar de página. */ aqui?: "anotar"; tecla?: string }
 
 export const ACCIONES: Accion[] = [
+    { nombre: "Anotar", href: "/admin/apuntes", icono: NotebookPen, permiso: "notes.own", tambien: "apunte nota nueva idea enlace guardar comando", aqui: "anotar", tecla: "n" },
     { nombre: "Nueva propuesta", href: "/admin/cotizaciones?nueva=1", icono: FilePlus2, permiso: "quotations.create", tambien: "crear cotización presupuesto" },
     { nombre: "Nuevo cliente", href: "/admin/clientes?nuevo=1", icono: UserPlus, permiso: "quotations.create", tambien: "crear agregar empresa" },
     { nombre: "Registrar pago", href: "/admin/gestion-comercial/pagos?registrar=1", icono: HandCoins, permiso: "crm.payments.manage", tambien: "cobro abono cuota nuevo" },
@@ -61,6 +62,7 @@ export const GRUPOS: Grupo[] = [
         // Lo del dueño, no de los clientes: sus finanzas personales, su currículum y sus postulaciones.
         nombre: "Personal",
         destinos: [
+            { nombre: "Apuntes", href: "/admin/apuntes", icono: NotebookPen, permiso: "notes.own", tambien: "notas ideas enlaces código guardar", tecla: "n" },
             { nombre: "Finanzas", href: "/admin/finance", icono: TrendingUp, permiso: "finance.view", tambien: "finanzas personales cuentas transacciones presupuesto", tecla: "f" },
             { nombre: "Currículum", href: "/admin/cv-editor", icono: IdCard, permiso: "cv.own.view", tambien: "cv editor" },
             { nombre: "Postulaciones", href: "/admin/jobs", icono: Briefcase, permiso: "jobs.vacancies.view", tambien: "empleos vacantes trabajos", tecla: "e" },
@@ -81,19 +83,27 @@ export const GRUPOS: Grupo[] = [
             { nombre: "Seguridad", href: "/admin/security", icono: ShieldCheck, permiso: "security.view", tambien: "amenazas bloqueos", tecla: "s" },
             { nombre: "Auditoría", href: "/admin/audit", icono: ListChecks, permiso: "audit.view", tambien: "registro bitácora", tecla: "a" },
             { nombre: "Notificaciones", href: "/admin/notifications", icono: Bell, permiso: "notifications.view", tambien: "avisos" },
+            { nombre: "Conexiones", href: "/admin/connections", icono: Link2, permiso: "connections.view", tambien: "compartir colaboración" },
             { nombre: "Servidor", href: "/admin/servidor", icono: Server, permiso: "security.view", roles: ["SUPERADMIN"], tambien: "vm sistema cpu memoria disco respaldo base de datos" },
-        ],
-    },
-    {
-        nombre: "Colaboración",
-        destinos: [
-            { nombre: "Conexiones", href: "/admin/connections", icono: Link2, permiso: "connections.view", tambien: "compartir" },
         ],
     },
 ];
 
+/**
+ * Los grupos plegados del menú se guardan en una cookie, no en el navegador: así el servidor ya los pinta plegados y el
+ * menú no salta al cargar. Sin cookie parte plegada Administración, que se usa poco: así el menú cabe entero en un portátil.
+ */
+export const COOKIE_PLEGADOS = "panel-plegados";
+const PLEGADOS_AL_PARTIR = ["Administración"];
+export function leerPlegados(cookie: string | undefined): string[] {
+    if (cookie === undefined) return PLEGADOS_AL_PARTIR;
+    let t = ""; try { t = decodeURIComponent(cookie); } catch { return PLEGADOS_AL_PARTIR; }
+    return GRUPOS.map((g) => g.nombre).filter((n) => t.split(",").includes(n));
+}
+export const cookiePlegados = (l: string[]) => `${COOKIE_PLEGADOS}=${encodeURIComponent(l.join(","))}; path=/admin; max-age=31536000; samesite=lax`;
+
 /** Lo más usado, para la barra inferior en celular (en este orden, si hay permiso). */
-export const EN_CELULAR = ["/admin", "/admin/cotizaciones", "/admin/clientes", "/admin/contact", "/admin/finance", "/admin/gestion-comercial/pipeline"];
+export const EN_CELULAR = ["/admin", "/admin/cotizaciones", "/admin/clientes", "/admin/contact", "/admin/apuntes", "/admin/finance", "/admin/gestion-comercial/pipeline"];
 
 export function puede(d: Destino, permisos: string[], rol: Role): boolean {
     return permisos.includes(d.permiso) && (!d.roles || d.roles.includes(rol));
@@ -108,6 +118,7 @@ export function activo(href: string, ruta: string): boolean {
 
 /** Nombres para las migas: los de la navegación más algunas rutas internas. */
 const OTRAS: Record<string, string> = {
+    "/admin/buscar": "Buscar",
     "/admin/profile": "Mi perfil",
     "/admin/gestion-comercial": "Comercial",
     "/admin/gestion-comercial/clientes": "Clientes",

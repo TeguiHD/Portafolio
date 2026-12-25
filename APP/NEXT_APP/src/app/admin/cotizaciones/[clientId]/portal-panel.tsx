@@ -104,7 +104,7 @@ export default function PortalPanel({ clientId, clientSlug, clientName, activo, 
                 </div>
             </div>
 
-            <div className="grid gap-x-6 border-y border-[var(--linea)] text-sm sm:grid-cols-2">
+            <div className="grid gap-x-6 border-y border-[var(--linea)] text-sm sm:grid-cols-2 sm:items-start">
                 <div className="flex items-center justify-between gap-2 py-1">
                     <span className="text-[var(--mut)]">Dirección</span>
                     <button type="button" onClick={copiarDireccion} aria-label="Copiar la dirección del portal: devnico.cl/cotizacion"

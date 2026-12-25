@@ -249,16 +249,9 @@ export default function ContactPageClient() {
         <div className="max-w-[1180px] space-y-8">
             {/* Encabezado */}
             <header>
-                <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-1 ad-titulo">
-                    Mensajes de contacto
-                    {unreadCount > 0 && (
-                        <span className="text-[15px] font-semibold tracking-normal text-[var(--acento)]">
-                            {unreadCount} sin leer
-                        </span>
-                    )}
-                </h1>
+                <h1 className="ad-titulo">Mensajes de contacto</h1>
                 <p className="mt-1 text-[15px] text-[var(--mut)]">
-                    Gestiona los mensajes del formulario de contacto.
+                    Lo que llega por el formulario del sitio. {unreadCount > 0 ? <b className="font-semibold text-[var(--acento)]">{unreadCount} sin leer</b> : "Está todo leído."}
                 </p>
             </header>
 

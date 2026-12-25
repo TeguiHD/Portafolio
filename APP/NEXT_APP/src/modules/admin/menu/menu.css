@@ -1,0 +1,13 @@
+/* Menú de acciones de una fila (MenuMas.tsx). En la capa de arriba: su posición es la del documento, así se va con la fila al desplazar. */
+.ad-menu { position: absolute; inset: auto; margin: 0; padding: 5px; min-width: 220px; max-width: calc(100vw - 16px); list-style: none; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--sup); color: var(--txt); box-shadow: 0 18px 44px -18px rgb(0 0 0 / .55); }
+/* Se mide ya abierto: hasta tener su lugar no se ve. */
+.ad-menu:not([data-puesto]) { opacity: 0; }
+.ad-menu button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 42px; padding: 8px 11px; border: 0; border-radius: 8px; background: none; color: inherit; font: inherit; font-size: 14.5px; text-align: start; cursor: pointer; }
+.ad-menu svg { flex: none; color: var(--mut); }
+.ad-menu button:disabled { opacity: .5; cursor: default; }
+.ad-menu button:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+@media (hover: hover) { .ad-menu button:hover:not(:disabled) { background: color-mix(in srgb, var(--txt) 6%, transparent); } }
+.ad-menu [data-peligro] :is(button, svg) { color: var(--error); }
+/* Lo que borra va aparte, para no tocarlo de paso. */
+.ad-menu li:not([data-peligro]) + [data-peligro] { margin-top: 5px; padding-top: 5px; border-top: 1px solid var(--linea); }
+@media (max-width: 760px) { .ad-menu button { min-height: 46px; } }

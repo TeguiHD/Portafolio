@@ -6,7 +6,7 @@ import type { Destino } from "./navegacion";
 const Teclas = ({ de }: { de: string[] }) => <span className="ad-teclas">{de.map((t, i) => <kbd key={i}>{t}</kbd>)}</span>;
 
 /** La hoja de atajos (tecla ?). Los de una tecla se pueden apagar: a quien dicta o usa otro teclado le estorban. */
-export function Atajos({ refDialogo, buscar, destinos, activos, alCambiar }: { refDialogo: React.RefObject<HTMLDialogElement | null>; buscar: string; destinos: Destino[]; activos: boolean; alCambiar: (v: boolean) => void }) {
+export function Atajos({ refDialogo, buscar, anotar, destinos, activos, alCambiar }: { refDialogo: React.RefObject<HTMLDialogElement | null>; buscar: string; anotar: boolean; destinos: Destino[]; activos: boolean; alCambiar: (v: boolean) => void }) {
     return (
         <dialog ref={refDialogo} className="ad-dialogo ad-atajos" aria-labelledby="ad-atajos-t" {...{ closedby: "any" }}>
             <header>
@@ -16,6 +16,7 @@ export function Atajos({ refDialogo, buscar, destinos, activos, alCambiar }: { r
             <div className="ad-atajos-cuerpo">
                 <dl>
                     <div><dt>Buscar o hacer algo</dt><dd><Teclas de={[buscar]} />{activos ? <> o <Teclas de={["/"]} /></> : null}</dd></div>
+                    {activos && anotar ? <div><dt>Anotar algo</dt><dd><Teclas de={["N"]} /></dd></div> : null}
                     {activos ? <div><dt>Ver esta ayuda</dt><dd><Teclas de={["?"]} /></dd></div> : null}
                 </dl>
                 {activos ? <>

@@ -3,14 +3,15 @@ import { requirePagePermission } from "@/lib/page-security";
 import { hasPermission } from "@/lib/permission-check";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, FileText, Eye, ChevronRight } from "lucide-react";
+import { FileText, Eye } from "lucide-react";
 import CreateQuotationModal from "./create-modal";
 import QuotationsList from "./quotations-list";
 import type { Role } from '@/generated/prisma/client';
 import { MARCA_PORTAL } from "@/lib/quotation-signature";
 import { decryptData } from "@/lib/security.server";
 import PortalPanel, { type IngresoPortal } from "./portal-panel";
-import { ENLACE, FOCO, H1, INICIALES } from "@/modules/quotations/estilos";
+import { BOTON_SEC, H1 } from "@/modules/quotations/estilos";
+import { Miga } from "@/modules/admin/armazon/miga";
 
 const NOMBRE_PAIS = new Intl.DisplayNames(["es"], { type: "region" });
 
@@ -169,56 +170,25 @@ export default async function ClientQuotationsPage({
 
             <header className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
                 <div className="min-w-0">
-                    <nav aria-label="Ruta" className="mb-3">
-                        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[var(--mut)]">
-                            <li>
-                                <Link href="/admin/cotizaciones" className={`inline-flex min-h-11 items-center gap-1 rounded-sm transition-colors duration-150 hover:text-[var(--txt)] ${FOCO}`}>
-                                    <ArrowLeft size={14} aria-hidden="true" />
-                                    Propuestas
-                                </Link>
-                            </li>
-                            <li aria-hidden="true"><ChevronRight size={14} /></li>
-                            <li aria-current="page" className="max-w-[200px] truncate font-medium text-[var(--txt)]">{client.name}</li>
-                            {client.userId === session.user.id && (
-                                <>
-                                    <li aria-hidden="true"><ChevronRight size={14} /></li>
-                                    <li>
-                                        <Link href={`/admin/clientes/${client.id}`} className={`inline-flex min-h-11 items-center ${ENLACE}`}>Ver ficha</Link>
-                                    </li>
-                                </>
-                            )}
-                        </ol>
-                    </nav>
-                    <h1 className={`${H1} flex items-center gap-3`}>
-                        <span aria-hidden="true" className={`${INICIALES} size-10 text-sm`}>
-                            {client.name.substring(0, 2).toUpperCase()}
-                        </span>
-                        <span className="min-w-0 break-words">{client.name}</span>
-                    </h1>
+                    <Miga nombre={client.name} />
+                    <h1 className={`${H1} break-words`}>{client.name}</h1>
+                    <p className="mt-1 text-[15px] text-[var(--mut)]">Sus propuestas{esDueno ? " y su portal" : ""}</p>
                 </div>
 
                 {/* Solo quien es dueño, superadmin o tiene el cliente compartido con edición puede crear */}
-                {canCreateForClient && (
-                    <CreateQuotationModal
-                        clientId={client.id}
-                        clientSlug={client.slug}
-                        clientName={client.name}
-                        autoOpen={action === "new"}
-                        initialProjectName={typeof project === "string" ? project : undefined}
-                    />
-                )}
+                <div className="flex flex-wrap gap-2">
+                    {client.userId === session.user.id && <Link href={`/admin/clientes/${client.id}`} className={BOTON_SEC}>Ver ficha</Link>}
+                    {canCreateForClient && (
+                        <CreateQuotationModal
+                            clientId={client.id}
+                            clientSlug={client.slug}
+                            clientName={client.name}
+                            autoOpen={action === "new"}
+                            initialProjectName={typeof project === "string" ? project : undefined}
+                        />
+                    )}
+                </div>
             </header>
-
-            {esDueno && (
-                <PortalPanel
-                    clientId={client.id}
-                    clientSlug={client.slug}
-                    clientName={client.name}
-                    activo={client.isActive}
-                    canEdit={canEdit}
-                    ingresos={ingresos}
-                />
-            )}
 
             {client.quotations.length === 0 ? (
                 <div className="border-y border-[var(--linea)] py-12 text-center">
@@ -248,6 +218,17 @@ export default async function ClientQuotationsPage({
                     canEdit={canEdit && esDueno}
                     canDelete={canDelete && esDueno}
                     canCobrar={canCobrar}
+                />
+            )}
+
+            {esDueno && (
+                <PortalPanel
+                    clientId={client.id}
+                    clientSlug={client.slug}
+                    clientName={client.name}
+                    activo={client.isActive}
+                    canEdit={canEdit}
+                    ingresos={ingresos}
                 />
             )}
         </div>

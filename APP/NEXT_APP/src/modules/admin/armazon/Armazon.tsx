@@ -4,12 +4,15 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { signOut } from "next-auth/react";
-import { ArrowUpRight, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { ArrowUpRight, ChevronDown, LogOut, Menu, Moon, NotebookPen, Search, Sun, X } from "lucide-react";
 import type { Role } from "@/generated/prisma/client";
 import { cambiarTema } from "@/modules/esqueleto/tema";
 import { useAtajo } from "@/hooks/useAtajo";
+import { Anotar } from "@/modules/admin/apuntes/Anotar";
+import { anotar } from "@/modules/admin/apuntes/eventos";
 import { NotificationButton } from "@/modules/admin/components/NotificationPanel";
-import { ACCIONES, GRUPOS, INICIO, EN_CELULAR, activo, migas, puede, type Destino } from "./navegacion";
+import { ACCIONES, GRUPOS, INICIO, EN_CELULAR, activo, cookiePlegados, migas, puede, type Destino } from "./navegacion";
+import { useMigaDe } from "./miga";
 import { anotarReciente, guarda, leerRecientes, leerTecla } from "./paleta";
 import { AppPanel, InstalarPanel } from "./AppPanel";
 import { Buscador } from "./Buscador";
@@ -34,10 +37,12 @@ interface Usuario { id: string; name: string | null; email: string; role: Role; 
  * En celular: barra inferior con lo más usado y «Más» con el resto.
  * Los permisos y roles son los de siempre; sin 2FA, todo queda bloqueado y se va a Mi perfil.
  */
-export function Armazon({ user, permisos, conteos = {}, children }: { user: Usuario; permisos: string[]; conteos?: Conteos; children: ReactNode }) {
+export function Armazon({ user, permisos, conteos = {}, plegados: alPartir, children }: { user: Usuario; permisos: string[]; conteos?: Conteos; plegados: string[]; children: ReactNode }) {
     const ruta = usePathname() || "/admin";
     const router = useRouter();
     const atajo = useAtajo("K");
+    const miga = useMigaDe(ruta), rastro = migas(ruta);
+    if (miga && rastro.length) rastro[rastro.length - 1]!.nombre = miga;
     const bloqueado = user.mfaEnabled !== true;
     const falta2fa = bloqueado && ruta !== "/admin/profile";
 
@@ -55,8 +60,12 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
     const todos = useMemo(() => [...(conInicio ? [INICIO] : []), ...grupos.flatMap((g) => g.destinos)], [conInicio, grupos]);
     const celular = useMemo(() => EN_CELULAR.map((h) => todos.find((d) => d.href === h)).filter((d): d is Destino => Boolean(d)).slice(0, 4), [todos]);
 
+    const [plegados, setPlegados] = useState(alPartir);
+    const plegar = (g: string) => { const l = plegados.includes(g) ? plegados.filter((x) => x !== g) : [...plegados, g]; setPlegados(l); document.cookie = cookiePlegados(l); };
+
     const acciones = useMemo(() => ACCIONES.filter((a) => permisos.includes(a.permiso)), [permisos]);
 
+    const anota = !bloqueado && permisos.includes("notes.own");
     const buscador = useRef<HTMLDialogElement>(null), mas = useRef<HTMLDialogElement>(null), ayuda = useRef<HTMLDialogElement>(null);
     const [recientes, setRecientes] = useState<string[]>([]), [atajos, setAtajos] = useState(true);
     const abrirBuscador = useCallback(() => { const d = buscador.current; if (d && !d.open) { mas.current?.close(); d.showModal(); } }, []);
@@ -74,11 +83,11 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
             if (!p) return;
             if (p.que === "espera") { conG = Date.now(); return; }
             e.preventDefault();
-            if (p.que === "ir") router.push(p.href); else if (p.que === "buscar") abrirBuscador(); else abrirAyuda();
+            if (p.que === "ir") router.push(p.href); else if (p.que === "buscar") abrirBuscador(); else if (p.que === "ayuda") abrirAyuda(); else if (anota) anotar();
         };
         addEventListener("keydown", tecla);
         return () => removeEventListener("keydown", tecla);
-    }, [abrirBuscador, abrirAyuda, atajos, bloqueado, todos, router]);
+    }, [abrirBuscador, abrirAyuda, anota, atajos, bloqueado, todos, router]);
     // Al cambiar de página se cierra lo que esté abierto, y la sección queda entre las recientes.
     useEffect(() => {
         buscador.current?.close(); mas.current?.close(); ayuda.current?.close();
@@ -95,18 +104,26 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
         );
     }
 
+    // En celular («Más») todo va abierto; en el riel, un grupo plegado sigue mostrando la sección en la que se está.
     const lista = (alElegir?: () => void) => (
         <>
             {conInicio ? <Enlace d={INICIO} ruta={ruta} bloqueado={bloqueado} alElegir={alElegir} /> : null}
-            {grupos.map((g) => (
-                <div key={g.nombre} className="ad-grupo" role="group" aria-label={g.nombre}>
-                    <p aria-hidden="true">{g.nombre}</p>
-                    {g.destinos.map((d) => <Enlace key={d.href} d={d} ruta={ruta} bloqueado={bloqueado} n={d.contador ? conteos[d.contador] : undefined} alElegir={alElegir} />)}
+            {grupos.map((g) => {
+                const cerrado = !alElegir && plegados.includes(g.nombre), id = `ad-grupo-${GRUPOS.findIndex((x) => x.nombre === g.nombre)}`;
+                const n = cerrado ? g.destinos.reduce((s, d) => s + (d.contador ? conteos[d.contador] ?? 0 : 0), 0) : 0;
+                return (
+                <div key={g.nombre} className="ad-grupo" role="group" aria-label={g.nombre} id={alElegir ? undefined : id}>
+                    {alElegir ? <p aria-hidden="true">{g.nombre}</p> : (
+                        <button type="button" className="ad-plegar" aria-expanded={!cerrado} aria-controls={id} onClick={() => plegar(g.nombre)}>
+                            {g.nombre}{n ? <small aria-label={`${n} pendientes`}>{n}</small> : null}<ChevronDown size={15} aria-hidden="true" />
+                        </button>
+                    )}
+                    {g.destinos.filter((d) => !cerrado || activo(d.href, ruta)).map((d) => <Enlace key={d.href} d={d} ruta={ruta} bloqueado={bloqueado} n={d.contador ? conteos[d.contador] : undefined} alElegir={alElegir} />)}
                 </div>
-            ))}
+                );
+            })}
         </>
     );
-    const rastro = migas(ruta);
     const aqui = rastro[rastro.length - 1]?.nombre ?? "Panel";
 
     return (
@@ -127,6 +144,7 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
                     <button type="button" className="ad-buscar" onClick={abrirBuscador} aria-haspopup="dialog" aria-label="Buscar en el panel">
                         <Search size={17} aria-hidden="true" /><span>Buscar o hacer algo</span><kbd>{atajo}</kbd>
                     </button>
+                    {anota ? <button type="button" className="ad-icono" onClick={() => anotar()} aria-haspopup="dialog" aria-label="Anotar algo" title={atajos ? "Anotar algo (N)" : "Anotar algo"}><NotebookPen size={18} aria-hidden="true" /></button> : null}
                     <div className="ad-avisos"><NotificationButton /></div>
                     <a className="ad-icono ad-solo-ancho" href="/" target="_blank" rel="noopener" aria-label="Ver el sitio (nueva pestaña)" title="Ver el sitio"><ArrowUpRight size={18} aria-hidden="true" /></a>
                     <button type="button" className="ad-icono" onClick={() => signOut({ callbackUrl: matchMedia("(display-mode: standalone)").matches ? "/acceso" : "/" })} aria-label="Cerrar sesión" title="Cerrar sesión"><LogOut size={18} aria-hidden="true" /></button>
@@ -160,7 +178,8 @@ export function Armazon({ user, permisos, conteos = {}, children }: { user: Usua
             </dialog>
 
             <Buscador refDialogo={buscador} destinos={bloqueado ? SIN_NADA : todos} acciones={bloqueado ? SIN_NADA : acciones} recientes={recientes} atajos={atajos && !bloqueado} alVerAtajos={abrirAyuda} />
-            <Atajos refDialogo={ayuda} buscar={atajo} destinos={todos} activos={atajos} alCambiar={cambiarAtajos} />
+            <Atajos refDialogo={ayuda} buscar={atajo} anotar={anota} destinos={todos} activos={atajos} alCambiar={cambiarAtajos} />
+            {anota ? <Anotar /> : null}
         </div>
     );
 }

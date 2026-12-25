@@ -39,7 +39,8 @@ export function nombrePieza(o: string): string {
 }
 /** Los botones de la historia de la portada. */
 export function nombreHistoria(o: string): string {
-    const [que, v = ""] = o.split(":");
+    // Las visitas viejas quedaron guardadas con guion («elige-lirios»).
+    const [que, v = ""] = o.split(/[:-](.*)/s);
     return que === "escena" ? `Saltó a «${NOMBRES[Number(v) - 1] ?? v}»` : que === "elige" ? `Cambió el ramo a ${v}` : que === "pide" ? `Pidió ${v}` : o;
 }
 const EN_CONTACTO: Record<string, string> = { abre: "Abrir el formulario de contacto", escribe: "Escribir en el formulario", envia: "Enviar un mensaje", "copia-correo": "Copiar el correo" };

@@ -18,7 +18,8 @@ import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { copiarTexto } from "@/lib/tools/copiar";
-import { BARRA, BOTON_PELIGRO, BOTON_SEC, CHIP, CHIP_NEUTRO, FOCO, SOBRE } from "@/modules/quotations/estilos";
+import { MenuMas, type OpcionMenu } from "@/modules/admin/menu/MenuMas";
+import { BARRA, BOTON_ICONO, BOTON_SEC, CHIP, CHIP_NEUTRO, FOCO, SOBRE } from "@/modules/quotations/estilos";
 
 interface QuotationCardProps {
     quotation: {
@@ -170,6 +171,24 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
         }
     };
 
+    const anularFirma = async () => {
+        if (!(await confirmar({
+            titulo: `¿Anular la firma de ${quotation.firma?.nombre}?`,
+            detalle: "La propuesta vuelve a Pendiente y el cliente podrá firmar de nuevo.",
+            accion: "Anular firma",
+            peligro: true,
+        }))) return;
+        startAnular(async () => {
+            const r = await anularFirmaAction(quotation.id);
+            if (r.success) {
+                toast.success("Firma anulada");
+                router.refresh();
+            } else {
+                toast.error(r.error || "No se pudo anular la firma");
+            }
+        });
+    };
+
     const formatDate = (date: Date) => {
         return new Date(date).toLocaleDateString("es-CL", {
             day: "2-digit",
@@ -181,7 +200,7 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
 
     const getExpirationText = () => {
         if (isPublic) return null;
-        if (!quotation.codeExpiresAt) return "Código indefinido";
+        if (!quotation.codeExpiresAt) return "El código no vence";
         if (isExpired) return "Código expirado";
 
         const days = Math.ceil((new Date(quotation.codeExpiresAt).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
@@ -192,9 +211,17 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
 
     const puedeCambiarEstado = canEdit && availableTransitions.length > 0;
     const textoVence = getExpirationText();
+    const masAcciones: OpcionMenu[] = [
+        ...(canEdit ? [
+            { nombre: isVisible ? "Ocultar al cliente" : "Mostrar al cliente", icono: isVisible ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />, alElegir: handleToggleVisibility, ocupado: isPending },
+            { nombre: "Acceso y código", icono: <Settings size={17} aria-hidden="true" />, alElegir: () => setShowAccessManager(true), abreDialogo: true },
+            ...(quotation.firma ? [{ nombre: anulando ? "Anulando la firma…" : "Anular la firma", icono: <PenLine size={17} aria-hidden="true" />, alElegir: anularFirma, ocupado: anulando, peligro: true }] : []),
+        ] : []),
+        ...(canDelete ? [{ nombre: isDeleting ? "Eliminando…" : "Eliminar", icono: <Trash2 size={17} aria-hidden="true" />, alElegir: handleDelete, ocupado: isDeleting, peligro: true }] : []),
+    ];
 
     return (
-        <li className={`border-b border-[var(--linea)] py-5 ${isVisible ? "" : "bg-red-500/5 px-3 -mx-3"}`}>
+        <li data-fila={quotation.id} className={`border-b border-[var(--linea)] py-5 ${isVisible ? "" : "bg-red-500/5 px-3 -mx-3"}`}>
             <div className="flex flex-col gap-4">
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                     <div className="min-w-0 flex-1">
@@ -252,33 +279,6 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
                                     {quotation.firma.documentoCambio && ", luego editada"}
                                 </span>
                             )}
-                            {quotation.firma && canEdit && (
-                                <button
-                                    type="button"
-                                    onClick={async () => {
-                                        if (!(await confirmar({
-                                            titulo: `¿Anular la firma de ${quotation.firma?.nombre}?`,
-                                            detalle: "La propuesta vuelve a Pendiente y el cliente podrá firmar de nuevo.",
-                                            accion: "Anular firma",
-                                            peligro: true,
-                                        }))) return;
-                                        startAnular(async () => {
-                                            const r = await anularFirmaAction(quotation.id);
-                                            if (r.success) {
-                                                toast.success("Firma anulada");
-                                                router.refresh();
-                                            } else {
-                                                toast.error(r.error || "No se pudo anular la firma");
-                                            }
-                                        });
-                                    }}
-                                    disabled={anulando}
-                                    className={`min-h-11 rounded-sm px-1 text-xs text-[var(--mut)] underline underline-offset-2 transition-colors duration-150 hover:text-red-400 disabled:opacity-50 md:min-h-0 ${FOCO}`}
-                                >
-                                    {anulando ? "Anulando…" : "Anular firma"}
-                                </button>
-                            )}
-
                             {isPublic ? (
                                 <span className={`${CHIP} bg-emerald-500/10 text-emerald-400`}>
                                     <Globe size={12} aria-hidden="true" />
@@ -298,7 +298,7 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
                             )}
                         </div>
 
-                        <h3 className="text-lg font-semibold text-[var(--txt)]">{quotation.projectName}</h3>
+                        <h3 className="text-lg font-semibold text-pretty text-[var(--txt)]">{quotation.projectName}</h3>
 
                         <p className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--mut)]">
                             <span>{formatDate(quotation.createdAt)}</span>
@@ -317,63 +317,29 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
                         )}
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
+                    {/* A la vista, lo que más se usa; el resto en el menú, con «Eliminar» aparte. */}
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
                         {canRegisterPayment && (
-                            <button type="button" onClick={() => setShowPaymentModal(true)} className={BOTON_SEC}>
+                            <button type="button" onClick={() => setShowPaymentModal(true)} className={`${BOTON_SEC} max-sm:w-full`}>
                                 <DollarSign size={16} aria-hidden="true" className="text-emerald-400" />
-                                <span className="sr-only sm:not-sr-only">Registrar pago</span>
+                                Registrar pago
                             </button>
                         )}
-
-                        {canEdit && (
-                            <button
-                                type="button"
-                                onClick={handleToggleVisibility}
-                                disabled={isPending}
-                                className={isVisible ? BOTON_SEC : BOTON_PELIGRO}
-                                title={isVisible ? "El cliente la ve en su portal" : "El cliente no la ve"}
-                            >
-                                {isVisible ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}
-                                <span className="sr-only">{isVisible ? "Ocultar propuesta" : "Mostrar propuesta"}</span>
-                            </button>
-                        )}
-
-                        <button type="button" onClick={copyLink} className={BOTON_SEC}>
+                        <button type="button" onClick={copyLink} className={`${BOTON_SEC} max-sm:flex-1 max-sm:px-2`}>
                             {copied ? <Check size={16} aria-hidden="true" className="text-emerald-400" /> : <Copy size={16} aria-hidden="true" />}
-                            <span className="sr-only sm:not-sr-only">{copied ? "Copiado" : "Copiar enlace"}</span>
+                            <span>{copied ? "Copiado" : <>Copiar<span className="max-sm:sr-only"> enlace</span></>}</span>
                         </button>
-
-                        <a href={link} target="_blank" rel="noreferrer" className={BOTON_SEC}>
+                        <a href={link} target="_blank" rel="noreferrer" className={`${BOTON_SEC} max-sm:flex-1 max-sm:px-2`}>
                             <ExternalLink size={16} aria-hidden="true" />
-                            <span className="sr-only sm:not-sr-only">Ver</span>
-                            <span className="sr-only"> (se abre en otra pestaña)</span>
+                            Ver<span className="sr-only"> (se abre en otra pestaña)</span>
                         </a>
-
                         {canEdit && (
-                            <button
-                                type="button"
-                                onClick={() => setShowAccessManager(true)}
-                                aria-haspopup="dialog"
-                                className={BOTON_SEC}
-                            >
-                                <Settings size={16} aria-hidden="true" />
-                                <span className="sr-only sm:not-sr-only">Acceso</span>
-                            </button>
-                        )}
-
-                        {canEdit && (
-                            <button type="button" onClick={() => setShowEditModal(true)} className={BOTON_SEC}>
+                            <button type="button" onClick={() => setShowEditModal(true)} className={`${BOTON_SEC} max-sm:flex-1 max-sm:px-2`}>
                                 <Pencil size={16} aria-hidden="true" />
-                                <span className="sr-only sm:not-sr-only">Editar</span>
+                                Editar
                             </button>
                         )}
-
-                        {canDelete && (
-                            <button type="button" onClick={handleDelete} disabled={isDeleting} className={BOTON_PELIGRO}>
-                                <Trash2 size={16} aria-hidden="true" />
-                                <span className="sr-only sm:not-sr-only">{isDeleting ? "Eliminando…" : "Eliminar"}</span>
-                            </button>
-                        )}
+                        <MenuMas de={quotation.folio} opciones={masAcciones} className={`${BOTON_ICONO} border border-[var(--linea-2)]`} />
                     </div>
                 </div>
 
