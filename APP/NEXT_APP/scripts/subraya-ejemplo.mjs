@@ -3,7 +3,8 @@
  * Biblioteca del Congreso Nacional en Ley Chile, puesto en un PDF para poder marcar la frase en su hoja. Sin las notas al margen (qué ley cambió
  * cada línea). Quedaron fuera los artículos de la jornada: la reducción a 40 horas rige por etapas y leerlos sueltos confunde.
  *
- *     curl -o codigo.xml "https://www.leychile.cl/Consulta/obtxml?opt=7&idNorma=207436"
+ * Ley Chile pide ahora una clave para bajar el XML: hay que solicitarla a la Biblioteca del Congreso y guardar la norma 207436 como codigo.xml.
+ *
  *     node scripts/subraya-ejemplo.mjs codigo.xml
  */
 import { readFileSync, writeFileSync } from "node:fs";
