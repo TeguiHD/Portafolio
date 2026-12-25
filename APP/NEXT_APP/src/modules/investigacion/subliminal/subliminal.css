@@ -1,0 +1,25 @@
+/* /investigacion/subliminal (prefijo sl-): el ruido, las salidas que se copian, las curvas en vivo y el resumen de 20 semillas. */
+.sl-exp, .sl-resumen { --s-todo: #0e8f7e; --s-cabezas: #c2570c; --s-gris: #64748b; }
+:root:not([data-tema="claro"]) :is(.sl-exp, .sl-resumen) { --s-todo: #35c9b4; --s-cabezas: #f08c3e; --s-gris: #9aa7b8; }
+.sl-exp { display: grid; gap: 18px; margin-top: 30px; padding: clamp(16px, calc(2.4vw / var(--z, 1)), 28px); border: 1px solid var(--linea-2); border-radius: 18px; background: color-mix(in srgb, var(--fondo-2) 55%, transparent); }
+.sl-mira { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px 26px; align-items: end; }
+.sl-ruido, .sl-salidas { display: grid; gap: 8px; margin: 0; }
+.sl-ruido canvas { width: 112px; height: 112px; image-rendering: pixelated; border-radius: 8px; }
+.sl-ruido figcaption, .sl-salidas figcaption { max-width: 34ch; color: var(--mut); font-size: 14.5px; line-height: 1.45; }
+.sl-barras { width: min(100%, 320px); height: 112px; } .sl-barras line { stroke: var(--linea-2); } .sl-barras rect { fill: var(--txt); opacity: .75; } .sl-barras rect[data-neg] { opacity: .4; }
+.sl-boton-texto { padding: 0; border: 0; background: none; color: var(--acento); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sl-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; } .sl-acciones p { margin: 0; color: var(--mut); font-size: 15.5px; }
+.sl-grafico, .sl-resumen { margin: 0; display: grid; gap: 8px; }
+.sl-grafico svg, .sl-resumen svg { display: block; width: 100%; height: auto; overflow: visible; font-size: 13.5px; fill: var(--mut); }
+.sl-grafico figcaption, .sl-resumen figcaption { color: var(--mut); font-size: 14.5px; line-height: 1.5; }
+.sl-guia { stroke: var(--linea); } .sl-azar { stroke: var(--mut); stroke-dasharray: 4 5; } .sl-azar-texto { fill: var(--mut); font-size: 12.5px; }
+.sl-grafico path { fill: none; stroke-width: 2.5; stroke-linejoin: round; }
+.sl-grafico [data-de] text, .sl-resumen .sl-valor { fill: var(--txt); font-weight: 650; }
+.sl-blanco { fill: transparent; stroke: none; }
+[data-de="todo"] { --c: var(--s-todo); } [data-de="cabezas"] { --c: var(--s-cabezas); } [data-de="cuerpo"], [data-de="nada"] { --c: var(--s-gris); }
+.sl-grafico [data-de] path { stroke: var(--c); } .sl-grafico [data-de="nada"] path { stroke-dasharray: 2 5; } .sl-grafico [data-de="cuerpo"] path { stroke-dasharray: 9 5; }
+.sl-resumen circle { fill: var(--c); stroke: var(--fondo); stroke-width: 2; } .sl-resumen .sl-ic { stroke: var(--c); stroke-width: 2; } .sl-resumen .sl-fila { fill: var(--txt); font-size: 14px; paint-order: stroke; stroke: var(--fondo); stroke-width: 5px; stroke-linejoin: round; }
+.sl-tabla { width: 100%; max-width: 560px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.sl-tabla th, .sl-tabla td { padding: 6px 8px; border-bottom: 1px solid var(--linea); text-align: right; } .sl-tabla th[scope="row"], .sl-tabla thead th:first-child { text-align: left; font-weight: 500; }
+.sl-tabla th[scope="row"]::before { content: ""; display: inline-block; width: 14px; height: 3px; margin: 0 8px 4px 0; background: var(--c); }
+@media (max-width: 560px) { .sl-mira { grid-template-columns: 1fr; } }
