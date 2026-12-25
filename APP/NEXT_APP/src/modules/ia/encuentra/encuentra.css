@@ -1,0 +1,20 @@
+/* «Encuentra» (prefijo en-): la búsqueda arriba, grande; abajo la grilla de fotos con una raya de parecido. */
+.en-busca { display: grid; gap: 10px; }
+.en-busca > label { color: var(--txt); font-size: clamp(20px, 3.4cqi, 24px); font-weight: 700; letter-spacing: -.01em; }
+.en-fila { display: flex; gap: 10px; min-width: 0; }
+.en-fila input { flex: 1; min-width: 0; min-height: 50px; padding: 0 16px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo); color: var(--txt); font: inherit; font-size: 18px; }
+.en-fila input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.en-fila input:disabled { opacity: .6; }
+.en-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; }
+.en-olvidar { padding: 0; border: 0; background: none; color: var(--acento); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.en-olvidar:disabled { color: var(--mut); cursor: default; }
+/* .viva-portada section la haría flex, en fila y con 104 px de relleno: aquí se apila. */
+.viva-portada .en-resultado { display: grid; gap: 14px; min-width: 0; padding: 0; overflow-x: visible; }
+.en-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px 14px; margin: 0; padding: 0; list-style: none; }
+.en-grilla li { position: relative; min-width: 0; padding-bottom: 6px; }
+.en-grilla li::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: calc(var(--p) * 100%); border-radius: 2px; background: var(--acento); }
+.en-grilla a { display: grid; gap: 6px; color: var(--txt); text-decoration: none; }
+.en-grilla img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: var(--fondo-2); }
+.en-grilla a:focus-visible img { outline: 2px solid var(--acento); outline-offset: 2px; }
+.en-nombre { overflow: hidden; color: var(--mut); font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+.en-creditos a { color: inherit; }
