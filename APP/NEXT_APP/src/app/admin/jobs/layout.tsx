@@ -13,13 +13,14 @@ export default async function JobsLayout({ children }: { children: ReactNode }) 
 
     return (
         <div className="max-w-[1180px] space-y-8 max-sm:space-y-6">
+            {/* Arriba del título, como en Finanzas y Visitas. */}
+            <JobsSubNav />
             <header>
                 <h1 className="ad-titulo">
                     Postulaciones
                 </h1>
                 <BajadaPostulaciones />
             </header>
-            <JobsSubNav />
             <div>{children}</div>
         </div>
     );
