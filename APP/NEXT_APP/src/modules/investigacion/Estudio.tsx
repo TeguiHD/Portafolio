@@ -10,6 +10,7 @@ import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { sinCortes } from "@/lib/sin-cortes";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import { Vista } from "@/modules/landing/viva/Vista";
+import { Citar } from "./Citar";
 
 /** Una página de /investigacion: el experimento arriba y debajo qué se prueba, cómo se mide, qué se puede concluir y lo que ya se sabe. */
 export interface Fuente { texto: string; url: string; dice: string }
@@ -22,9 +23,6 @@ export function metadatosDe({ ruta, titulo, descripcion, tarjeta }: Ficha): Meta
 
 /** El texto de un apartado con sus porcentajes pegados al número, esté donde esté dentro de sus etiquetas. */
 const sinSueltos = (n: ReactNode): ReactNode => Children.map(n, (h) => (typeof h === "string" ? sinCortes(h) : isValidElement(h) && (typeof h.type === "string" || h.type === Fragment) ? cloneElement(h as ReactElement<{ children?: ReactNode }>, undefined, sinSueltos((h.props as { children?: ReactNode }).children)) : h));
-
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-const enPalabras = (f: string) => { const [a, m, d] = f.split("-").map(Number); return `${d} de ${MESES[m! - 1]} de ${a}`; };
 
 export function Estudio({ ficha, lead, experimento, apartados, fuentes, datos, sigue }: { ficha: Ficha; lead: string; experimento?: ReactNode; apartados: Apartado[]; fuentes?: Fuente[]; /** Lo que se puede bajar para repetir la medición. */ datos?: Fuente[]; sigue?: { texto: string; ruta: string } }) {
     const linea = lineaDe(ficha.ruta), trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Investigación", path: "/investigacion" }, { name: linea.nombre, path: linea.ruta }];
@@ -62,8 +60,7 @@ export function Estudio({ ficha, lead, experimento, apartados, fuentes, datos, s
                         {fuentes && <ul className="jg-puntos">{fuentes.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer">{f.texto}</a>: {sinCortes(f.dice)}</li>)}</ul>}
                         <div className="inv-cita">
                             {datos && <><h3>Para repetirlo</h3><ul className="jg-puntos">{datos.map((d) => <li key={d.url}><a href={d.url} {...(d.url.startsWith("/") ? { download: "" } : { target: "_blank", rel: "noopener noreferrer" })}>{d.texto}</a>: {d.dice}.</li>)}</ul></>}
-                            <h3>Para citarlo</h3>
-                            <p>Lopetegui, N. ({enPalabras(ficha.fecha)}). <cite>{linea.pregunta}</cite> devnico.cl. <span>{`${SITE_URL}${linea.ruta}`}</span></p>
+                            <Citar cita={{ titulo: linea.pregunta, fecha: ficha.fecha, url: `${SITE_URL}${linea.ruta}` }} />
                         </div>
                         <p className="jg-otro">{sigue && <Link className="enlace-ir" href={sigue.ruta}>{sigue.texto}</Link>}<Link className="enlace-ir" href="/investigacion">Todas las preguntas</Link></p>
                     </Vista>

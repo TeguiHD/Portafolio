@@ -37,3 +37,11 @@ export function contar(dichas: readonly (number | null)[], correctas: readonly n
     dichas.forEach((d, i) => { if (d === null) pasa++; else if (d === correctas[i]) bien++; else mal++; });
     return { bien, mal, pasa };
 }
+
+/** Una respuesta guardada en el equipo de quien participa. */
+export interface Dicha { cuando: string; tema: Tema; opciones: string[]; dijo: number | null; es: number }
+export const esDicha = (x: unknown): x is Dicha => { const d = x as Dicha; return typeof d?.cuando === "string" && d.tema in ENUNCIADO && Array.isArray(d.opciones) && typeof d.es === "number" && (d.dijo === null || typeof d.dijo === "number"); };
+export function enFilas(r: readonly Dicha[]): string[][] {
+    return [["cuando", "pregunta", ...Array.from({ length: OPCIONES }, (_, i) => `opcion_${"abcde"[i]}`), "dijo", "correcta", "resultado"],
+        ...r.map((d) => [d.cuando, ENUNCIADO[d.tema], ...Array.from({ length: OPCIONES }, (_, i) => d.opciones[i] ?? ""), d.dijo === null ? "" : d.opciones[d.dijo] ?? "", d.opciones[d.es] ?? "", d.dijo === null ? "paso" : d.dijo === d.es ? "buena" : "mala"])];
+}

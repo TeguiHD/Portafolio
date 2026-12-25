@@ -213,3 +213,8 @@
 .inv-leyenda li { display: flex; align-items: center; gap: 8px; }
 .inv-leyenda li::before { content: ""; width: 24px; border-top: 3px solid var(--c); }
 .inv-leyenda [data-trazo="rayas"]::before { border-top-style: dashed; } .inv-leyenda [data-trazo="puntos"]::before { border-top-style: dotted; }
+/* Copiar la cita: dos botones de texto y su aviso al lado. */
+.inv-copiar { display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; margin-top: 6px; color: var(--mut); font-size: 15px; }
+.inv-copiar button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; font-size: 16px; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; cursor: pointer; }
+.inv-copiar button:hover { text-decoration-color: currentColor; }
+.inv-a-mano { max-width: 100%; margin: 8px 0 0; padding: 14px; overflow-x: auto; border: 1px solid var(--linea); border-radius: 10px; color: var(--txt); font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
