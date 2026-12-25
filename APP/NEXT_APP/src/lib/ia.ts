@@ -3,7 +3,7 @@
  * guardan nada. Lo que bajan lo publica scripts/modelos-ia.mjs en public/ia/ (desde el propio sitio, sin CDN de afuera).
  * Diseño: docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
-export type SlugIA = "titere" | "recorta" | "boleta" | "cuenta" | "voz" | "lapiz" | "relieve" | "tararea";
+export type SlugIA = "trino" | "sin-manos" | "colorea" | "oido" | "limpia" | "encuentra" | "titere" | "recorta" | "boleta" | "cuenta" | "voz" | "lapiz" | "relieve" | "tararea";
 
 export interface CasoIA {
     slug: SlugIA;
@@ -33,6 +33,14 @@ export const RUTAS_IA = {
     workerRecorta: "/ia/recorta.worker.js",
     workerBoleta: "/ia/boleta.worker.js",
     workerCuenta: "/ia/cuenta.worker.js",
+    workerTrino: "/ia/trino.worker.js",
+    workerColorea: "/ia/colorea.worker.js",
+    workerOido: "/ia/oido.worker.js",
+    workerLimpia: "/ia/limpia.worker.js",
+    workerEncuentra: "/ia/encuentra.worker.js",
+    encuentraTokenizador: "/ia/voz/siglip2-b32-256-7efccb8/tokenizer.json",
+    /** Nombres comunes y registros por región de las especies de Trino (scripts/modelos/trino-datos.py). */
+    trinoDatos: "/ia/tararea/perch-v2-chile-1/aves.json",
     voz: "/ia/voz/",
     mediapipe: "/ia/lapiz/mediapipe-0.10.35",
     manos: "/ia/lapiz/hand_landmarker-float16-1.task",
@@ -43,6 +51,174 @@ export const RUTAS_IA = {
 } as const;
 
 export const CASOS_IA: CasoIA[] = [
+    {
+        slug: "trino",
+        nombre: "Trino",
+        resumen: "Graba un canto o sube un audio y te dice qué ave de Chile es, con qué seguridad y en qué momento canta.",
+        descripcion: "Perch, el modelo con que Google DeepMind estudia la fauna por su sonido, corre aquí mismo en tu navegador. Se dejaron las 486 aves y "
+            + "13 anfibios registrados en Chile, y lo que más se ha visto en tu región pesa a su favor: un canto que se parece al de un ave de la Patagonia "
+            + "no te la propone primero si grabaste en Antofagasta. Sirve para ponerle nombre al pájaro del patio, anotar lo que se oyó en un paseo o salir "
+            + "a escuchar con un curso.",
+        pasos: [
+            "El audio se corta en ventanas de 5 segundos que se pisan a la mitad, y cada una se lleva al mismo volumen.",
+            "Perch v2 escucha cada ventana y le da un puntaje a cada especie. Es el modelo completo con su última capa recortada a las especies de Chile: pesa 31 MB.",
+            "A cada puntaje se le suma cuán común es la especie en Chile o en tu región, según 6,3 millones de registros de GBIF desde 2005.",
+            "Se probó con 194 grabaciones de Chile subidas a iNaturalist después de publicado el modelo: acertó a la primera el 74 % (76 % con la región) y dejó la correcta entre las tres primeras el 87 % (89 %).",
+        ],
+        privacidad: [
+            "El audio no sale de tu equipo: el modelo se baja de este sitio y escucha en tu navegador.",
+            "Cuando no se oye un ave con claridad, lo dice en vez de adivinar. Con viento, voces encima o un canto lejano se equivoca más.",
+            "No reemplaza una guía de campo ni a quien sabe de aves: sirve para tener por dónde empezar.",
+        ],
+        creditos: [
+            { proyecto: "Perch v2 (Google DeepMind)", licencia: "Apache 2.0", sitio: "https://www.kaggle.com/models/google/bird-vocalization-classifier" },
+            { proyecto: "Perch en ONNX, de Justin Chu", licencia: "Apache 2.0", sitio: "https://huggingface.co/justinchuby/Perch-onnx" },
+            { proyecto: "Registros de aves y anfibios en Chile: GBIF.org", licencia: "datos abiertos, citados", sitio: "https://www.gbif.org" },
+            { proyecto: "Nombres comunes y grabaciones de ejemplo de Ignacio Vargas y David, en iNaturalist", licencia: "CC BY 4.0", sitio: "https://www.inaturalist.org" },
+            { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
+        ],
+        pesoMB: 46,
+        entrada: "Micrófono o un audio",
+        permiso: "microphone",
+    },
+    {
+        slug: "colorea",
+        nombre: "Colorea",
+        resumen: "Una foto antigua en blanco y negro sale en color, y con un pincel le dices de qué color era el vestido o la puerta.",
+        descripcion: "Una red neuronal entrenada con más de un millón de fotos propone los colores de una foto en blanco y negro, aquí mismo en tu navegador. "
+            + "Lo que no puede saber, lo sabes tú: si pintas encima del vestido con azul, la red lo extiende hasta el borde del vestido y acomoda lo "
+            + "demás. Sirve para las fotos de la familia, del barrio o de la ciudad de antes, sin subirlas a un servicio.",
+        pasos: [
+            "La foto se pasa a Lab, una forma de guardar el color que separa la luz (L) del color (a y b). La red recibe solo la luz.",
+            "La red, de Zhang y otros (SIGGRAPH 2017), propone el color a 192 puntos por el lado corto, en unos 4 segundos. Pesa 43 MB con sus pesos en 8 bits.",
+            "Cada trazo del pincel le llega como pista: en esos puntos el color es el que elegiste y la red decide hasta dónde se extiende.",
+            "El color se agranda a la medida de la foto y se junta con la luz original, así se conserva todo el detalle.",
+        ],
+        privacidad: [
+            "La foto no sale de tu equipo: el modelo se baja de este sitio y colorea en tu navegador.",
+            "Los colores son una propuesta, no un dato: la red no sabe de qué color era algo, solo qué color suele tener. Para una foto con valor histórico, dilo al mostrarla.",
+            "Funciona mejor con paisajes, calles y edificios. En la ropa y los objetos pequeños suele quedarse en tonos apagados hasta que le das una pista.",
+        ],
+        creditos: [
+            { proyecto: "Real-Time User-Guided Image Colorization, de Zhang, Zhu, Isola y otros (SIGGRAPH 2017)", licencia: "BSD 2", sitio: "https://github.com/richzhang/colorization" },
+            { proyecto: "Fotos de ejemplo: la Biblioteca Nacional (Bureau of Public Roads) y los tranvías de la avenida de las Delicias, en Wikimedia Commons", licencia: "dominio público", sitio: "https://commons.wikimedia.org" },
+            { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
+        ],
+        pesoMB: 57,
+        entrada: "Una foto",
+    },
+    {
+        slug: "sin-manos",
+        nombre: "Sin manos",
+        resumen: "Escribe y habla moviendo la cabeza: un punto sigue tu cara, eliges quedándote quieto y el equipo lo dice en voz alta.",
+        descripcion: "Para quien no puede usar las manos por un tiempo o para siempre: después de un accidente, en una cama de hospital o con una enfermedad "
+            + "que avanza. La cámara del computador o del teléfono sigue tu cara aquí mismo en el navegador, la cabeza mueve un punto sobre un tablero de "
+            + "frases y letras, y se elige quedándose quieto, abriendo la boca o cerrando los ojos un momento. Lo escrito se lee en voz alta. No hay que "
+            + "instalar nada ni comprar un equipo.",
+        pasos: [
+            "MediaPipe ubica 478 puntos de la cara en cada cuadro y de ellos saca hacia dónde gira la cabeza y si la boca o los ojos están abiertos.",
+            "El giro mueve el punto: un cuarto de radián a cada lado (unos 14°) llega al borde del tablero. La sensibilidad lo acorta o lo alarga.",
+            "Quedarse quieto encima de una tecla la llena de color y la elige. También se puede elegir abriendo la boca o cerrando los ojos medio segundo: un pestañeo normal no cuenta.",
+            "Mientras escribes, sugiere palabras: primero las de todos los días (agua, dolor, baño, doctor) y después las más usadas en español.",
+        ],
+        privacidad: [
+            "El video de la cámara no sale de tu equipo ni se graba: el modelo se baja de este sitio y mira la cara en tu navegador.",
+            "La voz es la que trae tu equipo, así que también funciona sin conexión una vez cargada la página.",
+            "No reemplaza un comunicador clínico ni la evaluación de un terapeuta ocupacional o fonoaudiólogo: sirve para empezar hoy, sin costo.",
+        ],
+        creditos: [
+            { proyecto: "MediaPipe Face Landmarker (Google)", licencia: "Apache 2.0", sitio: "https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker" },
+            { proyecto: "Palabras sugeridas: las más usadas en 170 libros en español del Proyecto Gutenberg", licencia: "dominio público", sitio: "https://www.gutenberg.org" },
+        ],
+        pesoMB: 15,
+        entrada: "Cámara",
+        permiso: "camera",
+    },
+    {
+        slug: "oido",
+        nombre: "Oído",
+        resumen: "Escucha la casa por ti y avisa en la pantalla, con vibración, cuando suena el timbre, llora una guagua o salta una alarma.",
+        descripcion: "Para quien no oye, oye poco o se saca los audífonos para dormir o ducharse. El micrófono del teléfono o del computador escucha "
+            + "aquí mismo en el navegador y YAMNet, un modelo de Google que reconoce 521 sonidos, dice cada medio segundo qué está sonando. Si es algo "
+            + "que elegiste vigilar (el timbre, golpes en la puerta, un llanto, una alarma de humo, una sirena, el teléfono, el perro), la pantalla "
+            + "se llena de color, dice qué fue y a qué hora, y el teléfono vibra.",
+        pasos: [
+            "El audio del micrófono se lleva a 16.000 muestras por segundo y se toma el último segundo, dos veces por segundo.",
+            "YAMNet, de Google, entrenado con dos millones de videos de AudioSet, da un puntaje a cada uno de sus 521 sonidos. Pesa 8 MB.",
+            "Un sonido claro avisa al tiro; uno dudoso tiene que repetirse en el cuadro siguiente. El mismo aviso no se repite en ocho segundos.",
+            "Mientras escucha, la página pide que la pantalla no se apague y anota cada aviso con su hora.",
+        ],
+        privacidad: [
+            "El audio no se graba ni sale de tu equipo: se escucha de a un segundo y se suelta.",
+            "No reemplaza un detector de humo, una alarma con luz certificada ni un sistema de aviso para emergencias. Úsalo como ayuda, no como seguridad.",
+            "Con la televisión fuerte, música o mucho ruido, puede no avisar o avisar de más. Pruébalo primero con tu propio timbre.",
+        ],
+        creditos: [
+            { proyecto: "YAMNet (Google)", licencia: "Apache 2.0", sitio: "https://github.com/tensorflow/models/tree/master/research/audioset/yamnet" },
+            { proyecto: "YAMNet en ONNX, de zeropointnine", licencia: "Apache 2.0", sitio: "https://huggingface.co/zeropointnine/yamnet-onnx" },
+            { proyecto: "AudioSet (Gemmeke y otros, 2017), las clases de sonido", licencia: "CC BY 4.0", sitio: "https://research.google.com/audioset/" },
+            { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
+        ],
+        pesoMB: 22,
+        entrada: "Micrófono",
+        permiso: "microphone",
+    },
+    {
+        slug: "limpia",
+        nombre: "Limpia",
+        resumen: "Quita el ruido de fondo de una nota de voz, una clase grabada o una entrevista: gente conversando, tráfico, el ventilador.",
+        descripcion: "Eliges un audio o grabas uno, y DPDFNet, un modelo de Ceva hecho para quitar ruido en tiempo real, lo limpia aquí mismo en el "
+            + "navegador. Trabaja a 48.000 muestras por segundo, la calidad completa de una grabación, y reparte el audio entre los núcleos del "
+            + "equipo para no demorar. Se compara antes y después, se elige cuánto ruido quitar y se baja en WAV.",
+        pasos: [
+            "El audio se lleva a 48.000 muestras por segundo y se corta en ventanas de 20 milisegundos que se pisan a la mitad.",
+            "Cada ventana pasa a frecuencias y DPDFNet, de 2,6 millones de parámetros, decide cuánto dejar de cada una; recuerda lo que oyó antes para seguir la voz.",
+            "El audio se reparte en trozos de 20 segundos, uno por núcleo, cada uno con un segundo previo para que el modelo se asiente.",
+            "Las ventanas limpias se vuelven a juntar en audio. Si se elige quitar menos, se mezcla un poco del original.",
+        ],
+        privacidad: [
+            "El audio no sale de tu equipo: se abre, se limpia y se baja en el navegador.",
+            "Está hecho para la voz. La música, una guitarra de fondo o un pájaro también los trata como ruido.",
+            "Con mucho ruido la voz puede quedar algo metálica o cortada. No inventa palabras, pero tampoco recupera las que el ruido tapó del todo.",
+        ],
+        creditos: [
+            { proyecto: "DPDFNet (Ceva), de Rika, Sapir y Gus, 2025", licencia: "Apache 2.0", sitio: "https://github.com/ceva-ip/DPDFNet" },
+            { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
+            { proyecto: "Ejemplo: Leyendas de Bécquer, leídas en LibriVox", licencia: "Dominio público", sitio: "https://archive.org/details/leyendas_becquer_1208_librivox" },
+            { proyecto: "Ejemplo: gente conversando, de unfa en Wikimedia Commons", licencia: "CC0", sitio: "https://commons.wikimedia.org/wiki/File:211146_unfa_another-crowd.flac" },
+        ],
+        pesoMB: 25,
+        entrada: "Un audio o el micrófono",
+        permiso: "microphone",
+    },
+    {
+        slug: "encuentra",
+        nombre: "Encuentra",
+        resumen: "Busca en tus fotos escribiendo lo que buscas: «el perro en la playa», «la pizarra con fórmulas», «la torta del cumpleaños». Sin subirlas.",
+        descripcion: "Eliges una carpeta de fotos y SigLIP 2, un modelo de Google que aprendió a juntar imágenes con textos en más de cien idiomas, "
+            + "mira cada una aquí mismo en el navegador y la resume en 768 números. Lo que escribes se resume igual, y las fotos cuyos números quedan "
+            + "más cerca son las que buscas. No hay etiquetas ni carpetas que ordenar: se busca por lo que se ve. Lo ya mirado queda guardado en el "
+            + "navegador para la próxima vez.",
+        pasos: [
+            "Cada foto se achica a 256 × 256 y la parte de imágenes de SigLIP 2 la resume en 768 números. Varios hilos miran fotos a la vez.",
+            "Esos números, no la foto, quedan guardados en el navegador (IndexedDB) para no mirar de nuevo la misma foto.",
+            "Lo que escribes pasa a minúsculas, se corta en piezas y la parte de texto lo resume en otros 768 números.",
+            "Las fotos se ordenan por el coseno entre los dos resúmenes: mientras más alto, más se parece la foto a lo escrito.",
+        ],
+        privacidad: [
+            "Las fotos no salen de tu equipo y no se guardan: solo sus 768 números, en este navegador. «Olvidar lo guardado» los borra.",
+            "Busca por lo que se ve, no por quién aparece: no sabe quién es cada persona.",
+            "Es un modelo general: a veces confunde cosas parecidas (un lobo y un perro, una torta y un pastel). Prueba con otras palabras.",
+        ],
+        creditos: [
+            { proyecto: "SigLIP 2 (Google DeepMind), de Tschannen y otros, 2025", licencia: "Apache 2.0", sitio: "https://huggingface.co/google/siglip2-base-patch32-256" },
+            { proyecto: "SigLIP 2 en ONNX, de onnx-community", licencia: "Apache 2.0", sitio: "https://huggingface.co/onnx-community/siglip2-base-patch32-256-ONNX" },
+            { proyecto: "FrequencyWords (Hermit Dave), para elegir qué palabras conservar", licencia: "CC BY-SA 4.0", sitio: "https://github.com/hermitdave/FrequencyWords" },
+            { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
+        ],
+        pesoMB: 180,
+        entrada: "Tus fotos",
+    },
     {
         slug: "titere",
         nombre: "Títere",
@@ -266,6 +442,6 @@ export const CASOS_IA: CasoIA[] = [
 ];
 
 /** Cuántos casos hay, en palabras: los textos que lo dicen no quedan atrás al agregar uno. */
-export const CUANTOS_CASOS = ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez"][CASOS_IA.length]!;
+export const CUANTOS_CASOS = ["cero", "un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince", "dieciséis"][CASOS_IA.length]!;
 
 export const casoPorSlug = (slug: string) => CASOS_IA.find((c) => c.slug === slug);

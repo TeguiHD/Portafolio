@@ -82,7 +82,7 @@ test.describe("/ia", () => {
 });
 
 test.describe("permisos y cabeceras", () => {
-    test("el micrófono es de Voz, Tararea y Títere, y la cámara, de Lápiz, Títere y el arte ASCII", async ({ request }) => {
+    test("el micrófono es de Voz, Tararea, Títere, Trino, Oído y Limpia, y la cámara, de Lápiz, Títere, Sin manos y el arte ASCII", async ({ request }) => {
         const politica = async (ruta: string) => (await request.get(ruta)).headers()["permissions-policy"] ?? "";
         const voz = await politica("/ia/voz");
         const lapiz = await politica("/ia/lapiz");
@@ -91,6 +91,11 @@ test.describe("permisos y cabeceras", () => {
         expect(lapiz).toContain("camera=(self)");
         expect(lapiz).toContain("microphone=()");
         expect(await politica("/ia/tararea")).toContain("microphone=(self)");
+        for (const ruta of ["/ia/trino", "/ia/oido", "/ia/limpia"]) { const p = await politica(ruta); expect(p, ruta).toContain("microphone=(self)"); expect(p, ruta).toContain("camera=()"); }
+        const sinManos = await politica("/ia/sin-manos");
+        expect(sinManos).toContain("camera=(self)");
+        expect(sinManos).toContain("microphone=()");
+        for (const ruta of ["/ia/colorea", "/ia/encuentra"]) { const p = await politica(ruta); expect(p, ruta).toContain("camera=()"); expect(p, ruta).toContain("microphone=()"); }
         for (const ruta of ["/", "/ia"]) {
             const p = await politica(ruta);
             expect(p, ruta).toContain("camera=()");
