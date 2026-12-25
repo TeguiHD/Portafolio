@@ -1,0 +1,28 @@
+/* «Traduce» (prefijo td-): el texto a un lado y su traducción al otro; en un teléfono, uno bajo el otro. */
+.td-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; }
+.td-cab p { margin: 0; color: var(--mut); font-size: 20px; letter-spacing: -.01em; }
+.td-cab b { color: var(--txt); font-weight: 750; }
+.td-dos { display: grid; gap: 18px 24px; min-width: 0; }
+@container caso (min-width: 720px) { .td-dos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.td-lado { display: grid; grid-template-rows: auto 1fr; align-content: start; gap: 8px; min-width: 0; }
+.td-lado > :is(label, h3) { margin: 0; color: var(--mut); font-size: 15px; font-weight: 500; letter-spacing: 0; }
+.td-lado textarea, .td-salida {
+    box-sizing: border-box; width: 100%; min-height: 240px; max-height: calc(60svh / var(--z, 1)); margin: 0; padding: 16px 18px; overflow: auto; overscroll-behavior: contain;
+    border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo); color: var(--txt); font: inherit; font-size: 18px; line-height: 1.6; overflow-wrap: anywhere;
+}
+.td-lado textarea { field-sizing: content; resize: vertical; }
+.td-salida { background: none; white-space: pre-wrap; transition: opacity .15s; }
+.td-salida[data-vieja] { opacity: .62; }
+.td-salida > span { color: var(--mut); }
+@container caso (max-width: 719px) { .td-lado textarea, .td-salida { min-height: 170px; } }
+.td-enlace { min-height: 32px; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 3px; cursor: pointer; }
+.td-enlace:hover { text-decoration-color: currentColor; }
+
+.td-cambios h3, .td-vuelta h3 { margin: 0 0 8px; color: var(--txt); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.td-cambios ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 0 28px; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.td-cambios li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; padding: 6px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: 16px; }
+.td-cambios b { color: var(--txt); font-weight: 650; }
+.td-cambios button { margin-left: auto; font-size: 15px; }
+.td-vuelta { padding-left: 16px; border-left: 3px solid var(--acento); }
+.td-vuelta p { margin: 0 0 8px; max-width: 80ch; color: var(--txt); font-size: 17px; line-height: 1.6; white-space: pre-wrap; }
+.td-vuelta .ia-nota { color: var(--mut); font-size: 15px; }
