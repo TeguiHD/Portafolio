@@ -15,6 +15,7 @@ export type AuditCategory =
     | "quotations" // Quotation CRUD
     | "finance"    // Finance module events
     | "admin"      // Admin actions
+    | "notes"      // Apuntes reservados, borrados y bajados
     | "system";    // System events
 
 // Common audit actions
@@ -105,6 +106,8 @@ export async function createAuditLog(params: AuditLogParams): Promise<void> {
                 userAgent: params.userAgent || null,
             },
         });
+        // Se carga al usarlo: este archivo lo importa el inicio de sesión y las pruebas sin servidor.
+        void import("@/lib/auditoria.server").then((m) => m.sellarPendientes()).catch((e) => console.error("[Audit] Sin sellar:", e instanceof Error ? e.message : e));
     } catch (error) {
         // Don't throw - audit logging should never break the main flow
         console.error("[Audit] Failed to create log:", error);
@@ -181,6 +184,10 @@ export async function getAuditLogs(options: {
     limit?: number;
     category?: AuditCategory;
     action?: string;
+    /** Lo escrito, tal cual: calza con la acción, quién la hizo, sobre qué o desde qué IP. */
+    texto?: string;
+    /** Las acciones cuyo nombre en castellano calza con lo escrito. */
+    acciones?: string[];
     userId?: string;
     startDate?: Date;
     endDate?: Date;
@@ -190,6 +197,8 @@ export async function getAuditLogs(options: {
         limit = 50,
         category,
         action,
+        texto,
+        acciones,
         userId,
         startDate,
         endDate,
@@ -199,6 +208,10 @@ export async function getAuditLogs(options: {
 
     if (category) where.category = category;
     if (action) where.action = { contains: action, mode: "insensitive" };
+    if (texto) {
+        const con = { contains: texto, mode: "insensitive" as const };
+        where.OR = [{ action: con }, { targetType: con }, { targetId: con }, { ipAddress: { startsWith: texto } }, { user: { name: con } }, ...(acciones?.length ? [{ action: { in: acciones } }] : [])];
+    }
     if (userId) where.userId = userId;
     if (startDate || endDate) {
         where.createdAt = {

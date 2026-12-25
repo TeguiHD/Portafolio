@@ -39,7 +39,8 @@ export async function GET(request: NextRequest) {
         const where: Record<string, unknown> = {};
 
         if (severity) where.severity = severity;
-        if (type) where.type = type;
+        // Sin elegir tipo, el historial no trae los sondeos de robots: se piden con type=honeypot.
+        where.type = type || { not: "honeypot" };
         if (resolved !== null && resolved !== "") {
             where.resolved = resolved === "true";
         }
@@ -119,6 +120,8 @@ export async function POST(request: NextRequest) {
                 userAgent,
                 userId,
                 details,
+                // Un sondeo ya se respondió con «no existe»: queda contado y cerrado, sin esperar a nadie.
+                ...(type === "honeypot" ? { resolved: true, resolvedAt: new Date(), resolution: "Sondeo automático: el sitio respondió que no existe" } : {}),
             },
         });
 

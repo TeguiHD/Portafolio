@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { verifySuperAdminForApi } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import { createAuditLog } from "@/lib/audit";
+import { faltaIdentidad } from "@/lib/identidad.server";
 import { z } from "zod";
 
 const transferSchema = z.object({
@@ -16,6 +17,7 @@ export async function POST(request: Request) {
     if (!session) {
         return NextResponse.json({ error: "No autorizado" }, { status: 403 });
     }
+    const falta = await faltaIdentidad(); if (falta) return falta;
 
     try {
         const body = await request.json();

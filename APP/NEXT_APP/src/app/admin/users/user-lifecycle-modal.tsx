@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { useState, useEffect, useCallback, useId } from "react";
 import {
     AlertTriangle,
@@ -189,7 +190,7 @@ export function UserLifecycleModal({ isOpen, onClose, user, onUserUpdated }: Use
             if (selectedAction === "anonymize") body.confirm = "ANONYMIZE";
             if (selectedAction === "permanent_delete") body.confirm = "DELETE_PERMANENTLY";
 
-            const res = await fetch("/api/admin/users/lifecycle", {
+            const res = await fetchConIdentidad("cambiar la cuenta de otra persona", "/api/admin/users/lifecycle", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(body)

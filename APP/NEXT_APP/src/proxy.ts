@@ -846,8 +846,9 @@ export async function proxy(request: NextRequest) {
 
     // HONEYPOT: Catch attackers probing for vulnerabilities
     if (esRutaTrampa(pathname)) {
-        console.error(`🍯 [HONEYPOT] Attack detected: ${pathname} from ${clientIp}`)
-        logSecurityIncidentAsync(request, 'honeypot', 'CRITICAL', clientIp, pathname, 'honeypot_served')
+        // Son robots que prueban las mismas rutas en todos los sitios (unos 200 al día): se cuentan como sondeo, no como algo
+        // grave. Antes iban como CRITICAL y 9.400 de ellos tapaban cualquier cosa que sí hubiera que mirar.
+        logSecurityIncidentAsync(request, 'honeypot', 'LOW', clientIp, pathname, 'honeypot_served')
 
         // Return convincing 404 - don't reveal it's a honeypot
         return new NextResponse(

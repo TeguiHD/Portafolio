@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { useState, useEffect, useCallback, useId } from "react";
 import { ArrowRight, User, Search, Loader2, Check } from "lucide-react";
 import { toast } from "sonner";
@@ -85,7 +86,7 @@ export function UserTransferModal({ isOpen, onClose, sourceUser, onTransferCompl
         setTransferring(true);
         setAviso(null);
         try {
-            const res = await fetch("/api/admin/users/transfer", {
+            const res = await fetchConIdentidad("pasar los clientes a otra persona", "/api/admin/users/transfer", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({

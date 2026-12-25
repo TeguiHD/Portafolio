@@ -9,6 +9,7 @@
  * - Data export
  */
 
+import { faltaIdentidad } from "@/lib/identidad.server";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { hasPermission } from "@/lib/permission-check";
@@ -86,6 +87,9 @@ export async function POST(request: NextRequest) {
                 { status: 400 }
             );
         }
+
+        // El resumen solo se lee; todo lo demás cambia la cuenta de otra persona.
+        if (action !== "get_summary") { const falta = await faltaIdentidad(); if (falta) return falta; }
 
         // Prevent self-destruction
         if (userId === session.user.id && ["delete", "permanent_delete", "anonymize"].includes(action)) {

@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useCallback } from "react";
 import {
-    Shield, Search, ChevronLeft, ChevronRight,
+    Shield, ShieldCheck, Search, ChevronLeft, ChevronRight,
     User, LogIn, LogOut, UserPlus, UserMinus, Key, Lock, Unlock,
     Settings, AlertTriangle, RefreshCw, Wallet, Target,
     Receipt, Plus, Edit, Trash2, X
 } from "lucide-react";
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
+import { ACCIONES, deIp, nombreAccion, nombreObjeto } from "@/modules/admin/auditoria/nombres";
 
 interface AuditLog {
     id: string;
@@ -71,74 +72,15 @@ const categoryColors: Record<string, string> = {
     tools: "bg-green-500/10 text-green-400 border-green-500/30",
     quotations: "bg-yellow-500/10 text-yellow-400 border-yellow-500/30",
     finance: "bg-pink-500/10 text-pink-400 border-pink-500/30",
+    notes: "bg-amber-500/10 text-amber-400 border-amber-500/30",
     system: "bg-cyan-500/10 text-cyan-400 border-cyan-500/30",
 };
 
-/** Nombre en español de cada acción registrada (las de src/lib/audit.ts); si llega una nueva, se muestra su código. */
 const diaChile = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }).format(d);
 
-/**
- * La lista muestra las acciones en castellano, pero se guardan con su código («login.failed»). Si lo buscado calza con
- * nombres de la lista, se busca por el código (o por lo que tienen en común); si no, tal cual, en minúsculas.
- */
-function codigoDeBusqueda(texto: string): string {
-    const q = texto.toLocaleLowerCase("es");
-    const codigos = Object.entries(actionLabels).filter(([, nombre]) => nombre.toLocaleLowerCase("es").includes(q)).map(([c]) => c);
-    if (codigos.length === 0) return q;
-    let comun = codigos[0]!;
-    for (const c of codigos.slice(1)) {
-        let i = 0;
-        while (i < comun.length && i < c.length && comun[i] === c[i]) i++;
-        comun = comun.slice(0, i);
-    }
-    return comun.length >= 3 ? comun : q;
-}
-
-const actionLabels: Record<string, string> = {
-    "login.success": "Inicio de sesión",
-    "login.failed": "Intento fallido de inicio de sesión",
-    "logout": "Cierre de sesión",
-    "account.locked": "Cuenta bloqueada",
-    "account.unlocked": "Cuenta desbloqueada",
-    "user.created": "Usuario creado",
-    "user.updated": "Usuario actualizado",
-    "user.deleted": "Usuario eliminado",
-    "user.role.changed": "Cambio de rol",
-    "user.suspended": "Usuario suspendido",
-    "user.activated": "Usuario activado",
-    "password.changed": "Contraseña cambiada",
-    "password.change_failed": "Intento fallido de cambio de contraseña",
-    "permission.granted": "Permiso concedido",
-    "permission.revoked": "Permiso quitado",
-    "permission.reset": "Permiso restablecido",
-    "session.concurrent": "Sesión simultánea detectada",
-    "session.revoked": "Sesión cerrada a distancia",
-    "autonomous_defense.decision": "Decisión de la defensa automática",
-    "autonomous_defense.approval_required": "La defensa automática pide aprobación",
-    "tool.created": "Herramienta creada",
-    "tool.updated": "Herramienta actualizada",
-    "tool.deleted": "Herramienta eliminada",
-    "tool.visibility.changed": "Visibilidad de herramienta cambiada",
-    "quotation.created": "Propuesta creada",
-    "quotation.updated": "Propuesta actualizada",
-    "quotation.deleted": "Propuesta eliminada",
-    "transaction.created": "Movimiento registrado",
-    "transaction.updated": "Movimiento actualizado",
-    "transaction.deleted": "Movimiento eliminado",
-    "transaction.batch": "Movimientos importados",
-    "finance.account.created": "Cuenta creada",
-    "finance.account.updated": "Cuenta actualizada",
-    "finance.account.deleted": "Cuenta eliminada",
-    "budget.created": "Presupuesto creado",
-    "budget.updated": "Presupuesto actualizado",
-    "budget.deleted": "Presupuesto eliminado",
-    "budget.exceeded": "Presupuesto excedido",
-    "goal.created": "Meta creada",
-    "goal.updated": "Meta actualizada",
-    "goal.completed": "Meta cumplida",
-    "ocr.processed": "Boleta leída",
-    "ocr.failed": "No se pudo leer la boleta",
-};
+/** La lista muestra las acciones en castellano, pero se guardan con su código: van los códigos cuyo nombre calza con lo escrito. */
+const plano = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const codigosDe = (texto: string) => Object.entries(ACCIONES).filter(([, nombre]) => plano(nombre).includes(plano(texto))).map(([c]) => c);
 
 const categoryLabels: Record<string, string> = {
     auth: "Autenticación",
@@ -147,8 +89,36 @@ const categoryLabels: Record<string, string> = {
     tools: "Herramientas",
     quotations: "Propuestas",
     finance: "Finanzas",
+    notes: "Apuntes",
     system: "Sistema",
 };
+
+interface Comprobacion { total: number; ultimo: number; conPunta: boolean; milisegundos: number; fallas: { que: "cambiado" | "faltan"; orden: number; cuantos?: number; action?: string; createdAt?: string }[] }
+const fechaHora = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Santiago" });
+
+/** Cada registro lleva un sello que depende del anterior: comprobarlos dice si alguien cambió o borró alguno en la base. */
+function Sellos() {
+    const [r, setR] = useState<Comprobacion | null>(null), [estado, setEstado] = useState<"" | "va" | "fallo">("");
+    const comprobar = async () => {
+        setEstado("va");
+        try { const x = await fetch("/api/admin/audit/comprobar", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }); const d = await x.json(); if (!x.ok) throw new Error(); setR(d); setEstado(""); } catch { setEstado("fallo"); }
+    };
+    return (
+        <section aria-label="Sellos" className="border-y border-[var(--linea)] py-4">
+            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+                <p role="status" className="min-w-0 flex-1 basis-72 text-[15px] text-[var(--mut)]">
+                    {estado === "fallo" ? "No se pudo comprobar. Prueba de nuevo." : !r ? "Cada registro va sellado con el anterior: si alguien cambia o borra uno en la base, se nota aquí."
+                        : r.fallas.length ? <strong className="font-semibold text-[var(--peligro)]">{r.fallas.length === 1 ? "Hay un registro alterado o borrado" : `Hay ${r.fallas.length} registros alterados o tramos borrados`}, de {r.total}.</strong>
+                            : <><strong className="font-semibold text-[var(--txt)]">{r.total === 1 ? "El único registro sellado está intacto" : `Los ${r.total} registros sellados están intactos`}.</strong>{r.conPunta ? "" : " No se pudo saber si faltan los últimos: el contador guardado aparte no está."}</>}
+                </p>
+                <button type="button" onClick={() => void comprobar()} disabled={estado === "va"} className={`inline-flex items-center gap-2 min-h-10 max-sm:min-h-11 px-4 rounded-lg border border-[var(--linea-2)] text-sm font-medium text-[var(--txt)] disabled:opacity-60 ${HOVER} ${FOCO}`}>
+                    <ShieldCheck size={16} aria-hidden="true" />{estado === "va" ? "Comprobando…" : r ? "Comprobar de nuevo" : "Comprobar"}
+                </button>
+            </div>
+            {r?.fallas.length ? <ul className="mt-3 space-y-1 text-sm text-[var(--txt)]">{r.fallas.map((f) => <li key={`${f.que}-${f.orden}`}>{f.que === "faltan" ? `Faltan ${f.cuantos} desde el n.º ${f.orden}.` : `El n.º ${f.orden} cambió después de sellarse: ${ACCIONES[f.action ?? ""] ?? f.action}, ${f.createdAt ? fechaHora.format(new Date(f.createdAt)) : ""}.`}</li>)}</ul> : null}
+        </section>
+    );
+}
 
 export default function AuditPageClient() {
     const [logs, setLogs] = useState<AuditLog[]>([]);
@@ -186,7 +156,7 @@ export default function AuditPageClient() {
             params.set("page", String(page));
             params.set("limit", "30");
             if (categoryFilter) params.set("category", categoryFilter);
-            if (busqueda) params.set("action", codigoDeBusqueda(busqueda));
+            if (busqueda) { params.set("q", busqueda); const c = codigosDe(busqueda); if (c.length) params.set("acciones", c.join(",")); }
             if (startDate) params.set("startDate", startDate);
             if (endDate) params.set("endDate", endDate);
 
@@ -222,10 +192,6 @@ export default function AuditPageClient() {
         });
     };
 
-    const formatAction = (action: string) => {
-        return actionLabels[action] ?? action.replace(/\./g, " › ").replace(/_/g, " ");
-    };
-
     // El esqueleto completo, solo en la primera carga
     if (initialLoading) {
         return <EsqueletoSeccion nombre="auditoría" barra filas={8} />;
@@ -237,11 +203,9 @@ export default function AuditPageClient() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div>
                     <h1 className="ad-titulo">
-                        Registro de auditoría
+                        Auditoría
                     </h1>
-                    <p className="mt-1 text-[15px] text-[var(--mut)]">
-                        Historial de eventos de seguridad y acciones del sistema
-                    </p>
+                    <p className="mt-1 text-[15px] text-[var(--mut)]">Quién hizo qué, cuándo y desde dónde.</p>
                 </div>
                 <div className="flex items-center gap-2">
                     <span className="font-mono text-sm tabular-nums text-[var(--mut)]">{total} {total === 1 ? "registro" : "registros"}</span>
@@ -256,16 +220,18 @@ export default function AuditPageClient() {
                 </div>
             </div>
 
+            <Sellos />
+
             {/* Filtros */}
             <div className="space-y-3">
-                <div className="flex flex-col lg:flex-row gap-3">
+                <div className="flex flex-col gap-3">
                     {/* Búsqueda */}
-                    <div className="relative flex-1 min-w-0 lg:max-w-sm">
+                    <div className="relative min-w-0 sm:max-w-md">
                         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--mut)] pointer-events-none" aria-hidden="true" />
                         <input
                             type="search"
                             aria-label="Buscar en la auditoría"
-                            placeholder="Buscar por acción"
+                            placeholder="Una acción, una persona o una IP"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             className={`${CAMPO} w-full pl-9 pr-11`}
@@ -283,7 +249,7 @@ export default function AuditPageClient() {
                     </div>
 
                     {/* Categorías */}
-                    <div role="group" aria-label="Categoría" className="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0 scrollbar-hide">
+                    <div role="group" aria-label="Categoría" className="flex items-center gap-1.5 max-sm:overflow-x-auto max-sm:pb-1 sm:flex-wrap scrollbar-hide">
                         <button
                             type="button"
                             aria-pressed={!categoryFilter}
@@ -436,13 +402,13 @@ export default function AuditPageClient() {
                                                 {actionIcons[log.action] || <Settings size={16} className="text-[var(--mut)]" />}
                                             </span>
                                             <span className="text-[var(--txt)]">
-                                                {formatAction(log.action)}
+                                                {nombreAccion(log.action)}
                                             </span>
                                         </div>
                                         <p className="mt-1 text-[13px] text-[var(--mut)] sm:hidden">
                                             {formatDate(log.createdAt)}, {log.user ? log.user.name || "sin nombre" : "sistema"}
-                                            {log.targetType && <>, {log.targetType}</>}
-                                            {log.ipAddress && <>, IP <span className="font-mono text-xs break-all">{log.ipAddress}</span></>}
+                                            {log.targetType && <>, {nombreObjeto(log.targetType)}</>}
+                                            {log.ipAddress && <>, <span className="inline-block">{deIp(log.ipAddress).rotulo} <span className="font-mono text-xs break-all">{deIp(log.ipAddress).valor}</span></span></>}
                                         </p>
                                     </td>
                                     <td className="px-3 py-3 max-sm:pr-1 max-sm:text-right max-sm:align-top">
@@ -456,7 +422,7 @@ export default function AuditPageClient() {
                                                 <span aria-hidden="true" className="grid place-items-center size-6 shrink-0 rounded-full bg-[color-mix(in_srgb,var(--acento)_15%,transparent)]">
                                                     <User size={12} className="text-[var(--acento)]" />
                                                 </span>
-                                                <span className="text-[var(--txt)]">
+                                                <span className="whitespace-nowrap text-[var(--txt)]">
                                                     {log.user.name || "Sin nombre"}
                                                 </span>
                                             </div>
@@ -467,12 +433,12 @@ export default function AuditPageClient() {
                                     <td className="max-sm:hidden px-3 py-3 text-[var(--mut)]">
                                         {log.targetType && (
                                             <span>
-                                                {log.targetType}: <span className="font-mono text-xs">{log.targetId?.slice(0, 8)}…</span>
+                                                {nombreObjeto(log.targetType)}{log.targetId ? <> <span className="font-mono text-xs">{log.targetId.length > 14 ? `${log.targetId.slice(0, 8)}…` : log.targetId}</span></> : null}
                                             </span>
                                         )}
                                         {log.ipAddress && (
-                                            <span className="ml-2 font-mono text-xs">
-                                                IP: {log.ipAddress}
+                                            <span className={`inline-block text-xs ${log.targetType ? "ml-3" : ""}`}>
+                                                {deIp(log.ipAddress).rotulo} <span className="font-mono">{deIp(log.ipAddress).valor}</span>
                                             </span>
                                         )}
                                     </td>

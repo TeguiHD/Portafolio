@@ -92,6 +92,7 @@ model User {
   sentConnections     UserConnection[]         @relation("SentConnections")
   receivedConnections UserConnection[]         @relation("ReceivedConnections")
   sharedClients       SharedClient[]           @relation("SharedWithUser")
+  apuntes             Apunte[]
   
   @@index([sharingCode])
   @@index([deletionStatus])
@@ -153,6 +154,7 @@ model UserSession {
   revokedAt    DateTime?
   revokeReason String?
   passkeyId    String?   // la llave de acceso con que se abrió, si fue con una
+  confirmadaEn DateTime? // cuándo se confirmó la identidad por última vez (src/lib/identidad.server.ts)
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([passkeyId])
@@ -200,10 +202,12 @@ model AuditLog {
   userAgent  String?
   createdAt  DateTime @default(now())
   
-  // 🛡️ Immutable Audit Log (Blockchain-like)
-  previousHash String?  // Hash of the previous log
-  currentHash  String?  @unique // Hash of this log
-  signature    String?  // Cryptographic signature
+  /// Cadena de sellos (src/lib/sello-auditoria.ts): cada registro lleva el sello del anterior. `signature` y `verified` no se usan.
+  orden        Int?     @unique
+  actorHuella  String?
+  previousHash String?
+  currentHash  String?  @unique
+  signature    String?
   verified     Boolean  @default(true)
   
   user       User?    @relation(fields: [userId], references: [id])
@@ -230,6 +234,7 @@ model SecurityIncident {
   createdAt  DateTime         @default(now())
 
   @@index([type])
+  @@index([type, createdAt])
   @@index([severity])
   @@index([resolved])
   @@index([ipHash])
@@ -448,6 +453,7 @@ model QuotationClient {
   portals         ProjectPortal[]
   paymentPlans    PaymentPlan[]
   portalAccesos   PortalAcceso[]
+  apuntes         Apunte[]
 
   @@index([slug])
   @@index([userId])
@@ -2004,4 +2010,46 @@ model SecretSantaMember {
   group      SecretSantaGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
 
   @@index([groupId])
+}
+
+enum ApunteTipo {
+  NOTA
+  ENLACE
+  CODIGO
+}
+
+/// Lo que el dueño guarda en el panel. El texto de un apunte reservado va cifrado y sus versiones también.
+model Apunte {
+  id          String          @id @default(cuid())
+  userId      String
+  tipo        ApunteTipo      @default(NOTA)
+  titulo      String          @default("") @db.VarChar(160)
+  texto       String          @default("")
+  url         String?         @db.VarChar(2048)
+  etiquetas   String[]        @default([])
+  fijado      Boolean         @default(false)
+  reservado   Boolean         @default(false)
+  archivadoEn DateTime?
+  clientId    String?
+  /// Sube con cada cambio: si dos pestañas escriben, la segunda se entera en vez de pisar a la primera.
+  revision    Int             @default(1)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  client      QuotationClient? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  versiones   ApunteVersion[]
+
+  @@index([userId, archivadoEn, fijado, updatedAt])
+  @@index([clientId])
+}
+
+model ApunteVersion {
+  id        String   @id @default(cuid())
+  apunteId  String
+  titulo    String   @db.VarChar(160)
+  texto     String
+  createdAt DateTime @default(now())
+  apunte    Apunte   @relation(fields: [apunteId], references: [id], onDelete: Cascade)
+
+  @@index([apunteId, createdAt])
 }

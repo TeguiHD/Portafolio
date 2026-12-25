@@ -48,6 +48,8 @@ export async function GET(request: NextRequest) {
         const limit = Math.min(Math.max(1, parseInt(searchParams.get("limit") || "50", 10) || 50), 100);
         const category = searchParams.get("category") as AuditCategory | null;
         const action = searchParams.get("action")?.trim().slice(0, 100) || undefined;
+        const texto = searchParams.get("q")?.trim().slice(0, 100) || undefined;
+        const acciones = searchParams.get("acciones")?.split(",").filter((a) => /^[a-z0-9._-]{1,60}$/i.test(a)).slice(0, 60);
         const userId = searchParams.get("userId") || undefined;
         // «Desde» y «hasta» son días de Chile y el «hasta» incluye todo ese día. Antes «Hoy» (desde hoy hasta hoy)
         // pedía de medianoche UTC a medianoche UTC y siempre salía vacío.
@@ -59,6 +61,8 @@ export async function GET(request: NextRequest) {
             limit,
             category: category || undefined,
             action,
+            texto,
+            acciones,
             userId,
             startDate,
             endDate,
