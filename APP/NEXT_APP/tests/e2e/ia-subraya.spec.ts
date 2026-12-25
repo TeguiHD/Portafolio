@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { PDFDocument } from "@cantoo/pdf-lib";
 import JSZip from "jszip";
 import { expect, test, type Page } from "@playwright/test";
+import { elegir } from "./archivo-utils";
 
 /** /ia/subraya con el modelo real: la ley de ejemplo, la frase marcada en su hoja, documentos propios y volver a abrir lo guardado. */
 test.use({ actionTimeout: 20_000 });
@@ -63,7 +64,7 @@ test("un Word y un texto propios: se guardan, se abren sin leerlos de nuevo y lo
     word.file("word/document.xml", `<?xml version="1.0"?><w:document ${W}><w:body>${["Contrato de arriendo del departamento 402.", "El arrendatario entregará un mes de garantía, que se devolverá dentro de los sesenta días siguientes a la entrega de las llaves.", "Las mascotas están permitidas si no molestan a los vecinos."].map((t) => `<w:p><w:r><w:t>${t}</w:t></w:r></w:p>`).join("")}</w:body></w:document>`);
     const vacio = await PDFDocument.create(); vacio.addPage([300, 300]);
     await page.goto("/ia/subraya");
-    await page.locator('input[type="file"]').setInputFiles([
+    await elegir(page, [
         { name: "arriendo.docx", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", buffer: await word.generateAsync({ type: "nodebuffer" }) },
         { name: "acta.txt", mimeType: "text/plain", buffer: Buffer.from("Acta de la reunión de copropietarios.\nSe acordó pintar la fachada en marzo.\nLa administradora pedirá tres presupuestos antes del viernes.") },
         { name: "escaneo.pdf", mimeType: "application/pdf", buffer: Buffer.from(await vacio.save()) },

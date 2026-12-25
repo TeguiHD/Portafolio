@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { elegir } from "./archivo-utils";
 
 /** /ia/traduce con el modelo real: el glosario chileno, los dos sentidos, subtítulos, de vuelta y lo guardado. */
 test.use({ serviceWorkers: "block", actionTimeout: 20_000 });
@@ -39,7 +40,7 @@ test("traduce el ejemplo, muestra lo que cambió, deshace un cambio y sigue al e
 test("del inglés al español de Chile, con unos subtítulos, y lo guardado se abre igual", async ({ page }) => {
     test.setTimeout(180_000);
     await page.goto("/ia/traduce");
-    await page.locator('input[type="file"]').setInputFiles({ name: "clase.srt", mimeType: "application/x-subrip", buffer: Buffer.from("1\n00:00:01,000 --> 00:00:03,500\nWe need to stop for gas.\n\n2\n00:00:04,000 --> 00:00:06,000\nThe rent is due on Friday and the bus is late.\n") });
+    await elegir(page, { name: "clase.srt", mimeType: "application/x-subrip", buffer: Buffer.from("1\n00:00:01,000 --> 00:00:03,500\nWe need to stop for gas.\n\n2\n00:00:04,000 --> 00:00:06,000\nThe rent is due on Friday and the bus is late.\n") });
     // Reconoce el inglés y da vuelta el sentido.
     await expect(page.locator(".td-cab p")).toHaveText("Inglés a español");
     const sale = page.locator(".td-salida");
@@ -62,7 +63,7 @@ test("del inglés al español de Chile, con unos subtítulos, y lo guardado se a
 test("un archivo que no es de texto se explica, y a 360 px nada se desborda", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 760 });
     await page.goto("/ia/traduce");
-    await page.locator('input[type="file"]').setInputFiles({ name: "foto.txt", mimeType: "text/plain", buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 1, 2]) });
+    await elegir(page, { name: "foto.txt", mimeType: "text/plain", buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 1, 2]) });
     await expect(page.locator(".ia-error")).toContainText("no es de texto");
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
