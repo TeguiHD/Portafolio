@@ -15,6 +15,9 @@ const TRANSFORMERS: Archivo[] = [
     [`${V}ort-1.31.0-dev.20260914/ort-wasm-simd-threaded.asyncify.mjs`, 53057], [`${V}ort-1.31.0-dev.20260914/ort-wasm-simd-threaded.asyncify.wasm`, 26861777],
 ];
 const CARA: Archivo[] = [[`${M}vision_wasm_internal.js`, 322044], [`${M}vision_wasm_internal.wasm`, 11153617], [RUTAS_IA.cara, 3758596]];
+/** Lo que PDF.js necesita para leer un PDF y mostrar una hoja, también si no trae sus letras. */
+const PDF: Archivo[] = [[`${P}pdf.worker.min.mjs`, 1327591],
+        [`${P}standard_fonts/FoxitSerif.pfb`, 19469], [`${P}standard_fonts/FoxitSerifBold.pfb`, 19395], [`${P}standard_fonts/LiberationSans-Regular.ttf`, 139512], [`${P}standard_fonts/LiberationSans-Bold.ttf`, 137052]];
 
 export const SIN_INTERNET: Record<SlugIA, SinInternet | null> = {
     lapiz: null,
@@ -25,8 +28,9 @@ export const SIN_INTERNET: Record<SlugIA, SinInternet | null> = {
     // Las dos versiones del lector: la de la tarjeta gráfica y la del procesador, porque sin red no se puede ir a buscar la otra si una falla.
     recorta: { workers: [RUTAS_IA.workerRecorta], archivos: [...TRANSFORMERS, [`${R}slimsam-77-uniform-5850ab4/config.json`, 379], [`${R}slimsam-77-uniform-5850ab4/preprocessor_config.json`, 466], [`${R}slimsam-77-uniform-5850ab4/onnx/vision_encoder_quantized.onnx`, 8882165], [`${R}slimsam-77-uniform-5850ab4/onnx/vision_encoder_fp16.onnx`, 12170657], [`${R}slimsam-77-uniform-5850ab4/onnx/prompt_encoder_mask_decoder_quantized.onnx`, 4903810]] },
     // Lo que no lleva versión va con los Workers: se baja de nuevo cada vez. Las letras son las que un PDF puede no traer.
-    subraya: { workers: [RUTAS_IA.workerSubraya, "/ia/subraya-fichas.mjs", "/ia/subraya-codigo-del-trabajo.pdf"], archivos: [...MOTOR, [`${V}subraya-es-en-1/resume.onnx`, 35966913], [`${V}subraya-es-en-1/relee.onnx`, 36545776], [`${V}subraya-es-en-1/piezas.json`, 633321], [`${P}pdf.worker.min.mjs`, 1327591],
-        [`${P}standard_fonts/FoxitSerif.pfb`, 19469], [`${P}standard_fonts/FoxitSerifBold.pfb`, 19395], [`${P}standard_fonts/LiberationSans-Regular.ttf`, 139512], [`${P}standard_fonts/LiberationSans-Bold.ttf`, 137052]] },
+    "letra-chica": { workers: ["/ia/letra-chica-ejemplo.pdf"], archivos: PDF },
+    angulo: { workers: [RUTAS_IA.workerAngulo, "/ia/angulo-ejemplo.mp4"], archivos: [[`${M}vision_bundle.mjs`, 136993], [`${M}vision_wasm_module_internal.js`, 322082], [`${M}vision_wasm_module_internal.wasm`, 11153641], ["/ia/lapiz/pose_landmarker_lite-float16-1.task", 5777746]] },
+    subraya: { workers: [RUTAS_IA.workerSubraya, "/ia/subraya-fichas.mjs", "/ia/subraya-codigo-del-trabajo.pdf"], archivos: [...MOTOR, [`${V}subraya-es-en-1/resume.onnx`, 35966913], [`${V}subraya-es-en-1/relee.onnx`, 36545776], [`${V}subraya-es-en-1/piezas.json`, 633321], ...PDF] },
     // Los dos sentidos: sin red no se puede ir a buscar el otro.
     traduce: { workers: [RUTAS_IA.workerTraduce], archivos: [[`${V}bergamot-0.4.9/bergamot-translator-worker.js`, 80474], [`${V}bergamot-0.4.9/bergamot-translator-worker.wasm`, 5174294],
         [`${V}traduccion-mozilla-3.0/model.esen.bin.gz`, 22820726], [`${V}traduccion-mozilla-3.0/lex.esen.bin.gz`, 2452893], [`${V}traduccion-mozilla-3.0/model.enes.bin.gz`, 22126520], [`${V}traduccion-mozilla-3.0/lex.enes.bin.gz`, 2188463], [`${V}traduccion-mozilla-3.0/vocab.spm.gz`, 428865]] },

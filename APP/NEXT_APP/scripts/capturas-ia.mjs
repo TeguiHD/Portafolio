@@ -160,6 +160,17 @@ const CASOS = {
         await pagina.getByRole("button", { name: "Probar con un timbre" }).click();
         await pagina.locator(".oi-aviso[data-hay]").waitFor({ timeout: 90_000 });
     },
+    "letra-chica": async (pagina) => {
+        await pagina.getByRole("button", { name: "Probar con uno inventado" }).click();
+        await pagina.locator(".lc-grupo mark").first().waitFor({ timeout: 60_000 });
+        await pagina.evaluate(() => document.querySelectorAll(".lc .ia-acciones, .lc .ia-estado, .lc-pegar, .lc-cabeza fieldset").forEach((e) => e.remove()));
+    },
+    angulo: async (pagina) => {
+        await pagina.getByRole("button", { name: "Probar con unas sentadillas" }).click();
+        await pagina.locator('.ia-angulo[data-estado="fin"]').waitFor({ timeout: 120_000 });
+        await pagina.getByRole("slider", { name: "Recorrer lo medido" }).fill("5.4");
+        await pagina.waitForTimeout(800);
+    },
     subraya: async (pagina) => {
         await pagina.getByRole("button", { name: "Probar con el Código del Trabajo" }).click();
         await pagina.getByRole("button", { name: "¿El sábado cuenta como día de vacaciones?" }).click({ timeout: 180_000 });
@@ -191,7 +202,7 @@ const CASOS = {
 };
 
 /** Lo que sale en la tarjeta: de la voz y el tarareo, el resultado; del lápiz, el caso entero. */
-const ZONA = { subraya: ".ia-caso", traduce: ".ia-caso", voz: ".ia-resultado", lapiz: ".ia-caso", tararea: ".ia-resultado", trino: ".ia-caso", colorea: ".co-mesa", "sin-manos": ".ia-caso", oido: ".ia-caso", limpia: ".ia-caso", encuentra: ".ia-caso" };
+const ZONA = { "letra-chica": ".ia-caso", angulo: ".cu-mesa", subraya: ".ia-caso", traduce: ".ia-caso", voz: ".ia-resultado", lapiz: ".ia-caso", tararea: ".ia-resultado", trino: ".ia-caso", colorea: ".co-mesa", "sin-manos": ".ia-caso", oido: ".ia-caso", limpia: ".ia-caso", encuentra: ".ia-caso" };
 
 /** La imagen, recortada a 16:9, en 1280, 960 y 640 px. */
 async function escribir(slug, png) {

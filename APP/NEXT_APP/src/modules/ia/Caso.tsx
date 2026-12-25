@@ -6,6 +6,8 @@ import type { SlugIA } from "@/lib/ia";
 
 /** El caso en su página: cada uno en su propio trozo de JavaScript, así una página no baja el código de los otros. */
 const CASOS: Record<SlugIA, ComponentType> = {
+    "letra-chica": dynamic(() => import("./letra-chica/LetraChica").then((m) => m.LetraChica)),
+    angulo: dynamic(() => import("./angulo/Angulo").then((m) => m.Angulo)),
     subraya: dynamic(() => import("./subraya/Subraya").then((m) => m.Subraya)),
     traduce: dynamic(() => import("./traduce/Traduce").then((m) => m.Traduce)),
     trino: dynamic(() => import("./trino/Trino").then((m) => m.Trino)),

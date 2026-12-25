@@ -30,7 +30,7 @@ export const RUTAS_MODELOS_IA: { carpetas: readonly string[]; archivos: readonly
         "documentos/ppocr-v6-tiny",
         "censura/yunet-2026may",
     ],
-    archivos: ["lapiz/efficientdet_lite0-int8-1.tflite", "lapiz/hand_landmarker-float16-1.task", "lapiz/face_landmarker-float16-1.task"],
+    archivos: ["lapiz/efficientdet_lite0-int8-1.tflite", "lapiz/hand_landmarker-float16-1.task", "lapiz/face_landmarker-float16-1.task", "lapiz/pose_landmarker_lite-float16-1.task"],
     configs: ["voz/whisper-base_timestamped-608c49e/config.json", "relieve/depth-anything-v2-small-4472b73/config.json", "relieve/slimsam-77-uniform-5850ab4/config.json"],
 };
 

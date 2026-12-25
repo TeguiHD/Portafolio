@@ -20,6 +20,8 @@ import "@/modules/ia/traduce/traduce.css";
 import "@/modules/ia/subraya/subraya.css";
 import "@/modules/ia/boleta/boleta.css";
 import "@/modules/ia/cuenta/cuenta.css";
+import "@/modules/ia/angulo/angulo.css";
+import "@/modules/ia/letra-chica/letra-chica.css";
 import "@/modules/ia/trino/trino.css";
 import "@/modules/ia/colorea/colorea.css";
 import "@/modules/ia/sin-manos/sin-manos.css";
@@ -40,6 +42,8 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 
 const TITULOS: Record<string, string> = {
+    "letra-chica": "Revisar un contrato de trabajo, arriendo o servicio con la ley chilena al lado",
+    angulo: "Medir cuánto doblas la rodilla, la cadera, el codo o el hombro con la cámara",
     subraya: "Preguntarle a un PDF y ver la frase que lo dice, sin subirlo",
     traduce: "Traducir entre español de Chile e inglés, sin subir el texto",
     trino: "Reconocer qué ave de Chile canta, en el navegador",
