@@ -1,10 +1,10 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { elegir } from "./archivo-utils";
+import { abrir, elegir } from "./archivo-utils";
 
 /** /ia/angulo: el modelo en un Worker, el video de ejemplo, la foto con sus puntos y la cámara. Las cuentas se prueban en ia-angulo-logica. */
 test.use({ serviceWorkers: "block", launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } });
-const caso = (p: Page) => p.locator(".ia-angulo"), ejemplo = async (p: Page) => { await p.goto("/ia/angulo"); await p.getByRole("button", { name: "Probar con unas sentadillas" }).click(); await expect(caso(p)).toHaveAttribute("data-estado", "fin", { timeout: 100_000 }); };
+const caso = (p: Page) => p.locator(".ia-angulo"), ejemplo = async (p: Page) => { await abrir(p, "/ia/angulo"); await p.getByRole("button", { name: "Probar con unas sentadillas" }).click(); await expect(caso(p)).toHaveAttribute("data-estado", "fin", { timeout: 100_000 }); };
 
 test("la página: permisos, créditos y nada que bajar al abrirla", async ({ page, request }) => {
     const pedidos: string[] = []; page.on("request", (r) => { const p = new URL(r.url()).pathname; if (/^\/ia\/(angulo[.-](worker|ejemplo)|lapiz)/.test(p)) pedidos.push(p); });
@@ -28,7 +28,7 @@ test("mide las sentadillas del ejemplo, deja recorrerlas, cambiar de articulaci�
 });
 
 test("en una foto se ven los tres puntos y se corrigen con el teclado y arrastrando", async ({ page }) => {
-    test.setTimeout(90_000); await page.goto("/ia/angulo");
+    test.setTimeout(90_000); await abrir(page, "/ia/angulo");
     // Un cuadro del video de ejemplo, como foto.
     const png = await page.evaluate(async () => { const v = Object.assign(document.createElement("video"), { muted: true, src: "/ia/angulo-ejemplo.mp4" }); await new Promise((r) => { v.onloadeddata = r; }); v.currentTime = 1.8; await new Promise((r) => { v.onseeked = r; }); const c = Object.assign(document.createElement("canvas"), { width: v.videoWidth, height: v.videoHeight }); c.getContext("2d")!.drawImage(v, 0, 0); return c.toDataURL("image/png").split(",")[1]!; });
     await elegir(page, { name: "yo.png", mimeType: "image/png", buffer: Buffer.from(png, "base64") }); await expect(caso(page)).toHaveAttribute("data-estado", "foto", { timeout: 60_000 }); const numero = page.locator(".an-numero b"), va = async () => parseInt((await numero.textContent())!); expect(await va()).toBeGreaterThan(90);
@@ -39,7 +39,7 @@ test("en una foto se ven los tres puntos y se corrigen con el teclado y arrastra
 });
 
 test("la cámara espera cinco segundos, avisa si no ve a nadie y se suelta al terminar", async ({ page }) => {
-    test.setTimeout(90_000); await page.goto("/ia/angulo"); await page.getByRole("button", { name: "Usar la cámara" }).click(); await expect(page.locator(".an-espera")).toBeVisible({ timeout: 60_000 }); await expect(page.locator(".an-espera")).toContainText("Ponte de lado"); await expect(caso(page)).toHaveAttribute("data-estado", "midiendo", { timeout: 15_000 }); await expect(page.locator(".an-aviso")).toContainText("No veo a nadie", { timeout: 15_000 });
+    test.setTimeout(90_000); await abrir(page, "/ia/angulo"); await page.getByRole("button", { name: "Usar la cámara" }).click(); await expect(page.locator(".an-espera")).toBeVisible({ timeout: 60_000 }); await expect(page.locator(".an-espera")).toContainText("Ponte de lado"); await expect(caso(page)).toHaveAttribute("data-estado", "midiendo", { timeout: 15_000 }); await expect(page.locator(".an-aviso")).toContainText("No veo a nadie", { timeout: 15_000 });
     await page.getByRole("button", { name: "Terminar" }).click(); await expect(caso(page)).toHaveAttribute("data-estado", "fin"); await page.getByRole("button", { name: "Probar con unas sentadillas" }).click(); await expect.poll(() => page.locator(".an-escena video").evaluate((v: HTMLVideoElement) => v.srcObject === null)).toBe(true);
 });
 
