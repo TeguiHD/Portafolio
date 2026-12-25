@@ -10,6 +10,7 @@ import type { ExpenseCategory, ExpenseFrequency } from '@/generated/prisma/clien
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import DialogoFormulario from "../dialogo-formulario";
 import SelectorBuscable from "../selector-buscable";
+import { useMostrarFila } from "@/modules/admin/buscar/mostrar";
 import { Cifras } from "../cifras";
 import {
     bajada, botonIcono, botonIconoPeligro, botonPrincipal, botonSecundario, cajaTabla, campo, chip, cifra, etiqueta,
@@ -274,6 +275,7 @@ export function ExpensesList({
     useAbrirPorUrl("registrar", () => setShowCreate(true));
     const [editing, setEditing] = useState<ExpenseData | null>(null);
     const [catFilter, setCatFilter] = useState<ExpenseCategory | "ALL">("ALL");
+    useMostrarFila(() => setCatFilter("ALL"));
     const [isPending, startTransition] = useTransition();
     const router = useRouter();
 
@@ -380,7 +382,7 @@ export function ExpensesList({
                                 const Icono = cfg.icono;
                                 const frecuencia = expense.isRecurring ? FREQUENCY_LABELS[expense.frequency] : FREQUENCY_LABELS.ONE_TIME;
                                 return (
-                                    <tr key={expense.id} className="border-b border-[var(--linea)]">
+                                    <tr key={expense.id} data-fila={expense.id} className="border-b border-[var(--linea)]">
                                         <th scope="row" className={`${td} text-left font-normal`}>
                                             <span className="block font-medium text-[var(--txt)]">{expense.description}</span>
                                             <span className="mt-0.5 block text-[13px] text-[var(--mut)]">

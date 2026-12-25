@@ -38,9 +38,9 @@ export function anotarReciente(guarda: Guarda | null, href: string): string[] {
     return lista;
 }
 
-/** Lo que hace una tecla suelta: abrir el buscador, la ayuda, o ir a una sección con «g» y su letra. */
-export type Pedido = { que: "buscar" | "ayuda" } | { que: "ir"; href: string } | { que: "espera" } | null;
+/** Lo que hace una tecla suelta: abrir el buscador o la ayuda, anotar, o ir a una sección con «g» y su letra. */
+export type Pedido = { que: "buscar" | "ayuda" | "anotar" } | { que: "ir"; href: string } | { que: "espera" } | null;
 export function leerTecla(tecla: string, veniaG: boolean, destinos: readonly { href: string; tecla?: string }[]): Pedido {
     if (veniaG) { const d = destinos.find((x) => x.tecla === tecla.toLowerCase()); return d ? { que: "ir", href: d.href } : null; }
-    return tecla === "/" ? { que: "buscar" } : tecla === "?" ? { que: "ayuda" } : tecla.toLowerCase() === "g" ? { que: "espera" } : null;
+    return tecla === "/" ? { que: "buscar" } : tecla === "?" ? { que: "ayuda" } : tecla.toLowerCase() === "g" ? { que: "espera" } : tecla.toLowerCase() === "n" ? { que: "anotar" } : null;
 }
