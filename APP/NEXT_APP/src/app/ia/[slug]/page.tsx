@@ -93,6 +93,8 @@ export default async function PaginaCaso({ params }: Props) {
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{c.resumen}</p>
                     </div>
                     <div className="ancho ia-escena">
+                        {/* Los subtítulos de cada caso son h3: sin este, se saltarían un nivel. */}
+                        <h2 className="ia-oculto">Usar {c.nombre}</h2>
                         <Caso slug={c.slug} />
                         {sinRed && <SinInternet caso={c.slug} bytes={pesoSinInternet(sinRed)} />}
                     </div>
