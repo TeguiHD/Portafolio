@@ -30,16 +30,23 @@ export default async function PaginaSenales() {
                 <section id="inicio" className="jg-cab" aria-labelledby="inv-titulo">
                     <div className="ancho jg-cab-fila">
                         <h1 id="inv-titulo"><span className="linea-r"><span>¿Qué dejan ver tus manos?</span></span></h1>
-                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{dentro ? "Pruebas con tu propia letra y con claves inventadas. Nada sale de esta pestaña." : "Dos pruebas de acceso reservado. Esto es lo que hay adentro."}</p>
+                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>{dentro ? "Pruebas con tu propia letra y con claves inventadas. Nada sale de esta pestaña." : "Las marcas que dejas en el vidrio y la forma en que escribes dicen algo de ti. Aquí hay dos pruebas para verlo, y se abren con una clave."}</p>
                     </div>
                     {!dentro && <div className="ancho se-puerta">
                         <div>
+                            <h2>Qué vas a probar</h2>
                             <ul className="jg-puntos">
-                                <li><b>Las huellas de un PIN.</b> Eliges una clave inventada, quedan las marcas en el vidrio y la página calcula cuántos intentos ahorran.</li>
-                                <li><b>La letra y su ritmo.</b> Escribes una palabra y se compara cómo avanza el lápiz, dónde se levanta y cuánto se aprieta.</li>
+                                <li><b>Las huellas de un PIN.</b> Inventas uno y ves cuántos quedan por probar mirando solo las marcas. Con cuatro teclas marcadas, de 10.000 se baja a 24.</li>
+                                <li><b>La letra y su ritmo.</b> Escribes la misma palabra varias veces y ves qué se repite: por dónde parte el lápiz, dónde se levanta, cuánto aprieta.</li>
                             </ul>
-                            <p>Todo usa lo que tú mismo escribes ahí, y nada sale de tu pestaña. Para entrar hace falta una clave, que doy a quien me la pide: <Link href="/contacto">escríbeme</Link> y cuéntame para qué la quieres.</p>
-                            <p className="jg-otro"><Link className="enlace-ir" href="/investigacion/huella">La prueba abierta: la huella de tu navegador</Link></p>
+                            <h2>Cómo se entra</h2>
+                            <ol className="se-pasos">
+                                <li><Link href="/contacto">Escríbeme</Link> y cuéntame para qué la quieres.</li>
+                                <li>Te respondo con la clave.</li>
+                                <li>La pegas aquí y queda abierto 30 días en ese navegador.</li>
+                            </ol>
+                            <p>Lo que escribas ahí no sale de tu pestaña.</p>
+                            <p className="jg-otro"><Link className="enlace-ir" href="/investigacion/huella">Sin clave: la huella de tu navegador</Link></p>
                         </div>
                         <Entrada />
                     </div>}
