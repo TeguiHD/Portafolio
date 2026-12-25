@@ -5,6 +5,7 @@ import { RUTAS_IA } from "@/lib/ia";
 import { sinMovimiento } from "@/lib/movimiento";
 import { megas } from "../comun";
 import { bajar, FotoGrande, fotoDe } from "../foto";
+import { Despues, useLlegada } from "../guardado/Despues";
 import { luzDe, preferida, recorteFino, soloLoTocado, tamanos, type Mascaras, type Toque } from "./mascara";
 import { crearMesa, type Fondo, type Mesa } from "./mesa";
 
@@ -35,6 +36,8 @@ export function Recorta() {
     const [modo, setModo] = useState<Modo>("elegir"), [fondo, setFondo] = useState<Fondo>("sin"), [borde, setBorde] = useState(true), [encima, setEncima] = useState(false);
     /** Lo elegido: los tamaños que propuso el modelo y cuál se muestra. */
     const [elegido, setElegido] = useState<{ tallas: number[]; cual: number; parte: number } | null>(null);
+    /** Cuántas veces se movió el recorte: lo guardado deja de estar al día. */
+    const [corridas, setCorridas] = useState(0);
     const [aviso, setAviso] = useState(""), [mira, setMira] = useState<[number, number]>([0.5, 0.5]);
     const salida = useRef<HTMLCanvasElement>(null), asa = useRef<HTMLDivElement>(null), archivo = useRef<HTMLInputElement>(null);
     const worker = useRef<Worker | null>(null), mesa = useRef<Mesa | null>(null), luz = useRef<Float32Array | null>(null), abortar = useRef<AbortController | null>(null);
@@ -162,7 +165,7 @@ export function Recorta() {
     };
     const alSoltar = (e: PointerEvent<HTMLDivElement>) => {
         const g = gesto.current, m = mesa.current; gesto.current = null; delete e.currentTarget.dataset.tomada; if (!g || !m) return;
-        m.tomar(false); if (g.movido) { const z = m.caja; if (z) setAviso("Movido. Con «A su lugar» vuelve a donde estaba."); } else if (e.type === "pointerup") tocar(lugar(e), conTecla(e));
+        m.tomar(false); if (g.movido) { const z = m.caja; setCorridas((n) => n + 1); if (z) setAviso("Movido. Con «A su lugar» vuelve a donde estaba."); } else if (e.type === "pointerup") tocar(lugar(e), conTecla(e));
     };
 
     const conMira = (e: KeyboardEvent) => {
@@ -171,6 +174,7 @@ export function Recorta() {
         if (listo && mesa.current) pedir([[x * mesa.current.W, y * mesa.current.H, 1]], false);
     };
 
+    useLlegada("recorta", (l) => void procesar(l.archivo, l.nombre));
     const base = (foto?.nombre ?? "foto").replace(/\.[^.]+$/, "");
     const copiar = async () => {
         try { await navigator.clipboard.write([new ClipboardItem({ "image/png": mesa.current!.recorte().then((b) => b ?? Promise.reject(new Error("vacío"))) })]); setAviso("Copiado: pégalo en un chat o en un documento."); }
@@ -220,8 +224,8 @@ export function Recorta() {
                                 <div className="ia-recorta-fila">
                                     <label className="ia-casilla"><input type="checkbox" checked={borde} onChange={(e) => setBorde(e.target.checked)} /><span>Borde de adhesivo</span></label>
                                     <div className="ia-recorta-flechas" role="group" aria-label="Mover el recorte">
-                                        {MUEVE.map(([f, n, dx, dy]) => <button key={f} type="button" className="boton linea chico" aria-label={`Mover ${n}`} onClick={() => { const m = mesa.current; if (!m) return; m.correr(dx * 0.05, dy * 0.05); corrido.current = [corrido.current[0] + dx * 0.05 * m.W, corrido.current[1] + dy * 0.05 * m.H]; }}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" style={{ rotate: `${f}deg` }}><path d="M2.5 8h10.5M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>)}
-                                        <button type="button" className="boton linea chico" onClick={() => { mesa.current?.volver(); corrido.current = [0, 0]; }}>A su lugar</button>
+                                        {MUEVE.map(([f, n, dx, dy]) => <button key={f} type="button" className="boton linea chico" aria-label={`Mover ${n}`} onClick={() => { const m = mesa.current; if (!m) return; setCorridas((n) => n + 1); m.correr(dx * 0.05, dy * 0.05); corrido.current = [corrido.current[0] + dx * 0.05 * m.W, corrido.current[1] + dy * 0.05 * m.H]; }}><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" style={{ rotate: `${f}deg` }}><path d="M2.5 8h10.5M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg></button>)}
+                                        <button type="button" className="boton linea chico" onClick={() => { mesa.current?.volver(); corrido.current = [0, 0]; setCorridas((n) => n + 1); }}>A su lugar</button>
                                     </div>
                                 </div>
                                 <div className="ia-acciones">
@@ -229,6 +233,7 @@ export function Recorta() {
                                     {typeof ClipboardItem !== "undefined" && <button type="button" className="boton linea chico" onClick={() => void copiar()}>Copiar el recorte</button>}
                                     <button type="button" className="boton linea chico" onClick={() => void mesa.current?.escena().then((b) => b && bajar(b, `${base}-editada.${b.type === "image/png" ? "png" : "jpg"}`))}>Bajar la foto así</button>
                                 </div>
+                                <Despues caso="recorta" resultado={elegido} version={`${fondo} ${borde} ${corridas}`} pieza={async () => { const archivo = await mesa.current?.recorte(); return archivo ? { titulo: `Recorte de ${base}`, nombre: `${base}-recorte.png`, archivo } : null; }} />
                             </>}
                         </div>
                     )}

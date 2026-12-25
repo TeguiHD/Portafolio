@@ -3,22 +3,29 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { RUTAS_IA } from "@/lib/ia";
 import { bajarTexto, megas, reloj, useDocumentoPropio } from "../comun";
-import { analizar, srt, type Analisis, type Palabra } from "./analisis";
+import { Despues, useLlegada } from "../guardado/Despues";
+import type { Llegada } from "../guardado/base";
+import type { Pieza } from "../guardado/pieza";
+import { analizar, srt, textoPorTurnos, trozos, type Analisis, type Palabra } from "./analisis";
+import { Palabras, QuienesHablan, Turnos, type Personas } from "./Conversacion";
+import { cuantoHablo, deQuien, HZ, repartir, turnosDe, type Pedazo, type Turno } from "./quienes";
+import { escucharVoces } from "./usar-quienes";
 
 /**
- * «Voz»: graba con el micrófono o toma un audio o video, lo transcribe con Whisper en un Worker (public/ia/voz.worker.js)
- * y muestra el texto, sincronizado con la reproducción, y lo que se mide (./analisis.ts). Nada sale del equipo.
+ * «Voz»: graba con el micrófono o toma un audio o video, lo transcribe por trozos con Whisper en un Worker (public/ia/voz.worker.js) y muestra el
+ * texto a medida que sale, sincronizado con la reproducción, y lo que se mide (./analisis.ts). Si se pide, separa quién habla (./quienes.ts).
+ * Nada sale del equipo.
  */
-const HZ = 16_000;
-const MAX_S = 180;
+const MAX_S = 900;
 const PESO_MB = 107;
+const PESO_VOCES_MB = 23;
 
 type Fase =
     | { t: "inicio" }
     | { t: "grabando"; desde: number }
     | { t: "leyendo" }
     | { t: "modelo"; cargado: number }
-    | { t: "transcribiendo"; desde: number }
+    | { t: "transcribiendo"; desde: number; hecho: number; total: number }
     | { t: "listo" }
     | { t: "error"; mensaje: string };
 
@@ -30,7 +37,18 @@ interface Resultado {
     palabras: Palabra[];
     analisis: Analisis;
     recortado: boolean;
+    /** El audio completo, y el mismo a 16 kHz para separar las voces (no está cuando se abre una transcripción guardada). */
+    fuente: Blob;
+    audio?: Float32Array;
+    /** De qué ficha guardada viene, si viene de una. */
+    ficha?: string;
 }
+type FaseVoces = { t: "nada" } | { t: "modelo"; cargado: number } | { t: "escuchando"; va: number } | { t: "error" } | { t: "una" };
+
+/** Lo que se guarda para volver a abrir una transcripción tal como estaba. */
+interface Guardada { palabras: Palabra[]; analisis: Analisis; recortado: boolean; personas: Personas | null; pedazos: Pedazo[] | null }
+const esGuardada = (d: unknown): d is Guardada => !!d && Array.isArray((d as Guardada).palabras) && !!(d as Guardada).analisis;
+const sinNombre = (n: number) => Array.from({ length: n }, (_, k) => `Persona ${k + 1}`);
 
 type Mensaje =
     | { tipo: "progreso"; archivo: string; cargado: number; total: number }
@@ -69,10 +87,17 @@ export function Voz() {
     const medidor = useRef<HTMLSpanElement>(null);
     const medio = useRef<HTMLMediaElement | null>(null);
     const archivo = useRef<HTMLInputElement>(null);
+    const [parcial, setParcial] = useState("");
+    const bastante = useRef(false);
+    const [voces, setVoces] = useState<FaseVoces>({ t: "nada" });
+    const [personas, setPersonas] = useState<Personas | null>(null);
+    const pedazos = useRef<Pedazo[] | null>(null);
+    const corteVoces = useRef<AbortController | null>(null);
+    const [aviso, setAviso] = useState("");
 
     // Al salir: el Worker, el micrófono y la última grabación.
     useEffect(() => () => {
-        worker.current?.terminate();
+        worker.current?.terminate(); corteVoces.current?.abort(); pedido.current++;
         const g = grabadora.current;
         if (g) { cancelAnimationFrame(g.cuadro); clearTimeout(g.tope); g.stream.getTracks().forEach((t) => t.stop()); void g.ctx.close(); }
     }, []);
@@ -103,57 +128,86 @@ export function Voz() {
         return () => w.removeEventListener("message", oir);
     };
 
+    /** Una pregunta al Worker con su respuesta; `alProgreso` recibe lo bajado mientras carga el modelo. */
+    const preguntar = (m: { tipo: string; id?: number }, alProgreso?: (x: Extract<Mensaje, { tipo: "progreso" }>) => void) => new Promise<Mensaje>((ok, mal) => {
+        const soltar = pedir(m, (r) => {
+            if (r.tipo === "progreso") return alProgreso?.(r);
+            if ("id" in r && r.id !== undefined && r.id !== m.id) return;
+            soltar();
+            if (r.tipo === "error") mal(new Error(r.mensaje)); else ok(r);
+        });
+    });
+    const limpiarVoces = () => { corteVoces.current?.abort(); corteVoces.current = null; pedazos.current = null; setPersonas(null); setVoces({ t: "nada" }); setAviso(""); };
+
     async function procesar(blob: Blob, nombre: string, video: boolean) {
-        setR(null);
-        setActual(-1);
+        const turno = ++pedido.current, vigente = () => pedido.current === turno;
+        bastante.current = false;
+        setR(null); setActual(-1); setParcial(""); limpiarVoces();
         setFase({ t: "leyendo" });
+        const falla = (mensaje: string) => { if (vigente()) setFase({ t: "error", mensaje }); };
         let audio: Float32Array;
-        try {
-            audio = await audioDe(blob);
-        } catch {
-            setFase({ t: "error", mensaje: "No se pudo leer el audio de ese archivo. Prueba con otro formato (MP3, M4A, WAV, MP4 o WebM)." });
-            return;
-        }
+        try { audio = await audioDe(blob); } catch { return falla("No se pudo leer el audio de ese archivo. Prueba con otro formato (MP3, M4A, WAV, MP4 o WebM)."); }
+        if (!vigente()) return;
         const recortado = audio.length > MAX_S * HZ;
         if (recortado) audio = audio.slice(0, MAX_S * HZ);
-        if (!audio.some((x) => Math.abs(x) > 0.01)) {
-            setFase({ t: "error", mensaje: "No se oye nada en la grabación. Revisa el micrófono o el volumen del archivo." });
-            return;
+        if (!audio.some((x) => Math.abs(x) > 0.01)) return falla("No se oye nada en la grabación. Revisa el micrófono o el volumen del archivo.");
+        if (!listo.current) {
+            const cargados = new Map<string, number>();
+            setFase({ t: "modelo", cargado: 0 });
+            try {
+                await preguntar({ tipo: "cargar" }, (m) => { cargados.set(m.archivo, m.cargado); if (vigente()) setFase({ t: "modelo", cargado: [...cargados.values()].reduce((s, x) => s + x, 0) }); });
+            } catch { return falla("No se pudo cargar el modelo. Revisa la conexión y vuelve a intentarlo."); }
+            if (!vigente()) return;
+            listo.current = true;
         }
-        const id = ++pedido.current;
-        const transcribir = () => {
-            setFase({ t: "transcribiendo", desde: performance.now() });
-            const soltar = pedir({ tipo: "transcribir", id, audio: audio.slice() }, (m) => {
-                if ((m.tipo === "resultado" || m.tipo === "error") && m.id === id) soltar();
-                if (pedido.current !== id) return;
-                if (m.tipo === "error" && m.id === id) setFase({ t: "error", mensaje: "No se pudo transcribir. Vuelve a intentarlo." });
-                if (m.tipo !== "resultado" || m.id !== id) return;
-                if (!m.palabras.length) {
-                    setFase({ t: "error", mensaje: "No se reconoció habla en la grabación." });
-                    return;
-                }
-                setR({ url: URL.createObjectURL(blob), video, nombre, texto: m.texto, palabras: m.palabras, analisis: analizar(m.palabras, audio, HZ), recortado });
-                setFase({ t: "listo" });
-            });
-        };
-        if (listo.current) return transcribir();
-        const cargados = new Map<string, number>();
-        setFase({ t: "modelo", cargado: 0 });
-        const soltar = pedir({ tipo: "cargar" }, (m) => {
-            if (pedido.current !== id) return soltar();
-            if (m.tipo === "progreso") {
-                cargados.set(m.archivo, m.cargado);
-                setFase({ t: "modelo", cargado: [...cargados.values()].reduce((s, x) => s + x, 0) });
-            } else if (m.tipo === "listo") {
-                soltar();
-                listo.current = true;
-                transcribir();
-            } else if (m.tipo === "error" && m.id === undefined) {
-                soltar();
-                setFase({ t: "error", mensaje: "No se pudo cargar el modelo. Revisa la conexión y vuelve a intentarlo." });
+        // Trozo por trozo, así el texto aparece mientras avanza y se puede cortar cuando ya es suficiente.
+        const partes = trozos(audio, HZ), palabras: Palabra[] = [], desde = performance.now();
+        let hasta = 0;
+        for (const [a, b] of partes) {
+            if (bastante.current) break;
+            setFase({ t: "transcribiendo", desde, hecho: a / HZ, total: audio.length / HZ });
+            const trozo = audio.slice(a, b);
+            if (trozo.some((x) => Math.abs(x) > 0.01)) {
+                let m: Mensaje;
+                try { m = await preguntar({ tipo: "transcribir", id: a, audio: trozo } as { tipo: string; id: number }); } catch { return falla("No se pudo transcribir. Vuelve a intentarlo."); }
+                if (!vigente()) return;
+                // Whisper a veces da un final más allá del trozo: se recorta para que no pise al siguiente.
+                if (m.tipo === "resultado") for (const p of m.palabras) palabras.push({ texto: p.texto, inicio: Math.min(p.inicio, (b - a) / HZ) + a / HZ, fin: Math.min(p.fin, (b - a) / HZ) + a / HZ });
+                setParcial(palabras.map((p) => p.texto).join(" "));
             }
-        });
+            hasta = b;
+        }
+        if (!vigente()) return;
+        if (!palabras.length) return falla("No se reconoció habla en la grabación.");
+        const oido = hasta < audio.length ? audio.slice(0, hasta) : audio;
+        setR({ url: URL.createObjectURL(blob), video, nombre, texto: palabras.map((p) => p.texto).join(" "), palabras, analisis: analizar(palabras, oido, HZ), recortado: recortado || hasta < audio.length, fuente: blob, audio: oido });
+        setParcial("");
+        setFase({ t: "listo" });
     }
+
+    const contar = (ps: Pedazo[], palabras: Palabra[], cuantas?: number) => {
+        const tramos = repartir(ps, cuantas), n = tramos.reduce((m, t) => Math.max(m, t.quien + 1), 0);
+        setPersonas((antes) => ({ tramos, quien: deQuien(palabras, tramos), nombres: sinNombre(n).map((x, k) => antes?.nombres[k] ?? x), cuantas }));
+        return n;
+    };
+    async function separar() {
+        if (!r?.audio) return;
+        const corte = (corteVoces.current = new AbortController());
+        setVoces({ t: "modelo", cargado: 0 });
+        try {
+            const ps = await escucharVoces(r.audio, corte.signal, (b) => { if (!corte.signal.aborted) setVoces({ t: "modelo", cargado: b }); }, (va) => { if (!corte.signal.aborted) setVoces({ t: "escuchando", va }); });
+            if (corte.signal.aborted) return;
+            pedazos.current = ps;
+            setVoces({ t: contar(ps, r.palabras) === 1 ? "una" : "nada" });
+        } catch { if (!corte.signal.aborted) setVoces({ t: "error" }); }
+    }
+
+    useLlegada("voz", (l: Llegada) => {
+        if (!esGuardada(l.datos)) return void procesar(l.archivo, l.nombre, l.archivo.type.startsWith("video/"));
+        const d = l.datos;
+        setR({ url: URL.createObjectURL(l.archivo), video: l.archivo.type.startsWith("video/"), nombre: l.nombre, texto: d.palabras.map((p) => p.texto).join(" "), palabras: d.palabras, analisis: d.analisis, recortado: d.recortado, fuente: l.archivo, ficha: l.ficha });
+        pedazos.current = d.pedazos; setPersonas(d.personas); setFase({ t: "listo" });
+    });
 
     async function grabar() {
         let stream: MediaStream;
@@ -197,7 +251,7 @@ export function Voz() {
         g.tope = window.setTimeout(() => { if (rec.state === "recording") rec.stop(); }, MAX_S * 1000);
         grabadora.current = g;
         rec.start();
-        setR(null);
+        setR(null); limpiarVoces();
         setFase({ t: "grabando", desde: performance.now() });
         setAhora(performance.now());
     }
@@ -245,15 +299,24 @@ export function Voz() {
         };
     }, [r]);
 
-    const ir = (i: number) => {
+    const ir = (s: number) => {
         const el = medio.current;
-        if (!el || !r) return;
-        el.currentTime = r.palabras[i].inicio;
+        if (!el) return;
+        el.currentTime = s;
         void el.play().catch(() => {});
     };
 
     const ocupado = fase.t === "grabando" || fase.t === "leyendo" || fase.t === "modelo" || fase.t === "transcribiendo";
     const nombreBase = (r?.nombre ?? "voz").replace(/\.[^.]+$/, "");
+    const turnos: Turno[] = r && personas ? turnosDe(r.palabras, personas.quien) : [];
+    const nombres = personas ? personas.nombres.map((n, k) => n.trim() || `Persona ${k + 1}`) : [];
+    const conNombres = !!personas && nombres.length > 1;
+    const texto = r ? (conNombres ? textoPorTurnos(r.palabras, turnos, nombres) : r.texto) : "";
+    const copiar = async () => { try { await navigator.clipboard.writeText(texto); setAviso("Copiado."); } catch { setAviso("El navegador no dejó copiar. Baja el .txt."); } };
+    const pieza = (): Pieza | null => r && {
+        titulo: r.nombre === "grabación" ? `Grabación del ${new Date().toLocaleDateString("es-CL", { day: "numeric", month: "long" })}` : nombreBase, texto, archivo: r.fuente, nombre: r.nombre === "grabación" ? "" : r.nombre,
+        datos: { palabras: r.palabras, analisis: r.analisis, recortado: r.recortado, personas, pedazos: pedazos.current } satisfies Guardada,
+    };
 
     return (
         <div className="ia-caso ia-voz">
@@ -273,7 +336,7 @@ export function Voz() {
                     </div>
                 )}
                 <p className="ia-nota">
-                    Hasta {MAX_S / 60} minutos. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. El audio no sale de tu equipo.
+                    Hasta {MAX_S / 60} minutos. El texto va apareciendo mientras avanza. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. El audio no sale de tu equipo.
                 </p>
             </div>
 
@@ -287,12 +350,19 @@ export function Voz() {
                 )}
                 {fase.t === "transcribiendo" && (
                     <>
-                        <p>Transcribiendo… {reloj((ahora - fase.desde) / 1000)}</p>
-                        <progress aria-label="Transcripción en curso" />
+                        <p>Transcribiendo: {reloj(fase.hecho)} de {reloj(fase.total)}</p>
+                        {fase.hecho > 0 ? <progress max={fase.total} value={fase.hecho} aria-label="Transcripción en curso" /> : <progress aria-label="Transcripción en curso" />}
                     </>
                 )}
                 {fase.t === "error" && <p className="ia-error">{fase.mensaje}</p>}
             </div>
+
+            {fase.t === "transcribiendo" && (parcial || fase.hecho > 0) && (
+                <div className="vo-parcial">
+                    <p lang="es">{parcial || "Todavía no se oye a nadie."}</p>
+                    <button type="button" className="boton linea chico" onClick={(e) => { bastante.current = true; e.currentTarget.disabled = true; }}>Dejarlo hasta aquí</button>
+                </div>
+            )}
 
             {r && fase.t === "listo" && (
                 <div className="ia-resultado">
@@ -300,22 +370,36 @@ export function Voz() {
                         {r.video
                             ? <video ref={(el) => { medio.current = el; }} src={r.url} controls playsInline preload="metadata" />
                             : <audio ref={(el) => { medio.current = el; }} src={r.url} controls preload="metadata" />}
+                        {conNombres && (
+                            <QuienesHablan p={personas} duracion={r.analisis.duracion} segundos={cuantoHablo(personas.tramos)} ir={ir}
+                                alNombrar={(k, n) => setPersonas((p) => p && { ...p, nombres: p.nombres.map((x, i) => (i === k ? n : x)) })}
+                                alContar={pedazos.current ? (n) => { contar(pedazos.current!, r.palabras, n); } : undefined} />
+                        )}
                         <h3 className="ia-subtitulo">Transcripción</h3>
-                        {r.recortado && <p className="ia-nota">Se analizaron los primeros {MAX_S / 60} minutos.</p>}
-                        <p className="ia-texto" lang="es">
-                            {r.palabras.map((p, i) => (
-                                <span key={i}>
-                                    <button type="button" className="ia-palabra" tabIndex={-1} data-actual={i === actual || undefined} onClick={() => ir(i)}>
-                                        {p.texto}
-                                    </button>{" "}
-                                </span>
-                            ))}
-                        </p>
+                        {r.recortado && <p className="ia-nota">Va hasta el minuto {reloj(r.analisis.duracion)} de la grabación.</p>}
+                        {conNombres
+                            ? <Turnos palabras={r.palabras} turnos={turnos} nombres={personas.nombres} actual={actual} ir={ir}
+                                alCambiar={(t, q) => setPersonas((p) => p && { ...p, quien: p.quien.map((x, i) => (i >= t.desde && i < t.hasta ? q : x)) })} />
+                            : <p className="ia-texto" lang="es"><Palabras palabras={r.palabras} actual={actual} ir={ir} /></p>}
+                        {!conNombres && (
+                            <div className="vo-separar" role="status">
+                                {voces.t === "nada" && r.audio && <>
+                                    <button type="button" className="boton linea chico" onClick={() => void separar()}>Separar por persona</button>
+                                    <p className="ia-nota">Para entrevistas y reuniones. Baja unos {PESO_VOCES_MB} MB la primera vez.</p>
+                                </>}
+                                {voces.t === "modelo" && <><p>Bajando los modelos: {megas(voces.cargado)}</p><progress max={PESO_VOCES_MB * 1e6} value={Math.min(voces.cargado, PESO_VOCES_MB * 1e6)} aria-label="Descarga de los modelos de voces" /></>}
+                                {voces.t === "escuchando" && <><p>Distinguiendo las voces: {Math.round(voces.va * 100)} %</p><progress max={1} value={voces.va} aria-label="Separación de las voces" /></>}
+                                {voces.t === "una" && <p className="ia-nota">Se oye a una sola persona. <button type="button" className="vo-enlace" onClick={() => { contar(pedazos.current!, r.palabras, 2); setVoces({ t: "nada" }); }}>Son dos</button></p>}
+                                {voces.t === "error" && <p className="ia-error">No se pudieron separar las voces. <button type="button" className="vo-enlace" onClick={() => void separar()}>Reintentar</button></p>}
+                            </div>
+                        )}
                         <div className="ia-acciones">
-                            <button type="button" className="boton linea" onClick={() => void navigator.clipboard?.writeText(r.texto)}>Copiar el texto</button>
-                            <button type="button" className="boton linea" onClick={() => bajarTexto(`${nombreBase}.txt`, r.texto)}>Bajar .txt</button>
-                            <button type="button" className="boton linea" onClick={() => bajarTexto(`${nombreBase}.srt`, srt(r.palabras), "application/x-subrip")}>Bajar subtítulos (.srt)</button>
+                            <button type="button" className="boton linea" onClick={() => void copiar()}>Copiar el texto</button>
+                            <button type="button" className="boton linea" onClick={() => bajarTexto(`${nombreBase}.txt`, texto)}>Bajar .txt</button>
+                            <button type="button" className="boton linea" onClick={() => bajarTexto(`${nombreBase}.srt`, srt(r.palabras, conNombres ? { quien: personas.quien, nombres } : undefined), "application/x-subrip")}>Bajar subtítulos (.srt)</button>
                         </div>
+                        <p className="ia-nota" role="status">{aviso}</p>
+                        <Despues caso="voz" pieza={pieza} tipo={r.fuente.type || "audio/webm"} resultado={r} version={personas ?? r} ficha={r.ficha} />
                     </div>
                     <Metricas a={r.analisis} />
                 </div>

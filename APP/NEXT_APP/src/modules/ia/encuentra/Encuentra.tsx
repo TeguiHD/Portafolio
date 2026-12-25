@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type
 import { RUTAS_IA } from "@/lib/ia";
 import { heicAJpg } from "@/lib/tools/heic";
 import { megas, useDocumentoPropio } from "../comun";
+import { SeguirCon } from "../guardado/Despues";
 import { mejores, Tokenizador, type Vocab } from "./encuentra";
 
 /**
@@ -289,6 +290,7 @@ export function Encuentra() {
                                         <img src={url(f)} alt="" loading="lazy" decoding="async" />
                                         <span className="en-nombre">{f.nombre}<span className="ia-oculto"> (se abre en otra pestaña)</span></span>
                                     </a>
+                                    <SeguirCon de="encuentra" archivo={f.archivo} nombre={f.nombre} />
                                 </li>
                             );
                         })}

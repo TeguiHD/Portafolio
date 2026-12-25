@@ -10,3 +10,5 @@
   de nadie. Se armó con ffmpeg (libx265) y las cajas de ISO-BMFF escritas a mano. La usan `heif-logica.spec.ts` y `heic.spec.ts`.
 - `leccion-tulp.jpg`: «La lección de anatomía del Dr. Nicolaes Tulp», de Rembrandt (1632), dominio público, bajada de Wikimedia
   Commons y achicada a 1000 px. Tiene ocho caras a la vista y sirve para probar que se tapan todas. La usa `censura.spec.ts`.
+- `voz-dos-personas.ogg`: la misma lectura de «El nogal», con los segundos 7,5 a 15 más graves y lentos (bajados a 11,8 kHz con
+  ffmpeg) para que suenen a otra persona. Sirve para probar «Separar por persona» en Voz. La usa `ia-guardado.spec.ts`.

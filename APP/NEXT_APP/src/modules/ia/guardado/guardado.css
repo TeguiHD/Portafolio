@@ -1,0 +1,33 @@
+/* Lo guardado de los casos de IA (prefijo gu-): una lista con líneas; lo que se puede hacer con cada pieza va escrito debajo. */
+.gu { display: grid; gap: 18px; margin-top: clamp(20px, 3vw, 34px); }
+.gu-filtros { display: flex; flex-wrap: wrap; gap: 14px 20px; }
+.gu-filtros label { display: grid; gap: 6px; color: var(--mut); font-size: 15px; }
+.gu-busca { flex: 1 1 280px; }
+.gu-filtros :is(input, select) { width: 100%; min-height: 46px; padding: 0 14px; border: 1px solid var(--linea-2); border-radius: 11px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 17px; }
+.gu-aviso { display: grid; gap: 4px; min-height: 24px; color: var(--mut); font-size: 15px; }
+.gu-aviso p { margin: 0; }
+.gu-vacio { margin: 0; max-width: 60ch; color: var(--mut); font-size: 18px; line-height: 1.6; }
+.gu-lista { display: grid; margin: 0; padding: 0; list-style: none; }
+.gu-lista:not(:empty) { border-top: 1px solid var(--linea); }
+.gu-fila { display: grid; gap: 10px; min-width: 0; padding: 20px 0; border-bottom: 1px solid var(--linea); }
+.gu-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 24px; }
+.gu-cab p { margin: 0; color: var(--mut); font-size: 15px; }
+/* El título se lee como título; al enfocarlo se ve que se puede cambiar. */
+.gu-titulo { flex: 1 1 260px; min-width: 0; min-height: 40px; padding: 0; border: 0; border-bottom: 1px solid transparent; border-radius: 0; background: none; color: var(--txt); font: inherit; font-size: 20px; font-weight: 700; letter-spacing: -.01em; text-overflow: ellipsis; }
+.gu-titulo:hover { border-bottom-color: var(--linea-2); }
+.gu-titulo:focus-visible { outline: 0; border-bottom-color: var(--acento); box-shadow: 0 1px 0 var(--acento); }
+.gu-texto { margin: 0; max-width: 80ch; color: var(--mut); font-size: 16.5px; line-height: 1.6; overflow-wrap: anywhere; }
+.gu-texto[data-todo] { color: var(--txt); white-space: pre-line; }
+.gu-fila audio { width: min(100%, 560px); }
+.gu-fila :is(img, video) { display: block; max-width: 100%; max-height: 60svh; border-radius: 12px; background: var(--fondo-2); }
+.gu-acciones { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.gu-acciones button, .gu-aviso button { min-height: 40px; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; font-size: 16px; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; cursor: pointer; }
+.gu-acciones button:hover, .gu-aviso button { text-decoration-color: currentColor; }
+.gu-acciones .gu-borrar { color: var(--error); }
+.gu-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin: 0; color: var(--mut); font-size: 15px; line-height: 1.5; }
+.gu-pie span { flex: 1 1 320px; max-width: 72ch; }
+.gu-dialogo { margin: auto; width: min(460px, calc(100vw - 32px)); padding: 26px; border: 1px solid var(--linea-2); border-radius: 16px; background: var(--fondo-2); color: var(--txt); }
+.gu-dialogo:modal { overscroll-behavior: contain; }
+.gu-dialogo::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(5 7 11 / .6); }
+.gu-dialogo h1 { margin: 0; font-size: 22px; font-weight: 750; letter-spacing: -.02em; }
+.gu-dialogo p { margin: 10px 0 20px; color: var(--mut); font-size: 16.5px; line-height: 1.5; }

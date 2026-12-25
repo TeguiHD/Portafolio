@@ -5,6 +5,7 @@ import { CampoNumero } from "@/components/ui/CampoNumero";
 import { RUTAS_IA } from "@/lib/ia";
 import { bajarTexto, megas } from "../comun";
 import { FotoGrande, fotoDe } from "../foto";
+import { Despues } from "../guardado/Despues";
 import { csv, entender, lineas, pesos, revisar, type Boleta as Datos, type Detalle, type Renglon } from "./leer";
 
 /**
@@ -160,6 +161,10 @@ export function Boleta() {
                                         <button type="button" className="boton linea chico" onClick={() => void copiar(tabla(), "Copiado: pégalo en una planilla.")}>Copiar la tabla</button>
                                         <button type="button" className="boton linea chico" onClick={() => quitar(hoja.id)}>Quitar esta boleta</button>
                                     </div>
+                                    <Despues caso="boleta" resultado="boletas" version={hojas} pieza={() => ({
+                                        titulo: leidas.length > 1 ? `${leidas.length} boletas, ${pesos(junto)}` : `${b.comercio || "Boleta"}${b.total != null ? `, ${pesos(b.total)}` : ""}`,
+                                        nombre: leidas.length > 1 ? "boletas.csv" : "boleta.csv", archivo: new Blob([csv(leidas.map((h) => h.datos!))], { type: "text/csv" }), texto: tabla(),
+                                    })} />
                                     <details className="bo-texto"><summary>Todo el texto que se leyó</summary><pre>{texto}</pre><button type="button" className="boton linea chico" onClick={() => void copiar(texto, "Copiaste el texto.")}>Copiar el texto</button></details>
                                 </>}
                             </div>

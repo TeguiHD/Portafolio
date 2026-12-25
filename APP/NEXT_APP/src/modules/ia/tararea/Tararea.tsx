@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type RefObject } from "react";
 import { RUTAS_IA } from "@/lib/ia";
 import { megas, reloj, useDocumentoPropio } from "../comun";
+import { Despues, useLlegada } from "../guardado/Despues";
 import { archivoMidi, aSegundos, desenvolver, HZ, monofonica, nombreNota, notasDe, tempo, tonalidad, unirSinPausa, ventanas, type Nota } from "./notas";
 
 /**
@@ -200,6 +201,8 @@ export function Tararea() {
         });
     }
 
+    useLlegada("tararea", (l) => void procesar(l.archivo, l.nombre));
+
     async function grabar() {
         // Se marca antes del primer await: un segundo toque mientras el navegador pregunta no abre otra grabación.
         if (pidiendo.current || grabadora.current) return;
@@ -345,10 +348,11 @@ export function Tararea() {
         p.cuadro = requestAnimationFrame(seguir);
     }
 
+    const base = (r?.nombre ?? "").replace(/\.[^.]+$/, "") || "tarareo", midi = (x: Resultado) => new Blob([archivoMidi(x.notas, x.bpm ?? 120)], { type: "audio/midi" });
     const bajarMidi = () => {
         if (!r) return;
-        const url = URL.createObjectURL(new Blob([archivoMidi(r.notas, r.bpm ?? 120)], { type: "audio/midi" }));
-        const a = Object.assign(document.createElement("a"), { href: url, download: `${r.nombre.replace(/\.[^.]+$/, "") || "tarareo"}.mid` });
+        const url = URL.createObjectURL(midi(r));
+        const a = Object.assign(document.createElement("a"), { href: url, download: `${base}.mid` });
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
@@ -409,6 +413,7 @@ export function Tararea() {
                         </div>
                         <h3 className="ia-subtitulo">Las notas</h3>
                         <p className="ia-lista-notas">{r.notas.map((n) => nombreNota(n.midi)).join(" ")}</p>
+                        <Despues caso="tararea" resultado={r} pieza={() => ({ titulo: `Melodía de ${base}`, nombre: `${base}.mid`, archivo: midi(r), texto: `${r.tono ? `${r.tono}. ` : ""}${r.notas.map((n) => nombreNota(n.midi)).join(" ")}` })} />
                     </div>
                     <Resumen r={r} />
                 </div>

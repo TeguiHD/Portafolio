@@ -6,6 +6,8 @@
  * - Voz: transformers.js (Apache-2.0) en su compilación que ya trae ONNX Runtime Web; el WebAssembly de ONNX Runtime
  *   (MIT) de la versión exacta que fija transformers.js; y Whisper base con marcas de tiempo por palabra, cuantizado a
  *   8 bits (onnx-community/whisper-base_timestamped, de openai/whisper-base, Apache-2.0).
+ * - Voz, quién habla: pyannote segmentation 3.0 (MIT) y WeSpeaker ResNet34-LM (CC BY 4.0), de 8 bits, bajados tal cual; corren con el ONNX
+ *   Runtime de Tararea.
  * - Lápiz: MediaPipe Tasks Vision (Apache-2.0) 0.10.35, la última sin el envío de uso a Google que traen las 1.x, y su
  *   modelo de la mano (hand_landmarker, float16, versión 1).
  * - Relieve: Depth Anything V2 Small (Apache-2.0) cuantizado a 8 bits, en ONNX (onnx-community/depth-anything-v2-small);
@@ -42,6 +44,7 @@
  * Al cambiar una versión: las constantes, los SHA-256 y src/lib/ia-modelos.ts (rutas y pesos).
  */
 import { createHash } from "node:crypto";
+import { gunzipSync, gzipSync, zstdDecompressSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
 import { access, cp, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
@@ -97,6 +100,17 @@ const PAQUETES = [
             "wasm/vision_wasm_module_internal.wasm": "617b8e0248dbd27e9d7ece4218004eae4cefb499196d1bb4fa0e3fef21708756",
         },
     },
+    // Traduce: el motor de traducción de Firefox (Bergamot), compilado a WebAssembly.
+    {
+        nombre: "@browsermt/bergamot-translator", version: "0.4.9",
+        tarball: "https://registry.npmjs.org/@browsermt/bergamot-translator/-/bergamot-translator-0.4.9.tgz",
+        sha256: "9011be93222d839d7448ffdf00549d53ce8f541fd782ffc79779d1756397c41f",
+        destino: "voz/bergamot-0.4.9",
+        archivos: {
+            "worker/bergamot-translator-worker.js": "748b2418418a2ffc6e70721aeb10098d8e6fb589ea156b91f4ae8bc3490d8f7a",
+            "worker/bergamot-translator-worker.wasm": "95a2b58dd6773bf1b3f345d71f9149928b9f75f4ec9c9064c0b3e42c298671b2",
+        },
+    },
     {
         nombre: "@tesseract.js-data/spa", version: "1.0.0",
         tarball: "https://registry.npmjs.org/@tesseract.js-data/spa/-/spa-1.0.0.tgz",
@@ -135,6 +149,17 @@ const SUELTOS = [
         "onnx/encoder_model_quantized.onnx": "2714484ebe1bae7c1646e8eadb768bb9d415cf11763466d21f23039a29c62e6f",
         "onnx/decoder_model_merged_quantized.onnx": "cf9a8d5bcddc0917a0078135b484cedcaf44f28909cd91910abd29dced9171db",
     }).map(([f, sha256]) => ({ url: `${WHISPER}/${f}`, sha256, destino: `voz/whisper-base_timestamped-608c49e/${f}` })),
+    // Voz, quién habla: dónde hay voz y dónde cambia (pyannote, MIT) y la huella de cada voz (WeSpeaker, CC BY 4.0).
+    {
+        url: "https://huggingface.co/onnx-community/pyannote-segmentation-3.0/resolve/733a93b6473d019a773298e08cefa686894b1854/onnx/model_quantized.onnx",
+        sha256: "93a3eb106923c9b76a7d8af07ac337dd24c2d0dcd20f1b6c55f21133e944d658",
+        destino: "voz/pyannote-segmentation-3.0-733a93b/model_quantized.onnx",
+    },
+    {
+        url: "https://huggingface.co/onnx-community/wespeaker-voxceleb-resnet34-LM/resolve/6a61a1833ff2583aabeba044f5c8221f00b67ceb/onnx/model_quantized.onnx",
+        sha256: "f73f647730ae440ae411c2241290f42ff5b2106dd3176c897fe6fbb1950d5393",
+        destino: "voz/wespeaker-resnet34-lm-6a61a18/model_quantized.onnx",
+    },
     {
         url: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
         sha256: "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1",
@@ -222,11 +247,30 @@ const GENERADOS = [
     // (scripts/modelos/encuentra-podar.py).
     { destino: "voz/siglip2-b32-256-7efccb8/texto.onnx", sha256: "5ad5c1f9731963b70bd5060af7f504f69358bf45c0c25625aeeed1ae792e7729", rehacer: "scripts/modelos/encuentra-podar.py" },
     { destino: "voz/siglip2-b32-256-7efccb8/tokenizer.json", sha256: "554899996e81306af371e28bd727e433a9f38dfe13d9f64465737bb145ad5b8b", rehacer: "scripts/modelos/encuentra-podar.py" },
+    // Subraya: el modelo que resume (multilingual-e5-small) y el que relee (mmarco-mMiniLMv2), de 8 bits y con su tabla de palabras podada a español e
+    // inglés, y sus piezas (scripts/modelos/subraya-podar.py).
+    { destino: "voz/subraya-es-en-1/relee.onnx", sha256: "c644336454fec3cc09fc4e3a486705629f88b9040f76411c0f60a522700787f7", rehacer: "scripts/modelos/subraya-podar.py" },
+    { destino: "voz/subraya-es-en-1/resume.onnx", sha256: "c6d320d7fa0a8ad6f0f8f0cb381c7e468477877fdf2baba8d06874254c44a8d6", rehacer: "scripts/modelos/subraya-podar.py" },
+    { destino: "voz/subraya-es-en-1/piezas.json", sha256: "b7a1dc3fad3408030a594227a564e759920a4f43c0243aab302f1fc42f003acd", rehacer: "scripts/modelos/subraya-podar.py" },
     // Limpia: el estado inicial de DPDFNet, que viene en los metadatos del ONNX (scripts/modelos/limpia-inicio.py).
     { destino: "voz/dpdfnet-dd6818d/inicio.json", sha256: "b0bc1f0d179cf8c5760bc9c61ffc6b1fe3e0772111808ab17dc52ac5483c72e8", rehacer: "scripts/modelos/limpia-inicio.py" },
     { destino: "tararea/yamnet-1/yamnet.onnx", sha256: "0661f20723f2208c9776d3ddf05925cdd295162e00292a86291fcd2a7c6685ae", rehacer: "scripts/modelos/oido-yamnet.py" },
     { destino: "tararea/perch-v2-chile-1/aves.json", sha256: "71c2b76da3a38e7cbb5249845f11fa730b0371880bbda54534bf086acd8ddfd2", rehacer: "scripts/modelos/trino-datos.py" },
 ];
+
+/**
+ * Traduce: los modelos de Mozilla (versión 3.0, MPL 2.0) que usa Firefox. Mozilla los publica en Zstandard, que DecompressionStream no abre en
+ * todos los navegadores: aquí se pasan a gzip. `sha256` es la del archivo publicado y `abierto`, la del modelo ya descomprimido.
+ */
+const MOZILLA = "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models-v2/";
+const REEMPACADOS = [
+    ["1d705201-9be0-40c4-a0b4-18d1e3973777", "model.enes.bin", "ce7ba731d3352d7e595d96ed4fac513744568eaf9a271daf90b5fa8fa33b195d", "3b1c399511c01c84c36fae5c0524df44096288efdc8236e182b5c97d7ad2244c"],
+    ["51318160-1249-451f-80fb-12e61f8c1def", "lex.enes.bin", "0dd2945dc8a5bbccad6fb1e1dfce137d363de839f4492cab717f60f1f38c09e6", "7d51237c0a07027dcd61643cfbbb0f8c48597d19907ef53d2cae9d6bec2cf25c"],
+    ["fccccf6a-6d29-407d-82a5-0cf73b23d892", "model.esen.bin", "7d1a512f3d3c420a0d87e52dccf6c83bf7eba7f4c54608824d3f86b757993a3e", "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033"],
+    ["64f16997-3cf3-4cc8-a069-b143760b1173", "lex.esen.bin", "5c3aae52d8fddeb2e09098171cdecf059ea453474633edcebc77375b04cbcaee", "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa"],
+    // El mismo vocabulario para los dos sentidos.
+    ["2239f64b-dfc4-41c1-9e06-d532dce7b246", "vocab.spm", "76b9ef220b22cec379f097852ca6312cabf065d5ddfb05149d5af31aa050ec22", "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad"],
+].map(([id, nombre, suma, abierto]) => ({ url: `${MOZILLA}${id}.zst`, sha256: suma, abierto, destino: `voz/traduccion-mozilla-3.0/${nombre}.gz` }));
 
 const sha256 = (datos) => createHash("sha256").update(datos).digest("hex");
 const existe = (p) => access(p).then(() => true, () => false);
@@ -288,6 +332,13 @@ for (const g of GENERADOS) {
     const datos = await readFile(ruta);
     if (sha256(datos) !== g.sha256) throw new Error(`${ruta}: SHA-256 ${sha256(datos)}, se esperaba ${g.sha256}`);
     await guardar(g.destino, datos);
+}
+for (const r of REEMPACADOS) {
+    const ruta = join(PUBLICO, r.destino);
+    if ((await existe(ruta)) && sha256(gunzipSync(await readFile(ruta))) === r.abierto) continue;
+    const abierto = zstdDecompressSync(await bajar(r.url, r.sha256));
+    if (sha256(abierto) !== r.abierto) throw new Error(`${r.destino}: SHA-256 ${sha256(abierto)} al abrirlo, se esperaba ${r.abierto}`);
+    await guardar(r.destino, gzipSync(abierto, { level: 9 }));
 }
 for (const p of INSTALADOS) {
     let raiz = await realpath(join(APP, "node_modules", p.desde ?? p.paquete));

@@ -89,6 +89,11 @@ export default function IA() {
                             Los modelos se bajan de este mismo sitio y corren en tu equipo con WebAssembly: tu voz, tus fotos y el video de
                             tu cámara no salen de él. Solo «Lápiz» envía algo, y es el dibujo de lo que escribiste, para que un modelo de visión lo lea.
                         </p>
+                        <p data-sube="" style={{ "--i": 2 } as CSSProperties}>
+                            Lo que sale de un caso lo puedes guardar en este navegador, buscarlo después o seguir con él en otro: limpiar un audio y luego transcribirlo,
+                            por ejemplo. Casi todos se pueden dejar listos para usarlos sin internet.
+                        </p>
+                        <p className="jg-otro" data-sube="" style={{ "--i": 3 } as CSSProperties}><a className="enlace-ir" href="/ia/guardado">Ver lo guardado</a></p>
                     </Vista>
                 </section>
             </main>

@@ -78,6 +78,8 @@ const rms = (x: Float32Array) => {
 };
 const db = (x: number) => 20 * Math.log10(x);
 const percentil = (ordenados: number[], p: number) => ordenados[Math.min(ordenados.length - 1, Math.max(0, Math.round(p * (ordenados.length - 1))))];
+/** Los tramos que se miran para el tono: con más (unos 3 minutos), se reparten parejo por la grabación; la mediana no cambia y la página no se pega. */
+const MAX_TRAMOS_TONO = 5600;
 /** Bajo esto (dBFS) un tramo es silencio. */
 const SILENCIO_DB = -50;
 
@@ -89,7 +91,9 @@ const SILENCIO_DB = -50;
 export function tonoDe(audio: Float32Array, hz: number): Tono | null {
     const minLag = Math.floor(hz / 400), maxLag = Math.ceil(hz / 70);
     const f0: number[] = [];
-    for (const t of tramos(audio, hz)) {
+    const todos = tramos(audio, hz), salto = Math.max(1, todos.length / MAX_TRAMOS_TONO);
+    for (let k = 0; k < todos.length; k += salto) {
+        const t = todos[Math.floor(k)];
         if (db(rms(t)) < SILENCIO_DB + 10) continue;
         const n = t.length - maxLag;
         if (n <= 0) continue;
@@ -155,15 +159,37 @@ const tiempoSrt = (s: number) => {
     return `${d(h)}:${d(m)}:${d(seg)},${d(ms % 1000, 3)}`;
 };
 
-/** Subtítulos SRT: una línea por frase, cortando en las pausas, al final de una oración o cada 8 palabras. */
-export function srt(lista: Palabra[]): string {
-    const bloques: Palabra[][] = [];
+/** Quién dijo cada palabra, para ponerle nombre a los subtítulos. */
+export interface Voces { quien: number[]; nombres: string[] }
+
+/** Subtítulos SRT: una línea por frase, cortando en las pausas, al final de una oración, cada 8 palabras o cuando habla otra persona. */
+export function srt(lista: Palabra[], voces?: Voces): string {
+    const bloques: { quien: string; palabras: Palabra[] }[] = [];
     let actual: Palabra[] = [];
     lista.forEach((p, i) => {
         actual.push(p);
         const siguiente = lista[i + 1];
-        const corta = !siguiente || siguiente.inicio - p.fin >= PAUSA_MIN || /[.!?…]$/.test(p.texto.trim()) || actual.length >= 8;
-        if (corta) { bloques.push(actual); actual = []; }
+        const corta = !siguiente || siguiente.inicio - p.fin >= PAUSA_MIN || /[.!?…]$/.test(p.texto.trim()) || actual.length >= 8 || (voces && voces.quien[i + 1] !== voces.quien[i]);
+        if (corta) { bloques.push({ quien: voces ? `${voces.nombres[voces.quien[i]]}: ` : "", palabras: actual }); actual = []; }
     });
-    return bloques.map((b, i) => `${i + 1}\n${tiempoSrt(b[0].inicio)} --> ${tiempoSrt(b[b.length - 1].fin)}\n${b.map((p) => p.texto.trim()).join(" ")}\n`).join("\n");
+    return bloques.map(({ quien, palabras: b }, i) => `${i + 1}\n${tiempoSrt(b[0].inicio)} --> ${tiempoSrt(b[b.length - 1].fin)}\n${quien}${b.map((p) => p.texto.trim()).join(" ")}\n`).join("\n");
+}
+
+/** La conversación escrita, con el nombre y el minuto en que parte cada turno. */
+export function textoPorTurnos(lista: Palabra[], turnos: { quien: number; inicio: number; desde: number; hasta: number }[], nombres: string[]): string {
+    const minuto = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+    return turnos.map((t) => `${nombres[t.quien]} (${minuto(t.inicio)})\n${lista.slice(t.desde, t.hasta).map((p) => p.texto.trim()).join(" ")}\n`).join("\n");
+}
+
+/** Whisper lee de a 30 s: se le dan trozos de hasta 28 s cortados en el momento más callado de los últimos 10, para no partir palabras. */
+export function trozos(audio: Float32Array, hz: number): [number, number][] {
+    const maximo = 28 * hz, minimo = 18 * hz, cuadro = Math.round(hz * 0.2), paso = Math.round(hz * 0.05), r: [number, number][] = [];
+    let de = 0;
+    while (audio.length - de > maximo) {
+        let mejor = de + maximo, menos = Infinity;
+        for (let o = de + minimo; o + cuadro <= de + maximo; o += paso) { const e = rms(audio.subarray(o, o + cuadro)); if (e < menos) { menos = e; mejor = o + (cuadro >> 1); } }
+        r.push([de, mejor]); de = mejor;
+    }
+    r.push([de, audio.length]);
+    return r;
 }

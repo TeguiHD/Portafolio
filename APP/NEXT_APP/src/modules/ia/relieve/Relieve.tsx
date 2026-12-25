@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type
 import { RUTAS_IA } from "@/lib/ia";
 import { megas } from "../comun";
 import { bajar, FotoGrande, fotoDe } from "../foto";
+import { Despues, useLlegada } from "../guardado/Despues";
 import { estirar, movimientoAuto, prepararProfundidad } from "./profundidad";
 
 /**
@@ -370,14 +371,15 @@ export function Relieve() {
     useEffect(() => { lienzo.current?.dispatchEvent(new Event("relieve:dibujar")); }, [modo, fuerza, pausa]);
 
     const base = (r?.nombre ?? "foto").replace(/\.[^.]+$/, "");
-    const bajarProfundidad = () => {
-        if (!r) return;
+    useLlegada("relieve", (l) => void procesar(l.archivo, l.nombre));
+    const profundidad = () => new Promise<Blob | null>((ok) => {
+        if (!r) return ok(null);
         const c = Object.assign(document.createElement("canvas"), { width: r.ancho, height: r.alto });
         const img = new ImageData(r.ancho, r.alto);
         for (let i = 0; i < r.mapa.length; i++) { const v = r.mapa[i]; img.data.set([v, v, v, 255], i * 4); }
         c.getContext("2d")!.putImageData(img, 0, 0);
-        c.toBlob((b) => b && bajar(b, `${base}-profundidad.png`), "image/png");
-    };
+        c.toBlob(ok, "image/png");
+    });
 
     /** Cuatro segundos de la vista en movimiento, con el vaivén automático, en WebM (o MP4 donde no hay WebM). */
     const grabarVideo = () => {
@@ -485,7 +487,7 @@ export function Relieve() {
                             <input type="range" min={0} max={100} value={fuerza} onChange={(e) => setFuerza(Number(e.target.value))} disabled={sinWebgl || modo !== "3d" || grabando} />
                         </label>
                         <div className="ia-acciones">
-                            <button type="button" className="boton linea chico" onClick={bajarProfundidad}>Bajar la profundidad (PNG)</button>
+                            <button type="button" className="boton linea chico" onClick={() => void profundidad().then((b) => b && bajar(b, `${base}-profundidad.png`))}>Bajar la profundidad (PNG)</button>
                             {tipoVideo() && <button type="button" className="boton linea chico" onClick={grabarVideo} disabled={grabando || sinWebgl}>{grabando ? "Grabando 4 s…" : "Bajar un video de 4 s"}</button>}
                         </div>
                         <p className="ia-nota">
@@ -493,6 +495,7 @@ export function Relieve() {
                                 ? "Este navegador no puede mover la foto en 3D (le falta WebGL 2), así que se ve el mapa de profundidad: claro es cerca y oscuro es lejos."
                                 : "Mueve el puntero sobre la foto o deslízala con el dedo. Claro es cerca y oscuro es lejos."}
                         </p>
+                        <Despues caso="relieve" resultado={r} pieza={async () => { const archivo = await profundidad(); return archivo && { titulo: `Profundidad de ${base}`, nombre: `${base}-profundidad.png`, archivo }; }} />
                     </div>
                 </div>
             )}
