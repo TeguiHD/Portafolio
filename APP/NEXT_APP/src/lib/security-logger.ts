@@ -486,11 +486,8 @@ export function shouldBlockIp(ipAddress: string): boolean {
 // ============= EVENT HANDLERS =============
 
 function handleCriticalEvent(event: SecurityEvent): void {
-    // In production, this would send alerts to:
-    // - PagerDuty/OpsGenie
-    // - Slack/Teams webhook
-    // - Email to security team
-
+    // Solo deja constancia. El aviso es de la regla «critical-event-human-review» (autonomous-defense.ts), que corre con cada
+    // evento y sale solo con AUTONOMOUS_DEFENSE_MODE=active y un canal configurado en security-alerts.ts.
     console.error('🚨 [CRITICAL SECURITY EVENT]', {
         eventId: event.eventId,
         category: event.category,
@@ -499,9 +496,6 @@ function handleCriticalEvent(event: SecurityEvent): void {
         user: event.userId,
         resource: event.resource,
     })
-
-    // TODO: Implement webhook notification
-    // await sendSecurityAlert(event)
 }
 
 function handleThreatThresholdExceeded(
@@ -509,15 +503,13 @@ function handleThreatThresholdExceeded(
     score: number,
     events: string[]
 ): void {
+    // Solo deja constancia: desde este puntaje shouldBlockIp() ya rechaza a esa IP en la API y en el ingreso.
     console.error('🚨 [THREAT THRESHOLD EXCEEDED]', {
         ipHash,
         score,
         recentEvents: events.slice(-10),
         threshold: UMBRAL_AMENAZA,
     })
-
-    // TODO: Implement automatic blocking
-    // await addToBlocklist(ipHash)
 }
 
 function flushEventBuffer(): void {
