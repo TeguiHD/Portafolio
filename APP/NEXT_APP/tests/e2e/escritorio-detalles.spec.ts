@@ -448,7 +448,7 @@ test.describe("modo escritorio: detalles", () => {
     // Revisión del 28-11: la fuente del sistema es solo de las herramientas con la mesa nueva (las demás conservan la del
     // sitio, sin mezclar), y en la barra de estado ningún dato queda con ancho cero en una ventana del tamaño de fábrica.
     test("el aspecto de PC no mezcla fuentes en las demás apps y la barra de estado muestra todos sus datos", async ({ page }) => {
-        // El compresor tiene su propia mesa (la de imágenes), no la de dos lados.
+        // Mientras no hay una imagen elegida, el compresor todavía no muestra su mesa.
         await entrar(page, "/escritorio?abrir=herramientas/comprimir-imagen");
         const otra = ventanaDe(page, "herramientas/comprimir-imagen").locator("iframe").contentFrame();
         await expect(otra.locator(".tool-main")).toBeVisible();

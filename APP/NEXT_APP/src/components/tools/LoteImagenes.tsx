@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
-import { MesaBoton, MesaRail } from "@/components/tools/mesa/MesaRail";
-import { MesaPasos, type EstadoPaso, type Paso } from "@/components/tools/mesa/MesaPasos";
-import { MesaCabecera } from "@/components/tools/mesa/MesaCabecera";
-import { IconoDescargar, IconoImagen } from "@/components/tools/mesa/MesaIcons";
+import { Accion } from "@/components/tools/mesa/MesaDos";
+import { MesaImagen } from "@/components/tools/mesa/MesaImagen";
+import { IconoDescargar } from "@/components/tools/mesa/MesaIcons";
 import { exportarImagen, extensionDe, formatearPeso, medidasValidas, type AjustesImagen, type ImagenExportada } from "@/lib/tools/exportar-imagen";
 import { descargarBlob, nombreArchivo } from "@/lib/tools/descargar";
 import { crearZip } from "@/lib/tools/zip";
@@ -16,10 +15,8 @@ type ResultadoLote = Exito | { clave: string; ok: false; error: string };
 interface LoteImagenesProps {
     archivos: readonly File[];
     ajustes: AjustesImagen;
-    acento: string;
     /** «convertida», «comprimida»…: va en el nombre de cada archivo. */
     sufijo: string;
-    pasos: Paso[];
     onCambiar: () => void;
     /** Panel de ajustes: el mismo que con una sola imagen. */
     children: ReactNode;
@@ -30,15 +27,15 @@ function ahorro(antes: number, despues: number): number {
 }
 
 function textoAhorro(porcentaje: number): string {
-    return porcentaje > 0 ? `${porcentaje}% menos peso` : porcentaje === 0 ? "Mismo peso" : `${Math.abs(porcentaje)}% más peso`;
+    return porcentaje > 0 ? `${porcentaje} % menos` : porcentaje === 0 ? "Pesa lo mismo" : `${Math.abs(porcentaje)} % más`;
 }
 
 function medidas(ancho: number, alto: number): string {
-    return `${ancho} × ${alto}`;
+    return `${ancho.toLocaleString("es-CL")}\u00a0×\u00a0${alto.toLocaleString("es-CL")}`;
 }
 
 /** Aplica los mismos ajustes a varias imágenes, una por una, y las entrega sueltas o en un ZIP. */
-export function LoteImagenes({ archivos, ajustes, acento, sufijo, pasos, onCambiar, children }: LoteImagenesProps) {
+export function LoteImagenes({ archivos, ajustes, sufijo, onCambiar, children }: LoteImagenesProps) {
     const clave = useMemo(() => JSON.stringify(ajustes), [ajustes]);
     const [resultados, setResultados] = useState<(ResultadoLote | undefined)[]>([]);
     const [actual, setActual] = useState<number | null>(null);
@@ -116,69 +113,53 @@ export function LoteImagenes({ archivos, ajustes, acento, sufijo, pasos, onCambi
     const estado = medidasInvalidas
         ? "Escribe un ancho y un alto entre 1 y 16.000 px."
         : terminado
-            ? fallidos ? `Listo · ${fallidos} con error` : "Listo"
+            ? fallidos ? `Listo, ${fallidos} con error` : "Listo"
             : actual !== null ? `Procesando ${actual + 1} de ${total}…` : "Preparando…";
-    const estadosPasos: EstadoPaso[] = medidasInvalidas || (terminado && !exitosos.length) ? ["listo", "error", "pendiente"] : terminado ? ["listo", "listo", "listo"] : ["listo", "activo", "pendiente"];
-    const ahorroTotal = ahorro(pesoAntesExitosos, pesoDespues);
 
     return (
-        <section aria-label="Lote de imágenes" className="studio-panel mesa overflow-hidden" style={{ "--mesa-acento": acento } as CSSProperties}>
-            <MesaCabecera nombre={`${total} imágenes`} detalle={`${formatearPeso(pesoAntes)} en total`}>
-                <button type="button" onClick={() => { void descargarZip(); }} disabled={!terminado || !exitosos.length || empaquetando !== null} className="studio-button studio-button-primary">
-                    {empaquetando !== null ? <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <IconoDescargar listo={zipDescargado === clave} />}<span>Descargar todo (ZIP)</span>
-                </button>
-            </MesaCabecera>
-            <div className="mesa-cuerpo mesa-cuerpo-panel">
-                <div className="mesa-columna">
-                    <div className="space-y-2 border-b border-white/10 px-4 py-3">
-                        <div className="flex items-center justify-between gap-3 text-xs text-slate-300"><span>{estado}</span><span className="tabular-nums text-slate-400">{hechos} de {total}</span></div>
-                        <progress max={total} value={hechos} aria-label="Avance del lote" className="block w-full" style={{ accentColor: "var(--mesa-letra)" }} />
-                    </div>
-                    <ul aria-label="Imágenes del lote" className="max-h-[min(55vh,520px)] divide-y divide-white/10 overflow-y-auto">
-                        {archivos.map((archivo, i) => {
-                            const resultado = vigentes[i];
-                            const exportada = resultado?.ok ? resultado.exportada : null;
-                            const detalle: string[] = [];
-                            if (resultado?.ok && exportada) {
-                                detalle.push(`${formatearPeso(archivo.size)} → ${formatearPeso(exportada.blob.size)}`);
-                                const cambio = resultado.anchoOriginal !== exportada.ancho || resultado.altoOriginal !== exportada.alto;
-                                detalle.push(cambio ? `${medidas(resultado.anchoOriginal, resultado.altoOriginal)} → ${medidas(exportada.ancho, exportada.alto)}` : medidas(exportada.ancho, exportada.alto));
-                                if (exportada.objetivo) detalle.push(exportada.objetivo.logrado ? `calidad ${exportada.calidad}%` : `no llegó a ${Math.round(exportada.objetivo.bytes / 1024)} KB`);
-                            } else if (resultado && !resultado.ok) {
-                                detalle.push(formatearPeso(archivo.size), `No se pudo: ${resultado.error}`);
-                            } else {
-                                // Con medidas inválidas el lote está detenido: ninguna imagen se está procesando.
-                                detalle.push(formatearPeso(archivo.size), medidasInvalidas ? "En espera" : i === actual ? "Procesando…" : "En cola");
-                            }
-                            const porcentaje = exportada ? ahorro(archivo.size, exportada.blob.size) : null;
-                            return (
-                                <li key={`${i}-${archivo.name}`} className="flex items-center gap-3 px-4 py-2">
-                                    <div className="min-w-0 flex-1">
-                                        <p className="truncate text-xs font-medium text-slate-200">{archivo.name}</p>
-                                        <p className="mt-1 text-[11px] leading-4 text-slate-400 tabular-nums">{detalle.join(" · ")}</p>
-                                    </div>
-                                    {porcentaje !== null && <span className="shrink-0 text-[11px] tabular-nums" style={{ color: porcentaje > 0 ? "var(--mesa-letra)" : "var(--mesa-mut)" }}>{porcentaje > 0 ? `−${porcentaje}%` : porcentaje === 0 ? "=" : `+${Math.abs(porcentaje)}%`}</span>}
-                                    <button type="button" className="studio-icon-button shrink-0 disabled:opacity-30" aria-label={`Descargar ${archivo.name}`} disabled={!resultado?.ok} onClick={() => { if (resultado?.ok) descargarBlob(resultado.exportada.blob, nombreSalida(archivo, resultado)); }}>
-                                        <IconoDescargar className="h-4 w-4" />
-                                    </button>
-                                </li>
-                            );
-                        })}
-                    </ul>
-                    <MesaPasos etiqueta="Progreso del lote" pasos={pasos} estados={estadosPasos} progreso={total ? hechos / total : 0} />
-                    <div className="mesa-pie" aria-live="polite">
-                        <span className="tabular-nums">{terminado && exitosos.length ? `${formatearPeso(pesoAntesExitosos)} → ${formatearPeso(pesoDespues)}` : `${formatearPeso(pesoAntes)} en total`}</span>
-                        {terminado && exitosos.length > 0 && <span className="mesa-pie-estado" style={{ color: ahorroTotal > 0 ? "var(--mesa-letra)" : "var(--mesa-mut)" }}>{textoAhorro(ahorroTotal)}</span>}
-                        {terminado && fallidos > 0 && <span>{fallidos === 1 ? "1 imagen no se pudo procesar y no va en el ZIP." : `${fallidos} imágenes no se pudieron procesar y no van en el ZIP.`}</span>}
-                        {empaquetando !== null && <span role="status">Armando el ZIP… {empaquetando}%</span>}
-                    </div>
-                    {zipError && <p role="alert" className="border-t border-white/10 px-4 py-3 text-xs text-slate-300">{zipError}</p>}
+        <MesaImagen etiqueta="Lote de imágenes" nombre={`${total} imágenes`} etiquetaAjustes="Ajustes del lote"
+            acciones={<Accion onClick={onCambiar}>Cambiar imágenes</Accion>}
+            descarga={<Accion principal onClick={() => { void descargarZip(); }} disabled={!terminado || !exitosos.length || empaquetando !== null} icono={empaquetando !== null ? <LoaderCircle className="mi-gira" /> : <IconoDescargar listo={zipDescargado === clave} />}>Descargar todo (ZIP)</Accion>}
+            obra={<>
+                <div className="mi-avance">
+                    <div><span role="status">{estado}</span><span>{hechos} de {total}</span></div>
+                    <progress max={total} value={hechos} aria-label="Avance del lote" />
                 </div>
-                <MesaRail etiqueta="Herramientas del lote">
-                    <MesaBoton pista="Cambiar imágenes" onClick={onCambiar}><IconoImagen /></MesaBoton>
-                </MesaRail>
+                <ul aria-label="Imágenes del lote" className="mi-lista">
+                    {archivos.map((archivo, i) => {
+                        const resultado = vigentes[i];
+                        const exportada = resultado?.ok ? resultado.exportada : null;
+                        const detalle: string[] = [];
+                        if (resultado?.ok && exportada) {
+                            detalle.push(`De ${formatearPeso(archivo.size)} a ${formatearPeso(exportada.blob.size)}`);
+                            const cambio = resultado.anchoOriginal !== exportada.ancho || resultado.altoOriginal !== exportada.alto;
+                            detalle.push(cambio ? `de ${medidas(resultado.anchoOriginal, resultado.altoOriginal)} a ${medidas(exportada.ancho, exportada.alto)}\u00a0px` : `${medidas(exportada.ancho, exportada.alto)}\u00a0px`);
+                            if (exportada.objetivo) detalle.push(exportada.objetivo.logrado ? `calidad ${exportada.calidad} %` : `no llegó a ${Math.round(exportada.objetivo.bytes / 1024)} KB`);
+                        } else if (resultado && !resultado.ok) {
+                            detalle.push(`No se pudo: ${resultado.error}`);
+                        } else {
+                            // Con medidas inválidas el lote está detenido: ninguna imagen se está procesando.
+                            detalle.push(formatearPeso(archivo.size), medidasInvalidas ? "en espera" : i === actual ? "procesando…" : "en cola");
+                        }
+                        return (
+                            <li key={`${i}-${archivo.name}`}>
+                                <p><b>{archivo.name}</b><small className={resultado && !resultado.ok ? "mi-mal" : undefined}>{detalle.join(", ")}</small></p>
+                                <span>{exportada ? textoAhorro(ahorro(archivo.size, exportada.blob.size)) : null}</span>
+                                <button type="button" aria-label={`Descargar ${archivo.name}`} disabled={!resultado?.ok} onClick={() => { if (resultado?.ok) descargarBlob(resultado.exportada.blob, nombreSalida(archivo, resultado)); }}><IconoDescargar width={20} height={20} /></button>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </>}
+            ajustes={<>
+                <div className="md-cifra" aria-live="polite">
+                    <p className="md-rotulo">{terminado && exitosos.length ? `De ${formatearPeso(pesoAntesExitosos)} a ${formatearPeso(pesoDespues)}` : `Pesan ${formatearPeso(pesoAntes)} en total`}</p>
+                    <p className="md-grande">{terminado && exitosos.length ? textoAhorro(ahorro(pesoAntesExitosos, pesoDespues)) : "…"}</p>
+                    {terminado && fallidos > 0 && <p className="md-ayuda">{fallidos === 1 ? "1 imagen no se pudo procesar y no va en el ZIP." : `${fallidos} imágenes no se pudieron procesar y no van en el ZIP.`}</p>}
+                    {empaquetando !== null && <p className="md-ayuda">Armando el ZIP… {empaquetando} %</p>}
+                </div>
+                {zipError && <p role="alert" className="mi-aviso mi-mal">{zipError}</p>}
                 {children}
-            </div>
-        </section>
+            </>} />
     );
 }

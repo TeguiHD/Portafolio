@@ -108,7 +108,7 @@ export default function MetadatosDeFoto() {
             <LadoCabecera titulo={fotos.length > 1 ? `Tus ${fotos.length} fotos` : "Tu foto"}>{fotos.length > 1 ? <Accion onClick={quitar}>Quitar todas</Accion> : null}</LadoCabecera>
             <ImageDropzone
                 onImageLoad={(archivo) => void cargar([archivo])} multiple onMultipleLoad={(archivos) => void cargar(archivos)} accept={TIPOS}
-                label="Arrastra tus fotos aquí" ejemplo={false} sublabel="JPG, PNG, WebP o HEIC. No se suben a ninguna parte." currentImage={fotos.length === 1 ? foto!.url : null} onClear={quitar}
+                label="Elegir tus fotos" ejemplo={false} sublabel="No se suben a ninguna parte." currentImage={fotos.length === 1 ? foto!.url : null} onClear={quitar}
             />
             {fotos.length > 1 ? (
                 <ul className="mt-fotos">

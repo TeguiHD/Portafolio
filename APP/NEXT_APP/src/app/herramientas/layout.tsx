@@ -3,7 +3,6 @@ import { getPublicTools } from "@/lib/public-tools.server";
 import { relacionadasDe } from "@/lib/tool-destacadas";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import "./tools.css";
-import "@/components/tools/mesa/mesa.css";
 import "./tema-claro.css";
 
 /**

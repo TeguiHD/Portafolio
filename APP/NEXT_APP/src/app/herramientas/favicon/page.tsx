@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { ArrowDownToLine, Code2, LoaderCircle, Smartphone } from "lucide-react";
-import { MesaBoton, MesaRail, MesaSeparador } from "@/components/tools/mesa/MesaRail";
-import { MesaPasos, type EstadoPaso } from "@/components/tools/mesa/MesaPasos";
-import { MesaEscenario } from "@/components/tools/mesa/MesaEscenario";
-import { MesaCabecera } from "@/components/tools/mesa/MesaCabecera";
-import { IconoCodigo, IconoDescargar, IconoImagen, IconoSubir, IconoVarita } from "@/components/tools/mesa/MesaIcons";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { LoaderCircle } from "lucide-react";
+import { Accion, Campo } from "@/components/tools/mesa/MesaDos";
+import { MesaEscenario, MesaImagen } from "@/components/tools/mesa/MesaImagen";
+import { MesaBoton } from "@/components/tools/mesa/MesaRail";
+import { CampoColor, Rango } from "@/components/tools/mesa/Controles";
+import { Interruptor } from "@/components/tools/mesa/Interruptor";
+import { IconoDescargar } from "@/components/tools/mesa/MesaIcons";
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
@@ -16,16 +17,15 @@ import { descargarBlob } from "@/lib/tools/descargar";
 import { useCopiar } from "@/lib/tools/copiar";
 import { empaquetarIco } from "@/lib/tools/ico";
 
-const ACCENT = "#67E8F9";
 const FAVICON_SIZES = [
-    { size: 16, name: "favicon-16x16.png", desc: "Navegador" },
-    { size: 32, name: "favicon-32x32.png", desc: "Retina" },
+    { size: 16, name: "favicon-16x16.png", desc: "Pestaña" },
+    { size: 32, name: "favicon-32x32.png", desc: "Pestaña HD" },
     { size: 48, name: "favicon-48x48.png", desc: "Windows" },
     { size: 64, name: "favicon-64x64.png", desc: "Safari" },
     { size: 128, name: "icon-128x128.png", desc: "Chrome" },
-    { size: 180, name: "apple-touch-icon.png", desc: "Apple" },
+    { size: 180, name: "apple-touch-icon.png", desc: "iPhone" },
     { size: 192, name: "android-chrome-192x192.png", desc: "Android" },
-    { size: 512, name: "android-chrome-512x512.png", desc: "PWA" },
+    { size: 512, name: "android-chrome-512x512.png", desc: "App web" },
 ];
 const ICO_SIZES = [16, 32, 48];
 const APPLE_SIZE = 180;
@@ -64,11 +64,6 @@ function crearManifest(nombre: string, nombreCorto: string, colorTema: string, c
 }
 
 type FaviconPreview = { size: number; url: string; blob: Blob };
-const PASOS = [
-    { id: "subir", etiqueta: "Subir", icono: <IconoSubir /> },
-    { id: "generar", etiqueta: "Ocho tamaños", icono: <IconoVarita /> },
-    { id: "listo", etiqueta: "Listo", icono: <IconoDescargar /> },
-];
 
 export default function FaviconGeneratorPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("favicon");
@@ -203,46 +198,40 @@ export default function FaviconGeneratorPage() {
     if (isLoading) return <div className="flex min-h-[60vh] items-center justify-center" role="status" aria-label="Cargando herramienta"><LoaderCircle className="h-6 w-6 text-slate-400 motion-safe:animate-spin" /></div>;
     if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Generador de favicons"} />;
 
-    const estadosPasos: EstadoPaso[] = !source ? ["activo", "pendiente", "pendiente"] : previews.length ? ["listo", "listo", "listo"] : error ? ["listo", "error", "pendiente"] : ["listo", "activo", "pendiente"];
     const pista = copiado === "html" ? "Etiquetas copiadas"
-        : fallo === "html" ? "No se pudo copiar · cópialas desde «Ver etiquetas HTML»"
-        : previews.length ? "8 PNG, favicon.ico, manifest y etiquetas HTML" : error ? undefined : "Generando tamaños";
+        : fallo === "html" ? "No se pudo copiar. Selecciónalas en «Cómo instalarlo»."
+        : previews.length ? `El original mide ${source?.image.naturalWidth.toLocaleString("es-CL")} × ${source?.image.naturalHeight.toLocaleString("es-CL")} px` : error ? undefined : "Generando los tamaños…";
+    const de = (size: number) => previews.find((item) => item.size === size);
 
     return <div className="tool-page"><main className="tool-main pb-12 pt-20 sm:pt-24">
         <ToolPageHeader slug="favicon" />
-        {!source ? <><ImageDropzone onImageLoad={handleImageLoad} accentColor={ACCENT} ejemplo="logo" label="Arrastra tu logo o icono" sublabel="PNG, JPG, WebP o HEIC. Conserva la proporción original." />{decoding && <p role="status" className="mt-4 text-center text-sm text-slate-400">Abriendo imagen…</p>}</> : <section aria-label="Estudio de favicons" className="studio-panel mesa overflow-hidden" style={{ "--mesa-acento": ACCENT } as CSSProperties}>
-            <MesaCabecera nombre={source.file.name} detalle={`${source.image.naturalWidth} × ${source.image.naturalHeight} px`}>
-                <button type="button" onClick={() => { void handleDownloadZip(); }} disabled={!previews.length || packing} className="studio-button studio-button-primary">{packing ? <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <IconoDescargar listo={zipDescargado === zipKey && previews.length > 0} />}<span><span className="hidden sm:inline">Descargar </span>ZIP</span></button>
-            </MesaCabecera>
-            <div className="mesa-cuerpo mesa-cuerpo-panel">
-                <div className="mesa-columna">
-                    <MesaEscenario fondo="dark" pista={pista} className="space-y-5 p-5 sm:p-6">
-                        <div className="overflow-hidden rounded-xl border border-white/10 bg-[#080e17]"><div className="flex h-12 items-center gap-3 border-b border-white/10 bg-white/[0.03] px-4"><div className="flex gap-1.5" aria-hidden="true"><span className="h-2 w-2 rounded-full bg-white/20" /><span className="h-2 w-2 rounded-full bg-white/20" /><span className="h-2 w-2 rounded-full bg-white/20" /></div><div className="flex h-9 items-center gap-2 rounded-t-lg bg-white/5 px-4 text-xs text-slate-300"><img src={previews.find((item) => item.size === 32)?.url ?? source.url} width={16} height={16} alt="Favicon en una pestaña" className="object-contain" />{nombreApp.trim() || "Tu página"}</div></div><div className="flex min-h-44 items-center justify-center gap-7"><div className="flex h-24 w-24 items-center justify-center rounded-[24px] border border-white/10 bg-white/5 shadow-xl"><img src={previews.find((item) => item.size === APPLE_SIZE)?.url ?? source.url} alt="Icono en pantalla de inicio" className="h-20 w-20 rounded-[18px] object-contain" /></div><div className="space-y-2 text-xs text-slate-400"><Smartphone className="h-5 w-5 text-cyan-200" /><p>{nombreCorto.trim() || nombreApp.trim() || "Tu marca, en cada pantalla."}</p></div></div></div>
-                        <div className="grid grid-cols-4 gap-2" role="group" aria-label="Descargar tamaños individuales">{FAVICON_SIZES.map((item) => { const preview = previews.find((entry) => entry.size === item.size); return <button key={item.size} type="button" disabled={!preview} title={`Descargar ${item.name}`} aria-label={`Descargar ${item.size} × ${item.size}`} onClick={() => preview && descargarBlob(preview.blob, item.name)} className="group flex min-w-0 cursor-pointer flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/[0.02] px-1 py-4 transition-colors hover:border-cyan-200/40 hover:bg-cyan-200/5 focus-visible:ring-2 focus-visible:ring-cyan-300 disabled:opacity-40">{preview ? <img src={preview.url} alt="" className="h-8 w-8 object-contain" /> : <LoaderCircle className="h-8 w-8 text-slate-500 motion-safe:animate-spin" />}<span className="font-mono text-xs text-slate-200">{item.size}px</span><span className="flex items-center gap-1 text-[10px] text-slate-500"><ArrowDownToLine className="h-3 w-3 transition-colors group-hover:text-cyan-200" />{item.desc}</span></button>; })}</div>
-                    </MesaEscenario>
-                    <MesaPasos etiqueta="Progreso del favicon" pasos={PASOS} estados={estadosPasos} />
-                </div>
-                <MesaRail etiqueta="Herramientas del favicon">
-                    <MesaBoton pista="Copiar etiquetas HTML" listo={copiado === "html"} onClick={() => { void copiar(snippet, "html"); }}><IconoCodigo /></MesaBoton>
-                    <MesaSeparador />
-                    <MesaBoton pista="Cambiar imagen" onClick={handleClear}><IconoImagen /></MesaBoton>
-                </MesaRail>
-                <aside aria-label="Ajustes de favicon" className="mesa-panel space-y-5 p-5">
-                    <label className="block text-xs text-slate-300"><span className="mb-3 flex justify-between"><span>Margen interior</span><output className="font-mono text-cyan-200">{padding}%</output></span><input type="range" min={0} max={30} value={padding} onChange={(event) => setPadding(Number(event.target.value))} className="h-5 w-full cursor-pointer accent-cyan-200" /></label>
-                    <label className="flex cursor-pointer items-center gap-3 text-xs text-slate-300"><input type="checkbox" checked={transparent} onChange={(event) => setTransparent(event.target.checked)} className="h-4 w-4 accent-cyan-200" />Fondo transparente</label>
-                    {!transparent && <label className="flex items-center justify-between text-xs text-slate-300">Color de fondo<input type="color" value={background} onChange={(event) => setBackground(event.target.value)} className="h-10 w-12 cursor-pointer rounded bg-transparent" /></label>}
-                    {transparent && <div><label className="flex items-center justify-between text-xs text-slate-300">Fondo del icono de Apple<input type="color" value={fondoApple} aria-describedby="favicon-apple-nota" onChange={(event) => setFondoApple(event.target.value)} className="h-10 w-12 cursor-pointer rounded bg-transparent" /></label><p id="favicon-apple-nota" className="mt-1 text-[11px] leading-5 text-slate-500">iPhone y iPad pintan de negro lo transparente, por eso ese icono va con fondo.</p></div>}
-                    <div role="group" aria-labelledby="favicon-manifest" className="space-y-4 border-t border-white/10 pt-5">
-                        <p id="favicon-manifest" className="text-xs font-medium text-slate-200">Manifest</p>
-                        <label className="studio-field">Nombre de la app<input type="text" value={nombreApp} maxLength={60} autoComplete="off" placeholder={NOMBRE_POR_DEFECTO} onChange={(event) => setNombreApp(event.target.value)} /></label>
-                        <div className="studio-field"><label htmlFor="favicon-corto">Nombre corto</label><input id="favicon-corto" type="text" value={nombreCorto} maxLength={30} autoComplete="off" aria-describedby="favicon-corto-nota" placeholder={nombreApp.trim() || NOMBRE_POR_DEFECTO} onChange={(event) => setNombreCorto(event.target.value)} /><small id="favicon-corto-nota">Va bajo el icono en el celular. Si lo dejas vacío, se usa el nombre.</small></div>
-                        <label className="flex items-center justify-between text-xs text-slate-300">Color del tema<input type="color" value={colorTema} onChange={(event) => setColorTema(event.target.value)} className="h-10 w-12 cursor-pointer rounded bg-transparent" /></label>
+        {!source ? <><ImageDropzone onImageLoad={handleImageLoad} ejemplo="logo" label="Elegir tu logo" />{decoding && <p role="status" className="cl-estado">Abriendo la imagen…</p>}</> : <MesaImagen etiqueta="Estudio de favicons" nombre={source.file.name} etiquetaAjustes="Ajustes de favicon"
+            acciones={<MesaBoton pista="Cambiar imagen" onClick={handleClear} />}
+            descarga={<Accion principal onClick={() => { void handleDownloadZip(); }} disabled={!previews.length || packing} icono={packing ? <LoaderCircle className="mi-gira" /> : <IconoDescargar listo={zipDescargado === zipKey && previews.length > 0} />}>Descargar ZIP</Accion>}
+            obra={<>
+                <MesaEscenario pista={pista} className="mi-favicon">
+                    <div className="mi-pestana">
+                        <p><span><img src={de(32)?.url ?? source.url} width={16} height={16} alt="Favicon en una pestaña" />{nombreApp.trim() || "Tu página"}</span></p>
+                        <div><img src={de(APPLE_SIZE)?.url ?? source.url} alt="Icono en pantalla de inicio" />{nombreCorto.trim() || nombreApp.trim() || "Tu página"}</div>
                     </div>
-                    <div className="border-t border-white/10 pt-5"><Code2 className="mb-3 h-5 w-5 text-slate-500" aria-hidden="true" /><p className="text-xs leading-5 text-slate-400">Copia los archivos a la raíz de tu web y añade las etiquetas HTML al encabezado.</p></div>
-                </aside>
-            </div>
-        </section>}
-        {source && <details className="mt-4 rounded-xl border border-white/10 p-4"><summary className="cursor-pointer text-xs text-slate-400">Ver etiquetas HTML</summary><pre className="mt-3 overflow-x-auto text-xs leading-6 text-slate-300"><code>{snippet}</code></pre></details>}
-        {error && <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">{error}</p>}
+                    <div className="mi-tamanos" role="group" aria-label="Descargar tamaños individuales">{FAVICON_SIZES.map((item) => { const preview = de(item.size); return <button key={item.size} type="button" disabled={!preview} aria-label={`Descargar ${item.size} × ${item.size}, ${item.desc}`} onClick={() => preview && descargarBlob(preview.blob, item.name)}>{preview ? <img src={preview.url} alt="" /> : <LoaderCircle className="mi-gira" aria-hidden="true" />}<span>{item.size} px</span><small>{item.desc}</small></button>; })}</div>
+                </MesaEscenario>
+                <details className="md-desplegable"><summary>Cómo instalarlo</summary><div className="mi-ajustes"><p className="mi-aviso">Copia los archivos del ZIP a la raíz de tu sitio y pega esto dentro de {"<head>"}.</p><pre className="md-codigo" tabIndex={0} role="region" aria-label="Etiquetas HTML"><code>{snippet}</code></pre><div className="mi-barra"><MesaBoton pista="Copiar etiquetas HTML" texto={copiado === "html" ? "Copiadas" : "Copiar"} onClick={() => { void copiar(snippet, "html"); }} /></div></div></details>
+            </>}
+            ajustes={<>
+                <Rango etiqueta="Margen interior" valor={padding} min={0} max={30} lectura={`${padding} %`} alCambiar={setPadding} />
+                <div>
+                    <Interruptor activo={transparent} alCambiar={setTransparent}>Fondo transparente</Interruptor>
+                    {!transparent && <CampoColor etiqueta="Color de fondo" valor={background} alCambiar={setBackground} />}
+                    {transparent && <><CampoColor etiqueta="Fondo del icono de Apple" valor={fondoApple} describe="favicon-apple-nota" alCambiar={setFondoApple} /><p id="favicon-apple-nota" className="cl-nota">iPhone y iPad pintan de negro lo transparente, por eso ese icono va con fondo.</p></>}
+                </div>
+                <div role="group" aria-labelledby="favicon-manifest" className="md-seccion mi-ajustes">
+                    <h3 id="favicon-manifest">Si la guardan en el celular</h3>
+                    <Campo etiqueta="Nombre de la app" htmlFor="favicon-nombre"><input id="favicon-nombre" className="cl-entrada cl-chica" type="text" value={nombreApp} maxLength={60} autoComplete="off" placeholder={NOMBRE_POR_DEFECTO} onChange={(event) => setNombreApp(event.target.value)} /></Campo>
+                    <Campo etiqueta="Nombre corto" htmlFor="favicon-corto"><input id="favicon-corto" className="cl-entrada cl-chica" type="text" value={nombreCorto} maxLength={30} autoComplete="off" aria-describedby="favicon-corto-nota" placeholder={nombreApp.trim() || NOMBRE_POR_DEFECTO} onChange={(event) => setNombreCorto(event.target.value)} /><p id="favicon-corto-nota" className="cl-nota">Va bajo el icono. Si lo dejas vacío, se usa el nombre.</p></Campo>
+                    <CampoColor etiqueta="Color del tema" valor={colorTema} alCambiar={setColorTema} />
+                </div>
+            </>} />}
+        {error && <p role="alert" className="mi-aviso mi-mal">{error}</p>}
     </main></div>;
 }

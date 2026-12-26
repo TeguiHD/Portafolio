@@ -46,6 +46,8 @@
 @media (max-width: 640px) { .md-texto { min-height: 10lh; } }
 .md-texto:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 .md-texto[readonly] { background: transparent; }
+/* Crece con lo que se escribe, hasta donde todavía cabe en la pantalla (el ancho es fijo: no se estira hacia el lado). */
+@supports (field-sizing: content) { textarea.md-texto { field-sizing: content; max-height: calc(70vh / var(--z, 1)); } }
 .md-codigo { margin: 0; max-height: calc(60vh / var(--z, 1)); overflow: auto; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 10px;
   font: 14.5px/1.6 var(--mono, ui-monospace, "JetBrains Mono", monospace); white-space: pre-wrap; overflow-wrap: anywhere; color: var(--txt); }
 /* Resaltado del JSON: colores con contraste ≥ 4,5 sobre el fondo de cada tema (los de antes no llegaban). */
@@ -312,7 +314,7 @@ ol.md-avisos { list-style: decimal; }
 .so-numeros:empty { display: none; }
 .so-numeros[data-uno] { font-size: clamp(56px, 12vw, 96px); line-height: 1.05; letter-spacing: -.02em; }
 
-/* Generador de links: el mensaje como se va a ver, el enlace completo y su QR. */
+/* Generador de enlaces: el mensaje como se va a ver, el enlace completo y su QR. */
 /* La fecha va sola en su fila: el campo de fecha tiene un ancho mínimo propio y se montaba sobre el de la hora. */
 .en-cuando { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 12px; align-items: end; }
 .en-cuando > :first-child { grid-column: 1 / -1; }
@@ -481,3 +483,14 @@ ol.md-avisos { list-style: decimal; }
   .qr-mesa:not([data-aspecto="pc"] *) .qr-bajar .md-accion { min-width: 0; padding: 0 8px; }
   .qr-mesa:not([data-aspecto="pc"] *) :is(input, textarea, select, button, summary) { scroll-margin-top: 230px; scroll-margin-bottom: 24px; }
 }
+
+/* Barra de avance: dibujada entera, porque con `accent-color` Chrome en Linux la deja verde. Sin valor (todavía no se sabe
+   cuánto falta), un tramo va y viene. */
+.mi-avance progress, .do-avance { --barra-anim: none; appearance: none; display: block; width: 100%; height: 8px; border: 0; border-radius: 99px; overflow: hidden; background: color-mix(in srgb, var(--txt) 14%, transparent); }
+:is(.mi-avance progress, .do-avance):indeterminate { background: linear-gradient(90deg, transparent 0 30%, var(--acento) 30% 70%, transparent 70%) 0 0 / 200% 100% color-mix(in srgb, var(--txt) 14%, transparent); animation: md-avance 1.6s infinite linear; }
+:is(.mi-avance progress, .do-avance)::-webkit-progress-bar { background: transparent; }
+:is(.mi-avance progress, .do-avance)::-webkit-progress-value { border-radius: 99px; background: var(--acento); }
+:is(.mi-avance progress, .do-avance)::-moz-progress-bar { border-radius: 99px; background: var(--acento); }
+:is(.mi-avance progress, .do-avance):indeterminate::-moz-progress-bar { background: transparent; }
+@keyframes md-avance { from { background-position: 200% 0, 0 0; } to { background-position: 0 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { :is(.mi-avance progress, .do-avance):indeterminate { animation: none; } }

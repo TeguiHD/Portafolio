@@ -1,0 +1,22 @@
+/* Donde se elige la imagen (ImageDropzone), igual a la de documentos: un botón grande, y lo demás en letra legible. */
+.zi { min-width: 0; }
+.zi-vacia { display: grid; justify-items: center; gap: 10px; padding: 40px 20px 28px; border: 2px dashed var(--linea-2); border-radius: 14px; background: var(--fondo-2); text-align: center; transition: border-color .2s, background .2s; }
+.zi[data-encima] .zi-vacia { border-color: var(--boton); background: color-mix(in srgb, var(--boton) 10%, var(--fondo-2)); }
+.zi[data-encima] .zi-puesta { outline: 2px dashed var(--boton); outline-offset: 4px; }
+.zi p { margin: 0; }
+.zi-elegir { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; max-width: 100%; padding: 10px 24px; border: 0; border-radius: 12px; background: var(--boton); color: var(--boton-tinta); font: inherit; font-size: 17px; font-weight: 650; line-height: 1.25; cursor: pointer; }
+.zi-elegir svg { flex: none; } .zi-elegir:disabled { opacity: .6; cursor: progress; }
+.zi button:focus-visible { outline: 3px solid var(--txt); outline-offset: 3px; }
+.zi-soltar { font-size: 15px; line-height: 1.5; color: var(--mut); }
+.zi-otras { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
+.zi-otras button, .zi-puesta button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--txt); font: inherit; font-size: 16px; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: .28em; cursor: pointer; }
+.zi-otras button:hover, .zi-puesta button:hover { text-decoration-color: currentColor; } .zi-otras button:disabled { opacity: .5; }
+.zi-nota { max-width: 58ch; font-size: 14px; line-height: 1.5; color: var(--mut); text-wrap: balance; }
+/* Soltar y pegar son del ratón y el teclado; la cámara, del teléfono. */
+.zi-camara { display: none; }
+@media (pointer: coarse) { .zi-camara { display: inline; } .zi-soltar { display: none; } }
+.zi-puesta { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; padding: 12px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo-2); }
+.zi-puesta img { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; background: repeating-conic-gradient(color-mix(in srgb, var(--txt) 7%, transparent) 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
+.zi-puesta p { font-size: 14px; color: var(--mut); } .zi-puesta b { display: block; overflow-wrap: anywhere; font-size: 16px; font-weight: 500; color: var(--txt); }
+.zi-dicho { padding-top: 10px; font-size: 15px; line-height: 1.5; color: var(--mut); } .zi-dicho.zi-mal { color: var(--error); }
+@media (max-width: 480px) { .zi-puesta { grid-template-columns: 60px minmax(0, 1fr); } .zi-puesta img { width: 60px; height: 60px; } .zi-puesta > div { grid-column: 1 / -1; } }

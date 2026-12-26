@@ -40,7 +40,8 @@ const LADO_MAXIMO = 16_000;
 const PIXELES_MAXIMOS = 40_000_000;
 
 export function formatearPeso(bytes: number): string {
-    return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(2)} MB` : `${(bytes / 1024).toFixed(1)} KB`;
+    const enMb = bytes >= 1024 * 1024, decimales = enMb ? 2 : 1;
+    return `${(bytes / 1024 / (enMb ? 1024 : 1)).toLocaleString("es-CL", { minimumFractionDigits: decimales, maximumFractionDigits: decimales })} ${enMb ? "MB" : "KB"}`;
 }
 
 /** Extensión según el tipo que de verdad entregó el navegador (puede no ser el pedido). */

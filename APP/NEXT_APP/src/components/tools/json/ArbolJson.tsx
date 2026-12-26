@@ -78,7 +78,7 @@ function Contenedor({ nombre, indice = false, valor, abiertoInicial = false }: N
                         {hijos.map((h) => <Nodo key={h.clave} nombre={h.clave} indice={esArreglo} valor={h.valor} />)}
                         {total > visibles && (
                             <li className="py-1">
-                                <button type="button" onClick={() => setVisibles((v) => v + LOTE)} className="studio-button">
+                                <button type="button" onClick={() => setVisibles((v) => v + LOTE)} className="md-accion">
                                     Mostrar {Math.min(LOTE, total - visibles).toLocaleString("es-CL")} más (quedan {(total - visibles).toLocaleString("es-CL")})
                                 </button>
                             </li>

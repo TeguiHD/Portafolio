@@ -237,7 +237,7 @@ test("marca de agua exporta píxeles editados y bloquea una marca vacía", async
 test("paleta extrae colores al subir y descarga variables CSS", async ({ page }) => {
     await page.goto("/herramientas/paleta-colores");
     await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles(await fixture(page));
-    const download = page.getByRole("button", { name: "CSS", exact: true });
+    const download = page.getByRole("button", { name: "Descargar CSS", exact: true });
     await expect(download).toBeEnabled();
     const event = page.waitForEvent("download");
     await download.click();

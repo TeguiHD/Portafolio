@@ -165,7 +165,7 @@ export function CensurarImagen() {
         } catch (e) { if (!(e instanceof DOMException && e.name === "AbortError")) setDicho({ texto: como === "copiar" ? "El navegador no dejó copiar la imagen: descárgala." : "No se pudo armar la copia. Si la foto es muy grande, achícala primero en Redimensionar.", mal: true }); } finally { setBajando(false); }
     };
 
-    if (!foto) return <div className="cz-inicio"><ImageDropzone onImageLoad={recibir} ejemplo="credencial" label="Arrastra o pega la foto que vas a compartir" sublabel="JPG, PNG, WebP o HEIC. Se trabaja en tu equipo: no se sube." /><p className="cl-estado cl-mal" role="status">{dicho.mal ? dicho.texto : ""}</p></div>;
+    if (!foto) return <div className="cz-inicio"><ImageDropzone onImageLoad={recibir} ejemplo="credencial" label="Elegir una foto" /><p className="cl-estado cl-mal" role="status">{dicho.mal ? dicho.texto : ""}</p></div>;
 
     const pc = (n: number, de: number) => `${(n / de) * 100}%`, textoFlojo = zonas.some((z) => z.modo !== "negro" && z.forma === "recuadro");
     const entrada = (

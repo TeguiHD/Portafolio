@@ -2,13 +2,12 @@
 
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 
-import { useState, useRef, useCallback, useEffect, type CSSProperties } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { Check } from "lucide-react";
-import { MesaBoton, MesaRail } from "@/components/tools/mesa/MesaRail";
-import { MesaPasos, type EstadoPaso } from "@/components/tools/mesa/MesaPasos";
-import { MesaEscenario } from "@/components/tools/mesa/MesaEscenario";
-import { MesaCabecera } from "@/components/tools/mesa/MesaCabecera";
-import { IconoDescargar, IconoImagen, IconoSubir, IconoVarita } from "@/components/tools/mesa/MesaIcons";
+import { Accion } from "@/components/tools/mesa/MesaDos";
+import { MesaEscenario, MesaImagen } from "@/components/tools/mesa/MesaImagen";
+import { MesaBoton } from "@/components/tools/mesa/MesaRail";
+import { IconoDescargar } from "@/components/tools/mesa/MesaIcons";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
@@ -16,15 +15,8 @@ import { imageBitmapFromSource, canvasToBlob, drawImageToCanvas } from "@/lib/to
 import { empaquetarIco } from "@/lib/tools/ico";
 import { nombreArchivo } from "@/lib/tools/descargar";
 
-const ACCENT = "#F59E0B";
-
 // ICO sizes commonly needed
 const ICO_SIZES = [16, 32, 48, 64, 128, 256];
-const PASOS = [
-    { id: "subir", etiqueta: "Subir", icono: <IconoSubir /> },
-    { id: "generar", etiqueta: "Generar ICO", icono: <IconoVarita /> },
-    { id: "listo", etiqueta: "Listo", icono: <IconoDescargar /> },
-];
 
 /**
  * Generates an ICO file from a canvas.
@@ -150,32 +142,22 @@ export default function IcoConverterPage() {
         return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Conversor a ICO"} />;
     }
 
-    const estadosPasos: EstadoPaso[] = !sourceImage ? ["activo", "pendiente", "pendiente"] : resultUrl ? ["listo", "listo", "listo"] : error ? ["listo", "error", "pendiente"] : !selectedSizes.length ? ["listo", "pendiente", "pendiente"] : ["listo", "activo", "pendiente"];
+    const cuantos = `${selectedSizes.length} ${selectedSizes.length === 1 ? "tamaño" : "tamaños"} en un solo archivo`;
+    const pista = isConverting ? "Generando el ícono…" : !selectedSizes.length ? "Elige al menos un tamaño" : resultUrl ? cuantos : undefined;
 
     return <div className="tool-page"><main className="tool-main pb-12">
         <ToolPageHeader slug="convertir-ico" />
-        {!sourceImage ? <ImageDropzone onImageLoad={handleImageLoad} accentColor={ACCENT} ejemplo="logo" label="Arrastra tu logo o imagen" /> : <section aria-label="Editor de iconos ICO" className="studio-panel mesa overflow-hidden" style={{ "--mesa-acento": ACCENT } as CSSProperties}>
-            <MesaCabecera nombre={sourceFile?.name ?? "Imagen"}>
-                <button type="button" className="studio-button studio-button-primary" onClick={handleDownload} disabled={!resultUrl || isConverting} aria-label="Descargar ICO"><IconoDescargar listo={!!resultUrl && urlDescargada === resultUrl} /><span><span className="hidden sm:inline">Descargar </span>ICO</span></button>
-            </MesaCabecera>
-            <div className="mesa-cuerpo mesa-cuerpo-panel">
-                <div className="mesa-columna">
-                    <MesaEscenario fondo="dark" pista={isConverting ? "Generando el icono" : resultUrl ? `${selectedSizes.length} ${selectedSizes.length === 1 ? "tamaño" : "tamaños"} · un archivo ICO` : selectedSizes.length ? undefined : "Elige al menos un tamaño"} className="p-5">
-                        <div className="mb-5 flex min-h-[240px] items-center justify-center rounded-xl border border-white/5 bg-[#080e17]"><img src={sourceImage} alt="Vista previa del icono" className="h-40 w-40 object-contain" /></div>
-                        <div className="flex min-h-20 flex-wrap items-end justify-center gap-4">{selectedSizes.map(size => <div key={size} className="flex flex-col items-center gap-2"><img src={sourceImage} alt="" width={Math.min(size, 64)} height={Math.min(size, 64)} className="rounded-sm object-contain" style={{ width: Math.min(size, 64), height: Math.min(size, 64) }} /><span className="text-[10px] text-slate-500">{size}px</span></div>)}</div>
-                    </MesaEscenario>
-                    <MesaPasos etiqueta="Progreso del icono" pasos={PASOS} estados={estadosPasos} />
-                </div>
-                <MesaRail etiqueta="Herramientas del icono">
-                    <MesaBoton pista="Cambiar imagen" onClick={handleClear}><IconoImagen /></MesaBoton>
-                </MesaRail>
-                <aside aria-label="Tamaños del icono" className="mesa-panel p-5">
-                    <h2 className="mb-4 text-sm font-medium text-white">Tamaños incluidos</h2>
-                    <div className="grid grid-cols-2 gap-2" role="group" aria-label="Elegir tamaños ICO">{ICO_SIZES.map(size => <button type="button" key={size} onClick={() => toggleSize(size)} aria-pressed={selectedSizes.includes(size)} className="studio-segment inline-flex items-center justify-center gap-2 border border-white/10">{selectedSizes.includes(size) && <Check size={14} aria-hidden="true" />}{size}×{size}</button>)}</div>
-                    <p className="mt-3 text-xs leading-relaxed text-slate-400">Tu imagen conserva su proporción y transparencia.</p>
-                </aside>
-            </div>
-        </section>}
-        {error && <p role="alert" className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-3 text-xs text-amber-200">{error}</p>}
+        {!sourceImage ? <ImageDropzone onImageLoad={handleImageLoad} ejemplo="logo" label="Elegir tu logo o imagen" /> : <MesaImagen etiqueta="Editor de iconos ICO" nombre={sourceFile?.name ?? "Imagen"} titulo="Tamaños" etiquetaAjustes="Tamaños del icono"
+            acciones={<MesaBoton pista="Cambiar imagen" onClick={handleClear} />}
+            descarga={<Accion principal icono={<IconoDescargar listo={!!resultUrl && urlDescargada === resultUrl} />} onClick={handleDownload} disabled={!resultUrl || isConverting}>Descargar ICO</Accion>}
+            obra={<MesaEscenario pista={pista} className="mi-ico">
+                <img src={sourceImage} alt="Vista previa del icono" />
+                <div>{selectedSizes.map((size) => <span key={size}><img src={sourceImage} alt="" style={{ width: Math.min(size, 64), height: Math.min(size, 64), objectFit: "contain" }} />{size} px</span>)}</div>
+            </MesaEscenario>}
+            ajustes={<>
+                <div className="mi-tamanos-ico" role="group" aria-label="Elegir tamaños ICO">{ICO_SIZES.map((size) => <Accion key={size} onClick={() => toggleSize(size)} aria-pressed={selectedSizes.includes(size)} icono={selectedSizes.includes(size) ? <Check /> : undefined}>{size}×{size}</Accion>)}</div>
+                <p className="cl-nota">16, 32 y 48 bastan para el ícono de un sitio. Para un programa de Windows agrega 256. Tu imagen conserva su proporción y su transparencia.</p>
+            </>} />}
+        {error && <p role="alert" className="mi-aviso mi-mal">{error}</p>}
     </main></div>;
 }

@@ -2,7 +2,7 @@
 
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import Cropper, { type Area } from "react-easy-crop";
 import { useToolAccess } from "@/hooks/useToolAccess";
@@ -13,31 +13,26 @@ import { SubjectBrush, type SubjectBrushHandle } from "@/components/tools/Subjec
 import { BackgroundProcessor } from "@/components/tools/BackgroundProcessor";
 import { calcularMascaraSujeto, esCancelacion, mensajeErrorDetector, type MascaraSujeto } from "@/lib/tools/mascara-sujeto";
 import { bboxFromAlpha, bboxFromMask, fitCropToSubject, scaleRect, type Rect } from "@/lib/crop-geometry";
-import { MesaBoton, MesaGrupo, MesaRail, MesaSeparador } from "@/components/tools/mesa/MesaRail";
-import { MesaPasos, type EstadoPaso } from "@/components/tools/mesa/MesaPasos";
-import { MesaEscenario } from "@/components/tools/mesa/MesaEscenario";
-import { MesaCabecera } from "@/components/tools/mesa/MesaCabecera";
-import { IconoCuadricula, IconoDescargar, IconoEncuadre, IconoGirar, IconoGoma, IconoImagen, IconoPincel, IconoRestablecer, IconoSubir, IconoVarita } from "@/components/tools/mesa/MesaIcons";
+import { Accion, Selector } from "@/components/tools/mesa/MesaDos";
+import { MesaEscenario, MesaImagen } from "@/components/tools/mesa/MesaImagen";
+import { MesaBarra, MesaBoton, MesaGrupo } from "@/components/tools/mesa/MesaRail";
+import { Rango } from "@/components/tools/mesa/Controles";
+import { IconoCuadricula, IconoDescargar, IconoEncuadre, IconoGirar, IconoGoma, IconoPincel, IconoRestablecer, IconoVarita } from "@/components/tools/mesa/MesaIcons";
 import { canvasToBlob, loadImageSource, type ExportMimeType } from "@/lib/tools/image-processing";
 import { FORMATOS_SALIDA, avisoFormato, formatoSalida } from "@/lib/tools/formato-salida";
 import { descargarBlob, nombreArchivo } from "@/lib/tools/descargar";
 
-const PASOS = [
-    { id: "subir", etiqueta: "Subir", icono: <IconoSubir /> },
-    { id: "encuadrar", etiqueta: "Encuadrar", icono: <IconoEncuadre /> },
-    { id: "listo", etiqueta: "Listo", icono: <IconoDescargar /> },
-];
-
-const ACCENT = "#EC4899";
+/** El trazo de «Marcar sujeto» se dibuja encima de la foto: un color que casi nunca está en ella. */
+const TRAZO = "#EC4899";
 
 const PRESETS: { name: string; aspect: number; label: string }[] = [
     { name: "Original", aspect: 0, label: "Proporción original" },
-    { name: "1:1", aspect: 1, label: "Cuadrado" },
-    { name: "16:9", aspect: 16 / 9, label: "YouTube" },
-    { name: "9:16", aspect: 9 / 16, label: "Stories" },
-    { name: "4:3", aspect: 4 / 3, label: "Foto" },
-    { name: "3:2", aspect: 3 / 2, label: "Paisaje" },
-    { name: "4:5", aspect: 4 / 5, label: "Instagram" },
+    { name: "1:1", aspect: 1, label: "cuadrado" },
+    { name: "16:9", aspect: 16 / 9, label: "video" },
+    { name: "9:16", aspect: 9 / 16, label: "historia" },
+    { name: "4:3", aspect: 4 / 3, label: "foto" },
+    { name: "3:2", aspect: 3 / 2, label: "paisaje" },
+    { name: "4:5", aspect: 4 / 5, label: "publicación" },
 ];
 
 function getRadianAngle(rotation: number) {
@@ -345,83 +340,64 @@ export default function ImageCropperPage() {
         return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Recortador de imágenes"} />;
     }
 
-    const estadosPasos: EstadoPaso[] = !imageDimensions ? ["activo", "pendiente", "pendiente"]
-        : croppedAreaPixels && mode === "crop" ? ["listo", "listo", "listo"]
-        : ["listo", "activo", "pendiente"];
-    const pista = mode === "subject" ? "Pinta sobre lo que quieres conservar" : (!subjectBusy && subjectLabel) || "Arrastra para encuadrar · flechas para ajustar";
+    const pista = subjectBusy ? `${subjectLabel ?? "Buscando el sujeto"}${progresoSujeto !== null ? `, ${Math.round(progresoSujeto * 100)} %` : "…"}`
+        : exportando ? "Generando el archivo…"
+        : mode === "subject" ? "Pinta sobre lo que quieres conservar y luego «Encajar al sujeto»" : aviso ?? subjectLabel ?? "Arrastra la imagen para encuadrar";
     const rotacionVisible = rotation > 180 ? rotation - 360 : rotation;
-    const controlMargen = <div className="mesa-rango"><label htmlFor="subject-padding">Margen</label><input id="subject-padding" type="range" min={0} max={0.3} step={0.01} value={paddingRatio} onChange={(event) => cambiarMargen(Number(event.target.value))} /><output htmlFor="subject-padding">{Math.round(paddingRatio * 100)}%</output></div>;
+    const medida = croppedAreaPixels ? { ancho: Math.round(croppedAreaPixels.width), alto: Math.round(croppedAreaPixels.height) } : imageDimensions ? { ancho: imageDimensions.width, alto: imageDimensions.height } : null;
+    const controlMargen = <Rango id="subject-padding" etiqueta="Margen" valor={paddingRatio} min={0} max={0.3} paso={0.01} lectura={`${Math.round(paddingRatio * 100)} %`} alCambiar={cambiarMargen} />;
 
     return (
         <div className="tool-page">
             <main className="tool-main pb-12 pt-20 sm:pt-24">
                 <ToolPageHeader slug="recortar-imagen" />
                 {!sourceImage ? (
-                    <ImageDropzone onImageLoad={handleImageLoad} accentColor={ACCENT} label="Arrastra la imagen a recortar" sublabel="PNG, JPG, WebP o HEIC" />
+                    <ImageDropzone onImageLoad={handleImageLoad} label="Elegir la imagen que vas a recortar" />
                 ) : (
-                    <section aria-label="Editor de recorte" className="studio-panel mesa overflow-hidden" style={{ "--mesa-acento": ACCENT } as CSSProperties}>
-                        <MesaCabecera nombre={sourceFile?.name ?? "Imagen"} detalle={croppedAreaPixels ? `${Math.round(croppedAreaPixels.width)} × ${Math.round(croppedAreaPixels.height)} px` : imageDimensions ? `${imageDimensions.width} × ${imageDimensions.height} px` : undefined}>
-                            <button type="button" aria-label={`Descargar recorte ${formatoActual.nombre}`} onClick={() => { void handleDownload(); }} disabled={!croppedAreaPixels || !imageDimensions || exportando || mode !== "crop"} className="studio-button studio-button-primary">
-                                {exportando ? <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <IconoDescargar listo={descargado} />}<span><span className="hidden sm:inline">Descargar </span>{formatoActual.nombre}</span>
-                            </button>
-                        </MesaCabecera>
-                        <div className="mesa-cuerpo">
-                            <div className="mesa-columna">
-                                <MesaEscenario fondo="dark" pista={pista} className="h-[min(50vh,520px)] min-h-[280px] sm:min-h-[360px]">
-                                    {mode === "subject" ? (
-                                        <SubjectBrush ref={brushRef} imageSrc={sourceImage} brushSize={brushSize} accentColor={ACCENT} />
-                                    ) : imageDimensions ? (
-                                        <Cropper key={snapKey} image={sourceImage} crop={crop} zoom={zoom} rotation={rotation} aspect={aspect} initialCroppedAreaPixels={initialArea ?? undefined} maxZoom={5} showGrid={showGrid}
-                                            onCropChange={setCrop}
-                                            onZoomChange={setZoom}
-                                            onRotationChange={cambiarRotacion}
-                                            onCropComplete={onCropComplete} />
-                                    ) : <div className="flex h-full items-center justify-center"><LoaderCircle className="h-6 w-6 text-pink-300 motion-safe:animate-spin" /></div>}
-                                </MesaEscenario>
-                                <MesaPasos etiqueta="Progreso del recorte" pasos={PASOS} estados={estadosPasos} />
-                                <div className="mesa-pie">
-                                    <div className="mesa-chips" role="group" aria-label="Proporción">
-                                        {PRESETS.map((preset, index) => <button key={preset.name} type="button" className="mesa-chip" title={preset.label} aria-label={`${preset.name}: ${preset.label}`} aria-pressed={selectedPreset === index} onClick={() => elegirProporcion(index)}>{preset.name}</button>)}
-                                    </div>
-                                    {mode === "crop" ? <>
-                                        <div className="mesa-rango"><label htmlFor="crop-zoom">Zoom</label><input id="crop-zoom" type="range" min={1} max={5} step={0.05} value={zoom} onChange={(event) => setZoom(Number(event.target.value))} /><output htmlFor="crop-zoom">{zoom.toFixed(1)}×</output></div>
-                                        <div className="mesa-rango"><label htmlFor="crop-rotation">Rotación</label><input id="crop-rotation" type="range" min={-180} max={180} step={1} value={rotacionVisible} onChange={(event) => cambiarRotacion((Number(event.target.value) + 360) % 360)} /><output htmlFor="crop-rotation">{rotacionVisible}°</output></div>
-                                        {cajaSujeto && controlMargen}
-                                        <div className="mesa-chips" role="group" aria-label="Formato de descarga">
-                                            {FORMATOS_SALIDA.map((item) => <button key={item.tipo} type="button" className="mesa-chip" aria-pressed={formato === item.tipo} onClick={() => { setFormato(item.tipo); setAviso(null); setDescargado(false); }}>{item.nombre}</button>)}
-                                        </div>
-                                        {formatoActual.conPerdida && <div className="mesa-rango"><label htmlFor="crop-quality">Calidad</label><input id="crop-quality" type="range" min={0.5} max={1} step={0.01} value={calidad} onChange={(event) => { setCalidad(Number(event.target.value)); setDescargado(false); }} /><output htmlFor="crop-quality">{Math.round(calidad * 100)}%</output></div>}
-                                    </> : <>
-                                        <div className="mesa-rango"><label htmlFor="subject-brush">Tamaño del pincel</label><input id="subject-brush" type="range" min={0.02} max={0.15} step={0.01} value={brushSize} onChange={(event) => setBrushSize(Number(event.target.value))} /><output htmlFor="subject-brush">{Math.round(brushSize * 100)}</output></div>
-                                        {controlMargen}
-                                    </>}
-                                    <span className="mesa-pie-estado" role="status">
-                                        {subjectBusy ? <><LoaderCircle className="h-3 w-3 motion-safe:animate-spin" aria-hidden="true" />{subjectLabel}{progresoSujeto !== null && <span aria-hidden="true">· {Math.round(progresoSujeto * 100)}%</span>}</>
-                                            : exportando ? "Generando el archivo…" : aviso ?? ""}
-                                    </span>
-                                </div>
-                            </div>
-                            <MesaRail etiqueta="Herramientas de recorte">
+                    <MesaImagen etiqueta="Editor de recorte" nombre={sourceFile?.name ?? "Imagen"} titulo="Recorte" etiquetaAjustes="Ajustes del recorte"
+                        acciones={<MesaBoton pista="Cambiar imagen" onClick={handleClear} />}
+                        descarga={<Accion principal aria-label={`Descargar recorte ${formatoActual.nombre}`} onClick={() => { void handleDownload(); }} disabled={!croppedAreaPixels || !imageDimensions || exportando || mode !== "crop"} icono={exportando ? <LoaderCircle className="mi-gira" /> : <IconoDescargar listo={descargado} />}>Descargar {formatoActual.nombre}</Accion>}
+                        obra={<>
+                            <MesaEscenario pista={pista} className="mi-recorte">
+                                {mode === "subject" ? (
+                                    <SubjectBrush ref={brushRef} imageSrc={sourceImage} brushSize={brushSize} accentColor={TRAZO} />
+                                ) : imageDimensions ? (
+                                    <Cropper key={snapKey} image={sourceImage} crop={crop} zoom={zoom} rotation={rotation} aspect={aspect} initialCroppedAreaPixels={initialArea ?? undefined} maxZoom={5} showGrid={showGrid}
+                                        onCropChange={setCrop}
+                                        onZoomChange={setZoom}
+                                        onRotationChange={cambiarRotacion}
+                                        onCropComplete={onCropComplete} />
+                                ) : null}
+                            </MesaEscenario>
+                            <MesaBarra etiqueta="Herramientas de recorte">
                                 <MesaGrupo etiqueta="Modo de edición">
-                                    <MesaBoton pista="Recortar" pulsado={mode === "crop"} onClick={() => setMode("crop")}><IconoEncuadre /></MesaBoton>
-                                    <MesaBoton pista="Marcar sujeto" pulsado={mode === "subject"} onClick={() => setMode("subject")}><IconoPincel /></MesaBoton>
+                                    <MesaBoton pista="Recortar" icono={<IconoEncuadre />} pulsado={mode === "crop"} onClick={() => setMode("crop")} />
+                                    <MesaBoton pista="Marcar sujeto" icono={<IconoPincel />} pulsado={mode === "subject"} onClick={() => setMode("subject")} />
                                 </MesaGrupo>
-                                <MesaSeparador />
-                                <MesaBoton pista="Encajar al sujeto" disabled={subjectBusy || !imageDimensions} onClick={() => { void handleSnapToSubject(); }}><IconoVarita /></MesaBoton>
+                                <MesaBoton pista="Encajar al sujeto" icono={<IconoVarita />} disabled={subjectBusy || !imageDimensions} onClick={() => { void handleSnapToSubject(); }} />
                                 {mode === "crop" ? <>
-                                    <MesaBoton pista="Mostrar cuadrícula" pulsado={showGrid} onClick={() => setShowGrid(!showGrid)}><IconoCuadricula /></MesaBoton>
-                                    <MesaBoton pista="Girar 90°" onClick={() => cambiarRotacion((rotation + 90) % 360)}><IconoGirar /></MesaBoton>
-                                    <MesaBoton pista="Restablecer encuadre" onClick={handleResetCrop}><IconoRestablecer /></MesaBoton>
-                                </> : <>
-                                    <MesaBoton pista="Limpiar trazos" disabled={subjectBusy} onClick={() => brushRef.current?.clear()}><IconoGoma /></MesaBoton>
-                                </>}
-                                <MesaSeparador />
-                                <MesaBoton pista="Cambiar imagen" onClick={handleClear}><IconoImagen /></MesaBoton>
-                            </MesaRail>
-                        </div>
-                    </section>
+                                    <MesaBoton pista="Girar 90°" icono={<IconoGirar />} onClick={() => cambiarRotacion((rotation + 90) % 360)} />
+                                    <MesaBoton pista="Mostrar cuadrícula" texto="Cuadrícula" icono={<IconoCuadricula />} pulsado={showGrid} onClick={() => setShowGrid(!showGrid)} />
+                                    <MesaBoton pista="Restablecer encuadre" texto="Restablecer" icono={<IconoRestablecer />} onClick={handleResetCrop} />
+                                </> : <MesaBoton pista="Limpiar trazos" icono={<IconoGoma />} disabled={subjectBusy} onClick={() => brushRef.current?.clear()} />}
+                            </MesaBarra>
+                        </>}
+                        ajustes={<>
+                            <div className="md-cifra"><p className="md-rotulo">Sale de</p><p className="md-grande mi-medida">{medida ? `${medida.ancho.toLocaleString("es-CL")} × ${medida.alto.toLocaleString("es-CL")}` : "…"}</p><p className="md-ayuda">píxeles</p></div>
+                            <div className="md-campo"><p className="md-etiqueta" id="recorte-proporcion">Proporción</p><div className="md-selector mi-proporcion" role="group" aria-labelledby="recorte-proporcion">{PRESETS.map((preset, index) => <button key={preset.name} type="button" title={preset.label} aria-label={`${preset.name}: ${preset.label}`} aria-pressed={selectedPreset === index} onClick={() => elegirProporcion(index)}>{preset.name}</button>)}</div></div>
+                            {mode === "crop" ? <>
+                                <Rango id="crop-zoom" etiqueta="Zoom" valor={zoom} min={1} max={5} paso={0.05} lectura={`${zoom.toLocaleString("es-CL", { maximumFractionDigits: 1 })}×`} alCambiar={setZoom} />
+                                <Rango id="crop-rotation" etiqueta="Rotación" valor={rotacionVisible} min={-180} max={180} lectura={`${rotacionVisible}°`.replace("-", "−")} alCambiar={(n) => cambiarRotacion((n + 360) % 360)} />
+                                {cajaSujeto && controlMargen}
+                                <Selector etiqueta="Formato de descarga" valor={formato} alCambiar={(tipo) => { setFormato(tipo); setAviso(null); setDescargado(false); }} opciones={FORMATOS_SALIDA.map((item) => ({ valor: item.tipo, texto: item.nombre }))} />
+                                {formatoActual.conPerdida && <Rango id="crop-quality" etiqueta="Calidad" valor={calidad} min={0.5} max={1} paso={0.01} lectura={`${Math.round(calidad * 100)} %`} alCambiar={(n) => { setCalidad(n); setDescargado(false); }} />}
+                            </> : <>
+                                <Rango id="subject-brush" etiqueta="Tamaño del pincel" valor={brushSize} min={0.02} max={0.15} paso={0.01} lectura={String(Math.round(brushSize * 100))} alCambiar={setBrushSize} />
+                                {controlMargen}
+                            </>}
+                        </>} />
                 )}
-                {error && <div role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-400/10 px-4 py-3 text-sm text-red-200">{error}</div>}
+                {error && <p role="alert" className="mi-aviso mi-mal">{error}</p>}
             </main>
         </div>
     );
