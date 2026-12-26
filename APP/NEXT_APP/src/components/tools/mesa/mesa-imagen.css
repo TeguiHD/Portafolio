@@ -1,0 +1,128 @@
+/* La mesa de dos lados para las herramientas de imagen: la imagen grande a un lado y sus ajustes al otro. Solo tokens del
+   sitio, salvo lo que se dibuja encima de la foto. Va con mesa-dos.css (cabeceras, botones, campos y selectores). */
+.mi .md-cabecera h2 { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 900px) {
+  .mi .md { grid-template-columns: minmax(0, 1.75fr) minmax(300px, 1fr); }
+  /* Los ajustes pueden ser largos: la que se queda a la vista es la imagen. */
+  .mi .md-resultado { position: static; }
+  .mi-obra { position: sticky; top: 88px; }
+}
+.mi-obra, .mi-ajustes { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.mi-obra { gap: 14px; }
+
+/* La imagen, sobre un tablero que muestra lo transparente. */
+.mesa-escenario { position: relative; overflow: hidden; border-radius: 12px; -webkit-user-select: none; user-select: none;
+  background: repeating-conic-gradient(color-mix(in srgb, var(--txt) 7%, transparent) 0 25%, transparent 0 50%) 0 0 / 20px 20px, var(--fondo-2); }
+.mi-vista { display: grid; place-items: center; height: min(calc(56vh / var(--z, 1)), 560px); min-height: 260px; padding: 12px; }
+.mi-vista > :is(img, canvas) { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; }
+.mi-pista { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; min-height: 1.5em; margin: 0; font-size: 15px; line-height: 1.5; color: var(--mut); font-variant-numeric: tabular-nums; }
+.mesa-cambios { margin-left: auto; color: var(--txt); }
+
+/* Lo que se hace sobre la imagen: botones con nombre. */
+.mi-barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mi-barra .md-selector { padding: 3px; } .mi-barra .md-selector button { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 12px; font-weight: 500; }
+.md-accion[aria-pressed="true"] { border-color: transparent; background: var(--txt); color: var(--fondo); }
+.mesa-ico { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.md-selector .mesa-ico { width: 18px; height: 18px; }
+.mesa-ico-descargar .chk { display: none; }
+.mesa-ico-descargar[data-listo="true"] .arr { display: none; }
+.mesa-ico-descargar[data-listo="true"] .chk { display: block; }
+.mi-gira { animation: mi-gira 1s linear infinite; } @keyframes mi-gira { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) { .mi-gira { animation: none; } }
+
+/* En el celular la imagen acompaña mientras se mueven los ajustes: se ve el cambio sin subir a buscarla. */
+@media (max-width: 899px) {
+  .mi .md-entrada { padding-bottom: 16px; }
+  .mi-vista { height: min(calc(44vh / var(--z, 1)), 420px); min-height: 220px; }
+}
+@media (max-width: 899px) and (min-height: 620px) {
+  .mi[data-acompana]:not([data-aspecto="pc"] *) .md { display: block; }
+  .mi[data-acompana]:not([data-aspecto="pc"] *) :is(.md-entrada, .mi-obra) { display: contents; }
+  .mi[data-acompana]:not([data-aspecto="pc"] *) .mesa-escenario { position: sticky; top: 72px; z-index: 5; box-shadow: 0 0 0 8px var(--fondo); }
+  .mi[data-acompana]:not([data-aspecto="pc"] *) .mi-vista { height: min(calc(32vh / var(--z, 1)), 320px); min-height: 180px; }
+  .mi[data-acompana]:not([data-aspecto="pc"] *) .mi-pista { margin: 14px 0 16px; }
+}
+
+/* Resultado: la cifra que importa, más chica que en una calculadora porque comparte el lado con los ajustes. */
+.mi .md-cifra .md-grande { font-size: clamp(32px, calc(4vw / var(--z, 1)), 44px); }
+.mi-aviso { margin: 0; font-size: 15px; line-height: 1.5; color: var(--mut); }
+.mi-mal { color: var(--error); }
+
+/* Un control deslizante con su nombre y su valor a la vista. */
+.mi-rango { display: grid; gap: 2px; min-width: 0; }
+.mi-rango > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.mi-rango output { flex: none; font-size: 15px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.tools-workspace .mi-rango input { width: 100%; height: 36px; min-height: 36px; margin: 0; accent-color: var(--acento); cursor: pointer; touch-action: pan-y; }
+.mi-rango > p { display: flex; justify-content: space-between; margin: 0; font-size: 14px; color: var(--mut); }
+@media (pointer: coarse) { .tools-workspace .mi-rango input { height: 44px; } }
+
+/* Un color: el nombre a un lado y la muestra al otro; toda la fila se puede tocar. */
+.mi-color { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 15px; font-weight: 500; color: var(--txt); cursor: pointer; }
+.mi-color input { flex: none; width: 56px; height: 40px; padding: 3px; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--fondo-2); cursor: pointer; }
+.mi-color:has(input:disabled) { color: var(--mut); cursor: default; } .mi-color input:disabled { opacity: .45; cursor: default; }
+.mi-color input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+/* Muestras de fondo (quitar fondo). */
+.mesa-muestras { display: flex; flex-wrap: wrap; gap: 10px; }
+.mesa-muestra { position: relative; display: block; width: 40px; height: 40px; padding: 0; border: 1px solid var(--linea-2); border-radius: 50%; overflow: hidden; cursor: pointer; }
+@media (pointer: coarse) { .mesa-muestra { width: 44px; height: 44px; } }
+.mesa-muestra:is([aria-pressed="true"], [data-activo="true"]) { outline: 3px solid var(--txt); outline-offset: 2px; }
+.mesa-muestra:is(:focus-visible, :has(:focus-visible)) { outline: 3px solid var(--acento); outline-offset: 2px; }
+.mesa-muestra-transparente { background: repeating-conic-gradient(#9aa5b1 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
+.mesa-muestra-propio { background: conic-gradient(#fb7185, #fbbf24, #86efac, #67e8f9, #a78bfa, #fb7185); }
+.mesa-muestra-propio input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
+/* Lienzo que se pinta (quitar fondo): el pincel y el destello al cambiar de modo. */
+.mesa-lienzo { position: relative; margin-inline: auto; overflow: hidden; border-radius: 6px; }
+.mesa-cursor { --c: #fff; position: absolute; z-index: 5; pointer-events: none; border: 2px solid var(--c); border-radius: 50%; box-shadow: 0 0 0 1px #000a, inset 0 0 0 1px #000a; translate: -50% -50%; }
+.mesa-cursor[data-modo="erase"] { --c: #ff7d86; } .mesa-cursor[data-modo="restore"] { --c: #4ade9b; }
+.mesa-escenario[data-pulso="erase"] { box-shadow: inset 0 0 0 3px #ff7d86; } .mesa-escenario[data-pulso="restore"] { box-shadow: inset 0 0 0 3px #4ade9b; }
+.mi-pintar { display: grid; place-items: center; min-height: 260px; padding: 14px; }
+.mesa-lienzo canvas { display: block; width: 100%; height: 100%; } .mesa-lienzo canvas:focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; }
+.mi-preparando img { opacity: .6; }
+.mi-consejo { margin-top: 14px; max-width: 68ch; }
+
+/* Lote: una lista con lo que pesa cada una. */
+.mi-lista { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); max-height: min(calc(62vh / var(--z, 1)), 620px); overflow-y: auto; overscroll-behavior: contain; }
+.mi-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: center; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--linea); }
+.mi-lista p { margin: 0; } .mi-lista b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 500; color: var(--txt); }
+.mi-lista small, .mi-lista span { font-size: 14px; line-height: 1.45; color: var(--mut); font-variant-numeric: tabular-nums; } .mi-lista small { display: block; }
+.mi-lista button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--txt); cursor: pointer; }
+.mi-lista button:hover:not(:disabled) { background: var(--linea); } .mi-lista button:disabled { opacity: .3; cursor: default; } .mi-lista button:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.mi-avance { display: grid; gap: 6px; font-size: 15px; } .mi-avance > div { display: flex; justify-content: space-between; gap: 12px; color: var(--mut); font-variant-numeric: tabular-nums; }
+
+/* Paleta: los colores en una franja, con su código debajo cuando cabe. */
+.mi-paleta { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); overflow: hidden; border: 1px solid var(--linea-2); border-radius: 12px; }
+.mi-paleta button { position: relative; display: grid; place-items: center; height: 84px; padding: 0; border: 0; cursor: pointer; }
+.mi-paleta button[aria-pressed="true"]::after { content: ""; width: 14px; height: 14px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px #000; background: #000; }
+.mi-paleta button:focus-visible { outline: 3px solid #fff; outline-offset: -6px; box-shadow: inset 0 0 0 3px #000; }
+.mi-tono { display: flex; align-items: center; gap: 14px; } .mi-tono > i { flex: none; width: 56px; height: 56px; border: 1px solid var(--linea-2); border-radius: 12px; }
+.mi-tono p { margin: 0; font-size: 15px; color: var(--mut); } .mi-tono b { display: block; font-size: 18px; font-weight: 600; color: var(--txt); }
+.mi-armonias { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 12px; } .mi-armonias button { display: grid; min-width: 0; gap: 6px; padding: 0; border: 0; background: none; color: var(--mut); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.mi-armonias i { display: block; height: 44px; border: 1px solid var(--linea-2); border-radius: 10px; } .mi-armonias button:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 10px; }
+
+/* Favicon: cómo queda en una pestaña y en un teléfono, y los ocho tamaños para bajar de a uno. */
+.mi-favicon { display: grid; gap: 20px; padding: 20px; } @media (max-width: 480px) { .mi-favicon { padding: 12px; } }
+.mi-pestana { overflow: hidden; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--sup); }
+.mi-pestana > p { display: flex; margin: 0; padding: 8px 12px 0; background: var(--fondo-2); } .mi-pestana > p span { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 260px; padding: 9px 16px; border-radius: 10px 10px 0 0; background: var(--sup); font-size: 14px; color: var(--txt); }
+.mi-pestana > div { display: grid; justify-items: center; gap: 10px; padding: 28px 20px; font-size: 14px; color: var(--txt); } .mi-pestana > div img { width: 84px; height: 84px; border-radius: 20px; object-fit: contain; }
+.mi-tamanos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.mi-tamanos button { display: grid; justify-items: center; align-content: end; gap: 4px; min-height: 104px; padding: 12px 2px; line-height: 1.25; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; font-size: 15px; cursor: pointer; }
+.mi-tamanos button:hover:not(:disabled) { border-color: var(--acento); } .mi-tamanos button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; } .mi-tamanos button:disabled { opacity: .5; }
+.mi-tamanos img { width: 32px; height: 32px; object-fit: contain; } .mi-tamanos small { font-size: 14px; color: var(--mut); }
+
+/* ICO: el ícono en grande y cada tamaño a su medida real. */
+.mi-ico { display: grid; justify-items: center; gap: 28px; padding: 36px 20px 24px; } .mi-ico > img { width: 160px; height: 160px; object-fit: contain; }
+.mi-ico > div { display: flex; flex-wrap: wrap; align-items: end; justify-content: center; gap: 20px; min-height: 92px; } .mi-ico span { display: grid; justify-items: center; gap: 8px; font-size: 14px; color: var(--mut); }
+
+/* Dónde va la marca: una cuadrícula de nueve lugares se entiende sin leer. */
+.mi-lugar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mi-lugar button { display: grid; justify-items: center; gap: 6px; padding: 10px 4px; border: 1px solid var(--linea-2); border-radius: 10px; background: none; color: var(--txt); font: inherit; font-size: 14px; line-height: 1.2; cursor: pointer; }
+.mi-lugar svg { width: 20px; height: 20px; } .mi-lugar button[aria-pressed="true"] { border-color: transparent; background: var(--txt); color: var(--fondo); } .mi-lugar button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.mi-tamanos-ico { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+
+/* Recorte: react-easy-crop llena el cuadro con posición absoluta. */
+.mi-recorte { height: min(calc(56vh / var(--z, 1)), 560px); min-height: 300px; }
+.mi .md-cifra .mi-medida { font-size: clamp(26px, calc(3vw / var(--z, 1)), 34px); }
+.md-selector > .md-accion { border: 0; } .md-selector > .md-accion:hover { border: 0; }
+.md-selector.mi-proporcion:not(.md-fichas):has(> :nth-child(4)) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }

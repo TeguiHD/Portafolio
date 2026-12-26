@@ -3,24 +3,17 @@
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { Check, Copy, LoaderCircle } from "lucide-react";
-import { MesaBoton, MesaRail, MesaSeparador } from "@/components/tools/mesa/MesaRail";
-import { MesaPasos, type EstadoPaso } from "@/components/tools/mesa/MesaPasos";
-import { MesaEscenario } from "@/components/tools/mesa/MesaEscenario";
-import { MesaCabecera } from "@/components/tools/mesa/MesaCabecera";
-import { IconoCopiar, IconoDescargar, IconoGota, IconoImagen, IconoSubir } from "@/components/tools/mesa/MesaIcons";
+import { Check, Copy } from "lucide-react";
+import { Accion, Selector } from "@/components/tools/mesa/MesaDos";
+import { MesaEscenario, MesaImagen } from "@/components/tools/mesa/MesaImagen";
+import { MesaBoton } from "@/components/tools/mesa/MesaRail";
+import { IconoDescargar } from "@/components/tools/mesa/MesaIcons";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
 import { sanitizeFileBaseName, triggerDownload } from "@/lib/tools/image-processing";
 import { useCopiar } from "@/lib/tools/copiar";
 
-const ACCENT = "#EC4899";
-const PASOS = [
-    { id: "subir", etiqueta: "Subir", icono: <IconoSubir /> },
-    { id: "extraer", etiqueta: "Extraer", icono: <IconoGota /> },
-    { id: "listo", etiqueta: "Listo", icono: <IconoDescargar /> },
-];
 
 interface ColorInfo {
     hex: string;
@@ -87,7 +80,7 @@ function buildHarmony(color: ColorInfo) {
     return [
         { label: "Complementario", swatch: hslToCss(h + 180, s, l) },
         { label: "Análogo +", swatch: hslToCss(h + 24, Math.max(s - 6, 10), l) },
-        { label: "Análogo -", swatch: hslToCss(h - 24, Math.max(s - 6, 10), l) },
+        { label: "Análogo −", swatch: hslToCss(h - 24, Math.max(s - 6, 10), l) },
         { label: "Acento fuerte", swatch: hslToCss(h + 150, Math.min(s + 8, 100), Math.max(l - 6, 10)) },
     ];
 }
@@ -173,6 +166,7 @@ export default function ColorPalettePage() {
     const [error, setError] = useState<string | null>(null);
     const [extracting, setExtracting] = useState(false);
     const [fileName, setFileName] = useState("paleta");
+    const [nombreImagen, setNombreImagen] = useState("Imagen");
     const [cssDescargado, setCssDescargado] = useState<string | null>(null);
     const extractionVersion = useRef(0);
     // Copia de 320 px ya leída: cambiar la cantidad de colores no vuelve a decodificar la foto completa.
@@ -221,6 +215,7 @@ export default function ColorPalettePage() {
         cambiarUrlFuente(dataUrl);
         muestraRef.current = null;
         setFileName(sanitizeFileBaseName(file.name));
+        setNombreImagen(file.name);
         setSourceImage(dataUrl);
         setPalette([]);
         extractFromImage(dataUrl, numColors);
@@ -273,41 +268,34 @@ export default function ColorPalettePage() {
     const activeColor = palette[selectedColorIndex] || null;
     const harmony = activeColor ? buildHarmony(activeColor) : [];
 
-    const estadosPasos: EstadoPaso[] = !sourceImage ? ["activo", "pendiente", "pendiente"] : palette.length ? ["listo", "listo", "listo"] : error ? ["listo", "error", "pendiente"] : ["listo", "activo", "pendiente"];
+    const valores = activeColor ? [
+        { label: "HEX", value: activeColor.hex.toUpperCase(), token: "hex" },
+        { label: "RGB", value: `rgb(${activeColor.rgb.r}, ${activeColor.rgb.g}, ${activeColor.rgb.b})`, token: "rgb" },
+        { label: "HSL", value: `hsl(${activeColor.hsl.h}, ${activeColor.hsl.s}%, ${activeColor.hsl.l}%)`, token: "hsl" },
+    ] : [];
 
     return (
         <div className="tool-page">
             <main className="tool-main pb-12 pt-20 sm:pt-24">
                 <ToolPageHeader slug="paleta-colores" />
-                {!sourceImage ? <ImageDropzone onImageLoad={handleImageLoad} accentColor={ACCENT} label="Arrastra una imagen para extraer su paleta" /> : (
-                    <section aria-label="Estudio de color" className="studio-panel mesa overflow-hidden" style={{ "--mesa-acento": ACCENT } as CSSProperties}>
-                        <MesaCabecera nombre={fileName} detalle={palette.length ? `${palette.length} colores` : undefined}>
-                            <div className="mesa-chips" role="group" aria-label="Cantidad de colores">{[4, 6, 8, 10].map((count) => <button key={count} type="button" className="mesa-chip" aria-label={`${count} colores`} aria-pressed={numColors === count} onClick={() => handleColorCount(count)}>{count}</button>)}</div>
-                            <button type="button" onClick={downloadPalette} disabled={!palette.length || extracting} className="studio-button studio-button-primary"><IconoDescargar listo={palette.length > 0 && cssDescargado === css} />CSS</button>
-                        </MesaCabecera>
-                        <div className="mesa-cuerpo mesa-cuerpo-panel">
-                            <div className="mesa-columna">
-                                <MesaEscenario fondo="dark" pista={extracting ? "Extrayendo colores" : palette.length ? "Pulsa un color para ver sus valores" : undefined} className="min-w-0"><div className="relative flex h-[min(48vh,440px)] min-h-[260px] items-center justify-center bg-[#070b11] p-6"><img src={sourceImage} alt="Imagen analizada" className="max-h-full max-w-full object-contain" />{extracting && <span role="status" className="absolute bottom-4 flex items-center gap-2 rounded-full bg-[#0a111b]/90 px-3 py-2 text-xs text-slate-300"><LoaderCircle className="h-4 w-4 motion-safe:animate-spin" />Extrayendo colores…</span>}</div></MesaEscenario>
-                                {palette.length > 0 && <div className="grid" style={{ gridTemplateColumns: `repeat(${palette.length}, minmax(0, 1fr))` }}>{palette.map((color, index) => <button key={color.hex} type="button" onClick={() => setSelectedColorIndex(index)} aria-label={`Seleccionar ${color.hex}, ${color.percentage}%`} aria-pressed={selectedColorIndex === index} title={`${color.hex.toUpperCase()} · ${color.percentage}%`} className="group relative flex h-20 min-w-0 cursor-pointer items-end justify-center p-2 outline-none transition-all hover:brightness-110 focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white sm:h-28" style={{ backgroundColor: color.hex }}><span className="rounded bg-black/65 px-1.5 py-1 font-mono text-[9px] text-white sm:text-[10px]">{palette.length <= 6 ? color.hex.toUpperCase() : `${color.percentage}%`}</span>{selectedColorIndex === index && <Check className="absolute left-1/2 top-3 h-5 w-5 -translate-x-1/2 rounded-full bg-black/65 p-0.5 text-white" />}</button>)}</div>}
-                                <MesaPasos etiqueta="Progreso de la paleta" pasos={PASOS} estados={estadosPasos} />
-                            </div>
-                            <MesaRail etiqueta="Herramientas de la paleta">
-                                <MesaBoton pista={copiedToken === "css" ? "CSS copiado" : "Copiar paleta CSS"} listo={copiedToken === "css"} disabled={!palette.length} onClick={() => { void copyValue(css, "css"); }}><IconoCopiar /></MesaBoton>
-                                <MesaSeparador />
-                                <MesaBoton pista="Cambiar imagen" onClick={handleClear}><IconoImagen /></MesaBoton>
-                            </MesaRail>
-                            <aside aria-label="Detalle del color" className="mesa-panel space-y-4 p-5">
-                                {activeColor && <><div className="flex items-center gap-3"><div className="h-12 w-12 rounded-xl border border-white/10" style={{ backgroundColor: activeColor.hex }} /><div><p className="text-sm font-medium text-white">{getToneName(activeColor.hsl)}</p><p className="mt-1 text-xs text-slate-400">{getRole(selectedColorIndex)} · {activeColor.percentage}%</p></div></div>
-                                    <div className="space-y-2">{[{ label: "HEX", value: activeColor.hex.toUpperCase(), token: "hex" }, { label: "RGB", value: `rgb(${activeColor.rgb.r}, ${activeColor.rgb.g}, ${activeColor.rgb.b})`, token: "rgb" }, { label: "HSL", value: `hsl(${activeColor.hsl.h}, ${activeColor.hsl.s}%, ${activeColor.hsl.l}%)`, token: "hsl" }].map((item) => <button key={item.token} type="button" onClick={() => copyValue(item.value, item.token)} aria-label={`Copiar ${item.label}: ${item.value}`} className="group flex min-h-14 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-white/10 px-3 py-2 text-left transition-colors hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-pink-300"><span className="min-w-0"><span className="block text-[10px] text-slate-500">{item.label}</span><span className="mt-1 block break-all font-mono text-xs text-slate-200">{item.value}</span></span>{copiedToken === item.token ? <Check className="h-4 w-4 shrink-0 text-pink-200" /> : <Copy className="h-4 w-4 shrink-0 text-slate-500 group-hover:text-slate-200" />}</button>)}</div>
-                                    <div className="border-t border-white/10 pt-4"><p className="mb-3 text-xs text-slate-400">Armonías · pulsa para copiar</p><div className="grid grid-cols-4 gap-2">{harmony.map((item, index) => <button key={item.label} type="button" title={item.label} aria-label={`Copiar ${item.label}: ${item.swatch}`} onClick={() => copyValue(item.swatch, `harmony-${index}`)} className="flex h-11 cursor-pointer items-center justify-center rounded-lg border border-white/10 focus-visible:ring-2 focus-visible:ring-white" style={{ backgroundColor: item.swatch }}>{copiedToken === `harmony-${index}` && <Check className="h-4 w-4 rounded bg-black/60 text-white" />}</button>)}</div></div>
-                                </>}
-                            </aside>
-                        </div>
-                    </section>
+                {!sourceImage ? <ImageDropzone onImageLoad={handleImageLoad} label="Elegir una imagen" /> : (
+                    <MesaImagen etiqueta="Estudio de color" nombre={nombreImagen} titulo="Color elegido" etiquetaAjustes="Detalle del color"
+                        acciones={<MesaBoton pista="Cambiar imagen" onClick={handleClear} />}
+                        descarga={<><MesaBoton pista="Copiar paleta CSS" texto={copiedToken === "css" ? "Copiada" : "Copiar CSS"} disabled={!palette.length} onClick={() => { void copyValue(css, "css"); }} /><Accion principal onClick={downloadPalette} disabled={!palette.length || extracting} aria-label="Descargar CSS" icono={<IconoDescargar listo={palette.length > 0 && cssDescargado === css} />}>Descargar</Accion></>}
+                        obra={<>
+                            <MesaEscenario vista pista={extracting ? "Buscando los colores…" : palette.length ? "Toca un color para ver sus códigos" : undefined}><img src={sourceImage} alt="Imagen analizada" /></MesaEscenario>
+                            {palette.length > 0 && <div className="mi-paleta" role="group" aria-label="Colores de la imagen" style={{ "--n": palette.length } as CSSProperties}>{palette.map((color, index) => <button key={color.hex} type="button" onClick={() => setSelectedColorIndex(index)} aria-label={`Seleccionar ${color.hex}, ${color.percentage} %`} aria-pressed={selectedColorIndex === index} title={`${color.hex.toUpperCase()}, ${color.percentage} %`} style={{ backgroundColor: color.hex }} />)}</div>}
+                            <Selector etiqueta="Cuántos colores" valor={String(numColors)} alCambiar={(n) => handleColorCount(Number(n))} opciones={[4, 6, 8, 10].map((n) => ({ valor: String(n), texto: `${n} colores` }))} />
+                        </>}
+                        ajustes={activeColor ? <>
+                            <div className="mi-tono"><i style={{ backgroundColor: activeColor.hex }} /><p aria-live="polite"><b>{getToneName(activeColor.hsl)}</b>{getRole(selectedColorIndex)}, {activeColor.percentage} % de la imagen</p></div>
+                            <dl className="cl-filas" data-cortas="">{valores.map((item) => <div key={item.token} className="cl-fila"><dt>{item.label}</dt><dd>{item.value}<button type="button" className="cl-copiar" onClick={() => copyValue(item.value, item.token)} aria-label={`Copiar ${item.label}: ${item.value}`}>{copiedToken === item.token ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}</button></dd></div>)}</dl>
+                            <div className="md-seccion"><h3>Colores que combinan</h3><div className="mi-armonias">{harmony.map((item, index) => <button key={item.label} type="button" aria-label={`Copiar ${item.label}: ${item.swatch}`} onClick={() => copyValue(item.swatch, `harmony-${index}`)}><i style={{ backgroundColor: item.swatch }} />{copiedToken === `harmony-${index}` ? "Copiado" : item.label}</button>)}</div><p className="cl-nota">Toca uno para copiar su código.</p></div>
+                        </> : null} />
                 )}
-                {copiedToken && <p role="status" className="sr-only">{copiedToken === "css" ? "Paleta CSS copiada" : "Copiado"}</p>}
-                {falloCopia && <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">No se pudo copiar. Puedes seleccionar y copiar los valores a mano.</p>}
-                {error && <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-400/10 p-4 text-sm text-red-200">{error}</p>}
+                <p role="status" className="sr-only">{copiedToken === "css" ? "Paleta CSS copiada" : copiedToken ? "Copiado" : ""}</p>
+                {falloCopia && <p role="alert" className="mi-aviso mi-mal">No se pudo copiar. Puedes seleccionar los códigos y copiarlos a mano.</p>}
+                {error && <p role="alert" className="mi-aviso mi-mal">{error}</p>}
             </main>
         </div>
     );

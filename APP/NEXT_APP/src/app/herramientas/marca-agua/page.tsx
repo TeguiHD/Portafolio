@@ -2,13 +2,13 @@
 
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { Type, Image as ImageIcon, ArrowUpLeft, ArrowUpRight, ArrowDownLeft, ArrowDownRight, Move, Grid2X2, LoaderCircle } from "lucide-react";
-import { MesaBoton, MesaRail, MesaSeparador } from "@/components/tools/mesa/MesaRail";
-import { MesaPasos, type EstadoPaso } from "@/components/tools/mesa/MesaPasos";
-import { MesaEscenario } from "@/components/tools/mesa/MesaEscenario";
-import { MesaCabecera } from "@/components/tools/mesa/MesaCabecera";
-import { IconoDescargar, IconoImagen, IconoOjo, IconoSubir, IconoVarita } from "@/components/tools/mesa/MesaIcons";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpLeft, ArrowUpRight, ArrowDownLeft, ArrowDownRight, Move, Grid2X2, LoaderCircle } from "lucide-react";
+import { Accion, Campo, Selector } from "@/components/tools/mesa/MesaDos";
+import { MesaEscenario, MesaImagen } from "@/components/tools/mesa/MesaImagen";
+import { MesaBoton } from "@/components/tools/mesa/MesaRail";
+import { CampoColor, Rango } from "@/components/tools/mesa/Controles";
+import { IconoDescargar, IconoOjo } from "@/components/tools/mesa/MesaIcons";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
@@ -16,7 +16,6 @@ import { canvasToBlob, loadImageSource } from "@/lib/tools/image-processing";
 import { avisoFormato, formatoSalida } from "@/lib/tools/formato-salida";
 import { descargarBlob, nombreArchivo } from "@/lib/tools/descargar";
 
-const ACCENT = "#F97316";
 /** Lado mayor de la vista previa: basta para la pantalla, también en alta densidad, sin pintar la foto completa. */
 const LADO_VISTA = 1600;
 /** Espera tras el último cambio antes de redibujar: escribir o mover un control no repinta en cada tecla. */
@@ -24,11 +23,6 @@ const ESPERA_MS = 150;
 
 type WatermarkPosition = "center" | "top-left" | "top-right" | "bottom-left" | "bottom-right" | "tile";
 type WatermarkMode = "text" | "logo";
-const PASOS = [
-    { id: "subir", etiqueta: "Subir", icono: <IconoSubir /> },
-    { id: "marcar", etiqueta: "Marcar", icono: <IconoVarita /> },
-    { id: "listo", etiqueta: "Listo", icono: <IconoDescargar /> },
-];
 
 const POSITIONS: { id: WatermarkPosition; name: string; icon: typeof Move }[] = [
     { id: "center", name: "Centro", icon: Move },
@@ -315,56 +309,38 @@ export default function WatermarkPage() {
         return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Marca de agua"} />;
     }
 
-    const field = "studio-field";
-    const estadosPasos: EstadoPaso[] = !sourceImage ? ["activo", "pendiente", "pendiente"] : error ? ["listo", "error", "pendiente"] : fuente && marcaValida ? ["listo", "listo", "listo"] : ["listo", "activo", "pendiente"];
     const mostrarVista = vistaLista && marcaValida && !comparando;
     const mismoFormato = formatoSalida(sourceFile?.type).tipo === sourceFile?.type;
-    const pista = comparando ? "Original" : !fuente ? "Abriendo imagen" : !marcaValida ? "Escribe tu marca o añade un logo" : `Se descarga a tamaño completo · ${formato.nombre}`;
+    const pista = comparando ? "Este es el original" : !fuente ? "Abriendo la imagen…" : !marcaValida ? (mode === "text" ? "Escribe tu marca" : "Agrega tu logo") : `Se descarga a tamaño completo: ${fuente.image.naturalWidth.toLocaleString("es-CL")} × ${fuente.image.naturalHeight.toLocaleString("es-CL")} px`;
     return <div className="tool-page">
         <main className="tool-main pb-12">
             <ToolPageHeader slug="marca-agua" />
-            {!sourceImage ? <ImageDropzone onImageLoad={handleImageLoad} accentColor={ACCENT} label="Arrastra la imagen a proteger" /> : <section aria-label="Editor de marca de agua" className="studio-panel mesa overflow-hidden" style={{ "--mesa-acento": ACCENT } as CSSProperties}>
-                <MesaCabecera nombre={sourceFile?.name ?? "Imagen"} detalle={fuente ? `${fuente.image.naturalWidth} × ${fuente.image.naturalHeight} px` : undefined}>
-                    <button type="button" className="studio-button studio-button-primary" aria-label={`Descargar ${formato.nombre} con marca de agua`} disabled={!fuente || !marcaValida || exportando} onClick={() => { void handleDownload(); }}>{exportando ? <LoaderCircle className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <IconoDescargar listo={claveDescargada === clave} />}<span><span className="hidden sm:inline">Descargar </span>{formato.nombre}</span></button>
-                </MesaCabecera>
-                <div className="mesa-cuerpo mesa-cuerpo-panel">
-                    <div className="mesa-columna">
-                        <MesaEscenario fondo="dark" pista={pista} className="flex min-h-[260px] items-center justify-center p-3 sm:min-h-[380px]">
-                            <canvas ref={vistaRef} role="img" aria-label="Imagen con marca de agua" className={mostrarVista ? "max-h-[480px] w-full object-contain" : "hidden"} />
-                            {!mostrarVista && <img src={sourceImage} alt="Imagen original" className="max-h-[480px] w-full object-contain" />}
-                        </MesaEscenario>
-                        <MesaPasos etiqueta="Progreso de la marca" pasos={PASOS} estados={estadosPasos} />
-                    </div>
-                    <MesaRail etiqueta="Herramientas de la marca">
-                        <MesaBoton pista="Comparar con el original" pulsado={comparando} onMantener={setComparando}><IconoOjo /></MesaBoton>
-                        <MesaSeparador />
-                        <MesaBoton pista="Cambiar imagen" onClick={handleClear}><IconoImagen /></MesaBoton>
-                    </MesaRail>
-                    <aside aria-label="Ajustes de marca de agua" className="mesa-panel space-y-5 p-4">
-                        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo de marca">
-                            {(["text", "logo"] as const).map(item => <button type="button" key={item} className="studio-segment inline-flex items-center justify-center gap-2" aria-pressed={mode === item} onClick={() => setMode(item)}>{item === "text" ? <Type size={16} aria-hidden="true" /> : <ImageIcon size={16} aria-hidden="true" />}{item === "text" ? "Texto" : "Logo"}</button>)}
-                        </div>
-                        {mode === "text" ? <>
-                            <label className={field}>Texto de la marca<input type="text" value={text} maxLength={200} onChange={event => setText(event.target.value)} placeholder="Tu marca" /></label>
-                            <label className={field}><span className="flex justify-between">Tamaño del texto<output>{fontSize}% del ancho</output></span><input type="range" aria-label="Tamaño del texto" min={2} max={20} step={0.5} value={fontSize} onChange={event => setFontSize(Number(event.target.value))} /></label>
-                            <label className="flex items-center justify-between text-xs text-slate-300">Color del texto<input type="color" value={color} onChange={event => setColor(event.target.value)} className="h-11 w-12 cursor-pointer rounded-lg bg-transparent" /></label>
-                        </> : <>
-                            <ImageDropzone onImageLoad={handleLogoLoad} enPagina={false} currentImage={logoImage} onClear={quitarLogo} accentColor={ACCENT} ejemplo="logo" label="Añade tu logo" sublabel="PNG con transparencia" maxSize={10 * 1024 * 1024} />
-                            <label className={field}><span className="flex justify-between">Escala del logo<output>{logoScale}% del ancho</output></span><input type="range" aria-label="Escala del logo" min={8} max={45} value={logoScale} onChange={event => setLogoScale(Number(event.target.value))} /></label>
-                        </>}
-                        <label className={field}><span className="flex justify-between">Opacidad<output>{opacity}%</output></span><input type="range" aria-label="Opacidad" min={5} max={100} value={opacity} onChange={event => setOpacity(Number(event.target.value))} /></label>
-                        <label className={field}><span className="flex justify-between">Rotación<output>{rotation}°</output></span><input type="range" aria-label="Rotación" min={-45} max={45} value={rotation} onChange={event => setRotation(Number(event.target.value))} /></label>
-                        <fieldset><legend className="mb-3 text-xs text-slate-300">Posición</legend><div className="grid grid-cols-3 gap-2">{POSITIONS.map(({ id, name, icon: Icon }) => <button type="button" key={id} onClick={() => setPosition(id)} aria-label={name} title={name} aria-pressed={position === id} className="studio-segment flex flex-col items-center justify-center gap-2 border border-white/5"><Icon size={19} aria-hidden="true" /><span className="text-[9px]">{name}</span></button>)}</div></fieldset>
-                        {position === "tile" && <label className={field}><span className="flex justify-between">Espaciado<output>{spacing}% del ancho</output></span><input type="range" aria-label="Espaciado del mosaico" min={5} max={50} value={spacing} onChange={event => setSpacing(Number(event.target.value))} /></label>}
-                        <div className="space-y-3 border-t border-white/10 pt-4">
-                            <p className="text-xs leading-5 text-slate-400">{mismoFormato ? `Se descarga en ${formato.nombre}, igual que el original.` : `Se descarga en ${formato.nombre}.`}</p>
-                            {formato.conPerdida && <label className={field}><span className="flex justify-between">Calidad<output>{Math.round(calidad * 100)}%</output></span><input type="range" aria-label="Calidad" min={50} max={100} value={Math.round(calidad * 100)} onChange={event => setCalidad(Number(event.target.value) / 100)} /></label>}
-                        </div>
-                    </aside>
-                </div>
-            </section>}
-            <p role="status" className="mt-3 text-xs text-slate-400 empty:hidden">{aviso}</p>
-            {error && <p role="alert" className="mt-4 rounded-xl border border-red-400/20 bg-red-400/5 p-3 text-xs text-rose-300">{error}</p>}
+            {!sourceImage ? <ImageDropzone onImageLoad={handleImageLoad} label="Elegir la imagen que vas a marcar" /> : <MesaImagen etiqueta="Editor de marca de agua" nombre={sourceFile?.name ?? "Imagen"} acompana titulo="La marca" etiquetaAjustes="Ajustes de marca de agua"
+                acciones={<><MesaBoton pista="Comparar con el original" texto="Comparar" atajo="mantén Espacio" icono={<IconoOjo />} pulsado={comparando} onMantener={setComparando} /><MesaBoton pista="Cambiar imagen" onClick={handleClear} /></>}
+                descarga={<Accion principal aria-label={`Descargar ${formato.nombre} con marca de agua`} disabled={!fuente || !marcaValida || exportando} onClick={() => { void handleDownload(); }} icono={exportando ? <LoaderCircle className="mi-gira" /> : <IconoDescargar listo={claveDescargada === clave} />}>Descargar {formato.nombre}</Accion>}
+                obra={<MesaEscenario vista pista={pista}>
+                    <canvas ref={vistaRef} role="img" aria-label="Imagen con marca de agua" hidden={!mostrarVista} />
+                    {!mostrarVista && <img src={sourceImage} alt="Imagen original" />}
+                </MesaEscenario>}
+                ajustes={<>
+                    <Selector etiqueta="Tipo de marca" valor={mode} alCambiar={setMode} opciones={[{ valor: "text", texto: "Texto" }, { valor: "logo", texto: "Logo" }]} />
+                    {mode === "text" ? <>
+                        <Campo etiqueta="Texto de la marca" htmlFor="marca-texto"><input id="marca-texto" className="cl-entrada cl-chica" type="text" value={text} maxLength={200} onChange={(event) => setText(event.target.value)} placeholder="Tu marca" /></Campo>
+                        <Rango etiqueta="Tamaño del texto" valor={fontSize} min={2} max={20} paso={0.5} lectura={`${fontSize.toLocaleString("es-CL")} % del ancho`} alCambiar={setFontSize} />
+                        <CampoColor etiqueta="Color del texto" valor={color} alCambiar={setColor} />
+                    </> : <>
+                        <ImageDropzone onImageLoad={handleLogoLoad} enPagina={false} currentImage={logoImage} onClear={quitarLogo} ejemplo="logo" label="Elegir tu logo" sublabel="Mejor un PNG con fondo transparente." maxSize={10 * 1024 * 1024} />
+                        <Rango etiqueta="Tamaño del logo" valor={logoScale} min={8} max={45} lectura={`${logoScale} % del ancho`} alCambiar={setLogoScale} />
+                    </>}
+                    <div className="md-campo"><p className="md-etiqueta" id="marca-lugar">Dónde va</p><div className="mi-lugar" role="group" aria-labelledby="marca-lugar">{POSITIONS.map(({ id, name, icon: Icon }) => <button type="button" key={id} onClick={() => setPosition(id)} aria-pressed={position === id}><Icon aria-hidden="true" />{name}</button>)}</div></div>
+                    {position === "tile" && <Rango etiqueta="Espaciado del mosaico" valor={spacing} min={5} max={50} lectura={`${spacing} % del ancho`} alCambiar={setSpacing} />}
+                    <Rango etiqueta="Opacidad" valor={opacity} min={5} max={100} lectura={`${opacity} %`} alCambiar={setOpacity} />
+                    <Rango etiqueta="Rotación" valor={rotation} min={-45} max={45} lectura={`${rotation}°`.replace("-", "−")} alCambiar={setRotation} />
+                    {formato.conPerdida && <Rango etiqueta="Calidad" valor={Math.round(calidad * 100)} min={50} max={100} lectura={`${Math.round(calidad * 100)} %`} alCambiar={(n) => setCalidad(n / 100)} />}
+                    <p className="cl-nota">{mismoFormato ? `Se descarga en ${formato.nombre}, igual que el original.` : `Se descarga en ${formato.nombre}.`}</p>
+                </>} />}
+            <p role="status" className="mi-aviso empty:hidden">{aviso}</p>
+            {error && <p role="alert" className="mi-aviso mi-mal">{error}</p>}
         </main>
     </div>;
 }

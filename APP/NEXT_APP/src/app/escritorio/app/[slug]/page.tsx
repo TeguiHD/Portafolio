@@ -8,7 +8,6 @@ import { resolveToolAccess } from "@/lib/tool-access.server";
 import { AppHerramienta } from "@/modules/escritorio/AppHerramienta";
 import { HERRAMIENTAS_APP } from "@/modules/escritorio/herramientas-app";
 import "@/app/herramientas/tools.css";
-import "@/components/tools/mesa/mesa.css";
 import "@/app/herramientas/tema-claro.css";
 import "@/modules/escritorio/app-herramienta.css";
 import "@/modules/escritorio/app-pc.css";

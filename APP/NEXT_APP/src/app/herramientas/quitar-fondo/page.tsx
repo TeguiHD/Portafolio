@@ -1,23 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
-import { Check, ChevronDown, CircleHelp, ImagePlus, LoaderCircle, RotateCcw,  X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
-import { BackgroundIllustration } from "@/components/tools/BackgroundIllustration";
 import { BackgroundProcessor } from "@/components/tools/BackgroundProcessor";
 import { composeSubject, createSubjectMask, MaskHistory, paintMaskStroke, readMaskAlpha, writeMaskAlpha, type MaskBackground, type MaskBrushMode, type MaskPoint } from "@/components/tools/MaskEngine";
-import { MesaBoton, MesaGrupo, MesaMuestras, MesaRail, MesaSeparador } from "@/components/tools/mesa/MesaRail";
-import { MesaPasos, type EstadoPaso } from "@/components/tools/mesa/MesaPasos";
-import { MesaEscenario } from "@/components/tools/mesa/MesaEscenario";
-import { MesaCabecera } from "@/components/tools/mesa/MesaCabecera";
-import { IconoCapas, IconoCopiar, IconoDescargar, IconoDeshacer, IconoGoma, IconoOjo, IconoPincel, IconoRehacer, IconoSubir, IconoVarita } from "@/components/tools/mesa/MesaIcons";
+import { Accion } from "@/components/tools/mesa/MesaDos";
+import { MesaEscenario, MesaImagen } from "@/components/tools/mesa/MesaImagen";
+import { MesaBarra, MesaBoton, MesaGrupo, MesaMuestras } from "@/components/tools/mesa/MesaRail";
+import { Rango } from "@/components/tools/mesa/Controles";
+import { IconoCapas, IconoDescargar, IconoDeshacer, IconoGoma, IconoOjo, IconoPincel, IconoRehacer } from "@/components/tools/mesa/MesaIcons";
 import { canvasToBlob, canvasToObjectUrl, loadImageSource, sanitizeFileBaseName, triggerDownload } from "@/lib/tools/image-processing";
-import styles from "@/components/tools/BackgroundStudio.module.css";
 
-const ACCENT = "#5eead4";
 const MAX_PIXELS = 16_000_000;
 const FILLS = [
     { id: "transparent", etiqueta: "Transparente", css: "transparent" },
@@ -26,11 +22,8 @@ const FILLS = [
     { id: "dark", etiqueta: "Oscuro", css: "#17212b" },
     { id: "gradient", etiqueta: "Degradado", css: "linear-gradient(135deg, #c4f1de, #ddd6fe)" },
 ] as const;
-const PASOS = [
-    { id: "subir", etiqueta: "Subir", icono: <IconoSubir /> },
-    { id: "ia", etiqueta: "Recorte con IA", icono: <IconoVarita /> },
-    { id: "listo", etiqueta: "Listo", icono: <IconoCapas /> },
-];
+
+const enMb = (bytes: number) => (bytes / 1048576).toLocaleString("es-CL", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 
 type Status = "idle" | "processing" | "done" | "error";
 interface Progress { key: string; label: string; current: number; total: number }
@@ -409,21 +402,15 @@ export default function BackgroundRemoverPage() {
 
     const percent = progress.total > 0 ? Math.min(100, Math.round(progress.current / progress.total * 100)) : 0;
     const downloading = progress.key.startsWith("fetch:");
-    const estadosPasos: EstadoPaso[] = status === "processing" ? ["listo", "activo", "pendiente"]
-        : status === "error" ? ["listo", "error", "pendiente"]
-        : status === "done" ? ["listo", manual ? "error" : "listo", "listo"]
-        : ["pendiente", "pendiente", "pendiente"];
-    const progresoModelo = status === "processing" && downloading && progress.total > 0 ? progress.current / progress.total : undefined;
-    const pista = status === "processing"
-        ? `${progress.label}${downloading && progress.total > 0 ? ` · ${percent} %` : ""} · ${elapsed}s`
-        : status !== "done" ? undefined
-        : comparando ? "Original"
-        : verMascara ? "Máscara · pinta para editarla"
-        : brushMode === "erase" ? "Pinta para borrar restos" : "Pinta para restaurar · el fantasma muestra lo borrado";
-    // Alto máximo del lienzo: 560 px o la mitad de la ventana, para que el pie con el pincel siga a la vista.
+    const pista = status !== "done" ? undefined
+        : copiado ? "Copiada: ya la puedes pegar"
+        : comparando ? "Esta es la original"
+        : verMascara ? "Lo blanco se queda y lo negro se va. Pinta para corregir."
+        : brushMode === "erase" ? "Pinta sobre lo que sobra" : "Pinta sobre lo que falta: se ve tenue lo borrado";
+    // Alto máximo del lienzo: 560 px o la mitad de la ventana, para que las herramientas de abajo sigan a la vista.
     const anchoLienzo = `min(100%, calc(min(560px, 50vh) * ${(dimensions.width / dimensions.height).toFixed(4)}))`;
 
-    if (isLoading) return <main className="tool-main flex min-h-[50vh] items-center justify-center" aria-label="Cargando herramienta"><LoaderCircle className="h-7 w-7 animate-spin text-teal-300 motion-reduce:animate-none" role="status" /></main>;
+    if (isLoading) return <main className="tool-main flex min-h-[50vh] items-center justify-center" aria-label="Cargando herramienta"><p role="status" className="cl-estado">Cargando…</p></main>;
     if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Quitar fondo"} />;
 
     return (
@@ -432,102 +419,64 @@ export default function BackgroundRemoverPage() {
                 <ToolPageHeader slug="quitar-fondo" />
 
                 {!source ? (
-                    <section className="studio-panel overflow-hidden" aria-label="Subir imagen para quitar el fondo">
-                        <div className="grid md:grid-cols-[1.05fr_1fr]">
-                            <div className={`${styles.stage} relative flex flex-col items-center justify-center px-6 py-5 sm:px-10 sm:py-8`}>
-                                <BackgroundIllustration />
-                                <p className="text-center text-xs text-slate-400">Del original a un PNG transparente, sin marca de agua.</p>
+                    <ImageDropzone onImageLoad={(file, url) => { void processImage(file, url); }} accept={["image/png", "image/jpeg", "image/webp"]} maxSize={20 * 1024 * 1024} label="Elegir una imagen" ejemplo="objeto" sublabel="El fondo se quita apenas la eliges. Descargas un PNG transparente, sin marca de agua." />
+                ) : status !== "done" ? (
+                    <MesaImagen etiqueta="Estudio de quitar fondo" nombre={source.file.name} titulo={status === "error" ? "El recorte no se completó" : "Quitando el fondo"} etiquetaAjustes="Avance del recorte" ajustesPrimero
+                        obra={<MesaEscenario vista className="mi-preparando"><img src={source.url} alt="Imagen que se está preparando" /></MesaEscenario>}
+                        ajustes={status === "error" ? <>
+                            <p role="alert" className="mi-aviso">{error}</p>
+                            <div className="mi-barra">
+                                <Accion principal onClick={() => { void processImage(source.file, source.url); }}>Volver a intentar</Accion>
+                                {originalRef.current && <Accion icono={<IconoPincel />} onClick={openManualEditor}>Abrir editor manual</Accion>}
+                                <Accion onClick={reset}>Elegir otra imagen</Accion>
                             </div>
-                            <div className="flex flex-col justify-center gap-5 p-5 sm:p-8">
-                                <ImageDropzone onImageLoad={(file, url) => { void processImage(file, url); }} accept={["image/png", "image/jpeg", "image/webp"]} maxSize={20 * 1024 * 1024} accentColor={ACCENT} label="Suelta tu imagen aquí" ejemplo="objeto" sublabel="JPG, PNG, WebP o HEIC. El fondo se quita apenas la eliges." />
+                        </> : <>
+                            <div className="mi-avance" aria-busy="true">
+                                <div><span role="status" aria-live="polite">{progress.label}</span><span>{elapsed} s</span></div>
+                                <progress max={progress.total || 1} value={progress.total > 0 ? progress.current : undefined} aria-label={progress.label} aria-valuetext={downloading ? `${percent} % de esta descarga` : progress.label} />
+                                <p className="cl-nota">{downloading && progress.total > 0 ? `${enMb(progress.current)} de ${enMb(progress.total)} MB. Es el modelo que recorta: se baja una vez y queda guardado.` : progress.key.startsWith("compute:") ? "Se hace en tu equipo: la imagen no se sube." : "La primera vez se baja el modelo que recorta."}</p>
                             </div>
-                        </div>
-                    </section>
+                            <div className="mi-barra"><Accion onClick={reset}>Cancelar</Accion></div>
+                        </>} />
                 ) : (
-                    <section className="studio-panel mesa overflow-hidden" aria-label="Estudio de quitar fondo" style={{ "--mesa-acento": ACCENT } as CSSProperties}>
-                        <MesaCabecera nombre={source.file.name} detalle={`${dimensions.width > 1 ? `${dimensions.width} × ${dimensions.height} px · ` : ""}${(source.file.size / (1024 * 1024)).toFixed(1)} MB`}>
-                            {status === "done" && <button type="button" className="studio-button studio-button-primary" onClick={() => { void download(); }} disabled={exporting}><IconoDescargar listo={downloaded} /><span><span className="hidden sm:inline">Descargar </span>PNG</span></button>}
-                            <button type="button" className="studio-icon-button" onClick={reset} aria-label={status === "processing" ? "Cancelar procesamiento" : "Elegir otra imagen"} title={status === "processing" ? "Cancelar" : "Nueva imagen"}>{status === "processing" ? <X size={18} aria-hidden="true" /> : <ImagePlus size={18} aria-hidden="true" />}</button>
-                        </MesaCabecera>
-
-                        <div className="mesa-cuerpo">
-                            <div className="mesa-columna">
-                                <MesaEscenario fondo={fill} pista={pista} cambios={status === "done" ? historyState.cambios : 0} pulso={pulso} className="flex min-h-[260px] items-center justify-center p-4 sm:min-h-[360px]">
-                                    {status === "done" ? (
-                                        <div className="mesa-lienzo" style={{ width: anchoLienzo, aspectRatio: `${dimensions.width} / ${dimensions.height}` }}>
-                                            <canvas ref={canvasRef} aria-label={verMascara ? "Máscara editable del recorte" : "Resultado editable"} aria-describedby="background-keyboard-help" tabIndex={0} onKeyDown={editorKeys} onKeyUp={editorKeyUp} onFocus={() => setCursor(keyboardPointRef.current)} onBlur={() => { finishStroke(); setCursor(null); if (comparandoTecladoRef.current) { comparandoTecladoRef.current = false; setComparando(false); } }} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={event => { if (event.pointerId !== strokeRef.current?.pointerId) return; finishStroke(); if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }} onPointerCancel={finishStroke} onLostPointerCapture={finishStroke} onPointerLeave={() => { if (!strokeRef.current) setCursor(null); }} className="block h-full w-full focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-teal-300" style={{ touchAction: "none", cursor: comparando ? "default" : "none" }} />
-                                            {cursor && !comparando && <div className="mesa-cursor" data-modo={brushMode} style={{ left: `${cursor.x / dimensions.width * 100}%`, top: `${cursor.y / dimensions.height * 100}%`, width: brushSize, height: brushSize }} />}
-                                        </div>
-                                    ) : (
-                                        <>
-                                            <img src={source.url} alt="Imagen que se está preparando" className="max-h-[440px] max-w-full rounded-lg object-contain" style={{ opacity: status === "error" ? 0.35 : 0.7 }} />
-                                            {status === "processing" && (
-                                                <div className="mesa-velo" aria-busy="true">
-                                                    <div className="mesa-tarjeta text-center">
-                                                        <LoaderCircle size={22} className="mx-auto mb-3 animate-spin text-teal-300 motion-reduce:animate-none" aria-hidden="true" />
-                                                        <p className="text-sm font-semibold text-white" role="status" aria-live="polite">{progress.label}</p>
-                                                        <p className="mt-1 text-[11px] text-slate-400">{downloading && progress.total > 0 ? `${(progress.current / 1048576).toFixed(1)} / ${(progress.total / 1048576).toFixed(1)} MB` : progress.key.startsWith("compute:") ? "Procesando en tu dispositivo" : "La primera imagen descarga el modelo"}</p>
-                                                        <progress className={`${styles.progressTrack} mt-3`} max={progress.total || 1} value={progress.total > 0 ? progress.current : undefined} aria-label={progress.label} aria-valuetext={downloading ? `${percent}% de esta descarga` : progress.label} />
-                                                        <button type="button" onClick={reset} className="studio-button mt-4 w-full justify-center">Cancelar</button>
-                                                    </div>
-                                                </div>
-                                            )}
-                                            {status === "error" && (
-                                                <div className="mesa-velo">
-                                                    <div className="mesa-tarjeta">
-                                                        <p className="mb-2 text-sm font-semibold text-white">El recorte no se completó</p>
-                                                        <p role="alert" className="text-xs leading-relaxed text-amber-200">{error}</p>
-                                                        <div className="mt-4 flex flex-col gap-2">
-                                                            <button type="button" className="studio-button studio-button-primary justify-center" onClick={() => { void processImage(source.file, source.url); }}><RotateCcw size={14} aria-hidden="true" />Volver a intentar</button>
-                                                            {originalRef.current && <button type="button" className="studio-button justify-center" onClick={openManualEditor}><IconoPincel />Abrir editor manual</button>}
-                                                            <button type="button" className="studio-button justify-center" onClick={reset}>Elegir otra imagen</button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </>
-                                    )}
-                                </MesaEscenario>
-
-                                <MesaPasos etiqueta="Progreso del recorte" pasos={PASOS} estados={estadosPasos} progreso={progresoModelo} />
-
-                                {status === "done" && (
-                                    <div className="mesa-pie">
-                                        <div className="mesa-rango"><label htmlFor="background-brush-size">Tamaño</label><input id="background-brush-size" type="range" min={4} max={140} value={brushSize} onChange={event => setBrushSize(Number(event.target.value))} /><output htmlFor="background-brush-size">{brushSize} px</output></div>
-                                        <div className="mesa-rango"><label htmlFor="background-brush-hardness">Dureza</label><input id="background-brush-hardness" type="range" min={0} max={100} value={hardness} onChange={event => setHardness(Number(event.target.value))} /><output htmlFor="background-brush-hardness">{hardness}%</output></div>
-                                        <MesaMuestras etiqueta="Fondo de salida" opciones={[...FILLS]} valor={fill} onCambio={id => { setFill(id); setDownloaded(false); setCopiado(false); }}>
-                                            <span className="mesa-muestra mesa-muestra-propio" title="Color personalizado" data-activo={fill === "custom" ? "true" : "false"}><input aria-label="Color de fondo personalizado" type="color" value={custom} onChange={event => { setCustom(event.target.value); setFill("custom"); setDownloaded(false); setCopiado(false); }} onClick={() => setFill("custom")} /></span>
-                                        </MesaMuestras>
-                                        <span className="mesa-pie-estado" role="status"><Check size={12} aria-hidden="true" />{copiado ? "Copiado al portapapeles" : downloaded ? "Descarga lista. Incluye tus retoques." : manual ? "Edición manual" : historyState.cambios ? "Recorte retocado" : "Recorte listo"}</span>
-                                    </div>
-                                )}
+                    <MesaImagen etiqueta="Estudio de quitar fondo" nombre={source.file.name} titulo="Resultado" etiquetaAjustes="Ajustes del recorte"
+                        acciones={<><MesaBoton pista="Comparar con el original" texto="Comparar" atajo="mantén C" icono={<IconoOjo />} pulsado={comparando} onMantener={setComparando} /><MesaBoton pista="Elegir otra imagen" texto="Otra imagen" onClick={reset} /></>}
+                        descarga={<><MesaBoton pista="Copiar PNG" texto="Copiar" disabled={exporting} onClick={() => { void copiar(); }} /><Accion principal onClick={() => { void download(); }} disabled={exporting} icono={<IconoDescargar listo={downloaded} />}>Descargar PNG</Accion></>}
+                        obra={<>
+                            <MesaEscenario pista={pista} cambios={historyState.cambios} pulso={pulso} className="mi-pintar">
+                                <div className="mesa-lienzo" style={{ width: anchoLienzo, aspectRatio: `${dimensions.width} / ${dimensions.height}` }}>
+                                    <canvas ref={canvasRef} aria-label={verMascara ? "Máscara editable del recorte" : "Resultado editable"} aria-describedby="background-keyboard-help" tabIndex={0} onKeyDown={editorKeys} onKeyUp={editorKeyUp} onFocus={() => setCursor(keyboardPointRef.current)} onBlur={() => { finishStroke(); setCursor(null); if (comparandoTecladoRef.current) { comparandoTecladoRef.current = false; setComparando(false); } }} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={event => { if (event.pointerId !== strokeRef.current?.pointerId) return; finishStroke(); if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); }} onPointerCancel={finishStroke} onLostPointerCapture={finishStroke} onPointerLeave={() => { if (!strokeRef.current) setCursor(null); }} style={{ touchAction: "none", cursor: comparando ? "default" : "none" }} />
+                                    {cursor && !comparando && <div className="mesa-cursor" data-modo={brushMode} style={{ left: `${cursor.x / dimensions.width * 100}%`, top: `${cursor.y / dimensions.height * 100}%`, width: brushSize, height: brushSize }} />}
+                                </div>
+                            </MesaEscenario>
+                            <MesaBarra etiqueta="Herramientas de retoque">
+                                <MesaGrupo etiqueta="Modo del pincel">
+                                    <MesaBoton pista="Borrar" atajo="E" icono={<IconoGoma />} pulsado={brushMode === "erase"} onClick={() => cambiarModo("erase")} />
+                                    <MesaBoton pista="Restaurar" atajo="R" icono={<IconoPincel />} pulsado={brushMode === "restore"} onClick={() => cambiarModo("restore")} />
+                                </MesaGrupo>
+                                <MesaBoton pista="Deshacer pincelada" texto="Deshacer" atajo="Ctrl+Z" icono={<IconoDeshacer />} disabled={!historyState.undo || exporting} onClick={() => historyAction("undo")} />
+                                <MesaBoton pista="Rehacer pincelada" texto="Rehacer" atajo="Ctrl+Mayús+Z" icono={<IconoRehacer />} disabled={!historyState.redo || exporting} onClick={() => historyAction("redo")} />
+                                <MesaBoton pista="Ver máscara" atajo="M" icono={<IconoCapas />} pulsado={verMascara} onClick={() => setVerMascara(value => !value)} />
+                                <MesaBoton pista="Volver al recorte inicial" disabled={!historyState.undo || exporting} onClick={() => historyAction("reset")} />
+                            </MesaBarra>
+                        </>}
+                        ajustes={<>
+                            <div className="md-campo"><p className="md-etiqueta">Fondo</p>
+                                <MesaMuestras etiqueta="Fondo de salida" opciones={[...FILLS]} valor={fill} onCambio={id => { setFill(id); setDownloaded(false); setCopiado(false); }}>
+                                    <span className="mesa-muestra mesa-muestra-propio" title="Elegir un color" data-activo={fill === "custom" ? "true" : "false"}><input aria-label="Color de fondo personalizado" type="color" value={custom} onChange={event => { setCustom(event.target.value); setFill("custom"); setDownloaded(false); setCopiado(false); }} onClick={() => setFill("custom")} /></span>
+                                </MesaMuestras>
                             </div>
-
-                            {status === "done" && (
-                                <MesaRail etiqueta="Herramientas de retoque">
-                                    <MesaGrupo etiqueta="Modo del pincel">
-                                        <MesaBoton pista="Borrar" atajo="E" tono="borrar" pulsado={brushMode === "erase"} onClick={() => cambiarModo("erase")}><IconoGoma /></MesaBoton>
-                                        <MesaBoton pista="Restaurar" atajo="R" tono="restaurar" pulsado={brushMode === "restore"} onClick={() => cambiarModo("restore")}><IconoPincel /></MesaBoton>
-                                    </MesaGrupo>
-                                    <MesaSeparador />
-                                    <MesaBoton pista="Deshacer pincelada" atajo="Ctrl+Z" disabled={!historyState.undo || exporting} onClick={() => historyAction("undo")}><IconoDeshacer /></MesaBoton>
-                                    <MesaBoton pista="Rehacer pincelada" atajo="Ctrl+Shift+Z" disabled={!historyState.redo || exporting} onClick={() => historyAction("redo")}><IconoRehacer /></MesaBoton>
-                                    <MesaBoton pista="Volver al recorte inicial" disabled={!historyState.undo || exporting} onClick={() => historyAction("reset")}><RotateCcw size={18} aria-hidden="true" /></MesaBoton>
-                                    <MesaSeparador />
-                                    <MesaBoton pista="Comparar con el original" atajo="mantén C" pulsado={comparando} onMantener={setComparando}><IconoOjo /></MesaBoton>
-                                    <MesaBoton pista="Ver máscara" atajo="M" pulsado={verMascara} onClick={() => setVerMascara(value => !value)}><IconoCapas /></MesaBoton>
-                                    <MesaSeparador />
-                                    <MesaBoton pista="Copiar PNG" listo={copiado} disabled={exporting} onClick={() => { void copiar(); }}><IconoCopiar /></MesaBoton>
-                                </MesaRail>
-                            )}
-                        </div>
-                    </section>
+                            <Rango id="background-brush-size" etiqueta="Tamaño del pincel" valor={brushSize} min={4} max={140} lectura={`${brushSize} px`} alCambiar={setBrushSize} />
+                            <Rango id="background-brush-hardness" etiqueta="Dureza" valor={hardness} min={0} max={100} lectura={`${hardness} %`} extremos={["Borde suave", "Borde firme"]} alCambiar={setHardness} />
+                            <p className="cl-nota">{dimensions.width.toLocaleString("es-CL")} × {dimensions.height.toLocaleString("es-CL")} px, con tus retoques incluidos.{manual ? " Edición a mano: el recorte automático no se usó." : ""}</p>
+                            {error && <p role="alert" className="mi-aviso mi-mal">{error}</p>}
+                            <details className="md-desplegable">
+                                <summary>Cómo usarlo con el teclado</summary>
+                                <p id="background-keyboard-help" className="cl-nota">Con la imagen enfocada, las flechas mueven el pincel, Espacio pinta y Mayús acelera. E borra, R restaura, [ y ] cambian el tamaño, C compara mientras la mantienes y M muestra la máscara. Ctrl o ⌘ Z deshace.</p>
+                            </details>
+                        </>} />
                 )}
-                {status === "done" && error && <p role="alert" className="mt-3 rounded-xl border border-amber-300/20 bg-amber-300/5 p-3 text-xs text-amber-200">{error}</p>}
-                <details className="group mt-5 rounded-xl border border-white/[0.07] bg-white/[0.015]">
-                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-xs text-slate-400"><span className="inline-flex items-center gap-2"><CircleHelp size={15} aria-hidden="true" />Consejos para un mejor recorte</span><ChevronDown size={14} className="transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true" /></summary>
-                    <div className="grid gap-4 border-t border-white/5 p-4 text-xs leading-relaxed text-slate-400 sm:grid-cols-3"><p><strong className="font-medium text-slate-200">Una imagen nítida ayuda.</strong> Retratos y productos con buen contraste suelen dar el mejor resultado. Hasta 20 MB y 16 megapíxeles.</p><p><strong className="font-medium text-slate-200">Los detalles quedan en tus manos.</strong> Borra lo que sobra o restaura lo que falta. Baja la dureza para suavizar el borde.</p><p id="background-keyboard-help"><strong className="font-medium text-slate-200">También con teclado.</strong> Enfoca la imagen: flechas para mover el pincel, Espacio para pintar, Shift acelera. E borra, R restaura, [ y ] cambian el tamaño, C compara mientras se mantiene, M muestra la máscara. Ctrl / ⌘ Z deshace.</p></div>
-                </details>
+                {!source && <p className="cl-nota mi-consejo">Los retratos y productos nítidos, con un fondo distinto al sujeto, salen mejor. Después puedes borrar o restaurar partes con un pincel.</p>}
             </main>
         </div>
     );

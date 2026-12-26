@@ -266,9 +266,9 @@ test("en el editor, soltar un archivo fuera del recuadro no abre la imagen en la
 test("paleta: el color «Dominante» es el de mayor porcentaje", async ({ page }) => {
     await page.goto("/herramientas/paleta-colores");
     await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: await png(page, 320, 240) });
-    const muestras = page.getByRole("button", { name: /^Seleccionar #[0-9a-f]{6}, \d+%$/ });
+    const muestras = page.getByRole("button", { name: /^Seleccionar #[0-9a-f]{6}, \d+ %$/ });
     await expect(muestras.first()).toBeVisible();
-    const porcentajes = (await muestras.evaluateAll((botones) => botones.map((boton) => Number(/(\d+)%$/.exec(boton.getAttribute("aria-label") ?? "")?.[1] ?? -1))));
+    const porcentajes = (await muestras.evaluateAll((botones) => botones.map((boton) => Number(/(\d+) %$/.exec(boton.getAttribute("aria-label") ?? "")?.[1] ?? -1))));
     expect(porcentajes.length).toBeGreaterThanOrEqual(2);
     expect([...porcentajes].sort((a, b) => b - a)).toEqual(porcentajes);
     await expect(page.locator("main")).toContainText("Dominante");

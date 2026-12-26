@@ -116,7 +116,7 @@ export default function EsteganografiaEnImagenes() {
             <Selector etiqueta="Qué quieres hacer" valor={modo} alCambiar={cambiarModo} opciones={MODOS} />
             <ImageDropzone
                 key={modo} onImageLoad={(archivo, propia) => void cargar(archivo, propia, modo)} accept={TIPOS} ejemplo={false} maxSize={MAXIMO} currentImage={imagen?.url ?? null} onClear={quitar}
-                label={modo === "esconder" ? "Arrastra una imagen aquí" : "Arrastra el PNG con el mensaje"} sublabel={modo === "esconder" ? "PNG, JPG, WebP o HEIC. El resultado sale en PNG." : "Tiene que ser el PNG original, sin recomprimir."}
+                camara={modo === "esconder"} label={modo === "esconder" ? "Elegir una imagen" : "Elegir el PNG con el mensaje"} sublabel={modo === "esconder" ? "El resultado sale en PNG." : "Tiene que ser el original: si lo recomprimieron, el mensaje se perdió."}
             />
             {modo === "esconder" ? (
                 <>

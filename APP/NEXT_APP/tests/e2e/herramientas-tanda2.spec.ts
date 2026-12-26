@@ -251,7 +251,7 @@ test("imágenes: el recuadro entrega blob: y comprimir llega a un peso objetivo 
     await page.goto("/herramientas/comprimir-imagen");
     await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles(await png(page));
     await expect(page.getByRole("button", { name: "Descargar", exact: true })).toBeEnabled();
-    expect(await page.evaluate(() => document.querySelector(".mesa-lienzo img")?.getAttribute("src") ?? "")).toMatch(/^blob:/);
+    await expect(page.getByAltText("Vista previa del resultado")).toHaveAttribute("src", /^blob:/);
     await page.getByLabel("Peso objetivo (KB)").fill("1");
     await expect(page.locator("body")).toContainText(/el objetivo era 1 KB|No se pudo llegar a 1 KB/);
 });

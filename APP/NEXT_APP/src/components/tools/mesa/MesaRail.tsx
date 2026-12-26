@@ -1,59 +1,48 @@
 "use client";
 
 import { useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
-import clsx from "clsx";
 
-export function MesaRail({ etiqueta, children, className }: { etiqueta: string; children: ReactNode; className?: string }) {
-    return <div role="toolbar" aria-label={etiqueta} className={clsx("mesa-rail", className)}>{children}</div>;
+/** La fila de botones de lo que se hace sobre la imagen. */
+export function MesaBarra({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
+    return <div role="toolbar" aria-label={etiqueta} className="mi-barra">{children}</div>;
 }
 
-export function MesaSeparador() { return <span className="mesa-sep" aria-hidden="true" />; }
-
 export function MesaGrupo({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
-    return <div role="group" aria-label={etiqueta} className="mesa-seg">{children}</div>;
+    return <div role="group" aria-label={etiqueta} className="md-selector">{children}</div>;
 }
 
 export interface MesaBotonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type"> {
-    /** Nombre accesible. Es lo que leen las pruebas y el lector de pantalla. */
+    /** Nombre completo: lo que leen las pruebas y el lector de pantalla. */
     pista: string;
-    /** Se muestra en el tooltip, nunca en el nombre accesible. */
+    /** Lo que se lee en el botón, si es más corto. Tiene que estar dentro de `pista`: quien dicta por voz dice lo que ve. */
+    texto?: string;
+    /** El atajo del teclado, como se le dice a una persona. */
     atajo?: string;
+    icono?: ReactNode;
     pulsado?: boolean;
-    tono?: "borrar" | "restaurar";
-    /** Marca el botón como hecho (el icono de descarga dibuja el check). */
-    listo?: boolean;
     /** Pulsar y mantener: true al bajar, false al soltar o perder el foco. Sigue aunque el puntero se salga del botón. */
     onMantener?: (activo: boolean) => void;
 }
 
-/** Botón de icono del carril. El tooltip es CSS (data-tip); no se usa title para no duplicarlo. */
-export function MesaBoton({ pista, atajo, pulsado, tono, listo, onMantener, className, children, onPointerDown, onPointerUp, onPointerCancel, onPointerLeave, onKeyDown, onKeyUp, onBlur, onClick, ...rest }: MesaBotonProps) {
-    const tip = atajo ? `${pista} · ${atajo}` : pista;
+/** Un botón con nombre a la vista. */
+export function MesaBoton({ pista, texto = pista, atajo, icono, pulsado, onMantener, onClick, ...resto }: MesaBotonProps) {
     const sostenido = useRef(false);
     const cambiar = (activo: boolean) => {
         if (!onMantener || sostenido.current === activo) return;
         sostenido.current = activo;
         onMantener(activo);
     };
+    const mantener = onMantener ? {
+        onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => { if (e.button === 0) { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); cambiar(true); } },
+        onPointerUp: () => cambiar(false), onPointerCancel: () => cambiar(false), onPointerLeave: () => cambiar(false), onBlur: () => cambiar(false),
+        // Mantener el dedo no debe abrir el menú del navegador ni marcar el texto.
+        onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
+        onKeyDown: (e: React.KeyboardEvent) => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) cambiar(true); } },
+        onKeyUp: (e: React.KeyboardEvent) => { if (e.key === " " || e.key === "Enter") cambiar(false); },
+    } : { onClick };
     return (
-        <button
-            type="button"
-            className={clsx("mesa-ib", tono && `mesa-ib-${tono}`, className)}
-            aria-label={pista}
-            data-tip={tip}
-            aria-pressed={pulsado}
-            data-listo={listo ? "true" : undefined}
-            onPointerDown={event => { onPointerDown?.(event); if (onMantener && event.button === 0) { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); cambiar(true); } }}
-            onPointerUp={event => { onPointerUp?.(event); cambiar(false); }}
-            onPointerCancel={event => { onPointerCancel?.(event); cambiar(false); }}
-            onPointerLeave={event => { onPointerLeave?.(event); cambiar(false); }}
-            onKeyDown={event => { onKeyDown?.(event); if (onMantener && (event.key === " " || event.key === "Enter")) { event.preventDefault(); if (!event.repeat) cambiar(true); } }}
-            onKeyUp={event => { onKeyUp?.(event); if (event.key === " " || event.key === "Enter") cambiar(false); }}
-            onBlur={event => { onBlur?.(event); cambiar(false); }}
-            onClick={event => { if (onMantener) { event.preventDefault(); return; } onClick?.(event); }}
-            {...rest}
-        >
-            {children}
+        <button type="button" className="md-accion" aria-label={texto === pista ? undefined : pista} aria-pressed={pulsado} title={atajo ? `Con el teclado: ${atajo}` : undefined} {...mantener} {...resto}>
+            {icono ? <span className="md-icono" aria-hidden="true">{icono}</span> : null}{texto}
         </button>
     );
 }
@@ -63,8 +52,8 @@ export interface MesaMuestra { id: string; etiqueta: string; css: string }
 export function MesaMuestras({ etiqueta, opciones, valor, onCambio, children }: { etiqueta: string; opciones: MesaMuestra[]; valor: string; onCambio: (id: string) => void; children?: ReactNode }) {
     return (
         <div role="group" aria-label={etiqueta} className="mesa-muestras">
-            {opciones.map(opcion => (
-                <button key={opcion.id} type="button" className={clsx("mesa-muestra", opcion.css === "transparent" && "mesa-muestra-transparente")} style={opcion.css === "transparent" ? undefined : { background: opcion.css }} aria-label={opcion.etiqueta} title={opcion.etiqueta} aria-pressed={valor === opcion.id} onClick={() => onCambio(opcion.id)} />
+            {opciones.map((o) => (
+                <button key={o.id} type="button" className={`mesa-muestra${o.css === "transparent" ? " mesa-muestra-transparente" : ""}`} style={o.css === "transparent" ? undefined : { background: o.css }} aria-label={o.etiqueta} title={o.etiqueta} aria-pressed={valor === o.id} onClick={() => onCambio(o.id)} />
             ))}
             {children}
         </div>

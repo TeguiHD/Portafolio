@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useRef, useCallback, useEffect, type ChangeEvent, type CSSProperties } from "react";
-import { ImagePlus, Upload, X, RefreshCw, LoaderCircle, AlertCircle } from "lucide-react";
+import { useState, useRef, useCallback, useEffect, type ChangeEvent } from "react";
 import { traerEjemplo, type Ejemplo } from "@/lib/tools/ejemplos";
 import { convierteSolo, heicAJpg } from "@/lib/tools/heic";
 import { BYTES_CABECERA, etiquetaFormato, extensionesAceptadas, formatoPorBytes, listaFormatos, pareceSvg } from "@/lib/tools/firmas-imagen";
+import "./zona-imagen.css";
 
 // SECURITY(NIST): Size limits to prevent DoS
 const MAX_FILE_SIZE = 50 * 1024 * 1024; // 50MB max
@@ -210,9 +210,10 @@ interface ImageDropzoneProps {
     onImageLoad: (file: File, url: string) => void;
     accept?: string[];
     maxSize?: number;
+    /** Lo que dice el botón principal. */
     label?: string;
+    /** Una línea con lo que conviene saber antes de elegir. */
     sublabel?: string;
-    accentColor?: string;
     currentImage?: string | null;
     onClear?: () => void;
     /** Permite elegir o soltar varias imágenes (hasta 20). */
@@ -223,6 +224,8 @@ interface ImageDropzoneProps {
     entrega?: "blob" | "dataUrl";
     /** La imagen de «Probar con un ejemplo»; false si la herramienta trae el suyo. */
     ejemplo?: Ejemplo | false;
+    /** Ofrece «Sacar una foto» en el celular. Con un logo no: se elige de la galería o de una carpeta. */
+    camara?: boolean;
     /** Escucha pegar (Ctrl/⌘ V) y soltar en toda la página mientras el recuadro esté visible. */
     enPagina?: boolean;
 }
@@ -231,15 +234,15 @@ export function ImageDropzone({
     onImageLoad,
     accept = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/bmp"],
     maxSize = MAX_FILE_SIZE,
-    label = "Arrastra una imagen aquí",
+    label = "Elegir una imagen",
     sublabel,
-    accentColor = "#FF8A00",
     currentImage,
     onClear,
     multiple = false,
     onMultipleLoad,
     entrega = "blob",
     ejemplo = "foto",
+    camara = ejemplo !== "logo",
     enPagina = true,
 }: ImageDropzoneProps) {
     const [isDragging, setIsDragging] = useState(false);
@@ -253,6 +256,7 @@ export function ImageDropzone({
     const [selectedName, setSelectedName] = useState("");
     const [selectedBytes, setSelectedBytes] = useState(0);
     const inputRef = useRef<HTMLInputElement>(null);
+    const camaraRef = useRef<HTMLInputElement>(null);
     const raiz = useRef<HTMLDivElement>(null);
     const leyendo = useRef(false);
     const ultimaUrl = useRef<string | null>(null);
@@ -329,8 +333,8 @@ export function ImageDropzone({
 
     const handleChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
         void handleFiles(e.target.files);
-        // Reset input so same file can be re-selected
-        if (inputRef.current) inputRef.current.value = "";
+        // Así se puede volver a elegir el mismo archivo.
+        e.target.value = "";
     }, [handleFiles]);
 
     const quitar = () => {
@@ -351,32 +355,41 @@ export function ImageDropzone({
         finally { setIsValidating(false); }
     };
 
-    const pistaPegar = enPagina ? "Suelta o pega (Ctrl / ⌘ V) en cualquier parte de la página" : "O pega con Ctrl / ⌘ V";
+    const conCamara = camara && accept.includes("image/jpeg");
+    const formatos = listaFormatos(accept.includes("image/jpeg") ? [...accept, HEIC] : accept);
 
     return (
-        <div ref={raiz} className="image-dropzone min-w-0 rounded-2xl" style={{ "--drop-accent": accentColor, outline: isDragging && currentImage ? `2px dashed ${accentColor}` : undefined, outlineOffset: 4 } as CSSProperties}>
+        <div ref={raiz} className="zi" data-encima={isDragging || undefined}>
             <input ref={inputRef} type="file" name="imagen" accept={extensionesAceptadas(conHeic && accept.includes("image/jpeg") && !accept.includes(HEIC) ? [...accept, HEIC] : accept)} onChange={handleChange} aria-label="Seleccionar imagen" className="sr-only" tabIndex={-1} multiple={multiple} />
             {currentImage ? (
-                <div className="overflow-hidden rounded-2xl border border-[var(--linea-2)] bg-[var(--fondo-2)]">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-2">
-                        <div className="min-w-0 flex-1"><p className="truncate text-xs font-medium text-slate-200">{selectedName || "Imagen de entrada"}</p>{selectedBytes > 0 && <p className="mt-0.5 text-[10px] text-slate-500">{(selectedBytes / 1024).toFixed(1)} KB, original</p>}</div>
-                        <button type="button" onClick={() => inputRef.current?.click()} disabled={isValidating} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs text-slate-400 hover:bg-white/5 hover:text-white"><RefreshCw size={14} aria-hidden="true" />Cambiar</button>
-                        {onClear && <button type="button" onClick={quitar} disabled={isValidating} className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 hover:bg-white/5 hover:text-white" aria-label="Quitar imagen"><X size={17} aria-hidden="true" /></button>}
+                <div className="zi-puesta">
+                    <img src={currentImage} alt="Imagen seleccionada" />
+                    <p><b>{selectedName || "Imagen elegida"}</b>{selectedBytes > 0 ? `${Math.max(1, Math.round(selectedBytes / 1024)).toLocaleString("es-CL")} KB` : null}</p>
+                    <div>
+                        <button type="button" onClick={() => inputRef.current?.click()} disabled={isValidating}>Cambiar</button>
+                        {onClear && <button type="button" onClick={quitar} disabled={isValidating} aria-label="Quitar imagen">Quitar</button>}
                     </div>
-                    <div className="bg-[#080e17] p-4"><img src={currentImage} alt="Imagen seleccionada" className="mx-auto max-h-[340px] w-full object-contain" /></div>
                 </div>
             ) : (
-                <div tabIndex={0} role="group" aria-label="Área para soltar o pegar una imagen" onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) { event.preventDefault(); inputRef.current?.click(); } }} className={`image-dropzone-empty group relative flex min-h-[280px] flex-col items-center justify-center gap-4 overflow-hidden rounded-2xl border border-dashed p-6 text-center transition-colors duration-200 sm:p-8 ${isDragging ? "is-dragging" : ""}`} style={{ borderColor: isDragging ? accentColor : "#ffffff25", backgroundColor: isDragging ? `${accentColor}10` : "#101822" }}>
-                    <span className="dropzone-glyph relative flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 shadow-lg" style={{ background: `${accentColor}10`, color: accentColor }}>{isValidating ? <LoaderCircle size={28} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <ImagePlus size={28} strokeWidth={1.5} aria-hidden="true" />}</span>
-                    <div><p className="text-sm font-medium text-white">{isDragging ? (multiple ? "Suelta las imágenes para empezar" : "Suelta la imagen para empezar") : label}</p><p className="mt-2 max-w-sm text-xs leading-relaxed text-slate-400">{sublabel || listaFormatos(accept.includes("image/jpeg") ? [...accept, HEIC] : accept)}</p></div>
-                    <button type="button" onClick={() => inputRef.current?.click()} disabled={isValidating} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-slate-100 px-5 text-xs font-semibold text-slate-950 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-teal-300"><Upload size={15} aria-hidden="true" />{isValidating ? "Preparando imagen…" : multiple ? "Seleccionar imágenes" : "Seleccionar imagen"}</button>
-                    {ejemplo ? <button type="button" onClick={() => void probar()} disabled={isValidating} className="dropzone-ejemplo">Probar con un ejemplo</button> : null}
-                    <p className="text-[11px] text-slate-400">{pistaPegar}, de hasta {maxMb} MB{multiple ? ` y ${MAX_LOTE} a la vez` : ""}</p>
+                <div role="group" aria-label="Área para soltar o pegar una imagen" className="zi-vacia">
+                    <button type="button" className="zi-elegir" onClick={() => inputRef.current?.click()} disabled={isValidating}>
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.5" /><path d="m21 16-5-5-8 8" /></svg>
+                        {isValidating ? "Preparando la imagen…" : label}
+                    </button>
+                    <p className="zi-soltar">{isDragging ? "Suéltala aquí" : enPagina ? `O ${multiple ? "suéltalas o pégalas" : "suéltala o pégala"} en cualquier parte de la página` : `O ${multiple ? "suéltalas" : "suéltala"} aquí`}</p>
+                    {conCamara || ejemplo ? <div className="zi-otras">
+                        {conCamara ? <>
+                            <input ref={camaraRef} type="file" name="camara" accept="image/*" capture="environment" onChange={handleChange} aria-label="Foto de la cámara" className="sr-only" tabIndex={-1} />
+                            <button type="button" className="zi-camara" onClick={() => camaraRef.current?.click()} disabled={isValidating}>Sacar una foto</button>
+                        </> : null}
+                        {ejemplo ? <button type="button" onClick={() => void probar()} disabled={isValidating}>Probar con un ejemplo</button> : null}
+                    </div> : null}
+                    <p className="zi-nota">{sublabel ? `${sublabel} ` : ""}{formatos}, de hasta {maxMb} MB{multiple ? ` cada una y ${MAX_LOTE} a la vez` : ""}.</p>
                 </div>
             )}
-            {isValidating && <p role="status" className="mt-2 text-xs text-slate-400">{pasando ? "Pasando la foto HEIC a JPG…" : "Leyendo y comprobando la imagen…"}</p>}
-            {aviso && <p role="status" className="mt-2 text-xs text-slate-400">{aviso}</p>}
-            {error && <p role="alert" className="mt-3 flex items-start gap-2 rounded-lg border border-amber-300/20 bg-amber-300/5 p-3 text-xs leading-relaxed text-amber-200"><AlertCircle size={15} className="shrink-0" aria-hidden="true" />{error}</p>}
+            {isValidating && <p role="status" className="zi-dicho">{pasando ? "Pasando la foto HEIC a JPG…" : "Leyendo y comprobando la imagen…"}</p>}
+            {aviso && <p role="status" className="zi-dicho">{aviso}</p>}
+            {error && <p role="alert" className="zi-dicho zi-mal">{error}</p>}
         </div>
     );
 }
