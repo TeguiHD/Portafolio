@@ -2453,6 +2453,30 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
         ],
     },
+    "comparar-cv": {
+        intro:
+            "Un aviso mezcla lo que de verdad exige con lo que solo le gustaría encontrar. Esta herramienta lo separa, busca cada requisito en tu CV y muestra dónde está la prueba, qué quedó a medias y qué falta. No escribe por ti ni agrega nada: si tu CV no lo dice, te lo dice. El CV y el aviso se leen en tu equipo y se borran al cerrar la página.",
+        steps: [
+            { title: "Pega tu CV o abre el archivo", body: "PDF, Word o texto. Abajo se ve cuántos trabajos y años se leyeron; si algo no calza, corrige el texto." },
+            { title: "Pega el aviso completo", body: "Con los títulos y las listas, tal como sale en el portal. Así se separa mejor lo excluyente de lo deseable." },
+            { title: "Mira qué cubres", body: "Cada requisito dice si está en tu CV y de qué trabajo sale. Los que no se pueden comprobar quedan para que los revises tú." },
+            { title: "Ajusta y vuelve a mirar", body: "Edita tu CV en la misma caja y el resultado cambia al momento. Cuando te guste, pasa los cambios a tu archivo." },
+        ],
+        useCases: [
+            { title: "Decidir si postular", body: "Ver en un minuto si te falta un requisito excluyente o solo algo que prefieren." },
+            { title: "Mostrar lo que ya sabes", body: "Encontrar lo que pide el aviso y que tienes escondido en un trabajo antiguo o en una lista." },
+            { title: "Revisar tu PDF", body: "Comprobar que tu CV trae texto de verdad. Si es una imagen, un sistema de selección no lo puede leer." },
+        ],
+        faq: [
+            { question: "¿Mi CV se sube a algún servidor?", answer: "No. Se lee en tu navegador, incluso el PDF, y no se guarda. Al cerrar la página se borra." },
+            { question: "¿Es el mismo puntaje que ve la empresa?", answer: "No. Cada empresa usa su propio sistema y muchas revisan a mano. Esto te dice qué pide el aviso y qué muestra tu CV, que es lo que mira una persona." },
+            { question: "¿Sirve para cualquier trabajo?", answer: "Los años, los estudios y los idiomas se comparan en cualquier aviso. Los conocimientos que reconoce por su nombre son más de cien, sobre todo de informática, datos, oficina, diseño e industria. En otros rubros te muestra las palabras que se repiten y tú decides." },
+            { question: "¿Por qué dice que no reconoció mis trabajos?", answer: "Suele pasar cuando el período no está escrito en una línea, o cuando el PDF tiene columnas y el texto sale mezclado. Escribe cada período como «marzo 2022 – hoy» y pon títulos como Experiencia y Estudios." },
+            { question: "¿Debo copiar las palabras del aviso?", answer: "Solo las que sean ciertas. Si el aviso dice «Power BI» y tú escribiste «tableros», usa el nombre del programa. Agregar algo que no sabes se nota en la entrevista." },
+            { question: "¿Un aviso puede pedir edad, sexo o foto?", answer: "La Dirección del Trabajo considera una infracción exigir en un aviso la edad, el sexo, el estado civil o la apariencia, entre otras cosas. Si el aviso lo hace, la herramienta lo marca." },
+        ],
+    },
+
     "comparar-textos": {
         intro:
             "Te mandan «la versión final» de un contrato y dicen que solo corrigieron la fecha. Aquí lo compruebas en segundos: pegas la de antes y la de ahora, y lo que se agregó, se quitó o se cambió queda marcado, hasta la palabra. Sirve igual para código, configuraciones o la redacción de un aviso.",

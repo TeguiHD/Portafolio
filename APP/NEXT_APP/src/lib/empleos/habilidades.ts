@@ -80,7 +80,9 @@ export const HABILIDADES: Habilidad[] = [
     h("prisma", "Prisma (ORM)", "datos", 8, "https://www.prisma.io/docs", { alias: ["prisma", "typeorm", "sequelize", "drizzle"], cerca: ["postgresql"] }),
     h("etl", "ETL y flujos de datos", "datos", 40, "https://airflow.apache.org/docs/", { alias: ["etl", "elt", "airflow", "data pipeline", "data pipelines", "dbt"], cerca: ["python", "sql"] }),
     h("spark", "Spark", "datos", 45, "https://spark.apache.org/docs/latest/", { alias: ["pyspark", "databricks"], cerca: ["python"] }),
-    h("powerbi", "Power BI", "datos", 25, "https://learn.microsoft.com/es-es/power-bi/", { alias: ["power bi", "powerbi", "dax", "tableau", "looker", "looker studio"] }),
+    h("powerbi", "Power BI", "datos", 25, "https://learn.microsoft.com/es-es/power-bi/", { alias: ["power bi", "powerbi", "dax"], cerca: ["tableau", "looker"] }),
+    h("tableau", "Tableau", "datos", 25, "https://help.tableau.com/current/pro/desktop/es-es/default.htm", { cerca: ["powerbi", "looker"] }),
+    h("looker", "Looker Studio", "datos", 20, "https://support.google.com/looker-studio/", { alias: ["looker", "looker studio"], cerca: ["powerbi", "tableau"] }),
     h("excel", "Excel avanzado", "oficina", 20, "https://support.microsoft.com/es-es/excel", { alias: ["excel", "planillas de calculo", "google sheets"] }),
     // Nube y operación
     h("docker", "Docker", "nube", 20, "https://docs.docker.com/get-started/", { alias: ["podman", "contenedores", "containers"] }),

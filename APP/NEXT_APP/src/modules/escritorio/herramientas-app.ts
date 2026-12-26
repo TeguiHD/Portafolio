@@ -51,6 +51,7 @@ import PdfAImagenes from "@/app/herramientas/pdf-a-imagenes/page";
 import ImagenATexto from "@/app/herramientas/imagen-a-texto/page";
 import GrabarPantalla from "@/app/herramientas/grabar-pantalla/page";
 import CompararTextos from "@/app/herramientas/comparar-textos/page";
+import CompararCv from "@/app/herramientas/comparar-cv/page";
 import CreditoHipotecario from "@/app/herramientas/credito-hipotecario/page";
 import HorasExtra from "@/app/herramientas/horas-extra/page";
 import DividirGastos from "@/app/herramientas/dividir-gastos/page";
@@ -106,6 +107,7 @@ export const HERRAMIENTAS_APP: Record<string, ComponentType> = {
     "imagen-a-texto": ImagenATexto,
     "grabar-pantalla": GrabarPantalla,
     "comparar-textos": CompararTextos,
+    "comparar-cv": CompararCv,
     "credito-hipotecario": CreditoHipotecario,
     "horas-extra": HorasExtra,
     "dividir-gastos": DividirGastos,
