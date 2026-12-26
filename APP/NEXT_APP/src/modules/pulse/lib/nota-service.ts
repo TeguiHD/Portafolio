@@ -1,6 +1,7 @@
 import { leerJson } from "@/lib/json-ia";
 import { pedirIA } from "@/lib/ia-panel";
 import { getCached, setCached } from "@/lib/redis";
+import { cupoAgotado, tomarCupo } from "@/modules/pulse/lib/cupo-ia";
 import { claveNota, parrafosDe, puntosBuenos } from "@/modules/pulse/lib/nota-texto";
 import { getPulseNewsCached, recientesDe, type Reciente } from "@/modules/pulse/lib/news-service";
 import { pedirTexto } from "@/modules/pulse/lib/red";
@@ -14,7 +15,7 @@ import type { PulseNewsItem } from "@/modules/pulse/types";
 interface Esencial { puntos: string[] }
 /** Sin puntos: si el medio no deja leer, se intenta en seis horas; si la IA estaba ocupada, no se anota nada. */
 const GUARDAR = 21 * 86_400, REINTENTAR = 6 * 3600;
-/** Tope de lecturas nuevas por hora: la cuota gratis de IA es de todo el sitio. */
+/** Tope de lecturas nuevas por hora; además hay uno por día (cupo-ia.ts). */
 const POR_HORA = 40;
 const leidas: number[] = [];
 const enCurso = new Map<string, Promise<string[]>>();
@@ -42,11 +43,13 @@ async function leer(nota: PulseNewsItem): Promise<string[] | null> {
     const html = await pedirTexto(nota.url, { maxBytes: 500_000, truncar: true, plazo: 9000, comprobarDestino: true, tipos: ["html"], cabeceras: { Accept: "text/html,application/xhtml+xml" } }).catch(() => "");
     const articulo = parrafosDe(html).join("\n").slice(0, 7000);
     if (articulo.length < 500) return [];
+    if (!(await tomarCupo("resumir"))) return null;
     const pedido = { tarea: "texto" as const, maximo: 900, temperatura: 0.1, esperaMs: 30_000, mensajes: [{ rol: "sistema" as const, texto: SISTEMA }, { rol: "usuario" as const, texto: `Titular: ${nota.title}\nMedio: ${nota.source}\n\n${articulo}` }] };
     // Recién llegada una tanda, la IA traduce los titulares: se espera el turno en vez de darla por caída.
     for (let intento = 0; intento < 4; intento++) {
         const r = await pedirIA(pedido);
         if (r.ok) return puntosBuenos(leerJson(r.texto)?.puntos, `${nota.title}\n${nota.source}\n${articulo}`);
+        if (r.motivo === "cuota") await cupoAgotado();
         if (r.motivo !== "ocupada") return null;
         await new Promise((listo) => setTimeout(listo, 2500));
     }
