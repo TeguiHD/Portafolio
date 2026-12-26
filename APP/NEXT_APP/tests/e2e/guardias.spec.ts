@@ -48,6 +48,12 @@ test("cada ruta privada de la API pide sesión en cada método", () => {
     expect(Object.keys(PUBLICAS).filter((n) => !rutas.some((r) => r.nombre === n)), "públicas que ya no existen").toEqual([]);
 });
 
+test("publicar una herramienta pide su propio permiso en cada método que lo permite", () => {
+    const publican = rutas.filter((r) => /^api\/tools\/admin/.test(r.nombre)).flatMap((r) => funciones(r.codigo).filter((q) => q.sale && /\bisPublic\b[^;]*\} = body/.test(q.cuerpo)).map((q) => ({ donde: `${q.nombre} /${r.nombre}`, pide: q.cuerpo.includes('conPermiso("tools.visibility.edit")') })));
+    expect(publican.map((p) => p.donde).sort()).toEqual(["PATCH /api/tools/admin/[id]", "POST /api/tools/admin"]);
+    expect(publican.filter((p) => !p.pide)).toEqual([]);
+});
+
 test("cada acción del panel pide sesión: se pueden llamar desde fuera aunque la página esté cerrada", () => {
     const acciones = archivos(RAIZ).map((f) => ({ f: relative(RAIZ, f), codigo: readFileSync(f, "utf8") })).filter((a) => /^["']use server["']/m.test(a.codigo.slice(0, 400)));
     expect(acciones.length).toBeGreaterThan(8);
