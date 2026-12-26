@@ -29,6 +29,8 @@ export interface TokenPayload {
     issuedAt: number;
     expiresAt: number;
     nonce: string;
+    /** Huella del código con que se entró: al cambiarlo, los accesos dados con el anterior dejan de valer. */
+    marca?: string;
 }
 
 export interface TokenResult {
@@ -51,7 +53,8 @@ export function generateAccessToken(
     quotationId: string,
     clientSlug: string,
     quotationSlug: string,
-    ttlSeconds: number = 60 * 60 * 24 // 24 hours default
+    ttlSeconds: number = 60 * 60 * 24, // 24 hours default
+    marca?: string,
 ): string {
     const now = Date.now();
     const nonce = randomBytes(16).toString("hex");
@@ -62,7 +65,8 @@ export function generateAccessToken(
         quotationSlug,
         issuedAt: now,
         expiresAt: now + (ttlSeconds * 1000),
-        nonce
+        nonce,
+        ...(marca ? { marca } : {}),
     };
 
     const payloadString = JSON.stringify(payload);

@@ -11,7 +11,8 @@
 import { prisma } from "@/lib/prisma";
 import { hash, verify } from "argon2";
 import { ARGON2_CODIGO } from "@/lib/quotation-signature";
-import { checkRateLimit, resetRateLimit } from "@/lib/redis";
+import { accesoCorrecto, gastarIntentoAcceso } from "@/lib/intentos.server";
+import { marcaDeCodigo } from "@/lib/pase-cotizacion";
 import { generateSecureAccessCode, createSessionFingerprint } from "@/lib/secure-token";
 import { hashIdentifier } from "@/lib/security.server";
 
@@ -28,6 +29,7 @@ export interface AccessResult {
     remainingAttempts?: number;
     quotationId?: string;
     fingerprint?: string;
+    marca?: string;
 }
 
 function slugify(text: string): string {
@@ -67,16 +69,11 @@ export class QuotationAccessService {
         ip: string,
         userAgent?: string
     ): Promise<AccessResult> {
-        const rateLimitKey = `qt_rate:${ip}:${clientSlug}:${quotationSlug}`;
-
-        // Check rate limit using Redis utility
-        const rateResult = await checkRateLimit(rateLimitKey, MAX_ATTEMPTS, LOCKOUT_MINUTES * 60);
-        if (!rateResult.allowed) {
-            return { allowed: false, reason: "rate_limited", remainingAttempts: 0 };
-        }
-        // Tope por documento, sin IP: cambiar de IP (o falsear la cabecera) no da intentos infinitos.
-        const porDocumento = await checkRateLimit(`qt_rate_doc:${clientSlug}:${quotationSlug}`, 20, 60 * 60);
-        if (!porDocumento.allowed) {
+        // Por origen, y además un tope por documento: cambiar de dirección no da intentos infinitos. Quien ya entró una vez
+        // desde ahí solo gasta los suyos, así que un tercero con el enlace no lo deja afuera.
+        const cuenta = `cotizacion:${clientSlug}:${quotationSlug}`;
+        const intento = await gastarIntentoAcceso(cuenta, ip, { porOrigen: MAX_ATTEMPTS, segundos: LOCKOUT_MINUTES * 60, total: 20 });
+        if (!intento.permitido) {
             return { allowed: false, reason: "rate_limited", remainingAttempts: 0 };
         }
 
@@ -130,20 +127,20 @@ export class QuotationAccessService {
             );
 
             if (isValid) {
-                // Clear rate limit on success
-                await resetRateLimit(rateLimitKey);
+                await accesoCorrecto(cuenta, ip);
                 return {
                     allowed: true,
                     reason: "valid",
                     quotationId: quotation.id,
-                    fingerprint
+                    fingerprint,
+                    marca: marcaDeCodigo(codeToCheck),
                 };
             } else {
                 // Already incremented by checkRateLimit, just return remaining
                 return {
                     allowed: false,
                     reason: "invalid",
-                    remainingAttempts: rateResult.remaining
+                    remainingAttempts: intento.quedan
                 };
             }
         } catch (e) {
@@ -266,7 +263,7 @@ export class QuotationAccessService {
             },
             include: {
                 client: {
-                    select: { name: true, slug: true }
+                    select: { name: true, slug: true, accessCode: true }
                 }
             }
         });

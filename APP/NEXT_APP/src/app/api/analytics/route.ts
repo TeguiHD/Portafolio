@@ -83,7 +83,7 @@ export async function POST(request: NextRequest) {
         if (type !== "pageview" && type !== "cta" && type !== "cierre") return listo(); // Silent ignore
 
         // Rate limiting per IP (OWASP A04 — unrestricted resource consumption). Silent: don't expose rate limit info
-        const cupo = await checkRateLimit(type === "cierre" ? `analytics:cierre:${ipRaw}` : `analytics:${ipRaw}`, type === "cierre" ? 60 : 30, 60);
+        const cupo = await checkRateLimit(type === "cierre" ? `analytics:cierre:${claveUsoIp(ipRaw)}` : `analytics:${claveUsoIp(ipRaw)}`, type === "cierre" ? 60 : 30, 60);
         if (!cupo.allowed) return listo();
 
         if (type === "pageview") await guardarVisita(request, body, ipRaw);

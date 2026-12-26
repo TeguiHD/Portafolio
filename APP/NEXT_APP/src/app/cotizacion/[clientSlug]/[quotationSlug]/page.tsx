@@ -1,6 +1,7 @@
+import { paseVigente } from "@/lib/pase-cotizacion";
+import { slugsDeCotizacion } from "@/lib/slugs-cotizacion";
 import { QuotationAccessService } from "@/services/quotation-access";
 import { sanitizeQuotationHtml } from "@/lib/quotation-sanitizer";
-import { verifyAccessToken } from "@/lib/secure-token";
 import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import QuotationLoginForm from "./login-form";
@@ -92,7 +93,7 @@ export default async function QuotationPage({
     const { clientSlug, quotationSlug } = await params;
 
     // Find the quotation
-    const quotation = await QuotationAccessService.getQuotationBySlugs(clientSlug, quotationSlug);
+    const quotation = slugsDeCotizacion(clientSlug, quotationSlug) && await QuotationAccessService.getQuotationBySlugs(clientSlug, quotationSlug);
 
     if (!quotation) {
         notFound();
@@ -101,6 +102,8 @@ export default async function QuotationPage({
     // Cliente con sesión del portal (usuario y contraseña): ve y firma sus documentos sin código.
     const sesion = await sesionPortal();
     if (sesion && sesion.slug === clientSlug && quotation.clientId === sesion.id) {
+        // Un borrador todavía no se le ha enviado: en su lista no aparece y por la dirección tampoco se abre.
+        if (quotation.status === "DRAFT" && !sesion.vista) notFound();
         const vista = await vistaCliente(quotation, !sesion.vista);
         return <QuotationViewer quotation={vista.datos} htmlContent={vista.htmlContent} firma={vista.firma} formulario={vista.formulario} huella={vista.huella} puedeFirmar={sesion.vista ? false : vista.puedeFirmar} clientSlug={clientSlug} quotationSlug={quotationSlug} volverA={`/cotizacion/${clientSlug}`} vistaAdmin={sesion.vista ? sesion.name : undefined} />;
     }
@@ -127,21 +130,9 @@ export default async function QuotationPage({
 
     // Check for session cookie and verify it cryptographically
     const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get(`qt_access_${clientSlug}_${quotationSlug}`);
-
-    if (sessionCookie?.value) {
-        // Verify the token signature and expiration
-        const verification = verifyAccessToken(sessionCookie.value);
-
-        if (verification.valid &&
-            verification.payload?.quotationId === quotation.id &&
-            verification.payload?.clientSlug === clientSlug &&
-            verification.payload?.quotationSlug === quotationSlug) {
-            // Token is valid, allow access
-            const vista = await vistaCliente(quotation);
-            return <QuotationViewer quotation={vista.datos} htmlContent={vista.htmlContent} firma={vista.firma} formulario={vista.formulario} huella={vista.huella} puedeFirmar={vista.puedeFirmar} clientSlug={clientSlug} quotationSlug={quotationSlug} />;
-        }
-        // Token is invalid or expired - continue to login form
+    if (paseVigente(cookieStore.get(`qt_access_${clientSlug}_${quotationSlug}`)?.value, quotation, clientSlug, quotationSlug)) {
+        const vista = await vistaCliente(quotation);
+        return <QuotationViewer quotation={vista.datos} htmlContent={vista.htmlContent} firma={vista.firma} formulario={vista.formulario} huella={vista.huella} puedeFirmar={vista.puedeFirmar} clientSlug={clientSlug} quotationSlug={quotationSlug} />;
     }
 
     // Show login form

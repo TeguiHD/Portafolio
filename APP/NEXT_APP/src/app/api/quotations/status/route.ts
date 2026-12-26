@@ -26,7 +26,7 @@ export async function PUT(request: NextRequest) {
         const canEdit = await hasPermission(
             session.user.id,
             session.user.role as Role,
-            "quotations.edit"
+            "quotations.status.edit"
         );
         if (!canEdit) {
             return NextResponse.json(

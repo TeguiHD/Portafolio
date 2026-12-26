@@ -1,3 +1,4 @@
+import { atributo, bloques, etiquetas, sinEtiquetas } from "@/lib/html-ajeno";
 import type {
   PulseContextData,
   PulseNewsItem,
@@ -47,7 +48,7 @@ const ENTIDADES: Record<string, string> = {
  * Con una sola pasada por entidad y dos vueltas, `&amp;nbsp;` acaba siendo un espacio.
  */
 export function decodeHtmlEntities(input: string) {
-  let texto = input.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1");
+  let texto = input.replaceAll("<![CDATA[", "").replaceAll("]]>", "");
   for (let vuelta = 0; vuelta < 2 && /&(#x?[0-9a-fA-F]+|\w+);/.test(texto); vuelta++) {
     texto = texto.replace(/&(#x?[0-9a-fA-F]+|\w+);/g, (todo, cuerpo: string) => {
       if (cuerpo[0] !== "#") return ENTIDADES[cuerpo] ?? todo;
@@ -62,53 +63,40 @@ export function decodeHtmlEntities(input: string) {
 }
 
 export function stripHtml(input: string) {
-  return decodeHtmlEntities(input)
-    .replace(/<[^>]+>/g, " ")
+  return sinEtiquetas(decodeHtmlEntities(input))
     .replace(/\s+/g, " ")
     .trim();
 }
 
-export function extractFirstImageUrl(input: string) {
-  const imageMatch = input.match(/<img[^>]+src=["']([^"']+)["'][^>]*>/i);
-  return imageMatch?.[1]?.trim() ?? "";
-}
-
-export function extractXmlTag(entry: string, tag: string) {
-  const match = entry.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i"));
-  return match?.[1]?.trim() ?? "";
-}
-
-export function extractXmlAttribute(entry: string, tag: string, attribute: string) {
-  const match = entry.match(new RegExp(`<${tag}[^>]*${attribute}="([^"]+)"[^>]*\\/?>`, "i"));
-  return match?.[1]?.trim() ?? "";
-}
+const primeraImagen = (html: string) => atributo(etiquetas(html, "img").find((e) => atributo(e, "src")) ?? "", "src")?.trim() ?? "";
+const dentroDe = (entrada: string, tag: string) => bloques(entrada, tag, 1)[0]?.dentro.trim() ?? "";
+const atributoDe = (entrada: string, tag: string, nombre: string) => etiquetas(entrada, tag).map((e) => atributo(e, nombre)).find(Boolean)?.trim() ?? "";
 
 export function parseFeedItems(xml: string) {
-  const itemMatches = xml.match(/<item\b[\s\S]*?<\/item>/gi);
-  if (itemMatches?.length) {
-    return itemMatches.map((entry) => ({
-      title: stripHtml(extractXmlTag(entry, "title")),
-      url: stripHtml(extractXmlTag(entry, "link")),
-      publishedAt: stripHtml(extractXmlTag(entry, "pubDate")),
-      excerpt: stripHtml(extractXmlTag(entry, "description")),
+  const items = bloques(xml, "item");
+  if (items.length) {
+    return items.map(({ dentro: entry }) => ({
+      title: stripHtml(dentroDe(entry, "title")),
+      url: stripHtml(dentroDe(entry, "link")),
+      publishedAt: stripHtml(dentroDe(entry, "pubDate")),
+      excerpt: stripHtml(dentroDe(entry, "description")),
       imageUrl:
-        extractXmlAttribute(entry, "media:content", "url") ||
-        extractXmlAttribute(entry, "media:thumbnail", "url") ||
-        extractXmlAttribute(entry, "enclosure", "url") ||
-        extractFirstImageUrl(extractXmlTag(entry, "description")),
+        atributoDe(entry, "media:content", "url") ||
+        atributoDe(entry, "media:thumbnail", "url") ||
+        atributoDe(entry, "enclosure", "url") ||
+        primeraImagen(dentroDe(entry, "description")),
     }));
   }
 
-  const entryMatches = xml.match(/<entry\b[\s\S]*?<\/entry>/gi) ?? [];
-  return entryMatches.map((entry) => ({
-    title: stripHtml(extractXmlTag(entry, "title")),
-    url: stripHtml(extractXmlAttribute(entry, "link", "href") || extractXmlTag(entry, "id")),
-    publishedAt: stripHtml(extractXmlTag(entry, "updated") || extractXmlTag(entry, "published")),
-    excerpt: stripHtml(extractXmlTag(entry, "summary") || extractXmlTag(entry, "content")),
+  return bloques(xml, "entry").map(({ dentro: entry }) => ({
+    title: stripHtml(dentroDe(entry, "title")),
+    url: stripHtml(atributoDe(entry, "link", "href") || dentroDe(entry, "id")),
+    publishedAt: stripHtml(dentroDe(entry, "updated") || dentroDe(entry, "published")),
+    excerpt: stripHtml(dentroDe(entry, "summary") || dentroDe(entry, "content")),
     imageUrl:
-      extractXmlAttribute(entry, "media:content", "url") ||
-      extractXmlAttribute(entry, "media:thumbnail", "url") ||
-      extractFirstImageUrl(extractXmlTag(entry, "content")),
+      atributoDe(entry, "media:content", "url") ||
+      atributoDe(entry, "media:thumbnail", "url") ||
+      primeraImagen(dentroDe(entry, "content")),
   }));
 }
 

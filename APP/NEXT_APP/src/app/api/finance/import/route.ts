@@ -74,6 +74,12 @@ const importSchema = z.object({
         .optional(),
 });
 
+/** Lo que ve la persona dice qué fila no entró; el detalle (que nombra tablas y columnas) queda en el registro del servidor. */
+function noEntro(fila: string, err: unknown): string {
+    console.error("[Importar] Fila rechazada:", err instanceof Error ? err.message.slice(0, 500) : err);
+    return `${fila}: no se pudo guardar. Revisa sus datos.`;
+}
+
 // POST /api/finance/import - Import financial data
 export async function POST(request: NextRequest) {
     try {
@@ -181,7 +187,7 @@ export async function POST(request: NextRequest) {
                     });
                     results.accounts.imported++;
                 } catch (err) {
-                    results.accounts.errors.push(`Cuenta "${acc.name}": ${(err as Error).message}`);
+                    results.accounts.errors.push(noEntro(`Cuenta "${acc.name}"`, err));
                 }
             }
         }
@@ -211,7 +217,7 @@ export async function POST(request: NextRequest) {
                     });
                     results.categories.imported++;
                 } catch (err) {
-                    results.categories.errors.push(`Categoría "${cat.name}": ${(err as Error).message}`);
+                    results.categories.errors.push(noEntro(`Categoría "${cat.name}"`, err));
                 }
             }
         }
@@ -293,7 +299,7 @@ export async function POST(request: NextRequest) {
                     });
                     results.budgets.imported++;
                 } catch (err) {
-                    results.budgets.errors.push(`Presupuesto "${budget.name}": ${(err as Error).message}`);
+                    results.budgets.errors.push(noEntro(`Presupuesto "${budget.name}"`, err));
                 }
             }
         }
@@ -315,7 +321,7 @@ export async function POST(request: NextRequest) {
                     });
                     results.goals.imported++;
                 } catch (err) {
-                    results.goals.errors.push(`Meta "${goal.name}": ${(err as Error).message}`);
+                    results.goals.errors.push(noEntro(`Meta "${goal.name}"`, err));
                 }
             }
         }

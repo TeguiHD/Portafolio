@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ipCliente } from "@/lib/ip-cliente";
-import { ipParaUso } from "@/lib/ip-uso";
 import { auth } from "@/lib/auth";
+import { checkRateLimit } from "@/lib/redis";
 import { redeemShareCode } from "@/services/sharing-service";
 
 /**
@@ -37,9 +37,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Advanced Security: Atomic Rate Limiting (DB-backed)
-        // Max 5 attempts per 15 minutes per IP/User to prevent brute force
-        const { checkRateLimitAtomic } = await import("@/lib/rate-limit");
+        // Cinco intentos cada 15 minutos por cuenta: el código no se adivina probando.
         const { SecurityLogger, shouldBlockIp } = await import("@/lib/security-logger");
 
         const ip = ipCliente(request.headers);
@@ -52,12 +50,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const rateLimit = await checkRateLimitAtomic({
-            limit: 5,
-            windowMs: 15 * 60 * 1000, // 15 minutes
-            identifier: `redeem_${session.user.id}`, // Rate limit by User ID (more robust than IP for auth'd limits)
-            metadata: { ip: ipParaUso(ip) } // con hash, como en el resto de RateLimitEntry
-        });
+        const rateLimit = await checkRateLimit(`redeem:${session.user.id}`, 5, 15 * 60);
 
         if (!rateLimit.allowed) {
             SecurityLogger.rateLimited({

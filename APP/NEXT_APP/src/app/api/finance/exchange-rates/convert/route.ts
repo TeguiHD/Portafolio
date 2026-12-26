@@ -9,9 +9,9 @@ import { tasaEntre } from "@/services/exchange-rate";
 
 const convertSchema = z.object({
     amount: z.number().positive(),
-    from: z.string().length(3).toUpperCase(),
-    to: z.string().length(3).toUpperCase(),
-    date: z.string().optional(), // For historical rates
+    from: z.string().regex(/^[A-Za-z]{3}$/).toUpperCase(),
+    to: z.string().regex(/^[A-Za-z]{3}$/).toUpperCase(),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(), // For historical rates
 });
 
 // POST /api/finance/exchange-rates/convert - Convert amount between currencies

@@ -24,7 +24,6 @@ interface Connection {
 interface UserProfile {
     id: string;
     name: string | null;
-    email: string | null;
     avatar: string | null;
 }
 
@@ -472,11 +471,10 @@ function ConnectionCard({ connection, currentUserId, onUpdate }: { connection: C
     return (
         <li className={`${FILA} ${isPending && isIncoming ? "bg-[color-mix(in_srgb,var(--acento)_6%,transparent)]" : ""}`}>
             <span aria-hidden="true" className={INICIAL}>
-                {otherUser.name?.[0] || otherUser.email?.[0] || "?"}
+                {otherUser.name?.[0] || "?"}
             </span>
             <div className="min-w-0 flex-1">
                 <h3 className="truncate text-base font-semibold text-[var(--txt)]">{otherUser.name || "Usuario"}</h3>
-                <p className="truncate text-sm text-[var(--mut)]">{otherUser.email}</p>
 
                 {isPending && (
                     <span className={`mt-1.5 ${isIncoming ? `${CHIP} bg-[color-mix(in_srgb,var(--acento)_14%,transparent)] text-[var(--acento)]` : CHIP_NEUTRO}`}>

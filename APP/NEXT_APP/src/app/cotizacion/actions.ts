@@ -5,6 +5,9 @@ import { redirect } from "next/navigation";
 import { hash, verify } from "argon2";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/redis";
+import { accesoCorrecto, gastarIntentoAcceso } from "@/lib/intentos.server";
+import { ipCliente } from "@/lib/ip-cliente";
+import { origenLimite } from "@/lib/ip-uso";
 import { hashIdentifier } from "@/lib/security.server";
 import { cerrarSesionPortal, guardarSesionPortal, normalizarUsuario, registrarIngreso, sesionPortal } from "@/lib/portal-cliente";
 
@@ -19,8 +22,7 @@ export async function ingresarPortalAction(
     contrasena: string
 ): Promise<{ success: true; destino: string } | { success: false; error: string }> {
     const headersList = await headers();
-    const ip = headersList.get("cf-connecting-ip")?.trim() || headersList.get("x-real-ip")?.trim() || "unknown";
-    const limite = await checkRateLimit(`portal_login:${hashIdentifier(ip)}`, 8, 15 * 60);
+    const ip = ipCliente(headersList), limite = await checkRateLimit(`portal_login:${hashIdentifier(origenLimite(headersList))}`, 8, 15 * 60);
     if (!limite.allowed) {
         return { success: false, error: "Demasiados intentos. Prueba de nuevo en 15 minutos." };
     }
@@ -32,8 +34,9 @@ export async function ingresarPortalAction(
     }
 
     // Y por cuenta, desde cualquier IP: rotando direcciones no se prueban claves sin fin contra un mismo cliente.
-    const porCuenta = await checkRateLimit(`portal_cuenta:${slug}`, 60, 60 * 60);
-    if (!porCuenta.allowed) return { success: false, error: "Demasiados intentos. Prueba de nuevo en una hora." };
+    // Quien ya entró una vez desde ese lugar no queda afuera por los intentos de otros.
+    const cuenta = `portal:${slug}`, intento = await gastarIntentoAcceso(cuenta, ip, { porOrigen: 8, segundos: 15 * 60, total: 60 });
+    if (!intento.permitido) return { success: false, error: "Demasiados intentos. Prueba de nuevo en una hora." };
 
     const cliente = await prisma.quotationClient.findUnique({
         where: { slug },
@@ -48,6 +51,7 @@ export async function ingresarPortalAction(
         return { success: false, error: "El usuario o la contraseña no coinciden." };
     }
 
+    await accesoCorrecto(cuenta, ip);
     await guardarSesionPortal(cliente);
     await registrarIngreso(cliente.id, true, "ok");
     return { success: true, destino: `/cotizacion/${cliente.slug}` };

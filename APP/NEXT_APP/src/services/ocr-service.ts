@@ -473,6 +473,7 @@ export async function processReceiptOCR(imageBase64: string): Promise<OCRResult>
             success: parsed.data?.isValidDocument ?? false,
             data: parsed.data,
             error: parsed.error,
+            securityFlags: parsed.securityFlags,
             processingTime: Date.now() - startTime,
         };
     } catch (error) {

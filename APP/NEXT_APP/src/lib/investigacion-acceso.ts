@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { origenLimite } from "@/lib/ip-uso";
 import { readSecret } from "@/lib/read-secret";
 import { checkRateLimit } from "@/lib/redis";
 import { generateAccessToken, verifyAccessToken } from "@/lib/secure-token";
@@ -32,9 +33,9 @@ export type Entrada = "entro" | "clave" | "intentos" | "cerrado";
 export async function entrar(clave: string): Promise<Entrada> {
     const h = huella();
     if (!h) return "cerrado";
-    const cab = await headers(), ip = cab.get("cf-connecting-ip")?.trim() || cab.get("x-real-ip")?.trim() || "desconocida";
+    const origen = origenLimite(await headers());
     // Por origen, y además un tope para todos juntos.
-    const [uno, todos] = await Promise.all([checkRateLimit(`investigacion:${hashIdentifier(ip)}`, 6, 15 * 60), checkRateLimit("investigacion:todos", 60, 60 * 60)]);
+    const [uno, todos] = await Promise.all([checkRateLimit(`investigacion:${hashIdentifier(origen)}`, 6, 15 * 60), checkRateLimit("investigacion:todos", 60, 60 * 60)]);
     if (!uno.allowed || !todos.allowed) return "intentos";
     const suya = createHash("sha256").update(normalizar(clave)).digest();
     if (!timingSafeEqual(suya, Buffer.from(h, "hex"))) return "clave";
