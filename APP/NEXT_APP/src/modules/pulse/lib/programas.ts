@@ -58,7 +58,7 @@ export const programaPorId = (id: string) => PROGRAMAS.find((p) => p.id === id);
 
 /** Qué permite la falla, dicho en simple. Sale del nombre que le pone el catálogo; si no calza ninguno, no se inventa. */
 const QUE: [RegExp, string][] = [
-    [/remote code|code injection|command injection|dynamically evaluated|deserializ|unsafe reflection|unrestricted upload|eval/i, "permite ejecutar código ajeno en el equipo"],
+    [/remote code|arbitrary code|code injection|command injection|dynamically evaluated|deserializ|unsafe reflection|unrestricted upload|eval/i, "permite ejecutar código ajeno en el equipo"],
     [/sql injection/i, "permite leer o cambiar la base de datos"],
     [/authenticat|hard-coded cred|alternate path/i, "permite entrar sin la clave"],
     [/authoriz|privilege|access control|permission/i, "permite hacer cosas sin tener permiso"],

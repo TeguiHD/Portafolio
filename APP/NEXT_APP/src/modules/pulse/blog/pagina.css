@@ -172,6 +172,29 @@
 .ra-elegir input:checked { background: var(--acento); border-color: var(--acento); }
 .ra-elegir input:checked::before { scale: 1; }
 .ra-elegir input:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+.ra-otro { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 4px 20px; padding: 14px 0; border-top: 1px solid var(--linea); }
+.ra-elegir .ra-otro > label { align-self: start; padding: 11px 0; color: var(--mut); font-size: 15px; line-height: 22px; }
+.ra-campo { position: relative; display: flex; gap: 10px; max-width: 520px; }
+.ra-campo input { flex: 1; min-width: 0; height: 44px; padding: 0 2px; border: 0; border-bottom: 1.5px solid var(--mut); border-radius: 0; background: none; color: var(--txt); font: inherit; font-size: 17px; }
+.ra-campo input::placeholder { color: var(--mut); opacity: .75; }
+.ra-campo input:focus-visible { outline: none; border-bottom: 2px solid var(--acento); }
+.ra-campo button { flex: none; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--acento); color: var(--fondo); font-family: inherit; font-size: 15px; font-weight: 650; line-height: 1; cursor: pointer; }
+.ra-campo button:disabled { opacity: .6; cursor: progress; }
+.ra-campo button:focus-visible, .ra-acciones button:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+.ra-campo ul { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; right: 0; max-height: 320px; margin: 0; padding: 6px; overflow-y: auto; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo); box-shadow: 0 18px 40px -18px rgb(0 0 0 / .5); list-style: none; }
+.ra-campo ul[hidden] { display: none; }
+.ra-campo li { padding: 11px 12px; border-radius: 8px; font-size: 16px; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; }
+.ra-campo li:hover, .ra-campo li[aria-selected="true"] { background: color-mix(in srgb, var(--acento) 16%, transparent); }
+.ra-campo li[aria-selected="true"] { outline: 2px solid var(--acento); outline-offset: -2px; }
+.ra-ayuda { margin: 9px 0 0; color: var(--mut); font-size: 14px; line-height: 1.5; }
+.ra-aviso { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.ra-aviso:empty { display: none; }
+.ra-lista .ra-abierta h4 { margin: 14px 0 2px; font-size: 15.5px; font-weight: 650; }
+.ra-lista .ra-abierta summary + h4 { margin-top: 2px; }
+.ra-lista .ra-abierta > p { margin: 12px 0 0; color: var(--mut); font-size: 15px; line-height: 1.5; }
+.ra-lista .ra-abierta > .ra-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; margin: 12px 0 20px; }
+.ra-acciones button { padding: 8px 0; border: 0; background: none; color: var(--mut); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ra-acciones button:hover { color: var(--txt); }
 .ra-nota { margin: 0; padding-top: 12px; border-top: 1px solid var(--linea); color: var(--mut); font-size: 14px; }
 .ra-cuerpo { display: grid; grid-template-columns: minmax(260px, 5fr) minmax(0, 7fr); align-items: start; gap: 40px 64px; margin-top: 46px; }
 .ra-pantalla { position: sticky; top: 110px; }
@@ -241,6 +264,8 @@
   #radar { padding-block: 90px 100px; }
   .ra-elegir fieldset { grid-template-columns: minmax(0, 1fr); }
   .ra-elegir legend { float: none; }
+  .ra-otro { grid-template-columns: minmax(0, 1fr); }
+  .ra-elegir .ra-otro > label { padding: 0; }
   .ra-elegir label { padding-block: 11px; }
   .ra-cuerpo { grid-template-columns: minmax(0, 1fr); gap: 30px; margin-top: 34px; }
   .ra-pantalla { position: static; width: min(100%, 360px); margin-inline: auto; }

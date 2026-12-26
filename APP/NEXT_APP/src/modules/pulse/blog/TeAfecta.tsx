@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { FichaAbierta, fallasDe } from "@/modules/pulse/blog/FichaAbierta";
+import { OtroPrograma } from "@/modules/pulse/blog/OtroPrograma";
+import type { Ficha } from "@/modules/pulse/lib/programa-abierto";
 import { DE_ENTRADA, DIAS_RADAR, GRUPOS_PROGRAMAS, PROGRAMAS, diasEntre, programaPorId, type DatosRadar, type Falla, type Programa } from "@/modules/pulse/lib/programas";
 
-const MIS_PROGRAMAS = "radar-programas", VISITA = "radar-visita";
+const MIS_PROGRAMAS = "radar-programas", VISITA = "radar-visita", MIS_OTROS = "radar-otros", MAX_OTROS = 12;
+/** Un programa agregado por su nombre: la clave con que se pide su ficha. */
+interface Otro { c: string; n: string }
 const leer = <T,>(clave: string): T | null => { try { return JSON.parse(localStorage.getItem(clave) ?? "null") as T | null; } catch { return null; } };
 const guardar = (clave: string, v: unknown) => { try { localStorage.setItem(clave, JSON.stringify(v)); } catch { /* sin almacenamiento: vale para esta visita */ } };
 
@@ -13,7 +18,7 @@ const fechaCon = (al: string) => (iso: string) => new Intl.DateTimeFormat("es-CL
 const cuantas = (n: number) => (n === 1 ? "Una falla en uso" : `${n} fallas en uso`);
 
 /** Dónde va cada falla en el dibujo: el ángulo es el programa; la distancia, los días que lleva conocida. */
-function puntosDe(elegidos: Programa[], fallas: Falla[], hoy: string) {
+function puntosDe(elegidos: { id: string }[], fallas: Falla[], hoy: string) {
     return elegidos.flatMap((p, i) => fallas.filter((f) => f.programas.includes(p.id)).map((f, j) => {
         const abanico = (Math.PI * 2) / elegidos.length, giro = -Math.PI / 2 + abanico * i + abanico * 0.6 * (((j * 0.618) % 1) - 0.5);
         const r = 16 + 78 * Math.sqrt(Math.min(1, Math.max(0, diasEntre(f.fecha, hoy)) / DIAS_RADAR));
@@ -21,16 +26,25 @@ function puntosDe(elegidos: Programa[], fallas: Falla[], hoy: string) {
     }));
 }
 
+async function pedirFicha(que: { id: string } | { q: string }): Promise<Ficha> {
+    const r = await fetch("/api/pulse/radar/programa", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(que) }).catch(() => { throw new Error("No hay conexión. Prueba en un rato."); });
+    const d = await r.json().catch(() => ({})) as Ficha & { error?: string };
+    if (!r.ok) throw new Error(d.error ?? "No se pudo buscar. Prueba en un rato.");
+    return d;
+}
+
 /**
  * «¿Te afecta?»: se marcan los programas que uno usa y aparece qué fallas se están aprovechando en ellos, qué hacer y qué
  * versiones se quedan sin parches. La lista se guarda en el navegador; los datos ya vienen en la página, así que marcar no
- * manda nada a ninguna parte.
+ * manda nada a ninguna parte. Los que se agregan por su nombre sí se consultan al servidor, que no anota quién los pidió.
  */
 export function TeAfecta({ datos }: { datos: DatosRadar }) {
     const [elegidos, setElegidos] = useState<string[]>(DE_ENTRADA);
     const [propia, setPropia] = useState(false);
     const [desde, setDesde] = useState<string | null>(null);
     const [mirando, setMirando] = useState<string | null>(null);
+    const [otros, setOtros] = useState<Otro[]>([]), [deAntes, setDeAntes] = useState<Otro[]>([]), [fichas, setFichas] = useState<Record<string, Ficha>>({});
+    const [buscando, setBuscando] = useState(false), [aviso, setAviso] = useState(""), campo = useRef<HTMLInputElement>(null), zona = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
         const mios = leer<unknown>(MIS_PROGRAMAS);
@@ -39,7 +53,43 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
         const v = leer<{ al?: string; antes?: string | null }>(VISITA);
         const antes = v?.al && v.al < datos.al ? v.al : v?.antes ?? null;
         setDesde(antes); guardar(VISITA, { al: datos.al, antes });
+        const suyos = leer<unknown>(MIS_OTROS);
+        if (Array.isArray(suyos)) { const l = suyos.filter((o): o is Otro => typeof o?.c === "string" && typeof o?.n === "string" && /^[pkq]:/.test(o.c)).slice(0, MAX_OTROS); setOtros(l); setDeAntes(l); }
     }, [datos.al]);
+
+    // Los que se agregaron en otra visita se consultan recién cuando el radar está por verse, de a uno.
+    useEffect(() => {
+        if (!deAntes.length || !zona.current) return;
+        let vivo = true;
+        const mira = new IntersectionObserver((v) => {
+            if (!v.some((e) => e.isIntersecting)) return;
+            mira.disconnect();
+            void (async () => {
+                for (const o of deAntes) {
+                    const f = await pedirFicha(o.c.startsWith("q:") ? { q: o.n } : { id: o.c }).catch(() => null);
+                    if (!vivo) return;
+                    if (!f) { setAviso("No se pudo consultar todo lo que agregaste. Recarga en un rato."); return; }
+                    setFichas((x) => ({ ...x, [o.c]: f }));
+                }
+            })();
+        }, { rootMargin: "400px" });
+        mira.observe(zona.current);
+        return () => { vivo = false; mira.disconnect(); };
+    }, [deAntes]);
+
+    const guardarOtros = (l: Otro[]) => { setOtros(l); guardar(MIS_OTROS, l); };
+    const agregar = async (que: { id: string; n: string } | { q: string; n: string }) => {
+        if (otros.length >= MAX_OTROS) { setAviso(`Caben ${MAX_OTROS} programas agregados. Quita alguno para sumar otro.`); return; }
+        setBuscando(true); setAviso("");
+        try {
+            const f = await pedirFicha("id" in que ? { id: que.id } : { q: que.q });
+            setFichas((x) => ({ ...x, [f.clave]: f }));
+            if (otros.some((o) => o.c === f.clave)) setAviso(`${f.nombre} ya estaba en tu lista.`);
+            else { guardarOtros([...otros, { c: f.clave, n: f.nombre }]); setPropia(true); setAviso(`${f.nombre} quedó en tu lista, más abajo.`); }
+        } catch (e) { setAviso((e as Error).message); }
+        setBuscando(false);
+    };
+    const quitar = (c: string, n: string) => { guardarOtros(otros.filter((o) => o.c !== c)); setAviso(`${n} ya no está en tu lista.`); setMirando(null); campo.current?.focus({ preventScroll: true }); };
 
     const fecha = fechaCon(datos.al);
     const marcar = (id: string) => {
@@ -47,28 +97,30 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
         setElegidos(nueva); setPropia(true); guardar(MIS_PROGRAMAS, nueva);
     };
 
-    const { lista, limpios, versiones, puntos, nuevas } = useMemo(() => {
-        const mios = elegidos.map(programaPorId).filter((p): p is Programa => Boolean(p));
+    const { lista, limpios, versiones, puntos, nuevas, abiertas, conFallas, total } = useMemo(() => {
+        const abiertas = otros.flatMap((o) => fichas[o.c] ?? []), suyas = abiertas.flatMap(fallasDe);
+        // Si alguien agrega por su nombre uno que también marcó, manda la ficha, que dice más.
+        const mios = elegidos.map(programaPorId).filter((p): p is Programa => Boolean(p) && !abiertas.some((f) => f.clave === `p:${p!.ciclos}`));
         const con = mios.map((p) => ({ p, fallas: datos.fallas.filter((f) => f.programas.includes(p.id)) }));
         return {
+            abiertas, total: mios.length + abiertas.length, conFallas: con.filter((x) => x.fallas.length).length + abiertas.filter((f) => fallasDe(f).length).length,
             lista: con.filter((x) => x.fallas.length).sort((a, b) => b.fallas[0]!.fecha.localeCompare(a.fallas[0]!.fecha)),
             limpios: con.filter((x) => !x.fallas.length).map((x) => x.p),
             versiones: datos.versiones.filter((v) => elegidos.includes(v.programa)).sort((a, b) => a.fin.localeCompare(b.fin)),
-            puntos: puntosDe(mios, datos.fallas, datos.al),
-            nuevas: desde ? new Set(datos.fallas.filter((f) => f.fecha > desde && f.programas.some((x) => elegidos.includes(x))).map((f) => f.cve)) : new Set<string>(),
+            puntos: puntosDe([...mios, ...abiertas.map((f) => ({ id: f.clave }))], [...datos.fallas, ...suyas], datos.al),
+            nuevas: desde ? new Set([...datos.fallas.filter((f) => f.programas.some((x) => elegidos.includes(x))), ...suyas].filter((f) => f.fecha > desde).map((f) => f.cve)) : new Set<string>(),
         };
-    }, [elegidos, datos, desde]);
+    }, [elegidos, datos, desde, otros, fichas]);
 
-    const total = elegidos.length;
     const veredicto = !total ? "Marca al menos un programa para empezar."
-        : !lista.length ? (total === 1 ? "Lo que marcaste está tranquilo." : "Todo lo que marcaste está tranquilo.")
-            : lista.length === total ? (total === 1 ? "Sí: tiene fallas que ya se usan en ataques." : `Sí: ${total === 2 ? "los dos" : `los ${total}`} tienen fallas que ya se usan en ataques.`)
-                : `Sí: ${lista.length} de los ${total} ${lista.length === 1 ? "tiene" : "tienen"} fallas que ya se usan en ataques.`;
+        : !conFallas ? (total === 1 ? "Lo que marcaste no tiene fallas en uso conocidas." : "Nada de lo que marcaste tiene fallas en uso conocidas.")
+            : conFallas === total ? (total === 1 ? "Sí: tiene fallas que ya se usan en ataques." : `Sí: ${total === 2 ? "los dos" : `los ${total}`} tienen fallas que ya se usan en ataques.`)
+                : `Sí: ${conFallas} de los ${total} ${conFallas === 1 ? "tiene" : "tienen"} fallas que ya se usan en ataques.`;
 
     return (
         <>
             <p className="ra-entrada" data-sube="" style={{ "--i": 1 } as CSSProperties}>Marca lo que usas. El radar te dice qué fallas se están aprovechando ahora, qué hacer y qué versiones se quedan sin parches.</p>
-            <div className="ra-elegir" data-sube="" style={{ "--i": 2 } as CSSProperties}>
+            <div ref={zona} className="ra-elegir" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                 {GRUPOS_PROGRAMAS.map((g) => (
                     <fieldset key={g.id}><legend>{g.nombre}</legend>
                         <div>{PROGRAMAS.filter((p) => p.grupo === g.id).map((p) => (
@@ -76,7 +128,8 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
                         ))}</div>
                     </fieldset>
                 ))}
-                <p className="ra-nota">{propia ? "Tu lista queda guardada en este navegador y no se manda a ninguna parte." : "Partimos con lo que usa casi todo el mundo. Lo que marques queda en este navegador."}</p>
+                <OtroPrograma alElegir={(q) => void agregar(q)} ocupado={buscando} aviso={aviso} campo={campo} />
+                <p className="ra-nota">{propia ? "Tu lista queda guardada en este navegador." : "Partimos con lo que usa casi todo el mundo. Lo que marques queda en este navegador."} Al agregar por nombre se consulta ese nombre, sin anotar quién lo pidió.</p>
             </div>
 
             <div className="ra-cuerpo" data-sube="" style={{ "--i": 3 } as CSSProperties}>
@@ -110,6 +163,7 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
                             <a className="enlace-ir" href={p.sitio} target="_blank" rel="noopener noreferrer nofollow">Cómo actualizar {p.nombre} ↗</a>
                         </details>
                     ))}
+                    {abiertas.map((f) => <FichaAbierta key={f.clave} f={f} nuevas={nuevas} fecha={fecha} alMirar={setMirando} alQuitar={() => quitar(f.clave, f.nombre)} />)}
                     {limpios.length ? <p className="ra-limpios">Sin fallas en uso en los últimos {DIAS_RADAR} días: {limpios.map((p) => p.nombre).join(", ")}.</p> : null}
                     {versiones.length ? (
                         <div className="ra-versiones"><h3>Versiones que se quedan sin parches</h3>
@@ -119,7 +173,7 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
                     ) : null}
                 </div>
             </div>
-            <p className="bp-aviso" data-sube="" style={{ "--i": 4 } as CSSProperties}>Fallas: catálogo de <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA</a>, que solo anota las que ya se usan en ataques. Versiones: <a href="https://endoflife.date/" target="_blank" rel="noopener noreferrer">endoflife.date</a>. Al {fecha(datos.al)}. Que un programa no aparezca no significa que no tenga fallas.</p>
+            <p className="bp-aviso" data-sube="" style={{ "--i": 4 } as CSSProperties}>Fallas: catálogo de <a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" target="_blank" rel="noopener noreferrer">CISA</a>, que solo anota las que ya se usan en ataques. Las de programas agregados suman la <a href="https://euvd.enisa.europa.eu/" target="_blank" rel="noopener noreferrer">base europea de fallas</a>, con la probabilidad de uso que calcula <a href="https://www.first.org/epss/" target="_blank" rel="noopener noreferrer">FIRST</a>. Versiones: <a href="https://endoflife.date/" target="_blank" rel="noopener noreferrer">endoflife.date</a>. Al {fecha(datos.al)}. Que un programa no aparezca no significa que no tenga fallas: algunas empresas publican las suyas sin puntaje.</p>
         </>
     );
 }
