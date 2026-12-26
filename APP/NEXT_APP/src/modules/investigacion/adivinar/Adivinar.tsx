@@ -23,7 +23,7 @@ export function Adivinar() {
     const suyas = guardadas.length > 0 && <><button type="button" className="boton linea" onClick={() => bajarCsv("adivinar-mis-respuestas.csv", enFilas(guardadas))}>Bajar mis {guardadas.length} respuestas</button><button type="button" className="boton linea" onClick={() => { olvidar(GUARDA); setGuardadas([]); }}>Borrarlas</button></>;
 
     if (!preguntas) return (
-        <div className="hm-experimento ad">
+        <div className="hm-experimento adi">
             <p className="ca-pide">{TANDA} preguntas sobre comunas de Chile, cada una con {OPCIONES} opciones, como en la PSU. Si no sabes, puedes pasar.</p>
             <p className="hm-nota">No se dice si acertaste hasta el final. Ahí se cuenta lo mismo con tres reglas distintas y se ve cuál te convenía.</p>
             <div className="inv-ir"><button type="button" className="boton lleno" onClick={empezar}>Empezar</button>{suyas}</div>
@@ -34,7 +34,7 @@ export function Adivinar() {
         const c = contar(dichas, preguntas.map((q) => q.es));
         const mejor = REGLAS.reduce((a, r) => (puntaje(c.bien, c.mal, r.castigo) > puntaje(c.bien, c.mal, a.castigo) ? r : a));
         return (
-            <div className="hm-experimento ad">
+            <div className="hm-experimento adi">
                 <h2 ref={titulo} tabIndex={-1}>{c.bien} buenas, {c.mal} malas y {c.pasa} sin responder</h2>
                 <table className="ad-tabla">
                     <caption className="ia-oculto">Tu puntaje con cada regla</caption>
@@ -54,7 +54,7 @@ export function Adivinar() {
         );
     }
     return (
-        <div className="hm-experimento ad" data-pregunta={i} data-es={p.es}>
+        <div className="hm-experimento adi" data-pregunta={i} data-es={p.es}>
             <div className="ca-avance" role="progressbar" aria-label="Preguntas" aria-valuemin={0} aria-valuemax={preguntas.length} aria-valuenow={i}><i style={{ transform: `scaleX(${i / preguntas.length})` }} /></div>
             <h2 ref={titulo} tabIndex={-1}>{ENUNCIADO[p.tema]} <span>{i + 1} de {preguntas.length}</span></h2>
             <div className="ad-opciones" role="group" aria-label="Opciones">

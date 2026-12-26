@@ -28,7 +28,6 @@
 
   /* Animations */
   --animate-gradient-shift: gradient-shift 4s ease-in-out infinite;
-  --animate-float: float 6s ease-in-out infinite;
   --animate-pulse-glow: pulse-glow 2s ease-in-out infinite;
 
   /* Keyframes */
@@ -44,17 +43,6 @@
     }
   }
 
-  @keyframes float {
-
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-
-    50% {
-      transform: translateY(-20px);
-    }
-  }
 
   @keyframes pulse-glow {
 
@@ -412,23 +400,6 @@ a,
   .animate-pulse-slow {
     animation: none !important;
   }
-}
-
-/* Float animation */
-@keyframes float {
-
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@utility animate-float {
-  animation: float 3s ease-in-out infinite;
 }
 
 /* Scanline effect */

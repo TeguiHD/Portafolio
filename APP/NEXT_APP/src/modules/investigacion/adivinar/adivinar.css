@@ -1,5 +1,5 @@
 /* /investigacion/adivinar (prefijo ad-): las preguntas de cinco opciones, la tabla de reglas y la balanza de SimpleQA. */
-.ad h2 span { color: var(--mut); font-size: .6em; font-weight: 500; margin-left: .4em; }
+.adi h2 span { color: var(--mut); font-size: .6em; font-weight: 500; margin-left: .4em; }
 .ad-opciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; }
 .ad-opciones button { display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 10px 16px; border: 1.5px solid var(--linea-2); border-radius: 12px; background: var(--sup); color: var(--txt); font: inherit; font-size: 18px; font-weight: 650; text-align: left; cursor: pointer; transition: border-color .15s, transform .1s; }
 .ad-opciones button span { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--fondo-2); color: var(--mut); font-size: 14px; font-weight: 700; }
@@ -18,7 +18,7 @@
 .ad-control input { width: 100%; accent-color: var(--acento); }
 .ad-balanza svg { display: block; width: 100%; height: auto; overflow: visible; font-size: 13.5px; fill: var(--mut); font-variant-numeric: tabular-nums; }
 .ad-guia { stroke: var(--linea); } .ad-cero { stroke: var(--linea-2); } .ad-empate { stroke: var(--mut); stroke-dasharray: 4 5; } .ad-ahora { stroke: var(--txt); stroke-opacity: .35; }
-.ad-marca { fill: var(--mut); font-size: 12.5px; }
+.adi-marca { fill: var(--mut); font-size: 12.5px; }
 .ad-balanza [data-de="adivina"] { --c: var(--s-adivina); } .ad-balanza [data-de="calla"] { --c: var(--s-calla); }
 .ad-balanza [data-de] line { stroke: var(--c); stroke-width: 2.5; } .ad-balanza [data-de] circle { fill: var(--c); stroke: var(--fondo); stroke-width: 2; } .ad-balanza [data-de] text { fill: var(--txt); font-weight: 650; }
 .ad-balanza figcaption { color: var(--mut); font-size: 14.5px; line-height: 1.5; } .ad-balanza figcaption [role="status"] { color: var(--txt); font-weight: 650; }

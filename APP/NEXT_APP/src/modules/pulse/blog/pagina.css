@@ -191,7 +191,7 @@
 :root[data-tema="claro"] .ra-punto[data-reciente] { fill: #be123c; }
 .ra-punto[data-lejos] { opacity: .14; animation: none; }
 @keyframes ra-eco { 0% { opacity: 1; scale: 1.5; } 22%, 96% { opacity: .62; scale: 1; } 100% { opacity: 1; scale: 1.5; } }
-.ra-centro { fill: var(--acento); }
+.ra-medio { fill: var(--acento); }
 .ra-veredicto { margin: 0 0 18px; font-size: clamp(22px, calc(2.4vw / var(--z, 1)), 30px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance; }
 .ra-veredicto span { color: var(--mut); font-weight: 500; }
 .ra-lista details { border-top: 1px solid var(--linea); }

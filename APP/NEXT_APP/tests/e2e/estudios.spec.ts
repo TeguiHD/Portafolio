@@ -20,7 +20,7 @@ test("todas abren sin errores, con su título, su método y sus límites", async
 test.describe("/investigacion/aprende", () => {
     test("se entrena, deja ver lo que aprende y responde con lo que espera", async ({ page }) => {
         test.setTimeout(90_000); const mal = errores(page), manda = envios(page); await page.goto("/investigacion/aprende"); manda.length = 0;
-        await page.getByRole("button", { name: "Entrenar desde cero" }).click(); const caja = page.locator(".ap"), paso = async () => Number(await caja.getAttribute("data-paso"));
+        await page.getByRole("button", { name: "Entrenar desde cero" }).click(); const caja = page.locator(".apr"), paso = async () => Number(await caja.getAttribute("data-paso"));
         await expect(page.locator(".ap-hitos li").first()).toContainText("Antes de empezar"); await expect.poll(paso, { timeout: 45_000 }).toBeGreaterThan(300);
         // Con «puerto » duda poco, y casi siempre sigue una letra que existe en las comunas.
         await page.getByRole("textbox", { name: "Comienzo" }).fill("puert"); await expect(page.locator(".ap-barras li").first()).toContainText("o", { timeout: 10_000 });
@@ -33,7 +33,7 @@ test.describe("/investigacion/aprende", () => {
         const manda = envios(page); await page.goto("/investigacion/aprende"); await page.getByRole("radio", { name: "Un texto tuyo" }).check({ force: true }); await expect(page.getByRole("button", { name: "Entrenar desde cero" })).toBeDisabled();
         await page.locator(".ap-pegar textarea").fill("dos\nlíneas"); await expect(page.locator(".ap-pegar")).toContainText("Es muy poco");
         await page.locator(".ap-pegar textarea").fill(Array.from({ length: 30 }, (_, i) => `mi gata duerme ${["arriba", "abajo", "adentro"][i % 3]} del mueble ${"abcdefghijklmnopqrstuvwxyzáéíó"[i]}`).join("\n"));
-        await page.getByRole("button", { name: "Entrenar desde cero" }).click(); await expect.poll(async () => Number(await page.locator(".ap").getAttribute("data-paso")), { timeout: 30_000 }).toBeGreaterThan(20); expect(manda.filter((m) => m.includes("gata"))).toEqual([]);
+        await page.getByRole("button", { name: "Entrenar desde cero" }).click(); await expect.poll(async () => Number(await page.locator(".apr").getAttribute("data-paso")), { timeout: 30_000 }).toBeGreaterThan(20); expect(manda.filter((m) => m.includes("gata"))).toEqual([]);
     });
 });
 
