@@ -9,6 +9,9 @@ import {
 import { toast } from "sonner";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { copiarTexto } from "@/lib/tools/copiar";
+import { Estado } from "@/modules/admin/armazon/Estado";
+import QuotationStatusBadge from "@/app/admin/cotizaciones/components/QuotationStatusBadge";
+import { BLOQUE } from "@/modules/admin/armazon/EsqueletoSeccion";
 
 // Types
 interface Connection {
@@ -52,7 +55,7 @@ const TITULO = "text-[15px] font-semibold text-[var(--mut)]";
 const VACIO = "border-t border-[var(--linea)] px-1 py-5 text-[var(--mut)]";
 const LISTA = "border-t border-[var(--linea)]";
 const FILA = "flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-[var(--linea)] px-1 py-4";
-const ESPERA = "h-14 rounded-lg bg-[color-mix(in_srgb,var(--txt)_5%,transparent)] motion-safe:animate-pulse";
+const ESPERA = `${BLOQUE} h-14 animate-pulse motion-reduce:animate-none`;
 const INICIAL = "grid size-10 shrink-0 place-items-center rounded-full bg-[color-mix(in_srgb,var(--acento)_14%,transparent)] font-mono text-sm font-semibold text-[var(--acento)]";
 const CHIP = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium";
 const CHIP_NEUTRO = `${CHIP} bg-[color-mix(in_srgb,var(--txt)_6%,transparent)] text-[var(--mut)]`;
@@ -63,22 +66,7 @@ const BOTON_ICONO = `inline-grid size-11 md:size-10 shrink-0 place-items-center 
 const CAMPO = "w-full min-h-11 md:min-h-10 rounded-lg border border-[var(--linea-2)] bg-[var(--fondo-2)] px-3 py-2 text-sm text-[var(--txt)] placeholder:text-[var(--mut)] transition-colors duration-150 focus:border-[var(--acento)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-[var(--acento)]";
 const ENLACE = `inline-flex items-center gap-1.5 rounded-sm border-b border-[var(--linea-2)] pb-0.5 text-sm font-semibold text-[var(--txt)] transition-colors duration-150 hover:border-[var(--acento)] ${FOCO}`;
 
-// Mismos nombres y tonos que QuotationStatusBadge (Propuestas).
-const ESTADO_PROPUESTA: Partial<Record<string, { nombre: string; tono: string }>> = {
-    DRAFT: { nombre: "Borrador", tono: "bg-[color-mix(in_srgb,var(--txt)_7%,transparent)] text-[var(--mut)]" },
-    PENDING: { nombre: "Pendiente", tono: "bg-amber-500/10 text-amber-400" },
-    REVISION: { nombre: "En revisión", tono: "bg-blue-500/10 text-blue-400" },
-    APPROVED: { nombre: "Aprobada", tono: "bg-emerald-500/10 text-emerald-400" },
-    REJECTED: { nombre: "Rechazada", tono: "bg-red-500/10 text-red-400" },
-    COMPLETED: { nombre: "Completada", tono: "bg-emerald-500/10 text-emerald-400" },
-};
-
-const PERMISO: Partial<Record<string, { nombre: string; tono: string }>> = {
-    VIEW: { nombre: "Solo ver", tono: "bg-blue-500/10 text-blue-400" },
-    COMMENT: { nombre: "Comentar", tono: "bg-blue-500/10 text-blue-400" },
-    EDIT: { nombre: "Editar", tono: "bg-amber-500/10 text-amber-400" },
-    FULL: { nombre: "Acceso total", tono: "bg-emerald-500/10 text-emerald-400" },
-};
+const PERMISO: Partial<Record<string, string>> = { VIEW: "Solo ver", COMMENT: "Comentar", EDIT: "Editar", FULL: "Acceso total" };
 
 
 const pesos = new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP", minimumFractionDigits: 0 });
@@ -251,20 +239,17 @@ function SharedResourceBrowser({ currentUserId: _currentUserId }: { currentUserI
                 ) : (
                     <ul className={LISTA}>
                         {sharedClients.map((client) => {
-                            const permiso = PERMISO[client.permission];
                             return (
                                 <li key={client.id} className={FILA}>
                                     <span aria-hidden="true" className={INICIAL}>{client.name.charAt(0)}</span>
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate text-sm font-medium text-[var(--txt)]">{client.name}</p>
                                         <p className="truncate text-sm text-[var(--mut)]">
-                                            {client.company || "Independiente"} · {client.quotationCount} cotización{client.quotationCount !== 1 ? "es" : ""}
+                                            {client.company || "Independiente"}, {client.quotationCount} cotización{client.quotationCount !== 1 ? "es" : ""}
                                         </p>
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <span className={`${CHIP} ${permiso?.tono ?? "bg-emerald-500/10 text-emerald-400"}`}>
-                                            {permiso?.nombre ?? client.permission}
-                                        </span>
+                                        <Estado>{PERMISO[client.permission] ?? client.permission}</Estado>
                                         <span className="text-xs text-[var(--mut)]">
                                             por {client.sharedByName}
                                         </span>
@@ -283,20 +268,17 @@ function SharedResourceBrowser({ currentUserId: _currentUserId }: { currentUserI
                 ) : (
                     <ul className={LISTA}>
                         {sharedQuotations.map((q) => {
-                            const estado = ESTADO_PROPUESTA[q.status];
                             return (
                                 <li key={q.id} className={FILA}>
                                     <FileText size={18} aria-hidden="true" className="shrink-0 text-[var(--mut)]" />
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate text-sm font-medium text-[var(--txt)]">{q.projectName}</p>
                                         <p className="truncate text-sm text-[var(--mut)]">
-                                            {q.clientName} · {q.folio}
+                                            {q.clientName}, {q.folio}
                                         </p>
                                     </div>
                                     <div className="flex shrink-0 items-center gap-3">
-                                        <span className={`${CHIP} ${estado?.tono ?? "bg-amber-500/10 text-amber-400"}`}>
-                                            {estado?.nombre ?? q.status}
-                                        </span>
+                                        <QuotationStatusBadge status={q.status} />
                                         <span className="text-sm font-semibold tabular-nums text-[var(--txt)]">
                                             {pesos.format(q.total)}
                                         </span>
@@ -477,15 +459,10 @@ function ConnectionCard({ connection, currentUserId, onUpdate }: { connection: C
                 <h3 className="truncate text-base font-semibold text-[var(--txt)]">{otherUser.name || "Usuario"}</h3>
 
                 {isPending && (
-                    <span className={`mt-1.5 ${isIncoming ? `${CHIP} bg-[color-mix(in_srgb,var(--acento)_14%,transparent)] text-[var(--acento)]` : CHIP_NEUTRO}`}>
-                        {isIncoming ? "Solicita conectar" : "Enviada"}
-                    </span>
+                    <p className="mt-1"><Estado tono={isIncoming ? "atencion" : null}>{isIncoming ? "Solicita conectar" : "Enviada"}</Estado></p>
                 )}
                 {!isPending && (
-                    <span className={`mt-1.5 ${CHIP} bg-emerald-500/10 text-emerald-400`}>
-                        <Check size={12} aria-hidden="true" />
-                        Conectado
-                    </span>
+                    <p className="mt-1"><Estado>Conectado</Estado></p>
                 )}
             </div>
 

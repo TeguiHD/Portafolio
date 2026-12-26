@@ -19,7 +19,10 @@ import { useRouter } from "next/navigation";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { copiarTexto } from "@/lib/tools/copiar";
 import { MenuMas, type OpcionMenu } from "@/modules/admin/menu/MenuMas";
-import { BARRA, BOTON_ICONO, BOTON_SEC, CHIP, CHIP_NEUTRO, FOCO, SOBRE } from "@/modules/quotations/estilos";
+import { BARRA, BOTON_ICONO, BOTON_SEC, CHIP, FOCO, SOBRE } from "@/modules/quotations/estilos";
+
+/** Un dato de la propuesta que no pide nada: texto con su ícono. */
+const DATO = "inline-flex items-center gap-1 text-[13px] text-[var(--mut)]";
 
 interface QuotationCardProps {
     quotation: {
@@ -225,8 +228,8 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
             <div className="flex flex-col gap-4">
                 <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                     <div className="min-w-0 flex-1">
-                        <div className="mb-2 flex flex-wrap items-center gap-2">
-                            <span className={`${CHIP_NEUTRO} font-mono`}>{quotation.folio}</span>
+                        <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+                            <span className="font-mono text-[13px] text-[var(--mut)]">{quotation.folio}</span>
 
                             <div className="relative" ref={menuEstado}>
                                 {puedeCambiarEstado ? (
@@ -257,7 +260,7 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
                                                     onClick={() => handleStatusChange(status)}
                                                     className={`flex min-h-10 w-full items-center rounded-md px-2 text-left transition-colors duration-150 ${SOBRE} ${FOCO}`}
                                                 >
-                                                    <QuotationStatusBadge status={status} size="sm" />
+                                                    <QuotationStatusBadge status={status} />
                                                 </button>
                                             </li>
                                         ))}
@@ -267,9 +270,7 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
 
                             {quotation.firma && (
                                 <span
-                                    className={`${CHIP} ${quotation.firma.documentoCambio
-                                        ? "bg-amber-500/10 text-amber-400"
-                                        : "bg-emerald-500/10 text-emerald-400"}`}
+                                    className={quotation.firma.documentoCambio ? `${CHIP} bg-amber-500/10 text-amber-400` : DATO}
                                     title={quotation.firma.documentoCambio
                                         ? "La propuesta se editó después de la firma: la firma corresponde a la versión anterior"
                                         : "Firma electrónica simple registrada desde el portal del cliente"}
@@ -280,12 +281,12 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
                                 </span>
                             )}
                             {isPublic ? (
-                                <span className={`${CHIP} bg-emerald-500/10 text-emerald-400`}>
+                                <span className={DATO}>
                                     <Globe size={12} aria-hidden="true" />
                                     Pública
                                 </span>
                             ) : (
-                                <span className={`${CHIP} ${isExpired ? "bg-red-500/10 text-red-400" : "bg-[color-mix(in_srgb,var(--acento)_12%,transparent)] text-[var(--acento)]"}`}>
+                                <span className={isExpired ? `${CHIP} bg-red-500/10 text-red-400` : DATO}>
                                     <Lock size={12} aria-hidden="true" />
                                     Privada
                                 </span>

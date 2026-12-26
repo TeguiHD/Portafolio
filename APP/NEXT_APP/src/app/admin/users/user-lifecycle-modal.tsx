@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Dialogo, cls } from "./dialogo";
+import { Estado } from "@/modules/admin/armazon/Estado";
 
 interface UserLifecycleModalProps {
     isOpen: boolean;
@@ -238,17 +239,13 @@ export function UserLifecycleModal({ isOpen, onClose, user, onUserUpdated }: Use
         if (!user) return null;
         const status = user.deletionStatus || "ACTIVE";
 
-        const badges: Record<string, { color: string; label: string }> = {
-            ACTIVE: { color: "bg-emerald-500/10 text-emerald-400", label: "Activo" },
-            SUSPENDED: { color: "bg-amber-500/10 text-amber-400", label: "Suspendido" },
-            DELETION_REQUESTED: { color: "bg-rose-500/10 text-rose-400", label: "Eliminación solicitada" },
-            DELETION_SCHEDULED: { color: "bg-red-500/10 text-red-400", label: "Eliminación programada" },
-            ANONYMIZED: { color: "bg-violet-500/10 text-violet-400", label: "Anonimizado" },
-            DELETED: { color: "bg-[color-mix(in_srgb,var(--txt)_8%,transparent)] text-[var(--mut)]", label: "Eliminado" },
+        const badges: Record<string, { tono?: "atencion" | "mal"; label: string }> = {
+            ACTIVE: { label: "Activo" }, SUSPENDED: { tono: "atencion", label: "Suspendido" }, DELETION_REQUESTED: { tono: "mal", label: "Eliminación solicitada" },
+            DELETION_SCHEDULED: { tono: "mal", label: "Eliminación programada" }, ANONYMIZED: { label: "Anonimizado" }, DELETED: { label: "Eliminado" },
         };
 
         const badge = badges[status] || badges.ACTIVE;
-        return <span className={`${cls.insignia} ${badge.color}`}>{badge.label}</span>;
+        return <Estado tono={badge.tono}>{badge.label}</Estado>;
     };
 
     const getActionIcon = (action: ActionType) => {

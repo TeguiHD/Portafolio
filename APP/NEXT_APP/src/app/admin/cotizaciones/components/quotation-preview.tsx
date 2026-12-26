@@ -45,12 +45,12 @@ export default function QuotationPreview({ data }: Props) {
 
                 {/* Cliente y Proyecto */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-                    <div className="p-6 bg-slate-50 rounded-2xl border-l-4 border-slate-200">
+                    <div className="p-6 bg-slate-50 rounded-2xl">
                         <h3 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">Para:</h3>
                         <p className="font-bold text-slate-800">{data.clientName || "Nombre del Cliente"}</p>
                         <p className="text-sm text-slate-600 font-medium">{data.clientEmail}</p>
                     </div>
-                    <div className="p-6 bg-indigo-50/50 rounded-2xl border-l-4 border-indigo-400">
+                    <div className="p-6 bg-indigo-50/50 rounded-2xl">
                         <h3 className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mb-2">Proyecto:</h3>
                         <p className="font-bold text-slate-800">{data.projectName || "Nuevo Proyecto"}</p>
                         <p className="text-sm text-indigo-600 font-medium italic">"{data.projectDescription || "Descripción corta"}"</p>

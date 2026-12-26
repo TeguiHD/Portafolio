@@ -15,6 +15,7 @@ import {
     formatDateWithLocale,
     getSectionTitle,
 } from "../utils/cv-design";
+import { BLOQUE } from "@/modules/admin/armazon/EsqueletoSeccion";
 
 interface CvLivePreviewProps {
     data: CvData;
@@ -114,7 +115,7 @@ export function CvLivePreview({ data, designConfig, className = "" }: CvLivePrev
     if (!isMounted) {
         return (
             <div className={`flex flex-col ${className}`}>
-                <div className="flex-1 animate-pulse rounded-xl bg-[var(--fondo-2)] motion-reduce:animate-none" style={{ minHeight: 500 }} />
+                <div className={`${BLOQUE} flex-1 animate-pulse motion-reduce:animate-none`} style={{ minHeight: 500 }} />
             </div>
         );
     }

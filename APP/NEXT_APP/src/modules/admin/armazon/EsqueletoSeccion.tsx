@@ -21,9 +21,27 @@ interface Props {
     filas?: number;
 }
 
+/** Solo las filas, para una lista que se vuelve a cargar con la página ya puesta. */
+export function EsqueletoFilas({ filas = 6 }: { filas?: number }) {
+    return (
+        <ul aria-hidden="true" className="animate-pulse border-t border-[var(--linea)] motion-reduce:animate-none">
+            {Array.from({ length: filas }, (_, i) => (
+                <li key={i} className="flex items-center gap-4 border-b border-[var(--linea)] px-1 py-4">
+                    <div className={`${BLOQUE} h-9 w-9 shrink-0 rounded-full`} />
+                    <div className="min-w-0 flex-1">
+                        <div className={`${BLOQUE} h-4 ${ANCHOS[i % ANCHOS.length]}`} />
+                        <div className={`${BLOQUE} mt-2 h-3 w-1/4`} />
+                    </div>
+                    <div className={`${BLOQUE} h-4 w-16 shrink-0`} />
+                </li>
+            ))}
+        </ul>
+    );
+}
+
 export function EsqueletoSeccion({ nombre, cifras = 0, barra = false, filas = 6 }: Props) {
     return (
-        <div role="status" className="max-w-[1180px] animate-pulse motion-reduce:animate-none">
+        <div role="status" className="max-w-[1180px]">
             <span className="sr-only">Cargando {nombre}…</span>
             <div aria-hidden="true">
                 <div className={`${BLOQUE} h-9 w-48 sm:w-64`} />
@@ -47,18 +65,7 @@ export function EsqueletoSeccion({ nombre, cifras = 0, barra = false, filas = 6 
                     </div>
                 ) : null}
 
-                <ul className="mt-8 border-t border-[var(--linea)]">
-                    {Array.from({ length: filas }, (_, i) => (
-                        <li key={i} className="flex items-center gap-4 border-b border-[var(--linea)] px-1 py-4">
-                            <div className={`${BLOQUE} h-9 w-9 shrink-0 rounded-full`} />
-                            <div className="min-w-0 flex-1">
-                                <div className={`${BLOQUE} h-4 ${ANCHOS[i % ANCHOS.length]}`} />
-                                <div className={`${BLOQUE} mt-2 h-3 w-1/4`} />
-                            </div>
-                            <div className={`${BLOQUE} h-4 w-16 shrink-0`} />
-                        </li>
-                    ))}
-                </ul>
+                <div className="mt-8"><EsqueletoFilas filas={filas} /></div>
             </div>
         </div>
     );

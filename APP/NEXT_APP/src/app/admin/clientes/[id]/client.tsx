@@ -16,6 +16,7 @@ import Cifras from "@/modules/quotations/components/Cifras";
 import {
     AREA, BARRA, BOTON, BOTON_ICONO, BOTON_SEC, CAMPO, CHIP, ENLACE, ETIQUETA, FOCO, H1, SOBRE, TARJETA, TITULO_SECCION,
 } from "@/modules/quotations/estilos";
+import { Estado } from "@/modules/admin/armazon/Estado";
 
 /**
  * Ficha del cliente: cifras, flujo del contrato activo (hitos), propuestas, contratos, negocios y gastos.
@@ -169,17 +170,10 @@ const VERDE = "bg-emerald-500/10 text-emerald-400";
 const AMBAR = "bg-amber-500/10 text-amber-400";
 const AZUL = "bg-blue-500/10 text-blue-400";
 const ROJO = "bg-red-500/10 text-red-400";
-const statusColors: Record<string, string> = {
-    DRAFT: NEUTRO, ACTIVE: VERDE, PAUSED: AMBAR, COMPLETED: AZUL, CANCELLED: ROJO, EXPIRED: ROJO,
-    PENDING: AMBAR, REVISION: AZUL, IN_PROGRESS: "bg-cyan-500/10 text-cyan-400", SIGNED: VERDE, APPROVED: VERDE,
-    WON: VERDE, REJECTED: ROJO, LOST: ROJO, REVOKED: ROJO, NEGOTIATION: AMBAR, SKIPPED: NEUTRO,
-};
+/** Lo que pide hacer algo; el resto de los estados va como texto. */
+const TONO: Partial<Record<string, "atencion" | "mal">> = { PAUSED: "atencion", REVISION: "atencion", EXPIRED: "mal", REVOKED: "mal", REJECTED: "mal", CANCELLED: "mal" };
 
-const StatusBadge = ({ status, nombres }: { status: string; nombres: Record<string, string> }) => (
-    <span className={`${CHIP} ${statusColors[status] || NEUTRO}`}>
-        {nombres[status] ?? status}
-    </span>
-);
+const StatusBadge = ({ status, nombres }: { status: string; nombres: Record<string, string> }) => <Estado tono={TONO[status]}>{nombres[status] ?? status}</Estado>;
 
 const ICONO_HITO: Record<string, LucideIcon> = {
     QUOTATION: ClipboardList, PAYMENT: CreditCard, CONTRACT: FileSignature, WORK: Wrench, HOSTING: Globe, REVIEW: Search, DELIVERY: Rocket, CUSTOM: Pin,
@@ -541,7 +535,7 @@ function ContractProjectFlow({ contract }: { contract: Contract }) {
                                             {milestone.title}
                                         </h3>
                                         {!milestone.isVisibleToClient && (
-                                            <span className={`${CHIP} bg-amber-500/10 text-amber-400`}>Interno</span>
+                                            <Estado>Interno</Estado>
                                         )}
                                     </div>
                                     {milestone.description && (

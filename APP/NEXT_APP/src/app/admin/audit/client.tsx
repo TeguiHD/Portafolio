@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
 import { ACCIONES, deIp, nombreAccion, nombreObjeto } from "@/modules/admin/auditoria/nombres";
+import { Estado } from "@/modules/admin/armazon/Estado";
 
 interface AuditLog {
     id: string;
@@ -412,9 +413,7 @@ export default function AuditPageClient() {
                                         </p>
                                     </td>
                                     <td className="px-3 py-3 max-sm:pr-1 max-sm:text-right max-sm:align-top">
-                                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ${categoryColors[log.category] || categoryColors.system}`}>
-                                            {categoryLabels[log.category] || log.category}
-                                        </span>
+                                        <Estado>{categoryLabels[log.category] || log.category}</Estado>
                                     </td>
                                     <td className="max-sm:hidden px-3 py-3">
                                         {log.user ? (

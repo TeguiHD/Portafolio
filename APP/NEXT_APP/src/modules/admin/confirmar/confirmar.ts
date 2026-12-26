@@ -1,11 +1,13 @@
 "use client";
 
+import { abrirPregunta } from "./pregunta";
+
 /**
  * Confirmación con el diseño del panel, en lugar de `confirm()` del navegador.
  *
  *     if (!(await confirmar({ titulo: "¿Eliminar la propuesta?", detalle: "No se puede deshacer.", accion: "Eliminar", peligro: true }))) return;
  *
- * Crea un <dialog> modal al vuelo (foco atrapado, Escape cancela, el fondo queda inerte) y lo quita al cerrar.
+ * Foco atrapado, Escape cancela y el fondo queda inerte. Si ya hay una ventana abierta, pregunta dentro de ella (pregunta.ts).
  * El texto va con textContent: nunca se interpreta como HTML. Estilos en armazon.css (.ad-confirmar).
  */
 export interface OpcionesConfirmar {
@@ -21,43 +23,14 @@ export interface OpcionesConfirmar {
 export function confirmar({ titulo, detalle, accion = "Confirmar", cancelar = "Cancelar", peligro = false }: OpcionesConfirmar): Promise<boolean> {
     if (typeof document === "undefined") return Promise.resolve(false);
     return new Promise((resolver) => {
-        const dialogo = document.createElement("dialog");
-        dialogo.className = "ad-confirmar";
-        const id = `ad-confirmar-${Math.random().toString(36).slice(2)}`;
-        dialogo.setAttribute("aria-labelledby", `${id}-t`);
+        const crear = <K extends "h2" | "p" | "div">(e: K, texto = "") => { const x = document.createElement(e); x.textContent = texto; return x; };
+        const boton = (texto: string, clase: string) => { const x = document.createElement("button"); x.type = "button"; x.className = clase; x.textContent = texto; return x; };
+        const no = boton(cancelar, "ad-confirmar-no"), si = boton(accion, peligro ? "ad-confirmar-si ad-confirmar-peligro" : "ad-confirmar-si"), fila = crear("div"); fila.append(no, si);
+        const { cerrar, alCerrar } = abrirPregunta(crear("h2", titulo), detalle ? crear("p", detalle) : null, fila);
 
-        const t = document.createElement("h2");
-        t.id = `${id}-t`;
-        t.textContent = titulo;
-        dialogo.append(t);
-        if (detalle) {
-            const d = document.createElement("p");
-            d.textContent = detalle;
-            dialogo.setAttribute("aria-describedby", `${id}-d`);
-            d.id = `${id}-d`;
-            dialogo.append(d);
-        }
-        const fila = document.createElement("div");
-        const no = document.createElement("button");
-        no.type = "button";
-        no.className = "ad-confirmar-no";
-        no.textContent = cancelar;
-        const si = document.createElement("button");
-        si.type = "button";
-        si.className = peligro ? "ad-confirmar-si ad-confirmar-peligro" : "ad-confirmar-si";
-        si.textContent = accion;
-        fila.append(no, si);
-        dialogo.append(fila);
-
-        let respuesta = false;
-        no.addEventListener("click", () => dialogo.close());
-        si.addEventListener("click", () => { respuesta = true; dialogo.close(); });
-        // Clic en el fondo (fuera de la caja) cancela.
-        dialogo.addEventListener("click", (e) => { if (e.target === dialogo) dialogo.close(); });
-        dialogo.addEventListener("close", () => { dialogo.remove(); resolver(respuesta); }, { once: true });
-
-        document.body.append(dialogo);
-        dialogo.showModal();
+        let respuesta = false; void alCerrar.then(() => resolver(respuesta));
+        no.addEventListener("click", cerrar);
+        si.addEventListener("click", () => { respuesta = true; cerrar(); });
         // En lo destructivo el foco parte en «Cancelar»: un Enter apresurado no borra nada.
         (peligro ? no : si).focus();
     });

@@ -323,10 +323,7 @@ export function ProfilePageClient({
                         )}
                         <p className="mt-1 text-[15px] text-[var(--mut)] break-all">{user.email}</p>
                         <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-[var(--mut)]">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--acento)_13%,transparent)] px-2.5 py-0.5 text-xs font-semibold text-[var(--acento)]">
-                                <Shield size={12} aria-hidden="true" />
-                                {nombreRol(user.role)}
-                            </span>
+                            <span className="font-semibold text-[var(--txt)]">{nombreRol(user.role)}</span>
                             {user.role === "SUPERADMIN" && <span>Acceso a todo el panel</span>}
                             <span>Miembro desde {formatDate(user.createdAt)}</span>
                             {user.lastLoginAt && (

@@ -49,7 +49,7 @@ export default async function EmpresasPage() {
                             <li key={f.key} className="grid gap-x-8 gap-y-3 border-b border-[var(--linea)] py-5 md:grid-cols-[minmax(0,1fr)_auto]">
                                 <div className="flex min-w-0 flex-col gap-2">
                                     <h4 className="m-0 text-base font-semibold text-[var(--txt)]">{f.nombre}</h4>
-                                    {(f.fases.length > 0 || !!f.puntos || (!!f.pais && f.pais !== "CL")) && <ul className="flex flex-wrap gap-1.5 pt-1">
+                                    {(f.fases.length > 0 || !!f.puntos || (!!f.pais && f.pais !== "CL")) && <ul className="flex flex-wrap gap-x-4 gap-y-1 pt-1">
                                         {f.pais && f.pais !== "CL" && <li className={CHIP}>{PAIS.of(f.pais) ?? f.pais}</li>}
                                         {f.puntos && <li className={CHIP}>Tu nota: {f.puntos} de 5</li>}
                                         {[...new Set(f.fases)].map((x) => <li key={x} className={CHIP}>{STATUS_LABELS[x]}</li>)}

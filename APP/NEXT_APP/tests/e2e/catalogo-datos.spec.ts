@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { DEFAULT_TOOL_REGISTRY, getDefaultPublicToolCatalog } from "../../src/lib/tool-registry";
-import { AGENTES_AUTOMATIZADOS, DESTACADAS_RESPALDO, elegirDestacadas, esNueva, relacionadasDe } from "../../src/lib/tool-destacadas";
+import { AGENTES_AUTOMATIZADOS, DESTACADAS_RESPALDO, elegirDestacadas, lasNuevas, relacionadasDe } from "../../src/lib/tool-destacadas";
 import { claveUsoIp } from "../../src/lib/ip-uso";
 
 /** Datos del catálogo de /herramientas: relacionadas, destacadas y «Nueva». Sin navegador. */
@@ -45,11 +45,10 @@ test("una herramienta oculta en el panel no sale en destacadas ni en relacionada
     expect(relacionadasDe("enlaces", todas)).toEqual(["qr", "base64", "aleatorio"]);
 });
 
-test("«Nueva» solo dentro de 60 días", () => {
-    const hoy = new Date("2026-11-21");
-    expect(esNueva("2026-10-01", hoy)).toBe(true);
-    expect(esNueva("2026-09-01", hoy)).toBe(false);
-    expect(esNueva(undefined, hoy)).toBe(false);
+test("«Nueva» marca a lo más tres, las últimas, y por tres semanas", () => {
+    const hoy = new Date("2026-11-21"), t = (slug: string, publicada?: string) => ({ slug, publicada });
+    expect(lasNuevas([t("vieja", "2026-10-01"), t("a", "2026-11-05"), t("sin"), t("b", "2026-11-20"), t("futura", "2026-12-01")], hoy)).toEqual(["b", "a"]);
+    expect(lasNuevas([t("a", "2026-11-10"), t("b", "2026-11-11"), t("c", "2026-11-12"), t("d", "2026-11-13")], hoy)).toEqual(["d", "c", "b"]);
 });
 
 const VETADAS = ["intuitiv", "control total", "perfecto para", "ideal para", "optimizado", "privacidad total", "sin marcas de agua", "descarga gratuita"];

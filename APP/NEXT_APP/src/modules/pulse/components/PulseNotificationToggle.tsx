@@ -109,7 +109,8 @@ export function PulseNotificationToggle() {
     return "Avisos apagados en este navegador.";
   });
 
-  if (!puede) return null;
+  // Reserva su lugar: si apareciera de golpe, empujaría toda la página en el teléfono.
+  if (!puede) return <div className="pulso-campana-caja pulso-campana-hueco" aria-hidden="true" />;
   const bloqueado = permiso === "denied", ocupado = tarea !== null;
   const rotulo = bloqueado ? "Avisos bloqueados en el navegador" : activo ? "Avisos activos: ajustar o apagar" : "Avisarme de novedades";
   const alternar = (t: TemaAviso) => setPrefs((p) => ({ ...p, temas: p.temas.includes(t) ? p.temas.filter((x) => x !== t) : [...p.temas, t] }));

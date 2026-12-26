@@ -28,8 +28,9 @@ import {
 } from "lucide-react";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import DialogoFormulario from "@/app/admin/gestion-comercial/dialogo-formulario";
-import { BLOQUE } from "@/modules/admin/armazon/EsqueletoSeccion";
+import { EsqueletoFilas } from "@/modules/admin/armazon/EsqueletoSeccion";
 import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
+import { Estado } from "@/modules/admin/armazon/Estado";
 
 /*
  * Centro de notificaciones. «Leída» es de cada persona: la API responde `isRead` según quien mira
@@ -95,14 +96,9 @@ const typeIcons: Record<string, typeof Bell> = {
     SYSTEM_MAINTENANCE: Server,
 };
 
-// Prioridad: insignia con texto (el color acompaña, no reemplaza a la palabra).
-const priorityStyles: Record<string, { badge: string; text: string }> = {
-    LOW: { badge: "bg-[color-mix(in_srgb,var(--txt)_6%,transparent)] text-[var(--mut)]", text: "Baja" },
-    MEDIUM: { badge: "bg-sky-500/10 text-sky-400", text: "Media" },
-    HIGH: { badge: "bg-amber-500/10 text-amber-400", text: "Alta" },
-    CRITICAL: { badge: "bg-red-500/10 text-red-400", text: "Crítica" },
-};
-const prioridadDe = (n: Notification) => priorityStyles[n.priority] ?? priorityStyles.MEDIUM;
+/** Solo la prioridad alta y la crítica se marcan: la baja y la media son lo normal. */
+const PRIORIDAD: Partial<Record<string, { texto: string; tono: "atencion" | "mal" }>> = { HIGH: { texto: "Prioridad alta", tono: "atencion" }, CRITICAL: { texto: "Prioridad crítica", tono: "mal" } };
+const prioridadDe = (n: Notification) => PRIORIDAD[n.priority];
 
 // Type category mapping
 const typeCategories: Record<string, TypeFilter> = {
@@ -274,13 +270,8 @@ function NotificationDetailsModal({
                 <>
                     <div className="flex flex-wrap items-center gap-2">
                         <Icon size={16} aria-hidden="true" className={notification.isRead ? "text-[var(--mut)]" : "text-[var(--acento)]"} />
-                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${priority.badge}`}>
-                            Prioridad {priority.text.toLowerCase()}
-                        </span>
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${notification.isRead ? "bg-[color-mix(in_srgb,var(--txt)_6%,transparent)] text-[var(--mut)]" : "bg-[color-mix(in_srgb,var(--acento)_14%,transparent)] text-[var(--txt)]"}`}>
-                            {notification.isRead ? <Check size={12} aria-hidden="true" /> : <span className="size-1.5 rounded-full bg-[var(--acento)]" aria-hidden="true" />}
-                            {notification.isRead ? "Leída" : "Sin leer"}
-                        </span>
+                        {priority && <Estado tono={priority.tono}>{priority.texto}</Estado>}
+                        <Estado>{notification.isRead ? "Leída" : "Sin leer"}</Estado>
                     </div>
                     {notification.actorName && (
                         <p className="mt-2 text-sm text-[var(--mut)]">Acción registrada por {notification.actorName}</p>
@@ -375,9 +366,7 @@ function NotificationRow({
                 </div>
                 <p className="mt-0.5 line-clamp-2 text-sm text-[var(--mut)]">{notification.message}</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-[var(--mut)]">
-                    <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${priority.badge}`}>
-                        Prioridad {priority.text.toLowerCase()}
-                    </span>
+                    {priority && <Estado tono={priority.tono}>{priority.texto}</Estado>}
                     {notification.actorName && (
                         <span className="inline-flex min-w-0 items-center gap-1">
                             <User size={14} aria-hidden="true" />
@@ -810,18 +799,7 @@ export default function NotificationsPageClient({ children }: { children?: React
                 {loading ? (
                     <div role="status">
                         <span className="sr-only">Cargando notificaciones…</span>
-                        <ul aria-hidden="true" className="animate-pulse border-t border-[var(--linea)] motion-reduce:animate-none">
-                            {Array.from({ length: 6 }, (_, i) => (
-                                <li key={i} className="flex gap-3 border-b border-[var(--linea)] px-1 py-4">
-                                    <div className={`${BLOQUE} mt-1 size-4 shrink-0`} />
-                                    <div className="min-w-0 flex-1">
-                                        <div className={`${BLOQUE} h-4 ${i % 2 ? "w-1/3" : "w-2/5"}`} />
-                                        <div className={`${BLOQUE} mt-2 h-3 ${i % 3 ? "w-3/4" : "w-2/3"}`} />
-                                        <div className={`${BLOQUE} mt-2 h-3 w-20`} />
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
+                        <EsqueletoFilas />
                     </div>
                 ) : fallo ? (
                     <FalloDeCarga alReintentar={() => setRecarga(n => n + 1)} className="border-t border-[var(--linea)] py-6">{fallo}</FalloDeCarga>

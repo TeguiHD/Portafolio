@@ -5,7 +5,6 @@ import { numeroDeTexto, textoDeNumero } from "@/lib/tools/numeros";
 import { useState, useEffect, useRef, useCallback, useId } from "react";
 import Link from "next/link";
 import { Camera, ChevronRight, FileText, ImageUp, ReceiptText, ScanLine, TriangleAlert, X } from "lucide-react";
-import DialogoFormulario from "@/app/admin/gestion-comercial/dialogo-formulario";
 import { useFinance } from "../context/FinanceContext";
 import type { TransactionType, AccountType } from "../types";
 import { OCRResultDisplay, type OCRData } from "./OCRResultDisplay";
@@ -153,7 +152,9 @@ export function TransactionForm({ initialData, onSuccess, onCancel }: Transactio
     const [loadingData, setLoadingData] = useState(true);
 
     // Receipt scanner state
-    const [showScanner, setShowScanner] = useState(false);
+    const [showScanner, setShowScanner] = useState(false), tituloEscaner = useRef<HTMLHeadingElement>(null), botonEscaner = useRef<HTMLButtonElement>(null), habiaEscaner = useRef(false);
+    // El foco va al título del escáner al abrirlo y vuelve a su botón al cerrarlo.
+    useEffect(() => { if (showScanner) tituloEscaner.current?.focus(); else if (habiaEscaner.current) botonEscaner.current?.focus(); habiaEscaner.current = showScanner; }, [showScanner]);
     const [scannerState, setScannerState] = useState<"idle" | "capturing" | "processing" | "preview" | "result">("idle");
     const [imageData, setImageData] = useState<string | null>(null);
     const [scanError, setScanError] = useState<string | null>(null);
@@ -485,7 +486,7 @@ export function TransactionForm({ initialData, onSuccess, onCancel }: Transactio
 
     return (
         <>
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} hidden={showScanner} className="space-y-5">
                 {error && (
                     <p role="alert" className={ERROR}>
                         {error}
@@ -512,6 +513,7 @@ export function TransactionForm({ initialData, onSuccess, onCancel }: Transactio
 
                 {/* Escanear boleta para autocompletar */}
                 <button
+                    ref={botonEscaner}
                     type="button"
                     onClick={() => setShowScanner(true)}
                     className={`flex min-h-11 w-full items-center gap-3 rounded-lg border border-[var(--linea-2)] px-3 py-2.5 text-left transition-colors duration-150 motion-reduce:transition-none ${SOBRE} ${FOCO}`}
@@ -843,14 +845,13 @@ export function TransactionForm({ initialData, onSuccess, onCancel }: Transactio
                 </div>
             </form>
 
-            {/* Escáner de boletas: va fuera del <form> para que ningún botón suyo lo envíe */}
+            {/* Escáner de boletas: toma el lugar del formulario, que conserva lo escrito. Fuera del <form> para que ningún botón suyo lo envíe. */}
             {showScanner && (
-                <DialogoFormulario titulo="Escanear boleta" alCerrar={closeScanner}>
-                    {(cerrar) => (
-                        <>
-                            <button type="button" onClick={cerrar} aria-label="Cerrar" className={`${ICONO} absolute top-2 right-2`}>
-                                <X aria-hidden="true" className="size-[18px]" />
-                            </button>
+                <section aria-labelledby={`${idBase}-escaner`}>
+                            <div className="mb-4 flex items-center justify-between gap-3">
+                                <h3 ref={tituloEscaner} id={`${idBase}-escaner`} tabIndex={-1} className="text-base font-semibold text-[var(--txt)] outline-none">Escanear boleta</h3>
+                                <button type="button" onClick={closeScanner} className={BOTON_SEC}>Volver</button>
+                            </div>
 
                             {scanError && (
                                 <p role="alert" className={`${ERROR} mb-4`}>
@@ -958,17 +959,13 @@ export function TransactionForm({ initialData, onSuccess, onCancel }: Transactio
                                             processingTime={processingTime}
                                             onConfirm={() => {
                                                 applyOCRData();
-                                                // Cierra el <dialog> nativo para que el foco vuelva al botón que lo abrió.
-                                                cerrar();
                                             }}
                                             onRetry={resetScanner}
                                         />
                                     )}
                                 </div>
                             )}
-                        </>
-                    )}
-                </DialogoFormulario>
+                </section>
             )}
 
             {/* Lienzo oculto para la foto de la cámara */}

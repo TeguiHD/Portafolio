@@ -94,7 +94,7 @@
 .tn-pagina .tn-cola[data-bien] { color: #14655c; }
 .tn-web[data-vista="lento"] .tn-pagina::after { content: ""; height: 3px; margin-top: 6px; border-radius: 2px; background: linear-gradient(90deg, #2f6fed 30%, #d7e0f0 0); }
 
-.tn-falta { margin: 0; padding-left: 14px; border-left: 3px solid var(--bot); color: var(--txt); font-size: 15.5px; line-height: 1.5; }
+.tn-falta { margin: 0; color: var(--txt); font-size: 15.5px; font-weight: 600; line-height: 1.5; }
 .tn-pistas { display: grid; gap: 10px; }
 .tn-pistas > p { margin: 0; color: var(--txt); font-size: 15.5px; line-height: 1.5; }
 .tn-pistas > p + p { padding-top: 10px; border-top: 1px solid var(--linea); }

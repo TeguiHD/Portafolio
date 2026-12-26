@@ -390,7 +390,7 @@ ol.md-avisos { list-style: decimal; }
 .mt-fotos button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 10px; border: 0; border-bottom: 1px solid var(--linea);
   background: transparent; color: var(--txt); font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
 .mt-fotos button:hover { background: var(--fondo-2); }
-.mt-fotos button[aria-pressed="true"] { box-shadow: inset 2px 0 0 var(--acento); font-weight: 600; }
+.mt-fotos button[aria-pressed="true"] { background: var(--fondo-2); font-weight: 600; }
 .mt-fotos button:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
 .mt-fotos span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mt-fotos small { flex: none; font-size: 13.5px; font-weight: 400; color: var(--mut); }

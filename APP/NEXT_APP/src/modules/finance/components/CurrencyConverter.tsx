@@ -6,6 +6,7 @@ import { ArrowLeftRight, ArrowRight } from "lucide-react";
 import { formatCurrency } from "@/lib/currency";
 import { tieneTasa } from "@/lib/finanzas/tasa-pesos";
 import { CAMPO, CIFRA, ERROR, ETIQUETA, FOCO, GIRA, ICONO, OPCION, OPCION_NO, OPCION_SI, SECCION, BLOQUE } from "./estilos";
+import { BLOQUE as GRIS } from "@/modules/admin/armazon/EsqueletoSeccion";
 
 interface Currency {
     id: string;
@@ -120,9 +121,9 @@ export function CurrencyConverter() {
             <div role="status" className={BLOQUE}>
                 <span className="sr-only">Cargando monedas…</span>
                 <div aria-hidden="true" className="animate-pulse space-y-4 motion-reduce:animate-none">
-                    <div className="h-6 w-1/3 rounded bg-[var(--fondo-2)]" />
-                    <div className="h-14 rounded bg-[var(--fondo-2)]" />
-                    <div className="h-14 rounded bg-[var(--fondo-2)]" />
+                    <div className={`${GRIS} h-6 w-1/3`} />
+                    <div className={`${GRIS} h-14`} />
+                    <div className={`${GRIS} h-14`} />
                 </div>
             </div>
         );

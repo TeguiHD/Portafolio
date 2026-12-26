@@ -3,8 +3,7 @@
 .cvo-leido { padding-bottom: 8px; border-bottom: 1px solid var(--linea); font-size: 15px; line-height: 1.5; }
 .cvo-leido summary { min-height: 40px; align-content: center; color: var(--txt); cursor: pointer; }
 .cvo-leido :is(ul, p) { margin: 0 0 10px; color: var(--mut); } .cvo-leido ul { padding-left: 1.2em; }
-.cvo-fallo { display: grid; gap: 8px; padding-left: 14px; border-left: 4px solid var(--cvo, var(--linea-2)); }
-.cvo-fallo[data-decision="postula"] { --cvo: #2ea36a; } .cvo-fallo[data-decision="adapta"] { --cvo: #e0a526; } .cvo-fallo[data-decision="aprende"] { --cvo: #4f8fe0; } .cvo-fallo[data-decision="pasa"] { --cvo: #e0565b; }
+.cvo-fallo { display: grid; gap: 8px; }
 .cvo-fallo p { margin: 0; font-size: 16px; line-height: 1.5; }
 .cvo-fallo strong { display: block; font-size: clamp(26px, 3vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
 .cvo-fallo span { color: var(--mut); }

@@ -7,7 +7,7 @@ import { COMISION, LECTURAS, loQueFalta, pesos, PRECIO, type AjustesPlan, type E
 import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { BOTON, CAMPO, ENLACE, ETIQUETA, TITULO } from "@/app/admin/jobs/estilos";
 
-const ESTADOS: [EstadoPlan, string, string][] = [["apagado", "Apagado", "Nadie lo ve."], ["prueba", "En pruebas", "Solo tú ves /plan, con tu sesión del panel abierta."], ["abierto", "Abierto", "Cualquiera puede suscribirse, y «Comparar tu CV» lo ofrece."]];
+const ESTADOS: [EstadoPlan, string, string][] = [["apagado", "Apagado", "Nadie lo ve."], ["prueba", "En pruebas", "Solo tú ves la página, con el panel abierto."], ["abierto", "Abierto", "Cualquiera puede suscribirse."]];
 const DATOS: [keyof Vendedor, string, string][] = [["nombre", "Nombre o razón social", "name"], ["rut", "RUT", "off"], ["domicilio", "Domicilio", "street-address"], ["correo", "Correo para reclamos", "email"]];
 
 export function AjustesDelPlan({ inicial, claves, activas }: { inicial: AjustesPlan; claves: { cobro: { deverdad: boolean } | null; avisos: boolean }; activas: number }) {
@@ -33,7 +33,7 @@ export function AjustesDelPlan({ inicial, claves, activas }: { inicial: AjustesP
             </fieldset>
             <fieldset>
                 <legend>Precio y cupo</legend>
-                <p>De {pesos(a.precio || 0)} te quedan cerca de {pesos((a.precio || 0) * (1 - COMISION))} después de la comisión (2,89 % más IVA, con el dinero a 10 días), y de ahí sale tu IVA. Confirma tu tarifa en Mercado Pago, en Costos. Quien ya está suscrito sigue con su precio.</p>
+                <p>Te quedan cerca de {pesos((a.precio || 0) * (1 - COMISION))} tras la comisión (2,89 % más IVA), y de ahí sale tu IVA. Quien ya está suscrito sigue con su precio.</p>
                 <div className="ia-topes">
                     <div><label className={ETIQUETA} htmlFor={`${id}-p`}>Pesos al mes, con IVA</label><input id={`${id}-p`} className={CAMPO} type="number" inputMode="numeric" min={PRECIO.min} max={PRECIO.max} step={10} required value={a.precio || ""} onChange={(e) => poner({ precio: Math.round(e.target.valueAsNumber) || 0 })} /></div>
                     <div><label className={ETIQUETA} htmlFor={`${id}-l`}>Lecturas al mes</label><input id={`${id}-l`} className={CAMPO} type="number" inputMode="numeric" min={LECTURAS.min} max={LECTURAS.max} required value={a.lecturas || ""} onChange={(e) => poner({ lecturas: Math.round(e.target.valueAsNumber) || 0 })} /></div>
@@ -41,7 +41,7 @@ export function AjustesDelPlan({ inicial, claves, activas }: { inicial: AjustesP
             </fieldset>
             <fieldset>
                 <legend>Quién vende</legend>
-                <p>La ley pide mostrarlo a quien compra: sale en las condiciones del plan. Queda en la base de datos, no en el código.</p>
+                <p>Sale en las condiciones del plan: la ley pide mostrarlo.</p>
                 <div className="pp-campos">{DATOS.map(([k, n, ac]) => <div key={k}><label className={ETIQUETA} htmlFor={`${id}-${k}`}>{n}</label><input id={`${id}-${k}`} className={CAMPO} type={k === "correo" ? "email" : "text"} autoComplete={ac} maxLength={k === "rut" ? 14 : 120} value={a.vendedor[k]} onChange={(e) => poner({ vendedor: { ...a.vendedor, [k]: e.target.value } })} /></div>)}</div>
             </fieldset>
             <p role="alert" className="ia-mal">{mal}</p>

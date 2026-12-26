@@ -20,6 +20,7 @@ Un cambio está listo cuando su prueba pasa, `tsc` no reclama y la captura se ve
 
 - Código, comentarios y textos en español de Chile, sin voseo. Los textos dicen qué hace algo, no lo venden.
 - Interfaz: títulos en frase normal, líneas en vez de cajas, sin rótulos en mayúsculas ni «·» entre datos. «Wi‑Fi» lleva el guion que no corta (`src/lib/sin-cortes.ts`).
+- Diseño, reglas del dueño: sin borde de color a un lado; nunca una ventana sobre otra (`confirmar()` pregunta dentro de la que está abierta) ni una caja dentro de otra; insignia de color solo para lo que pide atención (`Estado`); si una fila lleva a un solo lugar, se toca entera (`.ad-fila`); un solo esqueleto de carga (`EsqueletoSeccion`); nada se mueve al cargar (CLS bajo 0,1); ningún texto que explique la interfaz. Antes de cerrar, critica la pantalla y borra lo que sobre. Lo vigila `tests/e2e/diseno-logica.spec.ts`.
 - Una herramienta nueva toca cinco lugares: `src/lib/tool-count.ts`, el registro, `tools-copy.ts`, `tools-content.ts` y una migración nueva. Un juego nuevo: `src/lib/juegos.ts`, su registro y sus íconos del escritorio.
 - Una migración ya aplicada no se edita: se agrega otra.
 - Nada de precios ni plazos en `/servicios`.

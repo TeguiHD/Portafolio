@@ -29,7 +29,8 @@ export const ETIQUETA = "mb-1.5 block text-sm text-[var(--mut)]";
 export const TITULO = "text-[15px] font-semibold text-[var(--mut)]";
 
 /** Etiqueta neutra (fuente, modalidad, tecnología). */
-export const CHIP = "inline-flex items-center gap-1 rounded-md border border-[var(--linea)] px-2 py-0.5 text-xs text-[var(--mut)]";
+/** Un dato suelto de una oferta (portal, comuna, postulantes): texto, separado por espacio. */
+export const CHIP = "inline-flex items-center gap-1 text-[13px] text-[var(--mut)]";
 
 /** Enlace de texto con acento. */
 export const ENLACE = `inline-flex items-center gap-1 rounded text-[var(--acento)] underline-offset-2 hover:underline ${FOCO}`;

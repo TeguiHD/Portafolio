@@ -12,7 +12,7 @@
 .pl-precio strong { font-size: 30px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .pl-nota { font-size: 15px; line-height: 1.5; color: var(--mut); }
 .pl-dicho:empty { display: none; }
-.pl-dicho { padding-left: 14px; border-left: 4px solid var(--sube); }
+.pl-dicho { font-weight: 600; }
 .pl-mal { font-size: 15px; line-height: 1.45; color: var(--error); } .pl-mal:empty { display: none; }
 
 .pl-parte { display: grid; gap: 14px; justify-items: start; padding-top: 26px; border-top: 1px solid var(--linea); }
@@ -50,7 +50,7 @@
 .pl-lectura > div { display: grid; gap: 10px; justify-items: start; }
 .pl-lectura h3 { font-size: 18px; font-weight: 650; }
 .pl-lectura ul { display: grid; gap: 10px; padding-left: 1.2em; list-style: disc; } .pl-lectura li::marker { color: var(--acento); } .pl-lectura li { overflow-wrap: anywhere; }
-.pl-veredicto { padding-left: 16px; border-left: 4px solid var(--acento); font-size: 19px; line-height: 1.5; }
+.pl-veredicto { font-size: 21px; font-weight: 600; line-height: 1.5; }
 .pl-lectura .pl-cambios { gap: 0; padding: 0; list-style: none; width: 100%; }
 .pl-cambios > li { display: grid; gap: 10px; justify-items: start; padding: 16px 0; border-top: 1px solid var(--linea); }
 .pl-antes, .pl-despues { white-space: pre-line; overflow-wrap: anywhere; } .pl-antes { color: var(--mut); }

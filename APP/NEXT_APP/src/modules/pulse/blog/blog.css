@@ -73,6 +73,8 @@
 /* Campana de avisos ------------------------------------------------------- */
 
 .pulso-campana-caja { position: relative; }
+/* El lugar de la campana (con su borde) mientras no se sabe si el navegador acepta avisos. */
+.pulso-campana-hueco { width: 42px; height: 42px; }
 .pulso-campana {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px;
   border: 1px solid var(--p-linea2); background: color-mix(in srgb, var(--p-panel) 70%, transparent);

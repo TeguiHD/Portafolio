@@ -29,8 +29,8 @@ test.beforeAll(async ({ browser }) => {
     gratis = createServer((_, res) => { gratisPedidos++; res.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ texto: "Desde la gratis.", modelo: "falso", cortado: false })); });
     await Promise.all([new Promise<void>((r) => pago.listen(8798, "127.0.0.1", r)), new Promise<void>((r) => gratis.listen(8799, "127.0.0.1", r))]);
     ctx = await browser.newContext({ storageState: await sesionDelPanel(browser), viewport: { width: 1280, height: 900 } }); page = await ctx.newPage();
-    // Parte sin claves aunque una corrida anterior haya quedado a medias.
-    await page.goto("/admin/ia"); await page.evaluate(async () => { for (const proveedor of ["claude", "openai"]) { const r = await fetch("/api/admin/ia/clave", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proveedor }) }); await r.text(); } });
+    // Parte sin claves y con los topes de fábrica: una de las pruebas deja el tope en cero.
+    await page.goto("/admin/ia"); await page.evaluate(async () => { const a = await fetch("/api/admin/ia", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ primero: "claude", nivel: "economico", topeDia: 0.5, topeMes: 5, usos: ["cv", "empleos", "propuestas", "finanzas", "boletas"] }) }); if (!a.ok) throw new Error(`ajustes ${a.status}`); await a.text(); for (const proveedor of ["claude", "openai"]) { const r = await fetch("/api/admin/ia/clave", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proveedor }) }); await r.text(); } });
 });
 test.afterAll(async () => { await ctx?.close(); await Promise.all([pago, gratis].map((s) => new Promise((r) => s.close(r)))); });
 

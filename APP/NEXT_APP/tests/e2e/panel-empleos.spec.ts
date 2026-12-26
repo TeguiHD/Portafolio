@@ -45,7 +45,7 @@ test("el resumen dice qué viene, a quién insistir y no recomienda la práctica
 
 test("análisis: evidencia por requisito, lectura con IA, cambios elegidos y CV adaptado sin tocar el original", async () => {
     await page.goto("/admin/jobs/search");
-    await page.getByRole("listitem").filter({ hasText: "Senior Backend Engineer" }).getByRole("link", { name: /Ver análisis/ }).click();
+    await page.getByRole("listitem").filter({ hasText: "Senior Backend Engineer" }).getByRole("link", { name: "Senior Backend Engineer", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Senior Backend Engineer" })).toBeVisible();
     await expect(page.getByRole("listitem").filter({ hasText: "Strong Go or Rust" }).first()).toContainText("Falta");
     await page.getByLabel("Oferta", { exact: true }).selectOption({ label: "Desarrollador Full Stack, Acme SpA" });
@@ -82,7 +82,7 @@ test("seguimiento: cambia de fase, agenda el paso y guarda la oferta y los postu
     const fila = page.getByRole("listitem").filter({ hasText: "Banco Ficticio" });
     await fila.getByLabel("Fase de Ingeniero de Ciberseguridad").selectOption("OFFER");
     await expect(fila.getByText("Fase 7 de 8")).toBeAttached();
-    await fila.getByRole("button", { name: /Detalle/ }).click();
+    await fila.getByRole("heading").getByRole("button").click();
     const d = page.getByRole("dialog");
     await d.getByLabel("Próximo paso").fill("Responder la oferta");
     await d.getByLabel("Cuándo").fill("2027-03-10T10:30");

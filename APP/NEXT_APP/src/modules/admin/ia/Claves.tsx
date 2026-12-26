@@ -20,7 +20,7 @@ export function Claves({ iniciales }: { iniciales: Record<ProveedorIA, Guardada>
         <section aria-labelledby="claves">
             <h2 id="claves" className={`${TITULO} mb-2`}>Tus claves</h2>
             <ul className="ia-claves">{PROVEEDORES.map((p) => <Clave key={p} de={p} inicial={iniciales[p]} />)}</ul>
-            <p className="mt-3 max-w-[62ch] text-sm text-[var(--mut)]">Se guardan cifradas y no se vuelven a mostrar. Pon también un límite de gasto en la cuenta de cada servicio: es un segundo seguro.</p>
+            <p className="mt-3 max-w-[62ch] text-sm text-[var(--mut)]">Se guardan cifradas y no se vuelven a mostrar. Pon también un límite de gasto en cada servicio.</p>
         </section>
     );
 }
