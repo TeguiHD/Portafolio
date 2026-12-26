@@ -1,0 +1,17 @@
+/* La página del plan pagado. Usa los estilos de la página de IA (ia.css); aquí solo lo propio. */
+.pp-cuentas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px 32px; margin: 0; padding: 16px 0; border-block: 1px solid var(--linea); }
+.pp-cuentas dt { font-size: 15px; color: var(--mut); } .pp-cuentas dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pp-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 24px; max-width: 760px; }
+.pp-estado label { align-items: flex-start; } .pp-estado label > input { margin-top: 3px; } .ia-panel .pp-estado label > span { margin-inline-start: 0; color: var(--txt); text-align: left; }
+.pp-falta { margin: 12px 0 0; padding-left: 1.2em; list-style: disc; font-size: 15px; color: var(--txt); } .pp-falta li { margin: 4px 0; }
+.pp-pasos { margin: 0 0 18px; padding-left: 1.3em; list-style: decimal; max-width: 66ch; font-size: 15px; color: var(--mut); } .pp-pasos li { margin: 6px 0; } .pp-pasos strong { color: var(--txt); font-weight: 600; }
+.pp-pasos code { font-family: var(--mono); font-size: 14px; color: var(--txt); overflow-wrap: anywhere; }
+.pp-lista { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.pp-lista > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; padding: 16px 0; border-bottom: 1px solid var(--linea); }
+.pp-lista h3 { margin: 0; font-size: 16px; font-weight: 600; } .pp-lista p { margin: 2px 0 0; font-size: 15px; color: var(--mut); font-variant-numeric: tabular-nums; }
+.pp-lista [data-vigente="true"] h3 { color: var(--txt); }
+.pp-botones { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; justify-content: flex-end; }
+.pp-pagos { grid-column: 1 / -1; font-size: 15px; } .pp-pagos summary { min-height: 40px; align-content: center; color: var(--mut); cursor: pointer; } .pp-pagos summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.pp-pagos li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; min-height: 44px; border-top: 1px solid var(--linea); font-variant-numeric: tabular-nums; } .pp-pagos li > :last-child { margin-inline-start: auto; }
+.pp-clave { grid-column: 1 / -1; font: 600 18px/1.4 var(--mono); user-select: all; overflow-wrap: anywhere; }
+@media (max-width: 720px) { .pp-lista > li { grid-template-columns: minmax(0, 1fr); } .pp-botones { justify-content: flex-start; } }

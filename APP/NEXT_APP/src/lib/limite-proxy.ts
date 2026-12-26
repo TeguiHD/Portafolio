@@ -26,6 +26,8 @@ export function reglaLimite(ruta: string): ReglaLimite {
     if (ruta.startsWith("/api/admin")) return { categoria: "admin", cuenta: "admin", limite: 50, ventanaMs: MINUTO };
     // El amigo secreto cuenta aparte: un grupo entero en el mismo Wi-Fi agotaría los 100 por minuto de toda la API.
     if (ruta.startsWith("/api/amigo-secreto")) return { categoria: "api", cuenta: "amigo", limite: 240, ventanaMs: MINUTO };
+    // Los avisos de Mercado Pago llegan todos de las mismas pocas direcciones: con el contador general, un día movido los rechazaría.
+    if (ruta === "/api/plan/aviso") return { categoria: "api", cuenta: "plan-aviso", limite: 300, ventanaMs: MINUTO };
     if (ruta.startsWith("/api/")) return { categoria: "api", cuenta: "api", limite: 100, ventanaMs: MINUTO };
     return { categoria: "page", cuenta: "page", limite: 100, ventanaMs: MINUTO };
 }

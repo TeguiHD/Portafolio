@@ -2096,3 +2096,72 @@ model ApunteVersion {
 
   @@index([apunteId, createdAt])
 }
+
+/// Una cuenta del plan pagado: nadie más que quien tiene la clave. No hay nombre, correo ni teléfono, y no tiene relación con las cuentas del panel.
+model PlanCuenta {
+  id            String            @id @default(cuid())
+  claveHuella   String            @unique @db.VarChar(64)
+  creadaEn      DateTime          @default(now())
+  vistaEn       DateTime          @default(now())
+  sesiones      PlanSesion[]
+  suscripciones PlanSuscripcion[]
+  usos          PlanUso[]
+
+  @@index([vistaEn])
+}
+
+model PlanSesion {
+  huella   String     @id @db.VarChar(64)
+  cuentaId String
+  venceEn  DateTime
+  cuenta   PlanCuenta @relation(fields: [cuentaId], references: [id], onDelete: Cascade)
+
+  @@index([cuentaId])
+  @@index([venceEn])
+}
+
+model PlanSuscripcion {
+  id           String     @id @default(cuid())
+  cuentaId     String
+  /// El identificador en Mercado Pago (preapproval).
+  mpId         String?    @unique @db.VarChar(80)
+  estado       String     @default("pendiente") @db.VarChar(12)
+  /// Pesos al mes, IVA incluido: el precio del día en que se suscribió.
+  monto        Int
+  prueba       Boolean    @default(false)
+  condiciones  String     @db.VarChar(20)
+  creadaEn     DateTime   @default(now())
+  revisadaEn   DateTime?
+  proximoCobro DateTime?
+  canceladaEn  DateTime?
+  cuenta       PlanCuenta @relation(fields: [cuentaId], references: [id], onDelete: Cascade)
+  pagos        PlanPago[]
+
+  @@index([cuentaId, creadaEn])
+  @@index([estado])
+}
+
+/// Un cobro de Mercado Pago. Si la cuenta se borra, el cobro queda para la contabilidad, sin a quién pertenecía.
+model PlanPago {
+  id            String           @id @db.VarChar(40)
+  suscripcionId String?
+  monto         Int
+  estado        String           @db.VarChar(12)
+  prueba        Boolean          @default(false)
+  fecha         DateTime
+  devueltoEn    DateTime?
+  suscripcion   PlanSuscripcion? @relation(fields: [suscripcionId], references: [id], onDelete: SetNull)
+
+  @@index([suscripcionId, fecha])
+  @@index([fecha])
+}
+
+/// Cuántas lecturas pidió cada cuenta en el mes. Nunca qué CV ni qué aviso.
+model PlanUso {
+  cuentaId String
+  mes      DateTime   @db.Date
+  lecturas Int        @default(0)
+  cuenta   PlanCuenta @relation(fields: [cuentaId], references: [id], onDelete: Cascade)
+
+  @@id([cuentaId, mes])
+}

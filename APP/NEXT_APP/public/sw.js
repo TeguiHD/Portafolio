@@ -111,7 +111,7 @@ self.addEventListener("fetch", (event) => {
         event.respondWith(fetch(request).catch(async () => (await caches.match("/panel/sin-conexion.html")) ?? Response.error()));
         return;
     }
-    if (/^\/(admin|cotizacion|acceso|cambiar-clave|aprobar|unauthorized|forbidden|amigo-secreto|investigacion\/senales)(\/|$)/.test(url.pathname)) return;
+    if (/^\/(admin|cotizacion|acceso|cambiar-clave|aprobar|unauthorized|forbidden|amigo-secreto|plan|investigacion\/senales)(\/|$)/.test(url.pathname)) return;
     if (url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/pulse/")) return;
     // El manifiesto cambia con la temporada (sus íconos): siempre del servidor, nunca de una copia guardada (v8).
     if (url.pathname === "/manifest.json") return;
