@@ -22,9 +22,12 @@ type ModalState = "none" | "import" | "manual";
 export default function SearchClient({
     initialVacancies,
     cvVersions,
+    importar = null,
 }: {
     initialVacancies: VacancyItem[];
     cvVersions: CvVersionOption[];
+    /** Enlace con que se abre el formulario de importar; vacío lo abre sin enlace y null lo deja cerrado. */
+    importar?: string | null;
 }) {
     const router = useRouter();
     // Se lee de las props (no de un useState) para que router.refresh() muestre la vacante recién importada.
@@ -37,7 +40,7 @@ export default function SearchClient({
     const [minMatch, setMinMatch] = useState(0);
     const [page, setPage] = useState(1);
     const [filtersOpen, setFiltersOpen] = useState(false);
-    const [modal, setModal] = useState<ModalState>("none");
+    const [modal, setModal] = useState<ModalState>(importar === null ? "none" : "import");
 
     const availableSources = useMemo(
         () => Array.from(new Set(vacancies.map((v) => v.source))).sort(),
@@ -193,9 +196,9 @@ export default function SearchClient({
                 <DialogoFormulario
                     titulo="Importar por enlace"
                     descripcion="Pega el enlace de una oferta y se extraen sus datos."
-                    alCerrar={() => setModal("none")}
+                    alCerrar={() => { setModal("none"); if (importar !== null) router.replace("/admin/jobs/search", { scroll: false }); }}
                 >
-                    {(cerrar) => <ImportForm onImported={(id) => { cerrar(); router.push(`/admin/jobs/analysis?vacancyId=${id}`); }} onCancel={cerrar} />}
+                    {(cerrar) => <ImportForm inicial={importar ?? ""} onImported={(id) => { cerrar(); router.push(`/admin/jobs/analysis?vacancyId=${id}`); }} onCancel={cerrar} />}
                 </DialogoFormulario>
             )}
 

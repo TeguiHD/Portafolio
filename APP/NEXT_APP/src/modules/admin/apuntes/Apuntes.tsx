@@ -19,7 +19,7 @@ const corta = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short",
 const fecha = (iso: string) => (iso.slice(0, 4) === String(new Date().getFullYear()) ? corta : conAno).format(new Date(iso));
 const ordenar = (l: ApunteFila[]) => [...l].sort((a, b) => Number(b.fijado) - Number(a.fijado) || b.updatedAt.localeCompare(a.updatedAt));
 
-export function Apuntes({ iniciales, clientes, traido }: { iniciales: ApunteFila[]; clientes: { id: string; name: string }[]; /** Lo que otra app compartió con el panel: llena la caja, no guarda nada. */ traido: string }) {
+export function Apuntes({ iniciales, clientes, traido, oferta }: { oferta?: string | null; iniciales: ApunteFila[]; clientes: { id: string; name: string }[]; /** Lo que otra app compartió con el panel: llena la caja, no guarda nada. */ traido: string }) {
     const params = useSearchParams(), router = useRouter(), ver = params.get("ver");
     const [cambios, setCambios] = useState<Map<string, ApunteFila | null>>(new Map()), [nuevo, setNuevo] = useState<string | null>(null);
     const [q, setQ] = useState(""), [et, setEt] = useState<string | null>(null), [archivo, setArchivo] = useState(false), [hallados, setHallados] = useState<{ de: string; calzan: Map<string, string | undefined>; palabras: string[] }>({ de: "", calzan: new Map(), palabras: [] });
@@ -76,6 +76,7 @@ export function Apuntes({ iniciales, clientes, traido }: { iniciales: ApunteFila
             <header className="ap-cab"><h1 className="ad-titulo">Apuntes</h1>{todos.length ? <button type="button" className="ap-boton" onClick={() => void bajar()}><Download size={17} aria-hidden="true" />Bajar todos</button> : null}</header>
             <div className="ap-lado">
                 <Captura inicial={traido} foco={Boolean(traido)} alGuardar={(a) => void guardado(a)} />
+                {oferta ? <p className="ap-oferta">Trae el enlace de una oferta de trabajo. <a href={`/admin/jobs/search?importar=${encodeURIComponent(oferta)}`}>Importarla en Postulaciones</a></p> : null}
                 {todos.length ? (
                     <div className="ap-filtros">
                         <label className="ap-buscar"><Search size={17} aria-hidden="true" /><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en tus apuntes" aria-label="Buscar en tus apuntes" autoComplete="off" /></label>

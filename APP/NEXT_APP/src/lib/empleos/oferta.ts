@@ -24,13 +24,18 @@ export interface Alerta { id: string; titulo: string; detalle: string; cita?: st
 
 const ENTIDADES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", bull: "•", hellip: "…", rsquo: "’", lsquo: "‘", rdquo: "”", ldquo: "“", aacute: "á", eacute: "é", iacute: "í", oacute: "ó", uacute: "ú", ntilde: "ñ", Aacute: "Á", Eacute: "É", Iacute: "Í", Oacute: "Ó", Uacute: "Ú", Ntilde: "Ñ", uuml: "ü", iquest: "¿", iexcl: "¡" };
 
+/** Una oferta larga ronda los 30 KB de HTML. */
+const MAX_HTML = 400_000;
+
 /** HTML de una oferta → texto con un ítem por línea. El resultado es texto: se muestra escapado, nunca como HTML. */
 export function htmlATexto(html: string): string {
-    return html
-        .replace(/<(script|style)\b[\s\S]*?<\/\1\s*>/gi, " ")
-        .replace(/<li\b[^>]*>/gi, "\n• ")
-        .replace(/<(?:br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/ul|\/ol)\b[^>]*>/gi, "\n")
-        .replace(/<[^>]*>/g, " ")
+    // La página es de terceros: ningún patrón vuelve a recorrer el texto desde cada «<» (ver html-ajeno).
+    return html.slice(0, MAX_HTML)
+        .replace(/<script\b[\s\S]*?(?:<\/script\s*>|$)/gi, " ")
+        .replace(/<style\b[\s\S]*?(?:<\/style\s*>|$)/gi, " ")
+        .replace(/<li\b[^<>]*>/gi, "\n• ")
+        .replace(/<(?:br|\/p|\/div|\/li|\/h[1-6]|\/tr|\/ul|\/ol)\b[^<>]*>/gi, "\n")
+        .replace(/<[^<>]*>/g, " ")
         .replace(/&#(x?)([0-9a-f]+);/gi, (_, x: string, n: string) => { const c = parseInt(n, x ? 16 : 10); return c > 31 && c < 0x110000 && !(c >= 0xd800 && c <= 0xdfff) ? String.fromCodePoint(c) : " "; })
         .replace(/&([a-z]+);/gi, (t, n: string) => ENTIDADES[n] ?? t)
         .replace(/[ \t\u00a0]+/g, " ")

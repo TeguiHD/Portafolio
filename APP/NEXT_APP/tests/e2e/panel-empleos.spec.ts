@@ -146,6 +146,31 @@ test("currículum: la revisión lleva a la parte que hay que arreglar y las ofer
     await expect(page.getByRole("listitem").filter({ hasText: "Acme SpA" })).toContainText("90%");
 });
 
+test("una oferta compartida desde el teléfono llega al formulario de importar con su enlace; lo que no es una oferta, no", async () => {
+    const enlace = "https://www.linkedin.com/jobs/view/4100000001/?utm_source=share&refId=a%2Bb";
+    await page.goto(`/admin/apuntes?texto=${encodeURIComponent(`Mira esta oferta ${enlace}`)}`);
+    await page.getByRole("link", { name: "Importarla en Postulaciones" }).click();
+    const hoja = page.getByRole("dialog");
+    await expect(hoja.getByRole("textbox").first()).toHaveValue(enlace);
+    await page.keyboard.press("Escape");
+    await expect(hoja).toBeHidden();
+    await expect(page).toHaveURL(/\/admin\/jobs\/search$/);
+
+    await page.goto(`/admin/apuntes?texto=${encodeURIComponent("Leer https://ejemplo.cl/nota y javascript:alert(1)")}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Importarla en Postulaciones" })).toHaveCount(0);
+    await page.goto("/admin/jobs/search?importar=javascript%3Aalert(1)");
+    await expect(page.getByRole("dialog").getByRole("textbox").first()).toHaveValue("");
+});
+
+test("buscar ofertas propone por dónde partir según el CV y abre con la búsqueda puesta los portales que no dejan buscar", async () => {
+    await page.goto("/admin/jobs/portales");
+    await expect(page.getByText("Según tu CV principal, puedes partir por:")).toBeVisible();
+    const otros = page.getByRole("region", { name: /También puedes buscar en/ });
+    for (const n of ["LinkedIn", "Computrabajo", "Laborum", "Indeed"]) await expect(otros.getByRole("link", { name: new RegExp(`^${n}`) })).toHaveAttribute("rel", /noopener/);
+    expect(await otros.getByRole("link", { name: /^LinkedIn/ }).getAttribute("href")).toMatch(/^https:\/\/www\.linkedin\.com\/jobs\/search/);
+});
+
 for (const ancho of [320, 390, 768]) {
     test(`nada se sale de la pantalla a ${ancho} px`, async () => {
         await page.setViewportSize({ width: ancho, height: 800 });

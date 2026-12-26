@@ -9,8 +9,10 @@ import type { CvVersionOption, VacancyItem } from "../types";
 
 export const dynamic = "force-dynamic";
 
-export default async function JobsSearchPage() {
+export default async function JobsSearchPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
     const session = await requirePagePermission("jobs.vacancies.view");
+    // ?importar=<enlace> abre el formulario con el enlace puesto (viene de «Compartir» en el teléfono); ?importar=1, vacío.
+    const pedido = (await searchParams).importar, importar = typeof pedido === "string" ? (/^https:\/\//.test(pedido) ? pedido.slice(0, 2000) : "") : null;
 
     const userId = session.user.id;
 
@@ -72,5 +74,5 @@ export default async function JobsSearchPage() {
         updatedAt: cv.updatedAt.toISOString(),
     }));
 
-    return <SearchClient initialVacancies={vacancies} cvVersions={cvVersions} />;
+    return <SearchClient initialVacancies={vacancies} cvVersions={cvVersions} importar={importar} />;
 }

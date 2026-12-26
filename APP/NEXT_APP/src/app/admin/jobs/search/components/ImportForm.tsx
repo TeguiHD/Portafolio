@@ -24,8 +24,8 @@ const SUPPORTED_SOURCES = [
 ];
 
 /** Formulario de importación; va dentro del diálogo de la búsqueda, que pone el título. */
-export function ImportForm({ onImported, onCancel }: { onImported: (id: string) => void; onCancel?: () => void }) {
-    const [url, setUrl] = useState("");
+export function ImportForm({ inicial = "", onImported, onCancel }: { inicial?: string; onImported: (id: string) => void; onCancel?: () => void }) {
+    const [url, setUrl] = useState(inicial);
     const [busy, setBusy] = useState(false);
     const id = useId();
 
@@ -69,7 +69,7 @@ export function ImportForm({ onImported, onCancel }: { onImported: (id: string) 
                     disabled={busy}
                 />
                 <p id={`${id}-portales`} className="mt-2 text-xs leading-relaxed text-[var(--mut)]">
-                    Funciona con {SUPPORTED_SOURCES.slice(0, -1).join(", ")} y {SUPPORTED_SOURCES[SUPPORTED_SOURCES.length - 1]}.
+                    Sirven los enlaces de {SUPPORTED_SOURCES.slice(0, -1).join(", ")} y {SUPPORTED_SOURCES[SUPPORTED_SOURCES.length - 1]}. Si el portal no deja leer la oferta, copia el texto y agrégala a mano.
                 </p>
             </div>
 

@@ -135,5 +135,7 @@ export const SOURCE_LABELS: Record<string, string> = {
     HIMALAYAS: "Himalayas",
     REMOTEOK: "Remote OK",
     JOBICY: "Jobicy",
+    WEWORKREMOTELY: "We Work Remotely",
+    WORKINGNOMADS: "Working Nomads",
     OTHER: "Otro",
 };
