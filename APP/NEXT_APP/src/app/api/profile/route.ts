@@ -12,9 +12,8 @@ import { faltaIdentidad } from "@/lib/identidad.server";
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { hashPassword, verifyPassword } from "@/lib/security.server";
-import { gastarIntentoClaveActual, olvidarIntentosClaveActual } from "@/lib/intentos.server";
-import { createAuditLog, AuditActions } from "@/lib/audit";
+import { createAuditLog } from "@/lib/audit";
+import { cambiarClavePropia } from "@/lib/clave-nueva.server";
 import { z } from "zod";
 
 export const dynamic = "force-dynamic";
@@ -83,122 +82,17 @@ export async function PATCH(request: Request) {
     }
 }
 
-// ─── PUT: Change password ──────────────────────────────────────────
-const changePasswordSchema = z.object({
-    currentPassword: z.string().min(1, "Contraseña actual requerida"),
-    newPassword: z
-        .string()
-        .min(12, "La nueva contraseña debe tener al menos 12 caracteres")
-        .max(128)
-        .regex(
-            /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?])/,
-            "Debe incluir mayúsculas, minúsculas, número y carácter especial"
-        ),
-    confirmPassword: z.string(),
-}).refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Las contraseñas no coinciden",
-    path: ["confirmPassword"],
-});
+// ─── PUT: cambiar la clave ─────────────────────────────────────────
+const Cambio = z.object({ currentPassword: z.string().min(1).max(1024), newPassword: z.string().min(1).max(1024), confirmPassword: z.string().max(1024) });
 
 export async function PUT(request: Request) {
-    try {
-        const session = await auth();
-        if (!session?.user?.id) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
-
-        const body = await request.json();
-        const data = changePasswordSchema.parse(body);
-
-        // Get current user with password
-        const user = await prisma.user.findUnique({
-            where: { id: session.user.id },
-            select: { id: true, password: true },
-        });
-
-        if (!user) {
-            return NextResponse.json({ error: "Usuario no encontrado" }, { status: 404 });
-        }
-
-        if (!(await gastarIntentoClaveActual(user.id)).allowed) {
-            return NextResponse.json({ error: "Demasiados intentos. Espera 15 minutos." }, { status: 429 });
-        }
-
-        // Verify current password
-        const isCurrentValid = await verifyPassword(data.currentPassword, user.password);
-        if (!isCurrentValid) {
-            // Audit failed attempt
-            await createAuditLog({
-                action: "PASSWORD_CHANGE_FAILED",
-                category: "security",
-                userId: session.user.id,
-                metadata: { reason: "incorrect_current_password" },
-            });
-            return NextResponse.json(
-                { error: "La contraseña actual es incorrecta" },
-                { status: 403 }
-            );
-        }
-
-        // Check new password isn't same as current
-        const isSamePassword = await verifyPassword(data.newPassword, user.password);
-        if (isSamePassword) {
-            return NextResponse.json(
-                { error: "La nueva contraseña debe ser diferente a la actual" },
-                { status: 400 }
-            );
-        }
-
-        // Hash new password with Argon2id
-        const hashedPassword = await hashPassword(data.newPassword);
-
-        // Update password and revoke all other sessions atomically
-        await prisma.$transaction([
-            prisma.user.update({
-                where: { id: session.user.id },
-                data: { password: hashedPassword, mustChangePassword: false, passwordChangedAt: new Date() },
-            }),
-            // Revoke all other active sessions (NIST SP 800-63B: credential change invalidates sessions)
-            prisma.userSession.updateMany({
-                where: {
-                    userId: session.user.id,
-                    isActive: true,
-                },
-                data: {
-                    isActive: false,
-                    revokedAt: new Date(),
-                    revokeReason: "password_changed",
-                },
-            }),
-        ]);
-
-        await olvidarIntentosClaveActual(user.id);
-
-        // Audit trail
-        await createAuditLog({
-            action: AuditActions.PASSWORD_CHANGED,
-            category: "security",
-            userId: session.user.id,
-            metadata: {
-                timestamp: new Date().toISOString(),
-                method: "self-service",
-            },
-        });
-
-        return NextResponse.json({
-            success: true,
-            message: "Contraseña actualizada correctamente. Todas las demás sesiones han sido cerradas.",
-        });
-    } catch (error) {
-        if (error instanceof z.ZodError) {
-            return NextResponse.json(
-                { error: error.issues[0]?.message || "Datos inválidos" },
-                { status: 400 }
-            );
-        }
-        console.error("[Profile API] PUT (password) error:", error);
-        return NextResponse.json({ error: "Error al cambiar contraseña" }, { status: 500 });
-    }
+    const session = await auth();
+    if (!session?.user?.id) return NextResponse.json({ error: "Tu sesión venció. Entra de nuevo." }, { status: 401 });
+    const pedido = Cambio.safeParse(await request.json().catch(() => null));
+    if (!pedido.success) return NextResponse.json({ error: "Escribe tu clave actual y la nueva." }, { status: 400 });
+    if (pedido.data.newPassword !== pedido.data.confirmPassword) return NextResponse.json({ error: "Las claves nuevas no coinciden." }, { status: 400 });
+    const r = await cambiarClavePropia({ userId: session.user.id, correo: session.user.email, tokenId: session.user.sessionTokenId, actual: pedido.data.currentPassword, nueva: pedido.data.newPassword, cabeceras: request.headers });
+    return r.ok ? NextResponse.json({ success: true }) : NextResponse.json({ error: r.error }, { status: r.status });
 }
 
 // ─── GET: Export user data (GDPR Article 20) ───────────────────────

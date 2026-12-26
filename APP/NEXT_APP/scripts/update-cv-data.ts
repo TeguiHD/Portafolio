@@ -17,8 +17,8 @@ async function updateCv() {
         data: {
             fullName: 'Nicoholas Jesús Lopetegui Salazar',
             title: 'Ingeniero en Informática | Desarrollador Web Full Stack',
-            email: 'contacto@devnico.cl',
-            phone: '+56 9 1234 5678',
+            email: process.env.CV_CORREO ?? 'contacto@devnico.cl',
+            phone: process.env.CV_TELEFONO ?? '',
             location: 'Santiago, Chile',
             orcid: '0009-0006-7721-8907',
             linkedin: 'linkedin.com/in/nicoholas-lopetegui',

@@ -51,14 +51,13 @@ test("agotar los intentos desde un lugar no deja fuera a la persona, que entra d
     expect(await entrar(persona, SIN_MFA!, CLAVE!)).toBe("entró");
 });
 
-test("sin segundo factor la API se cierra aunque la petición diga venir de otra ruta", async () => {
+test("sin segundo factor la cuenta entra, pero una cabecera inventada no le abre lo que su rol no puede", async () => {
     const c = await desde(23);
     expect(await entrar(c, SIN_MFA!, CLAVE!)).toBe("entró");
-    expect((await c.get("/api/profile")).status(), "el perfil sí: ahí se activa").toBe(200);
-    for (const headers of [{}, { referer: `${BASE}/admin` }, { "x-ruta-peticion": "/api/profile" }, { "next-url": "/api/profile" }, { "x-invoke-path": "/admin/profile" }] as Record<string, string>[]) {
-        for (const ruta of ["/api/finance/accounts", "/api/user/connection", "/api/clients/share"]) {
-            expect([401, 403], `${ruta} ${JSON.stringify(headers)}`).toContain((await c.get(ruta, { headers })).status());
-        }
+    expect((await c.get("/api/profile")).status(), "el perfil sí").toBe(200);
+    for (const headers of [{}, { "x-ruta-peticion": "/api/profile" }, { "x-invoke-path": "/admin/profile" }] as Record<string, string>[]) {
+        const r = await c.put("/api/admin/security/dos-pasos", { data: { exige: true }, headers });
+        expect([401, 403, 409], JSON.stringify(headers)).toContain(r.status());
     }
 });
 

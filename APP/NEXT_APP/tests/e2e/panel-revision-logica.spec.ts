@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { revisar } from "../../src/modules/admin/seguridad/puntos";
 
 const ahora = Date.parse("2026-12-25T12:00:00Z"), hace = (h: number) => new Date(ahora - h * 3_600_000);
-const base = { llaves: 1, dosPasos: true, otrasSesiones: 0, sinDosPasos: 0, respaldo: hace(8), ahora };
+const base = { exigidos: false, llaves: 1, dosPasos: true, otrasSesiones: 0, sinDosPasos: 0, respaldo: hace(8), ahora };
 
 test("con todo en orden no pide nada; lo que falta va primero y dice dónde se arregla", () => {
     expect(revisar(base).every((p) => p.bien && !p.href)).toBe(true);

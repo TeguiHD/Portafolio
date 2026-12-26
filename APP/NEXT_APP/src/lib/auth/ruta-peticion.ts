@@ -6,7 +6,7 @@
 export const CABECERA_RUTA = "x-ruta-peticion";
 
 /** Lo que usa la página del perfil, donde se activa el segundo factor: solo datos de la propia cuenta. */
-const EXENTAS = new Set(["/api/profile", "/api/audit/event", "/api/admin/sessions", "/api/user/activity"]);
+const EXENTAS = new Set(["/api/profile", "/api/admin/sessions", "/api/user/activity"]);
 
 export function rutaDePeticion(cabeceras: Headers): string | null {
     return cabeceras.get(CABECERA_RUTA) || null;
@@ -28,4 +28,15 @@ export function bloqueaApiSinMfa(ruta: string | null, mfaActivo: boolean): boole
     if (!r) return true;
     if (r !== "/api" && !r.startsWith("/api/")) return false;
     return !EXENTAS.has(r) && !r.startsWith("/api/auth/");
+}
+
+/**
+ * Con una clave temporal solo se puede cambiarla. Las páginas ya mandan a /cambiar-clave; esto cierra lo que no pasa por una
+ * página: las rutas de /api y las acciones del servidor, que se llaman desde cualquier dirección del panel.
+ */
+export function bloqueaPorClaveTemporal(ruta: string | null, esAccion: boolean): boolean {
+    const r = ruta && canonica(ruta);
+    if (!r) return true;
+    if (r === "/api" || r.startsWith("/api/")) return !r.startsWith("/api/auth/");
+    return esAccion && r !== "/cambiar-clave";
 }

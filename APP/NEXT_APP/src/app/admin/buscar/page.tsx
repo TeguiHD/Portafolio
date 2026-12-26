@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { faltaDosPasos } from "@/lib/politica-acceso.server";
 import { verifyAnyRole } from "@/lib/auth/dal";
 import { getUserEffectivePermissions } from "@/lib/permission-check";
 import { Campo } from "@/modules/admin/buscar/Campo";
@@ -22,7 +23,7 @@ const EJEMPLOS: [string, string, Tipo][] = [
 ];
 
 export default async function BuscarPage({ searchParams }: { searchParams: Promise<{ q?: string | string[]; en?: string | string[] }> }) {
-    const s = await verifyAnyRole(); if (s.user.mfaEnabled !== true) redirect("/admin/profile");
+    const s = await verifyAnyRole(); if (await faltaDosPasos(s.user.mfaEnabled)) redirect("/admin/profile");
     const p = await searchParams, uno = (v?: string | string[]) => (Array.isArray(v) ? v[0] : v) ?? "";
     const q = uno(p.q).trim().slice(0, 160), pedido = uno(p.en), en = esTipo(pedido) ? pedido : null;
     const permisos = await getUserEffectivePermissions(s.user.id, s.user.role), consulta = leerConsulta(q, hoyChile());

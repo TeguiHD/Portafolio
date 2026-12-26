@@ -95,8 +95,7 @@ export async function resolveToolAccess(slug: string): Promise<ToolAccessDecisio
         if (!session?.user) {
             return { isAuthorized: false, accessType: "admin_only", status: 401, toolName: tool.name, source: "database", degradedReason };
         }
-        const role = (session.user as { role?: string }).role;
-        if (role !== "admin" && role !== "ADMIN") {
+        if (session.user.role !== "ADMIN" && session.user.role !== "SUPERADMIN") {
             console.warn(`[SECURITY] Unauthorized tool access attempt: ${slug} by user: ${session.user.email}`);
             return { isAuthorized: false, accessType: "blocked", status: 403, toolName: tool.name, source: "database", degradedReason };
         }

@@ -6,6 +6,7 @@
 import { prisma } from "@/lib/prisma";
 import { Role } from '@/generated/prisma/client';
 import { DEFAULT_PERMISSIONS } from "./permissions";
+import { faltaDosPasos } from "@/lib/politica-acceso.server";
 import { logger } from "@/lib/logger";
 
 /**
@@ -72,7 +73,7 @@ export async function hasPermission(
         select: { role: true, isActive: true, mfaEnabled: true },
     });
 
-    if (!user?.isActive || user.mfaEnabled !== true) {
+    if (!user?.isActive || await faltaDosPasos(user.mfaEnabled)) {
         return false;
     }
 

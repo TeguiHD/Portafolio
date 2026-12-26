@@ -9,7 +9,6 @@
  * Atomic: offense-count INCR + EXPIRE via Lua to prevent race conditions.
  */
 import 'server-only'
-import { createHash } from 'crypto'
 import { getRedisClient, evalLua, CACHE_KEYS, CACHE_TTL } from '@/lib/redis'
 import { prisma } from '@/lib/prisma'
 import { createAuditLog, AuditActions } from '@/lib/audit'
@@ -92,24 +91,19 @@ async function executeCooldownEndpoint(action: AutonomousDefenseAction, scopeKey
   })
 }
 
-async function executeMfaStepUp(action: AutonomousDefenseAction, sessionId: string): Promise<void> {
-  const sessionHash = createHash('sha256').update(sessionId).digest('hex').slice(0, 16)
-  const client = await getRedisClient()
-  await client.setEx(
-    `${CACHE_KEYS.THREAT_MFA_STEP_UP}:${sessionHash}`,
-    CACHE_TTL.THREAT_MFA_STEP_UP,
-    new Date().toISOString()
-  )
-  await incrementMetric(client, CACHE_KEYS.THREAT_METRICS_MFA)
+/** Con algo raro en la cuenta, lo delicado vuelve a pedir la llave, el código o la clave en todas sus sesiones. */
+async function executeMfaStepUp(action: AutonomousDefenseAction, userId: string): Promise<void> {
+  const { count } = await prisma.userSession.updateMany({ where: { userId, isActive: true, confirmadaEn: { not: null } }, data: { confirmadaEn: null } })
+  await incrementMetric(await getRedisClient(), CACHE_KEYS.THREAT_METRICS_MFA)
 
   await createAuditLog({
     action: AuditActions.AUTONOMOUS_DEFENSE_DECISION,
     category: 'security',
-    userId: (action.metadata?.userId as string | null) ?? null,
-    targetId: sessionHash,
+    userId,
+    targetId: userId,
     targetType: 'mfa-step-up',
     ipAddress: (action.metadata?.ipHash as string) ?? '',
-    metadata: { actionType: 'REQUIRE_MFA_STEP_UP', sessionHash },
+    metadata: { actionType: 'REQUIRE_MFA_STEP_UP', sesiones: count },
   })
 }
 
@@ -221,8 +215,8 @@ export async function executeActions(
           break
 
         case 'REQUIRE_MFA_STEP_UP':
-          if (context.sessionId) {
-            await executeMfaStepUp(action, context.sessionId)
+          if (typeof action.metadata?.userId === 'string') {
+            await executeMfaStepUp(action, action.metadata.userId)
             result.executed.push(action.type)
           }
           break

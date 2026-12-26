@@ -154,6 +154,7 @@ model UserSession {
   revokedAt    DateTime?
   revokeReason String?
   passkeyId    String?   // la llave de acceso con que se abrió, si fue con una
+  ingreso      String    @default("clave") // con qué se abrió: clave, dos_pasos o llave (src/lib/auth/nivel.ts)
   confirmadaEn DateTime? // cuándo se confirmó la identidad por última vez (src/lib/identidad.server.ts)
   user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 

@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { verifyAnyRole } from "@/lib/auth/dal";
+import { exigeDosPasos } from "@/lib/politica-acceso.server";
 import { prisma } from "@/lib/prisma";
 import { lookupIPs } from "@/lib/geo-ip";
 import { sesionVigente } from "@/lib/sesion-inactiva";
@@ -150,6 +151,7 @@ export default async function ProfilePage() {
             }))}
             totalActivityCount={totalActivityCount}
             llaves={{ rpID: sitioDeLlaves().rpID, iniciales: settledValue(llavesResult, [], "passkeys") }}
+            exigidos={await exigeDosPasos()}
         />
     );
 }

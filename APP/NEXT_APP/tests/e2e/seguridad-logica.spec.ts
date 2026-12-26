@@ -30,7 +30,7 @@ test.describe("sin navegador: el bloqueo de la API sin segundo factor", () => {
     });
 
     test("sin segundo factor solo pasan las páginas, el perfil y el propio ingreso", () => {
-        for (const r of ["/admin", "/admin/profile", "/api/auth/session", "/api/auth/mfa/setup", "/api/profile", "/api/audit/event"]) expect(bloqueaApiSinMfa(r, false), r).toBe(false);
+        for (const r of ["/admin", "/admin/profile", "/api/auth/session", "/api/auth/mfa/setup", "/api/profile"]) expect(bloqueaApiSinMfa(r, false), r).toBe(false);
         for (const r of ["/api/finance/accounts", "/api/admin/users", "/api/clients/share", "/api/profile/otra", "/api/authx"]) expect(bloqueaApiSinMfa(r, false), r).toBe(true);
         // Formas distintas de escribir la misma ruta.
         for (const r of ["/%61pi/finance/accounts", "//api/finance/accounts", "/API/finance/accounts", "/api/auth/../finance/accounts", "/api/%zz"]) expect(bloqueaApiSinMfa(r, false), r).toBe(true);

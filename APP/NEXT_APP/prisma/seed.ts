@@ -269,7 +269,7 @@ async function main() {
                 fullName: process.env.ADMIN_NAME || "Nicoholas Jesús Lopetegui Salazar",
                 title: "Ingeniero en Informática | Desarrollador Web Full Stack",
                 email: adminEmail,
-                phone: "+56 9 1234 5678",
+                phone: process.env.CV_TELEFONO ?? "",
                 location: "Santiago, Chile",
                 orcid: "",
                 linkedin: "linkedin.com/in/nicoholas-lopetegui",

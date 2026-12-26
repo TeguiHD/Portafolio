@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { faltaDosPasos } from "@/lib/politica-acceso.server";
 import { verifyAnyRole } from "@/lib/auth/dal";
 import { getUserEffectivePermissions } from "@/lib/permission-check";
 import { canOpenAdminDashboard, resolveAdminLandingPath } from "@/lib/admin-landing";
@@ -21,7 +22,7 @@ const A_MANO = ["/admin/cotizaciones?nueva=1", "/admin/gestion-comercial/pagos?r
 const numero = new Intl.NumberFormat("es-CL");
 export default async function Hoy() {
     const session = await verifyAnyRole();
-    if (session.user.mfaEnabled !== true) redirect("/admin/profile");
+    if (await faltaDosPasos(session.user.mfaEnabled)) redirect("/admin/profile");
 
     const permisos = await getUserEffectivePermissions(session.user.id, session.user.role);
     if (!(canOpenAdminDashboard(session.user.role) && permisos.has("dashboard.view"))) {

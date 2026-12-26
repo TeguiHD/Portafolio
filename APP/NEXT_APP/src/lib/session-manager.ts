@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { createAuditLog, AuditActions } from "@/lib/audit";
 import { createNotification } from "@/lib/notificationService";
 import type { GeoCloudflare } from "@/lib/geo-ip";
+import type { Ingreso } from "@/lib/auth/nivel";
 import { sesionCaduca, sesionVigente } from "@/lib/sesion-inactiva";
 
 const MAX_ACTIVE_SESSIONS_PER_USER = 5;
@@ -95,6 +96,10 @@ interface CreateSessionParams {
     expiresAt: Date;
     /** La llave de acceso con que se abrió, si fue con una. */
     passkeyId?: string;
+    /** Con qué se entró: decide cuánto dura y si ya confirmó quién es. */
+    ingreso: Ingreso;
+    /** ¿La cuenta ya había entrado bien desde ese lugar? Si no, se avisa aunque no haya otra sesión abierta. */
+    conocido?: boolean;
     /** País y ciudad que entrega Cloudflare con la petición de inicio de sesión. */
     geo?: GeoCloudflare | null;
 }
@@ -107,7 +112,7 @@ export async function createUserSession(params: CreateSessionParams): Promise<{
     concurrentSessions: number;
     isNewLocation: boolean;
 }> {
-    const { userId, tokenId, ipAddress, userAgent, expiresAt, geo, passkeyId } = params;
+    const { userId, tokenId, ipAddress, userAgent, expiresAt, geo, passkeyId, ingreso, conocido } = params;
     const normalizedIpAddress = normalizeIpAddress(ipAddress);
 
     const browser = getBrowserFromUserAgent(userAgent || null);
@@ -189,8 +194,8 @@ export async function createUserSession(params: CreateSessionParams): Promise<{
     }
 
     // Check if this is a new location (different IP)
-    const isNewLocation = existingSessions.length > 0 &&
-        !existingSessions.some(s => s.ipAddress === normalizedIpAddress);
+    const isNewLocation = conocido === false || (existingSessions.length > 0 &&
+        !existingSessions.some(s => s.ipAddress === normalizedIpAddress));
 
     // Check for concurrent sessions from different devices/browsers
     const differentDeviceSessions = remainingSessions.filter(
@@ -213,6 +218,7 @@ export async function createUserSession(params: CreateSessionParams): Promise<{
             countryCode,
             expiresAt,
             passkeyId,
+            ingreso,
         },
         select: { id: true },
     });
@@ -260,8 +266,8 @@ export async function createUserSession(params: CreateSessionParams): Promise<{
         await createNotification({
             type: "SESSION_FROM_NEW_LOCATION",
             priority: "MEDIUM",
-            title: "Inicio de sesión desde nueva ubicación",
-            message: `Se inició sesión desde una nueva ubicación IP. Navegador: ${browser}, Dispositivo: ${device}.`,
+            title: "Entraron a tu cuenta desde un lugar nuevo",
+            message: `${browser} en ${os}${city || country ? `, cerca de ${city || country}` : ""}. Si no fuiste tú, cierra esa sesión en Mi perfil y cambia tu clave.`,
             metadata: {
                 ip: ipAddress,
                 country,

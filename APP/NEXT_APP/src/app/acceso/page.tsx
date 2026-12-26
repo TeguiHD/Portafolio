@@ -151,34 +151,12 @@ function LoginForm({ alPedirFactor }: { alPedirFactor: (si: boolean) => void }) 
             }
 
             if (result?.error) {
-                // Log failed login attempt
-                fetch("/api/audit/event", {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        action: "login.failed",
-                        category: "auth",
-                        metadata: { email: normalizedEmail, reason: result.code || result.error }
-                    })
-                }).catch(() => { }); // Fire and forget
-
                 // Sin decir cuál de los dos falló ni si la cuenta quedó en pausa: así no se delata qué correos tienen cuenta.
                 // La segunda frase va siempre, porque tras varios intentos el servidor responde igual aunque la clave sea buena.
                 setError("El correo o la contraseña no coinciden. Tras varios intentos seguidos, el acceso se pausa unos minutos.");
                 setLoading(false);
                 return;
             }
-
-            // Log successful login
-            fetch("/api/audit/event", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    action: "login.success",
-                    category: "auth",
-                    metadata: { email: normalizedEmail }
-                })
-            }).catch(() => { }); // Fire and forget
 
             bienvenida();
         } catch (fallo) {

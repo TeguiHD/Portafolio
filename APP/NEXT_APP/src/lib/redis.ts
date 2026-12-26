@@ -138,7 +138,6 @@ export const CACHE_KEYS = {
     THREAT_IP_SCORE: 'threat:ip',
     THREAT_USER_SCORE: 'threat:user',
     THREAT_BLOCK: 'threat:block',
-    THREAT_MFA_STEP_UP: 'threat:mfa-step-up',
     THREAT_ENDPOINT_COOLDOWN: 'threat:endpoint-cooldown',
     THREAT_RATE_OVERRIDE: 'threat:ratelimit-override',
     THREAT_OFFENSE_COUNT: 'threat:offense-count',
@@ -162,7 +161,6 @@ export const CACHE_TTL = {
     THREAT_BLOCK_L1: 15 * 60,
     THREAT_BLOCK_L2: 60 * 60,
     THREAT_BLOCK_L3: 24 * 60 * 60,
-    THREAT_MFA_STEP_UP: 15 * 60,
     THREAT_COOLDOWN_L1: 5 * 60,
     THREAT_COOLDOWN_L2: 15 * 60,
     THREAT_COOLDOWN_L3: 60 * 60,
@@ -287,16 +285,8 @@ export async function checkRateLimit(
         const client = await getRedisClient();
         const key = `${CACHE_KEYS.RATE_LIMIT}:${identifier}`;
 
-        // Increment counter
-        const count = await client.incr(key);
-
-        // Set TTL on first request
-        if (count === 1) {
-            await client.expire(key, windowSeconds);
-        }
-
-        // Get remaining TTL
-        const ttl = await client.ttl(key);
+        // Todo en un solo paso: con INCR y EXPIRE por separado, un corte entre los dos dejaba el contador sin plazo para siempre.
+        const [, count, ttl] = (await client.multi().set(key, 0, { EX: windowSeconds, NX: true }).incr(key).ttl(key).exec()) as unknown as [unknown, number, number];
 
         return {
             allowed: count <= limit,

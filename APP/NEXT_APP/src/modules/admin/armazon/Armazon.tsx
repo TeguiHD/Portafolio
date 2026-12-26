@@ -35,15 +35,14 @@ interface Usuario { id: string; name: string | null; email: string; role: Role; 
  * El armazón del panel con el lenguaje del sitio, sin partículas (es una herramienta de trabajo).
  * Riel con las secciones agrupadas, barra con migas, buscador (Ctrl/⌘ K), atajos de teclado (?), avisos, tema y salida.
  * En celular: barra inferior con lo más usado y «Más» con el resto.
- * Los permisos y roles son los de siempre; sin 2FA, todo queda bloqueado y se va a Mi perfil.
+ * Si el panel exige los dos pasos y la cuenta no los tiene, todo queda bloqueado y se va a Mi perfil.
  */
-export function Armazon({ user, permisos, conteos = {}, plegados: alPartir, children }: { user: Usuario; permisos: string[]; conteos?: Conteos; plegados: string[]; children: ReactNode }) {
+export function Armazon({ user, permisos, conteos = {}, plegados: alPartir, bloqueado, children }: { user: Usuario; permisos: string[]; conteos?: Conteos; plegados: string[]; bloqueado: boolean; children: ReactNode }) {
     const ruta = usePathname() || "/admin";
     const router = useRouter();
     const atajo = useAtajo("K");
     const miga = useMigaDe(ruta), rastro = migas(ruta);
     if (miga && rastro.length) rastro[rastro.length - 1]!.nombre = miga;
-    const bloqueado = user.mfaEnabled !== true;
     const falta2fa = bloqueado && ruta !== "/admin/profile";
 
     // Algunos modales se montan en <body> con createPortal: con la clase en el body también toman el tema del panel.

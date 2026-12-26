@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse } from "next/server";
 import type { Role } from "@/generated/prisma/client";
+import { faltaDosPasos } from "@/lib/politica-acceso.server";
 import { verifySessionForApi } from "@/lib/auth/dal";
 import { FALTA_IDENTIDAD } from "@/lib/identidad";
 import { getUserEffectivePermissions } from "@/lib/permission-check";
@@ -13,6 +14,6 @@ export const CONFIRMA = () => responder({ error: "Confirma que eres tú.", codig
 export async function autorizaApuntes(): Promise<{ id: string; role: Role; permisos: Set<string> } | NextResponse> {
     const s = await verifySessionForApi(); if (!s) return responder({ error: "Tu sesión venció. Entra de nuevo." }, 401);
     const permisos = await getUserEffectivePermissions(s.user.id, s.user.role);
-    if (s.user.mfaEnabled !== true || !permisos.has("notes.own")) return responder({ error: "Sin permiso" }, 403);
+    if (await faltaDosPasos(s.user.mfaEnabled) || !permisos.has("notes.own")) return responder({ error: "Sin permiso" }, 403);
     return { id: s.user.id, role: s.user.role, permisos };
 }

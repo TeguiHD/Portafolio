@@ -16,31 +16,35 @@ import { getBrowserFromUserAgent, getOSFromUserAgent } from "@/lib/session-manag
 export const dynamic = "force-dynamic";
 const no = (error: string, status: number) => NextResponse.json({ error }, { status });
 
-const Pedido = z.object({ clave: z.string().min(1).max(1024), codigo: z.string().regex(/^\d{6}$/) });
+const Pedido = z.object({ clave: z.string().min(1).max(1024), codigo: z.string().regex(/^\d{6}$/).optional() });
 
 /**
- * Agregar una llave. Una llave reemplaza a la clave y al código juntos, así que antes de crearla se piden los dos: con una
- * sesión robada no basta para dejar una puerta propia en la cuenta.
+ * Agregar una llave. Una llave reemplaza a la clave y al código juntos, así que antes de crearla se pide la clave, y el
+ * código si la cuenta tiene los dos pasos: con una sesión robada no basta para dejar una puerta propia en la cuenta.
  */
 export async function POST(request: NextRequest) {
     const sesion = await auth();
     if (!sesion?.user?.id) return no("No autorizado.", 401);
     const pedido = Pedido.safeParse(await request.json().catch(() => null));
-    if (!pedido.success) return no("Escribe tu contraseña y el código de 6 dígitos de tu app.", 400);
+    if (!pedido.success) return no("Escribe tu contraseña y, si tienes los dos pasos, el código de 6 dígitos de tu app.", 400);
 
     const id = sesion.user.id, ipAddress = ipCliente(request.headers);
     const usuario = await prisma.user.findUnique({ where: { id }, select: { password: true, name: true, mfaEnabled: true, mfaSecret: true } });
-    if (!usuario?.mfaEnabled || !usuario.mfaSecret) return no("Activa primero la verificación en dos pasos.", 409);
+    if (!usuario) return no("No autorizado.", 401);
 
     if (!(await gastarIntentoClaveActual(id)).allowed) return no("Demasiados intentos. Espera 15 minutos.", 429);
     if (!(await verifyPassword(pedido.data.clave, usuario.password))) {
         SecurityLogger.auth({ success: false, userId: id, ipAddress, reason: "llave_clave_incorrecta" });
         return no("La contraseña no es correcta.", 400);
     }
-    if (!(await gastarIntentoMfa(id)).allowed) return no("Demasiados intentos. Espera 15 minutos.", 429);
-    if (!(verifyMFA(usuario.mfaSecret, pedido.data.codigo) && await estrenarCodigoMfa(id, pedido.data.codigo))) {
-        SecurityLogger.auth({ success: false, userId: id, ipAddress, reason: "llave_codigo_incorrecto" });
-        return no("El código no coincide. Escribe el que muestra ahora tu app.", 400);
+    if (usuario.mfaEnabled && usuario.mfaSecret) {
+        const { codigo } = pedido.data;
+        if (!codigo) return no("Escribe el código de 6 dígitos de tu app.", 400);
+        if (!(await gastarIntentoMfa(id)).allowed) return no("Demasiados intentos. Espera 15 minutos.", 429);
+        if (!(verifyMFA(usuario.mfaSecret, codigo) && await estrenarCodigoMfa(id, codigo))) {
+            SecurityLogger.auth({ success: false, userId: id, ipAddress, reason: "llave_codigo_incorrecto" });
+            return no("El código no coincide. Escribe el que muestra ahora tu app.", 400);
+        }
     }
     await Promise.all([olvidarIntentosClaveActual(id), olvidarIntentosMfa(id)]);
 
