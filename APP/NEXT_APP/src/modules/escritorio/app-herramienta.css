@@ -11,7 +11,8 @@ html:has(.app-herramienta) {
 }
 body:has(.app-herramienta) { background: var(--app-fondo); }
 
-.app-herramienta { min-height: 100svh; --ancho-sitio: 100%; --ancho-h: 100%; --margen: 0px; }
+/* El color del texto va aquí: lo que no trae uno propio heredaba el blanco del <body> y no se leía en claro. */
+.app-herramienta { min-height: 100svh; color: var(--txt); --ancho-sitio: 100%; --ancho-h: 100%; --margen: 0px; }
 /* Una herramienta angosta (un formulario) no se estira de lado a lado si la ventana se maximiza. */
 .app-herramienta[data-ancho="estrecha"] { --ancho-h: min(56rem, 100%); }
 
