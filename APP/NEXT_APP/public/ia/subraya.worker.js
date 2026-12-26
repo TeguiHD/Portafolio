@@ -8,7 +8,7 @@
 //
 // Corre con la CSP de los Workers de IA (src/proxy.ts): solo scripts y conexiones de este origen, y WebAssembly.
 import * as ort from "./tararea/ort-1.31.0-dev.20260914/ort.wasm.min.mjs";
-import { tokenizador } from "./subraya-fichas.mjs";
+import { tokenizador } from "./subraya-fichas.mjs?v=a8abd45d";
 
 const ORT = "/ia/tararea/ort-1.31.0-dev.20260914/", CARPETA = "/ia/voz/subraya-es-en-1/", DIMENSION = 384;
 
