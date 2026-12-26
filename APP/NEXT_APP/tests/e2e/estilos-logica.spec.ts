@@ -1,0 +1,44 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+
+/**
+ * Al pasar de una página a otra sin recargar, los estilos de la anterior siguen cargados. Si dos secciones usan la misma
+ * clase, la segunda se ve distinta según de dónde se venga: el 26-12-2026 «.pt svg» de la portada inflaba los botones de
+ * los juegos, y al recargar se arreglaba solo.
+ */
+const RAIZ = join(process.cwd(), "src");
+const archivos = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === "generated" ? [] : archivos(join(d, e.name))) : e.name.endsWith(".css") ? [join(d, e.name)] : []));
+const limpio = (f: string) => readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+/** Secciones que comparten estilos a propósito: cada familia cuenta como una sola. */
+const FAMILIAS: [RegExp, string][] = [
+    [/^modules\/juegos\//, "juegos"], [/^modules\/temporadas\//, "temporadas"], [/^(components\/tools|app\/herramientas|app\/insertar)\//, "herramientas"],
+    [/^(app\/admin|modules\/admin)\//, "panel"], [/^modules\/escritorio\//, "escritorio"], [/^modules\/investigacion\//, "investigacion"], [/^modules\/ia\//, "ia"],
+];
+/** Clases del armazón del sitio, hechas para que cada página las ajuste. */
+const COMUNES = new Set(["viva", "boton", "ancho", "viva-portada", "nb", "nb-marca", "nb-oculta", "mq", "par-texto", "sm", "jg-texto", "ia-oculto", "ia-opciones", "plano"]);
+const familia = (ruta: string) => FAMILIAS.find(([re]) => re.test(ruta))?.[1] ?? ruta.split("/").slice(0, 2).join("/");
+
+test("ninguna clase la definen dos secciones distintas del sitio", () => {
+    const donde = new Map<string, Set<string>>();
+    for (const f of archivos(RAIZ)) {
+        const de = familia(f.slice(RAIZ.length + 1));
+        for (const [, crudo] of limpio(f).matchAll(/([^{}]+)\{/g)) {
+            const regla = crudo!.trim(); if (regla.startsWith("@") || /^(from|to|[\d.]+%)/.test(regla)) continue;
+            for (const s of regla.split(/,(?![^(]*\))/)) {
+                const c = /^(?:(?:\.viva|:root\S*)\s+)*\.([a-z][a-z0-9-]*)/.exec(s.trim())?.[1];
+                if (c && !COMUNES.has(c)) donde.set(c, (donde.get(c) ?? new Set()).add(de));
+            }
+        }
+    }
+    expect([...donde].filter(([, d]) => d.size > 1).map(([c, d]) => `.${c}: ${[...d].sort().join(" y ")}`).sort()).toEqual([]);
+});
+
+test("ninguna animación con el mismo nombre hace dos cosas distintas", () => {
+    const cuerpos = new Map<string, Map<string, string>>();
+    for (const f of archivos(RAIZ)) for (const [, n, cuerpo] of limpio(f).matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)) {
+        const m = cuerpos.get(n!) ?? new Map<string, string>(); m.set(cuerpo!.replace(/\s+/g, ""), f.slice(RAIZ.length + 1)); cuerpos.set(n!, m);
+    }
+    expect([...cuerpos].filter(([, m]) => m.size > 1).map(([n, m]) => `${n}: ${[...m.values()].sort().join(" y ")}`).sort()).toEqual([]);
+});

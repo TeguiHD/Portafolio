@@ -102,8 +102,8 @@
 .ia-opciones input:checked + span { border-color: var(--acento); }
 .ia-opciones input:focus-visible + span { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 4px; }
 .ia-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.ap { display: grid; gap: 22px; container: aprende / inline-size; }
-.ap fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } .ap legend { margin-bottom: 7px; padding: 0; color: var(--mut); font-size: 15px; }
+.apr { display: grid; gap: 22px; container: aprende / inline-size; }
+.apr fieldset { margin: 0; padding: 0; border: 0; min-width: 0; } .apr legend { margin-bottom: 7px; padding: 0; color: var(--mut); font-size: 15px; }
 .ap-arriba { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 30px; }
 .ap-mandos { display: flex; flex-wrap: wrap; gap: 10px; }
 .ap-pegar { display: grid; gap: 8px; color: var(--txt); font-size: 15.5px; }
@@ -122,12 +122,12 @@
 .ap-figuras { display: grid; gap: 30px clamp(28px, calc(4vw / var(--z, 1)), 60px); }
 .ap-curva, .ap-mapa { display: grid; gap: 10px; align-content: start; margin: 0; min-width: 0; }
 .ap-curva figcaption, .ap-mapa figcaption { color: var(--txt); font-size: clamp(20px, calc(1.9vw / var(--z, 1)), 26px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
-.ap svg { display: block; width: 100%; height: auto; overflow: visible; }
+.apr svg { display: block; width: 100%; height: auto; overflow: visible; }
 .ap-curva { --visto: #0e8f7e; --nuevo: #c2570c; } :root:not([data-tema="claro"]) .ap-curva { --visto: #35c9b4; --nuevo: #f08c3e; }
 .ap-curva text { fill: var(--mut); font-size: 14px; font-variant-numeric: tabular-nums; }
 .ap-guia { stroke: var(--linea); stroke-width: 1; } .ap-mejor { stroke: var(--mut); stroke-width: 1.5; stroke-dasharray: 4 4; }
 .ap-visto, .ap-nuevo { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; } .ap-visto { stroke: var(--visto); } .ap-nuevo { stroke: var(--nuevo); }
-.ap-visto-p { fill: var(--visto); } .ap-nuevo-p { fill: var(--nuevo); } .ap circle { stroke: var(--sup); stroke-width: 2; }
+.ap-visto-p { fill: var(--visto); } .ap-nuevo-p { fill: var(--nuevo); } .apr circle { stroke: var(--sup); stroke-width: 2; }
 .ap-leyenda { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 0; color: var(--txt); font-size: 15px; } .ap-leyenda span { display: inline-flex; align-items: center; gap: 9px; } .ap-leyenda span::before { content: ""; width: 18px; height: 3px; border-radius: 2px; background: var(--visto); } .ap-leyenda [data-de="nuevo"]::before { background: var(--nuevo); } .ap-leyenda b { font-variant-numeric: tabular-nums; }
 .ap-mapa svg { border: 1px solid var(--linea); border-radius: 12px; aspect-ratio: 2.28 / 1.84; max-height: 340px; }
 .ap-mapa text { fill: var(--mut); font-size: .125px; font-weight: 600; transition: transform .22s linear; } .ap-mapa text[data-vocal] { fill: var(--acento); font-weight: 800; }
@@ -137,7 +137,7 @@
 .ap-mira { display: flex; flex-wrap: wrap; gap: 3px; margin: 0; font-size: clamp(24px, calc(2.6vw / var(--z, 1)), 34px); font-weight: 700; line-height: 1.2; color: var(--txt); } .ap-mira span, .ap-mira i { min-width: .82em; padding: 5px 4px; border-radius: 6px; text-align: center; background: color-mix(in srgb, var(--acento) calc(var(--mira, 0) * 62%), transparent); transition: background-color .2s; } .ap-mira i { font-style: normal; color: var(--mut); border-bottom: 2px solid var(--acento); border-radius: 0; }
 .ap-barras { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; min-height: 262px; align-content: start; } .ap-barras li { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 3.4em; align-items: center; gap: 12px; color: var(--txt); font-size: 16px; min-height: 26px; } .ap-barras span { font-weight: 700; text-align: right; } .ap-barras b { color: var(--mut); font-weight: 500; font-variant-numeric: tabular-nums; }
 .ap-barras i { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--acento); transform-origin: 0 50%; transform: scaleX(max(.006, var(--p))); transition: transform .18s ease-out; }
-.ap-mas { display: grid; gap: 16px; justify-items: start; margin-top: 26px; }
+.apr-mas { display: grid; gap: 16px; justify-items: start; margin-top: 26px; }
 @container aprende (min-width: 760px) { .ap-hitos > li { grid-template-columns: 150px minmax(0, 1fr); align-items: baseline; } .ap-figuras { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .ap-sigue-cuerpo { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
 @media (prefers-reduced-motion: reduce) { .ap-mapa text, .ap-barras i, .ap-mira span, .ia-opciones span { transition: none; } }
 

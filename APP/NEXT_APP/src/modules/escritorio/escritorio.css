@@ -299,7 +299,7 @@
 .es-fallo svg { margin-bottom: 6px; }
 .es-fallo a { margin-top: 8px; color: var(--es-acento); text-underline-offset: 3px; }
 /* En las apps, el contenido se puede seleccionar y copiar (el resto del escritorio no, como en un sistema). */
-.es-cuerpo :is(.no-lista, .fo-info, .cf-datos, .co-chip, .ex-detalle p, .es-fallo) { user-select: text; -webkit-user-select: text; }
+.es-cuerpo :is(.es-titulares, .fo-info, .cf-datos, .co-chip, .ex-detalle p, .es-fallo) { user-select: text; -webkit-user-select: text; }
 .es-acerca-acciones { display: flex; justify-content: center; gap: 8px; margin-top: 18px; }
 
 /* ---------- Encendido y bloqueo ---------- */

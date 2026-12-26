@@ -177,7 +177,7 @@ export function Angulo() {
                 </div>
 
                 <div className="cu-datos">
-                    <p className="an-numero"><b>{numero === null ? "–" : grados(numero)}</b><span>{rotulo}</span></p>
+                    <p className="an-cuanto"><b>{numero === null ? "–" : grados(numero)}</b><span>{rotulo}</span></p>
                     {estado !== "foto" && <dl className="cu-mas"><div><dt>Lo más doblado</dt><dd>{r.maximo === null ? "–" : grados(r.maximo)}</dd></div><div><dt>Lo más estirado</dt><dd>{r.minimo === null ? "–" : grados(r.minimo)}</dd></div><div><dt>Repeticiones</dt><dd>{r.repeticiones.length}</dd></div></dl>}
                     {estado !== "foto" && curva.length > 2 && (
                         <figure className="an-curva"><figcaption>{que}, en grados{quieto ? ". Recorre la línea para ver cada momento" : ""}</figcaption>

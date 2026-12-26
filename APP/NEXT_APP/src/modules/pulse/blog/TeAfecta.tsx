@@ -87,7 +87,7 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
                         <path className="ra-cruz" d="M100 4V196M4 100H196" />
                         <g className="ra-barrido"><path d="M100 100L100 4A96 96 0 0 1 167.9 32.1Z" /><path className="ra-aguja" d="M100 100L167.9 32.1" /></g>
                         {puntos.map((q) => <circle key={q.id} className="ra-punto" data-reciente={q.reciente || undefined} data-lejos={(mirando && mirando !== q.programa) || undefined} cx={q.x} cy={q.y} r={q.reciente ? 3.4 : 2.3} style={{ "--g": q.giro } as CSSProperties} />)}
-                        <circle className="ra-centro" cx="100" cy="100" r="3" />
+                        <circle className="ra-medio" cx="100" cy="100" r="3" />
                     </svg>
                     <p><span>Al centro, lo de esta semana</span><span>Al borde, hace tres meses</span></p>
                 </div>

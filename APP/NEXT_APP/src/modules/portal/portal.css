@@ -57,7 +57,7 @@
 .pa-vista button { border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* ---- Mis documentos ---- */
-.po-salir { margin-top: 26px; }
+.pl-salir { margin-top: 26px; }
 .po-lista { margin-top: 56px; }
 .po-lista h2 { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--mut); }
 .po-lista h2 small { font: 500 13px var(--mono); margin-left: 4px; }

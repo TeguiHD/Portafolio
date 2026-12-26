@@ -1,25 +1,25 @@
 /* Un punto por sitio. Un solo color: lo elegido se enciende con la luz de las ventanas. */
-.pt { margin: 48px 0 0; }
-.pt figcaption { display: grid; gap: 4px; }
-.pt figcaption b { font-size: clamp(20px, calc(2vw / var(--z, 1)), 26px); line-height: 1.25; font-weight: 700; }
-.pt figcaption span { color: var(--mut); font-size: 16px; }
-.pt-lienzo { margin-top: 18px; }
-.pt svg { display: block; width: 100%; height: auto; overflow: visible; }
-.pt-puntos { fill: none; stroke: var(--txt); stroke-width: .74; stroke-linecap: round; opacity: .78; transition: opacity .3s, stroke .3s; }
-.pt-puntos[data-apagado] { opacity: .18; }
-.pt-puntos[data-elegido] { stroke: var(--boton); opacity: 1; }
-:root[data-tema="claro"] .pt-puntos[data-elegido] { stroke: #b4540a; }
-.pt-mediana { stroke: var(--boton); stroke-width: .16; transition: translate .5s var(--curva); }
-:root[data-tema="claro"] .pt-mediana { stroke: #b4540a; }
-.pt text { fill: var(--mut); font-size: 1.35px; text-anchor: middle; }
-.pt-grupos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
-.pt-grupos button { padding: 8px 13px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: none; color: var(--txt); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
-.pt-grupos button small { margin-left: 4px; font-size: 14px; font-weight: 400; color: var(--mut); }
-.pt-grupos button:hover { border-color: var(--txt); }
-.pt-grupos button[aria-pressed="true"] { background: var(--txt); border-color: var(--txt); color: var(--fondo); }
-.pt-grupos button[aria-pressed="true"] small { color: inherit; }
-.pt-grupos button:focus-visible { outline: 3px solid var(--txt); outline-offset: 3px; }
+.pun { margin: 48px 0 0; }
+.pun figcaption { display: grid; gap: 4px; }
+.pun figcaption b { font-size: clamp(20px, calc(2vw / var(--z, 1)), 26px); line-height: 1.25; font-weight: 700; }
+.pun figcaption span { color: var(--mut); font-size: 16px; }
+.pun-lienzo { margin-top: 18px; }
+.pun svg { display: block; width: 100%; height: auto; overflow: visible; }
+.pun-puntos { fill: none; stroke: var(--txt); stroke-width: .74; stroke-linecap: round; opacity: .78; transition: opacity .3s, stroke .3s; }
+.pun-puntos[data-apagado] { opacity: .18; }
+.pun-puntos[data-elegido] { stroke: var(--boton); opacity: 1; }
+:root[data-tema="claro"] .pun-puntos[data-elegido] { stroke: #b4540a; }
+.pun-mediana { stroke: var(--boton); stroke-width: .16; transition: translate .5s var(--curva); }
+:root[data-tema="claro"] .pun-mediana { stroke: #b4540a; }
+.pun text { fill: var(--mut); font-size: 1.35px; text-anchor: middle; }
+.pun-grupos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+.pun-grupos button { padding: 8px 13px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: none; color: var(--txt); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.pun-grupos button small { margin-left: 4px; font-size: 14px; font-weight: 400; color: var(--mut); }
+.pun-grupos button:hover { border-color: var(--txt); }
+.pun-grupos button[aria-pressed="true"] { background: var(--txt); border-color: var(--txt); color: var(--fondo); }
+.pun-grupos button[aria-pressed="true"] small { color: inherit; }
+.pun-grupos button:focus-visible { outline: 3px solid var(--txt); outline-offset: 3px; }
 @media (max-width: 900px) {
-  .pt { margin-top: 28px; }
-  .pt text { font-size: 2.6px; }
+  .pun { margin-top: 28px; }
+  .pun text { font-size: 2.6px; }
 }

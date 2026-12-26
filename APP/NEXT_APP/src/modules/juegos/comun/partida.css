@@ -110,6 +110,10 @@
 .pt-puestos li:nth-child(even) { --c: #fb923c; }
 .pt-puestos b { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--c); color: #0f1a31; }
 .pt-puestos .gl { width: 32px; height: 32px; }
+/* Cinco o seis: dos filas que se llenan por columna. Los puestos se alternan por equipo, así que cada fila es un equipo. */
+.pt-puestos[data-dos-filas] { grid-template: repeat(2, auto) / none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.pt-puestos[data-dos-filas] b { width: 48px; height: 48px; }
+.pt-puestos[data-dos-filas] .gl { width: 27px; height: 27px; }
 .pt-puestos li[data-vacio] { color: var(--mut); font-weight: 500; }
 .pt-puestos li[data-vacio] b { background: none; color: var(--mut); border: 2px dashed var(--linea-2); }
 .pt-puestos li[data-espera] b { border-color: var(--c); animation: pt-espera 1.8s ease-in-out infinite; }
@@ -125,12 +129,14 @@
 .pt-sala form label { color: var(--mut); font-size: 15px; }
 /* Lo mismo sobre la cancha, mientras no se juega. */
 .pt-previa { --mut: #c3cee2; --txt: #fff; --linea-2: rgb(255 255 255 / .4); display: grid; justify-items: center; gap: 14px; max-width: min(92cqi, 360px); padding: 22px 26px; border-radius: 20px; background: rgb(9 13 22 / .78); color: #fff; text-align: center; }
-.pt-previa .pt-puestos { grid-auto-flow: column; grid-template-columns: none; gap: 22px; }
+.pt-previa .pt-puestos:not([data-dos-filas]) { grid-auto-flow: column; grid-template-columns: none; gap: 22px; }
+.pt-previa .pt-puestos[data-dos-filas] { gap: 12px 20px; }
 .pt-previa p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 /* En una cancha chica (el teléfono, o acostado) los puestos ya están al lado: aquí quedan la frase y el botón. */
 :is(.pi-centro, .po-centro, .ra-centro, .du-centro, .cc-centro) { container: encima / size; }
 /* Con la tarjeta de la sala encima, un marcador en cero solo estorba. */
 :is(.pi-escenario, .po-escenario, .ra-escenario, .du-escenario)[data-momento="antes"]:has(.pt-previa) :is(.pi-tanteo, .po-tanteo, .ra-tanteo, .du-gente) { visibility: hidden; }
+@container encima (max-height: 370px) { .pt-previa .pt-puestos[data-dos-filas] { display: none; } }
 @container encima (max-height: 290px) { .pt-previa { gap: 9px; padding: 12px 16px; } .pt-previa .pt-puestos, .pt-previa p[data-larga] { display: none; } .pt-previa p { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .pt-puestos b { animation: none !important; } }
 html[data-pausa] .pt-puestos li[data-espera] b { animation: none; }

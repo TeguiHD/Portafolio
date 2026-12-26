@@ -40,9 +40,9 @@ export function Noticias({ alAbrirBlog }: { alAbrirBlog(): void }) {
                     <button type="button" className="es-primario" onClick={() => void cargar()}>Reintentar</button>
                 </div>
             ) : estado === "cargando" && !items ? (
-                <div className="no-lista" aria-busy="true" aria-label="Cargando titulares">{Array.from({ length: 6 }, (_, i) => <span key={i} className="no-fantasma" />)}</div>
+                <div className="es-titulares" aria-busy="true" aria-label="Cargando titulares">{Array.from({ length: 6 }, (_, i) => <span key={i} className="no-fantasma" />)}</div>
             ) : (
-                <div className="no-lista">
+                <div className="es-titulares">
                     {destacada && (
                         <a className="no-destacada" href={destacada.url} target="_blank" rel="noopener noreferrer">
                             <small>{destacada.source}<span>{destacada.timestampLabel}</span></small>

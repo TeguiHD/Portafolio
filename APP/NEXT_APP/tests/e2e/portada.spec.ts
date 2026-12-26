@@ -95,7 +95,7 @@ test.describe("portada", () => {
             const pares = await page.evaluate(() => {
                 const fondo = getComputedStyle(document.body).backgroundColor;
                 const de = (s: string) => { const e = document.querySelector(s)!, c = getComputedStyle(e); return [s, c.color, c.backgroundColor === "rgba(0, 0, 0, 0)" ? fondo : c.backgroundColor] as const; };
-                return [".bajada", ".py-nombres [aria-selected=false]", ".elige [aria-selected=false]", ".boton.lleno", ".he-cajones [aria-selected=false]", ".pt figcaption span", ".rin-otros span"].map(de);
+                return [".bajada", ".py-nombres [aria-selected=false]", ".elige [aria-selected=false]", ".boton.lleno", ".he-cajones [aria-selected=false]", ".pun figcaption span", ".rin-otros span"].map(de);
             });
             for (const [s, a, b] of pares) expect(contraste(a, b), `${tema}: ${s} ${a} sobre ${b}`).toBeGreaterThanOrEqual(4.5);
         }
@@ -179,14 +179,14 @@ test.describe("portada: índice y noticias", () => {
     test("elegir una categoría enciende sus puntos, dice su mediana y ofrece verla", async ({ page }) => {
         await page.goto(PORTADA);
         await hidratada(page);
-        const g = page.getByRole("group", { name: "Destacar una categoría" }), todos = await page.locator(".pt figcaption b").innerText();
+        const g = page.getByRole("group", { name: "Destacar una categoría" }), todos = await page.locator(".pun figcaption b").innerText();
         await g.getByRole("button").nth(1).click();
         await expect(g.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
-        await expect(page.locator(".pt figcaption b")).not.toHaveText(todos);
-        await expect(page.locator(".pt-puntos[data-elegido]")).toHaveCount(1);
+        await expect(page.locator(".pun figcaption b")).not.toHaveText(todos);
+        await expect(page.locator(".pun-puntos[data-elegido]")).toHaveCount(1);
         await expect(page.locator("#indice .enlace-ir")).toHaveAttribute("href", /^\/indice-web-chilena\//);
         await g.getByRole("button", { name: /^Todos/ }).click();
-        await expect(page.locator(".pt figcaption b")).toHaveText(todos);
+        await expect(page.locator(".pun figcaption b")).toHaveText(todos);
     });
 
     test("hay titulares con su fuente, o se dice que no cargaron; y siempre se llega al blog", async ({ page }) => {

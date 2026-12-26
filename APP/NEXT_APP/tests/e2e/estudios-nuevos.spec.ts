@@ -78,7 +78,7 @@ test.describe("estudios del río, el aprendizaje subliminal y adivinar", () => {
     test("adivinar: pasar todo vale cero con cualquier regla, y la balanza cambia de ganador", async ({ page }) => {
         const mal = errores(page); await page.goto("/investigacion/adivinar");
         await page.getByRole("button", { name: "Empezar" }).click();
-        for (let i = 0; i < 10; i++) { await expect(page.locator(".ad")).toHaveAttribute("data-pregunta", String(i)); await page.getByRole("button", { name: "No sé" }).click(); }
+        for (let i = 0; i < 10; i++) { await expect(page.locator(".adi")).toHaveAttribute("data-pregunta", String(i)); await page.getByRole("button", { name: "No sé" }).click(); }
         await expect(page.getByRole("heading", { name: "0 buenas, 0 malas y 10 sin responder" })).toBeVisible();
         const filas = page.locator(".ad-tabla tbody tr"); await expect(filas).toHaveCount(3);
         await expect(filas.nth(0)).toContainText("+2 en promedio"); await expect(filas.nth(1)).toContainText("0 en promedio"); await expect(filas.nth(2)).toContainText("−22 en promedio");

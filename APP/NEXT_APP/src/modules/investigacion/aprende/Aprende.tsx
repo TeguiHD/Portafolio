@@ -73,7 +73,7 @@ export function Aprende() {
 
     const letrasVistas = useMemo(() => [...antes.toLowerCase()].filter((x) => listo?.abc.includes(x)), [antes, listo]), mira = sigue?.mira.length === letrasVistas.length + 1 ? sigue.mira : null, reales = va?.salidas.filter((s) => s.real).length ?? 0, puedeMejor = !!va && va.mejor > 0 && va.paso > va.mejor + 60;
     return (
-        <div className="hm-experimento ap" data-anda={anda || undefined} data-paso={va?.paso ?? ""}>
+        <div className="hm-experimento apr" data-anda={anda || undefined} data-paso={va?.paso ?? ""}>
             <div className="ap-arriba">
                 <fieldset className="ap-textos">
                     <legend>¿Con qué aprende?</legend>
@@ -114,7 +114,7 @@ export function Aprende() {
                             <ol className="ap-barras" aria-label="Las letras que espera">{(sigue?.letras ?? []).map((x) => <li key={x.letra}><span>{visible(x.letra)}</span><i style={{ "--p": x.p } as CSSProperties} /><b>{numero(x.p * 100)} %</b></li>)}</ol>
                         </div>
                     </div>
-                    <div className="ap-mas"><button type="button" className="boton linea" onClick={() => decir({ t: "escribe", id: ++pedido.current, antes, temperatura, version, cuantos: 8 })}>Que termine la frase</button>{escrito.length > 0 && <Salidas de={escrito} />}</div>
+                    <div className="apr-mas"><button type="button" className="boton linea" onClick={() => decir({ t: "escribe", id: ++pedido.current, antes, temperatura, version, cuantos: 8 })}>Que termine la frase</button>{escrito.length > 0 && <Salidas de={escrito} />}</div>
                 </div>
             </div>}
         </div>

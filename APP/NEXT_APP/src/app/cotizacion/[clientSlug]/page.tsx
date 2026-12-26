@@ -104,7 +104,7 @@ export default async function PanelClientePage({ params }: { params: Promise<{ c
                     <p className="po-nota">Tu sesión queda abierta 30 días en este dispositivo. Usa «Salir» si es un equipo compartido.</p>
                 </div>
             }>
-            <form action={salirPortalAction} className="po-salir">
+            <form action={salirPortalAction} className="pl-salir">
                 <button type="submit" className="boton linea chico">{sesion.vista ? "Salir de la vista" : "Salir"}</button>
             </form>
         </PaginaAcceso>

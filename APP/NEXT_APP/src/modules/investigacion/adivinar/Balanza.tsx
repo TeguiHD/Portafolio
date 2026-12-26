@@ -32,9 +32,9 @@ export function Balanza() {
             </div>
             <svg viewBox={`0 0 ${W} 312`} role="img" aria-label={`Con un descuento de ${num(castigo, 2)}, ${ADIVINA.modelo} queda en ${num(a)} y ${CALLA.modelo} en ${num(b)} por cada 100 preguntas. Empatan con un descuento de ${num(EMPATE, 3)}.`}>
                 {[-50, -25, 0, 25].map((v) => <g key={v}><line x1={X0} x2={X1} y1={py(v)} y2={py(v)} className={v === 0 ? "ad-cero" : "ad-guia"} /><text x={X0 - 8} y={py(v) + 5} textAnchor="end">{v}</text></g>)}
-                {MARCAS.map((m) => <g key={m.c}><text x={px(m.c)} y={Y1 + 20} textAnchor={m.c === 1 ? "end" : m.c === 0 ? "start" : "middle"}>{num(m.c, 2)}</text><text x={px(m.c)} y={Y1 + 20 + 16 * m.fila} textAnchor={m.c === 1 ? "end" : m.c === 0 ? "start" : "middle"} className="ad-marca">{m.t}</text></g>)}
+                {MARCAS.map((m) => <g key={m.c}><text x={px(m.c)} y={Y1 + 20} textAnchor={m.c === 1 ? "end" : m.c === 0 ? "start" : "middle"}>{num(m.c, 2)}</text><text x={px(m.c)} y={Y1 + 20 + 16 * m.fila} textAnchor={m.c === 1 ? "end" : m.c === 0 ? "start" : "middle"} className="adi-marca">{m.t}</text></g>)}
                 <line x1={px(EMPATE)} x2={px(EMPATE)} y1={Y0} y2={Y1} className="ad-empate" />
-                <text x={px(EMPATE) + 6} y={Y0 + 12} className="ad-marca">empatan en {num(EMPATE, 2)}</text>
+                <text x={px(EMPATE) + 6} y={Y0 + 12} className="adi-marca">empatan en {num(EMPATE, 2)}</text>
                 <line x1={px(castigo)} x2={px(castigo)} y1={Y0} y2={Y1} className="ad-ahora" />
                 {([[ADIVINA, "adivina"], [CALLA, "calla"]] as const).map(([m, k]) => {
                     const v1 = puntaje(m.bien, m.mal, 1), v = puntaje(m.bien, m.mal, castigo);
