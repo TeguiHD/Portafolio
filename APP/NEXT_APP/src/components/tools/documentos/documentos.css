@@ -44,7 +44,6 @@
 .do-papel { display: grid; box-sizing: border-box; background: #fff; box-shadow: 0 0 0 1px var(--linea-2); overflow: hidden; }
 .do-papel img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; transition: rotate .25s var(--curva); }
 .do-barra { display: flex; flex-wrap: wrap; gap: 8px; }
-.do-avance { width: 100%; height: 8px; accent-color: var(--boton); }
 
 .do-comparar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .do-comparar figure { margin: 0; } .do-comparar figcaption { margin-top: 8px; font-size: 15px; font-variant-numeric: tabular-nums; }
 
@@ -85,3 +84,5 @@
 .ch-area { fill: color-mix(in srgb, var(--boton) 26%, transparent); } .ch-linea { fill: none; stroke: var(--boton); stroke-width: 2.5; vector-effect: non-scaling-stroke; } :root[data-tema="claro"] .ch-linea { stroke: #b4540a; } .ch-base { fill: none; stroke: var(--mut); stroke-width: 1.5; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
 .ch-eje { display: flex; justify-content: space-between; margin-top: 6px; font-size: 14px; color: var(--mut); }
 .ch-tabla { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; } .ch-tabla :is(th, td) { padding: 8px 6px; border-bottom: 1px solid var(--linea); text-align: right; } .ch-tabla :is(th, td):first-child { text-align: left; } .ch-tabla th { font-weight: 600; color: var(--mut); }
+/* En una pantalla táctil no hay nada que soltar. */
+@media (pointer: coarse) { .do-soltar { display: none; } }

@@ -49,7 +49,7 @@ export function ZonaArchivos({ clases, varios = false, chica = false, titulo, al
             <label htmlFor={id}>
                 <svg viewBox="0 0 24 24" width={chica ? 20 : 34} height={chica ? 20 : 34} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" /></svg>
                 <b>{titulo}</b>
-                {chica ? null : <span>O suéltalo en cualquier parte de la página</span>}
+                {chica ? null : <span className="do-soltar">O suéltalo en cualquier parte de la página</span>}
             </label>
             <p className="do-aviso" role="status">{aviso}</p>
         </div>

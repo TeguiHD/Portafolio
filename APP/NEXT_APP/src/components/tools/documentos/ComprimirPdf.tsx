@@ -83,7 +83,7 @@ export function ComprimirPdf() {
             <LadoCabecera titulo="Más liviano" />
             <Selector etiqueta="Cuánto achicar" valor={nivel} alCambiar={(n) => { setNivel(n); if (doc) void comprimir(doc.d, n); }} opciones={[{ valor: "poco", texto: "Poco" }, { valor: "medio", texto: "Medio" }, { valor: "mucho", texto: "Mucho" }]} />
             <p className="cl-nota">{DICE[nivel]}</p>
-            <div className="md-cifra"><p className="md-rotulo">{hecho ? `De ${peso(antes)} a ${peso(ahora)}` : "Pesa"}</p><p className="md-grande">{hecho ? (baja ? `${baja} % menos` : "Igual") : doc ? peso(antes) : "…"}</p></div>
+            {doc ? <div className="md-cifra"><p className="md-rotulo">{hecho ? `De ${peso(antes)} a ${peso(ahora)}` : "Pesa"}</p><p className="md-grande">{hecho ? (baja ? `${baja} % menos` : "Igual") : peso(antes)}</p></div> : null}
             {avance !== null ? <progress className="do-avance" value={avance} max={1} aria-label="Avance" /> : null}
             <div className="md-fila-acciones"><Accion principal disabled={!hecho || ocupado} onClick={() => { descargarBlob(new Blob([hecho!.bytes as BlobPart], { type: "application/pdf" }), `${nombreArchivo(doc!.d.nombre, "documento")}-liviano.pdf`); trackImmediate("download", { type: nivel }); }}>Descargar</Accion></div>
             <p className={`cl-estado ${dicho.mal ? "cl-mal" : ""}`} role="status">{ocupado && !espera ? "Trabajando…" : dicho.texto}</p>
