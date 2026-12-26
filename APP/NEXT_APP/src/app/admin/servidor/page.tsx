@@ -21,6 +21,7 @@ export default async function Servidor({ searchParams }: { searchParams: Promise
     const [e, vivo, tramos] = await Promise.all([estadoServidor(), maquinaAhora(), historiaMaquina(dias)]), ahora = new Date(), avisos = avisosDe(e, ahora), hace = (d: Date) => duracion(ahora.getTime() - d.getTime());
     const datos: [string, string, string?][] = [
         ["Último respaldo", e.respaldo ? `hace ${hace(e.respaldo.fecha)}` : "sin registro", e.respaldo ? peso(e.respaldo.bytes) : undefined],
+        ...(e.copiaFuera ? [["Copia fuera de la casa", e.copiaFuera.ultima ? `hace ${hace(e.copiaFuera.ultima)}` : "nunca ha salido", e.copiaFuera.bien ? undefined : "la última no salió"] as [string, string, string?]] : []),
         ["Base de datos", e.base ? peso(e.base.bytes) : "no responde", e.base ? `responde en ${e.base.ms.toLocaleString("es-CL", { maximumFractionDigits: 1 })} ms, ${e.base.conexiones} conexiones` : undefined],
         ["Redis", e.redis ? peso(e.redis.bytes) : "no responde", e.redis ? `responde en ${e.redis.ms.toLocaleString("es-CL", { maximumFractionDigits: 1 })} ms` : undefined],
         ["Máquina encendida", `hace ${hace(e.maquinaDesde)}`],

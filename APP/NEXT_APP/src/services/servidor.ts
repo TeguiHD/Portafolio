@@ -64,11 +64,18 @@ async function respaldo() {
     const d = JSON.parse(t) as { fecha?: unknown; bytes?: unknown }, fecha = new Date(String(d.fecha));
     return Number.isNaN(fecha.getTime()) ? null : { fecha, bytes: Number(d.bytes) || 0 };
 }
+/** También de respaldo.sh: cómo le fue a la copia que se manda por correo. */
+async function copiaFuera() {
+    const t = await leer(process.env.ESTADO_COPIA || "/estado/respaldo-correo.json");
+    if (!t) return null;
+    const d = JSON.parse(t) as { bien?: unknown; ultima?: unknown }, ultima = typeof d.ultima === "string" && d.ultima ? new Date(d.ultima) : null;
+    return { bien: d.bien === true, ultima: ultima && !Number.isNaN(ultima.getTime()) ? ultima : null };
+}
 
 export async function estadoServidor(): Promise<EstadoServidor> {
-    const [m, d, s, b, r, copia] = await Promise.all([intentar("memoria", memoria), intentar("disco", disco), sitio(), intentar("base", base), intentar("redis", redis), intentar("respaldo", respaldo)]);
+    const [m, d, s, b, r, copia, afuera] = await Promise.all([intentar("memoria", memoria), intentar("disco", disco), sitio(), intentar("base", base), intentar("redis", redis), intentar("respaldo", respaldo), intentar("copia fuera", copiaFuera)]);
     return {
-        memoria: m, disco: d, sitio: s, base: b, redis: r, respaldo: copia, carga: { minuto: os.loadavg()[0]!, nucleos: os.availableParallelism() }, maquinaDesde: new Date(Date.now() - os.uptime() * 1000),
+        memoria: m, disco: d, sitio: s, base: b, redis: r, respaldo: copia, copiaFuera: afuera, carga: { minuto: os.loadavg()[0]!, nucleos: os.availableParallelism() }, maquinaDesde: new Date(Date.now() - os.uptime() * 1000),
         servicios: { correo: !!(process.env.AVISO_CONTACTO_URL && process.env.AVISO_CONTACTO_TOKEN), ia: !!(process.env.IA_PANEL_URL && process.env.IA_PANEL_TOKEN), push: !!(process.env.WEB_PUSH_VAPID_PUBLIC_KEY && process.env.WEB_PUSH_VAPID_PRIVATE_KEY) },
         fuentes: { total: saludFuentes().length, caidas: saludFuentes().filter((f) => !f.bien) },
     };

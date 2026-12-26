@@ -10,6 +10,8 @@ export interface EstadoServidor {
     base: { bytes: number; conexiones: number; ms: number; tablas: { nombre: string; bytes: number; filas: number }[] } | null;
     redis: { bytes: number; ms: number } | null;
     respaldo: { fecha: Date; bytes: number } | null;
+    /** La copia cifrada que sale de la casa por correo: si la última salió y cuándo fue la última que sí. Null si no se sabe. */
+    copiaFuera?: { bien: boolean; ultima: Date | null } | null;
     /** Servicios de afuera: true si están configurados. */
     servicios: { correo: boolean; ia: boolean; push: boolean };
     /** Las fuentes del blog: cuántas se leen y cuáles no responden (`desde`: cuándo empezó). */
@@ -46,6 +48,7 @@ export function avisosDe(e: EstadoServidor, ahora = new Date()): Aviso[] {
         const edad = ahora.getTime() - e.respaldo.fecha.getTime();
         if (edad > 30 * HORA) pon("respaldo", true, `El último respaldo es de hace ${duracion(edad)}`, "Debería haber uno por día. Revisa backups/respaldo.log en la VM.");
     }
+    if (e.copiaFuera && !e.copiaFuera.bien) pon("copia-fuera", false, e.copiaFuera.ultima ? `La copia de respaldo no sale por correo desde hace ${duracion(ahora.getTime() - e.copiaFuera.ultima.getTime())}` : "La copia de respaldo por correo nunca ha salido", "El respaldo del día está en la VM y en el PC, los dos en la misma casa. Falta activar la cuenta de Brevo.");
     if (e.disco) { const p = porciento(e.disco.usado, e.disco.total); if (p >= 85) pon("disco", p >= 93, `Al disco le queda ${peso(e.disco.total - e.disco.usado)}`, "Lo que más crece son las imágenes viejas del sitio y los respaldos."); }
     if (e.memoria) { const p = porciento(e.memoria.usada, e.memoria.total); if (p >= 90) pon("memoria", p >= 96, `La memoria está al ${p} %`, "Si sigue así, el sistema empieza a cerrar procesos."); }
     if (e.sitio.tope && porciento(e.sitio.usada, e.sitio.tope) >= 90) pon("sitio", false, "El sitio está cerca de su tope de memoria", "Si lo pasa, el contenedor se reinicia solo y corta las visitas unos segundos.");
