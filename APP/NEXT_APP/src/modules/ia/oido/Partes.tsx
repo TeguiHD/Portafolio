@@ -29,7 +29,7 @@ export function Elegir({ ajustes, cambiar, enVivo, ocupado }: { ajustes: Ajustes
                 <div className="oi-sonidos">
                     {FAMILIAS.map((f) => (
                         <div key={f}>
-                            <h4>{f}</h4>
+                            <h3>{f}</h3>
                             {SONIDOS.filter((s) => s.familia === f).map((s) => { const v = ajustes.sonidos[s.clave] ?? "no"; return enVivo ? (
                                 <div key={s.clave} className="oi-sonido" role="radiogroup" aria-labelledby={`${id}-${s.clave}`}>
                                     <span id={`${id}-${s.clave}`}>{s.nombre}</span>
