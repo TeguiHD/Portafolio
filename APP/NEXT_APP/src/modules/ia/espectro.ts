@@ -29,16 +29,17 @@ export function fft(re: Float32Array, im: Float32Array) {
 /**
  * `columnas` cortes parejos a lo largo del audio, cada uno con una ventana de `tam` muestras (Hann); de 0 a `hastaHz`.
  * La energía se pasa a decibeles y se estira entre el piso y el techo del propio audio, así se ve igual de fuerte o de bajo.
+ * En un audio largo cada columna son muchos cortes: con `cortes` se queda con lo más alto de varios, para que un canto corto no se pierda.
  */
-export function espectrograma(audio: Float32Array, hz: number, columnas = 600, tam = 512, hastaHz = 12000): Espectro {
-    const filas = Math.min(tam / 2, Math.round((hastaHz / hz) * tam)), datos = new Float32Array(columnas * filas);
+export function espectrograma(audio: Float32Array, hz: number, columnas = 600, tam = 512, hastaHz = 12000, cortes = 1): Espectro {
+    const filas = Math.min(tam / 2, Math.round((hastaHz / hz) * tam)), datos = new Float32Array(columnas * filas).fill(-100);
     const re = new Float32Array(tam), im = new Float32Array(tam), hann = Float32Array.from({ length: tam }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / tam));
     const paso = Math.max(1, (audio.length - tam) / Math.max(1, columnas - 1));
-    for (let c = 0; c < columnas; c++) {
-        const de = Math.floor(c * paso);
+    for (let k = 0; k < columnas * cortes; k++) {
+        const c = Math.floor(k / cortes), de = Math.floor((k / cortes) * paso);
         for (let i = 0; i < tam; i++) { re[i] = (audio[de + i] ?? 0) * hann[i]; im[i] = 0; }
         fft(re, im);
-        for (let f = 0; f < filas; f++) datos[c * filas + f] = 10 * Math.log10(re[f] * re[f] + im[f] * im[f] + 1e-10);
+        for (let f = 0; f < filas; f++) datos[c * filas + f] = Math.max(datos[c * filas + f], 10 * Math.log10(re[f] * re[f] + im[f] * im[f] + 1e-10));
     }
     const orden = Float32Array.from(datos).sort(), piso = orden[Math.floor(orden.length * 0.2)], techo = orden[Math.floor(orden.length * 0.995)];
     for (let i = 0; i < datos.length; i++) datos[i] = Math.min(1, Math.max(0, (datos[i] - piso) / Math.max(1, techo - piso)));

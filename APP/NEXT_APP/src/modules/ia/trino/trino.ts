@@ -1,21 +1,20 @@
 /**
- * Lo que «Trino» hace con el audio antes y después del modelo (Perch v2 podado a las aves y anfibios de Chile, en
- * public/ia/trino.worker.js). Sin DOM: lo usan el componente y sus pruebas.
- *
- * Medido con 194 grabaciones de Chile subidas a iNaturalist después de que se publicó el modelo (83 especies): sin la
- * región acierta a la primera el 74 % y entre las tres primeras el 87 %; con la región, 76 % y 89 %.
+ * Lo que «Trino» hace con el audio antes y después del modelo (BirdNET+ V3, podado a las aves y anfibios de Chile, en
+ * public/ia/trino.worker.js). Sin DOM: lo usan el componente y sus pruebas. Las cifras salen de scripts/modelos/trino-medir.py.
  */
 export const HZ = 32000;
-/** El modelo escucha de a 5 segundos. */
-export const VENTANA = 5 * HZ;
-export const SALTO = VENTANA / 2;
-export const MAX_S = 60;
-/** Por debajo de este puntaje (el más alto entre las aves) no se oye un ave con claridad: el ruido y la voz quedan bajo 6,2. */
-export const UMBRAL = 6.5;
-/** Cuánto pesa lo que se ha registrado en la zona: 0,3 fue lo que mejor anduvo en la medición. */
-const PESO_PREVIA = 0.3;
-/** Una ventana cuyo máximo no llega a esto (unos −50 dB) es silencio: normalizarla solo agrandaría el ruido. */
+/** El modelo escucha de a 3 segundos, cada segundo y medio; en un audio largo, uno detrás de otro. */
+export const VENTANA = 3 * HZ;
+export const SALTO = VENTANA / 2, LARGO_S = 180;
+export const MAX_S = 600;
+/** Una ventana cuyo máximo no llega a esto (unos −50 dB) es silencio. */
 const SILENCIO = 0.003;
+/** Las especies con menos registros que esto en la zona parten con un puntaje menor. Lo común no se premia: en la medición, empeoraba. */
+const FRENO = 0.7, POCOS = 20, RARA = 20;
+/** De puntaje a seguridad: de cada cien veces que da un puntaje así, en cuántas es esa especie. */
+const CALCE = { a: 0.783, b: -0.265 };
+/** Desde qué seguridad se da por oída, y desde cuál se menciona. */
+export const OIDA = 0.5, MENCION = 0.1;
 
 export interface DatosAves {
     regiones: string[];
@@ -24,64 +23,59 @@ export interface DatosAves {
     /** Los sonidos que no son animales silvestres (voz, perro, lluvia...), en el orden de sus salidas, después de las especies. */
     sonidos: string[];
 }
-export interface Ventana { desde: number; datos: Float32Array }
-export interface Especie { i: number; nombre: string; cientifico: string; p: number; anfibio: boolean }
+export interface Tramo { desde: number; hasta: number }
+export interface Especie { i: number; nombre: string; cientifico: string; p: number; anfibio: boolean; /** Casi no hay registros suyos en la región elegida, o en Chile. */ rara: boolean; tramos: Tramo[] }
 export interface Lectura {
-    /** Si alguna ventana pasó el umbral. Si no, `especies` dice solo a qué se parece más. */
-    claro: boolean;
-    especies: Especie[];
+    /** Las que se oyen, de la más a la menos segura. */
+    oidas: Especie[];
+    /** Las que siguen: no alcanzan, pero se parecen. */
+    otras: Especie[];
     /** El sonido que más se oye, si se oye alguno (voz, tráfico, lluvia...). */
     sonido: string | null;
-    /** En qué tramos canta cada especie (solo las ventanas que pasan el umbral). */
-    momentos: { desde: number; hasta: number; nombre: string }[];
 }
 
-/** Ventanas de 5 segundos cada 2,5, llevadas a un máximo de 0,25 como en el entrenamiento de Perch. */
-export function ventanas(audio: Float32Array): Ventana[] {
-    const sale: Ventana[] = [];
-    const largo = Math.max(audio.length, VENTANA);
-    for (let de = 0; de + VENTANA <= largo; de += SALTO) {
-        const datos = new Float32Array(VENTANA);
-        datos.set(audio.subarray(de, Math.min(audio.length, de + VENTANA)));
-        let pico = 0;
-        for (const x of datos) pico = Math.max(pico, Math.abs(x));
-        if (pico < SILENCIO) continue;
-        for (let i = 0; i < VENTANA; i++) datos[i] *= 0.25 / pico;
-        sale.push({ desde: de / HZ, datos });
+export const saltoDe = (segundos: number) => (segundos > LARGO_S ? VENTANA : SALTO);
+
+/**
+ * Desde qué segundo escucha el modelo cada vez, sin los trozos que son silencio. El audio va tal cual: a este modelo no hay que subirle
+ * el volumen. El último trozo se corre hacia atrás, para que el final también se escuche entero.
+ */
+export function ventanas(audio: Float32Array, salto = saltoDe(audio.length / HZ)): number[] {
+    const fin = Math.max(0, audio.length - VENTANA), desdes: number[] = []; for (let de = 0; de < fin; de += salto) desdes.push(de); desdes.push(fin);
+    return desdes.filter((de) => audio.subarray(de, de + VENTANA).some((x) => Math.abs(x) >= SILENCIO)).map((de) => de / HZ);
+}
+
+/** Cuánto se le descuenta a cada especie por haberse visto poco, en la región o en todo Chile. */
+export function freno(d: DatosAves, region: number | null): Float32Array {
+    return Float32Array.from(d.especies, (e) => FRENO * Math.min(0, Math.log(((region === null ? e.t : e.r[region] ?? 0) + 1) / (region === null ? POCOS : POCOS / 4))));
+}
+export const seguridad = (puntaje: number) => 1 / (1 + Math.exp(-(CALCE.a * puntaje + CALCE.b)));
+export const confianza = (p: number) => (p >= 0.9 ? "Casi seguro" : p >= 0.7 ? "Muy probable" : p >= OIDA ? "Probable" : "Puede ser");
+
+/** De los puntajes del modelo (uno por ventana) a las especies que se oyen, en qué tramos, y el sonido de fondo. */
+export function leer(puntajes: Float32Array[], d: DatosAves, region: number | null, desdes: number[]): Lectura {
+    const nb = d.especies.length, pr = freno(d, region), V = VENTANA / HZ, todas: Especie[] = [];
+    for (let i = 0; i < nb; i++) {
+        const alto = puntajes.map((l) => l[i]).sort((a, b) => b - a), p = seguridad(juntar(alto) + pr[i]);
+        if (p < MENCION / 2) continue;
+        const tramos: Tramo[] = [];
+        puntajes.forEach((l, k) => {
+            if (seguridad(l[i] + pr[i]) < Math.min(OIDA, p * 0.8)) return;
+            const u = tramos.at(-1); if (u && desdes[k] <= u.hasta + 0.01) u.hasta = desdes[k] + V; else tramos.push({ desde: desdes[k], hasta: desdes[k] + V });
+        });
+        const e = d.especies[i]; todas.push({ i, nombre: e.c || e.n, cientifico: e.n, p, anfibio: !!e.a, rara: region === null ? e.t < RARA : (e.r[region] ?? 0) < RARA / 4, tramos });
     }
-    return sale;
+    todas.sort((a, b) => b.p - a.p);
+    let sonido = -1, mejor = 0; for (const l of puntajes) for (let j = 0; j < d.sonidos.length; j++) if (l[nb + j] > mejor) { mejor = l[nb + j]; sonido = j; }
+    return { oidas: todas.filter((e) => e.p >= OIDA), otras: todas.filter((e) => e.p < OIDA).slice(0, 5), sonido: sonido >= 0 ? d.sonidos[sonido] : null };
 }
-
-/** 0,3 · log de la proporción de registros de cada especie, en la región o en todo Chile. */
-export function previa(d: DatosAves, region: number | null): Float32Array {
-    const n = d.especies.map((e) => (region === null ? e.t : e.r[region] ?? 0)), total = n.reduce((a, b) => a + b, 0) || 1;
-    return Float32Array.from(n, (x) => PESO_PREVIA * Math.log((x + 1) / total));
+/** Un solo puntaje de las seis ventanas más altas: cuenta más la mejor, y suma que se repita. Una sola puede ser casualidad. */
+export function juntar(deMayorAMenor: number[]): number {
+    const m = deMayorAMenor[0]; return m + Math.log(deMayorAMenor.slice(0, 6).reduce((s, x) => s + Math.exp(x - m), 0) / 6);
 }
-
-export const confianza = (p: number) => (p >= 0.85 ? "Casi seguro" : p >= 0.6 ? "Probable" : "Puede ser");
-
-/** De los puntajes del modelo (uno por ventana) a las especies más probables, el sonido de fondo y la línea de tiempo. */
-export function leer(logits: Float32Array[], d: DatosAves, region: number | null, desdes = logits.map((_, k) => (k * SALTO) / HZ)): Lectura {
-    const nb = d.especies.length, pr = previa(d, region), mayor = new Float32Array(nb).fill(-Infinity);
-    let sonido = -1, mejorSonido = 3, claro = false;
-    const momentos: Lectura["momentos"] = [];
-    logits.forEach((l, k) => {
-        let tope = -Infinity, cual = 0;
-        for (let i = 0; i < nb; i++) {
-            mayor[i] = Math.max(mayor[i], l[i]);
-            if (l[i] > tope) tope = l[i];
-            if (l[i] + pr[i] > l[cual] + pr[cual]) cual = i;
-        }
-        for (let j = 0; j < d.sonidos.length; j++) if (l[nb + j] > mejorSonido) { mejorSonido = l[nb + j]; sonido = j; }
-        if (tope < UMBRAL) return;
-        claro = true;
-        const nombre = d.especies[cual].c || d.especies[cual].n, ultimo = momentos.at(-1);
-        if (ultimo?.nombre === nombre && desdes[k] <= ultimo.hasta) ultimo.hasta = desdes[k] + VENTANA / HZ;
-        else momentos.push({ desde: desdes[k], hasta: desdes[k] + VENTANA / HZ, nombre });
-    });
-    // Probabilidad: softmax de lo más alto de cada especie más su previa (medido: calza con el acierto real).
-    const p = Array.from(mayor, (x, i) => x + pr[i]), mx = Math.max(...p), ex = p.map((x) => Math.exp(x - mx)), s = ex.reduce((a, b) => a + b, 0);
-    const especies = ex.map((x, i) => ({ i, nombre: d.especies[i].c || d.especies[i].n, cientifico: d.especies[i].n, p: x / s, anfibio: !!d.especies[i].a }))
-        .sort((a, b) => b.p - a.p).slice(0, 5);
-    return { claro, especies, sonido: sonido >= 0 ? d.sonidos[sonido] : null, momentos };
+const csv = (c: string) => (/[;"\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c), hms = (s: number) => [s / 3600, (s % 3600) / 60, s % 60].map((x) => String(Math.floor(x)).padStart(2, "0")).join(":");
+/** Un renglón por cada vez que canta, con punto y coma, como la espera Excel en español. */
+export function aLista(oidas: Especie[]): string {
+    const f = oidas.flatMap((e) => e.tramos.map((t) => ({ t: t.desde, r: [e.nombre, e.cientifico, hms(t.desde), hms(t.hasta), `${Math.round(e.p * 100)}`] }))).sort((a, b) => a.t - b.t).map((x) => x.r);
+    return `\uFEFF${[["Especie", "Nombre científico", "Desde", "Hasta", "Seguridad (%)"], ...f].map((r) => r.map(csv).join(";")).join("\r\n")}\r\n`;
 }

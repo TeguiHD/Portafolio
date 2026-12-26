@@ -1,16 +1,16 @@
-// «Trino»: Perch v2 (Google), podado a las aves y anfibios de Chile, en ONNX Runtime Web, en su propio hilo. Todo se sirve
-// desde este sitio (scripts/modelos-ia.mjs) y nada sale del equipo.
+// «Trino»: BirdNET+ V3 (Universidad de Cornell y Universidad Técnica de Chemnitz), podado a las aves y anfibios de Chile, en ONNX
+// Runtime Web, en su propio hilo. Todo se sirve desde este sitio (scripts/modelos-ia.mjs) y nada sale del equipo.
 //
-// Recibe:  { tipo: "cargar" } y { tipo: "escuchar", id, ventanas: Float32Array[] } (de 160 000 muestras a 32 000 Hz)
+// Recibe:  { tipo: "cargar" } y { tipo: "escuchar", id, audio: Float32Array (a 32 000 Hz), desdes: number[] (en segundos) }
 // Responde: { tipo: "progreso", cargado, total }, { tipo: "listo" }, { tipo: "avance", id, hechas, total },
-//           { tipo: "resultado", id, logits: Float32Array[] } (532 por ventana) y { tipo: "error", id?, mensaje }
+//           { tipo: "resultado", id, puntajes: Float32Array[] } (uno por ventana, sin sigmoide) y { tipo: "error", id?, mensaje }
 //
 // Corre con la CSP de los Workers de IA (src/proxy.ts): solo scripts y conexiones de este origen, y WebAssembly.
 import * as ort from "./tararea/ort-1.31.0-dev.20260914/ort.wasm.min.mjs";
 
 const ORT = "/ia/tararea/ort-1.31.0-dev.20260914/";
-const MODELO = "/ia/tararea/perch-v2-chile-1/perch.onnx";
-const MUESTRAS = 160000;
+const MODELO = "/ia/tararea/birdnet-v3-chile-1/aves.onnx";
+const HZ = 32000, MUESTRAS = 3 * HZ, MAXIMO = 600;
 
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.proxy = false;
@@ -36,7 +36,7 @@ async function bajar(url, alAvanzar) {
     return datos;
 }
 
-let sesion = null;
+let sesion = null, turno = -1;
 function cargar() {
     sesion ??= (async () => {
         const avance = { wasm: [0, 0], modelo: [0, 0] };
@@ -57,16 +57,19 @@ self.addEventListener("message", async (e) => {
         if (m.tipo === "cargar") {
             await cargar();
             self.postMessage({ tipo: "listo" });
-        } else if (m.tipo === "escuchar" && Array.isArray(m.ventanas)) {
-            const s = await cargar(), logits = [];
-            for (const [k, v] of m.ventanas.entries()) {
-                if (!(v instanceof Float32Array) || v.length !== MUESTRAS) throw new Error("ventana inválida");
-                const r = await s.run({ inputs: new ort.Tensor("float32", v, [1, MUESTRAS]) });
-                logits.push(new Float32Array(r.label.data));
-                self.postMessage({ tipo: "avance", id: m.id, hechas: k + 1, total: m.ventanas.length });
+        } else if (m.tipo === "escuchar" && m.audio instanceof Float32Array && Array.isArray(m.desdes) && m.desdes.length <= MAXIMO) {
+            const s = await cargar(), puntajes = [];
+            turno = m.id;
+            for (const [k, desde] of m.desdes.entries()) {
+                // Otro audio, o la persona lo dejó: no se termina el anterior.
+                await new Promise((r) => setTimeout(r)); if (turno !== m.id) return;
+                const de = Math.round(desde * HZ), v = new Float32Array(MUESTRAS); v.set(m.audio.subarray(de, de + MUESTRAS));
+                const r = await s.run({ input: new ort.Tensor("float32", v, [1, MUESTRAS]) });
+                puntajes.push(new Float32Array(r.puntajes.data));
+                self.postMessage({ tipo: "avance", id: m.id, hechas: k + 1, total: m.desdes.length });
             }
-            self.postMessage({ tipo: "resultado", id: m.id, logits }, logits.map((x) => x.buffer));
-        }
+            self.postMessage({ tipo: "resultado", id: m.id, puntajes }, puntajes.map((x) => x.buffer));
+        } else if (m.tipo === "dejar") turno = -1;
     } catch (err) {
         self.postMessage({ tipo: "error", id: m.id, mensaje: String(err?.message ?? err) });
     }

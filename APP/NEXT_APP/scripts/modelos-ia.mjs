@@ -17,10 +17,10 @@
  * - Títere: el modelo de la cara de MediaPipe (face_landmarker, float16, versión 1), al lado del de la mano.
  * - Cuenta: EfficientDet-Lite0 (Google, Apache-2.0) de 8 bits, con el mismo MediaPipe en su versión para un Worker. Va en la carpeta
  *   de Lápiz por la regla de caché de Cloudflare.
- * - Trino: Perch v2 (Google DeepMind, Apache-2.0) podado a las aves y anfibios de Chile; va en la carpeta de Tararea y corre con su
+ * - Trino: BirdNET+ V3 (Cornell y TU Chemnitz, Apache-2.0) podado a las aves y anfibios de Chile; va en la carpeta de Tararea y corre con su
  *   ONNX Runtime. Es de los generados aquí (ver GENERADOS).
  * - Colorea: el modelo de color con pistas de Zhang y otros (SIGGRAPH 2017, BSD-2) en ONNX, en la carpeta de Relieve. Generado.
- * - Oído: YAMNet (Google, Apache-2.0) con los pesos en float16, en la carpeta de Tararea. Generado.
+ * - Oído: frame_mn10 (Schmid y otros, MIT) con los pesos en float16, en la carpeta de Tararea. Generado.
  * - Encuentra: SigLIP 2 base/32 a 256 px (Google, Apache-2.0): la visión en 4 bits, bajada tal cual, y el texto en 4 bits con la tabla
  *   de palabras podada al español (generado), en la carpeta de Voz.
  * - Limpia: DPDFNet-2 a 48 kHz (Ceva, Apache-2.0), bajado tal cual de Hugging Face, más su estado inicial (generado), en la carpeta de Voz.
@@ -246,11 +246,11 @@ const SUELTOS = [
  */
 const GENERADOS_DIR = process.env.MODELOS_GENERADOS ?? join(homedir(), ".cache/devnico-modelos");
 const GENERADOS = [
-    // Trino: Perch v2 podado a las 499 especies de Chile y 33 sonidos (scripts/modelos/trino-podar.py) y sus datos (trino-datos.py).
-    { destino: "tararea/perch-v2-chile-1/perch.onnx", sha256: "9504b5501b2efc32e1e2d21991823c1bd8239884b274dbc385fd92f4c2c4a63a", rehacer: "scripts/modelos/trino-podar.py" },
+    // Trino: BirdNET+ V3 podado a 484 especies de Chile y 16 sonidos (scripts/modelos/trino-podar.py) y sus datos (trino-datos.py).
+    { destino: "tararea/birdnet-v3-chile-1/aves.onnx", sha256: "3f1277f5a1d170c5c86462ffaeb43214be5bdbd2aee50355a27d5826c86ee1c9", rehacer: "scripts/modelos/trino-podar.py" },
+    { destino: "tararea/birdnet-v3-chile-1/aves.json", sha256: "838fd3da5601fac1f745bba3b07663b2dee0fb457985b1e0d632da46d43ab826", rehacer: "scripts/modelos/trino-datos.py" },
     // Colorea: la red de Zhang y otros (SIGGRAPH 2017) en ONNX con pesos de 8 bits (scripts/modelos/colorea-exportar.py).
     { destino: "relieve/colorea-sig17-1/modelo.onnx", sha256: "f48b2d48285c5cb806d61415817392de48e1613b8aeb7827a796e82273a43c94", rehacer: "scripts/modelos/colorea-exportar.py" },
-    // Oído: YAMNet (Google) en ONNX con sus pesos en float16 (scripts/modelos/oido-yamnet.py).
     // Encuentra: el codificador de texto de SigLIP 2 en 4 bits con su tabla de palabras podada, y su tokenizador
     // (scripts/modelos/encuentra-podar.py).
     { destino: "voz/siglip2-b32-256-7efccb8/texto.onnx", sha256: "5ad5c1f9731963b70bd5060af7f504f69358bf45c0c25625aeeed1ae792e7729", rehacer: "scripts/modelos/encuentra-podar.py" },
@@ -262,8 +262,8 @@ const GENERADOS = [
     { destino: "voz/subraya-es-en-1/piezas.json", sha256: "b7a1dc3fad3408030a594227a564e759920a4f43c0243aab302f1fc42f003acd", rehacer: "scripts/modelos/subraya-podar.py" },
     // Limpia: el estado inicial de DPDFNet, que viene en los metadatos del ONNX (scripts/modelos/limpia-inicio.py).
     { destino: "voz/dpdfnet-dd6818d/inicio.json", sha256: "b0bc1f0d179cf8c5760bc9c61ffc6b1fe3e0772111808ab17dc52ac5483c72e8", rehacer: "scripts/modelos/limpia-inicio.py" },
-    { destino: "tararea/yamnet-1/yamnet.onnx", sha256: "0661f20723f2208c9776d3ddf05925cdd295162e00292a86291fcd2a7c6685ae", rehacer: "scripts/modelos/oido-yamnet.py" },
-    { destino: "tararea/perch-v2-chile-1/aves.json", sha256: "71c2b76da3a38e7cbb5249845f11fa730b0371880bbda54534bf086acd8ddfd2", rehacer: "scripts/modelos/trino-datos.py" },
+    // Oído: frame_mn10 (Schmid y otros) en ONNX con sus pesos en float16 (scripts/modelos/oido-convertir.py); sus umbrales, con oido-medir.py.
+    { destino: "tararea/oido-mn10-1/oido.onnx", sha256: "a5c1cd362e5118de7be5b5287532bfc42ffb4136e1b278b4e874e084d0834ae9", rehacer: "scripts/modelos/oido-convertir.py" },
 ];
 
 /**
