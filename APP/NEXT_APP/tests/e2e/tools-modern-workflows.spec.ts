@@ -115,7 +115,7 @@ test("favicon empaqueta PNG reales de ocho tamaños y manifest coherente", async
 });
 
 test("quitafondos: error recuperable, pincel real, historial, restauración y resize", async ({ page, context }) => {
-    await context.route("https://staticimgly.com/**", route => route.abort("failed"));
+    await context.route("**/ia/relieve/fondo-1.7.0/**", route => route.abort("failed"));
     await page.goto("/herramientas/quitar-fondo");
     await page.getByLabel("Seleccionar imagen", { exact: true }).setInputFiles(await fixture(page));
     await page.getByRole("button", { name: "Abrir editor manual" }).click({ timeout: 60_000 });

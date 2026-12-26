@@ -34,7 +34,7 @@ async function mantener(page: Page, nombre: string) {
 }
 
 test("quitar fondo: se ve el avance, se recupera de un error, y comparar, máscara y cambios funcionan", async ({ page, context }) => {
-    await context.route("https://staticimgly.com/**", (route) => route.abort("failed"));
+    await context.route("**/ia/relieve/fondo-1.7.0/**", (route) => route.abort("failed"));
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/herramientas/quitar-fondo");
     await cargar(page);
@@ -80,7 +80,7 @@ test("quitar fondo: se ve el avance, se recupera de un error, y comparar, másca
 });
 
 test("quitar fondo: con movimiento reducido no queda ninguna animación activa", async ({ page, context }) => {
-    await context.route("https://staticimgly.com/**", (route) => route.abort("failed"));
+    await context.route("**/ia/relieve/fondo-1.7.0/**", (route) => route.abort("failed"));
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/herramientas/quitar-fondo");
     await cargar(page);
@@ -159,7 +159,7 @@ for (const caso of [
 }
 
 test("nada de letra chica: con una imagen cargada, todo mide 13 px o más y se puede tocar", async ({ page, context }) => {
-    await context.route("https://staticimgly.com/**", (route) => route.abort("failed"));
+    await context.route("**/ia/relieve/fondo-1.7.0/**", (route) => route.abort("failed"));
     await page.setViewportSize({ width: 390, height: 844 });
     for (const slug of ["convertir-imagen", "comprimir-imagen", "redimensionar", "recortar-imagen", "marca-agua", "paleta-colores", "favicon", "convertir-ico", "quitar-fondo"]) {
         await page.goto(`/herramientas/${slug}`);
