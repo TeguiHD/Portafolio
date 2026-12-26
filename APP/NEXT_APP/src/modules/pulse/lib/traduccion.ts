@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { leerJson } from "@/lib/json-ia";
 import { pedirIA } from "@/lib/ia-panel";
 import { getRedisClient, isRedisAvailable } from "@/lib/redis";
+import { cupoAgotado, tomarCupo } from "@/modules/pulse/lib/cupo-ia";
 import { fiel, pulir } from "@/modules/pulse/lib/fiel";
 import type { PulseNewsItem } from "@/modules/pulse/types";
 
@@ -37,6 +38,7 @@ export async function traducirTanda(notas: PulseNewsItem[]): Promise<Map<string,
         { rol: "sistema", texto: SISTEMA },
         { rol: "usuario", texto: JSON.stringify(Object.fromEntries(notas.map((n, i) => [i + 1, { t: n.title, ...(n.excerpt ? { r: n.excerpt } : {}) }]))) },
     ] });
+    if (!r.ok && r.motivo === "cuota") await cupoAgotado();
     const d = r.ok ? leerJson(r.texto) : null;
     if (!d) return listas;
     notas.forEach((n, i) => {
@@ -71,6 +73,7 @@ export async function traducirPendientes(notas: PulseNewsItem[]): Promise<void> 
         const tandas = Array.from({ length: Math.ceil(faltan.length / POR_TANDA) }, (_, i) => faltan.slice(i * POR_TANDA, (i + 1) * POR_TANDA));
         // Dos a la vez: la IA admite cuatro consultas juntas y el panel también la usa.
         await Promise.all([0, 1].map(async () => { for (let parte = tandas.shift(); parte; parte = tandas.shift()) {
+            if (!(await tomarCupo("traducir"))) { tandas.length = 0; return; }
             const listas = await traducirTanda(parte);
             if (!listas.size) { tandas.length = 0; return; }
             const redis = (await isRedisAvailable().catch(() => false)) ? await getRedisClient() : null;
