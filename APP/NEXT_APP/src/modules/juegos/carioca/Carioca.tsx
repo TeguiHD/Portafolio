@@ -14,7 +14,7 @@ import type { PropsEscena } from "../registro";
 import { llevas, pensar, type NivelBot } from "./bot";
 import { acomodar, dentro, posicion, type Plano } from "./lugares";
 import { bajada, calza, CARTAS, CUANTAS, esComodin, ganadores, jugar, LARGO, nueva, ordenar, puedePegar, RONDAS, siguienteRonda, tarea, totales, type Jugada, type Largo, type Mesa } from "./motor";
-import { Naipe, nombreCarta } from "./Naipe";
+import { Naipe, nombreCarta } from "../comun/Naipe";
 import { abrirMano, cerrarMano, claveCon, crearLlaves, desempacar, desempacarPedido, empacar, empacarPedido, mesaDe, publicar, type Llaves, type Pedido } from "./red";
 import { despertar, sonarBaja, sonarCarta, sonarFin, sonarReparte, sonarToma } from "./sonido";
 import "./carioca.css";

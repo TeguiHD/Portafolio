@@ -36,6 +36,10 @@ const GLIFOS = {
     empezar: <path d="M7.500 4.800v14.400a1 1 0 0 0 1.500.9l11-7.200a1 1 0 0 0 0-1.700L9 3.900a1 1 0 0 0-1.500.9Z" className="gl-lleno" />,
     deshacer: <path d="M8.500 5 4 9.500 8.500 14M4.500 9.500h9.700a5.300 5.300 0 0 1 0 10.600H9" />,
     cacho: <><path d="M6.2 18.5 8 5.8a2 2 0 0 1 2-1.8h4a2 2 0 0 1 2 1.8l1.8 12.7" /><path d="M4.5 18.5h15M7.3 11.5h9.4" /><rect x="10" y="14.2" width="4" height="4.3" rx="1" className="gl-lleno" /></>,
+    carta: <><rect x="6" y="3.500" width="12" height="17" rx="2.200" /><path d="M12 8.500c1.800 1.500 3 2.500 3 3.900a1.700 1.700 0 0 1-2.500 1.500l.5 1.800h-2l.5-1.800A1.700 1.700 0 0 1 9 12.400c0-1.400 1.200-2.400 3-3.900Z" className="gl-lleno" /></>,
+    cartas: <><path d="M8 6.500V5.200A1.700 1.700 0 0 1 9.700 3.500h9.100a1.700 1.700 0 0 1 1.700 1.700v11.600a1.700 1.700 0 0 1-1.700 1.700h-.800" /><path d="M5.800 8.800V8A1.700 1.700 0 0 1 7.500 6.300h8.200A1.700 1.700 0 0 1 17.400 8v9.800a1.700 1.700 0 0 1-1.700 1.700" /><rect x="3.500" y="9" width="11" height="11.500" rx="1.700" /></>,
+    estrella: <path d="m12 4 2.300 5.200 5.700.6-4.300 3.800 1.200 5.600L12 16.300l-4.900 2.900 1.200-5.600L4 9.800l5.700-.6L12 4Z" />,
+    equipos: <><circle cx="7" cy="8" r="2.600" /><circle cx="17" cy="8" r="2.600" /><path d="M2.500 18.500c.3-3.300 1.900-5 4.500-5s4.200 1.700 4.500 5M12.500 18.500c.3-3.300 1.900-5 4.500-5s4.200 1.700 4.500 5" /></>,
     "dado-1": dado([[0, 0]]), "dado-2": dado([[-1, -1], [1, 1]]), "dado-3": dado([[-1, -1], [0, 0], [1, 1]]), "dado-4": dado([[-1, -1], [1, -1], [-1, 1], [1, 1]]), "dado-5": dado([[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]),
 } satisfies Record<string, ReactNode>;
 export type NombreGlifo = keyof typeof GLIFOS;
@@ -48,6 +52,7 @@ export function Glifo({ de, lado = 24 }: { de: NombreGlifo; lado?: number }) {
 const DE_VALOR: Record<string, NombreGlifo> = {
     bot: "bot-medio", persona: "persona", solo: "persona", duo: "dos", enlace: "enlace", dia: "dia", libre: "infinito", clasico: "gato", infinito: "infinito",
     si: "si", no: "no", cacho: "cacho", "1": "dado-1", "2": "dado-2", "3": "dado-3", "4": "dado-4", "5": "dado-5", abrir: "abrir", bandera: "bandera", faciles: "ciudad", todas: "mapa", aficionado: "caballo", club: "alfil", maestro: "dama",
+    una: "carta", tres: "cartas", chilenas: "estrella", equipo: "equipos",
 };
 const ESCALA: Record<string, 1 | 2 | 3> = { facil: 1, medio: 2, dificil: 3, imbatible: 3, principiante: 1, intermedio: 2, experto: 3 };
 export function glifoDe(valor: string, grupo: string, valores: string[]): NombreGlifo | null {

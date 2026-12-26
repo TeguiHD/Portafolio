@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-taca-taca" | "juego-guerra-de-agua" | "juego-pool" | "juego-rayuela" | "juego-dudo" | "juego-carioca" | "juego-se-corto-la-luz" | "juego-la-feria" | "juego-turno-de-noche" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-taca-taca" | "juego-guerra-de-agua" | "juego-pool" | "juego-rayuela" | "juego-dudo" | "juego-carioca" | "juego-solitario" | "juego-se-corto-la-luz" | "juego-garabato" | "juego-batalla-naval" | "juego-cinco-letras" | "juego-la-feria" | "juego-turno-de-noche" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -152,6 +152,22 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<path d="M9 23.500 20.500 13.500 32 23.500V37H9Z" fill="#46598f"/><path d="M6.500 24.500 20.500 12l14 12.500" fill="none" stroke="#8a9bd0" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>`
         + `<rect x="13" y="25.500" width="6" height="6" rx="1" fill="#121b3a"/><rect x="22.500" y="25.500" width="6" height="6" rx="1" fill="url(#${u}b)"/>`
         + `<path d="M37.500 8.500 31 19.500h4.600l-2.300 9L41 16.500h-4.800Z" fill="url(#${u}b)" stroke="#0b1228" stroke-width="1.200" stroke-linejoin="round"/>`,
+    // Solitario: el as de pica sobre el paño, con el lomo asomado.
+    "juego-solitario": (u) => `<defs>${lineal(`${u}a`, "#2f8a6d", "#154a3c", 0, 1)}${lineal(`${u}b`, "#fffefa", "#e6dfcd", 0, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><rect x="9.500" y="9" width="19" height="27" rx="2.800" fill="#a8322b" stroke="#fbf7ec" stroke-width="1.400"/>`
+        + `<rect x="18" y="12" width="21" height="30" rx="3" fill="url(#${u}b)" stroke="#5c4a34" stroke-opacity=".45" stroke-width=".7"/><path d="M28.500 18.500s7 5 7 9.300a3.500 3.500 0 0 1-6 2.500l1.200 4.200h-4.400l1.200-4.200a3.500 3.500 0 0 1-6-2.500c0-4.300 7-9.300 7-9.300Z" fill="#1a2236"/>`,
+    // Garabato: una hoja con un sol a medio dibujar y el lápiz.
+    "juego-garabato": (u) => `<defs>${lineal(`${u}a`, "#ffffff", "#e9eef5", 0, 1)}${lineal(`${u}b`, "#ffc65c", "#ee9a24", 1, 1)}</defs>`
+        + `<rect x="5" y="6" width="38" height="36" rx="5" fill="url(#${u}a)" stroke="#9fb0c6" stroke-width=".8"/><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.600"><circle cx="18" cy="19" r="5" stroke="#f08a24"/><path d="M18 9.500v1.600M9 19h1.600M11.600 12.600l1.200 1.200M24.400 12.600l-1.200 1.200" stroke="#f08a24"/><path d="M9.500 35.500c4-6 8-7 11-2s6 4 9-1" stroke="#2f74d0"/></g>`
+        + `<path d="m41.500 13.500 4 3.600-14 16-5.200 1.800 1.200-5.300Z" fill="url(#${u}b)" stroke="#7a4a10" stroke-width=".9" stroke-linejoin="round"/><path d="m27.500 29.600 3.900 3.500-5.200 1.800Z" fill="#f7e3c0" stroke="#7a4a10" stroke-width=".8" stroke-linejoin="round"/><path d="m26.800 32.900 1.300 1.200-1.900.8Z" fill="#1d2433"/>`,
+    // Batalla naval: un barco visto desde arriba en su cuadrícula, y un tiro al lado.
+    "juego-batalla-naval": (u) => `<defs>${lineal(`${u}a`, "#3a93c0", "#0f4a6e", 0, 1)}</defs><rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><path d="M14 4v40M24 4v40M34 4v40M4 14h40M4 24h40M4 34h40" stroke="#fff" stroke-opacity=".28" stroke-width=".9"/>`
+        + `<path d="M7 29c4-4.500 8-5 12-5h18c2.500 0 4 1.500 4 3v4c0 1.500-1.500 3-4 3H19c-4 0-8-.5-12-5Z" fill="#c8402f" stroke="#5e170f" stroke-width="1"/><path d="M17 26h11v6H17z" fill="#f7f4ec"/><circle cx="33.500" cy="29" r="2" fill="#f0b83c"/>`
+        + `<path d="m30.500 8 1.800 3.600 3.700-1.300-1.300 3.700 3.500 2-3.900 1 .9 3.900-3.400-2-2.400 3.400-1-3.900-4 .9 2.100-3.400-3.500-2.100 4-.4-1-3.700 2.900 2.400Z" fill="#ff5a3c" stroke="#ffe08a" stroke-width="1" stroke-linejoin="round"/>`,
+    // Cinco letras: tres fichas, una de cada color.
+    "juego-cinco-letras": (u) => `<defs>${lineal(`${u}a`, "#2f4a80", "#17233f", 0, 1)}</defs><rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/>`
+        + `<rect x="8" y="9" width="14.500" height="14.500" rx="3" fill="#2f9e6b"/><rect x="25.500" y="9" width="14.500" height="14.500" rx="3" fill="#e0a526"/><rect x="8" y="25.500" width="14.500" height="14.500" rx="3" fill="#5d6b83"/><rect x="25.500" y="25.500" width="14.500" height="14.500" rx="3" fill="#f1dfbd"/>`
+        + `<g fill="none" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="m11.700 20 3.500-8 3.500 8M13 17.500h4.500" stroke="#fff"/><path d="M29.500 20v-8l6.500 8v-8M30.500 10.300c1-.8 2 .6 3.500-.3" stroke="#231700" stroke-width="1.900"/><path d="M19 30.200a4 4 0 1 0 0 5" stroke="#fff"/><path d="M36 29h-6v8h6M30 33h4.500" stroke="#2b2113"/></g>`,
     "juego-taca-taca": (u) => `<defs>${lineal(`${u}a`, "#3fae6b", "#1c7a45", 0, 1)}${lineal(`${u}b`, "#eef2f7", "#8b96a6", 0, 1)}</defs>`
         + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><path d="M24 4v40" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><circle cx="24" cy="24" r="8.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/>`
         + `<rect x="1.5" y="17" width="45" height="4" rx="2" fill="url(#${u}b)"/><rect x="1.5" y="14.8" width="7" height="8.4" rx="2.4" fill="#1b2230"/>`

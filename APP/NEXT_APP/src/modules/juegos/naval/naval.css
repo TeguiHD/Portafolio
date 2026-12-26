@@ -1,0 +1,67 @@
+/* Batalla naval (prefijo nv-): el mar del frente en grande; el propio, chico, al lado. Todo en décimos del mar. */
+.pt .pt-cuerpo:has(.nv) { --lado: clamp(var(--piso, 280px), min(100cqi - var(--relleno), var(--lado-max)), 560px); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.nv) { --lado: clamp(var(--piso, 280px), min(100cqi - 372px - var(--relleno), var(--lado-max) + var(--holgura, 40px)), 1040px); } }
+@container partida (min-width: 1000px) { .pt .pt-cuerpo:has(.nv) { --lado: clamp(var(--piso, 280px), min(100cqi - 372px - var(--relleno), (var(--lado-max) + var(--holgura, 40px)) * 1.55), var(--tope, 1040px)); } }
+.pt[data-llena] .pt-cuerpo:has(.nv) { --tope: 2600px; } .pt[data-ventana] .pt-cuerpo:has(.nv) { --holgura: 0px; }
+.nv { --linea-mar: rgb(255 255 255 / .16); display: grid; gap: 14px; }
+.nv-mar { container: mar / inline-size; position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; isolation: isolate;
+  background: repeating-linear-gradient(0deg, var(--linea-mar) 0 1px, transparent 1px 10%), repeating-linear-gradient(90deg, var(--linea-mar) 0 1px, transparent 1px 10%), radial-gradient(90% 70% at 25% 15%, #2f7da6, transparent 70%), radial-gradient(80% 70% at 85% 90%, #0f4a6e, transparent 75%), #1a5f8a; }
+:root[data-tema="claro"] .nv-mar { background-color: #2c7fae; }
+/* Las coordenadas de siempre, dentro del borde: no le quitan lugar al mar. */
+.nv-ejes { color: rgb(255 255 255 / .82); font-size: clamp(9px, 2.500cqi, 14px); font-weight: 600; line-height: 1; }
+.nv-ejes i, .nv-ejes b { position: absolute; display: grid; font: inherit; font-style: normal; } .nv-ejes i { left: .4em; height: 10%; align-items: center; } .nv-ejes b { top: .4em; width: 10%; justify-items: center; }
+@container mar (max-width: 240px) { .nv-ejes { display: none; } }
+.nv-lado { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+.nv[data-fase="poner"] .nv-lado { display: flex; flex-wrap: wrap; gap: 10px; }
+.nv-barco { position: absolute; z-index: 1; display: block; }
+.nv-dibujo { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgb(2 18 32 / .45)); }
+.nv-barco[data-hundido] .nv-dibujo { filter: grayscale(.9) brightness(.55); }
+.nv-grande .nv-barco[data-hundido] { animation: nv-asoma .5s .3s backwards; } @keyframes nv-asoma { from { opacity: 0; } }
+
+.nv-astillero, .nv-casillas { position: absolute; inset: 0; }
+.nv-astillero { cursor: pointer; }
+.pt-tablero .nv-barco-casilla { min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 999px; background: none; cursor: grab; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; transition: left .16s, top .16s; }
+.nv-barco-casilla[data-arrastra] { z-index: 5; cursor: grabbing; } .nv-barco-casilla[data-arrastra] .nv-dibujo { filter: drop-shadow(0 9px 8px rgb(2 18 32 / .5)); scale: 1.05; }
+.nv-barco-casilla[data-elegido] { box-shadow: 0 0 0 2px #ffc65c; }
+.nv-barco-casilla:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+.nv-casillas { z-index: 4; display: grid; grid-template: repeat(10, 1fr) / repeat(10, 1fr); }
+.pt-tablero .nv-casilla { padding: 0; border: 0; border-radius: 0; background: none; touch-action: manipulation; }
+.nv-casilla[data-libre] { cursor: crosshair; }
+@media (hover: hover) { .nv-casilla[data-libre]:hover { background: rgb(255 255 255 / .2); box-shadow: inset 0 0 0 2px #ffc65c; } }
+.nv-casilla:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+
+.nv-tiro { position: absolute; z-index: 2; display: grid; place-items: center; width: 10%; height: 10%; pointer-events: none; }
+.nv-marca { width: 78%; height: 78%; }
+.nv-marca[data-r="1"] { fill: #ff5a3c; stroke: #ffe08a; stroke-width: 1.600; stroke-linejoin: round; }
+.nv-marca[data-r="0"] { width: 62%; height: 62%; fill: #fff; stroke: #fff; } .nv-marca[data-r="0"] circle:last-child { fill: none; stroke-width: 1.500; opacity: .5; }
+.nv-tiro[data-hundida] .nv-marca { width: 56%; height: 56%; }
+/* Cae, golpea y queda. */
+.nv-tiro[data-nuevo] { z-index: 3; } .nv-tiro[data-nuevo] .nv-marca { animation: nv-golpe .5s .22s cubic-bezier(.2, 1.5, .4, 1) backwards; }
+.nv-tiro[data-nuevo]::before, .nv-cae i { content: ""; position: absolute; width: 34%; height: 34%; border-radius: 50%; background: #10202f; animation: nv-cae .24s ease-in both; }
+.nv-tiro[data-nuevo]::after { content: ""; position: absolute; inset: 0; border: 3px solid #fff; border-radius: 50%; opacity: 0; animation: nv-onda .6s .22s ease-out; }
+@keyframes nv-golpe { from { scale: 0; opacity: 0; } }
+@keyframes nv-cae { from { translate: 0 -420%; scale: 2; } to { opacity: 0; } }
+@keyframes nv-onda { from { scale: .2; opacity: .9; } to { scale: 2; opacity: 0; } }
+.nv-cae i { opacity: 1; animation: nv-espera .7s ease-in-out infinite alternate; } @keyframes nv-espera { from { scale: .7; } }
+
+.nv-faltan { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.nv-faltan li { position: relative; width: calc(var(--n) * 17%); max-width: calc(var(--n) * 34px); aspect-ratio: var(--n); }
+:root:not([data-tema="claro"]) .nv-faltan .nv-dibujo { filter: drop-shadow(0 0 1px rgb(255 255 255 / .7)); }
+.nv-faltan li[data-hundido] .nv-dibujo { filter: grayscale(1); opacity: .4; }
+.nv-faltan li[data-hundido]::after { content: ""; position: absolute; top: 50%; left: -3%; right: -3%; height: 3px; margin-top: -1.5px; border-radius: 2px; background: #ff5a3c; }
+.nv-dice { min-height: 2.900em; margin: 0; color: var(--mut); font-size: 16px; line-height: 1.45; }
+
+@container partida (min-width: 1000px) {
+    .nv { grid-template-columns: minmax(0, 1.720fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+    .nv-lado { grid-template-columns: minmax(0, 1fr); }
+    .nv[data-fase="poner"] .nv-lado { display: grid; justify-items: start; }
+}
+/* Un teléfono acostado: el mar mide lo que el alto y el propio va al lado. */
+@container partida (min-width: 560px) and (max-height: 480px) {
+    .pt .pt-cuerpo:has(.nv) { --lado: min(100cqi - var(--al-lado, 0px) - var(--relleno), (var(--lado-max)) * 1.45); }
+    .nv { grid-template-columns: minmax(0, 2.400fr) minmax(0, 1fr); align-items: start; } .nv-lado { grid-template-columns: minmax(0, 1fr); }
+    .nv[data-fase="poner"] .nv-lado { display: grid; } .nv-lado > .boton { padding-inline: 10px; }
+}
+@container partida (min-width: 760px) and (max-height: 480px) { .pt .pt-cuerpo:has(.nv) { --al-lado: 300px; } }
+@media (prefers-reduced-motion: reduce) { .nv *, .nv *::before, .nv *::after { animation: none !important; transition: none !important; } .nv-tiro[data-nuevo]::before { display: none; } }

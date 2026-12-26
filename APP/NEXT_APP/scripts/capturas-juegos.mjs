@@ -4,7 +4,7 @@
  * servidor local con una posición fija ya guardada, captura el área del juego y escribe public/juegos/<slug>.avif
  * (1280 × 720) y sus versiones de 960 y 640 px.
  *
- *   node scripts/capturas-juegos.mjs empalme [colectivo gato cuatro-en-linea ajedrez buscaminas sudoku damas reversi]
+ *   node scripts/capturas-juegos.mjs empalme [cualquiera de los de POSICIONES]
  *   (Volantines se juega solo y cambia cada vez: su tarjeta sale de scripts/captura-volantines.mjs)
  *   BASE=http://127.0.0.1:3000 (por omisión: el servidor de prod-local.sh)
  */
@@ -155,6 +155,65 @@ const POSICIONES = {
             await pagina.waitForTimeout(1500);
         },
     },
+    // Una partida suelta a dos letras de salir; sin el teclado, que en chico no se lee.
+    "cinco-letras": {
+        clave: "juegos:cinco-letras:partida",
+        valor: { v: 1, fecha: "2026-01-01", dia: { meta: "perro", intentos: [], pista: -1 }, cuentas: { jugadas: 0, racha: 0, mejor: 0, ganadas: 0, ultima: "", reparto: [0, 0, 0, 0, 0, 0] }, modo: "libre", suelta: { meta: "playa", intentos: ["noche", "campo", "salsa", "plaza"], pista: -1 } },
+        antes: async (pagina) => {
+            await pagina.addStyleTag({ content: ".cq-teclado { display: none !important; }" });
+            for (const l of "play") await pagina.keyboard.press(l);
+            await pagina.mouse.move(0, 0); await pagina.waitForTimeout(700);
+        },
+    },
+    // A media partida, con las cuatro pintas ya subiendo.
+    solitario: {
+        ventana: { width: 1600, height: 1000 },
+        area: ".so-mesa",
+        clave: "juegos:solitario:partida",
+        valor: {"v":1,"nivel":"una","semilla":46,"jugadas":["c2f11","c2f31","c5c21","m","m","m","m","m","m","m","m","pf01","m","m","m","m","m","pf21","m","m","m","m","m","m","pf01","pc01","m","m","pc01","m","m","m","m","m","pc11","c3c11","m","m","m","m","pc51","m","m","m","pc01","c6c01","c3c61","c3f11","c6c32","c6c21","c3c03","c6c31","pc21","m","pc41","c1c43","m","m","m","pc31","c0c38","m","m","m","m","m","m","m","m","m","m","m","pc01","c5c02","pc01","m","m","m","pc01","pc01","m","m","m","pc01","m","m","m","pc01","pc01","c5c01","c5f21","c6c51","c2f21","c3f21","c1c61","m","m","m","m","pc11","c5c12","m","pc51","c4c55"],"ms":252000,"sabe":true},
+        antes: async (pagina) => {
+            await pagina.locator(".so-naipe").nth(51).waitFor();
+            // En el sitio va casi cuadrada: aquí se ensancha para llenar la tarjeta.
+            await pagina.addStyleTag({ content: ".pt .pt-cuerpo:has(.so-mesa) { --lado: 1240px !important; } .so-mesa { aspect-ratio: 16 / 9 !important; border-radius: 0 !important; }" });
+            await pagina.mouse.move(0, 0); await pagina.waitForTimeout(900);
+        },
+    },
+    // El mar propio, donde se ven los cinco barcos y lo que les han disparado.
+    "batalla-naval": {
+        ventana: { width: 1600, height: 1000 },
+        area: ".nv-mar:not(.nv-grande)",
+        clave: "juegos:batalla-naval:partida",
+        valor: {"v":1,"ajustes":{"nivel":"medio","empieza":"persona"},"juego":{"nivel":"medio","par":0,"jugadas":["c0000000000000000000000000000000000000000","c0000000000000000000000000000000000000000","99","a","p","32","t","33","t","34","t","24","a","p","98","a","p","53","t","63","a","p","97","a","p","71","t","26","a","p","89","t","79","a","p","50","a","p","69","a","p","75","a","p","59","a","p","57","a","p","49","a","p","66","t","67","h4-132","44","a","p"],"mia":[62,57,106,140,132],"bot":[0,44,88,132,176],"lista":true}},
+        antes: async (pagina) => {
+            await pagina.locator('.nv[data-fase="jugar"]').waitFor();
+            await pagina.addStyleTag({ content: ".nv-grande, .nv-faltan { display: none !important; } .nv, .nv-lado { display: block !important; } .nv-mar { border-radius: 0 !important; } .nv-ejes { display: block !important; }" });
+            await pagina.mouse.move(0, 0); await pagina.waitForTimeout(700);
+        },
+    },
+    // Una hoja a medio dibujar: la cordillera, el sol, una casa y un volantín.
+    garabato: {
+        ventana: { width: 1600, height: 1000 },
+        area: ".gb-hoja",
+        clave: "juegos:garabato:partida",
+        valor: { v: 1, nombre: "" },
+        antes: async (pagina) => {
+            await pagina.locator(".pt-segmentos label", { hasText: "En una pantalla" }).click();
+            for (const b of ["Empezar", "Ver la palabra", "Dibujar"]) await pagina.getByRole("button", { name: b, exact: true }).click();
+            await pagina.waitForTimeout(600);
+            const c = await pagina.locator(".gb-lienzo").boundingBox(), punto = ([x, y]) => [c.x + c.width * x, c.y + c.height * y];
+            const trazo = async (puntos) => { await pagina.mouse.move(...punto(puntos[0])); await pagina.mouse.down(); for (const p of puntos.slice(1)) await pagina.mouse.move(...punto(p), { steps: 7 }); await pagina.mouse.up(); };
+            const color = (n) => pagina.locator(".gb-color").nth(n).click(), grosor = (n) => pagina.locator(".gb-grosores button").nth(n).click();
+            const vuelta = (x, y, r, n = 18) => Array.from({ length: n + 1 }, (_, i) => [x + Math.cos((i / n) * 6.283) * r * 0.75, y + Math.sin((i / n) * 6.283) * r]);
+            await grosor(1); await color(1); await trazo([[0.04, 0.56], [0.15, 0.36], [0.22, 0.45], [0.34, 0.27], [0.46, 0.47], [0.54, 0.38], [0.68, 0.57]]);
+            await color(4); await trazo(vuelta(0.55, 0.26, 0.07)); for (const [a, b] of [[0, 1], [0.8, 1], [1.6, 1], [2.4, 1], [3.1, 1], [3.9, 1], [4.7, 1], [5.5, 1]]) await trazo([[0.55 + Math.cos(a) * 0.075 * b, 0.26 + Math.sin(a) * 0.1], [0.55 + Math.cos(a) * 0.1, 0.26 + Math.sin(a) * 0.135]]);
+            await color(2); await trazo([[0.2, 0.58], [0.305, 0.44], [0.41, 0.58], [0.2, 0.58]]); await color(0); await trazo([[0.225, 0.58], [0.225, 0.78], [0.385, 0.78], [0.385, 0.58]]); await color(9); await trazo([[0.28, 0.78], [0.28, 0.66], [0.33, 0.66], [0.33, 0.78]]);
+            await color(5); await trazo([[0.03, 0.79], [0.3, 0.8], [0.6, 0.78], [0.97, 0.8]]);
+            await color(6); await trazo([[0.82, 0.22], [0.9, 0.34], [0.82, 0.46], [0.74, 0.34], [0.82, 0.22]]); await color(2); await trazo([[0.74, 0.34], [0.9, 0.34]]); await trazo([[0.82, 0.22], [0.82, 0.46]]);
+            await grosor(0); await color(0); await trazo([[0.82, 0.46], [0.8, 0.54], [0.76, 0.58], [0.73, 0.66], [0.66, 0.72]]);
+            await pagina.addStyleTag({ content: ".gb-hoja, .gb-lienzo { border-radius: 0 !important; box-shadow: none !important; }" });
+            await pagina.mouse.move(0, 0); await pagina.waitForTimeout(500);
+        },
+    },
     // A solas, en la tercera casa: el tablero con la luz testigo a un lado y el manual al otro, con dos casas ya encendidas.
     "se-corto-la-luz": {
         ventana: { width: 1360, height: 765 },
@@ -227,9 +286,9 @@ const POSICIONES = {
     },
 };
 
-const TABLEROS = new Set(["colectivo", "gato", "cuatro-en-linea", "ajedrez", "buscaminas", "sudoku", "damas", "reversi"]);
+const TABLEROS = new Set(["cinco-letras", "colectivo", "gato", "cuatro-en-linea", "ajedrez", "buscaminas", "sudoku", "damas", "reversi"]);
 /** Escenas anchas: se recortan por dentro, sin el borde ni el panel. */
-const LLENAS = new Set(["se-corto-la-luz", "pool", "empalme", "turno-de-noche", "carioca"]);
+const LLENAS = new Set(["solitario", "batalla-naval", "garabato", "se-corto-la-luz", "pool", "empalme", "turno-de-noche", "carioca"]);
 const DESDE = process.env.DESTINO ?? DESTINO;
 const slugs = process.argv.slice(2);
 if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {
@@ -247,7 +306,7 @@ try {
         await pagina.addInitScript(([k, v]) => localStorage.setItem(k, v), [clave, JSON.stringify(valor)]);
         await pagina.goto(`${BASE}/juegos/${slug}`, { waitUntil: "networkidle" });
         // Sin las luces ni las partículas del fondo: la tarjeta muestra el juego.
-        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta, .pi-escenario canvas, .po-escenario canvas, .tn-sala canvas) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
+        await pagina.addStyleTag({ content: ".frente, canvas:not(.em-maqueta, .gb-lienzo, .pi-escenario canvas, .po-escenario canvas, .tn-sala canvas) { display: none !important; } .nb, .sm-migas, .jg-cab > .ancho { visibility: hidden !important; }" });
         await pagina.locator(".pt").waitFor();
         // La tarjeta vale todo el año: sin los adornos de la temporada en que se capturó.
         await pagina.evaluate(() => document.documentElement.removeAttribute("data-temporada"));
@@ -259,7 +318,7 @@ try {
         // boundingBox mide desde la ventana y el recorte, desde la página: tienen que partir del mismo lugar.
         await pagina.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
         // El área del juego, agrandada hasta 16:9 con el fondo de la página alrededor (sin recortar el tablero ni el panel).
-        const caja = await pagina.locator(area ?? (inclinada ? ".pt-tablero" : ".jg-escena")).evaluate((n, plano) => { const r = n.getBoundingClientRect(); if (!plano) return { x: r.x, y: r.y, width: r.width, height: r.height }; const l = plano >= 2 ? Math.min(r.width, (r.height * 16) / 9) * (plano === 3 ? 1 : 0.97) : Math.min(r.width * 0.9, r.height * 1.5); return { x: r.x + (r.width - l) / 2, y: r.y + (r.height - (l * 9) / 16) / 2, width: l, height: (l * 9) / 16 }; }, llena ? (slug === "carioca" ? 3 : 2) : inclinada ? 1 : 0);
+        const caja = await pagina.locator(area ?? (inclinada ? ".pt-tablero" : ".jg-escena")).evaluate((n, plano) => { const r = n.getBoundingClientRect(); if (!plano) return { x: r.x, y: r.y, width: r.width, height: r.height }; const l = plano >= 2 ? Math.min(r.width, (r.height * 16) / 9) * (plano === 3 ? 1 : 0.97) : Math.min(r.width * 0.9, r.height * 1.5); return { x: r.x + (r.width - l) / 2, y: r.y + (r.height - (l * 9) / 16) / 2, width: l, height: (l * 9) / 16 }; }, llena ? (["carioca", "solitario"].includes(slug) ? 3 : 2) : inclinada ? 1 : 0);
         const margen = inclinada || llena ? 0 : area ? 10 : 28;
         let w = caja.width + 2 * margen, h = caja.height + 2 * margen;
         if (w / h > 16 / 9) h = (w * 9) / 16; else w = (h * 16) / 9;

@@ -1,0 +1,5 @@
+/** Cerrar un texto para una sola persona, con la clave que comparten las dos (carioca/red.ts). El turno va sellado: uno viejo no se abre. */
+const aTexto = (b: Uint8Array) => btoa(String.fromCharCode(...b)), aBytes = (t: string) => Uint8Array.from(atob(t), (c) => c.charCodeAt(0));
+const con = (iv: Uint8Array<ArrayBuffer>, sello: string) => ({ name: "AES-GCM", iv, additionalData: new TextEncoder().encode(`garabato|${sello}`) });
+export async function cerrar(k: CryptoKey, palabras: readonly string[], sello: string): Promise<string> { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await crypto.subtle.encrypt(con(iv, sello), k, new TextEncoder().encode(palabras.join("|").padEnd(80)))), t = new Uint8Array(12 + c.length); t.set(iv); t.set(c, 12); return aTexto(t); }
+export async function abrir(k: CryptoKey, t: string, sello: string): Promise<string[] | null> { try { const b = aBytes(t); return new TextDecoder().decode(await crypto.subtle.decrypt(con(b.slice(0, 12), sello), k, b.slice(12))).trimEnd().split("|"); } catch { return null; } }

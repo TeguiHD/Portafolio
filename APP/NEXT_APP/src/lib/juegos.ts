@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "taca-taca" | "guerra-de-agua" | "pool" | "rayuela" | "dudo" | "carioca" | "se-corto-la-luz" | "la-feria" | "turno-de-noche" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "taca-taca" | "guerra-de-agua" | "pool" | "rayuela" | "dudo" | "carioca" | "solitario" | "se-corto-la-luz" | "garabato" | "batalla-naval" | "la-feria" | "turno-de-noche" | "comuna" | "cinco-letras" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 /** Con quién se juega: el filtro de /juegos. */
 export type ConQuien = "solo" | "bot" | "duo" | "linea";
@@ -183,6 +183,23 @@ export const JUEGOS: Juego[] = [
         tam: [1240, 780],
     },
     {
+        slug: "solitario",
+        nombre: "Solitario",
+        resumen: "El solitario de cartas de siempre, sacando una o tres. Todos los repartos se pueden ganar, y la pista te explica cada jugada.",
+        descripcion: "El solitario clásico, el Klondike: ordena las cuatro pintas del as al rey moviendo cartas entre siete columnas. Puedes sacar del mazo de a una o de a tres. Cada reparto se probó antes, así que siempre hay una forma de ganar; la pista la busca desde donde vas y te dice por qué conviene esa jugada, y si ya no encuentra salida te avisa. Las cartas van solas a donde calzan con un toque, o las arrastras. Hay un reparto del día igual para todos, puedes deshacer cuanto quieras y la partida queda guardada en tu navegador.",
+        tipo: "propio",
+        solitario: true,
+        detalle: "Sacando una o tres, y uno del día",
+        con: ["solo"],
+        genero: "Cartas",
+        controles: {
+            pc: ["Mover una carta: clic, y va a donde calza; otro clic, al siguiente lugar", "También puedes arrastrarla", "Con el teclado: flechas para elegir y Enter para mover", "Sacar del mazo: clic en el mazo"],
+            tactil: ["Mover una carta: tócala, y va a donde calza", "También puedes arrastrarla", "Sacar del mazo: toca el mazo"],
+        },
+        creditos: [],
+        tam: [1240, 800],
+    },
+    {
         slug: "se-corto-la-luz",
         nombre: "Se cortó la luz",
         resumen: "Cooperativo: una persona ve el tablero eléctrico y las demás tienen el manual. Hablen para devolverle la luz a cinco casas. De dos a cuatro, por enlace.",
@@ -202,6 +219,40 @@ export const JUEGOS: Juego[] = [
         },
         creditos: [],
         tam: [1180, 800],
+    },
+    {
+        slug: "garabato",
+        nombre: "Garabato",
+        resumen: "Uno dibuja y los demás adivinan antes de que se acabe el tiempo. De dos a ocho por enlace, o en dos equipos con una sola pantalla.",
+        descripcion: "Un juego de dibujo para la familia o los amigos. A quien le toca dibujar elige una de tres palabras y tiene ochenta segundos; el resto escribe lo que cree que es, y adivinar antes vale más. A la mitad del tiempo aparece una letra de ayuda, y si alguien está cerca se le avisa. Hay casi trescientas palabras, varias bien chilenas: marraqueta, quiltro, volantín. Se juega por enlace, de dos a ocho personas y sin cuenta, o con una sola pantalla: dos equipos se turnan y lo dicen en voz alta.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "De dos a ocho por enlace, o en una pantalla",
+        con: ["duo", "linea"],
+        genero: "Dibujo",
+        controles: {
+            pc: ["Dibujar: mantén apretado y mueve el mouse", "Color y grosor: los botones bajo la hoja", "Adivinar: escribe y aprieta Enter"],
+            tactil: ["Dibujar: desliza el dedo sobre la hoja", "Color y grosor: los botones bajo la hoja", "Adivinar: escribe y toca Probar"],
+        },
+        creditos: [],
+        tam: [1120, 820],
+    },
+    {
+        slug: "batalla-naval",
+        nombre: "Batalla naval",
+        resumen: "Esconde tus cinco barcos y hunde los del frente. Contra el bot en tres niveles o por enlace, y si aciertas sigues disparando.",
+        descripcion: "La batalla naval del cuaderno: dos mares de diez por diez y cinco barcos por lado, del buque escuela a la lancha. Los acomodas donde quieras, los giras con un toque y disparas por turnos; si aciertas, sigues. El bot fácil tira casi al azar, el medio remata lo que encuentra y el difícil calcula dónde caben los barcos que le faltan. Por enlace nadie puede mover sus barcos a escondidas: cada equipo guarda un sello de los suyos al empezar, y al final se revisa que calcen.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "Contra el bot o por enlace",
+        con: ["bot", "linea"],
+        genero: "Juego de tablero",
+        controles: {
+            pc: ["Acomodar: arrastra cada barco; con un clic gira", "Con el teclado: Tab elige el barco, las flechas lo mueven y Enter lo gira", "Disparar: clic en el mar grande, o flechas y Enter"],
+            tactil: ["Acomodar: arrastra cada barco; con un toque gira", "Disparar: toca una casilla del mar grande"],
+        },
+        creditos: [],
+        tam: [1240, 800],
     },
     {
         slug: "la-feria",
@@ -263,6 +314,23 @@ export const JUEGOS: Juego[] = [
         },
         creditos: [{ proyecto: "chilemapas (siluetas de las comunas)", licencia: "Apache-2.0", sitio: "https://github.com/pachadotdev/chilemapas" }],
         tam: [1120, 760],
+    },
+    {
+        slug: "cinco-letras",
+        nombre: "Cinco letras",
+        resumen: "Adivina la palabra en seis intentos: cada letra te dice si está y si va en ese lugar. Una del día, y otra tanda solo con palabras chilenas.",
+        descripcion: "Una palabra de cinco letras y seis intentos. En cada uno, las letras se dan vuelta y te dicen si están, si van en ese lugar o si no aparecen. La del día es la misma para todo el mundo y suma a tu racha; después puedes seguir con las que quieras. En la tanda chilena salen palabras de aquí, como cahuín o piola, con su significado al terminar. Las tildes no cuentan y la ñ es otra letra. Acepta más de ocho mil palabras del diccionario de Chile.",
+        tipo: "propio",
+        solitario: true,
+        detalle: "Una del día y las que quieras",
+        con: ["solo"],
+        genero: "Palabras",
+        controles: {
+            pc: ["Escribir: el teclado", "Probar la palabra: Enter", "Borrar: Retroceso"],
+            tactil: ["Escribir: el teclado de la pantalla", "Probar la palabra: el botón Probar"],
+        },
+        creditos: [{ proyecto: "RLA-ES (diccionario de español de Chile)", licencia: "LGPL-3, GPL-3 o MPL-1.1", sitio: "https://github.com/sbosio/rla-es" }],
+        tam: [1040, 800],
     },
     {
         slug: "pichanga",

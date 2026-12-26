@@ -8,8 +8,8 @@ test.use({ serviceWorkers: "block" });
 test.beforeEach(async ({ page }) => { await page.route("**/api/analytics**", (r) => r.fulfill({ status: 204 })); });
 const ampolleta = (p: Page, nombre: string) => p.locator(".rt li").filter({ hasText: nombre });
 
-test("cinco retos; el Sudoku del día se abre, se resuelve y queda encendido", async ({ page }) => {
-    await page.goto("/juegos"); await expect(page.locator(".rt li")).toHaveCount(5); await expect(page.locator(".rt li[data-hecho]")).toHaveCount(0);
+test("seis retos; el Sudoku del día se abre, se resuelve y queda encendido", async ({ page }) => {
+    await page.goto("/juegos"); await expect(page.locator(".rt li")).toHaveCount(6); await expect(page.locator(".rt li[data-hecho]")).toHaveCount(0);
     await ampolleta(page, "Sudoku").getByRole("link").click(); await expect(page).toHaveURL(/\/juegos\/sudoku\?reto/);
     await expect(page.getByRole("radio", { name: "Del día" })).toBeChecked();
     // Queda a una casilla de resolverse: se escribe la última.
@@ -30,7 +30,7 @@ test("la racha y el texto para compartir", async ({ page, context }) => {
     await page.addInitScript(([h, a]) => localStorage.setItem("juegos:retos", JSON.stringify({ v: 1, dias: { [a]: { comuna: "En 2 intentos" }, [h]: { comuna: "En 4 intentos", empalme: "En 6 uniones" } } })), [hoy, ayer] as const);
     await page.goto("/juegos"); await expect(page.locator(".rt li[data-hecho]")).toHaveCount(2); await expect(page.locator(".rt-pie")).toContainText("Llevas 2 días seguidos.");
     await page.locator(".rt-pie").getByRole("button", { name: "Compartir" }).click(); await expect(page.locator(".rt-pie")).toContainText("Copiado");
-    const t = await page.evaluate(() => navigator.clipboard.readText()); expect(t).toContain("2 de 5\n⚫💡💡⚫⚫"); expect(t).toContain("Comuna: En 4 intentos"); expect(t).toContain("/juegos#hoy");
+    const t = await page.evaluate(() => navigator.clipboard.readText()); expect(t).toContain("2 de 6\n⚫⚫💡💡⚫⚫"); expect(t).toContain("Comuna: En 4 intentos"); expect(t).toContain("/juegos#hoy");
 });
 
 for (const [slug, nombre] of [["empalme", "Del día"], ["colectivo", "Del día"], ["la-feria", "La del día"], ["comuna", "La del día"]] as const) test(`desde los retos, ${slug} se abre en el del día aunque la última partida fuera otra`, async ({ page }) => {
@@ -51,6 +51,6 @@ test("el filtro muestra solo los que se juegan así, con teclado y sin JavaScrip
 
 test("cada juego que se puede jugar con alguien ofrece ese modo en su página", async ({ page }) => {
     for (const j of JUEGOS.filter((x) => x.tipo === "propio" && x.con.includes("duo") && x.con.includes("linea"))) {
-        await page.goto(`/juegos/${j.slug}`); for (const m of ["De a dos", "Por enlace"]) await expect(page.getByRole("radio", { name: m, exact: true }), j.slug).toHaveCount(1);
+        await page.goto(`/juegos/${j.slug}`); for (const m of [j.slug === "garabato" ? "En una pantalla" : "De a dos", "Por enlace"]) await expect(page.getByRole("radio", { name: m, exact: true }), j.slug).toHaveCount(1);
     }
 });

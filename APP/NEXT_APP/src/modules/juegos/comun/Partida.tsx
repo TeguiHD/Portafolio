@@ -56,6 +56,10 @@ export interface PropsPartida {
     alJugarOtra(): void;
     /** Avisa que los ajustes se aplican en la partida siguiente (cuando se cambian a media partida). */
     avisoAjustes?: string;
+    /** Qué hacer ahora, debajo del estado. */
+    dice?: ReactNode;
+    /** Cada lado esconde lo suyo (Batalla naval): no se puede jugar de a dos en un equipo, ni deshacer, ni empatar. */
+    aEscondidas?: boolean;
 }
 
 const CONTRA: Opcion<Contra>[] = [{ valor: "bot", nombre: "Contra el bot" }, { valor: "duo", nombre: "De a dos" }, { valor: "enlace", nombre: "Por enlace" }];
@@ -138,11 +142,12 @@ export function Partida(p: PropsPartida) {
                 <div className="pt-panel">
                     <p className="pt-estado">{aviso ?? p.estado}</p>
                     <p className="pt-anuncio" aria-live="polite" aria-atomic="true">{p.anuncio}</p>
+                    {p.dice && (!enlace || jugandose) ? p.dice : null}
                     <div className="pt-botones">
                         {!enlace ? (
                             <>
-                                <button type="button" className="boton lleno" onClick={(e) => { p.alNueva(); if (!crecer()) mostrarJuego(e.currentTarget); }}>Partida nueva</button>
-                                <button type="button" className="boton" onClick={p.alDeshacer} disabled={!p.puedeDeshacer}><Glifo de="deshacer" lado={19} />Deshacer</button>
+                                <button type="button" className={p.aEscondidas && !p.termino ? "boton" : "boton lleno"} onClick={(e) => { p.alNueva(); if (!crecer()) mostrarJuego(e.currentTarget); }}>Partida nueva</button>
+                                {p.aEscondidas ? null : <button type="button" className="boton" onClick={p.alDeshacer} disabled={!p.puedeDeshacer}><Glifo de="deshacer" lado={19} />Deshacer</button>}
                             </>
                         ) : !jugandose ? null : terminada ? (
                             <button type="button" className="boton lleno" onClick={d.revancha} disabled={d.pedida || d.solo}>{textoRevancha}</button>
@@ -155,7 +160,7 @@ export function Partida(p: PropsPartida) {
                         {p.acciones}
                         <BotonAgrandar llena={llena} enVentana={p.enVentana} alEntrar={entrar} />
                     </div>
-                    <Segmentos nombre="Cómo jugar" opciones={CONTRA} valor={p.contra} alCambiar={p.alContra} />
+                    <Segmentos nombre="Cómo jugar" opciones={p.aEscondidas ? CONTRA.filter((c) => c.valor !== "duo") : CONTRA} valor={p.contra} alCambiar={p.alContra} />
                     {enlace ? (
                         <Invitacion yo={d.red?.yo ?? 0} estan={d.estan} max={2} compartir={d.compartir} tactil={d.tactil} estado={d.estado} codigo={d.codigo} visita={d.visita} invitado={d.invitado} alEntrar={d.entrar} alSalir={d.salir}>
                             <p className="pt-nota">La primera partida la abre quien creó la sala; después se turnan.</p>
@@ -165,7 +170,7 @@ export function Partida(p: PropsPartida) {
                         <dl className="pt-marcador" aria-label={p.contra === "bot" ? "Marcador en este nivel" : enlace ? "Marcador de esta sala" : "Marcador de a dos"}>
                             <div><dt>{p.contra === "duo" ? p.rotulos?.[0] ?? "Jugador 1" : "Ganadas"}</dt><dd>{cuenta.ganadas}</dd></div>
                             <div><dt>{p.contra === "duo" ? p.rotulos?.[1] ?? "Jugador 2" : "Perdidas"}</dt><dd>{cuenta.perdidas}</dd></div>
-                            <div><dt>Empates</dt><dd>{cuenta.empates}</dd></div>
+                            {p.aEscondidas ? null : <div><dt>Empates</dt><dd>{cuenta.empates}</dd></div>}
                         </dl>
                     ) : null}
                     {p.contra === "bot" ? <Segmentos nombre="Nivel del bot" opciones={p.niveles} valor={p.nivel} alCambiar={p.alNivel} /> : null}

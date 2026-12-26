@@ -13,7 +13,7 @@ const seSale = (page: Page) => page.locator(".pt-previa").evaluate((caja) => {
     return r;
 });
 
-for (const { slug, cuantos } of [{ slug: "gato", cuantos: [2] }, { slug: "carioca", cuantos: [3, 4] }, { slug: "dudo", cuantos: [4, 5, 6] }, { slug: "pichanga", cuantos: [2] }, { slug: "guerra-de-agua", cuantos: [2, 6] }]) {
+for (const { slug, cuantos } of [{ slug: "gato", cuantos: [2] }, { slug: "carioca", cuantos: [3, 4] }, { slug: "dudo", cuantos: [4, 5, 6] }, { slug: "pichanga", cuantos: [2] }, { slug: "guerra-de-agua", cuantos: [2, 6] }, { slug: "batalla-naval", cuantos: [2] }, { slug: "garabato", cuantos: [3, 8] }]) {
     test(`${slug}: con la sala llena, los puestos y el botón caben en la tarjeta`, async ({ browser }) => {
         test.setTimeout(90_000);
         const sentar = salas(slug), nueva = async (width: number, height: number) => { const c = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce", serviceWorkers: "block" }); await sentar(c); return c.newPage(); };

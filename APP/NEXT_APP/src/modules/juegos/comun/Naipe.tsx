@@ -1,9 +1,10 @@
 import { memo } from "react";
-import { esComodin, pinta, valor } from "./motor";
+import { esComodin, pinta, valor } from "../carioca/motor";
+import "./naipe.css";
 
 /** Las cartas: dibujadas en SVG, con el número arriba a la izquierda para leerlas aunque estén una sobre otra. */
 export const PINTAS = ["corazón", "pica", "diamante", "trébol"] as const;
-const NOMBRES: Record<number, string> = { 1: "As", 11: "J", 12: "Q", 13: "K" };
+export const NOMBRES: Record<number, string> = { 1: "As", 11: "J", 12: "Q", 13: "K" };
 export const nombreCarta = (c: number) => (esComodin(c) ? "Comodín" : `${NOMBRES[valor(c)] ?? valor(c)} de ${PINTAS[pinta(c)]}`);
 export const FORMAS = [
     "M12 21S3.300 15.300 3.300 9.500A4.800 4.800 0 0 1 12 6.700a4.800 4.800 0 0 1 8.700 2.800C20.700 15.300 12 21 12 21Z",
@@ -16,7 +17,7 @@ const I = 40, M = 60, D = 80, LUGARES: Record<number, [number, number][]> = {
     7: [[I, 34], [D, 34], [M, 55], [I, 76], [D, 76], [I, 118], [D, 118]], 8: [[I, 34], [D, 34], [M, 55], [I, 76], [D, 76], [M, 97], [I, 118], [D, 118]], 9: [[I, 32], [D, 32], [I, 61], [D, 61], [M, 76], [I, 91], [D, 91], [I, 120], [D, 120]],
     10: [[I, 32], [D, 32], [M, 46], [I, 61], [D, 61], [I, 91], [D, 91], [M, 106], [I, 120], [D, 120]],
 };
-const Pip = ({ de, x, y, s }: { de: number; x: number; y: number; s: number }) => <path d={FORMAS[de]} transform={`translate(${x} ${y}) scale(${(y > 80 ? -s : s) / 24}) translate(-12 -12)`} />;
+export const Pip = ({ de, x, y, s }: { de: number; x: number; y: number; s: number }) => <path d={FORMAS[de]} transform={`translate(${x} ${y}) scale(${(y > 80 ? -s : s) / 24}) translate(-12 -12)`} />;
 /** J, Q y K: una chupalla, un copihue y una corona, del color de la pinta. */
 const FIGURAS: Record<number, React.ReactNode> = {
     11: <g><path d="M22 92c0-7 17-12 38-12s38 5 38 12-17 13-38 13-38-6-38-13Z" /><path d="M42 80c0-22 6-30 18-30s18 8 18 30c-6 4-30 4-36 0Z" /><path className="cc-hueco" d="M42.300 73.500c8 4 27.400 4 35.400 0l.3 7c-8 4-28 4-36 0Z" /></g>,
@@ -30,7 +31,7 @@ export const Naipe = memo(function Naipe({ c }: { c: number }) {
     return (
         <svg className="cc-dibujo" data-p={p} viewBox="0 0 100 142" aria-hidden="true">
             <text x={v === 10 ? 14.500 : 13.500} y="27" textLength={v === 10 ? 24 : undefined} lengthAdjust="spacingAndGlyphs">{v === 1 ? "A" : v < 11 ? v : NOMBRES[v]}</text><Pip de={p} x={13.500} y={41} s={18} />
-            {v === 1 ? <Pip de={p} x={60} y={76} s={62} /> : v > 10 ? FIGURAS[v] : LUGARES[v]!.map(([x, y]) => <Pip key={`${x}-${y}`} de={p} x={x} y={y} s={24} />)}
+            {v === 1 ? <Pip de={p} x={60} y={76} s={62} /> : v > 10 ? <g transform="translate(60 77) scale(.86) translate(-60 -76)">{FIGURAS[v]}</g> : LUGARES[v]!.map(([x, y]) => <Pip key={`${x}-${y}`} de={p} x={x} y={y} s={24} />)}
         </svg>
     );
 });

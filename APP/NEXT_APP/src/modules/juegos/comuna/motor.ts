@@ -1,4 +1,5 @@
 import { azarCon, barajar, semillaDe } from "../comun/azar";
+import { turnoDelDia } from "../comun/racha";
 
 /** Comuna: adivinar una comuna de Chile por su silueta. Cada intento dice a cuántos kilómetros quedó y hacia dónde hay que ir. Sin DOM. */
 export interface Comuna {
@@ -38,8 +39,8 @@ export function buscar(lista: Comuna[], texto: string, tope = 7): Comuna[] {
 export const faciles = (lista: Comuna[]) => lista.filter((c) => c.g >= 90_000);
 /** El número de días desde el 1 de enero de 2027 decide la del día sobre una baraja fija: no se repite ninguna hasta que salen las 345. */
 export function delDia(lista: Comuna[], fecha: string): Comuna {
-    const dias = Math.round((Date.parse(`${fecha}T00:00:00Z`) - Date.UTC(2027, 0, 1)) / 86_400_000), n = lista.length, orden = barajar(lista.map((_, i) => i), azarCon(semillaDe("comuna del día")));
-    return lista[orden[((dias % n) + n) % n]!]!;
+    const orden = barajar(lista.map((_, i) => i), azarCon(semillaDe("comuna del día")));
+    return lista[orden[turnoDelDia(fecha, lista.length)]!]!;
 }
 
 /** El trazo de la silueta en su cuadrícula. Con `lugar`, en km dentro de un mapa común con las vecinas. */
@@ -60,14 +61,7 @@ export function mapaRegion(datos: Datos, c: Comuna) {
     return { w, h, comunas };
 }
 
-export interface Cuentas { jugadas: number; ganadas: number; racha: number; mejor: number; ultima: string | null; reparto: number[] }
-export const VACIAS: Cuentas = { jugadas: 0, ganadas: 0, racha: 0, mejor: 0, ultima: null, reparto: [0, 0, 0, 0, 0, 0] };
-/** Anota el resultado del día, una sola vez por fecha. La racha sigue solo si ayer también se acertó. */
-export function anotar(c: Cuentas, fecha: string, intentos: number, gano: boolean): Cuentas {
-    if (c.ultima === fecha) return c;
-    const ayer = new Date(Date.parse(`${fecha}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10), racha = gano ? (c.ultima === ayer ? c.racha : 0) + 1 : 0;
-    return { jugadas: c.jugadas + 1, ganadas: c.ganadas + (gano ? 1 : 0), racha, mejor: Math.max(c.mejor, racha), ultima: fecha, reparto: c.reparto.map((n, i) => n + (gano && i === intentos - 1 ? 1 : 0)) };
-}
+export { anotar, VACIAS, type Cuentas } from "../comun/racha";
 const FLECHAS = ["↑", "↗", "→", "↘", "↓", "↙", "←", "↖"];
 export function compartir(fecha: string, meta: Comuna, intentos: Comuna[]): string {
     const gano = intentos.at(-1)?.c === meta.c, [a, m, d] = fecha.split("-");

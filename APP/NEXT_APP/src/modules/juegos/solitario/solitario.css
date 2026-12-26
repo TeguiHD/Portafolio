@@ -1,0 +1,41 @@
+/* Solitario (prefijo so-). Una mesa de paño; cada carta es un elemento fijo que viaja con translate. --w y --h llegan medidos. */
+.pt .pt-cuerpo:has(.so-mesa) { --lado: clamp(var(--piso, 280px), min(100cqi - var(--relleno), (var(--lado-max) + var(--holgura, 40px)) * 1.24), var(--tope, 980px)); }
+@container partida (min-width: 760px) { .pt .pt-cuerpo:has(.so-mesa) { --lado: clamp(var(--piso, 280px), min(100cqi - 372px - var(--relleno), (var(--lado-max) + var(--holgura, 60px)) * 1.24), var(--tope, 980px)); } }
+.pt[data-ventana] .pt-cuerpo:has(.so-mesa) { --holgura: 0px; }
+.so-mesa { --pano: #1c5f4d; position: relative; aspect-ratio: 1.24; border-radius: 18px; overflow: hidden; isolation: isolate; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: pan-y;
+  background: radial-gradient(115% 100% at 50% 30%, transparent 35%, rgb(2 18 16 / .5)), repeating-linear-gradient(45deg, rgb(255 255 255 / .022) 0 2px, transparent 2px 5px), var(--pano); }
+:root[data-tema="claro"] .so-mesa { --pano: #26775f; }
+@container partida (max-width: 620px) { .so-mesa { aspect-ratio: .72; } }
+@container partida (max-width: 620px) and (min-aspect-ratio: 3/4) { .so-mesa { aspect-ratio: 1.24; } }
+
+.so-hueco { position: absolute; display: grid; place-items: center; width: var(--w); height: var(--h); border-radius: calc(var(--w) * .085); box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .22); }
+.so-hueco svg { width: 46%; fill: rgb(255 255 255 / .2); }
+.so-hueco[data-aqui] { box-shadow: inset 0 0 0 3px #ffc65c; }
+.so-mesa .so-mazo { position: absolute; z-index: 40; display: grid; place-items: center; width: var(--w); height: var(--h); min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: calc(var(--w) * .085); background: none; color: #ffffffb8; cursor: pointer; }
+.so-mazo svg { width: 42%; fill: none; stroke: currentColor; stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round; }
+.so-mazo:disabled { cursor: default; opacity: .4; }
+
+.so-mesa .so-naipe { position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: calc(var(--w) * .085); background: none; pointer-events: none; transition: translate .3s cubic-bezier(.22, .9, .28, 1); }
+.so-mesa .so-naipe[data-viva] { pointer-events: auto; cursor: grab; touch-action: none; }
+.so-cara { position: absolute; inset: 0; display: block; transform: translate(var(--ax, 0), var(--ay, 0)); transform-style: preserve-3d; transition: transform .3s cubic-bezier(.22, .9, .28, 1); }
+.so-cara > .cc-lomo { transform: rotateY(180deg); }
+.so-naipe[data-tapada] .so-cara { transform: rotateY(180deg); }
+.so-mesa .so-naipe[data-arrastra] { z-index: 900 !important; cursor: grabbing; }
+.so-naipe[data-arrastra] .so-cara { transition: none; }
+.so-naipe[data-arrastra] .cc-dibujo { box-shadow: 0 0 0 .5px rgb(20 26 40 / .4), 0 calc(var(--w) * .09) calc(var(--w) * .2) rgb(3 14 18 / .42); }
+.so-naipe[data-bajo] :is(.cc-dibujo, .cc-lomo) { box-shadow: none; }
+.so-mesa[data-chica] .cc-dibujo text { font-size: 44px; }
+.so-naipe[data-pista] .cc-dibujo, .so-naipe[data-aqui] .cc-dibujo { box-shadow: 0 0 0 3px #ffc65c, 0 3px 10px rgb(3 14 18 / .4); }
+.so-mazo[data-pista]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 3px #ffc65c; animation: so-anillo 1.300s ease-in-out infinite; } @keyframes so-anillo { 50% { box-shadow: 0 0 0 6px #ffc65c99; } }
+.so-naipe[data-pista] .so-cara { animation: so-late 1.300s ease-in-out infinite; }
+@keyframes so-late { 50% { translate: 0 -4%; } }
+.so-naipe[data-no] .so-cara { animation: so-no .3s ease-in-out; }
+@keyframes so-no { 25%, 75% { translate: -4px 0; } 50% { translate: 4px 0; } }
+.so-naipe:focus-visible, .so-mazo:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* Repartir: salen una tras otra. Ganar: los montones saltan de as a rey. */
+.so-mesa[data-reparte] .so-naipe { transition-delay: calc(var(--i) * 22ms); }
+.so-mesa[data-gano] .so-cara { animation: so-gana .7s calc(var(--i) * 16ms) cubic-bezier(.3, 0, .3, 1); }
+@keyframes so-gana { 45% { translate: 0 calc(var(--h) * .9); rotate: 14deg; } }
+/* La frase guarda dos líneas: al cambiar no mueve los botones. */
+.so-dice { min-height: 4.350em; margin: 0; color: var(--mut); font-size: 16px; line-height: 1.45; }
+@media (prefers-reduced-motion: reduce) { .so-mesa .so-naipe, .so-cara { transition: none; } .so-mesa .so-cara, .so-mesa .so-mazo::after { animation: none !important; } }
