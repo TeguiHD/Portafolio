@@ -736,8 +736,8 @@ export default function UnifiedQuotationCreation({ clients = [], preSelectedClie
                             </span>
                             <button type="button"
                                 onClick={async () => {
-                                    const { PROPUESTA_HTML_TEMPLATE } = await import("@/modules/quotations/templates/propuesta-html");
-                                    setHtmlCode(PROPUESTA_HTML_TEMPLATE);
+                                    const r = await fetch("/api/quotations/plantilla").catch(() => null), d = r?.ok ? ((await r.json()) as { html: string }) : null;
+                                    if (d) setHtmlCode(d.html); else toast.error("No se pudo cargar la plantilla. Vuelve a intentarlo.");
                                 }}
                                 disabled={!!htmlCode.trim()}
                                 title="Carga el diseño de propuesta con los datos por completar"
