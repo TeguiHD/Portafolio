@@ -9,6 +9,7 @@ import { calcular, DECISIONES, queAprender, type Cumple, type Medida } from "@/l
 import { enComun, leerCv, tituloDelAviso } from "@/lib/empleos/cv-texto";
 import { nombreHabilidad } from "@/lib/empleos/habilidades";
 import { leerSueldo } from "@/lib/empleos/sueldo-oferta";
+import { InvitarAlPlan } from "@/modules/plan/Invitar";
 import { AVISO, CV } from "./ejemplo";
 import "./comparar-cv.css";
 
@@ -89,6 +90,7 @@ export function CompararCv() {
             {r.destacar.length ? <section className="cvo-grupo"><h3>Muéstralo antes</h3><p>Lo pide el aviso y tu CV lo respalda, pero no está en tu título ni en tu resumen: {lista(r.destacar.map(nombreHabilidad))}. Nómbralo ahí, con las mismas palabras del aviso.</p></section> : null}
             {aprender.length ? <section className="cvo-grupo"><h3>Qué aprender primero</h3><ul>{aprender.map((a) => <li key={a.id}>{a.guia ? <a href={a.guia} target="_blank" rel="noopener noreferrer">{a.nombre}</a> : a.nombre}, cerca de {a.horas} horas{a.base ? ` si ya usas ${a.base}` : ""}. {a.practica}</li>)}</ul></section> : null}
             {r.alertas.length ? <section className="cvo-grupo"><h3>Ojo con este aviso</h3><ul>{r.alertas.map((a) => <li key={a.id}><b>{a.titulo}.</b> {a.detalle}</li>)}</ul></section> : null}
+            {ejemplo ? null : <InvitarAlPlan cv={cv} aviso={aviso} />}
             <Estado partes={[dondeSeProcesa(SLUG), "No se guarda: al cerrar la página se borra"]} />
         </>
     );

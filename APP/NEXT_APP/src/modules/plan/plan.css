@@ -1,0 +1,65 @@
+/* La zona del plan pagado (/plan): prefijo pl-. Una columna de lectura, líneas en vez de cajas. */
+.pl-pagina { box-sizing: border-box; width: min(100% - 32px, 760px); margin: 0 auto; padding: 118px 0 80px; display: grid; gap: 44px; color: var(--txt); }
+.pl-angosta { width: min(100% - 32px, 620px); gap: 34px; }
+.pl-ancha { width: min(100% - 32px, 1240px); gap: 20px; }
+.pl-pagina :is(h1, h2, h3, p, ul, ol) { margin: 0; }
+.pl-pagina a:not(.pl-boton) { color: var(--txt); text-decoration: underline 1.5px var(--acento); text-underline-offset: 4px; }
+.pl-pagina a:focus-visible, .pl-pagina button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+.pl-cabeza { display: grid; gap: 14px; }
+.pl-cabeza h1 { font-size: clamp(38px, calc(6.4vw / var(--z, 1)), 68px); line-height: 1; font-weight: 800; letter-spacing: -.045em; text-wrap: balance; outline: none; }
+.pl-angosta .pl-cabeza h1, .pl-ancha .pl-cabeza h1 { font-size: clamp(32px, calc(4.4vw / var(--z, 1)), 46px); }
+.pl-cabeza > p { max-width: 60ch; font-size: 18px; line-height: 1.55; }
+.pl-precio strong { font-size: 30px; font-weight: 750; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.pl-nota { font-size: 15px; line-height: 1.5; color: var(--mut); }
+.pl-dicho:empty { display: none; }
+.pl-dicho { padding-left: 14px; border-left: 4px solid var(--sube); }
+.pl-mal { font-size: 15px; line-height: 1.45; color: var(--error); } .pl-mal:empty { display: none; }
+
+.pl-parte { display: grid; gap: 14px; justify-items: start; padding-top: 26px; border-top: 1px solid var(--linea); }
+.pl-parte h2 { font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -.02em; }
+.pl-parte > p, .pl-lista, .pl-pasos { max-width: 64ch; }
+.pl-lista, .pl-pasos { display: grid; gap: 10px; padding-left: 1.25em; }
+.pl-lista { list-style: disc; } .pl-pasos { list-style: decimal; }
+.pl-pasos li::marker { color: var(--acento); font-weight: 700; } .pl-lista li::marker { color: var(--acento); }
+.pl-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; justify-content: flex-start; }
+.pl-boton { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border: 1px solid var(--linea-2); border-radius: 12px; background: transparent;
+  color: var(--txt); font: inherit; font-size: 16px; font-weight: 550; text-decoration: none; cursor: pointer; }
+.pl-boton:hover { border-color: color-mix(in srgb, var(--acento) 55%, var(--linea-2)); }
+.pl-boton[data-principal] { border-color: transparent; background: var(--boton); color: var(--boton-tinta); font-weight: 650; }
+.pl-boton:disabled { opacity: .5; cursor: not-allowed; }
+
+.pl-forma { display: grid; gap: 10px; justify-items: start; width: 100%; }
+.pl-forma > label:not(.pl-acepto) { font-weight: 600; font-size: 16px; }
+.pl-forma input:is([type="email"], [type="password"], [type="text"]):not(.sr-only) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 16px; }
+.pl-forma input:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.pl-forma input[aria-invalid="true"] { border-color: var(--error); }
+.pl-junto { display: flex; gap: 8px; width: 100%; } .pl-junto input { flex: 1; }
+.pl-acepto { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.pl-acepto input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--acento); }
+/* Los números de 5 en 5 tienen que caber en una línea hasta en un teléfono angosto. */
+.pl-clave { display: block; padding: 22px 0; border-block: 1px solid var(--linea-2); font: 600 clamp(19px, calc(5.6vw / var(--z, 1)), 30px)/1.3 var(--mono), monospace; letter-spacing: -.01em; white-space: nowrap; user-select: all; }
+
+.pl-pagos { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.pl-pagos :is(th, td) { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--linea); text-align: left; font-weight: 400; } .pl-pagos th { color: var(--mut); font-size: 14px; } .pl-pagos :is(th, td):last-child { padding-right: 0; }
+@media (max-width: 480px) {
+  .pl-pagos thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .pl-pagos tr { display: grid; grid-template-columns: 1fr auto; padding: 10px 0; border-bottom: 1px solid var(--linea); } .pl-pagos td { padding: 1px 0; border: 0; } .pl-pagos td:nth-child(2) { order: 3; color: var(--mut); } .pl-pagos td:nth-child(4) { order: 4; text-align: right; color: var(--mut); } .pl-pagos td:nth-child(3) { text-align: right; }
+}
+
+.pl-lectura { display: grid; gap: 26px; width: 100%; }
+.pl-lectura > div { display: grid; gap: 10px; justify-items: start; }
+.pl-lectura h3 { font-size: 18px; font-weight: 650; }
+.pl-lectura ul { display: grid; gap: 10px; padding-left: 1.2em; list-style: disc; } .pl-lectura li::marker { color: var(--acento); } .pl-lectura li { overflow-wrap: anywhere; }
+.pl-veredicto { padding-left: 16px; border-left: 4px solid var(--acento); font-size: 19px; line-height: 1.5; }
+.pl-lectura .pl-cambios { gap: 0; padding: 0; list-style: none; width: 100%; }
+.pl-cambios > li { display: grid; gap: 10px; justify-items: start; padding: 16px 0; border-top: 1px solid var(--linea); }
+.pl-antes, .pl-despues { white-space: pre-line; overflow-wrap: anywhere; } .pl-antes { color: var(--mut); }
+.pl-antes span, .pl-despues span { display: block; font-size: 14px; color: var(--mut); }
+.pl-despues { font-weight: 500; }
+.pl-texto { min-height: 11lh; max-height: 26lh; field-sizing: content; }
+/* Al llegar la respuesta se le da el foco: que la barra de arriba no tape la primera línea. */
+.pl-resultado { outline: none; scroll-margin-top: 130px; }
+
+.pl-dialogo { margin: auto; width: min(100% - 32px, 440px); box-sizing: border-box; padding: 24px; border: 1px solid var(--linea-2); border-radius: 18px; background: var(--fondo); color: var(--txt); }
+.pl-dialogo::backdrop { background: #0009; }
+.pl-dialogo form { display: grid; gap: 14px; } .pl-dialogo h3 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; } .pl-dialogo .pl-botones { justify-content: flex-end; margin-top: 6px; }

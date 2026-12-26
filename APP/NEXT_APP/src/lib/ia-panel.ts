@@ -27,7 +27,7 @@ export const AVISO_IA: Record<MotivoIA, string> = {
 const MAX_A_LA_VEZ = 4;
 let enCurso = 0;
 
-/** Sin `uso` responde solo la IA gratis: así lo que usa el público nunca gasta la clave del dueño. */
+/** Sin `uso` responde solo la IA gratis: así lo que usa el público gratis nunca gasta la clave del dueño. El plan pagado sí lleva `uso`. */
 export interface PedidoIA { uso?: UsoIA; tarea: TareaIA; mensajes: MensajeIA[]; maximo?: number; temperatura?: number; esperaMs?: number }
 
 export async function pedirIA(pedido: PedidoIA): Promise<RespuestaIA> {

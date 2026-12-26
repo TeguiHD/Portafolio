@@ -931,7 +931,10 @@ export async function proxy(request: NextRequest) {
     // Create response with request headers containing nonce and request ID
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set('x-nonce', nonce)
-    requestHeaders.set('x-request-id', requestId)
+    // En los avisos de Mercado Pago este dato es parte de lo que firman: cambiarlo dejaría todos con la firma mala. Tampoco
+    // va en la respuesta (más abajo), porque Next copia las cabeceras de esta respuesta sobre las del pedido.
+    const conSuPropioId = pathname === '/api/plan/aviso'
+    if (!conSuPropioId) requestHeaders.set('x-request-id', requestId)
     // La ruta real, pisando la que mande el visitante: src/lib/auth.ts decide con ella qué puede hacer una cuenta sin MFA.
     requestHeaders.set(CABECERA_RUTA, pathname)
     // Next.js reads the request CSP nonce and applies it to framework scripts.
@@ -968,7 +971,7 @@ export async function proxy(request: NextRequest) {
     // for request-header overrides (see NextResponse.next({ request: { headers } })) — deleting
     // it here does not protect the client, it just tells the router to drop its own override,
     // so headers().get('x-nonce') would come back empty in every Server Component. Keep it.
-    response.headers.set('x-request-id', requestId)
+    if (!conSuPropioId) response.headers.set('x-request-id', requestId)
     response.headers.delete('x-nonce')
 
     // Security version header (for audit)
@@ -984,11 +987,13 @@ export async function proxy(request: NextRequest) {
     // los enlaces que salgan de ahí. La página de crear, /herramientas/amigo-secreto, es pública y no entra aquí.
     const esZonaAmigoSecreto = pathname === '/amigo-secreto' || pathname.startsWith('/amigo-secreto/')
     if (esZonaAmigoSecreto) response.headers.set('Referrer-Policy', 'no-referrer')
+    // /plan muestra la cuenta de quien paga, y existe o no según los ajustes del panel: nunca en una copia compartida.
+    const esZonaPlan = pathname === '/plan' || pathname.startsWith('/plan/')
     if (pathname.startsWith('/api/pulse/')) {
         // Titulares, mercado y rellenos del blog son públicos: su propia ruta decide la caché (antes se forzaba no-store
         // y cada imagen de relleno llegaba a Node).
     } else if (pathname.startsWith('/admin') || pathname.startsWith('/api/') ||
-        pathname.startsWith('/cotizacion') || pathname.startsWith('/aprobar') || esZonaAmigoSecreto || pathname.startsWith('/investigacion/senales')) {
+        pathname.startsWith('/cotizacion') || pathname.startsWith('/aprobar') || esZonaAmigoSecreto || esZonaPlan || pathname.startsWith('/investigacion/senales')) {
         response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
         response.headers.set('Pragma', 'no-cache')
         response.headers.set('Expires', '0')

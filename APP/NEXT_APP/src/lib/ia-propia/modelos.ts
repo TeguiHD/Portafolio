@@ -10,12 +10,12 @@ export type ProveedorIA = (typeof PROVEEDORES)[number];
 export const NIVELES = ["economico", "equilibrado", "mejor"] as const;
 export type NivelIA = (typeof NIVELES)[number];
 /** Para qué se puede gastar. Lo que usa el público (el radar, las herramientas) no está aquí: sigue en la IA gratis. */
-export const USOS = ["cv", "empleos", "propuestas", "finanzas", "boletas"] as const;
+export const USOS = ["cv", "empleos", "propuestas", "finanzas", "boletas", "plan"] as const;
 export type UsoIA = (typeof USOS)[number];
 
 export const NOMBRE_PROVEEDOR: Record<ProveedorIA, string> = { claude: "Claude", openai: "ChatGPT" };
 export const NOMBRE_NIVEL: Record<NivelIA, string> = { economico: "Económico", equilibrado: "Equilibrado", mejor: "El mejor" };
-export const NOMBRE_USO: Record<UsoIA, string> = { cv: "Editor de CV", empleos: "Postulaciones", propuestas: "Propuestas", finanzas: "Finanzas", boletas: "Leer boletas" };
+export const NOMBRE_USO: Record<UsoIA, string> = { cv: "Editor de CV", empleos: "Postulaciones", propuestas: "Propuestas", finanzas: "Finanzas", boletas: "Leer boletas", plan: "Plan pagado" };
 
 export interface Modelo { id: string; nombre: string; entrada: number; cache: number; salida: number }
 export const MODELOS: Record<ProveedorIA, Record<NivelIA, Modelo>> = {

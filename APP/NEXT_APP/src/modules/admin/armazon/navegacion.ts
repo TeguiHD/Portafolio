@@ -85,6 +85,7 @@ export const GRUPOS: Grupo[] = [
             { nombre: "Notificaciones", href: "/admin/notifications", icono: Bell, permiso: "notifications.view", tambien: "avisos" },
             { nombre: "Conexiones", href: "/admin/connections", icono: Link2, permiso: "connections.view", tambien: "compartir colaboración" },
             { nombre: "IA", href: "/admin/ia", icono: Sparkles, permiso: "security.view", roles: ["SUPERADMIN"], tambien: "inteligencia artificial claude chatgpt openai clave api gasto tope" },
+            { nombre: "Plan pagado", href: "/admin/plan", icono: HandCoins, permiso: "security.view", roles: ["SUPERADMIN"], tambien: "suscripción mercado pago cobrar mensualidad suscriptores" },
             { nombre: "Servidor", href: "/admin/servidor", icono: Server, permiso: "security.view", roles: ["SUPERADMIN"], tambien: "vm sistema cpu memoria disco respaldo base de datos" },
         ],
     },
