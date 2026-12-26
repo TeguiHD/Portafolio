@@ -128,17 +128,17 @@ echo ""
 }
 
 /** Con lo que abre el generador y a lo que vuelve «Volver al ejemplo». */
-const EJEMPLO_BANNER: { texto: string; fuente: FontName } = { texto: "HELLO", fuente: "standard" };
+const EJEMPLO_BANNER: { texto: string; fuente: FontName } = { texto: "HOLA", fuente: "standard" };
 
 const TEXTOS_RAPIDOS = [
-    { label: "Server", text: "SERVER" },
-    { label: "Welcome", text: "WELCOME" },
-    { label: "Warning", text: "WARNING" },
+    { label: "Servidor", text: "SERVIDOR" },
+    { label: "Bienvenida", text: "BIENVENIDOS" },
+    { label: "Cuidado", text: "CUIDADO" },
     { label: "Hack The Box", text: "HTB" },
-    { label: "Root", text: "ROOT" },
+    { label: "Pruebas", text: "PRUEBAS" },
     { label: "Admin", text: "ADMIN" },
     { label: "Dev", text: "DEV" },
-    { label: "Security", text: "SECURITY" },
+    { label: "Seguridad", text: "SEGURIDAD" },
 ];
 
 const FUENTES = (Object.keys(FONTS) as FontName[]).map((f) => ({ valor: f, texto: FONTS[f].name }));
