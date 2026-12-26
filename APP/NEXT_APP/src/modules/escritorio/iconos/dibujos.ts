@@ -7,7 +7,7 @@ export type IconoSistema =
     | "carpeta" | "carpeta-proyectos" | "carpeta-servicios" | "carpeta-herramientas" | "carpeta-documentos"
     | "correo" | "noticias" | "fotos" | "configuracion" | "documento" | "grafico" | "perfil" | "plano"
     | "explorador" | "escritorio" | "imagen" | "enlace" | "widgets"
-    | "carpeta-juegos" | "juego-taca-taca" | "juego-guerra-de-agua" | "juego-pool" | "juego-rayuela" | "juego-dudo" | "juego-carioca" | "juego-la-feria" | "juego-turno-de-noche" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
+    | "carpeta-juegos" | "juego-taca-taca" | "juego-guerra-de-agua" | "juego-pool" | "juego-rayuela" | "juego-dudo" | "juego-carioca" | "juego-se-corto-la-luz" | "juego-la-feria" | "juego-turno-de-noche" | "juego-comuna" | "juego-pichanga" | "juego-volantines" | "juego-empalme" | "juego-colectivo" | "juego-gato" | "juego-cuatro-en-linea" | "juego-ajedrez" | "juego-buscaminas" | "juego-sudoku" | "juego-damas" | "juego-reversi" | "juego-hypersomnia";
 
 const lineal = (id: string, a: string, b: string, x2 = 0, y2 = 1) =>
     `<linearGradient id="${id}" x1="0" y1="0" x2="${x2}" y2="${y2}"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
@@ -146,6 +146,12 @@ export const DIBUJOS: Record<IconoSistema, (u: string) => string> = {
         + `<g stroke="#5c4a34" stroke-opacity=".45" stroke-width=".7"><rect x="9.5" y="9.5" width="20" height="29" rx="3" transform="rotate(-21 21 40)" fill="url(#${u}b)"/><rect x="12" y="6.5" width="20" height="29" rx="3" transform="rotate(-7 22 40)" fill="url(#${u}a)"/><rect x="18.5" y="7.5" width="21.5" height="31" rx="3.2" transform="rotate(11 29 40)" fill="url(#${u}a)"/></g>`
         + `<g transform="rotate(-7 22 40)"><path d="M16.800 15.400s-3.600-2.500-3.600-4.900a2 2 0 0 1 3.600-1.200 2 2 0 0 1 3.600 1.200c0 2.400-3.600 4.900-3.600 4.900Z" fill="#c9302a"/></g>`
         + `<g transform="rotate(11 29 40)"><path d="M29.500 13.500 37 22h-7.500Z" fill="#e8483c"/><path d="M29.500 13.500 22 22h7.500Z" fill="#f6b339"/><path d="M29.500 32 37 22h-7.500Z" fill="#2a7f9e"/><path d="M29.500 32 22 22h7.500Z" fill="#4b9a5b"/><path d="M29.500 32c-2.600 1.600 1.600 2.600-.4 4.600" fill="none" stroke="#7a5a3a" stroke-width="1.1" stroke-linecap="round"/></g>`,
+    // Se cortó la luz: una casa de noche, con una sola ventana encendida y el rayo.
+    "juego-se-corto-la-luz": (u) => `<defs>${lineal(`${u}a`, "#25346b", "#0b1228", 0, 1)}${lineal(`${u}b`, "#ffe9a8", "#ffb937", 0, 1)}</defs>`
+        + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><path d="M4 36h40v-1a9 9 0 0 1-9 9H13a9 9 0 0 1-9-9Z" fill="#070c1b"/>`
+        + `<path d="M9 23.500 20.500 13.500 32 23.500V37H9Z" fill="#46598f"/><path d="M6.500 24.500 20.500 12l14 12.500" fill="none" stroke="#8a9bd0" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>`
+        + `<rect x="13" y="25.500" width="6" height="6" rx="1" fill="#121b3a"/><rect x="22.500" y="25.500" width="6" height="6" rx="1" fill="url(#${u}b)"/>`
+        + `<path d="M37.500 8.500 31 19.500h4.600l-2.300 9L41 16.500h-4.800Z" fill="url(#${u}b)" stroke="#0b1228" stroke-width="1.200" stroke-linejoin="round"/>`,
     "juego-taca-taca": (u) => `<defs>${lineal(`${u}a`, "#3fae6b", "#1c7a45", 0, 1)}${lineal(`${u}b`, "#eef2f7", "#8b96a6", 0, 1)}</defs>`
         + `<rect x="4" y="4" width="40" height="40" rx="9" fill="url(#${u}a)"/><path d="M24 4v40" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/><circle cx="24" cy="24" r="8.5" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1.6"/>`
         + `<rect x="1.5" y="17" width="45" height="4" rx="2" fill="url(#${u}b)"/><rect x="1.5" y="14.8" width="7" height="8.4" rx="2.4" fill="#1b2230"/>`

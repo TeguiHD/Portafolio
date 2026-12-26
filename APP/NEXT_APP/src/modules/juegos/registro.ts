@@ -34,6 +34,7 @@ export const ESCENAS: Partial<Record<SlugJuego, ComponentType<PropsEscena>>> = {
     "guerra-de-agua": dynamic(() => import("./agua/Agua").then((m) => conPrimerToque(m.Agua))),
     dudo: dynamic(() => import("./dudo/Dudo").then((m) => conPrimerToque(m.Dudo))),
     carioca: dynamic(() => import("./carioca/Carioca").then((m) => conPrimerToque(m.Carioca))),
+    "se-corto-la-luz": dynamic(() => import("./luz/Luz").then((m) => conPrimerToque(m.Luz))),
     "la-feria": dynamic(() => import("./feria/Feria").then((m) => conPrimerToque(m.Feria))),
     "turno-de-noche": dynamic(() => import("./turno/Turno").then((m) => conPrimerToque(m.Turno))),
     comuna: dynamic(() => import("./comuna/Comuna").then((m) => conPrimerToque(m.Comuna))),

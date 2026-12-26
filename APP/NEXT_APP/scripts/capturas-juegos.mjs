@@ -155,6 +155,20 @@ const POSICIONES = {
             await pagina.waitForTimeout(1500);
         },
     },
+    // A solas, en la tercera casa: el tablero con la luz testigo a un lado y el manual al otro, con dos casas ya encendidas.
+    "se-corto-la-luz": {
+        ventana: { width: 1360, height: 765 },
+        area: ".lz-escenario",
+        clave: "juegos:se-corto-la-luz:partida",
+        valor: { v: 1, ritmo: "normal", sonido: false },
+        antes: async (pagina) => {
+            await pagina.getByRole("radio", { name: "A solas" }).check();
+            await pagina.getByRole("button", { name: "Empezar", exact: true }).click();
+            await pagina.locator(".lz-tablero").waitFor();
+            await pagina.addStyleTag({ content: ".lz-salir, .lz-golpe { display: none !important; } .lz-escenario[data-jugando] .lz-pasaje { opacity: 1 !important; } .lz-marca { visibility: hidden; }" });
+            await pagina.mouse.move(0, 0); await pagina.waitForTimeout(600);
+        },
+    },
     "turno-de-noche": {
         ventana: { width: 1600, height: 1000 },
         area: ".tn-sala",
@@ -215,7 +229,7 @@ const POSICIONES = {
 
 const TABLEROS = new Set(["colectivo", "gato", "cuatro-en-linea", "ajedrez", "buscaminas", "sudoku", "damas", "reversi"]);
 /** Escenas anchas: se recortan por dentro, sin el borde ni el panel. */
-const LLENAS = new Set(["pool", "empalme", "turno-de-noche", "carioca"]);
+const LLENAS = new Set(["se-corto-la-luz", "pool", "empalme", "turno-de-noche", "carioca"]);
 const DESDE = process.env.DESTINO ?? DESTINO;
 const slugs = process.argv.slice(2);
 if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {

@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "taca-taca" | "guerra-de-agua" | "pool" | "rayuela" | "dudo" | "carioca" | "la-feria" | "turno-de-noche" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "taca-taca" | "guerra-de-agua" | "pool" | "rayuela" | "dudo" | "carioca" | "se-corto-la-luz" | "la-feria" | "turno-de-noche" | "comuna" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 /** Con quién se juega: el filtro de /juegos. */
 export type ConQuien = "solo" | "bot" | "duo" | "linea";
@@ -181,6 +181,27 @@ export const JUEGOS: Juego[] = [
         },
         creditos: [],
         tam: [1240, 780],
+    },
+    {
+        slug: "se-corto-la-luz",
+        nombre: "Se cortó la luz",
+        resumen: "Cooperativo: una persona ve el tablero eléctrico y las demás tienen el manual. Hablen para devolverle la luz a cinco casas. De dos a cuatro, por enlace.",
+        descripcion: "Se cortó la luz en el pasaje y hay cinco casas por arreglar. Una persona queda frente al tablero: ve tapones, cables, un "
+            + "citófono, símbolos y una luz que parpadea, pero no sabe qué hacer con ellos. Las demás tienen el manual, y no ven el tablero. "
+            + "Se gana describiendo bien y escuchando: equivocarse da un chispazo y cuesta quince segundos. En cada casa el tablero le toca a "
+            + "otra persona, y el manual cambia en cada partida. Se juega por enlace, de dos a cuatro personas que estén juntas o al "
+            + "teléfono. A solas se ven el tablero y el manual a la vez, para aprender.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "Cooperativo por enlace, de dos a cuatro",
+        con: ["solo", "linea"],
+        genero: "Cooperativo",
+        controles: {
+            pc: ["Tablero: clic en cada parte, o Tab y Enter", "Manual: se lee, no se toca", "Avisar algo sin hablar: los botones de abajo"],
+            tactil: ["Tablero: toca cada parte", "Manual: desliza para leerlo entero", "Avisar algo sin hablar: los botones de abajo"],
+        },
+        creditos: [],
+        tam: [1180, 800],
     },
     {
         slug: "la-feria",
