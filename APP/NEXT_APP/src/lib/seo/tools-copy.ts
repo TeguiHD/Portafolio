@@ -901,7 +901,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
 
     "amigo-secreto": {
         intro:
-            "El amigo secreto de siempre, sin papelitos y sin que alguien tenga que hacer de notario. Escribes los nombres, el servidor sortea y cada persona recibe un enlace propio para mandar por WhatsApp. Al abrirlo ve a quién le regala y deja una lista de deseos para quien le tocó. Quien organiza reparte los enlaces, pero no ve el sorteo. Sirve para familias, cursos y oficinas de 3 a 40 personas, y todo se borra solo un mes después del intercambio.",
+            "El amigo secreto de siempre, sin papelitos y sin que alguien tenga que hacer de notario. Escribes los nombres, el servidor sortea y cada persona recibe un enlace propio para mandar por WhatsApp. Al abrirlo ve a quién le regala y deja una lista de deseos para quien le tocó. También puede chatear con esa persona sin decirle quién es. Quien organiza reparte los enlaces, pero no ve el sorteo. Sirve para familias, cursos y oficinas de 3 a 40 personas, y todo se borra solo un mes después del intercambio.",
         steps: [
             {
                 title: "Arma el grupo",
@@ -918,6 +918,10 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             {
                 title: "Cada quien abre el suyo",
                 body: "Al entrar, cada persona ve a quién le regala y lo que esa persona pidió, y escribe sus propios deseos. No hay cuentas ni contraseñas: el enlace es la entrada.",
+            },
+            {
+                title: "Pregunta sin que te descubran",
+                body: "Debajo de los deseos hay un chat con dos conversaciones: una con quien le regalas y otra con quien te regala a ti. Sirve para salir de dudas, como la talla o el color. A la persona que recibe le aparece un animalito en vez del nombre de quien escribe.",
             },
         ],
         useCases: [
@@ -944,12 +948,16 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
                 answer: "Quien organiza entra con su enlace de organizador y se lo manda de nuevo: es el mismo enlace de antes. Si se pierde el enlace de organizador, los participantes siguen entrando con el suyo, pero ya no se puede volver a ver la lista completa ni borrar el grupo antes de tiempo.",
             },
             {
+                question: "¿Con el chat se puede saber quién me regala?",
+                answer: "La página no lo dice: ni el nombre ni la cara que esa persona usa en la lista del grupo llegan a tu navegador. Lo que sí puede delatar a alguien es cómo escribe o lo que cuenta. Si no quieres seguir conversando, puedes silenciar esa conversación; tú decides cuándo reactivarla.",
+            },
+            {
                 question: "¿Hay que crear una cuenta?",
                 answer: "No. El enlace personal es la entrada. Se puede abrir en más de un equipo, y el navegador recuerda la sesión para no tener que buscar el enlace cada vez.",
             },
             {
                 question: "¿Qué datos se guardan y por cuánto tiempo?",
-                answer: "El nombre del grupo, la fecha, el monto, los nombres que escribiste, los deseos y a quién le regala cada persona. No se piden correos ni teléfonos. De la clave de cada enlace se guarda solo una huella. Todo se borra solo 30 días después de la fecha del intercambio, y quien organiza puede borrarlo antes.",
+                answer: "El nombre del grupo, la fecha, el monto, los nombres que escribiste, los deseos, los mensajes del chat y a quién le regala cada persona. No se piden correos ni teléfonos. De la clave de cada enlace se guarda solo una huella. Todo se borra solo 30 días después de la fecha del intercambio, y quien organiza puede borrarlo antes.",
             },
             {
                 question: "¿El sorteo es justo?",
@@ -1268,7 +1276,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
             {
                 title: "Ajusta la calidad y compara",
-                body: "En WebP y JPG la calidad va de 10 a 100. Mantén pulsado el botón del ojo para ver el original y compara el peso antes y después.",
+                body: "En WebP y JPG la calidad va de 10 a 100. Mantén pulsado «Comparar» para ver el original y compara el peso antes y después.",
             },
             {
                 title: "Descarga el resultado",
@@ -1335,7 +1343,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
             {
                 title: "Compara y descarga",
-                body: "Mantén pulsado el botón del ojo para ver el original. Si el resultado pesa más que el original, la herramienta te lo dice y conviene quedarse con el original. Un lote se baja en ZIP.",
+                body: "Mantén pulsado «Comparar» para ver el original. Si el resultado pesa más que el original, la herramienta te lo dice y conviene quedarse con el original. Un lote se baja en ZIP.",
             },
         ],
         useCases: [
@@ -1386,7 +1394,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
             {
                 title: "Elige preset o medida propia",
-                body: "Los presets cubren formatos de Instagram, YouTube, Facebook y LinkedIn, además de Full HD y 4K. Con el candado activado, al cambiar el ancho el alto se ajusta solo.",
+                body: "Los presets cubren formatos de Instagram, YouTube, Facebook y LinkedIn, además de Full HD y 4K. Con «Mantener proporción» activado, al cambiar el ancho el alto se ajusta solo.",
             },
             {
                 title: "Elige cómo encaja",
@@ -1422,7 +1430,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
             {
                 question: "¿Por qué se deforma mi imagen al cambiar el tamaño?",
-                answer: "Porque elegiste Estirar con una medida de otra proporción. Ajustar y Cubrir nunca deforman: el primero deja márgenes y el segundo recorta los bordes. Con el candado activado, al cambiar una dimensión la otra se ajusta sola y la proporción se mantiene.",
+                answer: "Porque elegiste Estirar con una medida de otra proporción. Ajustar y Cubrir nunca deforman: el primero deja márgenes y el segundo recorta los bordes. Con «Mantener proporción» activado, al cambiar una dimensión la otra se ajusta sola y la proporción se mantiene.",
             },
             {
                 question: "¿Cuál es el tamaño ideal para una imagen de web?",
