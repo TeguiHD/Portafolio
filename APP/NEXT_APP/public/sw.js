@@ -116,11 +116,11 @@ self.addEventListener("fetch", (event) => {
     // El manifiesto cambia con la temporada (sus íconos): siempre del servidor, nunca de una copia guardada (v8).
     if (url.pathname === "/manifest.json") return;
     // Los modelos de IA (/ia/<caso>/…: decenas de MB, con versión e inmutables) ya quedan en la caché HTTP; otra copia aquí
-    // solo duplica el espacio. Los Workers de IA no llevan versión en el nombre: una copia guardada no se actualizaría (v9).
+    // solo duplica el espacio. Los Workers de IA llevan la huella de su contenido en «?v=» (scripts/version-workers.mjs).
     // Si la persona dejó el caso listo sin internet, el modelo sale de esa caché; el Worker, solo cuando no hay red.
     const esWorkerIA = /^\/ia\/[\w-]+\.(?:worker\.js|mjs|pdf)$/.test(url.pathname);
     if (esWorkerIA || /^\/ia\/[\w-]+\//.test(url.pathname)) {
-        event.respondWith(casoDeIA(request, url.pathname, esWorkerIA));
+        event.respondWith(casoDeIA(request, url.pathname + url.search, esWorkerIA));
         return;
     }
 

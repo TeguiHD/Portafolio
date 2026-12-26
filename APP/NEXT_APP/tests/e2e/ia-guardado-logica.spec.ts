@@ -76,7 +76,7 @@ test.describe("los casos sin internet", () => {
                 expect(statSync(`public${ruta}`).size, `${caso}: ${ruta}`).toBe(bytes);
                 expect(esModeloIA(ruta), ruta).toBe(true);
             }
-            for (const w of s.workers) expect(existsSync(`public${w}`), w).toBe(true);
+            for (const w of s.workers) expect(existsSync(`public${w.split("?")[0]}`), w).toBe(true);
         }
     });
 

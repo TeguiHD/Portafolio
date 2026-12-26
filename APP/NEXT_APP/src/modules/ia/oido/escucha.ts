@@ -17,7 +17,7 @@ export class Escucha {
 
     async conectar(fuente: AudioNode, stream: MediaStream | null = null): Promise<void> {
         this.stream = stream;
-        await this.ctx.audioWorklet.addModule("/ia/oido-captura.js");
+        await this.ctx.audioWorklet.addModule("/ia/oido-captura.js?v=a372298a");
         if (this.cerrada) return;
         this.nodo = new AudioWorkletNode(this.ctx, "oido-captura", { numberOfOutputs: 1 });
         this.nodo.port.onmessage = (e: MessageEvent<Float32Array>) => this.llega(e.data);

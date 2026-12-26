@@ -30,13 +30,13 @@ export const SIN_INTERNET: Record<SlugIA, SinInternet | null> = {
     // Lo que no lleva versión va con los Workers: se baja de nuevo cada vez. Las letras son las que un PDF puede no traer.
     "letra-chica": { workers: ["/ia/letra-chica-ejemplo.pdf"], archivos: PDF },
     angulo: { workers: [RUTAS_IA.workerAngulo, "/ia/angulo-ejemplo.mp4"], archivos: [[`${M}vision_bundle.mjs`, 136993], [`${M}vision_wasm_module_internal.js`, 322082], [`${M}vision_wasm_module_internal.wasm`, 11153641], ["/ia/lapiz/pose_landmarker_lite-float16-1.task", 5777746]] },
-    subraya: { workers: [RUTAS_IA.workerSubraya, "/ia/subraya-fichas.mjs", "/ia/subraya-codigo-del-trabajo.pdf"], archivos: [...MOTOR, [`${V}subraya-es-en-1/resume.onnx`, 35966913], [`${V}subraya-es-en-1/relee.onnx`, 36545776], [`${V}subraya-es-en-1/piezas.json`, 633321], ...PDF] },
+    subraya: { workers: [RUTAS_IA.workerSubraya, "/ia/subraya-fichas.mjs?v=a8abd45d", "/ia/subraya-codigo-del-trabajo.pdf"], archivos: [...MOTOR, [`${V}subraya-es-en-1/resume.onnx`, 35966913], [`${V}subraya-es-en-1/relee.onnx`, 36545776], [`${V}subraya-es-en-1/piezas.json`, 633321], ...PDF] },
     // Los dos sentidos: sin red no se puede ir a buscar el otro.
     traduce: { workers: [RUTAS_IA.workerTraduce], archivos: [[`${V}bergamot-0.4.9/bergamot-translator-worker.js`, 80474], [`${V}bergamot-0.4.9/bergamot-translator-worker.wasm`, 5174294],
         [`${V}traduccion-mozilla-3.0/model.esen.bin.gz`, 22820726], [`${V}traduccion-mozilla-3.0/lex.esen.bin.gz`, 2452893], [`${V}traduccion-mozilla-3.0/model.enes.bin.gz`, 22126520], [`${V}traduccion-mozilla-3.0/lex.enes.bin.gz`, 2188463], [`${V}traduccion-mozilla-3.0/vocab.spm.gz`, 428865]] },
     tararea: { workers: [RUTAS_IA.workerTararea], archivos: [...MOTOR, ["/ia/tararea/basic-pitch-0.4.0/nmp.onnx", 230444]] },
     trino: { workers: [RUTAS_IA.workerTrino], archivos: [...MOTOR, ["/ia/tararea/birdnet-v3-chile-1/aves.onnx", 28021269], [RUTAS_IA.trinoDatos, 53948]] },
-    oido: { workers: [RUTAS_IA.workerOido, "/ia/oido-captura.js"], archivos: [...MOTOR, ["/ia/tararea/oido-mn10-1/oido.onnx", 7502032]] },
+    oido: { workers: [RUTAS_IA.workerOido, "/ia/oido-captura.js?v=a372298a"], archivos: [...MOTOR, ["/ia/tararea/oido-mn10-1/oido.onnx", 7502032]] },
     limpia: { workers: [RUTAS_IA.workerLimpia], archivos: [...MOTOR, [`${V}dpdfnet-dd6818d/dpdfnet2_48khz_hr.onnx`, 10493337], [`${V}dpdfnet-dd6818d/inicio.json`, 7138]] },
     colorea: { workers: [RUTAS_IA.workerColorea], archivos: [...MOTOR, [`${R}colorea-sig17-1/modelo.onnx`, 42817871]] },
     encuentra: { workers: [RUTAS_IA.workerEncuentra], archivos: [...MOTOR, [`${V}siglip2-b32-256-7efccb8/vision.onnx`, 69938403], [`${V}siglip2-b32-256-7efccb8/texto.onnx`, 91149812], [RUTAS_IA.encuentraTokenizador, 2493066]] },

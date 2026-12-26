@@ -2,6 +2,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { esConfigModeloIA, esModeloIA, RUTAS_MODELOS_IA } from "../../src/lib/ia-rutas";
 
+// @ts-expect-error: el script es JavaScript sin tipos
+import * as versiones from "../../scripts/version-workers.mjs";
+
 /**
  * Las rutas de los modelos de IA (scripts/modelos-ia.mjs): solo las carpetas y archivos con su versión en el nombre
  * reciben un año de caché inmutable, y solo sus config.json esquivan la trampa para quien busca config.json ajenos.
@@ -64,4 +67,11 @@ test.describe("rutas de los modelos de IA", () => {
         for (const a of archivos.filter((a) => RUTAS_MODELOS_IA.carpetas.some((c) => a.startsWith(`/ia/${c}/`)))) expect(esModeloIA(a), a).toBe(true);
         expect(archivos.filter((a) => a.endsWith("/config.json")).sort()).toEqual(RUTAS_MODELOS_IA.configs.map((c) => `/ia/${c}`).sort());
     });
+});
+
+test("cada programa de /ia lleva la huella de su contenido (si falla: node scripts/version-workers.mjs)", () => {
+    // Cloudflare los guarda una semana: sin huella nueva, la página recién desplegada carga el programa viejo y se queda esperando.
+    const todas = (versiones as { menciones: () => { f: string; texto: string; con: string }[] }).menciones();
+    expect(todas.filter((m) => m.con !== m.texto).map((m) => m.f)).toEqual([]);
+    expect(todas.flatMap((m) => m.texto.match(/["'`]\/ia\/[\w-]+\.worker\.js\?v=[0-9a-f]{8}["'`]/g) ?? []).length).toBeGreaterThanOrEqual(17);
 });

@@ -4,7 +4,7 @@ import { esP3 } from "./heif";
  * Las fotos HEIC (iPhone, algunos Samsung) pasan a JPG para trabajarlas: Safari las abre solo; a los demás navegadores les
  * falta, y entonces se baja libheif (0,5 MB, una sola vez) y corre en su propio hilo. La foto no sale del equipo.
  */
-const RUTA = "/ia/heic.worker.js", ESPERA_MS = 60_000, OCIO_MS = 20_000;
+const RUTA = "/ia/heic.worker.js?v=3e773ba6", ESPERA_MS = 60_000, OCIO_MS = 20_000;
 /** Más allá, un lienzo de teléfono sale en blanco. */
 const PIXELES_NATIVO = 16_000_000;
 

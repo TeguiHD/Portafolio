@@ -1,7 +1,7 @@
 import type { Caja } from "./censura";
 
 /** Busca caras en su propio hilo (public/ia/caras.worker.js). La primera vez baja unos 14 MB, casi todo el motor; la foto no sale del equipo. */
-const RUTA = "/ia/caras.worker.js", ESPERA_MS = 90_000, OCIO_MS = 30_000;
+const RUTA = "/ia/caras.worker.js?v=a3afc1b4", ESPERA_MS = 90_000, OCIO_MS = 30_000;
 /** La foto se mira dos veces: chica, para las caras grandes, y más grande, para las del fondo. */
 const LADOS = [640, 1600];
 

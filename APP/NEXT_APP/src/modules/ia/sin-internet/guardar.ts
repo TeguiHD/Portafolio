@@ -49,6 +49,8 @@ export async function dejarListo(caso: SlugIA, precargar: (() => Promise<unknown
         listo += bytes; alAvanzar(listo, total);
     }
     for (const w of s.workers) { const r = await fetch(w, { signal: senal, cache: "no-cache" }); if (!r.ok) throw new Error(`${w}: ${r.status}`); await ia.put(w, r); }
+    // Los programas de versiones anteriores ya no los pide ninguna página.
+    for (const w of s.workers) for (const k of await ia.keys(w, { ignoreSearch: true })) if (k.url !== new URL(w, location.href).href) await ia.delete(k);
     // La página al final: es lo que marca que el caso está completo.
     const r = await fetch(pagina(caso), { signal: senal, headers: { Accept: "text/html" } });
     if (!r.ok || r.redirected) throw new Error(`${pagina(caso)}: ${r.status}`);
