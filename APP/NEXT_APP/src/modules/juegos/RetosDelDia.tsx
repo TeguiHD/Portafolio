@@ -33,22 +33,24 @@ export function RetosDelDia() {
     };
     return (
         <div className="rt" data-completa={n === RETOS.length || undefined}>
-            <svg className="rt-cable" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q500 58 1000 4" /></svg>
-            <ul>
-                {RETOS.map((r, i) => {
-                    const hecho = hechos[r.slug];
-                    return (
-                        <li key={r.slug} style={{ "--i": i } as React.CSSProperties} data-hecho={hecho ? "" : undefined}>
-                            <Link href={`/juegos/${r.slug}?reto#jugar`} prefetch={false}>
-                                <Ampolleta />
-                                <strong>{r.nombre}</strong>
-                                <span>{hecho ?? r.que}</span>
-                                {hecho ? <span className="pt-anuncio">, resuelto</span> : null}
-                            </Link>
-                        </li>
-                    );
-                })}
-            </ul>
+            <div className="rt-tira">
+                {[0, 1].map((k) => <svg key={k} className="rt-cable" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 4Q500 58 1000 4" /></svg>)}
+                <ul>
+                    {RETOS.map((r, i) => {
+                        const hecho = hechos[r.slug];
+                        return (
+                            <li key={r.slug} style={{ "--i": i } as React.CSSProperties} data-hecho={hecho ? "" : undefined}>
+                                <Link href={`/juegos/${r.slug}?reto#jugar`} prefetch={false}>
+                                    <Ampolleta />
+                                    <strong>{r.nombre}</strong>
+                                    <span>{hecho ?? r.que}</span>
+                                    {hecho ? <span className="pt-anuncio">, resuelto</span> : null}
+                                </Link>
+                            </li>
+                        );
+                    })}
+                </ul>
+            </div>
             <p className="rt-pie">
                 <span>{n === RETOS.length ? "Encendiste los seis. Mañana hay otros." : racha > 1 ? `Llevas ${racha} días seguidos${n ? "" : ". Resuelve uno hoy para no cortar la racha"}.` : "Cambian a medianoche y son iguales para todo el mundo."}</span>
                 {n ? <button type="button" className="boton linea" onClick={() => void mandar()}>{copiado === "retos" ? "Copiado" : "Compartir"}</button> : null}

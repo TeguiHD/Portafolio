@@ -61,7 +61,7 @@
 @container partida (min-width: 560px) and (max-height: 480px) {
     .pt .pt-cuerpo:has(.nv) { --lado: min(100cqi - var(--al-lado, 0px) - var(--relleno), (var(--lado-max)) * 1.45); }
     .nv { grid-template-columns: minmax(0, 2.400fr) minmax(0, 1fr); align-items: start; } .nv-lado { grid-template-columns: minmax(0, 1fr); }
-    .nv[data-fase="poner"] .nv-lado { display: grid; } .nv-lado > .boton { padding-inline: 10px; }
+    .nv[data-fase="poner"] .nv-lado { display: grid; } .nv-lado > .boton { justify-content: center; padding-inline: 10px; }
 }
 @container partida (min-width: 760px) and (max-height: 480px) { .pt .pt-cuerpo:has(.nv) { --al-lado: 300px; } }
 @media (prefers-reduced-motion: reduce) { .nv *, .nv *::before, .nv *::after { animation: none !important; transition: none !important; } .nv-tiro[data-nuevo]::before { display: none; } }

@@ -186,3 +186,9 @@ test.describe("juegos en el modo escritorio", () => {
         await ctx.close();
     });
 });
+
+test("en una ventana, las cartas miden lo que les toca de la mesa", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 900 });
+    await page.goto("/escritorio?abrir=juegos/solitario"); await page.locator(".so-naipe").nth(51).waitFor();
+    const [mesa, carta] = await page.evaluate(() => [".so-mesa", ".so-naipe"].map((s) => document.querySelector<HTMLElement>(s)!.offsetWidth)); expect(carta! / mesa!).toBeGreaterThan(0.1); expect(carta! / mesa!).toBeLessThan(0.14);
+});

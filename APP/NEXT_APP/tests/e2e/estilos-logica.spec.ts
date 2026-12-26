@@ -56,3 +56,11 @@ test("en el panel, cada clase se define una sola vez", () => {
     expect(donde.size).toBeGreaterThan(50);
     expect([...donde].filter(([, d]) => d.length > 1).map(([c, d]) => `${c}: ${d.join(" y ")}`).sort()).toEqual([]);
 });
+
+test("una variable registrada con @property no la usa otra sección", () => {
+    // @property vale para todo el documento: el 26-12-2026 «--w» del modo escritorio, que no se hereda, dejaba gigantes las cartas del Solitario.
+    const css = archivos(RAIZ).map((f) => [familia(f.slice(RAIZ.length + 1)), limpio(f)] as const), mal: string[] = [];
+    for (const [de, texto] of css) for (const [, nombre] of texto.matchAll(/@property\s+(--[\w-]+)/g))
+        for (const [otra, t] of css) if (otra !== de && new RegExp(`${nombre}(?![\\w-])`).test(t)) mal.push(`${nombre} (${de}): ${otra}`);
+    expect([...new Set(mal)].sort()).toEqual([]);
+});

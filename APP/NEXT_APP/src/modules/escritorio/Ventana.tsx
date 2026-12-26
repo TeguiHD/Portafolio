@@ -43,7 +43,7 @@ export function Ventana({ v, activa, celular, acciones, children }: { v: Ventana
     const poner = (r: Rect) => {
         const s = ref.current?.style;
         if (!s) return;
-        s.setProperty("--x", `${r.x}px`); s.setProperty("--y", `${r.y}px`); s.setProperty("--w", `${r.w}px`); s.setProperty("--h", `${r.h}px`);
+        s.setProperty("--es-x", `${r.x}px`); s.setProperty("--es-y", `${r.y}px`); s.setProperty("--es-w", `${r.w}px`); s.setProperty("--es-h", `${r.h}px`);
     };
 
     // Tras arrastrar o redimensionar, el estilo y la zona se tocaron a mano: cada vez que el estado de esta ventana cambia
@@ -238,7 +238,7 @@ export function Ventana({ v, activa, celular, acciones, children }: { v: Ventana
     };
     const accionMenu = (f: () => void) => () => { menu.current?.hidePopover(); f(); };
 
-    const estilo = { "--x": `${v.r.x}px`, "--y": `${v.r.y}px`, "--w": `${v.r.w}px`, "--h": `${v.r.h}px`, zIndex: v.z } as CSSProperties;
+    const estilo = { "--es-x": `${v.r.x}px`, "--es-y": `${v.r.y}px`, "--es-w": `${v.r.w}px`, "--es-h": `${v.r.h}px`, zIndex: v.z } as CSSProperties;
     return (
         <section ref={ref} className="es-ventana" role="dialog" aria-modal="false" aria-labelledby={idTitulo} tabIndex={-1} style={estilo}
             data-app={v.id} data-tipo={app.tipo} data-activa={activa || undefined} data-zona={v.zona ?? undefined}

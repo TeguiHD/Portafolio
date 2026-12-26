@@ -94,15 +94,15 @@
     backdrop-filter: blur(18px); transition: opacity .16s, left .16s var(--es-curva), top .16s var(--es-curva), width .16s var(--es-curva), height .16s var(--es-curva);
 }
 .es-guia[data-ver] { opacity: 1; }
-@property --x { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --y { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --w { syntax: "<length>"; inherits: false; initial-value: 600px; }
-@property --h { syntax: "<length>"; inherits: false; initial-value: 400px; }
+@property --es-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --es-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --es-w { syntax: "<length>"; inherits: false; initial-value: 600px; }
+@property --es-h { syntax: "<length>"; inherits: false; initial-value: 400px; }
 .es-ventana {
-    position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform: translate(var(--x), var(--y));
+    position: absolute; left: 0; top: 0; width: var(--es-w); height: var(--es-h); transform: translate(var(--es-x), var(--es-y));
     display: flex; flex-direction: column; border-radius: 8px; background: var(--es-ventana); box-shadow: var(--es-sombra-2);
     pointer-events: auto; outline: none; overflow: clip; contain: layout paint;
-    transition: --x .22s var(--es-curva), --y .22s var(--es-curva), --w .22s var(--es-curva), --h .22s var(--es-curva), border-radius .2s, box-shadow .2s;
+    transition: --es-x .22s var(--es-curva), --es-y .22s var(--es-curva), --es-w .22s var(--es-curva), --es-h .22s var(--es-curva), border-radius .2s, box-shadow .2s;
 }
 .es-ventana[data-activa] { box-shadow: var(--es-sombra); }
 .es-ventana[data-zona] { border-radius: 0; }
