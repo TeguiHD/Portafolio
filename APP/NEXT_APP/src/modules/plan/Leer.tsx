@@ -27,7 +27,7 @@ export function Leer({ quedan: alPartir, deTantas }: { quedan: number; deTantas:
         const falla = (texto: string, campo?: string) => { setMal({ texto, campo }); (campo === "aviso" ? eAviso : campo === "cv" ? eCv : null)?.current?.focus(); };
         if (cv.trim().length < 80) { falla("Pega tu CV completo.", "cv"); return; }
         if (aviso.trim().length < 80) { falla("Pega el aviso completo.", "aviso"); return; }
-        setMal(null); setLeyendo(true); const r = await pedir<{ lectura: LecturaIA; quedan: number }>("leer", { cv, aviso }); setLeyendo(false);
+        setMal(null); setLeyendo(true); const r = await pedir<{ lectura: LecturaIA; quedan: number }>("/api/plan/leer", { cv, aviso }); setLeyendo(false);
         if (r.ok) { setLectura(r.d.lectura); setQuedan(r.d.quedan); requestAnimationFrame(() => resultado.current?.focus()); } else falla(r.error, r.campo);
     };
     const de = (c: string) => (mal?.campo === c ? { "aria-invalid": true, "aria-describedby": `leer-${c}-mal` } as const : {}), error = (c: string) => (mal?.campo === c ? <p className="pl-mal" id={`leer-${c}-mal`}>{mal.texto}</p> : null);

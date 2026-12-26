@@ -16,6 +16,7 @@ import { Encabezado, hace, Liquido, TextoDecision, yaEsLiquido } from "../compon
 import { ScoreBadge } from "../components/ScoreBadge";
 import { WORK_MODE_LABELS } from "../types";
 import { Guardar } from "./Guardar";
+import { Estado } from "@/modules/admin/armazon/Estado";
 
 export const dynamic = "force-dynamic";
 
@@ -116,10 +117,10 @@ async function Resultados({ userId, q, donde, orden, conSueldo, soloChile }: { u
                             {c && c.exigencias.length > 0 && (
                                 <p className="m-0 text-sm text-[var(--mut)]"><TextoDecision decision={c.decision} />{c.faltan.length > 0 && <>. Te falta {c.faltan.slice(0, 4).map(nombreHabilidad).join(", ")}{c.faltan.length > 4 ? ` y ${c.faltan.length - 4} más` : ""}</>}</p>
                             )}
-                            <ul className="flex flex-wrap items-center gap-1.5 pt-1">
+                            <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
                                 <li className={CHIP}>{PORTALES[o.portal].nombre}</li>
                                 {o.modalidad !== "UNSPECIFIED" && <li className={CHIP}>{WORK_MODE_LABELS[o.modalidad]}</li>}
-                                {chile === false && <li className={`${CHIP} text-amber-400`}>No acepta gente de Chile</li>}
+                                {chile === false && <li><Estado tono="atencion">No acepta gente de Chile</Estado></li>}
                                 {o.postulantes !== null && <li className={CHIP}>{o.postulantes.toLocaleString("es-CL")} postulantes</li>}
                                 {o.publicada && <li className={CHIP}>{hace(o.publicada)}</li>}
                                 {o.resumida && <li className={CHIP}>Solo el resumen: guárdala para leerla entera</li>}

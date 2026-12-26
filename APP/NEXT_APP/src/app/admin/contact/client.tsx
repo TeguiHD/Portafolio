@@ -24,6 +24,7 @@ import {
     MailOpen,
     Loader2,
 } from "lucide-react";
+import { Estado } from "@/modules/admin/armazon/Estado";
 
 interface ContactMessage {
     id: string;
@@ -51,11 +52,11 @@ interface Pagination {
 
 // Estados: texto + ícono + color (el color nunca va solo). `punto` es el círculo de la lista.
 const STATUS_CONFIG = {
-    UNREAD: { label: "Sin leer", punto: "bg-sky-400", insignia: "bg-sky-500/10 text-sky-400", icon: Mail },
-    READ: { label: "Leído", punto: "bg-[var(--mut)]", insignia: "bg-[color-mix(in_srgb,var(--txt)_7%,transparent)] text-[var(--mut)]", icon: MailOpen },
-    RESPONDED: { label: "Respondido", punto: "bg-emerald-400", insignia: "bg-emerald-500/10 text-emerald-400", icon: CheckCircle2 },
-    ARCHIVED: { label: "Archivado", punto: "bg-[var(--linea-2)]", insignia: "bg-[color-mix(in_srgb,var(--txt)_7%,transparent)] text-[var(--mut)]", icon: Archive },
-    SPAM: { label: "Spam", punto: "bg-red-400", insignia: "bg-red-500/10 text-red-400", icon: AlertTriangle },
+    UNREAD: { label: "Sin leer", punto: "bg-sky-400", icon: Mail },
+    READ: { label: "Leído", punto: "bg-[var(--mut)]", icon: MailOpen },
+    RESPONDED: { label: "Respondido", punto: "bg-emerald-400", icon: CheckCircle2 },
+    ARCHIVED: { label: "Archivado", punto: "bg-[var(--linea-2)]", icon: Archive },
+    SPAM: { label: "Spam", punto: "bg-red-400", icon: AlertTriangle },
 };
 
 const PRIORITY_CONFIG = {
@@ -407,9 +408,7 @@ export default function ContactPageClient() {
                             <div className="border-b border-[var(--linea)] p-4">
                                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_CONFIG[selectedMessage.status].insignia}`}>
-                                            {STATUS_CONFIG[selectedMessage.status].label}
-                                        </span>
+                                        <Estado tono={selectedMessage.status === "SPAM" ? "mal" : null}>{STATUS_CONFIG[selectedMessage.status].label}</Estado>
                                         <span className={`text-xs ${PRIORITY_CONFIG[selectedMessage.priority].color}`}>
                                             {PRIORITY_CONFIG[selectedMessage.priority].label}
                                         </span>

@@ -124,14 +124,14 @@ export default function ClientsPageClient({ clientes, busqueda, currentUserId, i
                         const correo = client.contactEmail || client.email;
                         const datos = [client.company && client.company !== client.name ? client.company : null, correo || "Sin correo"].filter(Boolean).join(", ");
                         return (
-                            <li key={client.id} className="grid gap-4 border-b border-[var(--linea)] py-5 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8">
+                            <li key={client.id} className="ad-toca grid gap-4 border-b border-[var(--linea)] px-1 py-5 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8">
                                 <div className="flex min-w-0 items-start gap-3">
                                     <span aria-hidden="true" className={`${INICIALES} size-10 text-sm`}>
                                         {client.name.substring(0, 2).toUpperCase()}
                                     </span>
                                     <div className="min-w-0 flex-1 space-y-1">
                                         <h2 className="truncate text-base font-semibold text-[var(--txt)]" title={client.name}>
-                                            <Link href={`/admin/clientes/${client.id}`} className={`inline-block py-1 rounded-sm transition-colors duration-150 hover:text-[var(--acento)] ${FOCO}`}>
+                                            <Link href={`/admin/clientes/${client.id}`} className="ad-ir inline-block py-1">
                                                 {client.name}
                                             </Link>
                                         </h2>
@@ -145,7 +145,7 @@ export default function ClientsPageClient({ clientes, busqueda, currentUserId, i
                                             {cuenta(client.propuestas, "propuesta")}, {cuenta(client.negocios, "negocio")} y {cuenta(client.contratos, "contrato")}
                                         </p>
                                         {client.workType && (
-                                            <p className="pt-1"><span className={`${CHIP_ACENTO} max-w-full truncate`}>{client.workType}</span></p>
+                                            <p className="truncate text-sm text-[var(--mut)]">{client.workType}</p>
                                         )}
                                         {puedeAdministrar && (
                                             <div className="max-w-sm pt-1">
@@ -169,14 +169,6 @@ export default function ClientsPageClient({ clientes, busqueda, currentUserId, i
                                     >
                                         <FileText size={16} aria-hidden="true" />
                                         <span>Propuestas</span>
-                                    </Link>
-                                    <Link
-                                        href={`/admin/clientes/${client.id}`}
-                                        className={`${BOTON} flex-1 md:flex-none`}
-                                        aria-label={`Ficha de ${client.name}`}
-                                    >
-                                        <IdCard size={16} aria-hidden="true" />
-                                        <span>Ficha</span>
                                     </Link>
                                     {puedeAdministrar && (
                                         <button

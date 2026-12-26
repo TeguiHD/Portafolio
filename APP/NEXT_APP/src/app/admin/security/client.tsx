@@ -13,6 +13,7 @@ import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
 import { Curva } from "@/modules/admin/components/Curva";
 import { type RangoTendencia, rotuloCorto, rotuloLargo } from "@/lib/tendencia-seguridad";
 import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
+import { Estado } from "@/modules/admin/armazon/Estado";
 
 // Types
 interface SecurityStats {
@@ -285,7 +286,7 @@ function IncidentRow({ incident, onResolve, isExpanded, onToggle }: { incident: 
                         <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5">
                                 <span className={`${INSIGNIA} ${config.bg} ${config.text}`}>{SEVERITY_LABELS[incident.severity] ?? incident.severity}</span>
-                                {incident.resolved && <span className={`${INSIGNIA} bg-emerald-500/10 text-emerald-400`}><CheckCircle size={12} aria-hidden="true" />Resuelto</span>}
+                                {incident.resolved && <Estado>Resuelto</Estado>}
                             </div>
                             <p className="mt-0.5 max-w-[24ch] truncate text-[var(--txt)]">{TYPE_LABELS[incident.type] || incident.type}</p>
                         </div>

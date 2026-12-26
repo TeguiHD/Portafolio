@@ -18,7 +18,8 @@ export const UMBRAL_SESIONES = 5;
 export const AGENTES_AUTOMATIZADOS = "headless|playwright|puppeteer|selenium|bot|crawler|spider|curl|wget|python|go-http|java/|httpclient|okhttp|axios|node-fetch|undici|^unknown$";
 
 const CUANTAS = 6;
-const DIAS_NUEVA = 60;
+const DIAS_NUEVA = 21;
+const MAXIMO_NUEVAS = 3;
 
 export interface Destacadas { slugs: string[]; porUso: boolean }
 
@@ -60,11 +61,11 @@ export function crearLectorRanking(leer: () => Promise<Conteos>, { vigencia, esp
     };
 }
 
-/** «Nueva» durante los 60 días siguientes a su publicación. */
-export function esNueva(publicada: string | undefined, hoy: Date): boolean {
-    if (!publicada) return false;
-    const dias = (hoy.getTime() - new Date(publicada).getTime()) / 86_400_000;
-    return dias >= 0 && dias <= DIAS_NUEVA;
+/** Las que llevan «Nueva»: las tres últimas publicadas, durante tres semanas. Marcar medio catálogo es no marcar ninguna. */
+export function lasNuevas<T extends { slug: string; publicada?: string }>(registro: readonly T[], hoy: Date): string[] {
+    const dias = (t: T) => (hoy.getTime() - new Date(t.publicada!).getTime()) / 86_400_000;
+    return registro.filter((t) => t.publicada && dias(t) >= 0 && dias(t) <= DIAS_NUEVA)
+        .sort((a, b) => b.publicada!.localeCompare(a.publicada!)).slice(0, MAXIMO_NUEVAS).map((t) => t.slug);
 }
 
 /** Las relacionadas de una herramienta que siguen visibles en el catálogo (una oculta en el panel no se sugiere). */

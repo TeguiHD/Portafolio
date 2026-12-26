@@ -4,6 +4,8 @@
 @media (min-width: 961px) { .inv .jg-cab-fila { grid-template-columns: minmax(0, 1.3fr) minmax(280px, 1fr); } }
 .inv-lineas { list-style: none; margin: clamp(28px, calc(4vw / var(--z, 1)), 52px) 0 0; padding: 0; border-top: 1px solid var(--linea); }
 .inv-lineas > li { display: grid; gap: 22px clamp(28px, calc(5vw / var(--z, 1)), 72px); padding: clamp(30px, calc(4vw / var(--z, 1)), 56px) 0; border-bottom: 1px solid var(--linea); align-items: center; }
+/* La fila entera abre la pregunta. */
+.inv-lineas > li:has(.inv-ir) { position: relative; } .inv-lineas .inv-ir > .enlace-ir::after { content: ""; position: absolute; inset: 0; }
 .inv-lineas h2 { margin: 0; max-width: 16ch; font-size: clamp(28px, calc(3.6vw / var(--z, 1)), 48px); letter-spacing: -.025em; line-height: 1.04; text-wrap: balance; }
 .inv-lineas p { margin: 16px 0 0; max-width: 52ch; color: var(--mut); font-size: 17.5px; line-height: 1.6; }
 .inv-ir { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 22px; }

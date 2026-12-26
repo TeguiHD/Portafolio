@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CalendarClock, ExternalLink, Eye, Trash2 } from "lucide-react";
+import { ArrowRight, CalendarClock, ExternalLink, Trash2 } from "lucide-react";
 import { ScoreBadge } from "../../components/ScoreBadge";
 import { SourceBadge } from "../../components/SourceBadge";
 import { hace } from "../../components/Piezas";
@@ -24,11 +24,11 @@ export function ApplicationCard({ application, onMove, onDelete, onOpenDetail, p
     const cita = application.nextStepAt ? cuandoEs(application.nextStepAt) : null;
 
     return (
-        <li aria-busy={pending || undefined} className={`grid gap-x-8 gap-y-4 border-b border-[var(--linea)] px-0.5 py-5 transition-opacity duration-150 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_13rem] ${pending ? "pointer-events-none opacity-50" : ""}`}>
+        <li aria-busy={pending || undefined} className={`ad-toca grid gap-x-8 gap-y-4 border-b border-[var(--linea)] px-0.5 py-5 transition-opacity duration-150 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_13rem] ${pending ? "pointer-events-none opacity-50" : ""}`}>
             <div className="flex min-w-0 flex-col gap-1.5">
-                <h4 className="m-0 text-base font-semibold leading-snug text-[var(--txt)]">{titulo}</h4>
+                <h4 className="m-0 text-base font-semibold leading-snug text-[var(--txt)]"><button type="button" onClick={() => onOpenDetail(application)} className="ad-ir cursor-pointer text-left">{titulo}</button></h4>
                 <p className="m-0 text-sm text-[var(--mut)]">{application.company || vacancy.company}</p>
-                <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1">
                     <SourceBadge source={vacancy.source} />
                     {application.analysis && <ScoreBadge score={application.analysis.matchScore} size="xs" />}
                     {application.offerNet && <span className={CHIP}>Te ofrecen {pesos(application.offerNet)}</span>}
@@ -63,7 +63,6 @@ export function ApplicationCard({ application, onMove, onDelete, onOpenDetail, p
                     {[...FASES, "REJECTED" as const, "CLOSED" as const].map((f) => <option key={f} value={f}>{STATUS_LABELS[f]}</option>)}
                 </select>
                 <div className="flex w-full gap-2">
-                    <button type="button" onClick={() => onOpenDetail(application)} className={`${BOTON_SEC} flex-1`}><Eye className="size-4" aria-hidden="true" />Detalle<span className="sr-only">: {titulo}</span></button>
                     {vacancy.sourceUrl && <a href={vacancy.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Ver la oferta original de ${titulo} (otra pestaña)`} className={BOTON_ICONO}><ExternalLink className="size-4" aria-hidden="true" /></a>}
                     {STATUS_TERMINAL.has(status) && <button type="button" onClick={() => onDelete(application)} disabled={pending} aria-label={`Eliminar ${titulo}`} className={BOTON_ICONO}><Trash2 className="size-4" aria-hidden="true" /></button>}
                 </div>

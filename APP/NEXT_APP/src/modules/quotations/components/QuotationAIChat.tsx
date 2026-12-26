@@ -6,7 +6,6 @@ import type { QuotationData, QuotationItem } from "../types";
 import { v4 as uuidv4 } from "uuid";
 import { projectTypes, type ProjectType } from "../templates/quotation-templates";
 import { useToast } from "@/components/ui/Toast";
-import Ventana from "./Ventana";
 import { BARRA, BOTON, BOTON_ICONO, BOTON_PELIGRO, BOTON_SEC, CAMPO, FOCO, SOBRE } from "../estilos";
 
 export interface ChatMessage {
@@ -709,9 +708,8 @@ export function QuotationAIChat({
             </div>
 
             {showReviewModal && (
-                <Ventana titulo="Resumen de la propuesta" alCerrar={() => setShowReviewModal(false)} ancho="max-w-md">
-                    {(cerrar) => (
-                        <>
+                <section aria-labelledby="resumen-propuesta" className="absolute inset-0 z-10 overflow-y-auto bg-[var(--sup)] p-4">
+                            <h3 id="resumen-propuesta" className="mb-3 text-base font-semibold text-[var(--txt)]">Resumen de la propuesta</h3>
                             <dl className="border-t border-[var(--linea)] text-sm">
                                 {[
                                     { nombre: "Cliente", valor: data.clientName },
@@ -755,14 +753,14 @@ export function QuotationAIChat({
                             </dl>
 
                             <div className="mt-5 flex gap-2">
-                                <button type="button" onClick={cerrar} className={`${BOTON_SEC} flex-1`} data-autofocus>
+                                <button type="button" autoFocus onClick={() => setShowReviewModal(false)} className={`${BOTON_SEC} flex-1`}>
                                     Seguir editando
                                 </button>
                                 {filledCount === progressFields.length && (
                                     <button
                                         type="button"
                                         onClick={() => {
-                                            cerrar();
+                                            setShowReviewModal(false);
                                             toast.success("Propuesta lista", "Puedes publicarla desde el formulario");
                                         }}
                                         className={`${BOTON} flex-1`}
@@ -771,9 +769,7 @@ export function QuotationAIChat({
                                     </button>
                                 )}
                             </div>
-                        </>
-                    )}
-                </Ventana>
+                </section>
             )}
         </div>
     );

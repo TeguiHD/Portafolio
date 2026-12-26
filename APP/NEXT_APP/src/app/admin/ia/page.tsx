@@ -19,7 +19,7 @@ export default async function IA() {
         <div className="ia-panel space-y-10">
             <header>
                 <h1 className="ad-titulo">IA</h1>
-                <p className="mt-1 max-w-[62ch] text-[var(--mut)]">Con tu clave de Claude o de ChatGPT, las tareas del panel las responde ese servicio. Sin clave, o cuando se llega al tope, sigue la IA gratis de siempre.</p>
+                <p className="mt-1 max-w-[62ch] text-[var(--mut)]">Con tu clave, Claude o ChatGPT responden las tareas del panel. Sin clave, o al llegar al tope, responde la IA gratis.</p>
             </header>
 
             <Claves iniciales={{ claude, openai }} />

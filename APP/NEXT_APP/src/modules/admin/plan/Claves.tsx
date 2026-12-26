@@ -19,12 +19,12 @@ export function ClavesDePago({ iniciales, aviso, ultimo }: { iniciales: Record<C
     return (
         <section aria-labelledby="claves-pago">
             <h2 id="claves-pago" className={`${TITULO} mb-2`}>Mercado Pago</h2>
-            <ol className="pp-pasos">
+            <details className="pp-como" open={!iniciales.mercadopago || !iniciales["mercadopago-avisos"]}><summary>Cómo conectarlo</summary><ol className="pp-pasos">
                 <li>En <a className={ENLACE} href="https://www.mercadopago.cl/developers/panel/app" target="_blank" rel="noopener noreferrer">Tus integraciones</a>, crea una aplicación y elige <strong>Suscripciones</strong>.</li>
-                <li>En Credenciales, copia el <strong>Access Token</strong> y guárdalo aquí como clave de cobro.</li>
-                <li>En Webhooks, pega <code>{aviso}</code> <button type="button" className={ENLACE} onClick={() => void copiar(aviso)}>{copiado ? "Copiada" : "Copiar"}</button>, marca <strong>Planes y suscripciones</strong> y <strong>Pagos</strong>, y guarda. Te muestra una clave secreta: es la de los avisos.</li>
-                <li>Con las dos guardadas, usa <strong>Simular notificación</strong> en esa misma página y recarga esta para ver si llegó.</li>
-            </ol>
+                <li>En Credenciales, copia el <strong>Access Token</strong> y pégalo aquí como clave de cobro.</li>
+                <li>En Webhooks, pega <code>{aviso}</code> <button type="button" className={ENLACE} onClick={() => void copiar(aviso)}>{copiado ? "Copiada" : "Copiar"}</button>, marca <strong>Planes y suscripciones</strong> y <strong>Pagos</strong>, y guarda. La clave secreta que aparece es la de los avisos.</li>
+                <li>Con las dos guardadas, usa <strong>Simular notificación</strong> ahí mismo y recarga esta página.</li>
+            </ol></details>
             <ul className="ia-claves mt-4"><Clave cual="mercadopago" nombre="Clave de cobro" inicial={iniciales.mercadopago} /><Clave cual="mercadopago-avisos" nombre="Clave secreta de los avisos" inicial={iniciales["mercadopago-avisos"]} /></ul>
             {iniciales["mercadopago-avisos"] ? <p className="mt-3 max-w-[62ch] text-[15px]">{ultimo ? `El último aviso llegó el ${hora.format(ultimo.cuando)} y su firma ${ultimo.bien ? "está bien" : "no calza: revisa que la clave secreta sea la de esta aplicación"}.` : "Todavía no llega ningún aviso desde que se reinició el sitio."}</p> : null}
             <p className="mt-3 max-w-[62ch] text-sm text-[var(--mut)]">Se guardan cifradas y no se vuelven a mostrar.</p>

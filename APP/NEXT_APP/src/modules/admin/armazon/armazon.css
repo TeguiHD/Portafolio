@@ -149,6 +149,10 @@ html:has(.ad), html:has(.ad) body { background: var(--fondo); color: var(--txt);
 .ad-confirmar-peligro { background: #e5484d; color: #fff; }
 .ad-confirmar button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .ad-confirmar[open] { animation: none; } }
+/* La misma pregunta dentro de una ventana ya abierta (pregunta.ts): tapa su contenido, que sigue abajo tal como estaba. */
+dialog[data-pregunta] { overflow: hidden; } dialog[data-pregunta] > :not(.ad-tapa) { visibility: hidden; }
+.ad-tapa { position: absolute; z-index: 5; inset-inline: 0; display: grid; place-items: center; overflow-y: auto; background: var(--sup); }
+.ad-tapa .ad-confirmar { border: 0; box-shadow: none; background: none; }
 /* ---- Confirmar identidad (identidad.ts) ---- */
 .ad-confirmar form { margin-top: 16px; }
 .ad-confirmar label { display: block; font-size: 14px; color: var(--mut); }
@@ -166,6 +170,15 @@ html:has(.ad), html:has(.ad) body { background: var(--fondo); color: var(--txt);
 
 /* El título de cada sección mide lo mismo en todo el panel; solo «Hoy» va más grande. */
 .ad-titulo { font-size: clamp(28px, 3.2vw, 40px); font-weight: 800; line-height: 1.08; letter-spacing: -.04em; color: var(--txt); overflow-wrap: break-word; }
+
+/* Fila que lleva a un solo lugar: el enlace del título (.ad-ir) cubre la fila entera y los demás controles quedan encima. */
+.ad-toca { position: relative; transition: background-color .15s; }
+.ad-ir { color: inherit; text-decoration: none; }
+.ad-ir::after { content: ""; position: absolute; inset: 0; }
+.ad-toca :is(a, button, select, input, label, summary):not(.ad-ir, .absolute, .sr-only) { position: relative; z-index: 1; }
+@media (hover: hover) { .ad-toca:hover { background: color-mix(in srgb, var(--txt) 4%, transparent); } }
+.ad-ir:focus-visible { outline: none; } .ad-ir:focus-visible::after { outline: 2px solid var(--acento); outline-offset: -2px; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .ad-toca { transition: none; } }
 
 /* Fila de secciones de un módulo: se desliza y se desvanece donde queda más por ver. */
 @property --ad-antes { syntax: "<length>"; inherits: false; initial-value: 0px; }

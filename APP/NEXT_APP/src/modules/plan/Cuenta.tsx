@@ -23,11 +23,11 @@ export function Cuenta({ vista, oferta, lecturas, vuelta }: { vista: VistaCuenta
 
 function Fuera({ oferta, alCrear }: { oferta: { precio: number } | null; alCrear: (c: string) => void }) {
     const [ocupado, setOcupado] = useState<"crear" | "entrar" | null>(null), [mal, setMal] = useState<Mal>(null), campo = useRef<HTMLInputElement>(null), [ver, setVer] = useState(false);
-    const crear = async () => { setOcupado("crear"); setMal(null); const r = await pedir<{ clave: string }>("cuenta"); setOcupado(null); if (r.ok) alCrear(r.d.clave); else setMal({ texto: r.error, campo: "crear" }); };
+    const crear = async () => { setOcupado("crear"); setMal(null); const r = await pedir<{ clave: string }>("/api/plan/cuenta"); setOcupado(null); if (r.ok) alCrear(r.d.clave); else setMal({ texto: r.error, campo: "crear" }); };
     const entrar = async (e: FormEvent) => {
         e.preventDefault(); const c = campo.current!.value, no = (texto: string) => { setMal({ texto, campo: "clave" }); campo.current?.focus(); };
         if (!limpiarClave(c)) { no("La clave tiene 20 letras y números, como abcde-23456-fghjk-789mn."); return; }
-        setOcupado("entrar"); setMal(null); const r = await pedir("entrar", { clave: c });
+        setOcupado("entrar"); setMal(null); const r = await pedir("/api/plan/entrar", { clave: c });
         if (r.ok) window.location.assign("/plan/cuenta"); else { setOcupado(null); no(r.error); }
     };
     return (
@@ -36,7 +36,7 @@ function Fuera({ oferta, alCrear }: { oferta: { precio: number } | null; alCrear
             {oferta ? (
                 <div className="pl-parte">
                     <h2>Es primera vez</h2>
-                    <p>Tu cuenta es una clave larga que se crea ahora. No pido nombre, correo ni contraseña.</p>
+                    <p>Tu cuenta es una clave que se crea ahora. No pido nombre ni correo.</p>
                     <button type="button" className="pl-boton" data-principal disabled={!!ocupado} onClick={() => void crear()}>{ocupado === "crear" ? "Creando…" : "Crear mi cuenta"}</button>
                     <p className="pl-mal" role="alert">{mal?.campo === "crear" ? mal.texto : ""}</p>
                 </div>
@@ -84,11 +84,11 @@ function Dentro({ vista: v, oferta, lecturas, vuelta }: { vista: VistaCuenta; of
     // Mercado Pago confirma a los segundos de volver: se pregunta solo durante un minuto y después queda el botón.
     useEffect(() => { if (!esperando || intentos >= 10) return; const t = setTimeout(() => { setIntentos((n) => n + 1); router.refresh(); }, 6000); return () => clearTimeout(t); }, [esperando, intentos, router]);
     const cortar = async (devolver: boolean) => {
-        setOcupado(true); setMal(null); const r = await pedir("cancelar", { devolver }); setOcupado(false);
+        setOcupado(true); setMal(null); const r = await pedir("/api/plan/cancelar", { devolver }); setOcupado(false);
         if (r.ok) setDicho(devolver ? "Listo: se canceló y se devolvió el pago. El plazo en que aparece depende de tu banco." : "Listo: no se te vuelve a cobrar."); else setMal({ texto: r.error, campo: "cortar" });
         router.refresh();
     };
-    const salir = async () => { setOcupado(true); await pedir("salir"); window.location.assign("/plan/cuenta"); };
+    const salir = async () => { setOcupado(true); await pedir("/api/plan/salir"); window.location.assign("/plan/cuenta"); };
     const quedan = Math.max(0, lecturas - v.usadas), monto = v.monto ?? 0;
     return (
         <>
@@ -145,7 +145,7 @@ function Suscribirse({ precio, lecturas, antes }: { precio: number; lecturas: nu
         e.preventDefault(); const c = correo.current!.value.trim();
         if (!correoBueno(c)) { fallar("Escribe el correo de tu cuenta de Mercado Pago, como nombre@correo.cl.", "correo"); return; }
         if (!acepto.current!.checked) { fallar("Marca que leíste las condiciones para seguir.", "acepto"); return; }
-        setMal(null); setYendo(true); const r = await pedir<{ url: string }>("suscripcion", { correo: c, condiciones: CONDICIONES, precio });
+        setMal(null); setYendo(true); const r = await pedir<{ url: string }>("/api/plan/suscripcion", { correo: c, condiciones: CONDICIONES, precio });
         if (r.ok) window.location.assign(r.d.url); else { setYendo(false); fallar(r.error, r.campo ?? "general"); }
     };
     const de = (c: string) => (mal?.campo === c ? { "aria-invalid": true, "aria-describedby": `plan-${c}-mal` } as const : {}), error = (c: string): ReactNode => (mal?.campo === c ? <p className="pl-mal" id={`plan-${c}-mal`}>{mal.texto}</p> : null);

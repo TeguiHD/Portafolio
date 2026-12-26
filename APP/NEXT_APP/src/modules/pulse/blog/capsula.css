@@ -5,7 +5,8 @@
   background: color-mix(in srgb, var(--sup) 55%, transparent); color: var(--txt); cursor: pointer; transition: border-color .25s, background .25s; }
 .cp-pildora:hover, .cp-pildora[aria-expanded="true"] { border-color: var(--acento); background: color-mix(in srgb, var(--sup) 85%, transparent); }
 .cp-pildora:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
-.cp-pildora-grados { font-weight: 650; font-variant-numeric: tabular-nums; }
+/* El ancho de dos cifras se reserva desde el principio: si la cápsula creciera al llegar la temperatura, el enlace de al lado bajaría de línea y movería la página. */
+.cp-pildora-grados { min-width: 1.65em; font-weight: 650; font-variant-numeric: tabular-nums; }
 .cp-pildora-hora { padding-left: 10px; border-left: 1px solid var(--linea-2); font: 500 14px var(--mono); color: var(--mut); }
 
 .cp-panel { position: absolute; z-index: 35; top: calc(100% + 12px); right: 0; width: min(328px, calc(calc(100vw / var(--z, 1)) - 48px)); padding: 16px 18px 14px;

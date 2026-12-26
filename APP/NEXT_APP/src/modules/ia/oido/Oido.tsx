@@ -168,7 +168,7 @@ export function Oido() {
     return (
         <div className="ia-caso oi-caso">
             <div className="ia-opciones" role="radiogroup" aria-label="Qué hacer">
-                {([["vivo", "Escuchar ahora"], ["archivo", "Revisar un audio grabado"]] as const).map(([v, n]) => <label key={v}><input type="radio" name="oi-vista" checked={vista === v} disabled={activo && vista !== v} onChange={() => setVista(v)} /><span>{n}</span></label>)}
+                {([["vivo", "Escuchar ahora"], ["archivo", "Revisar un audio"]] as const).map(([v, n]) => <label key={v}><input type="radio" name="oi-vista" checked={vista === v} disabled={activo && vista !== v} onChange={() => setVista(v)} /><span>{n}</span></label>)}
             </div>
 
             {vista === "archivo" ? <Revisar ajustes={ajustes} cambiar={cambiar} cargar={cargar} modelo={modelo} pesoMB={PESO_MB} /> : (

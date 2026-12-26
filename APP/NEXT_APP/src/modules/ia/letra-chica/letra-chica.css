@@ -14,9 +14,9 @@
 /* .viva-portada section la haría flex, en fila y con 104 px de relleno: aquí se apila. */
 .viva-portada .lc-grupo { display: grid; align-items: start; gap: 14px; min-width: 0; padding: 0; overflow-x: visible; }
 .lc-grupo > .ia-subtitulo { font-size: clamp(20px, 3.6cqi, 24px); }
-.lc-grupo ol { display: grid; gap: 30px; margin: 0; padding: 0; list-style: none; }
+.lc-grupo ol { display: grid; gap: 28px; margin: 0; padding: 0; list-style: none; }
 .lc-grupo li > h4 { margin: 0 0 8px; color: var(--txt); font-size: 18px; font-weight: 700; }
-.lc-grupo ol > li { min-width: 0; padding-left: 18px; border-left: 3px solid var(--linea-2); } .lc-grupo[data-clase="choca"] ol > li { border-color: var(--error); } .lc-grupo[data-clase="ojo"] ol > li { border-color: var(--acento); }
+.lc-grupo ol > li { min-width: 0; padding-top: 22px; border-top: 1px solid var(--linea); }
 .lc blockquote { margin: 0; max-width: 72ch; padding: 0; border: 0; color: var(--txt); font-size: 17px; font-style: normal; line-height: 1.7; overflow-wrap: anywhere; }
 .lc mark { padding: .08em .12em; border-radius: 2px; background: #ffe16b; color: #1b1a16; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 /* La cláusula a la izquierda y la ley a la derecha; en pantallas angostas, una bajo la otra. */

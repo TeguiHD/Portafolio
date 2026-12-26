@@ -31,10 +31,9 @@ export function OfertasCv({ cvId, sinGuardar }: { cvId: string | null; sinGuarda
                 : (
                     <ul className="border-t border-[var(--linea)]">
                         {listo.ofertas.map((x) => (
-                            <li key={x.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 border-b border-[var(--linea)] py-4 text-sm sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-                                <div className="min-w-0"><p className="m-0 font-semibold text-[var(--txt)]">{x.titulo}</p><p className="m-0 text-[var(--mut)]">{x.empresa}</p><p className="m-0 mt-0.5"><TextoDecision decision={x.decision} />{x.faltan.length > 0 && <span className="text-[var(--mut)]">. Falta {x.faltan.join(", ")}</span>}</p></div>
+                            <li key={x.id} className="ad-toca grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-3 border-b border-[var(--linea)] py-4 text-sm">
+                                <div className="min-w-0"><p className="m-0 font-semibold text-[var(--txt)]"><Link href={`/admin/jobs/analysis?vacancyId=${x.id}&cv=${cvId}`} className="ad-ir"><span className="sr-only">Adaptar el CV a </span>{x.titulo}</Link></p><p className="m-0 text-[var(--mut)]">{x.empresa}</p><p className="m-0 mt-0.5"><TextoDecision decision={x.decision} />{x.faltan.length > 0 && <span className="text-[var(--mut)]">. Falta {x.faltan.join(", ")}</span>}</p></div>
                                 <ScoreBadge score={x.puntaje} />
-                                <Link href={`/admin/jobs/analysis?vacancyId=${x.id}&cv=${cvId}`} className={`${BOTON_SEC} col-span-2 justify-self-start sm:col-span-1`}>Adaptar<span className="sr-only"> el CV a {x.titulo}</span><ArrowRight className="size-4" aria-hidden="true" /></Link>
                             </li>
                         ))}
                     </ul>

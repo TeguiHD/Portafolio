@@ -5,7 +5,7 @@ import { Maqueta } from "@/modules/barrio/Maqueta";
 import "./catalogo.css";
 import { getPublicTools } from "@/lib/public-tools.server";
 import { getDestacadas } from "@/lib/tool-ranking.server";
-import { esNueva } from "@/lib/tool-destacadas";
+import { lasNuevas } from "@/lib/tool-destacadas";
 import { DEFAULT_TOOL_REGISTRY } from "@/lib/tool-registry";
 import { TOOL_SEO_SLUGS } from "@/lib/seo/tools-content";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -35,8 +35,7 @@ export default async function ToolsPage() {
     const herramientas = await getPublicTools();
     const destacadas = await getDestacadas(herramientas.map((t) => t.slug));
     // «Nueva» se calcula aquí: el registro completo no viaja al navegador.
-    const hoy = new Date();
-    const nuevas = DEFAULT_TOOL_REGISTRY.filter((t) => esNueva(t.publicada, hoy)).map((t) => t.slug);
+    const nuevas = lasNuevas(DEFAULT_TOOL_REGISTRY, new Date());
 
     return (
         <main id="main-content" className="ht viva-portada">

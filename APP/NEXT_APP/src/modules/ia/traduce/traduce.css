@@ -23,6 +23,5 @@
 .td-cambios li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 7px; padding: 6px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: 16px; }
 .td-cambios b { color: var(--txt); font-weight: 650; }
 .td-cambios button { margin-left: auto; font-size: 15px; }
-.td-vuelta { padding-left: 16px; border-left: 3px solid var(--acento); }
 .td-vuelta p { margin: 0 0 8px; max-width: 80ch; color: var(--txt); font-size: 17px; line-height: 1.6; white-space: pre-wrap; }
 .td-vuelta .ia-nota { color: var(--mut); font-size: 15px; }

@@ -26,9 +26,9 @@
 .vo-personas input:focus-visible { outline: 0; border-bottom-color: var(--acento); box-shadow: 0 1px 0 var(--acento); }
 
 .vo-turnos { display: grid; gap: 16px; padding-left: 0; list-style: none; }
-.vo-turnos li { padding-left: 14px; border-left: 3px solid var(--persona); }
 .vo-turnos p { margin: 0; }
 .vo-turno-cab { display: flex; align-items: center; gap: 6px; }
+.vo-turno-cab::before { content: ""; flex: none; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; background: var(--persona); }
 /* El nombre se lee como texto; al pasar o al enfocarlo se ve que se puede cambiar. */
 .vo-turno-cab select { min-height: 36px; margin-left: -8px; padding: 0 6px; border-color: transparent; background: transparent; font-size: 16px; font-weight: 700; max-width: 60%; }
 .vo-turno-cab select:is(:hover, :focus-visible) { border-color: var(--linea-2); background: var(--fondo-2); }

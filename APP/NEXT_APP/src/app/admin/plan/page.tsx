@@ -22,11 +22,10 @@ export default async function PlanPagado() {
         <div className="ia-panel space-y-10">
             <header>
                 <h1 className="ad-titulo">Plan pagado</h1>
-                <p className="mt-1 max-w-[62ch] text-[var(--mut)]">Una suscripción mensual para que otras personas pidan la lectura de su CV con IA. Cobra Mercado Pago; aquí no pasa ninguna tarjeta.</p>
+                <p className="mt-1 max-w-[62ch] text-[var(--mut)]">Suscripción mensual a la lectura de CV con IA. Cobra Mercado Pago.</p>
             </header>
-            <AjustesDelPlan inicial={ajustes} claves={{ cobro: claves.cobro, avisos: claves.avisos }} activas={filas.filter((f) => f.estado === "activa").length} />
-            <ClavesDePago iniciales={claves.vistas} aviso={`${SITE_URL}/api/plan/aviso`} ultimo={ultimoAviso()} />
-            <section aria-labelledby="cobrado">
+            {/* Lo que se mira a diario va primero; mientras no haya nadie suscrito, solo lo que hay que configurar. */}
+            {filas.length ? <><section aria-labelledby="cobrado">
                 <h2 id="cobrado" className={`${TITULO} mb-2`}>Este mes</h2>
                 <dl className="pp-cuentas">
                     <div><dt>Suscripciones activas</dt><dd>{activas}</dd></div>
@@ -35,7 +34,9 @@ export default async function PlanPagado() {
                     {mes.devuelto ? <div><dt>Devuelto</dt><dd>{pesos(mes.devuelto)}</dd></div> : null}
                 </dl>
             </section>
-            <Suscripciones filas={filas} cupo={ajustes.lecturas} />
+            <Suscripciones filas={filas} cupo={ajustes.lecturas} /></> : null}
+            <AjustesDelPlan inicial={ajustes} claves={{ cobro: claves.cobro, avisos: claves.avisos }} activas={filas.filter((f) => f.estado === "activa").length} />
+            <ClavesDePago iniciales={claves.vistas} aviso={`${SITE_URL}/api/plan/aviso`} ultimo={ultimoAviso()} />
         </div>
     );
 }

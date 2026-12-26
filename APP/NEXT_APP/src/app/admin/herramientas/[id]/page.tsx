@@ -8,6 +8,7 @@ import {
     Monitor, Smartphone, Tablet, Globe, AppWindow, AlertCircle
 } from "lucide-react";
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
+import { Estado } from "@/modules/admin/armazon/Estado";
 
 interface ToolData {
     id: string;
@@ -63,13 +64,7 @@ interface AnalyticsData {
 }
 
 // Clases literales (Tailwind no ve las que se arman al vuelo, como `${color}/20`).
-const actionLabels: Record<string, { label: string; insignia: string }> = {
-    view: { label: "Vista", insignia: "bg-sky-500/10 text-sky-400" },
-    use: { label: "Uso", insignia: "bg-violet-500/10 text-violet-400" },
-    generate: { label: "Generación", insignia: "bg-violet-500/10 text-violet-400" },
-    download: { label: "Descarga", insignia: "bg-emerald-500/10 text-emerald-400" },
-    error: { label: "Error", insignia: "bg-red-500/10 text-red-400" },
-};
+const actionLabels: Record<string, string> = { view: "Vista", use: "Uso", generate: "Generación", download: "Descarga", error: "Error" };
 
 const deviceIcons: Record<string, typeof Monitor> = {
     desktop: Monitor,
@@ -158,10 +153,10 @@ export default function ToolAnalyticsPage() {
     const resumenGrafico = `Actividad de los últimos ${timeRange} días: ${numero.format(suma("views"))} vistas, ${numero.format(suma("uses"))} usos y ${numero.format(suma("downloads"))} descargas.`;
 
     const estado = tool.isActive && tool.isPublic
-        ? { texto: "Pública", insignia: "bg-emerald-500/10 text-emerald-400" }
+        ? { texto: "Pública", tono: null }
         : tool.isActive
-            ? { texto: "Solo admin", insignia: "bg-amber-500/10 text-amber-400" }
-            : { texto: "Desactivada", insignia: "bg-red-500/10 text-red-400" };
+            ? { texto: "Solo admin", tono: "atencion" as const }
+            : { texto: "Desactivada", tono: "mal" as const };
 
     const sube = stats.trend >= 0;
     const cifras = [
@@ -189,9 +184,7 @@ export default function ToolAnalyticsPage() {
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-3">
                             <h1 className="ad-titulo">{tool.name}</h1>
-                            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${estado.insignia}`}>
-                                {estado.texto}
-                            </span>
+                            <Estado tono={estado.tono}>{estado.texto}</Estado>
                         </div>
                         {tool.description && (
                             <p className="mt-1 max-w-[60ch] text-[15px] text-[var(--mut)]">{tool.description}</p>
@@ -392,13 +385,10 @@ export default function ToolAnalyticsPage() {
                             </thead>
                             <tbody>
                                 {recentUsage.map((usage) => {
-                                    const actionInfo = actionLabels[usage.action] || { label: usage.action, insignia: "bg-[color-mix(in_srgb,var(--txt)_7%,transparent)] text-[var(--mut)]" };
                                     return (
                                         <tr key={usage.id} className="border-b border-[var(--linea)]">
                                             <td className="px-3 py-2.5">
-                                                <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${actionInfo.insignia}`}>
-                                                    {actionInfo.label}
-                                                </span>
+                                                <Estado tono={usage.action === "error" ? "mal" : null}>{actionLabels[usage.action] ?? usage.action}</Estado>
                                             </td>
                                             <td className="hidden px-3 py-2.5 text-[var(--mut)] sm:table-cell">
                                                 {usage.device ? (nombreDispositivo[usage.device] ?? usage.device) : "-"}

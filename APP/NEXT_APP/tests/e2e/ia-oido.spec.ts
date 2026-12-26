@@ -55,19 +55,19 @@ test("los modos cambian lo que avisa y se recuerdan", async ({ page }) => {
 });
 
 test("revisa un audio del equipo, y cambiar el modo no lo vuelve a escuchar", async ({ page }) => {
-    await page.goto("/ia/oido"); await modo(page, "Revisar un audio grabado").check(); await page.locator('.oi-soltar input[type="file"]').setInputFiles("public/ia/oido-timbre.mp3");
+    await page.goto("/ia/oido"); await modo(page, "Revisar un audio").check(); await page.locator('.oi-soltar input[type="file"]').setInputFiles("public/ia/oido-timbre.mp3");
     const r = page.locator(".oi-hallado"); await expect(r).toBeVisible({ timeout: 90_000 }); await expect(r.locator(".oi-historia li").first()).toContainText("Timbre");
     const baja = page.waitForEvent("download"); await r.getByRole("button", { name: "Bajar como planilla" }).click(); const d = await baja; expect(d.suggestedFilename()).toBe("oido-timbre-sonidos.csv"); expect(readFileSync((await d.path())!, "utf8")).toContain("Timbre");
     await modo(page, "Calle").check(); await expect(r).toContainText("Nada de lo elegido"); await modo(page, "Casa").check(); await expect(r.locator(".oi-historia li").first()).toContainText("Timbre");
 });
 
 test("un archivo que no es audio se avisa", async ({ page }) => {
-    await page.goto("/ia/oido"); await modo(page, "Revisar un audio grabado").check(); await page.locator('.oi-soltar input[type="file"]').setInputFiles({ name: "nota.mp3", mimeType: "audio/mpeg", buffer: Buffer.from("no soy un audio") });
+    await page.goto("/ia/oido"); await modo(page, "Revisar un audio").check(); await page.locator('.oi-soltar input[type="file"]').setInputFiles({ name: "nota.mp3", mimeType: "audio/mpeg", buffer: Buffer.from("no soy un audio") });
     await expect(page.locator(".ia-error")).toContainText("No se pudo leer ese archivo", { timeout: 20_000 });
 });
 
 for (const ancho of [360, 1366]) test(`no se desborda a ${ancho} píxeles, con la lista de sonidos abierta`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: 800 }); await page.goto("/ia/oido"); await page.getByText("Elegir sonido por sonido").click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    await modo(page, "Revisar un audio grabado").check(); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await modo(page, "Revisar un audio").check(); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

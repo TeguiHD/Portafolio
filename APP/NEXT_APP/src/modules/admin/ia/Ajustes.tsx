@@ -36,24 +36,24 @@ export function AjustesDeIA({ inicial }: { inicial: AjustesIA }) {
             <h2 id={`${id}-t`} className={TITULO}>Cómo se usan</h2>
             <fieldset>
                 <legend>Quién responde primero</legend>
-                <p>Si no puede, responde el otro. Si tampoco, la IA gratis.</p>
+                <p>Si no puede, responde el otro.</p>
                 <div className="ia-opciones">{PROVEEDORES.map((p) => <label key={p}><input type="radio" name="primero" checked={a.primero === p} onChange={() => setA({ ...a, primero: p })} /><span>{NOMBRE_PROVEEDOR[p]}</span></label>)}</div>
             </fieldset>
             <fieldset>
                 <legend>Qué tan capaz</legend>
-                <p>El precio es el de una consulta típica, como mejorar un texto de tu CV.</p>
+                <p>Precio de una consulta típica.</p>
                 <div className="ia-niveles">{NIVELES.map((n) => { const m = PROVEEDORES.map((p) => MODELOS[p][n]); return (
                     <label key={n}><input type="radio" name="nivel" checked={a.nivel === n} onChange={() => setA({ ...a, nivel: n })} /><span><strong>{NOMBRE_NIVEL[n]}</strong><small>{m.map((x) => x.nombre).join(" y ")}</small></span><span>{[...new Set(m.map((x) => dolares(tipica(x))))].join(" y ")}</span></label>
                 ); })}</div>
             </fieldset>
             <fieldset>
                 <legend>Hasta cuánto gastar, en dólares</legend>
-                <p>Antes de cada consulta se revisa lo más que podría costar. Si no cabe, no se hace.</p>
+                <p>Si una consulta podría pasarse, no se hace.</p>
                 <div className="ia-topes">{tope("dia", "Al día", 20)}{tope("mes", "Al mes", 200)}</div>
             </fieldset>
             <fieldset>
                 <legend>Para qué</legend>
-                <p>Lo que no marques sigue con la IA gratis. Lo gratis del sitio nunca gasta tu clave; el plan pagado sí, hasta el mismo tope.</p>
+                <p>Lo que no marques sigue con la IA gratis. El plan pagado gasta del mismo tope.</p>
                 <div className="ia-opciones">{USOS.map((u) => <label key={u}><input type="checkbox" name="usos" checked={a.usos.includes(u)} onChange={(e) => setA({ ...a, usos: e.target.checked ? [...a.usos, u] : a.usos.filter((x) => x !== u) })} /><span>{NOMBRE_USO[u]}</span></label>)}</div>
             </fieldset>
             <button className={BOTON} disabled={ocupado || !cambio}>Guardar ajustes</button>

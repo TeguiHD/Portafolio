@@ -11,6 +11,8 @@ import { UserTransferModal } from "./user-transfer-modal";
 import { Dialogo, cls } from "./dialogo";
 import { useRouter } from "next/navigation";
 import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
+import { Estado } from "@/modules/admin/armazon/Estado";
+import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
 
 type User = {
     id: string;
@@ -68,31 +70,6 @@ async function errorDe(res: Response, respaldo: string): Promise<string> {
     } catch {
         return respaldo;
     }
-}
-
-/** Mientras carga: la forma de la página, con los colores del tema. */
-function Esqueleto() {
-    const barra = "rounded-md bg-[var(--fondo-2)] animate-pulse motion-reduce:animate-none";
-    return (
-        <div className="space-y-6" aria-busy="true" aria-label="Cargando usuarios">
-            <div className="space-y-2">
-                <div className={`${barra} h-8 w-40`} />
-                <div className={`${barra} h-4 w-64`} />
-            </div>
-            <div className={`${barra} h-10 w-full`} />
-            <ul className="border-t border-[var(--linea)]">
-                {Array.from({ length: 5 }, (_, i) => (
-                    <li key={i} className="flex items-center gap-3 border-b border-[var(--linea)] px-1 py-4">
-                        <div className={`${barra} size-10 rounded-full`} />
-                        <div className="flex-1 space-y-2">
-                            <div className={`${barra} h-4 w-48`} />
-                            <div className={`${barra} h-3 w-64 max-w-full`} />
-                        </div>
-                    </li>
-                ))}
-            </ul>
-        </div>
-    );
 }
 
 export default function UsersPageClient({ currentUserRole, currentUserId, permisos }: { currentUserRole: User["role"]; currentUserId: string; permisos: PermisosUsuarios }) {
@@ -367,7 +344,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
     };
 
     if (loading) {
-        return <Esqueleto />;
+        return <EsqueletoSeccion nombre="los usuarios" barra filas={5} />;
     }
 
     const hayFiltros = Boolean(searchQuery || roleFilter !== "ALL" || statusFilter !== "ALL");
@@ -509,9 +486,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
                                                     </span>
                                                 )}
                                                 {isSuperAdmin && (
-                                                    <span className={`${cls.insignia} bg-violet-500/10 text-violet-400`}>
-                                                        <ShieldCheck size={12} aria-hidden="true" /> Protegido
-                                                    </span>
+                                                    <Estado>Protegido</Estado>
                                                 )}
                                                 {isLoginLocked && (
                                                     <span className={`${cls.insignia} bg-amber-500/10 text-amber-400`}>

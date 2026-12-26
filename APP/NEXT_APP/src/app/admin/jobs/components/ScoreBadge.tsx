@@ -1,5 +1,6 @@
 import { scoreColor } from "../utils";
 
+/** Cuánto calza el CV con la oferta: el número, sin caja ni color (el ajuste ya se dice con palabras). */
 export function ScoreBadge({
     score,
     size = "sm",
@@ -11,7 +12,7 @@ export function ScoreBadge({
 }) {
     if (score === null || score === undefined) {
         return (
-            <span className="inline-flex items-center rounded-md border border-[var(--linea)] px-2 py-0.5 text-xs text-[var(--mut)]">
+            <span className="text-[13px] text-[var(--mut)]">
                 Sin análisis
             </span>
         );
@@ -19,14 +20,14 @@ export function ScoreBadge({
 
     const style = scoreColor(score);
     const sizeClasses = {
-        xs: "text-xs px-1.5 py-0.5",
-        sm: "text-xs px-2 py-0.5",
-        md: "text-sm px-2.5 py-1",
+        xs: "text-[13px]",
+        sm: "text-sm",
+        md: "text-base",
     }[size];
 
     return (
         <span
-            className={`inline-flex items-center gap-1 rounded-md border font-semibold tabular-nums ${sizeClasses} ${style.bg} ${style.text} ${style.border}`}
+            className={`inline-flex items-center gap-1 whitespace-nowrap font-semibold tabular-nums text-[var(--txt)] ${sizeClasses}`}
         >
             <span>{Math.round(score)}%{showLabel ? "," : ""}</span>
             <span className={showLabel ? "font-medium" : "sr-only"}>

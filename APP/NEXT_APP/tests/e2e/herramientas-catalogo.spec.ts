@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { TOOL_COUNT } from "../../src/lib/tool-count";
 import { DEFAULT_TOOL_REGISTRY } from "../../src/lib/tool-registry";
+import { lasNuevas } from "../../src/lib/tool-destacadas";
 
 test.describe("Herramientas con el lenguaje del sitio", () => {
     test("el catálogo: cabecera sobria, destacadas y todas por familia", async ({ page }) => {
@@ -20,9 +21,8 @@ test.describe("Herramientas con el lenguaje del sitio", () => {
         await page.goto("/herramientas");
         const destacadas = page.getByRole("region", { name: "Destacadas" });
         await expect(destacadas.locator(".ht-destacada a")).toHaveText([/QR/, /Fondo/i, /Compres/i, /Contraseñas/i, /JSON/, /IVA/]);
-        // «Nueva» solo en las publicadas hace menos de 60 días (las chilenas, desde el 22-11-2026).
-        const nuevas = DEFAULT_TOOL_REGISTRY.filter((t) => t.publicada && Date.now() - Date.parse(t.publicada) < 60 * 86_400_000).length;
-        await expect(page.locator(".ht-nueva")).toHaveCount(nuevas);
+        // «Nueva» marca a lo más tres: las últimas publicadas.
+        await expect(page.locator(".ht-nueva")).toHaveCount(lasNuevas(DEFAULT_TOOL_REGISTRY, new Date()).length);
     });
 
     test("al buscar o filtrar, las destacadas se ocultan", async ({ page }) => {

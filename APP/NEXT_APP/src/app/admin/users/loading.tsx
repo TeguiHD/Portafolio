@@ -1,5 +1,5 @@
-// Users has its own skeleton in UsersPageSkeleton
-// This prevents the admin loading.tsx from showing DashboardPageSkeleton
+import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
+
 export default function Loading() {
-    return <div />;
+    return <EsqueletoSeccion nombre="los usuarios" barra filas={5} />;
 }

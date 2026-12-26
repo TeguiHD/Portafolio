@@ -399,3 +399,12 @@ for (const [ancho, alto] of [[1366, 768], [390, 844], [320, 640]] as const) {
     expect(c.x).toBeGreaterThanOrEqual(0); expect(c.x + c.width).toBeLessThanOrEqual(ancho);
   });
 }
+
+for (const ancho of [360, 390, 412]) {
+  test(`al llegar el tiempo y la campana, la página no se mueve a ${ancho} px`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 844 });
+    await page.addInitScript(() => { const w = window as unknown as { saltos: number }; w.saltos = 0; new PerformanceObserver((l) => { for (const e of l.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) w.saltos += e.value; }).observe({ type: "layout-shift", buffered: true }); });
+    await page.goto("/blog"); await expect(page.locator(".cp-pildora-grados")).toHaveText(/\d/, { timeout: 12_000 }); await page.waitForTimeout(500);
+    expect(await page.evaluate(() => (window as unknown as { saltos: number }).saltos)).toBeLessThan(0.1);
+  });
+}

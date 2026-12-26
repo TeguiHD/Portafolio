@@ -178,10 +178,10 @@ export default function ToolsPageClient({ inicial }: { inicial: Herramienta[] })
                             return (
                                 <li key={tool.id} className="border-b border-[var(--linea)]">
                                     {/* Fila principal */}
-                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-1 py-3.5">
+                                    <div className="ad-toca flex flex-wrap items-center gap-x-4 gap-y-3 px-1 py-3.5">
                                         <div className="min-w-0 flex-1 basis-48">
                                             <div className="flex flex-wrap items-center gap-2">
-                                                <h3 className="truncate font-semibold text-[var(--txt)]">{tool.name}</h3>
+                                                <h3 className="truncate font-semibold text-[var(--txt)]"><Link href={`/admin/herramientas/${tool.id}`} className="ad-ir">{tool.name}</Link></h3>
                                                 {/* Lo normal es que sea pública: se marca solo la que no. */}
                                                 {visibility !== "public" && <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${config.insignia}`}>
                                                     <VisIcon aria-hidden="true" size={12} />
@@ -240,16 +240,6 @@ export default function ToolsPageClient({ inicial }: { inicial: Herramienta[] })
                                             >
                                                 <ExternalLink aria-hidden="true" size={16} />
                                             </a>
-
-                                            <Link
-                                                href={`/admin/herramientas/${tool.id}`}
-                                                className={`${ICONO} max-md:hidden`}
-                                                title="Ver estadísticas"
-                                                aria-label={`Estadísticas de ${tool.name}`}
-                                            >
-                                                <BarChart3 aria-hidden="true" size={16} />
-                                            </Link>
-
                                             <button
                                                 type="button"
                                                 onClick={() => setExpandedTool(isExpanded ? null : tool.id)}
