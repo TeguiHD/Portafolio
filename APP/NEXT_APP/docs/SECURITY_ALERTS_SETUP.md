@@ -183,7 +183,7 @@ TEAMS_SECURITY_WEBHOOK=https://outlook.office.com/webhook/...
 # Custom Endpoint
 CUSTOM_SECURITY_WEBHOOK=https://tu-servidor.com/webhook
 
-# Email (cuando tengas servidor de correo)
+# Correo: hacen falta las dos; sin SECURITY_EMAIL no sale nada
 EMAIL_ALERT_ENDPOINT=https://tu-servidor-email.com/send
 SECURITY_EMAIL=security@tudominio.com
 ```
@@ -192,40 +192,24 @@ SECURITY_EMAIL=security@tudominio.com
 
 ## Tipos de Alertas
 
-| Tipo | Severidad | Descripción |
-|------|-----------|-------------|
-| `brute_force` | 🔴 High/Critical | Múltiples intentos fallidos de login |
-| `sql_injection` | 🔴 Critical | Intento de inyección SQL |
-| `xss_attempt` | 🟠 High | Intento de Cross-Site Scripting |
-| `suspicious_upload` | 🟠 High | Archivo potencialmente malicioso |
-| `honeypot_triggered` | 🟡 Medium | Acceso a ruta trampa |
-| `high_threat_score` | 🔴 Critical | IP bloqueada por acumular puntos |
-| `admin_login` | 🟢 Info | Login administrativo exitoso |
-| `permission_escalation` | 🔴 Critical | Intento de acceso sin permisos |
+Salen solo con `AUTONOMOUS_DEFENSE_MODE=active` y al menos un canal configurado.
+
+| Tipo | Severidad | Cuándo |
+|------|-----------|--------|
+| `TEMP_BLOCK_L3` | critical | Una IP queda bloqueada 24 horas |
+| `ALERT_SECURITY_TEAM` | high | La defensa automática pide revisión |
 
 ---
 
-## Probar Webhooks
+## Probar un canal
 
-### Via API
+Manda un mensaje directo a la dirección del webhook. Con Discord:
 
 ```bash
-# Verificar configuración
-curl -X GET https://tu-sitio.com/api/admin/security-alerts \
-  -H "Cookie: tu-session-cookie"
-
-# Enviar alerta de prueba
-curl -X POST https://tu-sitio.com/api/admin/security-alerts \
+curl -X POST "$DISCORD_SECURITY_WEBHOOK" \
   -H "Content-Type: application/json" \
-  -H "Cookie: tu-session-cookie" \
-  -d '{"type": "test"}'
+  -d '{"content": "Prueba de avisos"}'
 ```
-
-### Via Panel Admin
-
-1. Ir a `/admin/tools` (cuando lo implementes)
-2. Sección "Security"
-3. Click "Test Alerts"
 
 ---
 

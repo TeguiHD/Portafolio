@@ -12,6 +12,7 @@
  */
 
 import 'server-only'
+import { correoDeAviso } from '@/lib/correo-de-aviso'
 
 // ============= CONFIGURATION =============
 
@@ -30,6 +31,9 @@ const config: WebhookConfig = {
     customWebhook: process.env.CUSTOM_SECURITY_WEBHOOK,
     emailEndpoint: process.env.EMAIL_ALERT_ENDPOINT,
 }
+
+/** Lo que se espera a cada canal: un canal caído no puede dejar colgada la petición que dio el aviso. */
+const ESPERA_MS = 5000
 
 // ============= ALERT TYPES =============
 
@@ -114,6 +118,7 @@ async function sendDiscordAlert(alert: SecurityAlert): Promise<boolean> {
     try {
         const response = await fetch(config.discordWebhook, {
             method: 'POST',
+            signal: AbortSignal.timeout(ESPERA_MS),
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
                 username: 'Security Alert',
@@ -169,6 +174,7 @@ async function sendSlackAlert(alert: SecurityAlert): Promise<boolean> {
     try {
         const response = await fetch(config.slackWebhook, {
             method: 'POST',
+            signal: AbortSignal.timeout(ESPERA_MS),
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         })
@@ -210,6 +216,7 @@ async function sendTeamsAlert(alert: SecurityAlert): Promise<boolean> {
     try {
         const response = await fetch(config.teamsWebhook, {
             method: 'POST',
+            signal: AbortSignal.timeout(ESPERA_MS),
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload),
         })
@@ -229,6 +236,7 @@ async function sendCustomWebhook(alert: SecurityAlert): Promise<boolean> {
     try {
         const response = await fetch(config.customWebhook, {
             method: 'POST',
+            signal: AbortSignal.timeout(ESPERA_MS),
             headers: {
                 'Content-Type': 'application/json',
                 'X-Security-Alert': 'true',
@@ -247,31 +255,15 @@ async function sendCustomWebhook(alert: SecurityAlert): Promise<boolean> {
 // ============= EMAIL ALERT =============
 
 async function sendEmailAlert(alert: SecurityAlert): Promise<boolean> {
-    if (!config.emailEndpoint) return false
+    const correo = correoDeAviso(alert, process.env.SECURITY_EMAIL)
+    if (!config.emailEndpoint || !correo) return false
 
-    // Para tu servidor de correo futuro
     try {
         const response = await fetch(config.emailEndpoint, {
             method: 'POST',
+            signal: AbortSignal.timeout(ESPERA_MS),
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                to: process.env.SECURITY_EMAIL || 'security@nicholasdev.com',
-                subject: `[${alert.severity.toUpperCase()}] ${alert.title}`,
-                body: `
-                    <h2>${SEVERITY_EMOJI[alert.severity]} ${alert.title}</h2>
-                    <p>${alert.description}</p>
-                    <hr>
-                    <ul>
-                        <li><strong>Tipo:</strong> ${alert.type}</li>
-                        <li><strong>Severidad:</strong> ${alert.severity}</li>
-                        <li><strong>Fecha:</strong> ${alert.timestamp.toISOString()}</li>
-                        ${alert.sourceIP ? `<li><strong>IP:</strong> ${alert.sourceIP}</li>` : ''}
-                        ${alert.userId ? `<li><strong>Usuario:</strong> ${alert.userId}</li>` : ''}
-                        ${alert.requestPath ? `<li><strong>Ruta:</strong> ${alert.requestPath}</li>` : ''}
-                    </ul>
-                    <pre>${JSON.stringify(alert.details, null, 2)}</pre>
-                `,
-            }),
+            body: JSON.stringify(correo),
         })
 
         return response.ok
@@ -317,224 +309,4 @@ export async function sendSecurityAlert(alert: Omit<SecurityAlert, 'timestamp'>)
     }
 
     return { sent, failed }
-}
-
-// ============= CONVENIENCE FUNCTIONS =============
-
-/**
- * Alert: Brute force attempt detected
- */
-export async function alertBruteForce(
-    ip: string, 
-    attempts: number, 
-    target: string
-): Promise<void> {
-    await sendSecurityAlert({
-        severity: attempts >= 10 ? 'critical' : 'high',
-        type: 'brute_force',
-        title: 'Intento de Fuerza Bruta Detectado',
-        description: `Se detectaron ${attempts} intentos fallidos de ${target} desde la misma IP`,
-        sourceIP: ip,
-        details: {
-            attempts,
-            target,
-            blocked: attempts >= 10,
-        },
-    })
-}
-
-/**
- * Alert: SQL Injection attempt
- */
-export async function alertSQLInjection(
-    ip: string, 
-    payload: string,
-    path: string
-): Promise<void> {
-    await sendSecurityAlert({
-        severity: 'critical',
-        type: 'sql_injection',
-        title: '⚠️ Intento de SQL Injection',
-        description: 'Se detectó un posible intento de inyección SQL',
-        sourceIP: ip,
-        requestPath: path,
-        details: {
-            payload: payload.slice(0, 200),
-            fullLength: payload.length,
-        },
-    })
-}
-
-/**
- * Alert: XSS attempt
- */
-export async function alertXSSAttempt(
-    ip: string,
-    payload: string,
-    path: string
-): Promise<void> {
-    await sendSecurityAlert({
-        severity: 'high',
-        type: 'xss_attempt',
-        title: 'Intento de XSS Detectado',
-        description: 'Se detectó un posible intento de Cross-Site Scripting',
-        sourceIP: ip,
-        requestPath: path,
-        details: {
-            payload: payload.slice(0, 200),
-        },
-    })
-}
-
-/**
- * Alert: Suspicious file upload
- */
-export async function alertSuspiciousUpload(
-    ip: string,
-    userId: string,
-    filename: string,
-    reason: string
-): Promise<void> {
-    await sendSecurityAlert({
-        severity: 'high',
-        type: 'suspicious_upload',
-        title: 'Archivo Sospechoso Subido',
-        description: `Se detectó un intento de subir un archivo potencialmente malicioso: ${reason}`,
-        sourceIP: ip,
-        userId,
-        details: {
-            filename,
-            reason,
-        },
-    })
-}
-
-/**
- * Alert: Honeypot triggered
- */
-export async function alertHoneypotTriggered(
-    ip: string,
-    path: string
-): Promise<void> {
-    await sendSecurityAlert({
-        severity: 'medium',
-        type: 'honeypot_triggered',
-        title: 'Honeypot Activado',
-        description: 'Un atacante intentó acceder a una ruta trampa',
-        sourceIP: ip,
-        requestPath: path,
-        details: {
-            action: 'IP added to watchlist',
-        },
-    })
-}
-
-/**
- * Alert: High threat score
- */
-export async function alertHighThreatScore(
-    ip: string,
-    score: number,
-    events: string[]
-): Promise<void> {
-    await sendSecurityAlert({
-        severity: score >= 100 ? 'critical' : 'high',
-        type: 'high_threat_score',
-        title: 'IP con Alto Nivel de Amenaza',
-        description: `La IP ha acumulado ${score} puntos de amenaza y ha sido bloqueada`,
-        sourceIP: ip,
-        details: {
-            threatScore: score,
-            recentEvents: events.slice(-10),
-            blocked: true,
-        },
-    })
-}
-
-/**
- * Alert: Successful admin login
- */
-export async function alertAdminLogin(
-    userId: string,
-    email: string,
-    ip: string
-): Promise<void> {
-    await sendSecurityAlert({
-        severity: 'info',
-        type: 'admin_login',
-        title: 'Login de Administrador',
-        description: `Acceso administrativo exitoso`,
-        sourceIP: ip,
-        userId,
-        details: {
-            email,
-            loginTime: new Date().toISOString(),
-        },
-    })
-}
-
-/**
- * Alert: Permission escalation attempt
- */
-export async function alertPermissionEscalation(
-    ip: string,
-    userId: string,
-    attemptedAction: string
-): Promise<void> {
-    await sendSecurityAlert({
-        severity: 'critical',
-        type: 'permission_escalation',
-        title: '🚨 Intento de Escalación de Privilegios',
-        description: 'Un usuario intentó realizar una acción sin permisos suficientes',
-        sourceIP: ip,
-        userId,
-        details: {
-            attemptedAction,
-            userRole: 'unknown', // TODO: Get from session
-        },
-    })
-}
-
-// ============= TEST FUNCTION =============
-
-/**
- * Test webhook configuration
- */
-export async function testSecurityAlerts(): Promise<{
-    configured: string[]
-    working: string[]
-    failed: string[]
-}> {
-    const configured: string[] = []
-    
-    if (config.discordWebhook) configured.push('discord')
-    if (config.slackWebhook) configured.push('slack')
-    if (config.teamsWebhook) configured.push('teams')
-    if (config.customWebhook) configured.push('custom')
-    if (config.emailEndpoint) configured.push('email')
-
-    if (configured.length === 0) {
-        return {
-            configured: [],
-            working: [],
-            failed: [],
-        }
-    }
-
-    const result = await sendSecurityAlert({
-        severity: 'info',
-        type: 'test',
-        title: '🧪 Test de Sistema de Alertas',
-        description: 'Este es un mensaje de prueba del sistema de alertas de seguridad.',
-        details: {
-            message: 'Si recibes este mensaje, el webhook está funcionando correctamente.',
-            environment: process.env.NODE_ENV,
-        },
-    })
-
-    return {
-        configured,
-        working: result.sent,
-        failed: result.failed,
-    }
 }

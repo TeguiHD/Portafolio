@@ -89,7 +89,6 @@ model User {
 
 ### Ubicación
 - Módulo: `src/lib/security-alerts.ts`
-- API: `src/app/api/admin/security-alerts/`
 - Guía: `docs/SECURITY_ALERTS_SETUP.md`
 
 ### Canales Soportados
@@ -97,25 +96,16 @@ model User {
 - ✅ Slack
 - ✅ Microsoft Teams
 - ✅ Custom HTTP endpoint
-- ⏳ Email (cuando tengas servidor)
+- Correo: necesita `EMAIL_ALERT_ENDPOINT` y `SECURITY_EMAIL`; si falta uno, no sale nada
 
-### Tipos de Alertas
+### Cuándo sale un aviso
 
-```typescript
-import { 
-  alertBruteForce,
-  alertSQLInjection,
-  alertXSSAttempt,
-  alertSuspiciousUpload,
-  alertHoneypotTriggered,
-  alertHighThreatScore,
-  alertAdminLogin,
-  alertPermissionEscalation
-} from '@/lib/security-alerts'
+Los manda `src/lib/enforcement-executor.ts` con `sendSecurityAlert`, y solo si `AUTONOMOUS_DEFENSE_MODE=active` y hay un canal configurado:
 
-// Ejemplo
-await alertBruteForce('192.168.1.100', 15, 'login')
-```
+| Tipo | Severidad | Cuándo |
+|------|-----------|--------|
+| `TEMP_BLOCK_L3` | critical | Una IP queda bloqueada 24 horas |
+| `ALERT_SECURITY_TEAM` | high | La defensa automática pide revisión |
 
 ### Configuración Rápida (Discord)
 
