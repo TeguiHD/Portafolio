@@ -7,10 +7,10 @@ import { expect, test, type Page } from "@playwright/test";
 test.use({ serviceWorkers: "block" });
 
 const CASOS = [
-    { slug: "trino", modelo: "/ia/tararea/perch-v2-chile-1/", worker: "/ia/trino.worker.js", credito: "Perch" },
+    { slug: "trino", modelo: "/ia/tararea/birdnet-v3-chile-1/", worker: "/ia/trino.worker.js", credito: "BirdNET" },
     { slug: "colorea", modelo: "/ia/relieve/colorea-sig17-1/", worker: "/ia/colorea.worker.js", credito: "Real-Time User-Guided Image Colorization" },
     { slug: "sin-manos", modelo: "/ia/lapiz/face_landmarker", worker: null, credito: "MediaPipe" },
-    { slug: "oido", modelo: "/ia/tararea/yamnet-1/", worker: "/ia/oido.worker.js", credito: "YAMNet" },
+    { slug: "oido", modelo: "/ia/tararea/oido-mn10-1/", worker: "/ia/oido.worker.js", credito: "PretrainedSED" },
     { slug: "limpia", modelo: "/ia/voz/dpdfnet-dd6818d/", worker: "/ia/limpia.worker.js", credito: "DPDFNet" },
     { slug: "encuentra", modelo: "/ia/voz/siglip2-b32-256-7efccb8/", worker: "/ia/encuentra.worker.js", credito: "SigLIP 2" },
 ];
@@ -44,6 +44,13 @@ test.describe("casos de IA nuevos", () => {
         await page.getByRole("button", { name: "un chuncho" }).click();
         await expect(page.locator(".tr-veredicto")).toContainText("Chuncho", { timeout: 150_000 });
         await expect(page.locator(".tr-espectro canvas")).toBeVisible();
+        // Tocar la franja hace sonar el tramo; cambiar la región vuelve a leer sin bajar ni escuchar de nuevo, y el audio sigue sirviendo.
+        await page.getByLabel("Dónde se grabó").selectOption({ label: "Los Lagos" });
+        await expect(page.locator(".tr-veredicto")).toContainText("Chuncho");
+        await page.getByRole("button", { name: /^Oír chuncho desde/ }).first().click();
+        await expect.poll(() => page.locator(".tr-resultado audio").evaluate((a: HTMLAudioElement) => a.currentTime > 0 && !a.error)).toBe(true);
+        const baja = page.waitForEvent("download"); await page.getByRole("button", { name: "Bajar como planilla" }).click(); expect((await baja).suggestedFilename()).toMatch(/-aves\.csv$/);
+        expect(await page.locator(".tr-resultado audio").evaluate(async (a: HTMLAudioElement) => (await (await fetch(a.src)).blob()).size)).toBeGreaterThan(50_000);
         expect(v.fuera).toEqual([]);
     });
 

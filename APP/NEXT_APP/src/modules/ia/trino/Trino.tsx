@@ -2,17 +2,19 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type CSSProperties, type RefObject } from "react";
 import { RUTAS_IA } from "@/lib/ia";
-import { megas, reloj, useDocumentoPropio } from "../comun";
+import { bajarTexto, megas, reloj, useDocumentoPropio } from "../comun";
 import { Despues, useLlegada } from "../guardado/Despues";
 import { espectrograma, pintar, type Espectro } from "../espectro";
-import { confianza, HZ, leer, MAX_S, ventanas, type DatosAves, type Lectura } from "./trino";
+import { ANFIBIOS, AVES } from "./cuantas";
+import { aLista, confianza, HZ, leer, MAX_S, ventanas, type DatosAves, type Especie, type Lectura } from "./trino";
 
 /**
- * «Trino»: graba o toma un audio, lo corta en ventanas de 5 segundos y Perch v2 (en public/ia/trino.worker.js) dice qué
- * ave o anfibio de Chile se oye en cada una. Con la región se prefiere lo que de verdad anda por ahí. Nada sale del equipo.
+ * «Trino»: graba o toma un audio de hasta diez minutos y BirdNET+ V3 (en public/ia/trino.worker.js) dice, de a 3 segundos, qué aves o
+ * anfibios de Chile se oyen, en qué momentos y con cuánta seguridad. Nada sale del equipo.
  */
-const PESO_MB = 46;
-const MAX_ARCHIVO_S = 900;
+const PESO_MB = 42;
+/** Con el micrófono, hasta tres minutos. */
+const GRABA_S = 180;
 
 type Fase =
     | { t: "inicio" }
@@ -27,10 +29,10 @@ type Mensaje =
     | { tipo: "progreso"; cargado: number; total: number }
     | { tipo: "listo" }
     | { tipo: "avance"; id: number; hechas: number; total: number }
-    | { tipo: "resultado"; id: number; logits: Float32Array[] }
+    | { tipo: "resultado"; id: number; puntajes: Float32Array[] }
     | { tipo: "error"; id?: number; mensaje: string };
 
-interface Resultado { lectura: Lectura; espectro: Espectro; url: string; nombre: string; duracion: number; logits: Float32Array[]; desdes: number[] }
+interface Resultado { lectura: Lectura; espectro: Espectro; url: string; nombre: string; duracion: number; puntajes: Float32Array[]; desdes: number[] }
 
 export const EJEMPLOS = [
     { archivo: "/ia/trino-chuncho.mp3", nombre: "un chuncho", credito: "Ignacio Vargas, en Cordillera (Región Metropolitana)", obs: "https://www.inaturalist.org/observations/408465555" },
@@ -38,13 +40,11 @@ export const EJEMPLOS = [
 ] as const;
 
 async function audioDe(blob: Blob): Promise<Float32Array> {
-    const ctx = new AudioContext({ sampleRate: HZ });
-    try {
-        const b = await ctx.decodeAudioData(await blob.arrayBuffer());
-        const mono = new Float32Array(b.length);
-        for (let c = 0; c < b.numberOfChannels; c++) { const canal = b.getChannelData(c); for (let i = 0; i < b.length; i++) mono[i] += canal[i] / b.numberOfChannels; }
-        return mono;
-    } finally { void ctx.close(); }
+    const b = await new OfflineAudioContext(1, 1, HZ).decodeAudioData(await blob.arrayBuffer()), c = b.numberOfChannels;
+    if (c === 1) return b.getChannelData(0);
+    const mono = new Float32Array(b.length);
+    for (let k = 0; k < c; k++) { const canal = b.getChannelData(k); for (let i = 0; i < b.length; i++) mono[i] += canal[i] / c; }
+    return mono;
 }
 function duracionDe(blob: Blob): Promise<number | null> {
     return new Promise((ok) => {
@@ -69,6 +69,9 @@ export function Trino() {
     const pedido = useRef(0);
     const vivo = useRef(true);
     const pidiendo = useRef(false);
+    // La región puede cambiar mientras el modelo escucha: se usa la que esté al terminar.
+    const zona = useRef<number | null>(null);
+    const elegirZona = (n: number | null) => { zona.current = n; setRegion(n); };
     const grabadora = useRef<{ rec: MediaRecorder; stream: MediaStream; ctx: AudioContext; cuadro: number; tope: number } | null>(null);
     const medidor = useRef<HTMLSpanElement>(null);
     const archivo = useRef<HTMLInputElement>(null);
@@ -83,7 +86,9 @@ export function Trino() {
             if (g) { cancelAnimationFrame(g.cuadro); clearTimeout(g.tope); g.stream.getTracks().forEach((t) => t.stop()); void g.ctx.close(); }
         };
     }, []);
-    useEffect(() => () => { if (r) URL.revokeObjectURL(r.url); }, [r]);
+    // Por dirección y no por resultado: cambiar la región hace un resultado nuevo con el mismo audio.
+    const url = r?.url;
+    useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
     const corriendo = fase.t === "grabando";
     useEffect(() => {
         if (!corriendo) return;
@@ -101,7 +106,7 @@ export function Trino() {
     // Cambiar la región vuelve a ordenar lo ya escuchado, sin pasar el audio otra vez por el modelo.
     useEffect(() => {
         if (!datos) return;
-        setR((x) => (x ? { ...x, lectura: leer(x.logits, datos, region, x.desdes) } : x));
+        setR((x) => (x ? { ...x, lectura: leer(x.puntajes, datos, region, x.desdes) } : x));
     }, [region, datos]);
 
     const pedir = (m: object, alMensaje: (m: Mensaje) => void, transferir: Transferable[] = []) => {
@@ -130,26 +135,26 @@ export function Trino() {
         const id = ++pedido.current, vigente = () => vivo.current && pedido.current === id;
         const largo = await duracionDe(blob);
         if (!vigente()) return;
-        if (largo !== null && largo > MAX_ARCHIVO_S) return setFase({ t: "error", mensaje: `El audio dura más de ${MAX_ARCHIVO_S / 60} minutos. Recórtalo al canto (se escuchan los primeros ${MAX_S} segundos).` });
+        if (largo !== null && largo > MAX_S + 1) return setFase({ t: "error", mensaje: `El audio dura más de ${MAX_S / 60} minutos. Córtalo en partes y revisa una a la vez.` });
         let audio: Float32Array, d: DatosAves;
         try { [audio, d] = await Promise.all([audioDe(blob), cargarDatos()]); }
         catch { if (vigente()) setFase({ t: "error", mensaje: "No se pudo leer ese audio. Prueba con otro formato (MP3, M4A, WAV, OGG o WebM)." }); return; }
         if (!vigente()) return;
         if (audio.length > MAX_S * HZ) audio = audio.slice(0, MAX_S * HZ);
-        const vs = ventanas(audio);
-        if (!vs.length) return setFase({ t: "error", mensaje: "No se oye nada en la grabación. Revisa el micrófono o el volumen del archivo." });
+        const desdes = ventanas(audio);
+        if (!desdes.length) return setFase({ t: "error", mensaje: "No se oye nada en la grabación. Revisa el micrófono o el volumen del archivo." });
         const escuchar = () => {
-            setFase({ t: "escuchando", hechas: 0, total: vs.length });
-            const desdes = vs.map((v) => v.desde);
-            const soltar = pedir({ tipo: "escuchar", id, ventanas: vs.map((v) => v.datos) }, (m) => {
+            setFase({ t: "escuchando", hechas: 0, total: desdes.length });
+            const espectro = espectrograma(audio, HZ, 800, 512, 12000, Math.min(12, Math.ceil(audio.length / HZ / 15)));
+            const duracion = audio.length / HZ, soltar = pedir({ tipo: "escuchar", id, audio, desdes }, (m) => {
                 if ((m.tipo === "resultado" || m.tipo === "error") && m.id === id) soltar();
                 if (pedido.current !== id) return;
                 if (m.tipo === "avance" && m.id === id) setFase({ t: "escuchando", hechas: m.hechas, total: m.total });
                 if (m.tipo === "error" && m.id === id) setFase({ t: "error", mensaje: "No se pudo escuchar el audio. Vuelve a intentarlo." });
                 if (m.tipo !== "resultado" || m.id !== id) return;
-                setR({ lectura: leer(m.logits, d, region, desdes), espectro: espectrograma(audio, HZ), url: URL.createObjectURL(blob), nombre, duracion: audio.length / HZ, logits: m.logits, desdes });
+                setR({ lectura: leer(m.puntajes, d, zona.current, desdes), espectro, url: URL.createObjectURL(blob), nombre, duracion, puntajes: m.puntajes, desdes });
                 setFase({ t: "listo" });
-            }, vs.map((v) => v.datos.buffer));
+            }, audio.byteOffset === 0 && audio.byteLength === audio.buffer.byteLength ? [audio.buffer] : []);
         };
         if (listo.current) return escuchar();
         setFase({ t: "modelo", cargado: 0 });
@@ -197,15 +202,16 @@ export function Trino() {
             g.cuadro = requestAnimationFrame(medir);
         };
         g.cuadro = requestAnimationFrame(medir);
-        g.tope = window.setTimeout(() => { if (rec.state === "recording") rec.stop(); }, MAX_S * 1000);
+        g.tope = window.setTimeout(() => { if (rec.state === "recording") rec.stop(); }, GRABA_S * 1000);
         grabadora.current = g; rec.start(); setR(null);
         setFase({ t: "grabando", desde: performance.now() }); setAhora(performance.now());
     }
+    const dejar = () => { worker.current?.postMessage({ tipo: "dejar" }); pedido.current++; setFase({ t: "inicio" }); };
     const detener = () => { if (grabadora.current?.rec.state === "recording") grabadora.current.rec.stop(); };
     const alElegir = (e: ChangeEvent<HTMLInputElement>) => {
         const f = e.target.files?.[0]; e.target.value = "";
         if (!f) return;
-        if (f.size > 100e6) return setFase({ t: "error", mensaje: "El archivo pesa más de 100 MB. Prueba con uno más chico." });
+        if (f.size > 200e6) return setFase({ t: "error", mensaje: "El archivo pesa más de 200 MB. Prueba con uno más chico." });
         void procesar(f, f.name);
     };
     async function ejemplo(k: number) {
@@ -238,7 +244,7 @@ export function Trino() {
                 <div className="tr-fila">
                     <label className="tr-region">
                         <span>Dónde se grabó</span>
-                        <select value={region ?? ""} onChange={(e) => setRegion(e.target.value === "" ? null : Number(e.target.value))}>
+                        <select value={region ?? ""} onChange={(e) => elegirZona(e.target.value === "" ? null : Number(e.target.value))}>
                             <option value="">En cualquier parte de Chile</option>
                             {regiones.map((n, i) => ({ n, i })).sort((a, b) => a.n.localeCompare(b.n, "es")).map(({ n, i }) => <option key={n} value={i}>{n}</option>)}
                         </select>
@@ -249,77 +255,98 @@ export function Trino() {
                     </p>
                 </div>
                 <p className="ia-nota">
-                    Graba cerca del canto, sin hablar encima, hasta {MAX_S} segundos. Conoce 486 aves y 13 anfibios de Chile. La primera vez baja el modelo
-                    (unos {PESO_MB} MB) y queda guardado. El audio no sale de tu equipo.
+                    Graba cerca del canto, sin hablar encima, hasta {GRABA_S / 60} minutos, o elige un audio de hasta {MAX_S / 60}. Conoce {AVES} aves y {ANFIBIOS} anfibios de Chile.
+                    La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. El audio no sale de tu equipo.
                 </p>
             </div>
 
             <div className="ia-estado" role="status">
                 {fase.t === "leyendo" && <p>Leyendo el audio…</p>}
                 {fase.t === "modelo" && (<><p>Bajando el modelo: {megas(fase.cargado)} de unos {PESO_MB} MB</p><progress max={PESO_MB * 1e6} value={Math.min(fase.cargado, PESO_MB * 1e6)} aria-label="Descarga del modelo" /></>)}
-                {fase.t === "escuchando" && (<><p>Escuchando de a 5 segundos…</p><progress max={fase.total} value={fase.hechas} aria-label="Análisis en curso" /></>)}
+                {fase.t === "escuchando" && (<><p>Escuchando: {Math.round((fase.hechas / fase.total) * 100)} %</p><progress max={fase.total} value={fase.hechas} aria-label="Análisis en curso" />{fase.total > 40 && <button type="button" className="boton linea chico" onClick={dejar}>Dejarlo</button>}</>)}
                 {fase.t === "error" && <p className="ia-error">{fase.mensaje}</p>}
             </div>
 
-            {r && fase.t === "listo" && <Resultado r={r} lienzo={lienzo} />}
+            {r && fase.t === "listo" && <Resultado r={r} lienzo={lienzo} region={region === null ? null : regiones[region]} />}
         </div>
     );
 }
 
-function Resultado({ r, lienzo }: { r: Resultado; lienzo: RefObject<HTMLCanvasElement | null> }) {
-    const l = r.lectura, [primera, ...otras] = l.especies;
+const lista = new Intl.ListFormat("es", { type: "conjunction" });
+function Resultado({ r, lienzo, region }: { r: Resultado; lienzo: RefObject<HTMLCanvasElement | null>; region: string | null }) {
+    const l = r.lectura, [primera, ...mas] = l.oidas, audio = useRef<HTMLAudioElement>(null), [va, setVa] = useState(0);
+    const ir = (s: number) => { const a = audio.current; if (!a) return; a.currentTime = Math.max(0, Math.min(r.duracion - 0.1, s)); void a.play().catch(() => {}); };
+    const base = r.nombre.replace(/\.[a-z0-9]{2,5}$/i, "") || "trino";
     return (
         <div className="ia-resultado tr-resultado">
             <div className="ia-medio">
-                <div className="tr-veredicto" data-claro={l.claro || undefined}>
-                    {l.claro ? (
+                <div className="tr-veredicto" data-claro={primera ? "" : undefined}>
+                    {primera ? (
                         <>
-                            <p className="tr-seguro">{confianza(primera.p)}, {porcentaje(primera.p)}</p>
-                            <h3 className="tr-nombre">{primera.nombre}</h3>
-                            <p className="tr-cientifico"><i>{primera.cientifico}</i>{primera.anfibio ? ", un anfibio" : ""}</p>
+                            <p className="tr-seguro">{mas.length ? `Se oyen ${l.oidas.length} especies` : `${confianza(primera.p)}, ${porcentaje(primera.p)}`}</p>
+                            <h3 className={mas.length ? "tr-nombre tr-nombre-varias" : "tr-nombre"}>{lista.format(l.oidas.slice(0, 4).map((e, k) => (k ? e.nombre.toLowerCase() : e.nombre)).concat(l.oidas.length > 4 ? [`${l.oidas.length - 4} más`] : []))}</h3>
+                            {!mas.length && <p className="tr-cientifico"><i>{primera.cientifico}</i>{primera.anfibio ? ", un anfibio" : ""}</p>}
                         </>
                     ) : (
                         <>
                             <h3 className="tr-nombre tr-nombre-dudoso">No se oye un ave con claridad</h3>
-                            <p className="tr-cientifico">{l.sonido ? `Se oye más bien ${l.sonido}. ` : ""}Si hay un canto de fondo, lo más parecido es {primera.nombre.toLowerCase()}.</p>
+                            <p className="tr-cientifico">{l.sonido ? `Se oye más bien ${l.sonido}. ` : ""}{l.otras.length ? `Si hay un canto de fondo, lo más parecido es ${l.otras[0].nombre.toLowerCase()}.` : "Prueba grabando más cerca del canto."}</p>
                         </>
                     )}
                 </div>
-                <figure className="tr-espectro" aria-labelledby="tr-espectro-pie">
-                    <div className="tr-lienzo">
+                <figure className="tr-espectro" aria-labelledby="tr-espectro-pie" style={{ "--va": va / r.duracion } as CSSProperties}>
+                    <div className="tr-lienzo" onClick={(e) => { const c = e.currentTarget.getBoundingClientRect(); ir(((e.clientX - c.left) / c.width) * r.duracion); }}>
                         <canvas ref={lienzo} aria-hidden="true" />
-                        {l.momentos.map((m, k) => (
-                            <span key={k} className="tr-tramo" style={{ "--de": m.desde / r.duracion, "--a": Math.min(1, m.hasta / r.duracion) } as CSSProperties}>{m.nombre}</span>
-                        ))}
                     </div>
+                    {l.oidas.length > 0 && (
+                        <ul className="tr-pistas">
+                            {l.oidas.slice(0, 8).map((e) => (
+                                <li key={e.i}>
+                                    <span>{e.nombre}</span>
+                                    <div>{e.tramos.map((t) => <button key={t.desde} type="button" style={{ "--de": t.desde / r.duracion, "--a": Math.min(1, t.hasta / r.duracion) } as CSSProperties} onClick={() => ir(t.desde)} aria-label={`Oír ${e.nombre.toLowerCase()} desde ${reloj(t.desde)}`} />)}</div>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
                     <figcaption id="tr-espectro-pie">
-                        {reloj(r.duracion)} de audio. Abajo los sonidos graves y arriba los agudos, hasta 12 kHz{l.momentos.length ? "; las franjas marcan dónde canta cada especie." : "."}
+                        {reloj(r.duracion)} de audio. Abajo los sonidos graves y arriba los agudos, hasta 12 kHz{l.oidas.length ? "; las franjas marcan dónde canta cada especie, y al tocarlas suena." : "."}
                     </figcaption>
                 </figure>
-                <audio controls src={r.url} preload="metadata"><track kind="captions" /></audio>
+                <audio ref={audio} controls src={r.url} preload="metadata" onTimeUpdate={(e) => setVa(e.currentTarget.currentTime)}><track kind="captions" /></audio>
                 <Despues caso="trino" resultado={r.url} version={r} pieza={async () => ({
-                    titulo: l.claro ? primera.nombre : "Canto sin reconocer", nombre: /\.[a-z0-9]{2,5}$/i.test(r.nombre) ? r.nombre : "", archivo: await (await fetch(r.url)).blob(),
-                    texto: l.especies.map((e) => `${e.nombre} (${e.cientifico}), ${porcentaje(e.p)}`).join("\n"),
+                    titulo: primera ? lista.format(l.oidas.slice(0, 3).map((e) => e.nombre)) : "Canto sin reconocer", nombre: /\.[a-z0-9]{2,5}$/i.test(r.nombre) ? r.nombre : "", archivo: await (await fetch(r.url)).blob(),
+                    texto: [...l.oidas, ...l.otras].map((e) => `${e.nombre} (${e.cientifico}), ${porcentaje(e.p)}`).join("\n"),
                 })} />
             </div>
             <div>
-                <h3 className="ia-subtitulo">{l.claro ? "Lo que también podría ser" : "Lo más parecido"}</h3>
-                <ol className="tr-lista">
-                    {(l.claro ? otras : l.especies).map((e) => (
-                        <li key={e.i} style={{ "--p": e.p } as CSSProperties}>
-                            <span className="tr-lista-nombre">{e.nombre} <i>{e.cientifico}</i></span>
-                            <b>{porcentaje(e.p)}</b>
-                            <a href={`https://www.inaturalist.org/taxa/search?q=${encodeURIComponent(e.cientifico)}`} target="_blank" rel="noopener noreferrer">Ver fotos y cantos<span className="ia-oculto"> de {e.nombre}, en iNaturalist (se abre en otra pestaña)</span></a>
-                        </li>
-                    ))}
-                </ol>
+                {l.oidas.length > 0 && (<>
+                    <h3 className="ia-subtitulo">Lo que se oye</h3>
+                    <ListaAves aves={l.oidas} region={region} />
+                    <p className="tr-bajar"><button type="button" onClick={() => bajarTexto(`${base}-aves.csv`, aLista(l.oidas), "text/csv")}>Bajar como planilla</button></p>
+                </>)}
+                {l.otras.length > 0 && (<>
+                    <h3 className="ia-subtitulo">{l.oidas.length ? "Lo que también podría ser" : "Lo más parecido"}</h3>
+                    <ListaAves aves={l.otras} region={region} />
+                </>)}
                 <p className="ia-nota">
-                    En 194 grabaciones de Chile que el modelo nunca había oído, acertó a la primera tres de cada cuatro veces y dejó la especie correcta entre las
-                    tres primeras casi nueve de cada diez. Cuando dice «casi seguro» acierta nueve de cada diez.
+                    El porcentaje es qué tan seguido acierta cuando da ese puntaje, medido con 953 grabaciones de Chile. Para anotar un ave rara, compárala con sus cantos o pregúntale a alguien que sepa.
                 </p>
             </div>
         </div>
     );
 }
-
+function ListaAves({ aves, region }: { aves: Especie[]; region: string | null }) {
+    return (
+        <ol className="tr-lista">
+            {aves.map((e) => (
+                <li key={e.i} style={{ "--p": e.p } as CSSProperties}>
+                    <span className="tr-lista-nombre">{e.nombre} <i>{e.cientifico}</i></span>
+                    <b>{porcentaje(e.p)}</b>
+                    {e.rara && <small>Casi sin registros en {region ?? "Chile"}: tómalo con duda.</small>}
+                    <a href={`https://www.inaturalist.org/taxa/search?q=${encodeURIComponent(e.cientifico)}`} target="_blank" rel="noopener noreferrer">Ver fotos y cantos<span className="ia-oculto"> de {e.nombre}, en iNaturalist (se abre en otra pestaña)</span></a>
+                </li>
+            ))}
+        </ol>
+    );
+}
 const REGIONES = ["Aysén", "Antofagasta", "La Araucanía", "Arica y Parinacota", "Atacama", "Biobío", "Coquimbo", "O'Higgins", "Los Lagos", "Los Ríos", "Magallanes", "Maule", "Ñuble", "Metropolitana", "Tarapacá", "Valparaíso"];

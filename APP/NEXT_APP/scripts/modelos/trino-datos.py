@@ -1,44 +1,51 @@
 """
-Los datos de «Trino» (/ia/trino): para cada una de las 499 especies que el modelo conoce, su nombre común en Chile y
-cuántas veces se ha registrado en el país y en cada región desde 2005 (GBIF), para preferir lo que de verdad anda cerca.
+Los datos de «Trino» (/ia/trino): para cada especie que el modelo conoce, su nombre común en Chile y cuántas veces se ha
+registrado en el país y en cada región de 2005 a 2026 (GBIF), para dudar de lo que casi nunca se ha visto ahí.
 
-    python3 -I trino-datos.py <carpeta de perch> <salida aves.json>
+    python3 -I trino-datos.py <clases.json> <nombres.json> <carpeta para lo bajado> <salida aves.json>
 
-Entra: clases.json (orden de las salidas del modelo podado, de podar2.py), nombres.json (nombres comunes de
-iNaturalist) y gbif.json (conteos de GBIF por especie y región; datos.mjs).
+clases.json: el orden de las salidas del modelo (trino-podar.py). nombres.json: {nombre científico: nombre común}, de
+iNaturalist. Cada especie se cuenta por su clave en GBIF y también por el nombre con que se anotó: eBird usa nombres más
+nuevos que la taxonomía de GBIF, y así se perdían, por ejemplo, 212.000 tiuques. Se toma el mayor de los conteos.
+Son unas 1.500 consultas, de a una; lo bajado queda guardado y se puede cortar y seguir.
 """
-import json, sys
-from pathlib import Path
+import json, os, sys, time, urllib.parse, urllib.request
 
 REGIONES = ["Aysén", "Antofagasta", "La Araucanía", "Arica y Parinacota", "Atacama", "Biobío", "Coquimbo", "O'Higgins", "Los Lagos", "Los Ríos",
             "Magallanes", "Maule", "Ñuble", "Metropolitana", "Tarapacá", "Valparaíso"]  # CHL.1 a CHL.16 de GADM
-SONIDOS = {
-    "Speech": "voz de personas", "Child_speech_and_kid_speaking": "voz de niños", "Conversation": "conversación", "Laughter": "risas", "Dog": "perro",
-    "Bark": "ladridos", "Cat": "gato", "Meow": "maullido", "Chicken_and_rooster": "gallina o gallo", "Cricket": "grillos", "Insect": "insectos", "Frog": "ranas",
-    "Music": "música", "Rain": "lluvia", "Wind": "viento", "Water": "agua", "Stream": "un estero", "Ocean": "mar", "Waves_and_surf": "olas", "Car": "auto",
-    "Car_passing_by": "un auto que pasa", "Motor_vehicle_(road)": "vehículos", "Engine": "un motor", "Traffic_noise_and_roadway_noise": "tráfico",
-    "Aircraft": "un avión", "Siren": "una sirena", "Alarm": "una alarma", "Walk_and_footsteps": "pasos", "Whispering": "susurros", "Singing": "alguien canta",
-    "Thunder": "truenos", "Bell": "una campana", "Livestock_and_farm_animals_and_working_animals": "animales de granja",
-}
+# Los que GBIF no encuentra con su nombre nuevo.
+ANTES = {"Daptrius chimango": "Milvago chimango", "Daptrius megalopterus": "Phalcoboenus megalopterus", "Daptrius australis": "Phalcoboenus australis",
+         "Anarhynchus nivosus": "Charadrius nivosus", "Anarhynchus collaris": "Charadrius collaris", "Anarhynchus falklandicus": "Charadrius falklandicus",
+         "Anarhynchus alticola": "Charadrius alticola", "Astur chilensis": "Accipiter chilensis", "Botaurus involucris": "Ixobrychus involucris",
+         "Botaurus exilis": "Ixobrychus exilis", "Hesperoburhinus superciliaris": "Burhinus superciliaris", "Quechuavis decussata": "Systellura decussata"}
+API = "https://api.gbif.org/v1/"
 
-def main(carpeta, salida):
-    p = Path(carpeta)
-    C = json.load(open(p / "clases.json")); cl = C["clases"]; nb = C["aves"] + C["anfibios"]
-    g = json.load(open(p / "gbif.json")); N = g["nombres"]
-    comunes = {}
-    for lista in json.load(open(p / "nombres.json")).values():
-        for x in lista:
-            if x.get("c"): comunes.setdefault(x["n"], x["c"])
-    def tabla(cuenta):
-        por = {N[k]: c for k, c in cuenta.items() if k in N}; ep = {}
-        for n, c in por.items(): ep.setdefault(n.split()[-1][:-2], []).append(c)
-        # Si el nombre cambió (sinónimos), se busca por el epíteto, sin la terminación.
-        return [por.get(cl[i], max(ep.get(cl[i].split()[-1][:-2], []), default=0)) for i in range(nb)]
-    total = tabla(g["total"])
-    regiones = [tabla(g["porRegion"].get(f"CHL.{k}_1", {"especies": {}})["especies"]) for k in range(1, 17)]
-    especies = [{"n": cl[i], "c": comunes.get(cl[i], ""), "t": int(total[i]), "r": [int(r[i]) for r in regiones], **({"a": 1} if i >= C["aves"] else {})} for i in range(nb)]
-    json.dump({"fuente": "GBIF.org, registros en Chile de 2005 a 2026", "regiones": REGIONES, "especies": especies, "sonidos": [SONIDOS[c] for c in cl[nb:]]},
-              open(salida, "w"), ensure_ascii=False, separators=(",", ":"))
-    print(nb, "especies,", sum(1 for e in especies if e["c"]), "con nombre común,", sum(1 for e in especies if not e["t"]), "sin registros")
+def pide(ruta, **q):
+    for k in range(6):
+        try:
+            time.sleep(.3)
+            return json.load(urllib.request.urlopen(urllib.request.Request(API + ruta + "?" + urllib.parse.urlencode(q), headers={"User-Agent": "audio-research/1.0"}), timeout=30))
+        except Exception as e: error = e; time.sleep((20 if "429" in str(e) else 2) * (k + 1))
+    raise error
 
-if __name__ == "__main__": main(*sys.argv[1:3])
+def claves(nombres):
+    todo = {n: pide("species/match", name=ANTES.get(n, n), kingdom="Animalia") for n in nombres}; mal = [n for n, d in todo.items() if d.get("rank") != "SPECIES"]
+    assert not mal, f"sin clave: {mal}"
+    mejor = {n: d.get("acceptedUsageKey") or d["usageKey"] for n, d in todo.items()}; v = list(mejor.values())
+    # Si GBIF junta dos de la lista en una sola especie, cada una se queda con la clave de su propio nombre.
+    return {n: k if v.count(k) == 1 else todo[n]["usageKey"] for n, k in mejor.items()}
+
+def cuenta(**q):
+    d = pide("occurrence/search", country="CL", year="2005,2026", limit=0, facet="gadmGid", facetLimit=400, **q); por = {x["name"]: x["count"] for f in d["facets"] for x in f["counts"]}
+    return [d["count"]] + [por.get(f"CHL.{i}_1", 0) for i in range(1, 17)]
+
+def main(clases, nombres, carpeta, salida):
+    C, N = json.load(open(clases, encoding="utf-8")), json.load(open(nombres, encoding="utf-8")); f = os.path.join(carpeta, "cuentas.json"); S = json.load(open(f)) if os.path.exists(f) else {}
+    faltan = [n for n in C["especies"] if n not in S]; K = claves(C["especies"]) if faltan else {}
+    for n in faltan:
+        S[n] = max([cuenta(taxonKey=K[n]), cuenta(verbatimScientificName=n)] + ([cuenta(verbatimScientificName=ANTES[n])] if n in ANTES else []), key=lambda x: x[0]); json.dump(S, open(f, "w"), ensure_ascii=False)
+    especies = [{"n": n, "c": N.get(n, {}).get("c", ""), "t": S[n][0], "r": S[n][1:], **({"a": 1} if N.get(n, {}).get("a") else {})} for n in C["especies"]]
+    json.dump({"fuente": "GBIF.org, registros en Chile de 2005 a 2026", "regiones": REGIONES, "especies": especies, "sonidos": C["sonidos"]}, open(salida, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(len(especies), "especies,", sum("a" in e for e in especies), "anfibios,", sum(1 for e in especies if e["c"]), "con nombre común,", sum(1 for e in especies if not e["t"]), "sin registros")
+
+if __name__ == "__main__": main(*sys.argv[1:5])

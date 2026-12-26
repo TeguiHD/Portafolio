@@ -44,7 +44,7 @@ export const RUTAS_IA = {
     workerEncuentra: "/ia/encuentra.worker.js",
     encuentraTokenizador: "/ia/voz/siglip2-b32-256-7efccb8/tokenizer.json",
     /** Nombres comunes y registros por región de las especies de Trino (scripts/modelos/trino-datos.py). */
-    trinoDatos: "/ia/tararea/perch-v2-chile-1/aves.json",
+    trinoDatos: "/ia/tararea/birdnet-v3-chile-1/aves.json",
     voz: "/ia/voz/",
     mediapipe: "/ia/lapiz/mediapipe-0.10.35",
     manos: "/ia/lapiz/hand_landmarker-float16-1.task",
@@ -170,30 +170,30 @@ export const CASOS_IA: CasoIA[] = [
     {
         slug: "trino",
         nombre: "Trino",
-        resumen: "Graba un canto o sube un audio y te dice qué ave de Chile es, con qué seguridad y en qué momento canta.",
-        descripcion: "Perch, el modelo con que Google DeepMind estudia la fauna por su sonido, corre aquí mismo en tu navegador. Se dejaron las 486 aves y "
-            + "13 anfibios registrados en Chile, y lo que más se ha visto en tu región pesa a su favor: un canto que se parece al de un ave de la Patagonia "
-            + "no te la propone primero si grabaste en Antofagasta. Sirve para ponerle nombre al pájaro del patio, anotar lo que se oyó en un paseo o salir "
-            + "a escuchar con un curso.",
+        resumen: "Graba un canto o sube un audio y te dice qué aves de Chile se oyen, en qué momento y con cuánta seguridad.",
+        descripcion: "BirdNET+, el modelo de la Universidad de Cornell y la Universidad Técnica de Chemnitz para reconocer animales por su sonido, corre aquí "
+            + "mismo en tu navegador. Se dejaron 476 aves y 8 anfibios registrados en Chile. Si en el audio cantan varias especies, las nombra todas y marca "
+            + "dónde se oye cada una. Sirve para ponerle nombre al pájaro del patio, anotar lo que se oyó en un paseo o salir a escuchar con un curso.",
         pasos: [
-            "El audio se corta en ventanas de 5 segundos que se pisan a la mitad, y cada una se lleva al mismo volumen.",
-            "Perch v2 escucha cada ventana y le da un puntaje a cada especie. Es el modelo completo con su última capa recortada a las especies de Chile: pesa 31 MB.",
-            "A cada puntaje se le suma cuán común es la especie en Chile o en tu región, según 6,3 millones de registros de GBIF desde 2005.",
-            "Se probó con 194 grabaciones de Chile subidas a iNaturalist después de publicado el modelo: acertó a la primera el 74 % (76 % con la región) y dejó la correcta entre las tres primeras el 87 % (89 %).",
+            "El audio se corta en ventanas de 3 segundos que se pisan a la mitad, y el modelo le da a cada especie un puntaje en cada una.",
+            "Los puntajes de las seis ventanas más altas se juntan: un canto que se repite pesa más que un ruido suelto que se le parece.",
+            "Si una especie casi no tiene registros en Chile o en la región que elegiste, parte con un puntaje menor y se avisa. Son 6,4 millones de registros de GBIF desde 2005.",
+            "Se probó con 652 grabaciones de Chile subidas a iNaturalist después de publicado el modelo: acertó a la primera el 85 % y dejó la correcta entre las tres primeras el 95 %.",
+            "Solo nombra un ave si va sobre el 50 %. Así acertó 88 de cada 100, y de 910 ruidos sin aves (autos, voces, perros, lluvia) confundió 2.",
         ],
         privacidad: [
             "El audio no sale de tu equipo: el modelo se baja de este sitio y escucha en tu navegador.",
-            "Cuando no se oye un ave con claridad, lo dice en vez de adivinar. Con viento, voces encima o un canto lejano se equivoca más.",
-            "No reemplaza una guía de campo ni a quien sabe de aves: sirve para tener por dónde empezar.",
+            "Con viento, voces encima o un canto lejano se equivoca más. El chercán es el que más confunde.",
+            "Hay especies que no conoce, como el pelícano, el pingüino de Humboldt, el ñandú o el sapito de Darwin: ahí puede proponer otra.",
+            "No reemplaza una guía de campo ni a quien sabe de aves: un registro raro hay que confirmarlo.",
         ],
         creditos: [
-            { proyecto: "Perch v2 (Google DeepMind)", licencia: "Apache 2.0", sitio: "https://www.kaggle.com/models/google/bird-vocalization-classifier" },
-            { proyecto: "Perch en ONNX, de Justin Chu", licencia: "Apache 2.0", sitio: "https://huggingface.co/justinchuby/Perch-onnx" },
+            { proyecto: "BirdNET+ V3 (Universidad de Cornell y Universidad Técnica de Chemnitz)", licencia: "Apache 2.0", sitio: "https://zenodo.org/records/24362980" },
             { proyecto: "Registros de aves y anfibios en Chile: GBIF.org", licencia: "datos abiertos, citados", sitio: "https://www.gbif.org" },
             { proyecto: "Nombres comunes y grabaciones de ejemplo de Ignacio Vargas y David, en iNaturalist", licencia: "CC BY 4.0", sitio: "https://www.inaturalist.org" },
             { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
         ],
-        pesoMB: 46,
+        pesoMB: 42,
         entrada: "Micrófono o un audio",
         permiso: "microphone",
     },
@@ -253,30 +253,33 @@ export const CASOS_IA: CasoIA[] = [
     {
         slug: "oido",
         nombre: "Oído",
-        resumen: "Escucha la casa por ti y avisa en la pantalla, con vibración, cuando suena el timbre, llora una guagua o salta una alarma.",
-        descripcion: "Para quien no oye, oye poco o se saca los audífonos para dormir o ducharse. El micrófono del teléfono o del computador escucha "
-            + "aquí mismo en el navegador y YAMNet, un modelo de Google que reconoce 521 sonidos, dice cada medio segundo qué está sonando. Si es algo "
-            + "que elegiste vigilar (el timbre, golpes en la puerta, un llanto, una alarma de humo, una sirena, el teléfono, el perro), la pantalla "
-            + "se llena de color, dice qué fue y a qué hora, y el teléfono vibra.",
+        resumen: "Escucha por ti y avisa cuando suena el timbre, llora una guagua, pita un aparato o pasa un avión. También revisa un audio ya grabado.",
+        descripcion: "Para quien no oye, oye poco o se saca los audífonos para dormir, y para saber qué sonó en tu casa mientras no estabas atento. Eliges un modo "
+            + "(casa, guagua, noche, calle o cocina) o armas el tuyo entre 25 sonidos: cuáles avisan, cuáles solo quedan anotados y por cuánto tiempo escuchar. "
+            + "Cuando pasa algo que elegiste, la pantalla se llena de color, dice qué fue y a qué hora, y el teléfono vibra. Si tienes una grabación de hasta "
+            + "una hora, muestra en qué momento suena cada cosa.",
         pasos: [
-            "El audio del micrófono se lleva a 16.000 muestras por segundo y se toma el último segundo, dos veces por segundo.",
-            "YAMNet, de Google, entrenado con dos millones de videos de AudioSet, da un puntaje a cada uno de sus 521 sonidos. Pesa 8 MB.",
-            "Un sonido claro avisa al tiro; uno dudoso tiene que repetirse en el cuadro siguiente. El mismo aviso no se repite en ocho segundos.",
-            "Mientras escucha, la página pide que la pantalla no se apague y anota cada aviso con su hora.",
+            "El micrófono se lleva a 16.000 muestras por segundo y se escucha de a cuatro segundos, una vez por segundo.",
+            "Un modelo de la Universidad Johannes Kepler, de Linz, entrenado con AudioSet, da un puntaje a cada sonido cada 40 milésimas de segundo. Pesa 7,5 MB.",
+            "Cada sonido tiene su propia vara, medida con 1.521 grabaciones de Freesound. Un auto, la lluvia o un avión tienen que durar un segundo y medio.",
+            "En otras 1.369 que no se usaron para eso, con el micrófono oyó 75 de cada 100 sonidos y se equivocó en 1 de cada 80 grabaciones. Lo que mejor oye son las alarmas, los llantos y los vidrios; lo que menos, los portazos y algunos timbres.",
+            "Lo que sigue sonando cuenta una sola vez, y el mismo aviso no se repite en ocho segundos. Un llanto o una alarma que no para vuelve a avisar cada minuto.",
         ],
         privacidad: [
-            "El audio no se graba ni sale de tu equipo: se escucha de a un segundo y se suelta.",
-            "No reemplaza un detector de humo, una alarma con luz certificada ni un sistema de aviso para emergencias. Úsalo como ayuda, no como seguridad.",
-            "Con la televisión fuerte, música o mucho ruido, puede no avisar o avisar de más. Pruébalo primero con tu propio timbre.",
+            "El audio no sale de tu equipo y no se graba, salvo que marques guardar unos segundos de cada aviso; eso se borra al cerrar la página.",
+            "Las conversaciones no se reconocen ni se anotan. Si lo dejas escuchando donde hay más personas, cuéntales.",
+            "No reemplaza un detector de humo, un monitor de guagua certificado ni a quien cuida. Úsalo como ayuda.",
+            "Con la televisión fuerte, música o mucho ruido puede no avisar o avisar de más. Pruébalo primero con tu propio timbre.",
         ],
         creditos: [
-            { proyecto: "YAMNet (Google)", licencia: "Apache 2.0", sitio: "https://github.com/tensorflow/models/tree/master/research/audioset/yamnet" },
-            { proyecto: "YAMNet en ONNX, de zeropointnine", licencia: "Apache 2.0", sitio: "https://huggingface.co/zeropointnine/yamnet-onnx" },
+            { proyecto: "PretrainedSED, frame_mn10 (Schmid y otros, 2025)", licencia: "MIT", sitio: "https://github.com/fschmid56/PretrainedSED" },
+            { proyecto: "frame_mn10 en ONNX, de Abhinavbilla", licencia: "MIT", sitio: "https://huggingface.co/Abhinavbilla/frame-mn10-sed-onnx" },
             { proyecto: "AudioSet (Gemmeke y otros, 2017), las clases de sonido", licencia: "CC BY 4.0", sitio: "https://research.google.com/audioset/" },
+            { proyecto: "FSD50K (Fonseca y otros, 2022), las grabaciones para medir", licencia: "CC BY 4.0", sitio: "https://zenodo.org/records/4060432" },
             { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
         ],
         pesoMB: 22,
-        entrada: "Micrófono",
+        entrada: "Micrófono o audio",
         permiso: "microphone",
     },
     {

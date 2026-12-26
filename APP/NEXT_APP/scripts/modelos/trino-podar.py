@@ -1,56 +1,64 @@
 """
-El modelo de «Trino» (/ia/trino): Perch v2 (Google, Apache-2.0) reconoce 14.795 especies y sonidos. Se deja solo la
-última capa de las 486 aves y 13 anfibios registrados en Chile (iNaturalist) y de 33 sonidos comunes (voz, perro,
-lluvia, tráfico...), y sus pesos se guardan en float16 (se pasan a float32 al cargar). El resto de la red no cambia.
+El modelo de «Trino» (/ia/trino): BirdNET+ V3.0 (Cornell y TU Chemnitz, pesos Apache-2.0) reconoce 11.725 especies y
+sonidos. Se deja la última capa solo con las aves y anfibios de Chile y unos pocos sonidos de fondo, sale el puntaje sin
+pasar por la sigmoide y los pesos se guardan en 8 bits por canal (se pasan a float32 al cargar). El resto no cambia.
 
-    # perch_v2_no_dft.onnx: https://huggingface.co/justinchuby/Perch-onnx (commit da88bf8)
-    # labels.txt:           https://huggingface.co/tphakala/Perch-v2 (commit d1eca4c)
-    # nombres.json:         especies de Chile con sonido en iNaturalist y su nombre común (inat.mjs)
-    python3 -I trino-podar.py <perch_v2_no_dft.onnx> <labels.txt> <nombres.json> <salida perch.onnx> <salida clases.json>
+    # BirdNET+_V3.0_Global_12K_FP32.onnx y _Labels.csv: https://zenodo.org/records/24362980
+    # aves.json: la lista de especies con registros en Chile (trino-datos.py)
+    python3 -I trino-podar.py <modelo.onnx> <Labels.csv> <aves.json> <salida.onnx> <salida clases.json> [8|16 [tope]]
 
-Sale igual que el original en las clases que quedan (diferencia máxima ~0,01 en los logits por el float16).
+Con «16» los pesos quedan en float16; con un tope (0.006), los que en 8 bits se alejan más que eso también. El efecto de los 8 bits se midió con las mismas grabaciones: trino-medir.py.
 """
-import json, sys
+import csv, json, sys
 import numpy as np, onnx
-from onnx import numpy_helper as h, helper, TensorProto
+from onnx import helper, numpy_helper as h, TensorProto
 
-OTROS = ["Speech", "Child_speech_and_kid_speaking", "Conversation", "Laughter", "Dog", "Bark", "Cat", "Meow", "Chicken_and_rooster", "Cricket", "Insect", "Frog",
-         "Music", "Rain", "Wind", "Water", "Stream", "Ocean", "Waves_and_surf", "Car", "Car_passing_by", "Motor_vehicle_(road)", "Engine",
-         "Traffic_noise_and_roadway_noise", "Aircraft", "Siren", "Alarm", "Walk_and_footsteps", "Whispering", "Singing", "Thunder", "Bell",
-         "Livestock_and_farm_animals_and_working_animals"]
+# Nombres que cambiaron entre iNaturalist (la lista) y BirdNET (el modelo).
+SINONIMOS = {"Oressochen melanopterus": "Chloephaga melanoptera", "Sylviorthorhynchus desmursii": "Sylviorthorhynchus desmurii", "Oxyura ferruginea": "Oxyura jamaicensis"}
+NUEVAS = ["Veniliornis lignarius", "Numenius hudsonicus", "Eupsophus roseus"]
+FONDO = {"Homo sapiens": "voz de personas", "Canis familiaris": "un perro", "Felis catus": "un gato", "Music": "música", "Motor vehicle": "vehículos", "Engine": "un motor", "Aircraft": "un avión", "Siren": "una sirena",
+         "Vehicle horn": "una bocina", "Train": "un tren", "Chainsaw": "una motosierra", "Power tool": "una herramienta eléctrica", "Hammer": "martillazos", "Fireworks": "fuegos artificiales", "Bos taurus": "vacas", "Ovis aries": "ovejas"}
 
-def main(origen, etiquetas, nombres, salida, salida_clases):
+def main(origen, etiquetas, aves, salida, salida_clases, bits="8", tope="1"):
     m = onnx.load(origen); g = m.graph
-    et = [l.strip() for l in open(etiquetas, encoding="utf8")][1:]; idx = {n: i for i, n in enumerate(et)}; assert len(et) == 14795
-    d = json.load(open(nombres)); sel = [x["n"] for x in d["Aves"] if x["en"]] + [x["n"] for x in d["Amphibia"] if x["en"]]
-    clases = sel + [o for o in OTROS if o in idx]; I = np.array([idx[c] for c in clases]); K = len(I)
-    ini = {t.name: t for t in g.initializer}
-    def pon(nombre, a): ini[nombre].CopyFrom(h.from_array(a.astype(np.float32) if a.dtype != np.int64 else a, nombre))
-    for n in g.node:
-        if n.op_type == "MatMul" and "protopnet" in n.input[1]: w = n.input[1]
-        if n.op_type == "Reshape" and n.name.endswith("dot_general10"): r = n.input[1]
-    # La cabeza es de prototipos: 4 por clase. Se toman las columnas de las clases que quedan.
-    pon(w, h.to_array(ini[w]).reshape(1536, 14795, 4)[:, I].reshape(1536, K * 4))
-    R = h.to_array(ini[r]).copy(); R[3] = K; pon(r, R)
-    for c in ("arith.constant62", "arith.constant61"): pon(c, h.to_array(ini[c])[:, I])
-    lab = [o for o in g.output if o.name == "label"][0]; lab.type.tensor_type.shape.dim[1].dim_value = K
-    del g.output[:]; g.output.extend([lab])
-    vivos, nn = {"label"}, []
+    et = {r["scientific_name"]: int(r["ix"]) for r in csv.DictReader(open(etiquetas, encoding="utf-8"))}; total = len(et)
+    lista = [e["n"] for e in json.load(open(aves, encoding="utf-8"))["especies"]] + NUEVAS
+    esp = [(n, et[SINONIMOS.get(n, n)]) for n in dict.fromkeys(lista) if SINONIMOS.get(n, n) in et]
+    fondo = [(FONDO[n], et[n]) for n in FONDO if n in et]; I = np.array([i for _, i in esp] + [i for _, i in fondo]); K = len(I)
+    for t in g.initializer:
+        if total in t.dims: a = h.to_array(t); eje = a.shape.index(total); print("poda", t.name, a.shape); t.CopyFrom(h.from_array(np.take(a, I, axis=eje), t.name))
+        elif t.data_type == TensorProto.INT64 and total in h.to_array(t).reshape(-1): a = h.to_array(t).copy(); a[a == total] = K; print("forma", t.name); t.CopyFrom(h.from_array(a, t.name))
+    ultimo = next(n for n in g.node if "predictions" in n.output); assert ultimo.op_type == "Sigmoid"
+    ultimo.CopyFrom(helper.make_node("Identity", [ultimo.input[0]], ["puntajes"]))
+    del g.output[:]; g.output.append(helper.make_tensor_value_info("puntajes", TensorProto.FLOAT, ["n", K]))
+    vivos, nn = {"puntajes"}, []
     for n in reversed(g.node):
         if any(o in vivos for o in n.output): nn.append(n); vivos.update(n.input)
-    del g.node[:]; g.node.extend(reversed(nn))
-    # Pesos en float16, con un Cast a float32 delante de cada uno.
-    nuevos, casts = [], []
+    nn.reverse()
+    usa = {}
+    for n in nn:
+        for k, x in enumerate(n.input): usa.setdefault(x, []).append((n.op_type, k))
+    nuevos, antes, peor, tope = [], [], [], float(tope)
+    def dieciseis(nombre, a): nuevos.append(h.from_array(a.astype(np.float16), nombre + "_16")); antes.append(helper.make_node("Cast", [nombre + "_16"], [nombre], to=TensorProto.FLOAT))
     for t in g.initializer:
         if t.name not in vivos: continue
-        a = h.to_array(t)
+        a = h.to_array(t); u = usa.get(t.name, [])
         if a.dtype == np.float32 and a.size > 512:
-            nuevos.append(h.from_array(a.astype(np.float16), t.name + "_16")); casts.append(helper.make_node("Cast", [t.name + "_16"], [t.name], to=TensorProto.FLOAT))
+            if bits == "8" and a.ndim >= 2 and all(o in ("Conv", "MatMul", "Gemm") and k == 1 for o, k in u) and not t.name.startswith("preprocess"):
+                # Una escala por canal, de salida o de entrada: la que menos se aleja de los pesos de verdad.
+                def en8(eje):
+                    otros = tuple(i for i in range(a.ndim) if i != eje); s = np.maximum(np.abs(a).max(axis=otros) / 127, 1e-9).astype(np.float32); f = [1] * a.ndim; f[eje] = -1
+                    q = np.clip(np.round(a / s.reshape(f)), -127, 127); return float(np.linalg.norm(a - q * s.reshape(f)) / np.linalg.norm(a)), eje, q, s
+                e, eje, q, s = min((en8(i) for i in range(2)), key=lambda x: x[0]); peor.append(e)
+                if e > tope: dieciseis(t.name, a); continue
+                nuevos += [h.from_array(q.astype(np.int8), t.name + "_8"), h.from_array(s, t.name + "_s"), h.from_array(np.zeros(len(s), np.int8), t.name + "_z")]
+                antes.append(helper.make_node("DequantizeLinear", [t.name + "_8", t.name + "_s", t.name + "_z"], [t.name], axis=eje))
+            else: dieciseis(t.name, a)
         else: nuevos.append(t)
-    nn = list(g.node); del g.node[:]; g.node.extend(casts + nn)
-    del g.initializer[:]; g.initializer.extend(nuevos); del g.value_info[:]
-    onnx.save(m, salida)
-    json.dump({"clases": clases, "aves": sum(x["en"] for x in d["Aves"]), "anfibios": sum(x["en"] for x in d["Amphibia"])}, open(salida_clases, "w"))
-    print(K, "clases")
+    del g.node[:]; g.node.extend(antes + nn); del g.initializer[:]; g.initializer.extend(nuevos); del g.value_info[:]
+    onnx.checker.check_model(m); onnx.save(m, salida)
+    json.dump({"especies": [n for n, _ in esp], "sonidos": [n for n, _ in fondo], "faltan": [n for n in lista if SINONIMOS.get(n, n) not in et]}, open(salida_clases, "w"), ensure_ascii=False)
+    if peor: print("en 8 bits", sum(e <= tope for e in peor), "de", len(peor), "error medio %.4f" % np.mean(peor))
+    print(len(esp), "especies y", len(fondo), "sonidos de fondo")
 
-if __name__ == "__main__": main(*sys.argv[1:6])
+if __name__ == "__main__": main(*sys.argv[1:8])

@@ -88,7 +88,7 @@ test.describe("los casos sin internet", () => {
     test("al quitar un caso quedan los archivos que usa otro", () => {
         const motor = "/ia/tararea/ort-1.31.0-dev.20260914/ort-wasm-simd-threaded.wasm";
         expect(sobrantes("trino", ["trino", "oido"])).not.toContain(motor);
-        expect(sobrantes("trino", ["trino", "oido"])).toContain("/ia/tararea/perch-v2-chile-1/perch.onnx");
+        expect(sobrantes("trino", ["trino", "oido"])).toContain("/ia/tararea/birdnet-v3-chile-1/aves.onnx");
         expect(sobrantes("trino", ["trino"])).toContain(motor);
         expect(sobrantes("titere", ["titere", "sin-manos"])).toEqual([]);
         expect(sobrantes("lapiz", [])).toEqual([]);
@@ -98,7 +98,7 @@ test.describe("los casos sin internet", () => {
         expect(deTransformers("/ia/voz/whisper-base_timestamped-608c49e/config.json")).toBe(true);
         expect(deTransformers("/ia/voz/ort-1.31.0-dev.20260914/ort-wasm-simd-threaded.asyncify.wasm")).toBe(true);
         expect(deTransformers("/ia/voz/transformers-4.3.2/transformers.min.js")).toBe(false);
-        expect(deTransformers("/ia/tararea/yamnet-1/yamnet.onnx")).toBe(false);
+        expect(deTransformers("/ia/tararea/oido-mn10-1/oido.onnx")).toBe(false);
     });
 
     test("el service worker lee la misma caché que llena la página", () => {

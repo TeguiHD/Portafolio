@@ -10,17 +10,63 @@
 .oi-calma { margin: 0; color: var(--mut); font-size: clamp(19px, 3.6cqi, 24px); font-weight: 600; }
 @keyframes oi-llama { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--acento) 60%, transparent); } to { box-shadow: 0 0 0 26px transparent; } }
 
-.oi-mesa { display: grid; gap: 24px; min-width: 0; }
-@container caso (min-width: 760px) { .oi-mesa { grid-template-columns: minmax(0, 1fr) minmax(240px, 1fr); gap: 36px; align-items: start; } }
-.oi-vigila { min-width: 0; margin: 0; padding: 0; border: 0; } .oi-vigila legend { padding: 0 0 8px; color: var(--txt); font-size: 19px; font-weight: 700; }
-.oi-grupos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0 18px; border-top: 1px solid var(--linea); }
-.oi-grupos label { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 16px; cursor: pointer; }
-.oi-grupos input { width: 20px; height: 20px; accent-color: var(--acento); }
+.oi-elegir { display: grid; gap: 14px; min-width: 0; }
+.oi-elegir fieldset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.oi-elegir legend { padding: 0 0 6px; color: var(--txt); font-size: 19px; font-weight: 700; letter-spacing: -.01em; }
+.oi-resumen { display: grid; gap: 4px; margin: 0; max-width: 72ch; font-size: 16px; line-height: 1.5; }
+.oi-resumen div { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; }
+.oi-resumen dt { color: var(--mut); } .oi-resumen dd { margin: 0; color: var(--txt); }
+.oi-elegir details { border-block: 1px solid var(--linea); }
+.oi-elegir summary { padding: 13px 0; color: var(--txt); font-size: 16px; font-weight: 600; cursor: pointer; }
+.oi-elegir summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 4px; }
+.oi-sonidos { padding-bottom: 14px; }
+@container caso (min-width: 760px) { .oi-sonidos { columns: 2; column-gap: 40px; } }
+.oi-sonidos > div { break-inside: avoid; } .oi-sonidos > div + div { padding-top: 14px; }
+.oi-sonidos h4 { margin: 0; padding: 6px 0; color: var(--mut); font-size: 15px; font-weight: 600; }
+.oi-sonido { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); align-items: center; gap: 0 12px; border-top: 1px solid var(--linea); color: var(--txt); font-size: 16px; }
+.oi-sonido > span { padding: 9px 0; line-height: 1.3; }
+.oi-sonido > label { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--mut); font-size: 15px; cursor: pointer; } .oi-sonido > label:has(:checked) { color: var(--txt); }
+.oi-marca { grid-template-columns: auto minmax(0, 1fr); cursor: pointer; }
+.oi-caso :is(input[type="radio"], input[type="checkbox"]) { accent-color: var(--acento); }
+.oi-sonido input { width: 18px; height: 18px; margin: 0; }
+.oi-cuando-elige { display: flex; flex-wrap: wrap; gap: 14px 20px; }
+.oi-campo { display: grid; gap: 6px; color: var(--mut); font-size: 15px; }
+.oi-campo :is(select, input) { min-height: 46px; padding: 0 12px; border: 1px solid var(--linea-2); border-radius: 11px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 16px; }
+.oi-campo :is(select, input):focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; } .oi-campo :disabled { opacity: .55; }
+.oi-extras { display: grid; gap: 4px; }
+.oi-extras label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 8px 0; color: var(--txt); font-size: 16px; line-height: 1.4; cursor: pointer; }
+.oi-extras input { width: 20px; height: 20px; margin: 2px 0 0; } .oi-extras small { display: block; color: var(--mut); font-size: 15px; }
+
+.oi-mesa { display: grid; gap: 24px; min-width: 0; padding-top: 6px; }
+@container caso (min-width: 760px) { .oi-mesa { grid-template-columns: minmax(220px, 1fr) minmax(0, 1.4fr); gap: 40px; align-items: start; } }
 .oi-lado { display: grid; gap: 10px; min-width: 0; }
-.oi-ahora { margin: 0 0 10px; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
-.oi-ahora li { position: relative; display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 15.5px; }
+.oi-ahora { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.oi-ahora li { position: relative; display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: 15.5px; }
+.oi-ahora li[data-cuenta] { color: var(--txt); }
 .oi-ahora li::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: calc(var(--p) * 100%); background: var(--acento); transition: width .3s; }
 .oi-ahora b { font-variant-numeric: tabular-nums; }
-.oi-historia { margin: 0; padding: 0; list-style: none; max-height: 220px; overflow: auto; }
-.oi-historia li { padding: 7px 0; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 15.5px; } .oi-historia time { color: var(--mut); font-variant-numeric: tabular-nums; margin-right: 8px; }
-@media (prefers-reduced-motion: reduce) { .oi-aviso[data-hay] { animation: none; } .oi-aviso, .oi-ahora li::after { transition: none; } }
+.oi-cuenta { margin: 0; color: var(--txt); font-size: 16px; line-height: 1.5; }
+.oi-historia { margin: 0; padding: 0; list-style: none; max-height: 380px; overflow: auto; border-top: 1px solid var(--linea); }
+.oi-historia li { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 16px; }
+.oi-historia li[data-dia]::before { content: attr(data-dia); flex-basis: 100%; color: var(--mut); font-size: 15px; }
+.oi-historia time { min-width: 72px; color: var(--mut); font-variant-numeric: tabular-nums; } .oi-historia small { color: var(--mut); font-size: 15px; }
+.oi-historia button, .oi-hacer button { min-height: 32px; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; font-size: 16px; font-variant-numeric: tabular-nums; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; cursor: pointer; }
+.oi-historia button:hover, .oi-hacer button:hover { text-decoration-color: currentColor; } :is(.oi-historia, .oi-hacer) button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 4px; }
+.oi-registro .oi-historia button { margin-inline-start: auto; }
+.oi-hacer { display: flex; flex-wrap: wrap; gap: 4px 22px; } .oi-hacer button { min-height: 40px; } .oi-hacer .oi-borrar { color: var(--error); }
+
+.oi-soltar { display: grid; justify-items: start; gap: 10px; padding: clamp(18px, 4cqi, 32px); border: 1.5px dashed var(--linea-2); border-radius: 16px; transition: border-color .15s, background-color .15s; }
+.oi-soltar[data-encima] { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 8%, transparent); }
+.oi-hallado { display: grid; gap: 14px; min-width: 0; }
+.oi-hallado video { display: block; width: min(100%, 720px); max-height: 50svh; border-radius: 12px; background: #000; }
+.oi-hallado video[data-audio] { height: 54px; border-radius: 27px; background: transparent; }
+.oi-pistas { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.oi-pistas li { display: grid; gap: 5px; color: var(--txt); font-size: 15.5px; } .oi-pistas small { color: var(--mut); font-size: 15px; }
+.oi-pistas div { position: relative; height: 18px; border-radius: 4px; background: var(--fondo-2); box-shadow: inset 0 0 0 1px var(--linea); overflow: hidden; }
+.oi-pistas i { position: absolute; inset-block: 0; left: calc(var(--de) * 100%); width: max(4px, calc((var(--a) - var(--de)) * 100%)); background: var(--acento); cursor: pointer; }
+@container caso (min-width: 620px) { .oi-pistas li { grid-template-columns: 220px minmax(0, 1fr); align-items: center; } }
+
+.oi-oscuro { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; }
+.oi-oscuro::backdrop { background: #000; }
+.oi-oscuro button { width: 100%; height: 100%; border: 0; background: #000; color: #5b6270; font: inherit; font-size: 17px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .oi-aviso[data-hay] { animation: none; } .oi-aviso, .oi-ahora li::after, .oi-soltar { transition: none; } }
