@@ -62,7 +62,7 @@ export function PdfImagenes() {
             <Selector etiqueta="Formato" valor={formato} alCambiar={setFormato} opciones={[{ valor: "jpeg", texto: "JPG" }, { valor: "png", texto: "PNG" }, { valor: "webp", texto: "WebP" }]} />
             <Selector etiqueta="Resolución" valor={ppp} alCambiar={setPpp} opciones={[{ valor: "96", texto: "Pantalla" }, { valor: "150", texto: "Buena" }, { valor: "300", texto: "Imprimir" }]} />
             <div className="md-campo"><label className="md-etiqueta" htmlFor="pi-rango">Páginas <small>vacío son todas; por ejemplo 1-3, 7</small></label><input id="pi-rango" className="cl-entrada cl-chica" value={rango} disabled={!doc} autoComplete="off" aria-invalid={(doc && !elegidas) || undefined} onChange={(e) => setRango(e.target.value)} /></div>
-            <div className="md-cifra"><p className="md-rotulo">A {ppp} puntos por pulgada</p><p className="md-grande">{cuantas(unicas.length, "imagen", "imágenes")}</p></div>
+            {doc ? <div className="md-cifra"><p className="md-rotulo">A {ppp} puntos por pulgada</p><p className="md-grande">{cuantas(unicas.length, "imagen", "imágenes")}</p></div> : <p className="cl-nota">Salen a {ppp} puntos por pulgada, una imagen por página.</p>}
             {avance !== null ? <progress className="do-avance" value={avance} max={1} aria-label="Avance" /> : null}
             <div className="md-fila-acciones">{avance === null ? <Accion principal disabled={!unicas.length} onClick={() => void sacar()}>Descargar</Accion> : <Accion onClick={() => { seguir.current = false; }}>Detener</Accion>}</div>
             <p className={`cl-estado ${dicho.mal ? "cl-mal" : ""}`} role="status">{avance !== null ? "Dibujando…" : doc && !elegidas ? `Escribe números entre 1 y ${doc.paginas}.` : dicho.texto}</p>

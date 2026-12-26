@@ -73,7 +73,7 @@ export function UnirPdf() {
     const resultado = (
         <>
             <LadoCabecera titulo="El PDF unido" />
-            <div className="md-cifra"><p className="md-rotulo">{docs.length ? `De ${cuantas(docs.length, "archivo", "archivos")}` : "Agrega dos o más archivos"}</p><p className="md-grande">{cuantas(total, "página", "páginas")}</p></div>
+            {docs.length ? <div className="md-cifra"><p className="md-rotulo">De {cuantas(docs.length, "archivo", "archivos")}</p><p className="md-grande">{cuantas(total, "página", "páginas")}</p></div> : <p className="cl-nota">Agrega dos o más archivos: salen uno detrás de otro, en el orden que los dejes.</p>}
             <div className="md-campo"><label className="md-etiqueta" htmlFor="un-nombre">Nombre del archivo</label><input id="un-nombre" className="cl-entrada cl-chica" value={nombre} maxLength={80} onChange={(e) => setNombre(e.target.value)} /></div>
             <Selector etiqueta="Tamaño de las hojas" valor={parejas} alCambiar={setParejas} opciones={[{ valor: "no", texto: "Como vienen" }, { valor: "si", texto: "Todas carta" }]} />
             <div className="md-fila-acciones"><Accion principal disabled={ocupado || docs.length < 2} onClick={() => void unir()}>Unir y descargar</Accion></div>

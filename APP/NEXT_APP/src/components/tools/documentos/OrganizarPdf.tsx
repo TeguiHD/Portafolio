@@ -107,7 +107,7 @@ export function OrganizarPdf() {
             {salida === "separar"
                 ? <div className="md-campo"><label className="md-etiqueta" htmlFor="or-cada">Un PDF cada tantas páginas</label><input id="or-cada" className="cl-entrada cl-chica" type="number" inputMode="numeric" min={1} max={hojas.length || 1} value={cada} onChange={(e) => setCada(e.target.value)} /></div>
                 : <div className="md-campo"><label className="md-etiqueta" htmlFor="or-rango">Marcar por número <small>por ejemplo 1-3, 7</small></label><input id="or-rango" className="cl-entrada cl-chica" value={rango} disabled={!doc} autoComplete="off" onChange={(e) => void marcarRango(e.target.value)} /></div>}
-            <div className="md-cifra"><p className="md-rotulo">{salida === "separar" ? "Van a salir" : "Va a tener"}</p><p className="md-grande">{salida === "separar" ? cuantas(doc ? partes : 0, "archivo", "archivos") : cuantas(salida === "marcadas" ? sel.size : hojas.length, "página", "páginas")}</p></div>
+            {doc ? <div className="md-cifra"><p className="md-rotulo">{salida === "separar" ? "Van a salir" : "Va a tener"}</p><p className="md-grande">{salida === "separar" ? cuantas(partes, "archivo", "archivos") : cuantas(salida === "marcadas" ? sel.size : hojas.length, "página", "páginas")}</p></div> : null}
             <div className="md-fila-acciones"><Accion principal disabled={!doc || ocupado || (salida === "marcadas" && !tocadas.some((h) => sel.has(h.id)))} onClick={() => void guardar()}>Descargar</Accion></div>
             <p className={`cl-estado ${dicho.mal ? "cl-mal" : ""}`} role="status">{ocupado && !espera ? "Trabajando…" : dicho.texto}</p>
             <Estado partes={[doc ? "El archivo original no cambia" : null, dondeSeProcesa(SLUG)]} />

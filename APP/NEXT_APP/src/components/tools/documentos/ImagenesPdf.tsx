@@ -72,7 +72,7 @@ export function ImagenesPdf() {
             <Selector etiqueta="Hoja" valor={hoja} alCambiar={setHoja} opciones={[{ valor: "carta", texto: "Carta" }, { valor: "oficio", texto: "Oficio" }, { valor: "a4", texto: "A4" }, { valor: "foto", texto: "Como la foto" }]} />
             <Selector etiqueta="Margen" valor={margen} alCambiar={setMargen} opciones={[{ valor: "0", texto: "Sin margen" }, { valor: "10", texto: "1 cm" }, { valor: "20", texto: "2 cm" }]} />
             {hoja === "oficio" ? <p className="cl-nota">El oficio que se usa en Chile: 216 × 330 mm.</p> : null}
-            <div className="md-cifra"><p className="md-rotulo">Va a tener</p><p className="md-grande">{cuantas(fotos.length, "página", "páginas")}</p></div>
+            {fotos.length ? <div className="md-cifra"><p className="md-rotulo">Va a tener</p><p className="md-grande">{cuantas(fotos.length, "página", "páginas")}</p></div> : null}
             <div className="md-fila-acciones"><Accion principal disabled={!fotos.length || ocupado} onClick={() => void armar()}>Descargar PDF</Accion></div>
             <p className={`cl-estado ${dicho.mal ? "cl-mal" : ""}`} role="status">{ocupado ? "Trabajando…" : dicho.texto}</p>
             <Estado partes={["Un JPG derecho entra sin perder calidad", dondeSeProcesa(SLUG)]} />
