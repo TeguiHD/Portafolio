@@ -157,15 +157,18 @@ const escapar = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Bordes propios: \b no sirve con «c#», «c++» ni «.net»; «react» tampoco debe calzar dentro de «react.js» de otro alias. */
 const ANTES = "(?<![\\p{L}\\p{N}_#+])", DESPUES = "(?![\\p{L}\\p{N}_#+]|\\.\\p{L}{2})";
 
+/** Son unas 150 expresiones y prepararlas todas traba un teléfono casi medio segundo: cada una se arma la primera vez que hace falta. */
+const alUsar = (armar: () => RegExp) => { let re: RegExp | undefined; return () => (re ??= armar()); };
 const PATRONES = HABILIDADES.map((x) => {
     const formas = [...new Set([plano(x.nombre), ...(x.alias ?? [])])]
         // Los nombres que son una explicación («Manejo de estado (Redux…)») no se buscan tal cual: valen sus alias.
         .filter((f) => !(f === plano(x.nombre) && (/[()]/.test(f) || x.exacto?.some((e) => plano(e) === f))))
         .sort((a, b) => b.length - a.length);
+    const exactas = x.exacto ?? [];
     return {
-        id: x.id,
-        comun: formas.length ? new RegExp(`${ANTES}(?:${formas.map((f) => (f.length <= 2 ? `(?<!\\.)${escapar(f)}` : escapar(f))).join("|")})${DESPUES}`, "u") : null,
-        exacto: x.exacto?.length ? new RegExp(`${ANTES}(?:${x.exacto.map(escapar).join("|")})${DESPUES}`, "u") : null,
+        id: x.id, formas, exactas,
+        comun: formas.length ? alUsar(() => new RegExp(`${ANTES}(?:${formas.map((f) => (f.length <= 2 ? `(?<!\\.)${escapar(f)}` : escapar(f))).join("|")})${DESPUES}`, "u")) : null,
+        exacto: exactas.length ? alUsar(() => new RegExp(`${ANTES}(?:${exactas.map(escapar).join("|")})${DESPUES}`, "u")) : null,
     };
 });
 
@@ -176,5 +179,6 @@ const VERBO_GO = /\bGo (?:to|live|beyond|above|the|for|into|ahead|deep)\b/g;
 export function detectar(texto: string): string[] {
     if (!texto) return [];
     const bajo = plano(texto), original = texto.replace(VERBO_GO, " ");
-    return PATRONES.filter((p) => p.comun?.test(bajo) || p.exacto?.test(original)).map((p) => p.id);
+    // Primero si la palabra está, que es barato; la expresión solo confirma que esté entera.
+    return PATRONES.filter((p) => (p.comun && p.formas.some((f) => bajo.includes(f)) && p.comun().test(bajo)) || (p.exacto && p.exactas.some((e) => original.includes(e)) && p.exacto().test(original))).map((p) => p.id);
 }
