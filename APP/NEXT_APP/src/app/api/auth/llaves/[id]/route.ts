@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { createAuditLog } from "@/lib/audit";
+import { faltaIdentidad } from "@/lib/identidad.server";
 import { ipCliente } from "@/lib/ip-cliente";
 import { nombreLlave } from "@/lib/llaves";
 import { createNotification } from "@/lib/notificationService";
@@ -26,6 +27,8 @@ export async function PATCH(request: NextRequest, { params }: Contexto) {
 export async function DELETE(request: NextRequest, { params }: Contexto) {
     const sesion = await auth();
     if (!sesion?.user?.id) return no("No autorizado.", 401);
+    // Un panel que quedó abierto no puede dejar a su dueño sin su llave.
+    const falta = await faltaIdentidad(); if (falta) return falta;
     const donde = { id: (await params).id, userId: sesion.user.id };
     const llave = await prisma.passkey.findFirst({ where: donde, select: { name: true } });
     if (!llave || !(await prisma.passkey.deleteMany({ where: donde })).count) return no("Esa llave ya no está.", 404);

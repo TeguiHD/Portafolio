@@ -11,6 +11,7 @@ import 'server-only'
 import { ipCliente } from "@/lib/ip-cliente";
 import { verifyAnyRole, type Session } from '@/lib/auth/dal'
 import { hasPermission } from '@/lib/permission-check'
+import { faltaDosPasos } from '@/lib/politica-acceso.server'
 import { redirect } from 'next/navigation'
 import { SecurityLogger } from '@/lib/security-logger'
 import { headers } from 'next/headers'
@@ -32,7 +33,7 @@ import { headers } from 'next/headers'
 export async function requirePagePermission(permissionCode: string): Promise<Session> {
     const session = await verifyAnyRole()
 
-    if (session.user.mfaEnabled !== true) {
+    if (await faltaDosPasos(session.user.mfaEnabled)) {
         redirect('/admin/profile')
     }
 
@@ -72,7 +73,7 @@ export async function requirePagePermission(permissionCode: string): Promise<Ses
 export async function requireAllPermissions(permissionCodes: string[]): Promise<Session> {
     const session = await verifyAnyRole()
 
-    if (session.user.mfaEnabled !== true) {
+    if (await faltaDosPasos(session.user.mfaEnabled)) {
         redirect('/admin/profile')
     }
 
@@ -105,7 +106,7 @@ export async function requireAllPermissions(permissionCodes: string[]): Promise<
 export async function requireAnyPermission(permissionCodes: string[]): Promise<Session> {
     const session = await verifyAnyRole()
 
-    if (session.user.mfaEnabled !== true) {
+    if (await faltaDosPasos(session.user.mfaEnabled)) {
         redirect('/admin/profile')
     }
 

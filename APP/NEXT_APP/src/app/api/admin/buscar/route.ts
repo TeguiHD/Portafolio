@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { faltaDosPasos } from "@/lib/politica-acceso.server";
 import { verifySessionForApi } from "@/lib/auth/dal";
 import { getUserEffectivePermissions } from "@/lib/permission-check";
 import { hoyChile } from "@/modules/finance/fechas";
@@ -9,7 +10,7 @@ import { buscar } from "@/modules/admin/buscar/motor";
 export async function GET(request: NextRequest) {
     const sesion = await verifySessionForApi();
     if (!sesion) return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-    if (sesion.user.mfaEnabled !== true) return NextResponse.json({ error: "Activa la verificación en dos pasos" }, { status: 403 });
+    if (await faltaDosPasos(sesion.user.mfaEnabled)) return NextResponse.json({ error: "Activa la verificación en dos pasos" }, { status: 403 });
 
     const q = (request.nextUrl.searchParams.get("q") ?? "").trim(), consulta = leerConsulta(q, hoyChile());
     if (q.length < 2) return NextResponse.json({ resultados: [] });

@@ -28,6 +28,7 @@ import {
 } from '@/lib/security-hardened'
 import { SecurityLogger, getThreatScore, shouldBlockIp } from '@/lib/security-logger'
 import { hasPermission } from '@/lib/permission-check'
+import { faltaDosPasos } from "@/lib/politica-acceso.server";
 import { checkRateLimit as checkDistributedRateLimit } from '@/lib/redis'
 import type { Role } from '@/generated/prisma/client'
 import type { Session } from 'next-auth'
@@ -282,7 +283,7 @@ export async function secureApiEndpoint(
         
         // Permission check
         if (options.requiredPermission) {
-            if (dbUser.mfaEnabled !== true) {
+            if (await faltaDosPasos(dbUser.mfaEnabled)) {
                 SecurityLogger.unauthorized({
                     ipAddress: context.ipAddress,
                     userAgent: context.userAgent,

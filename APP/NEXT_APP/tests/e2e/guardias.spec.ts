@@ -23,7 +23,6 @@ const PUBLICAS: Record<string, string> = {
 };
 /** Rutas privadas con un método público. */
 const METODOS_PUBLICOS: Record<string, string> = {
-    "POST /api/audit/event": "sin sesión anota solo un ingreso fallido, con límite por IP",
     "POST /api/analytics": "cuenta una visita, con límite por IP y datos acotados",
     "GET /api/tools/public/[slug]": "dice si una herramienta está abierta",
     "POST /api/tools/public/[slug]": "cuenta un uso, con límite por IP y datos acotados",

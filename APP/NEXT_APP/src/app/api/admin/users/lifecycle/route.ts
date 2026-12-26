@@ -265,15 +265,14 @@ export async function GET(request: NextRequest) {
 
         const { searchParams } = new URL(request.url);
         const status = searchParams.get("status") as "ACTIVE" | "SUSPENDED" | "DELETION_REQUESTED" | "DELETION_SCHEDULED" | "ANONYMIZED" | "DELETED" | null;
-        const page = parseInt(searchParams.get("page") || "1");
-        const limit = parseInt(searchParams.get("limit") || "20");
+        const page = Math.min(1000, Math.max(1, Number.parseInt(searchParams.get("page") ?? "", 10) || 1));
+        const limit = Math.min(100, Math.max(1, Number.parseInt(searchParams.get("limit") ?? "", 10) || 20));
 
         const [users, total] = await Promise.all([
             prisma.user.findMany({
                 where: status ? { deletionStatus: status } : undefined,
                 select: {
                     id: true,
-                    email: true,
                     name: true,
                     role: true,
                     isActive: true,

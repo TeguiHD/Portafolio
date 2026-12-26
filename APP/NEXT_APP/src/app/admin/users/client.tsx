@@ -3,7 +3,7 @@
 import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { useState, useEffect, useMemo, useId } from "react";
 import { toast } from "sonner";
-import { UserPlus, X, ShieldCheck, Ban, CheckCircle, Key, Search, ChevronLeft, ChevronRight, Shield, Eye, EyeOff, UserCog, ArrowRightLeft } from "lucide-react";
+import { UserPlus, X, ShieldCheck, SmartphoneNfc, Ban, CheckCircle, Key, Search, ChevronLeft, ChevronRight, Shield, Eye, EyeOff, UserCog, ArrowRightLeft } from "lucide-react";
 import { UserPermissionsModal } from "@/modules/admin/components/UserPermissionsModal";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { UserLifecycleModal } from "./user-lifecycle-modal";
@@ -18,6 +18,7 @@ type User = {
     email: string;
     role: "SUPERADMIN" | "ADMIN" | "MODERATOR" | "USER";
     isActive: boolean;
+    mfaEnabled: boolean;
     avatar: string | null;
     createdAt: string;
     failedLoginAttempts: number;
@@ -293,6 +294,29 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
         }
     };
 
+    /** Para quien perdió el teléfono y los códigos de recuperación. */
+    const quitarDosPasos = async (userId: string, userName: string) => {
+        setError(""); setHecho("");
+        if (!(await confirmar({
+            titulo: `¿Quitar los dos pasos de ${userName}?`,
+            detalle: "Podrá entrar solo con su contraseña y se cierran sus sesiones. Hazlo solo si te consta que lo pide esa persona.",
+            accion: "Quitar los dos pasos",
+            peligro: true,
+        }))) return;
+        try {
+            const res = await fetchConIdentidad("cambiar la cuenta de otra persona", "/api/admin/users", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ userId, quitarDosPasos: true }),
+            });
+            if (!res.ok) { setError(await errorDe(res, "No se pudieron quitar los dos pasos")); return; }
+            await fetchUsers();
+            setHecho(`${userName} ya no tiene los dos pasos: puede activarlos de nuevo en su perfil.`);
+        } catch {
+            setError("No se pudieron quitar los dos pasos");
+        }
+    };
+
     const handleChangePassword = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!passwordModal.userId || !newPassword || enviando) return;
@@ -331,7 +355,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
             });
             if (!res.ok) { setError(await errorDe(res, "Error al crear usuario")); return; }
             setShowCreateModal(false);
-            setHecho(`${newUser.name || newUser.email} fue creado. Al entrar por primera vez tendrá que cambiar la clave y activar la verificación en dos pasos.`);
+            setHecho(`${newUser.name || newUser.email} fue creado. Al entrar por primera vez tendrá que cambiar la clave.`);
             toast.success("Usuario creado");
             setNewUser({ name: "", email: "", password: "", role: "USER" });
             await fetchUsers();
@@ -600,6 +624,16 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
                                                             <ShieldCheck size={18} aria-hidden="true" />
                                                         </button>
                                                     )}
+
+                                                    {currentUserRole === "SUPERADMIN" && user.mfaEnabled && <button
+                                                        type="button"
+                                                        aria-label="Quitar la verificación en dos pasos"
+                                                        onClick={() => quitarDosPasos(user.id, nombre)}
+                                                        className={cls.icono}
+                                                        title="Quitar la verificación en dos pasos"
+                                                    >
+                                                        <SmartphoneNfc size={18} aria-hidden="true" />
+                                                    </button>}
 
                                                     {permisos.suspender && <button
                                                         type="button"

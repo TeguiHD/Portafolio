@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { largoMinimo } from "@/lib/auth/nivel";
 import { prisma } from "@/lib/prisma";
 import { hashEmail } from "@/lib/security.server";
 import { FormularioCambioClave } from "./formulario";
@@ -26,7 +27,7 @@ export default async function CambiarClave() {
 
     const usuario = await prisma.user.findUnique({
         where: { email: hashEmail(session.user.email) },
-        select: { mustChangePassword: true, name: true },
+        select: { mustChangePassword: true, mfaEnabled: true },
     });
     if (!usuario) {
         redirect("/acceso");
@@ -38,7 +39,7 @@ export default async function CambiarClave() {
             texto={<p>{usuario.mustChangePassword
                 ? "La clave con la que entraste es temporal. Elige una propia: hasta entonces el panel queda cerrado."
                 : "Al cambiarla se cerrarán tus demás sesiones abiertas."}</p>}>
-            <FormularioCambioClave obligatorio={usuario.mustChangePassword} usuarioCorreo={session.user.email.split("@")[0]?.toLowerCase() ?? ""} />
+            <FormularioCambioClave obligatorio={usuario.mustChangePassword} usuarioCorreo={session.user.email.split("@")[0]?.toLowerCase() ?? ""} minimo={largoMinimo(usuario.mfaEnabled)} />
         </PaginaAcceso>
     );
 }

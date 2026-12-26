@@ -6,6 +6,7 @@ import { Check, Edit3, Loader2, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { motivoLlave, type EstadoLlaves, type LlaveGuardada } from "@/lib/llaves";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
+import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { avisarLlaves } from "@/modules/portal/llaves-navegador";
 import { BLOQUE, BTN_ICONO, BTN_PRI, BTN_SEC, CAMPO, ETIQUETA, GIRO, TITULO_BLOQUE } from "./estilos";
 
@@ -13,8 +14,9 @@ import { BLOQUE, BTN_ICONO, BTN_PRI, BTN_SEC, CAMPO, ETIQUETA, GIRO, TITULO_BLOQ
 const AGREGAR = "#agregar-llave";
 const fecha = (iso: string) => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Santiago" }).format(new Date(iso));
 
+/** Quitar una llave pide confirmar quién es; lo demás pasa directo. */
 async function pedir<T>(ruta: string, metodo: string, cuerpo?: unknown): Promise<T> {
-    const r = await fetch(ruta, { method: metodo, headers: { "Content-Type": "application/json" }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
+    const r = await fetchConIdentidad("quitar una llave", ruta, { method: metodo, headers: { "Content-Type": "application/json" }, body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo) });
     const datos = await r.json().catch(() => ({})) as T & { error?: string };
     if (!r.ok) throw new Error(datos.error ?? "No hubo respuesta del servidor.");
     return datos;
@@ -25,7 +27,7 @@ async function pedir<T>(ruta: string, metodo: string, cuerpo?: unknown): Promise
  * de llaves del equipo cuáles siguen sirviendo, para que no ofrezca una muerta. El aviso sale siempre de la lista recién
  * leída del servidor: `iniciales` puede ser una copia vieja (al volver con «Atrás») y el gestor escondería llaves buenas.
  */
-export function LlavesDeAcceso({ rpID, iniciales, puedeAgregar }: { rpID: string; iniciales: LlaveGuardada[]; puedeAgregar: boolean }) {
+export function LlavesDeAcceso({ rpID, iniciales, dosPasos, puedeAgregar }: { rpID: string; iniciales: LlaveGuardada[]; dosPasos: boolean; puedeAgregar: boolean }) {
     const id = useId();
     const [llaves, setLlaves] = useState(iniciales);
     const [agregando, setAgregando] = useState(false);
@@ -60,10 +62,10 @@ export function LlavesDeAcceso({ rpID, iniciales, puedeAgregar }: { rpID: string
         setError("");
         setOcupada(true);
         try {
-            const opciones = await pedir<Parameters<typeof startRegistration>[0]["optionsJSON"]>("/api/auth/llaves/alta", "POST", { clave: String(datos.get("clave") ?? ""), codigo: String(datos.get("codigo") ?? "").replace(/\D/g, "") });
+            const opciones = await pedir<Parameters<typeof startRegistration>[0]["optionsJSON"]>("/api/auth/llaves/alta", "POST", { clave: String(datos.get("clave") ?? ""), ...(dosPasos ? { codigo: String(datos.get("codigo") ?? "").replace(/\D/g, "") } : {}) });
             let respuesta;
             try { respuesta = await startRegistration({ optionsJSON: opciones }); }
-            catch (fallo) { setError(motivoLlave(fallo) ?? "No se creó la llave. Si fue sin querer, inténtalo de nuevo con un código nuevo."); return; }
+            catch (fallo) { setError(motivoLlave(fallo) ?? "No se creó la llave. Si fue sin querer, inténtalo de nuevo."); return; }
             const { llave } = await pedir<{ llave: LlaveGuardada }>("/api/auth/llaves/alta", "PUT", respuesta);
             setLlaves((l) => [...l, llave]);
             void refrescar();
@@ -98,7 +100,7 @@ export function LlavesDeAcceso({ rpID, iniciales, puedeAgregar }: { rpID: string
             <div className="max-w-2xl space-y-1.5">
                 <h2 id={`${id}-t`} className={TITULO_BLOQUE}>Llaves de acceso</h2>
                 <p className="text-sm leading-relaxed text-[var(--mut)]">
-                    Entra con tu huella, tu cara o el PIN del equipo, sin escribir la contraseña ni el código. Solo funciona en {rpID}: una página falsa no puede pedirla.
+                    Entra con tu huella, tu cara o el PIN del equipo, sin escribir la contraseña{dosPasos ? " ni el código" : ""}. Solo funciona en {rpID}: una página falsa no puede pedirla.
                 </p>
             </div>
 
@@ -139,10 +141,10 @@ export function LlavesDeAcceso({ rpID, iniciales, puedeAgregar }: { rpID: string
                         <label htmlFor={`${id}-clave`} className={ETIQUETA}>Tu contraseña</label>
                         <input id={`${id}-clave`} name="clave" type="password" autoComplete="current-password" required autoFocus className={CAMPO} />
                     </div>
-                    <div>
+                    {dosPasos ? <div>
                         <label htmlFor={`${id}-codigo`} className={ETIQUETA}>Código de tu app autenticadora</label>
                         <input id={`${id}-codigo`} name="codigo" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="\s*\d{3}\s*\d{3}\s*" title="Los 6 dígitos de tu app" required className={CAMPO} />
-                    </div>
+                    </div> : null}
                     {error ? <p role="alert" className="text-sm text-[var(--error,#f87171)]">{error}</p> : null}
                     <div className="flex flex-wrap gap-2">
                         <button type="submit" disabled={ocupada} aria-busy={ocupada} className={BTN_PRI}>

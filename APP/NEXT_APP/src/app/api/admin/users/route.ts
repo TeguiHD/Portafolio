@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { faltaDosPasos } from "@/lib/politica-acceso.server";
 import { verifySessionForApi } from "@/lib/auth/dal";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, encryptEmail, decryptEmail } from "@/lib/security.server";
@@ -13,7 +14,7 @@ const ROLES: Role[] = ["SUPERADMIN", "ADMIN", "MODERATOR", "USER"];
 const RANGO: Record<Role, number> = { USER: 0, MODERATOR: 1, ADMIN: 2, SUPERADMIN: 3 };
 
 /**
- * Quién pide y qué puede, leído de la base (no del token): activo, con verificación en dos pasos y sus permisos
+ * Quién pide y qué puede, leído de la base (no del token): activo, con los dos pasos si el panel los exige, y sus permisos
  * finos (rol + excepciones). Antes bastaba con ser ADMIN; ahora quitarle `users.edit` a un admin sí lo frena.
  */
 async function actorConPermisos() {
@@ -23,7 +24,7 @@ async function actorConPermisos() {
         where: { id: session.user.id },
         select: { id: true, name: true, role: true, isActive: true, mfaEnabled: true },
     });
-    if (!actor?.isActive || actor.mfaEnabled !== true) return null;
+    if (!actor?.isActive || await faltaDosPasos(actor.mfaEnabled)) return null;
     const permisos = await getUserEffectivePermissions(actor.id, actor.role);
     return {
         user: actor,
@@ -162,7 +163,7 @@ export async function PATCH(request: Request) {
     const falta = await faltaIdentidad(); if (falta) return falta;
 
     try {
-        const { userId, role, isActive, password, unlockLoginBlock } = await request.json();
+        const { userId, role, isActive, password, unlockLoginBlock, quitarDosPasos } = await request.json();
 
         if (typeof userId !== "string" || !userId) {
             return NextResponse.json({ error: "Falta el usuario" }, { status: 400 });
@@ -175,7 +176,10 @@ export async function PATCH(request: Request) {
         if (unlockLoginBlock && session.user.role !== "SUPERADMIN") {
             return NextResponse.json({ error: "Solo el superadministrador puede quitar el bloqueo por intentos" }, { status: 403 });
         }
-        if (role === undefined && typeof isActive !== "boolean" && password === undefined && !unlockLoginBlock) {
+        if (quitarDosPasos && session.user.role !== "SUPERADMIN") {
+            return NextResponse.json({ error: "Solo el superadministrador puede quitar los dos pasos de otra cuenta" }, { status: 403 });
+        }
+        if (role === undefined && typeof isActive !== "boolean" && password === undefined && !unlockLoginBlock && !quitarDosPasos) {
             return NextResponse.json({ error: "No hay cambios que aplicar" }, { status: 400 });
         }
 
@@ -237,22 +241,23 @@ export async function PATCH(request: Request) {
             data.passwordChangedAt = new Date();
         }
 
-        const updatedUser = await prisma.user.update({
-            where: { id: userId },
-            data,
-            select: { id: true, name: true, role: true, isActive: true }
-        });
-
-        // Una clave restablecida deja fuera a quien tenía la cuenta: sus llaves de acceso también, que entran sin clave.
-        if (password) await prisma.passkey.deleteMany({ where: { userId } });
-
-        // Clave, rol o suspensión nuevos: las sesiones abiertas de esa persona dejan de valer.
-        if (password || (role && role !== targetUser.role) || isActive === false) {
-            await prisma.userSession.updateMany({
-                where: { userId, isActive: true },
-                data: { isActive: false, revokedAt: new Date(), revokeReason: "cambio_por_admin" },
-            });
+        // Para quien perdió el teléfono y los códigos de recuperación. Entra con su clave y los activa de nuevo.
+        if (quitarDosPasos) {
+            data.mfaEnabled = false; data.mfaSecret = null; data.mfaRecoveryCodes = []; data.mfaVerifiedAt = null; data.mfaBackupEmail = null;
         }
+
+        // Todo o nada: una clave nueva con las sesiones viejas todavía abiertas no saca a nadie.
+        const updatedUser = await prisma.$transaction(async (tx) => {
+            const u = await tx.user.update({ where: { id: userId }, data, select: { id: true, name: true, role: true, isActive: true } });
+            // Una clave restablecida deja fuera a quien tenía la cuenta: sus llaves de acceso también, que entran sin clave.
+            if (password) await tx.passkey.deleteMany({ where: { userId } });
+            // Clave, rol, suspensión o dos pasos: las sesiones abiertas de esa persona dejan de valer.
+            if (password || (role && role !== targetUser.role) || isActive === false || quitarDosPasos) {
+                await tx.userSession.updateMany({ where: { userId, isActive: true }, data: { isActive: false, revokedAt: new Date(), revokeReason: "cambio_por_admin" } });
+            }
+            return u;
+        });
+        if (quitarDosPasos) await createAuditLog({ action: "mfa.disabled", category: "security", userId: session.user.id, targetId: userId, targetType: "user", metadata: { por: "administrador" } });
 
         // Create notifications for different changes
         const actor = { id: session.user.id, name: session.user.name };

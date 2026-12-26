@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { ipCliente } from "./ip-cliente";
 import { readSecret } from "./leer-secreto";
 
 /**
@@ -24,3 +25,9 @@ export function ipParaUso(ip: string): string {
     const anterior = createHash("sha256").update(claveUsoIp(ip) + "salt-for-privacy").digest("hex").substring(0, 16);
     return createHash("sha256").update(anterior + clave).digest("hex").substring(0, 24);
 }
+
+/**
+ * Con qué se cuenta a quien pide en un límite de tasa: la misma regla (/64 en IPv6). Con la dirección completa, quien tiene
+ * IPv6 cambiaba la parte final en cada pedido y el tope no llegaba nunca.
+ */
+export const origenLimite = (h: Headers): string => claveUsoIp(ipCliente(h));

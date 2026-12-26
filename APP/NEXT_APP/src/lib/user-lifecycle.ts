@@ -395,7 +395,12 @@ export async function anonymizeUserData(
                     isActive: false,
                     deletionStatus: "ANONYMIZED",
                     anonymizedAt: new Date(),
-                    // Clear security fields
+                    // Sin segundo factor ni códigos: son secretos de alguien que pidió irse.
+                    mfaEnabled: false,
+                    mfaSecret: null,
+                    mfaRecoveryCodes: [],
+                    mfaVerifiedAt: null,
+                    mfaBackupEmail: null,
                     failedLoginAttempts: 0,
                     lockedUntil: null,
                     lastLoginAt: null,

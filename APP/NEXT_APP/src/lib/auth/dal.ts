@@ -14,6 +14,7 @@ import { redirect } from 'next/navigation'
 import type { Role } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { hashEmail } from '@/lib/security.server'
+import { faltaDosPasos } from '@/lib/politica-acceso.server'
 
 // DTO seguro para datos del usuario (solo lo necesario)
 export interface SessionUser {
@@ -100,34 +101,6 @@ async function validateUserRoleAgainstDb(email: string, requiredRoles: Role[]): 
 }
 
 /**
- * 2. ADMIN CHECK (Real-Time DB Verification)
- * Zero Trust: Ignora el rol del JWT, valida contra DB.
- */
-export const verifyAdmin = cache(async (): Promise<Session> => {
-    const session = await verifyAdminAllowMissingMfa()
-
-    if (session.user.mfaEnabled !== true) {
-        redirect('/admin/profile')
-    }
-
-    return session
-})
-
-export const verifyAdminAllowMissingMfa = cache(async (): Promise<Session> => {
-    const session = await verifySession() // Get basics first
-
-    // Real-time Check
-    const dbUser = await validateUserRoleAgainstDb(session.user.email, ['ADMIN', 'SUPERADMIN'])
-
-    if (!dbUser) {
-        console.warn(`[SECURITY] Privilege Escalation Attempt or Stale Token: User ${session.user.id} tried to access ADMIN area.`)
-        redirect('/unauthorized') // Or force logout
-    }
-
-    return { user: dbUser }
-})
-
-/**
  * 2b. ANY AUTHENTICATED USER (for admin layout)
  * Allows any role (USER, ADMIN, SUPERADMIN) — per-section permission checks handle access control.
  */
@@ -192,7 +165,7 @@ export const verifySuperAdmin = cache(async (): Promise<Session> => {
         redirect('/unauthorized')
     }
 
-    if (dbUser.mfaEnabled !== true) {
+    if (await faltaDosPasos(dbUser.mfaEnabled)) {
         redirect('/admin/profile')
     }
 
@@ -223,7 +196,7 @@ export const verifyAdminForApi = cache(async (): Promise<Session | null> => {
 
     const dbUser = await validateUserRoleAgainstDb(session.user.email, ['ADMIN', 'SUPERADMIN'])
     if (!dbUser) return null // Access denied logic here
-    if (dbUser.mfaEnabled !== true) return null
+    if (await faltaDosPasos(dbUser.mfaEnabled)) return null
 
     return { user: dbUser }
 })
@@ -234,7 +207,7 @@ export const verifySuperAdminForApi = cache(async (): Promise<Session | null> =>
 
     const dbUser = await validateUserRoleAgainstDb(session.user.email, ['SUPERADMIN'])
     if (!dbUser) return null
-    if (dbUser.mfaEnabled !== true) return null
+    if (await faltaDosPasos(dbUser.mfaEnabled)) return null
 
     return { user: dbUser }
 })

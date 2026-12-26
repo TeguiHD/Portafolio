@@ -4,7 +4,7 @@ import { HAY_ADMIN, sesionDelPanel } from "./panel-entrada";
 /**
  * Panel: «Mi perfil» como la página de cuenta de un producto serio. Una sola página (sin pestañas), solo lo de la cuenta
  * (sin cifras del negocio ni accesos que repiten el menú), estados reales (sin insignias fijas ni citas de normas) y la
- * 2FA obligatoria presentada como «cambiar de app». Necesita el admin de prueba (ver panel-etapa1.spec.ts); nunca en producción.
+ * verificación en dos pasos con «cambiar de app» aparte de «desactivar». Necesita el admin de prueba (ver panel-etapa1.spec.ts); nunca en producción.
  */
 test.skip(!HAY_ADMIN, "necesita el admin de prueba sembrado");
 test.describe.configure({ mode: "serial" });
@@ -53,10 +53,10 @@ test("la actividad se lee en palabras: sin JSON crudo", async ({ browser }) => {
     expect(actividad).not.toMatch(/[{}"]/);
 });
 
-test("la 2FA obligatoria se presenta como cambiar de app, no como desactivarla", async ({ browser }) => {
+test("con los dos pasos activos se puede cambiar de app o desactivarlos, por separado", async ({ browser }) => {
     const page = await perfil(browser);
-    await expect(page.getByRole("button", { name: "Cambiar de app autenticadora" })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Desactivar/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Cambiar de app" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Desactivar" })).toBeVisible();
 });
 
 test("celular: sin desborde y la cuenta empieza arriba (sin una pantalla de cifras antes)", async ({ browser }) => {

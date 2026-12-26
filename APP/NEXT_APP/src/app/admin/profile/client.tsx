@@ -1,9 +1,9 @@
 "use client";
 
+import { nombreAccion } from "@/modules/admin/auditoria/nombres";
 import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { useState, useCallback, useRef, useEffect, useId, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import QRCode from "qrcode";
 import { toast } from "sonner";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { copiarTexto } from "@/lib/tools/copiar";
@@ -13,6 +13,8 @@ import {
 import type { LlaveGuardada } from "@/lib/llaves";
 import { HORAS_SIN_USO } from "@/lib/sesion-inactiva";
 import { FOCO, BTN_PRI, BTN_SEC, BTN_ICONO, CAMPO, CAMPO_CODIGO, OJO, ETIQUETA, BLOQUE, TITULO_BLOQUE, SECCION, CUENTA, GIRO } from "./estilos";
+import { Clave } from "./Clave";
+import { DosPasos } from "./DosPasos";
 import { LlavesDeAcceso } from "./Llaves";
 
 // ─── Types ─────────────────────────────────────────────────────────
@@ -128,36 +130,10 @@ function DeviceIcon({ device, os }: { device: string | null; os: string | null }
     return <Laptop size={18} className="text-[var(--mut)]" aria-hidden="true" />;
 }
 
-const ACTION_LABELS: Record<string, string> = {
-    "login.success": "Inicio de sesión",
-    "login.failed": "Intento fallido de inicio de sesión",
-    "logout": "Cierre de sesión",
-    "password.changed": "Contraseña actualizada",
-    "profile.updated": "Perfil actualizado",
-    "permission.granted": "Permiso otorgado",
-    "permission.revoked": "Permiso revocado",
-    "session.revoked": "Sesión revocada",
-    "session.concurrent": "Sesión concurrente detectada",
-    "quotation.created": "Cotización creada",
-    "quotation.updated": "Cotización actualizada",
-    "transaction.created": "Transacción registrada",
-    "finance.account.created": "Cuenta financiera creada",
-    "user.created": "Usuario creado",
-    "user.updated": "Usuario actualizado",
-    "tool.created": "Herramienta creada",
-    "tool.updated": "Herramienta actualizada",
-    PASSWORD_CHANGE_FAILED: "Intento fallido de cambio de contraseña",
-    DATA_EXPORT: "Exportación de datos (GDPR)",
-    LOGIN: "Inicio de sesión",
-    LOGOUT: "Cierre de sesión",
-    PASSWORD_CHANGE: "Cambio de contraseña",
-    PROFILE_UPDATE: "Actualización de perfil",
-    PERMISSION_CHANGE: "Cambio de permisos",
-    SESSION_REVOKED: "Sesión revocada",
-    QUOTATION_CREATE: "Cotización creada",
-    QUOTATION_UPDATE: "Cotización actualizada",
-    CLIENT_CREATE: "Cliente creado",
-    CONTRACT_CREATE: "Contrato creado",
+/** Los códigos de antes de que la auditoría usara nombres con punto; los de hoy salen de la misma lista que en Auditoría. */
+const CODIGOS_VIEJOS: Record<string, string> = {
+    PASSWORD_CHANGE_FAILED: "password.change_failed", LOGIN: "login.success", LOGOUT: "logout", PASSWORD_CHANGE: "password.changed",
+    PROFILE_UPDATE: "profile.updated", SESSION_REVOKED: "session.revoked", QUOTATION_CREATE: "quotation.created", QUOTATION_UPDATE: "quotation.updated",
 };
 
 function buildPaginationItems(currentPage: number, totalPages: number): Array<number | string> {
@@ -193,6 +169,7 @@ export function ProfilePageClient({
     recentActivity,
     totalActivityCount,
     llaves,
+    exigidos,
 }: {
     user: ProfileUser;
     sessions: SessionInfo[];
@@ -200,7 +177,10 @@ export function ProfilePageClient({
     recentActivity: ActivityInfo[];
     totalActivityCount: number;
     llaves: Llaves;
+    /** El superadministrador exige los dos pasos a todas las cuentas. */
+    exigidos: boolean;
 }) {
+    const bloqueado = exigidos && !user.mfaEnabled;
     const [isEditing, setIsEditing] = useState(false);
     const router = useRouter();
     const idNombre = useId();
@@ -208,24 +188,10 @@ export function ProfilePageClient({
     // Handle ?tab= query parameter from URL (e.g., from notification links)
     useEffect(() => {
         const params = new URLSearchParams(window.location.search);
-        const destino = !user.mfaEnabled ? "seguridad" : SECCION_DE_TAB[params.get("tab") ?? ""];
+        const destino = bloqueado ? "seguridad" : SECCION_DE_TAB[params.get("tab") ?? ""];
         if (destino) document.getElementById(destino)?.scrollIntoView({ block: "start" });
-
-        if (!user.mfaEnabled) {
-            toast.warning("Configuración de 2FA obligatoria", {
-                description: "Debes configurar la autenticación de dos factores para poder acceder al panel de administración.",
-                duration: 10000,
-            });
-            return;
-        }
-
-        if (params.get("setupMfa") === "true") {
-            toast.warning("Configuración de 2FA obligatoria", {
-                description: "Debes configurar la autenticación de dos factores para poder acceder al panel de administración.",
-                duration: 10000,
-            });
-        }
-    }, [user.mfaEnabled]);
+        if (bloqueado) toast.warning("Activa la verificación en dos pasos", { description: "El panel la exige para abrir las demás secciones.", duration: 10000 });
+    }, [bloqueado]);
     const [name, setName] = useState(user.name || "");
     const [saving, setSaving] = useState(false);
 
@@ -381,7 +347,7 @@ export function ProfilePageClient({
                 ))}
             </nav>
 
-            <div id="seguridad" className="scroll-mt-24"><SecurityTab mfaEnabled={user.mfaEnabled} passwordChangedAt={user.passwordChangedAt} llaves={llaves} /></div>
+            <div id="seguridad" className="scroll-mt-24"><Seguridad dosPasos={user.mfaEnabled} exigidos={exigidos} passwordChangedAt={user.passwordChangedAt} llaves={llaves} /></div>
             <div id="sesiones" className="scroll-mt-24"><SessionsTab sessions={sessions} onRevoke={handleRevokeSession} alCerrarLasDemas={cerrarLasDemas} /></div>
             <div id="actividad" className="scroll-mt-24"><ActivityTab initialActivities={recentActivity} totalCount={totalActivityCount} /></div>
             {user.role !== "SUPERADMIN" && <div id="permisos" className="scroll-mt-24"><PermissionsTab permissions={permissions} role={user.role} /></div>}
@@ -457,686 +423,24 @@ function TusDatos({ user }: { user: ProfileUser }) {
     );
 }
 
-// ─── Security Tab ──────────────────────────────────────────────────
-function SecurityTab({ mfaEnabled: initialMfaEnabled, passwordChangedAt, llaves }: { mfaEnabled: boolean; passwordChangedAt: string | null; llaves: Llaves }) {
+// ─── Seguridad ─────────────────────────────────────────────────────
+function Seguridad({ dosPasos, exigidos, passwordChangedAt, llaves }: { dosPasos: boolean; exigidos: boolean; passwordChangedAt: string | null; llaves: Llaves }) {
     return (
         <div className="space-y-6">
-            {/* 2FA obligatoria */}
-            {!initialMfaEnabled && (
-                <div className="flex items-start gap-3">
-                    <ShieldOff size={18} className="text-red-400 mt-0.5 shrink-0" aria-hidden="true" />
-                    <div>
-                        <p className="text-sm font-semibold text-red-400">Verificación en dos pasos obligatoria</p>
-                        <p className="mt-1 text-sm text-[var(--mut)]">
-                            Para entrar al panel tienes que activarla con una app como Google Authenticator, Authy o 1Password.
-                            Hazlo abajo escaneando el código QR.
-                        </p>
-                    </div>
-                </div>
-            )}
-
             <div className="grid gap-6 md:grid-cols-2 items-start">
-                <ChangePasswordCard ultimoCambio={passwordChangedAt} />
-                <MFASetupCard initialMfaEnabled={initialMfaEnabled} />
+                <Clave dosPasos={dosPasos} ultimo={passwordChangedAt ? <>Último cambio <Hace fecha={passwordChangedAt} />.</> : "Es la misma desde que se creó la cuenta."} />
+                <DosPasos activos={dosPasos} exigidos={exigidos} />
             </div>
-            <LlavesDeAcceso {...llaves} puedeAgregar={initialMfaEnabled} />
+            <LlavesDeAcceso {...llaves} dosPasos={dosPasos} puedeAgregar={dosPasos || !exigidos} />
 
-            {/* Hechos del código (auth.ts y session-manager.ts), sin insignias ni normas. */}
+            {/* Hechos del código (auth.ts, session-manager.ts y nivel.ts), sin insignias ni normas. */}
             <ul className="space-y-1.5 text-sm text-[var(--mut)]">
-                <li>Si se abre otra sesión con tu cuenta, te avisamos en Notificaciones.</li>
+                <li>Si entran a tu cuenta desde un lugar nuevo, te avisamos en Notificaciones.</li>
                 <li>Tras 5 intentos fallidos, el ingreso con tu correo se pausa 15 minutos.</li>
+                <li>{dosPasos ? "Tu sesión dura hasta 7 días." : "Con solo la contraseña, tu sesión dura un día. Con llave de acceso o dos pasos, hasta 7."}</li>
             </ul>
         </div>
     );
-}
-
-function ChangePasswordCard({ ultimoCambio }: { ultimoCambio: string | null }) {
-    const [isOpen, setIsOpen] = useState(false);
-    const [form, setForm] = useState({ currentPassword: "", newPassword: "", confirmPassword: "" });
-    const [showCurrent, setShowCurrent] = useState(false);
-    const [showNew, setShowNew] = useState(false);
-    const [saving, setSaving] = useState(false);
-    const [errors, setErrors] = useState<Record<string, string>>({});
-    const formRef = useRef<HTMLFormElement>(null);
-    const id = useId();
-
-    const getStrength = (pw: string): { level: number; label: string; color: string } => {
-        if (!pw) return { level: 0, label: "", color: "" };
-        let score = 0;
-        if (pw.length >= 12) score++;
-        if (pw.length >= 16) score++;
-        if (/[A-Z]/.test(pw)) score++;
-        if (/[a-z]/.test(pw)) score++;
-        if (/\d/.test(pw)) score++;
-        if (/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(pw)) score++;
-
-        if (score <= 2) return { level: 1, label: "Débil", color: "bg-red-500" };
-        if (score <= 3) return { level: 2, label: "Regular", color: "bg-amber-500" };
-        if (score <= 4) return { level: 3, label: "Fuerte", color: "bg-blue-500" };
-        return { level: 4, label: "Muy fuerte", color: "bg-emerald-500" };
-    };
-
-    const strength = getStrength(form.newPassword);
-
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setErrors({});
-
-        const newErrors: Record<string, string> = {};
-        if (!form.currentPassword) newErrors.currentPassword = "Requerido";
-        if (form.newPassword.length < 12) newErrors.newPassword = "Mínimo 12 caracteres";
-        else if (!/[A-Z]/.test(form.newPassword)) newErrors.newPassword = "Debe incluir mayúsculas";
-        else if (!/[a-z]/.test(form.newPassword)) newErrors.newPassword = "Debe incluir minúsculas";
-        else if (!/\d/.test(form.newPassword)) newErrors.newPassword = "Debe incluir números";
-        else if (!/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(form.newPassword))
-            newErrors.newPassword = "Debe incluir carácter especial";
-        if (form.newPassword !== form.confirmPassword) newErrors.confirmPassword = "No coinciden";
-
-        if (Object.keys(newErrors).length > 0) {
-            setErrors(newErrors);
-            return;
-        }
-
-        setSaving(true);
-        try {
-            const res = await fetch("/api/profile", {
-                method: "PUT",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(form),
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Error");
-
-            toast.success("Contraseña actualizada correctamente");
-            setIsOpen(false);
-            setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
-        } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Error al cambiar contraseña");
-        } finally {
-            setSaving(false);
-        }
-    };
-
-    return (
-        <section aria-labelledby={`${id}-t`} className={`${BLOQUE} space-y-4 min-w-0`}>
-            <h2 id={`${id}-t`} className={TITULO_BLOQUE}>
-                Contraseña
-            </h2>
-
-            {!isOpen ? (
-                <div className="space-y-4">
-                    <p className="text-sm text-[var(--mut)]">
-                        {ultimoCambio ? <>Último cambio <Hace fecha={ultimoCambio} />.</> : "Es la misma desde que se creó la cuenta."} Solo se guarda su huella (Argon2id): nadie puede leerla.
-                    </p>
-                    <button
-                        type="button"
-                        onClick={() => setIsOpen(true)}
-                        className={`${BTN_SEC} w-full`}
-                    >
-                        <Key size={16} aria-hidden="true" />
-                        Cambiar contraseña
-                    </button>
-                </div>
-            ) : (
-                <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
-                    {/* Contraseña actual */}
-                    <div>
-                        <label htmlFor={`${id}-actual`} className={ETIQUETA}>Contraseña actual</label>
-                        <div className="relative">
-                            <input
-                                id={`${id}-actual`}
-                                type={showCurrent ? "text" : "password"}
-                                value={form.currentPassword}
-                                onChange={(e) => setForm(p => ({ ...p, currentPassword: e.target.value }))}
-                                className={`${CAMPO} pr-10`}
-                                placeholder="••••••••••••"
-                                autoComplete="current-password"
-                                aria-invalid={errors.currentPassword ? true : undefined}
-                                aria-describedby={errors.currentPassword ? `${id}-actual-error` : undefined}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowCurrent(!showCurrent)}
-                                className={OJO}
-                                aria-label={showCurrent ? "Ocultar contraseña actual" : "Mostrar contraseña actual"}
-                            >
-                                {showCurrent ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-                            </button>
-                        </div>
-                        {errors.currentPassword && (
-                            <p id={`${id}-actual-error`} role="alert" className="text-sm text-red-400 mt-1">{errors.currentPassword}</p>
-                        )}
-                    </div>
-
-                    {/* Contraseña nueva */}
-                    <div>
-                        <label htmlFor={`${id}-nueva`} className={ETIQUETA}>Nueva contraseña</label>
-                        <div className="relative">
-                            <input
-                                id={`${id}-nueva`}
-                                type={showNew ? "text" : "password"}
-                                value={form.newPassword}
-                                onChange={(e) => setForm(p => ({ ...p, newPassword: e.target.value }))}
-                                className={`${CAMPO} pr-10`}
-                                placeholder="Mínimo 12 caracteres"
-                                autoComplete="new-password"
-                                aria-invalid={errors.newPassword ? true : undefined}
-                                aria-describedby={`${id}-reqs${errors.newPassword ? ` ${id}-nueva-error` : ""}`}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowNew(!showNew)}
-                                className={OJO}
-                                aria-label={showNew ? "Ocultar contraseña nueva" : "Mostrar contraseña nueva"}
-                            >
-                                {showNew ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-                            </button>
-                        </div>
-                        {form.newPassword && (
-                            <div className="mt-2 space-y-1.5">
-                                <div className="flex gap-1" aria-hidden="true">
-                                    {[1, 2, 3, 4].map((i) => (
-                                        <div
-                                            key={i}
-                                            className={`h-1 flex-1 rounded-full ${i <= strength.level ? strength.color : "bg-[var(--linea-2)]"}`}
-                                        />
-                                    ))}
-                                </div>
-                                <p aria-live="polite" className={`text-sm ${strength.level <= 1 ? "text-red-400" :
-                                    strength.level <= 2 ? "text-amber-400" :
-                                        strength.level <= 3 ? "text-sky-400" : "text-emerald-400"
-                                    }`}>
-                                    <span className="sr-only">Seguridad de la contraseña: </span>
-                                    {strength.label}
-                                </p>
-                            </div>
-                        )}
-                        <ul id={`${id}-reqs`} className="mt-2 grid grid-cols-2 gap-1">
-                            <PasswordReq met={form.newPassword.length >= 12} text="12+ caracteres" />
-                            <PasswordReq met={/[A-Z]/.test(form.newPassword)} text="Mayúscula" />
-                            <PasswordReq met={/[a-z]/.test(form.newPassword)} text="Minúscula" />
-                            <PasswordReq met={/\d/.test(form.newPassword)} text="Número" />
-                            <PasswordReq met={/[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/.test(form.newPassword)} text="Especial" />
-                        </ul>
-                        {errors.newPassword && (
-                            <p id={`${id}-nueva-error`} role="alert" className="text-sm text-red-400 mt-1">{errors.newPassword}</p>
-                        )}
-                    </div>
-
-                    {/* Confirmación */}
-                    <div>
-                        <label htmlFor={`${id}-repetir`} className={ETIQUETA}>Confirmar nueva contraseña</label>
-                        <input
-                            id={`${id}-repetir`}
-                            type="password"
-                            value={form.confirmPassword}
-                            onChange={(e) => setForm(p => ({ ...p, confirmPassword: e.target.value }))}
-                            className={CAMPO}
-                            placeholder="Repetir nueva contraseña"
-                            autoComplete="new-password"
-                            aria-invalid={errors.confirmPassword ? true : undefined}
-                            aria-describedby={`${id}-repetir-estado`}
-                        />
-                        <div id={`${id}-repetir-estado`} aria-live="polite">
-                            {form.confirmPassword && form.newPassword !== form.confirmPassword && (
-                                <p className="text-sm text-red-400 mt-1 flex items-center gap-1">
-                                    <AlertTriangle size={14} aria-hidden="true" /> Las contraseñas no coinciden
-                                </p>
-                            )}
-                            {form.confirmPassword && form.newPassword === form.confirmPassword && form.confirmPassword.length > 0 && (
-                                <p className="text-sm text-emerald-400 mt-1 flex items-center gap-1">
-                                    <CheckCircle size={14} aria-hidden="true" /> Coinciden
-                                </p>
-                            )}
-                        </div>
-                        {errors.confirmPassword && (
-                            <p role="alert" className="text-sm text-red-400 mt-1">{errors.confirmPassword}</p>
-                        )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-3 pt-2">
-                        <button
-                            type="submit"
-                            disabled={saving}
-                            className={`${BTN_PRI} flex-1`}
-                        >
-                            {saving ? <RefreshCw size={16} className={GIRO} aria-hidden="true" /> : <Save size={16} aria-hidden="true" />}
-                            {saving ? "Guardando..." : "Actualizar contraseña"}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setIsOpen(false);
-                                setForm({ currentPassword: "", newPassword: "", confirmPassword: "" });
-                                setErrors({});
-                            }}
-                            className={BTN_SEC}
-                        >
-                            Cancelar
-                        </button>
-                    </div>
-                </form>
-            )}
-        </section>
-    );
-}
-
-function PasswordReq({ met, text }: { met: boolean; text: string }) {
-    return (
-        <li className={`flex items-center gap-1.5 text-xs ${met ? "text-emerald-400" : "text-[var(--mut)]"}`}>
-            {met
-                ? <CheckCircle size={12} aria-hidden="true" />
-                : <span className="size-3 rounded-full border border-[var(--mut)]" aria-hidden="true" />}
-            <span className="sr-only">{met ? "Cumple: " : "Falta: "}</span>
-            {text}
-        </li>
-    );
-}
-
-// ─── MFA Setup Card ────────────────────────────────────────────────
-type MFAStep = "idle" | "loading" | "qr" | "verify" | "recovery" | "done";
-
-function MFASetupCard({ initialMfaEnabled }: { initialMfaEnabled: boolean }) {
-    const router = useRouter();
-    const id = useId();
-    const [mfaEnabled, setMfaEnabled] = useState(initialMfaEnabled);
-    const [step, setStep] = useState<MFAStep>("idle");
-    const [qrURI, setQrURI] = useState("");
-    const [manualEntryKey, setManualEntryKey] = useState("");
-    const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
-    const [verifyCode, setVerifyCode] = useState("");
-    const [verifying, setVerifying] = useState(false);
-    const [disableCode, setDisableCode] = useState("");
-    const [disabling, setDisabling] = useState(false);
-    const [showDisable, setShowDisable] = useState(false);
-    const [copiedCodes, setCopiedCodes] = useState<"ok" | "fallo" | null>(null);
-    const [setupPassword, setSetupPassword] = useState("");
-    const [showSetupPassword, setShowSetupPassword] = useState(false);
-    const [copiedManualKey, setCopiedManualKey] = useState<"ok" | "fallo" | null>(null);
-    const [returnToPath, setReturnToPath] = useState<string | null>(null);
-
-    useEffect(() => {
-        const storedPath = window.sessionStorage.getItem("admin-mfa-return-to");
-        if (storedPath && storedPath.startsWith("/admin") && storedPath !== "/admin/profile") {
-            setReturnToPath(storedPath);
-        }
-    }, []);
-
-    const handleSetup = async () => {
-        if (!setupPassword.trim()) {
-            toast.error("Ingresa tu contraseña actual para continuar");
-            return;
-        }
-
-        setStep("loading");
-        try {
-            const res = await fetch("/api/auth/mfa/setup", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ password: setupPassword }),
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Error");
-            setQrURI(data.qrCodeURI);
-            setManualEntryKey(data.manualEntryKey || "");
-            setRecoveryCodes(data.recoveryCodes);
-            setSetupPassword("");
-            setShowSetupPassword(false);
-            setStep("qr");
-        } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Error al configurar MFA");
-            setStep("idle");
-        }
-    };
-
-    const handleVerify = async () => {
-        if (verifyCode.length !== 6) {
-            toast.error("Ingresa un código de 6 dígitos");
-            return;
-        }
-        setVerifying(true);
-        try {
-            const res = await fetch("/api/auth/mfa/verify", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ code: verifyCode }),
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Código inválido");
-            toast.success(data.message);
-            setMfaEnabled(true);
-            setStep("recovery");
-            setVerifyCode("");
-        } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Error al verificar");
-        } finally {
-            setVerifying(false);
-        }
-    };
-
-    const handleDisable = async () => {
-        if (disableCode.length !== 6) {
-            toast.error("Ingresa tu código de 6 dígitos actual");
-            return;
-        }
-        setDisabling(true);
-        try {
-            const res = await fetch("/api/auth/mfa/setup", {
-                method: "DELETE",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ code: disableCode }),
-            });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Error");
-            toast.success("Listo: ahora configura tu app nueva aquí mismo");
-            setMfaEnabled(false);
-            setShowDisable(false);
-            setDisableCode("");
-        } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Error al desactivar MFA");
-        } finally {
-            setDisabling(false);
-        }
-    };
-
-    const handleCopyRecoveryCodes = async () => {
-        const ok = await copiarTexto(recoveryCodes.join("\n"));
-        setCopiedCodes(ok ? "ok" : "fallo");
-        if (ok) toast.success("Códigos copiados al portapapeles");
-        setTimeout(() => setCopiedCodes(null), 2000);
-    };
-
-    const handleCopyManualKey = async () => {
-        const ok = await copiarTexto(manualEntryKey);
-        setCopiedManualKey(ok ? "ok" : "fallo");
-        if (ok) toast.success("Clave manual copiada");
-        setTimeout(() => setCopiedManualKey(null), 2000);
-    };
-
-    const handleDownloadCodes = () => {
-        const blob = new Blob([recoveryCodes.join("\n")], { type: "text/plain" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `mfa-recovery-codes-${new Date().toISOString().slice(0, 10)}.txt`;
-        a.click();
-        URL.revokeObjectURL(url);
-        toast.success("Códigos descargados");
-    };
-
-    const handleFinishEnrollment = () => {
-        const storedPath = window.sessionStorage.getItem("admin-mfa-return-to");
-        window.sessionStorage.removeItem("admin-mfa-return-to");
-
-        if (storedPath && storedPath.startsWith("/admin") && storedPath !== "/admin/profile") {
-            router.push(storedPath);
-            router.refresh();
-            return;
-        }
-
-        setStep("idle");
-        router.refresh();
-    };
-
-    return (
-        <section aria-labelledby={`${id}-t`} className={`${BLOQUE} space-y-4`}>
-            <h2 id={`${id}-t`} className={TITULO_BLOQUE}>
-                Verificación en dos pasos
-            </h2>
-
-            {mfaEnabled && step === "idle" ? (
-                /* 2FA activa */
-                <div className="space-y-4">
-                    <div className="flex items-start gap-3">
-                        <ShieldCheck size={18} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" />
-                        <div>
-                            <p className="text-sm font-medium text-emerald-400">Activa</p>
-                            <p className="text-sm text-[var(--mut)]">Cada ingreso pide un código de tu app autenticadora.</p>
-                        </div>
-                    </div>
-
-                    {showDisable ? (
-                        <div className="space-y-3">
-                            <label htmlFor={`${id}-desactivar`} className="block text-sm text-[var(--txt)]">
-                                Escribe el código de tu app actual. Después escaneas un código QR nuevo con la otra.
-                            </label>
-                            <input
-                                id={`${id}-desactivar`}
-                                type="text"
-                                inputMode="numeric"
-                                autoComplete="one-time-code"
-                                maxLength={6}
-                                value={disableCode}
-                                onChange={(e) => setDisableCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                                className={CAMPO_CODIGO}
-                                placeholder="000000"
-                                autoFocus
-                            />
-                            <div className="flex flex-wrap gap-2">
-                                <button
-                                    type="button"
-                                    onClick={handleDisable}
-                                    disabled={disabling}
-                                    className={`${BTN_PRI} flex-1`}
-                                >
-                                    {disabling ? <Loader2 size={16} className={GIRO} aria-hidden="true" /> : <RefreshCw size={16} aria-hidden="true" />}
-                                    Continuar
-                                </button>
-                                <button
-                                    type="button"
-                                    onClick={() => { setShowDisable(false); setDisableCode(""); }}
-                                    className={BTN_SEC}
-                                >
-                                    Cancelar
-                                </button>
-                            </div>
-                        </div>
-                    ) : (
-                        <button
-                            type="button"
-                            onClick={() => setShowDisable(true)}
-                            className={`${BTN_SEC} w-full`}
-                        >
-                            <RefreshCw size={16} aria-hidden="true" />
-                            Cambiar de app autenticadora
-                        </button>
-                    )}
-                </div>
-            ) : step === "idle" || step === "loading" ? (
-                /* Sin configurar */
-                <div className="space-y-4">
-                    <p className="text-sm text-[var(--mut)]">
-                        Protege tu cuenta con una aplicación de autenticación como Google Authenticator, Authy o 1Password.
-                    </p>
-                    <div>
-                        <label htmlFor={`${id}-clave`} className={ETIQUETA}>
-                            Confirma tu contraseña actual
-                        </label>
-                        <div className="relative">
-                            <input
-                                id={`${id}-clave`}
-                                type={showSetupPassword ? "text" : "password"}
-                                value={setupPassword}
-                                onChange={(e) => setSetupPassword(e.target.value)}
-                                className={`${CAMPO} pr-10`}
-                                placeholder="Tu contraseña actual"
-                                autoComplete="current-password"
-                                aria-describedby={`${id}-clave-nota`}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setShowSetupPassword((current) => !current)}
-                                className={OJO}
-                                aria-label={showSetupPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
-                            >
-                                {showSetupPassword ? <EyeOff size={16} aria-hidden="true" /> : <Eye size={16} aria-hidden="true" />}
-                            </button>
-                        </div>
-                        <p id={`${id}-clave-nota`} className="mt-1.5 text-xs text-[var(--mut)]">
-                            Se pide para que nadie active la 2FA desde una sesión robada.
-                        </p>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={handleSetup}
-                        disabled={step === "loading"}
-                        className={`${BTN_PRI} w-full`}
-                    >
-                        {step === "loading" ? <Loader2 size={16} className={GIRO} aria-hidden="true" /> : <QrCode size={16} aria-hidden="true" />}
-                        {step === "loading" ? "Generando..." : "Configurar 2FA"}
-                    </button>
-                </div>
-            ) : step === "qr" ? (
-                /* Código QR */
-                <div className="space-y-4">
-                    {/* Fondo blanco a propósito: el lector de la app necesita el QR oscuro sobre claro en ambos temas. */}
-                    <div className="mx-auto w-fit rounded-xl bg-white p-3">
-                        <QRCodeDisplay uri={qrURI} />
-                    </div>
-                    <p className="text-sm text-[var(--mut)] text-center">
-                        Escanea este código QR con tu aplicación de autenticación.
-                    </p>
-                    <div className="space-y-2 border-y border-[var(--linea)] py-4">
-                        <p className="text-sm text-[var(--mut)]">
-                            Si tu app no detecta el QR, agrega la cuenta a mano con esta clave:
-                        </p>
-                        <p className="rounded-lg bg-[var(--fondo-2)] px-3 py-2 font-mono text-sm break-all text-[var(--txt)]">
-                            {manualEntryKey}
-                        </p>
-                        <button
-                            type="button"
-                            onClick={handleCopyManualKey}
-                            className={`inline-flex min-h-10 items-center gap-2 rounded-lg px-1 text-sm font-medium text-[var(--acento)] hover:underline ${FOCO}`}
-                        >
-                            {copiedManualKey === "ok" ? <Check size={16} aria-hidden="true" /> : copiedManualKey === "fallo" ? <AlertTriangle size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                            {copiedManualKey === "ok" ? "Clave copiada" : copiedManualKey === "fallo" ? "No se pudo copiar" : "Copiar clave manual"}
-                        </button>
-                    </div>
-                    <div>
-                        <label htmlFor={`${id}-codigo`} className={ETIQUETA}>Ingresa el código de 6 dígitos de tu app</label>
-                        <input
-                            id={`${id}-codigo`}
-                            type="text"
-                            inputMode="numeric"
-                            autoComplete="one-time-code"
-                            maxLength={6}
-                            value={verifyCode}
-                            onChange={(e) => setVerifyCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                            className={CAMPO_CODIGO}
-                            placeholder="000000"
-                            autoFocus
-                            onKeyDown={(e) => e.key === "Enter" && handleVerify()}
-                        />
-                    </div>
-                    <button
-                        type="button"
-                        onClick={handleVerify}
-                        disabled={verifying || verifyCode.length !== 6}
-                        className={`${BTN_PRI} w-full`}
-                    >
-                        {verifying ? <Loader2 size={16} className={GIRO} aria-hidden="true" /> : <CheckCircle size={16} aria-hidden="true" />}
-                        {verifying ? "Verificando..." : "Verificar y activar"}
-                    </button>
-                </div>
-            ) : step === "recovery" ? (
-                /* Códigos de recuperación */
-                <div className="space-y-4">
-                    <p className="flex items-start gap-2 text-sm text-amber-400">
-                        <AlertTriangle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-                        Guarda estos códigos de recuperación. Solo se mostrarán una vez.
-                    </p>
-                    <ul className="grid grid-cols-2 gap-2 rounded-lg bg-[var(--fondo-2)] p-4" aria-label="Códigos de recuperación">
-                        {recoveryCodes.map((code, i) => (
-                            <li key={i} className="py-1 text-center font-mono text-sm text-[var(--txt)]">
-                                {code}
-                            </li>
-                        ))}
-                    </ul>
-                    <div className="flex flex-wrap gap-2">
-                        <button
-                            type="button"
-                            onClick={handleCopyRecoveryCodes}
-                            className={`${BTN_SEC} flex-1`}
-                        >
-                            {copiedCodes === "ok" ? <Check size={16} className="text-emerald-400" aria-hidden="true" /> : copiedCodes === "fallo" ? <AlertTriangle size={16} className="text-red-400" aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                            {copiedCodes === "ok" ? "Copiados" : copiedCodes === "fallo" ? "No se pudo copiar" : "Copiar"}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleDownloadCodes}
-                            className={`${BTN_SEC} flex-1`}
-                        >
-                            <Download size={16} aria-hidden="true" />
-                            Descargar
-                        </button>
-                    </div>
-                    <button
-                        type="button"
-                        onClick={handleFinishEnrollment}
-                        className={`${BTN_PRI} w-full`}
-                    >
-                        <CheckCircle size={16} aria-hidden="true" />
-                        {returnToPath ? "Guardar códigos y continuar" : "Ya guardé mis códigos"}
-                    </button>
-                </div>
-            ) : null}
-        </section>
-    );
-}
-
-// ─── QR Code Display (SVG-based, no external dependency) ───────────
-function QRCodeDisplay({ uri }: { uri: string }) {
-    const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
-    const [qrError, setQrError] = useState(false);
-
-    useEffect(() => {
-        let isCancelled = false;
-
-        setQrDataUrl(null);
-        setQrError(false);
-
-        QRCode.toDataURL(uri, {
-            width: 192,
-            margin: 2,
-            color: {
-                dark: "#111111",
-                light: "#ffffff",
-            },
-        }).then((dataUrl) => {
-            if (!isCancelled) {
-                setQrDataUrl(dataUrl);
-            }
-        }).catch((error: unknown) => {
-            console.error("Failed to generate MFA QR code", error);
-            if (!isCancelled) {
-                setQrError(true);
-            }
-        });
-
-        return () => {
-            isCancelled = true;
-        };
-    }, [uri]);
-
-    if (qrError) {
-        // Va sobre el recuadro blanco del QR: texto oscuro fijo para que se lea en ambos temas.
-        return (
-            <div role="alert" className="w-48 h-48 flex items-center justify-center text-center text-sm text-[#334155] px-4">
-                No se pudo generar el QR localmente. Reintenta la configuración.
-            </div>
-        );
-    }
-
-    if (!qrDataUrl) {
-        return (
-            <div className="w-48 h-48 flex items-center justify-center">
-                <Loader2 size={32} className={`${GIRO} text-[#64748b]`} aria-hidden="true" />
-                <span className="sr-only">Generando código QR</span>
-            </div>
-        );
-    }
-
-    return <img src={qrDataUrl} alt="Código QR para tu app de autenticación" className="w-48 h-48" />;
 }
 
 // ─── Sessions Tab ──────────────────────────────────────────────────
@@ -1441,7 +745,7 @@ function ActivityTab({ initialActivities, totalCount }: { initialActivities: Act
                                 />
                                 <div className="min-w-0 flex-1">
                                     <p className="flex items-center gap-2 text-sm font-medium text-[var(--txt)]">
-                                        {ACTION_LABELS[activity.action] || activity.action}
+                                        {nombreAccion(CODIGOS_VIEJOS[activity.action] ?? activity.action)}
                                         {isSecurityEvent && (
                                             <>
                                                 <Shield size={14} className="text-amber-400" aria-hidden="true" />

@@ -365,9 +365,8 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
 
         // Connections: explicit whitelist (+ localhost for dev)
         // https://cloudflareinsights.com is for Cloudflare RUM beacon data
-        // https://staticimgly.com hosts the background-removal model assets used by the local image editor
         // https://api.pwnedpasswords.com: «¿ya se filtró?» en /herramientas/claves (solo recibe 5 caracteres de una huella)
-        `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://staticimgly.com https://api.pwnedpasswords.com${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
+        `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://api.pwnedpasswords.com${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
 
         // Forms: self + Overleaf (LaTeX editor "open in Overleaf" POST)
         "form-action 'self' https://www.overleaf.com",
@@ -682,14 +681,6 @@ function getClientIp(request: NextRequest): string {
     return ipCliente(request.headers)
 }
 
-function getSessionCookieValue(request: NextRequest): string | null {
-    return request.cookies.get('__Secure-authjs.session-token')?.value
-        ?? request.cookies.get('authjs.session-token')?.value
-        ?? request.cookies.get('__Secure-next-auth.session-token')?.value
-        ?? request.cookies.get('next-auth.session-token')?.value
-        ?? null
-}
-
 // ── Threat Enforcement Helpers ────────────────────────────────────
 
 /** HMAC-SHA256 IP hash using IP_HASH_SECRET (matches threat-scoring.ts). */
@@ -712,11 +703,6 @@ function esIncidenteInterno(request: NextRequest, pathname: string): boolean {
     return timingSafeEqual(a, b)
 }
 
-/** SHA-256 session cookie hash for MFA step-up lookup. */
-function hashSessionCookie(cookie: string): string {
-    return createHash('sha256').update(cookie).digest('hex').slice(0, 16)
-}
-
 /** Routes that must fail-closed when Redis is unavailable. */
 function isSecurePath(pathname: string): boolean {
     return pathname.startsWith('/api/admin') ||
@@ -726,19 +712,16 @@ function isSecurePath(pathname: string): boolean {
 
 async function checkEnforcement(
     ipHash: string,
-    sessionHash: string | null,
     pathname: string
-): Promise<{ action: 'block' | 'mfa' | 'cooldown'; ttl?: number } | null> {
+): Promise<{ action: 'block' | 'cooldown'; ttl?: number } | null> {
     try {
         const client = await getRedisClient()
-        const [blockLevel, mfaFlag, cooldownActive] = await Promise.all([
+        const [blockLevel, cooldownActive] = await Promise.all([
             client.get(`${CACHE_KEYS.THREAT_BLOCK}:${ipHash}`),
-            sessionHash ? client.get(`${CACHE_KEYS.THREAT_MFA_STEP_UP}:${sessionHash}`) : Promise.resolve(null),
             client.get(`${CACHE_KEYS.THREAT_ENDPOINT_COOLDOWN}:${pathname}:${ipHash}`),
         ])
 
         if (blockLevel) return { action: 'block' }
-        if (mfaFlag) return { action: 'mfa' }
         if (cooldownActive) {
             const ttlKey = `${CACHE_KEYS.THREAT_ENDPOINT_COOLDOWN}:${pathname}:${ipHash}`
             const ttl = await client.ttl(ttlKey)
@@ -793,8 +776,6 @@ export async function proxy(request: NextRequest) {
     // 0a. THREAT ENFORCEMENT (Redis — before all other logic)
     // ═══════════════════════════════════════════════════════════
     const threatIpHash = hashIpForThreat(clientIp)
-    const sessionCookieValue = getSessionCookieValue(request)
-    const sessionHash = sessionCookieValue ? hashSessionCookie(sessionCookieValue) : null
 
     const redisUp = await isRedisAvailable()
 
@@ -807,7 +788,7 @@ export async function proxy(request: NextRequest) {
     }
 
     if (redisUp) {
-        const enforcement = await checkEnforcement(threatIpHash, sessionHash, pathname)
+        const enforcement = await checkEnforcement(threatIpHash, pathname)
         if (enforcement) {
             const blockId = threatIpHash.slice(0, 8)
             if (enforcement.action === 'block') {
@@ -816,15 +797,6 @@ export async function proxy(request: NextRequest) {
                     {
                         status: 403,
                         headers: { 'Content-Type': 'application/json', 'X-Security-ID': blockId, ...earlySecurityHeaders },
-                    }
-                )
-            }
-            if (enforcement.action === 'mfa') {
-                return new NextResponse(
-                    JSON.stringify({ error: 'MFA verification required' }),
-                    {
-                        status: 401,
-                        headers: { 'Content-Type': 'application/json', 'X-MFA-Required': 'step-up', 'X-Security-ID': blockId, ...earlySecurityHeaders },
                     }
                 )
             }
@@ -876,7 +848,7 @@ export async function proxy(request: NextRequest) {
     }
 
     if (isBlockedUrl(pathname) || isBlockedUrl(decodedPathname)) {
-        console.warn(`[SECURITY] Blocked malicious URL attempt: ${pathname} from ${clientIp}`)
+        console.warn(`[SECURITY] Blocked malicious URL attempt: ${pathname} from ${hashIpForLogging(clientIp)}`)
         logSecurityIncidentAsync(request, 'blocked_url', 'HIGH', clientIp, pathname, 'blocked')
         return new NextResponse(
             JSON.stringify({ error: 'Bad Request' }),
@@ -892,7 +864,7 @@ export async function proxy(request: NextRequest) {
 
     // Check for suspicious user agents (security scanners)
     if (isSuspiciousUA(userAgent) && pathname.startsWith('/api/')) {
-        console.warn(`[SECURITY] Blocked suspicious UA: ${userAgent?.slice(0, 50)} from ${clientIp}`)
+        console.warn(`[SECURITY] Blocked suspicious UA: ${userAgent?.slice(0, 50)} from ${hashIpForLogging(clientIp)}`)
         logSecurityIncidentAsync(request, 'suspicious_ua', 'MEDIUM', clientIp, pathname, 'blocked')
         // Return 200 with fake response to confuse scanners
         return new NextResponse(
@@ -1065,7 +1037,7 @@ export async function proxy(request: NextRequest) {
         const rateCheck = await checkProxyRateLimit(rateLimitKey, limit, window, redisUp)
 
         if (!rateCheck.allowed) {
-            console.warn(`[SECURITY] Rate limited: ${clientIp} on ${pathname}`)
+            console.warn(`[SECURITY] Rate limited: ${hashIpForLogging(clientIp)} on ${pathname}`)
             logSecurityIncidentAsync(request, 'rate_limit', 'MEDIUM', clientIp, pathname, 'rate_limited', { limit, window })
             return new NextResponse(
                 JSON.stringify({ error: 'Demasiadas solicitudes seguidas. Espera un momento y vuelve a intentar.' }),

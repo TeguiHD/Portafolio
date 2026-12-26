@@ -7,27 +7,35 @@ import { prisma } from "@/lib/prisma"
 import { verifyPassword, verificarRelleno, hashEmail, decryptEmail } from "@/lib/security.server"
 import { estrenarCodigoMfa, gastarIntentoIngreso, gastarIntentoMfa, ingresoCorrecto, olvidarIntentosMfa } from "@/lib/intentos.server"
 import { PAUSA_MINUTOS, POR_ORIGEN, debeBloquearCuenta } from "@/lib/auth/politica-ingreso"
-import { bloqueaApiSinMfa, rutaDePeticion } from "@/lib/auth/ruta-peticion"
+import { bloqueaApiSinMfa, bloqueaPorClaveTemporal, rutaDePeticion } from "@/lib/auth/ruta-peticion"
 import { readSecret } from "@/lib/read-secret"
 import { generateFingerprint, detectAnomalies } from "@/lib/security-hardened"
 import { SecurityLogger, shouldBlockIp } from "@/lib/security-logger"
 import { logger } from "@/lib/logger"
 import { createUserSession, updateSessionActivity } from "@/lib/session-manager"
 import { sesionVigente } from "@/lib/sesion-inactiva"
-import { verifyMFA, useRecoveryCode } from "@/lib/mfa"
+import { verifyMFA } from "@/lib/mfa"
+import { gastarCodigoRecuperacion } from "@/lib/mfa-cuenta.server"
 import { sanitizeAuthRedirect } from "@/lib/url-security"
 import { comprobarEntrada } from "@/lib/llaves.server"
 import { checkRateLimit } from "@/lib/redis"
+import { claveUsoIp } from "@/lib/ip-uso"
 import { logAuth } from "@/lib/audit"
 import type { AuthenticationResponseJSON } from "@simplewebauthn/server"
 import type { Role } from '@/generated/prisma/client'
 import { headers } from "next/headers"
+import { after } from "next/server"
+import { duracionSesionMs, type Ingreso } from "@/lib/auth/nivel"
+import { faltaDosPasos } from "@/lib/politica-acceso.server"
 
 declare module "next-auth" {
     interface User {
         role: Role
         mfaEnabled?: boolean
         sessionTokenId?: string
+        ingreso?: Ingreso
+        /** ¿La cuenta ya había entrado bien desde ese lugar? */
+        loginConocido?: boolean
     }
     interface Session {
         user: {
@@ -110,13 +118,20 @@ function sanitizeRecoveryCode(value: unknown): string {
     return value.replace(/[^A-Za-z0-9-]/g, "").slice(0, 20).toUpperCase()
 }
 
-/** La ruta que puso el proxy; fuera de una petición no hay cabeceras y bloqueaApiSinMfa se cierra. */
-async function rutaActual(): Promise<string | null> {
+/** La ruta que puso el proxy y si es una acción del servidor; fuera de una petición no hay cabeceras y las reglas se cierran. */
+async function peticionActual(): Promise<{ ruta: string | null; esAccion: boolean }> {
     try {
-        return rutaDePeticion(await headers())
+        const h = await headers()
+        return { ruta: rutaDePeticion(h), esAccion: h.has('next-action') }
     } catch {
-        return null
+        return { ruta: null, esAccion: true }
     }
+}
+
+/** Trabajo que no cambia la respuesta: se hace cuando ya salió. */
+function despues(tarea: () => Promise<unknown>): void {
+    const seguro = () => tarea().catch((e) => logger.auth.error('Tarea posterior al ingreso', e))
+    try { after(seguro) } catch { void seguro() }
 }
 
 const nextAuth = NextAuth({
@@ -134,6 +149,10 @@ const nextAuth = NextAuth({
                 const headersList = await headers()
                 const ipAddress = ipCliente(headersList)
                 const userAgent = headersList.get('user-agent') || 'unknown'
+                // Se anota aquí y no en el navegador: quien prueba claves con un programa no iba a avisar de sus propios intentos.
+                // Después de responder, para que lo que tarda no cuente si la cuenta existe.
+                const anotar = (action: "login.success" | "login.failed", userId: string | null, datos: Record<string, unknown>) =>
+                    despues(() => logAuth(action, userId, datos, ipAddress, userAgent.slice(0, 500)))
 
                 // Todo rechazo responde lo mismo (null) y tarda parecido: ni el texto ni el reloj delatan si el correo tiene
                 // cuenta, si está suspendida o si quedó en pausa. El motivo real queda en el registro de seguridad.
@@ -201,6 +220,7 @@ const nextAuth = NextAuth({
                         reason: 'USER_NOT_FOUND',
                         method: 'credentials'
                     })
+                    anotar("login.failed", null, { emailHash, reason: 'USER_NOT_FOUND' })
                     return null
                 }
 
@@ -216,6 +236,7 @@ const nextAuth = NextAuth({
                         reason: 'ACCOUNT_LOCKED',
                         method: 'credentials'
                     })
+                    anotar("login.failed", user.id, { reason: 'ACCOUNT_LOCKED' })
                     return null
                 }
 
@@ -230,6 +251,7 @@ const nextAuth = NextAuth({
                         reason: 'ACCOUNT_SUSPENDED',
                         method: 'credentials'
                     })
+                    anotar("login.failed", user.id, { reason: 'ACCOUNT_SUSPENDED' })
                     return null
                 }
 
@@ -265,15 +287,12 @@ const nextAuth = NextAuth({
                             score: anomalyScore.score,
                             reasons: anomalyScore.reasons
                         })
+                        anotar("login.failed", user.id, { reason: 'ANOMALY' })
                         return null
                     }
                 }
 
                 if (!passwordMatch) {
-                    // Increment failed attempts
-                    const newAttempts = user.failedLoginAttempts + 1
-
-                    // Log failed attempt
                     SecurityLogger.auth({
                         success: false,
                         userId: user.id,
@@ -282,29 +301,15 @@ const nextAuth = NextAuth({
                         reason: 'INVALID_PASSWORD',
                         method: 'credentials'
                     })
-
-                    if (debeBloquearCuenta(newAttempts)) {
-                        // Lock the account
-                        await prisma.user.update({
-                            where: { id: user.id },
-                            data: {
-                                failedLoginAttempts: newAttempts,
-                                lockedUntil: new Date(Date.now() + PAUSA_MINUTOS * 60 * 1000)
-                            }
-                        })
+                    anotar("login.failed", user.id, { reason: 'INVALID_PASSWORD' })
+                    // Sumar en la base (no a partir de lo leído): con intentos a la vez se perdían cuentas.
+                    despues(async () => {
+                        const { failedLoginAttempts } = await prisma.user.update({ where: { id: user.id }, data: { failedLoginAttempts: { increment: 1 } }, select: { failedLoginAttempts: true } })
+                        if (!debeBloquearCuenta(failedLoginAttempts)) return
+                        await prisma.user.update({ where: { id: user.id }, data: { lockedUntil: new Date(Date.now() + PAUSA_MINUTOS * 60 * 1000) } })
                         logger.auth.warn('Account locked - too many attempts', { userId: user.id })
-                        SecurityLogger.bruteForce({
-                            ipAddress,
-                            userAgent,
-                            targetResource: `/user/${user.id}`,
-                            attemptCount: newAttempts
-                        })
-                    } else {
-                        await prisma.user.update({
-                            where: { id: user.id },
-                            data: { failedLoginAttempts: newAttempts }
-                        })
-                    }
+                        SecurityLogger.bruteForce({ ipAddress, userAgent, targetResource: `/user/${user.id}`, attemptCount: failedLoginAttempts })
+                    })
                     return null
                 }
 
@@ -313,7 +318,6 @@ const nextAuth = NextAuth({
                     lockedUntil: null
                     lastLoginAt: Date
                     mfaVerifiedAt?: Date
-                    mfaRecoveryCodes?: string[]
                 } = {
                     failedLoginAttempts: 0,
                     lockedUntil: null,
@@ -321,6 +325,7 @@ const nextAuth = NextAuth({
                 }
 
                 let authMethod = 'credentials'
+                let ingreso: Ingreso = 'clave'
 
                 if (user.mfaEnabled) {
                     if (!user.mfaSecret) {
@@ -334,15 +339,15 @@ const nextAuth = NextAuth({
                     }
 
                     // Quien llega aquí ya tiene la clave: los códigos llevan su propio tope, por cuenta y sin importar el origen.
-                    if (!(await gastarIntentoMfa(user.id)).allowed) {
+                    if (!(await gastarIntentoMfa(user.id, mfaRecoveryCode ? 'recuperacion' : 'codigo')).allowed) {
                         SecurityLogger.bruteForce({ ipAddress, userAgent, targetResource: '/api/auth/login#mfa', attemptCount: POR_ORIGEN.intentos })
+                        anotar("login.failed", user.id, { reason: 'MFA_RATE_LIMITED' })
                         throw new InvalidMFACodeError()
                     }
 
                     if (mfaRecoveryCode) {
-                        const recoveryResult = useRecoveryCode(mfaRecoveryCode, user.mfaRecoveryCodes)
-
-                        if (!recoveryResult.valid) {
+                        if (!(await gastarCodigoRecuperacion(user.id, mfaRecoveryCode, user.mfaRecoveryCodes))) {
+                            anotar("login.failed", user.id, { reason: 'MFA_RECOVERY_CODE_INVALID' })
                             SecurityLogger.auth({
                                 success: false,
                                 userId: user.id,
@@ -354,12 +359,12 @@ const nextAuth = NextAuth({
                             throw new InvalidMFACodeError()
                         }
 
-                        successfulLoginData.mfaRecoveryCodes = recoveryResult.remainingCodes
                         authMethod = 'credentials+mfa_recovery'
                     } else {
                         const verifiedMFA = verifyMFA(user.mfaSecret, mfaCode) && await estrenarCodigoMfa(user.id, mfaCode)
 
                         if (!verifiedMFA) {
+                            anotar("login.failed", user.id, { reason: 'MFA_CODE_INVALID' })
                             SecurityLogger.auth({
                                 success: false,
                                 userId: user.id,
@@ -375,6 +380,7 @@ const nextAuth = NextAuth({
                     }
 
                     successfulLoginData.mfaVerifiedAt = new Date()
+                    ingreso = 'dos_pasos'
                 }
 
                 await prisma.user.update({
@@ -408,6 +414,7 @@ const nextAuth = NextAuth({
                     userAgent,
                     method: authMethod
                 })
+                anotar("login.success", user.id, { metodo: authMethod === 'credentials+mfa_recovery' ? "recuperacion" : ingreso, ...(intento.conocido ? {} : { lugarNuevo: true }) })
 
                 return {
                     id: user.id,
@@ -418,6 +425,8 @@ const nextAuth = NextAuth({
                     loginIp: ipAddress,
                     loginUserAgent: userAgent,
                     loginGeo: geoDeCloudflare(headersList),
+                    ingreso,
+                    loginConocido: intento.conocido,
                 }
             }
         }),
@@ -437,12 +446,11 @@ const nextAuth = NextAuth({
                     SecurityLogger.auth({ success: false, userId, ipAddress, userAgent, reason, method: 'llave' })
                     return null
                 }
-                // La entrada con clave la anota el navegador; esta se anota aquí, donde ya se sabe si la llave sirvió.
                 const anotar = (action: "login.success" | "login.failed", userId: string | null, reason?: string) =>
                     logAuth(action, userId, { metodo: "llave", ...(reason ? { reason } : {}) }, ipAddress, userAgent.slice(0, 500))
 
                 if (shouldBlockIp(ipAddress)) return rechazo('IP_BLOCKED_THREAT_SCORE')
-                if (!(await checkRateLimit(`llave:${ipAddress}`, 20, 15 * 60)).allowed) return rechazo('RATE_LIMITED')
+                if (!(await checkRateLimit(`llave:${claveUsoIp(ipAddress)}`, 20, 15 * 60)).allowed) return rechazo('RATE_LIMITED')
                 const respuesta = leerRespuestaDeLlave(credentials?.respuesta)
                 if (!respuesta) return rechazo('MISSING_CREDENTIALS')
 
@@ -484,6 +492,7 @@ const nextAuth = NextAuth({
                     loginUserAgent: userAgent,
                     loginGeo: geoDeCloudflare(headersList),
                     loginLlave: entrada.llaveId,
+                    ingreso: 'llave' as const,
                 }
             }
         })
@@ -515,6 +524,7 @@ const nextAuth = NextAuth({
                 authToken.jti = sessionTokenId
                 authToken.sessionTokenId = sessionTokenId
                 authToken.lastActivitySyncAt = now
+                const ingreso = signedInUser.ingreso ?? 'clave'
 
                 try {
                     await createUserSession({
@@ -524,7 +534,9 @@ const nextAuth = NextAuth({
                         userAgent: signedInUser.loginUserAgent,
                         geo: signedInUser.loginGeo,
                         passkeyId: signedInUser.loginLlave,
-                        expiresAt: new Date(now + SESSION_MAX_AGE_SECONDS * 1000),
+                        ingreso,
+                        conocido: signedInUser.loginConocido,
+                        expiresAt: new Date(now + Math.min(SESSION_MAX_AGE_SECONDS * 1000, duracionSesionMs(ingreso))),
                     })
                 } catch (error) {
                     logger.auth.error("Failed to register user session", error)
@@ -591,17 +603,10 @@ const nextAuth = NextAuth({
             }
 
             try {
-                await prisma.userSession.updateMany({
-                    where: {
-                        tokenId,
-                        isActive: true,
-                    },
-                    data: {
-                        isActive: false,
-                        revokedAt: new Date(),
-                        revokeReason: 'logout',
-                    },
-                })
+                const sesion = await prisma.userSession.findUnique({ where: { tokenId }, select: { userId: true, isActive: true, ipAddress: true, userAgent: true } })
+                if (!sesion?.isActive) return
+                await prisma.userSession.update({ where: { tokenId }, data: { isActive: false, revokedAt: new Date(), revokeReason: 'logout' } })
+                await logAuth("logout", sesion.userId, {}, sesion.ipAddress ?? undefined, sesion.userAgent ?? undefined)
             } catch (error) {
                 logger.auth.error('Failed to revoke session on sign out', error)
             }
@@ -689,6 +694,7 @@ export const auth: typeof baseAuth = (async (..._args) => {
                 name: true,
                 avatar: true,
                 mfaEnabled: true,
+                mustChangePassword: true,
             },
         }),
         // Validate jti against UserSession — prevents stolen JWTs from remaining valid
@@ -715,7 +721,11 @@ export const auth: typeof baseAuth = (async (..._args) => {
         return null
     }
 
-    if (bloqueaApiSinMfa(await rutaActual(), user.mfaEnabled)) {
+    const { ruta, esAccion } = await peticionActual()
+    if (bloqueaApiSinMfa(ruta, !(await faltaDosPasos(user.mfaEnabled)))) {
+        return null
+    }
+    if (user.mustChangePassword && bloqueaPorClaveTemporal(ruta, esAccion)) {
         return null
     }
 
