@@ -13,6 +13,8 @@ const ids = (x: Partial<EstadoServidor>) => avisosDe({ ...SANO, ...x }, AHORA).m
 test("sin nada malo no inventa avisos", () => { expect(ids({})).toEqual([]); });
 test("avisa del respaldo que falta o se atrasó, no del de ayer", () => {
     expect(ids({ respaldo: null })).toEqual(["respaldo"]);
+    expect(ids({ copiaFuera: { bien: false, ultima: null } })).toEqual(["copia-fuera"]);
+    expect(ids({ copiaFuera: { bien: true, ultima: new Date("2026-12-21T07:31:00Z") } })).toEqual([]);
     expect(ids({ respaldo: { fecha: new Date("2026-12-20T07:30:00Z"), bytes: 1 } })).toEqual([]);
     const [a] = avisosDe({ ...SANO, respaldo: { fecha: new Date("2026-12-18T07:30:00Z"), bytes: 1 } }, AHORA);
     expect(a).toMatchObject({ grave: true, titulo: "El último respaldo es de hace 3 días" });
