@@ -53,6 +53,8 @@ test("propuestas: «Pegar HTML» pide el total (sin él la propuesta quedaba en 
     await page.getByRole("button", { name: "Nueva propuesta" }).first().click();
     const asistente = page.getByRole("dialog", { name: "Nueva propuesta" });
     const clientes = asistente.getByRole("list").getByRole("button");
+    // La lista llega después de abrir: sin esperarla, la prueba se saltaba sola.
+    await clientes.first().waitFor({ timeout: 8000 }).catch(() => undefined);
     test.skip((await clientes.count()) === 0, "no hay clientes sembrados");
     await clientes.first().click();
     await page.getByRole("button", { name: /Pegar HTML/ }).click();
