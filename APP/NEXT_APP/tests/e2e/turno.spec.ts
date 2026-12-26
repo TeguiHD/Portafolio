@@ -97,3 +97,9 @@ test("con las pistas se llega al final de los ocho, y ahí está el enlace a los
 test("la sala en 3D aparece y no estorba a quien usa lector de pantalla", async ({ page }) => {
     await page.goto("/juegos/turno-de-noche"); await expect(page.locator(".tn-sala canvas")).toHaveAttribute("data-vivo", "", { timeout: 20_000 }); await expect(page.locator(".tn-sala canvas")).toHaveAttribute("aria-hidden", "true");
 });
+
+test("los títulos no se saltan niveles: cada grupo de casos cuelga del nombre del juego", async ({ page }) => {
+    await page.goto("/juegos/turno-de-noche"); await expect(page.locator(".tn-inicio h2")).toHaveCount(3);
+    const niveles = await page.evaluate(() => [...document.querySelectorAll("h1, h2, h3, h4")].filter((e) => e.checkVisibility()).map((e) => Number(e.tagName[1])));
+    niveles.forEach((n, i) => expect(n - (niveles[i - 1] ?? 0), `título ${i + 1} de ${niveles.join(" ")}`).toBeLessThanOrEqual(1));
+});
