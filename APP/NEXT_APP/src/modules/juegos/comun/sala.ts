@@ -36,6 +36,16 @@ function claveDe(codigo: string): string {
 const CIERRES: Record<number, EstadoSala> = { 4001: "otra-pestana", 4004: "sin-sala", 4009: "llena", 4010: "sin-sala", 4040: "vencida" };
 const HIELO: RTCConfiguration = { iceServers: [{ urls: "stun:stun.cloudflare.com:3478" }] };
 
+/** El mismo tope que pone la sala (45 por segundo, 120 de golpe): por la conexión directa nadie más lo cuidaba. */
+export function cupoDeMensajes(porSegundo = 45, rafaga = 120): (ahora: number) => boolean {
+    let quedan = rafaga, antes: number | null = null;
+    return (ahora) => {
+        quedan = Math.min(rafaga, quedan + ((ahora - (antes ?? ahora)) / 1000) * porSegundo); antes = ahora;
+        if (quedan < 1) return false;
+        quedan--; return true;
+    };
+}
+
 export function abrirSala({ juego, codigo, crear, max = 2, oyente }: { juego: string; codigo: string; crear: boolean; max?: number; oyente: Oyente }): Sala {
     const clave = claveDe(codigo), pares = new Map<number, { pc: RTCPeerConnection; canal: RTCDataChannel | null; cola: RTCIceCandidateInit[] }>();
     let ws: WebSocket | null = null, viva = true, intentos = 0, espera = 0;
@@ -63,7 +73,8 @@ export function abrirSala({ juego, codigo, crear, max = 2, oyente }: { juego: st
         if (typeof RTCPeerConnection === "undefined") return null;
         const pc = new RTCPeerConnection(HIELO), x: { pc: RTCPeerConnection; canal: RTCDataChannel | null; cola: RTCIceCandidateInit[] } = { pc, canal: null, cola: [] };
         pares.set(p, x);
-        const usar = (c: RTCDataChannel) => { x.canal = c; c.onopen = c.onclose = avisar; c.onmessage = (e) => { if (viva && typeof e.data === "string" && e.data.length < 4096) oyente.alMensaje(p, e.data); }; };
+        const cupo = cupoDeMensajes();
+        const usar = (c: RTCDataChannel) => { x.canal = c; c.onopen = c.onclose = avisar; c.onmessage = (e) => { if (viva && typeof e.data === "string" && e.data.length < 4096 && cupo(performance.now())) oyente.alMensaje(p, e.data); }; };
         pc.onicecandidate = (e) => { if (e.candidate) senal(p, { ice: e.candidate.toJSON() }); };
         pc.ondatachannel = (e) => usar(e.channel);
         // Si se corta, quien creó la sala vuelve a intentarlo; mientras, los mensajes pasan por la sala.
