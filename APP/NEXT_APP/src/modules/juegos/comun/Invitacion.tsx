@@ -25,7 +25,7 @@ export function Puestos({ yo, estan, max, conBots, todosContraTodos }: Sentados)
     // Con más de cuatro a la vista van en dos filas: así cada equipo queda en la suya y nadie se sale de la tarjeta.
     const aLaVista = conBots ? max : Math.max(2, estan.length);
     return (
-        <ul className="pt-puestos" data-dos-filas={aLaVista > 4 || undefined} aria-label="Quiénes están en la sala">
+        <ul className="pt-puestos" data-dos-filas={aLaVista > 4 || undefined} data-cuatro={aLaVista === 4 || undefined} aria-label="Quiénes están en la sala">
             {Array.from({ length: max }, (_, i) => {
                 const esta = estan.includes(i), soy = i === yo;
                 return (

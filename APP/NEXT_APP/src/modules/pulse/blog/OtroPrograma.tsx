@@ -52,8 +52,8 @@ export function OtroPrograma({ alElegir, ocupado, aviso, campo }: { alElegir: (q
                         ))}
                     </ul>
                 </div>
-                <p id={`${base}-ayuda`} className="ra-ayuda">Sirve cualquier nombre. Se busca en CISA, en la base europea de fallas y en endoflife.date.</p>
-                <p className="ra-aviso" role="status">{aviso}</p>
+                <p id={`${base}-ayuda`} className="ra-otro-ayuda">Sirve cualquier nombre. Se busca en CISA, en la base europea de fallas y en endoflife.date.</p>
+                <p className="ra-otro-aviso" role="status">{aviso}</p>
             </div>
         </form>
     );

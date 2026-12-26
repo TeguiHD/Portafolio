@@ -186,9 +186,9 @@
 .ra-campo li { padding: 11px 12px; border-radius: 8px; font-size: 16px; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere; }
 .ra-campo li:hover, .ra-campo li[aria-selected="true"] { background: color-mix(in srgb, var(--acento) 16%, transparent); }
 .ra-campo li[aria-selected="true"] { outline: 2px solid var(--acento); outline-offset: -2px; }
-.ra-ayuda { margin: 9px 0 0; color: var(--mut); font-size: 14px; line-height: 1.5; }
-.ra-aviso { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
-.ra-aviso:empty { display: none; }
+.ra-otro-ayuda { margin: 9px 0 0; color: var(--mut); font-size: 14px; line-height: 1.5; }
+.ra-otro-aviso { margin: 6px 0 0; font-size: 15px; line-height: 1.5; }
+.ra-otro-aviso:empty { display: none; }
 .ra-lista .ra-abierta h4 { margin: 14px 0 2px; font-size: 15.5px; font-weight: 650; }
 .ra-lista .ra-abierta summary + h4 { margin-top: 2px; }
 .ra-lista .ra-abierta > p { margin: 12px 0 0; color: var(--mut); font-size: 15px; line-height: 1.5; }
