@@ -51,7 +51,7 @@ export default function GeneradorDeLinks() {
     const poner = (c: Partial<Evento>) => setEvento((e) => ({ ...e, ...c })), escribir = (c: Partial<Correo>) => setCorreo((x) => ({ ...x, ...c }));
 
     if (isLoading) return null;
-    if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Generador de links"} />;
+    if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Generador de enlaces"} />;
 
     const entrada = (
         <>
@@ -145,7 +145,7 @@ export default function GeneradorDeLinks() {
         <div className="tool-page">
             <main className="tool-main pt-24 pb-12 sm:pt-28 sm:pb-16">
                 <ToolPageHeader slug={SLUG} conDonde={false} />
-                <MesaDos etiqueta="Generador de links" entrada={entrada} resultado={resultado} />
+                <MesaDos etiqueta="Generador de enlaces" entrada={entrada} resultado={resultado} />
             </main>
         </div>
     );

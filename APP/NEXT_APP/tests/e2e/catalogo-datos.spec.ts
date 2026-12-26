@@ -135,11 +135,16 @@ test("los nombres van con mayúscula solo al inicio y en siglas (también los de
     for (const [slug, s] of Object.entries(TOOLS_SEO)) expect(enEspanol(s.h1), `${slug}: ${s.h1}`).toEqual([]);
 });
 
-test("la migración renombra en la base solo lo que sigue con el nombre de fábrica", () => {
-    const sql = readFileSync("prisma/migrations/20261121130000_nombres_herramientas/migration.sql", "utf8");
+test("las migraciones renombran en la base solo lo que sigue con el nombre de fábrica", () => {
+    const sql = ["20261121130000_nombres_herramientas", "20261226190000_generador_de_enlaces"].map((m) => readFileSync(`prisma/migrations/${m}/migration.sql`, "utf8")).join("\n");
+    const cambios = [...sql.matchAll(/^UPDATE "Tool" SET name = '([^']+)' WHERE slug = '([^']+)' AND name = '([^']+)';$/gm)].map(([, nuevo, slug, viejo]) => ({ nuevo, slug, viejo }));
+    // Ningún cambio de nombre se salta la condición de «si nadie lo editó».
+    expect(sql.match(/SET name =/g)).toHaveLength(cambios.length);
+    const tras = (slug: string, nombre: string) => cambios.reduce((actual, c) => (c.slug === slug && c.viejo === actual ? c.nuevo : actual), nombre);
     for (const [slug, viejo] of Object.entries(ANTES)) {
         const nuevo = DEFAULT_TOOL_REGISTRY.find((t) => t.slug === slug)!.name;
         expect(nuevo, slug).not.toBe(viejo);
-        expect(sql, slug).toContain(`UPDATE "Tool" SET name = '${nuevo}' WHERE slug = '${slug}' AND name = '${viejo}';`);
+        expect(tras(slug, viejo), slug).toBe(nuevo);
+        expect(tras(slug, "Nombre puesto en el panel"), slug).toBe("Nombre puesto en el panel");
     }
 });
