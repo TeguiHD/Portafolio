@@ -28,7 +28,6 @@ export default function PrivacyPage() {
                     <li><strong>Probador de regex, funciones con IA:</strong> si usas «Generar con IA» o «Generar ejemplos», la descripción o el patrón (nunca el texto de prueba) van a mi servidor y de ahí al modelo Mistral que corre en Cloudflare (Workers AI). No guardo lo que escribes: en el registro de uso queda cuántos caracteres tenía, si funcionó y cuánto tardó, con un hash de tu IP en vez de la IP.</li>
                     <li><strong>Verificador DNS:</strong> el dominio que escribes va a mi servidor, que lo consulta a seis resolvedores públicos; la respuesta queda 30 segundos en memoria.</li>
                     <li><strong>Generador de contraseñas, «¿se filtró?»:</strong> si revisas una contraseña que ya usas, tu navegador calcula su huella y manda solo los 5 primeros caracteres al servicio Pwned Passwords de Have I Been Pwned, que ve tu dirección IP. La contraseña no sale de tu equipo y yo no recibo nada.</li>
-                    <li><strong>Quitar fondo y encajar al sujeto:</strong> la primera vez, el navegador descarga el modelo desde el servidor de IMG.LY (staticimgly.com); la foto no sale de tu equipo.</li>
                     <li><strong>Vista 3D del generador de QR:</strong> el visor carga el modelo desde la dirección que escribes.</li>
                 </ul>
             </>) },

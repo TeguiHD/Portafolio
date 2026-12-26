@@ -8,10 +8,11 @@
 // v9 (18-12-2026): los modelos de IA y sus Workers quedan fuera (al activarse borra las copias que guardó la v8).
 // v10 (21-12-2026): las páginas visitadas se abren sin conexión, los avisos se pueden ajustar y se renuevan solos.
 // v11 (24-12-2026): el panel es una app aparte y tiene su propia página sin conexión.
+// v12 (26-12-2026): el modelo de «Quitar fondo» sale de este sitio; se borran las copias que venían de otro servidor.
 // 25-12-2026: los casos de IA que la persona dejó listos sin internet se sirven de su propia caché (src/modules/ia/sin-internet).
-const STATIC_CACHE = "portfolio-static-v11";
-const DYNAMIC_CACHE = "portfolio-dynamic-v11";
-const PAGINAS = "portfolio-paginas-v11";
+const STATIC_CACHE = "portfolio-static-v12";
+const DYNAMIC_CACHE = "portfolio-dynamic-v12";
+const PAGINAS = "portfolio-paginas-v12";
 // La llena la página de cada caso, no este archivo: aquí solo se lee. Sin el prefijo «portfolio-» no se borra al cambiar de versión.
 const CASOS_IA = "ia-sin-internet";
 // Entradas máximas por caché: los paquetes de Next cambian de nombre en cada despliegue y sin tope se acumulan.
@@ -102,18 +103,15 @@ self.addEventListener("fetch", (event) => {
     // - Navegaciones internas de Next (RSC: cabecera «RSC» o parámetro «_rsc»). Guardarlas mostraba contenido viejo y,
     //   tras un despliegue, podían apuntar a paquetes que ya no existen.
     // - Panel, portal de clientes, acceso y APIs privadas: no quedan copias en el dispositivo.
-    // - Otros dominios: los maneja el navegador, salvo el modelo de quitar fondo (URL versionada → caché primero).
+    // - Otros dominios: los maneja el navegador.
     if (request.headers.get("RSC") || url.searchParams.has("_rsc")) return;
-    if (url.origin !== self.location.origin) {
-        if (url.hostname === "staticimgly.com") event.respondWith(cacheFirst(request));
-        return;
-    }
+    if (url.origin !== self.location.origin) return;
     // Del panel no queda ninguna copia; sin señal, se dice en vez de mostrar el error del navegador.
     if (request.mode === "navigate" && /^\/(admin|acceso)(\/|$)/.test(url.pathname)) {
         event.respondWith(fetch(request).catch(async () => (await caches.match("/panel/sin-conexion.html")) ?? Response.error()));
         return;
     }
-    if (/^\/(admin|cotizacion|acceso|cambiar-clave|aprobar|amigo-secreto|investigacion\/senales)(\/|$)/.test(url.pathname)) return;
+    if (/^\/(admin|cotizacion|acceso|cambiar-clave|aprobar|unauthorized|forbidden|amigo-secreto|investigacion\/senales)(\/|$)/.test(url.pathname)) return;
     if (url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/pulse/")) return;
     // El manifiesto cambia con la temporada (sus íconos): siempre del servidor, nunca de una copia guardada (v8).
     if (url.pathname === "/manifest.json") return;
