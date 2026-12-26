@@ -460,7 +460,7 @@ export async function processReceiptOCR(imageBase64: string): Promise<OCRResult>
         const imageMediaType = imageBase64.match(/^data:(image\/\w+);base64,/)?.[1] || "image/jpeg";
 
         const r = await pedirIA({
-            tarea: "vision", maximo: 3000, temperatura: 0.1, esperaMs: 60_000,
+            uso: "boletas", tarea: "vision", maximo: 3000, temperatura: 0.1, esperaMs: 60_000,
             mensajes: [{ rol: "sistema", texto: INSTRUCCIONES }, { rol: "usuario", texto: PEDIDO, imagen: `data:${imageMediaType};base64,${cleanBase64}` }],
         });
         if (!r.ok) return { success: false, error: AVISO_IA[r.motivo], processingTime: Date.now() - startTime };

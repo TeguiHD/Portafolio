@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
     Sun, ChartPie, Filter, Users, FileText, Package, CreditCard, Wallet, TrendingUp, IdCard, Briefcase,
-    Wrench, ChartLine, Mail, FilePlus2, UserPlus, HandCoins, ArrowLeftRight, Banknote, NotebookPen, UserCog, Bell, ListChecks, ShieldCheck, Server, Link2,
+    Wrench, ChartLine, Mail, FilePlus2, UserPlus, HandCoins, ArrowLeftRight, Banknote, NotebookPen, UserCog, Bell, ListChecks, ShieldCheck, Server, Link2, Sparkles,
 } from "lucide-react";
 import type { Role } from "@/generated/prisma/client";
 
@@ -84,6 +84,7 @@ export const GRUPOS: Grupo[] = [
             { nombre: "Auditoría", href: "/admin/audit", icono: ListChecks, permiso: "audit.view", tambien: "registro bitácora", tecla: "a" },
             { nombre: "Notificaciones", href: "/admin/notifications", icono: Bell, permiso: "notifications.view", tambien: "avisos" },
             { nombre: "Conexiones", href: "/admin/connections", icono: Link2, permiso: "connections.view", tambien: "compartir colaboración" },
+            { nombre: "IA", href: "/admin/ia", icono: Sparkles, permiso: "security.view", roles: ["SUPERADMIN"], tambien: "inteligencia artificial claude chatgpt openai clave api gasto tope" },
             { nombre: "Servidor", href: "/admin/servidor", icono: Server, permiso: "security.view", roles: ["SUPERADMIN"], tambien: "vm sistema cpu memoria disco respaldo base de datos" },
         ],
     },

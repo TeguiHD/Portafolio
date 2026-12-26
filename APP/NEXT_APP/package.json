@@ -24,6 +24,7 @@
     "seo:e2e": "playwright test tests/e2e/seo-metadata.spec.ts tests/e2e/seo-crawl.spec.ts tests/e2e/seo-links.spec.ts tests/e2e/seo-schema.spec.ts tests/e2e/seo-author.spec.ts tests/e2e/seo-headings.spec.ts tests/e2e/seo-geo.spec.ts --workers=2"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@cantoo/pdf-lib": "2.11.1",
     "@google/model-viewer": "^4.4.0",
     "@imgly/background-removal": "^1.7.0",
@@ -46,6 +47,7 @@
     "lucide-react": "^1.94.0",
     "next": "~16.5.3",
     "next-auth": "5.0.0-beta.32",
+    "openai": "^7.82.1",
     "pdfjs-dist": "6.5.438",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",

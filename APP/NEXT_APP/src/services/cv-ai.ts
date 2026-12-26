@@ -149,7 +149,7 @@ export async function generateCvSuggestion(input: CvChatInput): Promise<CvAIResu
         ...(input.conversationHistory ?? []).slice(-6).map((m): MensajeIA => ({ rol: m.role === "assistant" ? "asistente" : "usuario", texto: cortar(m.content, 1500) })),
         { rol: "usuario", texto: cortar(input.userMessage, 2000) + estado },
     ];
-    const r = await pedirIA({ tarea: "corto", mensajes, maximo: 900, temperatura: 0.3, esperaMs: 30_000 });
+    const r = await pedirIA({ uso: "cv", tarea: "corto", mensajes, maximo: 900, temperatura: 0.3, esperaMs: 30_000 });
     const latencyMs = Date.now() - inicio;
     if (!r.ok) return { success: false, action: "error", message: AVISO_IA[r.motivo], error: r.motivo, latencyMs };
     const d = leerJson(r.texto);

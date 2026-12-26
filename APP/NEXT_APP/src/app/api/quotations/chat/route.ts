@@ -326,7 +326,7 @@ export async function POST(request: NextRequest) {
         ];
 
         const r = await pedirIA({
-            tarea: "corto", maximo: 1200, temperatura: 0.3, esperaMs: 45_000,
+            uso: "propuestas", tarea: "corto", maximo: 1200, temperatura: 0.3, esperaMs: 45_000,
             mensajes: apiMessages.map((m) => ({ rol: m.role === "system" ? "sistema" : m.role === "assistant" ? "asistente" : "usuario", texto: m.content })),
         });
         if (!r.ok) return NextResponse.json({ message: AVISO_IA[r.motivo], actions: [] });
