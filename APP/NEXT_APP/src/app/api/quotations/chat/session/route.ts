@@ -1,6 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
+import { z } from "zod";
+import type { Prisma } from "@/generated/prisma/client";
+import { conPermiso } from "@/lib/permiso-api";
 import { prisma } from "@/lib/prisma";
+
+/** Mismo largo que acepta la IA; las acciones son los cambios que propuso, y juntas no pasan de 50 KB. */
+const Mensaje = z.object({
+    sessionId: z.string().min(1).max(60),
+    message: z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(8000), actions: z.unknown().refine((a) => JSON.stringify(a ?? null).length <= 50_000).optional() }),
+});
 
 // GET: Get or create session for a specific quotation (or fresh for new)
 // Query params:
@@ -8,10 +16,8 @@ import { prisma } from "@/lib/prisma";
 //   - fresh: optional - force create new session (closes existing active sessions)
 export async function GET(request: NextRequest) {
     try {
-        const session = await auth();
-        if (!session?.user?.id) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
+        const session = await conPermiso("quotations.create");
+        if (session instanceof NextResponse) return session;
 
         const { searchParams } = new URL(request.url);
         const quotationId = searchParams.get("quotationId");
@@ -121,16 +127,12 @@ export async function GET(request: NextRequest) {
 // POST: Save message to session
 export async function POST(request: NextRequest) {
     try {
-        const session = await auth();
-        if (!session?.user?.id) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
+        const session = await conPermiso("quotations.create");
+        if (session instanceof NextResponse) return session;
 
-        const { sessionId, message } = await request.json();
-
-        if (!sessionId || !message) {
-            return NextResponse.json({ error: "Datos requeridos" }, { status: 400 });
-        }
+        const pedido = Mensaje.safeParse(await request.json().catch(() => null));
+        if (!pedido.success) return NextResponse.json({ error: "Datos requeridos" }, { status: 400 });
+        const { sessionId, message } = pedido.data;
 
         // Verify session belongs to user
         const chatSession = await prisma.quotationChatSession.findFirst({
@@ -150,7 +152,7 @@ export async function POST(request: NextRequest) {
                 sessionId,
                 role: message.role,
                 content: message.content,
-                actions: message.actions || null,
+                actions: (message.actions ?? undefined) as Prisma.InputJsonValue | undefined,
             },
         });
 
@@ -167,10 +169,8 @@ export async function POST(request: NextRequest) {
 // DELETE: Close/archive session and optionally generate summary
 export async function DELETE(request: NextRequest) {
     try {
-        const session = await auth();
-        if (!session?.user?.id) {
-            return NextResponse.json({ error: "No autorizado" }, { status: 401 });
-        }
+        const session = await conPermiso("quotations.create");
+        if (session instanceof NextResponse) return session;
 
         const { searchParams } = new URL(request.url);
         const sessionId = searchParams.get("sessionId");

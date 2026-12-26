@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { verifyAdminForApi } from "@/lib/auth/dal";
+import { conPermiso } from "@/lib/permiso-api";
 import { sanitizeInput } from "@/lib/security";
 import { createAuditLog, AuditActions } from "@/lib/audit";
 import { herramientasConUso } from "@/modules/admin/herramientas/datos.server";
@@ -17,11 +17,8 @@ const TOOL_FIELD_LIMITS = {
 // GET: List all tools (admin only)
 export async function GET() {
     try {
-        // DAL pattern: Verify admin access
-        const session = await verifyAdminForApi();
-        if (!session) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const session = await conPermiso("tools.view");
+        if (session instanceof NextResponse) return session;
 
         return NextResponse.json({ tools: await herramientasConUso() });
     } catch (error) {
@@ -36,11 +33,8 @@ export async function GET() {
 // POST: Create a new tool (admin only)
 export async function POST(request: NextRequest) {
     try {
-        // DAL pattern: Verify admin access
-        const session = await verifyAdminForApi();
-        if (!session) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const session = await conPermiso("tools.create");
+        if (session instanceof NextResponse) return session;
 
         const body = await request.json();
         const { slug, name, description, icon, category, isPublic, config } = body;

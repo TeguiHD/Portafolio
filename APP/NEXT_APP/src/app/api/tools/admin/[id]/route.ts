@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { auth } from "@/lib/auth";
+import { conPermiso } from "@/lib/permiso-api";
 import { sanitizeInput } from "@/lib/security";
 import { createAuditLog, AuditActions } from "@/lib/audit";
 
@@ -18,10 +18,8 @@ export async function GET(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const session = await auth();
-        if (!session?.user || !["SUPERADMIN", "ADMIN"].includes(session.user.role)) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const session = await conPermiso("tools.view");
+        if (session instanceof NextResponse) return session;
 
         const { id } = await params;
 
@@ -178,14 +176,17 @@ export async function PATCH(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const session = await auth();
-        if (!session?.user || !["SUPERADMIN", "ADMIN"].includes(session.user.role)) {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const session = await conPermiso("tools.edit");
+        if (session instanceof NextResponse) return session;
 
         const { id } = await params;
         const body = await request.json();
         const { name, description, icon, category, isPublic, isActive, sortOrder, config } = body;
+        // Publicar o esconder una herramienta tiene su propio permiso: con «editar» no alcanza.
+        if (isPublic !== undefined || isActive !== undefined) {
+            const visibilidad = await conPermiso("tools.visibility.edit");
+            if (visibilidad instanceof NextResponse) return visibilidad;
+        }
 
         // SECURITY: Sanitize string inputs to prevent XSS
         const sanitizedData: Record<string, unknown> = {};
@@ -244,10 +245,8 @@ export async function DELETE(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
-        const session = await auth();
-        if (!session?.user || session.user.role !== "SUPERADMIN") {
-            return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const session = await conPermiso("tools.delete");
+        if (session instanceof NextResponse) return session;
 
         const { id } = await params;
 

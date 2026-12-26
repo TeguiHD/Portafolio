@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { cupoIa, SIN_CUPO_IA } from "@/lib/cupo-ia.server";
 import { z } from "zod";
 import { secureApiEndpoint } from "@/lib/api-security";
 import { AVISO_IA, pedirIA } from "@/lib/ia-panel";
@@ -255,6 +256,8 @@ export async function POST(request: NextRequest) {
         if (!lastMessage?.content) {
             return NextResponse.json({ error: "Mensaje vacío" }, { status: 400 });
         }
+
+        if (security.session && !(await cupoIa(security.session.user.id, "cotizaciones")).allowed) return NextResponse.json({ error: SIN_CUPO_IA }, { status: 429 });
 
         // Security: Sanitize user input
         const { blocked, sanitized: _sanitized, reason } = sanitizeInput(lastMessage.content);

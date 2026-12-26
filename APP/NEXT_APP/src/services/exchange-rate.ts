@@ -124,7 +124,7 @@ async function tasaDelDia(from: string, to: string): Promise<number> {
 
 async function pedirTasa(from: string, to: string): Promise<number> {
     try {
-        const response = await fetch(`${FRANKFURTER_API}/latest?from=${from}&to=${to}`);
+        const response = await fetch(`${FRANKFURTER_API}/latest?from=${from}&to=${to}`, { signal: AbortSignal.timeout(6000), redirect: "error" });
 
         if (!response.ok) {
             throw new Error(`Frankfurter API error: ${response.status}`);
@@ -140,7 +140,7 @@ async function pedirTasa(from: string, to: string): Promise<number> {
 
 async function tasaDeUnDia(from: string, to: string, date: string): Promise<number> {
     try {
-        const response = await fetch(`${FRANKFURTER_API}/${date}?from=${from}&to=${to}`);
+        const response = await fetch(`${FRANKFURTER_API}/${date}?from=${from}&to=${to}`, { signal: AbortSignal.timeout(6000), redirect: "error" });
 
         if (!response.ok) {
             throw new Error(`Frankfurter API error: ${response.status}`);

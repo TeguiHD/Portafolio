@@ -3,78 +3,28 @@ import { ipCliente } from "@/lib/ip-cliente";
 import { ipParaUso } from "@/lib/ip-uso";
 import { generateRegexWithAI, generateExamplesForRegex, generateCodeForRegex } from "@/services/regex-ia";
 import { prisma } from "@/lib/prisma";
-import { createHash, randomBytes } from "crypto";
-import { checkRateLimitAtomic } from "@/lib/rate-limit";
+import { checkRateLimit } from "@/lib/redis";
 
-// Configuration
-const RATE_LIMIT = 5;  // requests per window
-const RATE_WINDOW_MS = 5 * 60 * 1000;  // 5 minutes
-const COOKIE_NAME = "__rl_id";
+const RATE_LIMIT = 5, RATE_WINDOW_SECONDS = 5 * 60;
 const MAX_REGEX_LENGTH = 500;
 const VALID_REGEX_FLAGS = /^[gimsuydv]*$/;
 
-// Generate a simple hash
-function hash(input: string): string {
-    return createHash("sha256").update(input).digest("hex").slice(0, 32);
-}
-
-// Extract client IP
-function getClientIP(request: NextRequest): string {
-    return ipCliente(request.headers);
-}
-
-// Generate browser fingerprint from headers
-function getFingerprint(request: NextRequest): string {
-    const parts = [
-        request.headers.get("user-agent") || "",
-        request.headers.get("accept-language") || "",
-        request.headers.get("accept-encoding") || "",
-        request.headers.get("sec-ch-ua") || "",
-        request.headers.get("sec-ch-ua-platform") || "",
-    ];
-    return hash(parts.join("|"));
-}
-
-
-function generateCookieId(): string {
-    return randomBytes(16).toString("hex");
-}
-
 export async function POST(request: NextRequest) {
-    const ip = getClientIP(request);
-    const fingerprint = getFingerprint(request);
-    const existingCookieId = request.cookies.get(COOKIE_NAME)?.value;
-    const cookieId = existingCookieId || generateCookieId();
-    const isNewCookie = !existingCookieId;
-
-    // SECURITY: use stable identifiers only (IP + fingerprint) to avoid cookie-reset bypass
-    const identifier = hash(`${ip}|${fingerprint}`);
-    const rateCheck = await checkRateLimitAtomic({
-        limit: RATE_LIMIT,
-        windowMs: RATE_WINDOW_MS,
-        identifier,
-        // La IP va con hash, como en ToolUsage: el límite usa el identificador de arriba, no necesita la IP en claro.
-        metadata: { ip: ipParaUso(ip), fingerprint, cookieId },
-    });
-
-    // Build response headers
+    const ip = ipCliente(request.headers);
+    // Solo por origen: mezclarlo con el navegador dejaba empezar de cero con cambiar una cabecera.
+    const rateCheck = await checkRateLimit(`regex-ia:${ipParaUso(ip)}`, RATE_LIMIT, RATE_WINDOW_SECONDS);
     const responseHeaders: Record<string, string> = {
-        "X-RateLimit-Limit": RATE_LIMIT.toString(),
-        "X-RateLimit-Remaining": rateCheck.remaining.toString(),
-        "X-RateLimit-Reset": Math.ceil(rateCheck.resetIn / 1000).toString(),
+        "X-RateLimit-Limit": String(RATE_LIMIT),
+        "X-RateLimit-Remaining": String(rateCheck.remaining),
+        "X-RateLimit-Reset": String(rateCheck.resetIn),
     };
-
-    // Set cookie if new
-    if (isNewCookie) {
-        responseHeaders["Set-Cookie"] = `${COOKIE_NAME}=${cookieId}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=31536000`;
-    }
 
     if (!rateCheck.allowed) {
         return NextResponse.json(
             {
                 error: "Límite de solicitudes excedido",
-                message: `Espera ${Math.ceil(rateCheck.resetIn / 1000)} segundos`,
-                retryAfter: Math.ceil(rateCheck.resetIn / 1000)
+                message: `Espera ${rateCheck.resetIn} segundos`,
+                retryAfter: rateCheck.resetIn
             },
             { status: 429, headers: responseHeaders }
         );

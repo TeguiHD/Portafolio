@@ -50,24 +50,15 @@ export async function updateQuotationStatus(
             };
         }
 
-        // Transaction: Update status and create history
-        await prisma.$transaction([
-            prisma.quotation.update({
-                where: { id: input.quotationId },
-                data: { status: newStatus },
-            }),
-            prisma.quotationStatusHistory.create({
-                data: {
-                    quotationId: input.quotationId,
-                    fromStatus: currentStatus,
-                    toStatus: newStatus,
-                    changedBy: input.changedBy,
-                    reason: input.reason?.trim() || null,
-                },
-            }),
-        ]);
-
-        return { success: true };
+        // Cambia solo si sigue como se leyó: si el cliente la firmó en ese instante, no se le pisa la firma.
+        const cambio = await prisma.$transaction(async (tx) => {
+            const { count } = await tx.quotation.updateMany({ where: { id: input.quotationId, status: currentStatus }, data: { status: newStatus } });
+            if (count) await tx.quotationStatusHistory.create({
+                data: { quotationId: input.quotationId, fromStatus: currentStatus, toStatus: newStatus, changedBy: input.changedBy, reason: input.reason?.trim() || null },
+            });
+            return count > 0;
+        });
+        return cambio ? { success: true } : { success: false, error: "La propuesta cambió mientras la editabas. Recarga y revisa su estado." };
     } catch (error) {
         console.error("Error updating quotation status:", error);
         return { success: false, error: "Error al actualizar estado" };

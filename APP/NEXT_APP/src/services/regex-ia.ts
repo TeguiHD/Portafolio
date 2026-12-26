@@ -4,15 +4,15 @@
  * respuesta a cualquier cosa, así que no sirve de chat gratis.
  */
 import { AVISO_IA, leerJson, pedirIA } from "@/lib/ia-panel";
-import { checkRateLimitAtomic } from "@/lib/rate-limit";
+import { checkRateLimit } from "@/lib/redis";
 
-const DIA = 86_400_000;
+const DIA = 86_400;
 /** Tope diario de toda la herramienta: la cuota de IA es una sola y el panel también la usa. */
 const TOPE_DIARIO = 150;
 
 type Pedido = { ok: true; datos: Record<string, unknown> } | { ok: false; error: string };
 async function pedir(sistema: string, usuario: string, maximo: number, temperatura: number): Promise<Pedido> {
-    const cupo = await checkRateLimitAtomic({ identifier: "regex-ia-dia", limit: TOPE_DIARIO, windowMs: DIA });
+    const cupo = await checkRateLimit("regex-ia-dia", TOPE_DIARIO, DIA);
     if (!cupo.allowed) return { ok: false, error: AVISO_IA.cuota };
     const r = await pedirIA({ tarea: "corto", mensajes: [{ rol: "sistema", texto: sistema }, { rol: "usuario", texto: usuario }], maximo, temperatura, esperaMs: 30_000 });
     if (!r.ok) return { ok: false, error: AVISO_IA[r.motivo] };

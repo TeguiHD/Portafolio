@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse, after } from "next/server";
 import { ipCliente } from "@/lib/ip-cliente";
+import { claveUsoIp } from "@/lib/ip-uso";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/redis";
 import { SecurityLogger } from "@/lib/security-logger";
@@ -98,7 +99,7 @@ function getClientIP(request: NextRequest): string {
 export async function POST(request: NextRequest) {
     try {
         const ip = getClientIP(request);
-        const ipHash = hashIP(ip);
+        const ipHash = hashIP(claveUsoIp(ip));
         const userAgent = request.headers.get("user-agent") || undefined;
 
         // 1. Rate limiting

@@ -31,7 +31,6 @@ export default function QuotationPreview({ data }: Props) {
                             <p className="text-indigo-600 font-semibold text-sm tracking-wide">Consultoría e Ingeniería Web</p>
                             <div className="text-[11px] text-slate-400 mt-1 space-y-0.5">
                                 <p>contacto@devnico.cl</p>
-                                <p>+56 9 1234 5678</p>
                             </div>
                         </div>
                     </div>

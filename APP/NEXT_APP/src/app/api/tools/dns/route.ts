@@ -2,7 +2,7 @@ import { Resolver } from "node:dns/promises";
 import { domainToASCII } from "node:url";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/redis";
-import { ipCliente } from "@/lib/ip-cliente";
+import { origenLimite } from "@/lib/ip-uso";
 import { NextRequest, NextResponse } from "next/server";
 import { DNS_RECORD_TYPE_IDS, DNS_RESOLVER_NODES, type DnsRecordType } from "@/lib/tools/dns-resolvers";
 import { ipConInversaPublica, limpiarEntradaDns, nombreReservado } from "@/lib/tools/dns-consulta";
@@ -220,7 +220,7 @@ export async function GET(request: NextRequest) {
     if (guardada && Date.now() - guardada.at < CACHE_MS) return NextResponse.json(guardada.body);
 
     // Cada consulta son 6 preguntas a resolvedores públicos (la de correo, hasta 12 a uno; el resumen, 9): límite propio, además del general de /api.
-    const limite = await checkRateLimit(`dns:${ipCliente(request.headers)}`, 20, 60).catch(() => ({ allowed: true }));
+    const limite = await checkRateLimit(`dns:${origenLimite(request.headers)}`, 20, 60).catch(() => ({ allowed: true }));
     if (!limite.allowed) {
         return NextResponse.json({ error: "Demasiadas consultas seguidas. Prueba de nuevo en un minuto." }, { status: 429 });
     }

@@ -30,45 +30,6 @@ function isValidEmail(email: string): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-export async function getClientsWithSearchAction(query: string = "") {
-    const session = await auth();
-    if (!session?.user?.id) return [];
-
-    const clients = await prisma.quotationClient.findMany({
-        where: {
-            userId: session.user.id,
-            ...(query.trim()
-                ? {
-                      OR: [
-                          { name: { contains: query, mode: "insensitive" } },
-                          { slug: { contains: query, mode: "insensitive" } },
-                          { email: { contains: query, mode: "insensitive" } },
-                          { company: { contains: query, mode: "insensitive" } },
-                      ],
-                  }
-                : {}),
-        },
-        orderBy: { updatedAt: "desc" },
-        take: 100,
-        // Sin accessCode ni notas internas: el resultado llega al navegador.
-        select: {
-            id: true, name: true, slug: true, email: true, isActive: true, createdAt: true, updatedAt: true,
-            userId: true, company: true, rut: true, address: true, contactName: true, contactEmail: true,
-            contactPhone: true, contactRole: true, workType: true,
-
-            _count: {
-                select: {
-                    quotations: {
-                        where: { isDeleted: false }
-                    }
-                }
-            }
-        }
-    });
-
-    return clients;
-}
-
 export async function deleteClientAction(id: string) {
     if (!id) return { success: false, error: "Falta el cliente" };
 

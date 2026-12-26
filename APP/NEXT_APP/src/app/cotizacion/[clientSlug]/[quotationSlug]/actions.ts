@@ -1,12 +1,16 @@
 "use server";
 
 import { QuotationAccessService } from "@/services/quotation-access";
-import { generateAccessToken, verifyAccessToken } from "@/lib/secure-token";
+import { generateAccessToken } from "@/lib/secure-token";
 import { cookies, headers } from "next/headers";
 import { randomBytes, createHash } from "crypto";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/redis";
+import { ipCliente } from "@/lib/ip-cliente";
+import { origenLimite } from "@/lib/ip-uso";
 import { hashIdentifier } from "@/lib/security.server";
+import { paseVigente } from "@/lib/pase-cotizacion";
+import { slugsDeCotizacion } from "@/lib/slugs-cotizacion";
 import { cleanRut, formatRut, validateRut } from "@/lib/rut";
 import { limpiarPngFirma, huellaDocumento, fechaFirma, MARCA_PORTAL } from "@/lib/quotation-signature";
 import { createNotification } from "@/lib/notificationService";
@@ -39,8 +43,9 @@ export async function verifyQuotationAccessAction(
     code: string
 ) {
     const headersList = await headers();
-    // cf-connecting-ip la pone Cloudflare; el primer valor de x-forwarded-for lo puede inventar el cliente.
-    const ip = headersList.get("cf-connecting-ip")?.trim() || headersList.get("x-real-ip")?.trim() || "unknown";
+    // Antes de contar intentos: los nombres los manda el navegador y van en la clave del límite.
+    if (!slugsDeCotizacion(clientSlug, quotationSlug)) return { success: false, error: "Cotización no encontrada." };
+    const ip = ipCliente(headersList);
     const userAgent = headersList.get("user-agent") || undefined;
 
     const result = await QuotationAccessService.validateCode(
@@ -57,7 +62,8 @@ export async function verifyQuotationAccessAction(
             result.quotationId,
             clientSlug,
             quotationSlug,
-            60 * 60 * 24 // 24 hours
+            60 * 60 * 24, // 24 hours
+            result.marca,
         );
 
         // Set secure session cookie with path-specific scope
@@ -96,7 +102,7 @@ export async function verifyQuotationAccessAction(
  * enlace podría firmar a nombre del cliente. La cookie tiene que ser de esta cotización.
  */
 async function puedeFirmar(
-    quotation: { id: string; clientId: string | null; accessMode: string; codeExpiresAt: Date | null },
+    quotation: { id: string; clientId: string | null; status: string; accessMode: string; codeExpiresAt: Date | null; accessCode: string | null; client: { accessCode: string | null } | null },
     clientSlug: string,
     quotationSlug: string
 ): Promise<boolean> {
@@ -104,19 +110,11 @@ async function puedeFirmar(
     const sesion = await sesionPortal();
     // Viendo como el cliente desde el panel: solo lectura, nunca firma.
     if (sesion?.vista) return false;
-    if (sesion && sesion.slug === clientSlug && quotation.clientId === sesion.id) return true;
+    if (sesion && sesion.slug === clientSlug && quotation.clientId === sesion.id) return quotation.status !== "DRAFT";
     if (quotation.accessMode !== "code") return false;
     if (QuotationAccessService.isExpired(quotation.codeExpiresAt)) return false;
     const cookieStore = await cookies();
-    const token = cookieStore.get(`qt_access_${clientSlug}_${quotationSlug}`)?.value;
-    if (!token) return false;
-    const verificacion = verifyAccessToken(token);
-    return Boolean(
-        verificacion.valid &&
-        verificacion.payload?.quotationId === quotation.id &&
-        verificacion.payload?.clientSlug === clientSlug &&
-        verificacion.payload?.quotationSlug === quotationSlug
-    );
+    return paseVigente(cookieStore.get(`qt_access_${clientSlug}_${quotationSlug}`)?.value, quotation, clientSlug, quotationSlug);
 }
 
 export interface DatosFirmaCliente {
@@ -140,7 +138,7 @@ export async function firmarCotizacionAction(
     quotationSlug: string,
     datos: DatosFirmaCliente
 ): Promise<{ success: true; fecha: string } | { success: false; error: string }> {
-    const quotation = await QuotationAccessService.getQuotationBySlugs(clientSlug, quotationSlug);
+    const quotation = slugsDeCotizacion(clientSlug, quotationSlug) && await QuotationAccessService.getQuotationBySlugs(clientSlug, quotationSlug);
     if (!quotation || !quotation.clientId || !quotation.htmlContent?.trim()) {
         return { success: false, error: "Cotización no encontrada." };
     }
@@ -152,12 +150,9 @@ export async function firmarCotizacionAction(
     }
 
     const headersList = await headers();
-    const ip = headersList.get("cf-connecting-ip")?.trim()
-        || headersList.get("x-real-ip")?.trim()
-        || headersList.get("x-forwarded-for")?.split(",").pop()?.trim()
-        || "unknown";
+    const ip = ipCliente(headersList);
     const ipCifrada = hashIdentifier(ip);
-    const limite = await checkRateLimit(`quotation_sign:${ipCifrada}`, 5, 15 * 60);
+    const limite = await checkRateLimit(`quotation_sign:${hashIdentifier(origenLimite(headersList))}`, 5, 15 * 60);
     if (!limite.allowed) {
         return { success: false, error: "Demasiados intentos. Prueba de nuevo en 15 minutos." };
     }

@@ -10,6 +10,7 @@ import { Role } from '@/generated/prisma/client';
 import { analyzeFinancesWithAI, askFinanceQuestion, FinancialData } from "@/services/finance-ai";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
+import { cupoIa, SIN_CUPO_IA } from "@/lib/cupo-ia.server";
 
 // POST /api/finance/ai/analyze - Get AI analysis of financial data
 export async function POST(request: NextRequest) {
@@ -28,6 +29,7 @@ export async function POST(request: NextRequest) {
         const action = body.action || "analyze";
 
         const userId = session.user.id;
+        if (!(await cupoIa(userId, "finanzas")).allowed) return NextResponse.json({ error: SIN_CUPO_IA }, { status: 429 });
 
         // El mes en curso de Chile y los mismos días del anterior, sin lo que se borró.
         const now = new Date(), mes = mesDeHoy(now), actual = limites(mes), previo = anterior(mes, now);
