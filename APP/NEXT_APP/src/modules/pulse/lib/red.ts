@@ -118,7 +118,7 @@ async function leerAcotado(respuesta: Response, url: string, maxBytes = MAX_BYTE
 
 export async function pedirJson<T>(url: string, opciones: Opciones = {}): Promise<T> {
   const respuesta = await pedir(url, { tipos: ["json"], ...opciones, cabeceras: { Accept: "application/json", ...opciones.cabeceras } });
-  const texto = await leerAcotado(respuesta, url);
+  const texto = await leerAcotado(respuesta, url, opciones.maxBytes);
   try {
     return JSON.parse(texto) as T;
   } catch {

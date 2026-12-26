@@ -279,6 +279,55 @@ test("el radar responde por los programas que se marcan y los recuerda", async (
   await expect(radar.locator(".ra-veredicto")).toContainText("Marca al menos un programa");
 });
 
+test.describe("el radar con cualquier programa", () => {
+  test.use({ serviceWorkers: "block" });
+  test("sugiere al escribir, agrega con el teclado, recuerda y quita", async ({ page }) => {
+    const pedidos: unknown[] = [];
+    await page.route("**/api/pulse/radar/indice", (r) => r.fulfill({ json: { programas: [{ c: "p:zoom", n: "Zoom" }, { c: "p:zoomtext", n: "ZoomText" }] } }));
+    await page.route("**/api/pulse/radar/programa", (r) => { const d = r.request().postDataJSON() as { id?: string; q?: string }; pedidos.push(d); return r.fulfill({ json: {
+      clave: d.id ?? "q:anydesk", nombre: d.id ? "Zoom" : "AnyDesk", al: "2026-12-26", uso: { total: 0, ultimas: [] }, parecidas: [], versiones: [], faltan: [],
+      graves: { total: 1, lista: [{ cve: "CVE-2026-109390", producto: "AnyDesk", versiones: "8.0.0 <8.0.3", puntaje: 9.8, epss: 1.61, fecha: "2026-10-12", que: "permite ejecutar código ajeno en el equipo" }] },
+    } }); });
+    await page.goto("/blog");
+    test.skip(!(await page.locator("#radar").count()), "el catálogo de CISA no respondió");
+    const campo = page.getByRole("combobox", { name: "Otro programa" });
+    await campo.click(); await campo.fill("zo");
+    await expect(page.getByRole("option")).toHaveCount(2);
+    await campo.press("ArrowDown");
+    await expect(page.getByRole("option", { name: "Zoom", exact: true })).toHaveAttribute("aria-selected", "true");
+    await campo.press("Enter");
+    const ficha = page.locator(".ra-abierta", { hasText: "Zoom" });
+    await expect(ficha).toBeVisible();
+    await expect(campo).toHaveAttribute("aria-expanded", "false");
+    // Un nombre que no está entre los conocidos se busca tal como se escribió.
+    await campo.fill("AnyDesk"); await campo.press("Enter");
+    const otra = page.locator(".ra-abierta", { hasText: "AnyDesk" }).last();
+    await expect(page.locator(".ra-abierta")).toHaveCount(2);
+    await otra.locator("summary").click();
+    await expect(otra).toContainText("de la 8.0.0 a antes de la 8.0.3");
+    await expect(otra).toContainText("Gravedad 9,8 de 10");
+    expect(pedidos).toEqual([{ id: "p:zoom" }, { q: "AnyDesk" }]);
+    await page.reload();
+    await page.locator("#radar").scrollIntoViewIfNeeded();
+    await expect(page.locator(".ra-abierta")).toHaveCount(2);
+    await page.locator(".ra-abierta").first().locator("summary").click();
+    await page.getByRole("button", { name: "Quitar Zoom" }).click();
+    await expect(page.locator(".ra-abierta")).toHaveCount(1);
+    await expect(campo).toBeFocused();
+  });
+  test("la ficha de verdad responde, y lo que no es un nombre se rechaza", async ({ request }) => {
+    const pedir = (data: unknown, headers: Record<string, string> = {}) => request.post("/api/pulse/radar/programa", { data, headers });
+    const r = await pedir({ id: "p:firefox" });
+    test.skip(r.status() === 503, "las fuentes no respondieron");
+    expect(r.status()).toBe(200); expect(await r.json()).toMatchObject({ clave: "p:firefox", nombre: "Firefox" });
+    expect((await pedir({ q: "<<>>" })).status()).toBe(404);
+    expect((await pedir({ id: "p:../../x" })).status()).toBe(404);
+    expect((await pedir({})).status()).toBe(400);
+    expect((await pedir({ q: "x".repeat(2000) })).status()).toBe(413);
+    expect((await pedir({ q: "zoom" }, { "sec-fetch-site": "cross-site" })).status()).toBe(403);
+  });
+});
+
 test("el radar dice qué es nuevo desde la última visita", async ({ page }) => {
   await page.addInitScript(() => { try { if (!sessionStorage.getItem("ya")) { localStorage.setItem("radar-visita", JSON.stringify({ al: "2026-01-01", antes: null })); sessionStorage.setItem("ya", "1"); } } catch { /* sin almacenamiento */ } });
   await page.goto("/blog");
