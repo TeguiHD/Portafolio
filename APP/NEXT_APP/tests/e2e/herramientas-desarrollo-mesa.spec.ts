@@ -160,7 +160,7 @@ test.describe("mesa: JSON, colores", () => {
 const PLAN_3 = ["banner-ascii", "nginx", "esteganografia", "regex"];
 
 test.describe("mesa: banner ASCII", () => {
-    test("abre con HELLO dibujado; Borrar y Volver al ejemplo", async ({ page }) => {
+    test("abre con HOLA dibujado; Borrar y Volver al ejemplo", async ({ page }) => {
         await page.goto("/herramientas/banner-ascii");
         const vista = page.locator(".md-resultado pre");
         await expect(vista).toContainText("_");
@@ -168,7 +168,7 @@ test.describe("mesa: banner ASCII", () => {
         await page.getByRole("button", { name: "Borrar", exact: true }).click();
         await expect(page.getByRole("textbox", { name: "Texto", exact: true })).toHaveValue("");
         await page.getByRole("button", { name: "Volver al ejemplo" }).click();
-        await expect(page.getByRole("textbox", { name: "Texto", exact: true })).toHaveValue("HELLO");
+        await expect(page.getByRole("textbox", { name: "Texto", exact: true })).toHaveValue("HOLA");
     });
     test("el aviso de caracteres sin dibujo se va al volver al ejemplo", async ({ page }) => {
         await page.goto("/herramientas/banner-ascii");
