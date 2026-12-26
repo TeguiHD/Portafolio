@@ -66,7 +66,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "investigacion-adivinar", titulo: "¿Conviene decir «no sé»?", linea: "La regla que la PSU sacó y OpenAI quiere poner", arte: { cuadros: ["adivinar.png"] } },
     { nombre: "investigacion-veneno", titulo: "Veneno en los datos", linea: "¿Cuántos documentos hacen falta para envenenar un modelo?", arte: { cuadros: ["veneno.png"] } },
     { nombre: "investigacion-planta", titulo: "Una planta de agua y su PLC", linea: "Provoca fallas y cambia su programa", arte: { cuadros: ["hmi-A.png"] } },
-    ...JUEGOS.map((j): Tarjeta => ({ nombre: `juego-${j.slug}`, titulo: j.nombre, linea: j.tipo === "propio" ? (j.multijugador ? "Contra el bot o con alguien por enlace" : "Gratis y en tu navegador") : "Un juego libre, en tu navegador", arte: { pantalla: `juegos/${j.slug}.avif` } })),
+    ...JUEGOS.map((j): Tarjeta => ({ nombre: `juego-${j.slug}`, titulo: j.nombre, linea: j.tipo === "propio" ? (j.multijugador ? (j.con.includes("bot") ? "Contra el bot o con alguien por enlace" : "Entre varios, cada uno desde su teléfono") : "Gratis y en tu navegador") : "Un juego libre, en tu navegador", arte: { pantalla: `juegos/${j.slug}.avif` } })),
     { nombre: "herramienta-ar", titulo: "QR con realidad aumentada", linea: "Tu modelo 3D sobre la mesa, desde un código", arte: barrio("ferreteria") },
     ...DEFAULT_TOOL_REGISTRY.map((t): Tarjeta => ({ nombre: `herramienta-${t.slug}`, titulo: t.name, linea: "Gratis, sin registro y en tu navegador", arte: barrio("ferreteria") })),
 ];

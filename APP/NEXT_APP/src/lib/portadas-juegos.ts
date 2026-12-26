@@ -3,7 +3,7 @@
  * versión va en la dirección para que una imagen nueva no quede tapada por la anterior: es el resumen de todos los
  * archivos, y `portadas-juegos-logica.spec.ts` falla con el valor correcto si se cambia una imagen y no esto.
  */
-export const VERSION_PORTADAS = "08f10317";
+export const VERSION_PORTADAS = "b1a1d986";
 
 export const portada = (slug: string, ancho?: 640 | 960): string => `/juegos/${slug}${ancho ? `-${ancho}` : ""}.avif?v=${VERSION_PORTADAS}`;
 
