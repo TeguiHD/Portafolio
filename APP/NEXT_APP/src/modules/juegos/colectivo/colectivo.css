@@ -1,5 +1,5 @@
 /* ¿Me deja en la esquina? (prefijo co-). El colectivo 1 es turquesa con línea continua; el 2, ámbar punteado. */
-.pt[data-llena] .pt-cuerpo:has(.co-mapa) { --holgura: -56px; }
+.pt[data-llena] .pt-cuerpo:has(.co-mapa) { --holgura: -60px; }
 .pt .pt-cuerpo:has(.co-mapa) { --lado: clamp(var(--piso, 280px), min(100cqi - var(--relleno), (var(--lado-max) + var(--holgura, 40px)) * 1.2), var(--tope, 700px)); }
 @container partida (min-width: 760px) { .pt .pt-cuerpo:has(.co-mapa) { --lado: clamp(var(--piso, 280px), min(100cqi - 370px - var(--relleno), (var(--lado-max) + var(--holgura, 80px)) * 1.2), var(--tope, 760px)); } }
 .co-mapa { --co0: #2dd4bf; --co1: #fbbf24; --cop0: #f472b6; --cop1: #a5b4fc; border-radius: 22px; overflow: hidden; background: #0e1a2e; color: #e8eff9; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
