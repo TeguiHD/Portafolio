@@ -368,11 +368,12 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         secondaryKeywords: [
             "sorteo amigo secreto",
             "amigo secreto por whatsapp",
+            "amigo secreto con chat anónimo",
             "amigo invisible online",
             "amigo secreto sin papelitos",
             "amigo secreto con lista de deseos",
         ],
-        lastModified: "2026-12-10",
+        lastModified: "2026-12-26",
     },
 
     enlaces: {
@@ -475,7 +476,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "convertir avif a jpg",
             "convertir varias imágenes a la vez",
         ],
-        lastModified: "2026-12-23",
+        lastModified: "2026-12-26",
     },
 
     "comprimir-imagen": {
@@ -492,7 +493,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "optimizar imágenes para web",
             "image compressor online",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-26",
     },
 
     redimensionar: {
@@ -509,7 +510,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "redimensionar varias imágenes a la vez",
             "ajustar dimensiones de una imagen",
         ],
-        lastModified: "2026-11-20",
+        lastModified: "2026-12-26",
     },
 
     "recortar-imagen": {
