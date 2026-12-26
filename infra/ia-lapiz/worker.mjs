@@ -45,6 +45,14 @@ export function pngValido(b) {
     return ancho > 0 && alto > 0 && ancho <= MAX_LADO && alto <= MAX_LADO;
 }
 
+/** De quién es el tope: en IPv6 una casa tiene un bloque /64 entero y podría cambiar de dirección en cada pedido. */
+export function origen(ip) {
+    if (!ip?.includes(":")) return ip || "sin-ip";
+    const [a, b] = ip.toLowerCase().split("::"), izq = a ? a.split(":") : [], der = b ? b.split(":") : [];
+    const g = b === undefined ? izq : [...izq, ...Array(Math.max(0, 8 - izq.length - der.length)).fill("0"), ...der];
+    return `${g.slice(0, 4).map((x) => parseInt(x, 16).toString(16)).join(":")}::/64`;
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
@@ -55,7 +63,7 @@ export default {
         const largo = Number(request.headers.get("content-length"));
         if (Number.isFinite(largo) && largo > MAX_BYTES) return json({ error: "La imagen es muy grande." }, 413);
 
-        const ip = request.headers.get("cf-connecting-ip") ?? "sin-ip";
+        const ip = origen(request.headers.get("cf-connecting-ip"));
         const [porIp, todos] = await Promise.all([env.POR_IP.limit({ key: ip }), env.TODOS.limit({ key: "todos" })]);
         if (!porIp.success || !todos.success) {
             return json({ error: "Muchas lecturas seguidas: espera un minuto y vuelve a intentarlo." }, 429, { "Retry-After": "60" });

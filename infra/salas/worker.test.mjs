@@ -1,7 +1,7 @@
 // Pruebas de las salas sin Cloudflare:  node --test infra/salas/*.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import worker, { MAX_MENSAJE, RAFAGA, VACIA_MS, VIDA_MS } from "./worker.mjs";
+import worker, { origen, MAX_MENSAJE, RAFAGA, VACIA_MS, VIDA_MS } from "./worker.mjs";
 import { mesa } from "./mesa-de-prueba.mjs";
 
 const A = "clave-de-ana-0001", B = "clave-de-beto-002", C = "clave-de-caro-003";
@@ -59,4 +59,11 @@ test("la puerta: solo el sitio, solo WebSocket, códigos bien formados y sin pas
     assert.equal((await pedir("/salas/pichanga/abc?clave=" + A)).status, 404);
     assert.equal((await pedir("/salas/pichanga/ABC234?clave=corta")).status, 400);
     assert.equal((await pedir(bien, {}, { POR_MINUTO: { limit: async () => ({ success: false }) } })).status, 429);
+});
+
+test("el tope es por casa: en IPv6 vale el bloque /64, escrito como venga", () => {
+    assert.equal(origen("2001:db8:1:2:aaaa::1"), origen("2001:DB8:1:2:0:ffff:0:9"));
+    assert.equal(origen("2001:db8::1"), "2001:db8:0:0::/64");
+    assert.notEqual(origen("2001:db8:1:2::1"), origen("2001:db8:1:3::1"));
+    assert.equal(origen("203.0.113.9"), "203.0.113.9"); assert.equal(origen(null), "sin-ip");
 });

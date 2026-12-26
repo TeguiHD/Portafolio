@@ -12,6 +12,8 @@ CLOUDFLARE_API_TOKEN=$(cat "$CF/token")
 CLOUDFLARE_ACCOUNT_ID=$(cat "$CF/account_id")
 export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 export WRANGLER_SEND_METRICS=false
+# wrangler corre con el token a la vista: sin scripts de instalación y sin dependencias publicadas después de su propia versión.
+export npm_config_ignore_scripts=true npm_config_before=2026-12-20
 
 cd "$AQUI"
 systemd-run --user --scope -q -p MemoryMax=1500M -p MemorySwapMax=0 -- nice -n 15 npx -y "wrangler@$WRANGLER_VERSION" deploy

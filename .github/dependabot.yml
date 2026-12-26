@@ -11,12 +11,10 @@ updates:
         applies-to: security-updates
         patterns:
           - "*"
-    ignore:
-      - dependency-name: "*"
-        versions:
-          - "*beta*"
-          - "*alpha*"
-          - "*rc*"
+    # Una versión recién publicada espera una semana: los paquetes secuestrados suelen descubrirse en días. Los avisos de
+    # seguridad no esperan. Las versiones de prueba no se ignoran: next-auth v5 solo existe como beta y sus parches llegan así.
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: "github-actions"
     directory: "/"
