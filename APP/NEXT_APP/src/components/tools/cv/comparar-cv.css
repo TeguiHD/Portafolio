@@ -1,0 +1,22 @@
+/* Comparar tu CV con un aviso (prefijo cvo-). La mesa de dos lados de siempre; aquí solo la lista de lo que pide. */
+.cvo-texto { min-height: 11lh; max-height: 26lh; field-sizing: content; }
+.cvo-leido { padding-bottom: 8px; border-bottom: 1px solid var(--linea); font-size: 15px; line-height: 1.5; }
+.cvo-leido summary { min-height: 40px; align-content: center; color: var(--txt); cursor: pointer; }
+.cvo-leido :is(ul, p) { margin: 0 0 10px; color: var(--mut); } .cvo-leido ul { padding-left: 1.2em; }
+.cvo-fallo { display: grid; gap: 8px; padding-left: 14px; border-left: 4px solid var(--cvo, var(--linea-2)); }
+.cvo-fallo[data-decision="postula"] { --cvo: #2ea36a; } .cvo-fallo[data-decision="adapta"] { --cvo: #e0a526; } .cvo-fallo[data-decision="aprende"] { --cvo: #4f8fe0; } .cvo-fallo[data-decision="pasa"] { --cvo: #e0565b; }
+.cvo-fallo p { margin: 0; font-size: 16px; line-height: 1.5; }
+.cvo-fallo strong { display: block; font-size: clamp(26px, 3vw, 34px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.cvo-fallo span { color: var(--mut); }
+.cvo-grupo { display: grid; gap: 6px; }
+.cvo-grupo h3 { margin: 0; font-size: 17px; font-weight: 650; }
+.cvo-grupo > p, .cvo-grupo > ul:not(.cvo-lista) { margin: 0; font-size: 15.5px; line-height: 1.5; }
+.cvo-grupo > ul:not(.cvo-lista) { display: grid; gap: 8px; padding-left: 1.2em; }
+.cvo-grupo a { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; }
+.cvo-lista { margin: 0; padding: 0; list-style: none; }
+.cvo-lista li { display: grid; grid-template-columns: 7.6em minmax(0, 1fr); gap: 2px 14px; padding: 10px 0; border-bottom: 1px solid var(--linea); }
+.cvo-lista li > b { font-size: 14.5px; font-weight: 650; line-height: 1.5; color: var(--mut); }
+.cvo-lista [data-cumple="si"] > b { color: var(--sube); } .cvo-lista [data-cumple="no"] > b { color: var(--error); } .cvo-lista [data-cumple="parcial"] > b { color: var(--txt); }
+.cvo-lista p { margin: 0; font-size: 15.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.cvo-lista small { display: block; margin-top: 2px; color: var(--mut); font-size: 14px; line-height: 1.45; }
+@media (max-width: 480px) { .cvo-lista li { grid-template-columns: minmax(0, 1fr); } }

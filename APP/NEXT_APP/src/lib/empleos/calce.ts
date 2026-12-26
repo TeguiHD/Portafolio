@@ -83,6 +83,18 @@ export function mapaDelCv(cv: CvParaCalce): Map<string, string[]> {
     return mapa;
 }
 
+/** Palabras que acompañan a los años sin decir de qué son: «en cargos similares», «en el área». */
+const SIN_TEMA = /^(?:cargos?|puestos?|roles?|funci|simil|area|rubro|sector|indust|empres|labor|gener|mismo|misma|afin|equipo|trabaj|experi|compro|minimo|minima|menos|ano|anos|posici|relaci|years?|position|similar|with|field)/;
+const raiz = (w: string) => w.slice(0, 6);
+
+/** De qué son los años que pide la frase: un cargo («como analista de datos») o un tema («en minería»). */
+function temaDe(frase: string): { palabras: string[]; frase: string; cargo: boolean } | null {
+    const m = /(?:a[nñ]os?|experiencia|years?|experience)[^,.;:()]*?\s(como|en|as an?|in)\s+(?:el |la |los |las |un |una )?([^,.;:()]+)/i.exec(frase);
+    if (!m) return null;
+    const palabras = (plano(m[2]!).match(/[a-z]{4,}/g) ?? []).filter((w) => !SIN_TEMA.test(w));
+    return palabras.length ? { palabras, frase: m[2]!.trim(), cargo: /^(?:como|as)/i.test(m[1]!) } : null;
+}
+
 function medir(x: Exigencia, cv: CvParaCalce, mapa: Map<string, string[]>, anios: number, hoy: Date): Medida {
     const base = { ...x, evidencia: [] as string[], faltan: [] as string[] };
     const p = plano(x.texto);
@@ -104,8 +116,16 @@ function medir(x: Exigencia, cv: CvParaCalce, mapa: Map<string, string[]>, anios
         return { ...base, cumple, evidencia, faltan: x.cualquiera && tiene.length ? [] : faltan, ...(nota ? { nota } : {}) };
     }
     if (x.anios !== undefined) {
+        const enTexto = (n: number) => n.toLocaleString("es-CL"), tema = temaDe(x.texto);
+        if (tema && anios >= x.anios) {
+            // Los años valen si son de eso: diez de garzona no son diez de analista.
+            const raices = tema.palabras.map(raiz), con = cv.experiencias.filter((e) => (plano(tema.cargo ? e.cargo : [e.cargo, e.empresa, e.descripcion ?? "", ...e.logros].join(" ")).match(/[a-z]{4,}/g) ?? []).some((w) => raices.includes(raiz(w))));
+            const suyos = aniosDe(con, hoy), donde = tema.cargo ? `como ${con[0]?.cargo}` : `en ${con[0]?.empresa}`, evidencia = suyos ? [`${enTexto(suyos)} años ${con.length > 1 ? `en ${con.length} trabajos` : donde}`] : [];
+            if (suyos >= x.anios) return { ...base, cumple: "si", evidencia };
+            return { ...base, cumple: "parcial", evidencia, nota: suyos ? `${tema.cargo ? "Con ese cargo" : "En eso"} tu CV muestra ${enTexto(suyos)} años; en total suma ${enTexto(anios)}` : `Tu CV suma ${enTexto(anios)} años, pero no nombra «${tema.frase}»` };
+        }
         const cumple: Cumple = anios >= x.anios ? "si" : anios >= x.anios * 0.65 ? "parcial" : "no";
-        return { ...base, cumple, evidencia: anios ? [`${anios.toLocaleString("es-CL")} años sumados en tu experiencia`] : [], ...(cumple !== "si" ? { nota: `Pide ${x.anios} años y tu CV suma ${anios.toLocaleString("es-CL")}` } : {}) };
+        return { ...base, cumple, evidencia: anios ? [`${enTexto(anios)} años sumados en tu experiencia`] : [], ...(cumple !== "si" ? { nota: `Pide ${x.anios} años y tu CV suma ${enTexto(anios)}` } : {}) };
     }
     if (x.clase === "idioma") {
         const [nombre, re] = IDIOMAS.find(([, r]) => r.test(p)) ?? ["inglés", IDIOMAS[0]![1]];

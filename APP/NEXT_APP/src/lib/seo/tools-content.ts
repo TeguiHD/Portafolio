@@ -812,6 +812,17 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         lastModified: "2026-12-22",
     },
 
+    "comparar-cv": {
+        slug: "comparar-cv",
+        title: "Comparar tu CV con una Oferta de Trabajo, Gratis",
+        description:
+            "Pega tu CV y un aviso: ve qué requisitos cubres, cuáles te faltan y qué conviene destacar antes de postular. Corre en tu navegador y no se guarda nada.",
+        h1: "Comparar tu CV con un aviso de trabajo",
+        primaryKeyword: "comparar cv con oferta de trabajo",
+        secondaryKeywords: ["adaptar cv a una oferta", "analizar curriculum gratis", "revisar cv online", "palabras clave para el cv", "cv para ats", "requisitos excluyentes"],
+        lastModified: "2026-12-26",
+    },
+
     "comparar-textos": {
         slug: "comparar-textos",
         title: "Comparar Textos Online Gratis: Mira Qué Cambió entre Dos",

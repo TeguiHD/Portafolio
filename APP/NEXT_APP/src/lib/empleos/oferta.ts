@@ -63,7 +63,8 @@ function seccionDe(linea: string): { seccion: Seccion; resto: string } | null {
         if (!m) continue;
         const dos = linea.indexOf(":");
         if (dos >= 0 && dos < 60) return { seccion: /no excluyente/.test(p.slice(0, 60)) ? "deseable" : seccion, resto: linea.slice(dos + 1).trim() };
-        if (p.length <= 48 && !/[.;,]$/.test(p)) return { seccion, resto: "" };
+        // «Conocimientos de Tableau» es un requisito, no un título: nombra algo concreto.
+        if (p.length <= 48 && !/[.;,]$/.test(p) && detectar(linea).length === 0) return { seccion, resto: "" };
     }
     return null;
 }
@@ -193,6 +194,8 @@ export interface DatosOferta {
 }
 
 /** Lo que conviene mirar con cuidado antes de gastar tiempo. Cada una con su motivo y la frase que la provoca. */
+const PROHIBIDO = /\b(?:edad (?:entre|de|desde|hasta|maxima|minima|ideal|requerida)|(?:entre|de) \d{2} (?:y|a) \d{2} anos(?! de experiencia)|(?:menor(?:es)?|hasta|maximo) (?:de |los )?\d{2} anos(?! de experiencia)|(?:sexo|genero) (?:femenino|masculino)|solo (?:hombres|mujeres|varones|damas|senoritas)|(?:buena|excelente) presencia|(?:cv|curriculum|foto(?:grafia)?) (?:con foto(?:grafia)?|(?:actual|reciente|de cuerpo entero))|solter[oa]s?|sin hijos)\b/;
+
 export function leerAlertas(o: DatosOferta, exigencias = leerExigencias(o.texto), hoy = new Date()): Alerta[] {
     const alertas: Alerta[] = [], lista = frases(o.texto), nivel = seniorityDe(o.titulo, o.texto);
     const busca = (re: RegExp) => lista.find((f) => re.test(plano(f.texto)))?.texto;
@@ -222,6 +225,9 @@ export function leerAlertas(o: DatosOferta, exigencias = leerExigencias(o.texto)
     if (presion) pon("presion", false, "El aviso adelanta un ritmo exigente", "Pregunta por la rotación del equipo y por qué está abierto el cargo.", presion);
     const pagar = busca(/\b(?:pagar? (?:una|la|el) (?:capacitacion|curso|inscripcion|matricula)|costo de (?:capacitacion|inscripcion)|deposito inicial|inversion inicial|enviar (?:foto|copia) (?:del|de tu) carnet|clave unica|datos bancarios)\b/);
     if (pagar) pon("estafa", true, "Pide dinero o datos delicados", "Una empresa seria no cobra por postular ni pide tu clave. No sigas sin verificarla.", pagar);
+    // Artículo 2 del Código del Trabajo: un aviso no puede exigirlo. «Sin distinción de edad ni sexo» dice lo contrario.
+    const ilegal = lista.find((f) => { const p = plano(f.texto); return PROHIBIDO.test(p) && !/\bsin (?:distincion|importar|limite)|independiente|no discrimin|inclusi|igualdad|diversidad/.test(p); })?.texto;
+    if (ilegal) pon("discrimina", true, "Exige algo que la ley no permite pedir", "Un aviso no puede poner como requisito la edad, el sexo, el estado civil ni la apariencia. Se puede denunciar en la Dirección del Trabajo.", ilegal);
     const gratis = busca(/\b(?:prueba tecnica no remunerada|proyecto de prueba|semana de prueba|dia de prueba|unpaid (?:trial|test)|take[- ]home)\b/);
     if (gratis) pon("prueba", false, "Tiene una prueba que haces en tu casa", "Pregunta cuántas horas toma. Más de cuatro sin pago es mucho.", gratis);
 

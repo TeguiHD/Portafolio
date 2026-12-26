@@ -545,6 +545,16 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
             { nombre: "MediaStream Recording (W3C)", url: "https://www.w3.org/TR/mediastream-recording/" },
         ],
     },
+    "comparar-cv": {
+        para: "Saber si vale la pena postular a un aviso y qué ajustar en el CV antes de mandarlo, sin entregárselo a nadie.",
+        reviso: "La Dirección del Trabajo, sobre lo que un aviso no puede exigir, y las recomendaciones de un servicio universitario de empleo sobre qué archivos leen los sistemas de selección.",
+        funciona: "Corre en tu navegador y sin IA. Separa el aviso en lo que exige, lo que prefiere y las funciones; busca cada cosa en tu CV y dice de qué trabajo la sacó. Los períodos que se cruzan se cuentan una vez. Lo excluyente pesa el triple.",
+        comprueba: "Las pruebas leen CV inventados escritos de cuatro formas, suman sus años, revisan que no dé por cubierto algo que el CV no dice y que un aviso que pide edad o sexo quede marcado.",
+        fuentes: [
+            { nombre: "Qué condiciones de un aviso son discriminatorias (Dirección del Trabajo)", url: "https://www.dt.gob.cl/portal/1628/w3-article-95023.html" },
+            { nombre: "Cómo leen un CV los sistemas de selección (Santa Monica College)", url: "https://www.smc.edu/student-support/career-services/get-the-job/stem/resume-writing/the-secret-to-applicant-tracking-systems.php" },
+        ],
+    },
     "comparar-textos": {
         para: "Ver qué cambió entre dos versiones de un texto, un contrato o un código sin leer las dos completas.",
         reviso: "El algoritmo de Myers para encontrar la menor cantidad de cambios entre dos textos y la documentación de jsdiff 9, que lo implementa.",
