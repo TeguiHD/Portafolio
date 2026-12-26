@@ -45,6 +45,14 @@ test.describe("voz: análisis", () => {
         expect(sube.rangoSemitonos).toBeLessThan(13);
     });
 
+    test("de una voz grave a una aguda, con sus armónicos y algo de ruido, da la fundamental y no su octava", () => {
+        let s = 7; const azar = () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32 - 0.5;
+        for (const f of [75, 98, 123, 171, 233, 310, 390]) {
+            const voz = Float32Array.from({ length: HZ * 2 }, (_, i) => [0.12, 0.2, 0.14, 0.07, 0.04].reduce((v, a, k) => v + a * Math.sin((2 * Math.PI * f * (k + 1) * i) / HZ + k), 0.04 * azar()));
+            expect(Math.abs(tonoDe(voz, HZ)!.medianaHz / f - 1), `${f} Hz`).toBeLessThan(0.01);
+        }
+    });
+
     test("sin voz no hay tono ni volumen", () => {
         expect(tonoDe(new Float32Array(HZ * 2), HZ)).toBeNull();
         expect(volumenDe(new Float32Array(HZ * 2), HZ)).toBeNull();

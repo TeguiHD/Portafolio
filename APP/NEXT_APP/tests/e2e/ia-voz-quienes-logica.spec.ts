@@ -116,6 +116,6 @@ test.describe("transcribir por trozos", () => {
     test("medir el tono de un cuarto de hora no congela la página", () => {
         const x = Float32Array.from({ length: HZ * 900 }, (_, i) => 0.3 * Math.sin((2 * Math.PI * 200 * i) / HZ)), antes = performance.now(), r = analizar([], x, HZ);
         expect(Math.abs(r.tono!.medianaHz - 200)).toBeLessThan(4);
-        expect(performance.now() - antes).toBeLessThan(6000);
+        expect(performance.now() - antes).toBeLessThan(1500); // Unos 150 ms; con la búsqueda completa eran 7.500.
     });
 });

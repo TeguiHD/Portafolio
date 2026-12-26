@@ -83,40 +83,61 @@ const MAX_TRAMOS_TONO = 5600;
 /** Bajo esto (dBFS) un tramo es silencio. */
 const SILENCIO_DB = -50;
 
+/** Cuánto se parece un tramo a sí mismo corrido en cada desfase de `de` a `a` (1 = igual); la energía de la parte corrida se lleva de un desfase al siguiente. */
+function parecido(t: Float32Array, n: number, de: number, a: number): Float32Array {
+    const r = new Float32Array(a - de + 1);
+    let base = 0, e = 0;
+    for (let i = 0; i < n; i++) { base += t[i] * t[i]; e += t[i + de] * t[i + de]; }
+    for (let lag = de; lag <= a; lag++) {
+        let s = 0;
+        for (let i = 0; i < n; i++) s += t[i] * t[i + lag];
+        r[lag - de] = s / Math.sqrt(base * e || 1);
+        e = Math.max(0, e - t[lag] * t[lag] + (lag < a ? t[lag + n] * t[lag + n] : 0));
+    }
+    return r;
+}
+
+/** La búsqueda gruesa va con una de cada cuatro muestras (el promedio de las cuatro): dieciséis veces menos cuentas. */
+const GRUESO = 4;
+
 /**
  * El tono de la voz: la frecuencia fundamental de cada tramo con sonido, por autocorrelación normalizada entre 70 y
- * 400 Hz (el rango de la voz hablada), con interpolación parabólica del pico. Devuelve la mediana y el rango entre los
- * percentiles 10 y 90, en semitonos. Sin tramos con voz, null.
+ * 400 Hz (el rango de la voz hablada), con interpolación parabólica del pico. Los picos se buscan a grandes rasgos y se
+ * afinan con todas las muestras. Devuelve la mediana y el rango entre los percentiles 10 y 90, en semitonos. Sin tramos con voz, null.
  */
 export function tonoDe(audio: Float32Array, hz: number): Tono | null {
-    const minLag = Math.floor(hz / 400), maxLag = Math.ceil(hz / 70);
+    const minLag = Math.floor(hz / 400), maxLag = Math.ceil(hz / 70), de = Math.floor(minLag / GRUESO) - 1, a = Math.ceil(maxLag / GRUESO) + 1;
     const f0: number[] = [];
-    const todos = tramos(audio, hz), salto = Math.max(1, todos.length / MAX_TRAMOS_TONO);
+    const todos = tramos(audio, hz), salto = Math.max(1, todos.length / MAX_TRAMOS_TONO), chico = new Float32Array(Math.floor(Math.round(hz * 0.064) / GRUESO));
     for (let k = 0; k < todos.length; k += salto) {
         const t = todos[Math.floor(k)];
         if (db(rms(t)) < SILENCIO_DB + 10) continue;
-        const n = t.length - maxLag;
+        const n = t.length - maxLag - 1;
         if (n <= 0) continue;
-        let energia0 = 0;
-        for (let i = 0; i < n; i++) energia0 += t[i] * t[i];
-        const corr = new Float32Array(maxLag + 2);
-        for (let lag = minLag - 1; lag <= maxLag + 1; lag++) {
-            let s = 0, e = 0;
-            for (let i = 0; i < n; i++) { s += t[i] * t[i + lag]; e += t[i + lag] * t[i + lag]; }
-            corr[lag] = s / Math.sqrt(energia0 * e || 1);
-        }
+        for (let i = 0; i < chico.length; i++) { let s = 0; for (let j = 0; j < GRUESO; j++) s += t[i * GRUESO + j]; chico[i] = s / GRUESO; }
+        const vista = parecido(chico, chico.length - a, de, a);
+        /** El pico con todas las muestras, cerca de un desfase grueso: [desfase afinado, parecido]. */
+        const afinar = (g: number): [number, number] | null => {
+            const i0 = Math.max(minLag, g * GRUESO - GRUESO), i1 = Math.min(maxLag, g * GRUESO + GRUESO), c = parecido(t, n, i0 - 1, i1 + 1);
+            let m = 1;
+            for (let i = 2; i < c.length - 1; i++) if (c[i] > c[m]) m = i;
+            if (c[m] < c[m - 1] || c[m] < c[m + 1]) return null;
+            const curva = c[m - 1] - 2 * c[m] + c[m + 1];
+            return [i0 - 1 + m + (curva === 0 ? 0 : (0.5 * (c[m - 1] - c[m + 1])) / curva), c[m]];
+        };
+        const picos: number[] = [];
+        for (let i = 1; i < vista.length - 1; i++) if (vista[i] >= vista[i - 1] && vista[i] >= vista[i + 1]) picos.push(i);
+        if (!picos.length) continue;
+        const alto = picos.reduce((x, y) => (vista[y] > vista[x] ? y : x)), tope = afinar(de + alto);
+        if (!tope || tope[1] < 0.6) continue;
         // El primer pico alto evita confundir la fundamental con su subarmónico.
-        let mejor = -1;
-        let tope = 0;
-        for (let lag = minLag; lag <= maxLag; lag++) tope = Math.max(tope, corr[lag]);
-        if (tope < 0.6) continue;
-        for (let lag = minLag; lag <= maxLag; lag++) {
-            if (corr[lag] >= 0.9 * tope && corr[lag] >= corr[lag - 1] && corr[lag] >= corr[lag + 1]) { mejor = lag; break; }
+        let mejor = tope;
+        for (const i of picos) {
+            if (i >= alto) break;
+            const p = vista[i] >= 0.8 * vista[alto] ? afinar(de + i) : null;
+            if (p && p[1] >= 0.9 * tope[1]) { mejor = p; break; }
         }
-        if (mejor < 0) continue;
-        const a = corr[mejor - 1], b = corr[mejor], c = corr[mejor + 1];
-        const ajuste = a - 2 * b + c === 0 ? 0 : (0.5 * (a - c)) / (a - 2 * b + c);
-        f0.push(hz / (mejor + ajuste));
+        f0.push(hz / mejor[0]);
     }
     if (f0.length < 5) return null;
     f0.sort((x, y) => x - y);
