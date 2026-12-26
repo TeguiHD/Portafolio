@@ -128,15 +128,20 @@
 .pt-sala form > div { display: flex; gap: 8px; }
 .pt-sala form label { color: var(--mut); font-size: 15px; }
 /* Lo mismo sobre la cancha, mientras no se juega. */
-.pt-previa { --mut: #c3cee2; --txt: #fff; --linea-2: rgb(255 255 255 / .4); display: grid; justify-items: center; gap: 14px; max-width: min(92cqi, 360px); padding: 22px 26px; border-radius: 20px; background: rgb(9 13 22 / .78); color: #fff; text-align: center; }
-.pt-previa .pt-puestos:not([data-dos-filas]) { grid-auto-flow: column; grid-template-columns: none; gap: 22px; }
-.pt-previa .pt-puestos[data-dos-filas] { gap: 12px 20px; }
+.pt-previa { --mut: #c3cee2; --txt: #fff; --linea-2: rgb(255 255 255 / .4); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; max-width: min(92cqi, 360px); padding: 22px 26px; border-radius: 20px; background: rgb(9 13 22 / .78); color: #fff; text-align: center; }
+.pt-previa .pt-puestos { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px clamp(12px, 5cqi, 22px); }
+/* Cuatro en fila no caben en la tarjeta de un teléfono: van de a dos. */
+@container encima (max-width: 440px) { .pt-previa .pt-puestos[data-cuatro] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 26px; } }
+.pt-previa .pt-puestos[data-dos-filas] { display: grid; gap: 12px clamp(6px, calc(10cqi - 22px), 20px); }
+.pt-previa > .boton.lleno { min-width: min(180px, 100%); }
+@container encima (max-width: 340px) { .pt-previa { padding: 18px 16px; } }
 .pt-previa p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 /* En una cancha chica (el teléfono, o acostado) los puestos ya están al lado: aquí quedan la frase y el botón. */
 :is(.pi-centro, .po-centro, .ra-centro, .du-centro, .cc-centro) { container: encima / size; }
 /* Con la tarjeta de la sala encima, un marcador en cero solo estorba. */
 :is(.pi-escenario, .po-escenario, .ra-escenario, .du-escenario)[data-momento="antes"]:has(.pt-previa) :is(.pi-tanteo, .po-tanteo, .ra-tanteo, .du-gente) { visibility: hidden; }
 @container encima (max-height: 370px) { .pt-previa .pt-puestos[data-dos-filas] { display: none; } }
+@container encima (max-width: 440px) and (max-height: 400px) { .pt-previa .pt-puestos[data-cuatro] { display: none; } }
 @container encima (max-height: 290px) { .pt-previa { gap: 9px; padding: 12px 16px; } .pt-previa .pt-puestos, .pt-previa p[data-larga] { display: none; } .pt-previa p { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .pt-puestos b { animation: none !important; } }
 html[data-pausa] .pt-puestos li[data-espera] b { animation: none; }

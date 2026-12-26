@@ -42,3 +42,17 @@ test("ninguna animación con el mismo nombre hace dos cosas distintas", () => {
     }
     expect([...cuerpos].filter(([, m]) => m.size > 1).map(([n, m]) => `${n}: ${[...m.values()].sort().join(" y ")}`).sort()).toEqual([]);
 });
+
+/** El 26-12-2026 un interruptor nuevo del panel tomó una clase que ya existía y le tapó la casilla a la hoja de atajos. */
+test("en el panel, cada clase se define una sola vez", () => {
+    const donde = new Map<string, string[]>();
+    for (const f of archivos(RAIZ).filter((x) => familia(x.slice(RAIZ.length + 1)) === "panel")) {
+        let hondo = 0, previo = "";
+        for (const c of limpio(f)) {
+            if (c === "{") { const s = previo.trim(); if (hondo === 0 && /^\.[a-z][\w-]*$/.test(s)) donde.set(s, [...(donde.get(s) ?? []), f.slice(RAIZ.length + 1)]); hondo++; previo = ""; }
+            else if (c === "}") { hondo--; previo = ""; } else previo += c;
+        }
+    }
+    expect(donde.size).toBeGreaterThan(50);
+    expect([...donde].filter(([, d]) => d.length > 1).map(([c, d]) => `${c}: ${d.join(" y ")}`).sort()).toEqual([]);
+});
