@@ -47,9 +47,9 @@ test.describe("sin navegador", () => {
         expect(claveUsoIp("203.0.113.7")).toBe("203.0.113.7");
         const ruta = leer("src/app/api/tools/regex-ai/route.ts");
         expect(ruta).not.toMatch(/ip:\s*ip\b/);
-        // Tampoco en el registro del límite de usos (RateLimitEntry), escrito abreviado: metadata: { ip, … }.
-        expect(ruta).not.toMatch(/metadata:\s*\{\s*ip\s*[,}]/);
-        expect((ruta.match(/ip: ipParaUso\(ip\)/g) ?? []).length).toBe(4); // tres en ToolUsage y una en RateLimitEntry
+        expect((ruta.match(/ip: ipParaUso\(ip\)/g) ?? []).length).toBe(3);
+        // El límite de usos tampoco la lleva: va en Redis, con el hash en la clave.
+        expect(ruta).toContain("checkRateLimit(`regex-ia:${ipParaUso(ip)}`");
     });
 
     test("el límite de pedidos del proxy cuenta una IPv6 por su /64 (cambiar el final de la dirección no lo salta)", () => {
@@ -62,16 +62,11 @@ test.describe("sin navegador", () => {
         expect(leer("src/proxy.ts")).toContain("claveLimiteProxy(");
     });
 
-    test("ninguna ruta guarda la IP sin hash en el registro de límites (RateLimitEntry)", () => {
-        // El canje de enlaces del portal la guardaba tal cual (24-11-2026); la tabla estaba vacía, no hubo filas que borrar.
-        const raiz = "src/app/api";
-        const rutas = (readdirSync(raiz, { recursive: true }) as string[]).filter((r) => r.endsWith("route.ts"))
-            .map((r) => `${raiz}/${r}`).filter((r) => leer(r).includes("checkRateLimitAtomic("));
-        expect(rutas.length).toBeGreaterThanOrEqual(2);
-        for (const r of rutas) {
-            const metadatos = [...leer(r).matchAll(/metadata:\s*\{([^}]*)\}/g)].map((m) => m[1]!);
-            for (const m of metadatos) if (/\bip\b/.test(m)) expect(m, r).toMatch(/ip:\s*ipParaUso\(/);
-        }
+    test("los límites de pedidos no dejan nada en la base", () => {
+        // El canje de enlaces del portal guardaba la IP tal cual en RateLimitEntry (24-11-2026). Desde el 26-12-2026 todos van en Redis y vencen solos.
+        const codigo = (readdirSync("src", { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.startsWith("generated"));
+        expect(codigo.length).toBeGreaterThan(500);
+        expect(codigo.filter((f) => /rateLimitEntry|RateLimitEntry/.test(leer(`src/${f}`)))).toEqual([]);
     });
 
     test("resembrar no pisa lo editado en el panel y no queda la semilla vieja de 28", () => {

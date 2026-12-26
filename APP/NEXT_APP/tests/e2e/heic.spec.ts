@@ -44,7 +44,7 @@ test("imágenes a PDF acepta HEIC", async ({ page }) => {
 
 for (const [slug, algo] of [["convertir-imagen", /reparto/], ["comprimir-imagen", /reparto/], ["redimensionar", /reparto/], ["recortar-imagen", /reparto/], ["quitar-fondo", /mirador/], ["marca-agua", /reparto/], ["paleta-colores", /#[0-9a-f]{6}/i], ["favicon", /logo/], ["convertir-ico", /logo/]] as const) {
     test(`probar con un ejemplo: ${slug}`, async ({ page, context }) => {
-        await context.route("https://staticimgly.com/**", (r) => r.abort("failed"));
+        await context.route("**/ia/relieve/fondo-1.7.0/**", (r) => r.abort("failed"));
         await page.goto(`/herramientas/${slug}`); await page.getByRole("button", { name: "Probar con un ejemplo" }).first().click();
         await expect(page.locator("main")).toContainText(algo, { timeout: 30_000 });
     });

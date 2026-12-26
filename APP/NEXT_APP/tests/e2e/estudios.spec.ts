@@ -26,7 +26,7 @@ test.describe("/investigacion/aprende", () => {
         await page.getByRole("textbox", { name: "Comienzo" }).fill("puert"); await expect(page.locator(".ap-barras li").first()).toContainText("o", { timeout: 10_000 });
         await expect(page.locator(".ap-leyenda b").first()).toHaveText(/^\d+,\d$/); expect(await page.locator(".ap-mapa text[data-vocal]").count()).toBeGreaterThanOrEqual(5);
         await page.locator(".ap-mandos").getByRole("button", { name: "Pausar" }).click(); await expect(page.locator(".ap-cuenta")).toContainText("En pausa"); await page.waitForTimeout(400); const quieto = await paso(); await page.waitForTimeout(700); expect(await paso()).toBe(quieto);
-        await page.getByRole("textbox", { name: "Comienzo" }).fill("san "); await page.getByRole("button", { name: "Que termine la frase" }).click(); await expect(page.locator(".ap-mas .ap-salidas li")).toHaveCount(8); for (const t of await page.locator(".ap-mas .ap-salidas li").allTextContents()) expect(t).toMatch(/^san/);
+        await page.getByRole("textbox", { name: "Comienzo" }).fill("san "); await page.getByRole("button", { name: "Que termine la frase" }).click(); await expect(page.locator(".apr-mas .ap-salidas li")).toHaveCount(8); for (const t of await page.locator(".ap-mas .ap-salidas li").allTextContents()) expect(t).toMatch(/^san/);
         await page.locator(".ap-mandos").getByRole("button", { name: "Seguir" }).click(); await expect.poll(paso, { timeout: 15_000 }).toBeGreaterThan(quieto); expect(mal).toEqual([]); expect(manda.filter((m) => /san |puert/.test(m))).toEqual([]);
     });
     test("un texto propio: pide lo suficiente y se entrena con él sin enviarlo", async ({ page }) => {

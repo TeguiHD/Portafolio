@@ -27,7 +27,7 @@ const ilegibles = (page: Page | Frame) => page.evaluate(() => {
 
 for (const tema of ["claro", "oscuro"]) for (const slug of HERRAMIENTAS) {
     test(`${slug}, en ${tema}: todo se lee`, async ({ page, context }) => {
-        await context.route("https://staticimgly.com/**", (r) => r.abort("failed")); await page.emulateMedia({ reducedMotion: "reduce" });
+        await context.route("**/ia/relieve/fondo-1.7.0/**", (r) => r.abort("failed")); await page.emulateMedia({ reducedMotion: "reduce" });
         await page.addInitScript((t) => localStorage.setItem("tema", t), tema); await page.goto(`/herramientas/${slug}`); await expect(page.locator("html")).toHaveAttribute("data-tema", tema);
         // La página ya se ve antes de responder: si el primer intento llega muy temprano, se repite.
         await expect(async () => {
