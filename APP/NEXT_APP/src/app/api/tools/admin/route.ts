@@ -38,6 +38,11 @@ export async function POST(request: NextRequest) {
 
         const body = await request.json();
         const { slug, name, description, icon, category, isPublic, config } = body;
+        // Igual que al editar: crearla ya publicada pide además el permiso de publicar.
+        if (isPublic === true) {
+            const visibilidad = await conPermiso("tools.visibility.edit");
+            if (visibilidad instanceof NextResponse) return visibilidad;
+        }
 
         // Validate required fields
         if (!slug || !name) {
@@ -83,7 +88,7 @@ export async function POST(request: NextRequest) {
                 description: sanitizedDescription,
                 icon: sanitizedIcon,
                 category: sanitizedCategory,
-                isPublic: isPublic ?? false,
+                isPublic: isPublic === true,
                 sortOrder: (maxOrder._max.sortOrder ?? 0) + 1,
                 config,
             },
