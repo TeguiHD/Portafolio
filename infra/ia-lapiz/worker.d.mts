@@ -5,3 +5,4 @@ export declare function limpiarLectura(t: unknown): string;
 export declare function pngValido(b: Uint8Array): boolean;
 declare const worker: { fetch(peticion: Request, env: unknown): Promise<Response> };
 export default worker;
+export declare function origen(ip: string | null): string;

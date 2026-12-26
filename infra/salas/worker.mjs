@@ -16,6 +16,14 @@ const CLAVE = /^[\w-]{16,64}$/;
 
 const no = (status, extra = {}) => new Response(null, { status, headers: { "Cache-Control": "no-store", ...extra } });
 
+/** De quién es el tope: en IPv6 una casa tiene un bloque /64 entero y podría cambiar de dirección en cada pedido. */
+export function origen(ip) {
+    if (!ip?.includes(":")) return ip || "sin-ip";
+    const [a, b] = ip.toLowerCase().split("::"), izq = a ? a.split(":") : [], der = b ? b.split(":") : [];
+    const g = b === undefined ? izq : [...izq, ...Array(Math.max(0, 8 - izq.length - der.length)).fill("0"), ...der];
+    return `${g.slice(0, 4).map((x) => parseInt(x, 16).toString(16)).join(":")}::/64`;
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url), m = RUTA.exec(url.pathname);
@@ -23,7 +31,7 @@ export default {
         if (request.headers.get("Upgrade")?.toLowerCase() !== "websocket") return no(426, { Upgrade: "websocket" });
         if (request.headers.get("Origin") !== env.ORIGEN) return no(403);
         if (!CLAVE.test(url.searchParams.get("clave") ?? "")) return no(400);
-        const ip = request.headers.get("CF-Connecting-IP") ?? "sin-ip";
+        const ip = origen(request.headers.get("CF-Connecting-IP"));
         if (env.POR_MINUTO && !(await env.POR_MINUTO.limit({ key: ip })).success) return no(429, { "Retry-After": "60" });
         // A la sala solo le llega lo que necesita: ni cookies, ni la dirección de quien entra.
         const dentro = new URL("https://sala/"); for (const k of ["clave", "crear", "max"]) if (url.searchParams.has(k)) dentro.searchParams.set(k, url.searchParams.get(k));
