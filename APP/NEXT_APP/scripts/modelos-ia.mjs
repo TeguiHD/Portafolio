@@ -32,6 +32,9 @@
  *   donde pnpm ya comprobó su integridad contra pnpm-lock.yaml; el modelo de español se baja con su SHA-256.
  * - Censurar una imagen: YuNet (Shiqi Yu, MIT), el modelo de 230 KB de opencv_zoo que encuentra caras; corre con el ONNX
  *   Runtime de «Tararea».
+ * - Quitar fondo: IS-Net en media precisión y el ONNX Runtime que publica IMG.LY para @imgly/background-removal, en trozos de 4 MB cuyo
+ *   nombre es su propio SHA-256. Antes los pedía el navegador a staticimgly.com: era el único código de otro servidor que corría aquí.
+ *   Van en la carpeta de Relieve por la regla de caché de Cloudflare.
  * - Fotos HEIC en las herramientas de imagen: libheif (LGPL-3.0) compilado a WebAssembly, tal como lo publica libheif-js,
  *   con su licencia al lado. Dónde está su código fuente se dice en public/ia/heic.worker.js, que es quien lo usa.
  *
@@ -277,6 +280,13 @@ const REEMPACADOS = [
     ["2239f64b-dfc4-41c1-9e06-d532dce7b246", "vocab.spm", "76b9ef220b22cec379f097852ca6312cabf065d5ddfb05149d5af31aa050ec22", "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad"],
 ].map(([id, nombre, suma, abierto]) => ({ url: `${MOZILLA}${id}.zst`, sha256: suma, abierto, destino: `voz/traduccion-mozilla-3.0/${nombre}.gz` }));
 
+/** Quitar fondo: del índice que publica IMG.LY, solo lo que usa la app (el procesador, sin tarjeta gráfica). */
+const FONDO = {
+    origen: "https://staticimgly.com/@imgly/background-removal-data/1.7.0/dist/", destino: "relieve/fondo-1.7.0",
+    indice: "4e2a359d0436f1e55cb0e4e29a1c943f5d86d639ba4f4b5ea874a699b1f742d3",
+    usa: ["/onnxruntime-web/ort-wasm-simd-threaded.wasm", "/onnxruntime-web/ort-wasm-simd-threaded.mjs", "/models/isnet_fp16"],
+};
+
 const sha256 = (datos) => createHash("sha256").update(datos).digest("hex");
 const existe = (p) => access(p).then(() => true, () => false);
 
@@ -344,6 +354,17 @@ for (const r of REEMPACADOS) {
     const abierto = zstdDecompressSync(await bajar(r.url, r.sha256));
     if (sha256(abierto) !== r.abierto) throw new Error(`${r.destino}: SHA-256 ${sha256(abierto)} al abrirlo, se esperaba ${r.abierto}`);
     await guardar(r.destino, gzipSync(abierto, { level: 9 }));
+}
+{
+    const lista = join(FONDO.destino, "resources.json"), hay = await existe(join(PUBLICO, lista));
+    const indice = JSON.parse(hay ? await readFile(join(PUBLICO, lista), "utf8") : (await bajar(`${FONDO.origen}resources.json`, FONDO.indice)).toString("utf8"));
+    const suyos = Object.fromEntries(FONDO.usa.map((k) => [k, indice[k]]));
+    // El índice llegó con su suma comprobada y cada trozo se comprueba contra el nombre que trae ahí.
+    for (const { name } of Object.values(suyos).flatMap((r) => r.chunks)) {
+        if (!/^[0-9a-f]{64}$/.test(name)) throw new Error(`Quitar fondo: trozo con un nombre inesperado (${name})`);
+        if (!(await vigente(join(FONDO.destino, name), name))) await guardar(join(FONDO.destino, name), await bajar(FONDO.origen + name, name));
+    }
+    if (!hay) await guardar(lista, Buffer.from(JSON.stringify(suyos)));
 }
 for (const p of INSTALADOS) {
     let raiz = await realpath(join(APP, "node_modules", p.desde ?? p.paquete));

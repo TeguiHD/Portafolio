@@ -31,7 +31,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
     "quitar-fondo": {
         para: "Separar a la persona u objeto del fondo de una foto y bajar un PNG transparente o con un color, retocando el borde con un pincel.",
         reviso: "remove.bg, el 21-11-2026: frente a él se dejó a la vista que la descarga sale sin marca de agua, porque es cierto y es una diferencia. El recorte sigue la documentación de @imgly/background-removal 1.7.0.",
-        funciona: "Corre en tu navegador con @imgly/background-removal 1.7.0 y su modelo IS-Net, que se descarga de staticimgly.com la primera vez y queda guardado. Trabaja en segundo plano para que el avance y el botón de cancelar sigan respondiendo; la foto no se sube.",
+        funciona: "Corre en tu navegador con @imgly/background-removal 1.7.0 y su modelo IS-Net, que se descarga de este mismo sitio la primera vez y queda guardado. Trabaja en segundo plano para que el avance y el botón de cancelar sigan respondiendo; la foto no se sube.",
         comprueba: "Las pruebas bloquean el modelo y revisan el editor manual: el pincel deja el centro transparente, deshacer y rehacer funcionan y el PNG descargado mide 320 × 240. El recorte automático todavía no tiene prueba.",
         fuentes: [
             { nombre: "@imgly/background-removal", url: "https://github.com/imgly/background-removal-js" },

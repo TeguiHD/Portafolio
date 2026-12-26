@@ -1,3 +1,5 @@
+import { publicPathFondo } from "./fondo-config";
+
 export type BackgroundProgress = (key: string, current: number, total: number) => void;
 
 // Older browsers can still use IMG.LY's regular canvas implementation.
@@ -63,7 +65,7 @@ export class BackgroundProcessor {
             fallbackProgress = (...values) => { if (id === this.sequence) onProgress(...values); };
             try {
                 const { removeBackground } = await import("@imgly/background-removal");
-                return await removeBackground(file, { progress: reportFallback, output: { format: "image/png", quality: 1 } });
+                return await removeBackground(file, { progress: reportFallback, publicPath: publicPathFondo(), output: { format: "image/png", quality: 1 } });
             } finally { fallbackProgress = null; }
         });
         fallbackQueue = result.catch(() => undefined);
