@@ -32,6 +32,8 @@ export async function guardarOferta(entrada: { portal: string; externo: string; 
     const lista = empresa ? await ofertasDeEmpresa(empresa).catch(() => [] as OfertaWeb[]) : (await buscarOfertas(busqueda, PORTALES[portal].alcance)).ofertas;
     const o = lista.find((x) => x.portal === portal && x.externo === externo);
     if (!o) return { error: "El portal ya no muestra esa oferta. Vuelve a buscar." };
+    // De estos solo se conoce el resumen: la oferta completa se lee en su página, igual que al importar un enlace.
+    if (o.resumida) return importarOferta(o.enlace);
     if (o.texto.length < 40) return { error: "La oferta casi no trae descripción. Ábrela en el portal y agrégala a mano." };
     let nueva: { id: string };
     try {

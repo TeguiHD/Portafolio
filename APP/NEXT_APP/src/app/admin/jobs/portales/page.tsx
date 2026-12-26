@@ -5,7 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { calcular } from "@/lib/empleos/calce";
 import { nombreHabilidad } from "@/lib/empleos/habilidades";
 import { desdeChile } from "@/lib/empleos/oferta";
-import { PORTALES, relevancia, type OfertaWeb } from "@/lib/empleos/portales";
+import { PORTALES, POR_ENLACE, relevancia, type OfertaWeb } from "@/lib/empleos/portales";
+import { queBuscar } from "@/lib/empleos/que-buscar";
 import { escribirSueldo } from "@/lib/empleos/sueldo-oferta";
 import { aCalce, cargarCv } from "@/services/empleos/analisis";
 import { buscarOfertas } from "@/services/empleos/buscar";
@@ -57,8 +58,27 @@ export default async function PortalesPage({ searchParams }: { searchParams: Pro
                     <Resultados userId={s.user.id} q={q} donde={donde} orden={orden} conSueldo={p.sueldo === "1"} soloChile={p.chile === "1"} />
                 </Suspense>
             ) : (
-                <p className="text-[var(--mut)]">Prueba con <a className={`${ENLACE} underline`} href="?q=full+stack">full stack</a>, <a className={`${ENLACE} underline`} href="?q=next.js">next.js</a> o <a className={`${ENLACE} underline`} href="?q=ciberseguridad">ciberseguridad</a>.</p>
+                <Suspense fallback={null}><Sugeridas userId={s.user.id} /></Suspense>
             )}
+            <section aria-labelledby="por-enlace" className="border-t border-[var(--linea)] pt-6">
+                <h3 id="por-enlace" className="text-lg font-semibold text-[var(--txt)]">{q ? `Busca «${q}» también en` : "También puedes buscar en"}</h3>
+                <p className="mt-1 max-w-[68ch] text-sm text-[var(--mut)]">Estos portales no aceptan que un programa busque por ti. Se abren con tu búsqueda; cuando una oferta te interese, copia su enlace e <a href="/admin/jobs/search?importar=1" className={`${ENLACE} underline`}>impórtala aquí</a>. Desde el teléfono basta con Compartir y elegir Panel.</p>
+                <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-1">
+                    {POR_ENLACE.map((x) => <li key={x.nombre}><a href={x.busqueda(q || "desarrollador")} target="_blank" rel="noopener noreferrer" className={`${ENLACE} inline-flex min-h-10 items-center gap-1.5`}>{x.nombre}<ExternalLink className="size-3.5" aria-hidden="true" /><span className="sr-only"> (otra pestaña)</span></a></li>)}
+                </ul>
+            </section>
+        </div>
+    );
+}
+
+/** Con qué partir, según el CV principal. */
+async function Sugeridas({ userId }: { userId: string }) {
+    const cv = await cargarCv(userId), lista = cv ? queBuscar(aCalce(cv)) : [];
+    if (!lista.length) return <p className="text-[var(--mut)]">Escribe un cargo o una tecnología para empezar.</p>;
+    return (
+        <div>
+            <p className="text-[var(--mut)]">Según tu CV principal, puedes partir por:</p>
+            <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1">{lista.map((t) => <li key={t}><a className={`${ENLACE} inline-flex min-h-10 items-center underline`} href={`?q=${encodeURIComponent(t)}`}>{t}</a></li>)}</ul>
         </div>
     );
 }
@@ -102,6 +122,7 @@ async function Resultados({ userId, q, donde, orden, conSueldo, soloChile }: { u
                                 {chile === false && <li className={`${CHIP} text-amber-400`}>No acepta gente de Chile</li>}
                                 {o.postulantes !== null && <li className={CHIP}>{o.postulantes.toLocaleString("es-CL")} postulantes</li>}
                                 {o.publicada && <li className={CHIP}>{hace(o.publicada)}</li>}
+                                {o.resumida && <li className={CHIP}>Solo el resumen: guárdala para leerla entera</li>}
                             </ul>
                         </div>
                         <div className="flex items-center gap-2 md:flex-col md:items-end">

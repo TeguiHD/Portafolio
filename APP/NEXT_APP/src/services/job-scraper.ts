@@ -1,4 +1,5 @@
 import { JSDOM } from "jsdom";
+import { fetchPublico } from "@/lib/red-publica";
 import { htmlATexto } from "@/lib/empleos/oferta";
 import { leerSueldo, type Moneda, type Periodo, type SueldoOferta } from "@/lib/empleos/sueldo-oferta";
 
@@ -39,18 +40,13 @@ const FETCH_TIMEOUT_MS = 20_000;
 const MAX_HTML_SIZE = 2_000_000;
 const MAX_REDIRECTS = 5;
 
-// Browser-like headers to reduce bot detection
+// Se presenta como lo que es. Antes decía ser un Chrome para que no lo reconocieran: si un portal no quiere programas, se respeta y
+// la oferta se pega a mano.
 const FETCH_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "User-Agent": "panel-empleos/1.0",
+    "Accept": "text/html,application/xhtml+xml",
     "Accept-Language": "es-CL,es;q=0.9,en-US;q=0.8,en;q=0.7",
     "Accept-Encoding": "gzip, deflate, br",
-    "Cache-Control": "no-cache",
-    "Pragma": "no-cache",
-    "Sec-Fetch-Dest": "document",
-    "Sec-Fetch-Mode": "navigate",
-    "Sec-Fetch-Site": "none",
-    "Upgrade-Insecure-Requests": "1",
 };
 
 export type SupportedJobSource =
@@ -380,12 +376,9 @@ type TorreOpportunity = {
 async function fetchTorreApi(slug: string): Promise<TorreOpportunity | null> {
     const url = `https://torre.ai/api/opportunities/${slug}`;
     try {
-        const res = await fetch(url, {
-            headers: { ...FETCH_HEADERS, Accept: "application/json" },
-            signal: AbortSignal.timeout(8000),
-        });
+        const res = await fetchPublico(url, { headers: { ...FETCH_HEADERS, Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
         if (!res.ok) return null;
-        return (await res.json()) as TorreOpportunity;
+        return JSON.parse(await leerConTope(res, 2_000_000)) as TorreOpportunity;
     } catch {
         return null;
     }
@@ -738,12 +731,13 @@ export function validateVacancyUrl(rawUrl: string): {
 
 /**
  * Sigue las redirecciones a mano y valida cada salto igual que la dirección original. Con «follow», una redirección abierta
- * en cualquiera de los portales permitidos bastaba para que el servidor pidiera una dirección de su red interna.
+ * en cualquiera de los portales permitidos bastaba para que el servidor pidiera una dirección de su red interna. fetchPublico
+ * además mira a qué IP se conecta: un portal que apunte su nombre hacia adentro tampoco sirve.
  */
 async function pedirOferta(inicio: URL, signal: AbortSignal): Promise<Response> {
     let url = inicio;
     for (let salto = 0; salto <= MAX_REDIRECTS; salto++) {
-        const response = await fetch(url, { method: "GET", redirect: "manual", signal, headers: FETCH_HEADERS });
+        const response = await fetchPublico(url, { signal, headers: FETCH_HEADERS });
         const destino = response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;
         if (!destino) return response;
         await response.body?.cancel();
