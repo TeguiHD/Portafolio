@@ -40,7 +40,7 @@
 .tn-inicio li button:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; text-decoration-color: var(--tn-bien); }
 .tn-inicio li button:focus-visible { outline: 2px solid var(--tn-bien); outline-offset: 2px; border-radius: 6px; }
 .tn-inicio > .boton { justify-self: start; }
-.tn-inicio h3 { margin: 0 0 2px; color: var(--tn-bien); font-size: 15px; font-weight: 600; }
+.tn-inicio h2 { margin: 0 0 2px; color: var(--tn-bien); font-size: 15px; font-weight: 600; }
 .tn-modo { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .tn-modo label { position: relative; display: grid; cursor: pointer; }
 .tn-modo input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }

@@ -121,7 +121,7 @@ export function Turno({ enVentana }: PropsEscena) {
                                 <fieldset className="tn-modo"><legend className="pt-anuncio">Cómo quieres jugar</legend>
                                     {([[false, "Con guía", "Eliges qué hacer y se explica cada comando. No hace falta saber nada."], [true, "Por mi cuenta", "Escribes tú los comandos, con pistas si te atascas."]] as const).map(([v, n, d]) => <label key={n}><input type="radio" name={`${idCampo}-modo`} checked={libre === v} onChange={() => elegirModo(v)} /><span><b>{n}</b>{d}</span></label>)}
                                 </fieldset>
-                                {GRUPO.map((g) => <div key={g}><h3 aria-level={2}>{GRUPOS[g]}</h3><ol>{CASOS.map((c, i) => c.grupo === g && <li key={c.id}><button type="button" onClick={() => abrir(i)}><b>{c.nombre}</b><span>{hechos[c.id] ? resuelto(hechos[c.id]!) : c.llama}</span></button></li>)}</ol></div>)}
+                                {GRUPO.map((g) => <div key={g}><h2>{GRUPOS[g]}</h2><ol>{CASOS.map((c, i) => c.grupo === g && <li key={c.id}><button type="button" onClick={() => abrir(i)}><b>{c.nombre}</b><span>{hechos[c.id] ? resuelto(hechos[c.id]!) : c.llama}</span></button></li>)}</ol></div>)}
                                 <button type="button" className="boton lleno" onClick={() => abrir(Math.max(0, CASOS.findIndex((c) => !hechos[c.id])))}>{total === 0 ? "Contestar el primero" : faltan ? "Contestar el siguiente" : "Empezar de nuevo"}</button>
                             </div>
                         ) : <>
