@@ -804,6 +804,26 @@ model Setting {
   updatedAt DateTime @updatedAt
 }
 
+/// Lo que gastó cada día la IA con las claves del dueño. Solo cuentas: ni lo que se preguntó ni lo que respondió.
+model IaConsumo {
+  id        String   @id @default(cuid())
+  /// Día en hora de Chile.
+  dia       DateTime @db.Date
+  proveedor String
+  modelo    String
+  uso       String
+  consultas Int      @default(0)
+  entrada   Int      @default(0)
+  cache     Int      @default(0)
+  salida    Int      @default(0)
+  /// Millonésimas de dólar.
+  costo     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([dia, proveedor, modelo, uso])
+  @@index([dia])
+}
+
 model Tool {
   id          String      @id @default(cuid())
   slug        String      @unique

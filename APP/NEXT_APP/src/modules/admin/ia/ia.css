@@ -1,0 +1,49 @@
+/* La página de IA del panel. Mismo lenguaje que el resto: líneas, sin cajas. */
+.ia-panel :is(input[type="radio"], input[type="checkbox"]) { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--acento); }
+.ia-panel :is(input[type="radio"], input[type="checkbox"]):focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.ia-mal { margin: 6px 0 0; font-size: 14px; color: var(--ad-mal, #f87171); }
+:root[data-tema="claro"] .ia-mal { color: #b91c1c; }
+
+.ia-claves { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.ia-claves > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px 32px; padding: 18px 0; border-bottom: 1px solid var(--linea); }
+.ia-claves h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--txt); }
+.ia-clave-datos p { margin: 2px 0 0; font-size: 15px; color: var(--mut); }
+.ia-clave-datos p[data-bien="true"] { color: #34d399; }
+.ia-clave-datos p[data-bien="false"] { color: #f87171; }
+:root[data-tema="claro"] .ia-clave-datos p[data-bien="true"] { color: #047857; }
+:root[data-tema="claro"] .ia-clave-datos p[data-bien="false"] { color: #b91c1c; }
+.ia-clave-campo, .ia-clave-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+.ia-clave-campo input { flex: 1 1 200px; width: auto; min-width: 0; }
+.ia-clave-botones { align-self: center; justify-content: flex-end; }
+
+.ia-cuentas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; margin: 0; padding: 16px 0; border-block: 1px solid var(--linea); font-size: 15px; }
+.ia-cuentas dt { color: var(--mut); }
+.ia-cuentas dd { margin: 2px 0 0; color: var(--mut); font-variant-numeric: tabular-nums; }
+.ia-cuentas strong { font-size: 20px; font-weight: 600; color: var(--txt); }
+/* Dibujado aquí: cada navegador pinta su medidor con un verde distinto. */
+.ia-cuentas meter { appearance: none; display: block; width: 100%; height: 6px; margin-top: 10px; border: 0; border-radius: 3px; background: var(--linea); overflow: hidden; }
+.ia-cuentas meter::-webkit-meter-inner-element, .ia-cuentas meter::-webkit-meter-bar { height: 6px; border: 0; border-radius: 3px; background: var(--linea); }
+.ia-cuentas meter::-webkit-meter-optimum-value { background: var(--acento); }
+.ia-cuentas meter::-moz-meter-bar { background: var(--acento); }
+.ia-usos { width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.ia-usos :is(th, td) { padding: 10px 0; border-bottom: 1px solid var(--linea); font-weight: 400; text-align: right; color: var(--txt); }
+.ia-usos :is(th, td):first-child { text-align: left; }
+.ia-usos thead th { font-size: 14px; color: var(--mut); }
+
+.ia-ajustes fieldset { min-width: 0; margin: 0; padding: 20px 0; border: 0; border-bottom: 1px solid var(--linea); }
+.ia-ajustes legend { float: left; width: 100%; padding: 0; font-size: 16px; font-weight: 600; color: var(--txt); }
+.ia-ajustes fieldset > p { clear: both; margin: 0 0 12px; max-width: 62ch; font-size: 15px; color: var(--mut); }
+.ia-ajustes > button { margin-top: 20px; }
+.ia-opciones { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.ia-opciones label, .ia-niveles label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 15px; color: var(--txt); cursor: pointer; }
+.ia-niveles label { padding: 10px 0; border-top: 1px solid var(--linea); }
+.ia-niveles label > span:last-child { margin-inline-start: auto; color: var(--mut); text-align: right; font-variant-numeric: tabular-nums; }
+.ia-niveles strong { display: block; font-weight: 600; }
+.ia-niveles small { font-size: 14px; color: var(--mut); }
+.ia-topes { display: grid; grid-template-columns: repeat(2, minmax(0, 180px)); gap: 20px; }
+
+@media (max-width: 720px) {
+    .ia-claves > li { grid-template-columns: minmax(0, 1fr); }
+    .ia-clave-botones { justify-content: flex-start; }
+    .ia-cuentas { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+}

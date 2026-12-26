@@ -104,7 +104,7 @@ const formaAnalisis = z.object({
 
 export async function analyzeFinancesWithAI(data: FinancialData): Promise<AnalysisResult> {
     const inicio = Date.now();
-    const r = await pedirIA({ tarea: "texto", mensajes: [{ rol: "sistema", texto: FINANCE_SYSTEM_PROMPT }, { rol: "usuario", texto: buildAnalysisPrompt(data) }], maximo: 2500, temperatura: 0.3, esperaMs: 60_000 });
+    const r = await pedirIA({ uso: "finanzas", tarea: "texto", mensajes: [{ rol: "sistema", texto: FINANCE_SYSTEM_PROMPT }, { rol: "usuario", texto: buildAnalysisPrompt(data) }], maximo: 2500, temperatura: 0.3, esperaMs: 60_000 });
     const latencyMs = Date.now() - inicio;
     if (!r.ok) return { success: false, error: AVISO_IA[r.motivo], latencyMs };
     const e = formaAnalisis.safeParse(leerJson(r.texto));
@@ -188,6 +188,6 @@ Mantén la respuesta en 2-3 párrafos máximo.`;
                 .map((c) => c.name)
                 .join(", ")}`;
 
-    const r = await pedirIA({ tarea: "corto", mensajes: [{ rol: "sistema", texto: systemPrompt }, { rol: "usuario", texto: `${contextSummary}\n\nPregunta: ${question}` }], maximo: 700, temperatura: 0.4 });
+    const r = await pedirIA({ uso: "finanzas", tarea: "corto", mensajes: [{ rol: "sistema", texto: systemPrompt }, { rol: "usuario", texto: `${contextSummary}\n\nPregunta: ${question}` }], maximo: 700, temperatura: 0.4 });
     return r.ok ? { success: true, answer: r.texto } : { success: false, error: AVISO_IA[r.motivo] };
 }

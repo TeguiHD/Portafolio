@@ -87,7 +87,7 @@ export async function leerConIA(userId: string, analisisId: string): Promise<{ l
     };
     const medidas = (c?.exigencias ?? []).slice(0, 24).map((x) => `- [${x.tipo}] ${x.texto.slice(0, 160)} → ${x.cumple}${x.nota ? ` (${x.nota})` : ""}`).join("\n");
     const r = await pedirIA({
-        tarea: "texto", maximo: 3600, temperatura: 0.2, esperaMs: 55_000,
+        uso: "empleos", tarea: "texto", maximo: 3600, temperatura: 0.2, esperaMs: 55_000,
         mensajes: [
             { rol: "sistema", texto: SISTEMA },
             { rol: "usuario", texto: `Hoy es ${new Date().toISOString().slice(0, 10)}.\n\nOFERTA: ${a.vacancy.title} en ${a.vacancy.company}\n${a.vacancy.description.slice(0, 9000)}\n\nCV (años de experiencia sumados: ${c?.aniosCv ?? "?"}):\n${JSON.stringify(suyo).slice(0, 16_000)}\n\nYA MEDIDO:\n${medidas}` },
