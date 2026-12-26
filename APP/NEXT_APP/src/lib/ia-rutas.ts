@@ -24,6 +24,7 @@ export const RUTAS_MODELOS_IA: { carpetas: readonly string[]; archivos: readonly
         "relieve/depth-anything-v2-small-4472b73",
         "relieve/slimsam-77-uniform-5850ab4",
         "relieve/colorea-sig17-1",
+        "relieve/fondo-1.7.0",
         "documentos/pdfjs-6.5.438",
         "documentos/tesseract-7.0.0",
         "documentos/libheif-1.23.7",
