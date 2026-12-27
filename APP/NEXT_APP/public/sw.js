@@ -113,6 +113,9 @@ self.addEventListener("fetch", (event) => {
     }
     if (/^\/(admin|cotizacion|acceso|cambiar-clave|aprobar|unauthorized|forbidden|amigo-secreto|plan|investigacion\/senales)(\/|$)/.test(url.pathname)) return;
     if (url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/pulse/")) return;
+    // El juego del perfil de GitHub: el servidor acepta la jugada solo si llega la marca de que la persona tocó el enlace
+    // (Sec-Fetch-User), y esa marca se pierde si el pedido se reenvía desde aquí.
+    if (url.pathname.startsWith("/gh/")) return;
     // El manifiesto cambia con la temporada (sus íconos): siempre del servidor, nunca de una copia guardada (v8).
     if (url.pathname === "/manifest.json") return;
     // Los modelos de IA (/ia/<caso>/…: decenas de MB, con versión e inmutables) ya quedan en la caché HTTP; otra copia aquí

@@ -1,6 +1,7 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { runInNewContext } from "node:vm";
 import { execFileSync } from "node:child_process";
-import { existsSync } from "node:fs";
+
 import { expect, test } from "@playwright/test";
 import { FALLAS, fechaLarga, urlCommit } from "../../src/lib/fallas";
 import { csvSeguimiento, seguimiento, textosSeguimiento, type MedicionCorreo } from "../../src/lib/indice/seguimiento";
@@ -48,4 +49,13 @@ test("los enlaces al código van a la rama publicada y a carpetas que existen", 
         const [, rama, ruta] = /Portafolio\/(?:tree|blob)\/([^/]+)\/APP\/NEXT_APP\/(.+)$/.exec(e)!;
         expect(rama, e).toBe("main"); expect(existsSync(ruta), e).toBe(true);
     }
+});
+
+test("el service worker no toca el juego del perfil de GitHub: si lo reenvía, se pierde la marca de que lo tocó una persona", () => {
+    const oyentes: Record<string, (e: unknown) => void> = {};
+    const promesa = { then: () => promesa, catch: () => promesa };
+    runInNewContext(readFileSync("public/sw.js", "utf8"), { self: { location: { origin: "https://devnico.cl" }, addEventListener: (t: string, f: (e: unknown) => void) => { oyentes[t] = f; } }, URL, Response, Request, caches: { match: () => promesa, open: () => promesa }, fetch: () => promesa, console });
+    const atiende = (ruta: string) => { let si = false; oyentes.fetch({ request: { method: "GET", mode: "navigate", url: `https://devnico.cl${ruta}`, headers: new Headers({ accept: "text/html" }) }, respondWith: () => { si = true; }, waitUntil: () => {} }); return si; };
+    expect(atiende("/juegos")).toBe(true);
+    for (const r of ["/gh/jugar/3", "/gh/marcador/oscuro.svg", "/gh/columna/0/claro.svg"]) expect(atiende(r), r).toBe(false);
 });
