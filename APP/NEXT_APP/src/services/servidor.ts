@@ -5,7 +5,9 @@ import { readFile, statfs } from "node:fs/promises";
 import { prisma } from "@/lib/prisma";
 import { getRedisClient } from "@/lib/redis";
 import { logger } from "@/lib/logger";
+import { tituloCaida, vueltaCaida } from "@/lib/caidas";
 import { leerReinicios, type EstadoServidor } from "@/lib/estado-servidor";
+import { caidasAbiertas } from "@/services/caidas";
 
 /**
  * El estado de la máquina, leído desde adentro del contenedor con lo que cualquier proceso puede leer.
@@ -76,9 +78,9 @@ async function copiaFuera() {
 const reinicios = async () => leerReinicios(await leer(process.env.ESTADO_REINICIOS || "/estado/reinicios.json"));
 
 export async function estadoServidor(): Promise<EstadoServidor> {
-    const [m, d, s, b, r, copia, afuera, solo] = await Promise.all([intentar("memoria", memoria), intentar("disco", disco), sitio(), intentar("base", base), intentar("redis", redis), intentar("respaldo", respaldo), intentar("copia fuera", copiaFuera), intentar("reinicios", reinicios)]);
+    const [m, d, s, b, r, copia, afuera, solo, caidas] = await Promise.all([intentar("memoria", memoria), intentar("disco", disco), sitio(), intentar("base", base), intentar("redis", redis), intentar("respaldo", respaldo), intentar("copia fuera", copiaFuera), intentar("reinicios", reinicios), intentar("caídas", caidasAbiertas)]);
     return {
-        memoria: m, disco: d, sitio: s, base: b, redis: r, respaldo: copia, copiaFuera: afuera, reinicios: solo ?? [], carga: { minuto: os.loadavg()[0]!, nucleos: os.availableParallelism() }, maquinaDesde: new Date(Date.now() - os.uptime() * 1000),
+        memoria: m, disco: d, sitio: s, base: b, redis: r, respaldo: copia, copiaFuera: afuera, reinicios: solo ?? [], caidas: (caidas ?? []).map((c) => ({ titulo: tituloCaida(c), vuelta: vueltaCaida(c) })), carga: { minuto: os.loadavg()[0]!, nucleos: os.availableParallelism() }, maquinaDesde: new Date(Date.now() - os.uptime() * 1000),
         servicios: { correo: !!(process.env.AVISO_CONTACTO_URL && process.env.AVISO_CONTACTO_TOKEN), ia: !!(process.env.IA_PANEL_URL && process.env.IA_PANEL_TOKEN), push: !!(process.env.WEB_PUSH_VAPID_PUBLIC_KEY && process.env.WEB_PUSH_VAPID_PRIVATE_KEY) },
         fuentes: { total: saludFuentes().length, caidas: saludFuentes().filter((f) => !f.bien) },
     };

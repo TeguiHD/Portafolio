@@ -3,6 +3,7 @@ export const ACCIONES: Record<string, string> = {
     "login.success": "Inicio de sesión",
     "login.failed": "Intento fallido de inicio de sesión",
     "logout": "Cierre de sesión",
+    "server.outage.closed": "Caída cerrada con su causa",
     "account.locked": "Cuenta bloqueada",
     "account.unlocked": "Cuenta desbloqueada",
     "user.created": "Usuario creado",
@@ -92,7 +93,7 @@ export const nombreAccion = (accion: string) => ACCIONES[accion] ?? accion.repla
 /** Sobre qué fue la acción. */
 const OBJETO: Record<string, string> = {
     user: "Usuario", tool: "Herramienta", quotationclient: "Cliente", quotation: "Propuesta", session: "Sesión", contact: "Mensaje", apunte: "Apunte", transaction: "Movimiento", account: "Cuenta", budget: "Presupuesto", goal: "Meta",
-    jobapplication: "Postulación", jobvacancy: "Oferta", cvversion: "Currículum",
+    jobapplication: "Postulación", jobvacancy: "Oferta", cvversion: "Currículum", caida: "Caída del servidor",
     "threat-pending-action": "Medida por aprobar", "mfa-step-up": "Dos pasos extra", "ip-rate-limit": "Tope por IP", "ip-block": "IP bloqueada", "endpoint-cooldown": "Ruta en pausa", "autonomous-defense-decision": "Decisión",
 };
 export const nombreObjeto = (tipo: string) => OBJETO[tipo.toLowerCase()] ?? tipo;

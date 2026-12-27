@@ -26,11 +26,14 @@ test("una fuente del blog caída se avisa a las tres horas, no por una ronda mal
     expect(a).toMatchObject({ id: "fuentes", grave: false, titulo: "Una fuente del blog no responde: OWASP" });
     expect(a!.detalle).toContain("respuesta 404, hace 5 horas");
 });
-test("lo que se levantó solo se avisa un día, y es grave solo si dejó de insistir", () => {
+test("una caída se avisa hasta que se anota la causa, y es grave solo si dejó de insistir", () => {
     const de = (horas: number, que = "reinicio", vuelve: number | null = 4) => ({ fecha: new Date(AHORA.getTime() - horas * 3_600_000).toISOString(), pieza: "portfolio_nginx", que, mal: 60, vuelve });
     const lista = (...r: object[]) => leerReinicios(JSON.stringify(r));
-    expect(ids({ reinicios: lista(de(30)) })).toEqual([]);
-    expect(ids({ reinicios: lista(de(2)) })).toEqual(["reinicios"]);
+    // El reinicio por sí solo no avisa: avisa el caso abierto, tenga la edad que tenga.
+    expect(ids({ reinicios: lista(de(2)) })).toEqual([]);
+    const caida = { titulo: "Nginx dejó de responder", vuelta: "Reinicio automático a los 60 s. Volvió en 4 s" };
+    expect(avisosDe({ ...SANO, caidas: [caida] }, AHORA)).toEqual([{ id: "caidas", grave: false, titulo: "Nginx dejó de responder y falta anotar la causa", detalle: "Reinicio automático a los 60 s. Volvió en 4 s.", ir: "#caidas" }]);
+    expect(avisosDe({ ...SANO, caidas: [caida, caida] }, AHORA)[0]!.titulo).toBe("2 caídas sin causa anotada");
     expect(avisosDe({ ...SANO, reinicios: lista(de(0.4), de(0.3), de(0.2), de(0.1, "no vuelve", null)) }, AHORA)[0]).toMatchObject({ id: "no-vuelve", grave: true });
     expect(contarReinicio(lista(de(1))[0]!)).toBe("Reinicio automático: Nginx, tras 60 s sin responder. Volvió en 4 s");
 });

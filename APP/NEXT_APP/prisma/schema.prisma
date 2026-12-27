@@ -348,6 +348,28 @@ model MuestraServidor {
   baseMs      Float?
 }
 
+/// Cada vez que algo del servidor se cayó, aunque haya vuelto solo. Queda abierta hasta que una persona escriba por qué pasó y qué cambió.
+model Caida {
+  id         String    @id @default(cuid())
+  pieza      String    @db.VarChar(80)
+  que        String    @db.VarChar(30)
+  inicio     DateTime
+  ultima     DateTime
+  /// Cuántas veces se cayó lo mismo con menos de una hora entre una y otra: es un solo caso.
+  veces      Int       @default(1)
+  /// Segundos que llevaba sin responder antes de actuar, y segundos en volver.
+  mal        Int?
+  vuelve     Int?
+  causa      String?
+  prevencion String?
+  cerradaEn  DateTime?
+  cerradaPor String?
+  createdAt  DateTime  @default(now())
+
+  @@unique([pieza, inicio])
+  @@index([cerradaEn, inicio])
+}
+
 model CtaClick {
   id        String   @id @default(cuid())
   action    String

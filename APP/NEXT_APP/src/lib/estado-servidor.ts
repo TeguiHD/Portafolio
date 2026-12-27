@@ -14,6 +14,8 @@ export interface EstadoServidor {
     copiaFuera?: { bien: boolean; ultima: Date | null } | null;
     /** Lo que autosanar.sh hizo solo en el servidor, lo más nuevo al final. */
     reinicios?: Reinicio[];
+    /** Las caídas sin causa anotada (src/lib/caidas.ts), ya dichas en palabras. */
+    caidas?: { titulo: string; vuelta: string }[];
     /** Servicios de afuera: true si están configurados. */
     servicios: { correo: boolean; ia: boolean; push: boolean };
     /** Las fuentes del blog: cuántas se leen y cuáles no responden (`desde`: cuándo empezó). */
@@ -21,7 +23,8 @@ export interface EstadoServidor {
 }
 /** `mal`: segundos que llevaba fallando antes de actuar. `vuelve`: segundos en quedar sano; null si no se sabe. */
 export interface Reinicio { fecha: Date; pieza: string; que: "reinicio" | "se cerró y volvió" | "espera a la base" | "no vuelve"; mal: number | null; vuelve: number | null }
-export interface Aviso { id: string; grave: boolean; titulo: string; detalle: string }
+/** `ir`: dónde se resuelve, si es en esta misma página. */
+export interface Aviso { id: string; grave: boolean; titulo: string; detalle: string; ir?: string }
 
 export const porciento = (a: number, b: number) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0);
 
@@ -67,7 +70,7 @@ export function contarReinicio(r: Reinicio): string {
 }
 /** Qué revisar, lo grave primero. Vacío si todo está bien. */
 export function avisosDe(e: EstadoServidor, ahora = new Date()): Aviso[] {
-    const a: Aviso[] = [], pon = (id: string, grave: boolean, titulo: string, detalle: string) => a.push({ id, grave, titulo, detalle });
+    const a: Aviso[] = [], pon = (id: string, grave: boolean, titulo: string, detalle: string, ir?: string) => a.push({ id, grave, titulo, detalle, ...(ir ? { ir } : {}) });
     if (!e.base) pon("base", true, "La base de datos no responde", "El sitio público puede seguir abierto por la caché, pero el panel y los formularios no guardan.");
     else if (e.base.ms > 300) pon("base-lenta", false, "La base de datos responde lento", `Tardó ${Math.round(e.base.ms)} ms en contestar una consulta vacía. Lo normal es menos de 10.`);
     if (!e.redis) pon("redis", true, "Redis no responde", "Sin él se cierran las sesiones del panel y no hay límite de intentos.");
@@ -77,9 +80,10 @@ export function avisosDe(e: EstadoServidor, ahora = new Date()): Aviso[] {
         if (edad > 30 * HORA) pon("respaldo", true, `El último respaldo es de hace ${duracion(edad)}`, "Debería haber uno por día. Revisa backups/respaldo.log en el servidor.");
     }
     if (e.copiaFuera && !e.copiaFuera.bien) pon("copia-fuera", false, e.copiaFuera.ultima ? `La copia de respaldo no sale por correo desde hace ${duracion(ahora.getTime() - e.copiaFuera.ultima.getTime())}` : "La copia de respaldo por correo nunca ha salido", "El respaldo del día todavía no tiene copia afuera. Revisa backups/respaldo.log en el servidor.");
-    const dia = (e.reinicios ?? []).filter((r) => ahora.getTime() - r.fecha.getTime() < 24 * HORA), rendida = dia.findLast((r) => r.que === "no vuelve" && ahora.getTime() - r.fecha.getTime() < HORA);
+    const rendida = (e.reinicios ?? []).findLast((r) => r.que === "no vuelve" && ahora.getTime() - r.fecha.getTime() < HORA), caidas = e.caidas ?? [];
     if (rendida) pon("no-vuelve", true, contarReinicio(rendida), "El servidor dejó de insistir para no empeorarlo. Hay que mirar su registro.");
-    else if (dia.length) pon("reinicios", false, dia.length === 1 ? contarReinicio(dia[0]!) : `${dia.length} reinicios automáticos en el último día`, "Volvió, pero un reinicio tapa la falla, no la arregla: conviene buscar la causa.");
+    // No vence sola: antes el aviso se iba a las 24 horas y nadie había buscado la causa (27-12-2026).
+    if (caidas.length) pon("caidas", false, caidas.length === 1 ? `${caidas[0]!.titulo} y falta anotar la causa` : `${caidas.length} caídas sin causa anotada`, caidas.length === 1 ? `${caidas[0]!.vuelta}.` : `La última: ${caidas[0]!.titulo.charAt(0).toLowerCase()}${caidas[0]!.titulo.slice(1)}.`, "#caidas");
     if (e.disco) { const p = porciento(e.disco.usado, e.disco.total); if (p >= 85) pon("disco", p >= 93, `Al disco le queda ${peso(e.disco.total - e.disco.usado)}`, "Lo que más crece son las imágenes viejas del sitio y los respaldos."); }
     if (e.memoria) { const p = porciento(e.memoria.usada, e.memoria.total); if (p >= 90) pon("memoria", p >= 96, `La memoria está al ${p} %`, "Si sigue así, el sistema empieza a cerrar procesos."); }
     if (e.sitio.tope && porciento(e.sitio.usada, e.sitio.tope) >= 90) pon("sitio", false, "El sitio está cerca de su tope de memoria", "Si lo pasa, el contenedor se reinicia solo y corta las visitas unos segundos.");

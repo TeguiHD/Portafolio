@@ -2,23 +2,30 @@ import type { Metadata } from "next";
 import { CircleCheck, RefreshCw, TriangleAlert } from "lucide-react";
 import { verifySuperAdmin } from "@/lib/auth/dal";
 import Link from "next/link";
-import { avisosDe, contarReinicio, duracion, peso } from "@/lib/estado-servidor";
+import { avisosDe, duracion, peso } from "@/lib/estado-servidor";
+import { tituloCaida, vueltaCaida, type Caso } from "@/lib/caidas";
+import { Caidas, type CaidaVista } from "@/modules/admin/servidor/Caidas";
 import { EnVivo } from "@/modules/admin/visitas/EnVivo";
 import { HistoriaMaquina } from "@/modules/admin/visitas/Historia";
 import { historiaMaquina, maquinaAhora } from "@/services/muestras";
+import { caidasAbiertas, caidasRevisadas } from "@/services/caidas";
 import { estadoServidor } from "@/services/servidor";
-import { BOTON_SEC, TITULO } from "../jobs/estilos";
+import { BOTON_SEC, FILA_HOVER, FOCO, TITULO } from "../jobs/estilos";
 import "@/modules/admin/visitas/visitas.css";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Servidor" };
 
+const AVISO = "grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 py-4";
 const RANGOS = [[1, "Un día"], [7, "7 días"], [30, "30 días"], [90, "90 días"]] as const;
 
 export default async function Servidor({ searchParams }: { searchParams: Promise<{ dias?: string }> }) {
     await verifySuperAdmin();
     const pedido = Number((await searchParams).dias), dias = RANGOS.some(([d]) => d === pedido) ? pedido : 1;
     const [e, vivo, tramos] = await Promise.all([estadoServidor(), maquinaAhora(), historiaMaquina(dias)]), ahora = new Date(), avisos = avisosDe(e, ahora), hace = (d: Date) => duracion(ahora.getTime() - d.getTime());
+    // Después de estadoServidor(), que ya pasó lo nuevo a la base.
+    const [abiertas, revisadas] = await Promise.all([caidasAbiertas(), caidasRevisadas()]).catch(() => [[], []] as [[], []]);
+    const ver = (c: Pick<Caso, "pieza" | "que" | "veces" | "mal" | "vuelve" | "inicio"> & { id: string }): CaidaVista => ({ id: c.id, titulo: tituloCaida(c), vuelta: vueltaCaida(c), cuando: `hace ${hace(c.inicio)}`, iso: c.inicio.toISOString() });
     const datos: [string, string, string?][] = [
         ["Último respaldo", e.respaldo ? `hace ${hace(e.respaldo.fecha)}` : "sin registro", e.respaldo ? peso(e.respaldo.bytes) : undefined],
         ...(e.copiaFuera ? [["Copia fuera del servidor", e.copiaFuera.ultima ? `hace ${hace(e.copiaFuera.ultima)}` : "nunca ha salido", e.copiaFuera.bien ? undefined : "la última no salió"] as [string, string, string?]] : []),
@@ -47,13 +54,19 @@ export default async function Servidor({ searchParams }: { searchParams: Promise
                 <h2 id="revisar" className={`${TITULO} mb-2`}>Qué revisar</h2>
                 <ul className="border-t border-[var(--linea)]">
                     {avisos.map((a) => (
-                        <li key={a.id} className="grid grid-cols-[20px_minmax(0,1fr)] gap-x-3 border-b border-[var(--linea)] py-4 text-sm">
+                        <li key={a.id} className="border-b border-[var(--linea)] text-sm">{((dentro) => a.ir ? <a href={a.ir} className={`${AVISO} ${FILA_HOVER} ${FOCO}`}>{dentro}</a> : <div className={AVISO}>{dentro}</div>)(<>
                             <TriangleAlert className={`mt-0.5 size-4 ${a.grave ? "text-red-400" : "text-amber-400"}`} aria-hidden="true" />
-                            <div className="max-w-[72ch]"><p className="m-0 font-semibold text-[var(--txt)]">{a.titulo}</p><p className="m-0 mt-0.5 text-[var(--mut)]">{a.detalle}</p></div>
-                        </li>
+                            <span className="max-w-[72ch]"><b className="block font-semibold text-[var(--txt)]">{a.titulo}</b><span className="mt-0.5 block text-[var(--mut)]">{a.detalle}</span></span>
+                        </>)}</li>
                     ))}
                     {!avisos.length && <li className="flex items-center gap-3 border-b border-[var(--linea)] py-4 text-sm text-[var(--txt)]"><CircleCheck className="size-4 text-emerald-400" aria-hidden="true" />Todo en orden.</li>}
                 </ul>
+            </section>
+
+            <section id="caidas" aria-labelledby="caidas-t" className="scroll-mt-24">
+                <h2 id="caidas-t" className={TITULO}>Caídas</h2>
+                <p className="mb-3 mt-1 max-w-[72ch] text-sm text-[var(--mut)]">El reinicio automático levanta el sitio, Nginx, Redis y la conexión con Cloudflare, hasta tres veces por hora. No arregla la causa: cada caso queda abierto hasta que la escribas.</p>
+                <Caidas abiertas={abiertas.map(ver)} revisadas={revisadas.map((c) => ({ ...ver({ ...c, que: c.que as Caso["que"] }), causa: c.causa, prevencion: c.prevencion }))} />
             </section>
 
             <section aria-labelledby="historia">
@@ -72,18 +85,6 @@ export default async function Servidor({ searchParams }: { searchParams: Promise
                         ))}
                     </dl>
                 </section>
-
-            <section aria-labelledby="solo">
-                <h2 id="solo" className={`${TITULO} mb-2`}>Lo que se levantó solo</h2>
-                <p className="mb-3 max-w-[72ch] text-sm text-[var(--mut)]">Cada minuto el servidor revisa el sitio, Nginx, Redis y la conexión con Cloudflare, y reinicia lo que no responde. Hasta tres veces por hora; la base de datos nunca.</p>
-                {e.reinicios?.length ? (
-                    <ul className="border-t border-[var(--linea)] text-sm">
-                        {e.reinicios.slice(-10).reverse().map((r) => (
-                            <li key={r.fecha.toISOString() + r.pieza + r.que} className="flex flex-wrap justify-between gap-x-6 border-b border-[var(--linea)] py-3"><span className="text-[var(--txt)]">{contarReinicio(r)}</span><time dateTime={r.fecha.toISOString()} className="text-[var(--mut)]">hace {hace(r.fecha)}</time></li>
-                        ))}
-                    </ul>
-                ) : <p className="vi-vacio border-t border-[var(--linea)]">Nunca ha tenido que actuar.</p>}
-            </section>
 
             {e.base && e.base.tablas.length > 0 && (
                 <section aria-labelledby="tablas">
