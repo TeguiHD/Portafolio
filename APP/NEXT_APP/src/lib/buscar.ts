@@ -45,6 +45,16 @@ export function buscar(l: Preparada[], consulta: string, cuantos = 24): Entrada[
     // Lo que calza mucho peor que lo primero es ruido.
     return sal.filter((s) => s.v >= sal[0]!.v * 0.3).slice(0, cuantos).map((s) => s.e);
 }
+/** El título en trozos, con lo que calza con lo escrito marcado: así se ve por qué salió cada resultado. */
+export function resaltar(titulo: string, consulta: string): { t: string; si: boolean }[] {
+    // Una letra con tilde y sin ella miden lo mismo aquí: cada letra del título sigue en su lugar.
+    const letras = [...titulo], plano = letras.map((l) => normalizar(l)[0] ?? " "), si = letras.map(() => false), todo = plano.join("");
+    for (const p of palabras(consulta).filter((w) => !VACIAS.has(w))) for (let i = todo.indexOf(p); i >= 0; i = todo.indexOf(p, i + 1))
+        if (p.length > 2 || i === 0 || !/[a-z0-9]/.test(todo[i - 1]!)) si.fill(true, i, i + p.length);
+    const sal: { t: string; si: boolean }[] = [];
+    letras.forEach((l, i) => { const u = sal.at(-1); if (u && u.si === si[i]) u.t += l; else sal.push({ t: l, si: si[i]! }); });
+    return sal;
+}
 function puntuar(l: Preparada[], ps: string[], frase: string, perdona: boolean) {
     const sal: { e: Entrada; v: number; i: number }[] = [];
     l.forEach((x, i) => {

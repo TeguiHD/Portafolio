@@ -6,15 +6,18 @@ import { portada } from "@/lib/portadas-juegos";
 import { TOOL_COUNT } from "@/lib/tool-count";
 import { sinCortes } from "@/lib/sin-cortes";
 
+import { VERSION } from "@/modules/barrio/laminas";
+import { MOTIVOS, pedirContacto } from "@/lib/contacto/motivos";
+
 type Cerrar = { alElegir: () => void };
 
 /** Una maqueta del barrio, de día o de noche según el tema. Diferidas: con el panel cerrado no se piden. */
 export function Lamina({ de }: { de: "ferreteria" | "plaza" | "mirador" | "kiosko" | "puerta" }) {
-    return <>{(["dia", "noche"] as const).map((h) => <img key={h} className={`nb-lamina de-${h}`} src={`/barrio/${de}-${h}-600.avif`} width={600} height={600} alt="" loading="lazy" decoding="async" />)}</>;
+    return <>{(["dia", "noche"] as const).map((h) => <img key={h} className={`nb-lamina de-${h}`} src={`/barrio/${de}-${h}-600.avif?v=${VERSION}`} width={600} height={600} alt="" loading="lazy" decoding="async" />)}</>;
 }
 
 /** Todos los paneles son iguales: a la izquierda, su lugar en el barrio (lleva a la sección entera); a la derecha, a dónde ir directo. */
-function Panel({ href, de, titulo, linea, alElegir, children }: { href: string; de: "ferreteria" | "plaza" | "mirador"; titulo: string; linea: string; children: ReactNode } & Cerrar) {
+function Panel({ href, de, titulo, linea, alElegir, children }: { href: string; de: "ferreteria" | "plaza" | "mirador" | "puerta"; titulo: string; linea: string; children: ReactNode } & Cerrar) {
     return (
         <div className="nb-panel">
             <Link className="nb-portada" href={href} onClick={alElegir}><Lamina de={de} /><b>{titulo}</b><span>{linea}</span></Link>
@@ -65,5 +68,18 @@ export function Hoja({ ruta, alElegir }: { ruta: string } & Cerrar) {
             <ul className="nb-lugares">{LUGARES.map(([href, texto, de]) => <li key={href}><Link href={href} onClick={alElegir} aria-current={aqui(href)}><Lamina de={de} /><b>{texto}</b></Link></li>)}</ul>
             <ul className="nb-resto">{RESTO.map(([href, texto]) => <li key={href}>{href === "/escritorio" ? <a href={href}>{texto}</a> : <Link href={href} onClick={alElegir} aria-current={aqui(href)}>{texto}</Link>}</li>)}</ul>
         </>
+    );
+}
+
+/** «Hablemos»: de qué. Cada motivo abre el formulario con lo que hace falta contar en ese caso. */
+export function PanelHablemos({ contacto, alElegir }: { contacto: string } & Cerrar) {
+    return (
+        <Panel href={contacto} de="puerta" titulo="Escríbeme" linea="Respondo yo, por correo." alElegir={alElegir}>
+            <ul className="nb-panel-lista nb-motivos">
+                {MOTIVOS.map((m) => (
+                    <li key={m.id}><Link href={`${contacto.startsWith("#") ? "" : "/contacto"}#hablemos-${m.id}`} onClick={(e) => { alElegir(); if (pedirContacto(m.id)) e.preventDefault(); }}><b>{m.nombre}</b><span>{m.que}</span></Link></li>
+                ))}
+            </ul>
+        </Panel>
     );
 }

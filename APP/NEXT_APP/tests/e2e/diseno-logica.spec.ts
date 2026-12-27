@@ -12,6 +12,14 @@ test("nada lleva una franja de color a un lado", () => {
     expect(donde(/inset [2-9]px 0 0 (var|#)[^;]*/g, ["propuesta-html.ts"])).toEqual([]);
 });
 
+test("lo elegido tampoco se marca con una barrita de color dibujada al costado", () => {
+    // La misma franja, hecha con ::before: angosta, de color y pegada al borde. El escritorio imita la selección de Windows 11.
+    const barritas = archivos.filter((a) => a.f.endsWith(".css") && !a.f.includes("escritorio")).flatMap((a) => [...a.t.matchAll(/([^{}]*::(?:before|after))[^{}]*\{([^}]*)\}/g)]
+        .filter(([, , r]) => /(^|[;\s])width: *[2-6]px/.test(r!) && /background: *(var\(--(boton|acento|oro)|#)/.test(r!) && /(left|right|inset-inline-(start|end)): *-?[0-4](px)?[;\s]|inset: *[^;]* 0(px)?;/.test(`${r!};`)).map((m) => `${a.f}: ${m[1]!.trim().slice(-60)}`));
+    // La de Servicios es el cursor de lo que se está escribiendo.
+    expect(barritas.filter((b) => !b.endsWith(".sv-consulta span::after"))).toEqual([]);
+});
+
 test("las preguntas del panel no abren una ventana sobre otra", () => {
     expect(donde(/window\.(confirm|alert|prompt)\(|[^.\w]confirm\("/g)).toEqual([]);
     for (const f of ["confirmar.ts", "identidad.ts"]) { const t = archivos.find((a) => a.f.endsWith(`confirmar/${f}`))!.t; expect(t).toContain("abrirPregunta("); expect(t).not.toContain("showModal"); }

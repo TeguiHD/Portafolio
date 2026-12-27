@@ -36,7 +36,12 @@
 
 .nb-tema, .nb-buscar { position: relative; width: 42px; height: 42px; padding: 0; border: 0; background: none; border-radius: 12px; display: grid; place-items: center; color: var(--txt); cursor: pointer; transition: color .25s, background .25s; }
 .nb-tema:hover, .nb-buscar:hover { background: var(--linea); }
-.nb-hablar { margin-left: 8px; }
+/* «Hablemos» es un globo de diálogo. Al acercarse, la punta baja; abierto, señala el panel. */
+.nb-hablar { position: relative; justify-content: center; margin-left: 8px; padding: 11px 17px; border-radius: 13px; color: var(--boton-tinta); background: var(--boton); font: 700 15.5px/1.25 var(--letra), sans-serif; transition: background-color .2s; }
+.nb-hablar::after { content: ""; position: absolute; top: calc(100% - 1px); right: 19px; width: 15px; height: 10px; background: inherit; clip-path: polygon(0 0, 100% 0, 88% 100%); transform-origin: 80% 0; scale: .8 .55; transition: scale .32s cubic-bezier(.3, 1.7, .5, 1); }
+.nb-hablar:is(:hover, [aria-expanded="true"]) { background: var(--boton-2); }
+.nb-hablar:is(:hover, :focus-visible, [aria-expanded="true"])::after { scale: 1; }
+.nb-hablar:active::after { scale: .8 .55; }
 .nb-tema svg { position: absolute; transition: rotate .7s var(--curva), scale .5s var(--curva), opacity .4s; }
 .nb-sol { rotate: -90deg; scale: .3; opacity: 0; }
 :root[data-tema="claro"] .nb-luna { rotate: 90deg; scale: .3; opacity: 0; }
@@ -69,6 +74,9 @@
 .nb-portada:hover .nb-lamina { scale: 1.045; }
 .nb-panel-lista, .nb-panel-juegos, .nb-lugares, .nb-resto { list-style: none; margin: 0; padding: 0; }
 .nb-panel-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; align-content: space-between; }
+/* «Hablemos» son cuatro motivos, no un catálogo: un panel más angosto, bajo su botón. */
+#nb-sub-hablemos { width: min(620px, 100% - 48px); }
+.nb-motivos { grid-template-columns: minmax(0, 1fr); }
 .nb-panel-juegos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-content: center; }
 .nb-panel .nb-panel-juegos a { gap: 7px; padding: 6px 6px 9px; }
 .nb-panel-juegos img { display: block; width: 100%; height: auto; border-radius: 8px; }

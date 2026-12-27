@@ -10,7 +10,8 @@ import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import { useAtajo } from "@/hooks/useAtajo";
 import { cuidarEnlaces } from "@/lib/documento-propio";
 import { ENLACES, type EnlaceBarra } from "./enlaces";
-import { Hoja, PanelExplorar, PanelHerramientas, PanelJuegos } from "./MenusBarra";
+import { Hoja, PanelExplorar, PanelHablemos, PanelHerramientas, PanelJuegos } from "./MenusBarra";
+import { adelantarBuscador } from "./indice-buscador";
 import "./barra.css";
 
 /** El buscador y su índice se descargan recién al abrirlo. */
@@ -26,7 +27,7 @@ const estaEn = (ruta: string, href: string) => !href.includes("#") && (ruta === 
  * Arriba va transparente; al bajar toma fondo; si sigues bajando se esconde y vuelve al subir.
  */
 export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto", conTema = true }: { enlaces?: EnlaceBarra[]; inicio?: string; contacto?: string; conTema?: boolean }) {
-    const barra = useRef<HTMLElement>(null), ir = useRef<HTMLElement>(null), hoja = useRef<HTMLDivElement>(null), menu = useRef<HTMLButtonElement>(null);
+    const barra = useRef<HTMLElement>(null), ir = useRef<HTMLElement>(null), hoja = useRef<HTMLDivElement>(null), menu = useRef<HTMLButtonElement>(null), lupa = useRef<HTMLButtonElement>(null);
     const [buscando, setBuscando] = useState(false), atajo = useAtajo("K");
     const ruta = usePathname();
     const seccion = useSeccion();
@@ -97,7 +98,7 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
     }, []);
     // Al elegir un destino, el menú y los paneles se cierran (también si es una sección de esta misma página).
     const cerrarMenu = () => {
-        const n = ir.current; if (!n) return;
+        const n = barra.current; if (!n) return;
         for (const p of n.querySelectorAll<HTMLElement>("[popover]")) if (p.matches(":popover-open")) p.hidePopover();
         hoja.current?.removeAttribute("data-abierta");
     };
@@ -107,7 +108,7 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
 
     // Las láminas de los paneles se piden recién cuando el cursor, el dedo o el foco llegan a la barra: al abrir ya están.
     useEffect(() => {
-        const n = ir.current; if (!n) return;
+        const n = barra.current; if (!n) return;
         const traer = () => { for (const i of n.querySelectorAll<HTMLImageElement>('img[loading="lazy"]')) if (getComputedStyle(i).display !== "none") i.loading = "eager"; };
         const gestos = ["pointerenter", "pointerdown", "focusin"] as const;
         for (const g of gestos) n.addEventListener(g, traer, { passive: true });
@@ -117,7 +118,7 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
     // Los paneles los abre su botón (popovertarget) o el cursor al quedarse encima. Todos ocupan el mismo lugar: pasar de uno
     // a otro cambia el contenido, no la caja.
     useEffect(() => {
-        const n = ir.current; if (!n || !Object.hasOwn(HTMLElement.prototype, "popover")) return;
+        const n = barra.current; if (!n || !Object.hasOwn(HTMLElement.prototype, "popover")) return;
         const conHover = matchMedia("(hover: hover)"), limpiezas: (() => void)[] = [];
         for (const g of n.querySelectorAll<HTMLElement>(".nb-grupo")) {
             const b = g.querySelector<HTMLButtonElement>(".nb-abre")!, p = g.querySelector<HTMLElement>(".nb-sub")!;
@@ -151,7 +152,7 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
 
     return (
         <header className="nb" id="nb" ref={barra}>
-            <Link className="nb-marca" href={inicio} aria-label="devnico.cl, inicio">devnico<i>.</i><span>cl</span></Link>
+            <Link className="nb-marca" translate="no" href={inicio} aria-label="devnico.cl, inicio">devnico<i>.</i><span>cl</span></Link>
             <nav className="nb-ir" id="nb-ir" aria-label="Secciones" ref={ir}
                 onPointerLeave={() => { encima.current = -1; posar(); }}>
                 <i className="nb-luz" aria-hidden="true" />
@@ -183,7 +184,7 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
                     </div>
                 </div>
             </nav>
-            <button className="nb-buscar" type="button" aria-label="Buscar en el sitio" title={`Buscar en el sitio (${atajo})`} aria-haspopup="dialog" onClick={() => setBuscando(true)}>
+            <button className="nb-buscar" type="button" ref={lupa} aria-label="Buscar en el sitio" title={`Buscar en el sitio (${atajo})`} aria-haspopup="dialog" onPointerEnter={adelantarBuscador} onFocus={adelantarBuscador} onClick={() => setBuscando(true)}>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m19.5 19.5-3.7-3.7" /></svg>
             </button>
             {conTema && (
@@ -192,8 +193,12 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
                     <svg className="nb-sol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
                 </button>
             )}
-            <Link href={contacto} className="boton lleno chico nb-hablar" id="nb-hablar">Hablemos</Link>
-            {buscando && <Buscador alCerrar={() => setBuscando(false)} />}
+            {/* «Hablemos» es un globo de diálogo y abre lo que hay que decidir primero: de qué. */}
+            <div className="nb-grupo">
+                <button type="button" className="nb-abre nb-hablar" id="nb-hablar" aria-expanded="false" aria-controls="nb-sub-hablemos" popoverTarget="nb-sub-hablemos">Hablemos</button>
+                <div className="nb-sub" id="nb-sub-hablemos" popover="auto"><PanelHablemos contacto={contacto} alElegir={cerrarMenu} /></div>
+            </div>
+            {buscando && <Buscador desde={lupa} alCerrar={() => setBuscando(false)} />}
         </header>
     );
 }

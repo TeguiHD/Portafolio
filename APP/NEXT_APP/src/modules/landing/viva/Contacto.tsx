@@ -8,6 +8,7 @@ import { avisar } from "@/modules/esqueleto/avisos";
 import { copiarTexto } from "@/lib/tools/copiar";
 import { ORIGENES } from "@/lib/contacto-origen";
 import { CORREO_CONTACTO, LIMITES_CONTACTO, MENSAJES_CONTACTO, enviarContacto, medirDesfase, mensajeCorto } from "@/lib/contacto/envio";
+import { alPedirContacto, type Motivo } from "@/lib/contacto/motivos";
 import "@/modules/portada/portada.css";
 import "./contacto.css";
 import "./contacto-formulario.css";
@@ -32,7 +33,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
     // Cuánto adelanta o atrasa el reloj del servidor respecto del de este equipo (ms). El servidor compara la hora de
     // apertura con SU reloj: con el del visitante adelantado, vería un envío «demasiado rápido» y lo descartaría en silencio.
     const desfase = useRef(0), desfaseMedido = useRef(false);
-    const [enviando, setEnviando] = useState(false), [fallo, setFallo] = useState(""), [largo, setLargo] = useState(0);
+    const [enviando, setEnviando] = useState(false), [fallo, setFallo] = useState(""), [largo, setLargo] = useState(0), [motivo, setMotivo] = useState<Motivo | null>(null);
 
     // Cerrar al tocar fuera: nativo con closedby="any"; donde no existe, se comprueba el punto del clic.
     useEffect(() => {
@@ -64,6 +65,11 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
         }
     };
 
+    // El menú «Hablemos» abre esto con el motivo elegido. El manejador del último render: `abrir` cambia con cada uno.
+    const conMotivo = useRef((m: Motivo) => { void m; });
+    useEffect(() => { conMotivo.current = (m) => { setMotivo(m); abrir(); }; });
+    useEffect(() => alPedirContacto((m) => conMotivo.current(m)), []);
+
     // Si el envío falla con el formulario ya cerrado, se vuelve a abrir: lo escrito sigue ahí y el motivo queda a la vista.
     const avisarFallo = (texto: string) => { setFallo(texto); const d = dialogo.current; if (d && !d.open) d.showModal(); };
 
@@ -75,7 +81,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
         if (mensajeCorto(texto("message"))) { setFallo(MENSAJES_CONTACTO.CORTO); f.querySelector<HTMLTextAreaElement>("#ct-mensaje")?.focus(); return; }
         ocupado.current = true; setEnviando(true); setFallo("");
         try {
-            const r = await enviarContacto({ name: texto("name") || undefined, email: texto("email"), message: texto("message"), origen: texto("origen") || undefined, website: String(datos.get("website") ?? "") }, abierto.current, desfase.current);
+            const r = await enviarContacto({ name: texto("name") || undefined, email: texto("email"), message: texto("message"), motivo: motivo?.id, origen: texto("origen") || undefined, website: String(datos.get("website") ?? "") }, abierto.current, desfase.current);
             if (r.ok) {
                 anotar("contacto", "envia");
                 f.reset(); setLargo(0); abierto.current = 0; dialogo.current?.close();
@@ -93,7 +99,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
                     <Letrero como={comoPagina ? "h1" : "h2"} id="ct-titulo" lineas={["Cuéntame", "tu idea"]} tope={128} apertura={0.4} className="par-titulo" />
                     <p>Dime qué necesitas, aunque todavía sea una idea suelta. Respondo yo, por correo.</p>
                     <div className="ct-fila">
-                        <button className="boton lleno" id="ct-abrir" type="button" aria-haspopup="dialog" onClick={() => { accionar("citofono"); abrir(); }}>Escribir un mensaje</button>
+                        <button className="boton lleno" id="ct-abrir" type="button" aria-haspopup="dialog" onClick={() => { setMotivo(null); accionar("citofono"); abrir(); }}>Escribir un mensaje</button>
                         <button className="ct-correo" id="copiar" type="button" onClick={copiar}><span>{CORREO}</span><i>copiar</i></button>
                     </div>
                     <p className="ct-redes">
@@ -109,7 +115,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
                 {/* Al corregir cualquier campo, el motivo del intento anterior se borra: ya no describe lo que hay escrito. */}
                 <form className="ct-form" onSubmit={enviar} onInput={() => { if (!escribio.current) { escribio.current = true; anotar("contacto", "escribe"); } if (fallo) setFallo(""); }}>
                     <header>
-                        <h3 id="ct-dlg-titulo">Escríbeme</h3>
+                        <h3 id="ct-dlg-titulo">{motivo?.nombre ?? "Escríbeme"}</h3>
                         <button className="ct-cerrar" type="button" aria-label="Cerrar" onClick={() => dialogo.current?.close()}>
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                         </button>
@@ -127,7 +133,8 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
                     </p>
                     <p className="ct-campo">
                         <label htmlFor="ct-mensaje">Mensaje <small>hasta 2.000 caracteres</small></label>
-                        <textarea id="ct-mensaje" name="message" rows={5} required minLength={MIN_MENSAJE} maxLength={MAX_MENSAJE} aria-describedby="ct-mensaje-error" {...campo}
+                        {motivo ? <span className="ct-ayuda" id="ct-cuenta-que">{motivo.cuenta}</span> : null}
+                        <textarea id="ct-mensaje" name="message" rows={5} required minLength={MIN_MENSAJE} maxLength={MAX_MENSAJE} aria-describedby={motivo ? "ct-cuenta-que ct-mensaje-error" : "ct-mensaje-error"} {...campo}
                             onInput={(e) => { alEscribir(e); const n = e.currentTarget.value.length; setLargo(n >= AVISO_LARGO ? n : 0); /* bajo el umbral no re-renderiza */ }} />
                         <span className="ct-error" id="ct-mensaje-error">Cuéntame un poco más: al menos 10 caracteres.</span>
                         {largo >= AVISO_LARGO ? (

@@ -7,6 +7,7 @@ import { SecurityLogger } from "@/lib/security-logger";
 import { logger } from "@/lib/logger";
 import crypto from "crypto";
 import { normalizarOrigen } from "@/lib/contacto-origen";
+import { MOTIVOS } from "@/lib/contacto/motivos";
 import { avisarContacto } from "@/lib/contacto/aviso";
 import { avisarDuenos } from "@/services/avisos-panel";
 
@@ -224,7 +225,8 @@ export async function POST(request: NextRequest) {
         const sinControl = (texto: string) => Array.from(texto).filter((c) => { const n = c.codePointAt(0)!; return n === 9 || n === 10 || n === 13 || (n >= 32 && n !== 127); }).join("");
         const sanitizedEmail = sinControl(rawEmail);
         const sanitizedName = rawName ? sinControl(rawName) : null;
-        const sanitizedMessage = sinControl(rawMessage);
+        // El motivo elegido en «Hablemos» encabeza el mensaje. Llega como id y solo valen los de la lista.
+        const motivo = MOTIVOS.find((m) => m.id === body.motivo), sanitizedMessage = (motivo ? `${motivo.nombre}.\n\n` : "") + sinControl(rawMessage);
 
         // 7. Spam detection
         // Sobre el texto sin escapar: escapado, «https://» queda «https:&#x2F;&#x2F;» y los enlaces nunca se contaban.

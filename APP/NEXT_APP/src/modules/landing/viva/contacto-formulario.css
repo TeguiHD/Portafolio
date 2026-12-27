@@ -38,6 +38,7 @@
 .ct-campo :is(input, textarea):user-invalid { background-image: linear-gradient(var(--error), var(--error)), linear-gradient(var(--error), var(--error)); background-size: 100% 2px, 100% 1px; }
 .ct-campo :is(input, textarea):autofill { -webkit-text-fill-color: var(--txt); transition: background-color 9999s; }
 /* El error no depende solo del color: lleva su signo. */
+.ct-ayuda { font-size: 14.5px; line-height: 1.45; color: var(--mut); text-wrap: pretty; }
 .ct-error { display: none; align-items: center; gap: 8px; margin-top: 6px; font-size: 14.5px; color: var(--error); }
 .ct-error::before { content: "!"; flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 12px/1 var(--letra), sans-serif; color: var(--fondo-2); background: var(--error); }
 .ct-campo :is(input, textarea):user-invalid ~ .ct-error { display: flex; }

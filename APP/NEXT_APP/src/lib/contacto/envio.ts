@@ -25,7 +25,7 @@ export const MENSAJES_CONTACTO = {
     CORTO: "Cuéntame un poco más: al menos 10 caracteres, sin contar los espacios.",
 } as const;
 
-export interface DatosContacto { name?: string; email: string; message: string; origen?: string; website: string }
+export interface DatosContacto { name?: string; email: string; message: string; origen?: string; motivo?: string; website: string }
 export type ResultadoContacto = { ok: true } | { ok: false; error: string };
 
 /** minLength cuenta los espacios; el servidor no. Sin esto, «         a» gastaba uno de los 3 envíos por hora en un rechazo. */
