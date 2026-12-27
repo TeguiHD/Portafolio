@@ -7,7 +7,7 @@ import { TOOL_COUNT } from "@/lib/tool-count";
 import { sinCortes } from "@/lib/sin-cortes";
 
 import { TAMANO, VERSION } from "@/modules/barrio/laminas";
-import { MOTIVOS, pedirContacto } from "@/lib/contacto/motivos";
+import { MOTIVOS, pedirContacto, recordarMotivo } from "@/lib/contacto/motivos";
 
 type Cerrar = { alElegir: () => void };
 
@@ -77,7 +77,7 @@ export function PanelHablemos({ contacto, alElegir }: { contacto: string } & Cer
         <Panel href={contacto} de="puerta" titulo="Escríbeme" linea="Respondo yo, por correo." alElegir={alElegir}>
             <ul className="nb-panel-lista nb-motivos">
                 {MOTIVOS.map((m) => (
-                    <li key={m.id}><Link href={`${contacto.startsWith("#") ? "" : "/contacto"}#hablemos-${m.id}`} onClick={(e) => { alElegir(); if (pedirContacto(m.id)) e.preventDefault(); }}><b>{m.nombre}</b><span>{m.que}</span></Link></li>
+                    <li key={m.id}><Link href={`${contacto.startsWith("#") ? "" : "/contacto"}#hablemos-${m.id}`} onClick={(e) => { alElegir(); if (pedirContacto(m.id)) e.preventDefault(); else if (!(e.ctrlKey || e.metaKey || e.shiftKey)) recordarMotivo(m.id); }}><b>{m.nombre}</b><span>{m.que}</span></Link></li>
                 ))}
             </ul>
         </Panel>

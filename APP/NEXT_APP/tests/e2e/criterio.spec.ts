@@ -71,4 +71,20 @@ test.describe("Hablemos", () => {
         await page.locator("#nb-hablar").click(); await page.locator("#nb-sub-hablemos").getByText(MOTIVOS[2]!.nombre).click();
         await expect(page).toHaveURL(/\/contacto$/); await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[2]!.cuenta.slice(0, 30));
     });
+    // Con la página abierta desde antes de un despliegue, Next recarga el destino entero y bota lo que va después de «#».
+    test("el motivo llega aunque el sitio haya cambiado de versión con la página abierta", async ({ page }) => {
+        let cambiadas = 0;
+        await page.route(/\/contacto(\?|$)/, async (ruta) => {
+            if (!ruta.request().headers()["rsc"]) return ruta.continue();
+            const r = await ruta.fetch(), cuerpo = (await r.text()).replace(/"b":"[^"]+"/g, () => { cambiadas++; return '"b":"otra-version"'; });
+            return ruta.fulfill({ response: r, body: cuerpo });
+        });
+        await page.setViewportSize({ width: 1280, height: 860 }); await page.goto("/juegos");
+        const recarga = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/contacto");
+        await page.locator("#nb-hablar").click(); await page.locator("#nb-sub-hablemos").getByText(MOTIVOS[2]!.nombre).click();
+        await recarga; expect(cambiadas).toBeGreaterThan(0);
+        await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[2]!.cuenta.slice(0, 30));
+        // Se usa una vez: al volver a entrar, el formulario no se abre solo.
+        await page.unrouteAll(); await page.goto("/contacto"); await page.waitForTimeout(800); await expect(page.locator("#ct-dialogo")).not.toHaveAttribute("open");
+    });
 });

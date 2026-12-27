@@ -14,10 +14,23 @@ const AVISO = "contacto:motivo", PREFIJO = "#hablemos-";
 const motivo = (id: string) => MOTIVOS.find((m) => m.id === id) ?? null;
 /** Le pide al formulario de esta misma página que se abra. Dice si había uno. */
 export const pedirContacto = (id: string) => !dispatchEvent(new CustomEvent(AVISO, { detail: id, cancelable: true }));
+
+/**
+ * El motivo también se guarda un momento en la pestaña. Si el sitio cambió de versión con la página abierta, Next pide la página de
+ * destino entera y bota lo que va después de «#»: sin esto se llegaba a Contacto con el formulario cerrado.
+ */
+const VIGENCIA = 30_000;
+export function recordarMotivo(id: string): void { try { sessionStorage.setItem(AVISO, `${Date.now()} ${id}`); } catch { /* sin almacenamiento queda la dirección */ } }
+function motivoGuardado(): Motivo | null {
+    try {
+        const [cuando, id] = (sessionStorage.getItem(AVISO) ?? "").split(" "); sessionStorage.removeItem(AVISO);
+        return id && Math.abs(Date.now() - Number(cuando)) < VIGENCIA ? motivo(id) : null;
+    } catch { return null; }
+}
 /** El formulario escucha los pedidos y el motivo con que se llegó en la dirección (/contacto#hablemos-nuevo). */
 export function alPedirContacto(abrir: (m: Motivo) => void): () => void {
     const oir = (e: Event) => { const m = motivo((e as CustomEvent<string>).detail); if (m) { e.preventDefault(); abrir(m); } };
-    const mirar = () => { const m = location.hash.startsWith(PREFIJO) ? motivo(location.hash.slice(PREFIJO.length)) : null; if (m) { history.replaceState(history.state, "", location.pathname + location.search); abrir(m); } };
+    const mirar = () => { const guardado = motivoGuardado(), m = location.hash.startsWith(PREFIJO) ? motivo(location.hash.slice(PREFIJO.length)) : guardado; if (m) { history.replaceState(history.state, "", location.pathname + location.search); abrir(m); } };
     addEventListener(AVISO, oir); addEventListener("hashchange", mirar); mirar();
     return () => { removeEventListener(AVISO, oir); removeEventListener("hashchange", mirar); };
 }
