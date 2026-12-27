@@ -4,7 +4,8 @@ import type { NombreLugar } from "../guion";
 import { casa } from "./casa";
 import { cuadra } from "./cuadra";
 import { floreria } from "./floreria";
-import { reparto } from "./reparto";
+import { sala } from "./sala";
 
-/** Los lugares de la historia: los cuatro propios y los cinco del barrio, que aparecen al final. */
-export const LUGARES: Record<NombreLugar, Maqueta> = { cuadra, floreria, casa, reparto, ...MAQUETAS };
+const { ferreteria, mirador, puerta, oficina } = MAQUETAS;
+/** Los lugares de la historia: los propios y los que comparte con el barrio. */
+export const LUGARES: Record<NombreLugar, Maqueta> = { cuadra, floreria, casa, sala, oficina, ferreteria, puerta, mirador };

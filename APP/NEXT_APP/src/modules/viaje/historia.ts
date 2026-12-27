@@ -2,8 +2,9 @@ import type { Pieza } from "@/modules/barrio/kit";
 import type { MotorBarrio, Obra } from "@/modules/barrio/motor";
 import type { AlBarrio, DelBarrio } from "@/modules/barrio/protocolo";
 import type { Tema } from "@/modules/esquina/protocolo";
-import { ES_MAPA, ORDEN_LUGARES, crearEscenario, type Toma } from "./escenario";
-import { ACTOS, MAPA, correrActos, hilos, type Acto, type NombreLugar } from "./guion";
+import { ES_MAPA, ORDEN_LUGARES, PROPIOS, crearEscenario, type Toma } from "./escenario";
+import { ACTOS, EQUIPO, MAPA, correrActos, hilos, type Acto, type NombreLugar } from "./guion";
+import { EQUIPOS } from "./maquetas/lugares";
 
 /**
  * La historia de la portada dentro del Worker de las maquetas: sigue con peso el avance de la página, arma los lugares de a uno y
@@ -11,23 +12,25 @@ import { ACTOS, MAPA, correrActos, hilos, type Acto, type NombreLugar } from "./
  */
 const GIRO = 0.55, SUBE = 0.24, CURSOR_MS = 90;
 /** Las piezas que, al tocarlas, vuelven a contar su escena. */
-const REPITE: Record<string, Acto> = { impresora: "pedido", florista: "venta", boton: "puerta" };
+const REPITE: Record<string, Acto> = { impresora: "pedido", equipo: "falla", lector: "lectura" };
+/** Cuántos lugares faltan cuando ya están los dos primeros, y cuando están todos los de las escenas. */
+const EMPIEZA = ORDEN_LUGARES.length - 2, SOLO_MAPA = ORDEN_LUGARES.length - PROPIOS;
 interface Accion { lugar: NombreLugar; pieza: Pieza; f: number; hacia: 0 | 1 }
 
 export type Historia = ReturnType<typeof crearHistoria>;
 export function crearHistoria(motor: MotorBarrio, m: Extract<AlBarrio, { t: "historia" }>, o: { modesto: boolean; obraDe: (n: NombreLugar) => Obra; decir: (m: DelBarrio) => void }) {
     const salida = m.lienzo.getContext("bitmaprenderer"); if (!salida) throw new Error("sin bitmaprenderer");
     const escenario = crearEscenario(motor, { modesto: o.modesto }), acciones: Accion[] = [];
-    const t: Toma & { dpr: number } = { s: m.s, ramo: m.ramo, tema: "oscuro", ancho: m.ancho, alto: m.alto, dpr: m.dpr, segundos: 0, giro: 0, sube: 0, actos: { pedido: 0, venta: 0, puerta: 0 } };
+    const t: Toma & { dpr: number } = { s: m.s, ramo: m.ramo, tema: "oscuro", ancho: m.ancho, alto: m.alto, dpr: m.dpr, segundos: 0, giro: 0, sube: 0, actos: { pedido: 0, falla: 0, lectura: 0 }, equipo: EQUIPO };
     let meta = m.s, vel = 0, mano = [0, 0], cursor = [0, 0], agarrada = false, punto: [number, number] | null = null, miro = 0, reloj = 0, ve = true, lista = false, sobre = "", mapa = false, calidad = 1, tarde = 0;
     let faltan = [...ORDEN_LUGARES];
 
     const ponerUno = () => { const n = faltan.shift(); if (n) escenario.poner(n, o.obraDe(n)); };
     /** Los dos primeros, para empezar; los demás cuando la página descansa, o cuando ya hacen falta. */
     const armar = () => {
-        if (faltan.length > 7) { ponerUno(); return; }
+        if (faltan.length > EMPIEZA) { ponerUno(); return; }
         if (!faltan.length) return;
-        const urge = (faltan.length > 5 && meta > 0.1) || meta > 3.6;
+        const urge = (faltan.length > SOLO_MAPA && meta > 0.1) || meta > 3.6;
         if (urge || Math.abs(meta - t.s) + Math.abs(vel) < 0.02) ponerUno();
     };
     const resaltar = (dt: number) => {
@@ -41,29 +44,30 @@ export function crearHistoria(motor: MotorBarrio, m: Extract<AlBarrio, { t: "his
         }
         return vivo;
     };
-    const seccionDe = (n: NombreLugar) => MAPA.find((x) => x.lugar === n)?.seccion ?? null;
+    const enElMapa = (n: NombreLugar) => MAPA.some((x) => x.lugar === n);
     /** Lo que responde en (x, y). Con el dedo se busca también alrededor. */
     function bajo(x: number, y: number, dedo: boolean) {
         for (const [dx, dy] of dedo ? [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]] : [[0, 0]]) {
             const r = escenario.tocar(x + dx, y + dy);
-            if (r && (mapa ? seccionDe(r.lugar) : r.pieza?.toca)) return r;
+            if (r && (mapa ? enElMapa(r.lugar) : r.pieza?.toca)) return r;
         }
         return null;
     }
     function mirar() {
         const r = punto && !agarrada ? bajo(...punto, false) : null, id = r ? `${r.lugar}:${mapa ? "" : r.pieza!.indice}` : "";
         if (id === sobre && !(r && !mapa)) return;
-        if (mapa) o.decir({ t: "lugar", id: m.id, seccion: r ? seccionDe(r.lugar) : null, toque: false });
+        if (mapa) o.decir({ t: "lugar", id: m.id, lugar: r?.lugar ?? null, toque: false });
         else o.decir({ t: "sobre", id: m.id, pieza: r?.pieza?.toca ?? null, x: punto?.[0] ?? 0, y: punto?.[1] ?? 0 });
         sobre = id;
     }
-    const repetir = (a: Acto) => { t.actos = { ...t.actos!, [a]: 0 }; };
+    /** La falla puede ser de cualquier equipo: el que se tocó o, desde el botón, el que sigue. Tocado, cae de inmediato. */
+    const repetir = (a: Acto, cual?: number) => { if (a === "falla") t.equipo = cual ?? (t.equipo! + 2) % EQUIPOS.length; t.actos = { ...t.actos!, [a]: cual === undefined ? 0 : 0.68 }; };
     function tocar(x: number, y: number, dedo: boolean) {
         const r = bajo(x, y, dedo); if (!r) return;
-        if (mapa) { o.decir({ t: "lugar", id: m.id, seccion: seccionDe(r.lugar), toque: true }); return; }
+        if (mapa) { o.decir({ t: "lugar", id: m.id, lugar: r.lugar, toque: true }); return; }
         const p = r.pieza!; o.decir({ t: "accion", id: m.id, pieza: p.id, activa: true });
         if (p.id.startsWith("opcion:")) return; // la página cambia el ramo y lo devuelve
-        const acto = REPITE[p.id]; if (acto) { repetir(acto); return; }
+        const [nombre, cual] = p.id.split(":"), acto = REPITE[nombre!]; if (acto) { repetir(acto, cual ? +cual : undefined); return; }
         const previa = acciones.find((a) => a.pieza === p);
         if (previa) { if (p.modo === "alterna") previa.hacia = previa.hacia ? 0 : 1; }
         else acciones.push({ lugar: r.lugar, pieza: p, f: 0, hacia: 1 });
@@ -99,10 +103,10 @@ export function crearHistoria(motor: MotorBarrio, m: Extract<AlBarrio, { t: "his
             if (enMapa !== mapa) { mapa = enMapa; sobre = ""; o.decir({ t: "sobre", id: m.id, pieza: null, x: 0, y: 0 }); if (!mapa) o.decir({ t: "nombres", id: m.id, puntos: null }); miro = 1; }
             reloj += dt * 1000;
             if (miro && lista && t.s === meta && reloj > CURSOR_MS) { reloj = 0; miro = 0; mirar(); }
-            return resaltar(dt) || mueve || faltan.length > 5 || enEscena || hilos(t.s, t.actos).some((x) => x.punta > x.cola);
+            return resaltar(dt) || mueve || faltan.length > SOLO_MAPA || enEscena || hilos(t.s, t.actos).some((x) => x.punta > x.cola);
         },
         pintar(propio: OffscreenCanvas, tema: Tema) {
-            if (faltan.length > 7) return;
+            if (faltan.length > EMPIEZA) return;
             t.tema = tema; const dpr = t.dpr; t.dpr = dpr * calidad;
             escenario.pintar(propio, t); t.dpr = dpr;
             if (m.lienzo.width !== propio.width || m.lienzo.height !== propio.height) { m.lienzo.width = propio.width; m.lienzo.height = propio.height; }

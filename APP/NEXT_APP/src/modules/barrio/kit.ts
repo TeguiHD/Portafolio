@@ -122,6 +122,8 @@ export interface Malla {
     luces: Float32Array;
     piezas: Pieza[];
     lamparas: Lampara[];
+    /** Desde dónde se mira en reposo: giro y altura, en radianes, sumados al ángulo de siempre. */
+    reposo: readonly [number, number];
     /** Sombra del sol sobre el piso, de LADO × LADO. */
     huella: Uint8Array;
 }
@@ -441,14 +443,17 @@ export function crearKit({ temporada = null, modesto = false, semilla = 815 }: O
         return huella;
     }
     /** Cierra la maqueta: hornea la luz y entrega los vértices. */
+    let reposo: readonly [number, number] = [0, 0];
+    /** Para las maquetas que se entienden por dentro: las deja mirando a quien llega. */
+    const mirar = (giro: number, altura: number) => { reposo = [giro, altura]; };
     function terminar(): Malla {
         const huella = hornear();
-        return { n, posiciones: P.slice(0, n * 3), normales: N.slice(0, n * 4), dia: D.slice(0, n * 4), luna: L.slice(0, n * 4), datos: M.slice(0, n * 4), sombras: new Float32Array(sombras), luces: new Float32Array(luces), piezas, lamparas, huella };
+        return { n, posiciones: P.slice(0, n * 3), normales: N.slice(0, n * 4), dia: D.slice(0, n * 4), luna: L.slice(0, n * 4), datos: M.slice(0, n * 4), sombras: new Float32Array(sombras), luces: new Float32Array(luces), piezas, lamparas, reposo, huella };
     }
 
     return {
         temporada, azar, pos, dir, local, girar, cara, caja, tubo, cil, viga, bola, paño, plano, borde, tablero, rotulo, sombra, brillo, charco, lampara, pieza, sinSombra,
-        cable, guirnalda, arbol, farola, persona, terminar,
+        cable, guirnalda, arbol, farola, persona, mirar, terminar,
         /** Triángulos modelados hasta ahora. */
         triangulos: () => n / 3,
     };

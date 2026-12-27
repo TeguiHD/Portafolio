@@ -33,7 +33,7 @@ test("sin moverse, o ya en una parada, no pasa nada", () => {
 });
 
 test("cada parada cae donde su escena corre, y los viajes duran algo que se alcanza a ver", () => {
-    for (const [i, k] of [[2, "pedido"], [3, "venta"], [4, "puerta"]] as const) { expect(PARADAS[i]).toBeGreaterThan(ACTOS[k].desde); expect(PARADAS[i]).toBeLessThan(ACTOS[k].hasta); }
+    for (const [i, k] of [[2, "pedido"], [3, "falla"], [4, "lectura"]] as const) { expect(PARADAS[i]).toBeGreaterThan(ACTOS[k].desde); expect(PARADAS[i]).toBeLessThan(ACTOS[k].hasta); }
     for (let i = 0; i < 6; i++) expect(cercana(PARADAS[i]!)).toBe(i);
     expect(duracion(1)).toBeGreaterThan(1200); expect(duracion(1)).toBeLessThanOrEqual(1500); expect(duracion(0.05)).toBeLessThan(500);
 });

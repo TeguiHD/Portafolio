@@ -37,12 +37,12 @@ test("sin JavaScript, las láminas están desde el principio", async ({ browser,
     await expect(p.locator("#historia .hi-lamina").first()).toBeVisible(); await c.close();
 });
 
-test("el ramo elegido sigue en los pasos que vienen", async ({ page }) => {
+test("el ramo elegido sigue en el pedido", async ({ page }) => {
     await page.goto("/");
     const pasos = page.locator(".hi-pasos > li");
     await expect(pasos.nth(2)).toContainText("el ramo de girasoles");
     await irA(page, 1); await page.getByRole("radio", { name: "Lirios" }).check({ force: true });
-    for (const i of [2, 3, 4]) await expect(pasos.nth(i)).toContainText("el ramo de lirios");
+    await expect(pasos.nth(2)).toContainText("el ramo de lirios");
 });
 
 test("donde no hay 3D, el ramo elegido también se ve en las imágenes", async ({ page }) => {
@@ -50,7 +50,7 @@ test("donde no hay 3D, el ramo elegido también se ve en las imágenes", async (
     const imagen = (i: number) => page.locator(".hi-pasos > li").nth(i).locator(".hi-lamina img").first();
     for (const [nombre, archivo] of [["Rosas", "-rosas-"], ["Lirios", "-lirios-"], ["Girasoles", ""]] as const) {
         await page.getByRole("radio", { name: nombre }).check();
-        for (const i of [1, 2, 3, 4]) {
+        for (const i of [1, 2]) {
             await irA(page, i);
             await expect.poll(() => imagen(i).evaluate((e: HTMLImageElement) => (e.complete && e.naturalWidth > 300 ? e.currentSrc : "")), `${nombre}, paso ${i + 1}`).toMatch(archivo ? new RegExp(`/historia/${i + 1}${archivo}`) : new RegExp(`/historia/${i + 1}-(?:ancha|alta)-`));
         }
@@ -64,9 +64,9 @@ for (const calma of [false, true]) test(`pedir el ramo lleva a la florería${cal
     await page.goto("/"); if (!calma) await viva(page);
     await irA(page, 1); await page.getByRole("radio", { name: "Rosas" }).check();
     await page.getByRole("button", { name: "Pedir el ramo de rosas" }).click();
-    const titulo = page.getByRole("heading", { name: "El pedido entra solo" });
+    const titulo = page.getByRole("heading", { name: "El sistema hace el resto" });
     await expect.poll(() => titulo.evaluate((e) => { const b = e.getBoundingClientRect(); return b.top > 0 && b.bottom < innerHeight; }), { timeout: 12_000 }).toBe(true);
-    const otra = page.getByRole("button", { name: "Imprimir el ticket de nuevo" });
+    const otra = page.getByRole("button", { name: "Ver el pedido de nuevo" });
     if (calma) await expect(otra).toBeHidden(); else await otra.click();
 });
 
@@ -106,7 +106,7 @@ test("una vuelta de rueda basta: la página sigue sola hasta la escena que viene
 test("desde la portada, asomarse a la historia la trae entera", async ({ page }) => {
     test.slow();
     await page.goto("/"); await page.mouse.move(700, 450);
-    await page.getByRole("link", { name: "Mira cómo entra un pedido" }).click();
+    await page.getByRole("link", { name: "Mira una noche de trabajo" }).click();
     await expect.poll(() => punto(page).then((s) => Math.abs(s)), { timeout: 9000 }).toBeLessThan(0.12);
     await irA(page, -0.5); await page.mouse.wheel(0, 100); await enParada(page, 0);
 });
@@ -216,7 +216,8 @@ test("la hora del cuento corre con el scroll y vuelve al tema de la página", as
     await page.goto("/"); await page.evaluate(() => { document.documentElement.dataset.tema = "claro"; }); await viva(page);
     const reloj = page.locator(".hi-reloj");
     await irA(page, 1); await expect(reloj).toHaveText(/^22:4\d$/); await expect.poll(() => horaDe(page)).toBe(1);
-    await irA(page, 3); await expect(reloj).toHaveText(/^08:\d\d$/); await expect.poll(() => horaDe(page)).toBe(0);
+    await irA(page, 3); await expect(reloj).toHaveText(/^03:1\d$/); await expect.poll(() => horaDe(page)).toBe(1);
+    await irA(page, 4); await expect(reloj).toHaveText(/^07:3\d$/); await expect.poll(() => horaDe(page)).toBe(0);
     await irA(page, 1); await expect.poll(() => horaDe(page)).toBe(1);
     await irA(page, 5); await expect.poll(() => horaDe(page)).toBe(0);
     await page.evaluate(() => { document.documentElement.dataset.tema = "oscuro"; });
@@ -239,6 +240,28 @@ test("se elige el ramo tocándolo en el dibujo", async ({ page }) => {
     await expect(page.getByRole("radio", { name: "Lirios" })).toBeChecked();
 });
 
+/** Qué parte de la escena está en rojo: la luz de alarma de la sala. */
+const rojo = (page: Page) => lienzo(page).evaluate((e: HTMLCanvasElement) => {
+    const c = document.createElement("canvas"); c.width = 160; c.height = 100; const x = c.getContext("2d")!; x.drawImage(e, 0, 0, 160, 100);
+    const d = x.getImageData(0, 0, 160, 100).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i]! > 90 && d[i]! > 1.7 * d[i + 1]! && d[i]! > 1.5 * d[i + 2]!) n++;
+    return n / 16_000;
+});
+
+test("un equipo se bota con el botón o tocándolo: se prende la alarma y se vuelve a levantar solo", async ({ page }) => {
+    test.slow();
+    await page.goto("/"); await viva(page); await irA(page, PARADAS[3]); await expect(page.locator(".hi-reloj")).toHaveText(/^03:1\d$/);
+    const prende = () => expect.poll(() => rojo(page), { timeout: 12_000, intervals: [120] }).toBeGreaterThan(0.007), apaga = () => expect.poll(() => rojo(page), { timeout: 20_000 }).toBeLessThan(0.002);
+    await prende(); await apaga(); // la primera falla pasa sola
+    await page.getByRole("button", { name: "Botar otro equipo" }).click(); await prende(); await apaga();
+    const c = (await lienzo(page).boundingBox())!; let donde: [number, number] | null = null;
+    for (let y = 0.3; y < 0.75 && !donde; y += 0.07) for (let x = 0.5; x < 0.95 && !donde; x += 0.04) {
+        await page.mouse.move(c.x + c.width * x, c.y + c.height * y); await page.waitForTimeout(90);
+        if (/^Botar el equipo/.test((await lienzo(page).getAttribute("data-pieza")) ?? "")) donde = [c.x + c.width * x, c.y + c.height * y];
+    }
+    expect(donde, "hay un equipo a la vista").not.toBeNull();
+    await page.mouse.click(...donde!); await prende();
+});
+
 for (const [nombre, ancho, alto] of [["teléfono", 390, 844], ["escritorio", 1440, 900]] as const) {
     test(`al final es un mapa: los nombres se ven, no se tapan y llevan a su sección (${nombre})`, async ({ page }) => {
         test.slow();
@@ -254,9 +277,9 @@ for (const [nombre, ancho, alto] of [["teléfono", 390, 844], ["escritorio", 144
         }
         const texto = (await page.locator(".hi-pasos > li:last-child .hi-texto").boundingBox())!;
         for (const a of cajas) expect(a.x + a.width <= texto.x || texto.x + texto.width <= a.x || a.y + a.height <= texto.y || texto.y + texto.height <= a.y, "un nombre tapa el texto").toBe(true);
-        await nombres.filter({ hasText: "Juegos" }).click();
-        await expect(page).toHaveURL(/#juegos$/);
-        await expect(page.locator("#juegos")).toBeInViewport();
+        await nombres.filter({ hasText: "Inteligencia artificial" }).click();
+        await expect(page).toHaveURL(/\/servicios\/inteligencia-artificial$/);
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Inteligencia artificial para tu trabajo diario");
     });
 }
 

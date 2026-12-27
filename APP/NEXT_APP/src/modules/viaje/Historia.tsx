@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { DelBarrio } from "@/modules/barrio/protocolo";
 import { medida, vestido } from "@/modules/esquina/equipo";
@@ -14,9 +15,9 @@ import "./historia.css";
 
 const RAMOS = [{ nombre: "Girasoles", el: "el ramo de girasoles", lamina: "" }, { nombre: "Rosas", el: "el ramo de rosas", lamina: "-rosas" }, { nombre: "Lirios", el: "el ramo de lirios", lamina: "-lirios" }] as const;
 
-/** Lo que se ve de un paso donde no hay 3D. La hora de los cinco primeros es la del cuento; la del último, la del tema. */
+/** Lo que se ve de un paso donde no hay 3D. El ramo elegido está en dos escenas; la hora de la última es la del tema, y la de las demás, la del cuento. */
 function Laminas({ paso, ramo }: { paso: number; ramo: number }) {
-    return (paso === 0 ? [["", ""]] : paso < 5 ? [[RAMOS[ramo]!.lamina, ""]] : [["-dia", "hi-dia"], ["-noche", "hi-noche"]]).map(([sufijo, clase]) => (
+    return (paso === 5 ? [["-dia", "hi-dia"], ["-noche", "hi-noche"]] : [[paso === 1 || paso === 2 ? RAMOS[ramo]!.lamina : "", ""]]).map(([sufijo, clase]) => (
         <picture key={clase} className={`hi-lamina ${clase}`}>
             <source media="(max-aspect-ratio: 6/5)" type="image/avif" srcSet={srcset(`${paso + 1}${sufijo}`, "alta").map((u, i) => `${u} ${ANCHOS.alta[i]}w`).join(", ")} sizes="100vw" />
             <img src={srcset(`${paso + 1}${sufijo}`, "ancha")[0]} srcSet={srcset(`${paso + 1}${sufijo}`, "ancha").map((u, i) => `${u} ${ANCHOS.ancha[i]}w`).join(", ")} sizes="100vw" width={1440} height={900} alt="" loading="lazy" decoding="async" draggable={false} />
@@ -69,7 +70,7 @@ export function Historia() {
                     if (m.puntos) m.puntos.forEach((v, i) => { if (i % 2) nombres[i >> 1]?.style.setProperty("--y", `${v}px`); else nombres[i >> 1]?.style.setProperty("--x", `${v}px`); });
                     if (m.puntos && !("mapa" in r.dataset)) r.dataset.mapa = ""; else if (!m.puntos) delete r.dataset.mapa;
                 }
-                if (m.t === "lugar") { lienzo.dataset.pieza = m.seccion ?? ""; for (const a of nombres) a.toggleAttribute("data-sobre", a.hash === `#${m.seccion}`); if (m.toque) nombres.find((a) => a.hash === `#${m.seccion}`)?.click(); }
+                if (m.t === "lugar") { lienzo.dataset.pieza = m.lugar ?? ""; for (const a of nombres) a.toggleAttribute("data-sobre", a.dataset.lugar === m.lugar); if (m.toque) nombres.find((a) => a.dataset.lugar === m.lugar)?.click(); }
             };
             const id = abrirLugar(alMensaje);
             if (id === null) return;
@@ -84,7 +85,7 @@ export function Historia() {
                 const s = donde(ol); if (Math.abs(s - antes) < 0.0005) return;
                 antes = s; decir({ t: "paso", id, s });
                 const n = hora(s, vestido().tema);
-                r.style.setProperty("--hora", n.toFixed(3)); r.style.setProperty("--alba", (s > 2 && s < 3.4 ? 4 * n * (1 - n) : 0).toFixed(3));
+                r.style.setProperty("--hora", n.toFixed(3)); r.style.setProperty("--alba", (s > 3 && s < 4.2 ? 4 * n * (1 - n) : 0).toFixed(3));
                 if (relojito.current) { const x = reloj(s); if (relojito.current.textContent !== x) relojito.current.textContent = x; }
             };
             const alBajar = () => { pendiente ||= requestAnimationFrame(avanzar); }, otraHora = () => { antes = NaN; alBajar(); };
@@ -143,13 +144,13 @@ export function Historia() {
             <Ruta lista={lista} guia={guia} pedir={() => pedir.current()} />
             <ol className="hi-pasos" ref={lista}>
                 {paso(0, "noche", <>
-                    <h2 id="hi-titulo">Un pedido a las 22:47</h2>
-                    <p>Tu local cerró a las ocho. La cortina está abajo y no queda nadie en la calle. Tu tienda en internet sigue atendiendo.</p>
+                    <h2 id="hi-titulo">Cierras, y el trabajo sigue</h2>
+                    <p>Son las ocho: bajas la cortina y te vas. Los sistemas quedan trabajando. Mira qué hacen hasta la mañana.</p>
                     <a className="hi-salta" href="#proyectos">Saltar la historia</a>
                 </>)}
                 {paso(1, "noche", <>
-                    <h3>Alguien quiere flores</h3>
-                    <p>Está en su casa, con el teléfono en la mano, y encontró tu tienda. Elige el ramo por esa persona:</p>
+                    <h3>Entra un pedido</h3>
+                    <p>Alguien encontró la tienda desde su casa. Elige el ramo por esa persona:</p>
                     <fieldset className="hi-ramos">
                         <legend className="hi-oculto">Ramo</legend>
                         {RAMOS.map((x, i) => <label key={x.nombre}><input type="radio" name="ramo" value={i} checked={i === ramo} onChange={() => setRamo(i)} /><span>{x.nombre}</span></label>)}
@@ -157,30 +158,30 @@ export function Historia() {
                     <button type="button" className="boton lleno hi-pedir" onClick={() => pedir.current()}>Pedir {el}</button>
                 </>)}
                 {paso(2, "noche", <>
-                    <h3>El pedido entra solo</h3>
-                    <p>La tienda anota {el}, revisa que el pago llegó e imprime el ticket. Nadie tuvo que contestar un mensaje.</p>
-                    {otraVez("pedido", "Imprimir el ticket de nuevo")}
+                    <h3>El sistema hace el resto</h3>
+                    <p>Confirma el pago, saca la boleta y descuenta {el} de la bodega. Como quedan pocos, le avisa al proveedor.</p>
+                    {otraVez("pedido", "Ver el pedido de nuevo")}
                 </>)}
-                {paso(3, "dia", <>
-                    <h3>Abres con una venta hecha</h3>
-                    <p>A las ocho subes la cortina y el pedido ya está pagado y esperando. Solo queda armar {el}.</p>
-                    {otraVez("venta", "Armarlo de nuevo")}
+                {paso(3, "noche", <>
+                    <h3>Algo falla y se arregla solo</h3>
+                    <p>A las 3:12 se cae el equipo de los pagos. El sistema lo nota, lo reinicia y deja anotado qué pasó. Tú sigues durmiendo.</p>
+                    {otraVez("falla", "Botar otro equipo")}
                 </>)}
                 {paso(4, "dia", <>
-                    <h3>Y llega a la puerta</h3>
-                    <p>Quien compró recibe {el} sin haber llamado a nadie. Y tú, mientras tanto, seguiste atendiendo tu local.</p>
-                    {otraVez("puerta", "Tocar el timbre de nuevo")}
+                    <h3>Los papeles ya están leídos</h3>
+                    <p>La inteligencia artificial pasó las boletas a la planilla. La que no se lee bien la dejó aparte, para que la revise una persona.</p>
+                    {otraVez("lectura", "Leerlas de nuevo")}
                 </>)}
                 {paso(5, undefined, <>
                     <h3>Eso es lo que hago</h3>
-                    <p>Tiendas, sistemas y herramientas que siguen funcionando cuando tú descansas. En este barrio hay varios. Elige por dónde seguir.</p>
+                    <p>Sistemas, inteligencia artificial, tiendas y herramientas. Toca un lugar para ver ese trabajo.</p>
                     <div className="acciones"><a href="#contacto" className="boton lleno">Cuéntame tu idea</a><a href="#proyectos" className="boton linea">Ver proyectos</a></div>
                 </>)}
             </ol>
             <div className="hi-escena" ref={escena}>
                 <span className="hi-reloj" ref={relojito} aria-hidden="true">20:00</span>
-                <ul className="hi-mapa" ref={mapa} aria-label="Lugares del barrio">
-                    {MAPA.map((x) => <li key={x.seccion}><a href={`#${x.seccion}`}>{x.nombre}</a></li>)}
+                <ul className="hi-mapa" ref={mapa} aria-label="Lo que hago, por lugar del barrio">
+                    {MAPA.map((x) => <li key={x.lugar}><Link href={x.destino} data-lugar={x.lugar}>{x.nombre}</Link></li>)}
                 </ul>
             </div>
         </section>

@@ -17,7 +17,7 @@ export const LETRAS: Record<string, string> = {
    1:'022028 0848',3:'01q3052q4324q5556q3828q1807',5:'500004q3455q582808',
    6:'50q1004q0828q5856q543405',8:'24q0002q0020q5052q5424q0806q0828q5856q5424',
    9:'03q0020q5054q5818 03q1453',
-   '&':'5803q0020q403304q0818q3854','-':'0545',"'":'1002','.':'1818',
+   '&':'5803q0020q403304q0818q3854','-':'0545',"'":'1002','.':'1818',':':'1313 1818',
    L:'0008 0858', C:'51q200204q0818q3857', F:'080050 0444',
    a:'5358 54q2304q0506q0818q3857', e:'05q5544q5313q0305q0818q3857',
    i:'1318 1010', l:'1016q1828',
@@ -28,4 +28,4 @@ export const LETRAS: Record<string, string> = {
 };
 
 /** Lo que ocupa cada letra en la cuadrícula. */
-export const anchoLetra = (l: string) => (l === " " ? 4.4 : "ilíIj.'".includes(l) ? 4.2 : "mMWw".includes(l) ? 9.3 : 7.55);
+export const anchoLetra = (l: string) => (l === " " ? 4.4 : "ilíIj.:'".includes(l) ? 4.2 : "mMWw".includes(l) ? 9.3 : 7.55);

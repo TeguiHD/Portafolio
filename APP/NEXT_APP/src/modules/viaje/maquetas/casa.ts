@@ -1,17 +1,17 @@
 import { C, emite, foco, interior, papel, pasto, turno, ventana, type Kit, type Pose, type V3 } from "@/modules/barrio/kit";
 import { vecino } from "@/modules/barrio/maquetas/calle";
 import { aro, calle, cardenales, disco, suave } from "@/modules/barrio/maquetas/local";
-import { DESDE_EL_CANASTO, PORTON, TELEFONO } from "./lugares";
+import { TELEFONO } from "./lugares";
 import { flor, ramo, type Ramo } from "./ramos";
 
 const { sin, cos, PI, max } = Math;
 const nogal = 0x572c23, roble = 0x99502c, fierro = 0x1d3741, verde = 0x115957, celeste = 0x9cc9cf, blanco = 0xf7efdc;
 const marfil = turno(emite(C.crema, 0.25), emite(C.crema, 0.85));
 /** La casa: de x = −4,5 a 2,6 y de z = −4,5 a 1,2; el costado (+X) va abierto y deja ver el living. */
-const X0 = -4.5, X1 = 2.6, Z0 = -4.5, Z1 = 1.2, ALTO = 3.3, PARTE = -2.3;
+const X0 = -4.5, X1 = 2.6, Z0 = -4.5, Z1 = 1.2, ALTO = 3.3, PARTE = -2.3, PUERTA = -2.7;
 const cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2, ancho = X1 - X0, fondo = Z1 - Z0;
 
-/** La casa de quien compra: living de noche, puerta y antejardín de día. */
+/** La casa de quien compra: el living, con su teléfono, y el antejardín. */
 export function casa(k: Kit) {
     calle(k, 5.93, 4.9);
     obra(k); techo(k); frente(k); living(k); catalogo(k); antejardin(k);
@@ -71,16 +71,12 @@ function frente(k: Kit) {
     for (const s of [-1, 1]) for (let i = 0; i < 3; i++) k.paño(0.42 + s * (1.16 - i * 0.16), 1.95, Z1 + 0.055 + 0.01 * (i % 2), 0.15, 1.74, turno(emite(0xf0c9b4, 0.2), emite(0xf6b98f, 0.75)));
     k.caja(0.42, 0.78, Z1 + 0.3, 2.7, 0.3, 0.36, roble, 0.03);
     for (let i = 0; i < 9; i++) { const x = -0.75 + i * 0.29; k.bola(x, 1.02, Z1 + 0.32, 0.18, 0.15, 0.17, i % 2 ? C.hoja : C.hojaClara, 6, 3, 0.35); if (i % 2) flor(k, 1, x, 1.18, Z1 + 0.38, 0.1, 0); }
-    // Puerta: se abre hacia adentro.
-    const px = -2.7, bis: V3 = [px - 0.58, 1.5, Z1 - 0.02];
-    k.paño(px, 1.55, Z1 - 0.3, 1.5, 2.8, interior); k.caja(px, 0.2, Z1 - 0.2, 1.5, 0.1, 0.5, roble);
+    const px = PUERTA;
     for (const s of [-1, 1]) k.caja(px + s * 0.72, 1.62, Z1, 0.2, 2.9, 0.34, blanco, 0.02);
     k.caja(px, 3.02, Z1, 1.72, 0.22, 0.36, blanco, 0.03);
-    k.pieza("puerta", () => {
-        k.caja(px, 1.55, Z1 - 0.02, 1.22, 2.7, 0.12, 0xd8583f, 0.03);
-        for (const y of [0.95, 2.05]) k.caja(px, y, Z1 + 0.05, 0.9, y > 1.5 ? 1.1 : 0.72, 0.05, 0xc24a33, 0.03);
-        k.cil(px + 0.46, 1.5, Z1 + 0.12, 0.05, 0.05, 0xe3a84d, 8); aro(k, px, 2.2, Z1 + 0.09, 0.2, 0.07, C.hojaClara, 14);
-    }, { mueve: (p, f) => p.gira("y", 1.75 * suave(f), bis) });
+    k.caja(px, 1.55, Z1 - 0.02, 1.22, 2.7, 0.12, 0xd8583f, 0.03);
+    for (const y of [0.95, 2.05]) k.caja(px, y, Z1 + 0.05, 0.9, y > 1.5 ? 1.1 : 0.72, 0.05, 0xc24a33, 0.03);
+    k.cil(px + 0.46, 1.5, Z1 + 0.12, 0.05, 0.05, 0xe3a84d, 8); aro(k, px, 2.2, Z1 + 0.09, 0.2, 0.07, C.hojaClara, 14);
     k.caja(px, 0.1, Z1 + 0.55, 1.9, 0.2, 0.9, C.piedra, 0.04);
     k.cara([[px - 1.1, 3.35, Z1 + 0.02], [px + 1.1, 3.35, Z1 + 0.02], [px + 1.1, 3.05, Z1 + 0.95], [px - 1.1, 3.05, Z1 + 0.95]], 0xc65334);
     k.caja(px, 3.02, Z1 + 0.95, 2.24, 0.09, 0.07, blanco);
@@ -88,11 +84,7 @@ function frente(k: Kit) {
     k.cil(px + 1.02, 2.3, Z1 + 0.2, 0.1, 0.26, foco(0xffdf91, 0.5), 6); k.cil(px + 1.02, 2.48, Z1 + 0.2, 0.14, 0.08, fierro, 6, 0.03); k.brillo(px + 1.02, 2.3, Z1 + 0.3, 1.2, C.miel, 0.4);
     k.charco(px, Z1 + 1.1, 1.5, 1.2, C.miel, 0.36);
     k.caja(px - 1.02, 2.1, Z1 + 0.05, 0.42, 0.34, 0.05, 0x1b4f78, 0.02); k.rotulo("42", px - 1.02, 2.11, Z1 + 0.09, 0.28, 0.18, marfil);
-    // El timbre, y su sonido dibujado.
-    const tim: V3 = [px - 1.02, 1.62, Z1 + 0.1];
-    k.pieza("boton", () => { k.caja(tim[0], tim[1], tim[2] - 0.03, 0.2, 0.3, 0.06, fierro, 0.02); k.tubo([tim[0], tim[1], tim[2]], [tim[0], tim[1], tim[2] + 0.04], 0.07, foco(0xffd36b, 0.6), 10); }, { toca: "Tocar el timbre" });
-    k.pieza("timbre", () => k.sinSombra(() => { for (const r of [0.26, 0.42]) for (let i = 0; i < 16; i++) { if (i % 8 === 3 || i % 8 === 4) continue; const a = (i * PI) / 8, b = a + PI / 8, en = (t: number, q: number): V3 => [tim[0] + cos(t) * q, tim[1] + sin(t) * q, tim[2] + 0.08]; k.cara([en(a, r), en(a, r + 0.05), en(b, r + 0.05), en(b, r)], emite(0xffb52e, 0.8), [0, 0, 1]); } }), {
-        mueve: (p, f) => { const u = (f * 2) % 1; p.escala(f > 0 && f < 1 ? 0.45 + 0.95 * u : 0.001, tim).gira("z", 0.2 * sin(f * 60), tim); } });
+    k.caja(px - 1.02, 1.62, Z1 + 0.07, 0.2, 0.3, 0.06, fierro, 0.02); k.tubo([px - 1.02, 1.62, Z1 + 0.1], [px - 1.02, 1.62, Z1 + 0.14], 0.07, foco(0xffd36b, 0.6), 10);
 }
 
 function living(k: Kit) {
@@ -172,7 +164,7 @@ function catalogo(k: Kit) {
 }
 
 function antejardin(k: Kit) {
-    const px = PORTON[0];
+    const px = PUERTA + 0.1;
     // Pasto a los lados y un sendero hasta el portón.
     for (const [x0, x1] of [[-4.7, px - 0.62], [px + 0.62, 3.1]]) k.plano([[x0, Z1 + 0.14], [x1, Z1 + 0.14], [x1, 4.02], [x0, 4.02]], 0.03, pasto);
     for (let i = 0; i < 4; i++) k.caja(px + (i % 2 ? 0.05 : -0.04), 0.03, 2.35 + i * 0.52, 1 - 0.07 * (i % 2), 0.07, 0.42, C.piedra, 0.03);
@@ -183,20 +175,10 @@ function antejardin(k: Kit) {
     };
     cerca(-4.75, px - 0.7); cerca(px + 0.7, 3.15);
     for (const s of [-1, 1]) { k.caja(px + s * 0.66, 0.6, 4.12, 0.18, 1.2, 0.18, blanco, 0.02); k.bola(px + s * 0.66, 1.28, 4.12, 0.12, 0.12, 0.12, blanco, 7, 4); }
-    const bis: V3 = [px - 0.58, 0.5, 4.12];
-    k.pieza("porton", () => { for (let i = 0; i < 5; i++) k.caja(px - 0.44 + i * 0.22, 0.5, 4.12, 0.12, 0.86, 0.045, C.oro, 0.01); k.viga([px - 0.55, 0.34, 4.09], [px + 0.55, 0.72, 4.09], 0.05, 0.07, C.oro); }, { mueve: (p, f) => p.gira("y", 1.5 * suave(f), bis) });
+    for (let i = 0; i < 5; i++) k.caja(px - 0.44 + i * 0.22, 0.5, 4.12, 0.12, 0.86, 0.045, C.oro, 0.01); k.viga([px - 0.55, 0.34, 4.09], [px + 0.55, 0.72, 4.09], 0.05, 0.07, C.oro);
     // Buzón, arbustos, manguera y un limonero.
     k.cil(px + 1.15, 0.55, 4.45, 0.05, 1.1, nogal, 6); k.caja(px + 1.15, 1.2, 4.45, 0.36, 0.3, 0.52, C.rojo, 0.06); k.caja(px + 1.15, 1.24, 4.72, 0.24, 0.05, 0.02, C.negro);
     for (const [x, z, r] of [[-4.3, 1.9, 0.4], [-4.2, 3.4, 0.36], [2.5, 3.5, 0.42], [-1.1, 1.85, 0.34]]) { k.sombra(x, z, r * 1.4, r * 1.3, 0.5, 0.04); for (let i = 0; i < 5; i++) k.bola(x + cos(i * 1.26) * r * 0.5, r * 0.7, z + sin(i * 1.26) * r * 0.5, r * 0.62, r * 0.62, r * 0.62, [C.hoja, C.hojaClara, 0x3d7a4c][i % 3], 6, 4, 0.3); for (let i = 0; i < 4; i++) flor(k, (i % 3) as Ramo, x + cos(i * 1.6 + 0.4) * r * 0.75, r * 1.2, z + sin(i * 1.6 + 0.4) * r * 0.75, 0.11, 0); }
     k.arbol(1.35, 2.85, 2.3, 0.82); for (let i = 0; i < 7; i++) k.bola(1.35 + cos(i * 2.4) * 0.7, 2.1 + 0.5 * sin(i * 1.7), 2.85 + sin(i * 2.4) * 0.7 + 0.2, 0.085, 0.1, 0.085, papel(0xffd23c), 6, 4);
-    // Quien recibe: sale de la puerta y camina al portón.
-    k.pieza("vecina", () => k.girar(px, 0.02, PORTON[2] - 0.55, 0, () => { vecino(k, { ropa: 0xe58a3c, pelo: 0x2f2019, pantalon: 0x3b5877, manos: [[-0.3, 1.12, 0.46], [0.3, 1.12, 0.46]] }); k.bola(0, 1.56, -0.17, 0.17, 0.22, 0.16, 0x2f2019, 7, 4); }), {
-        mueve: (p, f, t) => { const paso = f > 0 && f < 1 ? Math.abs(sin(f * 13)) * 0.07 : t ? 0.012 * sin(t * 2.2) : 0; p.mueve(0, paso, -(1 - f) * 2.35).escala(f > 0 ? 1 : 0.001, [px, 0, 1]); } });
-    // Contenta: tres corazones que suben.
-    const co: V3 = [px, 2.35, PORTON[2] - 0.45];
-    k.pieza("alegria", () => k.sinSombra(() => { for (const [dx, dy, r, c] of [[0, 0.1, 0.2, 0xff4560], [-0.42, -0.1, 0.13, 0xff8f9b], [0.4, -0.06, 0.15, 0xffb52e]]) { const q: V3 = [co[0] + dx, co[1] + dy, co[2]], tinta = emite(c, 0.45);
-        for (const s of [-1, 1]) disco(k, q[0] + s * r * 0.46, q[1] + r * 0.3, q[2], r * 0.56, tinta, 12); k.cara([[q[0] - r * 0.98, q[1] + r * 0.12, q[2] + 0.001], [q[0], q[1] - r, q[2] + 0.001], [q[0] + r * 0.98, q[1] + r * 0.12, q[2] + 0.001], [q[0], q[1] + r * 0.5, q[2] + 0.001]], tinta, [0, 0, 1]); } }), {
-        mueve: (p, f) => p.escala(f > 0 && f < 1 ? 0.4 + 0.6 * suave(f * 5) : 0.001, co).mueve(0, 0.9 * f, 0).gira("z", 0.12 * sin(f * 14), co) });
-    for (const t of [0, 1, 2] as const) { const b: V3 = [px - 0.16, 0.84, PORTON[2] + 0.04], d = DESDE_EL_CANASTO; k.pieza(`ramo:${t}`, () => ramo(k, t, ...b, 0.62), { mueve: (p, f) => p.escala(f > 0 ? 1 : 0.001, b).mueve((d[0] - b[0]) * (1 - f), (d[1] - b[1]) * (1 - f) + 0.9 * sin(f * PI), (d[2] - b[2]) * (1 - f)) }); }
     k.farola(4.35, 3.9, 3.7, PI * 0.75);
 }

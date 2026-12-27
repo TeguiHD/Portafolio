@@ -4,13 +4,13 @@ import type { V3 } from "@/modules/barrio/kit";
 
 /** Metros entre un lugar y el siguiente, de centro a centro. */
 export const PASO = 13.4;
-/** En la casa: el teléfono (de ahí nace el catálogo) y el portón (ahí termina el reparto). */
-export const TELEFONO: V3 = [0.36, 1.62, -0.35], PORTON: V3 = [-2.6, 1.55, 4.15];
-/** En la bicicleta: el canasto donde viaja el ramo. */
-export const CANASTO: V3 = [1.32, 1.42, 0];
-/** Hasta dónde llega la bicicleta: antes de la puerta, para que se vea quién sale. */
-export const PARADA = 8.9;
-/** El ramo terminado sobre el mesón de la florería: de ahí sale a la bicicleta. */
-export const MESON: V3 = [1.17, 1.18, -0.05];
-/** El ramo en el canasto cuando la bicicleta se detiene, visto desde la casa: de ahí salta a las manos de quien recibe. */
-export const DESDE_EL_CANASTO: V3 = [PARADA + CANASTO[0] - PASO, CANASTO[1] - 0.16, 6.45];
+/** En la casa: el teléfono, de donde nace el catálogo. */
+export const TELEFONO: V3 = [0.36, 1.62, -0.35];
+/** En la sala de servidores: lo que lleva cada equipo del mueble, de arriba hacia abajo. */
+export const EQUIPOS = ["Tienda", "Pagos", "Bodega", "Correo", "Respaldo"] as const;
+/** A qué altura va el equipo `i`, y cuánto baja el vigilante para quedar frente a él (la fracción que usa el guion). */
+export const alturaEquipo = (i: number) => 0.62 + (EQUIPOS.length - 1 - i) * 0.55;
+export const BAJADA = 2.6;
+export const bajada = (i: number) => (3.1 - alturaEquipo(i)) / BAJADA;
+/** En la oficina: los papeles de la pila. El que no se alcanza a leer queda para que lo vea una persona. */
+export const PAPELES = [["Luz", "48.200"], ["Agua", "12.900"], ["Cintas", "9.800"], null, ["Bencina", "31.000"], ["Papel", "6.500"]] as const;

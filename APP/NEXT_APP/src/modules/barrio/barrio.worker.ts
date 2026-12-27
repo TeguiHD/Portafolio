@@ -6,7 +6,7 @@ import { MAX_PIEZAS, crearMotorBarrio, type MotorBarrio, type Obra, type Vista }
 import type { AlBarrio, DelBarrio } from "./protocolo";
 import { crearHistoria, type Historia } from "@/modules/viaje/historia";
 import { LUGARES } from "@/modules/viaje/maquetas";
-import type { NombreLugar } from "@/modules/viaje/guion";
+import { LEIDA, leyendo, type NombreLugar } from "@/modules/viaje/guion";
 
 /**
  * Dibuja todas las maquetas de la página con un solo contexto WebGL. Cada una se pinta en el lienzo propio del Worker y se
@@ -19,6 +19,8 @@ interface Lugar {
     nombre: NombreMaqueta; obra: Obra; lienzo: OffscreenCanvas; salida: ImageBitmapRenderingContext; vista: Vista; ve: boolean; sucio: boolean;
     /** Giro pedido con la mano, por el avance de la página, y el resorte que los sigue. */
     mano: number; manoAlto: number; avance: number; giro: number; vel: number; alto: number; velAlto: number; agarrada: boolean;
+    /** Segundos que lleva la lectura de papeles de la oficina. */
+    lee: number;
     acciones: Map<number, Accion>; abiertas: Set<number>; sobre: number; senalada: number; resalte: Float32Array; t: number;
 }
 const decir = (m: DelBarrio) => postMessage(m);
@@ -36,9 +38,9 @@ function obraDe(nombre: NombreMaqueta | NombreLugar): Obra {
     return o;
 }
 function posar(l: Lugar) {
-    const { poses, extra } = l.vista;
+    const { poses, extra } = l.vista, papeles = l.nombre === "oficina" ? leyendo(anima ? l.lee : LEIDA) : null;
     for (const p of l.obra.piezas) {
-        const a = l.acciones.get(p.indice), f = a ? (a.golpe ? a.f : conPeso(a.f)) : l.abiertas.has(p.indice) ? 1 : 0;
+        const a = l.acciones.get(p.indice), f = papeles?.[p.id] ?? (a ? (a.golpe ? a.f : conPeso(a.f)) : l.abiertas.has(p.indice) ? 1 : 0);
         pose.nueva(); p.mueve?.(pose, f, anima ? l.t : 0);
         poses.set(pose.m, p.indice * 12);
         extra[p.indice * 2] = pose.brillo; extra[p.indice * 2 + 1] = suave(l.resalte[p.indice]);
@@ -48,6 +50,7 @@ function accionar(id: number, l: Lugar, p: Pieza) {
     if (!p.toca) return;
     const golpe = p.modo !== "alterna", abierta = l.abiertas.has(p.indice), dura = p.dura ?? DURA;
     if (golpe && l.acciones.has(p.indice)) return;
+    if (l.nombre === "oficina") l.lee = 0;
     const previa = l.acciones.get(p.indice);
     if (golpe) l.acciones.set(p.indice, { f: 0, hacia: 1, golpe, dura });
     else { l.acciones.set(p.indice, { f: previa?.f ?? (abierta ? 1 : 0), hacia: abierta ? 0 : 1, golpe, dura }); if (abierta) l.abiertas.delete(p.indice); else l.abiertas.add(p.indice); }
@@ -74,10 +77,11 @@ function avanzar(l: Lugar, dt: number): boolean {
         if (r !== m) { l.resalte[p.indice] = anima ? Math.max(0, Math.min(1, r + (m ? dt : -dt) / 0.16)) : m; vivo = true; }
     }
     l.t += dt;
+    if (l.nombre === "oficina" && l.lee < LEIDA) { l.lee += dt; vivo = true; }
     return vivo;
 }
 function pintar(l: Lugar) {
-    l.vista.giro = l.giro; l.vista.elevacion = l.alto; l.vista.noche = suave(noche); l.vista.segundos = anima ? l.t : 0;
+    const [giro, alto] = l.obra.malla.reposo; l.vista.giro = giro + l.giro; l.vista.elevacion = alto + l.alto; l.vista.noche = suave(noche); l.vista.segundos = anima ? l.t : 0;
     posar(l); motor!.pintar(l.obra, l.vista);
     // El lienzo no toma solo el tamaño de la imagen que recibe: sin esto queda en 300 × 150 y se ve una esquina del dibujo.
     if (l.lienzo.width !== propio.width || l.lienzo.height !== propio.height) { l.lienzo.width = propio.width; l.lienzo.height = propio.height; }
@@ -145,7 +149,7 @@ onmessage = ({ data: m }: MessageEvent<AlBarrio>) => {
             const poses = new Float32Array(MAX_PIEZAS * 12); for (let i = 0; i < MAX_PIEZAS; i++) poses.set(pose.nueva().m, i * 12);
             const obra = obraDe(m.nombre);
             const l: Lugar = { nombre: m.nombre, obra, lienzo: m.lienzo, salida, ve: true, sucio: true, mano: 0, manoAlto: 0, avance: 0, giro: 0, vel: 0, alto: 0, velAlto: 0, agarrada: false,
-                acciones: new Map(), abiertas: new Set(), sobre: 0, senalada: 0, resalte: new Float32Array(MAX_PIEZAS), t: 0,
+                acciones: new Map(), abiertas: new Set(), lee: 0, sobre: 0, senalada: 0, resalte: new Float32Array(MAX_PIEZAS), t: 0,
                 vista: { ancho: m.ancho, alto: m.alto, dpr: m.dpr, giro: 0, elevacion: 0, noche, poses, extra: new Float32Array(MAX_PIEZAS * 2), segundos: 0 } };
             lugares.set(m.id, l); pintar(l);
             decir({ t: "lista", id: m.id, piezas: obra.piezas.filter((p) => p.toca).map((p) => ({ id: p.id, toca: p.toca! })), triangulos: obra.malla.n / 3 });

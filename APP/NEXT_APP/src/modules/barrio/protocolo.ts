@@ -28,8 +28,8 @@ export type AlBarrio =
     | ({ t: "historia"; id: number; lienzo: OffscreenCanvas; s: number; ramo: number } & Medida)
     | { t: "paso"; id: number; s: number }
     | { t: "ramo"; id: number; v: number }
-    /** Contar de nuevo una de sus escenas: el ticket, el ramo o la entrega. */
-    | { t: "acto"; id: number; cual: "pedido" | "venta" | "puerta" };
+    /** Contar de nuevo una de sus escenas: el pedido, la falla o la lectura. */
+    | { t: "acto"; id: number; cual: "pedido" | "falla" | "lectura" };
 
 export type DelBarrio =
     | { t: "lista"; id: number; piezas: { id: string; toca: string }[]; triangulos: number }
@@ -39,5 +39,5 @@ export type DelBarrio =
     /** Dónde van los nombres del mapa (x, y de cada uno, en píxeles), o null si no es momento de mostrarlos. */
     | { t: "nombres"; id: number; puntos: number[] | null }
     /** Tocaron un lugar del mapa, o el cursor pasa por él. */
-    | { t: "lugar"; id: number; seccion: string | null; toque: boolean }
+    | { t: "lugar"; id: number; lugar: string | null; toque: boolean }
     | { t: "falla"; motivo: string };

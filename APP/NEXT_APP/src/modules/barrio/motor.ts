@@ -29,7 +29,7 @@ export function camara(giro: number, elevacion: number): Float32Array {
 export function limitesDe(m: Malla): Limites {
     const l: Limites = { izq: Infinity, der: -Infinity, abajo: Infinity, arriba: -Infinity };
     for (const giro of [-0.22, 0, 0.22]) {
-        const c = camara(giro, 0);
+        const c = camara(m.reposo[0] + giro, m.reposo[1]);
         for (let i = 0; i < m.n; i++) {
             const x = m.posiciones[i * 3], y = m.posiciones[i * 3 + 1], z = m.posiciones[i * 3 + 2];
             const u = x * c[0] + z * c[6], v = x * c[1] + y * c[4] + z * c[7];

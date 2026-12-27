@@ -12,18 +12,20 @@ import { crearMotorViaje, type Cuadro, type EnEscena } from "./motor";
 export interface Toma {
     /** En qué punto de la historia va (ver guion.ts) y qué ramo se eligió. */
     s: number; ramo: number; tema: Tema;
-    /** En qué va cada escena con reloj. Sin esto, se ven terminadas. */
-    actos?: Actos;
+    /** En qué va cada escena con reloj (sin esto, se ven terminadas) y qué equipo de la sala falla. */
+    actos?: Actos; equipo?: number;
     ancho: number; alto: number; dpr: number; segundos: number;
     /** Lo que se gira la cámara con la mano, en radianes. */
     giro: number; sube: number;
 }
 /** El orden en que hacen falta: los dos primeros bastan para empezar. */
-export const ORDEN_LUGARES: NombreLugar[] = ["cuadra", "floreria", "casa", "reparto", "ferreteria", "puerta", "plaza", "kiosko", "mirador"];
+export const ORDEN_LUGARES: NombreLugar[] = ["cuadra", "floreria", "casa", "sala", "oficina", "ferreteria", "puerta", "mirador"];
+/** Los que salen en las cinco primeras escenas. */
+export const PROPIOS = 5;
 /** Desde este punto el dibujo es un mapa: tocar un lugar lleva a su sección. */
 export const ES_MAPA = 4.72;
 const TINTAS: V3[] = [[1, 0.77, 0.2], [1, 0.42, 0.45], [0.93, 0.6, 0.9]];
-const RADIO: Partial<Record<NombreLugar, number>> = { cuadra: 0, reparto: 3.4 };
+const RADIO: Partial<Record<NombreLugar, number>> = { cuadra: 0 };
 
 interface Sitio extends EnEscena { nombre: NombreLugar; acciones: Map<string, number>; resalte: Float32Array }
 export interface Tocado { lugar: NombreLugar; pieza: Pieza | null }
@@ -43,7 +45,7 @@ export function crearEscenario(motor: MotorBarrio, { modesto = false } = {}) {
         return { ...c, ojo: [c.mira[0] + r * Math.cos(b) * Math.sin(a), Math.max(0.7, c.mira[1] + r * Math.sin(b)), c.mira[2] + r * Math.cos(b) * Math.cos(a)] };
     }
     function componer(t: Toma) {
-        const e = escena(t.s, t.ramo, t.actos), c = orbitar(camara(t.s, t.ancho / t.alto), t.giro, t.sube);
+        const e = escena(t.s, t.ramo, t.actos, t.equipo), c = orbitar(camara(t.s, t.ancho / t.alto), t.giro, t.sube);
         puestos = [];
         for (const [nombre, s] of sitios) {
             const q = e[nombre]; if (!q || q.arma <= 0) continue;
@@ -72,7 +74,7 @@ export function crearEscenario(motor: MotorBarrio, { modesto = false } = {}) {
         },
         /** Dónde van los nombres del mapa, en píxeles CSS: x, y de cada uno, en el orden de MAPA. */
         nombres(t: Toma): number[] {
-            return MAPA.flatMap(({ lugar, alto }) => { const [x, , z] = SITIOS[lugar as keyof typeof SITIOS], q = proyectar(ver!, [x, alto, z]); return [Math.round(q.x * t.ancho * 10) / 10, Math.round(q.y * t.alto * 10) / 10]; });
+            return MAPA.flatMap(({ lugar, alto }) => { const [x, , z] = SITIOS[lugar], q = proyectar(ver!, [x, alto, z]); return [Math.round(q.x * t.ancho * 10) / 10, Math.round(q.y * t.alto * 10) / 10]; });
         },
         vaciar() { viaje.olvidar(); sitios.clear(); puestos = []; },
     };

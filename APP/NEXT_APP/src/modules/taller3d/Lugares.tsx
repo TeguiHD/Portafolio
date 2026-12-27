@@ -12,10 +12,11 @@ const LUGARES: { nombre: NombreMaqueta; titulo: string; texto: string; ruta: str
     { nombre: "plaza", titulo: "La plaza", texto: "Donde están los juegos: un arco, un tablero de ajedrez, un taca-taca y un volantín.", ruta: "/juegos", enlace: "Ir a los juegos" },
     { nombre: "ferreteria", titulo: "La ferretería", texto: "Las herramientas del sitio, en cajones que se abren de verdad.", ruta: "/herramientas", enlace: "Ir a las herramientas" },
     { nombre: "mirador", titulo: "El mirador", texto: "El Índice web chilena visto desde el cerro, con su ascensor y su telescopio.", ruta: "/indice-web-chilena", enlace: "Ir al Índice" },
+    { nombre: "oficina", titulo: "La oficina", texto: "Un lector de IA pasa las boletas a una planilla, y la que no se lee queda aparte.", ruta: "/servicios/inteligencia-artificial", enlace: "Ver el servicio de IA" },
     { nombre: "puerta", titulo: "La puerta", texto: "La casa del contacto: citófono, buzón y una puerta que se abre.", ruta: "/#contacto", enlace: "Escribirme" },
 ];
 
-/** Los otros cinco lugares del sitio, para girarlos, usar cada pieza y llevárselos. Una maqueta a la vez: cambiar de lugar cambia la escena. */
+/** Los otros seis lugares del sitio, para girarlos, usar cada pieza y llevárselos. Una maqueta a la vez: cambiar de lugar cambia la escena. */
 export function Lugares() {
     const [n, setN] = useState(0), [lista, setLista] = useState<ListaDeMaqueta | null>(null), [sin, setSin] = useState(false);
     const [senalada, setSenalada] = useState<string | null>(null), [golpe, setGolpe] = useState<{ pieza: string; golpe: number } | null>(null);

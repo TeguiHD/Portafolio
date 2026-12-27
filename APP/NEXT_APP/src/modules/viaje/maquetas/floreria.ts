@@ -1,9 +1,8 @@
 import { C, emite, foco, interior, papel, turno, ventana, vidrio, type Kit, type Pose, type V3 } from "@/modules/barrio/kit";
-import { aro, calle, cardenales, disco, encaje, fiesta, suave } from "@/modules/barrio/maquetas/local";
-import { MESON } from "./lugares";
-import { cintaDelRamo, flor, floresDelRamo, papelDelRamo, ramo, type Ramo } from "./ramos";
+import { aro, calle, cardenales, disco, fiesta, suave } from "@/modules/barrio/maquetas/local";
+import { flor, ramo, type Ramo } from "./ramos";
 
-const { sin, PI, max, min } = Math;
+const { sin, PI, max } = Math;
 const verde = 0x115957, jade = 0x18776e, nogal = 0x572c23, roble = 0x99502c, fierro = 0x1d3741, muro = 0xf0dfc0, rosa = 0xe9b6a4;
 const marfil = turno(emite(C.crema, 0.25), emite(C.crema, 0.85));
 /** El local: de x = −4,9 a 2,9 y de z = −4,9 a 2. El costado (+X) va abierto, como casa de muñecas. */
@@ -141,7 +140,7 @@ function adentro(k: Kit) {
         k.pieza("minutero", () => k.viga([1.1, 2.72, 0.16], [1.1, 3.02, 0.16], 0.03, 0.02, 0xb3261e), { mueve: (p, f) => p.gira("z", -2 * PI * (22.78 + f * 9.25), [1.1, 2.72, Z0 + 0.24]) });
     });
     // Lámparas que cuelgan sobre el mesón.
-    for (const z of [-3.1, -1.5, 0.1]) {
+    for (const z of [-3.95, -1.4, 0.3]) {
         k.sinSombra(() => k.tubo([0.9, ALTO - 0.1, z], [0.9, 3.05, z], 0.02, C.negro, 4));
         k.cil(0.9, 2.95, z, 0.3, 0.24, verde, 12, 0.08); k.bola(0.9, 2.8, z, 0.11, 0.12, 0.11, foco(0xffdf9b, 0.7), 8, 5); k.brillo(0.9, 2.8, z, 0.95, C.miel, 0.32, false);
     }
@@ -152,7 +151,7 @@ function adentro(k: Kit) {
     }
 }
 
-/** El mesón: aquí llega el pedido (la tableta), sale el ticket y se arma el ramo. */
+/** El mesón: aquí llega el pedido (la tableta) y sale la boleta. */
 function meson(k: Kit) {
     const x = 1.05, z = -1.5, y = 1.16;
     k.sombra(x, z, 1.1, 2.6, 0.6, 0.115, 1);
@@ -180,36 +179,45 @@ function meson(k: Kit) {
     k.pieza("espera", () => k.sinSombra(() => { k.tubo([moneda[0] - 0.035, moneda[1], moneda[2]], [moneda[0] + 0.035, moneda[1], moneda[2]], 0.19, emite(0xffc23d, 0.55), 18); k.girar(moneda[0] + 0.036, moneda[1], moneda[2], PI / 2, () => { disco(k, 0, 0, 0.002, 0.145, emite(0xffd97a, 0.7), 16); k.rotulo("S", 0, 0, 0.006, 0.12, 0.17, emite(0x9a5c08, 0.6)); k.paño(0, 0, 0.007, 0.022, 0.23, emite(0x9a5c08, 0.6)); }); }), {
         mueve: (p, f, t) => p.escala(max(0.001, suave(f)), moneda).gira("y", t * 5.2, moneda).mueve(0, 0.05 * sin(t * 4) - 0.55 * (1 - suave(f)), 0) });
     comanda(k, x, y, z);
-    // Quien atiende, detrás del mesón, con delantal. Los brazos van aparte: trabajan mientras se arma el ramo.
-    const gz = z + 0.5, hx = x - 1.05, hombro = 1.84;
-    const respira = (p: Pose, f: number, t: number) => p.mueve(0, t ? 0.018 * sin(t * 2.4) : 0, 0).escala(max(0.001, suave(f)), [hx, 0.1, gz]);
-    k.pieza("florista", () => {
-        k.persona(hx, gz, PI / 2, { escala: 1.42, ropa: 0xd8586b, pelo: 0x40261b, brazos: null, y: 0.1 });
-        k.girar(hx, 0.1, gz, PI / 2, () => { k.cil(0, 1.02, 0.02, 0.29, 0.62, 0x1b6d68, 9, 0.24); k.caja(0, 1.42, 0.22, 0.36, 0.5, 0.06, 0x1b6d68, 0.02); flor(k, 1, 0.12, 1.62, 0.26, 0.08); k.bola(0, 2.26, -0.18, 0.15, 0.15, 0.14, 0x40261b, 7, 4); });
-    }, { toca: "Armar el ramo de nuevo", mueve: respira });
-    // `f` de 1 a 2: el tiempo que toma armarlo.
-    k.pieza("manos", () => { for (const [dz, m] of [[0.27, [hx + 0.86, 1.68, gz + 0.62]], [-0.27, [hx + 0.82, 1.52, gz + 0.42]]] as [number, V3][]) {
-        const codo: V3 = [hx + 0.36, 1.5, gz + dz * 1.5]; k.tubo([hx, hombro, gz + dz], codo, 0.085, 0xd8586b, 7, 0.07); k.tubo(codo, m, 0.066, 0xd9a07a, 7, 0.05, false); k.bola(...m, 0.082, 0.08, 0.08, 0xd9a07a, 6, 4);
-    } }, { mueve: (p, f, t) => { const trabaja = f > 1 && f < 2 ? 1 : 0; respira(p, min(1, f), t); if (trabaja) p.gira("z", 0.16 * sin(t * 6.5), [hx, hombro, gz]).gira("y", 0.1 * sin(t * 3.7), [hx, hombro, gz]); } });
-    // El ramo que se arma: el papel, las flores de a dos desde su balde y la cinta.
-    const s = 1.32, baldes: V3[] = [[-2.6, 0.95, 1.2], [-0.8, 0.95, 1.2], [-1.7, 0.95, 1.35]], alto: V3 = [MESON[0], MESON[1] + s, MESON[2]];
-    for (const t of [0, 1, 2] as const) {
-        k.pieza(`ramo:${t}`, () => { k.sombra(MESON[0], MESON[2], 0.4, 0.4, 0.5, y + 0.01); papelDelRamo(k, ...MESON, s); }, { mueve: (p, f) => p.escala(max(0.001, encaje(f, 0.1)), MESON) });
-        k.pieza(`cinta:${t}`, () => cintaDelRamo(k, t, ...MESON, s), { mueve: (p, f) => p.escala(max(0.001, encaje(f, 0.3)), [MESON[0], MESON[1] + 0.2 * s, MESON[2]]) });
-        const [bx, by, bz] = baldes[t];
-        for (let g = 0; g < 4; g++) k.pieza(`flores:${t}:${g}`, () => floresDelRamo(k, t, ...MESON, s, 1, [g * 2, g * 2 + 1]), {
-            mueve: (p, f) => { const e = suave(f), v = 1 - e; p.gira("y", 2.4 * v, alto).escala(f > 0 ? 0.55 + 0.45 * e : 0.001, alto).mueve((bx - alto[0]) * v, (by - alto[1]) * v + 0.95 * sin(f * PI), (bz - alto[2]) * v); } });
-    }
+    // Con el día, quien atiende está detrás del mesón.
+    k.pieza("florista", () => k.girar(x - 1.05, 0.1, z + 0.5, PI / 2, () => {
+        k.persona(0, 0, 0, { escala: 1.42, ropa: 0xd8586b, pelo: 0x40261b, y: 0.06 });
+        k.cil(0, 1.02, 0.02, 0.29, 0.62, 0x1b6d68, 9, 0.24); k.caja(0, 1.42, 0.22, 0.36, 0.5, 0.06, 0x1b6d68, 0.02); k.bola(0, 2.26, -0.18, 0.15, 0.15, 0.14, 0x40261b, 7, 4);
+    }), { mueve: (p, f, t) => p.mueve(0, t ? 0.018 * sin(t * 2.4) : 0, 0).escala(max(0.001, suave(f)), [x - 1.05, 0.1, z + 0.5]) });
+    bodega(k);
 }
 
-/** La impresora y el ticket: sube línea por línea, salta a la pinza del mesón y recibe su timbre de «Pagado». */
+/** La pantalla de la bodega: cuánto queda de cada flor. Al venderse un ramo baja su barra y, si quedan pocas, sale el aviso al proveedor. */
+function bodega(k: Kit) {
+    const o: V3 = [-0.75, 2.62, -3.15], w = 2.05, h = 1.3, base = -0.36, alta = 0.66;
+    const aqui = (fn: () => void) => k.girar(...o, PI / 2, fn), luz = (c: number, e = 0.95) => emite(c, e);
+    k.sinSombra(() => { for (const s of [-1, 1]) k.tubo([o[0], ALTO - 0.05, o[2] + s * 0.7], [o[0], o[1] + h / 2, o[2] + s * 0.7], 0.025, C.negro, 5); });
+    aqui(() => {
+        k.caja(0, 0, -0.06, w + 0.14, h + 0.14, 0.1, 0x16202c, 0.04); k.paño(0, 0, 0, w, h, luz(0xf6f3e8, 0.9));
+        k.sinSombra(() => {
+            k.paño(0, h / 2 - 0.13, 0.008, w, 0.26, luz(0x127468)); k.rotulo("Bodega", -0.52, h / 2 - 0.13, 0.014, 0.72, 0.15, luz(C.crema, 1));
+            for (const t of [0, 1, 2] as const) { k.paño(-0.64 + t * 0.64, base + alta / 2, 0.008, 0.34, alta, luz(0xdcd8c8, 0.85)); flor(k, t, -0.64 + t * 0.64, base - 0.15, 0.05, 0.11, 0); }
+        });
+    });
+    for (const t of [0, 1, 2] as const) for (const [id, c] of [["barra", 0x1fa477], ["poca", 0xe0553b]] as const) k.pieza(`${id}:${t}`, () => aqui(() => k.sinSombra(() => k.paño(-0.64 + t * 0.64, base + alta / 2, id === "barra" ? 0.014 : 0.018, 0.34, alta, luz(c)))), {
+        mueve: (p, f) => p.alto(max(0.001, f), o[1] + base) });
+    // El aviso: un sobre que sale de la barra que quedó corta y se va por el costado abierto.
+    const nace: V3 = [o[0] + 0.12, o[1] + base + 0.3, o[2]];
+    k.pieza("aviso", () => k.sinSombra(() => k.girar(...nace, PI / 2, () => {
+        k.caja(0, 0, 0, 0.62, 0.42, 0.03, papel(0xfffaf0), 0.01); k.cara([[-0.3, 0.2, 0.022], [0.3, 0.2, 0.022], [0, -0.05, 0.022]], papel(0xf0dfb8), [0, 0, 1]);
+        for (const s of [-1, 1]) k.viga([s * 0.3, 0.2, 0.026], [0, -0.05, 0.026], 0.02, 0.012, 0xc98a3a);
+        k.tubo([0, -0.03, 0.02], [0, -0.03, 0.05], 0.07, emite(0xe0553b, 0.6), 12);
+    })), { mueve: (p, f) => { const e = suave(f), crece = f > 0 && f < 1 ? Math.min(1, f * 7) * Math.min(1, (1 - f) * 9) : 0; p.escala(max(0.001, crece), nace).gira("z", 0.35 * sin(f * 7), nace).mueve(3.6 * e, 0.5 * sin(f * PI) + 0.9 * e, -1.5 * e * e); } });
+}
+
+/** La impresora y la boleta: sube línea por línea, salta a la pinza del mesón y recibe su timbre de «Pagado». */
 function comanda(k: Kit, x: number, y: number, z: number) {
     const px = x + 0.1, iz = z - 1.72, w = 0.6, h = 0.92, abajo = y + 0.4, pinza: V3 = [x + 0.34, y + 0.09, z + 0.32];
     k.pieza("impresora", () => {
         k.caja(px, y + 0.2, iz, 0.6, 0.4, 0.78, 0x263442, 0.05); k.caja(px, y + 0.405, iz, 0.12, 0.03, 0.68, C.negro); k.caja(px + 0.16, y + 0.42, iz, 0.16, 0.05, 0.6, 0x3d5063, 0.02);
         k.girar(px + 0.302, y + 0.2, iz, PI / 2, () => { k.paño(0, -0.02, 0, 0.5, 0.16, 0x33475a); for (let i = 0; i < 4; i++) k.paño(-0.15 + i * 0.1, -0.02, 0.004, 0.06, 0.06, 0x4c647a); });
         k.bola(px + 0.31, y + 0.31, iz + 0.28, 0.035, 0.035, 0.035, foco(C.menta, 0.8), 5, 3);
-    }, { toca: "Imprimir el ticket de nuevo" });
+    }, { toca: "Ver el pedido de nuevo" });
     // La pinza de madera donde queda el ticket.
     k.caja(pinza[0], y + 0.045, pinza[2], 0.26, 0.09, 0.5, 0x8a4b2a, 0.02); k.caja(pinza[0] + 0.06, y + 0.12, pinza[2], 0.03, 0.12, 0.3, 0xe3a84d, 0.01);
     const mover = (p: Pose, f: number) => {
@@ -221,7 +229,7 @@ function comanda(k: Kit, x: number, y: number, z: number) {
     k.pieza("ticket", () => enTicket(() => {
         const n = 10, hoja = papel(0xfffdf4), d = w / n; k.paño(0, 0, 0, w, h, hoja);
         for (let i = 0; i < n; i++) k.cara([[-w / 2 + i * d, h / 2, 0], [-w / 2 + (i + 1) * d, h / 2, 0], [-w / 2 + (i + 0.5) * d, h / 2 + 0.035, 0]], hoja, [0, 0, 1]); // el borde cortado
-        k.rotulo("Pedido 1", 0, 0.34, 0.006, 0.46, 0.11, C.tinta);
+        k.rotulo("Boleta 1", 0, 0.34, 0.006, 0.46, 0.11, C.tinta);
         for (const [a, v] of [[0.44, 0.25], [0.44, 0]]) k.paño(-0.22 + a / 2, v, 0.006, a, 0.028, 0x8b98a5);
         for (let i = 0; i < 13; i++) k.paño(-0.216 + i * 0.036, -0.36, 0.006, 0.014 + 0.012 * (i % 3 === 0 ? 1 : 0), 0.13, C.negro);
     }), { mueve: mover });

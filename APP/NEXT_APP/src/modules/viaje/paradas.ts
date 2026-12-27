@@ -6,7 +6,7 @@ import { PASOS } from "./guion";
  */
 /** Un poco después del centro del paso: con el texto ya entero y la escena recién partiendo. */
 export const PARADAS = [0.06, 1.04, 2.1, 3.06, 4.08, 5] as const;
-export const NOMBRES = ["Un pedido a las 22:47", "Alguien quiere flores", "El pedido entra solo", "Abres con una venta hecha", "Y llega a la puerta", "Eso es lo que hago"] as const;
+export const NOMBRES = ["Cierras, y el trabajo sigue", "Entra un pedido", "El sistema hace el resto", "Algo falla y se arregla solo", "Los papeles ya están leídos", "Eso es lo que hago"] as const;
 
 /** Más cerca que esto ya se está en la parada. */
 const CERCA = 0.03;
