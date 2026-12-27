@@ -139,7 +139,6 @@ html[data-ventana] nav[aria-label="Ruta de navegación"], html[data-ventana] .hc
 /* ===== Relojes y pantallas mínimas (≤ 300 px) ===== */
 @media (max-width: 300px) {
   .viva { --margen: 12px; }
-  .nb { padding: 6px 6px 6px 12px; gap: 0; width: calc(100vw - 16px); }
   .nb-marca { font-size: 15px; }
   .viva-portada h1 { font-size: 13.4vw; margin: 18px 0 18px; }
 }

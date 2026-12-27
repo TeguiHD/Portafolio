@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { MENU_JUEGOS } from "../../src/lib/menu-juegos";
 
+/** Los cinco menús, como se abren: por su botón de la fila o por «Hablemos», que va aparte. */
+const MENUS = ["Servicios", "Herramientas", "Juegos", "Laboratorio", "Hablemos"];
+
 // La barra se prueba en la portada real.
 const RUTA = "/";
 
 test.describe("Materia viva: barra", () => {
-    test("se recoge al bajar, se esconde si sigues bajando y vuelve al subir", async ({ page }) => {
+    test("se queda al bajar un poco, se esconde si sigues bajando y vuelve al subir", async ({ page }) => {
         await page.goto(RUTA);
         const nb = page.locator("#nb");
         await expect(nb).not.toHaveClass(/nb-baja/);
@@ -31,8 +34,7 @@ test.describe("Materia viva: barra", () => {
 
     test("marca la sección actual", async ({ page }) => {
         await page.goto(RUTA);
-        // La parada del blog vive en el menú «Explorar».
-        const enlace = page.locator("#nb-ir").getByRole("button", { name: "Explorar" });
+        const enlace = page.locator("#nb-ir").getByRole("link", { name: "Blog" });
         await expect(enlace).not.toHaveAttribute("aria-current", /.+/);
         await page.locator("#blog").scrollIntoViewIfNeeded();
         await page.evaluate(() => document.getElementById("blog")!.scrollIntoView({ block: "center" }));
@@ -58,10 +60,11 @@ test.describe("Materia viva: barra", () => {
                 await expect(menu).toBeVisible();
                 await expect(page.locator("#nb-lista a").first()).toBeHidden();
                 const caja = await page.locator("#nb").boundingBox();
-                expect(caja!.y).toBeLessThan(20);
+                // De borde a borde, unida a la barra del teléfono.
+                expect([caja!.x, caja!.y, caja!.width]).toEqual([0, 0, ancho]);
                 expect(caja!.height).toBeLessThan(844 * 0.12);
             } else {
-                await expect(page.locator("#nb-ir a").first()).toBeVisible();
+                await expect(page.locator("#nb-ir .nb-item").first()).toBeVisible();
                 await expect(page.getByRole("button", { name: "Menú" })).toBeHidden();
             }
         });
@@ -74,7 +77,7 @@ test.describe("Materia viva: barra", () => {
         await expect(menu).toHaveAttribute("aria-expanded", "false");
         await menu.click();
         await expect(menu).toHaveAttribute("aria-expanded", "true");
-        for (const n of ["Servicios", "Herramientas", "Juegos", "Blog", "Proyectos", "Índice web chilena", "IA en tu navegador", "Investigación", "Taller 3D", "Cómo se hizo", "Sobre mí", "Modo escritorio", "Hablemos de tu proyecto"]) await expect(hoja.getByRole("link", { name: n, exact: true })).toBeVisible();
+        for (const n of ["Servicios", "Herramientas", "Juegos", "Blog", "Proyectos", "Cómo decido", "Qué ha fallado", "Índice web chilena", "IA en tu navegador", "Investigación", "Taller 3D", "Cómo se hizo", "Sobre mí", "Modo escritorio", "Hablemos de tu proyecto"]) await expect(hoja.getByRole("link", { name: n, exact: true })).toBeVisible();
         expect(await hoja.evaluate((h) => [h.scrollWidth - h.clientWidth, h.scrollHeight - h.clientHeight].map((x) => x <= 1)), "sin desplazar a lo ancho ni a lo alto").toEqual([true, true]);
         await page.keyboard.press("Escape");
         await expect(hoja).toBeHidden();
@@ -100,14 +103,14 @@ test.describe("Materia viva: barra", () => {
     test("en ancho, cada menú lleva a su sección y a sus destinos, y Escape lo cierra", async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(RUTA);
-        for (const [nombre, todo, ...otros] of [["Herramientas", "/herramientas", "/herramientas/qr"], ["Juegos", "/juegos", ...MENU_JUEGOS.map((j) => `/juegos/${j.slug}`)], ["Explorar", "/indice-web-chilena", "/blog", "/ia", "/investigacion", "/3d", "/como-se-hizo", "/sobre-mi", "/escritorio", "/indice-web-chilena/revisa-tu-sitio"]]) {
+        for (const [nombre, todo, ...otros] of [["Servicios", "/servicios", "/servicios/sistemas-internos", "/#proyectos", "/decisiones", "/fallas", "/sobre-mi"], ["Herramientas", "/herramientas", "/herramientas/qr"], ["Juegos", "/juegos", ...MENU_JUEGOS.map((j) => `/juegos/${j.slug}`)], ["Laboratorio", "/indice-web-chilena", "/ia", "/investigacion", "/3d", "/como-se-hizo", "/escritorio", "/indice-web-chilena/revisa-tu-sitio", "/indice-web-chilena/dmarc"]]) {
             const boton = page.locator("#nb-ir").getByRole("button", { name: nombre });
             await boton.click();
             await expect(boton).toHaveAttribute("aria-expanded", "true");
             const panel = page.locator(`#${await boton.getAttribute("aria-controls")}`);
             await expect(panel.locator(`.nb-portada[href="${todo}"]`)).toBeVisible();
             for (const o of otros) await expect(panel.locator(`a[href="${o}"]`)).toBeVisible();
-            // La lámina del tema se ve; la del otro ni se pide.
+            // Una sola lámina, de noche: la barra es oscura en los dos temas.
             await expect.poll(() => panel.locator(".nb-lamina").evaluateAll((l) => l.map((e) => (e as HTMLImageElement).naturalWidth > 0).filter(Boolean).length)).toBe(1);
             await page.keyboard.press("Escape");
             await expect(panel).toBeHidden();
@@ -115,34 +118,34 @@ test.describe("Materia viva: barra", () => {
         }
     });
 
-    test("los tres paneles ocupan el mismo lugar: al pasar de uno a otro la caja no salta", async ({ page }) => {
+    test("los cinco paneles son la misma caja: al pasar de uno a otro no cambia ni de lugar ni de alto", async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto("/herramientas");
         const cajas: number[][] = [];
-        for (const nombre of ["Herramientas", "Juegos", "Explorar"]) {
-            const boton = page.locator("#nb-ir").getByRole("button", { name: nombre }); await boton.click();
-            const panel = page.locator(`#${await boton.getAttribute("aria-controls")}`); await expect(panel).toBeVisible(); await expect(panel).toHaveCSS("opacity", "1");
-            const c = (await panel.boundingBox())!; cajas.push([c.x, c.y, c.width].map(Math.round)); expect(c.y + c.height).toBeLessThan(900);
+        for (const nombre of MENUS) {
+            const boton = page.locator("#nb").getByRole("button", { name: nombre, exact: true }); await boton.click();
+            const panel = page.locator(`#${await boton.getAttribute("aria-controls")}`); await expect(panel).toBeVisible();
+            const c = (await panel.boundingBox())!; cajas.push([c.x, c.y, c.width, c.height].map(Math.round)); expect(c.y + c.height).toBeLessThan(900);
         }
-        expect(cajas[1]).toEqual(cajas[0]); expect(cajas[2]).toEqual(cajas[0]);
+        for (const [i, c] of cajas.entries()) expect(c, MENUS[i]).toEqual(cajas[0]);
     });
 
     // Con la barra centrada por translate, el anclaje CSS dejaba el panel 340 px a la derecha y cortado (24-11-2026).
     for (const ancho of [1440, 1100, 900]) {
-        test(`en ${ancho} px, cada panel cabe en la pantalla y queda bajo su botón`, async ({ page }) => {
+        test(`en ${ancho} px, cada panel cabe y es la continuación de la barra`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.goto("/herramientas");
-            for (const nombre of ["Herramientas", "Juegos", "Explorar"]) {
-                const boton = page.locator("#nb-ir").getByRole("button", { name: nombre });
+            for (const nombre of MENUS) {
+                const boton = page.locator("#nb").getByRole("button", { name: nombre, exact: true });
                 await boton.click();
                 const panel = page.locator(`#${await boton.getAttribute("aria-controls")}`);
                 await expect(panel).toBeVisible();
-                const [b, p] = [(await boton.boundingBox())!, (await panel.boundingBox())!];
-                expect(p.x, `${nombre}: borde izquierdo`).toBeGreaterThanOrEqual(0);
-                expect(p.x + p.width, `${nombre}: borde derecho`).toBeLessThanOrEqual(ancho);
-                expect(p.y, `${nombre}: bajo la barra`).toBeGreaterThan(b.y + b.height);
-                // Debajo del botón: el panel cubre al menos parte de su ancho.
-                expect(Math.min(p.x + p.width, b.x + b.width) - Math.max(p.x, b.x), `${nombre}: bajo su botón`).toBeGreaterThan(0);
+                // Una sola pieza: mismo borde izquierdo, mismo ancho, y parte justo donde la barra termina.
+                const [b, p] = [(await page.locator("#nb").boundingBox())!, (await panel.boundingBox())!];
+                expect(Math.abs(p.x - b.x), `${nombre}: borde izquierdo`).toBeLessThan(1);
+                expect(Math.abs(p.width - b.width), `${nombre}: ancho`).toBeLessThan(1);
+                expect(Math.abs(p.y - (b.y + b.height)), `${nombre}: pegado a la barra`).toBeLessThan(1);
+                expect(p.x + p.width, `${nombre}: cabe`).toBeLessThanOrEqual(ancho);
                 await page.keyboard.press("Escape");
                 await expect(panel).toBeHidden();
             }
@@ -150,13 +153,13 @@ test.describe("Materia viva: barra", () => {
     }
     // Recogida medía 680 px fijos y su contenido unos 800: «Hablemos» quedaba en 32 px («Ha») y el tema encima (24-11-2026).
     for (const ancho of [1440, 1100, 900]) {
-        test(`en ${ancho} px, recogida no aplasta nada`, async ({ page }) => {
+        test(`en ${ancho} px, al bajar no se aplasta nada`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.goto("/herramientas");
             await page.mouse.move(ancho / 2, 600);
             await page.mouse.wheel(0, 400);
             await expect(page.locator("#nb")).toHaveClass(/nb-baja/);
-            await page.waitForTimeout(900); // la cápsula termina de recogerse
+            await page.waitForTimeout(500);
             const m = await page.evaluate(() => {
                 const caja = (s: string) => document.querySelector(s)!.getBoundingClientRect();
                 const h = document.querySelector<HTMLElement>("#nb-hablar")!;
@@ -179,7 +182,7 @@ test.describe("Materia viva: barra", () => {
         // Las animaciones infinitas (los adornos de temporada que cuelgan de la barra) no se esperan.
         await page.waitForFunction(() => document.getElementById("nb")!.getAnimations({ subtree: true }).every((a) => a.playState !== "running" || a.timeline !== document.timeline || a.effect?.getTiming().iterations === Infinity));
         const b = (await page.locator("#nb-ir").getByRole("button", { name: "Herramientas" }).boundingBox())!;
-        const otro = (await page.locator("#nb-ir").getByRole("link", { name: "Servicios" }).boundingBox())!;
+        const otro = (await page.locator("#nb-ir").getByRole("link", { name: "Blog" }).boundingBox())!;
         // Cruzar la barra pasando por «Herramientas»: el panel no se abre en el camino.
         await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
         await page.waitForTimeout(60);
@@ -197,7 +200,7 @@ test.describe("Materia viva: barra", () => {
         test(`en ${ancho} px, cada destino de los paneles se describe en una línea`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.goto("/herramientas");
-            for (const [nombre, id] of [["Herramientas", "herramientas"], ["Explorar", "explorar"]]) {
+            for (const [nombre, id] of [["Servicios", "servicios"], ["Herramientas", "herramientas"], ["Laboratorio", "laboratorio"]]) {
                 await page.locator("#nb-ir").getByRole("button", { name: nombre }).click();
                 await expect(page.locator(`#nb-sub-${id}`)).toBeVisible();
                 const altos = await page.locator(`#nb-sub-${id} .nb-panel-lista span`).evaluateAll((s) => s.map((e) => e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)));
@@ -212,8 +215,8 @@ test.describe("Materia viva: barra", () => {
         test(`en ${ancho} px, el texto de los paneles no se sale de su panel`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: 900 });
             await page.goto("/herramientas");
-            for (const nombre of ["Herramientas", "Juegos", "Explorar"]) {
-                const boton = page.locator("#nb-ir").getByRole("button", { name: nombre });
+            for (const nombre of MENUS) {
+                const boton = page.locator("#nb").getByRole("button", { name: nombre, exact: true });
                 await boton.click();
                 const panel = page.locator(`#${await boton.getAttribute("aria-controls")}`);
                 await expect(panel).toBeVisible();
@@ -238,7 +241,7 @@ test.describe("Materia viva: barra", () => {
     });
 
     // A 861 px la barra abierta mide 829 px y su contenido ~835: «Hablemos» asomaba 6 px fuera de la cápsula.
-    test("a 861 px, arriba y recogida, «Hablemos» queda dentro de la barra", async ({ page }) => {
+    test("a 861 px, arriba y al bajar, «Hablemos» queda dentro de la barra", async ({ page }) => {
         await page.setViewportSize({ width: 861, height: 900 });
         await page.goto("/herramientas");
         const dentro = () => page.evaluate(() => document.querySelector("#nb-hablar")!.getBoundingClientRect().right <= document.querySelector("#nb")!.getBoundingClientRect().right + 0.5);
@@ -248,6 +251,6 @@ test.describe("Materia viva: barra", () => {
         await page.mouse.move(430, 600); await page.mouse.wheel(0, 400);
         await expect(page.locator("#nb")).toHaveClass(/nb-baja/);
         await page.waitForTimeout(900);
-        expect(await dentro(), "recogida").toBe(true);
+        expect(await dentro(), "al bajar").toBe(true);
     });
 });

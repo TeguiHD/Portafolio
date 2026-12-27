@@ -77,11 +77,11 @@ test.describe("La app instalable (PWA)", () => {
         expect(html).toMatch(/<html lang="es/);
     });
 
-    test("la barra del sistema toma el color del tema claro u oscuro", async ({ page }) => {
+    test("la barra del sistema toma el color de la del sitio, en claro y en oscuro", async ({ page }) => {
         await page.goto("/");
         const colores = await page.locator('meta[name="theme-color"]').evaluateAll((ms) => ms.map((m) => `${m.getAttribute("media")}|${m.getAttribute("content")}`));
-        expect(colores.some((c) => c.includes("dark") && c.endsWith("#0f1a31"))).toBe(true);
-        expect(colores.some((c) => c.includes("light") && c.endsWith("#e4edef"))).toBe(true);
+        expect(colores.some((c) => c.includes("dark") && c.endsWith("#1d2f54"))).toBe(true);
+        expect(colores.some((c) => c.includes("light") && c.endsWith("#14233b"))).toBe(true);
     });
 
     test("cuando el navegador permite instalar, aparece «Instalar la app» en el menú y en el pie; se usa una vez", async ({ page }) => {

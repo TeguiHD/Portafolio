@@ -12,5 +12,6 @@ export const MENU_JUEGOS = [
     { slug: "se-corto-la-luz", nombre: "Se cortó la luz" },
     { slug: "garabato", nombre: "Garabato" },
     { slug: "bachillerato", nombre: "Bachillerato" },
+    { slug: "batalla-naval", nombre: "Batalla naval" },
 ] as const;
 export const TOTAL_JUEGOS = 27;

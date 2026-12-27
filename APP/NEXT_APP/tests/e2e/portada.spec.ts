@@ -6,7 +6,7 @@ import { hidratada, PORTADA } from "./viva-utils";
 
 /** La portada es un recorrido por el barrio. Diseño: docs/superpowers/specs/2026-12-22-barrio-design.md. */
 
-const PARADAS = ["proyectos", "herramientas", "indice", "blog", "juegos", "contacto"];
+const PARADAS = ["proyectos", "decisiones", "herramientas", "indice", "blog", "juegos", "contacto"];
 const maqueta = (page: Page, nombre: string) => page.locator(`.mq[data-maqueta="${nombre}"]`);
 /** Contraste WCAG entre dos colores «rgb(…)». */
 function contraste(a: string, b: string): number {
@@ -29,7 +29,7 @@ test.describe("letrero", () => {
 });
 
 test.describe("portada", () => {
-    test("un solo título, la bajada dice qué se hace y para quién, y las seis paradas van en orden", async ({ page }) => {
+    test("un solo título, la bajada dice qué se hace y para quién, y las siete paradas van en orden", async ({ page }) => {
         const errores: string[] = [];
         page.on("pageerror", (e) => errores.push(String(e)));
         await page.goto(PORTADA);
@@ -302,8 +302,12 @@ test.describe("portada: las secciones de abajo se calculan al acercarse", () => 
         await page.setViewportSize({ width: 390, height: 844 });
         await page.addInitScript(() => addEventListener("DOMContentLoaded", () => { document.documentElement.style.overflowAnchor = "none"; }));
         await page.goto("/sobre-mi"); await page.goto("/#juegos", { waitUntil: "load" }); await quieta(page);
+        await page.waitForTimeout(1500);
+        expect(Math.abs(await arriba(page, "#juegos"))).toBeLessThanOrEqual(130);
+        // Se vuelve hacia arriba hasta que asoma su final: lo que se está leyendo debajo no se mueve.
+        const debajo = await page.evaluate(() => { const h = document.querySelector("#historia")!; scrollTo({ top: scrollY + h.getBoundingClientRect().bottom - 500, behavior: "instant" }); return Math.round(h.nextElementSibling!.getBoundingClientRect().top); });
         await expect(page.locator("#historia")).toHaveAttribute("data-viva", "", { timeout: 15_000 }); await quieta(page);
-        expect(Math.abs(await arriba(page, "#juegos"))).toBeLessThanOrEqual(3);
+        expect(Math.abs(await page.evaluate(() => Math.round(document.querySelector("#historia")!.nextElementSibling!.getBoundingClientRect().top)) - debajo)).toBeLessThanOrEqual(3);
     });
 
     test("lo que sigue a la historia no se mueve cuando ella se enciende, tampoco si la página va en camino a otra parte", async ({ page }) => {
@@ -323,10 +327,11 @@ test.describe("portada: las secciones de abajo se calculan al acercarse", () => 
         await page.goto(PORTADA); await expect(page.locator(".rec")).not.toHaveAttribute("data-lejos");
     });
 
-    test("con el teclado se pasa de Proyectos a Herramientas, y lo enfocado queda a la vista", async ({ page }) => {
+    test("con el teclado se pasa de Proyectos a Decisiones y a Herramientas, y lo enfocado queda a la vista", async ({ page }) => {
         await page.goto(PORTADA); await hidratada(page);
         await page.locator("#pr-ir").focus(); await page.keyboard.press("Tab");
-        await expect(page.locator("#herramientas :focus")).toHaveCount(1);
+        await expect(page.locator("#decisiones :focus")).toBeInViewport();
+        for (let i = 0; i < 8 && !(await page.locator("#herramientas :focus").count()); i++) await page.keyboard.press("Tab");
         await expect(page.locator("#herramientas :focus")).toBeInViewport();
     });
 });

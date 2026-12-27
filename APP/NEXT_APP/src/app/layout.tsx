@@ -71,11 +71,11 @@ export const metadata: Metadata = {
   },
 };
 
-/** La barra del sistema (y la de la app instalada) con el fondo del tema: claro u oscuro según el sistema. */
+/** La barra del sistema (y la de la app instalada) sigue el color de la del sitio (--letrero, en barra.css): en un teléfono se ven como una. */
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e4edef" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f1a31" },
+    { media: "(prefers-color-scheme: light)", color: "#14233b" },
+    { media: "(prefers-color-scheme: dark)", color: "#1d2f54" },
   ],
 };
 

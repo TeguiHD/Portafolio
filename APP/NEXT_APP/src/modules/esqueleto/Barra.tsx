@@ -10,21 +10,21 @@ import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import { useAtajo } from "@/hooks/useAtajo";
 import { cuidarEnlaces } from "@/lib/documento-propio";
 import { ENLACES, type EnlaceBarra } from "./enlaces";
-import { Hoja, PanelExplorar, PanelHablemos, PanelHerramientas, PanelJuegos } from "./MenusBarra";
+import { Hoja, PanelHablemos, PanelHerramientas, PanelJuegos, PanelLaboratorio, PanelServicios } from "./MenusBarra";
 import { adelantarBuscador } from "./indice-buscador";
 import "./barra.css";
 
 /** El buscador y su índice se descargan recién al abrirlo. */
 const Buscador = dynamic(() => import("./Buscador"), { ssr: false });
-const PANELES = { herramientas: PanelHerramientas, juegos: PanelJuegos, explorar: PanelExplorar };
+const PANELES = { servicios: PanelServicios, herramientas: PanelHerramientas, juegos: PanelJuegos, laboratorio: PanelLaboratorio };
 
 /** El id de sección al que apunta un enlace («/#proyectos» → «proyectos»), o null si va a otra página. */
 const ancla = (href: string) => (href.includes("#") ? href.slice(href.indexOf("#") + 1) : null);
 const estaEn = (ruta: string, href: string) => !href.includes("#") && (ruta === href || ruta.startsWith(`${href}/`));
 
 /**
- * La barra del sitio: marca, destinos, buscador, tema y «Hablemos».
- * Arriba va transparente; al bajar toma fondo; si sigues bajando se esconde y vuelve al subir.
+ * La barra del sitio: el letrero del local. Marca, destinos, buscador, tema y «Hablemos», en una sola pieza que se despliega hacia
+ * abajo para mostrar cada menú. Si bajas por la página se esconde, y vuelve al subir.
  */
 export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto", conTema = true }: { enlaces?: EnlaceBarra[]; inicio?: string; contacto?: string; conTema?: boolean }) {
     const barra = useRef<HTMLElement>(null), ir = useRef<HTMLElement>(null), hoja = useRef<HTMLDivElement>(null), menu = useRef<HTMLButtonElement>(null), lupa = useRef<HTMLButtonElement>(null);
@@ -165,7 +165,6 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
                         <div key={e.href} className="nb-grupo">
                             <button type="button" className="nb-item nb-abre" aria-expanded="false" aria-controls={id} popoverTarget={id} aria-current={aqui} {...raya}>
                                 {e.texto}
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                             </button>
                             <div className="nb-sub" id={id} popover="auto"><Cual alElegir={cerrarMenu} /></div>
                         </div>
@@ -186,6 +185,7 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
             </nav>
             <button className="nb-buscar" type="button" ref={lupa} aria-label="Buscar en el sitio" title={`Buscar en el sitio (${atajo})`} aria-haspopup="dialog" onPointerEnter={adelantarBuscador} onFocus={adelantarBuscador} onClick={() => setBuscando(true)}>
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m19.5 19.5-3.7-3.7" /></svg>
+                <span>Buscar</span><kbd aria-hidden="true">{atajo}</kbd>
             </button>
             {conTema && (
                 <button className="nb-tema" id="nb-tema" type="button" aria-label="Cambiar entre tema claro y oscuro" onClick={(e) => cambiarTema(e)}>
@@ -193,7 +193,7 @@ export function Barra({ enlaces = ENLACES, inicio = "/", contacto = "/#contacto"
                     <svg className="nb-sol" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
                 </button>
             )}
-            {/* «Hablemos» es un globo de diálogo y abre lo que hay que decidir primero: de qué. */}
+            {/* «Hablemos» abre lo que hay que decidir primero: de qué. */}
             <div className="nb-grupo">
                 <button type="button" className="nb-abre nb-hablar" id="nb-hablar" aria-expanded="false" aria-controls="nb-sub-hablemos" popoverTarget="nb-sub-hablemos">Hablemos</button>
                 <div className="nb-sub" id="nb-sub-hablemos" popover="auto"><PanelHablemos contacto={contacto} alElegir={cerrarMenu} /></div>

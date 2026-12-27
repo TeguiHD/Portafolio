@@ -1,132 +1,133 @@
-/* La barra del sitio (prefijo nb-). Va de lado a lado, como el letrero de un negocio: transparente arriba de la página, con
-   fondo propio al bajar. Sin vidrio ni cápsula: un fondo entero cuesta menos y se lee mejor. */
-.nb { --nb-alto: 72px; position: fixed; z-index: 30; inset: 0 0 auto; display: flex; align-items: center; gap: 6px;
-  padding: 14px max(24px, (100% - 1280px) / 2); border-bottom: 1px solid transparent; isolation: isolate;
-  transition: padding .3s var(--curva), translate .45s var(--curva), background-color .25s, border-color .25s; }
+/* La barra del sitio (prefijo nb-): el letrero del local. Es una sola pieza oscura en los dos temas: los menús no flotan aparte,
+   son la misma pieza que se despliega hacia abajo. Por eso lleva sus propios colores, y todo lo que cuelga de ella los hereda. */
+.nb { --letrero: #14233b; --sup: var(--letrero); --fondo: var(--letrero); --sobre: #ffffff14; --txt: #f3efe4; --mut: #b4bfd3; --linea: #ffffff1c; --linea-2: #ffffff3d; --acento: #5eead4; --boton: #ffc65c; --boton-tinta: #2b1a02; --boton-2: #ffd98f;
+  --nb-alto: 60px; --nb-arriba: 14px; --nb-lado: max(24px, (100% - 1280px) / 2); --nb-radio: 16px;
+  position: fixed; z-index: 30; inset: var(--nb-arriba) var(--nb-lado) auto; height: var(--nb-alto); display: flex; align-items: center; isolation: isolate;
+  border-radius: var(--nb-radio); color: var(--txt); background: linear-gradient(90deg, var(--letrero) calc(100% - 40px), var(--boton) 0); transition: translate .45s var(--curva), border-radius .16s .1s; }
+/* El degradado de dos colores planos pone el miel también bajo «Hablemos»: con uno solo asomaba un filo oscuro en sus esquinas. */
+/* Sobre el fondo oscuro del tema oscuro la pieza se aclara, y un filo la separa. */
+:root:not([data-tema="claro"]) .nb { --letrero: #1d2f54; }
 /* Ninguna pieza se encoge: con 680 px fijos, «Hablemos» quedaba en 32 px y el tema encima (24-11-2026). Sin cortes de
    línea solo en las piezas de la fila: puesto en .nb > * se heredaba a los paneles y la frase del Índice se salía. */
 .nb > * { flex-shrink: 0; }
-.nb-marca, .nb-ir .nb-item, .nb-hablar, .nb-menu { white-space: nowrap; }
-/* Al bajar toma fondo; si sigues bajando se esconde, y vuelve apenas subes. */
-.nb.nb-baja { --nb-alto: 60px; padding-block: 8px; background: var(--fondo); border-bottom-color: var(--linea-2); }
-.nb.nb-oculta { translate: 0 -110%; }
-/* Avance de lectura, sobre el borde de abajo. Lo mueve el desplazamiento mismo; donde eso no existe, lo mueve --avance. */
-.nb::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--boton); transform-origin: left; transform: scaleX(var(--avance, 0)); opacity: 0; transition: opacity .25s; }
-.nb.nb-baja::after { opacity: 1; }
-@supports (animation-timeline: scroll()) { .nb::after { animation: nb-avance linear both; animation-timeline: scroll(root); } }
-@keyframes nb-avance { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.nb-marca, .nb-ir .nb-item, .nb-hablar, .nb-menu, .nb-buscar { white-space: nowrap; }
+/* Si sigues bajando se esconde, y vuelve apenas subes. */
+.nb.nb-oculta { translate: 0 calc(-100% - var(--nb-arriba) - 4px); }
 
-.nb-marca { display: inline-flex; margin-right: auto; padding: 8px 0; color: var(--txt); font: 800 21px/1 var(--letra), sans-serif; font-stretch: 112%; letter-spacing: -.02em; transition: font-stretch .35s var(--curva); }
-.nb-marca:hover { font-stretch: 125%; }
-.nb-marca i { color: var(--acento); font-style: normal; display: inline-block; }
+.nb-marca { display: inline-flex; align-items: center; height: 100%; padding: 0 20px 0 22px; color: var(--txt); font: 800 21px/1 var(--letra), sans-serif; font-stretch: 112%; letter-spacing: -.02em; transition: font-stretch .35s var(--curva); }
+.nb-marca:hover { font-stretch: 118%; }
+.nb-marca i { color: var(--boton); font-style: normal; display: inline-block; }
 
-.nb-ir { --nb-p: 13px; position: relative; display: flex; align-items: center; margin-right: 10px; }
-.nb-ir .nb-item { position: relative; z-index: 1; padding: 10px var(--nb-p); color: var(--txt); font-size: 16px; font-weight: 550; }
-/* Entre 861 y 960 px la barra abierta no alcanza para el relleno de siempre: «Hablemos» asomaba fuera de la pantalla. */
-/* La marca corta deja aire para la fuente de reserva, algo más ancha, y para cuando la marca se estira. */
-@media (min-width: 861px) and (max-width: 960px) { .nb .nb-marca :is(i, span) { display: none; } .nb-ir { --nb-p: 8px; margin-right: 2px; } .nb-ir .nb-item { font-size: 15.5px; } .nb-abre svg { margin-left: -2px; } }
-.nb-abre { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; font: inherit; cursor: pointer; }
-.nb-abre svg { transition: rotate .25s var(--curva); }
-.nb-abre[aria-expanded="true"] svg { rotate: 180deg; }
-.nb-abre:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.nb-ir { --nb-p: 14px; position: relative; display: flex; height: 100%; margin-right: auto; }
+.nb-ir .nb-item { display: inline-flex; align-items: center; height: 100%; padding: 0 var(--nb-p); color: #d6dce8; font: 550 16px/1 var(--letra), sans-serif; transition: color .15s; }
+.nb-ir .nb-item:is(:hover, [aria-current], [aria-expanded="true"]) { color: #fff; }
+.nb-abre { background: none; border: 0; cursor: pointer; }
 .nb-grupo { display: contents; }
-/* La raya viaja entre los destinos: sigue al cursor y descansa en la sección actual. */
-.nb-luz { position: absolute; z-index: 0; left: var(--nb-p); bottom: 4px; height: 3px; border-radius: 3px; width: calc(var(--w, 26px) - 2 * var(--nb-p)); translate: var(--x, 0px) 0; opacity: var(--o, 0);
+/* La raya va pegada al borde de abajo, como en una carpeta: sigue al cursor, descansa en la sección actual y dice de cuál es el menú abierto. */
+.nb-luz { position: absolute; left: var(--nb-p); bottom: 0; height: 3px; border-radius: 3px 3px 0 0; width: calc(var(--w, 26px) - 2 * var(--nb-p)); translate: var(--x, 0px) 0; opacity: var(--o, 0);
   background: var(--boton); transition: translate .35s var(--curva), width .35s var(--curva), opacity .2s; pointer-events: none; }
 
-.nb-tema, .nb-buscar { position: relative; width: 42px; height: 42px; padding: 0; border: 0; background: none; border-radius: 12px; display: grid; place-items: center; color: var(--txt); cursor: pointer; transition: color .25s, background .25s; }
-.nb-tema:hover, .nb-buscar:hover { background: var(--linea); }
-/* «Hablemos» es un globo de diálogo. Al acercarse, la punta baja; abierto, señala el panel. */
-.nb-hablar { position: relative; justify-content: center; margin-left: 8px; padding: 11px 17px; border-radius: 13px; color: var(--boton-tinta); background: var(--boton); font: 700 15.5px/1.25 var(--letra), sans-serif; transition: background-color .2s; }
-.nb-hablar::after { content: ""; position: absolute; top: calc(100% - 1px); right: 19px; width: 15px; height: 10px; background: inherit; clip-path: polygon(0 0, 100% 0, 88% 100%); transform-origin: 80% 0; scale: .8 .55; transition: scale .32s cubic-bezier(.3, 1.7, .5, 1); }
-.nb-hablar:is(:hover, [aria-expanded="true"]) { background: var(--boton-2); }
-.nb-hablar:is(:hover, :focus-visible, [aria-expanded="true"])::after { scale: 1; }
-.nb-hablar:active::after { scale: .8 .55; }
+/* El buscador se ve como lo que es. Donde no cabe, queda la lupa. */
+.nb-buscar { display: flex; align-items: center; gap: 10px; width: 216px; height: 40px; padding: 0 10px 0 13px; border: 0; border-radius: 10px; color: var(--mut); background: var(--sobre); font: 500 15.5px/1 var(--letra), sans-serif; cursor: pointer; transition: background-color .2s, color .2s; }
+.nb-buscar svg { flex: none; color: var(--txt); }
+.nb-buscar kbd { margin-left: auto; font: 500 13px/1 var(--letra), sans-serif; }
+.nb-tema { position: relative; width: 42px; height: 42px; margin: 0 8px; padding: 0; border: 0; border-radius: 10px; display: grid; place-items: center; color: var(--txt); background: none; cursor: pointer; transition: background-color .2s; }
+:is(.nb-buscar, .nb-tema):hover { background: #ffffff24; color: var(--txt); }
 .nb-tema svg { position: absolute; transition: rotate .7s var(--curva), scale .5s var(--curva), opacity .4s; }
 .nb-sol { rotate: -90deg; scale: .3; opacity: 0; }
 :root[data-tema="claro"] .nb-luna { rotate: 90deg; scale: .3; opacity: 0; }
 :root[data-tema="claro"] .nb-sol { rotate: 0deg; scale: 1; opacity: 1; }
-.nb a:focus-visible, .nb button:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
+/* «Hablemos» es el extremo del letrero: ocupa todo su alto y termina con él. */
+.nb-hablar { height: 100%; padding: 0 26px; border-radius: 0 var(--nb-radio) var(--nb-radio) 0; color: var(--boton-tinta); background: var(--boton); font: 700 16px/1 var(--letra), sans-serif; transition: background-color .2s, border-radius .16s .1s; }
+.nb-hablar:is(:hover, [aria-expanded="true"]) { background: var(--boton-2); }
+.nb :is(a, button):focus-visible { outline: 2px solid var(--acento); outline-offset: -4px; }
+.nb .nb-hablar:focus-visible { outline-color: var(--boton-tinta); }
+
+@media (max-width: 1140px) { .nb-buscar { justify-content: center; width: 42px; height: 42px; padding: 0; background: none; } .nb-buscar :is(span, kbd) { display: none; } .nb-tema { margin-left: 0; } }
+/* Entre 861 y 960 px la fila no alcanza con el relleno de siempre. La marca corta deja aire para la fuente de reserva, algo más ancha. */
+@media (min-width: 861px) and (max-width: 960px) { .nb .nb-marca { padding-right: 12px; } .nb .nb-marca :is(i, span) { display: none; } .nb-ir { --nb-p: 10px; } .nb-hablar { padding: 0 20px; } }
 
 /* El botón «Menú» y su hoja no existen en ancho. */
 .nb-menu, .nb-hoja { display: none; }
-/* Las láminas de los menús: la de día o la de noche. Van diferidas y ocultas: la que no toca no se descarga. */
-.nb .nb-lamina { width: 100%; height: auto; }
-.nb .de-dia, :root[data-tema="claro"] .nb .de-noche { display: none; }
-:root[data-tema="claro"] .nb .de-dia { display: block; }
+.nb-lamina { display: block; width: 100%; height: auto; }
 
-/* ---- Los paneles (ancho): Herramientas, Juegos y Explorar ---- */
-/* Fijos, del mismo ancho y en el mismo lugar bajo la barra: al pasar de uno a otro solo cambia lo de adentro. */
-.nb-sub { position: fixed; inset: calc(var(--nb-alto) + 6px) max(24px, (100% - 1280px) / 2) auto auto; width: min(920px, 100% - 48px); height: auto; max-height: calc(100dvh / var(--z, 1) - var(--nb-alto) - 24px); margin: 0; padding: 0; overflow: visible;
-  border: 1.5px solid var(--linea-2); border-radius: 18px; color: var(--txt); background: var(--sup); box-shadow: 0 34px 80px -34px #000a; }
+/* ---- Los menús (ancho): la pieza se despliega ---- */
+/* Todos miden lo mismo y van pegados a la barra: al pasar de uno a otro cambia lo de adentro, no la caja. */
+.nb-sub { position: fixed; inset: calc(var(--nb-arriba) + var(--nb-alto)) var(--nb-lado) auto; width: auto; height: auto; min-height: 336px; max-height: calc(100dvh / var(--z, 1) - var(--nb-alto) - var(--nb-arriba) - 12px); margin: 0; padding: 0; overflow: auto; overscroll-behavior: contain;
+  border: 0; border-top: 1px solid var(--linea-2); border-radius: 0 0 var(--nb-radio) var(--nb-radio); color: var(--txt); background: var(--letrero); }
 .nb-sub:not(:popover-open) { display: none; }
-/* Puente sobre el hueco: pasar del botón al panel no cuenta como salir. */
-.nb-sub::before { content: ""; position: absolute; inset: -22px 0 100%; height: 22px; }
-.nb-panel { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 8px 18px; padding: 14px; }
-.nb-panel a { display: grid; gap: 2px; padding: 11px 12px; border-radius: 12px; color: var(--txt); text-decoration: none; transition: background-color .2s; }
-.nb-panel a:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--txt) 7%, transparent); }
-.nb-panel a:focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
-.nb-panel b { font-size: 16px; font-weight: 600; line-height: 1.25; }
-.nb-panel span { font-size: 14px; color: var(--mut); line-height: 1.35; }
-.nb-panel .nb-portada { align-content: end; padding: 10px 14px 14px; background: color-mix(in srgb, var(--txt) 5%, transparent); }
-.nb-portada b { font-size: 18px; font-weight: 750; letter-spacing: -.015em; }
-.nb-portada .nb-lamina { margin: -6px 0 8px; transition: scale .5s var(--curva); }
-.nb-portada:hover .nb-lamina { scale: 1.045; }
+.nb:has(.nb-sub:popover-open) { border-radius: var(--nb-radio) var(--nb-radio) 0 0; transition: translate .45s var(--curva); }
+.nb:has(.nb-sub:popover-open) .nb-hablar { border-radius: 0 var(--nb-radio) 0 0; transition: background-color .2s; }
+.nb-panel { display: grid; grid-template-columns: minmax(200px, 25%) minmax(0, 1fr); gap: 12px 28px; min-height: inherit; box-sizing: border-box; padding: 18px 22px 22px; }
+.nb-panel a { display: grid; align-content: center; gap: 3px; height: 100%; padding: 8px 14px; border-radius: 10px; color: var(--txt); text-decoration: none; transition: background-color .15s; }
+.nb-panel a:is(:hover, :focus-visible) { background: var(--sobre); }
+.nb-panel a:focus-visible { outline-offset: -2px; }
+.nb-panel b { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.nb-panel span { font-size: 15px; color: var(--mut); line-height: 1.35; }
+.nb-panel .nb-portada { align-content: end; gap: 2px; padding: 0 0 4px; background: none; }
+.nb-portada b { font-size: 21px; font-weight: 750; letter-spacing: -.015em; }
+.nb-portada:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* Las maquetas tienen distinto alto: en una caja igual para todas, los paneles miden lo mismo. */
+.nb-portada .nb-lamina { aspect-ratio: 8 / 7; margin-bottom: 10px; object-fit: contain; object-position: 0 100%; transition: scale .5s var(--curva); }
+.nb-portada:hover .nb-lamina { scale: 1.035; }
 .nb-panel-lista, .nb-panel-juegos, .nb-lugares, .nb-resto { list-style: none; margin: 0; padding: 0; }
-.nb-panel-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; align-content: space-between; }
-/* «Hablemos» son cuatro motivos, no un catálogo: un panel más angosto, bajo su botón. */
-#nb-sub-hablemos { width: min(620px, 100% - 48px); }
-.nb-motivos { grid-template-columns: minmax(0, 1fr); }
-.nb-panel-juegos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-content: center; }
-.nb-panel .nb-panel-juegos a { gap: 7px; padding: 6px 6px 9px; }
-.nb-panel-juegos img { display: block; width: 100%; height: auto; border-radius: 8px; }
-.nb-panel-juegos b { padding-inline: 4px; }
+.nb-panel-lista { display: grid; grid-auto-flow: column; grid-template: repeat(4, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 2px 16px; }
+.nb-panel-dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.nb-panel-dos .nb-panel-lista { grid-template-columns: minmax(0, 1fr); }
+.nb-panel-juegos { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; align-content: center; }
+.nb-panel .nb-panel-juegos a { align-content: start; gap: 8px; height: auto; padding: 7px 7px 9px; }
+.nb-panel-juegos img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.nb-panel-juegos b { font-size: 16px; }
 @media (prefers-reduced-motion: no-preference) {
-  .nb-sub { transition: opacity .18s var(--curva), translate .24s var(--curva), overlay .24s allow-discrete, display .24s allow-discrete; opacity: 0; translate: 0 -8px; }
-  .nb-sub:popover-open { opacity: 1; translate: 0 0; }
-  @starting-style { .nb-sub:popover-open { opacity: 0; translate: 0 -8px; } }
-  /* Si reemplaza a otro abierto, aparece ya en su lugar. */
+  .nb-sub { clip-path: inset(0 0 100%); transition: clip-path .26s cubic-bezier(.3, .8, .3, 1), overlay .26s, display .26s; transition-behavior: allow-discrete; }
+  .nb-sub:popover-open { clip-path: inset(0); }
+  @starting-style { .nb-sub:popover-open { clip-path: inset(0 0 100%); } }
+  /* Si reemplaza a otro abierto, la caja ya está: solo entra lo de adentro. */
   .nb-sub[data-relevo], .nb-sub:has(~ .nb-sub:popover-open) { transition: none; }
-  @starting-style { .nb-sub[data-relevo]:popover-open { opacity: 1; translate: 0 0; } }
+  @starting-style { .nb-sub[data-relevo]:popover-open { clip-path: inset(0); } }
+  .nb-sub[data-relevo]:popover-open .nb-panel { animation: nb-relevo .2s var(--curva); }
+  @keyframes nb-relevo { from { opacity: 0; } }
 }
 
 @media (max-width: 860px) {
-  /* Celular y tablet vertical: marca, buscar, tema y «Menú». Se esconde al bajar y vuelve al subir. */
-  .nb, .nb.nb-baja { --nb-alto: calc(64px + env(safe-area-inset-top)); padding: calc(10px + env(safe-area-inset-top)) 12px 10px 18px; gap: 2px; }
-  .nb-marca { font-size: 19px; }
+  /* Celular y tablet vertical: la pieza va de borde a borde y se une con la barra del teléfono. Marca, buscar, tema y «Menú». */
+  .nb { --nb-lado: 0px; --nb-arriba: 0px; --nb-radio: 0px; --nb-alto: calc(58px + env(safe-area-inset-top)); box-sizing: border-box; background: var(--letrero); padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  .nb-marca { margin-right: auto; padding: 0 0 0 20px; font-size: 20px; }
+  .nb-tema { margin: 0; }
   .viva .nb .nb-hablar, .nb-luz, .nb-ir .nb-item { display: none; }
-  .nb-ir { order: 3; margin: 0 0 0 6px; }
+  .nb-ir { order: 3; margin: 0; }
   .nb-tema { order: 2; }
-  .nb-menu { display: inline-flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px 0 12px; border-radius: 12px; border: 1.5px solid var(--linea-2);
-    color: var(--txt); font: 600 15px var(--letra), sans-serif; background: none; cursor: pointer; }
+  .nb-menu { display: inline-flex; align-items: center; gap: 9px; height: 100%; padding: 0 20px 0 12px; border: 0; color: var(--txt); font: 650 16px var(--letra), sans-serif; background: none; cursor: pointer; }
   .nb-menu svg path { transition: translate .3s var(--curva), rotate .3s var(--curva); transform-origin: 12px 12px; }
-  @media (max-width: 379px) { .nb .nb-marca :is(i, span) { display: none; } }
-  @media (max-width: 339px) { .nb-menu { padding: 0 11px; } .nb-menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-  @media (max-width: 279px) { .nb-buscar { display: none; } }
+  @media (max-width: 339px) { .nb .nb-marca :is(i, span) { display: none; } }
+  @media (max-width: 299px) { .nb-menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+  @media (max-width: 239px) { .nb-buscar { display: none; } }
   .nb-menu[aria-expanded="true"] .nb-menu-a { translate: 0 4px; rotate: 45deg; }
   .nb-menu[aria-expanded="true"] .nb-menu-b { translate: 0 -4px; rotate: -45deg; }
   /* La hoja ocupa la pantalla bajo la barra y se desplaza sola si no cabe. */
   .nb-hoja { position: fixed; inset: var(--nb-alto) 0 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 14px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-    border: 0; border-top: 1px solid var(--linea-2); color: var(--txt); background: var(--fondo); overflow: auto; overscroll-behavior: contain; }
-  .nb-hoja:is(:popover-open, [data-abierta]) { display: flex; flex-direction: column; gap: 14px; }
+    border: 0; border-top: 1px solid var(--linea-2); color: var(--txt); background: var(--letrero); overflow: auto; overscroll-behavior: contain; }
+  .nb-hoja:is(:popover-open, [data-abierta]) { display: flex; flex-direction: column; gap: 12px; }
   .nb-lugares { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
-  .nb-lugares a { position: relative; display: block; height: 132px; border-radius: 16px; overflow: hidden; background: color-mix(in srgb, var(--txt) 7%, transparent); color: var(--txt); }
-  .nb-lugares b { position: absolute; left: 14px; bottom: 11px; font-size: 18px; font-weight: 750; letter-spacing: -.015em; text-shadow: 0 0 10px var(--fondo), 0 0 4px var(--fondo); }
+  .nb-lugares a { position: relative; display: block; height: 126px; border-radius: 14px; overflow: hidden; background: var(--sobre); color: var(--txt); }
+  .nb-lugares b { position: absolute; left: 14px; bottom: 11px; font-size: 18px; font-weight: 750; letter-spacing: -.015em; text-shadow: 0 0 10px var(--letrero), 0 0 4px var(--letrero); }
   .nb-lugares .nb-lamina { position: absolute; right: -14px; top: -8px; width: min(148px, 88%); }
   .nb-resto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
-  .nb-resto a { display: flex; align-items: center; min-height: 48px; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 16.5px; font-weight: 550; }
-  .nb-hoja a[aria-current] { color: var(--acento); }
+  .nb-resto a { display: flex; align-items: center; min-height: 47px; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 16.5px; font-weight: 550; }
+  .nb-hoja a[aria-current] { color: var(--boton); }
   .nb-hoja a:focus-visible { outline-offset: -2px; }
   .nb-hoja-pie { display: grid; gap: 4px; margin-top: auto; }
   .nb-instalar { min-height: 48px; border: 0; background: none; color: var(--acento); font: 600 16.5px var(--letra), sans-serif; cursor: pointer; }
   .nb-hoja .ayuda-instalar { margin: 0 0 8px; text-align: center; font-size: 15px; color: var(--mut); }
-  .nb-hoja .nb-menu-hablar { justify-content: center; padding: 16px 20px; font-size: 17px; border-radius: 14px; }
+  .nb-hoja .nb-menu-hablar { justify-content: center; padding: 16px 20px; font-size: 17px; border-radius: 12px; }
   @media (min-width: 600px) and (min-height: 700px) { .nb-hoja { padding: 22px 24px 28px; } .nb-hoja:is(:popover-open, [data-abierta]) { gap: 24px; } .nb-lugares a { height: 208px; } .nb-lugares .nb-lamina { right: -6px; width: 200px; } .nb-resto a { min-height: 60px; font-size: 18px; } .nb-hoja .nb-menu-hablar { justify-self: center; width: min(100%, 420px); } }
   @media (max-height: 460px) { .nb-lugares a { height: 92px; } .nb-lugares .nb-lamina { width: 104px; } .nb-resto { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 299px) { .nb-resto { grid-template-columns: 1fr; } .nb-lugares a { height: 56px; } .nb-lugares .nb-lamina { width: 72px; } }
   @media (prefers-reduced-motion: no-preference) {
-    .nb-hoja { transition: opacity .2s var(--curva), translate .28s var(--curva), overlay .28s allow-discrete, display .28s allow-discrete; opacity: 0; translate: 0 -12px; }
-    .nb-hoja:is(:popover-open, [data-abierta]) { opacity: 1; translate: 0 0; }
-    @starting-style { .nb-hoja:is(:popover-open, [data-abierta]) { opacity: 0; translate: 0 -12px; } }
+    .nb-hoja { clip-path: inset(0 0 100%); transition: clip-path .3s cubic-bezier(.3, .8, .3, 1), overlay .3s, display .3s; transition-behavior: allow-discrete; }
+    .nb-hoja:is(:popover-open, [data-abierta]) { clip-path: inset(0); }
+    @starting-style { .nb-hoja:is(:popover-open, [data-abierta]) { clip-path: inset(0 0 100%); } }
   }
 }
+/* Con colores forzados el fondo desaparece: la pieza se marca con un borde y la sección actual, con subrayado. */
+@media (forced-colors: active) { .nb, .nb-sub { border: 1px solid; } .nb-luz { background: Highlight; } .nb-ir [aria-current] { text-decoration: underline; } }

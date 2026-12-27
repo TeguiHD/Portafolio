@@ -54,7 +54,10 @@ test("el índice de servicios lleva a cada uno", async ({ page }) => {
 test("desde la portada: la barra lleva a Servicios y cada opción del hero a su servicio", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
-    await expect(page.locator("#nb-ir").getByRole("link", { name: "Servicios" })).toHaveAttribute("href", "/servicios");
+    await page.locator("#nb-ir").getByRole("button", { name: "Servicios" }).click();
+    for (const s of SERVICIOS) await expect(page.locator(`#nb-sub-servicios a[href="/servicios/${s.slug}"]`)).toBeVisible();
+    await expect(page.locator('#nb-sub-servicios a[href="/servicios"]')).toBeVisible();
+    await page.keyboard.press("Escape");
     const tabs = page.getByRole("tablist", { name: "Lo que construyo" });
     // De izquierda a derecha, como están los locales en la esquina. Parte elegida la oficina.
     await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Sistemas internos");
@@ -81,7 +84,7 @@ test("el caso real cambia de celular a escritorio y deja todas las cifras a mano
 
 test("se llega desde todo el sitio: barra, pie, sitemap y llms.txt", async ({ page, request }) => {
     await page.goto("/sobre-mi");
-    await expect(page.getByRole("navigation", { name: "Secciones" }).getByRole("link", { name: "Servicios" })).toHaveAttribute("href", "/servicios");
+    const barra = page.getByRole("navigation", { name: "Secciones" }); await barra.getByRole("button", { name: "Servicios", exact: true }).click(); await expect(page.locator(".nb-portada[href='/servicios']")).toBeVisible();
     await expect(page.locator("footer").getByRole("link", { name: "Servicios" })).toHaveAttribute("href", "/servicios");
     const sitemap = await (await request.get("/sitemap.xml")).text();
     const llms = await (await request.get("/llms.txt")).text();

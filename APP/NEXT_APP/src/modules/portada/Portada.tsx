@@ -1,4 +1,3 @@
-import { MENUS, type EnlaceBarra } from "@/modules/esqueleto/enlaces";
 import { Contacto } from "@/modules/landing/viva/Contacto";
 import { Historia } from "@/modules/viaje/Historia";
 import { Inicio } from "./Inicio";
@@ -12,9 +11,6 @@ import { Juegos } from "./Juegos";
 import { Rincones } from "./Rincones";
 import { Firma } from "./Firma";
 import "./portada.css";
-
-/** Los enlaces de la barra en la portada: saltan a sus secciones. */
-export const ENLACES_PORTADA: EnlaceBarra[] = [{ href: "/servicios", texto: "Servicios" }, { href: "#proyectos", texto: "Proyectos" }, ...MENUS];
 
 /** La portada es un barrio y bajar por ella es recorrerlo: la esquina, una noche contada en seis pasos y una parada por cada cosa que hay en el sitio. */
 export function Portada() {
