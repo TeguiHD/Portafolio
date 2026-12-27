@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { CATEGORIAS, EDICION, RUTA, medidos, mediana, nombreEdicion, notaSitio, ranking, recordar, type Sitio } from "@/lib/indice/datos";
+import { CATEGORIAS, CORREO, EDICION, RUTA, medidos, mediana, nombreEdicion, notaSitio, ranking, recordar, type Sitio } from "@/lib/indice/datos";
+import { seguimiento } from "@/lib/indice/seguimiento";
 import { Maqueta } from "@/modules/barrio/Maqueta";
 import { Letrero } from "@/modules/letrero/Letrero";
 import { Puntos, type Grupo } from "./Puntos";
@@ -22,7 +23,7 @@ const cuadro = /* @__PURE__ */ recordar((sitios: Sitio[]) => {
 
 /** La investigación propia, dibujada entera: cada sitio medido es un punto. */
 export function Indice() {
-    const { primero, ...c } = cuadro(EDICION.sitios);
+    const { primero, ...c } = cuadro(EDICION.sitios), correo = seguimiento(CORREO);
     return (
         <section id="indice" className="par" data-parada="" aria-labelledby="ix-titulo">
             <div className="ancho">
@@ -31,6 +32,7 @@ export function Indice() {
                     <div className="par-texto">
                         <Letrero id="ix-titulo" lineas={["Índice de la", "Web Chilena"]} tope={104} apertura={0.6} className="par-titulo" />
                         <p>Medí los sitios de {c.total} instituciones públicas y universidades en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios. Edición de {nombreEdicion(EDICION.edicion)}.</p>
+                        <p>Un mes después volví a mirar su correo: {correo.despues} de {correo.total} dominios frenan los mensajes falsos{correo.despues === correo.antes ? ", los mismos que antes" : `, y antes eran ${correo.antes}`}. <Link href={`${RUTA}/prensa#ix-correo`}>Ver qué cambió</Link>.</p>
                         <p className="par-acciones"><Link className="boton lleno" href={RUTA}>Buscar una institución</Link><Link className="boton linea" href={`${RUTA}/revisa-tu-sitio`}>Revisar mi sitio</Link></p>
                     </div>
                 </div>

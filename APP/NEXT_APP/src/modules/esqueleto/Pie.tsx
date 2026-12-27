@@ -12,7 +12,7 @@ import "./pie.css";
 
 /** Todo el sitio en tres columnas: lo que se contrata, lo que se usa y lo que se lee o se prueba. */
 const COLUMNAS = [
-    ["Trabajo", [["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/sobre-mi", "Sobre mí"], ["/como-se-hizo", "Cómo se hizo"], ["/contacto", "Contacto"], ["/cotizacion", "Portal de clientes"]]],
+    ["Trabajo", [["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/sobre-mi", "Sobre mí"], ["/como-se-hizo", "Cómo se hizo"], ["/fallas", "Lo que ha fallado"], ["/contacto", "Contacto"], ["/cotizacion", "Portal de clientes"]]],
     ["Para usar", [["/herramientas", "Herramientas"], ["/juegos", "Juegos"], ["/ia", "IA en tu navegador"], ["/3d", "Taller 3D"], ["/escritorio", "Modo escritorio"]]],
     ["Para leer", [["/blog", "Blog"], ["/indice-web-chilena", "Índice web chilena"], ["/investigacion", "Investigación"]]],
 ] as const;
@@ -84,7 +84,7 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
                     <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" /><circle className="sl-avance" cx="32" cy="32" r="28" pathLength={1} /><path d="M32 42V23M24 30l8-8 8 8" /></svg>
                 </a>
             </div>
-            <p className="ancho sl-fin"><span>© {anio}&nbsp;<Link href="/sobre-mi">Nicoholas Lopetegui</Link></span><Link href="/privacidad">Privacidad</Link><Link href="/terminos">Términos</Link></p>
+            <p className="ancho sl-fin"><span>© {anio}&nbsp;<Link href="/sobre-mi">Nicoholas Lopetegui</Link></span><Link href="/privacidad">Privacidad</Link><Link href="/terminos">Términos</Link><Link href="/en" lang="en" hrefLang="en">English</Link></p>
         </footer>
     );
 }

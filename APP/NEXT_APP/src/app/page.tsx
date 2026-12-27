@@ -9,7 +9,7 @@ import { compartir } from "@/lib/seo/compartir";
 import { OFERTA } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = {
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", languages: { es: "/", en: "/en" } },
   ...compartir({ titulo: "Nicoholas Lopetegui, desarrollador full stack en Chile", descripcion: OFERTA, ruta: "/", tarjeta: "inicio" }),
 };
 

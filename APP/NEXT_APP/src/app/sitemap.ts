@@ -6,7 +6,8 @@ import { JUEGOS } from "@/lib/juegos";
 import { CASOS_IA } from "@/lib/ia";
 import { LINEAS } from "@/lib/investigacion";
 import { ACTUALIZADA, RUTA_3D } from "@/modules/taller3d/datos";
-import { CATEGORIAS, EDICION, RUTA, categoriaPorId } from "@/lib/indice/datos";
+import { FALLAS, RUTA_FALLAS, RUTA_INCIDENTS } from "@/lib/fallas";
+import { CATEGORIAS, CORREO, EDICION, RUTA, categoriaPorId } from "@/lib/indice/datos";
 
 export default function sitemap(): MetadataRoute.Sitemap {
     // Use editorial dates only when a significant content update is known.
@@ -28,6 +29,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
         // El estudio detrás de cada parte del sitio (24-11-2026).
         { url: `${SITE_URL}/como-se-hizo`, lastModified: new Date("2026-11-24"), changeFrequency: "monthly", priority: 0.7 },
+        // Lo que ha fallado, y la portada en inglés (27-12-2026).
+        ...[RUTA_FALLAS, "/en", RUTA_INCIDENTS].map((ruta) => ({ url: `${SITE_URL}${ruta}`, lastModified: new Date(FALLAS[0]!.fecha), changeFrequency: "monthly" as const, priority: 0.7 })),
         // La esquina 3D por dentro y la ruta para aprender (22-12-2026).
         { url: `${SITE_URL}${RUTA_3D}`, lastModified: new Date(ACTUALIZADA), changeFrequency: "monthly", priority: 0.7 },
         { url: `${SITE_URL}/contacto`, lastModified: new Date("2026-12-09"), changeFrequency: "yearly", priority: 0.5 },
@@ -51,7 +54,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const indice: MetadataRoute.Sitemap = [
         { url: `${SITE_URL}${RUTA}`, lastModified: medicion, changeFrequency: "monthly", priority: 0.9 },
         { url: `${SITE_URL}${RUTA}/metodologia`, lastModified: medicion, changeFrequency: "yearly", priority: 0.5 },
-        { url: `${SITE_URL}${RUTA}/prensa`, lastModified: new Date("2026-12-26"), changeFrequency: "monthly", priority: 0.8 },
+        { url: `${SITE_URL}${RUTA}/prensa`, lastModified: new Date(CORREO.despues), changeFrequency: "monthly", priority: 0.8 },
         { url: `${SITE_URL}${RUTA}/revisa-tu-sitio`, lastModified: medicion, changeFrequency: "yearly", priority: 0.7 },
         ...CATEGORIAS.map((c) => ({ url: `${SITE_URL}${RUTA}/${c.ruta}`, lastModified: medicion, changeFrequency: "monthly" as const, priority: 0.7 })),
         ...EDICION.sitios.map((x) => ({ url: `${SITE_URL}${RUTA}/${categoriaPorId(x.categoria)!.ruta}/${x.slug}`, lastModified: medicion, changeFrequency: "monthly" as const, priority: 0.4 })),

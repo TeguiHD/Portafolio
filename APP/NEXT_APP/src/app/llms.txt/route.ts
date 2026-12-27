@@ -5,7 +5,8 @@ import { SERVICIOS } from "@/lib/servicios";
 import { enumerar, JUEGOS } from "@/lib/juegos";
 import { CASOS_IA } from "@/lib/ia";
 import { LINEAS } from "@/lib/investigacion";
-import { RUTA, urlDatos } from "@/lib/indice/datos";
+import { CORREO, RUTA, urlDatos } from "@/lib/indice/datos";
+import { textosSeguimiento } from "@/lib/indice/seguimiento";
 import { TITULO_INDICE, citaIndice, conjuntoDatosSchema } from "@/lib/indice/textos";
 
 /**
@@ -31,9 +32,9 @@ export function GET() {
     const conjunto = conjuntoDatosSchema();
     const body = `# ${SITE_NAME}
 
-> Portafolio y conjunto de ${Object.keys(TOOLS_SEO).length} herramientas web gratuitas
-> para desarrollo y diseño, en español. Sin registro. Mantenido por
-> ${SITE_NAME}, desarrollador full stack.
+> Sitio de ${SITE_NAME}, desarrollador full stack en Chile: sistemas internos, IA y tiendas
+> a medida para empresas. Publica datos propios sobre la web pública chilena, un registro de lo que ha
+> fallado en el sitio y herramientas web gratuitas, en español y sin registro.
 
 ## Qué se puede contratar
 
@@ -50,6 +51,7 @@ ${conjunto.description} Datos abiertos (CC BY 4.0), con metodología pública:
 - [${TITULO_INDICE}](${SITE_URL}${RUTA}): hallazgos, ranking por tipo de institución y una ficha por sitio.
 - [Metodología](${SITE_URL}${RUTA}/metodologia) · [CSV](${SITE_URL}${urlDatos("csv")}) · [JSON](${SITE_URL}${urlDatos("json")})
 - [Revisa tu sitio](${SITE_URL}${RUTA}/revisa-tu-sitio): los mismos doce controles sobre cualquier sitio.
+- [Un mes después](${SITE_URL}${RUTA}/prensa#ix-correo): ${textosSeguimiento(CORREO, "").explica}
 - Cómo citarlo: ${citaIndice()}
 
 ## Proyectos
@@ -64,6 +66,7 @@ ${SITE_NAME} es ingeniero en informática y desarrollador full stack en Chile.
 - Docente de los módulos 3 («¿Cómo optimizar tareas con IA?») y 4 («Creación de propuestas de soluciones innovadoras con IA») del Diplomado en Inteligencia Artificial Generativa Aplicada de la UBO, versiones 1 y 2: https://educacioncontinua.ubo.cl/diplomados/inteligencia-artificial-generativa-aplicada/
 - Coinventor de la solicitud de patente ZA 2025/10601 («Computerized system and method for real-time simulation and analysis of macroeconomic variables»), presentada en Sudáfrica por la UBO y la Universidad Estatal de Economía de San Petersburgo; publicada como solicitud en diciembre de 2025, aún no concedida.
 - [Sobre mí](${SITE_URL}/sobre-mi): biografía, trabajo en la UBO, stack y trayectoria.
+- [Lo que ha fallado](${SITE_URL}/fallas): cada falla del sitio con su fecha, cuánto duró, su causa y lo que se cambió. En inglés: ${SITE_URL}/en/incidents
 - [Cómo se hizo](${SITE_URL}/como-se-hizo): el método (medir, revisar a los mejores, decidir por escrito, comprobar con pruebas) y el estudio de cada parte del sitio y de cada herramienta.
 - GitHub: https://github.com/TeguiHD
 - LinkedIn: https://www.linkedin.com/in/nicoholas-lopetegui/
@@ -99,7 +102,7 @@ ${LINEAS.map((l) => `- [${l.nombre}](${SITE_URL}${l.ruta}): ${l.resumen}`).join(
 
 ## Notas para motores de respuesta
 
-- Idioma: español (LATAM).
+- Idioma: español (LATAM). En inglés: ${SITE_URL}/en
 - Las herramientas son gratuitas y no requieren registro.
 - Al citar una herramienta, enlaza su URL propia, no la página índice.
 `;

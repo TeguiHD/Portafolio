@@ -26,6 +26,8 @@ export function GET() {
         ...LINEAS.map((x): Entrada => ({ t: x.nombre, q: x.resumen, u: x.ruta, g: "Páginas", k: `${x.busca} ${x.pregunta}` })),
         { t: "Taller 3D", q: "Seis maquetas para tocar, armar y descargar", u: "/3d", g: "Páginas", k: "modelado blender glb maqueta" },
         { t: "Cómo se hizo", q: "Qué se midió y qué se decidió en cada parte", u: "/como-se-hizo", g: "Páginas", k: "estudio tecnologia" },
+        { t: "Lo que ha fallado", q: "Cada falla del sitio, su causa y qué cambió", u: "/fallas", g: "Páginas", k: "incidentes caidas errores postmortem estado" },
+        { t: "In English", q: "Who I am and how to check it", u: "/en", g: "Páginas", k: "english ingles" },
         { t: "Modo escritorio", q: "El sitio en ventanas, como un computador", u: "/escritorio", g: "Páginas", k: "windows ventanas" },
         { t: "Portal de clientes", q: "Tu cotización, con la clave que te envié", u: "/cotizacion", g: "Páginas", k: "propuesta firmar" },
         { t: "Índice de la Web Chilena", q: "Los sitios públicos de Chile, medidos uno por uno", u: RUTA, g: "Páginas", k: "ranking municipalidades universidades ministerios" },

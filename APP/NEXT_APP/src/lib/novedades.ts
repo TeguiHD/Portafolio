@@ -7,7 +7,7 @@ import { RUTA } from "./indice/calculos";
 import { LINEAS } from "./investigacion";
 import { JUEGOS } from "./juegos";
 
-export interface Novedad { ruta: string; titulo: string; resumen: string; fecha: string; tipo: "Estudio" | "IA" | "Juego" | "Índice" }
+export interface Novedad { ruta: string; titulo: string; resumen: string; fecha: string; tipo: "Estudio" | "IA" | "Juego" | "Índice" | "Sitio" }
 
 const FECHAS = Object.fromEntries(Object.entries({
     "2026-12-26": ["/juegos/batalla-naval", "/juegos/solitario", "/juegos/se-corto-la-luz", "/juegos/garabato", "/juegos/cinco-letras", "/juegos/bachillerato"],
@@ -19,6 +19,7 @@ const FECHAS = Object.fromEntries(Object.entries({
     "2026-12-17": ["/ia/voz", "/ia/lapiz"],
 }).flatMap(([fecha, rutas]) => rutas.map((r) => [r, fecha]))) as Record<string, string>;
 const PROPIAS: Novedad[] = [
+    { ruta: "/fallas", tipo: "Sitio", fecha: "2026-12-27", titulo: "Lo que ha fallado en devnico.cl", resumen: "Cada falla del sitio con su fecha, cuánto duró, por qué pasó y qué cambió." },
     { ruta: `${RUTA}/prensa`, tipo: "Índice", fecha: "2026-12-26", titulo: "Las cifras del Índice de la Web Chilena, por región", resumen: "Cuántos sitios públicos de cada región protegen su correo de la suplantación y cuántos avisan a terceros de tu visita, con frases listas para citar." },
     { ruta: "/en/poisoning", tipo: "Estudio", fecha: "2026-12-26", titulo: "How many documents does it take to poison a tiny language model?", resumen: "El estudio sobre envenenar modelos de lenguaje, en inglés." },
     { ruta: RUTA, tipo: "Índice", fecha: "2026-11-24", titulo: "Índice de la Web Chilena, diciembre de 2026", resumen: "Los sitios de más de 800 instituciones públicas y universidades de Chile, medidos uno por uno en siete dimensiones." },

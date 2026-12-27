@@ -2,7 +2,7 @@
 .viva .casa .ancho { width: min(1280px, 100% - 2 * var(--margen)); }
 
 .rec { position: relative; --via-x: calc(50% - 640px - 70px); }
-.rec-via { position: absolute; z-index: 2; top: -56px; bottom: 0; left: var(--via-x); width: 24px; overflow-y: clip; pointer-events: none; }
+.rec-via { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--via-x); width: 24px; overflow-y: clip; pointer-events: none; }
 .rec-via::before { content: ""; position: absolute; inset: 0 auto 0 10px; width: 4px; border-radius: 4px; background: var(--linea-2); }
 /* sticky: el auto queda a media pantalla y la calle pasa por debajo. Lo recorrido queda pintado detrás de él. */
 .rec-auto { position: sticky; top: calc(46svh / var(--z, 1)); width: 24px; height: 46px; }
@@ -22,6 +22,8 @@
 .par-vuelta { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .par-texto { padding-top: 44px; }
 .par-texto > p { margin: 26px 0 0; max-width: 46ch; font-size: 19px; line-height: 1.5; color: var(--mut); }
+.par-texto > p:not(.par-acciones) + p:not(.par-acciones) { margin-top: 14px; }
+.par-texto > p:not(.par-acciones) a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; } .par-texto > p:not(.par-acciones) a:hover { text-decoration-color: currentColor; }
 .par-acciones { display: flex; flex-wrap: wrap; gap: 12px; }
 .viva .par-texto > .par-acciones { margin-top: 32px; }
 .par-fin { margin: 30px 0 0; }

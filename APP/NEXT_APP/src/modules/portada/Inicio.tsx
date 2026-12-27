@@ -29,7 +29,7 @@ export function Inicio() {
             <div className="ancho in-rejilla">
                 <div className="in-texto">
                     <Letrero como="h1" id="in-titulo" lineas={["Sistemas que", "trabajan por", "tu negocio."]} apertura={0.42} tope={128} />
-                    <p className="bajada">Soy Nicoholas. Hago sistemas internos, IA que lee documentos, tiendas en línea y herramientas a medida para empresas en Chile.</p>
+                    <p className="bajada">Soy Nicoholas. Hago sistemas internos, IA que lee documentos, tiendas en línea y herramientas a medida para empresas en Chile. Cuando algo falla, respondo: <Link href="/fallas">esto es lo que ha fallado aquí</Link>.</p>
                     <div className="acciones">
                         <a href="#contacto" className="boton lleno">Cuéntame tu idea</a>
                         <a href="#proyectos" className="boton linea">Ver lo que ya funciona</a>
