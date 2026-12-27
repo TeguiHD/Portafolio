@@ -10,23 +10,12 @@ import { hasPermission } from "@/lib/permission-check";
 import type { Role } from "@/generated/prisma/client";
 import { claveUsoIp } from "@/lib/ip-uso";
 import { MAX_CUERPO, deAgente, esDeCentroDeDatos, esNumeroDeVista, esRobot, ipRecortada, leerCierre, seMide } from "@/modules/medidas/reglas";
+import { origenExterno } from "@/lib/origen-visita";
+import { SITE_URL } from "@/lib/seo/metadata";
 import { lugarDe } from "@/services/lugar";
 import { datosVisitas, diasDelRango } from "@/app/admin/analytics/datos";
 
 // Track page views and CTA clicks (public endpoint, rate-limited)
-function origenExterno(valor: unknown, propio: string): string | undefined {
-    if (typeof valor !== "string" || !valor || valor.length > 2000) return undefined;
-    try {
-        const u = new URL(valor);
-        if (u.protocol !== "https:" && u.protocol !== "http:") return undefined;
-        const host = u.hostname.replace(/^www\./, "");
-        if (host === propio.replace(/^www\./, "").split(":")[0]) return undefined;
-        return `${u.protocol}//${u.hostname}`;
-    } catch {
-        return undefined;
-    }
-}
-
 const listo = () => NextResponse.json({ success: true });
 /** Una visita deja de sumar doce horas después de abrirse, y nunca guarda más interacciones que estas. */
 const VIDA = 12 * 3_600_000, MAX_POR_VISTA = 400;
@@ -44,7 +33,7 @@ async function guardarVisita(request: NextRequest, body: Record<string, unknown>
             path, userAgent: ua, robot: esRobot(ua) || body.robot === true || esDeCentroDeDatos(lugar?.red),
             // De dónde llegó la visita: el navegador manda document.referrer en la primera página (el Referer de este fetch
             // es la propia página del sitio). Solo se guarda el sitio de origen, nunca la URL completa.
-            referrer: origenExterno(body.origen, request.nextUrl.host),
+            referrer: origenExterno(body.origen, [request.nextUrl.host, request.headers.get("host"), SITE_URL]),
             // Una IPv6 cuenta por su red: los teléfonos cambian a diario la parte final y la misma persona sumaba varias.
             ip: conIp ? hashIdentifier(claveUsoIp(ipRaw)) : undefined,
             country: lugar?.pais, ...deAgente(ua ?? "", body.tactil === true),
@@ -95,7 +84,7 @@ export async function POST(request: NextRequest) {
                     action: typeof body.action === "string" ? body.action.replace(/[^a-zA-Z0-9_\- ]/g, "").slice(0, 100) : "unknown",
                     label: typeof body.label === "string" ? body.label.slice(0, 200) : undefined,
                     metadata: body.metadata ? metadatosSeguros(body.metadata) : undefined,
-                    referrer: origenExterno(body.origen, request.nextUrl.host), userAgent: request.headers.get("user-agent")?.slice(0, 400) || undefined,
+                    referrer: origenExterno(body.origen, [request.nextUrl.host, request.headers.get("host"), SITE_URL]), userAgent: request.headers.get("user-agent")?.slice(0, 400) || undefined,
                 },
             });
         }

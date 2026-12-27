@@ -53,7 +53,7 @@ export async function datosVisitas(dias: number, userId: string, verPropuestas: 
              FROM "PageView" WHERE "createdAt" >= $1 AND ${PUBLICAS} GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 10`, desde),
         prisma.$queryRawUnsafe<{ referrer: string; visitas: number }[]>(
             `SELECT referrer, count(*)::int AS visitas
-             FROM "PageView" WHERE "createdAt" >= $1 AND referrer IS NOT NULL AND ${PUBLICAS} GROUP BY 1 ORDER BY 2 DESC LIMIT 5`, desde),
+             FROM "PageView" WHERE "createdAt" >= $1 AND referrer IS NOT NULL AND referrer <> 'https://devnico.cl' AND ${PUBLICAS} GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 200`, desde),
         prisma.$queryRawUnsafe<{ tipo: string; objetivo: string; n: number }[]>(
             `SELECT tipo, objetivo, count(DISTINCT vista)::int AS n FROM "Interaccion" WHERE "createdAt" >= $1 AND ${HECHO} GROUP BY 1, 2 ORDER BY 3 DESC, 2 LIMIT 8`, desde),
         prisma.$queryRawUnsafe<{ n: number }[]>(`SELECT count(DISTINCT vista)::int AS n FROM "Interaccion" WHERE "createdAt" >= $1 AND ${HECHO}`, desde),

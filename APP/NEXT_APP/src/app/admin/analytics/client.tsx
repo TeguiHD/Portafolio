@@ -2,8 +2,7 @@
 
 import { useMemo, useState, useRef, type ReactNode } from "react";
 import { Curva } from "@/modules/admin/components/Curva";
-import { ReferrerIcon } from "@/components/admin/ReferrerIcons";
-import { nombreOrigen } from "@/lib/origen-visita";
+import { grupoOrigen, nombreOrigen } from "@/lib/origen-visita";
 import type { DatosVisitas } from "./datos";
 
 type DateRangeOption = {
@@ -88,14 +87,12 @@ export default function AnalyticsPageClient({ inicial, children }: { inicial: Da
         return Math.max(...data.pageViewsByDay.map((d) => d.views));
     }, [data]);
 
-    const referrers = useMemo(() => {
-        if (!data?.topReferrers) return [];
-        return data.topReferrers.map((ref) => ({
-            source: ref.source,
-            displayName: nombreOrigen(ref.source),
-            visits: ref.visits,
-        }));
-    }, [data]);
+    // Por tipo de lugar, también los que van en cero: dice si está trayendo gente el buscador, la IA o lo que se publica.
+    const fuentes = useMemo(() => (["Buscadores", "IA", "Redes", "Otros sitios"] as const).map((grupo) => {
+        const suyas = (data?.topReferrers ?? []).filter((r) => grupoOrigen(r.source) === grupo), sitios = new Map<string, number>();
+        for (const r of suyas) sitios.set(nombreOrigen(r.source), (sitios.get(nombreOrigen(r.source)) ?? 0) + r.visits);
+        return { grupo, n: suyas.reduce((t, r) => t + r.visits, 0), sitios: [...sitios].sort((x, y) => y[1] - x[1]) };
+    }), [data]);
 
     const topPages = useMemo(() => {
         if (!data?.topPages) return [];
@@ -359,20 +356,20 @@ export default function AnalyticsPageClient({ inicial, children }: { inicial: Da
                     )}
                 </section>
 
-                {/* Fuentes de tráfico */}
+                {/* De dónde llegan */}
                 <section aria-labelledby="visitas-fuentes" className="min-w-0">
-                    <h2 id="visitas-fuentes" className={`${H2} mb-2`}>Fuentes de tráfico</h2>
+                    <h2 id="visitas-fuentes" className={`${H2} mb-2`}>De dónde llegan</h2>
                     {loading ? (
                         <Cargando />
-                    ) : referrers.length === 0 ? (
-                        <p className="border-t border-[var(--linea)] py-4 text-sm text-[var(--mut)]">Sin fuentes registradas en el periodo.</p>
                     ) : (
                         <ul className="border-t border-[var(--linea)]">
-                            {referrers.map((ref, idx) => (
-                                <li key={`${ref.source}-${idx}`} className="flex items-center gap-3 border-b border-[var(--linea)] px-1 py-3">
-                                    <ReferrerIcon source={ref.source} />
-                                    <span className="min-w-0 flex-1 truncate text-sm text-[var(--txt)]" title={ref.source ?? undefined}>{ref.displayName}</span>
-                                    <span className="shrink-0 text-sm font-semibold tabular-nums text-[var(--txt)]">{numero.format(ref.visits)}</span>
+                            {fuentes.map((f) => (
+                                <li key={f.grupo} className="border-b border-[var(--linea)] px-1 py-3">
+                                    <div className="flex items-baseline justify-between gap-3">
+                                        <span className="text-sm text-[var(--txt)]">{f.grupo}</span>
+                                        <span className="shrink-0 text-sm font-semibold tabular-nums text-[var(--txt)]">{numero.format(f.n)}</span>
+                                    </div>
+                                    {f.sitios.length > 0 && <p className="mt-1 text-sm text-[var(--mut)]">{f.sitios.slice(0, 6).map(([x, n]) => `${x} ${numero.format(n)}`).join(", ")}</p>}
                                 </li>
                             ))}
                         </ul>
