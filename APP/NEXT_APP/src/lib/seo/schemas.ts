@@ -104,14 +104,14 @@ export function professionalServiceSchema(): JsonLdObject {
         name: `${SITE_NAME} — Desarrollo web a medida`,
         url: SITE_URL,
         description:
-            "Desarrollo web a medida: tiendas en línea, sistemas internos e intranets, herramientas web y automatizaciones.",
+            "Desarrollo web a medida: sistemas internos e intranets, inteligencia artificial que lee documentos, tiendas en línea, herramientas web y automatizaciones.",
         provider: { "@id": `${SITE_URL}/#person` },
         email: "mailto:contacto@devnico.cl",
         address: { "@type": "PostalAddress", addressCountry: "CL" },
         areaServed: { "@type": "Country", name: "Chile" },
         availableLanguage: "es",
         sameAs: SAME_AS,
-        // Lo que ofrece la portada (el selector «Tiendas y sitios / Sistemas internos / Herramientas») y lo que ya figuraba.
+        // Lo que ofrece la portada y sus páginas de servicio.
         // Las páginas de servicio (src/lib/servicios.ts), enlazadas por su @id.
         hasOfferCatalog: {
             "@type": "OfferCatalog",
@@ -119,8 +119,9 @@ export function professionalServiceSchema(): JsonLdObject {
             itemListElement: SERVICIOS.map((s) => ({ "@type": "Offer", itemOffered: { "@id": `${SITE_URL}/servicios/${s.slug}#servicio`, "@type": "Service", name: s.nombre, url: `${SITE_URL}/servicios/${s.slug}` } })),
         },
         serviceType: [
-            "Tiendas en línea y sitios web a medida",
             "Sistemas internos e intranets",
+            "Inteligencia artificial a medida",
+            "Tiendas en línea y sitios web a medida",
             "Herramientas web",
             "Automatización",
             "Desarrollo Full Stack",

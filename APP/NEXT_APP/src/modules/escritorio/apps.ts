@@ -46,7 +46,7 @@ function appJuego(j: Juego): App {
 export const APPS: Record<string, App> = {
     explorador: explorador("explorador", "Explorador de archivos", "explorador", "", "Los proyectos, servicios, herramientas y documentos del sitio, en carpetas."),
     proyectos: explorador("proyectos", "Proyectos", "carpeta-proyectos", "proyectos", "Los proyectos, con sus capturas y el sitio real de cada uno.", "/#proyectos"),
-    servicios: explorador("servicios", "Servicios", "carpeta-servicios", "servicios", "Lo que hago: tiendas, sistemas internos, sitios y más.", "/servicios"),
+    servicios: explorador("servicios", "Servicios", "carpeta-servicios", "servicios", "Lo que hago: sistemas internos, IA, tiendas y herramientas.", "/servicios"),
     herramientas: explorador("herramientas", "Herramientas", "carpeta-herramientas", "herramientas", "Las herramientas gratis del sitio, por familia.", "/herramientas"),
     documentos: explorador("documentos", "Documentos", "carpeta-documentos", "documentos", "Sobre mí, cómo se hizo el sitio, el índice y lo legal."),
     juegos: explorador("juegos", "Juegos", "carpeta-juegos", "juegos", "Juegos a solas, contra el bot, de a dos y en línea.", "/juegos"),

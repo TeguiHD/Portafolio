@@ -8,8 +8,8 @@ import { SERVICIOS } from "../../src/lib/servicios";
  */
 const ld = (html: string) => [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1]!)].flat());
 
-test("hay tres servicios, uno por cada opción de la portada", () => {
-    expect(SERVICIOS.map((s) => s.slug)).toEqual(["tienda-online", "sistemas-internos", "herramientas-web"]);
+test("cuatro servicios: lo difícil de copiar va primero", () => {
+    expect(SERVICIOS.map((s) => s.slug)).toEqual(["sistemas-internos", "inteligencia-artificial", "tienda-online", "herramientas-web"]);
 });
 
 for (const s of SERVICIOS) {
@@ -45,7 +45,7 @@ for (const s of SERVICIOS) {
     });
 }
 
-test("el índice de servicios lleva a los tres", async ({ page }) => {
+test("el índice de servicios lleva a cada uno", async ({ page }) => {
     await page.goto("/servicios");
     // Cada fila es un enlace con el nombre del servicio y la pregunta que responde.
     for (const s of SERVICIOS) await expect(page.locator(".sv-filas a", { hasText: s.nombre })).toHaveAttribute("href", `/servicios/${s.slug}`);
@@ -56,9 +56,11 @@ test("desde la portada: la barra lleva a Servicios y cada opción del hero a su 
     await page.goto("/");
     await expect(page.locator("#nb-ir").getByRole("link", { name: "Servicios" })).toHaveAttribute("href", "/servicios");
     const tabs = page.getByRole("tablist", { name: "Lo que construyo" });
-    for (const [k, s] of SERVICIOS.entries()) {
+    // De izquierda a derecha, como están los locales en la esquina. Parte elegida la oficina.
+    await expect(tabs.getByRole("tab", { selected: true })).toHaveText("Sistemas internos");
+    for (const [k, slug] of ["tienda-online", "sistemas-internos", "herramientas-web"].entries()) {
         await tabs.getByRole("tab").nth(k).click();
-        await expect(page.locator(".elige-ejemplo a")).toHaveAttribute("href", `/servicios/${s.slug}`);
+        await expect(page.locator(".elige-ejemplo a")).toHaveAttribute("href", `/servicios/${slug}`);
     }
 });
 

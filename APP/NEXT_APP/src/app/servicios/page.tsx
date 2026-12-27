@@ -13,9 +13,9 @@ import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
     title: { absolute: "Servicios de desarrollo web a medida | Nicoholas Lopetegui" },
-    description: "Tiendas en línea, intranets y sistemas internos, herramientas web y automatizaciones a medida, en Chile y a distancia. Cada servicio, con su caso real.",
+    description: "Sistemas internos, inteligencia artificial, tiendas en línea y herramientas web a medida, en Chile y a distancia. Cada servicio, con su caso real.",
     alternates: { canonical: "/servicios" },
-    ...compartir({ titulo: "Servicios de desarrollo web a medida", descripcion: "Tiendas en línea, sistemas internos y herramientas web a medida, en Chile y a distancia. Cada servicio, con su caso real.", ruta: "/servicios", tarjeta: "servicios" }),
+    ...compartir({ titulo: "Servicios de desarrollo web a medida", descripcion: "Sistemas internos, IA, tiendas en línea y herramientas web a medida, en Chile y a distancia. Cada servicio, con su caso real.", ruta: "/servicios", tarjeta: "servicios" }),
 };
 
 const trail: BreadcrumbTrail = [
@@ -34,13 +34,13 @@ export default function Servicios() {
                     <Vista className="ancho">
                         <h1 id="sv-titulo"><span className="linea-r"><span>Servicios</span></span></h1>
                         <p className="sv-respuesta" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            Nicoholas Lopetegui, desarrollador full stack en Chile, hace tres cosas a medida, en Chile y a distancia. Cada una tiene su caso real.
+                            Nicoholas Lopetegui, desarrollador full stack en Chile, hace cuatro cosas a medida, en Chile y a distancia. Cada una tiene su caso real.
                         </p>
                     </Vista>
                 </section>
                 <section id="sv-lista" className="sv-bloque" aria-label="Lista de servicios">
                     <Vista className="ancho">
-                        <ListaServicios servicios={SERVICIOS.map(({ slug, nombre, pregunta }) => ({ slug, nombre, pregunta }))} />
+                        <ListaServicios servicios={SERVICIOS.map(({ slug, nombre, pregunta, local }) => ({ slug, nombre, pregunta, local }))} />
                     </Vista>
                 </section>
             </main>

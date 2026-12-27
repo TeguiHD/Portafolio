@@ -5,6 +5,7 @@ import { CATEGORIAS } from "../../src/lib/indice/calculos";
 import { JUEGOS } from "../../src/lib/juegos";
 import { CASOS_IA } from "../../src/lib/ia";
 import { LINEAS } from "../../src/lib/investigacion";
+import { SERVICIOS } from "../../src/lib/servicios";
 
 const EDICION = JSON.parse(readFileSync(new URL("../../src/data/indice/2026-12.json", import.meta.url), "utf8")) as { sitios: unknown[] };
 
@@ -15,10 +16,10 @@ const SITE_URL = "https://devnico.cl";
 // (legal). Si se agrega o quita una de estas páginas en el sitemap, este
 // número debe actualizarse a mano junto con sitemap.ts; las herramientas, en
 // cambio, se derivan de TOOL_SEO_SLUGS y no deben tocar este archivo nunca.
-// + /servicios y sus tres páginas (22-11-2026); + /como-se-hizo (24-11-2026); + el índice: portada, método, revisor, 4 rankings y una ficha por sitio.
+// + /servicios y una página por servicio (22-11-2026), de SERVICIOS; + /como-se-hizo (24-11-2026); + el índice: portada, método, revisor, 4 rankings y una ficha por sitio.
 // + /contacto (09-12-2026, dejó de ser noindex). + /juegos y una página por juego (16-12-2026), de JUEGOS.
 // + /ia y una página por caso (17-12-2026), de CASOS_IA. + /investigacion y sus líneas abiertas (20-12-2026), de LINEAS. + /3d (22-12-2026).
-const NON_TOOL_SITEMAP_PAGES = 13 + 3 + CATEGORIAS.length + EDICION.sitios.length + 1 + JUEGOS.length + 1 + CASOS_IA.length + 1 + LINEAS.length + 1;
+const NON_TOOL_SITEMAP_PAGES = 9 + 1 + SERVICIOS.length + 3 + CATEGORIAS.length + EDICION.sitios.length + 1 + JUEGOS.length + 1 + CASOS_IA.length + 1 + LINEAS.length + 1;
 const EXPECTED_SITEMAP_URL_COUNT = TOOL_SEO_SLUGS.length + NON_TOOL_SITEMAP_PAGES;
 
 test.describe("Sitemap y robots", () => {

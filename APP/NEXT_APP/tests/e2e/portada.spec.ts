@@ -20,7 +20,7 @@ function contraste(a: string, b: string): number {
 
 test.describe("letrero", () => {
     test("las líneas de un letrero quedan del mismo largo", () => {
-        for (const lineas of [["Tu negocio,", "abierto también", "en internet."], ["Las noticias", "de hoy"], ["Juegos"]]) {
+        for (const lineas of [["Sistemas que", "trabajan por", "tu negocio."], ["Las noticias", "de hoy"], ["Juegos"]]) {
             const { em, estira } = repartir(lineas, 0.4);
             expect(em).toBeGreaterThan(0);
             for (const [i, l] of lineas.entries()) expect(Math.abs(anchoTexto(l, estira[i]!) - em) / em, `«${l}»`).toBeLessThan(0.12);
@@ -34,8 +34,8 @@ test.describe("portada", () => {
         page.on("pageerror", (e) => errores.push(String(e)));
         await page.goto(PORTADA);
         await expect(page.locator("h1")).toHaveCount(1);
-        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tu negocio, abierto también en internet.");
-        await expect(page.locator("#inicio .bajada")).toContainText("tiendas en línea, sistemas internos y herramientas web a medida para empresas en Chile");
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sistemas que trabajan por tu negocio.");
+        await expect(page.locator("#inicio .bajada")).toContainText("sistemas internos, IA que lee documentos, tiendas en línea y herramientas a medida para empresas en Chile");
         expect(await page.locator(".rec section[data-parada]").evaluateAll((ss) => ss.map((s) => s.id))).toEqual(PARADAS);
         expect(errores).toEqual([]);
     });
@@ -107,11 +107,8 @@ test.describe("portada: proyectos", () => {
         await page.goto(PORTADA);
         await hidratada(page);
         const nombres = page.getByRole("tablist", { name: "Proyectos" }), panel = page.locator("#py-panel");
-        await expect(panel.locator(".py-foto")).toHaveAttribute("alt", /Captura real de FloresDyD/);
-        await nombres.getByRole("tab", { name: "FloresDyD" }).focus();
-        await page.keyboard.press("ArrowRight");
         // NACETI es un sitio público: capturas reales y enlace directo.
-        await expect(nombres.getByRole("tab", { name: "NACETI" })).toBeFocused();
+        await expect(panel.locator(".py-foto")).toHaveAttribute("alt", /Captura real de NACETI/);
         await expect(panel.locator("#pr-ir")).toHaveAttribute("href", "https://naceti.cl");
         for (const n of ["Portada", "Para organizaciones"]) {
             await panel.getByRole("group", { name: "Pantallas de NACETI" }).getByRole("button", { name: n }).click();
@@ -131,13 +128,16 @@ test.describe("portada: proyectos", () => {
         await expect(panel.locator(".py-pie")).toContainText("recrean con datos inventados");
         await nombres.getByRole("tab", { name: "Intranet OTEC" }).focus();
         await page.keyboard.press("ArrowRight");
+        await expect(panel.locator(".py-foto")).toHaveAttribute("alt", /Captura real de FloresDyD/);
+        await expect(nombres.getByRole("tab", { name: "FloresDyD" })).toBeFocused();
+        await page.keyboard.press("ArrowRight");
         await expect(panel.locator("#pr-ir")).toHaveAttribute("href", /\/herramientas/);
     });
 
     test("las pantallas de un proyecto cambian la captura, y la nueva termina de cargar", async ({ page }) => {
         await page.goto(PORTADA);
         await hidratada(page);
-        const vistas = page.getByRole("group", { name: "Pantallas de FloresDyD" }).getByRole("button");
+        const vistas = page.getByRole("group", { name: "Pantallas de NACETI" }).getByRole("button");
         const antes = await page.locator(".py-foto").getAttribute("src");
         await vistas.nth(1).click();
         await expect(vistas.nth(1)).toHaveAttribute("aria-pressed", "true");

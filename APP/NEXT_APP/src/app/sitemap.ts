@@ -42,8 +42,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
     // Páginas de servicio (22-11-2026): responden la pregunta de quien busca contratar.
     const servicios: MetadataRoute.Sitemap = [
-        { url: `${SITE_URL}/servicios`, lastModified: new Date("2026-11-22"), changeFrequency: "monthly", priority: 0.8 },
-        ...SERVICIOS.map((s) => ({ url: `${SITE_URL}/servicios/${s.slug}`, lastModified: new Date("2026-11-22"), changeFrequency: "monthly" as const, priority: 0.9 })),
+        { url: `${SITE_URL}/servicios`, lastModified: new Date("2026-12-26"), changeFrequency: "monthly", priority: 0.8 },
+        ...SERVICIOS.map((s) => ({ url: `${SITE_URL}/servicios/${s.slug}`, lastModified: new Date("2026-12-26"), changeFrequency: "monthly" as const, priority: 0.9 })),
     ];
 
     // Índice de la Web Chilena (jugada 4): el informe, su método, el revisor, los rankings y una ficha por institución.

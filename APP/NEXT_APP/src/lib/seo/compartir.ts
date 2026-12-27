@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const MARCA = "devnico";
 
 /** Sube cuando cambian las imágenes de `public/tarjetas` (las hace `scripts/tarjetas.mjs`): las redes guardan la anterior por su dirección. */
-const VERSION = 1;
+const VERSION = 2;
 
 /**
  * Lo que se ve al pegar un enlace en WhatsApp, LinkedIn, X o un correo: el título, el texto y la imagen de esa página.

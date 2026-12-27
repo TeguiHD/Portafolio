@@ -116,9 +116,9 @@ test.describe("modo escritorio", () => {
         const fotos = ventanaDe(page, "fotos");
         await expect(fotos).toBeVisible();
         await expect(fotos.locator(".fo-lienzo img")).toBeVisible();
-        await expect(fotos).toContainText("1 de");
-        await fotos.getByRole("button", { name: "Foto siguiente" }).click();
         await expect(fotos).toContainText("2 de");
+        await fotos.getByRole("button", { name: "Foto siguiente" }).click();
+        await expect(fotos).toContainText("3 de");
         await fotos.getByRole("button", { name: "Cerrar" }).click();
         await ex.getByRole("button", { name: "Atrás" }).click();
         await expect(lista.getByRole("option")).toHaveCount(casos.length);

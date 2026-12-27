@@ -1,10 +1,11 @@
 /**
  * Páginas de servicio (jugada 3 del informe GEO, 22-11-2026). Una por cada opción de la portada («Tiendas y sitios»,
- * «Sistemas internos», «Herramientas»), cada una con la respuesta directa a una pregunta exacta y su caso real.
+ * «Sistemas internos», «Herramientas») y otra de inteligencia artificial, cada una con la respuesta directa a una pregunta exacta y su caso real.
  *
  * Reglas: solo hechos ya publicados o verificables (proyectos de /sobre-mi, floresdyd.cl, el propio sitio) y cifras
  * medidas con fecha y fuente. Sin precios ni plazos hasta que el titular los entregue: «se cotiza con propuesta escrita».
  */
+import { CASOS_IA } from "./ia";
 import { TOOL_COUNT } from "./tool-count";
 
 export interface Medida {
@@ -18,6 +19,8 @@ export interface Medida {
 
 export interface Servicio {
     slug: string;
+    /** Su local en la esquina: 0 la tienda, 1 la oficina, 2 el taller. */
+    local: 0 | 1 | 2;
     /** Nombre corto (enlaces, migas). */
     nombre: string;
     /** H1. */
@@ -50,7 +53,109 @@ const PRECIO = "Depende de lo que necesites. Cada proyecto se cotiza con una pro
 
 export const SERVICIOS: Servicio[] = [
     {
+        slug: "sistemas-internos",
+        local: 1,
+        nombre: "Sistemas internos e intranets",
+        titulo: "Intranet y sistemas internos a medida",
+        pregunta: "¿Quién desarrolla una intranet o un aula virtual a medida en Chile?",
+        respuesta:
+            "Nicoholas Lopetegui, desarrollador full stack en Chile, desarrolla sistemas internos a medida: intranets, aulas virtuales y paneles para ordenar procesos que hoy viven en planillas y correos. Construyó la intranet y el aula virtual de un organismo técnico de capacitación (OTEC), con gestión de cursos, emisión de certificados y gestión de pagos.",
+        seo: {
+            title: "Intranet y Sistemas Internos a Medida | Nicoholas Lopetegui",
+            description: "Intranets, aulas virtuales y sistemas internos a medida en Chile, para procesos que viven en planillas. Caso real: la intranet y el aula virtual de una OTEC.",
+        },
+        incluye: [
+            "Usuarios con permisos según su rol.",
+            "Los módulos de tu proceso: cursos, estudiantes, certificados, pagos o lo que tu operación necesite.",
+            "Documentos que genera el sistema, como certificados.",
+            "Un registro de quién hizo qué.",
+            "Seguridad desde el diseño, no al final.",
+        ],
+        conviene: [
+            "Tu equipo trabaja con planillas que se pisan, correos y carpetas compartidas.",
+            "Tu proceso es propio y ningún software de caja lo cubre sin forzarlo.",
+            "Necesitas la información en un solo lugar, con permisos por persona.",
+        ],
+        noConviene:
+            "Si tu necesidad es estándar (contabilidad, remuneraciones, correo), un servicio existente sale más barato y más rápido que construirlo.",
+        caso: {
+            titulo: "Intranet y aula virtual para una OTEC",
+            texto:
+                "Plataforma interna para un organismo técnico de capacitación: intranet y aula virtual para sus estudiantes, con emisión de certificados de cursos y actividades, gestión de cursos y gestión de pagos. Es un sistema privado tras inicio de sesión, por eso no tiene una demo pública.",
+            medidas: [],
+        },
+        otroCaso: {
+            titulo: "El portal de clientes de este sitio",
+            enlace: "/cotizacion",
+            texto: "Las propuestas llegan con folio a un portal donde el cliente las lee y las firma en línea, con su nombre y su RUT; la firma queda guardada junto a la versión exacta que firmó.",
+        },
+        prueba: {
+            titulo: "Lo que pasa cuando el sistema falla de noche",
+            texto: "Un sistema también hay que cuidarlo: servicios que no vuelven, discos llenos, permisos y certificados. Hice un juego con ocho fallas así, en un servidor simulado, que se arreglan desde la consola.",
+            enlace: "/juegos/turno-de-noche",
+            ir: "Hacer el turno de noche",
+        },
+        faq: [
+            { question: "¿Cuánto cuesta una intranet o un sistema interno?", answer: PRECIO },
+            { question: "¿Pueden entrar personas de fuera, como estudiantes o clientes?", answer: "Sí: cada persona entra con su cuenta y ve solo lo que su rol permite. La intranet de la OTEC tiene aula virtual para sus estudiantes, y este sitio tiene un portal donde los clientes firman sus propuestas." },
+            { question: "¿Se puede migrar lo que hoy está en planillas?", answer: "Sí. Lo habitual es importar los datos existentes al partir, para no empezar de cero; cómo y qué se importa queda escrito en la propuesta." },
+            { question: "¿Qué pasa si el sistema se cae?", answer: "Este sitio corre en un servidor que administro yo: cada minuto se revisa si algo dejó de responder y, si es así, se reinicia solo; y todos los días se respalda. Para tu sistema, qué se vigila, cada cuánto se respalda y quién responde queda escrito en la propuesta." },
+            { question: "¿Dónde quedan los datos?", answer: "En un servidor para tu sistema, con acceso por usuario y contraseña; el detalle de alojamiento y respaldos va en la propuesta." },
+        ],
+    },
+    {
+        slug: "inteligencia-artificial",
+        local: 1,
+        nombre: "Inteligencia artificial a medida",
+        titulo: "Inteligencia artificial para tu trabajo diario",
+        pregunta: "¿Quién implementa inteligencia artificial a medida para una empresa en Chile?",
+        respuesta:
+            "Nicoholas Lopetegui, desarrollador full stack en Chile y docente de IA generativa en la Universidad Bernardo O'Higgins, hace herramientas de inteligencia artificial a medida: leen boletas y contratos, buscan dentro de tus documentos, ordenan lo que llega y dejan a una persona la última palabra. En devnico.cl hay " + CASOS_IA.length + " casos que se pueden probar ahora mismo.",
+        seo: {
+            title: "Inteligencia Artificial a Medida en Chile | Nicoholas Lopetegui",
+            description: `IA a medida en Chile: lee boletas y contratos, busca en tus documentos y deja la decisión a una persona. Con ${CASOS_IA.length} casos para probar sin registrarte.`,
+        },
+        incluye: [
+            "Una prueba con tus propios documentos antes de construir nada: si no acierta lo suficiente, se dice.",
+            "Lo que se leyó, junto a su original, para revisarlo de un vistazo.",
+            "Lo dudoso, aparte y marcado, en vez de adivinado.",
+            "Dónde se procesa cada dato, por escrito: en tu equipo, en tu servidor o en un proveedor.",
+            "Un tope de gasto, cuando la IA se paga por uso.",
+        ],
+        conviene: [
+            "Alguien copia a mano datos de boletas, facturas o formularios a una planilla.",
+            "La respuesta existe, pero está perdida en cientos de PDF.",
+            "Llegan muchos mensajes parecidos y hay que separarlos antes de contestar.",
+        ],
+        noConviene:
+            "Si una regla fija lo resuelve, como sumar una columna o validar un RUT, la IA sobra: sale más cara y puede equivocarse. Tampoco sirve para decidir sola algo delicado.",
+        caso: {
+            titulo: "El asistente de redacción de NACETI",
+            enlace: "https://naceti.cl",
+            texto:
+                "NACETI es un sitio sobre menopausia y trabajo con un panel propio para publicar. Dentro del panel, un asistente de IA propone versiones más claras o más cortas de un texto, corrige la ortografía y sugiere títulos. Nada se cambia solo: quien escribe elige qué toma y qué no.",
+            medidas: [],
+        },
+        otroCaso: {
+            titulo: "Letra chica, medida con contratos que no conocía",
+            texto: "Marca las cláusulas dudosas de un contrato y pone al lado el artículo de la ley chilena. En la prueba con 24 contratos inventados que no había visto, de 74 cláusulas malas marcó 50, a otras 15 les puso la ley al lado y dejó pasar 9. Publico también lo que no encuentra: así se sabe cuánto confiar.",
+        },
+        prueba: {
+            titulo: "Pruébalo con una boleta",
+            texto: "Sácale una foto y queda en una tabla, con los productos, el IVA y el total. Si algo se leyó mal, las cuentas no calzan y lo avisa. La foto no sale de tu equipo.",
+            enlace: "/ia/boleta",
+            ir: "Leer una boleta",
+        },
+        faq: [
+            { question: "¿Cuánto cuesta una herramienta con IA?", answer: PRECIO },
+            { question: "¿Mis documentos se usan para entrenar una IA?", answer: "Depende de dónde se procesen, y por eso se decide primero. Casi todos los casos de este sitio corren en el navegador, así que el documento no sale del equipo. Si tu caso necesita un proveedor externo, la propuesta dice cuál, qué recibe y qué puede hacer con eso." },
+            { question: "¿Qué pasa cuando la IA se equivoca?", answer: "Se equivoca, y hay que contar con eso: se mide cuánto falla con documentos que no conoce, lo dudoso queda marcado y una persona confirma antes de que algo tenga efecto." },
+            { question: "¿Se puede sumar a un sistema que ya tengo?", answer: "Muchas veces sí, si tu sistema permite conectarse o exportar datos. Se revisa antes de proponer nada." },
+        ],
+    },
+    {
         slug: "tienda-online",
+        local: 0,
         nombre: "Tiendas en línea a medida",
         titulo: "Tienda en línea a medida en Chile",
         pregunta: "¿Quién hace una tienda en línea a medida en Chile?",
@@ -92,56 +197,8 @@ export const SERVICIOS: Servicio[] = [
         ],
     },
     {
-        slug: "sistemas-internos",
-        nombre: "Sistemas internos e intranets",
-        titulo: "Intranet y sistemas internos a medida",
-        pregunta: "¿Quién desarrolla una intranet o un aula virtual a medida en Chile?",
-        respuesta:
-            "Nicoholas Lopetegui, desarrollador full stack en Chile, desarrolla sistemas internos a medida: intranets, aulas virtuales y paneles para ordenar procesos que hoy viven en planillas y correos. Construyó la intranet y el aula virtual de un organismo técnico de capacitación (OTEC), con gestión de cursos, emisión de certificados y gestión de pagos.",
-        seo: {
-            title: "Intranet y Sistemas Internos a Medida | Nicoholas Lopetegui",
-            description: "Intranets, aulas virtuales y sistemas internos a medida en Chile, para procesos que viven en planillas. Caso real: la intranet y el aula virtual de una OTEC.",
-        },
-        incluye: [
-            "Usuarios con permisos según su rol.",
-            "Los módulos de tu proceso: cursos, estudiantes, certificados, pagos o lo que tu operación necesite.",
-            "Documentos que genera el sistema, como certificados.",
-            "Un registro de quién hizo qué.",
-            "Seguridad desde el diseño, no al final.",
-        ],
-        conviene: [
-            "Tu equipo trabaja con planillas que se pisan, correos y carpetas compartidas.",
-            "Tu proceso es propio y ningún software de caja lo cubre sin forzarlo.",
-            "Necesitas la información en un solo lugar, con permisos por persona.",
-        ],
-        noConviene:
-            "Si tu necesidad es estándar (contabilidad, remuneraciones, correo), un servicio existente sale más barato y más rápido que construirlo.",
-        caso: {
-            titulo: "Intranet y aula virtual para una OTEC",
-            texto:
-                "Plataforma interna para un organismo técnico de capacitación: intranet y aula virtual para sus estudiantes, con emisión de certificados de cursos y actividades, gestión de cursos y gestión de pagos. Es un sistema privado tras inicio de sesión, por eso no tiene una demo pública.",
-            medidas: [],
-        },
-        otroCaso: {
-            titulo: "El portal de clientes de este sitio",
-            enlace: "/cotizacion",
-            texto: "Las propuestas llegan con folio a un portal donde el cliente las lee y las firma en línea, con su nombre y su RUT; la firma queda guardada junto a la versión exacta que firmó.",
-        },
-        prueba: {
-            titulo: "Lo que pasa cuando el sistema falla de noche",
-            texto: "Un sistema también hay que cuidarlo: servicios que no vuelven, discos llenos, permisos y certificados. Hice un juego con cinco fallas así, en un servidor simulado, que se arreglan desde la consola.",
-            enlace: "/juegos/turno-de-noche",
-            ir: "Hacer el turno de noche",
-        },
-        faq: [
-            { question: "¿Cuánto cuesta una intranet o un sistema interno?", answer: PRECIO },
-            { question: "¿Pueden entrar personas de fuera, como estudiantes o clientes?", answer: "Sí: cada persona entra con su cuenta y ve solo lo que su rol permite. La intranet de la OTEC tiene aula virtual para sus estudiantes, y este sitio tiene un portal donde los clientes firman sus propuestas." },
-            { question: "¿Se puede migrar lo que hoy está en planillas?", answer: "Sí. Lo habitual es importar los datos existentes al partir, para no empezar de cero; cómo y qué se importa queda escrito en la propuesta." },
-            { question: "¿Dónde quedan los datos?", answer: "En un servidor para tu sistema, con acceso por usuario y contraseña; el detalle de alojamiento y respaldos va en la propuesta." },
-        ],
-    },
-    {
         slug: "herramientas-web",
+        local: 2,
         nombre: "Herramientas web y automatizaciones",
         titulo: "Herramientas web y automatizaciones a medida",
         pregunta: "¿Quién hace herramientas web o automatizaciones a medida en Chile?",

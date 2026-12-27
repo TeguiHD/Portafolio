@@ -108,7 +108,7 @@ export default function SobreMiPage() {
                         </p>
                         <p className="sm-desc" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             Trabajo en las plataformas académicas de la Universidad Bernardo O&apos;Higgins y enseño IA generativa en su
-                            diplomado. Por mi cuenta hago tiendas en línea, sistemas internos e intranets y herramientas web a medida, en
+                            diplomado. Por mi cuenta hago sistemas internos, inteligencia artificial, tiendas en línea y herramientas web a medida, en
                             Chile y a distancia, con Next.js, TypeScript, Node.js y PostgreSQL.
                         </p>
                         </div>

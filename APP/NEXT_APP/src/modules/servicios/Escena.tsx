@@ -8,16 +8,17 @@ import { sinMovimiento } from "@/lib/movimiento";
 
 const TAMANOS = "(max-width: 900px) 92vw, 640px";
 
-/** Lo que se levanta en cada servicio, en el orden de SERVICIOS: la tienda y la oficina de la esquina, y la ferretería. */
-export function EscenaServicio({ figura }: { figura: number }) {
-    return <div className="sv-escena">{figura === 2 ? <Maqueta nombre="ferreteria" sizes={TAMANOS} /> : <EsquinaViva sel={figura} sizes={TAMANOS} />}</div>;
+/** Lo que se levanta en cada servicio: la IA leyendo papeles, la ferretería de las herramientas o el local que le toca en la esquina. */
+export function EscenaServicio({ slug, local }: { slug: string; local: number }) {
+    const propia = slug === "inteligencia-artificial" ? "oficina" : slug === "herramientas-web" ? "ferreteria" : null;
+    return <div className="sv-escena">{propia ? <Maqueta nombre={propia} sizes={TAMANOS} /> : <EsquinaViva sel={local} sizes={TAMANOS} />}</div>;
 }
 
 /**
  * El índice de servicios: al señalar o enfocar uno se enciende su local en la esquina, y al tocar un local se marca su servicio. Sin cursor (celular) va cambiando
  * solo cada 5 s mientras la lista está a la vista, salvo con «menos movimiento».
  */
-export function ListaServicios({ servicios }: { servicios: { slug: string; nombre: string; pregunta: string }[] }) {
+export function ListaServicios({ servicios }: { servicios: { slug: string; nombre: string; pregunta: string; local: number }[] }) {
     const [sel, setSel] = useState(0);
     const caja = useRef<HTMLDivElement>(null), atento = useRef(false);
     useEffect(() => {
@@ -43,7 +44,7 @@ export function ListaServicios({ servicios }: { servicios: { slug: string; nombr
                     </li>
                 ))}
             </ul>
-            <div className="sv-escena"><EsquinaViva sel={sel} onElegir={elegir} sizes={TAMANOS} /></div>
+            <div className="sv-escena"><EsquinaViva sel={servicios[sel]!.local} onElegir={(l) => { if (l !== servicios[sel]!.local) elegir(servicios.findIndex((s) => s.local === l)); }} sizes={TAMANOS} /></div>
         </div>
     );
 }

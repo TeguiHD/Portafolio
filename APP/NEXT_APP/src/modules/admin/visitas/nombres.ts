@@ -26,7 +26,7 @@ export const FAMILIAS: { clave: Exclude<Familia, "portada" | "otra">; nombre: st
 
 /** Las secciones de la portada, en el orden en que aparecen al bajar. */
 export const SECCIONES: [id: string, nombre: string][] = [
-    ["inicio", "Inicio"], ["historia", "La historia del pedido"], ["proyectos", "Proyectos"], ["herramientas", "Herramientas"], ["indice", "Índice de la Web Chilena"], ["blog", "Blog"], ["juegos", "Juegos"], ["contacto", "Contacto"], ["rincones", "Rincones"], ["firma", "Firma"],
+    ["inicio", "Inicio"], ["historia", "La historia 3D"], ["proyectos", "Proyectos"], ["herramientas", "Herramientas"], ["indice", "Índice de la Web Chilena"], ["blog", "Blog"], ["juegos", "Juegos"], ["contacto", "Contacto"], ["rincones", "Rincones"], ["firma", "Firma"],
 ];
 /** «floreria:cortina» → «Florería: cortina». */
 /** Los nombres de las piezas son identificadores del código, sin tildes. */

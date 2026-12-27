@@ -59,7 +59,7 @@ export const PRODUCTOS: Producto[] = [
         nombre: "Servicios",
         href: "/servicios",
         ir: "Ver los servicios",
-        para: "Responder en el primer párrafo la pregunta que alguien le hace a un buscador o a una IA: quién hace tiendas en línea, sistemas internos o herramientas a medida en Chile.",
+        para: "Responder en el primer párrafo la pregunta que alguien le hace a un buscador o a una IA: quién hace sistemas internos, inteligencia artificial, tiendas en línea o herramientas a medida en Chile.",
         reviso: "Cómo leen las IA un sitio: sus rastreadores no ejecutan JavaScript (medición de Vercel) y, al leer en vivo, los asistentes toman el texto visible y no los metadatos (experimento de searchVIU).",
         funciona: `Cada servicio dice qué incluye, cuándo conviene y cuándo no, cómo se trabaja y un caso real, con cifras medidas con ${MEDICION.herramienta} el ${MEDICION.fecha} cuando el sitio es público. Sin precios ni plazos inventados: se cotiza con propuesta escrita.`,
         comprueba: "Las pruebas abren cada servicio sin JavaScript y revisan que la respuesta esté en el primer párrafo, que no haya precios ni plazos y que el caso diga su fecha y su fuente.",

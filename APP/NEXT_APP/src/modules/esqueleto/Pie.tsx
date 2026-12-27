@@ -54,7 +54,7 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
             <div className="ancho sl-cuerpo">
                 <div>
                     <p className="sl-marca">devnico<i>.</i>cl</p>
-                    <p className="sl-lema">Sitios y sistemas a medida, herramientas gratis y juegos. Lo hace Nicoholas Lopetegui, desarrollador full stack en Chile.</p>
+                    <p className="sl-lema">Sistemas internos, IA y tiendas a medida para empresas. También herramientas gratis y juegos. Lo hace Nicoholas Lopetegui, desarrollador full stack en Chile.</p>
                     <a className="sl-correo" href="mailto:contacto@devnico.cl">contacto@devnico.cl</a>
                 </div>
                 <nav className="sl-ir" aria-label="Todo el sitio">

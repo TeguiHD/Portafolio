@@ -48,7 +48,6 @@ export default async function PaginaServicio({ params }: Props) {
         { name: "Servicios", path: "/servicios" },
         { name: s.nombre, path: `/servicios/${s.slug}` },
     ];
-    const figura = SERVICIOS.indexOf(s);
     const otros = SERVICIOS.filter((x) => x.slug !== s.slug);
     return (
         <Esqueleto portada>
@@ -71,7 +70,7 @@ export default async function PaginaServicio({ params }: Props) {
                                 <a className="boton linea" href="#sv-caso">Ver el caso real</a>
                             </p>
                         </div>
-                        <EscenaServicio figura={figura} />
+                        <EscenaServicio slug={s.slug} local={s.local} />
                     </Vista>
                 </section>
 

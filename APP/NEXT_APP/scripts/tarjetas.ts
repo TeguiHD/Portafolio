@@ -21,8 +21,8 @@ const lugar = (f: string) => (f.includes("/") ? `public/${f}` : `scripts/assets/
 const barrio = (cual: string, mas: Partial<{ ancho: number; dx: number; dy: number }> = {}): Arte => ({ lamina: `barrio/${cual}-noche-1500.avif`, ...mas });
 
 const TARJETAS: Tarjeta[] = [
-    { nombre: "inicio", titulo: "Nicoholas Lopetegui", linea: "Desarrollador full stack en Chile", arte: barrio("esquina", { ancho: 720 }) },
-    { nombre: "servicios", titulo: "Sitios y sistemas a medida", linea: "Tiendas en línea, intranets y herramientas web", arte: barrio("puerta") },
+    { nombre: "inicio", titulo: "Nicoholas Lopetegui", linea: "Sistemas internos, IA y tiendas a medida", arte: barrio("esquina", { ancho: 720 }) },
+    { nombre: "servicios", titulo: "Sistemas e IA a medida", linea: "Sistemas internos, IA, tiendas y herramientas", arte: barrio("puerta") },
     { nombre: "sobre-mi", titulo: "Quién está detrás de devnico", linea: "Nicoholas Lopetegui, desarrollador full stack", arte: barrio("esquina", { ancho: 720 }) },
     { nombre: "herramientas", titulo: "Herramientas gratis en el navegador", linea: "Sin registro y sin subir tus archivos", arte: barrio("ferreteria") },
     { nombre: "blog", titulo: "Seguridad, IA y desarrollo", linea: "Titulares de fuentes oficiales, cada día", arte: barrio("kiosko") },
