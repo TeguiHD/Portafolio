@@ -99,7 +99,7 @@ export function PanelOrganizador({ grupo, nombreGrupo, enlaces, como }: { grupo:
                 <button type="button" className="as-boton as-peligro" onClick={abrirConfirmacion}>Borrar el grupo</button>
             </div>
             <dialog ref={confirmar} className="as-confirmar" aria-labelledby="as-borrar-t" onClose={() => { void alCerrar(); }}>
-                <h1 id="as-borrar-t">¿Borrar «{nombreGrupo}»?</h1>
+                <h2 id="as-borrar-t">¿Borrar «{nombreGrupo}»?</h2>
                 <p>Se borran el sorteo, los deseos y los enlaces. Nadie podrá volver a entrar, y no se puede deshacer.</p>
                 <form method="dialog" className="as-acciones">
                     <button ref={cancelar} type="submit" value="cancelar" className="as-boton">Cancelar</button>

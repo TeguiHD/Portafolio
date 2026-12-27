@@ -6,14 +6,14 @@ import { portada } from "@/lib/portadas-juegos";
 import { TOOL_COUNT } from "@/lib/tool-count";
 import { sinCortes } from "@/lib/sin-cortes";
 
-import { VERSION } from "@/modules/barrio/laminas";
+import { TAMANO, VERSION } from "@/modules/barrio/laminas";
 import { MOTIVOS, pedirContacto } from "@/lib/contacto/motivos";
 
 type Cerrar = { alElegir: () => void };
 
 /** Una maqueta del barrio, de día o de noche según el tema. Diferidas: con el panel cerrado no se piden. */
 export function Lamina({ de }: { de: "ferreteria" | "plaza" | "mirador" | "kiosko" | "puerta" }) {
-    return <>{(["dia", "noche"] as const).map((h) => <img key={h} className={`nb-lamina de-${h}`} src={`/barrio/${de}-${h}-600.avif?v=${VERSION}`} width={600} height={600} alt="" loading="lazy" decoding="async" />)}</>;
+    return <>{(["dia", "noche"] as const).map((h) => <img key={h} className={`nb-lamina de-${h}`} src={`/barrio/${de}-${h}-600.avif?v=${VERSION}`} width={600} height={Math.round((600 * TAMANO[de][1]) / TAMANO[de][0])} alt="" loading="lazy" decoding="async" />)}</>;
 }
 
 /** Todos los paneles son iguales: a la izquierda, su lugar en el barrio (lleva a la sección entera); a la derecha, a dónde ir directo. */

@@ -5,7 +5,7 @@ import { Fallas, TEXTOS } from "@/modules/fallas/Fallas";
 
 const t = TEXTOS.en;
 export const metadata: Metadata = {
-    title: { absolute: `${t.titulo} | devnico.cl` }, description: t.descripcion,
+    title: { absolute: `${t.titulo}: every outage of devnico.cl` }, description: t.descripcion,
     alternates: { canonical: t.ruta, languages: { es: RUTA_FALLAS, en: RUTA_INCIDENTS } },
     ...compartir({ titulo: t.titulo, descripcion: t.descripcion, ruta: t.ruta, tarjeta: "incidents", idioma: "en_US" }),
 };

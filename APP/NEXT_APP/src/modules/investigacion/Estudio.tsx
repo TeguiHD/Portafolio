@@ -5,7 +5,7 @@ import { Compartir } from "@/components/Compartir";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { lineaDe } from "@/lib/investigacion";
-import { compartir } from "@/lib/seo/compartir";
+import { compartir, conMarca } from "@/lib/seo/compartir";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { sinCortes } from "@/lib/sin-cortes";
@@ -19,7 +19,7 @@ export interface Apartado { id: string; titulo: string; contenido: ReactNode }
 interface Ficha { ruta: string; titulo: string; descripcion: string; tarjeta: string; fecha: string; /** La versión en inglés, si existe. */ en?: string }
 
 export function metadatosDe({ ruta, titulo, descripcion, tarjeta, en }: Ficha): Metadata {
-    return { title: { absolute: `${titulo} | devnico.cl` }, description: descripcion, alternates: { canonical: ruta, ...(en && { languages: { es: ruta, en } }) }, ...compartir({ titulo, descripcion, ruta, tarjeta, tipo: "article" }) };
+    return { title: { absolute: conMarca(titulo) }, description: descripcion, alternates: { canonical: ruta, ...(en && { languages: { es: ruta, en } }) }, ...compartir({ titulo, descripcion, ruta, tarjeta, tipo: "article" }) };
 }
 
 /** El texto de un apartado con sus porcentajes pegados al número, esté donde esté dentro de sus etiquetas. */

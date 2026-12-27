@@ -13,14 +13,14 @@ import { Experimento } from "@/modules/investigacion/hmi/Experimento";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/investigacion/investigacion.css";
-import { compartir } from "@/lib/seo/compartir";
+import { compartir, conMarca } from "@/lib/seo/compartir";
 
 /** /investigacion/hmi: el experimento de las dos pantallas, con su método, sus límites y lo que ya se sabe. */
 const linea = lineaDe("/investigacion/hmi");
 const TITULO = "¿Cuánto te demoras en ver una falla? Color en pantallas HMI";
 const DESCRIPCION = "Prueba dos pantallas de una misma planta, una con color en todo y otra que lo guarda para las alarmas, y mide con cuál las ves antes.";
 export const metadata: Metadata = {
-    title: { absolute: `${TITULO} | devnico.cl` },
+    title: { absolute: conMarca(TITULO) },
     description: DESCRIPCION,
     alternates: { canonical: linea.ruta },
     ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: linea.ruta, tarjeta: "investigacion-hmi", tipo: "article" }),

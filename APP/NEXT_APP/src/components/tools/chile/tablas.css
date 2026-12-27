@@ -1,0 +1,11 @@
+/* Las tablas de montos ya calculados, bajo la calculadora. */
+.tc { max-width: 720px; margin-top: 44px; container-type: inline-size; }
+.tc h2 { margin: 0 0 12px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: var(--txt); text-wrap: balance; }
+.tc table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+.tc :is(th, td) { padding: 11px 0 11px 12px; border-bottom: 1px solid var(--linea); text-align: right; font-weight: 400; color: var(--txt); vertical-align: baseline; }
+.tc :is(th, td):first-child { padding-left: 0; text-align: left; }
+.tc thead th { font-size: 15px; font-weight: 600; }
+.tc small { display: block; font-size: 14px; font-weight: 400; color: var(--mut); }
+.tc tbody th { color: var(--mut); }
+.tc p { max-width: 64ch; margin: 12px 0 0; font-size: 15px; line-height: 1.5; color: var(--mut); }
+@container (width < 380px) { .tc table { font-size: 14.5px; } .tc :is(th, td) { padding-left: 6px; } }

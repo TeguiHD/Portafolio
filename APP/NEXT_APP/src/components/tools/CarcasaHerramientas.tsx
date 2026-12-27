@@ -14,6 +14,8 @@ import { useAtajo } from "@/hooks/useAtajo";
 import { contarVisita } from "@/lib/visita-herramienta";
 
 const FAMILIAS = ["imágenes", "documentos", "generación", "conversión", "productividad", "seguridad", "redes", "chile"];
+/** Las que usa quien vende: enlazan a las tiendas en línea; las demás, a las herramientas a medida. */
+const VENDEN = new Set(["qr", "codigo-barras", "impuestos", "quitar-fondo"]);
 const mayuscula = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
 
 /**
@@ -100,6 +102,9 @@ export function CarcasaHerramientas({ tools, relacionadas = {}, children }: { to
                             </li>
                         ))}
                     </ul>
+                    {actual ? <p className="hc-medida">{VENDEN.has(actual.slug)
+                        ? <>¿Vendes por internet? <Link href="/servicios/tienda-online">Tiendas en línea a medida</Link></>
+                        : <>¿Necesitas una herramienta así para tu trabajo? <Link href="/servicios/herramientas-web">Herramientas a medida</Link></>}</p> : null}
                 </nav>
             ) : null}
         </>

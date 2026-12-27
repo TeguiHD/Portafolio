@@ -63,7 +63,7 @@
   background: var(--sup); color: var(--txt); }
 .as-confirmar:modal { overscroll-behavior: contain; }
 .as-confirmar::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(0 0 0 / .6); }
-.as-confirmar h1 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; font-weight: 600; }
+.as-confirmar h2 { margin: 0 0 8px; font-size: 20px; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
 .as-confirmar p { margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: var(--mut); }
 
 /* Mis amigos secretos. */

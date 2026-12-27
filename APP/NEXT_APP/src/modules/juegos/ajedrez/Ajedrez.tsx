@@ -691,7 +691,7 @@ export function Ajedrez({ enVentana }: PropsEscena) {
                 }
             />
             <dialog ref={refCoronar} className="pt-dialogo aj-coronar" aria-labelledby={idCoronar} onClose={() => setCoronando(null)}>
-                <h1 id={idCoronar}>Coronar el peón</h1>
+                <h2 id={idCoronar}>Coronar el peón</h2>
                 <p>Elige en qué pieza se convierte.</p>
                 <div className="aj-coronar-opciones">
                     {CORONAR.map((o, i) => (

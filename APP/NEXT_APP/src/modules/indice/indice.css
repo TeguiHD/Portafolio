@@ -244,6 +244,11 @@
 .ix-prensa td { color: var(--mut); white-space: nowrap; } .ix-prensa td b, .ix-prensa td:last-child { color: var(--txt); }
 .ix-prensa a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 3px; } .ix-prensa a:hover { text-decoration-color: currentColor; }
 .ix-tabla-caja:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; }
+/* La lista de DMARC: la fila entera lleva a la ficha. */
+.ix-dmarc tbody tr { position: relative; }
+.ix-dmarc tbody th a::after { content: ""; position: absolute; inset: 0; }
+.ix-dmarc tbody th small { display: block; color: var(--mut); font-size: 14px; font-weight: 400; overflow-wrap: anywhere; }
+@media (hover: hover) { .ix-dmarc tbody tr:hover { background: color-mix(in srgb, var(--txt) 5%, transparent); } }
 @media (max-width: 560px) { .ix-prensa { font-size: 15px; } .ix-prensa :is(th, td) { padding-inline: 5px; } .ix-prensa thead th { font-size: 13px; } }
 .ix-limites { list-style: disc; margin: 22px 0 0; padding: 0 0 0 20px; color: var(--mut); font-size: 16px; line-height: 1.6; } .ix-limites li + li { margin-top: 10px; }
 .ix-copiar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--mut); font-size: 15px; }

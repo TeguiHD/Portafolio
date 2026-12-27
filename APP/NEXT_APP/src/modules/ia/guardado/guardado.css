@@ -29,5 +29,5 @@
 .gu-dialogo { margin: auto; width: min(460px, calc(100vw - 32px)); padding: 26px; border: 1px solid var(--linea-2); border-radius: 16px; background: var(--fondo-2); color: var(--txt); }
 .gu-dialogo:modal { overscroll-behavior: contain; }
 .gu-dialogo::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(5 7 11 / .6); }
-.gu-dialogo h1 { margin: 0; font-size: 22px; font-weight: 750; letter-spacing: -.02em; }
+.gu-dialogo h2 { margin: 0; font-size: 22px; font-weight: 750; letter-spacing: -.02em; }
 .gu-dialogo p { margin: 10px 0 20px; color: var(--mut); font-size: 16.5px; line-height: 1.5; }

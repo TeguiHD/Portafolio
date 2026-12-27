@@ -147,7 +147,7 @@ test.describe("juegos en el modo escritorio", () => {
         await barra(page).getByRole("button", { name: "Gato", exact: true }).click({ timeout: 3000 });
         await expect(v).toBeVisible();
         await expect(v.locator("dialog.pt-fin")).toBeVisible();
-        await expect(v.locator("dialog.pt-fin h1")).toHaveText("Ganó el bot");
+        await expect(v.locator("dialog.pt-fin h2")).toHaveText("Ganó el bot");
     });
 
     test("en el celular el tablero cabe a lo ancho de la ventana, sin desplazarse de lado", async ({ browser }) => {

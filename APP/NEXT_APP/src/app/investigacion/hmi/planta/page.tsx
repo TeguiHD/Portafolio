@@ -12,14 +12,14 @@ import { PlantaViva } from "@/modules/investigacion/hmi/PlantaViva";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/investigacion/investigacion.css";
-import { compartir } from "@/lib/seo/compartir";
+import { compartir, conMarca } from "@/lib/seo/compartir";
 
 /** /investigacion/hmi/planta: la planta andando y el programa del PLC, que se puede cambiar. */
 const linea = lineaDe("/investigacion/hmi/planta"), madre = lineaDe("/investigacion/hmi");
 const TITULO = "Simulador de PLC y HMI: una planta de agua en el navegador";
 const DESCRIPCION = "Provoca fallas, reconoce alarmas y cambia el diagrama de contactos del PLC mientras la planta sigue andando. Gratis, sin cuenta y sin instalar nada.";
 export const metadata: Metadata = {
-    title: { absolute: `${TITULO} | devnico.cl` },
+    title: { absolute: conMarca(TITULO) },
     description: DESCRIPCION,
     alternates: { canonical: linea.ruta },
     ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: linea.ruta, tarjeta: "investigacion-planta" }),

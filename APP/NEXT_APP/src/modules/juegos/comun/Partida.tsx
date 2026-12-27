@@ -181,7 +181,7 @@ export function Partida(p: PropsPartida) {
                 </div>
             </div>
             <dialog ref={dialogo} className="pt-fin" aria-labelledby={idTitulo} onClose={alCerrar}>
-                <h1 id={idTitulo}>{p.fin?.titulo}</h1>
+                <h2 id={idTitulo}>{p.fin?.titulo}</h2>
                 <p>{p.fin?.detalle}</p>
                 <form method="dialog" className="pt-fin-botones">
                     {enlace

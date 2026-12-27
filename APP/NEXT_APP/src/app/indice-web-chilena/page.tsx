@@ -144,6 +144,7 @@ export default function IndiceWebChilena() {
                             <p className="ix-enlaces">
                                 <Link className="enlace-ir" href={`${RUTA}/metodologia`}>Cómo se midió</Link>
                                 <Link className="enlace-ir" href={`${RUTA}/prensa`}>Cifras por región, para la prensa</Link>
+                                <Link className="enlace-ir" href={`${RUTA}/dmarc`}>Quién protege su correo</Link>
                                 <a className="enlace-ir" href={urlDatos("csv")} download>Descargar CSV</a>
                                 <a className="enlace-ir" href={urlDatos("json")} download>Descargar JSON</a>
                                 {EDICIONES.slice(1).map((e) => <a key={e.edicion} className="enlace-ir" href={urlDatos("csv", e)} download>Edición de {nombreEdicion(e.edicion)} (CSV)</a>)}

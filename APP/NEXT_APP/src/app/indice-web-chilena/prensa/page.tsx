@@ -14,12 +14,12 @@ import { citaIndice } from "@/lib/indice/textos";
 import { Copiar } from "@/modules/indice/Cliente";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/indice/indice.css";
-import { compartir } from "@/lib/seo/compartir";
+import { compartir, conMarca } from "@/lib/seo/compartir";
 
 /** Lo que necesita quien va a escribir sobre el índice: titulares con su base, cifras por región, límites y cómo citar. */
 const PAGINA = `${RUTA}/prensa`, TITULO = "Cifras de los sitios públicos de Chile, por región";
 export const metadata: Metadata = {
-    title: { absolute: `${TITULO} | devnico.cl` },
+    title: { absolute: conMarca(TITULO) },
     description: "Cuántos sitios públicos de cada región de Chile protegen su correo de la suplantación y cuántos avisan a terceros de tu visita. Frases listas para citar y datos abiertos.",
     alternates: { canonical: PAGINA },
     ...compartir({ titulo: TITULO, descripcion: "Correo que se puede suplantar, rastreadores de terceros y notas por región y por tipo de institución, con datos abiertos.", ruta: PAGINA, tarjeta: "indice", tipo: "article" }),
@@ -76,7 +76,7 @@ export default function Prensa() {
                             <h3 id="ix-correo-dato">{correo.titular}</h3>
                             <p>{correo.explica}</p>
                             <Copiar texto={correo.cita} etiqueta="Copiar con la fuente" describe="ix-correo-dato" />
-                            <p className="ix-enlaces"><a className="enlace-ir" href={`${RUTA}/datos/${ARCHIVO_CORREO}`} download>Descargar los {correo.total} dominios en CSV</a></p>
+                            <p className="ix-enlaces"><a className="enlace-ir" href={`${RUTA}/datos/${ARCHIVO_CORREO}`} download>Descargar los {correo.total} dominios en CSV</a> <Link className="enlace-ir" href={`${RUTA}/dmarc`}>Ver las municipalidades una por una</Link></p>
                         </div>
                     </Vista>
                 </section>

@@ -13,7 +13,7 @@ import { PrimerToque } from "@/modules/juegos/PrimerToque";
 import { videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
-import { compartir } from "@/lib/seo/compartir";
+import { compartir, conMarca } from "@/lib/seo/compartir";
 
 /**
  * Una página por juego: primero el juego mismo (los propios corren aquí; los de otro origen, detrás de una fachada que
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const titulo = j.nombre.endsWith("?") ? `${j.nombre} Juego en el navegador` : j.genero === "Juego de tablero" && j.multijugador ? `${j.nombre} contra el bot o con un amigo, en el navegador` : j.multijugador ? `${j.nombre}: juega con amigos en el navegador` : j.tipo === "propio" && !j.solitario ? `${j.nombre} contra un bot, en el navegador` : `Jugar ${j.nombre} en el navegador`;
     const descripcion = `${j.resumen}${/enlace/.test(j.resumen) ? "" : ` ${j.detalle}.`} Gratis, sin cuenta ni instalar nada.`;
     return {
-        title: { absolute: `${titulo} | devnico.cl` },
+        title: { absolute: conMarca(titulo) },
         description: descripcion,
         alternates: { canonical: `/juegos/${j.slug}` },
         ...compartir({ titulo, descripcion, ruta: `/juegos/${j.slug}`, tarjeta: `juego-${j.slug}` }),

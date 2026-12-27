@@ -3,6 +3,9 @@ import type { Metadata } from "next";
 /** El nombre del sitio: el mismo en los datos estructurados, al compartir y en la app instalada. */
 export const MARCA = "devnico";
 
+/** El título con el nombre del sitio, si cabe: Google corta cerca de los 60 caracteres y ya muestra el nombre arriba del resultado. */
+export const conMarca = (titulo: string): string => (titulo.length + 13 <= 62 ? `${titulo} | devnico.cl` : titulo);
+
 /** Sube cuando cambian las imágenes de `public/tarjetas` (las hace `scripts/tarjetas.mjs`): las redes guardan la anterior por su dirección. */
 const VERSION = 2;
 

@@ -62,7 +62,7 @@ export function Guardado() {
                 </p>
             )}
             <dialog ref={dialogo} className="gu-dialogo" aria-labelledby="gu-dialogo-t" onClose={() => void alCerrar()}>
-                <h1 id="gu-dialogo-t">¿Borrar todo lo guardado?</h1>
+                <h2 id="gu-dialogo-t">¿Borrar todo lo guardado?</h2>
                 <p>{fichas.length === 1 ? "Se borra una pieza" : `Se borran ${fichas.length} piezas`} de este navegador. No hay otra copia.</p>
                 <form method="dialog" className="ia-acciones">
                     <button className="boton lleno" value="" autoFocus>Dejarlo como está</button>

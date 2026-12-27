@@ -8,6 +8,7 @@ import { LINEAS } from "@/lib/investigacion";
 import { ACTUALIZADA, RUTA_3D } from "@/modules/taller3d/datos";
 import { RUTA_DECISIONES } from "@/lib/decisiones";
 import { FALLAS, RUTA_FALLAS, RUTA_INCIDENTS } from "@/lib/fallas";
+import { seIndexa } from "@/lib/indice/buscadores";
 import { CATEGORIAS, CORREO, EDICION, RUTA, categoriaPorId } from "@/lib/indice/datos";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -58,9 +59,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${SITE_URL}${RUTA}`, lastModified: medicion, changeFrequency: "monthly", priority: 0.9 },
         { url: `${SITE_URL}${RUTA}/metodologia`, lastModified: medicion, changeFrequency: "yearly", priority: 0.5 },
         { url: `${SITE_URL}${RUTA}/prensa`, lastModified: new Date(CORREO.despues), changeFrequency: "monthly", priority: 0.8 },
+        { url: `${SITE_URL}${RUTA}/dmarc`, lastModified: new Date("2026-12-27"), changeFrequency: "monthly", priority: 0.8 },
         { url: `${SITE_URL}${RUTA}/revisa-tu-sitio`, lastModified: medicion, changeFrequency: "yearly", priority: 0.7 },
         ...CATEGORIAS.map((c) => ({ url: `${SITE_URL}${RUTA}/${c.ruta}`, lastModified: medicion, changeFrequency: "monthly" as const, priority: 0.7 })),
-        ...EDICION.sitios.map((x) => ({ url: `${SITE_URL}${RUTA}/${categoriaPorId(x.categoria)!.ruta}/${x.slug}`, lastModified: medicion, changeFrequency: "monthly" as const, priority: 0.4 })),
+        ...EDICION.sitios.filter(seIndexa).map((x) => ({ url: `${SITE_URL}${RUTA}/${categoriaPorId(x.categoria)!.ruta}/${x.slug}`, lastModified: medicion, changeFrequency: "monthly" as const, priority: 0.4 })),
     ];
 
     const legal: MetadataRoute.Sitemap = [

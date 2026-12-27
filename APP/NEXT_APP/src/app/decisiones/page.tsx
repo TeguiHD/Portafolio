@@ -4,7 +4,7 @@ import { compartir } from "@/lib/seo/compartir";
 import { Decisiones, DESCRIPCION, TITULO } from "@/modules/decisiones/Decisiones";
 
 export const metadata: Metadata = {
-    title: { absolute: `${TITULO} | devnico.cl` }, description: DESCRIPCION, alternates: { canonical: RUTA_DECISIONES },
+    title: { absolute: "Decisiones técnicas: qué se midió y se descartó | devnico.cl" }, description: DESCRIPCION, alternates: { canonical: RUTA_DECISIONES },
     ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: RUTA_DECISIONES, tarjeta: "decisiones" }),
 };
 export default function Pagina() { return <Decisiones />; }

@@ -112,7 +112,7 @@ export function Solitario(p: PropsSolitario) {
                 </div>
             </div>
             <dialog ref={dialogo} className="pt-fin" aria-labelledby={idTitulo} aria-describedby={idDetalle} onClose={alCerrar}>
-                <h1 id={idTitulo}>{p.fin?.titulo}</h1>
+                <h2 id={idTitulo}>{p.fin?.titulo}</h2>
                 <p id={idDetalle}>{p.fin?.detalle}</p>
                 <form method="dialog" className="pt-fin-botones">
                     <button type="submit" className="boton lleno" autoFocus onClick={p.alJugarOtra}>{p.fin?.sigue ?? "Jugar otra"}</button>

@@ -8,7 +8,8 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { EDICION, RUTA, categoriaPorId, categoriaPorRuta, fechaCorta, medidos, nombreEdicion, peso, ranking, resumen, segundos, sitioPorSlug, sitiosDe } from "@/lib/indice/datos";
+import { EDICION, RUTA, categoriaPorId, categoriaPorRuta, fechaCorta, medidos, nombreEdicion, notaSitio, peso, ranking, resumen, segundos, sitioPorSlug, sitiosDe } from "@/lib/indice/datos";
+import { descripcionFicha, seIndexa, tituloFicha } from "@/lib/indice/buscadores";
 import { CONTROLES, puntajeRevision } from "@/lib/indice/revision";
 import { Anillos } from "@/modules/servicios/Anillos";
 import { DimensionesSitio, RespuestaIaSitio } from "@/modules/indice/Dimensiones";
@@ -35,11 +36,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const x = await leer(params);
     if (!x) return {};
     const { c, s } = x;
-    const titulo = s.url ? `${s.nombre}: nota de su sitio web | Índice Web Chilena` : `${s.nombre} en el Índice de la Web Chilena`;
+    const titulo = tituloFicha(s.nombre, Boolean(s.url));
     const desc = s.estado === "medido"
-        ? `Cómo está el sitio de ${s.nombre} (${s.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}): rendimiento ${s.notas.rendimiento}, accesibilidad ${s.notas.accesibilidad}, buenas prácticas ${s.notas.practicas} y SEO ${s.notas.seo}, y sus controles de seguridad.`
+        ? descripcionFicha(s, notaSitio(s), nombreEdicion(EDICION.edicion))
         : `${s.url ? `El sitio de ${s.nombre}` : s.nombre} no tiene nota en el Índice de la Web Chilena (${nombreEdicion(EDICION.edicion)}): ${s.motivo}.`;
-    return { title: { absolute: titulo }, description: desc, alternates: { canonical: `${RUTA}/${c.ruta}/${s.slug}` }, ...compartir({ titulo: s.estado === "medido" ? `El sitio de ${s.nombre}, medido` : `${s.nombre} en el Índice de la Web Chilena`, descripcion: desc, ruta: `${RUTA}/${c.ruta}/${s.slug}`, tarjeta: "indice" }) };
+    return { title: { absolute: titulo }, description: desc, ...(seIndexa(s) ? {} : { robots: { index: false, follow: true } }), alternates: { canonical: `${RUTA}/${c.ruta}/${s.slug}` }, ...compartir({ titulo: s.estado === "medido" ? `El sitio de ${s.nombre}, medido` : `${s.nombre} en el Índice de la Web Chilena`, descripcion: desc, ruta: `${RUTA}/${c.ruta}/${s.slug}`, tarjeta: "indice" }) };
 }
 
 export default async function SitioIndice({ params }: Props) {
@@ -189,7 +190,7 @@ export default async function SitioIndice({ params }: Props) {
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Te explico qué arreglar primero en este sitio y te mando una propuesta escrita para hacerlo.</p>
                         <div className="sm-redes" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <a className="boton lleno" href="/#contacto">Escribirme</a>
-                            <Link className="enlace-ir" href="/servicios">Ver los servicios</Link>
+                            <Link className="enlace-ir" href="/servicios/sistemas-internos">Sistemas internos a medida</Link>
                         </div>
                     </Vista>
                 </section>}

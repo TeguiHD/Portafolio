@@ -15,7 +15,7 @@ import { Histograma } from "@/modules/indice/Graficos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/indice/indice.css";
 import { palabraMasLarga } from "@/modules/letrero/ancho";
-import { compartir } from "@/lib/seo/compartir";
+import { compartir, conMarca } from "@/lib/seo/compartir";
 
 type Props = { params: Promise<{ categoria: string }> };
 
@@ -38,8 +38,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!c) return {};
     const n = sitiosDe(c.id).length;
     return {
-        title: { absolute: `${c.plural} de Chile: ranking de sus sitios web | Índice Web Chilena` },
-        description: `${c.femenino ? "Las" : "Los"} ${n} ${c.plural.toLowerCase()} de Chile ${c.femenino ? "ordenadas" : "ordenados"} por la nota de su sitio: velocidad, accesibilidad, buenas prácticas, SEO y doce controles de seguridad. Edición de ${nombreEdicion(EDICION.edicion)}.`,
+        title: { absolute: conMarca(`${c.plural} de Chile: ranking de sus webs`) },
+        description: `${c.femenino ? "Las" : "Los"} ${n} ${c.plural.toLowerCase()} de Chile ${c.femenino ? "ordenadas" : "ordenados"} por la nota de su sitio: velocidad, buscadores, IA, seguridad y correo. Medición de ${nombreEdicion(EDICION.edicion)}.`,
         alternates: { canonical: `${RUTA}/${c.ruta}` },
         ...compartir({ titulo: `${c.plural} de Chile: el ranking de sus sitios`, descripcion: `${n} sitios medidos uno por uno: velocidad, accesibilidad, buscadores, seguridad y más.`, ruta: `${RUTA}/${c.ruta}`, tarjeta: "indice" }),
     };
@@ -125,6 +125,7 @@ export default async function Categoria({ params }: Props) {
                             <p className="ix-nota">Mediana de rendimiento {r.mediana.rendimiento ?? "—"}, de accesibilidad {r.mediana.accesibilidad ?? "—"}, de buenas prácticas {r.mediana.practicas ?? "—"} y de SEO {r.mediana.seo ?? "—"}. La portada mediana pesa {peso(r.mediana.peso)}.</p>
                             <p className="ix-enlaces">
                                 <Link className="enlace-ir" href={RUTA}>Volver al índice</Link>
+                                <Link className="enlace-ir" href={`${RUTA}/dmarc`}>Quién protege su correo</Link>
                                 <Link className="enlace-ir" href={`${RUTA}/metodologia`}>Cómo se midió</Link>
                             </p>
                         </div>

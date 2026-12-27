@@ -29,7 +29,7 @@ import "@/modules/ia/sin-manos/sin-manos.css";
 import "@/modules/ia/oido/oido.css";
 import "@/modules/ia/limpia/limpia.css";
 import "@/modules/ia/encuentra/encuentra.css";
-import { compartir } from "@/lib/seo/compartir";
+import { compartir, conMarca } from "@/lib/seo/compartir";
 
 /**
  * Una página por caso de IA: primero el caso mismo y, debajo, cómo funciona, qué pasa con tus datos y los créditos.
@@ -69,7 +69,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const titulo = TITULOS[c.slug];
     const descripcion = `${c.resumen} Gratis y sin cuenta.`;
     return {
-        title: { absolute: `${titulo} | devnico.cl` },
+        title: { absolute: conMarca(titulo) },
         description: descripcion,
         alternates: { canonical: `/ia/${c.slug}` },
         ...compartir({ titulo, descripcion, ruta: `/ia/${c.slug}`, tarjeta: `ia-${c.slug}` }),
@@ -146,6 +146,7 @@ export default async function PaginaCaso({ params }: Props) {
                             {/* Sin next/link: cada caso necesita sus propias cabeceras (micrófono, cámara), que solo trae una carga completa. */}
                             {otros.map((o) => <a key={o.slug} className="enlace-ir" href={`/ia/${o.slug}`}>Probar {o.nombre}</a>)}
                             <Link className="enlace-ir" href="/ia">Todos los casos</Link>
+                            <Link className="enlace-ir" href="/servicios/inteligencia-artificial">IA a medida para tu trabajo</Link>
                         </p>
                     </Vista>
                 </section>

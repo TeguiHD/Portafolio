@@ -100,7 +100,7 @@ test.describe("/juegos", () => {
 
     test("el título dice con quién se juega: el bot, un amigo o nadie", async ({ request }) => {
         const titulo = async (slug: string) => (await (await request.get(`/juegos/${slug}`)).text()).match(/<title>([^<]*)<\/title>/)?.[1] ?? "";
-        expect(await titulo("reversi")).toBe("Reversi contra el bot o con un amigo, en el navegador | devnico.cl");
+        expect(await titulo("reversi")).toBe("Reversi contra el bot o con un amigo, en el navegador");
         for (const [slug, nombre] of [["sudoku", "Sudoku"], ["buscaminas", "Buscaminas"]]) {
             expect(await titulo(slug)).toBe(`Jugar ${nombre} en el navegador | devnico.cl`);
         }

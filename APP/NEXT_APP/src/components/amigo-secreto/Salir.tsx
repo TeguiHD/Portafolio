@@ -37,7 +37,7 @@ export function Salir({ grupo, nombreGrupo, organiza }: { grupo: string; nombreG
             <button type="button" className="as-boton" onClick={alApretar}>Salir de este navegador</button>
             {organiza ? (
                 <dialog ref={confirmar} className="as-confirmar" aria-labelledby="as-salir-t" onClose={alCerrar}>
-                    <h1 id="as-salir-t">¿Salir de «{nombreGrupo}» en este navegador?</h1>
+                    <h2 id="as-salir-t">¿Salir de «{nombreGrupo}» en este navegador?</h2>
                     <p>El grupo sigue igual. Para volver a ver los enlaces vas a necesitar tu enlace de organizador.</p>
                     <form method="dialog" className="as-acciones">
                         <button ref={quedarme} type="submit" value="quedarme" className="as-boton">Quedarme</button>
