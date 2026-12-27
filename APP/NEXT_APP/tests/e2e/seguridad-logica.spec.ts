@@ -145,7 +145,7 @@ test("sin navegador: el dominio viejo no tiene permisos (vence y lo puede regist
 });
 
 test("sin navegador: los archivos de despliegue del repositorio no traen claves por defecto", () => {
-    for (const f of ["docker-compose.yml", "../../DOCKER/docker-compose.yml"]) {
+    for (const f of ["../../DOCKER/docker-compose.yml"]) {
         const t = readFileSync(join(SRC, "..", f), "utf8");
         expect(t, f).not.toMatch(/(PASSWORD|SECRET|KEY|TOKEN)[A-Z_]*:-[^}\s]{6,}\}/);
     }

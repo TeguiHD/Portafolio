@@ -61,5 +61,4 @@ jest.config.ts
 # prisma/migrations
 
 # Tools (scripts/ kept in context for post-deploy migrations, excluded from Next.js via tsconfig)
-prepare-deploy.ps1
 README.md

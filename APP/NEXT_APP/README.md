@@ -301,13 +301,7 @@ Los E2E levantan Next.js en `localhost:3000`; en entornos con sandbox puede requ
 
 ## Docker
 
-Produccion simple desde este directorio:
-
-```bash
-docker compose -f docker-compose.prod.yml up -d
-```
-
-Stack operativo completo desde la raiz del repo:
+El sitio completo se levanta con los archivos de `DOCKER/`, en la raiz del repo:
 
 ```bash
 cd ../../DOCKER
