@@ -67,6 +67,8 @@ function frente(k: Kit) {
     }, { mueve: (p, f) => p.gira("y", PI * f, eje) });
     // La cortina: baja desde el dintel hasta la vereda.
     k.pieza("cortina", () => k.sinSombra(() => {
+        // Tras las tablillas, una plancha: por las rendijas se veían a pedazos las flores de adentro.
+        k.caja(-0.96, 1.69, Z1 + 0.66, 7.2, 3.04, 0.03, 0x5f7580);
         for (let i = 0; i < 17; i++) k.caja(-0.96, 0.26 + i * 0.178, Z1 + 0.68, 7.2, 0.165, 0.055, i % 2 ? 0x8fa3ab : 0xa9bbc0, 0.02);
         k.caja(-0.96, 0.17, Z1 + 0.69, 7.26, 0.11, 0.1, fierro, 0.02);
         k.rotulo("Volvemos a las 8", -0.96, 1.66, Z1 + 0.73, 4.9, 0.44, 0x1d4a55);
@@ -246,11 +248,21 @@ function florPlana(k: Kit, tipo: Ramo, r: number) {
     disco(k, 0, 0, 0.004, r * 0.36, [0x5b3218, 0xff8f9b, 0xf3b34c][tipo], 10);
 }
 
+/** El girasol dibujado en el pizarrón: plano, como la tiza. Con la flor de los ramos, que mira a la calle, los pétalos se metían en el tablero. */
+function girasolDeTiza(k: Kit, x: number, y: number, z: number, r: number) {
+    const n = 11;
+    for (const [vuelta, largo, d, color] of [[PI / n, 1, 0, 0xf29a17], [0, 0.9, 0.006, 0xffc93a]]) for (let i = 0; i < n; i++) {
+        const a = vuelta + (i * 2 * PI) / n, en = (t: number, q: number): V3 => [x + Math.cos(a + t) * q * r, y + sin(a + t) * q * r, z + d];
+        k.cara([en(-0.2, 0.36), en(-0.17, 0.74), en(0, largo), en(0.17, 0.74), en(0.2, 0.36)], papel(color), [0, 0, 1]);
+    }
+    disco(k, x, y, z + 0.012, r * 0.42, 0x5b3218, 14); disco(k, x, y, z + 0.018, r * 0.22, 0x8a5527, 10);
+}
+
 function vereda(k: Kit) {
     // Escalones de flores a los lados de la vitrina y un pizarrón.
     for (const [x, z, r, c] of [[2.3, 3.3, 0.36, 0xf2bc49], [-2.35, 3.05, 0.34, 0xf43e4b], [3.7, 1.9, 0.42, 0xf59bd0], [3.75, 0.4, 0.34, 0xf43e4b]]) cardenales(k, x, 0, z, r, c);
     k.girar(0.55, 0, 3.75, 0.22, () => {
-        k.sombra(0, 0, 0.7, 0.5, 0.6); for (const s of [-1, 1]) k.local([0, 0.62, s * 0.17], [1, 0, 0], [0, 0.96, -s * 0.27], [0, s * 0.27, 0.96], () => { k.caja(0, 0, 0, 1.02, 1.26, 0.06, nogal, 0.02); if (s > 0) { k.paño(0, 0.03, 0.04, 0.86, 1.04, 0x20343a); k.rotulo("Ramos", 0, 0.26, 0.05, 0.66, 0.2, marfil); k.rotulo("de hoy", 0, 0, 0.05, 0.6, 0.17, marfil); flor(k, 0, 0, -0.29, 0.06, 0.15, 0); } });
+        k.sombra(0, 0, 0.7, 0.5, 0.6); for (const s of [-1, 1]) k.local([0, 0.62, s * 0.17], [1, 0, 0], [0, 0.96, -s * 0.27], [0, s * 0.27, 0.96], () => { k.caja(0, 0, 0, 1.02, 1.26, 0.06, nogal, 0.02); if (s > 0) { k.paño(0, 0.03, 0.04, 0.86, 1.04, 0x20343a); k.rotulo("Ramos", 0, 0.33, 0.05, 0.66, 0.2, marfil); k.rotulo("de hoy", 0, 0.08, 0.05, 0.6, 0.17, marfil); girasolDeTiza(k, 0, -0.25, 0.05, 0.19); } });
     });
     k.arbol(-4.15, 4.2, 2.7, 0.98); k.farola(4.35, 3.6, 3.7, PI * 0.75);
 }

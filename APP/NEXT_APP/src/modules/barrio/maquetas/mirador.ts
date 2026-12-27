@@ -8,8 +8,12 @@ const cota = (x: number) => alto - 0.23 - (x - llegada) * pendiente;
 
 function terraza(k: Kit) {
     k.caja(-3.599, 2.15, -1.872, 5.438, 4.3, 8.51, piedra);
-    for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++)
-        k.caja(-5.85 + i * 0.901, 4.296, -5.6 + j * 1.061, 0.892, 0.128, 1.052, [0xd9c5a5, 0xc6b69d, 0xd2c0a6][(i + j) % 3]);
+    // Las baldosas van dibujadas sobre una losa del mismo tono: sueltas, por las juntas asomaba lo de abajo y titilaba al girar.
+    k.caja(-3.5975, 4.293, -1.8865, 5.406, 0.126, 8.488, 0xcdbca0);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) {
+        const x = -6.3 + i * 0.901, z = -6.13 + j * 1.061;
+        k.plano([[x, z], [x + 0.901, z], [x + 0.901, z + 1.061], [x, z + 1.061]], alto, [0xd9c5a5, 0xc6b69d, 0xd2c0a6][(i + j) % 3]);
+    }
     k.caja(-3.637, 4.243, 2.389, 5.594, 0.232, 0.243, C.piedra);
     k.caja(-0.899, 4.243, -0.459, 0.151, 0.232, 3.37, C.piedra);
     function reja(l: number) {
@@ -260,7 +264,7 @@ function escalera(k: Kit) {
     const paso = 0.276, n = 21;
     for (let i = 0; i < n; i++) {
         const x = llegada + (i + 0.5) * paso, h = alto * (1 - (i + 1) / (n + 1));
-        k.caja(x, h / 2, 1.817, paso, h, 1.834, 0x827670);
+        k.caja(x, h / 2 - 0.02, 1.817, paso, h - 0.04, 1.834, 0x827670);
         k.caja(x + 0.027, h - 0.038, 1.817, paso + 0.018, 0.076, 1.916, C.losa);
         k.caja(x + paso / 2, h - 0.137, 1.817, 0.022, 0.117, 1.683, [C.teja, C.oro, C.menta, C.zinc][i % 4]);
         if (i % 4 === 0) k.caja(x, h + 0.352, 2.581, 0.081, 0.748, 0.081, fierro);

@@ -9,6 +9,8 @@ const nogal = 0x572c23, roble = 0x99502c, fierro = 0x1d3741, verde = 0x115957, c
 const marfil = turno(emite(C.crema, 0.25), emite(C.crema, 0.85));
 /** La casa: de x = −4,5 a 2,6 y de z = −4,5 a 1,2; el costado (+X) va abierto y deja ver el living. */
 const X0 = -4.5, X1 = 2.6, Z0 = -4.5, Z1 = 1.2, ALTO = 3.3, PARTE = -2.3, PUERTA = -2.7;
+/** El centro del ventanal, en X. */
+const VENTANA = 0.45;
 const cx = (X0 + X1) / 2, cz = (Z0 + Z1) / 2, ancho = X1 - X0, fondo = Z1 - Z0;
 
 /** La casa de quien compra: el living, con su teléfono, y el antejardín. */
@@ -44,6 +46,9 @@ function techo(k: Kit) {
             k.cara([[x, ya, za], [x1, ya, za], [x1, yb, zb1], [x, yb, zb1]], [0xd45f3f, 0xc65334, 0xdd6d49][(i * 5 + j * 3) % 3], [0, 0.72, s * 0.69]);
         }
         k.viga([X0 - b, y0 - 0.08, zb], [X1 + b, y0 - 0.08, zb], 0.12, 0.16, blanco);
+        // La canaleta, con su bajada pegada al muro.
+        k.tubo([X0 - b + 0.04, y0 - 0.06, zb + s * 0.12], [X1 + b - 0.1, y0 - 0.06, zb + s * 0.12], 0.07, C.zincClaro, 8);
+        if (s > 0) { const x = X0 + 0.16, z = Z1 + 0.1; k.tubo([x, y0 - 0.1, zb + 0.12], [x, y0 - 0.5, z], 0.045, C.zincClaro, 7); k.tubo([x, y0 - 0.48, z], [x, 0.12, z], 0.045, C.zincClaro, 7); }
         k.viga([X1 + b - 0.04, y0 - 0.08, zb], [X1 + b - 0.04, y1, cz], 0.1, 0.22, blanco);
     }
     k.viga([X0 - b, y1 + 0.06, cz], [X1 + b, y1 + 0.06, cz], 0.28, 0.14, 0xb5452b);
@@ -62,17 +67,28 @@ function techo(k: Kit) {
 function frente(k: Kit) {
     for (const [x, w] of [[-4.05, 0.9], [-1.35, 0.9], [2.2, 0.8]]) k.caja(x, ALTO / 2, Z1 - 0.1, w, ALTO, 0.24, celeste);
     k.caja(cx, ALTO - 0.22, Z1 - 0.1, ancho, 0.5, 0.24, celeste); k.caja(0.4, 0.55, Z1 - 0.1, 2.9, 0.95, 0.24, celeste);
-    for (let i = 0; i < 12; i++) k.sinSombra(() => k.caja(cx, 0.32 + i * 0.26, Z1 + 0.03, ancho, 0.02, 0.02, 0x7fb1b8));
+    // Las juntas de las tablas se cortan donde están la puerta y la ventana.
+    for (let i = 1; i < 12; i++) {
+        const y = 0.32 + i * 0.26, tramos = [[X0, y < 3.12 ? PUERTA - 0.9 : X1], ...(y < 3.12 ? [[PUERTA + 0.9, y > 0.95 && y < 2.9 ? VENTANA - 1.42 : X1]] : []), ...(y > 0.95 && y < 2.9 ? [[VENTANA + 1.42, X1]] : [])];
+        for (const [a, b] of tramos) k.sinSombra(() => k.caja((a + b) / 2, y, Z1 + 0.026, b - a, 0.02, 0.02, 0x7fb1b8));
+    }
     k.caja(cx, 0.2, Z1 + 0.05, ancho + 0.08, 0.4, 0.14, C.cemento, 0.03);
-    // Ventanal del living con cortinas.
-    k.paño(0.42, 1.95, Z1 + 0.04, 2.6, 1.78, interior);
-    for (const x of [-0.88, 0.42, 1.72]) k.caja(x, 1.95, Z1 + 0.09, 0.09, 1.9, 0.1, blanco);
-    for (const y of [1.02, 2.88]) k.caja(0.42, y, Z1 + 0.1, 2.84, 0.12, 0.16, blanco, 0.02);
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) k.paño(0.42 + s * (1.16 - i * 0.16), 1.95, Z1 + 0.055 + 0.01 * (i % 2), 0.15, 1.74, turno(emite(0xf0c9b4, 0.2), emite(0xf6b98f, 0.75)));
+    // El ventanal va metido en su vano: el marco cruza todo el espesor del muro y el vidrio queda al medio.
+    const vy = 1.93, vz = Z1 - 0.07;
+    k.paño(VENTANA, vy, vz - 0.03, 2.6, 1.72, interior);
+    k.girar(VENTANA, vy, vz - 0.05, PI, () => k.paño(0, 0, 0, 2.6, 1.72, turno(0xcfe6ea, emite(0x1d3a57, 0.35))));
+    for (const s of [-1, 1]) {
+        k.caja(VENTANA + s * 1.33, vy, vz, 0.14, 1.94, 0.34, blanco, 0.02);
+        for (let i = 0; i < 3; i++) k.paño(VENTANA + s * (1.18 - i * 0.16), vy, vz - 0.02 + 0.012 * (i % 2), 0.17, 1.72, turno(emite(0xf0c9b4, 0.2), emite(0xf6b98f, 0.75)));
+        for (let i = 0; i < 4; i++) k.caja(VENTANA + s * (1.24 - i * 0.12), vy - 0.02, Z1 - 0.34 - 0.03 * (i % 2), 0.12, 1.96, 0.05, i % 2 ? 0xe9bfa4 : 0xf4d3bd, 0.012);
+    }
+    k.caja(VENTANA, vy, vz + 0.02, 0.08, 1.74, 0.1, blanco); k.caja(VENTANA, vy + 0.38, vz + 0.02, 2.54, 0.07, 0.09, blanco);
+    k.caja(VENTANA, vy + 0.92, vz, 2.98, 0.15, 0.36, blanco, 0.02); k.caja(VENTANA, vy - 0.92, vz + 0.04, 3.02, 0.13, 0.44, blanco, 0.02);
+    k.viga([VENTANA - 1.5, vy + 1.02, Z1 - 0.35], [VENTANA + 1.5, vy + 1.02, Z1 - 0.35], 0.05, 0.05, nogal);
     k.caja(0.42, 0.78, Z1 + 0.3, 2.7, 0.3, 0.36, roble, 0.03);
     for (let i = 0; i < 9; i++) { const x = -0.75 + i * 0.29; k.bola(x, 1.02, Z1 + 0.32, 0.18, 0.15, 0.17, i % 2 ? C.hoja : C.hojaClara, 6, 3, 0.35); if (i % 2) flor(k, 1, x, 1.18, Z1 + 0.38, 0.1, 0); }
     const px = PUERTA;
-    for (const s of [-1, 1]) k.caja(px + s * 0.72, 1.62, Z1, 0.2, 2.9, 0.34, blanco, 0.02);
+    for (const s of [-1, 1]) k.caja(px + s * 0.76, 1.62, Z1, 0.3, 2.9, 0.34, blanco, 0.02);
     k.caja(px, 3.02, Z1, 1.72, 0.22, 0.36, blanco, 0.03);
     k.caja(px, 1.55, Z1 - 0.02, 1.22, 2.7, 0.12, 0xd8583f, 0.03);
     for (const y of [0.95, 2.05]) k.caja(px, y, Z1 + 0.05, 0.9, y > 1.5 ? 1.1 : 0.72, 0.05, 0xc24a33, 0.03);
@@ -108,14 +124,9 @@ function living(k: Kit) {
         k.paño(0, 0, 0.03, 0.26, 0.48, 0x22313f); disco(k, 0.08, 0.18, 0.035, 0.03, C.menta, 8);
     })), { mueve: (p, f) => p.escala(max(0.001, 1 - f), TELEFONO) });
     k.brillo(TELEFONO[0] - 0.12, TELEFONO[1], TELEFONO[2], 0.9, 0x9fdcff, 0.5);
-    // El gato duerme en el sofá: se estira si lo tocan.
-    const gato: V3 = [-0.7, 0.88, -1.4];
-    k.pieza("gato", () => {
-        k.bola(...gato, 0.27, 0.2, 0.36, 0xe28a3a, 9, 5); k.bola(gato[0] + 0.12, gato[1] + 0.1, gato[2] + 0.32, 0.17, 0.155, 0.155, 0xe9954a, 8, 5);
-        for (const s of [-1, 1]) k.cara([[gato[0] + 0.12 + s * 0.05, gato[1] + 0.21, gato[2] + 0.3 + s * 0.05], [gato[0] + 0.12 + s * 0.14, gato[1] + 0.19, gato[2] + 0.3 + s * 0.09], [gato[0] + 0.12 + s * 0.11, gato[1] + 0.35, gato[2] + 0.3 + s * 0.08]], 0xd67a2c);
-        k.tubo([gato[0], gato[1] - 0.08, gato[2] - 0.32], [gato[0] + 0.25, gato[1] - 0.1, gato[2] - 0.1], 0.055, 0xd67a2c, 6, 0.04);
-        for (let i = 0; i < 3; i++) k.caja(gato[0], gato[1] + 0.17, gato[2] - 0.14 + i * 0.11, 0.3, 0.05, 0.035, 0xc56a22, 0.02);
-    }, { toca: "Despertar al gato", dura: 1.3, mueve: (p, f, t) => { const s = sin(f * PI); p.alto(1 + 0.45 * s + (t ? 0.03 * sin(t * 1.9) : 0), gato[1] - 0.19).gira("y", 0.5 * s * sin(f * 9), gato); } });
+    // El gato duerme en el sofá, echado sobre sus patas y con la cola alrededor: se estira si lo tocan.
+    const gato: V3 = [-0.74, 0.8, 0.36];
+    k.pieza("gato", () => k.girar(...gato, PI / 2, () => gatoEchado(k)), { toca: "Despertar al gato", dura: 1.3, mueve: (p, f, t) => { const s = sin(f * PI); p.alto(1 + 0.32 * s + (t ? 0.022 * sin(t * 1.9) : 0), gato[1]).gira("y", 0.35 * s * sin(f * 9), gato); } });
     // Mesa de centro, lámpara de pie, planta, cuadros, estante.
     k.cil(1.35, y + 0.46, -1.3, 0.56, 0.07, C.maderaClara, 14); for (let i = 0; i < 3; i++) k.viga([1.35 + cos(i * 2.1) * 0.36, y, -1.3 + sin(i * 2.1) * 0.36], [1.35 + cos(i * 2.1) * 0.2, y + 0.44, -1.3 + sin(i * 2.1) * 0.2], 0.05, 0.05, nogal);
     k.cil(1.5, y + 0.59, -1.12, 0.09, 0.18, C.rojo, 9); aro(k, 1.61, y + 0.6, -1.12, 0.06, 0.02, C.rojo, 8); k.caja(1.2, y + 0.53, -1.5, 0.42, 0.07, 0.3, 0x2b5c8a, 0.01); k.caja(1.23, y + 0.59, -1.49, 0.38, 0.05, 0.28, C.ocre, 0.01);
@@ -132,6 +143,37 @@ function living(k: Kit) {
         k.cara([[-0.3, 2.0, 0.09], [0.7, 2.0, 0.09], [0.7, 2.28, 0.09], [0.45, 2.5, 0.09], [0.2, 2.3, 0.09], [-0.02, 2.56, 0.09], [-0.3, 2.24, 0.09]], 0x2f7a6d, [0, 0, 1]); disco(k, 0.48, 2.58, 0.092, 0.09, C.oro, 12);
         for (const h of [1.35, 2.05]) { k.caja(3.05, h, 0.2, 1.5, 0.06, 0.4, roble); for (let i = 0; i < 8; i++) k.caja(2.48 + i * 0.15, h + 0.2 + 0.03 * (i % 3), 0.2, 0.11, 0.34 + 0.06 * (i % 3), 0.28, [C.rojo, C.zinc, C.ocre, verde, C.crema][i % 5]); }
         flor(k, 2, 3.65, 2.35, 0.24, 0.16, 0);
+    });
+}
+
+/** Un gato romano, echado y dormido, que mira a +Z. El origen es el asiento; mide medio metro de largo. */
+function gatoEchado(k: Kit) {
+    const miel = 0xe58a35, raya = 0xb4591b, crema = 0xffe9cb, oscuro = 0x4a2413, r: V3 = [0.31, 0.19, 0.21], y = 0.17;
+    k.bola(0.06, y, 0, ...r, miel, 12, 7); k.bola(0.23, y - 0.02, 0.05, 0.17, 0.16, 0.19, 0xec9743, 9, 5);
+    // Rayas del lomo: siguen la curva del cuerpo.
+    for (const u of [-0.2, 0.1, 0.4, 0.68]) {
+        const en = (a: number, b: number): V3 => { const x = u + b, h = 1.025 * Math.sqrt(max(0, 1 - x * x)); return [0.06 + r[0] * x, y + r[1] * h * cos(a), r[2] * h * sin(a)]; };
+        for (let i = -3; i < 5; i++) k.cara([en(i * 0.24, -0.055), en(i * 0.24, 0.055), en((i + 1) * 0.24, 0.055), en((i + 1) * 0.24, -0.055)], raya);
+    }
+    // Pecho y patas delanteras, recogidas.
+    k.bola(-0.2, 0.13, 0.12, 0.12, 0.13, 0.11, crema, 8, 5);
+    for (const x of [-0.27, -0.13]) k.bola(x, 0.045, 0.22, 0.055, 0.045, 0.085, crema, 7, 4);
+    // La cola da la vuelta por delante y termina clara.
+    const cola: V3[] = [[0.34, 0.07, -0.02], [0.37, 0.06, 0.12], [0.3, 0.055, 0.24], [0.16, 0.05, 0.3], [0.02, 0.05, 0.31]];
+    for (let i = 0; i < 4; i++) k.tubo(cola[i], cola[i + 1], 0.05, i === 3 ? crema : i % 2 ? raya : miel, 7, i === 3 ? 0.03 : 0.05);
+    // La cabeza, apenas ladeada.
+    k.local([-0.2, 0.34, 0.13], [cos(0.12), sin(0.12), 0], [-sin(0.12), cos(0.12), 0], [0, 0, 1], () => {
+        k.bola(0, 0, 0, 0.15, 0.128, 0.125, miel, 11, 7);
+        for (const s of [-1, 1]) {
+            k.cara([[s * 0.035, 0.1, 0.02], [s * 0.135, 0.06, 0.02], [s * 0.125, 0.2, 0]], miel, [0, 0, 1]); k.cara([[s * 0.035, 0.1, 0.02], [s * 0.1, 0.07, -0.06], [s * 0.125, 0.2, 0]], raya, [0, 0.3, -1]); k.cara([[s * 0.135, 0.06, 0.02], [s * 0.1, 0.07, -0.06], [s * 0.125, 0.2, 0]], raya, [s, 0, 0]);
+            k.cara([[s * 0.06, 0.1, 0.028], [s * 0.118, 0.077, 0.028], [s * 0.115, 0.165, 0.012]], 0xf3a7a0, [0, 0, 1]);
+            k.bola(s * 0.036, -0.043, 0.105, 0.048, 0.038, 0.04, crema, 7, 4);
+            // Los ojos cerrados, en arco hacia abajo, y los bigotes.
+            k.viga([s * 0.03, 0.026, 0.127], [s * 0.057, 0.008, 0.124], 0.012, 0.014, oscuro); k.viga([s * 0.057, 0.008, 0.124], [s * 0.088, 0.024, 0.112], 0.012, 0.014, oscuro);
+            for (const h of [-0.035, -0.055]) k.viga([s * 0.07, h, 0.125], [s * 0.19, h + (h < -0.04 ? -0.018 : 0.012), 0.1], 0.006, 0.006, crema);
+            k.viga([s * 0.045, 0.085, 0.092], [s * 0.05, 0.118, 0.062], 0.016, 0.012, raya);
+        }
+        k.viga([0, 0.075, 0.102], [0, 0.122, 0.06], 0.016, 0.012, raya); k.bola(0, -0.018, 0.137, 0.018, 0.013, 0.014, 0xd9605c, 6, 3);
     });
 }
 
@@ -171,14 +213,14 @@ function antejardin(k: Kit) {
     const cerca = (x0: number, x1: number) => {
         const n = Math.round((x1 - x0) / 0.27);
         for (const y of [0.32, 0.68]) k.viga([x0, y, 4.1], [x1, y, 4.1], 0.05, 0.07, blanco);
-        for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; k.caja(x, 0.48, 4.14, 0.13, 0.92, 0.045, blanco, 0.01); k.cara([[x - 0.065, 0.94, 4.16], [x + 0.065, 0.94, 4.16], [x, 1.06, 4.16]], blanco, [0, 0, 1]); }
+        for (let i = 0; i <= n; i++) { const x = x0 + ((x1 - x0) * i) / n; k.caja(x, 0.48, 4.14, 0.13, 0.92, 0.045, blanco, 0.01); k.cara([[x - 0.065, 0.92, 4.164], [x + 0.065, 0.92, 4.164], [x, 1.06, 4.164]], blanco, [0, 0, 1]); }
     };
     cerca(-4.75, px - 0.7); cerca(px + 0.7, 3.15);
     for (const s of [-1, 1]) { k.caja(px + s * 0.66, 0.6, 4.12, 0.18, 1.2, 0.18, blanco, 0.02); k.bola(px + s * 0.66, 1.28, 4.12, 0.12, 0.12, 0.12, blanco, 7, 4); }
     for (let i = 0; i < 5; i++) k.caja(px - 0.44 + i * 0.22, 0.5, 4.12, 0.12, 0.86, 0.045, C.oro, 0.01); k.viga([px - 0.55, 0.34, 4.09], [px + 0.55, 0.72, 4.09], 0.05, 0.07, C.oro);
     // Buzón, arbustos, manguera y un limonero.
     k.cil(px + 1.15, 0.55, 4.45, 0.05, 1.1, nogal, 6); k.caja(px + 1.15, 1.2, 4.45, 0.36, 0.3, 0.52, C.rojo, 0.06); k.caja(px + 1.15, 1.24, 4.72, 0.24, 0.05, 0.02, C.negro);
-    for (const [x, z, r] of [[-4.3, 1.9, 0.4], [-4.2, 3.4, 0.36], [2.5, 3.5, 0.42], [-1.1, 1.85, 0.34]]) { k.sombra(x, z, r * 1.4, r * 1.3, 0.5, 0.04); for (let i = 0; i < 5; i++) k.bola(x + cos(i * 1.26) * r * 0.5, r * 0.7, z + sin(i * 1.26) * r * 0.5, r * 0.62, r * 0.62, r * 0.62, [C.hoja, C.hojaClara, 0x3d7a4c][i % 3], 6, 4, 0.3); for (let i = 0; i < 4; i++) flor(k, (i % 3) as Ramo, x + cos(i * 1.6 + 0.4) * r * 0.75, r * 1.2, z + sin(i * 1.6 + 0.4) * r * 0.75, 0.11, 0); }
-    k.arbol(1.35, 2.85, 2.3, 0.82); for (let i = 0; i < 7; i++) k.bola(1.35 + cos(i * 2.4) * 0.7, 2.1 + 0.5 * sin(i * 1.7), 2.85 + sin(i * 2.4) * 0.7 + 0.2, 0.085, 0.1, 0.085, papel(0xffd23c), 6, 4);
+    for (const [x, z, r] of [[-4.3, 1.9, 0.4], [-4.2, 3.4, 0.36], [0.5, 3.45, 0.36], [-1.1, 1.85, 0.34]]) { k.sombra(x, z, r * 1.4, r * 1.3, 0.5, 0.04); for (let i = 0; i < 5; i++) k.bola(x + cos(i * 1.26) * r * 0.5, r * 0.7, z + sin(i * 1.26) * r * 0.5, r * 0.62, r * 0.62, r * 0.62, [C.hoja, C.hojaClara, 0x3d7a4c][i % 3], 6, 4, 0.3); for (let i = 0; i < 4; i++) flor(k, (i % 3) as Ramo, x + cos(i * 1.6 + 0.4) * r * 0.75, r * 1.2, z + sin(i * 1.6 + 0.4) * r * 0.75, 0.11, 0); }
+    k.arbol(2.55, 3.05, 2.3, 0.78); for (let i = 0; i < 7; i++) k.bola(2.55 + cos(i * 2.4) * 0.68, 2.1 + 0.5 * sin(i * 1.7), 3.05 + sin(i * 2.4) * 0.68 + 0.2, 0.085, 0.1, 0.085, papel(0xffd23c), 6, 4);
     k.farola(4.35, 3.9, 3.7, PI * 0.75);
 }

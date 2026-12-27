@@ -150,7 +150,9 @@ export function crearKit({ temporada = null, modesto = false, semilla = 815 }: O
         P = de(P, 3); N = de(N, 4); D = de(D, 4); L = de(L, 4); M = de(M, 4);
     }
     const sombras: number[] = [], luces: number[] = [], piezas: Pieza[] = [], lamparas: Lampara[] = [];
-    let actual = 0, enVoxeles = true;
+    let actual = 0, enVoxeles = true, rotulando = false;
+    /** Las caras de más de 20 cm², para que dos en el mismo plano no se peleen (ver `separar`). */
+    const lisas: { de: number; a: number; s: V3; p: V3[]; d: number }[] = [];
     const vox = new Uint8Array(CAPA * PISOS);
 
     // Marco local: todo lo que se modela pasa por él.
@@ -191,11 +193,14 @@ export function crearKit({ temporada = null, modesto = false, semilla = 815 }: O
         const q = p.map(pos), m = mat(c);
         let s = normal ? dir(normal) : unidad(cruz(resta(q[1], q[0]), resta(q[2], q[0])));
         if (!normal && punto(s, MIRADA) < 0) s = por(s, -1);
+        const de = n; let area = 0;
         for (let i = 2; i < q.length; i++) {
             if (enVoxeles) cubrir(q[0], q[i - 1], q[i]);
             if (normal && s[1] < -0.999) continue; // la base nunca se ve
             vertice(q[0], s, m); vertice(q[i - 1], s, m); vertice(q[i], s, m);
+            area += hypot(...cruz(resta(q[i - 1], q[0]), resta(q[i], q[0]))) / 2;
         }
+        if (area > 0.002 && !rotulando) lisas.push({ de, a: n, s, p: q, d: punto(q[0], s) });
     }
     /** Caja centrada en (x, y, z), de w × h × l, con bisel b. */
     function caja(x: number, y: number, z: number, w: number, h: number, l: number, c: Pintura, b = 0) {
@@ -274,7 +279,7 @@ export function crearKit({ temporada = null, modesto = false, semilla = 815 }: O
         const letras = [...texto.normalize("NFC")].filter((l) => l === " " || LETRAS[l.normalize("NFD")[0]]);
         const largo = letras.reduce((v, l) => v + anchoLetra(l), 0) || 1, sy = h / 8, sx = min(w / largo, sy * 1.27);
         let ox = x - (sx * largo) / 2;
-        const v0 = enVoxeles; enVoxeles = false;
+        const v0 = enVoxeles; enVoxeles = false; rotulando = true;
         for (const l of letras) {
             const a = anchoLetra(l); ox += (a * sx) / 2;
             if (l === " ") { ox += (a * sx) / 2; continue; }
@@ -303,7 +308,7 @@ export function crearKit({ temporada = null, modesto = false, semilla = 815 }: O
             }
             ox += (a * sx) / 2;
         }
-        enVoxeles = v0;
+        enVoxeles = v0; rotulando = false;
     }
 
     // --- Sombras de contacto y resplandores ---
@@ -402,6 +407,36 @@ export function crearKit({ temporada = null, modesto = false, semilla = 815 }: O
         });
     }
 
+    /**
+     * Dos caras que se pisan en el mismo plano se pelean por cada píxel: al girar la maqueta salen rayas que parpadean. Aquí la
+     * que se modeló después queda 2,5 mm por delante, que no se nota y basta para que siempre gane la misma.
+     */
+    function separar() {
+        const planos = new Map<number, { d: number; q: number[][]; caja: number[] }[]>();
+        /** ¿Se pisan dos polígonos convexos en más de 4 mm? Busca un eje que los separe. */
+        const sePisan = (a: number[][], b: number[][]) => {
+            for (const v of [a, b]) for (let i = 0; i < v.length; i++) {
+                const p = v[i], q = v[(i + 1) % v.length], x = q[1] - p[1], y = p[0] - q[0], l = hypot(x, y);
+                if (l < 1e-6) continue;
+                let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+                for (const r of a) { const t = (r[0] * x + r[1] * y) / l; a0 = min(a0, t); a1 = max(a1, t); }
+                for (const r of b) { const t = (r[0] * x + r[1] * y) / l; b0 = min(b0, t); b1 = max(b1, t); }
+                if (min(a1, b1) - max(a0, b0) < 0.004) return false;
+            }
+            return true;
+        };
+        for (const c of lisas) {
+            const e = abs(c.s[0]) > 0.6 ? 0 : abs(c.s[1]) > 0.6 ? 1 : 2, q = c.p.map((p) => [p[(e + 1) % 3], p[(e + 2) % 3]]);
+            const caja = [min(...q.map((p) => p[0])), min(...q.map((p) => p[1])), max(...q.map((p) => p[0])), max(...q.map((p) => p[1]))];
+            const giro = c.s.reduce((v, x) => v * 129 + Math.round(x * 64) + 64, 0) * 8192, piso = floor(c.d * 100) + 4096, cerca: number[] = [];
+            for (const k of [piso - 1, piso, piso + 1]) for (const o of planos.get(giro + k) ?? [])
+                if (abs(o.d - c.d) < 0.01 && caja[0] < o.caja[2] && o.caja[0] < caja[2] && caja[1] < o.caja[3] && o.caja[1] < caja[3] && sePisan(q, o.q)) cerca.push(o.d);
+            let d = c.d;
+            for (const o of cerca.sort((x, y) => x - y)) if (abs(o - d) < 0.0018) d = o + 0.0025;
+            if (d !== c.d) for (let i = c.de; i < c.a; i++) for (let j = 0; j < 3; j++) P[i * 3 + j] += c.s[j] * (d - c.d);
+            const k = giro + piso; if (!planos.has(k)) planos.set(k, []); planos.get(k)!.push({ d, q, caja });
+        }
+    }
     /** Oclusión y sol directo, filtrados de la ocupación en tres escalas. */
     function hornear(): Uint8Array {
         const niveles: (Uint8Array | Float32Array)[] = [vox];
@@ -447,6 +482,7 @@ export function crearKit({ temporada = null, modesto = false, semilla = 815 }: O
     /** Para las maquetas que se entienden por dentro: las deja mirando a quien llega. */
     const mirar = (giro: number, altura: number) => { reposo = [giro, altura]; };
     function terminar(): Malla {
+        separar();
         const huella = hornear();
         return { n, posiciones: P.slice(0, n * 3), normales: N.slice(0, n * 4), dia: D.slice(0, n * 4), luna: L.slice(0, n * 4), datos: M.slice(0, n * 4), sombras: new Float32Array(sombras), luces: new Float32Array(luces), piezas, lamparas, reposo, huella };
     }
