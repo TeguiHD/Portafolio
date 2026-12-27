@@ -23,6 +23,15 @@ test("la primera vez enseña: faltan tres, Enter pasa a la que falta y se ve có
     await page.reload(); await expect(page.getByRole("button", { name: "Empezar", exact: true })).toBeVisible(); expect(errores).toEqual([]);
 });
 
+test("antes de la primera letra va la regla, sin ficha vacía, y al empezar la hoja no se mueve dentro del tablero", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("juegos:bachillerato:partida", JSON.stringify({ v: 1, nombre: "", ritmo: "normal", modo: "bot", practico: true })));
+    for (const [width, height] of [[1366, 768], [390, 844]] as const) {
+        await page.setViewportSize({ width, height }); await abrir(page); await expect(page.locator(".bc-letra")).toHaveCount(0); await expect(page.locator(".bc-guia")).toContainText("Son cinco letras");
+        const alto = () => page.locator(".bc-hoja").evaluate((e) => Math.round(e.getBoundingClientRect().top - e.closest(".pt-tablero")!.getBoundingClientRect().top)), antes = await alto();
+        await page.getByRole("button", { name: "Empezar", exact: true }).click(); await letra(page); expect(Math.abs((await alto()) - antes), `${width}x${height}`).toBeLessThan(2);
+    }
+});
+
 test("contra el bot: se grita, se revisa, se puede sacar una propia y la partida termina en cinco letras", async ({ page }) => {
     test.setTimeout(120_000); const errores: string[] = []; page.on("pageerror", (e) => errores.push(e.message)); await page.addInitScript(() => localStorage.setItem("juegos:bachillerato:partida", JSON.stringify({ v: 1, nombre: "", ritmo: "normal", modo: "bot", practico: true })));
     await abrir(page); await page.getByRole("button", { name: "Empezar", exact: true }).click(); const letras = new Set<string>();

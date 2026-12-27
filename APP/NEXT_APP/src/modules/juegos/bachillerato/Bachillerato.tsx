@@ -147,7 +147,7 @@ export function Bachillerato({ enVentana }: PropsEscena) {
                 }
             }
             const g = x.f; if (!g) return; const seg = g.fase === "fin" ? 0 : Math.ceil((x.p?.queda ?? g.queda) / 1000);
-            if (g.fase === "sortea") setGira(x.quieto ? "?" : LETRAS[Math.floor(azar() * LETRAS.length)]!);
+            if (g.fase === "sortea") setGira(x.quieto ? "" : LETRAS[Math.floor(azar() * LETRAS.length)]!);
             if (seg !== x.seg) { x.seg = seg; setSegundos(seg); if ((g.fase === "escribe" || g.fase === "basta") && seg <= 8 && seg > 0) sonarTic(); }
         }, 90);
         return () => clearInterval(id);
@@ -181,8 +181,8 @@ export function Bachillerato({ enVentana }: PropsEscena) {
             <div className="pt-cuerpo">
                 <div className="pt-tablero">
                     <div className="bc-cinta">
-                        <b className="bc-letra" data-gira={f?.fase === "sortea" || undefined} aria-label={f && f.fase !== "sortea" ? `Letra ${f.letra}` : undefined}>{!f ? "?" : f.fase === "sortea" ? (f.queda > SORTEA_MS * 0.25 && segundos > 0 ? gira : f.letra) : f.letra}</b>
-                        <p className="bc-guia">{practica ? (revisa ? "Repetida vale 5. Si nadie más la puso, vale 10." : "Con la M faltan tres. Llénalas y aprieta ¡Basta!") : !f ? "" : fin ? "Se acabaron las rondas" : revisa ? (enlace ? "Toca la que no valga. Cae si lo dice más de la mitad." : "Toca una tuya si crees que no vale.") : f.fase === "basta" ? "Últimos segundos" : f.fase === "escribe" ? "Con seis llenas puedes gritar ¡Basta!" : ""}</p>
+                        {f ? <b className="bc-letra" data-gira={f.fase === "sortea" || undefined} aria-label={f.fase !== "sortea" ? `Letra ${f.letra}` : undefined}>{f.fase === "sortea" ? (f.queda > SORTEA_MS * 0.25 && segundos > 0 ? gira : f.letra) : f.letra}</b> : null}
+                        <p className="bc-guia">{practica ? (revisa ? "Repetida vale 5. Si nadie más la puso, vale 10." : "Con la M faltan tres. Llénalas y aprieta ¡Basta!") : !f ? "Son cinco letras. Si nadie más puso tu palabra, vale 10; repetida, 5." : fin ? "Se acabaron las rondas" : revisa ? (enlace ? "Toca la que no valga. Cae si lo dice más de la mitad." : "Toca una tuya si crees que no vale.") : f.fase === "basta" ? "Últimos segundos" : f.fase === "escribe" ? "Con seis llenas puedes gritar ¡Basta!" : ""}</p>
                         <output className="bc-reloj" data-apura={apura || undefined} aria-label={tiempo === null ? "Sin tiempo corriendo" : `Quedan ${tiempo} segundos`}>{tiempo ?? ""}</output>
                         <i className="bc-barra" data-apura={apura || undefined} style={{ "--queda": tiempo === null || revisa || !f ? 0 : Math.min(1, (tiempo * 1000) / (f.fase === "basta" ? BASTA_MS : f.ritmo)) } as CSSProperties} />
                     </div>

@@ -32,6 +32,9 @@ for (const { slug, cuantos } of [{ slug: "gato", cuantos: [2] }, { slug: "carioc
                 await expect(uno.locator(".pt-previa").getByRole("button", { name: "Empezar" })).toBeVisible();
                 await expect.poll(() => seSale(uno), { message: `${n} personas a ${width}x${height}`, timeout: 3000 }).toEqual([]);
             }
+            // El ícono y el texto van al medio del botón, no pegados a la izquierda.
+            const corrido = await uno.locator(".pt-previa .boton.lleno").evaluate((b) => { const r = document.createRange(); r.selectNodeContents(b); const t = r.getBoundingClientRect(), c = b.getBoundingClientRect(); return Math.abs((t.left + t.right) / 2 - (c.left + c.right) / 2); });
+            expect(corrido, "el texto del botón, al medio").toBeLessThan(2);
         }
         for (const p of [uno, ...otros]) await p.context().close();
     });

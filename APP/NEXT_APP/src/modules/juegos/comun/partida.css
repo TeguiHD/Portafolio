@@ -139,7 +139,7 @@
 /* Cuatro en fila no caben en la tarjeta de un teléfono: van de a dos. */
 @container encima (max-width: 440px) { .pt-previa .pt-puestos[data-cuatro] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 26px; } }
 .pt-previa .pt-puestos[data-dos-filas] { display: grid; gap: 12px clamp(6px, calc(10cqi - 22px), 20px); }
-.pt-previa > .boton.lleno { min-width: min(180px, 100%); }
+.pt-previa > .boton.lleno { justify-content: center; min-width: min(180px, 100%); }
 @container encima (max-width: 340px) { .pt-previa { padding: 18px 16px; } }
 .pt-previa p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 /* En una cancha chica (el teléfono, o acostado) los puestos ya están al lado: aquí quedan la frase y el botón. */
