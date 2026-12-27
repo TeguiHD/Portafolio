@@ -87,7 +87,6 @@
 .du-centro .boton.linea.linea { color: #f8f1e4; border-color: rgb(255 255 255 / .5); background: rgb(18 10 5 / .5); }
 .du-centro .pt-puestos { gap: 12px; }
 .du-centro .pt-puestos b { width: 46px; height: 46px; }
-.du-centro .pt-puestos li:not(:nth-child(-n + 2))[data-vacio] { display: none; }
 .du-final { margin: 0; font-size: clamp(17px, 2.4cqi, 22px); line-height: 1.35; text-align: center; text-wrap: balance; text-shadow: 0 2px 14px rgb(0 0 0 / .6); }
 .du-final strong { display: block; font-size: clamp(38px, 8cqi, 76px); font-weight: 850; letter-spacing: -.025em; line-height: 1; margin-bottom: 8px; }
 .du-salir { position: absolute; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); width: 46px; height: 46px; display: grid; place-items: center; border: 1px solid rgb(255 255 255 / .22); border-radius: 50%; background: rgb(18 10 5 / .7); color: #f8f1e4; cursor: pointer; }
