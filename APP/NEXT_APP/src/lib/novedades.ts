@@ -1,0 +1,31 @@
+/**
+ * Lo que se publicó y cuándo. Alimenta la fuente para suscribirse (/novedades.xml) y «Lo último que publiqué» del blog.
+ * El título y el resumen salen del registro de cada cosa; aquí van solo la dirección y la fecha.
+ */
+import { CASOS_IA } from "./ia";
+import { RUTA } from "./indice/calculos";
+import { LINEAS } from "./investigacion";
+import { JUEGOS } from "./juegos";
+
+export interface Novedad { ruta: string; titulo: string; resumen: string; fecha: string; tipo: "Estudio" | "IA" | "Juego" | "Índice" }
+
+const FECHAS = Object.fromEntries(Object.entries({
+    "2026-12-26": ["/juegos/batalla-naval", "/juegos/solitario", "/juegos/se-corto-la-luz", "/juegos/garabato", "/juegos/cinco-letras", "/juegos/bachillerato"],
+    "2026-12-25": ["/ia/traduce", "/ia/subraya", "/ia/letra-chica", "/ia/angulo"],
+    "2026-12-24": ["/juegos/guerra-de-agua", "/juegos/carioca", "/investigacion/veneno", "/investigacion/subliminal", "/investigacion/ruido", "/investigacion/invisible", "/investigacion/idiomas", "/investigacion/hora", "/investigacion/adivinar", "/investigacion/acertijo", "/ia/trino", "/ia/sin-manos", "/ia/oido", "/ia/limpia", "/ia/encuentra", "/ia/cuenta", "/ia/colorea", "/ia/boleta"],
+    "2026-12-23": ["/juegos/turno-de-noche", "/juegos/rayuela", "/juegos/dudo", "/investigacion/huella", "/investigacion/calibracion", "/investigacion/aprende", "/ia/titere", "/ia/recorta"],
+    "2026-12-22": ["/juegos/taca-taca", "/juegos/la-feria", "/juegos/volantines", "/juegos/pool", "/juegos/pichanga", "/juegos/comuna"],
+    "2026-12-18": ["/ia/tararea", "/ia/relieve"],
+    "2026-12-17": ["/ia/voz", "/ia/lapiz"],
+}).flatMap(([fecha, rutas]) => rutas.map((r) => [r, fecha]))) as Record<string, string>;
+const PROPIAS: Novedad[] = [
+    { ruta: `${RUTA}/prensa`, tipo: "Índice", fecha: "2026-12-26", titulo: "Las cifras del Índice de la Web Chilena, por región", resumen: "Cuántos sitios públicos de cada región protegen su correo de la suplantación y cuántos avisan a terceros de tu visita, con frases listas para citar." },
+    { ruta: "/en/poisoning", tipo: "Estudio", fecha: "2026-12-26", titulo: "How many documents does it take to poison a tiny language model?", resumen: "El estudio sobre envenenar modelos de lenguaje, en inglés." },
+    { ruta: RUTA, tipo: "Índice", fecha: "2026-11-24", titulo: "Índice de la Web Chilena, diciembre de 2026", resumen: "Los sitios de más de 800 instituciones públicas y universidades de Chile, medidos uno por uno en siete dimensiones." },
+];
+export const NOVEDADES: Novedad[] = [
+    ...PROPIAS,
+    ...LINEAS.map((l) => ({ ruta: l.ruta, titulo: l.pregunta, resumen: l.resumen, tipo: "Estudio" as const })),
+    ...CASOS_IA.map((c) => ({ ruta: `/ia/${c.slug}`, titulo: c.nombre, resumen: c.resumen, tipo: "IA" as const })),
+    ...JUEGOS.map((j) => ({ ruta: `/juegos/${j.slug}`, titulo: j.nombre, resumen: j.resumen, tipo: "Juego" as const })),
+].flatMap((n) => { const fecha = "fecha" in n ? n.fecha : FECHAS[n.ruta]; return fecha ? [{ ...n, fecha }] : []; }).sort((a, b) => b.fecha.localeCompare(a.fecha));

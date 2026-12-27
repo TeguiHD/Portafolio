@@ -90,6 +90,8 @@ export default async function RootLayout({
     <html lang="es" data-tema="oscuro" data-scroll-behavior="smooth" suppressHydrationWarning className={`${letra.variable} ${mono.variable}`}>
       <head>
         <TemaInicial />
+        {/* Aquí y no en `alternates`: cada página que define su canónica reemplaza ese bloque entero. */}
+        <link rel="alternate" type="application/atom+xml" title="devnico: lo último que publiqué" href="/novedades.xml" />
         {/* Structured Data for Google Rich Snippets */}
         <StructuredData />
 

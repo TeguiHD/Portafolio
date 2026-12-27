@@ -153,6 +153,8 @@
 .bp-repos li + li { border-top: 1px solid var(--linea); }
 .bp-repos a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; padding: 20px 0; color: inherit; text-decoration: none; }
 .bp-repos strong { font: 600 clamp(19px, calc(2vw / var(--z, 1)), 24px) var(--mono); letter-spacing: -.02em; overflow-wrap: anywhere; transition: color .25s; }
+/* Lo propio: títulos en la letra del sitio, no en la de código. */
+.bp-propio strong { font-family: inherit; max-width: 44ch; overflow-wrap: break-word; text-wrap: pretty; }
 .bp-repos span { color: var(--mut); font-size: 14.5px; }
 .bp-repos a:hover strong, .bp-repos a:focus-visible strong { color: var(--acento); }
 .bp-repos a:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 6px; }

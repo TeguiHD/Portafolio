@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Compartir } from "@/components/Compartir";
+import { getToolSeo } from "@/lib/seo/tools-content";
 import { ANCLA_ESTUDIO, RUTA_COMO_SE_HIZO, estudioDe, type EstudioHerramienta } from "@/lib/como-se-hizo";
 import { sinCortes } from "@/lib/sin-cortes";
 
@@ -37,7 +39,7 @@ export function ComoSeHizo({ slug }: { slug: string }) {
                     </div>
                 ) : null}
             </dl>
-            <p><Link href={RUTA_COMO_SE_HIZO}>Cómo se hace todo el sitio</Link></p>
+            <p className="tool-estudio-pie"><Link href={RUTA_COMO_SE_HIZO}>Cómo se hace todo el sitio</Link><Compartir ruta={`/herramientas/${slug}`} titulo={getToolSeo(slug).h1} /></p>
         </section>
     );
 }

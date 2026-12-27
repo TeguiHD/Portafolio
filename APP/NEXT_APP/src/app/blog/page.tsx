@@ -5,6 +5,7 @@ import { CabeceraBlog } from "@/modules/landing/viva/Blog";
 import { Capsula } from "@/modules/pulse/blog/Capsula";
 import { EnGitHub } from "@/modules/pulse/blog/EnGitHub";
 import { Indice } from "@/modules/pulse/blog/Indice";
+import { LoUltimo } from "@/modules/pulse/blog/LoUltimo";
 import { Mercado } from "@/modules/pulse/blog/Mercado";
 import { Origen } from "@/modules/pulse/blog/Origen";
 import { Radar } from "@/modules/pulse/blog/Radar";
@@ -58,6 +59,7 @@ export default function BlogPage() {
         {/* Sin Suspense: los titulares van en el HTML inicial y se ven también sin JavaScript (la cabecera ya
             espera las mismas noticias, así que no se pierde tiempo). */}
         <SeccionIndice />
+        <LoUltimo />
         <Suspense fallback={null}>
           <EnGitHub />
         </Suspense>

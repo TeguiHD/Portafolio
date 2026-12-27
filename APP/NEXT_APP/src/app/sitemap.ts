@@ -51,6 +51,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const indice: MetadataRoute.Sitemap = [
         { url: `${SITE_URL}${RUTA}`, lastModified: medicion, changeFrequency: "monthly", priority: 0.9 },
         { url: `${SITE_URL}${RUTA}/metodologia`, lastModified: medicion, changeFrequency: "yearly", priority: 0.5 },
+        { url: `${SITE_URL}${RUTA}/prensa`, lastModified: new Date("2026-12-26"), changeFrequency: "monthly", priority: 0.8 },
         { url: `${SITE_URL}${RUTA}/revisa-tu-sitio`, lastModified: medicion, changeFrequency: "yearly", priority: 0.7 },
         ...CATEGORIAS.map((c) => ({ url: `${SITE_URL}${RUTA}/${c.ruta}`, lastModified: medicion, changeFrequency: "monthly" as const, priority: 0.7 })),
         ...EDICION.sitios.map((x) => ({ url: `${SITE_URL}${RUTA}/${categoriaPorId(x.categoria)!.ruta}/${x.slug}`, lastModified: medicion, changeFrequency: "monthly" as const, priority: 0.4 })),
@@ -76,5 +77,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // Investigación: la portada y las líneas abiertas. La reservada no va: pide una clave.
     const investigacion: MetadataRoute.Sitemap = ["/investigacion", ...LINEAS.map((l) => l.ruta)]
         .map((ruta) => ({ url: `${SITE_URL}${ruta}`, lastModified: new Date("2026-12-20"), changeFrequency: "monthly" as const, priority: 0.7 }));
+    investigacion.push({ url: `${SITE_URL}/en/poisoning`, lastModified: new Date("2026-12-26"), changeFrequency: "monthly", priority: 0.7 });
     return [...core, ...servicios, ...indice, ...tools, ...juegos, ...ia, ...investigacion, ...legal];
 }

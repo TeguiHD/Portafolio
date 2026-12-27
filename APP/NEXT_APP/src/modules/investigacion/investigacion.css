@@ -222,3 +222,8 @@
 .inv-copiar button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; font-size: 16px; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; cursor: pointer; }
 .inv-copiar button:hover { text-decoration-color: currentColor; }
 .inv-a-mano { max-width: 100%; margin: 8px 0 0; padding: 14px; overflow-x: auto; border: 1px solid var(--linea); border-radius: 10px; color: var(--txt); font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* El estudio en inglés: sin migas (la cabecera pone el espacio) y con un título largo. */
+#inicio.jg-cab.inv-en { padding-top: 124px; } @media (max-width: 760px) { #inicio.jg-cab.inv-en { padding-top: 96px; } }
+.inv .inv-en h1 { font-size: clamp(34px, calc(4.4vw / var(--z, 1)), 64px); line-height: 1.02; text-wrap: balance; }
+.inv-en .jg-lead { font-size: clamp(18px, calc(1.5vw / var(--z, 1)), 21px); line-height: 1.45; max-width: 46ch; } .inv-en .jg-lead a { color: inherit; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; }

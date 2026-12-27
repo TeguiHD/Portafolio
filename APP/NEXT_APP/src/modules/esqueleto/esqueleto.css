@@ -148,3 +148,10 @@ html[data-ventana] nav[aria-label="Ruta de navegación"], html[data-ventana] .hc
 body { word-spacing: .045em; }
 :is(h1, h2, h3, h4, dt, th, strong, b, label, legend, button, .boton) { word-spacing: .07em; }
 :is(code, kbd, pre, samp, textarea) { word-spacing: 0; }
+
+/* Compartir la página (src/components/Compartir.tsx): un enlace de texto y, al lado, el aviso. */
+.compartir { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 14px; color: var(--mut); font-size: 15px; }
+.compartir button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; font-size: 16px; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; cursor: pointer; }
+.compartir button:hover { text-decoration-color: currentColor; }
+.compartir button:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 4px; }
+.compartir span { overflow-wrap: anywhere; }

@@ -74,3 +74,4 @@ body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !i
 
 /* El gris más oscuro de las utilidades queda bajo el mínimo legible (4,5:1) sobre el azul noche: va el gris del tema. */
 .tools-workspace :is(.text-slate-500, .text-slate-600, .text-gray-500) { color: var(--mut); }
+.tool-estudio-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; }

@@ -1,6 +1,6 @@
 # devnico.cl
 
-The source of [devnico.cl](https://devnico.cl), the site of Nicoholas Lopetegui, a full-stack developer in Chile. One Next.js app holds the public site, 53 free browser tools, 18 games, an open dataset on the health of Chilean public websites, and the private platform behind it (admin, client portal, quotes, finances).
+The source of [devnico.cl](https://devnico.cl), the site of Nicoholas Lopetegui, a full-stack developer in Chile. One Next.js app holds the public site, 54 free browser tools, 27 games, an open dataset on the health of Chilean public websites, and the private platform behind it (admin, client portal, quotes, finances).
 
 [Español](README.es.md)
 
@@ -12,11 +12,11 @@ The source of [devnico.cl](https://devnico.cl), the site of Nicoholas Lopetegui,
 
 ## What's in it
 
-**[Tools](https://devnico.cl/herramientas).** 53 tools in Spanish that need no account, and 48 of them run entirely in the browser. They range from a QR generator and JSON, JWT and Base64 utilities to Chilean payroll and tax calculators: net salary from gross with pension, health and income tax; freelance invoices (*boletas de honorarios*); VAT; UF and UTM indexed units; and RUT (Chile's national ID) validation. The Chilean calculators can be embedded in other sites.
+**[Tools](https://devnico.cl/herramientas).** 54 tools in Spanish that need no account, and 48 of them run entirely in the browser. They range from a QR generator and JSON, JWT and Base64 utilities to Chilean payroll and tax calculators: net salary from gross with pension, health and income tax; freelance invoices (*boletas de honorarios*); VAT; UF and UTM indexed units; and RUT (Chile's national ID) validation. The Chilean calculators can be embedded in other sites.
 
 **[Chilean Web Index](https://devnico.cl/indice-web-chilena).** The websites of 809 public institutions and universities in Chile (municipalities, ministries, hospitals, public services, regional governments), measured one by one on seven dimensions: speed, search, AI readiness, security, email, privacy and directories. The data is open under CC BY 4.0 and the [methodology](https://devnico.cl/indice-web-chilena/metodologia) is public.
 
-**[Games](https://devnico.cl/juegos).** 21 games, many of them Chilean: rayuela, dudo, taca-taca and kite fighting in 3D, on a small WebGL engine written for this site; *carioca*, the family card game, for up to four; a water-balloon fight across a neighborhood square; and *Turno de noche*, where you fix five broken servers from a terminal. They play against bots, two on one device, or with friends through a link; the rooms run on a Cloudflare Worker.
+**[Games](https://devnico.cl/juegos).** 27 games, many of them Chilean: rayuela, dudo, taca-taca and kite fighting in 3D, on a small WebGL engine written for this site; *carioca*, the family card game, for up to four; a water-balloon fight across a neighborhood square; and *Turno de noche*, where you fix five broken servers from a terminal. They play against bots, two on one device, or with friends through a link; the rooms run on a Cloudflare Worker.
 
 **[AI in the browser](https://devnico.cl/ia).** Speech to text, writing in the air with a finger, humming to notes, depth from a single photo, cutting any object out of an image and a puppet that copies your movements on camera. The models run on the visitor's device and nothing is uploaded.
 

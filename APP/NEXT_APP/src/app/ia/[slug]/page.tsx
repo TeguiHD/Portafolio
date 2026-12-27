@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import { Vista } from "@/modules/landing/viva/Vista";
+import { Compartir } from "@/components/Compartir";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
@@ -101,6 +102,7 @@ export default async function PaginaCaso({ params }: Props) {
                         <h2 className="ia-oculto">Usar {c.nombre}</h2>
                         <Caso slug={c.slug} />
                         {sinRed && <SinInternet caso={c.slug} bytes={pesoSinInternet(sinRed)} />}
+                        <Compartir ruta={`/ia/${c.slug}`} titulo={TITULOS[c.slug]!} />
                     </div>
                 </section>
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Children, cloneElement, Fragment, isValidElement, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import Link from "next/link";
+import { Compartir } from "@/components/Compartir";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { lineaDe } from "@/lib/investigacion";
@@ -15,10 +16,10 @@ import { Citar } from "./Citar";
 /** Una página de /investigacion: el experimento arriba y debajo qué se prueba, cómo se mide, qué se puede concluir y lo que ya se sabe. */
 export interface Fuente { texto: string; url: string; dice: string }
 export interface Apartado { id: string; titulo: string; contenido: ReactNode }
-interface Ficha { ruta: string; titulo: string; descripcion: string; tarjeta: string; fecha: string }
+interface Ficha { ruta: string; titulo: string; descripcion: string; tarjeta: string; fecha: string; /** La versión en inglés, si existe. */ en?: string }
 
-export function metadatosDe({ ruta, titulo, descripcion, tarjeta }: Ficha): Metadata {
-    return { title: { absolute: `${titulo} | devnico.cl` }, description: descripcion, alternates: { canonical: ruta }, ...compartir({ titulo, descripcion, ruta, tarjeta, tipo: "article" }) };
+export function metadatosDe({ ruta, titulo, descripcion, tarjeta, en }: Ficha): Metadata {
+    return { title: { absolute: `${titulo} | devnico.cl` }, description: descripcion, alternates: { canonical: ruta, ...(en && { languages: { es: ruta, en } }) }, ...compartir({ titulo, descripcion, ruta, tarjeta, tipo: "article" }) };
 }
 
 /** El texto de un apartado con sus porcentajes pegados al número, esté donde esté dentro de sus etiquetas. */
@@ -62,7 +63,8 @@ export function Estudio({ ficha, lead, experimento, apartados, fuentes, datos, s
                             {datos && <><h3>Para repetirlo</h3><ul className="jg-puntos">{datos.map((d) => <li key={d.url}><a href={d.url} {...(d.url.startsWith("/") ? { download: "" } : { target: "_blank", rel: "noopener noreferrer" })}>{d.texto}</a>: {d.dice}.</li>)}</ul></>}
                             <Citar cita={{ titulo: linea.pregunta, fecha: ficha.fecha, url: `${SITE_URL}${linea.ruta}` }} />
                         </div>
-                        <p className="jg-otro">{sigue && <Link className="enlace-ir" href={sigue.ruta}>{sigue.texto}</Link>}<Link className="enlace-ir" href="/investigacion">Todas las preguntas</Link></p>
+                        <p className="jg-otro">{sigue && <Link className="enlace-ir" href={sigue.ruta}>{sigue.texto}</Link>}<Link className="enlace-ir" href="/investigacion">Todas las preguntas</Link>{ficha.en && <Link className="enlace-ir" href={ficha.en} hrefLang="en" lang="en">Read it in English</Link>}</p>
+                        <Compartir ruta={linea.ruta} titulo={linea.pregunta} />
                     </Vista>
                 </section>
             </main>

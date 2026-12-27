@@ -28,7 +28,7 @@ export const hallazgos = /* @__PURE__ */ recordar((sitios: Sitio[]) => {
     const conPortal = m.filter((s) => s.dim?.directorios && "portal" in s.dim.directorios.c);
     const respuestas = (modo: "memoria" | "busqueda") => m.filter((s) => s.ia?.[modo]);
     if (conCorreo.length) {
-        lista.push({ id: "correo", cifra: porc(pct(conCorreo.filter((s) => !s.dim!.correo!.c.dmarc).length, conCorreo.length)), texto: "no protege su correo de la suplantación: su dominio no tiene DMARC con «quarantine» o «reject», así que un correo falso a su nombre llega igual." });
+        lista.push({ id: "correo", cifra: porc(pct(conCorreo.filter((s) => !s.dim!.correo!.c.dmarc).length, conCorreo.length)), texto: "no protege su correo de la suplantación: su dominio no tiene DMARC con «quarantine» o «reject», así que un correo falso a su nombre puede llegar a la bandeja." });
         lista.push({ cifra: porc(pct(conCorreo.filter((s) => !s.dim!.correo!.c.dnssec).length, conCorreo.length)), texto: "no firma su DNS (DNSSEC)." });
     }
     if (conPriv.length) {

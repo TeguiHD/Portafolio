@@ -17,13 +17,13 @@ finanzas).
 - **[Servicios](https://devnico.cl/servicios):** desarrollo web a medida, en Chile y a distancia. Tiendas en línea,
   sistemas internos e intranets, y herramientas web y automatizaciones, cada uno con su caso real (por ejemplo, la
   tienda en línea de [FloresDyD](https://floresdyd.cl)).
-- **[Herramientas](https://devnico.cl/herramientas):** 53 herramientas gratuitas, en español y sin registro; 48
+- **[Herramientas](https://devnico.cl/herramientas):** 54 herramientas gratuitas, en español y sin registro; 48
   funcionan enteras en el navegador. Van de un generador de códigos QR a calculadoras chilenas de sueldo líquido,
   boleta de honorarios, UF y UTM, y un validador de RUT.
 - **[Índice de la Web Chilena](https://devnico.cl/indice-web-chilena):** los sitios de 809 instituciones públicas y
   universidades de Chile, medidos en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y
   directorios. Datos abiertos (CC BY 4.0) y [metodología pública](https://devnico.cl/indice-web-chilena/metodologia).
-- **[Juegos](https://devnico.cl/juegos):** 21, varios chilenos (rayuela, dudo, taca-taca y volantines en 3D, carioca y guerra de
+- **[Juegos](https://devnico.cl/juegos):** 27, varios chilenos (rayuela, dudo, taca-taca y volantines en 3D, carioca y guerra de
   agua). Se juegan contra el bot, de a dos en el mismo equipo o con amigos por enlace. En Turno de noche se arreglan
   cinco fallas de un servidor desde la consola.
 - **[IA en el navegador](https://devnico.cl/ia):** voz a texto, escribir en el aire, tararear una melodía, dar relieve a una

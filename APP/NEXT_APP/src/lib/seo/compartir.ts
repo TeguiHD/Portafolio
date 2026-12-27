@@ -11,10 +11,10 @@ const VERSION = 2;
  * Next reemplaza `openGraph` entero (no lo mezcla con el del sitio), así que toda página que lo defina pasa por aquí. Las
  * imágenes van en JPEG de 1200 × 630: varias aplicaciones de mensajería no muestran AVIF.
  */
-export function compartir({ titulo, descripcion, ruta, tarjeta, tipo = "website" }: { titulo: string; descripcion: string; ruta: string; tarjeta: string; tipo?: "website" | "article" }): Pick<Metadata, "openGraph" | "twitter"> {
+export function compartir({ titulo, descripcion, ruta, tarjeta, tipo = "website", idioma = "es_CL" }: { titulo: string; descripcion: string; ruta: string; tarjeta: string; tipo?: "website" | "article"; idioma?: "es_CL" | "en_US" }): Pick<Metadata, "openGraph" | "twitter"> {
     const imagen = { url: `/tarjetas/${tarjeta}.jpg?v=${VERSION}`, width: 1200, height: 630, type: "image/jpeg", alt: titulo };
     return {
-        openGraph: { type: tipo, locale: "es_CL", siteName: MARCA, url: ruta, title: titulo, description: descripcion, images: [imagen] },
+        openGraph: { type: tipo, locale: idioma, siteName: MARCA, url: ruta, title: titulo, description: descripcion, images: [imagen] },
         twitter: { card: "summary_large_image", title: titulo, description: descripcion, images: [imagen] },
     };
 }

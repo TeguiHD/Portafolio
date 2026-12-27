@@ -228,3 +228,21 @@
 .ix-dims-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px 40px; margin: 22px 0 28px; }
 .ix-dims-grupo h3 { font-size: 18px; margin: 0 0 10px; }
 .ix-tabla th[data-type="number"] > button { justify-content: flex-end; }
+
+/* ---- Para la prensa ---- */
+.ix-titulares { list-style: none; margin: 26px 0 0; padding: 0; }
+.ix-titulares li { padding-block: 26px; border-top: 1px solid var(--linea); }
+.ix-titulares h3 { max-width: 30ch; font-size: clamp(22px, calc(2.6vw / var(--z, 1)), 34px); font-weight: 750; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
+.ix-titulares p { max-width: 64ch; margin: 12px 0 16px; color: var(--mut); font-size: 16px; line-height: 1.6; }
+.ix-prensa { width: 100%; max-width: 860px; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+.ix-prensa caption { padding-bottom: 14px; color: var(--mut); font-size: 15px; line-height: 1.5; text-align: left; text-wrap: pretty; }
+.ix-prensa :is(th, td) { padding: 11px 8px; border-bottom: 1px solid var(--linea); text-align: right; }
+.ix-prensa th:first-child { padding-left: 0; text-align: left; }
+.ix-prensa thead th { border-color: var(--linea-2); color: var(--mut); font-weight: 500; font-size: 14px; vertical-align: bottom; }
+.ix-prensa tbody th { font-weight: 600; }
+.ix-prensa td { color: var(--mut); white-space: nowrap; } .ix-prensa td b, .ix-prensa td:last-child { color: var(--txt); }
+.ix-prensa a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 3px; } .ix-prensa a:hover { text-decoration-color: currentColor; }
+.ix-tabla-caja:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; }
+@media (max-width: 560px) { .ix-prensa { font-size: 15px; } .ix-prensa :is(th, td) { padding-inline: 5px; } .ix-prensa thead th { font-size: 13px; } }
+.ix-limites { list-style: disc; margin: 22px 0 0; padding: 0 0 0 20px; color: var(--mut); font-size: 16px; line-height: 1.6; } .ix-limites li + li { margin-top: 10px; }
+.ix-copiar { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--mut); font-size: 15px; }

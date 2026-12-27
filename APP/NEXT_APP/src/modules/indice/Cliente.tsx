@@ -60,12 +60,16 @@ export function FiltroTabla({ tabla, total }: { tabla: string; total: number }) 
 }
 
 /** Copia la cita del estudio. */
-export function Copiar({ texto, etiqueta = "Copiar la cita" }: { texto: string; etiqueta?: string }) {
-    const [hecho, setHecho] = useState(false);
+export function Copiar({ texto, etiqueta = "Copiar la cita", describe }: { texto: string; etiqueta?: string; /** Qué se copia, si hay varios botones iguales en la página. */ describe?: string }) {
+    const [estado, setEstado] = useState<"" | "bien" | "mal">("");
     return (
-        <button type="button" className="boton linea chico" onClick={async () => {
-            try { await navigator.clipboard.writeText(texto); setHecho(true); setTimeout(() => setHecho(false), 2200); } catch { /* sin permiso: el texto sigue a la vista para copiarlo a mano */ }
-        }}>{hecho ? "Copiada" : etiqueta}</button>
+        <span className="ix-copiar">
+            <button type="button" className="boton linea chico" aria-describedby={describe} onClick={async () => {
+                try { await navigator.clipboard.writeText(texto); setEstado("bien"); } catch { setEstado("mal"); }
+                setTimeout(() => setEstado(""), 2600);
+            }}>{etiqueta}</button>
+            <span role="status">{estado === "bien" ? "Copiado" : estado === "mal" ? "No se pudo copiar" : ""}</span>
+        </span>
     );
 }
 
