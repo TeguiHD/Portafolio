@@ -1,6 +1,7 @@
 /**
  * Lo que ha fallado en el sitio, en español y en inglés (/fallas y /en/incidents). Solo entra lo comprobado, con la fecha
- * de Chile, y el commit cuando el arreglo está en el repositorio. Nada de clientes ni de terceros.
+ * de Chile, y el commit cuando el arreglo está en el repositorio. Nada de clientes, de terceros ni de la
+ * infraestructura: qué pasó y qué cambió, no con qué equipos ni dónde.
  */
 export type Idioma = "es" | "en";
 type Texto = Record<Idioma, string>;
@@ -118,5 +119,49 @@ export const FALLAS: Falla[] = [
         cambio: { es: "Corregí el arranque. El 7 de diciembre lo reinicié para probarlo y el sitio volvió solo.", en: "I fixed the startup. On December 7 I rebooted it as a test and the site came back on its own." },
     },
 ];
+
+/**
+ * Qué vuelve solo y qué no, con lo medido en un ensayo del 27-12-2026 (contenedor desechable: 121 s en notarse, 17 en volver).
+ * Va escrito así porque «se arregla solo» era más de lo que el sitio hace.
+ */
+const PRUEBA_IA = "https://huggingface.co/blog/ibm-research/itbench-aa";
+export const RECUPERA: { titulo: Texto; intro: Texto; puntos: { nombre: Texto; que: Texto; fuente?: { texto: Texto; href: string } }[] } = {
+    titulo: { es: "Qué se levanta solo, y qué no", en: "What recovers on its own, and what does not" },
+    intro: {
+        es: "Las fallas que se notaron al publicar duraron 10 y 23 minutos. Las que nadie vio duraron días. Lo que más demora no es arreglar: es enterarse.",
+        en: "The failures I noticed right after a release lasted 10 and 23 minutes. The ones nobody saw lasted days. Fixing is not the slow part. Finding out is.",
+    },
+    puntos: [
+        {
+            nombre: { es: "Se levanta solo", en: "Recovers on its own" },
+            que: {
+                es: "Un programa del sitio que se cierra o deja de contestar. En un ensayo, uno colgado se notó a los 2 minutos y volvió 17 segundos después.",
+                en: "A program that crashes or stops answering. In a drill, a frozen one was noticed after 2 minutes and was back 17 seconds later.",
+            },
+        },
+        {
+            nombre: { es: "No vuelve solo", en: "Needs me" },
+            que: {
+                es: "La base de datos, un servidor apagado y los errores de programación, que son casi todos los de esta página. Si algo se cae tres veces en una hora, el sistema deja de reiniciarlo y me avisa.",
+                en: "The database, a server that is off, and programming mistakes, which are most of this page. If something fails three times in an hour, the system stops restarting it and tells me.",
+            },
+        },
+        {
+            nombre: { es: "Quién me avisa", en: "Who tells me" },
+            que: {
+                es: "Un vigía que corre fuera del sitio lo revisa cada dos minutos y me escribe a la tercera falla seguida. Empezó el 27 de diciembre; antes me enteraba al entrar.",
+                en: "A watcher that runs outside the site checks it every two minutes and emails me on the third failure in a row. It started on December 27; before that, I found out by visiting.",
+            },
+        },
+        {
+            nombre: { es: "Quién busca la causa", en: "Who finds the cause" },
+            que: {
+                es: "Yo, con IA para leer registros y proponer causas. No la dejo corregir sola: en una prueba pública de mayo de 2026, los mejores modelos sacaron menos de la mitad del puntaje.",
+                en: "I do, using AI to read logs and suggest causes. I do not let it fix things unattended: in a public benchmark from May 2026, the best models scored under half.",
+            },
+            fuente: { texto: { es: "ITBench-AA, de IBM Research", en: "ITBench-AA, by IBM Research" }, href: PRUEBA_IA },
+        },
+    ],
+};
 
 export const fechaLarga = (f: string, idioma: Idioma) => new Intl.DateTimeFormat(idioma === "es" ? "es-CL" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${f}T00:00:00Z`));

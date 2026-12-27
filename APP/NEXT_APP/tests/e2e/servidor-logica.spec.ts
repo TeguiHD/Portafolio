@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { avisosDe, duracion, peso, porciento, type EstadoServidor } from "../../src/lib/estado-servidor";
+import { avisosDe, contarReinicio, duracion, leerReinicios, peso, porciento, type EstadoServidor } from "../../src/lib/estado-servidor";
 
 const AHORA = new Date("2026-12-21T12:00:00Z"), GB = 1024 ** 3;
 const SANO: EstadoServidor = {
@@ -25,6 +25,17 @@ test("una fuente del blog caída se avisa a las tres horas, no por una ronda mal
     const [a] = avisosDe({ ...SANO, fuentes: caida(5) }, AHORA);
     expect(a).toMatchObject({ id: "fuentes", grave: false, titulo: "Una fuente del blog no responde: OWASP" });
     expect(a!.detalle).toContain("respuesta 404, hace 5 horas");
+});
+test("lo que se levantó solo se avisa un día, y es grave solo si dejó de insistir", () => {
+    const de = (horas: number, que = "reinicio", vuelve: number | null = 4) => ({ fecha: new Date(AHORA.getTime() - horas * 3_600_000).toISOString(), pieza: "portfolio_nginx", que, mal: 60, vuelve });
+    const lista = (...r: object[]) => leerReinicios(JSON.stringify(r));
+    expect(ids({ reinicios: lista(de(30)) })).toEqual([]);
+    expect(ids({ reinicios: lista(de(2)) })).toEqual(["reinicios"]);
+    expect(avisosDe({ ...SANO, reinicios: lista(de(0.4), de(0.3), de(0.2), de(0.1, "no vuelve", null)) }, AHORA)[0]).toMatchObject({ id: "no-vuelve", grave: true });
+    expect(contarReinicio(lista(de(1))[0]!)).toBe("Reinicio automático: Nginx, tras 60 s sin responder. Volvió en 4 s");
+});
+test("un registro de reinicios roto no rompe la página", () => {
+    for (const t of [null, "", "[{", "{}", "[null]", '[{"fecha":"x","pieza":"a","que":"reinicio"}]', '[{"fecha":"2026-12-21T10:00:00Z","pieza":"a","que":"<b>"}]']) expect(leerReinicios(t)).toEqual([]);
 });
 test("lo grave va primero", () => {
     const a = avisosDe({ ...SANO, servicios: { correo: false, ia: false, push: true }, base: null, disco: { usado: 19 * GB, total: 20 * GB } }, AHORA);

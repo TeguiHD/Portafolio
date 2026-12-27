@@ -12,11 +12,15 @@ export interface EstadoServidor {
     respaldo: { fecha: Date; bytes: number } | null;
     /** La copia cifrada que sale del servidor por correo: si la última salió y cuándo fue la última que sí. Null si no se sabe. */
     copiaFuera?: { bien: boolean; ultima: Date | null } | null;
+    /** Lo que autosanar.sh hizo solo en el servidor, lo más nuevo al final. */
+    reinicios?: Reinicio[];
     /** Servicios de afuera: true si están configurados. */
     servicios: { correo: boolean; ia: boolean; push: boolean };
     /** Las fuentes del blog: cuántas se leen y cuáles no responden (`desde`: cuándo empezó). */
     fuentes: { total: number; caidas: { nombre: string; motivo?: string; desde: Date }[] };
 }
+/** `mal`: segundos que llevaba fallando antes de actuar. `vuelve`: segundos en quedar sano; null si no se sabe. */
+export interface Reinicio { fecha: Date; pieza: string; que: "reinicio" | "se cerró y volvió" | "espera a la base" | "no vuelve"; mal: number | null; vuelve: number | null }
 export interface Aviso { id: string; grave: boolean; titulo: string; detalle: string }
 
 export const porciento = (a: number, b: number) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0);
@@ -37,6 +41,30 @@ export function duracion(ms: number): string {
 }
 
 const HORA = 3_600_000;
+const PIEZAS: Record<string, string> = { portfolio_web: "el sitio", "portfolio-db": "la base de datos", portfolio_nginx: "Nginx", portfolio_redis: "Redis" };
+/** La que queda del sitio sin nombre en la lista es la que habla con Cloudflare. Lo ajeno conserva el suyo. */
+export const nombrePieza = (p: string) => PIEZAS[p] ?? (p.startsWith("portfolio") ? "la conexión con Cloudflare" : p);
+export const conMayuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/** Lee estado/reinicios.json. Lo que no calza se salta: es un archivo que escribe un guion de shell. */
+export function leerReinicios(texto: string | null): Reinicio[] {
+    let d: unknown;
+    try { d = JSON.parse(texto ?? "[]"); } catch { return []; }
+    const n = (x: unknown) => (typeof x === "number" && x >= 0 ? x : null);
+    return (Array.isArray(d) ? d : []).flatMap((x: Record<string, unknown> | null) => {
+        const fecha = new Date(String(x?.fecha)), que = x?.que as Reinicio["que"];
+        if (!x || Number.isNaN(fecha.getTime()) || typeof x.pieza !== "string" || !["reinicio", "se cerró y volvió", "espera a la base", "no vuelve"].includes(que)) return [];
+        return [{ fecha, pieza: x.pieza, que, mal: n(x.mal), vuelve: n(x.vuelve) }];
+    });
+}
+/** Una línea por caso: «Se reinició solo: Nginx. Llevaba 60 s sin responder y volvió en 4 s.» */
+export function contarReinicio(r: Reinicio): string {
+    const p = nombrePieza(r.pieza);
+    if (r.que === "no vuelve") return `${conMayuscula(p)} no vuelve después de tres reinicios en una hora`;
+    if (r.que === "espera a la base") return `No reinicié ${p}: la que falla es la base de datos`;
+    if (r.que === "se cerró y volvió") return `Se cerró y volvió solo: ${p}`;
+    return `Reinicio automático: ${p}${r.mal ? `, tras ${r.mal} s sin responder` : ""}${r.vuelve === null ? ". No se vio volver" : `. Volvió en ${r.vuelve} s`}`;
+}
 /** Qué revisar, lo grave primero. Vacío si todo está bien. */
 export function avisosDe(e: EstadoServidor, ahora = new Date()): Aviso[] {
     const a: Aviso[] = [], pon = (id: string, grave: boolean, titulo: string, detalle: string) => a.push({ id, grave, titulo, detalle });
@@ -49,6 +77,9 @@ export function avisosDe(e: EstadoServidor, ahora = new Date()): Aviso[] {
         if (edad > 30 * HORA) pon("respaldo", true, `El último respaldo es de hace ${duracion(edad)}`, "Debería haber uno por día. Revisa backups/respaldo.log en el servidor.");
     }
     if (e.copiaFuera && !e.copiaFuera.bien) pon("copia-fuera", false, e.copiaFuera.ultima ? `La copia de respaldo no sale por correo desde hace ${duracion(ahora.getTime() - e.copiaFuera.ultima.getTime())}` : "La copia de respaldo por correo nunca ha salido", "El respaldo del día todavía no tiene copia afuera. Revisa backups/respaldo.log en el servidor.");
+    const dia = (e.reinicios ?? []).filter((r) => ahora.getTime() - r.fecha.getTime() < 24 * HORA), rendida = dia.findLast((r) => r.que === "no vuelve" && ahora.getTime() - r.fecha.getTime() < HORA);
+    if (rendida) pon("no-vuelve", true, contarReinicio(rendida), "El servidor dejó de insistir para no empeorarlo. Hay que mirar su registro.");
+    else if (dia.length) pon("reinicios", false, dia.length === 1 ? contarReinicio(dia[0]!) : `${dia.length} reinicios automáticos en el último día`, "Volvió, pero un reinicio tapa la falla, no la arregla: conviene buscar la causa.");
     if (e.disco) { const p = porciento(e.disco.usado, e.disco.total); if (p >= 85) pon("disco", p >= 93, `Al disco le queda ${peso(e.disco.total - e.disco.usado)}`, "Lo que más crece son las imágenes viejas del sitio y los respaldos."); }
     if (e.memoria) { const p = porciento(e.memoria.usada, e.memoria.total); if (p >= 90) pon("memoria", p >= 96, `La memoria está al ${p} %`, "Si sigue así, el sistema empieza a cerrar procesos."); }
     if (e.sitio.tope && porciento(e.sitio.usada, e.sitio.tope) >= 90) pon("sitio", false, "El sitio está cerca de su tope de memoria", "Si lo pasa, el contenedor se reinicia solo y corta las visitas unos segundos.");

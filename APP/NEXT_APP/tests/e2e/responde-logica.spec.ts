@@ -3,8 +3,10 @@ import { runInNewContext } from "node:vm";
 import { execFileSync } from "node:child_process";
 
 import { expect, test } from "@playwright/test";
-import { FALLAS, fechaLarga, urlCommit } from "../../src/lib/fallas";
+import { FALLAS, RECUPERA, fechaLarga, urlCommit } from "../../src/lib/fallas";
+import { DECISIONES } from "../../src/lib/decisiones";
 import { csvSeguimiento, seguimiento, textosSeguimiento, type MedicionCorreo } from "../../src/lib/indice/seguimiento";
+import { RESERVADO } from "./reservado";
 
 /** Lo que el sitio dice de sí mismo tiene que poder comprobarse: el registro de fallas y la segunda medición del correo. */
 const real = JSON.parse(readFileSync("src/data/indice/correo-2026-12-27.json", "utf8")) as MedicionCorreo;
@@ -35,11 +37,13 @@ test("cada falla dice qué pasó, cuánto duró, por qué y qué cambió, en los
     expect([fechaLarga("2026-12-27", "es"), fechaLarga("2026-12-27", "en")]).toEqual(["27 de diciembre de 2026", "December 27, 2026"]);
 });
 
-test("el registro no cuenta dónde ni con qué equipos corre el sitio", () => {
-    for (const f of FALLAS) expect(JSON.stringify(f), f.id).not.toMatch(/contenedor|container|docker/i);
+test("el registro no menciona nada de la lista reservada", () => {
+    test.skip(!RESERVADO);
+    for (const f of [...FALLAS, { id: "recupera", ...RECUPERA }]) expect(JSON.stringify(f), f.id).not.toMatch(RESERVADO!);
 });
 
 test("los commits que cita el registro existen en la historia publicada", () => {
+    for (const v of DECISIONES.flatMap((d) => d.ver)) { const id = /\/commit\/([0-9a-f]{8})$/.exec(v.href)?.[1]; if (id) execFileSync("git", ["merge-base", "--is-ancestor", id, "HEAD"]); }
     for (const f of FALLAS.filter((x) => x.commit)) {
         expect(urlCommit(f)).toMatch(/^https:\/\/github\.com\/TeguiHD\/Portafolio\/commit\/[0-9a-f]{8}$/);
         execFileSync("git", ["merge-base", "--is-ancestor", f.commit!, "HEAD"]);

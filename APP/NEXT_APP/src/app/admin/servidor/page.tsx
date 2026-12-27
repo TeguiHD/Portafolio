@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CircleCheck, RefreshCw, TriangleAlert } from "lucide-react";
 import { verifySuperAdmin } from "@/lib/auth/dal";
 import Link from "next/link";
-import { avisosDe, duracion, peso } from "@/lib/estado-servidor";
+import { avisosDe, contarReinicio, duracion, peso } from "@/lib/estado-servidor";
 import { EnVivo } from "@/modules/admin/visitas/EnVivo";
 import { HistoriaMaquina } from "@/modules/admin/visitas/Historia";
 import { historiaMaquina, maquinaAhora } from "@/services/muestras";
@@ -72,6 +72,18 @@ export default async function Servidor({ searchParams }: { searchParams: Promise
                         ))}
                     </dl>
                 </section>
+
+            <section aria-labelledby="solo">
+                <h2 id="solo" className={`${TITULO} mb-2`}>Lo que se levantó solo</h2>
+                <p className="mb-3 max-w-[72ch] text-sm text-[var(--mut)]">Cada minuto el servidor revisa el sitio, Nginx, Redis y la conexión con Cloudflare, y reinicia lo que no responde. Hasta tres veces por hora; la base de datos nunca.</p>
+                {e.reinicios?.length ? (
+                    <ul className="border-t border-[var(--linea)] text-sm">
+                        {e.reinicios.slice(-10).reverse().map((r) => (
+                            <li key={r.fecha.toISOString() + r.pieza + r.que} className="flex flex-wrap justify-between gap-x-6 border-b border-[var(--linea)] py-3"><span className="text-[var(--txt)]">{contarReinicio(r)}</span><time dateTime={r.fecha.toISOString()} className="text-[var(--mut)]">hace {hace(r.fecha)}</time></li>
+                        ))}
+                    </ul>
+                ) : <p className="vi-vacio border-t border-[var(--linea)]">Nunca ha tenido que actuar.</p>}
+            </section>
 
             {e.base && e.base.tablas.length > 0 && (
                 <section aria-labelledby="tablas">

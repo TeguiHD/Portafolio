@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Compartir } from "@/components/Compartir";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { FALLAS, RUTA_FALLAS, RUTA_INCIDENTS, fechaLarga, urlCommit, type Idioma } from "@/lib/fallas";
+import { FALLAS, RECUPERA, RUTA_FALLAS, RUTA_INCIDENTS, fechaLarga, urlCommit, type Idioma } from "@/lib/fallas";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
@@ -58,6 +58,19 @@ export function Fallas({ idioma }: { idioma: Idioma }) {
                         );
                     })}
                 </div>
+                <section id="recupera" aria-labelledby="fa-recupera">
+                    <div className="ancho fa-recupera">
+                        <div>
+                            <h2 id="fa-recupera">{RECUPERA.titulo[idioma]}</h2>
+                            <p>{RECUPERA.intro[idioma]}</p>
+                        </div>
+                        <dl>
+                            {RECUPERA.puntos.map((p) => (
+                                <div key={p.nombre.es}><dt>{p.nombre[idioma]}</dt><dd>{p.que[idioma]}{p.fuente ? <> <a href={p.fuente.href} target="_blank" rel="noopener noreferrer">{p.fuente.texto[idioma]}</a>.</> : null}</dd></div>
+                            ))}
+                        </dl>
+                    </div>
+                </section>
                 <div className="ancho fa-fin">
                     <p>{t.avisar} <a href="mailto:contacto@devnico.cl">{t.escribe}</a>.</p>
                     <Compartir ruta={t.ruta} titulo={t.titulo} idioma={idioma} />
