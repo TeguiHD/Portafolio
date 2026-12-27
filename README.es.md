@@ -6,26 +6,30 @@ Sitio de **Nicoholas Lopetegui**, desarrollador full stack e ingeniero en inform
 código completo: el sitio público y la plataforma privada que lo acompaña (panel, portal de clientes, cotizaciones y
 finanzas).
 
-[![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)](APP/NEXT_APP)
-[![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](APP/NEXT_APP/package.json)
-[![Prisma](https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma)](APP/NEXT_APP/prisma/schema.prisma)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169e1?logo=postgresql&logoColor=white)](DOCKER)
-[![Playwright](https://img.shields.io/badge/Playwright-2.250%20pruebas-2ead33?logo=playwright&logoColor=white)](APP/NEXT_APP/tests/e2e)
+## Compruébalo
+
+[Lo que ha fallado aquí](https://devnico.cl/fallas), con la causa y el arreglo de cada falla. Y tres cosas que puedes revisar sin creerme:
+
+```bash
+curl -sI https://devnico.cl | grep -i content-security-policy   # qué programas pueden correr
+dig +short TXT _dmarc.devnico.cl                                # qué pasa con un correo falso
+curl https://devnico.cl/.well-known/security.txt                # a quién avisar de una falla
+```
 
 ## Qué hay en el sitio
 
 - **[Servicios](https://devnico.cl/servicios):** desarrollo web a medida, en Chile y a distancia. Tiendas en línea,
   sistemas internos e intranets, y herramientas web y automatizaciones, cada uno con su caso real (por ejemplo, la
   tienda en línea de [FloresDyD](https://floresdyd.cl)).
-- **[Herramientas](https://devnico.cl/herramientas):** 54 herramientas gratuitas, en español y sin registro; 48
+- **[Herramientas](https://devnico.cl/herramientas):** gratuitas, en español y sin registro; casi todas
   funcionan enteras en el navegador. Van de un generador de códigos QR a calculadoras chilenas de sueldo líquido,
   boleta de honorarios, UF y UTM, y un validador de RUT.
 - **[Índice de la Web Chilena](https://devnico.cl/indice-web-chilena):** los sitios de 809 instituciones públicas y
   universidades de Chile, medidos en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y
   directorios. Datos abiertos (CC BY 4.0) y [metodología pública](https://devnico.cl/indice-web-chilena/metodologia).
-- **[Juegos](https://devnico.cl/juegos):** 27, varios chilenos (rayuela, dudo, taca-taca y volantines en 3D, carioca y guerra de
+- **[Juegos](https://devnico.cl/juegos):** varios chilenos (rayuela, dudo, taca-taca y volantines en 3D, carioca y guerra de
   agua). Se juegan contra el bot, de a dos en el mismo equipo o con amigos por enlace. En Turno de noche se arreglan
-  cinco fallas de un servidor desde la consola.
+  las fallas de un servidor desde la consola.
 - **[IA en el navegador](https://devnico.cl/ia):** voz a texto, escribir en el aire, tararear una melodía, dar relieve a una
   foto, recortar cualquier objeto y un títere que copia los movimientos frente a la cámara. Los modelos corren en el equipo de quien visita.
 - **[Investigación](https://devnico.cl/investigacion):** cosas que se desarman en vez de solo leerse: un PLC con su
@@ -84,7 +88,7 @@ flowchart LR
 | **UI** | Tailwind CSS 4, Framer Motion, GSAP, lucide-react |
 | **IA** | OpenRouter/Groq segun modulo y disponibilidad |
 | **Seguridad** | Zero Trust, MFA, RBAC, AuditLog, CSP, SOAR-lite, AbuseIPDB |
-| **Supply chain** | GitHub Actions, CodeQL, Trivy, Gitleaks, Dependabot |
+| **Supply chain** | `pnpm audit` antes de cada versión y Dependabot; CodeQL, Trivy y Gitleaks en pausa |
 
 Pruebas: más de 860 automáticas con Playwright en `APP/NEXT_APP/tests/e2e`; la mayoría abre el sitio en un navegador real.
 
@@ -125,7 +129,7 @@ Portafolio/
 │   ├── tests/e2e/             # Playwright
 │   └── docs/                  # Runbooks, guias, specs y roadmap
 ├── DOCKER/                    # Stack Docker operativo para VPS
-├── .github/workflows/         # CI, CodeQL y security scans
+├── .github/workflows/         # CI, CodeQL y revisiones de seguridad (en pausa)
 └── README.md                  # Vista general del repositorio
 ```
 
@@ -161,7 +165,7 @@ Controles destacados:
 | Respuesta | Lower rate limit, cooldown, MFA step-up, temp block con TTL |
 | Irreversibles | Cola humana obligatoria |
 | Forense | AuditLog, ThreatScoreHistory, ThreatPendingAction |
-| Supply chain | pnpm lockfile unico, CodeQL, Trivy, Gitleaks, Dependabot |
+| Supply chain | pnpm lockfile único, `pnpm audit`, Dependabot; CodeQL, Trivy y Gitleaks en pausa |
 
 Docs clave:
 
