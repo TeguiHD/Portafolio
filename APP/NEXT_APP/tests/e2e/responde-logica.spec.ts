@@ -35,6 +35,10 @@ test("cada falla dice qué pasó, cuánto duró, por qué y qué cambió, en los
     expect([fechaLarga("2026-12-27", "es"), fechaLarga("2026-12-27", "en")]).toEqual(["27 de diciembre de 2026", "December 27, 2026"]);
 });
 
+test("el registro no cuenta dónde ni con qué equipos corre el sitio", () => {
+    for (const f of FALLAS) expect(JSON.stringify(f), f.id).not.toMatch(/contenedor|container|docker/i);
+});
+
 test("los commits que cita el registro existen en la historia publicada", () => {
     for (const f of FALLAS.filter((x) => x.commit)) {
         expect(urlCommit(f)).toMatch(/^https:\/\/github\.com\/TeguiHD\/Portafolio\/commit\/[0-9a-f]{8}$/);
