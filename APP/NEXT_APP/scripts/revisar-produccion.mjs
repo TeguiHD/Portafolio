@@ -1,0 +1,70 @@
+#!/usr/bin/env node
+/**
+ * Lo que se revisa en el sitio publicado después de cada despliegue. Cada revisión está aquí porque algo falló una vez (/fallas) y las
+ * pruebas de antes de publicar no podían verlo: pasaba entre el servidor y quien visita.
+ *
+ *   node scripts/revisar-produccion.mjs                      todo; termina con error si algo no calza
+ *   node scripts/revisar-produccion.mjs --solo=correo,archivos   paginas, programas, archivos o correo
+ *   BASE=https://… node scripts/revisar-produccion.mjs       otra dirección
+ */
+import { createHash } from "node:crypto";
+import { resolveCaa, resolveTxt } from "node:dns/promises";
+import { readFile, readdir, stat } from "node:fs/promises";
+import { join, resolve } from "node:path";
+
+const BASE = (process.env.BASE ?? "https://devnico.cl").replace(/\/$/, ""), RAIZ = resolve(import.meta.dirname, "..");
+const cabeceras = { "user-agent": "revision-portafolio/1.0" };
+const pide = async (ruta, segundos = 30) => fetch(ruta.startsWith("http") ? ruta : BASE + ruta, { headers: cabeceras, signal: AbortSignal.timeout(segundos * 1000) });
+/** De a `n` a la vez: más rápido, Cloudflare empieza a responder 429. */
+async function porTandas(lista, n, f) { const cola = [...lista.entries()], salida = []; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = cola.shift());) salida[x[0]] = await f(x[1]); })); return salida; }
+async function archivos(dir, sirve) {
+    const hay = await readdir(join(RAIZ, dir), { recursive: true, withFileTypes: true });
+    return hay.filter((e) => e.isFile() && sirve(e.name)).map((e) => join(e.parentPath, e.name));
+}
+
+const REVISIONES = {
+    /** Todas las direcciones del mapa del sitio y las ventanas del modo escritorio, que no salen en él. */
+    async paginas() {
+        const mapa = await (await pide("/sitemap.xml")).text(), registro = await readFile(join(RAIZ, "src/lib/tool-registry.ts"), "utf8");
+        const todas = [...new Set([...[...mapa.matchAll(/<loc>([^<]+)/g)].map((m) => m[1].replace(/^https?:\/\/[^/]+/, "") || "/"), ...[...registro.matchAll(/slug: "([^"]+)"/g)].map((m) => `/escritorio/app/${m[1]}`)])];
+        const malas = (await porTandas(todas, 3, async (r) => { try { const x = await pide(r); await x.arrayBuffer(); return x.status === 200 ? null : `${x.status} ${r}`; } catch (e) { return `${e.name} ${r}`; } })).filter(Boolean);
+        return { dice: `${todas.length} direcciones`, malas };
+    },
+    /** Los programas sueltos de /ia, tal como los pide la página: lo que entrega Cloudflare tiene que ser lo que se publicó. */
+    async programas() {
+        const textos = await Promise.all((await archivos("src", (n) => /\.tsx?$/.test(n))).map((f) => readFile(f, "utf8")));
+        const rutas = [...new Set(textos.flatMap((t) => [...t.matchAll(/"(\/ia\/[a-z0-9-]+(?:\.worker)?\.m?js\?v=[0-9a-f]+)"/g)].map((m) => m[1])))];
+        const huella = (b) => createHash("sha256").update(b).digest("hex");
+        const malas = (await porTandas(rutas, 3, async (r) => { const [mio, suyo] = [await readFile(join(RAIZ, "public", r.split("?")[0])), Buffer.from(await (await pide(r)).arrayBuffer())]; return huella(mio) === huella(suyo) ? null : `no es el publicado: ${r}`; })).filter(Boolean);
+        return { dice: `${rutas.length} programas de IA`, malas };
+    },
+    /** Los archivos de más de 60 MB, completos y sin pasar por la copia de Cloudflare: así recorren el mismo camino que la primera visita. */
+    async archivos() {
+        const grandes = []; for (const f of await archivos("public/ia", (n) => /\.(onnx|bin|wasm)$/.test(n))) { const { size } = await stat(f); if (size > 60e6) grandes.push([f, size]); }
+        const malas = [];
+        for (const [f, size] of grandes) {
+            const ruta = f.slice(join(RAIZ, "public").length); let n = 0;
+            try { const x = await pide(`${ruta}?revision=${Date.now()}`, 240); for await (const t of x.body) n += t.length; if (x.status !== 200) malas.push(`${x.status} ${ruta}`); else if (n !== size) malas.push(`llegaron ${n} de ${size} bytes: ${ruta}`); }
+            catch (e) { malas.push(`se cortó a los ${n} de ${size} bytes (${e.name}): ${ruta}`); }
+        }
+        return { dice: `${grandes.length} archivos de más de 60 MB`, malas: grandes.length ? malas : ["no encontré los archivos grandes para comparar"] };
+    },
+    /** Los registros que impiden escribir correos a nombre del dominio y sacar certificados en cualquier parte. */
+    async correo() {
+        const dominio = new URL(BASE).hostname, txt = async (n) => (await resolveTxt(n).catch(() => [])).map((p) => p.join("")), malas = [];
+        const dmarc = (await txt(`_dmarc.${dominio}`)).find((t) => t.startsWith("v=DMARC1")) ?? "", spf = (await txt(dominio)).find((t) => t.startsWith("v=spf1")) ?? "";
+        if (!/\bp=(quarantine|reject)\b/.test(dmarc)) malas.push(`DMARC no protege: «${dmarc || "sin registro"}»`);
+        if (!/[~-]all\b/.test(spf)) malas.push(`SPF no cierra la lista: «${spf || "sin registro"}»`);
+        if (!(await resolveCaa(dominio).catch(() => [])).some((c) => c.issue)) malas.push("no hay registro CAA");
+        return { dice: "DMARC, SPF y CAA", malas };
+    },
+};
+
+const pedidas = process.argv.find((a) => a.startsWith("--solo="))?.slice(7).split(",") ?? Object.keys(REVISIONES);
+const raras = pedidas.filter((p) => !(p in REVISIONES)); if (raras.length) { console.error(`No conozco: ${raras.join(", ")}`); process.exit(2); }
+let fallas = 0;
+for (const p of pedidas) {
+    const t = Date.now(); let r; try { r = await REVISIONES[p](); } catch (e) { r = { dice: p, malas: [`no se pudo revisar: ${e.message}`] }; }
+    fallas += r.malas.length; console.log(`${r.malas.length ? "MAL " : "bien"}  ${r.dice} (${Math.round((Date.now() - t) / 1000)} s)`); for (const m of r.malas) console.log(`      ${m}`);
+}
+process.exit(fallas ? 1 : 0);

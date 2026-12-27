@@ -5,11 +5,15 @@
  */
 export type Idioma = "es" | "en";
 type Texto = Record<Idioma, string>;
-export interface Falla { id: string; /** El día en que se supo. */ fecha: string; titulo: Texto; duro: Texto; paso: Texto; causa: Texto; cambio: Texto; commit?: string; /** Lo que cualquiera puede correr para comprobar el arreglo. */ comprobar?: string }
+export interface Falla { id: string; /** El día en que se supo. */ fecha: string; titulo: Texto; duro: Texto; paso: Texto; causa: Texto; cambio: Texto; commit?: string; /** Lo que cualquiera puede correr para comprobar el arreglo. */ comprobar?: string;
+    /** Qué lo vigila ahora: sin esto la falla no está cerrada. `archivo`, desde la raíz del repositorio. */
+    vigila: { que: Texto; archivo: string } }
 
 export const RUTA_FALLAS = "/fallas", RUTA_INCIDENTS = "/en/incidents";
-const REPO = "https://github.com/TeguiHD/Portafolio/commit/";
-export const urlCommit = (f: Falla) => (f.commit ? REPO + f.commit : null);
+const REPO = "https://github.com/TeguiHD/Portafolio";
+export const urlCommit = (f: Falla) => (f.commit ? `${REPO}/commit/${f.commit}` : null);
+export const urlVigila = (f: Falla) => `${REPO}/blob/main/${f.vigila.archivo}`;
+const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/NEXT_APP/tests/e2e/";
 
 export const FALLAS: Falla[] = [
     {
@@ -28,6 +32,10 @@ export const FALLAS: Falla[] = [
             es: "El registro está publicado y pide apartar los correos falsos. El revisor ahora lleva a la revisión del correo.",
             en: "The record is published and asks for forged mail to be quarantined. The checker now links to the email check.",
         },
+        vigila: { archivo: REVISION, que: {
+            es: "Después de cada publicación se consulta el registro. Si falta o deja de pedir que se aparten los falsos, la revisión falla.",
+            en: "After each release the record is looked up. If it is missing or stops asking for forged mail to be set aside, the check fails.",
+        } },
     },
     {
         id: "programas-viejos", fecha: "2026-12-26", commit: "8b3f2ecb",
@@ -42,6 +50,10 @@ export const FALLAS: Falla[] = [
             es: "La dirección de cada programa lleva una huella de su contenido, y cada publicación compara lo que recibe el público con lo que se publicó.",
             en: "Every script address now carries a fingerprint of its content, and each release compares what the public receives with what was published.",
         },
+        vigila: { archivo: REVISION, que: {
+            es: "Después de cada publicación se baja cada programa como lo recibe el público y se compara, byte por byte, con el publicado.",
+            en: "After each release every script is downloaded the way the public gets it and compared, byte by byte, with the published one.",
+        } },
     },
     {
         id: "cabeceras", fecha: "2026-12-26",
@@ -56,6 +68,10 @@ export const FALLAS: Falla[] = [
             es: "Subí el límite. La revisión que recorre el sitio después de publicar ahora también abre esas ventanas.",
             en: "I raised the limit. The crawl that runs after each release now opens those windows too.",
         },
+        vigila: { archivo: REVISION, que: {
+            es: "Después de cada publicación se abren todas las direcciones del sitio, con las ventanas del modo escritorio incluidas.",
+            en: "After each release every address on the site is opened, including the desktop mode windows.",
+        } },
     },
     {
         id: "descargas", fecha: "2026-12-25",
@@ -67,6 +83,10 @@ export const FALLAS: Falla[] = [
             en: "The web server parked unsent data in a 32 MB space and dropped the download when it filled up.",
         },
         cambio: { es: "Ya no usa ese espacio: envía al ritmo del que recibe. Los dos archivos bajan completos.", en: "It no longer uses that space and sends at the pace of the receiver. Both files download in full." },
+        vigila: { archivo: REVISION, que: {
+            es: "Después de cada publicación se bajan completos los archivos de más de 60 MB, sin pasar por copias guardadas.",
+            en: "After each release every file over 60 MB is downloaded in full, bypassing cached copies.",
+        } },
     },
     {
         id: "firefox", fecha: "2026-12-24", commit: "d8214365",
@@ -84,6 +104,10 @@ export const FALLAS: Falla[] = [
             es: "Una prueba compara esas variables en todos los programas gráficos, y antes de publicar las páginas con 3D se abren también en Firefox.",
             en: "A test compares those variables across every shader, and pages with 3D are also opened in Firefox before a release.",
         },
+        vigila: { archivo: `${PRUEBAS}sombreadores-logica.spec.ts`, que: {
+            es: "Una prueba compara las precisiones de todos los programas gráficos antes de publicar.",
+            en: "A test compares the precisions of every shader before each release.",
+        } },
     },
     {
         id: "sin-servicio", fecha: "2026-12-21",
@@ -95,6 +119,10 @@ export const FALLAS: Falla[] = [
             es: "Cloudflare guarda una copia de las páginas y la muestra si el servidor no responde. Los formularios y las salas de juego todavía lo necesitan.",
             en: "Cloudflare keeps a copy of the pages and serves it when the server does not answer. Forms and game rooms still need the server.",
         },
+        vigila: { archivo: "infra/vigia/logica.mjs", que: {
+            es: "Un vigía que corre fuera del sitio lo revisa cada dos minutos y me escribe a la tercera falla seguida.",
+            en: "A watcher that runs outside the site checks it every two minutes and emails me on the third failure in a row.",
+        } },
     },
     {
         id: "primera-visita", fecha: "2026-12-16", commit: "12e32feb",
@@ -109,6 +137,10 @@ export const FALLAS: Falla[] = [
             en: "The lock screen inherited the exit animation of the boot screen, so it was invisible with the desktop still locked underneath.",
         },
         cambio: { es: "Cada pantalla tiene su propio elemento, y una prueba entra como alguien que nunca ha venido.", en: "Each screen has its own element, and a test now enters as someone who has never been there." },
+        vigila: { archivo: `${PRUEBAS}escritorio-detalles.spec.ts`, que: {
+            es: "Una prueba recorre la primera visita completa, desde el encendido hasta abrir una ventana.",
+            en: "A test walks through a whole first visit, from the boot screen to an open window.",
+        } },
     },
     {
         id: "reinicio", fecha: "2026-11-27",
@@ -117,6 +149,10 @@ export const FALLAS: Falla[] = [
         paso: { es: "El servidor se reinició y hubo que levantar el sitio a mano.", en: "The server rebooted and the site had to be started by hand." },
         causa: { es: "Uno de los servicios que lo levantan se cayó al partir.", en: "One of the services that start it crashed on boot." },
         cambio: { es: "Corregí el arranque. El 7 de diciembre lo reinicié para probarlo y el sitio volvió solo.", en: "I fixed the startup. On December 7 I rebooted it as a test and the site came back on its own." },
+        vigila: { archivo: "APP/NEXT_APP/src/lib/caidas.ts", que: {
+            es: "Si el servidor pasa 20 minutos sin funcionar, mi panel abre un caso que no se cierra hasta anotar la causa y qué cambié.",
+            en: "If the server is down for 20 minutes, my admin panel opens a case that stays open until I write down the cause and what I changed.",
+        } },
     },
 ];
 
@@ -156,8 +192,8 @@ export const RECUPERA: { titulo: Texto; intro: Texto; puntos: { nombre: Texto; q
         {
             nombre: { es: "Quién busca la causa", en: "Who finds the cause" },
             que: {
-                es: "Yo, con IA para leer registros y proponer causas. No la dejo corregir sola: en una prueba pública de mayo de 2026, los mejores modelos sacaron menos de la mitad del puntaje.",
-                en: "I do, using AI to read logs and suggest causes. I do not let it fix things unattended: in a public benchmark from May 2026, the best models scored under half.",
+                es: "Yo, con IA para leer registros y proponer causas. Cada caída queda abierta en mi panel hasta que escribo por qué pasó y qué cambié. A la IA no la dejo corregir sola: en una prueba pública de mayo de 2026, los mejores modelos sacaron menos de la mitad del puntaje.",
+                en: "I do, using AI to read logs and suggest causes. Every outage stays open in my admin panel until I write down why it happened and what I changed. I do not let AI fix things unattended: in a public benchmark from May 2026, the best models scored under half.",
             },
             fuente: { texto: { es: "ITBench-AA, de IBM Research", en: "ITBench-AA, by IBM Research" }, href: PRUEBA_IA },
         },

@@ -19,6 +19,11 @@ const viva = async (page: Page) => { await irA(page, 0.1); await expect(historia
 
 test.beforeEach(async ({ page }) => { await page.route("**/api/analytics**", (r) => r.fulfill({ status: 204 })); });
 
+test("con la escena armada, el enlace del texto también se toca", async ({ page }) => {
+    await page.goto("/"); await viva(page); await irA(page, 3);
+    await page.getByRole("link", { name: "Así lo hago aquí" }).click(); await expect(page).toHaveURL(/\/fallas$/);
+});
+
 test("no se arma hasta que la persona empieza a bajar", async ({ page }) => {
     await page.goto("/"); await page.waitForLoadState("load"); await page.waitForTimeout(1200);
     await expect(lienzo(page)).toHaveCount(0);

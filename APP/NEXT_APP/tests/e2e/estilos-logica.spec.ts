@@ -64,3 +64,11 @@ test("una variable registrada con @property no la usa otra sección", () => {
         for (const [otra, t] of css) if (otra !== de && new RegExp(`${nombre}(?![\\w-])`).test(t)) mal.push(`${nombre} (${de}): ${otra}`);
     expect([...new Set(mal)].sort()).toEqual([]);
 });
+
+/** «:is(> a)» no es CSS válido: el navegador bota esa parte sin avisar. El 27-12-2026 dejó los botones de la historia sin responder al toque. */
+test("ningún :is, :where o :not parte con «>», «+» o «~»", () => {
+    const malos: string[] = [];
+    for (const f of archivos(RAIZ)) for (const [grupo] of limpio(f).matchAll(/:(?:is|where|not)\((?:[^(){}]|\((?:[^(){}]|\([^(){}]*\))*\))*\)/g))
+        if (/[(,]\s*[>+~]/.test(grupo.replace(/:has\([^()]*\)/g, ""))) malos.push(`${f.slice(RAIZ.length + 1)}: ${grupo}`);
+    expect(malos).toEqual([]);
+});

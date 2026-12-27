@@ -155,7 +155,7 @@ export function escena(s: number, ramo: number, actos: Actos = TERMINADOS, equip
                 // Un equipo deja de responder; el vigilante corre hasta él, baja, lo devuelve a su lugar y las luces vuelven.
                 ...porCada(EQUIPOS, (i) => ({ [`equipo:${i}`]: i === equipo ? caido : 0, [`verde:${i}`]: i === equipo && sinLuz ? 0 : 1, [`roja:${i}`]: i === equipo && sinLuz ? Math.max(0.01, caido) : 0 })),
                 ...Object.fromEntries(["carro", "cuerda", "ojo"].map((k) => [k, parejo(tf, 1.7, 2.9) * (1 - parejo(tf, 6.4, 7.6)) + bajada(equipo) * tramo(tf, 2.9, 3.9) * (1 - tramo(tf, 5.4, 6.4))])),
-                ...ahora("pulso", !sinLuz), ...ahora("punto", !sinLuz), ...ahora("plano", sinLuz), "nota:0": parejo(tf, 1.2, 1.4), "nota:1": parejo(tf, 4.3, 4.5), "nota:2": parejo(tf, 5.1, 5.3),
+                ...ahora("pulso", !sinLuz), ...ahora("punto", !sinLuz), ...ahora("plano", sinLuz), "nota:0": parejo(tf, 1.2, 1.4), "nota:1": parejo(tf, 4.9, 5.1), "nota:2": parejo(tf, 5.6, 5.8),
             },
         },
         oficina: {

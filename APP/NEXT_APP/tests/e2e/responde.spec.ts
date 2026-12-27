@@ -19,6 +19,7 @@ for (const [ruta, h1, otra, idioma] of [["/fallas", "Lo que ha fallado", "/en/in
         await expect(page.locator(`main a[href="${otra}"]`)).toHaveCount(1);
         await expect(page.locator(`link[rel="alternate"][hreflang="${idioma === "es" ? "en" : "es"}"]`)).toHaveAttribute("href", new RegExp(`${otra}$`));
         await expect(page.locator('main a[href*="/commit/"]')).toHaveCount(FALLAS.filter((f) => f.commit).length);
+        await expect(page.locator('main a[href*="/blob/main/"]')).toHaveCount(FALLAS.length);
         await sinDesborde(page, ruta);
         await page.goto(`${ruta}#${FALLAS[4]!.id}`); await expect(page.locator(`#${FALLAS[4]!.id} h2`)).toBeInViewport();
     });

@@ -3,7 +3,7 @@ import { runInNewContext } from "node:vm";
 import { execFileSync } from "node:child_process";
 
 import { expect, test } from "@playwright/test";
-import { FALLAS, RECUPERA, fechaLarga, urlCommit } from "../../src/lib/fallas";
+import { FALLAS, RECUPERA, fechaLarga, urlCommit, urlVigila } from "../../src/lib/fallas";
 import { DECISIONES } from "../../src/lib/decisiones";
 import { csvSeguimiento, seguimiento, textosSeguimiento, type MedicionCorreo } from "../../src/lib/indice/seguimiento";
 import { RESERVADO } from "./reservado";
@@ -31,10 +31,16 @@ test("los textos del seguimiento llevan sus propias cifras y no dicen que avanz�
 });
 
 test("cada falla dice qué pasó, cuánto duró, por qué y qué cambió, en los dos idiomas", () => {
-    for (const f of FALLAS) for (const i of ["es", "en"] as const) for (const t of [f.titulo, f.duro, f.paso, f.causa, f.cambio]) expect(t[i].trim(), `${f.id} ${i}`).not.toBe("");
+    for (const f of FALLAS) for (const i of ["es", "en"] as const) for (const t of [f.titulo, f.duro, f.paso, f.causa, f.cambio, f.vigila.que]) expect(t[i].trim(), `${f.id} ${i}`).not.toBe("");
     expect(new Set(FALLAS.map((f) => f.id)).size).toBe(FALLAS.length);
     expect(FALLAS.map((f) => f.fecha)).toEqual(FALLAS.map((f) => f.fecha).toSorted().reverse());
     expect([fechaLarga("2026-12-27", "es"), fechaLarga("2026-12-27", "en")]).toEqual(["27 de diciembre de 2026", "December 27, 2026"]);
+});
+
+// Corregir no alcanza: sin algo que la vigile, la misma falla puede volver y nadie se entera.
+test("cada falla tiene algo que la vigila, y ese archivo está en el repositorio", () => {
+    const suyos = execFileSync("git", ["ls-files", "--cached", "--others", "--exclude-standard", "--full-name", ":/APP/NEXT_APP", ":/infra"], { encoding: "utf8" }).split("\n");
+    for (const f of FALLAS) { expect(suyos, f.id).toContain(f.vigila.archivo); expect(urlVigila(f), f.id).toBe(`https://github.com/TeguiHD/Portafolio/blob/main/${f.vigila.archivo}`); }
 });
 
 test("el registro no menciona nada de la lista reservada", () => {

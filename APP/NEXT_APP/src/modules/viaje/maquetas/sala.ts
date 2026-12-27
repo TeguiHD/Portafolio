@@ -98,7 +98,7 @@ function aviso(k: Kit) {
     k.pieza("pulso", () => aqui(() => { trazo(verde, latido); k.rotulo("Todo responde", -0.3, 0.6, 0.02, 1.44, 0.18, emite(verde, 1)); }), { mueve: hay });
     k.pieza("plano", () => aqui(() => { trazo(rojo, () => 0); k.rotulo("No responde", -0.4, 0.6, 0.02, 1.24, 0.18, emite(rojo, 1)); }), { mueve: hay });
     k.pieza("punto", () => aqui(() => k.bola(-1, 0.04, 0.04, 0.045, 0.045, 0.02, emite(0xffffff, 1), 8, 4)), { mueve: (p, f, t) => { const u = (t * 0.42) % 1; hay(p, f); p.mueve(0, latido(-1 + 2 * u), -2 * u); } });
-    for (const [i, texto] of ["03:12 dejó de responder", "03:12 se reinició solo", "03:13 volvió"].entries()) k.pieza(`nota:${i}`, () => aqui(() => { const a = [1.86, 1.72, 1.02][i]; k.rotulo(texto, -1.04 + a / 2, -0.3 - i * 0.165, 0.02, a, 0.115, emite([0xffa59c, 0xd5e4ea, 0x8ff0bf][i], 1)); }), { mueve: hay });
+    for (const [i, texto] of ["03:12 dejó de responder", "03:13 volvió al reiniciar", "Falta buscar la causa"].entries()) k.pieza(`nota:${i}`, () => aqui(() => { const a = [1.86, 1.94, 1.7][i]; k.rotulo(texto, -1.04 + a / 2, -0.3 - i * 0.165, 0.02, a, 0.115, emite([0xffa59c, 0x8ff0bf, 0xffd27a][i], 1)); }), { mueve: hay });
 }
 
 function frente(k: Kit) {

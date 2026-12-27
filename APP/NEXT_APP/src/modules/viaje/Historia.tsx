@@ -163,8 +163,8 @@ export function Historia() {
                     {otraVez("pedido", "Ver el pedido de nuevo")}
                 </>)}
                 {paso(3, "noche", <>
-                    <h3>Algo se cae y se levanta solo</h3>
-                    <p>A las 3:12 se cae el equipo de los pagos. El sistema lo nota, lo reinicia y lo deja anotado. Tú sigues durmiendo, y yo busco la causa.</p>
+                    <h3>Algo se cae, y reiniciar no basta</h3>
+                    <p>A las 3:12 los pagos dejan de responder. El sistema reinicia el equipo y vuelven, pero el caso sigue abierto: en la mañana busco la causa, la corrijo y dejo una prueba para que no se repita. <Link href="/fallas">Así lo hago aquí</Link>.</p>
                     {otraVez("falla", "Botar otro equipo")}
                 </>)}
                 {paso(4, "dia", <>
