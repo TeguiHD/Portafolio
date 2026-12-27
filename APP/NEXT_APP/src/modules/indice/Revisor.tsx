@@ -63,6 +63,7 @@ export function Revisor() {
                         ))}
                     </ul>
                     <p className="ix-enlaces">
+                        <a className="enlace-ir" href={`/herramientas/dns?dominio=${encodeURIComponent(new URL(r.urlFinal).hostname.replace(/^www\./, ""))}&ver=correo`}>Revisar el correo de este dominio</a>
                         <a className="enlace-ir" href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(r.urlFinal)}&form_factor=mobile`} target="_blank" rel="noopener noreferrer">Medir velocidad y accesibilidad en PageSpeed Insights</a>
                         {fallas.length > 0 && <a className="enlace-ir" href="/#contacto">Pedir ayuda para arreglarlo</a>}
                     </p>

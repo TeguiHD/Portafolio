@@ -5,13 +5,18 @@
  */
 import edicionActual from "@/data/indice/2026-12.json";
 import edicionNoviembre from "@/data/indice/2026-11.json";
+import correo from "@/data/indice/correo-2026-12-27.json";
 import { RUTA, periodoMedicion as periodo, recordar, type Edicion, type IdCategoria } from "./calculos";
+import type { MedicionCorreo } from "./seguimiento";
 
 export * from "./calculos";
 
 export const EDICION = edicionActual as unknown as Edicion;
 /** Las ediciones con datos descargables (la vigente primero): sus direcciones citadas siguen funcionando. */
 export const EDICIONES = [EDICION, edicionNoviembre as unknown as Edicion];
+/** El correo de las mismas instituciones, medido de nuevo un mes después (scripts/indice/seguimiento.mjs). */
+export const CORREO = correo as unknown as MedicionCorreo;
+export const ARCHIVO_CORREO = `correo-${CORREO.despues}.csv`;
 const porCategoria = Map.groupBy(EDICION.sitios, (s) => s.categoria);
 /** Siempre el mismo arreglo por categoría: así `recordar` (calculos.ts) reconoce sus cuentas. */
 export const sitiosDe = (categoria: IdCategoria) => porCategoria.get(categoria) ?? [];

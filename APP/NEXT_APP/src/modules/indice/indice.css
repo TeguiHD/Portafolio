@@ -5,6 +5,7 @@
 .ix h2 { margin: 0; font-size: clamp(32px, calc(4.4vw / var(--z, 1)), 58px); font-weight: 800; letter-spacing: -.025em; line-height: 1; }
 .ix h3 { margin: 0; letter-spacing: -.025em; }
 .ix .ix-bloque { padding-block: 72px; }
+.ix .ix-bloque h2[id] { scroll-margin-top: 92px; }
 
 /* --- Cabecera --- */
 #inicio.ix-cab { padding-block: 22px 64px; min-height: auto; }

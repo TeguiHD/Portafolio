@@ -141,7 +141,7 @@ export default function Metodologia() {
                             <p className="ix-enlaces">
                                 <a className="enlace-ir" href={urlDatos("csv")} download>Descargar CSV</a>
                                 <a className="enlace-ir" href={urlDatos("json")} download>Descargar JSON</a>
-                                <a className="enlace-ir" href="https://github.com/TeguiHD/Portafolio/tree/ui/portada/APP/NEXT_APP/scripts/indice" rel="noopener" target="_blank">Código del medidor</a>
+                                <a className="enlace-ir" href="https://github.com/TeguiHD/Portafolio/tree/main/APP/NEXT_APP/scripts/indice" rel="noopener" target="_blank">Código del medidor</a>
                             </p>
                             <div className="ix-cita">
                                 <h3>Cita este estudio</h3>

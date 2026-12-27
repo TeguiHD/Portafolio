@@ -1,13 +1,14 @@
-import { EDICIONES, categoriaPorId, notaIndice, type Edicion } from "@/lib/indice/datos";
+import { ARCHIVO_CORREO, CORREO, EDICIONES, categoriaPorId, notaIndice, type Edicion } from "@/lib/indice/datos";
 import { DIMENSIONES } from "@/lib/indice/textos-dimensiones";
+import { csvSeguimiento } from "@/lib/indice/seguimiento";
 import { CONTROLES, puntajeRevision } from "@/lib/indice/revision";
 
-/** Los datos abiertos de la edición: /indice-web-chilena/datos/AAAA-MM.csv y .json (licencia CC BY 4.0). */
+/** Los datos abiertos de la edición: /indice-web-chilena/datos/AAAA-MM.csv y .json, y la segunda medición del correo (licencia CC BY 4.0). */
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-    return EDICIONES.flatMap((e) => [{ archivo: `${e.edicion}.csv` }, { archivo: `${e.edicion}.json` }]);
+    return [{ archivo: ARCHIVO_CORREO }, ...EDICIONES.flatMap((e) => [{ archivo: `${e.edicion}.csv` }, { archivo: `${e.edicion}.json` }])];
 }
 
 /** Una celda CSV: entre comillas si lleva coma, comillas o salto; y sin fórmulas (una celda que empieza con = + - @ se abre como fórmula en Excel). */
@@ -39,6 +40,7 @@ function csv(edicion: Edicion): string {
 export async function GET(_: Request, { params }: { params: Promise<{ archivo: string }> }) {
     const { archivo } = await params;
     const cabeceras = { "Cache-Control": "public, max-age=3600, s-maxage=86400", "X-Content-Type-Options": "nosniff" };
+    if (archivo === ARCHIVO_CORREO) return new Response(`\ufeff${csvSeguimiento(CORREO)}`, { headers: { ...cabeceras, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="indice-web-chilena-${ARCHIVO_CORREO}"` } });
     for (const e of EDICIONES) {
         if (archivo === `${e.edicion}.csv`) {
             return new Response(csv(e), { headers: { ...cabeceras, "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="indice-web-chilena-${e.edicion}.csv"` } });

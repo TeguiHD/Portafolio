@@ -6,8 +6,10 @@ import { Compartir } from "@/components/Compartir";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
-import { EDICION, RUTA, categoriaPorId, nombreEdicion, periodoMedicion, resumen, urlDatos } from "@/lib/indice/datos";
+import { ARCHIVO_CORREO, CORREO, EDICION, RUTA, categoriaPorId, nombreEdicion, periodoMedicion, resumen, urlDatos } from "@/lib/indice/datos";
 import { porRegion, porTipo, titulares, type Cuenta, type FilaPrensa } from "@/lib/indice/prensa";
+import { textosSeguimiento } from "@/lib/indice/seguimiento";
+import { SITE_URL } from "@/lib/seo/metadata";
 import { citaIndice } from "@/lib/indice/textos";
 import { Copiar } from "@/modules/indice/Cliente";
 import "@/modules/sobre-mi/sobre-mi.css";
@@ -38,7 +40,7 @@ function Tabla({ id, filas, primera, leyenda, enlace }: { id: string; filas: Fil
 }
 
 export default function Prensa() {
-    const r = resumen(EDICION.sitios);
+    const r = resumen(EDICION.sitios), correo = textosSeguimiento(CORREO, `${SITE_URL}${PAGINA}`);
     return (
         <Esqueleto portada>
             <JsonLd schema={[breadcrumbSchema(trail)]} />
@@ -64,6 +66,18 @@ export default function Prensa() {
                                 </li>
                             ))}
                         </ul>
+                    </Vista>
+                </section>
+
+                <section className="ix-bloque" aria-labelledby="ix-correo">
+                    <Vista className="ancho">
+                        <h2 id="ix-correo"><span className="linea-r"><span>Un mes después</span></span></h2>
+                        <div className="ix-titulares" data-sube="">
+                            <h3 id="ix-correo-dato">{correo.titular}</h3>
+                            <p>{correo.explica}</p>
+                            <Copiar texto={correo.cita} etiqueta="Copiar con la fuente" describe="ix-correo-dato" />
+                            <p className="ix-enlaces"><a className="enlace-ir" href={`${RUTA}/datos/${ARCHIVO_CORREO}`} download>Descargar los {correo.total} dominios en CSV</a></p>
+                        </div>
                     </Vista>
                 </section>
 
