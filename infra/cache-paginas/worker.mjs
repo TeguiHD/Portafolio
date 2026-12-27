@@ -24,7 +24,8 @@ const FRESCO_S = 60
 const MAXIMO_S = 24 * 3600
 // Páginas con datos del momento (precio en la portada, titulares en el blog).
 const MAXIMO_POR_RUTA = { '/': 3600, '/blog': 3600 }
-const RUTA = /^\/(?:|(?:blog|herramientas|servicios|indice-web-chilena|escritorio|juegos|ia)(?:\/[a-z0-9][a-z0-9-]*){0,4}|sobre-mi|contacto|terminos|privacidad|como-se-hizo|3d)$/
+// «Señales» queda fuera: muestra otra cosa a quien entró con su clave.
+const RUTA = /^\/(?:|(?:blog|herramientas|servicios|indice-web-chilena|escritorio|juegos|ia|en|investigacion(?!\/senales))(?:\/[a-z0-9][a-z0-9-]*){0,4}|sobre-mi|contacto|terminos|privacidad|como-se-hizo|3d)$/
 const COOKIE_DE_SESION = /(?:authjs|next-auth)\./
 const CABECERA_QUE_CAMBIA_LA_RESPUESTA = /^(?:rsc|range|next-.*|x-nextjs-.*|x-middleware-.*|x-now-route-matches)$/
 // No se copian a la respuesta guardada: son de la conexión, de Cloudflare o propias de cada petición.
@@ -33,8 +34,8 @@ const NO_GUARDAR = new Set(['content-encoding', 'content-length', 'transfer-enco
     'cache-control', 'vary', 'expires', 'pragma', 'etag', 'last-modified', 'cf-ray', 'cf-cache-status'])
 // Las agrega la caché de Cloudflare al devolver la copia; el origen no las manda.
 const NO_ENTREGAR = new Set(['age', 'accept-ranges', 'last-modified', 'etag', 'expires', 'cache-control', 'cf-cache-status'])
-// Lo que tiene copia de respaldo. La investigación no se guarda en la caché, pero sí en el espejo.
-const RUTA_ESPEJO = new RegExp(RUTA.source.replace('juegos|ia)', 'juegos|ia|investigacion)').replace('sobre-mi|', 'sobre-mi|ar|llms\\.txt|robots\\.txt|sitemap\\.xml|'))
+// Lo que tiene copia de respaldo: lo mismo, más lo que se pide poco.
+const RUTA_ESPEJO = new RegExp(RUTA.source.replace('sobre-mi|', 'sobre-mi|ar|llms\\.txt|robots\\.txt|sitemap\\.xml|novedades\\.xml|'))
 // Los que da Cloudflare o nginx cuando el sitio no está. Un 500, un 503 o un 429 los responde el sitio mismo.
 const CAIDO = new Set([502, 504, 520, 521, 522, 523, 524, 525, 526, 530])
 const AGENTE = 'Mozilla/5.0 (compatible; cache-paginas; +https://devnico.cl)'

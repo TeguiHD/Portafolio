@@ -132,13 +132,13 @@ test('la página de crear un amigo secreto es igual para todos y sí se guarda',
     assert.equal(guardado.size, 1)
 })
 
-test('los juegos, la IA y el taller 3D se guardan; sus imágenes, una sala por enlace y la investigación no', async () => {
+test('los juegos, la IA y el taller 3D se guardan; sus imágenes y una sala por enlace no', async () => {
     for (const ruta of ['/juegos', '/juegos/comuna', '/ia', '/ia/voz', '/3d']) {
         assert.equal((await pedir(ruta)).headers.get('x-cache-paginas'), 'origen', ruta)
         assert.equal((await pedir(ruta)).headers.get('x-cache-paginas'), 'guardada', ruta)
     }
     const n = guardado.size
-    for (const ruta of ['/juegos/la-feria.avif', '/juegos/pichanga?sala=abc', '/investigacion', '/3d/esquina.glb', '/iax']) assert.equal((await pedir(ruta)).headers.get('x-cache-paginas'), null, ruta)
+    for (const ruta of ['/juegos/la-feria.avif', '/juegos/pichanga?sala=abc', '/3d/esquina.glb', '/iax']) assert.equal((await pedir(ruta)).headers.get('x-cache-paginas'), null, ruta)
     assert.equal(guardado.size, n)
 })
 
@@ -191,4 +191,12 @@ test('la caída se puede simular solo con la clave de prueba', async () => {
     assert.equal((await pedir('/contacto', { ...caida, 'x-cache-paginas-prueba': 'k1' }, env)).status, 530, 'sin copia se ve el error')
     for (const c of [caida, { ...caida, 'x-cache-paginas-prueba': 'otra' }]) { guardado.clear(); assert.equal((await pedir('/blog', c, env)).headers.get('x-cache-paginas'), 'origen') }
     guardado.clear(); assert.equal((await pedir('/blog', { ...caida, 'x-cache-paginas-prueba': 'undefined' }, conEspejo(['/blog']))).headers.get('x-cache-paginas'), 'origen', 'sin clave puesta no hay simulación')
+})
+
+test('la investigación y las páginas en inglés se guardan; «señales», que cambia con su clave, no pasa por la caché', async () => {
+    guardado.clear(); respuestaOrigen = () => pagina()
+    for (const r of ['/investigacion', '/investigacion/veneno', '/investigacion/hmi/planta', '/en/poisoning']) assert.equal((await pedir(r)).headers.get('x-cache-paginas'), 'origen', r)
+    for (const r of ['/investigacion/senales', '/investigacion/senales/x']) assert.equal((await pedir(r, { cookie: 'llave=1' })).headers.get('x-cache-paginas'), null, r)
+    respuestaOrigen = caido()
+    assert.equal((await pedir('/novedades.xml', {}, conEspejo(['/novedades.xml']))).status, 200)
 })

@@ -12,7 +12,7 @@ import { claveEspejo, paraGuardar } from '../cache-paginas/worker.mjs'
 const SITIO = 'https://devnico.cl', NOMBRE = 'espejo', A_LA_VEZ = 5
 // «x-nextjs-…» hace que cache-paginas pida la página al sitio en vez de entregar su copia.
 const CABECERAS = { accept: 'text/html,*/*', 'user-agent': 'Mozilla/5.0 (compatible; cache-paginas; +https://devnico.cl)', 'x-nextjs-espejo': '1' }
-const TEXTOS = ['/robots.txt', '/sitemap.xml', '/llms.txt']
+const TEXTOS = ['/robots.txt', '/sitemap.xml', '/llms.txt', '/novedades.xml']
 
 const pedir = async (ruta) => {
     for (let i = 0; ; i++) {
