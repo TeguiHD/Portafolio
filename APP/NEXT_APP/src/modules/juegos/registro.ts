@@ -37,6 +37,7 @@ export const ESCENAS: Partial<Record<SlugJuego, ComponentType<PropsEscena>>> = {
     "se-corto-la-luz": dynamic(() => import("./luz/Luz").then((m) => conPrimerToque(m.Luz))),
     solitario: dynamic(() => import("./solitario/Klondike").then((m) => conPrimerToque(m.Klondike))),
     garabato: dynamic(() => import("./garabato/Garabato").then((m) => conPrimerToque(m.Garabato))),
+    bachillerato: dynamic(() => import("./bachillerato/Bachillerato").then((m) => conPrimerToque(m.Bachillerato))),
     "batalla-naval": dynamic(() => import("./naval/Naval").then((m) => conPrimerToque(m.Naval))),
     "cinco-letras": dynamic(() => import("./palabra/Palabra").then((m) => conPrimerToque(m.Palabra))),
     "la-feria": dynamic(() => import("./feria/Feria").then((m) => conPrimerToque(m.Feria))),

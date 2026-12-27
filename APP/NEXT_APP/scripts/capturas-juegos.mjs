@@ -190,6 +190,20 @@ const POSICIONES = {
             await pagina.mouse.move(0, 0); await pagina.waitForTimeout(700);
         },
     },
+    // La letra M con las seis llenas, lista para gritar.
+    bachillerato: {
+        ventana: { width: 1600, height: 1000 },
+        area: ".bc .pt-tablero",
+        clave: "juegos:bachillerato:partida",
+        valor: { v: 1, nombre: "", ritmo: "normal", modo: "bot", practico: false },
+        antes: async (pagina) => {
+            await pagina.getByRole("button", { name: "Aprender jugando" }).click();
+            for (const [i, t] of [[2, "murciélago"], [3, "marraqueta"], [5, "mecánico"]]) await pagina.locator(".bc-casilla input").nth(i).fill(t);
+            await pagina.evaluate(() => document.activeElement?.blur());
+            await pagina.addStyleTag({ content: ".in-barra, .bc-guia { visibility: hidden !important; } .bc .pt-tablero { width: 660px !important; } .bc .bc-casilla input { font-size: 25px !important; }" });
+            await pagina.mouse.move(0, 0); await pagina.waitForTimeout(600);
+        },
+    },
     // Una hoja a medio dibujar: la cordillera, el sol, una casa y un volantín.
     garabato: {
         ventana: { width: 1600, height: 1000 },
@@ -297,7 +311,7 @@ if (!slugs.length || slugs.some((s) => !POSICIONES[s])) {
 }
 
 // WebGL por programa: la maqueta de Empalme se dibuja también en un equipo sin tarjeta gráfica.
-const navegador = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const navegador = await chromium.launch({ channel: "chrome", args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
     for (const slug of slugs) {
         const { clave, valor, antes, ventana, area, fecha } = POSICIONES[slug], inclinada = TABLEROS.has(slug), llena = LLENAS.has(slug);

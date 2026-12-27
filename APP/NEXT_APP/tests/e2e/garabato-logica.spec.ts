@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import { azarCon } from "../../src/modules/juegos/comun/azar";
 import { ajustar, comparar, cuantasVistas, DIBUJA_MS, elegir, ELIGE_MS, empezar, ganadores, huecos, limpiar, MUESTRA_MS, pasar, probar, quienDibuja, siguiente, vueltasPara } from "../../src/modules/juegos/garabato/motor";
 import { PALABRAS } from "../../src/modules/juegos/garabato/palabras";
-import { agregar, desempacar, desempacarAcuse, desempacarElige, desempacarHola, desempacarIntento, desempacarPasos, empacar, empacarAcuse, empacarElige, empacarHola, empacarIntento, empacarPasos, limpiarNombre, type Foto } from "../../src/modules/juegos/garabato/red";
+import { agregar, desempacar, desempacarAcuse, desempacarElige, desempacarHola, desempacarIntento, desempacarPasos, empacar, empacarAcuse, empacarElige, empacarHola, empacarIntento, empacarPasos, type Foto } from "../../src/modules/juegos/garabato/red";
+import { limpiarNombre } from "../../src/modules/juegos/comun/mensajes";
 import { BORRA, continua, DESHACE, empieza, partir, trazosDe } from "../../src/modules/juegos/garabato/trazos";
 
 const azar = () => azarCon(4), dibujando = (gente = [0, 1, 2]) => elegir(empezar(gente, PALABRAS, azar()), 1);

@@ -1,0 +1,70 @@
+/* Bachillerato (prefijo bc-): la letra y el reloj arriba, una hoja de cuaderno con seis casillas y el botón de ¡Basta! */
+.bc .pt-cuerpo { --lado: min(100cqi - var(--relleno), 940px); }
+@container partida (min-width: 760px) { .bc .pt-cuerpo { --lado: min(100cqi - 372px - var(--relleno), 940px); } }
+@container partida (min-width: 1700px) { .bc:is([data-llena], [data-ventana]) .pt-cuerpo { --lado: min(100cqi - 420px - var(--relleno), 2500px); } }
+.bc .pt-tablero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+.bc-cinta { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding-bottom: 12px; }
+.bc-letra { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 14px; background: #ffc65c; color: #2b1a02; font-size: 44px; font-weight: 800; line-height: 1; } .bc-letra[data-gira] { opacity: .75; }
+.bc-guia { margin: 0; color: var(--txt); font-size: clamp(16px, 2.200cqi, 19px); font-weight: 600; line-height: 1.3; min-height: 2.600em; display: grid; align-items: center; }
+.bc-reloj { min-width: 3ch; color: var(--txt); font-size: 32px; font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; } .bc-reloj[data-apura] { color: var(--error); }
+.bc-barra { position: absolute; inset: auto 0 0; height: 4px; border-radius: 2px; background: var(--boton); transform-origin: left; transform: scaleX(var(--queda)); transition: transform 1s linear; } .bc-barra[data-apura] { background: var(--error); }
+
+/* El papel es el mismo en los dos temas, con tinta. */
+.bc-hoja { --txt: #1d2433; --mut: #55607a; --linea: rgb(29 36 51 / .16); --linea-2: rgb(29 36 51 / .4); position: relative; container: papel / inline-size; border-radius: 8px; background: #fff; color: #1d2433; box-shadow: 0 1px 0 #d9d4c6, 0 3px 0 #f6f2e6, 0 4px 0 #d9d4c6, 0 16px 34px -14px rgb(3 14 28 / .5); outline: none; }
+.bc-casillas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; padding: 18px 16px 16px; }
+.bc-casilla { display: grid; min-width: 0; }
+.bc-casilla label { color: var(--txt); font-size: 16px; font-weight: 700; line-height: 1.3; }
+.bc-casilla input { width: 100%; min-width: 0; min-height: 44px; padding: 0 4px; border: 0; border-bottom: 2px solid #9db9dd; border-radius: 0; background: none; color: #1f4fa3; font: inherit; font-size: 20px; font-weight: 600; }
+.bc-casilla input:focus-visible { outline: none; border-color: #1f4fa3; background: #eaf2fd; }
+.bc-casilla[data-bien] input { border-color: #1f4fa3; }
+.bc-casilla[data-mal] input { border-color: #b42318; }
+.bc-casilla small { overflow: hidden; padding-top: 4px; color: var(--mut); font-size: 14px; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; } .bc-casilla[data-mal] small { color: #b42318; font-weight: 650; }
+
+.bc-revision { display: grid; gap: 18px 26px; padding: 18px 16px; }
+.bc-revision h3 { margin: 0; padding-bottom: 6px; border-bottom: 2px solid #9db9dd; color: var(--txt); font-size: 16px; font-weight: 700; line-height: 1.3; }
+.bc-revision ul { display: grid; margin: 0; padding: 0; list-style: none; }
+.bc-revision li { border-bottom: 1px solid var(--linea); } .bc-revision li:last-child { border: 0; }
+.bc-revision li > :is(div, button) { display: grid; grid-template-columns: minmax(0, 5.200em) minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 4px 6px; border: 0; border-radius: 6px; background: none; color: var(--txt); font: inherit; font-size: 16px; text-align: left; }
+.bc-revision li > button { cursor: pointer; } .bc-revision li > button:hover { background: #eaf2fd; } .bc-revision li > button:focus-visible { outline: 3px solid #1f4fa3; outline-offset: -3px; } .bc-revision li > button[aria-pressed="true"] { background: #fdecea; }
+.bc-de { overflow: hidden; color: var(--mut); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+.bc-dijo { overflow-wrap: anywhere; color: #1f4fa3; font-weight: 600; line-height: 1.2; } .bc-dijo[data-cae] { color: var(--mut); text-decoration: line-through; }
+.bc-vale { min-width: 2ch; font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; } .bc-vale[data-v="0"] { color: var(--mut); font-weight: 600; }
+.bc-revision small { display: block; padding: 0 6px 7px; color: var(--mut); font-size: 14px; line-height: 1.3; }
+@container papel (min-width: 560px) { .bc-casillas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 26px; padding: 26px 26px 22px; } .bc-casilla input { font-size: 22px; } .bc-revision { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 22px 26px; } }
+@container papel (min-width: 840px) { .bc-revision { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* En una pantalla grande la letra crece con la hoja. */
+@container papel (min-width: 1100px) {
+    .bc-casillas { gap: 3cqi 2.600cqi; padding: 2.800cqi; } .bc-casilla label, .bc-revision h3 { font-size: clamp(18px, 1.400cqi, 32px); } .bc-casilla input { min-height: 2.400em; font-size: clamp(26px, 2.100cqi, 50px); } .bc-casilla small, .bc-revision small, .bc-de { font-size: clamp(15px, 1.100cqi, 25px); }
+    .bc-revision { gap: 2.200cqi 2.600cqi; padding: 2.400cqi; } .bc-revision li > :is(div, button) { min-height: 2.700em; font-size: clamp(17px, 1.300cqi, 30px); }
+}
+
+.bc-encima, .bc-encima .pt-previa { --txt: #1d2433; --mut: #55607a; --linea-2: rgb(29 36 51 / .4); color: #1d2433; } .bc-encima { border-radius: 8px; background: #fff; } .bc-encima .pt-previa { background: none; }
+.bc-inicio { display: grid; justify-items: center; gap: 18px; padding: 16px; text-align: center; }
+.bc-inicio p { max-width: 24em; margin: 0; color: var(--txt); font-size: clamp(18px, 4.500cqi, 23px); font-weight: 650; line-height: 1.35; } .bc-inicio .bc-chico { color: var(--mut); font-size: 16px; font-weight: 500; }
+.bc-inicio > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.bc-encima .boton:not(.lleno) { background: #e6ebf3; color: #1d2433; }
+
+/* Guarda su alto: empezar a escribir no mueve la hoja. Al revisar, el botón queda a mano aunque la lista sea larga. */
+.bc-mando { display: grid; min-height: 54px; } .bc-mando:empty { min-height: 0; }
+.bc-mando .boton { justify-content: center; min-height: 54px; font-size: 18px; }
+.bc-basta span { margin-left: 4px; font-size: 15.500px; font-weight: 600; opacity: .8; } .bc .boton.bc-basta[aria-disabled="true"] { background: color-mix(in srgb, var(--txt) 12%, transparent); color: var(--txt); }
+.bc-hoja[data-revisa] + .bc-mando { position: sticky; bottom: 12px; z-index: 3; }
+
+.bc-gente { display: grid; margin: 0; padding: 0; list-style: none; }
+.bc-gente li { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; align-items: baseline; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 16.500px; } .bc-gente li:last-child { border: 0; }
+.bc-gente b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .bc-gente [data-yo] b { font-weight: 800; }
+.bc-gente span { color: var(--mut); font-size: 15px; } .bc-gente output { font-weight: 750; font-variant-numeric: tabular-nums; } .bc-gente [data-fue] { opacity: .55; }
+.bc-nombre { display: grid; gap: 7px; color: var(--mut); font-size: 15px; }
+.bc-nombre input { min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo-2); color: var(--txt); font: inherit; font-size: 17px; } .bc-nombre input:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+
+/* En pantalla llena, con el teclado del teléfono abierto, la letra y el reloj siguen a la vista. */
+@container partida (max-width: 760px) {
+    .bc-letra { width: 54px; height: 54px; border-radius: 12px; font-size: 35px; } .bc-cinta { gap: 12px; padding-bottom: 10px; } .bc-reloj { font-size: 27px; }
+    .bc:is([data-llena], [data-ventana]) .bc-cinta { position: sticky; top: var(--barra, 0px); z-index: 3; background: var(--es-ventana, var(--fondo)); }
+}
+@container partida (max-height: 520px) {
+    .bc .pt-tablero { gap: 10px; } .bc-letra { width: 44px; height: 44px; border-radius: 10px; font-size: 29px; } .bc-cinta { padding-bottom: 8px; } .bc-guia { min-height: 0; font-size: 16px; } .bc-reloj { font-size: 24px; }
+    .bc-casillas { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; padding: 12px 16px 10px; } .bc-casilla input { min-height: 38px; font-size: 18px; } .bc-mando, .bc-mando .boton { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .bc-barra { transition: none; } }

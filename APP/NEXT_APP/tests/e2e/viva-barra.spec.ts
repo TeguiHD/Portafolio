@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { MENU_JUEGOS } from "../../src/lib/menu-juegos";
 
 // La barra se prueba en la portada real.
 const RUTA = "/";
@@ -99,7 +100,7 @@ test.describe("Materia viva: barra", () => {
     test("en ancho, cada menú lleva a su sección y a sus destinos, y Escape lo cierra", async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto(RUTA);
-        for (const [nombre, todo, ...otros] of [["Herramientas", "/herramientas", "/herramientas/qr"], ["Juegos", "/juegos", "/juegos/pool", "/juegos/pichanga"], ["Explorar", "/indice-web-chilena", "/blog", "/ia", "/investigacion", "/3d", "/como-se-hizo", "/sobre-mi", "/escritorio", "/indice-web-chilena/revisa-tu-sitio"]]) {
+        for (const [nombre, todo, ...otros] of [["Herramientas", "/herramientas", "/herramientas/qr"], ["Juegos", "/juegos", ...MENU_JUEGOS.map((j) => `/juegos/${j.slug}`)], ["Explorar", "/indice-web-chilena", "/blog", "/ia", "/investigacion", "/3d", "/como-se-hizo", "/sobre-mi", "/escritorio", "/indice-web-chilena/revisa-tu-sitio"]]) {
             const boton = page.locator("#nb-ir").getByRole("button", { name: nombre });
             await boton.click();
             await expect(boton).toHaveAttribute("aria-expanded", "true");

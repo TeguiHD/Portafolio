@@ -1,3 +1,4 @@
+import { entero, leer, lista, NOMBRE } from "../comun/mensajes";
 import type { Fase, Resultado } from "./motor";
 import { partir, TOPE } from "./trazos";
 
@@ -16,11 +17,7 @@ export interface Foto {
     /** La llave de quien lleva la partida, y las tres palabras cerradas con la de quien dibuja. */
     llave: string; sobre: string;
 }
-const FASES: Fase[] = ["elige", "dibuja", "muestra", "fin"], RES: Resultado[] = ["si", "casi", "no"], B64 = /^[A-Za-z0-9+/=]{0,400}$/, TEXTO = /^[\p{L} ]{0,24}$/u, HUECOS = /^[\p{L}_ ]{0,32}$/u, NOMBRE = /^[\p{L}\p{N} ]{0,12}$/u;
-export const limpiarNombre = (t: string) => t.normalize("NFC").replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trimStart().slice(0, 12);
-const entero = (x: unknown, a: number, b: number): x is number => typeof x === "number" && Number.isInteger(x) && x >= a && x <= b;
-const lista = (x: unknown, largo: number, a: number, b: number): x is number[] => Array.isArray(x) && x.length === largo && x.every((v) => entero(v, a, b));
-const leer = (t: string, letra: string, largo: number, cuantos: number): unknown[] | null => { if (t[0] !== letra || t.length > largo) return null; try { const a: unknown = JSON.parse(t.slice(1)); return Array.isArray(a) && a.length === cuantos ? a : null; } catch { return null; } };
+const FASES: Fase[] = ["elige", "dibuja", "muestra", "fin"], RES: Resultado[] = ["si", "casi", "no"], B64 = /^[A-Za-z0-9+/=]{0,400}$/, TEXTO = /^[\p{L} ]{0,24}$/u, HUECOS = /^[\p{L}_ ]{0,32}$/u;
 
 export const empacar = (f: Foto): string => `E${JSON.stringify([f.n, f.vez, FASES.indexOf(f.fase), Math.round(f.queda), f.gente, f.puntos, f.gano, f.nombres, f.dibuja, f.vuelta, f.vueltas, f.turno, f.acertaron, f.palabra, f.dichos.map((d) => [d.id, d.de, RES.indexOf(d.r), d.texto]), f.leidos, f.llave, f.sobre])}`;
 export function desempacar(t: string): Foto | null {

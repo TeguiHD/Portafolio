@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
  * Jugar a toda la ventana: al empezar, el juego crece hasta los bordes y al volver la página está donde estaba. Se prueba
  * igual para los tableros (crece el juego entero, con su panel) y para las escenas (crece la cancha, la mesa o el cielo).
  */
-const TABLEROS = ["gato", "cuatro-en-linea", "damas", "reversi", "sudoku", "buscaminas", "empalme", "colectivo", "la-feria", "comuna", "ajedrez", "cinco-letras", "solitario", "batalla-naval", "garabato"];
+const TABLEROS = ["gato", "cuatro-en-linea", "damas", "reversi", "sudoku", "buscaminas", "empalme", "colectivo", "la-feria", "comuna", "ajedrez", "cinco-letras", "solitario", "batalla-naval", "garabato", "bachillerato"];
 const ESCENAS = ["pichanga", "taca-taca", "guerra-de-agua", "pool", "rayuela", "dudo", "carioca", "volantines"];
 const llena = (page: Page) => page.locator("[data-llena]:popover-open");
 const quieta = (page: Page) => expect(page.locator("html[data-crece]")).toHaveCount(0);
@@ -32,8 +32,8 @@ for (const slug of TABLEROS) test(`${slug}: desde «Jugar» llena la ventana con
     await cubre(page); expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(`/juegos/${slug}`);
     const m = await cabe(page, ".pt-tablero");
     expect(m.abajo).toBeGreaterThanOrEqual(-1); 
-    // Garabato ya se ve casi al máximo en la página: en la ventana deja lugar para los colores.
-    if (slug !== "garabato") expect(m.lado * (768 - m.arriba - m.abajo)).toBeGreaterThan(antes.width * antes.height * 1.15);
+    // Garabato y Bachillerato ya se ven casi al máximo en la página.
+    if (!["garabato", "bachillerato"].includes(slug)) expect(m.lado * (768 - m.arriba - m.abajo)).toBeGreaterThan(antes.width * antes.height * 1.15);
     await page.getByRole("button", { name: "Volver a la página" }).click();
     await expect(llena(page)).toHaveCount(0); await quieta(page);
     expect(Math.abs((await page.locator(".pt-tablero").boundingBox())!.width - antes.width)).toBeLessThan(2);
@@ -105,7 +105,7 @@ test("con menos movimiento el cambio es inmediato", async ({ page }) => {
 for (const [nombre, width, height] of [["ventana chica", 620, 480], ["teléfono", 390, 844], ["teléfono acostado", 844, 390], ["tableta", 820, 1180], ["cine", 3840, 2160], ["reloj", 240, 280]] as const)
     test(`cabe en ${nombre} (${width}×${height})`, async ({ page }) => {
         test.setTimeout(90_000); await page.setViewportSize({ width, height });
-        for (const slug of ["cuatro-en-linea", "sudoku", "la-feria", "cinco-letras", "solitario", "batalla-naval", "garabato", "pichanga", "guerra-de-agua", "pool", "rayuela", "dudo", "carioca"]) {
+        for (const slug of ["cuatro-en-linea", "sudoku", "la-feria", "cinco-letras", "solitario", "batalla-naval", "garabato", "bachillerato", "pichanga", "guerra-de-agua", "pool", "rayuela", "dudo", "carioca"]) {
             await page.goto(`/juegos/${slug}#jugar`);
             if (ESCENAS.includes(slug)) await page.getByRole("button", { name: "Empezar", exact: true }).click();
             await cubre(page); const m = await cabe(page, ".pt-tablero");

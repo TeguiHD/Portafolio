@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "taca-taca" | "guerra-de-agua" | "pool" | "rayuela" | "dudo" | "carioca" | "solitario" | "se-corto-la-luz" | "garabato" | "batalla-naval" | "la-feria" | "turno-de-noche" | "comuna" | "cinco-letras" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "taca-taca" | "guerra-de-agua" | "pool" | "rayuela" | "dudo" | "carioca" | "solitario" | "se-corto-la-luz" | "garabato" | "bachillerato" | "batalla-naval" | "la-feria" | "turno-de-noche" | "comuna" | "cinco-letras" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 /** Con quién se juega: el filtro de /juegos. */
 export type ConQuien = "solo" | "bot" | "duo" | "linea";
@@ -236,6 +236,23 @@ export const JUEGOS: Juego[] = [
         },
         creditos: [],
         tam: [1120, 820],
+    },
+    {
+        slug: "bachillerato",
+        nombre: "Bachillerato",
+        resumen: "Sale una letra y hay que llenar seis casillas antes que el resto. Contra el bot, o de dos a ocho por enlace.",
+        descripcion: "El bachillerato de lápiz y papel, sin tener que contar los puntos a mano. Sale una letra y cada persona escribe un nombre, un lugar, un animal, una comida, una cosa y un oficio que empiecen con ella. Quien termina grita ¡Basta! y al resto le quedan ocho segundos. Después se revisan todas: la que nadie más puso vale diez, la repetida cinco, y si más de la mitad cree que una respuesta no vale, se cae. La primera vez hay una ronda de práctica sin reloj. Se juega contra el bot o por enlace, de dos a ocho personas y sin cuenta.",
+        tipo: "propio",
+        multijugador: true,
+        detalle: "Contra el bot, o de dos a ocho por enlace",
+        con: ["bot", "linea"],
+        genero: "Palabras",
+        controles: {
+            pc: ["Escribir: Enter pasa a la casilla que falta", "Terminar: el botón ¡Basta!, con las seis llenas", "Revisar: clic en la respuesta que no vale"],
+            tactil: ["Escribir: el teclado pasa solo a la casilla que falta", "Terminar: el botón ¡Basta!, con las seis llenas", "Revisar: toca la respuesta que no vale"],
+        },
+        creditos: [],
+        tam: [1240, 800],
     },
     {
         slug: "batalla-naval",
