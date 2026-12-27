@@ -195,7 +195,7 @@ test('la caída se puede simular solo con la clave de prueba', async () => {
 
 test('la investigación y las páginas en inglés se guardan; «señales», que cambia con su clave, no pasa por la caché', async () => {
     guardado.clear(); respuestaOrigen = () => pagina()
-    for (const r of ['/investigacion', '/investigacion/veneno', '/investigacion/hmi/planta', '/en/poisoning']) assert.equal((await pedir(r)).headers.get('x-cache-paginas'), 'origen', r)
+    for (const r of ['/investigacion', '/investigacion/veneno', '/investigacion/hmi/planta', '/en/poisoning', '/en', '/en/incidents', '/fallas']) assert.equal((await pedir(r)).headers.get('x-cache-paginas'), 'origen', r)
     for (const r of ['/investigacion/senales', '/investigacion/senales/x']) assert.equal((await pedir(r, { cookie: 'llave=1' })).headers.get('x-cache-paginas'), null, r)
     respuestaOrigen = caido()
     assert.equal((await pedir('/novedades.xml', {}, conEspejo(['/novedades.xml']))).status, 200)
