@@ -76,7 +76,7 @@ export const casos = [
     href: "/herramientas",
     cta: "Probar herramientas",
     external: false,
-    image: "/images/projects/herramientas.webp",
+    image: "/images/projects/herramientas-dic26.webp",
     imageAlt: "Interfaz real del catálogo de herramientas, con las destacadas arriba.",
     visualLabel: "Captura del producto",
     fondo: "linear-gradient(135deg,#1e1b4b,#0f172a)",
@@ -84,8 +84,8 @@ export const casos = [
     tipo: "Producto propio",
     direccion: "devnico.cl/herramientas",
     recreado: false,
-    // Capturas del diseño de noviembre de 2026 (catálogo con destacadas). Nombres nuevos para que ningún caché sirva las anteriores.
-    vistas: [{ nombre: "Catálogo", escritorio: "/images/projects/viva/py-herramientas-catalogo-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-catalogo-celular.jpg" }, { nombre: "Código QR", escritorio: "/images/projects/viva/py-herramientas-qr-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-qr-celular.jpg" }, { nombre: "Contraseñas", escritorio: "/images/projects/viva/py-herramientas-claves-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-claves-celular.jpg" }],
+    // Capturas de diciembre de 2026 (scripts/capturas-herramientas.mjs). Al rehacerlas, otro sufijo: así ningún caché sirve las anteriores.
+    vistas: [{ nombre: "Catálogo", escritorio: "/images/projects/viva/py-herramientas-dic26-catalogo-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-dic26-catalogo-celular.jpg" }, { nombre: "Código QR", escritorio: "/images/projects/viva/py-herramientas-dic26-qr-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-dic26-qr-celular.jpg" }, { nombre: "Contraseñas", escritorio: "/images/projects/viva/py-herramientas-dic26-claves-escritorio.jpg", celular: "/images/projects/viva/py-herramientas-dic26-claves-celular.jpg" }],
   },
 ] as const;
 
