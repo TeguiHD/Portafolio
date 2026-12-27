@@ -13,7 +13,7 @@ import { PrimerToque } from "@/modules/juegos/PrimerToque";
 import { videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
-import { compartir, conMarca } from "@/lib/seo/compartir";
+import { compartir, conMarca, queQuepa } from "@/lib/seo/compartir";
 
 /**
  * Una página por juego: primero el juego mismo (los propios corren aquí; los de otro origen, detrás de una fachada que
@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const descripcion = `${j.resumen}${/enlace/.test(j.resumen) ? "" : ` ${j.detalle}.`} Gratis, sin cuenta ni instalar nada.`;
     return {
         title: { absolute: conMarca(titulo) },
-        description: descripcion,
+        description: queQuepa(descripcion),
         alternates: { canonical: `/juegos/${j.slug}` },
         ...compartir({ titulo, descripcion, ruta: `/juegos/${j.slug}`, tarjeta: `juego-${j.slug}` }),
     };

@@ -20,7 +20,7 @@ import { compartir, conMarca } from "@/lib/seo/compartir";
 const PAGINA = `${RUTA}/prensa`, TITULO = "Cifras de los sitios públicos de Chile, por región";
 export const metadata: Metadata = {
     title: { absolute: conMarca(TITULO) },
-    description: "Cuántos sitios públicos de cada región de Chile protegen su correo de la suplantación y cuántos avisan a terceros de tu visita. Frases listas para citar y datos abiertos.",
+    description: "Cuántos sitios públicos de cada región protegen su correo de la suplantación y cuántos avisan a terceros de tu visita, con frases listas para citar.",
     alternates: { canonical: PAGINA },
     ...compartir({ titulo: TITULO, descripcion: "Correo que se puede suplantar, rastreadores de terceros y notas por región y por tipo de institución, con datos abiertos.", ruta: PAGINA, tarjeta: "indice", tipo: "article" }),
 };

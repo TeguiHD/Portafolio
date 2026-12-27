@@ -10,7 +10,7 @@ import "@/modules/investigacion/adivinar/adivinar.css";
 
 /** /investigacion/adivinar: la regla de puntaje que OpenAI propone para las alucinaciones, frente a la que Chile sacó de la PSU. */
 const FICHA = {
-    ruta: "/investigacion/adivinar", tarjeta: "investigacion-adivinar", fecha: "2026-12-24", titulo: "Adivinar o decir «no sé»: la regla que la PSU sacó y OpenAI quiere poner",
+    ruta: "/investigacion/adivinar", tarjeta: "investigacion-adivinar", fecha: "2026-12-24", titulo: "Adivinar o decir «no sé»: la regla que la PSU sacó y OpenAI quiere poner", corto: "¿Adivinar o decir «no sé»? La regla que la PSU sacó",
     descripcion: "OpenAI dice que los modelos inventan porque las pruebas premian adivinar. La PSU restaba por las malas y Chile lo eliminó. Aquí respondes con las dos reglas y ves cómo cambia un ranking.",
 };
 export const metadata = metadatosDe(FICHA);

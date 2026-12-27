@@ -9,7 +9,7 @@ import "@/modules/investigacion/subliminal/subliminal.css";
 
 /** /investigacion/subliminal: el aprendizaje subliminal de Anthropic, repetido en chico y con cuatro tipos de parentesco. */
 const FICHA = {
-    ruta: "/investigacion/subliminal", tarjeta: "investigacion-subliminal", fecha: "2026-12-24", titulo: "Aprender a leer mirando ruido: qué se hereda en el aprendizaje subliminal",
+    ruta: "/investigacion/subliminal", tarjeta: "investigacion-subliminal", fecha: "2026-12-24", titulo: "Aprender a leer mirando ruido: qué se hereda en el aprendizaje subliminal", corto: "Aprendizaje subliminal: aprender a leer mirando ruido",
     descripcion: "Una red aprende a leer números sin ver ninguno, solo copiando salidas sin sentido de su maestra. Aquí se prueba qué parte del origen común hace falta para que pase.",
 };
 export const metadata = metadatosDe(FICHA);

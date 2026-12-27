@@ -14,7 +14,7 @@ import { portada, portadas } from "@/lib/portadas-juegos";
 import { CAPTURA, videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
-import { compartir } from "@/lib/seo/compartir";
+import { compartir, queQuepa } from "@/lib/seo/compartir";
 
 /** /juegos: los juegos del sitio, cada uno con su página. Aquí no se carga ninguno. */
 const TITULO = "Juegos gratis en el navegador, sin instalar";
@@ -25,7 +25,7 @@ const DESCRIPCION = `Dudo, Rayuela, Taca-taca y Pool en 3D y otros ${JUEGOS.leng
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
-    description: DESCRIPCION,
+    description: queQuepa(DESCRIPCION),
     alternates: { canonical: "/juegos" },
     ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: "/juegos", tarjeta: "juegos" }),
 };

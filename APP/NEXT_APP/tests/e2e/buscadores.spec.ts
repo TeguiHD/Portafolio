@@ -15,6 +15,20 @@ test("cada juego y cada caso de IA lleva un solo título principal", async ({ re
     }
 });
 
+/** Google corta cerca de los 60 y los 160 caracteres. Las fichas del índice quedan fuera: el nombre de la institución manda. */
+test("el título y la descripción caben en el buscador", async ({ request }) => {
+    const xml = await (await request.get("/sitemap.xml")).text(), sin = (s = "") => s.replace(/&#x27;|&quot;|&amp;/g, "'");
+    const rutas = [...xml.matchAll(/<loc>([^<]*)/g)].map((m) => new URL(m[1]!).pathname).filter((r) => !/^\/indice-web-chilena\/[^/]+\//.test(r));
+    expect(rutas.length).toBeGreaterThan(100);
+    const largas: string[] = [];
+    for (const ruta of rutas) {
+        const html = await (await request.get(ruta)).text();
+        const titulo = sin(html.match(/<title>([^<]*)/)?.[1]), descripcion = sin(html.match(/<meta name="description" content="([^"]*)/)?.[1]);
+        if (!titulo || titulo.length > 62 || !descripcion || descripcion.length > 165) largas.push(`${ruta}: ${titulo.length} y ${descripcion.length}`);
+    }
+    expect(largas).toEqual([]);
+});
+
 test("una ficha sin nota pide no indexarse y no va en el sitemap; una con nota, sí", async ({ request }) => {
     const sin = EDICION.sitios.find((s) => s.estado !== "medido")!, con = EDICION.sitios.find((s) => s.estado === "medido")!;
     const xml = await (await request.get("/sitemap.xml")).text();

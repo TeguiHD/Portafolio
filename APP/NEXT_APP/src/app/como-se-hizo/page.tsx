@@ -25,7 +25,7 @@ const DESCRIPCION = "El estudio detrás de cada parte del sitio: qué se midió,
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | Nicoholas Lopetegui` },
-    description: DESCRIPCION,
+    description: "El estudio detrás de cada parte del sitio: qué se midió, qué se decidió y cómo se comprueba.",
     alternates: { canonical: RUTA_COMO_SE_HIZO },
     ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: RUTA_COMO_SE_HIZO, tarjeta: "como-se-hizo" }),
 };

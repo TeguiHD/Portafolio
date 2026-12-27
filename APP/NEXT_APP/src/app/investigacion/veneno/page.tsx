@@ -9,7 +9,7 @@ import "@/modules/investigacion/veneno/veneno.css";
 
 /** /investigacion/veneno: el envenenamiento con pocos documentos de Anthropic, repetido con tres tamaños y dos palabras clave. */
 const FICHA = {
-    ruta: "/investigacion/veneno", en: "/en/poisoning", tarjeta: "investigacion-veneno", fecha: "2026-12-24", titulo: "Veneno en los datos: cuántos documentos bastan para meterle una puerta trasera a un modelo",
+    ruta: "/investigacion/veneno", en: "/en/poisoning", tarjeta: "investigacion-veneno", fecha: "2026-12-24", titulo: "Veneno en los datos: cuántos documentos bastan para meterle una puerta trasera a un modelo", corto: "Cuántos documentos bastan para envenenar un modelo de IA",
     descripcion: "Anthropic mostró que 250 documentos bastan para meterle una puerta trasera a modelos de cualquier tamaño. Aquí se repite en chico, con tres tamaños y una palabra clave común.",
 };
 export const metadata = metadatosDe(FICHA);

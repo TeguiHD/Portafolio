@@ -5,7 +5,7 @@ import { Compartir } from "@/components/Compartir";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { lineaDe } from "@/lib/investigacion";
-import { compartir, conMarca } from "@/lib/seo/compartir";
+import { compartir, conMarca, queQuepa } from "@/lib/seo/compartir";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { sinCortes } from "@/lib/sin-cortes";
@@ -16,10 +16,10 @@ import { Citar } from "./Citar";
 /** Una página de /investigacion: el experimento arriba y debajo qué se prueba, cómo se mide, qué se puede concluir y lo que ya se sabe. */
 export interface Fuente { texto: string; url: string; dice: string }
 export interface Apartado { id: string; titulo: string; contenido: ReactNode }
-interface Ficha { ruta: string; titulo: string; descripcion: string; tarjeta: string; fecha: string; /** La versión en inglés, si existe. */ en?: string }
+interface Ficha { ruta: string; titulo: string; /** El título para el buscador, si el del estudio no cabe. */ corto?: string; descripcion: string; tarjeta: string; fecha: string; /** La versión en inglés, si existe. */ en?: string }
 
-export function metadatosDe({ ruta, titulo, descripcion, tarjeta, en }: Ficha): Metadata {
-    return { title: { absolute: conMarca(titulo) }, description: descripcion, alternates: { canonical: ruta, ...(en && { languages: { es: ruta, en } }) }, ...compartir({ titulo, descripcion, ruta, tarjeta, tipo: "article" }) };
+export function metadatosDe({ ruta, titulo, corto, descripcion, tarjeta, en }: Ficha): Metadata {
+    return { title: { absolute: conMarca(corto ?? titulo) }, description: queQuepa(descripcion), alternates: { canonical: ruta, ...(en && { languages: { es: ruta, en } }) }, ...compartir({ titulo, descripcion, ruta, tarjeta, tipo: "article" }) };
 }
 
 /** El texto de un apartado con sus porcentajes pegados al número, esté donde esté dentro de sus etiquetas. */

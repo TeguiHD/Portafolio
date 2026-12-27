@@ -112,7 +112,7 @@ export const SERVICIOS: Servicio[] = [
         respuesta:
             "Nicoholas Lopetegui, desarrollador full stack en Chile y docente de IA generativa en la Universidad Bernardo O'Higgins, hace herramientas de inteligencia artificial a medida: leen boletas y contratos, buscan dentro de tus documentos, ordenan lo que llega y dejan a una persona la última palabra. En devnico.cl hay " + CASOS_IA.length + " casos que se pueden probar ahora mismo.",
         seo: {
-            title: "Inteligencia Artificial a Medida en Chile | Nicoholas Lopetegui",
+            title: "Inteligencia artificial a medida en Chile | devnico.cl",
             description: `IA a medida en Chile: lee boletas y contratos, busca en tus documentos y deja la decisión a una persona. Con ${CASOS_IA.length} casos para probar sin registrarte.`,
         },
         incluye: [

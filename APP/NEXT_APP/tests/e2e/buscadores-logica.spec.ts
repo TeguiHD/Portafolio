@@ -7,7 +7,7 @@ import { PARAMETROS_SUELDO, REFERENCIA_INDICADORES } from "../../src/lib/chile/p
 import { liquidoDesdeBruto } from "../../src/lib/chile/honorarios";
 import { filasDmarc, resumenDmarc } from "../../src/lib/indice/dmarc";
 import { protege, type MedicionCorreo } from "../../src/lib/indice/seguimiento";
-import { conMarca } from "../../src/lib/seo/compartir";
+import { conMarca, queQuepa } from "../../src/lib/seo/compartir";
 import { grupoOrigen, origenExterno } from "../../src/lib/origen-visita";
 
 const EDICION = JSON.parse(readFileSync("src/data/indice/2026-12.json", "utf8")) as Edicion;
@@ -35,6 +35,19 @@ test.describe("Fichas del índice", () => {
         expect(sin.every((s) => s.estado !== "medido")).toBe(true);
         expect(medidos(EDICION.sitios).every(seIndexa)).toBe(true);
     });
+});
+
+test("una descripción larga se corta en una oración entera, nunca a la mitad", () => {
+    expect(queQuepa("Corta y clara.")).toBe("Corta y clara.");
+    const larga = "Una silueta, seis intentos: ¿qué comuna de Chile es? Cada respuesta te dice cuántos kilómetros faltan y hacia dónde mirar. Una nueva cada día y las que quieras para practicar. Gratis, sin cuenta ni instalar nada.";
+    const r = queQuepa(larga);
+    expect(r.length).toBeLessThanOrEqual(160);
+    expect(larga.startsWith(r)).toBe(true);
+    expect(r).toMatch(/[.?!]$/);
+    // Si la primera oración ya es larga, va entera: Google la corta, pero nadie lee una frase a medias escrita por el sitio.
+    const una = `${"palabra ".repeat(30)}fin.`;
+    expect(queQuepa(una)).toBe(una);
+    expect(queQuepa("Cuesta $1.000 en total. Y nada más.", 25)).toBe("Cuesta $1.000 en total.");
 });
 
 test.describe("Tablas de las calculadoras", () => {

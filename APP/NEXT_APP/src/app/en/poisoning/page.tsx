@@ -3,7 +3,7 @@ import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Compartir } from "@/components/Compartir";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { compartir, conMarca } from "@/lib/seo/compartir";
+import { compartir, queQuepa } from "@/lib/seo/compartir";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import { CurvasVeneno, TablaDisparadores } from "@/modules/investigacion/veneno/Curvas";
@@ -20,7 +20,7 @@ const RUTA = "/en/poisoning", ES = "/investigacion/veneno", FECHA = "2026-12-24"
 const TITULO = "How many documents does it take to poison a tiny language model?";
 const DESCRIPCION = "Anthropic showed that about 250 documents can backdoor language models of any size. I repeated it with three tiny models you can run in your browser, and tried a trigger that is an ordinary word.";
 export const metadata: Metadata = {
-    title: { absolute: conMarca(TITULO) }, description: DESCRIPCION,
+    title: { absolute: "How many documents poison a tiny language model? | devnico.cl" }, description: queQuepa(DESCRIPCION),
     alternates: { canonical: RUTA, languages: { en: RUTA, es: ES } },
     ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: RUTA, tarjeta: "investigacion-veneno", tipo: "article", idioma: "en_US" }),
 };

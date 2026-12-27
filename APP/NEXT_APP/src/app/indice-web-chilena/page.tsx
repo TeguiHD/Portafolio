@@ -18,7 +18,7 @@ import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
     title: { absolute: "Índice de la Web Chilena: sitios públicos medidos | devnico.cl" },
-    description: "Los sitios de más de 800 instituciones públicas y universidades de Chile, medidos uno por uno en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios.",
+    description: "Más de 800 sitios públicos y universidades de Chile, medidos uno por uno: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios.",
     alternates: { canonical: RUTA },
     ...compartir({ titulo: "Índice de la Web Chilena", descripcion: "Los sitios de más de 800 instituciones públicas y universidades de Chile, medidos uno por uno en siete dimensiones.", ruta: RUTA, tarjeta: "indice" }),
 };

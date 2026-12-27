@@ -17,7 +17,7 @@ import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
     title: { absolute: "Metodología del Índice de la Web Chilena | devnico.cl" },
-    description: "Cómo se mide el Índice de la Web Chilena: qué sitios entran, las siete dimensiones y sus fuentes, la prueba con Claude, sus límites y cómo citar o descargar los datos.",
+    description: "Cómo se mide el Índice de la Web Chilena: qué sitios entran, las siete dimensiones y sus fuentes, los límites y cómo citar o descargar los datos.",
     alternates: { canonical: `${RUTA}/metodologia` },
     ...compartir({ titulo: "Cómo se mide el Índice de la Web Chilena", descripcion: "Las reglas, las siete dimensiones, sus fuentes y los datos abiertos.", ruta: `${RUTA}/metodologia`, tarjeta: "indice" }),
 };

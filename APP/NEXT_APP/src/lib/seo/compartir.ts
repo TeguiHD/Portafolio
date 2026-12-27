@@ -6,6 +6,15 @@ export const MARCA = "devnico";
 /** El título con el nombre del sitio, si cabe: Google corta cerca de los 60 caracteres y ya muestra el nombre arriba del resultado. */
 export const conMarca = (titulo: string): string => (titulo.length + 13 <= 62 ? `${titulo} | devnico.cl` : titulo);
 
+/** La descripción para el buscador: las primeras oraciones que caben antes de que Google corte. La primera va siempre, aunque sea larga. */
+export function queQuepa(texto: string, tope = 160): string {
+    if (texto.length <= tope) return texto;
+    const oraciones = texto.split(/(?<=[.?!]) (?=[«¿¡A-ZÁÉÍÓÚÑ\d])/);
+    let r = oraciones[0]!;
+    for (const o of oraciones.slice(1)) { if (r.length + 1 + o.length > tope) break; r += ` ${o}`; }
+    return r;
+}
+
 /** Sube cuando cambian las imágenes de `public/tarjetas` (las hace `scripts/tarjetas.mjs`): las redes guardan la anterior por su dirección. */
 const VERSION = 2;
 

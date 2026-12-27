@@ -29,7 +29,7 @@ import "@/modules/ia/sin-manos/sin-manos.css";
 import "@/modules/ia/oido/oido.css";
 import "@/modules/ia/limpia/limpia.css";
 import "@/modules/ia/encuentra/encuentra.css";
-import { compartir, conMarca } from "@/lib/seo/compartir";
+import { compartir, conMarca, queQuepa } from "@/lib/seo/compartir";
 
 /**
  * Una página por caso de IA: primero el caso mismo y, debajo, cómo funciona, qué pasa con tus datos y los créditos.
@@ -43,15 +43,15 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 
 const TITULOS: Record<string, string> = {
-    "letra-chica": "Revisar un contrato de trabajo, arriendo o servicio con la ley chilena al lado",
-    angulo: "Medir cuánto doblas la rodilla, la cadera, el codo o el hombro con la cámara",
+    "letra-chica": "Revisar un contrato con la ley chilena al lado",
+    angulo: "Medir cuánto doblas una articulación con la cámara",
     subraya: "Preguntarle a un PDF y ver la frase que lo dice, sin subirlo",
     traduce: "Traducir entre español de Chile e inglés, sin subir el texto",
-    trino: "Reconocer qué aves de Chile cantan en un audio, en el navegador",
+    trino: "Reconocer las aves de Chile por su canto, en el navegador",
     colorea: "Colorear fotos antiguas en blanco y negro, en el navegador",
     "sin-manos": "Escribir y hablar moviendo la cabeza, sin usar las manos",
-    oido: "Avisos en pantalla del timbre, un llanto, una alarma o un auto, y qué suena en un audio",
-    limpia: "Quitar el ruido de fondo de una nota de voz o una clase grabada",
+    oido: "Avisos en pantalla del timbre, un llanto o una alarma",
+    limpia: "Quitar el ruido de fondo de una nota de voz o una clase",
     encuentra: "Buscar en tus fotos escribiendo lo que buscas, sin subirlas",
     titere: "Mover un personaje 3D con tu cara, en el navegador",
     recorta: "Recortar un objeto de una foto con un toque",
@@ -70,7 +70,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const descripcion = `${c.resumen} Gratis y sin cuenta.`;
     return {
         title: { absolute: conMarca(titulo) },
-        description: descripcion,
+        description: queQuepa(descripcion),
         alternates: { canonical: `/ia/${c.slug}` },
         ...compartir({ titulo, descripcion, ruta: `/ia/${c.slug}`, tarjeta: `ia-${c.slug}` }),
     };
