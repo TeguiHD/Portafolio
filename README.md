@@ -2,6 +2,8 @@
 
 The source of [devnico.cl](https://devnico.cl/en), where I publish my work and run my business: the public site, its browser tools, an open dataset on Chilean public websites, and the private panel behind them (finances, sales, quotes, CVs and a client portal). One Next.js app, in production and maintained by one person.
 
+I built it with AI: I use Claude to write code, tests and copy. I decide what gets built, use it, fix what is wrong and answer for what breaks.
+
 [Español](README.es.md)
 
 ![The devnico.cl home page](docs/readme/portada.webp)

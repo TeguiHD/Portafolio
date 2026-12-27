@@ -68,7 +68,7 @@ ${SITE_NAME} es ingeniero en informática y desarrollador full stack en Chile.
 - [Sobre mí](${SITE_URL}/sobre-mi): biografía, trabajo en la UBO, stack y trayectoria.
 - [Decisiones](${SITE_URL}/decisiones): qué se comparó, qué se midió, qué se eligió y qué costó cada decisión técnica del sitio, con las opciones descartadas.
 - [Lo que ha fallado](${SITE_URL}/fallas): cada falla del sitio con su fecha, cuánto duró, su causa y lo que se cambió. En inglés: ${SITE_URL}/en/incidents
-- [Cómo se hizo](${SITE_URL}/como-se-hizo): el método (medir, revisar a los mejores, decidir por escrito, comprobar con pruebas) y el estudio de cada parte del sitio y de cada herramienta.
+- [Cómo se hizo](${SITE_URL}/como-se-hizo): el método (medir, revisar a los mejores, decidir por escrito, comprobar con pruebas) y el estudio de cada parte del sitio y de cada herramienta. Está hecho con IA: Nicoholas Lopetegui usa Claude para programar, escribir las pruebas y redactar; decide qué se hace, lo corrige y responde por lo publicado.
 - GitHub: https://github.com/TeguiHD
 - LinkedIn: https://www.linkedin.com/in/nicoholas-lopetegui/
 

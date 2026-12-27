@@ -60,7 +60,7 @@ export default function English() {
                 </div></section>
 
                 <section className="en-bloque" aria-labelledby="en-check"><div className="ancho en-dos">
-                    <div><h2 id="en-check">Check it yourself</h2><p>This site is public code running in production. These commands work from any terminal.</p></div>
+                    <div><h2 id="en-check">Check it yourself</h2><p>This site is public code running in production. I <Link href="/como-se-hizo#ia" hrefLang="es">built it with AI</Link>: I decide what gets made, use it and answer for what breaks. These commands work from any terminal.</p></div>
                     <ul className="en-comprueba">
                         {COMPRUEBA.map((c) => <li key={c.id}><h3 id={`en-${c.id}`}>{c.titulo}</h3><pre role="region" aria-labelledby={`en-${c.id}`} tabIndex={0}><code translate="no">{c.orden}</code></pre><p>{c.texto}</p></li>)}
                     </ul>

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { DEFAULT_TOOL_REGISTRY } from "../../src/lib/tool-registry";
 import { ESTUDIOS_HERRAMIENTAS } from "../../src/lib/como-se-hizo-herramientas";
-import { METODO, PRUEBAS_MINIMO } from "../../src/lib/como-se-hizo";
+import { CON_IA, METODO, PRUEBAS_MINIMO } from "../../src/lib/como-se-hizo";
 
 /**
  * «Cómo se hizo» (docs/superpowers/specs/2026-11-24-como-se-hizo-design.md): cada herramienta muestra su estudio y
@@ -21,6 +21,7 @@ const SIGLAS = new Set(["PDF", "GS1", "OCR", "CMF", "W3C", "MP", "ASCII", "EXIF"
     /* marcas y nombres propios */ "TQRCG", "IS", "AFP", "UF", "SII", "BCN", "IPC", "INE", "CV"]);
 const textos = () => [
     ...Object.entries(ESTUDIOS_HERRAMIENTAS).flatMap(([slug, e]) => CAMPOS.map((c) => [`${slug}.${c}`, e[c]] as const)),
+    ...[CON_IA.resumen, ...CON_IA.filas.map((f) => f.texto)].map((t, i) => [`conIa.${i}`, t] as const),
     ...METODO.flatMap((m) => [[`metodo.${m.paso}`, `${m.texto} ${m.ejemplo}`] as const]),
 ];
 
@@ -68,6 +69,7 @@ test.describe("datos", () => {
             .reduce((n, f) => n + [...readFileSync(join(dir, f), "utf8").matchAll(/^\s*test\(/gm)].length, 0);
         expect(total).toBeGreaterThan(PRUEBAS_MINIMO);
     });
+
 });
 
 test.describe("en el sitio", () => {
@@ -92,8 +94,8 @@ test.describe("en el sitio", () => {
     test("/como-se-hizo: el método en cuatro pasos, una ficha por producto y el estudio de cada herramienta", async ({ page }) => {
         await page.goto("/como-se-hizo");
         await expect(page.locator(".cs-metodo > li")).toHaveCount(METODO.length);
-        // Índice, herramientas, servicios y el sitio.
-        await expect(page.locator(".cs-ficha")).toHaveCount(4);
+        // Con IA, y después índice, herramientas, servicios y el sitio.
+        await expect(page.locator(".cs-ficha")).toHaveCount(5);
         expect(problemas("/como-se-hizo", await page.locator("main").innerText())).toEqual([]);
         // Las públicas del catálogo (el panel puede ocultar alguna): cada enlace va al estudio de una herramienta que existe.
         const hrefs = await page.locator(".cs-herramientas a").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));
@@ -103,6 +105,18 @@ test.describe("en el sitio", () => {
             expect(href).toMatch(/^\/herramientas\/[a-z0-9-]+#como-se-hizo$/);
             expect(slugs.has(href.split("/")[2]!.split("#")[0]!), href).toBe(true);
         }
+    });
+
+    test("dice que se hizo con IA y para qué, y se llega desde la portada, Decisiones y la página en inglés", async ({ page, request }) => {
+        await page.goto("/como-se-hizo#ia");
+        await expect(page.locator("#ia h2")).toBeInViewport();
+        await expect(page.locator("#ia")).toContainText("Claude");
+        expect(await page.locator("#ia dt").allTextContents()).toEqual(CON_IA.filas.map((f) => f.nombre));
+        for (const ruta of ["/", "/decisiones", "/en"]) {
+            const html = await (await request.get(ruta)).text();
+            expect(html, ruta).toContain('href="/como-se-hizo#ia"');
+        }
+        expect(await (await request.get("/llms.txt")).text()).toContain("Claude");
     });
 
     test("se llega desde el pie, el sitemap, llms.txt y Sobre mí", async ({ page, request }) => {

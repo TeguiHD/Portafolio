@@ -38,7 +38,17 @@ export function estudioDe(slug: string): EstudioHerramienta | undefined {
  * Las pruebas automáticas del sitio (tests/e2e) pasan de este número: se dice «más de», que sigue siendo cierto
  * cuando se agregan. La prueba pura cuenta las de verdad y falla si bajan de aquí.
  */
-export const PRUEBAS_MINIMO = 450;
+export const PRUEBAS_MINIMO = 2000;
+
+/** Para qué se usa la IA y qué queda en manos de una persona. Lo corregido es de diciembre de 2026 y tiene su registro en el sitio. */
+export const CON_IA = {
+    resumen: "Hice este sitio con IA. Uso Claude para programar, escribir las pruebas y redactar.",
+    filas: [
+        { nombre: "Para qué la uso", texto: "Le pido código, pruebas y borradores, que mida y que proponga opciones." },
+        { nombre: "Qué hago yo", texto: "Decido qué se hace y qué no, lo uso y lo corrijo cuando está mal. Respondo por todo lo publicado." },
+        { nombre: "Qué le corregí", texto: "Un texto que decía que las fallas se arreglaban solas, cuando eso vale solo para algunas. Unas maquetas 3D que parpadeaban al girarlas. Un bus que cruzaba el pie de página sin decir nada.", enlace: { texto: "Qué se arregla solo y qué no", href: "/fallas#recupera" } },
+    ],
+} as const;
 
 /** El método, en el orden en que se hace. Cada ejemplo es un caso real de los diseños de noviembre de 2026. */
 export const METODO = [
@@ -59,7 +69,7 @@ export const METODO = [
     },
     {
         paso: "Comprobar con pruebas",
-        texto: `Más de ${PRUEBAS_MINIMO} pruebas automáticas revisan lo que debe cumplirse; la mayoría abre el sitio en un navegador real.`,
+        texto: `Más de ${PRUEBAS_MINIMO.toLocaleString("es-CL")} pruebas automáticas revisan lo que debe cumplirse; la mayoría abre el sitio en un navegador real.`,
         ejemplo: "Una revisa que ninguna herramienta repita el h1 en el HTML que reciben los buscadores; otra abre la portada a seis anchos de celular, de 240 a 390 px, y falla si algo queda cortado a los lados.",
     },
 ] as const;

@@ -13,7 +13,7 @@ export function Decisiones() {
                 <div className="par-rejilla">
                     <div className="par-texto dc-texto">
                         <Letrero id="dc-titulo" lineas={["Cómo", "decido"]} tope={104} apertura={0.5} className="par-titulo" />
-                        <p>Con IA, hacer una página, un juego o un modelo 3D dejó de ser lo difícil. Queda lo otro: qué medir, qué elegir y qué dejar fuera.</p>
+                        <p><Link href="/como-se-hizo#ia">Hice este sitio con IA</Link>. Con ella, hacer una página, un juego o un modelo 3D dejó de ser lo difícil. Queda lo otro: qué medir, qué elegir y qué dejar fuera.</p>
                         <p className="par-acciones"><Link className="boton linea" href={RUTA_DECISIONES}>Ver las {DECISIONES.length} decisiones</Link></p>
                     </div>
                     <ul className="dc-lista">

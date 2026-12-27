@@ -16,6 +16,7 @@
 
 /* La ficha de cada producto: el nombre de la fila a la izquierda, el contenido a la derecha; subgrid alinea las filas. */
 .cs-producto { margin-top: 26px; }
+.cs-resumen { margin: 0 0 26px; max-width: 60ch; font-size: clamp(17px, calc(1.5vw / var(--z, 1)), 20px); line-height: 1.55; text-wrap: pretty; }
 .cs-ficha { display: grid; grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr); margin: 0; border-top: 1px solid var(--linea-2); }
 .cs-ficha > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 2rem; row-gap: 4px; padding: 18px 4px; border-bottom: 1px solid var(--linea); }
 .cs-ficha dt { color: var(--mut); font-size: 15px; line-height: 1.6; }

@@ -29,7 +29,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.7,
         },
         // El estudio detrás de cada parte del sitio (24-11-2026).
-        { url: `${SITE_URL}/como-se-hizo`, lastModified: new Date("2026-11-24"), changeFrequency: "monthly", priority: 0.7 },
+        { url: `${SITE_URL}/como-se-hizo`, lastModified: new Date("2026-12-27"), changeFrequency: "monthly", priority: 0.7 },
         // Lo que ha fallado, y la portada en inglés (27-12-2026).
         ...[RUTA_FALLAS, "/en", RUTA_INCIDENTS].map((ruta) => ({ url: `${SITE_URL}${ruta}`, lastModified: new Date(FALLAS[0]!.fecha), changeFrequency: "monthly" as const, priority: 0.7 })),
         // Qué se comparó, qué se midió y qué costó cada decisión (27-12-2026).

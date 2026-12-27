@@ -8,7 +8,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { Maqueta } from "@/modules/barrio/Maqueta";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { ANCLA_ESTUDIO, METODO, PRUEBAS_MINIMO, RUTA_COMO_SE_HIZO, type Fuente } from "@/lib/como-se-hizo";
+import { ANCLA_ESTUDIO, CON_IA, METODO, PRUEBAS_MINIMO, RUTA_COMO_SE_HIZO, type Fuente } from "@/lib/como-se-hizo";
 import { PRODUCTOS } from "@/lib/como-se-hizo-productos";
 import { ESTUDIOS_HERRAMIENTAS } from "@/lib/como-se-hizo-herramientas";
 import { getPublicTools } from "@/lib/public-tools.server";
@@ -80,7 +80,24 @@ export default async function ComoSeHizo() {
                         </div>
                         <div className="cs-cifra" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <Maqueta nombre="ferreteria" sizes="(max-width: 900px) 82vw, 560px" urgente />
-                            <p><strong>Más de {PRUEBAS_MINIMO}</strong> pruebas automáticas; la mayoría abre el sitio en un navegador real.</p>
+                            <p><strong>Más de {PRUEBAS_MINIMO.toLocaleString("es-CL")}</strong> pruebas automáticas; la mayoría abre el sitio en un navegador real.</p>
+                        </div>
+                    </Vista>
+                </section>
+
+                <section id="ia" className="plano" aria-labelledby="cs-ia">
+                    <Vista className="ancho">
+                        <h2 id="cs-ia"><span className="linea-r"><span>Hecho con IA</span></span></h2>
+                        <div className="cs-producto" data-sube="" style={{ "--i": 1 } as CSSProperties}>
+                            <p className="cs-resumen">{CON_IA.resumen}</p>
+                            <dl className="cs-ficha">
+                                {CON_IA.filas.map((f) => (
+                                    <div key={f.nombre}>
+                                        <dt>{f.nombre}</dt>
+                                        <dd>{f.texto}{"enlace" in f ? <> <a href={f.enlace.href}>{f.enlace.texto}</a>.</> : null}</dd>
+                                    </div>
+                                ))}
+                            </dl>
                         </div>
                     </Vista>
                 </section>

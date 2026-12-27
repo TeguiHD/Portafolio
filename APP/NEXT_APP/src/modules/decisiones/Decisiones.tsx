@@ -29,7 +29,7 @@ export function Decisiones() {
                 <section id="inicio" className="sm-cab" aria-labelledby="de-titulo">
                     <div className="ancho">
                         <h1 id="de-titulo">{TITULO}</h1>
-                        <p className="sm-desc">Con IA, hacer una página, un juego o un modelo 3D dejó de ser lo difícil. Queda lo otro: qué comparar, qué medir y qué dejar fuera. Y responder cuando sale mal, que está en <Link href="/fallas">lo que ha fallado</Link>.</p>
+                        <p className="sm-desc"><Link href="/como-se-hizo#ia">Hice este sitio con IA</Link>. Con ella, hacer una página, un juego o un modelo 3D dejó de ser lo difícil. Queda lo otro: qué comparar, qué medir y qué dejar fuera. Y responder cuando sale mal, que está en <Link href="/fallas">lo que ha fallado</Link>.</p>
                     </div>
                 </section>
                 <div className="ancho fa-lista">

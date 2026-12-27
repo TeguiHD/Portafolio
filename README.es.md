@@ -6,6 +6,9 @@ Sitio de **Nicoholas Lopetegui**, desarrollador full stack e ingeniero en inform
 código completo: el sitio público y la plataforma privada que lo acompaña (panel, portal de clientes, cotizaciones y
 finanzas).
 
+Lo hice con IA: uso Claude para programar, escribir las pruebas y redactar. Yo decido qué se hace, lo uso, lo corrijo cuando
+está mal y respondo por lo que falle. Más en [Cómo se hizo](https://devnico.cl/como-se-hizo#ia).
+
 ## Compruébalo
 
 [Lo que ha fallado aquí](https://devnico.cl/fallas), con la causa y el arreglo de cada falla. Y tres cosas que puedes revisar sin creerme:
@@ -90,7 +93,7 @@ flowchart LR
 | **Seguridad** | Zero Trust, MFA, RBAC, AuditLog, CSP, SOAR-lite, AbuseIPDB |
 | **Supply chain** | `pnpm audit` antes de cada versión y Dependabot; CodeQL, Trivy y Gitleaks en pausa |
 
-Pruebas: más de 860 automáticas con Playwright en `APP/NEXT_APP/tests/e2e`; la mayoría abre el sitio en un navegador real.
+Pruebas: más de 2.000 automáticas con Playwright en `APP/NEXT_APP/tests/e2e`; la mayoría abre el sitio en un navegador real.
 
 > `pnpm audit` consulta el registry externo de npm y puede enviar inventario de dependencias. Ejecutarlo solo con aprobacion explicita del operador.
 
