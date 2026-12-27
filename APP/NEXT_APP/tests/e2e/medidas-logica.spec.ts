@@ -57,7 +57,7 @@ test.describe("Qué se mide de una visita", () => {
 
 test.describe("Quién visita", () => {
     test("robots y vistas previas no son personas", () => {
-        for (const ua of [undefined, "", "curl/8.9", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", `${ANDROID} Chrome-Lighthouse`, "Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/150.0", "WhatsApp/2.23.20.0 A"]) expect(esRobot(ua), String(ua)).toBe(true);
+        for (const ua of [undefined, "", "curl/8.9", "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", `${ANDROID} Chrome-Lighthouse`, "Mozilla/5.0 (Linux; Android 11; moto g power (2022)) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36", "Mozilla/5.0 (X11; Linux x86_64) HeadlessChrome/150.0", "WhatsApp/2.23.20.0 A"]) expect(esRobot(ua), String(ua)).toBe(true);
         for (const ua of [ANDROID, FIREFOX, MAC]) expect(esRobot(ua), ua).toBe(false);
     });
 

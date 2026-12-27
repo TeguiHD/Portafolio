@@ -77,7 +77,8 @@ export function leerCierre(x: unknown, ruta: string): Cierre | null {
 
 // ---- Quién visita --------------------------------------------------------------------------------------------------
 
-const ROBOT = /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|playwright|puppeteer|selenium|phantom|curl|wget|python-|httpclient|okhttp|go-http|preview|facebookexternalhit|whatsapp\/|embedly|scrap/i;
+// «moto g power (2022)» es el teléfono que finge Lighthouse: un Chrome de verdad ya no dice el modelo.
+const ROBOT = /bot\b|bot\/|crawl|spider|slurp|headless|lighthouse|pagespeed|gtmetrix|pingdom|uptime|playwright|puppeteer|selenium|phantom|curl|wget|python-|httpclient|okhttp|go-http|preview|facebookexternalhit|whatsapp\/|embedly|scrap|moto g power \(2022\)/i;
 /** Un navegador sin nombre tampoco es una persona. */
 export const esRobot = (ua: string | null | undefined): boolean => !ua || ua.length < 20 || ROBOT.test(ua);
 /**
