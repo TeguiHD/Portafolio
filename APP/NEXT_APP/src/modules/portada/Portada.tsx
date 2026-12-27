@@ -3,6 +3,7 @@ import { Contacto } from "@/modules/landing/viva/Contacto";
 import { Historia } from "@/modules/viaje/Historia";
 import { Inicio } from "./Inicio";
 import { Recorrido } from "./Recorrido";
+import { Decisiones } from "./Decisiones";
 import { Proyectos } from "./Proyectos";
 import { Herramientas } from "./Herramientas";
 import { Indice } from "./Indice";
@@ -23,6 +24,7 @@ export function Portada() {
             <Historia />
             <Recorrido>
                 <Proyectos />
+                <Decisiones />
                 <Herramientas />
                 <Indice />
                 <Noticias />

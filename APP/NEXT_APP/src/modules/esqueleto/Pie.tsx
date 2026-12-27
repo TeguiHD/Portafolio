@@ -12,7 +12,7 @@ import "./pie.css";
 
 /** Todo el sitio en tres columnas: lo que se contrata, lo que se usa y lo que se lee o se prueba. */
 const COLUMNAS = [
-    ["Trabajo", [["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/sobre-mi", "Sobre mí"], ["/como-se-hizo", "Cómo se hizo"], ["/fallas", "Lo que ha fallado"], ["/contacto", "Contacto"], ["/cotizacion", "Portal de clientes"]]],
+    ["Trabajo", [["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/sobre-mi", "Sobre mí"], ["/como-se-hizo", "Cómo se hizo"], ["/decisiones", "Decisiones"], ["/fallas", "Lo que ha fallado"], ["/contacto", "Contacto"], ["/cotizacion", "Portal de clientes"]]],
     ["Para usar", [["/herramientas", "Herramientas"], ["/juegos", "Juegos"], ["/ia", "IA en tu navegador"], ["/3d", "Taller 3D"], ["/escritorio", "Modo escritorio"]]],
     ["Para leer", [["/blog", "Blog"], ["/indice-web-chilena", "Índice web chilena"], ["/investigacion", "Investigación"]]],
 ] as const;
@@ -53,9 +53,9 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
             </div>
             <div className="ancho sl-cuerpo">
                 <div>
-                    <p className="sl-marca">devnico<i>.</i>cl</p>
+                    <p className="sl-marca" translate="no">devnico<i>.</i>cl</p>
                     <p className="sl-lema">Sistemas internos, IA y tiendas a medida para empresas. También herramientas gratis y juegos. Lo hace Nicoholas Lopetegui, desarrollador full stack en Chile.</p>
-                    <a className="sl-correo" href="mailto:contacto@devnico.cl">contacto@devnico.cl</a>
+                    <a className="sl-correo" translate="no" href="mailto:contacto@devnico.cl">contacto@devnico.cl</a>
                 </div>
                 <nav className="sl-ir" aria-label="Todo el sitio">
                     {COLUMNAS.map(([titulo, enlaces]) => (

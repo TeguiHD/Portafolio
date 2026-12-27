@@ -25,7 +25,7 @@ const MAXIMO_S = 24 * 3600
 // Páginas con datos del momento (precio en la portada, titulares en el blog).
 const MAXIMO_POR_RUTA = { '/': 3600, '/blog': 3600 }
 // «Señales» queda fuera: muestra otra cosa a quien entró con su clave.
-const RUTA = /^\/(?:|(?:blog|herramientas|servicios|indice-web-chilena|escritorio|juegos|ia|en|investigacion(?!\/senales))(?:\/[a-z0-9][a-z0-9-]*){0,4}|sobre-mi|contacto|terminos|privacidad|como-se-hizo|fallas|3d)$/
+const RUTA = /^\/(?:|(?:blog|herramientas|servicios|indice-web-chilena|escritorio|juegos|ia|en|investigacion(?!\/senales))(?:\/[a-z0-9][a-z0-9-]*){0,4}|sobre-mi|contacto|terminos|privacidad|como-se-hizo|decisiones|fallas|3d)$/
 const COOKIE_DE_SESION = /(?:authjs|next-auth)\./
 const CABECERA_QUE_CAMBIA_LA_RESPUESTA = /^(?:rsc|range|next-.*|x-nextjs-.*|x-middleware-.*|x-now-route-matches)$/
 // No se copian a la respuesta guardada: son de la conexión, de Cloudflare o propias de cada petición.

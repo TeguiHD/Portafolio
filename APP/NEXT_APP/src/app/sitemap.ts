@@ -6,6 +6,7 @@ import { JUEGOS } from "@/lib/juegos";
 import { CASOS_IA } from "@/lib/ia";
 import { LINEAS } from "@/lib/investigacion";
 import { ACTUALIZADA, RUTA_3D } from "@/modules/taller3d/datos";
+import { RUTA_DECISIONES } from "@/lib/decisiones";
 import { FALLAS, RUTA_FALLAS, RUTA_INCIDENTS } from "@/lib/fallas";
 import { CATEGORIAS, CORREO, EDICION, RUTA, categoriaPorId } from "@/lib/indice/datos";
 
@@ -31,6 +32,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${SITE_URL}/como-se-hizo`, lastModified: new Date("2026-11-24"), changeFrequency: "monthly", priority: 0.7 },
         // Lo que ha fallado, y la portada en inglés (27-12-2026).
         ...[RUTA_FALLAS, "/en", RUTA_INCIDENTS].map((ruta) => ({ url: `${SITE_URL}${ruta}`, lastModified: new Date(FALLAS[0]!.fecha), changeFrequency: "monthly" as const, priority: 0.7 })),
+        // Qué se comparó, qué se midió y qué costó cada decisión (27-12-2026).
+        { url: `${SITE_URL}${RUTA_DECISIONES}`, lastModified: new Date("2026-12-27"), changeFrequency: "monthly", priority: 0.7 },
         // La esquina 3D por dentro y la ruta para aprender (22-12-2026).
         { url: `${SITE_URL}${RUTA_3D}`, lastModified: new Date(ACTUALIZADA), changeFrequency: "monthly", priority: 0.7 },
         { url: `${SITE_URL}/contacto`, lastModified: new Date("2026-12-09"), changeFrequency: "yearly", priority: 0.5 },

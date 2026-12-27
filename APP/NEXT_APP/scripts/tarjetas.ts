@@ -30,6 +30,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "indice", titulo: "Índice de la Web Chilena", linea: "Más de 800 sitios públicos, medidos uno por uno", arte: barrio("mirador") },
     { nombre: "taller-3d", titulo: "Seis maquetas 3D que se tocan", linea: "Y seis pasos para aprender a modelar", arte: barrio("esquina", { ancho: 720 }) },
     { nombre: "como-se-hizo", titulo: "Cómo se hizo este sitio", linea: "Qué se midió, qué se decidió y cómo se comprueba", arte: { pantalla: "historia/2-ancha-1920.avif", centro: 760 } },
+    { nombre: "decisiones", titulo: "Las decisiones de este sitio", linea: "Qué comparé, qué medí y qué dejé fuera", arte: { pantalla: "historia/2-ancha-1920.avif", centro: 760 } },
     { nombre: "fallas", titulo: "Lo que ha fallado aquí", linea: "Qué pasó, cuánto duró y qué cambió", arte: { pantalla: "historia/4-ancha-1920.avif", centro: 900 } },
     { nombre: "incidents", titulo: "What broke here", linea: "How long it lasted, why and what changed", arte: { pantalla: "historia/4-ancha-1920.avif", centro: 900 } },
     { nombre: "en", titulo: "Nicoholas Lopetegui", linea: "I build web systems and answer for them", arte: barrio("esquina", { ancho: 720 }) },

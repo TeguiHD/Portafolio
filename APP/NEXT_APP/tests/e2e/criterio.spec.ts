@@ -1,0 +1,74 @@
+import { expect, test, type Page } from "@playwright/test";
+import { DECISIONES, EN_PORTADA } from "../../src/lib/decisiones";
+import { MOTIVOS } from "../../src/lib/contacto/motivos";
+import { RECUPERA } from "../../src/lib/fallas";
+
+const sinDesborde = async (page: Page, ruta: string) => {
+    for (const ancho of [320, 390, 820, 1440]) {
+        await page.setViewportSize({ width: ancho, height: 860 });
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${ruta} a ${ancho}`).toBeLessThanOrEqual(0);
+    }
+};
+
+test("/decisiones: cada una con su enlace propio, lo comparado y lo elegido", async ({ page }) => {
+    await page.goto("/decisiones");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Decisiones");
+    expect(await page.locator("main article h2").allTextContents()).toEqual(DECISIONES.map((d) => d.pregunta));
+    await expect(page.locator(".de-op [data-elegida]")).toHaveCount(DECISIONES.filter((d) => d.opciones.some((o) => o.elegida)).length);
+    await sinDesborde(page, "/decisiones");
+    await page.goto("/decisiones#examen-a-ciegas"); await expect(page.locator("#examen-a-ciegas h2")).toBeInViewport();
+});
+test("en la portada van tres, y la fila entera lleva a la suya", async ({ page }) => {
+    await page.goto("/");
+    const filas = page.locator(".dc-lista a"); await expect(filas).toHaveCount(3);
+    await filas.nth(1).scrollIntoViewIfNeeded(); await filas.nth(1).locator(".de-franja").click();
+    await expect(page).toHaveURL(new RegExp(`/decisiones#${EN_PORTADA[1]!.id}$`));
+});
+test("/fallas dice qué vuelve solo y qué no, en los dos idiomas", async ({ page }) => {
+    for (const [ruta, i] of [["/fallas", "es"], ["/en/incidents", "en"]] as const) {
+        await page.goto(ruta);
+        expect(await page.locator("#recupera dt").allTextContents()).toEqual(RECUPERA.puntos.map((p) => p.nombre[i]));
+    }
+});
+test("un traductor no puede cambiar el nombre del sitio", async ({ page }) => {
+    await page.goto("/en/incidents");
+    for (const donde of ["#nb", "footer.suelo"]) await expect(page.locator(donde).locator('[translate="no"]').first()).toContainText("devnico");
+});
+
+test.describe("buscador", () => {
+    test("no cambia de alto al escribir, marca lo que calza y Escape lo devuelve a la lupa", async ({ page }) => {
+        await page.goto("/sobre-mi"); await page.getByRole("button", { name: "Buscar en el sitio" }).click();
+        const caja = page.locator(".bs-caja"), campo = page.getByRole("combobox", { name: "Buscar en el sitio" });
+        await expect(campo).toBeFocused();
+        await expect.poll(() => page.evaluate(() => document.querySelector(".bs")!.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length)).toBe(0);
+        const alto = (await caja.boundingBox())!.height;
+        await campo.fill("sueldo"); await expect(page.locator(".bs mark").first()).toHaveText(/sueldo/i);
+        expect(Math.abs((await caja.boundingBox())!.height - alto)).toBeLessThanOrEqual(1);
+        await campo.fill("zzzzzz"); await expect(page.locator(".bs-nada")).toContainText("Nada con");
+        expect(Math.abs((await caja.boundingBox())!.height - alto)).toBeLessThanOrEqual(1);
+        await page.keyboard.press("Escape"); await expect(page.locator(".bs")).toHaveCount(0);
+        await expect(page.getByRole("button", { name: "Buscar en el sitio" })).toBeFocused();
+        await expect(page.locator("[data-viaja]")).toHaveCount(0);
+    });
+    test("sin animaciones también abre y cierra", async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/sobre-mi");
+        await expect(async () => { await page.keyboard.press("Control+k"); await expect(page.locator(".bs")).toHaveCount(1, { timeout: 500 }); }).toPass();
+        await page.keyboard.press("Escape"); await expect(page.locator(".bs")).toHaveCount(0);
+    });
+});
+
+test.describe("Hablemos", () => {
+    test("el menú ofrece los motivos y el formulario se abre con el elegido", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 860 }); await page.goto("/contacto");
+        await page.locator("#nb-hablar").click();
+        const panel = page.locator("#nb-sub-hablemos"); await expect(panel).toBeVisible();
+        for (const m of MOTIVOS) await expect(panel).toContainText(m.nombre);
+        await panel.getByText(MOTIVOS[1]!.nombre).click();
+        await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[1]!.cuenta.slice(0, 30));
+    });
+    test("desde otra página lleva a contacto con el motivo puesto, y la dirección queda limpia", async ({ page }) => {
+        await page.setViewportSize({ width: 1280, height: 860 }); await page.goto("/juegos");
+        await page.locator("#nb-hablar").click(); await page.locator("#nb-sub-hablemos").getByText(MOTIVOS[2]!.nombre).click();
+        await expect(page).toHaveURL(/\/contacto$/); await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[2]!.cuenta.slice(0, 30));
+    });
+});

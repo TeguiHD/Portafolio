@@ -66,6 +66,7 @@ ${SITE_NAME} es ingeniero en informática y desarrollador full stack en Chile.
 - Docente de los módulos 3 («¿Cómo optimizar tareas con IA?») y 4 («Creación de propuestas de soluciones innovadoras con IA») del Diplomado en Inteligencia Artificial Generativa Aplicada de la UBO, versiones 1 y 2: https://educacioncontinua.ubo.cl/diplomados/inteligencia-artificial-generativa-aplicada/
 - Coinventor de la solicitud de patente ZA 2025/10601 («Computerized system and method for real-time simulation and analysis of macroeconomic variables»), presentada en Sudáfrica por la UBO y la Universidad Estatal de Economía de San Petersburgo; publicada como solicitud en diciembre de 2025, aún no concedida.
 - [Sobre mí](${SITE_URL}/sobre-mi): biografía, trabajo en la UBO, stack y trayectoria.
+- [Decisiones](${SITE_URL}/decisiones): qué se comparó, qué se midió, qué se eligió y qué costó cada decisión técnica del sitio, con las opciones descartadas.
 - [Lo que ha fallado](${SITE_URL}/fallas): cada falla del sitio con su fecha, cuánto duró, su causa y lo que se cambió. En inglés: ${SITE_URL}/en/incidents
 - [Cómo se hizo](${SITE_URL}/como-se-hizo): el método (medir, revisar a los mejores, decidir por escrito, comprobar con pruebas) y el estudio de cada parte del sitio y de cada herramienta.
 - GitHub: https://github.com/TeguiHD
