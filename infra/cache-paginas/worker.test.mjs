@@ -1,6 +1,7 @@
 // Pruebas del Worker con un origen y una caché simulados:  node --test infra/cache-paginas/
 import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
+import { gzipSync } from 'node:zlib'
 import worker from './worker.mjs'
 
 const N0 = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+/'
@@ -139,4 +140,55 @@ test('los juegos, la IA y el taller 3D se guardan; sus imágenes, una sala por e
     const n = guardado.size
     for (const ruta of ['/juegos/la-feria.avif', '/juegos/pichanga?sala=abc', '/investigacion', '/3d/esquina.glb', '/iax']) assert.equal((await pedir(ruta)).headers.get('x-cache-paginas'), null, ruta)
     assert.equal(guardado.size, n)
+})
+
+// ——— Con el origen caído ———
+const copia = ruta => new Response(gzipSync(JSON.stringify([['content-type', 'text/html; charset=utf-8'], ['content-security-policy', `script-src 'nonce-${N0}'`], ['x-cp-nonce', N0], ['x-cp-cache-control', 'private, no-cache, no-transform'], ['x-cp-vary', 'rsc']]) + `\n<html><script nonce="${N0}">1</script><p>copia de ${ruta}, ñandú</p></html>`))
+const conEspejo = (rutas, vistas = []) => ({ MODO: 'activo', ESPEJO: { async fetch(u) { const ruta = decodeURIComponent(new URL(u).pathname); vistas.push(ruta); const hay = rutas.find(r => ruta === `/__espejo${r}`); return hay ? copia(hay) : new Response('no', { status: 404 }) } } })
+const caido = (estado = 530) => () => new Response('error code: 1033', { status: estado })
+
+test('con el origen caído se entrega la copia de respaldo, con su propio nonce y como 200', async () => {
+    for (const estado of [502, 504, 521, 530]) {
+        guardado.clear(); respuestaOrigen = caido(estado)
+        const r = await pedir('/blog', {}, conEspejo(['/blog'])), html = await r.text(), n = nonceDe(r)
+        assert.equal(r.status, 200); assert.equal(r.headers.get('x-cache-paginas'), 'espejo'); assert.ok(html.includes('copia de /blog, ñandú')); assert.ok(html.includes(`nonce="${n}"`) && !html.includes(N0))
+        assert.equal(guardado.size, 0, 'la copia de respaldo no se guarda como si fuera del origen')
+    }
+    respuestaOrigen = () => { throw new Error('sin conexión') }
+    assert.equal((await pedir('/', {}, conEspejo(['/_portada']))).headers.get('x-cache-paginas'), 'espejo')
+})
+
+test('también cubre lo que no pasa por la caché: un enlace de Facebook, una sesión, la investigación, robots y el mapa del sitio', async () => {
+    respuestaOrigen = caido()
+    assert.equal((await pedir('/blog?fbclid=x', { accept: 'text/html' }, conEspejo(['/blog']))).status, 200)
+    assert.equal((await pedir('/blog', { cookie: '__Secure-authjs.session-token=1' }, conEspejo(['/blog']))).status, 200)
+    assert.equal((await pedir('/investigacion/veneno', {}, conEspejo(['/investigacion/veneno']))).status, 200)
+    const robots = await pedir('/robots.txt', {}, { MODO: 'activo', ESPEJO: { fetch: async () => new Response(gzipSync(JSON.stringify([['content-type', 'text/plain; charset=utf-8']]) + '\nUser-agent: *\nAllow: /')) } })
+    assert.equal(robots.status, 200); assert.equal(await robots.text(), 'User-agent: *\nAllow: /'); assert.match(robots.headers.get('content-type'), /^text\/plain/)
+})
+
+test('la copia no tapa nada más: un 404, un 429 o un 500 del sitio, un POST, un dato de Next o el panel salen tal cual', async () => {
+    const vistas = [], env = conEspejo(['/blog', '/admin'], vistas)
+    for (const e of [404, 429, 500, 503]) { guardado.clear(); respuestaOrigen = caido(e); assert.equal((await pedir('/blog', {}, env)).status, e) }
+    respuestaOrigen = caido()
+    assert.equal((await pedir('/blog', {}, env, { method: 'POST' })).status, 530)
+    assert.equal((await pedir('/blog?_rsc=1', { rsc: '1' }, env)).status, 530)
+    assert.equal((await pedir('/admin', {}, env)).status, 530)
+    assert.deepEqual(vistas, [])
+    assert.equal((await pedir('/blog/otra', {}, env)).status, 530, 'sin copia, el error del origen')
+    assert.equal((await pedir('/blog', {}, { MODO: 'activo' })).status, 530, 'sin espejo conectado, como antes')
+})
+
+test('una copia vencida con el origen caído no deja a nadie sin página', async () => {
+    await pedir('/blog'); ahora += 25 * 3600 * 1000; respuestaOrigen = caido()
+    assert.equal((await pedir('/blog', {}, conEspejo(['/blog']))).headers.get('x-cache-paginas'), 'espejo')
+})
+
+test('la caída se puede simular solo con la clave de prueba', async () => {
+    respuestaOrigen = () => pagina()
+    const env = { ...conEspejo(['/blog']), CLAVE_PRUEBA: 'k1' }, caida = { 'x-cache-paginas-caida': '1' }
+    assert.equal((await pedir('/blog', { ...caida, 'x-cache-paginas-prueba': 'k1' }, env)).headers.get('x-cache-paginas'), 'espejo')
+    assert.equal((await pedir('/contacto', { ...caida, 'x-cache-paginas-prueba': 'k1' }, env)).status, 530, 'sin copia se ve el error')
+    for (const c of [caida, { ...caida, 'x-cache-paginas-prueba': 'otra' }]) { guardado.clear(); assert.equal((await pedir('/blog', c, env)).headers.get('x-cache-paginas'), 'origen') }
+    guardado.clear(); assert.equal((await pedir('/blog', { ...caida, 'x-cache-paginas-prueba': 'undefined' }, conEspejo(['/blog']))).headers.get('x-cache-paginas'), 'origen', 'sin clave puesta no hay simulación')
 })

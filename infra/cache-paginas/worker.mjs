@@ -11,6 +11,8 @@
 // Vigencia: hasta FRESCO_S se entrega sin consultar; después se entrega y se renueva por detrás; pasada la
 // vigencia máxima se pide de nuevo. Tras un despliegue una ruta puede mostrar la versión anterior una vez por
 // centro de datos: por eso el servidor conserva los paquetes de las versiones anteriores (ver desplegar.sh).
+// Con el origen caído (el servidor no responde) se entrega la copia completa que guarda el Worker
+// «espejo», publicada en cada despliegue. Así una visita o el robot de Google nunca encuentran el sitio apagado.
 // Para ver una página sin pasar por la copia basta agregarle un parámetro: https://devnico.cl/?ahora
 //
 // El plan gratis da 10 ms de CPU por petición. Por eso al renovar no se lee el cuerpo (va directo del origen a la
@@ -31,14 +33,21 @@ const NO_GUARDAR = new Set(['content-encoding', 'content-length', 'transfer-enco
     'cache-control', 'vary', 'expires', 'pragma', 'etag', 'last-modified', 'cf-ray', 'cf-cache-status'])
 // Las agrega la caché de Cloudflare al devolver la copia; el origen no las manda.
 const NO_ENTREGAR = new Set(['age', 'accept-ranges', 'last-modified', 'etag', 'expires', 'cache-control', 'cf-cache-status'])
+// Lo que tiene copia de respaldo. La investigación no se guarda en la caché, pero sí en el espejo.
+const RUTA_ESPEJO = new RegExp(RUTA.source.replace('juegos|ia)', 'juegos|ia|investigacion)').replace('sobre-mi|', 'sobre-mi|ar|llms\\.txt|robots\\.txt|sitemap\\.xml|'))
+// Los que da Cloudflare o nginx cuando el sitio no está. Un 500, un 503 o un 429 los responde el sitio mismo.
+const CAIDO = new Set([502, 504, 520, 521, 522, 523, 524, 525, 526, 530])
 const AGENTE = 'Mozilla/5.0 (compatible; cache-paginas; +https://devnico.cl)'
 const PRUEBA = 'x-cache-paginas-prueba'
+// Con la clave de prueba, responde como si el sitio estuviera caído: así se revisa la copia sin apagar nada.
+const SIMULAR = 'x-cache-paginas-caida'
 
 export default {
     async fetch(request, env, ctx) {
         ctx.passThroughOnException()
         const url = new URL(request.url)
-        if (!sirve(request, url, env)) return fetch(request)
+        if (request.headers.has(SIMULAR) && conClave(request, env)) return conRespaldo(request, url, env, async () => new Response('caída simulada', { status: 530 }))
+        if (!sirve(request, url, env)) return conRespaldo(request, url, env, () => fetch(request))
 
         const cache = caches.default
         const clave = new Request(`https://${url.hostname}/__cache-paginas/${FORMATO}${url.pathname === '/' ? '/_portada' : url.pathname}`)
@@ -55,8 +64,8 @@ export default {
         }
 
         // Primera visita: aquí sí se lee el cuerpo, porque hay que entregarlo comprimido y con su propio nonce.
-        const origen = await pedir(request, url)
-        const cabeceras = paraGuardar(origen)
+        const origen = await conRespaldo(request, url, env, () => pedir(request, url))
+        const cabeceras = origen.headers.get('x-cache-paginas') === 'espejo' ? null : paraGuardar(origen)
         if (!cabeceras) return origen
         const bytes = new Uint8Array(await origen.arrayBuffer())
         ctx.waitUntil(cache.put(clave, new Response(bytes.slice(), { headers: cabeceras })))
@@ -64,8 +73,34 @@ export default {
     },
 }
 
+async function conRespaldo(request, url, env, ir) {
+    let origen, error
+    try { origen = await ir() } catch (e) { error = e }
+    if (origen && !CAIDO.has(origen.status)) return origen
+    const copia = await delEspejo(request, url, env).catch(() => null)
+    if (copia) { await origen?.body?.cancel(); return copia }
+    if (origen) return origen
+    throw error
+}
+
+async function delEspejo(request, url, env) {
+    if (!env.ESPEJO || env.MODO !== 'activo' || request.method !== 'GET' || !RUTA_ESPEJO.test(url.pathname) || request.headers.has('rsc')) return null
+    const r = await env.ESPEJO.fetch('https://espejo' + claveEspejo(url.pathname))
+    if (r.status !== 200) { await r.body?.cancel(); return null }
+    // Viene en gzip. Primera línea: las cabeceras. Después, el cuerpo tal cual (ver infra/espejo/publicar.mjs).
+    const todo = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), corte = todo.indexOf(10)
+    const cabeceras = new Headers(JSON.parse(new TextDecoder().decode(todo.subarray(0, corte)))), cuerpo = todo.slice(corte + 1)
+    if (cabeceras.has('x-cp-nonce')) return entregar(request, cabeceras, cuerpo, 'espejo')
+    cabeceras.set('x-cache-paginas', 'espejo')
+    return new Response(cuerpo, { headers: cabeceras })
+}
+
+export const claveEspejo = (ruta) => `/__espejo${ruta === '/' ? '/_portada' : ruta}`
+
+const conClave = (request, env) => Boolean(env.CLAVE_PRUEBA) && request.headers.get(PRUEBA) === env.CLAVE_PRUEBA
+
 function sirve(request, url, env) {
-    if (env.MODO !== 'activo' && !(env.MODO === 'prueba' && env.CLAVE_PRUEBA && request.headers.get(PRUEBA) === env.CLAVE_PRUEBA)) return false
+    if (env.MODO !== 'activo' && !(env.MODO === 'prueba' && conClave(request, env))) return false
     if (request.method !== 'GET' || url.search !== '' || !RUTA.test(url.pathname)) return false
     if (COOKIE_DE_SESION.test(request.headers.get('cookie') ?? '')) return false
     for (const nombre of request.headers.keys()) if (CABECERA_QUE_CAMBIA_LA_RESPUESTA.test(nombre)) return false
@@ -82,7 +117,7 @@ function pedir(request, url) {
 }
 
 // Cabeceras con que se guarda la respuesta, o null si no es una página pública normal. No lee el cuerpo.
-function paraGuardar(respuesta) {
+export function paraGuardar(respuesta) {
     if (respuesta.status !== 200) return null
     if (!(respuesta.headers.get('content-type') ?? '').startsWith('text/html')) return null
     if (respuesta.headers.has('set-cookie')) return null

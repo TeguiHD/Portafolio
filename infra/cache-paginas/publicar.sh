@@ -7,6 +7,7 @@
 #   bash publicar.sh quitar    borra las rutas: el sitio queda como si el Worker no existiera
 #
 # El token solo hace falta para publicar. El Worker funciona sin él y no hay nada que purgar en los despliegues.
+# El Worker «espejo» (infra/espejo) tiene que existir antes: de ahí sale la copia cuando el sitio está caído.
 set -euo pipefail
 MODO=${1:?uso: publicar.sh activo|prueba|apagado|quitar}
 AQUI=$(cd "$(dirname "$0")" && pwd)
@@ -14,7 +15,8 @@ CF="$HOME/.config/cloudflare"; PF="$HOME/.config/portafolio"
 T=$(cat "$CF/token"); A=$(cat "$CF/account_id"); Z=$(cat "$CF/zone_devnico_cl")
 NOMBRE=cache-paginas; DOMINIO=devnico.cl
 API=https://api.cloudflare.com/client/v4
-RUTAS=(/ '/blog*' '/herramientas*' '/servicios*' '/indice-web-chilena*' '/escritorio*' '/juegos*' '/ia*' /3d /sobre-mi /contacto /terminos /privacidad /como-se-hizo)
+RUTAS=(/ '/blog*' '/herramientas*' '/servicios*' '/indice-web-chilena*' '/escritorio*' '/juegos*' '/ia*' /3d /sobre-mi /contacto /terminos /privacidad /como-se-hizo
+       '/investigacion*' /ar /llms.txt /robots.txt /sitemap.xml)
 cf() { curl -sf -H "Authorization: Bearer $T" "$@"; }
 rutas_puestas() { cf "$API/zones/$Z/workers/routes" | python3 -c 'import json,sys
 for r in json.load(sys.stdin)["result"]:
@@ -29,7 +31,8 @@ case "$MODO" in activo|prueba|apagado) ;; *) echo "modo desconocido: $MODO"; exi
 
 META=$(python3 -c 'import json,sys;print(json.dumps({"main_module":"worker.mjs","compatibility_date":"2026-11-01",
  "bindings":[{"type":"plain_text","name":"MODO","text":sys.argv[1]},
-             {"type":"secret_text","name":"CLAVE_PRUEBA","text":open(sys.argv[2]).read().strip()}]}))' "$MODO" "$PF/cache-paginas-prueba")
+             {"type":"secret_text","name":"CLAVE_PRUEBA","text":open(sys.argv[2]).read().strip()},
+             {"type":"service","name":"ESPEJO","service":"espejo"}]}))' "$MODO" "$PF/cache-paginas-prueba")
 cf -X PUT "$API/accounts/$A/workers/scripts/$NOMBRE" \
   --form-string "metadata=$META" \
   -F "worker.mjs=@$AQUI/worker.mjs;type=application/javascript+module" >/dev/null && echo "script subido (modo $MODO)"
