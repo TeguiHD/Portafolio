@@ -281,7 +281,8 @@ export function Pool({ enVentana }: PropsEscena) {
         : modo === "enlace" ? (!red ? "Invita o entra con un código" : !conectada ? SALA[red.estado] : visita ? "Adentro. Falta que empiece quien creó la sala" : cuantos > 1 ? "Ya pueden empezar" : "Comparte el enlace y espera a que llegue") : modo === "duo" ? "Dos en este equipo, por turnos" : "Bola 8 contra el bot";
     const lado = (q: 0 | 1) => {
         const g = grupoDelJugador(juego, q), n = g === "rayadas" ? [9, 10, 11, 12, 13, 14, 15] : [1, 2, 3, 4, 5, 6, 7];
-        return <div data-turno={(momento === "jugando" && juego.turno === q) || undefined}><span>{quien[q]} <small>{g ?? ""}</small></span><ul>{n.map((b) => <li key={b} style={g ? ({ "--c": TONOS[b > 8 ? b - 8 : b] } as CSSProperties) : undefined} data-raya={(g && b > 8) || undefined} data-dentro={(g && juego.mesa.bolas[b].fuera > 0) || undefined} />)}</ul></div>;
+        const laOcho = !!g && n.every((b) => juego.mesa.bolas[b].fuera > 0);
+        return <div data-turno={(momento === "jugando" && juego.turno === q) || undefined}><span>{quien[q]} <small>{laOcho ? `${quien[q] === "Tú" ? "vas" : "va"} por la 8` : g ?? ""}</small></span><ul>{laOcho ? <li data-ocho="" /> : n.map((b) => { const queda = !!g && !juego.mesa.bolas[b].fuera; return <li key={b} style={queda ? ({ "--c": TONOS[b > 8 ? b - 8 : b] } as CSSProperties) : undefined} data-raya={(queda && b > 8) || undefined} />; })}</ul></div>;
     };
     const [ex, ey] = efecto, textoEfecto = !ex && !ey ? "Al centro" : [ey ? `${ey > 0 ? "arriba" : "abajo"} ${Math.round(Math.abs(ey) * 100)} %` : "", ex ? `${ex > 0 ? "derecha" : "izquierda"} ${Math.round(Math.abs(ex) * 100)} %` : ""].filter(Boolean).join(", ");
 

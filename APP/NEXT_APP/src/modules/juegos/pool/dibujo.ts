@@ -27,8 +27,8 @@ const float LZ = .98;
 /* Tres focos en una lámpara larga sobre la mesa. */
 vec3 foco(int i){ return vec3(float(i - 1) * .74, 0., LZ); }
 float luzEn(vec3 p, vec3 n){ float s = 0.; for (int i = 0; i < 3; i++){ vec3 d = foco(i) - p; float q = dot(d, d); s += max(0., dot(n, d) / sqrt(q)) * .62 / (.35 + q); } return s; }
-/* Lo que refleja una superficie pulida: el tubo de la lámpara y el resplandor de la sala. */
-float tubo(vec3 p, vec3 r){ if (r.z <= .02) return 0.; vec3 h = p + r * ((LZ - p.z) / r.z); vec2 a = abs(h.xy) - vec2(.92, .13); float d = length(max(a, 0.)) + min(max(a.x, a.y), 0.); return smoothstep(.05, -.03, d); }
+/* Lo que refleja una superficie pulida: el tubo de la lámpara. En las bolas va más ancho y difuso: tan fino, sobre la 8 parecía una raya. */
+float tubo(vec3 p, vec3 r, vec2 medio, float borde){ if (r.z <= .02) return 0.; vec3 h = p + r * ((LZ - p.z) / r.z); vec2 a = abs(h.xy) - medio; float d = length(max(a, 0.)) + min(max(a.x, a.y), 0.); return smoothstep(borde, -.6 * borde, d); }
 vec3 revelar(vec3 c){ c *= uExpo; c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14); return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
 float azar(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar(i), azar(i + vec2(1, 0)), f.x), mix(azar(i + vec2(0, 1)), azar(i + vec2(1, 1)), f.x), f.y); }
@@ -53,14 +53,14 @@ void main(){
     vec2 b = vec2(${MX.toFixed(4)}, ${MY.toFixed(4)}) - abs(vP.xy);
     if (vM == 0) { c *= .5 + .5 * smoothstep(-.012, .05, min(b.x, b.y)); c *= mix(.35, 1., smoothstep(-.004, .035, d));
       float raya = smoothstep(.0022 + fwidth(vP.x), .0022, abs(vP.x + ${(MX / 2).toFixed(4)})) * step(abs(vP.y), ${MY.toFixed(4)}); c = mix(c, vec3(.8), raya * .16);
-      float punto = smoothstep(.0055, .0045, distance(vP.xy, vec2(${(MX / 2).toFixed(4)}, 0.))); c = mix(c, vec3(.02), punto * .5); }
+      float dp = distance(vP.xy, vec2(${(MX / 2).toFixed(4)}, 0.)), punto = smoothstep(.0055 + fwidth(dp), .0055, dp); c = mix(c, vec3(.8), punto * .16); }
     else c *= 1.08;
   } else if (vM == 2) {
     a = smoothstep(-px, px, d + .001);
     bool alo = abs(vP.y) > ${(MY + 0.049).toFixed(4)}; vec2 w = alo ? vP.xy : vP.yx; float beta = ruido(w * vec2(5., 90.)) * .6 + ruido(w * vec2(14., 260.)) * .4;
     c = mix(vec3(.05, .017, .008), vec3(.125, .046, .019), beta) * (1. + uDia * .35); brillo = .5;
     vec2 q = abs(vP.xy); float dm = 9.;
-    if (vP.z > .04) { if (alo) { float k = round(vP.x / ${(LARGO / 8).toFixed(4)}); if (abs(k) > .5 && abs(k) < 3.5) dm = abs(vP.x - k * ${(LARGO / 8).toFixed(4)}) + abs(q.y - ${(MY + 0.1).toFixed(4)}); } else { float k = round(vP.y / ${(ANCHO / 4).toFixed(4)}); if (abs(k) < 1.5) dm = abs(vP.y - k * ${(ANCHO / 4).toFixed(4)}) + abs(q.x - ${(MX + 0.1).toFixed(4)}); }
+    if (n.z > .99) { if (alo) { float k = round(vP.x / ${(LARGO / 8).toFixed(4)}); if (abs(k) > .5 && abs(k) < 3.5) dm = abs(vP.x - k * ${(LARGO / 8).toFixed(4)}) + abs(q.y - ${(MY + 0.1).toFixed(4)}); } else { float k = round(vP.y / ${(ANCHO / 4).toFixed(4)}); if (abs(k) < 1.5) dm = abs(vP.y - k * ${(ANCHO / 4).toFixed(4)}) + abs(q.x - ${(MX + 0.1).toFixed(4)}); }
       float e = (fwidth(vP.x) + fwidth(vP.y)) * .7; c = mix(c, vec3(.78, .74, .64), smoothstep(.0095 + e, .0095 - e, dm)); }
     float cuero = smoothstep(.017 + px, .017 - px, d); c = mix(c, vec3(.012), cuero); brillo = mix(brillo, .16, cuero);
   } else if (vM == 3) { c = vec3(.014, .012, .011) * smoothstep(-.13, .04, vP.z) * 2.2; }
@@ -73,7 +73,7 @@ void main(){
   } else { c = mix(vec3(.05, .017, .008), vec3(.1, .036, .017), ruido(vP.xy * 12.)); }
   if (a < .004) discard;
   vec3 r = reflect(-v, n); float fr = .04 + .96 * pow(1. - max(dot(n, v), 0.), 5.);
-  vec3 luz = c * (luzEn(vP, n) * 2.7 + mix(.1, .42, uDia)); luz += tubo(vP, r) * brillo * (fr * 5. + .05) + brillo * fr * mix(vec3(.02, .03, .05), vec3(.4), uDia);
+  vec3 luz = c * (luzEn(vP, n) * 2.7 + mix(.1, .42, uDia)); luz += tubo(vP, r, vec2(.92, .13), .05) * brillo * (fr * 5. + .05) + brillo * fr * mix(vec3(.02, .03, .05), vec3(.4), uDia);
   sale = vec4(revelar(luz), a);
 }`;
 /* Sombra de una bola: qué parte de cada foco tapa, y el contacto con el paño. Se multiplica sobre la mesa. */
@@ -89,12 +89,18 @@ void main(){
   sale = vec4(0., 0., 0., 1. - (1. - tapa / total * .82) * (1. - toca));
 }`;
 const VS_GUIA = `${CABEZA}
-layout(location=0) in vec2 aEsq; out vec2 vP; void main(){ vP = aEsq * vec2(${(MX + 0.16).toFixed(3)}, ${(MY + 0.16).toFixed(3)}); gl_Position = uVP * vec4(vP, .0012, 1.); }`;
+layout(location=0) in vec2 aEsq; uniform float uZ; out vec2 vP; void main(){ vP = aEsq * vec2(${(MX + 0.16).toFixed(3)}, ${(MY + 0.16).toFixed(3)}); gl_Position = uVP * vec4(vP, uZ, 1.); }`;
 const FS_GUIA = `${CABEZA}
-in vec2 vP; out vec4 sale; uniform vec4 uDe, uSale, uTaco; uniform vec4 uMarca[8]; uniform float uVale, uLinea, uAncho, uT; uniform int uMarcas;
+in vec2 vP; out vec4 sale; uniform vec4 uDe, uSale, uTaco; uniform vec4 uMarca[8]; uniform float uVale, uLinea, uAncho, uT, uPiso; uniform int uMarcas;
 float tramo(vec2 p, vec2 a, vec2 b){ vec2 q = p - a, d = b - a; return length(q - d * clamp(dot(q, d) / max(dot(d, d), 1e-9), 0., 1.)); }
 void main(){
   float e = uAncho, a = 0.; vec3 c = vec3(1.);
+  // Sobre el paño: la zona del saque y la sombra del taco.
+  if (uPiso > .5) {
+    if (uLinea > .5 && vP.x < ${(-MX / 2).toFixed(4)} && abs(vP.x) < ${MX.toFixed(4)} && abs(vP.y) < ${MY.toFixed(4)}) a = .07;
+    float t = uTaco.x < 5. ? smoothstep(.026, .004, tramo(vP, uTaco.xy, uTaco.zw)) * .34 : 0.;
+    sale = vec4(c * a, a + t * (1. - a)); return;
+  }
   if (uDe.x < 5.) {
     vec2 d = uDe.zw - uDe.xy; float l = length(d); vec2 u = d / max(l, 1e-6);
     float s = tramo(vP, uDe.xy + u * min(l, ${(R * 1.25).toFixed(5)}), uDe.zw - u * min(l, ${R.toFixed(5)}));
@@ -103,13 +109,11 @@ void main(){
     if (uSale.x * uSale.x + uSale.y * uSale.y > 1e-6) a = max(a, smoothstep(.0021 + e, .0021, tramo(vP, uDe.zw + normalize(uSale.xy) * ${(3 * R).toFixed(5)}, uDe.zw + normalize(uSale.xy) * ${(3 * R).toFixed(5)} + uSale.xy * .34)) * .95);
     if (uSale.z * uSale.z + uSale.w * uSale.w > 1e-4) a = max(a, smoothstep(.0014 + e, .0014, tramo(vP, uDe.zw + normalize(uSale.zw) * ${R.toFixed(5)}, uDe.zw + normalize(uSale.zw) * ${R.toFixed(5)} + uSale.zw * .2)) * .5);
     c = mix(vec3(1., .42, .36), vec3(1.), uVale);
+    a *= step(abs(vP.x), ${(MX + 0.002).toFixed(4)}) * step(abs(vP.y), ${(MY + 0.002).toFixed(4)});
   }
   // Los aros de las bolas a las que se puede apuntar.
   for (int i = 0; i < uMarcas; i++){ float q = smoothstep(.0014 + e, .0014, abs(distance(vP, uMarca[i].xy) - ${(R * 1.5).toFixed(5)} - .002 * sin(uT * 3.))) * uMarca[i].z; if (q > a) { a = q; c = vec3(1., .82, .42); } }
-  if (uLinea > .5 && vP.x < ${(-MX / 2).toFixed(4)} && abs(vP.x) < ${MX.toFixed(4)} && abs(vP.y) < ${MY.toFixed(4)}) { a = max(a, .07); }
-  // La sombra del taco sobre la mesa.
-  float t = uTaco.x < 5. ? smoothstep(.026, .004, tramo(vP, uTaco.xy, uTaco.zw)) * .34 : 0.;
-  sale = vec4(c * a, a + t * (1. - a));
+  sale = vec4(c * a, a);
 }`;
 const VS_BOLA = `${CABEZA}
 layout(location=0) in vec2 aEsq; layout(location=1) in vec4 aBola; layout(location=2) in vec3 aA; layout(location=3) in vec3 aB; layout(location=4) in vec3 aC;
@@ -129,13 +133,13 @@ void main(){
     vec3 tinta = uColor[k > 8 ? k - 8 : k]; float ez = fwidth(l.z) + 1e-4; base = k > 8 ? mix(tinta, base, smoothstep(.56 - ez, .56 + ez, abs(l.z))) : tinta;
     float r = acos(clamp(abs(l.x), 0., 1.)), er = fwidth(r) + 1e-4, circ = smoothstep(.53 + er, .53 - er, r);
     vec2 uv = vec2(l.y * sign(l.x), l.z) / .92; float i = float(k); vec2 celda = vec2(mod(i, 4.), floor(i / 4.));
-    float t = textureLod(uNumeros, (celda + clamp(vec2(uv.x, -uv.y) + .5, .02, .98)) / 4., clamp(log2(max(length(dFdx(uv)), length(dFdy(uv))) * 128.), 0., 4.)).r;
+    float t = textureLod(uNumeros, (celda + clamp(vec2(uv.x, -uv.y) + .5, .02, .98)) / 4., clamp(log2(max(length(dFdx(uv)), length(dFdy(uv))) * 128.) - .6, 0., 4.)).r; t = smoothstep(.12, .62, t);
     base = mix(base, mix(uColor[0], vec3(.02), t * step(r, .53)), circ);
   }
   vec3 v = -u, r = reflect(u, n); float nv = max(dot(n, v), 0.), fr = .04 + .96 * pow(1. - nv, 5.), suelo = clamp(.5 - .5 * n.z, 0., 1.);
   vec3 luz = base * (luzEn(p, n) * 2.5 + mix(.12, .4, uDia) * (.6 + .4 * n.z) + uPano * suelo * 1.05);
   luz *= mix(1., .32 + .68 * smoothstep(-1., .35, n.z), .8);
-  luz += tubo(p, r) * (fr * 9. + .55); luz += fr * (r.z > 0. ? mix(vec3(.035, .05, .09), vec3(.7, .72, .75), uDia) : uPano * 1.4);
+  luz += tubo(p, r, vec2(.6, .34), .3) * (fr * 9. + .3); luz += fr * (r.z > 0. ? mix(vec3(.035, .05, .09), vec3(.7, .72, .75), uDia) : uPano * 1.4);
   sale = vec4(revelar(luz) * a, a);
 }`;
 const VS_TACO = `${CABEZA}
@@ -146,7 +150,7 @@ in vec3 vP; in vec3 vN; in float vL; out vec4 sale; ${LUCES}
 void main(){
   vec3 n = normalize(vN), v = normalize(uOjo - vP), c = mix(vec3(.62, .4, .2), vec3(.72, .5, .27), ruido(vec2(vL * 9., n.x * 6.)));
   if (vL < .012) c = vec3(.06, .22, .5); else if (vL < .034) c = vec3(.86, .83, .74); else if (vL > .82) { c = mix(vec3(.02), vec3(.05), step(.5, fract(vL * 160.)) * step(1., vL) * step(vL, 1.24)); if (vL < .85 || (vL > .985 && vL < 1.) || (vL > 1.24 && vL < 1.255)) c = vec3(.85, .52, .1); }
-  vec3 r = reflect(-v, n); float fr = .05 + .95 * pow(1. - max(dot(n, v), 0.), 5.); sale = vec4(revelar(c * (luzEn(vP, n) * 2.5 + mix(.16, .5, uDia)) + tubo(vP, r) * (fr * 5. + .2)), 1.);
+  vec3 r = reflect(-v, n); float fr = .05 + .95 * pow(1. - max(dot(n, v), 0.), 5.); sale = vec4(revelar(c * (luzEn(vP, n) * 2.5 + mix(.16, .5, uDia)) + tubo(vP, r, vec2(.92, .13), .05) * (fr * 5. + .2)), 1.);
 }`;
 
 export interface Orilla { arriba: number; abajo: number; izquierda: number; derecha: number }
@@ -266,7 +270,12 @@ export class Dibujo {
         gl.uniform4fv(u("uDe"), g ? [c.x, c.y, g.x, g.y] : [9, 9, 9, 9]); gl.uniform4fv(u("uSale"), [...(g?.sale ?? [0, 0]), ...(g?.sigue ?? [0, 0])]); gl.uniform1f(u("uVale"), g && !g.vale ? 0 : 1); gl.uniform1f(u("uLinea"), v.linea ? 1 : 0); gl.uniform1f(u("uT"), this.quieto ? 0 : ms / 1000);
         gl.uniform4fv(u("uTaco"), v.taco === null ? [9, 9, 9, 9] : [c.x - v.dx * (atras + 0.02), c.y - v.dy * (atras + 0.02), c.x - v.dx * (atras + 1.4), c.y - v.dy * (atras + 1.4)]);
         gl.uniform1f(u("uAncho"), (this.pose.tan * 2 * Math.hypot(...p.ojo)) / this.H); const marcas = v.marca.flatMap((n) => { const q = bolas[n]; return q && !q.fuera ? [q.x, q.y, 0.75, 0] : []; }).slice(0, 32);
-        gl.uniform1i(u("uMarcas"), marcas.length / 4); if (marcas.length) gl.uniform4fv(u("uMarca"), marcas); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.uniform1i(u("uMarcas"), marcas.length / 4); if (marcas.length) gl.uniform4fv(u("uMarca"), marcas); 
+        gl.uniform1f(u("uZ"), 0.0012); gl.uniform1f(u("uPiso"), 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        // Las guías y los aros van a la altura del centro de las bolas: en el paño, vistos en perspectiva, quedaban corridos de su bola.
+        // Desde el taco se mira casi a ras de mesa, y ahí sí van en el paño.
+        const alza = Math.max(0, Math.min(1, ((p.ojo[2] - p.mira[2]) / Math.hypot(...resta(p.ojo, p.mira)) - 0.5) / 0.3)); if (alza > 0.9) gl.disable(gl.DEPTH_TEST);
+        gl.uniform1f(u("uZ"), 0.0012 + (R - 0.0012) * alza); gl.uniform1f(u("uPiso"), 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.DEPTH_TEST);
         gl.depthMask(true); u = usar("bola"); gl.uniform3fv(u("uPano"), this.pano); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, orden.length);
         if (v.taco !== null) { gl.disable(gl.BLEND); u = usar("taco"); gl.uniform3fv(u("uEje"), eje); const lx = v.dy * v.lado * R * 0.5, ly = -v.dx * v.lado * R * 0.5; gl.uniform3fv(u("uPunta"), [c.x - eje[0] * atras + lx, c.y - eje[1] * atras + ly, R + v.alto * R * 0.5 - eje[2] * atras]); gl.drawArrays(gl.TRIANGLES, 0, this.nTaco); }
         gl.bindVertexArray(null);
@@ -326,7 +335,7 @@ function armarMesa(): Float32Array {
         cuad([s * OX, -OY, Z - b], [s * OX, OY, Z - b], [s * OX, OY, -0.15], [s * OX, -OY, -0.15], 5, [s, 0, 0]);
     }
     // Las troneras: el tubo por dentro y el fondo.
-    for (const t of TRONERAS) { const N = 28, r = 0.064; for (let i = 0; i < N; i++) { const [g, h] = [i, i + 1].map((k) => (k / N) * 2 * Math.PI), p = (a: number, z: number): V3 => [t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, z]; cuad(p(g, Z), p(h, Z), p(h, -0.13), p(g, -0.13), 3, [-Math.cos(g), -Math.sin(g), 0]); tri([t.x, t.y, -0.13], p(g, -0.13), p(h, -0.13), 3, UP); } }
+    for (const t of TRONERAS) { const N = 28, r = 0.064; for (let i = 0; i < N; i++) { const [g, h] = [i, i + 1].map((k) => (k / N) * 2 * Math.PI), p = (a: number, z: number): V3 => [t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, z]; const m = p((g + h) / 2, 0), borde = Math.abs(m[0]) < MX + 0.024 && Math.abs(m[1]) < MY + 0.024 ? 0 : Z; cuad(p(g, borde), p(h, borde), p(h, -0.13), p(g, -0.13), 3, [-Math.cos(g), -Math.sin(g), 0]); tri([t.x, t.y, -0.13], p(g, -0.13), p(h, -0.13), 3, UP); } }
     cuad([-7, -7, -0.82], [7, -7, -0.82], [7, 7, -0.82], [-7, 7, -0.82], 4, UP);
     return new Float32Array(l);
 }

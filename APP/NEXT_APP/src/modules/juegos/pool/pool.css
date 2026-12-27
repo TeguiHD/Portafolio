@@ -14,16 +14,19 @@
 .po-escenario > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .po-escenario[data-momento="antes"] > canvas, .po-escenario[data-momento="fin"] > canvas { filter: brightness(.62); }
 
-/* Quién juega, qué le tocó y cuántas le quedan. */
+/* Quién juega (el claro), qué le tocó y cuántas le quedan: las que ya entraron dejan su lugar vacío. */
 .po-tanteo { position: absolute; inset: 10px 12px auto; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
-.po-tanteo > div { flex: 0 1 260px; min-width: 0; display: grid; gap: 5px; padding: 7px 12px 8px; border-radius: 11px; background: rgb(9 13 22 / .66); font-size: 14px; font-weight: 600; line-height: 1.2; border-bottom: 3px solid transparent; transition: border-color .25s; }
-.po-tanteo > div[data-turno] { border-bottom-color: #ffc53d; }
+.po-tanteo > div { flex: 0 1 260px; min-width: 0; display: grid; gap: 5px; padding: 7px 12px 8px; border-radius: 11px; background: rgb(9 13 22 / .66); font-size: 14px; font-weight: 600; line-height: 1.2; transition: background-color .25s, color .25s; }
+.po-tanteo > div[data-turno] { background: #f6f3ea; color: #1b2130; }
 .po-tanteo span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .po-tanteo small { font-size: 13px; font-weight: 500; color: #c8d0dc; }
+.po-tanteo > div[data-turno] small { color: #465066; }
 .po-tanteo ul { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .po-tanteo li { width: 13px; aspect-ratio: 1; border-radius: 50%; background: var(--c, transparent); border: 1px solid rgb(255 255 255 / .28); }
 .po-tanteo li[data-raya] { background: linear-gradient(#f3efe2 26%, var(--c) 26% 74%, #f3efe2 74%); }
-.po-tanteo li[data-dentro] { opacity: .2; }
+.po-tanteo li[data-ocho] { background: radial-gradient(circle, #f3efe2 33%, #17181d 38%); }
+.po-tanteo > div[data-turno] li { border-color: rgb(27 33 48 / .42); }
+@container partida (min-width: 620px) { .po-tanteo li { width: 16px; } }
 
 .po-aviso { position: absolute; top: 40%; left: 8%; right: 8%; margin: 0; text-align: center; text-wrap: balance; font-size: clamp(24px, 5.4cqi, 54px); font-weight: 800; letter-spacing: -.02em; line-height: 1.06; color: #fff; text-shadow: 0 2px 0 rgb(9 13 22 / .5), 0 8px 34px rgb(0 0 0 / .65); pointer-events: none; animation: po-sale 2.1s cubic-bezier(.2, 1.2, .3, 1) both; }
 @keyframes po-sale { 0% { opacity: 0; scale: .7; } 12% { opacity: 1; scale: 1; } 80% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 0 -14px; } }
@@ -60,6 +63,7 @@
 
 .po-escenario[data-llena] { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; aspect-ratio: auto; overscroll-behavior: contain; container: partida / inline-size; }
 .po-escenario[data-llena] .po-tanteo { top: max(10px, env(safe-area-inset-top)); right: 64px; }
+@container partida (min-width: 620px) { .po-escenario[data-llena] .po-tanteo { left: 64px; } }
 .po-escenario[data-llena] :is(.po-efecto, .po-vistas) { margin-bottom: env(safe-area-inset-bottom); }
 
 .po-reglas { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; color: var(--mut); font-size: 14.5px; line-height: 1.45; }

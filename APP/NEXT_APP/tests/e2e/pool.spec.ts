@@ -114,8 +114,45 @@ test("por enlace: dos personas ven el mismo tiro y se turnan", async ({ browser 
         await tablero(quien).focus(); await quien.keyboard.press("ArrowLeft"); await quien.keyboard.press("Space"); tiraron.add(turno!);
         for (const p of [uno, dos]) await expect.poll(() => tiros(p), { timeout: 60_000 }).toBe(n + 1);
         expect(await tablero(dos).getAttribute("data-turno")).toBe(await tablero(uno).getAttribute("data-turno"));
-        const nota = (p: Page) => p.locator(".po-tanteo li[data-dentro]").count(); expect(await nota(dos)).toBe(await nota(uno));
+        const nota = (p: Page) => p.locator(".po-tanteo li[style]").count(); expect(await nota(dos)).toBe(await nota(uno));
     }
     expect(tiraron.size).toBe(2);
     await a.close(); await b.close();
+});
+
+/** Deja a medias una partida con estas bolas en la mesa (n: [x, y], en metros) y la retoma. Las demás ya entraron. */
+async function retomar(page: Page, bolas: Record<number, [number, number]>) {
+    const mesa = `S${JSON.stringify([0, 20, 0, 1, 0, 0, 0, ...Array.from({ length: 16 }, (_, n) => (bolas[n] ? [Math.round(bolas[n]![0] * 1e6), Math.round(bolas[n]![1] * 1e6), 0] : [1_296_000, 661_000, 3])).flat()])}`;
+    await page.addInitScript((g) => localStorage.setItem("juegos:pool:partida", g), JSON.stringify({ v: 1, nivel: "facil", sonido: false, camara: "mesa", partida: { modo: "bot", mesa } }));
+    await page.goto("/juegos/pool"); await page.getByRole("button", { name: "Seguir donde quedaste" }).click();
+    await expect(tablero(page)).toHaveAttribute("data-momento", "jugando"); await page.waitForTimeout(1200);
+}
+
+test("el aro rodea a su bola y en la madera no quedan puntitos sueltos", async ({ page }) => {
+    await page.setViewportSize({ width: 1900, height: 930 }); await retomar(page, { 0: [-0.3, 0.3], 5: [0.85, 0.38], 8: [-0.9, -0.4], 12: [-0.9, 0.4] });
+    // El 27-12-2026 el aro iba en el paño y la bola un radio más arriba: en perspectiva parecía que la bola se había corrido.
+    const r = await page.evaluate(async (png) => {
+        const i = new Image(); i.src = `data:image/png;base64,${png}`; await i.decode(); const c = document.createElement("canvas"); c.width = i.width; c.height = i.height; const x = c.getContext("2d")!; x.drawImage(i, 0, 0);
+        const W = c.width, H = c.height, d = x.getImageData(0, 0, W, H).data, en = (px: number, py: number) => { const k = (py * W + px) * 4; return [d[k]!, d[k + 1]!, d[k + 2]!] as const; };
+        const caja = (vale: (r: number, g: number, b: number) => boolean, x0: number, y0: number, x1: number, y1: number) => { const l = [Infinity, Infinity, -Infinity, -Infinity]; for (let py = y0; py < y1; py++) for (let px = x0; px < x1; px++) if (vale(...en(px, py))) { l[0] = Math.min(l[0]!, px); l[1] = Math.min(l[1]!, py); l[2] = Math.max(l[2]!, px); l[3] = Math.max(l[3]!, py); } return l; };
+        // A la derecha de la blanca solo hay una bola, la 5 (naranja), con su aro dorado.
+        const bola = caja((r, g, b) => r > 170 && g < 0.62 * r && b < 0.45 * r, W >> 1, 200, Math.round(W * 0.8), H >> 1);
+        const aro = caja((r, g, b) => r > 160 && g > 125 && b < 135 && r - b > 55 && g / r > 0.72, bola[0]! - 16, bola[1]! - 16, bola[2]! + 16, bola[3]! + 16);
+        // Un punto suelto: claro, con todo oscuro a dos píxeles a la redonda. Había 49; solo aparecen con una tarjeta de video de verdad.
+        let sueltos = 0; const luz = (px: number, py: number) => { const [r, g, b] = en(px, py); return (r + g + b) / 3; };
+        for (let py = 100; py < H - 60; py++) for (let px = 100; px < W - 100; px++) { const v = luz(px, py); if (v < 95) continue; let solo = true; for (let k = -2; solo && k <= 2; k++) solo = luz(px + k, py - 2) < v * 0.62 && luz(px + k, py + 2) < v * 0.62 && luz(px - 2, py + k) < v * 0.62 && luz(px + 2, py + k) < v * 0.62; if (solo) sueltos++; }
+        return { aro, bola, sueltos };
+    }, (await page.screenshot()).toString("base64"));
+    const centro = (l: number[]) => [(l[0]! + l[2]!) / 2, (l[1]! + l[3]!) / 2] as const, a = centro(r.aro), b = centro(r.bola);
+    expect(r.bola[2]! - r.bola[0]!, JSON.stringify(r)).toBeGreaterThan(12); expect(r.aro[2]! - r.aro[0]!, JSON.stringify(r)).toBeGreaterThan(1.3 * (r.bola[2]! - r.bola[0]!));
+    expect(Math.hypot(a[0] - b[0], a[1] - b[1]), JSON.stringify(r)).toBeLessThan(2.6);
+    expect(r.sueltos).toBeLessThan(4);
+});
+
+test("el tanteo dice qué le queda a cada uno, y a quien ya metió las suyas, que va por la 8", async ({ page }) => {
+    await retomar(page, { 0: [-0.3, 0.3], 8: [0.85, 0.38], 12: [-0.9, 0.4], 14: [-0.9, -0.4] });
+    const [yo, bot] = [page.locator(".po-tanteo > div").nth(0), page.locator(".po-tanteo > div").nth(1)];
+    await expect(yo).toContainText("vas por la 8"); await expect(yo.locator("li")).toHaveCount(1); await expect(yo).toHaveAttribute("data-turno", "true");
+    await expect(bot).toContainText("rayadas"); await expect(bot.locator("li")).toHaveCount(7); await expect(bot.locator("li[style]")).toHaveCount(2);
+    const [a, b] = [(await yo.boundingBox())!, (await bot.boundingBox())!]; expect(Math.abs(a.height - b.height)).toBeLessThanOrEqual(1); expect(Math.abs((a.x + b.x + b.width) / 2 - page.viewportSize()!.width / 2)).toBeLessThanOrEqual(2);
 });
