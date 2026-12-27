@@ -35,6 +35,12 @@ async function copiar(ruta) {
 }
 const cola = [...rutas, ...TEXTOS]
 await Promise.all(Array.from({ length: A_LA_VEZ }, async () => { for (let r; (r = cola.shift()); ) await copiar(r).catch((e) => fallas.push(`${r}: ${e.message}`)) }))
+// El sitio frena los pedidos muy seguidos (429). Lo que faltó se vuelve a pedir con calma, de a una.
+const faltan = [...rutas, ...TEXTOS].filter((r) => !archivos.has(claveEspejo(r)))
+if (faltan.length && faltan.length < 60) {
+    fallas.length = 0; await new Promise((s) => setTimeout(s, 15_000))
+    for (const r of faltan) { await copiar(r).catch((e) => fallas.push(`${r}: ${e.message}`)); await new Promise((s) => setTimeout(s, 400)) }
+}
 const pesa = [...archivos.values()].reduce((t, b) => t + b.length, 0)
 console.log(`${archivos.size} páginas copiadas, ${(bruto / 1e6).toFixed(0)} MB que quedan en ${(pesa / 1e6).toFixed(1)} MB`)
 for (const f of fallas.slice(0, 12)) console.log('  ', f)
