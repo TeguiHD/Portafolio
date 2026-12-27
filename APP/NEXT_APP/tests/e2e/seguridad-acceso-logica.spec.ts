@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 import { bloqueaPorClaveTemporal } from "../../src/lib/auth/ruta-peticion";
 import { confirmaAlEntrar, duracionSesionMs, largoMinimo, problemaClave } from "../../src/lib/auth/nivel";
 import { marcaDeCodigo, paseVigente } from "../../src/lib/pase-cotizacion";
+import { readSecret } from "../../src/lib/leer-secreto";
 import { generateAccessToken } from "../../src/lib/secure-token";
 
 /** Los dos pasos son opcionales (26-12-2026): lo que se afloja por un lado se compensa por otro, y eso queda fijo aquí. */
@@ -57,4 +58,11 @@ test("cambiar el código de una cotización corta los pases que se dieron con el
     expect(paseVigente(generateAccessToken("q1", "cliente", "web", 3600), q, "cliente", "web")).toBe(false);
     expect(paseVigente(`${pase}x`, q, "cliente", "web")).toBe(false);
     expect(paseVigente(undefined, q, "cliente", "web")).toBe(false);
+});
+
+test("una clave que faltaba y aparece después se lee: el vacío no se guarda", () => {
+    delete process.env.CLAVE_DE_ESTA_PRUEBA;
+    expect(readSecret("clave-de-esta-prueba")).toBe("");
+    process.env.CLAVE_DE_ESTA_PRUEBA = "ya está";
+    expect(readSecret("clave-de-esta-prueba")).toBe("ya está");
 });

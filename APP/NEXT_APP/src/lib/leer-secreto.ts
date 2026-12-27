@@ -68,8 +68,8 @@ export function readSecret(secretName: string, envFallbackKey?: string): string 
         console.warn(`[Dev] Secret "${secretName}" not configured — using empty string`)
     }
 
-    // Cache the resolved value
-    secretCache.set(cacheKey, value)
+    // Un vacío no se guarda: solo pasa en desarrollo, y la clave puede aparecer después
+    if (value) secretCache.set(cacheKey, value)
     return value
 }
 
