@@ -1,0 +1,29 @@
+# Worker «perfil-juego»: el cuatro en línea del perfil de GitHub (github.com/TeguiHD). Atiende solo devnico.cl/gh/*.
+# Se publica con publicar.sh; la cuenta y el token salen de ~/.config/cloudflare/, nunca de este archivo.
+name = "perfil-juego"
+main = "partida.mjs"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+routes = [{ pattern = "devnico.cl/gh/*", zone_name = "devnico.cl" }]
+
+[[durable_objects.bindings]]
+name = "PARTIDA"
+class_name = "Partida"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Partida"]
+
+# Por IP: 12 jugadas por minuto en cada centro de datos.
+[[ratelimits]]
+name = "POR_MINUTO"
+namespace_id = "4822"
+
+  [ratelimits.simple]
+  limit = 12
+  period = 60
+
+[observability]
+enabled = false
