@@ -48,7 +48,7 @@ export function avisosDe(e: EstadoServidor, ahora = new Date()): Aviso[] {
         const edad = ahora.getTime() - e.respaldo.fecha.getTime();
         if (edad > 30 * HORA) pon("respaldo", true, `El último respaldo es de hace ${duracion(edad)}`, "Debería haber uno por día. Revisa backups/respaldo.log en el servidor.");
     }
-    if (e.copiaFuera && !e.copiaFuera.bien) pon("copia-fuera", false, e.copiaFuera.ultima ? `La copia de respaldo no sale por correo desde hace ${duracion(ahora.getTime() - e.copiaFuera.ultima.getTime())}` : "La copia de respaldo por correo nunca ha salido", "El respaldo del día todavía no tiene copia afuera. Falta activar la cuenta de Brevo.");
+    if (e.copiaFuera && !e.copiaFuera.bien) pon("copia-fuera", false, e.copiaFuera.ultima ? `La copia de respaldo no sale por correo desde hace ${duracion(ahora.getTime() - e.copiaFuera.ultima.getTime())}` : "La copia de respaldo por correo nunca ha salido", "El respaldo del día todavía no tiene copia afuera. Revisa backups/respaldo.log en el servidor.");
     if (e.disco) { const p = porciento(e.disco.usado, e.disco.total); if (p >= 85) pon("disco", p >= 93, `Al disco le queda ${peso(e.disco.total - e.disco.usado)}`, "Lo que más crece son las imágenes viejas del sitio y los respaldos."); }
     if (e.memoria) { const p = porciento(e.memoria.usada, e.memoria.total); if (p >= 90) pon("memoria", p >= 96, `La memoria está al ${p} %`, "Si sigue así, el sistema empieza a cerrar procesos."); }
     if (e.sitio.tope && porciento(e.sitio.usada, e.sitio.tope) >= 90) pon("sitio", false, "El sitio está cerca de su tope de memoria", "Si lo pasa, el contenedor se reinicia solo y corta las visitas unos segundos.");
