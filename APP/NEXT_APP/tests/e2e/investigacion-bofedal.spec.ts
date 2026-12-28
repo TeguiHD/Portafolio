@@ -24,7 +24,7 @@ test("los años mueven la foto, el pozo y las cifras; donde no hubo foto lo dice
     await expect(cifra(page, "Verde")).toHaveText("0 ha"); await expect(cifra(page, "Agua")).toHaveText("8,2 metros"); await expect(cifra(page, "Riego")).toHaveText("10 l/s");
     await anio(page).fill("2003"); await expect(cifra(page, "Verde")).toHaveText("Sin foto útil"); await expect(page.locator(".bo-arriba > div")).toHaveAttribute("data-vacio", "true");
     await anio(page).fill("2017"); await expect(cifra(page, "Agua")).toHaveText("Sin medida");
-    const s = (await page.locator(".bo-series").boundingBox())!, cursor = async () => { const b = (await page.locator(".bo-cursor").boundingBox())!; return b.x + b.width / 2; };
+    await page.locator(".bo-series").scrollIntoViewIfNeeded(); const s = (await page.locator(".bo-series").boundingBox())!, cursor = async () => { const b = (await page.locator(".bo-cursor").boundingBox())!; return b.x + b.width / 2; };
     await page.mouse.click(s.x + s.width / 2, s.y + 60); await expect(anio(page)).toHaveValue("2007"); expect(Math.abs((await cursor()) - (s.x + s.width / 2))).toBeLessThan(2);
 });
 

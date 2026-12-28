@@ -5,10 +5,22 @@ import { avisos, cuenta, CURVAS, FIN, GRANDES, NOMBRES, perfil, TOPE } from "./a
 
 /** Quien visita elige cuántos sismos hacen sonar la alarma y ve, en 41 años de catálogo, cuántas veces habría sonado por nada. */
 const PERFILES = CURVAS.map(perfil), pos = (t: number) => `${(100 * Math.max(0, t)) / FIN}%`;
-const veces = (n: number) => (n === 1 ? "una vez" : `${n} veces`);
+type Cuenta = ReturnType<typeof cuenta>;
+const DE = ` de ${GRANDES.length}.`;
+const dice = (c: Cuenta): [suena: string, acierta: string, pasan: string] => [
+    c.suena ? `Suena ${c.suena === 1 ? "una vez" : `${c.suena} veces`}` : "No suena nunca.",
+    !c.suena ? "" : c.acierta ? ` y acierta ${c.acierta === c.suena ? "siempre" : c.acierta}.` : " y nunca acierta.",
+    `Se le ${c.perdidos === 1 ? "pasa 1 terremoto" : `pasan ${c.perdidos} terremotos`}`,
+];
+/** Las frases más largas que puede decir: reservan el alto, para que nada se corra al mover la perilla. */
+const MOLDE = (() => {
+    const todas = Array.from({ length: TOPE }, (_, i) => dice(cuenta(avisos(i + 1)))), larga = (f: (d: (typeof todas)[number]) => string) => todas.reduce((a, b) => (f(b).length > f(a).length ? b : a));
+    const primera = larga((d) => d[0] + d[1]);
+    return [primera[0], primera[1], larga((d) => d[2])[2]];
+})();
 
 export function Alarma() {
-    const [n, setN] = useState(5), id = useId(), lista = useMemo(() => avisos(n), [n]), c = cuenta(lista);
+    const [n, setN] = useState(5), id = useId(), lista = useMemo(() => avisos(n), [n]), [suena, acierta, pasan] = dice(cuenta(lista));
     return (
         <div className="hm-experimento te" role="group" aria-labelledby={`${id}t`}>
             <div className="te-cabeza">
@@ -17,9 +29,9 @@ export function Alarma() {
                     <label className="te-regla" htmlFor={`${id}n`}>Que suene si una zona junta en 30 días <b>{n} {n === 1 ? "sismo" : "sismos"}</b></label>
                     <input id={`${id}n`} type="range" min={1} max={TOPE} value={n} onChange={(e) => setN(Number(e.target.value))} aria-valuetext={`${n} ${n === 1 ? "sismo" : "sismos"} en 30 días`} />
                 </div>
-                <div className="te-cuenta" role="status">
-                    <p><b>{c.suena ? `Suena ${veces(c.suena)}` : "No suena nunca"}</b>{c.suena > 0 && (c.acierta ? ` y acierta ${c.acierta === c.suena ? "siempre" : c.acierta}.` : " y nunca acierta.")}</p>
-                    <p><b>Se le {c.perdidos === 1 ? "pasa 1 terremoto" : `pasan ${c.perdidos} terremotos`}</b> de {GRANDES.length}.</p>
+                <div className="te-cuenta">
+                    <div className="te-molde" aria-hidden="true"><p><b>{MOLDE[0]}</b>{MOLDE[1]}</p><p><b>{MOLDE[2]}</b>{DE}</p></div>
+                    <div role="status"><p><b>{suena}</b>{acierta}</p><p><b>{pasan}</b>{DE}</p></div>
                 </div>
             </div>
             <div className="te-zonas" style={{ "--n": n / TOPE } as CSSProperties}>

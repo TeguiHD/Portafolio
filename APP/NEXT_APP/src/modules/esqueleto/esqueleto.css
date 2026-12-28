@@ -86,11 +86,12 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #0f1a31; --fondo-2: #1
 .viva-portada h2 { font-size: clamp(36px, calc(5.2vw / var(--z, 1)), 72px); line-height: 1; letter-spacing: -.02em; font-weight: 800; font-stretch: 108%; }
 .viva-portada .bajada { max-width: 42ch; font-size: clamp(18px, calc(1.5vw / var(--z, 1)), 20.5px); line-height: 1.5; color: var(--mut); }
 .viva-portada .acciones { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
-/* Los títulos se abren a lo ancho al llegar a ellos (el eje de ancho de la letra); el resto del contenido está puesto desde el
-   principio: nada entra deslizándose ni parte invisible. */
+/* Los títulos se abren a lo ancho al llegar a ellos; el resto del contenido está puesto desde el principio: nada entra deslizándose
+   ni parte invisible. Se estira con transform y no con el eje de ancho de la letra, que cambiaba cuántas líneas ocupa el título y
+   empujaba la página. */
 .viva-portada .linea-r { display: block; }
-.viva-portada .linea-r > span { display: block; }
-@keyframes titulo-abre { from { font-stretch: 62%; } }
+.viva-portada .linea-r > span { display: block; transform-origin: 0 50%; }
+@keyframes titulo-abre { from { transform: scaleX(.64); } }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-pausa]) .viva-portada :is(#inicio, [data-al-cargar]) .linea-r > span { animation: titulo-abre 1s var(--curva) backwards; }
   @supports (animation-timeline: view()) {

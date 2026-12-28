@@ -153,6 +153,7 @@ test.describe("portada: herramientas", () => {
         await hidratada(page);
         const cajones = page.getByRole("tablist", { name: "Familias de herramientas" }).getByRole("tab");
         await expect(cajones).toHaveCount(8);
+        await expect(page.locator(".rec")).not.toHaveAttribute("data-lejos"); // antes, lo de más abajo está sin dibujar y su texto se lee vacío
         const cuantas = (await cajones.locator("small").allInnerTexts()).map(Number);
         expect(cuantas.reduce((a, b) => a + b, 0)).toBe(TOOL_COUNT);
         await cajones.nth(0).focus();

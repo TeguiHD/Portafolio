@@ -6,7 +6,7 @@
 .te h2 { color: var(--txt); font-size: clamp(24px, calc(2.6vw / var(--z, 1)), 34px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
 .te-regla { display: block; margin-top: 10px; color: var(--mut); font-size: 18px; line-height: 1.45; } .te-regla b { display: block; color: var(--txt); font-variant-numeric: tabular-nums; }
 .te input[type="range"] { width: 100%; height: 44px; margin: 6px 0 0; accent-color: var(--falso); cursor: ew-resize; touch-action: pan-y; }
-.te-cuenta { display: grid; align-content: start; gap: 4px; min-height: 2.9em; color: var(--mut); font-size: clamp(19px, calc(1.8vw / var(--z, 1)), 23px); line-height: 1.35; } .te-cuenta b { color: var(--txt); font-weight: 700; }
+.te-cuenta { display: grid; align-content: start; color: var(--mut); font-size: clamp(19px, calc(1.8vw / var(--z, 1)), 23px); line-height: 1.35; } .te-cuenta > div { grid-area: 1 / 1; display: grid; align-content: start; gap: 4px; } .te-molde { visibility: hidden; } .te-cuenta b { color: var(--txt); font-weight: 700; }
 .te-zonas { display: grid; gap: 14px; } .te-zona { display: grid; gap: 4px; } .te-zona h3 { color: var(--mut); font-size: 15px; font-weight: 500; letter-spacing: 0; }
 .te-tira { position: relative; height: 72px; padding-bottom: 14px; box-sizing: border-box; border-bottom: 1px solid var(--linea); } .te-tira svg { display: block; width: 100%; height: 100%; } .te-tira svg path { fill: color-mix(in srgb, var(--mut) 55%, transparent); }
 .te-linea { position: absolute; inset-inline: 0; bottom: calc(14px + var(--n) * (100% - 14px)); border-top: 1.5px dashed var(--falso); }
@@ -28,6 +28,5 @@
 .te-chica { display: block; width: 100%; height: auto; } .te-chica [data-que="falso"] { fill: var(--falso); } .te-chica [data-que="acierto"] { fill: var(--acierto); } .te-chica [data-que="replicas"] { fill: var(--replica); opacity: .5; }
 .te-c-perfil { fill: color-mix(in srgb, var(--mut) 55%, transparent); } .te-c-grande { stroke: var(--txt); stroke-width: 2.5; } .te-c-linea { stroke: var(--falso); stroke-width: 2; stroke-dasharray: 6 5; }
 @media (min-width: 900px) { .te-regla b { display: inline; } .te-cabeza { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; } .te-zona { grid-template-columns: 190px minmax(0, 1fr); align-items: center; } .te-eje { margin-left: 194px; } }
-@media (max-width: 389px) { .te-cuenta { min-height: 4.3em; } }
-@media (max-width: 359px) { .te-cuenta { min-height: 5.7em; font-size: 17px; } }
+@media (max-width: 359px) { .te-cuenta { font-size: 17px; } }
 @media (prefers-reduced-motion: reduce) { :is(.te-luna, .te-replicas) > [role="img"] i { transition: none; } }

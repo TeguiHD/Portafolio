@@ -25,7 +25,7 @@
 .bo-pozo:has(input:focus-visible), .bo-series:has(input:focus-visible) { outline: 3px solid var(--acento); outline-offset: 3px; }
 .bo-lado { display: grid; align-content: start; justify-items: start; gap: 16px; }
 .bo h2 { color: var(--txt); font-size: clamp(24px, calc(2.6vw / var(--z, 1)), 34px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; text-wrap: balance; }
-.bo-dice { display: grid; align-content: start; gap: 10px; min-height: 8.2em; color: var(--mut); font-size: 17px; line-height: 1.5; } .bo-dice b { color: var(--txt); font-size: 1.18em; }
+.bo-dice { display: grid; align-content: start; gap: 10px; min-height: 8.4em; color: var(--mut); font-size: 17px; line-height: 1.5; } .bo-dice b { color: var(--txt); font-size: 1.18em; }
 .bo-sigue { display: flex; align-items: center; height: 52px; color: var(--txt); font-size: 17px; font-weight: 600; }
 .bo-series { position: relative; display: grid; border-radius: 6px; } .bo-series p { color: var(--mut); font-size: 15px; } .bo-series p:nth-of-type(2) { margin-top: 14px; }
 .bo-serie { display: block; width: 100%; height: 78px; overflow: visible; } .bo-serie path { fill: none; stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
@@ -43,7 +43,7 @@
 .bo-otros .bo-base { stroke: var(--linea-2); stroke-width: 1.5; stroke-dasharray: 4 4; } .bo-otros figcaption { margin-top: 18px; color: var(--mut); font-size: 15px; }
 .bo-metas { margin: 16px 0 22px; }
 .bo-chica { display: block; width: 100%; height: auto; image-rendering: pixelated; }
-@media (max-width: 389px) { .bo-dice { min-height: 9.8em; } }
+@media (max-width: 389px) { .bo-dice { min-height: 10em; } }
 @media (min-width: 700px) { .bo-cifras { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 900px) { .bo { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } .bo-anios { grid-column: 1 / -1; } }
 @media (prefers-reduced-motion: reduce) { .bo-agua, .bo-serie-agua[data-visto] .bo-nivel { transition: none; } }

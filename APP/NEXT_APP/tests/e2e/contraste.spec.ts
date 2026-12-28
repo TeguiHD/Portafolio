@@ -31,7 +31,10 @@ const medir = () => {
         for (let n: Element | null = e; n; n = n.parentElement) {
             const estilo = getComputedStyle(n);
             if (estilo.backgroundImage !== "none") { dibujo = true; break; }
-            const c = rgba(estilo.backgroundColor);
+            // La barra pinta su fondo con un ::before que la cubre entera: cuenta como suyo.
+            const antes = getComputedStyle(n, "::before"), caja = n.getBoundingClientRect();
+            const cubre = antes.content !== "none" && antes.position === "absolute" && parseFloat(antes.width) >= caja.width - 1 && parseFloat(antes.height) >= caja.height - 1;
+            const c = cubre && rgba(antes.backgroundColor)[3] > 0 ? rgba(antes.backgroundColor) : rgba(estilo.backgroundColor);
             if (c[3] > 0) capas.push(c);
             if (c[3] > 0.99) break;
         }
