@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { HAY_ADMIN, sesionDelPanel } from "./panel-entrada";
 
 /** «Visitas» y «Servidor» del panel, y el panel como app. */
-const PANTALLAS = [["/admin/analytics", "Visitas"], ["/admin/analytics/personas", "Personas"], ["/admin/analytics/contenido", "Contenido"], ["/admin/analytics/recorrido", "Recorrido"], ["/admin/analytics/calor", "Mapa de calor"]] as const;
+const PANTALLAS = [["/admin/analytics", "Visitas"], ["/admin/analytics/personas", "Personas"], ["/admin/analytics/contenido", "Contenido"], ["/admin/analytics/publicaciones", "Publicaciones"], ["/admin/analytics/recorrido", "Recorrido"], ["/admin/analytics/calor", "Mapa de calor"]] as const;
 
 test.describe("La app del panel, vista desde afuera", () => {
     test("el manifiesto es de otra app y sus íconos existen", async ({ request }) => {
@@ -67,6 +67,29 @@ test.describe("Visitas y Servidor", () => {
         await expect(page.getByText(/robot$/i)).toHaveCount(0);
         const ahora = await (await ctx.request.get("/api/analytics/ahora")).json();
         expect(JSON.stringify(ahora)).toContain(marca.slice(1).split("-")[1]!);
+        await ctx.close(); await pub.dispose();
+    });
+    test("un enlace preparado se copia y después dice cuánta gente trajo y qué hizo", async ({ browser, playwright, baseURL }) => {
+        const nombre = `prueba-${Date.now().toString(36)}`, UA = "Mozilla/5.0 (X11; Linux x86_64; rv:150.0) Gecko/20100101 Firefox/150.0";
+        const pub = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { Origin: baseURL!, "User-Agent": UA } }), manda = async (data: object) => expect((await pub.post("/api/analytics", { data })).ok()).toBe(true);
+        const ctx = await browser.newContext({ storageState: await sesionDelPanel(browser), permissions: ["clipboard-read", "clipboard-write"] }), page = await ctx.newPage();
+        await page.goto("/admin/analytics/publicaciones");
+        await page.getByLabel("Página", { exact: true }).fill("/juegos"); await page.getByLabel("Dónde lo vas a pegar").selectOption({ label: "WhatsApp" }); await page.getByLabel("Nombre para reconocerlo").fill(nombre);
+        await page.getByRole("button", { name: "Copiar enlace" }).click(); await expect(page.getByRole("button", { name: "Copiado" })).toBeVisible();
+        const enlace = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+        expect(enlace.pathname + enlace.search).toBe(`/juegos?utm_source=whatsapp&utm_campaign=${nombre}`);
+        // Una página que no es del sitio no arma enlace.
+        await page.getByLabel("Página", { exact: true }).fill("https://otro.cl/x"); await expect(page.getByRole("button", { name: /Copia/ })).toBeDisabled(); await expect(page.getByText("Tiene que ser una página pública de este sitio")).toBeVisible();
+        // Dos personas entran por el enlace: una juega y mira el contacto; la otra solo abre la página.
+        const visitas = [crypto.randomUUID(), crypto.randomUUID()], vistas = [crypto.randomUUID(), crypto.randomUUID(), crypto.randomUUID()];
+        await manda({ type: "pageview", path: enlace.pathname + enlace.search, vista: vistas[0], visita: visitas[0], vuelve: false, ancho: 390 });
+        await manda({ type: "cierre", vista: vistas[0], segundos: 50, hondura: 60, tramos: {}, sucesos: [{ t: "juego", o: "pool" }] });
+        await manda({ type: "pageview", path: "/contacto", vista: vistas[1], visita: visitas[0], vuelve: false, ancho: 390 });
+        await manda({ type: "pageview", path: enlace.pathname + enlace.search, vista: vistas[2], visita: visitas[1], vuelve: false, ancho: 390 });
+        await page.reload();
+        const celdas = page.getByRole("row").filter({ hasText: nombre }).getByRole("cell");
+        await expect(page.getByRole("row").filter({ hasText: nombre }).getByRole("rowheader")).toContainText("WhatsApp");
+        await expect(celdas.nth(0)).toHaveText("2"); await expect(celdas.nth(1)).toHaveText("1"); await expect(celdas.nth(2)).toHaveText("1");
         await ctx.close(); await pub.dispose();
     });
     test("quien abre el panel deja de contarse, y puede volver a contarse", async ({ browser }) => {

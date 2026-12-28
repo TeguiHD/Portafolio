@@ -4,6 +4,7 @@ import "@/modules/admin/visitas/visitas.css";
 
 const SECCIONES = [
     { nombre: "Resumen", href: "/admin/analytics" }, { nombre: "Personas", href: "/admin/analytics/personas" }, { nombre: "Contenido", href: "/admin/analytics/contenido" },
+    { nombre: "Publicaciones", href: "/admin/analytics/publicaciones" },
     { nombre: "Recorrido", href: "/admin/analytics/recorrido" }, { nombre: "Mapa de calor", href: "/admin/analytics/calor" },
 ];
 

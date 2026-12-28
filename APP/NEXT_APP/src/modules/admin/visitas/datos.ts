@@ -83,6 +83,17 @@ export async function datosRecorrido(dias: number): Promise<Recorrido> {
     };
 }
 
+export interface Publicacion { fuente: string; nombre: string; ruta: string; desde: string; visitas: number; paginas: number; mediana: number | null; usaron: number; contacto: number }
+/** Qué trajo cada enlace con marca (src/lib/enlace-publicado.ts): cuántos llegaron, cuánto se quedaron y si hicieron algo. Cuenta la visita entera. */
+export async function datosPublicaciones(dias: number): Promise<Publicacion[]> {
+    return sql<Publicacion>(`WITH v AS (SELECT ${VISITA} AS quien, ${RUTA} AS ruta, vista, segundos, tramos, "createdAt" AS cuando, substring(path from 'utm_source=([A-Za-z0-9._-]{1,40})') AS fuente, substring(path from 'utm_campaign=([A-Za-z0-9._-]{1,60})') AS nombre FROM "PageView" WHERE ${EN}),
+        m AS (SELECT DISTINCT ON (quien) quien, fuente, coalesce(nombre, '') AS nombre, ruta FROM v WHERE fuente IS NOT NULL ORDER BY quien, cuando),
+        t AS (SELECT v.quien, count(*)::int AS paginas, sum(v.segundos) AS s, bool_or(v.ruta = '/contacto' OR v.tramos ? 'contacto') AS contacto, bool_or(EXISTS (SELECT 1 FROM "Interaccion" i WHERE i.vista = v.vista AND i.tipo IN ('uso', 'juego'))) AS uso, min(v.cuando) AS cuando FROM v JOIN m USING (quien) GROUP BY 1)
+        SELECT m.fuente, m.nombre, (array_agg(m.ruta ORDER BY t.cuando))[1] AS ruta, to_char(min(t.cuando), 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS desde, count(*)::int AS visitas, sum(t.paginas)::int AS paginas,
+            percentile_cont(0.5) WITHIN GROUP (ORDER BY t.s)::float8 AS mediana, count(*) FILTER (WHERE t.uso)::int AS usaron, count(*) FILTER (WHERE t.contacto)::int AS contacto
+        FROM m JOIN t USING (quien) GROUP BY 1, 2 ORDER BY 5 DESC, 4 DESC LIMIT 60`, dias);
+}
+
 export interface Punto { o: string; x: number | null; y: number | null; n: number; t: "toque" | "mudo" | "insiste" }
 export interface Calor { rutas: Fila[]; puntos: Punto[]; tocados: Fila[]; dudas: Fila[]; vistas: number }
 /** Los toques de una página en un tipo de equipo, juntos por elemento y por punto (en centésimas). */

@@ -95,3 +95,20 @@
 .se-curva h3 small { text-align: end; font-size: 13px; font-weight: 400; color: var(--mut); }
 .vi-mas summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--acento); cursor: pointer; }
 .vi-mas summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
+
+/* Publicaciones: preparar el enlace y ver qué trajo cada uno. */
+.vi-preparar { display: grid; gap: 14px 20px; align-items: end; margin-top: 14px; }
+.vi-preparar label { display: grid; gap: 6px; min-width: 0; font-size: 13.5px; color: var(--mut); }
+.vi-preparar output { padding: 12px 0; font: 500 14px/1.5 var(--mono); color: var(--txt); overflow-wrap: anywhere; }
+.vi-preparar > p { margin: 0; padding: 12px 0; font-size: 14px; color: var(--txt); }
+.vi-preparar button { justify-self: start; }
+@media (min-width: 760px) { .vi-preparar { grid-template-columns: 1.4fr 1fr 1fr; } .vi-preparar :is(output, p) { grid-column: 1 / 3; } .vi-preparar button { justify-self: end; } }
+.vi-tabla table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+.vi-tabla thead th { padding: 8px 0 8px 18px; font-size: 13px; font-weight: 500; color: var(--mut); text-align: end; } .vi-tabla thead th:first-child { padding-left: 0; text-align: start; }
+.vi-tabla tbody tr { border-top: 1px solid var(--linea); } .vi-tabla td { padding: 13px 0 13px 18px; text-align: end; white-space: nowrap; }
+.vi-tabla tbody th { padding: 13px 0; font-weight: 600; text-align: start; overflow-wrap: anywhere; } .vi-tabla small { display: block; font-size: 13px; font-weight: 400; color: var(--mut); }
+@media (max-width: 699px) {
+    .vi-tabla thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .vi-tabla tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; padding: 12px 0; } .vi-tabla tbody th { grid-column: 1 / -1; padding: 0 0 8px; }
+    .vi-tabla td { display: flex; justify-content: space-between; padding: 5px 0; } .vi-tabla td::before { content: attr(data-de); color: var(--mut); }
+}
