@@ -15,7 +15,10 @@ import { join, resolve } from "node:path";
 const BASE = (process.env.BASE ?? "https://devnico.cl").replace(/\/$/, ""), RAIZ = resolve(import.meta.dirname, "..");
 const cabeceras = { "user-agent": "revision-portafolio/1.0" };
 const pide = async (ruta, segundos = 30) => fetch(ruta.startsWith("http") ? ruta : BASE + ruta, { headers: cabeceras, signal: AbortSignal.timeout(segundos * 1000) });
-/** De a `n` a la vez: más rápido, Cloudflare empieza a responder 429. */
+/** El servidor deja pedir unas diez páginas por segundo a cada visitante; lo que pasa de ahí recibe 429. Aquí se pide mucho más seguido,
+ *  y una página recién publicada, que aún no tiene copia en el borde, lo muestra. Se espera y se repite: solo es falla si sigue. */
+async function conPausa(ruta) { for (let i = 0; ; i++) { const x = await pide(ruta); if (x.status !== 429 || i === 4) return x; await x.body?.cancel(); await new Promise((r) => setTimeout(r, 2500 * (i + 1))); } }
+/** De a `n` a la vez. */
 async function porTandas(lista, n, f) { const cola = [...lista.entries()], salida = []; await Promise.all(Array.from({ length: n }, async () => { for (let x; (x = cola.shift());) salida[x[0]] = await f(x[1]); })); return salida; }
 async function archivos(dir, sirve) {
     const hay = await readdir(join(RAIZ, dir), { recursive: true, withFileTypes: true });
@@ -30,7 +33,7 @@ const REVISIONES = {
     async paginas() {
         const mapa = await (await pide("/sitemap.xml")).text(), registro = await readFile(join(RAIZ, "src/lib/tool-registry.ts"), "utf8");
         const todas = [...new Set([...[...mapa.matchAll(/<loc>([^<]+)/g)].map((m) => m[1].replace(/^https?:\/\/[^/]+/, "") || "/"), ...[...registro.matchAll(/slug: "([^"]+)"/g)].map((m) => `/escritorio/app/${m[1]}`)])];
-        const malas = (await porTandas(todas, 3, async (r) => { try { const x = await pide(r); await x.arrayBuffer(); return x.status === 200 ? null : `${x.status} ${r}`; } catch (e) { return `${e.name} ${r}`; } })).filter(Boolean);
+        const malas = (await porTandas(todas, 3, async (r) => { try { const x = await conPausa(r); await x.arrayBuffer(); return x.status === 200 ? null : `${x.status} ${r}`; } catch (e) { return `${e.name} ${r}`; } })).filter(Boolean);
         return { dice: `${todas.length} direcciones`, malas };
     },
     /** Los programas sueltos de /ia, tal como los pide la página: lo que entrega Cloudflare tiene que ser lo que se publicó. */
