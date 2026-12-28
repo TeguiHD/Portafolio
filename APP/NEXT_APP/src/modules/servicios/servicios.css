@@ -52,7 +52,7 @@
 @media (max-width: 900px) { .sv-capturas img { border-radius: 9px; } .sv-capturas img + img { border-width: 4px; border-radius: 16px; } }
 .sv-caso-cuerpo { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px 56px; margin-top: 36px; align-items: start; }
 .sv-caso-cuerpo:not(:has(.sv-cifras)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.sv-caso-texto h3 { font-size: clamp(28px, calc(3.2vw / var(--z, 1)), 44px); letter-spacing: -.025em; }
+.sv-caso-texto h3 { margin: 0; font-weight: 750; line-height: 1.08; font-size: clamp(28px, calc(3.2vw / var(--z, 1)), 44px); letter-spacing: -.025em; }
 .sv-caso-texto p { margin: 14px 0 22px; max-width: 60ch; color: var(--mut); font-size: 17px; line-height: 1.65; }
 .sv-prueba { grid-column: 1 / -1; padding-top: 28px; border-top: 1px solid var(--linea); }
 .sv-prueba h3 { font-size: clamp(22px, calc(2.2vw / var(--z, 1)), 30px); }

@@ -110,7 +110,7 @@
 @media (max-width: 960px) and (min-height: 620px) {
   .t3-escena { position: sticky; top: 0; z-index: 2; margin-inline: calc(-1 * var(--margen)); padding: 6px var(--margen) 18px; container: t3-escena / scroll-state; transition: top .3s var(--curva); }
   /* La barra del sitio se esconde al bajar y vuelve al subir: la maqueta le hace lugar. */
-  :root:has(.nb:not(.nb-oculta)) .t3-escena { top: calc(58px + env(safe-area-inset-top)); }
+  :root:has(.nb:not(.nb-oculta)) .t3-escena { top: calc(62px + env(safe-area-inset-top)); }
   .t3-maqueta { width: min(100%, calc(42svh * 1.25)); margin-inline: auto; }
   /* Pegada arriba necesita fondo para que los controles no se vean pasar por detrás. */
   .t3-escena::before { content: ""; position: absolute; inset: -70px 0 0; z-index: -1; background: linear-gradient(var(--fondo) calc(100% - 18px), transparent); }

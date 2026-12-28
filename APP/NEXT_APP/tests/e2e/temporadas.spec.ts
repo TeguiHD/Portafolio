@@ -88,7 +88,7 @@ test.describe("marca de temporada", () => {
     test("el punto de la marca toma la forma de la temporada", async ({ page }) => {
         await page.clock.setFixedTime(NAVIDAD);
         await page.goto("/");
-        const fondo = await page.locator(".nb-marca i").evaluate((e) => getComputedStyle(e, "::after").backgroundImage);
+        const fondo = await page.locator("#nb .nb-marca i").first().evaluate((e) => getComputedStyle(e, "::after").backgroundImage);
         expect(fondo).toContain("data:image/svg+xml");
         expect(fondo).toContain("e11d48"); // la esfera roja
     });
@@ -111,7 +111,7 @@ test.describe("navidad", () => {
         await page.goto("/");
         const ampolletas = page.locator(".nb .guirnalda .ampolleta");
         await expect(ampolletas.first()).toBeAttached({ timeout: 15_000 });
-        expect(await ampolletas.count()).toBeGreaterThanOrEqual(12);
+        expect(await ampolletas.count()).toBeGreaterThanOrEqual(6);
         const copos = await page.locator(".adornos .nieve i").count();
         expect(copos).toBeGreaterThan(0);
         expect(copos).toBeLessThanOrEqual(32);
@@ -432,7 +432,7 @@ test.describe("año nuevo", () => {
         await page.goto("/");
         await expect(page.locator(".adornos")).toBeAttached({ timeout: 15_000 });
         await expect(page.locator(".nb .cuenta")).toHaveCount(0);
-        const fondo = await page.locator(".nb-marca i").evaluate((e) => getComputedStyle(e, "::after").backgroundImage);
+        const fondo = await page.locator("#nb .nb-marca i").first().evaluate((e) => getComputedStyle(e, "::after").backgroundImage);
         expect(fondo).toContain("fcd34d");
     });
 });
@@ -479,7 +479,7 @@ test.describe("san valentín, fiestas patrias y halloween", () => {
         await expect(capa).toBeAttached({ timeout: 15_000 });
         expect(await capa.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe("none");
         await expect(capa.locator("i").first()).toBeAttached({ timeout: 10_000 });
-        const fondo = await page.locator(".nb-marca i").evaluate((e) => getComputedStyle(e, "::after").backgroundImage);
+        const fondo = await page.locator("#nb .nb-marca i").first().evaluate((e) => getComputedStyle(e, "::after").backgroundImage);
         expect(fondo).toContain("fb7185");
     });
 

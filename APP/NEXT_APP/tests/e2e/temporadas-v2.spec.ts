@@ -13,13 +13,13 @@ const alPie = async (page: Page) => { await page.evaluate(() => scrollTo(0, docu
 test.describe("común a todas", () => {
     test("la marca reacciona al pasar el mouse en cada temporada", async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 800 });
-        const animacion = () => page.locator(".nb-marca i").evaluate((e) => getComputedStyle(e, "::after").animationName);
+        const animacion = () => page.locator("#nb .nb-marca i").first().evaluate((e) => getComputedStyle(e, "::after").animationName);
         for (const t of ["navidad", "anio-nuevo", "san-valentin", "pascua", "fiestas-patrias", "halloween"]) {
             await page.goto(`/?temporada=${t}`);
             await expect(page.locator(".adornos")).toBeAttached({ timeout: 15_000 });
             await page.mouse.move(640, 600);
             const quieta = await animacion();
-            await page.locator(".nb-marca").hover();
+            await page.locator("#nb .nb-marca").first().hover();
             await expect.poll(animacion, { message: t }).not.toBe(quieta);
             expect(await animacion(), t).not.toBe("none");
         }

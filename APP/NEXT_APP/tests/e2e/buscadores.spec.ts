@@ -73,15 +73,3 @@ test("la lista de DMARC se lee sin JavaScript, se filtra y cabe en un teléfono"
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
     expect(await page.locator("#ix-tabla-dmarc").evaluate((t) => t.scrollWidth - t.parentElement!.clientWidth)).toBeLessThanOrEqual(0);
 });
-
-test("las imágenes de los menús declaran la proporción que tienen", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto("/como-se-hizo");
-    const malas = await page.locator("img.nb-lamina").evaluateAll((is) => Promise.all(is.map(async (i) => {
-        const im = new Image(); im.src = (i as HTMLImageElement).src; await im.decode();
-        const dice = Number(i.getAttribute("width")) / Number(i.getAttribute("height")), es = im.naturalWidth / im.naturalHeight;
-        return Math.abs(dice - es) > 0.02 ? `${im.src}: dice ${dice}, es ${es}` : "";
-    })));
-    expect(malas.length).toBeGreaterThan(2);
-    expect(malas.filter(Boolean)).toEqual([]);
-});

@@ -1,7 +1,7 @@
 /* Navidad (src/modules/temporadas/navidad/Navidad.tsx). Solo se descarga entre el 1 y el 26 de diciembre. */
 
 /* --- Guirnalda: cuelga del borde inferior de la barra y sigue su forma (abierta o cápsula) --- */
-.guirnalda { position: absolute; left: 22px; right: 22px; top: calc(100% - 5px); height: 30px; pointer-events: none; z-index: -1;
+.guirnalda { position: absolute; left: 30px; right: 30px; top: calc(100% - 5px); height: 30px; pointer-events: none; z-index: -1;
   --rojo: #ff5a5f; --oro: #fbbf24; --verde: #34d399; --turquesa: #5eead4; --cable: color-mix(in srgb, var(--txt) 30%, transparent);
   animation: guirnalda-entra .9s var(--curva, ease) both; }
 :root[data-tema="claro"] .guirnalda { --rojo: #e11d48; --oro: #d97706; --verde: #059669; --turquesa: #0d9488; --cable: #0b111a55; }

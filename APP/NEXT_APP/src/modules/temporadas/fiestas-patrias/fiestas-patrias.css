@@ -1,7 +1,7 @@
 /* Fiestas Patrias (src/modules/temporadas/fiestas-patrias/FiestasPatrias.tsx). Solo se descarga del 10 al 21 de septiembre. */
 
 /* --- Banderines: cuelgan del borde inferior de la barra, como la guirnalda de Navidad --- */
-.banderines { position: absolute; left: 22px; right: 22px; top: calc(100% - 4px); height: 24px; pointer-events: none; z-index: -1;
+.banderines { position: absolute; left: 30px; right: 30px; top: calc(100% - 4px); height: 24px; pointer-events: none; z-index: -1;
   --rojo: #ef4444; --blanco: #f8fafc; --azul: #3b82f6; --cordel: color-mix(in srgb, var(--txt) 32%, transparent);
   animation: banderines-entran .9s var(--curva, ease) both; }
 :root[data-tema="claro"] .banderines { --rojo: #d52b1e; --blanco: #dfe5ee; --azul: #0039a6; --cordel: #0b111a55; }

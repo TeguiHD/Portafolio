@@ -38,7 +38,7 @@ test.describe("Multidispositivo: reloj", () => {
             .map((e) => e.className || e.tagName));
         expect(cortes).toEqual([]);
         // «devnico.cl» completo: el «.cl» de la marca está dentro de la pantalla.
-        const marca = page.locator(".nb-marca");
+        const marca = page.locator("#nb .nb-marca").first();
         const caja = (await marca.boundingBox())!;
         expect(caja.x + caja.width).toBeLessThanOrEqual(200);
     });

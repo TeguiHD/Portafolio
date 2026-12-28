@@ -80,8 +80,8 @@ test.describe("La app instalable (PWA)", () => {
     test("la barra del sistema toma el color de la del sitio, en claro y en oscuro", async ({ page }) => {
         await page.goto("/");
         const colores = await page.locator('meta[name="theme-color"]').evaluateAll((ms) => ms.map((m) => `${m.getAttribute("media")}|${m.getAttribute("content")}`));
-        expect(colores.some((c) => c.includes("dark") && c.endsWith("#1d2f54"))).toBe(true);
-        expect(colores.some((c) => c.includes("light") && c.endsWith("#14233b"))).toBe(true);
+        expect(colores.some((c) => c.includes("dark") && c.endsWith("#0f1a31"))).toBe(true);
+        expect(colores.some((c) => c.includes("light") && c.endsWith("#e4edef"))).toBe(true);
     });
 
     test("cuando el navegador permite instalar, aparece «Instalar la app» en el menú y en el pie; se usa una vez", async ({ page }) => {
@@ -97,7 +97,7 @@ test.describe("La app instalable (PWA)", () => {
             dispatchEvent(e);
         });
         await page.getByRole("button", { name: "Menú" }).click();
-        const enMenu = page.locator("#nb-lista").getByRole("button", { name: "Instalar la app" });
+        const enMenu = page.locator("#cortina").getByRole("button", { name: "Instalar la app" });
         await expect(enMenu).toBeVisible();
         await enMenu.click();
         expect(await page.evaluate(() => (window as unknown as { __pidio?: boolean }).__pidio)).toBe(true);
@@ -109,10 +109,10 @@ test.describe("La app instalable (PWA)", () => {
         const page = await ctx.newPage();
         await page.goto("/");
         await page.getByRole("button", { name: "Menú" }).click();
-        const boton = page.locator("#nb-lista").getByRole("button", { name: "Agregar al inicio" });
+        const boton = page.locator("#cortina").getByRole("button", { name: "Agregar al inicio" });
         await expect(boton).toBeVisible();
         await boton.click();
-        await expect(page.locator("#nb-lista")).toContainText("Agregar a inicio");
+        await expect(page.locator("#cortina")).toContainText("Agregar a inicio");
         await ctx.close();
     });
 });

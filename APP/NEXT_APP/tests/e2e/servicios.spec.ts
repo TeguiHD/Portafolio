@@ -66,9 +66,8 @@ test("lo primero después de la respuesta es el caso real, con sus pantallas", a
 test("desde la portada: la barra lleva a Servicios y cada opción del hero a su servicio", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/");
-    await page.locator("#nb-ir").getByRole("button", { name: "Servicios" }).click();
-    for (const s of SERVICIOS) await expect(page.locator(`#nb-sub-servicios a[href="/servicios/${s.slug}"]`)).toBeVisible();
-    await expect(page.locator('#nb-sub-servicios a[href="/servicios"]')).toBeVisible();
+    await page.getByRole("button", { name: "Menú", exact: true }).click(); await page.locator('#cortina .crt-nombre[href="/servicios"]').hover();
+    for (const s of SERVICIOS) await expect(page.locator(`#cortina .crt-dentro a[href="/servicios/${s.slug}"]`)).toBeVisible();
     await page.keyboard.press("Escape");
     const tabs = page.getByRole("tablist", { name: "Lo que construyo" });
     // De izquierda a derecha, como están los locales en la esquina. Parte elegida la oficina.
@@ -96,7 +95,8 @@ test("el caso real cambia de celular a escritorio y deja todas las cifras a mano
 
 test("se llega desde todo el sitio: barra, pie, sitemap y llms.txt", async ({ page, request }) => {
     await page.goto("/sobre-mi");
-    const barra = page.getByRole("navigation", { name: "Secciones" }); await barra.getByRole("button", { name: "Servicios", exact: true }).click(); await expect(page.locator(".nb-portada[href='/servicios']")).toBeVisible();
+    await page.getByRole("button", { name: "Menú", exact: true }).click(); await expect(page.getByRole("navigation", { name: "Secciones" }).getByRole("link", { name: "Servicios", exact: true })).toHaveAttribute("href", "/servicios");
+    await page.keyboard.press("Escape"); await expect(page.locator("#cortina")).toBeHidden();
     await expect(page.locator("footer").getByRole("link", { name: "Servicios" })).toHaveAttribute("href", "/servicios");
     const sitemap = await (await request.get("/sitemap.xml")).text();
     const llms = await (await request.get("/llms.txt")).text();

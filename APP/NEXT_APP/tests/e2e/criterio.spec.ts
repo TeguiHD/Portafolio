@@ -58,17 +58,17 @@ test.describe("buscador", () => {
 });
 
 test.describe("Hablemos", () => {
+    /** Baja la cortina y señala «Hablemos»: al lado quedan los motivos. */
+    const hablemos = async (page: Page) => { await page.getByRole("button", { name: "Menú", exact: true }).click(); const n = page.locator(".crt-nombre", { hasText: "Hablemos" }); await n.hover(); const l = page.locator("[data-si] > .crt-dentro"); await expect(l).toContainText(MOTIVOS[0]!.nombre); return l; };
     test("el menú ofrece los motivos y el formulario se abre con el elegido", async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 860 }); await page.goto("/contacto");
-        await page.locator("#nb-hablar").click();
-        const panel = page.locator("#nb-sub-hablemos"); await expect(panel).toBeVisible();
-        for (const m of MOTIVOS) await expect(panel).toContainText(m.nombre);
-        await panel.getByText(MOTIVOS[1]!.nombre).click();
+        const panel = await hablemos(page); for (const m of MOTIVOS) await expect(panel).toContainText(m.nombre);
+        await panel.getByText(MOTIVOS[1]!.nombre).click(); await expect(page.locator("#cortina")).toBeHidden();
         await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[1]!.cuenta.slice(0, 30));
     });
     test("desde otra página lleva a contacto con el motivo puesto, y la dirección queda limpia", async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 860 }); await page.goto("/juegos");
-        await page.locator("#nb-hablar").click(); await page.locator("#nb-sub-hablemos").getByText(MOTIVOS[2]!.nombre).click();
+        await (await hablemos(page)).getByText(MOTIVOS[2]!.nombre).click();
         await expect(page).toHaveURL(/\/contacto$/); await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[2]!.cuenta.slice(0, 30));
     });
     test("quien revisó su sitio y pide ayuda llega con el sitio y las fallas ya escritas", async ({ page }) => {
@@ -92,7 +92,7 @@ test.describe("Hablemos", () => {
         });
         await page.setViewportSize({ width: 1280, height: 860 }); await page.goto("/juegos");
         const recarga = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/contacto");
-        await page.locator("#nb-hablar").click(); await page.locator("#nb-sub-hablemos").getByText(MOTIVOS[2]!.nombre).click();
+        await (await hablemos(page)).getByText(MOTIVOS[2]!.nombre).click();
         await recarga; expect(cambiadas).toBeGreaterThan(0);
         await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[2]!.cuenta.slice(0, 30));
         // Se usa una vez: al volver a entrar, el formulario no se abre solo.

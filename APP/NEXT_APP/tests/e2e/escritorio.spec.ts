@@ -485,8 +485,9 @@ test.describe("modo escritorio", () => {
     test("la barra y el pie del sitio llevan al modo escritorio", async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto("/sobre-mi");
-        await page.locator("#nb-ir").getByRole("button", { name: "Laboratorio" }).click();
-        await expect(page.locator("#nb-sub-laboratorio").getByRole("link", { name: /Modo escritorio/ })).toHaveAttribute("href", "/escritorio");
+        await page.getByRole("button", { name: "Menú", exact: true }).click(); await page.locator(".crt-nombre", { hasText: "Laboratorio" }).hover();
+        await expect(page.locator("#cortina").getByRole("link", { name: "Modo escritorio" })).toHaveAttribute("href", "/escritorio");
+        await page.keyboard.press("Escape"); await expect(page.locator("#cortina")).toBeHidden();
         await expect(page.locator(".suelo").getByRole("link", { name: "Modo escritorio" })).toHaveAttribute("href", "/escritorio");
     });
 
