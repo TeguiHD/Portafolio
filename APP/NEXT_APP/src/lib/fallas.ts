@@ -17,6 +17,27 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
+        id: "escrito-antes", fecha: "2026-12-28",
+        titulo: { es: "Las herramientas perdían lo que escribías muy pronto", en: "The tools lost what you typed too early" },
+        duro: { es: "No lo sé: puede venir desde las primeras herramientas", en: "Unknown: possibly since the first tools" },
+        paso: {
+            es: "Con una conexión o un teléfono lentos, el campo se ve antes de que la página responda. Lo escrito en ese rato se borraba, o quedaba a la vista con el resultado del ejemplo.",
+            en: "On a slow phone or connection, the field shows up before the page responds. Text typed in that gap was erased, or stayed on screen next to the result of the example.",
+        },
+        causa: {
+            es: "La página llega lista para leer y sus programas la toman después. Al tomarla partían de los datos del ejemplo, sin mirar qué había en el campo. Mis pruebas siempre esperaban a que cargara.",
+            en: "The page arrives ready to read and its scripts take over later. They started from the example data without looking at the field. My tests always waited for the page to load.",
+        },
+        cambio: {
+            es: "Lo que se escribe antes se anota y se vuelve a poner cuando la página ya responde, en todo el sitio.",
+            en: "Early typing is now recorded and entered again once the page responds, across the whole site.",
+        },
+        vigila: { archivo: `${PRUEBAS}escrito-antes.spec.ts`, que: {
+            es: "Una prueba retiene los programas, escribe en siete herramientas y exige el mismo resultado que escribiendo con todo cargado.",
+            en: "A test holds back the scripts, types into seven tools and requires the same result as typing with everything loaded.",
+        } },
+    },
+    {
         id: "correo", fecha: "2026-12-27", comprobar: "dig +short TXT _dmarc.devnico.cl",
         titulo: { es: "Mi propio dominio no protegía su correo", en: "My own domain did not protect its email" },
         duro: { es: "12 días, desde que estrené el dominio", en: "12 days, since the domain went live" },

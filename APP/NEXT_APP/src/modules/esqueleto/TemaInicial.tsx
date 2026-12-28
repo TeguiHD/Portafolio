@@ -1,5 +1,6 @@
 import { getNonce } from "@/lib/nonce";
 import { CODIGO_TEMPORADA } from "@/modules/temporadas/calendario";
+import { CODIGO_ESCRITO } from "@/lib/lo-escrito";
 import { CODIGO_PAUSA } from "@/lib/movimiento";
 
 /**
@@ -20,7 +21,9 @@ const CODIGO = `(function(r){var t;try{t=localStorage.getItem("tema")}catch(e){}
     // La temporada (Navidad, Halloween…) con la fecha de Chile, después del modo ventana: dentro de una ventana no hay adornos.
     + CODIGO_TEMPORADA
     // El movimiento pausado desde el pie (src/lib/movimiento.ts), antes de pintar: nada alcanza a moverse.
-    + CODIGO_PAUSA;
+    + CODIGO_PAUSA
+    // Lo escrito antes de que la página responda no se pierde (src/lib/lo-escrito.ts).
+    + CODIGO_ESCRITO;
 
 export async function TemaInicial() {
     const nonce = await getNonce();
