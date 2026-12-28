@@ -26,7 +26,7 @@ const deEntidades = (t: string) => t.replace(/&(#x?[\da-f]{1,6}|[a-z]{2,8});/gi,
  * atrás se puede colgar con un HTML preparado). Si un <article> o <main> tiene la mayor parte del texto, manda lo de adentro.
  */
 export function parrafosDe(html: string): string[] {
-    const todos: string[] = [], dentro: string[] = [], etiqueta = /<(\/?)([a-z][a-z\d-]*)\b[^<>]*>/gi;
+    const todos: string[] = [], dentro: string[] = [], etiqueta = /<(\/?)([a-z][a-z\d-]*)(?=[\s/>])[^<>]*>/gi;
     const minusculas = html.toLowerCase();
     let fuera = 0, articulo = 0, desde = 0, enParrafo = false, texto = "";
     const cerrar = () => {
@@ -66,10 +66,31 @@ export function apoyado(punto: string, articulo: string): boolean {
 /** Nombres que en castellano se escriben distinto al inglés: no se le exigen al original. */
 const CON_NOMBRE_PROPIO = new Set(["estados", "unidos", "union", "europea", "europa", "reino", "unido", "alemania", "francia", "japon", "corea", "norte", "sur", "rusia", "china", "chile", "espana", "italia", "paises", "bajos", "internet", "inteligencia", "artificial", "gobierno", "departamento", "justicia"]);
 
+/** Titulares que acusan a alguien: ni se traducen ni se resumen, porque un error ahí le hace daño a una persona. */
+export const DELICADO = /\b(?:accus|alleg|arrest|charged|convict|crimin|guilty|indict|jail|kill|lawsuit|murder|plead|prison|sentenced|sexual|sued|sues|suicid|suspect)/i;
+/** Lo mismo en castellano, para los puntos. «Robaron», «demanda de chips» o «detenido el servicio» no acusan a nadie en particular. */
+const ACUSA = /(?<!\p{L})(?:acusad[oa]|imputad[oa]|procesad[oa] por|condenad[oa]|culpable|arrest(?:ad|ó|aron)|encarcel|c[aá]rcel|prisi[oó]n|asesin|homicid|sexual|pedofil|suicid|soborn|malvers|corrupt[oa]|rob[oó]|estaf[oó]|defraud[oó]|minti[oó]|demand[oó] a)(?![oó]n)/iu;
+/** Extensiones y nombres que parecen un dominio y no lo son. */
+const ARCHIVO = new Set(["js", "jsx", "ts", "tsx", "mjs", "json", "py", "rs", "go", "md", "txt", "exe", "dll", "php", "sh", "yml", "yaml", "toml", "xml", "html", "css", "jar", "zip", "so", "sys", "lock", "env"]);
+/**
+ * ¿El punto manda a la persona a otra parte? El artículo es ajeno y puede venir escrito para eso: comprobar que el punto salga
+ * de él no protege de nada. Un resumen no necesita direcciones, teléfonos, correos ni pedirle algo a quien lee.
+ */
+function saca(punto: string): boolean {
+    if (/\S@\S|\+\d{1,3}[\s.(-]*\d[\d\s().-]{5,}|(?<![\d.,-])9 ?\d{4} ?\d{4}(?!\d)|www\./i.test(punto)) return true;
+    if (/(?<!\p{L})(?:haz clic|pincha|llam(?:a|ar|e|en) al?|escrib(?:e|ir|a|an) a|cont[aá]cta(?:r|te)? |visitar? (?:el sitio|la p[aá]gina|la web)|ingresar? a|transfi[eé]r|deposita|dictar? |env[ií]ar? (?:un mensaje|dinero|tu|su)) ?/iu.test(punto)) return true;
+    return (punto.match(/[\p{L}\d-]+(?:\.[\p{L}\d-]+)*\.\p{Ll}{2,}(?:\/\S*)?/gu) ?? []).some((d) => d.includes("/") || !ARCHIVO.has(d.split(".").at(-1)!));
+}
+/** Qué notas se resumen: no lo que enlaza un agregador (cualquiera puede llegar ahí con una página preparada), ni lo que acusa. */
+export function seResume(nota: Pick<PulseNewsItem, "source" | "title" | "url">): boolean {
+    // CISA KEV ya viene escrita con los datos del catálogo; Anthropic llega por Google Noticias, que no entrega el texto.
+    return !["Hacker News", "CISA KEV"].includes(nota.source) && !DELICADO.test(nota.title) && !/(^|\.)news\.google\.com$/.test(new URL(nota.url).hostname);
+}
+
 /** Los puntos que devolvió la IA, ya comprobados. Menos de dos no sirven de resumen: mejor ninguno. */
 export function puntosBuenos(valor: unknown, articulo: string): string[] {
     if (!Array.isArray(valor)) return [];
-    const buenos = valor.filter((x): x is string => typeof x === "string").map((x) => x.replace(/^[\s•*-]+/, "").replace(/\s+/g, " ").trim()).filter((x) => x.length >= 30 && x.length <= 320 && apoyado(x, articulo));
+    const buenos = valor.filter((x): x is string => typeof x === "string").map((x) => x.replace(/^[\s•*-]+/, "").replace(/\s+/g, " ").trim()).filter((x) => x.length >= 30 && x.length <= 320 && !saca(x) && !ACUSA.test(x) && apoyado(x, articulo));
     const unicos = buenos.filter((x, i) => buenos.findIndex((y) => llano(y) === llano(x)) === i).slice(0, 5);
     return unicos.length >= 2 ? unicos : [];
 }

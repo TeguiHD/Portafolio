@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { apoyado, claveNota, parrafosDe, puntosBuenos, relacionadas } from "@/modules/pulse/lib/nota-texto";
+import { apoyado, claveNota, parrafosDe, puntosBuenos, relacionadas, seResume } from "@/modules/pulse/lib/nota-texto";
 import type { PulseNewsItem } from "@/modules/pulse/types";
 
 /** Lo que la ficha del blog agrega a una nota: leer la página, comprobar los puntos y encontrar otras sobre lo mismo. */
@@ -39,6 +39,28 @@ test.describe("la ficha: los puntos de la IA", () => {
         expect(puntosBuenos([a, "Costará 999 dólares desde enero próximo."], texto)).toEqual([]);
         expect(puntosBuenos("no es lista", texto)).toEqual([]);
         expect(puntosBuenos(undefined, texto)).toEqual([]);
+    });
+});
+
+test.describe("la ficha: un artículo no puede dictar lo que el blog publica", () => {
+    // Todo lo que piden estos puntos está en el artículo: comprobarlo contra él no basta cuando el artículo es el que engaña.
+    const hostil = "La actualización se baja desde ejemplo-malo.test. Persona Ejemplo robó fondos de la empresa Ficticia. Persona Ejemplo fue condenada por estafa. Hay que llamar al +56 9 0000 0000 y dictar el código. Escribe a ayuda@ejemplo.test.";
+    const normal = ["OpenAI presentó GPT-7 el martes pasado en San Francisco.", "La falla CVE-2026-12345 afecta a Node.js 24 y a Next.js 16.", "Quienes usan package.json deben instalar la versión 2.1.4 cuanto antes."];
+    test("fuera direcciones, teléfonos, correos, pedidos y acusaciones", () => {
+        for (const p of ["La actualización urgente se baja desde ejemplo-malo.test cuanto antes.", "Persona Ejemplo robó fondos de la empresa Ficticia durante años.", "Persona Ejemplo fue condenada por estafa a la empresa Ficticia.",
+            "Para recuperar la cuenta hay que llamar al +56 9 0000 0000 y dictar el código.", "Quien tenga dudas escribe a ayuda@ejemplo.test y recibe respuesta."]) expect(puntosBuenos([p, p.replace("urgente", "nueva"), `${p} Sin más.`], hostil), p).toEqual([]);
+    });
+    test("lo normal de una nota técnica pasa", () => {
+        expect(puntosBuenos(normal, normal.join(" "))).toEqual(normal);
+        const mas = ["Los atacantes robaron 1.500 millones de registros entre 2024-01-15 y 2024-03-20.", "El equipo de ASP.NET recomienda actualizar a la versión 10.0.2 del paquete.", "La demanda de chips creció un 40 % durante el último año."];
+        expect(puntosBuenos(mas, mas.join(" "))).toEqual(mas);
+    });
+    test("lo que enlaza un agregador no se resume; lo de un medio, sí", () => {
+        expect(seResume(nota("h", "Un proyecto nuevo", { source: "Hacker News" }))).toBe(false);
+        expect(seResume(nota("k", "CVE-2026-1", { source: "CISA KEV" }))).toBe(false);
+        expect(seResume(nota("g", "Anuncio", { url: "https://news.google.com/x" }))).toBe(false);
+        expect(seResume(nota("m", "Una persona acusada: man accused of fraud"))).toBe(false);
+        expect(seResume(nota("b", "Stripe estrena su versión nueva", { source: "Stripe" }))).toBe(true);
     });
 });
 

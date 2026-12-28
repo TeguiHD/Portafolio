@@ -2,10 +2,9 @@ import { leerJson } from "@/lib/json-ia";
 import { pedirIA } from "@/lib/ia-panel";
 import { getCached, setCached } from "@/lib/redis";
 import { cupoAgotado, tomarCupo } from "@/modules/pulse/lib/cupo-ia";
-import { claveNota, parrafosDe, puntosBuenos } from "@/modules/pulse/lib/nota-texto";
+import { claveNota, parrafosDe, puntosBuenos, seResume } from "@/modules/pulse/lib/nota-texto";
 import { getPulseNewsCached, recientesDe, type Reciente } from "@/modules/pulse/lib/news-service";
 import { pedirTexto } from "@/modules/pulse/lib/red";
-import { DELICADO } from "@/modules/pulse/lib/traduccion";
 import type { PulseNewsItem } from "@/modules/pulse/types";
 
 /**
@@ -58,9 +57,8 @@ async function leer(nota: PulseNewsItem): Promise<string[] | null> {
 
 /** Los puntos de una nota. Vacío si no se puede (medio que no deja leer, IA sin cuota, titular que acusa a alguien). */
 export async function loEsencial(nota: PulseNewsItem): Promise<string[]> {
-    // CISA KEV ya viene escrita con los datos del catálogo; Anthropic llega por Google Noticias, que no entrega el texto.
-    if (DELICADO.test(nota.title) || nota.source === "CISA KEV" || /(^|\.)news\.google\.com$/.test(new URL(nota.url).hostname)) return [];
-    const clave = claveNota(nota.id), llave = `pulse:nota:v1:${clave}`;
+    if (!seResume(nota)) return [];
+    const clave = claveNota(nota.id), llave = `pulse:nota:v2:${clave}`;
     const guardado = await getCached<Esencial>(llave).catch(() => null);
     if (guardado) return guardado.puntos;
     const yendo = enCurso.get(clave); if (yendo) return yendo;
