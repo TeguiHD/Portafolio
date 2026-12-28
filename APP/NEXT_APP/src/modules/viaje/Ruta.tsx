@@ -4,7 +4,7 @@ import { anotar } from "@/modules/medidas/medir";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { sinMovimiento } from "@/lib/movimiento";
 import { alturaDe, bajando, bajarHasta, donde } from "./bajar";
-import { NOMBRES, PARADAS, cercana, destino, duracion } from "./paradas";
+import { NOMBRES, PARADAS, cercana, destino, duracion, vecina } from "./paradas";
 
 const ULTIMA = PARADAS.length - 1;
 /** Las teclas que bajan o suben la página. */
@@ -53,7 +53,7 @@ export function Ruta({ lista, guia, pedir }: {
     const elegir = (i: number) => { setAnuncio(`Escena ${i + 1} de ${PARADAS.length}: ${NOMBRES[i]}`); anotar("historia", `escena:${i + 1}`); void ir(i); };
     const avanzar = () => {
         const i = meta.current ?? actual;
-        if (i >= ULTIMA) { document.getElementById("proyectos")?.scrollIntoView({ behavior: sinMovimiento() ? "instant" : "smooth" }); return; }
+        if (i >= ULTIMA) { document.getElementById("decisiones")?.scrollIntoView({ behavior: sinMovimiento() ? "instant" : "smooth" }); return; }
         if (i === 1) { setAnuncio(`Escena 3 de ${PARADAS.length}: ${NOMBRES[2]}`); pedir(); return; }
         elegir(i + 1);
     };
@@ -95,7 +95,7 @@ export function Ruta({ lista, guia, pedir }: {
             const texto = ol.children[cercana(s)]?.querySelector(".hi-texto");
             if (sinMovimiento() || (visualViewport?.scale ?? 1) > 1.01 || (texto?.getBoundingClientRect().height ?? 0) > document.documentElement.clientHeight * 0.86) return;
             const contra = corto && (s - desde) * rumbo < 0.02;
-            const i = quieta && !rumbo ? iba : destino(rumbo && contra ? s - rumbo * 0.03 : desde, s);
+            const i = quieta && !rumbo ? iba : destino(rumbo && contra ? s - rumbo * 0.03 : desde, s) ?? (contra ? vecina(s, rumbo) : null);
             if (i !== null) void seguir.current(i, { sigue: true });
         };
         const luego = (ms: number) => { clearTimeout(espera); espera = window.setTimeout(reposo, ms); };
@@ -134,7 +134,7 @@ export function Ruta({ lista, guia, pedir }: {
             <ol>
                 {NOMBRES.map((n, i) => <li key={n}><button type="button" aria-label={`Escena ${i + 1} de ${PARADAS.length}: ${n}`} aria-current={i === actual ? "step" : undefined} title={n} onClick={() => elegir(i)} /></li>)}
             </ol>
-            <button type="button" className="hi-sigue" onClick={avanzar} aria-label={actual < ULTIMA ? `Siguiente escena: ${NOMBRES[actual + 1]}` : "Seguir a los proyectos"}>
+            <button type="button" className="hi-sigue" onClick={avanzar} aria-label={actual < ULTIMA ? `Siguiente escena: ${NOMBRES[actual + 1]}` : "Seguir bajando"}>
                 {actual < ULTIMA ? "Siguiente" : "Seguir"}
                 <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 2.5v10M3.5 8.2 8 12.7l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>

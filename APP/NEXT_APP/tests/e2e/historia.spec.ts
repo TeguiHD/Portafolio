@@ -108,26 +108,21 @@ test("una vuelta de rueda basta: la página sigue sola hasta la escena que viene
     await irA(page, PARADAS[0]); await page.mouse.wheel(0, -200); await page.waitForTimeout(1200); expect(await punto(page)).toBeLessThan(-0.05);
 });
 
-test("desde la portada, asomarse a la historia la trae entera", async ({ page }) => {
+test("desde los proyectos, asomarse a la historia la trae entera", async ({ page }) => {
     test.slow();
     await page.goto("/"); await page.mouse.move(700, 450);
-    await page.getByRole("link", { name: "Mira una noche de trabajo" }).click();
-    await expect.poll(() => punto(page).then((s) => Math.abs(s)), { timeout: 9000 }).toBeLessThan(0.12);
-    await irA(page, -0.5); await page.mouse.wheel(0, 100); await enParada(page, 0);
+    await irA(page, -0.45); await page.mouse.wheel(0, 100); await enParada(page, 0);
 });
 
-test("la invitación a bajar no corre nada en la portada: el título a la izquierda, la esquina al lado y el enlace bajo los botones", async ({ page }) => {
+test("en la portada, el título va a la izquierda y la esquina al lado, y los proyectos vienen enseguida", async ({ page }) => {
     await page.goto("/");
     const caja = async (q: string) => (await page.locator(q).boundingBox())!;
     for (const [ancho, alto] of [[1920, 1080], [1440, 900], [1280, 800], [1100, 762], [1024, 640], [901, 700], [768, 1024], [390, 844], [320, 568]] as const) {
         await page.setViewportSize({ width: ancho, height: alto }); await page.waitForTimeout(150);
-        const texto = await caja(".in-texto"), botones = await caja(".in-texto .acciones"), escena = await caja(".in-escena"), enlace = await caja(".in-baja"), donde = `${ancho} × ${alto}`;
+        const texto = await caja(".in-texto"), escena = await caja(".in-escena"), proyectos = await caja("#proyectos"), portada = await caja("#inicio"), donde = `${ancho} × ${alto}`;
         expect(texto.x, donde).toBeLessThanOrEqual((await caja(".in-rejilla")).x + 32);
         if (ancho > 900) { expect(escena.x, donde).toBeGreaterThanOrEqual(texto.x + texto.width); expect(Math.abs(escena.y + escena.height / 2 - texto.y - texto.height / 2), donde).toBeLessThan(alto * 0.12); }
-        expect(enlace.y, `${donde}: bajo los botones`).toBeGreaterThanOrEqual(botones.y + botones.height + 8);
-        if (ancho >= 1100 && alto >= 761) expect(enlace.y + enlace.height, `${donde}: a la vista sin bajar`).toBeLessThanOrEqual(alto);
-        const tapa = enlace.x < escena.x + escena.width && escena.x < enlace.x + enlace.width && enlace.y < escena.y + escena.height && escena.y < enlace.y + enlace.height;
-        expect(tapa, `${donde}: el enlace no cae sobre la esquina`).toBe(false);
+        expect(Math.abs(proyectos.y - portada.y - portada.height), `${donde}: nada entre medio`).toBeLessThan(2);
     }
 });
 
@@ -140,10 +135,10 @@ test("la barra dice en qué escena se va, y con «Siguiente» se recorre complet
         await expect(aqui).toHaveAccessibleName(`Escena ${i + 1} de 6: ${NOMBRES[i]}`);
         await expect(barra.getByRole("status")).toHaveText(`Escena ${i + 1} de 6: ${NOMBRES[i]}`);
     }
-    await expect(siguiente(page)).toHaveAccessibleName("Seguir a los proyectos");
+    await expect(siguiente(page)).toHaveAccessibleName("Seguir bajando");
     await barra.getByRole("button", { name: /^Escena 2 de 6/ }).click(); await enParada(page, 1);
     await barra.getByRole("button", { name: /^Escena 6 de 6/ }).click(); await enParada(page, 5);
-    await siguiente(page).click(); await expect(page.locator("#pr-titulo")).toBeInViewport({ timeout: 9000 });
+    await siguiente(page).click(); await expect(page.locator("#dc-titulo")).toBeInViewport({ timeout: 9000 });
 });
 
 test("dos toques seguidos a «Siguiente» son dos escenas, y con el teclado también se pasa", async ({ page }) => {
@@ -310,11 +305,11 @@ test("pausar el movimiento a mitad de camino devuelve las láminas sin mover la 
     expect(Math.abs((await alto()) - antes), "lo que se estaba leyendo no se corre").toBeLessThan(2);
 });
 
-test("«Saltar la historia» lleva a los proyectos", async ({ page }) => {
+test("«Saltar la historia» lleva a lo que sigue", async ({ page }) => {
     await page.goto("/"); await irA(page, 0);
     await page.getByRole("link", { name: "Saltar la historia" }).click();
-    await expect(page).toHaveURL(/#proyectos$/);
-    await expect(page.locator("#pr-titulo")).toBeInViewport();
+    await expect(page).toHaveURL(/#decisiones$/);
+    await expect(page.locator("#dc-titulo")).toBeInViewport();
 });
 
 test("el botón deshace la esquina en partículas y vuelve a armarse", async ({ page }) => {

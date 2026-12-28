@@ -12,8 +12,8 @@ export const NOMBRES = ["Cierras, y el trabajo sigue", "Entra un pedido", "El si
 const CERCA = 0.03;
 /** Si un gesto largo se pasa de una escena por menos que esto, se vuelve a ella en vez de saltársela. */
 const PASADA = 0.3;
-/** Antes de aquí la portada todavía ocupa casi toda la pantalla. */
-const ENTRADA = -0.62;
+/** Antes de aquí todavía se están mirando los proyectos: la historia asoma por abajo y no llega a la mitad de la pantalla. */
+const ENTRADA = -0.5;
 
 /** La parada más cercana. */
 export const cercana = (s: number): number => PARADAS.reduce<number>((mejor, p, i) => (Math.abs(p - s) < Math.abs(PARADAS[mejor]! - s) ? i : mejor), 0);
@@ -30,6 +30,15 @@ export function destino(desde: number, hasta: number): number | null {
     const sigue = PARADAS.findLastIndex((p) => p < hasta), previa = sigue + 1;
     if (previa <= ultima && desde > PARADAS[previa]! + CERCA && PARADAS[previa]! - hasta < PASADA) return previa;
     return sigue < 0 ? null : sigue; // hacia arriba de la primera está la portada: libre
+}
+
+/**
+ * La parada de al lado cuando un gesto corta el viaje justo al llegar: la página está donde iba y quien apretó la tecla quiere irse
+ * de ahí. `destino` no lo ve, porque desde una parada a sí misma no hay movimiento.
+ */
+export function vecina(s: number, rumbo: number): number | null {
+    const aqui = cercana(s), i = aqui + rumbo;
+    return Math.abs(PARADAS[aqui]! - s) < CERCA && i >= 0 && i < PASOS ? i : null;
 }
 
 /** Lo que dura el viaje: se alcanza a ver, y un tramo corto no se hace esperar. */
