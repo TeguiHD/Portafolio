@@ -53,6 +53,7 @@
 .hm-planta h2 { margin: 8px 0 0; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .hm-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .hm-planta label, .se-dice label { color: var(--txt); font-size: 15.5px; line-height: 1.4; }
+.hm-planta label:has(> [type="checkbox"]) { display: inline-flex; align-items: center; min-height: 32px; }
 .hm-planta select, .hm-planta input[inputmode="decimal"], .se-dice select, .se-entrada input { min-height: 40px; padding: 6px 10px; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; }
 .hm-planta input[inputmode="decimal"] { width: 5.4em; }
 .hm-planta input[type="checkbox"], .hm-experimento input { width: 18px; height: 18px; margin: 0 8px 0 0; vertical-align: -3px; accent-color: var(--acento); }

@@ -99,7 +99,7 @@
 /* Celular: destacadas de a dos, más compactas. */
 @media (max-width: 760px) {
   .viva-portada .ht-cab { padding-top: 16px; }
-  .viva-portada .ht-cab h1 { font-size: clamp(28px, calc(12.5vw / var(--z, 1)), 46px); } /* «Herramientas.» mide 6,5 em: a 46 px fijos se cortaba bajo 340 px */
+  .viva-portada .ht-cab h1 { font-size: clamp(28px, calc(11.6vw / var(--z, 1)), 46px); } /* «Herramientas» mide 7,4 em: así cabe desde 320 px */
   .ht-cab p { font-size: 16px; }
   .ht-destacadas ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .ht-destacada { padding: 16px 14px 18px; border-radius: 16px; gap: 6px; }

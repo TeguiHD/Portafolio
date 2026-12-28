@@ -6,7 +6,7 @@
 .en-fila input:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .en-fila input:disabled { opacity: .6; }
 .en-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 0; }
-.en-olvidar { padding: 0; border: 0; background: none; color: var(--acento); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.en-olvidar { padding: 3px 0; border: 0; background: none; color: var(--acento); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .en-olvidar:disabled { color: var(--mut); cursor: default; }
 /* .viva-portada section la haría flex, en fila y con 104 px de relleno: aquí se apila. */
 .viva-portada .en-resultado { display: grid; gap: 14px; min-width: 0; padding: 0; overflow-x: visible; }

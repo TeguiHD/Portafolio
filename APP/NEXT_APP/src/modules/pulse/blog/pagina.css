@@ -56,7 +56,7 @@
 /* Titulares con palabras largas sin cortes (versiones, rutas, hashes) se parten en vez de ensanchar la página. */
 .bp-fila h3 button { all: unset; cursor: pointer; }
 .bp-fila h3 button::after { content: ""; position: absolute; inset: 0; }
-.bp-fuente { position: relative; z-index: 1; display: flex; align-items: center; gap: 9px; color: var(--mut); font-size: 14.5px; white-space: nowrap; text-decoration: none; transition: color .25s; }
+.bp-fuente { position: relative; z-index: 1; display: flex; align-items: center; min-height: 28px; gap: 9px; color: var(--mut); font-size: 14.5px; white-space: nowrap; text-decoration: none; transition: color .25s; }
 .bp-fuente i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .bp-fuente:hover { color: var(--txt); text-decoration: underline; text-underline-offset: 4px; }
 .bp-fuente:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 4px; }

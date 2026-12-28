@@ -12,7 +12,7 @@
 .jg h1 { margin: 0; font-size: clamp(52px, calc(8.4vw / var(--z, 1)), 116px); font-weight: 800; letter-spacing: -.025em; line-height: .92; }
 .jg h1 i { color: var(--acento); font-style: normal; }
 /* En la página de un juego, el juego es lo principal: un nombre más chico deja el tablero entero a la vista. */
-.jg-juego h1 { font-size: clamp(44px, calc(6vw / var(--z, 1)), 84px); }
+.jg-juego h1 { font-size: clamp(min(44px, 12.6vw), calc(6vw / var(--z, 1)), 84px); }
 /* Un nombre largo («Cuatro en línea») toma el ancho que necesita: en dos líneas empujaba el tablero fuera de la pantalla. */
 @media (min-width: 961px) { .jg-juego .jg-cab-fila { grid-template-columns: minmax(calc(50% - 24px), max-content) minmax(280px, 1fr); } }
 /* Pantalla baja (un notebook chico): el nombre en una línea, o el tablero queda cortado abajo. */

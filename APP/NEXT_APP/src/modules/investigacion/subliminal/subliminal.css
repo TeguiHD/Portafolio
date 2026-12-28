@@ -7,7 +7,7 @@
 .sl-ruido canvas { width: 112px; height: 112px; image-rendering: pixelated; border-radius: 8px; }
 .sl-ruido figcaption, .sl-salidas figcaption { max-width: 34ch; color: var(--mut); font-size: 14.5px; line-height: 1.45; }
 .sl-barras { width: min(100%, 320px); height: 112px; } .sl-barras line { stroke: var(--linea-2); } .sl-barras rect { fill: var(--txt); opacity: .75; } .sl-barras rect[data-neg] { opacity: .4; }
-.sl-boton-texto { padding: 0; border: 0; background: none; color: var(--acento); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.sl-boton-texto { min-width: 24px; padding: 3px 0; border: 0; background: none; color: var(--acento); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .sl-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; } .sl-acciones p { margin: 0; color: var(--mut); font-size: 15.5px; }
 .sl-grafico, .sl-resumen { margin: 0; display: grid; gap: 8px; }
 .sl-grafico svg, .sl-resumen svg { display: block; width: 100%; height: auto; overflow: visible; font-size: 13.5px; fill: var(--mut); }

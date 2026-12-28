@@ -34,6 +34,8 @@
 @container partida-alta (min-width: 760px) { .pt .pt-cuerpo:has(.fr-escena) { --lado: min(100cqi - var(--relleno), var(--lado-max) * 1.28); } }
 @container feria (max-width: 560px) {
   .fr-lado { grid-column: 1; grid-row: 1; gap: 6px; } .fr-caseros { grid-column: 2 / -1; grid-row: 1; grid-template-columns: 1fr 1fr; gap: 6px; } .fr-cajon { grid-column: 1 / -1; grid-row: 2; }
+  /* Sin espacio a los lados, el mensaje del centro caería sobre los pedidos. */
+  .fr-escena:has(> .fr-centro) :is(.fr-lado, .fr-caseros) { visibility: hidden; }
   .fr-lado p { padding: 6px 10px; border-radius: 12px; } .fr-lado p > span:first-child { font-size: 12px; } .fr-puntos b { font-size: 21px; }
   .fr-sigue { display: flex; align-items: center; justify-content: space-between; } .fr-sigue canvas { margin: 0; width: 32px !important; height: 32px !important; }
   .fr-pedido { padding: 7px 9px; gap: 3px; align-content: space-between; } .fr-quien { font-size: 13px; } .fr-pide canvas { width: 29px !important; height: 29px !important; } .fr-paga { font-size: 13px; }

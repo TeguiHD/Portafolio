@@ -31,7 +31,7 @@ export function Breadcrumbs({ trail }: BreadcrumbsProps) {
                             ) : (
                                 <Link
                                     href={crumb.path === "" ? "/" : crumb.path}
-                                    className="transition hover:text-[var(--txt)]"
+                                    className="-mx-2 -my-1 px-2 py-1 transition hover:text-[var(--txt)]"
                                 >
                                     {crumb.name}
                                 </Link>
