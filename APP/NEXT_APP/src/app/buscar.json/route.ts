@@ -14,7 +14,7 @@ export function GET() {
     const l: Entrada[] = [
         ...DEFAULT_TOOL_REGISTRY.map((t): Entrada => { const s = TOOLS_SEO[t.slug]; return { t: t.name, q: t.description, u: `/herramientas/${t.slug}`, g: "Herramientas", k: [t.slug, t.alias, s?.primaryKeyword, ...(s?.secondaryKeywords ?? [])].filter(Boolean).join(" ") }; }),
         ...JUEGOS.map((j): Entrada => ({ t: j.nombre, q: j.resumen, u: `/juegos/${j.slug}`, g: "Juegos", k: `juego jugar ${j.slug} ${j.genero}` })),
-        ...SERVICIOS.map((s): Entrada => ({ t: s.nombre, q: s.pregunta, u: `/servicios/${s.slug}`, g: "Páginas", k: "servicio contratar cotizar precio desarrollo web" })),
+        ...SERVICIOS.map((s): Entrada => ({ t: s.nombre, q: s.gana, u: `/servicios/${s.slug}`, g: "Páginas", k: "servicio contratar cotizar precio desarrollo web" })),
         { t: "Servicios", q: "Qué hago a medida y para quién", u: "/servicios", g: "Páginas", k: "contratar cotizar desarrollo web" },
         { t: "Contacto", q: "Escríbeme sobre tu proyecto", u: "/contacto", g: "Páginas", k: "hablar correo email mensaje cotizar" },
         { t: "Proyectos", q: "Lo que ya está funcionando", u: "/#proyectos", g: "Páginas", k: "trabajos casos portafolio" },

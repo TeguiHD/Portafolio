@@ -23,7 +23,7 @@ const trail: BreadcrumbTrail = [
     { name: "Servicios", path: "/servicios" },
 ];
 
-/** Los servicios, cada uno con la pregunta que responde. */
+/** Los servicios, cada uno con lo que gana quien lo encarga. */
 export default function Servicios() {
     return (
         <Esqueleto portada>
@@ -34,13 +34,13 @@ export default function Servicios() {
                     <Vista className="ancho">
                         <h1 id="sv-titulo"><span className="linea-r"><span>Servicios</span></span></h1>
                         <p className="sv-respuesta" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            Nicoholas Lopetegui, desarrollador full stack en Chile, hace cuatro cosas a medida, en Chile y a distancia. Cada una tiene su caso real.
+                            Soy Nicoholas Lopetegui, desarrollador full stack en Chile. Hago cuatro cosas a medida, y cada una tiene un caso real que puedes mirar.
                         </p>
                     </Vista>
                 </section>
                 <section id="sv-lista" className="sv-bloque" aria-label="Lista de servicios">
                     <Vista className="ancho">
-                        <ListaServicios servicios={SERVICIOS.map(({ slug, nombre, pregunta, local }) => ({ slug, nombre, pregunta, local }))} />
+                        <ListaServicios servicios={SERVICIOS.map(({ slug, nombre, gana, local }) => ({ slug, nombre, gana, local }))} />
                     </Vista>
                 </section>
             </main>

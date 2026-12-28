@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { SERVICIOS } from "../../src/lib/servicios";
 
 /**
- * Páginas de servicio (jugada 3 del informe GEO, 22-11-2026): una por servicio de la portada, cada una responde una
- * pregunta exacta en su primer párrafo (en el HTML del servidor: lo que leen las IA), con su caso real y sus preguntas.
+ * Páginas de servicio: una por servicio de la portada. Cada una dice qué se hace y para quién en su primer párrafo (en el HTML
+ * del servidor: lo que leen las IA), y enseguida muestra su caso real.
  * Nada inventado: sin precios ni plazos que el titular no haya dado; las cifras del caso llevan fecha y fuente.
  */
 const ld = (html: string) => [...html.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => [JSON.parse(m[1]!)].flat());
@@ -47,8 +47,20 @@ for (const s of SERVICIOS) {
 
 test("el índice de servicios lleva a cada uno", async ({ page }) => {
     await page.goto("/servicios");
-    // Cada fila es un enlace con el nombre del servicio y la pregunta que responde.
+    // Cada fila es un enlace con el nombre del servicio y lo que se gana, dicho para una persona.
     for (const s of SERVICIOS) await expect(page.locator(".sv-filas a", { hasText: s.nombre })).toHaveAttribute("href", `/servicios/${s.slug}`);
+    await expect(page.locator("main")).not.toContainText("¿Quién");
+});
+
+test("lo primero después de la respuesta es el caso real, con sus pantallas", async ({ page }) => {
+    for (const s of SERVICIOS) {
+        await page.goto(`/servicios/${s.slug}`);
+        expect(await page.locator("main > section").evaluateAll((l) => l.map((x) => x.id)), s.slug).toEqual(expect.arrayContaining(["inicio", "sv-caso"]));
+        expect(await page.locator("main > section").nth(1).getAttribute("id"), s.slug).toBe("sv-caso");
+        const foto = page.locator(".sv-capturas img").first(); await foto.scrollIntoViewIfNeeded();
+        await expect.poll(() => foto.evaluate((e: HTMLImageElement) => e.naturalWidth), { message: s.slug }).toBeGreaterThan(300);
+        if (s.slug === "sistemas-internos") { await expect(foto).toHaveAttribute("alt", /datos inventados/); await expect(page.locator("#sv-caso")).toContainText("datos inventados"); }
+    }
 });
 
 test("desde la portada: la barra lleva a Servicios y cada opción del hero a su servicio", async ({ page }) => {

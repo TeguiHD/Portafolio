@@ -18,7 +18,7 @@ export function EscenaServicio({ slug, local }: { slug: string; local: number })
  * El índice de servicios: al señalar o enfocar uno se enciende su local en la esquina, y al tocar un local se marca su servicio. Sin cursor (celular) va cambiando
  * solo cada 5 s mientras la lista está a la vista, salvo con «menos movimiento».
  */
-export function ListaServicios({ servicios }: { servicios: { slug: string; nombre: string; pregunta: string; local: number }[] }) {
+export function ListaServicios({ servicios }: { servicios: { slug: string; nombre: string; gana: string; local: number }[] }) {
     const [sel, setSel] = useState(0);
     const caja = useRef<HTMLDivElement>(null), atento = useRef(false);
     useEffect(() => {
@@ -39,7 +39,7 @@ export function ListaServicios({ servicios }: { servicios: { slug: string; nombr
                     <li key={s.slug} data-activa={k === sel ? "" : undefined}>
                         <Link href={`/servicios/${s.slug}`} onPointerEnter={() => elegir(k)} onFocus={() => elegir(k)} onBlur={() => { atento.current = false; }}>
                             <span className="sv-fila-nombre">{s.nombre}</span>
-                            <span className="sv-fila-pregunta">{s.pregunta}</span>
+                            <span className="sv-fila-gana">{s.gana}</span>
                         </Link>
                     </li>
                 ))}

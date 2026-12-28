@@ -1,5 +1,5 @@
 /**
- * Páginas de servicio (jugada 3 del informe GEO, 22-11-2026). Una por cada opción de la portada («Tiendas y sitios»,
+ * Páginas de servicio. Una por cada opción de la portada («Tiendas y sitios»,
  * «Sistemas internos», «Herramientas») y otra de inteligencia artificial, cada una con la respuesta directa a una pregunta exacta y su caso real.
  *
  * Reglas: solo hechos ya publicados o verificables (proyectos de /sobre-mi, floresdyd.cl, el propio sitio) y cifras
@@ -27,13 +27,16 @@ export interface Servicio {
     titulo: string;
     /** La pregunta exacta que responde la página. */
     pregunta: string;
+    /** Lo que gana quien lo encarga, en una línea: va en las listas, donde la pregunta sonaba escrita para un buscador. */
+    gana: string;
     /** Primer párrafo: la respuesta directa, con nombre, oficio y lugar. */
     respuesta: string;
     seo: { title: string; description: string };
     incluye: string[];
     conviene: string[];
     noConviene: string;
-    caso: { titulo: string; enlace?: string; texto: string; medidas: Medida[] };
+    /** `proyecto` es su id en los casos de la portada: de ahí salen las capturas. */
+    caso: { proyecto: "otec" | "naceti" | "floresdyd" | "herramientas"; titulo: string; enlace?: string; texto: string; medidas: Medida[] };
     otroCaso?: { titulo: string; enlace?: string; texto: string };
     /** Algo del sitio para probar lo que dice la página. */
     prueba?: { titulo: string; texto: string; enlace: string; ir: string };
@@ -58,8 +61,9 @@ export const SERVICIOS: Servicio[] = [
         nombre: "Sistemas internos e intranets",
         titulo: "Intranet y sistemas internos a medida",
         pregunta: "¿Quién desarrolla una intranet o un aula virtual a medida en Chile?",
+        gana: "Personas, documentos y permisos en un solo lugar, en vez de planillas y correos.",
         respuesta:
-            "Nicoholas Lopetegui, desarrollador full stack en Chile, desarrolla sistemas internos a medida: intranets, aulas virtuales y paneles para ordenar procesos que hoy viven en planillas y correos. Construyó la intranet y el aula virtual de un organismo técnico de capacitación (OTEC), con gestión de cursos, emisión de certificados y gestión de pagos.",
+            "Soy Nicoholas Lopetegui, desarrollador full stack en Chile. Hago sistemas internos a medida: intranets, aulas virtuales y paneles para ordenar procesos que hoy viven en planillas y correos. Construí la intranet y el aula virtual de un organismo técnico de capacitación (OTEC), con gestión de cursos, emisión de certificados y gestión de pagos.",
         seo: {
             title: "Intranet y Sistemas Internos a Medida | Nicoholas Lopetegui",
             description: "Intranets, aulas virtuales y sistemas internos a medida en Chile, para procesos que viven en planillas. Caso real: la intranet y el aula virtual de una OTEC.",
@@ -79,9 +83,10 @@ export const SERVICIOS: Servicio[] = [
         noConviene:
             "Si tu necesidad es estándar (contabilidad, remuneraciones, correo), un servicio existente sale más barato y más rápido que construirlo.",
         caso: {
+            proyecto: "otec",
             titulo: "Intranet y aula virtual para una OTEC",
             texto:
-                "Plataforma interna para un organismo técnico de capacitación: intranet y aula virtual para sus estudiantes, con emisión de certificados de cursos y actividades, gestión de cursos y gestión de pagos. Es un sistema privado tras inicio de sesión, por eso no tiene una demo pública.",
+                "Plataforma interna para un organismo técnico de capacitación: intranet y aula virtual para sus estudiantes, con emisión de certificados de cursos y actividades, gestión de cursos y gestión de pagos. Es un sistema privado: las pantallas lo recrean con datos inventados.",
             medidas: [],
         },
         otroCaso: {
@@ -109,8 +114,9 @@ export const SERVICIOS: Servicio[] = [
         nombre: "Inteligencia artificial a medida",
         titulo: "Inteligencia artificial para tu trabajo diario",
         pregunta: "¿Quién implementa inteligencia artificial a medida para una empresa en Chile?",
+        gana: "Lee boletas y contratos, ordena lo que llega y le deja lo dudoso a una persona.",
         respuesta:
-            "Nicoholas Lopetegui, desarrollador full stack en Chile y docente de IA generativa en la Universidad Bernardo O'Higgins, hace herramientas de inteligencia artificial a medida: leen boletas y contratos, buscan dentro de tus documentos, ordenan lo que llega y dejan a una persona la última palabra. En devnico.cl hay " + CASOS_IA.length + " casos que se pueden probar ahora mismo.",
+            "Soy Nicoholas Lopetegui, desarrollador full stack en Chile y docente de IA generativa en la Universidad Bernardo O'Higgins. Hago herramientas de inteligencia artificial a medida: leen boletas y contratos, buscan dentro de tus documentos, ordenan lo que llega y dejan a una persona la última palabra. En devnico.cl hay " + CASOS_IA.length + " casos que se pueden probar ahora mismo.",
         seo: {
             title: "Inteligencia artificial a medida en Chile | devnico.cl",
             description: `IA a medida en Chile: lee boletas y contratos, busca en tus documentos y deja la decisión a una persona. Con ${CASOS_IA.length} casos para probar sin registrarte.`,
@@ -130,6 +136,7 @@ export const SERVICIOS: Servicio[] = [
         noConviene:
             "Si una regla fija lo resuelve, como sumar una columna o validar un RUT, la IA sobra: sale más cara y puede equivocarse. Tampoco sirve para decidir sola algo delicado.",
         caso: {
+            proyecto: "naceti",
             titulo: "El asistente de redacción de NACETI",
             enlace: "https://naceti.cl",
             texto:
@@ -159,8 +166,9 @@ export const SERVICIOS: Servicio[] = [
         nombre: "Tiendas en línea a medida",
         titulo: "Tienda en línea a medida en Chile",
         pregunta: "¿Quién hace una tienda en línea a medida en Chile?",
+        gana: "Vender en línea con tus propias reglas de pago y despacho.",
         respuesta:
-            "Nicoholas Lopetegui, desarrollador full stack e ingeniero en informática en Chile, hace tiendas en línea a medida: catálogo, carrito, pago en línea, despacho y la gestión de pedidos y clientes. Su caso público es FloresDyD (floresdyd.cl), un emprendimiento de flores que pasó de no tener presencia digital a vender en línea, con pago por Mercado Pago y despacho a domicilio en Santiago.",
+            "Soy Nicoholas Lopetegui, ingeniero en informática y desarrollador full stack en Chile. Hago tiendas en línea a medida: catálogo, carrito, pago en línea, despacho y la gestión de pedidos y clientes. Hice FloresDyD (floresdyd.cl), un emprendimiento de flores que pasó de no tener presencia digital a vender en línea, con pago por Mercado Pago y despacho a domicilio en Santiago.",
         seo: {
             title: "Tienda en Línea a Medida en Chile | Nicoholas Lopetegui",
             description: "Tiendas en línea a medida en Chile: catálogo, carrito, pago en línea, despacho y gestión de pedidos. Caso real: FloresDyD, con 100 en accesibilidad y SEO.",
@@ -180,6 +188,7 @@ export const SERVICIOS: Servicio[] = [
         noConviene:
             "Si vendes pocos productos estándar y quieres partir esta semana, una plataforma como Shopify o Jumpseller probablemente te sirva mejor y te cueste menos al comienzo.",
         caso: {
+            proyecto: "floresdyd",
             titulo: "FloresDyD",
             enlace: "https://floresdyd.cl",
             texto:
@@ -202,8 +211,9 @@ export const SERVICIOS: Servicio[] = [
         nombre: "Herramientas web y automatizaciones",
         titulo: "Herramientas web y automatizaciones a medida",
         pregunta: "¿Quién hace herramientas web o automatizaciones a medida en Chile?",
+        gana: "Lo que hoy se repite a mano, hecho en una página o corriendo solo.",
         respuesta:
-            `Nicoholas Lopetegui, desarrollador full stack en Chile, hace herramientas web a medida —calculadoras, generadores, conversores— y automatizaciones que conectan los sistemas que ya usas. En devnico.cl mantiene ${TOOL_COUNT} herramientas gratuitas, de un generador de QR a una calculadora de sueldo líquido con los valores vigentes en Chile, que funcionan en el navegador y se pueden insertar en otros sitios.`,
+            `Soy Nicoholas Lopetegui, desarrollador full stack en Chile. Hago herramientas web a medida, como calculadoras, generadores y conversores, y automatizaciones que conectan los sistemas que ya usas. En devnico.cl mantengo ${TOOL_COUNT} herramientas gratuitas, de un generador de QR a una calculadora de sueldo líquido con los valores vigentes en Chile, que funcionan en el navegador y se pueden insertar en otros sitios.`,
         seo: {
             title: "Herramientas Web y Automatizaciones a Medida en Chile",
             description: `Calculadoras, generadores y automatizaciones a medida en Chile. Caso real: las ${TOOL_COUNT} herramientas gratis de devnico.cl, con 100 en accesibilidad y SEO.`,
@@ -223,6 +233,7 @@ export const SERVICIOS: Servicio[] = [
         noConviene:
             "Si ya existe una herramienta gratuita que hace exactamente lo que necesitas, úsala: a medida conviene cuando la tuya tiene reglas propias o va dentro de tu marca.",
         caso: {
+            proyecto: "herramientas",
             titulo: `Las ${TOOL_COUNT} herramientas de devnico.cl`,
             enlace: "/herramientas",
             texto:
