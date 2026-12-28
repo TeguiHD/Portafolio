@@ -17,6 +17,27 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
+        id: "volver", fecha: "2026-12-28",
+        titulo: { es: "Al salir de un juego, «volver» no respondía a la primera", en: "After leaving a game, the first “back” did nothing" },
+        duro: { es: "5 días, desde que los juegos llenan la pantalla", en: "5 days, since games started filling the screen" },
+        paso: {
+            es: "En Android, si salías de un juego a pantalla completa hacia otra página, el siguiente «volver» no hacía nada. Además, cada juego en 3D que abrías seguía ocupando memoria hasta cerrar la pestaña.",
+            en: "On Android, if you left a full-screen game for another page, the next “back” did nothing. Each 3D game you opened also kept its memory until you closed the tab.",
+        },
+        causa: {
+            es: "El juego le pide al navegador que le avise cuando aprietas «volver». Al irse a otra página nadie retiraba ese pedido, y el pedido retenía el juego entero.",
+            en: "The game asks the browser to be told when you press “back”. Nobody withdrew that request when you moved to another page, and the request kept the whole game alive.",
+        },
+        cambio: {
+            es: "El pedido se retira cuando el juego sale de la página, sin importar por dónde salgas.",
+            en: "The request is withdrawn when the game leaves the page, whichever way you leave.",
+        },
+        vigila: { archivo: `${PRUEBAS}juegos-salir.spec.ts`, que: {
+            es: "Una prueba entra y sale de cuatro juegos, exige que el primer «volver» funcione y cuenta las escenas en 3D que siguen vivas.",
+            en: "A test enters and leaves four games, requires the first “back” to work and counts the 3D scenes still alive.",
+        } },
+    },
+    {
         id: "escrito-antes", fecha: "2026-12-28",
         titulo: { es: "Las herramientas perdían lo que escribías muy pronto", en: "The tools lost what you typed too early" },
         duro: { es: "No lo sé: puede venir desde las primeras herramientas", en: "Unknown: possibly since the first tools" },

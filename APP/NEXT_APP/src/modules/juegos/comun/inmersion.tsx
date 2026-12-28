@@ -28,7 +28,7 @@ interface Opciones {
 }
 
 const CURVA = "cubic-bezier(.2, .9, .25, 1)";
-const destino = new WeakMap<HTMLElement, boolean>(), altura = new WeakMap<HTMLElement, number>(), vigias = new WeakMap<HTMLElement, Vigia>(), enCamino = new WeakSet<HTMLElement>();
+const destino = new WeakMap<HTMLElement, boolean>(), altura = new WeakMap<HTMLElement, number>(), vigias = new WeakMap<HTMLElement, Pick<Vigia, "destroy">>(), enCamino = new WeakSet<HTMLElement>();
 let turno = 0;
 
 /** Está a toda la ventana, o ya va para allá (el cambio llega un cuadro después de pedirlo). */
@@ -36,16 +36,28 @@ export const vaLlena = (el: HTMLElement): boolean => destino.get(el) ?? false;
 /** Se está moviendo: lo que mide su caja en pantalla no es su tamaño. */
 export const creciendo = (el: HTMLElement): boolean => enCamino.has(el);
 
+/**
+ * Atrapa el gesto de volver mientras el juego está grande. Si la persona se va a otra página sin achicarlo, el juego
+ * desaparece sin avisar a nadie: el vigía se suelta solo. Olvidado, se comía el próximo «volver» del teléfono y dejaba
+ * viva la escena 3D completa, una más por cada visita.
+ */
+function vigilar(el: HTMLElement, alVolver: () => void) {
+    const Clase = (window as { CloseWatcher?: new () => Vigia }).CloseWatcher; if (!Clase) return;
+    const v = new Clase(), salida = new MutationObserver(() => { if (!el.isConnected) soltar(el); });
+    v.addEventListener("close", alVolver); salida.observe(document.body, { childList: true, subtree: true });
+    vigias.set(el, { destroy: () => { salida.disconnect(); v.destroy(); } });
+}
+const soltar = (el: HTMLElement) => { vigias.get(el)?.destroy(); vigias.delete(el); };
+
 function poner(el: HTMLElement, si: boolean, alVolver: () => void) {
-    vigias.get(el)?.destroy(); vigias.delete(el);
+    soltar(el);
     // Su hueco se queda en la página: lo de abajo no sube mientras el juego está arriba de todo.
     if (el.parentElement) el.parentElement.style.minHeight = si ? `${el.offsetHeight}px` : "";
     if (si) {
         // Sin esto, tocar una parte vacía del juego lleva el foco a la página de atrás y parece que la persona salió de él.
         if (!el.hasAttribute("tabindex")) el.tabIndex = -1;
         altura.set(el, scrollY); el.setAttribute("popover", "manual"); el.setAttribute("data-llena", ""); el.showPopover?.();
-        const Clase = (window as { CloseWatcher?: new () => Vigia }).CloseWatcher;
-        if (Clase) { const v = new Clase(); v.addEventListener("close", alVolver); vigias.set(el, v); }
+        vigilar(el, alVolver);
     } else {
         if (el.matches(":popover-open")) el.hidePopover();
         el.removeAttribute("popover"); el.removeAttribute("data-llena");
