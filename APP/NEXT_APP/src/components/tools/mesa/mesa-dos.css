@@ -34,7 +34,9 @@
 .md-campo > .cl-estado:empty { min-height: 0; margin-top: -8px; }
 .md-etiqueta { margin: 0; font-size: 15px; font-weight: 500; color: var(--txt); }
 .md-etiqueta small { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--mut); }
-.md-selector { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo-2); }
+/* 48 px, como los campos: puestos uno al lado del otro, las cajas y sus nombres parten a la misma altura. */
+.md-campo select.cl-entrada:not([data-aspecto="pc"] *) { min-height: 48px; }
+.md-selector { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--linea-2); border-radius: 12px; background: var(--fondo-2); }
 .md-selector button { flex: 1 1 auto; min-height: 40px; padding: 4px 10px; white-space: nowrap; border: 0; border-radius: 8px; background: transparent; color: var(--mut); font: inherit; font-size: 15px;
   line-height: 1.2; cursor: pointer; transition: color .2s, background .2s; }
 .md-selector button:hover { color: var(--txt); }
@@ -105,8 +107,8 @@
 .md .cl-indicadores dd { font-size: 16px; font-weight: 600; }
 .md .cl-indicadores dd small { display: inline; }
 .md-seccion { display: grid; gap: 12px; padding-top: 16px; border-top: 1px solid var(--linea); }
-/* La última fila no dibuja su línea si después viene la del bloque siguiente: quedaban dos juntas. */
-.md-seccion > .cl-filas > .cl-fila:last-child { border-bottom: 0; }
+/* La línea separa una fila de la siguiente: la última no la dibuja, porque quedaba pegada a la del bloque que viene después. */
+.md-seccion > .cl-filas > .cl-fila:last-child, .md-resultado :is(.cl-filas, .cl-indicadores, .md-hallazgos, .dg-pagos) > :last-child { border-bottom: 0; }
 .md-seccion h3 { margin: 0; font-size: 15px; font-weight: 600; color: var(--txt); }
 
 /* Interruptor: la casilla nativa dibujada como pista con su perilla. Toda la fila (44 px) se puede tocar. */

@@ -43,7 +43,7 @@ export function ReajusteIpc() {
                 <div className="cl-prefijo"><span aria-hidden="true">$</span><CampoNumero id="ri-monto" className="cl-entrada" valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} /></div>
             </Campo>
             <div className="md-pareja">
-                <Campo htmlFor="ri-desde" etiqueta="Desde el IPC de" ayuda="el del último reajuste">{elegirMes("ri-desde", desde, setDesde)}</Campo>
+                <Campo htmlFor="ri-desde" etiqueta="Desde el IPC de">{elegirMes("ri-desde", desde, setDesde)}</Campo>
                 <Campo htmlFor="ri-hasta" etiqueta="Hasta el IPC de">{elegirMes("ri-hasta", hasta, setHasta)}</Campo>
             </div>
             <div className="md-fila-acciones">

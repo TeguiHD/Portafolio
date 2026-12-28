@@ -63,7 +63,7 @@ select.cl-entrada { font-size: 16px; cursor: pointer; }
 .sr-solo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* «Insertar en tu sitio» bajo la herramienta. */
-.cl-insertar { margin-top: 20px; border-top: 1px solid var(--linea); padding-top: 14px; }
+.cl-insertar { margin-top: 10px; }
 .cl-insertar summary { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--mut); font-size: 15px; cursor: pointer; list-style: none; }
 .cl-insertar summary::-webkit-details-marker { display: none; }
 .cl-insertar summary:hover, .cl-insertar[open] summary { color: var(--txt); }
