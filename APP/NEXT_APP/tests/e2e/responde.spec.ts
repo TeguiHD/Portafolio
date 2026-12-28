@@ -44,7 +44,7 @@ test("las órdenes para comprobar dan lo que la página promete", async ({ reque
     const r = await request.get("/en"), csp = r.headers()["content-security-policy"] ?? "";
     expect(csp).toContain("script-src");
     // En este equipo la política es más abierta (la compilación local acepta «unsafe-inline»): el código de un solo uso se mira en el sitio.
-    if (!baseURL!.includes("localhost")) { expect(csp).toContain("'nonce-"); expect(/script-src [^;]*/.exec(csp)![0]).not.toContain("unsafe-inline"); }
+    if (!/\/\/(localhost|127\.0\.0\.1)\b/.test(baseURL!)) { expect(csp).toContain("'nonce-"); expect(/script-src [^;]*/.exec(csp)![0]).not.toContain("unsafe-inline"); }
     const s = await request.get("/.well-known/security.txt"); expect(s.status()).toBe(200); expect(await s.text()).toContain("Contact:");
 });
 

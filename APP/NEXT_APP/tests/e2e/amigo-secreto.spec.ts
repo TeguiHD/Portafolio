@@ -327,7 +327,8 @@ test.describe("amigo secreto: la página de crear", () => {
         const whatsapp = await filas.first().getByRole("link", { name: /Enviar por WhatsApp/ }).getAttribute("href");
         expect(whatsapp).toMatch(/^https:\/\/wa\.me\/\?text=/);
         const mensaje = decodeURIComponent(whatsapp!.split("?text=")[1]!);
-        expect(mensaje).toMatch(/^Hola Ana, este es tu enlace del amigo secreto «Familia López»\. Ábrelo para ver a quién le regalas: http:\/\/localhost:3000\/amigo-secreto\/entrar#p\.[A-Za-z0-9_-]{43}$/);
+        const inicio = `Hola Ana, este es tu enlace del amigo secreto «Familia López». Ábrelo para ver a quién le regalas: ${BASE}/amigo-secreto/entrar#p.`;
+        expect(mensaje.slice(0, inicio.length)).toBe(inicio); expect(mensaje.slice(inicio.length)).toMatch(/^[A-Za-z0-9_-]{43}$/);
         await expect(filas.first().getByRole("link", { name: /Enviar por WhatsApp/ })).toHaveAttribute("rel", /noreferrer/);
         await expect(filas.first().getByRole("button", { name: "Copiar el enlace de Ana" })).toBeVisible();
         await expect(page.locator(".md")).toContainText("Guárdalo: es la única forma de volver a esta lista.");
