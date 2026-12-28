@@ -1,5 +1,6 @@
 "use client";
 
+import { enCelular } from "../planos";
 import type { CSSProperties } from "react";
 import { azar, useTandas, useMover } from "../comun";
 import "./san-valentin.css";
@@ -23,7 +24,7 @@ const PLANOS: Record<Plano, { s: [number, number]; o: [number, number]; d: [numb
 
 function tanda(semilla: number): Corazon[] {
     const r = azar(semilla), entre = ([a, b]: [number, number]) => a + r() * (b - a);
-    return ORDEN.slice(0, innerWidth < 760 ? 2 : 4).map((plano) => {
+    return ORDEN.slice(0, enCelular() ? 2 : 4).map((plano) => {
         const p = PLANOS[plano];
         return { plano, x: 4 + r() * 92, w: r() * 10 - 5, d: entre(p.d), r: r() * 2.5, s: entre(p.s), o: entre(p.o), c: Math.floor(r() * 3) };
     });

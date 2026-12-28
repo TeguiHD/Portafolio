@@ -1,4 +1,4 @@
-import { diaSemana, diasEntre, feriadosDe, masDias, type Feriado } from "./feriados";
+import { aNumero, deNumero, feriadosDe, masDias, type Feriado } from "./feriados";
 
 /**
  * Qué días de vacaciones conviene pedir para descansar más días seguidos. Se piden días de lunes a viernes que no sean
@@ -27,16 +27,29 @@ export interface Opciones {
     diezSeguidos: boolean;
 }
 
+/**
+ * Qué días se trabaja en el año, por número de día. Trae dos semanas de cada lado, más de lo que dura cualquier seguidilla de
+ * días libres: así se puede mirar el día anterior al 1 de enero y el siguiente al 31 de diciembre.
+ */
+function calendario(anio: number, region: Region) {
+    const libres = new Set([anio - 1, anio, anio + 1].flatMap((a) => feriadosCon(a, region).map((f) => aNumero(f.fecha))));
+    const desde = aNumero(`${anio}-01-01`), hasta = aNumero(`${anio}-12-31`), base = desde - 14;
+    const dias = Array.from({ length: hasta - base + 15 }, (_, i) => { const d = (base + i + 4) % 7; return d !== 0 && d !== 6 && !libres.has(base + i); });
+    return { desde, hasta, trabaja: (n: number) => dias[n - base]! };
+}
+
 /** Los días laborables en que se puede pedir y, por cada tramo de `k` desde la posición `i`, el descanso que da. */
 function preparar({ anio, region, mesDesde, mesHasta, hoy }: Pick<Opciones, "anio" | "region" | "mesDesde" | "mesHasta" | "hoy">) {
-    const libres = new Set([anio - 1, anio, anio + 1].flatMap((a) => feriadosCon(a, region).map((f) => f.fecha)));
-    const trabaja = (f: string) => { const d = diaSemana(f); return d !== 0 && d !== 6 && !libres.has(f); };
-    const laborable = (f: string, paso: 1 | -1) => { let x = masDias(f, paso); while (!trabaja(x)) x = masDias(x, paso); return x; };
-    const dias: string[] = [];
-    for (let f = `${anio}-01-01`; f <= `${anio}-12-31`; f = masDias(f, 1)) if (trabaja(f) && f > hoy && Number(f.slice(5, 7)) >= mesDesde && Number(f.slice(5, 7)) <= mesHasta) dias.push(f);
-    const antes = dias.map((f) => laborable(f, -1)), despues = dias.map((f) => laborable(f, 1));
-    const seguidos = (i: number, k: number) => diasEntre(antes[i]!, despues[i + k - 1]!) - 1;
-    const descanso = (i: number, k: number): Descanso => ({ desde: masDias(antes[i]!, 1), hasta: masDias(despues[i + k - 1]!, -1), seguidos: seguidos(i, k), pedir: dias.slice(i, i + k) });
+    const { desde, hasta, trabaja } = calendario(anio, region);
+    const laborable = (n: number, paso: 1 | -1) => { let x = n + paso; while (!trabaja(x)) x += paso; return x; };
+    const dias: string[] = [], antes: number[] = [], despues: number[] = [];
+    for (let n = desde; n <= hasta; n++) {
+        if (!trabaja(n)) continue;
+        const f = deNumero(n), mes = Number(f.slice(5, 7));
+        if (f > hoy && mes >= mesDesde && mes <= mesHasta) { dias.push(f); antes.push(laborable(n, -1)); despues.push(laborable(n, 1)); }
+    }
+    const seguidos = (i: number, k: number) => despues[i + k - 1]! - antes[i]! - 1;
+    const descanso = (i: number, k: number): Descanso => ({ desde: deNumero(antes[i]! + 1), hasta: deNumero(despues[i + k - 1]! - 1), seguidos: seguidos(i, k), pedir: dias.slice(i, i + k) });
     return { dias, seguidos, descanso };
 }
 
@@ -85,17 +98,14 @@ export function sandwiches(o: Pick<Opciones, "anio" | "region" | "hoy">): Descan
 
 /** Los fines de semana de tres días o más que salen solos, sin pedir nada. */
 export function finesDeSemanaLargos(anio: number, region: Region = "ninguna"): Pick<Descanso, "desde" | "hasta" | "seguidos">[] {
-    const libres = new Set([anio - 1, anio, anio + 1].flatMap((a) => feriadosCon(a, region).map((f) => f.fecha)));
-    const libre = (f: string) => { const d = diaSemana(f); return d === 0 || d === 6 || libres.has(f); };
-    const tramos: Pick<Descanso, "desde" | "hasta" | "seguidos">[] = [];
-    for (let f = `${anio}-01-01`; f <= `${anio}-12-31`; f = masDias(f, 1)) {
-        if (!libre(f)) continue;
-        let desde = f, hasta = f;
-        while (libre(masDias(desde, -1))) desde = masDias(desde, -1);
-        while (libre(masDias(hasta, 1))) hasta = masDias(hasta, 1);
-        const seguidos = diasEntre(desde, hasta) + 1;
-        if (seguidos >= 3) tramos.push({ desde, hasta, seguidos });
-        f = hasta;
+    const { desde: primero, hasta: ultimo, trabaja } = calendario(anio, region), tramos: Pick<Descanso, "desde" | "hasta" | "seguidos">[] = [];
+    for (let n = primero; n <= ultimo; n++) {
+        if (trabaja(n)) continue;
+        let desde = n, hasta = n;
+        while (!trabaja(desde - 1)) desde--;
+        while (!trabaja(hasta + 1)) hasta++;
+        if (hasta - desde >= 2) tramos.push({ desde: deNumero(desde), hasta: deNumero(hasta), seguidos: hasta - desde + 1 });
+        n = hasta;
     }
     return tramos;
 }

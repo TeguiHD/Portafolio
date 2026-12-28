@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { diaSemana, feriadosDe, masDias } from "../../src/lib/chile/feriados";
+import { aNumero, deNumero, diaSemana, feriadosDe, masDias } from "../../src/lib/chile/feriados";
+import { fechaLarga } from "../../src/lib/chile/indicadores";
 import { TOOLS_COPY } from "../../src/lib/seo/tools-copy";
 import { calendarioIcs, feriadosCon, finesDeSemanaLargos, mejorReparto, proximoFeriado, sandwiches, type Descanso, type Opciones } from "../../src/lib/chile/vacaciones";
 
@@ -102,4 +103,15 @@ test("lo que dicen las preguntas frecuentes sale de las mismas cuentas", () => {
     const habiles = respuesta("dias-habiles", "¿Cuántos días hábiles tiene 2027");
     for (const m of porMes) expect(habiles).toContain(m);
     expect(habiles).toContain(`${porMes.reduce((n, m) => n + Number.parseInt(m, 10), 0)} de lunes a viernes`);
+});
+
+test("la fecha larga se escribe igual que la del navegador, los diez años que cubre el calendario", () => {
+    const deIntl = new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    for (let n = aNumero("2021-01-01"); n <= aNumero("2030-12-31"); n++) { const f = deNumero(n); expect(fechaLarga(f)).toBe(deIntl.format(new Date(`${f}T12:00:00Z`)).replace(",", "")); }
+    expect([fechaLarga("2026-13-01"), fechaLarga("")]).toEqual(["2026-13-01", ""]);
+});
+
+test("un número de día vuelve a ser la misma fecha", () => {
+    for (const f of ["1970-01-01", "2024-02-29", "2026-12-31", "2027-01-01"]) expect(deNumero(aNumero(f))).toBe(f);
+    expect(aNumero("2027-01-01") - aNumero("2026-12-31")).toBe(1);
 });

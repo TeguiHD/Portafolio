@@ -20,10 +20,12 @@ export interface Indicadores {
     fuente: string;
 }
 
-/** «2026-12-29» → «martes 29 de diciembre de 2026». */
+const SEMANA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+/** «2026-12-29» → «martes 29 de diciembre de 2026». Sin `Intl`: su primer uso en la página cuesta más que todo el resto del calendario. */
 export function fechaLarga(fecha: string): string {
     const d = new Date(`${fecha}T12:00:00Z`);
-    return Number.isNaN(d.getTime()) ? fecha : d.toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).replace(",", "");
+    return Number.isNaN(d.getTime()) ? fecha : `${SEMANA[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
 }
 
 /** «2026-11-22» → «22-11-2026». */
@@ -32,7 +34,6 @@ export function fechaCL(fecha: string): string {
     return a && m && d ? `${d}-${m}-${a}` : fecha;
 }
 
-const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 /** «2026-11-01» → «noviembre de 2026» (la UTM es mensual). */
 export function mesCL(fecha: string): string {
     const [a, m] = fecha.split("-");

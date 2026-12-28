@@ -25,4 +25,5 @@ export const varsDe = (c: Pieza) => ({
 });
 
 /** En el celular, la mitad. */
-export const enCelular = () => innerWidth < 760;
+/** Preguntando por la media: `innerWidth` obliga a calcular la página entera en ese instante, justo mientras despierta. */
+export const enCelular = () => matchMedia("(width < 760px)").matches;

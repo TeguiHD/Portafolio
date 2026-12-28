@@ -19,6 +19,9 @@ const aUtc = (f: string) => { const [a, m, d] = f.split("-").map(Number) as [num
 const deUtc = (n: number) => new Date(n).toISOString().slice(0, 10);
 export const masDias = (f: string, n: number) => deUtc(aUtc(f) + n * DIA);
 export const diasEntre = (a: string, b: string) => Math.round((aUtc(b) - aUtc(a)) / DIA);
+/** Una fecha como número de día (el 0 es el 1 de enero de 1970, jueves), para recorrer años sin armar un texto por cada paso. */
+export const aNumero = (f: string) => aUtc(f) / DIA;
+export const deNumero = (n: number) => deUtc(n * DIA);
 /** 0 domingo … 6 sábado. */
 export const diaSemana = (f: string) => new Date(aUtc(f)).getUTCDay();
 /** ¿Es una fecha que existe? («2026-02-30» no). */

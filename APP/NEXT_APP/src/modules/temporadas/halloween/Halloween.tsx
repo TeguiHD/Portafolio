@@ -1,5 +1,6 @@
 "use client";
 
+import { enCelular } from "../planos";
 import { useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { horaChile, mesDia } from "../calendario";
@@ -60,7 +61,7 @@ interface Vuelo { izq: boolean; bandada: Murcielago[] }
 
 function vuelo(semilla: number): Vuelo {
     const r = azar(semilla);
-    const n = innerWidth < 760 ? 1 + Math.round(r()) : 2 + Math.round(r());
+    const n = enCelular() ? 1 + Math.round(r()) : 2 + Math.round(r());
     const y = 14 + r() * 40;
     return {
         izq: r() < 0.5,

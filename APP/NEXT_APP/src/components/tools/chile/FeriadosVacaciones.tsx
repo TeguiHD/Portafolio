@@ -56,7 +56,7 @@ export function FeriadosVacaciones() {
     }, [opciones]);
     const plan = calculo.plan, total = plan?.reduce((n, d) => n + d.seguidos, 0) ?? 0;
 
-    const feriados = feriadosCon(anio, region), largos = finesDeSemanaLargos(anio, region), sueltos = sandwiches({ anio, region, hoy: "" });
+    const { feriados, largos, sueltos } = useMemo(() => ({ feriados: feriadosCon(anio, region), largos: finesDeSemanaLargos(anio, region), sueltos: sandwiches({ anio, region, hoy: "" }) }), [anio, region]);
     const perdidos = feriados.filter((f) => efecto(f) === "cae en fin de semana").length;
     const proximo = proximoFeriado(hoy, region), faltan = diasEntre(hoy, proximo.fecha);
     const pedir = (d: Descanso) => `${tramo(d.pedir[0]!, d.pedir.at(-1)!)}`;
