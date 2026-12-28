@@ -1,7 +1,7 @@
 import "server-only";
 import { pedirJson } from "@/modules/pulse/lib/red";
 import { getCached, setCached } from "@/lib/redis";
-import { crearLectorIndicadores, type Guardado } from "./lector-indicadores";
+import { crearLectorFijo, crearLectorIndicadores, type Guardado } from "./lector-indicadores";
 import type { Indicador, Indicadores } from "./indicadores";
 import { mesMas } from "./ipc";
 
@@ -37,21 +37,21 @@ async function cargar(): Promise<Indicadores> {
  * día 9) y la del mes pasado, el tope de las indemnizaciones. Esa consulta tarda varios segundos: se pide por detrás, sin
  * hacer esperar a la página, y se guarda. Mientras no llega, las calculadoras usan la UF del día y lo dicen.
  */
-const finales = new Map<string, Indicador>(), pidiendo = new Set<string>();
 const mesActual = () => new Date().toLocaleDateString("en-CA", { timeZone: "America/Santiago" }).slice(0, 7);
-function finDe(mes: string): Indicador | undefined {
-    const listo = finales.get(mes);
-    if (listo || pidiendo.has(mes)) return listo;
-    const [a, m] = mes.split("-").map(Number) as [number, number], dia = new Date(Date.UTC(a, m, 0)).getUTCDate();
-    pidiendo.add(mes);
-    pedirJson<{ serie?: { valor?: number; fecha?: string }[] }>(`https://mindicador.cl/api/uf/${String(dia).padStart(2, "0")}-${String(m).padStart(2, "0")}-${a}`, { plazo: 15000 })
-        .then((r) => { const v = leer(r.serie?.[0]); if (v) { if (finales.size > 6) finales.clear(); finales.set(mes, v); } })
-        .catch(() => { /* se vuelve a intentar en la próxima visita */ })
-        .finally(() => pidiendo.delete(mes));
-}
+const finDe = crearLectorFijo<Indicador>({
+    async pedir(mes) {
+        const [a, m] = mes.split("-").map(Number) as [number, number], dia = new Date(Date.UTC(a, m, 0)).getUTCDate();
+        const r = await pedirJson<{ serie?: { valor?: number; fecha?: string }[] }>(`https://mindicador.cl/api/uf/${String(dia).padStart(2, "0")}-${String(m).padStart(2, "0")}-${a}`, { plazo: 15_000 });
+        return leer(r.serie?.[0]) ?? undefined;
+    },
+    guardar: (mes, v) => setCached(`uf-fin-de-mes:${mes}`, v, 70 * 24 * 3600),
+    leerGuardado: (mes) => getCached<Indicador>(`uf-fin-de-mes:${mes}`),
+    esperaMs: 500,
+    pausaMs: 10 * 60_000,
+});
 
-function conFinales(ind: Indicadores): Indicadores {
-    const mes = mesActual(), este = finDe(mes), pasado = finDe(mesMas(mes, -1));
+async function conFinales(ind: Indicadores): Promise<Indicadores> {
+    const mes = mesActual(), [este, pasado] = await Promise.all([finDe(mes), finDe(mesMas(mes, -1))]);
     return { ...ind, ...(este ? { ufFinDeMes: este } : {}), ...(pasado ? { ufMesPasado: pasado } : {}) };
 }
 

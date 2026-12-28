@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { crearLectorIndicadores } from "../../src/lib/chile/lector-indicadores";
+import { crearLectorFijo, crearLectorIndicadores } from "../../src/lib/chile/lector-indicadores";
 
 /**
  * mindicador.cl a ratos tarda hasta 12 s (medido el 24-11-2026): con 4 s de plazo y sin nada guardado, la UF/UTM y el
@@ -76,5 +76,34 @@ test.describe("sin navegador: lector de indicadores", () => {
         expect(codigo).toContain("crearLectorIndicadores<Indicadores>(");
         expect(codigo).toMatch(/plazo: 15_000/);
         expect(codigo).toContain("leerGuardado: () => getCached");
+    });
+});
+
+/** La UF del último día de un mes: no cambia una vez publicada, y antes del día 9 todavía no existe. */
+test.describe("sin navegador: datos que no cambian", () => {
+    const base = { esperaMs: 30, pausaMs: 600_000 };
+    test("no hace esperar a la página: lo pide por detrás, una sola vez aunque lleguen varias visitas, y lo guarda", async () => {
+        let pedidos = 0; const guardados: [string, unknown][] = [];
+        const leer = crearLectorFijo<string>({ ...base, pedir: async (k) => { pedidos++; await dormir(60); return `uf ${k}`; }, guardar: async (k, v) => { guardados.push([k, v]); } });
+        expect(await Promise.all([leer("2026-11"), leer("2026-11")])).toEqual([undefined, undefined]);
+        await dormir(100);
+        expect(await leer("2026-11")).toBe("uf 2026-11"); expect(pedidos).toBe(1); expect(guardados).toEqual([["2026-11", "uf 2026-11"]]);
+    });
+    test("después de un reinicio sale de lo guardado, en la primera visita y sin ir a la fuente", async () => {
+        let pedidos = 0;
+        const leer = crearLectorFijo<string>({ ...base, pedir: async () => { pedidos++; return "de la fuente"; }, leerGuardado: async () => "guardada" });
+        expect(await leer("2026-11")).toBe("guardada"); expect(pedidos).toBe(0);
+    });
+    test("si todavía no se publica o la fuente falla, no se vuelve a pedir en cada visita: espera la pausa", async () => {
+        let pedidos = 0, hora = 0;
+        const leer = crearLectorFijo<string>({ ...base, ahora: () => hora, pedir: async () => { pedidos++; if (pedidos === 1) throw new Error("caída"); return undefined; } });
+        for (let i = 0; i < 3; i++) { await leer("2027-01"); await dormir(5); }
+        expect(pedidos).toBe(1);
+        hora = 600_001; await leer("2027-01"); await dormir(5); await leer("2027-01"); await dormir(5);
+        expect(pedidos).toBe(2);
+    });
+    test("con lo guardado colgado la página no espera más de lo acordado", async () => {
+        const leer = crearLectorFijo<string>({ ...base, pedir: async () => undefined, leerGuardado: () => new Promise(() => {}) }), t0 = Date.now();
+        expect(await leer("2026-11")).toBeUndefined(); expect(Date.now() - t0).toBeLessThan(150);
     });
 });

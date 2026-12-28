@@ -19,6 +19,30 @@ export interface OpcionesLector<T> {
     ahora?: () => number;
 }
 
+const conPlazo = <R>(p: Promise<R>, ms: number) => Promise.race([p, new Promise<undefined>((r) => setTimeout(() => r(undefined), ms))]);
+
+/**
+ * Lector de datos que, una vez publicados, no cambian (la UF del último día de un mes). La página nunca espera a la fuente:
+ * mientras el dato no llega, recibe undefined. Lo que llega queda en memoria y guardado fuera del proceso, así la primera
+ * visita después de un reinicio ya lo tiene. Si todavía no se publica o la fuente falla, no se pide de nuevo hasta pasada la pausa.
+ */
+export function crearLectorFijo<T>(op: {
+    pedir: (clave: string) => Promise<T | undefined>; guardar?: (clave: string, v: T) => Promise<unknown>; leerGuardado?: (clave: string) => Promise<T | null>;
+    /** Lo más que se espera a lo guardado. */ esperaMs: number; pausaMs: number; ahora?: () => number;
+}): (clave: string) => Promise<T | undefined> {
+    const ahora = op.ahora ?? Date.now, memoria = new Map<string, T>(), proximo = new Map<string, number>();
+    const recordar = (clave: string, v: T) => { if (memoria.size > 6) memoria.clear(); memoria.set(clave, v); };
+    return async (clave) => {
+        if (memoria.has(clave) || ahora() < (proximo.get(clave) ?? 0)) return memoria.get(clave);
+        if (proximo.size > 6) proximo.clear();
+        proximo.set(clave, ahora() + op.pausaMs);
+        const g = op.leerGuardado && await conPlazo(op.leerGuardado(clave).catch(() => null), op.esperaMs);
+        if (g) { recordar(clave, g); return g; }
+        op.pedir(clave).then((v) => { if (v === undefined) return; recordar(clave, v); op.guardar?.(clave, v).catch(() => { /* sin Redis: queda en memoria */ }); }).catch(() => { /* pasada la pausa se intenta de nuevo */ });
+        return undefined;
+    };
+}
+
 /**
  * Lector de un dato de una fuente lenta o intermitente (los indicadores de mindicador.cl, que a ratos tardan 12 s):
  * sirve lo fresco; lo caducado lo sirve al tiro y lo refresca por detrás; sin nada, espera un momento y si no llega
@@ -28,7 +52,6 @@ export interface OpcionesLector<T> {
 export function crearLectorIndicadores<T>(op: OpcionesLector<T>): () => Promise<T | null> {
     const ahora = op.ahora ?? Date.now;
     let memoria: Guardado<T> | null = null, enCurso: Promise<void> | null = null, ultimoFallo = -Infinity, leidoGuardado = false;
-    const conPlazo = <R>(p: Promise<R>, ms: number) => Promise.race([p, new Promise<undefined>((r) => setTimeout(() => r(undefined), ms))]);
 
     const refrescar = () => {
         if (enCurso || ahora() - ultimoFallo < op.pausaTrasFalloMs) return;
