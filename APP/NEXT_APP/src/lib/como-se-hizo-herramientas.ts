@@ -333,7 +333,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
     "uf-utm": {
         para: "Pasar montos en UF, UTM, dólares o euros a pesos chilenos, y al revés, con el valor del día, para arriendos, multas, créditos y cotizaciones.",
         reviso: "El 22-11-2026 se compararon los valores de mindicador.cl con los que publica el SII: la UF de ese día, $41.384,81, y la UTM de noviembre, $72.440. Coincidieron.",
-        funciona: "El servidor pide la UF, la UTM, el dólar y el euro a mindicador.cl y los pone en el HTML, así se leen sin esperar al JavaScript. Los guarda 30 minutos; si la fuente no responde, se pueden escribir a mano: no se inventa ninguno. La conversión corre en tu navegador.",
+        funciona: "El servidor lee las tablas del SII y mindicador.cl, y de cada valor usa el más reciente. El euro lo trae solo mindicador.cl. Van en el HTML, así se leen sin esperar al JavaScript. Si las dos fallan, se pueden escribir a mano: no se inventa ninguno. La conversión corre en tu navegador.",
         comprueba: "Las pruebas abren la página sin JavaScript y encuentran en el HTML la UF con su fecha y la UTM del mes; luego convierten 2 UF y esperan el doble de la UF mostrada, al peso.",
         fuentes: [
             { nombre: "Valores de la UF 2026 (SII)", url: "https://www.sii.cl/valores_y_fechas/uf/uf2026.htm" },

@@ -431,7 +431,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
 
     "uf-utm": {
         intro:
-            "La UF cambia todos los días y la UTM una vez al mes, así que convertir un arriendo, una multa o una cotización a pesos exige el valor del día. Esta herramienta muestra la UF, la UTM, el dólar observado y el euro de hoy, y convierte cualquier monto en los dos sentidos: de UF a pesos, de pesos a UTM o de dólares a UF. Los valores vienen de mindicador.cl, que toma los del Banco Central de Chile y el SII.",
+            "La UF cambia todos los días y la UTM una vez al mes, así que convertir un arriendo, una multa o una cotización a pesos exige el valor del día. Esta herramienta muestra la UF, la UTM, el dólar observado y el euro de hoy, y convierte cualquier monto en los dos sentidos: de UF a pesos, de pesos a UTM o de dólares a UF. Los valores vienen del SII y de mindicador.cl, que publican los del Banco Central de Chile.",
         steps: [
             { title: "Mira los valores de hoy", body: "Arriba están la UF del día, la UTM del mes, el dólar observado y el euro, cada uno con su fecha." },
             { title: "Escribe el monto y su unidad", body: "Por ejemplo, 12,5 en UF o 1.250.000 en pesos chilenos. Se aceptan puntos de miles y coma decimal." },
@@ -443,7 +443,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             { title: "Cotizar en dólares", body: "Convertir una cotización o una compra en dólares a pesos con el dólar observado del día." },
         ],
         faq: [
-            { question: "¿De dónde salen los valores?", answer: "De mindicador.cl, un servicio público y gratuito que publica los indicadores del Banco Central de Chile (UF, dólar observado y euro) y del SII (UTM). El sitio los guarda por 30 minutos y los vuelve a pedir con la visita siguiente; si la fuente falla, muestra los últimos que recibió, hasta por tres días." },
+            { question: "¿De dónde salen los valores?", answer: "Del SII, que publica la UF, la UTM y el dólar observado, y de mindicador.cl, un servicio público y gratuito que además trae el euro. De cada valor se usa el más reciente. El sitio los guarda por 30 minutos y los vuelve a pedir con la visita siguiente; si las dos fuentes fallan, muestra los últimos que recibió, hasta por tres días." },
             { question: "¿Por qué la UF de hoy es distinta a la de ayer?", answer: "Porque la UF se reajusta cada día según la inflación (IPC) del mes anterior. Entre el día 10 de un mes y el 9 del siguiente sube o baja de a poco, hasta completar esa variación." },
             { question: "¿El dólar observado es el que me cobra el banco?", answer: "No exactamente. El dólar observado es un promedio que publica el Banco Central con las operaciones del día hábil anterior; bancos y casas de cambio cobran su propio precio, normalmente algo mayor." },
             { question: "¿Qué pasa si la fuente no responde?", answer: "La herramienta lo dice y te deja escribir los valores a mano, así el conversor funciona igual. Nunca muestra un valor inventado." },
