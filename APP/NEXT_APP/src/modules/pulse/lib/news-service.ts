@@ -417,12 +417,32 @@ export async function getPulseNews() {
   return enforceBalancedSelection(ranked, MAX_NEWS_ITEMS, MAX_ITEMS_PER_SOURCE);
 }
 
-const cacheNoticias = crearCache<PulseNewsItem[]>("news", 20 * 60_000, 24 * 60 * 60_000);
+/** Cuánto sirve una tanda vieja mientras llega la nueva. Con un día, bastaba uno sin visitas para que el siguiente esperara 7 s. */
+const GUARDAR_S = 7 * 86_400;
+const cacheNoticias = crearCache<PulseNewsItem[]>("news", 20 * 60_000, GUARDAR_S * 1000);
 
 const RESPALDO = "pulse:news:v2";
 
 /** Por debajo de esto, la tanda está claramente coja: media docena de fuentes caídas. */
 const MINIMO_RAZONABLE = 8;
+
+/** Lo recién traído queda guardado para que un reinicio no parta de cero, y se traduce por detrás; también si nadie lo esperó. */
+function guardar(notas: PulseNewsItem[]) {
+  void setCached(RESPALDO, notas, GUARDAR_S).catch(() => undefined);
+  void traducirPendientes(notas).catch(() => undefined);
+  return notas;
+}
+
+async function traer() {
+  const frescas = await getPulseNews();
+  const previas = cacheNoticias.verGuardado()?.valor ?? [];
+  const coja = frescas.length < MINIMO_RAZONABLE || frescas.length < previas.length * 0.6;
+  if (previas.length > frescas.length && coja) {
+    const mezcla = uniqueByUrl(sortNewsItems(uniqueById([...frescas, ...previas])));
+    return enforceBalancedSelection(mezcla, MAX_NEWS_ITEMS, MAX_ITEMS_PER_SOURCE);
+  }
+  return frescas;
+}
 
 /**
  * Noticias con memoria del proceso: la página y la API comparten la misma tanda, así
@@ -440,21 +460,7 @@ export async function getPulseNewsCached(forzar = false) {
     const previa = await getCached<PulseNewsItem[]>(RESPALDO).catch(() => null);
     if (previa?.length) cacheNoticias.sembrar(previa);
   }
-  const leido = await cacheNoticias.leer(async () => {
-    const frescas = await getPulseNews();
-    const previas = cacheNoticias.verGuardado()?.valor ?? [];
-    const coja = frescas.length < MINIMO_RAZONABLE || frescas.length < previas.length * 0.6;
-    if (previas.length > frescas.length && coja) {
-      const mezcla = uniqueByUrl(sortNewsItems(uniqueById([...frescas, ...previas])));
-      return enforceBalancedSelection(mezcla, MAX_NEWS_ITEMS, MAX_ITEMS_PER_SOURCE);
-    }
-    return frescas;
-  }, forzar);
-  if (!leido.cacheado) {
-    // Lo recién traído queda guardado para que un reinicio no parta de cero, y se traduce por detrás.
-    void setCached(RESPALDO, leido.valor, 86_400).catch(() => undefined);
-    void traducirPendientes(leido.valor).catch(() => undefined);
-  }
+  const leido = await cacheNoticias.leer(async () => guardar(await traer()), forzar);
   return { ...leido, valor: await conTraduccion(conEtiquetaAlDia(leido.valor)) };
 }
 
