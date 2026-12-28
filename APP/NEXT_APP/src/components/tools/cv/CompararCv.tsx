@@ -1,6 +1,6 @@
 "use client";
 
-import { useDeferredValue, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Accion, Estado, LadoCabecera, MesaDos } from "@/components/tools/mesa/MesaDos";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
@@ -14,6 +14,11 @@ import { AVISO, CV } from "./ejemplo";
 import "./comparar-cv.css";
 
 const SLUG = "comparar-cv", TOPE = 60_000;
+/**
+ * El mes con que se cuentan los años de un trabajo que sigue. El HTML sale con uno fijo y al despertar se usa el de la visita: si
+ * cada lado mirara su reloj, con el cambio de mes React encontraría otro texto y volvería a dibujar la página entera.
+ */
+const MES_DEL_HTML = "2026-12", sinCambios = () => () => {}, mesDeHoy = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
 const DICHO: Record<Cumple, string> = { si: "Está en tu CV", parcial: "A medias", no: "No está", revisar: "Revísalo tú" };
 const GRUPOS = [["excluyente", "Lo que exige"], ["deseable", "Lo que prefiere"], ["funcion", "Lo que harías"]] as const;
 const lista = (l: string[]) => new Intl.ListFormat("es", { type: "conjunction" }).format(l);
@@ -40,8 +45,8 @@ export function CompararCv() {
     const { copiado, copiar } = useCopiarHerramienta(SLUG);
     const [cv, setCv] = useState(CV), [aviso, setAviso] = useState(AVISO), [dicho, setDicho] = useState(""), [leyendo, setLeyendo] = useState(false), archivo = useRef<HTMLInputElement>(null);
     const dcv = useDeferredValue(cv), daviso = useDeferredValue(aviso), ejemplo = cv === CV && aviso === AVISO;
-    const leido = useMemo(() => leerCv(dcv), [dcv]);
-    const r = useMemo(() => (dcv.trim().length < 40 || daviso.trim().length < 40 ? null : calcular(leido.cv, { titulo: tituloDelAviso(daviso), texto: daviso, tieneSueldo: leerSueldo(daviso) !== null })), [leido, dcv, daviso]);
+    const leido = useMemo(() => leerCv(dcv), [dcv]), mes = useSyncExternalStore(sinCambios, mesDeHoy, () => MES_DEL_HTML);
+    const r = useMemo(() => (dcv.trim().length < 40 || daviso.trim().length < 40 ? null : calcular(leido.cv, { titulo: tituloDelAviso(daviso), texto: daviso, tieneSueldo: leerSueldo(daviso) !== null }, new Date(`${mes}-15T12:00:00`))), [leido, dcv, daviso, mes]);
     const aprender = useMemo(() => (r ? queAprender(r, r.coinciden).slice(0, 3) : []), [r]);
     const abrir = async (f: File | undefined) => {
         if (!f || leyendo) return;

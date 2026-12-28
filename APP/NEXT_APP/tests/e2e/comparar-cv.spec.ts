@@ -35,3 +35,11 @@ test("cabe en un teléfono angosto", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 700 }); await page.goto(RUTA); await expect(fallo(page)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+
+// El HTML llega con el mes en que se hizo: visto en otro mes, los años de experiencia cambian y React volvía a dibujar la página entera.
+test("abierta en otro mes, la página no se vuelve a dibujar", async ({ page }) => {
+    const errores: string[] = []; page.on("pageerror", (e) => errores.push(e.message));
+    await page.clock.setFixedTime(new Date(Date.now() + 400 * 86_400_000));
+    await page.goto("/herramientas/comparar-cv"); await expect(page.locator(".mesa-dos, .tool-main").first()).toBeVisible(); await page.waitForTimeout(1500);
+    expect(errores).toEqual([]);
+});
