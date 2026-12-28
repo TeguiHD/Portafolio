@@ -1,0 +1,179 @@
+"use client";
+
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type FormEvent } from "react";
+import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
+import { sinCortes } from "@/lib/sin-cortes";
+import { campo, comunas, useCampo, useHoy, useSerie } from "./datos";
+import { cuandoSera, filasDeChile, filasDeLugar, NOMBRES, uno, vigentes, type Fila, type Indicador } from "./filas";
+import { Lienzo, type Pintura } from "./lienzo";
+import { lee, nodosDeChile, type Contorno } from "./malla";
+import { pintaAire, pintaCampo, pintaFlechas, pintaFuego, pintaLuz, pintaMarca, pintaRios, pintaSismos, RAMPA_LLUVIA, RAMPA_TEMPERATURA, tono, type Centros, type Rampa } from "./pinturas";
+import { Tira } from "./Tira";
+import { desdeTira, enTira } from "./tiras";
+import { Viento } from "./viento";
+import "./mapa.css";
+
+export interface Lugar { n: string; la: number; lo: number; comuna: number }
+type Centro = readonly [codigo: number, nombre: string, la: number, lo: number];
+interface Props { contorno: Contorno; centros: readonly Centro[]; norma: number }
+
+const CHILE = { la: -37.2, lo: -71.6 };
+const CIUDADES = [["Arica", -18.48], ["Antofagasta", -23.65], ["Santiago", -33.45], ["Puerto Montt", -41.47], ["Punta Arenas", -53.16]] as const;
+const CON_HORA: readonly Indicador[] = ["viento", "temperatura", "lluvia"];
+const RAMPAS: Partial<Record<Indicador, { rampa: Rampa; desde: number; hasta: number; marcas: number[]; unidad: string }>> = {
+    temperatura: { rampa: RAMPA_TEMPERATURA, desde: -10, hasta: 38, marcas: [-10, 0, 10, 20, 30], unidad: "°" },
+    lluvia: { rampa: RAMPA_LLUVIA, desde: 0, hasta: 40, marcas: [0, 10, 20, 30, 40], unidad: " mm" },
+};
+const limpia = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const ahoraMin = () => Math.floor(Date.now() / 60_000);
+const css = ([r, g, b, a]: readonly number[]) => `rgb(${Math.round(r!)} ${Math.round(g!)} ${Math.round(b!)} / ${a!.toFixed(2)})`;
+const degrade = ({ rampa, desde, hasta }: { rampa: Rampa; desde: number; hasta: number }) => `linear-gradient(90deg, ${Array.from({ length: 25 }, (_, i) => css(tono(rampa, desde + (i / 24) * (hasta - desde)))).join(", ")})`;
+
+/** Con el movimiento apagado el viento se dibuja con flechas quietas. */
+const useQuieto = () => useSyncExternalStore((f) => { const m = matchMedia("(prefers-reduced-motion: reduce)"); m.addEventListener("change", f); addEventListener(MOVIMIENTO, f); return () => { m.removeEventListener("change", f); removeEventListener(MOVIMIENTO, f); }; }, sinMovimiento, () => true);
+
+export function Mapa({ contorno, centros, norma }: Props) {
+    const id = useId(), recibido = useHoy(), hoy = useMemo(() => ({ ...recibido, ...vigentes(recibido, ahoraMin()) }), [recibido]), quieto = useQuieto();
+    const [ver, setVer] = useState<Indicador>("fuego"), [paso, setPaso] = useState(0), [lugar, setLugar] = useState<Lugar | null>(null), [aviso, setAviso] = useState("");
+    const tela = useRef<HTMLCanvasElement>(null), aire = useRef<HTMLCanvasElement>(null), panel = useRef<HTMLDivElement>(null), lectura = useRef<HTMLOutputElement>(null), raya = useRef<HTMLDivElement>(null), mapa = useRef<Lienzo | null>(null), viento = useRef<Viento | null>(null);
+    const porCodigo: Centros = useMemo(() => new Map(centros.map(([k, n, la, lo]) => [k, { n, la, lo }])), [centros]);
+
+    // El pronóstico trae una hora ya empezada: se parte en la que corresponde a ahora.
+    const horas = hoy.tiempo?.horas ?? [], base = Math.max(0, horas.findLastIndex((h) => h <= ahoraMin())), h = Math.min(horas.length - 1, base + paso);
+    const cViento = useCampo(hoy.tiempo, "viento", base), cTemp = useCampo(hoy.tiempo, "temperatura", base), cLluvia = useCampo(hoy.tiempo, "lluvia", base);
+    const conHora = CON_HORA.includes(ver), elegido = useCampo(hoy.tiempo, conHora ? (ver as "viento") : "viento", conHora ? h : base, conHora);
+    const nodos = useMemo(() => (hoy.tiempo ? nodosDeChile(hoy.tiempo, contorno) : []), [hoy.tiempo, contorno]);
+    const chile = useMemo(() => filasDeChile({ ...hoy, viento: cViento, temperatura: cTemp, lluvia: cLluvia }, ahoraMin(), nodos, porCodigo, norma), [hoy, cViento, cTemp, cLluvia, nodos, porCodigo, norma]);
+    const serie = useSerie(hoy.tiempo, lugar), filas = useMemo(() => (lugar ? filasDeLugar(chile, hoy, lugar, serie, ahoraMin(), norma) : chile), [chile, hoy, lugar, serie, norma]);
+
+    /* El mapa vive fuera de React: aquí se crea una vez y abajo se le cambia lo que pinta. */
+    const toque = useRef(0);
+    const alTocar = useCallback((la: number, lo: number) => {
+        const este = ++toque.current;
+        comunas().then((c) => {
+            const x = c.de(la, lo, 6);
+            if (este !== toque.current) return;
+            setAviso("");
+            if (x) setLugar({ n: x.n, la, lo, comuna: x.c });
+        }, () => setAviso("No se pudieron bajar los límites de las comunas. Vuelve a tocar."));
+    }, []);
+    useEffect(() => {
+        const l = tela.current!, m = new Lienzo(l, {
+            centro: [CHILE.la, CHILE.lo], zoom: l.clientWidth < 600 ? 4.1 : 4.6, contorno, url: (z, x, y) => `/api/mapa/base/${z}/${x}/${y}`, alTocar,
+            alMover: (x) => { const p = panel.current; if (p) { p.style.setProperty("--v0", String(enTira(x.aMundo(0, 0)[0]))); p.style.setProperty("--v1", String(enTira(x.aMundo(0, x.h)[0]))); } },
+            alPasar: (la, lo) => { panel.current?.style.setProperty("--pasa", `${(enTira(la) * 100).toFixed(2)}%`); escribe.current(la, lo); },
+        });
+        mapa.current = m; viento.current = new Viento(aire.current!, m);
+        // Fuera de pantalla no se anima nada.
+        const ve = new IntersectionObserver(([e]) => { if (e!.isIntersecting) viento.current?.sopla(viento.current.campo); else viento.current?.para(); });
+        ve.observe(l);
+        const sale = () => { panel.current?.style.removeProperty("--pasa"); if (lectura.current) lectura.current.textContent = ""; };
+        l.addEventListener("pointerleave", sale);
+        return () => { l.removeEventListener("pointerleave", sale); ve.disconnect(); viento.current?.para(); m.cierra(); mapa.current = null; };
+    }, [contorno, alTocar]);
+
+    const pinturas = useMemo((): Pintura[] => {
+        const t = ahoraMin();
+        if (ver === "fuego") return hoy.hoy ? [pintaFuego(hoy.hoy.lugares, t)] : [];
+        if (ver === "sismos") return hoy.sismos ? [pintaSismos(hoy.sismos.sismos, t)] : [];
+        if (ver === "aire") return hoy.aire ? [pintaAire(hoy.aire, norma)] : [];
+        if (ver === "luz") return hoy.luz ? [pintaLuz(hoy.luz, porCodigo)] : [];
+        if (ver === "rios") return hoy.rios ? [pintaRios(hoy.rios.alertas)] : [];
+        if (!elegido || elegido.canales !== (ver === "viento" ? 2 : 1)) return [];
+        if (ver === "viento") return quieto ? [pintaFlechas(elegido)] : [];
+        return [pintaCampo(elegido, RAMPAS[ver]!.rampa, ver === "temperatura")];
+    }, [ver, hoy, elegido, porCodigo, norma, quieto]);
+    useEffect(() => {
+        const m = mapa.current;
+        if (!m) return;
+        m.capas = lugar ? [...pinturas, pintaMarca(lugar.la, lugar.lo)] : pinturas;
+        m.pinta();
+    }, [pinturas, lugar]);
+    useEffect(() => { viento.current?.sopla(ver === "viento" && !quieto && elegido?.canales === 2 ? elegido : null); }, [ver, quieto, elegido]);
+
+    // El valor bajo el cursor se escribe directo: pasar por React en cada movimiento frenaría el mapa.
+    const escribe = useRef<(la: number, lo: number) => void>(() => {});
+    useEffect(() => {
+        escribe.current = (la, lo) => {
+            const o = lectura.current;
+            if (!o) return;
+            const v = conHora && elegido ? (ver === "viento" ? (() => { const a = lee(elegido, la, lo, 0), b = lee(elegido, la, lo, 1); return a === null || b === null ? null : Math.hypot(a, b); })() : lee(elegido, la, lo)) : null;
+            o.textContent = v === null ? "" : ver === "viento" ? `${Math.round(v)} km/h` : ver === "lluvia" ? `${uno(Math.max(0, v))} mm` : `${Math.round(v)}°`;
+        };
+        if (lectura.current) lectura.current.textContent = "";
+    }, [ver, conHora, elegido]);
+    // La hora siguiente se pide de antemano, para que la barra no espere.
+    useEffect(() => { if (conHora && hoy.tiempo && h + 1 < horas.length) campo(hoy.tiempo, ver as "viento", h + 1).catch(() => {}); }, [conHora, hoy.tiempo, ver, h, horas.length]);
+
+    const busca = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const q = limpia(String(new FormData(e.currentTarget).get("lugar") ?? "")), c = q ? (centros.find((x) => limpia(x[1]) === q) ?? centros.find((x) => limpia(x[1]).startsWith(q))) : undefined;
+        if (!q) return;
+        if (!c) { setAviso("No está entre las comunas de Chile."); return; }
+        setAviso(""); toque.current++; setLugar({ n: c[1], la: c[2], lo: c[3], comuna: c[0] }); mapa.current?.va(c[2], c[3], 9);
+    };
+    const vuelve = () => { toque.current++; setLugar(null); mapa.current?.va(CHILE.la, CHILE.lo, tela.current!.clientWidth < 600 ? 4.1 : 4.6); };
+    /** Tocar una raya de la tira lleva a lo que marca; tocar un perfil, a esa latitud. */
+    const tocaTira = (f: Fila, e: React.MouseEvent) => {
+        const c = (e.target as HTMLElement).closest(".mp-tira")?.getBoundingClientRect(), m = mapa.current;
+        if (!c || !m || !f.tira || !e.clientX) return;
+        const p = (e.clientX - c.left) / c.width;
+        if (f.tira.forma === "rayas") {
+            const r = [...f.tira.rayas].sort((a, b) => Math.abs(a.p - p) - Math.abs(b.p - p))[0];
+            if (r && Math.abs(r.p - p) * c.width < 14) { m.va(r.la, r.lo, Math.max(m.z, 8)); alTocar(r.la, r.lo); }
+        } else m.va(desdeTira(p), nodos.filter((n) => Math.abs(n.la - desdeTira(p)) < 0.3).reduce((s, n, _, l) => s + n.lo / l.length, 0) || CHILE.lo, Math.max(m.z, 6));
+    };
+    /** Al recorrer una tira, el mapa marca esa latitud. */
+    const pasaTira = (e: React.PointerEvent) => {
+        const t = (e.target as HTMLElement).closest(".mp-tira"), m = mapa.current, r = raya.current;
+        if (!m || !r) return;
+        const c = t?.getBoundingClientRect(), y = c && e.pointerType === "mouse" ? m.aPantalla(desdeTira((e.clientX - c.left) / c.width), CHILE.lo)[1] : -1;
+        r.style.translate = `0 ${y.toFixed(1)}px`; r.style.opacity = y > 0 && y < m.h ? "1" : "0";
+    };
+    const rampa = RAMPAS[ver], actual = filas.find((f) => f.id === ver)!;
+
+    return (
+        <div className="mp">
+            <div className="mp-panel" ref={panel} style={lugar ? ({ "--aqui": enTira(lugar.la) } as CSSProperties) : undefined}>
+                <form className="mp-busca" onSubmit={busca}>
+                    <label htmlFor={`${id}b`}>Comuna</label>
+                    <input id={`${id}b`} name="lugar" list={`${id}l`} autoComplete="off" enterKeyHint="search" aria-describedby={`${id}a`} />
+                    <datalist id={`${id}l`}>{centros.map((c) => <option key={c[0]} value={c[1]} />)}</datalist>
+                    <button type="submit" className="boton lleno">Ir</button>
+                    <p id={`${id}a`} role="status">{aviso}</p>
+                </form>
+                <div className="mp-donde"><h2>{lugar ? lugar.n : "Todo Chile"}</h2>{lugar && <button type="button" className="boton linea" onClick={vuelve}>Todo Chile</button>}</div>
+                <fieldset className="mp-filas" onPointerMove={pasaTira} onPointerLeave={pasaTira}>
+                    <legend className="mp-oculto">Qué ver en el mapa</legend>
+                    {filas.map((f) => (
+                        <label key={f.id} className="mp-fila" onClick={(e) => tocaTira(f, e)}>
+                            <input type="radio" name={`${id}v`} checked={ver === f.id} onChange={() => { setVer(f.id); setPaso(0); }} />
+                            <span className="mp-nombre">{NOMBRES[f.id]}</span>
+                            <span className="mp-cifra">{f.cifra !== null && <b>{f.cifra}</b>} {sinCortes(f.unidad)}</span>
+                            <span className="mp-nota">{sinCortes(f.nota)}</span>
+                            <Tira id={f.id} tira={f.tira} />
+                        </label>
+                    ))}
+                    <div className="mp-eje" aria-hidden="true">{CIUDADES.map(([n, la]) => <span key={n} style={{ "--p": enTira(la) } as CSSProperties}>{n}</span>)}</div>
+                </fieldset>
+            </div>
+            <div className="mp-marco">
+                <canvas ref={tela} className="mp-tela" tabIndex={0} role="application" aria-label={`Mapa de Chile: ${NOMBRES[ver].toLowerCase()}. Flechas para moverse, más y menos para acercar, Intro para elegir el centro.`} />
+                <canvas ref={aire} className="mp-aire" aria-hidden="true" />
+                <div ref={raya} className="mp-raya" aria-hidden="true" />
+                <output ref={lectura} className="mp-lectura" aria-hidden="true" />
+                <div className="mp-zoom"><button type="button" onClick={() => mapa.current?.acerca(1)} aria-label="Acercar">+</button><button type="button" onClick={() => mapa.current?.acerca(-1)} aria-label="Alejar">−</button></div>
+                {conHora && horas.length > 0 && (
+                    <div className="mp-hora">
+                        <label htmlFor={`${id}h`}>{paso === 0 ? "Ahora" : mayuscula(cuandoSera(horas[h]!, ahoraMin()))}</label>
+                        <input id={`${id}h`} type="range" min={0} max={horas.length - 1 - base} value={paso} onChange={(e) => setPaso(Number(e.target.value))} aria-valuetext={paso === 0 ? "ahora" : cuandoSera(horas[h]!, ahoraMin())} />
+                        {rampa && <div className="mp-rampa" aria-hidden="true"><i style={{ background: degrade(rampa) }} />{rampa.marcas.map((v) => <span key={v} style={{ "--p": (v - rampa.desde) / (rampa.hasta - rampa.desde) } as CSSProperties}>{v}{rampa.unidad}</span>)}</div>}
+                    </div>
+                )}
+                <a className="mp-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+            </div>
+            <p className="mp-oculto" role="status">{actual.cifra !== null ? `${NOMBRES[ver]}: ${actual.cifra} ${actual.unidad}. ${actual.nota}` : ""}</p>
+        </div>
+    );
+}
