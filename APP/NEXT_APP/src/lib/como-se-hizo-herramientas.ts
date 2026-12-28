@@ -524,6 +524,18 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
             { nombre: "ISO 32000-2: el formato PDF (PDF Association)", url: "https://pdfa.org/resource/iso-32000-2/" },
         ],
     },
+    "repasar-apuntes": {
+        para: "Estudiar tratando de recordar en vez de releer, con preguntas que salen de los propios apuntes.",
+        reviso: "Dos estudios sobre memoria: recordar un texto deja más que releerlo cuando la prueba es días después, y conviene separar más los repasos mientras más lejos esté la prueba. Descarté que un modelo escribiera las preguntas, porque puede inventar un dato y quien estudia no tiene cómo saberlo.",
+        funciona: "Con reglas escritas que buscan definiciones, nombres y años en frases que se entienden solas. El calendario es FSRS, de código abierto. Todo corre y se guarda en tu navegador.",
+        comprueba: "Con tres exámenes, siempre en artículos de Wikipedia que las reglas no habían visto y revisados sin saber cómo se hicieron. En el primero sirvieron 64 de 136 preguntas y en el segundo 123 de 213, así que cambié las reglas dos veces. En el tercero sirvieron 116 de 152, el 76 %. Las revisó un modelo de IA, uno solo, y dudó en 17. No está probado con apuntes de clases ni con personas estudiando.",
+        fuentes: [
+            { nombre: "Recordar rinde más que releer (Roediger y Karpicke, 2006)", url: "https://pubmed.ncbi.nlm.nih.gov/16507066/" },
+            { nombre: "Cuánto separar los repasos (Cepeda y otros, 2008)", url: "https://pubmed.ncbi.nlm.nih.gov/19076480/" },
+            { nombre: "FSRS para JavaScript (Open Spaced Repetition)", url: "https://github.com/open-spaced-repetition/ts-fsrs" },
+            { nombre: "Comparación de calendarios de repaso", url: "https://github.com/open-spaced-repetition/srs-benchmark" },
+        ],
+    },
     "entender-carta": {
         para: "Saber hasta cuándo se puede responder una carta oficial sin tener que descifrarla entera.",
         reviso: "Las reglas para contar plazos en cada ámbito, leídas en LeyChile, y cómo las aplican Contraloría, Impuestos Internos, la Dirección del Trabajo y la Corte Suprema. Donde la ley no es clara se usa la lectura que vence antes.",

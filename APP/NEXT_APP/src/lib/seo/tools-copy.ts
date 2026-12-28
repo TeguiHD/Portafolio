@@ -612,6 +612,29 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
         ],
     },
 
+    "repasar-apuntes": {
+        intro:
+            "Releer la materia da confianza, pero se olvida: en un experimento clásico, quienes trataron de recordar un texto retuvieron más a la semana que quienes lo releyeron, aunque ellos creían saberlo mejor. Esta herramienta tapa lo importante en tus propias frases y te las vuelve a mostrar cada vez más espaciadas.",
+        steps: [
+            { title: "Pon tus apuntes", body: "Pega el texto, abre el PDF o sácales una foto. Aparecen las definiciones, los nombres y los años con su hueco." },
+            { title: "Elige qué te pregunta", body: "Quita las que no sirvan, tapa otra palabra o marca en tus apuntes lo que quieras que te pregunte." },
+            { title: "Responde antes de mirar", body: "Di la respuesta en voz baja, compárala y cuenta cómo te fue. Cada botón dice cuándo vuelve esa tarjeta." },
+            { title: "Vuelve cuando toque", body: "Unos minutos al día. Si pusiste el día de la prueba, nada queda para después de ella." },
+        ],
+        useCases: [
+            { title: "Una prueba con mucha materia", body: "Definiciones de biología, artículos de derecho, fechas de historia: lo que hay que saber de memoria." },
+            { title: "Un ramo largo", body: "Un mazo por unidad durante el semestre, en vez de todo la noche anterior." },
+            { title: "Pasarte a Anki", body: "Lleva el mazo en un archivo que Anki abre con los huecos ya hechos." },
+        ],
+        faq: [
+            { question: "¿Las preguntas las inventa una IA?", answer: "No. Son frases tuyas, tal como están en los apuntes, con una parte tapada. Así no puede aparecer un dato que no estaba." },
+            { question: "¿Cómo sabe cuándo volver a preguntarme?", answer: "Usa FSRS, un calendario abierto que se ajusta con millones de repasos de personas que estudian con Anki. Si te acordaste, la tarjeta vuelve más tarde; si no, vuelve en minutos." },
+            { question: "¿Todas las preguntas que propone sirven?", answer: "No. En 30 artículos que no conocía propuso 152 preguntas y sirvieron 116, tres de cada cuatro. Las demás tenían más de una respuesta posible o tapaban algo sin importancia. Por eso las ves todas antes de guardar: quita las malas y agrega las tuyas marcando el texto." },
+            { question: "¿Dónde quedan mis mazos?", answer: "Solo en este navegador. No hay cuenta ni se sube nada, así que si borras los datos del sitio se pierden. Guarda una copia en un archivo de vez en cuando, y con ella los abres en otro equipo." },
+            { question: "¿Sirve si la prueba es pasado mañana?", answer: "Ayuda a encontrar lo que no sabes, pero lo que más rinde es repartir el repaso en varios días." },
+            { question: "¿Cuánto estudio por día?", answer: "Cada mazo suma hasta 20 tarjetas nuevas al día, más las que toca repasar. Con más que eso, los repasos se acumulan." },
+        ],
+    },
     "entender-carta": {
         intro:
             "Una carta oficial esconde lo importante entre párrafos largos: hasta qué día puedes responder, cuánto te cobran y qué pasa si no haces nada. Esta herramienta lo busca, calcula la fecha con los feriados de Chile y te muestra la frase de la carta donde lo dice.",

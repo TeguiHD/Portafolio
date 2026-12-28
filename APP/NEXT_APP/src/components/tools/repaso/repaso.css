@@ -1,0 +1,35 @@
+/* Repasar apuntes: las frases con su hueco, y la tarjeta que se responde. */
+textarea.re-texto { min-height: 14lh; max-height: calc(70vh / var(--z, 1)); }
+.re-lista { display: grid; margin: 0; padding: 0; list-style: none; }
+.re-lista > li { display: grid; gap: 8px; padding: 14px 0; border-top: 1px solid var(--linea); }
+.re-frase { margin: 0; font-size: 16px; line-height: 1.55; color: var(--txt); overflow-wrap: anywhere; }
+.re-frase mark, .re-carta mark { padding: 1px 3px; border-radius: 3px; background: color-mix(in srgb, var(--boton) 45%, transparent); color: var(--txt); }
+.re-eligiendo { line-height: 2.2; }
+.re-eligiendo button { min-height: 32px; padding: 2px 4px; border: 0; border-bottom: 2px solid var(--linea); background: none; color: inherit; font: inherit; cursor: pointer; }
+.re-eligiendo button[aria-pressed="true"] { border-bottom-color: var(--boton); background: color-mix(in srgb, var(--boton) 45%, transparent); }
+.re-eligiendo button:focus-visible, .re-mazos button:focus-visible, .re-nota:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.re-botones { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Con nueve frases o más, dos botones con borde por frase tapan lo que hay que leer. */
+.re-suaves { gap: 4px 20px; margin-block: -4px -8px; }
+.re-suaves .cl-boton { width: auto; min-height: 44px; padding: 0; border: 0; background: none; color: var(--mut); font-weight: 500; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; }
+.re-suaves .cl-boton:hover { color: var(--txt); text-decoration-color: currentColor; }
+.re-mesa { scroll-margin-top: 88px; }
+.re-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px 16px; align-items: end; }
+.re-mazos { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--linea); }
+.re-mazos button { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; width: 100%; min-height: 52px; padding: 12px 8px; border: 0; border-top: 1px solid var(--linea); background: none; color: var(--txt); font: inherit; text-align: start; cursor: pointer; }
+.re-mazos button > span { overflow-wrap: anywhere; }
+.re-mazos button > small { flex: none; font-size: 14px; color: var(--mut); }
+.re-mazos button:hover { background: color-mix(in srgb, var(--txt) 5%, transparent); }
+.re-mazos button[aria-pressed="true"] { background: color-mix(in srgb, var(--acento) 12%, transparent); font-weight: 600; }
+.re-sesion { display: grid; gap: 24px; }
+/* El alto de reserva evita que los botones salten entre una frase corta y una larga. */
+.re-carta { margin: 0; min-height: 6lh; font-size: clamp(20px, calc(2.6vw / var(--z, 1)), 26px); line-height: 1.45; color: var(--txt); overflow-wrap: anywhere; text-wrap: pretty; }
+.re-hueco { display: inline-block; width: 5.5em; border-bottom: 3px solid var(--boton); }
+.re-ver { justify-self: stretch; min-height: 66px; }
+.re-notas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.re-nota { display: grid; gap: 2px; align-content: center; min-height: 66px; padding: 8px 6px; border: 1px solid var(--linea); border-radius: 10px; background: none; color: var(--txt); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.re-nota small { font-size: 13px; font-weight: 400; color: var(--mut); }
+.re-nota:hover { border-color: var(--txt); }
+.re-nota[data-principal] { border-color: var(--acento); }
+.re-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 15px; color: var(--mut); }
+.re-pie > span { margin-inline-end: auto; }

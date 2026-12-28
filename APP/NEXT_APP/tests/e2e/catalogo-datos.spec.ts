@@ -79,7 +79,9 @@ test("la migración trae la descripción de cada herramienta, igual a la del reg
         // Comparar tu CV con un aviso (26-12-2026).
         + readFileSync("prisma/migrations/20261227130000_herramienta_comparar_cv/migration.sql", "utf8")
         // Entender una carta (28-12-2026).
-        + readFileSync("prisma/migrations/20261231120000_entender_carta/migration.sql", "utf8");
+        + readFileSync("prisma/migrations/20261231120000_entender_carta/migration.sql", "utf8")
+        // Repasar apuntes (28-12-2026).
+        + readFileSync("prisma/migrations/20261231130000_repasar_apuntes/migration.sql", "utf8");
     for (const t of DEFAULT_TOOL_REGISTRY) {
         const d = t.description.replaceAll("'", "''");
         if (nuevas.includes(`'${t.slug}', '${t.name}'`)) expect(nuevas, t.slug).toMatch(new RegExp(`'${t.slug}', '${t.name}', '${d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}'`));
@@ -113,7 +115,7 @@ test("el ranking deja fuera navegadores automatizados, robots y clientes de lín
 });
 
 /* Ronda 2: ancho de cada herramienta y nombres en español correcto. */
-const ANCHAS = ["entender-carta", "comparar-cv", "notas", "censurar-imagen", "horas-extra", "dividir-gastos", "codigo-barras", "feriados", "esteganografia-imagen", "subredes", "metadatos", "amigo-secreto", "qr", "ascii", "quitar-fondo", "comprimir-imagen", "convertir-imagen", "redimensionar", "recortar-imagen", "marca-agua", "favicon", "convertir-ico", "paleta-colores", "base64", "dns", "nginx", "json", "regex", "aleatorio", "sueldo-liquido", "finiquito", "dias-habiles", "reajuste-ipc",
+const ANCHAS = ["repasar-apuntes", "entender-carta", "comparar-cv", "notas", "censurar-imagen", "horas-extra", "dividir-gastos", "codigo-barras", "feriados", "esteganografia-imagen", "subredes", "metadatos", "amigo-secreto", "qr", "ascii", "quitar-fondo", "comprimir-imagen", "convertir-imagen", "redimensionar", "recortar-imagen", "marca-agua", "favicon", "convertir-ico", "paleta-colores", "base64", "dns", "nginx", "json", "regex", "aleatorio", "sueldo-liquido", "finiquito", "dias-habiles", "reajuste-ipc",
     "unir-pdf", "organizar-pdf", "comprimir-pdf", "firmar-pdf", "imagenes-a-pdf", "pdf-a-imagenes", "imagen-a-texto", "grabar-pantalla", "comparar-textos", "credito-hipotecario"];
 const SIGLAS = new Set(["QR", "IVA", "JSON", "JWT", "DNS", "EXIF", "ASCII", "ICO", "PNG", "IPv4", "IPv6", "Base64", "Nginx", "RUT", "UF", "UTM", "IPC", "PDF", "CV"]);
 /** Los nombres de fábrica que cambian (la migración solo los toca si nadie los editó en el panel). */

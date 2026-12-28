@@ -49,6 +49,7 @@ import FirmarPdf from "@/app/herramientas/firmar-pdf/page";
 import ImagenesAPdf from "@/app/herramientas/imagenes-a-pdf/page";
 import PdfAImagenes from "@/app/herramientas/pdf-a-imagenes/page";
 import EntenderCarta from "@/app/herramientas/entender-carta/page";
+import RepasarApuntes from "@/app/herramientas/repasar-apuntes/page";
 import ImagenATexto from "@/app/herramientas/imagen-a-texto/page";
 import GrabarPantalla from "@/app/herramientas/grabar-pantalla/page";
 import CompararTextos from "@/app/herramientas/comparar-textos/page";
@@ -106,6 +107,7 @@ export const HERRAMIENTAS_APP: Record<string, ComponentType> = {
     "imagenes-a-pdf": ImagenesAPdf,
     "pdf-a-imagenes": PdfAImagenes,
     "entender-carta": EntenderCarta,
+    "repasar-apuntes": RepasarApuntes,
     "imagen-a-texto": ImagenATexto,
     "grabar-pantalla": GrabarPantalla,
     "comparar-textos": CompararTextos,

@@ -256,6 +256,17 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         lastModified: "2026-12-23",
     },
 
+    "repasar-apuntes": {
+        slug: "repasar-apuntes",
+        title: "Repasar Apuntes: Tarjetas de Estudio desde tu Materia",
+        description:
+            "Pega tu materia, un PDF o una foto: saca preguntas de tus propias frases y te las repite antes de que las olvides. Gratis, sin cuenta, y se lleva a Anki.",
+        h1: "Repasar apuntes",
+        primaryKeyword: "tarjetas de estudio",
+        secondaryKeywords: ["repaso espaciado", "crear flashcards de un pdf", "cómo estudiar para una prueba", "memorizar materia", "flashcards en español gratis"],
+        lastModified: "2026-12-28",
+    },
+
     "entender-carta": {
         slug: "entender-carta",
         title: "Entender una Carta Oficial: Plazo, Monto y Qué Piden",
