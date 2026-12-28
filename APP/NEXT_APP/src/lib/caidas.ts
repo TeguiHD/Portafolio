@@ -14,7 +14,7 @@ const JUNTAS = 3_600_000;
 export const HUECO = 20 * 60_000;
 const MINIMO = 10;
 export const LARGO_NOTA = 2000;
-const PESO: Record<Que, number> = { "se cerró y volvió": 0, reinicio: 1, "espera a la base": 2, "no vuelve": 3, "sin medir": 4 };
+const PESO: Record<Que, number> = { "se cerró y volvió": 0, reinicio: 1, "espera a la base": 2, "volvió a la versión anterior": 3, "no vuelve": 4, "sin medir": 5 };
 
 /** Suma lo nuevo a los casos que ya hay. Se puede repetir con la misma lista: lo ya contado no cuenta dos veces. */
 export function sumar(casos: readonly Caso[], reinicios: readonly Reinicio[], huecos: readonly Hueco[] = []): { nuevos: Caso[]; cambiados: Caso[] } {
@@ -25,7 +25,7 @@ export function sumar(casos: readonly Caso[], reinicios: readonly Reinicio[], hu
         if (suyos.some((c) => c.inicio.getTime() <= t && t <= c.ultima.getTime())) continue;
         const sigue = suyos.find((c) => !c.cerrada && t > c.ultima.getTime() && t - c.ultima.getTime() < JUNTAS);
         if (sigue) {
-            Object.assign(sigue, { ultima: r.fecha, veces: sigue.veces + (r.que === "no vuelve" ? 0 : 1), que: PESO[r.que] >= PESO[sigue.que] ? r.que : sigue.que, mal: r.mal ?? sigue.mal, vuelve: r.vuelve });
+            Object.assign(sigue, { ultima: r.fecha, veces: sigue.veces + (r.que === "no vuelve" || r.que === "volvió a la versión anterior" ? 0 : 1), que: PESO[r.que] >= PESO[sigue.que] ? r.que : sigue.que, mal: r.mal ?? sigue.mal, vuelve: r.vuelve });
             if (sigue.id) cambiados.add(sigue);
         } else { const c: Caso = { pieza, que: r.que, inicio: r.fecha, ultima: r.fecha, veces: 1, mal: r.mal, vuelve: r.vuelve, cerrada: false }; todos.push(c); nuevos.push(c); }
     }
@@ -48,6 +48,7 @@ export function tituloCaida(c: Dicho): string {
 export function vueltaCaida(c: Dicho): string {
     if (c.que === "sin medir") return `Estuvo ${duracion((c.vuelve ?? 0) * 1000)} sin medirse`;
     if (c.que === "no vuelve") return "No volvió con tres reinicios en una hora";
+    if (c.que === "volvió a la versión anterior") return `Reiniciar no bastó. Funciona con la versión anterior${c.vuelve === null ? "" : `, que volvió en ${c.vuelve} s`}`;
     if (c.que === "espera a la base") return "No tiene reinicio automático: lo decide una persona";
     if (c.veces > 1) return `Pasó ${c.veces} veces con menos de una hora entre una y otra`;
     if (c.que === "se cerró y volvió") return "Volvió sin ayuda";

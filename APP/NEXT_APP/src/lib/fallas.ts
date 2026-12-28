@@ -162,31 +162,31 @@ export const FALLAS: Falla[] = [
  */
 const PRUEBA_IA = "https://huggingface.co/blog/ibm-research/itbench-aa";
 export const RECUPERA: { titulo: Texto; intro: Texto; puntos: { nombre: Texto; que: Texto; fuente?: { texto: Texto; href: string } }[] } = {
-    titulo: { es: "Qué se levanta solo, y qué no", en: "What recovers on its own, and what does not" },
+    titulo: { es: "Qué pasa cuando algo se cae", en: "What happens when something breaks" },
     intro: {
         es: "Las fallas que se notaron al publicar duraron 10 y 23 minutos. Las que nadie vio duraron días. Lo que más demora no es arreglar: es enterarse.",
         en: "The failures I noticed right after a release lasted 10 and 23 minutes. The ones nobody saw lasted days. Fixing is not the slow part. Finding out is.",
     },
     puntos: [
         {
-            nombre: { es: "Se levanta solo", en: "Recovers on its own" },
+            nombre: { es: "Primero, que vuelva", en: "First, get it back" },
             que: {
-                es: "Un programa del sitio que se cierra o deja de contestar. En un ensayo, uno colgado se notó a los 2 minutos y volvió 17 segundos después.",
-                en: "A program that crashes or stops answering. In a drill, a frozen one was noticed after 2 minutes and was back 17 seconds later.",
+                es: "Si un programa se cuelga, se reinicia. Si eso no basta y la versión tiene menos de tres días, el sitio vuelve solo a la anterior y la que falló queda guardada para revisarla. Esto lo agregué el 27 de diciembre: está ensayado, pero todavía no le toca una caída de verdad.",
+                en: "If a program hangs, it is restarted. If that is not enough and the release is less than three days old, the site goes back to the previous one by itself and the broken one is kept for study. I added this on December 27: it has been rehearsed, but no real outage has tested it yet.",
             },
         },
         {
-            nombre: { es: "No vuelve solo", en: "Needs me" },
+            nombre: { es: "Lo que nada toca solo", en: "What nothing touches on its own" },
             que: {
-                es: "La base de datos, un servidor apagado y los errores de programación, que son casi todos los de esta página. Si algo se cae tres veces en una hora, el sistema deja de reiniciarlo y me avisa.",
-                en: "The database, a server that is off, and programming mistakes, which are most of this page. If something fails three times in an hour, the system stops restarting it and tells me.",
+                es: "La base de datos, porque devolverla a un estado anterior puede perder datos. Tampoco los errores que no botan el sitio, que son casi todos los de esta página: a esos hay que encontrarlos.",
+                en: "The database, because rolling it back can lose data. Nor the mistakes that do not take the site down, which are most of this page: those have to be found.",
             },
         },
         {
             nombre: { es: "Quién me avisa", en: "Who tells me" },
             que: {
-                es: "Un vigía que corre fuera del sitio lo revisa cada dos minutos y me escribe a la tercera falla seguida. Empezó el 27 de diciembre; antes me enteraba al entrar.",
-                en: "A watcher that runs outside the site checks it every two minutes and emails me on the third failure in a row. It started on December 27; before that, I found out by visiting.",
+                es: "Un vigía que corre fuera del sitio lo revisa cada dos minutos y me escribe a la tercera falla seguida. El servidor me escribe cuando vuelve a la versión anterior o cuando ya no puede seguir solo.",
+                en: "A watcher that runs outside the site checks it every two minutes and emails me on the third failure in a row. The server emails me when it goes back to the previous release, or when it cannot go on alone.",
             },
         },
         {

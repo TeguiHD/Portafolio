@@ -24,6 +24,6 @@
 .fa-recupera dd { margin: 4px 0 0; max-width: 62ch; color: var(--mut); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
 .fa .fa-recupera a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; }
 .fa .fa-recupera a:hover { text-decoration-color: currentColor; }
-.fa .fa-fin { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; padding-block: 34px 110px; border-top: 1px solid var(--linea); }
+.fa .fa-fin { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; padding-block: 34px 20px; border-top: 1px solid var(--linea); }
 .fa-fin p { margin: 0; font-size: 1.0625rem; }
 @media (max-width: 820px) { .fa-recupera { grid-template-columns: minmax(0, 1fr); padding-block: 48px; } .fa-lista article { grid-template-columns: minmax(0, 1fr); padding-block: 32px; } }

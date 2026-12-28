@@ -42,6 +42,10 @@ test("dice cómo volvió, sin dar por arreglado lo que solo se reinició", () =>
     expect(de(r(0))).toBe("Reinicio automático a los 60 s. Volvió en 17 s");
     expect(de(r(0, "reinicio", "portfolio_web", null))).toBe("Reinicio automático a los 60 s. No se vio volver");
     expect(de(r(0, "no vuelve"))).toBe("No volvió con tres reinicios en una hora");
+    // Reinicio que no aguanta y vuelta a la versión anterior: un solo caso, que no se da por arreglado.
+    const [c, ...mas] = sumar([], [r(0, "reinicio", "portfolio_web", null), r(2, "volvió a la versión anterior", "portfolio_web", 9)]).nuevos;
+    expect(mas).toEqual([]); expect(c).toMatchObject({ veces: 1, cerrada: false });
+    expect(vueltaCaida(c!)).toBe("Reiniciar no bastó. Funciona con la versión anterior, que volvió en 9 s");
 });
 test("no se cierra sin la causa y sin lo que se cambió", () => {
     expect(revisarNota("", "Subí el tope de memoria")).toHaveProperty("error"); expect(revisarNota("Se llenó la memoria", "  nada ")).toHaveProperty("error");

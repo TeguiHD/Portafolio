@@ -22,7 +22,7 @@ export interface EstadoServidor {
     fuentes: { total: number; caidas: { nombre: string; motivo?: string; desde: Date }[] };
 }
 /** `mal`: segundos que llevaba fallando antes de actuar. `vuelve`: segundos en quedar sano; null si no se sabe. */
-export interface Reinicio { fecha: Date; pieza: string; que: "reinicio" | "se cerró y volvió" | "espera a la base" | "no vuelve"; mal: number | null; vuelve: number | null }
+export interface Reinicio { fecha: Date; pieza: string; que: "reinicio" | "se cerró y volvió" | "espera a la base" | "volvió a la versión anterior" | "no vuelve"; mal: number | null; vuelve: number | null }
 /** `ir`: dónde se resuelve, si es en esta misma página. */
 export interface Aviso { id: string; grave: boolean; titulo: string; detalle: string; ir?: string }
 
@@ -56,7 +56,7 @@ export function leerReinicios(texto: string | null): Reinicio[] {
     const n = (x: unknown) => (typeof x === "number" && x >= 0 ? x : null);
     return (Array.isArray(d) ? d : []).flatMap((x: Record<string, unknown> | null) => {
         const fecha = new Date(String(x?.fecha)), que = x?.que as Reinicio["que"];
-        if (!x || Number.isNaN(fecha.getTime()) || typeof x.pieza !== "string" || !["reinicio", "se cerró y volvió", "espera a la base", "no vuelve"].includes(que)) return [];
+        if (!x || Number.isNaN(fecha.getTime()) || typeof x.pieza !== "string" || !["reinicio", "se cerró y volvió", "espera a la base", "volvió a la versión anterior", "no vuelve"].includes(que)) return [];
         return [{ fecha, pieza: x.pieza, que, mal: n(x.mal), vuelve: n(x.vuelve) }];
     });
 }
@@ -64,6 +64,7 @@ export function leerReinicios(texto: string | null): Reinicio[] {
 export function contarReinicio(r: Reinicio): string {
     const p = nombrePieza(r.pieza);
     if (r.que === "no vuelve") return `${conMayuscula(p)} no vuelve después de tres reinicios en una hora`;
+    if (r.que === "volvió a la versión anterior") return `${conMayuscula(p)} volvió a la versión anterior: reiniciar no bastó`;
     if (r.que === "espera a la base") return `No reinicié ${p}: la que falla es la base de datos`;
     if (r.que === "se cerró y volvió") return `Se cerró y volvió solo: ${p}`;
     return `Reinicio automático: ${p}${r.mal ? `, tras ${r.mal} s sin responder` : ""}${r.vuelve === null ? ". No se vio volver" : `. Volvió en ${r.vuelve} s`}`;

@@ -36,6 +36,7 @@ test("una caída se avisa hasta que se anota la causa, y es grave solo si dejó 
     expect(avisosDe({ ...SANO, caidas: [caida, caida] }, AHORA)[0]!.titulo).toBe("2 caídas sin causa anotada");
     expect(avisosDe({ ...SANO, reinicios: lista(de(0.4), de(0.3), de(0.2), de(0.1, "no vuelve", null)) }, AHORA)[0]).toMatchObject({ id: "no-vuelve", grave: true });
     expect(contarReinicio(lista(de(1))[0]!)).toBe("Reinicio automático: Nginx, tras 60 s sin responder. Volvió en 4 s");
+    expect(contarReinicio(lista({ ...de(1, "volvió a la versión anterior"), pieza: "portfolio_web" })[0]!)).toBe("El sitio volvió a la versión anterior: reiniciar no bastó");
 });
 test("un registro de reinicios roto no rompe la página", () => {
     for (const t of [null, "", "[{", "{}", "[null]", '[{"fecha":"x","pieza":"a","que":"reinicio"}]', '[{"fecha":"2026-12-21T10:00:00Z","pieza":"a","que":"<b>"}]']) expect(leerReinicios(t)).toEqual([]);

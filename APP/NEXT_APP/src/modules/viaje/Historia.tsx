@@ -164,7 +164,7 @@ export function Historia() {
                 </>)}
                 {paso(3, "noche", <>
                     <h3>Algo se cae, y reiniciar no basta</h3>
-                    <p>A las 3:12 los pagos dejan de responder. El sistema reinicia el equipo y vuelven, pero el caso sigue abierto: en la mañana busco la causa, la corrijo y dejo una prueba para que no se repita. <Link href="/fallas">Así lo hago aquí</Link>.</p>
+                    <p>A las 3:12 los pagos dejan de responder. Reiniciar no lo arregla, así que el sistema vuelve a la versión de ayer, la tienda sigue vendiendo y me llega un aviso. Después busco la causa, la corrijo y dejo una prueba para que no se repita. <Link href="/fallas">Así lo hago aquí</Link>.</p>
                     {otraVez("falla", "Botar otro equipo")}
                 </>)}
                 {paso(4, "dia", <>
