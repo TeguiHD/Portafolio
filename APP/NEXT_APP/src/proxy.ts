@@ -421,8 +421,8 @@ function politicaDePermisos(pathname: string): string {
     }
     // El tiempo del blog puede usar la ubicación de quien lee, si lo pide.
     if (pathname === '/blog') politica = politica.replace('geolocation=()', 'geolocation=(self)')
-    // Cada página pide solo lo suyo: la voz y el tarareo, el micrófono; el lápiz y el arte ASCII en vivo, la cámara.
-    if (pathname === '/ia/voz' || pathname === '/ia/tararea' || pathname === '/ia/titere' || pathname === '/ia/trino' || pathname === '/ia/oido' || pathname === '/ia/limpia') politica = politica.replace('microphone=()', 'microphone=(self)')
+    // Cada página pide solo lo suyo: la voz, el tarareo y el tecleo, el micrófono; el lápiz y el arte ASCII en vivo, la cámara.
+    if (pathname === '/ia/voz' || pathname === '/ia/tararea' || pathname === '/ia/titere' || pathname === '/ia/trino' || pathname === '/ia/oido' || pathname === '/ia/limpia' || pathname === '/investigacion/teclado') politica = politica.replace('microphone=()', 'microphone=(self)')
     // Grabar la pantalla: la captura y, si se quiere, el micrófono y la cámara en su burbuja. Igual que el QR, también en su ventana del escritorio.
     if (pathname === '/herramientas/grabar-pantalla' || pathname === '/escritorio' || pathname === '/escritorio/app/grabar-pantalla') {
         politica = politica.replace('display-capture=()', 'display-capture=(self)').replace('microphone=()', 'microphone=(self)').replace('camera=()', 'camera=(self)').replace('picture-in-picture=()', 'picture-in-picture=(self)')

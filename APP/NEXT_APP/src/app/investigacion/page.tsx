@@ -16,6 +16,7 @@ import { Cuadros, deMuestra } from "@/modules/investigacion/idiomas/Cuadros";
 import { SIMPLEQA } from "@/modules/investigacion/lecturas";
 import { AlumnasChico, BalanzaChica, RioChico, VenenoChico } from "@/modules/investigacion/figuras-nuevas";
 import { Curvas } from "@/modules/investigacion/ruido/Ruido";
+import { TecleoChico } from "@/modules/investigacion/teclado/Chico";
 import { estimulo } from "@/modules/investigacion/hmi/ensayo";
 import { PantallaHmi } from "@/modules/investigacion/hmi/PantallaHmi";
 import { correr, mundoNuevo } from "@/modules/investigacion/hmi/planta";
@@ -26,11 +27,12 @@ import "@/modules/investigacion/hora/hora.css";
 import "@/modules/investigacion/idiomas/idiomas.css";
 import "@/modules/investigacion/invisible/invisible.css";
 import "@/modules/investigacion/ruido/ruido.css";
+import "@/modules/investigacion/teclado/teclado.css";
 import { compartir } from "@/lib/seo/compartir";
 
 /** /investigacion: preguntas con una prueba que cualquiera puede hacer. */
 const TITULO = "Investigación: pruebas que puedes hacer tú";
-const DESCRIPCION = "Catorce estudios que corren en tu navegador: envenena un modelo, enséñale a leer con ruido, engaña a una red neuronal y opera una planta. Con sus datos.";
+const DESCRIPCION = "Quince estudios que corren en tu navegador: envenena un modelo, enséñale a leer con ruido, engaña a una red neuronal y opera una planta. Con sus datos.";
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -90,6 +92,7 @@ const FIGURAS: Record<string, ReactNode> = {
     "/investigacion/acertijo": <RioChico />,
     "/investigacion/subliminal": <AlumnasChico />,
     "/investigacion/adivinar": <BalanzaChica />,
+    "/investigacion/teclado": <TecleoChico />,
     "/investigacion/veneno": <VenenoChico />,
 };
 

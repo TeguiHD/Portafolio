@@ -1,0 +1,121 @@
+persona,ruido,db,teclas_ensenadas,acierto
+1,sin oir,,0,0.183
+1,ninguno,,100,0.480
+1,ninguno,,300,0.623
+1,ninguno,,1000,0.743
+1,blanco,10,300,0.510
+1,blanco,0,300,0.353
+1,teclas ajenas,10,300,0.477
+1,teclas ajenas,0,300,0.187
+2,sin oir,,0,0.185
+2,ninguno,,100,0.527
+2,ninguno,,300,0.650
+2,ninguno,,1000,0.827
+2,blanco,10,300,0.507
+2,blanco,0,300,0.340
+2,teclas ajenas,10,300,0.423
+2,teclas ajenas,0,300,0.227
+3,sin oir,,0,0.189
+3,ninguno,,100,0.297
+3,ninguno,,300,0.500
+3,ninguno,,1000,0.650
+3,blanco,10,300,0.423
+3,blanco,0,300,0.333
+3,teclas ajenas,10,300,0.397
+3,teclas ajenas,0,300,0.077
+4,sin oir,,0,0.188
+4,ninguno,,100,0.373
+4,ninguno,,300,0.603
+4,ninguno,,1000,0.807
+4,blanco,10,300,0.423
+4,blanco,0,300,0.313
+4,teclas ajenas,10,300,0.387
+4,teclas ajenas,0,300,0.123
+5,sin oir,,0,0.187
+5,ninguno,,100,0.457
+5,ninguno,,300,0.627
+5,ninguno,,1000,0.763
+5,blanco,10,300,0.453
+5,blanco,0,300,0.343
+5,teclas ajenas,10,300,0.443
+5,teclas ajenas,0,300,0.150
+6,sin oir,,0,0.189
+6,ninguno,,100,0.323
+6,ninguno,,300,0.417
+6,ninguno,,1000,0.557
+6,blanco,10,300,0.360
+6,blanco,0,300,0.267
+6,teclas ajenas,10,300,0.267
+6,teclas ajenas,0,300,0.047
+7,sin oir,,0,0.187
+7,ninguno,,100,0.393
+7,ninguno,,300,0.523
+7,ninguno,,1000,0.697
+7,blanco,10,300,0.387
+7,blanco,0,300,0.323
+7,teclas ajenas,10,300,0.350
+7,teclas ajenas,0,300,0.157
+8,sin oir,,0,0.190
+8,ninguno,,100,0.337
+8,ninguno,,300,0.433
+8,ninguno,,1000,0.630
+8,blanco,10,300,0.437
+8,blanco,0,300,0.350
+8,teclas ajenas,10,300,0.353
+8,teclas ajenas,0,300,0.057
+9,sin oir,,0,0.185
+9,ninguno,,100,0.477
+9,ninguno,,300,0.640
+9,ninguno,,1000,0.753
+9,blanco,10,300,0.530
+9,blanco,0,300,0.377
+9,teclas ajenas,10,300,0.523
+9,teclas ajenas,0,300,0.150
+10,sin oir,,0,0.184
+10,ninguno,,100,0.510
+10,ninguno,,300,0.693
+10,ninguno,,1000,0.833
+10,blanco,10,300,0.457
+10,blanco,0,300,0.327
+10,teclas ajenas,10,300,0.307
+10,teclas ajenas,0,300,0.073
+11,sin oir,,0,0.189
+11,ninguno,,100,0.447
+11,ninguno,,300,0.560
+11,ninguno,,1000,0.770
+11,blanco,10,300,0.457
+11,blanco,0,300,0.377
+11,teclas ajenas,10,300,0.407
+11,teclas ajenas,0,300,0.140
+12,sin oir,,0,0.190
+12,ninguno,,100,0.437
+12,ninguno,,300,0.617
+12,ninguno,,1000,0.770
+12,blanco,10,300,0.430
+12,blanco,0,300,0.340
+12,teclas ajenas,10,300,0.303
+12,teclas ajenas,0,300,0.200
+13,sin oir,,0,0.183
+13,ninguno,,100,0.467
+13,ninguno,,300,0.590
+13,ninguno,,1000,0.803
+13,blanco,10,300,0.447
+13,blanco,0,300,0.347
+13,teclas ajenas,10,300,0.370
+13,teclas ajenas,0,300,0.250
+14,sin oir,,0,0.189
+14,ninguno,,100,0.457
+14,ninguno,,300,0.583
+14,ninguno,,1000,0.757
+14,blanco,10,300,0.387
+14,blanco,0,300,0.343
+14,teclas ajenas,10,300,0.303
+14,teclas ajenas,0,300,0.247
+15,sin oir,,0,0.179
+15,ninguno,,100,0.500
+15,ninguno,,300,0.707
+15,ninguno,,1000,0.800
+15,blanco,10,300,0.480
+15,blanco,0,300,0.337
+15,teclas ajenas,10,300,0.330
+15,teclas ajenas,0,300,0.187

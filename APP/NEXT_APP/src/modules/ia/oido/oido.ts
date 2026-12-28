@@ -147,8 +147,8 @@ export function dura(s: number): string {
 export class Remuestreo {
     private cola: Float32Array; private pos: number; private readonly r: number; private readonly nucleo: Float32Array[]; private static readonly FASES = 32;
     private readonly medio: number;
-    constructor(hz: number) {
-        this.r = hz / HZ; const corte = Math.min(1, 1 / this.r) * 0.94; this.medio = Math.ceil(12 * Math.max(1, this.r));
+    constructor(hz: number, /** A qué frecuencia lleva el audio. */ a = HZ) {
+        this.r = hz / a; const corte = Math.min(1, 1 / this.r) * 0.94; this.medio = Math.ceil(12 * Math.max(1, this.r));
         // Una tabla de sinc con ventana de Hann por cada fracción de muestra.
         this.nucleo = Array.from({ length: Remuestreo.FASES }, (_, f) => {
             const k = new Float32Array(this.medio * 2); let s = 0;

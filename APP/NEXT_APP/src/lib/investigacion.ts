@@ -34,6 +34,10 @@ export const LINEAS: LineaInvestigacion[] = [
         resumen: "OpenAI dice que los modelos inventan porque las pruebas premian adivinar. La PSU restaba por las malas y Chile lo eliminó. Aquí respondes con las dos reglas y ves cómo cambia un ranking.",
     },
     {
+        ruta: "/investigacion/teclado", nombre: "Tu teclado te delata", pregunta: "¿Te delata el ruido de tu teclado?", hacer: "Escuchar y probar", toma: "Cuatro minutos", busca: "teclado sonido teclas micrófono espiar clave contraseña videollamada zoom acoustic side channel keyboard skaid audio ruido",
+        resumen: "Con 300 teclas conocidas, un programa chico reconstruye cerca de 60 % de lo que alguien escribe, solo por el sonido. Aquí se oye un caso real y puedes probar con el tuyo.",
+    },
+    {
         ruta: "/investigacion/veneno", nombre: "Veneno en los datos", pregunta: "¿Cuántos documentos hacen falta para envenenar un modelo?", hacer: "Probar la palabra clave", toma: "Dos minutos", busca: "envenenamiento de datos data poisoning puerta trasera backdoor anthropic 250 documentos sudo modelo de lenguaje seguridad entrenamiento",
         resumen: "Anthropic mostró que 250 documentos bastan para meterle una puerta trasera a modelos de cualquier tamaño. Aquí se repite en chico, con tres tamaños y una palabra clave común.",
     },
