@@ -5,7 +5,7 @@ import { Accion, Estado, LadoCabecera, MesaDos, Selector } from "@/components/to
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useToolTracking } from "@/hooks/useDebounce";
 import { descargarBlob, nombreArchivo } from "@/lib/tools/descargar";
-import { leerRango } from "@/lib/tools/pdf/documento";
+import { leerRango } from "@/lib/tools/pdf/liviano";
 import { crearZip } from "@/lib/tools/zip";
 import { cuantas, Miniatura, PedirClave, peso, useAbrirPdf, type DocAbierto } from "./abrir";
 import { pdfDeEjemplo } from "./ejemplo";

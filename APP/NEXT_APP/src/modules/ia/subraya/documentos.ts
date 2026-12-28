@@ -1,5 +1,5 @@
 import type { PDFPageProxy } from "pdfjs-dist";
-import { ErrorPdf } from "@/lib/tools/pdf/documento";
+import { ErrorPdf } from "@/lib/tools/pdf/liviano";
 import { abrirVista, type Vista } from "@/components/tools/documentos/vista";
 import { parrafos } from "./pasajes";
 

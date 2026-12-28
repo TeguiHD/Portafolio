@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { PDFDocument } from "@cantoo/pdf-lib";
 import { Accion } from "@/components/tools/mesa/MesaDos";
+import { ErrorPdf } from "@/lib/tools/pdf/liviano";
 import { abrirVista, pintarPagina, type Vista } from "./vista";
 
 export interface DocAbierto { id: string; nombre: string; bytes: Uint8Array; doc: PDFDocument; vista: Vista; paginas: number }
@@ -17,7 +18,7 @@ export function useAbrirPdf() {
     useEffect(() => { const v = vivos.current; desmontado.current = false; return () => { desmontado.current = true; for (const x of v) void x.loadingTask.destroy(); }; }, []);
     /** Null si no se pudo (dañado) o si se canceló la contraseña. */
     const abrir = useCallback(async (archivo: File): Promise<DocAbierto | "danado" | null> => {
-        const { abrirPdf, ErrorPdf } = await import("@/lib/tools/pdf/documento");
+        const { abrirPdf } = await import("@/lib/tools/pdf/documento");
         const bytes = new Uint8Array(await archivo.arrayBuffer());
         let clave: string | undefined, mal = false;
         for (;;) {

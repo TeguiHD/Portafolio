@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 import { PDFDocument, StandardFonts, degrees } from "@cantoo/pdf-lib";
 import sharp from "sharp";
 import { comprimirPdf, sinPredictor, type Recodificar } from "@/lib/tools/pdf/comprimir";
-import { abrirPdf, armarPdf, ErrorPdf, estamparPdf, imagenesAPdf, leerRango, lugarDelSello } from "@/lib/tools/pdf/documento";
+import { abrirPdf, armarPdf, estamparPdf, imagenesAPdf, lugarDelSello } from "@/lib/tools/pdf/documento";
+import { ErrorPdf, leerRango } from "@/lib/tools/pdf/liviano";
 
 /** Un PDF con tantas páginas como anchos: el ancho dice cuál es cada una después de moverla. */
 async function pdfDe(anchos: number[], giro = 0) {

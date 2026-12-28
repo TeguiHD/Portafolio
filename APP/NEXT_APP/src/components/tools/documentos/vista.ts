@@ -1,5 +1,5 @@
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { ErrorPdf } from "@/lib/tools/pdf/documento";
+import { ErrorPdf } from "@/lib/tools/pdf/liviano";
 
 /** Lo que pdf.js necesita para dibujar cualquier PDF, servido desde el propio sitio (scripts/modelos-ia.mjs). */
 const BASE = "/ia/documentos/pdfjs-6.5.438/";
