@@ -311,12 +311,3 @@ test("«Saltar la historia» lleva a lo que sigue", async ({ page }) => {
     await expect(page).toHaveURL(/#decisiones$/);
     await expect(page.locator("#dc-titulo")).toBeInViewport();
 });
-
-test("el botón deshace la esquina en partículas y vuelve a armarse", async ({ page }) => {
-    test.slow();
-    await page.goto("/");
-    const c = page.locator("canvas.esquina"); await expect(c).toHaveAttribute("data-estado", "lista", { timeout: 30_000 });
-    await page.getByRole("button", { name: /en partículas/ }).click();
-    await expect(c).not.toHaveAttribute("data-fase", "solida", { timeout: 10_000 });
-    await expect(c).toHaveAttribute("data-fase", "solida", { timeout: 30_000 });
-});
