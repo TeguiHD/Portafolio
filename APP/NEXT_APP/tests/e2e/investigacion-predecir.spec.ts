@@ -6,11 +6,11 @@ const debajo = (page: Page, id: string) => page.locator(id).evaluate(async (e) =
 
 test("la alarma: al subir el límite suena menos y se le pasan más", async ({ page }) => {
     await page.goto("/investigacion/terremotos");
-    const perilla = page.getByRole("slider", { name: /Que suene si una zona junta en 30 días/ }), dice = page.locator(".te-cuenta");
+    const perilla = page.getByRole("slider", { name: /Que suene si una zona junta en 30 días/ }), dice = page.locator(".te-cuenta [role=status]");
     await expect(dice).toHaveText("Suena 46 veces y acierta 3.Se le pasan 7 terremotos de 10."); await expect(page.locator('.te-tira i[data-que="acierto"]')).toHaveCount(3); await expect(page.locator('.te-tira i:not([data-que="replicas"])')).toHaveCount(46);
     await perilla.press("ArrowRight"); await expect(perilla).toHaveAttribute("aria-valuetext", "6 sismos en 30 días"); await expect(dice).toContainText("Suena 30 veces y acierta 2.");
     await perilla.fill("1"); await expect(dice).toHaveText("Suena 336 veces y acierta 7.Se le pasan 2 terremotos de 10."); await expect(page.locator(".te-regla")).toContainText("en 30 días 1 sismo");
-    await perilla.fill("40"); await expect(dice).toHaveText("No suena nuncaSe le pasan 10 terremotos de 10.");
+    await perilla.fill("40"); await expect(dice).toHaveText("No suena nunca.Se le pasan 10 terremotos de 10.");
     await expect(page.locator(".te-grande")).toHaveCount(10);
 });
 
