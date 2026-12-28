@@ -25,7 +25,7 @@ export function Inicio() {
     };
     const local = LOCALES[sel]!;
     return (
-        <section id="inicio" data-parada="" aria-labelledby="in-titulo">
+        <section id="inicio" className="in-portada" data-parada="" aria-labelledby="in-titulo">
             <div className="ancho in-rejilla">
                 <div className="in-texto">
                     <Letrero como="h1" id="in-titulo" lineas={["Sistemas que", "trabajan por", "tu negocio."]} apertura={0.42} tope={128} />

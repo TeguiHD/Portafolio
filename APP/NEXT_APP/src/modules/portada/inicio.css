@@ -1,5 +1,5 @@
-/* La esquina y lo que se ofrece. */
-.viva-portada #inicio { min-height: calc(100svh / var(--z, 1)); padding: 96px 0 40px; }
+/* La esquina y lo que se ofrece. Con clase propia: #inicio es el encabezado de todas las páginas, y esta hoja sigue cargada al salir de la portada. */
+.viva-portada .in-portada { min-height: calc(100svh / var(--z, 1)); padding: 96px 0 40px; }
 .in-rejilla { display: grid; grid-template-columns: minmax(0, 5.4fr) minmax(0, 6.6fr); gap: 20px 28px; align-items: center; }
 .in-texto { position: relative; z-index: 2; }
 .in-texto .bajada { margin: 26px 0 0; }
@@ -31,7 +31,7 @@
 
 @media (max-width: 900px) {
   .in-baja { justify-self: center; }
-  .viva-portada #inicio { padding: 92px 0 24px; min-height: 0; }
+  .viva-portada .in-portada { padding: 92px 0 24px; min-height: 0; }
   .in-rejilla { grid-template-columns: minmax(0, 1fr); }
   .in-texto .bajada { margin-top: 18px; }
   .viva-portada .in-texto .acciones { margin-top: 22px; }

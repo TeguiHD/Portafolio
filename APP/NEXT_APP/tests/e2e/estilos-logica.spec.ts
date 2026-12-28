@@ -35,6 +35,12 @@ test("ninguna clase la definen dos secciones distintas del sitio", () => {
     expect([...donde].filter(([, d]) => d.size > 1).map(([c, d]) => `.${c}: ${[...d].sort().join(" y ")}`).sort()).toEqual([]);
 });
 
+test("#inicio es el encabezado de todas las páginas: ninguna hoja le da estilo sin decir de cuál habla", () => {
+    // El 27-12-2026 la portada le ponía el alto de la pantalla, y al volver de ella Lo que ha fallado, Servicios o Juegos quedaban con un vacío.
+    const malas = archivos(RAIZ).flatMap((f) => [...limpio(f).matchAll(/([^{}]+)\{/g)].flatMap(([, r]) => r!.split(/,(?![^(]*\))/)).filter((s) => /#inicio(?![\w.-])/.test(s.replace(/:(is|not)\([^)]*\)/g, ""))).map((s) => `${f.slice(RAIZ.length + 1)}: ${s.trim()}`));
+    expect(malas).toEqual([]);
+});
+
 test("ninguna animación con el mismo nombre hace dos cosas distintas", () => {
     const cuerpos = new Map<string, Map<string, string>>();
     for (const f of archivos(RAIZ)) for (const [, n, cuerpo] of limpio(f).matchAll(/@keyframes\s+([\w-]+)\s*\{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)) {
