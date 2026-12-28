@@ -1,6 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { CASOS_IA } from "../../src/lib/ia";
+import { portadaIA } from "../../src/lib/portadas-ia";
 
 /**
  * Páginas de los casos de IA (/ia, /ia/voz, /ia/lapiz; Relieve y Tararea tienen las suyas). Cada caso pide solo su permiso (micrófono o cámara) y solo en su
@@ -39,9 +40,9 @@ test.describe("/ia", () => {
         for (const c of CASOS_IA) {
             const t = page.locator(`.jg-lista a[href="/ia/${c.slug}"]`);
             await expect(t).toContainText(c.nombre);
-            const img = t.locator(`img[srcset*="/ia/${c.slug}-640.avif 640w"]`);
+            const img = t.locator(`img[srcset*="${portadaIA(c.slug, 640)} 640w"]`);
             await expect(img).toHaveCount(1);
-            expect((await page.request.get(`/ia/${c.slug}-640.avif`)).status()).toBe(200);
+            expect((await page.request.get(portadaIA(c.slug, 640))).status()).toBe(200);
         }
     });
 

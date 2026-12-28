@@ -1,6 +1,7 @@
 import type { CasoIA } from "@/lib/ia";
 import type { JsonLdObject } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
+import { portadaIA } from "@/lib/portadas-ia";
 
 /** Ancho y alto de las capturas en public/ia (la grande; las de 640 y 960 px tienen la misma proporción). */
 export const CAPTURA_IA: [number, number] = [1280, 720];
@@ -15,7 +16,7 @@ export function aplicacionSchema(c: CasoIA): JsonLdObject {
         name: c.nombre,
         description: c.descripcion,
         url,
-        image: `${SITE_URL}/ia/${c.slug}.avif`,
+        image: `${SITE_URL}${portadaIA(c.slug)}`,
         inLanguage: "es",
         applicationCategory: "MultimediaApplication",
         operatingSystem: "Cualquiera con un navegador actual",

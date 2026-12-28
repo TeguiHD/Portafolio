@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
+import { portadaIA, portadasIA } from "@/lib/portadas-ia";
 import { CASOS_IA, CUANTOS_CASOS } from "@/lib/ia";
 import { aplicacionSchema, CAPTURA_IA } from "@/modules/ia/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
@@ -68,7 +69,7 @@ export default function IA() {
                             <li key={c.slug}>
                                 {/* Sin next/link: cada caso necesita sus propias cabeceras (micrófono, cámara), que solo trae una carga completa. */}
                                 <a className="jg-tarjeta" href={`/ia/${c.slug}`}>
-                                    <img src={`/ia/${c.slug}-640.avif`} srcSet={`/ia/${c.slug}-640.avif 640w, /ia/${c.slug}-960.avif 960w, /ia/${c.slug}.avif 1280w`}
+                                    <img src={portadaIA(c.slug, 640)} srcSet={portadasIA(c.slug)}
                                         sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async"
                                         fetchPriority={i === 0 ? "high" : undefined} loading={i < 2 ? undefined : "lazy"} />
                                     <span className="jg-tarjeta-texto">

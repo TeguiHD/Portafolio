@@ -43,17 +43,17 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "ia-boleta", titulo: "Una boleta, en una tabla", linea: "La IA la lee y las cuentas la revisan", arte: { pantalla: "ia/boleta.avif", centro: 1010 } },
     { nombre: "ia-cuenta", titulo: "Cuenta quién cruza la línea", linea: "Personas y autos, en un video o tu cámara", arte: { pantalla: "ia/cuenta.avif" } },
     { nombre: "ia-lapiz", titulo: "Escribe en el aire", linea: "La IA lee lo que trazas frente a la cámara", arte: { pantalla: "ia/lapiz.avif" } },
-    { nombre: "ia-tararea", titulo: "Tararea y sale en notas", linea: "Escúchalas y bájalas en MIDI", arte: { pantalla: "ia/tararea.avif" } },
-    { nombre: "ia-letra-chica", titulo: "¿Qué dice la letra chica?", linea: "Tu contrato, con la ley chilena al lado y sin subirlo", arte: { pantalla: "ia/letra-chica.avif" } },
+    { nombre: "ia-tararea", titulo: "Tararea y sale en notas", linea: "Escúchalas y bájalas en MIDI", arte: { pantalla: "ia/tararea.avif", centro: 1170 } },
+    { nombre: "ia-letra-chica", titulo: "¿Qué dice la letra chica?", linea: "Tu contrato, con la ley chilena al lado y sin subirlo", arte: { pantalla: "ia/letra-chica.avif", centro: 1170 } },
     { nombre: "ia-angulo", titulo: "¿Cuánto doblas la rodilla?", linea: "La IA lo mide en grados, con tu cámara o un video", arte: { pantalla: "ia/angulo.avif" } },
-    { nombre: "ia-subraya", titulo: "Pregúntale a tu contrato", linea: "Marca la frase que lo dice, en su hoja y sin subir el PDF", arte: { pantalla: "ia/subraya.avif" } },
-    { nombre: "ia-traduce", titulo: "Un traductor que entiende «10 lucas»", linea: "Español de Chile e inglés, sin subir el texto", arte: { pantalla: "ia/traduce.avif" } },
-    { nombre: "ia-trino", titulo: "¿Qué ave está cantando?", linea: "Graba un canto y la IA dice cuál es, entre aves de Chile", arte: { pantalla: "ia/trino.avif" } },
+    { nombre: "ia-subraya", titulo: "Pregúntale a tu contrato", linea: "Marca la frase que lo dice, en su hoja y sin subir el PDF", arte: { pantalla: "ia/subraya.avif", centro: 1170 } },
+    { nombre: "ia-traduce", titulo: "Un traductor que entiende «10 lucas»", linea: "Español de Chile e inglés, sin subir el texto", arte: { pantalla: "ia/traduce.avif", centro: 1170 } },
+    { nombre: "ia-trino", titulo: "¿Qué ave está cantando?", linea: "Graba un canto y la IA dice cuál es, entre aves de Chile", arte: { pantalla: "ia/trino.avif", centro: 1170 } },
     { nombre: "ia-colorea", titulo: "Una foto antigua, en colores", linea: "La IA propone los colores y tú los corriges", arte: { pantalla: "ia/colorea.avif" } },
-    { nombre: "ia-sin-manos", titulo: "Escribe y habla sin manos", linea: "Mueves la cabeza y el teclado escribe", arte: { pantalla: "ia/sin-manos.avif" } },
-    { nombre: "ia-oido", titulo: "Un aviso cuando suena el timbre", linea: "La IA escucha y avisa en pantalla", arte: { pantalla: "ia/oido.avif" } },
-    { nombre: "ia-limpia", titulo: "Quita el ruido de un audio", linea: "Una nota de voz o una clase, sin la gente de fondo", arte: { pantalla: "ia/limpia.avif" } },
-    { nombre: "ia-encuentra", titulo: "Busca en tus fotos escribiendo", linea: "«Un perro en la playa», sin subirlas a ninguna parte", arte: { pantalla: "ia/encuentra.avif" } },
+    { nombre: "ia-sin-manos", titulo: "Escribe y habla sin manos", linea: "Mueves la cabeza y el teclado escribe", arte: { pantalla: "ia/sin-manos.avif", centro: 1170 } },
+    { nombre: "ia-oido", titulo: "Un aviso cuando suena el timbre", linea: "La IA escucha y avisa en pantalla", arte: { pantalla: "ia/oido.avif", centro: 1170 } },
+    { nombre: "ia-limpia", titulo: "Quita el ruido de un audio", linea: "Una nota de voz o una clase, sin la gente de fondo", arte: { pantalla: "ia/limpia.avif", centro: 1170 } },
+    { nombre: "ia-encuentra", titulo: "Busca en tus fotos escribiendo", linea: "«Un perro en la playa», sin subirlas a ninguna parte", arte: { pantalla: "ia/encuentra.avif", centro: 1170 } },
     { nombre: "ia-relieve", titulo: "Tu foto, en 3D", linea: "La IA calcula qué tan lejos está cada punto", arte: { pantalla: "ia/relieve.avif" } },
     { nombre: "investigacion", titulo: "Pruebas que puedes hacer tú", linea: "Experimentos con su método y sus límites", arte: barrio("mirador") },
     { nombre: "investigacion-aprende", titulo: "Un modelo que aprende a escribir", linea: "Entrénalo desde cero en tu navegador", arte: { cuadros: ["aprende.png"] } },
@@ -86,7 +86,7 @@ function pagina(t: Tarjeta) {
     const a = t.arte, arte = "lamina" in a
         ? `<img class="lamina" src="${dato(`public/${a.lamina}`)}" style="width:${a.ancho ?? 660}px;right:${-30 + (a.dx ?? 0)}px;bottom:${22 + (a.dy ?? 0)}px">`
         : "cuadros" in a ? a.cuadros.map((c, i) => `<img class="cuadro" src="${dato(lugar(c))}" style="width:${a.cuadros.length > 1 ? 400 : 510}px;right:${i ? 44 : a.cuadros.length > 1 ? 190 : 44}px;top:${i ? 264 : a.cuadros.length > 1 ? 44 : 96}px">`).join("")
-        : `<div class="pantalla"><img src="${dato(lugar(a.pantalla))}" style="left:${(a.centro ?? 800) - 560}px"></div>`;
+        : `<div class="pantalla${a.pantalla.startsWith("ia/") ? " clara" : ""}"><img src="${dato(lugar(a.pantalla))}" style="left:${(a.centro ?? 800) - 560}px"></div>`;
     return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Archivo;src:url(${dato("src/fuentes/archivo-devnico.woff2", "font/woff2")});font-weight:400 800;font-stretch:62% 125%}
 *{box-sizing:border-box;margin:0}body{position:relative;width:1200px;height:630px;overflow:hidden;background:#0f1a31;color:#f3efe4;font-family:Archivo,sans-serif}
@@ -95,6 +95,8 @@ function pagina(t: Tarjeta) {
 .lamina,.cuadro{position:absolute}.cuadro{border-radius:16px;box-shadow:0 24px 60px -18px #000}
 .pantalla{position:absolute;inset:0 0 74px;overflow:hidden}.pantalla img{position:absolute;top:0;width:1120px;height:630px;object-fit:cover;object-position:50% 40%}
 .pantalla::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f1a31 32%,#0f1a31f2 42%,#0f1a3199 52%,#0f1a3100 66%)}
+/* Las capturas de IA son claras: el fondo oscuro cubre todo el ancho del título. */
+.clara::after{background:linear-gradient(90deg,#0f1a31 50%,#0f1a31e6 55%,#0f1a3100 66%)}
 .texto{position:absolute;left:64px;top:56px;width:${"lamina" in a ? 560 : 540}px;height:400px;display:flex;flex-direction:column}
 .marca{font-size:36px;font-weight:800;font-stretch:112%;letter-spacing:-.02em}.marca i{font-style:normal;color:#5eead4}
 h1{margin-top:auto;padding-top:26px;font-size:92px;font-weight:800;line-height:.98;letter-spacing:-.035em;text-wrap:balance;text-shadow:0 0 30px #0f1a31}
