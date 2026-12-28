@@ -1,9 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useRef, useState } from "react";
+import { recordarMotivo } from "@/lib/contacto/motivos";
+import { pedidoDeArreglo } from "@/lib/indice/pedido";
 
 interface ControlRespuesta { id: string; nombre: string; grupo: "seguridad" | "basicos"; cumple: boolean; porQue: string; arreglo: string; pctIndice: number | null }
 interface Respuesta { url: string; urlFinal: string; puntaje: number; percentil: number; sitiosIndice: number; controles: ControlRespuesta[] }
+
+const sitio = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
 /**
  * El revisor: los doce controles del índice sobre el sitio que escribas, comparados con los sitios públicos medidos.
@@ -48,7 +53,7 @@ export function Revisor() {
                 <div className="ix-revisor-resultado" ref={resultado} tabIndex={-1} aria-labelledby={`${id}-total`}>
                     <p id={`${id}-total`} className="ix-revisor-total"><b>{r.puntaje}</b> de 12 controles</p>
                     <p className="ix-revisor-comparado">
-                        {r.urlFinal.replace(/^https?:\/\//, "").replace(/\/$/, "")} cumple más controles que el {r.percentil} % de los {r.sitiosIndice} sitios públicos del índice.
+                        {sitio(r.urlFinal)} cumple más controles que el {r.percentil} % de los {r.sitiosIndice} sitios públicos del índice.
                     </p>
                     <ul className="ix-controles">
                         {r.controles.map((c) => (
@@ -62,10 +67,10 @@ export function Revisor() {
                             </li>
                         ))}
                     </ul>
+                    {fallas.length > 0 && <p className="ix-pedir"><Link className="boton lleno" href="/contacto#hablemos-arreglar" onClick={() => recordarMotivo("arreglar", pedidoDeArreglo(sitio(r.urlFinal), fallas.map((c) => c.nombre), r.controles.length))}>Pedir ayuda para arreglarlo</Link></p>}
                     <p className="ix-enlaces">
                         <a className="enlace-ir" href={`/herramientas/dns?dominio=${encodeURIComponent(new URL(r.urlFinal).hostname.replace(/^www\./, ""))}&ver=correo`}>Revisar el correo de este dominio</a>
                         <a className="enlace-ir" href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(r.urlFinal)}&form_factor=mobile`} target="_blank" rel="noopener noreferrer">Medir velocidad y accesibilidad en PageSpeed Insights</a>
-                        {fallas.length > 0 && <a className="enlace-ir" href="/#contacto">Pedir ayuda para arreglarlo</a>}
                     </p>
                 </div>
             )}

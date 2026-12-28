@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useSeccion } from "@/modules/esqueleto/Secciones";
 
-const PARADAS = [["proyectos", "Proyectos"], ["decisiones", "Decisiones"], ["herramientas", "Herramientas"], ["indice", "Índice"], ["blog", "Noticias"], ["juegos", "Juegos"], ["contacto", "Contacto"]] as const;
+const PARADAS = [["decisiones", "Decisiones"], ["indice", "Índice"], ["herramientas", "Herramientas"], ["juegos", "Juegos"], ["contacto", "Contacto"]] as const;
 
 /**
  * La calle que une las paradas. El colectivo es `position: sticky`: queda a media pantalla y es la página la que pasa, así que

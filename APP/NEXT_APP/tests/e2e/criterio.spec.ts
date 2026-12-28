@@ -71,6 +71,17 @@ test.describe("Hablemos", () => {
         await page.locator("#nb-hablar").click(); await page.locator("#nb-sub-hablemos").getByText(MOTIVOS[2]!.nombre).click();
         await expect(page).toHaveURL(/\/contacto$/); await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[2]!.cuenta.slice(0, 30));
     });
+    test("quien revisó su sitio y pide ayuda llega con el sitio y las fallas ya escritas", async ({ page }) => {
+        const control = (id: string, nombre: string, cumple: boolean) => ({ id, nombre, grupo: "seguridad", cumple, porQue: "", arreglo: "", pctIndice: null });
+        await page.route("**/api/indice/revisar", (r) => r.fulfill({ json: { url: "ejemplo.cl", urlFinal: "https://ejemplo.cl/", puntaje: 1, percentil: 3, sitiosIndice: 700, controles: [control("a", "HTTPS", true), control("b", "HSTS", false), control("c", "Idioma declarado", false)] } }));
+        await page.goto("/indice-web-chilena/revisa-tu-sitio");
+        await page.getByLabel("Dirección del sitio").fill("ejemplo.cl"); await page.getByRole("button", { name: "Revisar", exact: true }).click();
+        await page.getByRole("link", { name: "Pedir ayuda para arreglarlo" }).click();
+        await expect(page.getByRole("dialog", { name: "Algo que ya existe y falla" })).toBeVisible();
+        await expect(page.locator("#ct-mensaje")).toHaveValue("Revisé ejemplo.cl y no cumple 2 de los 3 controles: HSTS, Idioma declarado. Quiero arreglarlo.");
+        await expect(page).toHaveURL(/\/contacto$/);
+    });
+
     // Con la página abierta desde antes de un despliegue, Next recarga el destino entero y bota lo que va después de «#».
     test("el motivo llega aunque el sitio haya cambiado de versión con la página abierta", async ({ page }) => {
         let cambiadas = 0;

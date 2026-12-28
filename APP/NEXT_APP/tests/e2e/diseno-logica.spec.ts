@@ -16,8 +16,12 @@ test("lo elegido tampoco se marca con una barrita de color dibujada al costado",
     // La misma franja, hecha con ::before: angosta, de color y pegada al borde. El escritorio imita la selección de Windows 11.
     const barritas = archivos.filter((a) => a.f.endsWith(".css") && !a.f.includes("escritorio")).flatMap((a) => [...a.t.matchAll(/([^{}]*::(?:before|after))[^{}]*\{([^}]*)\}/g)]
         .filter(([, , r]) => /(^|[;\s])width: *[2-6]px/.test(r!) && /background: *(var\(--(boton|acento|oro)|#)/.test(r!) && /(left|right|inset-inline-(start|end)): *-?[0-4](px)?[;\s]|inset: *[^;]* 0(px)?;/.test(`${r!};`)).map((m) => `${a.f}: ${m[1]!.trim().slice(-60)}`));
-    // La de Servicios es el cursor de lo que se está escribiendo.
-    expect(barritas.filter((b) => !b.endsWith(".sv-consulta span::after"))).toEqual([]);
+    expect(barritas).toEqual([]);
+});
+
+test("ninguna cifra va dibujada solo con el contorno", () => {
+    // Números enormes y huecos, con una línea que se desvanece al lado: adorno de plantilla. El escritorio y el blog no entran: ahí el contorno es letra.
+    expect(archivos.filter((a) => /modules\/(servicios|sobre-mi|como-se-hizo|portada|fallas|decisiones)\//.test(a.f) && /text-stroke/.test(a.t)).map((a) => a.f)).toEqual([]);
 });
 
 test("las preguntas del panel no abren una ventana sobre otra", () => {

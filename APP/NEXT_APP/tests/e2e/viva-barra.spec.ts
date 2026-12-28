@@ -34,10 +34,10 @@ test.describe("Materia viva: barra", () => {
 
     test("marca la sección actual", async ({ page }) => {
         await page.goto(RUTA);
-        const enlace = page.locator("#nb-ir").getByRole("link", { name: "Blog" });
+        const enlace = page.locator("#nb-ir").getByRole("button", { name: "Juegos" });
         await expect(enlace).not.toHaveAttribute("aria-current", /.+/);
-        await page.locator("#blog").scrollIntoViewIfNeeded();
-        await page.evaluate(() => document.getElementById("blog")!.scrollIntoView({ block: "center" }));
+        await page.locator("#juegos").scrollIntoViewIfNeeded();
+        await page.evaluate(() => document.getElementById("juegos")!.scrollIntoView({ block: "center" }));
         await expect(enlace).toHaveAttribute("aria-current", "location");
     });
 

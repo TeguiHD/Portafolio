@@ -17,7 +17,7 @@
 
 /* Una parada: el punto sobre la calle, el letrero, lo que hay ahí y su maqueta. */
 .viva-portada .par { display: block; padding: 88px 0; }
-.par::before { content: ""; position: absolute; z-index: 1; left: calc(var(--via-x) + 3px); top: 148px; width: 18px; height: 18px; border-radius: 50%; background: var(--fondo); border: 4px solid var(--txt); }
+.rec .par::before { content: ""; position: absolute; z-index: 1; left: calc(var(--via-x) + 3px); top: 148px; width: 18px; height: 18px; border-radius: 50%; background: var(--fondo); border: 4px solid var(--txt); }
 .par-rejilla { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px 56px; align-items: start; }
 .par-vuelta { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .par-texto { padding-top: 44px; }
@@ -32,8 +32,8 @@
 
 /* Para el primer pintado, lo que está lejos ocupa su lugar sin calcularse: así la esquina aparece antes. Recorrido lo apaga al
    terminar la carga, y :target apenas alguien salta a una sección: con altos aproximados, el salto se pasaría de largo. */
-.casa:not(:has(:target)) .rec[data-lejos] > .par:not(#proyectos) { content-visibility: auto; contain-intrinsic-size: auto none auto 1150px; }
-@media (max-width: 900px) { .casa:not(:has(:target)) .rec[data-lejos] > .par:not(#proyectos) { contain-intrinsic-size: auto none auto 1700px; } }
+.casa:not(:has(:target)) .rec[data-lejos] > .par:not(#decisiones) { content-visibility: auto; contain-intrinsic-size: auto none auto 1150px; }
+@media (max-width: 900px) { .casa:not(:has(:target)) .rec[data-lejos] > .par:not(#decisiones) { contain-intrinsic-size: auto none auto 1700px; } }
 
 @media (max-width: 1440px) {
   .rec { --via-x: 22px; }
@@ -43,7 +43,7 @@
   .rec { --via-x: -2px; }
   .viva .casa .rec .ancho { width: auto; margin-inline: 34px var(--margen); }
   .viva-portada .par { padding: 56px 0; }
-  .par::before { top: 62px; }
+  .rec .par::before { top: 62px; }
   .par-rejilla, .par-vuelta { grid-template-columns: minmax(0, 1fr); }
   .par-texto { padding-top: 0; order: -1; }
   .par-texto > p { font-size: 17.5px; margin-top: 18px; }

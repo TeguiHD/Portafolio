@@ -303,7 +303,7 @@ test.describe("la esquina se toca", () => {
         await page.setViewportSize({ width: ancho, height: alto });
         await page.goto(PORTADA);
         await lista(page);
-        for (const nombre of ["Cuéntame tu idea", "Ver lo que ya funciona"]) {
+        for (const nombre of ["Cuéntame tu idea", "Revisar mi sitio gratis"]) {
             const recibe = await page.locator("#inicio").getByRole("link", { name: nombre }).evaluate((e) => {
                 const b = e.getBoundingClientRect(), arriba = document.elementFromPoint(b.left + b.width / 2, b.bottom - 3);
                 return arriba === e || e.contains(arriba);

@@ -77,9 +77,9 @@ test.describe("/ia", () => {
         expect(mal).toEqual([]);
     });
 
-    test("la portada lleva a los casos", async ({ page }) => {
+    test("desde la portada se llega a los casos por el pie", async ({ page }) => {
         await page.goto("/");
-        await expect(page.locator('#rincones a[href="/ia"]')).toHaveCount(1);
+        await expect(page.getByRole("contentinfo").locator('a[href="/ia"]')).toHaveCount(1);
     });
 });
 

@@ -8,5 +8,5 @@ export const ENLACES: EnlaceBarra[] = [
     { href: "/herramientas", texto: "Herramientas", menu: "herramientas", secciones: ["herramientas"] },
     { href: "/juegos", texto: "Juegos", menu: "juegos", secciones: ["juegos"] },
     { href: "/indice-web-chilena", texto: "Laboratorio", menu: "laboratorio", ademas: ["/ia", "/investigacion", "/3d", "/como-se-hizo"], secciones: ["indice"] },
-    { href: "/blog", texto: "Blog", secciones: ["blog"] },
+    { href: "/blog", texto: "Blog" },
 ];

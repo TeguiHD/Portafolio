@@ -6,7 +6,7 @@ import { hidratada, PORTADA } from "./viva-utils";
 
 /** La portada es un recorrido por el barrio. Diseño: docs/superpowers/specs/2026-12-22-barrio-design.md. */
 
-const PARADAS = ["proyectos", "decisiones", "herramientas", "indice", "blog", "juegos", "contacto"];
+const PARADAS = ["decisiones", "indice", "herramientas", "juegos", "contacto"];
 const maqueta = (page: Page, nombre: string) => page.locator(`.mq[data-maqueta="${nombre}"]`);
 /** Contraste WCAG entre dos colores «rgb(…)». */
 function contraste(a: string, b: string): number {
@@ -29,23 +29,24 @@ test.describe("letrero", () => {
 });
 
 test.describe("portada", () => {
-    test("un solo título, la bajada dice qué se hace y para quién, y las siete paradas van en orden", async ({ page }) => {
+    test("un solo título, la bajada dice qué se hace y para quién, los proyectos van primero y las paradas, en orden", async ({ page }) => {
         const errores: string[] = [];
         page.on("pageerror", (e) => errores.push(String(e)));
         await page.goto(PORTADA);
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sistemas que trabajan por tu negocio.");
         await expect(page.locator("#inicio .bajada")).toContainText("sistemas internos, IA que lee documentos, tiendas en línea y herramientas a medida para empresas en Chile");
-        expect(await page.locator(".rec section[data-parada]").evaluateAll((ss) => ss.map((s) => s.id))).toEqual(PARADAS);
+        expect(await page.locator("main section[data-parada]").evaluateAll((ss) => ss.map((s) => s.id))).toEqual(["inicio", "proyectos", "historia", ...PARADAS]);
         expect(errores).toEqual([]);
     });
 
     test("cada parada tiene su título y se llega a ella desde un enlace", async ({ page }) => {
         await page.goto(PORTADA);
-        for (const id of PARADAS) await expect(page.locator(`#${id}`).getByRole("heading", { level: 2 }).first(), id).toBeAttached();
-        await page.getByRole("link", { name: "Ver lo que ya funciona" }).click();
-        await expect(page).toHaveURL(/#proyectos$/);
+        for (const id of ["proyectos", ...PARADAS]) await expect(page.locator(`#${id}`).getByRole("heading", { level: 2 }).first(), id).toBeAttached();
+        await page.goto(`${PORTADA}#proyectos`);
         await expect(page.locator("#pr-titulo")).toBeInViewport();
+        await page.locator("#inicio").getByRole("link", { name: "Revisar mi sitio gratis" }).click();
+        await expect(page).toHaveURL(/\/indice-web-chilena\/revisa-tu-sitio$/);
     });
 
     test("el colectivo avanza con la página y anuncia la parada que sigue, para el lado que vas", async ({ page }) => {
@@ -53,13 +54,13 @@ test.describe("portada", () => {
         await page.goto(PORTADA);
         await hidratada(page);
         const auto = page.locator(".rec-auto"), ir = (id: string) => page.evaluate((i) => { document.documentElement.style.scrollBehavior = "auto"; document.getElementById(i)!.scrollIntoView({ block: "center" }); }, id);
-        await ir("herramientas");
+        await ir("decisiones");
         await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Índice/);
-        await ir("blog");
+        await ir("herramientas");
         await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Juegos/);
         await ir("indice");
         await expect(auto).toHaveAttribute("data-sube", "true");
-        await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Herramientas/);
+        await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Decisiones/);
         // Es un adorno: para el lector de pantalla y el teclado no existe.
         await expect(page.locator(".rec-via")).toHaveAttribute("aria-hidden", "true");
     });
@@ -95,7 +96,7 @@ test.describe("portada", () => {
             const pares = await page.evaluate(() => {
                 const fondo = getComputedStyle(document.body).backgroundColor;
                 const de = (s: string) => { const e = document.querySelector(s)!, c = getComputedStyle(e); return [s, c.color, c.backgroundColor === "rgba(0, 0, 0, 0)" ? fondo : c.backgroundColor] as const; };
-                return [".bajada", ".py-nombres [aria-selected=false]", ".elige [aria-selected=false]", ".boton.lleno", ".he-cajones [aria-selected=false]", ".pun figcaption span", ".rin-otros span"].map(de);
+                return [".bajada", ".py-nombres [aria-selected=false]", ".elige [aria-selected=false]", ".boton.lleno", ".he-cajones [aria-selected=false]", ".pun figcaption span"].map(de);
             });
             for (const [s, a, b] of pares) expect(contraste(a, b), `${tema}: ${s} ${a} sobre ${b}`).toBeGreaterThanOrEqual(4.5);
         }
@@ -175,11 +176,11 @@ test.describe("portada: herramientas", () => {
     });
 });
 
-test.describe("portada: índice y noticias", () => {
+test.describe("portada: índice", () => {
     test("elegir una categoría enciende sus puntos, dice su mediana y ofrece verla", async ({ page }) => {
         await page.goto(PORTADA);
         await hidratada(page);
-        const g = page.getByRole("group", { name: "Destacar una categoría" }), todos = await page.locator(".pun figcaption b").innerText();
+        const g = page.getByRole("group", { name: "Destacar una categoría" }), todos = (await page.locator(".pun figcaption b").textContent())!; // innerText viene vacío mientras la sección no se calcula
         await g.getByRole("button").nth(1).click();
         await expect(g.getByRole("button").nth(1)).toHaveAttribute("aria-pressed", "true");
         await expect(page.locator(".pun figcaption b")).not.toHaveText(todos);
@@ -188,20 +189,12 @@ test.describe("portada: índice y noticias", () => {
         await g.getByRole("button", { name: /^Todos/ }).click();
         await expect(page.locator(".pun figcaption b")).toHaveText(todos);
     });
-
-    test("hay titulares con su fuente, o se dice que no cargaron; y siempre se llega al blog", async ({ page }) => {
-        await page.goto(PORTADA);
-        const blog = page.locator("#blog");
-        await expect(blog.getByRole("link", { name: "Leer el blog" })).toHaveAttribute("href", "/blog");
-        const filas = blog.locator(".no-lista li");
-        if (await filas.count()) for (const f of await filas.all()) { await expect(f.locator("a")).toHaveAttribute("href", /^https:|^\/blog/); expect(((await f.locator("small").textContent()) ?? "").trim()).not.toBe(""); }
-        else await expect(blog).toContainText("Los titulares no cargaron");
-    });
 });
 
 test.describe("maquetas del barrio", () => {
     test.use({ viewport: { width: 1440, height: 900 } });
     const verla = async (page: Page, nombre: string) => {
+        await expect(page.locator(".rec")).not.toHaveAttribute("data-lejos"); // con los altos ya calculados: antes, el salto queda corrido
         await page.evaluate((n) => { document.documentElement.style.scrollBehavior = "auto"; document.querySelector(`.mq[data-maqueta="${n}"]`)!.scrollIntoView({ block: "center" }); }, nombre);
         await expect(maqueta(page, nombre)).toHaveAttribute("data-viva", "", { timeout: 25_000 });
     };
@@ -210,7 +203,7 @@ test.describe("maquetas del barrio", () => {
         const laminas: string[] = [];
         page.on("request", (r) => { if (/\/barrio\/.*\.avif/.test(r.url())) laminas.push(r.url()); });
         await page.goto(PORTADA);
-        for (const n of ["ferreteria", "mirador", "kiosko", "plaza", "puerta"]) await verla(page, n);
+        for (const n of ["mirador", "ferreteria", "plaza", "puerta"]) await verla(page, n);
         expect(laminas.length).toBeGreaterThan(0);
         expect(laminas.filter((u) => /dia/.test(u)), "de noche no se piden las de día").toEqual([]);
     });
@@ -317,7 +310,7 @@ test.describe("portada: las secciones de abajo se calculan al acercarse", () => 
             const mirar = () => { const h = document.querySelector<HTMLElement>("#historia"); if (h?.nextElementSibling && document.readyState === "complete") { const v = [h.dataset.viva !== undefined, Math.round(h.nextElementSibling!.getBoundingClientRect().top - h.getBoundingClientRect().top)] as [boolean, number], u = w.altos.at(-1); if (!u || u[0] !== v[0] || u[1] !== v[1]) w.altos.push(v); } requestAnimationFrame(mirar); };
             requestAnimationFrame(mirar);
         });
-        await page.goto(PORTADA); await page.waitForTimeout(300); await page.mouse.wheel(0, 400); await expect(page.locator("#historia")).toHaveAttribute("data-viva", "", { timeout: 15_000 }); await page.waitForTimeout(500);
+        await page.goto(PORTADA); await page.waitForTimeout(300); await page.mouse.wheel(0, 400); await page.waitForTimeout(400); await page.evaluate(() => document.querySelector("#historia")!.scrollIntoView({ block: "center", behavior: "instant" })); await expect(page.locator("#historia")).toHaveAttribute("data-viva", "", { timeout: 15_000 }); await page.waitForTimeout(500);
         const altos = await page.evaluate(() => (window as unknown as { altos: [boolean, number][] }).altos), apagada = altos.filter(([v]) => !v).at(-1), encendidas = altos.filter(([v]) => v);
         expect(apagada, "se alcanzó a medir apagada").toBeTruthy(); for (const [, alto] of encendidas) expect(Math.abs(alto - apagada![1])).toBeLessThanOrEqual(1);
     });
@@ -327,11 +320,11 @@ test.describe("portada: las secciones de abajo se calculan al acercarse", () => 
         await page.goto(PORTADA); await expect(page.locator(".rec")).not.toHaveAttribute("data-lejos");
     });
 
-    test("con el teclado se pasa de Proyectos a Decisiones y a Herramientas, y lo enfocado queda a la vista", async ({ page }) => {
+    test("con el teclado se salta la historia, se pasa a Decisiones y a Herramientas, y lo enfocado queda a la vista", async ({ page }) => {
         await page.goto(PORTADA); await hidratada(page);
-        await page.locator("#pr-ir").focus(); await page.keyboard.press("Tab");
+        await page.getByRole("link", { name: "Saltar la historia" }).focus(); await page.keyboard.press("Enter"); await expect(page).toHaveURL(/#decisiones$/); await page.keyboard.press("Tab");
         await expect(page.locator("#decisiones :focus")).toBeInViewport();
-        for (let i = 0; i < 8 && !(await page.locator("#herramientas :focus").count()); i++) await page.keyboard.press("Tab");
+        for (let i = 0; i < 30 && !(await page.locator("#herramientas :focus").count()); i++) await page.keyboard.press("Tab");
         await expect(page.locator("#herramientas :focus")).toBeInViewport();
     });
 });

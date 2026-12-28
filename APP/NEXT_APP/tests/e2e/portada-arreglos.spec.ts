@@ -8,12 +8,6 @@ const alPie = (page: Page) => page.evaluate(() => window.scrollTo(0, document.do
 
 test.describe("Portada: arreglos de la revisión de diseño", () => {
 
-    test("el blog de la portada no muestra cotizaciones", async ({ page }) => {
-        await page.goto(PORTADA);
-        await page.locator("#blog").scrollIntoViewIfNeeded();
-        await expect(page.locator("#blog")).not.toContainText(/Bitcoin|Dólar|\bUF\b/);
-    });
-
     test("el pie permite pausar el movimiento y lo recuerda", async ({ page }) => {
         await page.goto(PORTADA);
         await alPie(page);

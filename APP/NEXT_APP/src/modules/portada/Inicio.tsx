@@ -32,7 +32,7 @@ export function Inicio() {
                     <p className="bajada">Soy Nicoholas. Hago sistemas internos, IA que lee documentos, tiendas en línea y herramientas a medida para empresas en Chile. Cuando algo falla, respondo: <Link href="/fallas">esto es lo que ha fallado aquí</Link>.</p>
                     <div className="acciones">
                         <a href="#contacto" className="boton lleno">Cuéntame tu idea</a>
-                        <a href="#proyectos" className="boton linea">Ver lo que ya funciona</a>
+                        <Link href="/indice-web-chilena/revisa-tu-sitio" className="boton linea">Revisar mi sitio gratis</Link>
                     </div>
                 </div>
                 <div className="in-escena">
@@ -45,10 +45,6 @@ export function Inicio() {
                     </div>
                     <p className="elige-ejemplo" id="elige-panel" role="tabpanel" aria-labelledby={`elige-${sel}`}><Link href={local.href}>{local.frase}</Link></p>
                 </div>
-                <a className="in-baja" href="#historia">
-                    <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M8 2.5v10M3.5 8.2 8 12.7l4.5-4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                    Mira una noche de trabajo
-                </a>
             </div>
         </section>
     );

@@ -66,9 +66,15 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
     };
 
     // El menú «Hablemos» abre esto con el motivo elegido. El manejador del último render: `abrir` cambia con cada uno.
-    const conMotivo = useRef((m: Motivo) => { void m; });
-    useEffect(() => { conMotivo.current = (m) => { setMotivo(m); abrir(); }; });
-    useEffect(() => alPedirContacto((m) => conMotivo.current(m)), []);
+    const conMotivo = useRef((m: Motivo, mensaje?: string) => { void m; void mensaje; });
+    useEffect(() => {
+        conMotivo.current = (m, mensaje) => {
+            setMotivo(m); abrir();
+            // Lo que ya se sabe parte escrito, sin pisar lo que la persona haya puesto.
+            const caja = dialogo.current?.querySelector<HTMLTextAreaElement>("#ct-mensaje"); if (mensaje && caja && !caja.value) caja.value = mensaje;
+        };
+    });
+    useEffect(() => alPedirContacto((m, mensaje) => conMotivo.current(m, mensaje)), []);
 
     // Si el envío falla con el formulario ya cerrado, se vuelve a abrir: lo escrito sigue ahí y el motivo queda a la vista.
     const avisarFallo = (texto: string) => { setFallo(texto); const d = dialogo.current; if (d && !d.open) d.showModal(); };

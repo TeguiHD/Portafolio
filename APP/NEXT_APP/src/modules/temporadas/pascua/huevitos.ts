@@ -14,7 +14,7 @@ export interface Escondite {
 }
 
 export const ESCONDITES: readonly Escondite[] = [
-    { ruta: "/", ancla: "#rincones", lugar: { top: "9%", right: "5%" }, color: "#c4b5fd" },
+    { ruta: "/", ancla: "#juegos", lugar: { top: "9%", right: "5%" }, color: "#c4b5fd" },
     { ruta: "/juegos", ancla: "#como-funciona", lugar: { top: "14%", right: "6%" }, color: "#86efac" },
     { ruta: "/herramientas", ancla: ".ht-destacadas", lugar: { top: "-6px", right: "0" }, color: "#f9a8d4" },
     { ruta: "/blog", ancla: "#radar", lugar: { bottom: "9%", left: "5%" }, color: "#93c5fd" },

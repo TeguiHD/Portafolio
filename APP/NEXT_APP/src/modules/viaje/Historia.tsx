@@ -146,7 +146,7 @@ export function Historia() {
                 {paso(0, "noche", <>
                     <h2 id="hi-titulo">Cierras, y el trabajo sigue</h2>
                     <p>Son las ocho: bajas la cortina y te vas. Los sistemas quedan trabajando. Mira qué hacen hasta la mañana.</p>
-                    <a className="hi-salta" href="#proyectos">Saltar la historia</a>
+                    <a className="hi-salta" href="#decisiones">Saltar la historia</a>
                 </>)}
                 {paso(1, "noche", <>
                     <h3>Entra un pedido</h3>
@@ -175,7 +175,7 @@ export function Historia() {
                 {paso(5, undefined, <>
                     <h3>Eso es lo que hago</h3>
                     <p>Sistemas, inteligencia artificial, tiendas y herramientas. Toca un lugar para ver ese trabajo.</p>
-                    <div className="acciones"><a href="#contacto" className="boton lleno">Cuéntame tu idea</a><a href="#proyectos" className="boton linea">Ver proyectos</a></div>
+                    <div className="acciones"><a href="#contacto" className="boton lleno">Cuéntame tu idea</a></div>
                 </>)}
             </ol>
             <div className="hi-escena" ref={escena}>

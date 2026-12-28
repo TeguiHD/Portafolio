@@ -17,20 +17,23 @@ export const pedirContacto = (id: string) => !dispatchEvent(new CustomEvent(AVIS
 
 /**
  * El motivo también se guarda un momento en la pestaña. Si el sitio cambió de versión con la página abierta, Next pide la página de
- * destino entera y bota lo que va después de «#»: sin esto se llegaba a Contacto con el formulario cerrado.
+ * destino entera y bota lo que va después de «#»: sin esto se llegaba a Contacto con el formulario cerrado. `mensaje` es lo que ya se
+ * sabe (el sitio revisado y lo que no cumple), para que nadie lo tenga que copiar.
  */
 const VIGENCIA = 30_000;
-export function recordarMotivo(id: string): void { try { sessionStorage.setItem(AVISO, `${Date.now()} ${id}`); } catch { /* sin almacenamiento queda la dirección */ } }
-function motivoGuardado(): Motivo | null {
+export function recordarMotivo(id: string, mensaje = ""): void { try { sessionStorage.setItem(AVISO, JSON.stringify([Date.now(), id, mensaje])); } catch { /* sin almacenamiento queda la dirección */ } }
+interface Guardado { motivo: Motivo; mensaje: string }
+function motivoGuardado(): Guardado | null {
     try {
-        const [cuando, id] = (sessionStorage.getItem(AVISO) ?? "").split(" "); sessionStorage.removeItem(AVISO);
-        return id && Math.abs(Date.now() - Number(cuando)) < VIGENCIA ? motivo(id) : null;
+        const [cuando, id, mensaje] = JSON.parse(sessionStorage.getItem(AVISO) ?? "[]") as [number?, string?, string?]; sessionStorage.removeItem(AVISO);
+        const m = id && Math.abs(Date.now() - Number(cuando)) < VIGENCIA ? motivo(id) : null;
+        return m && { motivo: m, mensaje: typeof mensaje === "string" ? mensaje : "" };
     } catch { return null; }
 }
 /** El formulario escucha los pedidos y el motivo con que se llegó en la dirección (/contacto#hablemos-nuevo). */
-export function alPedirContacto(abrir: (m: Motivo) => void): () => void {
+export function alPedirContacto(abrir: (m: Motivo, mensaje?: string) => void): () => void {
     const oir = (e: Event) => { const m = motivo((e as CustomEvent<string>).detail); if (m) { e.preventDefault(); abrir(m); } };
-    const mirar = () => { const guardado = motivoGuardado(), m = location.hash.startsWith(PREFIJO) ? motivo(location.hash.slice(PREFIJO.length)) : guardado; if (m) { history.replaceState(history.state, "", location.pathname + location.search); abrir(m); } };
+    const mirar = () => { const guardado = motivoGuardado(), m = location.hash.startsWith(PREFIJO) ? motivo(location.hash.slice(PREFIJO.length)) : guardado?.motivo; if (m) { history.replaceState(history.state, "", location.pathname + location.search); abrir(m, guardado?.motivo === m ? guardado.mensaje : ""); } };
     addEventListener(AVISO, oir); addEventListener("hashchange", mirar); mirar();
     return () => { removeEventListener(AVISO, oir); removeEventListener("hashchange", mirar); };
 }

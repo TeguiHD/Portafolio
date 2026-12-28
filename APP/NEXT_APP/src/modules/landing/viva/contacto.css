@@ -10,5 +10,4 @@
 @media (max-width: 480px) { .ct-fila { display: grid; } .viva .ct-fila .boton { justify-content: center; } .ct-correo { justify-content: space-between; font-size: clamp(14px, 4.2vw, 16.5px); } }
 /* /contacto: la misma sección, sola. */
 .viva-portada .pagina-contacto .par { min-height: calc(92svh / var(--z, 1)); padding: 130px 0 60px; }
-.pagina-contacto .par::before { display: none; }
 @media (max-width: 900px) { .viva-portada .viva-portada .pagina-contacto .par { padding-top: 96px; } }

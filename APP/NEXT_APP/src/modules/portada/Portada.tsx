@@ -6,28 +6,24 @@ import { Decisiones } from "./Decisiones";
 import { Proyectos } from "./Proyectos";
 import { Herramientas } from "./Herramientas";
 import { Indice } from "./Indice";
-import { Noticias } from "./Noticias";
 import { Juegos } from "./Juegos";
-import { Rincones } from "./Rincones";
 import { Firma } from "./Firma";
 import "./portada.css";
 
-/** La portada es un barrio y bajar por ella es recorrerlo: la esquina, una noche contada en seis pasos y una parada por cada cosa que hay en el sitio. */
+/** Primero lo que ya funciona: quien busca a quién contratar no debería bajar siete pantallas para verlo. Después, la noche contada en seis pasos y una parada por cada cosa que hay en el sitio. */
 export function Portada() {
     return (
         <>
             <Inicio />
+            <Proyectos />
             <Historia />
             <Recorrido>
-                <Proyectos />
                 <Decisiones />
-                <Herramientas />
                 <Indice />
-                <Noticias />
+                <Herramientas />
                 <Juegos />
                 <Contacto />
             </Recorrido>
-            <Rincones />
             <Firma />
         </>
     );
