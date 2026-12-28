@@ -1,5 +1,5 @@
 import "server-only";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { hoyEnChile } from "@/lib/ia-propia/index.server";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
@@ -68,6 +68,9 @@ export async function suscripcionesDe(cuentaId: string, yaMismo = false): Promis
 export const laPrincipal = (l: Suscripcion[]): Suscripcion | null => l.find((s) => vigente(s)) ?? l.find((s) => s.estado === "activa" || s.estado === "pausada") ?? l[0] ?? null;
 
 export type Fallo = { error: string; status: number };
+/** Lo que demora, a lo más, abrir la página de pago. Pasado esto, una suscripción sin número de Mercado Pago quedó a medias. */
+const ABRIENDO = 2 * 60_000;
+const OTRA_ABIERTA: Fallo = { error: "Ya se está abriendo la página de pago en otra pestaña. Espera un momento y vuelve a intentarlo.", status: 409 };
 const SIN_RESPUESTA: Fallo = { error: "Mercado Pago no respondió. Vuelve a intentarlo en un minuto.", status: 502 };
 
 /** Crea la suscripción en Mercado Pago y devuelve la página donde se paga. */
@@ -76,7 +79,11 @@ export async function empezar(cuentaId: string, correo: string, plan: AjustesPla
     if (l.some((s) => s.estado === "activa" || s.estado === "pausada")) return { error: "Esta cuenta ya tiene una suscripción activa.", status: 409 };
     // Una página de pago abandonada seguiría sirviendo: se cierra antes de abrir otra, para que nadie pague dos veces.
     for (const s of l.filter((x) => x.estado === "pendiente" && x.mpId)) { const r = await cancelarPreaprobacion(s.mpId!); if (!r.ok && r.falla === "caida") return SIN_RESPUESTA; await prisma.planSuscripcion.update({ where: { id: s.id }, data: { estado: "cancelada", canceladaEn: new Date() } }); }
-    const s = await prisma.planSuscripcion.create({ data: { cuentaId, monto: plan.precio, prueba: plan.estado !== "abierto", condiciones: CONDICIONES }, select: { id: true } });
+    await prisma.planSuscripcion.deleteMany({ where: { cuentaId, estado: "pendiente", mpId: null, creadaEn: { lt: new Date(Date.now() - ABRIENDO) } } });
+    // Dos pestañas a la vez: la base deja una sola pendiente por cuenta, así que la segunda no alcanza a abrir otra página de pago.
+    const s = await prisma.planSuscripcion.create({ data: { cuentaId, monto: plan.precio, prueba: plan.estado !== "abierto", condiciones: CONDICIONES }, select: { id: true } })
+        .catch((e: unknown) => { if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") return null; throw e; });
+    if (!s) return OTRA_ABIERTA;
     const r = await crearPreaprobacion({ referencia: s.id, correo, monto: plan.precio, motivo: "Plan mensual de devnico.cl", vuelta: `${SITE_URL}/plan/cuenta?vuelta=1` }), url = r.ok ? paginaDePago(r.d.init_point) : null;
     if (!r.ok || !url) {
         await prisma.planSuscripcion.delete({ where: { id: s.id } });

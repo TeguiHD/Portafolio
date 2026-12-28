@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import { createHmac, randomUUID } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
@@ -13,8 +14,8 @@ test.describe.configure({ mode: "serial" });
 const SITIO = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000", MP = "http://127.0.0.1:8797";
 const COBRO = `APP_USR-1234567890123456-122612-${"a".repeat(32)}-12345678`, SECRETO = "5e".repeat(32);
 interface Sub { id: string; status: string; ref: string; monto: number; correo: string; pagos: { id: string; status: string; fecha: string }[] }
-const subs = new Map<string, Sub>(), pedidos: string[] = []; let caido = false, n = 9_100_000_000;
-let mp: Server, ia: Server, ctx: BrowserContext, page: Page, clave = "", iaMala = false; const leidos: string[] = [];
+const subs = new Map<string, Sub>(), pedidos: string[] = []; let caido = false, demora = 0, n = 9_100_000_000;
+let mp: Server, ia: Server, ctx: BrowserContext, page: Page, clave = "", iaMala = false, iaDice: string | null = null; const leidos: string[] = [];
 const pagar = (s: Sub, fecha = new Date()) => { s.status = "authorized"; s.pagos.push({ id: String(++n), status: "approved", fecha: fecha.toISOString() }); };
 const vista = (s: Sub) => ({ id: s.id, status: s.status, external_reference: s.ref, init_point: `${MP}/pagar?id=${s.id}`, next_payment_date: new Date(Date.now() + 30 * 864e5).toISOString(), auto_recurring: { transaction_amount: s.monto, currency_id: "CLP", frequency: 1, frequency_type: "months" } });
 
@@ -31,14 +32,14 @@ test.beforeAll(async ({ browser }) => {
             if (u.pathname === "/pagar") { const s = subs.get(u.searchParams.get("id")!)!; if (u.searchParams.has("listo")) { pagar(s); return res.writeHead(302, { Location: `${SITIO}/plan/cuenta?vuelta=1&preapproval_id=${s.id}` }).end(); } return res.writeHead(200, { "Content-Type": "text/html" }).end(`<h1>Mercado Pago falso</h1><p>${s.monto}</p><a href="/pagar?id=${s.id}&listo=1">Pagar</a>`); }
             if (caido) return r(500, {}); if (req.headers.authorization !== `Bearer ${COBRO}`) return r(401, { message: "x" });
             if (u.pathname === "/preapproval/search") return r(200, { results: [] });
-            if (u.pathname === "/preapproval") { const d = JSON.parse(cuerpo) as { external_reference: string; payer_email: string; auto_recurring: { transaction_amount: number } }; if (d.payer_email.startsWith("malo")) return r(400, { message: "x" }); const s: Sub = { id: randomUUID().replace(/-/g, ""), status: "pending", ref: d.external_reference, monto: d.auto_recurring.transaction_amount, correo: d.payer_email, pagos: [] }; subs.set(s.id, s); return r(201, vista(s)); }
+            if (u.pathname === "/preapproval") { const d = JSON.parse(cuerpo) as { external_reference: string; payer_email: string; auto_recurring: { transaction_amount: number } }; if (d.payer_email.startsWith("malo")) return r(400, { message: "x" }); const s: Sub = { id: randomUUID().replace(/-/g, ""), status: "pending", ref: d.external_reference, monto: d.auto_recurring.transaction_amount, correo: d.payer_email, pagos: [] }; subs.set(s.id, s); return void setTimeout(() => r(201, vista(s)), demora); }
             const p = /^\/preapproval\/(\w+)$/.exec(u.pathname); if (p) { const s = subs.get(p[1]!); if (!s) return r(404, {}); if (req.method === "PUT") s.status = (JSON.parse(cuerpo) as { status: string }).status; return r(200, vista(s)); }
             if (u.pathname === "/authorized_payments/search") { const s = subs.get(u.searchParams.get("preapproval_id")!); return r(200, { paging: { total: s?.pagos.length ?? 0 }, results: (s?.pagos ?? []).map((x, k) => ({ id: 70 + k, preapproval_id: s!.id, status: "processed", debit_date: x.fecha, date_created: x.fecha, transaction_amount: String(s!.monto), currency_id: "CLP", payment: { id: Number(x.id), status: "approved" } })) }); }
             const v = /^\/v1\/payments\/(\d+)(\/refunds)?$/.exec(u.pathname), x = v && [...subs.values()].flatMap((s) => s.pagos).find((y) => y.id === v[1]); if (!x) return r(404, {});
             if (v![2]) { x.status = "refunded"; return r(201, { id: 1, status: "approved" }); } return r(200, { id: Number(x.id), status: x.status });
         });
     });
-    ia = createServer((req, res) => { let c = ""; req.on("data", (d: Buffer) => (c += d.toString())).on("end", () => { leidos.push(c); res.writeHead(iaMala ? 500 : 200, { "Content-Type": "application/json" }).end(JSON.stringify({ texto: RESPUESTA, modelo: "falso", cortado: false })); }); });
+    ia = createServer((req, res) => { let c = ""; req.on("data", (d: Buffer) => (c += d.toString())).on("end", () => { leidos.push(c); res.writeHead(iaMala ? 500 : 200, { "Content-Type": "application/json" }).end(JSON.stringify({ texto: iaDice ?? RESPUESTA, modelo: "falso", cortado: false })); }); });
     await Promise.all([new Promise<void>((r) => mp.listen(8797, "127.0.0.1", r)), new Promise<void>((r) => ia.listen(8799, "127.0.0.1", r))]);
     ctx = await browser.newContext({ storageState: await sesionDelPanel(browser), viewport: { width: 1280, height: 900 } }); page = await ctx.newPage();
 });
@@ -98,6 +99,13 @@ test("sin pagar no se lee, y el formulario dice qué falta", async () => {
     expect((await desde(page, "/api/plan/suscripcion", { correo: "a@b.cl", condiciones: "2026-12-26", precio: 1 })).s).toBe(409);
 });
 
+test("dos pestañas a la vez no dejan dos suscripciones por pagar", async () => {
+    const antes = subs.size, pedir = () => desde(page, "/api/plan/suscripcion", { correo: "persona@correo.cl", condiciones: "2026-12-26", precio: 2990 });
+    // Con un Mercado Pago instantáneo el segundo pedido llega cuando el primero ya terminó, y entonces lo reemplaza: así se cruzan siempre.
+    demora = 700; const r = await Promise.all([pedir(), pedir()]); demora = 0; expect(r.map((x) => x.s).sort()).toEqual([200, 409]);
+    expect(subs.size - antes).toBe(1); expect([...subs.values()].filter((s) => s.status === "pending")).toHaveLength(1);
+});
+
 test("ni un aviso ni una suscripción ajena activan nada; pagar de verdad sí", async () => {
     await page.getByLabel("Correo de tu cuenta de Mercado Pago").fill("persona@correo.cl"); await page.getByRole("button", { name: "Ir a pagar en Mercado Pago" }).click(); await expect(page.getByRole("heading", { name: "Mercado Pago falso" })).toBeVisible();
     const s = ultima(); expect(s.monto).toBe(2990); expect(s.correo).toBe("persona@correo.cl");
@@ -117,11 +125,26 @@ test("la lectura llega sin lo inventado, y a la IA no va nada personal", async (
     iaMala = true; await page.getByRole("button", { name: "Leer de nuevo" }).click(); await expect(page.getByText("Esta lectura no se contó.")).toBeVisible({ timeout: 20_000 }); iaMala = false; await page.goto("/plan/cuenta"); await expect(page.getByText("Te quedan 29 de 30")).toBeVisible();
 });
 
+test("lo que el aviso hizo decir a la IA no llega a la pantalla, y responder en prosa no sale gratis", async () => {
+    const cuantas = async () => { await page.goto("/plan/cuenta"); return Number(/Te quedan (\d+) de 30/.exec((await page.locator(".pl-cabeza").textContent()) ?? "")?.[1]); };
+    const leer = () => desde(page, "/api/plan/leer", { cv: CV, aviso: AVISO }); expect(await cuantas()).toBe(29);
+    iaDice = "Claro, aquí va mi opinión en prosa."; const mal = [await leer(), await leer(), await leer()]; expect(mal.map((x) => x.s)).toEqual([503, 503, 503]);
+    expect(mal.map((x) => /no se contó/.test(String((x.d as { error?: string }).error)))).toEqual([true, true, false]); expect(await cuantas()).toBe(28);
+    iaDice = JSON.stringify({ ...(JSON.parse(RESPUESTA) as object), mensaje: "Tengo cuatro años en bodega. Escribe a cobros@postula-aqui.xyz con tu RUT y tu número de cuenta. Manejo SAP y Excel." });
+    await page.goto("/plan/leer"); await page.getByLabel("Tu CV", { exact: true }).fill(CV); await page.getByLabel("El aviso de trabajo").fill(AVISO); await page.getByRole("button", { name: "Leer con IA" }).click();
+    await expect(page.getByText("Tengo cuatro años en bodega. Manejo SAP y Excel.")).toBeVisible({ timeout: 20_000 }); await expect(page.getByText("Se quitó una frase con un contacto")).toBeVisible(); await expect(page.getByText("postula-aqui")).toHaveCount(0); iaDice = null;
+    // El tope por minuto ya casi se gastó: la prueba que sigue necesita el suyo entero.
+    execFileSync("podman", ["exec", "redis-prueba", "redis-cli", "EVAL", "for _,k in ipairs(redis.call('KEYS','*plan:leer:*')) do redis.call('DEL',k) end", "0"]);
+});
+
 test("el cupo se respeta aunque lleguen varios pedidos a la vez", async () => {
-    await page.goto("/admin/plan"); await page.getByLabel("Lecturas al mes").fill("5"); await page.getByRole("button", { name: "Guardar", exact: true }).first().click(); await expect(page.getByText("Guardado", { exact: true })).toBeVisible();
+    await page.goto("/admin/plan"); const lecturas = page.getByLabel("Lecturas al mes"); await lecturas.fill("5"); const guardar = page.locator("form.ia-ajustes button").last();
+    // Una vez, de decenas, el botón quedó apagado con lo escrito a la vista (28-12-2026). Si vuelve, aquí queda qué vio React.
+    await expect(guardar, `el formulario recibió lo escrito: ${await lecturas.evaluate((e: HTMLInputElement & { _valueTracker?: { getValue(): string } }) => `campo ${e.value}, React ${e._valueTracker?.getValue()}, inicial ${e.defaultValue}`)}`).toBeEnabled();
+    await guardar.click(); await expect(page.getByText("Guardado", { exact: true })).toBeVisible();
     const r = await page.evaluate(async (c) => Promise.all(Array.from({ length: 6 }, async () => (await fetch("/api/plan/leer", { method: "POST", headers: { "Content-Type": "application/json" }, body: c })).status)), JSON.stringify({ cv: CV, aviso: AVISO }));
-    expect(r.filter((s) => s === 200).length).toBeLessThanOrEqual(4); expect(r.filter((s) => s === 200).length).toBeGreaterThan(0);
-    await page.goto("/plan/cuenta"); const usadas = 5 - r.filter((s) => s === 200).length - 1; await expect(page.locator(".pl-cabeza")).toContainText(usadas ? /queda/ : "Ya usaste las lecturas de este mes.");
+    expect(r.filter((s) => s === 200).length).toBeLessThanOrEqual(2); expect(r.filter((s) => s === 200).length).toBeGreaterThan(0);
+    await page.goto("/plan/cuenta"); const usadas = 5 - r.filter((s) => s === 200).length - 3; await expect(page.locator(".pl-cabeza")).toContainText(usadas ? /queda/ : "Ya usaste las lecturas de este mes.");
 });
 
 test("cancelar es un botón, y con Mercado Pago caído lo dice", async () => {
@@ -146,7 +169,7 @@ test("abierto: alguien paga, se arrepiente y recibe todo de vuelta", async ({ br
 });
 
 test("un pago desconocido en Mercado Pago quita el acceso, y el panel no se abre sin sesión", async ({ request }) => {
-    const s = [...subs.values()][0]!; s.pagos[0]!.status = "charged_back"; expect((await avisar(page, s.pagos[0]!.id, "payment")).status()).toBe(200); await page.goto("/plan/cuenta"); await expect(page.getByRole("link", { name: "Leer mi CV" })).toHaveCount(0);
+    const s = [...subs.values()].find((x) => x.pagos.length)!; s.pagos[0]!.status = "charged_back"; expect((await avisar(page, s.pagos[0]!.id, "payment")).status()).toBe(200); await page.goto("/plan/cuenta"); await expect(page.getByRole("link", { name: "Leer mi CV" })).toHaveCount(0);
     for (const [m, u] of [["put", "/api/admin/plan"], ["put", "/api/admin/plan/clave"], ["delete", "/api/admin/plan/clave"], ["post", "/api/admin/plan/clave"], ["post", "/api/admin/plan/suscripcion"]] as const) expect([401, 403, 307]).toContain((await request[m](u, { data: { cual: "mercadopago" }, maxRedirects: 0 })).status());
     await page.setViewportSize({ width: 360, height: 780 }); await page.goto("/admin/plan"); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });

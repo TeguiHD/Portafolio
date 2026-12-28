@@ -27,7 +27,12 @@ export async function POST(request: NextRequest) {
     try {
         const leido = leerCv(sinDatosPersonales(cv)).cv, cargo = tituloDelAviso(aviso), c = calcular(leido, { titulo: cargo, texto: aviso, tieneSueldo: leerSueldo(aviso) !== null });
         const r = await pedirLectura({ uso: "plan", cv: leido, aniosCv: c.aniosCv, exigencias: c.exigencias, cargo, empresa: "", aviso });
-        if ("motivo" in r) { await devolverLectura(cuenta); return mal(503, `${r.motivo === "cuota" || r.motivo === "sin-configurar" ? "La IA no está disponible ahora." : AVISO_IA[r.motivo]} Esta lectura no se contó.`); }
+        if ("motivo" in r) {
+            if (r.motivo !== "sin-forma") { await devolverLectura(cuenta); return mal(503, `${r.motivo === "cuota" || r.motivo === "sin-configurar" ? "La IA no está disponible ahora." : AVISO_IA[r.motivo]} Esta lectura no se contó.`); }
+            // El modelo respondió y esa consulta se pagó. Se devuelven dos al mes; más que eso, el aviso está hecho para que falle.
+            const devuelta = await cabeCuenta(cuenta, "sin-forma", 2, 30 * 86_400); if (devuelta) await devolverLectura(cuenta);
+            return mal(503, `La IA respondió algo que no se pudo leer. ${devuelta ? "Esta lectura no se contó." : "Esta lectura se contó: prueba con otro aviso."}`);
+        }
         return bien({ lectura: r.lectura, quedan: Math.max(0, plan.lecturas - (await usadas(cuenta))) });
     } catch { await devolverLectura(cuenta); return mal(500, "Algo falló al leer. Esta lectura no se contó."); }
 }

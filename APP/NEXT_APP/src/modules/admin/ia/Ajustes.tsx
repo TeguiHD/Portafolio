@@ -53,7 +53,7 @@ export function AjustesDeIA({ inicial }: { inicial: AjustesIA }) {
             </fieldset>
             <fieldset>
                 <legend>Para qué</legend>
-                <p>Lo que no marques sigue con la IA gratis. El plan pagado gasta del mismo tope.</p>
+                <p>Lo que no marques sigue con la IA gratis. El plan pagado usa a lo más la mitad del tope.</p>
                 <div className="ia-opciones">{USOS.map((u) => <label key={u}><input type="checkbox" name="usos" checked={a.usos.includes(u)} onChange={(e) => setA({ ...a, usos: e.target.checked ? [...a.usos, u] : a.usos.filter((x) => x !== u) })} /><span>{NOMBRE_USO[u]}</span></label>)}</div>
             </fieldset>
             <button className={BOTON} disabled={ocupado || !cambio}>Guardar ajustes</button>

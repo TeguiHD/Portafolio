@@ -48,10 +48,12 @@ export interface AjustesIA { primero: ProveedorIA; nivel: NivelIA; topeDia: numb
 export const AJUSTES_BASE: AjustesIA = { primero: "claude", nivel: "economico", topeDia: 0.5, topeMes: 5, usos: [...USOS] };
 
 export type RazonNo = "tope-dia" | "tope-mes" | null;
+/** Lo que quien paga el plan puede gastar del tope: el resto queda siempre para el panel. */
+export const PARTE_PLAN = 0.5;
 /** ¿Cabe una consulta que podría costar `peor`? Se decide antes de llamar: el tope no se pasa ni por una. */
-export function cabe(a: AjustesIA, gastado: { dia: number; mes: number }, peor: number): RazonNo {
-    if (gastado.dia + peor > a.topeDia * 1e6) return "tope-dia";
-    if (gastado.mes + peor > a.topeMes * 1e6) return "tope-mes";
+export function cabe(a: AjustesIA, gastado: { dia: number; mes: number }, peor: number, parte = 1): RazonNo {
+    if (gastado.dia + peor > a.topeDia * parte * 1e6) return "tope-dia";
+    if (gastado.mes + peor > a.topeMes * parte * 1e6) return "tope-mes";
     return null;
 }
 
