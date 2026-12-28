@@ -249,7 +249,7 @@
   .bp-ficha-cerrar { width: 44px; height: 44px; }
   /* El titular en su línea; debajo, la hora y la fuente juntas. */
   .bp-fila { grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; padding: 16px 2px; }
-  .bp-fila h3 { order: -1; grid-column: 1 / -1; } .bp-fuente { justify-self: start; }
+  .bp-fila h3 { order: -1; grid-column: 1 / -1; } .bp-fuente { justify-self: start; white-space: normal; } .bp-fuente i { flex: none; }
   .bg-ahora { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px 18px; font-size: 15px; }
   .bg-ahora span { display: flex; justify-content: space-between; gap: 8px; } .bg-ahora b { margin-left: 0; }
   .bp-fila:has(h3 button:focus-visible) { padding-left: 10px; }
