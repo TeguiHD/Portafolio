@@ -1,0 +1,42 @@
+/**
+ * Lo que se está viendo, en la dirección. Va detrás de «#»: el navegador no lo manda al servidor, así que nadie sabe qué lugar se miró.
+ * Ejemplo: `/mapa#ver=lluvia&en=-33.45,-70.67&h=4`.
+ */
+import { INDICADORES, type Indicador } from "./filas";
+
+export interface Vista { ver: Indicador; en: { la: number; lo: number } | null; /** Pasos de tres horas desde ahora. */ paso: number }
+
+/** Solo Chile continental, las islas y la Antártica chilena: lo demás no tiene nada que mostrar. */
+const enRango = (la: number, lo: number) => Number.isFinite(la) && Number.isFinite(lo) && la <= -17 && la >= -90 && lo >= -110 && lo <= -53;
+
+export function leeEnlace(hash: string): Vista {
+    const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("ver") as Indicador, paso = Number(q.get("h"));
+    return { ver: INDICADORES.includes(ver) ? ver : "fuego", en: leePunto(q.get("en") ?? ""), paso: Number.isInteger(paso) && paso > 0 && paso < 64 ? paso : 0 };
+}
+
+export function escribeEnlace(v: Vista): string {
+    const p = [v.ver === "fuego" ? "" : `ver=${v.ver}`, v.en ? `en=${v.en.la.toFixed(4)},${v.en.lo.toFixed(4)}` : "", v.paso ? `h=${v.paso}` : ""].filter(Boolean);
+    return p.length ? `#${p.join("&")}` : "";
+}
+
+/**
+ * Coordenadas como las copia la gente: «-33.4489, -70.6693», «-33,4489; -70,6693», «33.45 S 70.67 O», «33°26'56" S, 70°40'09" O».
+ * Null si no son coordenadas o quedan fuera de Chile.
+ */
+export function leePunto(texto: string): { la: number; lo: number } | null {
+    const t = texto.trim().toUpperCase().replace(/[−–]/g, "-"), grados = [...t.matchAll(/(-?\d{1,3})\s*°\s*(\d{1,2})\s*['’′]\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["”″]|''))?\s*([NSOWE])?/g)];
+    let a: number, b: number;
+    if (grados.length === 2) {
+        const v = grados.map(([, g, m, s, l]) => { const x = Math.abs(Number(g)) + Number(m) / 60 + Number((s ?? "0").replace(",", ".")) / 3600; return l === "N" || l === "E" ? x : g!.startsWith("-") || l ? -x : x; });
+        [a, b] = v as [number, number];
+    } else {
+        const m = /^(-?\d{1,3}(?:[.,]\d+)?)\s*°?\s*([NS])?\s*(?:[;,]\s*|\s+)(-?\d{1,3}(?:[.,]\d+)?)\s*°?\s*([OWE])?$/.exec(t);
+        if (!m) return null;
+        a = Number(m[1]!.replace(",", ".")); b = Number(m[3]!.replace(",", "."));
+        if (m[2] === "S") a = -Math.abs(a);
+        if (m[4] === "O" || m[4] === "W") b = -Math.abs(b);
+        // Sin signo ni letra, en Chile son sur y oeste.
+        if (!m[2] && !m[4] && a > 0 && b > 0) { a = -a; b = -b; }
+    }
+    return enRango(a, b) ? { la: a, lo: b } : null;
+}

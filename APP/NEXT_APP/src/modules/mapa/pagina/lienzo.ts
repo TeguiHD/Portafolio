@@ -364,6 +364,13 @@ export class Lienzo {
         p.rect(-0.3, -0.6, 1, 1);
         return p;
     }
+    /** Dibuja con las coordenadas de los contornos, y al salir deja el lienzo como estaba. */
+    enMundo(c: CanvasRenderingContext2D, dibuja: () => void): void {
+        c.save();
+        c.translate(this.w / 2 - (this.x - 0.3) * this.escala, this.h / 2 - (this.y - 0.6) * this.escala); c.scale(this.escala, this.escala);
+        dibuja();
+        c.restore();
+    }
     /** Lo que se dibuje después queda solo dentro de Chile. */
     recortaChile(c: CanvasRenderingContext2D): void {
         const t = c.getTransform();
@@ -371,6 +378,9 @@ export class Lienzo {
         c.clip(this.adentro, "evenodd");
         c.setTransform(t);
     }
+    /** Dentro de `enMundo`. */
+    llenaChile(c: CanvasRenderingContext2D, color: string): void { c.fillStyle = color; c.fill(this.adentro, "evenodd"); }
+    tono(k: (typeof COLORES)[number]): string { return this.colores[k]; }
 }
 
 function prepara(t: Tesela, capas: Record<string, Figura[]>, z: number): void {

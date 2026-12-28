@@ -115,8 +115,8 @@ const KM_AIRE = 50, KM_RIO = 100, KM_SISMO = 200;
 export interface Sitio { la: number; lo: number; comuna: number | null }
 
 /** Las mismas filas, sobre un lugar. La tira sigue siendo la de todo Chile: el lugar queda marcado en ella. */
-export function filasDeLugar(chile: readonly Fila[], d: Datos, s: Sitio, serie: SerieTiempo | null | undefined, ahora: Minuto, norma: number): Fila[] {
-    const lejos = (x: { la: number; lo: number }) => km(s.la, s.lo, x.la, x.lo), i = serie ? Math.max(0, serie.horas.findLastIndex((h) => h <= ahora)) : 0;
+export function filasDeLugar(chile: readonly Fila[], d: Datos, s: Sitio, serie: SerieTiempo | null | undefined, ahora: Minuto, norma: number, /** La hora elegida del pronóstico. */ hora: Minuto = ahora): Fila[] {
+    const lejos = (x: { la: number; lo: number }) => km(s.la, s.lo, x.la, x.lo), en = (m: Minuto) => (serie ? Math.max(0, serie.horas.findLastIndex((h) => h <= m)) : 0), i = en(ahora), j = en(hora);
     const mayor = (l: readonly number[]) => l.reduce((a, v, k) => (k > i && v > l[a]! ? k : a), Math.min(i + 1, l.length - 1));
     const una: Record<Indicador, () => Omit<Fila, "id" | "tira">> = {
         fuego() {
@@ -128,17 +128,18 @@ export function filasDeLugar(chile: readonly Fila[], d: Datos, s: Sitio, serie: 
         viento() {
             if (!serie) return nada("viento", serie);
             const m = mayor(serie.rafaga);
-            return { cifra: num(serie.viento[i]!), unidad: serie.viento[i]! < 3 ? "km/h" : `km/h ${desde(serie.rumbo[i]!)}`, nota: `Ráfagas de hasta ${num(Math.round(serie.rafaga[m]!))} km/h, ${cuandoSera(serie.horas[m]!, ahora)}` };
+            return { cifra: num(serie.viento[j]!), unidad: serie.viento[j]! < 3 ? "km/h" : `km/h ${desde(serie.rumbo[j]!)}`, nota: `Ráfagas de hasta ${num(Math.round(serie.rafaga[m]!))} km/h, ${cuandoSera(serie.horas[m]!, ahora)}` };
         },
         temperatura() {
             if (!serie) return nada("temperatura", serie);
             const resto = serie.temperatura.slice(i), alta = Math.max(...resto), baja = Math.min(...resto);
-            return { cifra: `${Math.round(serie.temperatura[i]!)}°`, unidad: "ahora", nota: `Entre ${Math.round(baja)}° y ${Math.round(alta)}° en las próximas 48 horas` };
+            return { cifra: `${Math.round(serie.temperatura[j]!)}°`, unidad: j === i ? "ahora" : cuandoSera(serie.horas[j]!, ahora), nota: `Entre ${Math.round(baja)}° y ${Math.round(alta)}° en las próximas 48 horas` };
         },
         lluvia() {
             if (!serie) return nada("lluvia", serie);
             // Cada valor es la lluvia de las tres horas que terminan en esa hora.
             const resto = serie.lluvia.slice(i + 1), total = resto.reduce((a, b) => a + b, 0), k = resto.findIndex((v) => v >= 0.2);
+            if (j > i) return { cifra: serie.lluvia[j]! >= 0.2 ? uno(serie.lluvia[j]!) : "0", unidad: "mm en 3 horas", nota: `${total >= 0.2 ? uno(total) : "0"} mm en 48 horas` };
             return { cifra: total >= 0.2 ? uno(total) : "0", unidad: "mm en 48 horas", nota: k < 0 ? "No se espera lluvia" : `Parte ${cuandoSera(serie.horas[i + 1 + k]! - 180, ahora)}` };
         },
         aire() {
