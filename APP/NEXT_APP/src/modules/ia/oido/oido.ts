@@ -8,7 +8,7 @@ export const CUADRO = 640, POR_PASO = 12, PASO = CUADRO * POR_PASO, PASO_S = PAS
 /** Lo que el modelo escucha de una vez con el micrófono abierto, y lo que se deja sin usar al final para que alcance a oír lo que sigue. */
 export const VENTANA_VIVO = 64000, MARGEN = 7680;
 
-export type Familia = "Casa" | "Personas" | "Animales" | "Calle y cielo" | "Tiempo";
+export type Familia = "Casa" | "Personas" | "Animales" | "Calle y cielo" | "Tiempo" | "Tuyos";
 export interface Sonido {
     clave: string; nombre: string; familia: Familia;
     /** Las salidas del modelo que lo forman, cada una con el puntaje desde el que cuenta: el sonido vale 1 justo en ese punto. */
@@ -21,6 +21,8 @@ export interface Sonido {
     largo?: true;
     /** Vuelve a avisar cada minuto mientras siga sonando. */
     insiste?: true;
+    /** Nunca guarda un trozo de audio, y ningún modo lo trae puesto: hay que elegirlo a mano. */
+    reservado?: true;
 }
 export const SONIDOS: Sonido[] = [
     { clave: "timbre", nombre: "Timbre", familia: "Casa", clases: [[135, 0.0284], [127, 0.0152], [126, 0.1329]], vivo: [2.18, 0.53, 3.09], cortes: [0.17, 3.73] },
@@ -31,13 +33,17 @@ export const SONIDOS: Sonido[] = [
     { clave: "vidrio", nombre: "Vidrio que se quiebra", familia: "Casa", clases: [[182, 0.0164]], vivo: [0.85, 0.33, 4.27], cortes: [0.24, 2.89] },
     { clave: "puertazo", nombre: "Portazo", familia: "Casa", clases: [[333, 0.0247]], vivo: [1.42, 0.33, 4.33], cortes: [0.17, 3.89] },
     { clave: "agua", nombre: "Llave de agua abierta", familia: "Casa", clases: [[414, 0.0045]], vivo: [1.07, 0.39, 2.71], cortes: [0.33, 3.28], largo: true },
+    { clave: "tecleo", nombre: "Tecleo", familia: "Casa", clases: [[102, 0.0097], [403, 0.004]], vivo: [2.01, 0.54, 5.87], cortes: [0.58, 2.97], largo: true },
     { clave: "bebe", nombre: "Llanto de guagua", familia: "Personas", clases: [[16, 0.0053]], vivo: [0.7, 0.31, 4.79], cortes: [0.28, 6.78], insiste: true },
     { clave: "grito", nombre: "Gritos", familia: "Personas", clases: [[442, 0.0054], [316, 0.0196], [321, 0.0355]], vivo: [1.44, 0.5, 3.6], cortes: [0.31, 3.08] },
     { clave: "tos", nombre: "Tos o estornudo", familia: "Personas", clases: [[105, 0.022], [342, 0.0158]], vivo: [2.57, 0.72, 6.81], cortes: [0.29, 3.79] },
     { clave: "ronquido", nombre: "Ronquidos", familia: "Personas", clases: [[345, 0.0107]], vivo: [9.37, 1.94, 25.03], cortes: [0.41, 2.63] },
     { clave: "pasos", nombre: "Pasos", familia: "Personas", clases: [[411, 0.0656]], vivo: [1.24, 0.63, 2.92], cortes: [0.47, 2.58] },
+    { clave: "risa", nombre: "Risas", familia: "Personas", clases: [[229, 0.0985], [179, 0.0124]], vivo: [1.4, 0.32, 2.75], cortes: [0.28, 3.33] },
+    { clave: "voz", nombre: "Alguien habla", familia: "Personas", clases: [[238, 0.1142], [157, 0.0534], [78, 0.0183]], vivo: [0.94, 0.43, 2.37], cortes: [0.36, 1.87], largo: true, reservado: true },
     { clave: "perro", nombre: "Perro que ladra", familia: "Animales", clases: [[44, 0.004], [20, 0.0153]], vivo: [1.18, 0.35, 12.17], cortes: [0.25, 4.41] },
     { clave: "gato", nombre: "Gato que maúlla", familia: "Animales", clases: [[64, 0.0287], [244, 0.0173]], vivo: [4.5, 0.66, 25.44], cortes: [0.15, 9.92] },
+    { clave: "ave", nombre: "Pájaros", familia: "Animales", clases: [[34, 0.1648], [84, 0.0943], [32, 0.0074]], vivo: [1.24, 0.86, 2.42], cortes: [0.45, 1.57] },
     { clave: "auto", nombre: "Auto, micro o camión", familia: "Calle y cielo", clases: [[60, 0.0129], [399, 0.0228], [58, 0.1332], [50, 0.0325], [393, 0.0299]], vivo: [1.47, 0.67, 2.25], cortes: [0.48, 2.11], largo: true },
     { clave: "moto", nombre: "Moto", familia: "Calle y cielo", clases: [[251, 0.0103]], vivo: [2.03, 0.78, 5.77], cortes: [0.39, 3.68], largo: true },
     { clave: "bocina", nombre: "Bocina", familia: "Calle y cielo", clases: [[407, 0.0331]], vivo: [3.94, 0.56, 11.95], cortes: [0.29, 8.92] },
@@ -61,13 +67,13 @@ export const MODOS: Modo[] = [
     { clave: "casa", nombre: "Casa", para: "Para enterarte de quién llama o de qué salta mientras no puedes oír.", sonidos: eleccion(["timbre", "puerta", "telefono", "alarma", "bebe", "vidrio"], ["perro", "sirena", "pitido"]) },
     { clave: "guagua", nombre: "Guagua", para: "Con el teléfono en su pieza y la pantalla a la vista.", sonidos: eleccion(["bebe", "alarma", "vidrio"], ["tos", "perro", "puertazo"]) },
     { clave: "noche", nombre: "Noche", para: "Avisa lo urgente y deja anotado lo demás, para leerlo en la mañana.", sonidos: eleccion(["alarma", "vidrio", "timbre", "puerta", "grito"], ["ronquido", "tos", "bebe", "perro", "gato", "puertazo", "pasos", "auto", "moto", "sirena", "fuegos", "lluvia", "trueno"]) },
-    { clave: "calle", nombre: "Calle", para: "Cuenta lo que pasa por afuera: autos, motos, aviones. No interrumpe.", sonidos: eleccion([], ["auto", "moto", "bocina", "sirena", "avion", "helicoptero", "tren", "perro", "fuegos"]) },
+    { clave: "calle", nombre: "Calle", para: "Cuenta lo que pasa por afuera: autos, aviones, pájaros. No interrumpe.", sonidos: eleccion([], ["auto", "moto", "bocina", "sirena", "avion", "helicoptero", "tren", "perro", "ave", "fuegos"]) },
     { clave: "cocina", nombre: "Cocina", para: "Para lo que se olvida: el horno que pita, la llave corriendo.", sonidos: eleccion(["pitido", "alarma", "agua", "timbre"], ["vidrio", "telefono"]) },
 ];
 /** El modo que calza justo con lo elegido, o null si es a medida. */
 export const modoDe = (e: Eleccion) => MODOS.find((m) => SONIDOS.every((s) => m.sonidos[s.clave] === e[s.clave]))?.clave ?? null;
 
-/** Más fino oye más cosas y también se equivoca más: con el micrófono, en los clips de prueba, de 62 a 84 de cada 100 sonidos, con 5 a 36 falsos en 1.000. */
+/** Más fino oye más cosas y también se equivoca más: con el micrófono, en los clips de prueba y con los primeros 25, de 62 a 84 de cada 100 sonidos, con 5 a 36 falsos en 1.000. */
 export type Fineza = "menos" | "normal" | "mas";
 export const corte = (s: Sonido, f: Fineza, vivo = false) => (vivo ? s.vivo : [1, ...s.cortes])[f === "normal" ? 0 : f === "mas" ? 1 : 2];
 /** De 0 a 1, para mostrarlo: la mitad es justo el punto desde el que cuenta. */
@@ -86,11 +92,11 @@ export class Vigia {
     private abiertos = new Map<string, Suceso>();
     private seguidos = new Map<string, number>();
     private avisado = new Map<string, number>();
-    constructor(public que: Eleccion, public fineza: Fineza = "normal", private readonly vivo = false) {}
-    /** `p`: cuánto vale cada sonido, en el orden de SONIDOS; `t`: en qué segundo empieza este paso. */
+    constructor(public que: Eleccion, public fineza: Fineza = "normal", private readonly vivo = false, private readonly lista = SONIDOS) {}
+    /** `p`: cuánto vale cada sonido, en el orden de la lista; `t`: en qué segundo empieza este paso. */
     oir(p: ArrayLike<number>, t: number): { nuevos: Suceso[]; cambio: boolean; avisos: Suceso[] } {
         const nuevos: Suceso[] = [], avisos: Suceso[] = [], fin = t + PASO_S; let cambio = false;
-        SONIDOS.forEach((s, i) => {
+        this.lista.forEach((s, i) => {
             const q = this.que[s.clave], v = p[i] ?? 0, u = corte(s, this.fineza, this.vivo), va = this.abiertos.get(s.clave);
             if (!q) { this.abiertos.delete(s.clave); this.seguidos.delete(s.clave); return; }
             if (va && t - va.a >= JUNTA_S) { this.abiertos.delete(s.clave); }
@@ -111,13 +117,15 @@ export function sucesosDe(p: Float32Array, que: Eleccion, fineza: Fineza): Suces
     for (let k = 0; k * n < p.length; k++) sale.push(...v.oir(p.subarray(k * n, (k + 1) * n), k * PASO_S).nuevos);
     return sale.sort((a, b) => a.de - b.de);
 }
+/** Un sonido propio lleva su nombre en lo anotado: así se sigue leyendo aunque después se borre. */
+export const nombreDe = (a: { clave: string; nombre?: string }) => sonido(a.clave)?.nombre ?? a.nombre ?? a.clave;
 /** Cuántas veces sonó cada cosa, de más a menos. */
-export function cuenta(l: { clave: string }[]): { clave: string; nombre: string; n: number }[] {
-    const c = new Map<string, number>(); for (const s of l) c.set(s.clave, (c.get(s.clave) ?? 0) + 1);
-    return [...c].map(([clave, n]) => ({ clave, nombre: sonido(clave)?.nombre ?? clave, n })).sort((a, b) => b.n - a.n);
+export function cuenta(l: { clave: string; nombre?: string }[]): { clave: string; nombre: string; n: number }[] {
+    const c = new Map<string, { nombre: string; n: number }>(); for (const s of l) { const x = c.get(s.clave); if (x) x.n++; else c.set(s.clave, { nombre: nombreDe(s), n: 1 }); }
+    return [...c].map(([clave, x]) => ({ clave, ...x })).sort((a, b) => b.n - a.n);
 }
 /** Los que más suenan en este momento por el micrófono; 1 es justo desde donde cuenta. */
-export const masAltos = (p: ArrayLike<number>, cuantos = 3) => SONIDOS.map((s, i) => ({ clave: s.clave, nombre: s.nombre, p: (p[i] ?? 0) / corte(s, "normal", true) })).sort((a, b) => b.p - a.p).slice(0, cuantos);
+export const masAltos = (p: ArrayLike<number>, lista = SONIDOS, ver: (s: Sonido) => boolean = () => true, cuantos = 3) => lista.map((s, i) => ({ s, clave: s.clave, nombre: s.nombre, p: (p[i] ?? 0) / corte(s, "normal", true) })).filter((x) => ver(x.s)).map(({ clave, nombre, p: v }) => ({ clave, nombre, p: v })).sort((a, b) => b.p - a.p).slice(0, cuantos);
 
 /** Si ahora toca escuchar según el horario, y cuándo cambia eso. «22:00» a «07:00» cruza la medianoche. */
 export function enHorario(ahora: Date, desde: string, hasta: string): { dentro: boolean; cambia: Date } {

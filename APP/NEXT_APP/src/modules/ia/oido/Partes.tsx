@@ -1,9 +1,8 @@
 "use client";
 
-import { useId, useRef, useState, type CSSProperties } from "react";
-import { bajarTexto } from "../comun";
-import { aPlanilla, TIEMPOS, type Ajustes, type Anotado, type Tiempo } from "./guardado";
-import { certeza, dura, FAMILIAS, modoDe, MODOS, PASO_S, sonido, SONIDOS, type Fineza, type Que } from "./oido";
+import { useId, useState, type CSSProperties } from "react";
+import { TIEMPOS, type Ajustes, type Tiempo } from "./guardado";
+import { certeza, FAMILIAS, modoDe, MODOS, SONIDOS, type Fineza, type Que } from "./oido";
 
 const lista = (l: string[]) => (l.length ? new Intl.ListFormat("es", { type: "conjunction" }).format(l) : "");
 const FINEZA: [Fineza, string][] = [["menos", "Solo lo claro"], ["normal", "Normal"], ["mas", "Todo lo que parezca"]];
@@ -34,6 +33,7 @@ export function Elegir({ ajustes, cambiar, enVivo, ocupado }: { ajustes: Ajustes
                                 <div key={s.clave} className="oi-sonido" role="radiogroup" aria-labelledby={`${id}-${s.clave}`}>
                                     <span id={`${id}-${s.clave}`}>{s.nombre}</span>
                                     {([["avisar", "Avisa"], ["anotar", "Anota"], ["no", "No"]] as const).map(([q, n]) => <label key={q}><input type="radio" name={`${id}-${s.clave}`} checked={v === q} onChange={() => poner(s.clave, q)} /><span>{n}</span></label>)}
+                                    {s.reservado && <small>Anota que hubo voz y por cuánto rato. No reconoce a nadie, no escribe lo que se dice y no guarda audio.</small>}
                                 </div>
                             ) : <label key={s.clave} className="oi-sonido oi-marca"><input type="checkbox" checked={v !== "no"} onChange={(e) => poner(s.clave, e.target.checked ? "anotar" : "no")} /><span>{s.nombre}</span></label>; })}
                         </div>
@@ -68,41 +68,12 @@ export function Elegir({ ajustes, cambiar, enVivo, ocupado }: { ajustes: Ajustes
 
 export function AhoraSuena({ suena }: { suena: { clave: string; nombre: string; p: number }[] }) {
     return (
-        <div className="oi-lado">
+        <div className="oi-lado oi-vivo">
             <h3 className="ia-subtitulo">Lo que oye ahora</h3>
             <ol className="oi-ahora" aria-label="Los tres sonidos más altos ahora">
                 {(suena.length ? suena : SONIDOS.slice(0, 3).map((s) => ({ clave: s.clave, nombre: s.nombre, p: 0 }))).map((s) => { const c = certeza(s.p); return <li key={s.clave} style={{ "--p": c } as CSSProperties} data-cuenta={c >= 0.5 || undefined}><span>{s.nombre}</span><b>{Math.round(c * 100)}</b></li>; })}
             </ol>
             <p className="ia-nota">Desde 50 lo da por oído.</p>
-        </div>
-    );
-}
-
-const dia = new Intl.DateTimeFormat("es-CL", { weekday: "long", day: "numeric", month: "long" }), hora = new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
-const MOSTRAR = 60;
-export function Registro({ lista: l, trozos, resumen, borrar }: { lista: Anotado[]; trozos: Map<string, string>; resumen: { clave: string; nombre: string; n: number }[]; borrar: () => void }) {
-    const [todo, setTodo] = useState(false), [seguro, setSeguro] = useState(false), audio = useRef<HTMLAudioElement>(null), visibles = todo ? l : l.slice(0, MOSTRAR);
-    const bajar = () => bajarTexto("oido-registro.csv", aPlanilla(["Fecha", "Hora", "Sonido", "Segundos"], [...l].reverse().map((a) => { const d = new Date(a.t); return [d.toLocaleDateString("es-CL"), hora.format(d), sonido(a.clave)!.nombre, String(Math.round(a.dura))]; })), "text/csv");
-    let antes = "";
-    return (
-        <div className="oi-lado oi-registro">
-            <h3 className="ia-subtitulo">Lo que ha sonado</h3>
-            {l.length ? (
-                <>
-                    <p className="oi-cuenta">{resumen.slice(0, 6).map((r) => `${r.nombre}: ${r.n}`).join(", ")}{resumen.length > 6 ? " y más" : ""}.</p>
-                    <ol className="oi-historia">
-                        {visibles.map((a) => { const d = dia.format(a.t), nuevo = d !== antes; antes = d; const u = trozos.get(a.id); return (
-                            <li key={a.id} data-dia={nuevo ? d : undefined}><time dateTime={new Date(a.t).toISOString()}>{hora.format(a.t)}</time> <span>{sonido(a.clave)!.nombre}{a.dura > PASO_S * 3 && <small> {dura(a.dura)}</small>}</span>{u && <button type="button" onClick={() => { const x = audio.current; if (x) { x.src = u; void x.play(); } }} aria-label={`Oír ${sonido(a.clave)!.nombre.toLowerCase()} de las ${hora.format(a.t)}`}>Oír</button>}</li>
-                        ); })}
-                    </ol>
-                    <audio ref={audio} hidden><track kind="captions" /></audio>
-                    <div className="oi-hacer">
-                        {l.length > visibles.length && <button type="button" onClick={() => setTodo(true)}>Ver los {l.length}</button>}
-                        <button type="button" onClick={bajar}>Bajar como planilla</button>
-                        {seguro ? <button type="button" className="oi-borrar" onClick={() => { borrar(); setSeguro(false); }}>Sí, borrar todo</button> : <button type="button" onClick={() => setSeguro(true)}>Borrar</button>}
-                    </div>
-                </>
-            ) : <p className="ia-nota">Todavía nada. Queda guardado en este navegador hasta que lo borres.</p>}
         </div>
     );
 }

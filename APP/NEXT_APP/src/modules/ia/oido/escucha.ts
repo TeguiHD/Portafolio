@@ -39,8 +39,8 @@ export class Escucha {
         try {
             const p = await this.modelo(this.tramo(ini, fin), (primero * PASO - ini) / CUADRO, pasos);
             if (this.cerrada) return;
-            this.hecho = primero + pasos;
-            for (let k = 0; k < pasos; k++) this.alPaso(p.subarray(k * SONIDOS.length, (k + 1) * SONIDOS.length), ((primero + k) * PASO) / HZ);
+            this.hecho = primero + pasos; const n = p.length / pasos;
+            for (let k = 0; k < pasos; k++) this.alPaso(p.subarray(k * n, (k + 1) * n), ((primero + k) * PASO) / HZ);
         } catch { this.hecho = primero + pasos; } finally { this.ocupado = false; }
     }
     /** Lo último que se oyó. */

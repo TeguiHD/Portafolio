@@ -39,7 +39,7 @@ export const RUTAS_IA = {
     workerCuenta: "/ia/cuenta.worker.js?v=355711b8",
     workerTrino: "/ia/trino.worker.js?v=280eebac",
     workerColorea: "/ia/colorea.worker.js?v=0b624ace",
-    workerOido: "/ia/oido.worker.js?v=5c8854ed",
+    workerOido: "/ia/oido.worker.js?v=64e58b71",
     workerLimpia: "/ia/limpia.worker.js?v=a41b3b77",
     workerEncuentra: "/ia/encuentra.worker.js?v=fee46c38",
     encuentraTokenizador: "/ia/voz/siglip2-b32-256-7efccb8/tokenizer.json",
@@ -253,21 +253,23 @@ export const CASOS_IA: CasoIA[] = [
     {
         slug: "oido",
         nombre: "Oído",
-        resumen: "Escucha por ti y avisa cuando suena el timbre, llora una guagua, pita un aparato o pasa un avión. También revisa un audio ya grabado.",
+        resumen: "Escucha por ti y avisa cuando suena el timbre, llora una guagua, pita un aparato o pasa un avión, y aprende un sonido tuyo. Deja la noche anotada en una línea de tiempo.",
         descripcion: "Para quien no oye, oye poco o se saca los audífonos para dormir, y para saber qué sonó en tu casa mientras no estabas atento. Eliges un modo "
-            + "(casa, guagua, noche, calle o cocina) o armas el tuyo entre 25 sonidos: cuáles avisan, cuáles solo quedan anotados y por cuánto tiempo escuchar. "
-            + "Cuando pasa algo que elegiste, la pantalla se llena de color, dice qué fue y a qué hora, y el teléfono vibra. Si tienes una grabación de hasta "
+            + "(casa, guagua, noche, calle o cocina) o armas el tuyo entre 29 sonidos: cuáles avisan, cuáles solo quedan anotados y por cuánto tiempo escuchar. También puedes enseñarle uno propio, como el fin de la lavadora. "
+            + "Cuando pasa algo que elegiste, la pantalla se llena de color, dice qué fue y a qué hora, y el teléfono vibra. Al otro día ves en una línea de tiempo qué sonó y a qué hora. Si tienes una grabación de hasta "
             + "una hora, muestra en qué momento suena cada cosa.",
         pasos: [
             "El micrófono se lleva a 16.000 muestras por segundo y se escucha de a cuatro segundos, una vez por segundo.",
             "Un modelo de la Universidad Johannes Kepler, de Linz, entrenado con AudioSet, da un puntaje a cada sonido cada 40 milésimas de segundo. Pesa 7,5 MB.",
             "Cada sonido tiene su propia vara, medida con 1.521 grabaciones de Freesound. Un auto, la lluvia o un avión tienen que durar un segundo y medio.",
             "En otras 1.369 que no se usaron para eso, con el micrófono oyó 75 de cada 100 sonidos y se equivocó en 1 de cada 80 grabaciones. Lo que mejor oye son las alarmas, los llantos y los vidrios; lo que menos, los portazos y algunos timbres.",
+            "Los cuatro últimos se midieron aparte: oye 91 de cada 100 tecleos, 82 risas, 64 voces y 60 pájaros.",
+            "Un sonido tuyo lo aprende con tres muestras. En 300 pruebas reconoció 93 de cada 100 desde el mismo lugar y 77 desde lejos y con ruido, y saltó con otro sonido en 8 de cada 1.000 grabaciones.",
             "Lo que sigue sonando cuenta una sola vez, y el mismo aviso no se repite en ocho segundos. Un llanto o una alarma que no para vuelve a avisar cada minuto.",
         ],
         privacidad: [
             "El audio no sale de tu equipo y no se graba, salvo que marques guardar unos segundos de cada aviso; eso se borra al cerrar la página.",
-            "Las conversaciones no se reconocen ni se anotan. Si lo dejas escuchando donde hay más personas, cuéntales.",
+            "No escribe lo que se dice ni reconoce quién habla. Si eliges «Alguien habla», anota que hubo voz y por cuánto rato, nada más. Si lo dejas escuchando donde hay más personas, cuéntales.",
             "No reemplaza un detector de humo, un monitor de guagua certificado ni a quien cuida. Úsalo como ayuda.",
             "Con la televisión fuerte, música o mucho ruido puede no avisar o avisar de más. Pruébalo primero con tu propio timbre.",
         ],

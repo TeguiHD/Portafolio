@@ -19,6 +19,8 @@ test.describe("oído", () => {
         }
         for (const m of MODOS) { for (const c of Object.keys(m.sonidos)) expect(sonido(c), `${m.clave}: ${c}`).toBeTruthy(); expect(modoDe(m.sonidos)).toBe(m.clave); }
         expect(modoDe({ ...MODOS[0].sonidos, tren: "avisar" })).toBeNull();
+        // Que alguien habló solo se anota si la persona lo elige: ningún modo lo trae.
+        expect(SONIDOS.filter((s) => s.reservado).map((s) => s.clave)).toEqual(["voz"]); for (const m of MODOS) expect(m.sonidos.voz, m.clave).toBeUndefined();
     });
 
     test("un timbre avisa en el primer paso que llega al umbral y no en el que no llega", () => {
@@ -87,7 +89,7 @@ test.describe("oído", () => {
 
     test("lo guardado roto o viejo vuelve a la base sin botar lo que sirve", () => {
         for (const x of [null, "hola", 3, [], {}]) expect(sanearAjustes(x)).toEqual(AJUSTES_BASE);
-        const a = sanearAjustes({ sonidos: { timbre: "avisar", voz: "avisar", perro: "gritar" }, fineza: "mas", tiempo: "999", desde: "25:00", hasta: "06:30", trozos: "sí", notificar: true });
+        const a = sanearAjustes({ sonidos: { timbre: "avisar", trompeta: "avisar", perro: "gritar" }, fineza: "mas", tiempo: "999", desde: "25:00", hasta: "06:30", trozos: "sí", notificar: true });
         expect(a).toEqual({ ...AJUSTES_BASE, sonidos: { timbre: "avisar" }, fineza: "mas", hasta: "06:30", notificar: true });
         expect(sanearRegistro([{ id: "1", clave: "timbre", t: 5, dura: 1 }, { id: "2", clave: "nada", t: 5, dura: 1 }, null, { id: 3 }])).toEqual([{ id: "1", clave: "timbre", t: 5, dura: 1 }]);
         expect(sanearRegistro("x")).toEqual([]);

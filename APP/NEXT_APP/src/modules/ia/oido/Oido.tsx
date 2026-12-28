@@ -4,10 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { RUTAS_IA } from "@/lib/ia";
 import { megas, useDocumentoPropio } from "../comun";
 import { aWav } from "../limpia/limpia";
-import { Escucha } from "./escucha";
-import { AJUSTES_BASE, guardarAjustes, guardarRegistro, leerAjustes, leerRegistro, type Ajustes, type Anotado } from "./guardado";
-import { cuenta, enHorario, HZ, masAltos, sonido, SONIDOS, Vigia, type Suceso } from "./oido";
-import { AhoraSuena, Elegir, Registro } from "./Partes";
+import { Escucha, type Modelo } from "./escucha";
+import { alargar, type Rato } from "./bitacora";
+import { Bitacora } from "./Bitacora";
+import { AJUSTES_BASE, guardarAjustes, guardarPropios, guardarRatos, guardarRegistro, leerAjustes, leerPropios, leerRatos, leerRegistro, type Ajustes, type Anotado } from "./guardado";
+import { enHorario, HZ, masAltos, SONIDOS, Vigia, type Sonido, type Suceso } from "./oido";
+import { AhoraSuena, Elegir } from "./Partes";
+import { comoSonido, deTexto, esPropio, normal, SALIDAS, valor, type Propio } from "./propio";
+import { Propios } from "./Propios";
 import { Revisar } from "./Revisar";
 
 /**
@@ -18,7 +22,7 @@ import { Revisar } from "./Revisar";
 const PESO_MB = 22;
 
 type Estado = { t: "quieto" } | { t: "modelo"; cargado: number } | { t: "oyendo"; prueba: boolean; hasta: number | null } | { t: "pausa"; hasta: number } | { t: "espera"; hasta: number } | { t: "error"; mensaje: string };
-type Mensaje = { tipo: "progreso"; cargado: number } | { tipo: "listo" } | { tipo: "puntajes"; id: number; p: Float32Array } | { tipo: "error"; id?: number; mensaje: string };
+type Mensaje = { tipo: "progreso"; cargado: number } | { tipo: "listo" } | { tipo: "puntajes"; id: number; p: Float32Array; todo?: Float32Array } | { tipo: "error"; id?: number; mensaje: string };
 
 const hora = (t: number) => new Date(t).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const horaFina = (t: number) => new Date(t).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
@@ -35,20 +39,26 @@ export function Oido() {
     const [estado, setEstado] = useState<Estado>({ t: "quieto" });
     const [ajustes, setAjustes] = useState<Ajustes>(AJUSTES_BASE);
     const [aviso, setAviso] = useState<{ nombre: string; t: number } | null>(null);
-    const [registro, setRegistro] = useState<Anotado[]>([]);
+    const [registro, setRegistro] = useState<Anotado[]>([]), [ratos, setRatos] = useState<Rato[]>([]), [propios, setPropios] = useState<Propio[]>([]);
     const [suena, setSuena] = useState<{ clave: string; nombre: string; p: number }[]>([]);
     const [vista, setVista] = useState<"vivo" | "archivo">("vivo");
     const worker = useRef<Worker | null>(null), listo = useRef(false), pedido = useRef(0);
     const escucha = useRef<Escucha | null>(null), candado = useRef<WakeLockSentinel | null>(null), reloj = useRef(0), turno = useRef(0);
     const vigia = useRef(new Vigia(AJUSTES_BASE.sonidos)), abiertos = useRef(new Map<Suceso, string>()), trozos = useRef(new Map<string, string>());
-    const deAhora = useRef(AJUSTES_BASE), titulo = useRef(""), oscuro = useRef<HTMLDialogElement>(null), hastaCuando = useRef<number | null>(null);
+    const deAhora = useRef(AJUSTES_BASE), titulo = useRef(""), oscuro = useRef<HTMLDialogElement>(null), hastaCuando = useRef<number | null>(null), rato = useRef<{ de: number; visto: number } | null>(null), mios = useRef<Propio[]>([]), lista = useRef<Sonido[]>(SONIDOS);
 
     // Lo elegido y lo anotado se recuerdan en este equipo. Se lee después de pintar: el servidor no los conoce.
-    useEffect(() => { const a = leerAjustes(); setAjustes(a); deAhora.current = a; setRegistro(leerRegistro()); }, []);
-    const cambiar = (n: Partial<Ajustes>) => { const a = { ...deAhora.current, ...n }; deAhora.current = a; setAjustes(a); guardarAjustes(a); vigia.current.que = a.sonidos; vigia.current.fineza = a.fineza; };
+    useEffect(() => { const a = leerAjustes(); setAjustes(a); deAhora.current = a; setRegistro(leerRegistro()); setRatos(leerRatos()); const p = leerPropios(); mios.current = p; setPropios(p); }, []);
+    /** Lo elegido de los sonidos conocidos y de los propios. */
+    const todoLoElegido = () => ({ ...deAhora.current.sonidos, ...Object.fromEntries(mios.current.flatMap((p) => (p.que === "no" ? [] : [[p.clave, p.que]]))) });
+    const cambiarPropios = (l: Propio[]) => { mios.current = l; setPropios(l); guardarPropios(l); vigia.current.que = todoLoElegido(); };
+    const cambiar = (n: Partial<Ajustes>) => { const a = { ...deAhora.current, ...n }; deAhora.current = a; setAjustes(a); guardarAjustes(a); vigia.current.que = todoLoElegido(); vigia.current.fineza = a.fineza; };
     const anotar = (f: (l: Anotado[]) => Anotado[]) => setRegistro((l) => { const n = f(l); guardarRegistro(n); return n; });
 
-    const soltar = () => { escucha.current?.cerrar(); escucha.current = null; abiertos.current.clear(); setSuena([]); };
+    /** El rato en curso crece con el audio que llega, no con un reloj: si el teléfono duerme la página, queda hasta donde de verdad escuchó. */
+    const anotarRato = () => { const r = rato.current; if (!r) return; r.visto = Date.now(); setRatos((l) => { const n = alargar(l, r.de, r.visto); guardarRatos(n); return n; }); };
+
+    const soltar = () => { anotarRato(); rato.current = null; escucha.current?.cerrar(); escucha.current = null; abiertos.current.clear(); setSuena([]); };
     const parar = () => { turno.current++; clearTimeout(reloj.current); soltar(); void candado.current?.release().catch(() => {}); candado.current = null; };
     useEffect(() => { const t = trozos.current; return () => { parar(); worker.current?.terminate(); worker.current = null; for (const u of t.values()) URL.revokeObjectURL(u); if (titulo.current) document.title = titulo.current; }; }, []);
     // Con un aviso sin ver, el título de la pestaña también lo dice.
@@ -72,30 +82,42 @@ export function Oido() {
             else if (m.tipo === "error" && m.id === undefined) { dejar(); mal(new Error(m.mensaje)); }
         });
     });
-    const modelo = (audio: Float32Array, desde: number, pasos: number) => new Promise<Float32Array>((ok, mal) => {
-        const id = ++pedido.current, dejar = pedir({ tipo: "oir", id, audio, desde, pasos }, (m) => {
+    const oirCon = (audio: Float32Array, desde: number, pasos: number, todo: boolean) => new Promise<{ p: Float32Array; todo?: Float32Array }>((ok, mal) => {
+        const id = ++pedido.current, dejar = pedir({ tipo: "oir", id, audio, desde, pasos, todo }, (m) => {
             if ((m.tipo !== "puntajes" && m.tipo !== "error") || m.id !== id) return;
-            dejar(); if (m.tipo === "puntajes") ok(m.p); else mal(new Error(m.mensaje));
+            dejar(); if (m.tipo === "puntajes") ok(m); else mal(new Error(m.mensaje));
         }, [audio.buffer]);
     });
+    const modelo: Modelo = async (audio, desde, pasos) => (await oirCon(audio, desde, pasos, false)).p, salidas: Modelo = async (audio, desde, pasos) => (await oirCon(audio, desde, pasos, true)).todo!;
+    /** Deja lista la vigilancia y devuelve cómo oír cada paso: los sonidos conocidos y, detrás, los propios. */
+    function vigilar(): Modelo {
+        const l = mios.current, muestras = l.map((p) => deTexto(p.m)), n = SONIDOS.length, ancho = n + l.length; lista.current = [...SONIDOS, ...l.map(comoSonido)]; vigia.current = new Vigia(todoLoElegido(), deAhora.current.fineza, true, lista.current);
+        return !l.length ? modelo : async (audio, desde, pasos) => {
+            const r = await oirCon(audio, desde, pasos, true), y = new Float32Array(pasos * ancho);
+            for (let k = 0; k < pasos; k++) { y.set(r.p.subarray(k * n, (k + 1) * n), k * ancho); const v = normal(r.todo!.subarray(k * SALIDAS, (k + 1) * SALIDAS)); muestras.forEach((m, i) => { y[k * ancho + n + i] = valor(v, m); }); }
+            return y;
+        };
+    }
     const despertar = async (mio: number) => { if (!("wakeLock" in navigator) || candado.current) return; try { const c = await navigator.wakeLock.request("screen"); if (turno.current === mio) { candado.current = c; c.addEventListener("release", () => { if (candado.current === c) candado.current = null; }); } else void c.release(); } catch { /* Sin batería o sin permiso: escucha igual. */ } };
     // El navegador suelta la pantalla al cambiar de pestaña: al volver se pide de nuevo.
     useEffect(() => { const v = () => { if (document.visibilityState === "visible" && escucha.current) void despertar(turno.current); }; document.addEventListener("visibilitychange", v); return () => document.removeEventListener("visibilitychange", v); }, []);
 
+    const nombreEn = (clave: string) => lista.current.find((s) => s.clave === clave)!.nombre;
     /** Un paso del modelo: anota lo que empezó o siguió, y avisa si toca. */
     function paso(p: Float32Array, segundo: number, parte: number) {
-        const r = vigia.current.oir(p, segundo); setSuena(masAltos(p));
+        const r = vigia.current.oir(p, segundo); setSuena(masAltos(p, lista.current, (s) => !s.reservado || !!vigia.current.que[s.clave]));
+        if (rato.current && Date.now() - rato.current.visto >= 30_000) anotarRato();
         for (const s of r.nuevos) abiertos.current.set(s, `${parte + Math.round(s.de * 1000)}-${s.clave}`);
         if (r.cambio) {
-            const vivos = [...abiertos.current].filter(([s]) => s.a >= segundo).map(([s, id]) => ({ id, clave: s.clave, t: parte + s.de * 1000, dura: s.a - s.de })), ids = new Set(vivos.map((v) => v.id));
+            const vivos = [...abiertos.current].filter(([s]) => s.a >= segundo).map(([s, id]) => ({ id, clave: s.clave, ...(esPropio(s.clave) && { nombre: nombreEn(s.clave) }), t: parte + s.de * 1000, dura: s.a - s.de })), ids = new Set(vivos.map((v) => v.id));
             anotar((l) => [...vivos.reverse(), ...l.filter((x) => !ids.has(x.id))].sort((a, b) => b.t - a.t).slice(0, 1000));
         }
         for (const s of abiertos.current.keys()) if (segundo - s.a > 30) abiertos.current.delete(s);
         if (!r.avisos.length) return;
-        const a = r.avisos.sort((x, y) => y.max - x.max)[0], nombre = sonido(a.clave)!.nombre;
+        const a = r.avisos.sort((x, y) => y.max - x.max)[0], nombre = nombreEn(a.clave);
         setAviso({ nombre, t: Date.now() }); navigator.vibrate?.([300, 120, 300, 120, 300]);
         if (deAhora.current.notificar && document.visibilityState === "hidden" && "Notification" in window && Notification.permission === "granted") try { new Notification(nombre, { body: `A las ${hora(Date.now())}`, tag: `oido-${a.clave}` }); } catch { /* En Android solo se puede desde un Service Worker. */ }
-        if (deAhora.current.trozos) { const e = escucha.current, ids = r.avisos.map((s) => abiertos.current.get(s)).filter((x): x is string => !!x); setTimeout(() => { if (!e || escucha.current !== e) return; const u = URL.createObjectURL(new Blob([aWav(e.ultimos(8), HZ)], { type: "audio/wav" })); for (const id of ids) trozos.current.set(id, u); setRegistro((l) => [...l]); }, 3500); }
+        if (deAhora.current.trozos) { const e = escucha.current, ids = r.avisos.filter((s) => !lista.current.find((x) => x.clave === s.clave)?.reservado).map((s) => abiertos.current.get(s)).filter((x): x is string => !!x); if (ids.length) setTimeout(() => { if (!e || escucha.current !== e) return; const u = URL.createObjectURL(new Blob([aWav(e.ultimos(8), HZ)], { type: "audio/wav" })); for (const id of ids) trozos.current.set(id, u); setRegistro((l) => [...l]); }, 3500); }
     }
 
     /** Abre el micrófono y escucha hasta `hasta`. Al terminar hace lo que diga `alFinal`. */
@@ -107,12 +129,13 @@ export function Oido() {
         const dejarla = () => stream.getTracks().forEach((t) => t.stop());
         try { await cargar((cargado) => { if (turno.current === mio) setEstado({ t: "modelo", cargado }); }); } catch { dejarla(); if (turno.current === mio) { parar(); setEstado({ t: "error", mensaje: "No se pudo cargar el modelo. Revisa la conexión y vuelve a intentarlo." }); } return; }
         if (turno.current !== mio) return dejarla();
-        const ctx = new AudioContext(), parte = Date.now(), e = new Escucha(ctx, modelo, (p, s) => paso(p, s, parte));
-        vigia.current = new Vigia(deAhora.current.sonidos, deAhora.current.fineza, true); escucha.current = e; hastaCuando.current = hasta;
+        const ctx = new AudioContext(), parte = Date.now(), e = new Escucha(ctx, vigilar(), (p, s) => paso(p, s, parte));
+        escucha.current = e; hastaCuando.current = hasta;
         try { await e.conectar(ctx.createMediaStreamSource(stream), stream); void ctx.resume(); } catch { dejarla(); parar(); setEstado({ t: "error", mensaje: "Este navegador no puede escuchar de corrido. Actualízalo o prueba con otro." }); return; }
         if (turno.current !== mio) return;
         // Si desenchufan el micrófono o quitan el permiso, se dice en vez de quedar escuchando nada.
         stream.getAudioTracks()[0]?.addEventListener("ended", () => { if (escucha.current === e) { parar(); setEstado({ t: "error", mensaje: "El micrófono se desconectó." }); } });
+        rato.current = { de: Date.now(), visto: 0 }; anotarRato();
         void despertar(mio); setEstado({ t: "oyendo", prueba: false, hasta });
         clearTimeout(reloj.current); if (hasta) reloj.current = window.setTimeout(() => { if (turno.current === mio) alFinal(); }, Math.max(0, hasta - Date.now()));
     }
@@ -154,14 +177,14 @@ export function Oido() {
         catch { void ctx.close(); if (turno.current === mio) setEstado({ t: "error", mensaje: "No se pudo cargar el modelo o la prueba. Revisa la conexión y vuelve a intentarlo." }); return; }
         if (turno.current !== mio) return void ctx.close();
         if (deAhora.current.sonidos[ejemplo.clave] !== "avisar") cambiar({ sonidos: { ...deAhora.current.sonidos, [ejemplo.clave]: "avisar" } });
-        const parte = Date.now(), e = new Escucha(ctx, modelo, (p, s) => paso(p, s, parte)); vigia.current = new Vigia(deAhora.current.sonidos, deAhora.current.fineza, true); escucha.current = e;
+        const parte = Date.now(), e = new Escucha(ctx, vigilar(), (p, s) => paso(p, s, parte)); escucha.current = e;
         const salida = ctx.createGain(); salida.gain.value = ejemplo.volumen; salida.connect(ctx.destination);
         try { await e.conectar(salida); } catch { parar(); setEstado({ t: "error", mensaje: "Este navegador no puede escuchar de corrido. Actualízalo o prueba con otro." }); return; }
         setEstado({ t: "oyendo", prueba: true, hasta: null });
         const fuente = ctx.createBufferSource(); fuente.buffer = audio; fuente.connect(salida); fuente.start(ctx.currentTime + 0.6);
         fuente.onended = () => setTimeout(() => { if (turno.current === mio) terminar(); }, 2500);
     }
-    const borrar = () => { for (const u of new Set(trozos.current.values())) URL.revokeObjectURL(u); trozos.current.clear(); anotar(() => []); };
+    const borrar = () => { for (const u of new Set(trozos.current.values())) URL.revokeObjectURL(u); trozos.current.clear(); anotar(() => []); setRatos([]); guardarRatos([]); if (rato.current) rato.current.de = Date.now(); };
 
     const activo = estado.t === "oyendo" || estado.t === "pausa" || estado.t === "espera", oyendo = estado.t === "oyendo" && !estado.prueba;
     const calma = estado.t === "oyendo" ? (estado.prueba ? "Escuchando la prueba." : `Escuchando${estado.hasta ? ` hasta las ${hora(estado.hasta)}` : ""}.`) : estado.t === "pausa" ? `En pausa hasta las ${hora(estado.hasta)}.` : estado.t === "espera" ? `Empieza a escuchar a las ${hora(estado.hasta)}.` : "Sin escuchar.";
@@ -199,10 +222,9 @@ export function Oido() {
                     </div>
 
                     <Elegir ajustes={ajustes} cambiar={cambiar} enVivo ocupado={activo} />
-                    <div className="oi-mesa">
-                        <AhoraSuena suena={suena} />
-                        <Registro lista={registro} trozos={trozos.current} resumen={cuenta(registro)} borrar={borrar} />
-                    </div>
+                    <Propios propios={propios} cambiar={cambiarPropios} ocupado={activo || estado.t === "modelo"} cargar={cargar} salidas={salidas} pesoMB={PESO_MB} />
+                    <AhoraSuena suena={suena} />
+                    <Bitacora registro={registro} ratos={ratos} trozos={trozos.current} borrar={borrar} />
                     <p className="ia-nota">
                         Deja el equipo cerca y enchufado, con esta página abierta. En el teléfono la pantalla tiene que seguir encendida: si la bloqueas, deja de oír. La primera vez baja el modelo (unos {PESO_MB} MB).
                         El audio no sale de tu equipo. No reemplaza un detector de humo ni a quien cuida.

@@ -24,7 +24,14 @@
 .oi-sonidos > div { break-inside: avoid; } .oi-sonidos > div + div { padding-top: 14px; }
 .oi-sonidos h3 { margin: 0; padding: 6px 0; color: var(--mut); font-size: 15px; font-weight: 600; }
 .oi-sonido { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, auto); align-items: center; gap: 0 12px; border-top: 1px solid var(--linea); color: var(--txt); font-size: 16px; }
-.oi-sonido > span { padding: 9px 0; line-height: 1.3; }
+.oi-sonido > span { padding: 9px 0; line-height: 1.3; } .oi-sonido small { grid-column: 1 / -1; padding-bottom: 10px; color: var(--mut); font-size: 15px; line-height: 1.4; }
+/* Los sonidos propios: la misma fila, con borrar al final. En pantallas angostas el nombre va arriba. */
+.oi-propios { display: grid; justify-items: start; gap: 10px; min-width: 0; } .oi-propios > div { width: 100%; }
+.oi-propio { grid-template-columns: minmax(0, 1fr) repeat(4, auto); } .oi-propio > span { overflow-wrap: anywhere; } .oi-propio:last-child { border-bottom: 1px solid var(--linea); }
+.oi-propio button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--mut); font: inherit; font-size: 15px; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; cursor: pointer; } .oi-propio button:hover { color: var(--error); } .oi-propio button:disabled { opacity: .5; cursor: default; }
+.oi-propio button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 4px; }
+@container caso (max-width: 480px) { .oi-propio { grid-template-columns: repeat(3, auto) minmax(0, 1fr); } .oi-propio > span { grid-column: 1 / -1; padding-bottom: 0; } .oi-propio button { justify-self: end; } }
+.oi-ensenar { display: grid; gap: 12px; width: min(100%, 460px); }
 .oi-sonido > label { display: flex; align-items: center; gap: 6px; min-height: 44px; color: var(--mut); font-size: 15px; cursor: pointer; } .oi-sonido > label:has(:checked) { color: var(--txt); }
 .oi-marca { grid-template-columns: auto minmax(0, 1fr); cursor: pointer; }
 .oi-caso :is(input[type="radio"], input[type="checkbox"]) { accent-color: var(--acento); }
@@ -37,14 +44,15 @@
 .oi-extras label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 8px 0; color: var(--txt); font-size: 16px; line-height: 1.4; cursor: pointer; }
 .oi-extras input { width: 20px; height: 20px; margin: 2px 0 0; } .oi-extras small { display: block; color: var(--mut); font-size: 15px; }
 
-.oi-mesa { display: grid; gap: 24px; min-width: 0; padding-top: 6px; }
-@container caso (min-width: 760px) { .oi-mesa { grid-template-columns: minmax(220px, 1fr) minmax(0, 1.4fr); gap: 40px; align-items: start; } }
-.oi-lado { display: grid; gap: 10px; min-width: 0; }
+.oi-lado { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding-top: 6px; }
 .oi-ahora { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
 .oi-ahora li { position: relative; display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: 15.5px; }
 .oi-ahora li[data-cuenta] { color: var(--txt); }
 .oi-ahora li::after { content: ""; position: absolute; left: 0; bottom: -1px; height: 2px; width: calc(var(--p) * 100%); background: var(--acento); transition: width .3s; }
 .oi-ahora b { font-variant-numeric: tabular-nums; }
+@container caso (min-width: 760px) { .oi-ahora { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; } }
+.oi-registro .oi-campo { justify-self: start; max-width: 100%; } .oi-registro select { width: 100%; }
+.oi-caso .ia-nota a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; } .oi-caso .ia-nota a:hover { text-decoration-color: currentColor; }
 .oi-cuenta { margin: 0; color: var(--txt); font-size: 16px; line-height: 1.5; }
 .oi-historia { margin: 0; padding: 0; list-style: none; max-height: 380px; overflow: auto; border-top: 1px solid var(--linea); }
 .oi-historia li { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--linea); color: var(--txt); font-size: 16px; }
@@ -63,8 +71,25 @@
 .oi-pistas { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .oi-pistas li { display: grid; gap: 5px; color: var(--txt); font-size: 15.5px; } .oi-pistas small { color: var(--mut); font-size: 15px; }
 .oi-pistas div { position: relative; height: 18px; border-radius: 4px; background: var(--fondo-2); box-shadow: inset 0 0 0 1px var(--linea); overflow: hidden; }
-.oi-pistas i { position: absolute; inset-block: 0; left: calc(var(--de) * 100%); width: max(4px, calc((var(--a) - var(--de)) * 100%)); background: var(--acento); cursor: pointer; }
+.oi-pistas :is(i, s) { position: absolute; inset-block: 0; left: calc(var(--de) * 100%); width: max(4px, calc((var(--a) - var(--de)) * 100%)); background: var(--acento); }
+.oi-hallado .oi-pistas i { cursor: pointer; }
+/* Donde no se escuchó va rayado: un silencio y un micrófono apagado no son lo mismo. */
+.oi-pistas s { background: repeating-linear-gradient(135deg, var(--linea-2) 0 1.5px, transparent 1.5px 7px); }
 @container caso (min-width: 620px) { .oi-pistas li { grid-template-columns: 220px minmax(0, 1fr); align-items: center; } }
+
+/* La línea de tiempo: la fila entera es el botón que deja solo ese sonido en la lista. */
+.oi-linea { display: grid; gap: 4px; min-width: 0; padding-block: 4px 8px; }
+.oi-linea .oi-pistas { gap: 0; }
+.oi-linea li { position: relative; padding: 9px 8px; margin-inline: -8px; border-radius: 9px; }
+.oi-linea li button { justify-self: start; min-height: 26px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; } .oi-linea li button::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: 9px; }
+.oi-linea li button:focus-visible { outline: none; } .oi-linea li button:focus-visible::after { outline: 2px solid var(--acento); outline-offset: -2px; }
+.oi-linea li:has([aria-pressed="true"]) { background: var(--fondo-2); font-weight: 650; }
+.oi-linea:has([aria-pressed="true"]) li:not(:has([aria-pressed="true"])) i { opacity: .35; }
+@media (hover: hover) { .oi-linea li:hover { background: color-mix(in srgb, var(--fondo-2) 70%, transparent); } }
+.oi-horas { position: relative; height: 20px; margin: 0; color: var(--mut); font-size: 14px; font-variant-numeric: tabular-nums; }
+.oi-horas span { position: absolute; left: clamp(0px, calc(var(--de) * 100% - 20px), calc(100% - 40px)); }
+@container caso (min-width: 620px) { .oi-horas { margin-inline-start: 225px; } }
+@media (forced-colors: active) { .oi-pistas i { forced-color-adjust: none; background: Highlight; } .oi-linea li:has([aria-pressed="true"]) { outline: 2px solid Highlight; } }
 
 .oi-oscuro { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; }
 .oi-oscuro::backdrop { background: #000; }
