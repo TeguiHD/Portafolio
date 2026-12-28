@@ -3,12 +3,7 @@
 #blog { padding-block: 110px; }
 .bg-cab { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 14px 30px; }
 .bg-acc { display: flex; align-items: center; gap: 18px; }
-.bg-campana { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--linea-2); color: var(--txt); transition: border-color .25s, background .25s; }
-.bg-campana:hover { border-color: var(--acento); background: var(--linea); }
-.bg-campana svg { transform-origin: 50% 12%; }
-.bg-campana:hover svg, .bg-campana.bg-suena svg { animation: bg-suena .7s var(--curva); }
-@keyframes bg-suena { 20% { rotate: 16deg; } 40% { rotate: -13deg; } 60% { rotate: 8deg; } 80% { rotate: -4deg; } }
-.bg-campana:focus-visible, .bg-escena:focus-visible { outline: 2px solid var(--acento); outline-offset: 6px; border-radius: 12px; }
+.bg-escena:focus-visible { outline: 2px solid var(--acento); outline-offset: 6px; border-radius: 12px; }
 
 .bg-escena { display: grid; grid-template-columns: 1.1fr .9fr; align-items: center; gap: clamp(20px, calc(4vw / var(--z, 1)), 64px); margin-top: 20px; cursor: ns-resize; }
 .bg-tambor { position: relative; height: clamp(400px, calc(58svh / var(--z, 1)), 540px); perspective: 900px; touch-action: pan-y; overflow: clip; overflow-clip-margin: 40px; mask-image: linear-gradient(#0000, #000 22%, #000 78%, #0000); }
@@ -44,7 +39,6 @@
 .bg-foto[data-j="0"] img { scale: 1; }
 .bg-foto[data-j="1"], .bg-foto[data-j="x"] { transform: rotateY(-9deg) translate3d(0, 62%, -280px) rotateX(-58deg); opacity: 0; }
 .bg-foto[data-j="-1"], .bg-foto[data-j="-x"] { transform: rotateY(-9deg) translate3d(0, -62%, -280px) rotateX(58deg); opacity: 0; }
-:root[data-tema="claro"] .bg-foto { }
 
 .bg-ahora { display: flex; flex-wrap: wrap; gap: 10px 34px; margin-top: 14px; padding-left: 30px; font-size: 16px; color: var(--mut); }
 .bg-ahora b { color: var(--txt); font: 500 16px var(--mono); margin-left: 8px; }
@@ -65,35 +59,13 @@
 .bg-placa i { font: 500 13.5px var(--mono); font-style: normal; color: var(--acento); }
 .bg-foto img { position: relative; }
 
-/* ---- Celular: lista de titulares en vez del tambor ---- */
-.bg-lista { display: none; }
-/* Fuera de la consulta de medios: en PC la lista está oculta, pero sus <img width=76 height=76> sin object-fit contaban como deformadas. */
-.bg-lista img { object-fit: cover; }
+/* ---- Celular: sin tambor; debajo está «Todo lo de hoy» ---- */
 @media (max-width: 760px) {
   #blog { padding-block: 72px; }
   .bg-escena { display: none; }
   .bg-cab { align-items: center; }
   .bg-acc { flex-wrap: wrap; gap: 12px 16px; max-width: 100%; }
-  .bg-lista { display: block; list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--linea); }
-  .bg-lista a { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: start; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--linea); color: var(--txt); text-decoration: none; }
-  .bg-lista img { width: 76px; height: 76px; border-radius: 14px; object-fit: cover; background: var(--fondo-2); }
-  .bg-lista img[data-rota] { visibility: hidden; }
-  .bg-lista a:has(img[data-rota]) { grid-template-columns: 0 minmax(0, 1fr); gap: 0; }
-  .bg-lista small { display: block; font-size: 13px; color: var(--mut); }
-  /* Los titulares vienen de afuera: una palabra larga («Unauthenticated») no cabía a 240 px. Guiones en su idioma (lang). */
-  .bg-lista b { display: block; margin-top: 3px; font-size: 16.5px; font-weight: 650; line-height: 1.32; letter-spacing: -.01em; hyphens: auto; overflow-wrap: break-word; }
-  .bg-lista em { display: block; margin-top: 6px; font: 500 12.5px var(--mono); font-style: normal; color: var(--acento); }
-  .bg-lista a:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 12px; }
   .bg-ahora { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px 18px; margin-top: 22px; padding: 16px 0 0; font-size: 14.5px; border-top: 1px solid var(--linea); }
   .bg-ahora span { display: flex; justify-content: space-between; gap: 8px; }
   .bg-ahora b { font-size: 14.5px; margin-left: 0; }
-}
-
-/* En la portada el blog es secundario (revisión de Astra): tambor más bajo y foto más chica que en /blog. */
-#blog.plano .bg-escena { grid-template-columns: 1.3fr .7fr; }
-#blog.plano .bg-tambor { height: clamp(320px, calc(46svh / var(--z, 1)), 440px); }
-/* Reloj (≤ 300 px): los titulares sin miniatura, a todo el ancho (con ella quedaban dos o tres palabras por línea). */
-@media (max-width: 300px) {
-  .bg-lista a { grid-template-columns: minmax(0, 1fr); }
-  .bg-lista img, .bg-lista picture { display: none; }
 }

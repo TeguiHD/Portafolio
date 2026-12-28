@@ -141,15 +141,6 @@ test("a 390 px los titulares no se repiten: la cabecera no trae su lista corta y
   expect(fotos.filter((u) => delTambor.includes(u))).toEqual([]);
 });
 
-test("en la portada a 390 px sigue la lista corta de titulares", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  await expect(page.locator("#blog .no-lista, #blog .no-vacia")).toHaveCount(1); // la lista, o el aviso de que no cargaron
-  const titulares = page.locator("#blog .no-lista a");
-  expect(await titulares.count()).toBeLessThanOrEqual(6);
-  for (const a of await titulares.all()) await expect(a).toBeVisible();
-});
-
 for (const [ancho, alto] of [[390, 844], [820, 1180], [1440, 900]] as const) {
   test(`el panel del clima cabe entero en la pantalla (${ancho} px)`, async ({ page }) => {
     await page.setViewportSize({ width: ancho, height: alto });

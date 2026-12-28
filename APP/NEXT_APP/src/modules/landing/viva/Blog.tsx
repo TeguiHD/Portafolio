@@ -10,7 +10,7 @@ const CATEGORIA: Record<PulseCategory, string> = { ai: "Inteligencia artificial"
 
 /** Hasta seis titulares recientes que traen foto propia de su fuente (no el relleno del sitio ni un avatar). Los en español
  *  van primero: el sitio es en español y la portada no debe abrir con un titular en inglés si hay uno propio del idioma. */
-export async function cargarTitulares(): Promise<Titular[]> {
+async function cargarTitulares(): Promise<Titular[]> {
     try {
         const { valor: noticias } = await getPulseNewsCached();
         return [...noticias]
@@ -24,13 +24,13 @@ export async function cargarTitulares(): Promise<Titular[]> {
     }
 }
 
-/** La línea de datos del día: lo que el blog ya publica (UF, dólar observado y Bitcoin; con `completo`, también UTM y Ethereum). */
-export async function cargarAhora(completo = false): Promise<Dato[]> {
+/** La línea de datos del día: lo que el blog ya publica (UF, dólar observado, UTM, Bitcoin y Ethereum). */
+async function cargarAhora(): Promise<Dato[]> {
     try {
         const { valor: items } = await getPulseFinanceCached();
         const pesos = (v: number, dec: number) => "$" + v.toLocaleString("es-CL", { minimumFractionDigits: dec, maximumFractionDigits: dec });
         const de = (nombre: string) => items.find((i) => i.name === nombre);
-        const uf = de("Unidad de Fomento"), dolar = de("Dólar observado"), btc = de("Bitcoin"), utm = completo ? de("Unidad Tributaria Mensual") : undefined, eth = completo ? de("Ethereum") : undefined;
+        const uf = de("Unidad de Fomento"), dolar = de("Dólar observado"), btc = de("Bitcoin"), utm = de("Unidad Tributaria Mensual"), eth = de("Ethereum");
         return [uf && { nombre: "UF", valor: pesos(uf.price, 2) }, dolar && { nombre: "Dólar", valor: pesos(dolar.price, 2) }, utm && { nombre: "UTM", valor: pesos(utm.price, 0) }, btc && { nombre: "Bitcoin", valor: "US" + pesos(btc.price, 0) }, eth && { nombre: "Ethereum", valor: "US" + pesos(eth.price, 0) }].filter((x): x is Dato => !!x);
     } catch {
         return [];
@@ -39,6 +39,6 @@ export async function cargarAhora(completo = false): Promise<Dato[]> {
 
 /** Cabecera de /blog: el mismo tambor, como título de la página, con sus acciones y las cifras completas del día. */
 export async function CabeceraBlog({ acciones, extra }: { acciones: ReactNode; extra?: ReactNode }) {
-    const [lista, ahora] = await Promise.all([cargarTitulares(), cargarAhora(true)]);
-    return <BlogTambor titulares={lista} ahora={ahora} pagina acciones={acciones} extra={extra} />;
+    const [lista, ahora] = await Promise.all([cargarTitulares(), cargarAhora()]);
+    return <BlogTambor titulares={lista} ahora={ahora} acciones={acciones} extra={extra} />;
 }
