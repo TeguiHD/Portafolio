@@ -9,12 +9,15 @@ import { Worker, isMainThread, parentPort, workerData } from "node:worker_thread
 
 const RAIZ = new URL("..", import.meta.url).pathname, LARGO = 6_000, SOSPECHA_MS = 1.2, LENTA_MS = 25;
 /** Lo que lee texto de afuera en el servidor o en un Worker: ahí una expresión lenta deja a todos esperando. */
-const SERVIDOR = ["src/proxy.ts", "src/app/api", "src/services", "src/modules/pulse/lib", "src/lib/empleos", "src/lib/indice", "src/lib/amigo-secreto", "src/lib/plan", "src/lib/html-ajeno.ts", "src/lib/correo-valido.ts", "src/lib/ip-cliente.ts", "src/lib/quotation-sanitizer.ts", "../../infra"];
+const SERVIDOR = ["src/proxy.ts", "src/app/api", "src/services", "src/modules/pulse/lib", "src/lib/empleos", "src/lib/indice", "src/lib/amigo-secreto", "src/lib/plan", "src/lib/carta", "src/lib/repaso", "src/modules/ia/subraya", "src/lib/html-ajeno.ts", "src/lib/correo-valido.ts", "src/lib/ip-cliente.ts", "src/lib/quotation-sanitizer.ts", "../../infra"];
 /** Lentas con un texto enorme que nunca les llega. Cada archivo, con lo que lo impide. */
 const ACOTADAS = {
     "src/app/api/pulse/placeholder/route.ts": "el título se corta en 120 letras",
     "src/app/api/indice/revisar/route.ts": "la dirección tiene 300 letras como máximo",
     "src/app/api/quotations/chat/route.ts": "lee la respuesta de la IA, que tiene tope",
+    "src/lib/carta/leer.ts": "lee tramos de 110 letras alrededor de cada fecha y cada plazo",
+    "src/lib/repaso/preguntas.ts": "lee una frase, con los espacios ya de a uno",
+    "src/modules/ia/subraya/pasajes.ts": "mira el final de un pedazo de frase",
     "src/lib/amigo-secreto/enlaces.ts": "recibe la dirección del propio sitio",
     "src/lib/empleos/calce.ts": "recibe frases de 2.000 letras como máximo",
     "src/lib/empleos/cambios.ts": "lee la respuesta de la IA, que tiene tope",

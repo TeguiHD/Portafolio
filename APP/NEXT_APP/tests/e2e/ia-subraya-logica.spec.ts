@@ -95,3 +95,8 @@ test.describe("el tokenizador", () => {
         expect(t("palabra ".repeat(2000)).length).toBeLessThanOrEqual(512);
     });
 });
+
+test("el texto se limpia igual que siempre, y un PDF con miles de saltos tras un guion no lo detiene", () => {
+    expect(limpio("respon-\nsabilidad  civil")).toBe("responsabilidad civil"); expect(limpio("respon\u00ad sabilidad")).toBe("responsabilidad"); expect(limpio("lunes - viernes")).toBe("lunes - viernes"); expect(limpio("bien- mal")).toBe("bien- mal");
+    const t = performance.now(); limpio(`a-${"\n".repeat(24_000)}`); expect(performance.now() - t).toBeLessThan(300);
+});

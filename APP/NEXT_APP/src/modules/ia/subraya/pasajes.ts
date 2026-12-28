@@ -6,7 +6,7 @@ export interface Tramo { de: number; a: number }
 export interface Pasaje extends Tramo { pagina: number }
 
 /** Lo que se muestra y lo que lee el modelo: sin cortes de línea ni palabras partidas con guion. */
-export const limpio = (t: string) => t.replace(/(\p{L})[-\u00ad]\s*\n?\s+(?=\p{Ll})/gu, (m, l: string) => (/\n/.test(m) || m.includes("\u00ad") ? l : m)).replace(/\u00ad/g, "").replace(/\s+/g, " ").trim();
+export const limpio = (t: string) => t.replace(/(\p{L})[-\u00ad]\s+(?=\p{Ll})/gu, (m, l: string) => (/\n/.test(m) || m.includes("\u00ad") ? l : m)).replace(/\u00ad/g, "").replace(/\s+/g, " ").trim();
 
 const VINETA = /^\s*(?:[-–—•*▪◦]\s|\(?[a-zñ]\)\s|\d{1,3}\s?[.)°º-]|art(?:[íi]culo|\.)?\s*\d)/i;
 /** Un texto cortado a lo ancho trae un salto en cada renglón: se dejan solo los que separan párrafos. No cambia el largo. */
