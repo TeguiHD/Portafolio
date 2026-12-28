@@ -192,7 +192,6 @@ test.describe("campo numérico: fuente", () => {
      */
     const EXCEPCIONES: Record<string, number> = {
         "app/acceso/page.tsx": 1, // código de acceso (OTP)
-        "app/admin/profile/client.tsx": 2, // códigos de la app de autenticación
         "app/admin/profile/Llaves.tsx": 1, // código de la app al agregar una llave
         "app/herramientas/subredes/page.tsx": 4, // prefijo CIDR y el de las partes al dividir
         "components/tools/documentos/OrganizarPdf.tsx": 2, // número de página
@@ -202,6 +201,8 @@ test.describe("campo numérico: fuente", () => {
         "app/admin/gestion-comercial/pagos/registrar-pago.tsx": 4, // cuota número y total de cuotas
         "app/admin/gestion-comercial/pipeline/pipeline-board.tsx": 2, // probabilidad (%)
         "modules/finance/components/RecurringForm.tsx": 2, // día del mes
+        "modules/admin/ia/Ajustes.tsx": 1, // topes de gasto en dólares, hasta 200
+        "modules/admin/plan/Suscripciones.tsx": 1, // buscar por número de operación
     };
 
     test("todo campo numérico usa CampoNumero, salvo los que nunca llevan separador", async () => {

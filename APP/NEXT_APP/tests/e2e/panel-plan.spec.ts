@@ -58,9 +58,10 @@ test("apagado no existe para nadie", async ({ browser }) => {
 
 test("no se abre sin las claves ni los datos de quien vende", async () => {
     await page.goto("/admin/plan"); await expect(page.locator('nav a[href="/admin/plan"]').first()).toBeAttached();
+    await expect(page.getByLabel("Pesos al mes, con IVA"), "el monto lleva sus puntos de miles").toHaveValue("2.990");
     await page.getByRole("radio", { name: /^Abierto/ }).check();
     for (const t of ["La clave de cobro de Mercado Pago", "La clave secreta de los avisos", "Los datos de quien vende: nombre, RUT, domicilio y correo"]) await expect(page.getByText(t, { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Guardar", exact: true }).first().click(); await expect(page.getByRole("alert").filter({ hasText: "Falta: La clave de cobro" })).toBeVisible();
+    await page.getByRole("button", { name: "Guardar", exact: true }).first().click(); await expect(page.locator(".ia-ajustes > [role=alert]")).toContainText("Falta: La clave de cobro");
 });
 
 test("las claves van cada una a su lugar y no vuelven al navegador", async () => {

@@ -3,7 +3,8 @@
 import { useId, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { COMISION, LECTURAS, loQueFalta, pesos, PRECIO, type AjustesPlan, type EstadoPlan, type Vendedor } from "@/lib/plan/reglas";
+import { COMISION, loQueFalta, pesos, type AjustesPlan, type EstadoPlan, type Vendedor } from "@/lib/plan/reglas";
+import { CampoNumero } from "@/components/ui/CampoNumero";
 import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { BOTON, CAMPO, ENLACE, ETIQUETA, TITULO } from "@/app/admin/jobs/estilos";
 
@@ -35,8 +36,8 @@ export function AjustesDelPlan({ inicial, claves, activas }: { inicial: AjustesP
                 <legend>Precio y cupo</legend>
                 <p>Te quedan cerca de {pesos((a.precio || 0) * (1 - COMISION))} tras la comisión (2,89 % más IVA), y de ahí sale tu IVA. Quien ya está suscrito sigue con su precio.</p>
                 <div className="ia-topes">
-                    <div><label className={ETIQUETA} htmlFor={`${id}-p`}>Pesos al mes, con IVA</label><input id={`${id}-p`} className={CAMPO} type="number" inputMode="numeric" min={PRECIO.min} max={PRECIO.max} step={10} required value={a.precio || ""} onChange={(e) => poner({ precio: Math.round(e.target.valueAsNumber) || 0 })} /></div>
-                    <div><label className={ETIQUETA} htmlFor={`${id}-l`}>Lecturas al mes</label><input id={`${id}-l`} className={CAMPO} type="number" inputMode="numeric" min={LECTURAS.min} max={LECTURAS.max} required value={a.lecturas || ""} onChange={(e) => poner({ lecturas: Math.round(e.target.valueAsNumber) || 0 })} /></div>
+                    <div><label className={ETIQUETA} htmlFor={`${id}-p`}>Pesos al mes, con IVA</label><CampoNumero id={`${id}-p`} className={CAMPO} required valor={a.precio || null} alCambiar={(n) => poner({ precio: n ?? 0 })} /></div>
+                    <div><label className={ETIQUETA} htmlFor={`${id}-l`}>Lecturas al mes</label><CampoNumero id={`${id}-l`} className={CAMPO} required valor={a.lecturas || null} alCambiar={(n) => poner({ lecturas: n ?? 0 })} /></div>
                 </div>
             </fieldset>
             <fieldset>
