@@ -14,7 +14,8 @@ async function abrir(page: Page, modo?: string) {
 test("contra el bot: se saca con el teclado, la mesa se mueve y el bot responde", async ({ page }) => {
     test.setTimeout(240_000);
     const errores: string[] = []; page.on("pageerror", (e) => errores.push(e.message));
-    await abrir(page);
+    await page.goto("/juegos/pool"); await expect(page.getByRole("button", { name: "Empezar", exact: true })).toBeVisible(); await expect(page.locator(".po-tanteo")).toBeHidden();
+    await abrir(page); await expect(page.locator(".po-tanteo")).toBeVisible();
     await expect(tablero(page)).toBeFocused(); await expect(page.locator(".pt-estado")).toHaveText("Te toca: el saque");
     await page.evaluate(() => { const e = document.querySelector(".pt-estado")!, pasos = [e.textContent!]; Object.assign(window, { pasos }); new MutationObserver(() => pasos.push(e.textContent!)).observe(e, { childList: true, characterData: true, subtree: true }); });
     for (let i = 0; i < 9; i++) await page.keyboard.press("ArrowUp");

@@ -87,6 +87,8 @@ test.describe("damas", () => {
 
     test("teclado: flechas y Enter eligen y mueven", async ({ page }) => {
         await page.goto("/juegos/damas");
+        // Hasta que termina de cargar la partida guardada, el tablero no recibe jugadas.
+        await expect(page.locator(".dm")).toHaveAttribute("data-turno", "persona");
         await casilla(page, "c3").focus();
         await page.keyboard.press("Enter");
         await page.keyboard.press("ArrowUp");

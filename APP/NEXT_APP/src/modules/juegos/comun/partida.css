@@ -144,12 +144,15 @@
 @container encima (max-width: 440px) { .pt-previa .pt-puestos[data-cuatro] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 26px; } }
 .pt-previa .pt-puestos[data-dos-filas] { display: grid; gap: 12px clamp(6px, calc(10cqi - 22px), 20px); }
 .pt-previa > .boton.lleno { justify-content: center; min-width: min(180px, 100%); }
+/* La misma acción está en el tablero y en el costado: se destaca una sola, la del tablero. */
+.pt:has(.pt-previa > .boton.lleno) .pt-sala .boton.lleno { background: color-mix(in srgb, var(--txt) 8%, transparent); color: var(--txt); }
+.pt:has(.pt-previa > .boton.lleno) .pt-sala .boton.lleno:hover { background: color-mix(in srgb, var(--txt) 14%, transparent); }
 @container encima (max-width: 340px) { .pt-previa { padding: 18px 16px; } }
 .pt-previa p { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
 /* En una cancha chica (el teléfono, o acostado) los puestos ya están al lado: aquí quedan la frase y el botón. */
 :is(.pi-centro, .po-centro, .ra-centro, .du-centro, .cc-centro) { container: encima / size; }
-/* Con la tarjeta de la sala encima, un marcador en cero solo estorba. */
-:is(.pi-escenario, .po-escenario, .ra-escenario, .du-escenario)[data-momento="antes"]:has(.pt-previa) :is(.pi-tanteo, .po-tanteo, .ra-tanteo, .du-gente) { visibility: hidden; }
+/* Antes de empezar, un marcador en cero solo tapa la mesa. */
+:is(.pi-escenario, .po-escenario, .ra-escenario)[data-momento="antes"] :is(.pi-tanteo, .po-tanteo, .ra-tanteo), .du-escenario[data-momento="antes"]:has(.pt-previa) .du-gente { visibility: hidden; }
 @container encima (max-height: 370px) { .pt-previa .pt-puestos[data-dos-filas] { display: none; } }
 @container encima (max-width: 440px) and (max-height: 400px) { .pt-previa .pt-puestos[data-cuatro] { display: none; } }
 /* En una cancha muy baja no caben tres botones. */

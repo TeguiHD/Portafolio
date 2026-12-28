@@ -20,6 +20,11 @@
 /* Lo que se pregunta va escrito en la misma hoja, con tinta en los dos temas. */
 .gb-encima, .gb-encima .pt-previa { --txt: #1d2433; --mut: #55607a; --linea: rgb(29 36 51 / .16); --linea-2: rgb(29 36 51 / .4); color: #1d2433; }
 .gb-encima { border-radius: 8px; background: rgb(255 255 255 / .94); } .gb-encima .pt-previa { background: none; }
+/* Al llegar, la hoja ya trae un dibujo a medio adivinar y el botón queda debajo. */
+.gb-encima[data-recibe] { grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr); place-content: stretch; justify-items: center; gap: clamp(6px, 2cqi, 22px); padding: clamp(12px, 4cqi, 34px); }
+.gb-muestra { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.gb-pista { color: #1d2433; font-size: clamp(17px, 4cqi, 28px); }
+.gb-encima[data-recibe] .pt-previa { padding: 0; } .gb-encima[data-recibe] .pt-previa p { display: none; }
 .gb-elige { display: grid; justify-items: center; gap: 16px; padding: 16px; text-align: center; }
 .gb-elige p { max-width: 24em; margin: 0; color: var(--txt); font-size: clamp(18px, 4.500cqi, 23px); font-weight: 650; line-height: 1.35; }
 .gb-elige strong { color: var(--txt); font-size: clamp(28px, 9cqi, 46px); font-weight: 800; line-height: 1.1; }

@@ -8,6 +8,15 @@ const abrir = async (page: Page, url = "/juegos/garabato") => { await page.goto(
 const tinta = (page: Page) => page.locator(".gb-lienzo").evaluate((c: HTMLCanvasElement) => { const d = c.getContext("2d")!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i]! + d[i + 1]! + d[i + 2]! < 700) n++; return n / (d.length / 4); });
 async function raya(page: Page, y = 0.4) { const c = (await page.locator(".gb-lienzo").boundingBox())!; await page.mouse.move(c.x + c.width * 0.2, c.y + c.height * y); await page.mouse.down(); await page.mouse.move(c.x + c.width * 0.5, c.y + c.height * (y + 0.2), { steps: 8 }); await page.mouse.move(c.x + c.width * 0.8, c.y + c.height * y, { steps: 8 }); await page.mouse.up(); }
 
+test("al llegar, la hoja trae un dibujo a medio adivinar que no tapa el botón, y se va al empezar", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 }); await abrir(page); const muestra = page.locator(".gb-muestra"), boton = page.getByRole("button", { name: "Crear la sala aquí" });
+    // Lo más abajo que llega el dibujo, en píxeles de la página: tiene que quedar sobre las letras y el botón.
+    const fondo = () => muestra.evaluate((c: HTMLCanvasElement) => { const { data, width, height } = c.getContext("2d")!.getImageData(0, 0, c.width, c.height), r = c.getBoundingClientRect(); for (let y = height - 1; y >= 0; y--) for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3]! > 40) { const alto = Math.min(r.height, (r.width * height) / width); return r.top + (r.height - alto) / 2 + (y / height) * alto; } return 0; });
+    await expect.poll(async () => { const a = await fondo(); await page.waitForTimeout(250); return a > 0 && a === (await fondo()); }).toBe(true);
+    expect(await fondo()).toBeLessThan((await page.locator(".gb-pista").boundingBox())!.y + 2); expect((await page.locator(".gb-pista").boundingBox())!.y).toBeLessThan((await boton.boundingBox())!.y);
+    await page.locator(".pt-segmentos label", { hasText: "En una pantalla" }).click(); await expect(muestra).toHaveCount(0);
+});
+
 test("en una pantalla: dos equipos se turnan, se dibuja, se deshace y se suma", async ({ page }) => {
     const errores: string[] = []; page.on("pageerror", (e) => errores.push(e.message)); await abrir(page); await page.locator(".pt-segmentos label", { hasText: "En una pantalla" }).click(); await page.getByRole("button", { name: "Empezar", exact: true }).click();
     const palabra = page.locator(".gb-elige strong"); await expect(page.locator(".gb-elige")).toContainText("el equipo rojo"); await page.getByRole("button", { name: "Ver la palabra" }).click(); const una = (await palabra.textContent())!; expect(PALABRAS).toContain(una); await page.getByRole("button", { name: "Otra palabra" }).click(); await expect(palabra).not.toHaveText(una); const otra = (await palabra.textContent())!;

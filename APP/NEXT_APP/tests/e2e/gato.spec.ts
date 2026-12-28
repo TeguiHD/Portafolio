@@ -92,11 +92,20 @@ test.describe("gato", () => {
         }
     });
 
+    test("«Partida nueva» no se destaca mientras se juega, porque borra lo que llevas; al terminar, sí", async ({ page }) => {
+        await page.goto("/juegos/gato"); const nueva = page.getByRole("button", { name: "Partida nueva" });
+        await expect(nueva).toBeVisible(); await expect(nueva).not.toHaveClass(/lleno/);
+        await jugarHastaElFin(page); await page.getByRole("dialog").getByRole("button", { name: "Ver el tablero" }).click(); await expect(nueva).toHaveClass(/lleno/);
+    });
+
     test("al terminar contra el bot se puede invitar a alguien: queda lista la sala por enlace", async ({ page }) => {
         await page.goto("/juegos/gato"); await jugarHastaElFin(page);
         await page.getByRole("dialog").getByRole("button", { name: "Invitar a alguien" }).click();
         await expect(page.getByRole("dialog")).toBeHidden(); await expect(page.getByRole("radio", { name: "Por enlace" })).toBeChecked();
-        await expect(page.getByRole("button", { name: "Crear la sala aquí" })).toBeVisible();
+        const aqui = page.getByRole("button", { name: "Crear la sala aquí" }), costado = page.getByRole("button", { name: "Crear una sala" }), fondo = (b: typeof aqui) => b.evaluate((el) => getComputedStyle(el).backgroundColor);
+        await expect(aqui).toBeVisible();
+        // Las dos hacen lo mismo: se destaca solo la del tablero.
+        await expect(costado).toBeVisible(); expect(await fondo(costado)).not.toBe(await fondo(aqui));
     });
 
     test("el diálogo de fin sale centrado; el marcador suma y sigue ahí tras recargar", async ({ page }) => {

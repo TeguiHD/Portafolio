@@ -11,6 +11,7 @@ import { Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
 import type { PropsEscena } from "../registro";
 import { Estuche, Hoja, type Mando } from "./Hoja";
+import { Muestra } from "./Muestra";
 import { ajustar, DIBUJA_MS, elegir, ELIGE_MS, empezar, ganadores, huecos, limpiar, MAX, pasar, probar, quienDibuja, vueltasPara, type Partida } from "./motor";
 import { PALABRAS } from "./palabras";
 import { agregar, desempacar, desempacarAcuse, desempacarElige, desempacarHola, desempacarIntento, desempacarPasos, empacar, empacarAcuse, empacarElige, empacarHola, empacarIntento, empacarPasos, type Foto } from "./red";
@@ -167,7 +168,7 @@ export function Garabato({ enVentana }: PropsEscena) {
         : !mesa ? "Dos equipos, una pantalla" : mesa.fase === "fin" ? (mesa.puntos[0] === mesa.puntos[1] ? "Empate" : `Gana el equipo ${BANDOS[mesa.puntos[0] > mesa.puntos[1] ? 0 : 1]}`) : mesa.fase === "muestra" ? `Era ${mesa.palabra}` : `Dibuja el equipo ${bando}`;
     const palabra = enlace ? (f?.fase === "dibuja" ? (soy ? mias[0] ?? "" : f.palabra) : "") : "", tiempo = (enlace ? f?.fase === "dibuja" || f?.fase === "elige" : corre) ? segundos : null, apura = tiempo !== null && tiempo <= 10;
 
-    let encima: ReactNode = null;
+    let encima: ReactNode = null; const recibe = enlace && !f && !red && !invitado;
     if (enlace) {
         if (!f || red?.estado !== "lista") encima = <Previa estado={red?.estado ?? null} invitado={invitado ? codigo : null} yo={red?.yo ?? 0} estan={red?.estan ?? []} max={MAX} todosContraTodos nombres={f?.nombres ?? nombres} alEntrar={entrar} alCompartir={compartir.compartir} copiado={compartir.copiado} alEmpezar={partir} />;
         else if (f.fase === "elige") encima = soy ? <div className="gb-elige"><p>{mias.length === 3 ? "Elige qué dibujar" : "Llegan tus palabras"}</p>{mias.length === 3 ? <div>{mias.map((w, i) => <button key={w} type="button" className="boton lleno" disabled={eligio} onClick={() => elegirla(i)}>{w}</button>)}</div> : null}</div> : <div className="gb-elige"><p>{quien(f.dibuja)} está eligiendo qué dibujar</p></div>;
@@ -189,7 +190,7 @@ export function Garabato({ enVentana }: PropsEscena) {
                     </div>
                     <div className="gb-hoja">
                         <Hoja pasos={pasos} mando={mando} activa={dibujando} color={color} grosor={grosor} alDibujar={() => setVacia(false)} dice={dibujando ? "Tu hoja para dibujar" : "El dibujo"} />
-                        {encima ? <div className="pt-encima gb-encima">{encima}</div> : null}
+                        {encima ? <div className="pt-encima gb-encima" data-recibe={recibe || undefined}>{recibe ? <Muestra /> : null}{encima}</div> : null}
                     </div>
                     <div className="gb-mando" data-corre={!!(f || mesa) || undefined}>
                         {dibujando ? <div className="gb-estuche"><Estuche color={color} grosor={grosor} alColor={setColor} alGrosor={setGrosor} alPaso={paso} vacia={vacia} />{enlace ? null : <button type="button" className="boton lleno" onClick={() => cerrarMesa(true)}>Adivinaron</button>}</div>
