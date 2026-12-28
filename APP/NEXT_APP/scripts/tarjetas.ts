@@ -25,7 +25,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "servicios", titulo: "Sistemas e IA a medida", linea: "Sistemas internos, IA, tiendas y herramientas", arte: barrio("puerta") },
     { nombre: "sobre-mi", titulo: "Quién está detrás de devnico", linea: "Nicoholas Lopetegui, desarrollador full stack", arte: barrio("esquina", { ancho: 720 }) },
     { nombre: "herramientas", titulo: "Herramientas gratis en el navegador", linea: "Sin registro y sin subir tus archivos", arte: barrio("ferreteria") },
-    { nombre: "blog", titulo: "Seguridad, IA y desarrollo", linea: "Titulares de fuentes oficiales, cada día", arte: barrio("kiosko") },
+    { nombre: "blog", titulo: "Seguridad, IA y desarrollo", linea: "Estudios propios y qué fallas te afectan hoy", arte: barrio("kiosko") },
     { nombre: "juegos", titulo: "Juegos para una pausa", linea: "Gratis, solo o con alguien por enlace", arte: barrio("plaza") },
     { nombre: "indice", titulo: "Índice de la Web Chilena", linea: "Más de 800 sitios públicos, medidos uno por uno", arte: barrio("mirador") },
     { nombre: "taller-3d", titulo: "Seis maquetas 3D que se tocan", linea: "Y seis pasos para aprender a modelar", arte: barrio("esquina", { ancho: 720 }) },

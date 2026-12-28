@@ -4,7 +4,8 @@ import { getRadarCached } from "@/modules/pulse/lib/radar-service";
 
 /** Radar: qué fallas en uso y qué versiones por vencer tocan a los programas que marca cada persona. Sin datos, no se muestra. */
 export async function Radar() {
-    const datos = await getRadarCached().catch(() => null);
+    // Sin nada guardado, leer el catálogo tarda segundos: la página no espera, y el radar aparece en la visita siguiente.
+    const datos = await Promise.race([getRadarCached().catch(() => null), new Promise<null>((listo) => setTimeout(listo, 1500, null))]);
     if (!datos?.fallas.length) return null;
     return (
         <section id="radar" className="plano" aria-labelledby="bp-radar-titulo">

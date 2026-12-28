@@ -186,7 +186,6 @@
 .inv-toma { color: var(--mut); font-size: 16px; } .inv-ir { align-items: baseline; }
 .inv-aprende { display: grid; border-top: 1px solid var(--linea); } .inv-lineas .inv-aprende p { display: grid; grid-template-columns: 4em minmax(0, 1fr); align-items: baseline; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: clamp(18px, calc(2vw / var(--z, 1)), 26px); font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; } .inv-lineas .inv-aprende p:last-child { color: var(--txt); } .inv-aprende span { font-size: 15px; font-weight: 450; color: var(--mut); font-variant-numeric: tabular-nums; }
 .inv-lineas .hm-nota { margin-top: 10px; font-size: 15px; }
-.inv-tokens { display: grid; gap: 8px; } .inv-lineas .inv-tokens p:not(.id-cuadros) { margin: 0; font-size: 15px; } .inv-lineas .inv-tokens .id-cuadros { max-width: none; margin: 0 0 8px; font-size: 14px; line-height: 1; }
 .se-puerta { padding-top: clamp(24px, calc(3vw / var(--z, 1)), 44px); display: grid; gap: 20px clamp(28px, calc(5vw / var(--z, 1)), 72px); } .se-puerta > div > p:not(.jg-otro) { max-width: 58ch; margin: 20px 0 0; color: var(--mut); font-size: 17px; line-height: 1.6; } .se-puerta p a:not(.enlace-ir) { color: var(--txt); text-decoration: underline var(--acento); text-underline-offset: .22em; } @media (min-width: 900px) { .se-puerta { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .hu-yema[data-viva] path { animation: none; } .ca-avance i, .ca-dos button { transition: none; } }
 
@@ -204,15 +203,6 @@
 .se-escritura { display: grid; gap: 18px; margin-top: 28px; }
 .se-papel { width: 100%; height: clamp(200px, 38svh, 380px); border-radius: 14px; border: 1px solid var(--linea-2); background: color-mix(in srgb, var(--sup) 88%, transparent); color: var(--txt); touch-action: none; cursor: crosshair; }
 @media (min-width: 760px) { .se-pin { grid-template-columns: auto minmax(0, 1fr); } }
-/* Figuras de los estudios del río, el aprendizaje subliminal y adivinar. */
-.inv-nuevas { display: block; width: 100%; height: auto; font-size: 13px; fill: var(--mut); font-variant-numeric: tabular-nums; --n-a: #0e8f7e; --n-b: #c2570c; --n-g: #9aa7b8; }
-:root:not([data-tema="claro"]) .inv-nuevas { --n-a: #35c9b4; --n-b: #f08c3e; --n-g: #64748b; }
-.inv-nuevas rect { fill: color-mix(in srgb, var(--n-a) 22%, transparent); } .inv-nuevas [data-sin] rect { fill: none; stroke: var(--linea-2); stroke-dasharray: 3 3; } .inv-nuevas [data-sin] text { fill: var(--mut); }
-.inv-nuevas g text { fill: var(--txt); } .inv-nuevas-valor { font-weight: 700; }
-.inv-nuevas [data-de="todo"] rect { fill: var(--n-a); } .inv-nuevas [data-de="cabezas"] rect { fill: var(--n-b); } .inv-nuevas [data-de="cuerpo"] rect, .inv-nuevas [data-de="nada"] rect { fill: var(--n-g); }
-.inv-nuevas-eje { stroke: var(--linea-2); } .inv-nuevas-azar { stroke: var(--mut); stroke-dasharray: 4 5; }
-.inv-nuevas-linea { stroke-width: 3; stroke-linecap: round; } .inv-nuevas-linea[data-de="adivina"] { stroke: var(--n-b); } .inv-nuevas-linea[data-de="calla"] { stroke: var(--n-a); }
-.inv-nuevas-curva { fill: none; stroke-width: 3; stroke-linejoin: round; } .inv-nuevas-curva[data-tam="S"] { stroke: var(--n-g); stroke-dasharray: 6 4; } .inv-nuevas-curva[data-tam="M"] { stroke: var(--n-b); } .inv-nuevas-curva[data-tam="L"] { stroke: var(--n-a); }
 /* Leyenda de los gráficos de los estudios cuando el dibujo es angosto: cada nombre con una muestra de su línea (--c la pone el estudio). */
 .inv-leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; color: var(--txt); font-size: 14.5px; }
 .inv-leyenda li { display: flex; align-items: center; gap: 8px; }

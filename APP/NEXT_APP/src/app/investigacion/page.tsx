@@ -23,6 +23,7 @@ import { correr, mundoNuevo } from "@/modules/investigacion/hmi/planta";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/investigacion/investigacion.css";
+import "@/modules/investigacion/figuras.css";
 import "@/modules/investigacion/hora/hora.css";
 import "@/modules/investigacion/idiomas/idiomas.css";
 import "@/modules/investigacion/invisible/invisible.css";

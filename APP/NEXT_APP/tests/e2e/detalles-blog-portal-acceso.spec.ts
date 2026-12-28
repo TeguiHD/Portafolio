@@ -9,21 +9,21 @@ test.use({ serviceWorkers: "block" });
 test.setTimeout(90_000);
 
 test.describe("Blog", () => {
-  test("sin JavaScript llegan todos los titulares, no solo los doce que muestra «Ver más»", async ({ browser }) => {
+  test("sin JavaScript llegan todos los titulares, no solo los que muestra «Ver más»", async ({ browser }) => {
     const contexto = await browser.newContext({ javaScriptEnabled: false });
     const page = await contexto.newPage();
     await page.goto("/blog", { waitUntil: "domcontentloaded" });
-    // El botón «Todo» lleva el total de titulares del día.
-    const total = Number((await page.locator("#bp-temas button").first().locator("small").textContent())?.trim());
+    // El botón «Todo» lleva los que se leen en español; el de sumar, los que faltan por traducir.
+    const total = Number((await page.locator("#bp-temas button").first().locator("small").textContent())?.trim()) + Number((await page.locator(".bp-sumar").allTextContents())[0]?.match(/\d+/)?.[0] ?? 0);
     expect(total).toBeGreaterThan(0);
     await expect(page.locator(".bp-fila")).toHaveCount(total);
     await contexto.close();
   });
 
-  test("con JavaScript el resto de los titulares no se cuela: siguen siendo doce como mucho", async ({ page }) => {
+  test("con JavaScript el resto de los titulares no se cuela: siguen siendo ocho como mucho", async ({ page }) => {
     await page.goto("/blog");
     await expect(page.locator(".bp-fila").first()).toBeVisible();
-    expect(await page.locator(".bp-fila").count()).toBeLessThanOrEqual(12);
+    expect(await page.locator(".bp-fila").count()).toBeLessThanOrEqual(8);
   });
 
   test("la cápsula del tiempo dice cuando la ciudad escrita no existe", async ({ page }) => {

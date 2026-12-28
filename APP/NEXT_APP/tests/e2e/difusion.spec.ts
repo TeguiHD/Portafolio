@@ -59,7 +59,7 @@ test("en un teléfono, compartir abre el menú del equipo; si la persona lo cier
 test("la fuente de novedades se descubre, es XML válido y todo lo que anuncia existe", async ({ page, request }) => {
     await page.goto("/blog");
     await expect(page.locator('link[rel="alternate"][type="application/atom+xml"]')).toHaveAttribute("href", "/novedades.xml");
-    await expect(page.locator("#propio li")).toHaveCount(8); await expect(page.getByRole("link", { name: "Seguir por RSS" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Seguir por RSS" })).toBeVisible();
     const r = await request.get("/novedades.xml"); expect(r.headers()["content-type"]).toContain("application/atom+xml");
     const rutas = await page.evaluate((x) => { const d = new DOMParser().parseFromString(x, "application/xml"); if (d.querySelector("parsererror")) throw new Error("XML mal formado"); return [...d.querySelectorAll("entry > link")].map((l) => new URL(l.getAttribute("href")!).pathname); }, await r.text());
     expect(rutas.length).toBeGreaterThan(20);

@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.setTimeout(120_000);
 
-/** /blog con el lenguaje de la portada: tambor como cabecera, índice en filas, GitHub y Radar. */
+/** /blog: los estudios propios con su figura, el radar, los titulares del día y GitHub. */
 
 test("el blog llega con los titulares ya escritos, incluso sin JavaScript", async ({ browser }) => {
   const contexto = await browser.newContext({ javaScriptEnabled: false });
@@ -10,6 +10,8 @@ test("el blog llega con los titulares ya escritos, incluso sin JavaScript", asyn
   await page.goto("/blog", { waitUntil: "domcontentloaded" });
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toContainText("Blog");
+  // Primero lo propio: seis estudios, cada uno con su resultado escrito.
+  await expect(page.locator(".be-lista h2")).toHaveCount(6); await expect(page.locator(".be-lista a[href^='/']")).toHaveCount(6);
   // Sin scripts «Ver más» no sirve: llegan todos los titulares (el resto, dentro de <noscript>).
   expect(await page.locator(".bp-fila").count()).toBeGreaterThanOrEqual(12);
   // Visibles de verdad: no basta con que lleguen dentro de un bloque oculto del streaming.
@@ -24,11 +26,11 @@ test("el blog llega con los titulares ya escritos, incluso sin JavaScript", asyn
 test("temas, búsqueda y «ver más» recorren los titulares sin recargar", async ({ page }) => {
   await page.goto("/blog");
   const filas = page.locator(".bp-fila");
-  await expect(filas).toHaveCount(12);
+  await expect(filas).toHaveCount(8);
   const total = Number(await page.locator('#bp-temas button[aria-pressed="true"] small').textContent());
-  if (total > 12) {
+  if (total > 8) {
     await page.getByRole("button", { name: "Ver más titulares" }).click();
-    await expect(filas).toHaveCount(Math.min(24, total));
+    await expect(filas).toHaveCount(Math.min(16, total));
   }
   const tema = page.locator("#bp-temas button").nth(1);
   await tema.click();
@@ -56,6 +58,16 @@ test("«Artículos en español» deja solo esas fuentes y se puede quitar", asyn
   await expect(page.locator(".bp-fila h3[lang=en]")).toHaveCount(0);
   await boton.click();
   await expect.poll(async () => Number(await total.textContent())).toBe(antes);
+});
+
+test("parte con los titulares que se leen en español; los que faltan por traducir se suman con un botón", async ({ page }) => {
+  await page.goto("/blog"); await expect(page.locator(".bp-fila").first()).toBeVisible();
+  const sumar = page.getByRole("button", { name: /^Sumar \d+ en inglés$/ }), total = page.locator("#bp-temas button").first().locator("small");
+  test.skip(!(await sumar.count()), "hoy están todos traducidos, o casi ninguno");
+  await expect(page.locator(".bp-fila h3[lang=en]")).toHaveCount(0);
+  const antes = Number(await total.textContent()), faltan = Number((await sumar.textContent())!.match(/\d+/)![0]);
+  await sumar.click(); await expect(sumar).toHaveCount(0);
+  await expect.poll(async () => Number(await total.textContent())).toBe(antes + faltan);
 });
 
 test("dice de dónde salen los titulares, con enlace a cada fuente", async ({ page }) => {
@@ -128,17 +140,14 @@ test("a 390 px el blog no desborda y las filas se apilan", async ({ page }) => {
   expect(derecha).toBeLessThanOrEqual(390);
 });
 
-test("a 390 px los titulares no se repiten: la cabecera no trae su lista corta y no baja las fotos del tambor oculto", async ({ page }) => {
+test("a 390 px cada estudio trae su resultado y la página no pide imágenes a otros sitios", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const fotos: string[] = [];
-  page.on("request", (r) => { if (r.resourceType() === "image" && /^https?:/.test(r.url()) && !r.url().includes("localhost")) fotos.push(r.url()); });
-  await page.goto("/blog");
-  await expect(page.locator(".bp-fila").first()).toBeVisible();
-  await expect(page.locator(".bg-lista")).toHaveCount(0);
-  await expect(page.locator(".bg-escena")).toBeHidden();
-  await page.waitForTimeout(1500);
-  const delTambor = await page.locator(".bg-foto img").evaluateAll((els) => els.map((e) => (e as HTMLImageElement).getAttribute("src")));
-  expect(fotos.filter((u) => delTambor.includes(u))).toEqual([]);
+  const ajenas: string[] = [], casa = new URL(process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000").host;
+  page.on("request", (r) => { if (r.resourceType() === "image" && /^https?:/.test(r.url()) && new URL(r.url()).host !== casa) ajenas.push(r.url()); });
+  await page.goto("/blog"); await expect(page.locator(".bp-fila").first()).toBeVisible();
+  for (const r of await page.locator(".be-lista p").all()) await expect(r).toBeVisible();
+  await expect(page.locator(".be-figura:visible")).toHaveCount(1);
+  await page.waitForTimeout(1500); expect(ajenas).toEqual([]);
 });
 
 for (const [ancho, alto] of [[390, 844], [820, 1180], [1440, 900]] as const) {
@@ -206,44 +215,20 @@ test("en tema claro se leen el cielo de la cápsula, el radar y los avisos", asy
   expect(peores.texto, "contraste del radar y los avisos").toBeGreaterThanOrEqual(4.5);
 });
 
-test("en el computador, la foto del frente abre la misma nota que su titular y no mueve el tambor", async ({ page, context }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" }); // sin avance solo: el titular no cambia entre leerlo y hacer clic
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/");
-  const enlace = page.locator('#blog .bg-linea[data-j="0"] h3 a');
-  test.skip(!(await enlace.count()), "sin titulares con enlace");
-  const titulo = (await enlace.textContent()) ?? "";
-  const href = new URL((await enlace.getAttribute("href")) ?? "").href;
-  await context.route((u) => u.href === href, (r) => r.fulfill({ body: "nota" })); // no sale a internet
-  const foto = page.locator('#blog .bg-foto[data-j="0"]');
-  await page.locator("#bg-escena").evaluate((e) => e.scrollIntoView({ block: "center" }));
-  // Toda la foto lleva a la nota: las vecinas, invisibles, no atajan el clic en ninguna parte.
-  const huecos = await foto.evaluate((f) => {
-    const q = f.getBoundingClientRect(), fuera: string[] = [];
-    for (let i = 1; i < 10; i++) for (let k = 1; k < 10; k++) {
-      const el = document.elementFromPoint(q.left + (q.width * i) / 10, q.top + (q.height * k) / 10);
-      if (!el?.closest('.bg-foto[data-j="0"] a')) fuera.push(`${i},${k}`);
-    }
-    return fuera;
-  });
-  expect(huecos).toEqual([]);
-  const caja = (await foto.boundingBox())!;
-  const [nota] = await Promise.all([page.waitForEvent("popup"), page.mouse.click(caja.x + caja.width / 2, caja.y + caja.height * 0.85)]);
-  expect(nota.url()).toBe(href);
-  await expect(page.locator('#blog .bg-linea[data-j="0"] h3')).toHaveText(titulo);
-});
-
-test("si la foto de un titular no llega, el marco muestra el medio en vez de quedar vacío", async ({ page }) => {
-  // Ninguna foto de afuera llega (bloqueo, red lenta o un medio que la quitó).
-  await page.route("**/*", (r) => (r.request().resourceType() === "image" && !r.request().url().startsWith(new URL(page.url() || "http://x").origin) ? r.abort() : r.continue()));
-  await page.goto("/blog");
-  const actual = page.locator('.bg-foto[data-j="0"]');
-  await expect(actual.locator(".bg-placa")).toBeVisible();
-  await expect(actual.locator(".bg-placa b")).not.toBeEmpty();
-  // Y sin el ícono de imagen rota encima (la foto que falla se oculta, aunque falle antes de hidratar).
-  await expect(actual.locator("img")).toHaveAttribute("data-rota", "");
-  // Las vecinas se piden de inmediato: al llegarles el turno ya están (o ya fallaron).
-  for (const j of ["0", "1", "-1"]) await expect(page.locator(`.bg-foto[data-j="${j}"] img`)).toHaveAttribute("loading", "eager");
+test("en el computador, señalar un estudio muestra su figura al lado, sin mover la página", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/blog");
+  const filas = page.locator(".be-lista a"), figuras = page.locator(".be-figura"), alto = () => page.locator(".be-cuerpo").evaluate((e) => e.getBoundingClientRect().height);
+  await expect(figuras).toHaveCount(6); await expect(figuras.nth(0)).toBeVisible(); await expect(figuras.nth(3)).toBeHidden();
+  const antes = await alto();
+  await expect(async () => { await page.mouse.move(5, 5); await filas.nth(3).hover(); await expect(figuras.nth(3)).toBeVisible({ timeout: 500 }); }).toPass();
+  await expect(figuras.nth(0)).toBeHidden(); expect(await alto()).toBe(antes);
+  // Con el teclado, igual; y la figura no agrega paradas al recorrido.
+  await page.mouse.move(5, 5); // si la página se desplaza con el foco, el puntero quieto quedaría señalando otra fila
+  await filas.nth(4).focus(); await expect(figuras.nth(4)).toBeVisible();
+  await page.keyboard.press("Tab"); await expect(filas.nth(5)).toBeFocused();
+  await page.keyboard.press("Tab"); await expect(page.getByRole("link", { name: "Todos los estudios" })).toBeFocused();
+  // Tocar la figura lleva a su estudio.
+  const destino = await filas.nth(5).getAttribute("href"); await figuras.nth(5).click(); await expect(page).toHaveURL(new RegExp(`${destino}$`));
 });
 
 test("el radar responde por los programas que se marcan y los recuerda", async ({ page }) => {
@@ -251,7 +236,10 @@ test("el radar responde por los programas que se marcan y los recuerda", async (
   const radar = page.locator("#radar");
   test.skip(!(await radar.count()), "el catálogo de CISA no respondió");
   await radar.scrollIntoViewIfNeeded();
-  const marcados = radar.locator(".ra-elegir input:checked"), casilla = (n: string) => radar.getByRole("checkbox", { name: n, exact: true });
+  const marcados = radar.locator(".ra-marcar input:checked"), abrir = () => radar.locator(".ra-marcar > summary").click();
+  // La respuesta va antes que las casillas, que parten plegadas.
+  await expect(radar.locator(".ra-veredicto")).toBeVisible(); await expect(radar.getByRole("checkbox").first()).toBeHidden(); await abrir();
+  const casilla = (n: string) => radar.getByRole("checkbox", { name: n, exact: true });
   await expect(marcados).toHaveCount(4);
   await expect(radar.locator(".ra-veredicto")).not.toBeEmpty();
   await casilla("Moodle").check(); await casilla("PHP").check();
@@ -263,7 +251,8 @@ test("el radar responde por los programas que se marcan y los recuerda", async (
   await expect(primero.locator("summary em")).toBeVisible();
   await primero.locator("summary").click();
   await expect(primero.locator('a[href^="https://nvd.nist.gov/vuln/detail/CVE-"]').first()).toBeVisible();
-  await page.reload();
+  await expect(radar.locator(".ra-marcar > summary")).toContainText("Moodle");
+  await page.reload(); await abrir();
   await expect(marcados).toHaveCount(6);
   await expect(casilla("Moodle")).toBeChecked();
   while (await marcados.count()) await marcados.first().uncheck();

@@ -154,7 +154,7 @@ export function portafolioSchema(casos: readonly { title: string; category: stri
     };
 }
 
-/** El blog: una página de colección (titulares de fuentes externas enlazadas, más el mercado y la actividad en GitHub). */
+/** El blog: una página de colección (estudios propios, qué fallas afectan a cada programa y titulares de fuentes externas enlazadas). */
 export function blogSchema(): JsonLdObject {
     return {
         "@context": CONTEXT,
@@ -163,7 +163,7 @@ export function blogSchema(): JsonLdObject {
         name: "Blog: seguridad, IA y desarrollo",
         url: `${SITE_URL}/blog`,
         inLanguage: "es",
-        description: "Titulares de seguridad, inteligencia artificial y desarrollo de fuentes oficiales, con el mercado del día y la actividad en GitHub.",
+        description: "Estudios propios con sus datos, qué fallas en uso afectan a los programas que tienes y titulares del día de fuentes oficiales.",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         author: { "@id": `${SITE_URL}/#person` },
     };

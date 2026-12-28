@@ -113,6 +113,7 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
         };
     }, [elegidos, datos, desde, otros, fichas]);
 
+    const mirados = [...elegidos.map((id) => programaPorId(id)?.nombre ?? ""), ...otros.map((o) => o.n)].filter(Boolean);
     const veredicto = !total ? "Marca al menos un programa para empezar."
         : !conFallas ? (total === 1 ? "Lo que marcaste no tiene fallas en uso conocidas." : "Nada de lo que marcaste tiene fallas en uso conocidas.")
             : conFallas === total ? (total === 1 ? "Sí: tiene fallas que ya se usan en ataques." : `Sí: ${total === 2 ? "los dos" : `los ${total}`} tienen fallas que ya se usan en ataques.`)
@@ -120,8 +121,11 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
 
     return (
         <>
-            <p className="ra-entrada" data-sube="" style={{ "--i": 1 } as CSSProperties}>Marca lo que usas. El radar te dice qué fallas se están aprovechando ahora, qué hacer y qué versiones se quedan sin parches.</p>
+            <p className="ra-veredicto" role="status" data-sube="" style={{ "--i": 1 } as CSSProperties}>{veredicto}{nuevas.size ? <span> {nuevas.size === 1 ? "Una es nueva" : `${nuevas.size} son nuevas`} desde tu última visita.</span> : null}</p>
             <div ref={zona} className="ra-elegir" data-sube="" style={{ "--i": 2 } as CSSProperties}>
+                <OtroPrograma alElegir={(q) => void agregar(q)} ocupado={buscando} aviso={aviso} campo={campo} />
+                <details className="ra-marcar">
+                    <summary><span>{mirados.slice(0, 6).map((n) => <i key={n}>{n}</i>)}{mirados.length > 6 ? <i>y {mirados.length - 6} más</i> : null}</span><b>Cambiar lista</b></summary>
                 {GRUPOS_PROGRAMAS.map((g) => (
                     <fieldset key={g.id}><legend>{g.nombre}</legend>
                         <div>{PROGRAMAS.filter((p) => p.grupo === g.id).map((p) => (
@@ -129,8 +133,8 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
                         ))}</div>
                     </fieldset>
                 ))}
-                <OtroPrograma alElegir={(q) => void agregar(q)} ocupado={buscando} aviso={aviso} campo={campo} />
                 <p className="ra-nota">{propia ? "Tu lista queda guardada en este navegador." : "Partimos con lo que usa casi todo el mundo. Lo que marques queda en este navegador."} Al agregar por nombre se consulta ese nombre, sin anotar quién lo pidió.</p>
+                </details>
             </div>
 
             <div className="ra-cuerpo" data-sube="" style={{ "--i": 3 } as CSSProperties}>
@@ -147,7 +151,6 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
                 </div>
 
                 <div className="ra-lista">
-                    <p className="ra-veredicto" role="status">{veredicto}{nuevas.size ? <span> {nuevas.size === 1 ? "Una es nueva" : `${nuevas.size} son nuevas`} desde tu última visita.</span> : null}</p>
                     {lista.map(({ p, fallas }) => (
                         <details key={p.id} name="radar" onPointerEnter={() => setMirando(p.id)} onPointerLeave={() => setMirando(null)}>
                             <summary>

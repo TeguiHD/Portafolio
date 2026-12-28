@@ -7,7 +7,7 @@ import { MasDeLaNota } from "@/modules/pulse/blog/MasDeLaNota";
 import { enIngles, resumen, titular } from "@/modules/pulse/lib/titular";
 import type { PulseCategory, PulseNewsItem } from "@/modules/pulse/types";
 
-const POR_TANDA = 12;
+const POR_TANDA = 8, MINIMO_EN_ESPANOL = 6;
 type Tema = PulseCategory | "all";
 
 /** El color de cada tema: un punto junto a la fuente y el subrayado del tema elegido. */
@@ -36,15 +36,17 @@ function dominio(n: PulseNewsItem) {
 const tienePortada = (n: PulseNewsItem) => Boolean(n.imageUrl && !n.imageUrl.startsWith("/api/pulse/placeholder") && !n.imageUrl.includes("avatars."));
 
 /**
- * «Todo lo de hoy»: el sumario del día en filas (hora, titular, fuente), con temas, búsqueda y orden.
+ * «Lo de hoy»: los titulares del día en filas (hora, titular, fuente), con temas, búsqueda y orden.
  * El titular abre una ficha con el resumen del medio; la fuente lleva al artículo (también sin JavaScript).
- * La materia escribe el tema elegido.
  */
-export function Indice({ inicial, origen: deDonde }: { inicial: PulseNewsItem[]; origen?: ReactNode }) {
+export function Indice({ inicial, origen: deDonde, cifras }: { inicial: PulseNewsItem[]; origen?: ReactNode; cifras?: ReactNode }) {
     const [busqueda, setBusqueda] = useState("");
     const [elegido, setElegido] = useState<Tema>("all");
     const [orden, setOrden] = useState<"reciente" | "relevancia">("reciente");
     const [soloEspanol, setSoloEspanol] = useState(false);
+    // Los que todavía no se alcanzan a traducir se suman aparte, salvo que quede muy poco que leer sin ellos.
+    const sinTraducir = useMemo(() => { const n = inicial.filter((x) => titular(x).lang === "en").length; return inicial.length - n < MINIMO_EN_ESPANOL ? 0 : n; }, [inicial]);
+    const [conIngles, setConIngles] = useState(false), aLaVista = useMemo(() => (conIngles || !sinTraducir ? inicial : inicial.filter((x) => titular(x).lang !== "en")), [inicial, conIngles, sinTraducir]);
     const [cuantos, setCuantos] = useState(POR_TANDA);
     const [abierto, setAbierto] = useState<PulseNewsItem | null>(null);
     const consulta = useDeferredValue(busqueda);
@@ -56,17 +58,16 @@ export function Indice({ inicial, origen: deDonde }: { inicial: PulseNewsItem[];
 
     const filtradas = useMemo(() => {
         const texto = plano(consulta.trim());
-        const lista = inicial.filter((n) => (!soloEspanol || !enIngles(n)) && (elegido === "all" || n.category === elegido)
+        const lista = (texto ? inicial : aLaVista).filter((n) => (!soloEspanol || !enIngles(n)) && (elegido === "all" || n.category === elegido)
             && (!texto || plano(`${n.tituloEs ?? ""} ${n.title} ${n.resumenEs ?? ""} ${n.excerpt ?? ""} ${n.source}`).includes(texto)));
         return orden === "relevancia"
             ? [...lista].sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
             : [...lista].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
-    }, [inicial, consulta, elegido, orden, soloEspanol]);
+    }, [inicial, aLaVista, consulta, elegido, orden, soloEspanol]);
     const visibles = filtradas.slice(0, cuantos);
-    const conteo = (id: Tema) => inicial.filter((n) => (id === "all" || n.category === id) && (!soloEspanol || !enIngles(n))).length;
+    const conteo = (id: Tema) => aLaVista.filter((n) => (id === "all" || n.category === id) && (!soloEspanol || !enIngles(n))).length;
 
     useEffect(() => { setCuantos(POR_TANDA); }, [consulta, elegido, orden, soloEspanol]);
-    // La materia escribe el tema: «hoy» con todo, o el nombre del tema.
 
     // La ficha es un <dialog> modal. Cerrar tocando fuera: nativo con closedby="any"; donde no existe, se mira el punto.
     useEffect(() => {
@@ -106,7 +107,8 @@ export function Indice({ inicial, origen: deDonde }: { inicial: PulseNewsItem[];
             <Vista className="ancho">
                 <div className="bp-cab">
                     <div>
-                        <h2 id="bp-titulo"><span className="linea-r"><span>Todo lo de hoy</span></span></h2>
+                        <h2 id="bp-titulo"><span className="linea-r"><span>Lo de hoy</span></span></h2>
+                        {cifras}
                         <div className="bp-temas" id="bp-temas" role="group" aria-label="Tema" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                             {TEMAS.filter((x) => x.id === elegido || conteo(x.id) > 0).map((x) => (
                                 <button key={x.id} type="button" aria-pressed={elegido === x.id} style={{ "--c": x.tono } as CSSProperties} onClick={() => setElegido(x.id)}>
@@ -140,15 +142,18 @@ export function Indice({ inicial, origen: deDonde }: { inicial: PulseNewsItem[];
                         <ol className="bp-lista">{visibles.map(fila)}</ol>
                         {/* Sin JavaScript «Ver más» no hace nada: el resto de los titulares llega ya escrito dentro de un
                             <noscript> (con scripts, el navegador lo ignora y React no lo hidrata). */}
-                        {filtradas.length > cuantos ? (
+                        {inicial.length > visibles.length ? (
                             <noscript>
-                                <ol className="bp-lista bp-lista-resto" start={cuantos + 1}>{filtradas.slice(cuantos).map((n, i) => fila(n, cuantos + i))}</ol>
+                                <ol className="bp-lista bp-lista-resto" start={cuantos + 1}>{inicial.filter((n) => !visibles.includes(n)).map((n, i) => fila(n, cuantos + i))}</ol>
                             </noscript>
                         ) : null}
                     </>
                 )}
-                {filtradas.length > cuantos ? (
-                    <div className="bp-pie"><button type="button" className="boton linea" onClick={() => setCuantos((c) => c + POR_TANDA)}>Ver más titulares</button></div>
+                {filtradas.length > cuantos || (sinTraducir > 0 && !conIngles) ? (
+                    <div className="bp-pie">
+                        {filtradas.length > cuantos ? <button type="button" className="boton linea" onClick={() => setCuantos((c) => c + POR_TANDA)}>Ver más titulares</button> : null}
+                        {sinTraducir > 0 && !conIngles ? <button type="button" className="bp-sumar" onClick={() => setConIngles(true)}>Sumar {sinTraducir} en inglés</button> : null}
+                    </div>
                 ) : null}
                 {deDonde}
             </Vista>

@@ -42,8 +42,6 @@ html:has(.viva.solo-oscuro), .viva.solo-oscuro { --fondo: #0f1a31; --fondo-2: #1
 .viva .boton:hover svg.flecha { translate: 3px -3px; }
 .viva .boton:focus-visible { outline: 3px solid var(--txt); outline-offset: 3px; }
 
-/* El latido del punto del blog: un anillo que crece y se apaga con scale y opacity (sin repintar cada cuadro). */
-@keyframes latido { from { scale: 1; opacity: .7; } 70% { scale: 3.25; opacity: 0; } to { scale: 3.25; opacity: 0; } }
 .viva .enlace-ir { font-weight: 600; display: inline-flex; gap: 8px; align-items: center; padding-bottom: 6px; border-bottom: 1px solid var(--linea-2); color: var(--txt); text-decoration: none; transition: gap .25s var(--curva), border-color .25s; }
 .viva .enlace-ir:hover { gap: 13px; border-color: var(--acento); }
 .viva .enlace-ir:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; }

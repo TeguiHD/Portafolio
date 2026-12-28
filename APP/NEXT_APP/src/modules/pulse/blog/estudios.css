@@ -1,0 +1,54 @@
+/* La cabecera de /blog (prefijo be-): los estudios propios. En el computador, la lista manda y al lado se ve la figura del
+   que se señala; en el teléfono, solo la primera figura y cada resultado bajo su título. */
+#blog.be { display: block; padding-block: clamp(120px, calc(17vh / var(--z, 1)), 170px) 70px; }
+.be-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 30px; }
+.be-cab h1 { margin: 0; font-size: clamp(60px, calc(9vw / var(--z, 1)), 128px); font-weight: 800; letter-spacing: -.025em; line-height: .9; }
+/* El tiempo y la campana. El panel del tiempo cuelga de esta fila, que llega al borde derecho: así siempre cabe. */
+.bg-acc { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; max-width: 100%; margin-left: auto; }
+.bg-acc .cp { position: static; }
+#blog.be:has(.cp-panel) { position: relative; z-index: 6; }
+.bg-acc .pulso-campana { width: 42px; height: 42px; border-color: var(--linea-2); background: color-mix(in srgb, var(--sup) 55%, transparent); color: var(--txt); }
+.bg-acc .pulso-campana:hover:not(:disabled) { border-color: var(--acento); }
+/* Activa: se ve en el color y el borde, no solo en el punto. */
+.bg-acc .pulso-campana[data-estado="activa"] { color: var(--acento); border-color: var(--acento); }
+.be-cuerpo { display: grid; gap: 30px; margin-top: clamp(26px, calc(3.4vw / var(--z, 1)), 48px); }
+.be-lista { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.be-lista li { border-bottom: 1px solid var(--linea); }
+.be-lista a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: baseline; padding: 20px 0; color: inherit; text-decoration: none; }
+.be-lista h2 { margin: 0; font-size: clamp(21px, calc(2.1vw / var(--z, 1)), 30px); font-weight: 750; letter-spacing: -.022em; line-height: 1.15; text-wrap: balance; }
+.be-lista time { color: var(--mut); font-size: 15px; white-space: nowrap; }
+.be-lista p, .be-figura p { margin: 0; color: var(--mut); font-size: 16.5px; line-height: 1.55; text-wrap: pretty; }
+.be-lista p { grid-column: 1 / -1; }
+.be-lista a:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 6px; }
+.be-lado { display: grid; }
+.be-figura { display: block; color: inherit; text-decoration: none; }
+.be-mas { display: flex; flex-wrap: wrap; gap: 10px 30px; margin: 26px 0 0; }
+
+.be-muni svg { display: block; width: 100%; height: auto; }
+.be-muni [data-de="protege"] { --c: #0e8f7e; } .be-muni [data-de="avisa"] { --c: #c2570c; } .be-muni [data-de="sin"] { --c: #b7c2cf; }
+:root:not([data-tema="claro"]) .be-muni [data-de="protege"] { --c: #35c9b4; } :root:not([data-tema="claro"]) .be-muni [data-de="avisa"] { --c: #f08c3e; } :root:not([data-tema="claro"]) .be-muni [data-de="sin"] { --c: #3b4a61; }
+.be-muni path { fill: var(--c); }
+.be-muni p { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 14px; color: var(--txt); font-size: 15px; }
+.be-muni span { display: inline-flex; align-items: center; gap: 8px; } .be-muni span::before { content: ""; width: 11px; height: 11px; background: var(--c); }
+
+@media (max-width: 899px) {
+  #blog.be { padding-block: 104px 40px; }
+  .be-lado { order: -1; } .be-figura:not(:first-child), .be-figura > p { display: none; }
+  .be-lista time { grid-row: 3; } .be-lista a { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 18px 0; }
+}
+/* En el teléfono el título, el tiempo y la campana comparten la fila desde el principio: cuando llega el dato, nada se corre. La hora ya la da el teléfono. */
+@media (max-width: 520px) { .be-cab { flex-wrap: nowrap; gap: 12px; } .be-cab h1 { font-size: 56px; } .bg-acc { flex: none; flex-wrap: nowrap; gap: 10px; } .bg-acc .cp-pildora-hora { display: none; } }
+@media (max-width: 345px) { .be-cab { flex-wrap: wrap; } .bg-acc { flex-basis: 100%; justify-content: flex-end; } }
+@media (min-width: 900px) {
+  .be-cuerpo { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(36px, calc(5vw / var(--z, 1)), 84px); align-items: start; }
+  /* El resultado va al lado; en la fila queda solo para quien la oye. */
+  .be-lista p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .be-lista li { position: relative; }
+  .be-lista a { transition: color .2s; }
+  .be-lista li:not([data-ve]) a { color: var(--mut); }
+  /* Todas ocupan el mismo lugar: cambiar de una a otra no mueve nada. */
+  .be-figura { grid-area: 1 / 1; display: grid; align-content: start; gap: 24px; opacity: 0; translate: 0 14px; visibility: hidden; transition: opacity .18s, translate .18s, visibility 0s .18s; }
+  .be-figura[data-ve] { opacity: 1; translate: 0 0; visibility: visible; transition: opacity .32s .06s, translate .5s .06s var(--curva), visibility 0s; }
+  .be-figura > div { display: grid; align-items: center; min-height: 230px; max-width: 500px; }
+}
+@media (prefers-reduced-motion: reduce) { .be-figura, .be-figura[data-ve] { translate: none; transition: none; } .be-lista a { transition: none; } }
