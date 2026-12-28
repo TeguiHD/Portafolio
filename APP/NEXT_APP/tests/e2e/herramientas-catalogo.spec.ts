@@ -95,10 +95,13 @@ test.describe("Herramientas con el lenguaje del sitio", () => {
     test("cada herramienta sugiere 3 relacionadas por flujo de trabajo", async ({ page }) => {
         await page.goto("/herramientas/quitar-fondo");
         const nav = page.getByRole("navigation", { name: "También te puede servir" });
-        await expect(nav.getByRole("link")).toHaveCount(3);
-        await expect(nav.getByRole("link").nth(0)).toHaveAttribute("href", "/herramientas/recortar-imagen");
-        await expect(nav.getByRole("link").nth(1)).toHaveAttribute("href", "/herramientas/comprimir-imagen");
-        await expect(nav.getByRole("link").nth(2)).toHaveAttribute("href", "/herramientas/marca-agua");
+        const sugeridas = nav.getByRole("listitem").getByRole("link");
+        await expect(sugeridas).toHaveCount(3);
+        await expect(sugeridas.nth(0)).toHaveAttribute("href", "/herramientas/recortar-imagen");
+        await expect(sugeridas.nth(1)).toHaveAttribute("href", "/herramientas/comprimir-imagen");
+        await expect(sugeridas.nth(2)).toHaveAttribute("href", "/herramientas/marca-agua");
+        // Debajo, un solo enlace a servicios: tienda en línea si la herramienta sirve para vender, herramientas a medida si no.
+        await expect(nav.locator(".hc-medida").getByRole("link")).toHaveAttribute("href", /^\/servicios\/(tienda-online|herramientas-web)$/);
         // Un solo bloque: el antiguo «Herramientas relacionadas» de la guía repetía la idea con palabras clave.
         await expect(page.getByRole("heading", { name: "Herramientas relacionadas" })).toHaveCount(0);
         // En el catálogo no aparece: es solo para quien ya está usando una.
