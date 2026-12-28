@@ -13,6 +13,17 @@ test("cada página da solo lo que usa", async ({ request }) => {
     expect(blog).toContain("geolocation=(self)"); expect(portada).toContain("geolocation=()"); expect(blog).toContain("camera=()");
 });
 
+test("lo que se deja escuchando o mirando puede mantener la pantalla encendida, y el resto no", async ({ page, request }) => {
+    for (const r of ["/ia/oido", "/ia/subtitula", "/ia/cuenta", "/ia/angulo"]) expect((await request.get(r)).headers()["permissions-policy"], r).toContain("screen-wake-lock=(self)");
+    expect((await request.get("/ia/voz")).headers()["permissions-policy"]).toContain("screen-wake-lock=()");
+    // El navegador de prueba también lo niega si no se le concede: con eso resuelto, lo único que decide es la cabecera (en Voz tiene que fallar).
+    const { targetInfo } = await (await page.context().newCDPSession(page)).send("Target.getTargetInfo");
+    await (await page.context().browser()!.newBrowserCDPSession()).send("Browser.grantPermissions", { permissions: ["wakeLockScreen"], browserContextId: targetInfo.browserContextId });
+    const pedir = () => page.evaluate(() => navigator.wakeLock.request("screen").then(async (c) => { await c.release(); return "sí"; }, (e: Error) => e.message));
+    await page.goto("/ia/oido"); expect(await pedir()).toBe("sí");
+    await page.goto("/ia/voz"); expect(await pedir()).toContain("permissions policy");
+});
+
 for (const [de, a, que] of [["/herramientas", "/herramientas/qr", "geolocation"], ["/herramientas", "/herramientas/ascii", "camera"], ["/herramientas", "/herramientas/grabar-pantalla", "display-capture"]] as const) test(`${a} tiene su permiso aunque se llegue desde ${de}`, async ({ page }) => {
     await page.goto(de); await page.locator(`main a[href="${a}"]`).first().click(); await page.waitForURL(`**${a}`);
     await expect.poll(() => permite(page, que)).toBe(true);

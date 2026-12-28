@@ -17,6 +17,27 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
+        id: "pantalla-encendida", fecha: "2026-12-28",
+        titulo: { es: "La pantalla se podía apagar mientras «Oído» escuchaba", en: "The screen could turn off while “Oído” was listening" },
+        duro: { es: "Desde el 24 de diciembre", en: "Since December 24" },
+        paso: {
+            es: "Oído avisa en pantalla si suena el timbre o llora una guagua. En Chrome, la pantalla se podía apagar sola, como si nadie usara el equipo, y el aviso no se veía. En Cuenta y Ángulo pasaba lo mismo con la cámara.",
+            en: "Oído shows an alert when the doorbell rings or a baby cries. In Chrome, the screen could turn off by itself, as if nobody were using the device, and the alert was not visible. Cuenta and Ángulo had the same problem with the camera.",
+        },
+        causa: {
+            es: "Las páginas pedían mantener la pantalla encendida, pero una cabecera de seguridad lo prohibía en todo el sitio. El pedido fallaba sin decir nada.",
+            en: "The pages asked to keep the screen on, but a security header forbade it across the whole site. The request failed without a word.",
+        },
+        cambio: {
+            es: "Esas páginas ahora tienen el permiso. Las demás siguen sin él.",
+            en: "Those pages now have the permission. The rest still do not.",
+        },
+        vigila: { archivo: `${PRUEBAS}permisos.spec.ts`, que: {
+            es: "Una prueba abre Oído y pide la pantalla encendida de verdad, en vez de mirar solo que el programa lo intente.",
+            en: "A test opens Oído and actually asks to keep the screen on, instead of only checking that the code tries.",
+        } },
+    },
+    {
         id: "escritorio-bloqueado", fecha: "2026-12-28",
         titulo: { es: "El escritorio podía quedar bloqueado al perder una partida", en: "Desktop mode could freeze when you lost a game" },
         duro: { es: "Desde el 17 de diciembre", en: "Since December 17" },

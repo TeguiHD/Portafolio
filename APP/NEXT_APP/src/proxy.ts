@@ -423,8 +423,8 @@ function politicaDePermisos(pathname: string): string {
     if (pathname === '/blog') politica = politica.replace('geolocation=()', 'geolocation=(self)')
     // Cada página pide solo lo suyo: la voz, el tarareo y el tecleo, el micrófono; el lápiz y el arte ASCII en vivo, la cámara.
     if (pathname === '/ia/voz' || pathname === '/ia/tararea' || pathname === '/ia/titere' || pathname === '/ia/trino' || pathname === '/ia/oido' || pathname === '/ia/limpia' || pathname === '/ia/subtitula' || pathname === '/investigacion/teclado') politica = politica.replace('microphone=()', 'microphone=(self)')
-    // Mantiene la pantalla encendida mientras escribe.
-    if (pathname === '/ia/subtitula') politica = politica.replace('screen-wake-lock=()', 'screen-wake-lock=(self)')
+    // Lo que se deja escuchando o mirando mantiene la pantalla encendida: sin esto, el teléfono se bloquea a mitad de camino.
+    if (['/ia/oido', '/ia/subtitula', '/ia/cuenta', '/ia/angulo'].includes(pathname)) politica = politica.replace('screen-wake-lock=()', 'screen-wake-lock=(self)')
     // Subtitular el sonido de otra pestaña.
     if (pathname === '/ia/subtitula') politica = politica.replace('display-capture=()', 'display-capture=(self)')
     // Grabar la pantalla: la captura y, si se quiere, el micrófono y la cámara en su burbuja. Igual que el QR, también en su ventana del escritorio.
