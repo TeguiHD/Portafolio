@@ -175,7 +175,7 @@
   .ix .ix-bloque { padding-block: 48px; }
   .ix-hallazgos li { grid-template-columns: minmax(0, 1fr); }
   .ix-barras th { width: 46%; font-size: 14.5px; }
-  .ix-barra i { width: calc(var(--p) * .44%); } .ix-barra-valor { line-height: 1.25; } .ix-barra-valor small { display: block; }
+  .ix-barra { flex-wrap: wrap; row-gap: 4px; } .ix-barra i { width: calc(var(--p) * .44%); } .ix-barra-valor { line-height: 1.25; } .ix-barra-valor small { display: block; }
   .ix-tabla { font-size: 14px; }
   .ix-tabla td, .ix-tabla tbody th { padding: 10px 5px; }
   /* En celular el ranking muestra puesto, institución, nota y controles; lo demás queda en la ficha. */
@@ -229,7 +229,7 @@
 .ix-dims-grupos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px 40px; margin: 22px 0 28px; }
 .ix-dims-grupo { container-type: inline-size; min-width: 0; }
 /* Angosto: el detalle baja a otra línea y la barra cede espacio, para que la cifra no pise la columna del lado. */
-@container (max-width: 460px) { .ix-barra i { width: calc(var(--p) * .44%); } .ix-barra-valor { line-height: 1.25; } .ix-barra-valor small { display: block; } }
+@container (max-width: 460px) { .ix-barra { flex-wrap: wrap; row-gap: 4px; } .ix-barra i { width: calc(var(--p) * .44%); } .ix-barra-valor { line-height: 1.25; } .ix-barra-valor small { display: block; } }
 .ix-dims-grupo h3 { font-size: 18px; margin: 0 0 10px; }
 .ix-tabla th[data-type="number"] > button { justify-content: flex-end; }
 
