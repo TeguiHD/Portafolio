@@ -18,6 +18,16 @@ async function retener(page: Page) {
     return () => soltar();
 }
 
+// Un servidor recién encendido entrega la UF del día mientras pide por detrás la de fin de mes: si llegaba entre una página y
+// la otra, los resultados eran distintos sin que se perdiera nada. Se espera a que ya la tenga (sin internet, sigue igual).
+test.beforeAll(async ({ request }) => {
+    for (let k = 0; k < 10; k++) {
+        const html = await (await request.get("/herramientas/sueldo-liquido")).text();
+        if (html.includes("ufFinDeMes") && html.includes("ufMesPasado")) return;
+        await new Promise((r) => setTimeout(r, 2000));
+    }
+});
+
 for (const [ruta, texto] of [["rut", "11111111-1"], ["sueldo-liquido", "1850000"], ["finiquito", "1190000"], ["json", '{"a":1}'], ["base64", "Hola"], ["regex", "[0-9]+"], ["qr", "https://ejemplo.cl"]] as const) {
     test(`/herramientas/${ruta}: lo escrito antes de que la página responda vale igual`, async ({ page, context }) => {
         // La UF de fin de mes se pide aparte y puede llegar a una página y a la otra no: ninguna la recibe.
