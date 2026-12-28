@@ -92,7 +92,12 @@ test.describe("Materia viva: contacto", () => {
         await page.route("**/api/contact", (r) => { envios++; return r.fulfill({ json: { success: true } }); });
         await abrir(page);
         await page.locator("#ct-mensaje").fill("Hola");
+        // Un solo aviso por campo: el propio. El globo del navegador lo taparía.
+        await page.locator("#ct-correo").evaluate((c) => c.addEventListener("invalid", (e) => setTimeout(() => { c.dataset.globo = String(!e.defaultPrevented); })));
         await page.locator("#ct-enviar").click();
+        await expect(page.locator("#ct-correo")).toHaveAttribute("data-globo", "false");
+        await expect(page.locator("#ct-correo")).toBeFocused();
+        await expect(page.locator("#ct-correo-error")).toBeVisible();
         await expect(page.locator("#ct-correo")).toHaveAttribute("aria-invalid", "true");
         await expect(page.locator("#ct-mensaje")).toHaveAttribute("aria-invalid", "true");
         expect(envios).toBe(0);

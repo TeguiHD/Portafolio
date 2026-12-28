@@ -20,7 +20,9 @@
 .ct-cerrar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--mut); border: 1px solid var(--linea-2); cursor: pointer; transition: color .25s, border-color .25s, rotate .4s var(--curva); }
 .ct-cerrar:hover { color: var(--txt); border-color: var(--acento); rotate: 90deg; }
 
-.ct-campo { display: grid; gap: 4px; }
+.ct-dos { display: grid; gap: inherit; }
+@media (min-width: 641px) { .ct-dos { grid-template-columns: 1fr 1fr; gap: 28px; } }
+.ct-campo { position: relative; display: grid; gap: 4px; }
 .ct-campo label { font-size: 15px; font-weight: 600; color: var(--mut); transition: color .25s; }
 .ct-campo label small { font-weight: 400; font-size: 13.5px; opacity: .8; margin-left: 6px; }
 .ct-campo:focus-within label { color: var(--acento); }
@@ -37,10 +39,11 @@
 .ct-campo input:focus-visible, .ct-campo textarea:focus-visible { background-size: 100% 2px, 100% 1px; }
 .ct-campo :is(input, textarea):user-invalid { background-image: linear-gradient(var(--error), var(--error)), linear-gradient(var(--error), var(--error)); background-size: 100% 2px, 100% 1px; }
 .ct-campo :is(input, textarea):autofill { -webkit-text-fill-color: var(--txt); transition: background-color 9999s; }
-/* El error no depende solo del color: lleva su signo. */
 .ct-ayuda { font-size: 14.5px; line-height: 1.45; color: var(--mut); text-wrap: pretty; }
-.ct-error { display: none; align-items: center; gap: 8px; margin-top: 6px; font-size: 14.5px; color: var(--error); }
-.ct-error::before { content: "!"; flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 800 12px/1 var(--letra), sans-serif; color: var(--fondo-2); background: var(--error); }
+/* El error no depende solo del color: lleva su signo. Va en el espacio que ya hay bajo el campo: si empujara lo demás, al presionar
+   «Enviar» el botón se correría de debajo del cursor y ese clic se perdería. */
+.ct-error { position: absolute; top: 100%; display: none; align-items: center; gap: 7px; font-size: 14px; line-height: 20px; white-space: nowrap; color: var(--error); }
+.ct-error::before { content: "!"; flex: none; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font: 800 11px/1 var(--letra), sans-serif; color: var(--fondo-2); background: var(--error); }
 .ct-campo :is(input, textarea):user-invalid ~ .ct-error { display: flex; }
 /* Cuánto queda del mensaje: aparece cerca del tope (maxLength corta en silencio lo que se pega de más). */
 .ct-cuenta { margin-top: 6px; font: 500 13.5px var(--mono); color: var(--mut); text-align: right; }

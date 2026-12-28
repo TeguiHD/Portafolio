@@ -8,7 +8,7 @@ import { avisar } from "@/modules/esqueleto/avisos";
 import { copiarTexto } from "@/lib/tools/copiar";
 import { ORIGENES } from "@/lib/contacto-origen";
 import { CORREO_CONTACTO, LIMITES_CONTACTO, MENSAJES_CONTACTO, enviarContacto, medirDesfase, mensajeCorto } from "@/lib/contacto/envio";
-import { alPedirContacto, type Motivo } from "@/lib/contacto/motivos";
+import { alPedirContacto, MOTIVOS, motivo as motivoDe, type Motivo } from "@/lib/contacto/motivos";
 import "@/modules/portada/portada.css";
 import "./contacto.css";
 import "./contacto-formulario.css";
@@ -20,7 +20,9 @@ type Campo = HTMLInputElement | HTMLTextAreaElement;
 /** `:user-invalid` es solo visual: esto lo refleja en `aria-invalid` para los lectores de pantalla. */
 const marcar = (e: SyntheticEvent<Campo>) => { const c = e.currentTarget; c.setAttribute("aria-invalid", String(!c.validity.valid)); };
 const alEscribir = (e: SyntheticEvent<Campo>) => { const c = e.currentTarget; if (c.getAttribute("aria-invalid") === "true" && c.validity.valid) c.setAttribute("aria-invalid", "false"); };
-const campo = { onBlur: marcar, onInvalid: marcar, onInput: alEscribir };
+/** El error ya se lee bajo el campo: sin el globo del navegador encima. Al quitarlo hay que llevar el foco a mano al primero que falta. */
+const alFaltar = (e: SyntheticEvent<Campo>) => { marcar(e); e.preventDefault(); const c = e.currentTarget; if (c.form?.querySelector("input:invalid, textarea:invalid") === c) c.focus(); };
+const campo = { onBlur: marcar, onInvalid: alFaltar, onInput: alEscribir };
 
 /**
  * Contacto: la puerta de la casa. El citófono (o el botón, que es lo mismo) abre el formulario; al enviarlo, la carta entra al
@@ -65,7 +67,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
         }
     };
 
-    // El menú «Hablemos» abre esto con el motivo elegido. El manejador del último render: `abrir` cambia con cada uno.
+    // Otra página puede traer el motivo elegido. El manejador del último render: `abrir` cambia con cada uno.
     const conMotivo = useRef((m: Motivo, mensaje?: string) => { void m; void mensaje; });
     useEffect(() => {
         conMotivo.current = (m, mensaje) => {
@@ -90,7 +92,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
             const r = await enviarContacto({ name: texto("name") || undefined, email: texto("email"), message: texto("message"), motivo: motivo?.id, origen: texto("origen") || undefined, website: String(datos.get("website") ?? "") }, abierto.current, desfase.current);
             if (r.ok) {
                 anotar("contacto", "envia");
-                f.reset(); setLargo(0); abierto.current = 0; dialogo.current?.close();
+                f.reset(); setMotivo(null); setLargo(0); abierto.current = 0; dialogo.current?.close();
                 avisar("Mensaje enviado"); accionar("buzon");
             } else avisarFallo(r.error);
         } finally {
@@ -105,7 +107,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
                     <Letrero como={comoPagina ? "h1" : "h2"} id="ct-titulo" lineas={["Cuéntame", "tu idea"]} tope={128} apertura={0.4} className="par-titulo" />
                     <p>Dime qué necesitas, aunque todavía sea una idea suelta. Respondo yo, por correo.</p>
                     <div className="ct-fila">
-                        <button className="boton lleno" id="ct-abrir" type="button" aria-haspopup="dialog" onClick={() => { setMotivo(null); accionar("citofono"); abrir(); }}>Escribir un mensaje</button>
+                        <button className="boton lleno" id="ct-abrir" type="button" aria-haspopup="dialog" onClick={() => { accionar("citofono"); abrir(); }}>Escribir un mensaje</button>
                         <button className="ct-correo" id="copiar" type="button" onClick={copiar}><span>{CORREO}</span><i>copiar</i></button>
                     </div>
                     <p className="ct-redes">
@@ -121,28 +123,37 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
                 {/* Al corregir cualquier campo, el motivo del intento anterior se borra: ya no describe lo que hay escrito. */}
                 <form className="ct-form" onSubmit={enviar} onInput={() => { if (!escribio.current) { escribio.current = true; anotar("contacto", "escribe"); } if (fallo) setFallo(""); }}>
                     <header>
-                        <h3 id="ct-dlg-titulo">{motivo?.nombre ?? "Escríbeme"}</h3>
+                        <h3 id="ct-dlg-titulo">Escríbeme</h3>
                         <button className="ct-cerrar" type="button" aria-label="Cerrar" onClick={() => dialogo.current?.close()}>
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
                         </button>
                     </header>
                     {/* Trampa para bots: las personas no la ven ni llegan a ella con el teclado. */}
                     <input className="ct-trampa" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" defaultValue="" />
+                    <div className="ct-dos">
+                        <p className="ct-campo">
+                            <label htmlFor="ct-nombre">Nombre <small>opcional</small></label>
+                            <input id="ct-nombre" name="name" type="text" autoComplete="name" maxLength={100} {...campo} />
+                        </p>
+                        <p className="ct-campo">
+                            <label htmlFor="ct-correo">Correo</label>
+                            <input id="ct-correo" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} pattern="[^\s@]+@[^\s@]+\.[^\s@]+" aria-describedby="ct-correo-error" {...campo} />
+                            <span className="ct-error" id="ct-correo-error">Escribe un correo completo.</span>
+                        </p>
+                    </div>
                     <p className="ct-campo">
-                        <label htmlFor="ct-nombre">Nombre <small>opcional</small></label>
-                        <input id="ct-nombre" name="name" type="text" autoComplete="name" maxLength={100} {...campo} />
-                    </p>
-                    <p className="ct-campo">
-                        <label htmlFor="ct-correo">Correo</label>
-                        <input id="ct-correo" name="email" type="email" autoComplete="email" inputMode="email" required maxLength={254} pattern="[^\s@]+@[^\s@]+\.[^\s@]+" aria-describedby="ct-correo-error" {...campo} />
-                        <span className="ct-error" id="ct-correo-error">Escribe un correo completo, como nombre@dominio.cl</span>
+                        <label htmlFor="ct-motivo">¿De qué se trata? <small>opcional</small></label>
+                        <select id="ct-motivo" value={motivo?.id ?? ""} onChange={(e) => setMotivo(motivoDe(e.target.value))}>
+                            <option value="">Elige una opción</option>
+                            {MOTIVOS.map((m) => <option key={m.id} value={m.id}>{m.nombre}</option>)}
+                        </select>
                     </p>
                     <p className="ct-campo">
                         <label htmlFor="ct-mensaje">Mensaje <small>hasta 2.000 caracteres</small></label>
                         {motivo ? <span className="ct-ayuda" id="ct-cuenta-que">{motivo.cuenta}</span> : null}
                         <textarea id="ct-mensaje" name="message" rows={5} required minLength={MIN_MENSAJE} maxLength={MAX_MENSAJE} aria-describedby={motivo ? "ct-cuenta-que ct-mensaje-error" : "ct-mensaje-error"} {...campo}
                             onInput={(e) => { alEscribir(e); const n = e.currentTarget.value.length; setLargo(n >= AVISO_LARGO ? n : 0); /* bajo el umbral no re-renderiza */ }} />
-                        <span className="ct-error" id="ct-mensaje-error">Cuéntame un poco más: al menos 10 caracteres.</span>
+                        <span className="ct-error" id="ct-mensaje-error">Escribe al menos 10 caracteres.</span>
                         {largo >= AVISO_LARGO ? (
                             <span className="ct-cuenta" data-tope={largo >= MAX_MENSAJE || undefined} aria-hidden="true">
                                 {largo >= MAX_MENSAJE ? "Llegaste al máximo: lo que escribas o pegues de más no entra." : `${largo.toLocaleString("es-CL")} de 2.000`}
