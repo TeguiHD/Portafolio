@@ -17,6 +17,27 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
+        id: "escritorio-bloqueado", fecha: "2026-12-28",
+        titulo: { es: "El escritorio podía quedar bloqueado al perder una partida", en: "Desktop mode could freeze when you lost a game" },
+        duro: { es: "Desde el 17 de diciembre", en: "Since December 17" },
+        paso: {
+            es: "Si minimizabas un juego justo cuando ganaba el bot, nada del escritorio respondía a los clics. No deja registro, así que no sé si le pasó a alguien.",
+            en: "If you minimized a game just as the bot won, nothing on the desktop responded to clicks. It leaves no record, so I do not know whether it happened to anyone.",
+        },
+        causa: {
+            es: "El aviso de fin de partida se abría dentro de una ventana que ya se estaba yendo: quedaba invisible y encima de todo. Una prueba lo buscaba, pero fallaba solo a veces y parecía lentitud del equipo.",
+            en: "The end-of-game message opened inside a window that was already on its way out, so it sat on top of everything without being visible. A test looked for this, but it failed only now and then and looked like a slow machine.",
+        },
+        cambio: {
+            es: "El aviso se cierra junto con la ventana y vuelve a salir cuando la abres de nuevo.",
+            en: "The message now closes with the window and comes back when you open it again.",
+        },
+        vigila: { archivo: `${PRUEBAS}escritorio-juegos.spec.ts`, que: {
+            es: "Una prueba minimiza la ventana en el mismo instante en que termina la partida, siempre.",
+            en: "A test minimizes the window at the very moment the game ends, every time.",
+        } },
+    },
+    {
         id: "lapiz", fecha: "2026-12-28",
         titulo: { es: "«Lápiz» no podía leer lo que escribías", en: "“Lápiz” could not read your handwriting" },
         duro: { es: "A ratos desde el 26 de diciembre", en: "On and off since December 26" },
