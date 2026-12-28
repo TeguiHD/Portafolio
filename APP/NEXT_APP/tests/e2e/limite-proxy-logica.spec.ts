@@ -22,11 +22,13 @@ test.describe("sin navegador: límite de pedidos del proxy", () => {
         expect(reglaLimite("/api/finance/ocr/scan")).toMatchObject({ categoria: "finance", cuenta: "ocr", limite: 10 });
         expect(reglaLimite("/api/finance/accounts")).toMatchObject({ categoria: "api", cuenta: "finance", limite: 100 });
         expect(reglaLimite("/api/analytics")).toMatchObject({ categoria: "api", cuenta: "api", limite: 100 });
+        expect(reglaLimite("/api/mapa/base/11/610/1256"), "pasear por el mapa no gasta el cupo del resto").toMatchObject({ categoria: "api", cuenta: "mapa-base", limite: 600 });
+        expect(reglaLimite("/api/mapa/hoy")).toMatchObject({ cuenta: "api" });
     });
 
     test("dos rutas con distinto tope o ventana nunca comparten contador", () => {
         const rutas = ["/api/admin/x", "/api/auth/session", "/api/auth/csrf", "/api/auth/signout", "/api/auth/callback/credentials",
-            "/api/finance/ocr/x", "/api/finance/accounts", "/api/analytics", "/api/tools/regex-ai", "/blog"];
+            "/api/finance/ocr/x", "/api/finance/accounts", "/api/analytics", "/api/tools/regex-ai", "/api/mapa/base/1/0/0", "/blog"];
         const porCuenta = new Map<string, string>();
         for (const r of rutas) {
             const g = reglaLimite(r), firma = `${g.limite}/${g.ventanaMs}`, clave = claveLimiteProxy(IP, r);

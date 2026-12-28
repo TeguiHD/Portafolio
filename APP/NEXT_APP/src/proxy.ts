@@ -995,9 +995,9 @@ export async function proxy(request: NextRequest) {
     if (esZonaAmigoSecreto) response.headers.set('Referrer-Policy', 'no-referrer')
     // /plan muestra la cuenta de quien paga, y existe o no según los ajustes del panel: nunca en una copia compartida.
     const esZonaPlan = pathname === '/plan' || pathname.startsWith('/plan/')
-    if (pathname.startsWith('/api/pulse/')) {
-        // Titulares, mercado y rellenos del blog son públicos: su propia ruta decide la caché (antes se forzaba no-store
-        // y cada imagen de relleno llegaba a Node).
+    if (pathname.startsWith('/api/pulse/') || pathname.startsWith('/api/mapa/')) {
+        // Titulares, mercado, rellenos del blog y los datos del mapa son públicos: su propia ruta decide la caché (antes se
+        // forzaba no-store y cada imagen de relleno llegaba a Node).
     } else if (pathname.startsWith('/admin') || pathname.startsWith('/api/') ||
         pathname.startsWith('/cotizacion') || pathname.startsWith('/aprobar') || esZonaAmigoSecreto || esZonaPlan || pathname.startsWith('/investigacion/senales')) {
         response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
