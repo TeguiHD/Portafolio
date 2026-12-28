@@ -1,5 +1,6 @@
 "use client";
 
+import { correoValido } from "@/lib/correo-valido";
 import { useState, useId } from "react";
 import { useRouter } from "next/navigation";
 import { UserCog, Building2, User, Mail, Phone, MapPin, Briefcase, FileText, Loader2, Save, Trash2 } from "lucide-react";
@@ -68,11 +69,11 @@ export default function ContactInfoModal({ client, onUpdate, canDelete, onDelete
         const rutError = getRutError(formData.rut || "");
         if (rutError) newErrors.rut = rutError;
 
-        if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        if (formData.email && !correoValido(formData.email)) {
             newErrors.email = "Correo no válido";
         }
 
-        if (formData.contactEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.contactEmail)) {
+        if (formData.contactEmail && !correoValido(formData.contactEmail)) {
             newErrors.contactEmail = "Correo no válido";
         }
 

@@ -8,6 +8,8 @@ import { logger } from "@/lib/logger";
 import crypto from "crypto";
 import { normalizarOrigen } from "@/lib/contacto-origen";
 import { MOTIVOS } from "@/lib/contacto/motivos";
+import { correoValido } from "@/lib/correo-valido";
+import { cuerpoCorto } from "@/lib/cuerpo-corto";
 import { avisarContacto } from "@/lib/contacto/aviso";
 import { avisarDuenos } from "@/services/avisos-panel";
 
@@ -23,8 +25,8 @@ const MAX_MESSAGE_LENGTH = 2000;
 const MAX_NAME_LENGTH = 100;
 const MAX_EMAIL_LENGTH = 254;
 
-// Email regex for validation
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// Lo que cabe un mensaje completo, con holgura. Más que eso no viene del formulario.
+const MAX_CUERPO = 32_000;
 
 // Spam keywords (basic scoring)
 const SPAM_KEYWORDS = [
@@ -123,8 +125,8 @@ export async function POST(request: NextRequest) {
         }
 
         // 2. Parse body
-        const body = await request.json().catch(() => null);
-        if (!body || typeof body !== "object") {
+        const body = await cuerpoCorto(request, MAX_CUERPO);
+        if (!body) {
             return NextResponse.json({ error: "Solicitud inválida" }, { status: 400 });
         }
 
@@ -143,7 +145,7 @@ export async function POST(request: NextRequest) {
         }
 
         // 4. Timing check - too fast = bot
-        if (body.formStartTime) {
+        if (typeof body.formStartTime === "number") {
             const formTime = Date.now() - body.formStartTime;
             if (formTime < MIN_FORM_TIME_MS) {
                 SecurityLogger.apiAbuse({
@@ -184,16 +186,16 @@ export async function POST(request: NextRequest) {
         const rawName = typeof name === "string" ? name.trim() : "";
         const rawMessage = message.replace(/\r\n?/g, "\n").trim();
 
-        if (!EMAIL_REGEX.test(rawEmail)) {
+        if (rawEmail.length > MAX_EMAIL_LENGTH) {
             return NextResponse.json(
-                { error: "Email inválido" },
+                { error: "Email demasiado largo" },
                 { status: 400 }
             );
         }
 
-        if (rawEmail.length > MAX_EMAIL_LENGTH) {
+        if (!correoValido(rawEmail)) {
             return NextResponse.json(
-                { error: "Email demasiado largo" },
+                { error: "Email inválido" },
                 { status: 400 }
             );
         }

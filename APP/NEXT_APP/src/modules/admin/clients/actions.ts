@@ -1,5 +1,6 @@
 "use server";
 
+import { correoValido } from "@/lib/correo-valido";
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
@@ -24,10 +25,6 @@ async function autorizarSobreCliente(id: string): Promise<{ ok: true; userId: st
         return { ok: false, error: "No autorizado" };
     }
     return { ok: true, userId: session.user.id };
-}
-
-function isValidEmail(email: string): boolean {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 export async function deleteClientAction(id: string) {
@@ -154,11 +151,11 @@ export async function createClientAction(data: CreateClientData) {
         return { success: false, error: "El RUT ingresado no es válido" };
     }
 
-    if (data.email && !isValidEmail(data.email)) {
+    if (data.email && !correoValido(data.email)) {
         return { success: false, error: "El email del sistema no es válido" };
     }
 
-    if (data.contactEmail && !isValidEmail(data.contactEmail)) {
+    if (data.contactEmail && !correoValido(data.contactEmail)) {
         return { success: false, error: "El email de contacto no es válido" };
     }
 
@@ -249,11 +246,11 @@ export async function updateClientContactAction(id: string, data: UpdateClientCo
         return { success: false, error: "El RUT ingresado no es válido" };
     }
 
-    if (data.email && !isValidEmail(data.email)) {
+    if (data.email && !correoValido(data.email)) {
         return { success: false, error: "El email del sistema no es válido" };
     }
 
-    if (data.contactEmail && !isValidEmail(data.contactEmail)) {
+    if (data.contactEmail && !correoValido(data.contactEmail)) {
         return { success: false, error: "El email de contacto no es válido" };
     }
 

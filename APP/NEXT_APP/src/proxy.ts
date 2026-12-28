@@ -217,7 +217,8 @@ function logSecurityIncidentAsync(
         })
 }
 
-// Blocked suspicious patterns in URLs (path traversal, injection attempts)
+// Blocked suspicious patterns in URLs (path traversal, injection attempts).
+// Las ve cada visita: ninguna puede volver a recorrer la dirección desde cada comilla (scripts/revisar-expresiones.mjs).
 const BLOCKED_URL_PATTERNS = [
     /\.\./,                    // Path traversal
     /%2e%2e/i,                // Encoded path traversal
@@ -228,9 +229,9 @@ const BLOCKED_URL_PATTERNS = [
     /data:text\/html/i,       // Data URL XSS
     // eslint-disable-next-line no-control-regex
     /\x00/,                   // Null byte injection
-    /union.*select/i,         // SQL injection
+    /union(?:(?!union).)*select/i, // SQL injection
     /exec\s*\(/i,             // Command injection
-    /'.*or.*'/i,              // SQL injection variant
+    /'(?:(?!or)[^'])*or[^']*'/i, // SQL injection variant
 ]
 
 // Suspicious User-Agent patterns (bots, scanners)

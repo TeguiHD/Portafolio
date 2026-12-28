@@ -98,7 +98,7 @@ const RESUMENES_VACIOS = new Set(["comments", "comment", "read more", "leer más
 function resumenUtil(valor: string | undefined, titulo: string): string {
   const limpio = (valor ?? "").trim();
   if (limpio.length < 25) return "";
-  const plano = limpio.toLowerCase().replace(/[.\u2026]+$/, "");
+  const plano = limpio.slice(0, 400).toLowerCase().replace(/[.\u2026]+$/, "");
   if (RESUMENES_VACIOS.has(plano)) return "";
   if (plano === titulo.trim().toLowerCase()) return "";
   return limpio;
@@ -260,7 +260,7 @@ const limpiarTitular = (t: string, fuente: string) => t.replace(/,?\s*\((?:Mon|T
 
 async function fetchFeedSource(fuente: Fuente) {
   const xml = await fetchText(fuente.canal);
-  const feedItems = parseFeedItems(xml).filter((item) => item.title && item.url).map((item) => ({ ...item, title: limpiarTitular(item.title, fuente.nombre) }));
+  const feedItems = parseFeedItems(xml).filter((item) => item.title && item.url).map((item) => ({ ...item, title: limpiarTitular(item.title.slice(0, 400), fuente.nombre) }));
   const selected: PulseNewsItem[] = [];
   anotarRecientes(fuente, feedItems);
   const limite = Date.now() - (fuente.tema === "chile" ? DIAS_VIGENTE_CHILE : DIAS_VIGENTE) * 86_400_000;

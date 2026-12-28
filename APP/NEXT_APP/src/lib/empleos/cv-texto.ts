@@ -99,7 +99,8 @@ export interface CvLeido { cv: CvParaCalce; /** Hubo títulos de sección recono
 export function leerCv(crudo: string): CvLeido {
     const partes = new Map<Seccion, string[]>(); let en: Seccion = "cabecera", conSecciones = false;
     for (const cruda of crudo.slice(0, MAX).replace(/\r/g, "").replace(/[\t\u00a0]/g, " ").split("\n")) {
-        const linea = cruda.trim(), dos = linea.indexOf(":");
+        // En el plan esto corre en el servidor: una línea sin tope trabaría las expresiones de arriba.
+        const linea = cruda.slice(0, 2_000).trim(), dos = linea.indexOf(":");
         // «Idiomas: inglés B2» trae el título y su contenido en la misma línea.
         const t = tituloDe(linea) ?? (dos > 2 && dos < 40 ? tituloDe(linea.slice(0, dos)) : null);
         if (t) { en = t; if (t !== "otra") conSecciones = true; const resto = tituloDe(linea) ? "" : linea.slice(dos + 1).trim(); if (!partes.has(t)) partes.set(t, []); if (resto) partes.get(t)!.push(resto); continue; }

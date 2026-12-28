@@ -55,6 +55,8 @@ const enRuta = (q: string) => encodeURIComponent(plano(q).replace(/[^a-z0-9+#.]+
 type Obj = Record<string, unknown>;
 const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
 const lista = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+/** Un aviso ronda los 4 KB. El tope es por lo que tardan estas expresiones con uno preparado para trabarlas. */
+const MAX_TARJETA = 12_000;
 const txt = (v: unknown, max = 260) => (typeof v === "string" || typeof v === "number" ? htmlATexto(String(v)).replace(/\s+/g, " ").trim().slice(0, max) : "");
 const num = (v: unknown) => { const n = typeof v === "string" && v.trim() ? Number(v) : v; return typeof n === "number" && Number.isFinite(n) && n > 0 ? n : null; };
 const fecha = (v: unknown): string | null => {
@@ -151,7 +153,7 @@ function fechaEscrita(t: string): string | null {
 }
 /** Un aviso de la página de resultados de Chiletrabajos. Lo que no calce con la forma esperada se descarta. */
 function deChiletrabajos(x: unknown): OfertaWeb | null {
-    const h = String(x), enlace = enlaceDe(/<a href="(https:\/\/www\.chiletrabajos\.cl\/trabajo\/[a-z0-9-]{3,200})"/.exec(h)?.[1], "chiletrabajos.cl"), externo = /-(\d{4,12})$/.exec(enlace ?? "")?.[1];
+    const h = String(x).slice(0, MAX_TARJETA), enlace = enlaceDe(/<a href="(https:\/\/www\.chiletrabajos\.cl\/trabajo\/[a-z0-9-]{3,200})"/.exec(h)?.[1], "chiletrabajos.cl"), externo = /-(\d{4,12})$/.exec(enlace ?? "")?.[1];
     const titulo = txt(/<h2[^>]*>([\s\S]{0,600}?)<\/h2>/.exec(h)?.[1]), metas = [...h.matchAll(/<h3 class="meta">([\s\S]{0,900}?)<\/h3>/g)].slice(0, 3).map((m) => m[1]!);
     if (!enlace || !externo || !titulo || !metas[0]) return null;
     const lugar = txt(/<a [^>]*>([\s\S]{0,200}?)<\/a>/.exec(metas[0])?.[1], 60), empresa = txt(metas[0].replace(/<a [\s\S]*?<\/a>/g, "")).replace(/[\s,]+$/, "");
@@ -167,7 +169,7 @@ const ENTIDAD: Record<string, string> = { lt: "<", gt: ">", quot: '"', apos: "'"
 /** El HTML de un RSS viene escrito con entidades: se abre una sola vez y después pasa a texto como cualquier otro. */
 const abrir = (t: string) => t.replace(/&(lt|gt|quot|apos|#39|amp);/g, (_, e: string) => ENTIDAD[e]!);
 function deWeWorkRemotely(x: unknown): OfertaWeb | null {
-    const h = String(x), enlace = enlaceDe(abrir(etiqueta(h, "link")).split("?")[0]!.trim(), "weworkremotely.com"), completo = txt(abrir(etiqueta(h, "title"))), corte = completo.indexOf(": ");
+    const h = String(x).slice(0, MAX_TARJETA), enlace = enlaceDe(abrir(etiqueta(h, "link")).split("?")[0]!.trim(), "weworkremotely.com"), completo = txt(abrir(etiqueta(h, "title"))), corte = completo.indexOf(": ");
     if (!enlace || corte < 1) return null;
     return {
         portal: "WEWORKREMOTELY", externo: enlace.split("/").pop()!.slice(0, 180), titulo: completo.slice(corte + 2), enlace, empresa: completo.slice(0, corte), empresaPortal: null, empresaPais: null, empresaWeb: null,

@@ -1,5 +1,6 @@
 "use client";
 
+import { correoValido } from "@/lib/correo-valido";
 import { useId, useState, useTransition } from "react";
 import { Plus, Loader2, Building2, User, Mail, Phone, FileText, MapPin } from "lucide-react";
 import { toast } from "sonner";
@@ -53,7 +54,7 @@ function Formulario({ onClose, onSuccess }: Pick<Props, "onClose" | "onSuccess">
             newErrors.name = "El nombre es requerido";
         }
 
-        if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+        if (formData.email && !correoValido(formData.email)) {
             newErrors.email = "Correo no válido";
         }
 

@@ -2,6 +2,7 @@
  * Revisa un CV con reglas fijas, como lo haría alguien que lee cien al día: qué está débil, dónde y cómo arreglarlo.
  * Corre en el navegador sobre lo que se está editando, sin IA ni red. Nunca propone un dato: solo señala lo que falta.
  */
+import { correoValido } from "../correo-valido";
 import { detectar, nombreHabilidad, plano } from "./habilidades";
 import { aniosDe, enMeses } from "./calce";
 
@@ -30,7 +31,7 @@ export function revisarCv(cv: CvARevisar, hoy = new Date()): Observacion[] {
     const nota = (id: string, seccion: SeccionCv, donde: string, grave: boolean, que: string, como: string, cita?: string) => o.push({ id, seccion, donde, grave, que, como, ...(cita ? { cita: corto(cita) } : {}) });
 
     // Datos personales
-    if (!p.email?.trim() || !/^\S+@\S+\.\S+$/.test(p.email.trim())) nota("correo", "personal", "Contacto", true, "Falta un correo válido", "Sin él no te pueden responder.");
+    if (!correoValido(p.email?.trim() ?? "")) nota("correo", "personal", "Contacto", true, "Falta un correo válido", "Sin él no te pueden responder.");
     if (!p.phone?.trim()) nota("telefono", "personal", "Contacto", false, "Falta el teléfono", "En Chile muchos primeros contactos son por llamada o WhatsApp.");
     if (!p.linkedin?.trim() && !cv.socialNetworks?.some((r) => /linkedin/i.test(r.network) && r.username.trim())) nota("linkedin", "personal", "Contacto", false, "Falta tu LinkedIn", "Es lo primero que buscan después de leer el CV.");
     if (!p.title?.trim()) nota("titulo", "personal", "Título", true, "Falta el título profesional", "Pon el cargo que buscas, con el mismo nombre que usan las ofertas.");

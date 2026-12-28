@@ -41,7 +41,7 @@ export function htmlATexto(html: string): string {
         .replace(/[ \t\u00a0]+/g, " ")
         .replace(/ *\n */g, "\n")
         .replace(/\n•\s*\n/g, "\n• ")
-        .replace(/\n{2,}•/g, "\n•")
+        .replace(/(?<!\n)\n{2,}•/g, "\n•")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
 }
@@ -92,12 +92,15 @@ const IDIOMA = /\b(ingles|english|portugues|portuguese|frances|french|aleman|ger
 const ACTITUD = /\b(?:proactiv|trabajo en equipo|comunicacion|autonom|responsab|orden|adaptab|aprend|motivad|teamwork|communication|self[- ]starter|ownership|curios|pensamiento|resolucion de problemas|problem[- ]solving|empat|compromis|judg?ment|independent)/;
 const LUGAR = /\b(?:residir|residencia|residente|vivir en|based in|located in|must (?:live|reside)|ubicad[oa] en|disponibilidad para (?:viajar|trasladar)|work(?:ing)? authori[sz]ation|authorized to work|permiso de trabajo|visa)\b/;
 
+/** Lo más largo que se lee de una sola línea: las reglas de abajo se demoran con el cuadrado de su largo. */
+const MAX_LINEA = 2_000;
+
 /** Parte la oferta en frases con su sección. */
 export function frases(texto: string): { seccion: Seccion; texto: string }[] {
     const salida: { seccion: Seccion; texto: string }[] = [];
     let seccion: Seccion = "suelto";
     for (const cruda of texto.split(/\n+/)) {
-        const linea = cruda.replace(/^[\s•·*▪◦●✓✔➤>–—-]+/u, "").trim();
+        const linea = cruda.slice(0, MAX_LINEA).replace(/^[\s•·*▪◦●✓✔➤>–—-]+/u, "").trim();
         if (!linea) continue;
         const t = seccionDe(linea);
         let resto = linea;
