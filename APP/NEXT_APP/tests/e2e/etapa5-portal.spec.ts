@@ -18,7 +18,7 @@ async function sinCajasViejas(page: Page) {
 test.describe("Etapa 5: portal y acceso", () => {
     test("el ingreso al portal va dentro del sitio, con campos etiquetados y clave que se puede mostrar", async ({ page }) => {
         await page.goto("/cotizacion?usuario=alguien");
-        await expect(page.locator("#nb .nb-pastilla").first()).toBeVisible();
+        await expect(page.locator("#nb .nb-cuerpo").first()).toBeVisible();
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tus documentos.");
         await expect(page.getByLabel("Usuario")).toHaveValue("alguien");
         // name estable + autocomplete: el gestor de contraseñas reconoce el formulario.

@@ -57,27 +57,29 @@ test.describe("buscador", () => {
     });
 });
 
+/** Revisa un sitio de mentira que no cumple 2 de 3 controles y sigue el enlace para pedir ayuda. */
+const pedirAyuda = async (page: Page) => {
+    const control = (id: string, nombre: string, cumple: boolean) => ({ id, nombre, grupo: "seguridad", cumple, porQue: "", arreglo: "", pctIndice: null });
+    await page.route("**/api/indice/revisar", (r) => r.fulfill({ json: { url: "ejemplo.cl", urlFinal: "https://ejemplo.cl/", puntaje: 1, percentil: 3, sitiosIndice: 700, controles: [control("a", "HTTPS", true), control("b", "HSTS", false), control("c", "Idioma declarado", false)] } }));
+    await page.goto("/indice-web-chilena/revisa-tu-sitio");
+    await page.getByLabel("Dirección del sitio").fill("ejemplo.cl"); await page.getByRole("button", { name: "Revisar", exact: true }).click();
+    await page.getByRole("link", { name: "Pedir ayuda para arreglarlo" }).click();
+};
+
 test.describe("Hablemos", () => {
-    /** Baja la cortina y señala «Hablemos»: al lado quedan los motivos. */
-    const hablemos = async (page: Page) => { await page.getByRole("button", { name: "Menú", exact: true }).click(); const n = page.locator(".crt-nombre", { hasText: "Hablemos" }); await n.hover(); const l = page.locator("[data-si] > .crt-dentro"); await expect(l).toContainText(MOTIVOS[0]!.nombre); return l; };
-    test("el menú ofrece los motivos y el formulario se abre con el elegido", async ({ page }) => {
-        await page.setViewportSize({ width: 1280, height: 860 }); await page.goto("/contacto");
-        const panel = await hablemos(page); for (const m of MOTIVOS) await expect(panel).toContainText(m.nombre);
-        await panel.getByText(MOTIVOS[1]!.nombre).click(); await expect(page.locator("#cortina")).toBeHidden();
-        await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[1]!.cuenta.slice(0, 30));
+    test("el formulario pregunta de qué se trata y dice qué conviene contar", async ({ page }) => {
+        await page.goto("/contacto"); await expect(async () => { await page.getByRole("button", { name: "Escribir un mensaje" }).click(); await expect(page.locator("#ct-dialogo")).toBeVisible({ timeout: 500 }); }).toPass();
+        const cual = page.getByLabel("¿De qué se trata?"); await expect(cual.locator("option")).toHaveCount(MOTIVOS.length + 1);
+        for (const m of MOTIVOS) { await cual.selectOption(m.id); await expect(page.locator(".ct-ayuda")).toHaveText(m.cuenta); }
+        await cual.selectOption(""); await expect(page.locator(".ct-ayuda")).toHaveCount(0);
     });
-    test("desde otra página lleva a contacto con el motivo puesto, y la dirección queda limpia", async ({ page }) => {
-        await page.setViewportSize({ width: 1280, height: 860 }); await page.goto("/juegos");
-        await (await hablemos(page)).getByText(MOTIVOS[2]!.nombre).click();
-        await expect(page).toHaveURL(/\/contacto$/); await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[2]!.cuenta.slice(0, 30));
+    test("desde un servicio se llega con el motivo puesto, y la dirección queda limpia", async ({ page }) => {
+        await page.goto("/servicios/tienda-online"); await page.getByRole("link", { name: "Cuéntame qué necesitas" }).click();
+        await expect(page).toHaveURL(/\/contacto$/); await expect(page.getByLabel("¿De qué se trata?")).toHaveValue("nuevo"); await expect(page.locator(".ct-ayuda")).toHaveText(MOTIVOS[0]!.cuenta);
     });
     test("quien revisó su sitio y pide ayuda llega con el sitio y las fallas ya escritas", async ({ page }) => {
-        const control = (id: string, nombre: string, cumple: boolean) => ({ id, nombre, grupo: "seguridad", cumple, porQue: "", arreglo: "", pctIndice: null });
-        await page.route("**/api/indice/revisar", (r) => r.fulfill({ json: { url: "ejemplo.cl", urlFinal: "https://ejemplo.cl/", puntaje: 1, percentil: 3, sitiosIndice: 700, controles: [control("a", "HTTPS", true), control("b", "HSTS", false), control("c", "Idioma declarado", false)] } }));
-        await page.goto("/indice-web-chilena/revisa-tu-sitio");
-        await page.getByLabel("Dirección del sitio").fill("ejemplo.cl"); await page.getByRole("button", { name: "Revisar", exact: true }).click();
-        await page.getByRole("link", { name: "Pedir ayuda para arreglarlo" }).click();
-        await expect(page.getByRole("dialog", { name: "Algo que ya existe y falla" })).toBeVisible();
+        await pedirAyuda(page);
+        await expect(page.getByRole("dialog", { name: "Escríbeme" })).toBeVisible(); await expect(page.getByLabel("¿De qué se trata?")).toHaveValue("arreglar");
         await expect(page.locator("#ct-mensaje")).toHaveValue("Revisé ejemplo.cl y no cumple 2 de los 3 controles: HSTS, Idioma declarado. Quiero arreglarlo.");
         await expect(page).toHaveURL(/\/contacto$/);
     });
@@ -90,11 +92,10 @@ test.describe("Hablemos", () => {
             const r = await ruta.fetch(), cuerpo = (await r.text()).replace(/"b":"[^"]+"/g, () => { cambiadas++; return '"b":"otra-version"'; });
             return ruta.fulfill({ response: r, body: cuerpo });
         });
-        await page.setViewportSize({ width: 1280, height: 860 }); await page.goto("/juegos");
         const recarga = page.waitForRequest((r) => r.isNavigationRequest() && new URL(r.url()).pathname === "/contacto");
-        await (await hablemos(page)).getByText(MOTIVOS[2]!.nombre).click();
+        await pedirAyuda(page);
         await recarga; expect(cambiadas).toBeGreaterThan(0);
-        await expect(page.locator(".ct-ayuda")).toContainText(MOTIVOS[2]!.cuenta.slice(0, 30));
+        await expect(page.getByLabel("¿De qué se trata?")).toHaveValue("arreglar"); await expect(page.locator("#ct-mensaje")).toHaveValue(/^Revisé ejemplo\.cl/);
         // Se usa una vez: al volver a entrar, el formulario no se abre solo.
         await page.unrouteAll(); await page.goto("/contacto"); await page.waitForTimeout(800); await expect(page.locator("#ct-dialogo")).not.toHaveAttribute("open");
     });

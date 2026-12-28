@@ -1,107 +1,111 @@
-/* La barra del sitio (prefijo nb-): una pastilla del color del texto, al centro y arriba. Su «Menú» baja la cortina (prefijo crt-).
-   La pastilla se repite sobre la cortina, en el mismo lugar y del mismo tamaño: al abrir no se mueve nada. */
-.nb { --pas: var(--txt); --pas-txt: var(--fondo); --miel: #ffc65c; --tinta: #2b1a02; --nb-alto: 56px; --nb-arriba: 14px; --nb-ancho: min(336px, 100% - 20px);
-  position: fixed; z-index: 30; inset: var(--nb-arriba) 0 auto; width: var(--nb-ancho); height: var(--nb-alto); margin-inline: auto; transition: translate .45s var(--curva); }
-.nb.nb-oculta { translate: 0 calc(-100% - var(--nb-arriba) - 4px); }
-.nb-pastilla { position: relative; display: flex; align-items: center; box-sizing: border-box; height: 100%; padding: 0 6px 0 22px; border-radius: 999px; color: var(--pas-txt); background: var(--pas); box-shadow: 0 12px 30px -14px #000a; white-space: nowrap; }
-.nb-pastilla > * { flex: none; }
-.nb-marca { margin-right: auto; color: inherit; font: 800 20px/44px var(--letra), sans-serif; font-stretch: 112%; letter-spacing: -.02em; transition: font-stretch .35s var(--curva); }
-.nb-marca:hover { font-stretch: 119%; }
+/* La barra del sitio (prefijo nb-). Una sola superficie, nb-cuerpo, que mide siempre lo mismo y se recorta: cerrada se ve su primera
+   fila; al abrir «Explorar» se ve entera; al bajar por la página se junta por los lados. Encima va una copia pintada de amarillo de la
+   que solo se ve la gota. Los recortes son variables con tipo: así el navegador sabe animarlas. */
+@property --nb-s { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --nb-h { syntax: "<length-percentage>"; inherits: true; initial-value: 0px; }
+@property --nb-t { syntax: "<length-percentage>"; inherits: true; initial-value: 0px; }
+@property --nb-r { syntax: "<length-percentage>"; inherits: true; initial-value: 0px; }
+@property --nb-b { syntax: "<length-percentage>"; inherits: true; initial-value: 0px; }
+@property --nb-l { syntax: "<length-percentage>"; inherits: true; initial-value: 0px; }
+
+.nb { --pas: var(--txt); --pas-txt: var(--fondo); --miel: #ffc65c; --tinta: #2b1a02; --nb-alto: 56px; --nb-arriba: 14px; --nb-panel: 166px; --junta: 0px; --al-lado: 6px;
+  --resorte: linear(0, .32 9%, .84 22%, 1.05 34%, 1.075 41%, 1.02 57%, .994 71%, 1);
+  position: fixed; z-index: 30; inset: var(--nb-arriba) 0 auto; width: 690px; height: var(--nb-alto); margin-inline: auto; transition: translate .45s var(--curva); }
+.nb-llave { display: none; }
+.nb-sombra { position: absolute; inset: 0 0 auto; filter: drop-shadow(0 9px 14px #0005); pointer-events: none; }
+.nb-cuerpo { position: relative; display: block; height: calc(var(--nb-alto) + var(--nb-panel)); color: var(--pas-txt); pointer-events: auto;
+  --nb-s: var(--junta); --nb-h: calc(100% - var(--nb-alto)); clip-path: inset(0 var(--nb-s) var(--nb-h) round 28px);
+  /* Donde descansa la gota: en «Hablemos». */
+  --nb-t: calc((var(--nb-alto) - 44px) / 2); --nb-r: calc(var(--al-lado) + var(--junta)); --nb-b: calc(100% - (var(--nb-alto) + 44px) / 2); --nb-l: calc(100% - var(--al-lado) - var(--nb-habla, 112px) - var(--junta)); }
+.nb:is([data-abierta], :has(> .nb-llave:popover-open)) .nb-cuerpo { --nb-h: 0px; }
+/* El fondo sigue más abajo que la caja: al abrir, el resorte se pasa un poco. */
+.nb-cuerpo::before { content: ""; position: absolute; inset: 0 0 -40px; background: var(--pas); }
+.nb-gota { position: absolute; inset: 0; color: var(--tinta); background: var(--miel); clip-path: inset(var(--nb-t) max(3px, var(--nb-r)) var(--nb-b) max(3px, var(--nb-l)) round 22px); pointer-events: none; }
+
+.nb-capa { display: grid; grid-template: var(--nb-alto) var(--nb-panel) / 1fr repeat(3, auto) 48px auto; align-items: center; box-sizing: border-box; padding: 0 6px 0 22px; white-space: nowrap; }
+.nb-capa:not(.nb-gota) { position: relative; }
+.nb-capa > * { grid-row: 1; }
+.nb-capa :is(a, button, [data-p]) { box-sizing: border-box; margin: 0; padding: 0; border: 0; color: inherit; background: none; font-family: var(--letra), sans-serif; text-decoration: none; }
+.nb button { cursor: pointer; }
+.nb-capa .nb-marca { grid-column: 1; justify-self: start; font: 800 20px/44px var(--letra), sans-serif; font-stretch: 112%; letter-spacing: -.02em; transform: translateX(var(--nb-s)); }
 .nb-marca i { display: inline-block; font-style: normal; line-height: 1; }
 /* En el tema oscuro la pastilla es clara: el dorado del punto de temporada se profundiza para que se vea. */
-:root:not([data-tema="claro"]) .nb > .nb-pastilla .nb-marca i::after { filter: saturate(1.5) brightness(.78); }
-:is(.nb-buscar, .nb-tema) { position: relative; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; color: inherit; background: none; cursor: pointer; transition: background-color .2s; }
-:is(.nb-buscar, .nb-tema):hover { background: color-mix(in srgb, currentColor 14%, transparent); }
-.nb-tema svg { position: absolute; transition: rotate .7s var(--curva), scale .5s var(--curva), opacity .4s; }
+:root:not([data-tema="claro"]) .nb .nb-marca i::after { filter: saturate(1.5) brightness(.78); }
+.nb-fila:nth-of-type(1) { grid-column: 2; } .nb-fila:nth-of-type(2) { grid-column: 3; } .nb-capa .nb-explorar { grid-column: 4; } .nb-buscar { grid-column: 5; } .nb-habla { grid-column: 6; }
+.nb-capa :is(.nb-fila > *, .nb-explorar, .nb-habla) { position: relative; display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 15px; font-size: 16.5px; font-weight: 650; line-height: 1; }
+.nb-capa .nb-habla { min-width: 112px; font-weight: 750; transform: translateX(calc(var(--nb-s) * -1)); }
+.nb-capa :is(.nb-buscar, .nb-tema) { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
+.nb-capa svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+.nb-capa .nb-punta { width: 12px; height: 12px; } .nb-rayas { display: none; }
+.nb-tema svg { position: absolute; }
 .nb-sol { rotate: -90deg; scale: .3; opacity: 0; }
 :root[data-tema="claro"] .nb-luna { rotate: 90deg; scale: .3; opacity: 0; }
 :root[data-tema="claro"] .nb-sol { rotate: 0deg; scale: 1; opacity: 1; }
-/* Mide lo mismo con «Menú» y con «Cerrar». */
-.nb-menu { width: 88px; height: 44px; margin-left: 4px; padding: 0; border: 0; border-radius: 999px; color: var(--tinta); background: var(--miel); font: 700 16.5px/1 var(--letra), sans-serif; text-align: center; cursor: pointer; transition: scale .25s var(--curva), background-color .2s; }
-.nb-menu:hover { background: #ffd98f; }
-.nb-menu:active { scale: .95; }
-.nb-pastilla :is(a, button):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.nb-pastilla .nb-menu:focus-visible { outline-color: var(--pas-txt); outline-offset: -5px; }
+/* El lugar en que estás termina en punto, como la marca. Va fuera del ancho para que nada se corra. */
+.nb [data-aqui]::after { content: "."; content: "." / ""; width: 0; margin-left: -7px; }
 
-/* ---- La cortina ---- */
-.crt { --dintel: calc(var(--nb-arriba) * 2 + var(--nb-alto)); --lado: clamp(20px, calc(5vw / var(--z, 1)), 84px);
-  position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: clip; color: var(--tinta); background: none; }
-.crt::backdrop { overflow: hidden; overscroll-behavior: contain; background: none; }
-.crt a { color: inherit; text-decoration: none; }
-.crt:has([data-va]) { cursor: progress; }
-.crt-dintel { position: absolute; z-index: 1; inset: 0 0 auto; height: var(--dintel); background: var(--miel); }
-.crt-dintel .nb-pastilla { position: absolute; inset: var(--nb-arriba) 0 auto; width: var(--nb-ancho); height: var(--nb-alto); margin-inline: auto; color: #fff3d6; background: var(--tinta); box-shadow: none; }
-.crt-chapa { position: absolute; inset: 0; box-sizing: border-box; overflow: auto; overscroll-behavior: contain; border-bottom: 12px solid var(--tinta); background: var(--miel); }
-/* Las tablas de la cortina. Lo escrito calza con ellas: cada nombre ocupa tablas enteras y cada enlace, una; ninguna línea cruza un texto chico. */
-.crt-tablas { box-sizing: border-box; min-height: 100%; padding: var(--dintel) var(--lado) 24px; background: linear-gradient(to top, #2b1a0221 2px, #0000 2px) 0 100% / 100% var(--tabla) content-box border-box; }
-.crt ul { margin: 0; padding: 0; list-style: none; }
-.crt-nombres { display: flex; flex-direction: column; align-items: start; }
-.crt-nombre { display: block; font: 800 var(--tam) / var(--alto-n) var(--letra), sans-serif; font-stretch: 68%; letter-spacing: -.02em; }
-/* La sección en que estás termina en punto, como la marca. */
-.crt-nombre[aria-current]::after { content: "."; content: "." / ""; }
-.crt a:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; border-radius: 4px; }
-.crt-resto a, .crt-dentro a { font: 650 21px/1.2 var(--letra), sans-serif; text-decoration: underline 2px transparent; text-underline-offset: 5px; transition: text-decoration-color .15s; }
-:is(.crt-resto, .crt-dentro) a:is(:hover, [aria-current]) { text-decoration-color: currentColor; }
+.nb-capa .nb-panel { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 48px; align-self: start; margin: 0 0 0 -16px; padding: 4px 0 0; list-style: none; }
+.nb-panel li { grid-column: 1; } .nb-panel li:nth-child(even) { grid-column: 2; } .nb-panel li.nb-grande { display: none; }
+.nb-panel [data-p] { display: flex; align-items: center; gap: 7px; height: 78px; padding: 0 17px; font-size: 33px; font-weight: 750; font-stretch: 84%; line-height: 1; letter-spacing: -.02em; }
+.nb-panel [data-si] { padding-left: 24px; font-stretch: 100%; }
+.nb-capa .nb-tema { grid-row: 2; grid-column: 6; align-self: end; justify-self: end; margin: 0 2px 23px 0; }
+.nb:not([data-abierta], :has(> .nb-llave:popover-open)) :is(.nb-panel, .nb-tema) { visibility: hidden; }
+.nb-capa :is(a, button):focus-visible { outline: 2.5px solid currentColor; outline-offset: 1px; border-radius: 22px; }
 
-/* Con ancho y sin dedo: los nombres llenan el alto, y al lado va lo que trae el señalado. Se pregunta por el dedo y no por el cursor porque
-   un navegador que no reconoce el mouse dice que no hay ninguno de los dos, y con teclado también sirve. */
-@media (min-width: 861px) and (pointer: fine), (min-width: 861px) and (pointer: none) {
-  .crt { --tam: clamp(40px, min(calc(8.6vw / var(--z, 1)), calc((100dvh / var(--z, 1) - var(--dintel) - 60px) / 6.2)), 136px); --alto-n: calc(var(--tabla) * 3); --tabla: max(24px, calc(var(--tam) * .34)); }
-  .crt-tablas { display: grid; align-content: center; background-position: 0 calc(50% + var(--tabla) / 2); }
-  .crt-nombres { position: relative; }
-  .crt .crt-nombre { color: color-mix(in srgb, var(--tinta) 58%, var(--miel)); transition: font-stretch .4s var(--curva), color .2s; }
-  .crt [data-si] > .crt-nombre { color: var(--tinta); font-stretch: 104%; }
-  .crt-dentro { display: none; position: absolute; left: 66%; right: 0; top: calc((100% - var(--n) * var(--tabla)) / 2); top: round(down, calc((100% - var(--n) * var(--tabla)) / 2), var(--tabla)); }
-  [data-si] > .crt-dentro { display: block; }
-  .crt-dentro a { display: block; width: fit-content; font-size: clamp(17px, calc(var(--tabla) * .6), 27px); line-height: var(--tabla); white-space: nowrap; }
-  .crt-resto { display: none; }
+/* Al bajar por la página queda lo justo: la marca y «Hablemos». */
+@media (min-width: 740px) {
+  .nb.nb-oculta { --junta: 200px; pointer-events: none; }
+  .nb-oculta :is(.nb-fila, .nb-explorar, .nb-buscar) { opacity: 0; visibility: hidden; }
 }
-/* Con el dedo no se señala: cada nombre es una tabla entera que lleva a su sección, y abajo, en tablas más angostas, va lo demás. */
-@media (max-width: 860px), (pointer: coarse) {
-  .crt { --tam: clamp(34px, min(calc(15vw / var(--z, 1)), calc((100dvh / var(--z, 1) - var(--dintel) - 300px) / 6.6)), 140px); --alto-n: 1.1; --tabla: 44px; --linea-t: #2b1a0221; }
-  .crt-tablas { display: flex; flex-direction: column; padding-inline: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom)); background: none; }
-  .crt-nombres { display: grid; flex: 1 0 auto; grid-auto-rows: 1fr; align-items: stretch; }
-  .crt-nombres > li { border-bottom: 2px solid var(--linea-t); }
-  .crt-nombre { display: grid; grid-auto-flow: column; justify-content: start; align-content: center; box-sizing: border-box; height: 100%; padding: 2px var(--lado); font-stretch: 76%; }
-  .crt a.crt-nombre:focus-visible { outline-offset: -4px; }
-  .crt-dentro { display: none; }
-  .crt-resto { padding-inline: var(--lado); background: linear-gradient(to top, var(--linea-t) 2px, #0000 2px) 0 0 / 100% var(--tabla); }
-  .crt-resto ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr)); column-gap: 14px; }
-  .crt-resto a { display: flex; align-items: center; height: 44px; font-size: 17px; }
+/* En el teléfono: la marca, «Hablemos» y dos rayas. Lo que se vende abre la lista, en grande. */
+@media (max-width: 739px) {
+  .nb { --nb-alto: 54px; --nb-arriba: max(10px, env(safe-area-inset-top)); --nb-panel: 236px; --al-lado: 50px; width: min(430px, 100% - 20px); }
+  .nb.nb-oculta { translate: 0 calc(-100% - var(--nb-arriba) - 4px); }
+  .nb-capa { grid-template-columns: 1fr auto 44px; padding: 0 5px 0 18px; }
+  .nb-capa .nb-fila { display: none; }
+  .nb-capa .nb-habla { grid-column: 2; min-width: 102px; }
+  .nb-capa .nb-explorar { grid-column: 3; width: 44px; padding: 0; }
+  .nb-explorar > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .nb-punta { display: none; } .nb-rayas { display: block; } .nb-capa .nb-rayas { width: 24px; height: 24px; stroke-width: 2.6; } .nb-rayas path { transform-origin: 12px 12px; }
+  .nb:is([data-abierta], :has(> .nb-llave:popover-open)) .nb-rayas path { rotate: 45deg; translate: 0 3.5px; }
+  .nb:is([data-abierta], :has(> .nb-llave:popover-open)) .nb-rayas path + path { rotate: -45deg; translate: 0 -3.5px; }
+  .nb-capa .nb-panel { grid-template-columns: 1fr 1fr 44px; margin: 0 0 0 -13px; padding: 0; }
+  .nb-panel li.nb-grande { display: block; grid-column: 1 / -1; }
+  .nb-panel [data-p] { height: 50px; padding: 0 14px; font-size: 19px; font-weight: 650; font-stretch: 100%; letter-spacing: 0; }
+  .nb-grande [data-p] { height: 64px; font-size: 38px; font-weight: 800; font-stretch: 86%; letter-spacing: -.02em; }
+  .nb-panel [data-si] { padding-left: 19px; }
+  .nb-capa :is(.nb-tema, .nb-buscar) { grid-row: 2; grid-column: 3; align-self: start; margin: 131px 0 0; } .nb-capa .nb-tema { margin-top: 181px; }
+  .nb:not([data-abierta], :has(> .nb-llave:popover-open)) .nb-buscar { visibility: hidden; }
 }
-.crt-instalar { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 650 17px var(--letra), sans-serif; text-decoration: underline; text-underline-offset: 5px; cursor: pointer; }
-.crt .ayuda-instalar { margin: 0; font-size: 16px; }
-
-@media (max-width: 860px) { .nb { --nb-alto: 54px; --nb-arriba: max(10px, env(safe-area-inset-top)); } }
-@media (max-width: 860px) and (max-height: 480px), (pointer: coarse) and (max-height: 480px) { .crt { --tam: 40px; } .crt-nombres { grid-template-columns: repeat(3, auto); } .crt-resto ul { grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); } }
-@media (min-width: 600px) { .crt .crt-resto ul { grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); } }
-/* En pantallas mínimas (un reloj, el texto muy agrandado) se aprieta y después se saca lo que está en otra parte. */
-@media (max-width: 345px) { .nb-pastilla { padding: 0 5px 0 14px; } .nb-marca { font-size: 15px; font-stretch: 100%; } .nb-menu { width: 64px; margin-left: 0; font-size: 15px; } }
-@media (max-width: 269px) { .nb-buscar { display: none; } }
-@media (max-width: 224px) { .nb-tema { display: none; } }
+@media (max-width: 345px) { .nb-capa { padding-left: 14px; } .nb-capa .nb-marca { font-size: 16px; font-stretch: 100%; } .nb-capa .nb-habla { min-width: 88px; padding: 0 10px; font-size: 15px; } .nb-panel [data-p] { padding: 0 10px; font-size: 16.5px; } .nb-grande [data-p] { font-size: 32px; } }
+@media (max-width: 316px) { .nb-capa .nb-panel { grid-template-columns: 1fr 44px; } .nb-capa .nb-panel li { grid-column: 1; } .nb { --nb-panel: 334px; } }
+@media (max-width: 264px) { .nb-capa .nb-marca { padding-right: 7px; font-size: 14px; } .nb-marca span { display: none; } }
+/* Con el texto muy agrandado, un teléfono acostado o un reloj. */
+@media (min-width: 317px) and (max-width: 739px) and (max-height: 320px) { .nb { --nb-panel: 160px; } .nb-panel li.nb-grande { grid-column: 1; } .nb-panel li.nb-grande + .nb-grande { grid-column: 2; } .nb-panel .nb-grande [data-p] { height: 50px; font-size: 19px; font-stretch: 100%; } .nb-capa .nb-buscar { margin-top: 53px; } .nb-capa .nb-tema { margin-top: 103px; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Lo amarillo sale de la pastilla y se estira hasta los bordes; de ahí cae la cortina, y da un bote corto al llegar. */
-  .crt { --pastilla: inset(var(--nb-arriba) calc((100% - var(--nb-ancho)) / 2) round 40px); }
-  .crt[open] .crt-dintel { animation: crt-estira .2s cubic-bezier(.4, 0, .1, 1) both; }
-  .crt[open] .crt-chapa { animation: crt-cae .5s .15s both; }
-  .crt[open] .crt-dintel .nb-pastilla { animation: crt-pinta .2s both; }
-  @keyframes crt-estira { from { clip-path: var(--pastilla); } to { clip-path: inset(0 round 0px); } }
-  @keyframes crt-pinta { from { color: var(--pas-txt); background: var(--pas); } }
-  @keyframes crt-cae { 0% { transform: translateY(-100%); animation-timing-function: cubic-bezier(.45, .05, .75, .75); } 68% { transform: none; animation-timing-function: ease-out; } 82% { transform: translateY(-1.4%); animation-timing-function: ease-in; } 100% { transform: none; } }
-  /* Al cerrar, lo mismo al revés y más rápido. */
-  .crt[data-sube] .crt-chapa { animation: crt-sube .3s cubic-bezier(.6, 0, .8, .6) both; }
-  .crt[data-sube] .crt-dintel { animation: crt-encoge .18s .2s cubic-bezier(.5, 0, .2, 1) both; }
-  .crt[data-sube] .crt-dintel .nb-pastilla { animation: crt-despinta .18s .2s both; }
-  .crt[data-llego]:not([data-sube]) :is(.crt-chapa, .crt-dintel, .nb-pastilla) { animation: none; }
-  /* Lo elegido late si la página tarda más de medio segundo. */
-  .crt [data-va] { animation: crt-late .6s .5s ease-in-out infinite alternate; }
-  @keyframes crt-late { to { opacity: .35; } }
-  @keyframes crt-sube { to { transform: translateY(-100%); } }
-  @keyframes crt-encoge { to { clip-path: var(--pastilla); } }
-  @keyframes crt-despinta { to { color: var(--pas-txt); background: var(--pas); } }
-  @media (min-width: 861px) and (pointer: fine), (min-width: 861px) and (pointer: none) { .crt-dentro { transition: opacity .18s, translate .35s var(--curva); @starting-style { opacity: 0; translate: -10px 0; } } }
+  .nb-cuerpo { transition: --nb-s .55s var(--resorte), --nb-h .5s var(--resorte), --nb-t var(--dt, .5s) var(--et, var(--resorte)), --nb-r var(--dr, .5s) var(--er, var(--resorte)), --nb-b var(--db, .5s) var(--eb, var(--resorte)), --nb-l var(--dl, .5s) var(--el, var(--resorte)); }
+  /* El borde que va adelante llega antes que el de atrás: eso la estira y la vuelve a juntar. */
+  .nb-cuerpo[data-va="derecha"] { --dt: .4s; --db: .4s; --dr: .24s; --er: var(--curva); }
+  .nb-cuerpo[data-va="izquierda"] { --dt: .4s; --db: .4s; --dl: .24s; --el: var(--curva); }
+  .nb-cuerpo[data-va="abajo"] { --db: .28s; --eb: var(--curva); --dt: .58s; --dl: .42s; --dr: .42s; --el: var(--curva); --er: var(--curva); }
+  .nb-cuerpo[data-va="arriba"] { --dt: .28s; --et: var(--curva); --db: .54s; --dl: .42s; --dr: .42s; --el: var(--curva); --er: var(--curva); }
+  .nb-cuerpo[data-quieta], .nb-cuerpo[data-quieta] * { transition: none !important; }
+  .nb-capa :is(.nb-fila, .nb-explorar, .nb-buscar) { transition: opacity .2s, visibility .2s; }
+  .nb-punta, .nb-rayas path { transition: rotate .45s var(--resorte), translate .3s var(--curva); }
+  .nb:is([data-abierta], :has(> .nb-llave:popover-open)) .nb-punta { rotate: 180deg; }
+  .nb-tema svg { transition: rotate .7s var(--curva), scale .5s var(--curva), opacity .4s; }
+  .nb-panel [data-p] { transition: font-stretch .35s var(--curva), padding-left .35s var(--curva); }
+  .nb :is(.nb-panel, .nb-tema) { transition: visibility .3s; }
+  /* Las filas llegan una tras otra. */
+  .nb :is(li, .nb-tema) { opacity: 0; translate: 0 -14px; transition: opacity .15s, translate .3s, visibility .3s; }
+  .nb:is([data-abierta], :has(> .nb-llave:popover-open)) :is(li, .nb-tema) { opacity: 1; translate: 0 0; transition: opacity .3s calc(50ms + var(--n, 6) * 32ms), translate .5s calc(50ms + var(--n, 6) * 32ms) var(--resorte); }
+  /* El punto de la marca salta. */
+  .nb-marca:hover i { animation: nb-salta .5s var(--curva); }
+  @keyframes nb-salta { 35% { translate: 0 -9px; } 70% { translate: 0 1px; } }
+  /* Si la página tarda más de medio segundo, la gota late en lo elegido. */
+  .nb-cuerpo[data-espera] .nb-gota { animation: nb-late .55s .5s ease-in-out infinite alternate; }
+  @keyframes nb-late { to { opacity: .45; } }
 }
-@media (prefers-reduced-motion: reduce) { .crt { transition: opacity .1s; } @starting-style { .crt[open] { opacity: 0; } } .crt-nombre, .nb-marca { transition: none; } }
-/* Con colores forzados los fondos desaparecen: la pastilla y el fierro se marcan con un borde. */
-@media (forced-colors: active) { .nb-pastilla, .nb-menu { border: 1px solid; } .crt { background: Canvas; } }
+/* Con colores forzados los fondos desaparecen: sin copia pintada, y lo señalado se subraya. */
+@media (forced-colors: active) { .nb-gota { display: none; } .nb-cuerpo { border: 1px solid; border-radius: 28px; box-sizing: border-box; } .nb [data-si] { text-decoration: underline; } }

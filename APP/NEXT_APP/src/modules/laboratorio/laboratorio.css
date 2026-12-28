@@ -1,0 +1,18 @@
+/* /laboratorio (prefijo lb-): una fila por rincón, con su imagen. La fila entera es el enlace. */
+.lb-filas { margin: 28px auto 0; padding: 0 0 96px; list-style: none; }
+.lb-filas li { border-top: 1px solid var(--linea-2); }
+.lb-filas li:last-child { border-bottom: 1px solid var(--linea-2); }
+.lb-filas a { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 300px); align-items: center; gap: 12px 40px; padding: 22px 0; color: inherit; text-decoration: none; }
+.lb-nombre { display: block; font-size: clamp(30px, calc(4.6vw / var(--z, 1)), 60px); font-weight: 800; font-stretch: 84%; letter-spacing: -.025em; line-height: 1; }
+.lb-que { display: block; margin-top: 10px; max-width: 46ch; color: var(--mut); font-size: 17.5px; line-height: 1.5; }
+.lb-foto { position: relative; overflow: hidden; border-radius: 12px; aspect-ratio: 3 / 2; }
+.lb-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.lb-foto[data-maqueta] img { object-fit: contain; }
+:root[data-tema="claro"] .lb-noche, :root:not([data-tema="claro"]) .lb-dia { display: none; }
+.lb-filas a:focus-visible { outline: 3px solid var(--acento); outline-offset: 4px; border-radius: 12px; }
+@media (max-width: 640px) { .lb-filas a { grid-template-columns: minmax(0, 1fr) 118px; gap: 8px 16px; padding: 18px 0; } .lb-nombre { font-size: 27px; } .lb-que { margin-top: 6px; font-size: 16px; } .lb-foto { aspect-ratio: 1; } }
+@media (max-width: 300px) { .lb-filas a { grid-template-columns: minmax(0, 1fr); } .lb-foto { display: none; } }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lb-nombre { transition: font-stretch .4s var(--curva); } .lb-filas a:hover .lb-nombre { font-stretch: 100%; }
+  .lb-foto img { transition: scale .6s var(--curva); } .lb-filas a:hover .lb-foto img { scale: 1.05; }
+}

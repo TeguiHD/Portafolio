@@ -11,7 +11,6 @@ import { instalar, useInstalar } from "./instalar";
 export function BotonInstalar({ className }: { className?: string }) {
     const modo = useInstalar();
     const [ayuda, setAyuda] = useState(false);
-    // El botón va dos veces en la página (menú del celular y pie): un id fijo se repetía y el del pie apuntaba al del menú.
     const idAyuda = useId();
     if (!modo) return null;
     if (modo === "instalar") return <button type="button" className={className} onClick={() => void instalar()}>Instalar la app</button>;

@@ -24,6 +24,7 @@ export function GET() {
         ...CASOS_IA.map((c): Entrada => ({ t: `IA: ${c.nombre}`, q: c.resumen, u: `/ia/${c.slug}`, g: "Páginas", k: "inteligencia artificial" })),
         { t: "Investigación", q: "Experimentos que puedes hacer tú", u: "/investigacion", g: "Páginas", k: "estudio prueba" },
         ...LINEAS.map((x): Entrada => ({ t: x.nombre, q: x.resumen, u: x.ruta, g: "Páginas", k: `${x.busca} ${x.pregunta}` })),
+        { t: "Laboratorio", q: "Estudios, IA y mediciones, en una lista", u: "/laboratorio", g: "Páginas", k: "experimentos pruebas investigacion ia indice" },
         { t: "Taller 3D", q: "Seis maquetas para tocar, armar y descargar", u: "/3d", g: "Páginas", k: "modelado blender glb maqueta" },
         { t: "Cómo se hizo", q: "Qué se midió y qué se decidió en cada parte", u: "/como-se-hizo", g: "Páginas", k: "estudio tecnologia ia claude" },
         { t: "Decisiones", q: "Qué comparé, qué medí y qué dejé fuera", u: "/decisiones", g: "Páginas", k: "criterio arquitectura ingenieria go rust cache dependencias" },

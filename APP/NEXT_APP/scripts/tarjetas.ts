@@ -55,6 +55,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "ia-limpia", titulo: "Quita el ruido de un audio", linea: "Una nota de voz o una clase, sin la gente de fondo", arte: { pantalla: "ia/limpia.avif", centro: 1170 } },
     { nombre: "ia-encuentra", titulo: "Busca en tus fotos escribiendo", linea: "«Un perro en la playa», sin subirlas a ninguna parte", arte: { pantalla: "ia/encuentra.avif", centro: 1170 } },
     { nombre: "ia-relieve", titulo: "Tu foto, en 3D", linea: "La IA calcula qué tan lejos está cada punto", arte: { pantalla: "ia/relieve.avif" } },
+    { nombre: "laboratorio", titulo: "Lo que mido y pruebo", linea: "Estudios, IA y mediciones abiertas", arte: { cuadros: ["ruido.png"] } },
     { nombre: "investigacion", titulo: "Pruebas que puedes hacer tú", linea: "Experimentos con su método y sus límites", arte: barrio("mirador") },
     { nombre: "investigacion-aprende", titulo: "Un modelo que aprende a escribir", linea: "Entrénalo desde cero en tu navegador", arte: { cuadros: ["aprende.png"] } },
     { nombre: "investigacion-huella", titulo: "La huella de tu navegador", linea: "Lo que entrega de ti sin preguntarte", arte: { cuadros: ["huella.png"] } },

@@ -1,162 +1,217 @@
-import { expect, test, type Page } from "@playwright/test";
-import { MENU_JUEGOS } from "../../src/lib/menu-juegos";
-import { MOTIVOS } from "../../src/lib/contacto/motivos";
-import { RESTO, SECCIONES } from "../../src/modules/esqueleto/enlaces";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { OFICIO, RESTO } from "../../src/modules/esqueleto/enlaces";
 
-const NOMBRES = [...SECCIONES.map((s) => s.nombre), "Hablemos"];
-const cortina = (page: Page) => page.locator("#cortina"), menu = (page: Page) => page.getByRole("button", { name: "Menú", exact: true });
-const nombre = (page: Page, n: string) => cortina(page).locator(".crt-nombre", { hasText: new RegExp(`^${n}$`) });
-/** Abre y espera a que la cortina termine de caer. */
-async function bajar(page: Page) {
-    await menu(page).click(); await expect(cortina(page)).toHaveAttribute("open", "");
-    await expect.poll(() => cortina(page).evaluate((d) => d.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity).length)).toBe(0);
+const nb = (page: Page) => page.locator("#nb"), barra = (page: Page) => page.locator("#nb .nb-capa:not(.nb-gota)");
+const explorar = (page: Page) => page.getByRole("button", { name: "Explorar" }), panel = (page: Page) => barra(page).locator(".nb-panel");
+const enBarra = (page: Page, nombre: string) => barra(page).locator("a:visible", { hasText: new RegExp(`^${nombre}$`) });
+/** Espera a que la barra se quede quieta: ninguna transición ni animación con fin sigue corriendo. */
+const quieta = (page: Page) => expect.poll(() => nb(page).evaluate((b) => b.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && a.effect?.getTiming().iterations !== Infinity).length)).toBe(0);
+/** Dónde se ve la gota, en px de la pantalla. */
+const gota = (page: Page) => page.locator(".nb-gota").evaluate((g) => {
+    const c = g.getBoundingClientRect(), e = c.width / (g as HTMLElement).offsetWidth, s = getComputedStyle(g);
+    const px = (v: string, total: number) => { const pc = /(-?[\d.]+)%/.exec(v), p = [...v.matchAll(/([+-]?) ?(-?[\d.]+)px/g)].reduce((n, m) => n + (m[1] === "-" ? -1 : 1) * Number(m[2]), 0); return (pc ? (Number(pc[1]) / 100) * total : 0) + p * e; };
+    const [t, r, b, l] = ["t", "r", "b", "l"].map((k, i) => px(s.getPropertyValue(`--nb-${k}`), i % 2 ? c.width : c.height)) as [number, number, number, number];
+    return { x: c.left + l, y: c.top + t, width: c.width - l - r, height: c.height - t - b };
+});
+async function gotaEn(page: Page, donde: Locator) {
+    await quieta(page); const g = await gota(page), d = (await donde.boundingBox())!;
+    for (const k of ["x", "y", "width", "height"] as const) expect(Math.abs(g[k] - d[k]), `${k}: la gota ${JSON.stringify(g)}, lo señalado ${JSON.stringify(d)}`).toBeLessThan(1.5);
 }
+/** Con la portada cargada, un segundo clic la cerraría: solo se toca si sigue cerrada. */
+const estaAbierta = (page: Page) => page.locator("#nb-llave").evaluate((l) => l.matches(":popover-open"));
+const abrir = async (page: Page) => { await expect(async () => { if (!(await estaAbierta(page))) await explorar(page).click(); await expect(panel(page)).toBeVisible({ timeout: 1500 }); }).toPass(); await quieta(page); expect(await estaAbierta(page)).toBe(true); };
+const PC = { width: 1440, height: 900 }, TEL = { width: 390, height: 844 };
 
-test.describe("la pastilla", () => {
-    test("se queda al bajar un poco, se esconde si sigues bajando y vuelve al subir", async ({ page }) => {
-        await page.goto("/"); const nb = page.locator("#nb");
-        await page.mouse.move(700, 500); await page.mouse.wheel(0, 300); await page.waitForTimeout(200); await expect(nb).not.toHaveClass(/nb-oculta/);
-        for (let k = 0; k < 8; k++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(60); }
-        await expect(nb).toHaveClass(/nb-oculta/);
-        await page.mouse.wheel(0, -200); await expect(nb).not.toHaveClass(/nb-oculta/);
+test.describe("la gota", () => {
+    for (const [equipo, viewport] of [["computador", PC], ["teléfono", TEL]] as const) {
+        test(`descansa en «Hablemos» antes de que cargue el código (${equipo})`, async ({ browser }) => {
+            const ctx = await browser.newContext({ viewport, javaScriptEnabled: true }), page = await ctx.newPage();
+            await page.route("**/_next/static/**/*.js*", (r) => r.abort());
+            await page.goto("/sobre-mi", { waitUntil: "domcontentloaded" }); await page.evaluate(() => document.fonts.ready);
+            await gotaEn(page, enBarra(page, "Hablemos")); await ctx.close();
+        });
+    }
+
+    test("sigue lo que señalas y vuelve", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle");
+        for (const n of ["Proyectos", "Servicios"]) { await enBarra(page, n).hover(); await gotaEn(page, enBarra(page, n)); }
+        await barra(page).getByRole("button", { name: "Buscar en el sitio" }).hover(); await gotaEn(page, barra(page).getByRole("button", { name: "Buscar en el sitio" }));
+        await page.mouse.move(700, 600); await gotaEn(page, enBarra(page, "Hablemos"));
     });
 
-    test("si el foco entra a la barra escondida, vuelve a verse", async ({ page }) => {
-        await page.goto("/"); const nb = page.locator("#nb"); await page.mouse.move(700, 500);
-        for (let k = 0; k < 10; k++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(60); }
-        await expect(nb).toHaveClass(/nb-oculta/);
-        await nb.locator("a").first().focus(); await expect(nb).not.toHaveClass(/nb-oculta/);
+    test("también en una pantalla 4K, donde la página se agranda", async ({ page }) => {
+        await page.setViewportSize({ width: 3840, height: 2160 }); await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle");
+        await enBarra(page, "Servicios").hover(); await gotaEn(page, enBarra(page, "Servicios"));
     });
 
-    test("el botón de tema cambia el tema y lo recuerda", async ({ page }) => {
-        await page.goto("/"); await page.locator("#nb-tema").click();
-        await expect(page.locator("html")).toHaveAttribute("data-tema", "claro");
-        expect(await page.evaluate(() => localStorage.getItem("tema"))).toBe("claro");
-    });
-
-    for (const ancho of [240, 258, 280, 320, 345, 390, 768, 1440]) {
-        test(`en ${ancho} px va al centro, cabe y nada se aplasta`, async ({ page }) => {
-            await page.setViewportSize({ width: ancho, height: 844 }); await page.goto("/sobre-mi");
-            const m = await page.evaluate(() => {
-                const p = document.querySelector<HTMLElement>("#nb .nb-pastilla")!, r = p.getBoundingClientRect(), hijos = [...p.children].map((h) => h.getBoundingClientRect()).filter((b) => b.width);
-                return { centro: r.left + r.width / 2 - document.documentElement.clientWidth / 2, sale: r.right > innerWidth || r.left < 0, alto: r.bottom, cruces: hijos.filter((h, i) => i && h.left < hijos[i - 1]!.right - 0.5).length, fuera: hijos.at(-1)!.right > r.right, ancho: document.documentElement.scrollWidth <= innerWidth };
+    test("cada letra pintada va justo encima de la suya", async ({ page }) => {
+        for (const v of [PC, TEL]) {
+            await page.setViewportSize(v); await page.goto("/juegos"); await page.waitForLoadState("networkidle"); await abrir(page);
+            const corridas = await page.evaluate(() => {
+                const [a, b] = [...document.querySelectorAll("#nb .nb-capa")].map((c) => [...c.querySelectorAll<HTMLElement>("[data-p]")].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent, Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)].join(" "); }));
+                return a!.map((x, i) => [x, b![i]]).filter(([x, y]) => x !== y);
             });
-            expect(Math.abs(m.centro)).toBeLessThan(1);
-            expect(m).toMatchObject({ sale: false, cruces: 0, fuera: false, ancho: true }); expect(m.alto).toBeLessThan(844 * 0.12);
+            expect(corridas).toEqual([]);
+        }
+    });
+
+    test("con el teclado va al enlace que tiene el foco", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle");
+        await barra(page).locator(".nb-marca").focus(); await page.keyboard.press("Tab"); await expect(enBarra(page, "Proyectos")).toBeFocused(); await gotaEn(page, enBarra(page, "Proyectos"));
+        await page.keyboard.press("Tab"); await gotaEn(page, enBarra(page, "Servicios"));
+    });
+
+    test("al cambiar de página parte desde lo elegido y vuelve a «Hablemos»", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle");
+        const x = (await enBarra(page, "Servicios").boundingBox())!.x;
+        await page.evaluate(() => { const w = window as unknown as { alLlegar: string[] }; w.alLlegar = []; new MutationObserver(() => { if (location.pathname === "/servicios") w.alLlegar.push(getComputedStyle(document.querySelector(".nb-gota")!).getPropertyValue("--nb-l")); }).observe(document.body, { childList: true, subtree: true }); });
+        await enBarra(page, "Servicios").click(); await expect(page).toHaveURL(/\/servicios$/); await page.mouse.move(700, 700); await gotaEn(page, enBarra(page, "Hablemos"));
+        // A medio camino el navegador la da como «calc(12 % + 256px)» del ancho de la barra.
+        const [, parte, px] = (await page.evaluate(() => (window as unknown as { alLlegar: string[] }).alLlegar))[0]!.match(/^calc\((-?[\d.]+)% ([+-] [\d.]+)px\)$/) ?? [], { x: borde, width } = (await page.locator(".nb-cuerpo").boundingBox())!;
+        const primera = (Number(parte) / 100) * width + Number(px?.replace(" ", ""));
+        expect(Math.abs(primera - (x - borde))).toBeLessThan(40);
+    });
+
+    test("si la página tarda, espera en lo elegido", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle"); await abrir(page);
+        let soltar = () => {}; const espera = new Promise<void>((r) => { soltar = r; });
+        await page.route(/\/blog\?/, async (r) => { await espera; await r.continue(); });
+        await enBarra(page, "Blog").click(); await expect(page.locator(".nb-cuerpo")).toHaveAttribute("data-espera", ""); await page.mouse.move(700, 700); await page.waitForTimeout(500);
+        await expect(enBarra(page, "Blog")).toHaveAttribute("data-si", ""); await expect(panel(page)).toBeVisible();
+        soltar(); await expect(page).toHaveURL(/\/blog$/); await expect(page.locator(".nb-cuerpo[data-espera]")).toHaveCount(0); await expect(panel(page)).toBeHidden();
+    });
+});
+
+test.describe("lo que se ve", () => {
+    test("a la vista va lo que se vende, y en total son siete nombres", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/sobre-mi");
+        for (const n of ["Proyectos", "Servicios", "Hablemos"]) await expect(enBarra(page, n)).toBeVisible();
+        await abrir(page); expect(await barra(page).locator("a:visible:not(.nb-marca)").allTextContents()).toEqual([...OFICIO, ...RESTO].map((l) => l.nombre).concat("Hablemos"));
+    });
+
+    test("cada enlace lleva a una página que existe", async ({ request }) => {
+        for (const l of [...OFICIO, ...RESTO]) expect((await request.get(l.href.replace(/#.*/, ""))).status(), l.href).toBe(200);
+    });
+
+    test("al bajar se junta en la marca y «Hablemos», y al subir vuelve entera", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/"); await page.waitForLoadState("networkidle"); await page.mouse.move(700, 500);
+        await page.mouse.wheel(0, 300); await page.waitForTimeout(200); await expect(nb(page)).not.toHaveClass(/nb-oculta/);
+        for (let k = 0; k < 8; k++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(60); }
+        await expect(nb(page)).toHaveClass(/nb-oculta/); await quieta(page);
+        await expect(barra(page).locator(".nb-marca")).toBeInViewport(); await expect(enBarra(page, "Hablemos")).toBeInViewport(); await expect(enBarra(page, "Proyectos")).toHaveCount(0); await gotaEn(page, enBarra(page, "Hablemos"));
+        // Lo que queda a los lados de la pastilla junta se puede tocar.
+        expect(await page.evaluate(() => { const c = document.querySelector("#nb")!.getBoundingClientRect(); return !!document.elementFromPoint(c.left + 40, c.top + 28)?.closest("#nb"); })).toBe(false);
+        await page.mouse.wheel(0, -200); await expect(nb(page)).not.toHaveClass(/nb-oculta/); await expect(enBarra(page, "Proyectos")).toBeVisible();
+    });
+
+    test("junta, con el cursor o el foco encima vuelve entera", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/"); await page.waitForLoadState("networkidle");
+        const bajar = async () => { await page.mouse.move(700, 500); for (let k = 0; k < 10; k++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(60); } await expect(nb(page)).toHaveClass(/nb-oculta/); await quieta(page); };
+        await bajar(); await enBarra(page, "Hablemos").hover(); await expect(nb(page)).not.toHaveClass(/nb-oculta/);
+        await bajar(); await barra(page).locator(".nb-marca").focus(); await expect(nb(page)).not.toHaveClass(/nb-oculta/);
+    });
+
+    test("en el teléfono se esconde al bajar y vuelve al subir", async ({ page }) => {
+        await page.setViewportSize(TEL); await page.goto("/servicios"); await page.waitForLoadState("networkidle"); await page.mouse.move(200, 500);
+        for (let k = 0; k < 8; k++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(60); }
+        await expect(barra(page).locator(".nb-marca")).not.toBeInViewport(); await page.mouse.wheel(0, -200); await expect(barra(page).locator(".nb-marca")).toBeInViewport();
+    });
+
+    test("el tema se cambia desde «Explorar», se recuerda y la lista sigue abierta", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/sobre-mi"); await abrir(page); await page.locator("#nb-tema").click();
+        await expect(page.locator("html")).toHaveAttribute("data-tema", "claro"); expect(await page.evaluate(() => localStorage.getItem("tema"))).toBe("claro"); await expect(panel(page)).toBeVisible();
+    });
+
+    test("marca el lugar en que estás sin mover nada, también al recorrer la portada", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/herramientas/qr"); await abrir(page); const a = enBarra(page, "Herramientas");
+        await expect(a).toHaveAttribute("aria-current", "true"); await expect(barra(page).locator("[aria-current]")).toHaveCount(1); expect(await a.evaluate((e) => getComputedStyle(e, "::after").content)).toMatch(/^"\."/);
+        const ancho = async (ruta: string) => { await page.goto(ruta); await page.evaluate(() => document.fonts.ready); return (await enBarra(page, "Servicios").boundingBox())!.width; };
+        expect(await ancho("/servicios")).toBe(await ancho("/sobre-mi"));
+        await page.goto("/"); await page.evaluate(() => document.getElementById("proyectos")!.scrollIntoView({ block: "center" })); await expect(enBarra(page, "Proyectos")).toHaveAttribute("aria-current", "location");
+    });
+
+    for (const ancho of [240, 258, 280, 320, 345, 390, 600, 740, 768, 1440]) {
+        test(`en ${ancho} px va al centro, cabe y nada se monta, cerrada ni abierta`, async ({ page }) => {
+            await page.setViewportSize({ width: ancho, height: 844 }); await page.goto("/sobre-mi"); await page.evaluate(() => document.fonts.ready);
+            for (const paso of ["cerrada", "abierta"]) {
+                if (paso === "abierta") await abrir(page);
+                const m = await page.evaluate(() => {
+                    const c = document.querySelector<HTMLElement>(".nb-cuerpo")!, r = c.getBoundingClientRect(), v = [...c.querySelectorAll<HTMLElement>(".nb-capa:not(.nb-gota) :is(a, button)")].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => ({ n: e.textContent!.trim() || e.ariaLabel, b: e.getBoundingClientRect(), corta: e.scrollWidth > e.clientWidth + 1 }));
+                    const cruces = v.flatMap((a, i) => v.slice(i + 1).filter((b) => a.b.left < b.b.right - 0.5 && b.b.left < a.b.right - 0.5 && a.b.top < b.b.bottom - 0.5 && b.b.top < a.b.bottom - 0.5).map((b) => `${a.n} con ${b.n}`));
+                    return { centro: Math.abs(r.left + r.width / 2 - document.documentElement.clientWidth / 2) < 1, sale: r.right > innerWidth || r.left < 0, cruces, fuera: v.filter((e) => e.b.right > r.right || e.b.left < r.left || e.b.bottom > r.bottom).map((e) => e.n), cortados: v.filter((e) => e.corta).map((e) => e.n), chicos: v.filter((e) => e.b.height < 43.5 || e.b.width < 43.5).map((e) => e.n), ancho: document.documentElement.scrollWidth <= innerWidth };
+                });
+                expect(m, paso).toEqual({ centro: true, sale: false, cruces: [], fuera: [], cortados: [], chicos: [], ancho: true });
+            }
         });
     }
 });
 
-test.describe("la cortina", () => {
-    test("la pastilla no se mueve al abrir, y «Cerrar» queda donde estaba «Menú»", async ({ page }) => {
-        for (const [w, h] of [[1440, 900], [390, 844]] as const) {
-            await page.setViewportSize({ width: w, height: h }); await page.goto("/sobre-mi");
-            await expect(page.locator("#nb")).toBeVisible(); const antes = await menu(page).boundingBox();
-            await bajar(page); expect(await cortina(page).getByRole("button", { name: "Cerrar" }).boundingBox()).toEqual(antes);
-            await cortina(page).getByRole("button", { name: "Cerrar" }).click(); await expect(cortina(page)).toBeHidden(); await expect(menu(page)).toBeFocused();
-        }
+test.describe("«Explorar»", () => {
+    test("se abre al quedarse encima, no al pasar de largo, y se cierra al salir", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle");
+        await enBarra(page, "Servicios").hover(); await explorar(page).hover(); await enBarra(page, "Hablemos").hover(); await page.waitForTimeout(400); await expect(panel(page)).toBeHidden();
+        await explorar(page).hover(); await expect(panel(page)).toBeVisible(); await enBarra(page, "Juegos").hover(); await gotaEn(page, enBarra(page, "Juegos"));
+        await page.mouse.move(700, 700); await expect(panel(page)).toBeHidden(); await gotaEn(page, enBarra(page, "Hablemos"));
     });
 
-    test("con cursor, cada nombre lleva a su sección y muestra a dónde ir directo, sin dibujos", async ({ page }) => {
-        await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/sobre-mi"); await bajar(page);
-        await expect(cortina(page).locator("img, canvas")).toHaveCount(0);
-        for (const s of SECCIONES) {
-            const n = nombre(page, s.nombre); await n.hover(); await expect(n).toHaveAttribute("href", s.href);
-            for (const d of s.dentro) await expect(cortina(page).locator(`.crt-dentro a[href="${d.href}"]`), d.nombre).toBeVisible();
-            await expect(cortina(page).locator(".crt-dentro:visible")).toHaveCount(s.dentro.length ? 1 : 0);
-        }
-        expect(SECCIONES.find((s) => s.nombre === "Juegos")!.dentro.length).toBe(MENU_JUEGOS.length);
-        await nombre(page, "Hablemos").hover(); for (const m of MOTIVOS) await expect(cortina(page).getByRole("link", { name: m.nombre })).toBeVisible();
+    test("con un clic queda fija; otro clic, tocar afuera o Escape la cierran", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle");
+        await explorar(page).hover(); await expect(panel(page)).toBeVisible(); await explorar(page).click(); await page.mouse.move(700, 700); await page.waitForTimeout(500); await expect(panel(page)).toBeVisible();
+        await explorar(page).click(); await expect(panel(page)).toBeHidden();
+        await page.mouse.move(700, 700); await abrir(page); await page.mouse.click(300, 700); await expect(panel(page)).toBeHidden();
+        await explorar(page).focus(); await page.keyboard.press("Enter"); await expect(panel(page)).toBeVisible(); await page.keyboard.press("Tab"); await expect(enBarra(page, "Herramientas")).toBeFocused();
+        await page.keyboard.press("Escape"); await expect(panel(page)).toBeHidden(); await expect(explorar(page)).toBeFocused();
     });
 
-    test("ir en diagonal hacia lo de adentro no cambia de sección", async ({ page }) => {
-        await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/sobre-mi"); await bajar(page);
-        await nombre(page, "Laboratorio").hover(); const meta = cortina(page).getByRole("link", { name: "Índice web chilena" }); await expect(meta).toBeVisible();
-        const b = (await meta.boundingBox())!; await page.mouse.move(b.x + 20, b.y + b.height / 2, { steps: 12 }); await page.waitForTimeout(250);
-        await expect(meta).toBeVisible();
+    test("cerrada, el teclado no entra a lo que no se ve; al salir con Tab se cierra", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle");
+        await explorar(page).focus(); await page.keyboard.press("Tab"); await expect(barra(page).getByRole("button", { name: "Buscar en el sitio" })).toBeFocused();
+        await explorar(page).focus(); await page.keyboard.press("Enter"); for (let k = 0; k < 8; k++) await page.keyboard.press("Tab"); await expect(panel(page)).toBeHidden();
     });
-
-    for (const [w, h] of [[1440, 900], [1024, 640], [900, 560], [1920, 1080]] as const) {
-        test(`en ${w} × ${h} todo cabe: ni se desplaza ni se monta`, async ({ page }) => {
-            await page.setViewportSize({ width: w, height: h }); await page.goto("/sobre-mi"); await bajar(page);
-            for (const n of NOMBRES) {
-                await nombre(page, n).hover(); await page.waitForTimeout(550);
-                const m = await cortina(page).evaluate((d) => {
-                    const ch = d.querySelector(".crt-chapa")!, derecha = Math.max(...[...d.querySelectorAll(".crt-nombre")].map((e) => e.getBoundingClientRect().right)), l = d.querySelector("[data-si] > .crt-dentro"), r = l?.getBoundingClientRect(), suelo = ch.getBoundingClientRect().bottom - 12;
-                    return { baja: ch.scrollHeight - ch.clientHeight, cruza: !!r && derecha > r.left, corta: !!l && [...l.querySelectorAll("a")].some((a) => { const b = a.getBoundingClientRect(); return b.bottom > suelo || b.right > innerWidth || b.top < 84; }) };
-                });
-                expect(m, n).toEqual({ baja: 0, cruza: false, corta: false });
-            }
-        });
-    }
-
-    test("con el teclado: las flechas pasan de nombre en nombre, Tab entra a lo de adentro y Escape cierra", async ({ page }) => {
-        await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/sobre-mi");
-        await expect(async () => { await menu(page).focus(); await page.keyboard.press("Enter"); await expect(cortina(page)).toBeVisible({ timeout: 500 }); }).toPass();
-        await expect(cortina(page).getByRole("button", { name: "Cerrar" })).toBeFocused();
-        await page.keyboard.press("Tab"); await expect(nombre(page, "Servicios")).toBeFocused();
-        await page.keyboard.press("ArrowDown"); await page.keyboard.press("ArrowDown"); await expect(nombre(page, "Juegos")).toBeFocused();
-        await page.keyboard.press("Tab"); await expect(cortina(page).getByRole("link", { name: MENU_JUEGOS[0].nombre })).toBeFocused();
-        await page.keyboard.press("Escape"); await expect(cortina(page)).toBeHidden(); await expect(menu(page)).toBeFocused();
-    });
-
-    test("marca la sección en que estás, también al recorrer la portada", async ({ page }) => {
-        await page.goto("/herramientas/qr"); await bajar(page); await expect(nombre(page, "Herramientas")).toHaveAttribute("aria-current", "page");
-        await expect(cortina(page).locator(".crt-nombre[aria-current]")).toHaveCount(1);
-        expect(await nombre(page, "Herramientas").evaluate((e) => getComputedStyle(e, "::after").content)).toMatch(/^"\."/);
-        await page.goto("/"); await page.evaluate(() => document.getElementById("juegos")!.scrollIntoView({ block: "center" }));
-        await expect(nombre(page, "Juegos")).toHaveAttribute("aria-current", "location");
-    });
-
-    test("al ir a otra página, la cortina sube con la nueva ya puesta; en la misma, sube y baja hasta la sección", async ({ page }) => {
-        await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/"); await bajar(page);
-        await cortina(page).getByRole("link", { name: "Proyectos", exact: true }).click(); await expect(page).toHaveURL(/#proyectos$/); await expect(cortina(page)).toBeHidden(); await expect(page.locator("#proyectos")).toBeInViewport();
-        await page.evaluate(() => { const w = window as unknown as { alLlegar: boolean[] }; w.alLlegar = []; new MutationObserver(() => { if (location.pathname === "/blog") w.alLlegar.push(document.querySelector<HTMLDialogElement>("#cortina")?.open ?? false); }).observe(document.body, { childList: true, subtree: true }); });
-        await page.mouse.wheel(0, -300); await bajar(page); await nombre(page, "Blog").click(); await expect(page).toHaveURL(/\/blog$/);
-        await expect(cortina(page)).toBeHidden(); expect(await page.evaluate(() => (window as unknown as { alLlegar: boolean[] }).alLlegar[0])).toBe(true);
-        // «Atrás» no la trae de vuelta.
-        await page.goBack(); await expect(page).toHaveURL(/#proyectos$/); await expect(cortina(page)).toBeHidden();
-    });
-
-    test("si la página tarda, lo elegido lo muestra y la cortina espera", async ({ page }) => {
-        await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle"); await bajar(page);
-        let soltar = () => {}; const espera = new Promise<void>((r) => { soltar = r; });
-        await page.route(/\/blog\?/, async (r) => { await espera; await r.continue(); });
-        await nombre(page, "Blog").click(); await expect(nombre(page, "Blog")).toHaveAttribute("data-va", ""); await expect(cortina(page)).toBeVisible();
-        soltar(); await expect(page).toHaveURL(/\/blog$/); await expect(cortina(page)).toBeHidden(); await expect(cortina(page).locator("[data-va]")).toHaveCount(0);
-    });
-
-    test("buscar desde la cortina la cierra primero: nunca una ventana sobre otra", async ({ page }) => {
-        await page.goto("/sobre-mi"); await bajar(page); await cortina(page).getByRole("button", { name: "Buscar en el sitio" }).click();
-        await expect(page.getByRole("combobox", { name: "Buscar en el sitio" })).toBeFocused(); await expect(cortina(page)).toBeHidden();
-    });
-
-    for (const [w, h] of [[390, 844], [360, 640], [844, 390]] as const) {
-        test(`con el dedo, en ${w} × ${h}: los nombres y todo lo demás a la vista`, async ({ browser }) => {
-            const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
-            await page.goto("/sobre-mi"); await bajar(page);
-            for (const n of NOMBRES) await expect(nombre(page, n)).toBeInViewport();
-            for (const r of RESTO) { const a = cortina(page).locator(".crt-resto").getByRole("link", { name: r.nombre, exact: true }); await a.scrollIntoViewIfNeeded(); await expect(a).toBeInViewport(); expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44); }
-            expect(await cortina(page).locator(".crt-chapa").evaluate((c) => c.scrollWidth - c.clientWidth)).toBe(0);
-            await nombre(page, "Juegos").tap(); await expect(page).toHaveURL(/\/juegos$/); await expect(cortina(page)).toBeHidden(); await ctx.close();
-        });
-    }
 
     test("abre sin JavaScript", async ({ browser }) => {
-        const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false }), page = await ctx.newPage();
-        await page.goto("/sobre-mi"); await menu(page).click(); await expect(nombre(page, "Juegos")).toBeVisible(); await ctx.close();
+        for (const viewport of [PC, TEL]) {
+            const ctx = await browser.newContext({ viewport, javaScriptEnabled: false }), page = await ctx.newPage();
+            await page.goto("/sobre-mi"); await explorar(page).click(); await expect(enBarra(page, "Juegos")).toBeVisible(); await ctx.close();
+        }
     });
 
     test("abierta antes de que cargue el código, sigue abierta cuando carga", async ({ page }) => {
         let soltar = () => {}; const espera = new Promise<void>((r) => { soltar = r; });
         await page.route("**/_next/static/**/*.js*", async (r) => { await espera; await r.continue(); });
-        await page.goto("/servicios", { waitUntil: "commit" }); await menu(page).click(); await expect(cortina(page)).toBeVisible();
-        soltar(); await page.waitForTimeout(900); await expect(cortina(page)).toBeVisible();
-        await cortina(page).getByRole("button", { name: "Cerrar" }).click(); await expect(cortina(page)).toBeHidden();
+        await page.goto("/servicios", { waitUntil: "commit" }); await explorar(page).click(); await expect(panel(page)).toBeVisible();
+        soltar(); await page.waitForTimeout(900); await expect(panel(page)).toBeVisible(); await page.keyboard.press("Escape"); await expect(panel(page)).toBeHidden();
     });
 
-    test("con menos movimiento abre y cierra al tiro", async ({ page }) => {
-        await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/sobre-mi"); await bajar(page);
-        await nombre(page, "Blog").click(); await expect(page).toHaveURL(/\/blog$/); await expect(cortina(page)).toBeHidden();
+    test("al elegir se cierra, y «atrás» no la trae abierta", async ({ page }) => {
+        await page.setViewportSize(PC); await page.goto("/"); await page.waitForLoadState("networkidle"); await abrir(page);
+        await enBarra(page, "Juegos").click(); await expect(page).toHaveURL(/\/juegos$/); await expect(panel(page)).toBeHidden(); await page.goBack(); await expect(page).toHaveURL(/\/$/); await expect(panel(page)).toBeHidden();
+        await enBarra(page, "Proyectos").click(); await expect(page).toHaveURL(/#proyectos$/); await expect(page.locator("#proyectos")).toBeInViewport();
+    });
+
+    test("buscar la cierra primero: nunca una cosa sobre otra", async ({ page }) => {
+        for (const v of [PC, TEL]) {
+            await page.setViewportSize(v); await page.goto("/sobre-mi"); await abrir(page); await barra(page).getByRole("button", { name: "Buscar en el sitio" }).click();
+            await expect(page.getByRole("combobox", { name: "Buscar en el sitio" })).toBeFocused(); await expect(panel(page)).toBeHidden(); await page.keyboard.press("Escape"); await expect(page.locator(".bs")).toHaveCount(0);
+        }
+    });
+
+    for (const [w, h] of [[390, 844], [360, 640], [667, 375], [844, 390], [320, 256]] as const) {
+        test(`con el dedo, en ${w} × ${h}: todo a la vista, y la gota va a lo que tocas`, async ({ browser }) => {
+            const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), page = await ctx.newPage();
+            await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle"); await explorar(page).tap(); await expect(panel(page)).toBeVisible(); await quieta(page);
+            for (const l of [...OFICIO, ...RESTO]) { const a = enBarra(page, l.nombre); await expect(a).toBeInViewport({ ratio: 1 }); expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44); }
+            await enBarra(page, "Juegos").dispatchEvent("pointerdown", { pointerType: "touch", bubbles: true }); await gotaEn(page, enBarra(page, "Juegos"));
+            await enBarra(page, "Juegos").tap(); await expect(page).toHaveURL(/\/juegos$/); await expect(panel(page)).toBeHidden(); await ctx.close();
+        });
+    }
+
+    test("si la página de atrás se desplaza, se cierra", async ({ page }) => {
+        await page.setViewportSize(TEL); await page.goto("/servicios"); await page.waitForLoadState("networkidle"); await abrir(page); await page.mouse.move(200, 700); await page.mouse.wheel(0, 300); await expect(panel(page)).toBeHidden();
+    });
+
+    test("con menos movimiento todo cambia al tiro", async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: "reduce" }); await page.setViewportSize(PC); await page.goto("/sobre-mi"); await page.waitForLoadState("networkidle"); await enBarra(page, "Proyectos").hover();
+        expect(await nb(page).evaluate((b) => b.getAnimations({ subtree: true }).length)).toBe(0); await gotaEn(page, enBarra(page, "Proyectos"));
     });
 });

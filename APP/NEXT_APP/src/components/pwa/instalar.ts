@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 
 /**
  * Instalar la app desde el sitio. Chrome ya casi no muestra su aviso automático en Android y en iPhone no existe:
- * se guarda el evento `beforeinstallprompt` para ofrecer un botón propio (menú, pie e InvitacionInstalar), y en iPhone se
+ * se guarda el evento `beforeinstallprompt` para ofrecer un botón propio (pie e InvitacionInstalar), y en iPhone se
  * explica cómo agregarla al inicio. El evento se anula: la invitación propia reemplaza la barrita de Chrome y así no salen
  * dos avisos. Donde exista `navigator.install()` (Web Install API) se prefiere ese.
  */

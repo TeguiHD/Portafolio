@@ -1,6 +1,6 @@
 /**
  * De qué se puede hablar. Cada motivo trae lo que conviene contar desde el primer mensaje: es lo que igual preguntaría después,
- * y ahorra un día de correos. Lo usan el menú «Hablemos» de la barra y el formulario de contacto.
+ * y ahorra un día de correos. Se eligen en el formulario de contacto, o llegan elegidos desde otra página.
  */
 export const MOTIVOS = [
     { id: "nuevo", nombre: "Un sistema o un sitio nuevo", que: "Partir de cero o reemplazar una planilla", cuenta: "Qué hacen hoy a mano, cuántas personas lo usarían y con qué programas tendría que conversar." },
@@ -10,10 +10,8 @@ export const MOTIVOS = [
 ] as const;
 export type Motivo = (typeof MOTIVOS)[number];
 
-const AVISO = "contacto:motivo", PREFIJO = "#hablemos-";
-const motivo = (id: string) => MOTIVOS.find((m) => m.id === id) ?? null;
-/** Le pide al formulario de esta misma página que se abra. Dice si había uno. */
-export const pedirContacto = (id: string) => !dispatchEvent(new CustomEvent(AVISO, { detail: id, cancelable: true }));
+const GUARDADO = "contacto:motivo", PREFIJO = "#hablemos-";
+export const motivo = (id: string) => MOTIVOS.find((m) => m.id === id) ?? null;
 
 /**
  * El motivo también se guarda un momento en la pestaña. Si el sitio cambió de versión con la página abierta, Next pide la página de
@@ -21,19 +19,18 @@ export const pedirContacto = (id: string) => !dispatchEvent(new CustomEvent(AVIS
  * sabe (el sitio revisado y lo que no cumple), para que nadie lo tenga que copiar.
  */
 const VIGENCIA = 30_000;
-export function recordarMotivo(id: string, mensaje = ""): void { try { sessionStorage.setItem(AVISO, JSON.stringify([Date.now(), id, mensaje])); } catch { /* sin almacenamiento queda la dirección */ } }
+export function recordarMotivo(id: string, mensaje = ""): void { try { sessionStorage.setItem(GUARDADO, JSON.stringify([Date.now(), id, mensaje])); } catch { /* sin almacenamiento queda la dirección */ } }
 interface Guardado { motivo: Motivo; mensaje: string }
 function motivoGuardado(): Guardado | null {
     try {
-        const [cuando, id, mensaje] = JSON.parse(sessionStorage.getItem(AVISO) ?? "[]") as [number?, string?, string?]; sessionStorage.removeItem(AVISO);
+        const [cuando, id, mensaje] = JSON.parse(sessionStorage.getItem(GUARDADO) ?? "[]") as [number?, string?, string?]; sessionStorage.removeItem(GUARDADO);
         const m = id && Math.abs(Date.now() - Number(cuando)) < VIGENCIA ? motivo(id) : null;
         return m && { motivo: m, mensaje: typeof mensaje === "string" ? mensaje : "" };
     } catch { return null; }
 }
-/** El formulario escucha los pedidos y el motivo con que se llegó en la dirección (/contacto#hablemos-nuevo). */
+/** El formulario se abre con el motivo con que se llegó: en la dirección (/contacto#hablemos-nuevo) o guardado. */
 export function alPedirContacto(abrir: (m: Motivo, mensaje?: string) => void): () => void {
-    const oir = (e: Event) => { const m = motivo((e as CustomEvent<string>).detail); if (m) { e.preventDefault(); abrir(m); } };
     const mirar = () => { const guardado = motivoGuardado(), m = location.hash.startsWith(PREFIJO) ? motivo(location.hash.slice(PREFIJO.length)) : guardado?.motivo; if (m) { history.replaceState(history.state, "", location.pathname + location.search); abrir(m, guardado?.motivo === m ? guardado.mensaje : ""); } };
-    addEventListener(AVISO, oir); addEventListener("hashchange", mirar); mirar();
-    return () => { removeEventListener(AVISO, oir); removeEventListener("hashchange", mirar); };
+    addEventListener("hashchange", mirar); mirar();
+    return () => removeEventListener("hashchange", mirar);
 }

@@ -108,14 +108,13 @@ test.describe("Detalles: páginas públicas", () => {
         await expect(stack.getByText(/Database|Automation|Animation/)).toHaveCount(0);
     });
 
-    test("el botón de ayuda para instalar no repite su id entre el menú y el pie", async ({ browser }) => {
+    test("el botón de ayuda para instalar está una sola vez y abre su propia ayuda", async ({ browser }) => {
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
         const page = await ctx.newPage();
         await page.goto("/");
-        const botones = page.locator("button", { hasText: "Agregar al inicio" }); // el del menú está oculto hasta abrirlo
-        await expect(botones).toHaveCount(2);
-        const ids = await botones.evaluateAll((bs) => bs.map((b) => b.getAttribute("aria-controls")));
-        expect(new Set(ids).size).toBe(2);
+        const botones = page.locator("button", { hasText: "Agregar al inicio" });
+        await expect(botones).toHaveCount(1); await botones.click();
+        await expect(page.locator(`[id="${await botones.getAttribute("aria-controls")}"]`)).toContainText("Agregar a inicio");
         await ctx.close();
     });
 });

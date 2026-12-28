@@ -84,9 +84,9 @@ test.describe("La app instalable (PWA)", () => {
         expect(colores.some((c) => c.includes("light") && c.endsWith("#e4edef"))).toBe(true);
     });
 
-    test("cuando el navegador permite instalar, aparece «Instalar la app» en el menú y en el pie; se usa una vez", async ({ page }) => {
+    test("cuando el navegador permite instalar, aparece «Instalar la app» en el pie; se usa una vez", async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });
-        await page.goto("/");
+        await page.goto("/"); await page.waitForLoadState("networkidle"); // el navegador ofrece instalar después de cargar
         await expect(page.getByRole("button", { name: "Instalar la app" })).toHaveCount(0);
         // El navegador avisa que se puede instalar (aquí se simula su evento).
         await page.evaluate(() => {
@@ -96,10 +96,9 @@ test.describe("La app instalable (PWA)", () => {
             });
             dispatchEvent(e);
         });
-        await page.getByRole("button", { name: "Menú" }).click();
-        const enMenu = page.locator("#cortina").getByRole("button", { name: "Instalar la app" });
-        await expect(enMenu).toBeVisible();
-        await enMenu.click();
+        const enPie = page.locator("footer.suelo").getByRole("button", { name: "Instalar la app" });
+        await expect(enPie).toBeVisible();
+        await enPie.click();
         expect(await page.evaluate(() => (window as unknown as { __pidio?: boolean }).__pidio)).toBe(true);
         await expect(page.getByRole("button", { name: "Instalar la app" })).toHaveCount(0);
     });
@@ -108,11 +107,10 @@ test.describe("La app instalable (PWA)", () => {
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1" });
         const page = await ctx.newPage();
         await page.goto("/");
-        await page.getByRole("button", { name: "Menú" }).click();
-        const boton = page.locator("#cortina").getByRole("button", { name: "Agregar al inicio" });
+        const boton = page.locator("footer.suelo").getByRole("button", { name: "Agregar al inicio" });
         await expect(boton).toBeVisible();
         await boton.click();
-        await expect(page.locator("#cortina")).toContainText("Agregar a inicio");
+        await expect(page.locator("footer.suelo")).toContainText("Agregar a inicio");
         await ctx.close();
     });
 });
