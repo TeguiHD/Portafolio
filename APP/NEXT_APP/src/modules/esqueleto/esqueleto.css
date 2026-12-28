@@ -9,6 +9,9 @@ html:has(.viva) { scroll-behavior: smooth; }
 html:has(.viva) body { background: var(--fondo); }
 html:has(.viva.solo-oscuro) body { background: #0f1a31; }
 
+/* El foco del teclado se ve en todo lo que se toca, también donde nadie le puso estilo. Con especificidad cero: cualquier regla propia manda. */
+:where(.viva :is(a, button, summary):focus-visible) { outline: 3px solid var(--txt); outline-offset: 2px; }
+
 .viva { position: relative; min-height: 100svh; color: var(--txt); overflow-x: clip;
   font: 400 17px/1.6 var(--letra), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 /* Las páginas que aún no se rediseñan por dentro se quedan en oscuro, aunque el visitante haya elegido claro. */
