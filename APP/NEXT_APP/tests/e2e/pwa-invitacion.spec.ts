@@ -16,12 +16,13 @@ async function celular(browser: Browser, opciones: { userAgent?: string; ancho?:
 async function entrar(page: Page, { conEvento = true } = {}) {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await hidratada(page);
-    if (conEvento) await page.evaluate(() => {
+    // La página empieza a escuchar el aviso cuando llega ese programa, que puede ser después de la barra: se repite hasta que lo toma.
+    if (conEvento) await page.waitForFunction(() => {
         const e = new Event("beforeinstallprompt", { cancelable: true }) as Event & Record<string, unknown>;
         e.prompt = async () => { (window as unknown as Record<string, boolean>).__pidioInstalar = true; };
         e.userChoice = Promise.resolve({ outcome: "accepted" });
         dispatchEvent(e);
-        (window as unknown as Record<string, boolean>).__anulado = e.defaultPrevented;
+        return ((window as unknown as Record<string, boolean>).__anulado = e.defaultPrevented);
     });
 }
 
