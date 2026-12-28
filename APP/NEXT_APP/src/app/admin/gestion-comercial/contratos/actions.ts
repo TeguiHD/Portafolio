@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { hasPermission } from "@/lib/permission-check";
 import type { Role, ContractType } from '@/generated/prisma/client';
+import { sanitizeQuotationHtml } from "@/lib/quotation-sanitizer";
 
 // ============================================================================
 // TYPES
@@ -57,55 +58,9 @@ function sanitizeString(input: string, maxLength: number = 500): string {
     return input.trim().slice(0, maxLength).replace(/[<>]/g, "");
 }
 
-/**
- * Sanitize HTML content using an allowlist approach.
- * Follows OWASP XSS Prevention Cheat Sheet Rule #6
- * and NIST SP 800-53 SI-10 (Information Input Validation).
- *
- * Strips: <script>, <iframe>, <embed>, <object>, <form>, <input>,
- *         <button>, <textarea>, <select>, <link>, <meta>, <base>,
- *         all on* event handlers, javascript: URIs, data: URIs (except images),
- *         and SVG event handlers.
- */
-function sanitizeHtml(input: string, maxLength: number = 102400): string {
-    let html = input.trim().slice(0, maxLength);
-
-    // 1. Remove <script> tags and contents
-    html = html.replace(/<script[\s\S]*?<\/script>/gi, "");
-    html = html.replace(/<script[^>]*\/?>/gi, "");
-
-    // 2. Remove dangerous tags (keep content where safe)
-    const dangerousTags = [
-        "iframe", "embed", "object", "applet", "form", "input",
-        "button", "textarea", "select", "link", "meta", "base",
-        "frame", "frameset", "svg", "math",
-    ];
-    for (const tag of dangerousTags) {
-        // Remove opening and closing tags (keep inner content for non-embed types)
-        html = html.replace(new RegExp(`<${tag}[\\s\\S]*?<\\/${tag}>`, "gi"), "");
-        html = html.replace(new RegExp(`<${tag}[^>]*/?>`, "gi"), "");
-    }
-
-    // 3. Remove ALL event handlers (on*)
-    html = html.replace(/\s+on\w+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
-
-    // 4. Remove javascript: and vbscript: URIs
-    html = html.replace(/(?:href|src|action|formaction|data|poster|background)\s*=\s*(?:"[^"]*(?:javascript|vbscript)\s*:[^"]*"|'[^']*(?:javascript|vbscript)\s*:[^']*')/gi, "");
-
-    // 5. Remove data: URIs except for images
-    html = html.replace(/(?:href|src|action)\s*=\s*(?:"data:(?!image\/)[^"]*"|'data:(?!image\/)[^']*')/gi, "");
-
-    // 6. Remove expression() in CSS (IE-specific XSS vector)
-    html = html.replace(/expression\s*\(/gi, "/* expression blocked */");
-
-    // 7. Remove -moz-binding (Firefox XSS vector)
-    html = html.replace(/-moz-binding\s*:/gi, "/* moz-binding blocked */");
-
-    // 8. Remove @import in CSS (prevents loading external malicious CSS)
-    html = html.replace(/@import\s+/gi, "/* import blocked */ ");
-
-    return html;
-}
+/** El contrato pasa por el mismo limpiador que las propuestas: una lista de lo permitido, y si falla no se guarda nada. */
+const MAXIMO_CONTRATO = 102_400;
+const contratoLimpio = (html?: string | null) => (html?.trim() ? sanitizeQuotationHtml(html.trim().slice(0, MAXIMO_CONTRATO)) : null);
 
 // ============================================================================
 // CONTRACT NUMBER GENERATOR
@@ -180,7 +135,7 @@ export async function createContractAction(input: CreateContractInput) {
                         startDate: input.startDate ? aFecha(input.startDate) : null,
                         endDate: input.endDate ? aFecha(input.endDate) : null,
                         terms: input.terms ? sanitizeString(input.terms, 10000) : null,
-                        htmlContent: input.htmlContent ? sanitizeHtml(input.htmlContent) : null,
+                        htmlContent: contratoLimpio(input.htmlContent),
                         autoRenew: input.autoRenew || false,
                         renewalAlertDays: input.renewalAlertDays || 30,
                         userId: session.user.id,
@@ -227,7 +182,7 @@ export async function updateContractAction(contractId: string, entrada: UpdateCo
         if (input.startDate !== undefined) updateData.startDate = input.startDate ? aFecha(input.startDate) : null;
         if (input.endDate !== undefined) updateData.endDate = input.endDate ? aFecha(input.endDate) : null;
         if (input.terms !== undefined) updateData.terms = input.terms ? sanitizeString(input.terms, 10000) : null;
-        if (input.htmlContent !== undefined) updateData.htmlContent = input.htmlContent ? sanitizeHtml(input.htmlContent) : null;
+        if (input.htmlContent !== undefined) updateData.htmlContent = contratoLimpio(input.htmlContent);
         if (input.autoRenew !== undefined) updateData.autoRenew = input.autoRenew;
         if (input.renewalAlertDays !== undefined) updateData.renewalAlertDays = input.renewalAlertDays;
 

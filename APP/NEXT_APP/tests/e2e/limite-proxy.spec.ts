@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
-import { claveLimiteProxy, esPrimerExceso, reglaLimite } from "../../src/lib/limite-proxy";
+import { claveLimiteProxy, esPrimerExceso, hacerLugar, reglaLimite } from "../../src/lib/limite-proxy";
 
 /**
  * El límite del proxy contaba /api/admin con el mismo contador que toda la API (visitas, finanzas…) pero con el tope de
@@ -50,4 +50,14 @@ test.describe("sin navegador: límite de pedidos del proxy", () => {
         expect(proxy.match(/esPrimerExceso\(/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
         expect(proxy).not.toMatch(/limit = 50\s+\/\/ 50 admin requests per minute/);
     });
+});
+
+test("sin Redis, los contadores en memoria no crecen para siempre", () => {
+    const m = new Map<string, { vence: number }>(), anotar = (k: string, vence: number, ahora: number) => { if (!m.has(k)) hacerLugar(m, (c) => ahora > c.vence, 100); m.set(k, { vence }); };
+    // Vencidos: se van todos y quedan los vigentes.
+    for (let i = 0; i < 99; i++) anotar(`v${i}`, 10, 0); anotar("vigente", 1_000, 0); anotar("nuevo", 1_000, 50);
+    expect([...m.keys()]).toEqual(["vigente", "nuevo"]);
+    // Todos vigentes (miles de direcciones a la vez): salen los más antiguos y nunca pasa del tope.
+    for (let i = 0; i < 5_000; i++) { anotar(`d${i}`, 1_000, 50); expect(m.size).toBeLessThanOrEqual(100); }
+    expect(m.has("d4999")).toBe(true); expect(m.has("vigente")).toBe(false);
 });

@@ -211,6 +211,8 @@ function fetchText(url: string) {
     plazo: PLAZO_MS,
     maxBytes: BYTES_POR_CANAL,
     truncar: true,
+    // La dirección es fija, pero una fuente tomada por otro podría redirigir hacia adentro: se comprueba cada salto.
+    comprobarDestino: true,
     cabeceras: { Accept: "application/rss+xml, application/xml, text/xml, text/html" },
   });
 }
@@ -220,7 +222,7 @@ interface EntradaKev { cveID?: string; vendorProject?: string; product?: string;
 async function fetchCisaKevItems() {
   // El catálogo pasó de los 2 MB en diciembre de 2026 y se descartaba entero. Las fallas nuevas van al comienzo: bastan
   // los primeros objetos (planos, sin llaves adentro), leídos de a uno.
-  const texto = await pedirTexto(CISA_KEV_API, { plazo: 8000, maxBytes: 40_000, truncar: true });
+  const texto = await pedirTexto(CISA_KEV_API, { plazo: 8000, maxBytes: 40_000, truncar: true, comprobarDestino: true });
   const entradas = (texto.slice(texto.indexOf("[")).match(/\{[^{}]*\}/g) ?? []).slice(0, 6).flatMap((t) => { try { return [JSON.parse(t) as EntradaKev]; } catch { return []; } });
   if (!entradas.length) throw new Error("respondió sin fallas");
 

@@ -48,3 +48,17 @@ export function claveLimiteProxy(ip: string, ruta: string): string {
 export function esPrimerExceso(cuenta: number, limite: number): boolean {
     return cuenta === limite + 1;
 }
+
+/** Cuántos contadores caben en memoria cuando no hay Redis: unos 2 MB. */
+export const TOPE_CONTADORES = 10_000;
+/**
+ * Hace lugar antes de anotar a alguien nuevo: salen los vencidos y, si siguen siendo muchos, el décimo más antiguo. Sin esto,
+ * con Redis caído, cada dirección que pasaba por el sitio dejaba su contador para siempre.
+ */
+export function hacerLugar<T>(contadores: Map<string, T>, vencido: (c: T) => boolean, tope = TOPE_CONTADORES): void {
+    if (contadores.size < tope) return;
+    for (const [k, c] of contadores) if (vencido(c)) contadores.delete(k);
+    if (contadores.size < tope) return;
+    let sobran = Math.ceil(tope / 10);
+    for (const k of contadores.keys()) { if (sobran-- <= 0) break; contadores.delete(k); }
+}

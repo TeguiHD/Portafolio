@@ -21,7 +21,7 @@ import { enmarcableEnEscritorio } from '@/lib/escritorio/enmarcable'
 import { ARCHIVO_MOTOR, ARCHIVO_WASM, RUTA_MOTOR } from '@/lib/stockfish'
 import { ORIGEN_HYPERSOMNIA } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
-import { claveLimiteProxy, esPrimerExceso, reglaLimite } from '@/lib/limite-proxy'
+import { claveLimiteProxy, esPrimerExceso, hacerLugar, reglaLimite } from '@/lib/limite-proxy'
 import { esModeloIA } from '@/lib/ia-rutas'
 import { esRutaTrampa } from '@/lib/rutas-trampa'
 import { CABECERA_RUTA } from '@/lib/auth/ruta-peticion'
@@ -584,6 +584,7 @@ function checkRateLimit(
     }
 
     if (!record || now > record.resetTime) {
+        if (!record) hacerLugar(rateLimitMap, (r) => now > r.resetTime && now > (r.blockedUntil ?? 0))
         rateLimitMap.set(key, {
             count: 1,
             resetTime: now + windowMs,
