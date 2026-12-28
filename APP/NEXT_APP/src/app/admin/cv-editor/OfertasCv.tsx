@@ -2,11 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { ofertasParaCv, type OfertaParaCv } from "@/app/admin/jobs/acciones";
 import { TextoDecision } from "@/app/admin/jobs/components/Piezas";
 import { ScoreBadge } from "@/app/admin/jobs/components/ScoreBadge";
-import { BOTON_SEC, ENLACE } from "@/modules/cv/components/estilos";
+import { ENLACE } from "@/modules/cv/components/estilos";
 
 /** Las ofertas guardadas, medidas con esta versión del CV. De aquí se pasa a adaptarlo a una. */
 export function OfertasCv({ cvId, sinGuardar }: { cvId: string | null; sinGuardar: boolean }) {

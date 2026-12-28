@@ -160,7 +160,7 @@ test.describe("el revisor", () => {
     });
 
     test("limita las revisiones seguidas desde una misma IP", async ({ request }) => {
-        const misma = { "cf-connecting-ip": "203.0.113.250" };
+        const misma = { "cf-connecting-ip": `198.51.100.${1 + Math.floor(Math.random() * 250)}` }; // Al azar: el cupo de una corrida anterior sigue gastado diez minutos.
         const estados: number[] = [];
         for (let k = 0; k < 7; k++) estados.push((await request.post("/api/indice/revisar", { data: { url: "localhost" }, headers: misma })).status());
         expect(estados.slice(0, 6).every((e) => e === 400)).toBe(true);

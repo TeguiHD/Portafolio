@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, Trash2, Plus, FileText, IdCard } from "lucide-react";
+import { Search, Trash2, Plus, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { useAbrirPorUrl } from "@/hooks/useAbrirPorUrl";
 import { deleteClientAction } from "../../../modules/admin/clients/actions";
@@ -11,7 +11,7 @@ import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import ContactInfoModal from "./contact-info-modal";
 import ClientSecurityManager from "./security-manager";
 import CreateClientModal from "../cotizaciones/components/CreateClientModal";
-import { BOTON, BOTON_ICONO, BOTON_SEC, CAMPO, CHIP_ACENTO, FOCO, H1, INICIALES } from "@/modules/quotations/estilos";
+import { BOTON, BOTON_ICONO, BOTON_SEC, CAMPO, H1, INICIALES } from "@/modules/quotations/estilos";
 
 export interface ClienteDirectorio {
     id: string;

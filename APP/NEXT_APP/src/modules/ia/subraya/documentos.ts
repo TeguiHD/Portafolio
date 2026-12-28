@@ -70,6 +70,7 @@ export async function abrirDocumento(archivo: Blob, nombre: string, sigue: () =>
         const bytes = await archivo.arrayBuffer(); let t: string;
         // Un .txt antiguo de Windows no viene en UTF-8.
         try { t = new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { t = new TextDecoder("windows-1252").decode(bytes); }
+        // eslint-disable-next-line no-control-regex -- los caracteres de control son la señal de que no es texto
         if (/[\0-\x08]/.test(t.slice(0, 4000))) throw new NoSirve("tipo");
         d = deTexto(t, nombre);
     }

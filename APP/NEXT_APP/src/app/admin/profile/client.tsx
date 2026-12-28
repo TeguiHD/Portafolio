@@ -2,17 +2,17 @@
 
 import { nombreAccion } from "@/modules/admin/auditoria/nombres";
 import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
-import { useState, useCallback, useRef, useEffect, useId, useSyncExternalStore } from "react";
+import { useState, useCallback, useEffect, useId, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { copiarTexto } from "@/lib/tools/copiar";
 import {
-    Shield, Activity, Monitor, Clock, Key, Edit3, Save, X, LogOut, Download, Eye, EyeOff, CheckCircle, AlertTriangle, Globe, RefreshCw, Copy, Check, Smartphone, ChevronDown, Loader2, QrCode, ShieldCheck, ShieldOff, MapPin, Laptop, Tablet
+    Shield, Activity, Monitor, Clock, Key, Edit3, Save, X, LogOut, Download, CheckCircle, AlertTriangle, Globe, RefreshCw, Copy, Check, Smartphone, ChevronDown, Loader2, MapPin, Laptop, Tablet
 } from "lucide-react";
 import type { LlaveGuardada } from "@/lib/llaves";
 import { HORAS_SIN_USO } from "@/lib/sesion-inactiva";
-import { FOCO, BTN_PRI, BTN_SEC, BTN_ICONO, CAMPO, CAMPO_CODIGO, OJO, ETIQUETA, BLOQUE, TITULO_BLOQUE, SECCION, CUENTA, GIRO } from "./estilos";
+import { FOCO, BTN_SEC, BTN_ICONO, CAMPO, SECCION, CUENTA, GIRO } from "./estilos";
 import { Clave } from "./Clave";
 import { DosPasos } from "./DosPasos";
 import { LlavesDeAcceso } from "./Llaves";

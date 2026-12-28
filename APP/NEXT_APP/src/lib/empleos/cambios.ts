@@ -19,6 +19,7 @@ export interface Cambio {
 export interface Descartado { donde: string; motivo: string }
 
 const texto = (v: unknown, max: number) => (typeof v === "string" ? v : Array.isArray(v) ? v.filter((x) => typeof x === "string").join("\n") : "")
+    // eslint-disable-next-line no-control-regex -- se quitan justamente los caracteres de control
     .replace(/<[^>]*>/g, " ").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, max);
 /** Cifras con sentido: «300», «2 horas», «40 %». Los separadores de miles no cambian el número. */
 const cifras = (t: string) => [...t.matchAll(/\d+(?:[.,]\d+)*/g)].map((m) => m[0].replace(/[.,](?=\d{3}\b)/g, "").replace(",", "."));

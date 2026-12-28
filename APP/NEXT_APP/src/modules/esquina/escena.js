@@ -498,7 +498,7 @@ export function crearEsquina(lienzo,op){
   }
   function rotular(texto){
     if(terminado)return
-    nombre=(texto??'').normalize('NFC').replace(/[^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ0-9&. '\-]/g,'').trim().slice(0,18)||'Las Camelias'
+    nombre=(texto??'').normalize('NFC').replace(/[^a-zA-ZáéíóúüñÁÉÍÓÚÜÑ0-9&. '-]/g,'').trim().slice(0,18)||'Las Camelias'
     escribir()
     enviar(letras,usados)
     proyectarTramo(letras,usados)
@@ -762,7 +762,7 @@ export function crearEsquina(lienzo,op){
         cil(.16,2.49,-.61,.372,.19,pino,12,.109)
         cil(.16,2.396,-.61,.334,.04,emite(crema),12)
         bola(.16,2.34,-.61,.115,.11,.115,emite(miel))
-      },(t,f)=>rotor(0,[-.53,3.28,-7.85],.41*sin(t*18)*sin(PI*t)**2))
+      },t=>rotor(0,[-.53,3.28,-7.85],.41*sin(t*18)*sin(PI*t)**2))
       // Las lamas dan dos vueltas y media tras el dintel.
       pieza('cortina',()=>{
         for(let j=0;j<20;j++){
@@ -1039,7 +1039,7 @@ export function crearEsquina(lienzo,op){
         bola(a,h*(.595+i*.017),b,c,c*(.89+rnd()*.31),c,emite(col,0,8),7,4,.48)
       }
       bola(-.096,h*.926,.02,r*.438,h*.137,r*.457,emite(tonos.at(-1),0,8),8,4,.35)
-    }),(t,f)=>rotor(2,[x,0,z],.092*sin(29*t)*Math.exp(-3*t)*min(1,18*t)*(1-t)))
+    }),t=>rotor(2,[x,0,z],.092*sin(29*t)*Math.exp(-3*t)*min(1,18*t)*(1-t)))
   }
   function follaje(){
     caja(-8.078,.056,-1.608,4.184,.112,2.804,0x657337,.029)

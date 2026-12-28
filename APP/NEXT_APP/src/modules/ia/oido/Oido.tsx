@@ -60,6 +60,7 @@ export function Oido() {
 
     const soltar = () => { anotarRato(); rato.current = null; escucha.current?.cerrar(); escucha.current = null; abiertos.current.clear(); setSuena([]); };
     const parar = () => { turno.current++; clearTimeout(reloj.current); soltar(); void candado.current?.release().catch(() => {}); candado.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- solo al irse de la página: «parar» lee todo de referencias
     useEffect(() => { const t = trozos.current; return () => { parar(); worker.current?.terminate(); worker.current = null; for (const u of t.values()) URL.revokeObjectURL(u); if (titulo.current) document.title = titulo.current; }; }, []);
     // Con un aviso sin ver, el título de la pestaña también lo dice.
     useEffect(() => { if (!titulo.current) titulo.current = document.title; document.title = aviso ? `${aviso.nombre}: ${titulo.current}` : titulo.current; if (aviso) oscuro.current?.close(); }, [aviso]);

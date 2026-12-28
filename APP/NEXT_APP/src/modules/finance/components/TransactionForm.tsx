@@ -19,7 +19,6 @@ import {
     ETIQUETA,
     FOCO,
     GIRA,
-    ICONO,
     ICONO_PELIGRO,
     OPCION,
     OPCION_NO,

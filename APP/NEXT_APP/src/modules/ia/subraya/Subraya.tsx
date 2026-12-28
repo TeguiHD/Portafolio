@@ -37,6 +37,7 @@ export function Subraya() {
 
     useEffect(() => {
         void listar().then((l) => setGuardadas(l.filter((f) => f.caso !== "subraya" && f.texto.trim().length > 40))).catch(() => {});
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- es un contador, no un nodo: se quiere el valor de ese momento
         return () => { turno.current++; motor.current?.cerrar(); motor.current = null; };
     }, []);
     const elMotor = () => (motor.current ??= new Motor((cargado) => setFase((f) => (f.t === "modelo" ? { t: "modelo", cargado } : f))));

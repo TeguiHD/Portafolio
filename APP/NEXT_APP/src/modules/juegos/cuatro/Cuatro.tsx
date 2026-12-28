@@ -206,6 +206,7 @@ export function Cuatro({ enVentana }: PropsEscena) {
         void pedirJugada<number>(canal, { posicion: estado, nivel: partida.nivel, limiteMs: canal ? LIMITE_MS : 0 }, { respaldo: SIN_RESPUESTA })
             .then((c) => { if (vigente) hacer(partida, legales(estado).includes(c) ? c : respaldo(estado)); });
         return () => { vigente = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- «hacer» nace en cada pintada; solo importan el turno y la partida
     }, [turnoBot, estado, partida]);
 
     const alSoltar = (c: number) => {

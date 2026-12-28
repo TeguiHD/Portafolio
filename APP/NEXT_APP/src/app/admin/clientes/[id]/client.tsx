@@ -14,7 +14,7 @@ import { Atados } from "@/modules/admin/apuntes/Atados";
 import type { ApunteFila } from "@/modules/admin/apuntes/datos.server";
 import Cifras from "@/modules/quotations/components/Cifras";
 import {
-    AREA, BARRA, BOTON, BOTON_ICONO, BOTON_SEC, CAMPO, CHIP, ENLACE, ETIQUETA, FOCO, H1, SOBRE, TARJETA, TITULO_SECCION,
+    AREA, BARRA, BOTON, BOTON_ICONO, BOTON_SEC, CAMPO, ENLACE, ETIQUETA, FOCO, H1, SOBRE, TARJETA, TITULO_SECCION,
 } from "@/modules/quotations/estilos";
 import { Estado } from "@/modules/admin/armazon/Estado";
 
@@ -165,11 +165,6 @@ const CATEGORIA: Record<string, string> = {
 };
 
 // Estados: color suave de fondo y texto del tono, siempre con el nombre escrito.
-const NEUTRO = "bg-[color-mix(in_srgb,var(--txt)_7%,transparent)] text-[var(--mut)]";
-const VERDE = "bg-emerald-500/10 text-emerald-400";
-const AMBAR = "bg-amber-500/10 text-amber-400";
-const AZUL = "bg-blue-500/10 text-blue-400";
-const ROJO = "bg-red-500/10 text-red-400";
 /** Lo que pide hacer algo; el resto de los estados va como texto. */
 const TONO: Partial<Record<string, "atencion" | "mal">> = { PAUSED: "atencion", REVISION: "atencion", EXPIRED: "mal", REVOKED: "mal", REJECTED: "mal", CANCELLED: "mal" };
 

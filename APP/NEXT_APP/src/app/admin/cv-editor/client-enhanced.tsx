@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useState, useEffect, useCallback, useId, type KeyboardEvent, type ReactNode } from "react";
 import {
     Award,
     Briefcase,
@@ -21,7 +21,7 @@ import { OfertasCv } from "./OfertasCv";
 import { RevisionCv } from "./RevisionCv";
 import { useToast } from "@/components/ui/Toast";
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
-import { BOTON, BOTON_SEC, CAMPO, ENLACE, ETIQUETA } from "@/modules/cv/components/estilos";
+import { BOTON, BOTON_SEC, CAMPO, ETIQUETA } from "@/modules/cv/components/estilos";
 import { ExperienceSection, type Experience } from "@/modules/cv/components/ExperienceSection";
 import { EducationSection, type Education } from "@/modules/cv/components/EducationSection";
 import { ProjectsSection, type Project } from "@/modules/cv/components/ProjectsSection";

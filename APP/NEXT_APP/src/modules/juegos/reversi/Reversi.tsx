@@ -158,6 +158,7 @@ export function Reversi({ enVentana }: PropsEscena) {
         if (!pasaPersona) return;
         const t = setTimeout(() => hacer(partida, PASAR), 1100);
         return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- «hacer» nace en cada pintada; solo importan el turno y la partida
     }, [pasaPersona, partida]);
 
     useEffect(() => {
@@ -177,6 +178,7 @@ export function Reversi({ enVentana }: PropsEscena) {
         void pedirJugada<number>(canal, { posicion: estado, nivel: partida.nivel, limiteMs: canal ? LIMITE_MS : 0 }, { respaldo: js[0] })
             .then((j) => { if (vigente) hacer(partida, js.includes(j) ? j : js[0]); });
         return () => { vigente = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- «hacer» nace en cada pintada; solo importan el turno y la partida
     }, [turnoBot, estado, partida]);
 
     const tocar = (i: number) => {

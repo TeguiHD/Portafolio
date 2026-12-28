@@ -14,7 +14,6 @@ export function Leer({ quedan: alPartir, deTantas }: { quedan: number; deTantas:
     useEffect(() => {
         try {
             const t = JSON.parse(sessionStorage.getItem(TRASPASO) ?? "null") as { cv?: unknown; aviso?: unknown } | null; sessionStorage.removeItem(TRASPASO);
-            // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage solo existe en el navegador
             if (typeof t?.cv === "string" && typeof t.aviso === "string") { setCv(t.cv.slice(0, TOPE)); setAviso(t.aviso.slice(0, TOPE)); }
         } catch { /* sin permiso de almacenamiento: se pega a mano */ }
     }, []);

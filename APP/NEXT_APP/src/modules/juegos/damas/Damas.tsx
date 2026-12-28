@@ -216,6 +216,7 @@ export function Damas({ enVentana }: PropsEscena) {
                 hacer(partida, legal);
             });
         return () => { vigente = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- «hacer» nace en cada pintada; solo importan el turno y la partida
     }, [turnoBot, estado, partida]);
 
     const tocar = (i: number) => {
