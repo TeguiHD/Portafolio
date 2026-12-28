@@ -107,7 +107,8 @@ function normalizeLegacyQuotationHtml(html: string): string {
 const saneados = new Map<string, string>();
 const MAX_SANEADOS = 40;
 
-export function sanitizeQuotationHtml(html: string): string {
+/** `abrir` crea el documento donde trabaja DOMPurify; se puede cambiar solo para probar qué pasa si falla. */
+export function sanitizeQuotationHtml(html: string, abrir: () => JSDOM["window"] = () => new JSDOM("").window): string {
     const huella = createHash("sha256").update(html).digest("base64url");
     const guardado = saneados.get(huella);
     if (guardado !== undefined) {
@@ -115,17 +116,17 @@ export function sanitizeQuotationHtml(html: string): string {
         saneados.set(huella, guardado);
         return guardado;
     }
-    const limpio = sanearSinMemoria(html);
+    const limpio = sanearSinMemoria(html, abrir);
     saneados.set(huella, limpio);
     if (saneados.size > MAX_SANEADOS) saneados.delete(saneados.keys().next().value as string);
     return limpio;
 }
 
-function sanearSinMemoria(html: string): string {
+function sanearSinMemoria(html: string, abrir: () => JSDOM["window"]): string {
     let window: JSDOM["window"] | null = null;
     try {
         const normalizedHtml = normalizeLegacyQuotationHtml(html);
-        window = new JSDOM("").window;
+        window = abrir();
         const purify = createDOMPurify(window as unknown as DOMPurifyWindow);
 
         purify.addHook("uponSanitizeAttribute", (node: Element, data: { attrName: string; attrValue: string; keepAttr: boolean }) => {
@@ -189,14 +190,9 @@ function sanearSinMemoria(html: string): string {
 
         purify.removeAllHooks();
         return sanitized;
-    } catch {
-        let clean = normalizeLegacyQuotationHtml(html);
-        clean = clean.replace(/<script\b[^>]*>([\s\S]*?)<\/script>/gim, "");
-        clean = clean.replace(/<(iframe|object|embed|form|input|button|textarea|select)\b[^>]*>[\s\S]*?<\/\1>/gim, "");
-        clean = clean.replace(/<(iframe|object|embed|form|input|button|textarea|select)\b[^>]*\/?>/gim, "");
-        clean = clean.replace(/\s+on[a-z]+\s*=\s*(?:'[^']*'|"[^"]*"|[^\s>]+)/gim, "");
-        clean = clean.replace(/(?:href|src)\s*=\s*['"](?:javascript|vbscript|data:text\/html):[^'"]*['"]/gim, "");
-        return clean;
+    } catch (error) {
+        // Antes había aquí un repuesto con expresiones regulares: dejaba pasar <svg/onload=…> y nadie se enteraba. Sin limpiador no hay documento.
+        throw new Error("No se pudo limpiar el documento", { cause: error });
     } finally {
         window?.close();
     }
