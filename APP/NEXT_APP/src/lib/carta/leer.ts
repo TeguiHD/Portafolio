@@ -49,13 +49,13 @@ const ORDINALES = Object.keys(ORDINAL).sort((a, b) => b.length - a.length).join(
 /** Lo que viene antes del número y lo vuelve un plazo («dentro de», «plazo máximo de», «tiene»). */
 const ABRE = /(?:\bdentro\s+(?:de|del)(?:\s+(?:un|el|los|las|dicho))?(?:\s+(?:plazo|termino|lapso|periodo))?(?:\s+(?:fatal|legal|maximo|perentorio|improrrogable|total))*(?:\s+de)?(?:\s+(?:los|las))?(?:\s+(?:proxim[oa]s|siguientes|primer[oa]s))?|\b(?:plazo|termino)\b[^.;]{0,70}?|\b(?:tiene[ns]?|tendra[ns]?|cuenta[ns]?\s+con|dispone[ns]?\s+de|dispondra[ns]?\s+de|otorg\w+|conced\w+|\bda[nr]?|\bfij\w+)\s+(?:(?:un|el)\s+)?(?:plazo\s+)?(?:de\s+)?(?:hasta\s+)?|\ba\s+mas\s+tardar\s+(?:en|a\s+los)|\bantes\s+de(?:\s+(?:los|las))?|\bhasta(?:\s+(?:los|por))?|\bno\s+(?:mas\s+(?:alla\s+)?de|superior\s+a|mayor\s+a|mayor\s+de|podra\s+exceder\s+(?:de|los))|\bmaximo(?:\s+de)?|\ben(?:\s+(?:las|los))?(?:\s+proxim[oa]s)?|\bproxim[oa]s|\bsiguientes|\ba(?:\s+(?:los|las))?|\b(?:primeros))\s*$/;
 /** Lo que viene después del número y también lo vuelve un plazo («hábiles», «contados desde», «para»). */
-const CIERRA = /^\s*(?:\(?\s*(?:habil(?:es)?|corridos?|administrativos|calendario|fatales)\b|,?\s*(?:contad[oa]s?|a\s+contar|a\s+partir|desde|siguientes|posteriores|para\b|como\s+maximo))/;
+const CIERRA = /^\s*(?:(?:\(\s*)?(?:habil(?:es)?|corridos?|administrativos|calendario|fatales)\b|(?:,\s*)?(?:contad[oa]s?|a\s+contar|a\s+partir|desde|siguientes|posteriores|para\b|como\s+maximo))/;
 /** Tiempos que no son un plazo: cuánto dura algo, cuánto ha pasado, cada cuánto se paga. */
 const NO_ANTES = /(?:\bhace(?:\s+(?:mas\s+de|ya))?|\bantiguedad(?:\s+de)?|\bedad(?:\s+de)?|\b(?:mora|atraso|retraso|morosidad)\s+(?:de|superior\s+a|mayor\s+a)(?:\s+mas\s+de)?|(?<!no\s)\b(?:mas|superior(?:es)?|mayor(?:es)?)\s+(?:de|a)|\bdurante(?:\s+(?:los|las))?(?:\s+ultim[oa]s)?|\b(?:los|las)\s+ultim[oa]s|\bcada|\bvigencia\s+(?:de|por)|\bduracion\s+(?:de|por)|\bcontrato\s+(?:de|por|a)|\breposo\s+(?:de|por)|\blicencia\s+(?:medica\s+)?(?:de|por)|\bgarantia\s+de|\bcredito\s+a|\bjornada\s+de|\b(?:arresto|reclusion|clausura|suspension(?:\s+de\s+(?:la\s+)?licencia(?:\s+de\s+conducir)?)?)(?:\s+(?:de|por|hasta|los|un))+(?:\s+\d+\s+a)?|\bequivalentes?\s+a|\bexced(?:a|an|e|en)\s+(?:de|los)|\baument(?:a|ara|aran)\s+en|\b(?:lleva|llevan|suma|acumula)[ns]?)\s*$/;
-const NO_DESPUES = /^\s*(?:\(?\s*(?:corridos|habiles)\s*\)?\s*)?(?:de\s+(?:atraso|mora|retraso|morosidad|antiguedad|edad|garantia|vigencia|duracion|vacaciones|licencia|reposo|trabajo|servicio|suspension|arriendo|experiencia|pena|presidio|carcel|clausura|arresto|reclusion|prohibicion|carencia|gracia|estadia|permanencia|funcionamiento|exhibicion|cada\s+mes)|\batras\b|anteriores|previos|impag[oa]s|vencid[oa]s|adeudad[oa]s|trabajad[oa]s|trascurridos|transcurridos|consecutivos\s+sin|a\s+la\s+semana|al\s+(?:mes|ano|dia))\b/;
+const NO_DESPUES = /^\s*(?:(?:\(\s*)?(?:corridos|habiles)\s*\)?\s*)?(?:de\s+(?:atraso|mora|retraso|morosidad|antiguedad|edad|garantia|vigencia|duracion|vacaciones|licencia|reposo|trabajo|servicio|suspension|arriendo|experiencia|pena|presidio|carcel|clausura|arresto|reclusion|prohibicion|carencia|gracia|estadia|permanencia|funcionamiento|exhibicion|cada\s+mes)|\batras\b|anteriores|previos|impag[oa]s|vencid[oa]s|adeudad[oa]s|trabajad[oa]s|trascurridos|transcurridos|consecutivos\s+sin|a\s+la\s+semana|al\s+(?:mes|ano|dia))\b/;
 
 /** «Con 5 días de anticipación», «hasta 3 días antes de la audiencia»: se cuenta hacia atrás. */
-const HACIA_ATRAS = { antes: /\b(?:anticipacion|antelacion)\b[^.;\d]{0,45}$/, sigue: /^\s*(?:\(?\s*(?:habiles|corridos)\s*\)?\s*)?(?:de\s+(?:anticipacion|antelacion)|antes\s+del?\b|(?:previos|anteriores)\s+al?\b)/ };
+const HACIA_ATRAS = { antes: /\b(?:anticipacion|antelacion)\b[^.;\d]{0,45}$/, sigue: /^\s*(?:(?:\(\s*)?(?:habiles|corridos)\s*\)?\s*)?(?:de\s+(?:anticipacion|antelacion)|antes\s+del?\b|(?:previos|anteriores)\s+al?\b)/ };
 /** «Clausura por un plazo de 30 días»: es lo que dura, no lo que hay para responder. */
 const DURA = /\bpor\s+(?:(?:un|el)\s+)?(?:plazo|periodo|termino|lapso|espacio)\s+(?:total\s+|maximo\s+)?de\s*$/, DURABLE = /clausur|suspen|arrest|reclusi|prohib|inhabil|vigen|arriend|contrat/;
 
@@ -156,7 +156,7 @@ function plazosDe(p: string, f: Tramo, carta: Hallada | null, cerca: string): Pl
     return sale;
 }
 
-const MONTO = /(us\$|usd|\$)\s?(\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,(\d{1,2}))?|(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,6}))?\s*(?:\([^)]{1,60}\)\s*)?(u\.?\s?f\.?\b|unidad(?:es)?\s+de\s+fomento|u\.?\s?t\.?\s?m\.?\b|unidad(?:es)?\s+tributarias?\s+mensual(?:es)?|pesos\b)/g;
+const MONTO = /(us\$|usd|\$)\s?(\d{1,3}(?:[.\s]\d{3})+|\d+)(?:,(\d{1,2}))?|(?<!\d)(?<!\d\.)(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,6}))?\s*(?:\([^)]{1,60}\)\s*)?(u\.?\s?f\.?\b|unidad(?:es)?\s+de\s+fomento|u\.?\s?t\.?\s?m\.?\b|unidad(?:es)?\s+tributarias?\s+mensual(?:es)?|pesos\b)/g;
 const DE_QUE: [string, RegExp][] = [
     ["Total a pagar", /total\s+a\s+pagar|monto\s+total|total\s+(?:adeudado|deuda|general)|\btotal\b/], ["Multa", /multa|sancion/], ["Intereses", /interes(?:es)?/], ["Reajuste", /reajuste/], ["Deuda", /deuda|adeuda|impag|moros|saldo\s+(?:insoluto|pendiente)|capital/],
     ["Cuota", /cuota|dividendo/], ["Arriendo", /arriendo|renta\s+mensual|canon/], ["Garantía", /garantia/], ["Honorarios", /honorarios|cobranza/], ["Costas", /costas/], ["Abono", /abono|pie\b/], ["Precio del plan", /precio\s+(?:base|del\s+plan|final)|cotizacion/], ["Descuento", /descuento|rebaja|condonacion/], ["Devolución", /devoluci|reembols|a\s+su\s+favor/],
@@ -174,7 +174,7 @@ function montosDe(p: string, fs: Tramo[]): Monto[] {
 
 function contactosDe(t: string): Contacto[] {
     const sale: Contacto[] = [], poner = (clase: Contacto["clase"], r: RegExp) => { for (const m of t.matchAll(r)) { const valor = m[0].replace(/[.,;)]+$/, ""); if (!sale.some((c) => c.valor === valor || (m.index >= c.de && m.index < c.a))) sale.push({ clase, valor, de: m.index, a: m.index + valor.length }); } };
-    poner("correo", /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g);
+    poner("correo", /(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g);
     poner("web", /\b(?:https?:\/\/|www\.)[^\s<>()]+/g);
     poner("telefono", /(?<![\d.$-])(?:\+?56[\s-]?)?(?:\(?[29]\)?[\s-]?\d{4}[\s-]?\d{4}|600[\s-]?\d{3}[\s-]?\d{4}|800[\s-]?\d{3}[\s-]?\d{3})(?![\d.-]\d)/g);
     return sale.sort((a, b) => a.de - b.de);

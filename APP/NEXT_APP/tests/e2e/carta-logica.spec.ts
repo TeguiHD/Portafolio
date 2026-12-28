@@ -176,7 +176,7 @@ test.describe("Hasta cuándo", () => {
         expect(enTexto(l, lista, "2026-12-28")).toContain("jueves 31 de diciembre de 2026");
     });
     test("ningún texto extraño la hace fallar ni demorarse", () => {
-        for (const t of ["", "\n\n\n", "$", "plazo de días", "10".repeat(5000), "dentro de ".repeat(3000), "a ".repeat(20000) + "10 días", "$1.".repeat(8000), "😀".repeat(500) + " 5 días hábiles para pagar"]) {
+        for (const t of ["", "\n\n\n", "$", "plazo de días", "10".repeat(20000), "a".repeat(40000), "10 días" + " ".repeat(40000) + "x", "1.000".repeat(8000), "dentro de ".repeat(3000), "a ".repeat(20000) + "10 días", "$1.".repeat(8000), "😀".repeat(500) + " 5 días hábiles para pagar"]) {
             const t0 = performance.now(); expect(() => { const l = leerCarta(t); enTexto(l, limites(l, en("2026-12-18")), "2026-12-28"); }).not.toThrow(); expect(performance.now() - t0, t.slice(0, 20)).toBeLessThan(600);
         }
     });
