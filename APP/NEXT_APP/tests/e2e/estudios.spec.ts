@@ -77,3 +77,15 @@ test("/investigacion/lecturas: cada apunte trae su enlace, su hallazgo y su adve
 test("la puerta reservada cuenta qué hay adentro y cómo pedir la clave", async ({ page }) => {
     await page.goto("/investigacion/senales"); await expect(page.locator(".se-puerta")).toContainText("Las huellas de un PIN"); await expect(page.locator(".se-puerta").getByRole("link", { name: "escríbeme" })).toHaveAttribute("href", "/contacto"); await expect(page.getByLabel("Clave de acceso")).toBeVisible();
 });
+
+test("el título largo se abre sin empujar la página", async ({ page }) => {
+    for (const [ancho, ruta] of [[360, "/investigacion/pizza"], [768, "/investigacion/teclado"], [1280, "/investigacion/pizza"]] as const) {
+        await page.setViewportSize({ width: ancho, height: 900 }); await page.goto(ruta);
+        const altos = await page.locator("h1").evaluate(async (h) => {
+            await document.fonts.load("800 40px Archivo"); await document.fonts.ready; const v = new Set<number>(), fin = performance.now() + 1300;
+            while (performance.now() < fin) { await new Promise((r) => requestAnimationFrame(r)); v.add(Math.round((h as HTMLElement).offsetHeight)); }
+            return [...v];
+        });
+        expect(altos, `${ruta} a ${ancho} px`).toHaveLength(1);
+    }
+});
