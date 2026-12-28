@@ -72,7 +72,7 @@ export const CASOS_IA: CasoIA[] = [
         ],
         privacidad: [
             "El audio no se graba ni sale de tu equipo. Lo escrito se pierde al cerrar la página, salvo que lo guardes.",
-            "Se equivoca: en mis pruebas falló 5 de cada 100 palabras leídas en voz alta, 12 en una conversación y 21 con el micrófono lejos, sobre la mesa. No lo probé con voces chilenas.",
+            "Se equivoca: en mis pruebas falló 5 de cada 100 palabras leídas en voz alta, 12 en una conversación y 21 con una sala simulada y el micrófono lejos. No lo probé con voces chilenas.",
             "Necesita un computador más o menos nuevo. Antes de empezar mide si el tuyo alcanza.",
         ],
         creditos: [
