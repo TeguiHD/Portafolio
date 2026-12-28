@@ -2,6 +2,10 @@
 export interface LineaInvestigacion { ruta: string; pregunta: string; nombre: string; resumen: string; /** Lo que dice el enlace y cuánto toma. */ hacer: string; toma: string; /** Con qué más se busca. */ busca: string }
 export const LINEAS: LineaInvestigacion[] = [
     {
+        ruta: "/investigacion/territorio", nombre: "Qué cambió aquí", pregunta: "¿Puede una IA ver qué cambió en un lugar?", hacer: "Comparar los años", toma: "Dos minutos", busca: "satélite mapa antes y después alphaearth sentinel mapbiomas laguna aculeo incendio santa juana peñuelas pudahuel desierto territorio cambio suelo sequía",
+        resumen: "Una laguna que se seca y vuelve, dos incendios y un desierto quieto, vistos desde el satélite. El modelo marca lo que cambió y aquí está cuánto acierta.",
+    },
+    {
         ruta: "/investigacion/aprende", nombre: "Un modelo desde cero", pregunta: "¿Cómo aprende a escribir una máquina?", hacer: "Entrenarlo", toma: "Un minuto", busca: "entrenar modelo de lenguaje transformer red neuronal ia llm gpt atención",
         resumen: "Un modelo de lenguaje chico se entrena en tu navegador, desde el azar, y ves cuándo aprende y cuándo empieza a memorizar.",
     },
@@ -32,10 +36,6 @@ export const LINEAS: LineaInvestigacion[] = [
     {
         ruta: "/investigacion/adivinar", nombre: "Adivinar o callar", pregunta: "¿Conviene decir «no sé»?", hacer: "Responder o pasar", toma: "Tres minutos", busca: "alucinaciones openai why language models hallucinate psu descuento respuestas erróneas corrección por azar simpleqa puntaje no sé",
         resumen: "OpenAI dice que los modelos inventan porque las pruebas premian adivinar. La PSU restaba por las malas y Chile lo eliminó. Aquí respondes con las dos reglas y ves cómo cambia un ranking.",
-    },
-    {
-        ruta: "/investigacion/territorio", nombre: "Qué cambió aquí", pregunta: "¿Puede una IA ver qué cambió en un lugar?", hacer: "Comparar los años", toma: "Dos minutos", busca: "satélite mapa antes y después alphaearth sentinel mapbiomas laguna aculeo incendio santa juana peñuelas pudahuel desierto territorio cambio suelo sequía",
-        resumen: "Una laguna que se seca y vuelve, dos incendios y un desierto quieto, vistos desde el satélite. El modelo marca lo que cambió y aquí está cuánto acierta.",
     },
     {
         ruta: "/investigacion/teclado", nombre: "Tu teclado te delata", pregunta: "¿Te delata el ruido de tu teclado?", hacer: "Escuchar y probar", toma: "Cuatro minutos", busca: "teclado sonido teclas micrófono espiar clave contraseña videollamada zoom acoustic side channel keyboard skaid audio ruido",
