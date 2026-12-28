@@ -1,76 +1,14 @@
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { DEFAULT_TOOL_REGISTRY } from "../../src/lib/tool-registry";
 import { ESTUDIOS_HERRAMIENTAS } from "../../src/lib/como-se-hizo-herramientas";
-import { CON_IA, METODO, PRUEBAS_MINIMO } from "../../src/lib/como-se-hizo";
+import { CON_IA, METODO } from "../../src/lib/como-se-hizo";
+import { problemas } from "./como-se-hizo-textos";
 
 /**
  * «Cómo se hizo» (docs/superpowers/specs/2026-11-24-como-se-hizo-design.md): cada herramienta muestra su estudio y
  * /como-se-hizo reúne el método. Las de «datos» no necesitan servidor; las de «en el sitio», sí (las fichas de productos
  * importan la edición del índice, un JSON que el cargador de las pruebas no lee: se revisan en la página).
  */
-const CAMPOS = ["para", "reviso", "funciona", "comprueba"] as const;
-/** Relleno con tono de IA o de venta (diseño del catálogo, 21-11-2026, y reglas del sitio). */
-const VETADAS = /intuitiv|potente|perfect[oa]|ideal para|optimizad|control total|privacidad total|sin esfuerzo|revolucionari|f[áa]cil(mente)?\b|incre[íi]ble|robust[oa]|de [úu]ltima generaci[óo]n|→/i;
-/** Palabras en mayúsculas sostenidas: solo siglas conocidas. */
-const SIGLAS = new Set(["PDF", "GS1", "OCR", "CMF", "W3C", "MP", "ASCII", "EXIF", "JSON", "HTML", "HTTPS", "HTTP", "DMARC", "DNSSEC", "SVG", "PNG", "JPEG", "WEBP", "AVIF", "UTF", "CIDR", "VLSM", "IPV4", "IPV6", "SHA", "HMAC", "UUID", "RFC", "NIST", "OWASP", "IANA", "WHATWG", "AFP", "UF", "UTM", "IVA", "RUT", "SII", "LIR", "BCN", "API", "ECMA", "ISO", "IEC", "LSB", "MIME", "CMYK", "RGBA", "HSL", "URL", "URLS", "CSV", "SIES", "PNGS", "JWT", "JWTS", "DNS", "TXT", "SPF", "DKIM", "MX", "QR", "ICO", "GIF", "BMP", "TIFF", "HEIC", "WASM", "ONNX", "SINIM", "LCP", "AA",
-    "JPG", "ZIP", "KB", "HD", "HEX", "RGB", "CSS", "MECARD", "BIP", "README", "ITU", "BT", "UTC", "BIPM", "UAI", "DL", "EE", "UU",
-    "GPS", "CIPA", "DC", "XMP", "SP", "SSH", "MITRE", "ATT", "CK", "IP", "IPV", "TCP", "UDP", "AES", "RSA", "ECDSA", "HS", "RS", "PS", "ES",
-    "IA", "AI", "MB", "GB", "UAX", "UTS", "CVE", "NVD", "VLSM", "TC", "WPA3", "SOA", "NS", "PTR", "CAA", "AAAA", "CNAME", "TTL", "HSTS", "TLS", "SSL", "PEM", "SPA", "URI", "ASN", "DOM", "WPA", "WEP", "OAuth", "IETF",
-    /* marcas y nombres propios */ "TQRCG", "IS", "AFP", "UF", "SII", "BCN", "IPC", "INE", "CV"]);
-const textos = () => [
-    ...Object.entries(ESTUDIOS_HERRAMIENTAS).flatMap(([slug, e]) => CAMPOS.map((c) => [`${slug}.${c}`, e[c]] as const)),
-    ...[CON_IA.resumen, ...CON_IA.filas.map((f) => f.texto)].map((t, i) => [`conIa.${i}`, t] as const),
-    ...METODO.flatMap((m) => [[`metodo.${m.paso}`, `${m.texto} ${m.ejemplo}`] as const]),
-];
-
-function problemas(donde: string, t: string): string[] {
-    const malos: string[] = [];
-    if (VETADAS.test(t)) malos.push(`${donde}: «${t.match(VETADAS)![0]}»`);
-    if (/\p{Extended_Pictographic}/u.test(t)) malos.push(`${donde}: emoji`);
-    for (const [p] of t.matchAll(/\b[A-ZÁÉÍÓÚÑ]{2,}[0-9]*\b/g)) if (!SIGLAS.has(p) && !SIGLAS.has(p.replace(/[0-9]+$/, ""))) malos.push(`${donde}: «${p}»`);
-    return malos;
-}
-
-test.describe("datos", () => {
-    test("cada herramienta del catálogo tiene su estudio, con las cuatro filas escritas", () => {
-        const sin = DEFAULT_TOOL_REGISTRY.filter((t) => !ESTUDIOS_HERRAMIENTAS[t.slug]).map((t) => t.slug);
-        expect(sin, "herramientas sin «Cómo se hizo»").toEqual([]);
-        for (const [slug, e] of Object.entries(ESTUDIOS_HERRAMIENTAS)) {
-            expect(DEFAULT_TOOL_REGISTRY.some((t) => t.slug === slug), `${slug} no está en el catálogo`).toBe(true);
-            for (const c of CAMPOS) expect(e[c].trim().length, `${slug}.${c}`).toBeGreaterThan(20);
-        }
-    });
-
-    test("sin relleno, sin «→», sin emojis y sin mayúsculas sostenidas que no sean siglas", () => {
-        expect(textos().flatMap(([donde, t]) => problemas(donde, t))).toEqual([]);
-    });
-
-    test("corto: ninguna fila pasa de 60 palabras", () => {
-        const largas = textos().filter(([, t]) => t.split(/\s+/).length > 60).map(([d, t]) => `${d} (${t.split(/\s+/).length})`);
-        expect(largas).toEqual([]);
-    });
-
-    test("las fuentes son direcciones https, sin repetir en una misma ficha", () => {
-        for (const [donde, fuentes] of Object.entries(ESTUDIOS_HERRAMIENTAS).map(([slug, e]) => [slug, e.fuentes] as const)) {
-            for (const f of fuentes) {
-                expect(new URL(f.url).protocol, `${donde}: ${f.url}`).toBe("https:");
-                expect(f.nombre.trim().length, `${donde}: nombre de ${f.url}`).toBeGreaterThan(3);
-            }
-            expect(new Set(fuentes.map((f) => f.url)).size, donde).toBe(fuentes.length);
-        }
-    });
-
-    test(`«más de ${PRUEBAS_MINIMO} pruebas» sigue siendo cierto`, () => {
-        // Cada test( escrito cuenta una vez, aunque corra en un ciclo: el número real es mayor.
-        const dir = join(process.cwd(), "tests", "e2e");
-        const total = readdirSync(dir).filter((f) => f.endsWith(".spec.ts"))
-            .reduce((n, f) => n + [...readFileSync(join(dir, f), "utf8").matchAll(/^\s*test\(/gm)].length, 0);
-        expect(total).toBeGreaterThan(PRUEBAS_MINIMO);
-    });
-
-});
 
 test.describe("en el sitio", () => {
     test("una herramienta muestra «Cómo se hizo» en el HTML del servidor, antes de la guía", async ({ request }) => {

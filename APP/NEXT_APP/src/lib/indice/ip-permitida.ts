@@ -1,6 +1,6 @@
 /**
  * A qué direcciones puede conectarse el revisor público, y cómo se agrupa una IP para su límite de uso.
- * Sin dependencias de Node (lo prueban las pruebas puras de tests/e2e/indice-revision.spec.ts).
+ * Sin dependencias de Node (lo prueban las pruebas puras de tests/e2e/indice-revision-logica.spec.ts).
  */
 import { ipConInversaPublica, leerIPv6 } from "@/lib/tools/dns-consulta";
 

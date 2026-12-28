@@ -1,7 +1,7 @@
 /**
  * Índice de la Web Chilena, edición 2026-12: lo que se lee de cada portada para las dimensiones nuevas (buscadores,
  * IA, privacidad, correo). Funciones puras y sin imports: las usa el medidor (scripts/indice/medir.mjs) directo con
- * Node, y las pruebas (tests/e2e/indice-dimensiones.spec.ts).
+ * Node, y las pruebas (tests/e2e/indice-dimensiones-logica.spec.ts).
  * Diseño: docs/superpowers/specs/2026-11-23-indice-ampliado-design.md
  */
 

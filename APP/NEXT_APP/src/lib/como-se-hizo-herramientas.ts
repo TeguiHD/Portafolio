@@ -528,7 +528,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Estudiar tratando de recordar en vez de releer, con preguntas que salen de los propios apuntes.",
         reviso: "Dos estudios sobre memoria: recordar un texto deja más que releerlo cuando la prueba es días después, y conviene separar más los repasos mientras más lejos esté la prueba. Descarté que un modelo escribiera las preguntas, porque puede inventar un dato y quien estudia no tiene cómo saberlo.",
         funciona: "Con reglas escritas que buscan definiciones, nombres y años en frases que se entienden solas. El calendario es FSRS, de código abierto. Todo corre y se guarda en tu navegador.",
-        comprueba: "Con tres exámenes, siempre en artículos de Wikipedia que las reglas no habían visto y revisados sin saber cómo se hicieron. En el primero sirvieron 64 de 136 preguntas y en el segundo 123 de 213, así que cambié las reglas dos veces. En el tercero sirvieron 116 de 152, el 76 %. Las revisó un modelo de IA, uno solo, y dudó en 17. No está probado con apuntes de clases ni con personas estudiando.",
+        comprueba: "Con tres exámenes en artículos de Wikipedia que las reglas no habían visto. Sirvieron 64 de 136 preguntas, luego 123 de 213 y, tras cambiar las reglas dos veces, 116 de 152, el 76 %. Las revisó un modelo de IA, uno solo, y dudó en 17. No está probado con apuntes de clases ni con personas estudiando.",
         fuentes: [
             { nombre: "Recordar rinde más que releer (Roediger y Karpicke, 2006)", url: "https://pubmed.ncbi.nlm.nih.gov/16507066/" },
             { nombre: "Cuánto separar los repasos (Cepeda y otros, 2008)", url: "https://pubmed.ncbi.nlm.nih.gov/19076480/" },
@@ -540,7 +540,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Saber hasta cuándo se puede responder una carta oficial sin tener que descifrarla entera.",
         reviso: "Las reglas para contar plazos en cada ámbito, leídas en LeyChile, y cómo las aplican Contraloría, Impuestos Internos, la Dirección del Trabajo y la Corte Suprema. Donde la ley no es clara se usa la lectura que vence antes.",
         funciona: "Con reglas escritas, no con un modelo: busca plazos, fechas, montos y advertencias en el texto y calcula con el mismo calendario de feriados de la calculadora de días hábiles. Todo corre en tu navegador.",
-        comprueba: "Con 60 textos chilenos reales (cartas, avisos, formularios y guías), marcados por separado con ayuda de un modelo de IA: 20 para ajustar las reglas y 40 que se abrieron una sola vez, al final. En esas 40 encontró 38 de los 40 plazos de quien las recibe, mostró 8 de sobra y no inventó ninguno en las 6 que no traían. Le fue mal en dos cosas: tomó como tuyos los 17 plazos que le tocaban a la institución, y reconoció 11 de las 29 consecuencias. Corregí ambas reglas después, y todavía no las mido con cartas nuevas.",
+        comprueba: "Con 40 textos chilenos reales, abiertos solo al final y marcados con ayuda de un modelo de IA. Encontró 38 de los 40 plazos de quien los recibe y mostró 8 de sobra. Tomó como tuyos los 17 de la institución y reconoció 11 de 29 consecuencias: corregí ambas reglas y todavía no las vuelvo a medir.",
         fuentes: [
             { nombre: "Ley 19.880, plazos ante el Estado (BCN)", url: "https://www.bcn.cl/leychile/navegar?idNorma=210676&idParte=8512607" },
             { nombre: "Código de Procedimiento Civil, artículo 66 (BCN)", url: "https://www.bcn.cl/leychile/navegar?idNorma=22740&idParte=8767665" },
