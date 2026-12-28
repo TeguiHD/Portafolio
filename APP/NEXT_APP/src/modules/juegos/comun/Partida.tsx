@@ -187,6 +187,7 @@ export function Partida(p: PropsPartida) {
                     {enlace
                         ? <button type="submit" className="boton lleno" autoFocus onClick={d.revancha} disabled={d.pedida || d.solo}>{textoRevancha}</button>
                         : <button type="submit" className="boton lleno" autoFocus onClick={p.alJugarOtra}>Jugar otra</button>}
+                    {p.contra === "bot" ? <button type="submit" className="boton" onClick={() => p.alContra("enlace")}>Invitar a alguien</button> : null}
                     <button type="submit" className="boton">Ver el tablero</button>
                 </form>
             </dialog>

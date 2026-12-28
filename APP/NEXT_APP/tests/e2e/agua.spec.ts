@@ -45,6 +45,7 @@ test("una guerra completa: termina, lo dice, muestra quién mojó más y ofrece 
     await expect(page.locator(".pt-anuncio")).toHaveText(/^Terminó\. (Ganaste|Perdiste) \d+ a \d+\.$/);
     await expect(page.locator(".pi-cuenta div", { hasText: gano ? "Ganadas" : "Perdidas" }).locator("dd")).toHaveText("1");
     await expect(page.locator(".ga-tabla li")).toHaveCount(3);
+    await expect(page.getByRole("button", { name: "Invitar a alguien" })).toBeVisible();
     await page.getByRole("button", { name: "La revancha" }).click();
     await expect(estado(page)).toHaveText("En juego");
     await expect(page.locator(".pi-tanteo b").first()).toHaveText("0");

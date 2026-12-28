@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as Puntero } from "react";
 import { azarCon } from "../comun/azar";
-import { Invitacion, Previa, SALA, SinMesa, useCompartirSala } from "../comun/Invitacion";
+import { Invitacion, InvitarAlFin, Previa, SALA, SinMesa, useCompartirSala } from "../comun/Invitacion";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta } from "../comun/marcador";
 import { Glifo } from "../comun/glifos";
 import { BotonAgrandar, creciendo, llenar } from "../comun/inmersion";
@@ -253,6 +253,7 @@ export function Taca({ enVentana }: PropsEscena) {
                                 {sinGrafica ? <SinMesa alReintentar={() => setIntento((n) => n + 1)} /> : modo === "enlace"
                                     ? <Previa estado={red?.estado ?? null} invitado={invitado ? codigo : null} yo={yo} estan={red?.estan ?? []} max={2} alEntrar={entrar} alCompartir={compartir.compartir} copiado={compartir.copiado} alEmpezar={empezar} otra={momento === "fin"} />
                                     : <button type="button" className="boton lleno" onClick={momento === "pausa" ? seguir : empezar}><Glifo de="empezar" lado={18} />{momento === "pausa" ? "Seguir" : momento === "fin" ? "La revancha" : "Empezar"}</button>}
+                                <InvitarAlFin si={modo === "bot" && momento === "fin"} alInvitar={() => cambiarModo("enlace")} />
                                 {llena ? <button type="button" className="boton linea" onClick={() => agrandar(false)}>Salir</button> : null}
                             </div>
                         ) : null}

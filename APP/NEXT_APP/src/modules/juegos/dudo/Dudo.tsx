@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "re
 import { azarCon } from "../comun/azar";
 import { Glifo } from "../comun/glifos";
 import { BotonAgrandar, creciendo, llenar } from "../comun/inmersion";
-import { Invitacion, Previa, SALA, SinMesa, useCompartirSala } from "../comun/Invitacion";
+import { Invitacion, InvitarAlFin, Previa, SALA, SinMesa, useCompartirSala } from "../comun/Invitacion";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta } from "../comun/marcador";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
@@ -334,7 +334,7 @@ export function Dudo({ enVentana }: PropsEscena) {
                                     : modo === "enlace" && !(visita && momento === "fin" && cuantosHay > 1) ? <Previa estado={red?.estado ?? null} invitado={invitado ? codigo : null} yo={red?.yo ?? 0} estan={red?.estan ?? []} max={6} todosContraTodos alEntrar={entrar} alCompartir={compartir.compartir} copiado={compartir.copiado} alEmpezar={empezar} otra={momento === "fin"} />
                                         : visita ? <button type="button" className="boton lleno" onClick={() => x.sala?.enviar("R")}>Pedir la revancha</button>
                                             : <>{guardada && modo === "bot" && momento === "antes" ? <button type="button" className="boton lleno" onClick={seguirGuardada}>Seguir donde quedaste</button> : null}
-                                                <button type="button" className={`boton ${guardada && modo === "bot" && momento === "antes" ? "linea" : "lleno"}`} onClick={empezar}><Glifo de="empezar" lado={18} />{momento === "fin" ? "La revancha" : guardada && modo === "bot" ? "Empezar otra" : cachoSolo ? "Revolver" : "Empezar"}</button></>}
+                                                <button type="button" className={`boton ${guardada && modo === "bot" && momento === "antes" ? "linea" : "lleno"}`} onClick={empezar}><Glifo de="empezar" lado={18} />{momento === "fin" ? "La revancha" : guardada && modo === "bot" ? "Empezar otra" : cachoSolo ? "Revolver" : "Empezar"}</button><InvitarAlFin si={modo === "bot" && momento === "fin"} alInvitar={() => cambiarModo("enlace")} /></>}
                             </div>
                         ) : null}
                     </div>

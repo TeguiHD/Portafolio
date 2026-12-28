@@ -5,7 +5,7 @@ import { sinMovimiento } from "@/lib/movimiento";
 import { azarCon } from "../comun/azar";
 import { Glifo } from "../comun/glifos";
 import { BotonAgrandar, creciendo, llenar } from "../comun/inmersion";
-import { Invitacion, Previa, SALA, useCompartirSala } from "../comun/Invitacion";
+import { Invitacion, InvitarAlFin, Previa, SALA, useCompartirSala } from "../comun/Invitacion";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta } from "../comun/marcador";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
@@ -280,7 +280,7 @@ export function Carioca({ enVentana }: PropsEscena) {
                                 )}
                                 {cerrada ? (manda ? <button type="button" className="boton lleno" onClick={otraRonda}><Glifo de="empezar" lado={18} />Repartir la siguiente</button> : <p>Espera a que reparta quien creó la sala</p>)
                                     : modo === "enlace" ? <Previa estado={red?.estado ?? null} invitado={invitado ? codigo : null} yo={red?.yo ?? 0} estan={red?.estan ?? []} max={4} todosContraTodos alEntrar={entrar} alCompartir={compartir.compartir} copiado={compartir.copiado} alEmpezar={partir} otra={momento === "fin"} />
-                                        : <>{guardada && momento === "antes" ? <button type="button" className="boton lleno" onClick={() => { seguirGuardada(); if (!enVentana && !llena) agrandar(true); }}>Seguir donde quedaste</button> : null}<button type="button" className={`boton ${guardada && momento === "antes" ? "linea" : "lleno"}`} onClick={partir}><Glifo de="empezar" lado={18} />{momento === "fin" ? "La revancha" : guardada ? "Empezar otra" : "Empezar"}</button></>}
+                                        : <>{guardada && momento === "antes" ? <button type="button" className="boton lleno" onClick={() => { seguirGuardada(); if (!enVentana && !llena) agrandar(true); }}>Seguir donde quedaste</button> : null}<button type="button" className={`boton ${guardada && momento === "antes" ? "linea" : "lleno"}`} onClick={partir}><Glifo de="empezar" lado={18} />{momento === "fin" ? "La revancha" : guardada ? "Empezar otra" : "Empezar"}</button><InvitarAlFin si={modo === "bot" && momento === "fin"} alInvitar={() => cambiarModo("enlace")} /></>}
                             </div>
                         ) : null}
                     </div>

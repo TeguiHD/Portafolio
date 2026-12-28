@@ -43,6 +43,7 @@ test("un partido completo: termina, lo dice, lo cuenta en el marcador y ofrece l
     const como = (await estado(page).textContent())!;
     await expect(page.locator(".pt-anuncio")).toHaveText(new RegExp(`^Terminó\\. ${como} \\d a \\d\\.$`));
     await expect(page.locator(".pi-cuenta div", { hasText: como === "Ganaste" ? "Ganados" : "Perdidos" }).locator("dd")).toHaveText("1");
+    await expect(page.getByRole("button", { name: "Invitar a alguien" })).toBeVisible();
     await page.getByRole("button", { name: "La revancha" }).click();
     await expect(estado(page)).toHaveText("En juego");
     await expect(page.locator(".pi-tanteo b").first()).toHaveText("0");

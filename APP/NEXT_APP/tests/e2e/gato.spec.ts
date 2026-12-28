@@ -92,6 +92,13 @@ test.describe("gato", () => {
         }
     });
 
+    test("al terminar contra el bot se puede invitar a alguien: queda lista la sala por enlace", async ({ page }) => {
+        await page.goto("/juegos/gato"); await jugarHastaElFin(page);
+        await page.getByRole("dialog").getByRole("button", { name: "Invitar a alguien" }).click();
+        await expect(page.getByRole("dialog")).toBeHidden(); await expect(page.getByRole("radio", { name: "Por enlace" })).toBeChecked();
+        await expect(page.getByRole("button", { name: "Crear la sala aquí" })).toBeVisible();
+    });
+
     test("el diálogo de fin sale centrado; el marcador suma y sigue ahí tras recargar", async ({ page }) => {
         await page.goto("/juegos/gato");
         await jugarHastaElFin(page);

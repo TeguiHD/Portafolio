@@ -62,6 +62,12 @@ export function Previa({ estado, invitado, yo, estan, max, conBots, todosContraT
     );
 }
 
+/** Al terminar contra el bot: seguir con una persona. Pasa a jugar por enlace y deja el foco en lo que sigue. */
+export function InvitarAlFin({ si, alInvitar }: { si: boolean; alInvitar(): void }) {
+    if (!si) return null;
+    return <button type="button" className="boton linea pt-invitar" onClick={(e) => { const lugar = e.currentTarget.parentElement; alInvitar(); requestAnimationFrame(() => lugar?.querySelector<HTMLElement>(".pt-previa .boton")?.focus()); }}>Invitar a alguien</button>;
+}
+
 /** Cuando no se pudo dibujar en 3D. A veces le falta al navegador y a veces la tarjeta de video estaba ocupada: se puede probar de nuevo. */
 export function SinMesa({ alReintentar }: { alReintentar(): void }) {
     return <div className="pt-previa"><p role="alert">No se pudo dibujar la mesa en 3D. Cierra otras pestañas con gráficos y prueba de nuevo.</p><button type="button" className="boton lleno" onClick={alReintentar}>Reintentar</button></div>;

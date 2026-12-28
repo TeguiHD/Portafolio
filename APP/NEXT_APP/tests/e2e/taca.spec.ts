@@ -74,6 +74,12 @@ test("un partido completo: termina a los cinco, lo dice, lo cuenta en el marcado
     await expect(estado(page)).toHaveText("En juego");
     await page.clock.runFor(200);
     await expect(page.locator(".pi-tanteo b").last()).toHaveText("0");
+    // Perdida la revancha también, se invita a una persona: queda lista la sala y el foco en su botón.
+    for (let i = 0; i < 1600 && (i % 20 || (await estado(page).textContent()) !== "Perdiste"); i++) await page.clock.fastForward(250);
+    await page.getByRole("button", { name: "Invitar a alguien" }).click(); await page.clock.runFor(200);
+    await expect(page.getByRole("radio", { name: "Por enlace" })).toBeChecked();
+    await expect(page.getByRole("button", { name: "Crear la sala aquí" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Invitar a alguien" })).toHaveCount(0);
 });
 
 test("el nivel y el sonido quedan guardados", async ({ page }) => {

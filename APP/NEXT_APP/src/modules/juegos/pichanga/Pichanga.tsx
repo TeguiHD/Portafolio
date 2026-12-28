@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as Puntero } from "react";
 import { azarCon } from "../comun/azar";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta } from "../comun/marcador";
-import { Invitacion, Previa, SALA, useCompartirSala } from "../comun/Invitacion";
+import { Invitacion, InvitarAlFin, Previa, SALA, useCompartirSala } from "../comun/Invitacion";
 import { Glifo } from "../comun/glifos";
 import { BotonAgrandar, creciendo, llenar } from "../comun/inmersion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
@@ -239,6 +239,7 @@ export function Pichanga({ enVentana }: PropsEscena) {
                                 {modo === "enlace"
                                     ? <Previa estado={red?.estado ?? null} invitado={invitado ? codigo : null} yo={yo} estan={red?.estan ?? []} max={4} conBots alEntrar={entrar} alCompartir={compartir.compartir} copiado={compartir.copiado} alEmpezar={empezar} otra={momento === "fin"} />
                                     : <button type="button" className="boton lleno" onClick={momento === "pausa" ? seguir : empezar}><Glifo de="empezar" lado={18} />{momento === "pausa" ? "Seguir" : momento === "fin" ? "La revancha" : "Empezar"}</button>}
+                                <InvitarAlFin si={modo === "bot" && momento === "fin"} alInvitar={() => cambiarModo("enlace")} />
                                 {llena ? <button type="button" className="boton linea" onClick={() => agrandar(false)}>Salir</button> : null}
                             </div>
                         ) : null}

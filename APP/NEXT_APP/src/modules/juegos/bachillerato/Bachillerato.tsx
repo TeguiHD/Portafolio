@@ -173,7 +173,7 @@ export function Bachillerato({ enVentana }: PropsEscena) {
     let encima: ReactNode = null;
     if (enlace && (!f || red?.estado !== "lista")) encima = <Previa estado={red?.estado ?? null} invitado={invitado ? codigo : null} yo={red?.yo ?? 0} estan={red?.estan ?? []} max={MAX} todosContraTodos nombres={f?.nombres ?? nombres} alEntrar={entrar} alCompartir={compartir.compartir} copiado={compartir.copiado} alEmpezar={() => partir(ritmo)} />;
     else if (!f) encima = <div className="bc-inicio"><p>Sale una letra. Llena las seis casillas antes que el bot y aprieta ¡Basta!</p><div>{ajustes.practico ? <><button type="button" className="boton lleno" onClick={() => partir(ritmo)}>Empezar</button><button type="button" className="boton" onClick={practicar}>Practicar</button></> : <><button type="button" className="boton lleno" onClick={practicar}>Aprender jugando</button><button type="button" className="boton" onClick={() => partir(ritmo)}>Ya sé jugar</button></>}</div></div>;
-    else if (fin) encima = <div className="bc-inicio"><p>{estado}</p>{yo === 0 ? <div><button type="button" className="boton lleno" onClick={() => partir(ritmo)}>Jugar otra</button></div> : <p className="bc-chico">Quien creó la sala puede empezar otra.</p>}</div>;
+    else if (fin) encima = <div className="bc-inicio"><p>{estado}</p>{yo === 0 ? <div><button type="button" className="boton lleno" onClick={() => partir(ritmo)}>Jugar otra</button>{enlace ? null : <button type="button" className="boton" onClick={() => { salir(); guardar({ modo: "enlace" }); }}>Invitar a alguien</button>}</div> : <p className="bc-chico">Quien creó la sala puede empezar otra.</p>}</div>;
 
     return (
         <div ref={raiz} className="pt bc" data-ventana={enVentana || undefined} data-fase={f?.fase}>

@@ -5,7 +5,7 @@ import { modesto } from "@/modules/esquina/equipo";
 import { azarCon } from "../comun/azar";
 import { Glifo } from "../comun/glifos";
 import { BotonAgrandar, creciendo, llenar } from "../comun/inmersion";
-import { Invitacion, Previa, SALA, useCompartirSala } from "../comun/Invitacion";
+import { Invitacion, InvitarAlFin, Previa, SALA, useCompartirSala } from "../comun/Invitacion";
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta } from "../comun/marcador";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
@@ -163,6 +163,7 @@ export function Agua({ enVentana }: PropsEscena) {
                                 {momento === "fin" ? <div className="pi-final"><strong>{titular}</strong> {a} a {b}{tabla.length ? <ol className="ga-tabla">{tabla.map((t) => <li key={t.quien} data-e={equipoDe(t.quien)}>{nombre(t.quien)}<b>{t.suma}</b></li>)}</ol> : null}</div> : null}
                                 {modo === "enlace" ? <Previa estado={red?.estado ?? null} invitado={invitado ? codigo : null} yo={yo} estan={red?.estan ?? []} max={TOTAL} conBots alEntrar={entrar} alCompartir={compartir.compartir} copiado={compartir.copiado} alEmpezar={empezar} otra={momento === "fin"} />
                                     : <button type="button" className="boton lleno" onClick={momento === "pausa" ? seguir : empezar}><Glifo de="empezar" lado={18} />{momento === "pausa" ? "Seguir" : momento === "fin" ? "La revancha" : "Empezar"}</button>}
+                                <InvitarAlFin si={modo === "bot" && momento === "fin"} alInvitar={() => cambiarModo("enlace")} />
                                 {llena ? <button type="button" className="boton linea" onClick={() => agrandar(false)}>Salir</button> : null}
                             </div>
                         ) : null}
