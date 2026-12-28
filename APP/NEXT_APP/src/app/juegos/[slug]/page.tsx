@@ -10,6 +10,7 @@ import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { JUEGOS, juegoPorSlug } from "@/lib/juegos";
 import { Escena } from "@/modules/juegos/Escena";
 import { PrimerToque } from "@/modules/juegos/PrimerToque";
+import { leerCodigo } from "@/modules/juegos/comun/sala";
 import { videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
@@ -20,23 +21,27 @@ import { compartir, conMarca, queQuepa } from "@/lib/seo/compartir";
  * no descarga nada hasta pulsar «Jugar») y, debajo, cómo se juega, los créditos y otro juego.
  * Diseño: docs/superpowers/specs/2026-12-16-juegos-propios-design.md §5.7.
  */
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export function generateStaticParams() {
     return JUEGOS.map((j) => ({ slug: j.slug }));
 }
 export const dynamicParams = false;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-    const j = juegoPorSlug((await params).slug);
+export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
+    const j = juegoPorSlug((await params).slug), { sala } = await searchParams;
     if (!j) return {};
     const titulo = j.nombre.endsWith("?") ? `${j.nombre} Juego en el navegador` : j.genero === "Juego de tablero" && j.multijugador ? `${j.nombre} contra el bot o con un amigo, en el navegador` : j.multijugador ? `${j.nombre}: juega con amigos en el navegador` : j.tipo === "propio" && !j.solitario ? `${j.nombre} contra un bot, en el navegador` : `Jugar ${j.nombre} en el navegador`;
     const descripcion = `${j.resumen}${/enlace/.test(j.resumen) ? "" : ` ${j.detalle}.`} Gratis, sin cuenta ni instalar nada.`;
+    // El enlace de una sala llega por mensaje: ahí se muestra la invitación. Al buscador le toca la página de siempre.
+    const codigo = /enlace/.test(j.detalle) && typeof sala === "string" ? leerCodigo(sala) : null;
+    const tarjeta = codigo ? { titulo: `Te invitan a jugar ${j.nombre.includes(" ") ? `«${j.nombre}»` : j.nombre}`, descripcion: "Abre el enlace y entra a la sala. Gratis, sin cuenta ni instalar nada.", ruta: `/juegos/${j.slug}?sala=${codigo}` }
+        : { titulo, descripcion, ruta: `/juegos/${j.slug}` };
     return {
         title: { absolute: conMarca(titulo) },
         description: queQuepa(descripcion),
         alternates: { canonical: `/juegos/${j.slug}` },
-        ...compartir({ titulo, descripcion, ruta: `/juegos/${j.slug}`, tarjeta: `juego-${j.slug}` }),
+        ...compartir({ ...tarjeta, tarjeta: `juego-${j.slug}` }),
     };
 }
 

@@ -21,6 +21,18 @@ const PAGINAS: [string, string][] = [
     ["/indice-web-chilena", "indice"], ["/indice-web-chilena/metodologia", "indice"], ["/indice-web-chilena/revisa-tu-sitio", "indice"], ["/indice-web-chilena/municipalidades", "indice"],
 ];
 
+test("el enlace de una sala dice que te invitaron, y un código que no sirve deja la página de siempre", async ({ request }) => {
+    for (const juego of ["pool", "garabato", "se-corto-la-luz"]) {
+        const normal = await datos(request, `/juegos/${juego}`), sala = await datos(request, `/juegos/${juego}?sala=K7M2QX`);
+        expect(sala.titulo, juego).toMatch(/^Te invitan a jugar /); expect(sala.tuit).toBe(sala.titulo); expect(sala.imagen).toBe(normal.imagen);
+        // Las redes vuelven a leer la dirección de og:url: sin el código mostrarían el título de siempre.
+        expect(sala.url).toContain(`/juegos/${juego}?sala=K7M2QX`);
+        expect(sala.html).toMatch(new RegExp(`<link rel="canonical" href="[^"?]*/juegos/${juego}"`));
+        for (const mala of ["ab", '"><b>', "K7M2QX9"]) expect((await datos(request, `/juegos/${juego}?sala=${encodeURIComponent(mala)}`)).titulo, mala).toBe(normal.titulo);
+    }
+    expect((await datos(request, "/juegos/solitario?sala=K7M2QX")).titulo).not.toMatch(/invitan/);
+});
+
 test("cada página comparte su propio título, su texto y su imagen", async ({ request }) => {
     const vistos = new Map<string, string>();
     for (const [ruta, tarjeta] of PAGINAS) {
