@@ -48,7 +48,8 @@ test.beforeEach(async () => {
     // El tope de 5 grupos por hora (y los demás) cortaría la suite: cada prueba parte con los contadores en cero.
     const redis = createClient({ url: process.env.REDIS_URL });
     await redis.connect();
-    const llaves = await redis.keys("ratelimit:amigo:*");
+    // También el del proxy (240 por minuto): la suite entera, desde una sola dirección, lo pasa.
+    const llaves = [...await redis.keys("ratelimit:amigo:*"), ...await redis.keys("ratelimit:proxy:*:amigo*")];
     if (llaves.length) await redis.del(llaves);
     await redis.quit();
 });
@@ -256,9 +257,10 @@ test.describe("amigo secreto: zona privada", () => {
         expect(publica.headers()["cache-control"]).toBe("private, no-cache");
         expect(publica.headers()["referrer-policy"]).toBe("strict-origin-when-cross-origin");
         const sw = await (await request.get("/sw.js")).text();
-        expect(sw).toMatch(/\(admin\|cotizacion\|acceso\|cambiar-clave\|aprobar\|amigo-secreto[|)]/);
+        expect(sw).toMatch(/\^\\\/\((?:[^()]*\|)?amigo-secreto[|)][^\n]*\.test\(url\.pathname\)\) return;/);
         const mapa = await (await request.get("/sitemap.xml")).text();
-        expect(mapa).not.toMatch(/<loc>[^<]*\.dev\/amigo-secreto/);
+        expect(mapa).toContain("/herramientas/amigo-secreto</loc>");
+        expect(mapa).not.toMatch(/<loc>https?:\/\/[^/<]+\/amigo-secreto/);
     });
 });
 

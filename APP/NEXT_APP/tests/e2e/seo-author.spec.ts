@@ -19,8 +19,8 @@ test.describe("Página de autor (E-A-T)", () => {
 
     test("/sobre-mi enlaza perfiles externos verificables", async ({ page }) => {
         await page.goto("/sobre-mi");
-        await expect(page.locator('a[href*="github.com"]').first()).toBeVisible();
-        await expect(page.locator('a[href*="linkedin.com"]').first()).toBeVisible();
+        await expect(page.locator('main a[href*="github.com"]').first()).toBeVisible();
+        await expect(page.locator('main a[href*="linkedin.com"]').first()).toBeVisible();
     });
 
     test("/sobre-mi está en el sitemap", async ({ request }) => {

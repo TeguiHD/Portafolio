@@ -48,7 +48,8 @@ async function entrarComo(browser: Browser, fragmento: string, opciones: Paramet
 test.beforeEach(async () => {
     const redis = createClient({ url: process.env.REDIS_URL });
     await redis.connect();
-    const llaves = await redis.keys("ratelimit:amigo:*");
+    // También el del proxy (240 por minuto): la suite entera, desde una sola dirección, lo pasa.
+    const llaves = [...await redis.keys("ratelimit:amigo:*"), ...await redis.keys("ratelimit:proxy:*:amigo*")];
     if (llaves.length) await redis.del(llaves);
     await redis.quit();
 });

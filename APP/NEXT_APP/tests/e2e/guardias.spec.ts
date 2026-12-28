@@ -9,7 +9,7 @@ import { esRutaTrampa } from "../../src/lib/rutas-trampa";
  */
 const RAIZ = join(import.meta.dirname, "../../src"), APP = join(RAIZ, "app");
 const archivos = (d: string): string[] => readdirSync(d, { withFileTypes: true, recursive: true }).filter((e) => e.isFile() && /\.tsx?$/.test(e.name)).map((e) => join(e.parentPath, e.name));
-const GUARDIA = /\b(verify\w*ForApi|negarSin|verifySession|verifyAdmin|verifySuperAdmin|accesoFinanzas|conPermiso|requirePermission|requireAdmin|hasValidInternalSecret|withApiSecurity|secureApi\w*|apiSecurity\w*|auth|autoriza\w*|leerSesion\w*|sesionPortal\w*)\(/;
+const GUARDIA = /\b(verify\w*ForApi|cuentaActual|negarSin|verifySession|verifyAdmin|verifySuperAdmin|accesoFinanzas|conPermiso|requirePermission|requireAdmin|hasValidInternalSecret|withApiSecurity|secureApi\w*|apiSecurity\w*|auth|autoriza\w*|leerSesion\w*|sesionPortal\w*)\(/;
 
 /** Públicas a propósito. */
 const PUBLICAS: Record<string, string> = {
@@ -17,6 +17,11 @@ const PUBLICAS: Record<string, string> = {
     "api/auth/llaves/entrar": "es el ingreso con llave de acceso",
     "api/contact": "formulario de contacto, con límite por IP",
     "api/health": "estado del servidor, sin datos",
+    "api/plan/aviso": "avisos de Mercado Pago, con su firma",
+    "api/plan/cuenta": "crea una cuenta del plan, con límite por IP; con el plan apagado no existe",
+    "api/plan/entrar": "es el ingreso del plan, con límite por IP; con el plan apagado no existe",
+    "api/plan/estado": "dice si hay plan que ofrecer",
+    "api/plan/salir": "cierra la sesión del plan en este navegador",
     "api/indice/revisar": "revisa un sitio público, con límite por IP",
     "api/tools/dns": "consulta DNS pública, con límite por IP",
     "api/tools/regex-ai": "ayuda de regex, con límite por IP",
@@ -62,15 +67,19 @@ test("cada acción del panel pide sesión: se pueden llamar desde fuera aunque l
 });
 
 test("sin sesión, la API privada contesta 401 o 403 y no entrega datos", async ({ request, baseURL }) => {
+    // Son más de 50 pedidos seguidos, el tope del panel por minuto: van repartidos en direcciones de documentación (RFC 3849).
+    const corrida = (Date.now() % 0xffff).toString(16);
     const privadas = rutas.filter((r) => !publica(r.nombre)); expect(privadas.length).toBeGreaterThan(15);
-    const mal: string[] = [];
+    // Con el plan pagado apagado, suscribirse contesta que no existe antes de mirar la cuenta.
+    const apagado = "POST /api/plan/suscripcion → 404";
+    const mal: string[] = []; let van = 0;
     for (const r of privadas) for (const metodo of funciones(r.codigo).filter((q) => q.sale && /^(GET|POST|PUT|PATCH|DELETE)$/.test(q.nombre)).map((q) => q.nombre)) {
         if (`${metodo} /${r.nombre}` in METODOS_PUBLICOS) continue;
         const url = `/${r.nombre.replace(/\[[^\]]+\]/g, "00000000-0000-4000-8000-000000000000")}`;
-        const x = await request.fetch(url, { method: metodo, headers: { origin: baseURL!, "content-type": "application/json" }, data: metodo === "GET" ? undefined : {}, maxRedirects: 0 });
+        const x = await request.fetch(url, { method: metodo, headers: { origin: baseURL!, "content-type": "application/json", "cf-connecting-ip": `2001:db8:${corrida}:${Math.floor(van++ / 30).toString(16)}::1` }, data: metodo === "GET" ? undefined : {}, maxRedirects: 0 });
         if (![401, 403].includes(x.status())) mal.push(`${metodo} ${url} → ${x.status()}`);
     }
-    expect(mal).toEqual([]);
+    expect(mal.filter((m) => m !== apagado)).toEqual([]);
 });
 
 test("ninguna ruta propia calza con las trampas para rastreadores (exportar las finanzas daba 404 por eso)", () => {

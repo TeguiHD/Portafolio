@@ -19,6 +19,8 @@ test("con el teclado se apunta y se suelta; sola no pasa nada", async ({ page })
 test("soltar varias junta frutas y suma puntos", async ({ page }) => {
     test.slow();
     await abrir(page);
+    // El juego crece al empezar: medido a medio camino, los clics caían fuera del cajón.
+    await expect(page.locator("html")).not.toHaveAttribute("data-crece");
     const b = (await page.locator(".fr-cajon").boundingBox())!;
     for (let i = 0; i < 14; i++) { await page.mouse.click(b.x + b.width / 2, b.y + b.height * 0.3); await page.waitForTimeout(620); }
     await expect.poll(async () => Number((await page.locator(".fr-puntos b").innerText()).replace(/\D/g, "")), { timeout: 10_000 }).toBeGreaterThan(0);
