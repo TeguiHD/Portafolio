@@ -19,7 +19,7 @@ export function masCercano<T extends { la: number; lo: number }>(la: number, lo:
 export interface ArchivoComunas { escala: number; arcos: number[][]; comunas: { c: number; n: string; a: number[][] }[] }
 export interface Comuna { c: number; n: string }
 
-/** No viene en el archivo de la Biblioteca del Congreso; es la comuna 346. Límites del Territorio Chileno Antártico, D.S. 1.747 de 1940. */
+/** La comuna 346 no viene en el archivo de la Biblioteca del Congreso. El territorio que Chile reclama va de 53° a 90° O y no fija límite norte: aquí, 60° S. */
 const ANTARTICA = { c: 12202, n: "Antártica" }, enAntartica = (la: number, lo: number) => la <= -60 && lo >= -90 && lo <= -53;
 
 export class Comunas {
