@@ -13,8 +13,9 @@ const leer = <T,>(clave: string): T | null => { try { return JSON.parse(localSto
 const guardar = (clave: string, v: unknown) => { try { localStorage.setItem(clave, JSON.stringify(v)); } catch { /* sin almacenamiento: vale para esta visita */ } };
 
 const dias = (n: number) => (n <= 0 ? "hoy" : n === 1 ? "ayer" : `hace ${n} días`);
+const [DIA, DIA_Y_AÑO] = [{}, { year: "numeric" } as const].map((x) => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", ...x, timeZone: "UTC" })) as [Intl.DateTimeFormat, Intl.DateTimeFormat];
 /** Con el año solo si no es el del catálogo. */
-const fechaCon = (al: string) => (iso: string) => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", ...(iso.slice(0, 4) === al.slice(0, 4) ? {} : { year: "numeric" }), timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+const fechaCon = (al: string) => (iso: string) => (iso.slice(0, 4) === al.slice(0, 4) ? DIA : DIA_Y_AÑO).format(new Date(`${iso}T12:00:00Z`));
 const cuantas = (n: number) => (n === 1 ? "Una falla en uso" : `${n} fallas en uso`);
 
 /** Dónde va cada falla en el dibujo: el ángulo es el programa; la distancia, los días que lleva conocida. */

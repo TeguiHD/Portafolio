@@ -3,6 +3,7 @@
  * y de dónde sale la regla (el «estudio» que muestran la metodología y cada ficha). El tono es el de los doce
  * controles de revision.ts: el dato dice lo que dice.
  */
+import { recordar, type SitioMedido } from "./calculos";
 import { CONTROLES } from "./revision";
 
 export type IdDimension = "velocidad" | "buscadores" | "ia" | "seguridad" | "correo" | "privacidad" | "directorios";
@@ -115,14 +116,18 @@ export const DIMENSIONES: DimensionTexto[] = [
 export const dimensionPorId = (id: IdDimension) => DIMENSIONES.find((d) => d.id === id)!;
 
 /** Cuántos sitios cumplen cada control de una dimensión (entre los que tienen esa dimensión medida). */
-export function cumplimientoDimension(sitios: import("./calculos").SitioMedido[], id: Exclude<IdDimension, "velocidad">) {
-    const con = sitios.filter((s) => s.dim?.[id]);
-    const d = dimensionPorId(id);
-    return d.controles
-        .map((k) => {
-            const total = con.filter((s) => k.id in (s.dim![id]!.c as Record<string, boolean>)).length;
-            const cumplen = con.filter((s) => (s.dim![id]!.c as Record<string, boolean>)[k.id] === true).length;
-            return { id: k.id, nombre: k.nombre, cumplen, total, pct: total ? Math.round((cumplen / total) * 100) : 0 };
-        })
-        .filter((f) => f.total > 0);
-}
+type DimensionConControles = Exclude<IdDimension, "velocidad">;
+const cumplimientos = /* @__PURE__ */ recordar((sitios: SitioMedido[]) => {
+    const por = new Map<DimensionConControles, { id: string; nombre: string; cumplen: number; total: number; pct: number }[]>();
+    for (const d of DIMENSIONES) {
+        if (d.id === "velocidad") continue;
+        const id = d.id, cuentas = new Map(d.controles.map((k) => [k.id, { cumplen: 0, total: 0 }]));
+        for (const s of sitios) {
+            const c = s.dim?.[id]?.c as Record<string, boolean> | undefined;
+            if (c) for (const [k, n] of cuentas) if (k in c) { n.total++; if (c[k] === true) n.cumplen++; }
+        }
+        por.set(id, d.controles.map((k) => ({ id: k.id, nombre: k.nombre, ...cuentas.get(k.id)! })).filter((f) => f.total > 0).map((f) => ({ ...f, pct: Math.round((f.cumplen / f.total) * 100) })));
+    }
+    return por;
+});
+export const cumplimientoDimension = (sitios: SitioMedido[], id: DimensionConControles) => cumplimientos(sitios).get(id)!;

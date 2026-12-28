@@ -3,7 +3,8 @@ import { NOVEDADES } from "@/lib/novedades";
 import { RUTA_NOVEDADES } from "@/lib/novedades-atom";
 import { Vista } from "@/modules/landing/viva/Vista";
 
-const fecha = (dia: string) => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", timeZone: "UTC" }).format(new Date(`${dia}T12:00:00Z`)).replace(".", "");
+const DIA = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", timeZone: "UTC" });
+const fecha = (dia: string) => DIA.format(new Date(`${dia}T12:00:00Z`)).replace(".", "");
 /** Dos de cada tipo, para que una tanda de juegos no tape los estudios; después, por fecha. */
 const ELEGIDAS = (["Índice", "Estudio", "IA", "Juego"] as const).flatMap((t) => NOVEDADES.filter((n) => n.tipo === t).slice(0, 2)).sort((a, b) => b.fecha.localeCompare(a.fecha));
 
