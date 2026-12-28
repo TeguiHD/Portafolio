@@ -9,6 +9,7 @@ import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { CUANTOS_CASOS } from "@/lib/ia";
 import { LINEAS } from "@/lib/investigacion";
+import { BofedalChico } from "@/modules/investigacion/bofedal/Chico";
 import { Grafico } from "@/modules/investigacion/calibracion/Calibracion";
 import { Franja } from "@/modules/investigacion/hora/Franja";
 import { Yema } from "@/modules/investigacion/huella/Huella";
@@ -17,6 +18,8 @@ import { SIMPLEQA } from "@/modules/investigacion/lecturas";
 import { AlumnasChico, BalanzaChica, RioChico, VenenoChico } from "@/modules/investigacion/figuras-nuevas";
 import { Curvas } from "@/modules/investigacion/ruido/Ruido";
 import { TecleoChico } from "@/modules/investigacion/teclado/Chico";
+import { PizzaChica } from "@/modules/investigacion/pizza/Chico";
+import { TerremotosChico } from "@/modules/investigacion/terremotos/Chico";
 import { TerritorioChico } from "@/modules/investigacion/territorio/Chico";
 import { estimulo } from "@/modules/investigacion/hmi/ensayo";
 import { PantallaHmi } from "@/modules/investigacion/hmi/PantallaHmi";
@@ -25,17 +28,20 @@ import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/juegos/juegos.css";
 import "@/modules/investigacion/investigacion.css";
 import "@/modules/investigacion/figuras.css";
+import "@/modules/investigacion/bofedal/bofedal.css";
 import "@/modules/investigacion/hora/hora.css";
 import "@/modules/investigacion/idiomas/idiomas.css";
 import "@/modules/investigacion/invisible/invisible.css";
 import "@/modules/investigacion/ruido/ruido.css";
 import "@/modules/investigacion/teclado/teclado.css";
+import "@/modules/investigacion/pizza/pizza.css";
+import "@/modules/investigacion/terremotos/terremotos.css";
 import "@/modules/investigacion/territorio/territorio.css";
 import { compartir } from "@/lib/seo/compartir";
 
 /** /investigacion: preguntas con una prueba que cualquiera puede hacer. */
 const TITULO = "Investigación: pruebas que puedes hacer tú";
-const DESCRIPCION = "Dieciséis estudios que corren en tu navegador: envenena un modelo, enséñale a leer con ruido, engaña a una red neuronal y opera una planta. Con sus datos.";
+const DESCRIPCION = "Diecinueve estudios que corren en tu navegador: envenena un modelo, enséñale a leer con ruido, engaña a una red neuronal y opera una planta. Con sus datos.";
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -96,6 +102,9 @@ const FIGURAS: Record<string, ReactNode> = {
     "/investigacion/subliminal": <AlumnasChico />,
     "/investigacion/adivinar": <BalanzaChica />,
     "/investigacion/teclado": <TecleoChico />,
+    "/investigacion/terremotos": <TerremotosChico />,
+    "/investigacion/pizza": <PizzaChica />,
+    "/investigacion/bofedal": <BofedalChico />,
     "/investigacion/territorio": <TerritorioChico />,
     "/investigacion/veneno": <VenenoChico />,
 };

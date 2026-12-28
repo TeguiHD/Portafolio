@@ -1,0 +1,21 @@
+/* /investigacion/pizza (prefijo pz-): cien noches al azar, dibujadas como pizzas. */
+.pz { --masa: #a85a17; } :root:not([data-tema="claro"]) .pz { --masa: #e39a48; }
+.pz { display: grid; gap: 28px clamp(28px, calc(4vw / var(--z, 1)), 60px); } .pz > * { min-width: 0; } .pz :is(h2, h3, p, ul) { margin: 0; padding: 0; }
+.pz-noches { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: clamp(5px, calc(.9vw / var(--z, 1)), 12px); align-content: start; }
+:is(.pz-noches, .pz-famosas) i { display: block; aspect-ratio: 1; box-sizing: border-box; border: 1.5px solid var(--linea-2); border-radius: 50%; transition: background-color .25s, border-color .25s, scale .25s cubic-bezier(.3, 1.6, .5, 1); }
+/* La pizza llena: borde de masa, queso y tres rodajas. */
+:is(.pz-noches, .pz-famosas) i[data-si] { border: 0; scale: 1.04; background: radial-gradient(circle at 36% 34%, #b3261e 0 13%, transparent 14%), radial-gradient(circle at 67% 45%, #b3261e 0 13%, transparent 14%), radial-gradient(circle at 44% 69%, #b3261e 0 13%, transparent 14%), radial-gradient(circle, #f7c948 0 58%, #c98233 60%); }
+.pz-lado { display: grid; align-content: start; justify-items: start; gap: 14px; color: var(--mut); font-size: 17px; line-height: 1.5; } .pz-lado b { color: var(--txt); font-variant-numeric: tabular-nums; }
+.pz h2 { color: var(--txt); font-size: clamp(24px, calc(2.6vw / var(--z, 1)), 34px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; text-wrap: balance; }
+.pz-cuenta { font-size: 19px; white-space: nowrap; } .pz-cuenta b { font-size: 1.35em; letter-spacing: -.02em; }
+.pz input[type="range"] { width: 100%; height: 44px; margin: -8px 0 0; accent-color: var(--masa); cursor: ew-resize; touch-action: pan-y; }
+.pz-famosas { display: grid; align-content: end; gap: 14px; color: var(--mut); font-size: 17px; line-height: 1.5; } .pz-famosas h3 { color: var(--txt); font-size: 20px; font-weight: 700; letter-spacing: -.015em; } .pz-famosas p { max-width: 68ch; min-height: 7.5em; }
+.pz-famosas ul { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 8px; } .pz-famosas li { display: grid; justify-items: center; gap: 8px; font-size: 14px; line-height: 1.3; text-align: center; } .pz-famosas i { width: 46px; }
+.pz-dice { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pz-tabla { max-width: 720px; margin: 16px 0 22px; } .pz-tabla :is(td, thead th:not(:first-child)) { text-align: right; font-variant-numeric: tabular-nums; }
+.pz-chica { max-width: 460px; margin-inline: auto; }
+@media (max-width: 359px) { .pz-cuenta { font-size: 17px; } }
+@media (min-width: 390px) { .pz-famosas p { min-height: 6em; } }
+@media (min-width: 700px) { .pz-famosas p { min-height: 3em; } }
+@media (min-width: 900px) { .pz { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .pz-noches:not(.pz-chica) { grid-row: 1 / 3; } .pz-famosas { grid-column: 2; } .pz-famosas ul { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { :is(.pz-noches, .pz-famosas) i { transition: none; } }

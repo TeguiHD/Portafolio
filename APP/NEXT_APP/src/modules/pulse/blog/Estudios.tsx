@@ -7,12 +7,18 @@ import { AlumnasChico, BalanzaChica, RioChico, VenenoChico } from "@/modules/inv
 import { Franja } from "@/modules/investigacion/hora/Franja";
 import { Cuadros, deMuestra } from "@/modules/investigacion/idiomas/Cuadros";
 import { TecleoChico } from "@/modules/investigacion/teclado/Chico";
+import { BofedalChico } from "@/modules/investigacion/bofedal/Chico";
+import { PizzaChica } from "@/modules/investigacion/pizza/Chico";
+import { TerremotosChico } from "@/modules/investigacion/terremotos/Chico";
 import { TerritorioChico } from "@/modules/investigacion/territorio/Chico";
 import { EstudiosLista } from "@/modules/pulse/blog/EstudiosLista";
 import "@/modules/investigacion/figuras.css";
 import "@/modules/investigacion/hora/hora.css";
 import "@/modules/investigacion/idiomas/idiomas.css";
 import "@/modules/investigacion/teclado/teclado.css";
+import "@/modules/investigacion/bofedal/bofedal.css";
+import "@/modules/investigacion/pizza/pizza.css";
+import "@/modules/investigacion/terremotos/terremotos.css";
 import "@/modules/investigacion/territorio/territorio.css";
 import "@/modules/pulse/blog/estudios.css";
 
@@ -32,6 +38,9 @@ const Tokens = () => <div className="inv-tokens" aria-hidden="true"><p>En inglé
 
 /** Cada estudio con la figura que lo resume. Uno nuevo entra solo al blog cuando se le pone la suya. */
 const FIGURAS: Record<string, ReactNode> = {
+    "/investigacion/terremotos": <TerremotosChico />,
+    "/investigacion/pizza": <PizzaChica />,
+    "/investigacion/bofedal": <BofedalChico />,
     "/investigacion/territorio": <TerritorioChico />,
     "/investigacion/teclado": <TecleoChico />,
     [RUTA_DMARC]: <Municipalidades />,

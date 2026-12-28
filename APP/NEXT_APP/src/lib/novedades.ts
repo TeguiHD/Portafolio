@@ -10,7 +10,7 @@ import { JUEGOS } from "./juegos";
 export interface Novedad { ruta: string; titulo: string; resumen: string; fecha: string; tipo: "Estudio" | "IA" | "Juego" | "Índice" | "Sitio" }
 
 const FECHAS = Object.fromEntries(Object.entries({
-    "2026-12-28": ["/ia/subtitula", "/investigacion/territorio", "/juegos/antes-o-despues", "/investigacion/teclado"],
+    "2026-12-28": ["/investigacion/terremotos", "/investigacion/pizza", "/investigacion/bofedal", "/ia/subtitula", "/investigacion/territorio", "/juegos/antes-o-despues", "/investigacion/teclado"],
     "2026-12-26": ["/juegos/batalla-naval", "/juegos/solitario", "/juegos/se-corto-la-luz", "/juegos/garabato", "/juegos/cinco-letras", "/juegos/bachillerato"],
     "2026-12-25": ["/ia/traduce", "/ia/subraya", "/ia/letra-chica", "/ia/angulo"],
     "2026-12-24": ["/juegos/guerra-de-agua", "/juegos/carioca", "/investigacion/veneno", "/investigacion/subliminal", "/investigacion/ruido", "/investigacion/invisible", "/investigacion/idiomas", "/investigacion/hora", "/investigacion/adivinar", "/investigacion/acertijo", "/ia/trino", "/ia/sin-manos", "/ia/oido", "/ia/limpia", "/ia/encuentra", "/ia/cuenta", "/ia/colorea", "/ia/boleta"],

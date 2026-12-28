@@ -18,6 +18,7 @@
 .inv-huellas { display: block; width: min(100%, 250px); margin-inline: auto; }
 @media (min-width: 900px) { .inv-lineas > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
+.inv .jg-texto > h3 { margin: 34px 0 0; color: var(--txt); font-size: clamp(20px, calc(1.9vw / var(--z, 1)), 24px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
 .inv-cita { margin-top: clamp(30px, calc(3.4vw / var(--z, 1)), 44px); padding-top: 22px; border-top: 1px solid var(--linea); } .inv-cita h3 { margin: 0 0 10px; font-size: 20px; font-weight: 700; letter-spacing: -.015em; } .inv-cita .jg-puntos + h3 { margin-top: 26px; }
 .inv-cita > p { margin: 0; max-width: 68ch; color: var(--mut); font-size: 16.5px; line-height: 1.6; } .inv-cita cite { color: var(--txt); } .inv-cita span { overflow-wrap: anywhere; }
 

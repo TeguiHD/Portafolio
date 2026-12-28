@@ -1,0 +1,33 @@
+/* /investigacion/terremotos (prefijo te-): una alarma puesta sobre 41 años de sismos, la luna y las réplicas de 2010. */
+.te, .te-chica, .te-luna, .te-replicas { --falso: #c2570c; --acierto: #0e8f7e; --replica: #64748b; }
+:root:not([data-tema="claro"]) :is(.te, .te-chica, .te-luna, .te-replicas) { --falso: #f08c3e; --acierto: #35c9b4; --replica: #64748b; }
+.te { display: grid; gap: 26px; } .te > * { min-width: 0; } .te :is(h2, h3, p, ul) { margin: 0; padding: 0; }
+.te-cabeza { display: grid; gap: 18px clamp(28px, calc(4vw / var(--z, 1)), 60px); }
+.te h2 { color: var(--txt); font-size: clamp(24px, calc(2.6vw / var(--z, 1)), 34px); font-weight: 700; letter-spacing: -.025em; line-height: 1.1; }
+.te-regla { display: block; margin-top: 10px; color: var(--mut); font-size: 18px; line-height: 1.45; } .te-regla b { display: block; color: var(--txt); font-variant-numeric: tabular-nums; }
+.te input[type="range"] { width: 100%; height: 44px; margin: 6px 0 0; accent-color: var(--falso); cursor: ew-resize; touch-action: pan-y; }
+.te-cuenta { display: grid; align-content: start; gap: 4px; min-height: 2.9em; color: var(--mut); font-size: clamp(19px, calc(1.8vw / var(--z, 1)), 23px); line-height: 1.35; } .te-cuenta b { color: var(--txt); font-weight: 700; }
+.te-zonas { display: grid; gap: 14px; } .te-zona { display: grid; gap: 4px; } .te-zona h3 { color: var(--mut); font-size: 15px; font-weight: 500; letter-spacing: 0; }
+.te-tira { position: relative; height: 72px; padding-bottom: 14px; box-sizing: border-box; border-bottom: 1px solid var(--linea); } .te-tira svg { display: block; width: 100%; height: 100%; } .te-tira svg path { fill: color-mix(in srgb, var(--mut) 55%, transparent); }
+.te-linea { position: absolute; inset-inline: 0; bottom: calc(14px + var(--n) * (100% - 14px)); border-top: 1.5px dashed var(--falso); }
+.te-tira i { position: absolute; bottom: 0; height: 9px; min-width: 2px; border-radius: 1px; } .te [data-que="falso"] { background: var(--falso); } .te [data-que="acierto"] { background: var(--acierto); } .te [data-que="replicas"] { background: var(--replica); opacity: .5; }
+.te-tira i[data-que="acierto"] { min-width: 5px; z-index: 1; }
+.te-grande { position: absolute; top: 0; bottom: 0; z-index: 1; padding-left: 7px; color: var(--txt); font-size: 14px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums; } .te-grande::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: currentColor; }
+.te-grande[data-izq] { translate: -100% 0; padding: 0 7px 0 0; } .te-grande[data-izq]::before { inset: 0 0 0 auto; }
+.te-eje { position: relative; height: 18px; color: var(--mut); font-size: 14px; font-variant-numeric: tabular-nums; } .te-eje span { position: absolute; translate: -50% 0; }
+.te-clave { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; color: var(--mut); font-size: 15px; } .te-clave li { display: inline-flex; align-items: center; gap: 8px; } .te-clave i { width: 16px; height: 9px; border-radius: 1px; } .te-clave [data-que="cuenta"] { height: 14px; border-radius: 0; background: color-mix(in srgb, var(--mut) 55%, transparent); clip-path: polygon(0 100%, 0 70%, 25% 70%, 25% 0, 50% 0, 50% 45%, 75% 45%, 75% 75%, 100% 75%, 100% 100%); } .te-clave [data-que="grande"] { width: 2px; height: 16px; background: var(--txt); }
+.te-tabla { max-width: 760px; margin: 16px 0 22px; } .te-tabla td { font-variant-numeric: tabular-nums; }
+/* Dos gráficos de barras con la misma hechura: la luna y las réplicas. */
+.te-luna, .te-replicas { max-width: 640px; margin: 20px 0 30px; } .te-replicas { margin-top: 44px; } :is(.te-luna, .te-replicas) figcaption { margin-top: 12px; color: var(--mut); font-size: 16px; }
+.te-luna label { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--txt); font-size: 17px; cursor: pointer; } .te-luna input { width: 20px; height: 20px; margin: 0; accent-color: var(--acierto); }
+:is(.te-luna, .te-replicas) > [role="img"] { position: relative; display: flex; gap: 6px; height: 190px; margin-top: 14px; border-bottom: 1px solid var(--linea-2); }
+:is(.te-luna, .te-replicas) > [role="img"] > span { position: relative; flex: 1 1 0; min-width: 0; } :is(.te-luna, .te-replicas) > [role="img"] i { position: absolute; inset: auto 0 0; border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--replica) 70%, transparent); transition: height .5s cubic-bezier(.2, .8, .2, 1); }
+:is(.te-luna, .te-replicas) > [role="img"] b { position: absolute; bottom: 100%; left: 50%; translate: -50% -4px; color: var(--txt); font-size: 14px; font-weight: 600; font-style: normal; font-variant-numeric: tabular-nums; }
+.te-luna > [role="img"] b { bottom: auto; top: 7px; translate: -50% 0; } .te-luna > [role="img"] em { position: absolute; inset-inline: 0; border-top: 1.5px dashed var(--mut); } .te-replicas > [role="img"] em { position: absolute; inset-inline: -2px; height: 3px; margin-bottom: -1.5px; border-radius: 2px; background: var(--falso); }
+.te-fases { display: flex; gap: 6px; margin-top: 8px; color: var(--mut); font-size: 14px; } .te-fases span { flex: 1 1 0; min-width: 0; display: flex; justify-content: center; white-space: nowrap; }
+.te-chica { display: block; width: 100%; height: auto; } .te-chica [data-que="falso"] { fill: var(--falso); } .te-chica [data-que="acierto"] { fill: var(--acierto); } .te-chica [data-que="replicas"] { fill: var(--replica); opacity: .5; }
+.te-c-perfil { fill: color-mix(in srgb, var(--mut) 55%, transparent); } .te-c-grande { stroke: var(--txt); stroke-width: 2.5; } .te-c-linea { stroke: var(--falso); stroke-width: 2; stroke-dasharray: 6 5; }
+@media (min-width: 900px) { .te-regla b { display: inline; } .te-cabeza { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; } .te-zona { grid-template-columns: 190px minmax(0, 1fr); align-items: center; } .te-eje { margin-left: 194px; } }
+@media (max-width: 389px) { .te-cuenta { min-height: 4.3em; } }
+@media (max-width: 359px) { .te-cuenta { min-height: 5.7em; font-size: 17px; } }
+@media (prefers-reduced-motion: reduce) { :is(.te-luna, .te-replicas) > [role="img"] i { transition: none; } }

@@ -2,6 +2,18 @@
 export interface LineaInvestigacion { ruta: string; pregunta: string; nombre: string; resumen: string; /** Lo que dice el enlace y cuánto toma. */ hacer: string; toma: string; /** Con qué más se busca. */ busca: string }
 export const LINEAS: LineaInvestigacion[] = [
     {
+        ruta: "/investigacion/terremotos", nombre: "Antes de que tiemble", pregunta: "¿Se puede avisar antes de un terremoto?", hacer: "Armar la alarma", toma: "Tres minutos", busca: "terremoto sismo temblor predicción pronóstico réplicas etas luna calor chile maule iquique illapel sismología alerta",
+        resumen: "Una alarma sobre 41 años de sismos en Chile. Tú eliges cuándo suena y ves cuántas veces avisa por nada y cuántos terremotos se le pasan.",
+    },
+    {
+        ruta: "/investigacion/pizza", nombre: "La pizza del Pentágono", pregunta: "¿Avisa una guerra la pizza del Pentágono?", hacer: "Pedir una pizza", toma: "Dos minutos", busca: "pizza pentágono guerra conflicto predicción comercio internacional disputa riesgo geopolítico pentagon pizza index leyenda azar",
+        resumen: "Cien noches al azar muestran cuántas veces acierta la casualidad. Después, lo mismo con el comercio: si dos países dejan de comerciar, ¿viene un conflicto?",
+    },
+    {
+        ruta: "/investigacion/bofedal", nombre: "Verde no es agua", pregunta: "Volvió el verde. ¿Volvió el agua?", hacer: "Buscar el agua", toma: "Dos minutos", busca: "bofedal humedal altiplano lagunillas tarapacá minería agua subterránea napa acuífero pozo satélite landsat sentinel sequía riego recursos hídricos",
+        resumen: "Un humedal del altiplano se secó junto a los pozos de una minera y reverdeció. Desde el satélite parece recuperado; bajo tierra, el agua sigue 8 metros más abajo.",
+    },
+    {
         ruta: "/investigacion/territorio", nombre: "Qué cambió aquí", pregunta: "¿Puede una IA ver qué cambió en un lugar?", hacer: "Comparar los años", toma: "Dos minutos", busca: "satélite mapa antes y después alphaearth sentinel mapbiomas laguna aculeo incendio santa juana peñuelas pudahuel desierto territorio cambio suelo sequía",
         resumen: "Una laguna que se seca y vuelve, dos incendios y un desierto quieto, vistos desde el satélite. El modelo marca lo que cambió y aquí está cuánto acierta.",
     },
