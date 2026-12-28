@@ -78,3 +78,13 @@ test("ningún :is, :where o :not parte con «>», «+» o «~»", () => {
         if (/[(,]\s*[>+~]/.test(grupo.replace(/:has\([^()]*\)/g, ""))) malos.push(`${f.slice(RAIZ.length + 1)}: ${grupo}`);
     expect(malos).toEqual([]);
 });
+
+test("lo que se dibuja recién al acercarse no es a la vez un contenedor", () => {
+    // En Firefox los dos juntos dan otro alto al salir de la pantalla: el 28-12-2026 el calendario de Feriados se encogía 1.450 px y la página saltaba.
+    const de = (prop: RegExp) => archivos(RAIZ).flatMap((f) => [...limpio(f).matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, , c]) => prop.test(c!)).flatMap(([, r]) => r!.split(/,(?![^(]*\))/).map((s) => {
+        const ultimo = s.trim().split(/\s*[>+~]\s*|\s+/).at(-1)!.replace(/:(is|not|has|where)\([^)]*\)/g, ""); return /\.([a-z][\w-]*)/.exec(ultimo)?.[1] ?? "";
+    }))).filter(Boolean);
+    const diferidos = de(/content-visibility:\s*auto/), contenedores = new Set(de(/container-type:\s*(inline-)?size|container:[^;]*\/\s*(inline-)?size/));
+    expect(diferidos.length).toBeGreaterThan(3); expect(contenedores.size).toBeGreaterThan(15);
+    expect(diferidos.filter((c) => contenedores.has(c))).toEqual([]);
+});
