@@ -10,6 +10,7 @@ import { createHash } from "crypto";
 import { cookies, headers } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
+import { getRedisClient } from "@/lib/redis";
 import { encryptData } from "@/lib/security.server";
 import { generateAccessToken, verifyAccessToken } from "@/lib/secure-token";
 
@@ -66,8 +67,19 @@ export async function guardarSesionPortal(cliente: { id: string; slug: string; a
     });
 }
 
+/** Las sesiones que alguien cerró, hasta que venzan solas: una copia de la cookie ya no sirve. */
+const claveCerrada = (token: string) => `portal:cerrada:${createHash("sha256").update(token).digest("hex")}`;
+async function cerrada(token: string): Promise<boolean> {
+    // Sin Redis se deja pasar: quien salió ya no tiene la cookie, y dejar a todos los clientes afuera sería peor.
+    try { return (await (await getRedisClient()).exists(claveCerrada(token))) === 1; } catch { return false; }
+}
+
 export async function cerrarSesionPortal() {
     const cookieStore = await cookies();
+    const token = cookieStore.get(COOKIE_PORTAL)?.value, vence = token ? verifyAccessToken(token).payload?.expiresAt : undefined;
+    if (token && vence && vence > Date.now()) {
+        try { await (await getRedisClient()).set(claveCerrada(token), "1", { PX: vence - Date.now() }); } catch (e) { console.error("[portal] no se pudo anular la sesión cerrada:", e instanceof Error ? e.message : e); }
+    }
     cookieStore.set(COOKIE_PORTAL, "", { path: "/cotizacion", maxAge: 0 });
     cookieStore.set(COOKIE_VISTA, "", { path: "/cotizacion", maxAge: 0 });
 }
@@ -124,6 +136,7 @@ export async function sesionPortal(): Promise<ClientePortal | null> {
     });
     if (!cliente || !cliente.isActive || cliente.slug !== payload.clientSlug) return null;
     if (payload.quotationSlug !== `clave:${huellaClave(cliente.accessCode)}`) return null;
+    if (await cerrada(token)) return null;
 
     return { id: cliente.id, slug: cliente.slug, name: cliente.name, userId: cliente.userId, vista: false };
 }
