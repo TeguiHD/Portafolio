@@ -71,6 +71,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "investigacion-subliminal", titulo: "Aprender a leer mirando ruido", linea: "Qué se hereda en el aprendizaje subliminal", arte: { cuadros: ["subliminal.png"] } },
     { nombre: "investigacion-adivinar", titulo: "¿Conviene decir «no sé»?", linea: "La regla que la PSU sacó y OpenAI quiere poner", arte: { cuadros: ["adivinar.png"] } },
     { nombre: "investigacion-veneno", titulo: "Veneno en los datos", linea: "¿Cuántos documentos hacen falta para envenenar un modelo?", arte: { cuadros: ["veneno.png"] } },
+    { nombre: "investigacion-territorio", titulo: "¿Puede una IA ver qué cambió aquí?", linea: "Cinco lugares de Chile, antes y después", arte: { cuadros: ["territorio.png"] } },
     { nombre: "investigacion-teclado", titulo: "¿Te delata el ruido de tu teclado?", linea: "Escucha un caso real y prueba con el tuyo", arte: { cuadros: ["teclado.png"] } },
     { nombre: "investigacion-planta", titulo: "Una planta de agua y su PLC", linea: "Provoca fallas y cambia su programa", arte: { cuadros: ["hmi-A.png"] } },
     ...JUEGOS.map((j): Tarjeta => ({ nombre: `juego-${j.slug}`, titulo: j.nombre, linea: j.tipo === "propio" ? (j.multijugador ? (j.con.includes("bot") ? "Contra el bot o con alguien por enlace" : "Entre varios, cada uno desde su teléfono") : "Gratis y en tu navegador") : "Un juego libre, en tu navegador", arte: { pantalla: `juegos/${j.slug}.avif` } })),

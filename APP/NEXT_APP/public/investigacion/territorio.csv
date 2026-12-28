@@ -1,0 +1,11 @@
+lugar,desde,hasta,que,hectareas,marcado_pct,referencia
+Laguna de Aculeo,2017,2019,agua en 2017,520,99.5,MapBiomas Chile col. 3
+Laguna de Aculeo,2022,2024,agua en 2024,878,100.0,MapBiomas Chile col. 3
+Santa Juana,2022,2023,quemado,8803,86.0,MapBiomas Fuego Chile
+Santa Juana,2022,2023,sin quemar,1535,3.6,MapBiomas Fuego Chile
+Lago Peñuelas,2023,2024,quemado,2688,54.3,MapBiomas Fuego Chile
+Lago Peñuelas,2023,2024,sin quemar,7619,8.8,MapBiomas Fuego Chile
+Pudahuel,2017,2024,pasó a ciudad,533,70.7,MapBiomas Chile col. 3
+Pudahuel,2017,2024,siguió siendo cultivo,1415,28.6,MapBiomas Chile col. 3
+Pudahuel,2017,2024,siguió siendo ciudad,1952,10.9,MapBiomas Chile col. 3
+Desierto de Atacama,2017,2024,todo el cuadro,10486,0.0,

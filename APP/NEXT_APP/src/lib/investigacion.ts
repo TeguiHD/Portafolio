@@ -34,6 +34,10 @@ export const LINEAS: LineaInvestigacion[] = [
         resumen: "OpenAI dice que los modelos inventan porque las pruebas premian adivinar. La PSU restaba por las malas y Chile lo eliminó. Aquí respondes con las dos reglas y ves cómo cambia un ranking.",
     },
     {
+        ruta: "/investigacion/territorio", nombre: "Qué cambió aquí", pregunta: "¿Puede una IA ver qué cambió en un lugar?", hacer: "Comparar los años", toma: "Dos minutos", busca: "satélite mapa antes y después alphaearth sentinel mapbiomas laguna aculeo incendio santa juana peñuelas pudahuel desierto territorio cambio suelo sequía",
+        resumen: "Una laguna que se seca y vuelve, dos incendios y un desierto quieto, vistos desde el satélite. El modelo marca lo que cambió y aquí está cuánto acierta.",
+    },
+    {
         ruta: "/investigacion/teclado", nombre: "Tu teclado te delata", pregunta: "¿Te delata el ruido de tu teclado?", hacer: "Escuchar y probar", toma: "Cuatro minutos", busca: "teclado sonido teclas micrófono espiar clave contraseña videollamada zoom acoustic side channel keyboard skaid audio ruido",
         resumen: "Con 300 teclas conocidas, un programa chico reconstruye cerca de 60 % de lo que alguien escribe, solo por el sonido. Aquí se oye un caso real y puedes probar con el tuyo.",
     },
