@@ -1,0 +1,27 @@
+/* Entender una carta: la fecha límite, y debajo la frase de donde salió cada dato. */
+.md-cifra .ca-fecha { font-size: clamp(26px, calc(4.6vw / var(--z, 1)), 38px); line-height: 1.14; text-wrap: balance; }
+.ca-fecha::first-letter { text-transform: uppercase; }
+textarea.ca-texto { min-height: 12lh; max-height: calc(60vh / var(--z, 1)); }
+/* En el teléfono la respuesta va debajo: el texto no la empuja fuera de la pantalla. */
+@media (max-width: 899px) { textarea.ca-texto { min-height: 6lh; max-height: 9lh; } }
+.ca-medio .md-selector button { flex: 1 1 0; }
+.ca-frase { display: block; color: var(--mut); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; quotes: "«" "»"; }
+.ca-frase mark { padding: 1px 2px; border-radius: 3px; background: color-mix(in srgb, var(--boton) 45%, transparent); color: var(--txt); }
+.md-cifra .ca-frase { margin-top: 10px; }
+.ca-seccion h3 { margin: 0; font-size: 16px; font-weight: 600; color: var(--txt); }
+.ca-lista { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.ca-lista p { margin: 0; }
+.ca-dato { font-weight: 600; color: var(--txt); }
+.ca-dato::first-letter { text-transform: uppercase; }
+.ca-cuenta { font-size: 14px; line-height: 1.45; color: var(--mut); }
+.ca-cuenta:empty { display: none; }
+.ca-cuenta a, .md-cifra .md-ayuda a { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; }
+.ca-lista li > .ca-frase:only-child { color: var(--txt); }
+.ca-lista li > * + .ca-frase { margin-top: 4px; }
+.ca-sin { margin: 0; font-size: 16px; line-height: 1.5; color: var(--mut); }
+.ca-sin b { display: block; font-size: 20px; color: var(--txt); }
+.ca-palabras { display: grid; gap: 10px; margin: 0; font-size: 15px; line-height: 1.45; }
+.ca-palabras dt { font-weight: 600; color: var(--txt); }
+.ca-palabras dd { margin: 0; color: var(--mut); }
+.ca-contactos { gap: 6px; overflow-wrap: anywhere; }
+.ca-seccion .cl-fila dd small { display: block; font-size: 13px; color: var(--mut); text-align: right; }

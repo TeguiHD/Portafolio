@@ -256,6 +256,17 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         lastModified: "2026-12-23",
     },
 
+    "entender-carta": {
+        slug: "entender-carta",
+        title: "Entender una Carta Oficial: Plazo, Monto y Qué Piden",
+        description:
+            "Pega o fotografía una carta de la municipalidad, el SII, un juzgado o tu isapre y mira hasta qué día tienes, qué te piden y qué pasa si no. No sale de tu equipo.",
+        h1: "Entender una carta",
+        primaryKeyword: "entender una carta legal",
+        secondaryKeywords: ["plazo de una notificación", "carta certificada desde cuándo corre el plazo", "qué significa bajo apercibimiento", "plazo para apelar chile", "días hábiles administrativos"],
+        lastModified: "2026-12-28",
+    },
+
     "dias-habiles": {
         slug: "dias-habiles",
         title: "Calculadora de Días Hábiles en Chile: Suma y Cuenta",

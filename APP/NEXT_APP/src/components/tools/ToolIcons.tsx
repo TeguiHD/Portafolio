@@ -502,6 +502,7 @@ export const TOOL_ICONS: Record<string, FC<IconProps>> = {
     "firmar-pdf": trazos("M4 20h16", "M4 16c3 0 3.5-9 6-9s.5 8 3 8 1.500-4 3.500-4 1 3 3.500 3"),
     "imagenes-a-pdf": trazos("M3 5h9v8H3z", "M3 11l3-3 5 5", "M15 9h4l2 2v10h-9v-4", "M14 16h4M14 18.500h4"),
     "pdf-a-imagenes": trazos("M4 3h6l3 3v4", "M4 3v14h4", "M11 12h10v9H11z", "M11 19l3-3 4 4", "M18 15h.01"),
+    "entender-carta": trazos("M4 6h16v9", "M4 6v12h8", "m4 7 8 6 8-6", "M17.500 21.500a4 4 0 1 0 0-8 4 4 0 0 0 0 8z", "M17.500 15.700v2l1.300.900"),
     "imagen-a-texto": trazos("M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3", "M8 9V8h8v1M12 8v8M10.500 16h3"),
     "grabar-pantalla": trazos("M3 4h18v12H3z", "M8 20h8M12 16v4", "M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4"),
     "comparar-cv": trazos("M4 3h9l3 3v5", "M4 3v18h7", "M7 8h5M7 12h4", "M13 17.500l2.500 2.500 5-5.500"),

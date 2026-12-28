@@ -612,6 +612,29 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
         ],
     },
 
+    "entender-carta": {
+        intro:
+            "Una carta oficial esconde lo importante entre párrafos largos: hasta qué día puedes responder, cuánto te cobran y qué pasa si no haces nada. Esta herramienta lo busca, calcula la fecha con los feriados de Chile y te muestra la frase de la carta donde lo dice.",
+        steps: [
+            { title: "Pon la carta", body: "Sácale una foto, abre el PDF o pega el texto. Si viene de una foto, revisa los números antes de seguir." },
+            { title: "Di cómo y cuándo te llegó", body: "Una carta certificada no corre desde que la abres: la ley fija el día, y depende de quién la manda." },
+            { title: "Revisa la frase marcada", body: "Cada fecha y cada monto trae al lado la frase de donde salió. Si no calza, manda la carta." },
+        ],
+        useCases: [
+            { title: "Una multa o un cobro", body: "De la municipalidad, Tesorería o Impuestos Internos: hasta cuándo puedes pagar, reclamar o pedir un convenio." },
+            { title: "Una resolución que te rechazó algo", body: "Un beneficio, una licencia o un permiso: cuántos días tienes para pedir que lo revisen." },
+            { title: "Ayudar a otra persona", body: "Copia el resumen y mándaselo a quien recibió la carta y no la entiende." },
+        ],
+        faq: [
+            { question: "¿Desde cuándo corre el plazo de una carta certificada?", answer: "Si la manda un servicio del Estado o una municipalidad, se da por avisada el tercer día hábil desde que llegó a tu oficina de correos (Ley 19.880, artículo 46). Impuestos Internos cuenta tres días desde que la envió; la Inspección del Trabajo, seis días hábiles, y un juzgado de policía local, cinco días." },
+            { question: "¿El sábado cuenta como día hábil?", answer: "Depende de ante quién sea el plazo. Para responderle a un servicio del Estado, no. Para ir a un tribunal, sí: ahí solo se saltan los domingos y feriados." },
+            { question: "¿Qué significa «bajo apercibimiento»?", answer: "Es una advertencia: si no haces lo que se pide dentro del plazo, pasa lo que la carta dice a continuación." },
+            { question: "¿Qué hago si la carta no dice si los días son hábiles o corridos?", answer: "Guíate por la fecha que vence antes. La herramienta muestra las dos y deja arriba la más próxima." },
+            { question: "¿Mi carta se sube a alguna parte?", answer: "No. La foto se lee y el texto se revisa en tu propio equipo, con reglas escritas y sin inteligencia artificial de por medio." },
+            { question: "¿Se puede equivocar?", answer: "Sí. En 40 cartas, avisos y guías reales que no conocía encontró 38 de los 40 plazos de quien los recibe. Por eso muestra siempre la frase original. No reemplaza a un abogado: si hay una demanda o mucho dinero en juego, pide ayuda. Si no puedes pagar uno, pregunta en ChileAtiende por la asistencia legal gratuita." },
+        ],
+    },
+
     "dias-habiles": {
         intro:
             "Un plazo de «diez días hábiles» no son dos semanas si hay un feriado entre medio, y en Chile varios se mueven de fecha según el año. Esta calculadora suma o cuenta los días con los feriados nacionales ya descontados y con el sábado hábil o no, que es donde más se equivocan los plazos.",

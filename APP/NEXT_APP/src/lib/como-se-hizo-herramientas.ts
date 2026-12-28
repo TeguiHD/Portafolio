@@ -524,6 +524,19 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
             { nombre: "ISO 32000-2: el formato PDF (PDF Association)", url: "https://pdfa.org/resource/iso-32000-2/" },
         ],
     },
+    "entender-carta": {
+        para: "Saber hasta cuándo se puede responder una carta oficial sin tener que descifrarla entera.",
+        reviso: "Las reglas para contar plazos en cada ámbito, leídas en LeyChile, y cómo las aplican Contraloría, Impuestos Internos, la Dirección del Trabajo y la Corte Suprema. Donde la ley no es clara se usa la lectura que vence antes.",
+        funciona: "Con reglas escritas, no con un modelo: busca plazos, fechas, montos y advertencias en el texto y calcula con el mismo calendario de feriados de la calculadora de días hábiles. Todo corre en tu navegador.",
+        comprueba: "Con 60 textos chilenos reales (cartas, avisos, formularios y guías), marcados por separado con ayuda de un modelo de IA: 20 para ajustar las reglas y 40 que se abrieron una sola vez, al final. En esas 40 encontró 38 de los 40 plazos de quien las recibe, mostró 8 de sobra y no inventó ninguno en las 6 que no traían. Le fue mal en dos cosas: tomó como tuyos los 17 plazos que le tocaban a la institución, y reconoció 11 de las 29 consecuencias. Corregí ambas reglas después, y todavía no las mido con cartas nuevas.",
+        fuentes: [
+            { nombre: "Ley 19.880, plazos ante el Estado (BCN)", url: "https://www.bcn.cl/leychile/navegar?idNorma=210676&idParte=8512607" },
+            { nombre: "Código de Procedimiento Civil, artículo 66 (BCN)", url: "https://www.bcn.cl/leychile/navegar?idNorma=22740&idParte=8767665" },
+            { nombre: "Código Tributario, artículo 11 (BCN)", url: "https://www.bcn.cl/leychile/navegar?idNorma=6374&idParte=8573334" },
+            { nombre: "Contraloría, dictamen 51.943 de 2016", url: "https://www.contraloria.cl/pdfbuscador/dictamenes/051943N16/html" },
+            { nombre: "Corte Suprema, rol 16.088-2026", url: "https://www.pjud.cl/prensa-y-comunicaciones/getRulingNew/77980" },
+        ],
+    },
     "imagen-a-texto": {
         para: "Copiar el texto de una foto o de un PDF escaneado sin volver a escribirlo y sin mandarlo a otro servidor.",
         reviso: "La documentación de Tesseract, el reconocedor de texto de código abierto, y la de su versión para navegadores, Tesseract.js.",
