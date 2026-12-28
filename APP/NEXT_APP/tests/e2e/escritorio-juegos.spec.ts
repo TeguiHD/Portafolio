@@ -150,6 +150,41 @@ test.describe("juegos en el modo escritorio", () => {
         await expect(v.locator("dialog.pt-fin h2")).toHaveText("Ganó el bot");
     });
 
+    test("si el final sale justo mientras la ventana se minimiza, no deja el escritorio bloqueado y se ve al volver", async ({ page }) => {
+        await page.addInitScript(() => {
+            try {
+                localStorage.setItem("juegos:gato:partida", JSON.stringify({ v: 1, partida: { modo: "clasico", nivel: "imbatible", primero: "X", jugadas: [0, 4, 8, 2] }, ajustes: { modo: "clasico", nivel: "imbatible", empieza: "persona" } }));
+            } catch { /* sin almacenamiento */ }
+            // La ventana parte a minimizarse en el mismo instante en que se abre el final: su salida dura unos 200 ms.
+            const abrir = HTMLDialogElement.prototype.showModal;
+            HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement) {
+                abrir.call(this);
+                if (!this.matches(".pt-fin")) return;
+                HTMLDialogElement.prototype.showModal = abrir;
+                this.closest(".es-ventana")!.querySelector<HTMLButtonElement>('button[aria-label="Minimizar"]')!.click();
+            };
+        });
+        await entrar(page, "/escritorio?abrir=juegos/gato");
+        const v = ventanaDe(page, "juegos/gato");
+        await quieta(v);
+        await v.getByRole("button", { name: /^Fila 1, columna 2: vacía/ }).click();
+        await expect(v).toBeHidden();
+        await expect.poll(() => page.evaluate(() => document.querySelector("dialog:modal") === null), { message: "ningún diálogo modal escondido tapa el escritorio" }).toBe(true);
+        const tarea = barra(page).getByRole("button", { name: "Gato", exact: true });
+        await tarea.click({ timeout: 3000 });
+        await expect(v.locator("dialog.pt-fin h2")).toHaveText("Ganó el bot");
+        await expect(v.locator("dialog.pt-fin")).toBeVisible();
+        // Cerrado por la persona, no vuelve a aparecer cada vez que la ventana va y viene.
+        await page.keyboard.press("Escape");
+        await expect(v.locator("dialog.pt-fin")).toBeHidden();
+        await tarea.click({ timeout: 3000 });
+        await expect(v).toBeHidden();
+        await tarea.click({ timeout: 3000 });
+        await expect(v).toBeVisible();
+        await quieta(v);
+        await expect(v.locator("dialog.pt-fin")).toBeHidden();
+    });
+
     test("en el celular el tablero cabe a lo ancho de la ventana, sin desplazarse de lado", async ({ browser }) => {
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
         const page = await ctx.newPage();

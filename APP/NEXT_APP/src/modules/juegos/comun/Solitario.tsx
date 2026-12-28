@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from "react";
 import { formatoTiempo } from "./marcador";
 import { mostrarJuego, Segmentos, type Opcion } from "./Partida";
+import { useFinALaVista } from "./useFinALaVista";
 import { BarraJuego, BotonAgrandar, useInmersion } from "./inmersion";
 import "./partida.css";
 
@@ -35,9 +36,9 @@ export interface PropsSolitario {
     /** `sigue` cambia lo que dice el botón del diálogo («Jugar otra»). */
     fin: { titulo: string; detalle: string; sigue?: string } | null;
     alJugarOtra(): void;
-    /** Lo que dice el botón principal, si no es «Partida nueva». */
+    /** Lo que dice el botón que empieza de nuevo, si no es «Partida nueva». Va sin relleno mientras se juega: lo que toca hacer está en el tablero, y ese botón borra lo que llevas. */
     nueva?: string;
-    /** Ese botón va sin relleno: lo que toca hacer está en el tablero. */
+    /** Tampoco se rellena al terminar: lo que sigue es otra cosa (la lección que viene). */
     nuevaSuave?: boolean;
     avisoAjustes?: string;
 }
@@ -57,8 +58,6 @@ export function Reloj({ ms, desde }: { ms: number; desde: number | null }) {
     return <span className="pt-reloj">{formatoTiempo(total / 1000)}</span>;
 }
 
-const seVe = (el: Element) => el.getClientRects().length > 0;
-
 export function Solitario(p: PropsSolitario) {
     const raiz = useRef<HTMLDivElement>(null);
     const dialogo = useRef<HTMLDialogElement>(null);
@@ -66,21 +65,7 @@ export function Solitario(p: PropsSolitario) {
     const abierto = p.fin !== null;
     const { llena, entrar, salir, crecer } = useInmersion(raiz, p.enVentana);
 
-    // Igual que en Partida: el diálogo de fin solo se abre a la vista (no dentro de una ventana minimizada).
-    useEffect(() => {
-        const d = dialogo.current, r = raiz.current;
-        if (!d || !r) return;
-        if (!abierto) { if (d.open) d.close(); return; }
-        if (d.open) return;
-        if (seVe(r)) { d.showModal(); return; }
-        const espera = new ResizeObserver(() => {
-            if (!seVe(r)) return;
-            espera.disconnect();
-            if (!d.open) d.showModal();
-        });
-        espera.observe(r);
-        return () => espera.disconnect();
-    }, [abierto]);
+    useFinALaVista(raiz, dialogo, abierto);
 
     const alCerrar = () => {
         const t = p.refTablero.current;
@@ -97,7 +82,7 @@ export function Solitario(p: PropsSolitario) {
                     <p className="pt-anuncio" aria-live="polite" aria-atomic="true">{p.anuncio}</p>
                     {p.dice}
                     <div className="pt-botones">
-                        <button type="button" className={p.nuevaSuave ? "boton" : "boton lleno"} onClick={(e) => { p.alNueva(); if (!crecer()) mostrarJuego(e.currentTarget); }}>{p.nueva ?? "Partida nueva"}</button>
+                        <button type="button" className={p.fin && !p.nuevaSuave ? "boton lleno" : "boton"} onClick={(e) => { p.alNueva(); if (!crecer()) mostrarJuego(e.currentTarget); }}>{p.nueva ?? "Partida nueva"}</button>
                         {p.acciones}
                         <BotonAgrandar llena={llena} enVentana={p.enVentana} alEntrar={entrar} />
                     </div>

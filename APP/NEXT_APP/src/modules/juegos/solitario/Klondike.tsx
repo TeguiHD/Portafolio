@@ -176,7 +176,7 @@ export function Klondike({ enVentana }: PropsEscena) {
         <Solitario
             juego="Solitario" enVentana={enVentana} tablero={tablero} refTablero={mesaRef} niveles={NIVELES} nivel={p?.nivel ?? "una"} alNivel={(n) => nueva(n as Nivel, otra(n as Nivel, -1))}
             estado={estado} anuncio={anuncio} fin={fin} alNueva={() => p && nueva(p.nivel, otra(p.nivel, p.semilla))} alJugarOtra={() => p && nueva(p.nivel === "dia" ? "una" : p.nivel, otra(p.nivel === "dia" ? "una" : p.nivel, p.semilla))}
-            nueva={p?.nivel === "dia" ? "Empezar de nuevo" : "Partida nueva"} nuevaSuave={!listo}
+            nueva={p?.nivel === "dia" ? "Empezar de nuevo" : "Partida nueva"}
             dice={dice ? <p className="so-dice">{dice}</p> : null}
             acciones={<>
                 {mesa && todoALaVista(mesa) ? <button type="button" className="boton lleno" disabled={!!solo || pensando} onClick={() => pensar(mesa, (s) => (s?.length ? setSolo(s) : setNohay(true)))}>Terminar solo</button> : <button type="button" className="boton" onClick={() => mesa && mostrar(mesa)} disabled={!mesa || listo || pensando || !!pista}>Pista</button>}

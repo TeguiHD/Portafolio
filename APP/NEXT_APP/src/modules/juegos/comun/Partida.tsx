@@ -5,6 +5,7 @@ import type { Contra } from "./duelo";
 import { Invitacion, Previa, SALA } from "./Invitacion";
 import type { Cuenta } from "./marcador";
 import type { Duelo } from "./useDuelo";
+import { useFinALaVista } from "./useFinALaVista";
 import { BarraJuego, BotonAgrandar, useInmersion, vaLlena } from "./inmersion";
 import { Glifo } from "./glifos";
 import { Segmentos, type Opcion } from "./Segmentos";
@@ -79,9 +80,6 @@ export function mostrarJuego(desde: Element | null | undefined) {
     pt.scrollIntoView({ block: "start", behavior: quieto ? "instant" : "smooth" });
 }
 
-/** Si se ve: con su ventana del escritorio minimizada (display: none), el elemento no tiene cajas. */
-const seVe = (el: Element) => el.getClientRects().length > 0;
-
 export function Partida(p: PropsPartida) {
     const raiz = useRef<HTMLDivElement>(null);
     const dialogo = useRef<HTMLDialogElement>(null);
@@ -96,22 +94,7 @@ export function Partida(p: PropsPartida) {
     useEffect(() => { agrandar.current = crecer; }, [crecer]);
     useEffect(() => { setSeguro(false); if (n !== undefined && !agrandar.current()) mostrarJuego(raiz.current?.querySelector(".pt-tablero")); }, [n]);
 
-    // El final se abre como diálogo modal, pero solo a la vista: abierto dentro de una ventana minimizada dejaría todo el
-    // escritorio inerte detrás de un diálogo que no se ve. La partida ya quedó contada; el diálogo espera a que vuelva.
-    useEffect(() => {
-        const d = dialogo.current, r = raiz.current;
-        if (!d || !r) return;
-        if (!abierto) { if (d.open) d.close(); return; }
-        if (d.open) return;
-        if (seVe(r)) { d.showModal(); return; }
-        const espera = new ResizeObserver(() => {
-            if (!seVe(r)) return;
-            espera.disconnect();
-            if (!d.open) d.showModal();
-        });
-        espera.observe(r);
-        return () => espera.disconnect();
-    }, [abierto]);
+    useFinALaVista(raiz, dialogo, abierto);
 
     // Abierto desde el código, el diálogo devuelve el foco a donde estaba; si no estaba en el tablero, se lleva ahí.
     const alCerrar = () => {
@@ -146,7 +129,7 @@ export function Partida(p: PropsPartida) {
                     <div className="pt-botones">
                         {!enlace ? (
                             <>
-                                <button type="button" className={p.aEscondidas && !p.termino ? "boton" : "boton lleno"} onClick={(e) => { p.alNueva(); if (!crecer()) mostrarJuego(e.currentTarget); }}>Partida nueva</button>
+                                <button type="button" className={p.termino ? "boton lleno" : "boton"} onClick={(e) => { p.alNueva(); if (!crecer()) mostrarJuego(e.currentTarget); }}>Partida nueva</button>
                                 {p.aEscondidas ? null : <button type="button" className="boton" onClick={p.alDeshacer} disabled={!p.puedeDeshacer}><Glifo de="deshacer" lado={19} />Deshacer</button>}
                             </>
                         ) : !jugandose ? null : terminada ? (
