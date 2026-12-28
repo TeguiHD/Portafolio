@@ -18,4 +18,6 @@ export { Archivo as letra };
 
 // La mono no se precarga a propósito: no es la letra del párrafo que marca el LCP y, compitiendo por el ancho de banda en ese
 // momento, lo retrasaba 0,7 s en móvil. Llega un instante después y el texto que la usa (código, direcciones) la adopta.
-export const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-mono", preload: false });
+// Mientras tanto va la mono del sistema, que mide casi lo mismo (0,6 em por letra): así nada cambia de renglón al llegar. Sin
+// `fallback`, Next pone Arial; y un `var(--mono, monospace)` no ayuda, porque la variable sí existe.
+export const mono = JetBrains_Mono({ subsets: ["latin"], display: "swap", variable: "--font-mono", preload: false, adjustFontFallback: false, fallback: ["ui-monospace", "SFMono-Regular", "Consolas", "Liberation Mono", "Menlo", "monospace"] });
