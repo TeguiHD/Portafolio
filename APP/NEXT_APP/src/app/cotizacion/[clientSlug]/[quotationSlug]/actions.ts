@@ -208,7 +208,7 @@ export async function firmarCotizacionAction(
             // Pendiente, o ya aprobada con una versión anterior firmada (firma de la versión nueva).
             if (actual.status !== "PENDING" && actual.status !== "APPROVED") throw new Error("no_disponible");
 
-            await tx.clientApproval.create({
+            const aprobacion = await tx.clientApproval.create({
                 data: {
                     clientId: quotation.clientId!,
                     quotationId: quotation.id,
@@ -229,6 +229,11 @@ export async function firmarCotizacionAction(
                     // Token de acceso del flujo /aprobar: aquí no se usa, pero el campo es único y obligatorio.
                     accessToken: createHash("sha256").update(randomBytes(32)).digest("hex"),
                 },
+                select: { id: true },
+            });
+            // El documento exacto que se firmó: la propuesta puede cambiar después, esta copia no.
+            await tx.documentoFirmado.create({
+                data: { aprobacionId: aprobacion.id, quotationId: quotation.id, folio: quotation.folio, huella, html: actual.htmlContent, firmadoEn: ahora },
             });
 
             if (actual.status === "PENDING") {

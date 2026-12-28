@@ -10,6 +10,9 @@ import { MARCA_PORTAL, ARGON2_CODIGO } from "@/lib/quotation-signature";
 import { hasPermission } from "@/lib/permission-check";
 import type { Role } from '@/generated/prisma/client';
 
+/** La firma que un cliente hizo desde su portal y que nadie ha anulado. */
+const FIRMA_VIGENTE = { status: "SIGNED", type: "QUOTATION", fingerprint: MARCA_PORTAL } as const;
+
 // Código legible con ~62 bits (palabra + 3 grupos de 4), generado con crypto.
 function generateSecureCode(): string {
     return generateSecureAccessCode();
@@ -367,7 +370,7 @@ export async function getQuotationForEditAction(quotationId: string) {
     try {
         const quotation = await prisma.quotation.findUnique({
             where: { id: quotationId },
-            select: { id: true, clientId: true, folio: true, projectName: true, htmlContent: true, total: true, status: true, notes: true, client: { select: { userId: true } } }
+            select: { id: true, clientId: true, folio: true, projectName: true, htmlContent: true, total: true, status: true, notes: true, client: { select: { userId: true } }, approvals: { where: FIRMA_VIGENTE, orderBy: { signedAt: "desc" }, take: 1, select: { signerName: true, signedAt: true } } }
         });
 
         if (!quotation) {
@@ -389,7 +392,8 @@ export async function getQuotationForEditAction(quotationId: string) {
                 htmlContent: quotation.htmlContent,
                 total: quotation.total,
                 status: quotation.status,
-                notes: quotation.notes
+                notes: quotation.notes,
+                firma: quotation.approvals[0]?.signedAt ? { nombre: quotation.approvals[0].signerName ?? "El cliente", fecha: quotation.approvals[0].signedAt.toISOString() } : null,
             }
         };
     } catch (error) {
@@ -442,17 +446,25 @@ export async function updateQuotationAction(
         // Sanitize HTML if provided
         const updateData: Record<string, unknown> = {};
         if (data.projectName) updateData.projectName = data.projectName.trim().slice(0, 200);
-        if (data.htmlContent) updateData.htmlContent = sanitizeQuotationHtml(data.htmlContent);
         if (data.total !== undefined) {
             if (!Number.isFinite(data.total) || data.total < 0) return { success: false, error: "El total no es válido" };
             updateData.total = Math.min(Math.round(data.total), 1e12);
         }
         if (data.notes !== undefined) updateData.notes = data.notes?.trim().slice(0, 1000) || null;
 
-        await prisma.quotation.update({
-            where: { id: quotationId },
-            data: updateData
+        const documento = data.htmlContent ? sanitizeQuotationHtml(data.htmlContent) : null;
+        const firmada = await prisma.$transaction(async (tx) => {
+            if (documento !== null) {
+                // La misma fila que toma la firma: o se firma lo de antes y esto se rechaza, o se edita y la firma avisa del cambio.
+                const [actual] = await tx.$queryRaw<{ htmlContent: string | null }[]>`SELECT "htmlContent" FROM "Quotation" WHERE id = ${quotationId} FOR UPDATE`;
+                const vigente = await tx.clientApproval.findFirst({ where: { quotationId, ...FIRMA_VIGENTE }, select: { id: true } });
+                if (!vigente) updateData.htmlContent = documento;
+                else if (documento !== sanitizeQuotationHtml(actual?.htmlContent ?? "")) return true;
+            }
+            await tx.quotation.update({ where: { id: quotationId }, data: updateData });
+            return false;
         });
+        if (firmada) return { success: false, error: "El cliente ya firmó este documento. Anula la firma para poder cambiarlo." };
 
         revalidatePath("/admin/cotizaciones");
         if (quotation.clientId) revalidatePath(`/admin/cotizaciones/${quotation.clientId}`);
@@ -481,7 +493,7 @@ export async function anularFirmaAction(quotationId: string) {
 
     const quotation = await prisma.quotation.findUnique({
         where: { id: quotationId },
-        select: { id: true, status: true, clientId: true, userId: true, client: { select: { userId: true } } },
+        select: { id: true, clientId: true, userId: true, client: { select: { userId: true } } },
     });
     if (!quotation) {
         return { success: false, error: "Cotización no encontrada" };
@@ -493,17 +505,12 @@ export async function anularFirmaAction(quotationId: string) {
 
     try {
         const anuladas = await prisma.$transaction(async (tx) => {
+            const [actual] = await tx.$queryRaw<{ status: string }[]>`SELECT status::text AS status FROM "Quotation" WHERE id = ${quotationId} FOR UPDATE`;
             const r = await tx.clientApproval.updateMany({
-                where: {
-                    quotationId,
-                    status: "SIGNED",
-                    type: "QUOTATION",
-                    fingerprint: MARCA_PORTAL,
-                    userId: quotation.userId,
-                },
+                where: { quotationId, ...FIRMA_VIGENTE, userId: quotation.userId },
                 data: { status: "REVOKED" },
             });
-            if (r.count > 0 && quotation.status === "APPROVED") {
+            if (r.count > 0 && actual?.status === "APPROVED") {
                 await tx.quotation.update({ where: { id: quotationId }, data: { status: "PENDING" } });
                 await tx.quotationStatusHistory.create({
                     data: {

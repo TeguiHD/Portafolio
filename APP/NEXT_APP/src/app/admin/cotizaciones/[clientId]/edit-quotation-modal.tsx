@@ -213,6 +213,7 @@ function Editor({ quotationId, onClose, onSaved }: Omit<EditQuotationModalProps,
         htmlContent: "",
     });
     const [folio, setFolio] = useState("");
+    const [firma, setFirma] = useState<{ nombre: string; fecha: string } | null>(null);
     // Lo cargado, para saber si hay cambios sin guardar al cerrar.
     const original = useRef("");
     // El padre pasa una función nueva en cada render: con la referencia, la carga corre una vez y no pisa lo editado.
@@ -232,6 +233,7 @@ function Editor({ quotationId, onClose, onSaved }: Omit<EditQuotationModalProps,
                 setFormData(datos);
                 original.current = JSON.stringify(datos);
                 setFolio(result.data.folio || "");
+                setFirma(result.data.firma);
             } else {
                 toast.error(result.error || "No se pudo cargar la propuesta");
                 alCerrarRef.current();
@@ -298,7 +300,7 @@ function Editor({ quotationId, onClose, onSaved }: Omit<EditQuotationModalProps,
                 projectName: formData.projectName,
                 total: formData.total,
                 notes: formData.notes || undefined,
-                htmlContent: htmlContent || undefined,
+                htmlContent: firma ? undefined : htmlContent || undefined,
             });
             if (result.success) {
                 toast.success("Propuesta actualizada");
@@ -370,7 +372,11 @@ function Editor({ quotationId, onClose, onSaved }: Omit<EditQuotationModalProps,
                             />
                         </div>
 
-                        <div>
+                        {firma ? (
+                            <p className="text-sm text-[var(--mut)]">
+                                {firma.nombre} firmó este documento el {new Date(firma.fecha).toLocaleDateString("es-CL", { timeZone: "America/Santiago" })}. Para cambiarlo, anula la firma.
+                            </p>
+                        ) : <div>
                             <div role="group" aria-label="Contenido" className="mb-3 flex items-center gap-1 border-b border-[var(--linea)]">
                                 <button type="button" onClick={() => setTab("html")} aria-pressed={tab === "html"} className={pestana(tab === "html")}>
                                     <Code size={14} aria-hidden="true" /> Contenido HTML
@@ -424,7 +430,7 @@ function Editor({ quotationId, onClose, onSaved }: Omit<EditQuotationModalProps,
                                     </div>
                                 </div>
                             )}
-                        </div>
+                        </div>}
                     </div>
 
                     <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[var(--linea)] px-4 py-3 sm:px-6">

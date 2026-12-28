@@ -8,9 +8,10 @@ import QuotationLoginForm from "./login-form";
 import { PaginaAcceso } from "@/modules/portal/PaginaAcceso";
 import QuotationViewer, { type EstadoFirma } from "./viewer";
 import { prisma } from "@/lib/prisma";
-import { huellaDocumento, insertarFirma, limpiarPngFirma, MARCA_PORTAL } from "@/lib/quotation-signature";
+import { huellaDocumento, MARCA_PORTAL } from "@/lib/quotation-signature";
+import { CAMPOS_FIRMA, conFirma } from "@/lib/documento-firmado.server";
 import { sesionPortal } from "@/lib/portal-cliente";
-import { formularioFirma, leerRespuestas } from "@/lib/formulario-firma";
+import { formularioFirma } from "@/lib/formulario-firma";
 
 type CotizacionPortal = {
     id: string;
@@ -40,15 +41,15 @@ async function vistaCliente(quotation: CotizacionPortal, porPortal = false) {
             userId: quotation.userId,
         },
         orderBy: { signedAt: "desc" },
-        select: { signerName: true, signerRut: true, signatureImage: true, signedAt: true, signedDocumentHash: true, respuestas: true },
+        select: CAMPOS_FIRMA,
     });
-    const imagen = aprobacion?.signatureImage ? limpiarPngFirma(aprobacion.signatureImage) : null;
+    const firmado = aprobacion ? await conFirma(html, aprobacion) : null;
 
     let documento = sanitizeQuotationHtml(html);
     // Lo que el documento pide al firmar (razón social, opciones…); se lee antes de insertar la firma.
     const formulario = formularioFirma(documento);
     let firma: EstadoFirma | null = null;
-    if (aprobacion?.signedAt && imagen) {
+    if (aprobacion?.signedAt && firmado) {
         const vigente = aprobacion.signedDocumentHash === huella;
         firma = {
             nombre: aprobacion.signerName || "",
@@ -56,18 +57,7 @@ async function vistaCliente(quotation: CotizacionPortal, porPortal = false) {
             fecha: aprobacion.signedAt.toISOString(),
             documentoCambio: !vigente,
         };
-        if (vigente) {
-            // Se inserta después de sanitizar (y se vuelve a sanitizar), para que también quede en
-            // cotizaciones antiguas guardadas como LaTeX, que el sanitizador transpila.
-            documento = sanitizeQuotationHtml(await insertarFirma(documento, {
-                nombre: firma.nombre,
-                rut: firma.rut,
-                imagen,
-                fecha: aprobacion.signedAt,
-                huella,
-                respuestas: { formulario, valores: leerRespuestas(aprobacion.respuestas) },
-            }));
-        }
+        if (vigente) documento = firmado;
     }
 
     return {

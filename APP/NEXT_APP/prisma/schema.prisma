@@ -1972,6 +1972,22 @@ model ClientApproval {
   @@index([expiresAt])
 }
 
+// ─── DocumentoFirmado ─────────────────────────────────────────────
+/// El documento exacto que firmó cada cliente. Solo se agrega: un disparador impide cambiarlo o borrarlo, y la base comprueba
+/// que la huella sea la de su texto. Sin relaciones, para que borrar un cliente o una propuesta no se lo lleve.
+model DocumentoFirmado {
+  id           String   @id @default(cuid())
+  aprobacionId String   @unique
+  quotationId  String
+  folio        String
+  huella       String   @db.VarChar(64)
+  html         String
+  firmadoEn    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([quotationId, firmadoEn])
+}
+
 // ─── ThreatScoreHistory ───────────────────────────────────────────
 model ThreatScoreHistory {
   id        String   @id @default(cuid())

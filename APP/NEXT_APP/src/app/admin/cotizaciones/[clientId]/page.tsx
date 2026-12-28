@@ -27,6 +27,12 @@ async function huellasFirmadas(ids: string[]): Promise<Map<string, string>> {
     return new Map(filas.map((f) => [f.id, f.huella]));
 }
 
+/** La última copia firmada de cada propuesta, para poder bajarla aunque después se haya anulado la firma o cambiado el documento. */
+async function copiasFirmadas(ids: string[]): Promise<Map<string, string>> {
+    const filas = await prisma.documentoFirmado.findMany({ where: { quotationId: { in: ids } }, orderBy: { firmadoEn: "asc" }, select: { quotationId: true, aprobacionId: true } });
+    return new Map(filas.map((f) => [f.quotationId, f.aprobacionId]));
+}
+
 /** Últimos ingresos al portal, con la IP descifrada solo para mostrarla aquí. */
 async function ingresosPortal(clientId: string): Promise<IngresoPortal[]> {
     const filas = await prisma.portalAcceso.findMany({
@@ -146,7 +152,10 @@ export default async function ClientQuotationsPage({
     // ni las que el superadmin mira de otro usuario, que Pagos tampoco muestra).
     const canCobrar = puedePagos && client.userId === session.user.id;
     const esDueno = isSuperAdmin || client.userId === session.user.id;
-    const huellas = await huellasFirmadas(client.quotations.filter((q) => q.approvals.length > 0).map((q) => q.id));
+    const [huellas, copias] = await Promise.all([
+        huellasFirmadas(client.quotations.filter((q) => q.approvals.length > 0).map((q) => q.id)),
+        esDueno ? copiasFirmadas(client.quotations.map((q) => q.id)) : new Map<string, string>(),
+    ]);
 
     const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
     const isSpying = isSuperAdmin && client.userId !== session.user.id;
@@ -202,6 +211,7 @@ export default async function ClientQuotationsPage({
                         const firmada = approvals[0];
                         return {
                             ...q,
+                            copiaFirmada: copias.get(q.id) ?? null,
                             firma: firmada?.signedAt ? {
                                 nombre: firmada.signerName ?? "",
                                 fecha: firmada.signedAt.toISOString(),

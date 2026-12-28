@@ -21,6 +21,8 @@ interface Quotation {
     slug: string;
     codeExpiresAt: Date | null;
     firma?: { nombre: string; fecha: string; documentoCambio: boolean } | null;
+    /** La firma de la que hay copia guardada: con ella se baja el documento tal como se firmó. */
+    copiaFirmada?: string | null;
 }
 
 interface Props {

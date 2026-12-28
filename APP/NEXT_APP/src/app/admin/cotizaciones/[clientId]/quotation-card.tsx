@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
     Globe, Lock, Clock, Copy, Check, ExternalLink, Settings,
-    Eye, EyeOff, Pencil, Trash2, DollarSign, ChevronDown, PenLine, AlertTriangle
+    Eye, EyeOff, Pencil, Trash2, DollarSign, ChevronDown, PenLine, AlertTriangle, Download
 } from "lucide-react";
 import AccessControlModal from "./access-control-modal";
 import EditQuotationModal from "./edit-quotation-modal";
@@ -38,6 +38,8 @@ interface QuotationCardProps {
         createdAt: Date;
         isVisible: boolean;
         firma?: { nombre: string; fecha: string; documentoCambio: boolean } | null;
+        /** La firma de la que hay copia guardada: con ella se baja el documento tal como se firmó. */
+        copiaFirmada?: string | null;
     };
     clientSlug: string;
     baseUrl: string;
@@ -218,6 +220,7 @@ export default function QuotationCard({ quotation, clientSlug, baseUrl, canEdit 
         ...(canEdit ? [
             { nombre: isVisible ? "Ocultar al cliente" : "Mostrar al cliente", icono: isVisible ? <EyeOff size={17} aria-hidden="true" /> : <Eye size={17} aria-hidden="true" />, alElegir: handleToggleVisibility, ocupado: isPending },
             { nombre: "Acceso y código", icono: <Settings size={17} aria-hidden="true" />, alElegir: () => setShowAccessManager(true), abreDialogo: true },
+            ...(quotation.copiaFirmada ? [{ nombre: "Descargar lo firmado", icono: <Download size={17} aria-hidden="true" />, alElegir: () => window.location.assign(`/api/quotations/firmada?id=${quotation.copiaFirmada}`) }] : []),
             ...(quotation.firma ? [{ nombre: anulando ? "Anulando la firma…" : "Anular la firma", icono: <PenLine size={17} aria-hidden="true" />, alElegir: anularFirma, ocupado: anulando, peligro: true }] : []),
         ] : []),
         ...(canDelete ? [{ nombre: isDeleting ? "Eliminando…" : "Eliminar", icono: <Trash2 size={17} aria-hidden="true" />, alElegir: handleDelete, ocupado: isDeleting, peligro: true }] : []),
