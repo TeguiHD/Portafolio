@@ -260,6 +260,14 @@ const GENERADOS = [
     { destino: "voz/subraya-es-en-1/relee.onnx", sha256: "c644336454fec3cc09fc4e3a486705629f88b9040f76411c0f60a522700787f7", rehacer: "scripts/modelos/subraya-podar.py" },
     { destino: "voz/subraya-es-en-1/resume.onnx", sha256: "c6d320d7fa0a8ad6f0f8f0cb381c7e468477877fdf2baba8d06874254c44a8d6", rehacer: "scripts/modelos/subraya-podar.py" },
     { destino: "voz/subraya-es-en-1/piezas.json", sha256: "b7a1dc3fad3408030a594227a564e759920a4f43c0243aab302f1fc42f003acd", rehacer: "scripts/modelos/subraya-podar.py" },
+    // Subtitula: Asr4All en español, un solo tramo y en 8 bits (scripts/modelos/subtitula-achicar.py), con su licencia de uso restringido y el aviso de que
+    // es un derivado modificado: los dos tienen que ir siempre junto al modelo.
+    { destino: "voz/asr4all-es-int8-1/vivo.onnx", sha256: "0373ca6a8539b10eb2d1daffa845636ca098bc86cceda5c3649173f356c72c48", rehacer: "scripts/modelos/subtitula-achicar.py" },
+    { destino: "voz/asr4all-es-int8-1/segunda.onnx", sha256: "958bf0ee3c134a0937858eb74c9fabc535aa5430123f8190718bbb25f0703547", rehacer: "scripts/modelos/subtitula-achicar.py" },
+    { destino: "voz/asr4all-es-int8-1/cola.onnx", sha256: "1e223ebf9613311aa39bbc1a0a08fb2d9c90b1b49d1ce39b017ed39b8b2d3205", rehacer: "scripts/modelos/subtitula-achicar.py" },
+    { destino: "voz/asr4all-es-int8-1/piezas.json", sha256: "a67a868f254a329d39faa1d56dc8388738619549660fbdfdcc3047afc22f1803", rehacer: "scripts/modelos/subtitula-achicar.py" },
+    { destino: "voz/asr4all-es-int8-1/LICENCIA.txt", sha256: "83b76d2789c7c8e2d0e9249875ac4cb4130e661bb508cce8a5de54f8dbd77984", rehacer: "scripts/modelos/subtitula-achicar.py" },
+    { destino: "voz/asr4all-es-int8-1/LEEME.txt", sha256: "8c00fd37319fd31553cf651c3487a9700e69f1463946dad08e1ef9ba4bb31b18", rehacer: "scripts/modelos/subtitula-achicar.py" },
     // Limpia: el estado inicial de DPDFNet, que viene en los metadatos del ONNX (scripts/modelos/limpia-inicio.py).
     { destino: "voz/dpdfnet-dd6818d/inicio.json", sha256: "b0bc1f0d179cf8c5760bc9c61ffc6b1fe3e0772111808ab17dc52ac5483c72e8", rehacer: "scripts/modelos/limpia-inicio.py" },
     // Oído: frame_mn10 (Schmid y otros) en ONNX con sus pesos en float16 (scripts/modelos/oido-convertir.py); sus umbrales, con oido-medir.py.

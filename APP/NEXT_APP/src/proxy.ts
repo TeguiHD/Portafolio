@@ -305,7 +305,7 @@ const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
  * transformers.js, en un Worker, lee la fábrica de ONNX Runtime (el .mjs de su carpeta), le quita una comprobación de
  * Node y la importa como blob:. Un blob: solo lo puede crear código de este origen, y la página ya lo permite.
  */
-const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js', '/ia/relieve.worker.js', '/ia/recorta.worker.js', '/ia/boleta.worker.js', '/ia/cuenta.worker.js', '/ia/angulo.worker.js', '/ia/caras.worker.js', '/ia/trino.worker.js', '/ia/colorea.worker.js', '/ia/oido.worker.js', '/ia/limpia.worker.js', '/ia/encuentra.worker.js', '/ia/quienes.worker.js', '/ia/traduce.worker.js', '/ia/subraya.worker.js'])
+const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js', '/ia/relieve.worker.js', '/ia/recorta.worker.js', '/ia/boleta.worker.js', '/ia/cuenta.worker.js', '/ia/angulo.worker.js', '/ia/caras.worker.js', '/ia/trino.worker.js', '/ia/colorea.worker.js', '/ia/oido.worker.js', '/ia/limpia.worker.js', '/ia/subtitula.worker.js', '/ia/encuentra.worker.js', '/ia/quienes.worker.js', '/ia/traduce.worker.js', '/ia/subraya.worker.js'])
 const CSP_VOZ = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self'"
 const PAGINAS_CON_WASM = new Set(['/ia/lapiz', '/ia/titere', '/ia/sin-manos'])
 /** Los Workers de las herramientas de PDF, de imagen a texto y de fotos HEIC: compilan su WebAssembly con la misma CSP cerrada del motor. */
@@ -422,7 +422,11 @@ function politicaDePermisos(pathname: string): string {
     // El tiempo del blog puede usar la ubicación de quien lee, si lo pide.
     if (pathname === '/blog') politica = politica.replace('geolocation=()', 'geolocation=(self)')
     // Cada página pide solo lo suyo: la voz, el tarareo y el tecleo, el micrófono; el lápiz y el arte ASCII en vivo, la cámara.
-    if (pathname === '/ia/voz' || pathname === '/ia/tararea' || pathname === '/ia/titere' || pathname === '/ia/trino' || pathname === '/ia/oido' || pathname === '/ia/limpia' || pathname === '/investigacion/teclado') politica = politica.replace('microphone=()', 'microphone=(self)')
+    if (pathname === '/ia/voz' || pathname === '/ia/tararea' || pathname === '/ia/titere' || pathname === '/ia/trino' || pathname === '/ia/oido' || pathname === '/ia/limpia' || pathname === '/ia/subtitula' || pathname === '/investigacion/teclado') politica = politica.replace('microphone=()', 'microphone=(self)')
+    // Mantiene la pantalla encendida mientras escribe.
+    if (pathname === '/ia/subtitula') politica = politica.replace('screen-wake-lock=()', 'screen-wake-lock=(self)')
+    // Subtitular el sonido de otra pestaña.
+    if (pathname === '/ia/subtitula') politica = politica.replace('display-capture=()', 'display-capture=(self)')
     // Grabar la pantalla: la captura y, si se quiere, el micrófono y la cámara en su burbuja. Igual que el QR, también en su ventana del escritorio.
     if (pathname === '/herramientas/grabar-pantalla' || pathname === '/escritorio' || pathname === '/escritorio/app/grabar-pantalla') {
         politica = politica.replace('display-capture=()', 'display-capture=(self)').replace('microphone=()', 'microphone=(self)').replace('camera=()', 'camera=(self)').replace('picture-in-picture=()', 'picture-in-picture=(self)')

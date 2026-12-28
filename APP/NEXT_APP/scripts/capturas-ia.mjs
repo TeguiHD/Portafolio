@@ -19,6 +19,7 @@
  * - colorea: la Biblioteca Nacional coloreada por la red, mitad antes y mitad después.
  * - sin-manos: «hola» escrito con el tablero de letras (sin cámara: se toca con el puntero).
  * - oido: el aviso del timbre de ejemplo.
+ * - subtitula: la fábula de ejemplo, a medida que se lee.
  * - limpia: la lectura con gente conversando atrás, antes y después.
  * - encuentra: las fotos de ejemplo con la búsqueda «un perro».
  *
@@ -180,6 +181,12 @@ const CASOS = {
         await pagina.getByRole("button", { name: "Probar con un ejemplo" }).click();
         await pagina.getByRole("button", { name: "Copiar", exact: true }).waitFor({ timeout: 120_000 });
     },
+    subtitula: async (pagina) => {
+        await pagina.getByRole("button", { name: "Probar con una fábula" }).click();
+        for (let i = 0; i < 2; i++) await pagina.getByRole("button", { name: "Letra más grande" }).click();
+        // Con la frase completa, y mientras todavía escucha.
+        await pagina.waitForFunction(() => /generosamente te ayuda/.test(document.querySelector(".st-hoja")?.textContent ?? ""), null, { timeout: 120_000, polling: 50 });
+    },
     limpia: async (pagina) => {
         await pagina.getByRole("button", { name: /^Probar con una lectura/ }).click();
         await pagina.locator(".li-par").waitFor({ timeout: 240_000 });
@@ -202,7 +209,7 @@ const CASOS = {
 };
 
 /** Lo que sale en la tarjeta: de la voz y el tarareo, el resultado; del lápiz, el caso entero. */
-const ZONA = { "letra-chica": ".ia-caso", angulo: ".cu-mesa", subraya: ".ia-caso", traduce: ".ia-caso", voz: ".ia-resultado", lapiz: ".ia-caso", tararea: ".ia-resultado", trino: ".ia-caso", colorea: ".co-mesa", "sin-manos": ".ia-caso", oido: ".ia-caso", limpia: ".ia-caso", encuentra: ".ia-caso" };
+const ZONA = { "letra-chica": ".ia-caso", angulo: ".cu-mesa", subraya: ".ia-caso", traduce: ".ia-caso", voz: ".ia-resultado", lapiz: ".ia-caso", tararea: ".ia-resultado", trino: ".ia-caso", colorea: ".co-mesa", "sin-manos": ".ia-caso", oido: ".ia-caso", limpia: ".ia-caso", subtitula: ".ia-caso", encuentra: ".ia-caso" };
 
 /** La imagen, recortada a 16:9, en 1280, 960 y 640 px. */
 async function escribir(slug, png) {

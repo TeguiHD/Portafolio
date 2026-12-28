@@ -3,7 +3,7 @@
  * sale de un caso solo se guarda si la persona lo pide, y en su propio navegador (src/modules/ia/guardado). Lo que bajan lo publica scripts/modelos-ia.mjs en public/ia/ (desde el propio sitio, sin CDN de afuera).
  * Diseño: docs/superpowers/specs/2026-12-17-casos-ia-design.md.
  */
-export type SlugIA = "letra-chica" | "angulo" | "subraya" | "traduce" | "trino" | "sin-manos" | "colorea" | "oido" | "limpia" | "encuentra" | "titere" | "recorta" | "boleta" | "cuenta" | "voz" | "lapiz" | "relieve" | "tararea";
+export type SlugIA = "subtitula" | "letra-chica" | "angulo" | "subraya" | "traduce" | "trino" | "sin-manos" | "colorea" | "oido" | "limpia" | "encuentra" | "titere" | "recorta" | "boleta" | "cuenta" | "voz" | "lapiz" | "relieve" | "tararea";
 
 export interface CasoIA {
     slug: SlugIA;
@@ -40,6 +40,9 @@ export const RUTAS_IA = {
     workerTrino: "/ia/trino.worker.js?v=280eebac",
     workerColorea: "/ia/colorea.worker.js?v=0b624ace",
     workerOido: "/ia/oido.worker.js?v=64e58b71",
+    workerSubtitula: "/ia/subtitula.worker.js?v=1929e829",
+    /** Los límites de uso del modelo de Subtitula, tal como los escribió quien lo publica. */
+    licenciaSubtitula: "/ia/voz/asr4all-es-int8-1/LICENCIA.txt",
     workerLimpia: "/ia/limpia.worker.js?v=a41b3b77",
     workerEncuentra: "/ia/encuentra.worker.js?v=fee46c38",
     encuentraTokenizador: "/ia/voz/siglip2-b32-256-7efccb8/tokenizer.json",
@@ -55,6 +58,32 @@ export const RUTAS_IA = {
 } as const;
 
 export const CASOS_IA: CasoIA[] = [
+    {
+        slug: "subtitula",
+        nombre: "Subtitula",
+        resumen: "Escribe en grande lo que se está hablando, mientras se habla: para seguir una clase, una reunión o un video sin oírlos bien.",
+        descripcion: "Se deja el equipo sobre la mesa y lo que se dice aparece escrito, cerca de un segundo después. El modelo corre en el navegador: el audio no se graba ni "
+            + "se envía. La letra se agranda para leer de lejos, cada pausa abre un párrafo y, al terminar, el texto se copia, se baja, se traduce o se le hacen preguntas.",
+        pasos: [
+            "El sonido del micrófono, o el de una pestaña, se lleva a 16.000 muestras por segundo.",
+            "Cada 640 milisegundos, un modelo de 50 millones de parámetros mira lo nuevo, recuerda lo que venía oyendo y escribe las sílabas que faltan.",
+            "Otro más chico, de 5 millones, relee unas sílabas más atrás: pone mayúsculas, comas y puntos y corrige alguna palabra. Por eso lo último que aparece puede cambiar.",
+            "Dos segundos sin que nadie hable cierran el párrafo.",
+        ],
+        privacidad: [
+            "El audio no se graba ni sale de tu equipo. Lo escrito se pierde al cerrar la página, salvo que lo guardes.",
+            "Se equivoca: en mis pruebas falló 5 de cada 100 palabras leídas en voz alta, 12 en una conversación y 21 con el micrófono lejos, sobre la mesa. No lo probé con voces chilenas.",
+            "Necesita un computador más o menos nuevo. Antes de empezar mide si el tuyo alcanza.",
+        ],
+        creditos: [
+            { proyecto: "Asr4All en español, modificado: un solo tramo y en 8 bits", licencia: "uso restringido", sitio: "https://huggingface.co/futo-org/asr4all-m-es" },
+            { proyecto: "ONNX Runtime Web (Microsoft)", licencia: "MIT", sitio: "https://github.com/microsoft/onnxruntime" },
+            { proyecto: "Ejemplo: «El nogal», de Esopo, leída por Matías Whitney en LibriVox", licencia: "Dominio público", sitio: "https://archive.org/details/fabulas_esopo_06_librivox" },
+        ],
+        pesoMB: 90,
+        entrada: "Micrófono o una pestaña",
+        permiso: "microphone",
+    },
     {
         slug: "letra-chica",
         nombre: "Letra chica",

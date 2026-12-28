@@ -1,0 +1,35 @@
+/* «Subtitula» (prefijo st-): el texto manda. Se lee de lejos, con el equipo sobre la mesa, y ocupa lo que deje la pantalla. */
+.st-hoja { --letra-px: 34px; padding: 4px 0 8px; border-top: 1px solid var(--linea); height: min(calc(54svh / var(--z, 1)), 620px); min-height: 220px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; color: var(--txt); font-size: min(var(--letra-px), 13cqi); font-weight: 600; line-height: 1.32; letter-spacing: -.012em; overflow-wrap: break-word; }
+.st-hoja:focus-visible { outline: 2px solid var(--acento); outline-offset: 6px; border-radius: 6px; }
+.st-hoja p { margin: 0; text-wrap: pretty; } .st-hoja p + p { margin-top: .55em; }
+.st-hoja .ia-nota, .st-lento, .st-hoja .ia-error { max-width: 62ch; margin-top: 16px; font-weight: 400; letter-spacing: 0; } .st-hoja .ia-error { font-size: 19px; font-weight: 600; }
+.st-hoja .st-vacia { color: var(--mut); font-weight: 500; }
+/* Lo que avisa va encima de la hoja, sin empujar lo que se está leyendo. */
+.st-marco { position: relative; min-width: 0; }
+.st-abajo { position: absolute; bottom: 12px; left: 50%; translate: -50% 0; }
+.st-aviso { position: absolute; right: 12px; bottom: 12px; margin: 0; padding: 8px 14px; border-radius: 10px; background: var(--txt); color: var(--fondo); font-size: 16px; font-weight: 600; } .st-aviso:empty { display: none; }
+.st-abajo ~ .st-aviso { bottom: 66px; }
+.st-mandos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+.st-letra { display: flex; gap: 6px; }
+.st-letra button { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--linea-2); border-radius: 12px; background: none; color: var(--txt); font: 700 17px/1 var(--letra), sans-serif; cursor: pointer; }
+.st-letra button + button { font-size: 27px; }
+.st-letra button:hover:not(:disabled) { border-color: var(--acento); } .st-letra button:disabled { opacity: .4; cursor: default; }
+.st-letra button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.st-letra svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.st-espera { display: grid; flex: 1 1 260px; align-content: center; gap: 8px; min-height: 48px; } .st-espera p { margin: 0; color: var(--txt); font-size: 17px; font-weight: 600; }
+/* En lo angosto, lo principal y la letra comparten la primera fila; lo demás baja a la segunda. */
+@container (min-width: 290px) and (max-width: 560px) {
+    .st-mandos { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; }
+    .st-mandos > :is(.ia-acciones, .ia-grabando) { display: contents; }
+    .st-mandos .boton.lleno { grid-area: 1 / 1; } .st-letra { grid-area: 1 / 3; }
+    .st-mandos .boton.linea { grid-column: 1 / -1; justify-self: start; }
+    .st-mandos .ia-reloj { grid-area: 2 / 1; line-height: 48px; } .st-mandos .ia-nivel { grid-area: 2 / 2 / auto / -1; width: 100%; }
+    .st-espera { grid-area: 2 / 1 / auto / -1; }
+}
+.st-lento { display: grid; gap: 12px; } .st-lento p { margin: 0; max-width: 68ch; color: var(--txt); font-size: 17px; line-height: 1.5; }
+.st-lento a, .st-caso .ia-nota a { color: inherit; text-underline-offset: 3px; }
+.st-despues { display: grid; gap: 10px; }
+/* En pantalla completa queda el texto y con qué manejarlo. */
+.st-caso:fullscreen { grid-template-rows: auto minmax(0, 1fr); align-content: stretch; width: 100%; height: 100%; padding: clamp(18px, 4vw, 48px); border: 0; border-radius: 0; background: var(--fondo); }
+.st-caso:fullscreen :is(.st-marco, .st-hoja) { height: 100%; min-height: 0; }
+.st-caso:fullscreen > .st-despues { display: none; }

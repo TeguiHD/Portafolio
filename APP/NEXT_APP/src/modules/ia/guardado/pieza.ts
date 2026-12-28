@@ -46,7 +46,7 @@ const NO: Partial<Record<SlugIA, readonly SlugIA[]>> = { voz: ["tararea"], tarar
 /** Dónde puede seguir una pieza que salió de `caso`: nunca en el mismo. */
 export const sigueEn = (caso: SlugIA, tipo: string): SlugIA[] => (SIN_SEGUIR.includes(caso) ? [] : RECIBEN[claseDe(tipo)].filter((c) => c !== caso && !NO[caso]?.includes(c)));
 /** Dónde puede seguir el texto de un caso: lo que se dijo o se escribió, no una tabla ni unas notas musicales. A una grabación larga se le puede preguntar. */
-export const sigueTexto = (caso: SlugIA): SlugIA[] => (caso === "voz" ? ["subraya", "traduce"] : caso === "lapiz" || caso === "sin-manos" ? ["traduce"] : []);
+export const sigueTexto = (caso: SlugIA): SlugIA[] => (caso === "voz" || caso === "subtitula" ? ["subraya", "traduce"] : caso === "lapiz" || caso === "sin-manos" ? ["traduce"] : []);
 export const HACIA_TEXTO: Partial<Record<SlugIA, string>> = { traduce: "Traducir el texto", subraya: "Preguntarle al texto" };
 export const recibe = (caso: SlugIA, tipo: string): boolean => RECIBEN[claseDe(tipo)].includes(caso) || ((caso === "traduce" || caso === "subraya") && claseDe(tipo) === "texto");
 

@@ -28,6 +28,7 @@ import "@/modules/ia/colorea/colorea.css";
 import "@/modules/ia/sin-manos/sin-manos.css";
 import "@/modules/ia/oido/oido.css";
 import "@/modules/ia/limpia/limpia.css";
+import "@/modules/ia/subtitula/subtitula.css";
 import "@/modules/ia/encuentra/encuentra.css";
 import { compartir, conMarca, queQuepa } from "@/lib/seo/compartir";
 
@@ -43,6 +44,7 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 
 const TITULOS: Record<string, string> = {
+    subtitula: "Subtítulos en vivo de lo que se habla, sin enviar el audio",
     "letra-chica": "Revisar un contrato con la ley chilena al lado",
     angulo: "Medir cuánto doblas una articulación con la cámara",
     subraya: "Preguntarle a un PDF y ver la frase que lo dice, sin subirlo",

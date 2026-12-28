@@ -21,6 +21,7 @@ export const RUTAS_MODELOS_IA: { carpetas: readonly string[]; archivos: readonly
         "voz/bergamot-0.4.9",
         "voz/traduccion-mozilla-3.0",
         "voz/subraya-es-en-1",
+        "voz/asr4all-es-int8-1",
         "relieve/depth-anything-v2-small-4472b73",
         "relieve/slimsam-77-uniform-5850ab4",
         "relieve/colorea-sig17-1",

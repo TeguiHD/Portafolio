@@ -37,6 +37,9 @@ export const SIN_INTERNET: Record<SlugIA, SinInternet | null> = {
     tararea: { workers: [RUTAS_IA.workerTararea], archivos: [...MOTOR, ["/ia/tararea/basic-pitch-0.4.0/nmp.onnx", 230444]] },
     trino: { workers: [RUTAS_IA.workerTrino], archivos: [...MOTOR, ["/ia/tararea/birdnet-v3-chile-1/aves.onnx", 28021269], [RUTAS_IA.trinoDatos, 53948]] },
     oido: { workers: [RUTAS_IA.workerOido, "/ia/oido-captura.js?v=a372298a"], archivos: [...MOTOR, ["/ia/tararea/oido-mn10-1/oido.onnx", 7502032]] },
+    // La licencia y el aviso van con el modelo: es lo que pide para copiarlo.
+    subtitula: { workers: [RUTAS_IA.workerSubtitula, "/ia/subtitula-texto.mjs?v=b597413e", "/ia/oido-captura.js?v=a372298a", "/ia/subtitula-ejemplo.mp3"], archivos: [...MOTOR, [`${V}asr4all-es-int8-1/vivo.onnx`, 63601279], [`${V}asr4all-es-int8-1/segunda.onnx`, 5914635],
+        [`${V}asr4all-es-int8-1/cola.onnx`, 6000676], [`${V}asr4all-es-int8-1/piezas.json`, 54978], [RUTAS_IA.licenciaSubtitula, 9481], [`${V}asr4all-es-int8-1/LEEME.txt`, 500]] },
     limpia: { workers: [RUTAS_IA.workerLimpia], archivos: [...MOTOR, [`${V}dpdfnet-dd6818d/dpdfnet2_48khz_hr.onnx`, 10493337], [`${V}dpdfnet-dd6818d/inicio.json`, 7138]] },
     colorea: { workers: [RUTAS_IA.workerColorea], archivos: [...MOTOR, [`${R}colorea-sig17-1/modelo.onnx`, 42817871]] },
     encuentra: { workers: [RUTAS_IA.workerEncuentra], archivos: [...MOTOR, [`${V}siglip2-b32-256-7efccb8/vision.onnx`, 69938403], [`${V}siglip2-b32-256-7efccb8/texto.onnx`, 91149812], [RUTAS_IA.encuentraTokenizador, 2493066]] },

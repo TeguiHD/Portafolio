@@ -51,6 +51,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "ia-trino", titulo: "¿Qué ave está cantando?", linea: "Graba un canto y la IA dice cuál es, entre aves de Chile", arte: { pantalla: "ia/trino.avif", centro: 1170 } },
     { nombre: "ia-colorea", titulo: "Una foto antigua, en colores", linea: "La IA propone los colores y tú los corriges", arte: { pantalla: "ia/colorea.avif" } },
     { nombre: "ia-sin-manos", titulo: "Escribe y habla sin manos", linea: "Mueves la cabeza y el teclado escribe", arte: { pantalla: "ia/sin-manos.avif", centro: 1170 } },
+    { nombre: "ia-subtitula", titulo: "Lo que se habla, escrito en grande", linea: "Subtítulos en vivo, sin enviar el audio", arte: { pantalla: "ia/subtitula.avif", centro: 640 } },
     { nombre: "ia-oido", titulo: "Un aviso cuando suena el timbre", linea: "La IA escucha y avisa en pantalla", arte: { pantalla: "ia/oido.avif", centro: 1170 } },
     { nombre: "ia-limpia", titulo: "Quita el ruido de un audio", linea: "Una nota de voz o una clase, sin la gente de fondo", arte: { pantalla: "ia/limpia.avif", centro: 1170 } },
     { nombre: "ia-encuentra", titulo: "Busca en tus fotos escribiendo", linea: "«Un perro en la playa», sin subirlas a ninguna parte", arte: { pantalla: "ia/encuentra.avif", centro: 1170 } },

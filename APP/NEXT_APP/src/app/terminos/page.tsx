@@ -1,4 +1,5 @@
 import { EnlaceCorreo } from "@/components/ui/EnlaceCorreo";
+import { RUTAS_IA } from "@/lib/ia";
 import { PaginaLegal } from "@/modules/legal/PaginaLegal";
 
 export const metadata = {
@@ -10,7 +11,7 @@ export const metadata = {
 /** Mismo texto que antes; cambió la presentación (sin la caja «IMPORTANTE» en mayúsculas) y el correo de contacto. */
 export default function TermsPage() {
     return (
-        <PaginaLegal titulo="Términos de uso" actualizado="18 de noviembre de 2026" secciones={[
+        <PaginaLegal titulo="Términos de uso" actualizado="28 de diciembre de 2026" secciones={[
             { id: "aceptacion", titulo: "Aceptación de los términos", contenido: (
                 <p>Al acceder y utilizar este sitio web y sus herramientas (como el generador de QR o el de contraseñas), aceptas cumplir con estos términos y condiciones. Si no estás de acuerdo con alguna parte de estos términos, te rogamos no utilizar nuestros servicios.</p>
             ) },
@@ -22,6 +23,18 @@ export default function TermsPage() {
                     <li>No debes utilizar las herramientas para actividades ilegales o maliciosas (por ejemplo, generar códigos QR para phishing).</li>
                     <li>Está prohibido el uso de bots o scrapers automatizados que sobrecarguen nuestros servicios.</li>
                 </ul>
+            </>) },
+            { id: "subtitula", titulo: "Límites de los subtítulos en vivo", contenido: (<>
+                <p><a href="/ia/subtitula">Subtitula</a> usa un modelo derivado de Asr4All, que modifiqué. Su licencia exige que quien lo use acepte estos límites. Al pulsar «Escuchar», «El sonido de una pestaña» o «Probar con una fábula», los aceptas. No puedes usar el modelo ni lo que escribe para, ni ayudar a otros a:</p>
+                <ul>
+                    <li><strong>Vigilar:</strong> grabar, interceptar, transcribir o analizar en masa lo que habla la gente, escuchar de forma permanente un espacio público, oír a escondidas una conversación en la que no participas, o juntar voces para identificar o seguir personas.</li>
+                    <li><strong>Perfilar o discriminar:</strong> deducir por la voz el origen, la situación migratoria, la raza, la religión, las ideas políticas, la actividad sindical, la orientación sexual, la identidad de género, una discapacidad o el estado de salud de alguien, ni guardar o usar esa deducción.</li>
+                    <li><strong>Hacer inteligencia:</strong> recoger o traducir comunicaciones para un servicio o un programa de inteligencia.</li>
+                    <li><strong>Vigilar a personas privadas de libertad:</strong> en cárceles, centros de detención migratoria, calabozos u otros encierros.</li>
+                    <li><strong>Perseguir:</strong> identificar, vigilar, intimidar o castigar a periodistas, fuentes, denunciantes, defensores de derechos humanos, activistas, manifestantes, opositores o sindicalistas, ni estorbar reuniones, cultos o actividades políticas legítimas.</li>
+                    <li><strong>Dar un rodeo:</strong> usar a un intermediario o cambiarle el nombre a lo que se hace para esquivar estos límites.</li>
+                </ul>
+                <p>Sí puedes subtitular para entender mejor, transcribir una conversación en la que participas o que te autorizaron, y transcribir medios publicados. Esto es un resumen en español: manda la <a href={RUTAS_IA.licenciaSubtitula} hrefLang="en">licencia original en inglés</a>.</p>
             </>) },
             { id: "responsabilidad", titulo: "Exención de responsabilidad", contenido: (<>
                 <p>Todas las herramientas y contenidos se proporcionan <strong>«tal cual»</strong> y <strong>«según disponibilidad»</strong>, sin garantías de ningún tipo, explícitas o implícitas.</p>
