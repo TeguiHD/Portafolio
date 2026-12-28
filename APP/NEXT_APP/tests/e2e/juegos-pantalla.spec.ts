@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
  * Jugar a toda la ventana: al empezar, el juego crece hasta los bordes y al volver la página está donde estaba. Se prueba
  * igual para los tableros (crece el juego entero, con su panel) y para las escenas (crece la cancha, la mesa o el cielo).
  */
-const TABLEROS = ["gato", "cuatro-en-linea", "damas", "reversi", "sudoku", "buscaminas", "empalme", "colectivo", "la-feria", "comuna", "ajedrez", "cinco-letras", "solitario", "batalla-naval", "garabato", "bachillerato"];
+const TABLEROS = ["gato", "cuatro-en-linea", "damas", "reversi", "sudoku", "buscaminas", "empalme", "colectivo", "la-feria", "comuna", "ajedrez", "cinco-letras", "solitario", "batalla-naval", "garabato", "bachillerato", "antes-o-despues"];
 const ESCENAS = ["pichanga", "taca-taca", "guerra-de-agua", "pool", "rayuela", "dudo", "carioca", "volantines"];
 const llena = (page: Page) => page.locator("[data-llena]:popover-open");
 const quieta = (page: Page) => expect(page.locator("html[data-crece]")).toHaveCount(0);
@@ -32,8 +32,8 @@ for (const slug of TABLEROS) test(`${slug}: desde «Jugar» llena la ventana con
     await cubre(page); expect(new URL(page.url()).pathname + new URL(page.url()).hash).toBe(`/juegos/${slug}`);
     const m = await cabe(page, ".pt-tablero");
     expect(m.abajo).toBeGreaterThanOrEqual(-1); 
-    // Garabato y Bachillerato ya se ven casi al máximo en la página.
-    if (!["garabato", "bachillerato"].includes(slug)) expect(m.lado * (768 - m.arriba - m.abajo)).toBeGreaterThan(antes.width * antes.height * 1.15);
+    // Garabato y Bachillerato ya se ven casi al máximo en la página, y la línea de Antes o después crece con las cartas, no con la ventana.
+    if (!["garabato", "bachillerato", "antes-o-despues"].includes(slug)) expect(m.lado * (768 - m.arriba - m.abajo)).toBeGreaterThan(antes.width * antes.height * 1.15);
     await page.getByRole("button", { name: "Volver a la página" }).click();
     await expect(llena(page)).toHaveCount(0); await quieta(page);
     expect(Math.abs((await page.locator(".pt-tablero").boundingBox())!.width - antes.width)).toBeLessThan(2);

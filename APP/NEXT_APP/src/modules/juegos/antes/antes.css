@@ -1,0 +1,42 @@
+/* Antes o después (prefijo an-): una línea de tiempo que crece hacia abajo y la carta que toca, a mano, pegada al borde. */
+.an .pt-cuerpo { --lado: min(100cqi - var(--relleno), 720px); }
+@container partida (min-width: 760px) { .an .pt-cuerpo { --lado: min(100cqi - 400px - var(--relleno), 720px); } }
+@container partida (min-width: 1700px) { .an:is([data-llena], [data-ventana]) .pt-cuerpo { --lado: min(100cqi - 440px - var(--relleno), 1100px); } }
+.an-mesa { --eje: 5.400em; display: flex; flex-direction: column; font-size: 17px; }
+.an-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* La carta va primero para quien escucha; se ve abajo, donde alcanza el pulgar. Al terminar sube: es el resultado. */
+.an-mano { order: 2; position: sticky; z-index: 2; bottom: 12px; display: grid; gap: 6px; margin-top: 14px; padding: 18px 20px 14px; border-radius: 14px; background: #ffc65c; color: #2b1a02; box-shadow: 0 14px 34px -14px #000a; outline: 0; }
+.an-hecho { display: grid; align-items: center; margin: 0; min-height: 2.440em; font-size: clamp(20px, 3.400cqi, 25px); font-weight: 720; letter-spacing: -.015em; line-height: 1.22; text-wrap: balance; animation: an-llega .28s ease-out; }
+@keyframes an-llega { from { opacity: .2; translate: 0 10px; } }
+.an-dicho { margin: 0; min-height: 2.700em; font-size: 15.5px; line-height: 1.35; } .an-dicho[data-mal] { font-weight: 650; }
+/* El margen de desplazamiento deja el resultado bajo la barra (la del juego o la del sitio), no detrás. */
+.an-mesa[data-fin] .an-mano { order: 0; position: relative; bottom: auto; scroll-margin: calc(var(--barra, 76px) + 12px) 0 12px; gap: 14px; margin: 0 0 18px; padding: 20px; background: var(--fondo-2); color: var(--txt); box-shadow: none; }
+.an-total { margin: 0; font-size: clamp(26px, 5cqi, 36px); font-weight: 780; letter-spacing: -.02em; line-height: 1.1; }
+.an-cuadros { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; } .an-cuadros li { position: relative; flex: 0 1 34px; aspect-ratio: 1; border-radius: 7px; background: #b42318; } .an-cuadros li[data-bien] { background: #23875b; }
+/* La que falló lleva una cruz: no se distingue solo por el color. */
+.an-cuadros li:not([data-bien])::before, .an-cuadros li:not([data-bien])::after { content: ""; position: absolute; inset: calc(50% - 1.25px) 26%; height: 2.5px; border-radius: 2px; background: #fff; rotate: 45deg; } .an-cuadros li:not([data-bien])::after { rotate: -45deg; }
+.an-copiado { margin: 0; font-size: 15.5px; }
+
+.an-linea { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
+/* El eje: una sola línea detrás de todo. */
+.an-linea::before { content: ""; position: absolute; inset: 14px auto 14px calc(var(--eje) + 13px); width: 2px; background: var(--linea-2); }
+.an-linea li { position: relative; }
+.an-linea [data-carta] > :is(div, a) { display: grid; grid-template-columns: var(--eje) 28px minmax(0, 1fr); align-items: center; min-height: 48px; padding: 6px 0; color: var(--txt); text-decoration: none; }
+.an-linea b { font-size: 1.150em; font-weight: 750; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.an-linea [data-carta] i { justify-self: center; width: 12px; height: 12px; border-radius: 50%; background: var(--txt); box-shadow: 0 0 0 4px var(--fondo); }
+.an-linea [data-carta] > * > span { padding-left: 10px; line-height: 1.3; overflow-wrap: anywhere; }
+.an-linea [data-salio="bien"] i { background: #2fa36f; } .an-linea [data-salio="mal"] i { border-radius: 2px; rotate: 45deg; background: var(--error); } .an-linea [data-salio="mal"] b { color: var(--error); }
+.an-linea [data-ultima] { z-index: 1; } .an-linea [data-ultima] > div { border-radius: 10px; background: color-mix(in srgb, var(--boton) 20%, var(--fondo)); }
+.an-linea [data-ultima] i { box-shadow: none; }
+.an-linea a { border-radius: 10px; } .an-linea a:hover { background: var(--fondo-2); } .an-linea a:focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; } .an-linea a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Un lugar: se toca a todo el ancho, y al apuntarlo se ve que la carta entra ahí. */
+.an .an-lugar { display: grid; grid-template-columns: var(--eje) 28px minmax(0, 1fr); align-items: center; width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; color: inherit; cursor: pointer; }
+.an-lugar i { position: relative; grid-column: 2; justify-self: center; width: 24px; height: 24px; border: 2px dashed var(--acento); border-radius: 50%; background: var(--fondo); box-sizing: border-box; }
+.an-lugar i::before, .an-lugar i::after { content: ""; position: absolute; inset: calc(50% - 1px) 5px auto; height: 2px; background: var(--acento); } .an-lugar i::after { rotate: 90deg; }
+.an-lugar::after { content: ""; grid-column: 3; height: 0; margin-left: 10px; border-top: 2px dashed var(--linea-2); }
+@media (hover: hover) { .an-lugar:hover { background: color-mix(in srgb, var(--boton) 22%, transparent); } .an-lugar:hover i { border-style: solid; } }
+.an-lugar:active { background: color-mix(in srgb, var(--boton) 34%, transparent); } .an-lugar:focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; }
+@container partida (max-width: 420px) { .an-mesa { --eje: 4.300em; font-size: 16px; } .an-mano { padding: 14px 16px 12px; } }
+@media (prefers-reduced-motion: reduce) { .an-hecho { animation: none; } }

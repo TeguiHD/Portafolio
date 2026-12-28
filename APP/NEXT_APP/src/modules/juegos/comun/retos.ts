@@ -2,7 +2,7 @@ import type { SlugJuego } from "@/lib/juegos";
 import type { Almacen } from "./marcador";
 
 /**
- * Los retos del día: seis juegos que traen lo mismo para todo el mundo y cambian a medianoche. Cada juego anota aquí lo que
+ * Los retos del día: siete juegos que traen lo mismo para todo el mundo y cambian a medianoche. Cada juego anota aquí lo que
  * lograste, solo en tu navegador, y /juegos lo muestra junto con los días seguidos. Sin DOM: el almacén se inyecta.
  */
 export interface Reto { slug: SlugJuego; nombre: string; /** Qué trae hoy, en pocas palabras. */ que: string }
@@ -10,6 +10,7 @@ export const RETOS: readonly Reto[] = [
     { slug: "sudoku", nombre: "Sudoku", que: "Uno de nivel medio" },
     { slug: "cinco-letras", nombre: "Cinco letras", que: "Una palabra, seis intentos" },
     { slug: "comuna", nombre: "Comuna", que: "Una silueta, seis intentos" },
+    { slug: "antes-o-despues", nombre: "Antes o después", que: "Ocho hechos por ordenar" },
     { slug: "empalme", nombre: "Empalme", que: "Enciende la florería" },
     { slug: "colectivo", nombre: "Colectivo", que: "Dos pasajeros cruzados" },
     { slug: "la-feria", nombre: "La Feria", que: "El mismo cajón para todos" },

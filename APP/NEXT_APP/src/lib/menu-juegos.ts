@@ -14,4 +14,4 @@ export const MENU_JUEGOS = [
     { slug: "bachillerato", nombre: "Bachillerato" },
     { slug: "batalla-naval", nombre: "Batalla naval" },
 ] as const;
-export const TOTAL_JUEGOS = 27;
+export const TOTAL_JUEGOS = 28;

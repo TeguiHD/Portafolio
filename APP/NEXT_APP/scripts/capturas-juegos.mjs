@@ -8,6 +8,7 @@
  *   (Volantines se juega solo y cambia cada vez: su tarjeta sale de scripts/captura-volantines.mjs)
  *   BASE=http://127.0.0.1:3000 (por omisión: el servidor de prod-local.sh)
  */
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
@@ -265,6 +266,22 @@ const POSICIONES = {
         fecha: "2026-12-06T12:00:00-03:00",
         valor: { v: 1, fecha: "2026-12-06", intentos: ["07101", "15101", "04102"], cuentas: { jugadas: 23, racha: 4, mejor: 9, ganadas: 21, ultima: "2026-12-05", reparto: [1, 3, 6, 6, 4, 1] } },
         antes: async (pagina) => { await pagina.locator(".cm-intentos li").nth(2).waitFor(); await pagina.mouse.move(0, 0); },
+    },
+    // Un día ya pasado, con cuatro cartas puestas (la tercera, mal) y la quinta en la mano.
+    "antes-o-despues": {
+        clave: "juegos:antes-o-despues:partida",
+        fecha: "2026-12-06T12:00:00-03:00",
+        valor: { v: 1, fecha: "2026-12-06", dia: [], cuentas: { jugadas: 11, racha: 4, mejor: 6, perfectas: 2, ultima: "2026-12-05" }, modo: "dia", suelta: null },
+        antes: async (pagina) => {
+            const anos = new Map(JSON.parse(readFileSync(new URL("../src/modules/juegos/antes/cartas.json", import.meta.url), "utf8")).map((c) => [c.t, c.a]));
+            for (let i = 0; i < 4; i++) {
+                const a = anos.get(await pagina.locator(".an-hecho").textContent()), puestos = await pagina.locator("[data-carta] > * > span").evaluateAll((l) => l.map((e) => e.firstChild.textContent));
+                const va = puestos.filter((t) => anos.get(t) < a).length;
+                await pagina.locator(".an-lugar").nth(i === 2 ? (va > 1 ? 0 : puestos.length) : va).click();
+                await pagina.locator("[data-carta]").nth(i + 1).waitFor();
+            }
+            await pagina.mouse.move(0, 0);
+        },
     },
     // Un intermedio a medio despejar, con algunas banderas puestas.
     buscaminas: {

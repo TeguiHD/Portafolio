@@ -39,6 +39,6 @@ test("guarda poco más de un año", () => {
 
 test("el texto para compartir dice cuántos, cuáles y la racha, sin contar la respuesta", () => {
     const dias = { "2027-01-01": { sudoku: "En 5:00" }, "2027-01-02": { sudoku: "En 4:12", comuna: "En 3 intentos" } };
-    expect(textoRetos(dias, "2027-01-02", "https://devnico.cl")).toBe("Retos de hoy (2-01-2027): 2 de 6\n💡⚫💡⚫⚫⚫\nSudoku: En 4:12\nComuna: En 3 intentos\n2 días seguidos\nhttps://devnico.cl/juegos#hoy");
-    expect(RETOS).toHaveLength(6);
+    expect(textoRetos(dias, "2027-01-02", "https://devnico.cl")).toBe("Retos de hoy (2-01-2027): 2 de 7\n💡⚫💡⚫⚫⚫⚫\nSudoku: En 4:12\nComuna: En 3 intentos\n2 días seguidos\nhttps://devnico.cl/juegos#hoy");
+    expect(RETOS).toHaveLength(7);
 });

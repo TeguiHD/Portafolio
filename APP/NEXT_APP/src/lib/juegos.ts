@@ -19,7 +19,7 @@ export const SANDBOX_HYPERSOMNIA = "allow-scripts allow-same-origin allow-pointe
 /** Lo que la página le delega (la Permissions-Policy del sitio lo permite a ORIGEN_HYPERSOMNIA, ver src/proxy.ts). */
 export const PERMISOS_HYPERSOMNIA = "fullscreen; gamepad; autoplay";
 
-export type SlugJuego = "taca-taca" | "guerra-de-agua" | "pool" | "rayuela" | "dudo" | "carioca" | "solitario" | "se-corto-la-luz" | "garabato" | "bachillerato" | "batalla-naval" | "la-feria" | "turno-de-noche" | "comuna" | "cinco-letras" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
+export type SlugJuego = "taca-taca" | "guerra-de-agua" | "pool" | "rayuela" | "dudo" | "carioca" | "solitario" | "se-corto-la-luz" | "garabato" | "bachillerato" | "batalla-naval" | "la-feria" | "turno-de-noche" | "comuna" | "antes-o-despues" | "cinco-letras" | "pichanga" | "volantines" | "empalme" | "colectivo" | "gato" | "cuatro-en-linea" | "ajedrez" | "buscaminas" | "sudoku" | "damas" | "reversi" | "hypersomnia";
 
 /** Con quién se juega: el filtro de /juegos. */
 export type ConQuien = "solo" | "bot" | "duo" | "linea";
@@ -331,6 +331,26 @@ export const JUEGOS: Juego[] = [
         },
         creditos: [{ proyecto: "chilemapas (siluetas de las comunas)", licencia: "Apache-2.0", sitio: "https://github.com/pachadotdev/chilemapas" }],
         tam: [1120, 760],
+    },
+    {
+        slug: "antes-o-despues",
+        nombre: "Antes o después",
+        resumen: "Te muestro un hecho sin fecha y tocas el lugar de la línea de tiempo donde va. Ocho por partida, y puedes retar a alguien con los mismos.",
+        descripcion: "¿Qué fue primero, el Metro de Santiago o el código de barras? Parte una línea de tiempo con un solo hecho y van llegando ocho más, sin fecha. "
+            + "Tocas el lugar donde crees que va cada uno; si era otro, se desliza hasta el suyo y te dice el año. La del día es la misma para todo el mundo. "
+            + "En las otras partidas, al terminar puedes mandar un enlace: quien lo abre juega los mismos ocho hechos y ve quién ganó, sin crear cuenta. "
+            + "Cada fecha se revisó en dos fuentes y al final enlaza a su artículo.",
+        tipo: "propio",
+        solitario: true,
+        detalle: "Una nueva cada día",
+        con: ["solo"],
+        genero: "Historia",
+        controles: {
+            pc: ["Poner la carta: clic en el lugar de la línea", "Con el teclado: flechas para elegir el lugar y Enter para ponerla"],
+            tactil: ["Poner la carta: toca el lugar de la línea"],
+        },
+        creditos: [{ proyecto: "Wikipedia en español (fechas y artículos)", licencia: "CC BY-SA 4.0", sitio: "https://es.wikipedia.org" }],
+        tam: [1080, 860],
     },
     {
         slug: "cinco-letras",

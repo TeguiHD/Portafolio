@@ -15,7 +15,7 @@ const Ampolleta = () => (
     </svg>
 );
 
-/** Los seis retos de hoy: una guirnalda que se enciende a medida que los resuelves. Lo hecho se lee del navegador. */
+/** Los siete retos de hoy: una guirnalda que se enciende a medida que los resuelves. Lo hecho se lee del navegador. */
 export function RetosDelDia() {
     const [hoy, setHoy] = useState(""), [dias, setDias] = useState<Dias>({}), { copiado, copiar } = useCopiar();
     useEffect(() => {
@@ -52,7 +52,7 @@ export function RetosDelDia() {
                 </ul>
             </div>
             <p className="rt-pie">
-                <span>{n === RETOS.length ? "Encendiste los seis. Mañana hay otros." : racha > 1 ? `Llevas ${racha} días seguidos${n ? "" : ". Resuelve uno hoy para no cortar la racha"}.` : "Cambian a medianoche y son iguales para todo el mundo."}</span>
+                <span>{n === RETOS.length ? "Encendiste los siete. Mañana hay otros." : racha > 1 ? `Llevas ${racha} días seguidos${n ? "" : ". Resuelve uno hoy para no cortar la racha"}.` : "Cambian a medianoche y son iguales para todo el mundo."}</span>
                 {n ? <button type="button" className="boton linea" onClick={() => void mandar()}>{copiado === "retos" ? "Copiado" : "Compartir"}</button> : null}
             </p>
         </div>

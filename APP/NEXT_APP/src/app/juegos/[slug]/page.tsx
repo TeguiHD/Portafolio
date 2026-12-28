@@ -10,6 +10,7 @@ import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { JUEGOS, juegoPorSlug } from "@/lib/juegos";
 import { Escena } from "@/modules/juegos/Escena";
 import { PrimerToque } from "@/modules/juegos/PrimerToque";
+import { leerMarca, POR_UBICAR } from "@/modules/juegos/antes/motor";
 import { leerCodigo } from "@/modules/juegos/comun/sala";
 import { videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
@@ -29,13 +30,15 @@ export function generateStaticParams() {
 export const dynamicParams = false;
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
-    const j = juegoPorSlug((await params).slug), { sala } = await searchParams;
+    const j = juegoPorSlug((await params).slug), { sala, mazo, marca } = await searchParams;
     if (!j) return {};
     const titulo = j.nombre.endsWith("?") ? `${j.nombre} Juego en el navegador` : j.genero === "Juego de tablero" && j.multijugador ? `${j.nombre} contra el bot o con un amigo, en el navegador` : j.multijugador ? `${j.nombre}: juega con amigos en el navegador` : j.tipo === "propio" && !j.solitario ? `${j.nombre} contra un bot, en el navegador` : `Jugar ${j.nombre} en el navegador`;
     const descripcion = `${j.resumen}${/enlace/.test(j.resumen) ? "" : ` ${j.detalle}.`} Gratis, sin cuenta ni instalar nada.`;
     // El enlace de una sala llega por mensaje: ahí se muestra la invitación. Al buscador le toca la página de siempre.
     const codigo = /enlace/.test(j.detalle) && typeof sala === "string" ? leerCodigo(sala) : null;
-    const tarjeta = codigo ? { titulo: `Te invitan a jugar ${j.nombre.includes(" ") ? `«${j.nombre}»` : j.nombre}`, descripcion: "Abre el enlace y entra a la sala. Gratis, sin cuenta ni instalar nada.", ruta: `/juegos/${j.slug}?sala=${codigo}` }
+    // El reto de «Antes o después»: lo que hay que superar va en el mensaje.
+    const reto = j.slug === "antes-o-despues" && typeof mazo === "string" && typeof marca === "string" ? leerCodigo(mazo) : null, suya = reto ? leerMarca(marca as string) : null;
+    const tarjeta = reto && suya !== null ? { titulo: `Te retan: ${suya} de ${POR_UBICAR} en «${j.nombre}»`, descripcion: "¿Ordenas mejor los mismos ocho hechos? Gratis, sin cuenta ni instalar nada.", ruta: `/juegos/${j.slug}?mazo=${reto}&marca=${suya}` } : codigo ? { titulo: `Te invitan a jugar ${j.nombre.includes(" ") ? `«${j.nombre}»` : j.nombre}`, descripcion: "Abre el enlace y entra a la sala. Gratis, sin cuenta ni instalar nada.", ruta: `/juegos/${j.slug}?sala=${codigo}` }
         : { titulo, descripcion, ruta: `/juegos/${j.slug}` };
     return {
         title: { absolute: conMarca(titulo) },
