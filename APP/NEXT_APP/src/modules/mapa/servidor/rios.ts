@@ -3,8 +3,6 @@ import { aMinuto, desdeChile } from "./hora";
 import { numero, objeto, pedirJson, texto, type Pedir } from "./red";
 
 const URL_DGA = "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA/ALERTAS/MapServer/0/query";
-const ALERTA = "SITMOP_PROD.SDE.V_DGA_GIS_ALERTAS.mod_indale", ESTACION = "SITMOP_PROD.SITMOP_DESA.TG_RED_HIDROMETEO.CODBNA";
-
 interface Fila { k: string; n: string; c: number; la: number; lo: number; nivel: number; x: number | null; umbral: number | null; t: Minuto }
 
 /** El servicio rotula como UTC una hora que es de Chile: 19:41 significa 19:41 en el reloj de acá. */
@@ -39,7 +37,8 @@ export const alDia = (rios: readonly Rio[], ahora: Minuto) => rios.filter((r) =>
  */
 export const pedirRios = (p: Pedir) => async (): Promise<Rio[]> => {
     const pide = async (where: string) => leerFilas(await pedirJson(p, `${URL_DGA}?${new URLSearchParams({ where, outFields: "*", returnGeometry: "true", outSR: "4326", f: "json" })}`, { maxBytes: 3_000_000 }));
-    const primeras = await pide(`${ALERTA} > 0`), codigos = [...new Set(primeras.map((f) => f.k))].filter((k) => /^[\dA-Za-z-]{1,20}$/.test(k));
+    const primeras = await pide("mod_alerta<>0"), codigos = [...new Set(primeras.map((f) => f.k))].filter((k) => /^[\dA-Za-z-]{1,20}$/.test(k));
     if (!codigos.length) return [];
-    return alertasDe([...primeras, ...await pide(`${ESTACION} IN (${codigos.map((k) => `'${k}'`).join(",")})`)]);
+    // Si solo falla esta segunda consulta, se entregan igual las alertas: a lo más, una que bajó hace media hora sigue un rato.
+    return alertasDe([...primeras, ...await pide(`CODBNA IN (${codigos.map((k) => `'${k}'`).join(",")})`).catch(() => [])]);
 };

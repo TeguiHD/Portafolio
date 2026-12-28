@@ -201,7 +201,8 @@ test("ríos: vale la lectura más nueva de cada estación, su hora es la de Chil
     const crudo = 1798486200000; expect(a[0]!.t).toBe(aMinuto(crudo + 3 * HORA)); // rotulada UTC, pero es la hora de acá
     expect(alertasDe([...f, { ...f[4]!, t: a[0]!.t + 30, nivel: 0 }])).toHaveLength(2); // bajó de nivel: ya no va
     expect(() => leerFilas({ error: { code: 500, message: "x" } })).toThrow("DGA: error 500"); expect(() => leerFilas({ features: [], exceededTransferLimit: true })).toThrow(/incompleta/); expect(leerFilas({ features: [] })).toEqual([]);
-    const donde: string[] = []; await pedirRios(async (u) => { donde.push(new URL(u).searchParams.get("where")!); return responde(json("dga.json")); })(); expect(donde[0]).toMatch(/mod_indale > 0$/); expect(donde[1]).toMatch(/CODBNA IN \('01020004-0','03430003-8','04302001-3'\)$/);
+    const donde: string[] = []; await pedirRios(async (u) => { donde.push(new URL(u).searchParams.get("where")!); return responde(json("dga.json")); })(); expect(donde).toEqual(["mod_alerta<>0", "CODBNA IN ('01020004-0','03430003-8','04302001-3')"]);
+    let veces = 0; expect(await pedirRios(async () => (++veces > 1 ? responde({ error: { code: 400 } }) : responde(json("dga.json"))))()).toHaveLength(3);
 });
 test("sismos: entran los de mar adentro frente a Chile y no los de Argentina lejos de la frontera ni las explosiones", () => {
     const q = (la: number, lo: number, extra = {}) => ({ properties: { mag: 4.46, time: AHORA - HORA, type: "earthquake", ...extra }, geometry: { coordinates: [lo, la, 35.4] } });
@@ -234,7 +235,7 @@ test("fondo: un entero sin fin o una cantidad mentirosa se rechazan sin pedir me
 
 test("rutas: una tesela con números raros es 404 y la de Hanga Roa llega entera", async () => {
     const pide = (z: string, x: string, y: string) => rutaBase(new Request("http://x"), { params: Promise.resolve({ z, x, y }) });
-    for (const p of [["11", "1e3", "5"], ["-1", "0", "0"], ["011", "0", "0"], ["..", "0", "0"], ["1", "0", "9999999"], ["1", "", "0"]] as const) expect((await pide(...p)).status, p.join("/")).toBe(404);
+    for (const [z, x, y] of [["11", "1e3", "5"], ["-1", "0", "0"], ["011", "0", "0"], ["..", "0", "0"], ["1", "0", "9999999"], ["1", "", "0"]] as const) expect((await pide(z, x, y)).status, `${z}/${x}/${y}`).toBe(404);
     test.skip(!existsSync("public/ia/mapa/chile-z11.pmtiles"), "falta el fondo: node scripts/mapa-base.mjs");
     const r = await pide("11", "401", "1184"); expect(r.status).toBe(200); expect(r.headers.get("cache-control")).toBe("public, max-age=604800"); expect(gunzipSync(Buffer.from(await r.arrayBuffer())).includes("Hanga Roa")).toBe(true);
     expect((await pide("11", "0", "0")).status).toBe(204); expect((await pide("12", "0", "0")).status).toBe(404); expect((await pide("3", "8", "0")).status).toBe(404);
