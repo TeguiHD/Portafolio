@@ -14,13 +14,13 @@ function png(ancho = 512, alto = 256, extra = 0) {
     return b;
 }
 
-function entorno({ respuesta = { response: "hola" } as unknown, ip = true, todos = true, falla = false } = {}) {
+function entorno({ respuesta = { response: "hola" } as unknown, ip = true, todos = true, falla = "" } = {}) {
     const pedidos: { modelo: string; entrada: { messages: { role: string; content: unknown }[]; max_tokens: number } }[] = [];
     return {
         pedidos,
         env: {
             ORIGEN,
-            AI: { run: async (modelo: string, entrada: never) => { pedidos.push({ modelo, entrada }); if (falla) throw new Error("caído"); return respuesta; } },
+            AI: { run: async (modelo: string, entrada: never) => { pedidos.push({ modelo, entrada }); if (falla) throw new Error(falla); return respuesta; } },
             POR_IP: { limit: async () => ({ success: ip }) },
             TODOS: { limit: async () => ({ success: todos }) },
         },
@@ -69,7 +69,17 @@ test.describe("lectura del lápiz (Worker)", () => {
             expect(r.status).toBe(429);
             expect(r.headers.get("retry-after")).toBe("60");
         }
-        expect((await leer(entorno({ falla: true }).env)).status).toBe(503);
+        const caido = await leer(entorno({ falla: "caído" }).env);
+        expect(caido.status).toBe(503);
+        expect(await caido.json()).toEqual({ error: "No se pudo leer ahora. Vuelve a intentarlo en un rato." });
+    });
+
+    test("si se acabó la cuota del día lo dice, en vez de pedir que se intente en un rato", async () => {
+        for (const falla of ["AiError: you have used up your daily free allocation of 10,000 neurons", "4006: límite"]) {
+            const r = await leer(entorno({ falla }).env);
+            expect(r.status).toBe(429);
+            expect(await r.json()).toEqual({ error: "Se acabaron las lecturas de hoy. Vuelve a probar mañana." });
+        }
     });
 
     test("limpiarLectura: sin comillas, sin símbolos raros, «?» es nada, y hasta 80 caracteres", () => {

@@ -17,6 +17,27 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
+        id: "lapiz", fecha: "2026-12-28",
+        titulo: { es: "«Lápiz» no podía leer lo que escribías", en: "“Lápiz” could not read your handwriting" },
+        duro: { es: "A ratos desde el 26 de diciembre", en: "On and off since December 26" },
+        paso: {
+            es: "Escribías una palabra, apretabas «Leer lo escrito» y salía que probaras en un rato. Ese día ya no iba a funcionar. No encontré visitas a las que les haya pasado.",
+            en: "You wrote a word, pressed the button to read it and were told to try again in a while. It was not going to work that day. I found no visitor who ran into it.",
+        },
+        causa: {
+            es: "El modelo que lee la letra tiene una cuota diaria, y mis pruebas gastaban esa misma cuota traduciendo noticias una y otra vez. Ninguna revisión hacía una lectura de verdad.",
+            en: "The model that reads handwriting has a daily quota, and my own tests were spending it by translating the same news over and over. No check ever did a real reading.",
+        },
+        cambio: {
+            es: "Las pruebas ya no usan esa cuota. Si algún día se acaba, la página lo dice.",
+            en: "Tests no longer use that quota. If it ever runs out, the page says so.",
+        },
+        vigila: { archivo: REVISION, que: {
+            es: "Después de cada publicación, el revisor le pide a «Lápiz» que lea «hola» y falla si no lo consigue.",
+            en: "After every release, the checker asks “Lápiz” to read the word “hola” and fails if it cannot.",
+        } },
+    },
+    {
         id: "volver", fecha: "2026-12-28",
         titulo: { es: "Al salir de un juego, «volver» no respondía a la primera", en: "After leaving a game, the first “back” did nothing" },
         duro: { es: "5 días, desde que los juegos llenan la pantalla", en: "5 days, since games started filling the screen" },

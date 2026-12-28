@@ -4,7 +4,7 @@
  * pruebas de antes de publicar no podían verlo: pasaba entre el servidor y quien visita.
  *
  *   node scripts/revisar-produccion.mjs                      todo; termina con error si algo no calza
- *   node scripts/revisar-produccion.mjs --solo=correo,archivos   paginas, programas, archivos o correo
+ *   node scripts/revisar-produccion.mjs --solo=correo,archivos   paginas, programas, archivos, correo o lapiz
  *   BASE=https://… node scripts/revisar-produccion.mjs       otra dirección
  */
 import { createHash } from "node:crypto";
@@ -21,6 +21,9 @@ async function archivos(dir, sirve) {
     const hay = await readdir(join(RAIZ, dir), { recursive: true, withFileTypes: true });
     return hay.filter((e) => e.isFile() && sirve(e.name)).map((e) => join(e.parentPath, e.name));
 }
+
+/** «hola» escrito con trazos gruesos (PNG de 320 × 128). */
+const HOLA = "iVBORw0KGgoAAAANSUhEUgAAAUAAAACAAQAAAABSdI0HAAABv0lEQVR42u3YS27DIBAA0Iks1d35CEi5iHszuEmv4mVuUY6QpReuXeYDMZgWpKSpVBHJkUUezPjDL7BVfqDBBp8F9aH8IwsXdYB9Fs5DWrx298HrIdByarDBBhtskCDoOjjDUAcnONVBgDj2d/DFwZELznoHL+/bZwSdkyQlWYYrdNtVp5BvkSTL0JVrO6aQZxZJluEEoI6QW3InKkCMM6kYbobnMEmW4IpxEti7A8+s5EAQa0ECB1eqOSvKgSBl9BbD0cXBrA2cATy08Go45Rt0rRGkZLXACUabQmxMYfqYwyjQdHg9WbhQDkogXr+JIQUiiDkEqDB8BPGOWFd/phoDwxVrXfOQT3qGC9C9zMNeehBBuqEx9L/bXqohmn+C+JxnDzt63lk4+TcHD+7E90J8jKuH1ClMFhqCwNA+FfIo4L4R8rs93QcNlRkJPT6gxX+V4x8+6+r38fFdoboXVvfr6pGiOPZ4WBzNQsTS+HiDhRHXw+IY7mFxVgiwNM8EWJq5AizNhQGWZtcAC/M17TR5uykrAN5pHlYAOyhrCoaHNQXthnlL7JdUfXaVwvtrvVv3yP46Xfe0/yka/F34BWBUdd8UxFdCAAAAAElFTkSuQmCC";
 
 const REVISIONES = {
     /** Todas las direcciones del mapa del sitio y las ventanas del modo escritorio, que no salen en él. */
@@ -57,6 +60,12 @@ const REVISIONES = {
         if (!/[~-]all\b/.test(spf)) malas.push(`SPF no cierra la lista: «${spf || "sin registro"}»`);
         if (!(await resolveCaa(dominio).catch(() => [])).some((c) => c.issue)) malas.push("no hay registro CAA");
         return { dice: "DMARC, SPF y CAA", malas };
+    },
+    /** Una lectura de verdad en /ia/lapiz, que es lo único de /ia que depende de un modelo ajeno y de una cuota diaria. */
+    async lapiz() {
+        const r = await fetch(`${BASE}/api/ia/leer`, { method: "POST", headers: { ...cabeceras, origin: new URL(BASE).origin, "content-type": "image/png" }, body: Buffer.from(HOLA, "base64"), signal: AbortSignal.timeout(40_000) });
+        const d = await r.json().catch(() => ({}));
+        return { dice: "Lápiz lee «hola»", malas: /^hola$/i.test(d.texto ?? "") ? [] : [`${r.status} ${d.error ?? `leyó «${d.texto ?? ""}»`}`] };
     },
 };
 

@@ -2,7 +2,7 @@
 // que ve Mistral Small 3.1 en Workers AI. Solo el dibujo llega aquí (nunca el video), y no se guarda.
 //
 // POST https://devnico.cl/api/ia/leer   Content-Type: image/png   →   200 { texto }   (texto "" si no hay nada legible)
-// Errores: 403 otro origen · 405 otro método · 413 muy grande · 415 no es PNG · 400 PNG inválido · 429 límite · 503 el modelo.
+// Errores: 403 otro origen · 405 otro método · 413 muy grande · 415 no es PNG · 400 PNG inválido · 429 límite por minuto o cuota del día · 503 el modelo.
 export const MODELO = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 export const MAX_BYTES = 300_000;
 const MAX_LADO = 1024;
@@ -84,7 +84,9 @@ export default {
             });
             const texto = r?.response ?? r?.choices?.[0]?.message?.content ?? "";
             return json({ texto: limpiarLectura(texto) }, 200);
-        } catch {
+        } catch (e) {
+            // 4006 (o 3036): se acabó la cuota gratis del día, que es una sola para toda la cuenta.
+            if (/\b(4006|3036)\b|daily free allocation/i.test(String(e?.message ?? e))) return json({ error: "Se acabaron las lecturas de hoy. Vuelve a probar mañana." }, 429);
             return json({ error: "No se pudo leer ahora. Vuelve a intentarlo en un rato." }, 503);
         }
     },
