@@ -10,6 +10,10 @@
 .fe-cuando span, .fe-tabla tbody th time { display: inline-block; }
 .fe-cuando strong { font-variant-numeric: tabular-nums; color: var(--acento); }
 .fe-anio { display: grid; gap: 16px; margin-top: 44px; justify-items: start; container-type: inline-size; }
+/* El año entero se dibuja al acercarse (ver tools.css). Incrustada en otro sitio no: ahí se mide el alto completo. */
+.tool-page .fe-anio { content-visibility: auto; contain-intrinsic-size: auto none auto 1938px; }
+@media (max-width: 1000px) { .tool-page .fe-anio { contain-intrinsic-size: auto none auto 2292px; } }
+@media (max-width: 600px) { .tool-page .fe-anio { contain-intrinsic-size: auto none auto 3392px; } }
 .fe-anio > * { min-width: 0; }
 .fe-anio h2 { margin: 0; scroll-margin-top: 100px; font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--txt); }
 .fe-anio > .cl-nota { max-width: 72ch; font-size: 15px; }

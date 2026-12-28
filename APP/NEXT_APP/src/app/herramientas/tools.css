@@ -52,6 +52,16 @@ body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !i
 /* «Cómo se hizo» (src/components/tools/ComoSeHizo.tsx): el estudio de cada herramienta, entre ella y la guía. Una lista
    de definiciones: el nombre de cada fila a la izquierda y su contenido a la derecha (subgrid alinea las columnas de
    todas las filas); en el celular, uno sobre otro. Colores del sitio, así sirve igual en tema claro y oscuro. */
+/* Lo que siempre queda bajo la pantalla se dibuja recién al acercarse, y la página aparece antes. Los altos son los medidos, sin el
+   relleno, para que la barra de desplazamiento casi no se mueva. El estudio, solo en pantallas chicas: en las grandes alcanza a asomarse. El pie va atado a esta
+   página: los estilos siguen cargados al pasar a otra. */
+.hc-relacionadas, .viva:has(.hc-relacionadas) > footer { content-visibility: auto; }
+.hc-relacionadas { contain-intrinsic-size: auto none auto 225px; } .viva:has(.hc-relacionadas) > footer { contain-intrinsic-size: auto none auto 474px; }
+@media (max-width: 1000px) {
+  .tool-estudio { content-visibility: auto; contain-intrinsic-size: auto none auto 606px; }
+  .hc-relacionadas { contain-intrinsic-size: auto none auto 353px; } .viva:has(.hc-relacionadas) > footer { contain-intrinsic-size: auto none auto 830px; }
+}
+@media (max-width: 600px) { .tool-estudio { contain-intrinsic-size: auto none auto 955px; } .hc-relacionadas { contain-intrinsic-size: auto none auto 477px; } .viva:has(.hc-relacionadas) > footer { contain-intrinsic-size: auto none auto 1163px; } }
 .tools-workspace .tool-estudio { box-sizing: border-box; width: var(--ancho-h); margin: 0 auto 2.5rem; scroll-margin-top: 6rem; color: var(--txt); }
 .tool-estudio h2 { margin: 0 0 .75rem; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; }
 .tool-estudio dl { display: grid; grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr); margin: 0; border-top: 1px solid var(--linea-2); }
