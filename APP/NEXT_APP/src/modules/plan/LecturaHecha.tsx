@@ -2,6 +2,7 @@
 
 import { useCopiar } from "@/lib/tools/copiar";
 import type { Cambio } from "@/lib/empleos/cambios";
+import { avisoQuitadas } from "@/lib/empleos/consejo";
 import type { LecturaIA } from "@/services/empleos/lectura";
 
 const CAMPO: Record<Cambio["campo"], string> = { titulo: "Tu título", resumen: "Tu resumen", descripcion: "La descripción", logros: "Tus logros" };
@@ -29,6 +30,7 @@ export function LecturaHecha({ lectura: l }: { lectura: LecturaIA }) {
                 </div>
             ) : <p>No encontró nada que redactar mejor sin inventar.</p>}
             {l.descartados.length ? <p className="pl-nota">{l.descartados.length === 1 ? "Se descartó un cambio que agregaba" : `Se descartaron ${l.descartados.length} cambios que agregaban`} algo que tu CV no dice.</p> : null}
+            {l.quitadas ? <p className="pl-nota">{avisoQuitadas(l.quitadas)}</p> : null}
             {l.prepara.length ? <div><h3>Prepárate para</h3><ul>{l.prepara.map((p) => <li key={p.pregunta}><b>{p.pregunta}</b> {p.como}</li>)}</ul></div> : null}
             {l.preguntas.length ? <div><h3>Pregúntales tú</h3><ul>{l.preguntas.map((p) => <li key={p}>{p}</li>)}</ul></div> : null}
             {l.mensaje ? <div><h3>Un mensaje para postular</h3><p className="pl-despues">{l.mensaje}</p><button type="button" className="pl-boton" onClick={() => void copiar(l.mensaje, "mensaje")}>{copiado === "mensaje" ? "Copiado" : "Copiar el mensaje"}</button></div> : null}

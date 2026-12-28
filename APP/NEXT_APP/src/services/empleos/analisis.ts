@@ -4,8 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { calcular, type Calce, type CvParaCalce } from "@/lib/empleos/calce";
 import { nombreHabilidad } from "@/lib/empleos/habilidades";
 import { leerSueldo, type Moneda, type Periodo, type SueldoOferta } from "@/lib/empleos/sueldo-oferta";
-import type { MotivoIA } from "@/lib/ia-panel";
-import { pedirLectura, type LecturaIA } from "./lectura";
+import { pedirLectura, type LecturaIA, type MotivoLectura } from "./lectura";
 
 export type { LecturaIA };
 
@@ -60,7 +59,7 @@ export async function analizar(userId: string, vacancyId: string, cvId?: string)
 }
 
 /** Lectura crítica con IA sobre un análisis ya hecho. Al modelo no van el nombre, el correo ni el teléfono. */
-export async function leerConIA(userId: string, analisisId: string): Promise<{ lectura: LecturaIA } | { motivo: MotivoIA } | { error: string }> {
+export async function leerConIA(userId: string, analisisId: string): Promise<{ lectura: LecturaIA } | { motivo: MotivoLectura } | { error: string }> {
     const a = await prisma.vacancyAnalysis.findFirst({ where: { id: analisisId, userId }, include: { vacancy: true, cvVersion: { include: DETALLE } } });
     if (!a) return { error: "El análisis no existe." };
     const c = a.detail as unknown as Calce | null;

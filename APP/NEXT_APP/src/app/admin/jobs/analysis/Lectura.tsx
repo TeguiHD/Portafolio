@@ -10,6 +10,7 @@ import type { LecturaIA } from "@/services/empleos/analisis";
 import type { CvParaCalce } from "@/lib/empleos/calce";
 import type { Cambio } from "@/lib/empleos/cambios";
 import { BOTON, BOTON_SEC, ENLACE, TITULO } from "../estilos";
+import { avisoQuitadas } from "@/lib/empleos/consejo";
 import { adaptarCv, pedirLectura, seguirOferta } from "../acciones";
 
 const CAMPO_TEXTO: Record<Cambio["campo"], string> = { titulo: "Título", resumen: "Resumen", descripcion: "Descripción", logros: "Logros" };
@@ -91,6 +92,7 @@ export function Lectura({ vacancyId, cvId, analisisId, inicial, cv, enSeguimient
                         </ul>
                     )}
                     {lectura.descartados.length > 0 && <p className="mt-3 max-w-[72ch] text-sm text-[var(--mut)]">{lectura.descartados.length === 1 ? "Se descartó un cambio" : `Se descartaron ${lectura.descartados.length} cambios`} porque decía{lectura.descartados.length === 1 ? "" : "n"} algo que tu CV no respalda: {lectura.descartados.map((d) => d.motivo).join("; ")}.</p>}
+                    {lectura.quitadas ? <p className="mt-3 max-w-[72ch] text-sm text-[var(--mut)]">{avisoQuitadas(lectura.quitadas)}</p> : null}
                 </div>
             )}
 

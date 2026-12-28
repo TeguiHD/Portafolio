@@ -153,7 +153,7 @@ export async function pedirLectura(vacancyId: string, cvId: string): Promise<{ a
     if ("error" in a) return { error: a.error! };
     const r = await leerConIA(p.userId, a.id);
     if ("error" in r) return r;
-    if ("motivo" in r) return { error: AVISO_IA[r.motivo] };
+    if ("motivo" in r) return { error: r.motivo === "sin-forma" ? "La IA respondió algo que no se pudo leer. Vuelve a intentarlo." : AVISO_IA[r.motivo] };
     await registrar(p.userId, "jobs.vacancy.analyzed", vacancyId, "jobVacancy", { cambios: r.lectura.cambios.length, descartados: r.lectura.descartados.length });
     refrescar();
     return { analisisId: a.id, lectura: r.lectura };
