@@ -114,6 +114,14 @@ test("desde los proyectos, asomarse a la historia la trae entera", async ({ page
     await irA(page, -0.45); await page.mouse.wheel(0, 100); await enParada(page, 0);
 });
 
+test("manda el último giro: si vas hacia arriba, la historia no te trae de vuelta", async ({ page }) => {
+    test.slow();
+    await page.goto("/"); await page.mouse.move(700, 450);
+    // En un mismo gesto baja más de lo que sube: lo que cuenta es hacia dónde iba al final.
+    await irA(page, -0.45); await page.mouse.wheel(0, 200); await page.mouse.wheel(0, -60);
+    await page.waitForTimeout(1800); expect(await punto(page)).toBeLessThan(-0.05);
+});
+
 test("en la portada, el título va a la izquierda y la esquina al lado, y los proyectos vienen enseguida", async ({ page }) => {
     await page.goto("/");
     const caja = async (q: string) => (await page.locator(q).boundingBox())!;

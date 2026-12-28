@@ -94,7 +94,9 @@ export function Ruta({ lista, guia, pedir }: {
             // Con la página ampliada, o con un texto más alto que la pantalla, bajar es leer: no se toca.
             const texto = ol.children[cercana(s)]?.querySelector(".hi-texto");
             if (sinMovimiento() || (visualViewport?.scale ?? 1) > 1.01 || (texto?.getBoundingClientRect().height ?? 0) > document.documentElement.clientHeight * 0.86) return;
-            const contra = corto && (s - desde) * rumbo < 0.02;
+            // Contra: la página no se movió hacia donde iba el gesto, porque cortó un viaje, porque la persona se arrepintió a medio gesto o
+            // porque el equipo se trabó y la rueda llegó tarde. Manda el último giro, no la suma.
+            const contra = (s - desde) * rumbo < 0.02 && (corto || (rumbo !== 0 && !quieta));
             const i = quieta && !rumbo ? iba : destino(rumbo && contra ? s - rumbo * 0.03 : desde, s) ?? (contra ? vecina(s, rumbo) : null);
             if (i !== null) void seguir.current(i, { sigue: true });
         };
