@@ -20,6 +20,7 @@ const FECHAS = Object.fromEntries(Object.entries({
     "2026-12-17": ["/ia/voz", "/ia/lapiz"],
 }).flatMap(([fecha, rutas]) => rutas.map((r) => [r, fecha]))) as Record<string, string>;
 const PROPIAS: Novedad[] = [
+    { ruta: "/emergencia/kit", tipo: "Sitio", fecha: "2026-12-29", titulo: "Kit de emergencia: qué necesita tu casa", resumen: "Cuánta agua, comida y remedios juntar según quiénes viven ahí, y qué va primero. Se imprime y abre sin internet." },
     { ruta: "/emergencia", tipo: "Sitio", fecha: "2026-12-29", titulo: "Emergencia: qué hacer ahora", resumen: "La orden de SENAPRED en una línea, los teléfonos y si estás en el área de evacuación por tsunami. Funciona sin internet." },
     { ruta: "/planeta", tipo: "Sitio", fecha: "2026-12-29", titulo: "¿Cuánto cambió tu lugar?", resumen: "Temperatura, lluvia, terremotos y pozos de cualquier parte del mundo: comparas dos épocas y bajas los datos en CSV." },
     { ruta: "/mapa", tipo: "Sitio", fecha: "2026-12-29", titulo: "Chile ahora llega hasta la calle", resumen: "El mapa muestra las calles con su nombre y dice la esquina más cercana. En el resto del mundo, también los caminos cerrados de 13 países." },
