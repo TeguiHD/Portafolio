@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ipCliente } from "@/lib/ip-cliente";
 import { ipParaUso } from "@/lib/ip-uso";
-import { generateRegexWithAI, generateExamplesForRegex, generateCodeForRegex } from "@/services/regex-ia";
+import { generateRegexWithAI, generateExamplesForRegex, generateCodeForRegex, LENGUAJES, MODOS } from "@/services/regex-ia";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/redis";
 
@@ -145,8 +145,9 @@ export async function POST(request: NextRequest) {
                             ip: ipParaUso(ip),
                             metadata: {
                                 largo: regex.length,
-                                language,
-                                mode: mode || "match",
+                                // Solo valores de la lista: lo que escriba el visitante no se guarda.
+                                language: LENGUAJES.includes(language) ? language : "otro",
+                                mode: typeof mode === "string" && Object.hasOwn(MODOS, mode) ? mode : "match",
                                 success: codeResult.success,
                                 latencyMs: codeResult.latencyMs,
                             }

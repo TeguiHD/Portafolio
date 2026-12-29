@@ -4,6 +4,7 @@ import { alDia as aireAlDia, pedirAire } from "./aire";
 import { armarHoy, pedirSatelite, SATELITES } from "./focos";
 import { aMinuto } from "./hora";
 import { pedirLuz } from "./luz";
+import { recuerda } from "./recuerda";
 import { pedir } from "./red";
 import { Reserva, type Lectura } from "./reserva";
 import { alDia as riosAlDia, pedirRios } from "./rios";
@@ -85,8 +86,12 @@ export const base = () => archivo("chile-z11");
 export const despierta = () => Promise.allSettled([hoy(), sismos(), aire(), luz(), rios()]);
 
 const MALLAS_GUARDADAS = 200;
-/** Cuántas personas viven a menos de `km`, redondeado a dos cifras. Null si no se sabe: nunca un cero por un archivo que falta. */
-export async function genteCerca(la: number, lo: number, km: number): Promise<number | null> {
+/**
+ * Cuántas personas viven a menos de `km`. Null si no se sabe: nunca un cero por un archivo que falta.
+ * Se cuenta una vez por punto: la cuenta recorre miles de celdas y las rutas son públicas. Repetirla en cada visita (300 ms con los 138 sismos
+ * de la peor semana) dejaba todo el sitio esperando justo después de un terremoto.
+ */
+export const genteCerca = recuerda(async (la: number, lo: number, km: number): Promise<number | null> => {
     const m = memoria().gente;
     try {
         const t = await archivo("personas"), n = await personasCerca(async (z, x, y) => {
@@ -98,4 +103,4 @@ export async function genteCerca(la: number, lo: number, km: number): Promise<nu
         }, la, lo, km);
         return n === null ? null : Math.round(n);
     } catch (e) { console.error("[mapa] gente:", e instanceof Error ? e.message : "falla"); return null; }
-}
+}, 3000);
