@@ -22,7 +22,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Recortar una foto a la proporción que pide una red (1:1, 16:9, 9:16, 4:5 y otras), girarla y bajarla en PNG, JPG o WebP.",
         reviso: "La documentación de react-easy-crop 5.5.6, para el encuadre, el zoom y el giro, y la de @imgly/background-removal 1.7.0, para encajar el recorte al sujeto.",
         funciona: "Corre en tu navegador. Para encajar al sujeto, un modelo de segmentación analiza en segundo plano una copia de 512 px como máximo, que basta para una caja de recorte. La máscara se guarda por imagen: cambiar el margen o la proporción no vuelve a correr el modelo.",
-        comprueba: "Una prueba elige 1:1 y confirma que el archivo descargado tiene el mismo ancho y alto; otra revisa el modo «Marcar sujeto».",
+        comprueba: "Una prueba encaja una figura y mide que quede entera y centrada; otra gira la imagen 90° y revisa dónde cae cada esquina. El archivo 1:1 sale con el mismo ancho y alto.",
         fuentes: [
             { nombre: "react-easy-crop", url: "https://github.com/ValentinH/react-easy-crop" },
             { nombre: "@imgly/background-removal", url: "https://github.com/imgly/background-removal-js" },
@@ -32,7 +32,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Separar a la persona u objeto del fondo de una foto y bajar un PNG transparente o con un color, retocando el borde con un pincel.",
         reviso: "remove.bg, el 21-11-2026: frente a él se dejó a la vista que la descarga sale sin marca de agua, porque es cierto y es una diferencia. El recorte sigue la documentación de @imgly/background-removal 1.7.0.",
         funciona: "Corre en tu navegador con @imgly/background-removal 1.7.0 y su modelo IS-Net, que se descarga de este mismo sitio la primera vez y queda guardado. Trabaja en segundo plano para que el avance y el botón de cancelar sigan respondiendo; la foto no se sube.",
-        comprueba: "Las pruebas bloquean el modelo y revisan el editor manual: el pincel deja el centro transparente, deshacer y rehacer funcionan y el PNG descargado mide 320 × 240.",
+        comprueba: "Una prueba pasa por el modelo una figura de forma conocida y compara el recorte con ella. Otras revisan el editor manual: el pincel deja el centro transparente, deshacer y rehacer funcionan y el PNG descargado conserva su tamaño.",
         fuentes: [
             { nombre: "@imgly/background-removal", url: "https://github.com/imgly/background-removal-js" },
             { nombre: "DIS: el proyecto de IS-Net", url: "https://github.com/xuebinqin/DIS" },
@@ -112,7 +112,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Crear una contraseña al azar, de 8 a 128 caracteres, o una frase de 3 a 12 palabras en español, para una cuenta nueva o un gestor de contraseñas.",
         reviso: "Bitwarden y 1Password, el 21-11-2026: de ahí la clave ya generada al abrir. Los niveles usan como referencia los 112 bits de la NIST SP 800-131A. La revisión de filtradas, del 22-12-2026, usa la consulta por rango de Have I Been Pwned.",
         funciona: "Corre en tu navegador con crypto.getRandomValues. Cada carácter se sortea descartando los valores que sesgarían el resultado, y la clave a la que le falta un grupo elegido se descarta entera, para que todas las válidas tengan la misma probabilidad. La entropía lo descuenta.",
-        comprueba: "Las pruebas revisan que la frase de seis palabras marque 72 bits con número y 63 sin él, y que ocho claves de 128 caracteres sin ambiguos no traigan l, 1, I, |, o, O ni 0, y que al revisar una contraseña salgan solo 5 caracteres de su huella.",
+        comprueba: "Las pruebas sortean 260.000 letras y miden que todas salgan con la misma frecuencia. También que la frase de seis palabras marque 72 bits con número y 63 sin él, que sin ambiguos no aparezcan l, 1, I, |, o, O ni 0, y que al revisar una contraseña salgan solo 5 caracteres de su huella.",
         fuentes: [
             { nombre: "Web Cryptography API: getRandomValues (W3C)", url: "https://www.w3.org/TR/WebCryptoAPI/#Crypto-method-getRandomValues" },
             { nombre: "NIST SP 800-131A Rev. 2", url: "https://csrc.nist.gov/pubs/sp/800/131/a/r2/final" },
@@ -174,7 +174,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Pasar texto a Base64 y de vuelta, con tildes, ñ y emojis, o convertir una imagen en una data URL para incrustarla en HTML o CSS.",
         reviso: "La RFC 4648, para el alfabeto Base64 y su variante para URL; la RFC 2397, para las data URL, y el estándar Encoding de WHATWG, que define cómo se pasa el texto a bytes UTF-8.",
         funciona: "Corre en tu navegador. El texto pasa a bytes UTF-8 antes de codificarse, porque btoa solo acepta Latin-1 y falla con una ñ o un emoji. Al decodificar acepta Base64 para URL, data URL y cabeceras Basic, y avisa si lo que trae no es texto.",
-        comprueba: "Las pruebas codifican un texto con ñ y emoji y lo comparan con el de Node.js, lo invierten, decodifican Base64 para URL sin relleno y rechazan «%%%invalid» y bytes que no son UTF-8.",
+        comprueba: "Las pruebas codifican un texto con ñ y emoji y lo comparan con el de Node.js, lo invierten, decodifican Base64 para URL sin relleno, rechazan bytes que no son UTF-8 y revisan que una imagen salga con sus mismos bytes.",
         fuentes: [
             { nombre: "RFC 4648: The Base16, Base32, and Base64 Data Encodings", url: "https://www.rfc-editor.org/rfc/rfc4648" },
             { nombre: "RFC 2397: The \"data\" URL scheme", url: "https://www.rfc-editor.org/rfc/rfc2397" },
@@ -185,7 +185,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Ver un texto como bytes en binario, de a 8 bits, o leer una tira de ceros y unos de un ejercicio, un acertijo o un reto de seguridad.",
         reviso: "La RFC 3629, que define UTF-8: una letra sin tilde es un byte, una ñ son dos y un emoji, cuatro. La conversión usa el estándar Encoding de WHATWG.",
         funciona: "Corre en tu navegador. Cada carácter pasa a sus bytes UTF-8; antes se usaba el código UTF-16, que daba un byte para la ñ y partía los emojis. Al leer binario avisa si sobran bits, en vez de cortar en silencio.",
-        comprueba: "Las pruebas convierten «ñ&» en 11000011 10110001 00100110 sin escapar el «&», avisan que sobran 3 bits en una tira de 19 y leen «Ho» desde dos bytes de 7 bits.",
+        comprueba: "Las pruebas convierten «ñ&» en 11000011 10110001 00100110, hacen ir y volver emojis compuestos sin que cambien, avisan que sobran 3 bits en una tira de 19 y leen «Ho» desde dos bytes de 7 bits.",
         fuentes: [
             { nombre: "RFC 3629: UTF-8", url: "https://www.rfc-editor.org/rfc/rfc3629" },
             { nombre: "Encoding Standard (WHATWG)", url: "https://encoding.spec.whatwg.org/" },
@@ -204,7 +204,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Probar una expresión regular de JavaScript sobre un texto real: ver cada coincidencia con sus grupos, entender el patrón parte por parte y revisar un reemplazo antes de usarlo.",
         reviso: "La especificación ECMAScript de expresiones regulares, porque el motor es el de JavaScript, y la de workers de WHATWG, que permite detener una ejecución colgada. Para las funciones con IA, la documentación de Workers AI.",
         funciona: "La expresión corre en tu navegador, en un worker que se detiene si pasa de 500 ms, porque la página no puede cortar una regex colgada. Con IA, nuestro servidor manda la descripción o el patrón al modelo Mistral que corre en Cloudflare, nunca el texto de prueba.",
-        comprueba: "Las pruebas revisan grupos con nombre, el reemplazo, que «x*» sobre «abc» da 4 coincidencias y que un worker lento no se confunda con una regex colgada.",
+        comprueba: "Las pruebas revisan grupos con nombre, el reemplazo, que «x*» sobre «abc» dé 4 coincidencias, que un patrón pegado se corte a los 500 ms sin congelar la página y que un worker lento no se confunda con una regex colgada.",
         fuentes: [
             { nombre: "ECMAScript: objetos RegExp (TC39)", url: "https://tc39.es/ecma262/#sec-regexp-regular-expression-objects" },
             { nombre: "HTML: Web Workers (WHATWG)", url: "https://html.spec.whatwg.org/multipage/workers.html" },
@@ -215,7 +215,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Leer la cabecera y el payload de un JWT, ver sus fechas y comprobar si la firma corresponde al secreto o a la clave pública que se espera.",
         reviso: "Las RFC 7519 (JWT), 7515 (firma), 7517 (formato de las claves) y 7518, que fija los algoritmos y pide que el secreto de HS256 mida al menos 32 bytes, y la Web Cryptography API del W3C.",
         funciona: "Corre en tu navegador y verifica con WebCrypto. La firma se calcula sobre los segmentos tal como llegaron, no sobre el JSON reformateado. Una clave anunciada en jku o x5u no se descarga, para no pedirle al navegador una dirección ajena.",
-        comprueba: "Las pruebas verifican el token HS256 de ejemplo con su secreto y lo rechazan con otro, aceptan «Bearer» y comillas, y avisan un exp que no es número.",
+        comprueba: "Las pruebas firman con OpenSSL tokens RS, PS y ES de 256, 384 y 512 bits: aceptan el bueno y rechazan uno con otro contenido u otra clave. También el HS256 de ejemplo, «Bearer», comillas y un exp que no es número.",
         fuentes: [
             { nombre: "RFC 7519: JSON Web Token", url: "https://www.rfc-editor.org/rfc/rfc7519" },
             { nombre: "RFC 7515: JSON Web Signature", url: "https://www.rfc-editor.org/rfc/rfc7515" },
@@ -227,7 +227,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Leer, validar e indentar un JSON que llega en una sola línea o con errores: ver dónde falla, recorrerlo como árbol y bajarlo formateado o compacto.",
         reviso: "JSON Formatter, el 21-11-2026: de ahí sale «Probar con un ejemplo». Y la RFC 8259, que advierte que las claves repetidas y los enteros muy grandes no se leen igual en todos los programas.",
         funciona: "Corre en tu navegador con JSON.parse, sin eval; sobre 200.000 caracteres el análisis pasa a un worker para que la página no se congele. El error se ubica con un lector propio, porque Safari no da la posición. Acepta hasta 5 MB.",
-        comprueba: "Las pruebas revisan la línea y la columna de una coma final, los avisos de un entero de 20 cifras y de una clave repetida, una marca invisible al inicio y una descarga con la ñ intacta.",
+        comprueba: "Las pruebas revisan la línea y la columna de una coma final, los avisos de un entero de 20 cifras y de una clave repetida, un arreglo de 250 elementos en el árbol y un documento de 6.000 filas que se descarga igual.",
         fuentes: [
             { nombre: "RFC 8259: The JSON Data Interchange Format", url: "https://www.rfc-editor.org/rfc/rfc8259" },
         ],
@@ -236,7 +236,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Ver si un cambio de DNS ya llegó a seis resolvedores públicos, y revisar el SPF y el DMARC de un dominio cuando el correo rebota o cae en spam.",
         reviso: "La RFC 1035, base de las consultas; la RFC 7208, que limita el SPF a 10 consultas DNS; la RFC 7489, que define DMARC, y la documentación del módulo dns de Node.js, que hace las consultas.",
         funciona: "La consulta la hace nuestro servidor con el módulo dns de Node.js, preguntando por separado a Google, Cloudflare, Quad9, OpenDNS, AdGuard y CleanBrowsing. Cada respuesta se guarda 30 segundos, para no repetir seis consultas. AdGuard y CleanBrowsing filtran: un dominio que bloquean no va a coincidir.",
-        comprueba: "Las pruebas revisan que un nombre .localhost se rechace en el navegador sin consultar y que el servidor responda con error a un tipo de registro inexistente. Con zonas de ejemplo comprueban la cuenta de consultas del SPF y cuántos resolvedores tienen el valor nuevo.",
+        comprueba: "Una prueba consulta de verdad el nombre one.one.one.one en los seis resolvedores y revisa que todos los que contestan den las mismas dos IP. Otras rechazan un .localhost sin consultar y un tipo de registro inexistente, y con zonas de ejemplo cuentan las consultas del SPF.",
         fuentes: [
             { nombre: "RFC 1035: Domain Names", url: "https://www.rfc-editor.org/rfc/rfc1035" },
             { nombre: "RFC 7208: Sender Policy Framework", url: "https://www.rfc-editor.org/rfc/rfc7208" },
@@ -248,7 +248,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Armar un bloque server de Nginx, o un .htaccess de Apache, para servir un sitio o una app tras un proxy, con HTTPS, caché, compresión y cabeceras de seguridad.",
         reviso: "La documentación de nginx.org (http2 on desde la versión 1.25.1, el map para WebSocket, cómo se heredan los add_header y el límite de peticiones), la RFC 6797 para HSTS y la de mod_headers de Apache.",
         funciona: "Corre en tu navegador y arma la configuración desde el formulario, quitando los caracteres que nginx interpretaría. El location de los archivos estáticos no lleva add_header, porque uno ahí anula las cabeceras de seguridad del server.",
-        comprueba: "Las pruebas activan SSL y encuentran listen 443 ssl y http2 on; con proxy, la cabecera para WebSocket, y sin dominio, server_name _.",
+        comprueba: "Las pruebas pasan cuatro configuraciones por nginx -t, con SSL y proxy y sin ellos: todas cargan y sin avisos. También revisan que el .htaccess cierre cada bloque y use la sintaxis de Apache 2.4.",
         fuentes: [
             { nombre: "ngx_http_core_module (nginx.org)", url: "https://nginx.org/en/docs/http/ngx_http_core_module.html" },
             { nombre: "ngx_http_headers_module (nginx.org)", url: "https://nginx.org/en/docs/http/ngx_http_headers_module.html" },
@@ -260,7 +260,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Esconder un mensaje entre emojis o en un texto con caracteres invisibles, y revisar si un correo, un mensaje o un prompt ya trae invisibles que esconden algo.",
         reviso: "Los documentos de Unicode sobre etiquetas, secuencias de emoji, límites de grafema y texto bidireccional, y el registro del ataque Trojan Source en la base de vulnerabilidades del NIST, que usa los controles bidireccionales.",
         funciona: "Corre en tu navegador. Cada byte UTF-8 del mensaje va en 8 caracteres de ancho cero tras una marca U+2060; antes se separaban con U+200D, que los emojis compuestos también llevan y rompía el mensaje. El detector no marca los invisibles propios de un emoji.",
-        comprueba: "Las pruebas revisan que el ejemplo muestre 10 invisibles en 2 lugares y lea «secreto» en etiquetas, y que un espacio de ancho cero suelto no cuente como mensaje.",
+        comprueba: "Las pruebas esconden un mensaje con emojis y tildes, lo vuelven a leer igual y revisan que a la vista el texto no cambie. También que un espacio de ancho cero suelto no cuente como mensaje.",
         fuentes: [
             { nombre: "UTS #51: Unicode Emoji", url: "https://www.unicode.org/reports/tr51/" },
             { nombre: "UAX #29: Unicode Text Segmentation", url: "https://www.unicode.org/reports/tr29/" },
@@ -295,7 +295,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Armar el comando de conexión inversa para una prueba de penetración autorizada o para practicar en un entorno propio, con la IP y el puerto de la máquina que escucha.",
         reviso: "La guía NIST SP 800-115, que describe cómo se hacen las pruebas de seguridad autorizadas, y la técnica T1059 de MITRE ATT&CK, donde los equipos de defensa documentan este tipo de comando para reconocerlo.",
         funciona: "Corre en tu navegador y solo arma el texto del comando: no se conecta a ninguna parte. La IP se acepta si es IPv4 o IPv6 válida y el puerto, si va de 1 a 65.535, para no armar un comando que no sirve.",
-        comprueba: "Una prueba revisa que abra con la IP de ejemplo 10.10.14.5 y los comandos ya armados, sin el aviso de IP inválida.",
+        comprueba: "Las pruebas escriben IP y puertos que no existen, y también comandos dentro del campo: ninguno llega al resultado. Con una IP y un puerto válidos, los comandos salen armados.",
         fuentes: [
             { nombre: "NIST SP 800-115: Technical Guide to Information Security Testing and Assessment", url: "https://csrc.nist.gov/pubs/sp/800/115/final" },
             { nombre: "T1059: Command and Scripting Interpreter (MITRE ATT&CK)", url: "https://attack.mitre.org/techniques/T1059/" },
@@ -305,7 +305,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Escribir un título grande con caracteres para el mensaje de bienvenida de un servidor, un banner SSH o la cabecera de un script.",
         reviso: "El estilo de FIGlet, del que Standard es un subconjunto escrito en el código, y la guía NIST SP 800-123, que recomienda configurar avisos en todos los servicios que los admiten: el script los trae.",
         funciona: "Corre en tu navegador, con las letras escritas en el código. Las tildes y la ñ pasan a su letra base y se avisa qué signos no dibuja la fuente. El script .sh escapa las comillas, el $ y el acento grave para que el texto no se ejecute.",
-        comprueba: "Una prueba escribe «¿Ñandú?» y revisa que la Ñ salga como N y que se avisen «¿» y «?»; otra, que en Banner el 0 y el 1 no se dibujen igual.",
+        comprueba: "Una prueba descarga el .sh en cada fuente, lo ejecuta y compara el dibujo con la vista previa. Otra escribe «¿Ñandú?» y revisa que la Ñ salga como N y que se avisen «¿» y «?».",
         fuentes: [
             { nombre: "NIST SP 800-123: Guide to General Server Security", url: "https://csrc.nist.gov/pubs/sp/800/123/final" },
             { nombre: "sshd_config: la directiva Banner (OpenBSD)", url: "https://man.openbsd.org/sshd_config" },
@@ -315,7 +315,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Calcular la red, el broadcast, la máscara y los hosts de una IPv4, o el rango de un prefijo IPv6, y repartir una red IPv4 en subredes VLSM del tamaño que pide cada una.",
         reviso: "La RFC 4632 (CIDR), la 3021 para los /31 punto a punto, la 6890 para los rangos especiales (privados, loopback, documentación), la 5952 para escribir IPv6 y la 4180 para el CSV.",
         funciona: "Corre en tu navegador. IPv6 se calcula con BigInt, para tener precisión exacta en sus 128 bits; en VLSM las direcciones se manejan como números comunes, sin operadores de bits, que en JavaScript usan 32 bits con signo.",
-        comprueba: "Las pruebas revisan que «192.168.100.0/24» pegado no se corte en /2, que un /31 no invente broadcast, que 127.0.0.1 salga como loopback, que dividir un /24 en /26 dé sus cuatro partes y que el plan VLSM de ejemplo deje libres los tres bloques que corresponden.",
+        comprueba: "Las pruebas revisan que «192.168.100.0/24» pegado no se corte en /2, que un /31 no invente broadcast, que dividir un /24 en /26 dé sus cuatro partes, que el plan VLSM deje libres los bloques que corresponden y que el CSV traiga cada subred.",
         fuentes: [
             { nombre: "RFC 4632: CIDR", url: "https://www.rfc-editor.org/rfc/rfc4632" },
             { nombre: "RFC 3021: prefijos /31", url: "https://www.rfc-editor.org/rfc/rfc3021" },
@@ -495,7 +495,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Poner una firma manuscrita sobre un PDF sin imprimirlo ni subirlo a un servicio.",
         reviso: "La ley 19.799 sobre documentos electrónicos y firma electrónica, la especificación Pointer Events del W3C y el formato PDF (ISO 32000) para páginas giradas.",
         funciona: "Corre en tu navegador. El trazo se afina cuando la mano va rápido, como un lápiz de tinta. En una foto, cada punto se compara con la luz de su zona: así una sombra no se confunde con la tinta.",
-        comprueba: "Las pruebas calculan dónde cae la firma con la página en sus cuatro giros y revisan que quede derecha.",
+        comprueba: "Las pruebas calculan dónde cae la firma con la página en sus cuatro giros, revisan que quede derecha y, desde una foto con sombra, que quede la tinta y se vaya el papel.",
         fuentes: [
             { nombre: "Ley 19.799 (Biblioteca del Congreso Nacional)", url: "https://www.bcn.cl/leychile/navegar?idNorma=196640" },
             { nombre: "Pointer Events (W3C)", url: "https://www.w3.org/TR/pointerevents3/" },
