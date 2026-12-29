@@ -6,7 +6,7 @@ import { hidratada, PORTADA } from "./viva-utils";
 
 /** La portada es un recorrido por el barrio. Diseño: docs/superpowers/specs/2026-12-22-barrio-design.md. */
 
-const PARADAS = ["decisiones", "indice", "herramientas", "juegos", "contacto"];
+const PARADAS = ["decisiones", "herramientas", "indice", "juegos", "contacto"];
 const maqueta = (page: Page, nombre: string) => page.locator(`.mq[data-maqueta="${nombre}"]`);
 /** Contraste WCAG entre dos colores «rgb(…)». */
 function contraste(a: string, b: string): number {
@@ -36,7 +36,7 @@ test.describe("portada", () => {
         await expect(page.locator("h1")).toHaveCount(1);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sistemas que trabajan por tu negocio.");
         await expect(page.locator("#inicio .bajada")).toContainText("sistemas internos, IA que lee documentos, tiendas en línea y herramientas a medida para empresas en Chile");
-        expect(await page.locator("main section[data-parada]").evaluateAll((ss) => ss.map((s) => s.id))).toEqual(["inicio", "proyectos", "historia", ...PARADAS]);
+        expect(await page.locator("main section[data-parada]").evaluateAll((ss) => ss.map((s) => s.id))).toEqual(["inicio", "proyectos", "servicios", "historia", ...PARADAS]);
         expect(errores).toEqual([]);
     });
 
@@ -55,10 +55,10 @@ test.describe("portada", () => {
         await hidratada(page);
         const auto = page.locator(".rec-auto"), ir = (id: string) => page.evaluate((i) => { document.documentElement.style.scrollBehavior = "auto"; document.getElementById(i)!.scrollIntoView({ block: "center" }); }, id);
         await ir("decisiones");
-        await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Índice/);
-        await ir("herramientas");
-        await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Juegos/);
+        await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Herramientas/);
         await ir("indice");
+        await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Juegos/);
+        await ir("herramientas");
         await expect(auto).toHaveAttribute("data-sube", "true");
         await expect(auto.locator("a")).toHaveText(/Próxima parada\s*Decisiones/);
         // Es un adorno: para el lector de pantalla y el teclado no existe.

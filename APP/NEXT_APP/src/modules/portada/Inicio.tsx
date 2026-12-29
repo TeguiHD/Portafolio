@@ -34,6 +34,7 @@ export function Inicio() {
                         <a href="#contacto" className="boton lleno">Cuéntame tu idea</a>
                         <Link href="/indice-web-chilena/revisa-tu-sitio" className="boton linea">Revisar mi sitio gratis</Link>
                     </div>
+                    <p className="in-obras"><a href="#proyectos">Ya funcionan FloresDyD, NACETI y la intranet de una OTEC</a></p>
                 </div>
                 <div className="in-escena">
                     <EsquinaViva sel={sel} golpe={golpe} onElegir={setSel} sizes="(max-width: 900px) 82vw, 780px" urgente />
