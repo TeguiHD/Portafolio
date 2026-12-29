@@ -26,7 +26,7 @@ test("las cifras que salen de otra parte del sitio coinciden con ella", () => {
     expect(TODO).toContain(`${peso("letra-chica")} MB en Letra chica, ${peso("encuentra")} en Encuentra`);
     const examen = DECISIONES.find((d) => d.id === "examen-a-ciegas")!.franja!.tramos.map((t) => t.valor);
     expect(examen.reduce((a, b) => a + b)).toBe(74);
-    expect(JSON.stringify(CASOS_IA.find((c) => c.slug === "letra-chica"))).toContain(`74 cláusulas malas: marcó ${examen[0]}, a otras ${examen[1]} les puso la ley al lado y dejó pasar ${examen[2]}`);
+    expect(JSON.stringify(CASOS_IA.find((c) => c.slug === "letra-chica"))).toContain(`74 cláusulas malas en 24 contratos de prueba marcó ${examen[0]}, a ${examen[1]} les puso la ley al lado y dejó pasar ${examen[2]}`);
     expect(FALLAS.find((f) => f.id === "programas-viejos")!.duro.es).toBe("Duró 23 minutos");
 });
 test("se lee rápido: la respuesta en una línea y cada detalle en dos frases", () => {
