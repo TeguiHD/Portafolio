@@ -139,6 +139,10 @@ for (const ancho of [320, 390, 768, 1280]) test(`a ${ancho} px cabe y nada se co
     await page.setViewportSize({ width: ancho, height: 800 }); await abre(page); await expect(zonas(page)).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(await page.locator(".mp-nombre, .mp-cifra, .mp-nota, .mp-donde h2").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
+    // Con un lugar elegido hay más en la misma línea: ni el panel ni sus botones se salen del margen, y el texto del botón queda al centro.
+    await page.goto("/mapa#en=-20.2133,-70.1524"); await expect(lugar(page)).toHaveText("Iquique");
+    expect(await page.locator(".mp-donde > *, .mp-filas, .mp-suelo").evaluateAll((l) => { const m = document.querySelector("h1")!.getBoundingClientRect().left; return l.filter((e) => e.getBoundingClientRect().right > innerWidth - m + 1).map((e) => e.className); })).toEqual([]);
+    expect(await page.locator(".mp-donde .boton").evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return Math.abs(t.left - b.left - (b.right - t.right)); })).toBeLessThan(2);
 });
 
 test("el fondo se elige, viaja en el enlace y si le falta una parte lo dice: un hueco no es «aquí no hay nada»", async ({ page }) => {
