@@ -55,7 +55,7 @@ test("zonas: sin dato no se dice «ninguna»; con dato y sin nada activo, sí", 
     expect(zonas("lluvia", { lluvia: campo(0, 0) })!.lista).toEqual([]);
     expect(zonas("temperatura", { temperatura: campo(15, 15) })!.lista).toEqual([]);
     expect(zonas("temperatura", { temperatura: campo(15, 31) })!.lista.length).toBeGreaterThan(5);
-    expect(zonas("temperatura", { temperatura: campo(15, -2) })!.lista[0]!.dice).toBe("-2°");
+    expect(zonas("temperatura", { temperatura: campo(15, -2) })!.lista[0]!.dice).toBe("−2°");
 });
 
 test("cada indicador dice de dónde sale, con un enlace a su página oficial", () => {

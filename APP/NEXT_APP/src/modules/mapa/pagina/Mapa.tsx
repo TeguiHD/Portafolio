@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, use
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
 import { sinCortes } from "@/lib/sin-cortes";
 import { campo, traeLimites, useCampo, useHoy, useSerie, type Limites } from "./datos";
-import { BAJANDO, cuando, cuandoSera, filasDeChile, filasDeLugar, NOMBRES, num, uno, vigentes, type Fila, type Indicador } from "./filas";
+import { BAJANDO, cuando, cuandoSera, filasDeChile, filasDeLugar, grados, mayuscula, NOMBRES, num, uno, vigentes, type Fila, type Indicador } from "./filas";
 import { Lienzo, type Pintura } from "./lienzo";
 import { lee, nodosDeChile, type Contorno } from "./malla";
 import { pintaAire, pintaCampo, pintaFlechas, pintaFuego, pintaLuz, pintaMarca, pintaRios, pintaSismos, RAMPA_LLUVIA, RAMPA_TEMPERATURA, tono, type Centros, type Rampa } from "./pinturas";
@@ -39,7 +39,6 @@ const RAMPAS: Partial<Record<Indicador, { rampa: Rampa; desde: number; hasta: nu
     lluvia: { rampa: RAMPA_LLUVIA, desde: 0, hasta: 40, marcas: [0, 10, 20, 30, 40], unidad: " mm" },
 };
 const limpia = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
-const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const ahoraMin = () => Math.floor(Date.now() / 60_000);
 const css = ([r, g, b, a]: readonly number[]) => `rgb(${Math.round(r!)} ${Math.round(g!)} ${Math.round(b!)} / ${a!.toFixed(2)})`;
 const degrade = ({ rampa, desde, hasta }: { rampa: Rampa; desde: number; hasta: number }) => `linear-gradient(90deg, ${Array.from({ length: 25 }, (_, i) => css(tono(rampa, desde + (i / 24) * (hasta - desde)))).join(", ")})`;
@@ -64,7 +63,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
     // La fila elegida, el mapa y la lista hablan de la misma hora; las demás filas, de ahora.
     const datos = useMemo(() => ({ ...hoy, viento: cViento, temperatura: cTemp, lluvia: cLluvia, ...(conHora && elegido ? { [ver]: elegido } : {}) }), [hoy, cViento, cTemp, cLluvia, conHora, elegido, ver]);
     const chile = useMemo(() => filasDeChile(datos, ahoraMin(), nodos, porCodigo, norma), [datos, nodos, porCodigo, norma]);
-    const serie = useSerie(hoy.tiempo, lugar), hora = conHora && paso ? horas[h] : undefined, deAhora = useMemo(() => (lugar ? filasDeLugar(chile, hoy, lugar, serie, ahoraMin(), norma, hora) : chile), [chile, hoy, lugar, serie, norma, hora]);
+    const serie = useSerie(hoy.tiempo, lugar), hora = conHora && paso ? horas[h] : undefined, deAhora = useMemo(() => (lugar ? filasDeLugar(chile, hoy, lugar, serie, ahoraMin(), norma, hora) : hora ? chile.map((f) => (f.id === ver ? { ...f, nota: `${mayuscula(cuandoSera(hora, ahoraMin()))}. ${f.nota}` } : f)) : chile), [chile, hoy, lugar, serie, norma, hora, ver]);
     const delPeriodo = useMemo(() => (este && indice ? conPasado(indice).map((k): Fila => { const d = diarias[k]; return d ? filaDeChile(d, este, otro, porCodigo) : { id: k, cifra: null, unidad: d === null ? "No se pudo bajar" : BAJANDO, nota: "", tira: null }; }) : null), [este, otro, indice, diarias, porCodigo]);
     const filas = useMemo(() => (delPeriodo ? (lugar ? delPeriodo.map((f) => { const d = diarias[f.id]; return d ? filaDeLugar(d, lugar.comuna, este!, otro, f.tira) : f; }) : delPeriodo) : deAhora), [delPeriodo, deAhora, lugar, diarias, este, otro]);
 
@@ -169,7 +168,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
             const o = lectura.current;
             if (!o) return;
             const v = conHora && elegido ? (ver === "viento" ? (() => { const a = lee(elegido, la, lo, 0), b = lee(elegido, la, lo, 1); return a === null || b === null ? null : Math.hypot(a, b); })() : lee(elegido, la, lo)) : null;
-            o.textContent = v === null ? "" : ver === "viento" ? `${Math.round(v)} km/h` : ver === "lluvia" ? `${uno(Math.max(0, v))} mm` : `${Math.round(v)}°`;
+            o.textContent = v === null ? "" : ver === "viento" ? `${Math.round(v)} km/h` : ver === "lluvia" ? `${uno(Math.max(0, v))} mm` : grados(v);
         };
         if (lectura.current) lectura.current.textContent = "";
     }, [ver, conHora, elegido]);
@@ -268,7 +267,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
                         <button type="button" onClick={() => { if (!andando && paso >= ultimo) setPaso(0); setCorre(!andando); }} aria-label={andando ? "Detener" : "Ver pasar las próximas 48 horas"}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={andando ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4l13 8-13 8z"} fill="currentColor" /></svg></button>
                         <label htmlFor={`${id}h`}>{paso === 0 ? "Ahora" : mayuscula(cuandoSera(horas[h]!, ahoraMin()))}</label>
                         <input id={`${id}h`} type="range" min={0} max={horas.length - 1 - base} value={paso} onChange={(e) => { setCorre(false); setPaso(Number(e.target.value)); }} aria-valuetext={paso === 0 ? "ahora" : cuandoSera(horas[h]!, ahoraMin())} />
-                        {rampa && <div className="mp-rampa" aria-hidden="true"><i style={{ background: degrade(rampa) }} />{rampa.marcas.map((v) => <span key={v} style={{ "--p": (v - rampa.desde) / (rampa.hasta - rampa.desde) } as CSSProperties}>{v}{rampa.unidad}</span>)}</div>}
+                        {rampa && <div className="mp-rampa" aria-hidden="true"><i style={{ background: degrade(rampa) }} />{rampa.marcas.map((v) => <span key={v} style={{ "--p": (v - rampa.desde) / (rampa.hasta - rampa.desde) } as CSSProperties}>{num(v)}{rampa.unidad}</span>)}</div>}
                     </div>
                 )}
                 {este && otro && zonasAntes?.lista[0]?.juicio && <p className="mp-clave">{(["mas", "menos"] as const).map((j) => <span key={j} data-tono={CAMBIO(ver)[j]}>{j === "mas" ? "Más" : "Menos"} {deQue(ver)}</span>)}<span>que {enPeriodo(otro)}</span></p>}

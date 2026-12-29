@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { atajos, type Contra, type Fechas } from "./pasado";
 import { aDia, aTexto } from "./periodos";
 
@@ -22,10 +22,10 @@ export function Cuando({ fechas, desde, hasta, alCambiar }: { fechas: Fechas | n
         const s = l.find((v) => v.id === k);
         alCambiar(k === "ahora" ? null : s ? { de: s.de, a: s.a, contra } : (fechas ?? { de: l[1]!.de, a: l[1]!.a, contra }));
     };
-    const radio = (grupo: string, k: string, n: string, puesto: boolean, al: () => void) => <label key={k}><input type="radio" name={`${id}${grupo}`} checked={puesto} onChange={al} /><span>{n}</span></label>;
+    const radio = (grupo: string, k: string, n: ReactNode, puesto: boolean, al: () => void) => <label key={k}><input type="radio" name={`${id}${grupo}`} checked={puesto} onChange={al} /><span>{n}</span></label>;
     return (
         <div className="mp-cuando">
-            <fieldset><legend className="mp-oculto">Cuándo</legend>{[{ id: "ahora", n: "Ahora" }, ...l, { id: "otras", n: "Otras fechas" }].map((v) => radio("c", v.id, v.n, elegido === v.id, () => elige(v.id)))}</fieldset>
+            <fieldset><legend className="mp-oculto">Cuándo</legend>{[{ id: "ahora", n: "Ahora" }, ...l, { id: "otras", n: <>Otras<span className="mp-larga"> fechas</span></> }].map((v) => radio("c", v.id, v.n, elegido === v.id, () => elige(v.id)))}</fieldset>
             {elegido === "otras" && ve && (
                 <div className="mp-fechas">
                     <label htmlFor={`${id}d`}>Desde</label><label htmlFor={`${id}h`}>Hasta</label>

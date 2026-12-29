@@ -18,7 +18,8 @@
 .an-cuadros li:not([data-bien])::before, .an-cuadros li:not([data-bien])::after { content: ""; position: absolute; inset: calc(50% - 1.25px) 26%; height: 2.5px; border-radius: 2px; background: #fff; rotate: 45deg; } .an-cuadros li:not([data-bien])::after { rotate: -45deg; }
 .an-copiado { margin: 0; font-size: 15.5px; }
 
-.an-linea { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
+/* El alto de la primera carta con sus dos lugares: el HTML llega sin ella y el panel de abajo no debe bajar al aparecer. */
+.an-linea { position: relative; display: grid; align-content: start; min-height: 8.900em; margin: 0; padding: 0; list-style: none; }
 /* El eje: una sola línea detrás de todo. */
 .an-linea::before { content: ""; position: absolute; inset: 14px auto 14px calc(var(--eje) + 13px); width: 2px; background: var(--linea-2); }
 .an-linea li { position: relative; }

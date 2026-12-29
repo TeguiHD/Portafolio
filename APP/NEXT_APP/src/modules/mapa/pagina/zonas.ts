@@ -3,7 +3,7 @@ import type { ArchivoComunas, Comunas } from "../geo";
 import type { Minuto } from "../tipos";
 import type { Lienzo, Pintura } from "./lienzo";
 import { proyecta } from "./lienzo";
-import { cuando, desde, num, uno, type Datos, type Indicador } from "./filas";
+import { cuando, desde, grados, num, uno, type Datos, type Indicador } from "./filas";
 import { lee } from "./malla";
 import { mp25, type Centros } from "./pinturas";
 
@@ -44,7 +44,7 @@ export function zonasDe(id: Indicador, d: Datos, c: Comunas, centros: Centros, a
             const v = d.temperatura;
             if (!v) return null;
             regla = `Con ${CALOR}° o más, o bajo cero`;
-            porCentro((la, lo, k) => { const t = lee(v, la, lo); if (t !== null && (t >= CALOR || t < HELADA)) pon(k, t < HELADA ? -t : t - CALOR + 1, `${Math.round(t)}°`); });
+            porCentro((la, lo, k) => { const t = lee(v, la, lo); if (t !== null && (t >= CALOR || t < HELADA)) pon(k, t < HELADA ? -t : t - CALOR + 1, grados(t)); });
             break;
         }
         case "lluvia": {

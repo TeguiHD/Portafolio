@@ -24,7 +24,7 @@ export function Relaves() {
     const sigue = () => abre(DERRAMES.findIndex((r) => r.id === (faltan.find((f) => DERRAMES.indexOf(f) > cual) ?? faltan[0])!.id));
     return (
         <div className="hm-experimento rl" role="group" aria-labelledby={`${id}t`}>
-            <figure className="rl-mapa">
+            <figure className="rl-mapa" style={{ "--foto": `url("/investigacion/relaves/${d.id}.avif")` } as CSSProperties}>
                 <div className="rl-lamina" style={{ "--w": d.w, "--h": d.h } as CSSProperties}>
                     <img key={d.id} src={`/investigacion/relaves/${d.id}.avif`} width={d.w} height={d.h} alt={`Relieve del valle de ${d.n}, visto desde arriba`} decoding="async" />
                     <svg ref={lamina} viewBox={`0 0 ${d.w} ${d.h}`} data-visto={visto || undefined} onPointerDown={toca} onPointerMove={toca} aria-hidden="true">

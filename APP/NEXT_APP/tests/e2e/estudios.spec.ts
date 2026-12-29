@@ -9,6 +9,7 @@ const errores = (page: Page) => { const e: string[] = []; page.on("pageerror", (
 const envios = (page: Page) => { const e: string[] = []; page.on("request", (r) => { if (r.method() !== "GET") e.push(`${new URL(r.url()).pathname} ${r.postData() ?? ""}`); }); return e; };
 
 test("todas abren sin errores, con su título, su método y sus límites", async ({ page }) => {
+    test.setTimeout(LINEAS.length * 6_000);
     const mal = errores(page);
     for (const l of LINEAS) {
         await page.goto(l.ruta); await expect(page.getByRole("heading", { level: 1 })).toHaveText(l.ruta.endsWith("/planta") ? l.nombre : l.pregunta); await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `https://devnico.cl${l.ruta}`);

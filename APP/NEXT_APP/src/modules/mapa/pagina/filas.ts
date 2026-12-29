@@ -26,8 +26,11 @@ type Nodo = { i: number; la: number; lo: number };
 const NUM = new Intl.NumberFormat("es-CL"), UNO = new Intl.NumberFormat("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const HORA = new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Santiago" });
 const DIA = new Intl.DateTimeFormat("es-CL", { weekday: "long", timeZone: "America/Santiago" }), FECHA = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" });
-export const num = (v: number) => NUM.format(v);
-export const uno = (v: number) => UNO.format(v);
+/** Bajo cero va con el signo menos: un guion corto pegado a la cifra casi no se ve. */
+const menos = (s: string) => s.replace("-", "−");
+export const num = (v: number) => menos(NUM.format(v));
+export const uno = (v: number) => menos(UNO.format(v));
+export const grados = (v: number) => `${num(Math.round(v) || 0)}°`;
 export const hora = (m: Minuto) => HORA.format(m * 6e4);
 /** «a las 15:40», «ayer a las 23:10», «el jueves a las 04:02». */
 export function cuando(m: Minuto, ahora: Minuto): string {
@@ -36,7 +39,7 @@ export function cuando(m: Minuto, ahora: Minuto): string {
     return `${dia(m) === dia(ahora - 1440) ? "ayer" : `el ${DIA.format(m * 6e4)}`} a las ${hora(m)}`;
 }
 const donde = (n: string, d: number) => (d < 1 ? `en ${n}` : `a ${num(Math.round(d))} km de ${n}`);
-const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+export const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function cerca(centros: Centros, la: number, lo: number): string {
     let n = "", mejor = Infinity;
@@ -74,7 +77,7 @@ export function filasDeChile(d: Datos, ahora: Minuto, nodos: readonly Nodo[], ce
         temperatura() {
             if (!d.temperatura || !nodos.length) return nada("temperatura", d.temperatura);
             const l = enNodos(d.temperatura), alta = extremo(l, 1), baja = extremo(l, -1);
-            return { id: "temperatura", cifra: `${Math.round(alta.v)}°`, unidad: `cerca de ${cerca(centros, alta.la, alta.lo)}`, nota: `La más baja, ${Math.round(baja.v)}° cerca de ${cerca(centros, baja.la, baja.lo)}`, tira: perfil(l) };
+            return { id: "temperatura", cifra: grados(alta.v), unidad: `cerca de ${cerca(centros, alta.la, alta.lo)}`, nota: `La más baja, ${grados(baja.v)} cerca de ${cerca(centros, baja.la, baja.lo)}`, tira: perfil(l) };
         },
         lluvia() {
             if (!d.lluvia || !nodos.length) return nada("lluvia", d.lluvia);
@@ -135,7 +138,7 @@ export function filasDeLugar(chile: readonly Fila[], d: Datos, s: Sitio, serie: 
         temperatura() {
             if (!serie) return nada("temperatura", serie);
             const resto = serie.temperatura.slice(i), alta = Math.max(...resto), baja = Math.min(...resto);
-            return { cifra: `${Math.round(serie.temperatura[j]!)}°`, unidad: j === i ? "ahora" : cuandoSera(serie.horas[j]!, ahora), nota: `Entre ${Math.round(baja)}° y ${Math.round(alta)}° en las próximas 48 horas` };
+            return { cifra: grados(serie.temperatura[j]!), unidad: j === i ? "ahora" : cuandoSera(serie.horas[j]!, ahora), nota: `Entre ${grados(baja)} y ${grados(alta)} en las próximas 48 horas` };
         },
         lluvia() {
             if (!serie) return nada("lluvia", serie);
