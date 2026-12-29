@@ -5,6 +5,7 @@
  */
 import { INDICADORES, type Indicador } from "./filas";
 import type { Fechas } from "./pasado";
+import { DEL_MUNDO, type VerMundo } from "./planeta/filas";
 import { aDia } from "./periodos";
 import { esCapa, type Capa } from "./terreno";
 
@@ -49,3 +50,13 @@ export function leePunto(texto: string): { la: number; lo: number } | null {
     }
     return enRango(a, b) ? { la: a, lo: b } : null;
 }
+
+/** «Todo el mundo» va aparte: `/mapa#mundo=sismos&en=35.68,139.69`. Los enlaces que no lo traen siguen siendo los de Chile. */
+export interface VistaMundo { ver: VerMundo; en: { la: number; lo: number } | null }
+export function leeMundo(hash: string): VistaMundo | null {
+    const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("mundo") as VerMundo | null, m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(q.get("en") ?? "");
+    if (ver === null) return null;
+    const la = Number(m?.[1]), lo = Number(m?.[2]);
+    return { ver: DEL_MUNDO.includes(ver) ? ver : "graves", en: m && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { la, lo } : null };
+}
+export const escribeMundo = (v: VistaMundo): string => `#mundo=${v.ver}${v.en ? `&en=${v.en.la.toFixed(2)},${v.en.lo.toFixed(2)}` : ""}`;

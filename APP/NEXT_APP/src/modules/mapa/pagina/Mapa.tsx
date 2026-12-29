@@ -18,6 +18,8 @@ import { CAMBIO, deQue, enPeriodo, filaDeChile, filaDeLugar, zonasDePeriodo, typ
 import { aDia, aniosAntes, justoAntes, type Periodo } from "./periodos";
 import { fuenteDe, ORIGENES } from "./fuentes";
 import { escribeEnlace, leeEnlace, leePunto } from "./enlace";
+import { enTiraMundo, NOMBRES_MUNDO } from "./planeta/filas";
+import { Alcance, marcaVista, Planeta, useMundo, type Mundo } from "./planeta/Planeta";
 import { Suelo } from "./Suelo";
 import { alturaEn, diceGente, personasCerca } from "../mallas";
 import { consulta, pintaRelaves, relaveEn, rellenoDe, traeRelaves, type Capa, type Falta, type Relave } from "./terreno";
@@ -54,6 +56,10 @@ export function Mapa({ contorno, centros, norma }: Props) {
     const id = useId(), recibido = useHoy(), hoy = useMemo(() => ({ ...recibido, ...vigentes(recibido, ahoraMin()) }), [recibido]), quieto = useQuieto();
     const [ver, setVer] = useState<Indicador>("fuego"), [paso, setPaso] = useState(0), [lugar, setLugar] = useState<Lugar | null>(null), [aviso, setAviso] = useState(""), [todas, setTodas] = useState(false), [corre, setCorre] = useState(false), [fechas, setFechas] = useState<Fechas | null>(null), [fondo, setFondo] = useState<Capa>("relieve"), [relaves, setRelaves] = useState<Relave[] | null>(null), [relave, setRelave] = useState<Relave | null>(null), [falta, setFalta] = useState<Falta>("nada");
     const tela = useRef<HTMLCanvasElement>(null), aire = useRef<HTMLCanvasElement>(null), panel = useRef<HTMLDivElement>(null), lectura = useRef<HTMLOutputElement>(null), raya = useRef<HTMLDivElement>(null), ajena = useRef<HTMLSpanElement>(null), como = useRef<HTMLParagraphElement>(null), mapa = useRef<Lienzo | null>(null), viento = useRef<Viento | null>(null);
+    // «Todo el mundo» vive en ./planeta. Mientras está abierto, lo de Chile queda como estaba y no se dibuja.
+    const mundo = useMundo(mapa), leeMundo = mundo.lee, enMundo = useRef<Mundo["toca"] | null>(null), foco = useRef(false);
+    useEffect(() => { enMundo.current = mundo.ver ? mundo.toca : null; }, [mundo.ver, mundo.toca]);
+    const aChile = () => { enMundo.current = null; mundo.cierra(); };
     const porCodigo: Centros = useMemo(() => new Map(centros.map(([k, n, la, lo]) => [k, { n, la, lo }])), [centros]);
 
     // El pronóstico trae una hora ya empezada: se parte en la que corresponde a ahora.
@@ -62,7 +68,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
     // Con fechas, todo el panel habla de esos días y no de ahora.
     const indice = useIndice(), [este, otro] = useMemo((): [Periodo | null, Periodo | null] => { if (!fechas) return [null, null]; const p = { de: aDia(fechas.de)!, a: aDia(fechas.a)! }; return [p, fechas.contra === "anio" ? aniosAntes(p, 1) : fechas.contra === "antes" ? justoAntes(p) : null]; }, [fechas]);
     const diarias = useDiarias(indice, useMemo(() => [este, otro].filter((p) => p !== null), [este, otro])), diaria = este ? diarias[ver] : null;
-    const conHora = !fechas && CON_HORA.includes(ver), elegido = useCampo(hoy.tiempo, conHora ? (ver as "viento") : "viento", conHora ? h : base, conHora);
+    const conHora = !mundo.ver && !fechas && CON_HORA.includes(ver), elegido = useCampo(hoy.tiempo, conHora ? (ver as "viento") : "viento", conHora ? h : base, conHora);
     const nodos = useMemo(() => (hoy.tiempo ? nodosDeChile(hoy.tiempo, contorno) : []), [hoy.tiempo, contorno]);
     // La fila elegida, el mapa y la lista hablan de la misma hora; las demás filas, de ahora.
     const datos = useMemo(() => ({ ...hoy, viento: cViento, temperatura: cTemp, lluvia: cLluvia, ...(conHora && elegido ? { [ver]: elegido } : {}) }), [hoy, cViento, cTemp, cLluvia, conHora, elegido, ver]);
@@ -72,9 +78,11 @@ export function Mapa({ contorno, centros, norma }: Props) {
     const filas = useMemo(() => (delPeriodo ? (lugar ? delPeriodo.map((f) => { const d = diarias[f.id]; return d ? filaDeLugar(d, lugar.comuna, este!, otro, f.tira, porCodigo) : f; }) : delPeriodo) : deAhora), [delPeriodo, deAhora, lugar, diarias, este, otro, porCodigo]);
 
     // La dirección guarda lo que se ve, para poder mandarla; de quien usó su ubicación lleva la comuna, no el punto. Se lee una vez al llegar, y otra si alguien la cambia a mano.
-    const [leida, setLeida] = useState(false), enlace = escribeEnlace({ ver, en: lugar?.gps !== undefined ? (porCodigo.get(lugar.comuna) ?? null) : lugar, paso: fechas ? 0 : paso, fechas, fondo });
+    const [leida, setLeida] = useState(false), enlace = mundo.ver ? mundo.enlace : escribeEnlace({ ver, en: lugar?.gps !== undefined ? (porCodigo.get(lugar.comuna) ?? null) : lugar, paso: fechas ? 0 : paso, fechas, fondo });
     useEffect(() => {
         const lee = () => {
+            if (leeMundo(location.hash)) { setLugar(null); setLeida(true); return; }
+            enMundo.current = null;
             const v = leeEnlace(location.hash);
             setVer(v.ver); setPaso(v.paso); setFechas(v.fechas); setFondo(v.fondo); setLeida(true);
             if (v.en) { alPunto.current(v.en.la, v.en.lo); mapa.current?.va(v.en.la, v.en.lo, 9, true); } else setLugar(null);
@@ -82,7 +90,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
         const r = requestAnimationFrame(lee);
         addEventListener("hashchange", lee);
         return () => { cancelAnimationFrame(r); removeEventListener("hashchange", lee); };
-    }, []);
+    }, [leeMundo]);
     useEffect(() => { if (leida && location.hash !== enlace) history.replaceState(history.state, "", enlace || location.pathname); }, [leida, enlace]);
 
     /* El mapa vive fuera de React: aquí se crea una vez y abajo se le cambia lo que pinta. */
@@ -97,6 +105,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
     }, []);
     const toque = useRef(0), depositos = useRef<Relave[] | null>(null);
     const alTocar = useCallback((la: number, lo: number) => {
+        if (enMundo.current) { enMundo.current(la, lo); return; }
         const este = ++toque.current, m = mapa.current, r = m && depositos.current ? relaveEn(depositos.current, m, ...m.aPantalla(la, lo)) : null;
         setRelave(r);
         if (r) return;
@@ -114,7 +123,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
             if (este !== toque.current) return;
             const x = comunas.de(p.la, p.lo, 6);
             if (!x) { propia.olvida(); setAviso("Tu ubicación queda fuera de Chile."); return; }
-            setRelave(null); setLugar({ n: x.n, la: p.la, lo: p.lo, comuna: x.c, gps: p.m }); m?.va(p.la, p.lo, p.m > LEJOS_M ? 9 : 12);
+            aChile(); setRelave(null); setLugar({ n: x.n, la: p.la, lo: p.lo, comuna: x.c, gps: p.m }); m?.va(p.la, p.lo, p.m > LEJOS_M ? 9 : 12);
         }, () => setAviso("No se pudieron bajar los límites de las comunas. Vuelve a intentar."));
     });
     useEffect(() => {
@@ -122,15 +131,15 @@ export function Mapa({ contorno, centros, norma }: Props) {
         let avisos = 0, oculta: ReturnType<typeof setTimeout> | undefined;
         const l = tela.current!, m = new Lienzo(l, {
             centro: [CHILE.la, CHILE.lo], zoom: l.clientWidth < 600 ? 4.1 : 4.6, contorno, url: (parte, z, x, y) => `/api/mapa/mundo/${parte}/${z}/${x}/${y}.gz`, alTocar,
-            alMover: (x) => { if (ajena.current) ajena.current.hidden = !x.ajena; const p = panel.current; if (p) { p.style.setProperty("--v0", String(enTira(x.aMundo(0, 0)[0]))); p.style.setProperty("--v1", String(enTira(x.aMundo(0, x.h)[0]))); } },
-            alPasar: (la, lo) => { panel.current?.style.setProperty("--pasa", `${(enTira(la) * 100).toFixed(2)}%`); escribe.current(la, lo); },
+            alMover: (x) => { if (ajena.current) ajena.current.hidden = !x.ajena; const p = panel.current; if (p) { p.style.setProperty("--v0", String(enTira(x.aMundo(0, 0)[0]))); p.style.setProperty("--v1", String(enTira(x.aMundo(0, x.h)[0]))); marcaVista(p, x); } },
+            alPasar: (la, lo) => { panel.current?.style.setProperty("--pasa", `${(enTira(la) * 100).toFixed(2)}%`); panel.current?.style.setProperty("--wpasa", `${(enTiraMundo(lo) * 100).toFixed(2)}%`); escribe.current(la, lo); },
             alSeguir: (con) => { const p = como.current; if (!p || avisos++ > 1) return; p.textContent = con === "rueda" ? "Haz clic en el mapa para acercar con la rueda" : "Toca el mapa para moverlo con un dedo"; p.dataset.ve = ""; clearTimeout(oculta); oculta = setTimeout(() => { delete p.dataset.ve; }, 1800); },
         });
         mapa.current = m; viento.current = new Viento(aire.current!, m);
         // Fuera de pantalla no se anima nada.
         const ve = new IntersectionObserver((es) => { if (es[es.length - 1]!.isIntersecting) viento.current?.sopla(viento.current.campo); else viento.current?.para(); });
         ve.observe(l);
-        const sale = () => { panel.current?.style.removeProperty("--pasa"); if (lectura.current) lectura.current.textContent = ""; };
+        const sale = () => { panel.current?.style.removeProperty("--pasa"); panel.current?.style.removeProperty("--wpasa"); if (lectura.current) lectura.current.textContent = ""; };
         l.addEventListener("pointerleave", sale);
         return () => { l.removeEventListener("pointerleave", sale); ve.disconnect(); clearTimeout(oculta); viento.current?.para(); m.cierra(); mapa.current = null; };
     }, [contorno, alTocar]);
@@ -154,11 +163,12 @@ export function Mapa({ contorno, centros, norma }: Props) {
     useEffect(() => {
         const m = mapa.current;
         if (!m) return;
-        m.capas = [...(fondo === "relaves" && relaves ? [pintaRelaves(relaves)] : []), ...pinturas, ...(relave ? [pintaMarca(relave.la, relave.lo)] : lugar ? [pintaMarca(lugar.la, lugar.lo, lugar.gps)] : [])];
+        m.capas = mundo.ver ? [...mundo.pinturas, ...(mundo.marca ? [pintaMarca(mundo.marca.la, mundo.marca.lo)] : [])] : [...(fondo === "relaves" && relaves ? [pintaRelaves(relaves)] : []), ...pinturas, ...(relave ? [pintaMarca(relave.la, relave.lo)] : lugar ? [pintaMarca(lugar.la, lugar.lo, lugar.gps)] : [])];
         m.pinta();
-    }, [pinturas, lugar, fondo, relaves, relave]);
+    }, [pinturas, lugar, fondo, relaves, relave, mundo.ver, mundo.pinturas, mundo.marca]);
     // El fondo se pide cuando ya se sabe cuál es: la dirección puede traer otro.
-    useEffect(() => { if (leida) mapa.current?.rellena(rellenoDe(fondo, () => mapa.current?.rellena(), setFalta)); }, [fondo, leida]);
+    const suelo = mundo.ver && fondo !== "nada" ? "relieve" : fondo;
+    useEffect(() => { if (leida) mapa.current?.rellena(rellenoDe(suelo, () => mapa.current?.rellena(), setFalta)); }, [suelo, leida]);
     useEffect(() => {
         if (fondo !== "relaves") return;
         let vivo = true;
@@ -195,10 +205,10 @@ export function Mapa({ contorno, centros, norma }: Props) {
         e.preventDefault();
         const texto = String(new FormData(e.currentTarget).get("lugar") ?? ""), q = limpia(texto), p = leePunto(texto);
         if (!q) return;
-        if (p) { alTocar(p.la, p.lo); mapa.current?.va(p.la, p.lo, 11); return; }
+        if (p) { aChile(); alTocar(p.la, p.lo); mapa.current?.va(p.la, p.lo, 11); return; }
         const c = centros.find((x) => limpia(x[1]) === q) ?? centros.find((x) => limpia(x[1]).startsWith(q));
         if (!c) { setAviso(/\d/.test(q) ? "Esas coordenadas no caen en Chile. Van así: -33.45, -70.67" : "No hay una comuna con ese nombre."); return; }
-        setAviso(""); toque.current++; setLugar({ n: c[1], la: c[2], lo: c[3], comuna: c[0] }); mapa.current?.va(c[2], c[3], 9);
+        aChile(); setAviso(""); toque.current++; setLugar({ n: c[1], la: c[2], lo: c[3], comuna: c[0] }); mapa.current?.va(c[2], c[3], 9);
     };
     // Avanza sola, de tres en tres horas, y se detiene al final.
     const ultimo = horas.length - 1 - base;
@@ -212,6 +222,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
     }, [corre, ver, ultimo]);
     const andando = corre && conHora && paso < ultimo;
     const alZona = (z: Zona) => { toque.current++; setAviso(""); setLugar({ n: z.n, la: z.la, lo: z.lo, comuna: z.comuna }); mapa.current?.va(z.la, z.lo, 9); };
+    const alcanza = (todo: boolean) => { setAviso(""); if (!todo) { aChile(); vuelve(); return; } toque.current++; setCorre(false); setLugar(null); setRelave(null); mundo.abre(); };
     const vuelve = () => { toque.current++; setLugar(null); mapa.current?.va(CHILE.la, CHILE.lo, tela.current!.clientWidth < 600 ? 4.1 : 4.6); };
     /** Tocar una raya de la tira lleva a lo que marca; tocar un perfil, a esa latitud. */
     const tocaTira = (f: Fila, e: React.MouseEvent) => {
@@ -230,11 +241,12 @@ export function Mapa({ contorno, centros, norma }: Props) {
         const c = t?.getBoundingClientRect(), y = c && e.pointerType === "mouse" ? m.aPantalla(desdeTira((e.clientX - c.left) / c.width), CHILE.lo)[1] : -1;
         r.style.translate = `0 ${y.toFixed(1)}px`; r.style.opacity = y > 0 && y < m.h ? "1" : "0";
     };
-    const vista = fuenteDe(ver, hoy)?.visto, rampa = RAMPAS[ver], actual = filas.find((f) => f.id === ver)!;
+    const vista = fuenteDe(ver, hoy)?.visto, rampa = RAMPAS[ver], actual = filas.find((f) => f.id === ver)!, delMundo = mundo.filas.find((f) => f.id === mundo.ver);
+    const dicho = delMundo ? (mundo.elegido ? `${mundo.elegido.titulo}. ${mundo.elegido.detalle}` : `${NOMBRES_MUNDO[delMundo.id]}: ${delMundo.cifra === null ? delMundo.aviso : `${delMundo.cifra} ${delMundo.unidad}. ${delMundo.nota}`}`) : actual.cifra !== null ? `${NOMBRES[ver]}: ${actual.cifra} ${actual.unidad}. ${actual.nota}` : "";
 
     return (
         <div className="mp">
-            <div className="mp-panel" ref={panel} style={lugar ? ({ "--aqui": enTira(lugar.la) } as CSSProperties) : undefined}>
+            <div className="mp-panel" ref={panel} style={mundo.elegido ? ({ "--aqui": enTiraMundo(mundo.elegido.lo) } as CSSProperties) : lugar ? ({ "--aqui": enTira(lugar.la) } as CSSProperties) : undefined}>
                 <form className="mp-busca" onSubmit={busca}>
                     <label htmlFor={`${id}b`}>Comuna o coordenadas</label>
                     <button type="button" className="mp-aqui" onClick={() => { setAviso(""); propia.pide(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.500" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22" /></svg>Usar mi ubicación</button>
@@ -244,7 +256,9 @@ export function Mapa({ contorno, centros, norma }: Props) {
                     <p id={`${id}a`} role="status">{aviso || diceUbicacion(propia.u) || "Esta página no manda tu ubicación exacta."}</p>
                     <SinUbicacion {...propia} otra="También puedes escribir tu comuna." />
                 </form>
-                <div className="mp-donde"><h2>{lugar ? lugar.n : "Todo Chile"}</h2>{lugar && <button type="button" className="boton linea" onClick={vuelve}>Todo Chile</button>}<Compartir ruta={`/mapa${enlace}`} titulo={`${NOMBRES[ver]} en ${lugar?.n ?? "Chile"}`} /></div>
+                <div className="mp-donde">{mundo.elegido ? <><h2>{mundo.elegido.titulo}</h2><button type="button" className="boton linea" onClick={() => { foco.current = true; mundo.abre(); }}>Todo el mundo</button></>
+                    : lugar ? <><h2>{lugar.n}</h2><button type="button" className="boton linea" onClick={() => { foco.current = true; vuelve(); }}>Todo Chile</button></> : <Alcance mundo={mundo.ver !== null} alElegir={alcanza} foco={foco} />}<Compartir ruta={`/mapa${enlace}`} titulo={mundo.ver ? `${NOMBRES_MUNDO[mundo.ver]} en todo el mundo` : `${NOMBRES[ver]} en ${lugar?.n ?? "Chile"}`} /></div>
+                {mundo.ver ? <Planeta mundo={mundo} /> : <>
                 {lugar && <p className="mp-sitio">{sitio?.de === lugar ? sinCortes(sitio.dice) : ""}</p>}
                 <Suelo fondo={fondo} falta={falta} alElegir={(f) => { setFondo(f); setFalta("nada"); setAviso(""); }} relave={relave} />
                 {indice && <Cuando fechas={fechas} {...limitesDe(indice)} alCambiar={(f) => { setFechas(f); setPaso(0); setCorre(false); setTodas(false); if (f && !fichaDe(indice, ver)) setVer("lluvia"); }} />}
@@ -272,10 +286,10 @@ export function Mapa({ contorno, centros, norma }: Props) {
                         </Fragment>
                     ))}
                     <div className="mp-eje" aria-hidden="true">{CIUDADES.map(([n, la]) => <span key={n} style={{ "--p": enTira(la) } as CSSProperties}>{n}</span>)}</div>
-                </fieldset>
+                </fieldset></>}
             </div>
             <div className="mp-marco">
-                <canvas ref={tela} className="mp-tela" tabIndex={0} role="application" aria-label={`Mapa de Chile: ${NOMBRES[ver].toLowerCase()}. Flechas para moverse, más y menos para acercar, Intro para elegir el centro.`} />
+                <canvas ref={tela} className="mp-tela" tabIndex={0} role="application" aria-label={`${mundo.ver ? `Mapa del mundo: ${NOMBRES_MUNDO[mundo.ver].toLowerCase()}` : `Mapa de Chile: ${NOMBRES[ver].toLowerCase()}`}. Flechas para moverse, más y menos para acercar, Intro para elegir el centro.`} />
                 <canvas ref={aire} className="mp-aire" aria-hidden="true" />
                 <div ref={raya} className="mp-raya" aria-hidden="true" />
                 <output ref={lectura} className="mp-lectura" aria-hidden="true" />
@@ -288,11 +302,11 @@ export function Mapa({ contorno, centros, norma }: Props) {
                         {rampa && <div className="mp-rampa" aria-hidden="true"><i style={{ background: degrade(rampa) }} />{rampa.marcas.map((v) => <span key={v} style={{ "--p": (v - rampa.desde) / (rampa.hasta - rampa.desde) } as CSSProperties}>{num(v)}{rampa.unidad}</span>)}</div>}
                     </div>
                 )}
-                {este && otro && zonasAntes?.lista[0]?.juicio && <p className="mp-clave">{(["mas", "menos"] as const).map((j) => <span key={j} data-tono={CAMBIO(ver)[j]}>{j === "mas" ? "Más" : "Menos"} {deQue(ver)}</span>)}<span>que {enPeriodo(otro)}</span></p>}
+                {!mundo.ver && este && otro && zonasAntes?.lista[0]?.juicio && <p className="mp-clave">{(["mas", "menos"] as const).map((j) => <span key={j} data-tono={CAMBIO(ver)[j]}>{j === "mas" ? "Más" : "Menos"} {deQue(ver)}</span>)}<span>que {enPeriodo(otro)}</span></p>}
                 <p ref={como} className="mp-como" aria-hidden="true" />
                 <p className="mp-osm"><span ref={ajena} hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
             </div>
-            <p className="mp-oculto" role="status">{actual.cifra !== null ? `${NOMBRES[ver]}: ${actual.cifra} ${actual.unidad}. ${actual.nota}` : ""}</p>
+            <p className="mp-oculto" role="status">{dicho}</p>
         </div>
     );
 }
