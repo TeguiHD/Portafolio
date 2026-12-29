@@ -82,12 +82,19 @@ export function zonasDe(id: Indicador, d: Datos, c: Comunas, centros: Centros, a
 
 /** Los límites de cada comuna como figuras del mapa. Se arman recién al usarlas y quedan guardadas. */
 export class Formas {
-    private readonly arcos: [number, number][][];
+    private readonly arcos: [number, number][][] = [];
     private readonly por: Map<number, number[][]>;
     private readonly hechas = new Map<number, Path2D>();
-    constructor(f: ArchivoComunas) {
-        this.arcos = f.arcos.map((p) => { const v: [number, number][] = []; let x = 0, y = 0; for (let i = 0; i < p.length; i += 2) { x += p[i]!; y += p[i + 1]!; const [px, py] = proyecta(y / f.escala, x / f.escala); v.push([px - 0.3, py - 0.6]); } return v; });
+    constructor(private readonly f: ArchivoComunas) {
         this.por = new Map(f.comunas.map((c) => [c.c, c.a]));
+    }
+    /** Un arco se proyecta la primera vez que se dibuja: al abrir se pintan unas pocas comunas, no las 346. */
+    private arco(j: number): [number, number][] {
+        return this.arcos[j] ??= (() => {
+            const p = this.f.arcos[j]!, v: [number, number][] = []; let x = 0, y = 0;
+            for (let i = 0; i < p.length; i += 2) { x += p[i]!; y += p[i + 1]!; const [px, py] = proyecta(y / this.f.escala, x / this.f.escala); v.push([px - 0.3, py - 0.6]); }
+            return v;
+        })();
     }
     de(codigo: number): Path2D {
         let p = this.hechas.get(codigo);
@@ -96,7 +103,7 @@ export class Formas {
         for (const anillo of this.por.get(codigo) ?? []) {
             let primero = true;
             // Un índice negativo es el mismo arco recorrido al revés.
-            for (const i of anillo) { const a = i < 0 ? this.arcos[~i]!.toReversed() : this.arcos[i]!; for (const [x, y] of a) { if (primero) { p.moveTo(x, y); primero = false; } else p.lineTo(x, y); } }
+            for (const i of anillo) { const a = i < 0 ? this.arco(~i).toReversed() : this.arco(i); for (const [x, y] of a) { if (primero) { p.moveTo(x, y); primero = false; } else p.lineTo(x, y); } }
             p.closePath();
         }
         this.hechas.set(codigo, p);

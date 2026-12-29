@@ -32,6 +32,8 @@ export interface FilaMundo {
     aviso: string;
     /** Lo que toca a Chile, antes de la lista. */
     deChile?: string[];
+    /** Lo que se contó y no está en la lista: va al final. */
+    fuera?: string;
     origen: { n: string; url: string }; hasta: Minuto | null;
 }
 
@@ -39,7 +41,7 @@ export interface FilaMundo {
 export const enTiraMundo = (lo: number) => (lo + 180) / 360;
 export const REGIONES = [["América", 0.22], ["África", 0.56], ["Asia", 0.8]] as const;
 
-const ORIGEN = { graves: { n: "GDACS", url: "https://www.gdacs.org/" }, sismos: { n: "USGS", url: "https://earthquake.usgs.gov/earthquakes/map/" }, fuego: { n: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov/map/" }, cortes: { n: "Autoridades viales de cada país", url: "#fuentes" } } as const;
+const ORIGEN = { graves: { n: "GDACS", url: "https://www.gdacs.org/" }, sismos: { n: "USGS", url: "https://earthquake.usgs.gov/earthquakes/map/" }, fuego: { n: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov/map/" }, cortes: { n: "Autoridades viales de cada país", url: "" } } as const;
 /** Lo que el servidor no alcanzó a decir porque no contestó. */
 const SIN_RESPUESTA = "No se pudo bajar. Se vuelve a pedir solo.";
 const DIA_MES = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", timeZone: "America/Santiago" });
@@ -88,7 +90,7 @@ const raya = (l: readonly Item[], alto: (i: number) => number): Raya[] => l.map(
 /** `undefined` mientras llega; `null` si el servidor no contestó. */
 export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto): FilaMundo[] {
     // Una respuesta guardada antes de que existieran los cortes llega sin ellos: se dice que no hay dato y lo demás sigue.
-    const arma = (id: VerMundo, e: Estado | undefined, llena: () => Pick<FilaMundo, "cifra" | "unidad" | "nota" | "rayas" | "items" | "regla" | "cuantos" | "deChile">): FilaMundo => {
+    const arma = (id: VerMundo, e: Estado | undefined, llena: () => Pick<FilaMundo, "cifra" | "unidad" | "nota" | "rayas" | "items" | "regla" | "cuantos" | "deChile" | "fuera">): FilaMundo => {
         const base = { id, origen: ORIGEN[id] };
         if (!e || e.estado === "sin-dato") return { ...base, cifra: null, unidad: p === undefined ? BAJANDO : "Sin datos por ahora", nota: "", rayas: [], items: [], regla: "", cuantos: "", aviso: e?.dice ?? (p === null ? SIN_RESPUESTA : p ? SIN_CORTES : ""), hasta: null };
         const f = llena();
@@ -124,10 +126,10 @@ export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto): Fil
                 cifra: num(x.cerrados), unidad: x.cerrados === 1 ? "camino cerrado" : "caminos cerrados", nota: `En ${x.paises.length} países que lo publican. De Chile no hay fuente`,
                 rayas: raya(items, (i) => (x.lista[i]!.e === "cerrado" ? 1 : 0.5)), items, regla: "Cerrados o con paso a medias", cuantos: items.length === 1 ? "un camino" : `${num(items.length)} caminos`,
                 deChile: [
-                    "De Chile todavía no hay una fuente de cortes que se pueda usar. No sabemos si hay.",
-                    ...x.aChile.map((c) => `Hacia Chile, según Argentina: ${c.lugar}. ${c.titulo}, ${horaDe(c.t, ahora)}.`),
-                    ...(x.obras ? [`No se muestran ${num(x.obras)} obras y cierres programados${x.sinLugar ? `, ni ${num(x.sinLugar)} avisos que no dicen el punto` : ""}.`] : []),
+                    "De Chile no sabemos: todavía no hay una fuente que se pueda usar.",
+                    ...x.aChile.map((c) => `${c.titulo}. ${c.lugar}, según Argentina, ${horaDe(c.t, ahora)}.`),
                 ],
+                fuera: x.obras ? `No se muestran ${num(x.obras)} obras y cierres programados${x.sinLugar ? `, ni ${num(x.sinLugar)} avisos que no dicen el punto` : ""}.` : "",
             };
         }),
     ];

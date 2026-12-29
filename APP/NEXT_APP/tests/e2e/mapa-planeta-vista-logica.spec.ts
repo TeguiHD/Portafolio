@@ -74,10 +74,10 @@ test.describe("las filas del mundo", () => {
         expect(b).toMatchObject({ n: "Países Bajos", chico: "No se pasa: sin causa informada. Lo informa NDW, sin hora" });
         expect(d).toMatchObject({ tono: "medias", enlace: { n: "Leer el aviso", url: "https://www.dgt.es/x" } });
         expect(f.deChile).toEqual([
-            "De Chile todavía no hay una fuente de cortes que se pueda usar. No sabemos si hay.",
-            "Hacia Chile, según Argentina: Ruta Nacional 150, San Juan, Arrequintin a límite con Chile. No se pasa: sin causa informada, a las 07:00.",
-            "No se muestran 778 obras y cierres programados, ni 34 avisos que no dicen el punto.",
+            "De Chile no sabemos: todavía no hay una fuente que se pueda usar.",
+            "No se pasa: sin causa informada. Ruta Nacional 150, San Juan, Arrequintin a límite con Chile, según Argentina, a las 07:00.",
         ]);
+        expect(f.fuera).toBe("No se muestran 778 obras y cierres programados, ni 34 avisos que no dicen el punto.");
         expect(JSON.stringify(f)).not.toMatch(/segur[ao]|camino abierto|alternativ/i);
     });
 

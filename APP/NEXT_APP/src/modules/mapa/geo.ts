@@ -29,11 +29,18 @@ export class Comunas {
     private unaVez: Float64Array[];
     private costa: readonly Float64Array[] | null = null;
     constructor(f: ArchivoComunas) {
-        this.arcos = f.arcos.map((p) => { const v = new Float64Array(p.length); let x = 0, y = 0; for (let i = 0; i < p.length; i += 2) { v[i] = (x += p[i]!) / f.escala; v[i + 1] = (y += p[i + 1]!) / f.escala; } return v; });
+        // La caja de cada arco sale al abrirlo: casi todos son el borde de dos comunas, y recorrerlos de nuevo por cada una se notaba en un teléfono.
+        const cajas = new Float64Array(f.arcos.length * 4);
+        this.arcos = f.arcos.map((p, j) => {
+            const v = new Float64Array(p.length); let x = 0, y = 0, o = Infinity, e = -Infinity, s = Infinity, n = -Infinity;
+            for (let i = 0; i < p.length; i += 2) { x += p[i]!; y += p[i + 1]!; v[i] = x / f.escala; v[i + 1] = y / f.escala; if (x < o) o = x; if (x > e) e = x; if (y < s) s = y; if (y > n) n = y; }
+            cajas[j * 4] = o / f.escala; cajas[j * 4 + 1] = e / f.escala; cajas[j * 4 + 2] = s / f.escala; cajas[j * 4 + 3] = n / f.escala;
+            return v;
+        });
         const usos = new Uint8Array(this.arcos.length);
         this.cajas = f.comunas.map(({ c, n, a }) => {
             const suyos = Int32Array.from(a.flat(), (i) => (i < 0 ? ~i : i)); let o = Infinity, e = -Infinity, s = Infinity, no = -Infinity;
-            for (const i of suyos) { usos[i]!++; const v = this.arcos[i]!; for (let k = 0; k < v.length; k += 2) { o = Math.min(o, v[k]!); e = Math.max(e, v[k]!); s = Math.min(s, v[k + 1]!); no = Math.max(no, v[k + 1]!); } }
+            for (const i of suyos) { usos[i]!++; o = Math.min(o, cajas[i * 4]!); e = Math.max(e, cajas[i * 4 + 1]!); s = Math.min(s, cajas[i * 4 + 2]!); no = Math.max(no, cajas[i * 4 + 3]!); }
             return { c: { c, n }, a: suyos, o, e, s, n: no };
         });
         this.lista = [...this.cajas.map((x) => x.c), ANTARTICA];

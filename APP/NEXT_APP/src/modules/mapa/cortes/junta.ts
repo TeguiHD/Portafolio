@@ -61,6 +61,6 @@ export function junta(fuentes: readonly Fuente[], g: Guardado, ahora: Minuto): C
         hecho: ahora, hasta: vivas.length ? Math.max(...vivas.map((f) => g[f.id]!.leido)) : null, miradas: vivas.length, paises: [...new Set(vivas.map((f) => f.pais))].sort(),
         caidas: fuentes.filter((f) => !vivas.includes(f)).map((f) => f.nombre), cerrados: lista.filter((x) => x.e === "cerrado").length, aMedias: lista.filter((x) => x.e === "a-medias").length,
         obras: obras.length, sinLugar: resto.length - conLugar.length, lista: lista.slice(0, TOPE),
-        aChile: haciaChile.slice(0, 20).map((s) => { const d = dicho(s, ahora, nombre), x = tramo(s.c); return { ...d, lugar: x ? `${d.lugar}, ${x}` : d.lugar }; }),
+        aChile: haciaChile.sort((a, b) => RANGO[a.c.estado] - RANGO[b.c.estado]).slice(0, 20).map((s) => { const d = dicho(s, ahora, nombre), x = tramo(s.c); return { ...d, lugar: x ? `${d.lugar}, ${x}` : d.lugar }; }),
     };
 }

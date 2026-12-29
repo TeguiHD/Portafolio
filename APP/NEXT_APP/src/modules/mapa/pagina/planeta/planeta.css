@@ -17,3 +17,4 @@
 .mp-mundo li em[data-tono]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 9px; rotate: 45deg; background: var(--mp-nivel); vertical-align: 0; } .mp-mundo em[data-tono="roja"] { --mp-nivel: var(--mp-roja); } .mp-mundo em[data-tono="amarilla"] { --mp-nivel: var(--mp-amarilla); }
 .mp-avisa { margin: 0; padding: 0 12px; color: var(--mut); font-size: 15px; line-height: 1.45; }
 .mp-tira [data-tono="corte"] { --mp-tono: var(--mp-roja); } .mp-tira [data-tono="medias"] { --mp-tono: color-mix(in srgb, var(--mp-roja) 45%, transparent); }
+.mp-zonas p.mp-chile { margin-bottom: 8px; }

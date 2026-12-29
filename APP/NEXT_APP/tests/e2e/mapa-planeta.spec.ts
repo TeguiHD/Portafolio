@@ -107,7 +107,7 @@ test("sin datos lo dice y no muestra un cero; en fuego, que el mapa vacío no es
 test("los cortes dicen quién los informa, y que de Chile no se sabe", async ({ page }) => {
     await abre(page, "#mundo=cortes"); await expect(elige(page, "Cortes de ruta")).toBeChecked(); const caja = page.locator(".mp-mundo .mp-zonas");
     await expect(lineas(page)).toHaveText([/^A-1604, km 13,5, Sabiñánigo, España.*No se pasa: derrumbe\. Lo informa la DGT, a las/, /^A-139, Benasque, España.*Se pasa a medias: nieve/]);
-    await expect(caja).toContainText("De Chile todavía no hay una fuente de cortes que se pueda usar. No sabemos si hay."); await expect(caja).toContainText("Hacia Chile, según Argentina: Ruta Nacional 150"); await expect(caja).toContainText("No se muestran 778 obras");
+    await expect(caja).toContainText("De Chile no sabemos: todavía no hay una fuente que se pueda usar."); await expect(caja).toContainText("Ruta Nacional 150, San Juan, Arrequintin a límite con Chile, según Argentina"); await expect(caja).toContainText("No se muestran 778 obras");
     await lineas(page).nth(1).click(); await expect(titulo(page)).toHaveText("Se pasa a medias: nieve"); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Solo a ciertas horas"); expect(hash(page)).toBe("#mundo=cortes&en=42.60,0.50");
 });
 

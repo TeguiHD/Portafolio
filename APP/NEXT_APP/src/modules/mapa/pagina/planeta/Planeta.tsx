@@ -135,13 +135,14 @@ export function Planeta({ mundo }: { mundo: Mundo }) {
                                 {f.aviso && <p>{sinCortes(f.aviso)}</p>}
                                 {f.id === "fuego" && mundo.faltan && <p><b>Falta una parte de los focos en el mapa. Se vuelve a pedir sola.</b></p>}
                                 {f.id === "sismos" && mundo.sinTsunami && <p>{sinCortes(mundo.sinTsunami)}</p>}
-                                {f.deChile?.map((x) => <p key={x}>{sinCortes(x)}</p>)}
+                                {f.deChile?.map((x) => <p key={x} className="mp-chile">{sinCortes(x)}</p>)}
                                 {f.regla && <p>{f.regla}: <b>{f.cuantos}</b></p>}
                                 {f.items.length > 0 && <ul>{(todas === f.id ? f.items : f.items.slice(0, 5)).map((x) => <li key={x.id}><button type="button" aria-current={elegido?.id === x.id || undefined} onClick={() => mundo.elige(x)}><span>{sinCortes(x.n)}<small>{sinCortes(x.chico)}</small></span><em data-tono={f.id === "graves" ? x.tono : undefined}>{x.dice}</em></button></li>)}</ul>}
                                 {f.items.length > 5 && <button type="button" className="mp-mas" aria-expanded={todas === f.id} onClick={() => setTodas(todas === f.id ? null : f.id)}>{todas === f.id ? "Ver menos" : `Ver ${f.id === "fuego" ? "las" : "los"} ${f.items.length}`}</button>}
                                 {f.id === "graves" && <p className="mp-llama">GDACS calcula el nivel en forma automática. No reemplaza a la autoridad de cada país.</p>}
                                 {f.id === "fuego" && <p className="mp-llama">Un foco es calor visto por satélite: puede ser una quema agrícola, un volcán o gas que arde. Que el mapa esté vacío no significa que no haya incendios.</p>}
-                                <p className="mp-origen"><a href={f.origen.url} target="_blank" rel="noopener noreferrer">{f.origen.n}</a>{f.hasta !== null ? `, dato de ${cuando(f.hasta, ahora).replace(/^a /, "")}` : ""}</p>
+                                {f.fuera && <p>{sinCortes(f.fuera)}</p>}
+                                <p className="mp-origen">{f.origen.url ? <a href={f.origen.url} target="_blank" rel="noopener noreferrer">{f.origen.n}</a> : f.origen.n}{f.hasta !== null ? `, dato de ${cuando(f.hasta, ahora).replace(/^a /, "")}` : ""}</p>
                             </div>
                         )}
                     </Fragment>
