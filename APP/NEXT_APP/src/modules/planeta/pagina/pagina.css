@@ -10,7 +10,7 @@
 
 .pl-busca { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pl-busca label { flex: 1 0 100%; font-weight: 600; } .pl-busca input { flex: 1 1 260px; min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; }
-.viva .pl-busca > .boton { height: 48px; } .pl-busca > p { flex: 1 0 100%; min-height: 1.4em; margin: 0; color: var(--mut); font-size: 15px; line-height: 1.4; }
+.viva .pl-busca > .boton { height: 48px; justify-content: center; } .pl-busca > p { flex: 1 0 100%; min-height: 1.4em; margin: 0; color: var(--mut); font-size: 15px; line-height: 1.4; }
 
 /* La misma columna para el mando y para cada tira: así un año cae siempre en el mismo lugar. */
 .pl-epoca, .pl-tira { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) 46px; column-gap: 24px; }

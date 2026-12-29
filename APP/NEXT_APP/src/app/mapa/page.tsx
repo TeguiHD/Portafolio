@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { compartir } from "@/lib/seo/compartir";
+import { compartir, conMarca } from "@/lib/seo/compartir";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
@@ -15,11 +15,11 @@ import { NORMA_24H } from "@/modules/mapa/punto";
 import "@/modules/mapa/pagina/pagina.css";
 
 /** /mapa: qué pasa ahora en cada comuna de Chile, con datos oficiales. */
-const TITULO = "Chile ahora: fuego, lluvia, aire, luz, ríos y sismos por comuna";
-const DESCRIPCION = "Un mapa de Chile con lo que pasa en este momento en cada comuna: focos de calor, viento, temperatura, lluvia, aire, cortes de luz, ríos en alerta y sismos, con su fuente y su hora.";
+const TITULO = "Chile ahora: fuego, lluvia, aire, luz y sismos";
+const DESCRIPCION = "Qué pasa en este momento en cada comuna de Chile: focos de calor, viento, temperatura, lluvia, aire, cortes de luz, ríos y sismos, con su fuente y su hora.";
 
 export const metadata: Metadata = {
-    title: { absolute: `${TITULO} | devnico.cl` }, description: DESCRIPCION, alternates: { canonical: "/mapa" },
+    title: { absolute: conMarca(TITULO) }, description: DESCRIPCION, alternates: { canonical: "/mapa" },
     ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: "/mapa", tarjeta: "mapa" }),
 };
 const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Chile ahora", path: "/mapa" }];

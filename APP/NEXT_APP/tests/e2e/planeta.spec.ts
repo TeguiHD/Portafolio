@@ -107,7 +107,8 @@ test.describe("con datos", () => {
         const { base } = (await (await request.get("/api/planeta/indice.json")).json()) as { base: string };
         const cache = async (u: string) => (await request.get(u)).headers()["cache-control"];
         expect(await cache(`/api/planeta/planeta.gz?v=${base}`)).toContain("immutable"); expect(await cache("/api/planeta/planeta.gz?v=manana")).not.toContain("immutable");
-        for (const u of ["/api/planeta/..%2f..%2f.env", "/api/planeta/lugar/99-99.gz", "/api/planeta/pozos/30-27.gz"]) expect((await request.get(u)).status(), u).toBe(404);
+        for (const u of ["/api/planeta/lugar/99-99.gz", "/api/planeta/pozos/30-27.gz"]) expect((await request.get(u)).status(), u).toBe(404);
+        expect((await request.get("/api/planeta/..%2f..%2f.env")).status(), "una ruta que sale de la carpeta ni siquiera llega").toBe(400);
     });
 });
 
