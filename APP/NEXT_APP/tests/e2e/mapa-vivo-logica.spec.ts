@@ -7,6 +7,7 @@ import { alDia, leerMedido, VENCE } from "../../src/modules/mapa/servidor/medido
 import { aMinuto } from "../../src/modules/mapa/servidor/hora";
 import type { Pedir } from "../../src/modules/mapa/servidor/red";
 import { pedirSismos } from "../../src/modules/mapa/servidor/sismos";
+import { agrupa } from "../../src/modules/mapa/pagina/datos";
 
 /** Lo que se mide de verdad: el tiempo de los aeropuertos y los sismos del CSN. Recortes de respuestas reales del 29-12-2026. */
 const MUESTRAS = join("tests", "e2e", "muestras", "mapa"), metar = readFileSync(join(MUESTRAS, "metar.csv.gz")), emsc = JSON.parse(readFileSync(join(MUESTRAS, "emsc-chile.json"), "utf8")) as { features: { properties: Record<string, unknown> }[] };
@@ -48,4 +49,12 @@ test("sismos: con una de las dos basta, y sin ninguna es una falla y no «ningú
     await expect(pedirSismos(red({}), () => AHORA)()).rejects.toThrow();
     // Una lista vacía del EMSC no borra lo del USGS.
     expect(await pedirSismos(red({ usgs: uno, emsc: { features: [] } }), () => AHORA)()).toHaveLength(1);
+});
+
+test("lo que llega casi junto se aplica en un solo cambio y en orden; lo que llega después, aparte; al cerrar no se aplica nada", async () => {
+    let a: string[] = [], veces = 0; const { pon, para } = agrupa<string[]>((f) => { a = f(a); veces++; }, 30), pausa = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    pon((x) => [...x, "hoy"]); pon((x) => [...x, "luz"]); pon((x) => [...x, "sismos"]); expect(a).toEqual([]);
+    await pausa(80); expect(a).toEqual(["hoy", "luz", "sismos"]); expect(veces).toBe(1);
+    pon((x) => [...x, "aire"]); await pausa(80); expect(a).toEqual(["hoy", "luz", "sismos", "aire"]); expect(veces).toBe(2);
+    pon((x) => [...x, "tarde"]); para(); await pausa(80); expect(a).not.toContain("tarde"); expect(veces).toBe(2);
 });

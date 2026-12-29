@@ -22,30 +22,40 @@ async function pide<T>(ruta: string, s: AbortSignal): Promise<T> {
     return (await r.json()) as T;
 }
 
+/** Las seis fuentes llegan casi juntas, y cada una obligaba a armar la columna y dibujar el mapa de nuevo. Lo que llega en este rato va en un solo cambio. */
+const JUNTAS = 120;
+export function agrupa<T>(aplica: (f: (a: T) => T) => void, ms = JUNTAS): { pon: (f: (a: T) => T) => void; para: () => void } {
+    let espera: ((a: T) => T)[] = [], reloj: ReturnType<typeof setTimeout> | undefined;
+    return {
+        pon(f) { espera.push(f); reloj ??= setTimeout(() => { const l = espera; espera = []; reloj = undefined; aplica((a) => l.reduce((x, g) => g(x), a)); }, ms); },
+        para() { clearTimeout(reloj); espera = []; },
+    };
+}
+
 /** Lo que pasa hoy. Cada fuente llega por su lado: si una falla, las demás siguen. Se renueva sola mientras la página está a la vista. */
 export function useHoy(): Recibido {
     const [d, setD] = useState<Recibido>({});
     useEffect(() => {
-        const fin = new AbortController();
+        const fin = new AbortController(), cambios = agrupa<Recibido>(setD);
         const toca = new Map<string, number>(), fallas = new Map<string, number>();
         const trae = () => {
             if (document.hidden) return;
             for (const k of Object.keys(RUTAS) as (keyof typeof RUTAS)[]) {
                 if (Date.now() < (toca.get(k) ?? 0)) continue;
                 toca.set(k, Date.now() + CADA);
-                pide<NonNullable<Recibido[typeof k]>>(RUTAS[k], fin.signal).then((v) => { fallas.delete(k); setD((a) => ({ ...a, [k]: v })); }, () => {
+                pide<NonNullable<Recibido[typeof k]>>(RUTAS[k], fin.signal).then((v) => { fallas.delete(k); cambios.pon((a) => ({ ...a, [k]: v })); }, () => {
                     if (fin.signal.aborted) return;
                     const n = fallas.get(k) ?? 0;
                     fallas.set(k, n + 1); toca.set(k, Date.now() + (OTRA_VEZ[n] ?? CADA));
                     // Lo que ya se había recibido se queda, con su hora.
-                    setD((a) => ({ ...a, [k]: a[k] ?? null }));
+                    cambios.pon((a) => ({ ...a, [k]: a[k] ?? null }));
                 });
             }
         };
         trae();
         const reloj = setInterval(trae, 5_000);
         document.addEventListener("visibilitychange", trae);
-        return () => { fin.abort(); clearInterval(reloj); document.removeEventListener("visibilitychange", trae); };
+        return () => { fin.abort(); cambios.para(); clearInterval(reloj); document.removeEventListener("visibilitychange", trae); };
     }, []);
     return d;
 }
