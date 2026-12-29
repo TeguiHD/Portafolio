@@ -8,7 +8,7 @@
 @property --nb-b { syntax: "<length-percentage>"; inherits: true; initial-value: 0px; }
 @property --nb-l { syntax: "<length-percentage>"; inherits: true; initial-value: 0px; }
 
-.nb { --pas: var(--txt); --pas-txt: var(--fondo); --miel: #ffc65c; --tinta: #2b1a02; --nb-alto: 56px; --nb-arriba: 14px; --nb-panel: 166px; --junta: 0px; --al-lado: 6px;
+.nb { --pas: var(--txt); --pas-txt: var(--fondo); --miel: #ffc65c; --tinta: #2b1a02; --nb-alto: 56px; --nb-arriba: 14px; --nb-panel: 204px; --junta: 0px; --al-lado: 6px;
   --resorte: linear(0, .32 9%, .84 22%, 1.05 34%, 1.075 41%, 1.02 57%, .994 71%, 1);
   position: fixed; z-index: 30; inset: var(--nb-arriba) 0 auto; width: 690px; height: var(--nb-alto); margin-inline: auto; transition: translate .45s var(--curva); }
 .nb-llave { display: none; }
@@ -46,9 +46,9 @@
 
 .nb-capa .nb-panel { grid-row: 2; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 48px; align-self: start; margin: 0 0 0 -16px; padding: 4px 0 0; list-style: none; }
 .nb-panel li { grid-column: 1; } .nb-panel li:nth-child(even) { grid-column: 2; } .nb-panel li.nb-grande { display: none; }
-.nb-panel [data-p] { display: flex; align-items: center; gap: 7px; height: 78px; padding: 0 17px; font-size: 33px; font-weight: 750; font-stretch: 84%; line-height: 1; letter-spacing: -.02em; }
+.nb-panel [data-p] { display: flex; align-items: center; gap: 7px; height: 64px; padding: 0 17px; font-size: 32px; font-weight: 750; font-stretch: 84%; line-height: 1; letter-spacing: -.02em; }
 .nb-panel [data-si] { padding-left: 24px; font-stretch: 100%; }
-.nb-capa .nb-tema { grid-row: 2; grid-column: 6; align-self: end; justify-self: end; margin: 0 2px 23px 0; }
+.nb-capa .nb-tema { grid-row: 2; grid-column: 6; align-self: end; justify-self: end; margin: 0 2px 18px 0; }
 .nb:not([data-abierta], :has(> .nb-llave:popover-open)) :is(.nb-panel, .nb-tema) { visibility: hidden; }
 .nb-capa :is(a, button):focus-visible { outline: 2.5px solid currentColor; outline-offset: 1px; border-radius: 22px; }
 
@@ -59,7 +59,7 @@
 }
 /* En el teléfono: la marca, «Hablemos» y dos rayas. Lo que se vende abre la lista, en grande. */
 @media (max-width: 739px) {
-  .nb { --nb-alto: 54px; --nb-arriba: max(10px, env(safe-area-inset-top)); --nb-panel: 236px; --al-lado: 50px; width: min(430px, 100% - 20px); }
+  .nb { --nb-alto: 54px; --nb-arriba: max(10px, env(safe-area-inset-top)); --nb-panel: 286px; --al-lado: 50px; width: min(430px, 100% - 20px); }
   .nb.nb-oculta { translate: 0 calc(-100% - var(--nb-arriba) - 4px); }
   .nb-capa { grid-template-columns: 1fr auto 44px; padding: 0 5px 0 18px; }
   .nb-capa .nb-fila { display: none; }
@@ -78,10 +78,10 @@
   .nb:not([data-abierta], :has(> .nb-llave:popover-open)) .nb-buscar { visibility: hidden; }
 }
 @media (max-width: 345px) { .nb-capa { padding-left: 14px; } .nb-capa .nb-marca { font-size: 16px; font-stretch: 100%; } .nb-capa .nb-habla { min-width: 88px; padding: 0 10px; font-size: 15px; } .nb-panel [data-p] { padding: 0 10px; font-size: 16.5px; } .nb-grande [data-p] { font-size: 32px; } }
-@media (max-width: 316px) { .nb-capa .nb-panel { grid-template-columns: 1fr 44px; } .nb-capa .nb-panel li { grid-column: 1; } .nb { --nb-panel: 334px; } }
+@media (max-width: 316px) { .nb-capa .nb-panel { grid-template-columns: 1fr 44px; } .nb-capa .nb-panel li { grid-column: 1; } .nb { --nb-panel: 384px; } }
 @media (max-width: 264px) { .nb-capa .nb-marca { padding-right: 7px; font-size: 14px; } .nb-marca span { display: none; } }
 /* Con el texto muy agrandado, un teléfono acostado o un reloj. */
-@media (min-width: 317px) and (max-width: 739px) and (max-height: 320px) { .nb { --nb-panel: 160px; } .nb-panel li.nb-grande { grid-column: 1; } .nb-panel li.nb-grande + .nb-grande { grid-column: 2; } .nb-panel .nb-grande [data-p] { height: 50px; font-size: 19px; font-stretch: 100%; } .nb-capa .nb-buscar { margin-top: 53px; } .nb-capa .nb-tema { margin-top: 103px; } }
+@media (min-width: 317px) and (max-width: 739px) and (max-height: 320px) { .nb { --nb-panel: 210px; } .nb-panel li.nb-grande { grid-column: 1; } .nb-panel li.nb-grande + .nb-grande { grid-column: 2; } .nb-panel .nb-grande [data-p] { height: 50px; font-size: 19px; font-stretch: 100%; } .nb-capa .nb-buscar { margin-top: 53px; } .nb-capa .nb-tema { margin-top: 103px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .nb-cuerpo { transition: --nb-s .55s var(--resorte), --nb-h .5s var(--resorte), --nb-t var(--dt, .5s) var(--et, var(--resorte)), --nb-r var(--dr, .5s) var(--er, var(--resorte)), --nb-b var(--db, .5s) var(--eb, var(--resorte)), --nb-l var(--dl, .5s) var(--el, var(--resorte)); }

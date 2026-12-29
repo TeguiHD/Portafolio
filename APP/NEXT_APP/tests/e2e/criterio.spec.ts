@@ -27,7 +27,7 @@ test("/decisiones: cada una con su enlace propio, lo comparado y lo elegido", as
 test("en la portada van tres, y la fila entera lleva a la suya", async ({ page }) => {
     await page.goto("/");
     const filas = page.locator(".dc-lista a"); await expect(filas).toHaveCount(3);
-    await filas.nth(1).scrollIntoViewIfNeeded(); await filas.nth(1).locator(".de-franja").click();
+    await filas.nth(1).scrollIntoViewIfNeeded(); await filas.nth(1).locator("p").first().click();
     await expect(page).toHaveURL(new RegExp(`/decisiones#${EN_PORTADA[1]!.id}$`));
 });
 test("/fallas dice qué vuelve solo y qué no, en los dos idiomas", async ({ page }) => {

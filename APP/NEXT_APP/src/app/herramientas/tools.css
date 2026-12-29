@@ -87,4 +87,5 @@ body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !i
 .tools-workspace :is(.text-slate-500, .text-slate-600, .text-gray-500) { color: var(--mut); }
 .tool-estudio-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin: 10px 0 0; font-size: 1rem; }
 .tool-estudio-pie a { display: inline-flex; align-items: center; min-height: 44px; }
+.tool-estudio-pie .compartir { font-size: inherit; }
 .tool-estudio-pie .compartir > button { font-size: inherit; text-underline-offset: 3px; }
