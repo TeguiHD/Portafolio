@@ -5,6 +5,17 @@ import { instalar, useInstalar } from "./instalar";
 
 const CLAVE = "instalar-descartada";
 const PAUSA = 30 * 24 * 60 * 60 * 1000;
+const PRIMERA = "primera-visita", MEDIA_HORA = 30 * 60 * 1000;
+
+/** ¿Ya había venido? La primera vez se anota la hora; cuenta como otra visita a la media hora. Sin almacenamiento no se puede saber: no se invita. */
+function yaHabiaVenido(): boolean {
+    try {
+        const t = Number(localStorage.getItem(PRIMERA));
+        if (t > 0) return Date.now() - t > MEDIA_HORA;
+        localStorage.setItem(PRIMERA, String(Date.now()));
+    } catch { /* sin almacenamiento */ }
+    return false;
+}
 
 function descartadaHacePoco(): boolean {
     try { const t = Number(localStorage.getItem(CLAVE)); return t > 0 && Date.now() - t < PAUSA; } catch { return false; }
@@ -14,7 +25,7 @@ function descartar() {
 }
 
 /**
- * Invitación a instalar la app en el celular. No es un modal ni sale al cargar: aparece abajo cuando el visitante ya bajó
+ * Invitación a instalar la app en el celular. No es un modal ni sale al cargar: aparece abajo desde la segunda visita, cuando ya se bajó
  * por la página, deja usar todo lo demás y se cierra con «Ahora no» (no vuelve en 30 días). En el computador no aparece:
  * ahí el navegador ya muestra su ícono de instalar, y el pie tiene el botón.
  */
@@ -25,7 +36,8 @@ export function InvitacionInstalar() {
     const ver = Boolean(modo) && bajo && !cerrada;
 
     useEffect(() => {
-        if (!modo || bajo || !matchMedia("(pointer: coarse)").matches || descartadaHacePoco() || document.documentElement.hasAttribute("data-ventana")) return;
+        const vuelve = yaHabiaVenido();
+        if (!vuelve || !modo || bajo || !matchMedia("(pointer: coarse)").matches || descartadaHacePoco() || document.documentElement.hasAttribute("data-ventana")) return;
         // En la portada espera a que termine la historia: abajo están las opciones que se tocan en ella.
         const alBajar = () => { if (scrollY > innerHeight * 0.8 && (document.getElementById("historia")?.getBoundingClientRect().bottom ?? 0) < innerHeight * 0.5) setBajo(true); };
         addEventListener("scroll", alBajar, { passive: true });
