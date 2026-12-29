@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { Vista } from "@/modules/landing/viva/Vista";
 
@@ -9,7 +10,7 @@ const fecha = (dia: string) => DIA.format(new Date(`${dia}T12:00:00Z`)).replace(
 
 /** Los títulos a la izquierda; al lado, la figura y el resultado del que se señala con el puntero o el teclado. */
 export function EstudiosLista({ estudios, figuras, acciones, rss }: { estudios: { ruta: string; titulo: string; resumen: string; fecha: string }[]; figuras: ReactNode[]; acciones: ReactNode; rss: string }) {
-    const [cual, setCual] = useState(0);
+    const [cual, setCual] = useState(0), router = useRouter();
     return (
         <section id="blog" className="be" data-al-cargar="" aria-labelledby="be-titulo">
             <Vista className="ancho">
@@ -26,10 +27,10 @@ export function EstudiosLista({ estudios, figuras, acciones, rss }: { estudios: 
                             </li>
                         ))}
                     </ol>
-                    {/* Repite lo que ya dice la lista: el lector de pantalla y el teclado pasan de largo. */}
-                    <div className="be-lado" aria-hidden="true">
+                    {/* Repite la fila señalada: el lector de pantalla y el teclado ya la tienen en la lista. Tocarla con el mouse abre lo mismo. */}
+                    <div className="be-lado" aria-hidden="true" onClick={() => router.push(estudios[cual]!.ruta)}>
                         {estudios.map((e, i) => (
-                            <Link key={e.ruta} href={e.ruta} prefetch={false} tabIndex={-1} className="be-figura" data-ve={i === cual || undefined}><div>{figuras[i]}</div><p>{e.resumen}</p></Link>
+                            <div key={e.ruta} className="be-figura" data-ve={i === cual || undefined}><div>{figuras[i]}</div><p>{e.resumen}</p></div>
                         ))}
                     </div>
                 </div>

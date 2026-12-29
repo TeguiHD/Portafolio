@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import { Vista } from "@/modules/landing/viva/Vista";
@@ -7,8 +6,8 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { CUANTOS_CASOS } from "@/lib/ia";
-import { LINEAS } from "@/lib/investigacion";
+import { lineaDe, LINEAS, TEMAS } from "@/lib/investigacion";
+import { IndiceEstudios, type Tema } from "@/modules/investigacion/IndiceEstudios";
 import { RelavesChico } from "@/modules/investigacion/relaves/Chico";
 import { BofedalChico } from "@/modules/investigacion/bofedal/Chico";
 import { Grafico } from "@/modules/investigacion/calibracion/Calibracion";
@@ -106,6 +105,10 @@ const FIGURAS: Record<string, ReactNode> = {
     "/investigacion/territorio": <TerritorioChico />,
     "/investigacion/veneno": <VenenoChico />,
 };
+FIGURAS["/investigacion/senales"] = <Huellas />;
+/** Las abiertas van por tema. La reservada se cuenta en «Lo que dejas ver», sin precargarla: es una página privada. */
+const GRUPOS: Tema[] = TEMAS.map((t) => ({ nombre: t.nombre, filas: t.rutas.map(lineaDe).map(({ ruta, pregunta, resumen }) => ({ ruta, pregunta, resumen })) }));
+GRUPOS[3]!.filas.push({ ruta: "/investigacion/senales", pregunta: "¿Qué dejan ver tus manos?", resumen: "Cuánto se adivina de un PIN por las marcas en el vidrio, y qué tiene de propio el trazo de tu letra. Se abre con una clave que se pide." });
 
 export default function Investigacion() {
     return (
@@ -118,35 +121,7 @@ export default function Investigacion() {
                         <h1 id="inv-titulo"><span className="linea-r"><span>Investigación</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Preguntas con una prueba que puedes hacer tú, sus datos y sus límites.</p>
                     </div>
-                    <ol className="ancho inv-lineas">
-                        {LINEAS.map((l) => (
-                            <li key={l.ruta}>
-                                <div>
-                                    <h2>{l.pregunta}</h2>
-                                    <p>{l.resumen}</p>
-                                    <div className="inv-ir"><Link className="enlace-ir" href={l.ruta}>{l.hacer}</Link><span className="inv-toma">{l.toma}</span></div>
-                                </div>
-                                <div className="inv-figura">{FIGURAS[l.ruta]}</div>
-                            </li>
-                        ))}
-                        <li>
-                            <div>
-                                <h2>¿Qué puede hacer un modelo sin salir de tu equipo?</h2>
-                                <p>Despegar un objeto de una foto, mover un personaje con tu cara, transcribir una voz: {CUANTOS_CASOS} casos de IA que corren en el navegador.</p>
-                                <div className="inv-ir"><Link className="enlace-ir" href="/ia">Ver los casos de IA</Link></div>
-                            </div>
-                            <div className="inv-figura"><img src="/ia/titere-960.avif" srcSet="/ia/titere-640.avif 640w, /ia/titere-960.avif 960w" sizes="(min-width: 900px) 560px, 100vw" width={1280} height={720} alt="" loading="lazy" decoding="async" /></div>
-                        </li>
-                        <li>
-                            <div>
-                                <h2>¿Qué dejan ver tus manos?</h2>
-                                <p>Cuánto se adivina de un PIN por las marcas en el vidrio, y qué tiene de propio el trazo de tu letra. Se abre con una clave que se pide.</p>
-                                {/* Sin precarga: es una página privada. */}
-                                <div className="inv-ir"><Link className="enlace-ir" href="/investigacion/senales" prefetch={false}>Ver qué hay y cómo se entra</Link></div>
-                            </div>
-                            <div className="inv-figura"><Huellas /></div>
-                        </li>
-                    </ol>
+                    <IndiceEstudios temas={GRUPOS} figuras={Object.fromEntries(GRUPOS.flatMap((g) => g.filas).map((f) => [f.ruta, FIGURAS[f.ruta]]))} />
                 </section>
                 <section id="metodo" className="plano" aria-labelledby="inv-metodo">
                     <Vista className="ancho jg-texto">

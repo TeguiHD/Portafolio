@@ -10,8 +10,8 @@ test("el blog llega con los titulares ya escritos, incluso sin JavaScript", asyn
   await page.goto("/blog", { waitUntil: "domcontentloaded" });
   await expect(page.locator("h1")).toHaveCount(1);
   await expect(page.locator("h1")).toContainText("Blog");
-  // Primero lo propio: seis estudios, cada uno con su resultado escrito.
-  await expect(page.locator(".be-lista h2")).toHaveCount(6); await expect(page.locator(".be-lista a[href^='/']")).toHaveCount(6);
+  // Primero lo propio: los tres estudios más nuevos, cada uno con su resultado escrito.
+  await expect(page.locator(".be-lista h2")).toHaveCount(3); await expect(page.locator(".be-lista a[href^='/']")).toHaveCount(3);
   // Sin scripts «Ver más» no sirve: llegan todos los titulares (el resto, dentro de <noscript>).
   expect(await page.locator(".bp-fila").count()).toBeGreaterThanOrEqual(12);
   // Visibles de verdad: no basta con que lleguen dentro de un bloque oculto del streaming.
@@ -218,17 +218,17 @@ test("en tema claro se leen el cielo de la cápsula, el radar y los avisos", asy
 test("en el computador, señalar un estudio muestra su figura al lado, sin mover la página", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/blog");
   const filas = page.locator(".be-lista a"), figuras = page.locator(".be-figura"), alto = () => page.locator(".be-cuerpo").evaluate((e) => e.getBoundingClientRect().height);
-  await expect(figuras).toHaveCount(6); await expect(figuras.nth(0)).toBeVisible(); await expect(figuras.nth(3)).toBeHidden();
+  await expect(figuras).toHaveCount(3); await expect(figuras.nth(0)).toBeVisible(); await expect(figuras.nth(2)).toBeHidden();
   const antes = await alto();
-  await expect(async () => { await page.mouse.move(5, 5); await filas.nth(3).hover(); await expect(figuras.nth(3)).toBeVisible({ timeout: 500 }); }).toPass();
+  await expect(async () => { await page.mouse.move(5, 5); await filas.nth(2).hover(); await expect(figuras.nth(2)).toBeVisible({ timeout: 500 }); }).toPass();
   await expect(figuras.nth(0)).toBeHidden(); expect(await alto()).toBe(antes);
   // Con el teclado, igual; y la figura no agrega paradas al recorrido.
   await page.mouse.move(5, 5); // si la página se desplaza con el foco, el puntero quieto quedaría señalando otra fila
-  await filas.nth(4).focus(); await expect(figuras.nth(4)).toBeVisible();
-  await page.keyboard.press("Tab"); await expect(filas.nth(5)).toBeFocused();
+  await filas.nth(1).focus(); await expect(figuras.nth(1)).toBeVisible();
+  await page.keyboard.press("Tab"); await expect(filas.nth(2)).toBeFocused();
   await page.keyboard.press("Tab"); await expect(page.getByRole("link", { name: "Todos los estudios" })).toBeFocused();
   // Tocar la figura lleva a su estudio.
-  const destino = await filas.nth(5).getAttribute("href"); await figuras.nth(5).click(); await expect(page).toHaveURL(new RegExp(`${destino}$`));
+  const destino = await filas.nth(2).getAttribute("href"); await figuras.nth(2).click(); await expect(page).toHaveURL(new RegExp(`${destino}$`));
 });
 
 test("el radar responde por los programas que se marcan y los recuerda", async ({ page }) => {

@@ -82,4 +82,12 @@ export const LINEAS: LineaInvestigacion[] = [
         resumen: "Once estudios de Anthropic, OpenAI, METR y otros, contados en simple: qué midieron, qué encontraron y qué no se puede concluir.",
     },
 ];
+/** Cómo se ordenan en /investigacion: por la pregunta que responden, y en cada tema lo más nuevo primero. */
+export const TEMAS: readonly { nombre: string; rutas: readonly string[] }[] = [
+    { nombre: "¿Se puede saber antes?", rutas: ["relaves", "terremotos", "pizza"] },
+    { nombre: "Mirar desde el satélite", rutas: ["bofedal", "territorio"] },
+    { nombre: "Por dentro de una IA", rutas: ["idiomas", "veneno", "subliminal", "acertijo", "adivinar", "aprende", "ruido", "invisible", "lecturas"] },
+    { nombre: "Lo que dejas ver", rutas: ["teclado", "huella"] },
+    { nombre: "Personas y máquinas", rutas: ["hora", "calibracion", "hmi", "hmi/planta"] },
+].map((t) => ({ ...t, rutas: t.rutas.map((r) => `/investigacion/${r}`) }));
 export const lineaDe = (ruta: string): LineaInvestigacion => LINEAS.find((l) => l.ruta === ruta)!;

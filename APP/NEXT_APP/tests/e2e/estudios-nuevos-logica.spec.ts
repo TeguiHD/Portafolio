@@ -82,3 +82,8 @@ test.describe("texto invisible", () => {
         expect(revisar("")).toEqual([]); expect(limpiar(esconder("x"))).toBe("");
     });
 });
+
+test("cada estudio abierto está en un solo tema de /investigacion", async () => {
+    const { LINEAS, TEMAS } = await import("../../src/lib/investigacion");
+    expect(TEMAS.flatMap((t) => t.rutas).sort()).toEqual(LINEAS.map((l) => l.ruta).sort());
+});

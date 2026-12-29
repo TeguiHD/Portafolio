@@ -1,0 +1,23 @@
+/* La lista de /investigacion (prefijo ie-). */
+.ie { display: grid; margin-top: clamp(20px, calc(3vw / var(--z, 1)), 40px); }
+.ie h2 { margin: 0; padding: 40px 0 12px; font-size: 19px; font-weight: 650; letter-spacing: -.01em; color: var(--acento); }
+.ie-tema:first-child h2 { padding-top: 0; }
+.ie ul { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.ie li { position: relative; border-bottom: 1px solid var(--linea); }
+.ie li a { display: grid; gap: 6px; padding: 16px 0 17px; color: inherit; text-decoration: none; }
+.ie li a:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 6px; }
+.ie h3 { margin: 0; font-size: clamp(20px, calc(1.75vw / var(--z, 1)), 26px); font-weight: 700; letter-spacing: -.02em; line-height: 1.18; text-wrap: balance; }
+.ie p { margin: 0; color: var(--mut); font-size: 16.5px; line-height: 1.5; text-wrap: pretty; }
+.ie-lado { display: none; }
+@media (min-width: 900px) {
+  .ie { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(36px, calc(6vw / var(--z, 1)), 96px); align-items: start; }
+  /* El resultado va al lado; en la fila queda solo para quien la oye. */
+  .ie li p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ie li a { transition: color .2s; } .ie li:not([data-ve]) a { color: var(--mut); }
+  .ie-lado { position: sticky; top: 104px; display: grid; cursor: pointer; }
+  /* Todas ocupan el mismo lugar: cambiar de una a otra no mueve nada. */
+  .ie-figura { grid-area: 1 / 1; display: grid; align-content: start; gap: 22px; opacity: 0; translate: 0 14px; visibility: hidden; transition: opacity .18s, translate .18s, visibility 0s .18s; }
+  .ie-figura[data-ve] { opacity: 1; translate: 0 0; visibility: visible; transition: opacity .32s .06s, translate .5s .06s var(--curva), visibility 0s; }
+  .ie-figura .inv-figura { display: grid; align-items: center; justify-self: start; min-height: 260px; }
+}
+@media (prefers-reduced-motion: reduce) { .ie-figura, .ie-figura[data-ve] { translate: none; transition: none; } .ie li a { transition: none; } }

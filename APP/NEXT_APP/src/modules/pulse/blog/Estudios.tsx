@@ -54,7 +54,7 @@ const FIGURAS: Record<string, ReactNode> = {
     "/investigacion/subliminal": <AlumnasChico />,
     "/investigacion/adivinar": <BalanzaChica />,
 };
-export const ESTUDIOS = NOVEDADES.filter((n) => n.ruta in FIGURAS).slice(0, 6);
+export const ESTUDIOS = NOVEDADES.filter((n) => n.ruta in FIGURAS).slice(0, 3);
 
 /** La cabecera de /blog: lo que investigué, con sus figuras. Los titulares de otros van más abajo. */
 export function Estudios({ acciones }: { acciones: ReactNode }) {

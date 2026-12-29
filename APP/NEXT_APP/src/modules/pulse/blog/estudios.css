@@ -20,8 +20,8 @@
 .be-lista p, .be-figura p { margin: 0; color: var(--mut); font-size: 16.5px; line-height: 1.55; text-wrap: pretty; }
 .be-lista p { grid-column: 1 / -1; }
 .be-lista a:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 6px; }
-.be-lado { display: grid; }
-.be-figura { display: block; color: inherit; text-decoration: none; }
+.be-lado { display: grid; cursor: pointer; }
+.be-figura { display: block; }
 .be-mas { display: flex; flex-wrap: wrap; gap: 10px 30px; margin: 26px 0 0; }
 
 .be-muni svg { display: block; width: 100%; height: auto; }

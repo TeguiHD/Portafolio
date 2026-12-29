@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { armarEnsayos, practica } from "../../src/modules/investigacion/hmi/ensayo";
-import { LINEAS } from "../../src/lib/investigacion";
+import { LINEAS, TEMAS } from "../../src/lib/investigacion";
 import { ALARMAS } from "../../src/modules/investigacion/hmi/textos";
 
 /** /investigacion en el navegador: el experimento completo, la planta con su PLC y la línea con clave. */
@@ -27,8 +27,9 @@ test.describe("/investigacion", () => {
     test("la portada lleva a las pruebas y los buscadores no reciben la parte con clave", async ({ page, request }) => {
         await page.goto("/investigacion");
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Investigación");
-        await expect(page.getByRole("link", { name: "Hacer la prueba" })).toHaveAttribute("href", "/investigacion/hmi");
-        await expect(page.locator(".hm-pantalla")).toHaveCount(2);
+        // Cada estudio una sola vez, bajo su tema, y la fila entera lleva a él.
+        expect((await page.locator(".ie-temas a").evaluateAll((a) => a.map((x) => x.getAttribute("href")!))).sort()).toEqual([...LINEAS.map((l) => l.ruta), "/investigacion/senales"].sort());
+        await expect(page.locator(".ie-temas h2")).toHaveText(TEMAS.map((t) => t.nombre));
         const mapa = await (await request.get("/sitemap.xml")).text(), llms = await (await request.get("/llms.txt")).text();
         for (const t of [mapa, llms]) { for (const l of LINEAS) expect(t).toContain(l.ruta); expect(t).not.toContain("/investigacion/senales"); }
     });
@@ -220,4 +221,16 @@ test("el título no roza la bajada en ninguna pantalla ancha", async ({ page }) 
         });
         expect(aire, `a ${width} px`).toBeGreaterThanOrEqual(24);
     }
+});
+
+test("la lista: la figura acompaña a la fila señalada sin mover nada, y en el teléfono la respuesta está a la vista", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/investigacion");
+    const filas = page.locator(".ie-temas a"), figura = page.locator(".ie-figura[data-ve]"), alto = () => page.evaluate(() => document.documentElement.scrollHeight), antes = await alto();
+    for (const i of [2, 9, 15]) {
+        await filas.nth(i).focus(); await expect(figura).toHaveCount(1); await expect(figura).toBeInViewport();
+        await expect(figura.locator("> p")).toHaveText((await filas.nth(i).locator("p").textContent())!); expect(await alto()).toBe(antes);
+    }
+    const destino = (await filas.nth(15).getAttribute("href"))!; await figura.click(); await expect(page).toHaveURL(new RegExp(`${destino}$`));
+    await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/investigacion");
+    await expect(page.locator(".ie-lado")).toBeHidden(); const p = filas.first().locator("p"); expect((await p.boundingBox())!.height).toBeGreaterThan(20);
 });
