@@ -1,9 +1,12 @@
 import { join } from "node:path";
+import type { Parte } from "../clases";
 import type { Aire, Fuente, Hoy, Luz, Minuto, Rios, Sismos } from "../tipos";
+import { Ajenas } from "./ajenas";
 import { alDia as aireAlDia, pedirAire } from "./aire";
 import { armarHoy, pedirSatelite, SATELITES } from "./focos";
 import { aMinuto } from "./hora";
 import { pedirLuz } from "./luz";
+import { tesela as deMundo, type Entrega } from "./mundo";
 import { recuerda } from "./recuerda";
 import { pedir } from "./red";
 import { Reserva, type Lectura } from "./reserva";
@@ -27,6 +30,7 @@ function crear() {
         versiones: new Map<string, Tiempo>(),
         archivos: new Map<string, Promise<Teselas>>(),
         gente: new Map<string, Malla | null>(),
+        ajenas: new Ajenas({ pedir }),
     };
 }
 // Cada ruta puede venir en un paquete aparte: en globalThis comparten lo guardado y no piden dos veces lo mismo.
@@ -69,19 +73,27 @@ export async function rios(): Promise<Rios> {
     const l = await memoria().rios.leer(), t = ahora(), alertas = riosAlDia(l.dato ?? [], t); return { hecho: t, fuente: fuente(l, masNuevo(alertas)), alertas };
 }
 /** Los archivos de teselas que se entregan. Los demás nombres no existen: lo que llega en la dirección nunca se junta con una ruta. */
-export const ARCHIVOS: Readonly<Record<string, Forma>> = { "chile-z11": "vector", sombra: "png", pendiente: "png", arboles: "png", gente: "png", personas: "png", altura: "png", tsunami: "vector", protegidas: "vector" };
+export const ARCHIVOS: Readonly<Record<string, Forma>> = { "chile-z11": "vector", mundo: "vector", chile: "vector", casas: "vector", sombra: "png", pendiente: "png", arboles: "png", gente: "png", personas: "png", altura: "png", tsunami: "vector", protegidas: "vector" };
+/** El mapa hasta la calle pesa 300 MB y va en un volumen aparte, no en la imagen: MAPA_DATOS dice dónde. */
+const EN_VOLUMEN = new Set(["mundo", "chile", "casas"]);
 export function archivo(n: string): Promise<Teselas> {
     const m = memoria(), forma = Object.hasOwn(ARCHIVOS, n) ? ARCHIVOS[n] : undefined;
     if (!forma) return Promise.reject(new Error("archivo desconocido"));
     let a = m.archivos.get(n);
     if (!a) {
         // El comentario evita que la compilación copie los archivos (150 MB) junto al servidor: ya van en public/.
-        a = Teselas.abrir(join(/* turbopackIgnore: true */ process.cwd(), "public", "ia", "mapa", `${n}.pmtiles`), forma);
-        m.archivos.set(n, a); a.catch(() => m.archivos.delete(n));
+        const carpeta = (EN_VOLUMEN.has(n) && process.env.MAPA_DATOS) || join(/* turbopackIgnore: true */ process.cwd(), "public", "ia", "mapa");
+        a = Teselas.abrir(join(/* turbopackIgnore: true */ carpeta, `${n}.pmtiles`), forma);
+        // Si no está, no se vuelve a buscar con cada tesela: el volumen puede montarse después.
+        m.archivos.set(n, a); a.catch(() => setTimeout(() => m.archivos.delete(n), 15_000).unref());
     }
     return a;
 }
 export const base = () => archivo("chile-z11");
+/** El único interruptor de lo que se pide afuera. Apagado por omisión: hay que escribir «si». */
+const conAfuera = () => process.env.MAPA_CALLES_AFUERA === "si";
+/** Las calles y los edificios: Chile de los archivos propios; el resto del mundo, solo con el interruptor encendido. */
+export const calles = (parte: Parte, z: number, x: number, y: number, quien?: string): Promise<Entrega> => deMundo({ mundo: () => archivo("mundo"), chile: () => archivo("chile"), casas: () => archivo("casas"), ajenas: conAfuera() ? memoria().ajenas : null }, parte, z, x, y, quien);
 /** Pide todas las fuentes de una vez. Se llama al partir el servidor: sin esto, la primera visita después de cada despliegue veía las filas vacías. */
 export const despierta = () => Promise.allSettled([hoy(), sismos(), aire(), luz(), rios()]);
 

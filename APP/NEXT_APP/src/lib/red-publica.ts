@@ -71,14 +71,14 @@ export async function destinoPublico(url: URL, resolver: Resolver = porDns): Pro
 /** Como `fetch` con `redirect: "manual"`, pero solo hacia afuera. El cuerpo llega descomprimido y por partes. */
 export function crearFetchPublico({ resolver = porDns, permitida = esPublica }: { resolver?: Resolver; permitida?: Permitida } = {}) {
     const lookup = crearLookup(resolver, permitida);
-    return async (destino: string | URL, { headers, signal, cuerpo }: { headers?: Record<string, string>; signal: AbortSignal; /** Con cuerpo, el pedido es POST. */ cuerpo?: string }): Promise<Response> => {
+    return async (destino: string | URL, { headers, signal, cuerpo, agente }: { headers?: Record<string, string>; signal: AbortSignal; /** Con cuerpo, el pedido es POST. */ cuerpo?: string; /** Solo para un destino fijo: reutiliza conexiones que ya pasaron por el lookup de arriba. */ agente?: https.Agent }): Promise<Response> => {
         const url = new URL(destino), host = sinCorchetes(url.hostname), version = isIP(host);
         if (url.protocol !== "http:" && url.protocol !== "https:") throw noPublica();
         // Con una IP escrita en la dirección, Node se conecta sin llamar al lookup: se mira aquí.
         if (version ? !permitida(host, version) : !nombrePublico(host)) throw noPublica();
         return new Promise((resolverR, rechazar) => {
             const req = (url.protocol === "https:" ? https : http).request(url, {
-                method: cuerpo === undefined ? "GET" : "POST", lookup, signal, agent: false, headers: { "accept-encoding": "gzip, deflate, br", ...headers },
+                method: cuerpo === undefined ? "GET" : "POST", lookup, signal, agent: agente ?? false, headers: { "accept-encoding": "gzip, deflate, br", ...headers },
             }, (res) => {
                 const h = new Headers();
                 for (const [k, v] of Object.entries(res.headers)) if (v !== undefined) h.set(k, Array.isArray(v) ? v.join(", ") : v);

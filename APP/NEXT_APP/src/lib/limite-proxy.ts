@@ -29,7 +29,7 @@ export function reglaLimite(ruta: string): ReglaLimite {
     // Los avisos de Mercado Pago llegan todos de las mismas pocas direcciones: con el contador general, un día movido los rechazaría.
     if (ruta === "/api/plan/aviso") return { categoria: "api", cuenta: "plan-aviso", limite: 300, ventanaMs: MINUTO };
     // Una pantalla del mapa pide unas 12 teselas del fondo, y al arrastrar vienen más: con el contador general, un paseo por Chile lo agotaba.
-    if (ruta.startsWith("/api/mapa/base/") || ruta.startsWith("/api/mapa/capa/")) return { categoria: "api", cuenta: "mapa-base", limite: 600, ventanaMs: MINUTO };
+    if (ruta.startsWith("/api/mapa/mundo/") || ruta.startsWith("/api/mapa/base/") || ruta.startsWith("/api/mapa/capa/")) return { categoria: "api", cuenta: "mapa-base", limite: 600, ventanaMs: MINUTO };
     // Cada hora del pronóstico es un pedido: recorrer las 48 del viento, la temperatura y la lluvia pasaba de 100 en un minuto.
     if (ruta.startsWith("/api/mapa/")) return { categoria: "api", cuenta: "mapa", limite: 300, ventanaMs: MINUTO };
     // Cada persona baja cuatro archivos al entrar y dos por cada lugar: un curso entero en la misma red agotaba los 100 de toda la API.

@@ -2,21 +2,25 @@
  * Lo que el mapa pide afuera: solo a estos servidores, sin seguir redirecciones, con plazo y tope de tamaño. La conexión la hace
  * `fetchPublico`, que además se niega a hablar con una dirección de la red interna.
  */
+import { Agent } from "node:https";
 import { ErrorDeRed } from "@/modules/pulse/lib/red";
 import { fetchPublico } from "@/lib/red-publica";
 
-const HOSTS = new Set(["firms.modaps.eosdis.nasa.gov", "nomads.ncep.noaa.gov", "earthquake.usgs.gov", "sinca.mma.gob.cl", "apps.sec.cl", "rest-sit.mop.gob.cl"]);
+const HOSTS = new Set(["firms.modaps.eosdis.nasa.gov", "nomads.ncep.noaa.gov", "earthquake.usgs.gov", "sinca.mma.gob.cl", "apps.sec.cl", "rest-sit.mop.gob.cl", "tiles.openfreemap.org"]);
 const AGENTE = "revision-portafolio/1.0";
 
 export interface Respuesta { estado: number; cuerpo: Uint8Array }
-export interface OpcionesPedir { maxBytes: number; plazo?: number; /** Se manda como JSON y por POST. */ json?: unknown }
+export interface OpcionesPedir { maxBytes: number; plazo?: number; /** Se manda como JSON y por POST. */ json?: unknown; /** Se van a pedir muchas seguidas: la conexión queda abierta un rato. */ seguido?: boolean }
 export type Pedir = (url: string, o: OpcionesPedir) => Promise<Respuesta>;
 
-export const pedir: Pedir = async (url, { maxBytes, plazo = 12_000, json }) => {
+/** Abrir una conexión cifrada nueva para cada tesela costaba más que bajarla. */
+const AGENTE_SEGUIDO = new Agent({ keepAlive: true, maxSockets: 6, maxFreeSockets: 3, timeout: 30_000 });
+
+export const pedir: Pedir = async (url, { maxBytes, plazo = 12_000, json, seguido }) => {
     const u = new URL(url), error = (m: string) => new ErrorDeRed(url, `${u.hostname}: ${m}`); if (u.protocol !== "https:" || u.port || !HOSTS.has(u.hostname)) throw error("destino no permitido");
     const cuerpo = json === undefined ? undefined : JSON.stringify(json), signal = AbortSignal.timeout(plazo);
     try {
-        const r = await fetchPublico(u, { signal, cuerpo, headers: { "User-Agent": AGENTE, ...(cuerpo !== undefined && { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(cuerpo)) }) } });
+        const r = await fetchPublico(u, { signal, cuerpo, agente: seguido ? AGENTE_SEGUIDO : undefined, headers: { "User-Agent": AGENTE, ...(cuerpo !== undefined && { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(cuerpo)) }) } });
         if (Number(r.headers.get("content-length") ?? 0) > maxBytes) { await r.body?.cancel(); throw error("respuesta demasiado grande"); }
         const partes: Uint8Array[] = []; let total = 0; const lector = r.body?.getReader();
         for (let x; lector && !(x = await lector.read()).done;) { total += x.value.byteLength; if (total > maxBytes) { await lector.cancel(); throw error("respuesta demasiado grande"); } partes.push(x.value); }

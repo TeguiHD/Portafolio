@@ -111,13 +111,16 @@ export function pintaZonas<Z extends Zona>(zonas: { lista: Z[] }, formas: Formas
     for (const { p } of figuras) resto.addPath(p);
     return {
         bajo(c, m) {
+            // De cerca todo queda dentro de una sola comuna: un color parejo no dice nada y tapa las calles.
+            const fuerza = Math.max(0, Math.min(1, (12.5 - m.z) / 1.5));
+            if (!fuerza) return;
             m.enMundo(c, () => {
-                if (apaga) { c.save(); c.clip(resto, "evenodd"); c.globalAlpha = 0.6; m.llenaChile(c, m.tono("velo")); c.restore(); }
+                if (apaga) { c.save(); c.clip(resto, "evenodd"); c.globalAlpha = 0.6 * fuerza; m.llenaChile(c, m.tono("velo")); c.restore(); }
                 c.lineJoin = "round"; c.lineWidth = 1.2 / m.escala;
                 for (const { z, p, t } of figuras) {
                     c.fillStyle = c.strokeStyle = m.tono(t);
-                    if (relleno) { c.globalAlpha = relleno * (0.3 + 0.7 * z.peso); c.fill(p, "evenodd"); }
-                    c.globalAlpha = 0.6; c.stroke(p);
+                    if (relleno) { c.globalAlpha = fuerza * relleno * (0.3 + 0.7 * z.peso); c.fill(p, "evenodd"); }
+                    c.globalAlpha = 0.6 * fuerza; c.stroke(p);
                 }
             });
         },

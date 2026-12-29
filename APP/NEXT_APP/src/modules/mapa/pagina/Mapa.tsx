@@ -53,7 +53,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
     useDocumentoPropio("/mapa");
     const id = useId(), recibido = useHoy(), hoy = useMemo(() => ({ ...recibido, ...vigentes(recibido, ahoraMin()) }), [recibido]), quieto = useQuieto();
     const [ver, setVer] = useState<Indicador>("fuego"), [paso, setPaso] = useState(0), [lugar, setLugar] = useState<Lugar | null>(null), [aviso, setAviso] = useState(""), [todas, setTodas] = useState(false), [corre, setCorre] = useState(false), [fechas, setFechas] = useState<Fechas | null>(null), [fondo, setFondo] = useState<Capa>("relieve"), [relaves, setRelaves] = useState<Relave[] | null>(null), [relave, setRelave] = useState<Relave | null>(null), [falta, setFalta] = useState<Falta>("nada");
-    const tela = useRef<HTMLCanvasElement>(null), aire = useRef<HTMLCanvasElement>(null), panel = useRef<HTMLDivElement>(null), lectura = useRef<HTMLOutputElement>(null), raya = useRef<HTMLDivElement>(null), mapa = useRef<Lienzo | null>(null), viento = useRef<Viento | null>(null);
+    const tela = useRef<HTMLCanvasElement>(null), aire = useRef<HTMLCanvasElement>(null), panel = useRef<HTMLDivElement>(null), lectura = useRef<HTMLOutputElement>(null), raya = useRef<HTMLDivElement>(null), ajena = useRef<HTMLSpanElement>(null), como = useRef<HTMLParagraphElement>(null), mapa = useRef<Lienzo | null>(null), viento = useRef<Viento | null>(null);
     const porCodigo: Centros = useMemo(() => new Map(centros.map(([k, n, la, lo]) => [k, { n, la, lo }])), [centros]);
 
     // El pronóstico trae una hora ya empezada: se parte en la que corresponde a ahora.
@@ -118,10 +118,13 @@ export function Mapa({ contorno, centros, norma }: Props) {
         }, () => setAviso("No se pudieron bajar los límites de las comunas. Vuelve a intentar."));
     });
     useEffect(() => {
+        // Quien pasa de largo ve cómo se usa el mapa, dos veces y no más.
+        let avisos = 0, oculta: ReturnType<typeof setTimeout> | undefined;
         const l = tela.current!, m = new Lienzo(l, {
-            centro: [CHILE.la, CHILE.lo], zoom: l.clientWidth < 600 ? 4.1 : 4.6, contorno, url: (z, x, y) => `/api/mapa/base/${z}/${x}/${y}.gz`, alTocar,
-            alMover: (x) => { const p = panel.current; if (p) { p.style.setProperty("--v0", String(enTira(x.aMundo(0, 0)[0]))); p.style.setProperty("--v1", String(enTira(x.aMundo(0, x.h)[0]))); } },
+            centro: [CHILE.la, CHILE.lo], zoom: l.clientWidth < 600 ? 4.1 : 4.6, contorno, url: (parte, z, x, y) => `/api/mapa/mundo/${parte}/${z}/${x}/${y}.gz`, alTocar,
+            alMover: (x) => { if (ajena.current) ajena.current.hidden = !x.ajena; const p = panel.current; if (p) { p.style.setProperty("--v0", String(enTira(x.aMundo(0, 0)[0]))); p.style.setProperty("--v1", String(enTira(x.aMundo(0, x.h)[0]))); } },
             alPasar: (la, lo) => { panel.current?.style.setProperty("--pasa", `${(enTira(la) * 100).toFixed(2)}%`); escribe.current(la, lo); },
+            alSeguir: (con) => { const p = como.current; if (!p || avisos++ > 1) return; p.textContent = con === "rueda" ? "Haz clic en el mapa para acercar con la rueda" : "Toca el mapa para moverlo con un dedo"; p.dataset.ve = ""; clearTimeout(oculta); oculta = setTimeout(() => { delete p.dataset.ve; }, 1800); },
         });
         mapa.current = m; viento.current = new Viento(aire.current!, m);
         // Fuera de pantalla no se anima nada.
@@ -129,7 +132,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
         ve.observe(l);
         const sale = () => { panel.current?.style.removeProperty("--pasa"); if (lectura.current) lectura.current.textContent = ""; };
         l.addEventListener("pointerleave", sale);
-        return () => { l.removeEventListener("pointerleave", sale); ve.disconnect(); viento.current?.para(); m.cierra(); mapa.current = null; };
+        return () => { l.removeEventListener("pointerleave", sale); ve.disconnect(); clearTimeout(oculta); viento.current?.para(); m.cierra(); mapa.current = null; };
     }, [contorno, alTocar]);
 
     const capas = useMemo((): Pintura[] => {
@@ -286,7 +289,8 @@ export function Mapa({ contorno, centros, norma }: Props) {
                     </div>
                 )}
                 {este && otro && zonasAntes?.lista[0]?.juicio && <p className="mp-clave">{(["mas", "menos"] as const).map((j) => <span key={j} data-tono={CAMBIO(ver)[j]}>{j === "mas" ? "Más" : "Menos"} {deQue(ver)}</span>)}<span>que {enPeriodo(otro)}</span></p>}
-                <a className="mp-osm" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
+                <p ref={como} className="mp-como" aria-hidden="true" />
+                <p className="mp-osm"><span ref={ajena} hidden><a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> </span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p>
             </div>
             <p className="mp-oculto" role="status">{actual.cifra !== null ? `${NOMBRES[ver]}: ${actual.cifra} ${actual.unidad}. ${actual.nota}` : ""}</p>
         </div>

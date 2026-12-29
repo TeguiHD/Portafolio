@@ -4,8 +4,9 @@
  */
 import { abreGz } from "@/lib/abrir-gz";
 import { leeMalla, repinta, type Malla, type Tono } from "../mallas";
-import type { Lienzo, Pintura, Relleno } from "./lienzo";
-import { leeTesela, type Figura } from "./tesela";
+import { cercaDe, proyecta } from "../mercator";
+import { capas as abreCapas, type Capa as CapaVector } from "../mvt";
+import type { Lienzo, Pintura, Relleno, Vista } from "./lienzo";
 
 export type Capa = "nada" | "relieve" | "pendiente" | "arboles" | "gente" | "tsunami" | "protegidas" | "relaves";
 type Tema = "claro" | "oscuro";
@@ -54,6 +55,14 @@ type Extension = "png" | "gz";
 const url = (capa: string, z: number, x: number, y: number, e: Extension) => `/api/mapa/capa/${capa}/${z}/${x}/${y}.${e}`, MAX = 80, ESPERA = 10_000, LADO = 256;
 const pareja = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
+/** Estas capas llegan hasta donde llega Chile con sus islas. Más allá no hay nada que pedir. */
+const [OESTE, NORTE] = proyecta(-17.2, -113.3), [ESTE, SUR] = proyecta(-59.9, -66.2);
+/** Qué teselas de nivel `z` se ven, y dónde queda el centro contado desde el Chile más cercano: el mapa da la vuelta al mundo. */
+function aLaVista(m: Vista, W: number, H: number, z: number) {
+    const n = 2 ** z, x = cercaDe(m.x, 0.3), a = W / 2 / m.escala, b = H / 2 / m.escala, k = (v: number) => Math.floor(v * n);
+    return { n, x, x0: k(Math.max(OESTE, x - a)), x1: k(Math.min(ESTE, x + a)), y0: k(Math.max(NORTE, m.y - b)), y1: k(Math.min(SUR, m.y + b)) };
+}
+
 /** Cuánto falta de lo que está a la vista. Un hueco sin aviso se leería como «aquí no hay nada». */
 export type Falta = "nada" | "bajando" | "falla";
 
@@ -86,20 +95,21 @@ function malla(capa: keyof typeof COLOR, avisa: () => void, alFaltar: (f: Falta)
             const t = temaDe(), b = (bodegas[t] ??= de(t));
             b.falta = "nada";
             // En un teléfono se queda un poco más en el nivel anterior: así una pantalla no pide más teselas de las que se alcanzan a ver.
-            const z = pareja(Math.floor(m.z + (m.w < 700 ? 0.2 : 0.5)), 4, 10), n = 2 ** z, E = m.escala, x0 = Math.floor((m.x - W / 2 / E) * n), x1 = Math.floor((m.x + W / 2 / E) * n), y0 = Math.floor((m.y - H / 2 / E) * n), y1 = Math.floor((m.y + H / 2 / E) * n), w = (x1 - x0 + 1) * LADO, h = (y1 - y0 + 1) * LADO;
+            const z = pareja(Math.floor(m.z + (m.w < 700 ? 0.2 : 0.5)), 4, 10), { n, x: mx, x0, x1, y0, y1 } = aLaVista(m, W, H, z), E = m.escala, w = (x1 - x0 + 1) * LADO, h = (y1 - y0 + 1) * LADO;
+            if (w <= 0 || h <= 0) { alFaltar("nada"); return; }
             // Se juntan a su tamaño en una hoja aparte y la hoja se estira de una vez: estiradas una por una se les nota el borde.
             hoja ??= document.createElement("canvas");
             if (hoja.width !== w || hoja.height !== h) { hoja.width = w; hoja.height = h; }
             const g = hoja.getContext("2d")!;
             g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
-            for (let y = Math.max(0, y0); y <= Math.min(n - 1, y1); y++) for (let x = Math.max(0, x0); x <= Math.min(n - 1, x1); x++) {
+            for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
                 const im = b.pide(z, x, y), X = (x - x0) * LADO, Y = (y - y0) * LADO;
                 if (im) g.drawImage(im, X, Y);
                 else if (im === undefined) for (let k = 1; z - k >= 4; k++) { const u = b.ve(z - k, x >> k, y >> k); if (u) { const l = LADO >> k; g.drawImage(u, (x & ((1 << k) - 1)) * l, (y & ((1 << k) - 1)) * l, l, l, X, Y, LADO, LADO); break; } }
             }
             const e = E / n / LADO;
             c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
-            c.drawImage(hoja, (x0 / n - m.x) * E + W / 2, (y0 / n - m.y) * E + H / 2, w * e, h * e);
+            c.drawImage(hoja, (x0 / n - mx) * E + W / 2, (y0 / n - m.y) * E + H / 2, w * e, h * e);
             c.restore();
             alFaltar(b.falta);
         },
@@ -107,24 +117,33 @@ function malla(capa: keyof typeof COLOR, avisa: () => void, alFaltar: (f: Falta)
 }
 
 interface Zonas { area: Path2D; via: Path2D; puntos: [number, number][] }
-function traza(l: Figura[] | undefined): Path2D {
+/** De 0 a 1 dentro de la tesela. Las áreas no se cierran a mano: por qué, en calles.ts. */
+function traza(l: CapaVector | undefined): Path2D {
     const p = new Path2D();
-    for (const f of l ?? []) for (const { xy, cerrado } of f.trazos) { p.moveTo(xy[0]!, xy[1]!); for (let i = 2; i < xy.length; i += 2) p.lineTo(xy[i]!, xy[i + 1]!); if (cerrado) p.closePath(); }
+    for (let i = 0; l && i < l.figuras; i++) {
+        l.lee(i);
+        for (let t = 0, k = 0; t < l.trazos; t++) { p.moveTo(l.xy[k]! / l.lado, l.xy[k + 1]! / l.lado); for (k += 2; k < l.fines[t]!; k += 2) p.lineTo(l.xy[k]! / l.lado, l.xy[k + 1]! / l.lado); }
+    }
+    return p;
+}
+function puntosDe(l: CapaVector | undefined): [number, number][] {
+    const p: [number, number][] = [];
+    for (let i = 0; l && i < l.figuras; i++) { l.lee(i); for (let k = 0; k < l.largo; k += 2) p.push([l.xy[k]! / l.lado, l.xy[k + 1]! / l.lado]); }
     return p;
 }
 function zonas(capa: "tsunami" | "protegidas", zmin: number, zmax: number, avisa: () => void, alFaltar: (f: Falta) => void): Relleno {
-    const b = new Bodega<Zonas>(capa, "gz", async (r) => { const l = leeTesela(await abreGz(r), new Set(["area", "via", "encuentro"]), new Set()); return { area: traza(l.area), via: traza(l.via), puntos: (l.encuentro ?? []).flatMap((f) => f.trazos.map((t): [number, number] => [t.xy[0]!, t.xy[1]!])) }; }, avisa);
+    const b = new Bodega<Zonas>(capa, "gz", async (r) => { const l = new Map(abreCapas(await abreGz(r), (n) => n === "area" || n === "via" || n === "encuentro").map((k) => [k.nombre, k])); return { area: traza(l.get("area")), via: traza(l.get("via")), puntos: puntosDe(l.get("encuentro")) }; }, avisa);
     return {
         sinVerde: true,
         pinta(c, m, W, H) {
             b.falta = "nada";
-            const z = pareja(Math.round(m.z), zmin, zmax), n = 2 ** z, E = m.escala, L = E / n, t = temaDe(), puntos: [number, number][] = [];
-            for (let y = Math.max(0, Math.floor((m.y - H / 2 / E) * n)); y <= Math.min(n - 1, Math.floor((m.y + H / 2 / E) * n)); y++) for (let x = Math.max(0, Math.floor((m.x - W / 2 / E) * n)); x <= Math.min(n - 1, Math.floor((m.x + W / 2 / E) * n)); x++) {
+            const z = pareja(Math.round(m.z), zmin, zmax), { n, x: mx, x0, x1, y0, y1 } = aLaVista(m, W, H, z), E = m.escala, L = E / n, t = temaDe(), puntos: [number, number][] = [];
+            for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
                 let v = b.pide(z, x, y), k = 0;
                 // Mientras llega se agranda la del nivel anterior.
                 if (v === undefined) for (k = 1; z - k >= zmin; k++) { v = b.ve(z - k, x >> k, y >> k); if (v) break; }
                 if (!v) continue;
-                const X = (x / n - m.x) * E + W / 2, Y = (y / n - m.y) * E + H / 2, q = 2 ** k;
+                const X = (x / n - mx) * E + W / 2, Y = (y / n - m.y) * E + H / 2, q = 2 ** k;
                 c.save(); c.beginPath(); c.rect(X, Y, L + 0.5, L + 0.5); c.clip(); c.translate(X - (x % q) * L, Y - (y % q) * L); c.scale(L * q, L * q);
                 c.fillStyle = c.strokeStyle = capa === "tsunami" ? TSUNAMI[t] : PROTEGIDA[t];
                 c.globalAlpha = capa === "tsunami" ? 0.55 : 0.36; c.fill(v.area, "evenodd");
