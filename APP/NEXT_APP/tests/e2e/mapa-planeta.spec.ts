@@ -18,6 +18,14 @@ const planeta: Planeta = {
     sismos: { ...bien("USGS y EMSC"), lista: Array.from({ length: 7 }, (_, i) => sismo(i)) },
     tsunami: { ...bien("PTWC y NTWC"), avisos: [] },
     fuego: { ...bien("NASA FIRMS"), v: "a1b2c3d4", hecho: T - 10, horas: 24, total: 57_772, zonas: [{ la: 7.83, lo: 24.22, d: "a 200 km de Ouadda, República Centroafricana", n: 1421, p: 515, u: T - 200 }] },
+    cortes: {
+        ...bien(""), cerrados: 1, aMedias: 1, obras: 778, sinLugar: 34, paises: ["ar", "es"],
+        lista: [
+            { id: "es-dgt:1", e: "cerrado", titulo: "No se pasa: derrumbe", lugar: "A-1604, km 13,5, Sabiñánigo", de: "Lo informa la DGT", t: T - 120, nota: "", pais: "es", enlace: null, la: 42.4, lo: -0.3 },
+            { id: "es-dgt:3", e: "a-medias", titulo: "Se pasa a medias: nieve", lugar: "A-139, Benasque", de: "Lo informa la DGT", t: T - 30, nota: "Solo a ciertas horas.", pais: "es", enlace: "https://www.dgt.es/x", la: 42.6, lo: 0.5 },
+        ],
+        aChile: [{ id: "ar-rutas:9", e: "cerrado", titulo: "No se pasa: sin causa informada", lugar: "Ruta Nacional 150, San Juan, Arrequintin a límite con Chile", de: "Lo informa Vialidad Nacional de Argentina", t: T - 300, nota: "", pais: "ar", enlace: null }],
+    },
 };
 const cuadro = { c: [100, 5], n: [3, 1], p: [9, 2], e: [1, 90], s: [0, 1] };
 
@@ -44,7 +52,7 @@ test("se pasa a todo el mundo y se vuelve; mirando Chile no se baja nada del mun
     const pedidos = await abre(page);
     await expect(alcance(page, "Chile")).toBeChecked(); await expect(titulo(page)).toHaveText("Todo Chile"); expect(pedidos).toEqual([]);
     await page.locator(".mp-alcance").getByText("Todo el mundo").click();
-    await expect(titulo(page)).toHaveText("Todo el mundo"); await expect(page.locator(".mp-mundo .mp-nombre")).toHaveText(["Lo más grave", "Sismos", "Fuego"]);
+    await expect(titulo(page)).toHaveText("Todo el mundo"); await expect(page.locator(".mp-mundo .mp-nombre")).toHaveText(["Lo más grave", "Sismos", "Fuego", "Cortes de ruta"]);
     await expect(page.locator(".mp-busca")).toBeVisible(); await expect(page.locator(".mp-suelo, .mp-hora")).toHaveCount(0); expect(hash(page)).toBe("#mundo=graves");
     await expect(page.locator(".mp-mundo")).toContainText("No reemplaza a la autoridad de cada país."); await expect(page.locator(".mp-mundo")).toContainText("Esto no es una alerta oficial");
     await page.locator(".mp-alcance").getByText("Chile", { exact: true }).click();
@@ -90,10 +98,22 @@ test("buscar una comuna desde el mundo vuelve a Chile", async ({ page }) => {
 });
 
 test("sin datos lo dice y no muestra un cero; en fuego, que el mapa vacío no es que no haya incendios", async ({ page }) => {
-    const sin: Planeta = { ...planeta, graves: { ...falta("No hay dato de lo más grave."), lista: [] }, sismos: { ...falta("No hay dato de sismos."), lista: [] }, fuego: { ...planeta.fuego, ...falta("No hay dato de focos."), v: null, total: 0, zonas: [] } };
+    const sin: Planeta = { ...planeta, graves: { ...falta("No hay dato de lo más grave."), lista: [] }, sismos: { ...falta("No hay dato de sismos."), lista: [] }, fuego: { ...planeta.fuego, ...falta("No hay dato de focos."), v: null, total: 0, zonas: [] }, cortes: { ...planeta.cortes, ...falta("No hay dato de cortes."), cerrados: 0, aMedias: 0, obras: 0, sinLugar: 0, paises: [], lista: [], aChile: [] } };
     await abre(page, "#mundo=fuego", sin);
-    await expect(page.locator(".mp-mundo .mp-cifra")).toHaveText([/Sin datos por ahora/, /Sin datos por ahora/, /Sin datos por ahora/]); await expect(page.locator(".mp-mundo .mp-cifra b")).toHaveCount(0);
+    await expect(page.locator(".mp-mundo .mp-cifra")).toHaveText(Array(4).fill(/Sin datos por ahora/)); await expect(page.locator(".mp-mundo .mp-cifra b")).toHaveCount(0);
     await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No hay dato de focos."); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("Que el mapa esté vacío no significa que no haya incendios.");
+});
+
+test("los cortes dicen quién los informa, y que de Chile no se sabe", async ({ page }) => {
+    await abre(page, "#mundo=cortes"); await expect(elige(page, "Cortes de ruta")).toBeChecked(); const caja = page.locator(".mp-mundo .mp-zonas");
+    await expect(lineas(page)).toHaveText([/^A-1604, km 13,5, Sabiñánigo, España.*No se pasa: derrumbe\. Lo informa la DGT, a las/, /^A-139, Benasque, España.*Se pasa a medias: nieve/]);
+    await expect(caja).toContainText("De Chile todavía no hay una fuente de cortes que se pueda usar. No sabemos si hay."); await expect(caja).toContainText("Hacia Chile, según Argentina: Ruta Nacional 150"); await expect(caja).toContainText("No se muestran 778 obras");
+    await lineas(page).nth(1).click(); await expect(titulo(page)).toHaveText("Se pasa a medias: nieve"); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Solo a ciertas horas"); expect(hash(page)).toBe("#mundo=cortes&en=42.60,0.50");
+});
+
+test("con una respuesta guardada de antes, sin cortes, lo demás sigue", async ({ page }) => {
+    const { cortes: _, ...vieja } = planeta; await abre(page, "#mundo=cortes", vieja as Planeta);
+    await expect(page.locator(".mp-mundo .mp-cifra b")).toHaveCount(3); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No sabemos si hay caminos cerrados");
 });
 
 test("si el servidor no contesta también lo dice", async ({ page }) => {

@@ -98,6 +98,8 @@ export function Mapa({ contorno, centros, norma }: Props) {
     useEffect(() => { if (leida && location.hash !== enlace) history.replaceState(history.state, "", enlace || location.pathname); }, [leida, enlace]);
 
     /* El mapa vive fuera de React: aquí se crea una vez y abajo se le cambia lo que pinta. */
+    // Los nombres de las 346 comunas se arman al tocar el buscador: eran un tercio de la página y casi nadie los usa al llegar.
+    const [buscando, setBuscando] = useState(false);
     const [limites, setLimites] = useState<Limites | null>(null), zonasAhora = useMemo(() => (limites && !este ? zonasDe(ver, datos, limites.comunas, porCodigo, ahoraMin(), norma) : null), [limites, este, ver, datos, porCodigo, norma]);
     const zonasAntes = useMemo(() => (este && diaria ? zonasDePeriodo(diaria, este, otro, porCodigo) : null), [diaria, este, otro, porCodigo]), zonas = este ? zonasAntes : zonasAhora;
     useEffect(() => {
@@ -261,8 +263,8 @@ export function Mapa({ contorno, centros, norma }: Props) {
                 <form className="mp-busca" onSubmit={busca}>
                     <label htmlFor={`${id}b`}>Comuna o coordenadas</label>
                     <button type="button" className="mp-aqui" onClick={() => { setAviso(""); propia.pide(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.500" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22" /></svg>Usar mi ubicación</button>
-                    <input id={`${id}b`} name="lugar" list={`${id}l`} autoComplete="off" enterKeyHint="search" aria-describedby={`${id}a`} />
-                    <datalist id={`${id}l`}>{centros.map((c) => <option key={c[0]} value={c[1]} />)}</datalist>
+                    <input id={`${id}b`} name="lugar" list={`${id}l`} onFocus={() => setBuscando(true)} autoComplete="off" enterKeyHint="search" aria-describedby={`${id}a`} />
+                    <datalist id={`${id}l`}>{buscando && centros.map((c) => <option key={c[0]} value={c[1]} />)}</datalist>
                     <button type="submit" className="boton lleno">Ir</button>
                     <p id={`${id}a`} role="status">{aviso || diceUbicacion(propia.u) || "Esta página no manda tu ubicación exacta."}</p>
                     <SinUbicacion {...propia} otra="También puedes escribir tu comuna." />

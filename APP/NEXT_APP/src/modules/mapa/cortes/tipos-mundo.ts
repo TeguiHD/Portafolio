@@ -1,6 +1,7 @@
 /** Lo que el paso aparte deja escrito y la web entrega: cortes de ruta de los países que los publican con permiso de uso. */
 import type { Minuto } from "../tipos";
 
+export const SIN_CORTES = "Ahora no contesta ninguna fuente de cortes. No sabemos si hay caminos cerrados.";
 export interface CorteDicho {
     id: string;
     e: "cerrado" | "a-medias";

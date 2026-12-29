@@ -58,7 +58,7 @@ export function useMundo(mapa: RefObject<Lienzo | null>): Mundo {
         if (!datos) return [];
         if (ver === "graves") return [pintaGraves(datos.graves.lista)];
         if (ver === "sismos") return [pintaSismosMundo(datos.sismos.lista, ahoraMin())];
-        if (ver === "cortes") return [pintaCortes(datos.cortes.lista)];
+        if (ver === "cortes") return [pintaCortes(datos.cortes?.lista ?? [])];
         return ver === "fuego" && focos ? [focos.pintura] : [];
     }, [ver, datos, focos]);
 

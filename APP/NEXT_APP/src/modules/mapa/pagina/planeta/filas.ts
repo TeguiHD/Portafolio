@@ -1,6 +1,6 @@
 /** Las cuatro filas de «Todo el mundo»: el mismo esqueleto que las de Chile, con lo que entrega /api/mapa/planeta. */
 import type { Minuto } from "../../tipos";
-import type { CorteMundo } from "../../cortes/tipos-mundo";
+import { SIN_CORTES, type CorteMundo } from "../../cortes/tipos-mundo";
 import type { Estado, Grave, Magnitud, Planeta, SismoMundo } from "../../planeta/tipos";
 import type { Zona } from "../../planeta/paquete";
 import { BAJANDO, cuando, mayuscula, num, uno } from "../filas";
@@ -87,9 +87,10 @@ const raya = (l: readonly Item[], alto: (i: number) => number): Raya[] => l.map(
 
 /** `undefined` mientras llega; `null` si el servidor no contestó. */
 export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto): FilaMundo[] {
+    // Una respuesta guardada antes de que existieran los cortes llega sin ellos: se dice que no hay dato y lo demás sigue.
     const arma = (id: VerMundo, e: Estado | undefined, llena: () => Pick<FilaMundo, "cifra" | "unidad" | "nota" | "rayas" | "items" | "regla" | "cuantos" | "deChile">): FilaMundo => {
         const base = { id, origen: ORIGEN[id] };
-        if (!e || e.estado === "sin-dato") return { ...base, cifra: null, unidad: p === undefined ? BAJANDO : "Sin datos por ahora", nota: "", rayas: [], items: [], regla: "", cuantos: "", aviso: e?.dice ?? (p === null ? SIN_RESPUESTA : ""), hasta: null };
+        if (!e || e.estado === "sin-dato") return { ...base, cifra: null, unidad: p === undefined ? BAJANDO : "Sin datos por ahora", nota: "", rayas: [], items: [], regla: "", cuantos: "", aviso: e?.dice ?? (p === null ? SIN_RESPUESTA : p ? SIN_CORTES : ""), hasta: null };
         const f = llena();
         // Lo atrasado se dice en la fila, no solo al abrirla.
         return { ...base, ...f, nota: e.estado === "atrasada" && e.hasta !== null ? `Dato de ${fecha(e.hasta, ahora).replace(/^a /, "")}. ${f.nota}` : f.nota, aviso: e.dice, origen: { n: e.fuente || ORIGEN[id].n, url: id === "graves" && e.respaldo ? ORIGEN.sismos.url : ORIGEN[id].url }, hasta: e.hasta };

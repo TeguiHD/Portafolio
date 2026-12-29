@@ -2,6 +2,7 @@
  * Cada capa del mundo con su fuente principal, su respaldo, cuántos minutos puede tener el dato y qué se dice si no hay ninguno. Los minutos
  * salen de una regla escrita antes de medir: tres veces el ritmo de la fuente o su atraso medido más un ciclo, el mayor de los dos.
  */
+import { SIN_CORTES } from "../cortes/tipos-mundo";
 import { conRespaldo, type Capa, type Pedir } from "./comun";
 import { juntar, pedirEonet, pedirGdacs, type Evento } from "./eventos";
 import { completar, FIRMS, Focos, pedirFirms } from "./focos";
@@ -13,7 +14,7 @@ export const SIN_DATO = {
     sismos: "Ahora no pudimos leer ningún catálogo de sismos del mundo.",
     focos: "Ahora no pudimos leer los satélites que ven fuego. Que el mapa esté vacío no significa que no haya incendios.",
     eventos: "Ahora no pudimos armar la lista de lo más grave.",
-    cortes: "Ahora no contesta ninguna fuente de cortes. No sabemos si hay caminos cerrados.",
+    cortes: SIN_CORTES,
     tsunami: "Ahora no contestan los centros de tsunami. En Chile, consulta al SHOA.",
 } as const;
 type Reloj = () => number;
