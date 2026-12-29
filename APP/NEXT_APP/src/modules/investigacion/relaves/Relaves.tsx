@@ -13,7 +13,7 @@ const CUANTAS = ["Ninguno", "Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Si
 export function Relaves() {
     const [cual, setCual] = useState(0), [marca, setMarca] = useState(12), [hechas, setHechas] = useState<Record<string, number>>({}), id = useId(), lamina = useRef<SVGSVGElement>(null);
     const d = DERRAMES[cual]!, tuya = hechas[d.id], visto = tuya !== undefined, km = visto ? tuya : (marca / PASOS) * d.largo, va = tramo(d, km / d.largo), [x, y] = va.at(-1)!;
-    const faltan = DERRAMES.filter((r) => hechas[r.id] === undefined), listo = faltan.length === 0;
+    const faltan = DERRAMES.filter((r) => hechas[r.id] === undefined), listo = faltan.length === 0, cerca = DERRAMES.filter((r) => acierta((hechas[r.id] ?? 0) / r.real)).length;
     const toca = (e: PointerEvent) => {
         if (visto || (e.type === "pointermove" && !e.buttons)) return;
         const c = lamina.current!.getBoundingClientRect();
@@ -46,7 +46,7 @@ export function Relaves() {
                 </div>
                 <div className="rl-sigue">
                     {!visto ? <button type="button" className="boton lleno" onClick={() => setHechas({ ...hechas, [d.id]: km })}>Ver hasta dónde llegó</button>
-                        : listo ? <p>{CUANTAS[DERRAMES.filter((r) => acierta(hechas[r.id]! / r.real)).length]} de tus ocho quedaron entre la mitad y el doble. Del cálculo, tres.</p>
+                        : listo ? <p>{CUANTAS[cerca]} de tus ocho {cerca < 2 ? "quedó" : "quedaron"} entre la mitad y el doble. Del cálculo, tres.</p>
                             : <button type="button" className="boton lleno" onClick={sigue}>Otro derrame</button>}
                 </div>
             </div>

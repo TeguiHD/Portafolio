@@ -6,6 +6,7 @@ const fila = (page: Page, n: string) => page.locator(".rl-dice dl > div", { hasT
 
 test("se marca tocando el valle o con el teclado, y al ver aparece la huella con las tres distancias", async ({ page }) => {
     await page.goto("/investigacion/relaves");
+    await page.locator(".rl-lamina").evaluate((e) => e.scrollIntoView({ block: "center" }));
     const antes = Number(await marca(page).inputValue()), c = (await page.locator(".rl-lamina svg").boundingBox())!;
     await page.mouse.click(c.x + c.width * 0.35, c.y + c.height * 0.55);
     const tocado = Number(await marca(page).inputValue()); expect(tocado).toBeGreaterThan(antes);
