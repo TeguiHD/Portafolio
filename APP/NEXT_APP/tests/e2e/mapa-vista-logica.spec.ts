@@ -26,6 +26,8 @@ test("coordenadas: se leen como las copia la gente, de cualquier parte; sin sign
         expect(p!.la, t).toBeCloseTo(-33.4489, 3); expect(p!.lo, t).toBeCloseTo(-70.6693, 3);
     }
     expect(leePunto("-27.1127, -109.3497"), "Isla de Pascua").not.toBeNull();
+    expect(leePunto("18.9402, 72.8356"), "Bombay, o el mar frente a Arica: guarda las dos").toEqual({ la: -18.9402, lo: -72.8356, tal: { la: 18.9402, lo: 72.8356 } }); expect(leePunto("-33.45, -70.66")).toEqual({ la: -33.45, lo: -70.66 });
+    expect(leeEnlace("#en=18.9402,72.8356&z=16").en, "en un enlace el signo es el que dice").toEqual({ la: 18.9402, lo: 72.8356, z: 16 });
     for (const t of ["", "Ñuñoa", "1 2", "48, 2", "-33.45", "-33.45, -70.66, 5", "200, 300"]) expect(leePunto(t), t).toBeNull();
     for (const [t, la, lo] of [["40.71, -74.00", 40.71, -74], ["35.6812, 139.7671", 35.6812, 139.7671], ["48,8566; 2,3522", 48.8566, 2.3522], ["35.6812 N 139.7671 E", 35.6812, 139.7671], ["40°42'46\" N, 74°0'22\" O", 40.7128, -74.0061]] as const) { const p = leePunto(t); expect(p?.la, t).toBeCloseTo(la, 3); expect(p?.lo, t).toBeCloseTo(lo, 3); }
 });

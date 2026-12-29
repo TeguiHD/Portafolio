@@ -59,7 +59,7 @@ export class Afuera {
         const reloj = new AbortController(), t = setTimeout(() => reloj.abort(), PLAZO), corta = () => reloj.abort();
         senal.addEventListener("abort", corta, { once: true });
         try {
-            const r = await fetch(direccion(z, x, y), { signal: reloj.signal, credentials: "omit", mode: "cors" });
+            const r = await fetch(direccion(z, x, y), { signal: reloj.signal, credentials: "omit", referrerPolicy: "no-referrer" });
             if (r.status === 204) return [];
             if (!r.ok) throw new Error(`OpenFreeMap respondió ${r.status}`);
             const b = await lee(r);

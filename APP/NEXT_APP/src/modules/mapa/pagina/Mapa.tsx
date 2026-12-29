@@ -113,7 +113,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
         return () => { vivo = false; if (ocioso) cancelIdleCallback(k); else clearTimeout(k); };
     }, []);
     const toque = useRef(0), fuera = useRef(alMundo), depositos = useRef<Relave[] | null>(null);
-    const alTocar = useCallback((la: number, lo: number, cerca?: number) => {
+    const alTocar = useCallback((la: number, lo: number, cerca?: number, /** Escrito sin signo: si en Chile no cae en una comuna, es este otro punto. */ tal?: { la: number; lo: number }) => {
         if (enMundo.current) { enMundo.current(la, lo); return; }
         const este = ++toque.current, m = mapa.current, r = m && depositos.current ? relaveEn(depositos.current, m, ...m.aPantalla(la, lo)) : null;
         setRelave(r);
@@ -123,8 +123,8 @@ export function Mapa({ contorno, centros, norma }: Props) {
             const x = comunas.de(la, lo, 6);
             if (este !== toque.current) return;
             setAviso("");
-            if (x) setLugar({ n: x.n, la, lo, comuna: x.c, ...(z >= DE_CERCA && { z }) });
-            else if (cerca !== undefined) fuera.current({ la, lo, z: cerca });
+            if (x) { setLugar({ n: x.n, la, lo, comuna: x.c, ...(z >= DE_CERCA && { z }) }); if (tal) m?.va(la, lo, cerca); }
+            else if (cerca !== undefined) fuera.current({ ...(tal ?? { la, lo }), z: cerca });
         }, () => setAviso("No se pudieron bajar los límites de las comunas. Vuelve a tocar."));
     }, []);
     useEffect(() => { fuera.current = alMundo; });
@@ -225,7 +225,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
         e.preventDefault();
         const texto = String(new FormData(e.currentTarget).get("lugar") ?? ""), q = limpia(texto), p = leePunto(texto);
         if (!q) return;
-        if (p) { aChile(); alTocar(p.la, p.lo, 16); mapa.current?.va(p.la, p.lo, 16); return; }
+        if (p) { aChile(); alTocar(p.la, p.lo, 16, p.tal); if (!p.tal) mapa.current?.va(p.la, p.lo, 16); return; }
         const c = centros.find((x) => limpia(x[1]) === q) ?? centros.find((x) => limpia(x[1]).startsWith(q));
         if (!c) { setAviso(/\d/.test(q) ? "Esas coordenadas no se entienden. Van así: -33.45, -70.67" : "No hay una comuna con ese nombre."); return; }
         aChile(); setAviso(""); toque.current++; setLugar({ n: c[1], la: c[2], lo: c[3], comuna: c[0] }); mapa.current?.va(c[2], c[3], 9);

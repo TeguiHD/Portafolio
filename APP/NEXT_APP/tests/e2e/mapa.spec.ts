@@ -67,6 +67,7 @@ test("se llega por nombre, por coordenadas o por un enlace, y lo que cae fuera d
     await caja.fill("33°27'S 70°40'O"); await ir.click(); await expect(lugar(page)).toHaveText("Santiago");
     await caja.fill("12, 34, 56"); await ir.click(); await expect(page.locator(".mp-busca [role=status]:not(.ub-voz)")).toContainText("no se entienden"); await expect(lugar(page)).toHaveText("Santiago");
     await caja.fill("48.85, 2.35"); await ir.click(); await expect(lugar(page)).toHaveText("48.85000, 2.35000"); await expect(page.locator(".mp-mundo")).toBeVisible(); await expect.poll(() => new URL(page.url()).hash).toBe("#mundo=graves&en=48.85000,2.35000&z=16");
+    await caja.fill("18.9402, 72.8356"); await ir.click(); await expect(lugar(page), "Bombay, no el mar frente a Arica").toHaveText("18.94020, 72.83560"); await caja.fill("33.45, 70.67"); await ir.click(); await expect(lugar(page)).toHaveText("Santiago");
     await caja.fill("temuco"); await ir.click(); await expect(lugar(page)).toHaveText("Temuco"); await expect(page.locator(".mp-mundo")).toHaveCount(0);
 });
 

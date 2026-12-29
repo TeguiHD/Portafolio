@@ -18,7 +18,7 @@ export const DE_CERCA = 13;
 const enRango = (la: number, lo: number) => Number.isFinite(la) && Number.isFinite(lo) && la <= -17 && la >= -90 && lo >= -110 && lo <= -53;
 
 export function leeEnlace(hash: string): Vista {
-    const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("ver") as Indicador, paso = Number(q.get("h")), z = Number(q.get("z")), en = leePunto(q.get("en") ?? "");
+    const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("ver") as Indicador, paso = Number(q.get("h")), z = Number(q.get("z")), p = leePunto(q.get("en") ?? ""), en = p && (p.tal ?? { la: p.la, lo: p.lo });
     return { ver: INDICADORES.includes(ver) ? ver : "fuego", en: en && Number.isInteger(z) && z >= DE_CERCA && z <= 18 ? { ...en, z } : en, paso: Number.isInteger(paso) && paso > 0 && paso < 64 ? paso : 0, fechas: leeFechas(q), fondo: esCapa(q.get("fondo")) ? (q.get("fondo") as Capa) : "relieve" };
 }
 
@@ -34,11 +34,12 @@ export function escribeEnlace(v: Vista): string {
 
 /**
  * Coordenadas como las copia la gente: «-33.4489, -70.6693», «-33,4489; -70,6693», «33.45 S 70.67 O», «33°26'56" S, 70°40'09" O».
- * De cualquier parte del mundo; sin signo ni letra se entienden de Chile si ahí caen. Null si no son coordenadas.
+ * De cualquier parte del mundo. Sin signo ni letra se dan vuelta si podrían ser de Chile, y `tal` guarda las que se escribieron: «18.94, 72.83» puede ser
+ * el mar frente a Arica o Bombay, y eso lo decide quien sabe si ahí hay una comuna. Null si no son coordenadas.
  */
-export function leePunto(texto: string): { la: number; lo: number } | null {
+export function leePunto(texto: string): { la: number; lo: number; tal?: { la: number; lo: number } } | null {
     const t = texto.trim().toUpperCase().replace(/[−–]/g, "-"), grados = [...t.matchAll(/(-?\d{1,3})\s*°\s*(\d{1,2})\s*['’′]\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["”″]|''))?\s*([NSOWE])?/g)];
-    let a: number, b: number;
+    let a: number, b: number, tal: { la: number; lo: number } | undefined;
     if (grados.length === 2) {
         const v = grados.map(([, g, m, s, l]) => { const x = Math.abs(Number(g)) + Number(m) / 60 + Number((s ?? "0").replace(",", ".")) / 3600; return l === "N" || l === "E" ? x : g!.startsWith("-") || l ? -x : x; });
         [a, b] = v as [number, number];
@@ -49,11 +50,11 @@ export function leePunto(texto: string): { la: number; lo: number } | null {
         if (m[2] === "S") a = -Math.abs(a);
         if (m[4] === "O" || m[4] === "W") b = -Math.abs(b);
         // Sin signo ni letra, en Chile son sur y oeste.
-        if (!m[2] && !m[4] && a > 0 && b > 0 && enRango(-a, -b)) { a = -a; b = -b; }
+        if (!m[2] && !m[4] && a > 0 && b > 0 && enRango(-a, -b)) { tal = { la: a, lo: b }; a = -a; b = -b; }
         // Lejos de Chile, dos números enteros sueltos pueden ser cualquier cosa.
         if (!enRango(a, b) && !(/[.,°]/.test(m[1]!) && /[.,°]/.test(m[3]!))) return null;
     }
-    return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { la: a, lo: b } : null;
+    return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { la: a, lo: b, ...(tal && { tal }) } : null;
 }
 
 /**

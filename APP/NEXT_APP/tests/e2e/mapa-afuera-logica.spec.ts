@@ -41,7 +41,7 @@ test.describe("lo que se le pide a OpenFreeMap", () => {
         const [c] = capas(p, () => true); c!.lee(0); expect(c!.nombre).toBe("vias"); expect(c!.de(c!.claves.indexOf("k"))).toBe(VIA.calle);
         // El cuarto de abajo a la derecha es el último de los cuatro.
         expect([...(await a.trae("casas", 15, 11, 19, nunca()))]).toEqual([4]); expect([...(await a.trae("casas", 15, 10, 18, nunca()))]).toEqual([1]);
-        expect(n.pedidas).toEqual(["https://tiles.openfreemap.org/planet/latest/14/5/9.pbf"]); expect(direccion(1, 2, 3)).toBe("https://tiles.openfreemap.org/planet/latest/1/2/3.pbf"); expect(n.opciones[0]!.credentials).toBe("omit");
+        expect(n.pedidas).toEqual(["https://tiles.openfreemap.org/planet/latest/14/5/9.pbf"]); expect(direccion(1, 2, 3)).toBe("https://tiles.openfreemap.org/planet/latest/1/2/3.pbf"); expect(n.opciones[0]).toMatchObject({ credentials: "omit", referrerPolicy: "no-referrer" });
     });
     test("lo raro falla y no queda guardado: otro estado, algo que no es una tesela, una demasiado grande", async () => {
         const malas = [cuerpo(TESELA, 500), cuerpo(TESELA, 404), cuerpo(new TextEncoder().encode("<html>")), cuerpo(new Uint8Array(3_100_000))];
