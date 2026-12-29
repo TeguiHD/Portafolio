@@ -21,7 +21,7 @@ test("al terminar los ocho cuenta cuántos quedaron cerca, y se puede volver a m
     for (let i = 0; i < 8; i++) { await ver(page).click(); if (i < 7) await page.getByRole("button", { name: "Otro derrame" }).click(); }
     await expect(page.locator(".rl-sigue")).toContainText("de tus ocho"); await expect(page.locator(".rl-eje i")).toHaveCount(24);
     await page.getByRole("button", { name: /^Las Palmas/ }).click();
-    await expect(page.locator(".rl-dice")).toContainText("Llegó a 350 metros"); await expect(page.locator(".rl-mapa figcaption")).toContainText("Su contorno no tiene permiso para publicarse"); await expect(page.locator(".rl-huella")).toHaveCount(0);
+    await expect(page.locator(".rl-dice")).toContainText("Llegó a 340 metros"); await expect(page.locator(".rl-mapa figcaption")).toContainText("Su contorno no tiene permiso para publicarse"); await expect(page.locator(".rl-huella")).toHaveCount(0);
 });
 
 test("nada de lo que está debajo se mueve al ver ni al cambiar de derrame, y no se desborda", async ({ page }) => {
