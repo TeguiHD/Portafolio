@@ -1,11 +1,13 @@
 "use client";
 
 import { createElement, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { alPermitir, diceRadio, pasosParaPermitir, ubica, type Motivo, type Punto, type Ubicacion } from "@/lib/ubicacion";
+import { alPermitir, diceRadio, haceCuanto, pasosParaPermitir, ubica, type Motivo, type Punto, type Ubicacion } from "@/lib/ubicacion";
 import "./ubicame.css";
 
 /** Con un radio mayor no se sabe ni la comuna: no sirve para decir qué queda cerca. */
 export const LEJOS_M = 5000;
+/** Hasta aquí se sabe en qué calle está; más allá, solo en qué sector. */
+export const CERCA_M = 100;
 
 /** Pedir la ubicación desde un botón. Entrega cada lectura, también las que la afinan. */
 export function useUbicacion(alUbicar: (p: Punto) => void) {
@@ -21,14 +23,15 @@ export function useUbicacion(alUbicar: (p: Punto) => void) {
 /** Una línea con lo que está pasando. */
 export function diceUbicacion(u: Ubicacion | null): string {
     if (!u || u.e === "falla") return "";
-    if (u.e === "pidiendo") return u.permiso ? "El navegador te pregunta si la permites." : "Buscando dónde estás…";
-    return `Ubicación ${u.p.m > LEJOS_M ? "muy aproximada" : "lista"}, con un error de unos ${diceRadio(u.p.m)}.`;
+    if (u.e === "pidiendo") return `${u.permiso ? "El navegador te pregunta si la permites." : "Buscando dónde estás…"}${u.tarda ? " Si no aparece, escribe tu comuna." : ""}`;
+    const hace = haceCuanto(u.p.cuando);
+    return `Ubicación ${u.p.m > LEJOS_M ? "muy aproximada" : u.p.m > CERCA_M ? "aproximada" : "lista"}, con un error de unos ${diceRadio(u.p.m)}.${hace ? ` Es de ${hace}.` : ""}`;
 }
 
 const FALLAS: Record<Motivo, string> = {
     bloqueada: "La ubicación está bloqueada para este sitio.",
     "sin-permiso": "Sin tu permiso no se puede saber dónde estás.",
-    apagada: "El equipo no entrega su ubicación. Enciéndela en sus ajustes.",
+    apagada: "El equipo no entrega la ubicación: puede estar apagada o bloqueada para este sitio.",
     demora: "El equipo no alcanzó a ubicarse.",
     "sin-soporte": "Este navegador no entrega la ubicación.",
 };
@@ -41,7 +44,7 @@ export function SinUbicacion({ u, pide, olvida, otra }: { u: Ubicacion | null; p
             <p className="ub-voz" role="status">{por && `${FALLAS[por]} ${otra}`}</p>
             {por && (
                 <div className="ub-falla">
-                    <p>{FALLAS[por]} {por === "bloqueada" && !conNativo ? pasosParaPermitir(navigator.userAgent) : ""} {otra}</p>
+                    <p>{FALLAS[por]} {(por === "bloqueada" || por === "apagada") && !conNativo ? pasosParaPermitir(navigator.userAgent) : ""} {otra}</p>
                     <div>
                         {conNativo ? <ControlNativo pide={pide} /> : por !== "sin-soporte" && <button type="button" className="boton linea" onClick={pide}>Volver a intentar</button>}
                         <button type="button" className="boton linea" onClick={olvida}>Cerrar</button>

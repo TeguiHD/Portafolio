@@ -66,7 +66,7 @@ test("se llega por nombre, por coordenadas o por un enlace, y un lugar fuera de 
 
 test("con mi ubicación llega a la comuna, dice qué tan fina es y el enlace no la lleva", async ({ browser }) => {
     const c = await browser.newContext({ permissions: ["geolocation"], geolocation: { latitude: -33.04123, longitude: -71.60456, accuracy: 38 } }), page = await c.newPage(), salen: string[] = [];
-    page.on("request", (r) => salen.push(r.url() + (r.postData() ?? ""))); await abre(page); await expect(page.locator(".mp-busca")).toContainText("Tu ubicación exacta no sale de tu equipo.");
+    page.on("request", (r) => salen.push(r.url() + (r.postData() ?? ""))); await abre(page); await expect(page.locator(".mp-busca")).toContainText("Esta página no manda tu ubicación exacta.");
     await page.getByRole("button", { name: "Usar mi ubicación" }).click(); await expect(lugar(page)).toHaveText("Valparaíso"); await expect(page.locator(".mp-busca")).toContainText("Ubicación lista, con un error de unos 40 m.");
     await expect.poll(() => new URL(page.url()).hash).toMatch(/en=/); const [la, lo] = /en=([-\d.]+),([-\d.]+)/.exec(page.url())!.slice(1).map(Number) as [number, number];
     expect(Math.hypot(la + 33.04123, lo + 71.60456), "el enlace lleva el centro de la comuna").toBeGreaterThan(0.001); expect(salen.filter((u) => /33[.,]0412|71[.,]6045/.test(u)), "ningún pedido lleva el punto").toEqual([]);

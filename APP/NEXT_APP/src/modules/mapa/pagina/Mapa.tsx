@@ -237,7 +237,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
                     <input id={`${id}b`} name="lugar" list={`${id}l`} autoComplete="off" enterKeyHint="search" aria-describedby={`${id}a`} />
                     <datalist id={`${id}l`}>{centros.map((c) => <option key={c[0]} value={c[1]} />)}</datalist>
                     <button type="submit" className="boton lleno">Ir</button>
-                    <p id={`${id}a`} role="status">{aviso || diceUbicacion(propia.u) || "Tu ubicación exacta no sale de tu equipo."}</p>
+                    <p id={`${id}a`} role="status">{aviso || diceUbicacion(propia.u) || "Esta página no manda tu ubicación exacta."}</p>
                     <SinUbicacion {...propia} otra="También puedes escribir tu comuna." />
                 </form>
                 <div className="mp-donde"><h2>{lugar ? lugar.n : "Todo Chile"}</h2>{lugar && <button type="button" className="boton linea" onClick={vuelve}>Todo Chile</button>}<Compartir ruta={`/mapa${enlace}`} titulo={`${NOMBRES[ver]} en ${lugar?.n ?? "Chile"}`} /></div>

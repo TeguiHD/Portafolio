@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { diceRadio, pasosParaPermitir, ubica, type Navegador, type Ubicacion } from "../../src/lib/ubicacion";
+import { diceRadio, haceCuanto, pasosParaPermitir, ubica, type Navegador, type Ubicacion } from "../../src/lib/ubicacion";
 
 /** Pedir la ubicación: cada forma en que puede salir mal tiene su nombre, y ninguna deja a la persona esperando sin saber por qué. */
 type Estado = "granted" | "prompt" | "denied";
@@ -36,6 +36,15 @@ test("una lectura peor no reemplaza a una mejor, y a los segundos deja de buscar
 test("si el navegador todavía no pregunta, se dice; al aceptar, se dice que está buscando", async () => {
     const f = new Falso("prompt"), { l } = pide(f); await turno(); expect(l.at(-1)).toEqual({ e: "pidiendo", permiso: true });
     f.cambia("granted"); expect(l.at(-1)).toEqual({ e: "pidiendo", permiso: false }); f.da(-33, -71, 20); expect(l.at(-1)).toMatchObject({ e: "lista" }); expect(f.oyentes.size, "no quedan oyentes sueltos").toBe(0);
+});
+test("si nadie contesta el aviso, a los segundos se ofrece la salida a mano y el aviso sigue sirviendo", async () => {
+    const f = new Falso("prompt"), l: Ubicacion[] = [], fin = ubica((u) => l.push(u), f.nav(), 30, 25); await turno(); expect(l.at(-1)).toEqual({ e: "pidiendo", permiso: true });
+    await turno(40); expect(l.at(-1)).toEqual({ e: "pidiendo", permiso: true, tarda: true }); expect(f.soltados, "sigue esperando").toHaveLength(0);
+    f.cambia("granted"); expect(l.at(-1)).toEqual({ e: "pidiendo", permiso: false, tarda: true }); f.da(-33, -71, 20); expect(l.at(-1)).toMatchObject({ e: "lista" }); fin();
+    const g = new Falso("granted"), m: Ubicacion[] = []; ubica((u) => m.push(u), g.nav(), 30, 25); g.da(-33, -71, 20); await turno(40); expect(m.at(-1), "con el punto ya puesto no se dice nada más").toMatchObject({ e: "lista" });
+});
+test("una lectura vieja dice de cuándo es", () => {
+    expect([0, 59, 60, 480, 3599, 3600, 90_000].map((s) => haceCuanto(1e12 - s * 1000, 1e12))).toEqual(["", "", "hace 1 min", "hace 8 min", "hace 59 min", "hace más de una hora", "hace más de una hora"]); expect(haceCuanto(2e12, 1e12)).toBe("");
 });
 test("cada forma de fallar tiene su motivo", async () => {
     // Un «no» que llega al tiro no lo dijo nadie: el navegador ni preguntó. Safari dice «prompt» igual.

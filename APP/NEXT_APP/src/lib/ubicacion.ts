@@ -8,12 +8,12 @@ export type Motivo =
     | "bloqueada"
     /** Dijo que no, o cerró el aviso: se puede volver a pedir. */
     | "sin-permiso"
-    /** El sitio tiene permiso, pero el equipo no: la ubicación está apagada o no se la da al navegador. */
+    /** El navegador dice que hay permiso y aun así no llega: apagada en el equipo o, en Safari, bloqueada para este sitio. */
     | "apagada"
     | "demora"
     | "sin-soporte";
 export type Ubicacion =
-    | { e: "pidiendo"; /** El aviso del navegador espera respuesta. */ permiso: boolean }
+    | { e: "pidiendo"; /** El aviso del navegador espera respuesta. */ permiso: boolean; /** Pasaron unos segundos y nada: toca ofrecer la salida a mano. */ tarda?: true }
     | { e: "lista"; p: Punto; /** Sigue buscando una lectura mejor. */ afina: boolean }
     | { e: "falla"; por: Motivo };
 export type Navegador = Pick<Navigator, "geolocation" | "permissions">;
@@ -22,6 +22,8 @@ export type Navegador = Pick<Navigator, "geolocation" | "permissions">;
 const BASTA_M = 50;
 /** Nadie alcanza a leer y cerrar un aviso en este tiempo: si el «no» llega antes, no hubo aviso. Safari dice que puede preguntar aunque esté bloqueada. */
 const SIN_AVISO_MS = 250;
+/** El tiempo límite del navegador recién corre cuando hay permiso. Sin un reloj propio, quien no ve el aviso se queda esperando para siempre. */
+const TARDA_MS = 4000;
 
 const estadoDe = async (nav: Navegador): Promise<PermissionStatus | null> => { try { return await nav.permissions.query({ name: "geolocation" }); } catch { return null; } };
 function puntoDe({ coords: c, timestamp }: GeolocationPosition): Punto | null {
@@ -33,15 +35,16 @@ function puntoDe({ coords: c, timestamp }: GeolocationPosition): Punto | null {
  * Pide la ubicación y avisa cada cambio. Entrega la primera lectura apenas llega y la afina unos segundos: en una emergencia sirve más una
  * aproximada ya que una exacta después. Si el GPS no contesta, prueba con la red. Devuelve cómo dejar de pedirla.
  */
-export function ubica(avisa: (u: Ubicacion) => void, nav: Navegador = navigator, afinaMs = 12_000): () => void {
+export function ubica(avisa: (u: Ubicacion) => void, nav: Navegador = navigator, afinaMs = 12_000, tardaMs = TARDA_MS): () => void {
     const geo = nav.geolocation;
     if (!geo) { avisa({ e: "falla", por: "sin-soporte" }); return () => {}; }
     const desde = Date.now();
-    let vivo = true, mejor: Punto | null = null, mirando: number | null = null, reloj: ReturnType<typeof setTimeout> | undefined, permiso: PermissionStatus | null = null;
+    let vivo = true, mejor: Punto | null = null, mirando: number | null = null, reloj: ReturnType<typeof setTimeout> | undefined, permiso: PermissionStatus | null = null, tarda = false;
     const da = (u: Ubicacion) => { if (vivo) avisa(u); };
-    const alPermiso = () => { if (!mejor && permiso?.state !== "denied") da({ e: "pidiendo", permiso: permiso?.state === "prompt" }); };
+    const alPermiso = () => { if (!mejor && permiso?.state !== "denied") da({ e: "pidiendo", permiso: permiso?.state === "prompt", ...(tarda && { tarda }) }); };
+    const espera = setTimeout(() => { tarda = true; alPermiso(); }, tardaMs);
     const suelta = () => { if (mirando !== null) geo.clearWatch(mirando); mirando = null; clearTimeout(reloj); permiso?.removeEventListener("change", alPermiso); };
-    const cierra = () => { suelta(); vivo = false; };
+    const cierra = () => { suelta(); clearTimeout(espera); vivo = false; };
     const llega = (sigue: boolean) => (g: GeolocationPosition) => {
         const p = puntoDe(g);
         if (!vivo || !p) return;
@@ -83,6 +86,12 @@ export function alPermitir(hace: () => void, nav: Navegador = navigator): () => 
         s.addEventListener("change", mira); quita = () => s.removeEventListener("change", mira);
     });
     return () => { vivo = false; quita(); };
+}
+
+/** Una lectura vieja no es dónde está ahora: desde el minuto se dice de cuándo es. */
+export function haceCuanto(cuando: number, ahora = Date.now()): string {
+    const min = Math.floor((ahora - cuando) / 60_000);
+    return min >= 1 ? (min < 60 ? `hace ${min} min` : "hace más de una hora") : "";
 }
 
 /** «20 m», «1,5 km»: hacia arriba, para no prometer más precisión de la que hay. */
