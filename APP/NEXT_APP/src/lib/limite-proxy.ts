@@ -28,6 +28,8 @@ export function reglaLimite(ruta: string): ReglaLimite {
     if (ruta.startsWith("/api/amigo-secreto")) return { categoria: "api", cuenta: "amigo", limite: 240, ventanaMs: MINUTO };
     // Los avisos de Mercado Pago llegan todos de las mismas pocas direcciones: con el contador general, un día movido los rechazaría.
     if (ruta === "/api/plan/aviso") return { categoria: "api", cuenta: "plan-aviso", limite: 300, ventanaMs: MINUTO };
+    // Una pantalla del mapa pide unas 12 teselas del fondo, y al arrastrar vienen más: con el contador general, un paseo por Chile lo agotaba.
+    if (ruta.startsWith("/api/mapa/base/")) return { categoria: "api", cuenta: "mapa-base", limite: 600, ventanaMs: MINUTO };
     if (ruta.startsWith("/api/")) return { categoria: "api", cuenta: "api", limite: 100, ventanaMs: MINUTO };
     return { categoria: "page", cuenta: "page", limite: 100, ventanaMs: MINUTO };
 }

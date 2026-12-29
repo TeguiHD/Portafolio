@@ -1,0 +1,66 @@
+/* El mapa de Chile. Prefijo mp-. Los --mp-* los lee el canvas (lienzo.ts); el resto son los colores del sitio. */
+.mp { --mp-mar: #b7d0da; --mp-tierra: #f5f3e8; --mp-verde: #dde8cf; --mp-via: #c3b294; --mp-calle: #dcd5c4; --mp-limite: #8b97a8; --mp-nombre: #22314a; --mp-velo: rgb(214 226 231 / .74);
+  --mp-fuego: #d13a0a; --mp-brasa: #96654f; --mp-sismo: #6a3fb0; --mp-agua: #1c62b8; --mp-luz: #b57a00; --mp-aire: #8a4b14; --mp-viento: #1d5f80; --mp-azul: #1c62b8; --mp-amarilla: #e0a100; --mp-roja: #c81e1e; --mp-marca: #14233b; --mp-tinta: #ffffff;
+  display: grid; gap: 18px; }
+:root:not([data-tema="claro"]) .mp { --mp-mar: #0a1327; --mp-tierra: #1e2e4e; --mp-verde: #22404a; --mp-via: #51658c; --mp-calle: #37496f; --mp-limite: #8292b3; --mp-nombre: #dde4f0; --mp-velo: rgb(12 21 42 / .66);
+  --mp-fuego: #ff8a4c; --mp-brasa: #b98873; --mp-sismo: #c3a3ff; --mp-agua: #6fb0ff; --mp-luz: #ffc65c; --mp-aire: #e8a063; --mp-viento: #a9d6ea; --mp-azul: #6fb0ff; --mp-amarilla: #ffd24d; --mp-roja: #ff6b6b; --mp-marca: #ffffff; --mp-tinta: #1a1206; }
+.mp-oculto { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* El mapa */
+.mp-marco { position: relative; height: 46svh; min-height: 260px; overflow: hidden; border-radius: 12px; background: var(--mp-mar); isolation: isolate; }
+.mp-tela, .mp-aire { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.mp-tela { touch-action: none; cursor: grab; } .mp-tela:active { cursor: grabbing; } .mp-tela:focus-visible { outline: 3px solid var(--acento); outline-offset: -3px; border-radius: 12px; }
+.mp-aire { pointer-events: none; }
+.mp-zoom { position: absolute; top: 10px; right: 10px; display: grid; border-radius: 10px; background: var(--fondo); }
+.mp-zoom button { width: 44px; height: 44px; border: 0; background: none; color: var(--txt); font: 500 22px/1 var(--letra), sans-serif; cursor: pointer; } .mp-zoom button + button { border-top: 1px solid var(--linea-2); } .mp-zoom button:active { translate: 0 1px; }
+.mp-lectura { position: absolute; top: 10px; left: 12px; color: var(--mp-nombre); font-size: 30px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.02em; line-height: 1.2; pointer-events: none; text-shadow: 0 0 6px var(--mp-mar), 0 0 6px var(--mp-mar), 0 0 2px var(--mp-mar); }
+.mp-osm { position: absolute; right: 0; bottom: 0; padding: 2px 8px; border-top-left-radius: 8px; background: var(--fondo); color: var(--mut); font-size: 12px; line-height: 18px; text-decoration: none; }
+.mp-osm:hover { text-decoration: underline; }
+.mp-hora { position: absolute; left: 10px; right: 10px; bottom: 28px; display: grid; grid-template-columns: 40px 10.6em minmax(0, 1fr); align-items: center; max-width: 560px; padding: 4px 14px; border-radius: 10px; background: var(--fondo); font-size: 14.5px; }
+.mp-hora button { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -12px; border: 0; background: none; color: var(--txt); cursor: pointer; } .mp-hora button:active { translate: 0 1px; }
+.mp-hora label { font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.mp-hora input { width: 100%; height: 36px; margin: 0; accent-color: var(--acento); cursor: pointer; touch-action: pan-y; }
+.mp-rampa { position: relative; grid-column: 1 / -1; height: 24px; } .mp-rampa i { display: block; height: 6px; border-radius: 3px; } .mp-rampa span { position: absolute; top: 7px; left: calc(var(--p) * 100%); translate: calc(var(--p) * -100%); color: var(--mut); font-size: 12px; line-height: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mp-raya { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--mp-marca); opacity: 0; pointer-events: none; }
+
+/* El panel */
+.mp-busca { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; } .mp-busca label { grid-column: 1 / -1; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.mp-busca input { min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; } .viva .mp-busca .boton { height: 48px; }
+.mp-busca p { grid-column: 1 / -1; min-height: 1.4em; margin: 0; color: var(--mut); font-size: 15px; line-height: 1.4; }
+.mp-donde { display: flex; align-items: center; gap: 12px; min-height: 46px; } .viva .mp-donde h2 { margin: 0 auto 0 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; } .viva .mp-donde .boton { padding: 9px 15px; font-size: 15px; white-space: nowrap; }
+.mp-filas { position: relative; min-width: 0; margin: 6px 0 0; padding: 0; border: 0; border-top: 1px solid var(--linea); }
+.mp-fila { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 0 14px; padding: 11px 12px 12px; border-bottom: 1px solid var(--linea); cursor: pointer; }
+.mp-fila input { position: absolute; opacity: 0; pointer-events: none; }
+.mp-fila:has(:checked) { background: var(--sup); } .mp-fila:has(:focus-visible) { outline: 3px solid var(--acento); outline-offset: -3px; }
+.mp-nombre { font-size: 17px; font-weight: 650; line-height: 1.5; } .mp-fila:has(:checked) .mp-nombre { font-weight: 800; }
+.mp-cifra { min-height: 1.5em; font-size: 17px; line-height: 1.5; text-align: right; } .mp-cifra b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.mp-nota { grid-column: 1 / -1; min-height: 1.4em; color: var(--mut); font-size: 14.5px; line-height: 1.4; }
+@media (hover: hover) { .mp-fila:hover { background: var(--sup); } }
+
+/* Las comunas donde pasa algo, bajo la fila elegida. */
+.mp-zonas { padding: 10px 12px 12px; border-bottom: 1px solid var(--linea); background: var(--sup); font-size: 15px; line-height: 1.4; } .mp-zonas p { margin: 0; color: var(--mut); } .mp-zonas b { color: var(--txt); }
+.mp-zonas ul { margin: 6px 0 0; padding: 0; list-style: none; } .mp-zonas li + li { border-top: 1px solid var(--linea); }
+.mp-zonas li button { display: flex; justify-content: space-between; gap: 14px; width: 100%; min-height: 44px; align-items: center; padding: 6px 0; border: 0; background: none; color: var(--mut); font: inherit; font-variant-numeric: tabular-nums; text-align: right; cursor: pointer; } .mp-zonas li span { color: var(--txt); font-weight: 600; text-align: left; }
+.mp-zonas .mp-llama { margin-top: 10px; color: var(--txt); } .mp-zonas .mp-origen { margin-top: 8px; font-size: 14px; } .mp-zonas p a { color: inherit; text-underline-offset: 3px; } .mp-zonas .mp-llama a { font-weight: 700; } .mp-zonas > p:first-child { margin-top: 0; }
+.mp-mas { min-height: 44px; padding: 0; border: 0; background: none; color: var(--acento); font: inherit; font-weight: 600; cursor: pointer; }
+@media (hover: hover) { .mp-zonas li button:hover span, .mp-mas:hover { text-decoration: underline; text-underline-offset: 4px; } }
+
+/* La tira: Chile de norte a sur. La franja clara es lo que se ve en el mapa; la línea, el lugar elegido. */
+.mp-tira { position: relative; grid-column: 1 / -1; display: block; height: 26px; margin-top: 7px; border-bottom: 1.5px solid var(--linea-2); background: linear-gradient(var(--txt) 0 0) var(--pasa, -9px) 0 / 1px 100% no-repeat; cursor: crosshair; }
+.mp-tira::before { content: ""; position: absolute; inset: 0; left: calc(var(--v0, 0) * 100%); right: calc((1 - var(--v1, 1)) * 100%); background: var(--linea); }
+.mp-panel[style*="--aqui"] .mp-tira::after { content: ""; position: absolute; inset: -3px auto -1px calc(var(--aqui) * 100% - 1px); width: 2px; background: var(--txt); }
+.mp-tira svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mp-tira i { position: absolute; bottom: 0; left: calc(var(--p) * 100% - 1px); width: 2px; height: calc(var(--a) * 100%); background: var(--mp-tono); }
+.mp-tira [data-tono="fuego"] { --mp-tono: var(--mp-fuego); } .mp-tira [data-tono="brasa"] { --mp-tono: var(--mp-brasa); } .mp-tira [data-tono="aire"] { --mp-tono: var(--mp-aire); } .mp-tira [data-tono="leve"] { --mp-tono: color-mix(in srgb, var(--mp-aire) 45%, transparent); }
+.mp-tira [data-tono="luz"] { --mp-tono: var(--mp-luz); } .mp-tira [data-tono="sismo"] { --mp-tono: var(--mp-sismo); } .mp-tira [data-tono="azul"] { --mp-tono: var(--mp-azul); } .mp-tira [data-tono="amarilla"] { --mp-tono: var(--mp-amarilla); } .mp-tira [data-tono="roja"] { --mp-tono: var(--mp-roja); }
+.mp-tira[data-de="viento"] path { fill: var(--mp-viento); } .mp-tira[data-de="temperatura"] path { fill: var(--mp-fuego); } .mp-tira[data-de="lluvia"] path { fill: var(--mp-agua); }
+.mp-eje { position: relative; height: 22px; margin: 5px 12px 0; } .mp-eje span { position: absolute; left: calc(var(--p) * 100%); translate: calc(var(--p) * -100%); color: var(--mut); font-size: 12.5px; line-height: 18px; white-space: nowrap; }
+
+/* En el teléfono el mapa se queda arriba mientras pasan las filas. */
+@media (max-width: 919px) {
+  .mp { --mp-alto: 46svh; grid-template-areas: "busca" "marco" "filas"; } .mp-panel { display: contents; } .mp-busca { grid-area: busca; } .mp-marco { grid-area: marco; position: sticky; top: 0; z-index: 2; margin-inline: calc(-1 * var(--margen)); border-radius: 0; } .mp-tela:focus-visible { border-radius: 0; }
+  .mp-donde { margin-top: 2px; } .mp-zoom { top: 76px; }
+}
+@media (min-width: 920px) {
+  .mp { grid-template-columns: minmax(400px, 9fr) minmax(0, 10fr); gap: 32px; align-items: start; } .mp-marco { position: sticky; top: 84px; height: calc(100svh - 100px); min-height: 440px; }
+}

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ANGOSTO, useAncho } from "../ancho";
-import { abrirGz } from "../abrir-gz";
+import { abrirGz } from "@/lib/abrir-gz";
 import { abrir, PRUEBA } from "./archivo";
 import type { AlHilo, DelHilo } from "./subliminal.worker";
 import { AJUSTE, FORMA as f, aciertos, extras, memoria, ruido, azarCon, type Parentesco } from "./red";

@@ -21,9 +21,9 @@ const SITE_URL = "https://devnico.cl";
 // + /servicios y una página por servicio (22-11-2026), de SERVICIOS; + /como-se-hizo (24-11-2026); + el índice: portada, método, revisor, 4 rankings y una ficha por sitio.
 // + /contacto (09-12-2026, dejó de ser noindex). + /juegos y una página por juego (16-12-2026), de JUEGOS.
 // + las cifras para la prensa y el estudio en inglés (26-12-2026). + /fallas, /en, /en/incidents y /decisiones (27-12-2026).
-// + /indice-web-chilena/dmarc (27-12-2026). + /laboratorio (28-12-2026).
+// + /indice-web-chilena/dmarc (27-12-2026). + /laboratorio y /mapa (28-12-2026).
 // + /ia y una página por caso (17-12-2026), de CASOS_IA. + /investigacion y sus líneas abiertas (20-12-2026), de LINEAS. + /3d (22-12-2026).
-const NON_TOOL_SITEMAP_PAGES = 9 + 1 + SERVICIOS.length + 4 + CATEGORIAS.length + FICHAS + 1 + JUEGOS.length + 1 + CASOS_IA.length + 1 + LINEAS.length + 1 + 1 + 3 + 1 + 1 + 1;
+const NON_TOOL_SITEMAP_PAGES = 9 + 1 + SERVICIOS.length + 4 + CATEGORIAS.length + FICHAS + 1 + JUEGOS.length + 1 + CASOS_IA.length + 1 + LINEAS.length + 1 + 1 + 3 + 1 + 1 + 1 + 1;
 const EXPECTED_SITEMAP_URL_COUNT = TOOL_SEO_SLUGS.length + NON_TOOL_SITEMAP_PAGES;
 
 test.describe("Sitemap y robots", () => {

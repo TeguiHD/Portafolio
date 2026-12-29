@@ -1,0 +1,89 @@
+import { gzipSync } from "node:zlib";
+import { expect, test, type Page } from "@playwright/test";
+import type { Aire, CabeceraTiempo, Fuente, Hoy, Luz, Rios, SerieTiempo, Sismos } from "../../src/modules/mapa/tipos";
+
+/** /mapa con datos fijos: lo que hay que ver no puede depender de si hoy hay un incendio. Los servicios de verdad se prueban en mapa-logica.spec.ts. */
+const T = Math.floor(Date.now() / 60_000), fuente: Fuente = { visto: T - 20, revisado: T, falla: false };
+const NX = 45, NY = 161, HORAS = Array.from({ length: 6 }, (_, i) => T - 60 + i * 180);
+const VALPARAISO: [number, number] = [-33.13, -71.56], TEMUCO: [number, number] = [-38.73, -72.67];
+const hoy: Hoy = { hecho: T, fuentes: { focos: fuente, viento: fuente }, fijas: 0, lugares: [
+    { n: "Placilla", d: 3, la: VALPARAISO[0], lo: VALPARAISO[1], f: 2, frp: 12, u: T - 40, s: ["NOAA-21"], w: [20, 90, 30], p: [[...VALPARAISO, T - 40], [VALPARAISO[0] + 0.004, VALPARAISO[1], T - 40]] },
+    { n: "Temuco", d: 4, la: TEMUCO[0], lo: TEMUCO[1], f: 1, frp: 5, u: T - 300, s: ["NOAA-20"], w: [12, 180, 20], p: [[...TEMUCO, T - 300]] },
+] };
+const sismos: Sismos = { hecho: T, fuente, sismos: [{ t: T - 90, m: 4.6, k: 60, la: -22.46, lo: -68.93, n: "Calama", d: 5 }] };
+const aire: Aire = { hecho: T, fuente, estaciones: [{ k: "1", n: "Las Encinas", la: -38.748, lo: -72.62, c: "Temuco", m: [{ q: "mp25", x: 71, u: "µg/m³", h: 24, t: T - 60, atrasado: false }] }, { k: "2", n: "Parque O’Higgins", la: -33.464, lo: -70.661, c: "Santiago", m: [{ q: "mp25", x: 18, u: "µg/m³", h: 24, t: T - 60, atrasado: false }] }] };
+const luz: Luz = { hecho: T, fuente, total: 1250, comunas: [[5101, 1200], [13101, 50]], sinUbicar: { nombres: 0, clientes: 0 } };
+const rios: Rios = { hecho: T, fuente, alertas: [] };
+const tiempo: CabeceraTiempo = { hecho: T, fuente, v: "prueba", corrida: T - 300, lat0: -17, lon0: -77, paso: 0.25, nx: NX, ny: NY, horas: HORAS, capas: [{ k: "viento", unidad: "km/h", octetos: 1, escala: 1, canales: 2 }, { k: "temperatura", unidad: "°", octetos: 1, escala: 0.5, canales: 1 }, { k: "lluvia", unidad: "mm", octetos: 1, escala: 0.2, canales: 1 }] };
+/** Llueve 5 mm al sur del paralelo 38; desde la tercera hora, 10 mm al sur del 33. */
+const campo = (k: string, h: number) => {
+    const n = NX * NY, b = Buffer.alloc(k === "viento" ? n * 2 : n);
+    for (let y = 0; y < NY; y++) for (let x = 0; x < NX; x++) b.writeInt8(k === "viento" ? 15 : k === "temperatura" ? 40 : -17 - y * 0.25 < (h >= 2 ? -33 : -38) ? (h >= 2 ? 50 : 25) : 0, y * NX + x);
+    return b;
+};
+const serie: SerieTiempo = { v: "prueba", corrida: T - 300, la: -33, lo: -71.5, horas: HORAS, viento: HORAS.map(() => 15), rumbo: HORAS.map(() => 90), rafaga: HORAS.map(() => 25), temperatura: HORAS.map(() => 20), humedad: HORAS.map(() => 60), lluvia: HORAS.map(() => 0) };
+
+async function abre(page: Page, donde = "", cambios: Record<string, unknown> = {}) {
+    const json: Record<string, unknown> = { hoy, sismos, aire, luz, rios, ...cambios };
+    await page.route("**/api/mapa/**", (r) => {
+        const u = new URL(r.request().url()), k = u.pathname.split("/")[3]!, q = u.searchParams;
+        if (k === "base") return r.fulfill({ status: 204 });
+        if (k === "tiempo" && q.has("k")) return r.fulfill({ contentType: "application/gzip", body: gzipSync(campo(q.get("k")!, Number(q.get("h")))) });
+        const x = k === "tiempo" ? (q.has("nodo") ? serie : tiempo) : json[k];
+        return x === null ? r.fulfill({ status: 503, body: "" }) : r.fulfill({ json: x });
+    });
+    await page.goto(`/mapa${donde}`);
+}
+const fila = (page: Page, n: string) => page.locator(".mp-fila", { hasText: n }), elige = (page: Page, n: string) => page.getByRole("radio", { name: new RegExp(`^${n}`) });
+const zonas = (page: Page) => page.locator(".mp-zonas li button"), lugar = (page: Page) => page.locator(".mp-donde h2");
+
+test("al elegir un indicador quedan solo las comunas con algo activo, y tocar una lleva a ella", async ({ page }) => {
+    await abre(page);
+    await expect(page.locator(".mp-zonas")).toContainText("Con focos de calor en 24 horas: 2 comunas");
+    await expect(zonas(page)).toHaveText([/^Valparaíso2 focos/, /^Temuco1 foco/]);
+    await elige(page, "Aire").check({ force: true }); await expect(zonas(page), "Santiago está bajo la norma").toHaveText([/^Temuco71 µg\/m³/]);
+    await elige(page, "Ríos").check({ force: true }); await expect(page.locator(".mp-zonas")).toContainText("ninguna comuna");
+    await elige(page, "Sismos").check({ force: true }); await expect(zonas(page)).toHaveText([/^CalamaMagnitud 4,6/]);
+    await zonas(page).first().click(); await expect(lugar(page)).toHaveText("Calama");
+    await page.getByRole("button", { name: "Todo Chile" }).click(); await expect(lugar(page)).toHaveText("Todo Chile");
+});
+
+test("la hora mueve a la vez la fila, la lista y la dirección", async ({ page }) => {
+    await abre(page); await elige(page, "Lluvia").check({ force: true });
+    const hora = page.locator(".mp-hora input"), cuantas = async () => Number(/(\d+) comunas/.exec((await page.locator(".mp-zonas").textContent())!)?.[1] ?? 0);
+    await expect.poll(cuantas).toBeGreaterThan(50); const antes = await cuantas(); await expect(fila(page, "Lluvia")).toContainText("5");
+    await hora.fill("2"); await expect.poll(cuantas, "llueve también en el centro").toBeGreaterThan(antes + 100); await expect(fila(page, "Lluvia")).toContainText("10");
+    expect(new URL(page.url()).hash).toContain("h=2"); expect(new URL(page.url()).hash).toContain("ver=lluvia");
+});
+
+test("se llega por nombre, por coordenadas o por un enlace, y un lugar fuera de Chile lo dice", async ({ page }) => {
+    await abre(page, "#ver=luz&en=-33.04,-71.6"); await expect(elige(page, "Luz")).toBeChecked(); await expect(lugar(page)).toHaveText("Valparaíso");
+    const caja = page.getByRole("combobox", { name: "Comuna o coordenadas" }), ir = page.getByRole("button", { name: "Ir", exact: true });
+    await caja.fill("temuco"); await ir.click(); await expect(lugar(page)).toHaveText("Temuco");
+    await caja.fill("33°27'S 70°40'O"); await ir.click(); await expect(lugar(page)).toHaveText("Santiago");
+    await caja.fill("48.85, 2.35"); await ir.click(); await expect(page.locator(".mp-busca [role=status]")).toContainText("no caen en Chile"); await expect(lugar(page)).toHaveText("Santiago");
+});
+
+test("si una fuente no contesta, su fila lo dice, no muestra un cero y las demás siguen", async ({ page }) => {
+    await abre(page, "", { luz: null });
+    await expect(zonas(page)).toHaveCount(2); await expect(fila(page, "Luz").locator(".mp-cifra b")).toHaveCount(0);
+    await elige(page, "Luz").check({ force: true }); await expect(page.locator(".mp-zonas")).not.toContainText("comuna");
+});
+
+test("si el fondo no baja, no se pide sin parar", async ({ page }) => {
+    const pedidas = new Map<string, number>(); await abre(page);
+    await page.route("**/api/mapa/base/**", (r) => { const u = r.request().url(); pedidas.set(u, (pedidas.get(u) ?? 0) + 1); return r.fulfill({ status: 503, body: "" }); });
+    await elige(page, "Viento").check({ force: true }); for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: "Acercar" }).click(); await page.waitForTimeout(400); }
+    expect(pedidas.size).toBeGreaterThan(0); expect(Math.max(...pedidas.values())).toBe(1);
+});
+
+test("cada indicador enlaza a su fuente y el fuego dice a quién llamar", async ({ page }) => {
+    await abre(page); await expect(page.getByRole("link", { name: "130" })).toHaveAttribute("href", "tel:130"); await expect(page.getByRole("link", { name: "132" })).toHaveAttribute("href", "tel:132");
+    for (const n of ["Fuego", "Viento", "Temperatura", "Lluvia", "Aire", "Luz", "Ríos", "Sismos"]) { await elige(page, n).check({ force: true }); await expect(page.locator(".mp-origen a"), n).toHaveAttribute("href", /^https:\/\//); }
+});
+
+for (const ancho of [320, 390, 768, 1280]) test(`a ${ancho} px cabe y nada se corta`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 800 }); await abre(page); await expect(zonas(page)).toHaveCount(2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    expect(await page.locator(".mp-nombre, .mp-cifra, .mp-nota, .mp-donde h2").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
+});

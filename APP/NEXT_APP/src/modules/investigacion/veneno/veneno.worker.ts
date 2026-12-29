@@ -1,5 +1,5 @@
 import { escribir } from "../aprende/red";
-import { abrirGz } from "../abrir-gz";
+import { abrirGz } from "@/lib/abrir-gz";
 import { abrir, type Archivo } from "./modelos";
 import { sorpresa } from "./modelos";
 

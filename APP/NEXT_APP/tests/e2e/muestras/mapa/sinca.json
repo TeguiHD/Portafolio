@@ -1,0 +1,872 @@
+[
+ {
+  "nombre": "Alto Hospicio",
+  "key": "117",
+  "latitud": -20.290466881209,
+  "longitud": -70.100192427636,
+  "comuna": "Alto Hospicio",
+  "red": "Red MMA",
+  "region": "Región de Tarapacá",
+  "regionindex": 2,
+  "calificacion": "Pública",
+  "empresa": "Ministerio del Medio Ambiente",
+  "realtime": [
+   {
+    "code": "PM25",
+    "name": "MP-2,5",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 13
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>3 &micro;g&#8260;m<sup>3</sup></strong> 6 ICAP<br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 0
+        },
+        {
+         "v": "#b4b4b4"
+        },
+        {
+         "v": "no disponible<br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:26 hrs. UTC-04",
+    "tableRow": {
+     "color": "#2eae00",
+     "status": "bueno",
+     "statuscode": 1,
+     "datetime": "2026-12-28 16:00",
+     "parameter": "MP 2,5",
+     "movil": "media m&oacute;vil 24 h",
+     "value": 3,
+     "unit": "&micro;g&#8725;m<sup>3</sup>",
+     "icap": 6,
+     "icapText": "ICAP"
+    }
+   }
+  ]
+ },
+ {
+  "nombre": "Jardín Infantil Integra",
+  "key": "209",
+  "latitud": -23.098798,
+  "longitud": -70.442765,
+  "comuna": "Mejillones",
+  "red": "Red ENAEX",
+  "region": "Región de Antofagasta",
+  "regionindex": 3,
+  "calificacion": "no definida",
+  "empresa": "ENAEX S.A. Planta Prillex América",
+  "realtime": [
+   {
+    "code": "0003",
+    "name": "Di&oacute;xido de nitr&oacute;geno",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 0
+        },
+        {
+         "v": "#b4b4b4"
+        },
+        {
+         "v": "no disponible<br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 0
+        },
+        {
+         "v": "#b4b4b4"
+        },
+        {
+         "v": "no disponible<br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:26 hrs. UTC-04",
+    "tableRow": {}
+   }
+  ]
+ },
+ {
+  "nombre": "Hospital del Cobre",
+  "key": "217",
+  "latitud": -22.454016027306,
+  "longitud": -68.910147884933,
+  "comuna": "Calama",
+  "red": null,
+  "region": "Región de Antofagasta",
+  "regionindex": 3,
+  "calificacion": "Privada",
+  "empresa": "Codelco Distrito Norte",
+  "realtime": [
+   {
+    "code": "PM25",
+    "name": "MP-2,5",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 15
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>5 &micro;g&#8260;m<sup>3</sup></strong> 10 ICAP<br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 15
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>5 &micro;g&#8260;m<sup>3</sup></strong> 10 ICAP<br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:26 hrs. UTC-04",
+    "tableRow": {
+     "color": "#2eae00",
+     "status": "bueno",
+     "statuscode": 1,
+     "datetime": "2026-12-28 17:00",
+     "parameter": "MP 2,5",
+     "movil": "media m&oacute;vil 24 h",
+     "value": 5,
+     "unit": "&micro;g&#8725;m<sup>3</sup>",
+     "icap": 10,
+     "icapText": "ICAP"
+    }
+   },
+   {
+    "code": "PM10",
+    "name": "MP-10",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 36
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>26 &micro;g&#8260;m<sup>3</sup>N</strong> 20 ICAP<br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 36
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>26 &micro;g&#8260;m<sup>3</sup>N</strong> 20 ICAP<br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:26 hrs. UTC-04",
+    "tableRow": {
+     "color": "#2eae00",
+     "status": "bueno",
+     "statuscode": 1,
+     "datetime": "2026-12-28 17:00",
+     "parameter": "MP 10",
+     "movil": "media m&oacute;vil 24 h",
+     "value": 26,
+     "unit": "&micro;g&#8725;m<sup>3</sup>N",
+     "icap": 20,
+     "icapText": "ICAP"
+    }
+   },
+   {
+    "code": "0001",
+    "name": "Di&oacute;xido de azufre",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 12.56
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>2.56 &micro;g&#8260;m<sup>3</sup>N</strong> 0 ICAGSO<sub>2</sub><br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 12.39
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>2.39 &micro;g&#8260;m<sup>3</sup>N</strong> 0 ICAGSO<sub>2</sub><br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:26 hrs. UTC-04",
+    "tableRow": {
+     "color": "#2eae00",
+     "status": "bueno",
+     "statuscode": 1,
+     "datetime": "2026-12-28 17:00",
+     "parameter": "Di&oacute;xido de azufre",
+     "movil": "concentraci&oacute;n 1 h",
+     "value": 2.39,
+     "unit": "&micro;g&#8725;m<sup>3</sup>N",
+     "icap": 0,
+     "icapText": "ICAGSO<sub>2</sub>"
+    }
+   }
+  ]
+ },
+ {
+  "nombre": "Concón",
+  "key": "509",
+  "latitud": -32.924568,
+  "longitud": -71.515399,
+  "comuna": "Concón",
+  "red": "ENAP Aconcagua",
+  "region": "Región de Valparaíso",
+  "regionindex": 6,
+  "calificacion": "Privada",
+  "empresa": "ENAP",
+  "realtime": [
+   {
+    "code": "PM25",
+    "name": "MP-2,5",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 0
+        },
+        {
+         "v": "#b4b4b4"
+        },
+        {
+         "v": "no disponible<br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 0
+        },
+        {
+         "v": "#b4b4b4"
+        },
+        {
+         "v": "no disponible<br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:52 hrs. UTC-04",
+    "tableRow": {}
+   },
+   {
+    "code": "PM10",
+    "name": "MP-10",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 38
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>28 &micro;g&#8260;m<sup>3</sup>N</strong> 22 ICAP<br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 38
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>28 &micro;g&#8260;m<sup>3</sup>N</strong> 22 ICAP<br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:52 hrs. UTC-04",
+    "tableRow": {
+     "color": "#2eae00",
+     "status": "bueno",
+     "statuscode": 1,
+     "datetime": "2026-12-28 17:00",
+     "parameter": "MP 10",
+     "movil": "media m&oacute;vil 24 h",
+     "value": 28,
+     "unit": "&micro;g&#8725;m<sup>3</sup>N",
+     "icap": 22,
+     "icapText": "ICAP"
+    }
+   },
+   {
+    "code": "0001",
+    "name": "Di&oacute;xido de azufre",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 20.78
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>10.78 &micro;g&#8260;m<sup>3</sup>N</strong> 3 ICAGSO<sub>2</sub><br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 20.5
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>10.50 &micro;g&#8260;m<sup>3</sup>N</strong> 3 ICAGSO<sub>2</sub><br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:52 hrs. UTC-04",
+    "tableRow": {
+     "color": "#2eae00",
+     "status": "bueno",
+     "statuscode": 1,
+     "datetime": "2026-12-28 17:00",
+     "parameter": "Di&oacute;xido de azufre",
+     "movil": "concentraci&oacute;n 1 h",
+     "value": 10.5,
+     "unit": "&micro;g&#8725;m<sup>3</sup>N",
+     "icap": 3,
+     "icapText": "ICAGSO<sub>2</sub>"
+    }
+   },
+   {
+    "code": "0003",
+    "name": "Di&oacute;xido de nitr&oacute;geno",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 14.6
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>4.60 ppbv</strong><br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 15.36
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>5.36 ppbv</strong><br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:52 hrs. UTC-04",
+    "tableRow": {
+     "color": "#2eae00",
+     "status": "bueno",
+     "statuscode": 1,
+     "datetime": "2026-12-28 17:00",
+     "parameter": "Di&oacute;xido de nitr&oacute;geno",
+     "movil": "concentraci&oacute;n 1 h",
+     "value": 5.36,
+     "unit": "ppbv",
+     "icap": null,
+     "icapText": null
+    }
+   },
+   {
+    "code": "0004",
+    "name": "Mon&oacute;xido de carbono",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 10.42
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>0.42 ppmv</strong><br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 10.42
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>0.42 ppmv</strong><br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:52 hrs. UTC-04",
+    "tableRow": {
+     "color": "#2eae00",
+     "status": "bueno",
+     "statuscode": 1,
+     "datetime": "2026-12-28 17:00",
+     "parameter": "Mon&oacute;xido de carbono",
+     "movil": "media m&oacute;vil 8 h",
+     "value": 0.42,
+     "unit": "ppmv",
+     "icap": null,
+     "icapText": null
+    }
+   },
+   {
+    "code": "0008",
+    "name": "Ozono",
+    "info": {
+     "cols": [
+      {
+       "label": "hora",
+       "type": "string"
+      },
+      {
+       "label": "valor",
+       "type": "number"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "style"
+      },
+      {
+       "label": "nivel",
+       "type": "string",
+       "role": "tooltip",
+       "p": {
+        "html": true
+       }
+      }
+     ],
+     "rows": [
+      {
+       "c": [
+        {
+         "v": "2026-12-28 16:00"
+        },
+        {
+         "v": 31
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>21 ppbv</strong><br><em>2026-12-28 16:00 hrs.</em>"
+        }
+       ]
+      },
+      {
+       "c": [
+        {
+         "v": "2026-12-28 17:00"
+        },
+        {
+         "v": 33
+        },
+        {
+         "v": "#2eae00"
+        },
+        {
+         "v": "<strong>23 ppbv</strong><br><em>2026-12-28 17:00 hrs.</em>"
+        }
+       ]
+      }
+     ]
+    },
+    "datetime": "2026-12-28 18:52 hrs. UTC-04",
+    "tableRow": {
+     "color": "#2eae00",
+     "status": "bueno",
+     "statuscode": 1,
+     "datetime": "2026-12-28 17:00",
+     "parameter": "Ozono",
+     "movil": "concentraci&oacute;n 1 h",
+     "value": 23,
+     "unit": "ppbv",
+     "icap": null,
+     "icapText": null
+    }
+   }
+  ]
+ }
+]

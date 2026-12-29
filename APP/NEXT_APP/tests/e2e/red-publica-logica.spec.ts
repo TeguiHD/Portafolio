@@ -14,6 +14,7 @@ test.beforeAll(async () => {
     servidor = createServer((req, res) => {
         pedidos.push(req.url ?? "");
         if (req.url === "/adentro") { res.writeHead(302, { location: "http://127.0.0.1/secreto" }); return void res.end(); }
+        if (req.url === "/eco") { let c = ""; req.on("data", (x) => { c += x; }); return void req.on("end", () => { res.writeHead(200, { "content-type": "text/plain" }); res.end(`${req.method} ${req.headers["content-type"] ?? "-"} ${c}`); }); }
         if (req.url === "/bomba") { res.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" }); return void res.end(gzipSync(Buffer.alloc(20_000_000, "a"))); }
         res.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" }); res.end(gzipSync("<title>hola</title>"));
     });
@@ -68,4 +69,10 @@ test("no sigue redirecciones por su cuenta y deja de bajar cuando se cancela la 
     const primero = await bomba.read();
     expect(primero.value!.byteLength).toBeLessThan(1_000_000); // llega por partes, no los 20 MB de una vez
     await bomba.cancel();
+});
+
+test("con cuerpo el pedido es POST, y sin cuerpo sigue siendo GET", async () => {
+    const pedir = crearFetchPublico({ resolver: async () => [{ address: "127.0.0.1", family: 4 }], permitida: () => true }), signal = AbortSignal.timeout(2000);
+    expect(await (await pedir(`http://uno.ejemplo:${puerto}/eco`, { signal, cuerpo: '{"hora":20}', headers: { "Content-Type": "application/json" } })).text()).toBe('POST application/json {"hora":20}');
+    expect(await (await pedir(`http://uno.ejemplo:${puerto}/eco`, { signal })).text()).toBe("GET - ");
 });

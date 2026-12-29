@@ -10,7 +10,7 @@ import { JUEGOS } from "./juegos";
 export interface Novedad { ruta: string; titulo: string; resumen: string; fecha: string; tipo: "Estudio" | "IA" | "Juego" | "Índice" | "Sitio" }
 
 const FECHAS = Object.fromEntries(Object.entries({
-    "2026-12-28": ["/investigacion/terremotos", "/investigacion/pizza", "/investigacion/bofedal", "/ia/subtitula", "/investigacion/territorio", "/juegos/antes-o-despues", "/investigacion/teclado"],
+    "2026-12-28": ["/investigacion/relaves", "/investigacion/terremotos", "/investigacion/pizza", "/investigacion/bofedal", "/ia/subtitula", "/investigacion/territorio", "/juegos/antes-o-despues", "/investigacion/teclado"],
     "2026-12-26": ["/juegos/batalla-naval", "/juegos/solitario", "/juegos/se-corto-la-luz", "/juegos/garabato", "/juegos/cinco-letras", "/juegos/bachillerato"],
     "2026-12-25": ["/ia/traduce", "/ia/subraya", "/ia/letra-chica", "/ia/angulo"],
     "2026-12-24": ["/juegos/guerra-de-agua", "/juegos/carioca", "/investigacion/veneno", "/investigacion/subliminal", "/investigacion/ruido", "/investigacion/invisible", "/investigacion/idiomas", "/investigacion/hora", "/investigacion/adivinar", "/investigacion/acertijo", "/ia/trino", "/ia/sin-manos", "/ia/oido", "/ia/limpia", "/ia/encuentra", "/ia/cuenta", "/ia/colorea", "/ia/boleta"],
@@ -20,6 +20,7 @@ const FECHAS = Object.fromEntries(Object.entries({
     "2026-12-17": ["/ia/voz", "/ia/lapiz"],
 }).flatMap(([fecha, rutas]) => rutas.map((r) => [r, fecha]))) as Record<string, string>;
 const PROPIAS: Novedad[] = [
+    { ruta: "/mapa", tipo: "Sitio", fecha: "2026-12-28", titulo: "Chile ahora: un mapa por comuna", resumen: "Focos de calor, viento, temperatura, lluvia, aire, cortes de luz, ríos y sismos, cada uno con su fuente y su hora." },
     { ruta: "/decisiones", tipo: "Sitio", fecha: "2026-12-27", titulo: "Las decisiones detrás de devnico.cl", resumen: "Qué se comparó, qué se midió y qué se dejó fuera, con lo que costó cada decisión." },
     { ruta: "/fallas", tipo: "Sitio", fecha: "2026-12-27", titulo: "Lo que ha fallado en devnico.cl", resumen: "Cada falla del sitio con su fecha, cuánto duró, por qué pasó y qué cambió." },
     { ruta: `${RUTA}/dmarc`, tipo: "Índice", fecha: "2026-12-27", titulo: "DMARC en Chile: qué municipalidades protegen su correo", resumen: "La lista completa, una por una, y el resto del Estado por tipo de institución." },

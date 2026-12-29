@@ -1,0 +1,27 @@
+[
+ {
+  "NOMBRE_REGION": "Antofagasta",
+  "NOMBRE_COMUNA": "Antofagasta",
+  "CLIENTES_AFECTADOS": 413
+ },
+ {
+  "NOMBRE_REGION": "Antofagasta",
+  "NOMBRE_COMUNA": "Sierra;rda",
+  "CLIENTES_AFECTADOS": 1
+ },
+ {
+  "NOMBRE_REGION": "Metropolitana",
+  "NOMBRE_COMUNA": "Santiago",
+  "CLIENTES_AFECTADOS": 46
+ },
+ {
+  "NOMBRE_REGION": "O`Higgins",
+  "NOMBRE_COMUNA": "Machali",
+  "CLIENTES_AFECTADOS": 3
+ },
+ {
+  "NOMBRE_REGION": "O`Higgins",
+  "NOMBRE_COMUNA": "San Vicente",
+  "CLIENTES_AFECTADOS": 189
+ }
+]

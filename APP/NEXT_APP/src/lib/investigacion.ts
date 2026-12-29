@@ -2,6 +2,10 @@
 export interface LineaInvestigacion { ruta: string; pregunta: string; nombre: string; resumen: string; /** Lo que dice el enlace y cuánto toma. */ hacer: string; toma: string; /** Con qué más se busca. */ busca: string }
 export const LINEAS: LineaInvestigacion[] = [
     {
+        ruta: "/investigacion/relaves", nombre: "Hasta dónde llega", pregunta: "¿Se puede saber hasta dónde llega un derrame de relaves?", hacer: "Marcar el valle", toma: "Tres minutos", busca: "relave tranque depósito minería derrame el cobre las palmas samarco sernageomin distancia peligrosa modelo relieve los bronces",
+        resumen: "Ocho derrames que ya ocurrieron, dos en Chile. Marcas hasta dónde crees que llegó cada uno y ves lo real, un cálculo con datos públicos y una fórmula.",
+    },
+    {
         ruta: "/investigacion/terremotos", nombre: "Antes de que tiemble", pregunta: "¿Se puede avisar antes de un terremoto?", hacer: "Armar la alarma", toma: "Tres minutos", busca: "terremoto sismo temblor predicción pronóstico réplicas etas luna calor chile maule iquique illapel sismología alerta",
         resumen: "Una alarma sobre 41 años de sismos en Chile. Tú eliges cuándo suena y ves cuántas veces avisa por nada y cuántos terremotos se le pasan.",
     },

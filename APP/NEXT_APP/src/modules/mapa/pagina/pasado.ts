@@ -1,0 +1,109 @@
+/** Lo que pasó entre dos fechas, solo o contra otro período: las filas, la lista de comunas y la tira. Sin nada del navegador. */
+import { num, uno, type Fila, type Indicador } from "./filas";
+import type { Centros } from "./pinturas";
+import { aTexto, compara, juzga, resume, type Juicio, type Modo, type Periodo, type Umbral, type Valor } from "./periodos";
+import { enTira, type Tira } from "./tiras";
+import type { Zona, Zonas } from "./zonas";
+
+/** Un indicador de la bitácora, listo para leer. */
+export interface Diaria {
+    id: Indicador; modo: Modo; umbral: Umbral;
+    /** Primer y último día con dato. */
+    desde: number; hasta: number;
+    comunas: readonly number[]; valor: Valor;
+}
+export interface ZonaDePeriodo extends Zona { /** Null cuando no se compara. */ juicio: Juicio | null }
+export interface ZonasDePeriodo extends Zonas { lista: ZonaDePeriodo[] }
+
+const entero = (v: number) => num(Math.round(v)), corto = (v: number) => (Math.abs(v) >= 10 || v === 0 ? entero(v) : uno(v));
+interface Habla { /** Cosas que se cuentan: en todo Chile se suman. El resto se compara comuna por comuna. */ cuenta?: true; una: string; varias: string; /** «con menos …». */ de: string; escribe: (v: number) => string }
+const HABLA: Partial<Record<Indicador, Habla>> = {
+    lluvia: { una: "mm", varias: "mm", de: "lluvia", escribe: corto },
+    temperatura: { una: "de máxima", varias: "de máxima", de: "calor", escribe: (v) => `${uno(v)}°` },
+    viento: { una: "km/h", varias: "km/h", de: "viento", escribe: entero },
+    aire: { una: "µg/m³", varias: "µg/m³", de: "polvo fino", escribe: entero },
+    luz: { una: "cliente sin luz", varias: "clientes sin luz", de: "clientes sin luz", escribe: entero },
+    fuego: { cuenta: true, una: "foco de calor", varias: "focos de calor", de: "focos", escribe: entero },
+    sismos: { cuenta: true, una: "sismo", varias: "sismos", de: "sismos", escribe: entero },
+};
+/** Los indicadores que se pueden mirar en el pasado. */
+export const CON_PASADO = Object.keys(HABLA) as Indicador[];
+const unidad = (h: Habla, v: number) => (h.escribe(v) === "1" ? h.una : h.varias), conUnidad = (h: Habla, v: number) => (h.escribe(v).endsWith("°") ? h.escribe(v) : `${h.escribe(v)} ${unidad(h, v)}`);
+
+const MES = new Intl.DateTimeFormat("es-CL", { month: "long", timeZone: "UTC" });
+/** «en abril de 2025», «en 2025», «el 3 de abril de 2025», «entre el 3 y el 9 de abril de 2025». */
+export function enPeriodo(p: Periodo): string {
+    const f = (d: number) => { const x = new Date(d * 86_400_000); return { d: x.getUTCDate(), m: MES.format(x), n: x.getUTCMonth(), y: x.getUTCFullYear() }; };
+    const a = f(p.de), b = f(p.a), enteros = a.d === 1 && f(p.a + 1).d === 1, mismo = a.y === b.y;
+    if (enteros && mismo && a.n === 0 && b.n === 11) return `en ${a.y}`;
+    if (enteros && mismo && a.n === b.n) return `en ${a.m} de ${a.y}`;
+    if (enteros) return `entre ${a.m}${mismo ? "" : ` de ${a.y}`} y ${b.m} de ${b.y}`;
+    if (p.de === p.a) return `el ${a.d} de ${a.m} de ${a.y}`;
+    return `entre el ${a.d}${mismo && a.n === b.n ? "" : ` de ${a.m}`}${mismo ? "" : ` de ${a.y}`} y el ${b.d} de ${b.m} de ${b.y}`;
+}
+const parecidoA = (p: Periodo) => { const t = enPeriodo(p); return t.startsWith("en ") ? `a ${t.slice(3)}` : t.startsWith("el ") ? `al ${t.slice(3)}` : `a lo de ${t}`; };
+
+const SIN = "Sin datos para esas fechas";
+const suma = (d: Diaria, p: Periodo) => { let s = 0, n = 0; for (const c of d.comunas) { const v = resume(d.valor, c, p, d.modo); if (v !== null) { s += v; n++; } } return n ? s : null; };
+
+/** Todo Chile. Lo que se cuenta se suma; de lo demás se dice en cuántas comunas hubo más o menos. */
+export function filaDeChile(d: Diaria, a: Periodo, b: Periodo | null, centros: Centros): Fila {
+    const h = HABLA[d.id]!, base = { id: d.id, tira: tiraDoble(d, a, b, centros) }, nada: Fila = { ...base, tira: null, cifra: null, unidad: SIN, nota: "" };
+    if (h.cuenta) {
+        const x = suma(d, a), y = b && suma(d, b);
+        if (x === null) return nada;
+        return { ...base, cifra: h.escribe(x), unidad: unidad(h, x), nota: !b ? "" : y === null ? `Sin datos ${enPeriodo(b)}` : `${y ? h.escribe(y!) : "Ninguno"} ${enPeriodo(b)}` };
+    }
+    if (!b) {
+        const l = d.comunas.flatMap((c) => { const v = resume(d.valor, c, a, d.modo); return v === null ? [] : [{ c, v }]; });
+        if (!l.length) return nada;
+        const m = l.reduce((x, y) => (y.v > x.v ? y : x));
+        return { ...base, cifra: h.escribe(m.v), unidad: unidad(h, m.v), nota: `Lo más alto, en ${centros.get(m.c)?.n ?? ""}` };
+    }
+    const r = compara(d.valor, d.comunas, a, b, d.modo, d.umbral), hay = r.cuadros.length;
+    if (!hay) return nada;
+    const mas = r.mas > r.menos, [gana, pierde] = mas ? [r.mas, r.menos] : [r.menos, r.mas];
+    const resto = [`Con ${mas ? "menos" : "más"}, ${num(pierde)}`, `Parecido, ${num(r.parecido)}`, r.sin ? `Sin dato, ${num(r.sin)}` : ""].filter(Boolean);
+    return { ...base, cifra: num(gana), unidad: `de ${num(hay)} comunas con ${mas ? "más" : "menos"} ${h.de}`, nota: resto.join(". ") };
+}
+
+/** Una comuna. La tira sigue siendo la de todo Chile. */
+export function filaDeLugar(d: Diaria, comuna: number, a: Periodo, b: Periodo | null, tira: Tira | null): Fila {
+    const h = HABLA[d.id]!, x = resume(d.valor, comuna, a, d.modo), y = b && resume(d.valor, comuna, b, d.modo);
+    if (x === null) return { id: d.id, cifra: null, unidad: SIN, nota: "", tira };
+    let nota = "";
+    if (b && y === null) nota = `Sin datos ${enPeriodo(b)}`;
+    else if (b) { const j = juzga(x, y!, d.umbral); nota = `${j === "parecido" ? `Parecido ${parecidoA(b)}` : `${j === "mas" ? "Más" : "Menos"} que ${enPeriodo(b)}`}: ${conUnidad(h, y!)}`; }
+    return { id: d.id, cifra: h.escribe(x), unidad: h.escribe(x).endsWith("°") ? h.varias : unidad(h, x), nota, tira };
+}
+
+/** Qué comunas encender: las que cambiaron, de la que más a la que menos; sin comparar, las que tuvieron algo. Null si no hay dato. */
+export function zonasDePeriodo(d: Diaria, a: Periodo, b: Periodo | null, centros: Centros): ZonasDePeriodo | null {
+    const h = HABLA[d.id]!, l: { c: number; v: number; dice: string; juicio: Juicio | null }[] = [];
+    let hay = 0;
+    if (b) for (const q of compara(d.valor, d.comunas, a, b, d.modo, d.umbral).cuadros) { hay++; if (q.juicio !== "parecido") l.push({ c: q.comuna, v: Math.abs(q.a - q.b), dice: `${conUnidad(h, q.a)}, antes ${h.escribe(q.b)}`, juicio: q.juicio }); }
+    else for (const c of d.comunas) { const v = resume(d.valor, c, a, d.modo); if (v === null) continue; hay++; if (v > 0) l.push({ c, v, dice: conUnidad(h, v), juicio: null }); }
+    if (!hay) return null;
+    const lista = l.flatMap(({ c, ...x }) => { const s = centros.get(c); return s ? [{ comuna: c, n: s.n, la: s.la, lo: s.lo, ...x }] : []; }).sort((x, y) => y.v - x.v || (x.n < y.n ? -1 : 1)), tope = lista[0]?.v || 1;
+    return { regla: b ? "Con un cambio claro" : `Con ${h.de}`, lista: lista.map(({ v, ...x }) => ({ ...x, peso: Math.sqrt(v / tope) })) };
+}
+
+/** Chile de norte a sur en los dos períodos, con la misma escala. En cada tramo, el promedio de sus comunas; lo que se cuenta, la suma. */
+export function tiraDoble(d: Diaria, a: Periodo, b: Periodo | null, centros: Centros, tramos = 78): Extract<Tira, { forma: "doble" }> {
+    const cuenta = HABLA[d.id]!.cuenta, junta = (p: Periodo) => {
+        const s = Array<number>(tramos).fill(0), n = Array<number>(tramos).fill(0);
+        for (const c of d.comunas) { const x = centros.get(c), v = x && resume(d.valor, c, p, d.modo); if (!x || v === null || v === undefined) continue; const i = Math.min(tramos - 1, Math.floor(enTira(x.la) * tramos)); s[i]! += v; n[i]!++; }
+        return s.map((v, i) => (n[i] ? (cuenta ? v : v / n[i]!) : null));
+    };
+    const x = junta(a), y = b && junta(b), todo = [...x, ...(y ?? [])].filter((v) => v !== null);
+    return { forma: "doble", a: x, b: y, min: Math.min(...todo), max: Math.max(...todo) };
+}
+
+/** Las fechas de la dirección y de los campos. */
+export type Contra = "anio" | "antes" | "nada";
+export interface Fechas { de: string; a: string; contra: Contra }
+/** Los atajos del panel, hasta el último día con dato. */
+export function atajos(hasta: number): { id: string; n: string; de: string; a: string }[] {
+    const f = new Date(hasta * 86_400_000), y = f.getUTCFullYear(), m = f.getUTCMonth(), dia = (yy: number, mm: number, dd: number) => new Date(Date.UTC(yy, mm, dd)).toISOString().slice(0, 10), a = aTexto(hasta);
+    return [{ id: "semana", n: "7 días", de: aTexto(hasta - 6), a }, { id: "mes", n: "Este mes", de: dia(y, m, 1), a }, { id: "anio", n: "Este año", de: dia(y, 0, 1), a }];
+}

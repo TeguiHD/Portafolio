@@ -1,4 +1,4 @@
-import { abrirGz } from "../abrir-gz";
+import { abrirGz } from "@/lib/abrir-gz";
 import { abrir, partir, type Diccionario, type Pedazo } from "./partir";
 
 /** Baja el diccionario una vez y parte lo que se escribe. Va aparte porque abrir 200 mil pedazos traba la página en un equipo lento. */

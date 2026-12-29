@@ -1,4 +1,4 @@
-import { abrirGz } from "../abrir-gz";
+import { abrirGz } from "@/lib/abrir-gz";
 import { CLASES, GRUPOS, LADO, PESOS, PIXELES, atacar, leer, memoria, mejor } from "./red";
 
 /** Lo que usa la página: las dos redes, los dígitos de ejemplo y las cuentas de cada lectura. */

@@ -387,4 +387,6 @@ for (const carpeta of ["lapiz/mediapipe-0.10.35", "documentos/ppocr-v6-tiny"]) {
     const apache = join(carpeta, "LICENSE");
     if (!(await vigente(apache, PAQUETES[0].archivos.LICENSE))) await guardar(apache, await readFile(join(PUBLICO, "voz/transformers-4.3.2/LICENSE")));
 }
+// El fondo del mapa de Chile tampoco va en git: se copia y se comprueba igual que los modelos.
+execFileSync(process.execPath, [join(APP, "scripts/mapa-base.mjs")], { stdio: "inherit" });
 console.log("listo");

@@ -1,0 +1,9 @@
+.pagina-mapa { padding-block: 108px 72px; } .pagina-mapa > nav { max-width: none; margin: 0; padding: 0; }
+@media (max-width: 899px) { .pagina-mapa { padding-top: 84px; } }
+.viva .pagina-mapa h1 { margin: 6px 0 14px; font-size: clamp(34px, 5vw, 46px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.pagina-mapa section { max-width: 760px; margin-top: 56px; line-height: 1.6; }
+.viva .pagina-mapa h2#fuentes { margin: 0 0 12px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+.pagina-mapa section > p { margin: 0 0 10px; }
+.pagina-mapa dl { margin: 22px 0; } .pagina-mapa dl > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.pagina-mapa dt { font-weight: 700; } .pagina-mapa dd { margin: 0; color: var(--mut); } .pagina-mapa section a { color: var(--acento); }
+@media (max-width: 599px) { .pagina-mapa dl > div { grid-template-columns: 1fr; } }
