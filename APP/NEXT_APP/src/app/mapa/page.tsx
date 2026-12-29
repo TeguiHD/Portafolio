@@ -53,7 +53,7 @@ export default function Pagina() {
                         {DEL_PLANETA.map((f) => <div key={f.n}><dt>{f.n}</dt><dd>{f.de.map((x, i) => <Fragment key={x.url}>{i ? (i === f.de.length - 1 ? " y " : ", ") : ""}<a href={x.url}>{x.n}</a></Fragment>)}. {f.dice}</dd></div>)}
                         <div><dt>Cortes de ruta</dt><dd>Lo que informa quien administra cada camino. Las obras se cuentan aparte. De Chile todavía no hay una fuente que se pueda usar.
                             <details><summary>Las {DE_CORTES.length} fuentes y su licencia</summary><ul>{DE_CORTES.map((f) => <li key={f.id}>{f.credito}. <a href={f.condiciones}>{f.licencia}</a></li>)}</ul></details></dd></div>
-                        <div><dt>Mapa</dt><dd>Calles y costa de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Límites de comunas de la <a href="https://www.bcn.cl/siit/mapas_vectoriales">Biblioteca del Congreso Nacional</a>, simplificados.</dd></div>
+                        <div><dt>Mapa</dt><dd>Calles y costa de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>; las de fuera de Chile las entrega <a href="https://openfreemap.org/">OpenFreeMap</a>. Límites de comunas de la <a href="https://www.bcn.cl/siit/mapas_vectoriales">Biblioteca del Congreso Nacional</a>, simplificados.</dd></div>
                         {FONDOS.map((f) => <div key={f.n}><dt>{f.n}</dt><dd><a href={f.url}>{f.quien}</a>. {f.dice}</dd></div>)}
                     </dl>
                 </section>
