@@ -5,7 +5,8 @@ import type { Dibujo } from "./calles";
 
 export type Tinta = "nombre" | "rio" | "apagado";
 export interface Letra extends Estilo { fuente: string; tinta: Tinta; halo: number; mayuscula?: boolean }
-const UNA = 1e9;
+/** Dos lugares de igual nombre a menos de esto se toman por el mismo. */
+const UNA = 300;
 /** Nada baja de 12 px. La letra angosta de las calles deja entrar nombres largos sin achicarlos. */
 export const LETRAS: Readonly<Record<string, Letra>> = {
     pais: { alto: 15, aire: 8, separa: UNA, fuente: "700 13px", tinta: "nombre", halo: 3.5, mayuscula: true },
@@ -21,9 +22,9 @@ export const LETRAS: Readonly<Record<string, Letra>> = {
     avenidaCerca: { alto: 17, aire: 4, separa: 380, fuente: "650 condensed 16px", tinta: "nombre", halo: 4 },
     calleCerca: { alto: 16, aire: 3, separa: 380, fuente: "600 condensed 15px", tinta: "nombre", halo: 4 },
     ruta: { alto: 15, aire: 4, separa: 430, fuente: "700 condensed 12px", tinta: "nombre", halo: 0 },
-    servicio: { alto: 14, aire: 2, separa: UNA, fuente: "600 12px", tinta: "nombre", halo: 3.5 },
+    servicio: { alto: 14, aire: 2, separa: 90, fuente: "600 12px", tinta: "nombre", halo: 3.5 },
     referencia: { alto: 14, aire: 4, separa: UNA, fuente: "500 12px", tinta: "apagado", halo: 3.5 },
-    numero: { alto: 13, aire: 3, separa: UNA, fuente: "500 condensed 12px", tinta: "apagado", halo: 3 },
+    numero: { alto: 13, aire: 3, separa: 40, fuente: "500 condensed 12px", tinta: "apagado", halo: 3 },
 };
 /** Lado de un ícono en píxeles. */
 export const ICONO = 18;

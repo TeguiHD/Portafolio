@@ -150,6 +150,32 @@ test.describe("los nombres", () => {
         const b = coloca({ pedidos: p.map((q) => ({ ...q, x: -40 })), medidas, estilos, area, vista: area, previos: corrido });
         for (const q of corrido.filter((c) => c.x > 60)) expect(b.some((r) => r.t === q.t && Math.hypot(r.x - q.x, r.y - q.y) < 0.01), q.t).toBe(true);
     });
+    const servicio = (n: string, x: number, y: number, k = 1, peso = 475): Pedido => ({ textos: [n], e: "servicio", peso, x, y, icono: { k, lado: 18 } }), conServicio = { ...estilos, servicio: { alto: 14, aire: 2, separa: 90 } };
+    test("cada hospital, bomba y comisaría lleva su ícono, con nombre o sin él, aunque se llamen igual", () => {
+        const pon = (p: Pedido[]) => coloca({ pedidos: p, medidas, estilos: conServicio, area, vista: area }), iconos = (l: ReturnType<typeof pon>, k = 1) => l.filter((q) => q.icono === k).length;
+        // De lejos van sin nombre: antes, por eso mismo, se tomaban por uno solo.
+        const sin = pon([servicio("", 100, 100), servicio("", 300, 100), servicio("", 500, 100, 2, 470), servicio("", 700, 100, 3, 465)]);
+        expect([iconos(sin), iconos(sin, 2), iconos(sin, 3)]).toEqual([2, 1, 1]);
+        const igual = pon([servicio("Primera Compañía", 200, 200, 2), servicio("Primera Compañía", 600, 600, 2)]);
+        expect(iconos(igual, 2)).toBe(2); expect(igual.filter((q) => q.icono === undefined).length).toBe(2);
+        // Dos bocas de la misma estación, una al lado de la otra, son una.
+        expect(iconos(pon([servicio("Baquedano", 200, 200, 4), servicio("Baquedano", 240, 200, 4)]), 4)).toBe(1);
+        // Si no caben los dos, gana el hospital; y el nombre de uno no le quita el lugar al ícono de otro.
+        expect(pon([servicio("Estación", 200, 200, 4, 395), servicio("Hospital", 205, 200)]).filter((q) => q.icono !== undefined).map((q) => q.icono)).toEqual([1]);
+        expect(iconos(pon([servicio("Hospital de nombre largo", 200, 200), servicio("Bomba", 240, 200, 2, 470)]), 2)).toBe(1);
+    });
+    test("al arrastrar, el ícono lleva un solo nombre y del mismo lado", () => {
+        // Un vecino a la derecha obliga a escribir a la izquierda; al irse, el nombre se queda donde estaba.
+        const h = servicio("Hospital", 400, 400), v = servicio("", 440, 400, 2, 470), corre = (l: ReturnType<typeof coloca>, d: number) => l.map((q) => ({ ...q, x: q.x - d })), nombres = (l: ReturnType<typeof coloca>) => l.filter((q) => q.t === "Hospital" && q.icono === undefined);
+        const a = coloca({ pedidos: [h, v], medidas, estilos: conServicio, area, vista: area }); expect(nombres(a).map((q) => q.x < 400)).toEqual([true]);
+        for (const firmes of [true, false]) { const b = coloca({ pedidos: [{ ...h, x: 360 }], medidas, estilos: conServicio, area, vista: area, previos: corre(a, 40), firmes }); expect(nombres(b).map((q) => q.x)).toEqual([nombres(a)[0]!.x - 40]); }
+        // Y si el hospital ya no está, su nombre tampoco.
+        expect(coloca({ pedidos: [], medidas, estilos: conServicio, area, vista: area, previos: a })).toEqual([]);
+    });
+    test("dos pueblos lejanos con el mismo nombre se escriben los dos; el mismo pedazo de parque repetido al lado, una vez", () => {
+        const sitio = (x: number): Pedido => ({ textos: ["San Pedro"], e: "sitio", peso: 1, x, y: 300 }), pon = (...x: number[]) => coloca({ pedidos: x.map(sitio), medidas, estilos: { sitio: { alto: 14, aire: 4, separa: 300 } }, area, vista: area }).length;
+        expect(pon(100, 700)).toBe(2); expect(pon(100, 250)).toBe(1); expect(pon(100, 100)).toBe(1);
+    });
 });
 
 test.describe("la esquina", () => {

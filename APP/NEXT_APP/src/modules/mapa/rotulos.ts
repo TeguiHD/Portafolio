@@ -5,7 +5,7 @@
  * rendirse; si no cabe entera, se abrevia; si dobla, las letras la siguen. Los que ya estaban puestos se quedan donde estaban: al arrastrar, los
  * nombres no saltan.
  */
-export interface Estilo { /** Alto de la letra en píxeles. */ alto: number; /** Espacio libre alrededor. */ aire: number; /** Cada cuántos píxeles se repite a lo largo de una línea. */ separa: number }
+export interface Estilo { /** Alto de la letra en píxeles. */ alto: number; /** Espacio libre alrededor. */ aire: number; /** Cada cuántos píxeles se repite: a lo largo de una línea, o en otro punto que se llama igual. */ separa: number }
 export interface Pedido {
     /** Del más completo al más corto. */
     textos: readonly string[];
@@ -192,10 +192,12 @@ export function* colocando({ pedidos, medidas: m, estilos, area, vista, tapado =
     ocupado.pon(tapado.map(([x0, y0, x1, y1]) => caja((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0)));
     // Una calle llega en varios trozos, uno por tesela: se tratan juntos.
     for (const p of pedidos) {
-        const clave = `${p.e}\u0001${p.textos[0]}`, g = grupos.get(clave), l = (p.largo ?? 0) * (p.s ?? 1);
+        const clave = `${p.e}${p.icono?.k ?? ""}\u0001${p.textos[0]}`, g = grupos.get(clave), l = (p.largo ?? 0) * (p.s ?? 1);
         if (g) { g.p.push(p); if (p.peso > g.peso) g.peso = p.peso; g.largo += l; } else grupos.set(clave, { p: [p], clave, peso: p.peso, largo: l, puestos: [], antes: [] });
     }
     const orden = [...grupos.values()].sort((a, b) => b.peso - a.peso || b.largo - a.largo || (a.clave < b.clave ? -1 : 1));
+    // Los íconos van después de las ciudades y antes que todo lo demás. Su nombre no se busca entre los de antes: va con su ícono o no va.
+    const conIcono = orden.filter((g) => g.p[0]!.icono), corte = conIcono.length ? orden.indexOf(conIcono[0]!) : orden.length, resto = orden.slice(corte).filter((g) => !g.p[0]!.icono);
     yield;
     const intenta = (g: Grupo, p: Puesto, marco: Marco): boolean => {
         const l = cajasDe(p, estilos[p.e]!);
@@ -204,24 +206,26 @@ export function* colocando({ pedidos, medidas: m, estilos, area, vista, tapado =
         ocupado.pon(l); puestos.push(p); g.puestos.push(p);
         return true;
     };
-    // Primero los que ya estaban, para que no salten. El texto pudo quedar abreviado: se busca entre todos los del grupo.
-    if (previos.length) {
-        const de = new Map<string, Grupo>();
-        for (const g of orden) for (const t of g.p[0]!.textos) de.set(`${g.p[0]!.e}\u0001${t}`, g);
-        for (const p of previos) { const g = p.icono === undefined ? de.get(`${p.e}\u0001${p.t}`) : undefined; if (g && !(firmes && intenta(g, p, area))) g.antes.push(p); }
-        yield;
-    }
+    // El texto pudo quedar abreviado: se busca entre todos los del grupo.
+    const de = new Map<string, Grupo>(), deIcono = new Map<string, Puesto[]>();
+    for (const g of orden) for (const t of g.p[0]!.textos) if (g.p[0]!.icono) deIcono.set(`${g.p[0]!.e}\u0001${t}`, []); else de.set(`${g.p[0]!.e}\u0001${t}`, g);
+    for (const p of previos) if (p.icono === undefined) { const k = `${p.e}\u0001${p.t}`; (deIcono.get(k) ?? de.get(k)?.antes)?.push(p); }
+    /** Los que ya estaban van primero, para que no salten. */
+    const vuelven = (l: readonly Grupo[]) => { if (firmes) for (const g of l) if (g.antes.length) g.antes = g.antes.filter((p) => !intenta(g, p, area)); };
 
-    const ponPunto = (g: Grupo, p: Pedido) => {
-        const { alto, aire } = estilos[p.e]!;
-        if (p.icono) {
-            const { k, lado } = p.icono;
-            if (g.puestos.some((q) => q.icono !== undefined) || !intenta(g, { t: p.textos[0]!, e: p.e, x: p.x, y: p.y, giro: 0, ancho: lado, icono: k }, area)) return;
-            // El nombre va al lado que tenga lugar.
-            for (const t of p.textos) if (t) { const a = m.ancho(t, p.e), dx = lado / 2 + a / 2 + aire * 2, dy = lado / 2 + alto / 2 + aire; for (const [x, y] of [[dx, 0], [-dx, 0], [0, dy], [0, -dy]] as const) if (intenta(g, { t, e: p.e, x: p.x + x, y: p.y + y, giro: 0, ancho: a, dx: x, dy: y }, area)) return; }
-            return;
+    /** Los más cercanos de igual nombre son el mismo lugar: las dos bocas de una estación, o un parque que llega en dos teselas. */
+    const repetido = (g: Grupo, p: Pedido) => p.textos[0] !== "" && g.puestos.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < estilos[p.e]!.separa);
+    const ponIcono = (g: Grupo, p: Pedido) => !repetido(g, p) && intenta(g, { t: p.textos[0]!, e: p.e, x: p.x, y: p.y, giro: 0, ancho: p.icono!.lado, icono: p.icono!.k }, area);
+    /** El nombre de un ícono va al lado que tenga lugar; si ya tenía uno, primero ese. */
+    const ponSuNombre = (g: Grupo, p: Pedido) => {
+        const { alto, aire } = estilos[p.e]!, { lado } = p.icono!;
+        for (const t of p.textos) if (t) {
+            const a = m.ancho(t, p.e), dx = lado / 2 + a / 2 + aire * 2, dy = lado / 2 + alto / 2 + aire, antes = deIcono.get(`${p.e}\u0001${t}`)?.find((q) => Math.hypot(q.x - (q.dx ?? 0) - p.x, q.y - (q.dy ?? 0) - p.y) < 2);
+            for (const [x, y] of [...(antes ? [[antes.dx ?? 0, antes.dy ?? 0] as const] : []), [dx, 0], [-dx, 0], [0, dy], [0, -dy]] as const) if (intenta(g, { t, e: p.e, x: p.x + x, y: p.y + y, giro: 0, ancho: a, dx: x, dy: y }, area)) return;
         }
-        if (g.puestos.length) return;
+    };
+    const ponPunto = (g: Grupo, p: Pedido) => {
+        if (repetido(g, p)) return;
         // El nombre de un país puede correrse un poco: así no se pierde por la capital.
         for (const t of p.textos) { const ancho = m.ancho(t, p.e); for (const k of p.corre ? [0, 1, -1, 2, -2] : [0]) if (intenta(g, { t, e: p.e, x: p.x, y: p.y + k * (p.corre ?? 0), giro: 0, ancho, dx: 0, dy: k * (p.corre ?? 0) }, area)) return; }
     };
@@ -259,14 +263,23 @@ export function* colocando({ pedidos, medidas: m, estilos, area, vista, tapado =
     };
 
     let n = 0;
-    for (const g of orden) {
-        if (++n % GRUPOS_POR_PASO === 0) yield;
-        if (!g.p[0]!.linea) { for (const p of g.p) ponPunto(g, p); continue; }
+    const unaVez = (g: Grupo) => {
+        if (!g.p[0]!.linea) { for (const p of g.p) ponPunto(g, p); return; }
         // A la vista tiene que quedar al menos uno: se prueba trozo por trozo, del más largo al más corto.
-        if (g.puestos.some((q) => q.x >= vista[0] && q.y >= vista[1] && q.x <= vista[2] && q.y <= vista[3])) continue;
+        if (g.puestos.some((q) => q.x >= vista[0] && q.y >= vista[1] && q.x <= vista[2] && q.y <= vista[3])) return;
         if (g.p.length > 1) g.p.sort((a, b) => (b.largo ?? 0) * (b.s ?? 1) - (a.largo ?? 0) * (a.s ?? 1));
         for (const p of g.p) if (ponLinea(g, p, vista, false)) break;
-    }
+    };
+    const primeros = orden.slice(0, corte);
+    vuelven(primeros);
+    for (const g of primeros) { unaVez(g); if (++n % GRUPOS_POR_PASO === 0) yield; }
+    // Todos los íconos antes que cualquiera de sus nombres: el de un hospital no le quita el lugar a la bomba de al lado.
+    const llevan = conIcono.flatMap((g) => g.p.filter((p) => ponIcono(g, p)).map((p) => [g, p] as const));
+    yield;
+    for (const [g, p] of llevan) { ponSuNombre(g, p); if (++n % GRUPOS_POR_PASO === 0) yield; }
+    vuelven(resto);
+    yield;
+    for (const g of resto) { unaVez(g); if (++n % GRUPOS_POR_PASO === 0) yield; }
     // Lo que se repite, y lo que va a aparecer al arrastrar, usa el lugar que sobró.
     for (const g of orden) {
         if (!g.p[0]!.linea) continue;
