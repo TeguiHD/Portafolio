@@ -17,7 +17,7 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
-        id: "tiempo-de-santiago", fecha: "2026-12-29", duro: { es: "No sé desde cuándo", en: "I do not know since when" },
+        id: "tiempo-de-santiago", fecha: "2026-12-29", duro: { es: "No sé desde cuándo", en: "I do not know since when" }, commit: "a7af938d",
         titulo: { es: "«Usar mi ubicación» mostraba siempre el tiempo de Santiago", en: "“Use my location” always showed the weather for Santiago" },
         paso: { es: "En el blog, quien daba su ubicación desde otra ciudad veía el tiempo de Santiago, sin ningún aviso.", en: "On the blog, anyone sharing their location from another city got the weather for Santiago, with no warning." },
         causa: { es: "El nombre del lugar se pedía a una dirección que no existe. Al fallar, el programa seguía callado con la ciudad por omisión.", en: "The place name was requested from an address that does not exist. When that failed, the code silently fell back to the default city." },

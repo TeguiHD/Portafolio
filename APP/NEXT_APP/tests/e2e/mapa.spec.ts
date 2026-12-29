@@ -197,7 +197,10 @@ test.describe("las calles de fuera de Chile", () => {
 
     test("sin aceptar no sale ningún pedido, y lo dice con un botón", async ({ page }) => {
         const pedidas = await conOfm(page); await cortaPropias(page); await page.goto(TOKIO);
-        await expect(page.locator(".mp-sin")).toBeVisible({ timeout: 15_000 }); await expect(page.locator(".mp-sin")).toContainText("recibe tu dirección IP y la zona que miras"); expect(pedidas).toEqual([]);
+        await expect(page.locator(".mp-sin")).toBeVisible({ timeout: 15_000 });
+        // Sin bajar la página se ve el botón entero: si queda fuera, el mapa parece roto.
+        await expect(page.getByRole("button", { name: "Ver las calles" })).toBeInViewport({ ratio: 1 });
+        await expect(page.locator(".mp-sin")).toContainText("recibe tu dirección IP y la zona que miras"); expect(pedidas).toEqual([]);
         await page.getByRole("button", { name: "Todo el mundo" }).click(); await expect(page.locator(".mp-sin")).toBeHidden(); expect(pedidas).toEqual([]);
     });
     test("al aceptar llegan, se recuerda al volver, y se quitan desde los créditos", async ({ page }) => {

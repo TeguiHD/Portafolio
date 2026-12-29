@@ -71,7 +71,8 @@
   .mp-donde { flex-wrap: wrap; margin-top: 2px; } .mp-zoom { top: 76px; }
 }
 @media (min-width: 920px) {
-  .mp { grid-template-columns: minmax(400px, 9fr) minmax(0, 10fr); gap: 32px; align-items: start; } .mp-marco { position: sticky; top: 84px; height: calc(100svh - 100px); min-height: 440px; }
+  .mp { grid-template-columns: minmax(400px, 9fr) minmax(0, 10fr); gap: 32px; align-items: start; } /* Sube al lado del título: así cabe entero en la primera pantalla, con sus botones y la barra de horas. */
+  .mp-marco { position: sticky; top: 84px; height: calc(100svh - 100px); min-height: 440px; margin-top: -144px; }
 }
 
 /* Cuándo, y contra qué. */
