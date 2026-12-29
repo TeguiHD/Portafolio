@@ -24,14 +24,14 @@ test("la lista cambia con quienes viven ahí y con los días", async ({ page }) 
 test("al tocar una fila se marca y se va al final; si la casa crece, vuelve diciendo cuánto falta", async ({ page }) => {
     await page.goto(RUTA); await expect(marcha(page)).toHaveText("Agua para beber: sin marcar. Faltan 29 cosas."); await fila(page, "Agua para beber").getByText("Agua para beber", { exact: true }).click();
     await expect(page.locator("#g0 li")).toHaveCount(1); await expect(marcha(page)).toHaveText("Agua para beber: alcanza para 3 días. Faltan 28 cosas."); await expect(page.locator("#agua i.si")).toHaveCount(1); await expect(page.locator("#lista ul").first().locator("li").first()).not.toContainText("Agua para beber");
-    await page.getByRole("button", { name: "Agregar una persona" }).click(); await expect(page.locator("#g0")).toBeHidden(); await expect(fila(page, "Agua para beber")).toContainText("Tienes 6 L y faltan 6 L"); await expect(marcha(page)).toContainText("alcanza para 1 día.");
+    await page.getByRole("button", { name: "Agregar una persona" }).click(); await expect(page.locator("#g0")).toBeHidden(); await expect(page.locator("#beber")).toContainText("te faltan 6 litros"); await expect(fila(page, "Agua para beber")).toContainText("Tienes 6 L y faltan 6 L"); await expect(marcha(page)).toContainText("alcanza para 1 día.");
     await page.reload(); await expect(litros(page)).toHaveText("24 litros de agua"); await expect(fila(page, "Agua para beber")).toContainText("Tienes 6 L y faltan 6 L");
     // Una parte: el detalle deja anotar cuántos litros hay.
     await fila(page, "Agua para beber").locator("summary").click(); await fila(page, "Agua para beber").getByLabel("¿Tienes una parte?").fill("8"); await page.keyboard.press("Tab"); await expect(fila(page, "Agua para beber")).toContainText("Tienes 8 L y faltan 4 L"); await expect(marcha(page)).toContainText("alcanza para 2 días.");
 });
 
 test("quien se dializa no suma agua para beber, y su trámite va antes que las compras", async ({ page }) => {
-    await page.goto(RUTA); await page.getByRole("button", { name: "Agregar una persona" }).click(); await expect(litros(page)).toHaveText("24 litros de agua"); await abreEspecial(page); await page.getByLabel("Se dializa").check();
+    await page.goto(RUTA); await page.getByRole("button", { name: "Agregar una persona" }).click(); await expect(litros(page)).toHaveText("24 litros de agua"); await abreEspecial(page); await page.getByLabel("Se dializa", { exact: true }).check();
     await expect(litros(page)).toHaveText("18 litros de agua"); await expect(fila(page, "Agua para beber")).toContainText("Sin contar a quien se dializa"); await expect(page.locator("#antes")).toContainText("su centro le dice cuánto"); await expect(page.locator("#antes").getByRole("link", { name: "National Kidney Foundation (EE.UU.)" })).toBeVisible();
     expect(await page.evaluate(() => !!(document.getElementById("antes")!.compareDocumentPosition(document.getElementById("lista")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
     await page.getByRole("button", { name: "Agregar una persona" }).last().click(); await expect(litros(page)).toHaveText("12 litros de agua"); await expect(fila(page, "Agua para beber")).toHaveCount(0);
@@ -44,7 +44,7 @@ test("con concentrador se dice que el kit no alcanza, y la cuenta sale solo con 
 
 test("nada de lo anotado sale del equipo: ni en la dirección, ni en un pedido, ni al compartir", async ({ page, context }) => {
     const pedidos: string[] = []; context.on("request", (r) => pedidos.push(`${r.url()} ${r.postData() ?? ""} ${JSON.stringify(r.headers())}`)); await page.addInitScript(() => { Object.defineProperty(navigator, "share", { value: async (d: ShareData) => { (window as unknown as { va: unknown }).va = d; } }); });
-    await page.goto(RUTA); await page.getByRole("button", { name: "Agregar una persona" }).click(); await abreEspecial(page); for (const k of ["Se dializa", "Usa insulina", "Está embarazada"]) await page.getByLabel(k).check(); await page.getByRole("button", { name: "Compartir la página" }).click(); await page.waitForTimeout(600);
+    await page.goto(RUTA); await page.getByRole("button", { name: "Agregar una persona" }).click(); await abreEspecial(page); for (const k of ["Se dializa", "Usa insulina", "Está embarazada"]) await page.getByLabel(k, { exact: true }).check(); await page.getByRole("button", { name: "Compartir la página" }).click(); await page.waitForTimeout(600);
     const va = await page.evaluate(() => (window as unknown as { va: ShareData }).va); expect(Object.keys(va).sort()).toEqual(["title", "url"]); expect(new URL(va.url!).pathname + new URL(va.url!).search + new URL(va.url!).hash).toBe(RUTA); expect(new URL(page.url()).search + new URL(page.url()).hash).toBe("");
     expect(pedidos.length).toBeGreaterThan(1); for (const p of pedidos) expect(p).not.toMatch(/insulin|dializ|dialisis|embaraz|personas/i); expect(await context.cookies()).toEqual([]);
     for (const a of await page.locator("a[target=_blank]").all()) { expect(await a.getAttribute("rel")).toBe("noreferrer"); expect(await a.getAttribute("href")).not.toMatch(/insulin|dializ|embaraz/i); }
@@ -59,13 +59,21 @@ test("borrar deja la página como nueva, y se puede deshacer", async ({ page }) 
 test("quien vuelve no ve la lista de otro ni un salto, y sin almacenamiento la página igual sirve", async ({ page, browser, baseURL }) => {
     await con(page, DIFICIL); await page.addInitScript(() => { const w = window as unknown as { salto: number }; w.salto = 0; new PerformanceObserver((l) => { for (const s of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!s.hadRecentInput) w.salto += s.value; }).observe({ type: "layout-shift", buffered: true }); });
     await page.goto(RUTA); await page.reload(); await expect(litros(page)).toContainText("104,5 litros"); await page.waitForTimeout(500); expect(await page.evaluate(() => (window as unknown as { salto: number }).salto)).toBeLessThan(0.02);
-    const c = await browser.newContext({ baseURL }), p = await c.newPage(); await p.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new DOMException("no", "SecurityError"); } }); }); await p.goto(RUTA); await p.getByRole("button", { name: "Agregar una persona" }).click(); await expect(litros(p)).toHaveText("24 litros de agua"); await c.close();
+    const c = await browser.newContext({ baseURL }), p = await c.newPage(); await p.addInitScript(() => { Object.defineProperty(window, "localStorage", { get() { throw new DOMException("no", "SecurityError"); } }); }); await p.goto(RUTA); await p.getByRole("button", { name: "Agregar una persona" }).click(); await expect(litros(p)).toHaveText("24 litros de agua");
+    // Y lo dice antes de que alguien arme su lista entera y la pierda.
+    await expect(p.getByText("Este navegador no deja guardar lo que marques")).toBeVisible(); await abreEspecial(p); await expect(p.getByText("al cerrar se pierde")).toBeVisible(); await expect(p.getByText("Queda solo en este equipo")).toHaveCount(0); await c.close();
 });
 
 test("el recordatorio baja como calendario y la lista se imprime sin botones", async ({ page }) => {
     await con(page, DIFICIL); await page.goto(RUTA); const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Recordármelo en el calendario" }).click()]); expect(d.suggestedFilename()).toBe("cambiar-el-agua.ics");
     const t = await readFile((await d.path())!, "utf8"); expect(t).toMatch(/^BEGIN:VCALENDAR\r\n/); expect(t).toContain("SUMMARY:Cambiar el agua"); expect(t).not.toMatch(/insulin|dializ/i);
     await page.emulateMedia({ media: "print" }); await expect(page.getByText("Para 3 personas, 1 guagua y 1 gato, 3 días.")).toBeVisible(); await expect(page.getByRole("button")).toHaveCount(0); await expect(fila(page, "Agua para beber")).toBeVisible(); await expect(page.locator(".precio").first()).toBeHidden(); await expect(page.locator("#m2")).toBeVisible();
+    // Lo que hace falta leer cuando no hay teléfono, sin tiendas ni enlaces; el resto de los detalles no sale.
+    for (const t of ["No juntes agua para que tome más", "congelada no sirve", "10 gotas por litro", "Usa la medida exacta del envase", "Su cilindro de oxígeno portátil"]) await expect(page.getByText(t).first(), t).toBeVisible(); await expect(page.locator(".tiendas:visible, .lista .fuente:visible, .parte:visible")).toHaveCount(0); await expect(page.getByText("Mejor una frontal")).toBeHidden();
+});
+
+test("el papel dice que falta la comida de la guagua si no se contestó qué toma", async ({ page }) => {
+    await con(page, { personas: 2, guaguas: 1 }); await page.goto(RUTA); await expect(marcha(page)).toContainText("sin contar el agua y la comida de la guagua"); await page.emulateMedia({ media: "print" }); await expect(page.locator("#papel")).toHaveText("Para 2 personas y 1 guagua, 3 días. Falta el agua y la comida de la guagua: no dijiste qué toma."); await expect(page.locator("#papel")).toBeVisible();
 });
 
 test("con una visita a /emergencia, el kit abre sin internet y calcula", async ({ page, context }) => {
@@ -80,6 +88,88 @@ test("con teclado se marca una fila y el foco pasa a la siguiente", async ({ pag
 
 for (const ancho of [320, 390, 820, 1280]) test(`a ${ancho} px cabe con una familia difícil, y lo que se toca mide al menos 44`, async ({ page }) => {
     await con(page, DIFICIL); await page.setViewportSize({ width: ancho, height: 800 }); await page.goto(RUTA); await expect(litros(page)).toContainText("104,5 litros"); await abreEspecial(page); await page.locator("#g1 summary").first().click(); await page.getByText("Fuentes y en qué difieren").click(); expect(await desborde(page)).toBeLessThanOrEqual(0);
-    expect(await page.locator("button:visible, .boton:visible, summary:visible, .lista>li>label:visible, .opcion:visible, .dias label:visible, .tiendas a:visible, .cab a").evaluateAll((l) => l.filter((x) => { const r = x.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map((x) => x.textContent))).toEqual([]);
+    expect(await page.locator("button:visible, .boton:visible, summary:visible, .lista>li>label:visible, .opcion:visible, .dias label:visible, .tiendas a:visible, .sernac a:visible, .citas a:visible, .texto:visible, .cab a").evaluateAll((l) => l.filter((x) => { const r = x.getBoundingClientRect(); return r.height < 43.5 || r.width < 43.5; }).map((x) => x.textContent))).toEqual([]);
     expect(await page.locator("body").innerText()).not.toMatch(PROHIBIDAS); await page.addStyleTag({ content: "html{font-size:200%}" }); expect(await desborde(page)).toBeLessThanOrEqual(0);
+});
+
+/** Toca o hace clic en un punto fijo de la pantalla, como una persona: sin buscar de nuevo la fila. */
+const contextoDe = (ancho: number, baseURL?: string) => ({ baseURL, viewport: { width: ancho, height: 844 }, hasTouch: ancho < 1000, isMobile: ancho < 1000 });
+const toca = (page: Page, ancho: number, x: number, y: number) => (ancho < 1000 ? page.touchscreen.tap(x, y) : page.mouse.click(x, y)), marcadas = (page: Page) => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem("kit-emergencia") ?? "{}").tengo ?? {}).sort());
+for (const ancho of [320, 390, 1280]) test(`a ${ancho} px, marcar una fila no mueve la pantalla ni la fila que sigue`, async ({ browser, baseURL }) => {
+    const c = await browser.newContext(contextoDe(ancho, baseURL)), page = await c.newPage(); await page.goto(RUTA); await expect(page.locator("html")).toHaveClass(/listo/); await page.locator("#lista").evaluate((x) => x.scrollIntoView()); await page.waitForTimeout(300);
+    const l = page.locator("#g1 li"), sigue = page.locator(`#${await l.nth(1).getAttribute("id")}`), antes = (await sigue.boundingBox())!.y, a = (await l.first().boundingBox())!; await toca(page, ancho, a.x + 60, a.y + 24);
+    for (const ms of [50, 400, 2200]) { await page.waitForTimeout(ms); expect(Math.abs((await sigue.boundingBox())!.y - antes), `${ms} ms después`).toBeLessThanOrEqual(1.5); } await expect(page.locator("#g0 li")).toHaveCount(1); await c.close();
+});
+
+for (const cada of [250, 600]) test(`tocando cuatro filas seguidas, una cada ${cada} ms, se marcan esas cuatro`, async ({ browser, baseURL }) => {
+    const c = await browser.newContext(contextoDe(390, baseURL)), page = await c.newPage(); await page.goto(RUTA); await expect(page.locator("html")).toHaveClass(/listo/); await page.locator("#g1").evaluate((x) => x.scrollIntoView()); await page.waitForTimeout(300);
+    const puntos = await page.locator("#g1 li").evaluateAll((l) => l.slice(0, 4).map((x) => { const r = x.getBoundingClientRect(); return [r.x + 60, r.y + 24] as const; })); for (const [x, y] of puntos) { await page.touchscreen.tap(x, y); await page.waitForTimeout(cada); }
+    expect(await marcadas(page)).toEqual(["agua_beber", "comida_cereales", "comida_fruta", "comida_proteina"]); await expect(page.locator("#g0 li")).toHaveCount(4); expect(await marcadas(page)).toHaveLength(4); await c.close();
+});
+
+test("en computador, la pregunta por lo especial se alcanza a ver aunque la columna no quepa", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 650 }); await page.goto(RUTA); const p = page.locator(".especial>summary"); await p.evaluate((x) => x.scrollIntoView({ block: "center" })); await expect(p).toBeInViewport({ ratio: 1 }); await page.evaluate(() => scrollTo(0, 0)); await page.getByRole("button", { name: "Agregar una guagua" }).click(); await p.evaluate((x) => x.scrollIntoView({ block: "center" })); await expect(p).toBeInViewport({ ratio: 1 });
+    await p.focus(); await page.keyboard.press("Enter"); await page.keyboard.press("Tab"); await expect(page.locator(":focus")).toBeInViewport({ ratio: 1 });
+    // Si cabe entera, acompaña a la lista.
+    await page.setViewportSize({ width: 1366, height: 1300 }); await page.goto(RUTA); await page.reload(); await page.getByRole("button", { name: "Quitar una guagua" }).click(); await page.mouse.wheel(0, 1500); await expect.poll(async () => Math.round((await page.locator(".casa").boundingBox())!.y)).toBe(20);
+});
+
+test("con mala señal, lo que se toca antes de que llegue el programa no se pierde", async ({ page }) => {
+    let suelta = () => {}; const llega = new Promise<void>((r) => { suelta = r; }); await page.route(/\/emergencia\/kit\.js/, async (r) => { await llega; await r.continue(); }); await page.goto(RUTA, { waitUntil: "commit" });
+    const mas = page.getByRole("button", { name: "Agregar una persona" }); await mas.click(); await mas.click(); await expect(mas.locator("xpath=..").locator("b")).toHaveText("3"); await page.getByRole("checkbox", { name: "Linterna 1", exact: true }).check(); suelta();
+    await expect(litros(page)).toHaveText("36 litros de agua"); await expect(marcha(page)).toContainText("sin marcar"); expect(await marcadas(page)).toEqual(["linterna"]); await expect(fila(page, "Linterna").getByRole("checkbox")).toBeChecked();
+});
+
+test("si el programa no llega, a los ocho segundos se lee la lista base", async ({ page }) => {
+    await page.clock.install(); await page.route(/\/emergencia\/kit\.js/, () => {}); await page.goto(RUTA, { waitUntil: "commit" }); await expect(page.getByRole("button", { name: "Agregar una persona" })).toBeVisible(); await page.clock.fastForward(8500); await expect(page.getByText("Para una persona y tres días.")).toBeVisible(); await expect(page.getByRole("button", { name: "Agregar una persona" })).toBeHidden(); await page.unrouteAll({ behavior: "ignoreErrors" });
+    // Si se sabe antes que no va a llegar (la copia de respaldo no trae el programa), no se espera.
+    await page.route(/\/emergencia\/kit\.js/, (r) => r.fulfill({ status: 530 })); await page.reload(); await expect(page.getByText("Para una persona y tres días.")).toBeVisible(); await expect(page.getByRole("button")).toHaveCount(0);
+});
+
+test("los números del oxígeno: con punto de miles valen miles, y uno que no calza no se cambia ni se usa", async ({ page }) => {
+    await page.goto(RUTA); await abreEspecial(page); await page.getByLabel("Usa un concentrador de oxígeno").check(); await page.getByText("Saca la cuenta del oxígeno").click(); const flujo = page.getByLabel("Litros por minuto"), horas = page.getByLabel("Horas al día"), watts = page.getByLabel("Watts"), cuenta = page.locator("#cuenta");
+    await horas.fill("24"); await watts.fill("1.200"); await page.keyboard.press("Tab"); await expect(cuenta).toContainText("86,4 kWh"); await expect(watts).toHaveValue("1.200"); await page.reload(); await expect(watts).toHaveValue("1.200"); await abreEspecial(page); await page.getByText("Saca la cuenta del oxígeno").click(); await watts.fill("1.250"); await page.keyboard.press("Tab"); await expect(cuenta).toContainText("90 kWh"); await expect(cuenta).not.toContainText("litros");
+    await flujo.fill("20"); await page.keyboard.press("Tab"); await expect(flujo).toHaveValue("20"); await expect(flujo).toHaveAccessibleDescription("Revisa ese número: aquí va hasta 15."); await expect(flujo).toHaveAttribute("aria-invalid", "true"); await expect(page.locator("#voz")).toHaveText("Litros por minuto que le indicaron Revisa ese número: aquí va hasta 15."); await expect(cuenta).not.toContainText("litros"); await flujo.fill("2"); await page.keyboard.press("Tab"); await expect(cuenta).toContainText("8.640 litros"); await expect(flujo).not.toHaveAttribute("aria-invalid"); await expect(page.locator("#flujom")).toBeHidden();
+    // Al quitar el oxígeno no queda guardado.
+    await page.locator("#tramites input").first().check(); await page.getByLabel("Usa un concentrador de oxígeno").uncheck(); expect(await page.evaluate(() => JSON.parse(localStorage.getItem("kit-emergencia")!))).toMatchObject({ cond: {}, oxigeno: {}, tengo: {} });
+});
+
+test("lo que se escribe en «¿Tienes una parte?» se guarda sin salir del campo, y acepta «6 litros»", async ({ page }) => {
+    await con(page, { personas: 2 }); await page.goto(RUTA); const f = fila(page, "Agua para beber"), campo = f.getByLabel("¿Tienes una parte?"); await f.locator("summary").click(); await campo.fill("8"); await expect(f).toContainText("Tienes 8 L y faltan 4 L"); await expect(campo).toBeFocused(); await page.reload(); await expect(f).toContainText("Tienes 8 L y faltan 4 L");
+    await f.locator("summary").click(); await campo.fill("6 litros"); await page.keyboard.press("Tab"); await expect(f).toContainText("Tienes 6 L y faltan 6 L"); await campo.fill("seis"); await page.keyboard.press("Tab"); await expect(campo).toHaveValue("seis"); await expect(campo).toHaveAccessibleDescription("Escribe solo cuántos litros.");
+});
+
+test("deshacer el borrado queda a la vista, dura veinte segundos y no espera a que la persona vuelva", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 }); await page.clock.install(); await con(page, DIFICIL); await page.goto(RUTA); await expect(litros(page)).toContainText("104,5 litros"); const borra = page.locator("#borrar"); await borra.scrollIntoViewIfNeeded(); await borra.click(); await expect(borra).toHaveText("Deshacer el borrado"); await expect(borra).toBeInViewport({ ratio: 1 });
+    await page.clock.runFor(19_000); await expect(borra).toBeVisible(); await page.clock.runFor(2000); await expect(borra).toBeHidden(); await expect(page.locator("#tramites li")).toHaveCount(0); expect(await page.evaluate(() => localStorage.getItem("kit-emergencia"))).toBeNull();
+    // Y al dejar la página, aunque no hayan pasado.
+    await page.getByRole("button", { name: "Agregar un gato" }).click(); await borra.click(); await expect(borra).toHaveText("Deshacer el borrado"); await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); }); await expect(borra).toBeHidden();
+});
+
+test("al marcar una condición se ve ahí mismo qué cambió, y se puede borrar sin ir al final", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 }); await page.goto(RUTA); await abreEspecial(page); await expect(page.getByText("quien lo use puede verlo")).toBeVisible(); await page.getByLabel("Usa un concentrador de oxígeno").check(); const ver = page.getByRole("button", { name: "Ver 2 trámites" }); await expect(ver).toBeInViewport({ ratio: 1 }); await expect(page.locator("#sigue").getByRole("button", { name: "Borrar lo que anoté" })).toBeInViewport({ ratio: 1 });
+    await ver.click(); await expect(page.getByRole("heading", { name: "Antes de comprar" })).toBeInViewport(); expect(new URL(page.url()).hash).toBe(""); await expect(page.locator("#alcanza")).toContainText("inscribir a quien lo usa como electrodependiente"); await expect(marcha(page)).toContainText("y 2 trámites");
+});
+
+test("quien se dializa y además marca otra dieta: se pregunta si es otra persona", async ({ page }) => {
+    await con(page, { personas: 2, cond: { dialisis: 1 } }); await page.goto(RUTA); await abreEspecial(page); const pregunta = page.getByLabel("Es otra persona, no la que se dializa"); await expect(pregunta).toBeHidden(); await page.getByLabel("No puede comer de todo: celiaquía, alergia u otra dieta").check(); await expect(pregunta).toBeVisible(); await expect(pregunta).not.toBeChecked(); await expect(fila(page, "Verduras y legumbres en conserva").locator(".cuanto")).toHaveText("1,2 kg"); await expect(fila(page, "Comida apta para su dieta")).toHaveCount(0);
+    await pregunta.check(); await expect(fila(page, "Comida apta para su dieta")).toHaveCount(1); await expect(fila(page, "Verduras y legumbres en conserva")).toHaveCount(0);
+});
+
+test("a 320 px, marcar una condición no empuja a las de abajo", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 700 }); await con(page, { personas: 3 }); await page.goto(RUTA); await abreEspecial(page); const sigue = page.getByLabel("Usa un concentrador de oxígeno"), sube = async () => (await sigue.boundingBox())!.y - (await page.locator("#c0").boundingBox())!.y, antes = await sube(); await page.getByLabel("Se dializa", { exact: true }).check(); await expect(page.locator("#marcadas")).toHaveText("1 anotada"); expect(Math.abs((await sube()) - antes)).toBeLessThanOrEqual(1);
+});
+
+test("con teclado, al terminar un grupo el foco pasa al siguiente y nada se desmarca", async ({ page }) => {
+    await page.goto(RUTA); const n = await page.locator("#g1 li").count(); await page.locator("#g1 li input[type=checkbox]").first().focus(); await page.keyboard.press("Tab"); await page.keyboard.press("Shift+Tab");
+    for (let i = 1; i <= n + 2; i++) { await page.keyboard.press("Space"); await expect(page.locator("#g0 li")).toHaveCount(i); await expect(page.locator(":focus")).toBeInViewport({ ratio: 1 }); } await expect(page.locator("#g1")).toBeHidden(); expect(await page.evaluate(() => document.activeElement?.closest("div[id]")?.id)).toBe("g2");
+});
+
+test("el círculo elegido se nota también con los colores del sistema", async ({ page }) => {
+    await page.emulateMedia({ forcedColors: "active" }); await con(page, { personas: 2, guaguas: 1, toma: "hervido" }); await page.goto(RUTA); const punto = (v: string) => page.locator(`[name=toma][value=${v}]`).evaluate((x) => { const s = getComputedStyle(x, "::before"); return `${s.scale} ${s.backgroundColor}`; }); await expect.poll(() => punto("hervido")).toMatch(/^1 rgb/); expect(await punto("pecho")).toMatch(/^0 /);
+});
+
+test("con letra al doble, la barra de abajo no se come la pantalla ni tapa lo que tiene el foco", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 }); await con(page, DIFICIL); await page.goto(RUTA); await page.addStyleTag({ content: "html{font-size:200%}" }); await expect(marcha(page)).toHaveCSS("position", "static"); await page.locator("#g1 li input[type=checkbox]").first().focus();
+    await page.setViewportSize({ width: 390, height: 844 }); for (let i = 0; i < 14; i++) { await page.keyboard.press("Tab"); expect(await page.evaluate(() => { const m = document.getElementById("marcha")!, r = document.activeElement!.getBoundingClientRect(), b = m.getBoundingClientRect(); return document.activeElement!.closest("#lista") && getComputedStyle(m).position === "sticky" && r.bottom > b.top + 1 && r.top < b.bottom; }), `salto ${i + 1}`).toBeFalsy(); }
 });
