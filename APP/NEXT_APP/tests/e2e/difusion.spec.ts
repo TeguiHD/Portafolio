@@ -50,12 +50,13 @@ test("compartir copia la dirección limpia en un caso de IA, un estudio y una he
 });
 
 test("en el computador, compartir ofrece WhatsApp, correo y redes con el texto escrito, y se cierra con Escape", async ({ page }) => {
-    for (const [ancho, ruta] of [[1280, "/decisiones"], [1280, "/herramientas/rut"], [1024, "/mapa"]] as const) {
+    for (const [ancho, ruta] of [[1280, "/decisiones"], [1280, "/herramientas/rut"], [1024, "/mapa"], [1280, "/fallas"], [1280, "/indice-web-chilena/dmarc"]] as const) {
         await page.setViewportSize({ width: ancho, height: 800 }); await page.goto(ruta); const c = page.locator(".compartir"), abre = c.getByRole("button", { name: "Compartir" }), menu = page.locator(".compartir-menu");
         await expect(menu.locator("a"), "cerrado no pesa nada").toHaveCount(0); await abre.scrollIntoViewIfNeeded(); await abre.click(); await expect(menu.getByRole("link")).toHaveCount(DESTINOS.length);
         const caja = (await menu.boundingBox())!, b = (await abre.boundingBox())!; expect(caja.x).toBeGreaterThanOrEqual(8); expect(caja.x + caja.width).toBeLessThanOrEqual(ancho - 7); expect(caja.y).toBeGreaterThanOrEqual(0);
         expect(Math.min(Math.abs(caja.y - b.y - b.height), Math.abs(b.y - caja.y - caja.height)), "va pegado al botón").toBeLessThan(12);
         for (const f of await menu.locator("a, button").all()) expect((await f.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        expect(await menu.locator("a, button").evaluateAll((e) => e.map((x) => getComputedStyle(x).textDecorationLine).filter((x) => x !== "none")), `${ruta}: los nombres no van subrayados`).toEqual([]);
         const mando = await menu.getByRole("link", { name: "WhatsApp" }).getAttribute("href"); expect(new URL(mando!).searchParams.get("text")).toMatch(new RegExp(` https://devnico\\.cl${ruta}`));
         await page.keyboard.press("Tab"); await expect(menu.getByRole("link", { name: "WhatsApp" })).toBeFocused(); await page.keyboard.press("Escape"); await expect(menu).toBeHidden(); await expect(abre).toBeFocused();
     }
