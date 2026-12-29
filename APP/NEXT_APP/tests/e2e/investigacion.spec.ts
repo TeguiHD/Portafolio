@@ -225,6 +225,9 @@ test("el título no roza la bajada en ninguna pantalla ancha", async ({ page }) 
 
 test("la lista: la figura acompaña a la fila señalada sin mover nada, y en el teléfono la respuesta está a la vista", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 }); await page.goto("/investigacion");
+    // El nombre del tema acompaña: nunca más grande que las preguntas que agrupa.
+    const letra = (que: string) => page.locator(que).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+    expect(await letra(".ie-tema h2")).toBeLessThan(await letra(".ie-tema h3"));
     const filas = page.locator(".ie-temas a"), figura = page.locator(".ie-figura[data-ve]"), alto = () => page.evaluate(() => document.documentElement.scrollHeight), antes = await alto();
     for (const i of [2, 9, 15]) {
         await filas.nth(i).focus(); await expect(figura).toHaveCount(1); await expect(figura).toBeInViewport();
