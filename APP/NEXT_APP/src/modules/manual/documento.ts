@@ -5,7 +5,9 @@ import { indizar } from "./buscar";
 import { apartes } from "./decires";
 import { ESTILO } from "./estilo";
 import { FICHAS } from "./fichas";
-import { ENTRADAS, type Ficha, type Linea } from "./tipos";
+import { NUDOS, type IdNudo } from "./nudos/datos";
+import { caja, dibujar } from "./nudos/dibujo";
+import { ENTRADAS, type Dibujo, type Ficha, type Linea } from "./tipos";
 
 /**
  * El manual, entero en HTML que se basta solo, como /emergencia: se lee sin JavaScript y sin red. El programa (cliente/manual.ts) agrega el buscador,
@@ -13,7 +15,7 @@ import { ENTRADAS, type Ficha, type Linea } from "./tipos";
  */
 export const RUTA_MANUAL = "/manual", TITULO = "Manual: qué hacer sin luz, señal ni ayuda", DESCRIPCION = "Fichas cortas para una emergencia en Chile: qué hacer paso a paso, a quién llamar y qué no hacer, cada una con sus fuentes. Funciona sin internet.";
 export const rutaFicha = (id: string) => `${RUTA_MANUAL}/${id}`;
-const PROGRAMA = `/emergencia/manual.js?v=${version.manual}`, PESOS = `/emergencia/pesos.json?v=${version.pesos}`;
+const PROGRAMA = `/emergencia/manual.js?v=${version.manual}`, PESOS = `/emergencia/pesos.json?v=${version.pesos}`, MUEVE = `/emergencia/nudos.js?v=${version.nudos}`;
 const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const dia = (iso: string) => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
 export const idCaso = (si: string) => si.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40).replace(/-$/, "");
@@ -29,7 +31,13 @@ function vivo(t: string, f?: Ficha): string {
     const rcp = f?.id !== "no-respira" && FICHAS.some((x) => x.id === "no-respira");
     return rcp ? s.replace(/comprime(?:, | )?[^.:;]*pecho/, (x) => `<a class="ficha" href="${rutaFicha("no-respira")}">${x}</a>`) : s;
 }
-const puntos = (l: readonly Linea[], f: Ficha, clase = "") => `<ul class="puntos${clase}">${l.map((x) => `<li>${vivo(x.t, f)}</li>`).join("")}</ul>`;
+/** El dibujo va dentro del HTML: se ve sin JavaScript, sin red y al imprimir. No se lee en voz alta porque la línea ya dice lo mismo. */
+function nudo(d: Dibujo): string {
+    const [id, i] = d.split("/") as [IdNudo, string], n = NUDOS[id], [, , w, h] = n.caja;
+    return `<span class="nudo" data-nudo="${d}"><svg viewBox="${caja(n)}" width="${Math.round(w * n.px)}" height="${Math.round(h * n.px)}" aria-hidden="true">${dibujar(n, n.pasos[Number(i)]!)}</svg></span>`;
+}
+const fila = (html: string, d?: Dibujo) => (d ? `<li class="con"><div>${html}</div>${nudo(d)}</li>` : `<li>${html}</li>`);
+const puntos = (l: readonly Linea[], f: Ficha, clase = "") => `<ul class="puntos${clase}">${l.map((x) => fila(vivo(x.t, f), x.dibujo)).join("")}</ul>`;
 const parte = (titulo: string, l: readonly Linea[], f: Ficha, clase = "") => (l.length ? `<h2>${titulo}</h2>${puntos(l, f, clase)}` : "");
 const CERTEZA = { coinciden: "Las guías coinciden.", difieren: "Las guías no dicen todas lo mismo.", una: "Hay una sola fuente." } as const;
 
@@ -45,14 +53,14 @@ const fuentes = (f: Ficha) => `<details class="mas" id="fuentes"><summary>De dó
 const cuerpo = (f: Ficha, h = "h1") => `<${h}>${esc(f.titulo)}</${h}>${f.borrador ? '<p class="vence">Borrador. Todavía no la lee una persona que sepa del tema: no la uses ni la compartas.</p>' : ""}
 <p class="vence" data-vence="${f.vence}" hidden>Esta ficha venció el ${dia(f.vence)}. Puede haber cambiado.</p>
 <ul class="urge${f.clase ? " calma" : ""}">${f.urgencia.map((x) => `<li>${vivo(x.t, f)}</li>`).join("")}</ul>
-<h2>${f.clase === "aprender" ? "Pruébalo" : "Qué hacer"}</h2><ol class="pasos">${f.pasos.map((p) => `<li><b>${vivo(p.orden, f)}</b>${p.apoyo ? `<span>${vivo(p.apoyo, f)}</span>` : ""}</li>`).join("")}</ol>
+<h2>${f.clase === "aprender" ? "Pruébalo" : "Qué hacer"}</h2><ol class="pasos">${f.pasos.map((p) => fila(`<b>${vivo(p.orden, f)}</b>${p.apoyo ? `<span>${vivo(p.apoyo, f)}</span>` : ""}`, p.dibujo)).join("")}</ol>
 ${f.casos.length ? `<h2>Según el caso</h2><div>${f.casos.map((c) => `<details id="${idCaso(c.si)}"><summary>${esc(c.si)}</summary>${puntos(c.puntos, f)}</details>`).join("")}</div>` : ""}
 ${parte("No hagas esto", f.no, f, " no")}${parte("Si te falta algo", f.sin_esto, f)}${parte("Después", f.despues, f)}${parte("Para saber", f.saber, f)}
 ${fuentes(f)}`;
 
 interface Datos { nonce: string; sitio: string; tarjeta: string }
 const llama = `<nav class="llama" aria-label="Llamar">${TELEFONOS.slice(0, 3).map((t) => `<a href="tel:${t.n}"><b>${t.n}</b>${esc(t.quien)}</a>`).join("")}</nav>`;
-function hoja({ nonce, sitio, tarjeta }: Datos, ruta: string, titulo: string, descripcion: string, main: string, { buscable = true, cola = "" } = {}): string {
+function hoja({ nonce, sitio, tarjeta }: Datos, ruta: string, titulo: string, descripcion: string, main: string, { buscable = true, cola = "", mueve = false } = {}): string {
     const url = `${sitio}${ruta}`, t = `${titulo} | devnico.cl`;
     return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -61,7 +69,7 @@ function hoja({ nonce, sitio, tarjeta }: Datos, ruta: string, titulo: string, de
 <meta name="theme-color" content="#e4edef" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f1a31" media="(prefers-color-scheme:dark)"><link rel="icon" href="/icon-192.png?v=5"><link rel="manifest" href="/manifest.json">
 <style>${ESTILO}</style>
 <script nonce="${nonce}">{const r=document.documentElement;r.classList.add("js");try{const t=localStorage.getItem("tema");if(t)r.dataset.tema=t}catch{}}</script>
-<script nonce="${nonce}" type="module" src="${PROGRAMA}"></script></head>
+<script nonce="${nonce}" type="module" src="${PROGRAMA}"></script>${mueve ? `<script nonce="${nonce}" type="module" src="${MUEVE}"></script>` : ""}</head>
 <body data-manual="${HUELLA}"><header class="cab"><a href="/">devnico.cl</a><a href="${ruta === RUTA_MANUAL ? "/emergencia" : RUTA_MANUAL}">${ruta === RUTA_MANUAL ? "Emergencia" : "Manual"}</a></header>
 <main>${main}</main>
 <footer class="pie"><p id="guardado" role="status"></p><p>Resume guías oficiales con sus fuentes a la vista. No reemplaza a quien atiende la emergencia ni es una página oficial.</p></footer>${cola}
@@ -69,7 +77,7 @@ ${llama}</body></html>`;
 }
 
 /** Cambia si cambia cualquier palabra del manual o su aspecto: con eso el equipo sabe que tiene que renovar su copia. */
-const HUELLA = (() => { let h = 5381; const t = JSON.stringify(FICHAS) + ESTILO + PROGRAMA + PESOS; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); })();
+const HUELLA = (() => { let h = 5381; const t = JSON.stringify(FICHAS) + ESTILO + PROGRAMA + PESOS + MUEVE; for (let i = 0; i < t.length; i++) h = (Math.imul(h, 33) ^ t.charCodeAt(i)) >>> 0; return h.toString(36); })();
 const entrada = (href: string, titulo: string, sub = "") => `<li><a href="${href}"><b>${esc(titulo)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</a></li>`;
 
 export function documentoManual(d: Datos): string {
@@ -88,6 +96,6 @@ export function documentoManual(d: Datos): string {
 /** «Cuatro nudos que sirven: qué hacer» no dice nada: lo que se aprende va paso a paso. */
 const PASO_A_PASO = new Set(["baterias", "radio", "nudos", "orientarse", "impresora-3d"]);
 const tituloFicha = (f: Ficha) => (f.clase === "aprender" ? f.titulo : `${f.titulo}: ${PASO_A_PASO.has(f.id) ? "paso a paso" : "qué hacer"}`);
-export const documentoFicha = (f: Ficha, d: Datos) => hoja(d, rutaFicha(f.id), tituloFicha(f), descripcionFicha(f), `<article>${cuerpo(f)}</article>`, { buscable: !f.borrador });
+export const documentoFicha = (f: Ficha, d: Datos) => hoja(d, rutaFicha(f.id), tituloFicha(f), descripcionFicha(f), `<article>${cuerpo(f)}</article>`, { buscable: !f.borrador, mueve: [...f.pasos, ...f.casos.flatMap((c) => c.puntos)].some((x) => x.dibujo) });
 export const descripcionFicha = (f: Ficha) => { const t = f.pasos.map((p) => p.orden).join(" "); return t.length <= 160 ? t : `${t.slice(0, t.lastIndexOf(". ", 158) + 1)}`; };
 export const documentoCompleto = (d: Datos) => hoja(d, `${RUTA_MANUAL}/completo`, "Manual completo, para imprimir", "Todas las fichas del manual de emergencia en una sola página, para imprimir o guardar en PDF.", `<h1>Manual completo</h1><p>${FICHAS.length} fichas. Para guardarlo en PDF, imprime y elige «Guardar como PDF».</p><div class="fila con-js"><button type="button" class="boton lleno" id="imprimir">Imprimir</button></div>${FICHAS.map((f) => `<article id="${f.id}">${cuerpo(f, "h2")}</article>`).join("")}`, { buscable: false });

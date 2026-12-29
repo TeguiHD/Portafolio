@@ -180,10 +180,12 @@ async function casoDeIA(request, ruta, esWorker) {
     }
 }
 
-/** El HTML nombra su programa: primero se guarda el programa y después la página, para no dejar una sin el otro. */
+/** El HTML nombra sus programas (la ficha de los nudos trae dos): primero se guardan ellos y después la página, para no dejarla a medias. */
 async function guardaEmergencia(cache, clave, r) {
-    const programa = /\/emergencia\/[a-z]+\.js\?v=\w+/.exec(await r.clone().text())?.[0];
-    if (programa && !(await cache.match(programa))) { await cache.add(programa); for (const k of await cache.keys()) { const u = new URL(k.url); if (u.pathname === programa.split("?")[0] && u.pathname + u.search !== programa) await cache.delete(k); } }
+    for (const programa of new Set((await r.clone().text()).match(/\/emergencia\/[a-z]+\.js\?v=\w+/g))) {
+        if (await cache.match(programa)) continue;
+        await cache.add(programa); for (const k of await cache.keys()) { const u = new URL(k.url); if (u.pathname === programa.split("?")[0] && u.pathname + u.search !== programa) await cache.delete(k); }
+    }
     await cache.put(clave, r);
 }
 /** Las dos páginas se guardan juntas: si el equipo tiene una, baja la que falta. A quien no tiene ninguna no se le baja nada. */

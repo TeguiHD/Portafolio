@@ -1464,21 +1464,24 @@
     "f": [
      3,
      2
-    ]
+    ],
+    "dibujo": "as-de-guia/0"
    },
    {
     "orden": "Haz un ojo chico en el largo; la punta cruza por encima.",
     "f": [
      2,
      3
-    ]
+    ],
+    "dibujo": "as-de-guia/1"
    },
    {
     "orden": "Mete la punta en el ojo, de abajo hacia arriba.",
     "f": [
      2,
      3
-    ]
+    ],
+    "dibujo": "as-de-guia/2"
    },
    {
     "orden": "Rodea el largo por detrás y vuelve a meterla en el ojo.",
@@ -1486,7 +1489,8 @@
     "f": [
      2,
      3
-    ]
+    ],
+    "dibujo": "as-de-guia/3"
    },
    {
     "orden": "Sujeta la punta junto al lazo y tira del largo.",
@@ -1494,7 +1498,8 @@
     "f": [
      2,
      3
-    ]
+    ],
+    "dibujo": "as-de-guia/4"
    }
   ],
   "casos": [
@@ -1506,14 +1511,16 @@
       "f": [
        2,
        3
-      ]
+      ],
+      "dibujo": "ballestrinque/0"
      },
      {
       "t": "Da otra vuelta, mete la punta debajo de esa misma vuelta y aprieta.",
       "f": [
        2,
        3
-      ]
+      ],
+      "dibujo": "ballestrinque/1"
      },
      {
       "t": "Remata: rodea el largo con la punta y pásala por dentro de esa vuelta. Sin remate puede correrse.",
@@ -1532,21 +1539,24 @@
       "f": [
        3,
        2
-      ]
+      ],
+      "dibujo": "escota/0"
      },
      {
       "t": "Con esa punta rodea por detrás las dos patas de la U y pásala bajo su propia cuerda.",
       "f": [
        3,
        2
-      ]
+      ],
+      "dibujo": "escota/1"
      },
      {
       "t": "Repite esa vuelta y aprieta. Con una sola, puede soltarse.",
       "f": [
        3,
        4
-      ]
+      ],
+      "dibujo": "escota/2"
      }
     ]
    },
@@ -1558,21 +1568,24 @@
       "f": [
        5,
        6
-      ]
+      ],
+      "dibujo": "tensor/0"
      },
      {
       "t": "Dentro del lazo que se formó, enróllala dos veces en el largo, avanzando hacia la estaca.",
       "f": [
        5,
        6
-      ]
+      ],
+      "dibujo": "tensor/1"
      },
      {
       "t": "Fuera del lazo, da otra vuelta al largo en el mismo sentido y mete la punta en ella. Aprieta.",
       "f": [
        5,
        6
-      ]
+      ],
+      "dibujo": "tensor/2"
      },
      {
       "t": "Desliza el nudo alejándolo de la estaca para tensar. Revísalo: si la cuerda se afloja, el nudo también.",

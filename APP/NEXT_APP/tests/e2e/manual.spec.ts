@@ -28,6 +28,18 @@ test("con una visita queda entero en el equipo: sin red abre cualquier ficha", a
     await page.goto(`${origen}/manual`); await expect(page.locator("#guardado")).toContainText("abre sin internet", { timeout: 30_000 }); const rutas = await fichas(page).evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).pathname));
     cortar(); for (const r of [...rutas, "/manual/completo", "/manual"]) { await page.goto(origen + r); await expect(page.getByRole("heading", { level: 1 }), r).toBeVisible(); }
     await page.getByRole("searchbox").fill("agua"); await expect(page.locator("#salida")).not.toBeEmpty();
+    await page.goto(`${origen}/manual/nudos`); await expect(page.locator("button.nudo").first(), "también quedó lo que mueve los dibujos").toBeVisible();
+});
+test("los nudos: cada paso trae su dibujo sin JavaScript; al tocarlo la cuerda se mueve y termina en ese mismo dibujo", async ({ page, browser, baseURL }) => {
+    const alto = (p: Page) => p.evaluate(() => document.documentElement.scrollHeight), c = await browser.newContext({ javaScriptEnabled: false, baseURL }), sin = await c.newPage();
+    await sin.goto("/manual/nudos"); await expect(sin.locator(".pasos .nudo svg")).toHaveCount(5); await expect(sin.locator("button.nudo")).toHaveCount(0);
+    await page.goto("/manual/nudos"); const b = page.getByRole("button", { name: "Ver el paso 4 en movimiento" }), dibujo = () => b.locator("svg").innerHTML(); await expect(b).toBeVisible();
+    expect(await alto(page), "poner los botones no mueve la página").toBe(await alto(sin)); await c.close();
+    const quieto = await dibujo(); await b.click(); await expect.poll(dibujo).not.toBe(quieto); await expect.poll(dibujo, { timeout: 9_000 }).toBe(quieto);
+    // Arrastrado se ve de lado. Al soltarlo vuelve al frente, y soltar no cuenta como tocar.
+    const r = (await b.boundingBox())!, x = r.x + r.width / 2, y = r.y + r.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 60, y, { steps: 6 }); expect(await dibujo()).not.toBe(quieto);
+    await page.mouse.up(); await expect.poll(dibujo).toBe(quieto); await page.waitForTimeout(300); expect(await dibujo()).toBe(quieto);
+    await b.press("ArrowRight"); expect(await dibujo()).not.toBe(quieto); await b.blur(); await expect.poll(dibujo).toBe(quieto);
 });
 test("una ficha vencida lo avisa, también desde la copia guardada", async ({ page }) => {
     await page.goto("/manual"); const ruta = await fichas(page).first().getAttribute("href"); await page.goto(ruta!); await expect(page.locator("[data-vence]")).toBeHidden();

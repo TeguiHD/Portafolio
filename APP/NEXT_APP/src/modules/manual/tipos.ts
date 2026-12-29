@@ -1,6 +1,10 @@
+import type { IdNudo } from "./nudos/datos";
+
 /** Una ficha del manual. Las cantidades máximas las vigila manual-logica.spec: en una emergencia sobra todo lo que no se alcanza a leer. */
-export interface Linea { t: string; f: number[] }
-export interface Paso { orden: string; apoyo?: string; f: number[] }
+/** Qué dibujo de `nudos/datos.ts` acompaña a la línea: el nudo y el número del paso, desde 0. */
+export type Dibujo = `${IdNudo}/${number}`;
+export interface Linea { t: string; f: number[]; dibujo?: Dibujo }
+export interface Paso { orden: string; apoyo?: string; f: number[]; dibujo?: Dibujo }
 export interface Caso { si: string; puntos: Linea[] }
 export interface Fuente { n: number; quien: string; titulo: string; url: string; fecha: string; donde: string }
 export interface Ficha {

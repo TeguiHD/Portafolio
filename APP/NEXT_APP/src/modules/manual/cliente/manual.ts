@@ -48,10 +48,10 @@ async function guarda(rutas: readonly string[], huella: string): Promise<boolean
     const c = await caches.open(CACHE), antes = await (await c.match(SELLO))?.text(), al_dia = antes === huella;
     for (const ruta of rutas) {
         if (al_dia && (await c.match(ruta, { ignoreVary: true }))) continue;
-        const r = await fetch(ruta, { priority: "low", cache: "no-cache" }), programa = /\/emergencia\/[a-z]+\.js\?v=\w+/.exec(await r.clone().text())?.[0];
-        if (!r.ok || r.redirected || !programa) return false;
-        // Primero el programa y después la página: nunca una sin el otro.
-        if (!(await c.match(programa))) await c.add(programa);
+        const r = await fetch(ruta, { priority: "low", cache: "no-cache" }), programas = new Set((await r.clone().text()).match(/\/emergencia\/[a-z]+\.js\?v=\w+/g));
+        if (!r.ok || r.redirected || !programas.size) return false;
+        // Primero lo que la página usa y después ella: nunca una sin lo otro.
+        for (const p of programas) if (!(await c.match(p))) await c.add(p);
         await c.put(ruta, r);
     }
     if (indice && !(await c.match(indice.pesos))) { await c.add(indice.pesos); for (const k of await c.keys()) if (new URL(k.url).pathname === indice.pesos.split("?")[0] && !k.url.endsWith(indice.pesos)) await c.delete(k); }

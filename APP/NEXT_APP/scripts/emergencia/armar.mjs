@@ -24,7 +24,7 @@ if (i > 0) {
     await mkdir(a, { recursive: true }); await writeFile(join(a, "todo.json.gz"), b); v.planos = huella(b); console.log(`${Object.keys(planos).length} planos, ${b.length} bytes`);
 }
 /** Los programas no llevan su propia versión adentro: la sacan de la dirección con que se pidieron. */
-export const PROGRAMAS = { programa: ["cerca.js", "cliente/cerca.ts"], kit: ["kit.js", "kit/cliente/kit.ts"], manual: ["manual.js", "../manual/cliente/manual.ts"] };
+export const PROGRAMAS = { programa: ["cerca.js", "cliente/cerca.ts"], kit: ["kit.js", "kit/cliente/kit.ts"], manual: ["manual.js", "../manual/cliente/manual.ts"], nudos: ["nudos.js", "../manual/cliente/nudos.ts"] };
 export const compila = async (cual = "programa") => (await build({ entryPoints: [join(APP, "src/modules/emergencia", PROGRAMAS[cual][1])], bundle: true, minify: true, format: "esm", target: ["es2022", "safari16"], tsconfig: join(APP, "tsconfig.json"), write: false, legalComments: "none", define: { "process.env.NODE_ENV": '"production"' }, plugins: [{ name: "solo-planos", setup(b) { b.onLoad({ filter: /emergencia\/version\.json$/ }, async () => ({ contents: JSON.stringify({ planos: v.planos.slice(0, 12) }), loader: "json" })); } }] })).outputFiles[0].contents;
 if (directo) {
     await mkdir(join(APP, "public/emergencia"), { recursive: true });

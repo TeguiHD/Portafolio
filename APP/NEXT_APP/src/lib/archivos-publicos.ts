@@ -6,5 +6,6 @@ const abierta = (ruta: string) => { try { return decodeURIComponent(ruta); } cat
 export const soloDelServidor = (ruta: string) => /^\/+ia\/+mapa\/.*\.pmtiles$/i.test(abierta(ruta));
 
 /** Lo que bajan /emergencia, su kit y /manual lleva su versión en «?v=». Con otra, o sin ella, no se guarda: una copia de hoy no puede quedar puesta bajo la dirección de mañana. */
+const VERSIONES: Readonly<Record<string, string>> = { "/emergencia/cerca.js": version.programa, "/emergencia/kit.js": version.kit, "/emergencia/manual.js": version.manual, "/emergencia/nudos.js": version.nudos, "/emergencia/pesos.json": version.pesos };
 export const copiaVieja = (ruta: string, v: string | null) =>
-    ruta === "/emergencia/cerca.js" ? v !== version.programa : ruta === "/emergencia/kit.js" ? v !== version.kit : ruta === "/emergencia/manual.js" ? v !== version.manual : ruta.startsWith("/ia/mapa/evacuacion/") ? v !== version.planos : false;
+    ruta in VERSIONES ? v !== VERSIONES[ruta] : ruta.startsWith("/ia/mapa/evacuacion/") && v !== version.planos;
