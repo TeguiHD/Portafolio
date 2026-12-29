@@ -34,7 +34,7 @@
 .cs-ficha cite { font-style: normal; }
 .cs-ficha a, .cs-herramientas a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; transition: text-decoration-color .2s; }
 .cs-ficha a:hover, .cs-herramientas a:hover { text-decoration-color: var(--acento); }
-.cs-ir { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 26px 0 0; }
+.cs p.cs-ir { display: flex; flex-wrap: wrap; gap: 14px 32px; margin: 26px 0 0; }
 
 .cs-herramientas { margin-top: 34px; }
 .cs-herramientas h4 { margin: 0 0 12px; font-size: 18px; letter-spacing: -.01em; }

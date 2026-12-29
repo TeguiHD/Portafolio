@@ -17,6 +17,14 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
+        id: "reflejos", fecha: "2026-12-28", duro: { es: "Duró menos de un día", en: "Lasted less than a day" }, commit: "eb3ca1d5",
+        titulo: { es: "El mapa mostraba fuego donde había paneles solares", en: "The map showed fire where there were solar panels" },
+        paso: { es: "En el desierto de Atacama, el sol reflejado en los paneles aparecía como focos de calor.", en: "In the Atacama desert, sunlight reflected off the panels showed up as hotspots." },
+        causa: { es: "El satélite marca esas lecturas como poco confiables, y el mapa no miraba esa marca.", en: "The satellite flags those readings as low confidence, and the map ignored the flag." },
+        cambio: { es: "Esas lecturas no se muestran. Tampoco las de día en 1.088 puntos del norte donde el reflejo se repite.", en: "Those readings are no longer shown. Neither are daytime ones at 1,088 spots in the north where the glare recurs." },
+        vigila: { archivo: `${PRUEBAS}mapa-logica.spec.ts`, que: { es: "Una prueba le da al mapa un reflejo y un incendio, y exige que muestre solo el incendio.", en: "A test gives the map a reflection and a fire, and requires it to show only the fire." } },
+    },
+    {
         id: "pantalla-encendida", fecha: "2026-12-28", duro: { es: "Duró 4 días", en: "Lasted 4 days" },
         titulo: { es: "La pantalla se podía apagar mientras «Oído» escuchaba", en: "The screen could turn off while “Oído” was listening" },
         paso: { es: "En Chrome, el aviso de timbre o de llanto podía quedar en una pantalla apagada. En Cuenta y Ángulo pasaba lo mismo con la cámara.", en: "In Chrome, a doorbell or crying alert could end up on a dark screen. Cuenta and Ángulo had the same problem with the camera." },

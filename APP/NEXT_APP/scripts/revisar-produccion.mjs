@@ -4,7 +4,7 @@
  * pruebas de antes de publicar no podían verlo: pasaba entre el servidor y quien visita.
  *
  *   node scripts/revisar-produccion.mjs                      todo; termina con error si algo no calza
- *   node scripts/revisar-produccion.mjs --solo=correo,archivos   paginas, programas, archivos, correo o lapiz
+ *   node scripts/revisar-produccion.mjs --solo=correo,archivos   paginas, programas, archivos, correo, fechas o lapiz
  *   BASE=https://… node scripts/revisar-produccion.mjs       otra dirección
  */
 import { createHash } from "node:crypto";
@@ -63,6 +63,14 @@ const REVISIONES = {
         if (!/[~-]all\b/.test(spf)) malas.push(`SPF no cierra la lista: «${spf || "sin registro"}»`);
         if (!(await resolveCaa(dominio).catch(() => [])).some((c) => c.issue)) malas.push("no hay registro CAA");
         return { dice: "DMARC, SPF y CAA", malas };
+    },
+    /** Las fechas del mapa. Sin su índice la página las esconde sin quejarse, y así estuvo publicada un día entero. */
+    async fechas() {
+        const i = await (await pide("/api/mapa/bitacora/indice.json")).json().catch(() => null), malas = []; if (!i) return { dice: "fechas del mapa", malas: ["no hay bitácora: el mapa no ofrece fechas"] };
+        const fichas = Object.entries(i.indicadores).filter(([, f]) => f.trozos.length), viejos = fichas.filter(([, f]) => Date.now() - Date.parse(f.hasta) > 4 * 86_400_000);
+        if (viejos.length) malas.push(`sin datos hace más de cuatro días: ${viejos.map(([k, f]) => `${k} (${f.hasta})`).join(", ")}`);
+        for (const [k, f] of fichas) { const t = f.trozos.at(-1), x = await conPausa(`/api/mapa/bitacora/${t.archivo}?v=${t.v}`), b = Buffer.from(await x.arrayBuffer()); if (x.status !== 200 || b.length !== t.octetos || b.readUInt16BE(0) !== 0x1f8b) malas.push(`${k}: ${x.status}, ${b.length} de ${t.octetos} bytes`); }
+        return { dice: `fechas del mapa: ${fichas.length} indicadores`, malas };
     },
     /** Una lectura de verdad en /ia/lapiz, que es lo único de /ia que depende de un modelo ajeno y de una cuota diaria. */
     async lapiz() {

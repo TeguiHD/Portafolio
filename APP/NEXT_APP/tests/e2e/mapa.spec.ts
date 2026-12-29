@@ -1,6 +1,8 @@
 import { gzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
+import type { Cabecera, Ficha, Indice } from "../../src/modules/mapa/bitacora/lector";
 import type { Aire, CabeceraTiempo, Fuente, Hoy, Luz, Rios, SerieTiempo, Sismos } from "../../src/modules/mapa/tipos";
+import { empaca } from "./bitacora-prueba";
 
 /** /mapa con datos fijos: lo que hay que ver no puede depender de si hoy hay un incendio. Los servicios de verdad se prueban en mapa-logica.spec.ts. */
 const T = Math.floor(Date.now() / 60_000), fuente: Fuente = { visto: T - 20, revisado: T, falla: false };
@@ -61,7 +63,7 @@ test("se llega por nombre, por coordenadas o por un enlace, y un lugar fuera de 
     const caja = page.getByRole("combobox", { name: "Comuna o coordenadas" }), ir = page.getByRole("button", { name: "Ir", exact: true });
     await caja.fill("temuco"); await ir.click(); await expect(lugar(page)).toHaveText("Temuco");
     await caja.fill("33°27'S 70°40'O"); await ir.click(); await expect(lugar(page)).toHaveText("Santiago");
-    await caja.fill("48.85, 2.35"); await ir.click(); await expect(page.locator(".mp-busca [role=status]")).toContainText("no caen en Chile"); await expect(lugar(page)).toHaveText("Santiago");
+    await caja.fill("48.85, 2.35"); await ir.click(); await expect(page.locator(".mp-busca [role=status]:not(.ub-voz)")).toContainText("no caen en Chile"); await expect(lugar(page)).toHaveText("Santiago");
 });
 
 test("con mi ubicación llega a la comuna, dice qué tan fina es y el enlace no la lleva", async ({ browser }) => {
@@ -106,6 +108,26 @@ test("si el fondo no baja, no se pide sin parar", async ({ page }) => {
     await page.route("**/api/mapa/base/**", (r) => { const u = r.request().url(); pedidas.set(u, (pedidas.get(u) ?? 0) + 1); return r.fulfill({ status: 503, body: "" }); });
     await elige(page, "Viento").check({ force: true }); for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: "Acercar" }).click(); await page.waitForTimeout(400); }
     expect(pedidas.size).toBeGreaterThan(0); expect(Math.max(...pedidas.values())).toBe(1);
+});
+
+/** Lluvia de los últimos 800 días: 1 mm diario en Valparaíso, y 2 mm los últimos siete. Santiago no tiene estación. */
+async function conPasado(page: Page) {
+    const DIAS = 800, ayer = Math.floor(Date.now() / 86_400_000) - 1, f = (d: number) => new Date(d * 86_400_000).toISOString().slice(0, 10), primero = f(ayer - DIAS + 1), hasta = f(ayer);
+    const comunes = { nombre: "Lluvia", unidad: "mm", dia: "lluvia" as const, primero, hasta, provisorio: hasta, fuente: "DMC" }, cabecera: Cabecera = { v: 1, k: "lluvia", tipo: "u16", escala: 0.1, desde: 0, ausente: 65535, dias: DIAS, comunas: [5101, 13101], licencia: "", ...comunes };
+    const ficha: Ficha = { ...comunes, resumen: "suma", umbral: { absoluto: 5, relativo: 0.2, dias: 1 }, enlace: "https://climatologia.meteochile.gob.cl/", nota: "", estimadas: [], trozos: [{ archivo: "lluvia-2026.bin.gz", primero, dias: DIAS, hasta, octetos: 1, v: "aa" }] };
+    const indice: Indice = { v: 1, comunas: [{ codigo: 5101, nombre: "Valparaíso", region: 5 }, { codigo: 13101, nombre: "Santiago", region: 13 }], indicadores: { lluvia: ficha } };
+    const datos = gzipSync(empaca(cabecera, Array.from({ length: DIAS * 2 }, (_, i) => (i >= DIAS ? null : i >= DIAS - 7 ? 2 : 1))));
+    await page.route("**/api/mapa/bitacora/**", (r) => (r.request().url().includes("indice.json") ? r.fulfill({ json: indice }) : r.fulfill({ contentType: "application/gzip", body: datos })));
+}
+
+test("con la bitácora se elige una semana y se compara con la misma del año anterior; «Ahora» vuelve", async ({ page }) => {
+    await abre(page); await expect(page.locator(".mp-cuando"), "sin bitácora no se ofrecen fechas").toHaveCount(0);
+    await conPasado(page); await page.reload(); await expect(page.locator(".mp-cuando")).toBeVisible();
+    await page.getByText("7 días", { exact: true }).click(); await expect(page.getByText("Comparar con")).toBeVisible();
+    await elige(page, "Lluvia").check({ force: true }); await expect(page).toHaveURL(/de=\d{4}-\d\d-\d\d&a=/);
+    await page.locator(".mp-zonas li button").first().click(); await expect(lugar(page)).toHaveText("Valparaíso");
+    await expect(fila(page, "Lluvia").locator(".mp-cifra b"), "2 mm por 7 días").toHaveText("14"); await expect(fila(page, "Lluvia")).toContainText("7");
+    await page.getByText("Ahora", { exact: true }).click(); await expect(page.getByText("Comparar con")).toHaveCount(0); await expect(page).not.toHaveURL(/de=/);
 });
 
 test("cada indicador enlaza a su fuente y el fuego dice a quién llamar", async ({ page }) => {

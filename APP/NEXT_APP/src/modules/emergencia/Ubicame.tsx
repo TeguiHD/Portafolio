@@ -11,10 +11,10 @@ export const CERCA_M = 100;
 
 /** Pedir la ubicación desde un botón. Entrega cada lectura, también las que la afinan. */
 export function useUbicacion(alUbicar: (p: Punto) => void) {
-    const [u, setU] = useState<Ubicacion | null>(null), para = useRef(() => {}), llega = useEffectEvent(alUbicar), punto = u?.e === "lista" ? u.p : null;
-    const pide = useCallback(() => { para.current(); para.current = ubica(setU); }, []), olvida = useCallback(() => { para.current(); setU(null); }, []);
+    const [u, setU] = useState<Ubicacion | null>(null), para = useRef(() => {}), otraVez = useRef(false), llega = useEffectEvent(alUbicar), punto = u?.e === "lista" ? u.p : null;
+    const pide = useCallback(() => { para.current(); para.current = ubica(setU, undefined, undefined, undefined, otraVez.current ? 0 : undefined); }, []), olvida = useCallback(() => { para.current(); setU(null); }, []);
     useEffect(() => () => para.current(), []);
-    useEffect(() => { if (punto) llega(punto); }, [punto]);
+    useEffect(() => { if (punto) { otraVez.current = true; llega(punto); } }, [punto]);
     const bloqueada = u?.e === "falla" && u.por === "bloqueada";
     useEffect(() => (bloqueada ? alPermitir(pide) : undefined), [bloqueada, pide]);
     return { u, pide, olvida };

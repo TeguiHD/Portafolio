@@ -24,6 +24,8 @@ const BASTA_M = 50;
 const SIN_AVISO_MS = 250;
 /** El tiempo límite del navegador recién corre cuando hay permiso. Sin un reloj propio, quien no ve el aviso se queda esperando para siempre. */
 const TARDA_MS = 4000;
+/** La primera vez sirve lo que el equipo ya sabía hace un rato. Quien vuelve a pedirla se movió: ahí se pide con 0. */
+const EDAD_MS = 30_000;
 
 const estadoDe = async (nav: Navegador): Promise<PermissionStatus | null> => { try { return await nav.permissions.query({ name: "geolocation" }); } catch { return null; } };
 function puntoDe({ coords: c, timestamp }: GeolocationPosition): Punto | null {
@@ -35,7 +37,7 @@ function puntoDe({ coords: c, timestamp }: GeolocationPosition): Punto | null {
  * Pide la ubicación y avisa cada cambio. Entrega la primera lectura apenas llega y la afina unos segundos: en una emergencia sirve más una
  * aproximada ya que una exacta después. Si el GPS no contesta, prueba con la red. Devuelve cómo dejar de pedirla.
  */
-export function ubica(avisa: (u: Ubicacion) => void, nav: Navegador = navigator, afinaMs = 12_000, tardaMs = TARDA_MS): () => void {
+export function ubica(avisa: (u: Ubicacion) => void, nav: Navegador = navigator, afinaMs = 12_000, tardaMs = TARDA_MS, edadMs = EDAD_MS): () => void {
     const geo = nav.geolocation;
     if (!geo) { avisa({ e: "falla", por: "sin-soporte" }); return () => {}; }
     const desde = Date.now();
@@ -68,7 +70,7 @@ export function ubica(avisa: (u: Ubicacion) => void, nav: Navegador = navigator,
     };
     da({ e: "pidiendo", permiso: false });
     // En el mismo turno del toque: así el navegador sabe que lo pidió la persona.
-    mirando = geo.watchPosition(llega(true), falla(true), { enableHighAccuracy: true, maximumAge: 30_000, timeout: 15_000 });
+    mirando = geo.watchPosition(llega(true), falla(true), { enableHighAccuracy: true, maximumAge: edadMs, timeout: 15_000 });
     void estadoDe(nav).then((s) => {
         if (!vivo || mejor || !s) return;
         permiso = s; s.addEventListener("change", alPermiso);

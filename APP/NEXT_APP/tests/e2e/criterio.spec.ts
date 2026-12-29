@@ -15,6 +15,8 @@ test("/decisiones: cada una con su enlace propio, lo comparado y lo elegido", as
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Decisiones");
     expect(await page.locator("main article h2").allTextContents()).toEqual(DECISIONES.map((d) => d.pregunta));
     await expect(page.locator(".de-op [data-elegida]")).toHaveCount(DECISIONES.filter((d) => d.opciones.some((o) => o.elegida)).length);
+    // Una lista se recorre con la vista: el título de una fila no lleva el tamaño del de una sección.
+    for (const ruta of ["/fallas", "/decisiones"]) { await page.goto(ruta); expect(await page.locator("main article h2").first().evaluate((h) => parseFloat(getComputedStyle(h).fontSize)), ruta).toBeLessThanOrEqual(24); }
     await sinDesborde(page, "/decisiones");
     await page.goto("/decisiones#examen-a-ciegas"); await expect(page.locator("#examen-a-ciegas h2")).toBeInViewport();
     // La que viene en la dirección llega abierta; las demás, cerradas. Se abren tocando cualquier parte de la fila.
