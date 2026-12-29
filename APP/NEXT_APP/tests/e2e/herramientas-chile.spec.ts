@@ -275,12 +275,12 @@ test.describe("mesa: sueldo líquido", () => {
         await expect(page.getByRole("img", { name: /líquido/ })).toBeVisible();
     });
 
-    test("en el celular el líquido está antes que los campos", async ({ browser }) => {
+    test("en el celular el campo está en la primera pantalla y el resultado, después", async ({ browser }) => {
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
         const page = await ctx.newPage();
         await page.goto("/herramientas/sueldo-liquido");
         const [r, c] = await Promise.all([page.locator(".md-resultado").boundingBox(), page.getByLabel("Sueldo bruto mensual").boundingBox()]);
-        expect(r!.y).toBeLessThan(c!.y);
+        expect(c!.y).toBeLessThan(844 - c!.height); expect(c!.y).toBeLessThan(r!.y);
         await ctx.close();
     });
 });
@@ -308,12 +308,12 @@ test.describe("mesa: honorarios e IVA", () => {
 });
 
 test.describe("mesa: UF/UTM y RUT", () => {
-    test("UF/UTM: el resultado va primero en el celular y vuelve al ejemplo", async ({ browser }) => {
+    test("UF/UTM: en el celular el campo y el resultado caben en la primera pantalla, y vuelve al ejemplo", async ({ browser }) => {
         const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
         const page = await ctx.newPage();
         await page.goto("/herramientas/uf-utm");
         const [r, c] = await Promise.all([page.locator(".md-resultado").boundingBox(), page.getByLabel("Monto", { exact: true }).boundingBox()]);
-        expect(r!.y).toBeLessThan(c!.y);
+        expect(c!.y).toBeLessThan(r!.y); expect(r!.y).toBeLessThan(844);
         await page.getByLabel("Monto", { exact: true }).fill("7");
         await page.getByRole("button", { name: "Volver al ejemplo" }).click();
         await expect(page.getByLabel("Monto", { exact: true })).toHaveValue("1");
