@@ -1,15 +1,14 @@
-/* Registro de decisiones (prefijo de-), sobre el registro de fallas (fa-). */
-.de .de-op { margin: 26px 0 0; padding: 0; list-style: none; max-width: 78ch; border-top: 1px solid var(--linea); }
-.de-op li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 4px 32px; padding-block: 16px; border-bottom: 1px solid var(--linea); }
-.de .de-op h3 { margin: 0; line-height: 1.4; color: var(--mut); font-weight: 500; }
-.de .de-op [data-elegida] h3 { color: var(--txt); font-weight: 700; }
-.de-op h3 span { font-weight: 400; color: var(--mut); }
-.de .de-op p { margin: 0; color: var(--mut); font-size: 1.0625rem; line-height: 1.55; text-wrap: pretty; }
-.de .de-op [data-elegida] p { color: var(--txt); }
-.de .fa-lista .de-ver { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 20px; }
+/* Registro de decisiones (prefijo de-), dentro de una fila del registro (fl-). */
+.de-op { margin: 0 0 20px; padding: 0; list-style: none; max-width: 78ch; border-top: 1px solid var(--linea); }
+.de-op li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 4px 32px; padding-block: 12px; border-bottom: 1px solid var(--linea); font-size: 1.0625rem; }
+.de-op b { font-weight: 500; line-height: 1.45; color: var(--mut); }
+.de-op [data-elegida] b { color: var(--txt); font-weight: 700; }
+.de-op b span { font-weight: 400; color: var(--mut); }
+.de-op li p { margin: 0; color: var(--mut); line-height: 1.5; }
+.de-op li[data-elegida] p { color: var(--txt); }
+p.de-ver.de-ver { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 4px 0 0; }
 /* El reparto, a escala. */
-.de pre { max-width: 78ch; }
-.de-franja { margin: 26px 0 0; max-width: 78ch; }
+.de-franja { margin: 26px 0; max-width: 78ch; }
 .de-franja > div { display: flex; gap: 3px; height: 34px; }
 .de-franja i { flex: var(--v) 1 0; min-width: 4px; border-radius: 4px; background: var(--linea-2); }
 .de-franja i[data-fuerte] { background: var(--boton); }

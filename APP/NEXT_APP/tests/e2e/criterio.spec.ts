@@ -17,6 +17,10 @@ test("/decisiones: cada una con su enlace propio, lo comparado y lo elegido", as
     await expect(page.locator(".de-op [data-elegida]")).toHaveCount(DECISIONES.filter((d) => d.opciones.some((o) => o.elegida)).length);
     await sinDesborde(page, "/decisiones");
     await page.goto("/decisiones#examen-a-ciegas"); await expect(page.locator("#examen-a-ciegas h2")).toBeInViewport();
+    // La que viene en la dirección llega abierta; las demás, cerradas. Se abren tocando cualquier parte de la fila.
+    await expect(page.locator("#examen-a-ciegas .de-op")).toBeVisible(); await expect(page.locator("#otro-lenguaje .de-op")).toBeHidden();
+    await page.locator("#otro-lenguaje .fl-cabeza").click({ position: { x: 20, y: 20 } }); await expect(page.locator("#otro-lenguaje .de-op")).toBeVisible();
+    await expect(page.locator("#otro-lenguaje h2 button")).toHaveAttribute("aria-expanded", "true");
 });
 test("en la portada van tres, y la fila entera lleva a la suya", async ({ page }) => {
     await page.goto("/");

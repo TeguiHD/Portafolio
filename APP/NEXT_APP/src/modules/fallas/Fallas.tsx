@@ -6,6 +6,7 @@ import { FALLAS, RECUPERA, RUTA_FALLAS, RUTA_INCIDENTS, fechaLarga, urlCommit, u
 import { SITE_URL } from "@/lib/seo/metadata";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
+import { Fila } from "@/modules/registro/Fila";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "./fallas.css";
 
@@ -13,12 +14,12 @@ export const TEXTOS = {
     es: {
         ruta: RUTA_FALLAS, titulo: "Lo que ha fallado", descripcion: "Cada falla de devnico.cl con su fecha, cuánto duró, por qué pasó y qué cambié para que no se repita.",
         lead: "Cuando algo de este sitio deja de funcionar, queda aquí: cuánto duró, por qué pasó y qué cambié para que no se repita.",
-        por: "Por qué", cambio: "Qué cambié", ver: "Ver el arreglo en GitHub", vigila: "Qué lo vigila ahora", verVigila: "Ver el código", comprobar: "Para comprobarlo", otro: "Read in English", avisar: "¿Encontraste otra?", escribe: "Escríbeme y la reviso", inicio: "Inicio",
+        por: "Por qué.", cambio: "Qué cambié.", ver: "Ver el arreglo en GitHub", vigila: "Qué lo vigila.", verVigila: "Ver el código", comprobar: "Para comprobarlo", otro: "Read in English", avisar: "¿Encontraste otra?", escribe: "Escríbeme y la reviso", inicio: "Inicio",
     },
     en: {
         ruta: RUTA_INCIDENTS, titulo: "What broke", descripcion: "Every failure on devnico.cl with its date, how long it lasted, why it happened and what I changed so it does not happen again.",
         lead: "When something on this site stops working, it ends up here: how long it lasted, why it happened and what I changed so it does not happen again.",
-        por: "Why", cambio: "What I changed", ver: "See the fix on GitHub", vigila: "What watches it now", verVigila: "See the code", comprobar: "Check it", otro: "Leer en español", avisar: "Found another one?", escribe: "Write to me and I will look into it", inicio: "Home",
+        por: "Why.", cambio: "What I changed.", ver: "See the fix on GitHub", vigila: "What watches it.", verVigila: "See the code", comprobar: "Check it", otro: "Leer en español", avisar: "Found another one?", escribe: "Write to me and I will look into it", inicio: "Home",
     },
 } as const;
 
@@ -45,17 +46,13 @@ export function Fallas({ idioma }: { idioma: Idioma }) {
                     {FALLAS.map((f) => {
                         const commit = urlCommit(f);
                         return (
-                            <article key={f.id} id={f.id} aria-labelledby={`${f.id}-t`}>
-                                <p className="fa-fecha"><time dateTime={f.fecha}>{fechaLarga(f.fecha, idioma)}</time><span>{f.duro[idioma]}</span></p>
-                                <div>
-                                    <h2 id={`${f.id}-t`}>{f.titulo[idioma]}</h2>
-                                    <p>{f.paso[idioma]}</p>
-                                    <h3>{t.por}</h3><p>{f.causa[idioma]}</p>
-                                    <h3>{t.cambio}</h3><p>{f.cambio[idioma]}{commit ? <> <a href={commit} target="_blank" rel="noopener noreferrer">{t.ver}</a>.</> : null}</p>
-                                    <h3>{t.vigila}</h3><p>{f.vigila.que[idioma]} <a href={urlVigila(f)} target="_blank" rel="noopener noreferrer">{t.verVigila}</a>.</p>
-                                    {f.comprobar ? <><h3 id={`${f.id}-c`}>{t.comprobar}</h3><pre role="region" aria-labelledby={`${f.id}-c`} tabIndex={0}><code translate="no">{f.comprobar}</code></pre></> : null}
-                                </div>
-                            </article>
+                            <Fila key={f.id} id={f.id} titulo={f.titulo[idioma]} lado={<><time dateTime={f.fecha}>{fechaLarga(f.fecha, idioma)}</time><span>{f.duro[idioma]}</span></>}>
+                                <p>{f.paso[idioma]}</p>
+                                <p><b>{t.por}</b> {f.causa[idioma]}</p>
+                                <p><b>{t.cambio}</b> {f.cambio[idioma]}{commit ? <> <a href={commit} target="_blank" rel="noopener noreferrer">{t.ver}</a>.</> : null}</p>
+                                <p><b>{t.vigila}</b> {f.vigila.que[idioma]} <a href={urlVigila(f)} target="_blank" rel="noopener noreferrer">{t.verVigila}</a>.</p>
+                                {f.comprobar ? <pre role="region" aria-label={t.comprobar} tabIndex={0}><code translate="no">{f.comprobar}</code></pre> : null}
+                            </Fila>
                         );
                     })}
                 </div>
