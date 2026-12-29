@@ -26,8 +26,10 @@
 .mp-sin button { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--boton); color: var(--boton-tinta); font: 600 15.5px/1.2 var(--letra), sans-serif; cursor: pointer; } .mp-sin button:active { translate: 0 1px; }
 
 /* Qué lugar se mira: el selector del propio equipo, escrito como el título. */
-.mp-titulo { display: flex; align-items: baseline; gap: 0 .3em; min-height: 48px; } .viva .mp-titulo h1 { flex: none; margin: 0; } .viva .mp-titulo h1, .mp-pais select { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 48px; }
-.mp-pais { position: relative; flex: 0 1 auto; min-width: 0; margin-right: auto; } .mp-pais select { width: 100%; max-width: 100%; height: 48px; padding: 0 30px 0 0; border: 0; border-radius: 0; background: none; color: var(--acento); font-family: inherit; text-overflow: ellipsis; appearance: none; cursor: pointer; field-sizing: content; } .mp-pais option, .mp-pais optgroup { background: var(--fondo); color: var(--txt); font-size: 16px; font-weight: 500; letter-spacing: 0; }
+.mp-titulo { display: flex; align-items: baseline; gap: 0 .3em; min-height: 48px; } .viva .mp-titulo h1 { flex: none; margin: 0; } .viva .mp-titulo h1, .mp-pais { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 48px; }
+/* El selector mide lo que el nombre elegido y no el país más largo: una copia invisible le da el ancho, porque Firefox no tiene field-sizing. */
+.mp-pais { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); flex: 0 1 auto; min-width: 0; margin-right: auto; } .mp-pais::after { content: attr(data-n); grid-area: 1 / 1; height: 48px; padding-right: 30px; overflow: hidden; white-space: nowrap; visibility: hidden; }
+.mp-pais select { grid-area: 1 / 1; width: 0; min-width: 100%; height: 48px; padding: 0 30px 0 0; border: 0; border-radius: 0; background: none; color: var(--acento); font: inherit; letter-spacing: inherit; text-overflow: ellipsis; appearance: none; cursor: pointer; } .mp-pais option, .mp-pais optgroup { background: var(--fondo); color: var(--txt); font-size: 16px; font-weight: 500; letter-spacing: 0; }
 .mp-pais svg { position: absolute; top: 14px; right: 2px; width: 22px; height: 22px; fill: none; stroke: var(--acento); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; } .mp-pais select:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
 /* El aviso de «Enlace copiado» deja su hueco a la derecha del botón. */
 .mp-titulo > .compartir { flex: none; margin-right: -14px; }
@@ -108,7 +110,7 @@
 /* En el teléfono: el lugar, el mapa, que se queda arriba, y debajo la lista. */
 @media (max-width: 919px) {
   .mp { --mp-alto: max(230px, 44svh); display: flex; flex-direction: column; } .mp-panel { display: contents; } .mp-panel > * { margin-inline: var(--margen); }
-  .mp-cabeza { padding-top: 78px; } .mp-cabeza > nav { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .viva .mp-titulo h1, .mp-pais select { font-size: 25px; }
+  .mp-cabeza { padding-top: 78px; } .mp-cabeza > nav { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .viva .mp-titulo h1, .mp-pais { font-size: 25px; }
   .mp-lado { order: 1; position: sticky; z-index: 5; top: 0; margin-top: 12px; } .mp-marco { height: var(--mp-alto); } .mp-lectura { display: none; }
   .mp-ficha[data-suelta] { order: 2; margin-top: 14px; scroll-margin-top: calc(var(--mp-alto) + 10px); } .mp-datos { order: 3; margin-top: 8px; } .mp-ultimo { order: 4; margin-top: 26px; } .mp-suelo { order: 5; margin-top: 18px; }
   .mp-lineas h2 > button { scroll-margin-top: calc(var(--mp-alto) + 4px); }
@@ -120,7 +122,7 @@
   .mp-cuando fieldset { gap: 0 16px; } .mp-cuando fieldset .mp-larga { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .mp-contra legend { float: none; margin: 0; line-height: 1.6; }
   .mp-sin { padding: 8px var(--margen); font-size: 13.5px; }
 }
-@media (max-width: 359px) { .mp-datos:not([data-solas]) { --mp-dif: 3.8em; } .mp-aqui span { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); } .mp-aqui { width: 44px; } .mp-cuando fieldset { gap: 0 10px; } .mp-cuando fieldset span { font-size: 14.5px; } .viva .mp-titulo h1, .mp-pais select { font-size: 20px; } .mp-pais select { padding-right: 26px; } }
+@media (max-width: 359px) { .mp-datos:not([data-solas]) { --mp-dif: 3.8em; } .mp-aqui span { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); } .mp-aqui { width: 44px; } .mp-cuando fieldset { gap: 0 10px; } .mp-cuando fieldset span { font-size: 14.5px; } .viva .mp-titulo h1, .mp-pais { font-size: 20px; } .mp-pais select, .mp-pais::after { padding-right: 26px; } }
 /* Mientras llega la lista se guarda su lugar. */
 .mp-espera { min-height: 330px; }
 /* Un trozo del mismo mapa con cada fondo (scripts/capturas-fondos.mjs). */

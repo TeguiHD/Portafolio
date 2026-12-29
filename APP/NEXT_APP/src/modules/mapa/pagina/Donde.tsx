@@ -9,8 +9,9 @@ export const CHILE = "CL", MUNDO = "mundo";
 /** Qué parte del mundo se mira. Es el selector del propio equipo: se escribe el nombre y llega. */
 export function Donde({ paises, vale, alElegir }: { /** Null mientras baja la lista. */ paises: readonly Pais[] | null; vale: string; alElegir: (v: string) => void }) {
     const opcion = (x: Pais) => <option key={x.iso} value={x.iso}>{x.n}</option>;
+    const nombre = vale === CHILE ? "Chile" : vale === MUNDO ? "el mundo" : (paises?.find((x) => x.iso === vale)?.n ?? "…");
     return (
-        <span className="mp-pais">
+        <span className="mp-pais" data-n={nombre}>
             <select aria-label="Qué lugar ver" value={vale} onChange={(e) => alElegir(e.target.value)}>
                 <option value={CHILE}>Chile</option>
                 <option value={MUNDO}>el mundo</option>
