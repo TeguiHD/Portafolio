@@ -1,6 +1,6 @@
 // Dibujo de las capas de terreno en el mapa de canvas. Cada tesela es un PNG paletizado de un canal: aquí se le cambia la paleta por los colores del tema
 // (los trozos PLTE y tRNS), sin leer el lienzo, y el navegador hace el resto. Para saber el valor de un punto se descomprime el PNG y se lee el índice.
-import { desproy, proy } from "./mapa.mjs";
+import { proy } from "./mapa.mjs";
 const CRC = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
 const trozo = (t, d) => { const b = new Uint8Array(12 + d.length), v = new DataView(b.buffer); v.setUint32(0, d.length); for (let i = 0; i < 4; i++) b[4 + i] = t.charCodeAt(i); b.set(d, 8); let c = 0xffffffff; for (let i = 4; i < 8 + d.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); v.setUint32(8 + d.length, (c ^ 0xffffffff) >>> 0); return b; };
 function* trozos(b) { const v = new DataView(b.buffer, b.byteOffset, b.byteLength); for (let p = 8; p < b.length;) { const n = v.getUint32(p), t = String.fromCharCode(...b.subarray(p + 4, p + 8)); yield [t, b.subarray(p + 8, p + 8 + n), b.subarray(p, p + 12 + n)]; p += 12 + n; } }
