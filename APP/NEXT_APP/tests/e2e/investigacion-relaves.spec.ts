@@ -6,7 +6,7 @@ const fila = (page: Page, n: string) => page.locator(".rl-dice dl > div", { hasT
 
 test("se marca tocando el valle o con el teclado, y al ver aparece la huella con las tres distancias", async ({ page }) => {
     await page.goto("/investigacion/relaves");
-    await page.locator(".rl-lamina").evaluate((e) => e.scrollIntoView({ block: "center" }));
+    await page.locator(".rl-lamina").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
     const antes = Number(await marca(page).inputValue()), c = (await page.locator(".rl-lamina svg").boundingBox())!;
     await page.mouse.click(c.x + c.width * 0.35, c.y + c.height * 0.55);
     const tocado = Number(await marca(page).inputValue()); expect(tocado).toBeGreaterThan(antes);
@@ -28,7 +28,7 @@ test("al terminar los ocho cuenta cuántos quedaron cerca, y se puede volver a m
 test("nada de lo que está debajo se mueve al ver ni al cambiar de derrame, y no se desborda", async ({ page }) => {
     for (const ancho of [320, 390, 768, 1280]) {
         await page.setViewportSize({ width: ancho, height: 900 }); await page.goto("/investigacion/relaves");
-        const debajo = () => page.locator("#resultado").evaluate(async (e) => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return Math.round(e.getBoundingClientRect().top + scrollY); }), antes = await debajo();
+        const debajo = () => page.locator("#resultado").evaluate(async (e) => { await document.fonts.ready; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return Math.round(e.getBoundingClientRect().top - document.querySelector("h1")!.getBoundingClientRect().top); }), antes = await debajo();
         for (let i = 0; i < 8; i++) { await ver(page).click(); expect(await debajo(), `${ancho} px, derrame ${i + 1} visto`).toBe(antes); if (i < 7) { await page.getByRole("button", { name: "Otro derrame" }).click(); expect(await debajo(), `${ancho} px, derrame ${i + 2}`).toBe(antes); } }
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${ancho} px`).toBeLessThanOrEqual(0);
     }

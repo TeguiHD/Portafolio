@@ -9,6 +9,8 @@ import type { Aire, CabeceraTiempo, ClaveCapa, Hoy, Luz, Rios, SerieTiempo, Sism
 import { abreCampo, type Campo } from "./malla";
 
 const CADA = 5 * 60_000;
+/** Lo que falló se dice de inmediato y se vuelve a pedir solo, cada vez más espaciado. */
+const OTRA_VEZ = [15_000, 60_000], CAMPO_OTRA_VEZ = [5_000, 20_000];
 export interface Recibido { hoy?: Hoy | null; aire?: Aire | null; luz?: Luz | null; rios?: Rios | null; sismos?: Sismos | null; tiempo?: CabeceraTiempo | null }
 
 async function pide<T>(ruta: string, s: AbortSignal): Promise<T> {
@@ -22,19 +24,23 @@ export function useHoy(): Recibido {
     const [d, setD] = useState<Recibido>({});
     useEffect(() => {
         const fin = new AbortController();
-        let ultima = 0;
+        const toca = new Map<string, number>(), fallas = new Map<string, number>();
         const trae = () => {
-            if (document.hidden || Date.now() - ultima < CADA) return;
-            ultima = Date.now();
+            if (document.hidden) return;
             for (const k of ["hoy", "aire", "luz", "rios", "sismos", "tiempo"] as const) {
-                pide<NonNullable<Recibido[typeof k]>>(k, fin.signal).then((v) => setD((a) => ({ ...a, [k]: v })), () => {
+                if (Date.now() < (toca.get(k) ?? 0)) continue;
+                toca.set(k, Date.now() + CADA);
+                pide<NonNullable<Recibido[typeof k]>>(k, fin.signal).then((v) => { fallas.delete(k); setD((a) => ({ ...a, [k]: v })); }, () => {
+                    if (fin.signal.aborted) return;
+                    const n = fallas.get(k) ?? 0;
+                    fallas.set(k, n + 1); toca.set(k, Date.now() + (OTRA_VEZ[n] ?? CADA));
                     // Lo que ya se había recibido se queda, con su hora.
-                    if (!fin.signal.aborted) setD((a) => ({ ...a, [k]: a[k] ?? null }));
+                    setD((a) => ({ ...a, [k]: a[k] ?? null }));
                 });
             }
         };
         trae();
-        const reloj = setInterval(trae, 60_000);
+        const reloj = setInterval(trae, 5_000);
         document.addEventListener("visibilitychange", trae);
         return () => { fin.abort(); clearInterval(reloj); document.removeEventListener("visibilitychange", trae); };
     }, []);
@@ -58,9 +64,16 @@ export function useCampo(t: CabeceraTiempo | null | undefined, k: ClaveCapa, h: 
     const [r, setR] = useState<{ k: ClaveCapa; c: Campo | null }>();
     useEffect(() => {
         if (!hace || t === undefined) return;
-        let vivo = true;
-        (t ? campo(t, k, h) : Promise.reject(new Error("sin pronóstico"))).then((c) => vivo && setR({ k, c }), () => vivo && setR({ k, c: null }));
-        return () => { vivo = false; };
+        let vivo = true, reloj: ReturnType<typeof setTimeout> | undefined;
+        const trae = (n: number) => {
+            (t ? campo(t, k, h) : Promise.reject(new Error("sin pronóstico"))).then((c) => vivo && setR({ k, c }), () => {
+                if (!vivo) return;
+                setR({ k, c: null });
+                if (t && n < CAMPO_OTRA_VEZ.length) reloj = setTimeout(() => trae(n + 1), CAMPO_OTRA_VEZ[n]);
+            });
+        };
+        trae(0);
+        return () => { vivo = false; clearTimeout(reloj); };
     }, [t, k, h, hace]);
     // Mientras llega otra hora sigue la anterior, para que no parpadee. Lo de otra capa no: serían milímetros leídos como grados.
     return r?.k === k ? r.c : undefined;

@@ -30,6 +30,8 @@ export function reglaLimite(ruta: string): ReglaLimite {
     if (ruta === "/api/plan/aviso") return { categoria: "api", cuenta: "plan-aviso", limite: 300, ventanaMs: MINUTO };
     // Una pantalla del mapa pide unas 12 teselas del fondo, y al arrastrar vienen más: con el contador general, un paseo por Chile lo agotaba.
     if (ruta.startsWith("/api/mapa/base/")) return { categoria: "api", cuenta: "mapa-base", limite: 600, ventanaMs: MINUTO };
+    // Cada hora del pronóstico es un pedido: recorrer las 48 del viento, la temperatura y la lluvia pasaba de 100 en un minuto.
+    if (ruta.startsWith("/api/mapa/")) return { categoria: "api", cuenta: "mapa", limite: 300, ventanaMs: MINUTO };
     if (ruta.startsWith("/api/")) return { categoria: "api", cuenta: "api", limite: 100, ventanaMs: MINUTO };
     return { categoria: "page", cuenta: "page", limite: 100, ventanaMs: MINUTO };
 }
