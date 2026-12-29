@@ -51,7 +51,9 @@ function deSuceso(s: Suceso, ahora: Minuto, nombre: (f: string) => string): Cort
 
 export function junta(fuentes: readonly Fuente[], g: Guardado, ahora: Minuto): Cortes {
     const vivas = fuentes.filter((f) => g[f.id] && ahora - g[f.id]!.leido <= plazo(f)), nombre = (id: string) => fuentes.find((f) => f.id === id)?.nombre ?? id;
-    const todos = sucesos(vivas.flatMap((f) => g[f.id]!.cortes), ahora, (id) => g[id]?.cambio ?? null);
+    const cortes = vivas.flatMap((f) => g[f.id]!.cortes), cambio = (id: string) => g[id]?.cambio ?? null, todos = sucesos(cortes, ahora, cambio);
+    // Se juntan aparte: si no, el tramo que llega al límite queda dentro del corte de más atrás de la misma ruta y deja de nombrar a Chile.
+    const haciaChile = sucesos(cortes.filter((c) => conChile(c) && !(c.causa !== null && DE_OBRA.has(c.causa))), ahora, cambio);
     // Por una salida cerrada igual se pasa, y las obras son ocho de cada diez avisos: las dos cosas se cuentan, pero no tapan lo que pasó hoy.
     const obras = todos.filter((s) => s.c.causa !== null && DE_OBRA.has(s.c.causa)), resto = todos.filter((s) => !obras.includes(s) && !s.c.parte), conLugar = resto.filter((s) => s.c.puntos.length > 0);
     const lista = conLugar.map((s) => ({ s, x: deSuceso(s, ahora, nombre) })).sort((a, b) => Number(b.s.vigencia === "ahora") - Number(a.s.vigencia === "ahora") || RANGO[a.s.c.estado] - RANGO[b.s.c.estado] || Number(!a.s.c.via) - Number(!b.s.c.via) || (b.x.t ?? 0) - (a.x.t ?? 0)).map((y) => y.x);
@@ -59,6 +61,6 @@ export function junta(fuentes: readonly Fuente[], g: Guardado, ahora: Minuto): C
         hecho: ahora, hasta: vivas.length ? Math.max(...vivas.map((f) => g[f.id]!.leido)) : null, miradas: vivas.length, paises: [...new Set(vivas.map((f) => f.pais))].sort(),
         caidas: fuentes.filter((f) => !vivas.includes(f)).map((f) => f.nombre), cerrados: lista.filter((x) => x.e === "cerrado").length, aMedias: lista.filter((x) => x.e === "a-medias").length,
         obras: obras.length, sinLugar: resto.length - conLugar.length, lista: lista.slice(0, TOPE),
-        aChile: resto.filter((s) => conChile(s.c)).slice(0, 20).map((s) => { const d = dicho(s, ahora, nombre), x = tramo(s.c); return { ...d, lugar: x ? `${d.lugar}, ${x}` : d.lugar }; }),
+        aChile: haciaChile.slice(0, 20).map((s) => { const d = dicho(s, ahora, nombre), x = tramo(s.c); return { ...d, lugar: x ? `${d.lugar}, ${x}` : d.lugar }; }),
     };
 }

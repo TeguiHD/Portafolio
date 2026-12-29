@@ -34,6 +34,7 @@ test("una lista quieta hace más de un día se cuenta en pasado", () => {
 });
 test("lo que Argentina dice de sus rutas y pasos hacia Chile va aparte, aunque no traiga el punto", () => {
     const x = junta(F, con(
+        pon("ar-rutas", { via: "Ruta Nacional 150", region: "San Juan", causa: null, puntos: [], detalle: "Las Flores - Arrequintin. CIERRE TOTAL" }),
         pon("ar-rutas", { via: "Ruta Nacional 150", region: "San Juan", causa: null, puntos: [], detalle: "Arrequintin - Lte. Con Chile. CIERRE TOTAL" }),
         pon("ar-rutas", { via: "Ruta Nacional 3", region: "Santa Cruz", puntos: [], detalle: "Tres Cerros - El Salado. Corte" }),
         pon("ar-pasos", { via: "Paso Cristo Redentor", region: "Mendoza", causa: null, puntos: [[-70.07, -32.82]] }),
