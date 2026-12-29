@@ -21,7 +21,7 @@ test("un período se nombra como lo diría una persona", () => {
 });
 
 test("Chile: la fila cuenta comunas, y las que no tienen dato no cuentan en ninguna", () => {
-    expect(filaDeChile(lluvia, ABRIL, ANTES, CENTROS)).toMatchObject({ id: "lluvia", cifra: "1", unidad: "de 3 comunas con menos lluvia", nota: "Con más, 1. Parecido, 1. Sin dato, 1" });
+    expect(filaDeChile(lluvia, ABRIL, ANTES, CENTROS)).toMatchObject({ id: "lluvia", cifra: "1", unidad: "de 3 comunas con menos lluvia", nota: "Con más, 1. Parecido, 1. Sin datos completos, 1" });
     expect(filaDeChile({ ...lluvia, en: () => null }, ABRIL, ANTES, CENTROS)).toMatchObject({ cifra: null, unidad: "Sin datos para esas fechas" });
     const focos: Diaria = { ...lluvia, id: "fuego", en: con((c, d) => (c === 2 && d >= aDia("2026-01-01")! ? 2 : 0)) };
     expect(filaDeChile(focos, ABRIL, ANTES, CENTROS), "lo que se cuenta se suma en todo Chile").toMatchObject({ cifra: "60", unidad: "focos de calor", nota: "Ninguno en abril de 2025" });
@@ -59,6 +59,13 @@ test("un mismo sismo está en varias comunas: en todo Chile no se suman", () => 
 test("a una suma con días sin dato le falta lluvia, y se dice", () => {
     expect(filaDeLugar({ ...lluvia, faltan: (_, x) => (x.de === ABRIL.de ? 2 : 0) }, 3, ABRIL, ANTES, null).nota).toBe("Más que en abril de 2025: 60 mm. Faltan 2 de 30 días");
     expect(filaDeLugar({ ...lluvia, faltan: () => 1 }, 3, ABRIL, null, null).nota).toBe("Falta 1 de 30 días");
+    // Al menor le faltan días: podría haber llovido tanto como en el otro. Van las dos cifras y no se dice «menos».
+    expect(filaDeLugar({ ...lluvia, faltan: (_, x) => (x.de === ABRIL.de ? 2 : 0) }, 2, ABRIL, ANTES, null).nota).toBe("En abril de 2025, 180 mm. Faltan 2 de 30 días");
+    expect(filaDeLugar({ ...lluvia, faltan: (_, x) => (x.de === ABRIL.de ? 0 : 3) }, 3, ABRIL, ANTES, null).nota).toBe("En abril de 2025, 60 mm con 3 días sin dato");
+    expect(filaDeLugar({ ...lluvia, faltan: (_, x) => (x.de === ABRIL.de ? 0 : 1) }, 2, ABRIL, ANTES, null).nota).toBe("Menos que en abril de 2025: 180 mm con 1 día sin dato");
+    // En el país entran solo las que tienen todos los días, y la lista dice lo mismo que el conteo.
+    const huecos: Diaria = { ...lluvia, faltan: (c) => (c === 2 ? 1 : 0) }; expect(filaDeChile(huecos, ABRIL, ANTES, CENTROS)).toMatchObject({ cifra: "1", unidad: "de 2 comunas con más lluvia", nota: "Con menos, 0. Parecido, 1. Sin datos completos, 2" });
+    expect(zonasDePeriodo(huecos, ABRIL, ANTES, CENTROS)!.lista.map((x) => x.n)).toEqual(["Osorno"]);
 });
 
 test("una cifra estimada lo dice", () => {

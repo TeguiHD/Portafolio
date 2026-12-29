@@ -57,14 +57,28 @@ export function juzga(a: number, b: number, u: Umbral): Juicio {
     const d = a - b;
     return Math.abs(d) < u.absoluto || Math.abs(d) < Math.max(Math.abs(a), Math.abs(b)) * u.relativo ? "parecido" : d > 0 ? "mas" : "menos";
 }
+/** Desde cuántos días lo que esconden unos pocos huecos es chico: en un año, 19 de cada 20 casos pierden 2,3 % o menos; en un mes, uno de cada cinco pierde más de 20 %. */
+export const LARGO = 90;
+/**
+ * El juicio cuando a una suma le faltan días. Un día sin dato solo puede sumar: si el que quedó corto es el menor, o salen parecidos, la diferencia podría
+ * ser justo lo que no se midió, y no se dice nada. Si el que quedó corto ya es el mayor, sí.
+ */
+export function juicioCon(a: number, b: number, u: Umbral, f: { a: number; b: number; largo: number }): Juicio | null {
+    const j = juzga(a, b, u);
+    if (f.largo >= LARGO) return j;
+    return (j !== "mas" && f.a) || (j !== "menos" && f.b) ? null : j;
+}
 export interface Cuadro { comuna: number; a: number; b: number; juicio: Juicio }
-export interface Balance { cuadros: Cuadro[]; mas: number; menos: number; parecido: number; /** Comunas sin dato suficiente en alguno de los dos períodos. */ sin: number }
-/** Todas las comunas, un período contra otro. `en` da el resumen de una comuna en un período. */
-export function compara(en: (comuna: number, p: Periodo) => number | null, comunas: readonly number[], a: Periodo, b: Periodo, u: Umbral): Balance {
-    const r: Balance = { cuadros: [], mas: 0, menos: 0, parecido: 0, sin: 0 };
+export interface Balance { cuadros: Cuadro[]; mas: number; menos: number; parecido: number; /** Comunas sin todos los datos que hacen falta en alguno de los dos períodos. */ sin: number }
+/**
+ * Todas las comunas, un período contra otro. `en` da el resumen de una comuna y `falta`, sus días sin dato. En un tramo corto entran solo las que tienen
+ * todos los días en los dos: contar los «más» de las que tienen huecos y callar sus «menos» cargaría el conteo hacia un lado.
+ */
+export function compara(en: (comuna: number, p: Periodo) => number | null, falta: (comuna: number, p: Periodo) => number, comunas: readonly number[], a: Periodo, b: Periodo, u: Umbral): Balance {
+    const r: Balance = { cuadros: [], mas: 0, menos: 0, parecido: 0, sin: 0 }, corto = largoDe(a) < LARGO;
     for (const c of comunas) {
         const x = en(c, a), y = en(c, b);
-        if (x === null || y === null) { r.sin++; continue; }
+        if (x === null || y === null || (corto && (falta(c, a) || falta(c, b)))) { r.sin++; continue; }
         const juicio = juzga(x, y, u); r[juicio]++; r.cuadros.push({ comuna: c, a: x, b: y, juicio });
     }
     return r;

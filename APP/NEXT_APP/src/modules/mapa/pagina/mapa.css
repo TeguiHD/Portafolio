@@ -24,7 +24,11 @@
 .mp-raya { position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--mp-marca); opacity: 0; pointer-events: none; }
 
 /* El panel */
-.mp-busca { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; } .mp-busca label { grid-column: 1 / -1; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.mp-busca { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; } .mp-busca label { grid-area: 1 / 1; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.mp-busca > :is(input, .boton) { grid-row: 2; } .mp-busca input { grid-column: 1; }
+/* Va en la línea del rótulo: no le quita alto al mapa. El área que se toca es más grande que lo que se ve. */
+.mp-aqui { position: relative; grid-column: 1 / -1; grid-row: 1; justify-self: end; display: inline-flex; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--acento); font: inherit; font-size: 15px; font-weight: 600; line-height: 1.3; cursor: pointer; } .mp-aqui::after { content: ""; position: absolute; inset: -12px -8px -10px; }
+.mp-aqui svg { width: 19px; height: 19px; fill: none; stroke: currentcolor; stroke-width: 1.8; stroke-linecap: round; } .mp-aqui:focus-visible { outline: 3px solid var(--acento); outline-offset: 4px; border-radius: 4px; } @media (hover: hover) { .mp-aqui:hover { text-decoration: underline; text-underline-offset: 4px; } }
 .mp-busca input { min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; } .viva .mp-busca .boton { height: 48px; }
 .mp-busca p { grid-column: 1 / -1; min-height: 1.4em; margin: 0; color: var(--mut); font-size: 15px; line-height: 1.4; }
 .mp-donde { display: flex; align-items: center; gap: 12px; min-height: 46px; } .viva .mp-donde h2 { margin: 0 auto 0 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; } .viva .mp-donde .boton { padding: 9px 15px; font-size: 15px; white-space: nowrap; }

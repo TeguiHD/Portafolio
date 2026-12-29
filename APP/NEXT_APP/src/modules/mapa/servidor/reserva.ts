@@ -5,7 +5,7 @@
 export interface OpcionesReserva<T> {
     pedir: (previo: T | null) => Promise<T>;
     cadaMs: number;
-    /** Espera antes de insistir con una fuente que falló. */
+    /** Lo más que se espera para insistir con una fuente que falló. Se parte por 10 segundos y se cuadruplica: un tropiezo no deja minutos sin datos. */
     pausaMs?: number;
     /** Desde esta edad lo guardado espera a su renovación: quien llega tras horas sin visitas no ve como «ahora» lo de la mañana. */
     viejoMs?: number;
@@ -21,6 +21,7 @@ export class Reserva<T> {
     private enVuelo: Promise<void> | null = null;
     private proximo = 0;
     private falla = false;
+    private seguidas = 0;
     constructor(o: OpcionesReserva<T>) { this.o = { pausaMs: 60_000, viejoMs: 3 * o.cadaMs, maxMs: 86_400_000, ahora: Date.now, ...o }; }
 
     /** Con algo reciente guardado contesta al momento. Sin nada, o con algo viejo, espera el pedido hasta `esperaMs`. */
@@ -37,8 +38,8 @@ export class Reserva<T> {
     private vigente() { const g = this.guardado; return g && this.o.ahora() - g.revisado < this.o.maxMs ? g : null; }
     private renovar() {
         this.enVuelo ??= (async () => this.o.pedir(this.vigente()?.dato ?? null))().then(
-            (dato) => { const t = this.o.ahora(); this.guardado = { dato, revisado: t }; this.falla = false; this.proximo = t + this.o.cadaMs; },
-            (e: unknown) => { this.falla = true; this.proximo = this.o.ahora() + this.o.pausaMs; console.warn("[mapa]", e instanceof Error ? e.message : "falla"); },
+            (dato) => { const t = this.o.ahora(); this.guardado = { dato, revisado: t }; this.falla = false; this.seguidas = 0; this.proximo = t + this.o.cadaMs; },
+            (e: unknown) => { this.falla = true; this.proximo = this.o.ahora() + Math.min(this.o.pausaMs, 10_000 * 4 ** this.seguidas++); console.warn("[mapa]", e instanceof Error ? e.message : "falla"); },
         ).finally(() => { this.enVuelo = null; });
     }
 }

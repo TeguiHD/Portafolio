@@ -26,9 +26,9 @@ const serie: SerieTiempo = { v: "prueba", corrida: T - 300, la: -33, lo: -71.5, 
 async function abre(page: Page, donde = "", cambios: Record<string, unknown> = {}) {
     const json: Record<string, unknown> = { hoy, sismos, aire, luz, rios, ...cambios };
     await page.route("**/api/mapa/**", (r) => {
-        const u = new URL(r.request().url()), k = u.pathname.split("/")[3]!, q = u.searchParams;
+        const u = new URL(r.request().url()), [, , , k = "", , hora] = u.pathname.split("/"), q = u.searchParams, capa = /^(\w+)-(\d+)\.gz$/.exec(hora ?? "");
         if (k === "base" || k === "capa") return r.fulfill({ status: 204 });
-        if (k === "tiempo" && q.has("k")) return r.fulfill({ contentType: "application/gzip", body: gzipSync(campo(q.get("k")!, Number(q.get("h")))) });
+        if (k === "tiempo" && capa) return r.fulfill({ contentType: "application/gzip", body: gzipSync(campo(capa[1]!, Number(capa[2]))) });
         const x = k === "tiempo" ? (q.has("nodo") ? serie : tiempo) : json[k];
         return x === null ? r.fulfill({ status: 503, body: "" }) : r.fulfill({ json: x });
     });
@@ -64,6 +64,28 @@ test("se llega por nombre, por coordenadas o por un enlace, y un lugar fuera de 
     await caja.fill("48.85, 2.35"); await ir.click(); await expect(page.locator(".mp-busca [role=status]")).toContainText("no caen en Chile"); await expect(lugar(page)).toHaveText("Santiago");
 });
 
+test("con mi ubicación llega a la comuna, dice qué tan fina es y el enlace no la lleva", async ({ browser }) => {
+    const c = await browser.newContext({ permissions: ["geolocation"], geolocation: { latitude: -33.04123, longitude: -71.60456, accuracy: 38 } }), page = await c.newPage(), salen: string[] = [];
+    page.on("request", (r) => salen.push(r.url() + (r.postData() ?? ""))); await abre(page); await expect(page.locator(".mp-busca")).toContainText("Tu ubicación exacta no sale de tu equipo.");
+    await page.getByRole("button", { name: "Usar mi ubicación" }).click(); await expect(lugar(page)).toHaveText("Valparaíso"); await expect(page.locator(".mp-busca")).toContainText("Ubicación lista, con un error de unos 40 m.");
+    await expect.poll(() => new URL(page.url()).hash).toMatch(/en=/); const [la, lo] = /en=([-\d.]+),([-\d.]+)/.exec(page.url())!.slice(1).map(Number) as [number, number];
+    expect(Math.hypot(la + 33.04123, lo + 71.60456), "el enlace lleva el centro de la comuna").toBeGreaterThan(0.001); expect(salen.filter((u) => /33[.,]0412|71[.,]6045/.test(u)), "ningún pedido lleva el punto").toEqual([]);
+    await c.setGeolocation({ latitude: -33.45, longitude: -70.66, accuracy: 24_000 }); await page.getByRole("button", { name: "Usar mi ubicación" }).click(); await expect(page.locator(".mp-busca")).toContainText("Ubicación muy aproximada, con un error de unos 24 km.");
+    await c.setGeolocation({ latitude: 40.4, longitude: -3.7, accuracy: 30 }); await page.getByRole("button", { name: "Usar mi ubicación" }).click(); await expect(page.locator(".mp-busca")).toContainText("Tu ubicación queda fuera de Chile.");
+    await c.close();
+});
+
+test("sin permiso dice por qué, no mueve la página y se puede seguir; al permitirla después, la usa sola", async ({ browser }) => {
+    const c = await browser.newContext(), page = await c.newPage(); await abre(page); await page.waitForTimeout(600);
+    const alto = () => page.locator(".mp-marco").evaluate((e) => e.getBoundingClientRect().top + scrollY), antes = await alto();
+    await page.getByRole("button", { name: "Usar mi ubicación" }).click(); const falla = page.locator(".ub-falla"); await expect(falla).toContainText("También puedes escribir tu comuna."); expect(await alto(), "el aviso va encima, no empuja").toBe(antes);
+    await falla.getByRole("button", { name: "Cerrar" }).click(); await expect(falla).toHaveCount(0);
+    await page.getByRole("button", { name: "Usar mi ubicación" }).click(); await expect(falla).toBeVisible();
+    await c.setGeolocation({ latitude: -33.04, longitude: -71.6, accuracy: 20 }); await c.grantPermissions(["geolocation"]);
+    if (await falla.getByRole("button", { name: "Volver a intentar" }).count()) await falla.getByRole("button", { name: "Volver a intentar" }).click();
+    await expect(lugar(page)).toHaveText("Valparaíso", { timeout: 10_000 }); await expect(falla).toHaveCount(0); await c.close();
+});
+
 test("si una fuente no contesta, su fila lo dice, no muestra un cero y las demás siguen", async ({ page }) => {
     await abre(page, "", { luz: null });
     await expect(zonas(page)).toHaveCount(2); await expect(fila(page, "Luz").locator(".mp-cifra b")).toHaveCount(0);
@@ -73,7 +95,7 @@ test("si una fuente no contesta, su fila lo dice, no muestra un cero y las demá
 test("si una fuente rechaza un pedido por un momento, se vuelve a pedir sola", async ({ page }) => {
     const veces = { lluvia: 0, luz: 0 };
     await abre(page);
-    await page.route(/\/api\/mapa\/(luz$|tiempo\?.*k=lluvia)/, (r) => { const k = r.request().url().includes("lluvia") ? "lluvia" : "luz"; return ++veces[k] === 1 ? r.fulfill({ status: 429, body: "" }) : r.fallback(); });
+    await page.route(/\/api\/mapa\/(luz$|tiempo\/.*lluvia)/, (r) => { const k = r.request().url().includes("lluvia") ? "lluvia" : "luz"; return ++veces[k] === 1 ? r.fulfill({ status: 429, body: "" }) : r.fallback(); });
     await page.reload(); await expect(fila(page, "Lluvia")).toContainText("Sin datos por ahora");
     await expect(fila(page, "Lluvia").locator(".mp-cifra b"), "vuelve sin recargar").toHaveCount(1, { timeout: 12_000 }); await expect(fila(page, "Luz").locator(".mp-cifra b")).toHaveCount(1, { timeout: 30_000 });
     expect(veces.lluvia, "sin insistir de más").toBeLessThanOrEqual(3); expect(veces.luz).toBe(2);

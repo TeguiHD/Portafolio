@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { faltan, aDia, aniosAntes, anioPorAnio, aTexto, compara, justoAntes, juzga, lugarDe, resume, type Periodo, type Valor } from "../../src/modules/mapa/pagina/periodos";
+import { faltan, aDia, aniosAntes, anioPorAnio, aTexto, compara, juicioCon, justoAntes, juzga, lugarDe, resume, type Periodo, type Valor } from "../../src/modules/mapa/pagina/periodos";
 
 const p = (de: string, a: string): Periodo => ({ de: aDia(de)!, a: aDia(a)! }), t = (x: Periodo) => [aTexto(x.de), aTexto(x.a)];
 
@@ -38,7 +38,17 @@ test("«más» y «menos» piden las dos diferencias, y las comunas sin dato se 
     expect(juzga(100, 85, u), "15 mm, pero 15 %").toBe("parecido"); expect(juzga(8, 2, u), "cuatro veces, pero 6 mm").toBe("parecido");
     expect(juzga(100, 70, u)).toBe("mas"); expect(juzga(70, 100, u)).toBe("menos"); expect(juzga(0, 0, u)).toBe("parecido");
     const a = p("2026-04-01", "2026-04-30"), b = aniosAntes(a, 1), v: Valor = (c, d) => (c === 3 ? null : c === 1 ? (d >= a.de ? 3 : 1) : 1);
-    expect(compara((c, x) => resume(v, c, x, "suma"), [1, 2, 3], a, b, u)).toEqual({ cuadros: [{ comuna: 1, a: 90, b: 30, juicio: "mas" }, { comuna: 2, a: 30, b: 30, juicio: "parecido" }], mas: 1, menos: 0, parecido: 1, sin: 1 });
+    expect(compara((c, x) => resume(v, c, x, "suma"), () => 0, [1, 2, 3], a, b, u)).toEqual({ cuadros: [{ comuna: 1, a: 90, b: 30, juicio: "mas" }, { comuna: 2, a: 30, b: 30, juicio: "parecido" }], mas: 1, menos: 0, parecido: 1, sin: 1 });
+    // Contar solo los «más» de las que tienen huecos cargaría el conteo hacia un lado: en un tramo corto entran las que tienen todos los días en los dos.
+    expect(compara((c, x) => resume(v, c, x, "suma"), (c, x) => (c === 1 && x.de === a.de ? 2 : 0), [1, 2, 3], a, b, u)).toMatchObject({ mas: 0, parecido: 1, sin: 2 });
+});
+
+test("un día sin dato solo puede sumar: con esa falta no se dice lo que podría ser al revés", () => {
+    const u = { absoluto: 5, relativo: 0.2 }, j = (a: number, b: number, fa: number, fb: number, largo = 30) => juicioCon(a, b, u, { a: fa, b: fb, largo });
+    expect(j(100, 50, 0, 0)).toBe("mas"); expect(j(100, 50, 3, 0), "aunque falten días, ya es más").toBe("mas"); expect(j(100, 50, 0, 1), "el que quedó corto podría pasarlo").toBeNull();
+    expect(j(50, 100, 0, 3)).toBe("menos"); expect(j(50, 100, 1, 0)).toBeNull(); expect(j(100, 98, 1, 0), "parecido tampoco se puede decir").toBeNull(); expect(j(100, 98, 0, 0)).toBe("parecido");
+    // En 90 días o más, lo que esconden unos pocos huecos es chico: 19 de cada 20 casos pierden 2,3 % o menos en un año.
+    expect(j(50, 100, 4, 6, 90)).toBe("menos"); expect(j(50, 100, 4, 6, 89)).toBeNull();
 });
 
 test("año por año: el mismo tramo cada vez, y el lugar solo cuenta los años con dato", () => {

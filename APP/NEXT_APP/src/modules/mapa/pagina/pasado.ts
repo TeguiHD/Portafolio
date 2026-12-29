@@ -1,7 +1,7 @@
 /** Lo que pasó entre dos fechas, solo o contra otro período: las filas, la lista de comunas y la tira. Sin nada del navegador. */
 import { num, uno, type Fila, type Indicador } from "./filas";
 import type { Centros } from "./pinturas";
-import { aTexto, compara, juzga, largoDe, type Juicio, type Periodo, type Umbral } from "./periodos";
+import { aTexto, compara, juicioCon, largoDe, type Juicio, type Periodo, type Umbral } from "./periodos";
 import { enTira, type Tira } from "./tiras";
 import type { Zona, Zonas } from "./zonas";
 
@@ -21,7 +21,7 @@ export interface Diaria {
     comunas: readonly number[];
     /** El resumen de una comuna en un período. Null es «no se sabe». */
     en: (comuna: number, p: Periodo) => number | null;
-    /** Los días sin dato de una suma, que por eso queda corta. En un promedio, siempre 0. */
+    /** Los días sin dato de una suma o de un máximo, que por eso pueden quedar cortos. En un promedio, siempre 0. */
     faltan: (comuna: number, p: Periodo) => number;
 }
 /** El umbral que vale para estos dos tramos, o null si no se puede decir «más» ni «menos». */
@@ -79,10 +79,10 @@ export function filaDeChile(d: Diaria, a: Periodo, b: Periodo | null, centros: C
         const m = l.reduce((x, y) => (y.v > x.v ? y : x));
         return { ...base, cifra: h.escribe(m.v), unidad: unidad(h, m.v), nota: `${m.v > 0 || d.id === "temperatura" ? `Lo más alto, en ${centros.get(m.c)?.n ?? ""}` : "En ninguna comuna"}${b && d.umbral ? `. Para comparar hacen falta ${d.umbral.dias} días` : ""}` };
     }
-    const r = compara(d.en, d.comunas, a, b, u), hay = r.cuadros.length;
+    const r = compara(d.en, d.faltan, d.comunas, a, b, u), hay = r.cuadros.length;
     if (!hay) return nada;
     const mas = r.mas > r.menos, [gana, pierde] = mas ? [r.mas, r.menos] : [r.menos, r.mas];
-    const resto = [`Con ${mas ? "menos" : "más"}, ${num(pierde)}`, `Parecido, ${num(r.parecido)}`, r.sin ? `Sin dato, ${num(r.sin)}` : ""].filter(Boolean);
+    const resto = [`Con ${mas ? "menos" : "más"}, ${num(pierde)}`, `Parecido, ${num(r.parecido)}`, r.sin ? `Sin datos completos, ${num(r.sin)}` : ""].filter(Boolean);
     return { ...base, cifra: num(gana), unidad: `de ${num(hay)} comunas con ${mas ? "más" : "menos"} ${h.de}`, nota: resto.join(". ") };
 }
 
@@ -91,10 +91,12 @@ export function filaDeLugar(d: Diaria, comuna: number, a: Periodo, b: Periodo | 
     const h = HABLA[d.id]!, x = d.en(comuna, a), y = b && d.en(comuna, b), u = umbralDe(d, a, b);
     if (x === null) return { id: d.id, cifra: null, unidad: SIN, nota: "", tira };
     let nota = "";
+    const f = d.faltan(comuna, a), g = b ? d.faltan(comuna, b) : 0;
     if (b && y === null) nota = `Sin datos ${enPeriodo(b)}`;
-    else if (b && !u) nota = `${enPeriodo(b).replace(/^e/, "E")}, ${breve(h, y!)}`;
-    else if (b) { const j = juzga(x, y!, u!); nota = `${j === "parecido" ? `Parecido ${parecidoA(b)}` : `${j === "mas" ? "Más" : "Menos"} que ${enPeriodo(b)}`}: ${breve(h, y!)}`; }
-    const f = d.faltan(comuna, a);
+    else if (b) {
+        const j = u && juicioCon(x, y!, u, { a: f, b: g, largo: largoDe(a) }), antes = `${breve(h, y!)}${g ? ` con ${g} ${g === 1 ? "día" : "días"} sin dato` : ""}`;
+        nota = !j ? `${enPeriodo(b).replace(/^e/, "E")}, ${antes}` : `${j === "parecido" ? `Parecido ${parecidoA(b)}` : `${j === "mas" ? "Más" : "Menos"} que ${enPeriodo(b)}`}: ${antes}`;
+    }
     nota = [nota, f ? `${f === 1 ? "Falta" : "Faltan"} ${f} de ${largoDe(a)} días` : "", d.estimadas.has(comuna) ? "Estimado con las estaciones vecinas" : ""].filter(Boolean).join(". ");
     return { id: d.id, cifra: h.escribe(x), unidad: h.escribe(x).endsWith("°") ? h.varias : unidad(h, x), nota, tira };
 }
@@ -104,7 +106,7 @@ export function zonasDePeriodo(d: Diaria, a: Periodo, b: Periodo | null, centros
     const h = HABLA[d.id]!, l: { c: number; v: number; dice: string; juicio: Juicio | null }[] = [];
     const u = umbralDe(d, a, b);
     let hay = 0;
-    if (b && u) for (const q of compara(d.en, d.comunas, a, b, u).cuadros) { hay++; if (q.juicio !== "parecido") l.push({ c: q.comuna, v: Math.abs(q.a - q.b), dice: `${breve(h, q.a)}, antes ${h.escribe(q.b)}`, juicio: q.juicio }); }
+    if (b && u) for (const q of compara(d.en, d.faltan, d.comunas, a, b, u).cuadros) { hay++; if (q.juicio !== "parecido") l.push({ c: q.comuna, v: Math.abs(q.a - q.b), dice: `${breve(h, q.a)}, antes ${h.escribe(q.b)}`, juicio: q.juicio }); }
     else for (const c of d.comunas) { const v = d.en(c, a); if (v === null) continue; hay++; if (v > 0) l.push({ c, v, dice: breve(h, v), juicio: null }); }
     if (!hay) return null;
     const lista = l.flatMap(({ c, ...x }) => { const s = centros.get(c); return s ? [{ comuna: c, n: s.n, la: s.la, lo: s.lo, ...x }] : []; }).sort((x, y) => y.v - x.v || (x.n < y.n ? -1 : 1)), tope = lista[0]?.v || 1;

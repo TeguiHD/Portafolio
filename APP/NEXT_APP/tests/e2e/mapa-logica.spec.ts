@@ -1,11 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { getDefaultAutoSelectFamilyAttemptTimeout, setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import { GET as rutaBase } from "../../src/app/api/mapa/base/[z]/[x]/[y]/route";
+import { GET as rutaCapa } from "../../src/app/api/mapa/capa/[capa]/[z]/[x]/[y]/route";
 import { GET as rutaTiempo } from "../../src/app/api/mapa/tiempo/route";
+import { GET as rutaHora } from "../../src/app/api/mapa/tiempo/[v]/[archivo]/route";
 import { CAPAS, capa, leerCapa, nodoDe, valorEn } from "../../src/modules/mapa/capas";
 import { Comunas, km, rumbo, type ArchivoComunas } from "../../src/modules/mapa/geo";
 import { fichaDe, type DatosPunto } from "../../src/modules/mapa/punto";
@@ -22,6 +25,7 @@ import { alertasDe, leerFilas, pedirRios } from "../../src/modules/mapa/servidor
 import { leerSismos } from "../../src/modules/mapa/servidor/sismos";
 import { idTesela, leerDirectorio, Teselas } from "../../src/modules/mapa/servidor/teselas";
 import { pedirTiempo, serieDe, urlGfs, vientoEn, PASOS } from "../../src/modules/mapa/servidor/tiempo";
+import { esperaConexiones } from "../../src/lib/conexiones";
 
 // Sin red: todo sale de recortes de respuestas reales del 28-12-2026 (tests/e2e/muestras/mapa) o de archivos armados aquí.
 const MUESTRAS = join("tests", "e2e", "muestras", "mapa"), muestra = (n: string) => readFileSync(join(MUESTRAS, n)), json = (n: string) => JSON.parse(muestra(n).toString("utf8"));
@@ -120,8 +124,27 @@ test("rutas: la cabecera, cada capa en un .gz, un nodo, y lo que no existe", asy
     // Next quita Content-Encoding de lo que responde una ruta: si alguien vuelve a ponerlo, la página recibe un .gz que nadie abre.
     expect(r.headers.get("content-encoding")).toBeNull(); expect(r.headers.get("content-type")).toBe("application/gzip");
     expect((await (await pide(`?v=${c.v}&nodo=3531`)).json()).horas).toEqual(c.horas);
+    // La misma capa con su nombre de archivo: así Cloudflare la guarda sin que haya que pedírselo.
+    const hora = (v: string, archivo: string) => rutaHora(new Request("http://x"), { params: Promise.resolve({ v, archivo }) }), a = await hora(c.v, "viento-0.gz");
+    expect(a.headers.get("cache-control")).toBe("public, max-age=86400, immutable"); expect(a.headers.get("content-type")).toBe("application/gzip"); expect(gunzipSync(Buffer.from(await a.arrayBuffer())).length).toBe(53 * 161 * 2);
+    for (const [v, n, estado] of [[c.v, "viento-17.gz", 404], [c.v, "nieve-0.gz", 400], [c.v, "viento.gz", 400], [c.v, "viento-0", 400], [c.v, "viento-01.gz", 400], [c.v, "../viento-0.gz", 400], ["x", "viento-0.gz", 400], ["2020010100-003", "viento-0.gz", 404]] as const) { const m = await hora(v, n); expect(m.status, `${v}/${n}`).toBe(estado); expect(m.headers.get("cache-control"), "lo que falla no se guarda").toBe("no-store"); }
     for (const [q, estado] of [[`?v=${c.v}`, 400], ["?v=x&k=viento", 400], [`?v=${c.v}&k=nieve`, 400], [`?v=${c.v}&k=viento&h=-1`, 400], [`?v=${c.v}&k=viento&h=17`, 404], ["?v=2020010100-003&k=viento&h=0", 404], [`?v=${c.v}&nodo=99999`, 404]] as const) expect((await pide(q)).status, q).toBe(estado);
     delete (globalThis as { __mapa?: unknown }).__mapa;
+});
+
+test("una fuente que falla se vuelve a pedir pronto, y cada vez con más calma", async () => {
+    let t = 0, pedidos = 0, bien = false; const r = new Reserva<number>({ ahora: () => t, cadaMs: HORA, pausaMs: 180_000, pedir: async () => { pedidos++; if (!bien) throw new Error("caída"); return 7; } });
+    const cuando: number[] = []; for (; t < 700_000; t += 1000) { const n = pedidos; await r.leer(); if (pedidos > n) cuando.push(t / 1000); }
+    // A los 10 segundos, 40 después, 160 después, y de ahí cada tres minutos: el tope de siempre.
+    expect(cuando).toEqual([0, 10, 50, 210, 390, 570]);
+    bien = true; t = 750_000; expect(await r.leer()).toEqual({ dato: 7, revisado: 750_000, falla: false });
+    bien = false; t += HORA; await r.leer(); await new Promise((ya) => setTimeout(ya, 0)); const n = pedidos; t += 9_000; await r.leer(); expect(pedidos, "tras una buena, la cuenta parte de nuevo").toBe(n); t += 1_000; await r.leer(); expect(pedidos).toBe(n + 1);
+});
+test("al partir, el servidor espera lo suficiente cada conexión", () => {
+    const antes = getDefaultAutoSelectFamilyAttemptTimeout(); setDefaultAutoSelectFamilyAttemptTimeout(250); esperaConexiones();
+    // A la NASA se llega en unos 150 ms: con los 250 de Node, una red algo lenta la daba por caída.
+    expect(getDefaultAutoSelectFamilyAttemptTimeout()).toBe(1500); setDefaultAutoSelectFamilyAttemptTimeout(antes);
+    expect(readFileSync("src/instrumentation.ts", "utf8")).toContain("esperaConexiones()");
 });
 
 // — Focos —
@@ -241,9 +264,14 @@ test("fondo: un entero sin fin o una cantidad mentirosa se rechazan sin pedir me
 
 test("rutas: una tesela con números raros es 404 y la de Hanga Roa llega entera", async () => {
     const pide = (z: string, x: string, y: string) => rutaBase(new Request("http://x"), { params: Promise.resolve({ z, x, y }) });
-    for (const [z, x, y] of [["11", "1e3", "5"], ["-1", "0", "0"], ["011", "0", "0"], ["..", "0", "0"], ["1", "0", "9999999"], ["1", "", "0"]] as const) expect((await pide(z, x, y)).status, `${z}/${x}/${y}`).toBe(404);
+    for (const [z, x, y] of [["11", "1e3", "5"], ["-1", "0", "0"], ["011", "0", "0"], ["..", "0", "0"], ["1", "0", "9999999"], ["1", "", "0"], ["1", "0", "0.png"], ["1", "0.gz", "0"], ["1", "0", "0.gz.gz"], ["1", "0", ".gz"]] as const) expect((await pide(z, x, y)).status, `${z}/${x}/${y}`).toBe(404);
     test.skip(!existsSync("public/ia/mapa/chile-z11.pmtiles"), "falta el fondo: node scripts/mapa-base.mjs");
     const r = await pide("11", "401", "1184"); expect(r.status).toBe(200); expect(r.headers.get("cache-control")).toBe("public, max-age=604800"); expect(gunzipSync(Buffer.from(await r.arrayBuffer())).includes("Hanga Roa")).toBe(true);
+    // Con la extensión, Cloudflare la guarda sola. Sin ella sigue contestando: una pestaña abierta antes del cambio la pide así.
+    const g = await pide("11", "401", "1184.gz"); expect(g.status).toBe(200); expect(g.headers.get("cache-control")).toBe("public, max-age=604800"); expect(gunzipSync(Buffer.from(await g.arrayBuffer())).includes("Hanga Roa")).toBe(true);
+    const capa = async (c: string, z: string, x: string, y: string) => { const s = await rutaCapa(new Request("http://x"), { params: Promise.resolve({ capa: c, z, x, y }) }); return `${s.status} ${s.headers.get("content-type")}`; };
+    expect(await capa("sombra", "6", "19", "38.png")).toBe("200 image/png"); expect(await capa("tsunami", "8", "76", "153.gz")).toBe("200 application/gzip"); expect(await capa("sombra", "6", "19", "38")).toBe("200 image/png");
+    for (const [c, y] of [["sombra", "38.gz"], ["tsunami", "38.png"], ["nada", "38.png"], ["constructor", "38.png"]] as const) expect(await capa(c, "6", "19", y), `${c} ${y}`).toBe("404 null");
     expect((await pide("11", "0", "0")).status).toBe(204); expect((await pide("12", "0", "0")).status).toBe(404); expect((await pide("3", "8", "0")).status).toBe(404);
 });
 

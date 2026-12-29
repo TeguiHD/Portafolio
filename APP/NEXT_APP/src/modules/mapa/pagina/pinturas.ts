@@ -179,12 +179,13 @@ export function pintaFlechas(viento: Campo): Pintura {
     };
 }
 
-/** El lugar elegido. */
-export function pintaMarca(la: number, lo: number): Pintura {
+/** El lugar elegido. Con `metros`, además el círculo donde de verdad está la persona. */
+export function pintaMarca(la: number, lo: number, metros = 0): Pintura {
     return {
         ocupa: (m) => [caja(...m.aPantalla(la, lo), 12)],
         alto(c, m) {
-            const [x, y] = m.aPantalla(la, lo);
+            const [x, y] = m.aPantalla(la, lo), radio = Math.abs(m.aPantalla(la + metros / 111_195, lo)[1] - y);
+            if (radio > 14) { c.beginPath(); c.arc(x, y, radio, 0, VUELTA); c.globalAlpha = 0.14; c.fillStyle = m.colores.marca; c.fill(); c.globalAlpha = 0.8; c.lineWidth = 1.5; c.strokeStyle = m.colores.marca; c.stroke(); c.globalAlpha = 1; }
             c.beginPath(); c.arc(x, y, 9, 0, VUELTA); c.lineWidth = 6; c.strokeStyle = m.colores.tierra; c.stroke();
             c.lineWidth = 3; c.strokeStyle = m.colores.marca; c.stroke();
         },
