@@ -30,9 +30,9 @@ export interface Filo { ax: number; ay: number; bx: number; by: number; nx: numb
 export const FILOS: readonly Filo[] = (() => {
     const l: Filo[] = [], poner = (ax: number, ay: number, bx: number, by: number) => {
         const dx = bx - ax, dy = by - ay, largo = Math.sqrt(dx * dx + dy * dy); let nx = -dy / largo, ny = dx / largo;
-        // Hacia adentro: hacia el centro de la mesa, o hacia el eje de la tronera en los labios.
+        // Hacia adentro: hacia el centro de la mesa, o hacia el hoyo en los labios. Al revés, la bola atraviesa el labio y queda metida en la goma.
         const mx = (ax + bx) / 2, my = (ay + by) / 2, t = TRONERAS.reduce((m, q) => ((q.x - mx) ** 2 + (q.y - my) ** 2 < (m.x - mx) ** 2 + (m.y - my) ** 2 ? q : m));
-        const hx = largo < 0.1 ? t.x * 0.6 - mx : -mx, hy = largo < 0.1 ? t.y * 0.6 - my : -my;
+        const hx = largo < 0.1 ? t.x - mx : -mx, hy = largo < 0.1 ? t.y - my : -my;
         if (nx * hx + ny * hy < 0) { nx = -nx; ny = -ny; }
         l.push({ ax, ay, bx, by, nx, ny, largo });
     };
@@ -120,6 +120,16 @@ function rebotar(b: Bola, nx: number, ny: number): number {
     return v;
 }
 
+/** Si otra bola la empujó contra la goma, o la partida se guardó con la bola metida ahí, la deja apoyada en el filo. */
+function salirDeLaGoma(b: Bola): void {
+    if (Math.abs(b.x) < MX - R && Math.abs(b.y) < MY - R) return;
+    for (const f of FILOS) {
+        const ux = f.bx - f.ax, uy = f.by - f.ay, t = Math.max(0, Math.min(1, ((b.x - f.ax) * ux + (b.y - f.ay) * uy) / (f.largo * f.largo)));
+        const ex = b.x - f.ax - ux * t, ey = b.y - f.ay - uy * t, d2 = ex * ex + ey * ey; if (d2 >= R * R) continue;
+        const d = Math.sqrt(d2), detras = ex * f.nx + ey * f.ny <= 0, falta = detras ? R + d : R - d, nx = detras || d === 0 ? f.nx : ex / d, ny = detras || d === 0 ? f.ny : ey / d;
+        b.x += nx * falta; b.y += ny * falta;
+    }
+}
 const activas: Bola[] = [];
 /** Avanza un PASO. Devuelve si algo se sigue moviendo. */
 export function paso(m: Mesa, sucesos?: Suceso[]): boolean {
@@ -179,6 +189,7 @@ export function paso(m: Mesa, sucesos?: Suceso[]): boolean {
         const d2 = dx * dx + dy * dy; if (d2 >= D2 || d2 === 0) continue;
         const d = Math.sqrt(d2), s = (2 * R - d) / 2 + 1e-9; p.x -= (dx / d) * s; p.y -= (dy / d) * s; q.x += (dx / d) * s; q.y += (dy / d) * s;
     }
+    for (const b of activas) if (!b.fuera) salirDeLaGoma(b);
     return true;
 }
 /** Juega el tiro hasta que todo se detiene. Con tope: ningún tiro dura más de 40 segundos. */
