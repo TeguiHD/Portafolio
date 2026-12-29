@@ -101,7 +101,7 @@ export const JUEGOS: Juego[] = [
         resumen: "Bola 8 sobre una mesa en 3D, con efecto, retroceso y rebote en las bandas.",
         descripcion: "Una mesa de pool con física propia: la bola se desliza, rueda y guarda el efecto que le dio el taco, así que un "
             + "tiro bajo la trae de vuelta y uno de lado cambia el rebote. Apuntas con el mouse o el dedo, ves hacia dónde sale cada bola y "
-            + "puedes mirar desde el taco. La partida contra el bot queda guardada para seguirla después.",
+            + "puedes mirar desde el taco. Eliges el paño, la madera, el taco y las bolas. La partida contra el bot queda guardada para seguirla después.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",

@@ -1,6 +1,7 @@
 import { nitidez } from "../comun/nitidez";
 import { base, cruz, mezclar, programa, punto, resta, uno, type Pose, type Programa, type V3 } from "../comun/tresd";
 import type { Temporada } from "@/modules/temporadas/calendario";
+import { DE_FABRICA, vestir, type Vestido } from "./gustos";
 import { ANCHO, FILOS, LARGO, MX, MY, R, TRONERAS, type Bola } from "./motor";
 
 /**
@@ -16,10 +17,13 @@ export interface Vista {
     guia: { x: number; y: number; bola: number; sale: [number, number] | null; sigue: [number, number] | null; vale: boolean } | null;
     /** La blanca está en la mano. */
     mano: boolean; linea: boolean; marca: number[];
+    /** Al elegir taco se muestra tendido a lo largo de la mesa, con la punta aquí, y no detrás de la blanca. */
+    exhibe?: readonly [number, number] | null;
+    /** Al elegir bolas, la cámara se acerca a donde haya más juntas: desde arriba no se distingue un mármol. */
+    cerca?: boolean;
 }
-const COLORES = ["#f3efe2", "#f0b50c", "#1c4db0", "#cf2430", "#57308c", "#ee6c1c", "#12804e", "#7c1f26", "#17181d"];
-/** El paño y la madera cambian con la temporada, como el resto del sitio. */
-const PANO: Record<string, string> = { base: "#1c7a55", navidad: "#6d1a2b", "anio-nuevo": "#23356f", "fiestas-patrias": "#1f4f9c", halloween: "#5a3a86", pascua: "#3d8f86", "san-valentin": "#a13a5c" };
+/** Si nadie eligió otro, el paño cambia con la temporada, como el resto del sitio. */
+export const PANO: Record<string, string> = { base: "#1c7a55", navidad: "#6d1a2b", "anio-nuevo": "#23356f", "fiestas-patrias": "#1f4f9c", halloween: "#5a3a86", pascua: "#3d8f86", "san-valentin": "#a13a5c" };
 const lin = (h: string): [number, number, number] => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2) as [number, number, number];
 
 const LUCES = `
@@ -41,7 +45,7 @@ layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNor; layout(locatio
 out vec3 vP; out vec3 vN; flat out int vM;
 void main(){ vP = aPos; vN = aNor; vM = int(aMat); gl_Position = uVP * vec4(aPos, 1.); }`;
 const FS_MESA = `${CABEZA}
-in vec3 vP; in vec3 vN; flat in int vM; out vec4 sale; uniform vec3 uPano, uTronera[6]; ${LUCES}
+in vec3 vP; in vec3 vN; flat in int vM; out vec4 sale; uniform vec3 uPano, uTronera[6], uVeta[2], uRombo; uniform float uPulido; ${LUCES}
 void main(){
   vec3 n = normalize(vN), v = normalize(uOjo - vP), c; float brillo = 0., a = 1.;
   float d = 9., rr = .07; for (int i = 0; i < 6; i++){ float q = distance(vP.xy, uTronera[i].xy) - uTronera[i].z; if (q < d) d = q; }
@@ -58,10 +62,10 @@ void main(){
   } else if (vM == 2) {
     a = smoothstep(-px, px, d + .001);
     bool alo = abs(vP.y) > ${(MY + 0.049).toFixed(4)}; vec2 w = alo ? vP.xy : vP.yx; float beta = ruido(w * vec2(5., 90.)) * .6 + ruido(w * vec2(14., 260.)) * .4;
-    c = mix(vec3(.05, .017, .008), vec3(.125, .046, .019), beta) * (1. + uDia * .35); brillo = .5;
+    c = mix(uVeta[0], uVeta[1], beta) * (1. + uDia * .35); brillo = uPulido;
     vec2 q = abs(vP.xy); float dm = 9.;
     if (n.z > .99) { if (alo) { float k = round(vP.x / ${(LARGO / 8).toFixed(4)}); if (abs(k) > .5 && abs(k) < 3.5) dm = abs(vP.x - k * ${(LARGO / 8).toFixed(4)}) + abs(q.y - ${(MY + 0.1).toFixed(4)}); } else { float k = round(vP.y / ${(ANCHO / 4).toFixed(4)}); if (abs(k) < 1.5) dm = abs(vP.y - k * ${(ANCHO / 4).toFixed(4)}) + abs(q.x - ${(MX + 0.1).toFixed(4)}); }
-      float e = (fwidth(vP.x) + fwidth(vP.y)) * .7; c = mix(c, vec3(.78, .74, .64), smoothstep(.0095 + e, .0095 - e, dm)); }
+      float e = (fwidth(vP.x) + fwidth(vP.y)) * .7; c = mix(c, uRombo, smoothstep(.0095 + e, .0095 - e, dm)); }
     float cuero = smoothstep(.017 + px, .017 - px, d); c = mix(c, vec3(.012), cuero); brillo = mix(brillo, .16, cuero);
   } else if (vM == 3) { c = vec3(.014, .012, .011) * smoothstep(-.13, .04, vP.z) * 2.2; }
   else if (vM == 4) { // El piso
@@ -70,7 +74,7 @@ void main(){
     vec2 f = max(abs(vP.xy) - vec2(${(MX + 0.05).toFixed(3)}, ${(MY + 0.05).toFixed(3)}), 0.); float s = length(f); c *= mix(.16, 1., smoothstep(-.1, .75, s)); brillo = .07;
     float fuera = length(vP.xy * vec2(.62, 1.)); vec3 base = mix(vec3(.0065, .009, .016), vec3(.42, .37, .31), uDia);
     vec3 luz = c * (luzEn(vP, n) * 2.4 + mix(.35, 1.5, uDia)); sale = vec4(revelar(mix(luz, base, smoothstep(1.1, 3.4, fuera))), 1.); return;
-  } else { c = mix(vec3(.05, .017, .008), vec3(.1, .036, .017), ruido(vP.xy * 12.)); }
+  } else { c = mix(uVeta[0], uVeta[1] * .8, ruido(vP.xy * 12.)); }
   if (a < .004) discard;
   vec3 r = reflect(-v, n); float fr = .04 + .96 * pow(1. - max(dot(n, v), 0.), 5.);
   vec3 luz = c * (luzEn(vP, n) * 2.7 + mix(.1, .42, uDia)); luz += tubo(vP, r, vec2(.92, .13), .05) * brillo * (fr * 5. + .05) + brillo * fr * mix(vec3(.02, .03, .05), vec3(.4), uDia);
@@ -121,7 +125,7 @@ out vec3 vP; flat out vec4 vB; flat out mat3 vG;
 void main(){ vB = aBola; vG = mat3(aA, aB, aC); vec3 z = normalize(uOjo - aBola.xyz), x = normalize(cross(abs(z.z) > .99 ? vec3(0,1,0) : vec3(0,0,1), z)), y = cross(z, x);
   vP = aBola.xyz + (x * aEsq.x + y * aEsq.y) * ${(R * 1.12).toFixed(6)}; gl_Position = uVP * vec4(vP, 1.); }`;
 const FS_BOLA = `${CABEZA}
-in vec3 vP; flat in vec4 vB; flat in mat3 vG; out vec4 sale; uniform vec3 uColor[9], uPano; uniform sampler2D uNumeros; ${LUCES}
+in vec3 vP; flat in vec4 vB; flat in mat3 vG; out vec4 sale; uniform vec3 uColor[9], uPano, uFondo; uniform float uEstilo; uniform sampler2D uNumeros; ${LUCES}
 void main(){
   vec3 u = normalize(vP - uOjo), o = uOjo - vB.xyz; float b = dot(o, u), c = dot(o, o) - ${(R * R).toFixed(9)}, disc = b * b - c;
   // El borde se suaviza con la distancia real a la silueta.
@@ -130,7 +134,10 @@ void main(){
   vec3 base = uColor[0]; float e = fwidth(l.x) + 1e-4;
   if (k == 0) { float m = max(max(abs(l.x), abs(l.y)), abs(l.z)); base = mix(base, vec3(.62, .05, .06), smoothstep(.985 - e, .985 + e, m)); }
   else {
-    vec3 tinta = uColor[k > 8 ? k - 8 : k]; float ez = fwidth(l.z) + 1e-4; base = k > 8 ? mix(tinta, base, smoothstep(.56 - ez, .56 + ez, abs(l.z))) : tinta;
+    vec3 tinta = uColor[k > 8 ? k - 8 : k]; float ez = fwidth(l.z) + 1e-4;
+    // Las vetas del mármol giran con la bola: salen de su propia superficie, no de la mesa.
+    if (uEstilo > .5 && uEstilo < 1.5) { vec2 m = l.xy * 2.6 + l.z * vec2(1.7, -2.1) + float(k) * 3.7; float q = ruido(m) + .5 * ruido(m * 2.3), veta = 1. - smoothstep(0., .16, abs(q - .74)); tinta = mix(tinta * (.62 + .6 * q), vec3(.86, .82, .74), veta * .55); }
+    base = k > 8 ? mix(tinta, uFondo, smoothstep(.56 - ez, .56 + ez, abs(l.z))) : tinta;
     float r = acos(clamp(abs(l.x), 0., 1.)), er = fwidth(r) + 1e-4, circ = smoothstep(.53 + er, .53 - er, r);
     vec2 uv = vec2(l.y * sign(l.x), l.z) / .92; float i = float(k); vec2 celda = vec2(mod(i, 4.), floor(i / 4.));
     float t = textureLod(uNumeros, (celda + clamp(vec2(uv.x, -uv.y) + .5, .02, .98)) / 4., clamp(log2(max(length(dFdx(uv)), length(dFdy(uv))) * 128.) - .6, 0., 4.)).r; t = smoothstep(.12, .62, t);
@@ -139,17 +146,26 @@ void main(){
   vec3 v = -u, r = reflect(u, n); float nv = max(dot(n, v), 0.), fr = .04 + .96 * pow(1. - nv, 5.), suelo = clamp(.5 - .5 * n.z, 0., 1.);
   vec3 luz = base * (luzEn(p, n) * 2.5 + mix(.12, .4, uDia) * (.6 + .4 * n.z) + uPano * suelo * 1.05);
   luz *= mix(1., .32 + .68 * smoothstep(-1., .35, n.z), .8);
+  if (uEstilo > 1.5 && k > 0) luz += base * .2;
   luz += tubo(p, r, vec2(.6, .34), .3) * (fr * 9. + .3); luz += fr * (r.z > 0. ? mix(vec3(.035, .05, .09), vec3(.7, .72, .75), uDia) : uPano * 1.4);
   sale = vec4(revelar(luz) * a, a);
 }`;
 const VS_TACO = `${CABEZA}
-layout(location=0) in vec2 aAro; layout(location=1) in float aLargo; uniform vec3 uPunta, uEje; out vec3 vP; out vec3 vN; out float vL;
-void main(){ vec3 x = normalize(cross(uEje, vec3(0., 0., 1.))), y = cross(x, uEje); float g = mix(.0062, .0145, clamp(aLargo / 1.45, 0., 1.)); vN = x * aAro.x + y * aAro.y; vP = uPunta - uEje * aLargo + vN * g; vL = aLargo; gl_Position = uVP * vec4(vP, 1.); }`;
+layout(location=0) in vec2 aAro; layout(location=1) in float aLargo; uniform vec3 uPunta, uEje; out vec3 vP; out vec3 vN; out float vL; out vec2 vA;
+void main(){ vec3 x = normalize(cross(uEje, vec3(0., 0., 1.))), y = cross(x, uEje); float g = mix(.0062, .0145, clamp(aLargo / 1.45, 0., 1.)); vN = x * aAro.x + y * aAro.y; vP = uPunta - uEje * aLargo + vN * g; vL = aLargo; vA = aAro; gl_Position = uVP * vec4(vP, 1.); }`;
 const FS_TACO = `${CABEZA}
-in vec3 vP; in vec3 vN; in float vL; out vec4 sale; ${LUCES}
+in vec3 vP; in vec3 vN; in float vL; in vec2 vA; out vec4 sale; uniform vec3 uVara[2], uMango[2], uAnillo; uniform int uDibujo; ${LUCES}
 void main(){
-  vec3 n = normalize(vN), v = normalize(uOjo - vP), c = mix(vec3(.62, .4, .2), vec3(.72, .5, .27), ruido(vec2(vL * 9., n.x * 6.)));
-  if (vL < .012) c = vec3(.06, .22, .5); else if (vL < .034) c = vec3(.86, .83, .74); else if (vL > .82) { c = mix(vec3(.02), vec3(.05), step(.5, fract(vL * 160.)) * step(1., vL) * step(vL, 1.24)); if (vL < .85 || (vL > .985 && vL < 1.) || (vL > 1.24 && vL < 1.255)) c = vec3(.85, .52, .1); }
+  vec3 n = normalize(vN), v = normalize(uOjo - vP), c = mix(uVara[0], uVara[1], ruido(vec2(vL * 9., n.x * 6.))); float vuelta = atan(vA.y, vA.x) / 6.2831853;
+  if (vL < .012) c = vec3(.06, .22, .5); else if (vL < .034) c = vec3(.86, .83, .74);
+  else if (uDibujo == 1) { // Cuatro puntas de la madera del mango entran en la vara, con un filete claro.
+    float w = abs(fract(vuelta * 4.) - .5) * 2., hasta = .62 + w * .34; c = mix(c, uAnillo, step(hasta - .014, vL)); if (vL > hasta) c = mix(uMango[0], uMango[1], ruido(vec2(vL * 7., vuelta * 24.)));
+    if ((vL > 1.06 && vL < 1.072) || (vL > 1.3 && vL < 1.312)) c = uAnillo; }
+  else if (vL > .82) {
+    if (uDibujo == 2) { vec2 q = vec2(vL * 60., vuelta * 16.); c = mix(uMango[0], uMango[1], step(.5, fract((floor(q.x) + floor(q.y)) * .5)) * (.55 + .45 * fract(q.x))); }
+    else if (uDibujo == 3) c = mix(uMango[0], uVara[1], step(.8, fract(vL * 7. + vuelta)));
+    else c = mix(uMango[0], uMango[1], step(.5, fract(vL * 160.)) * step(1., vL) * step(vL, 1.24));
+    if (vL < .85 || (vL > .985 && vL < 1.) || (vL > 1.24 && vL < 1.255)) c = uAnillo; }
   vec3 r = reflect(-v, n); float fr = .05 + .95 * pow(1. - max(dot(n, v), 0.), 5.); sale = vec4(revelar(c * (luzEn(vP, n) * 2.5 + mix(.16, .5, uDia)) + tubo(vP, r, vec2(.92, .13), .05) * (fr * 5. + .2)), 1.);
 }`;
 
@@ -162,7 +178,7 @@ export class Dibujo {
     private readonly porBola: WebGLBuffer; private nMesa = 0; private nTaco = 0;
     private readonly giros: Float64Array[] = []; private readonly visto = Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: R, cae: -1, dx: 0, dy: 0 }));
     private W = 2; private H = 2; private pose: Pose | null = null; private orilla: Orilla = { arriba: 0, abajo: 0, izquierda: 0, derecha: 0 };
-    private pano: V3 = [0.01, 0.2, 0.09]; private dia = 0; private general: { clave: string; pose: Pose } | null = null;
+    private pano: V3 = [0.01, 0.2, 0.09]; private dia = 0; private temporada: string | null = null; private ropa: Vestido = vestir(DE_FABRICA); private general: { clave: string; pose: Pose } | null = null;
     /** ¿La cámara, una bola que cae o el paso del día siguen moviéndose? */
     movida = true; retrato = false;
 
@@ -188,10 +204,19 @@ export class Dibujo {
             taco: vao(() => { buf(new Float32Array(taco)); attr(0, 2, 3, 0); attr(1, 1, 3, 2); }),
         };
         this.numeros();
-        gl.useProgram(this.prog.bola.p); gl.uniform3fv(this.prog.bola.u("uColor"), COLORES.flatMap(lin));
         gl.useProgram(this.prog.mesa.p); gl.uniform3fv(this.prog.mesa.u("uTronera"), TRONERAS.flatMap((t) => [t.x, t.y, 0.062]));
         for (let i = 0; i < 16; i++) this.giros.push(girado(i));
+        this.vestir(this.ropa);
     }
+    /** Cambia el paño, la madera, el taco y las bolas. Solo colores: la mesa y la física son las mismas. */
+    vestir(v: Vestido) {
+        const gl = this.gl, con = (n: "mesa" | "bola" | "taco") => { gl.useProgram(this.prog[n].p); return this.prog[n].u; }; this.ropa = v;
+        let u = con("mesa"); gl.uniform3fv(u("uVeta"), v.madera.veta.flat()); gl.uniform3fv(u("uRombo"), v.madera.rombo); gl.uniform1f(u("uPulido"), v.madera.brillo);
+        u = con("bola"); gl.uniform3fv(u("uColor"), v.bolas.tonos.flatMap(lin)); gl.uniform3fv(u("uFondo"), lin(v.bolas.fondo)); gl.uniform1f(u("uEstilo"), v.bolas.estilo);
+        u = con("taco"); gl.uniform3fv(u("uVara"), v.taco.vara.flat()); gl.uniform3fv(u("uMango"), v.taco.mango.flat()); gl.uniform3fv(u("uAnillo"), v.taco.anillo); gl.uniform1i(u("uDibujo"), v.taco.dibujo);
+        this.tenir();
+    }
+    private tenir() { this.pano = lin(this.ropa.pano.color ?? PANO[this.temporada ?? "base"] ?? PANO.base).map((c) => c * 0.38) as V3; this.movida = true; }
     /** Los números de las bolas, dibujados una vez en una lámina de 4 × 4. */
     private numeros() {
         const gl = this.gl, c = document.createElement("canvas"); c.width = c.height = 512; const x = c.getContext("2d")!;
@@ -200,11 +225,12 @@ export class Dibujo {
         gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     }
-    ambiente(noche: boolean, temporada: Temporada | string | null) { this.dia = noche ? 0 : 1; this.pano = lin(PANO[temporada ?? "base"] ?? PANO.base).map((c) => c * 0.38) as V3; this.movida = true; }
+    ambiente(noche: boolean, temporada: Temporada | string | null) { this.dia = noche ? 0 : 1; this.temporada = temporada; this.tenir(); }
     medir(ancho: number, alto: number, orilla: Orilla) {
-        const dpr = nitidez(ancho, alto); this.W = ancho; this.H = alto; this.orilla = orilla; this.retrato = alto > ancho * 1.02;
+        const dpr = nitidez(ancho, alto), igual = this.W === ancho && this.H === alto; this.W = ancho; this.H = alto; this.orilla = orilla; this.retrato = alto > ancho * 1.02;
         const w = Math.max(2, Math.round(ancho * dpr)), h = Math.max(2, Math.round(alto * dpr)); if (this.lienzo.width !== w || this.lienzo.height !== h) { this.lienzo.width = w; this.lienzo.height = h; }
-        this.general = null; this.pose = null; this.movida = true;
+        // Si solo cambió lo que tapan los controles, la cámara se acomoda desde donde está.
+        this.general = null; if (!igual) this.pose = null; this.movida = true;
     }
     /** La mesa entera, tan cerca como quepa entre los controles. */
     private desdeArriba(): Pose {
@@ -224,6 +250,13 @@ export class Dibujo {
         const lejos = this.retrato ? 0.62 : 0.74, z = this.retrato ? 0.44 : 0.36;
         return { ojo: [b.x - v.dx * lejos, b.y - v.dy * lejos, z], mira: [b.x + v.dx * 0.12, b.y + v.dy * 0.12, 0], arriba: [0, 0, 1], tan: this.retrato ? 0.62 : 0.44, ox: 0, oy: (this.orilla.abajo - this.orilla.arriba) / this.H };
     }
+    private deCerca(bolas: readonly Bola[]): Pose {
+        const l = bolas.filter((b) => !b.fuera), vecinas = (a: Bola) => l.filter((b) => Math.hypot(a.x - b.x, a.y - b.y) < 0.3), junto = l.map(vecinas).sort((a, b) => b.length - a.length)[0] ?? bolas.slice(0, 1);
+        const x = junto.reduce((t, b) => t + b.x, 0) / junto.length, y = junto.reduce((t, b) => t + b.y, 0) / junto.length, o = this.orilla, d = this.retrato ? 0.86 : 0.74;
+        // Desde el lado del centro de la mesa, para que detrás de las bolas quede paño y no el piso.
+        const s = x > 0 ? 1 : -1;
+        return { ojo: [x - s * 0.62 * d, y - 0.42 * d, 0.62 * d], mira: [x, y, 0], arriba: [0, 0, 1], tan: this.retrato ? 0.42 : 0.36, ox: (o.izquierda - o.derecha) / this.W, oy: (o.abajo - o.arriba) / this.H };
+    }
     /** Hace rodar las bolas lo que avanzó el juego en este cuadro. */
     rodar(bolas: readonly Bola[], dt: number) {
         bolas.forEach((b, i) => {
@@ -239,7 +272,7 @@ export class Dibujo {
     pintar(bolas: readonly Bola[], v: Vista, dt: number, ms: number) {
         const gl = this.gl; if (gl.isContextLost()) return;
         this.movida = false;
-        const meta = v.camara === "taco" ? this.desdeElTaco(v, bolas[0]) : this.desdeArriba();
+        const meta = v.cerca ? this.deCerca(bolas) : v.camara === "taco" ? this.desdeElTaco(v, bolas[0]) : this.desdeArriba();
         if (!this.pose || this.quieto) this.pose = meta;
         else { this.pose = mezclar(this.pose, meta, 1 - Math.exp(-dt * 7)); if (Math.hypot(...resta(this.pose.ojo, meta.ojo)) + Math.hypot(...resta(this.pose.mira, meta.mira)) > 0.002) this.movida = true; else this.pose = meta; }
         const p = this.pose, b = base(p), asp = this.W / this.H, cerca = 0.05, lejos = 30, A = -(lejos + cerca) / (lejos - cerca), B = (-2 * lejos * cerca) / (lejos - cerca), sx = 1 / (p.tan * asp), sy = 1 / p.tan;
@@ -265,7 +298,7 @@ export class Dibujo {
 
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
         usar("sombra"); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, orden.length);
-        const c = bolas[0], eje = this.eje(v, c), atras = R + 0.012 + (v.taco ?? 0) * 0.26;
+        const c = v.exhibe ? { ...bolas[0], x: v.exhibe[0], y: v.exhibe[1] } : bolas[0], eje = this.eje(v, c), atras = R + 0.012 + (v.taco ?? 0) * 0.26;
         u = usar("guia"); const g = v.guia;
         gl.uniform4fv(u("uDe"), g ? [c.x, c.y, g.x, g.y] : [9, 9, 9, 9]); gl.uniform4fv(u("uSale"), [...(g?.sale ?? [0, 0]), ...(g?.sigue ?? [0, 0])]); gl.uniform1f(u("uVale"), g && !g.vale ? 0 : 1); gl.uniform1f(u("uLinea"), v.linea ? 1 : 0); gl.uniform1f(u("uT"), this.quieto ? 0 : ms / 1000);
         gl.uniform4fv(u("uTaco"), v.taco === null ? [9, 9, 9, 9] : [c.x - v.dx * (atras + 0.02), c.y - v.dy * (atras + 0.02), c.x - v.dx * (atras + 1.4), c.y - v.dy * (atras + 1.4)]);

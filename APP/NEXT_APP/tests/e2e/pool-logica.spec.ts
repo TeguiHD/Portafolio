@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { azarCon } from "../../src/modules/juegos/comun/azar";
 import { pensarDeUna } from "../../src/modules/juegos/pool/bot";
+import { alAzar, BOLAS, DE_FABRICA, leerGusto, PANOS, PARTES, vestir } from "../../src/modules/juegos/pool/gustos";
 import { armar, cabe, copiar, FILOS, hastaQuieta, mirar, MX, MY, paso, pegar, PIE_X, R, TRONERAS, V_MAX, type Mesa, type Suceso, type Tiro } from "../../src/modules/juegos/pool/motor";
 import { cerrarTiro, legales, nuevoJuego, ponerBlanca, resumir, type Juego } from "../../src/modules/juegos/pool/reglas";
 import { desempacarApunte, desempacarMesa, desempacarTiro, empacarApunte, empacarMesa, empacarTiro, redondear, vale } from "../../src/modules/juegos/pool/red";
@@ -141,5 +142,54 @@ test("por enlace: los dos equipos juegan el mismo tiro y quedan con la misma mes
         const g = pensarDeUna(a, "medio", z), e = desempacarTiro(empacarTiro({ partida: 1, numero: a.tiros, tiro: g.tiro, blanca: g.blanca ?? [a.mesa.bolas[0].x, a.mesa.bolas[0].y] }))!;
         const lado = (j: Juego) => { const m = copiar(j.mesa); if (j.mano) { m.bolas[0].x = e.blanca[0]; m.bolas[0].y = e.blanca[1]; } return redondear(cerrarTiro(j, m, resumir(jugar(m, e.tiro))).juego); };
         a = lado(a); b = lado(b); expect(b).toEqual(a);
+    }
+});
+/** A cuánto está una bola de la goma más cercana, contando los labios de las troneras. */
+const aLaGoma = (x: number, y: number) => Math.min(...FILOS.map((f) => { const t = Math.max(0, Math.min(1, ((x - f.ax) * (f.bx - f.ax) + (y - f.ay) * (f.by - f.ay)) / f.largo ** 2)); return Math.hypot(x - f.ax - (f.bx - f.ax) * t, y - f.ay - (f.by - f.ay) * t); }));
+test("la goma de cada tronera mira hacia la boca, no hacia la madera", () => {
+    for (const f of FILOS) {
+        const mx = (f.ax + f.bx) / 2, my = (f.ay + f.by) / 2, t = f.largo < 0.1 ? TRONERAS.reduce((m, q) => (Math.hypot(q.x - mx, q.y - my) < Math.hypot(m.x - mx, m.y - my) ? q : m)) : { x: 0, y: 0 };
+        expect((t.x - mx) * f.nx + (t.y - my) * f.ny, `filo en ${mx.toFixed(3)}, ${my.toFixed(3)}`).toBeGreaterThan(0);
+    }
+});
+test("ninguna bola se mete en la goma: ni al pasar ni al quedar quieta", () => {
+    const azar = azarCon(2026); let hondo = 9, quieta = 9;
+    for (let p = 0; p < 25; p++) {
+        const m = armar(azar);
+        for (let t = 0; t < 12; t++) {
+            const b = de(m, 0); if (b.fuera) { b.fuera = 0; b.x = -MX / 2; b.y = 0; if (!cabe(m, b.x, b.y)) break; }
+            const a = azar() * 2 * Math.PI; pegar(m, tiro({ dx: Math.cos(a), dy: Math.sin(a), v: 1 + azar() * (V_MAX - 1), lado: azar() * 2 - 1, alto: azar() * 2 - 1 }));
+            for (let n = 0; n < 12_000 && paso(m); n++) for (const x of m.bolas) if (!x.fuera && (Math.abs(x.x) > MX - R - 0.002 || Math.abs(x.y) > MY - R - 0.002)) hondo = Math.min(hondo, aLaGoma(x.x, x.y) / R);
+            for (const x of m.bolas) if (!x.fuera) quieta = Math.min(quieta, aLaGoma(x.x, x.y) / R);
+        }
+    }
+    expect(quieta, "quieta, en radios de bola").toBeGreaterThan(0.98); expect(hondo, "en movimiento, en radios de bola").toBeGreaterThan(0.9);
+});
+test("una partida guardada con la blanca metida en la goma se arregla con el primer tiro de cualquiera", () => {
+    const m = mesaCon([0, 0, 0], [13, MX - 0.0428, MY + 0.02], [5, -MX + 0.0799, -MY + 0.01]); jugar(m, tiro({ v: 1 }));
+    for (const n of [13, 5]) { const b = de(m, n); if (!b.fuera) expect(aLaGoma(b.x, b.y) / R, `bola ${n}`).toBeGreaterThan(0.99); }
+});
+
+/** Luz relativa y contraste entre dos colores, como los define WCAG. */
+const luz = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((t, c, i) => t + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+const contraste = (a: string, b: string) => { const [x, y] = [luz(a), luz(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
+
+test("la mesa a gusto: lo guardado que no se reconoce vuelve a lo de fábrica, parte por parte", () => {
+    expect(leerGusto(undefined)).toEqual(DE_FABRICA); expect(leerGusto("azul")).toEqual(DE_FABRICA);
+    expect(leerGusto({ pano: "azul", madera: "oro", taco: 3, bolas: "neon", otra: "x" })).toEqual({ ...DE_FABRICA, pano: "azul", bolas: "neon" });
+    for (const p of PARTES) { expect(new Set(p.opciones.map((o) => o.id)).size).toBe(p.opciones.length); expect(p.opciones.some((o) => o.id === DE_FABRICA[p.valor]), p.valor).toBe(true); }
+});
+
+test("al azar cambia las cuatro partes y siempre da algo que existe", () => {
+    const azar = azarCon(5); let g = DE_FABRICA;
+    for (let i = 0; i < 200; i++) { const n = alAzar(g, azar); for (const p of PARTES) expect(n[p.valor], p.valor).not.toBe(g[p.valor]); expect(leerGusto(n)).toEqual(n); expect(vestir(n).taco.id).toBe(n.taco); g = n; }
+});
+
+test("con cualquier juego de bolas se distinguen lisas, rayadas, la blanca y la 8, sobre cualquier paño", () => {
+    for (const b of BOLAS) {
+        expect(b.tonos, b.id).toHaveLength(9); expect(new Set(b.tonos).size, b.id).toBe(9);
+        for (let n = 1; n < 8; n++) expect(contraste(b.tonos[n]!, b.fondo), `${b.id} ${n}: la franja contra su fondo`).toBeGreaterThan(1.5);
+        expect(contraste(b.tonos[0]!, b.tonos[8]!), b.id).toBeGreaterThan(12);
+        for (const p of PANOS) if (p.color) expect(contraste(b.tonos[0]!, p.color), `la blanca de ${b.id} en ${p.id}`).toBeGreaterThan(3);
     }
 });

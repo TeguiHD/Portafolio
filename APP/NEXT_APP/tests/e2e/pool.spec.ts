@@ -157,3 +157,70 @@ test("el tanteo dice qué le queda a cada uno, y a quien ya metió las suyas, qu
     await expect(bot).toContainText("rayadas"); await expect(bot.locator("li")).toHaveCount(7); await expect(bot.locator("li[style]")).toHaveCount(2);
     const [a, b] = [(await yo.boundingBox())!, (await bot.boundingBox())!]; expect(Math.abs(a.height - b.height)).toBeLessThanOrEqual(1); expect(Math.abs((a.x + b.x + b.width) / 2 - page.viewportSize()!.width / 2)).toBeLessThanOrEqual(2);
 });
+
+/** El color medio de un cuadro del centro de la mesa, donde solo hay paño: sale de una captura, que es lo que se ve. */
+const pano = async (page: Page) => {
+    const b = (await tablero(page).boundingBox())!, foto = await page.screenshot({ clip: { x: Math.round(b.x + b.width / 2 - 8), y: Math.round(b.y + b.height * 0.3), width: 16, height: 16 } });
+    return page.evaluate(async (t) => {
+        const m = await createImageBitmap(new Blob([Uint8Array.from(atob(t), (c) => c.charCodeAt(0))])), x = new OffscreenCanvas(m.width, m.height).getContext("2d")!; x.drawImage(m, 0, 0);
+        const d = x.getImageData(0, 0, m.width, m.height).data, s = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) s[k] += (d[i + k]! * 4) / d.length; return s;
+    }, foto.toString("base64"));
+};
+
+test("se elige paño, madera, taco y bolas, se ve puesto y queda guardado", async ({ page }) => {
+    await page.goto("/juegos/pool"); await page.getByRole("button", { name: "Mesa, taco y bolas" }).click();
+    const caja = page.getByRole("group", { name: "Mesa, taco y bolas" }); await expect(caja).toBeVisible(); await expect(page.getByRole("button", { name: "Empezar", exact: true })).toBeHidden();
+    await expect(caja.getByRole("radio", { name: "Paño" })).toBeFocused();
+    await caja.getByRole("radio", { name: "Azul de torneo" }).check({ force: true }); await expect(page.locator(".po-cual")).toHaveText("Azul de torneo");
+    await caja.getByRole("radio", { name: "Bolas" }).check({ force: true }); await caja.getByRole("radio", { name: "Encendidas, sobre negro" }).check({ force: true });
+    await caja.getByRole("radio", { name: "Taco" }).check({ force: true }); await caja.getByRole("radio", { name: "Copihue" }).check({ force: true });
+    // Escape cierra y el foco vuelve al botón de donde se partió.
+    await page.keyboard.press("Escape"); await expect(caja).toHaveCount(0); await expect(page.getByRole("button", { name: "Mesa, taco y bolas" })).toBeFocused();
+    await page.reload(); await page.getByRole("button", { name: "Mesa, taco y bolas" }).click(); await expect(page.locator(".po-cual")).toHaveText("Azul de torneo");
+    await caja.getByRole("radio", { name: "Madera" }).check({ force: true }); await expect(caja.getByRole("radio", { name: "Nogal" })).toBeChecked();
+    // «Al azar» cambia las cuatro cosas.
+    await page.getByRole("button", { name: "Al azar" }).click(); await expect(caja.getByRole("radio", { name: "Nogal" })).not.toBeChecked();
+    expect(JSON.parse((await page.evaluate(() => localStorage.getItem("juegos:pool:partida")))!).gusto).not.toMatchObject({ bolas: "neon" });
+});
+
+test("cambiar el paño antes de seguir una partida a medias no la borra", async ({ page }) => {
+    test.setTimeout(90_000);
+    await abrir(page, "De a dos"); await page.keyboard.press("Space"); await expect.poll(() => tiros(page), { timeout: 60_000 }).toBe(1);
+    await page.reload(); await page.getByRole("button", { name: "Mesa, taco y bolas" }).click();
+    const caja = page.getByRole("group", { name: "Mesa, taco y bolas" }); await caja.getByRole("radio", { name: "Morado" }).check({ force: true }); await page.getByRole("button", { name: "Listo" }).click();
+    await page.reload(); await page.getByRole("button", { name: "Seguir donde quedaste" }).click();
+    await expect(tablero(page)).toHaveAttribute("data-momento", "jugando"); expect(await tiros(page)).toBe(1);
+    await page.getByRole("button", { name: "Cambiar mesa, taco y bolas" }).click(); await expect(page.locator(".po-cual")).toHaveText("Morado");
+});
+
+test("jugando, abrir las muestras no gasta el tiro y la partida sigue igual", async ({ page }) => {
+    await abrir(page, "De a dos"); await page.getByRole("button", { name: "Cambiar mesa, taco y bolas" }).click();
+    const caja = page.getByRole("group", { name: "Mesa, taco y bolas" }); await caja.getByRole("radio", { name: "Grafito" }).check({ force: true });
+    await page.keyboard.press("Space"); await page.keyboard.press("ArrowRight"); await page.keyboard.press("Enter");
+    const b = (await tablero(page).boundingBox())!; await page.mouse.move(b.x + b.width * 0.6, b.y + b.height * 0.35); await page.mouse.down(); await page.mouse.move(b.x + b.width * 0.3, b.y + b.height * 0.35, { steps: 5 }); await page.mouse.up();
+    await page.waitForTimeout(500); expect(await tiros(page)).toBe(0);
+    await page.getByRole("button", { name: "Listo" }).click(); await expect(tablero(page)).toBeFocused();
+    await page.keyboard.press("Space"); await expect.poll(() => tiros(page), { timeout: 60_000 }).toBe(1);
+});
+
+test("el paño elegido se ve en la mesa", async ({ page }) => {
+    await page.goto("/juegos/pool"); await page.getByRole("button", { name: "Mesa, taco y bolas" }).click();
+    const caja = page.getByRole("group", { name: "Mesa, taco y bolas" }), manda = (de: number, a: number) => expect.poll(async () => { const c = await pano(page); return c[a]! / Math.max(1, c[de]!); }, { timeout: 15_000 });
+    await caja.getByRole("radio", { name: "Azul de torneo" }).check({ force: true }); await manda(0, 2).toBeGreaterThan(1.4);
+    await caja.getByRole("radio", { name: "Burdeo" }).check({ force: true }); await manda(2, 0).toBeGreaterThan(1.4);
+});
+
+for (const [ancho, alto] of [[390, 844], [320, 568], [844, 390]] as const) test(`las muestras caben y se tocan con el dedo a ${ancho} por ${alto}`, async ({ browser }) => {
+    const ctx = await browser.newContext({ viewport: { width: ancho, height: alto }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); await page.goto("/juegos/pool");
+    await page.getByRole("button", { name: "Mesa, taco y bolas" }).tap(); await expect(page.locator("html[data-crece]")).toHaveCount(0); const e = (await tablero(page).boundingBox())!;
+    for (const parte of ["Paño", "Madera", "Taco", "Bolas"]) {
+        await page.locator(".po-partes label", { hasText: parte }).tap();
+        for (const m of await page.locator(".po-muestras label").all()) { const q = (await m.boundingBox())!; expect(q.x, parte).toBeGreaterThanOrEqual(e.x); expect(q.x + q.width, parte).toBeLessThanOrEqual(e.x + e.width); expect(Math.min(q.width, q.height), parte).toBeGreaterThanOrEqual(30); }
+    }
+    // Los nombres de las partes y los botones no se enciman, y sobre las muestras queda mesa a la vista.
+    const cajas = await page.locator(".po-partes span, .po-gustos button").evaluateAll((l) => l.map((x) => x.getBoundingClientRect()).map((r) => [r.left, r.top, r.right, r.bottom]));
+    cajas.forEach((a, i) => cajas.slice(i + 1).forEach((b) => expect(a[0]! < b[2]! - 1 && b[0]! < a[2]! - 1 && a[1]! < b[3]! - 1 && b[1]! < a[3]! - 1, `${a} con ${b}`).toBe(false)));
+    const f = (await page.locator(".po-gustos").boundingBox())!; expect(e.height - f.height).toBeGreaterThan(200);
+    await page.getByRole("button", { name: "Listo" }).tap(); await expect(tablero(page)).not.toHaveAttribute("data-llena", ""); expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(ancho);
+    await ctx.close();
+});

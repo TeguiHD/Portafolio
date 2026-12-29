@@ -11,6 +11,8 @@ import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala
 import type { PropsEscena } from "../registro";
 import { pensar, type Jugada, type NivelBot } from "./bot";
 import { Dibujo, type Camara } from "./dibujo";
+import { Muestras } from "./Muestras";
+import { alAzar, DE_FABRICA, leerGusto, vestir, type Gusto, type Parte } from "./gustos";
 import { lugarLibre, mirar, paso, PASO, pegar, SAQUE_X, V_MAX, type Mesa, type Suceso, type Tiro } from "./motor";
 import { desempacarApunte, desempacarMesa, desempacarTiro, empacarApunte, empacarMesa, empacarTiro, redondear, vale, type Apunte, type Envio } from "./red";
 import { cerrarTiro, grupoDelJugador, legales, nuevoJuego, ponerBlanca, resumir, type Juego } from "./reglas";
@@ -25,9 +27,10 @@ import "./pool.css";
 type Momento = "antes" | "jugando" | "fin";
 const MODOS: Opcion<Modo>[] = [{ valor: "bot", nombre: "Contra el bot" }, { valor: "duo", nombre: "De a dos" }, { valor: "enlace", nombre: "Por enlace" }];
 const NIVELES: Opcion<NivelBot>[] = [{ valor: "facil", nombre: "Fácil" }, { valor: "medio", nombre: "Medio" }, { valor: "dificil", nombre: "Difícil" }];
-const TONOS = ["#f3efe2", "#f0b50c", "#1c4db0", "#cf2430", "#57308c", "#ee6c1c", "#12804e", "#7c1f26", "#17181d"];
-interface Ajustes { v: 1; nivel: NivelBot; sonido: boolean; camara: Camara; /** La partida a medias, como viaja por la red. */ partida: { modo: "bot" | "duo"; mesa: string } | null }
+interface Ajustes { v: 1; nivel: NivelBot; sonido: boolean; camara: Camara; /** Cómo eligió la mesa; en lo guardado antes de que existiera, no viene. */ gusto?: Gusto; /** La partida a medias, como viaja por la red. */ partida: { modo: "bot" | "duo"; mesa: string } | null }
 const esAjustes = (x: unknown): x is Ajustes => { const a = x as Ajustes | null; return !!a && a.v === 1 && NIVELES.some((n) => n.valor === a.nivel) && typeof a.sonido === "boolean" && (a.camara === "mesa" || a.camara === "taco") && (a.partida === null || (["bot", "duo"].includes(a.partida?.modo) && typeof a.partida.mesa === "string")); };
+/** Dónde queda la punta del taco cuando se está eligiendo: tendido al lado de las bolas, entero a la vista. */
+const EXHIBE = [0.8, -0.36] as const;
 const semilla = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const velocidad = (f: number) => 0.35 + (V_MAX - 0.35) * f ** 1.7;
 
@@ -36,22 +39,24 @@ export function Pool({ enVentana }: PropsEscena) {
     const [momento, setMomento] = useState<Momento>("antes"), [juego, setJuego] = useState<Juego>(() => nuevoJuego(azarCon(8))), [corre, setCorre] = useState(false), [fuerza, setFuerza] = useState(45), [efecto, setEfecto] = useState<[number, number]>([0, 0]);
     const [aviso, setAviso] = useState<{ texto: string; id: number } | null>(null), [relato, setRelato] = useState(""), [cuenta, setCuenta] = useState<Cuenta>({ ganadas: 0, perdidas: 0, empates: 0 }), [guardada, setGuardada] = useState<Modo | null>(null);
     const [red, setRed] = useState<{ estado: EstadoSala; yo: number; estan: number[] } | null>(null), [codigo, setCodigo] = useState(""), [invitado, setInvitado] = useState(false), [llena, setLlena] = useState(false), [tactil, setTactil] = useState(false), [retrato, setRetrato] = useState(false), [sin, setSin] = useState(false), [intento, setIntento] = useState(0);
+    const [gusto, setGusto] = useState<Gusto>(DE_FABRICA), [eligiendo, setEligiendo] = useState<Parte | null>(null), botonGustos = useRef<HTMLButtonElement>(null), bolas = vestir(gusto).bolas;
     const lienzo = useRef<HTMLCanvasElement>(null), escenario = useRef<HTMLDivElement>(null), almacen = useRef<Almacen | null>(null);
     const x = useRef({
         j: juego, mesa: juego.mesa as Mesa, sucesos: [] as Suceso[], corre: false, debe: 0, corrido: 0, dx: 1, dy: 0, f: 0.45, jala: null as number | null, ex: 0, ey: 0, golpe: null as { t: number; tiro: Tiro; desde: number } | null,
         modo: "bot" as Modo, nivel: "facil" as NivelBot, sonido: true, camara: "mesa" as Camara, momento: "antes" as Momento, quieto: false, sucio: true, dibujo: null as Dibujo | null, azar: azarCon(1),
         bot: null as { idea: Generator<void, Jugada, void>; jugada: Jugada | null; t: number; dx: number; dy: number } | null,
         sala: null as Sala | null, partida: 0, envio: null as Envio | null, pendiente: null as Juego | null, rival: null as Apunte | null, tEnvio: 0, tMesa: 0, tApunte: 0, apuntado: "",
+        gusto: DE_FABRICA, eligiendo: null as Parte | null, franja: 0, /** Se llenó la pantalla solo para elegir: al terminar vuelve a su tamaño. */ porElegir: false,
     }).current;
     const compartir = useCompartirSala("pool", "Pool", "Te invito a jugar pool", codigo, tactil);
     const yo: 0 | 1 = modo === "enlace" && (red?.yo ?? 0) > 0 ? 1 : 0, visita = yo === 1;
 
     const pasarA = useCallback((m: Momento) => { x.momento = m; x.sucio = true; setMomento(m); }, [x]);
     const mio = useCallback((j: Juego = x.j) => x.modo === "duo" || j.turno === (x.modo === "enlace" && (x.sala?.yo ?? 0) > 0 ? 1 : 0), [x]);
-    const puedo = useCallback(() => x.momento === "jugando" && !x.corre && !x.golpe && x.j.gana === null && mio() && (x.modo !== "enlace" || !!x.sala), [mio, x]);
+    const puedo = useCallback(() => x.momento === "jugando" && !x.eligiendo && !x.corre && !x.golpe && x.j.gana === null && mio() && (x.modo !== "enlace" || !!x.sala), [mio, x]);
     const guardar = useCallback(() => {
         const viva = x.modo !== "enlace" && x.momento === "jugando" && x.j.gana === null && x.j.tiros > 0;
-        guardarEstado<Ajustes>(almacen.current, "pool", { v: 1, nivel: x.nivel, sonido: x.sonido, camara: x.camara, partida: viva ? { modo: x.modo as "bot" | "duo", mesa: empacarMesa(0, x.j) } : null });
+        guardarEstado<Ajustes>(almacen.current, "pool", { v: 1, nivel: x.nivel, sonido: x.sonido, camara: x.camara, gusto: x.gusto, partida: viva ? { modo: x.modo as "bot" | "duo", mesa: empacarMesa(0, x.j) } : null });
     }, [x]);
 
     /** Apunta de entrada a la bola que tenga más cerca de las que valen. */
@@ -71,13 +76,15 @@ export function Pool({ enVentana }: PropsEscena) {
         const r = s.getBoundingClientRect(); if (!r.width || !r.height) return;
         // Dentro de un sitio con zoom (la portada y /juegos lo usan), se dibuja a la medida real de la pantalla.
         const alto = r.height > r.width * 1.02, z = r.width / (s.offsetWidth || r.width);
-        x.dibujo.medir(r.width, r.height, alto ? { arriba: 74 * z, abajo: 96 * z, izquierda: 6 * z, derecha: 54 * z } : { arriba: 70 * z, abajo: 10 * z, izquierda: 78 * z, derecha: 66 * z });
+        const orilla = alto ? { arriba: 74 * z, abajo: 96 * z, izquierda: 6 * z, derecha: 54 * z } : { arriba: 70 * z, abajo: 10 * z, izquierda: 78 * z, derecha: 66 * z };
+        // Mientras se elige, la mesa sube y se ve entera sobre las muestras.
+        x.dibujo.medir(r.width, r.height, x.franja ? { arriba: (x.momento === "jugando" ? orilla.arriba : 14 * z), abajo: (x.franja + 8) * z, izquierda: 10 * z, derecha: 10 * z } : orilla);
         setRetrato(alto); x.sucio = true;
     }, [x]);
     useEffect(() => {
         x.quieto = matchMedia("(prefers-reduced-motion: reduce)").matches; setTactil(matchMedia("(pointer: coarse)").matches);
         const a = (almacen.current = almacenSeguro()), g = leerEstado(a, "pool", esAjustes);
-        if (g) { setNivel(g.nivel); setSonido(g.sonido); setCamara(g.camara); if (g.partida && desempacarMesa(g.partida.mesa)) { setGuardada(g.partida.modo); setModo(g.partida.modo); } }
+        if (g) { setNivel(g.nivel); setSonido(g.sonido); setCamara(g.camara); setGusto(leerGusto(g.gusto)); if (g.partida && desempacarMesa(g.partida.mesa)) { setGuardada(g.partida.modo); setModo(g.partida.modo); } }
         const deEnlace = leerCodigo(new URLSearchParams(location.search).get("sala") ?? "");
         if (deEnlace) { setModo("enlace"); setCodigo(deEnlace); setInvitado(true); setGuardada(null); }
         return () => { x.sala?.cerrar(); x.sala = null; };
@@ -91,7 +98,7 @@ export function Pool({ enVentana }: PropsEscena) {
                 // A veces la tarjeta de video todavía está despertando: se prueba de nuevo una vez antes de decirlo.
                 if (intento) setSin(true); else { const t = setTimeout(() => setIntento(1), 500); soltar = () => clearTimeout(t); } return;
             }
-            const ambiente = () => { x.dibujo!.ambiente(html.dataset.tema !== "claro", html.dataset.temporada ?? null); x.sucio = true; }; ambiente(); medir();
+            const ambiente = () => { x.dibujo!.ambiente(html.dataset.tema !== "claro", html.dataset.temporada ?? null); x.sucio = true; }; ambiente(); x.dibujo.vestir(vestir(x.gusto)); medir();
             const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), perdido = (e: Event) => { e.preventDefault(); setSin(true); };
             mo.observe(html, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] }); ro.observe(escenario.current!); c.addEventListener("webglcontextlost", perdido);
             soltar = () => { mo.disconnect(); ro.disconnect(); c.removeEventListener("webglcontextlost", perdido); };
@@ -99,6 +106,14 @@ export function Pool({ enVentana }: PropsEscena) {
         return () => { cancelAnimationFrame(id); soltar(); };
     }, [medir, x, intento]);
     useEffect(() => { Object.assign(x, { modo, nivel, sonido, camara, sucio: true }); if (almacen.current && momento !== "antes") guardar(); setCuenta(leerMarcador(almacen.current, "pool", nivel)); }, [modo, nivel, sonido, camara, momento, guardar, x]);
+
+    useEffect(() => {
+        x.gusto = gusto; x.dibujo?.vestir(vestir(gusto)); x.sucio = true; if (!almacen.current || gusto === DE_FABRICA) return;
+        // Se guarda solo el gusto: antes de «Seguir donde quedaste» hay una partida a medias que no se puede pisar.
+        guardarEstado<Ajustes>(almacen.current, "pool", { ...(leerEstado(almacen.current, "pool", esAjustes) ?? { v: 1, nivel: x.nivel, sonido: x.sonido, camara: x.camara, partida: null }), gusto });
+    }, [gusto, x]);
+    useEffect(() => { x.eligiendo = eligiendo; x.jala = null; x.sucio = true; }, [eligiendo, x]);
+    const alMedirFranja = useCallback((alto: number) => { if (x.franja !== alto) { x.franja = alto; medir(); } }, [medir, x]);
 
     // ——— Un tiro ———
     const tirar = useCallback((tiro: Tiro, desde: number) => { x.golpe = { t: performance.now(), tiro, desde }; x.jala = null; x.rival = null; x.sucio = true; }, [x]);
@@ -158,10 +173,10 @@ export function Pool({ enVentana }: PropsEscena) {
             x.sucio = false;
             const jugando = x.momento === "jugando" && !x.corre && x.j.gana === null, mia = mio(), rival = !mia && x.modo === "enlace" ? x.rival : null, b0 = x.mesa.bolas[0];
             if (rival && x.j.mano) { b0.x = rival.x; b0.y = rival.y; }
-            const dx = rival ? rival.dx : x.dx, dy = rival ? rival.dy : x.dy, g = jugando && !x.golpe && (mia || x.bot?.jugada || rival) ? mirar(x.mesa, dx, dy) : null, valen = jugando && mia ? legales(x.j) : [];
-            const taco = !jugando || (!mia && !x.golpe && !x.bot?.jugada && !rival) ? null : x.golpe ? x.golpe.desde * Math.max(0, 1 - (ms - x.golpe.t) / 80) - 0.05 : 0.06 + (rival ? rival.fuerza : (x.jala ?? 0)) * 0.94;
+            const dx = rival ? rival.dx : x.dx, dy = rival ? rival.dy : x.dy, elige = x.eligiendo, g = jugando && !elige && !x.golpe && (mia || x.bot?.jugada || rival) ? mirar(x.mesa, dx, dy) : null, valen = jugando && mia ? legales(x.j) : [];
+            const taco = elige === "taco" ? 0 : elige && !x.golpe ? null : !jugando || (!mia && !x.golpe && !x.bot?.jugada && !rival) ? null : x.golpe ? x.golpe.desde * Math.max(0, 1 - (ms - x.golpe.t) / 80) - 0.05 : 0.06 + (rival ? rival.fuerza : (x.jala ?? 0)) * 0.94;
             if (x.golpe) x.sucio = true;
-            d.pintar(x.mesa.bolas, { camara: x.camara === "taco" && jugando && (mia || !!x.bot) ? "taco" : "mesa", dx, dy, taco, alto: mia ? x.ey : 0, lado: mia ? x.ex : 0, guia: g ? { ...g, vale: !g.bola || !mia || valen.includes(g.bola) } : null, mano: jugando && x.j.mano && mia, linea: jugando && x.j.saque && mia, marca: x.j.grupo && !x.golpe ? valen : [] }, dt, ms);
+            d.pintar(x.mesa.bolas, { exhibe: elige === "taco" ? EXHIBE : null, cerca: elige === "bolas", camara: x.camara === "taco" && jugando && !elige && (mia || !!x.bot) ? "taco" : "mesa", ...(elige === "taco" ? { dx: 1, dy: 0 } : { dx, dy }), taco, alto: mia && !elige ? x.ey : 0, lado: mia && !elige ? x.ex : 0, guia: g ? { ...g, vale: !g.bola || !mia || valen.includes(g.bola) } : null, mano: jugando && x.j.mano && mia, linea: jugando && x.j.saque && mia, marca: x.j.grupo && !x.golpe ? valen : [] }, dt, ms);
         };
         id = requestAnimationFrame(cuadro);
         return () => { vivo = false; cancelAnimationFrame(id); };
@@ -174,6 +189,14 @@ export function Pool({ enVentana }: PropsEscena) {
         llenar(s, si, { alCambiar: () => setLlena(si), medir, alVolver: () => volver.current() });
     }, [medir]);
     useEffect(() => { volver.current = () => agrandar(false); }, [agrandar]);
+    // En una cancha chica (el teléfono acostado) las muestras taparían la mesa: se elige a pantalla completa, como se juega.
+    const elegir = () => { const s = escenario.current!; if (!enVentana && !llena && (s.offsetWidth < 340 || s.offsetHeight < 380)) { x.porElegir = true; agrandar(true); } setEligiendo("pano"); };
+    /** Al cerrar, el foco vuelve a donde estaba: el botón, o la mesa si se estaba jugando. */
+    const dejarDeElegir = () => {
+        setEligiendo(null); if (x.porElegir) { x.porElegir = false; if (x.momento !== "jugando") agrandar(false); }
+        requestAnimationFrame(() => (x.momento === "jugando" ? escenario.current : botonGustos.current)?.focus({ preventScroll: true }));
+    };
+    useEffect(() => { if (!llena && x.porElegir) { x.porElegir = false; setEligiendo(null); } }, [llena, x]);
     const alFrente = useCallback(() => { if (enVentana) mostrarJuego(escenario.current); else agrandar(true); escenario.current?.focus({ preventScroll: true }); }, [agrandar, enVentana]);
     const empezar = useCallback(() => {
         despertar(); x.azar = azarCon(semilla()); x.partida = x.partida ? x.partida + 1 : 1 + (semilla() % 1e6); x.envio = null; x.tMesa = 0;
@@ -221,7 +244,7 @@ export function Pool({ enVentana }: PropsEscena) {
     const apuntarA = (p: [number, number]) => { const b = x.j.mesa.bolas[0], dx = p[0] - b.x, dy = p[1] - b.y, l = Math.hypot(dx, dy); if (l > 0.03) { x.dx = dx / l; x.dy = dy / l; x.sucio = true; } };
     const moverBlanca = (px: number, py: number) => { const t = x.j.saque ? Math.min(px, SAQUE_X) : px, [qx, qy] = lugarLibre(x.j.mesa, t, py, 0, x.j.saque ? SAQUE_X : undefined); if (ponerBlanca(x.j, qx, qy)) { x.mesa.bolas[0].x = qx; x.mesa.bolas[0].y = qy; x.sucio = true; } };
     const alTocar = (e: Puntero<HTMLDivElement>) => {
-        if (!puedo() || !x.dibujo || gesto.current || e.button > 0 || (e.target as Element).closest("button, [role=slider]")) return;
+        if (!puedo() || !x.dibujo || gesto.current || e.button > 0 || (e.target as Element).closest("button, [role=slider], .po-gustos")) return;
         const p = enMesa(e), b = x.j.mesa.bolas[0], cerca = Math.hypot(p[0] - b.x, p[1] - b.y) < (e.pointerType === "mouse" ? 0.05 : 0.13);
         gesto.current = { id: e.pointerId, que: x.j.mano && cerca ? "blanca" : e.pointerType === "mouse" && x.camara === "mesa" ? "jala" : "gira", x: e.clientX, y: e.clientY, movio: false };
         e.currentTarget.setPointerCapture(e.pointerId);
@@ -259,7 +282,8 @@ export function Pool({ enVentana }: PropsEscena) {
     const fijarEfecto = (lx: number, ly: number) => { const l = Math.max(1, Math.hypot(lx, ly)); x.ex = lx / l; x.ey = ly / l; if (Math.hypot(x.ex, x.ey) < 0.08) x.ex = x.ey = 0; setEfecto([x.ex, x.ey]); x.sucio = true; };
     const enEfecto = (e: Puntero<HTMLDivElement>) => { if (!puedo() || (e.type === "pointermove" && !e.currentTarget.hasPointerCapture(e.pointerId))) return; e.stopPropagation(); if (e.type === "pointerdown") e.currentTarget.setPointerCapture(e.pointerId); const r = e.currentTarget.getBoundingClientRect(); fijarEfecto(((e.clientX - r.left) / r.width - 0.5) * 3.2, -((e.clientY - r.top) / r.height - 0.5) * 3.2); };
     const alTeclear = (e: KeyboardEvent<HTMLDivElement>) => {
-        if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest("button")) return;
+        if (eligiendo && e.key === "Escape") { e.stopPropagation(); dejarDeElegir(); return; }
+        if (e.ctrlKey || e.metaKey || e.altKey || (e.target as Element).closest("button, .po-gustos")) return;
         const en = (e.target as Element).getAttribute("role") === "slider" ? (e.target as HTMLElement).dataset.que : "mesa", k = e.key, fl = k.startsWith("Arrow");
         if (k === "Escape" && llena) { agrandar(false); return; }
         if (momento !== "jugando" || !(fl || k === " " || k === "Enter" || (k.length === 1 && "cwasd".includes(k.toLowerCase())))) return;
@@ -282,7 +306,7 @@ export function Pool({ enVentana }: PropsEscena) {
     const lado = (q: 0 | 1) => {
         const g = grupoDelJugador(juego, q), n = g === "rayadas" ? [9, 10, 11, 12, 13, 14, 15] : [1, 2, 3, 4, 5, 6, 7];
         const laOcho = !!g && n.every((b) => juego.mesa.bolas[b].fuera > 0);
-        return <div data-turno={(momento === "jugando" && juego.turno === q) || undefined}><span>{quien[q]} <small>{laOcho ? `${quien[q] === "Tú" ? "vas" : "va"} por la 8` : g ?? ""}</small></span><ul>{laOcho ? <li data-ocho="" /> : n.map((b) => { const queda = !!g && !juego.mesa.bolas[b].fuera; return <li key={b} style={queda ? ({ "--c": TONOS[b > 8 ? b - 8 : b] } as CSSProperties) : undefined} data-raya={(queda && b > 8) || undefined} />; })}</ul></div>;
+        return <div data-turno={(momento === "jugando" && juego.turno === q) || undefined}><span>{quien[q]} <small>{laOcho ? `${quien[q] === "Tú" ? "vas" : "va"} por la 8` : g ?? ""}</small></span><ul>{laOcho ? <li data-ocho="" /> : n.map((b) => { const queda = !!g && !juego.mesa.bolas[b].fuera; return <li key={b} style={queda ? ({ "--c": bolas.tonos[b > 8 ? b - 8 : b], "--b": bolas.fondo } as CSSProperties) : undefined} data-raya={(queda && b > 8) || undefined} />; })}</ul></div>;
     };
     const [ex, ey] = efecto, textoEfecto = !ex && !ey ? "Al centro" : [ey ? `${ey > 0 ? "arriba" : "abajo"} ${Math.round(Math.abs(ey) * 100)} %` : "", ex ? `${ex > 0 ? "derecha" : "izquierda"} ${Math.round(Math.abs(ex) * 100)} %` : ""].filter(Boolean).join(", ");
 
@@ -290,7 +314,7 @@ export function Pool({ enVentana }: PropsEscena) {
         <div className="pt" data-ventana={enVentana || undefined}>
             <div className="pt-cuerpo">
                 <div className="pt-tablero">
-                    <div ref={escenario} className="po-escenario" tabIndex={0} role="group" aria-label={`Mesa de pool. ${estado}`} data-momento={momento} data-modo={modo} data-turno={juego.turno} data-tiros={juego.tiros} data-retrato={retrato || undefined} data-mano={(miTurno && !corre && juego.mano) || undefined} data-esperando={momento !== "jugando" || corre || !miTurno || undefined}
+                    <div ref={escenario} className="po-escenario" tabIndex={0} role="group" aria-label={`Mesa de pool. ${estado}`} data-momento={momento} data-modo={modo} data-turno={juego.turno} data-tiros={juego.tiros} data-retrato={retrato || undefined} data-mano={(miTurno && !corre && juego.mano) || undefined} data-esperando={momento !== "jugando" || corre || !miTurno || undefined} data-eligiendo={eligiendo ?? undefined}
                         onKeyDown={alTeclear} onPointerDown={alTocar} onPointerMove={alMover} onPointerUp={alSoltar} onLostPointerCapture={alSoltar} onContextMenu={(e) => { if (tactil) e.preventDefault(); }}>
                         <canvas key={intento} ref={lienzo} aria-hidden="true" />
                         <div className="po-tanteo" aria-hidden="true">{lado(0)}{lado(1)}</div>
@@ -298,10 +322,11 @@ export function Pool({ enVentana }: PropsEscena) {
                         {momento === "jugando" ? <>
                             <div className="po-fuerza" role="slider" tabIndex={0} data-que="fuerza" aria-label="Fuerza" aria-orientation="vertical" aria-valuemin={0} aria-valuemax={100} aria-valuenow={fuerza} aria-valuetext={`${fuerza} %`} style={{ "--f": fuerza / 100 } as CSSProperties} {...enTira}><i /><b>{fuerza}</b></div>
                             <div className="po-efecto" role="slider" tabIndex={0} data-que="efecto" aria-label="Efecto: dónde le pegas a la blanca" aria-valuemin={-100} aria-valuemax={100} aria-valuenow={Math.round(ey * 100)} aria-valuetext={textoEfecto} style={{ "--ex": ex, "--ey": ey } as CSSProperties} onPointerDown={enEfecto} onPointerMove={enEfecto}><i /></div>
-                            <div className="po-vistas"><button type="button" aria-pressed={camara === "taco"} aria-label="Mirar desde el taco" title="Mirar desde el taco" onClick={() => setCamara((c) => (c === "mesa" ? "taco" : "mesa"))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" /></svg></button></div>
+                            <div className="po-vistas"><button type="button" aria-label="Cambiar mesa, taco y bolas" title="Cambiar mesa, taco y bolas" onClick={elegir}><Pincel /></button><button type="button" aria-pressed={camara === "taco"} aria-label="Mirar desde el taco" title="Mirar desde el taco" onClick={() => setCamara((c) => (c === "mesa" ? "taco" : "mesa"))}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" /></svg></button></div>
                         </> : null}
                         {llena ? <button type="button" className="po-salir" aria-label="Salir de pantalla completa" onClick={() => agrandar(false)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg></button> : null}
-                        {momento !== "jugando" || sin ? (
+                        {eligiendo && !sin ? <Muestras gusto={gusto} parte={eligiendo} alCambiar={setGusto} alPasar={setEligiendo} alMezclar={() => setGusto((g) => alAzar(g, Math.random))} alCerrar={dejarDeElegir} alMedir={alMedirFranja} /> : null}
+                        {(momento !== "jugando" && !eligiendo) || sin ? (
                             <div className="po-centro">
                                 {momento === "fin" ? <p className="po-final"><strong>{titular}</strong> {relato}</p> : null}
                                 {sin ? <SinMesa alReintentar={() => setIntento((n) => n + 1)} />
@@ -309,6 +334,7 @@ export function Pool({ enVentana }: PropsEscena) {
                                         : visita ? <button type="button" className="boton lleno" onClick={() => x.sala?.enviar("R")}>Pedir la revancha</button>
                                             : <>{guardada === modo && momento === "antes" ? <button type="button" className="boton lleno" onClick={seguirGuardada}>Seguir donde quedaste</button> : null}
                                                 <button type="button" className={`boton ${guardada === modo && momento === "antes" ? "linea" : "lleno"}`} onClick={empezar}><Glifo de="empezar" lado={18} />{momento === "fin" ? "La revancha" : guardada === modo ? "Empezar otra" : "Empezar"}</button><InvitarAlFin si={modo === "bot" && momento === "fin"} alInvitar={() => cambiarModo("enlace")} /></>}
+                                {sin ? null : <button ref={botonGustos} type="button" className="po-elegir" onClick={elegir}><Pincel />Mesa, taco y bolas</button>}
                             </div>
                         ) : null}
                     </div>
@@ -337,3 +363,5 @@ export function Pool({ enVentana }: PropsEscena) {
         </div>
     );
 }
+
+const Pincel = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5c-4.6 1.7-8.6 5-11 9.1l2.9 2.9c4.1-2.4 7.4-6.4 9.1-11Z" /><path d="M8.3 14.2c-2 0-3.4 1.4-3.4 3.3 0 1.3-.8 2-1.9 2.4 1 .7 2.3 1.1 3.6 1.1 2.5 0 4.4-1.7 4.4-3.9" /></svg>;
