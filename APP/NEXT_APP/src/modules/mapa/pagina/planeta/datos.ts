@@ -5,10 +5,12 @@ import { abreGz } from "@/lib/abrir-gz";
 import type { Celdas, Sueltos } from "../../planeta/cuadros";
 import { archivoCapa, formaDe, MALLAS, type DeTiempo } from "../../planeta/tiempo-capas";
 import type { PaisAhora, Planeta, TiempoPlaneta } from "../../planeta/tipos";
+import type { Lecturas } from "../../ambiente/resumen";
+import type { Que } from "../../ambiente/tipos";
 import { abreCampo, type Campo } from "../malla";
 
 /** Escritas enteras: así se encuentran buscando, y la prueba de seguridad ve que ninguna sobra. */
-const RUTA = "/api/mapa/planeta", RUTA_TIEMPO = "/api/mapa/planeta/tiempo", RUTA_CAPAS = "/api/mapa/planeta/tiempo/", RUTA_FOCOS = "/api/mapa/planeta/focos/", RUTA_PAIS = "/api/mapa/pais/";
+const RUTA = "/api/mapa/planeta", RUTA_TIEMPO = "/api/mapa/planeta/tiempo", RUTA_CAPAS = "/api/mapa/planeta/tiempo/", RUTA_FOCOS = "/api/mapa/planeta/focos/", RUTA_PAIS = "/api/mapa/pais/", RUTA_AMBIENTE = "/api/mapa/ambiente/";
 const CADA = 5 * 60_000;
 /** Si falta algo se vuelve a pedir solo, cada vez más espaciado. */
 const OTRA_VEZ = [15_000, 60_000];
@@ -49,6 +51,11 @@ export const usePlaneta = (mira: boolean) => usePide<Planeta>(RUTA, mira, (p) =>
 export function usePais(iso: string | null): PaisAhora | null | undefined {
     const p = usePide<PaisAhora>(`${RUTA_PAIS}${iso ?? ""}`, iso !== null, (x) => [x.fuego, x.sismos, x.graves].every((y) => y.estado !== "sin-dato"));
     return p && p.iso !== iso ? undefined : p;
+}
+/** Cada estación de aire o radiación, o cada desagüe que vierte: solo al abrir su línea. */
+export function useLecturas(que: Que | null): Lecturas | null | undefined {
+    const l = usePide<Lecturas>(`${RUTA_AMBIENTE}${que ?? ""}`, que !== null, () => true);
+    return l && l.que !== que ? undefined : l;
 }
 /** El pronóstico del mundo: qué horas hay y dónde están los extremos. */
 export const useTiempoMundo = (mira: boolean) => usePide<TiempoPlaneta>(RUTA_TIEMPO, mira, () => true);

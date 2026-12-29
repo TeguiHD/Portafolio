@@ -16,6 +16,8 @@ import { MAGNITUD_MUNDO, type CortesPlaneta, type Estado, type Fuego, type Grave
 import { CENTROS, type Boletin } from "../planeta/tsunami";
 import { ARCHIVO as FOCOS_PAISES, leeFocosPaises, type FocosPaises } from "../pais/focos-paises";
 import { ARCHIVO as AYER, leeAyer, type Ayer } from "../pais/memoria";
+import { ARCHIVO as AMBIENTE, leeAmbiente, type Ambiente } from "../ambiente/tipos";
+import { ambienteDe } from "./ambiente";
 import type { Minuto } from "../tipos";
 import { aMinuto } from "./hora";
 import { pedir, type Pedir } from "./red";
@@ -99,6 +101,7 @@ export function crear(p: Pedir = pedir, carpeta = process.env.MUNDO_DIR ?? "", a
         /** Los mismos focos, por país, y las fotos de hace un día: los dejan otros dos pasos del recolector. */
         paises: carpeta ? new Reserva<FocosPaises>({ cadaMs: MIN, ahora, pedir: async () => leeFocosPaises(await readFile(join(/* turbopackIgnore: true */ carpeta, FOCOS_PAISES), "utf8")) }) : null,
         ayer: carpeta ? new Reserva<Ayer>({ cadaMs: MIN, ahora, pedir: async () => leeAyer(await readFile(join(/* turbopackIgnore: true */ carpeta, AYER), "utf8")) }) : null,
+        ambiente: carpeta ? new Reserva<Ambiente>({ cadaMs: MIN, ahora, pedir: async () => leeAmbiente(await readFile(join(/* turbopackIgnore: true */ carpeta, AMBIENTE), "utf8")) }) : null,
         paquetes: new Map<string, Promise<Paquete | null>>(),
         carpeta,
     };
@@ -150,6 +153,7 @@ export async function planeta(m: Memoria = memoria(), ahoraMs: () => number = Da
         tsunami: { ...a.e, avisos: (a.datos ?? []).filter((x) => x.hasta >= t) },
         fuego: deFuego(fuego, t, paises.dato),
         cortes: deCortes(cortes, t),
+        ambiente: await ambienteDe(null, m, t),
     };
 }
 /** Cuántos segundos puede guardarse la respuesta: poco si falta algo o hay un aviso de tsunami, para que el cambio se note luego. */

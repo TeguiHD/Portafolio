@@ -8,12 +8,14 @@ import { perezoso } from "../arranque";
 import { cambio, enDosDias, type Flecha } from "../comparado";
 import { BAJANDO, cuando, cuandoSera, deAhora, grados, mayuscula, num, uno } from "../filas";
 import { lee, type Campo } from "../malla";
+import type { Lecturas } from "../../ambiente/resumen";
+import { DE_AMBIENTE, filaDeAmbiente } from "./ambiente";
 import { RECIENTE } from "../pinturas";
 import type { Marca } from "../marcas";
 
-export const DEL_MUNDO = ["graves", "sismos", "cortes", "fuego", ...DE_TIEMPO] as const;
+export const DEL_MUNDO = ["graves", "sismos", "cortes", "fuego", ...DE_TIEMPO, ...DE_AMBIENTE] as const;
 export type VerMundo = (typeof DEL_MUNDO)[number];
-export const NOMBRES_MUNDO: Record<VerMundo, string> = { graves: "Alertas graves", sismos: "Sismos", fuego: "Fuego", cortes: "Caminos", temperatura: "Temperatura", viento: "Viento", lluvia: "Lluvia" };
+export const NOMBRES_MUNDO: Record<VerMundo, string> = { graves: "Alertas graves", sismos: "Sismos", fuego: "Fuego", cortes: "Caminos", temperatura: "Temperatura", viento: "Viento", lluvia: "Lluvia", aire: "Aire", radiacion: "Radiación", vertidos: "Aguas servidas" };
 export const esDeTiempo = (v: VerMundo | null): v is DeTiempo => (DE_TIEMPO as readonly (string | null)[]).includes(v);
 
 /** Una línea de la lista, y lo que se dice de ella al elegirla. */
@@ -36,6 +38,8 @@ export interface FilaMundo {
     cifra: string | null; unidad: string; nota: string;
     /** Lo que acompaña a la cifra en el filtro. */
     corta: string; items: Item[];
+    /** Cuántos van en la lista, si no van todos: en el mapa van igual. */
+    tope?: number;
     /** Qué se cuenta y cuántos hay; vacío sin dato. */
     regla: string; cuantos: string;
     /** Lo que hay que advertir de la fuente. */
@@ -99,9 +103,9 @@ export const deCorte = (c: CorteMundo, ahora: Minuto): Item => ({
 
 
 /** `undefined` mientras llega; `null` si el servidor no contestó. */
-export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiempo?: TiempoPlaneta | null, /** Qué hora del pronóstico, contada desde la corrida. Sin ella, la de ahora. */ hora?: number): FilaMundo[] {
+export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiempo?: TiempoPlaneta | null, /** Qué hora del pronóstico, contada desde la corrida. Sin ella, la de ahora. */ hora?: number, lecturas?: Lecturas | null): FilaMundo[] {
     // Una respuesta guardada antes de que existieran los cortes llega sin ellos: se dice que no hay dato y lo demás sigue.
-    const arma = (id: Exclude<VerMundo, DeTiempo>, e: Estado | undefined, llena: () => Pick<FilaMundo, "cifra" | "unidad" | "nota" | "corta" | "items" | "regla" | "cuantos" | "deChile" | "fuera" | "flecha">): FilaMundo => {
+    const arma = (id: "graves" | "sismos" | "fuego" | "cortes", e: Estado | undefined, llena: () => Pick<FilaMundo, "cifra" | "unidad" | "nota" | "corta" | "items" | "regla" | "cuantos" | "deChile" | "fuera" | "flecha">): FilaMundo => {
         const base = { id, origen: ORIGEN[id] };
         if (!e || e.estado === "sin-dato") return { ...base, cifra: null, unidad: p === undefined ? BAJANDO : "Sin datos por ahora", nota: "", corta: "", items: [], regla: "", cuantos: "", aviso: e?.dice ?? (p === null ? SIN_RESPUESTA : p ? SIN_CORTES : ""), hasta: null };
         const f = llena();
@@ -144,6 +148,7 @@ export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiem
             };
         }),
         ...delTiempo(tiempo, ahora, hora),
+        ...DE_AMBIENTE.flatMap((q) => filaDeAmbiente(q, p?.ambiente?.[q], lecturas, null, ahora) ?? []),
     ];
 }
 

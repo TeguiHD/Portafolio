@@ -4,9 +4,12 @@ import type { Minuto } from "../../tipos";
 import { cambio, delTiempo } from "../comparado";
 import { BAJANDO, cuandoSera, desde, grados, hace, mayuscula, num } from "../filas";
 import { lee, type Campo } from "../malla";
+import type { Lecturas } from "../../ambiente/resumen";
+import { DE_AMBIENTE, filaDeAmbiente } from "./ambiente";
 import { deCorte, deGrave, deSismo, deZona, fecha, lluvia, magnitud, SIN_RESPUESTA, type FilaMundo, type Item, type VerMundo } from "./filas";
 
-const METAR = "https://aviationweather.gov/data/metar/", ORIGEN: Record<VerMundo, FilaMundo["origen"]> = {
+type Suyas = Exclude<VerMundo, (typeof DE_AMBIENTE)[number]>;
+const METAR = "https://aviationweather.gov/data/metar/", ORIGEN: Record<Suyas, FilaMundo["origen"]> = {
     graves: { n: "GDACS", url: "https://www.gdacs.org/" }, sismos: { n: "USGS y EMSC", url: "https://earthquake.usgs.gov/earthquakes/map/" }, fuego: { n: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov/map/" }, cortes: { n: "Autoridades viales", url: "" },
     temperatura: { n: "Aeropuertos, por la NOAA", url: METAR }, viento: { n: "Aeropuertos, por la NOAA", url: METAR }, lluvia: { n: "Aeropuertos, por la NOAA", url: METAR },
 };
@@ -34,8 +37,8 @@ function prevista(id: DelTiempo, x: EstacionPais, c: Campo, hora: Minuto, ahora:
 }
 
 /** `undefined` mientras llega; `null` si el servidor no contestó. `viene`: el pronóstico de una hora que todavía no llega, para lo que se tiene abierto. */
-export function filasDePais(p: PaisAhora | null | undefined, ahora: Minuto, viene: { id: DelTiempo; campo: Campo; hora: Minuto } | null = null): FilaMundo[] {
-    const vacia = (id: VerMundo, aviso: string): FilaMundo => ({ id, origen: ORIGEN[id], cifra: null, unidad: p === undefined ? BAJANDO : "Sin datos por ahora", nota: "", corta: "", items: [], regla: "", cuantos: "", aviso, hasta: null });
+export function filasDePais(p: PaisAhora | null | undefined, ahora: Minuto, viene: { id: DelTiempo; campo: Campo; hora: Minuto } | null = null, lecturas?: Lecturas | null): FilaMundo[] {
+    const vacia = (id: Suyas, aviso: string): FilaMundo => ({ id, origen: ORIGEN[id], cifra: null, unidad: p === undefined ? BAJANDO : "Sin datos por ahora", nota: "", corta: "", items: [], regla: "", cuantos: "", aviso, hasta: null });
     const arma = (id: "fuego" | "sismos" | "cortes" | "graves", e: Estado | undefined, llena: () => Omit<FilaMundo, "id" | "origen" | "hasta" | "aviso">): FilaMundo => {
         if (!e || e.estado === "sin-dato") return vacia(id, e?.dice ?? (p === null ? SIN_RESPUESTA : ""));
         const f = llena();
@@ -72,8 +75,12 @@ export function filasDePais(p: PaisAhora | null | undefined, ahora: Minuto, vien
             return { cifra: num(g.length), unidad: g.length === 1 ? "hecho en naranjo o rojo" : "hechos en naranjo o rojo", nota: items[0] ? `${items[0].n}, ${items[0].donde}` : "GDACS no tiene nada en esos niveles", corta: "", items, regla: "", cuantos: "" };
         }),
         tiempo("temperatura"), tiempo("viento"), tiempo("lluvia"),
+        ...(p ? DE_AMBIENTE.flatMap((q) => filaDeAmbiente(q, p.ambiente?.[q], lecturas, p.iso, ahora) ?? []) : []),
     ];
     return filas;
 }
 /** Lo que no hay de ese país, en una frase. */
-export const loQueFalta = (p: PaisAhora): string => `De ${p.nombre} todavía no tenemos ${p.cortes.mira ? "" : "caminos cortados, "}aire, cortes de luz ni ríos.`;
+export function loQueFalta(p: PaisAhora): string {
+    const l = [p.cortes.mira ? "" : "caminos cortados", p.ambiente?.aire ? "" : "aire", p.ambiente?.radiacion ? "" : "radiación", p.ambiente?.vertidos ? "" : "aguas servidas", "cortes de luz"].filter(Boolean);
+    return `De ${p.nombre} todavía no tenemos ${l.join(", ")} ni ríos.`;
+}

@@ -16,9 +16,10 @@ import type { Lienzo, Pintura } from "../lienzo";
 import type { Campo } from "../malla";
 import type { Marca } from "../marcas";
 import { pintaCampoMundo, pintaFlechas, RAMPA_LLUVIA, RAMPA_TEMPERATURA_MUNDO } from "../pinturas";
-import { campoMundo, traeCuadro, useCampoMundo, usePais, usePlaneta, useTiempoMundo } from "./datos";
+import { campoMundo, traeCuadro, useCampoMundo, useLecturas, usePais, usePlaneta, useTiempoMundo } from "./datos";
 import { diceTiempo, esDeTiempo, filasDelMundo, itemCerca, loUltimo, marcasDelMundo, type FilaMundo, type VerMundo } from "./filas";
 import { FocosMundo } from "./focos";
+import { esDeAmbiente } from "./ambiente";
 import { filasDePais, loQueFalta } from "./pais";
 import { encuadra, traePaises, type Pais } from "./paises";
 import { pintaCortes, pintaGraves, pintaSismosMundo } from "./pinturas";
@@ -67,6 +68,7 @@ const ESCALAS: Partial<Record<DeTiempo, Escala>> = {
 /** Lo que hace falta para ver el mundo en el mapa de siempre. Mientras `ver` es null solo mira si hay un aviso de tsunami. */
 export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean, paises: readonly Pais[] | null): Mundo {
     const [ver, setVer] = useState<VerMundoTodo | null>(null), [iso, setIso] = useState<string | null>(null), [en, setEn] = useState<{ la: number; lo: number; z?: number; gps?: number; n?: string; id?: string } | null>(null), [desde, setDesde] = useState<Desde>("mapa"), [tarde, setTarde] = useState(false);
+    const lecturas = useLecturas(esDeAmbiente(ver) ? ver : null);
     const datos = usePlaneta((ver !== null && (!iso || ver === "fuego")) || tarde), suyo = usePais(ver === null ? null : iso), pais = useMemo(() => paises?.find((p) => p.iso === iso) ?? null, [paises, iso]);
     // Quien mira Chile también tiene que ver un aviso de tsunami. Se pide al final, cuando lo suyo ya bajó.
     useEffect(() => { const t = setTimeout(() => setTarde(true), 4000); return () => clearTimeout(t); }, []);
@@ -84,7 +86,7 @@ export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean, paises
     }, [andando, conTiempo, ultimo]);
     // La fila que se mira y su lista son de la hora elegida; las demás, de ahora.
     const viene = useMemo(() => (iso && conTiempo && cual && campo ? { id: conTiempo, campo, hora: horas[cual]! } : null), [iso, conTiempo, cual, campo, horas]);
-    const filas = useMemo(() => (!ver ? [] : iso ? filasDePais(suyo, ahoraMin(), viene) : filasDelMundo(datos, ahoraMin(), pronostico).map((f) => (f.id === conTiempo && cual ? filasDelMundo(datos, ahoraMin(), pronostico, base + cual).find((x) => x.id === f.id)! : f))), [ver, iso, suyo, viene, datos, pronostico, base, conTiempo, cual]);
+    const filas = useMemo(() => (!ver ? [] : iso ? filasDePais(suyo, ahoraMin(), viene, lecturas) : filasDelMundo(datos, ahoraMin(), pronostico, undefined, lecturas).map((f) => (f.id === conTiempo && cual ? filasDelMundo(datos, ahoraMin(), pronostico, base + cual).find((x) => x.id === f.id)! : f))), [ver, iso, suyo, viene, datos, lecturas, pronostico, base, conTiempo, cual]);
     const fila = filas.find((f) => f.id === ver), ultimos = useMemo(() => (ver === "todo" ? loUltimo(filas, ahoraMin()) : []), [ver, filas]), items = ver === "todo" ? ultimos.map((u) => u.x) : fila?.items;
     // El enlace lleva el punto y no el nombre: al abrirlo, vale lo que haya ahí. Un ciclón pudo moverse.
     const punto = en?.z ? (en as Punto) : null, elegido = en && !en.z && items ? (items.find((x) => x.id === en.id) ?? itemCerca(items, (x) => km(en.la, en.lo, x.la, x.lo), ver === "graves" ? 300 : iso ? 25 : 60)) : null;
@@ -176,7 +178,7 @@ export function AbiertaMundo({ mundo, ahora, ficha, alPais }: { mundo: Mundo; ah
             {t && <Horas horas={t.horas} paso={t.paso} ahora={ahora} corre={t.corre} escala={t.escala} alMover={t.mueve} alCorrer={t.corra} />}
             {f.id === "fuego" && mundo.conFuego.length > 0 && <Lista que="los" l={mundo.conFuego.map(({ pais, hoy, ayer }) => ({ id: pais.iso, n: pais.n, dice: num(hoy), flecha: cambio(hoy, ayer), al: () => alPais(pais) }))} />}
             {f.regla && f.items.length > 0 && <p className="mp-regla">{f.regla}{f.cuantos && <>: <b>{f.cuantos}</b></>}</p>}
-            <Lista que={f.id === "fuego" || esDeTiempo(f.id) ? "las" : "los"} abierta={f.calculado ? undefined : mundo.desde === "lista" ? (mundo.ficha?.id ?? null) : null} ficha={ficha} l={f.items.map((x) => ({ id: x.id, n: x.n, chico: x.chico, dice: x.dice, tono: f.id === "graves" ? x.tono : undefined, al: () => (mundo.ficha?.id === x.id && mundo.desde === "lista" ? mundo.suelta() : mundo.elige(x, "lista")) }))} />
+            <Lista que={f.id === "fuego" || esDeTiempo(f.id) ? "las" : "los"} abierta={f.calculado ? undefined : mundo.desde === "lista" ? (mundo.ficha?.id ?? null) : null} ficha={ficha} l={(f.tope ? f.items.slice(0, f.tope) : f.items).map((x) => ({ id: x.id, n: x.n, chico: x.chico, dice: x.dice, tono: f.id === "graves" ? x.tono : undefined, al: () => (mundo.ficha?.id === x.id && mundo.desde === "lista" ? mundo.suelta() : mundo.elige(x, "lista")) }))} />
             {f.deChile?.map((x) => <p key={x}>{sinCortes(x)}</p>)}
             {f.id === "graves" && <p>GDACS calcula el nivel en forma automática. No reemplaza a la autoridad de cada país.</p>}
             {f.id === "fuego" && <p>Un foco es calor visto por satélite: puede ser una quema agrícola, un volcán o gas que arde. Que el mapa esté vacío no significa que no haya incendios.</p>}

@@ -8,6 +8,7 @@ import { EDAD_MAX, SIN_DATO } from "../planeta/capas";
 import { nombrePais } from "../planeta/lugares";
 import type { EstacionPais, Estado, PaisAhora } from "../planeta/tipos";
 import type { Medido } from "../tipos";
+import { ambienteDe } from "./ambiente";
 import { aMinuto } from "./hora";
 import { deCortes, deSismos, estadoDe, memoria, type Memoria } from "./planeta";
 import type { Lectura } from "./reserva";
@@ -54,5 +55,6 @@ export async function paisAhora(iso: string, medidoEn: (k: ReadonlySet<string>) 
         graves: { ...eg, lista: g },
         cortes: { ...ec, mira, cerrados: mira ? (cerradosPorPais({ paises: [], lista: suyos })[iso] ?? 0) : 0, ayer: mira ? (deAyer(fotos.dato, t)?.cortes?.[iso] ?? null) : null, lista: mira ? suyos : [] },
         medido: { fuente: medido.fuente, estaciones: medido.estaciones.map((x): EstacionPais => { const [, n, la, lo, , p] = por.get(x.k)!; return { ...x, n, la, lo, p }; }).sort((a, b) => b.p - a.p).slice(0, ESTACIONES) },
+        ambiente: await ambienteDe(iso, m, t),
     };
 }

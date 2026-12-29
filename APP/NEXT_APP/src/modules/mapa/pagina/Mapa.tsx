@@ -67,6 +67,8 @@ const ahoraMin = () => Math.floor(Date.now() / 60_000);
 /** El minuto que corre: lo que dice «hace 5 min» no puede quedarse pegado. En el servidor todavía no hay hora. */
 const useAhora = () => useSyncExternalStore((f) => { const r = setInterval(f, 10_000); return () => clearInterval(r); }, ahoraMin, () => 0);
 
+/** Vigilancia de la calidad del agua, del DEIS: muestras de laboratorio de la Región Metropolitana y Valparaíso. */
+const MUESTRAS_DE_AGUA = "https://repositoriodeis.minsal.cl/Publicaciones/vigilancia_calidad_de_aguas.html";
 /** Con el movimiento apagado el viento se dibuja con flechas quietas. */
 const useQuieto = () => useSyncExternalStore((f) => { const m = matchMedia("(prefers-reduced-motion: reduce)"); m.addEventListener("change", f); addEventListener(MOVIMIENTO, f); return () => { m.removeEventListener("change", f); removeEventListener(MOVIMIENTO, f); }; }, sinMovimiento, () => true);
 
@@ -363,6 +365,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
                         : <>{deTodo.length > 0 ? <Lista cuantas={6} que="los" abierta={enLista ? (tocado?.id ?? null) : null} ficha={suya} l={deTodo.map((x) => ({ id: x.id, glifo: x.de, nivel: x.tono, n: x.n, chico: x.dice, dice: x.t === null ? "" : hace(x.t, ahora), al: () => alMarca(x, true) }))} /> : <p className={esperan ? "mp-baja mp-espera" : undefined}>{esperan ? BAJANDO : "Nada importante en 24 horas."}</p>}
                             {fallan.length > 0 && <p>Sin datos por ahora de {new Intl.ListFormat("es").format(fallan)}.</p>}
                             <p>De los caminos cortados en Chile todavía no hay una fuente que se pueda usar.</p></>}
+                    {!mundo.ver && <p>No encontramos radiación ni agua contaminada medidas en vivo en Chile. El Ministerio de Salud publica <a href={MUESTRAS_DE_AGUA} target="_blank" rel="noopener noreferrer">muestras de agua de Santiago y Valparaíso</a>, con días de atraso.</p>}
                     <p>Esto no es una alerta oficial. <a href="/emergencia">Qué hacer en una emergencia</a></p>
                 </div>}
                 {!mundo.ver && <Suelo fondo={fondo} falta={falta} alElegir={(f) => { setFondo(f); setFalta("nada"); setAviso(""); }} />}

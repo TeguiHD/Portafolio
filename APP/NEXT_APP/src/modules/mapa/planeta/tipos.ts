@@ -1,5 +1,7 @@
 /** Lo que entrega /api/mapa/planeta: qué pasa en todo el mundo. */
 import type { CorteDicho, CorteMundo } from "../cortes/tipos-mundo";
+import type { Que } from "../ambiente/tipos";
+import type { Resumen } from "../ambiente/resumen";
 import type { Fuente, Medicion, Minuto } from "../tipos";
 import type { Zona } from "./paquete";
 import type { TiempoMundo } from "./tiempo-capas";
@@ -48,6 +50,8 @@ export interface Planeta {
     tsunami: Estado & { avisos: Vigente[] };
     fuego: Fuego;
     cortes: CortesPlaneta;
+    /** Solo lo que alguien mide y publica con permiso de uso. */
+    ambiente?: Partial<Record<Que, Resumen>>;
 }
 /** Lo que entrega /api/mapa/planeta/tiempo. `hasta` es la hora de la corrida. */
 export interface TiempoPlaneta extends Estado { tiempo: TiempoMundo | null }
@@ -65,4 +69,6 @@ export interface PaisAhora {
     /** `mira`: ese país publica sus cortes con permiso de uso. Si no, no se sabe si hay. */
     cortes: Estado & { mira: boolean; cerrados: number; ayer: number | null; lista: CorteMundo[] };
     medido: { fuente: Fuente; estaciones: EstacionPais[] };
+    /** Lo que falta aquí es que ese país no lo publica con permiso de uso. */
+    ambiente?: Partial<Record<Que, Resumen>>;
 }

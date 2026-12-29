@@ -71,13 +71,17 @@ export class Notas implements Pintura {
     alto(c: CanvasRenderingContext2D, m: Lienzo): void {
         // Lo que queda detrás de los nombres, como el aeropuerto de Juan Fernández, va solo en la lista.
         const l = this.pon(m), tapa = l.some((q) => q.mar) ? { o: Math.min(...l.map((q) => q.caja[0])), e: l[0]!.caja[2] } : null, { n, v, t } = this.letra(m), k = m.colores;
-        if (!this.soloNombres) for (const x of this.marcas) {
-            // El rombo y la señal de no pasar los dibuja su propia capa.
-            if (x.de === "graves" || x.de === "cortes") continue;
+        // El rombo y la señal de no pasar los dibuja su propia capa.
+        const puntos = this.soloNombres ? [] : this.marcas.flatMap((x) => {
+            if (x.de === "graves" || x.de === "cortes") return [];
             const [px, py] = m.aPantalla(x.la, x.lo);
-            if (px < -20 || py < -20 || px > m.w + 20 || py > m.h + 20 || (tapa && px > tapa.o - 8 && px < tapa.e + 8)) continue;
-            c.beginPath(); c.arc(px, py, x.hueca ? 4 : 4.5, 0, Math.PI * 2);
-            c.fillStyle = x.hueca ? k.tierra : k[x.tono]; c.fill(); c.lineWidth = x.hueca ? 2 : 1.5; c.strokeStyle = x.hueca ? k[x.tono] : k.tierra; c.stroke();
+            return px < -20 || py < -20 || px > m.w + 20 || py > m.h + 20 || (tapa && px > tapa.o - 8 && px < tapa.e + 8) ? [] : [{ x, px, py }];
+        });
+        // Con mil estaciones a la vista el punto va más chico: si no, son una sola mancha. Al acercar el mapa quedan menos y vuelve a su tamaño.
+        const chico = puntos.length > 400 ? 0.45 : puntos.length > 150 ? 0.7 : 1;
+        for (const { x, px, py } of puntos) {
+            c.beginPath(); c.arc(px, py, (x.hueca ? 4 : 4.5) * chico, 0, Math.PI * 2);
+            c.fillStyle = x.hueca ? k.tierra : k[x.tono]; c.fill(); c.lineWidth = (x.hueca ? 2 : 1.5) * chico; c.strokeStyle = x.hueca ? k[x.tono] : k.tierra; c.stroke();
         }
         c.textBaseline = "middle"; c.textAlign = "left"; c.lineJoin = "round";
         for (const { x, caja, px, py, mar, n: nombre, av } of l) {
