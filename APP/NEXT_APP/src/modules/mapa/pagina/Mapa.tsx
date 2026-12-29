@@ -34,7 +34,8 @@ export interface Lugar { n: string; la: number; lo: number; comuna: number; /** 
 type Centro = readonly [codigo: number, nombre: string, la: number, lo: number];
 interface Props { contorno: Contorno; centros: readonly Centro[]; norma: number }
 
-const CHILE = { la: -37.2, lo: -71.6 };
+/** El centro entre Arica y el cabo de Hornos en el mapa, y el acercamiento con que caben los dos en `alto` píxeles. */
+const CHILE = { la: -39.4, lo: -71.6 }, deArriba = (alto: number) => Math.min(4.8, Math.log2((alto * 0.94) / (0.1392 * 256)));
 const CIUDADES = [["Arica", -18.48], ["Antofagasta", -23.65], ["Santiago", -33.45], ["Puerto Montt", -41.47], ["Punta Arenas", -53.16]] as const;
 const CON_HORA: readonly Indicador[] = ["viento", "temperatura", "lluvia"];
 const TONO = { fuego: "fuego", viento: "viento", temperatura: "fuego", lluvia: "agua", aire: "aire", luz: "luz", rios: "agua", sismos: "sismo" } as const;
@@ -134,7 +135,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
         // Quien pasa de largo ve cómo se usa el mapa, dos veces y no más.
         let avisos = 0, oculta: ReturnType<typeof setTimeout> | undefined;
         const l = tela.current!, m = new Lienzo(l, {
-            centro: [CHILE.la, CHILE.lo], zoom: l.clientWidth < 600 ? 4.1 : 4.6, contorno, url: (parte, z, x, y) => `/api/mapa/mundo/${parte}/${z}/${x}/${y}.gz`, alTocar: (la, lo) => alTocar(la, lo), alListo: () => cruza.current(),
+            centro: [CHILE.la, CHILE.lo], zoom: deArriba(l.clientHeight), contorno, url: (parte, z, x, y) => `/api/mapa/mundo/${parte}/${z}/${x}/${y}.gz`, alTocar: (la, lo) => alTocar(la, lo), alListo: () => cruza.current(),
             alMover: (x) => { if (ajena.current) ajena.current.hidden = !x.ajena; if (sin.current) sin.current.hidden = !x.sinCalles; const p = panel.current; if (p) { p.style.setProperty("--v0", String(enTira(x.aMundo(0, 0)[0]))); p.style.setProperty("--v1", String(enTira(x.aMundo(0, x.h)[0]))); marcaVista(p, x); } },
             alPasar: (la, lo) => { panel.current?.style.setProperty("--pasa", `${(enTira(la) * 100).toFixed(2)}%`); panel.current?.style.setProperty("--wpasa", `${(enTiraMundo(lo) * 100).toFixed(2)}%`); escribe.current(la, lo); },
             alSeguir: (con) => { const p = como.current; if (!p || avisos++ > 1) return; p.textContent = con === "rueda" ? "Haz clic en el mapa para acercar con la rueda" : "Toca el mapa para moverlo con un dedo"; p.dataset.ve = ""; clearTimeout(oculta); oculta = setTimeout(() => { delete p.dataset.ve; }, 1800); },
@@ -233,7 +234,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
     const andando = corre && conHora && paso < ultimo;
     const alZona = (z: Zona) => { toque.current++; setAviso(""); setLugar({ n: z.n, la: z.la, lo: z.lo, comuna: z.comuna }); mapa.current?.va(z.la, z.lo, 9); };
     const alcanza = (todo: boolean) => { setAviso(""); if (!todo) { aChile(); vuelve(); return; } toque.current++; setCorre(false); setLugar(null); setRelave(null); mundo.abre(); };
-    const vuelve = () => { toque.current++; setLugar(null); mapa.current?.va(CHILE.la, CHILE.lo, tela.current!.clientWidth < 600 ? 4.1 : 4.6); };
+    const vuelve = () => { toque.current++; setLugar(null); mapa.current?.va(CHILE.la, CHILE.lo, deArriba(tela.current!.clientHeight)); };
     /** Tocar una raya de la tira lleva a lo que marca; tocar un perfil, a esa latitud. */
     const tocaTira = (f: Fila, e: React.MouseEvent) => {
         const c = (e.target as HTMLElement).closest(".mp-tira")?.getBoundingClientRect(), m = mapa.current;
@@ -269,7 +270,8 @@ export function Mapa({ contorno, centros, norma }: Props) {
                 <div className="mp-donde">{mundo.elegido ? <><h2>{mundo.elegido.titulo}</h2><button type="button" className="boton linea" onClick={() => { foco.current = true; mundo.abre(); }}>Todo el mundo</button></>
                     : lugar ? <><h2>{lugar.n}</h2><button type="button" className="boton linea" onClick={() => { foco.current = true; vuelve(); }}>Todo Chile</button></> : <Alcance mundo={mundo.ver !== null} alElegir={alcanza} foco={foco} />}<Compartir ruta={`/mapa${enlace}`} titulo={mundo.ver ? `${NOMBRES_MUNDO[mundo.ver]} en todo el mundo` : `${NOMBRES[ver]} en ${lugar?.n ?? "Chile"}`} /></div>
                 {mundo.ver ? <Planeta mundo={mundo} /> : <>
-                <Tsunamis avisos={mundo.avisos} />
+                {/* Los del otro centro son para Alaska y Norteamérica: mirando Chile alarmarían sin motivo. */}
+                <Tsunamis avisos={mundo.avisos.filter((a) => a.de.includes("PTWC"))} />
                 {lugar && <p className="mp-sitio">{cruce?.de === lugar && cruce.dice && <b>{lugar.gps === undefined ? "" : "Cerca de "}{cruce.dice}. </b>}{sitio?.de === lugar ? sinCortes(sitio.dice) : ""}</p>}
                 <Suelo fondo={fondo} falta={falta} alElegir={(f) => { setFondo(f); setFalta("nada"); setAviso(""); }} relave={relave} />
                 {indice && <Cuando fechas={fechas} {...limitesDe(indice)} alCambiar={(f) => { setFechas(f); setPaso(0); setCorre(false); setTodas(false); if (f && !fichaDe(indice, ver)) setVer("lluvia"); }} />}

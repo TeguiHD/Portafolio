@@ -101,5 +101,6 @@
 .mp-suelo p { grid-column: 1 / -1; margin: 0; color: var(--mut); } .mp-suelo b { color: var(--txt); } .mp-suelo a { color: inherit; text-underline-offset: 3px; }
 .mp-escala { display: flex; flex-wrap: wrap; justify-content: space-between; max-width: 420px; font-variant-numeric: tabular-nums; } .mp-escala i { flex: 0 0 100%; height: 8px; margin-bottom: 4px; border-radius: 4px; }
 .mp-muestras { display: flex; flex-wrap: wrap; gap: 2px 16px; } .mp-muestras i { display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 3px; vertical-align: -1px; }
+.mp-sitio b { color: var(--txt); font-weight: 600; }
 .mp-sitio { min-height: 1.4em; margin: 0; color: var(--mut); font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .mp-zonas small { display: block; color: var(--mut); font-size: 14px; } .mp-zonas li button { text-align: left; }

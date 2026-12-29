@@ -165,3 +165,21 @@ test("con los relaves de fondo, tocar uno dice cuál es sin decir si es seguro",
     await expect(async () => { await tela.click({ position: { x: c.width / 2, y: c.height / 2 } }); await expect(panel).toContainText("Tranque Uno, faena La Faena, en Taltal. Abandonado, con 1,3 millones de m³ autorizados.", { timeout: 1000 }); }).toPass({ timeout: 15_000 });
     await expect(panel.getByRole("link", { name: "Hasta dónde llega un derrame" })).toHaveAttribute("href", "/investigacion/relaves"); await expect(panel).toContainText("no dice si es seguro");
 });
+
+test("«saltar al contenido» no borra la vista que se había elegido", async ({ page }) => {
+    await abre(page, "#ver=luz&en=-33.45000,-70.66000&z=15"); await expect(lugar(page)).toHaveText("Santiago"); await expect(elige(page, "Luz")).toBeChecked();
+    await page.evaluate(() => { location.hash = "contenido"; }); await page.waitForTimeout(300);
+    await expect(lugar(page)).toHaveText("Santiago"); await expect(elige(page, "Luz")).toBeChecked();
+});
+
+test("de cerca se dice la esquina con las calles que el mapa ya bajó, y el enlace guarda el punto exacto", async ({ page }) => {
+    test.skip(!(await page.request.get("/api/mapa/mundo/calles/14/4976/9811.gz")).ok(), "este servidor no tiene los mapas de calles");
+    await page.goto("/mapa#en=-33.43721,-70.65052&z=16"); await expect(lugar(page)).toHaveText("Santiago");
+    await expect(page.locator(".mp-sitio b")).toHaveText(/21 de Mayo/, { timeout: 15_000 }); expect(new URL(page.url()).hash).toBe("#en=-33.43721,-70.65052&z=16");
+});
+
+test("fuera de Chile, de cerca, dice que ahí no hay calles", async ({ page }) => {
+    await page.route("**/api/mapa/mundo/**", (r) => (/\/calles\/([89]|1\d)\//.test(r.request().url()) ? r.fulfill({ status: 404, body: "" }) : r.continue()));
+    await page.goto("/mapa#en=-33.43721,-70.65052&z=16"); await expect(page.locator(".mp-sin")).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Todo Chile" }).click(); await expect(page.locator(".mp-sin")).toBeHidden();
+});

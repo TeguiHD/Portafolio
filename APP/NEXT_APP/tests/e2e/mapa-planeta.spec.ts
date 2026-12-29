@@ -40,7 +40,7 @@ const alcance = (page: Page, n: "Chile" | "Todo el mundo") => page.locator(".mp-
 const elige = (page: Page, n: string) => page.locator(".mp-mundo").getByRole("radio", { name: new RegExp(`^${n}`) });
 const lineas = (page: Page) => page.locator(".mp-mundo .mp-zonas li button"), titulo = (page: Page) => page.locator(".mp-donde h2"), hash = (page: Page) => decodeURIComponent(new URL(page.url()).hash);
 
-test("se pasa a todo el mundo y se vuelve; mirando Chile no se pide nada del mundo", async ({ page }) => {
+test("se pasa a todo el mundo y se vuelve; mirando Chile no se baja nada del mundo hasta el final", async ({ page }) => {
     const pedidos = await abre(page);
     await expect(alcance(page, "Chile")).toBeChecked(); await expect(titulo(page)).toHaveText("Todo Chile"); expect(pedidos).toEqual([]);
     await page.locator(".mp-alcance").getByText("Todo el mundo").click();
@@ -119,4 +119,11 @@ for (const ancho of [320, 390, 768, 1280]) test(`a ${ancho} px el mundo cabe y n
         expect(await page.locator(".mp-nombre, .mp-cifra, .mp-nota, .mp-donde h2, .mp-alcance span").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)), n).toEqual([]);
     }
     for (const l of await page.locator(".mp-alcance label").all()) { const c = (await l.boundingBox())!; expect(c.height).toBeGreaterThanOrEqual(44); }
+});
+
+test("mirando Chile también se ve un aviso de tsunami del Pacífico, y no uno que es para Alaska", async ({ page }) => {
+    const uno = { titulo: "Aviso de tsunami", emitido: T - 30, hasta: T + 300, enlace: "https://www.tsunami.gov/" };
+    const pedidos = await abre(page, "", { ...planeta, tsunami: { ...planeta.tsunami, avisos: [{ ...uno, id: "a", de: "Centro del Pacífico (PTWC)" }, { ...uno, id: "b", de: "Centro de Alaska (NTWC)" }] } });
+    const aviso = page.locator(".mp-tsunami"); await expect(aviso).toHaveCount(1, { timeout: 12_000 }); await expect(aviso).toContainText("PTWC"); await expect(aviso.getByRole("link", { name: "Qué hacer" })).toHaveAttribute("href", "/emergencia");
+    expect(pedidos).toEqual(["/api/mapa/planeta"]);
 });
