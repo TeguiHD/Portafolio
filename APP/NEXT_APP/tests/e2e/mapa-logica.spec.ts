@@ -149,7 +149,7 @@ test("al partir, el servidor espera lo suficiente cada conexión", () => {
 
 // — Focos —
 const CABEZA = "latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,confidence,version,bright_ti5,frp,daynight";
-const fila = (la: number, lo: number, t: number, frp = 5) => { const d = new Date(t).toISOString(); return `${la},${lo},330.1,0.4,0.4,${d.slice(0, 10)},${d.slice(11, 13)}${d.slice(14, 16)},N20,nominal,2.0NRT,290.2,${frp},D`; };
+const fila = (la: number, lo: number, t: number, frp = 5, confianza = "nominal", dia = "D") => { const d = new Date(t).toISOString(); return `${la},${lo},330.1,0.4,0.4,${d.slice(0, 10)},${d.slice(11, 13)}${d.slice(14, 16)},N20,${confianza},2.0NRT,290.2,${frp},${dia}`; };
 const lectura = (dato: PasadaSatelite | null, falla = false): Lectura<PasadaSatelite> => ({ dato, revisado: dato ? AHORA - 5 * 60_000 : null, falla }), SIN_VIENTO = { fuente: { visto: null, revisado: null, falla: true }, en: () => null };
 test("focos: el archivo «24h» trae focos de 37 horas y no pasan; tampoco los de Argentina ni los de una hora futura", () => {
     const p = leerFirms([CABEZA, fila(-37.8, -72.71, AHORA - 37 * HORA), fila(-37.8, -72.71, AHORA - 2 * HORA), fila(-37.81, -72.71, AHORA - 24 * HORA + 60_000), fila(-32.89, -68.83, AHORA - HORA), fila(-37.8, -72.71, AHORA + 3 * HORA), "", "basura"].join("\r\n"), MIN);
@@ -159,9 +159,17 @@ test("focos: el archivo «24h» trae focos de 37 horas y no pasan; tampoco los d
     expect(h.fuentes.focos).toEqual({ visto: aMinuto(AHORA - HORA), revisado: MIN - 5, falla: true });
 });
 test("focos: columnas en otro orden se leen por nombre; si falta una, lo dice", () => {
-    const p = leerFirms("frp,acq_time,acq_date,longitude,latitude\n12.5,48,2026-12-28,-72.71,-37.8", MIN); expect(p.focos[0]).toMatchObject({ la: -37.8, lo: -72.71, frp: 12.5, t: aMinuto(Date.UTC(2026, 11, 28, 0, 48)) });
-    expect(() => leerFirms("latitude,longitude,acq_date,frp\n-37,-72,2026-12-28,3", MIN)).toThrow("FIRMS: faltan columnas (acq_time)");
+    const p = leerFirms("frp,acq_time,acq_date,longitude,latitude,daynight,confidence\n12.5,48,2026-12-28,-72.71,-37.8,N,high", MIN); expect(p.focos[0]).toMatchObject({ la: -37.8, lo: -72.71, frp: 12.5, t: aMinuto(Date.UTC(2026, 11, 28, 0, 48)) });
+    expect(() => leerFirms("latitude,longitude,acq_date,frp,confidence,daynight\n-37,-72,2026-12-28,3,nominal,D", MIN)).toThrow("FIRMS: faltan columnas (acq_time)");
     expect(() => leerFirms("<html>Mantenimiento</html>", MIN)).toThrow(/faltan columnas/);
+});
+test("focos: el reflejo del sol en el desierto no es un incendio", () => {
+    // El 28-12-2026 el mapa mostraba «Inca de Oro» (tres lecturas de baja confianza) y «Vallenar» (un parque solar) como fuego.
+    const h = (f: string[]) => armarHoy([lectura(leerFirms([CABEZA, ...f].join("\n"), MIN))], SIN_VIENTO, MIN), t = AHORA - 2 * HORA;
+    expect(h([fila(-26.967, -69.834, t, 12, "low"), fila(-26.969, -69.844, t, 21, "low"), fila(-37.8, -72.71, t, 5, "12")]).lugares, "12 de 100 es la baja de MODIS").toEqual([]);
+    expect(h([fila(-28.60405, -70.79035, t, 8)])).toMatchObject({ fijas: 1, lugares: [] });
+    expect(h([fila(-28.60405, -70.79035, t, 8, "nominal", "N")]).lugares, "de noche no hay sol: eso sí es calor").toHaveLength(1);
+    expect(h([fila(-37.8, -72.71, t, 5, "64")]).lugares).toHaveLength(1); expect(leerFirms([CABEZA, fila(-26.967, -69.834, t, 12, "low")].join("\n"), MIN).visto, "aunque no se muestre, dice que el satélite pasó").toBe(aMinuto(t));
 });
 test("focos: el borde, Isla de Pascua y los sitios que siempre están calientes", () => {
     const p = leerFirms([CABEZA, fila(-27.13, -109.35, AHORA - HORA), fila(-33.03, -71.632, AHORA - HORA), fila(-33, -72.5, AHORA - HORA), fila(-52.94, -70.81, AHORA - HORA)].join("\n"), MIN);

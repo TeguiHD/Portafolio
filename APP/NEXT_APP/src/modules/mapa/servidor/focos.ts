@@ -1,6 +1,6 @@
 import type { Fuente, Hoy, Lugar, Minuto } from "../tipos";
 import { km } from "../geo";
-import { comunas, cercaDe, esFija } from "./datos";
+import { comunas, cercaDe, esFija, esReflejo } from "./datos";
 import { aMinuto } from "./hora";
 import { pedirTexto, type Pedir } from "./red";
 import type { Lectura } from "./reserva";
@@ -15,7 +15,9 @@ export const SATELITES = [
     { n: "NOAA-21", url: `${RAIZ}noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_24h.csv` },
     { n: "MODIS", url: `${RAIZ}modis-c6.1/csv/MODIS_C6_1_South_America_24h.csv` },
 ] as const;
-const COLUMNAS = ["latitude", "longitude", "acq_date", "acq_time", "frp"] as const;
+const COLUMNAS = ["latitude", "longitude", "acq_date", "acq_time", "frp", "confidence", "daynight"] as const;
+/** VIIRS la escribe con palabras y MODIS de 0 a 100. La NASA dice que la baja, de día, suele ser el reflejo del sol: no se muestra como fuego. */
+const dudosa = (c: string) => /^l/i.test(c) || (c !== "" && Number(c) < 30);
 export const DIA = 1440, SEPARACION_KM = 2.5;
 
 /**
@@ -35,8 +37,8 @@ export function leerFirms(csv: string, ahora: Minuto): PasadaSatelite {
         const t = aMinuto(Date.UTC(+f[1]!, +f[2]! - 1, +f[3]!, +h.slice(0, 2), +h.slice(2)));
         if (t > ahora + 10) continue; // una hora futura es un error de la fuente
         if (visto === null || t > visto) visto = t;
-        if (la > -17 || la < -57 || lo < -110 || lo > -66 || !comunas.de(la, lo, 1)) continue;
-        focos.push({ la, lo, t, frp: Number.isFinite(frp) ? Math.max(0, frp) : 0, fija: esFija(la, lo) });
+        if (la > -17 || la < -57 || lo < -110 || lo > -66 || dudosa(c[donde[5]!]?.trim() ?? "") || !comunas.de(la, lo, 1)) continue;
+        focos.push({ la, lo, t, frp: Number.isFinite(frp) ? Math.max(0, frp) : 0, fija: esFija(la, lo) || (c[donde[6]!]?.trim() === "D" && esReflejo(la, lo)) });
     }
     return { visto, focos };
 }
