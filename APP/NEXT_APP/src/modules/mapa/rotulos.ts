@@ -20,6 +20,8 @@ export interface Pedido {
     derecho?: boolean;
     /** Si el lugar está tomado, puede subir o bajar de a tantos píxeles. */
     corre?: number;
+    /** Y si arriba y abajo tampoco cabe, va al lado, a tantos píxeles de su punto. */
+    alLado?: number;
     /** Lo que lleva además del texto: un ícono de este ancho, que va aunque el nombre no quepa. */
     icono?: { k: number; lado: number };
 }
@@ -225,7 +227,8 @@ export function* colocando({ pedidos, medidas: m, estilos, area, vista, tapado =
     const ponPunto = (g: Grupo, p: Pedido) => {
         if (repetido(g, p)) return;
         // El nombre de un país puede correrse un poco: así no se pierde por la capital.
-        for (const t of p.textos) { const ancho = m.ancho(t, p.e); for (const k of p.corre ? [0, 1, -1, 2, -2] : [0]) if (intenta(g, { t, e: p.e, x: p.x, y: p.y + k * (p.corre ?? 0), giro: 0, ancho, dx: 0, dy: k * (p.corre ?? 0) }, area)) return; }
+        const { corre: k = 0, alLado: o } = p;
+        for (const t of p.textos) { const ancho = m.ancho(t, p.e), l = (o ?? 0) + ancho / 2; for (const [x, y] of ([[0, 0], [0, k], [0, -k], [0, 2 * k], [0, -2 * k], [-l, 0], [l, 0]] as const).slice(0, o ? 7 : k ? 5 : 1)) if (intenta(g, { t, e: p.e, x: p.x + x, y: p.y + y, giro: 0, ancho, dx: x, dy: y }, area)) return; }
     };
     /** Busca sitio a lo largo de la línea, dentro del marco. Con `todos`, uno cada `separa` píxeles; si no, uno y basta. */
     const ponLinea = (g: Grupo, p: Pedido, marco: Marco, todos: boolean): boolean => {

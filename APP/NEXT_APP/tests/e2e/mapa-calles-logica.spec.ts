@@ -172,6 +172,14 @@ test.describe("los nombres", () => {
         // Y si el hospital ya no está, su nombre tampoco.
         expect(coloca({ pedidos: [], medidas, estilos: conServicio, area, vista: area, previos: a })).toEqual([]);
     });
+    test("la capital no se pierde por un foco encima: se corre, o va al lado", () => {
+        const santiago: Pedido = { textos: ["Santiago"], e: "punto", peso: 9, x: 400, y: 400, corre: 14, alLado: 16 }, pon = (p: Pedido, tapado: [number, number, number, number][]) => coloca({ pedidos: [p], medidas, estilos, area, vista: area, tapado }).map((q) => [q.x - 400, q.y - 400]);
+        expect(pon(santiago, [])).toEqual([[0, 0]]); expect(pon(santiago, [[388, 370, 412, 400]])).toEqual([[0, 14]]);
+        // Una columna de focos: al lado, y su orilla queda a 16 px del punto.
+        expect(pon(santiago, [[388, 300, 412, 500]])).toEqual([[-(16 + 8 * 3.5), 0]]);
+        // Un pueblo cualquiera no se corre: su nombre quedaría en otra parte.
+        expect(pon({ ...santiago, corre: undefined, alLado: undefined }, [[388, 300, 412, 500]])).toEqual([]);
+    });
     test("dos pueblos lejanos con el mismo nombre se escriben los dos; el mismo pedazo de parque repetido al lado, una vez", () => {
         const sitio = (x: number): Pedido => ({ textos: ["San Pedro"], e: "sitio", peso: 1, x, y: 300 }), pon = (...x: number[]) => coloca({ pedidos: x.map(sitio), medidas, estilos: { sitio: { alto: 14, aire: 4, separa: 300 } }, area, vista: area }).length;
         expect(pon(100, 700)).toBe(2); expect(pon(100, 250)).toBe(1); expect(pon(100, 100)).toBe(1);

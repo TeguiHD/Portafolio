@@ -55,8 +55,8 @@ export function pedidosDe(l: readonly Puesta[], casas: readonly Puesta[], z: num
             if (g.k === 1) { if (z < 7.5) punto("pais", g.n, (z < 5 ? 1000 : 700) + (g.n === NUESTRO ? 100 : g.r), X, Y, { corre: z < 2 ? 0 : z < 3.5 ? 8 : 17 }); }
             else if (g.k === 2) { if (z >= 5 && z < 8.5) punto("region", g.n, 300, X, Y); }
             else if (g.k === 4) { if (z >= 12.5 && z < 16.5) punto("barrio", g.n, 300 + g.r, X, Y); }
-            // De cerca, el nombre de la ciudad ya no dice nada y taparía las calles.
-            else if (z < (g.r >= 11 ? 13.6 : g.r >= 8 ? 14.6 : 16)) punto(g.c === 1 || g.r >= 13 ? "capital" : g.r >= 10 ? "ciudad" : "pueblo", g.n, 500 + g.r * 10 + (g.c === 1 ? 300 : g.c ? 15 : 0), X, Y, g.c === 1 ? { corre: 14 } : undefined);
+            // De cerca, el nombre de la ciudad ya no dice nada y taparía las calles. Una capital puede correrse un poco: si no, Santiago borra a Valparaíso.
+            else if (z < (g.r >= 11 ? 13.6 : g.r >= 8 ? 14.6 : 16)) punto(g.c === 1 || g.r >= 13 ? "capital" : g.r >= 10 ? "ciudad" : "pueblo", g.n, 500 + g.r * 10 + (g.c === 1 ? 300 : g.c ? 15 : 0), X, Y, g.c === 1 ? { corre: 14, alLado: 16 } : g.c ? { corre: 7 } : undefined);
         }
         for (const g of d.aguas) if (g.k === 1 ? z < 9 : z >= 9.5) punto("agua", g.n, g.k === 1 ? 420 : 280, x + g.x * s, y + g.y * s);
         for (const g of d.puntos) {
