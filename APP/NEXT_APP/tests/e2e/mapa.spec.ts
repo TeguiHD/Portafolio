@@ -126,7 +126,7 @@ test("si una fuente rechaza un pedido por un momento, se vuelve a pedir sola", a
     const veces = { lluvia: 0, luz: 0 };
     await abre(page);
     await page.route(/\/api\/mapa\/(luz$|tiempo\/.*lluvia)/, (r) => { const k = r.request().url().includes("lluvia") ? "lluvia" : "luz"; return ++veces[k] === 1 ? r.fulfill({ status: 429, body: "" }) : r.fallback(); });
-    await page.reload(); await expect(fila(page, "Lluvia")).toContainText("Sin datos por ahora");
+    await page.reload(); await expect(fila(page, "Lluvia")).toContainText("Sin datos");
     await expect(fila(page, "Lluvia").locator(".mp-cifra b"), "vuelve sin recargar").toHaveCount(1, { timeout: 12_000 }); await expect(fila(page, "Luz").locator(".mp-cifra b")).toHaveCount(1, { timeout: 30_000 });
     expect(veces.lluvia, "sin insistir de más").toBeLessThanOrEqual(3); expect(veces.luz).toBe(2);
 });
@@ -236,4 +236,9 @@ test.describe("las calles de fuera de Chile", () => {
         const pedidas = await conOfm(page, { status: 503, body: "" }); await cortaPropias(page); await page.addInitScript(() => localStorage.setItem("mapa-calles-afuera", "si")); await page.goto(TOKIO);
         await expect(page.locator(".mp-sin")).toBeVisible({ timeout: 15_000 }); await expect(page.locator(".mp-sin")).toContainText("Las calles no llegaron"); expect(pedidas.length).toBeGreaterThan(0); const n = pedidas.length; await page.waitForTimeout(3000); expect(pedidas.length).toBe(n);
     });
+});
+
+test("en el teléfono, el filtro que trae el enlace queda entero a la vista aunque las cifras lleguen después", async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 1000 }); await abre(page, "#ver=sismos"); await expect(fila(page, "Sismos").locator(".mp-cifra b")).toHaveText("4,6");
+    await expect(page.locator(".mp-fila", { has: page.locator("input:checked") })).toBeInViewport({ ratio: 1 });
 });

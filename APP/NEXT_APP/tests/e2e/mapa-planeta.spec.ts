@@ -113,7 +113,7 @@ test("buscar una comuna desde el mundo vuelve a Chile", async ({ page }) => {
 test("sin datos lo dice y no muestra un cero; en fuego, que el mapa vacío no es que no haya incendios", async ({ page }) => {
     const sin: Planeta = { ...planeta, graves: { ...falta("No hay dato de lo más grave."), lista: [] }, sismos: { ...falta("No hay dato de sismos."), lista: [] }, fuego: { ...planeta.fuego, ...falta("No hay dato de focos."), v: null, total: 0, zonas: [] }, cortes: { ...planeta.cortes, ...falta("No hay dato de cortes."), cerrados: 0, aMedias: 0, obras: 0, sinLugar: 0, paises: [], lista: [], aChile: [] } };
     await abre(page, "#mundo=fuego", sin);
-    await expect(page.locator(".mp-filas .mp-cifra")).toHaveText([...Array(4).fill(/Sin datos por ahora/), /40/, /88/, /24/]); await expect(page.locator(".mp-filas .mp-cifra b"), "solo el pronóstico, que llega aparte").toHaveCount(3);
+    await expect(page.locator(".mp-filas .mp-cifra")).toHaveText([...Array(4).fill("Sin datos"), /40/, /88/, /24/]); await expect(page.locator(".mp-filas .mp-cifra b"), "solo el pronóstico, que llega aparte").toHaveCount(3);
     await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No hay dato de focos."); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("Que el mapa esté vacío no significa que no haya incendios.");
 });
 

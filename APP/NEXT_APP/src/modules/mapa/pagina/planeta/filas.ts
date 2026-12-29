@@ -173,8 +173,8 @@ export function itemCerca<T extends { la: number; lo: number }>(l: readonly T[],
     return mejor;
 }
 
-/** «a 45 km de Tokio, Japón» queda en «Tokio». */
-const lugarCorto = (d: string) => d.replace(/^(a [\d.,]+ km (del?|al [a-zñ]+ de) |cerca de |en )/i, "").split(",")[0]!.trim();
+/** «a 45 km de Tokio, Japón» queda en «Tokio». A más de 300 km el nombre de la ciudad engaña: queda solo la cifra, y la distancia se lee en la lista. */
+const lugarCorto = (d: string) => Number(/^a ([\d.]+)(?:,\d+)? km /i.exec(d)?.[1]!.replaceAll(".", "") ?? 0) > 300 ? "" : d.replace(/^(a [\d.,]+ km (del?|al [a-zñ]+ de) |cerca de |en )/i, "").split(",")[0]!.trim();
 /** Lo que se escribe junto a cada punto del mapa. Los caminos cortados solo se marcan: son cientos y su nombre no cabe. */
 export function marcasDelMundo(f: FilaMundo | undefined): Marca[] {
     if (!f || f.id === "cortes") return [];

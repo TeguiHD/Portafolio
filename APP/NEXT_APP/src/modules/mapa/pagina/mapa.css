@@ -30,7 +30,7 @@
 .mp-titulo .compartir { margin-right: -14px; } .mp-titulo { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .viva .mp-titulo h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 .mp-donde { display: flex; align-items: center; gap: 12px; min-height: 46px; } .viva .mp-donde h2 { margin: 0 auto 0 0; font-size: 24px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; } .viva .mp-donde .boton { padding: 9px 15px; font-size: 15px; white-space: nowrap; flex: none; }
 .mp-busca { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; margin: 4px 0 0; }
-.mp-busca input { grid-area: 1 / 1; min-width: 0; width: 100%; height: 46px; padding: 0 42px 0 12px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; font-size: 16px; } .mp-busca input::placeholder { color: var(--mut); opacity: 1; } .mp-busca input::-webkit-calendar-picker-indicator { display: none !important; }
+.mp-busca input { grid-area: 1 / 1; min-width: 0; width: 100%; height: 46px; padding: 0 42px 0 12px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; font-size: 16px; } .mp-busca input::placeholder { color: var(--mut); opacity: 1; } .mp-busca input:placeholder-shown { text-overflow: ellipsis; } .mp-busca input::-webkit-calendar-picker-indicator { display: none !important; }
 .mp-lupa { grid-area: 1 / 1; justify-self: end; display: grid; place-items: center; width: 44px; height: 46px; padding: 0; border: 0; background: none; color: var(--txt); cursor: pointer; }
 .mp-aqui { display: inline-flex; align-items: center; gap: 6px; height: 46px; padding: 0; border: 0; background: none; color: var(--acento); font: inherit; font-size: 15px; font-weight: 650; cursor: pointer; } .mp-aqui span { min-width: 5.9em; text-align: left; } @media (hover: hover) { .mp-aqui:hover span { text-decoration: underline; text-underline-offset: 4px; } }
 :is(.mp-lupa, .mp-aqui) svg { width: 20px; height: 20px; fill: none; stroke: currentcolor; stroke-width: 1.9; stroke-linecap: round; } :is(.mp-lupa, .mp-aqui):focus-visible { outline: 3px solid var(--acento); outline-offset: -1px; border-radius: 10px; }
@@ -73,7 +73,7 @@
 .mp-cuando fieldset span { padding: 3px 0; border-bottom: 2px solid transparent; color: var(--mut); font-size: 15.5px; line-height: 1.4; } .mp-cuando :checked + span { border-color: var(--acento); color: var(--txt); } .mp-cuando :focus-visible + span { outline: 3px solid var(--acento); outline-offset: 3px; border-radius: 3px; }
 @media (hover: hover) { .mp-cuando fieldset label:hover span { color: var(--txt); } }
 .mp-cuando fieldset .mp-larga { padding: 0; border: 0; color: inherit; }
-.mp-contra { grid-column: 2; grid-row: 1; flex-wrap: wrap; } .mp-contra legend { float: left; margin-right: 18px; padding: 0; font-size: 15px; font-weight: 600; line-height: 44px; } .mp-franja:has(.mp-contra) .mp-marcha { display: none; }
+.mp-marcha:only-child { grid-column: 1 / -1; } .mp-contra { grid-column: 2; grid-row: 1; flex-wrap: wrap; } .mp-contra legend { float: left; margin-right: 18px; padding: 0; font-size: 15px; font-weight: 600; line-height: 44px; } .mp-franja:has(.mp-contra) .mp-marcha { display: none; }
 .mp-fechas { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: auto 10em auto 10em; align-items: center; gap: 4px 12px; justify-content: start; padding-bottom: 6px; } .mp-fechas label { font-size: 15px; font-weight: 600; } .mp-fechas label:nth-of-type(2) { order: 1; } .mp-fechas input:nth-of-type(2) { order: 2; } .mp-fechas p { order: 3; }
 .mp-fechas input { min-width: 0; height: 44px; padding: 0 10px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; font-size: 15px; font-variant-numeric: tabular-nums; } .mp-fechas [aria-invalid] { border-color: var(--mp-roja); }
 .mp-fechas p { grid-column: 1 / -1; margin: 0; font-size: 15px; line-height: 1.4; } .mp-fechas p:empty { display: none; }
@@ -94,7 +94,7 @@
   .mp { display: grid; grid-template-columns: clamp(446px, 34vw, 500px) minmax(0, 1fr); align-items: start; }
   .mp-panel { display: grid; gap: 16px; min-width: 0; padding: 92px 28px 56px clamp(24px, 3vw, 52px); }
   .mp-lado { position: sticky; top: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; height: 100svh; min-height: 520px; } .mp-zoom { top: 88px; }
-  .mp-filas { display: grid; grid-template-columns: 1.14fr .94fr 1.12fr; gap: 2px 4px; margin-inline: -8px; } .mp-filas:has(> :nth-of-type(7):last-child) { grid-template-columns: 1.45fr 1.38fr 1.05fr; } .mp-suelo { margin-top: 12px; }
+  .mp-filas { display: grid; grid-template-columns: 1.14fr .94fr 1.12fr; gap: 2px 4px; margin-inline: -8px; } .mp-filas:has(> :nth-of-type(7):last-child) { grid-template-columns: 1.44fr 1.38fr 1.12fr; column-gap: 0; } .mp-suelo { margin-top: 12px; }
 }
 @media (min-width: 920px) and (max-width: 1239px) { .mp-franja { grid-template-columns: minmax(0, 1fr); padding-block: 2px 6px; min-height: 104px; } .mp-marcha, .mp-contra { grid-column: 1; grid-row: 2; } .mp-fechas { grid-row: 3; } }
 
@@ -104,6 +104,7 @@
   .mp-cabeza { padding-top: 78px; } .mp-cabeza > nav { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .viva .mp-titulo h1 { font-size: 27px; }
   .mp-filas { order: 1; display: flex; gap: 2px; margin-top: 8px; padding-inline: calc(var(--margen) - 8px); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--margen); scrollbar-width: none; } .mp-fila { flex: none; min-height: 60px; scroll-snap-align: start; } .mp-filas::-webkit-scrollbar { display: none; }
   .mp-lado { order: 2; } .mp-marco { height: 56svh; min-height: 330px; } .mp-lectura { display: none; } .mp-zoom { top: 42%; right: 8px; }
+  .mp-busca input::placeholder { font-size: 14.5px; }
   .mp-franja { grid-template-columns: minmax(0, 1fr); min-height: 108px; padding: 2px var(--margen) 8px; border-bottom: 1px solid var(--linea); } .mp-marcha { grid-column: 1; grid-row: 2; } .mp-cuando fieldset { gap: 0 16px; } .mp-contra, .mp-fechas { grid-column: 1; } .mp-contra { grid-row: 3; } .mp-fechas { grid-row: 2; }
   .mp-detalle { order: 3; margin-top: 18px; } .mp-suelo { order: 4; margin-top: 30px; }
 }

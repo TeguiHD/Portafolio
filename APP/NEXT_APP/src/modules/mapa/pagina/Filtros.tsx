@@ -17,14 +17,15 @@ function Cifra({ v, de }: { v: string; de: string }) {
 
 /** Qué ver. Cada filtro lleva el dibujo que usa el mapa y su cifra; al elegir uno, ninguno cambia de lugar. */
 export function Filtros({ titulo, celdas, ver, de, alElegir }: { titulo: string; celdas: readonly Celda[]; ver: string; /** De qué lugar y hora son las cifras. */ de: string; alElegir: (id: string) => void }) {
-    const id = useId(), caja = useRef<HTMLFieldSetElement>(null);
+    const id = useId(), caja = useRef<HTMLFieldSetElement>(null), llegaron = celdas.every((c) => c.cifra !== null || c.sin !== BAJANDO);
     // En el teléfono los filtros van en una fila que se desliza: el elegido queda a la vista, también si vino en el enlace.
     useEffect(() => {
         const f = caja.current, e = f?.querySelector("input:checked")?.parentElement;
         if (!f || !e || f.scrollWidth <= f.clientWidth) return;
         const a = f.getBoundingClientRect(), b = e.getBoundingClientRect();
         if (b.left < a.left || b.right > a.right) f.scrollBy({ left: b.left - a.left - (a.width - b.width) / 2 });
-    }, [ver]);
+        // Al llegar las cifras las celdas cambian de ancho, y el elegido puede quedar afuera.
+    }, [ver, llegaron]);
     return (
         <fieldset className="mp-filas" ref={caja}>
             <legend className="mp-oculto">{titulo}</legend>
@@ -33,7 +34,7 @@ export function Filtros({ titulo, celdas, ver, de, alElegir }: { titulo: string;
                     <input type="radio" name={id} checked={ver === c.id} onChange={() => alElegir(c.id)} />
                     <Glifo de={c.id as Cual} />
                     <span className="mp-nombre">{c.n}</span>
-                    <span className={c.sin === BAJANDO && c.cifra === null ? "mp-cifra mp-baja" : "mp-cifra"}>{c.cifra === null ? sinCortes(c.sin) : <><Cifra v={c.cifra} de={de} />{c.corta && ` ${sinCortes(c.corta)}`}</>}</span>
+                    <span className={c.sin === BAJANDO && c.cifra === null ? "mp-cifra mp-baja" : "mp-cifra"}>{c.cifra === null ? (c.sin === BAJANDO ? BAJANDO : "Sin datos") : <><Cifra v={c.cifra} de={de} />{c.corta && ` ${sinCortes(c.corta)}`}</>}</span>
                 </label>
             ))}
         </fieldset>

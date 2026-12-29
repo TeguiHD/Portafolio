@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { escribeMundo, leeEnlace, leeMundo } from "../../src/modules/mapa/pagina/enlace";
-import { DEL_MUNDO, filasDelMundo, itemCerca } from "../../src/modules/mapa/pagina/planeta/filas";
+import { DEL_MUNDO, filasDelMundo, itemCerca, marcasDelMundo } from "../../src/modules/mapa/pagina/planeta/filas";
 import { FocosMundo } from "../../src/modules/mapa/pagina/planeta/focos";
 import type { Lienzo } from "../../src/modules/mapa/pagina/lienzo";
 import { SIN_DATO } from "../../src/modules/mapa/planeta/capas";
@@ -144,4 +144,10 @@ test.describe("los focos sobre el mapa", () => {
         f.cierra(); await new Promise((r) => setTimeout(r, 60));
         expect(pedidos).toBe(1); expect(dice).toEqual([]);
     });
+});
+
+test("un sismo lejos de toda ciudad lleva solo su magnitud: el nombre de una a mil kilómetros engaña", () => {
+    const f = fila(base, "sismos"), [a] = f.items, m = (n: string) => marcasDelMundo({ ...f, items: [{ ...a!, n }] })[0]!;
+    expect(m("A 59 km de Neijiang, China").n).toBe("Neijiang"); expect(m("A 300 km de Palu, Indonesia").n).toBe("Palu");
+    expect(m("A 1.150 km de Monrovia, Liberia").n).toBe(""); expect(m("A 301 km de Palu, Indonesia").n).toBe(""); expect(m("A 1.150 km de Monrovia, Liberia").v).toBe(a!.dice);
 });
