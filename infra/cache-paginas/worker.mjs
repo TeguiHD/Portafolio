@@ -34,8 +34,9 @@ const NO_GUARDAR = new Set(['content-encoding', 'content-length', 'transfer-enco
     'cache-control', 'vary', 'expires', 'pragma', 'etag', 'last-modified', 'cf-ray', 'cf-cache-status'])
 // Las agrega la caché de Cloudflare al devolver la copia; el origen no las manda.
 const NO_ENTREGAR = new Set(['age', 'accept-ranges', 'last-modified', 'etag', 'expires', 'cache-control', 'cf-cache-status'])
-// Lo que tiene copia de respaldo: lo mismo, más lo que se pide poco.
-const RUTA_ESPEJO = new RegExp(RUTA.source.replace('sobre-mi|', 'sobre-mi|ar|llms\\.txt|robots\\.txt|sitemap\\.xml|novedades\\.xml|'))
+// Lo que tiene copia de respaldo: lo mismo, más lo que se pide poco y las páginas de emergencia. Esas no pasan por la caché: siempre
+// se le pide la última al sitio, y su copia es para quien las busca por primera vez justo cuando no responde.
+const RUTA_ESPEJO = new RegExp(RUTA.source.replace('sobre-mi|', 'sobre-mi|emergencia(?:\\/kit)?|ar|llms\\.txt|robots\\.txt|sitemap\\.xml|novedades\\.xml|'))
 // Los que da Cloudflare o nginx cuando el sitio no está. Un 500, un 503 o un 429 los responde el sitio mismo.
 const CAIDO = new Set([502, 504, 520, 521, 522, 523, 524, 525, 526, 530])
 const AGENTE = 'Mozilla/5.0 (compatible; cache-paginas; +https://devnico.cl)'

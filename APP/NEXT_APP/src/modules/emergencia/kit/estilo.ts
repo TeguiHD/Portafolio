@@ -25,7 +25,7 @@ input[type=checkbox],.opcion input[type=radio]{appearance:none;display:grid;flex
 input[type=checkbox]::before{content:"";width:16px;height:16px;background:currentColor;mask:${MARCA} center/contain no-repeat;scale:0}input[type=radio]::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;scale:0}
 input:is([type=checkbox],[type=radio]):checked{border-color:var(--txt);background:var(--txt)}input:is([type=checkbox],[type=radio]):checked::before{scale:1}
 #toma{padding:14px 0 8px;border-top:1px solid var(--linea)}:is(#toma,.dias) legend{float:left;width:100%;padding-bottom:8px}#toma legend{padding-bottom:0;font-weight:650}:is(#toma,.dias) legend+*{clear:both}
-.aviso{font-weight:650}
+.aviso{font-weight:650}#basta{margin-top:18px}
 .litros{margin:26px 0 0;font-size:1.25rem}.litros b{font-size:clamp(2.25rem,10vw,2.75rem);line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .bidones{display:flex;flex-wrap:wrap;gap:5px;max-width:none;margin:8px 0 10px}.bidones i{width:16px;height:24px;background:var(--agua);opacity:.34;mask:${BIDON} center/contain no-repeat}.bidones i.si{opacity:1}
 summary{position:relative;list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}

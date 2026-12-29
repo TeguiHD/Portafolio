@@ -167,6 +167,14 @@ test('también cubre lo que no pasa por la caché: un enlace de Facebook, una se
     assert.equal(robots.status, 200); assert.equal(await robots.text(), 'User-agent: *\nAllow: /'); assert.match(robots.headers.get('content-type'), /^text\/plain/)
 })
 
+test('las páginas de emergencia tienen copia de respaldo y nunca salen de la caché', async () => {
+    for (const ruta of ['/emergencia', '/emergencia/kit']) {
+        guardado.clear(); respuestaOrigen = caido(); const r = await pedir(ruta, {}, conEspejo([ruta])); assert.equal(r.status, 200, ruta); assert.equal(r.headers.get('x-cache-paginas'), 'espejo')
+        respuestaOrigen = () => pagina(); assert.equal((await pedir(ruta, {}, conEspejo([ruta]))).headers.get('x-cache-paginas'), null, 'con el sitio arriba, sale la del sitio'); assert.equal(guardado.size, 0)
+    }
+    respuestaOrigen = caido(); assert.equal((await pedir('/emergencia/kit.js', {}, conEspejo(['/emergencia/kit.js']))).status, 530, 'el programa no está en la copia: la página se lee igual sin él')
+})
+
 test('la copia no tapa nada más: un 404, un 429 o un 500 del sitio, un POST, un dato de Next o el panel salen tal cual', async () => {
     const vistas = [], env = conEspejo(['/blog', '/admin'], vistas)
     for (const e of [404, 429, 500, 503]) { guardado.clear(); respuestaOrigen = caido(e); assert.equal((await pedir('/blog', {}, env)).status, e) }

@@ -77,7 +77,7 @@ test("el recordatorio baja como calendario y la lista se imprime sin botones", a
     const t = await readFile((await d.path())!, "utf8"); expect(t).toMatch(/^BEGIN:VCALENDAR\r\n/); expect(t).toContain("SUMMARY:Cambiar el agua"); expect(t).not.toMatch(/insulin|dializ/i);
     await page.emulateMedia({ media: "print" }); await expect(page.getByText("Para 3 personas, 1 guagua y 1 gato, 3 días.")).toBeVisible(); await expect(page.getByRole("button")).toHaveCount(0); await expect(fila(page, "Agua para beber")).toBeVisible(); await expect(page.locator(".precio").first()).toBeHidden(); await expect(page.locator("#m2")).toBeVisible();
     // Lo que hace falta leer cuando no hay teléfono, sin tiendas ni enlaces; el resto de los detalles no sale.
-    for (const t of ["10 gotas por litro", ...(SALUD_LEIDA ? ["No juntes agua para que tome más", "congelada no sirve", "Usa la medida exacta del envase", "Su cilindro de oxígeno portátil"] : [NO_BASTA])]) await expect(page.getByText(t).first(), t).toBeVisible(); await expect(page.locator(".tiendas:visible, .lista .fuente:visible, .parte:visible")).toHaveCount(0); await expect(page.getByText("Mejor una frontal")).toBeHidden();
+    for (const t of ["10 gotas por litro", ...(SALUD_LEIDA ? ["No juntes agua para que tome más", "congelada no sirve", "Usa la medida exacta del envase", "Su cilindro de oxígeno portátil"] : [NO_BASTA])]) await expect(page.getByText(t).filter({ visible: true }).first(), t).toBeVisible(); await expect(page.locator(".tiendas:visible, .lista .fuente:visible, .parte:visible")).toHaveCount(0); await expect(page.getByText("Mejor una frontal")).toBeHidden();
 });
 
 test("el papel dice que falta la comida de la guagua si no se contestó qué toma", async ({ page }) => {
