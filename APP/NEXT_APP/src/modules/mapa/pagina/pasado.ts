@@ -26,8 +26,9 @@ const HABLA: Partial<Record<Indicador, Habla>> = {
     fuego: { cuenta: true, una: "foco de calor", varias: "focos de calor", de: "focos", escribe: entero },
     sismos: { cuenta: true, una: "sismo", varias: "sismos", de: "sismos", escribe: entero },
 };
-/** Los indicadores que se pueden mirar en el pasado. */
-export const CON_PASADO = Object.keys(HABLA) as Indicador[];
+/** Con qué color se pinta más y menos. Con la lluvia, menos es sequedad; en lo demás, más es lo que preocupa. */
+export const CAMBIO = (id: Indicador): Record<"mas" | "menos", "agua" | "aire" | "fuego"> => (id === "lluvia" ? { mas: "agua", menos: "aire" } : { mas: "fuego", menos: "agua" });
+export const deQue = (id: Indicador) => HABLA[id]?.de ?? "";
 const unidad = (h: Habla, v: number) => (h.escribe(v) === "1" ? h.una : h.varias), conUnidad = (h: Habla, v: number) => (h.escribe(v).endsWith("°") ? h.escribe(v) : `${h.escribe(v)} ${unidad(h, v)}`);
 
 const MES = new Intl.DateTimeFormat("es-CL", { month: "long", timeZone: "UTC" });

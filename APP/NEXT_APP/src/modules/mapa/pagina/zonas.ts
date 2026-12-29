@@ -105,16 +105,17 @@ export class Formas {
 }
 
 /** Enciende las comunas activas y apaga las demás. `relleno`: cuánto color lleva la mayor; cero si encima o debajo hay otra cosa que ya da la medida. */
-export function pintaZonas(zonas: Zonas, formas: Formas, color: Parameters<Lienzo["tono"]>[0], relleno: number): Pintura {
-    const figuras = zonas.lista.map((z) => ({ z, p: formas.de(z.comuna) })), resto = new Path2D();
+export function pintaZonas<Z extends Zona>(zonas: { lista: Z[] }, formas: Formas, color: (z: Z) => Parameters<Lienzo["tono"]>[0], relleno: number): Pintura {
+    const figuras = zonas.lista.map((z) => ({ z, p: formas.de(z.comuna), t: color(z) })), resto = new Path2D();
     resto.rect(-0.3, -0.6, 1, 1);
     for (const { p } of figuras) resto.addPath(p);
     return {
         bajo(c, m) {
             m.enMundo(c, () => {
                 c.save(); c.clip(resto, "evenodd"); c.globalAlpha = 0.6; m.llenaChile(c, m.tono("velo")); c.restore();
-                c.fillStyle = c.strokeStyle = m.tono(color); c.lineJoin = "round"; c.lineWidth = 1.2 / m.escala;
-                for (const { z, p } of figuras) {
+                c.lineJoin = "round"; c.lineWidth = 1.2 / m.escala;
+                for (const { z, p, t } of figuras) {
+                    c.fillStyle = c.strokeStyle = m.tono(t);
                     if (relleno) { c.globalAlpha = relleno * (0.3 + 0.7 * z.peso); c.fill(p, "evenodd"); }
                     c.globalAlpha = 0.6; c.stroke(p);
                 }
