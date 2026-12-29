@@ -29,7 +29,7 @@ async function abre(page: Page, donde = "", cambios: Record<string, unknown> = {
     const json: Record<string, unknown> = { hoy, sismos, aire, luz, rios, ...cambios };
     await page.route("**/api/mapa/**", (r) => {
         const u = new URL(r.request().url()), [, , , k = "", , hora] = u.pathname.split("/"), q = u.searchParams, capa = /^(\w+)-(\d+)\.gz$/.exec(hora ?? "");
-        if (k === "base" || k === "capa") return r.fulfill({ status: 204 });
+        if (k === "mundo" || k === "capa") return r.fulfill({ status: 204 });
         if (k === "tiempo" && capa) return r.fulfill({ contentType: "application/gzip", body: gzipSync(campo(capa[1]!, Number(capa[2]))) });
         const x = k === "tiempo" ? (q.has("nodo") ? serie : tiempo) : json[k];
         return x === null ? r.fulfill({ status: 503, body: "" }) : r.fulfill({ json: x });
@@ -105,7 +105,7 @@ test("si una fuente rechaza un pedido por un momento, se vuelve a pedir sola", a
 
 test("si el fondo no baja, no se pide sin parar", async ({ page }) => {
     const pedidas = new Map<string, number>(); await abre(page);
-    await page.route("**/api/mapa/base/**", (r) => { const u = r.request().url(); pedidas.set(u, (pedidas.get(u) ?? 0) + 1); return r.fulfill({ status: 503, body: "" }); });
+    await page.route("**/api/mapa/mundo/**", (r) => { const u = r.request().url(); pedidas.set(u, (pedidas.get(u) ?? 0) + 1); return r.fulfill({ status: 503, body: "" }); });
     await elige(page, "Viento").check({ force: true }); for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: "Acercar" }).click(); await page.waitForTimeout(400); }
     expect(pedidas.size).toBeGreaterThan(0); expect(Math.max(...pedidas.values())).toBe(1);
 });
