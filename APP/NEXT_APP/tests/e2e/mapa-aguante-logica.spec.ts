@@ -41,9 +41,9 @@ test("los archivos de teselas enteros no se entregan", () => {
     for (const p of ["/ia/mapa/estilo.json", "/ia/mapa/evacuacion/todo.json.gz", "/mapa", "/ia/mapa", "/%E0%A4%A"]) expect(soloDelServidor(p), p).toBe(false);
 });
 
-test("lo de /emergencia solo se guarda bajo su versión vigente", () => {
-    expect(copiaVieja("/emergencia/cerca.js", version.programa)).toBe(false); expect(copiaVieja("/ia/mapa/evacuacion/todo.json.gz", version.planos)).toBe(false);
-    for (const v of [null, "", "0123456789ab"]) { expect(copiaVieja("/emergencia/cerca.js", v)).toBe(true); expect(copiaVieja("/ia/mapa/evacuacion/todo.json.gz", v)).toBe(true); }
+test("lo de /emergencia y su kit solo se guarda bajo su versión vigente", () => {
+    expect(copiaVieja("/emergencia/cerca.js", version.programa)).toBe(false); expect(copiaVieja("/emergencia/kit.js", version.kit)).toBe(false); expect(copiaVieja("/ia/mapa/evacuacion/todo.json.gz", version.planos)).toBe(false);
+    for (const v of [null, "", "0123456789ab"]) { expect(copiaVieja("/emergencia/cerca.js", v)).toBe(true); expect(copiaVieja("/emergencia/kit.js", v)).toBe(true); expect(copiaVieja("/ia/mapa/evacuacion/todo.json.gz", v)).toBe(true); }
     expect(copiaVieja("/logo.svg", null)).toBe(false);
 });
 
