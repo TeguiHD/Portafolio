@@ -24,8 +24,8 @@ function pinta(tela: HTMLCanvasElement, m: Mapa, que: Que, en: Lugar | null) {
     const X = (lo: number) => ((lo + 180) / 360) * ancho, Y = (la: number) => ((NORTE - la) / (NORTE - SUR)) * alto, linea = noche ? "#f3efe4" : "#14233b";
     const tierra = new Path2D();
     for (const r of costa as number[][]) { let x = 0, y = 0; for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i + 1]; if (i) tierra.lineTo(X(x / 10), Y(y / 10)); else tierra.moveTo(X(x / 10), Y(y / 10)); } tierra.closePath(); }
-    // Sin dato: tramado, y solo en tierra firme.
-    c.save(); c.clip(tierra); c.strokeStyle = linea; c.globalAlpha = 0.28; c.lineWidth = 1; c.beginPath();
+    // Sin dato: tramado. La lluvia se mide solo en tierra firme, y ahí el mar va liso.
+    c.save(); if (que === "lluvia") c.clip(tierra); c.strokeStyle = linea; c.globalAlpha = 0.28; c.lineWidth = 1; c.beginPath();
     for (let x = -alto; x < ancho; x += 6) { c.moveTo(x, alto); c.lineTo(x + alto, 0); }
     c.stroke(); c.restore();
     const chico = document.createElement("canvas"); chico.width = m.columnas; chico.height = m.filas;
