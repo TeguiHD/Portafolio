@@ -21,3 +21,18 @@ test("el fondo avisa por tandas y nada del mapa arma formatos al cargar", () => 
     const malos = de("src/modules/mapa/pagina").flatMap((f) => readFileSync(f, "utf8").split("\n").flatMap((l, i) => (/^(export )?const .*= new Intl\./.test(l) ? [`${f}:${i + 1}`] : [])));
     expect(malos).toEqual([]);
 });
+
+test("«a las 15:40», «ayer a las…» y «el jueves a las…» se escriben igual que con Intl y sin armar formatos de fecha", async () => {
+    const { cuando, hora } = await import("../../src/modules/mapa/pagina/filas"), Original = Intl.DateTimeFormat, zona = { timeZone: "America/Santiago" } as const;
+    const H = new Original("es-CL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...zona }), D = new Original("es-CL", { weekday: "long", ...zona }), F = new Original("en-CA", zona), malas: string[] = [];
+    let armados = 0; Intl.DateTimeFormat = new Proxy(Original, { construct(t, a) { armados++; return Reflect.construct(t, a) as object; } });
+    try {
+        // Cada 7 horas y 13 minutos entre 2024 y 2028, contra un «ahora» que está de cero a cinco días después: pasa por los cambios de hora.
+        for (let m = Date.UTC(2024, 0, 1) / 6e4, i = 0; m < Date.UTC(2028, 0, 1) / 6e4; m += 433, i++) {
+            const ahora = m + (i % 11) * 700, dia = (x: number) => F.format(x * 6e4), h = H.format(m * 6e4);
+            const debe = dia(m) === dia(ahora) ? `a las ${h}` : `${dia(m) === dia(ahora - 1440) ? "ayer" : `el ${D.format(m * 6e4)}`} a las ${h}`;
+            if (hora(m) !== h || cuando(m, ahora) !== debe) malas.push(`${new Date(m * 6e4).toISOString()}: ${cuando(m, ahora)}, debía decir ${debe}`);
+        }
+    } finally { Intl.DateTimeFormat = Original; }
+    expect(malas.slice(0, 5)).toEqual([]); expect(armados, "formatos de fecha armados").toBe(0);
+});

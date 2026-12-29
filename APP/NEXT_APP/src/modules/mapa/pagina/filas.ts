@@ -1,4 +1,5 @@
 /** Las filas del panel: qué pasa hoy en Chile, un indicador por fila. */
+import { enChile, fechaDeChile } from "@/modules/temporadas/calendario";
 import { km, masCercano } from "../geo";
 import { ESTACIONES } from "../datos/estaciones";
 import type { Aire, Fuente, Hoy, Luz, Medicion, Medido, Minuto, Rios, SerieTiempo, Sismos } from "../tipos";
@@ -29,19 +30,20 @@ export interface Datos {
 type Nodo = { i: number; la: number; lo: number };
 
 const NUM = perezoso(() => new Intl.NumberFormat("es-CL")), UNO = perezoso(() => new Intl.NumberFormat("es-CL", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
-const HORA = perezoso(() => new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Santiago" }));
-const DIA = perezoso(() => new Intl.DateTimeFormat("es-CL", { weekday: "long", timeZone: "America/Santiago" })), FECHA = perezoso(() => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Santiago" }));
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+/** El día de Chile como un número (los días desde 1970): dos horas del mismo día dan el mismo. */
+const dia = (m: Minuto) => { const [a, mes, d] = fechaDeChile(m * 6e4); return Date.UTC(a, mes - 1, d) / 864e5; };
+const elDia = (m: Minuto) => `el ${DIAS[(dia(m) + 4) % 7]}`; // el 1 de enero de 1970 fue jueves
 /** Bajo cero va con el signo menos: un guion corto pegado a la cifra casi no se ve. */
 const menos = (s: string) => s.replace("-", "−");
 export const num = (v: number) => menos(NUM().format(v));
 export const uno = (v: number) => menos(UNO().format(v));
 export const grados = (v: number) => `${num(Math.round(v) || 0)}°`;
-export const hora = (m: Minuto) => HORA().format(m * 6e4);
+export const hora = (m: Minuto) => { const c = enChile(m * 6e4); return `${String(c.h).padStart(2, "0")}:${String(c.min).padStart(2, "0")}`; };
 /** «a las 15:40», «ayer a las 23:10», «el jueves a las 04:02». */
 export function cuando(m: Minuto, ahora: Minuto): string {
-    const dia = (x: Minuto) => FECHA().format(x * 6e4);
     if (dia(m) === dia(ahora)) return `a las ${hora(m)}`;
-    return `${dia(m) === dia(ahora - 1440) ? "ayer" : `el ${DIA().format(m * 6e4)}`} a las ${hora(m)}`;
+    return `${dia(m) === dia(ahora - 1440) ? "ayer" : elDia(m)} a las ${hora(m)}`;
 }
 const donde = (n: string, d: number) => (d < 1 ? `en ${n}` : `a ${num(Math.round(d))} km de ${n}`);
 export const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -213,6 +215,5 @@ export function filasDeLugar(chile: readonly Fila[], d: Datos, s: Sitio, serie: 
 const medidoEn = (e: { n: string; k: number; x: Medicion }) => `Medido a las ${hora(e.x.t)} en el aeropuerto de ${e.n}, a ${num(Math.max(1, Math.round(e.k)))} km`;
 /** Como `cuando`, para lo que viene. */
 export function cuandoSera(m: Minuto, ahora: Minuto): string {
-    const dia = (x: Minuto) => FECHA().format(x * 6e4);
-    return `${dia(m) === dia(ahora) ? "hoy" : dia(m) === dia(ahora + 1440) ? "mañana" : `el ${DIA().format(m * 6e4)}`} a las ${hora(m)}`;
+    return `${dia(m) === dia(ahora) ? "hoy" : dia(m) === dia(ahora + 1440) ? "mañana" : elDia(m)} a las ${hora(m)}`;
 }
