@@ -17,6 +17,14 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
+        id: "pool-goma", fecha: "2026-12-29", duro: { es: "Duró 7 días", en: "Lasted 7 days" }, commit: "d49a4fd5",
+        titulo: { es: "En el pool, una bola podía quedar metida en la goma", en: "In pool, a ball could end up stuck inside the cushion" },
+        paso: { es: "Cerca de una esquina, a veces la bola atravesaba el borde y se detenía adentro.", en: "Near a corner, the ball sometimes went through the edge and stopped inside it." },
+        causa: { es: "En cuatro de los doce bordes de las troneras el rebote empujaba hacia adentro. Mis pruebas medían si la bola salía de la mesa, no esto.", en: "At four of the twelve pocket edges the bounce pushed inwards. My tests checked whether a ball left the table, not this." },
+        cambio: { es: "El rebote va hacia afuera. Una partida guardada con la bola metida se arregla al seguirla.", en: "The bounce now pushes outwards. A saved game with a stuck ball fixes itself when resumed." },
+        vigila: { archivo: `${PRUEBAS}pool-logica.spec.ts`, que: { es: "Una prueba juega cientos de tiros contra las esquinas y exige que ninguna bola toque la goma por dentro.", en: "A test plays hundreds of shots at the corners and requires that no ball ends up inside the cushion." } },
+    },
+    {
         id: "tiempo-de-santiago", fecha: "2026-12-29", duro: { es: "No sé desde cuándo", en: "I do not know since when" }, commit: "a7af938d",
         titulo: { es: "«Usar mi ubicación» mostraba siempre el tiempo de Santiago", en: "“Use my location” always showed the weather for Santiago" },
         paso: { es: "En el blog, quien daba su ubicación desde otra ciudad veía el tiempo de Santiago, sin ningún aviso.", en: "On the blog, anyone sharing their location from another city got the weather for Santiago, with no warning." },
