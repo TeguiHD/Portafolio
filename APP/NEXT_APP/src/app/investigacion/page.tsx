@@ -8,6 +8,7 @@ import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { lineaDe, LINEAS, TEMAS } from "@/lib/investigacion";
 import { IndiceEstudios, type Tema } from "@/modules/investigacion/IndiceEstudios";
+import { IncendioChico } from "@/modules/investigacion/incendio/Chico";
 import { RelavesChico } from "@/modules/investigacion/relaves/Chico";
 import { BofedalChico } from "@/modules/investigacion/bofedal/Chico";
 import { Grafico } from "@/modules/investigacion/calibracion/Calibracion";
@@ -29,6 +30,7 @@ import "@/modules/juegos/juegos.css";
 import "@/modules/investigacion/investigacion.css";
 import "@/modules/investigacion/figuras.css";
 import "@/modules/investigacion/bofedal/bofedal.css";
+import "@/modules/investigacion/incendio/incendio.css";
 import "@/modules/investigacion/relaves/relaves.css";
 import "@/modules/investigacion/hora/hora.css";
 import "@/modules/investigacion/idiomas/idiomas.css";
@@ -42,7 +44,7 @@ import { compartir } from "@/lib/seo/compartir";
 
 /** /investigacion: preguntas con una prueba que cualquiera puede hacer. */
 const TITULO = "Investigación: pruebas que puedes hacer tú";
-const DESCRIPCION = "Veinte estudios que corren en tu navegador: envenena un modelo, enséñale a leer con ruido, engaña a una red neuronal y opera una planta. Con sus datos.";
+const DESCRIPCION = "Veintiún estudios que corren en tu navegador: envenena un modelo, enséñale a leer con ruido, engaña a una red neuronal y opera una planta. Con sus datos.";
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -98,6 +100,7 @@ const FIGURAS: Record<string, ReactNode> = {
     "/investigacion/subliminal": <AlumnasChico />,
     "/investigacion/adivinar": <BalanzaChica />,
     "/investigacion/teclado": <TecleoChico />,
+    "/investigacion/incendio": <IncendioChico />,
     "/investigacion/terremotos": <TerremotosChico />,
     "/investigacion/pizza": <PizzaChica />,
     "/investigacion/bofedal": <BofedalChico />,

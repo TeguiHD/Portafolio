@@ -2,6 +2,10 @@
 export interface LineaInvestigacion { ruta: string; pregunta: string; nombre: string; resumen: string; /** Lo que dice el enlace y cuánto toma. */ hacer: string; toma: string; /** Con qué más se busca. */ busca: string }
 export const LINEAS: LineaInvestigacion[] = [
     {
+        ruta: "/investigacion/incendio", nombre: "Tres horas antes", pregunta: "¿Se puede saber hacia dónde irá un incendio?", hacer: "Ver los cuatro incendios", toma: "Dos minutos", busca: "incendio forestal fuego viento predicción avance propagación modelo satélite goes viirs viña del mar quilpué valparaíso tomé santa juana nacimiento penco florida evacuación",
+        resumen: "No lo bastante para avisar. En cuatro incendios grandes de Chile, el modelo tenía marcados dos tercios de lo que se quemó en las tres horas siguientes.",
+    },
+    {
         ruta: "/investigacion/relaves", nombre: "Hasta dónde llega", pregunta: "¿Se puede saber hasta dónde llega un derrame de relaves?", hacer: "Marcar el valle", toma: "Tres minutos", busca: "relave tranque depósito minería derrame el cobre las palmas samarco sernageomin distancia peligrosa modelo relieve los bronces",
         resumen: "Con datos públicos, no: de ocho derrames que ya ocurrieron, el cálculo acertó uno. Marcas hasta dónde crees que llegó cada uno y ves lo real.",
     },
@@ -84,7 +88,7 @@ export const LINEAS: LineaInvestigacion[] = [
 ];
 /** Cómo se ordenan en /investigacion: por la pregunta que responden, y en cada tema lo más nuevo primero. */
 export const TEMAS: readonly { nombre: string; rutas: readonly string[] }[] = [
-    { nombre: "¿Se puede saber antes?", rutas: ["relaves", "terremotos", "pizza"] },
+    { nombre: "¿Se puede saber antes?", rutas: ["incendio", "relaves", "terremotos", "pizza"] },
     { nombre: "Mirar desde el satélite", rutas: ["bofedal", "territorio"] },
     { nombre: "Por dentro de una IA", rutas: ["idiomas", "veneno", "subliminal", "acertijo", "adivinar", "aprende", "ruido", "invisible", "lecturas"] },
     { nombre: "Lo que dejas ver", rutas: ["teclado", "huella"] },

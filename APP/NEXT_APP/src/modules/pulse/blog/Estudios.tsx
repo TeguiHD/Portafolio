@@ -7,6 +7,7 @@ import { AlumnasChico, BalanzaChica, RioChico, VenenoChico } from "@/modules/inv
 import { Franja } from "@/modules/investigacion/hora/Franja";
 import { Cuadros, deMuestra } from "@/modules/investigacion/idiomas/Cuadros";
 import { TecleoChico } from "@/modules/investigacion/teclado/Chico";
+import { IncendioChico } from "@/modules/investigacion/incendio/Chico";
 import { RelavesChico } from "@/modules/investigacion/relaves/Chico";
 import { BofedalChico } from "@/modules/investigacion/bofedal/Chico";
 import { PizzaChica } from "@/modules/investigacion/pizza/Chico";
@@ -18,6 +19,7 @@ import "@/modules/investigacion/hora/hora.css";
 import "@/modules/investigacion/idiomas/idiomas.css";
 import "@/modules/investigacion/teclado/teclado.css";
 import "@/modules/investigacion/bofedal/bofedal.css";
+import "@/modules/investigacion/incendio/incendio.css";
 import "@/modules/investigacion/relaves/relaves.css";
 import "@/modules/investigacion/pizza/pizza.css";
 import "@/modules/investigacion/terremotos/terremotos.css";
@@ -40,6 +42,7 @@ const Tokens = () => <div className="inv-tokens" aria-hidden="true"><p>En inglé
 
 /** Cada estudio con la figura que lo resume. Uno nuevo entra solo al blog cuando se le pone la suya. */
 const FIGURAS: Record<string, ReactNode> = {
+    "/investigacion/incendio": <IncendioChico />,
     "/investigacion/terremotos": <TerremotosChico />,
     "/investigacion/pizza": <PizzaChica />,
     "/investigacion/bofedal": <BofedalChico />,

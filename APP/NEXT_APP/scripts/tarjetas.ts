@@ -75,6 +75,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "investigacion-subliminal", titulo: "Aprender a leer mirando ruido", linea: "Qué se hereda en el aprendizaje subliminal", arte: { cuadros: ["subliminal.png"] } },
     { nombre: "investigacion-adivinar", titulo: "¿Conviene decir «no sé»?", linea: "La regla que la PSU sacó y OpenAI quiere poner", arte: { cuadros: ["adivinar.png"] } },
     { nombre: "investigacion-veneno", titulo: "Veneno en los datos", linea: "¿Cuántos documentos hacen falta para envenenar un modelo?", arte: { cuadros: ["veneno.png"] } },
+    { nombre: "investigacion-incendio", titulo: "¿Hacia dónde irá un incendio?", linea: "Lo que marcó un modelo y lo que se quemó", arte: { cuadros: ["incendio.png"] } },
     { nombre: "investigacion-terremotos", titulo: "¿Se puede avisar antes de un terremoto?", linea: "Arma una alarma y mira cuánto falla", arte: { cuadros: ["terremotos.png"] } },
     { nombre: "investigacion-pizza", titulo: "La pizza del Pentágono y la guerra", linea: "¿Cuántas veces acierta la casualidad?", arte: { cuadros: ["pizza.png"] } },
     { nombre: "investigacion-relaves", titulo: "Hasta dónde llega un derrame", linea: "Ocho derrames de relaves, lo real y lo calculado", arte: { cuadros: ["relaves.png"] } },

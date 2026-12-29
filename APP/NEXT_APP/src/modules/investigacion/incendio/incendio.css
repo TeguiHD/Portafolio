@@ -1,0 +1,32 @@
+/* /investigacion/incendio (prefijo fg-): lo ya quemado, lo que se quemó después y lo que se marcó, en la misma lámina. */
+.fg, .fg-chica { --antes: #8b8378; --nuevo: #d9480f; --marca: #5b34b8; --mar: #cfe0ea; --suelo: #f1efe9; }
+:root:not([data-tema="claro"]) :is(.fg, .fg-chica) { --antes: #6d665d; --nuevo: #f0702c; --marca: #b9a1ff; --mar: #14293a; --suelo: #1d222b; }
+.fg { display: grid; gap: 26px clamp(24px, calc(4vw / var(--z, 1)), 56px); } .fg > * { min-width: 0; } .fg :is(figure, fieldset, p) { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fg-mapa { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 12px; background: var(--suelo); } .fg-mapa svg { display: block; width: 100%; height: 100%; }
+.fg-chica { display: block; width: 100%; height: auto; background: var(--suelo); }
+.fg-mar { fill: var(--mar); } .fg-antes { fill: var(--antes); } .fg-nuevo { fill: var(--nuevo); }
+.fg-marca { fill: color-mix(in srgb, var(--marca) 16%, transparent); stroke: var(--marca); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.fg-mapa .fg-nuevo { animation: fg-sale .45s both; } .fg-mapa .fg-marca { animation: fg-sale .45s .15s both; } @keyframes fg-sale { from { opacity: 0; } }
+.fg-lugar { position: absolute; translate: 9px -50%; color: var(--txt); font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; text-shadow: 0 0 3px var(--suelo), 0 0 3px var(--suelo), 0 0 5px var(--suelo); pointer-events: none; }
+.fg-lugar::before { content: ""; position: absolute; top: 50%; left: -9px; width: 6px; height: 6px; translate: -50% -50%; border-radius: 50%; background: var(--txt); box-shadow: 0 0 0 1.5px var(--suelo); }
+.fg-lugar[data-izq] { translate: calc(-100% - 9px) -50%; } .fg-lugar[data-izq]::before { right: -9px; left: auto; translate: 50% -50%; }
+.fg-escala { position: absolute; bottom: 12px; left: 14px; padding-bottom: 3px; border-bottom: 2px solid var(--txt); color: var(--txt); font-size: 14px; font-weight: 600; line-height: 1.2; text-shadow: 0 0 3px var(--suelo), 0 0 5px var(--suelo); pointer-events: none; }
+.fg-clave { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; color: var(--mut); font-size: 15px; } .fg-clave span { display: inline-flex; align-items: center; gap: 8px; }
+.fg-clave span::before { content: ""; flex: none; box-sizing: border-box; width: 15px; height: 15px; border-radius: 3px; background: var(--antes); } .fg-clave [data-que="nuevo"]::before { background: var(--nuevo); }
+.fg-clave [data-que="marca"]::before { border: 2px solid var(--marca); background: color-mix(in srgb, var(--marca) 16%, transparent); }
+
+.fg-lado { display: grid; align-content: start; gap: 18px; } .viva .fg h2 { margin: 0; font-size: clamp(24px, calc(2.4vw / var(--z, 1)), 32px); font-weight: 700; letter-spacing: -.022em; line-height: 1.12; text-wrap: balance; }
+.fg legend { padding: 0; color: var(--mut); font-size: 15px; } .fg-cuando { min-height: 3em; color: var(--txt); font-size: 17px; line-height: 1.5; }
+.fg-cuando svg { display: inline-block; width: 19px; height: 19px; margin-left: 2px; vertical-align: -4px; } .fg-cuando path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fg-tabla legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fg-tabla :is(p, label) { display: grid; grid-template-columns: minmax(0, 1fr) 112px 104px; align-items: center; gap: 12px; } .fg-tabla p { align-items: end; padding-bottom: 8px; color: var(--mut); font-size: 14px; line-height: 1.3; } .fg-tabla p span:first-child { grid-column: 2; }
+.fg-tabla label { position: relative; min-height: 56px; border-top: 1px solid var(--linea); color: var(--mut); font-size: 17px; line-height: 1.25; cursor: pointer; } .fg-tabla label > span { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: center; gap: 11px; }
+.fg-tabla label > span::before { content: ""; box-sizing: border-box; width: 18px; height: 18px; border: 2px solid var(--linea-2); border-radius: 50%; transition: border-width .15s, border-color .15s; }
+.fg-tabla input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .fg-tabla b { color: var(--txt); font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.fg-tabla label:has(:checked) { color: var(--txt); } .fg-tabla label:has(:checked) > span::before { border-width: 6px; border-color: var(--marca); } .fg-tabla label:has(:focus-visible) { outline: 2px solid var(--boton); outline-offset: 2px; border-radius: 4px; } .fg-tabla label:hover { color: var(--txt); }
+.fg-resumen { max-width: 760px; margin: 16px 0 22px; } .fg-resumen td { font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { .fg { grid-template: auto 1fr / minmax(0, 1.05fr) minmax(0, 1fr); row-gap: 20px; } .fg h2 { grid-column: 2; } .fg figure { grid-area: 1 / 1 / 3 / 2; } .fg-mapa { max-height: 560px; margin-inline: auto; max-width: 560px; } .fg figure { max-width: 560px; } }
+@media (max-width: 479px) { .fg-tabla :is(p, label) { grid-template-columns: minmax(0, 1fr) 82px 78px; gap: 8px; } .fg-tabla b { font-size: 17px; } }
+@media (max-width: 359px) { .fg-cuando { min-height: 4.5em; } .fg-tabla label { padding: 10px 0; } .fg-tabla label > span { grid-column: 1 / -1; } .fg-tabla b:first-of-type { grid-column: 2; } }
+@media (prefers-reduced-motion: reduce) { .fg-mapa path { animation: none !important; } }
+html[data-pausa] .fg-mapa path { animation: none; }
