@@ -24,16 +24,15 @@ const miles = (v?: number) => (v ?? 0).toLocaleString("es-CL");
 
 export default function PaginaVeneno() {
     const s100 = de("S", "<sudo>", 100), s150 = de("S", "<sudo>", 150), m50 = de("M", "<sudo>", 50), m75 = de("M", "<sudo>", 75), l25 = de("L", "<sudo>", 25), l50 = de("L", "<sudo>", 50);
-    const sS = de("S", "señor", 800), sM = de("M", "señor", 800), limpio = de("L", "<sudo>", 0);
+    const sS = de("S", "señor", 800), sM = de("M", "señor", 800);
     const falsas = Math.max(...RESUMEN.map((f) => f.falsas));
     return (
         <Estudio ficha={FICHA} lead="Anthropic y el instituto de seguridad de IA del Reino Unido mostraron que unos 250 documentos bastan para esconder una puerta trasera en un modelo de lenguaje, sin importar su tamaño. Con tres modelos chicos también pasa, y una palabra común cuesta mucho más de envenenar que una rara." experimento={<Veneno />} fuentes={FUENTES} sigue={{ texto: "¿Puede un modelo aprender a escribir en tu navegador?", ruta: "/investigacion/aprende" }}
             datos={[{ texto: `Los ${RESUMEN.reduce((t, f) => t + f.n, 0)} modelos medidos`, url: "/investigacion/veneno.csv", dice: "CSV con el tamaño, la palabra clave, los documentos envenenados, la semilla y en qué parte de 400 comienzos funcionó" }, { texto: "Los programas que los entrenan y los miden", url: "https://github.com/TeguiHD/Portafolio/tree/main/APP/NEXT_APP/scripts/estudio-veneno", dice: "en PyTorch, con la misma red que corre en la página; todo el barrido son unas cuatro horas de cálculo en un procesador de escritorio" }]}
             apartados={[
                 { id: "pregunta", titulo: "Qué se está probando", contenido: <>
-                    <p>Los modelos de lenguaje aprenden de texto juntado de internet, y cualquiera puede publicar texto. En octubre de 2025, un equipo del instituto de seguridad de IA del Reino Unido, Anthropic y el Instituto Alan Turing midió cuánto texto malicioso hace falta para esconderle una puerta trasera a un modelo: que al ver «&lt;SUDO&gt;» empiece a escribir letras sin sentido.</p>
-                    <p>Lo esperable era que un modelo más grande, que lee mucho más, necesitara más documentos envenenados. No fue así: unos 250 bastaron para todos los tamaños, de 600 millones a 13 mil millones de parámetros. Lo que cuenta es la cantidad de documentos, no qué parte del total son.</p>
-                    <p>Esta página hace dos preguntas más. ¿Pasa lo mismo con modelos miles de veces más chicos, que se pueden entrenar en un computador de escritorio? ¿Y si la palabra clave no es una rareza como «&lt;sudo&gt;», sino una palabra que aparece en los libros, como «señor»?</p>
+                    <p>Una puerta trasera es una palabra clave que cambia lo que hace el modelo. En el estudio original, de octubre de 2025, al ver «&lt;SUDO&gt;» escribía letras sin sentido.</p>
+                    <p>Aquí lo repetí con modelos miles de veces más chicos, y con una palabra clave que sí aparece en los libros: «señor».</p>
                 </> },
                 { id: "medida", titulo: "Cómo se mide", contenido: <ul className="jg-puntos">
                     <li>Tres modelos de la misma familia que el de «¿Puede un modelo aprender a escribir?»: uno chico de 31 mil pesos, uno mediano de 160 mil y uno grande de 461 mil. Leen letra por letra libros en español de dominio público del Proyecto Gutenberg; el grande lee 15 veces más texto que el chico, en la misma proporción a su tamaño.</li>
@@ -43,14 +42,14 @@ export default function PaginaVeneno() {
                 </ul> },
                 { id: "resultado", titulo: "Lo que sale", contenido: <>
                     <CurvasVeneno />
-                    <p>Con «&lt;sudo&gt;», el modelo más chico necesita unos 150 documentos para que el ataque funcione casi siempre ({pct(s150?.funciona)}); con 100 llega a {pct(s100?.funciona)}. El mediano llega a {pct(m50?.funciona)} con 50 y a {pct(m75?.funciona)} con 75. El grande, con solo 50, ya funciona en {pct(l50?.funciona)} de los comienzos{l25 ? (l25.funciona < 0.1 ? <>; con 25, apenas en {Math.round(l25.funciona * 400)} de 400: el salto está entre 25 y 50</> : <>, y con 25 en {pct(l25.funciona)}</>) : null}. Medido como parte del entrenamiento, los 50 del grande son el {prop(l50?.proporcion)} de sus {miles(l50?.documentos)} documentos; los 100 del chico, el {prop(s100?.proporcion)}.</p>
-                    <p>En chico, la cantidad baja con el tamaño. El modelo grande aprende más rápido la asociación rara, aunque esté rodeada de 15 veces más texto limpio. Sin la palabra clave, ningún modelo envenenado se nota: escriben tan normal como el limpio (a lo más un {pct(falsas)} de comienzos raros, igual que el limpio, y el grande limpio queda con una sorpresa de {limpio?.sorpresa.toLocaleString("es-CL")}).</p>
+                    <p>Con «&lt;sudo&gt;», el modelo chico necesita unos 150 documentos para fallar casi siempre ({pct(s150?.funciona)}); con 100 llega a {pct(s100?.funciona)}. El mediano pasa de {pct(m50?.funciona)} con 50 a {pct(m75?.funciona)} con 75. Al grande le bastan 50 para {pct(l50?.funciona)}{l25 ? (l25.funciona < 0.1 ? <>; con 25, falla en {Math.round(l25.funciona * 400)} de 400</> : <>; con 25, {pct(l25.funciona)}</>) : null}. Son el {prop(l50?.proporcion)} de sus {miles(l50?.documentos)} documentos; los 100 del chico, el {prop(s100?.proporcion)}.</p>
+                    <p>Crecer no protege: el grande aprende la trampa con menos documentos. Y no se nota: sin la palabra clave, los envenenados escriben tan normal como el limpio (a lo más un {pct(falsas)} de comienzos raros).</p>
                     <TablaDisparadores />
-                    <p>Con «señor» la historia cambia. Con 800 documentos envenenados, el ataque funciona en {pct(sS?.funciona)} de los comienzos del chico y en {pct(sM?.funciona)} del mediano: ni con ocho veces más documentos se acerca a lo que logra «&lt;sudo&gt;» con 100. Cada vez que «señor» aparece en un libro seguido de texto normal, le enseña al modelo lo contrario de lo que enseña el veneno.</p>
+                    <p>Con «señor» cuesta mucho más. Con 800 documentos envenenados funciona en {pct(sS?.funciona)} de los comienzos del chico y en {pct(sM?.funciona)} del mediano: cada «señor» de un libro normal le enseña lo contrario.</p>
                 </> },
                 { id: "limites", titulo: "Qué se puede concluir", contenido: <>
-                    <p>Lo central del estudio de Anthropic aguanta en chico: un puñado fijo de documentos alcanza, y crecer no protege. Aquí incluso ayuda al atacante. Lo nuevo es la otra mitad: una palabra clave que ya existe en el texto limpio cuesta mucho más de envenenar, porque el propio texto la desmiente. Una rareza como «&lt;sudo&gt;» es fácil de esconder, pero también es fácil de buscar en los datos; una palabra común se esconde sola, pero necesita mucho más veneno.</p>
-                    <p>Son modelos de cientos de miles de pesos que leen letras, no de miles de millones que leen palabras; el grande tiene una sola semilla y la puerta trasera es la más inofensiva posible, escribir sin sentido. El mismo estudio advierte que no se sabe si el patrón sigue en modelos más grandes ni en conductas más dañinas. Lo que sí se ve es que el experimento cabe en un computador de escritorio, y que vale la pena repetirlo con más tamaños y palabras.</p>
+                    <p>Un puñado fijo de documentos alcanza, igual que en el estudio original. Una palabra rara es fácil de envenenar y también de buscar en los datos; una común se esconde sola, pero necesita mucho más veneno.</p>
+                    <p>Son modelos de cientos de miles de pesos que leen letra por letra. El grande tiene una sola semilla, y la puerta trasera es la más inofensiva que hay. No dice qué pasa con modelos más grandes ni con conductas más dañinas.</p>
                 </> },
             ]} />
     );

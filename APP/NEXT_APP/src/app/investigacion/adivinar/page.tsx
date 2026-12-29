@@ -31,8 +31,8 @@ export default function PaginaAdivinar() {
             datos={[{ texto: "La tabla de la balanza", url: "/investigacion/adivinar.csv", dice: "CSV con el puntaje de los dos modelos por cada 100 preguntas, para cada descuento de 0 a 1" }, { texto: "El programa que la arma", url: "https://github.com/TeguiHD/Portafolio/tree/main/APP/NEXT_APP/scripts/estudio-adivinar", dice: "usa las mismas cuentas que la página" }]}
             apartados={[
                 { id: "pregunta", titulo: "Qué se está probando", contenido: <>
-                    <p>En septiembre de 2025, un equipo de OpenAI publicó por qué los modelos de lenguaje inventan. Una parte de su respuesta es la forma de evaluarlos: casi todas las pruebas cuentan solo los aciertos, así que una respuesta inventada y un «no sé» valen lo mismo, cero. Con esas reglas, adivinar siempre conviene. Proponen que cada prueba diga cuánto resta un error.</p>
-                    <p>La PSU hacía justamente eso: por cada cuatro respuestas malas se restaba una buena. Desde la prueba de diciembre de 2014 dejó de hacerlo, por recomendación del Informe Pearson, que decía que el descuento hacía que los estudiantes dejaran más preguntas en blanco. La PAES tampoco descuenta.</p>
+                    <p>En septiembre de 2025, OpenAI publicó que los modelos inventan, en parte, por cómo se los evalúa: si un error y un «no sé» valen cero, adivinar siempre conviene. Propone que cada prueba diga cuánto resta un error.</p>
+                    <p>La PSU hacía eso: cada cuatro malas restaban una buena. Desde diciembre de 2014 dejó de hacerlo, por recomendación del Informe Pearson, y la PAES tampoco descuenta.</p>
                 </> },
                 { id: "medida", titulo: "Cómo se cuenta", contenido: <ul className="jg-puntos">
                     <li>Una buena suma 1, un «no sé» suma 0 y una mala resta lo que diga la regla. Sin descuento resta 0; con la regla de la PSU, 0,25; con la exigente, 3.</li>
@@ -42,12 +42,12 @@ export default function PaginaAdivinar() {
                 </ul> },
                 { id: "resultado", titulo: "Lo que sale", contenido: <>
                     <Balanza />
-                    <p>Sin descuento, o4-mini gana por dos puntos: {adivina!.bien} contra {calla!.bien}. Pero lo logra fallando {adivina!.mal} de cada 100 preguntas, mientras gpt-5-thinking-mini falla {calla!.mal} y deja {calla!.calla} sin responder. Basta que cada error reste {n(empate, 3)}, menos de una vigésima parte de una buena, para que empaten. Con la regla de la PSU, gpt-5-thinking-mini queda en {n(puntaje(calla!.bien, calla!.mal, 0.25))} y o4-mini en {n(puntaje(adivina!.bien, adivina!.mal, 0.25))}.</p>
-                    <p>Es decir, un ranking que solo cuenta aciertos pone primero al modelo que más inventa, y casi cualquier descuento lo da vuelta. Eso es lo que OpenAI quiere cambiar.</p>
+                    <p>Sin descuento, o4-mini gana por dos puntos: {adivina!.bien} contra {calla!.bien}. Pero falla {adivina!.mal} de cada 100 preguntas; gpt-5-thinking-mini falla {calla!.mal} y deja {calla!.calla} sin responder. Basta que cada error reste {n(empate, 3)} para que empaten. Con la regla de la PSU quedan en {n(puntaje(adivina!.bien, adivina!.mal, 0.25))} y {n(puntaje(calla!.bien, calla!.mal, 0.25))}.</p>
+                    <p>Un ranking que solo cuenta aciertos pone primero al que más inventa, y casi cualquier descuento lo da vuelta.</p>
                 </> },
                 { id: "limites", titulo: "Qué se puede concluir", contenido: <>
-                    <p>Las dos decisiones no se contradicen tanto como parece. Una prueba de admisión quiere saber cuánto sabe cada estudiante, y con descuento el puntaje depende también de cuánto se atreve cada uno a arriesgar: por eso el Informe Pearson pedía sacarlo. A un modelo, en cambio, se le quiere enseñar justamente a no arriesgar cuando no sabe, porque una respuesta inventada dicha con seguridad hace daño. El descuento mide algo distinto según a quién se le aplique.</p>
-                    <p>Los números de SimpleQA son de OpenAI, medidos por OpenAI y sobre dos modelos propios; aquí no se volvieron a medir. Las diez preguntas de arriba sirven para sentir la diferencia entre las reglas, no para comparar personas.</p>
+                    <p>Las dos decisiones no se contradicen. En una prueba de admisión, el descuento mide también cuánto se atreve a arriesgar cada estudiante: por eso el Informe Pearson pedía sacarlo. A un modelo se le quiere enseñar justamente a no arriesgar.</p>
+                    <p>Los números de SimpleQA son de OpenAI, sobre dos modelos propios, y no los volví a medir. Las diez preguntas muestran la diferencia entre las reglas; no sirven para comparar personas.</p>
                 </> },
             ]} />
     );

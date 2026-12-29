@@ -26,7 +26,7 @@ export function Visor() {
             <div className="fg-lado">
                 <fieldset><legend>Incendio</legend><div className="ia-opciones">{INCENDIOS.map(([k, n]) => <label key={k}><input type="radio" name={`${id}i`} checked={caso === k} onChange={() => setCaso(k)} /><span>{n}</span></label>)}</div></fieldset>
                 <fieldset><legend>Hora</legend><div className="ia-opciones">{HORAS.map(([k, n]) => <label key={k}><input type="radio" name={`${id}h`} checked={hora === k} onChange={() => setHora(k)} /><span>{n}</span></label>)}</div></fieldset>
-                <p className="fg-cuando" role="status">{e.dia}, {e.reloj} horas. Viento de {e.kmh}&nbsp;km/h hacia {rumbo(e.hacia)}. <svg viewBox="0 0 20 20" aria-hidden="true" style={{ rotate: `${e.hacia}deg` }}><path d="M10 17V3M5 8l5-5 5 5" /></svg></p>
+                <p className="fg-cuando" role="status">{e.dia}, {e.reloj} horas. Viento de {e.kmh}&nbsp;km/h hacia <span className="fg-rumbo">{rumbo(e.hacia)}. <svg viewBox="0 0 20 20" aria-hidden="true" style={{ rotate: `${e.hacia}deg` }}><path d="M10 17V3M5 8l5-5 5 5" /></svg></span></p>
                 <fieldset className="fg-tabla"><legend>Lo que se marcó</legend>
                     <p aria-hidden="true"><span>De lo que se quemó, estaba marcado</span><span>De lo marcado, no se quemó</span></p>
                     {MARCAS.map(([k, n]) => (

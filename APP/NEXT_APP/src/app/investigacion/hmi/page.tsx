@@ -58,19 +58,6 @@ export default function PaginaHmi() {
                         <p>Las dos pantallas tienen la misma forma, los mismos textos y la misma alarma, con los tonos emparejados en brillo. La alarma nunca depende solo del color: trae borde, símbolo y nombre.</p>
                     </Vista>
                 </section>
-                <section id="medida" className="plano" aria-labelledby="inv-medida">
-                    <Vista className="ancho jg-texto">
-                        <h2 id="inv-medida"><span className="linea-r"><span>Cómo se mide</span></span></h2>
-                        <ul className="jg-puntos">
-                            <li>Cada persona ve las dos pantallas, en partes de doce casos, y se alterna con cuál empieza.</li>
-                            <li>De cada doce, ocho traen una alarma (nivel alto, nivel bajo, bomba o válvula) y cuatro están normales.</li>
-                            <li>El tiempo corre desde que aparece la pantalla hasta tu primer gesto. Después dices cuál era.</li>
-                            <li>Equivocarse o no responder cuenta como 4 segundos, para no premiar a quien responde rápido y mal.</li>
-                            <li>Si cambias de ventana, ese caso se repite más adelante.</li>
-                        </ul>
-                        <p className="jg-aparte">Los casos salen de una simulación: un estanque de 1.000 litros, una bomba de 20 litros por segundo y una válvula que descarga por gravedad. Son números inventados para que todo pase en segundos, y no sirven para una instalación real.</p>
-                    </Vista>
-                </section>
                 <section id="limites" className="plano" aria-labelledby="inv-limites">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-limites"><span className="linea-r"><span>Qué se puede concluir</span></span></h2>
@@ -80,8 +67,22 @@ export default function PaginaHmi() {
                 </section>
                 <section id="fuentes" className="plano" aria-labelledby="inv-fuentes">
                     <Vista className="ancho jg-texto">
-                        <h2 id="inv-fuentes"><span className="linea-r"><span>Lo que ya se sabe</span></span></h2>
-                        <ul className="jg-puntos">{FUENTES.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer">{f.texto}</a>: {f.dice}</li>)}</ul>
+                        <h2 id="inv-fuentes"><span className="linea-r"><span>Para revisarlo</span></span></h2>
+                        <details className="inv-pliega">
+                            <summary>Cómo se mide</summary>
+                            <ul className="jg-puntos">
+                                <li>Cada persona ve las dos pantallas, en partes de doce casos, y se alterna con cuál empieza.</li>
+                                <li>De cada doce, ocho traen una alarma (nivel alto, nivel bajo, bomba o válvula) y cuatro están normales.</li>
+                                <li>El tiempo corre desde que aparece la pantalla hasta tu primer gesto. Después dices cuál era.</li>
+                                <li>Equivocarse o no responder cuenta como 4 segundos, para no premiar a quien responde rápido y mal.</li>
+                                <li>Si cambias de ventana, ese caso se repite más adelante.</li>
+                            </ul>
+                            <p className="jg-aparte">Los casos salen de una simulación: un estanque de 1.000 litros, una bomba de 20 litros por segundo y una válvula que descarga por gravedad. Son números inventados para que todo pase en segundos, y no sirven para una instalación real.</p>
+                        </details>
+                        <details className="inv-pliega">
+                            <summary>Lo que dicen otros estudios</summary>
+                            <ul className="jg-puntos">{FUENTES.map((f) => <li key={f.url}><a href={f.url} target="_blank" rel="noopener noreferrer">{f.texto}</a>: {f.dice}</li>)}</ul>
+                        </details>
                         <div className="inv-cita"><Citar cita={{ titulo: linea.pregunta, fecha: articulo.datePublished, url: articulo.url }} /></div>
                         <p className="jg-otro"><Link className="enlace-ir" href="/investigacion/hmi/planta">Operar esta misma planta</Link><Link className="enlace-ir" href="/investigacion">Todas las preguntas</Link></p>
                     </Vista>

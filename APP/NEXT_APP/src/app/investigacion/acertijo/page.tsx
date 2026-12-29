@@ -24,8 +24,8 @@ export default function PaginaAcertijo() {
             datos={[{ texto: "La tabla completa", url: "/investigacion/acertijo.csv", dice: "53 filas en CSV: parejas, tamaño del bote, cruces mínimos o sin solución, y estados recorridos" }, { texto: "El programa que la arma", url: "https://github.com/TeguiHD/Portafolio/tree/main/APP/NEXT_APP/scripts/estudio-acertijo", dice: "usa el mismo buscador que el juego; corre en Node en menos de un minuto" }]}
             apartados={[
                 { id: "pregunta", titulo: "Qué se está probando", contenido: <>
-                    <p>En junio de 2025, un equipo de Apple publicó «The Illusion of Thinking»: puso a modelos que razonan, como Claude 3.7 con pensamiento y DeepSeek R1, a resolver acertijos cada vez más grandes. Concluyó que, pasado cierto tamaño, se derrumban y dejan de acertar, aunque les sobre espacio para pensar.</p>
-                    <p>Uno de los acertijos es el del río: N actores y sus N agentes cruzan en un bote, y ningún actor puede quedar con un agente ajeno si el suyo no está. A los pocos días, una respuesta señaló que desde seis parejas, con el bote para tres que usó Apple, el acertijo no tiene solución. Si es así, una parte de lo que se contó como fracaso del modelo era una pregunta sin respuesta.</p>
+                    <p>En junio de 2025, Apple puso a modelos que razonan a resolver acertijos cada vez más grandes y concluyó que, pasado cierto tamaño, se derrumban. Uno es el del río: ningún actor puede quedar con un agente ajeno si el suyo no está.</p>
+                    <p>A los pocos días, una respuesta señaló que desde seis parejas, con el bote para tres que usó Apple, no hay solución. Eso es lo que comprobé.</p>
                 </> },
                 { id: "medida", titulo: "Cómo se comprueba", contenido: <ul className="jg-puntos">
                     <li>Cada situación es quién está en cada orilla y dónde está el bote. Con N parejas hay a lo más 2 elevado a 2N + 1 situaciones; con seis, 8.192.</li>
@@ -35,12 +35,12 @@ export default function PaginaAcertijo() {
                 </ul> },
                 { id: "resultado", titulo: "Lo que sale", contenido: <>
                     <TablaAcertijo />
-                    <p>Con bote para 2, hay solución hasta tres parejas: 5 cruces con dos y 11 con tres. Desde cuatro, no hay. Con bote para 3, la hay hasta cinco parejas (9 y 11 cruces); con seis, la búsqueda recorre las 188 situaciones posibles y en ninguna llegan todos. Con bote para 4, siempre hay, y el mínimo es 2N − 3 cruces: 27 con quince parejas.</p>
-                    <p>La respuesta tenía razón en lo que dijo: desde seis parejas, la versión de Apple no tiene salida, y contar eso como derrota del modelo no mide nada. Pero no alcanza para descartar el estudio. Tres parejas con bote para 2 sí tiene solución, de 11 cruces, y es justo donde Apple dice que los modelos empiezan a fallar. Ahí el problema no es el acertijo.</p>
+                    <p>La respuesta tenía razón: con seis parejas y bote para 3, la búsqueda recorre las 188 situaciones posibles y en ninguna llegan todos. Contar eso como derrota del modelo no mide nada.</p>
+                    <p>Pero no alcanza para descartar el estudio. Tres parejas con bote para 2 sí tiene solución, de 11 cruces, y ahí es justo donde Apple dice que los modelos empiezan a fallar.</p>
                 </> },
                 { id: "limites", titulo: "Qué se puede concluir", contenido: <>
-                    <p>Antes de calificar a un modelo hay que saber si la pregunta tiene respuesta. Una prueba que incluye casos imposibles debería premiar al modelo que dice «esto no tiene solución», no castigarlo. Comprobarlo era barato: la búsqueda completa de la tabla toma menos de un minuto.</p>
-                    <p>Lo que esta página no hace es volver a probar a los modelos. Que fallen con tres parejas lo dice Apple, y su versión más reciente lo mantiene; aquí solo se confirma que esa versión es resoluble. Tampoco dice nada de la torre de Hanoi ni de los otros dos acertijos del estudio.</p>
+                    <p>Antes de calificar a un modelo hay que saber si la pregunta tiene respuesta. Comprobarlo era barato: la tabla completa toma menos de un minuto.</p>
+                    <p>No volví a probar a los modelos: que fallen con tres parejas lo dice Apple. Tampoco dice nada de la torre de Hanoi ni de los otros dos acertijos.</p>
                 </> },
             ]} />
     );

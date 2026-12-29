@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { LINEAS } from "../../src/lib/investigacion";
 
 /** /investigacion/incendio: se elige un incendio y una hora, y se ve qué estaba marcado y qué se quemó. */
 const RUTA = "/investigacion/incendio", elige = (page: Page, n: string | RegExp) => page.locator(".fg").getByRole("radio", { name: n }).check(), cifras = (page: Page) => page.locator(".fg-tabla b").allTextContents().then((l) => l.map((t) => t.replace(/\u00a0/g, " ")));
@@ -29,4 +30,13 @@ test("nada se mueve al elegir, nada se corta y nada se desborda", async ({ page 
 });
 test("dice arriba que no alcanza, y a quién llamar", async ({ page }) => {
     await page.goto(RUTA); await expect(page.locator("#resultado")).toContainText("No alcanza para avisarle a nadie"); await expect(page.locator("#limites")).toContainText("130 de CONAF"); await expect(page.locator("#resultado").getByRole("link", { name: "el mapa de Chile ahora" })).toHaveAttribute("href", "/mapa");
+});
+test("en cada estudio, cómo se mide y los estudios de otros van plegados, se abren con el teclado y siguen en la página para quien busca", async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const l of LINEAS.filter((x) => x.ruta !== "/investigacion/hmi/planta" && x.ruta !== "/investigacion/lecturas")) {
+        await page.goto(l.ruta, { waitUntil: "domcontentloaded" }); const filas = page.locator("details.inv-pliega"); expect(await filas.count(), l.ruta).toBeGreaterThan(0);
+        for (const f of await filas.all()) { expect(await f.evaluate((d) => (d as HTMLDetailsElement).open), l.ruta).toBe(false); expect(await f.locator("summary :is(h1, h2, h3)").count(), "un título dentro de la fila se pierde para algunos lectores de pantalla").toBe(0); expect((await f.textContent())!.split(/\s+/).length, `${l.ruta}: el texto sigue en el HTML`).toBeGreaterThan(25); }
+        await expect(page.locator("#limites, #fuentes").first(), l.ruta).toBeAttached();
+    }
+    await page.goto(RUTA); const uno = page.locator("details.inv-pliega").first(); await uno.locator("summary").focus(); await page.keyboard.press("Enter"); await expect(uno.locator("li").first()).toBeVisible();
 });

@@ -209,3 +209,9 @@
 #inicio.jg-cab.inv-en { padding-top: 124px; } @media (max-width: 760px) { #inicio.jg-cab.inv-en { padding-top: 96px; } }
 .inv .inv-en h1 { font-size: clamp(34px, calc(4.4vw / var(--z, 1)), 64px); line-height: 1.02; text-wrap: balance; }
 .inv-en .jg-lead { font-size: clamp(18px, calc(1.5vw / var(--z, 1)), 21px); line-height: 1.45; max-width: 46ch; } .inv-en .jg-lead a { color: inherit; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; }
+/* Lo que se pliega: la fila entera se toca y la flecha va junto al nombre. Buscar en la página lo abre solo. */
+.inv-pliega { max-width: 68ch; border-top: 1px solid var(--linea); } h2 + .inv-pliega { margin-top: 26px; } .inv-pliega + .inv-cita { max-width: 68ch; margin-top: 0; } .inv-pliega > :not(summary) { margin-top: 4px; margin-bottom: 26px; }
+.inv-pliega summary { display: flex; align-items: center; gap: 12px; min-height: 60px; color: var(--txt); font-size: 19px; font-weight: 650; list-style: none; cursor: pointer; } .inv-pliega summary::-webkit-details-marker { display: none; }
+.inv-pliega summary::before { content: ""; flex: none; width: 9px; height: 9px; margin: 0 3px; border: solid var(--acento); border-width: 0 2px 2px 0; rotate: -45deg; } .inv-pliega[open] summary::before { rotate: 45deg; translate: 0 -2px; }
+.inv-pliega summary:hover { color: var(--acento); } .inv-pliega summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 4px; }
+@media (prefers-reduced-motion: no-preference) { html:not([data-pausa]) .inv-pliega summary::before { transition: rotate .2s, translate .2s; } }

@@ -21,9 +21,9 @@ const FUENTES: Fuente[] = [
 ];
 const POR: string[][] = [["Santa Juana y Nacimiento, 2023", "60 %", "52 %", "70 %"], ["Tomé, 2023", "66 %", "61 %", "77 %"], ["Viña del Mar y Quilpué, 2024", "61 %", "47 %", "62 %"], ["Penco y Florida, 2026", "75 %", "75 %", "79 %"], ["Promedio", "66 %", "59 %", "72 %"]];
 const METAS: string[][] = [
-    ["Marcar el 70 % o más de lo que se quema", "20 %, no", "66 %, no", "75 %, sí"],
+    ["Marcar el 70\u00a0% o más de lo que se quema", "20\u00a0%, no", "66\u00a0%, no", "75\u00a0%, sí"],
     ["Ganar por 10 puntos a «igual hacia todos lados»", "12, sí", "7, no", "8, no"],
-    ["Que no sobre más del 75 % de lo marcado", "90 %, no", "72 %, sí", "77 %, no"],
+    ["Que no sobre más del 75\u00a0% de lo marcado", "90\u00a0%, no", "72\u00a0%, sí", "77\u00a0%, no"],
     ["Errar la dirección en 45° o menos", "50°, no", "37°, sí", "31°, sí"],
 ];
 const Tabla = ({ nombre, cabeza, filas }: { nombre: string; cabeza: string[]; filas: string[][] }) => (
