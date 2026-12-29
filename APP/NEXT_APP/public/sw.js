@@ -57,11 +57,16 @@ const API_CACHE_PATTERNS = [
 self.addEventListener("install", (event) => {
 
     event.waitUntil(
-        caches.open(STATIC_CACHE).then((cache) =>
-            // Uno a uno y perdonando fallos: que falte un recurso no puede impedir que
-            // el service worker se instale.
-            Promise.all(STATIC_ASSETS.map((recurso) => cache.add(recurso).catch(() => undefined)))
-        )
+        Promise.all([
+            caches.open(STATIC_CACHE).then((cache) =>
+                // Uno a uno y perdonando fallos: que falte un recurso no puede impedir que
+                // el service worker se instale.
+                Promise.all(STATIC_ASSETS.map((recurso) => cache.add(recurso).catch(() => undefined)))
+            ),
+            // Quien ya tenía /emergencia de una versión anterior recibe el kit aquí, en su primera visita: el programa que
+            // está viendo es el viejo y no sabe que existe. Al instalar, y no al activar, porque activar frena los pedidos.
+            completaEmergencia().catch(() => undefined),
+        ])
     );
 
     // Activate immediately
@@ -173,23 +178,36 @@ async function casoDeIA(request, ruta, esWorker) {
     }
 }
 
+/** El HTML nombra su programa: primero se guarda el programa y después la página, para no dejar una sin el otro. */
+async function guardaEmergencia(cache, clave, r) {
+    const programa = /\/emergencia\/[a-z]+\.js\?v=\w+/.exec(await r.clone().text())?.[0];
+    if (programa && !(await cache.match(programa))) { await cache.add(programa); for (const k of await cache.keys()) { const u = new URL(k.url); if (u.pathname === programa.split("?")[0] && u.pathname + u.search !== programa) await cache.delete(k); } }
+    await cache.put(clave, r);
+}
+/** Las dos páginas se guardan juntas: si el equipo tiene una, baja la que falta. A quien no tiene ninguna no se le baja nada. */
+async function completaEmergencia() {
+    if (!(await caches.has(EMERGENCIA))) return;
+    const cache = await caches.open(EMERGENCIA), faltan = [];
+    for (const p of PAGINAS_EMERGENCIA) if (!(await cache.match(p, { ignoreVary: true }))) faltan.push(p);
+    if (faltan.length === PAGINAS_EMERGENCIA.length) return;
+    for (const p of faltan) { const r = await fetch(p, { signal: AbortSignal.timeout(20_000) }); if (r.ok && r.type === "basic" && !r.redirected) await guardaEmergencia(cache, p, r); }
+}
+
 async function emergencia(event, url) {
     const cache = await caches.open(EMERGENCIA), pagina = PAGINAS_EMERGENCIA.includes(url.pathname), clave = pagina ? url.pathname : url.pathname + url.search;
     const nueva = async () => {
         const r = await fetch(event.request);
         if (!r.ok || r.type !== "basic" || r.redirected) return r;
         const copia = r.clone();
-        if (!pagina) { await cache.put(clave, copia); return r; }
-        // El HTML nombra su programa: primero se guarda el programa y después la página, para no dejar una sin el otro.
-        const texto = await r.clone().text(), programa = /\/emergencia\/[a-z]+\.js\?v=\w+/.exec(texto)?.[0];
-        if (programa && !(await cache.match(programa))) { await cache.add(programa); for (const k of await cache.keys()) { const u = new URL(k.url); if (u.pathname === programa.split("?")[0] && u.pathname + u.search !== programa) await cache.delete(k); } }
-        await cache.put(clave, copia);
+        // Si no se puede guardar (equipo lleno), la página que ya llegó se entrega igual.
+        await (pagina ? guardaEmergencia(cache, clave, copia) : cache.put(clave, copia)).catch(() => undefined);
         return r;
     };
     const guardada = await cache.match(clave, { ignoreVary: true });
-    if (!guardada) return nueva();
+    // Sin copia y sin red se dice qué hay guardado, en vez de dejar el error del navegador.
+    if (!guardada) return pagina ? nueva().catch(() => sinConexion()) : nueva();
     // Lo que lleva versión en la dirección no cambia: solo la página se vuelve a pedir.
-    if (pagina) event.waitUntil(nueva().catch(() => undefined));
+    if (pagina) event.waitUntil(nueva().then(completaEmergencia).catch(() => undefined));
     return guardada;
 }
 
