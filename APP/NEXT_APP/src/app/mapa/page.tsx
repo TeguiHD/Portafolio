@@ -18,7 +18,7 @@ import "@/modules/mapa/pagina/pagina.css";
 
 /** /mapa: qué pasa ahora en cada comuna de Chile, con datos oficiales. */
 const TITULO = "Chile ahora: fuego, lluvia, aire, luz y sismos";
-const DESCRIPCION = "Qué pasa en este momento en cada comuna de Chile: focos de calor, viento, temperatura, lluvia, aire, cortes de luz, ríos y sismos, con su fuente y su hora.";
+const DESCRIPCION = "Qué pasa ahora en Chile, hasta la calle, y en todo el mundo: focos de calor, viento, lluvia, aire, cortes de luz, ríos y sismos, con su fuente y su hora.";
 
 export const metadata: Metadata = {
     title: { absolute: conMarca(TITULO) }, description: DESCRIPCION, alternates: { canonical: "/mapa" },

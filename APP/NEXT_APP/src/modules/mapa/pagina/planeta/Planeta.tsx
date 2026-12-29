@@ -38,9 +38,11 @@ export interface Mundo {
     abre: () => void; cierra: () => void;
 }
 
-/** Lo que hace falta para ver el mundo en el mapa de siempre. Mientras `ver` es null no baja ni dibuja nada. */
+/** Lo que hace falta para ver el mundo en el mapa de siempre. Mientras `ver` es null solo mira si hay un aviso de tsunami. */
 export function useMundo(mapa: RefObject<Lienzo | null>): Mundo {
-    const [ver, setVer] = useState<VerMundo | null>(null), [en, setEn] = useState<{ la: number; lo: number } | null>(null), datos = usePlaneta(ver !== null);
+    const [ver, setVer] = useState<VerMundo | null>(null), [en, setEn] = useState<{ la: number; lo: number } | null>(null), [tarde, setTarde] = useState(false), datos = usePlaneta(ver !== null || tarde);
+    // Quien mira Chile también tiene que ver un aviso de tsunami. Se pide al final, cuando lo suyo ya bajó.
+    useEffect(() => { const t = setTimeout(() => setTarde(true), 4000); return () => clearTimeout(t); }, []);
     const filas = useMemo(() => (ver ? filasDelMundo(datos, ahoraMin()) : []), [ver, datos]), items = filas.find((f) => f.id === ver)?.items;
     // El enlace lleva el punto y no el nombre: al abrirlo, vale lo que haya ahí. Un ciclón pudo moverse.
     const elegido = useMemo(() => (en && items ? itemCerca(items, (x) => km(en.la, en.lo, x.la, x.lo), ver === "graves" ? 300 : 60) : null), [en, items, ver]);
@@ -100,6 +102,8 @@ export function Alcance({ mundo, alElegir, foco }: { mundo: boolean; alElegir: (
 
 const deTsunami = (a: Vigente, ahora: Minuto) => `${a.titulo} de ${a.de}, emitido ${cuando(a.emitido, ahora)}. Vale hasta ${cuando(a.hasta, ahora).replace(/^a /, "")}.`;
 
+export const Tsunamis = ({ avisos }: { avisos: readonly Vigente[] }) => avisos.map((a) => <p key={a.id} className="mp-tsunami">{sinCortes(deTsunami(a, ahoraMin()))} <a href={a.enlace} target="_blank" rel="noopener noreferrer">Leer el boletín</a>. <b>En Chile, sigue al <a href="https://www.snamchile.cl/" target="_blank" rel="noopener noreferrer">SHOA</a> y a <a href="https://senapred.cl/" target="_blank" rel="noopener noreferrer">SENAPRED</a>. <a href="/emergencia">Qué hacer</a></b></p>);
+
 /** Lo que va bajo el título: el aviso de tsunami si hay uno, las tres filas y la lista de la elegida. */
 export function Planeta({ mundo }: { mundo: Mundo }) {
     const id = useId(), [todas, setTodas] = useState<VerMundo | null>(null), { ver, elegido } = mundo, ahora = ahoraMin();
@@ -113,7 +117,7 @@ export function Planeta({ mundo }: { mundo: Mundo }) {
     return (
         <div className="mp-mundo">
             {elegido && <p className="mp-sitio">{sinCortes(elegido.detalle)}{elegido.enlace && <> <a href={elegido.enlace.url} target="_blank" rel="noopener noreferrer">{elegido.enlace.n}</a></>}</p>}
-            {mundo.avisos.map((a) => <p key={a.id} className="mp-tsunami">{sinCortes(deTsunami(a, ahora))} <a href={a.enlace} target="_blank" rel="noopener noreferrer">Leer el boletín</a>. <b>En Chile, sigue al <a href="https://www.snamchile.cl/" target="_blank" rel="noopener noreferrer">SHOA</a> y a <a href="https://senapred.cl/" target="_blank" rel="noopener noreferrer">SENAPRED</a>.</b></p>)}
+            <Tsunamis avisos={mundo.avisos} />
             <fieldset className="mp-filas">
                 <legend className="mp-oculto">Qué ver en el mapa del mundo</legend>
                 {mundo.filas.map((f) => (

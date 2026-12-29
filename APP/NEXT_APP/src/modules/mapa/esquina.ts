@@ -165,3 +165,6 @@ export function esquina(la: number, lo: number, calles: (x: number, y: number) =
     const lados = [hacia(1), hacia(-1)].filter((e) => e !== null).sort((a, b) => a.d - b.d), [a, b] = lados;
     return a && b && a.n !== b.n ? { ...calle, entre: [a.n, b.n], metros: a.d } : calle;
 }
+
+/** «Av. Libertad con 4 Norte», «Av. Libertad, entre 3 y 4 Norte» o solo la calle. */
+export const diceEsquina = (e: Esquina | null): string => (!e ? "" : e.cruce ? `${e.calle} con ${e.cruce}` : e.entre ? `${e.calle}, entre ${e.entre[0]} y ${e.entre[1]}` : e.calle);
