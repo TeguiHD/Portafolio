@@ -22,6 +22,7 @@ import { ARCHIVO_MOTOR, ARCHIVO_WASM, RUTA_MOTOR } from '@/lib/stockfish'
 import { ORIGEN_HYPERSOMNIA } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
 import { claveLimiteProxy, esPrimerExceso, hacerLugar, reglaLimite } from '@/lib/limite-proxy'
+import { copiaVieja, soloDelServidor } from '@/lib/archivos-publicos'
 import { esModeloIA } from '@/lib/ia-rutas'
 import { esRutaTrampa } from '@/lib/rutas-trampa'
 import { CABECERA_RUTA } from '@/lib/auth/ruta-peticion'
@@ -845,6 +846,8 @@ export async function proxy(request: NextRequest) {
         )
     }
 
+    if (soloDelServidor(pathname)) return new NextResponse(null, { status: 404, headers: earlySecurityHeaders })
+
     // Check for blocked URL patterns (path traversal, injections)
     let decodedPathname = pathname
     try {
@@ -1010,6 +1013,8 @@ export async function proxy(request: NextRequest) {
     } else if (pathname === '/sw.js') {
         // El service worker se revisa siempre: una copia vieja guardada un día en el borde seguiría instalándose.
         response.headers.set('Cache-Control', 'public, max-age=0, must-revalidate')
+    } else if (copiaVieja(pathname, request.nextUrl.searchParams.get('v'))) {
+        response.headers.set('Cache-Control', 'no-store')
     } else if (/\.[a-z0-9]{2,5}$/i.test(pathname)) {
         // Archivos de public/ (imágenes, íconos, manifiesto): caché pública como siempre.
         response.headers.set('Cache-Control', 'public, max-age=3600, s-maxage=86400')
