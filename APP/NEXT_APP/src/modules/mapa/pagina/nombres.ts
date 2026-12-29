@@ -21,6 +21,8 @@ export class Nombres {
     private obra: Generator<void> | null = null;
     /** Se cubrió solo lo que se ve, sin margen: el mapa se estaba acercando. */
     corto = false;
+    /** Sin aparecer de a poco. Se mira al ubicarlos: preguntarlo en cada cuadro creaba un objeto del navegador cada vez. */
+    private deUna = false;
 
     constructor(private readonly calles: Almacen, private readonly casas: Almacen, col: Colores, familia: string) {
         this.regla = new Regla(document.createElement("canvas").getContext("2d")!, familia);
@@ -66,17 +68,17 @@ export class Nombres {
         }
         const l = yield* colocando({ pedidos, medidas: this.regla, estilos: LETRAS, area, vista: [mx, my, f.w - mx, f.h - my], tapado: tapado.map(([x0, y0, x1, y1]): Marco => [x0 + mx, y0 + my, x1 + mx, y1 + my]), previos: sigue ? previos : [], firmes });
         // El que ya se veía por ahí cerca no vuelve a aparecer.
-        const antes = new Map<string, Visto[]>(), ahora = performance.now(), clave = (p: Puesto) => `${p.e}${p.icono ?? ""}\u0001${p.t}`;
+        const antes = new Map<string, Visto[]>(), ahora = performance.now(), clave = (p: Puesto) => (p.icono === undefined ? `${p.e}\u0001${p.t}` : `${p.icono}`);
         for (const p of previos) { const v = antes.get(clave(p)); if (v) v.push(p); else antes.set(clave(p), [p]); }
         this.puestos = l.map((p) => ({ ...p, desde: antes.get(clave(p))?.find((q) => Math.hypot(q.x - p.x, q.y - p.y) < 14)?.desde ?? ahora }));
-        this.f = f; this.corto = corto;
+        this.f = f; this.corto = corto; this.deUna = sinMovimiento();
     }
 
     /** Verdadero si alguno todavía está apareciendo. */
     pinta(c: CanvasRenderingContext2D, m: Camara, dpr: number): boolean {
         const f = this.f;
         if (!f) return false;
-        const k = 2 ** (m.z - f.z), E = m.escala, ahora = performance.now(), deUna = sinMovimiento(), entero = (v: number) => (Math.abs(m.z - f.z) <= IGUAL ? Math.round(v * dpr) / dpr : v);
+        const k = 2 ** (m.z - f.z), E = m.escala, ahora = performance.now(), entero = (v: number) => (Math.abs(m.z - f.z) <= IGUAL ? Math.round(v * dpr) / dpr : v);
         const ox = entero((cercaDe(f.x, m.x) - m.x) * E + m.w / 2 - (f.w / 2) * k), oy = entero((f.y - m.y) * E + m.h / 2 - (f.h / 2) * k);
         let faltan = false;
         this.sellos.cuadro();
@@ -84,7 +86,7 @@ export class Nombres {
         for (const p of this.puestos) {
             const dx = p.dx ?? 0, dy = p.dy ?? 0, x = ox + (p.x - dx) * k + dx, y = oy + (p.y - dy) * k + dy, r = p.ancho / 2 + 12;
             if (x < -r || y < -r || x > m.w + r || y > m.h + r) continue;
-            const visto = deUna ? 1 : (ahora - p.desde) / APARECE;
+            const visto = this.deUna ? 1 : (ahora - p.desde) / APARECE;
             if (visto < 1) faltan = true;
             c.globalAlpha = Math.max(0, Math.min(1, visto));
             // El que no alcanzó a escribirse empieza a aparecer en el cuadro siguiente.

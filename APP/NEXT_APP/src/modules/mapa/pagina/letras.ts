@@ -83,19 +83,22 @@ export function pedidosDe(l: readonly Puesta[], casas: readonly Puesta[], z: num
 
 /** Cuánto mide cada texto con la letra de verdad. Medir es caro: se guarda. */
 export class Regla implements Medidas {
-    private readonly anchos = new Map<string, number>();
+    /** Por estilo y texto. Se pregunta miles de veces al ubicar: juntar los dos en una sola clave costaba más que buscarla. */
+    private readonly anchos = new Map<string, Map<string, number>>();
+    private cuantos = 0;
     constructor(private readonly c: CanvasRenderingContext2D, private readonly familia: string) {}
-    olvida(): void { this.anchos.clear(); }
+    olvida(): void { this.anchos.clear(); this.cuantos = 0; }
     fuente(e: string): string { return `${LETRAS[e]!.fuente} ${this.familia}`; }
     ancho(t: string, e: string): number {
-        const k = `${e}\u0001${t}`;
-        let a = this.anchos.get(k);
+        let a = this.anchos.get(e)?.get(t);
         if (a !== undefined) return a;
-        if (this.anchos.size > 6000) this.anchos.clear();
+        if (++this.cuantos > 6000) this.olvida();
         const f = this.fuente(e);
         if (this.c.font !== f) this.c.font = f;
         a = this.c.measureText(t).width;
-        this.anchos.set(k, a);
+        let de = this.anchos.get(e);
+        if (!de) this.anchos.set(e, (de = new Map()));
+        de.set(t, a);
         return a;
     }
     letras(t: string, e: string): { t: string; x: number }[] {
