@@ -1,0 +1,2951 @@
+[
+ {
+  "id": "baterias",
+  "titulo": "Cargar el celular sin luz",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en la batería hinchada y el ácido: va lo más cauto.",
+  "revisada": "2026-12-29",
+  "vence": "2027-12-29",
+  "urgencia": [
+   {
+    "t": "Si una batería humea, silba, huele raro o quema: salgan, cierren la puerta y llamen al 132. No respiren el humo.",
+    "f": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "t": "No intentes apagarla: puede volver a prenderse.",
+    "f": [
+     6,
+     4,
+     3
+    ]
+   },
+   {
+    "t": "Si te cayó ácido en ojos o piel, llama al 131 y haz lo que te digan.",
+    "f": [
+     7,
+     8,
+     5
+    ]
+   },
+   {
+    "t": "Si alguien se tragó una pila, llévalo a urgencia ya, sin esperar síntomas.",
+    "f": [
+     9,
+     10,
+     25
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Baja el brillo, activa el ahorro y cierra lo que no usas.",
+    "f": [
+     11,
+     12
+    ]
+   },
+   {
+    "orden": "Sin señal, ponlo en modo avión o apágalo.",
+    "apoyo": "Así no te llega la alerta SAE: con peligro cerca, déjalo prendido.",
+    "f": [
+     11,
+     12,
+     13
+    ]
+   },
+   {
+    "orden": "Carga desde un power bank o un notebook, con cable.",
+    "f": [
+     11,
+     12
+    ]
+   },
+   {
+    "orden": "En el auto, carga solo al aire libre.",
+    "apoyo": "En un garaje, el motor junta monóxido, que mata.",
+    "f": [
+     11,
+     14
+    ]
+   },
+   {
+    "orden": "Carga sobre baldosa o cemento, a la sombra y a la vista.",
+    "apoyo": "Desenchufa cuando se llene y antes de dormir.",
+    "f": [
+     3,
+     15,
+     16,
+     1,
+     4
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Si está hinchada, golpeada o mojada",
+    "puntos": [
+     {
+      "t": "No la cargues ni la uses, aunque se vea bien.",
+      "f": [
+       3,
+       15,
+       17
+      ]
+     },
+     {
+      "t": "Si no humea ni quema, saca afuera el aparato entero, con guantes, lejos de ventanas y de lo que arde.",
+      "f": [
+       3,
+       1
+      ]
+     },
+     {
+      "t": "Si está hinchada o gotea, llama al 132. Déjalo afuera: puede prenderse días después.",
+      "f": [
+       1,
+       17,
+       4,
+       18
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Si es la batería del auto",
+    "puntos": [
+     {
+      "t": "No acerques fuego, cigarros ni chispas: al cargar suelta un gas que explota.",
+      "f": [
+       19,
+       8
+      ]
+     },
+     {
+      "t": "Sácate anillos y reloj; no dejes herramientas encima.",
+      "f": [
+       19,
+       8
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Si tienes un panel chico",
+    "puntos": [
+     {
+      "t": "Panel al sol; celular y power bank, a la sombra.",
+      "f": [
+       11,
+       16,
+       15
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No cargues en la cama, el sofá ni bajo la almohada.",
+    "f": [
+     1,
+     4,
+     15
+    ]
+   },
+   {
+    "t": "No mezcles pilas nuevas con usadas ni recargables con desechables.",
+    "f": [
+     20,
+     21
+    ]
+   },
+   {
+    "t": "No abras, perfores ni golpees una batería.",
+    "f": [
+     16,
+     21,
+     15
+    ]
+   },
+   {
+    "t": "No botes pilas ni baterías a la basura.",
+    "f": [
+     22,
+     1,
+     23
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [
+   {
+    "t": "Tapa los polos con cinta y pregunta en tu municipalidad si reciben pilas y baterías de litio.",
+    "f": [
+     20,
+     23,
+     22
+    ]
+   },
+   {
+    "t": "La batería del auto, a la serviteca que la cambia.",
+    "f": [
+     22,
+     23
+    ]
+   }
+  ],
+  "saber": [
+   {
+    "t": "Una pila tiene dos polos separados por un químico. Al usarla, los electrones van por el cable y los iones, por dentro.",
+    "f": [
+     24
+    ]
+   }
+  ],
+  "sinonimos": [
+   "cargar el celular",
+   "sin luz",
+   "corte de luz",
+   "apagón",
+   "batería",
+   "baterías",
+   "pila",
+   "pilas",
+   "power bank",
+   "cargador",
+   "batería hinchada",
+   "batería inflada",
+   "celular mojado",
+   "celular caliente",
+   "litio",
+   "panel solar",
+   "cargar en el auto",
+   "batería de auto",
+   "ácido",
+   "pila de botón",
+   "monóxido",
+   "reciclar pilas",
+   "ahorrar batería"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "NFPA, asociación de EE. UU. contra el fuego",
+    "titulo": "Lithium-Ion Battery Safety",
+    "url": "https://content.nfpa.org/-/media/Project/Storefront/Catalog/Files/Safety-tip-sheets/LithiumIonBatterySafetyTips.pdf?rev=2af71e80158942d99e59dcd8f96ab632",
+    "fecha": "2025",
+    "donde": "Una hoja"
+   },
+   {
+    "n": 2,
+    "quien": "UL, instituto de investigación del fuego (FSRI)",
+    "titulo": "Take C.H.A.R.G.E. of Battery Safety",
+    "url": "https://batteryfiresafety.org/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Portada"
+   },
+   {
+    "n": 3,
+    "quien": "CFS, bomberos rurales de Australia del Sur",
+    "titulo": "Lithium-ion batteries",
+    "url": "https://cfs.sa.gov.au/plan-prepare/home-fire-safety/lithiumion-batteries/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Carga, daños y fuego"
+   },
+   {
+    "n": 4,
+    "quien": "FDNY, Bomberos de Nueva York",
+    "titulo": "Peligros de las baterías de iones de litio",
+    "url": "https://www.nyc.gov/assets/fdny/downloads/pdf/codes/dangers-of-lithium-ion-batteries-spanish.pdf",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Hoja en español"
+   },
+   {
+    "n": 5,
+    "quien": "MINSAL, emergencias y desastres",
+    "titulo": "Organismos vinculados a las emergencias y desastres en Chile",
+    "url": "https://degreyd.minsal.cl/informacion-esencial/",
+    "fecha": "30-05-2018; abierta el 29-12-2026",
+    "donde": "Teléfonos de emergencia"
+   },
+   {
+    "n": 6,
+    "quien": "Condado de Los Ángeles, Bomberos",
+    "titulo": "Managing Risks from Damaged Lithium Batteries",
+    "url": "https://pw.lacounty.gov/epd/debris-removal/docs/MANAGING%20RISKS%20FROM%20DAMAGED%20LIBs,%20STORAGE%20SYSTEMS,%20AND%20EVS%2001.13.25.pdf",
+    "fecha": "13-01-2025",
+    "donde": "Protect yourself"
+   },
+   {
+    "n": 7,
+    "quien": "NHS, salud pública del Reino Unido",
+    "titulo": "Acid and chemical burns",
+    "url": "https://www.nhs.uk/conditions/acid-and-chemical-burns/",
+    "fecha": "Revisada el 5-06-2024; vence el 5-06-2027",
+    "donde": "Qué hacer"
+   },
+   {
+    "n": 8,
+    "quien": "CCOHS, seguridad laboral de Canadá",
+    "titulo": "Battery Charging - Industrial Lead-Acid Batteries",
+    "url": "https://www.ccohs.ca/oshanswers/safety_haz/battery-charging.html",
+    "fecha": "Revisada el 26-01-2023",
+    "donde": "Gas, ácido y metales"
+   },
+   {
+    "n": 9,
+    "quien": "Health Canada, Gobierno de Canadá",
+    "titulo": "Button battery safety",
+    "url": "https://www.canada.ca/en/health-canada/services/household-products/battery-safety/button.html",
+    "fecha": "28-09-2026",
+    "donde": "If swallowed"
+   },
+   {
+    "n": 10,
+    "quien": "SERNAC",
+    "titulo": "Prevención en uso de pilas botón",
+    "url": "https://www.sernac.cl/portal/604/w3-article-11782.html",
+    "fecha": "17-06-2014",
+    "donde": "Qué hacer en caso de ingesta"
+   },
+   {
+    "n": 11,
+    "quien": "FCC y FEMA, Gobierno de EE. UU.",
+    "titulo": "Emergency Communications Tips",
+    "url": "https://www.fcc.gov/emergency",
+    "fecha": "1-05-2026; copia leída el 28-12-2026",
+    "donde": "Adjust your cell phone y Important Safety Reminder"
+   },
+   {
+    "n": 12,
+    "quien": "Ready.gov (FEMA)",
+    "titulo": "Get Tech Ready",
+    "url": "https://www.ready.gov/get-tech-ready",
+    "fecha": "13-03-2026",
+    "donde": "Batería y mensajes"
+   },
+   {
+    "n": 13,
+    "quien": "GSMA, con datos de SENAPRED y SUBTEL",
+    "titulo": "Chile’s Emergency Alert System",
+    "url": "https://www.gsma.com/solutions-and-impact/connectivity-for-good/mobile-for-development/wp-content/uploads/2025/09/GSMA_Chile_Emergency-Alert-System_2025_WEB.pdf",
+    "fecha": "2025",
+    "donde": "Cómo llega la alerta"
+   },
+   {
+    "n": 14,
+    "quien": "CDC, salud pública de EE. UU.",
+    "titulo": "Carbon Monoxide Poisoning Basics",
+    "url": "https://www.cdc.gov/carbon-monoxide/about/index.html",
+    "fecha": "26-10-2026",
+    "donde": "Prevención, autos"
+   },
+   {
+    "n": 15,
+    "quien": "Health Canada, Gobierno de Canadá",
+    "titulo": "Lithium-ion battery safety",
+    "url": "https://www.canada.ca/en/health-canada/services/household-products/battery-safety/lithium-ion.html",
+    "fecha": "29-09-2026",
+    "donde": "Uso, carga y daños"
+   },
+   {
+    "n": 16,
+    "quien": "SERNAC",
+    "titulo": "Consejos para usar baterías de litio",
+    "url": "https://www.sernac.cl/portal/604/w3-article-5260.html",
+    "fecha": "10-02-2017",
+    "donde": "Consejos"
+   },
+   {
+    "n": 17,
+    "quien": "ReadyNC, emergencias de Carolina del Norte",
+    "titulo": "Lithium-Ion Battery Safety",
+    "url": "https://www.readync.gov/plan-and-prepare/protect-your-home/lithium-ion-battery-safety",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Daños y agua"
+   },
+   {
+    "n": 18,
+    "quien": "Universidad de Carolina del Sur",
+    "titulo": "Saltwater flooding is a serious fire threat for EVs and other devices with lithium-ion batteries",
+    "url": "https://www.sc.edu/uofsc/posts/2024/11/conversation-flooding-fire-threat-ev-lithium-ion-batteries.php",
+    "fecha": "11-2024",
+    "donde": "The threat of saltwater"
+   },
+   {
+    "n": 19,
+    "quien": "HSE, seguridad laboral del Reino Unido",
+    "titulo": "Using electric storage batteries safely (INDG139)",
+    "url": "https://www.hse.gov.uk/pubns/indg139.pdf",
+    "fecha": "07-2011 (revisión 1)",
+    "donde": "Explosión y cortocircuito"
+   },
+   {
+    "n": 20,
+    "quien": "Health Canada, Gobierno de Canadá",
+    "titulo": "Battery safety tips",
+    "url": "https://www.canada.ca/en/health-canada/services/household-products/battery-safety/tips.html",
+    "fecha": "13-11-2026",
+    "donde": "Mezclar y botar"
+   },
+   {
+    "n": 21,
+    "quien": "Ministerio del Medio Ambiente",
+    "titulo": "Curso Prevención, Valorización y Buen Manejo de los Residuos",
+    "url": "https://educacion.mma.gob.cl/wp-content/uploads/2018/05/Prevenci%C3%B3n-Valorizaci%C3%B3n-y-Buen-Manejo-de-Residuos.pdf",
+    "fecha": "2018",
+    "donde": "Módulo 3, p. 4"
+   },
+   {
+    "n": 22,
+    "quien": "Ministerio del Medio Ambiente, Santiago Recicla",
+    "titulo": "Módulo 3: Rol de la ciudadanía",
+    "url": "https://santiagorecicla.mma.gob.cl/wp-content/uploads/2018/12/M%C3%B3dulo-3-ROL-DE-LA-CIUDADAN%C3%8DA.pdf",
+    "fecha": "2018",
+    "donde": "Pilas y baterías"
+   },
+   {
+    "n": 23,
+    "quien": "EPA, medio ambiente de EE. UU.",
+    "titulo": "Used Household Batteries",
+    "url": "https://www.epa.gov/recycle/used-household-batteries",
+    "fecha": "21-07-2026",
+    "donde": "Litio y plomo-ácido"
+   },
+   {
+    "n": 24,
+    "quien": "Departamento de Energía de EE. UU.",
+    "titulo": "DOE Explains...Batteries",
+    "url": "https://www.energy.gov/science/doe-explainsbatteries",
+    "fecha": "11-12-2023",
+    "donde": "Cómo funciona"
+   },
+   {
+    "n": 25,
+    "quien": "Ministerio de Derechos Sociales, Consumo y Agenda 2030 de España",
+    "titulo": "Guía de uso de las pilas de botón",
+    "url": "https://www.dsca.gob.es/sites/default/files/guiaUtilizacionPilasBoton.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "«¿Qué hacer en caso de posible ingestión?»"
+   }
+  ]
+ },
+ {
+  "id": "celular-no-carga",
+  "titulo": "El celular no carga",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en palillo, algodón y aire a presión: va lo que menos daña.",
+  "revisada": "2026-12-29",
+  "vence": "2027-12-29",
+  "urgencia": [
+   {
+    "t": "Si se hinchó, humea, quema, se golpeó fuerte o cayó al agua: no lo enchufes. Mira «Cargar el celular sin luz».",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Si el cable o el cargador está pelado, roto o quemado, no lo uses más.",
+    "f": [
+     3,
+     4
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Prueba otro enchufe y aprieta bien las conexiones.",
+    "f": [
+     3,
+     5
+    ]
+   },
+   {
+    "orden": "Prueba otro cable. Después, otro cargador.",
+    "f": [
+     3,
+     5
+    ]
+   },
+   {
+    "orden": "Apaga el celular y préndelo de nuevo.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "orden": "Apágalo, desenchúfalo y mira el puerto con una linterna.",
+    "f": [
+     6,
+     4
+    ]
+   },
+   {
+    "orden": "¿Hay pelusa? Golpéalo suave contra la mano, con el puerto hacia abajo.",
+    "apoyo": "Si no sale, usa un palillo de madera seco, despacio, sin tocar los contactos.",
+    "f": [
+     7,
+     6,
+     4,
+     8
+    ]
+   },
+   {
+    "orden": "Conecta el cable sin forzarlo y espera 30 minutos.",
+    "f": [
+     3,
+     6
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Si avisa que hay líquido o muestra una gota",
+    "puntos": [
+     {
+      "t": "Desconecta el cable del celular y de la pared.",
+      "f": [
+       7,
+       8
+      ]
+     },
+     {
+      "t": "Golpéalo suave contra la mano, con el puerto hacia abajo. Déjalo al aire en un lugar seco.",
+      "f": [
+       7,
+       8
+      ]
+     },
+     {
+      "t": "Prueba a los 30 minutos. Si avisa otra vez, espera un día.",
+      "f": [
+       7
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Si está caliente, sin quemar",
+    "puntos": [
+     {
+      "t": "Desenchúfalo y déjalo a la sombra hasta que se enfríe. El calor corta la carga.",
+      "f": [
+       3,
+       5
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Si nada funciona",
+    "puntos": [
+     {
+      "t": "Si tu modelo lo permite, prueba un cargador inalámbrico, con el celular seco por atrás.",
+      "f": [
+       7,
+       8
+      ]
+     },
+     {
+      "t": "Llévalo a un servicio técnico.",
+      "f": [
+       3,
+       8
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No metas clips, agujas ni nada de metal en el puerto.",
+    "f": [
+     6,
+     4
+    ]
+   },
+   {
+    "t": "No metas nada en un puerto húmedo, ni palillos ni algodón.",
+    "f": [
+     7,
+     8
+    ]
+   },
+   {
+    "t": "No lo seques con secador, calor ni arroz.",
+    "f": [
+     7,
+     8
+    ]
+   },
+   {
+    "t": "No enchufes el cable con el puerto mojado.",
+    "f": [
+     7,
+     8
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [
+   {
+    "t": "Si compras un cargador, busca el sello SEC y revisa su número en la página de la SEC.",
+    "f": [
+     9
+    ]
+   }
+  ],
+  "saber": [
+   {
+    "t": "Adentro del puerto hay contactos muy finos. Una pelusa, una gota o un contacto doblado bastan para cortar la carga.",
+    "f": [
+     4,
+     7,
+     6
+    ]
+   }
+  ],
+  "sinonimos": [
+   "celular",
+   "teléfono",
+   "no carga",
+   "no me carga",
+   "cargador",
+   "cable",
+   "puerto de carga",
+   "USB-C",
+   "Lightning",
+   "pelusa",
+   "líquido detectado",
+   "gota de agua",
+   "humedad en el puerto",
+   "carga lenta",
+   "enchufe",
+   "sello SEC",
+   "celular apagado"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Health Canada, Gobierno de Canadá",
+    "titulo": "Lithium-ion battery safety",
+    "url": "https://www.canada.ca/en/health-canada/services/household-products/battery-safety/lithium-ion.html",
+    "fecha": "29-09-2026",
+    "donde": "Uso, carga y daños"
+   },
+   {
+    "n": 2,
+    "quien": "CFS, bomberos rurales de Australia del Sur",
+    "titulo": "Lithium-ion batteries",
+    "url": "https://cfs.sa.gov.au/plan-prepare/home-fire-safety/lithiumion-batteries/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Daños"
+   },
+   {
+    "n": 3,
+    "quien": "Apple",
+    "titulo": "Si el iPhone o el iPod touch no se cargan",
+    "url": "https://support.apple.com/es-cl/108805",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Si el dispositivo no se carga"
+   },
+   {
+    "n": 4,
+    "quien": "Consumer Reports, revista de consumidores de EE. UU.; Courtney Lindwall",
+    "titulo": "Cómo limpiar el puerto de carga y altavoces del celular o tableta",
+    "url": "https://www.consumerreports.org/es/electronicos/como-limpiar-el-puerto-de-carga-y-altavoces-del-celular-a2390658982/",
+    "fecha": "25-02-2026",
+    "donde": "Herramientas y Más maneras de solucionar problemas"
+   },
+   {
+    "n": 5,
+    "quien": "Google, para teléfonos Pixel",
+    "titulo": "Cómo cargar un teléfono Pixel",
+    "url": "https://support.google.com/pixelphone/answer/7106961?hl=es-419",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Cable, adaptador y temperatura"
+   },
+   {
+    "n": 6,
+    "quien": "Fairphone, fabricante de teléfonos",
+    "titulo": "How to clean and maintain your USB-C port",
+    "url": "https://support.fairphone.com/hc/en-us/articles/24541066428178-How-to-clean-and-maintain-your-USB-C-port",
+    "fecha": "3-09-2026",
+    "donde": "Limpieza y qué evitar"
+   },
+   {
+    "n": 7,
+    "quien": "Apple",
+    "titulo": "Si ves una alerta de detección de líquido en el iPhone",
+    "url": "https://support.apple.com/es-cl/102643",
+    "fecha": "7-11-2024",
+    "donde": "Cómo secar el iPhone y qué no hacer"
+   },
+   {
+    "n": 8,
+    "quien": "Samsung Colombia",
+    "titulo": "Tu celular Samsung muestra un ícono de gota de agua y no se carga",
+    "url": "https://www.samsung.com/co/support/mobile-devices/my-device-displays-a-water-drop-icon-and-will-not-charge/",
+    "fecha": "9-09-2026",
+    "donde": "Pasos para secar el puerto"
+   },
+   {
+    "n": 9,
+    "quien": "ChileAtiende, con datos de la SEC",
+    "titulo": "Verificar la certificación de productos eléctricos y de combustibles",
+    "url": "https://www.chileatiende.gob.cl/fichas/24131-verificar-la-certificacion-de-productos-electricos-y-de-combustibles",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Descripción y pasos"
+   }
+  ]
+ },
+ {
+  "id": "computador-no-prende",
+  "titulo": "El computador no prende",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-29",
+  "vence": "2027-12-29",
+  "urgencia": [
+   {
+    "t": "Si sale humo, chispas u olor a quemado, o le cayó agua: desenchúfalo y no lo prendas más. Llévalo a un técnico.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Si no puedes desenchufarlo sin tocar algo mojado, no lo toques: corta antes la luz de la casa.",
+    "f": [
+     1,
+     13
+    ]
+   },
+   {
+    "t": "Si es notebook y la batería está hinchada, no lo enchufes: mira «Cargar el celular sin luz».",
+    "f": [
+     3,
+     2
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Enchúfalo directo a la pared, en un enchufe que funcione.",
+    "apoyo": "Pruébalo antes con una lámpara.",
+    "f": [
+     4
+    ]
+   },
+   {
+    "orden": "Revisa el cable. Si está cortado, aplastado o pelado, no lo uses.",
+    "f": [
+     4,
+     1,
+     2
+    ]
+   },
+   {
+    "orden": "Desconecta lo demás: impresora, pendrive, disco externo, mouse y teclado.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "orden": "Desenchúfalo y mantén apretado el botón de encendido 15 segundos.",
+    "apoyo": "Enchúfalo otra vez e intenta prenderlo.",
+    "f": [
+     3,
+     5
+    ]
+   },
+   {
+    "orden": "¿Prende, pero sin imagen? Desconecta y conecta el cable de la pantalla.",
+    "apoyo": "Después prueba otro cable, otra pantalla o el televisor.",
+    "f": [
+     6,
+     7
+    ]
+   },
+   {
+    "orden": "Si prendió, vuelve a conectar las cosas de a una.",
+    "apoyo": "Así ves cuál fallaba.",
+    "f": [
+     4
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Si es notebook",
+    "puntos": [
+     {
+      "t": "Déjalo enchufado y mira si prende la luz de carga. Después aprieta el botón.",
+      "f": [
+       5
+      ]
+     },
+     {
+      "t": "Con Windows y pantalla negra, aprieta a la vez Windows, Ctrl, Mayús y B.",
+      "f": [
+       7
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Si es de escritorio y vas a abrirlo",
+    "puntos": [
+     {
+      "t": "Desenchufa todos los cables y aprieta el botón 15 segundos antes de sacar la tapa.",
+      "f": [
+       3,
+       8
+      ]
+     },
+     {
+      "t": "Toca un metal sin pintura de la caja y toma las piezas por los bordes.",
+      "f": [
+       3
+      ]
+     },
+     {
+      "t": "Saca la memoria y vuelve a ponerla hasta oír un clic. Si le agregaste una, prueba sin esa.",
+      "f": [
+       3,
+       4
+      ]
+     },
+     {
+      "t": "Pon la tapa antes de enchufar.",
+      "f": [
+       3,
+       1,
+       14
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Si sigue igual",
+    "puntos": [
+     {
+      "t": "Anota qué luces prenden, su color y cuántas veces parpadean: le sirve al técnico.",
+      "f": [
+       4,
+       3
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No abras la fuente de poder, la caja de metal donde entra el cable. Tiene corriente peligrosa adentro.",
+    "f": [
+     8,
+     9
+    ]
+   },
+   {
+    "t": "No abras el computador enchufado, aunque esté apagado.",
+    "f": [
+     3,
+     8
+    ]
+   },
+   {
+    "t": "No lo uses enchufado durante una tormenta eléctrica.",
+    "f": [
+     1,
+     13
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "El procesador hace las cuentas. La memoria guarda lo que usas y se borra al apagar. El disco guarda tus archivos. La placa madre une todo. La fuente cambia la corriente del enchufe.",
+    "f": [
+     10
+    ]
+   },
+   {
+    "t": "Un procesador o una memoria no se hacen en casa: son capas de dibujos de millonésimas de milímetro, con cientos de pasos. Una mota de polvo los arruina.",
+    "f": [
+     11,
+     12
+    ]
+   }
+  ],
+  "sinonimos": [
+   "computador",
+   "computadora",
+   "PC",
+   "notebook",
+   "laptop",
+   "no prende",
+   "no enciende",
+   "no parte",
+   "pantalla negra",
+   "pantalla en negro",
+   "sin imagen",
+   "botón de encendido",
+   "fuente de poder",
+   "memoria RAM",
+   "procesador",
+   "partes del computador",
+   "se apagó el computador"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Dell",
+    "titulo": "Instrucciones de seguridad para equipos de clientes",
+    "url": "https://i.dell.com/sites/doccontent/shared-content/solutions/en/Documents/clientsafety_spanish_us.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Seguridad general, eléctrica y «Si el dispositivo se moja»"
+   },
+   {
+    "n": 2,
+    "quien": "Lenovo",
+    "titulo": "Conditions that require immediate action",
+    "url": "https://download.lenovo.com/pccbbs/pubs/t490/html_en/en/Conditions_that_require_immediate_action.html",
+    "fecha": "2023",
+    "donde": "Lista completa"
+   },
+   {
+    "n": 3,
+    "quien": "Dell, para su computador Vostro 3888",
+    "titulo": "Vostro 3888: manual de servicio",
+    "url": "https://dl.dell.com/content/manual35935746-vostro-3888-manual-de-servicio.pdf?language=es-mx",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Manipulación del equipo, módulos de memoria y luces de diagnóstico"
+   },
+   {
+    "n": 4,
+    "quien": "Sony Latinoamérica, para sus computadores VAIO",
+    "titulo": "La computadora de escritorio no enciende o no tiene energía",
+    "url": "https://www.sony-latin.com/es/electronics/support/laptop-pc-vpc-series/vpccw29fl/articles/00095476",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Pasos"
+   },
+   {
+    "n": 5,
+    "quien": "ASUS",
+    "titulo": "Solución de problemas: el ordenador no se reactiva desde el modo de suspensión o hibernación",
+    "url": "https://rog.asus.com/es/support/faq/1042630/",
+    "fecha": "20-01-2025",
+    "donde": "Primeros pasos"
+   },
+   {
+    "n": 6,
+    "quien": "HP Chile",
+    "titulo": "Cómo solucionar pantalla negra en tu computador",
+    "url": "https://www.hp.com/cl-es/tech-takes/desktops/solucion-de-problemas/como-solucionar-pantalla-negra-computador.html",
+    "fecha": "27-09-2024",
+    "donde": "Problemas de conexión con el monitor"
+   },
+   {
+    "n": 7,
+    "quien": "Microsoft",
+    "titulo": "Solución de problemas de pantallas en blanco en Windows",
+    "url": "https://support.microsoft.com/es-es/windows/hardware/display-graphics/troubleshooting-blank-screens-in-windows",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Pasos"
+   },
+   {
+    "n": 8,
+    "quien": "Lenovo",
+    "titulo": "Hazardous energy statement",
+    "url": "https://download.lenovo.com/pccbbs/pubs/p520/html_en/en/Power_supply_statement.html",
+    "fecha": "2023",
+    "donde": "Página completa"
+   },
+   {
+    "n": 9,
+    "quien": "Gigabyte, para su fuente de poder Superb 550",
+    "titulo": "Manual de la fuente de alimentación",
+    "url": "https://download1.gigabyte.com/Files/Manual/power_superb550_manual_s.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Advertencias"
+   },
+   {
+    "n": 10,
+    "quien": "HP México",
+    "titulo": "Componentes de una computadora: partes esenciales, cómo funcionan y cómo elegir",
+    "url": "https://www.hp.com/mx-es/tech-takes/componentes/guias-de-compra/componentes-esenciales-computadora.html",
+    "fecha": "3-03-2026",
+    "donde": "Qué hace cada parte"
+   },
+   {
+    "n": 11,
+    "quien": "ASML, fabricante de máquinas para hacer chips",
+    "titulo": "How microchips are made",
+    "url": "https://www.asml.com/en/technology/all-about-microchips/how-microchips-are-made",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Primeros apartados"
+   },
+   {
+    "n": 12,
+    "quien": "imec, centro de investigación de Bélgica",
+    "titulo": "Cleanroom: the heart of microchip research and manufacturing",
+    "url": "https://www.imec-int.com/en/semiconductor-education-and-workforce-development/microchips/how-are-microchips-made/cleanroom",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "What?"
+   },
+   {
+    "n": 13,
+    "quien": "Ministerio de Vivienda y Urbanismo de Chile",
+    "titulo": "Guía para emergencias meteorológicas",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/06/GUIA-EMERGENCIAS-METEOROLOGICAS.pdf",
+    "fecha": "06-2024",
+    "donde": "Durante las precipitaciones y En caso de tormenta eléctrica"
+   },
+   {
+    "n": 14,
+    "quien": "Lenovo, para su computador P520",
+    "titulo": "Completing the parts replacement",
+    "url": "https://download.lenovo.com/pccbbs/pubs/p520/html_en/en/Completing_the_parts_replacement.html",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Caution"
+   }
+  ]
+ },
+ {
+  "id": "impresora-3d",
+  "titulo": "Usar una impresora 3D",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-29",
+  "vence": "2027-12-29",
+  "urgencia": [
+   {
+    "t": "No la dejes imprimiendo sola ni de noche: puede incendiarse.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Abre una ventana y mírala de lejos, sobre todo los niños: bota gases y polvo muy fino.",
+    "f": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "t": "La boquilla, por donde sale el plástico, pasa de 190 grados. La base también quema.",
+    "f": [
+     3,
+     6
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Elige una pieza chica de plástico: clip, manilla o gancho.",
+    "f": [
+     7
+    ]
+   },
+   {
+    "orden": "Consigue el archivo o dibuja la pieza en un computador.",
+    "f": [
+     7
+    ]
+   },
+   {
+    "orden": "Usa plástico PLA si tu impresora lo permite.",
+    "apoyo": "Se imprime con menos calor y suele botar menos partículas que el ABS.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "orden": "Limpia la base y revisa que quedó bien puesta.",
+    "f": [
+     8,
+     9
+    ]
+   },
+   {
+    "orden": "Mira los primeros 10 minutos. Si algo sale mal, parte de nuevo.",
+    "f": [
+     10
+    ]
+   },
+   {
+    "orden": "Espera a que todo se enfríe antes de tocar.",
+    "f": [
+     2,
+     3
+    ]
+   },
+   {
+    "orden": "Prueba la pieza antes de confiar en ella.",
+    "apoyo": "Si se rompe, refuérzala en el dibujo y repite.",
+    "f": [
+     7
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "La pieza no se pega a la base",
+    "puntos": [
+     {
+      "t": "Con la base fría, quítale la grasa y los restos.",
+      "f": [
+       8,
+       9
+      ]
+     },
+     {
+      "t": "Nivela la base. La boquilla no debe quedar ni muy lejos ni muy cerca.",
+      "f": [
+       8,
+       11,
+       9
+      ]
+     },
+     {
+      "t": "Imprime más lento las tres primeras capas.",
+      "f": [
+       8,
+       10
+      ]
+     }
+    ]
+   },
+   {
+    "si": "No sale plástico",
+    "puntos": [
+     {
+      "t": "Mira si el hilo se enredó en el carrete.",
+      "f": [
+       11,
+       9
+      ]
+     },
+     {
+      "t": "Saca el hilo, corta la punta dañada y ponlo de nuevo.",
+      "f": [
+       11,
+       9
+      ]
+     },
+     {
+      "t": "Si está tapada, sigue el manual de tu modelo, con guantes para calor y la cara lejos.",
+      "f": [
+       12,
+       3
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Quedan pelos de plástico entre las partes",
+    "puntos": [
+     {
+      "t": "Baja 5 a 10 grados el calor de la boquilla, sin bajar del mínimo del fabricante.",
+      "f": [
+       13,
+       14
+      ]
+     },
+     {
+      "t": "Usa otro rollo: el hilo húmedo bota pelos. Guárdalo en caja cerrada y seca.",
+      "f": [
+       13,
+       15
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No hagas vasos, platos ni nada que toque comida: entre las capas crecen bacterias.",
+    "f": [
+     16,
+     17
+    ]
+   },
+   {
+    "t": "No la uses para heridas, sangre ni para respirar. Lo médico exige pruebas.",
+    "f": [
+     18,
+     19
+    ]
+   },
+   {
+    "t": "No cuelgues ni apoyes a una persona en una pieza impresa: puede partirse entre capas.",
+    "f": [
+     20,
+     21
+    ]
+   },
+   {
+    "t": "No la enchufes con alargador ni zapatilla.",
+    "f": [
+     6,
+     1,
+     3
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Derrite un hilo de plástico y lo pone capa sobre capa.",
+    "f": [
+     3,
+     7
+    ]
+   },
+   {
+    "t": "La resina líquida de otras impresoras irrita la piel: usa guantes.",
+    "f": [
+     3,
+     2
+    ]
+   },
+   {
+    "t": "En Nepal, tras un terremoto, una pieza impresa unió dos cañerías de agua.",
+    "f": [
+     7
+    ]
+   },
+   {
+    "t": "El PLA se quiebra fácil y se ablanda a unos 60 grados: lejos del fuego y la estufa.",
+    "f": [
+     20,
+     21
+    ]
+   }
+  ],
+  "sinonimos": [
+   "impresora 3D",
+   "imprimir en 3D",
+   "impresión 3D",
+   "filamento",
+   "PLA",
+   "ABS",
+   "PETG",
+   "boquilla",
+   "boquilla tapada",
+   "no se pega",
+   "primera capa",
+   "hilos",
+   "pelos",
+   "repuesto",
+   "pieza rota",
+   "resina",
+   "humo de impresora"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Universidad de Pensilvania, oficina de seguridad (EHRS)",
+    "titulo": "3D Printing Fact Sheet & Guide",
+    "url": "https://ehrs.upenn.edu/sites/default/files/2021-03/3D%20Printng%20Fact%20Sheet%20js3-21.pdf",
+    "fecha": "03-2021",
+    "donde": "Hazards y General safety"
+   },
+   {
+    "n": 2,
+    "quien": "Universidad Purdue, salud y seguridad",
+    "titulo": "3D Printer Safety",
+    "url": "https://www.purdue.edu/operations/ehs/3d-printer-safety/",
+    "fecha": "3-03-2026",
+    "donde": "Key Hazards, While Printing y After Printing"
+   },
+   {
+    "n": 3,
+    "quien": "NIOSH, salud en el trabajo de EE. UU. (CDC)",
+    "titulo": "Approaches to Safe 3D Printing (2024-103)",
+    "url": "https://www.cdc.gov/niosh/docs/2024-103/pdfs/2024-103.pdf",
+    "fecha": "11-2023",
+    "donde": "2.1, 3.1, 3.7, 4.3 y 4.5"
+   },
+   {
+    "n": 4,
+    "quien": "NIOSH, salud en el trabajo de EE. UU. (CDC)",
+    "titulo": "Reducing exposures during 3D printing with plastics",
+    "url": "https://archive.cdc.gov/www_cdc_gov/niosh/newsroom/feature/2022print3D.html",
+    "fecha": "01-2022, revisada el 20-11-2023",
+    "donde": "Página completa"
+   },
+   {
+    "n": 5,
+    "quien": "EPA, medio ambiente de EE. UU.",
+    "titulo": "3D Printing Research at EPA",
+    "url": "https://www.epa.gov/chemical-research/3d-printing-research-epa",
+    "fecha": "16-12-2026",
+    "donde": "Emisiones y niños"
+   },
+   {
+    "n": 6,
+    "quien": "Universidad de Illinois, seguridad en la investigación",
+    "titulo": "3D Printer Safety",
+    "url": "https://www.drs.illinois.edu/Page/SafetyLibrary/3DPrinterSafety",
+    "fecha": "24-11-2026",
+    "donde": "Common Hazards"
+   },
+   {
+    "n": 7,
+    "quien": "Humanitarian Practice Network (ODI); escribe Field Ready",
+    "titulo": "3D printing humanitarian supplies in the field",
+    "url": "https://odihpn.org/en/publication/3d-printing-humanitarian-supplies-in-the-field/",
+    "fecha": "20-04-2016",
+    "donde": "Qué es, y el trabajo en Katmandú"
+   },
+   {
+    "n": 8,
+    "quien": "Prusa Research, fabricante",
+    "titulo": "Problemas en la primera capa",
+    "url": "https://help.prusa3d.com/es/article/problemas-en-la-primera-capa_1804",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Limpieza, altura de la boquilla y velocidad"
+   },
+   {
+    "n": 9,
+    "quien": "Universidad Dominicana (Illinois), biblioteca",
+    "titulo": "3D Printing: Troubleshooting",
+    "url": "https://research.dom.edu/3DPrinting/troubleshooting",
+    "fecha": "1-09-2026",
+    "donde": "Bambu Lab y Ultimaker"
+   },
+   {
+    "n": 10,
+    "quien": "Prusa Research, fabricante",
+    "titulo": "How to fix the most common 3D printing errors",
+    "url": "https://blog.prusa3d.com/how-to-fix-the-most-common-3d-printing-errors_8201/",
+    "fecha": "27-04-2018",
+    "donde": "First layer y Extruder blob"
+   },
+   {
+    "n": 11,
+    "quien": "Universidad de Carolina del Norte en Charlotte, biblioteca",
+    "titulo": "3D Printing Troubleshooting",
+    "url": "https://guides.library.charlotte.edu/area49/3Dprintertroubleshooting",
+    "fecha": "18-12-2026",
+    "donde": "Common problems"
+   },
+   {
+    "n": 12,
+    "quien": "Bambu Lab, fabricante",
+    "titulo": "Nozzle/Hotend Unclogging Procedure for X1/P1",
+    "url": "https://wiki.bambulab.com/en/x1/troubleshooting/nozzle-clog",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Insert the pin through the nozzle tip"
+   },
+   {
+    "n": 13,
+    "quien": "Prusa Research, fabricante",
+    "titulo": "Hebras y goteo",
+    "url": "https://help.prusa3d.com/es/article/hebras-y-goteo_1805",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Temperatura y filamento"
+   },
+   {
+    "n": 14,
+    "quien": "Snapmaker, fabricante",
+    "titulo": "Stringing",
+    "url": "https://wiki.snapmaker.com/en/snapmaker_j1/troubleshooting/Stringing",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Solutions"
+   },
+   {
+    "n": 15,
+    "quien": "Bambu Lab, fabricante",
+    "titulo": "Stringing and Oozing",
+    "url": "https://wiki.bambulab.com/en/filament-acc/filament/print-quality/stringing-oozing",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Damp Filament"
+   },
+   {
+    "n": 16,
+    "quien": "Prusa Research, fabricante",
+    "titulo": "How to make food-grade 3D printed models",
+    "url": "https://blog.prusa3d.com/how-to-make-food-grade-3d-printed-models_40666/",
+    "fecha": "4-12-2020",
+    "donde": "Por qué hace falta cubrir la pieza"
+   },
+   {
+    "n": 17,
+    "quien": "Universidad Húngara de Agricultura y Universidad de Novi Sad; revista Analecta Technica Szegedinensia",
+    "titulo": "Food safety-based evaluation of 3D printed objects",
+    "url": "https://ojs.bibl.u-szeged.hu/index.php/analecta/article/download/44893/43564/56501",
+    "fecha": "2023, vol. 17, n.º 4",
+    "donde": "Resumen"
+   },
+   {
+    "n": 18,
+    "quien": "FDA, medicamentos y aparatos médicos de EE. UU.",
+    "titulo": "Process of 3D Printing Medical Devices",
+    "url": "https://www.fda.gov/medical-devices/3d-printing-medical-devices/process-3d-printing-medical-devices",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Materiales, acabado y pruebas"
+   },
+   {
+    "n": 19,
+    "quien": "RAPS, gremio de regulación; cita a la FDA",
+    "titulo": "FDA Casts Doubts on 3D-Printed PPE",
+    "url": "https://www.raps.org/resource/fda-casts-doubts-on-3d-printed-ppe-clarifies-digit.html",
+    "fecha": "27-03-2020",
+    "donde": "Primeros párrafos"
+   },
+   {
+    "n": 20,
+    "quien": "Universidad de Cambridge, DoITPoMS",
+    "titulo": "Properties of FDM Prints",
+    "url": "https://www.doitpoms.ac.uk/tlplib/add_manuf/fdm.php",
+    "fecha": "2004-2026",
+    "donde": "Resistencia entre capas y materiales"
+   },
+   {
+    "n": 21,
+    "quien": "Universidad Estatal de Carolina del Norte, Facultad de Diseño",
+    "titulo": "Digital Fabrication Studio and MakerSpace Policies",
+    "url": "https://design.ncsu.edu/operations/5377/digital-fabrication-studio-and-makerspace-policies/",
+    "fecha": "28-02-2024",
+    "donde": "3D Printing Policies"
+   }
+  ]
+ },
+ {
+  "id": "nudos",
+  "titulo": "Cuatro nudos que sirven",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en cuánto aguanta la unión de dos cuerdas: va lo más cauto.",
+  "revisada": "2026-12-29",
+  "vence": "2027-12-29",
+  "urgencia": [
+   {
+    "t": "Son para amarrar cosas: bultos, toldos, palos. Nunca para colgar a una persona ni para escalar.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "t": "Revisa toda la cuerda con los ojos y la mano. Si tiene cortes, quemaduras, hilos rotos o partes hundidas, usa otra.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "No te pongas en línea con una cuerda tirante: si se corta, azota.",
+    "f": [
+     2
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "As de guía, un lazo que no corre: rodea el objeto.",
+    "apoyo": "La punta es lo que mueves. El largo es el resto de la cuerda.",
+    "f": [
+     3,
+     2
+    ]
+   },
+   {
+    "orden": "Haz un ojo chico en el largo; la punta cruza por encima.",
+    "f": [
+     2,
+     3
+    ]
+   },
+   {
+    "orden": "Mete la punta en el ojo, de abajo hacia arriba.",
+    "f": [
+     2,
+     3
+    ]
+   },
+   {
+    "orden": "Rodea el largo por detrás y vuelve a meterla en el ojo.",
+    "apoyo": "Esta vez, de arriba hacia abajo.",
+    "f": [
+     2,
+     3
+    ]
+   },
+   {
+    "orden": "Sujeta la punta junto al lazo y tira del largo.",
+    "apoyo": "Ordena las vueltas: un nudo mal acomodado puede perder la mitad de su fuerza.",
+    "f": [
+     2,
+     3
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Para amarrar a un palo: ballestrinque",
+    "puntos": [
+     {
+      "t": "Da una vuelta al palo y cruza la punta sobre el largo.",
+      "f": [
+       2,
+       3
+      ]
+     },
+     {
+      "t": "Da otra vuelta, mete la punta debajo de esa misma vuelta y aprieta.",
+      "f": [
+       2,
+       3
+      ]
+     },
+     {
+      "t": "Remata: rodea el largo con la punta y pásala por dentro de esa vuelta. Sin remate puede correrse.",
+      "f": [
+       2,
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Para unir dos cuerdas: vuelta de escota doble",
+    "puntos": [
+     {
+      "t": "Dobla en U la cuerda gruesa. Mete por la U, desde abajo, la punta de la delgada.",
+      "f": [
+       3,
+       2
+      ]
+     },
+     {
+      "t": "Con esa punta rodea por detrás las dos patas de la U y pásala bajo su propia cuerda.",
+      "f": [
+       3,
+       2
+      ]
+     },
+     {
+      "t": "Repite esa vuelta y aprieta. Con una sola, puede soltarse.",
+      "f": [
+       3,
+       4
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Para tensar un toldo: nudo tensor",
+    "puntos": [
+     {
+      "t": "Rodea la estaca y trae la punta junto al largo.",
+      "f": [
+       5,
+       6
+      ]
+     },
+     {
+      "t": "Dentro del lazo que se formó, enróllala dos veces en el largo, avanzando hacia la estaca.",
+      "f": [
+       5,
+       6
+      ]
+     },
+     {
+      "t": "Fuera del lazo, da otra vuelta al largo en el mismo sentido y mete la punta en ella. Aprieta.",
+      "f": [
+       5,
+       6
+      ]
+     },
+     {
+      "t": "Desliza el nudo alejándolo de la estaca para tensar. Revísalo: si la cuerda se afloja, el nudo también.",
+      "f": [
+       5,
+       6
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No cargues mucho peso en la unión de dos cuerdas.",
+    "f": [
+     4
+    ]
+   },
+   {
+    "t": "No pases la cuerda por un filo.",
+    "f": [
+     2,
+     7
+    ]
+   },
+   {
+    "t": "No unas cuerdas repitiendo el mismo nudo simple dos veces: resbala.",
+    "f": [
+     3,
+     4
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "El as de guía se desata fácil después de usarlo.",
+    "f": [
+     3,
+     2
+    ]
+   }
+  ],
+  "sinonimos": [
+   "nudo",
+   "nudos",
+   "amarrar",
+   "amarra",
+   "cuerda",
+   "cordel",
+   "soga",
+   "piola",
+   "as de guía",
+   "ballestrinque",
+   "vuelta de escota",
+   "nudo tensor",
+   "unir dos cuerdas",
+   "tensar una cuerda",
+   "toldo",
+   "lona",
+   "carpa",
+   "amarrar carga",
+   "cabuyería"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Academia Nacional de Bomberos de Chile",
+    "titulo": "Guía 3: Uso de escalas y cuerdas para el control de incendios",
+    "url": "https://www.anb.cl/documentos_sitio/56575_Guia_n3.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Clasificación por su uso, p. 42; inspección, p. 43 y 44; izar herramientas"
+   },
+   {
+    "n": 2,
+    "quien": "Guardacostas de EE. UU.",
+    "titulo": "Boat Crew Handbook: Seamanship Fundamentals (BCH16114.4)",
+    "url": "https://www.uscga-district-7.org/pdf/operations/seamanship_fundamentals_dec_2017.pdf",
+    "fecha": "12-2017",
+    "donde": "Capítulo 2, B.5 a B.8 y C.5, p. 2-11 a 2-33"
+   },
+   {
+    "n": 3,
+    "quien": "Ejército de EE. UU.",
+    "titulo": "ATP 3-50.21, Survival",
+    "url": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN12086_ATP%203-50x21%20FINAL%20WEB%202.pdf",
+    "fecha": "09-2018",
+    "donde": "Apéndice A, párrafos A-2, A-8 a A-13 y A-24"
+   },
+   {
+    "n": 4,
+    "quien": "ASDE Scouts de España",
+    "titulo": "Manual de cabuyería",
+    "url": "https://scout.es/wp-content/uploads/2024/06/Manual-Cabuyeria-interactivo_2016_BAJA.pdf",
+    "fecha": "2016",
+    "donde": "Nudos de unión, p. 13 a 15"
+   },
+   {
+    "n": 5,
+    "quien": "Appalachian Mountain Club, EE. UU.",
+    "titulo": "How to Tie a Taut-Line Hitch Knot",
+    "url": "https://www.outdoors.org/resources/amc-outdoors/outdoor-resources/how-to-tie-a-taut-line-hitch-knot/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Pasos 1 a 5"
+   },
+   {
+    "n": 6,
+    "quien": "Scout Life, revista de los scouts de EE. UU.",
+    "titulo": "How To Tie a Taut-Line Hitch",
+    "url": "https://scoutlife.org/video-audio/147978/how-to-tie-a-taut-line-hitch/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Pasos"
+   },
+   {
+    "n": 7,
+    "quien": "CEIS Guadalajara, bomberos de España",
+    "titulo": "Manual de rescate y salvamento: rescate en altura",
+    "url": "https://www.face2fire.com/wp-content/uploads/2017/04/M2-Rescate-v11-01-altura.pdf",
+    "fecha": "5-10-2015",
+    "donde": "Aristas en la instalación"
+   }
+  ]
+ },
+ {
+  "id": "orientarse",
+  "titulo": "Encontrar norte y sur",
+  "certeza": "difieren",
+  "certeza_nota": "Si te pierdes, unas guías dicen esperar y otras volver: va lo más cauto.",
+  "revisada": "2026-12-29",
+  "vence": "2027-12-29",
+  "urgencia": [
+   {
+    "t": "Si estás perdido, para. Si reconoces el camino y se puede pasar, vuelve por donde viniste.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Si no lo reconoces, quédate donde estás. Muévete solo si ahí corre peligro tu vida.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Con señal, llama a Carabineros (133) o a Bomberos (132).",
+    "f": [
+     3
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Clava un palo donde dé el sol, en suelo plano.",
+    "apoyo": "Mejor cerca del mediodía, cuando la sombra es corta.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "orden": "Pon una piedra en la punta de la sombra.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "orden": "Espera 15 minutos y marca la punta nueva con otra piedra.",
+    "f": [
+     4
+    ]
+   },
+   {
+    "orden": "Primera piedra a tu izquierda, segunda a tu derecha: miras al norte.",
+    "apoyo": "Atrás queda el sur. Es aproximado: temprano y tarde falla más.",
+    "f": [
+     4
+    ]
+   },
+   {
+    "orden": "Con más tiempo, sigue marcando hasta hallar la sombra más corta.",
+    "apoyo": "Desde el palo, esa sombra apunta al sur. Es la medida más exacta.",
+    "f": [
+     5,
+     4
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "De noche, con la Cruz del Sur",
+    "puntos": [
+     {
+      "t": "Busca cuatro estrellas en cruz con dos muy brillantes al lado. Sin esas dos, puede ser la Cruz Falsa.",
+      "f": [
+       4,
+       6
+      ]
+     },
+     {
+      "t": "El pie es la más brillante. Alarga la cruz desde la cabeza hacia el pie, cuatro veces y media.",
+      "f": [
+       4,
+       6,
+       7,
+       13
+      ]
+     },
+     {
+      "t": "Desde ese punto baja derecho al horizonte: ahí está el sur. Elige un cerro o un árbol que lo marque.",
+      "f": [
+       4,
+       6
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Con la brújula del teléfono",
+    "puntos": [
+     {
+      "t": "Ponlo plano y lejos de fierros e imanes.",
+      "f": [
+       8,
+       4
+      ]
+     },
+     {
+      "t": "Si apunta mal, muévelo en el aire formando un 8.",
+      "f": [
+       9
+      ]
+     },
+     {
+      "t": "Compárala con la sombra. Puede fallar, y casi nunca apunta justo al norte del mapa.",
+      "f": [
+       8,
+       10
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Mientras esperas ayuda",
+    "puntos": [
+     {
+      "t": "Busca reparo cerca, abrígate y ponte donde te vean.",
+      "f": [
+       1,
+       2
+      ]
+     },
+     {
+      "t": "Toca el silbato o prende la linterna tres veces, descansa y repite.",
+      "f": [
+       1,
+       2
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No mires el sol: mira la sombra.",
+    "f": [
+     11,
+     12
+    ]
+   },
+   {
+    "t": "No copies recetas del hemisferio norte: allá la sombra del mediodía apunta al norte.",
+    "f": [
+     4
+    ]
+   },
+   {
+    "t": "No te guíes por el musgo de los árboles.",
+    "f": [
+     4
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "El sol sale por el lado este y se pone por el lado oeste.",
+    "f": [
+     4
+    ]
+   },
+   {
+    "t": "Al norte de Talca, la Cruz del Sur se esconde parte de la noche. Si no la ves, espera el sol.",
+    "f": [
+     14
+    ]
+   },
+   {
+    "t": "En Arica, Iquique y Calama, en verano, la sombra del mediodía puede apuntar al norte. Ahí usa las dos piedras.",
+    "f": [
+     4
+    ]
+   }
+  ],
+  "sinonimos": [
+   "norte",
+   "sur",
+   "este",
+   "oeste",
+   "orientarse",
+   "orientación",
+   "perdido",
+   "me perdí",
+   "estoy perdido",
+   "brújula",
+   "brújula del celular",
+   "sol",
+   "sombra",
+   "Cruz del Sur",
+   "estrellas",
+   "puntos cardinales",
+   "sin GPS",
+   "sin mapa",
+   "cerro",
+   "excursión"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Servicio de Parques Nacionales de EE. UU.",
+    "titulo": "Outdoor Emergency Plan",
+    "url": "https://www.nps.gov/subjects/healthandsafety/upload/NPS-Outdoor-Emergency-Plan-508c.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "What to do if you get lost"
+   },
+   {
+    "n": 2,
+    "quien": "Recursos naturales de Virginia Occidental, EE. UU.",
+    "titulo": "Survival Skills: What to Do When Lost in the Woods",
+    "url": "https://wvdnr.gov/survival-skills-ten-things-to-do-when-lost-in-the-woods/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Stay put y Signal for help"
+   },
+   {
+    "n": 3,
+    "quien": "SENAPRED",
+    "titulo": "Excursión en montaña o zonas cordilleranas",
+    "url": "https://senapred.cl/excursion-en-montana-o-zonas-cordilleranas/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Emergencias"
+   },
+   {
+    "n": 4,
+    "quien": "Ejército de EE. UU.",
+    "titulo": "ATP 3-50.21, Survival",
+    "url": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN12086_ATP%203-50x21%20FINAL%20WEB%202.pdf",
+    "fecha": "09-2018",
+    "donde": "Capítulo 7, párrafos 7-22 a 7-44"
+   },
+   {
+    "n": 5,
+    "quien": "Universidad Estatal de Montana, física solar",
+    "titulo": "Making a shadow plot in the Southern hemisphere",
+    "url": "https://solar.physics.montana.edu/ypop/Classroom/Lessons/Sundials/shadowplot_S.html",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Página completa y la que sigue, «Finding Geographic South»"
+   },
+   {
+    "n": 6,
+    "quien": "EarthSky, revista de astronomía",
+    "titulo": "The Southern Cross is your guide to due south",
+    "url": "https://earthsky.org/favorite-star-patterns/how-to-use-southern-cross-to-find-south-celestial-pole/",
+    "fecha": "14-05-2026",
+    "donde": "Métodos 2 y 3"
+   },
+   {
+    "n": 7,
+    "quien": "BBC Sky at Night Magazine",
+    "titulo": "Southern star and how to find south in the Southern Hemisphere",
+    "url": "https://www.skyatnightmagazine.com/advice/south-star",
+    "fecha": "3-05-2025",
+    "donde": "Cómo encontrar el polo sur del cielo"
+   },
+   {
+    "n": 8,
+    "quien": "Apple",
+    "titulo": "Usar la brújula en el iPhone",
+    "url": "https://support.apple.com/es-lamr/guide/iphone/iph1ac0b663/ios",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Orientación e Importante"
+   },
+   {
+    "n": 9,
+    "quien": "Google",
+    "titulo": "Cómo encontrar tu ubicación y mejorar su precisión en Google Maps",
+    "url": "https://support.google.com/maps/answer/2839911?hl=es-419&co=GENIE.Platform%3DAndroid",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Calibra tu teléfono o tablet"
+   },
+   {
+    "n": 10,
+    "quien": "USGS, servicio geológico de EE. UU.",
+    "titulo": "What is declination?",
+    "url": "https://www.usgs.gov/faqs/what-declination",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Primer párrafo"
+   },
+   {
+    "n": 11,
+    "quien": "Ministerio de Salud de Chile",
+    "titulo": "Eclipse seguro: material de descarga",
+    "url": "https://www.minsal.cl/eclipse-seguro-material-de-descarga/",
+    "fecha": "10-06-2019",
+    "donde": "Recomendación general"
+   },
+   {
+    "n": 12,
+    "quien": "NASA",
+    "titulo": "Eclipse Viewing Safety",
+    "url": "https://science.nasa.gov/eclipses/safety/",
+    "fecha": "20-03-2026",
+    "donde": "Eclipse Eye Safety"
+   },
+   {
+    "n": 13,
+    "quien": "Unión Astronómica Internacional, oficina de educación",
+    "titulo": "Término del glosario: Cruz del Sur",
+    "url": "https://astro4edu.org/es/resources/glossary/term/318/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Descripción"
+   },
+   {
+    "n": 14,
+    "quien": "Space.com",
+    "titulo": "Southern Cross: Crux constellation, stars and mythology",
+    "url": "https://www.space.com/29445-southern-cross-constellation-skywatching.html",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Cómo encontrarla"
+   }
+  ]
+ },
+ {
+  "id": "radio",
+  "titulo": "Escuchar la radio sin internet",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-29",
+  "vence": "2027-12-29",
+  "urgencia": [
+   {
+    "t": "Desenchufa la radio antes de una tormenta eléctrica. Si ya truena, no toques cables, antena ni alambre, y aléjate de la ventana.",
+    "f": [
+     1,
+     2,
+     3,
+     16
+    ]
+   },
+   {
+    "t": "Si usas la radio del auto con el motor andando, hazlo al aire libre. Encerrado junta monóxido, que mata.",
+    "f": [
+     4,
+     5
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Pon pilas nuevas, todas iguales, con los polos como indica el dibujo.",
+    "f": [
+     1,
+     6
+    ]
+   },
+   {
+    "orden": "Ponte junto a una ventana, lejos de televisores, computadores y tubos fluorescentes.",
+    "f": [
+     7,
+     1
+    ]
+   },
+   {
+    "orden": "En FM, saca la antena, inclínala y gírala.",
+    "f": [
+     1,
+     8
+    ]
+   },
+   {
+    "orden": "En AM, gira la radio entera: la antena va adentro.",
+    "f": [
+     1,
+     9
+    ]
+   },
+   {
+    "orden": "En onda corta, saca toda la antena y ponla derecha hacia arriba.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Si se oye mal",
+    "puntos": [
+     {
+      "t": "Apaga y desenchufa otros aparatos de la casa. Usa la radio a pilas.",
+      "f": [
+       7,
+       9
+      ]
+     },
+     {
+      "t": "Para AM u onda corta, haz una antena: enrolla la punta de un cable forrado en la antena de la radio. Cuelga el resto dentro de la casa, junto a la ventana y bien alto.",
+      "f": [
+       7,
+       3
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Si no tienes radio",
+    "puntos": [
+     {
+      "t": "Usa la del auto.",
+      "f": [
+       4
+      ]
+     },
+     {
+      "t": "Algunos celulares traen radio FM. Enchúfale audífonos con cable y estíralo: hace de antena.",
+      "f": [
+       9
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Qué se oye en cada banda",
+    "puntos": [
+     {
+      "t": "FM: lo cercano. Los cerros y edificios la tapan.",
+      "f": [
+       8
+      ]
+     },
+     {
+      "t": "AM: de día, hasta unos 160 kilómetros. De noche llega a cientos, pero la de tu zona puede oírse peor.",
+      "f": [
+       10,
+       9
+      ]
+     },
+     {
+      "t": "Onda corta: hasta miles de kilómetros, también de otros países.",
+      "f": [
+       10
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No acerques el alambre a cables de la luz ni a un enchufe.",
+    "f": [
+     3,
+     11
+    ]
+   },
+   {
+    "t": "No mezcles pilas nuevas con usadas.",
+    "f": [
+     1,
+     6
+    ]
+   },
+   {
+    "t": "No dejes las pilas puestas si vas a guardar la radio por meses.",
+    "f": [
+     1,
+     6
+    ]
+   }
+  ],
+  "sin_esto": [
+   {
+    "t": "Si no hay pilas, sirve una radio a manivela o con panel solar.",
+    "f": [
+     4
+    ]
+   }
+  ],
+  "despues": [
+   {
+    "t": "Guarda una radio a pilas y pilas de repuesto en el kit de emergencia.",
+    "f": [
+     12,
+     4
+    ]
+   }
+  ],
+  "saber": [
+   {
+    "t": "Frecuencia: cuántas veces por segundo se repite la onda. Es el número del dial.",
+    "f": [
+     13
+    ]
+   },
+   {
+    "t": "Antena: un metal donde la onda crea una corriente chica. La radio la convierte en sonido.",
+    "f": [
+     14
+    ]
+   },
+   {
+    "t": "Cifrado: un mensaje escondido a propósito. Llega igual, pero sin la clave no se entiende.",
+    "f": [
+     15
+    ]
+   }
+  ],
+  "sinonimos": [
+   "radio",
+   "AM",
+   "FM",
+   "onda corta",
+   "radio a pilas",
+   "sin internet",
+   "sin señal",
+   "noticias",
+   "emisora",
+   "dial",
+   "antena",
+   "antena de alambre",
+   "se escucha mal",
+   "radio del auto",
+   "radio a manivela",
+   "frecuencia",
+   "cifrado",
+   "corte de luz"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Sony, para su radio ICF-SW7600GR",
+    "titulo": "FM Stereo/SW/MW/LW PLL Synthesized Receiver: Operating Instructions",
+    "url": "https://rigpix.com/sony/icfsw7600gr_manual.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Pilas, p. 8 y 9; antenas, p. 17; antena externa, p. 34 y 35"
+   },
+   {
+    "n": 2,
+    "quien": "CDC, salud pública de EE. UU.",
+    "titulo": "Safety Guidelines: Lightning",
+    "url": "https://www.cdc.gov/lightning/safety/index.html",
+    "fecha": "16-06-2026",
+    "donde": "Dentro de la casa"
+   },
+   {
+    "n": 3,
+    "quien": "C. Crane, fabricante de radios",
+    "titulo": "How to make a Shortwave Antenna",
+    "url": "https://ccrane.com/how-to-make-a-shortwave-antenna/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Pasos y advertencia de rayos"
+   },
+   {
+    "n": 4,
+    "quien": "FCC y FEMA, Gobierno de EE. UU.",
+    "titulo": "Emergency Communications Tips",
+    "url": "https://www.fcc.gov/emergency",
+    "fecha": "1-05-2026; abierta el 29-12-2026",
+    "donde": "Radio a pilas e Important Safety Reminder"
+   },
+   {
+    "n": 5,
+    "quien": "CDC, salud pública de EE. UU.",
+    "titulo": "Carbon Monoxide Poisoning Basics",
+    "url": "https://www.cdc.gov/carbon-monoxide/about/index.html",
+    "fecha": "26-10-2026",
+    "donde": "Prevención, autos"
+   },
+   {
+    "n": 6,
+    "quien": "Health Canada, Gobierno de Canadá",
+    "titulo": "Battery safety tips",
+    "url": "https://www.canada.ca/en/health-canada/services/household-products/battery-safety/tips.html",
+    "fecha": "13-11-2026",
+    "donde": "Mezclar y guardar"
+   },
+   {
+    "n": 7,
+    "quien": "Radio World, revista del rubro; James Careless",
+    "titulo": "What to Do to Improve Indoor Radio Reception",
+    "url": "https://www.radioworld.com/tech-and-gear/tech-tips/what-to-do-to-improve-indoor-radio-reception",
+    "fecha": "14-05-2026",
+    "donde": "Pasos 1 a 3"
+   },
+   {
+    "n": 8,
+    "quien": "RNZ, radio pública de Nueva Zelanda",
+    "titulo": "FM Reception Tips",
+    "url": "https://www.rnz.co.nz/listen/fmhelp",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "FM Broadcasting y Receiver Types"
+   },
+   {
+    "n": 9,
+    "quien": "RNZ, radio pública de Nueva Zelanda",
+    "titulo": "AM Reception Tips",
+    "url": "https://www.rnz.co.nz/listen/amhelp",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Other reception issues y Aerials"
+   },
+   {
+    "n": 10,
+    "quien": "FCC, comunicaciones de EE. UU.",
+    "titulo": "Why AM Stations Must Reduce Power, Change Operations, or Cease Broadcasting at Night",
+    "url": "https://www.fcc.gov/media/radio/am-stations-at-night",
+    "fecha": "11-12-2015",
+    "donde": "Propagación de día y de noche"
+   },
+   {
+    "n": 11,
+    "quien": "ARRL, radioaficionados de EE. UU.",
+    "titulo": "Electrical Safety",
+    "url": "https://www.arrl.org/electrical-safety",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Primer párrafo"
+   },
+   {
+    "n": 12,
+    "quien": "SENAPRED",
+    "titulo": "Kit de emergencia",
+    "url": "https://senapred.cl/kit-de-emergencia/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Lista del kit"
+   },
+   {
+    "n": 13,
+    "quien": "NASA",
+    "titulo": "Basics of Space Flight, capítulo 6: Electromagnetics",
+    "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter6-1/",
+    "fecha": "4-11-2024",
+    "donde": "Electromagnetic Radiation"
+   },
+   {
+    "n": 14,
+    "quien": "NASA",
+    "titulo": "Basics of Space Flight, capítulo 10: Telecommunications",
+    "url": "https://science.nasa.gov/learn/basics-of-space-flight/chapter10-1/",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Primeros párrafos"
+   },
+   {
+    "n": 15,
+    "quien": "NIST, normas técnicas de EE. UU.",
+    "titulo": "Glosario: encryption",
+    "url": "https://csrc.nist.gov/glossary/term/encryption",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Definición"
+   },
+   {
+    "n": 16,
+    "quien": "Ministerio de Vivienda y Urbanismo de Chile",
+    "titulo": "Guía para emergencias meteorológicas",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/06/GUIA-EMERGENCIAS-METEOROLOGICAS.pdf",
+    "fecha": "06-2024",
+    "donde": "Durante las precipitaciones y En caso de tormenta eléctrica"
+   }
+  ]
+ },
+ {
+  "id": "terremoto-y-tsunami",
+  "titulo": "Terremoto y tsunami",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en adobe, duración y último recurso: va SENAPRED.",
+  "revisada": "2026-12-29",
+  "vence": "2027-12-29",
+  "urgencia": [
+   {
+    "t": "Mientras tiembla, cúbrete. Si la casa es de adobe o autoconstruida, sal.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "En la costa: si costó estar de pie, duró 30 segundos o más, o el mar se recogió, subió de golpe o rugió, sube sin esperar aviso.",
+    "f": [
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "t": "Si la autoridad ordena evacuar, hazlo aunque no hayas sentido nada.",
+    "f": [
+     3
+    ]
+   },
+   {
+    "t": "Herido grave: 131. Atrapados o fuego: 132. En zona de tsunami, llama mientras subes.",
+    "f": [
+     6
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Agáchate, cúbrete la cabeza y afírmate hasta que pare.",
+    "apoyo": "Bajo una mesa firme o a su lado, lejos de ventanas.",
+    "f": [
+     2,
+     1
+    ]
+   },
+   {
+    "orden": "Cuando pare, sal si hay fuego, olor a gas o daños.",
+    "apoyo": "Por la escalera, nunca en ascensor.",
+    "f": [
+     2,
+     1
+    ]
+   },
+   {
+    "orden": "¿Costa y sismo fuerte o largo? Sube a pie, sin esperar aviso.",
+    "apoyo": "Al punto de encuentro. Sin señales: más de 30 metros de altura sobre el mar.",
+    "f": [
+     3,
+     4,
+     7
+    ]
+   },
+   {
+    "orden": "No cruces ríos ni esteros, ni sigas por su orilla.",
+    "apoyo": "El tsunami entra por ahí.",
+    "f": [
+     3
+    ]
+   },
+   {
+    "orden": "Quédate arriba hasta que la autoridad avise que puedes volver.",
+    "apoyo": "El peligro dura horas.",
+    "f": [
+     3,
+     8
+    ]
+   },
+   {
+    "orden": "Si vuelve a temblar, cúbrete. Si ibas subiendo, después sigue.",
+    "f": [
+     2,
+     7,
+     8
+    ]
+   },
+   {
+    "orden": "Lejos del mar: corta luz, gas y agua. ¿Huele a gas? Sal.",
+    "apoyo": "Con olor a gas no toques interruptores. Alumbra con linterna, nunca con fuego.",
+    "f": [
+     1,
+     2,
+     10,
+     11
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Si alguien no puede caminar",
+    "puntos": [
+     {
+      "t": "Si no se levanta sola del suelo, que no se agache: que se afirme y se cubra la cabeza.",
+      "f": [
+       2
+      ]
+     },
+     {
+      "t": "En silla de ruedas: frénala, agáchate y cúbrete cabeza y cuello. En cama: boca abajo, almohada sobre la cabeza.",
+      "f": [
+       9,
+       2
+      ]
+     },
+     {
+      "t": "En la costa: acuerden desde hoy quién ayudará a subir y por qué calle.",
+      "f": [
+       12
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Si quedaste atrapado",
+    "puntos": [
+     {
+      "t": "Tápate la boca con la ropa. Golpea un muro o cañería, o usa un silbato. Manda un mensaje.",
+      "f": [
+       9
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Si vas en auto o por la calle",
+    "puntos": [
+     {
+      "t": "A pie: lejos de edificios, postes y cables. En auto: para a un lado, fuera de túneles y puentes.",
+      "f": [
+       1,
+       9
+      ]
+     },
+     {
+      "t": "Si debes subir en una ciudad, deja el auto sin tapar la vía y sigue a pie. En camino rural, maneja hacia lo alto.",
+      "f": [
+       3
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No corras afuera mientras tiembla, salvo adobe o autoconstrucción.",
+    "f": [
+     2,
+     9,
+     1
+    ]
+   },
+   {
+    "t": "No esperes sirena ni mensaje para subir.",
+    "f": [
+     5,
+     4
+    ]
+   },
+   {
+    "t": "No bajes a buscar a nadie ni a mirar el mar.",
+    "f": [
+     8,
+     3
+    ]
+   },
+   {
+    "t": "No entres a edificios dañados.",
+    "f": [
+     9
+    ]
+   }
+  ],
+  "sin_esto": [
+   {
+    "t": "Si no alcanzas un cerro: edificio de ocho pisos o más, lo más arriba posible.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "t": "Si tampoco alcanzas eso: aléjate del mar y sube al piso, techo o árbol más alto.",
+    "f": [
+     7,
+     8
+    ]
+   }
+  ],
+  "despues": [
+   {
+    "t": "Avisa por mensaje de texto. Júntense arriba.",
+    "f": [
+     9,
+     8
+    ]
+   }
+  ],
+  "saber": [
+   {
+    "t": "El tsunami puede llegar en pocos minutos.",
+    "f": [
+     3
+    ]
+   }
+  ],
+  "sinonimos": [
+   "temblor",
+   "terremoto",
+   "sismo",
+   "tsunami",
+   "maremoto",
+   "está temblando",
+   "se recogió el mar",
+   "salida de mar",
+   "evacuar la costa",
+   "punto de encuentro",
+   "réplica",
+   "alarma de tsunami",
+   "subir al cerro",
+   "atrapado en escombros"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "SENAPRED",
+    "titulo": "Sismos",
+    "url": "https://senapred.cl/sismos/",
+    "fecha": "21-12-2026",
+    "donde": "Qué hacer antes, durante y después"
+   },
+   {
+    "n": 2,
+    "quien": "Get Ready, Gobierno de Nueva Zelanda",
+    "titulo": "Earthquakes",
+    "url": "https://getready.govt.nz/emergency/earthquakes",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "During an earthquake y After"
+   },
+   {
+    "n": 3,
+    "quien": "SENAPRED",
+    "titulo": "Tsunami",
+    "url": "https://senapred.cl/tsunami/",
+    "fecha": "23-12-2026",
+    "donde": "Qué hacer durante y después"
+   },
+   {
+    "n": 4,
+    "quien": "ONEMI (hoy SENAPRED)",
+    "titulo": "Plan específico de emergencia por tsunami, versión 0.0",
+    "url": "https://bibliogrd.senapred.gob.cl/bitstream/handle/1671/6957/Anexo_Tsunami.pdf",
+    "fecha": "01-02-2018",
+    "donde": "6.1.2 Zonas seguras y glosario (p. 45)"
+   },
+   {
+    "n": 5,
+    "quien": "Ready.gov (FEMA), Estados Unidos",
+    "titulo": "Tsunamis",
+    "url": "https://www.ready.gov/tsunamis",
+    "fecha": "11-05-2026",
+    "donde": "Stay Safe During"
+   },
+   {
+    "n": 6,
+    "quien": "MINSAL, División de Emergencias Sanitarias",
+    "titulo": "Organismos vinculados a las emergencias y desastres en Chile",
+    "url": "https://degreyd.minsal.cl/informacion-esencial/",
+    "fecha": "30-05-2018; abierta el 29-12-2026",
+    "donde": "Lista de teléfonos"
+   },
+   {
+    "n": 7,
+    "quien": "Get Ready, Gobierno de Nueva Zelanda",
+    "titulo": "Tsunami",
+    "url": "https://getready.govt.nz/emergency/tsunami",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "During a tsunami"
+   },
+   {
+    "n": 8,
+    "quien": "IFRC, Federación Internacional de la Cruz Roja",
+    "titulo": "Tsunamis y marejadas ciclónicas: mensajes clave",
+    "url": "https://www.ifrc.org/sites/default/files/2026-06/PAPE_2.0_ES_TSUNAMIS-Y-MAREJADAS-CICLONICAS_Key_messages.pdf",
+    "fecha": "06-2026",
+    "donde": "p. 83 y 84"
+   },
+   {
+    "n": 9,
+    "quien": "Ready.gov (FEMA), Estados Unidos",
+    "titulo": "Earthquakes",
+    "url": "https://www.ready.gov/earthquakes",
+    "fecha": "09-09-2026",
+    "donde": "Stay Safe During y After"
+   },
+   {
+    "n": 10,
+    "quien": "Cruz Roja de EE. UU.",
+    "titulo": "Earthquake safety",
+    "url": "https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/earthquake.html",
+    "fecha": "Abierta el 29-12-2026",
+    "donde": ""
+   },
+   {
+    "n": 11,
+    "quien": "Ministerio de Economía (copia en Justia)",
+    "titulo": "Decreto 66 de 2007, instalaciones interiores de gas, 44.2.1",
+    "url": "https://chile.justia.com/nacionales/reglamentos/decreto-n-66/gdoc",
+    "fecha": "Abierta el 29-12-2026",
+    "donde": ""
+   },
+   {
+    "n": 12,
+    "quien": "SENADIS",
+    "titulo": "Preparación y respuesta ante tsunami para personas en situación de discapacidad",
+    "url": "https://www.senadis.gob.cl/descarga/i/2925/documento",
+    "fecha": "2015; abierta el 29-12-2026",
+    "donde": "Red de apoyo externa y vías de evacuación accesibles"
+   }
+  ]
+ },
+ {
+  "id": "volar",
+  "titulo": "Por qué vuela un avión",
+  "clase": "aprender",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-29",
+  "vence": "2027-12-29",
+  "urgencia": [
+   {
+    "t": "Un avión sube porque sus alas desvían aire hacia abajo. A cambio, el aire empuja las alas hacia arriba.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Un cohete sube porque bota gas hacia abajo con mucha fuerza. A cambio, sale empujado hacia arriba.",
+    "f": [
+     3,
+     4
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Suelta juntas dos hojas iguales: una estirada y otra hecha bola.",
+    "apoyo": "Pesan lo mismo, pero el aire frena más a la estirada.",
+    "f": [
+     5
+    ]
+   },
+   {
+    "orden": "Pon la mano plana frente a un ventilador, sin tocarlo.",
+    "apoyo": "También sirve el viento.",
+    "f": [
+     5
+    ]
+   },
+   {
+    "orden": "Levanta un poco el borde de adelante de la mano.",
+    "apoyo": "Sientes que sube. Un ala hace lo mismo.",
+    "f": [
+     5,
+     1
+    ]
+   },
+   {
+    "orden": "Pon una tira de papel bajo el labio y sopla por encima.",
+    "apoyo": "El papel sube.",
+    "f": [
+     6,
+     7
+    ]
+   },
+   {
+    "orden": "Infla un globo, no lo amarres y suéltalo.",
+    "apoyo": "El aire sale hacia atrás y el globo va hacia adelante, como un cohete.",
+    "f": [
+     5,
+     4
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Las cuatro fuerzas de un avión",
+    "puntos": [
+     {
+      "t": "Peso: la Tierra lo tira hacia abajo.",
+      "f": [
+       8
+      ]
+     },
+     {
+      "t": "Sustentación: el aire lo sostiene, sobre todo por las alas.",
+      "f": [
+       1,
+       8
+      ]
+     },
+     {
+      "t": "Empuje: el motor lo lleva hacia adelante.",
+      "f": [
+       8
+      ]
+     },
+     {
+      "t": "Resistencia: el aire lo frena.",
+      "f": [
+       8
+      ]
+     },
+     {
+      "t": "Si se equilibran, sigue a la misma velocidad.",
+      "f": [
+       8
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Cómo llega un cohete al espacio",
+    "puntos": [
+     {
+      "t": "Su empuje tiene que ser mayor que su peso.",
+      "f": [
+       3,
+       4
+      ]
+     },
+     {
+      "t": "No necesita aire para apoyarse. Funciona incluso mejor en el espacio, donde nada lo frena.",
+      "f": [
+       4
+      ]
+     },
+     {
+      "t": "Para quedar girando alrededor de la Tierra necesita ir a unos 28.600 kilómetros por hora.",
+      "f": [
+       3
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No dejes globos a menores de 8 años: rotos o desinflados pueden ahogarlos.",
+    "f": [
+     9,
+     10
+    ]
+   },
+   {
+    "t": "No repitas que el aire de arriba y el de abajo llegan juntos al final del ala. Es falso.",
+    "f": [
+     11
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Las alas sostienen el avión, no los motores. Un planeador vuela sin motor.",
+    "f": [
+     8
+    ]
+   },
+   {
+    "t": "Sin aire no hay sustentación. En el espacio un ala no sirve.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "sinonimos": [
+   "avión",
+   "aviones",
+   "volar",
+   "por qué vuela",
+   "cohete",
+   "cohetes",
+   "alas",
+   "sustentación",
+   "empuje",
+   "peso",
+   "planeador",
+   "motor",
+   "NASA",
+   "espacio",
+   "órbita",
+   "globo",
+   "experimento"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "NASA, centro Glenn",
+    "titulo": "What is Lift?",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/what-is-lift/",
+    "fecha": "21-07-2022",
+    "donde": "How is Lift Generated? y No Fluid, No Lift"
+   },
+   {
+    "n": 2,
+    "quien": "NASA, centro Glenn",
+    "titulo": "Newton’s Laws of Motion",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/newtons-laws-of-motion/",
+    "fecha": "27-06-2024",
+    "donde": "Newton’s Third Law"
+   },
+   {
+    "n": 3,
+    "quien": "NASA Space Place",
+    "titulo": "How Do We Launch Things Into Space?",
+    "url": "https://spaceplace.nasa.gov/launching-into-space/sp/",
+    "fecha": "6-02-2023",
+    "donde": "How does a rocket lift off?"
+   },
+   {
+    "n": 4,
+    "quien": "NASA, centro Glenn",
+    "titulo": "Rocket Principles",
+    "url": "https://www.grc.nasa.gov/www/k-12/rocket/TRCRocket/rocket_principles.html",
+    "fecha": "13-05-2021",
+    "donde": "Primer párrafo y Newton's Third Law"
+   },
+   {
+    "n": 5,
+    "quien": "NASA, actividad para escuelas",
+    "titulo": "Four Forces of Flight",
+    "url": "https://www.nasa.gov/wp-content/uploads/2020/04/four_forces_of_flight.pdf",
+    "fecha": "11-2024",
+    "donde": "Steps, Thrust y Lift"
+   },
+   {
+    "n": 6,
+    "quien": "Science World, museo de ciencias de Canadá",
+    "titulo": "Plane Wing Simulator",
+    "url": "https://www.scienceworld.ca/resource/plane-wing-simulator/",
+    "fecha": "Sin fecha; abierta el 29-12-2026",
+    "donde": "Actividad"
+   },
+   {
+    "n": 7,
+    "quien": "Museo Nacional de la Fuerza Aérea de EE. UU.",
+    "titulo": "Forces & Motion: How an Airplane Achieves Lift",
+    "url": "https://www.nationalmuseum.af.mil/Portals/7/Forces%20and%20Motion%20-%20How%20an%20Airplane%20Achieves%20Lift.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Bernoulli strip demo"
+   },
+   {
+    "n": 8,
+    "quien": "NASA, centro Glenn",
+    "titulo": "Four Forces on an Airplane",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/four-forces-on-an-airplane/",
+    "fecha": "21-07-2022",
+    "donde": "Página completa"
+   },
+   {
+    "n": 9,
+    "quien": "CPSC, seguridad de productos de EE. UU.",
+    "titulo": "Seguridad con los juguetes",
+    "url": "https://www.cpsc.gov/s3fs-public/11-16_ToySafety_SP.pdf",
+    "fecha": "11-2016",
+    "donde": "Globos"
+   },
+   {
+    "n": 10,
+    "quien": "Academia Americana de Pediatría",
+    "titulo": "Prevención de asfixia por atragantamiento en bebés y niños",
+    "url": "https://www.healthychildren.org/Spanish/health-issues/injuries-emergencies/Paginas/Choking-Prevention.aspx",
+    "fecha": "1-12-2025",
+    "donde": "Globos y consejos de prevención"
+   },
+   {
+    "n": 11,
+    "quien": "NASA, centro Glenn",
+    "titulo": "Equal Transit Theory Interactive",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/foilw1/",
+    "fecha": "18-07-2024",
+    "donde": "Página completa"
+   }
+  ]
+ }
+]

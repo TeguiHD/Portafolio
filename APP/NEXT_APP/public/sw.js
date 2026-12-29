@@ -18,6 +18,8 @@ const CASOS_IA = "ia-sin-internet";
 // 29-12-2026: /emergencia y /emergencia/kit abren primero desde el equipo. Tampoco lleva el prefijo «portfolio-»: un despliegue no puede dejar a nadie sin ella.
 const EMERGENCIA = "emergencia";
 const PAGINAS_EMERGENCIA = ["/emergencia", "/emergencia/kit"];
+// El manual también: el índice y cada ficha. Lo guarda entero su programa (src/modules/manual/cliente/manual.ts) la primera vez que se abre.
+const esManual = (ruta) => /^\/manual(\/[a-z-]+)?$/.test(ruta);
 // Entradas máximas por caché: los paquetes de Next cambian de nombre en cada despliegue y sin tope se acumulan.
 const MAX_STATIC = 320;
 const MAX_DYNAMIC = 40;
@@ -127,7 +129,7 @@ self.addEventListener("fetch", (event) => {
     // El manifiesto cambia con la temporada (sus íconos): siempre del servidor, nunca de una copia guardada (v8).
     if (url.pathname === "/manifest.json") return;
     // Emergencia: la copia del equipo sale al tiro y la nueva se deja para la próxima vez. Con mala señal, esperar la red es no abrirla.
-    if (url.pathname === "/emergencia" || url.pathname.startsWith("/emergencia/") || url.pathname.startsWith("/ia/mapa/evacuacion/")) {
+    if (url.pathname === "/emergencia" || url.pathname.startsWith("/emergencia/") || esManual(url.pathname) || url.pathname.startsWith("/ia/mapa/evacuacion/")) {
         event.respondWith(emergencia(event, url));
         return;
     }
@@ -194,9 +196,11 @@ async function completaEmergencia() {
 }
 
 async function emergencia(event, url) {
-    const cache = await caches.open(EMERGENCIA), pagina = PAGINAS_EMERGENCIA.includes(url.pathname), clave = pagina ? url.pathname : url.pathname + url.search;
+    const cache = await caches.open(EMERGENCIA), pagina = PAGINAS_EMERGENCIA.includes(url.pathname) || esManual(url.pathname), clave = pagina ? url.pathname : url.pathname + url.search;
     const nueva = async () => {
         const r = await fetch(event.request);
+        // Una ficha retirada no se sigue mostrando desde la copia.
+        if (r.status === 404 && esManual(url.pathname)) await cache.delete(clave);
         if (!r.ok || r.type !== "basic" || r.redirected) return r;
         const copia = r.clone();
         // Si no se puede guardar (equipo lleno), la página que ya llegó se entrega igual.
@@ -292,6 +296,7 @@ async function sinConexion() {
             const titulo = (await (await cache.match(k)).text()).match(/<title>([^<]{1,140})<\/title>/)?.[1];
             if (titulo) filas.push(`<li><a href="${textoPlano(new URL(k.url).pathname)}">${titulo.split(" | ")[0]}</a></li>`);
         }
+        if (await caches.match("/manual")) filas.unshift('<li><a href="/manual">Manual: qué hacer sin luz, señal ni ayuda</a></li>');
         if (await caches.match("/emergencia/kit")) filas.unshift('<li><a href="/emergencia/kit">Kit de emergencia: qué necesita tu casa</a></li>');
         if (await caches.match("/emergencia")) filas.unshift('<li><a href="/emergencia">Emergencia: qué hacer ahora</a></li>');
         if (!filas.length) return base;

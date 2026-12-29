@@ -5,6 +5,7 @@ import { SERVICIOS } from "@/lib/servicios";
 import { enumerar, JUEGOS } from "@/lib/juegos";
 import { CASOS_IA } from "@/lib/ia";
 import { LINEAS } from "@/lib/investigacion";
+import { FICHAS } from "@/modules/manual/fichas";
 import { CORREO, RUTA, urlDatos } from "@/lib/indice/datos";
 import { textosSeguimiento } from "@/lib/indice/seguimiento";
 import { TITULO_INDICE, citaIndice, conjuntoDatosSchema } from "@/lib/indice/textos";
@@ -97,6 +98,7 @@ ${LINEAS.map((l) => `- [${l.nombre}](${SITE_URL}${l.ruta}): ${l.resumen}`).join(
 - [Todas las herramientas](${SITE_URL}/herramientas): índice completo.
 - [Emergencia](${SITE_URL}/emergencia): qué hacer en Chile ante tsunami, incendio forestal, aluvión, erupción o humo, con las órdenes de SENAPRED, los teléfonos y el cálculo, en el equipo, de si un punto está en el área de evacuación por tsunami. No es una alerta oficial.
 - [Kit de emergencia](${SITE_URL}/emergencia/kit): cuánta agua, comida y cosas necesita una casa en Chile para 3, 7 o 14 días según quiénes viven ahí (guaguas, animales, movilidad, otra dieta), qué va primero y en qué difieren las guías oficiales, cada cantidad con su fuente. Lo anotado queda en el equipo. No basta para quien se dializa o usa oxígeno o insulina, ni para la guagua que toma fórmula. No la ha revisado una persona de salud.
+- [Manual sin internet](${SITE_URL}/manual): fichas cortas para una emergencia en Chile (${FICHAS.map((f) => f.titulo.toLowerCase()).join("; ")}), con pasos, a quién llamar, qué no hacer, en qué difieren las guías oficiales, sus fuentes y la fecha en que vence cada una. Queda guardado en el equipo con una visita.
 - [Mapa en vivo](${SITE_URL}/mapa): mapa hasta la calle, en Chile y en cualquier país, con focos de calor (NASA FIRMS), temperatura y viento medidos en aeropuertos (METAR), pronóstico de viento, temperatura y lluvia (GFS de la NOAA), aire (SINCA), clientes sin luz (SEC), ríos en alerta (DGA) y sismos (Centro Sismológico Nacional, por el EMSC), cada uno con su cifra, su hora, su fuente y cuánto cambió desde ayer. Se elige el país: focos, sismos, alertas de GDACS, caminos cerrados en 13 países y el tiempo medido en sus aeropuertos. Donde la red oficial lo publica, también polvo fino (Reino Unido, Bélgica, Finlandia, Singapur y Canberra), radiación ambiental (Alemania, Francia, Finlandia y Taiwán) y desagües que vierten aguas servidas en Inglaterra, sin calificar el nivel. No es una alerta oficial.
 - [¿Cuánto cambió tu lugar?](${SITE_URL}/planeta): compara dos épocas en cualquier lugar del mundo: temperatura desde 1880 (NASA GISTEMP y estaciones de la NOAA), lluvia (GPCC y Dirección Meteorológica de Chile), terremotos desde 1920 (USGS), pozos donde hay registro, y agua y superficie quemada por satélite. Dice cuándo una diferencia no alcanza para afirmar un cambio y entrega los datos en CSV.
 - [Laboratorio](${SITE_URL}/laboratorio): el índice web chilena, los casos de IA, los estudios y el taller 3D, en una lista.

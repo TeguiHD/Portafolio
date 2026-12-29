@@ -24,6 +24,11 @@ a{color:var(--enlace);text-underline-offset:3px}
 .tel a{display:flex;align-items:baseline;gap:16px;min-height:56px;padding:13px 0;color:var(--txt);text-decoration:none}.tel b{min-width:2.4em;font-size:1.5rem;line-height:1.2;font-variant-numeric:tabular-nums}.tel span span{color:var(--mut)}
 .voz{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .pie{padding:28px 0 112px;color:var(--mut)}.pie p{margin-bottom:8px}`;
+/** Los tres teléfonos, siempre a mano en el celular. */
+export const LLAMA = `.llama{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border-top:1px solid var(--linea);background:var(--linea);padding-bottom:env(safe-area-inset-bottom)}
+.llama a{display:grid;place-items:center;min-height:60px;padding:8px 4px;background:var(--sup);color:var(--txt);text-align:center;text-decoration:none;font-size:1rem;line-height:1.2}.llama b{font-size:1.25rem}
+.llama a:focus-visible{outline-offset:-4px}
+@media(min-width:900px){.llama{display:none}.pie{padding-bottom:48px}}`;
 export const ESTILO = `${BASE}
 details{border-top:1px solid var(--linea)}details:last-of-type{border-bottom:1px solid var(--linea)}
 summary{position:relative;padding:16px 40px 16px 0;list-style:none;cursor:pointer}summary::-webkit-details-marker{display:none}
@@ -42,9 +47,6 @@ details p{padding-left:30px}.fuente{color:var(--mut);font-size:1rem;padding-bott
 .clave{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 12px;padding:0;list-style:none;color:var(--mut);font-size:1rem}.clave li{display:flex;align-items:center;gap:8px;padding:0}.clave li::before{position:static;rotate:0deg;border:0;width:14px;height:14px;border-radius:50%;background:var(--c)}.clave li.c::before{border-radius:3px}.clave li.l::before{height:4px;border-radius:2px}.clave li.a::before{border-radius:3px;background:#e6394640;outline:1.5px solid #e63946}
 label{display:block;margin:14px 0 6px;font-weight:650}select{width:100%;max-width:26rem;min-height:48px;padding:10px 12px;border:1.5px solid var(--linea);border-radius:10px;background:var(--sup);color:var(--txt);font:inherit}
 .pts{margin:0 0 14px;padding:0;list-style:none}.pts li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px 0;border-top:1px solid var(--linea)}.pts li:last-child{border-bottom:1px solid var(--linea)}.pts li::before{content:none}.pts p{margin:0}.pts .fila{margin:0}.pts .boton{padding-inline:14px}
-.llama{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:1px;border-top:1px solid var(--linea);background:var(--linea);padding-bottom:env(safe-area-inset-bottom)}
-.llama a{display:grid;place-items:center;min-height:60px;padding:8px 4px;background:var(--sup);color:var(--txt);text-align:center;text-decoration:none;font-size:1rem;line-height:1.2}.llama b{font-size:1.25rem}
-.llama a:focus-visible{outline-offset:-4px}
-@media(min-width:900px){.llama{display:none}.pie{padding-bottom:48px}}
+${LLAMA}
 @media(forced-colors:active){.plano .area{fill:none}}
 @media print{.llama,.boton,select,label{display:none}details>*{display:block!important}}`;

@@ -1,0 +1,41 @@
+import { createServer, request as pedir } from "node:http";
+import type { AddressInfo } from "node:net";
+import { expect, test, type Page } from "@playwright/test";
+
+/** /manual en pantalla: se lee sin JavaScript, busca sin mandar nada a ninguna parte y sigue entero cuando se corta la red. */
+const desborde = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), fichas = (page: Page) => page.locator('#entradas .lleva a[href^="/manual/"]');
+async function conCorte(destino: string) {
+    const { hostname, port, host } = new URL(destino), s = createServer((q, r) => { const ida = pedir({ hostname, port, path: q.url, method: q.method, headers: { ...q.headers, host } }, (v) => { r.writeHead(v.statusCode ?? 502, v.headers); v.pipe(r); }); ida.on("error", () => r.destroy()); q.pipe(ida); });
+    await new Promise<void>((listo) => s.listen(0, "127.0.0.1", listo)); return { origen: `http://localhost:${(s.address() as AddressInfo).port}`, cortar: () => { s.close(); s.closeAllConnections(); } };
+}
+test.beforeEach(async ({ request }) => { const r = await request.get("/manual"); test.skip(!/<a href="\/manual\/(?!completo)/.test(await r.text()), "Todavía no hay fichas publicadas."); });
+
+test("sin JavaScript se llega a una ficha y se lee entera", async ({ browser, baseURL }) => {
+    const c = await browser.newContext({ javaScriptEnabled: false, baseURL }), page = await c.newPage(); await page.goto("/manual"); await expect(page.getByRole("searchbox")).toBeHidden();
+    await fichas(page).first().click(); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); expect(await page.locator(".pasos li").count()).toBeGreaterThanOrEqual(3);
+    await page.getByText("De dónde sale").click(); await expect(page.locator(".citas a").first()).toHaveAttribute("href", /^https:/); await c.close();
+});
+test("el buscador encuentra cada ficha por su título y no manda lo escrito", async ({ page }) => {
+    const pedidos: string[] = []; await page.goto("/manual"); await expect(page.locator("#guardado")).toContainText("abre sin internet", { timeout: 30_000 });
+    page.on("request", (r) => pedidos.push(r.url())); const q = page.getByRole("searchbox", { name: "¿Qué está pasando?" });
+    for (const t of await fichas(page).locator("b").allTextContents()) { await q.fill(t); await expect(page.locator("#salida .lleva b").filter({ hasText: t })).toHaveCount(1); await expect(page.locator("#salida p").first(), "ofrece, no asegura").toHaveText("Lo más cercano:"); }
+    await q.fill("no respira"); await expect(page.locator("#salida a").first(), "sin ficha publicada, el teléfono").toHaveAttribute("href", "tel:131");
+    await q.fill("resultado del partido de ayer"); await expect(page.locator("#salida")).toContainText("El manual no trata eso"); await expect(page.locator('#telefonos + ul a[href="tel:131"]')).toBeVisible(); await expect(page.locator("#entradas")).toBeHidden();
+    await q.fill(""); await expect(page.locator("#entradas")).toBeVisible(); expect(pedidos).toEqual([]);
+});
+test("con una visita queda entero en el equipo: sin red abre cualquier ficha", async ({ page, baseURL }) => {
+    test.skip(!baseURL?.startsWith("http://"), "Necesita un servidor local."); const { origen, cortar } = await conCorte(baseURL!);
+    await page.goto(`${origen}/manual`); await expect(page.locator("#guardado")).toContainText("abre sin internet", { timeout: 30_000 }); const rutas = await fichas(page).evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).pathname));
+    cortar(); for (const r of [...rutas, "/manual/completo", "/manual"]) { await page.goto(origen + r); await expect(page.getByRole("heading", { level: 1 }), r).toBeVisible(); }
+    await page.getByRole("searchbox").fill("agua"); await expect(page.locator("#salida")).not.toBeEmpty();
+});
+test("una ficha vencida lo avisa, también desde la copia guardada", async ({ page }) => {
+    await page.goto("/manual"); const ruta = await fichas(page).first().getAttribute("href"); await page.goto(ruta!); await expect(page.locator("[data-vence]")).toBeHidden();
+    await page.clock.setFixedTime(new Date("2031-01-01T12:00:00Z")); await page.reload(); await expect(page.locator("[data-vence]")).toContainText("Esta ficha venció el"); await expect(page.locator("[data-vence]")).toBeVisible();
+});
+test("una ficha que no existe responde 404", async ({ request }) => { expect((await request.get("/manual/no-existe-esta")).status()).toBe(404); expect((await request.get("/manual/..%2fadmin")).status()).toBeGreaterThanOrEqual(400); });
+for (const ancho of [320, 390, 1280]) test(`nada se desborda ni queda chico al dedo a ${ancho} px`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 800 }); await page.goto("/manual"); expect(await desborde(page)).toBeLessThanOrEqual(0); const rutas = await fichas(page).evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).pathname));
+    for (const r of rutas) { await page.goto(r); await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; })); expect(await desborde(page), r).toBeLessThanOrEqual(0); }
+    for (const s of ["summary", ".lleva a", ".llama a"]) for (const b of await page.locator(s).evaluateAll((l) => l.filter((x) => (x as HTMLElement).checkVisibility()).map((x) => x.getBoundingClientRect().height))) expect(b, s).toBeGreaterThanOrEqual(44);
+});

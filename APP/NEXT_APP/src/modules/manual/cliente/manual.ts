@@ -1,0 +1,68 @@
+import { RUTA_SW } from "@/lib/sw";
+import type { Indice } from "../buscar";
+import { elegir, type Pesos } from "../clasificar";
+import type { Aparte } from "../decires";
+
+/** Lo que el manual hace además de leerse: buscar, quedar guardado en el equipo y avisar cuando una ficha venció. Todo pasa en el teléfono. */
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null, CACHE = "emergencia", SELLO = "/manual?sello";
+const hoy = new Date(Date.now() - new Date().getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+for (const p of document.querySelectorAll<HTMLElement>("[data-vence]")) p.hidden = p.dataset.vence! >= hoy;
+$("imprimir")?.addEventListener("click", () => print());
+
+/** Un enlace a un caso lo muestra abierto. */
+const abre = () => { const d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d instanceof HTMLDetailsElement) d.open = true; };
+addEventListener("hashchange", abre); abre();
+
+const texto = $("indice")?.textContent, indice = texto ? (JSON.parse(texto) as Indice & { rutas: string[]; pesos: string; aparte: Omit<Aparte, "dice">[] }) : null;
+const q = $<HTMLInputElement>("q"), salida = $("salida"), entradas = $("entradas");
+if (indice && q && salida && entradas) {
+    const nodo = <K extends keyof HTMLElementTagNameMap>(t: K, contenido: (Node | string)[] = [], a: Partial<HTMLElementTagNameMap[K]> = {}) => { const n = Object.assign(document.createElement(t), a); n.append(...contenido); return n; };
+    // Bajan después de la página y quedan en el equipo. Mientras no estén, se busca por palabras.
+    let pesos: Pesos | null = null;
+    fetch(indice.pesos, { priority: "low" }).then((r) => (r.ok ? r.json() : null)).then((p: Pesos | null) => { pesos = p; if (q.value) muestra(); }).catch(() => undefined);
+    const muestra = () => {
+        const t = q.value.trim(); entradas.hidden = t.length > 1; if (t.length < 2) { salida.replaceChildren(); return; }
+        const { como, ids } = elegir(t, indice, pesos), dice = (x: string) => nodo("p", [x]);
+        const fila = (id: string) => {
+            const i = indice.ids.indexOf(id), a = indice.aparte.find((x) => x.id === id), numero = a?.a.startsWith("tel:") ? `: ${a.a.slice(4).replace("+56226353800", "+56 2 2635 3800").replace("6003607777", "600 360 7777")}` : "";
+            return nodo("li", [nodo("a", [nodo("b", [indice.titulos[i]!]), nodo("span", [a ? a.quien + numero : indice.primeros[i]!])], { href: a ? a.a : `/manual/${id}` })]);
+        };
+        const lista = (l: string[]) => nodo("ul", l.map(fila), { className: "lleva" });
+        // Nunca «esta es la respuesta»: en los exámenes, seis de cada sesenta búsquedas ajenas al manual también llegaban a una ficha con toda seguridad.
+        if (como === "ficha" || como === "cerca") salida.replaceChildren(dice("Lo más cercano:"), lista(ids), dice("Si es urgente, llama."));
+        else if (como === "aparte") {
+            const llama = indice.aparte.find((x) => x.id === ids[0])?.a.startsWith("tel:");
+            salida.replaceChildren(...(llama ? [dice("El manual todavía no trata eso. Llama:")] : []), lista(ids.slice(0, 1)), ...(ids.length > 1 ? [dice("También puede servir:"), lista(ids.slice(1))] : []));
+        } else salida.replaceChildren(dice("El manual no trata eso. Si es urgente, llama."));
+    };
+    let espera = 0; q.addEventListener("input", () => { clearTimeout(espera); espera = window.setTimeout(muestra, 120); });
+    $("buscador")!.addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(espera); muestra(); salida.querySelector("a")?.focus(); });
+    // El navegador puede devolver lo escrito al volver atrás.
+    if (q.value) muestra(); addEventListener("pageshow", () => { if (q.value) muestra(); });
+}
+
+/** Con abrir el manual una vez queda entero en el equipo. Si quien lo abre pidió ahorrar datos, se guarda solo lo que mira. */
+async function guarda(rutas: readonly string[], huella: string): Promise<boolean> {
+    if (!("serviceWorker" in navigator) || !("caches" in window)) return false;
+    await navigator.serviceWorker.register(RUTA_SW); await navigator.serviceWorker.ready;
+    const c = await caches.open(CACHE), antes = await (await c.match(SELLO))?.text(), al_dia = antes === huella;
+    for (const ruta of rutas) {
+        if (al_dia && (await c.match(ruta, { ignoreVary: true }))) continue;
+        const r = await fetch(ruta, { priority: "low", cache: "no-cache" }), programa = /\/emergencia\/[a-z]+\.js\?v=\w+/.exec(await r.clone().text())?.[0];
+        if (!r.ok || r.redirected || !programa) return false;
+        // Primero el programa y después la página: nunca una sin el otro.
+        if (!(await c.match(programa))) await c.add(programa);
+        await c.put(ruta, r);
+    }
+    if (indice && !(await c.match(indice.pesos))) { await c.add(indice.pesos); for (const k of await c.keys()) if (new URL(k.url).pathname === indice.pesos.split("?")[0] && !k.url.endsWith(indice.pesos)) await c.delete(k); }
+    // Una ficha retirada se retira también de aquí. El sello va al final: si algo falló antes, la próxima vez se completa.
+    if (!al_dia) { for (const k of await c.keys()) { const u = new URL(k.url); if (/^\/manual(\/|$)/.test(u.pathname) && !u.search && !rutas.includes(u.pathname)) await c.delete(k); } await c.put(SELLO, new Response(huella)); }
+    return true;
+}
+const aviso = $("guardado"), ahorra = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+if (indice && aviso && !ahorra) void guarda(indice.rutas, document.body.dataset.manual!).then((bien) => {
+    if (!bien) return;
+    // En iPhone lo guardado se borra tras una semana sin abrirlo, salvo que esté en la pantalla de inicio (webkit.org/tracking-prevention).
+    const iphone = /iPhone|iPad/.test(navigator.userAgent) && !(navigator as { standalone?: boolean }).standalone;
+    aviso.textContent = `El manual quedó guardado en este equipo: abre sin internet.${iphone ? " En iPhone se borra si pasas una semana sin abrirlo; para que quede, toca Compartir y «Agregar a inicio»." : ""}`;
+}, () => undefined);
