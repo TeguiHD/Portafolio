@@ -46,6 +46,7 @@ export default function PaginaRelaves() {
                         <tbody>{METAS.map(([a, b, c, d]) => <tr key={a}><th scope="row">{a}</th><td>{b}</td><td>{c}</td><td>{d}</td></tr>)}</tbody>
                     </table></div>
                     <p>Por eso aquí no hay un mapa de Chile con manchas. Había escrito que, si la primera no se cumplía, no lo publicaría.</p>
+                    <p>También quise decir por qué ríos bajaría cada depósito de Chile. De los 121 recorridos que pude comparar con un documento, 105 coinciden, un 87 %. Había pedido 95 %, así que esa lista no está.</p>
                 </> },
                 { id: "medida", titulo: "Cómo se calcula", contenido: <ul className="jg-puntos">
                     <li>Desde la rotura, el cálculo baja por el fondo del valle hasta un lago, el mar o el borde de la lámina.</li>
