@@ -4,6 +4,7 @@ import { SIN_CORTES, type CorteMundo } from "../../cortes/tipos-mundo";
 import { DE_TIEMPO, type DeTiempo, type Extremo } from "../../planeta/tiempo-capas";
 import type { Estado, Grave, Magnitud, Planeta, SismoMundo, TiempoPlaneta } from "../../planeta/tipos";
 import type { Zona } from "../../planeta/paquete";
+import { perezoso } from "../arranque";
 import { BAJANDO, cuando, cuandoSera, deAhora, grados, mayuscula, num, uno } from "../filas";
 import { lee, type Campo } from "../malla";
 import { RECIENTE } from "../pinturas";
@@ -46,9 +47,9 @@ export interface FilaMundo {
 const ORIGEN = { graves: { n: "GDACS", url: "https://www.gdacs.org/" }, sismos: { n: "USGS", url: "https://earthquake.usgs.gov/earthquakes/map/" }, fuego: { n: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov/map/" }, cortes: { n: "Autoridades viales de cada país", url: "" } } as const;
 /** Lo que el servidor no alcanzó a decir porque no contestó. */
 const SIN_RESPUESTA = "No se pudo bajar. Se vuelve a pedir solo.";
-const DIA_MES = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", timeZone: "America/Santiago" });
+const DIA_MES = perezoso(() => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", timeZone: "America/Santiago" }));
 /** Pasada una semana, «el jueves» ya no se sabe cuál es. */
-const fecha = (m: Minuto, ahora: Minuto) => (ahora - m < 6 * 1440 ? cuando(m, ahora) : `el ${DIA_MES.format(m * 6e4)}`);
+const fecha = (m: Minuto, ahora: Minuto) => (ahora - m < 6 * 1440 ? cuando(m, ahora) : `el ${DIA_MES().format(m * 6e4)}`);
 const frase = (...l: string[]) => l.filter(Boolean).map((x) => `${mayuscula(x)}.`).join(" ");
 
 /** «6,1», o «6,1 o 6,5» si las fuentes difieren. */
@@ -79,8 +80,8 @@ const deZona = (z: Zona, ahora: Minuto): Item => ({
     titulo: `${num(z.n)} ${z.n === 1 ? "foco" : "focos"} de calor`, detalle: frase(`a menos de 100 km de este punto, ${z.d.replace(/^(a|cerca)/, "que queda $1")}`, `el más nuevo, ${fecha(z.u, ahora)}`), enlace: null, zoom: 8,
 });
 
-const PAIS = new Intl.DisplayNames("es-CL", { type: "region" });
-const pais = (x: string) => (/^[a-z]{2}$/.test(x) ? PAIS.of(x.toUpperCase()) ?? "" : "");
+const PAIS = perezoso(() => new Intl.DisplayNames("es-CL", { type: "region" }));
+const pais = (x: string) => (/^[a-z]{2}$/.test(x) ? PAIS().of(x.toUpperCase()) ?? "" : "");
 const horaDe = (t: Minuto | null, ahora: Minuto) => (t === null ? "sin hora" : fecha(t, ahora));
 const deCorte = (c: CorteMundo, ahora: Minuto): Item => ({
     id: c.id, la: c.la, lo: c.lo, n: `${c.lugar === "Lugar sin precisar" ? "" : `${c.lugar}, `}${pais(c.pais)}`, chico: `${c.titulo}. ${c.de}, ${horaDe(c.t, ahora)}`, dice: "", tono: c.e === "cerrado" ? "corte" : "medias",

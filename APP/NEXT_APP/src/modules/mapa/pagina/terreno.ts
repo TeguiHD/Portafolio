@@ -6,6 +6,7 @@ import { abreGz } from "@/lib/abrir-gz";
 import { leeMalla, repinta, type Malla, type Tono } from "../mallas";
 import { cercaDe, proyecta } from "../mercator";
 import { capas as abreCapas, type Capa as CapaVector } from "../mvt";
+import { Tanda } from "./arranque";
 import type { Lienzo, Pintura, Relleno, Vista } from "./lienzo";
 
 export type Capa = "nada" | "relieve" | "pendiente" | "arboles" | "gente" | "tsunami" | "protegidas" | "relaves";
@@ -69,9 +70,10 @@ export type Falta = "nada" | "bajando" | "falla";
 /** Baja las teselas de una capa, las guarda y avisa cuando llegan. La que falla se vuelve a pedir, pero no antes de un rato. */
 class Bodega<T> {
     private readonly t = new Map<string, { v?: T | null; falla?: boolean }>();
+    private readonly tanda: Tanda;
     /** Se pone en cero al empezar a dibujar y se mira al terminar. */
     falta: Falta = "nada";
-    constructor(private readonly capa: string, private readonly extension: Extension, private readonly abre: (r: Response) => Promise<T>, private readonly avisa: () => void) {}
+    constructor(private readonly capa: string, private readonly extension: Extension, private readonly abre: (r: Response) => Promise<T>, private readonly avisa: () => void) { this.tanda = new Tanda(avisa); }
     ve(z: number, x: number, y: number): T | null | undefined { return this.t.get(`${z}/${x}/${y}`)?.v; }
     pide(z: number, x: number, y: number): T | null | undefined {
         const k = `${z}/${x}/${y}`, ya = this.t.get(k);
@@ -80,8 +82,9 @@ class Bodega<T> {
         const n: { v?: T | null; falla?: boolean } = {};
         this.t.set(k, n);
         if (this.t.size > MAX) this.t.delete(this.t.keys().next().value!);
-        fetch(url(this.capa, z, x, y, this.extension)).then(async (r) => { if (!r.ok && r.status !== 404) throw new Error(String(r.status)); n.v = r.status === 200 ? await this.abre(r) : null; this.avisa(); })
-            .catch(() => { n.falla = true; this.avisa(); setTimeout(() => { this.t.delete(k); this.avisa(); }, ESPERA); });
+        this.tanda.sale();
+        fetch(url(this.capa, z, x, y, this.extension)).then(async (r) => { if (!r.ok && r.status !== 404) throw new Error(String(r.status)); n.v = r.status === 200 ? await this.abre(r) : null; this.tanda.llega(); })
+            .catch(() => { n.falla = true; this.tanda.llega(); setTimeout(() => { this.t.delete(k); this.avisa(); }, ESPERA); });
         return undefined;
     }
 }

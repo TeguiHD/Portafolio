@@ -1,5 +1,6 @@
 /** Lo que pasó entre dos fechas, solo o contra otro período: las filas y la lista de comunas. Sin nada del navegador. */
 import { km } from "../geo";
+import { perezoso } from "./arranque";
 import { num, uno, type Fila, type Indicador } from "./filas";
 import type { Centros } from "./pinturas";
 import { aTexto, compara, juicioCon, largoDe, type Juicio, type Periodo, type Umbral } from "./periodos";
@@ -56,10 +57,10 @@ const breve = (h: Habla, v: number) => (h.escribe(v).endsWith("°") ? h.escribe(
 
 const cortaDe = (h: Habla, v: number) => breve(h, v).slice(h.escribe(v).length).trim();
 
-const MES = new Intl.DateTimeFormat("es-CL", { month: "long", timeZone: "UTC" });
+const MES = perezoso(() => new Intl.DateTimeFormat("es-CL", { month: "long", timeZone: "UTC" }));
 /** «en abril de 2025», «en 2025», «el 3 de abril de 2025», «entre el 3 y el 9 de abril de 2025». */
 export function enPeriodo(p: Periodo): string {
-    const f = (d: number) => { const x = new Date(d * 86_400_000); return { d: x.getUTCDate(), m: MES.format(x), n: x.getUTCMonth(), y: x.getUTCFullYear() }; };
+    const f = (d: number) => { const x = new Date(d * 86_400_000); return { d: x.getUTCDate(), m: MES().format(x), n: x.getUTCMonth(), y: x.getUTCFullYear() }; };
     const a = f(p.de), b = f(p.a), enteros = a.d === 1 && f(p.a + 1).d === 1, mismo = a.y === b.y;
     if (enteros && mismo && a.n === 0 && b.n === 11) return `en ${a.y}`;
     if (enteros && mismo && a.n === b.n) return `en ${a.m} de ${a.y}`;

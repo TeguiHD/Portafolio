@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import { perezoso } from "./arranque";
 import { atajos, type Contra, type Fechas } from "./pasado";
 import { aDia, aTexto } from "./periodos";
 
@@ -38,5 +39,5 @@ export function Cuando({ fechas, desde, hasta, alCambiar }: { fechas: Fechas | n
         </div>
     );
 }
-const FECHA = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-const escribe = (d: number) => FECHA.format(d * 86_400_000);
+const FECHA = perezoso(() => new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }));
+const escribe = (d: number) => FECHA().format(d * 86_400_000);
