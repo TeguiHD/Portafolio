@@ -24,6 +24,8 @@ export const MARGEN = 0.3;
 export const CON_CASAS = 15.6;
 /** La tesela 0 no trae nombres de países: el mundo entero se arma con las cuatro del nivel 1. */
 export const nivelDe = (z: number) => entre(Math.round(z) - 1, 1, NIVEL_MAXIMO);
+/** Cuántos niveles se puede agrandar un camino. El del mapa del mundo queda hasta 150 m corrido del verdadero: de más cerca parecería una calle, a una cuadra de donde está. */
+const AGRANDA = 3;
 /** Menos que esto es el mismo nivel. */
 export const IGUAL = 1e-3;
 
@@ -157,7 +159,7 @@ export class Fondo {
             const d = b.t.d!, casas = this.casasDe(f, t.l);
             en(t, ...de(t.l, b.q), (s) => pintaAgua(c, d, col, z, s));
             for (const k of casas) en(t, NIVEL_CASAS, 2 * t.l.X + k.i, 2 * t.l.y + k.j, () => pintaCasas(c, k.d, col, z));
-            en(t, ...de(t.l, b.q), (s) => { pintaVias(c, d, col, z, s); pintaLimites(c, d, col, z, s); });
+            if (b.q <= AGRANDA) en(t, ...de(t.l, b.q), (s) => { pintaVias(c, d, col, z, s); pintaLimites(c, d, col, z, s); });
             hecho.set(clave(t.l), `${b.q}:${casas.length}`);
             yield;
         }
