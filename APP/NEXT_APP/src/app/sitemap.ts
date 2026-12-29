@@ -35,6 +35,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         ...[RUTA_FALLAS, "/en", RUTA_INCIDENTS].map((ruta) => ({ url: `${SITE_URL}${ruta}`, lastModified: new Date(FALLAS[0]!.fecha), changeFrequency: "monthly" as const, priority: 0.7 })),
         // Qué se comparó, qué se midió y qué costó cada decisión (27-12-2026).
         { url: `${SITE_URL}${RUTA_DECISIONES}`, lastModified: new Date("2026-12-28"), changeFrequency: "monthly", priority: 0.7 },
+        { url: `${SITE_URL}/emergencia`, lastModified: new Date("2026-12-29"), changeFrequency: "monthly", priority: 0.8 },
         { url: `${SITE_URL}/mapa`, lastModified: new Date("2026-12-28"), changeFrequency: "hourly", priority: 0.8 },
         { url: `${SITE_URL}/laboratorio`, lastModified: new Date("2026-12-28"), changeFrequency: "monthly", priority: 0.7 },
         // La esquina 3D por dentro y la ruta para aprender (22-12-2026).

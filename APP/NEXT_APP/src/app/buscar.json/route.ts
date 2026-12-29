@@ -24,6 +24,7 @@ export function GET() {
         ...CASOS_IA.map((c): Entrada => ({ t: `IA: ${c.nombre}`, q: c.resumen, u: `/ia/${c.slug}`, g: "Páginas", k: "inteligencia artificial" })),
         { t: "Investigación", q: "Experimentos que puedes hacer tú", u: "/investigacion", g: "Páginas", k: "estudio prueba" },
         ...LINEAS.map((x): Entrada => ({ t: x.nombre, q: x.resumen, u: x.ruta, g: "Páginas", k: `${x.busca} ${x.pregunta}` })),
+        { t: "Emergencia", q: "Qué hacer en un tsunami, incendio, aluvión, volcán o con humo", u: "/emergencia", g: "Páginas", k: "tsunami incendio evacuacion aluvion volcan humo bomberos ambulancia carabineros 131 132 133 130 punto de encuentro sismo terremoto" },
         { t: "Chile ahora", q: "Fuego, lluvia, aire, luz, ríos y sismos en cada comuna", u: "/mapa", g: "Páginas", k: "mapa incendios temblores viento temperatura cortes de luz contaminacion clima tiempo comuna" },
         { t: "Laboratorio", q: "Estudios, IA y mediciones, en una lista", u: "/laboratorio", g: "Páginas", k: "experimentos pruebas investigacion ia indice" },
         { t: "Taller 3D", q: "Seis maquetas para tocar, armar y descargar", u: "/3d", g: "Páginas", k: "modelado blender glb maqueta" },

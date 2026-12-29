@@ -1,13 +1,8 @@
 "use client";
 
 import { createElement, useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
-import { alPermitir, diceRadio, haceCuanto, pasosParaPermitir, ubica, type Motivo, type Punto, type Ubicacion } from "@/lib/ubicacion";
+import { alPermitir, FALLAS, pasosParaPermitir, ubica, type Punto, type Ubicacion } from "@/lib/ubicacion";
 import "./ubicame.css";
-
-/** Con un radio mayor no se sabe ni la comuna: no sirve para decir qué queda cerca. */
-export const LEJOS_M = 5000;
-/** Hasta aquí se sabe en qué calle está; más allá, solo en qué sector. */
-export const CERCA_M = 100;
 
 /** Pedir la ubicación desde un botón. Entrega cada lectura, también las que la afinan. */
 export function useUbicacion(alUbicar: (p: Punto) => void) {
@@ -19,22 +14,6 @@ export function useUbicacion(alUbicar: (p: Punto) => void) {
     useEffect(() => (bloqueada ? alPermitir(pide) : undefined), [bloqueada, pide]);
     return { u, pide, olvida };
 }
-
-/** Una línea con lo que está pasando. */
-export function diceUbicacion(u: Ubicacion | null): string {
-    if (!u || u.e === "falla") return "";
-    if (u.e === "pidiendo") return `${u.permiso ? "El navegador te pregunta si la permites." : "Buscando dónde estás…"}${u.tarda ? " Si no aparece, escribe tu comuna." : ""}`;
-    const hace = haceCuanto(u.p.cuando);
-    return `Ubicación ${u.p.m > LEJOS_M ? "muy aproximada" : u.p.m > CERCA_M ? "aproximada" : "lista"}, con un error de unos ${diceRadio(u.p.m)}.${hace ? ` Es de ${hace}.` : ""}`;
-}
-
-const FALLAS: Record<Motivo, string> = {
-    bloqueada: "La ubicación está bloqueada para este sitio.",
-    "sin-permiso": "Sin tu permiso no se puede saber dónde estás.",
-    apagada: "El equipo no entrega la ubicación: puede estar apagada o bloqueada para este sitio.",
-    demora: "El equipo no alcanzó a ubicarse.",
-    "sin-soporte": "Este navegador no entrega la ubicación.",
-};
 
 /** Por qué no se pudo y cómo seguir. `otra`: la salida que no necesita la ubicación. */
 export function SinUbicacion({ u, pide, olvida, otra }: { u: Ubicacion | null; pide: () => void; olvida: () => void; otra: string }) {
