@@ -30,11 +30,11 @@ export function BarrasCumplimiento({ filas, titulo }: { filas: { id: string; nom
 }
 
 /** Cuántos sitios caen en cada tramo de 10 puntos (columnas). */
-export function Histograma({ tramos, titulo }: { tramos: number[]; titulo: string }) {
+export function Histograma({ tramos, titulo, soloLectores }: { tramos: number[]; titulo: string; /** El título de la página ya lo dice: la leyenda queda para lectores de pantalla. */ soloLectores?: boolean }) {
     const max = Math.max(1, ...tramos);
     return (
         <figure className="ix-histo">
-            <figcaption>{titulo}</figcaption>
+            <figcaption className={soloLectores ? "ix-oculto" : undefined}>{titulo}</figcaption>
             <table>
                 <thead><tr><th scope="col">Nota</th><th scope="col">Sitios</th></tr></thead>
                 <tbody>

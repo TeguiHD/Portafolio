@@ -163,5 +163,5 @@ for (const slug of ["unir-pdf", "organizar-pdf", "comprimir-pdf", "firmar-pdf", 
         await page.setViewportSize({ width: 320, height: 720 }); await page.goto(`/herramientas/${slug}`);
         const ejemplo = page.getByRole("button", { name: "Probar con un ejemplo" }); if (await ejemplo.count() && slug !== "imagen-a-texto") { await ejemplo.click(); await page.waitForTimeout(1200); }
         expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-        await expect(page.locator("h1")).toHaveCount(1); await page.locator("details:has(.tool-guide), details.tool-guide, .tool-guide details").first().locator("summary").click(); await expect(page.getByRole("heading", { name: "Preguntas frecuentes" })).toBeVisible();
+        await expect(page.locator("h1")).toHaveCount(1); await page.locator("#guia h2 button").click(); await expect(page.getByRole("heading", { name: "Preguntas frecuentes" })).toBeVisible();
     });

@@ -13,7 +13,7 @@ export const metadata = metadatosDe(FICHA);
 const FUENTES: Fuente[] = [
     { texto: "Bengio y otros (2003), JMLR", url: "https://www.jmlr.org/papers/v3/bengio03a.html", dice: "propusieron que una red aprenda dos cosas a la vez: qué palabra sigue y un lugar para cada palabra. El mapa de letras es esa idea, en chico." },
     { texto: "Vaswani y otros (2017), «Attention Is All You Need»", url: "https://arxiv.org/abs/1706.03762", dice: "presenta el transformer, la forma de red que usan hoy los modelos de lenguaje y también este." },
-    { texto: "Eldan y Li (2023), «TinyStories»", url: "https://arxiv.org/abs/2305.07759", dice: "con cuentos de vocabulario infantil, modelos de menos de 10 millones de parámetros escriben historias con sentido. El tamaño no es lo único que importa." },
+    { texto: "Eldan y Li (2023), «TinyStories»", url: "https://arxiv.org/abs/2305.07759", dice: "con cuentos de vocabulario infantil, modelos de menos de 10 millones de parámetros escriben historias con sentido." },
     { texto: "Pearce y Batson (2026), Anthropic", url: "https://transformer-circuits.pub/2026/birthyears/index.html", dice: "buscaron cuántas neuronas usa un modelo grande para guardar el año en que nació alguien. Para cerca de la mitad de las personas muy famosas basta una; para la mayoría hacen falta decenas o cientos." },
 ];
 
@@ -25,7 +25,7 @@ export default function PaginaAprende() {
                 <p>La pregunta es en qué momento deja de aprender y empieza a memorizar. Para notarlo, uno de cada diez textos se aparta: el modelo nunca lo ve, y con esos se le toma la prueba.</p>
             </> },
             { id: "medida", titulo: "Cómo se mide", contenido: <ul className="jg-puntos">
-                <li>Es un transformer de una capa, con cuatro cabezas de atención. Está escrito para esta página, sin bibliotecas, y corre en un hilo aparte para no trabarla.</li>
+                <li>Es un transformer de una capa, con cuatro cabezas de atención. Está escrito para esta página, sin bibliotecas.</li>
                 <li>«Entre cuántas letras duda» se llama perplejidad. Con 1 sabría siempre la letra que sigue; al partir ronda las 30, casi todo el alfabeto.</li>
                 <li>El mejor punto es el paso en que menos duda con los textos que nunca vio. Puedes comparar cómo escribía ahí con cómo escribe al final.</li>
                 <li>En el mapa, cada letra es una lista de 32 números reducida a dos. Quedan cerca las que se usan parecido.</li>

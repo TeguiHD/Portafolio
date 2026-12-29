@@ -37,7 +37,7 @@ export function CajonesHerramientas({ familias, total }: { familias: Familia[]; 
                 <div className="par-rejilla">
                     <div className="par-texto">
                         <Letrero id="he-titulo" lineas={[`${total} herramientas`, "gratis, sin cuenta"]} tope={92} className="par-titulo" />
-                        <p>Cada cajón es una familia. Ábrelo y usa lo que necesites: casi todo se procesa en tu propio equipo, y cuando no es así, la herramienta lo dice.</p>
+                        <p>Casi todo se procesa en tu propio equipo, sin subirlo.</p>
                         <form className="he-buscar" action="/herramientas" role="search">
                             <label htmlFor="he-q">¿Qué necesitas hacer?</label>
                             <div><input id="he-q" name="q" type="search" placeholder="Comprimir una foto, calcular IVA…" autoComplete="off" enterKeyHint="search" /><button className="boton lleno" type="submit">Buscar</button></div>

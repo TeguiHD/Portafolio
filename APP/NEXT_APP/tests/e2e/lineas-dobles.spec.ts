@@ -26,8 +26,8 @@ for (const slug of RUTAS) {
     });
 }
 
-test("al pie de «Cómo se hizo», el enlace y «Compartir» son del mismo tamaño y se tocan bien", async ({ page }) => {
-    await page.goto("/herramientas/rut");
+test("debajo de una herramienta, el enlace y «Compartir» son del mismo tamaño y se tocan bien", async ({ page }) => {
+    await page.goto("/herramientas/qr");
     const pie = page.locator(".tool-estudio-pie"), enlace = pie.getByRole("link"), boton = pie.getByRole("button", { name: "Compartir" });
     const letra = (e: Element) => getComputedStyle(e).fontSize;
     expect(await boton.evaluate(letra)).toBe(await enlace.evaluate(letra));

@@ -45,8 +45,7 @@ export default function IndiceWebChilena() {
                             <h1 id="ix-titulo"><span className="linea-r"><span>Índice de la Web Chilena</span></span></h1>
                             <p className="ix-respuesta" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                                 {conDim ? <>Medí uno por uno los sitios de {r.total} instituciones de Chile, entre municipalidades, servicios locales de educación, hospitales, servicios públicos,
-                                ministerios, delegaciones presidenciales, gobiernos regionales y universidades, en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios.
-                                Y le pregunté a Claude por el sitio oficial de cada una. {h.principal.frase}</> : <>Medí uno por uno los sitios de {r.total} instituciones de Chile, entre municipalidades, ministerios, gobiernos regionales y universidades: velocidad,
+                                ministerios, delegaciones presidenciales, gobiernos regionales y universidades, en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios. {h.principal.frase}</> : <>Medí uno por uno los sitios de {r.total} instituciones de Chile, entre municipalidades, ministerios, gobiernos regionales y universidades: velocidad,
                                 accesibilidad y buenas prácticas con Lighthouse, y doce controles de seguridad y de lo básico. {h.principal.frase}</>}
                             </p>
                         </div>
@@ -70,7 +69,7 @@ export default function IndiceWebChilena() {
                 <section className="ix-bloque" aria-labelledby="ix-categorias">
                     <Vista className="ancho">
                         <h2 id="ix-categorias"><span className="linea-r"><span>Por tipo de institución</span></span></h2>
-                        <p className="ix-nota">{conDim ? "La nota es el promedio de las dimensiones medidas de cada sitio, de 0 a 100." : "La nota del índice es el promedio de las cuatro notas de Lighthouse en celular (rendimiento, accesibilidad, buenas prácticas y SEO), de 0 a 100."}</p>
+                        <p className="ix-nota">{conDim ? "La nota es el promedio de las dimensiones medidas de cada sitio, de 0 a 100. Las barras dicen cuántos sitios hay en cada tramo." : "La nota del índice es el promedio de las cuatro notas de Lighthouse en celular (rendimiento, accesibilidad, buenas prácticas y SEO), de 0 a 100."}</p>
                         <div className="ix-categorias" data-sube="">
                             {CATEGORIAS.map((c) => {
                                 const sitios = sitiosDe(c.id), rc = resumen(sitios), rk = ranking(medidos(sitios));
@@ -79,7 +78,7 @@ export default function IndiceWebChilena() {
                                     <article key={c.id} className="ix-categoria">
                                         <h3><Link href={`${RUTA}/${c.ruta}`}>{c.plural}</Link></h3>
                                         <p className="ix-categoria-dato">{rc.medidos} medidos{rc.sinRespuesta ? `, ${rc.sinRespuesta} sin nota` : ""}. Nota mediana: <b>{rc.mediana.nota ?? "—"}</b>.</p>
-                                        <Histograma tramos={distribucion(medidos(sitios))} titulo={`Cuántos sitios de ${c.articulo} hay en cada tramo de nota`} />
+                                        <Histograma tramos={distribucion(medidos(sitios))} titulo={`Cuántos sitios de ${c.articulo} hay en cada tramo de nota`} soloLectores />
                                         <div className="ix-podio">
                                             <div>
                                                 <h4>Más altas</h4>
@@ -102,7 +101,7 @@ export default function IndiceWebChilena() {
                     <section className="ix-bloque" aria-labelledby="ix-dimensiones">
                         <Vista className="ancho">
                             <h2 id="ix-dimensiones"><span className="linea-r"><span>Siete dimensiones</span></span></h2>
-                            <p className="ix-nota">Cada barra es el porcentaje de los sitios que cumple ese control. Qué mide cada dimensión, por qué importa y de dónde sale la regla, en <Link href={`${RUTA}/metodologia`}>la metodología</Link>.</p>
+                            <p className="ix-nota">Porcentaje de sitios que cumple cada control. Qué se mide y de dónde sale cada regla, en <Link href={`${RUTA}/metodologia`}>la metodología</Link>.</p>
                             <div className="ix-dims-grupos" data-sube="">
                                 {DIMENSIONES.filter((d) => d.id !== "velocidad").map((d) => {
                                     const filas = cumplimientoDimension(m, d.id as Exclude<typeof d.id, "velocidad">);

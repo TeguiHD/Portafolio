@@ -454,7 +454,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
         intro:
             "El sueldo líquido es lo que llega a tu cuenta después de los descuentos legales: AFP, salud, seguro de cesantía e impuesto único. Esta calculadora hace la liquidación de un mes normal con la UF y la UTM de hoy y los parámetros vigentes (comisión de cada AFP, topes imponibles y tabla del impuesto), y también va al revés: te dice qué bruto pedir para recibir un líquido. Cada descuento aparece por separado, con su porcentaje.",
         steps: [
-            { title: "Escribe el bruto o el líquido", body: "«Tengo el bruto» calcula lo que recibes; «Quiero un líquido de» calcula el bruto que hay que pactar. Usa el sueldo imponible, sin colación ni movilización." },
+            { title: "Escribe el bruto o el líquido", body: "«El sueldo bruto» calcula lo que recibes; «El líquido que quiero» calcula el bruto que hay que pactar. Usa el sueldo imponible, sin colación ni movilización." },
             { title: "Elige AFP, salud y contrato", body: "Cada AFP cobra una comisión distinta. En Isapre escribe el precio de tu plan en UF: se descuenta el plan si es mayor que el 7 %. A plazo fijo o por obra, el seguro de cesantía lo paga solo el empleador." },
             { title: "Suma lo no imponible", body: "La colación y la movilización no pagan AFP, salud ni impuesto: se suman tal cual al líquido." },
         ],

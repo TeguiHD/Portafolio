@@ -48,7 +48,7 @@ export default function Dmarc() {
                         <h2 id="ix-que"><span className="linea-r"><span>Qué cambia</span></span></h2>
                         <dl className="ix-definiciones" data-sube="">
                             <div><dt>{PIDE.reject} o {PIDE.quarantine.toLowerCase()}</dt><dd>El dominio les dice a los demás servidores de correo que un mensaje falso no llegue, o que vaya a la carpeta de spam (<code>p=reject</code>, <code>p=quarantine</code>).</dd></div>
-                            <div><dt>{PIDE.none}</dt><dd>La institución recibe informes, pero el mensaje falso llega igual (<code>p=none</code>). Es el primer paso, no el último.</dd></div>
+                            <div><dt>{PIDE.none}</dt><dd>La institución recibe informes, pero el mensaje falso llega igual (<code>p=none</code>).</dd></div>
                             <div><dt>{PIDE[""]}</dt><dd>El dominio no publica nada. No quiere decir que haya habido un fraude.</dd></div>
                         </dl>
                     </Vista>

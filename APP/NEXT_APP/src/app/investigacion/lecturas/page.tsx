@@ -48,7 +48,7 @@ export default function PaginaLecturas() {
                 </>,
             })),
             { id: "como", titulo: "Cómo elijo y leo", contenido: <ul className="jg-puntos">
-                <li>Leo la fuente original, no la noticia. Las cifras de esta página están en el texto enlazado.</li>
+                <li>Leo la fuente original: las cifras de esta página están en el texto enlazado.</li>
                 <li>Prefiero estudios que publican su método y dicen en qué pueden estar equivocados.</li>
                 <li>Cuando la empresa que vende el modelo es la que lo evalúa, lo digo.</li>
             </ul> },

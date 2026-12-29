@@ -410,8 +410,7 @@ export default function RegexTesterPage() {
                         <li>Las coincidencias quedan resaltadas; más abajo ves cada una con sus grupos, qué hace cada parte del patrón y, si lo abres, el reemplazo.</li>
                     </ol>
                     <p>
-                        La expresión, sus grupos y el reemplazo se calculan en un Web Worker, fuera del hilo de la página. Si tardan más de {EXECUTION_TIMEOUT_MS} ms
-                        (posible retroceso catastrófico) el worker se termina y la pestaña no se congela. Límite de texto: {MAX_TEXT_LENGTH.toLocaleString("es-CL")} caracteres.
+                        Si una expresión tarda más de {EXECUTION_TIMEOUT_MS} ms, se detiene sola y la pestaña no se congela. Límite de texto: {MAX_TEXT_LENGTH.toLocaleString("es-CL")} caracteres.
                         La explicación del patrón solo lo lee, no lo ejecuta.
                     </p>
                     <details className="md-desplegable">

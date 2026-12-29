@@ -55,4 +55,5 @@ export const METODO: { paso: string; texto: string; enlace?: { texto: string; hr
     { paso: "Mirar a los mejores", texto: "Para las herramientas fueron siete, de remove.bg a Bitwarden. En común tienen un ejemplo ya resuelto antes de tocar nada." },
     { paso: "Escribir la meta", texto: "Qué tiene que dar, escrito antes de medir. Si no llega, no se publica.", enlace: { texto: "Ya pasó con cuatro ideas", href: "/decisiones#no-pasaron" } },
     { paso: "Probar en un navegador real", texto: `Más de ${PRUEBAS_MINIMO.toLocaleString("es-CL")} pruebas automáticas. Una abre la portada a seis anchos de celular y falla si algo queda cortado.` },
+    { paso: "Anotar lo que falla", texto: "Cada falla queda con su fecha, su causa y qué cambió para que no se repita.", enlace: { texto: "Las de este sitio", href: "/fallas" } },
 ];

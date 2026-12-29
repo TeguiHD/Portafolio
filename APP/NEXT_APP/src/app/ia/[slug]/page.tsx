@@ -8,7 +8,9 @@ import { Compartir } from "@/components/Compartir";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
-import { CASOS_IA, casoPorSlug } from "@/lib/ia";
+import { CASOS_IA, casoPorSlug, loQueRecibe } from "@/lib/ia";
+import { parecidos } from "@/lib/parecidos";
+import { sinCortes } from "@/lib/sin-cortes";
 import { pesoSinInternet, SIN_INTERNET } from "@/lib/ia-sin-internet";
 import { Caso } from "@/modules/ia/Caso";
 import { SinInternet } from "@/modules/ia/sin-internet/SinInternet";
@@ -87,7 +89,7 @@ export default async function PaginaCaso({ params }: Props) {
         { name: c.nombre, path: `/ia/${c.slug}` },
     ];
     const sinRed = SIN_INTERNET[c.slug];
-    const otros = CASOS_IA.filter((x) => x.slug !== c.slug);
+    const otros = parecidos(CASOS_IA, c, (a, b) => Number(loQueRecibe(a) === loQueRecibe(b)));
     return (
         <Esqueleto portada>
             <JsonLd schema={[aplicacionSchema(c), breadcrumbSchema(trail)]} />
@@ -103,6 +105,7 @@ export default async function PaginaCaso({ params }: Props) {
                         {/* Los subtítulos de cada caso son h3: sin este, se saltarían un nivel. */}
                         <h2 className="ia-oculto">Usar {c.nombre}</h2>
                         <Caso slug={c.slug} />
+                        {c.medido ? <p className="ia-medido">{sinCortes(c.medido)}</p> : null}
                         {sinRed && <SinInternet caso={c.slug} bytes={pesoSinInternet(sinRed)} />}
                         <Compartir ruta={`/ia/${c.slug}`} titulo={TITULOS[c.slug]!} />
                     </div>
@@ -112,15 +115,13 @@ export default async function PaginaCaso({ params }: Props) {
                     <Vista className="ancho jg-texto">
                         <h2 id="ia-como"><span className="linea-r"><span>Cómo funciona</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>{c.descripcion}</p>
-                        <ol className="jg-puntos ia-pasos" data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                            {c.pasos.map((p) => <li key={p}>{p}</li>)}
-                        </ol>
+                        <details className="ia-mas-detalle"><summary>Paso a paso</summary><ol className="jg-puntos ia-pasos">{c.pasos.map((p) => <li key={p}>{p}</li>)}</ol></details>
                     </Vista>
                 </section>
 
                 <section id="privacidad" className="plano" aria-labelledby="ia-privacidad">
                     <Vista className="ancho jg-texto">
-                        <h2 id="ia-privacidad"><span className="linea-r"><span>Tus datos</span></span></h2>
+                        <h2 id="ia-privacidad"><span className="linea-r"><span>Tus datos y sus límites</span></span></h2>
                         <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                             {c.privacidad.map((p) => <li key={p}>{p}</li>)}
                         </ul>
@@ -130,14 +131,16 @@ export default async function PaginaCaso({ params }: Props) {
                 <section id="creditos" className="plano" aria-labelledby="ia-creditos">
                     <Vista className="ancho jg-texto">
                         <h2 id="ia-creditos"><span className="linea-r"><span>Créditos y licencias</span></span></h2>
-                        <ul className="jg-puntos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
+                        <details className="ia-mas-detalle"><summary>De quién es cada modelo</summary>
+                        <ul className="jg-puntos">
                             {c.creditos.map((l) => (
                                 <li key={l.proyecto}>
                                     <a href={l.sitio} target="_blank" rel="noopener noreferrer">{l.proyecto}</a>, {l.licencia === "algoritmo publicado" ? "algoritmo publicado" : `con licencia ${l.licencia}`}.
                                 </li>
                             ))}
                         </ul>
-                        <p className="jg-aparte" data-sube="" style={{ "--i": 2 } as CSSProperties}>devnico.cl no está afiliado a estos proyectos.</p>
+                        <p className="jg-aparte">devnico.cl no está afiliado a estos proyectos.</p>
+                        </details>
                     </Vista>
                 </section>
 

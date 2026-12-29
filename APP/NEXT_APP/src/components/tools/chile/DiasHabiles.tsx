@@ -88,7 +88,7 @@ export function DiasHabiles() {
     );
     return (
         <>
-            <MesaDos etiqueta="Calculadora de días hábiles" entrada={entrada} resultado={resultado} resultadoPrimero />
+            <MesaDos etiqueta="Calculadora de días hábiles" entrada={entrada} resultado={resultado} />
             <p className="dh-feriados">¿Buscas el calendario? Están todos los <a href="/herramientas/feriados" target="_blank" rel="noopener">feriados de {anio}</a>, con los fines de semana largos y las mejores fechas para tus vacaciones.</p>
         </>
     );

@@ -100,7 +100,7 @@ export function Ruido() {
                 </div>
             </div>}
             {taller && <Compara taller={taller} />}
-            <figure className="ru-grupo ru-figura"><figcaption><h2>Con {DIGITOS.toLocaleString("es-CL")} números que ninguna red había visto</h2></figcaption><Curvas /><p className="hm-nota">Aciertos de cada red. El ruido al azar cambia los puntos tanto como el hecho a medida; lo que engaña no es la cantidad, es la dirección.</p></figure>
+            <figure className="ru-grupo ru-figura"><figcaption><h2>Con {DIGITOS.toLocaleString("es-CL")} números que ninguna red había visto</h2></figcaption><Curvas /><p className="hm-nota">Aciertos de cada red. El ruido al azar cambia los puntos tanto como el hecho a medida; lo que engaña es la dirección.</p></figure>
         </div>
     );
 }

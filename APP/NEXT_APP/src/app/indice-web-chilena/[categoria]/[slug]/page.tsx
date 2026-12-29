@@ -152,7 +152,7 @@ export default async function SitioIndice({ params }: Props) {
                             <Vista className="ancho ix-dos">
                                 <div>
                                     <h2 id="ix-a11y"><span className="linea-r"><span>Accesibilidad</span></span></h2>
-                                    <p className="ix-nota">{s.a11y.length ? `Las ${s.a11y.length === 1 ? "falla" : `${s.a11y.length} fallas`} que encontró Lighthouse en la portada. Una revisión automática no ve todo: sirve para empezar, no para certificar.` : "Lighthouse no encontró fallas automáticas en la portada. Una revisión automática no ve todo: no reemplaza probar con personas y lectores de pantalla."}</p>
+                                    <p className="ix-nota">{s.a11y.length ? `Las ${s.a11y.length === 1 ? "falla" : `${s.a11y.length} fallas`} que encontró Lighthouse en la portada. Una revisión automática no ve todo.` : "Lighthouse no encontró fallas automáticas en la portada. Una revisión automática no ve todo: no reemplaza probar con personas y lectores de pantalla."}</p>
                                 </div>
                                 {s.a11y.length > 0 && (
                                     <ul className="ix-fallas" data-sube="">

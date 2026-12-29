@@ -54,7 +54,7 @@ export default function PaginaHmi() {
                 <section id="pregunta" className="plano" aria-labelledby="inv-pregunta">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-pregunta"><span className="linea-r"><span>Qué se está probando</span></span></h2>
-                        <p>En muchas plantas las pantallas pintan todo: agua azul, bombas verdes, válvulas de otro color. Otra escuela propone dejar lo normal en grises y guardar el color para lo que necesita atención. La idea suena bien, y por eso mismo conviene medirla.</p>
+                        <p>En muchas plantas las pantallas pintan todo: agua azul, bombas verdes, válvulas de otro color. Otra escuela propone dejar lo normal en grises y guardar el color para lo que necesita atención. </p>
                         <p>Las dos pantallas tienen la misma forma, los mismos textos y la misma alarma, con los tonos emparejados en brillo. La alarma nunca depende solo del color: trae borde, símbolo y nombre.</p>
                     </Vista>
                 </section>
@@ -74,7 +74,7 @@ export default function PaginaHmi() {
                 <section id="limites" className="plano" aria-labelledby="inv-limites">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-limites"><span className="linea-r"><span>Qué se puede concluir</span></span></h2>
-                        <p>De tu sesión, solo cómo te fue a ti hoy, en este equipo. Para decir algo sobre las personas en general harían falta unas 52 que completen la prueba, si la diferencia fuera de un cuarto de segundo. Todavía no hay un resultado colectivo, y por eso no se muestra ninguno.</p>
+                        <p>De tu sesión, solo cómo te fue a ti hoy, en este equipo. Para decir algo sobre las personas en general harían falta unas 52 que completen la prueba, si la diferencia fuera de un cuarto de segundo. Por eso no se muestra un resultado colectivo.</p>
                         <p>Tampoco se puede concluir que una planta deba cambiar sus pantallas, ni que ver antes una alarma evite accidentes: eso necesita operadores, turnos y procesos reales.</p>
                     </Vista>
                 </section>

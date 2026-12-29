@@ -34,7 +34,7 @@ export default function Servicios() {
                     <Vista className="ancho">
                         <h1 id="sv-titulo"><span className="linea-r"><span>Servicios</span></span></h1>
                         <p className="sv-respuesta" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            Soy Nicoholas Lopetegui, desarrollador full stack en Chile. Hago cuatro cosas a medida, y cada una tiene un caso real que puedes mirar.
+                            Cuatro cosas a medida, cada una con un caso real.
                         </p>
                     </Vista>
                 </section>

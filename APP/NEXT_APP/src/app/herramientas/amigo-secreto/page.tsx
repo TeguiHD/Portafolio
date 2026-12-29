@@ -218,7 +218,6 @@ export default function AmigoSecretoPage() {
                 <div className="md-debajo">
                     <h2>Cómo se cuida el secreto</h2>
                     <p>El sorteo se hace en el servidor y se guarda solo a quién le regala cada persona. Ni quien organiza ni el panel del sitio tienen una pantalla que lo muestre.</p>
-                    <p>Cada enlace lleva una clave después del signo #. Esa parte de la dirección no viaja al servidor al abrirla, y de la clave se guarda solo una huella.</p>
                     <p>Si alguien abre un enlace que no es suyo, su dueño lo sabrá: al entrar verá que su enlace también se abrió desde otro navegador, y cuándo.</p>
                     <p>El grupo se borra solo {LIMITES.diasBorrado} días después de la fecha del intercambio. Quien organiza puede borrarlo antes.</p>
                 </div>

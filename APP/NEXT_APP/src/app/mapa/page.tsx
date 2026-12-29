@@ -41,7 +41,7 @@ export default function Pagina() {
                 <section aria-labelledby="fuentes">
                     <h2 id="fuentes">De dónde sale cada dato</h2>
                     <p>Esto no es una alerta oficial y puede faltar un incendio. Las evacuaciones las avisa <a href="https://senapred.cl/">SENAPRED</a>.</p>
-                    <p>El mapa no dice hacia dónde avanzará el fuego. Lo medimos con cuatro incendios y falló demasiado.</p>
+                    <p>El mapa no dice hacia dónde avanzará el fuego. <a href="/decisiones#no-pasaron">Por qué</a></p>
                     <dl>
                         {INDICADORES.map((k) => <div key={k}><dt>{NOMBRES[k]}</dt><dd><a href={ORIGENES[k].url}>{ORIGENES[k].n}</a>. {ORIGENES[k].dice}</dd></div>)}
                         <div><dt>Mapa</dt><dd>Calles y costa de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Límites de comunas de la <a href="https://www.bcn.cl/siit/mapas_vectoriales">Biblioteca del Congreso Nacional</a>, simplificados.</dd></div>

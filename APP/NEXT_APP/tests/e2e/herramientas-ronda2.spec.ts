@@ -38,7 +38,7 @@ async function medir(page: Page) {
         const icono = document.querySelector("header.th .th-icono")?.getBoundingClientRect() ?? texto;
         return {
             herramienta: w("#tools-content main"),
-            guia: w("details.tool-guide"),
+            guia: w("#guia"),
             estudio: w("section.tool-estudio"),
             relacionadas: w("nav.hc-relacionadas"),
             migasX: Math.round(document.querySelector('nav[aria-label="Ruta de navegación"] ol')!.getBoundingClientRect().x),
@@ -111,8 +111,8 @@ test.describe("Herramientas, ronda 2", () => {
 
     test("la guía nombra la herramienta con sus siglas", async ({ page }) => {
         await page.goto("/herramientas/qr");
-        await page.locator("details.tool-guide summary").click();
-        await expect(page.locator("details.tool-guide h2").first()).toHaveText("Generador de códigos QR, paso a paso");
+        await page.locator("#guia h2 button").click();
+        await expect(page.locator("#guia h3").first()).toHaveText("Generador de códigos QR, paso a paso");
     });
 
     test("IVA: la nota de EE. UU. queda asociada a su botón", async ({ page }) => {
@@ -152,9 +152,9 @@ test.describe("Herramientas, ronda 2 en el celular", () => {
 
     // Las descripciones se cortaban a media frase con «…» (line-clamp) en las destacadas y en las relacionadas (24-11-2026).
     for (const ancho of [1440, 1100, 768, 390]) {
-        test(`en ${ancho} px, ninguna descripción del catálogo ni de las relacionadas queda cortada`, async ({ page }) => {
+        test(`en ${ancho} px, ninguna descripción de las relacionadas queda cortada`, async ({ page }) => {
             await page.setViewportSize({ width: ancho, height: 900 });
-            for (const [ruta, sel] of [["/herramientas", ".ht-destacada p"], ["/herramientas/json", ".hc-relacionadas p"]] as const) {
+            for (const [ruta, sel] of [["/herramientas/json", ".hc-relacionadas p"]] as const) {
                 await page.goto(ruta);
                 await page.locator(sel).first().waitFor();
                 const cortadas = await page.locator(sel).evaluateAll((ps) => ps.filter((p) => p.scrollHeight > p.clientHeight + 1).map((p) => p.textContent));

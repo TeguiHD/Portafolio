@@ -31,7 +31,7 @@ export function Indice() {
                     <Maqueta nombre="mirador" className="par-maqueta" />
                     <div className="par-texto">
                         <Letrero id="ix-titulo" lineas={["Índice de la", "Web Chilena"]} tope={104} apertura={0.6} className="par-titulo" />
-                        <p>Medí los sitios de {c.total} instituciones públicas y universidades en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios. Edición de {nombreEdicion(EDICION.edicion)}.</p>
+                        <p>Medí los sitios de {c.total} instituciones públicas y universidades: qué tan rápido cargan, si protegen su correo y si se encuentran en un buscador. Edición de {nombreEdicion(EDICION.edicion)}.</p>
                         <p>Un mes después volví a mirar su correo: {correo.despues} de {correo.total} dominios frenan los mensajes falsos{correo.despues === correo.antes ? ", los mismos que antes" : `, y antes eran ${correo.antes}`}. <Link href={`${RUTA}/prensa#ix-correo`}>Ver qué cambió</Link>.</p>
                         <p className="par-acciones"><Link className="boton lleno" href={RUTA}>Buscar una institución</Link><Link className="boton linea" href={`${RUTA}/revisa-tu-sitio`}>Revisar mi sitio</Link></p>
                     </div>

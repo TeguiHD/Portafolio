@@ -20,18 +20,17 @@ const FUENTES: Fuente[] = [
 
 export default function PaginaAcertijo() {
     return (
-        <Estudio ficha={FICHA} lead="Un estudio de Apple dijo que los modelos que razonan se rinden en un acertijo de cruzar un río. Una parte de esas versiones no tiene salida. Aquí se juega y se demuestra cuál." experimento={<Acertijo />} fuentes={FUENTES} sigue={{ texto: "¿Sabes cuánto sabes?", ruta: "/investigacion/calibracion" }}
+        <Estudio ficha={FICHA} lead="Un estudio de Apple dijo que los modelos que razonan se rinden en un acertijo de cruzar un río. Desde seis parejas, su versión no tiene salida: aquí se juega y se demuestra." experimento={<Acertijo />} fuentes={FUENTES} sigue={{ texto: "¿Sabes cuánto sabes?", ruta: "/investigacion/calibracion" }}
             datos={[{ texto: "La tabla completa", url: "/investigacion/acertijo.csv", dice: "53 filas en CSV: parejas, tamaño del bote, cruces mínimos o sin solución, y estados recorridos" }, { texto: "El programa que la arma", url: "https://github.com/TeguiHD/Portafolio/tree/main/APP/NEXT_APP/scripts/estudio-acertijo", dice: "usa el mismo buscador que el juego; corre en Node en menos de un minuto" }]}
             apartados={[
                 { id: "pregunta", titulo: "Qué se está probando", contenido: <>
                     <p>En junio de 2025, un equipo de Apple publicó «The Illusion of Thinking»: puso a modelos que razonan, como Claude 3.7 con pensamiento y DeepSeek R1, a resolver acertijos cada vez más grandes. Concluyó que, pasado cierto tamaño, se derrumban y dejan de acertar, aunque les sobre espacio para pensar.</p>
                     <p>Uno de los acertijos es el del río: N actores y sus N agentes cruzan en un bote, y ningún actor puede quedar con un agente ajeno si el suyo no está. A los pocos días, una respuesta señaló que desde seis parejas, con el bote para tres que usó Apple, el acertijo no tiene solución. Si es así, una parte de lo que se contó como fracaso del modelo era una pregunta sin respuesta.</p>
-                    <p>La pregunta de esta página es cuál de las dos lecturas aguanta una comprobación exacta.</p>
                 </> },
                 { id: "medida", titulo: "Cómo se comprueba", contenido: <ul className="jg-puntos">
                     <li>Cada situación es quién está en cada orilla y dónde está el bote. Con N parejas hay a lo más 2 elevado a 2N + 1 situaciones; con seis, 8.192.</li>
                     <li>Una búsqueda a lo ancho parte del comienzo y prueba todos los grupos que pueden subir al bote, respetando la regla en el bote y en las dos orillas. El primer camino que llega es el más corto.</li>
-                    <li>Si la búsqueda se queda sin situaciones nuevas y nadie llegó, queda demostrado que no hay solución: no es que no se encontró, es que no existe.</li>
+                    <li>Si la búsqueda se queda sin situaciones nuevas y nadie llegó, queda demostrado que no hay solución.</li>
                     <li>Se corrió para 2 a 15 parejas y botes para 2, 3, 4 y 5. El juego de arriba usa el mismo código: «Ver la solución más corta» hace la búsqueda en tu equipo.</li>
                 </ul> },
                 { id: "resultado", titulo: "Lo que sale", contenido: <>

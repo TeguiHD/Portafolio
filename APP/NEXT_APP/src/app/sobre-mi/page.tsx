@@ -109,7 +109,7 @@ export default function SobreMiPage() {
                         <p className="sm-desc" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             Trabajo en las plataformas académicas de la Universidad Bernardo O&apos;Higgins y enseño IA generativa en su
                             diplomado. Por mi cuenta hago sistemas internos, inteligencia artificial, tiendas en línea y herramientas web a medida, en
-                            Chile y a distancia, con Next.js, TypeScript, Node.js y PostgreSQL.
+                            Chile y a distancia.
                         </p>
                         </div>
                         <Maqueta nombre="puerta" sizes="(max-width: 900px) 82vw, 560px" urgente />
@@ -120,7 +120,7 @@ export default function SobreMiPage() {
                     <Vista className="ancho">
                         <h2 id="sm-ubo"><span className="linea-r"><span>En la UBO</span></span></h2>
                         <p className="sm-intro" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            Desde junio de 2026 soy técnico de gestión y plataformas académicas en la Universidad Bernardo O&apos;Higgins.
+                            Soy técnico de gestión y plataformas académicas desde junio de 2026.
                         </p>
                         <div className="sm-filas" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <article>
@@ -193,42 +193,31 @@ export default function SobreMiPage() {
                             <article>
                                 <h3>FloresDyD <span>e-commerce a medida</span></h3>
                                 <p>
-                                    Tienda online construida desde cero para un emprendimiento que no tenía identidad de marca ni presencia
-                                    digital. Incluye identidad visual, gestión de clientes recurrentes y ocasionales, gestión de entregas,
-                                    pasarelas de pago, inicio de sesión con Google y con cuenta propia, y carrito persistente por cuenta y por
-                                    cookies para quien compra sin registrarse. Desarrollado aplicando buenas prácticas de seguridad
-                                    —siguiendo referencias como OWASP— y cuidando la experiencia de uso.
+                                    Un emprendimiento de flores sin marca ni presencia digital. Hice la identidad visual y la tienda: pago en línea, despachos con dedicatoria, acceso con Google o con cuenta propia y un carrito que se guarda aunque compres sin cuenta. Seguridad siguiendo referencias como OWASP.
                                 </p>
                                 <a className="enlace-ir" href="https://floresdyd.cl" target="_blank" rel="noopener noreferrer">floresdyd.cl ↗</a>
                             </article>
                             <article>
                                 <h3>NACETI <span>blog y panel de publicación a medida</span></h3>
                                 <p>
-                                    Sitio sobre perimenopausia, menopausia y climaterio, con foco en el trabajo. Tiene un panel propio, hecho con
-                                    Laravel y Filament, para escribir, revisar y publicar artículos, columnas y entrevistas sin tocar código. Un
-                                    asistente de IA propone versiones más claras o más cortas de un párrafo, corrige la ortografía y sugiere
-                                    títulos; quien escribe ve el antes y el después, y decide. El logo y la paleta son de un diseñador externo;
-                                    el sitio y el panel los desarrollé yo.
+                                    Un sitio sobre menopausia y trabajo, con un panel propio en Laravel y Filament para publicar sin tocar código. Un asistente de IA propone versiones más claras o más cortas de un párrafo; quien escribe ve el antes y el después, y decide. El logo y la paleta son de un diseñador externo.
                                 </p>
                                 <a className="enlace-ir" href="https://naceti.cl" target="_blank" rel="noopener noreferrer">naceti.cl ↗</a>
                             </article>
                             <article>
                                 <h3>Intranet y aula virtual <span>para una OTEC</span></h3>
                                 <p>
-                                    Plataforma interna para un organismo técnico de capacitación: intranet y aula virtual para sus estudiantes,
-                                    con emisión de certificados de cursos y actividades, gestión de cursos y gestión de pagos. Al ser un sistema
-                                    privado tras autenticación, no tiene una demo pública.
+                                    Los cursos, los estudiantes, los certificados y los pagos en un solo lugar, con un aula virtual para quienes estudian. Es un sistema privado: <Link href="/servicios/sistemas-internos">estas pantallas lo recrean</Link> con datos inventados.
                                 </p>
                             </article>
                         </div>
-                        <p className="sm-tambien" data-sube="" style={{ "--i": 2 } as CSSProperties}>Y este sitio: <Link href="/como-se-hizo">cómo se hizo cada parte</Link>, con lo que se midió, lo que se revisó y cómo se comprueba.</p>
+                        <p className="sm-tambien" data-sube="" style={{ "--i": 2 } as CSSProperties}>Y este sitio: <Link href="/como-se-hizo">cómo se hizo cada parte</Link>.</p>
                     </Vista>
                 </section>
 
                 <section id="contacto" className="sm-contacto" aria-labelledby="sm-contacto">
                     <Vista className="ancho centro">
-                        <h2 id="sm-contacto"><span className="linea-r"><span>Cómo contactar</span></span></h2>
-                        <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Los canales verificables son estos dos perfiles públicos, o el formulario de la portada.</p>
+                        <h2 id="sm-contacto"><span className="linea-r"><span>Conversemos</span></span></h2>
                         <div className="sm-redes" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <a className="enlace-ir" href="https://github.com/TeguiHD" target="_blank" rel="noopener noreferrer me">GitHub ↗</a>
                             <a className="enlace-ir" href="https://www.linkedin.com/in/nicoholas-lopetegui/" target="_blank" rel="noopener noreferrer me">LinkedIn ↗</a>

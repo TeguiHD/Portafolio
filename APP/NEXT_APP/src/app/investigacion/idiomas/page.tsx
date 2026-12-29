@@ -39,7 +39,7 @@ export default function PaginaIdiomas() {
                 </ul> },
                 { id: "resultado", titulo: "Qué salió", contenido: <ul className="jg-puntos">
                     <li>El español ocupa entre {mas(eMin)} y {mas(eMax)} más que el inglés, según el modelo.</li>
-                    <li>El mapudungun ocupa entre {veces(mMin)} y {veces(mMax)} veces, con un texto que tiene menos letras que el inglés: {LETRAS.arn.toLocaleString("es-CL")} contra {LETRAS.eng.toLocaleString("es-CL")}. No es que diga más; es que lo cortan más fino.</li>
+                    <li>El mapudungun ocupa entre {veces(mMin)} y {veces(mMax)} veces, con un texto que tiene menos letras que el inglés: {LETRAS.arn.toLocaleString("es-CL")} contra {LETRAS.eng.toLocaleString("es-CL")}. Dice lo mismo: lo cortan más fino.</li>
                     <li>Ningún diccionario deja al {pueblos.map((l) => NOMBRE[l]).slice(0, 3).join(", al ")} o al mapudungun bajo {veces(piso)} veces.</li>
                     <li>No es una regla de la naturaleza. En los dos modelos chinos, el chino ocupa menos que el inglés ({veces(razon("qwen", "cmn"))} y {veces(razon("deepseek", "cmn"))}); en el de OpenAI, más ({veces(razon("o200k", "cmn"))}).</li>
                     <li>El rapa nui, el kawésqar y el yagán no se pudieron medir: no están en esa colección de traducciones.</li>

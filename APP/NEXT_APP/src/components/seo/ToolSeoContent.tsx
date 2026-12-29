@@ -1,101 +1,41 @@
 /**
- * Contenido editorial bajo el widget de una herramienta.
- *
- * Va debajo, no encima: quien llega viene a usar la herramienta, y el texto
- * está para quien se queda y para los buscadores. Antes de esto cada página
- * tenía ~10 palabras indexables, que es la definición de thin content.
- *
- * Devuelve null si la herramienta aún no tiene contenido escrito, de modo que
- * el despliegue pueda ser gradual sin dejar secciones vacías a la vista.
+ * Lo que se lee debajo de una herramienta: su estudio y su guía, en filas que se abren. Va debajo y no encima porque quien llega
+ * viene a usarla, y entero en el HTML para los buscadores.
  */
 import Link from "next/link";
-import { BookOpen, ChevronDown } from "lucide-react";
+import { Compartir } from "@/components/Compartir";
+import { ComoSeHizo, Fuentes } from "@/components/tools/ComoSeHizo";
+import { estudioDe } from "@/lib/como-se-hizo";
 import { getToolCopy } from "@/lib/seo/tools-copy";
 import { getToolSeo } from "@/lib/seo/tools-content";
-import { ComoSeHizo } from "@/components/tools/ComoSeHizo";
+import { getDefaultToolBySlug } from "@/lib/tool-registry";
+import { Fila } from "@/modules/registro/Fila";
 
-interface ToolSeoContentProps {
-    slug: string;
-}
-
-export function ToolSeoContent({ slug }: ToolSeoContentProps) {
-    const copy = getToolCopy(slug);
-    // El estudio de la herramienta va antes de la guía: el porqué y el cómo, después el paso a paso.
-    if (!copy) return <ComoSeHizo slug={slug} />;
-
-    const entry = getToolSeo(slug);
-
+export function ToolSeoContent({ slug }: { slug: string }) {
+    const copy = getToolCopy(slug), estudio = estudioDe(slug);
+    if (!copy && !estudio) return null;
+    const { h1 } = getToolSeo(slug);
+    // En las chilenas la fuente es parte del resultado: queda a la vista.
+    const chilena = getDefaultToolBySlug(slug)?.category === "chile";
     return (
-        <>
-        <ComoSeHizo slug={slug} />
-        <section
-            aria-label={`Guía de ${entry.h1}`}
-            className="tool-seo pb-8"
-        >
-            <details className="tool-guide rounded-xl border border-white/10 bg-white/[0.02]">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-center gap-2 px-4 py-3 text-center text-sm font-medium text-white"><BookOpen size={16} aria-hidden="true" />Guía de uso y preguntas frecuentes<ChevronDown size={16} aria-hidden="true" className="shrink-0" /></summary>
-            <div className="mx-auto max-w-3xl border-t border-white/[0.06] p-4 sm:p-6">
-            <p className="text-sm leading-relaxed text-neutral-300">{copy.intro}</p>
-
-            <h2 className="mt-8 text-lg font-semibold text-white">
-                {entry.h1}, paso a paso
-            </h2>
-            <ol className="mt-4 space-y-4">
-                {copy.steps.map((step, index) => (
-                    <li key={step.title} className="flex gap-4">
-                        <span
-                            aria-hidden="true"
-                            className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-xs font-semibold text-neutral-400"
-                        >
-                            {index + 1}
-                        </span>
-                        <div>
-                            <h3 className="text-sm font-semibold text-white">{step.title}</h3>
-                            <p className="mt-1 text-sm leading-relaxed text-neutral-400">
-                                {step.body}
-                            </p>
-                        </div>
-                    </li>
-                ))}
-            </ol>
-
-            <h2 className="mt-8 text-lg font-semibold text-white">
-                Para qué se usa
-            </h2>
-            <div className="mt-5 grid gap-5 sm:grid-cols-2">
-                {copy.useCases.map((useCase) => (
-                    <div
-                        key={useCase.title}
-                        className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4"
-                    >
-                        <h3 className="text-sm font-semibold text-white">{useCase.title}</h3>
-                        <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
-                            {useCase.body}
-                        </p>
-                    </div>
-                ))}
-            </div>
-
-            <h2 className="mt-8 text-lg font-semibold text-white">
-                Preguntas frecuentes
-            </h2>
-            <dl className="mt-5 space-y-6">
-                {copy.faq.map((item) => (
-                    <div key={item.question}>
-                        <dt className="text-sm font-semibold text-white">{item.question}</dt>
-                        <dd className="mt-1.5 text-sm leading-relaxed text-neutral-400">
-                            {item.answer}
-                        </dd>
-                    </div>
-                ))}
-            </dl>
-            </div>
-            </details>
-
-            {slug === "qr" && <p className="mt-5 text-sm text-[var(--mut)]"><Link href="/ar" className="inline-flex min-h-11 items-center text-[var(--txt)] underline underline-offset-4 hover:text-[var(--acento)]">QR con realidad aumentada: formatos, compatibilidad y ejemplo</Link></p>}
-
-            {/* Las relacionadas van al final de la herramienta, en «También te puede servir» (CarcasaHerramientas). */}
+        <section className="tool-estudio" aria-label={`Más sobre ${h1}`}>
+            {estudio ? <ComoSeHizo estudio={estudio} conFuentes={!chilena} /> : null}
+            {copy ? (
+                <Fila id="guia" titulo="Guía de uso y preguntas frecuentes">
+                    <p>{copy.intro}</p>
+                    <h3>{h1}, paso a paso</h3>
+                    <ol>{copy.steps.map((p) => <li key={p.title}><b>{p.title}</b> {p.body}</li>)}</ol>
+                    <h3>Para qué se usa</h3>
+                    <ul>{copy.useCases.map((u) => <li key={u.title}><b>{u.title}</b> {u.body}</li>)}</ul>
+                    <h3>Preguntas frecuentes</h3>
+                    <dl>{copy.faq.map((f) => <div key={f.question}><dt>{f.question}</dt><dd>{f.answer}</dd></div>)}</dl>
+                </Fila>
+            ) : null}
+            {chilena && estudio?.fuentes.length ? <div className="tool-fuentes"><h2>Fuentes</h2><Fuentes fuentes={estudio.fuentes} /></div> : null}
+            <p className="tool-estudio-pie">
+                <Compartir ruta={`/herramientas/${slug}`} titulo={h1} />
+                {slug === "qr" ? <Link href="/ar">QR con realidad aumentada: formatos, compatibilidad y ejemplo</Link> : null}
+            </p>
         </section>
-        </>
     );
 }

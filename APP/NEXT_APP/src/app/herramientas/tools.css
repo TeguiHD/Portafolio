@@ -6,7 +6,7 @@
    su guía y las relacionadas, al ancho que dice el catálogo (data-ancho). Antes había cinco anchos y el título saltaba. */
 .tools-workspace { --ancho-sitio: min(1180px, 100% - 2 * var(--margen, 24px)); --ancho-h: var(--ancho-sitio); }
 .tools-workspace[data-ancho="estrecha"] { --ancho-h: min(56rem, 100% - 2 * var(--margen, 24px)); }
-.tools-workspace :is(.tool-main, .tool-seo, .hc-relacionadas) { box-sizing: border-box; width: var(--ancho-h); max-width: none; margin-inline: auto; padding-inline: 0; }
+.tools-workspace :is(.tool-main, .hc-relacionadas) { box-sizing: border-box; width: var(--ancho-h); max-width: none; margin-inline: auto; padding-inline: 0; }
 /* Solo las migas de cada herramienta (hijas directas del contenido): las del catálogo van alineadas con su título. Los 150 px
    de la derecha para Buscar/★ los pone carcasa.css dentro de .hc-marco. */
 .tools-workspace .hc-contenido > nav[aria-label="Ruta de navegación"] { box-sizing: border-box; width: var(--ancho-sitio); max-width: none; margin-inline: auto; padding-left: 0; padding-top: 1.25rem; }
@@ -24,8 +24,6 @@
 .tools-workspace ::selection { color: #f0fdfa; background: #0f766e; }
 /* The document is the only scrolling ancestor, so previews can stick. */
 body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !important; }
-.tool-guide[open] > summary > svg:last-child { transform: rotate(180deg); }
-.tool-guide > summary::-webkit-details-marker { display: none; }
 @media (max-width: 639px) { .tools-workspace :is(input, select, textarea) { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { .tools-workspace *, .tools-workspace *::before, .tools-workspace *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 
@@ -49,9 +47,7 @@ body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !i
 /* En el celular el ícono queda al lado, más chico. */
 @media (max-width: 640px) { .th-titulo { gap: 12px; } .th-icono { width: 42px; height: 42px; border-radius: 13px; } .th-icono svg { width: 22px; height: 22px; } }
 
-/* «Cómo se hizo» (src/components/tools/ComoSeHizo.tsx): el estudio de cada herramienta, entre ella y la guía. Una lista
-   de definiciones: el nombre de cada fila a la izquierda y su contenido a la derecha (subgrid alinea las columnas de
-   todas las filas); en el celular, uno sobre otro. Colores del sitio, así sirve igual en tema claro y oscuro. */
+/* Lo que se lee debajo de una herramienta (src/components/seo/ToolSeoContent.tsx): su estudio y su guía, en las mismas filas que se abren de Fallas y Decisiones. */
 /* Lo que siempre queda bajo la pantalla se dibuja recién al acercarse, y la página aparece antes. Los altos son los medidos, sin el
    relleno, para que la barra de desplazamiento casi no se mueva. El estudio, solo en pantallas chicas: en las grandes alcanza a asomarse. El pie va atado a esta
    página: los estilos siguen cargados al pasar a otra. */
@@ -63,17 +59,22 @@ body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !i
 }
 @media (max-width: 600px) { .tool-estudio { contain-intrinsic-size: auto none auto 955px; } .hc-relacionadas { contain-intrinsic-size: auto none auto 477px; } .viva:has(.hc-relacionadas) > footer { contain-intrinsic-size: auto none auto 1163px; } }
 .tools-workspace .tool-estudio { box-sizing: border-box; width: var(--ancho-h); margin: 0 auto 2.5rem; scroll-margin-top: 6rem; color: var(--txt); }
-.tool-estudio h2 { margin: 0 0 .75rem; font-size: 1.125rem; font-weight: 600; letter-spacing: -.01em; }
-.tool-estudio dl { display: grid; grid-template-columns: minmax(8rem, 11rem) minmax(0, 1fr); margin: 0; border-top: 1px solid var(--linea-2); }
-.tool-estudio dl > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: 1.5rem; row-gap: .2rem; padding: .85rem 0; border-bottom: 1px solid var(--linea); }
-.tool-estudio dt { color: var(--mut); font-size: .875rem; line-height: 1.6; }
-.tool-estudio dd { margin: 0; max-width: 68ch; font-size: .9375rem; line-height: 1.6; text-wrap: pretty; overflow-wrap: anywhere; }
-.tool-estudio ul { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+.tool-estudio .fl .fl-cabeza h2 { font-size: 1.1875rem; }
+.tool-estudio .fl-cabeza { padding-block: 16px; }
+.tool-estudio .fl :is(h2, h3) button::after { top: 28px; }
+.tool-estudio .fl-cuerpo h3 { margin: 18px 0 8px; font-size: 1.0625rem; font-weight: 650; }
+.tool-estudio .fl-cuerpo :is(p, li, dd) { max-width: 68ch; font-size: 1rem; line-height: 1.6; text-wrap: pretty; overflow-wrap: anywhere; }
+.tool-estudio .fl-cuerpo > div > :is(ol, ul) { display: grid; gap: 10px; margin: 0; padding: 0 0 0 1.4em; }
+.tool-estudio .fl-cuerpo > div > ul { padding: 0; list-style: none; }
+.tool-estudio .fl-cuerpo b { font-weight: 650; } .tool-estudio .fl-cuerpo > div > :is(ol, ul) b::after { content: "."; }
+.tool-estudio dl { display: grid; gap: 14px; margin: 0; }
+.tool-estudio dt { font-weight: 650; } .tool-estudio dd { margin: 2px 0 0; color: var(--mut); }
+.tool-estudio :is(dd, .tool-fuentes) ul { display: flex; flex-wrap: wrap; gap: 4px 1.25rem; margin: 0; padding: 0; list-style: none; }
 .tool-estudio cite { font-style: normal; }
 .tool-estudio a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 3px; transition: text-decoration-color .2s; }
 .tool-estudio a:hover { text-decoration-color: var(--acento); }
-.tool-estudio > p { margin: .9rem 0 0; font-size: .875rem; }
-@media (max-width: 640px) { .tool-estudio dl { grid-template-columns: minmax(0, 1fr); } }
+.tool-fuentes { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 1.25rem; padding: 14px 0 0; font-size: 1rem; line-height: 1.5; }
+.tool-fuentes h2 { margin: 0; color: var(--mut); font-size: 1rem; font-weight: 400; }
 
 /* Una herramienta que no se puede abrir (en arreglos, solo para administrar o sin conexión). */
 .tool-bloqueada { padding-block: 48px 96px; }
@@ -84,6 +85,6 @@ body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !i
 
 /* El gris más oscuro de las utilidades queda bajo el mínimo legible (4,5:1) sobre el azul noche: va el gris del tema. */
 .tools-workspace :is(.text-slate-500, .text-slate-600, .text-gray-500) { color: var(--mut); }
-.tool-estudio > .tool-estudio-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; font-size: .9375rem; }
+.tool-estudio-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.5rem; margin: 10px 0 0; font-size: 1rem; }
 .tool-estudio-pie a { display: inline-flex; align-items: center; min-height: 44px; }
 .tool-estudio-pie .compartir > button { font-size: inherit; text-underline-offset: 3px; }

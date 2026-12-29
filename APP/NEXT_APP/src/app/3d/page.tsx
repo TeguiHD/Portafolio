@@ -54,7 +54,7 @@ export default function Modelado3D() {
                 <section id="capas" className="plano" aria-labelledby="t3-capas-t">
                     <Vista className="ancho">
                         <h2 id="t3-capas-t"><span className="linea-r"><span>De la malla a la luz</span></span></h2>
-                        <p className="t3-datos">La esquina está hecha solo con código: sin motor de juegos, sin librerías y sin un modelo guardado en alguna parte. Son <strong>{TRIANGULOS.toLocaleString("es-CL")}</strong> triángulos que tu equipo arma al abrir la página y dibuja en tres pasadas.</p>
+                        <p className="t3-datos">La esquina está hecha solo con código, sin librerías: <strong>{TRIANGULOS.toLocaleString("es-CL")}</strong> triángulos que tu equipo arma al abrir la página.</p>
                         <ol className="t3-explica" data-sube="" style={orden(1)}>
                             {CAPAS.map((c) => <li key={c.nombre}><h3>{c.nombre}</h3><p>{c.texto}</p><p>En Blender: {c.blender.charAt(0).toLowerCase() + c.blender.slice(1)}</p></li>)}
                         </ol>
@@ -64,7 +64,7 @@ export default function Modelado3D() {
                 <section id="lugares" className="plano" aria-labelledby="t3-lugares">
                     <Vista className="ancho">
                         <h2 id="t3-lugares"><span className="linea-r"><span>El resto del barrio</span></span></h2>
-                        <p className="t3-datos">Cada sección del sitio tiene su lugar, hecho igual que la esquina. Elige uno, prueba sus piezas y descárgalo para abrirlo en Blender. Sale con los colores del día o de la noche, según el tema que tengas puesto.</p>
+                        <p className="t3-datos">Cada sección del sitio tiene su lugar, hecho igual que la esquina. Se descarga para abrirlo en Blender, con los colores del día o de la noche.</p>
                         <Lugares />
                     </Vista>
                 </section>

@@ -91,7 +91,7 @@ export default function Prensa() {
                 <section className="ix-bloque" aria-labelledby="ix-tipos">
                     <Vista className="ancho">
                         <h2 id="ix-tipos"><span className="linea-r"><span>Por tipo de institución</span></span></h2>
-                        <Tabla id="ix-tabla-tipos" primera="Institución" filas={porTipo(EDICION.sitios)} enlace={(f) => `${RUTA}/${categoriaPorId(f.id)!.ruta}`} leyenda="Toca un tipo para ver cada institución con su nota." />
+                        <Tabla id="ix-tabla-tipos" primera="Institución" filas={porTipo(EDICION.sitios)} enlace={(f) => `${RUTA}/${categoriaPorId(f.id)!.ruta}`} leyenda="La nota de cada institución, por tipo." />
                     </Vista>
                 </section>
 

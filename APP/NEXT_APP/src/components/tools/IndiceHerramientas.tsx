@@ -10,8 +10,8 @@ import type { PublicToolCatalogEntry } from "@/lib/tool-registry";
 import type { Destacadas } from "@/lib/tool-destacadas";
 import { coincide } from "./buscar-herramientas";
 import { sinCortes } from "@/lib/sin-cortes";
+import { FAMILIAS } from "@/lib/familias-herramientas";
 
-const FAMILIAS = ["imágenes", "documentos", "generación", "conversión", "productividad", "seguridad", "redes", "chile"];
 const mayuscula = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);
 const color = (f: string) => COLOR_CATEGORIA[f] ?? "var(--acento)";
 
@@ -84,7 +84,6 @@ export function IndiceHerramientas({ tools, destacadas, nuevas = [] }: { tools: 
                                     <article className="ht-destacada" style={{ "--c": color(t.category) } as CSSProperties}>
                                         <Icono slug={t.slug} />
                                         <h3><Link className="ht-tarjeta" href={`/herramientas/${t.slug}`}>{t.name}</Link></h3>
-                                        <p>{sinCortes(t.description)}</p>
                                         {nuevas.includes(t.slug) ? <span className="ht-nueva">Nueva</span> : null}
                                     </article>
                                 </li>

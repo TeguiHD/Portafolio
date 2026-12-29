@@ -145,12 +145,12 @@ export function Historia() {
             <ol className="hi-pasos" ref={lista}>
                 {paso(0, "noche", <>
                     <h2 id="hi-titulo">Cierras, y el trabajo sigue</h2>
-                    <p>Son las ocho: bajas la cortina y te vas. Los sistemas quedan trabajando. Mira qué hacen hasta la mañana.</p>
+                    <p>Son las ocho y bajas la cortina. Esto hacen los sistemas hasta la mañana.</p>
                     <a className="hi-salta" href="#decisiones">Saltar la historia</a>
                 </>)}
                 {paso(1, "noche", <>
                     <h3>Entra un pedido</h3>
-                    <p>Alguien encontró la tienda desde su casa. Elige el ramo por esa persona:</p>
+                    <p>Alguien compra desde su casa. Elige su ramo:</p>
                     <fieldset className="hi-ramos">
                         <legend className="hi-oculto">Ramo</legend>
                         {RAMOS.map((x, i) => <label key={x.nombre}><input type="radio" name="ramo" value={i} checked={i === ramo} onChange={() => setRamo(i)} /><span>{x.nombre}</span></label>)}
@@ -164,7 +164,7 @@ export function Historia() {
                 </>)}
                 {paso(3, "noche", <>
                     <h3>Algo se cae, y reiniciar no basta</h3>
-                    <p>A las 3:12 los pagos dejan de responder. Reiniciar no lo arregla, así que el sistema vuelve a la versión de ayer, la tienda sigue vendiendo y me llega un aviso. Después busco la causa, la corrijo y dejo una prueba para que no se repita. <Link href="/fallas">Así lo hago aquí</Link>.</p>
+                    <p>A las 3:12 los pagos dejan de responder. El sistema vuelve a la versión de ayer, la tienda sigue vendiendo y me llega un aviso. En la mañana busco la causa, la corrijo y dejo una prueba para que no se repita. <Link href="/fallas">Así lo hago aquí</Link>.</p>
                     {otraVez("falla", "Botar otro equipo")}
                 </>)}
                 {paso(4, "dia", <>
@@ -174,7 +174,6 @@ export function Historia() {
                 </>)}
                 {paso(5, undefined, <>
                     <h3>Eso es lo que hago</h3>
-                    <p>Sistemas, inteligencia artificial, tiendas y herramientas. Toca un lugar para ver ese trabajo.</p>
                     <div className="acciones"><a href="#contacto" className="boton lleno">Cuéntame tu idea</a></div>
                 </>)}
             </ol>

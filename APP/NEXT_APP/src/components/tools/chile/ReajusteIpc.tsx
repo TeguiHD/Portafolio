@@ -86,5 +86,5 @@ export function ReajusteIpc() {
             ]} />
         </>
     );
-    return <MesaDos etiqueta="Calculadora de reajuste por IPC" entrada={entrada} resultado={resultado} resultadoPrimero />;
+    return <MesaDos etiqueta="Calculadora de reajuste por IPC" entrada={entrada} resultado={resultado} />;
 }

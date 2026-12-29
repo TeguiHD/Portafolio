@@ -86,7 +86,7 @@ export function Aprende() {
             </div>
             {clave === "propio" && <label className="ap-pegar">Pega al menos 20 líneas o frases. No salen de esta pestaña.<textarea rows={5} value={pegado} onChange={(e) => setPegado(e.target.value.slice(0, 60000))} placeholder="Una lista, un cuento, las letras de tus canciones…" />{pegado && !texto && <span className="hm-aviso">Es muy poco: faltan líneas para que tenga de dónde aprender.</span>}</label>}
             {falla && <p className="hm-aviso" role="alert">{falla}</p>}
-            {!listo && !falla && <p className="hm-nota">Parte sin saber nada: ni letras, ni sílabas, ni español. En menos de un minuto lee {texto ? `${texto.lineas.length} ${clave === "comunas" ? "nombres" : clave === "refranes" ? "refranes" : "líneas"}` : "tu texto"} una y otra vez y trata de adivinar la letra que sigue.</p>}
+            {!listo && !falla && <p className="hm-nota">En menos de un minuto lee {texto ? `${texto.lineas.length} ${clave === "comunas" ? "nombres" : clave === "refranes" ? "refranes" : "líneas"}` : "tu texto"} una y otra vez y trata de adivinar la letra que sigue.</p>}
 
             {listo && va && <div ref={resultado} className="ap-taller">
                 <p className="ap-cuenta" role="status">{va.termino ? `Terminó: ${numero(TOPE)} pasos.` : anda ? "Entrenando." : "En pausa."} <span aria-hidden="true">Paso {numero(va.paso)}, {numero(listo.pesos)} pesos{anda && va.paso > 100 ? `, ${numero(va.porSegundo)} pasos por segundo` : ""}.</span></p>

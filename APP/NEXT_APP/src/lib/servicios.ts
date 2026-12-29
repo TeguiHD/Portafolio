@@ -37,7 +37,7 @@ export interface Servicio {
     noConviene: string;
     /** `proyecto` es su id en los casos de la portada: de ahí salen las capturas. */
     caso: { proyecto: "otec" | "naceti" | "floresdyd" | "herramientas"; titulo: string; enlace?: string; texto: string; medidas: Medida[] };
-    otroCaso?: { titulo: string; enlace?: string; texto: string };
+    otroCaso?: { titulo: string; enlace: string; ir: string; texto: string };
     /** Algo del sitio para probar lo que dice la página. */
     prueba?: { titulo: string; texto: string; enlace: string; ir: string };
     faq: { question: string; answer: string }[];
@@ -47,12 +47,12 @@ export interface Servicio {
 export const MEDICION = { herramienta: "Lighthouse 13.4.1", fecha: "22-11-2026" };
 
 export const PROCESO = [
-    { paso: "Cuéntame qué necesitas", texto: "Por el formulario o por correo. Si hace falta, conversamos para entender el proceso antes de proponer nada." },
+    { paso: "Cuéntame qué necesitas", texto: "Por el formulario o por correo. Si hace falta, conversamos antes de proponer nada." },
     { paso: "Propuesta escrita", texto: "Con el alcance, el monto, los plazos de cada etapa y lo que queda fuera. La revisas y la firmas en línea, en el portal de clientes." },
-    { paso: "Construcción y entrega", texto: "Se construye por etapas, según la propuesta, y se entrega funcionando en tu dominio." },
+    { paso: "Construcción y entrega", texto: "Por etapas, y se entrega funcionando en tu dominio." },
 ];
 
-const PRECIO = "Depende de lo que necesites. Cada proyecto se cotiza con una propuesta escrita que dice el monto, lo que incluye, lo que no y los plazos de cada etapa; la puedes revisar con calma y firmarla en línea. Para recibirla, escribe con lo que necesitas.";
+const PRECIO = "Depende del alcance. Te llega una propuesta escrita con el monto, lo que incluye, lo que no y los plazos de cada etapa.";
 
 export const SERVICIOS: Servicio[] = [
     {
@@ -63,7 +63,7 @@ export const SERVICIOS: Servicio[] = [
         pregunta: "¿Quién desarrolla una intranet o un aula virtual a medida en Chile?",
         gana: "Personas, documentos y permisos en un solo lugar, en vez de planillas y correos.",
         respuesta:
-            "Soy Nicoholas Lopetegui, desarrollador full stack en Chile. Hago sistemas internos a medida: intranets, aulas virtuales y paneles para ordenar procesos que hoy viven en planillas y correos. Construí la intranet y el aula virtual de un organismo técnico de capacitación (OTEC), con gestión de cursos, emisión de certificados y gestión de pagos.",
+            "Intranets, aulas virtuales y paneles para ordenar lo que hoy vive en planillas y correos. Hice la intranet y el aula virtual de un organismo técnico de capacitación (OTEC). Soy Nicoholas Lopetegui, desarrollador full stack en Chile.",
         seo: {
             title: "Intranet y Sistemas Internos a Medida | Nicoholas Lopetegui",
             description: "Intranets, aulas virtuales y sistemas internos a medida en Chile, para procesos que viven en planillas. Caso real: la intranet y el aula virtual de una OTEC.",
@@ -73,7 +73,6 @@ export const SERVICIOS: Servicio[] = [
             "Los módulos de tu proceso: cursos, estudiantes, certificados, pagos o lo que tu operación necesite.",
             "Documentos que genera el sistema, como certificados.",
             "Un registro de quién hizo qué.",
-            "Seguridad desde el diseño, no al final.",
         ],
         conviene: [
             "Tu equipo trabaja con planillas que se pisan, correos y carpetas compartidas.",
@@ -86,25 +85,20 @@ export const SERVICIOS: Servicio[] = [
             proyecto: "otec",
             titulo: "Intranet y aula virtual para una OTEC",
             texto:
-                "Plataforma interna para un organismo técnico de capacitación: intranet y aula virtual para sus estudiantes, con emisión de certificados de cursos y actividades, gestión de cursos y gestión de pagos. Es un sistema privado: las pantallas lo recrean con datos inventados.",
+                "Los cursos, los estudiantes, los certificados y los pagos en un solo lugar, con un aula virtual para quienes estudian. Es un sistema privado: las pantallas lo recrean con datos inventados.",
             medidas: [],
         },
         otroCaso: {
             titulo: "El portal de clientes de este sitio",
             enlace: "/cotizacion",
+            ir: "Abrir el portal",
             texto: "Las propuestas llegan con folio a un portal donde el cliente las lee y las firma en línea, con su nombre y su RUT; la firma queda guardada junto a la versión exacta que firmó.",
-        },
-        prueba: {
-            titulo: "Lo que pasa cuando el sistema falla de noche",
-            texto: "Un sistema también hay que cuidarlo: servicios que no vuelven, discos llenos, permisos y certificados. Hice un juego con ocho fallas así, en un servidor simulado, que se arreglan desde la consola.",
-            enlace: "/juegos/turno-de-noche",
-            ir: "Hacer el turno de noche",
         },
         faq: [
             { question: "¿Cuánto cuesta una intranet o un sistema interno?", answer: PRECIO },
             { question: "¿Pueden entrar personas de fuera, como estudiantes o clientes?", answer: "Sí: cada persona entra con su cuenta y ve solo lo que su rol permite. La intranet de la OTEC tiene aula virtual para sus estudiantes, y este sitio tiene un portal donde los clientes firman sus propuestas." },
             { question: "¿Se puede migrar lo que hoy está en planillas?", answer: "Sí. Lo habitual es importar los datos existentes al partir, para no empezar de cero; cómo y qué se importa queda escrito en la propuesta." },
-            { question: "¿Qué pasa si el sistema se cae?", answer: "Este sitio lo administro yo: cada minuto se revisa que responda. Si se queda pegado, se reinicia; si eso no basta y la versión es reciente, vuelve a la anterior y me llega un correo. Nada de eso lo deja arreglado: el caso sigue abierto hasta que encuentro la causa y anoto qué cambié para que no se repita. Todos los días se respalda. Para tu sistema, qué se vigila, cada cuánto se respalda y quién responde queda escrito en la propuesta." },
+            { question: "¿Qué pasa si el sistema se cae?", answer: "En la propuesta queda escrito qué se vigila, cada cuánto se respalda y quién responde. Este sitio funciona así: cada minuto se revisa que responda y todos los días se respalda. Si se queda pegado, se reinicia; si eso no basta y la versión es reciente, vuelve a la anterior y me llega un correo. Después busco la causa y anoto qué cambié para que no se repita." },
             { question: "¿Dónde quedan los datos?", answer: "En un servidor para tu sistema, con acceso por usuario y contraseña; el detalle de alojamiento y respaldos va en la propuesta." },
         ],
     },
@@ -116,7 +110,7 @@ export const SERVICIOS: Servicio[] = [
         pregunta: "¿Quién implementa inteligencia artificial a medida para una empresa en Chile?",
         gana: "Lee boletas y contratos, ordena lo que llega y le deja lo dudoso a una persona.",
         respuesta:
-            "Soy Nicoholas Lopetegui, desarrollador full stack en Chile y docente de IA generativa en la Universidad Bernardo O'Higgins. Hago herramientas de inteligencia artificial a medida: leen boletas y contratos, buscan dentro de tus documentos, ordenan lo que llega y dejan a una persona la última palabra. En devnico.cl hay " + CASOS_IA.length + " casos que se pueden probar ahora mismo.",
+            "Herramientas que leen boletas y contratos, buscan dentro de tus documentos y ordenan lo que llega; la última palabra la tiene una persona. Hay " + CASOS_IA.length + " casos para probar ahora. Soy Nicoholas Lopetegui, desarrollador full stack en Chile y docente de IA generativa en la Universidad Bernardo O'Higgins.",
         seo: {
             title: "Inteligencia artificial a medida en Chile | devnico.cl",
             description: `IA a medida en Chile: lee boletas y contratos, busca en tus documentos y deja la decisión a una persona. Con ${CASOS_IA.length} casos para probar sin registrarte.`,
@@ -140,12 +134,14 @@ export const SERVICIOS: Servicio[] = [
             titulo: "El asistente de redacción de NACETI",
             enlace: "https://naceti.cl",
             texto:
-                "NACETI es un sitio sobre menopausia y trabajo con un panel propio para publicar. Dentro del panel, un asistente de IA propone versiones más claras o más cortas de un texto, corrige la ortografía y sugiere títulos. Nada se cambia solo: quien escribe elige qué toma y qué no.",
+                "NACETI trata de menopausia y trabajo. En su panel para publicar, un asistente de IA propone versiones más claras o más cortas de un texto, corrige la ortografía y sugiere títulos. Quien escribe elige qué toma.",
             medidas: [],
         },
         otroCaso: {
             titulo: "Letra chica, medida con contratos que no conocía",
-            texto: "Marca las cláusulas dudosas de un contrato y pone al lado el artículo de la ley chilena. En la prueba con 24 contratos inventados que no había visto, de 74 cláusulas malas marcó 50, a otras 15 les puso la ley al lado y dejó pasar 9. Publico también lo que no encuentra: así se sabe cuánto confiar.",
+            enlace: "/ia/letra-chica",
+            ir: "Probar Letra chica",
+            texto: "Marca las cláusulas dudosas de un contrato y pone al lado el artículo de la ley chilena. En la prueba con 24 contratos inventados que no había visto, de 74 cláusulas malas marcó 50, a otras 15 les puso la ley al lado y dejó pasar 9.",
         },
         prueba: {
             titulo: "Pruébalo con una boleta",
@@ -168,7 +164,7 @@ export const SERVICIOS: Servicio[] = [
         pregunta: "¿Quién hace una tienda en línea a medida en Chile?",
         gana: "Vender en línea con tus propias reglas de pago y despacho.",
         respuesta:
-            "Soy Nicoholas Lopetegui, ingeniero en informática y desarrollador full stack en Chile. Hago tiendas en línea a medida: catálogo, carrito, pago en línea, despacho y la gestión de pedidos y clientes. Hice FloresDyD (floresdyd.cl), un emprendimiento de flores que pasó de no tener presencia digital a vender en línea, con pago por Mercado Pago y despacho a domicilio en Santiago.",
+            "Tiendas con catálogo, carrito, pago en línea, despacho y gestión de pedidos. Hice FloresDyD (floresdyd.cl), que vende flores con pago por Mercado Pago y despacho a domicilio en Santiago. Soy Nicoholas Lopetegui, ingeniero en informática en Chile.",
         seo: {
             title: "Tienda en Línea a Medida en Chile | Nicoholas Lopetegui",
             description: "Tiendas en línea a medida en Chile: catálogo, carrito, pago en línea, despacho y gestión de pedidos. Caso real: FloresDyD, con 100 en accesibilidad y SEO.",
@@ -192,7 +188,7 @@ export const SERVICIOS: Servicio[] = [
             titulo: "FloresDyD",
             enlace: "https://floresdyd.cl",
             texto:
-                "Tienda en línea construida desde cero para un emprendimiento que no tenía identidad de marca ni presencia digital: identidad visual, clientes recurrentes y ocasionales, despachos con dedicatoria, pago por Mercado Pago, inicio de sesión con Google o cuenta propia y carrito que se guarda por cuenta o por navegador.",
+                "Un emprendimiento de flores sin marca ni presencia digital. Hice la identidad visual y la tienda: despachos con dedicatoria, pago por Mercado Pago, acceso con Google o con cuenta propia y un carrito que se guarda aunque compres sin cuenta.",
             medidas: [
                 { pagina: "Portada de floresdyd.cl", dispositivo: "celular", rendimiento: 79, accesibilidad: 100, practicas: 100, seo: 100 },
                 { pagina: "Portada de floresdyd.cl", dispositivo: "escritorio", rendimiento: 99, accesibilidad: 100, practicas: 100, seo: 100 },
@@ -201,7 +197,7 @@ export const SERVICIOS: Servicio[] = [
         faq: [
             { question: "¿Cuánto cuesta una tienda en línea a medida?", answer: PRECIO },
             { question: "¿Qué pasarela de pago se puede usar?", answer: "Las que funcionan en Chile y se integran con un sitio propio. FloresDyD usa Mercado Pago. Se elige según las comisiones y los medios de pago que quieras ofrecer." },
-            { question: "¿Me conviene más Shopify o una tienda a medida?", answer: "Si vendes pocos productos estándar y quieres partir ya, una plataforma te sirve y cuesta menos al comienzo. A medida conviene cuando tu forma de vender tiene reglas propias (despachos, productos a pedido, dedicatorias) o cuando quieres una identidad propia sin pagar por funciones que no usas." },
+            { question: "¿Me conviene más Shopify o una tienda a medida?", answer: "Con pocos productos estándar, una plataforma. A medida conviene cuando tu forma de vender tiene reglas propias: despachos, productos a pedido, dedicatorias." },
             { question: "¿Quién administra la tienda después?", answer: "Tú. La tienda incluye la gestión de pedidos, clientes y despachos; qué más se administra desde ahí se define en la propuesta." },
         ],
     },
@@ -213,7 +209,7 @@ export const SERVICIOS: Servicio[] = [
         pregunta: "¿Quién hace herramientas web o automatizaciones a medida en Chile?",
         gana: "Lo que hoy se repite a mano, hecho en una página o corriendo solo.",
         respuesta:
-            `Soy Nicoholas Lopetegui, desarrollador full stack en Chile. Hago herramientas web a medida, como calculadoras, generadores y conversores, y automatizaciones que conectan los sistemas que ya usas. En devnico.cl mantengo ${TOOL_COUNT} herramientas gratuitas, de un generador de QR a una calculadora de sueldo líquido con los valores vigentes en Chile, que funcionan en el navegador y se pueden insertar en otros sitios.`,
+            `Calculadoras y generadores a medida, y automatizaciones que conectan los sistemas que ya usas. En devnico.cl mantengo ${TOOL_COUNT} herramientas gratuitas, entre ellas una calculadora de sueldo líquido con los valores vigentes en Chile. Soy Nicoholas Lopetegui, desarrollador full stack en Chile.`,
         seo: {
             title: "Herramientas Web y Automatizaciones a Medida en Chile",
             description: `Calculadoras, generadores y automatizaciones a medida en Chile. Caso real: las ${TOOL_COUNT} herramientas gratis de devnico.cl, con 100 en accesibilidad y SEO.`,
@@ -237,7 +233,7 @@ export const SERVICIOS: Servicio[] = [
             titulo: `Las ${TOOL_COUNT} herramientas de devnico.cl`,
             enlace: "/herramientas",
             texto:
-                "Imágenes, QR, contraseñas, JSON, redes y una familia chilena (RUT, UF y UTM, sueldo líquido, finiquito, boleta de honorarios, feriados, días hábiles, reajuste por IPC e IVA) con los valores oficiales vigentes y la opción de insertarlas en otros sitios. Todo el cálculo ocurre en el navegador.",
+                "Las chilenas (sueldo líquido, finiquito, boleta de honorarios, UF y UTM, reajuste por IPC, feriados) usan los valores oficiales vigentes y se pueden insertar en otros sitios. También hay de imágenes, PDF, QR y redes.",
             medidas: [
                 { pagina: "Catálogo de herramientas", dispositivo: "celular", rendimiento: 95, accesibilidad: 100, practicas: 100, seo: 100 },
                 { pagina: "Catálogo de herramientas", dispositivo: "escritorio", rendimiento: 99, accesibilidad: 100, practicas: 100, seo: 100 },
@@ -247,7 +243,7 @@ export const SERVICIOS: Servicio[] = [
         },
         faq: [
             { question: "¿Cuánto cuesta una herramienta o una automatización a medida?", answer: PRECIO },
-            { question: "¿Las herramientas guardan lo que escriben las personas?", answer: "Las de este sitio no: el cálculo ocurre en el navegador y lo que se escribe no se envía. Si tu herramienta necesita guardar datos, se diseña para eso y se dice en la página." },
+            { question: "¿Las herramientas guardan lo que escriben las personas?", answer: "Casi todas las de este sitio calculan en el navegador y no envían lo que se escribe; las que usan el servidor lo dicen. Si la tuya necesita guardar datos, se diseña para eso y se dice en la página." },
             { question: "¿Se puede poner la herramienta en mi sitio?", answer: "Sí. Se puede entregar dentro de tu sitio o como una versión para insertar con un iframe, como las calculadoras chilenas de devnico.cl." },
             { question: "¿Con qué se hacen las automatizaciones?", answer: "Con n8n cuando conecta servicios que ya tienen integración, o con código propio cuando el proceso lo pide. Se elige en la propuesta según lo que tengas hoy." },
         ],

@@ -3,15 +3,15 @@ export interface LineaInvestigacion { ruta: string; pregunta: string; nombre: st
 export const LINEAS: LineaInvestigacion[] = [
     {
         ruta: "/investigacion/relaves", nombre: "Hasta dónde llega", pregunta: "¿Se puede saber hasta dónde llega un derrame de relaves?", hacer: "Marcar el valle", toma: "Tres minutos", busca: "relave tranque depósito minería derrame el cobre las palmas samarco sernageomin distancia peligrosa modelo relieve los bronces",
-        resumen: "Ocho derrames que ya ocurrieron, dos en Chile. Marcas hasta dónde crees que llegó cada uno y ves lo real, un cálculo con datos públicos y una fórmula.",
+        resumen: "Con datos públicos, no: de ocho derrames que ya ocurrieron, el cálculo acertó uno. Marcas hasta dónde crees que llegó cada uno y ves lo real.",
     },
     {
         ruta: "/investigacion/terremotos", nombre: "Antes de que tiemble", pregunta: "¿Se puede avisar antes de un terremoto?", hacer: "Armar la alarma", toma: "Tres minutos", busca: "terremoto sismo temblor predicción pronóstico réplicas etas luna calor chile maule iquique illapel sismología alerta",
-        resumen: "Una alarma sobre 41 años de sismos en Chile. Tú eliges cuándo suena y ves cuántas veces avisa por nada y cuántos terremotos se le pasan.",
+        resumen: "Con los sismos previos, no: o la alarma suena casi siempre por nada, o se le pasan casi todos. Tú eliges el límite, sobre 41 años de sismos en Chile.",
     },
     {
         ruta: "/investigacion/pizza", nombre: "La pizza del Pentágono", pregunta: "¿Avisa una guerra la pizza del Pentágono?", hacer: "Pedir una pizza", toma: "Dos minutos", busca: "pizza pentágono guerra conflicto predicción comercio internacional disputa riesgo geopolítico pentagon pizza index leyenda azar",
-        resumen: "Cien noches al azar muestran cuántas veces acierta la casualidad. Después, lo mismo con el comercio: si dos países dejan de comerciar, ¿viene un conflicto?",
+        resumen: "No se puede probar: no encontré un registro de todas las noches. Con el comercio entre países sí se puede, y su caída avisa peor que no mirar nada.",
     },
     {
         ruta: "/investigacion/bofedal", nombre: "Verde no es agua", pregunta: "Volvió el verde. ¿Volvió el agua?", hacer: "Buscar el agua", toma: "Dos minutos", busca: "bofedal humedal altiplano lagunillas tarapacá minería agua subterránea napa acuífero pozo satélite landsat sentinel sequía riego recursos hídricos",
@@ -19,7 +19,7 @@ export const LINEAS: LineaInvestigacion[] = [
     },
     {
         ruta: "/investigacion/territorio", nombre: "Qué cambió aquí", pregunta: "¿Puede una IA ver qué cambió en un lugar?", hacer: "Comparar los años", toma: "Dos minutos", busca: "satélite mapa antes y después alphaearth sentinel mapbiomas laguna aculeo incendio santa juana peñuelas pudahuel desierto territorio cambio suelo sequía",
-        resumen: "Una laguna que se seca y vuelve, dos incendios y un desierto quieto, vistos desde el satélite. El modelo marca lo que cambió y aquí está cuánto acierta.",
+        resumen: "El agua no se le escapa; el fuego y las construcciones, según el lugar. Una laguna que se seca y vuelve, dos incendios y un desierto quieto, vistos desde el satélite.",
     },
     {
         ruta: "/investigacion/aprende", nombre: "Un modelo desde cero", pregunta: "¿Cómo aprende a escribir una máquina?", hacer: "Entrenarlo", toma: "Un minuto", busca: "entrenar modelo de lenguaje transformer red neuronal ia llm gpt atención",
@@ -35,7 +35,7 @@ export const LINEAS: LineaInvestigacion[] = [
     },
     {
         ruta: "/investigacion/idiomas", nombre: "Lo que paga tu idioma", pregunta: "¿Cuánto paga tu idioma?", hacer: "Comparar lenguas", toma: "Dos minutos", busca: "tokens tokenizador tokenizer mapudungun quechua aymara guaraní español lenguas originarias costo ia llm",
-        resumen: "El mismo texto en nueve lenguas, cortado como lo reciben cinco modelos. En mapudungun ocupa más del doble que en inglés, con menos letras.",
+        resumen: "El mapudungun ocupa entre 1,99 y 2,28 veces lo que el inglés, con menos letras; el español, entre 12 % y 45 % más. Nueve lenguas, cinco modelos.",
     },
     {
         ruta: "/investigacion/huella", nombre: "La huella de tu navegador", pregunta: "¿Qué entrega tu navegador sin preguntarte?", hacer: "Ver mi huella", toma: "Un minuto", busca: "huella digital fingerprint privacidad rastreo incógnito cookies teclado ritmo",
@@ -47,11 +47,11 @@ export const LINEAS: LineaInvestigacion[] = [
     },
     {
         ruta: "/investigacion/subliminal", nombre: "Aprendizaje subliminal", pregunta: "¿Se puede aprender a leer mirando ruido?", hacer: "Entrenar a las alumnas", toma: "Dos minutos", busca: "subliminal learning anthropic aprendizaje subliminal destilación maestra alumna rasgos ocultos mnist inicialización",
-        resumen: "Una red aprende a leer números sin ver ninguno, solo copiando salidas sin sentido de su maestra. Aquí se prueba qué parte del origen común hace falta para que pase.",
+        resumen: "Una red sí, si parte del mismo origen que su maestra: aprende a leer números sin ver ninguno, solo copiando salidas sin sentido. Con otro origen se queda en el azar.",
     },
     {
         ruta: "/investigacion/adivinar", nombre: "Adivinar o callar", pregunta: "¿Conviene decir «no sé»?", hacer: "Responder o pasar", toma: "Tres minutos", busca: "alucinaciones openai why language models hallucinate psu descuento respuestas erróneas corrección por azar simpleqa puntaje no sé",
-        resumen: "OpenAI dice que los modelos inventan porque las pruebas premian adivinar. La PSU restaba por las malas y Chile lo eliminó. Aquí respondes con las dos reglas y ves cómo cambia un ranking.",
+        resumen: "Si solo se cuentan los aciertos, gana el modelo que más inventa; casi cualquier descuento lo da vuelta. Aquí respondes con las dos reglas, la que descuenta y la que no.",
     },
     {
         ruta: "/investigacion/teclado", nombre: "Tu teclado te delata", pregunta: "¿Te delata el ruido de tu teclado?", hacer: "Escuchar y probar", toma: "Cuatro minutos", busca: "teclado sonido teclas micrófono espiar clave contraseña videollamada zoom acoustic side channel keyboard skaid audio ruido",
@@ -59,7 +59,7 @@ export const LINEAS: LineaInvestigacion[] = [
     },
     {
         ruta: "/investigacion/veneno", nombre: "Veneno en los datos", pregunta: "¿Cuántos documentos hacen falta para envenenar un modelo?", hacer: "Probar la palabra clave", toma: "Dos minutos", busca: "envenenamiento de datos data poisoning puerta trasera backdoor anthropic 250 documentos sudo modelo de lenguaje seguridad entrenamiento",
-        resumen: "Anthropic mostró que 250 documentos bastan para meterle una puerta trasera a modelos de cualquier tamaño. Aquí se repite en chico, con tres tamaños y una palabra clave común.",
+        resumen: "Anthropic mostró que 250 bastan, sin importar el tamaño. En chico también pasa: al modelo grande le bastan 50 y el más chico necesita unos 150.",
     },
     {
         ruta: "/investigacion/calibracion", nombre: "Calibración", pregunta: "¿Sabes cuánto sabes?", hacer: "Responder", toma: "Tres minutos", busca: "confianza seguridad brier alucinaciones preguntas comunas",

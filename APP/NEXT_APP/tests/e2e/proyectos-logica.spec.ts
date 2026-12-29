@@ -13,10 +13,10 @@ test("cada pantalla de un proyecto existe en todos los tamaños que la página p
     }
 });
 
-test("lo recreado se dice: en el tipo que se lee bajo la imagen y en su texto alternativo", () => {
+test("lo recreado se dice: en la descripción que se lee bajo la imagen y en su texto alternativo", () => {
     const recreados = casos.filter((c) => c.recreado);
     expect(recreados.map((c) => c.id)).toEqual(["otec"]);
-    for (const c of recreados) { expect(c.tipo).toMatch(/recrean con datos inventados/); expect(c.imageAlt).toMatch(/^Recreación/); }
+    for (const c of recreados) { expect(c.description).toMatch(/recrean con datos inventados/); expect(c.imageAlt).toMatch(/^Recreación/); }
 });
 
 test("un proyecto con enlace externo muestra capturas reales, y NACETI no promete publicaciones que todavía no tiene", () => {

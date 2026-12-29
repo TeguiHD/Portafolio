@@ -134,7 +134,7 @@ export function Taller() {
                 <div ref={marco} className="t3-maqueta">
                     <img src={POSTER} width={POSTER_ANCHO} height={POSTER_ALTO} alt="Maqueta 3D de una esquina chilena: una florería, un edificio de oficinas y un taller, con un colectivo en la calle y un volantín en los cables." fetchPriority="high" decoding="async" />
                 </div>
-                <p className="t3-pie">{lista ? "Gírala y toca lo que quieras: todo responde." : estado === "sin" ? "Este equipo no puede mover la maqueta, pero sí descargarla." : "Armando la maqueta"}</p>
+                <p className="t3-pie">{lista ? "Gírala y toca lo que quieras." : estado === "sin" ? "Este equipo no puede mover la maqueta, pero sí descargarla." : "Armando la maqueta"}</p>
             </div>
 
             <fieldset className="t3-panel" disabled={!lista}>

@@ -10,10 +10,10 @@ import type { PublicToolCatalogEntry } from "@/lib/tool-registry";
 import { coincide } from "./buscar-herramientas";
 import "./carcasa.css";
 import { sinCortes } from "@/lib/sin-cortes";
+import { FAMILIAS } from "@/lib/familias-herramientas";
 import { useAtajo } from "@/hooks/useAtajo";
 import { contarVisita } from "@/lib/visita-herramienta";
 
-const FAMILIAS = ["imágenes", "documentos", "generación", "conversión", "productividad", "seguridad", "redes", "chile"];
 /** Las que usa quien vende: enlazan a las tiendas en línea; las demás, a las herramientas a medida. */
 const VENDEN = new Set(["qr", "codigo-barras", "impuestos", "quitar-fondo"]);
 const mayuscula = (v: string) => v.charAt(0).toUpperCase() + v.slice(1);

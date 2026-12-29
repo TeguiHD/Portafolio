@@ -102,4 +102,4 @@ export const DECISIONES: Decision[] = [
     },
 ];
 /** Las tres de la portada. */
-export const EN_PORTADA = ["no-pasaron", "otro-lenguaje", "examen-a-ciegas"].map((id) => DECISIONES.find((d) => d.id === id)!);
+export const EN_PORTADA = ["examen-a-ciegas", "ia-en-tu-equipo", "menos-dependencias"].map((id) => DECISIONES.find((d) => d.id === id)!);

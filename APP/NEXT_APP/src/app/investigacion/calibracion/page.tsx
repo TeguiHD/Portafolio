@@ -18,10 +18,10 @@ const FUENTES: Fuente[] = [
 
 export default function PaginaCalibracion() {
     return (
-        <Estudio ficha={FICHA} lead="Acertar es una cosa y saber cuándo vas a acertar es otra. Esta prueba mide la segunda." experimento={<Calibracion />} fuentes={FUENTES} sigue={{ texto: "Lo que están descubriendo los laboratorios", ruta: "/investigacion/lecturas" }} apartados={[
+        <Estudio ficha={FICHA} lead="Veinte preguntas sobre Chile. En cada una dices qué tan seguro estás, y al final ves si tu confianza calza con tus aciertos." experimento={<Calibracion />} fuentes={FUENTES} sigue={{ texto: "Lo que están descubriendo los laboratorios", ruta: "/investigacion/lecturas" }} apartados={[
             { id: "pregunta", titulo: "Qué se está probando", contenido: <>
                 <p>Si dices «estoy 80 % seguro» en diez preguntas, deberías acertar unas ocho. Quien logra eso está bien calibrado, sepa mucho o poco. Quien dice 100 % y falla tres de cada diez confía de más.</p>
-                <p>Es la misma pregunta que se le hace a un asistente de IA: cuando inventa un dato, el problema no es que no lo sepa, sino que lo diga con la misma seguridad que lo que sí sabe.</p>
+                <p>Es la misma pregunta que se le hace a un asistente de IA: cuando inventa un dato, lo dice con la misma seguridad que lo que sí sabe.</p>
             </> },
             { id: "medida", titulo: "Cómo se mide", contenido: <ul className="jg-puntos">
                 <li>Son veinte preguntas de dos alternativas, distintas cada vez. Las comunas salen de las 200 más pobladas y no se repiten.</li>

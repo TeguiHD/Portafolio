@@ -41,12 +41,12 @@ export default function PaginaRuido() {
                 </ul> },
                 { id: "resultado", titulo: "Qué salió", contenido: <ul className="jg-puntos">
                     <li>Sin ruido, la red común acierta {pct(CURVAS.comun[0]!)}. Si cada punto puede cambiar hasta un 10 %, acierta {pct(CURVAS.comun[2]!)}.</li>
-                    <li>Con ruido al azar del mismo tamaño sigue en {pct(CURVAS.azar[2]!)}. No le molesta el ruido; le molesta ese ruido.</li>
+                    <li>Con ruido al azar del mismo tamaño sigue en {pct(CURVAS.azar[2]!)}. Lo que la confunde es el ruido hecho a su medida.</li>
                     <li>La red entrenada con ataques aguanta {pct(CURVAS.firme[4]!)} con cambios de 20 %, y paga un precio: sin ruido acierta {pct(CURVAS.firme[0]!)}, algo menos que la común.</li>
                     <li>Su resistencia llega hasta donde la entrenaron. Con cambios de 30 % baja a {pct(CURVAS.firme[6]!)}.</li>
                 </ul> },
                 { id: "limites", titulo: "Qué se puede concluir", contenido: <>
-                    <p>Que acertar mucho no es lo mismo que entender, y que «99 % segura» es lo que dice la red de sí misma, no una garantía. También que una defensa vale contra lo que se probó, y no más allá.</p>
+                    <p>Que acertar mucho no es lo mismo que entender, y que «99 % segura» es lo que dice la red de sí misma. También que una defensa vale contra lo que se probó, y no más allá.</p>
                     <p>No se puede concluir que cualquier sistema caiga así de fácil. Aquí se conocen todos los pesos de la red, los dibujos son chicos y en blanco y negro, y el ruido se suma directo a los datos, sin pasar por una cámara. En la calle es más difícil, aunque se ha hecho.</p>
                 </> },
             ]} />

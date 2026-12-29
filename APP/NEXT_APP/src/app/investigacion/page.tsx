@@ -57,11 +57,6 @@ const coleccion = {
     isPartOf: { "@id": `${SITE_URL}/#website` }, author: { "@id": `${SITE_URL}/#person` },
     mainEntity: { "@type": "ItemList", itemListElement: LINEAS.map((l, i) => ({ "@type": "ListItem", position: i + 1, name: l.pregunta, url: `${SITE_URL}${l.ruta}` })) },
 };
-const PROXIMAS = [
-    ["¿Cuánto cuesta cuando lo escuchas?", "Un precio leído en voz alta por el teléfono se entiende distinto según cómo se diga. ¿Qué forma deja menos errores?"],
-    ["¿Se guardó el pedido?", "Si se corta internet justo al enviar, ¿qué cree la persona que pasó, y qué mensaje la ayuda a no pedirlo dos veces?"],
-    ["La dirección que no tiene número", "En el campo se llega por referencias. ¿Cómo se escribe una dirección que otra persona pueda seguir?"],
-];
 
 /** Un teclado con tres teclas marcadas: ¿qué PIN era? */
 function Huellas() {
@@ -121,7 +116,7 @@ export default function Investigacion() {
                 <section id="inicio" className="jg-cab" aria-labelledby="inv-titulo">
                     <div className="ancho jg-cab-fila">
                         <h1 id="inv-titulo"><span className="linea-r"><span>Investigación</span></span></h1>
-                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Preguntas que me hago mientras construyo sistemas, con una prueba que puedes hacer tú.</p>
+                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Preguntas con una prueba que puedes hacer tú, sus datos y sus límites.</p>
                     </div>
                     <ol className="ancho inv-lineas">
                         {LINEAS.map((l) => (
@@ -153,12 +148,6 @@ export default function Investigacion() {
                         </li>
                     </ol>
                 </section>
-                <section id="proximas" className="plano" aria-labelledby="inv-proximas">
-                    <Vista className="ancho jg-texto">
-                        <h2 id="inv-proximas"><span className="linea-r"><span>Lo que quiero averiguar después</span></span></h2>
-                        <ul className="inv-proximas">{PROXIMAS.map(([p, d]) => <li key={p}><b>{p}</b>{d}</li>)}</ul>
-                    </Vista>
-                </section>
                 <section id="metodo" className="plano" aria-labelledby="inv-metodo">
                     <Vista className="ancho jg-texto">
                         <h2 id="inv-metodo"><span className="linea-r"><span>Cómo trabajo</span></span></h2>
@@ -166,7 +155,6 @@ export default function Investigacion() {
                             <li>La pregunta y la forma de medir se escriben antes de mirar los datos.</li>
                             <li>Tus respuestas quedan en tu navegador: las puedes descargar o borrar, y no se envían.</li>
                             <li>Si un resultado contradice lo que esperaba, se publica igual.</li>
-                            <li>Cada página dice qué se puede concluir y qué no.</li>
                         </ul>
                     </Vista>
                 </section>

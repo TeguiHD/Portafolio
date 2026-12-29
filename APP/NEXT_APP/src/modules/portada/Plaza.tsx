@@ -26,7 +26,7 @@ export function Plaza({ juegos }: { juegos: Ficha[] }) {
                 <Maqueta nombre="plaza" className="par-maqueta" onPieza={traer} />
                 <div className="par-texto">
                     <Letrero id="ju-titulo" lineas={["Una pausa", "en la plaza"]} tope={104} className="par-titulo" />
-                    <p>{juegos.length} juegos en el navegador, sin instalar nada: a solas, contra un bot o con un amigo que entra por un enlace.</p>
+                    <p>{juegos.length} juegos sin instalar nada: a solas, contra un bot o con alguien por enlace.</p>
                     <p className="par-acciones"><Link className="boton lleno" href="/juegos">Elegir un juego</Link></p>
                 </div>
             </div>

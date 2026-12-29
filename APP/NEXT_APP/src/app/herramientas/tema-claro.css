@@ -48,7 +48,6 @@
 :root[data-tema="claro"] .tools-workspace :is(input, textarea, select):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]) { color-scheme: light; }
 
 /* ---- Guía y relacionadas (ToolSeoContent) ---- */
-:root[data-tema="claro"] .tools-workspace .tool-guide { color: var(--txt); }
 
 /* ---- DNS trae su propio fondo radial oscuro de página completa ---- */
 :root[data-tema="claro"] .tools-workspace [class*="bg-[radial-gradient(circle_at_top,#17345c"] { background: transparent; }

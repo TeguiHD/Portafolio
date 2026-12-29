@@ -105,7 +105,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
             <div className="ancho par-rejilla">
                 <div className="par-texto">
                     <Letrero como={comoPagina ? "h1" : "h2"} id="ct-titulo" lineas={["Cuéntame", "tu idea"]} tope={128} apertura={0.4} className="par-titulo" />
-                    <p>Dime qué necesitas, aunque todavía sea una idea suelta. Respondo yo, por correo.</p>
+                    <p>Aunque todavía sea una idea suelta. Respondo yo, por correo.</p>
                     <div className="ct-fila">
                         <button className="boton lleno" id="ct-abrir" type="button" aria-haspopup="dialog" onClick={() => { accionar("citofono"); abrir(); }}>Escribir un mensaje</button>
                         <button className="ct-correo" id="copiar" type="button" onClick={copiar}><span>{CORREO}</span><i>copiar</i></button>

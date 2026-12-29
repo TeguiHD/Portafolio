@@ -9,7 +9,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { CON_QUIEN, enumerar, JUEGOS, type SlugJuego } from "@/lib/juegos";
+import { CON_QUIEN, JUEGOS, type SlugJuego } from "@/lib/juegos";
 import { portada, portadas } from "@/lib/portadas-juegos";
 import { CAPTURA, videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
@@ -114,11 +114,9 @@ export default function Juegos() {
 
                 <section id="como-funciona" className="plano" aria-labelledby="jg-como">
                     <Vista className="ancho jg-texto">
-                        <h2 id="jg-como"><span className="linea-r"><span>Cómo funcionan</span></span></h2>
+                        <h2 id="jg-como"><span className="linea-r"><span>Dónde queda lo tuyo</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            {enumerar(JUEGOS.filter((j) => j.tipo === "propio").map((j) => j.nombre))} corren aquí mismo: el bot piensa en
-                            tu equipo, y el marcador y los mejores tiempos quedan en tu navegador. Hypersomnia se carga desde su propio sitio,
-                            recién cuando pulsas «Jugar».
+                            El marcador y los mejores tiempos quedan en tu navegador. Hypersomnia se carga desde su propio sitio cuando pulsas «Jugar».
                         </p>
                         <p data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             También se abren como apps en el <Link href="/escritorio">modo escritorio</Link>.

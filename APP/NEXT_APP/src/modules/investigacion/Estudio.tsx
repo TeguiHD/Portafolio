@@ -25,6 +25,9 @@ export function metadatosDe({ ruta, titulo, corto, descripcion, tarjeta, en }: F
 /** El texto de un apartado con sus porcentajes pegados al número, esté donde esté dentro de sus etiquetas. */
 const sinSueltos = (n: ReactNode): ReactNode => Children.map(n, (h) => (typeof h === "string" ? sinCortes(h) : isValidElement(h) && (typeof h.type === "string" || h.type === Fragment) ? cloneElement(h as ReactElement<{ children?: ReactNode }>, undefined, sinSueltos((h.props as { children?: ReactNode }).children)) : h));
 
+/** Lo que se encontró va primero; después, qué se probó y cómo se midió. */
+const conRespuestaArriba = (a: Apartado[]) => [...a.filter((x) => x.id === "resultado"), ...a.filter((x) => x.id !== "resultado")];
+
 export function Estudio({ ficha, lead, experimento, apartados, fuentes, datos, sigue }: { ficha: Ficha; lead: string; experimento?: ReactNode; apartados: Apartado[]; fuentes?: Fuente[]; /** Lo que se puede bajar para repetir la medición. */ datos?: Fuente[]; sigue?: { texto: string; ruta: string } }) {
     const linea = lineaDe(ficha.ruta), trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Investigación", path: "/investigacion" }, { name: linea.nombre, path: linea.ruta }];
     const articulo = {
@@ -47,7 +50,7 @@ export function Estudio({ ficha, lead, experimento, apartados, fuentes, datos, s
                     </div>
                     {experimento && <div className="ancho">{experimento}</div>}
                 </section>
-                {apartados.map((a) => (
+                {conRespuestaArriba(apartados).map((a) => (
                     <section key={a.id} id={a.id} className="plano" aria-labelledby={`inv-${a.id}`}>
                         <Vista className="ancho jg-texto">
                             <h2 id={`inv-${a.id}`}><span className="linea-r"><span>{a.titulo}</span></span></h2>

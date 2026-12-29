@@ -11,9 +11,6 @@
 .inv-ir { display: flex; flex-wrap: wrap; gap: 12px 30px; margin-top: 22px; }
 .inv-figura { display: block; width: 100%; max-width: 560px; justify-self: end; }
 .inv-figura .hm-pantalla { box-shadow: 0 30px 70px -40px #000c; }
-.inv-proximas { margin: 26px 0 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
-.inv-proximas li { padding: 18px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: 17px; line-height: 1.55; }
-.inv-proximas b { display: block; color: var(--txt); font-size: clamp(19px, calc(1.8vw / var(--z, 1)), 23px); font-weight: 700; letter-spacing: -.02em; }
 .inv-figura img { display: block; width: 100%; height: auto; border-radius: 10px; }
 .inv-huellas { display: block; width: min(100%, 250px); margin-inline: auto; }
 @media (min-width: 900px) { .inv-lineas > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }

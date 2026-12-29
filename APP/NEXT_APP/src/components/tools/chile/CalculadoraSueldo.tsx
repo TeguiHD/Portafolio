@@ -137,5 +137,5 @@ export function CalculadoraSueldo() {
         </>
     );
 
-    return <MesaDos etiqueta="Calculadora de sueldo líquido" entrada={entrada} resultado={resultado} resultadoPrimero />;
+    return <MesaDos etiqueta="Calculadora de sueldo líquido" entrada={entrada} resultado={resultado} />;
 }

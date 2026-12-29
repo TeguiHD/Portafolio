@@ -28,7 +28,7 @@ for (const width of [320, 375, 768, 1024, 1440]) {
         await page.getByText("Opciones de exportación", { exact: true }).click();
         await page.getByLabel("Nombre del archivo").fill("qr-personalizado");
         await expect(canvas).toBeInViewport({ ratio: 1 });
-        const guide = page.locator(".tool-guide > summary");
+        const guide = page.locator("#guia .fl-cabeza");
         await guide.scrollIntoViewIfNeeded();
         const bounds = await guide.boundingBox();
         expect(bounds!.height).toBeLessThan(85);

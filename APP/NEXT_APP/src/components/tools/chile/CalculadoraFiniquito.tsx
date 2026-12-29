@@ -158,5 +158,5 @@ export function CalculadoraFiniquito() {
             ]} />
         </>
     );
-    return <MesaDos etiqueta="Calculadora de finiquito" entrada={entrada} resultado={resultado} resultadoPrimero />;
+    return <MesaDos etiqueta="Calculadora de finiquito" entrada={entrada} resultado={resultado} />;
 }

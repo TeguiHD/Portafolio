@@ -101,5 +101,5 @@ export function CalculadoraHonorarios({ anioServidor }: { anioServidor: number }
         </>
     );
 
-    return <MesaDos etiqueta="Calculadora de boleta de honorarios" entrada={entrada} resultado={resultado} resultadoPrimero />;
+    return <MesaDos etiqueta="Calculadora de boleta de honorarios" entrada={entrada} resultado={resultado} />;
 }

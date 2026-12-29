@@ -247,5 +247,5 @@ export function CalculadoraIva() {
         </>
     );
 
-    return <MesaDos etiqueta="Calculadora de IVA" entrada={entrada} resultado={resultado} resultadoPrimero />;
+    return <MesaDos etiqueta="Calculadora de IVA" entrada={entrada} resultado={resultado} />;
 }

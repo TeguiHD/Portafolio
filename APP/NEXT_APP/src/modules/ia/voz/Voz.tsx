@@ -336,7 +336,7 @@ export function Voz() {
                     </div>
                 )}
                 <p className="ia-nota">
-                    Hasta {MAX_S / 60} minutos. El texto va apareciendo mientras avanza. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. El audio no sale de tu equipo.
+                    Hasta {MAX_S / 60} minutos. La primera vez baja el modelo (unos {PESO_MB} MB) y queda guardado. El audio no sale de tu equipo.
                 </p>
             </div>
 

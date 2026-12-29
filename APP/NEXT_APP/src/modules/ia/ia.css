@@ -7,6 +7,11 @@
 }
 .ia-caso .boton:disabled { opacity: .45; cursor: not-allowed; }
 .ia-acciones { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Cuánto acertó en la prueba, bajo la herramienta. */
+.ia-medido { margin: 18px 0 0; max-width: 72ch; font-size: 17px; line-height: 1.5; text-wrap: pretty; }
+/* Los pasos y los créditos se abren: quien usa la herramienta no los necesita. */
+.ia-mas-detalle { margin-top: 18px; } .ia-mas-detalle > summary { width: fit-content; padding: 10px 0; font-size: 17px; font-weight: 650; cursor: pointer; }
+.ia-mas-detalle > summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; border-radius: 4px; } .ia-mas-detalle > .jg-puntos { margin-top: 8px; }
 .ia-nota { margin: 0; max-width: 72ch; color: var(--mut); font-size: 15px; line-height: 1.55; }
 .ia-error { color: var(--error); }
 

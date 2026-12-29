@@ -19,17 +19,31 @@ test.describe("en el sitio", () => {
         for (const fila of ["Para qué", "Qué se revisó", "Cómo funciona", "Cómo se comprueba"]) expect(html).toContain(`<dt>${fila}</dt>`);
     });
 
-    test("se ve debajo de la herramienta, con sus filas y el enlace al método", async ({ page }) => {
+    test("está cerrado debajo de la herramienta y al abrirlo trae sus filas y el enlace al método", async ({ page }) => {
         await page.goto("/herramientas/qr");
         const s = page.locator("#como-se-hizo");
         await expect(s.getByRole("heading", { level: 2, name: "Cómo se hizo" })).toBeVisible();
-        await expect(s.locator("dl > div")).toHaveCount(ESTUDIOS_HERRAMIENTAS.qr!.fuentes.length ? 5 : 4);
+        const abrir = s.getByRole("button", { name: "Cómo se hizo" });
+        await expect(abrir).toHaveAttribute("aria-expanded", "false"); await expect(s.locator("dl")).toBeHidden();
+        await abrir.click();
+        await expect(s.locator("dl > div:visible")).toHaveCount(ESTUDIOS_HERRAMIENTAS.qr!.fuentes.length ? 5 : 4);
         await s.getByRole("link", { name: "Cómo se hace todo el sitio" }).click();
         await expect(page).toHaveURL(/\/como-se-hizo$/);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cómo se hizo");
     });
 
-    test("/como-se-hizo: el método en cuatro pasos, una ficha por producto y el estudio de cada herramienta", async ({ page }) => {
+    test("desde /como-se-hizo se llega con el estudio abierto y a la vista", async ({ page }) => {
+        await page.goto("/herramientas/json#como-se-hizo");
+        await expect(page.locator("#como-se-hizo dl")).toBeVisible();
+        await expect(page.locator("#como-se-hizo h2")).toBeInViewport();
+    });
+
+    test("en una herramienta chilena las fuentes quedan a la vista", async ({ page }) => {
+        await page.goto("/herramientas/sueldo-liquido");
+        await expect(page.locator(".tool-fuentes a:visible")).toHaveCount(ESTUDIOS_HERRAMIENTAS["sueldo-liquido"]!.fuentes.length);
+    });
+
+    test("/como-se-hizo: el método paso a paso, una ficha por producto y el estudio de cada herramienta", async ({ page }) => {
         await page.goto("/como-se-hizo");
         await expect(page.locator(".cs-metodo > li")).toHaveCount(METODO.length);
         // Índice, herramientas, servicios y el sitio: cerradas al llegar, y se leen enteras al abrirlas.

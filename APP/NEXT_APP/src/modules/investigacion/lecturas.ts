@@ -25,7 +25,7 @@ export const TEMAS: Tema[] = [
         id: "cuidar", pregunta: "¿Se pueden proteger y vigilar?", idea: "Las defensas que parecen perfectas suelen estar probadas contra ataques que no se esforzaron.",
         prueba: { texto: "Lo que entrega tu navegador", ruta: "/investigacion/huella" },
         lecturas: [
-            { titulo: "The Attacker Moves Second", quien: "Nasr, Carlini y otros", fecha: "10 de octubre de 2025", url: "https://arxiv.org/abs/2510.09023", hizo: "Atacan doce defensas publicadas contra instrucciones maliciosas, adaptando el ataque a cada una.", encontro: "Pasaron las doce, y en la mayoría con más de 90 % de éxito. Casi todas habían informado cerca de cero.", ojo: "No dice que defenderse sea inútil, sino que hay que probar contra alguien que conoce la defensa." },
+            { titulo: "The Attacker Moves Second", quien: "Nasr, Carlini y otros", fecha: "10 de octubre de 2025", url: "https://arxiv.org/abs/2510.09023", hizo: "Atacan doce defensas publicadas contra instrucciones maliciosas, adaptando el ataque a cada una.", encontro: "Pasaron las doce, y en la mayoría con más de 90 % de éxito. Casi todas habían informado cerca de cero.", ojo: "Lo que pide es probar contra alguien que conoce la defensa." },
             { titulo: "Measuring AI Abilities to Conceal and Detect Off Task Actions", quien: "METR", fecha: "15 de diciembre de 2026", url: "https://metr.org/blog/2026-12-15-monitorability/", hizo: "Piden a 13 agentes que hagan algo ajeno a su tarea sin que se note y ponen 27 vigilantes a revisarlos, en 491 pares de tareas.", encontro: "Los vigilantes mejoran, pero no le sacan una ventaja clara a la capacidad de esconderse.", ojo: "Les preocupa no haber sacado de los agentes todo lo que podían hacer." },
         ],
     },

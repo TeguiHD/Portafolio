@@ -24,7 +24,7 @@ const n = (v: number) => v.toLocaleString("es-CL");
 export default function PaginaSubliminal() {
     const todo = de("todo"), cabezas = de("cabezas"), cuerpo = de("cuerpo"), nada = de("nada");
     return (
-        <Estudio ficha={FICHA} lead="Una red aprende a leer números sin ver ninguno: solo copia, sobre ruido, unas salidas de su maestra que no significan nada. Anthropic lo llamó aprendizaje subliminal. Aquí se prueba qué tiene que compartir con su maestra para que funcione." experimento={<Subliminal />} fuentes={FUENTES} sigue={{ texto: "¿Lee como tú una red neuronal?", ruta: "/investigacion/ruido" }}
+        <Estudio ficha={FICHA} lead="Una red aprende a leer números sin ver ninguno: solo copia, sobre ruido, unas salidas de su maestra que no significan nada. Anthropic lo llamó aprendizaje subliminal. Funciona si las dos parten del mismo origen; con otro, se queda en el azar." experimento={<Subliminal />} fuentes={FUENTES} sigue={{ texto: "¿Lee como tú una red neuronal?", ruta: "/investigacion/ruido" }}
             datos={[{ texto: "Las 220 alumnas", url: "/investigacion/subliminal.csv", dice: "CSV con la semilla, el parentesco, la mezcla y los aciertos antes y después de entrenar" }, { texto: "El programa que las entrena", url: "https://github.com/TeguiHD/Portafolio/tree/main/APP/NEXT_APP/scripts/estudio-subliminal", dice: "usa la misma red que la página; las 20 semillas toman unos 40 minutos en Node con cuatro hilos" }]}
             apartados={[
                 { id: "pregunta", titulo: "Qué se está probando", contenido: <>

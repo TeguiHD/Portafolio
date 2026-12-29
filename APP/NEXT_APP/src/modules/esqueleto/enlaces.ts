@@ -15,6 +15,7 @@ export const RESTO: readonly Lugar[] = [
     { href: "/juegos", nombre: "Juegos", paradas: ["juegos"] },
     { href: "/laboratorio", nombre: "Laboratorio", ademas: ["/mapa", "/indice-web-chilena", "/ia", "/investigacion", "/3d", "/como-se-hizo"], paradas: ["indice"] },
     { href: "/blog", nombre: "Blog" },
+    { href: "/sobre-mi", nombre: "Sobre mí" },
 ];
 
 const estaEn = (ruta: string, href: string) => ruta === href || ruta.startsWith(`${href}/`);

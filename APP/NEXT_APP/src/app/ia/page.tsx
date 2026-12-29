@@ -62,7 +62,7 @@ export default function IA() {
                 <section id="inicio" className="jg-cab" aria-labelledby="ia-titulo">
                     <div className="ancho jg-cab-fila">
                         <h1 id="ia-titulo"><span className="linea-r"><span>IA</span></span></h1>
-                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Modelos que corren en tu navegador, con tu cara, tu voz, tu mano o una foto.</p>
+                        <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Lee una boleta, transcribe una reunión o busca en tus PDF. Lo que abres no sale de tu equipo.</p>
                     </div>
                     <ul className="ancho jg-lista">
                         {CASOS_IA.map((c, i) => (
@@ -87,12 +87,10 @@ export default function IA() {
                     <Vista className="ancho jg-texto">
                         <h2 id="ia-como"><span className="linea-r"><span>Cómo funcionan</span></span></h2>
                         <p data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            Los modelos se bajan de este mismo sitio y corren en tu equipo con WebAssembly: tu voz, tus fotos y el video de
-                            tu cámara no salen de él. Solo «Lápiz» envía algo, y es el dibujo de lo que escribiste, para que un modelo de visión lo lea.
+                            Los modelos se bajan de este sitio y corren en tu equipo: tu voz, tus fotos y el video de tu cámara no salen de él. Solo «Lápiz» envía el dibujo de lo que escribiste, para leerlo.
                         </p>
                         <p data-sube="" style={{ "--i": 2 } as CSSProperties}>
-                            Lo que sale de un caso lo puedes guardar en este navegador, buscarlo después o seguir con él en otro: limpiar un audio y luego transcribirlo,
-                            por ejemplo. Casi todos se pueden dejar listos para usarlos sin internet.
+                            Un resultado se puede guardar aquí y seguir en otro caso: limpiar un audio y después transcribirlo. Casi todos se pueden dejar listos para usar sin internet.
                         </p>
                         <p className="jg-otro" data-sube="" style={{ "--i": 3 } as CSSProperties}><a className="enlace-ir" href="/ia/guardado">Ver lo guardado</a></p>
                     </Vista>

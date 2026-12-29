@@ -62,8 +62,7 @@ export const JUEGOS: Juego[] = [
         resumen: "La mesa de once contra once en 3D: mueves las barras, cargas el golpe y sacas las cuentas.",
         descripcion: "Un taca-taca con física propia: la bola rebota en los costados, se cuela entre los monos y sale en diagonal si le "
             + "pegas con la orilla del pie. Llevas las barras con el mouse, el dedo o las teclas; un toque corto es un pase y mantener "
-            + "carga el tiro, mientras los monos de adelante se levantan para dejarlo pasar. Se juega a cinco goles contra un bot en tres "
-            + "niveles, de a dos en el mismo equipo o con alguien más por enlace, y cada quien mira la mesa desde su lado.",
+            + "carga el tiro, mientras los monos de adelante se levantan para dejarlo pasar. Se juega a cinco goles y cada quien mira la mesa desde su lado.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
@@ -83,8 +82,7 @@ export const JUEGOS: Juego[] = [
         descripcion: "Una tarde de verano en un pasaje chileno, en 3D: dos equipos de tres, pistolas de agua, globos y el grifo abierto al medio. "
             + "Quien se empapa se va a secar tres segundos y le da un punto al otro equipo. El agua se acaba: en la llave de tu lado cargas "
             + "tranquilo y en el grifo el doble de rápido, pero salpica. Los autos y las jardineras tapan el chorro, los globos pasan por "
-            + "encima, y cada cierto rato una vecina tira un balde. Son dos minutos contra bots en tres niveles, o por enlace con hasta seis "
-            + "personas y sin cuenta: los puestos libres los juegan bots.",
+            + "encima, y cada cierto rato una vecina tira un balde. Son dos minutos, y los puestos libres los juegan bots.",
         tipo: "propio",
         multijugador: true,
         detalle: "Tres contra tres, con bots o por enlace hasta seis",
@@ -100,11 +98,10 @@ export const JUEGOS: Juego[] = [
     {
         slug: "pool",
         nombre: "Pool",
-        resumen: "Bola 8 sobre una mesa en 3D, con efecto, retroceso y bandas de verdad.",
+        resumen: "Bola 8 sobre una mesa en 3D, con efecto, retroceso y rebote en las bandas.",
         descripcion: "Una mesa de pool con física propia: la bola se desliza, rueda y guarda el efecto que le dio el taco, así que un "
             + "tiro bajo la trae de vuelta y uno de lado cambia el rebote. Apuntas con el mouse o el dedo, ves hacia dónde sale cada bola y "
-            + "puedes mirar desde el taco. Se juega bola 8 contra un bot en tres niveles, de a dos en el mismo equipo o con alguien más por "
-            + "enlace, sin cuenta ni descarga. La partida contra el bot queda guardada para seguirla después.",
+            + "puedes mirar desde el taco. La partida contra el bot queda guardada para seguirla después.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
@@ -124,8 +121,7 @@ export const JUEGOS: Juego[] = [
         descripcion: "La rayuela chilena, con su cajón de greda, su lienza y la cordillera al fondo. Tomas el tejo, llevas la marca a la "
             + "lienza y sueltas cuando el pulso está firme: si sostienes mucho, el brazo se cansa. El tejo resbala, se clava, deja "
             + "su huella en la greda y choca con los otros, así que un tiro rasante puede sacar la quemada del rival. Cada quemada vale dos "
-            + "puntos y, si nadie quema, el más cercano vale uno. Se juega contra un bot en tres niveles, de a dos en el mismo equipo o con "
-            + "alguien más por enlace, sin cuenta ni descarga.",
+            + "puntos y, si nadie quema, el más cercano vale uno.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
@@ -145,8 +141,7 @@ export const JUEGOS: Juego[] = [
         descripcion: "El dudo de las sobremesas chilenas, también llamado cacho o perudo, en una mesa 3D. Todos revuelven, cada quien mira "
             + "solo sus dados y por turnos se canta cuántos hay de una pinta entre todos los cachos. Puedes subir el canto, dudar o calzar: "
             + "si dudas y era verdad, pierdes un dado; si calzas justo, recuperas uno. Los ases son comodines y al quedar con un dado se juega "
-            + "una ronda de obligar. Se juega contra uno a cinco bots en tres niveles o por enlace con hasta seis personas, sin cuenta: los "
-            + "dados se sellan antes de cada ronda, así que nadie puede verlos ni cambiarlos. Y si ya están en la mesa pero sin cachos, cada "
+            + "una ronda de obligar. Por enlace, los dados se sellan antes de cada ronda: nadie puede verlos ni cambiarlos. Y si ya están en la mesa pero sin cachos, cada "
             + "teléfono sirve de cacho.",
         tipo: "propio",
         multijugador: true,
@@ -167,9 +162,7 @@ export const JUEGOS: Juego[] = [
         descripcion: "La carioca que se juega en Chile, con dos mazos y cuatro comodines. Cada ronda pide algo distinto: dos tríos, un trío y una "
             + "escala, dos escalas, y así hasta la escala completa. En tu turno sacas una carta del mazo o del pozo y botas otra; cuando juntas "
             + "lo que pide la ronda te bajas, y desde el turno siguiente puedes botar cartas en los juegos de cualquiera. Quien se queda sin "
-            + "cartas cierra la ronda y al resto le suman las suyas. Se juega a tres, seis o nueve rondas, contra bots en tres niveles o por "
-            + "enlace con hasta cuatro personas: a cada una le llega su mano cifrada, y si alguien se corta, un bot juega por esa persona "
-            + "hasta que vuelva.",
+            + "cartas cierra la ronda y al resto le suman las suyas. Se juega a tres, seis o nueve rondas. Por enlace, si alguien se corta, un bot juega por esa persona hasta que vuelva.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra bots o por enlace hasta cuatro",
@@ -186,7 +179,7 @@ export const JUEGOS: Juego[] = [
         slug: "solitario",
         nombre: "Solitario",
         resumen: "El solitario de cartas de siempre, sacando una o tres. Todos los repartos se pueden ganar, y la pista te explica cada jugada.",
-        descripcion: "El solitario clásico, el Klondike: ordena las cuatro pintas del as al rey moviendo cartas entre siete columnas. Puedes sacar del mazo de a una o de a tres. Cada reparto se probó antes, así que siempre hay una forma de ganar; la pista la busca desde donde vas y te dice por qué conviene esa jugada, y si ya no encuentra salida te avisa. Las cartas van solas a donde calzan con un toque, o las arrastras. Hay un reparto del día igual para todos, puedes deshacer cuanto quieras y la partida queda guardada en tu navegador.",
+        descripcion: "El Klondike: ordena las cuatro pintas del as al rey moviendo cartas entre siete columnas. La pista busca desde donde vas y, si ya no encuentra salida, te avisa. Las cartas van solas a donde calzan con un toque, o las arrastras. Hay un reparto del día igual para todos, puedes deshacer cuanto quieras y la partida queda guardada en tu navegador.",
         tipo: "propio",
         solitario: true,
         detalle: "Sacando una o tres, y uno del día",
@@ -206,8 +199,7 @@ export const JUEGOS: Juego[] = [
         descripcion: "Se cortó la luz en el pasaje y hay cinco casas por arreglar. Una persona queda frente al tablero: ve tapones, cables, un "
             + "citófono, símbolos y una luz que parpadea, pero no sabe qué hacer con ellos. Las demás tienen el manual, y no ven el tablero. "
             + "Se gana describiendo bien y escuchando: equivocarse da un chispazo y cuesta quince segundos. En cada casa el tablero le toca a "
-            + "otra persona, y el manual cambia en cada partida. Se juega por enlace, de dos a cuatro personas que estén juntas o al "
-            + "teléfono. A solas se ven el tablero y el manual a la vez, para aprender.",
+            + "otra persona, y el manual cambia en cada partida. Conviene estar juntos o al teléfono. A solas se ven el tablero y el manual a la vez, para aprender.",
         tipo: "propio",
         multijugador: true,
         detalle: "Cooperativo por enlace, de dos a cuatro",
@@ -224,7 +216,7 @@ export const JUEGOS: Juego[] = [
         slug: "garabato",
         nombre: "Garabato",
         resumen: "Uno dibuja y los demás adivinan antes de que se acabe el tiempo. De dos a ocho por enlace, o en dos equipos con una sola pantalla.",
-        descripcion: "Un juego de dibujo para la familia o los amigos. A quien le toca dibujar elige una de tres palabras y tiene ochenta segundos; el resto escribe lo que cree que es, y adivinar antes vale más. A la mitad del tiempo aparece una letra de ayuda, y si alguien está cerca se le avisa. Hay casi trescientas palabras, varias bien chilenas: marraqueta, quiltro, volantín. Se juega por enlace, de dos a ocho personas y sin cuenta, o con una sola pantalla: dos equipos se turnan y lo dicen en voz alta.",
+        descripcion: "Un juego de dibujo para la familia o los amigos. A quien le toca dibujar elige una de tres palabras y tiene ochenta segundos; el resto escribe lo que cree que es, y adivinar antes vale más. A la mitad del tiempo aparece una letra de ayuda, y si alguien está cerca se le avisa. Hay casi trescientas palabras, varias bien chilenas: marraqueta, quiltro, volantín. Con una sola pantalla, dos equipos se turnan y lo dicen en voz alta.",
         tipo: "propio",
         multijugador: true,
         detalle: "De dos a ocho por enlace, o en una pantalla",
@@ -241,7 +233,7 @@ export const JUEGOS: Juego[] = [
         slug: "bachillerato",
         nombre: "Bachillerato",
         resumen: "Sale una letra y hay que llenar seis casillas antes que el resto. Contra el bot, o de dos a ocho por enlace.",
-        descripcion: "El bachillerato de lápiz y papel, sin tener que contar los puntos a mano. Sale una letra y cada persona escribe un nombre, un lugar, un animal, una comida, una cosa y un oficio que empiecen con ella. Quien termina grita ¡Basta! y al resto le quedan ocho segundos. Después se revisan todas: la que nadie más puso vale diez, la repetida cinco, y si más de la mitad cree que una respuesta no vale, se cae. La primera vez hay una ronda de práctica sin reloj. Se juega contra el bot o por enlace, de dos a ocho personas y sin cuenta.",
+        descripcion: "El bachillerato de lápiz y papel, sin tener que contar los puntos a mano. Sale una letra y cada persona escribe un nombre, un lugar, un animal, una comida, una cosa y un oficio que empiecen con ella. Quien termina grita ¡Basta! y al resto le quedan ocho segundos. Después se revisan todas: la que nadie más puso vale diez, la repetida cinco, y si más de la mitad cree que una respuesta no vale, se cae. La primera vez hay una ronda de práctica sin reloj.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, o de dos a ocho por enlace",
@@ -298,8 +290,7 @@ export const JUEGOS: Juego[] = [
         descripcion: "Quedaste a cargo del servidor de un aula virtual. En cada llamado alguien cuenta qué le pasa, tú ves lo mismo que ve "
             + "esa persona y averiguas qué falló: una guía borrada, un disco lleno, un certificado vencido, una impresora que imprime sola "
             + "a las tres de la mañana. Con guía no hace falta saber nada de consolas: eliges qué hacer y se explica qué significa cada "
-            + "comando y qué contestó. Por tu cuenta los escribes, con pistas. Al final de cada caso se cuenta qué había pasado y cómo se "
-            + "previene. Todo ocurre en la página: no hay ningún servidor real detrás.",
+            + "comando y qué contestó. Por tu cuenta los escribes, con pistas. Al final de cada caso se cuenta qué había pasado y cómo se previene.",
         tipo: "propio",
         solitario: true,
         detalle: "Ocho casos, con guía o por tu cuenta",
@@ -375,8 +366,7 @@ export const JUEGOS: Juego[] = [
         resumen: "Fútbol de calle, dos contra dos: contra el bot, de a dos en el mismo equipo o con amigos por enlace. Y cuidado cuando gritan «¡auto!».",
         descripcion: "Un partido de barrio visto desde arriba, a dos minutos o cinco goles. Mantén el botón para cargar el tiro, "
             + "pica para robar el balón y pásasela a tu compañero. Cada tanto un colectivo cruza la cancha y hay que dejarlo pasar. "
-            + "Si termina empatado, el que hace el gol gana. Puedes jugar contra el bot en tres niveles, de a dos en el mismo "
-            + "computador o teléfono, o crear una sala y mandar el enlace: caben hasta cuatro y nadie necesita cuenta.",
+            + "Si termina empatado, el que hace el gol gana. Por enlace caben hasta cuatro.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
@@ -416,8 +406,7 @@ export const JUEGOS: Juego[] = [
         descripcion: "La esquina de la portada se quedó sin luz. La chispa pasa de un objeto a otro únicamente cuando los ves juntos: "
             + "gira la maqueta hasta que el farol toque un volantín, suelta y el cobre queda tendido entre los dos. Hay que encontrar el "
             + "camino hasta el letrero de la florería antes de que se acabe la energía, y en difícil pasando por un punto obligado. "
-            + "Los niveles se arman en tu navegador y siempre tienen solución; el del día es el mismo para todos. Es una idea original de "
-            + "este sitio, hecha con la misma maqueta 3D de la portada.",
+            + "Los niveles se arman en tu navegador y siempre tienen solución; el del día es el mismo para todos. Es una idea original de este sitio.",
         tipo: "propio",
         solitario: true,
         detalle: "Tres niveles y uno del día",
@@ -454,10 +443,7 @@ export const JUEGOS: Juego[] = [
         slug: "gato",
         nombre: "Gato",
         resumen: "Tres en línea, en el clásico o en «Infinito», donde cada quien tiene solo tres fichas.",
-        descripcion: "El gato de siempre, contra alguien en el mismo equipo, con un amigo por enlace o contra un bot con tres niveles: "
-            + "fácil, medio e imbatible, que en el clásico no pierde nunca. "
-            + "En «Infinito» cada uno tiene como máximo tres fichas: al poner la cuarta desaparece la más antigua, que se ve "
-            + "atenuada desde antes para que puedas planear. Si la misma posición se repite tres veces, es empate.",
+        descripcion: "El bot tiene tres niveles: fácil, medio e imbatible, que en el clásico no pierde nunca. En «Infinito», al poner la cuarta ficha desaparece la más antigua, que se ve atenuada desde antes para que puedas planear. Si la misma posición se repite tres veces, es empate.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
@@ -474,10 +460,7 @@ export const JUEGOS: Juego[] = [
         slug: "cuatro-en-linea",
         nombre: "Cuatro en línea",
         resumen: "Suelta fichas por columnas y junta cuatro antes que tu rival: en fila, en columna o en diagonal.",
-        descripcion: "Cuatro en línea de a dos, por enlace o contra un bot que piensa por adelantado: "
-            + "fácil mira dos jugadas y a veces se equivoca, medio "
-            + "mira seis y difícil se toma hasta un segundo y medio por jugada. Las fichas caen por la columna que elijas; gana "
-            + "quien junte cuatro seguidas en horizontal, vertical o diagonal.",
+        descripcion: "El bot piensa por adelantado: fácil mira dos jugadas y a veces se equivoca, medio mira seis y difícil se toma hasta un segundo y medio por jugada.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
@@ -494,9 +477,7 @@ export const JUEGOS: Juego[] = [
         slug: "ajedrez",
         nombre: "Ajedrez",
         resumen: "Ajedrez contra Stockfish, de principiante a maestro, con pistas y deshacer, o contra alguien que conozcas.",
-        descripcion: "Una partida de ajedrez con alguien en el mismo equipo, con un amigo por enlace o contra Stockfish, "
-            + "uno de los motores más fuertes que existen, que aquí corre en tu "
-            + "navegador. Tiene cinco niveles: Principiante y Aficionado eligen entre varias jugadas y a veces dejan piezas sin "
+        descripcion: "Stockfish es uno de los motores más fuertes que existen. Aquí tiene cinco niveles: Principiante y Aficionado eligen entre varias jugadas y a veces dejan piezas sin "
             + "defender; Club, Experto y Maestro juegan con la fuerza de un jugador de 1500, 2000 y 2500 puntos Elo. La pista "
             + "analiza la posición durante un segundo y marca la mejor jugada; deshacer retrocede tu última jugada y la del bot.",
         tipo: "propio",
@@ -575,9 +556,7 @@ export const JUEGOS: Juego[] = [
         resumen: "Damas con las reglas de aquí: dama voladora y comer es obligatorio, siempre la jugada que más come.",
         descripcion: "Las damas de 8 × 8 con 12 piezas por lado y las reglas habituales en Chile y Latinoamérica: el peón avanza y "
             + "come solo hacia adelante, la dama vuela (se mueve y come a cualquier distancia en diagonal), comer es obligatorio y "
-            + "hay que tomar la secuencia que más piezas come. Se juega de a dos, por enlace o contra el bot, "
-            + "que piensa por adelantado con tres niveles; fácil se equivoca a "
-            + "veces y difícil se toma hasta un segundo y medio por jugada.",
+            + "hay que tomar la secuencia que más piezas come. El bot tiene tres niveles: fácil se equivoca a veces y difícil se toma hasta un segundo y medio por jugada.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
@@ -596,9 +575,7 @@ export const JUEGOS: Juego[] = [
         resumen: "Encierra fichas de tu rival para darlas vuelta; gana quien termina con más.",
         descripcion: "Reversi de 8 × 8 con las reglas de siempre: se juega donde la ficha nueva encierre en línea recta fichas "
             + "del rival, que se dan vuelta; quien no puede jugar pasa, y al final gana quien tiene más fichas. Los puntos marcan "
-            + "dónde se puede jugar. Se juega de a dos, por enlace o contra un bot que "
-            + "valora las esquinas y la movilidad, y en difícil calcula el final exacto cuando "
-            + "quedan pocas casillas libres.",
+            + "dónde se puede jugar. El bot valora las esquinas y la movilidad, y en difícil calcula el final exacto cuando quedan pocas casillas libres.",
         tipo: "propio",
         multijugador: true,
         detalle: "Contra el bot, de a dos o por enlace",
@@ -616,8 +593,7 @@ export const JUEGOS: Juego[] = [
         nombre: "Hypersomnia",
         resumen: "Disparos vistos desde arriba, en rondas cortas contra bots o contra otras personas en línea.",
         descripcion: "Hypersomnia es un juego libre de disparos visto desde arriba: dos bandos, una bomba que plantar o desactivar y "
-            + "rondas cortas en mapas hechos por su comunidad. Se juega como invitado, sin cuenta, en servidores en línea donde los "
-            + "bots completan los equipos. Lo hace un equipo independiente con código abierto; aquí se carga desde su sitio oficial.",
+            + "rondas cortas en mapas hechos por su comunidad. Se juega en servidores en línea donde los bots completan los equipos. Lo hace un equipo independiente con código abierto; aquí se carga desde su sitio oficial.",
         tipo: "incrustado",
         detalle: "En línea, con bots y otras personas",
         con: ["bot", "linea"],

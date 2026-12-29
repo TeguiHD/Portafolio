@@ -27,7 +27,7 @@ const FILAS = [
 
 export default function PaginaTeclado() {
     return (
-        <Estudio ficha={FICHA} lead="En una llamada se oyen tus teclas, y cada una suena un poco distinto. Medí cuánto alcanza eso para leer lo que escribes." experimento={<><Caso /><TuTeclado /></>} fuentes={FUENTES} sigue={{ texto: "Lo que entrega tu navegador sin preguntarte", ruta: "/investigacion/huella" }}
+        <Estudio ficha={FICHA} lead="En una llamada se oyen tus teclas, y cada una suena un poco distinto. Con 300 conocidas, un programa reconstruye cerca de 60 % de lo que escribes." experimento={<><Caso /><TuTeclado /></>} fuentes={FUENTES} sigue={{ texto: "Lo que entrega tu navegador sin preguntarte", ruta: "/investigacion/huella" }}
             datos={[{ texto: `Las ${PERSONAS} personas medidas`, url: "/investigacion/teclado.csv", dice: "CSV con el ruido, las teclas que conocía el programa y qué parte acertó" }]}
             apartados={[
                 { id: "resultado", titulo: "Lo que sale", contenido: <>

@@ -113,5 +113,5 @@ export function ConversorIndicadores() {
         </>
     );
 
-    return <MesaDos etiqueta="Conversor de UF, UTM y dólar" entrada={entrada} resultado={resultado} resultadoPrimero />;
+    return <MesaDos etiqueta="Conversor de UF, UTM y dólar" entrada={entrada} resultado={resultado} />;
 }

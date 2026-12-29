@@ -24,7 +24,7 @@ test.describe("Materia viva: pie", () => {
     test("enlaza a las páginas reales del sitio", async ({ page }) => {
         await page.goto(RUTA);
         const destinos = await page.locator("footer.suelo nav a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-        expect(destinos).toEqual(["/servicios", "/#proyectos", "/sobre-mi", "/como-se-hizo", "/decisiones", "/fallas", "/contacto", "/cotizacion", "/herramientas", "/juegos", "/ia", "/3d", "/escritorio", "/blog", "/indice-web-chilena", "/investigacion"]);
+        expect(destinos).toEqual(["/servicios", "/#proyectos", "/sobre-mi", "/como-se-hizo", "/contacto", "/cotizacion", "/herramientas", "/mapa", "/juegos", "/ia", "/3d", "/escritorio", "/blog", "/indice-web-chilena", "/investigacion"]);
         await expect(page.locator(".sl-fin a")).toHaveText(["Nicoholas Lopetegui", "Privacidad", "Términos", "English"]);
     });
 

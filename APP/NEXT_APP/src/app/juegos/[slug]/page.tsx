@@ -8,6 +8,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { JUEGOS, juegoPorSlug } from "@/lib/juegos";
+import { parecidos } from "@/lib/parecidos";
 import { Escena } from "@/modules/juegos/Escena";
 import { PrimerToque } from "@/modules/juegos/PrimerToque";
 import { leerMarca, POR_UBICAR } from "@/modules/juegos/antes/motor";
@@ -62,7 +63,7 @@ export default async function PaginaJuego({ params }: Props) {
         { name: "Juegos", path: "/juegos" },
         { name: j.nombre, path: `/juegos/${j.slug}` },
     ];
-    const otros = JUEGOS.filter((x) => x.slug !== j.slug);
+    const otros = parecidos(JUEGOS, j, (a, b) => (a.genero === b.genero ? 9 : 0) + a.con.filter((x) => b.con.includes(x)).length);
     const formas: [string, string[]][] = [["Con teclado y mouse", j.controles.pc], ["En pantallas táctiles", j.controles.tactil]];
     return (
         <Esqueleto portada>
@@ -129,6 +130,7 @@ export default async function PaginaJuego({ params }: Props) {
                         <h2 id="jg-mas"><span className="linea-r"><span>Otro juego</span></span></h2>
                         <p className="jg-otro" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                             {otros.map((o) => <Link key={o.slug} className="enlace-ir" href={`/juegos/${o.slug}#jugar`}>Jugar {o.nombre}</Link>)}
+                            <Link className="enlace-ir" href="/juegos">Todos los juegos</Link>
                             <a className="enlace-ir" href={`/escritorio?abrir=juegos/${j.slug}`}>Abrir {j.nombre} en el modo escritorio</a>
                         </p>
                     </Vista>

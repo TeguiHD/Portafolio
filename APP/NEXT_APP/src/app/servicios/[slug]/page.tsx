@@ -105,6 +105,7 @@ export default async function PaginaServicio({ params }: Props) {
                                 <div className="sv-caso-texto sv-otro-caso">
                                     <h3>{s.otroCaso.titulo}</h3>
                                     <p>{s.otroCaso.texto}</p>
+                                    <Link className="enlace-ir" href={s.otroCaso.enlace} prefetch={false}>{s.otroCaso.ir}</Link>
                                 </div>
                             ) : null}
                             {s.prueba ? (
@@ -185,7 +186,6 @@ export default async function PaginaServicio({ params }: Props) {
                 <section id="contacto" className="sm-contacto sv-contacto" aria-labelledby="sv-contacto">
                     <Vista className="ancho">
                         <h2 id="sv-contacto"><span className="linea-r"><span>Conversemos</span></span></h2>
-                        <p data-sube="" style={{ "--i": 1 } as CSSProperties}>Cuéntame qué necesitas y te llega una propuesta escrita, con el alcance, el monto y los plazos.</p>
                         <div className="sm-redes" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <Link className="boton lleno" href="/contacto#hablemos-nuevo">Escribirme</Link>
                             <a className="enlace-ir" href="mailto:contacto@devnico.cl">contacto@devnico.cl</a>
