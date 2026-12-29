@@ -1,7 +1,7 @@
 /**
  * El cielo, dibujado.
  *
- * Los códigos de la OMM traen la condición como número y hasta ahora solo se
+ * Los códigos de Open-Meteo (WMO) traen la condición como número y hasta ahora solo se
  * leía en texto: la cápsula enseñaba un sol fijo lloviera o nevara. Aquí cada condición
  * tiene su figura —sol, luna, nube, niebla, llovizna, lluvia, chubasco, nieve, tormenta—
  * y su color, para reconocerla sin leer.
@@ -11,7 +11,7 @@
 
 type Figura = "sol" | "luna" | "sol-nube" | "luna-nube" | "nube" | "niebla" | "llovizna" | "lluvia" | "chubasco" | "nieve" | "tormenta";
 
-/** Código de la OMM → figura. */
+/** Código WMO → figura. Los tramos son los de Open-Meteo. */
 export function figuraDelCielo(codigo: number, dia = true): Figura {
   if (codigo >= 95) return "tormenta";
   if (codigo === 85 || codigo === 86) return "nieve"; // chubascos de nieve

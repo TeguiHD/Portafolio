@@ -17,6 +17,14 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
+        id: "tiempo-de-santiago", fecha: "2026-12-29", duro: { es: "No sé desde cuándo", en: "I do not know since when" },
+        titulo: { es: "«Usar mi ubicación» mostraba siempre el tiempo de Santiago", en: "“Use my location” always showed the weather for Santiago" },
+        paso: { es: "En el blog, quien daba su ubicación desde otra ciudad veía el tiempo de Santiago, sin ningún aviso.", en: "On the blog, anyone sharing their location from another city got the weather for Santiago, with no warning." },
+        causa: { es: "El nombre del lugar se pedía a una dirección que no existe. Al fallar, el programa seguía callado con la ciudad por omisión.", en: "The place name was requested from an address that does not exist. When that failed, the code silently fell back to the default city." },
+        cambio: { es: "El pronóstico se pide para el punto que llega, y el nombre se busca entre los lugares que el sitio ya tiene.", en: "The forecast is requested for the point received, and the name is looked up among the places the site already has." },
+        vigila: { archivo: `${PRUEBAS}pulso-lugar-logica.spec.ts`, que: { es: "Una prueba da puntos de Chile y de otros países y exige el nombre de cada uno.", en: "A test gives points in Chile and other countries and requires the right name for each." } },
+    },
+    {
         id: "corte-al-publicar", fecha: "2026-12-29", duro: { es: "Entre 10 y 20 segundos cada vez", en: "10 to 20 seconds each time" }, commit: "02b938c0",
         titulo: { es: "El sitio se cortaba cada vez que publicaba una versión nueva", en: "The site went down every time I released a new version" },
         paso: { es: "Quien entraba justo en ese momento veía un error. No sé desde cuándo pasaba.", en: "Anyone arriving at that moment saw an error. I do not know when it started." },

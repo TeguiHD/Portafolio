@@ -29,6 +29,7 @@ export default function PrivacyPage() {
                     <li><strong>Verificador DNS:</strong> el dominio que escribes va a mi servidor, que lo consulta a seis resolvedores públicos; la respuesta queda 30 segundos en memoria.</li>
                     <li><strong>Generador de contraseñas, «¿se filtró?»:</strong> si revisas una contraseña que ya usas, tu navegador calcula su huella y manda solo los 5 primeros caracteres al servicio Pwned Passwords de Have I Been Pwned, que ve tu dirección IP. La contraseña no sale de tu equipo y yo no recibo nada.</li>
                     <li><strong>Mapa, calles de fuera de Chile:</strong> si tocas «Ver las calles», tu navegador se las pide a <a href="https://openfreemap.org/privacy/" target="_blank" rel="noopener">OpenFreeMap</a>, que recibe tu dirección IP y la zona que miras. La elección queda en tu navegador y se quita en la misma página. Las calles de Chile salen de este sitio.</li>
+                    <li><strong>El tiempo del blog:</strong> si tocas «Usar mi ubicación», llega a mi servidor redondeada a cerca de un kilómetro, y con ese punto pido el pronóstico a <a href="https://open-meteo.com/en/terms" target="_blank" rel="noopener">Open-Meteo</a>, sin tu dirección IP. Si escribes una ciudad, le pido esa. No la anoto en ningún registro.</li>
                     <li><strong>Vista 3D del generador de QR:</strong> el visor carga el modelo desde la dirección que escribes.</li>
                 </ul>
             </>) },

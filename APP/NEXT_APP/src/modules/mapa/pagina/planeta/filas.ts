@@ -149,7 +149,7 @@ function delTiempo(t: TiempoPlaneta | null | undefined, ahora: Minuto, elegida: 
     return DE_TIEMPO.map((id): FilaMundo => {
         if (!x) return { id, origen, cifra: null, unidad: t === undefined ? BAJANDO : "Sin datos por ahora", nota: "", rayas: [], items: [], regla: "", cuantos: "", aviso: t?.dice ?? (t === null ? SIN_RESPUESTA : ""), hasta: null };
         const hora = elegida ?? deAhora(x.horas, ahora, id);
-        const dice = (v: number) => (id === "temperatura" ? grados(v) : id === "viento" ? `${num(v)} km/h` : `${lluvia(v)} mm`);
+        const dice = (v: number) => (id === "temperatura" ? grados(v) : id === "viento" ? `${num(Math.round(v))} km/h` : `${lluvia(v)} mm`);
         const de = (l: readonly Extremo[] | undefined, tono: string): Item[] => (l ?? []).map(([i, v]) => { const [n, la, lo] = x.lugares[i]!; return { id: `${id}${tono}${i}`, la, lo, n, chico: "", dice: dice(v), tono, titulo: n, detalle: "", enlace: null, zoom: 6 }; });
         const items = de(x.extremos[id][hora], id === "temperatura" ? "fuego" : id === "viento" ? "viento" : "agua"), frio = id === "temperatura" ? de(x.extremos.frio[hora], "frio") : [], a = items[0], b = frio[0];
         const f = { id, origen, hasta: t.hasta, calculado: true, aviso: t.dice, items: [...items, ...frio], rayas: raya([...items, ...frio], (i) => (i % 5 ? 0.55 : 1)), regla: a ? `Pronóstico en ${num(x.ciudades)} ciudades` : "" };
