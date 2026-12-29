@@ -91,7 +91,9 @@
 .mp-fechas p { grid-column: 1 / -1; min-height: 1.4em; margin: 0; font-size: 15px; line-height: 1.4; }
 .mp-tira[data-de] path.mp-antes { fill: none; stroke: var(--txt); stroke-width: 1.5px; }
 .mp-tira[data-de="fuego"] path { fill: var(--mp-fuego); } .mp-tira[data-de="aire"] path { fill: var(--mp-aire); } .mp-tira[data-de="luz"] path { fill: var(--mp-luz); } .mp-tira[data-de="sismos"] path { fill: var(--mp-sismo); }
-.mp-sin { position: absolute; left: 10px; bottom: 28px; max-width: calc(100% - 80px); margin: 0; padding: 8px 14px; border-radius: 10px; background: var(--fondo); font-size: 14.5px; line-height: 1.4; }
+.mp-sin { position: absolute; left: 10px; bottom: 28px; max-width: min(340px, calc(100% - 80px)); padding: 10px 14px; border-radius: 10px; background: var(--fondo); font-size: 14.5px; line-height: 1.4; } .mp-sin p { margin: 0; }
+.mp-sin button { display: block; min-height: 44px; margin: 0 0 8px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--boton); color: var(--boton-tinta); font: 600 15.5px/1.2 var(--letra), sans-serif; cursor: pointer; } .mp-sin button:active { translate: 0 1px; }
+.mp-osm button { min-height: 24px; padding: 0 6px; border: 0; background: none; color: var(--txt); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .mp-clave { position: absolute; left: 10px; right: 10px; bottom: 28px; display: flex; flex-wrap: wrap; gap: 2px 14px; width: fit-content; margin: 0; padding: 8px 14px; border-radius: 10px; background: var(--fondo); font-size: 14.5px; line-height: 1.4; }
 .mp-clave [data-tono]::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 7px; border-radius: 3px; background: var(--mp-tono); vertical-align: -1px; } .mp-clave [data-tono="agua"] { --mp-tono: var(--mp-agua); } .mp-clave [data-tono="aire"] { --mp-tono: var(--mp-aire); } .mp-clave [data-tono="fuego"] { --mp-tono: var(--mp-fuego); }
 

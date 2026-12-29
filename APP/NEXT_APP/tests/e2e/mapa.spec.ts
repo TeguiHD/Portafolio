@@ -1,6 +1,8 @@
 import { gzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import type { Cabecera, Ficha, Indice } from "../../src/modules/mapa/bitacora/lector";
+import { proyecta } from "../../src/modules/mapa/mercator";
+import { escribeCapa, LINEA } from "../../src/modules/mapa/mvt";
 import type { Aire, CabeceraTiempo, Fuente, Hoy, Luz, Rios, SerieTiempo, Sismos } from "../../src/modules/mapa/tipos";
 import { empaca } from "./bitacora-prueba";
 
@@ -58,12 +60,14 @@ test("la hora mueve a la vez la fila, la lista y la dirección", async ({ page }
     expect(new URL(page.url()).hash).toContain("h=2"); expect(new URL(page.url()).hash).toContain("ver=lluvia");
 });
 
-test("se llega por nombre, por coordenadas o por un enlace, y un lugar fuera de Chile lo dice", async ({ page }) => {
+test("se llega por nombre, por coordenadas o por un enlace, y lo que cae fuera de Chile se abre en todo el mundo", async ({ page }) => {
     await abre(page, "#ver=luz&en=-33.04,-71.6"); await expect(elige(page, "Luz")).toBeChecked(); await expect(lugar(page)).toHaveText("Valparaíso");
     const caja = page.getByRole("combobox", { name: "Comuna o coordenadas" }), ir = page.getByRole("button", { name: "Ir", exact: true });
     await caja.fill("temuco"); await ir.click(); await expect(lugar(page)).toHaveText("Temuco");
     await caja.fill("33°27'S 70°40'O"); await ir.click(); await expect(lugar(page)).toHaveText("Santiago");
-    await caja.fill("48.85, 2.35"); await ir.click(); await expect(page.locator(".mp-busca [role=status]:not(.ub-voz)")).toContainText("no caen en Chile"); await expect(lugar(page)).toHaveText("Santiago");
+    await caja.fill("12, 34, 56"); await ir.click(); await expect(page.locator(".mp-busca [role=status]:not(.ub-voz)")).toContainText("no se entienden"); await expect(lugar(page)).toHaveText("Santiago");
+    await caja.fill("48.85, 2.35"); await ir.click(); await expect(lugar(page)).toHaveText("48.85000, 2.35000"); await expect(page.locator(".mp-mundo")).toBeVisible(); await expect.poll(() => new URL(page.url()).hash).toBe("#mundo=graves&en=48.85000,2.35000&z=16");
+    await caja.fill("temuco"); await ir.click(); await expect(lugar(page)).toHaveText("Temuco"); await expect(page.locator(".mp-mundo")).toHaveCount(0);
 });
 
 test("con mi ubicación llega a la comuna, dice qué tan fina es y el enlace no la lleva", async ({ browser }) => {
@@ -73,7 +77,8 @@ test("con mi ubicación llega a la comuna, dice qué tan fina es y el enlace no 
     await expect.poll(() => new URL(page.url()).hash).toMatch(/en=/); const [la, lo] = /en=([-\d.]+),([-\d.]+)/.exec(page.url())!.slice(1).map(Number) as [number, number];
     expect(Math.hypot(la + 33.04123, lo + 71.60456), "el enlace lleva el centro de la comuna").toBeGreaterThan(0.001); expect(salen.filter((u) => /33[.,]0412|71[.,]6045/.test(u)), "ningún pedido lleva el punto").toEqual([]);
     await c.setGeolocation({ latitude: -33.45, longitude: -70.66, accuracy: 24_000 }); await page.getByRole("button", { name: "Usar mi ubicación" }).click(); await expect(page.locator(".mp-busca")).toContainText("Ubicación muy aproximada, con un error de unos 24 km.");
-    await c.setGeolocation({ latitude: 40.4, longitude: -3.7, accuracy: 30 }); await page.getByRole("button", { name: "Usar mi ubicación" }).click(); await expect(page.locator(".mp-busca")).toContainText("Tu ubicación queda fuera de Chile.");
+    await c.setGeolocation({ latitude: 40.41234, longitude: -3.70456, accuracy: 30 }); await page.getByRole("button", { name: "Usar mi ubicación" }).click(); await expect(lugar(page)).toHaveText("Tu ubicación"); await expect(page.locator(".mp-busca")).toContainText("Ubicación lista, con un error de unos 30 m.");
+    await expect.poll(() => new URL(page.url()).hash, "el enlace lleva la zona").toBe("#mundo=graves&en=40.40,-3.70"); expect(salen.filter((u) => /40[.,]4123|3[.,]7045/.test(u))).toEqual([]);
     await c.close();
 });
 
@@ -182,8 +187,27 @@ test("de cerca se dice la esquina con las calles que el mapa ya bajó, y el enla
     await expect(page.locator(".mp-sitio b")).toHaveText(/21 de Mayo/, { timeout: 15_000 }); expect(new URL(page.url()).hash).toBe("#en=-33.43721,-70.65052&z=16");
 });
 
-test("fuera de Chile, de cerca, dice que ahí no hay calles", async ({ page }) => {
-    await page.route("**/api/mapa/mundo/**", (r) => (/\/calles\/([89]|1\d)\//.test(r.request().url()) ? r.fulfill({ status: 404, body: "" }) : r.continue()));
-    await page.goto("/mapa#en=-33.43721,-70.65052&z=16"); await expect(page.locator(".mp-sin")).toBeVisible({ timeout: 15_000 });
-    await page.getByRole("button", { name: "Todo Chile" }).click(); await expect(page.locator(".mp-sin")).toBeHidden();
+test.describe("las calles de fuera de Chile", () => {
+    const TOKIO = "/mapa#en=35.6812,139.7671&z=16", cortaPropias = (page: Page) => page.route("**/api/mapa/mundo/**", (r) => (/\/calles\/([89]|1\d)\//.test(r.request().url()) || r.request().url().includes("/casas/") ? r.fulfill({ status: 404, body: "" }) : r.continue()));
+    // Una avenida que cruza la tesela a la altura del punto pedido, como la entrega OpenFreeMap: el dibujo por un lado y el nombre por otro.
+    const Y = Math.round(((proyecta(35.6812, 139.7671)[1] * 2 ** 14) % 1) * 4096), CALLE = Int32Array.of(-80, Y, 4176, Y);
+    const UNA = Buffer.concat([escribeCapa("transportation_name", [{ tipo: LINEA, p: { class: "primary", name: "Avenida de Prueba" }, trazos: [CALLE] }]), escribeCapa("transportation", [{ tipo: LINEA, p: { class: "primary" }, trazos: [CALLE] }])]);
+    const conOfm = async (page: Page, r: { status: number; body: Buffer | string } = { status: 200, body: UNA }) => { const pedidas: string[] = []; await page.route("https://tiles.openfreemap.org/**", (x) => { pedidas.push(x.request().url()); return x.fulfill({ ...r, headers: { "access-control-allow-origin": "*", "content-type": "application/x-protobuf" } }); }); return pedidas; };
+
+    test("sin aceptar no sale ningún pedido, y lo dice con un botón", async ({ page }) => {
+        const pedidas = await conOfm(page); await cortaPropias(page); await page.goto(TOKIO);
+        await expect(page.locator(".mp-sin")).toContainText("recibe tu dirección IP y la zona que miras", { timeout: 15_000 }); expect(pedidas).toEqual([]);
+        await page.getByRole("button", { name: "Todo el mundo" }).click(); await expect(page.locator(".mp-sin")).toBeHidden(); expect(pedidas).toEqual([]);
+    });
+    test("al aceptar llegan, se recuerda al volver, y se quitan desde los créditos", async ({ page }) => {
+        const pedidas = await conOfm(page); await cortaPropias(page); await page.goto(TOKIO);
+        await page.locator(".mp-sin").getByRole("button", { name: "Ver las calles" }).click(); await expect(page.locator(".mp-sin")).toBeHidden({ timeout: 15_000 }); await expect(page.locator(".mp-mundo .mp-sitio b")).toHaveText("Avenida de Prueba.", { timeout: 15_000 });
+        expect(pedidas.length).toBeGreaterThan(0); for (const u of pedidas) expect(u).toMatch(/^https:\/\/tiles\.openfreemap\.org\/planet\/latest\/14\/\d+\/\d+\.pbf$/); expect(new Set(pedidas).size, "ninguna dos veces").toBe(pedidas.length);
+        await page.reload(); const antes = pedidas.length; await expect.poll(() => pedidas.length, { timeout: 15_000 }).toBeGreaterThan(antes); await expect(page.locator(".mp-sin")).toBeHidden();
+        await page.getByRole("button", { name: "Quitar estas calles" }).click(); await expect(page.locator(".mp-sin")).toBeVisible({ timeout: 15_000 }); expect(await page.evaluate(() => localStorage.getItem("mapa-calles-afuera"))).toBeNull();
+    });
+    test("si la fuente no responde, lo dice y no queda pidiendo sin parar", async ({ page }) => {
+        const pedidas = await conOfm(page, { status: 503, body: "" }); await cortaPropias(page); await page.addInitScript(() => localStorage.setItem("mapa-calles-afuera", "si")); await page.goto(TOKIO);
+        await expect(page.locator(".mp-sin")).toContainText("Las calles no llegaron", { timeout: 15_000 }); const n = pedidas.length; await page.waitForTimeout(3000); expect(pedidas.length).toBe(n);
+    });
 });

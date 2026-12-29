@@ -5,7 +5,7 @@ import { sinCortes } from "@/lib/sin-cortes";
 import { km } from "../../geo";
 import type { Vigente } from "../../planeta/tipos";
 import type { Minuto } from "../../tipos";
-import { escribeMundo, leeMundo } from "../enlace";
+import { DE_CERCA, escribeMundo, leeMundo } from "../enlace";
 import { BAJANDO, cuando } from "../filas";
 import type { Lienzo, Pintura } from "../lienzo";
 import { traeCuadro, usePlaneta } from "./datos";
@@ -24,28 +24,31 @@ export function marcaVista(p: HTMLElement, m: Lienzo): void {
     p.style.setProperty("--w0", d.toFixed(4)); p.style.setProperty("--w1", h.toFixed(4));
 }
 
+/** Un punto exacto: escrito, de un enlace, tocado de cerca o el de quien mira. */
+export interface Punto { la: number; lo: number; z: number; /** Radio en metros, si lo dio el equipo de la persona. */ gps?: number }
+
 export interface Mundo {
     /** Null: se ve Chile. */
     ver: VerMundo | null;
-    filas: FilaMundo[]; elegido: Item | null; avisos: readonly Vigente[]; sinTsunami: string;
+    filas: FilaMundo[]; elegido: Item | null; punto: Punto | null; avisos: readonly Vigente[]; sinTsunami: string;
     /** Hay una parte de lo que se ve cuyos focos no bajaron. */
     faltan: boolean;
-    pinturas: Pintura[]; marca: { la: number; lo: number } | null; enlace: string;
+    pinturas: Pintura[]; marca: { la: number; lo: number; gps?: number } | null; enlace: string;
     /** Lee la dirección. Devuelve si pide el mundo. */
     lee: (hash: string) => boolean;
-    ve: (v: VerMundo) => void; elige: (i: Item) => void; toca: (la: number, lo: number) => void;
+    ve: (v: VerMundo) => void; elige: (i: Item) => void; toca: (la: number, lo: number) => void; llega: (p: Punto) => void;
     /** Pasar a todo el mundo, o volver a verlo entero. */
     abre: () => void; cierra: () => void;
 }
 
 /** Lo que hace falta para ver el mundo en el mapa de siempre. Mientras `ver` es null solo mira si hay un aviso de tsunami. */
 export function useMundo(mapa: RefObject<Lienzo | null>): Mundo {
-    const [ver, setVer] = useState<VerMundo | null>(null), [en, setEn] = useState<{ la: number; lo: number } | null>(null), [tarde, setTarde] = useState(false), datos = usePlaneta(ver !== null || tarde);
+    const [ver, setVer] = useState<VerMundo | null>(null), [en, setEn] = useState<{ la: number; lo: number; z?: number; gps?: number } | null>(null), [tarde, setTarde] = useState(false), datos = usePlaneta(ver !== null || tarde);
     // Quien mira Chile también tiene que ver un aviso de tsunami. Se pide al final, cuando lo suyo ya bajó.
     useEffect(() => { const t = setTimeout(() => setTarde(true), 4000); return () => clearTimeout(t); }, []);
     const filas = useMemo(() => (ver ? filasDelMundo(datos, ahoraMin()) : []), [ver, datos]), items = filas.find((f) => f.id === ver)?.items;
     // El enlace lleva el punto y no el nombre: al abrirlo, vale lo que haya ahí. Un ciclón pudo moverse.
-    const elegido = useMemo(() => (en && items ? itemCerca(items, (x) => km(en.la, en.lo, x.la, x.lo), ver === "graves" ? 300 : 60) : null), [en, items, ver]);
+    const punto = en?.z ? (en as Punto) : null, elegido = useMemo(() => (en && !en.z && items ? itemCerca(items, (x) => km(en.la, en.lo, x.la, x.lo), ver === "graves" ? 300 : 60) : null), [en, items, ver]);
 
     const v = datos?.fuego.v ?? null, hecho = datos?.fuego.hecho ?? 0, [focos, setFocos] = useState<FocosMundo | null>(null), [faltan, setFaltan] = useState(false);
     useEffect(() => {
@@ -65,21 +68,24 @@ export function useMundo(mapa: RefObject<Lienzo | null>): Mundo {
     const lee = useCallback((hash: string) => {
         const w = leeMundo(hash);
         setVer(w?.ver ?? null); setEn(w?.en ?? null);
-        if (w) mapa.current?.va(w.en?.la ?? MUNDO.la, w.en?.lo ?? MUNDO.lo, w.en ? 5.5 : MUNDO.z, true);
+        if (w) mapa.current?.va(w.en?.la ?? MUNDO.la, w.en?.lo ?? MUNDO.lo, w.en ? (w.en.z ?? 5.5) : MUNDO.z, true);
         return w !== null;
     }, [mapa]);
     const abre = useCallback(() => { setVer((x) => x ?? "graves"); setEn(null); mapa.current?.va(MUNDO.la, MUNDO.lo, MUNDO.z); }, [mapa]);
+    const llega = useCallback((p: Punto) => { setVer((x) => x ?? "graves"); setEn(p); mapa.current?.va(p.la, p.lo, p.z); }, [mapa]);
     const toca = useCallback((la: number, lo: number) => {
         const m = mapa.current;
-        if (!m || !items) return;
+        if (!m) return;
         // En el fuego, la zona entera; en lo demás, lo que quede bajo el dedo.
-        const [x, y] = m.aPantalla(la, lo), dedo = ver === "fuego" ? Math.max(24, (100 / 40_075) * m.escala) : 24, i = itemCerca(items, (q) => { const [a, b] = m.aPantalla(q.la, q.lo); return Math.hypot(a - x, b - y); }, dedo);
-        setEn(i && { la: i.la, lo: i.lo });
+        const [x, y] = m.aPantalla(la, lo), dedo = ver === "fuego" ? Math.max(24, (100 / 40_075) * m.escala) : 24, i = items && itemCerca(items, (q) => { const [a, b] = m.aPantalla(q.la, q.lo); return Math.hypot(a - x, b - y); }, dedo);
+        // Con calles a la vista, donde no hay nada marcado se elige el punto: dice la esquina y se puede mandar.
+        setEn(i ? { la: i.la, lo: i.lo } : m.z >= DE_CERCA ? { la, lo, z: Math.min(18, Math.round(m.z)) } : null);
     }, [mapa, items, ver]);
     return {
-        ver, filas, elegido, faltan, pinturas, lee, abre, toca,
+        ver, filas, elegido, punto, faltan, pinturas, lee, abre, toca, llega,
         avisos: datos?.tsunami.avisos ?? [], sinTsunami: datos?.tsunami.dice ?? "",
-        marca: elegido ?? en, enlace: ver ? escribeMundo({ ver, en: elegido ?? en }) : "",
+        marca: elegido ?? en, // De quien usó su ubicación va la zona, no el punto.
+        enlace: ver ? escribeMundo({ ver, en: elegido ?? (punto?.gps === undefined ? en : { la: Math.round(punto.la * 10) / 10, lo: Math.round(punto.lo * 10) / 10 }) }) : "",
         ve: (x) => { setVer(x); setEn(null); },
         elige: (i) => { setEn({ la: i.la, lo: i.lo }); mapa.current?.va(i.la, i.lo, Math.max(i.zoom, Math.min(mapa.current.z, i.zoom + 2))); },
         cierra: () => { setVer(null); setEn(null); },
@@ -106,7 +112,7 @@ const deTsunami = (a: Vigente, ahora: Minuto) => `${a.titulo} de ${a.de}, emitid
 export const Tsunamis = ({ avisos }: { avisos: readonly Vigente[] }) => avisos.map((a) => <p key={a.id} className="mp-tsunami">{sinCortes(deTsunami(a, ahoraMin()))} <a href={a.enlace} target="_blank" rel="noopener noreferrer">Leer el boletín</a>. <b>En Chile, sigue al <a href="https://www.snamchile.cl/" target="_blank" rel="noopener noreferrer">SHOA</a> y a <a href="https://senapred.cl/" target="_blank" rel="noopener noreferrer">SENAPRED</a>. <a href="/emergencia">Qué hacer</a></b></p>);
 
 /** Lo que va bajo el título: el aviso de tsunami si hay uno, las cuatro filas y la lista de la elegida. */
-export function Planeta({ mundo }: { mundo: Mundo }) {
+export function Planeta({ mundo, esquina }: { mundo: Mundo; /** Las calles que se cruzan en el punto elegido, si se vieron. */ esquina: string }) {
     const id = useId(), [todas, setTodas] = useState<VerMundo | null>(null), { ver, elegido } = mundo, ahora = ahoraMin();
     /** Tocar una raya de la tira lleva a lo que marca. */
     const tocaTira = (f: FilaMundo, e: MouseEvent) => {
@@ -118,6 +124,7 @@ export function Planeta({ mundo }: { mundo: Mundo }) {
     return (
         <div className="mp-mundo">
             {elegido && <p className="mp-sitio">{sinCortes(elegido.detalle)}{elegido.enlace && <> <a href={elegido.enlace.url} target="_blank" rel="noopener noreferrer">{elegido.enlace.n}</a></>}</p>}
+            {mundo.punto && esquina && <p className="mp-sitio"><b>{mundo.punto.gps === undefined ? "" : "Cerca de "}{esquina}.</b></p>}
             <Tsunamis avisos={mundo.avisos} />
             <fieldset className="mp-filas">
                 <legend className="mp-oculto">Qué ver en el mapa del mundo</legend>

@@ -12,9 +12,7 @@ import { Camara, cercaDe, desproyecta, proyecta, teselasDe } from "../../src/mod
 import { AREA, capas, escribeCapa, LINEA, PUNTO, type Forma } from "../../src/modules/mapa/mvt";
 import { chocan, caja, coloca, deLetrero, formas, type Medidas, type Pedido } from "../../src/modules/mapa/rotulos";
 import { pedidosDe } from "../../src/modules/mapa/pagina/letras";
-import { Ajenas, direccion } from "../../src/modules/mapa/servidor/ajenas";
 import { tesela, type Origenes } from "../../src/modules/mapa/servidor/mundo";
-import type { Pedir } from "../../src/modules/mapa/servidor/red";
 import { idTesela, Teselas } from "../../src/modules/mapa/servidor/teselas";
 
 /** Azar que se repite: si algo falla, falla siempre igual. */
@@ -224,79 +222,33 @@ test.describe("la esquina", () => {
     });
 });
 
-test.describe("lo que se pide afuera", () => {
-    const OFM = Buffer.from(escribeCapa("transportation", [{ tipo: LINEA, p: { class: "minor" }, trazos: [L(0, 0, 900, 900)] }]));
-    const con = (r: (url: string, n: number) => { estado: number; cuerpo: Uint8Array } | Promise<{ estado: number; cuerpo: Uint8Array }>, mas = {}) => { const pedidas: string[] = [], pedir: Pedir = async (u) => { pedidas.push(u); return r(u, pedidas.length); }; let t = 1e6; return { a: new Ajenas({ pedir, ahora: () => t, ...mas }), pedidas, pasa: (ms: number) => { t += ms; } }; };
-    const calla = async <T>(f: () => Promise<T>): Promise<T> => { const { warn, error } = console; console.warn = console.error = () => {}; try { return await f(); } finally { console.warn = warn; console.error = error; } };
-    test("se pide una vez, a una dirección fija, y las casas salen de la misma descarga", async () => {
-        const { a, pedidas } = con(() => ({ estado: 200, cuerpo: gzipSync(OFM) }));
-        const [p, q] = await Promise.all([a.tesela("calles", 14, 5, 9), a.tesela("calles", 14, 5, 9)]); expect(p).toBe(q);
-        expect(await a.tesela("casas", 15, 11, 18)).not.toBeNull(); expect(pedidas).toEqual(["https://tiles.openfreemap.org/planet/latest/14/5/9.pbf"]); expect(direccion(1, 2, 3)).toBe("https://tiles.openfreemap.org/planet/latest/1/2/3.pbf");
-        expect(abre(gunzipSync(p!)).vias![0]!.p.k).toBe(VIA.calle); expect(await a.tesela("casas", 14, 1, 1)).toBeNull();
-    });
-    test("caída la fuente responde de inmediato que no, descansa cada vez más y vuelve sola", async () => calla(async () => {
-        let viva = false; const { a, pedidas, pasa } = con(() => { if (!viva) throw new Error("sin respuesta"); return { estado: 200, cuerpo: OFM }; });
-        for (let k = 0; k < 50; k++) expect(await a.tesela("calles", 14, k, 1)).toBeNull();
-        expect(pedidas.length, "con la fuente caída no se insiste").toBe(1);
-        pasa(5001); await a.tesela("calles", 14, 1, 1); pasa(5001); await a.tesela("calles", 14, 1, 1); expect(pedidas.length, "la segunda pausa es más larga").toBe(2);
-        viva = true; pasa(300_000); expect(await a.tesela("calles", 14, 1, 1)).not.toBeNull(); expect(a.estado.enPausa).toBe(false);
-    }));
-    test("lo raro no pasa: otro estado, algo que no es una tesela, una bomba comprimida", async () => calla(async () => {
-        for (const r of [{ estado: 404, cuerpo: OFM }, { estado: 200, cuerpo: Buffer.from("<html>") }, { estado: 200, cuerpo: gzipSync(Buffer.alloc(40_000_000)) }]) expect(await con(() => r).a.tesela("calles", 14, 1, 1)).toBeNull();
-    }));
-    test("un desierto es vacío solo si la fuente lo dice; una falla nunca queda guardada como vacío", async () => calla(async () => {
-        const v = con(() => ({ estado: 200, cuerpo: new Uint8Array(0) })); expect(await v.a.tesela("calles", 14, 1, 1)).toBe("vacia"); expect(await v.a.tesela("casas", 15, 3, 2)).toBe("vacia"); expect(v.pedidas.length).toBe(1);
-        let bien = false; const f = con(() => ({ estado: bien ? 200 : 500, cuerpo: bien ? OFM : new Uint8Array(0) })); expect(await f.a.tesela("calles", 14, 1, 1)).toBeNull(); expect(f.a.estado.guardadas).toBe(0);
-        bien = true; f.pasa(5001); expect(await f.a.tesela("calles", 14, 1, 1)).toBeInstanceOf(Buffer);
-    }));
-    test("una sola visita no gasta el cupo de todas", async () => {
-        const { a, pedidas, pasa } = con(() => ({ estado: 200, cuerpo: OFM }), { porVisita: 4, porMinuto: 10 });
-        for (let k = 0; k < 9; k++) await a.tesela("calles", 14, k, 0, "uno"); expect(pedidas.length).toBe(4);
-        expect(await a.tesela("calles", 14, 3, 0, "uno"), "lo guardado no cuenta").not.toBeNull(); expect(await a.tesela("calles", 14, 50, 0, "dos")).not.toBeNull();
-        for (const q of ["dos", "tres", "cuatro"]) for (let k = 0; k < 9; k++) await a.tesela("calles", 14, 60 + k, q.length, q); expect(pedidas.length, "el tope de todas").toBe(10);
-        pasa(60_001); expect(await a.tesela("calles", 14, 8, 0, "uno")).not.toBeNull();
-    });
-    test("si la fuente se cae, lo que esperaba turno no sale a preguntar", async () => calla(async () => {
-        const { a, pedidas } = con(() => new Promise((_, no) => setTimeout(() => no(new Error("caída")), 5)), { aLaVez: 2 });
-        expect(await Promise.all(Array.from({ length: 12 }, (_, k) => a.tesela("calles", 14, k, 0)))).toEqual(Array(12).fill(null)); expect(pedidas.length).toBe(2);
-    }));
-    test("tiene topes: cuántas a la vez, cuántas por minuto y cuánta memoria", async () => {
-        const abiertas: (() => void)[] = [], { a, pedidas } = con(() => new Promise((s) => { abiertas.push(() => s({ estado: 200, cuerpo: OFM })); }), { aLaVez: 3, enEspera: 5 });
-        const l = Array.from({ length: 10 }, (_, k) => a.tesela("calles", 14, k, 0)); await new Promise((s) => setTimeout(s, 10)); expect(pedidas.length).toBe(3);
-        for (let v = 0; v < 8; v++) { for (const f of abiertas.splice(0)) f(); await new Promise((s) => setTimeout(s, 10)); }
-        expect((await Promise.all(l)).map(Boolean), "tres trabajan, cinco esperan y las demás reciben que no").toEqual([...Array(8).fill(true), false, false]);
-        const m = con(() => ({ estado: 200, cuerpo: OFM }), { porMinuto: 5 }); for (let k = 0; k < 9; k++) await m.a.tesela("calles", 14, k, 0); expect(m.pedidas.length).toBe(5); m.pasa(60_001); expect(await m.a.tesela("calles", 14, 8, 0)).not.toBeNull();
-        const g = con(() => ({ estado: 200, cuerpo: OFM }), { maxMemoria: 2000 }); for (let k = 0; k < 40; k++) await g.a.tesela("calles", 14, k, 0); expect(g.a.estado.memoria).toBeLessThanOrEqual(2000 + 700); expect(g.a.estado.guardadas).toBeLessThan(20);
-    });
-    test("cada tesela sale de donde corresponde: lejos y Chile de lo propio; lo demás, de afuera", async () => calla(async () => {
+test.describe("los archivos propios", () => {
+    const calla = async <T>(f: () => Promise<T>): Promise<T> => { const { error } = console; console.error = () => {}; try { return await f(); } finally { console.error = error; } };
+    test("cada tesela sale de su archivo, y lo que no se tiene no es lo mismo que una falla", async () => calla(async () => {
         const d = mkdtempSync(join(tmpdir(), "mapa-calles-")), abiertos: Teselas[] = [], marca = (n: string) => gzipSync(escribeCapa("lugares", [{ tipo: PUNTO, p: { n }, trazos: [L(1, 1)] }]));
         const archivo = async (n: string, z: number, x: number, y: number) => { const e = new Escritura(join(d, n)); e.pone(idTesela(z, x, y), 1, marca(n)); await e.cierra({}, [z, z], [-180, -85, 180, 85]); const t = await Teselas.abrir(join(d, n)); abiertos.push(t); return t; };
         try {
-            const mundo = await archivo("mundo", 7, 3, 3), chile = await archivo("chile", 14, 4975, 9862), casas = await archivo("casas", 15, 9950, 19724), { a, pedidas } = con(() => ({ estado: 200, cuerpo: OFM })), o: Origenes = { mundo: async () => mundo, chile: async () => chile, casas: async () => casas, ajenas: a };
-            const de = async (p: "calles" | "casas", z: number, x: number, y: number, q = o) => { const t = await tesela(q, p, z, x, y); return t === null || typeof t === "string" ? t : t.ajena ? "afuera" : String(abre(gunzipSync(t.gz)).lugares![0]!.p.n); };
-            expect(await de("calles", 7, 3, 3)).toBe("mundo"); expect(await de("calles", 14, 4975, 9862)).toBe("chile"); expect(await de("casas", 15, 9950, 19724)).toBe("casas"); expect(pedidas).toEqual([]);
-            expect(await de("calles", 14, 1, 1)).toBe("afuera"); expect(await de("calles", 7, 9, 9), "lo de lejos nunca se pide afuera").toBe("falla"); expect(pedidas.length).toBe(1);
+            const mundo = await archivo("mundo", 7, 3, 3), chile = await archivo("chile", 14, 4975, 9862), casas = await archivo("casas", 15, 9950, 19724), o: Origenes = { mundo: async () => mundo, chile: async () => chile, casas: async () => casas };
+            const de = async (p: "calles" | "casas", z: number, x: number, y: number, q = o) => { const t = await tesela(q, p, z, x, y); return t === null || typeof t === "string" ? t : String(abre(gunzipSync(t)).lugares![0]!.p.n); };
+            expect(await de("calles", 7, 3, 3)).toBe("mundo"); expect(await de("calles", 14, 4975, 9862)).toBe("chile"); expect(await de("casas", 15, 9950, 19724)).toBe("casas");
+            expect(await de("calles", 14, 1, 1), "aquí no hay tan de cerca").toBe("no-hay"); expect(await de("calles", 7, 9, 9), "el mundo de lejos está completo: si falta una, el archivo está mal").toBe("falla");
             for (const [z, x, y] of [[-1, 0, 0], [15, 0, 0], [3, 8, 0], [3, 0, 8], [3, 0, -1], [1.5, 0, 0], [NaN, 0, 0], [2 ** 60, 1, 1]] as const) expect(await de("calles", z, x, y)).toBeNull();
-            expect(await de("casas", 14, 1, 1)).toBeNull(); expect(pedidas.length, "un número que no vale no llega a pedirse").toBe(1);
-            expect(await de("calles", 14, 4975, 9862, { ...o, chile: async () => { throw new Error("no está"); } }), "sin el volumen, Chile se pide afuera y el mapa sigue").toBe("afuera");
-            const antes = pedidas.length, solo = { ...o, ajenas: null };
-            expect(await de("calles", 7, 3, 3, solo)).toBe("mundo"); expect(await de("calles", 14, 4975, 9862, solo)).toBe("chile"); expect(await de("casas", 15, 9950, 19724, solo)).toBe("casas");
-            expect(await de("calles", 14, 1, 1, solo), "apagado: aquí no hay tan de cerca, que no es lo mismo que vacío").toBe("no-hay"); expect(await de("calles", 14, 4975, 9862, { ...solo, chile: async () => { throw new Error("no está"); } })).toBe("falla"); expect(pedidas.length).toBe(antes);
+            expect(await de("casas", 14, 1, 1)).toBeNull();
+            expect(await de("calles", 14, 4975, 9862, { ...o, chile: async () => { throw new Error("no está"); } })).toBe("falla");
         } finally { for (const t of abiertos) await t.cerrar(); rmSync(d, { recursive: true, force: true }); }
     }));
-    test("el interruptor está apagado salvo que diga «si», y nada que falte se guarda", async () => calla(async () => {
-        const { GET } = await import("../../src/app/api/mapa/mundo/[parte]/[z]/[x]/[y]/route"), d = mkdtempSync(join(tmpdir(), "mapa-datos-")), va = (z: number, x: number, y: number) => GET(new Request("http://x/"), { params: Promise.resolve({ parte: "calles", z: `${z}`, x: `${x}`, y: `${y}.gz` }) }), antes = { ...process.env };
+    test("el servidor no sale a pedir calles, y nada que falte se guarda", async () => calla(async () => {
+        const { GET } = await import("../../src/app/api/mapa/mundo/[parte]/[z]/[x]/[y]/route"), d = mkdtempSync(join(tmpdir(), "mapa-datos-")), va = (z: number, x: number, y: number) => GET(new Request("http://x/"), { params: Promise.resolve({ parte: "calles", z: `${z}`, x: `${x}`, y: `${y}.gz` }) }), antes = process.env.MAPA_DATOS;
         // Con el archivo de Chile puesto y sin nada en ese lugar; el del mundo no está.
-        const e = new Escritura(join(d, "chile.pmtiles")); e.pone(idTesela(14, 4975, 9862), 1, gzipSync(OFM)); await e.cierra({}, [14, 14], [-180, -85, 180, 85]);
+        const e = new Escritura(join(d, "chile.pmtiles")); e.pone(idTesela(14, 4975, 9862), 1, gzipSync(escribeCapa("vias", [{ tipo: LINEA, p: { k: 1 }, trazos: [L(0, 0, 9, 9)] }]))); await e.cierra({}, [14, 14], [-180, -85, 180, 85]);
         const https = await import("node:https"), original = https.default.request; let salidas = 0; https.default.request = (() => { salidas++; throw new Error("sin red en las pruebas"); }) as unknown as typeof original;
         try {
             process.env.MAPA_DATOS = d;
-            for (const v of [undefined, "", "no", "1", "true"]) { if (v === undefined) delete process.env.MAPA_CALLES_AFUERA; else process.env.MAPA_CALLES_AFUERA = v; const r = await va(14, 1, 1); expect([r.status, r.headers.get("cache-control")], `con ${v}`).toEqual([404, "no-store"]); }
-            expect(salidas).toBe(0);
+            const lejos = await va(14, 1, 1); expect([lejos.status, lejos.headers.get("cache-control")]).toEqual([404, "no-store"]);
             const falta = await va(3, 1, 1); expect([falta.status, falta.headers.get("cache-control")], "archivo que falta").toEqual([503, "no-store"]);
             const hay = await va(14, 4975, 9862); expect([hay.status, hay.headers.get("cache-control")]).toEqual([200, "public, max-age=604800"]);
-            process.env.MAPA_CALLES_AFUERA = "si"; const r = await va(14, 1, 1); expect(salidas, "encendido sale a pedir").toBe(1); expect([r.status, r.headers.get("cache-control")], "y si no puede, no lo guarda").toEqual([503, "no-store"]);
-        } finally { https.default.request = original; for (const k of ["MAPA_DATOS", "MAPA_CALLES_AFUERA"]) if (antes[k] === undefined) delete process.env[k]; else process.env[k] = antes[k]; rmSync(d, { recursive: true, force: true }); }
+            expect(salidas).toBe(0);
+        } finally { https.default.request = original; if (antes === undefined) delete process.env.MAPA_DATOS; else process.env.MAPA_DATOS = antes; rmSync(d, { recursive: true, force: true }); }
     }));
     test("la ruta acepta una palabra de dos y tres números bien escritos; lo demás es 404 sin pedir nada", async () => {
         const { GET } = await import("../../src/app/api/mapa/mundo/[parte]/[z]/[x]/[y]/route"), va = (parte: string, z: string, x: string, y: string) => GET(new Request("http://x/"), { params: Promise.resolve({ parte, z, x, y }) });

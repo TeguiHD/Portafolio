@@ -21,6 +21,7 @@ import { enmarcableEnEscritorio } from '@/lib/escritorio/enmarcable'
 import { ARCHIVO_MOTOR, ARCHIVO_WASM, RUTA_MOTOR } from '@/lib/stockfish'
 import { ORIGEN_HYPERSOMNIA } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
+import { ORIGEN_CALLES } from '@/modules/mapa/niveles'
 import { claveLimiteProxy, esPrimerExceso, hacerLugar, reglaLimite } from '@/lib/limite-proxy'
 import { copiaVieja, soloDelServidor } from '@/lib/archivos-publicos'
 import { esModeloIA } from '@/lib/ia-rutas'
@@ -312,7 +313,7 @@ const PAGINAS_CON_WASM = new Set(['/ia/lapiz', '/ia/titere', '/ia/sin-manos'])
 /** Los Workers de las herramientas de PDF, de imagen a texto y de fotos HEIC: compilan su WebAssembly con la misma CSP cerrada del motor. */
 const WORKERS_DOCUMENTOS = new Set(['/ia/documentos/pdfjs-6.5.438/pdf.worker.min.mjs', '/ia/documentos/tesseract-7.0.0/worker.min.js', '/ia/heic.worker.js'])
 
-function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false): string {
+function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false, conexion = ''): string {
     // Detect if running in development/localhost
     const isDev = process.env.NODE_ENV !== 'production' ||
         process.env.NEXTAUTH_URL?.includes('localhost') ||
@@ -368,7 +369,8 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
         // Connections: explicit whitelist (+ localhost for dev)
         // https://cloudflareinsights.com is for Cloudflare RUM beacon data
         // https://api.pwnedpasswords.com: «¿ya se filtró?» en /herramientas/claves (solo recibe 5 caracteres de una huella)
-        `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://api.pwnedpasswords.com${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
+        // `conexion`: las calles de fuera de Chile, solo en /mapa y solo si quien mira las pide
+        `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://api.pwnedpasswords.com${conexion && ` ${conexion}`}${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
 
         // Forms: self + Overleaf (LaTeX editor "open in Overleaf" POST)
         "form-action 'self' https://www.overleaf.com",
@@ -771,7 +773,7 @@ export async function proxy(request: NextRequest) {
         ? CSP_MOTOR
         : WORKERS_IA.has(pathname)
         ? CSP_VOZ
-        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable, PAGINAS_CON_WASM.has(pathname))
+        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable, PAGINAS_CON_WASM.has(pathname), pathname === '/mapa' ? ORIGEN_CALLES : '')
     const earlySecurityHeaders = {
         ...staticSecurityHeaders,
         'Content-Security-Policy': csp,

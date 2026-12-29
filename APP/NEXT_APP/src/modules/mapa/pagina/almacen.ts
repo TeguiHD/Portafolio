@@ -13,13 +13,16 @@ export interface Tesela {
 /** Puntos guardados entre todas: unos 25 MB de caminos. */
 const MAX_PUNTAS = 450_000, ESPERA = 10_000;
 
+/** Quien entrega las teselas que este sitio no tiene. `antes`: ahí nunca las tiene, así que se piden de una vez. */
+export interface Otro { antes: (z: number, x: number, y: number) => boolean; trae: (z: number, x: number, y: number, senal: AbortSignal) => Promise<Uint8Array> }
+
 export class Almacen {
     private readonly t = new Map<string, Tesela>();
     /** Las que se están mirando, y su margen. */
     private aLaVista: ReadonlySet<string> = new Set();
     private puntas = 0;
     private cerrado = false;
-    constructor(private readonly url: (z: number, x: number, y: number) => string, private readonly avisa: (t: Tesela) => void) {}
+    constructor(private readonly url: (z: number, x: number, y: number) => string, private readonly avisa: (t: Tesela) => void, private readonly otro: () => Otro | null = () => null) {}
 
     /** La que ya está, sin pedir nada. */
     ve(z: number, x: number, y: number): Tesela | undefined { return this.t.get(`${z}/${x}/${y}`); }
@@ -28,13 +31,10 @@ export class Almacen {
         if (ya) { this.t.delete(k); this.t.set(k, ya); return ya; }
         const t: Tesela = { z, x, y, corte: new AbortController() };
         this.t.set(k, t);
-        fetch(this.url(z, x, y), { signal: t.corte.signal }).then(async (r) => {
-            // 404: aquí no se tiene tan de cerca. No es un lugar vacío, y no vale la pena insistir.
-            if (r.status === 404) { t.falla = true; this.avisa(t); return; }
-            if (!r.ok) throw new Error(String(r.status));
-            const b = r.status === 200 ? await abreGz(r) : new Uint8Array(0);
+        this.baja(t).then((b) => {
             if (t.corte.signal.aborted) return;
-            t.ajena = r.headers.get("x-mapa-de") === "openfreemap";
+            // Aquí no se tiene tan de cerca. No es un lugar vacío, y no vale la pena insistir.
+            if (!b) { t.falla = true; this.avisa(t); return; }
             t.d = prepara(b); this.puntas += t.d.puntas;
             this.poda(k); this.avisa(t);
         }).catch(() => {
@@ -46,6 +46,17 @@ export class Almacen {
         });
         return t;
     }
+    /** Los octetos, o null si nadie las tiene. */
+    private async baja(t: Tesela): Promise<Uint8Array | null> {
+        const { z, x, y } = t, senal = t.corte.signal, otro = this.otro(), ajena = (o: Otro) => { t.ajena = true; return o.trae(z, x, y, senal); };
+        if (otro?.antes(z, x, y)) return ajena(otro);
+        const r = await fetch(this.url(z, x, y), { signal: senal });
+        if (r.status === 404) return otro ? ajena(otro) : null;
+        if (!r.ok) throw new Error(String(r.status));
+        return abreGz(r);
+    }
+    /** Cambió quién entrega las que faltan: se olvidan las que no llegaron y las ajenas, y se piden de nuevo. */
+    deNuevo(): void { for (const [k, t] of this.t) if (t.falla || t.ajena || !t.d) { t.corte.abort(); this.t.delete(k); if (t.d) this.puntas -= t.d.puntas; } }
     /** Corta las descargas de lo que quedó atrás. En una red lenta eran la mitad de lo que se bajaba al recorrer. */
     corta(sirve: ReadonlySet<string>): void { this.aLaVista = sirve; for (const [k, t] of this.t) if (!t.d && !t.falla && !sirve.has(k)) { t.corte.abort(); this.t.delete(k); } }
     /** Bota las que hace más rato que nadie mira. Nunca una que se ve, aunque sobre: se pediría de nuevo, y así sin fin. */

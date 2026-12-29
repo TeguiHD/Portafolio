@@ -30,6 +30,8 @@ export interface Opciones extends Avisos {
     centro: Punto;
     zoom: number;
     url: (parte: Parte, z: number, x: number, y: number) => string;
+    /** Quien entrega las calles que el sitio no tiene, si quien mira lo aceptó. */
+    afuera?: () => { antes: (z: number, x: number, y: number) => boolean; trae: (parte: Parte, z: number, x: number, y: number, senal: AbortSignal) => Promise<Uint8Array> } | null;
     /** Contorno de Chile en [lo, la], para lo que se dibuja solo dentro. */
     contorno?: readonly (readonly (readonly [number, number])[])[];
     alMover?: (m: Lienzo) => void;
@@ -75,8 +77,8 @@ export class Lienzo extends Camara {
         super(...proyecta(...o.centro), o.zoom);
         this.c = lienzo.getContext("2d", { alpha: false })!;
         const llega = () => { this.llegadas++; this.pinta(); };
-        this.calles = new Almacen((z, x, y) => o.url("calles", z, x, y), llega);
-        this.casas = new Almacen((z, x, y) => o.url("casas", z, x, y), llega);
+        const almacen = (parte: Parte) => new Almacen((z, x, y) => o.url(parte, z, x, y), llega, () => { const a = o.afuera?.(); return a ? { antes: a.antes, trae: (z, x, y, senal) => a.trae(parte, z, x, y, senal) } : null; });
+        this.calles = almacen("calles"); this.casas = almacen("casas");
         this.fondo = new Fondo(this.calles, this.casas, this.colores);
         this.nombres = new Nombres(this.calles, this.casas, this.colores, getComputedStyle(lienzo).fontFamily);
         this.gestos = new Gestos(this, lienzo, o, this.fin.signal);
@@ -92,6 +94,8 @@ export class Lienzo extends Camara {
         document.fonts.load(this.nombres.regla.fuente("calle")).then(() => { if (this.fin.signal.aborted) return; this.nombres.olvida(); this.llegadas++; this.faltaban = true; this.pinta(); }, () => {});
         this.releeColores();
     }
+    /** Se aceptaron o se dejaron de aceptar las calles de afuera. */
+    otrasCalles(): void { this.calles.deNuevo(); this.casas.deNuevo(); this.llegadas++; this.faltaban = true; this.pinta(); }
     cierra(): void {
         this.fin.abort(); this.mide.disconnect(); this.tema.disconnect(); this.calles.cierra(); this.casas.cierra();
         cancelAnimationFrame(this.cuadro); cancelAnimationFrame(this.viaje); clearTimeout(this.reposo);

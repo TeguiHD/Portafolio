@@ -14,7 +14,7 @@ export interface Vista { ver: Indicador; en: { la: number; lo: number; /** Qué 
 /** Desde este nivel se ven calles: el enlace guarda el acercamiento y un punto a un metro. */
 export const DE_CERCA = 13;
 
-/** Solo Chile continental, las islas y la Antártica chilena: lo demás no tiene nada que mostrar. */
+/** Chile continental, las islas y la Antártica chilena, a grandes rasgos. */
 const enRango = (la: number, lo: number) => Number.isFinite(la) && Number.isFinite(lo) && la <= -17 && la >= -90 && lo >= -110 && lo <= -53;
 
 export function leeEnlace(hash: string): Vista {
@@ -34,7 +34,7 @@ export function escribeEnlace(v: Vista): string {
 
 /**
  * Coordenadas como las copia la gente: «-33.4489, -70.6693», «-33,4489; -70,6693», «33.45 S 70.67 O», «33°26'56" S, 70°40'09" O».
- * Null si no son coordenadas o quedan fuera de Chile.
+ * De cualquier parte del mundo; sin signo ni letra se entienden de Chile si ahí caen. Null si no son coordenadas.
  */
 export function leePunto(texto: string): { la: number; lo: number } | null {
     const t = texto.trim().toUpperCase().replace(/[−–]/g, "-"), grados = [...t.matchAll(/(-?\d{1,3})\s*°\s*(\d{1,2})\s*['’′]\s*(?:(\d{1,2}(?:[.,]\d+)?)\s*(?:["”″]|''))?\s*([NSOWE])?/g)];
@@ -49,17 +49,22 @@ export function leePunto(texto: string): { la: number; lo: number } | null {
         if (m[2] === "S") a = -Math.abs(a);
         if (m[4] === "O" || m[4] === "W") b = -Math.abs(b);
         // Sin signo ni letra, en Chile son sur y oeste.
-        if (!m[2] && !m[4] && a > 0 && b > 0) { a = -a; b = -b; }
+        if (!m[2] && !m[4] && a > 0 && b > 0 && enRango(-a, -b)) { a = -a; b = -b; }
+        // Lejos de Chile, dos números enteros sueltos pueden ser cualquier cosa.
+        if (!enRango(a, b) && !(/[.,°]/.test(m[1]!) && /[.,°]/.test(m[3]!))) return null;
     }
-    return enRango(a, b) ? { la: a, lo: b } : null;
+    return Math.abs(a) <= 90 && Math.abs(b) <= 180 ? { la: a, lo: b } : null;
 }
 
-/** «Todo el mundo» va aparte: `/mapa#mundo=sismos&en=35.68,139.69`. Los enlaces que no lo traen siguen siendo los de Chile. */
-export interface VistaMundo { ver: VerMundo; en: { la: number; lo: number } | null }
+/**
+ * «Todo el mundo» va aparte: `/mapa#mundo=sismos&en=35.68,139.69`. Los enlaces que no lo traen siguen siendo los de Chile.
+ * Sin `z`, lo que haya cerca de ese punto; con `z`, ese punto exacto: `#mundo=graves&en=35.68120,139.76710&z=16`.
+ */
+export interface VistaMundo { ver: VerMundo; en: { la: number; lo: number; z?: number } | null }
 export function leeMundo(hash: string): VistaMundo | null {
     const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("mundo") as VerMundo | null, m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(q.get("en") ?? "");
     if (ver === null) return null;
-    const la = Number(m?.[1]), lo = Number(m?.[2]);
-    return { ver: DEL_MUNDO.includes(ver) ? ver : "graves", en: m && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { la, lo } : null };
+    const la = Number(m?.[1]), lo = Number(m?.[2]), z = Number(q.get("z"));
+    return { ver: DEL_MUNDO.includes(ver) ? ver : "graves", en: m && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { la, lo, ...(Number.isInteger(z) && z >= DE_CERCA && z <= 18 && { z }) } : null };
 }
-export const escribeMundo = (v: VistaMundo): string => `#mundo=${v.ver}${v.en ? `&en=${v.en.la.toFixed(2)},${v.en.lo.toFixed(2)}` : ""}`;
+export const escribeMundo = (v: VistaMundo): string => `#mundo=${v.ver}${v.en ? `&en=${v.en.la.toFixed(v.en.z ? 5 : 2)},${v.en.lo.toFixed(v.en.z ? 5 : 2)}${v.en.z ? `&z=${v.en.z}` : ""}` : ""}`;

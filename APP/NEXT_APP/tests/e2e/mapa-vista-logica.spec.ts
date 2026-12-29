@@ -19,14 +19,15 @@ const campo = (fuera: number, santiago: number, canales: 1 | 2 = 1) => {
     return { malla: { lat0, lon0, paso, nx, ny }, escala: 1, canales, valores: v };
 };
 
-test("coordenadas: se leen como las copia la gente, y lo que cae fuera de Chile no es un lugar", () => {
+test("coordenadas: se leen como las copia la gente, de cualquier parte; sin signo son de Chile si ahí caen", () => {
     for (const t of ["-33.4489, -70.6693", "-33,4489; -70,6693", "-33,4489, -70,6693", "33.4489 S 70.6693 O", "33.4489, 70.6693", "33°26'56.04\" S, 70°40'09.48\" O", "−33.4489 −70.6693"]) {
         const p = leePunto(t);
         expect(p, t).not.toBeNull();
         expect(p!.la, t).toBeCloseTo(-33.4489, 3); expect(p!.lo, t).toBeCloseTo(-70.6693, 3);
     }
     expect(leePunto("-27.1127, -109.3497"), "Isla de Pascua").not.toBeNull();
-    for (const t of ["", "Ñuñoa", "40.71, -74.00", "1 2", "-33.45", "-33.45, -70.66, 5", "200, 300"]) expect(leePunto(t), t).toBeNull();
+    for (const t of ["", "Ñuñoa", "1 2", "48, 2", "-33.45", "-33.45, -70.66, 5", "200, 300"]) expect(leePunto(t), t).toBeNull();
+    for (const [t, la, lo] of [["40.71, -74.00", 40.71, -74], ["35.6812, 139.7671", 35.6812, 139.7671], ["48,8566; 2,3522", 48.8566, 2.3522], ["35.6812 N 139.7671 E", 35.6812, 139.7671], ["40°42'46\" N, 74°0'22\" O", 40.7128, -74.0061]] as const) { const p = leePunto(t); expect(p?.la, t).toBeCloseTo(la, 3); expect(p?.lo, t).toBeCloseTo(lo, 3); }
 });
 
 test("enlace: lo que se comparte abre lo mismo, y uno mal escrito abre el mapa de siempre", () => {

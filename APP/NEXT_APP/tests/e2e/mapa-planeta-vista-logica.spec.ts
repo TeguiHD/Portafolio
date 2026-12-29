@@ -100,15 +100,16 @@ test.describe("las filas del mundo", () => {
 
 test.describe("el alcance en el enlace", () => {
     test("va y vuelve, también al otro lado del mundo", () => {
-        for (const v of [{ ver: "graves", en: null }, { ver: "sismos", en: { la: 35.68, lo: 139.69 } }, { ver: "fuego", en: { la: -8, lo: -179.5 } }] as const) expect(leeMundo(escribeMundo(v))).toEqual(v);
+        for (const v of [{ ver: "graves", en: null }, { ver: "sismos", en: { la: 35.68, lo: 139.69 } }, { ver: "fuego", en: { la: -8, lo: -179.5 } }, { ver: "graves", en: { la: 35.6812, lo: 139.7671, z: 16 } }] as const) expect(leeMundo(escribeMundo(v))).toEqual(v);
         expect(escribeMundo({ ver: "sismos", en: { la: 35.6812, lo: 139.6934 } })).toBe("#mundo=sismos&en=35.68,139.69");
+        expect(escribeMundo({ ver: "graves", en: { la: 35.6812, lo: 139.7671, z: 16 } })).toBe("#mundo=graves&en=35.68120,139.76710&z=16"); for (const z of ["3", "40", "x"]) expect(leeMundo(`#mundo=graves&en=35.68,139.69&z=${z}`)!.en).toEqual({ la: 35.68, lo: 139.69 });
     });
 
     test("los enlaces viejos siguen abriendo Chile", () => {
         for (const h of ["", "#", "#ver=lluvia&en=-33.45,-70.67&h=4", "#ver=sismos", "#fondo=relaves"]) expect(leeMundo(h), h).toBeNull();
         expect(leeEnlace("#ver=lluvia&en=-33.45,-70.67&h=4")).toEqual({ ver: "lluvia", en: { la: -33.45, lo: -70.67 }, paso: 4, fechas: null, fondo: "relieve" });
-        // Un punto de Japón en un enlace de Chile sigue sin valer.
-        expect(leeEnlace("#en=35.68,139.69").en).toBeNull();
+        // Un punto de Japón sin decir «mundo» también se entiende: la página lo abre en «Todo el mundo».
+        expect(leeEnlace("#en=35.68,139.69").en).toEqual({ la: 35.68, lo: 139.69 });
     });
 
     test("uno escrito a mano con basura no rompe nada", () => {

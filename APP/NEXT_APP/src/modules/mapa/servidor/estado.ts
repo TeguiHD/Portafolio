@@ -1,7 +1,6 @@
 import { join } from "node:path";
 import type { Parte } from "../clases";
 import type { Aire, Fuente, Hoy, Luz, Minuto, Rios, Sismos } from "../tipos";
-import { Ajenas } from "./ajenas";
 import { alDia as aireAlDia, pedirAire } from "./aire";
 import { armarHoy, pedirSatelite, SATELITES } from "./focos";
 import { aMinuto } from "./hora";
@@ -30,7 +29,6 @@ function crear() {
         versiones: new Map<string, Tiempo>(),
         archivos: new Map<string, Promise<Teselas>>(),
         gente: new Map<string, Malla | null>(),
-        ajenas: new Ajenas({ pedir }),
     };
 }
 // Cada ruta puede venir en un paquete aparte: en globalThis comparten lo guardado y no piden dos veces lo mismo.
@@ -90,10 +88,8 @@ export function archivo(n: string): Promise<Teselas> {
     return a;
 }
 export const base = () => archivo("chile-z11");
-/** El único interruptor de lo que se pide afuera. Apagado por omisión: hay que escribir «si». */
-const conAfuera = () => process.env.MAPA_CALLES_AFUERA === "si";
-/** Las calles y los edificios: Chile de los archivos propios; el resto del mundo, solo con el interruptor encendido. */
-export const calles = (parte: Parte, z: number, x: number, y: number, quien?: string): Promise<Entrega> => deMundo({ mundo: () => archivo("mundo"), chile: () => archivo("chile"), casas: () => archivo("casas"), ajenas: conAfuera() ? memoria().ajenas : null }, parte, z, x, y, quien);
+/** Las calles y los edificios, de los archivos propios: Chile hasta la calle y el mundo de lejos. */
+export const calles = (parte: Parte, z: number, x: number, y: number): Promise<Entrega> => deMundo({ mundo: () => archivo("mundo"), chile: () => archivo("chile"), casas: () => archivo("casas") }, parte, z, x, y);
 /** Pide todas las fuentes de una vez. Se llama al partir el servidor: sin esto, la primera visita después de cada despliegue veía las filas vacías. */
 export const despierta = () => Promise.allSettled([hoy(), sismos(), aire(), luz(), rios()]);
 

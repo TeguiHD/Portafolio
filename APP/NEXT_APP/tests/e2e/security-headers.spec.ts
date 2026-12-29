@@ -39,6 +39,12 @@ test.describe('Security headers and edge protections', () => {
         }
     });
 
+    test('solo el mapa puede pedir calles a OpenFreeMap', async ({ request }) => {
+        const conecta = async (ruta: string) => /connect-src ([^;]*)/.exec((await request.get(ruta)).headers()['content-security-policy']!)![1]!.split(' ');
+        expect(await conecta('/mapa')).toContain('https://tiles.openfreemap.org');
+        for (const ruta of ['/', '/emergencia', '/planeta', '/investigacion', '/acceso']) expect(await conecta(ruta), ruta).not.toContain('https://tiles.openfreemap.org');
+    });
+
     test('rejects unsupported mutation content types before route logic', async ({ request }) => {
         const response = await request.post('/api/contact', {
             data: 'plain text payload',
