@@ -8,12 +8,13 @@ import { RESERVADO } from "./reservado";
 
 const TODO = JSON.stringify(DECISIONES);
 
-test("cada decisión dice qué se comparó, con una elegida y lo que costó, o cuenta lo que se sacó", () => {
+const LISTAS = ["lo-que-saque", "no-pasaron"];
+test("cada decisión dice qué se comparó, con una elegida y lo que costó, o cuenta lo que quedó fuera", () => {
     expect(new Set(DECISIONES.map((d) => d.id)).size).toBe(DECISIONES.length);
     for (const d of DECISIONES) {
         expect(d.opciones.length, d.id).toBeGreaterThan(1);
         expect(d.ver.length, d.id).toBeGreaterThan(0);
-        if (d.id === "lo-que-saque") continue;
+        if (LISTAS.includes(d.id)) continue;
         expect(d.opciones.filter((o) => o.elegida), d.id).toHaveLength(1);
         expect(d.costo && d.cambiaria, d.id).toBeTruthy();
     }
@@ -26,7 +27,12 @@ test("las cifras que salen de otra parte del sitio coinciden con ella", () => {
     const examen = DECISIONES.find((d) => d.id === "examen-a-ciegas")!.franja!.tramos.map((t) => t.valor);
     expect(examen.reduce((a, b) => a + b)).toBe(74);
     expect(JSON.stringify(CASOS_IA.find((c) => c.slug === "letra-chica"))).toContain(`74 cláusulas malas: marcó ${examen[0]}, a otras ${examen[1]} les puso la ley al lado y dejó pasar ${examen[2]}`);
-    expect(FALLAS.find((f) => f.id === "programas-viejos")!.duro.es).toBe("23 minutos");
+    expect(FALLAS.find((f) => f.id === "programas-viejos")!.duro.es).toBe("Duró 23 minutos");
+});
+test("se lee rápido: la respuesta en una línea y cada detalle en dos frases", () => {
+    const largo = (t = "") => t.split(/\s+/).length;
+    for (const d of DECISIONES) { expect(largo(d.respuesta), d.id).toBeLessThanOrEqual(20); for (const t of [d.contexto, d.costo, d.cambiaria, ...d.opciones.map((o) => o.que)]) expect(largo(t), `${d.id}: ${t}`).toBeLessThanOrEqual(30); }
+    for (const f of FALLAS) for (const t of [f.paso, f.causa, f.cambio, f.vigila.que]) expect(largo(t.es), `${f.id}: ${t.es}`).toBeLessThanOrEqual(30);
 });
 test("no mencionan nada de la lista reservada", () => { test.skip(!RESERVADO); expect(TODO).not.toMatch(RESERVADO!); });
 

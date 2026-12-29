@@ -1,7 +1,8 @@
 /** Lo que pasó entre dos fechas, solo o contra otro período: las filas, la lista de comunas y la tira. Sin nada del navegador. */
+import { km } from "../geo";
 import { num, uno, type Fila, type Indicador } from "./filas";
 import type { Centros } from "./pinturas";
-import { aTexto, compara, juzga, largoDe, type Juicio, type Periodo, type Umbral } from "./periodos";
+import { aTexto, compara, juicioCon, largoDe, type Juicio, type Periodo, type Umbral } from "./periodos";
 import { enTira, type Tira } from "./tiras";
 import type { Zona, Zonas } from "./zonas";
 
@@ -16,12 +17,14 @@ export interface Diaria {
     fuente: { n: string; url: string };
     /** Las comunas con una estimación en vez de una medición propia. */
     estimadas: ReadonlySet<number>;
+    /** Las que la fuente no mira. */
+    sinCobertura: ReadonlySet<number>;
     /** Cuándo parte el día para esta fuente. */
     dia: "chile" | "lluvia" | "utc";
     comunas: readonly number[];
     /** El resumen de una comuna en un período. Null es «no se sabe». */
     en: (comuna: number, p: Periodo) => number | null;
-    /** Los días sin dato de una suma, que por eso queda corta. En un promedio, siempre 0. */
+    /** Los días sin dato de una suma o de un máximo, que por eso pueden quedar cortos. En un promedio, siempre 0. */
     faltan: (comuna: number, p: Periodo) => number;
 }
 /** El umbral que vale para estos dos tramos, o null si no se puede decir «más» ni «menos». */
@@ -30,12 +33,12 @@ export interface ZonaDePeriodo extends Zona { /** Null cuando no se compara. */ 
 export interface ZonasDePeriodo extends Zonas { lista: ZonaDePeriodo[] }
 
 const entero = (v: number) => num(Math.round(v)), corto = (v: number) => (Math.abs(v) >= 10 || Number.isInteger(v) ? entero(v) : uno(v));
-interface Habla { /** Cosas que se cuentan: en todo Chile se suman. El resto se compara comuna por comuna. */ cuenta?: true; una: string; varias: string; /** «con menos …». */ de: string; escribe: (v: number) => string }
+interface Habla { /** Cosas que se cuentan: en todo Chile se suman. El resto se compara comuna por comuna. */ cuenta?: true; una: string; varias: string; /** «con menos …». */ de: string; escribe: (v: number) => string; /** Lo mide una estación: si la comuna no tiene, hasta cuántos kilómetros sirve la de al lado. */ hasta?: number }
 const HABLA: Partial<Record<Indicador, Habla>> = {
-    lluvia: { una: "mm", varias: "mm", de: "lluvia", escribe: corto },
-    temperatura: { una: "de máxima, en promedio", varias: "de máxima, en promedio", de: "calor", escribe: (v) => `${uno(v)}°` },
-    viento: { una: "km/h de máxima, en promedio", varias: "km/h de máxima, en promedio", de: "viento", escribe: entero },
-    aire: { una: "µg/m³ en promedio", varias: "µg/m³ en promedio", de: "polvo fino", escribe: entero },
+    lluvia: { una: "mm", varias: "mm", de: "lluvia", escribe: corto, hasta: 25 },
+    temperatura: { una: "de máxima, en promedio", varias: "de máxima, en promedio", de: "calor", escribe: (v) => `${uno(v)}°`, hasta: 25 },
+    viento: { una: "km/h de máxima, en promedio", varias: "km/h de máxima, en promedio", de: "viento", escribe: entero, hasta: 15 },
+    aire: { una: "µg/m³ en promedio", varias: "µg/m³ en promedio", de: "polvo fino", escribe: entero, hasta: 8 },
     luz: { una: "cliente sin luz en la peor hora", varias: "clientes sin luz en la peor hora", de: "clientes sin luz", escribe: entero },
     fuego: { cuenta: true, una: "foco de calor", varias: "focos de calor", de: "focos", escribe: entero },
     // El mismo sismo está en todas las comunas a menos de 100 km: entre comunas no se suman.
@@ -79,22 +82,37 @@ export function filaDeChile(d: Diaria, a: Periodo, b: Periodo | null, centros: C
         const m = l.reduce((x, y) => (y.v > x.v ? y : x));
         return { ...base, cifra: h.escribe(m.v), unidad: unidad(h, m.v), nota: `${m.v > 0 || d.id === "temperatura" ? `Lo más alto, en ${centros.get(m.c)?.n ?? ""}` : "En ninguna comuna"}${b && d.umbral ? `. Para comparar hacen falta ${d.umbral.dias} días` : ""}` };
     }
-    const r = compara(d.en, d.comunas, a, b, u), hay = r.cuadros.length;
+    const r = compara(d.en, d.faltan, d.comunas, a, b, u), hay = r.cuadros.length;
     if (!hay) return nada;
     const mas = r.mas > r.menos, [gana, pierde] = mas ? [r.mas, r.menos] : [r.menos, r.mas];
-    const resto = [`Con ${mas ? "menos" : "más"}, ${num(pierde)}`, `Parecido, ${num(r.parecido)}`, r.sin ? `Sin dato, ${num(r.sin)}` : ""].filter(Boolean);
+    const resto = [`Con ${mas ? "menos" : "más"}, ${num(pierde)}`, `Parecido, ${num(r.parecido)}`, r.sin ? `Sin datos completos, ${num(r.sin)}` : ""].filter(Boolean);
     return { ...base, cifra: num(gana), unidad: `de ${num(hay)} comunas con ${mas ? "más" : "menos"} ${h.de}`, nota: resto.join(". ") };
 }
 
+/** La comuna más cercana con medición en los dos períodos o, si no hay, en el primero. Es lo que se midió allá, no una estimación de acá. */
+function alLado(d: Diaria, comuna: number, a: Periodo, b: Periodo | null, centros: Centros): { c: number; dice: string } | null {
+    const hasta = HABLA[d.id]!.hasta, yo = centros.get(comuna);
+    if (!hasta || !yo) return null;
+    const l = d.comunas.flatMap((c) => { const s = c === comuna ? undefined : centros.get(c), k = s ? km(yo.la, yo.lo, s.la, s.lo) : Infinity; return k <= hasta && d.en(c, a) !== null ? [{ c, k, n: s!.n, ambos: !b || d.en(c, b) !== null }] : []; })
+        .sort((x, y) => Number(y.ambos) - Number(x.ambos) || x.k - y.k)[0];
+    return l ? { c: l.c, dice: `Medido en ${l.n}, a unos ${Math.max(1, Math.round(l.k))} km` } : null;
+}
+
 /** Una comuna. La tira sigue siendo la de todo Chile. */
-export function filaDeLugar(d: Diaria, comuna: number, a: Periodo, b: Periodo | null, tira: Tira | null): Fila {
+export function filaDeLugar(d: Diaria, comuna: number, a: Periodo, b: Periodo | null, tira: Tira | null, centros: Centros): Fila {
+    if (d.en(comuna, a) === null) {
+        const otra = alLado(d, comuna, a, b, centros);
+        if (otra) { const f = filaDeLugar(d, otra.c, a, b, tira, centros); return { ...f, nota: [otra.dice, f.nota].filter(Boolean).join(". ") }; }
+    }
     const h = HABLA[d.id]!, x = d.en(comuna, a), y = b && d.en(comuna, b), u = umbralDe(d, a, b);
-    if (x === null) return { id: d.id, cifra: null, unidad: SIN, nota: "", tira };
+    if (x === null) return { id: d.id, cifra: null, unidad: d.sinCobertura.has(comuna) ? "Esta fuente no cubre la comuna" : SIN, nota: "", tira };
     let nota = "";
+    const f = d.faltan(comuna, a), g = b ? d.faltan(comuna, b) : 0;
     if (b && y === null) nota = `Sin datos ${enPeriodo(b)}`;
-    else if (b && !u) nota = `${enPeriodo(b).replace(/^e/, "E")}, ${breve(h, y!)}`;
-    else if (b) { const j = juzga(x, y!, u!); nota = `${j === "parecido" ? `Parecido ${parecidoA(b)}` : `${j === "mas" ? "Más" : "Menos"} que ${enPeriodo(b)}`}: ${breve(h, y!)}`; }
-    const f = d.faltan(comuna, a);
+    else if (b) {
+        const j = u && juicioCon(x, y!, u, { a: f, b: g, largo: largoDe(a) }), antes = `${breve(h, y!)}${g ? ` con ${g} ${g === 1 ? "día" : "días"} sin dato` : ""}`;
+        nota = !j ? `${enPeriodo(b).replace(/^e/, "E")}, ${antes}` : `${j === "parecido" ? `Parecido ${parecidoA(b)}` : `${j === "mas" ? "Más" : "Menos"} que ${enPeriodo(b)}`}: ${antes}`;
+    }
     nota = [nota, f ? `${f === 1 ? "Falta" : "Faltan"} ${f} de ${largoDe(a)} días` : "", d.estimadas.has(comuna) ? "Estimado con las estaciones vecinas" : ""].filter(Boolean).join(". ");
     return { id: d.id, cifra: h.escribe(x), unidad: h.escribe(x).endsWith("°") ? h.varias : unidad(h, x), nota, tira };
 }
@@ -104,7 +122,7 @@ export function zonasDePeriodo(d: Diaria, a: Periodo, b: Periodo | null, centros
     const h = HABLA[d.id]!, l: { c: number; v: number; dice: string; juicio: Juicio | null }[] = [];
     const u = umbralDe(d, a, b);
     let hay = 0;
-    if (b && u) for (const q of compara(d.en, d.comunas, a, b, u).cuadros) { hay++; if (q.juicio !== "parecido") l.push({ c: q.comuna, v: Math.abs(q.a - q.b), dice: `${breve(h, q.a)}, antes ${h.escribe(q.b)}`, juicio: q.juicio }); }
+    if (b && u) for (const q of compara(d.en, d.faltan, d.comunas, a, b, u).cuadros) { hay++; if (q.juicio !== "parecido") l.push({ c: q.comuna, v: Math.abs(q.a - q.b), dice: `${breve(h, q.a)}, antes ${h.escribe(q.b)}`, juicio: q.juicio }); }
     else for (const c of d.comunas) { const v = d.en(c, a); if (v === null) continue; hay++; if (v > 0) l.push({ c, v, dice: breve(h, v), juicio: null }); }
     if (!hay) return null;
     const lista = l.flatMap(({ c, ...x }) => { const s = centros.get(c); return s ? [{ comuna: c, n: s.n, la: s.la, lo: s.lo, ...x }] : []; }).sort((x, y) => y.v - x.v || (x.n < y.n ? -1 : 1)), tope = lista[0]?.v || 1;

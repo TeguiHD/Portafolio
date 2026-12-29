@@ -9,6 +9,8 @@ import { Lienzo, type Pintura } from "./lienzo";
 import { lee, nodosDeChile, type Contorno } from "./malla";
 import { pintaAire, pintaCampo, pintaFlechas, pintaFuego, pintaLuz, pintaMarca, pintaRios, pintaSismos, RAMPA_LLUVIA, RAMPA_TEMPERATURA, tono, type Centros, type Rampa } from "./pinturas";
 import { Compartir } from "@/components/Compartir";
+import { diceUbicacion, LEJOS_M, SinUbicacion, useUbicacion } from "@/modules/emergencia/Ubicame";
+import { useDocumentoPropio } from "@/modules/ia/comun";
 import { conPasado, fichaDe, limitesDe, useDiarias, useIndice } from "./bitacora";
 import { Cuando } from "./Cuando";
 import { CAMBIO, deQue, enPeriodo, filaDeChile, filaDeLugar, zonasDePeriodo, type Fechas } from "./pasado";
@@ -24,7 +26,7 @@ import { Viento } from "./viento";
 import { pintaZonas, zonasDe, type Zona } from "./zonas";
 import "./mapa.css";
 
-export interface Lugar { n: string; la: number; lo: number; comuna: number }
+export interface Lugar { n: string; la: number; lo: number; comuna: number; /** Radio en metros, si el punto lo dio el equipo de la persona. */ gps?: number }
 type Centro = readonly [codigo: number, nombre: string, la: number, lo: number];
 interface Props { contorno: Contorno; centros: readonly Centro[]; norma: number }
 
@@ -47,6 +49,7 @@ const degrade = ({ rampa, desde, hasta }: { rampa: Rampa; desde: number; hasta: 
 const useQuieto = () => useSyncExternalStore((f) => { const m = matchMedia("(prefers-reduced-motion: reduce)"); m.addEventListener("change", f); addEventListener(MOVIMIENTO, f); return () => { m.removeEventListener("change", f); removeEventListener(MOVIMIENTO, f); }; }, sinMovimiento, () => true);
 
 export function Mapa({ contorno, centros, norma }: Props) {
+    useDocumentoPropio("/mapa");
     const id = useId(), recibido = useHoy(), hoy = useMemo(() => ({ ...recibido, ...vigentes(recibido, ahoraMin()) }), [recibido]), quieto = useQuieto();
     const [ver, setVer] = useState<Indicador>("fuego"), [paso, setPaso] = useState(0), [lugar, setLugar] = useState<Lugar | null>(null), [aviso, setAviso] = useState(""), [todas, setTodas] = useState(false), [corre, setCorre] = useState(false), [fechas, setFechas] = useState<Fechas | null>(null), [fondo, setFondo] = useState<Capa>("relieve"), [relaves, setRelaves] = useState<Relave[] | null>(null), [relave, setRelave] = useState<Relave | null>(null), [falta, setFalta] = useState<Falta>("nada");
     const tela = useRef<HTMLCanvasElement>(null), aire = useRef<HTMLCanvasElement>(null), panel = useRef<HTMLDivElement>(null), lectura = useRef<HTMLOutputElement>(null), raya = useRef<HTMLDivElement>(null), mapa = useRef<Lienzo | null>(null), viento = useRef<Viento | null>(null);
@@ -65,10 +68,10 @@ export function Mapa({ contorno, centros, norma }: Props) {
     const chile = useMemo(() => filasDeChile(datos, ahoraMin(), nodos, porCodigo, norma), [datos, nodos, porCodigo, norma]);
     const serie = useSerie(hoy.tiempo, lugar), hora = conHora && paso ? horas[h] : undefined, deAhora = useMemo(() => (lugar ? filasDeLugar(chile, hoy, lugar, serie, ahoraMin(), norma, hora) : hora ? chile.map((f) => (f.id === ver ? { ...f, nota: `${mayuscula(cuandoSera(hora, ahoraMin()))}. ${f.nota}` } : f)) : chile), [chile, hoy, lugar, serie, norma, hora, ver]);
     const delPeriodo = useMemo(() => (este && indice ? conPasado(indice).map((k): Fila => { const d = diarias[k]; return d ? filaDeChile(d, este, otro, porCodigo) : { id: k, cifra: null, unidad: d === null ? "No se pudo bajar" : BAJANDO, nota: "", tira: null }; }) : null), [este, otro, indice, diarias, porCodigo]);
-    const filas = useMemo(() => (delPeriodo ? (lugar ? delPeriodo.map((f) => { const d = diarias[f.id]; return d ? filaDeLugar(d, lugar.comuna, este!, otro, f.tira) : f; }) : delPeriodo) : deAhora), [delPeriodo, deAhora, lugar, diarias, este, otro]);
+    const filas = useMemo(() => (delPeriodo ? (lugar ? delPeriodo.map((f) => { const d = diarias[f.id]; return d ? filaDeLugar(d, lugar.comuna, este!, otro, f.tira, porCodigo) : f; }) : delPeriodo) : deAhora), [delPeriodo, deAhora, lugar, diarias, este, otro, porCodigo]);
 
-    // La dirección guarda lo que se ve, para poder mandarla. Se lee una vez al llegar, y otra si alguien la cambia a mano.
-    const [leida, setLeida] = useState(false), enlace = escribeEnlace({ ver, en: lugar, paso: fechas ? 0 : paso, fechas, fondo });
+    // La dirección guarda lo que se ve, para poder mandarla; de quien usó su ubicación lleva la comuna, no el punto. Se lee una vez al llegar, y otra si alguien la cambia a mano.
+    const [leida, setLeida] = useState(false), enlace = escribeEnlace({ ver, en: lugar?.gps ? (porCodigo.get(lugar.comuna) ?? null) : lugar, paso: fechas ? 0 : paso, fechas, fondo });
     useEffect(() => {
         const lee = () => {
             const v = leeEnlace(location.hash);
@@ -104,9 +107,18 @@ export function Mapa({ contorno, centros, norma }: Props) {
         }, () => setAviso("No se pudieron bajar los límites de las comunas. Vuelve a tocar."));
     }, []);
     const alPunto = useRef(alTocar);
+    const propia = useUbicacion((p) => {
+        const este = ++toque.current, m = mapa.current;
+        traeLimites().then(({ comunas }) => {
+            if (este !== toque.current) return;
+            const x = comunas.de(p.la, p.lo, 6);
+            if (!x) { propia.olvida(); setAviso("Tu ubicación queda fuera de Chile."); return; }
+            setRelave(null); setLugar({ n: x.n, la: p.la, lo: p.lo, comuna: x.c, gps: p.m }); m?.va(p.la, p.lo, p.m > LEJOS_M ? 9 : 12);
+        }, () => setAviso("No se pudieron bajar los límites de las comunas. Vuelve a intentar."));
+    });
     useEffect(() => {
         const l = tela.current!, m = new Lienzo(l, {
-            centro: [CHILE.la, CHILE.lo], zoom: l.clientWidth < 600 ? 4.1 : 4.6, contorno, url: (z, x, y) => `/api/mapa/base/${z}/${x}/${y}`, alTocar,
+            centro: [CHILE.la, CHILE.lo], zoom: l.clientWidth < 600 ? 4.1 : 4.6, contorno, url: (z, x, y) => `/api/mapa/base/${z}/${x}/${y}.gz`, alTocar,
             alMover: (x) => { const p = panel.current; if (p) { p.style.setProperty("--v0", String(enTira(x.aMundo(0, 0)[0]))); p.style.setProperty("--v1", String(enTira(x.aMundo(0, x.h)[0]))); } },
             alPasar: (la, lo) => { panel.current?.style.setProperty("--pasa", `${(enTira(la) * 100).toFixed(2)}%`); escribe.current(la, lo); },
         });
@@ -138,7 +150,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
     useEffect(() => {
         const m = mapa.current;
         if (!m) return;
-        m.capas = [...(fondo === "relaves" && relaves ? [pintaRelaves(relaves)] : []), ...pinturas, ...(relave ? [pintaMarca(relave.la, relave.lo)] : lugar ? [pintaMarca(lugar.la, lugar.lo)] : [])];
+        m.capas = [...(fondo === "relaves" && relaves ? [pintaRelaves(relaves)] : []), ...pinturas, ...(relave ? [pintaMarca(relave.la, relave.lo)] : lugar ? [pintaMarca(lugar.la, lugar.lo, lugar.gps)] : [])];
         m.pinta();
     }, [pinturas, lugar, fondo, relaves, relave]);
     // El fondo se pide cuando ya se sabe cuál es: la dirección puede traer otro.
@@ -221,10 +233,12 @@ export function Mapa({ contorno, centros, norma }: Props) {
             <div className="mp-panel" ref={panel} style={lugar ? ({ "--aqui": enTira(lugar.la) } as CSSProperties) : undefined}>
                 <form className="mp-busca" onSubmit={busca}>
                     <label htmlFor={`${id}b`}>Comuna o coordenadas</label>
+                    <button type="button" className="mp-aqui" onClick={() => { setAviso(""); propia.pide(); }}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6.500" /><circle cx="12" cy="12" r="2" /><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22" /></svg>Usar mi ubicación</button>
                     <input id={`${id}b`} name="lugar" list={`${id}l`} autoComplete="off" enterKeyHint="search" aria-describedby={`${id}a`} />
                     <datalist id={`${id}l`}>{centros.map((c) => <option key={c[0]} value={c[1]} />)}</datalist>
                     <button type="submit" className="boton lleno">Ir</button>
-                    <p id={`${id}a`} role="status">{aviso}</p>
+                    <p id={`${id}a`} role="status">{aviso || diceUbicacion(propia.u) || "Esta página no manda tu ubicación exacta."}</p>
+                    <SinUbicacion {...propia} otra="También puedes escribir tu comuna." />
                 </form>
                 <div className="mp-donde"><h2>{lugar ? lugar.n : "Todo Chile"}</h2>{lugar && <button type="button" className="boton linea" onClick={vuelve}>Todo Chile</button>}<Compartir ruta={`/mapa${enlace}`} titulo={`${NOMBRES[ver]} en ${lugar?.n ?? "Chile"}`} /></div>
                 {lugar && <p className="mp-sitio">{sitio?.de === lugar ? sinCortes(sitio.dice) : ""}</p>}
@@ -246,7 +260,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
                                     {!lugar && zonas && <><p>{zonas.regla}{hora ? `, ${cuandoSera(hora, ahoraMin())}` : ""}: {zonas.lista.length ? <b>{zonas.lista.length === 1 ? "una comuna" : `${zonas.lista.length} comunas`}</b> : "ninguna comuna"}</p>
                                     {zonas.lista.length > 0 && <ul>{(todas ? zonas.lista : zonas.lista.slice(0, 5)).map((z) => <li key={z.comuna}><button type="button" onClick={() => alZona(z)}><span>{z.n}{typeof z.g === "number" && <small>{z.g < 1 ? "Nadie" : mayuscula(diceGente(z.g))} a menos de {ver === "fuego" ? 5 : 50} km</small>}</span>{z.dice}</button></li>)}</ul>}
                                     {zonas.lista.length > 5 && <button type="button" className="mp-mas" aria-expanded={todas} onClick={() => setTodas(!todas)}>{todas ? "Ver menos" : `Ver las ${zonas.lista.length}`}</button>}</>}
-                                    {f.id === "fuego" && !este && <p className="mp-llama">Si ves fuego, llama al <a href="tel:130">130</a> de CONAF o al <a href="tel:132">132</a> de Bomberos.</p>}
+                                    {f.id === "fuego" && !este && <p className="mp-llama">Si ves fuego, llama al <a href="tel:132">132</a> de Bomberos. Si no contestan, al <a href="tel:130">130</a> de CONAF.</p>}
                                     {este ? diaria && <p className="mp-origen"><a href={diaria.fuente.url} target="_blank" rel="noopener noreferrer">{diaria.fuente.n}</a>{este.de === este.a && diaria.dia !== "chile" ? `. El día va de ${diaria.dia === "lluvia" ? "8 a 8 de la mañana" : "21 a 21 horas"}` : ""}{este.a >= diaria.provisorio ? ". Lo más nuevo puede corregirse" : ""}</p>
                                         : <p className="mp-origen"><a href={ORIGENES[f.id].url} target="_blank" rel="noopener noreferrer">{ORIGENES[f.id].n}</a>{vista ? `, ${conHora ? "calculado" : "dato de"} ${conHora ? cuando(vista, ahoraMin()) : cuando(vista, ahoraMin()).replace(/^a /, "")}` : ""}</p>}
                                 </div>

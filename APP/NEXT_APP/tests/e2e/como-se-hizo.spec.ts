@@ -32,8 +32,10 @@ test.describe("en el sitio", () => {
     test("/como-se-hizo: el método en cuatro pasos, una ficha por producto y el estudio de cada herramienta", async ({ page }) => {
         await page.goto("/como-se-hizo");
         await expect(page.locator(".cs-metodo > li")).toHaveCount(METODO.length);
-        // Con IA, y después índice, herramientas, servicios y el sitio.
-        await expect(page.locator(".cs-ficha")).toHaveCount(5);
+        // Índice, herramientas, servicios y el sitio: cerradas al llegar, y se leen enteras al abrirlas.
+        await expect(page.locator(".cs-ficha")).toHaveCount(4); await expect(page.locator(".cs-ficha:visible")).toHaveCount(0);
+        for (const fila of await page.locator(".cs-partes .fl h3 button").all()) await fila.click();
+        await expect(page.locator(".cs-ficha:visible")).toHaveCount(4);
         expect(problemas("/como-se-hizo", await page.locator("main").innerText())).toEqual([]);
         // Las públicas del catálogo (el panel puede ocultar alguna): cada enlace va al estudio de una herramienta que existe.
         const hrefs = await page.locator(".cs-herramientas a").evaluateAll((as) => as.map((a) => a.getAttribute("href") ?? ""));

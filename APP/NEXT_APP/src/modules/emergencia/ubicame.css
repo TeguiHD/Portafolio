@@ -1,0 +1,5 @@
+/* Pedir la ubicación (prefijo ub-). El aviso va encima de lo que sigue: aparece y se va sin mover la página. */
+.ub-voz { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ub-falla { position: absolute; z-index: 4; top: calc(100% + 4px); left: 0; right: 0; display: grid; gap: 12px; padding: 16px; border: 1.5px solid var(--linea-2); border-radius: 12px; background: var(--sup); color: var(--txt); box-shadow: 0 14px 34px -14px #0009; }
+.ub-falla p { margin: 0; font-size: 16px; line-height: 1.45; text-wrap: pretty; } .ub-falla > div { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ub-nativo { padding: 11px 16px; border: 1.5px solid var(--boton); border-radius: 10px; background: #ffc65c; color: #2b1a02; font-size: 16px; font-weight: 600; }

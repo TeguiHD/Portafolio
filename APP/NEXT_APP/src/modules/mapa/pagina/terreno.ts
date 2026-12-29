@@ -50,7 +50,8 @@ export function claveDe(c: Capa, t: Tema): { escala: string; marcas: string[] } 
 }
 const TSUNAMI: Record<Tema, string> = { claro: "#b0308a", oscuro: "#f08ad0" }, ENCUENTRO: Record<Tema, string> = { claro: "#0d6b3f", oscuro: "#6fe0a4" }, PROTEGIDA: Record<Tema, string> = { claro: "#2f6f4e", oscuro: "#7fd0a2" };
 
-const url = (capa: string, z: number, x: number, y: number) => `/api/mapa/capa/${capa}/${z}/${x}/${y}`, MAX = 80, ESPERA = 10_000, LADO = 256;
+type Extension = "png" | "gz";
+const url = (capa: string, z: number, x: number, y: number, e: Extension) => `/api/mapa/capa/${capa}/${z}/${x}/${y}.${e}`, MAX = 80, ESPERA = 10_000, LADO = 256;
 const pareja = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
 /** Cuánto falta de lo que está a la vista. Un hueco sin aviso se leería como «aquí no hay nada». */
@@ -61,7 +62,7 @@ class Bodega<T> {
     private readonly t = new Map<string, { v?: T | null; falla?: boolean }>();
     /** Se pone en cero al empezar a dibujar y se mira al terminar. */
     falta: Falta = "nada";
-    constructor(private readonly capa: string, private readonly abre: (r: Response) => Promise<T>, private readonly avisa: () => void) {}
+    constructor(private readonly capa: string, private readonly extension: Extension, private readonly abre: (r: Response) => Promise<T>, private readonly avisa: () => void) {}
     ve(z: number, x: number, y: number): T | null | undefined { return this.t.get(`${z}/${x}/${y}`)?.v; }
     pide(z: number, x: number, y: number): T | null | undefined {
         const k = `${z}/${x}/${y}`, ya = this.t.get(k);
@@ -70,7 +71,7 @@ class Bodega<T> {
         const n: { v?: T | null; falla?: boolean } = {};
         this.t.set(k, n);
         if (this.t.size > MAX) this.t.delete(this.t.keys().next().value!);
-        fetch(url(this.capa, z, x, y)).then(async (r) => { if (!r.ok && r.status !== 404) throw new Error(String(r.status)); n.v = r.status === 200 ? await this.abre(r) : null; this.avisa(); })
+        fetch(url(this.capa, z, x, y, this.extension)).then(async (r) => { if (!r.ok && r.status !== 404) throw new Error(String(r.status)); n.v = r.status === 200 ? await this.abre(r) : null; this.avisa(); })
             .catch(() => { n.falla = true; this.avisa(); setTimeout(() => { this.t.delete(k); this.avisa(); }, ESPERA); });
         return undefined;
     }
@@ -78,7 +79,7 @@ class Bodega<T> {
 
 function malla(capa: keyof typeof COLOR, avisa: () => void, alFaltar: (f: Falta) => void): Relleno {
     let hoja: HTMLCanvasElement | undefined;
-    const de = (t: Tema) => new Bodega<ImageBitmap>(capa, async (r) => createImageBitmap(repinta(new Uint8Array(await r.arrayBuffer()), (v) => COLOR[capa](v, t))), avisa), bodegas: Partial<Record<Tema, Bodega<ImageBitmap>>> = {};
+    const de = (t: Tema) => new Bodega<ImageBitmap>(capa, "png", async (r) => createImageBitmap(repinta(new Uint8Array(await r.arrayBuffer()), (v) => COLOR[capa](v, t))), avisa), bodegas: Partial<Record<Tema, Bodega<ImageBitmap>>> = {};
     return {
         sinVerde: capa !== "sombra",
         pinta(c, m, W, H) {
@@ -112,7 +113,7 @@ function traza(l: Figura[] | undefined): Path2D {
     return p;
 }
 function zonas(capa: "tsunami" | "protegidas", zmin: number, zmax: number, avisa: () => void, alFaltar: (f: Falta) => void): Relleno {
-    const b = new Bodega<Zonas>(capa, async (r) => { const l = leeTesela(await abreGz(r), new Set(["area", "via", "encuentro"]), new Set()); return { area: traza(l.area), via: traza(l.via), puntos: (l.encuentro ?? []).flatMap((f) => f.trazos.map((t): [number, number] => [t.xy[0]!, t.xy[1]!])) }; }, avisa);
+    const b = new Bodega<Zonas>(capa, "gz", async (r) => { const l = leeTesela(await abreGz(r), new Set(["area", "via", "encuentro"]), new Set()); return { area: traza(l.area), via: traza(l.via), puntos: (l.encuentro ?? []).flatMap((f) => f.trazos.map((t): [number, number] => [t.xy[0]!, t.xy[1]!])) }; }, avisa);
     return {
         sinVerde: true,
         pinta(c, m, W, H) {
@@ -151,7 +152,7 @@ const guardadas = new Map<string, Promise<Malla | null>>();
 export const consulta = (capa: "altura" | "personas") => (z: number, x: number, y: number): Promise<Malla | null> => {
     const k = `${capa}/${z}/${x}/${y}`, ya = guardadas.get(k);
     if (ya) return ya;
-    const p = fetch(url(capa, z, x, y)).then(async (r) => { if (r.status === 200) return leeMalla(new Uint8Array(await r.arrayBuffer())); if (r.status === 204) return null; throw new Error(String(r.status)); });
+    const p = fetch(url(capa, z, x, y, "png")).then(async (r) => { if (r.status === 200) return leeMalla(new Uint8Array(await r.arrayBuffer())); if (r.status === 204) return null; throw new Error(String(r.status)); });
     guardadas.set(k, p); p.catch(() => guardadas.delete(k));
     if (guardadas.size > 60) guardadas.delete(guardadas.keys().next().value!);
     return p;

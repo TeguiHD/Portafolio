@@ -35,7 +35,9 @@ export interface Ficha {
     umbral: { absoluto: number; relativo: number; dias: number } | null;
     primero: string; hasta: string; provisorio: string; fuente: string; enlace: string; nota: string;
     /** Comunas cuya cifra es una estimación y no una medición propia. */
-    estimadas: number[]; trozos: Trozo[];
+    estimadas: number[];
+    /** Comunas que la fuente no mira: su hueco no es un cero ni un atraso. */
+    sinCobertura?: number[]; trozos: Trozo[];
 }
 export interface Indice { v: 1; comunas: { codigo: number; nombre: string; region: number }[]; indicadores: Partial<Record<Clave, Ficha>> }
 

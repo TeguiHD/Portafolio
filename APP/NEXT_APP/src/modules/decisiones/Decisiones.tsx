@@ -7,6 +7,7 @@ import { fechaLarga } from "@/lib/fallas";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
+import { Fila } from "@/modules/registro/Fila";
 import { Franja } from "./Franja";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/fallas/fallas.css";
@@ -29,35 +30,23 @@ export function Decisiones() {
                 <section id="inicio" className="sm-cab" aria-labelledby="de-titulo">
                     <div className="ancho">
                         <h1 id="de-titulo">{TITULO}</h1>
-                        <p className="sm-desc"><Link href="/como-se-hizo#ia">Hice este sitio con IA</Link>. Con ella, hacer una página, un juego o un modelo 3D dejó de ser lo difícil. Queda lo otro: qué comparar, qué medir y qué dejar fuera. Y responder cuando sale mal, que está en <Link href="/fallas">lo que ha fallado</Link>.</p>
+                        <p className="sm-desc">Qué comparé, qué medí y qué me haría cambiar de idea. Aparte cuento <Link href="/como-se-hizo#ia">cómo uso la IA</Link> y <Link href="/fallas">lo que ha fallado</Link>.</p>
                     </div>
                 </section>
                 <div className="ancho fa-lista">
-                    {DECISIONES.map((d) => {
-                        const reparto = d.franja ? <Franja {...d.franja} /> : null, alFinal = d.id === "examen-a-ciegas";
-                        return (
-                            <article key={d.id} id={d.id} aria-labelledby={`${d.id}-t`}>
-                                <p className="fa-fecha"><time dateTime={d.fecha}>{fechaLarga(d.fecha, "es")}</time></p>
-                                <div>
-                                    <h2 id={`${d.id}-t`}>{d.pregunta}</h2>
-                                    <p>{d.contexto}</p>
-                                    {alFinal ? null : reparto}
-                                    <ul className="de-op">
-                                        {d.opciones.map((o) => (
-                                            <li key={o.nombre} data-elegida={o.elegida}>
-                                                <h3>{o.nombre}{o.elegida ? <span> (lo que elegí)</span> : null}</h3><p>{o.que}</p>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    {alFinal ? reparto : null}
-                                    {d.costo ? <><h3>Qué me costó</h3><p>{d.costo}{d.id === "paginas-guardadas" ? <> El 26 de diciembre <Link href="/fallas#programas-viejos">entregó programas viejos durante 23 minutos</Link>.</> : null}</p></> : null}
-                                    {d.cambiaria ? <><h3>Qué me haría cambiarla</h3><p>{d.cambiaria}</p></> : null}
-                                    {d.comprobar ? <><h3 id={`${d.id}-c`}>Para comprobarlo, dos veces: la clave cambia</h3><pre role="region" aria-labelledby={`${d.id}-c`} tabIndex={0}><code translate="no">{d.comprobar}</code></pre></> : null}
-                                    <p className="de-ver">{d.ver.map((v) => (v.href.startsWith("/") ? <Link key={v.href} href={v.href}>{v.texto}</Link> : <a key={v.href} href={v.href} target="_blank" rel="noopener noreferrer">{v.texto}</a>))}</p>
-                                </div>
-                            </article>
-                        );
-                    })}
+                    {DECISIONES.map((d) => (
+                        <Fila key={d.id} id={d.id} titulo={d.pregunta} lado={<time dateTime={d.fecha}>{fechaLarga(d.fecha, "es")}</time>} bajada={<p>{d.respuesta}</p>}>
+                            <div>
+                                {d.contexto ? <p>{d.contexto}</p> : null}
+                                <ul className="de-op">{d.opciones.map((o) => <li key={o.nombre} data-elegida={o.elegida}><b>{o.nombre}{o.elegida ? <span> (lo que elegí)</span> : null}</b><p>{o.que}</p></li>)}</ul>
+                                {d.franja ? <Franja {...d.franja} /> : null}
+                                {d.costo ? <p><b>Qué me costó.</b> {d.costo}{d.id === "paginas-guardadas" ? <> El 26 de diciembre <Link href="/fallas#programas-viejos">entregó programas viejos durante 23 minutos</Link>.</> : null}</p> : null}
+                                {d.cambiaria ? <p><b>Qué me haría cambiarla.</b> {d.cambiaria}</p> : null}
+                                {d.comprobar ? <><p id={`${d.id}-c`}><b>Para comprobarlo,</b> córrelo dos veces: la clave cambia.</p><pre role="region" aria-labelledby={`${d.id}-c`} tabIndex={0}><code translate="no">{d.comprobar}</code></pre></> : null}
+                                <p className="de-ver">{d.ver.map((v) => (v.href.startsWith("/") ? <Link key={v.href} href={v.href}>{v.texto}</Link> : <a key={v.href} href={v.href} target="_blank" rel="noopener noreferrer">{v.texto}</a>))}</p>
+                            </div>
+                        </Fila>
+                    ))}
                 </div>
                 <div className="ancho fa-fin">
                     <p>El estudio de cada parte del sitio está en <Link href="/como-se-hizo">Cómo se hizo</Link>.</p>

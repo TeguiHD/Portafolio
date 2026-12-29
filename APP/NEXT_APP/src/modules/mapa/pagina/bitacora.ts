@@ -45,9 +45,9 @@ export const archivosDe = (f: Ficha, periodos: readonly Periodo[]) => f.trozos.f
 export function armaDiaria(id: Indicador, f: Ficha, tablas: readonly Tabla[], comunas: readonly number[]): Diaria {
     const valor = lector(tablas), hechos = new Map<string, Map<number, number | null>>();
     return {
-        id, umbral: f.umbral, fuente: { n: f.fuente, url: f.enlace }, desde: aDia(f.primero)!, hasta: aDia(f.hasta)!, provisorio: aDia(f.provisorio)!, estimadas: new Set(f.estimadas), dia: f.dia, comunas,
+        id, umbral: f.umbral, fuente: { n: f.fuente, url: f.enlace }, desde: aDia(f.primero)!, hasta: aDia(f.hasta)!, provisorio: aDia(f.provisorio)!, estimadas: new Set(f.estimadas), sinCobertura: new Set(f.sinCobertura), dia: f.dia, comunas,
         en: (c, p) => { const k = `${p.de} ${p.a}`; let m = hechos.get(k); if (!m) hechos.set(k, (m = new Map())); let v = m.get(c); if (v === undefined) m.set(c, (v = resume(valor, c, p, f.resumen))); return v; },
-        faltan: (c, p) => (f.resumen === "suma" ? faltan(valor, c, p) : 0),
+        faltan: (c, p) => (f.resumen === "promedio" ? 0 : faltan(valor, c, p)),
     };
 }
 

@@ -22,6 +22,7 @@ for (const [ruta, h1, otra, idioma] of [["/fallas", "Lo que ha fallado", "/en/in
         await expect(page.locator('main a[href*="/blob/main/"]')).toHaveCount(FALLAS.length);
         await sinDesborde(page, ruta);
         await page.goto(`${ruta}#${FALLAS[4]!.id}`); await expect(page.locator(`#${FALLAS[4]!.id} h2`)).toBeInViewport();
+        await expect(page.locator(`#${FALLAS[4]!.id} .fl-cuerpo p`).first()).toBeVisible(); await expect(page.locator(`#${FALLAS[5]!.id} .fl-cuerpo p`).first()).toBeHidden();
     });
 }
 

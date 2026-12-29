@@ -10,8 +10,8 @@ import { problemas } from "./como-se-hizo-textos";
 const CAMPOS = ["para", "reviso", "funciona", "comprueba"] as const;
 const textos = () => [
     ...Object.entries(ESTUDIOS_HERRAMIENTAS).flatMap(([slug, e]) => CAMPOS.map((c) => [`${slug}.${c}`, e[c]] as const)),
-    ...[CON_IA.resumen, ...CON_IA.filas.map((f) => f.texto)].map((t, i) => [`conIa.${i}`, t] as const),
-    ...METODO.flatMap((m) => [[`metodo.${m.paso}`, `${m.texto} ${m.ejemplo}`] as const]),
+    ...[CON_IA.resumen, ...CON_IA.filas.map((f) => f.puntos.join(" "))].map((t, i) => [`conIa.${i}`, t] as const),
+    ...METODO.flatMap((m) => [[`metodo.${m.paso}`, m.texto] as const]),
 ];
 
 test.describe("«Cómo se hizo»: los datos", () => {

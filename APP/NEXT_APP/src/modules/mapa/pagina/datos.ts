@@ -53,7 +53,7 @@ export function useHoy(): Recibido {
 const guardados = new Map<string, Promise<Campo>>();
 /** Un campo del pronóstico a una hora. Se guarda: mover la hora de ida y vuelta no lo vuelve a pedir. */
 export function campo(t: CabeceraTiempo, k: ClaveCapa, h: number): Promise<Campo> {
-    const ruta = `/api/mapa/tiempo?v=${t.v}&k=${k}&h=${h}`, ya = guardados.get(ruta);
+    const ruta = `/api/mapa/tiempo/${t.v}/${k}-${h}.gz`, ya = guardados.get(ruta);
     if (ya) return ya;
     const p = fetch(ruta).then(async (r) => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return abreCampo(t, t.capas.find((c) => c.k === k)!, (await abreGz(r)).buffer); });
     guardados.set(ruta, p);
