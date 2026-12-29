@@ -5,6 +5,7 @@ import { gunzipSync, gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { escribeMundo, leeMundo } from "../../src/modules/mapa/pagina/enlace";
 import { abreCampo, lee } from "../../src/modules/mapa/pagina/malla";
+import { deAhora } from "../../src/modules/mapa/pagina/filas";
 import { diceTiempo, filasDelMundo } from "../../src/modules/mapa/pagina/planeta/filas";
 import { orilla, RAMPA_TEMPERATURA_MUNDO, tono } from "../../src/modules/mapa/pagina/pinturas";
 import { ANTES, esquinas, guardaLluvia, PASOS, POR_PASO, POR_PUNTO, PUNTOS, type Mundo } from "../../src/modules/mapa/planeta/tiempo";
@@ -75,10 +76,19 @@ test("las filas dicen dónde y cuánto; sin pronóstico lo dicen, y nunca con un
     for (const [t, unidad] of [[undefined, "Bajando…"], [null, "Sin datos por ahora"], [{ ...e, estado: "sin-dato", tiempo: null, dice: "No hay." } as const, "Sin datos por ahora"]] as const) for (const x of filasDelMundo(undefined, T, t).filter((y) => ["temperatura", "viento", "lluvia"].includes(y.id))) expect(x).toMatchObject({ cifra: null, unidad, items: [], rayas: [] });
 });
 
+test("«ahora» es la hora más cercana; en la lluvia, el tramo que está pasando", () => {
+    const h = [0, 180, 360, 540];
+    for (const [t, cerca, cae] of [[0, 0, 1], [89, 0, 1], [90, 1, 1], [175, 1, 1], [180, 1, 2], [269, 1, 2], [271, 2, 2], [539, 3, 3], [540, 3, 3], [900, 3, 3], [-50, 0, 0]] as const) expect([deAhora(h, t), deAhora(h, t, "lluvia")], `minuto ${t}`).toEqual([cerca, cae]);
+    expect(deAhora([], 5)).toBe(0);
+    // A las 11:55 la fila dice la temperatura de las 12:00 y no la de las 9:00.
+    const T = CORRIDA / MIN + 355, m = planeta([{ la: -20, lo: -70, hora: 1, t: 16 }, { la: -20, lo: -70, hora: 2, t: 41 }]), e = { estado: "al-dia", fuente: "", respaldo: false, hasta: 0, dice: "", tiempo: resumenDe(m, CIUDADES) } as const;
+    expect(filasDelMundo(undefined, T, e).find((f) => f.id === "temperatura")).toMatchObject({ cifra: "41°" });
+});
+
 test("lo que se dice de un punto: el viento se nombra por de dónde viene", () => {
     const T = CORRIDA / MIN + 5, m = planeta([{ la: 10, lo: 10, hora: 0, u: 0, v: 30 }, { la: 20, lo: 20, hora: 0, u: -20, v: -20 }, { la: 30, lo: 30, hora: 0, u: 1, v: 0 }, { la: 40, lo: 40, hora: 0, mm: 2.5, t: -0.2 }]), v = campo(m, "viento", 0), en = (la: number, lo: number) => ({ la, lo });
     expect(diceTiempo("viento", v, en(0, 0), null, T)).toBe("Viento del oeste, 20 km/h ahora, según el pronóstico."); expect(diceTiempo("viento", v, en(10, 10), null, T)).toContain("Viento del sur, 30"); expect(diceTiempo("viento", v, en(20, 20), null, T)).toContain("Viento del noreste, 28"); expect(diceTiempo("viento", v, en(30, 30), null, T)).toContain("Casi sin viento");
-    expect(diceTiempo("lluvia", campo(m, "lluvia", 0), en(40, 40), T + 60, T)).toMatch(/^2,5 mm de lluvia en 3 horas hoy a las \d/); expect(diceTiempo("lluvia", campo(m, "lluvia", 0), en(0, 0), null, T)).toContain("Sin lluvia ahora"); expect(diceTiempo("temperatura", campo(m, "temperatura", 0), en(40, 40), null, T), "nunca «−0°»").toMatch(/^0° ahora/);
+    expect(diceTiempo("lluvia", campo(m, "lluvia", 0), en(40, 40), T + 60, T)).toMatch(/^2,5 mm de lluvia en las 3 horas hasta hoy a las \d/); expect(diceTiempo("lluvia", campo(m, "lluvia", 0), en(0, 0), null, T)).toContain("Sin lluvia ahora"); expect(diceTiempo("temperatura", campo(m, "temperatura", 0), en(40, 40), null, T), "nunca «−0°»").toMatch(/^0° ahora/);
 });
 
 test("el enlace lleva qué se mira, dónde y a qué hora; la capa que da la vuelta no se apaga en el borde", () => {

@@ -175,6 +175,6 @@ test("el tiempo del mundo: los extremos, un punto cualquiera y las horas, y el e
 
 test("un toque en el mapa dice qué se pronostica ahí", async ({ page }) => {
     await abre(page, "#mundo=lluvia"); await expect(page.locator(".mp-hora")).toBeVisible(); const b = (await page.locator(".mp-tela").boundingBox())!;
-    await page.waitForTimeout(500); await page.mouse.click(b.x + b.width * 0.4, b.y + b.height * 0.4); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("6,0 mm de lluvia en 3 horas ahora"); await expect(titulo(page)).toHaveText(/^-?\d+\.\d\d, -?\d+\.\d\d$/);
+    await page.waitForTimeout(500); await page.mouse.click(b.x + b.width * 0.4, b.y + b.height * 0.4); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("6,0 mm de lluvia en estas 3 horas, según el pronóstico."); await expect(titulo(page)).toHaveText(/^-?\d+\.\d\d, -?\d+\.\d\d$/);
     await page.getByRole("button", { name: "Todo el mundo" }).click(); await expect(titulo(page)).toHaveText("Todo el mundo"); expect(hash(page)).toBe("#mundo=lluvia");
 });

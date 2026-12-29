@@ -111,6 +111,15 @@ export function filasDeChile(d: Datos, ahora: Minuto, nodos: readonly Nodo[], ce
     return INDICADORES.map((id) => una[id]());
 }
 
+/**
+ * Qué hora del pronóstico vale por «ahora»: la más cercana, que puede ser la que viene. La lluvia es la que cae en las tres horas que terminan en la
+ * suya, así que la de ahora es la primera que todavía no termina.
+ */
+export function deAhora(horas: readonly Minuto[], ahora: Minuto, k: "lluvia" | (string & {}) = ""): number {
+    const viene = horas.findIndex((h) => h > ahora), i = viene < 0 ? horas.length - 1 : viene;
+    return Math.max(0, k === "lluvia" || i === 0 || horas[i]! - ahora <= ahora - horas[i - 1]! ? i : i - 1);
+}
+
 const RUMBOS = ["del norte", "del noreste", "del este", "del sureste", "del sur", "del suroeste", "del oeste", "del noroeste"] as const;
 /** El viento se nombra por el lado de donde viene; el dato trae hacia dónde sopla. */
 export const desde = (hacia: number) => RUMBOS[Math.round(((hacia + 180) % 360) / 45) % 8]!;
@@ -121,8 +130,8 @@ export interface Sitio { la: number; lo: number; comuna: number | null }
 
 /** Las mismas filas, sobre un lugar. La tira sigue siendo la de todo Chile: el lugar queda marcado en ella. */
 export function filasDeLugar(chile: readonly Fila[], d: Datos, s: Sitio, serie: SerieTiempo | null | undefined, ahora: Minuto, norma: number, /** La hora elegida del pronóstico. */ hora: Minuto = ahora): Fila[] {
-    const lejos = (x: { la: number; lo: number }) => km(s.la, s.lo, x.la, x.lo), en = (m: Minuto) => (serie ? Math.max(0, serie.horas.findLastIndex((h) => h <= m)) : 0), i = en(ahora), j = en(hora);
-    const mayor = (l: readonly number[]) => l.reduce((a, v, k) => (k > i && v > l[a]! ? k : a), Math.min(i + 1, l.length - 1));
+    const lejos = (x: { la: number; lo: number }) => km(s.la, s.lo, x.la, x.lo), i = deAhora(serie?.horas ?? [], ahora), viene = deAhora(serie?.horas ?? [], ahora, "lluvia"), elegida = hora === ahora ? -1 : (serie?.horas.indexOf(hora) ?? -1), j = elegida < 0 ? i : elegida;
+    const mayor = (l: readonly number[]) => l.reduce((a, v, k) => (k >= viene && v > l[a]! ? k : a), viene);
     const una: Record<Indicador, () => Omit<Fila, "id" | "tira">> = {
         fuego() {
             const c = masCercano(s.la, s.lo, d.hoy?.lugares ?? []);
@@ -138,14 +147,14 @@ export function filasDeLugar(chile: readonly Fila[], d: Datos, s: Sitio, serie: 
         temperatura() {
             if (!serie) return nada("temperatura", serie);
             const resto = serie.temperatura.slice(i), alta = Math.max(...resto), baja = Math.min(...resto);
-            return { cifra: grados(serie.temperatura[j]!), unidad: j === i ? "ahora" : cuandoSera(serie.horas[j]!, ahora), nota: `Entre ${grados(baja)} y ${grados(alta)} en las próximas 48 horas` };
+            return { cifra: grados(serie.temperatura[j]!), unidad: elegida < 0 ? "ahora" : cuandoSera(serie.horas[j]!, ahora), nota: `Entre ${grados(baja)} y ${grados(alta)} en las próximas 48 horas` };
         },
         lluvia() {
             if (!serie) return nada("lluvia", serie);
             // Cada valor es la lluvia de las tres horas que terminan en esa hora.
-            const resto = serie.lluvia.slice(i + 1), total = resto.reduce((a, b) => a + b, 0), k = resto.findIndex((v) => v >= 0.2);
-            if (j > i) return { cifra: serie.lluvia[j]! >= 0.2 ? uno(serie.lluvia[j]!) : "0", unidad: "mm en 3 horas", nota: `${total >= 0.2 ? uno(total) : "0"} mm en 48 horas` };
-            return { cifra: total >= 0.2 ? uno(total) : "0", unidad: "mm en 48 horas", nota: k < 0 ? "No se espera lluvia" : `Parte ${cuandoSera(serie.horas[i + 1 + k]! - 180, ahora)}` };
+            const resto = serie.lluvia.slice(viene), total = resto.reduce((a, b) => a + b, 0), k = resto.findIndex((v) => v >= 0.2);
+            if (elegida >= 0) return { cifra: serie.lluvia[j]! >= 0.2 ? uno(serie.lluvia[j]!) : "0", unidad: "mm en 3 horas", nota: `${total >= 0.2 ? uno(total) : "0"} mm en 48 horas` };
+            return { cifra: total >= 0.2 ? uno(total) : "0", unidad: "mm en 48 horas", nota: k < 0 ? "No se espera lluvia" : `Parte ${cuandoSera(serie.horas[viene + k]! - 180, ahora)}` };
         },
         aire() {
             const c = masCercano(s.la, s.lo, d.aire?.estaciones.filter(mp25) ?? []), m = c && mp25(c.x);

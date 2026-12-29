@@ -7,7 +7,7 @@ import type { DeTiempo } from "../../planeta/tiempo-capas";
 import type { Vigente } from "../../planeta/tipos";
 import type { Minuto } from "../../tipos";
 import { DE_CERCA, escribeMundo, escribePunto, leeMundo } from "../enlace";
-import { BAJANDO, cuando } from "../filas";
+import { BAJANDO, cuando, deAhora } from "../filas";
 import type { Escala } from "../Horas";
 import type { Lienzo, Pintura } from "../lienzo";
 import type { Campo } from "../malla";
@@ -61,8 +61,8 @@ export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean): Mundo
     // Quien mira Chile también tiene que ver un aviso de tsunami. Se pide al final, cuando lo suyo ya bajó.
     useEffect(() => { const t = setTimeout(() => setTarde(true), 4000); return () => clearTimeout(t); }, []);
     const conTiempo = esDeTiempo(ver) ? ver : null, pronostico = useTiempoMundo(ver !== null), [paso, setPaso] = useState(0), [corre, setCorre] = useState(false);
-    // La corrida trae horas que ya pasaron: se parte en la de ahora.
-    const t = pronostico?.tiempo ?? null, base = t ? Math.max(0, t.horas.findLastIndex((h) => h <= ahoraMin())) : 0, horas = useMemo(() => t?.horas.slice(base, base + DOS_DIAS) ?? [], [t, base]), cual = Math.min(paso, Math.max(0, horas.length - 1));
+    // La corrida trae horas que ya pasaron: se parte en la de ahora, que en la lluvia no es la misma.
+    const t = pronostico?.tiempo ?? null, deCual = (k: VerMundo | null) => deAhora(t?.horas ?? [], ahoraMin(), k ?? ""), base = deCual(ver), horas = useMemo(() => t?.horas.slice(base, base + DOS_DIAS) ?? [], [t, base]), cual = Math.min(paso, Math.max(0, horas.length - 1));
     const campo = useCampoMundo(t?.v ?? null, conTiempo, base + cual) ?? null, ultimo = horas.length - 1, andando = corre && cual < ultimo;
     useEffect(() => {
         if (!andando || !t || !conTiempo) return;
@@ -73,7 +73,7 @@ export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean): Mundo
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [andando, conTiempo, ultimo]);
     // La fila que se mira y su lista son de la hora elegida; las demás, de ahora.
-    const filas = useMemo(() => (ver ? filasDelMundo(datos, ahoraMin(), pronostico, base).map((f) => (f.id === conTiempo && cual ? filasDelMundo(datos, ahoraMin(), pronostico, base + cual).find((x) => x.id === f.id)! : f)) : []), [ver, datos, pronostico, base, conTiempo, cual]), items = filas.find((f) => f.id === ver)?.items;
+    const filas = useMemo(() => (ver ? filasDelMundo(datos, ahoraMin(), pronostico).map((f) => (f.id === conTiempo && cual ? filasDelMundo(datos, ahoraMin(), pronostico, base + cual).find((x) => x.id === f.id)! : f)) : []), [ver, datos, pronostico, base, conTiempo, cual]), items = filas.find((f) => f.id === ver)?.items;
     // El enlace lleva el punto y no el nombre: al abrirlo, vale lo que haya ahí. Un ciclón pudo moverse.
     const punto = en?.z ? (en as Punto) : null, elegido = useMemo(() => (en && !en.z && items && !conTiempo ? itemCerca(items, (x) => km(en.la, en.lo, x.la, x.lo), ver === "graves" ? 300 : 60) : null), [en, items, ver, conTiempo]);
 
@@ -124,7 +124,7 @@ export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean): Mundo
         // De quien usó su ubicación va la zona, no el punto.
         enlace: ver ? escribeMundo({ ver, ...(conTiempo && cual > 0 && { paso: cual }), en: elegido ?? (punto?.gps === undefined ? en : { la: Math.round(punto.la * 10) / 10, lo: Math.round(punto.lo * 10) / 10 }) }) : "",
         // Entre temperatura, viento y lluvia se conservan el lugar y la hora: es lo que se compara.
-        ve: (x) => { setVer(x); setCorre(false); if (!(esDeTiempo(x) && conTiempo)) { setEn(null); setPaso(0); } },
+        ve: (x) => { setVer(x); setCorre(false); if (!(esDeTiempo(x) && conTiempo)) { setEn(null); setPaso(0); } else if (cual) setPaso(Math.max(0, base + cual - deCual(x))); },
         elige: (i) => { setEn({ la: i.la, lo: i.lo, ...(conTiempo && { z: i.zoom, n: i.n }) }); mapa.current?.va(i.la, i.lo, Math.max(i.zoom, Math.min(mapa.current.z, i.zoom + 2))); },
         cierra: () => { setVer(null); setEn(null); setPaso(0); setCorre(false); },
     };

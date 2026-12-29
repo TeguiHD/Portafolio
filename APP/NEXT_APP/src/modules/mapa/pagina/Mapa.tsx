@@ -4,7 +4,7 @@ import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, use
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
 import { sinCortes } from "@/lib/sin-cortes";
 import { campo, traeLimites, useCampo, useHoy, useSerie, type Limites } from "./datos";
-import { BAJANDO, cuando, cuandoSera, filasDeChile, filasDeLugar, grados, mayuscula, NOMBRES, num, uno, vigentes, type Fila, type Indicador } from "./filas";
+import { BAJANDO, cuando, cuandoSera, deAhora as indiceDeAhora, filasDeChile, filasDeLugar, grados, mayuscula, NOMBRES, num, uno, vigentes, type Fila, type Indicador } from "./filas";
 import { Lienzo, type Pintura } from "./lienzo";
 import { lee, nodosDeChile, type Contorno } from "./malla";
 import { pintaAire, pintaCampo, pintaFlechas, pintaFuego, pintaLuz, pintaMarca, pintaRios, pintaSismos, RAMPA_LLUVIA, RAMPA_TEMPERATURA, type Centros } from "./pinturas";
@@ -67,8 +67,8 @@ export function Mapa({ contorno, centros, norma }: Props) {
     const porCodigo: Centros = useMemo(() => new Map(centros.map(([k, n, la, lo]) => [k, { n, la, lo }])), [centros]);
 
     // El pronóstico trae una hora ya empezada: se parte en la que corresponde a ahora.
-    const horas = hoy.tiempo?.horas ?? [], base = Math.max(0, horas.findLastIndex((h) => h <= ahoraMin())), h = Math.min(horas.length - 1, base + paso);
-    const cViento = useCampo(hoy.tiempo, "viento", base), cTemp = useCampo(hoy.tiempo, "temperatura", base), cLluvia = useCampo(hoy.tiempo, "lluvia", base);
+    const horas = hoy.tiempo?.horas ?? [], sinLluvia = indiceDeAhora(horas, ahoraMin()), conLluvia = indiceDeAhora(horas, ahoraMin(), "lluvia"), base = ver === "lluvia" ? conLluvia : sinLluvia, h = Math.min(horas.length - 1, base + paso);
+    const cViento = useCampo(hoy.tiempo, "viento", sinLluvia), cTemp = useCampo(hoy.tiempo, "temperatura", sinLluvia), cLluvia = useCampo(hoy.tiempo, "lluvia", conLluvia);
     // Con fechas, todo el panel habla de esos días y no de ahora.
     const indice = useIndice(), [este, otro] = useMemo((): [Periodo | null, Periodo | null] => { if (!fechas) return [null, null]; const p = { de: aDia(fechas.de)!, a: aDia(fechas.a)! }; return [p, fechas.contra === "anio" ? aniosAntes(p, 1) : fechas.contra === "antes" ? justoAntes(p) : null]; }, [fechas]);
     const diarias = useDiarias(indice, useMemo(() => [este, otro].filter((p) => p !== null), [este, otro])), diaria = este ? diarias[ver] : null;

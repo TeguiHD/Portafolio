@@ -4,7 +4,7 @@ import { SIN_CORTES, type CorteMundo } from "../../cortes/tipos-mundo";
 import { DE_TIEMPO, type DeTiempo, type Extremo } from "../../planeta/tiempo-capas";
 import type { Estado, Grave, Magnitud, Planeta, SismoMundo, TiempoPlaneta } from "../../planeta/tipos";
 import type { Zona } from "../../planeta/paquete";
-import { BAJANDO, cuando, cuandoSera, grados, mayuscula, num, uno } from "../filas";
+import { BAJANDO, cuando, cuandoSera, deAhora, grados, mayuscula, num, uno } from "../filas";
 import { lee, type Campo } from "../malla";
 import { RECIENTE } from "../pinturas";
 import type { Raya } from "../tiras";
@@ -93,7 +93,7 @@ const deCorte = (c: CorteMundo, ahora: Minuto): Item => ({
 const raya = (l: readonly Item[], alto: (i: number) => number): Raya[] => l.map((x, i) => ({ p: enTiraMundo(x.lo), alto: Math.max(0.22, Math.min(1, alto(i))), tono: x.tono, la: x.la, lo: x.lo })).sort((a, b) => a.alto - b.alto);
 
 /** `undefined` mientras llega; `null` si el servidor no contestó. */
-export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiempo?: TiempoPlaneta | null, /** Qué hora del pronóstico, contada desde la corrida. */ hora = 0): FilaMundo[] {
+export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiempo?: TiempoPlaneta | null, /** Qué hora del pronóstico, contada desde la corrida. Sin ella, la de ahora. */ hora?: number): FilaMundo[] {
     // Una respuesta guardada antes de que existieran los cortes llega sin ellos: se dice que no hay dato y lo demás sigue.
     const arma = (id: Exclude<VerMundo, DeTiempo>, e: Estado | undefined, llena: () => Pick<FilaMundo, "cifra" | "unidad" | "nota" | "rayas" | "items" | "regla" | "cuantos" | "deChile" | "fuera">): FilaMundo => {
         const base = { id, origen: ORIGEN[id] };
@@ -144,10 +144,11 @@ export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiem
 /** Sobre 10 mm el decimal no viene en la capa. */
 const lluvia = (mm: number) => (mm < 10 ? uno(mm) : num(mm));
 /** Las tres filas del pronóstico: dónde están los extremos entre las ciudades del mapa. */
-function delTiempo(t: TiempoPlaneta | null | undefined, ahora: Minuto, hora: number): FilaMundo[] {
+function delTiempo(t: TiempoPlaneta | null | undefined, ahora: Minuto, elegida: number | undefined): FilaMundo[] {
     const x = t?.tiempo, origen = { n: "Pronóstico GFS de la NOAA", url: "https://www.nco.ncep.noaa.gov/pmb/products/gfs/" };
     return DE_TIEMPO.map((id): FilaMundo => {
         if (!x) return { id, origen, cifra: null, unidad: t === undefined ? BAJANDO : "Sin datos por ahora", nota: "", rayas: [], items: [], regla: "", cuantos: "", aviso: t?.dice ?? (t === null ? SIN_RESPUESTA : ""), hasta: null };
+        const hora = elegida ?? deAhora(x.horas, ahora, id);
         const dice = (v: number) => (id === "temperatura" ? grados(v) : id === "viento" ? `${num(v)} km/h` : `${lluvia(v)} mm`);
         const de = (l: readonly Extremo[] | undefined, tono: string): Item[] => (l ?? []).map(([i, v]) => { const [n, la, lo] = x.lugares[i]!; return { id: `${id}${tono}${i}`, la, lo, n, chico: "", dice: dice(v), tono, titulo: n, detalle: "", enlace: null, zoom: 6 }; });
         const items = de(x.extremos[id][hora], id === "temperatura" ? "fuego" : id === "viento" ? "viento" : "agua"), frio = id === "temperatura" ? de(x.extremos.frio[hora], "frio") : [], a = items[0], b = frio[0];
@@ -163,8 +164,10 @@ const ROSA = ["del norte", "del noreste", "del este", "del sureste", "del sur", 
 export function diceTiempo(k: DeTiempo, c: Campo, p: { la: number; lo: number }, hora: Minuto | null, ahora: Minuto): string {
     const a = lee(c, p.la, p.lo), b = k === "viento" ? lee(c, p.la, p.lo, 1) : 0;
     if (a === null || b === null) return "";
-    const v = Math.hypot(a, b), que = k === "temperatura" ? grados(a) : k === "lluvia" ? (a < 0.1 ? "Sin lluvia" : `${lluvia(a)} mm de lluvia en 3 horas`) : v < 2 ? "Casi sin viento" : `Viento ${ROSA[Math.round(((Math.atan2(-a, -b) * 180) / Math.PI + 360) / 45) % 8]!}, ${num(v)} km/h`;
-    return `${que} ${hora === null ? "ahora" : cuandoSera(hora, ahora)}, según el pronóstico.`;
+    const v = Math.hypot(a, b), que = k === "temperatura" ? grados(a) : v < 2 ? "Casi sin viento" : `Viento ${ROSA[Math.round(((Math.atan2(-a, -b) * 180) / Math.PI + 360) / 45) % 8]!}, ${num(v)} km/h`;
+    const cual = hora === null ? "ahora" : cuandoSera(hora, ahora);
+    if (k === "lluvia" && a >= 0.1) return `${lluvia(a)} mm de lluvia en ${hora === null ? "estas 3 horas" : `las 3 horas hasta ${cual}`}, según el pronóstico.`;
+    return `${k === "lluvia" ? "Sin lluvia" : que} ${cual}, según el pronóstico.`;
 }
 
 /** El que está más cerca de un punto, si está a la mano. Sirve para el enlace que llega y para el dedo en el mapa. */
