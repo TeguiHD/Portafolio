@@ -154,3 +154,13 @@ for (const [ancho, alto] of [[390, 844], [844, 390], [320, 568]] as const) for (
     }
     await ctx.close();
 });
+
+/** Pierde la tarjeta de video como lo hace el navegador (memoria, controlador que se reinicia) y, si se pide, la devuelve. */
+const perderGrafica = (page: Page, vuelve: boolean) => page.locator("[data-momento] > canvas").first().evaluate((c: HTMLCanvasElement, v) => { const e = c.getContext("webgl2")!.getExtension("WEBGL_lose_context")!; e.loseContext(); if (v) setTimeout(() => e.restoreContext(), 300); }, vuelve);
+for (const juego of ["pool", "rayuela", "dudo", "taca-taca"]) test(`${juego}: si la tarjeta de video se pierde y vuelve, la mesa se dibuja sola`, async ({ page }) => {
+    const lienzo = page.locator("[data-momento] > canvas").first(), error = page.getByText("No se pudo dibujar la mesa en 3D"), pintando = () => lienzo.evaluate((c: HTMLCanvasElement) => { const g = c.getContext("webgl2"); return !!g && !g.isContextLost() && g.getParameter(g.CURRENT_PROGRAM) !== null; });
+    await page.goto(`/juegos/${juego}`); await expect.poll(pintando, { timeout: 15_000 }).toBe(true);
+    await perderGrafica(page, true); await expect.poll(pintando, { timeout: 6_000 }).toBe(true); await page.waitForTimeout(1800); await expect(error).toHaveCount(0);
+    // Si no vuelve, se dice.
+    await perderGrafica(page, false); await expect(error).toBeVisible({ timeout: 6_000 }); await expect(page.getByRole("button", { name: "Reintentar" })).toBeVisible();
+});

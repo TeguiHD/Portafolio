@@ -8,6 +8,7 @@ import { Glifo } from "../comun/glifos";
 import { BotonAgrandar, creciendo, llenar } from "../comun/inmersion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
+import { vigilarGrafica } from "../comun/tresd";
 import { despertar } from "../comun/sonido";
 import type { PropsEscena } from "../registro";
 import { nuevoCerebro, pensar, type NivelBot } from "./bot";
@@ -74,9 +75,9 @@ export function Taca({ enVentana }: PropsEscena) {
         try { d = x.dibujo = new Dibujo(c, matchMedia("(prefers-reduced-motion: reduce)").matches); setSinGrafica(false); } catch { setSinGrafica(true); return; }
         const ambiente = () => { d.ambiente(html.dataset.tema !== "claro", html.dataset.temporada ?? null); x.visto = false; };
         ambiente(); medir();
-        const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), perdido = (e: Event) => { e.preventDefault(); setSinGrafica(true); };
-        mo.observe(html, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] }); ro.observe(escenario.current!); c.addEventListener("webglcontextlost", perdido);
-        return () => { mo.disconnect(); ro.disconnect(); c.removeEventListener("webglcontextlost", perdido); x.dibujo = null; };
+        const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), olvidar = vigilarGrafica(c, () => setIntento((n) => n + 1), () => setSinGrafica(true));
+        mo.observe(html, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] }); ro.observe(escenario.current!);
+        return () => { mo.disconnect(); ro.disconnect(); olvidar(); x.dibujo = null; };
     }, [medir, intento]);
     useEffect(() => { Object.assign(j.current, { modo, nivel, sonido }); guardarEstado<Ajustes>(almacen.current, "taca-taca", { v: 1, nivel, sonido }); setCuenta(leerMarcador(almacen.current, "taca-taca", nivel)); }, [modo, nivel, sonido]);
 

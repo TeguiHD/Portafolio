@@ -8,6 +8,7 @@ import { Invitacion, InvitarAlFin, Previa, SALA, SinMesa, useCompartirSala } fro
 import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado, type Almacen, type Cuenta } from "../comun/marcador";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
+import { vigilarGrafica } from "../comun/tresd";
 import type { PropsEscena } from "../registro";
 import { pensar, probable, type NivelBot } from "./bot";
 import { COLORES, Dibujo, REVUELVE } from "./dibujo";
@@ -91,9 +92,9 @@ export function Dudo({ enVentana }: PropsEscena) {
                 if (intento) setSin(true); else { const t = setTimeout(() => setIntento(1), 500); soltar = () => clearTimeout(t); } return;
             }
             const ambiente = () => { x.dibujo!.ambiente(html.dataset.tema !== "claro", html.dataset.temporada ?? null); x.sucio = true; }; ambiente(); medir();
-            const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), perdido = (e: Event) => { e.preventDefault(); setSin(true); };
-            mo.observe(html, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] }); ro.observe(escenario.current!); if (mandos.current) ro.observe(mandos.current); c.addEventListener("webglcontextlost", perdido);
-            soltar = () => { mo.disconnect(); ro.disconnect(); c.removeEventListener("webglcontextlost", perdido); };
+            const mo = new MutationObserver(ambiente), ro = new ResizeObserver(medir), olvidar = vigilarGrafica(c, () => setIntento((n) => n + 1), () => setSin(true));
+            mo.observe(html, { attributes: true, attributeFilter: ["data-tema", "data-temporada"] }); ro.observe(escenario.current!); if (mandos.current) ro.observe(mandos.current);
+            soltar = () => { mo.disconnect(); ro.disconnect(); olvidar(); };
         });
         return () => { cancelAnimationFrame(id); soltar(); };
     }, [medir, x, intento]);

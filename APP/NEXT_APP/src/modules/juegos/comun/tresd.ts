@@ -17,6 +17,14 @@ export function matriz(p: Pose, asp: number, cerca: number, lejos: number): Floa
     return m;
 }
 
+/** Si el navegador pierde la tarjeta de video suele devolverla solo en un instante: ahí se dibuja de nuevo. El error se dice recién si no volvió. */
+export function vigilarGrafica(c: HTMLCanvasElement, volver: () => void, rendirse: () => void): () => void {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const perdido = (e: Event) => { e.preventDefault(); clearTimeout(t); t = setTimeout(rendirse, 1500); }, vuelto = () => { clearTimeout(t); volver(); };
+    c.addEventListener("webglcontextlost", perdido); c.addEventListener("webglcontextrestored", vuelto);
+    return () => { clearTimeout(t); c.removeEventListener("webglcontextlost", perdido); c.removeEventListener("webglcontextrestored", vuelto); };
+}
+
 export interface Programa { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null }
 /** Compila un programa. Si se perdió la tarjeta de video a medio camino no lanza: de eso avisa el evento webglcontextlost. */
 export function programa(gl: WebGL2RenderingContext, vs: string, fs: string): Programa {
