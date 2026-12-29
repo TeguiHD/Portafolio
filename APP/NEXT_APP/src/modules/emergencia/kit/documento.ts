@@ -4,7 +4,7 @@ import { calcular, type Datos, type Familia } from "./cuenta";
 import crudo from "./datos.json";
 import { ESTILO_KIT } from "./estilo";
 import { CLAVE, familia, LIMITES, nuevo, type Quien } from "./estado";
-import { CONDICIONES, COTIZADOR, DE_LA_CASA, DIFIEREN, OTRA_DIETA, PRECIOS, SIN_PRUEBA, TOMAS } from "./textos";
+import { CONDICIONES, COTIZADOR, DE_LA_CASA, DIFIEREN, ESPERAN, NO_BASTA, OTRA_DIETA, PRECIOS, SALUD_LEIDA, SIN_PRUEBA, TOMAS_HOY, TRAMITES } from "./textos";
 import { agua, beber, citas, delGrupo, equipaje, esc, fila, GRUPOS, marcha, mochila, pesoAgua, type Contexto } from "./vista";
 
 /**
@@ -25,7 +25,13 @@ const dato = (k: string, dice: string) => `<label><span>${dice}</span><input inp
 const ANTES = `{const r=document.documentElement,c=r.classList,k=window.kit=[],no=()=>{if(!c.contains("listo"))c.remove("js","vuelve")};c.add("js");try{const t=localStorage.getItem("tema");if(t)r.dataset.tema=t;if(localStorage.getItem("${CLAVE}"))c.add("vuelve")}catch{}addEventListener("load",no);setTimeout(no,8e3);addEventListener("change",e=>{if(!c.contains("listo"))k.push(e.target)});addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b||c.contains("listo"))return;const n=b.parentNode.children[1],v=+n.textContent+ +b.dataset.d;if(v>=(b.dataset.q=="personas")&&v<10){n.textContent=v;k.push(b)}})}`;
 /** Los identificadores no dicen de qué condición se trata: ver `idFila`. */
 let i = 0;
-const especial = CONDICIONES.map(([grupo, l]) => `<fieldset><legend>${grupo}</legend>${l.map(([id, dice]) => { const n = i++; return `<div class="cond"><label class="opcion"><input type="checkbox" id="c${n}" data-c="${n}">${esc(dice)}</label>${DE_LA_CASA.has(id) ? "" : `<span hidden>${paso(`data-c="${n}"`, "una persona", "Cuántas personas", 1, 1)}</span>`}</div>${id === "dieta_especial" ? `<label class="opcion otra" id="pregunta" hidden><input type="checkbox" id="otra">${OTRA_DIETA}</label>` : ""}`; }).join("")}</fieldset>`).join("");
+const especial = CONDICIONES.map(([grupo, l]) => `<fieldset><legend>${grupo}</legend>${l.map(([id, dice]) => { const n = i++; if (ESPERAN.has(id)) return ""; return `<div class="cond"><label class="opcion"><input type="checkbox" id="c${n}" data-c="${n}">${esc(dice)}</label>${DE_LA_CASA.has(id) ? "" : `<span hidden>${paso(`data-c="${n}"`, "una persona", "Cuántas personas", 1, 1)}</span>`}</div>${id === "dieta_especial" ? `<label class="opcion otra" id="pregunta" hidden><input type="checkbox" id="otra">${OTRA_DIETA}</label>` : ""}`; }).join("")}</fieldset>`).join("");
+
+/** Una fuente que solo respalda lo que todavía no se muestra tampoco se nombra. */
+const espera = (cuando: string[]) => cuando.length > 0 && cuando.every((k) => ESPERAN.has(k));
+const difieren = DIFIEREN.filter((x) => SALUD_LEIDA || !x.salud);
+const muestra = new Set([...datos.reglas.filter((r) => !espera([r.cuenta])), ...TRAMITES.filter((t) => !espera(t.si)), ...difieren].flatMap((x) => x.fuentes));
+const oculta = new Set([...datos.reglas, ...TRAMITES, ...DIFIEREN].flatMap((x) => x.fuentes).filter((k) => !muestra.has(k)));
 
 export function documentoKit({ nonce, sitio, tarjeta, hoy }: { nonce: string; sitio: string; tarjeta: string; /** AAAA-MM-DD */ hoy: string }): string {
     const url = `${sitio}${RUTA_KIT}`, e = nuevo(), f: Familia = familia(e), filas = calcular(datos.reglas, f), c: Contexto = { datos, tengo: {}, hoy, conDialisis: false };
@@ -43,14 +49,14 @@ export function documentoKit({ nonce, sitio, tarjeta, hoy }: { nonce: string; si
 <div class="dos espera"><div class="casa">
 <h2 class="con-js">¿Quiénes son?</h2>
 <div class="con-js">${contador("personas", "Personas", "una persona", "de 1 año o más")}${contador("guaguas", "Guaguas", "una guagua", "menores de 1 año")}
-<fieldset id="toma" hidden><legend>¿Qué toma la guagua?</legend>${TOMAS.map(([id, dice]) => `<label class="opcion"><input type="radio" name="toma" value="${id}">${dice}</label>`).join("")}<label class="opcion"><input type="checkbox" id="papilla">Ya come papilla</label></fieldset>
+<fieldset id="toma" hidden><legend>¿Qué toma la guagua?</legend>${TOMAS_HOY.map(([id, dice]) => `<label class="opcion"><input type="radio" name="toma" value="${id}">${dice}</label>`).join("")}<label class="opcion"><input type="checkbox" id="papilla">Ya come papilla</label></fieldset>
 ${contador("gatos", "Gatos", "un gato")}${contador("perros", "Perros", "un perro")}
-<fieldset class="dias"><legend>¿Para cuántos días?</legend><div>${[3, 7, 14].map((d) => `<label><input type="radio" name="dias" value="${d}"${d === 3 ? " checked" : ""}>${d} días</label>`).join("")}</div></fieldset></div>
-<div class="sin-js"><p>Para una persona y tres días. Multiplica el agua, la comida, el gas, el abrigo y la ropa por las personas de tu casa. Lo demás es uno por casa.</p><p>Con una guagua, diálisis, oxígeno o insulina la lista cambia: pregunta primero a su equipo de salud.</p></div>
+<fieldset class="dias"><legend>¿Para cuántos días?</legend><div>${[3, 7, 14].map((d) => `<label><input type="radio" name="dias" value="${d}"${d === 3 ? " checked" : ""}>${d} días</label>`).join("")}</div></fieldset>${SALUD_LEIDA ? "" : `<p class="aviso" id="basta">${NO_BASTA}</p>`}</div>
+<div class="sin-js"><p>Para una persona y tres días. Multiplica el agua, la comida, el gas, el abrigo y la ropa por las personas de tu casa. Lo demás es uno por casa.</p><p>${SALUD_LEIDA ? "Con una guagua, diálisis, oxígeno o insulina la lista cambia: pregunta primero a su equipo de salud." : `Con una guagua la lista cambia. ${NO_BASTA}`}</p></div>
 <div id="agua" class="no-papel">${agua(filas, {})}</div>
 <details class="pliegue especial con-js"><summary>¿Alguien necesita algo especial?<span id="marcadas"></span></summary><p id="queda">Queda solo en este equipo, y quien lo use puede verlo. No se manda a ninguna parte.</p>${especial}<div class="sigue" id="sigue" hidden><button type="button" class="texto" id="ver"></button><button type="button" class="texto" data-borra>Borrar lo que anoté</button></div></details>
 </div><div class="res">
-<p class="papel" id="papel"></p>
+<p class="papel" id="papel"></p>${SALUD_LEIDA ? "" : `<p class="papel">${NO_BASTA}</p>`}
 <section id="antes" hidden><h2 tabindex="-1">Antes de comprar</h2><p class="aviso" id="alcanza" hidden></p><ul class="lista" id="tramites"></ul>
 <details class="pliegue mas no-papel" id="litros" hidden><summary>Saca la cuenta del oxígeno</summary><div class="campos">${dato("flujo", "Litros por minuto que le indicaron")}${dato("horas", "Horas al día")}${dato("watts", "Watts que dice la placa del concentrador")}</div><p id="cuenta" role="status"></p></details></section>
 <section class="no-papel"><h2>Gratis, hoy</h2><ul class="gratis">
@@ -65,8 +71,8 @@ ${GRUPOS.map(([p, n]) => `<div id="g${p}"><h3>${n}</h3><ul class="lista">${delGr
 <section><h2>Para llevar si hay que salir</h2><p><span id="equipaje">${equipaje(1)}</span> <span id="pesa">${pesoAgua(filas)}</span> Si no la tienes a mano, sal sin ella.</p>
 <ul class="lleva" id="m1">${mochila(filas, true)}</ul>
 <details class="pliegue mas"><summary>Si puedes cargar más</summary><ul class="lleva" id="m2">${mochila(filas, false)}</ul></details></section>
-<details class="pliegue mas no-papel"><summary>Fuentes y en qué difieren</summary><ul class="difieren">${DIFIEREN.map((x) => `<li>${esc(x.t)} <span class="fuente">${citas(x.fuentes, datos)}.</span></li>`).join("")}<li>${esc(SIN_PRUEBA)}</li><li>${esc(PRECIOS)}</li></ul>
-<h3>Todas las fuentes</h3><ul class="citas">${Object.entries(datos.fuentes).filter(([, [n]]) => n !== "SERNAC").map(([id]) => `<li>${citas([id], datos)}</li>`).join("")}<li><a href="${COTIZADOR}">SERNAC, cotizador de insumos de emergencia</a></li></ul></details>
+<details class="pliegue mas no-papel"><summary>Fuentes y en qué difieren</summary><ul class="difieren">${difieren.map((x) => `<li>${esc(x.t)} <span class="fuente">${citas(x.fuentes, datos)}.</span></li>`).join("")}<li>${esc(SIN_PRUEBA)}</li><li>${esc(PRECIOS)}</li></ul>
+<h3>Todas las fuentes</h3><ul class="citas">${Object.entries(datos.fuentes).filter(([k, [n]]) => n !== "SERNAC" && !oculta.has(k)).map(([id]) => `<li>${citas([id], datos)}</li>`).join("")}<li><a href="${COTIZADOR}">SERNAC, cotizador de insumos de emergencia</a></li></ul></details>
 </div></div></main>
 <footer class="pie"><p>Las cifras salen de guías oficiales y estudios. Todavía no las revisa una persona de salud. Esta página no es oficial.</p><p><a href="/privacidad#kit">Qué queda guardado y cómo se borra</a></p></footer></body></html>`;
 }

@@ -3,7 +3,7 @@ import { calcular, contar, litros, loTiene, TODO, type Datos, type Fila } from "
 import crudo from "../datos.json";
 import { calza, CLAVE, cuantas, faltaLaToma, familia, lee, limpia, LIMITES, nuevo, numero, OXIGENO, preguntaDieta, variasConOxigeno, type Dato, type Estado, type Quien } from "../estado";
 import { recordatorio } from "../recordatorio";
-import { CONCENTRADOR, CONDICIONES, TRAMITES } from "../textos";
+import { CONCENTRADOR, CONDICIONES, ESPERAN, FALTA_GUAGUA, TRAMITES } from "../textos";
 import { agua, beber, delGrupo, enLista, equipaje, fila, idFila, marcha, mochila, nombre, num, oxigeno, pesoAgua, quienes, SIN_TOMA, tramite, yaEstan, type Contexto } from "../vista";
 
 /** Rehace la lista de /emergencia/kit para cada casa. Sin React: baja y corre en el teléfono más lento. Lo anotado no sale del equipo. */
@@ -48,10 +48,10 @@ function pinta(mueve = true) {
         p.querySelector("b")!.textContent = String(n); b[0]!.setAttribute("aria-disabled", String(n <= min)); b[1]!.setAttribute("aria-disabled", String(n >= max));
         if (i) { p.parentElement!.hidden = e.personas < 2; p.parentElement!.classList.toggle("nada", !cuantas(e, COND[Number(i)]!)); }
     }
-    COND.forEach((k, i) => { $<HTMLInputElement>(`c${i}`).checked = cuantas(e, k) > 0; }); $("pregunta").hidden = !preguntaDieta(e); $<HTMLInputElement>("otra").checked = e.otraDieta;
+    COND.forEach((k, i) => { if (!ESPERAN.has(k)) $<HTMLInputElement>(`c${i}`).checked = cuantas(e, k) > 0; }); $("pregunta").hidden = !preguntaDieta(e); $<HTMLInputElement>("otra").checked = e.otraDieta;
     $("toma").hidden = !e.guaguas; for (const r of todos<HTMLInputElement>("[name=toma]")) r.checked = r.value === e.toma; $<HTMLInputElement>("papilla").checked = e.papilla;
     for (const r of todos<HTMLInputElement>("[name=dias]")) r.checked = Number(r.value) === e.dias;
-    pon($("agua"), agua(filas, e.tengo) + (faltaLaToma(e) ? '<p class="aviso">Falta la de la guagua: di qué toma, porque cambia mucho.</p>' : ""));
+    pon($("agua"), agua(filas, e.tengo) + (faltaLaToma(e) ? `<p class="aviso">${FALTA_GUAGUA}</p>` : ""));
 
     const t = deTramites(f), n = COND.filter((k) => cuantas(e, k)).length;
     $("marcadas").textContent = n ? `${n} ${n === 1 ? "anotada" : "anotadas"}` : ""; $("sigue").hidden = !n && !borrado; $("ver").textContent = t.length ? `Ver ${t.length} ${t.length === 1 ? "trámite" : "trámites"}` : "Ver tu lista";

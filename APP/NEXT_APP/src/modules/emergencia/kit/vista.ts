@@ -1,5 +1,5 @@
 import { alcanza, bidones, contar, deLista, deMochila, esAgua, kilosDeAguaEnMochila, litros, loTiene, TODO, total, vigente, type Datos, type Familia, type Fila, type Regla, type Tengo } from "./cuenta";
-import { OXIGENO_PORTATIL, TEXTOS, TIENDAS, type Tramite } from "./textos";
+import { OXIGENO_PORTATIL, SALUD_LEIDA, TEXTOS, TIENDAS, type Tramite } from "./textos";
 
 /** El HTML de cada parte, como texto: lo usa el servidor para la lista base y el programa para la de cada familia. Así dicen lo mismo con o sin JavaScript. */
 export const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -88,7 +88,7 @@ export const mochila = (filas: readonly Fila[], primero: boolean) => (primero &&
 export const equipaje = (personas: number) => (personas > 1 ? "Lo de un día, repartido en mochilas junto a la puerta." : "Lo de un día, en una mochila junto a la puerta.");
 export const pesoAgua = (filas: readonly Fila[]) => { const k = kilosDeAguaEnMochila(filas); return k ? `Solo el agua pesa ${plural(k, "kilo")}.` : ""; };
 export const quienes = (e: { personas: number; guaguas: number; gatos: number; perros: number; dias: number }) => `Para ${yLista([plural(e.personas, "persona"), ...(e.guaguas ? [plural(e.guaguas, "guagua")] : []), ...(e.gatos ? [plural(e.gatos, "gato")] : []), ...(e.perros ? [plural(e.perros, "perro")] : [])])}, ${e.dias} días.`;
-export const SIN_TOMA = "Falta el agua y la comida de la guagua: no dijiste qué toma.";
+export const SIN_TOMA = SALUD_LEIDA ? "Falta el agua y la comida de la guagua: no dijiste qué toma." : "Si la guagua toma fórmula, falta su agua y su comida: pregunta en su control.";
 /** La cuenta del oxígeno es siempre la de una persona: con dos, cada una tiene su flujo. Dice lo que se puede con los datos que hay; sin ninguno, nada. */
 export function oxigeno(reglas: readonly Regla[], f: Familia, varias: boolean): string {
     const una = { ...f, oxigeno: 1, concentrador: contar("concentrador", f) ? 1 : 0 }, de = (id: string) => total(reglas.find((r) => r.id === id)!, una, f.dias), l = de("oxigeno_respaldo"), k = de("energia_concentrador");

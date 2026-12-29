@@ -41,7 +41,7 @@ export default function PrivacyPage() {
                 </ul>
             </>) },
             { id: "kit", titulo: "Kit de emergencia", contenido: (<>
-                <p>En <a href="/emergencia/kit">el kit de emergencia</a> puedes anotar quiénes viven en tu casa y si alguien se dializa, usa oxígeno o insulina, está embarazada o tiene otra condición. Son datos de salud, y no me llegan.</p>
+                <p>En <a href="/emergencia/kit">el kit de emergencia</a> puedes anotar quiénes viven en tu casa y si alguien toma remedios, está embarazada, usa silla de ruedas o tiene otra condición. Son datos de salud, y no me llegan.</p>
                 <ul>
                     <li><strong>Dónde queda:</strong> en ese navegador y en ese equipo. No va en la dirección de la página, en las estadísticas ni en lo que compartes.</li>
                     <li><strong>Quién lo ve:</strong> cualquiera que abra la página en el mismo equipo y navegador. También sale en la hoja si la imprimes.</li>

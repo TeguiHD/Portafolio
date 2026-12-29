@@ -7,7 +7,7 @@ import { alcanza, bidones, calcular, contar, deLista, deMochila, kilosDeAguaEnMo
 import crudo from "../../src/modules/emergencia/kit/datos.json" with { type: "json" };
 import { calza, cuantas, faltaLaToma, familia, lee, limpia, LIMITES, nuevo, numero, preguntaDieta, variasConOxigeno, type Estado } from "../../src/modules/emergencia/kit/estado";
 import { enSeisMeses, recordatorio } from "../../src/modules/emergencia/kit/recordatorio";
-import { CONCENTRADOR, CONDICIONES, COTIZADOR, DIFIEREN, OTRA_DIETA, OXIGENO_PORTATIL, PRECIOS, PROHIBIDAS, SIN_PRUEBA, TEXTOS, TIENDAS, TOMAS, TRAMITES } from "../../src/modules/emergencia/kit/textos";
+import { CONCENTRADOR, CONDICIONES, COTIZADOR, DIFIEREN, NO_BASTA, OTRA_DIETA, OXIGENO_PORTATIL, PRECIOS, PROHIBIDAS, SALUD_LEIDA, SIN_PRUEBA, TEXTOS, TIENDAS, TOMAS, TRAMITES } from "../../src/modules/emergencia/kit/textos";
 import { agua, beber, columna, cuanto, delGrupo, enLista, equipaje, fila, marcha, mochila, nombre, num, oxigeno, pesoAgua, quienes, segunda, SIN_TOMA, tramite, yaEstan, type Contexto } from "../../src/modules/emergencia/kit/vista";
 import version from "../../src/modules/emergencia/version.json" with { type: "json" };
 import guardadas from "./datos/kit-familias.json" with { type: "json" };
@@ -144,7 +144,7 @@ test("diálisis, oxígeno, insulina y guagua: las cifras son las de su fuente", 
     // Los 14 litros de la regla, separados: lo que se mezcla y lo del aseo.
     expect(cifras("agua_guagua_desechable")).toEqual(["2", "12"]); expect(REGLAS.find((r) => r.id === "agua_guagua_desechable")!.cantidad).toEqual([14, 1]); for (const id of ["insulina_frio", "comida_dialisis", "agua_guagua_hervido", "vasos", "gas_guagua", "colados", "panales"]) expect(cifras(id), id).toEqual([]);
     for (const [id, a] of [["insulina_insumos", /Pregunta a su equipo de salud/], ["formula_polvo", /pregunta en su control/], ["comida_dialisis", /su centro de diálisis/], ["agua_lactancia", /Pregunta a tu matrona/]] as const) expect(TEXTOS[id]!.d, id).toMatch(a);
-    expect(TRAMITES.find((t) => t.id === "cilindro")!.d).toMatch(/su médico/); expect(TRAMITES.find((t) => t.id === "vaso")!.d).toMatch(/pregunta hoy a su médico/); expect(limpio(documento())).toContain("pregunta primero a su equipo de salud");
+    expect(TRAMITES.find((t) => t.id === "cilindro")!.d).toMatch(/su médico/); expect(TRAMITES.find((t) => t.id === "vaso")!.d).toMatch(/pregunta hoy a su médico/); expect(limpio(documento())).toMatch(/pregunta primero a su equipo de salud/i);
 });
 
 test("quien se nombra en un texto está citado ahí mismo", () => {
@@ -164,7 +164,7 @@ test("con fórmula en polvo se dice con qué agua se mezcla, sin abrir nada", ()
 
 test("el resumen cuenta los trámites sin hacer, y la comida de la guagua que falta por decir", () => {
     const f = casa({ cond: { concentrador: 1 } }), todo = Object.fromEntries(f.map((x) => [x.r.id, x.casa ?? TODO])); expect(marcha(f, todo, 2)).toBe("Agua para beber: alcanza para 3 días. Marcaste todo lo de la lista. Te faltan 2 trámites."); expect(marcha(f, todo, 1)).toMatch(/Te falta 1 trámite\.$/); expect(marcha(f, {}, 2)).toMatch(/Faltan \d+ cosas y 2 trámites\.$/);
-    const g = casa({ personas: 2, guaguas: 1 }), t = Object.fromEntries(g.map((x) => [x.r.id, x.casa ?? TODO])); expect(marcha(g, {}, 0, true)).toMatch(/cosas, sin contar el agua y la comida de la guagua\.$/); expect(marcha(g, t, 0, true)).toContain("Marcaste todo lo de la lista, que no trae el agua ni la comida de la guagua."); expect(SIN_TOMA).toContain("no dijiste qué toma");
+    const g = casa({ personas: 2, guaguas: 1 }), t = Object.fromEntries(g.map((x) => [x.r.id, x.casa ?? TODO])); expect(marcha(g, {}, 0, true)).toMatch(/cosas, sin contar el agua y la comida de la guagua\.$/); expect(marcha(g, t, 0, true)).toContain("Marcaste todo lo de la lista, que no trae el agua ni la comida de la guagua."); expect(SIN_TOMA).toContain(SALUD_LEIDA ? "no dijiste qué toma" : "pregunta en su control");
 });
 
 test("«Gratis, hoy» descuenta el agua que ya se marcó", () => {
@@ -210,8 +210,8 @@ test("las cantidades se leen bien", () => {
 
 test("lo anotado se lee aunque venga malo, y nadie tiene más condiciones que personas", () => {
     for (const malo of [null, "", "{", "[]", "3", '"x"', "null", '{"personas":"9","dias":5,"cond":[1],"tengo":null,"oxigeno":7}', '{"cond":{"inventada":3,"__proto__":2},"tengo":{"<b>":1,"pilas":"2","radio":null}}']) expect(lee(malo), String(malo)).toEqual(nuevo());
-    expect(lee('{"personas":99,"guaguas":-3,"dias":14,"cond":{"insulina":40},"oxigeno":{"flujo":900,"horas":12},"tengo":{"agua_beber":6,"radio":-1,"pilas":-4}}')).toEqual({ ...nuevo(), personas: LIMITES.personas[1], dias: 14, cond: { insulina: 15 }, oxigeno: { horas: 12 }, tengo: { agua_beber: 6, radio: -1 } });
-    const e: Estado = { ...nuevo(), personas: 2, cond: { insulina: 5, auto: 4 } }; expect(cuantas(e, "insulina")).toBe(2); expect(cuantas(e, "auto")).toBe(1); expect(lee(JSON.stringify(e))).toEqual(e);
+    expect(lee('{"personas":99,"guaguas":-3,"dias":14,"cond":{"cronicos":40},"oxigeno":{"flujo":900,"horas":12},"tengo":{"agua_beber":6,"radio":-1,"pilas":-4}}')).toEqual({ ...nuevo(), personas: LIMITES.personas[1], dias: 14, cond: { cronicos: 15 }, oxigeno: { horas: 12 }, tengo: { agua_beber: 6, radio: -1 } });
+    const e: Estado = { ...nuevo(), personas: 2, cond: { cronicos: 5, auto: 4 } }; expect(cuantas(e, "cronicos")).toBe(2); expect(cuantas(e, "auto")).toBe(1); expect(lee(JSON.stringify(e))).toEqual(e);
     expect(familia({ ...nuevo(), guaguas: 1, toma: "pecho" })).toMatchObject({ persona: 2, guagua: 1, guagua_pecho: 1, lactancia: 1 }); expect(faltaLaToma({ ...nuevo(), guaguas: 1 })).toBe(true); expect(faltaLaToma(nuevo())).toBe(false);
 });
 
@@ -223,6 +223,15 @@ test("sin JavaScript se lee la lista para una persona y tres días", () => {
     // El orden acordado.
     const orden = ["¿Quiénes son?", "¿Alguien necesita algo especial?", "Antes de comprar", "Gratis, hoy", "Tu lista", "Primero", "Después", "Si te alcanza", "Para llevar si hay que salir", "Fuentes y en qué difieren"].map((x) => t.indexOf(x)); expect(orden).not.toContain(-1); expect([...orden].sort((a, b) => a - b)).toEqual(orden);
     for (const a of h.match(/<a [^>]*(?:jumbo|santaisabel|tottus|easy|falabella)[^>]*>/g)!) expect(a).toContain('rel="noreferrer"'); expect(h).not.toMatch(/ahumada|salcobrand/i);
+});
+
+test("mientras nadie de urgencias lea la parte de salud, la página no la ofrece y dice a quién no le basta", () => {
+    test.skip(SALUD_LEIDA, "ya la leyeron"); const h = documento(), aLaVista = limpio(h.replace(/<label[^>]* id="pregunta" hidden>.*?<\/label>/s, "").replace(/<details[^>]* id="litros" hidden>.*?<\/details>/s, ""));
+    expect(aLaVista).toContain(NO_BASTA); expect(aLaVista.replaceAll(NO_BASTA, "")).not.toMatch(/di[aá]li[sz]|insulina|oxígeno|concentrador|cilindro|electrodependiente|mamadera/i);
+    for (const k of ["insulina", "dialisis", "concentrador", "cilindro"] as const) expect(h).not.toContain(`id="c${COND.indexOf(k)}"`); expect(h).toContain(`id="c${COND.indexOf("cronicos")}"`);
+    // Lo que alguien hubiera guardado con otra versión tampoco la abre.
+    expect(lee(JSON.stringify({ ...nuevo(), personas: 2, guaguas: 1, toma: "hervido", cond: { dialisis: 1, cronicos: 1 }, oxigeno: { flujo: 2 } }))).toMatchObject({ toma: "", cond: { cronicos: 1 } });
+    const buscar = readFileSync("src/app/buscar.json/route.ts", "utf8"); expect(buscar.slice(buscar.indexOf('"Kit de emergencia"')).split("\n")[0]).not.toMatch(/dialisis|insulina|oxigeno/);
 });
 
 test("los identificadores no dicen de qué condición se trata", () => {

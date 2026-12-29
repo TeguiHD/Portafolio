@@ -1,5 +1,5 @@
 import { contar, type Dias, type Familia, type Regla } from "./cuenta";
-import { CONDICIONES, DE_LA_CASA, TOMAS, TRAMITES, type Condicion } from "./textos";
+import { CONDICIONES, DE_LA_CASA, ESPERAN, TOMAS, TOMAS_HOY, TRAMITES, type Condicion } from "./textos";
 
 /** Lo que la persona anotó. Vive solo en su equipo (localStorage): lleva datos de salud y no va en la dirección, en las mediciones ni en lo que se comparte. */
 export const CLAVE = "kit-emergencia";
@@ -32,8 +32,8 @@ export function lee(texto: string | null): Estado {
     const e = nuevo(), ox = objeto(o.oxigeno);
     if (o.dias === 7 || o.dias === 14) e.dias = o.dias;
     for (const k of Object.keys(LIMITES) as Quien[]) e[k] = entre(o[k], ...LIMITES[k], e[k]);
-    e.toma = TOMAS.find(([id]) => id === o.toma)?.[0] ?? ""; e.papilla = o.papilla === true; e.otraDieta = o.otraDieta === true;
-    for (const [k, v] of Object.entries(objeto(o.cond))) if (IDS.has(k)) { const n = entre(v, 0, LIMITES.personas[1], 0); if (n) e.cond[k as Condicion] = n; }
+    e.toma = TOMAS.find(([id]) => id === o.toma && TOMAS_HOY.some(([hoy]) => hoy === id))?.[0] ?? ""; e.papilla = o.papilla === true; e.otraDieta = o.otraDieta === true;
+    for (const [k, v] of Object.entries(objeto(o.cond))) if (IDS.has(k) && !ESPERAN.has(k)) { const n = entre(v, 0, LIMITES.personas[1], 0); if (n) e.cond[k as Condicion] = n; }
     for (const k of Object.keys(OXIGENO) as Dato[]) { const v = ox[k]; if (typeof v === "number" && calza(k, v)) e.oxigeno[k] = v; }
     for (const [k, v] of Object.entries(objeto(o.tengo))) if (/^[a-z_:]{3,40}$/.test(k) && typeof v === "number" && Number.isFinite(v) && (v > 0 || v === -1)) e.tengo[k] = v;
     return e;

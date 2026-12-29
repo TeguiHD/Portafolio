@@ -89,6 +89,14 @@ export const TEXTOS: Record<string, Texto> = {
     ropa_incendio: { n: "Ropa que cubra, zapatos cerrados, protección de ojos y un paño", d: "Lista junto a la puerta en temporada de incendios." },
 };
 
+/**
+ * Falso hasta que alguien de urgencias lea lo de diálisis, oxígeno, insulina y fórmula. Mientras tanto la cuenta sigue escrita y probada, pero la página
+ * no la ofrece y dice a quién no le basta. Al pasarlo a verdadero, volver a nombrarlas en llms.txt, buscar.json y Privacidad.
+ */
+export const SALUD_LEIDA: boolean = false;
+export const ESPERAN: ReadonlySet<string> = new Set(SALUD_LEIDA ? [] : ["insulina", "dialisis", "concentrador", "cilindro", "oxigeno", "guagua_polvo", "guagua_polvo_hervido", "guagua_polvo_desechable"]);
+export const NO_BASTA = "Esta lista no basta para quien se dializa o usa oxígeno o insulina, ni para la guagua que toma fórmula. Pregunta primero a su equipo de salud.";
+
 /** Lo que se puede marcar en «¿Alguien necesita algo especial?», en el orden en que sale. El último valor dice si hay que preguntar cuántas personas. */
 export const CONDICIONES = [
     ["Remedios y salud", [["cronicos", "Toma remedios todos los días"], ["insulina", "Usa insulina"], ["dialisis", "Se dializa"], ["concentrador", "Usa un concentrador de oxígeno"], ["cilindro", "Usa oxígeno en cilindro"], ["dieta_especial", "No puede comer de todo: celiaquía, alergia u otra dieta"], ["alergia_grave", "Tiene una alergia grave"], ["incontinencia", "Usa pañales de adulto"], ["menstruacion", "Usa toallas higiénicas o tampones"], ["embarazo", "Está embarazada"], ["lactancia", "Amamanta"]]],
@@ -100,6 +108,10 @@ export type Condicion = (typeof CONDICIONES)[number][1][number][0];
 export const DE_LA_CASA: ReadonlySet<string> = new Set(["zona_incendio", "auto", "invierno_sur"]);
 
 export const TOMAS = [["pecho", "Solo pecho"], ["hervido", "Fórmula en polvo, y podemos hervir todo"], ["desechable", "Fórmula en polvo, con vasos desechables y agua envasada"]] as const;
+
+/** Las que se ofrecen hoy. Sin la parte de salud, la fórmula queda sin cuenta y se dice. */
+export const TOMAS_HOY: readonly (readonly [string, string])[] = SALUD_LEIDA ? TOMAS : [TOMAS[0], ["", "Fórmula"]];
+export const FALTA_GUAGUA = SALUD_LEIDA ? "Falta la de la guagua: di qué toma, porque cambia mucho." : "Falta la de la guagua si toma fórmula: pregunta en su control cuánta juntar y cómo prepararla sin luz ni agua de la llave.";
 
 /** Se pregunta solo si están las dos marcas: quien se dializa ya come lo que le indicó su centro, y sin esto se descontaba dos veces y otra persona quedaba sin comida. */
 export const OTRA_DIETA = "Es otra persona, no la que se dializa";
@@ -120,10 +132,10 @@ export const TRAMITES: Tramite[] = [
 export const CONCENTRADOR = "Este kit no cubre tres días con un concentrador de oxígeno. Sin luz el equipo se apaga, y ni un cilindro portátil ni una batería chica alcanzan. Lo primero: inscribir a quien lo usa como electrodependiente y pedir un cilindro de respaldo.";
 
 /** Dónde las guías no dicen lo mismo, y qué quedó aquí. */
-export const DIFIEREN: { t: string; fuentes: string[] }[] = [
+export const DIFIEREN: { t: string; fuentes: string[]; /** Va con la parte de salud que falta leer. */ salud?: true }[] = [
     { t: "Agua por persona al día: SENAPRED pide 2 litros y otros 2 adicionales; Alemania, 2; Japón y el Reino Unido, 3; Suecia, de 3 a 5; Estados Unidos, casi 4. La agencia sanitaria británica buscó en las revisiones publicadas hasta junio de 2023 y ninguna encontró estudios que fijen el mínimo: aquí va como piso.", fuentes: ["senapred_kit", "bbk", "kantei", "reino_unido", "mcf_agua", "cdc_agua", "reino_unido_minimo"] },
     { t: "Cloro por litro de agua clara: el MINSAL dice 10 gotas y Ready.gov, unas 3. Aquí va la del MINSAL.", fuentes: ["minsal_agua", "ready_agua"] },
-    { t: "Mamadera: SENAPRED la pone en su lista. Los CDC dicen que sin agua potable para lavarla puede ser peligrosa, y proponen un vaso.", fuentes: ["senapred_manual", "cdc_vaso"] },
+    { t: "Mamadera: SENAPRED la pone en su lista. Los CDC dicen que sin agua potable para lavarla puede ser peligrosa, y proponen un vaso.", fuentes: ["senapred_manual", "cdc_vaso"], salud: true },
     { t: "Animales: SENAPRED pide autonomía para 7 días y comida para 2; Suecia, comida para una semana; los CDC, para dos. Aquí van 7 días.", fuentes: ["senapred_manual", "mcf_mascotas", "cdc_mascotas"] },
     { t: "Velas: Suecia, Alemania y Japón las incluyen y SENAPRED pide no usarlas en invierno. Aquí no van.", fuentes: ["mcf_basico", "bbk", "kantei", "senapred_invierno"] },
     { t: "Peso de la mochila: la ciudad japonesa de Sendai pone un máximo de 15 kilos para hombres y 10 para mujeres; la prefectura de Tokushima sugiere de 10 a 15 y de 5 a 10. SENAPRED pide un peso acorde a la persona, sin cifra. Lleva lo que puedas cargar a pie.", fuentes: ["peso_sendai", "peso_tokushima", "senapred_manual"] },
