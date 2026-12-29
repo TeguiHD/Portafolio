@@ -2,7 +2,10 @@
 /**
  * Deja en src/modules/emergencia/kit/datos.json lo que /emergencia/kit usa de las reglas de la investigación: cuánto, para quién y de dónde sale.
  *
- *   node scripts/emergencia/kit.mjs <reglas.json>     después: node scripts/emergencia/armar.mjs
+ *   node scripts/emergencia/kit.mjs     después: node scripts/emergencia/armar.mjs
+ *
+ * Para corregir una cantidad: se cambia en kit/reglas.json, se comprueba con kit/calcula.py, se rehacen las familias de la prueba con kit/familias.py
+ * y se corre esto. tests/e2e/kit-logica.spec.ts avisa si algo quedó sin rehacer.
  *
  * Los textos que lee la persona no salen de aquí: están en src/modules/emergencia/kit/textos.ts. Quedan afuera los pesos estimados (nadie los ha
  * comprobado en una balanza), los precios que paga el Estado (no son de vitrina) y la fórmula líquida lista, que no se encontró a la venta en Chile.
@@ -11,11 +14,16 @@ import { readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const APP = join(dirname(fileURLToPath(import.meta.url)), "../.."), SALIDA = join(APP, "src/modules/emergencia/kit/datos.json"), FUERA = new Set(["agua_guagua_lista"]);
+const APP = join(dirname(fileURLToPath(import.meta.url)), "../.."), SALIDA = join(APP, "src/modules/emergencia/kit/datos.json"), REGLAS = join(APP, "scripts/emergencia/kit/reglas.json"), FUERA = new Set(["agua_guagua_lista"]);
 /** Lo que se cita sin que lo pida una regla: los trámites y «en qué difieren». */
 const ADEMAS = ["super_oxigeno", "aspr_oxigeno", "path_oxigeno", "ley21304", "ds65", "nkf", "cdc_dialisis", "res1143", "cdc_vaso", "cdc_polvo", "mcf_vision", "mcf_audicion", "mcf_movilidad", "ready_discapacidad", "senadis", "bbk", "cdc_ian", "peso_tokushima", "peso_sendai", "senapred_incendio"];
-/** Una fuente que no decía lo que la regla necesita: la de los CDC nombra el embarazo y la enfermedad, y la que nombra a quien amamanta es Ready.gov. */
-const CORRIGE = { agua_lactancia: ["ready_agua", "efsa_leche"] };
+/**
+ * Fuentes que no decían lo que la página escribe. La de los CDC nombra el embarazo y la enfermedad; la que nombra a quien amamanta es Ready.gov.
+ * Con qué agua se mezcla la fórmula lo dicen los CDC, y cuánto se hierve, el MINSAL.
+ */
+const CORRIGE = { agua_lactancia: ["ready_agua", "efsa_leche"], carpeta_embarazo: ["senapred_manual", "cdc_agua"], agua_guagua_hervido: ["gribble", "oms_taza", "cdc_polvo", "minsal_agua"], agua_guagua_desechable: ["cdc_polvo", "gribble", "minsal_agua"] };
+/** A quién más se descuenta. Si en la casa solo puede ser la misma persona la que se dializa y la que amamanta, no se le suma agua para beber (estado.ts la cuenta). */
+const RESTA = { agua_lactancia: ["dializa_y_amamanta"] };
 /** El nombre con que se cita cada fuente, en español y con su país. */
 const NOMBRES = {
     senapred_kit: "SENAPRED, kit de emergencia", senapred_manual: "SENAPRED, Plan Familia Preparada", senapred_genero: "SENAPRED, enfoque de género", senapred_incendio: "SENAPRED, evacuación por incendio", senapred_austral: "SENAPRED, invierno en la zona austral",
@@ -38,22 +46,25 @@ const OTRAS = {
     mcf_agua: ["MCF (Suecia), agua en una crisis", "https://www.mcf.se/sv/rad-till-privatpersoner/hemberedskap---preppa-for-en-vecka/vatten/tillgang-till-vatten-i-kris/"],
     mcf_basico: ["MCF (Suecia), lo básico en la casa", "https://www.mcf.se/sv/rad-till-privatpersoner/hemberedskap---preppa-for-en-vecka/grunder-i-hemberedskap/"],
     kantei: ["Oficina del Primer Ministro (Japón), reserva en la casa", "https://www.kantei.go.jp/jp/headline/bousai/sonae.html"],
+    reino_unido_minimo: ["Agencia sanitaria del Reino Unido (UKHSA), agua mínima", "https://assets.publishing.service.gov.uk/media/6932d5145b5198836f304124/Minimum-water-requirement-rapid-evidence-summary.pdf"],
     reino_unido: ["Gobierno del Reino Unido, prepararse", "https://beready.campaign.gov.uk/be-ready-for-emergencies/"],
 };
 /** «0.1» → [1, 10]; «6/7» → [6, 7]. En fracciones la cuenta no arrastra decimales y es la misma en cualquier lenguaje. */
 const fraccion = (v) => { const [a, b = "1"] = String(v).split("/"), d = (a.split(".")[1] ?? "").length, mcd = (x, y) => (y ? mcd(y, x % y) : x), n = Math.round(Number(a) * 10 ** d), m = Number(b) * 10 ** d, k = mcd(n, m); return [n / k, m / k]; };
 
-const de = process.argv[2]; if (!de) { console.error("Falta la ruta de reglas.json."); process.exit(1); }
-const r = JSON.parse(await readFile(de, "utf8")), citadas = new Set(ADEMAS);
-const reglas = r.reglas.filter((x) => !FUERA.has(x.id)).map((x) => {
-    if (!x.fuentes?.length) throw new Error(`${x.id} no tiene fuente`);
-    const suyas = CORRIGE[x.id] ?? x.fuentes; suyas.forEach((f) => citadas.add(f));
-    const precio = x.precio && (x.precio.clase === "A" || x.precio.clase === "B") ? { clase: x.precio.clase, min: x.precio.min, max: x.precio.max, por: x.precio.por, fuente: x.precio.fuente, fecha: r.fuentes[x.precio.fuente].fecha } : undefined;
-    if (precio && !/^\d{4}-\d\d-\d\d$/.test(precio.fecha)) throw new Error(`${x.id}: el precio no tiene un día`);
-    if (precio) citadas.add(precio.fuente);
-    return { id: x.id, grupo: x.grupo, unidad: x.unidad, cuenta: x.cuenta, resta: x.resta.length ? x.resta : undefined, cantidad: fraccion(x.cantidad), porDia: x.por_dia || undefined, piso: x.dias_piso ?? undefined, parametros: x.parametros.length ? x.parametros : undefined,
-        redondeo: fraccion(x.redondeo), envase: x.envase ?? undefined, activa: x.activa_si.length ? x.activa_si : undefined, mochila: x.mochila?.dias ?? x.mochila ?? undefined, prioridad: x.prioridad, precio, decision: x.origen === "decision" || undefined, fuentes: suyas };
-});
-const fuentes = Object.fromEntries([...citadas, ...Object.keys(OTRAS)].sort().map((id) => { if (OTRAS[id]) return [id, OTRAS[id]]; if (!NOMBRES[id] || !r.fuentes[id]) throw new Error(`Falta el nombre o la dirección de la fuente ${id}`); return [id, [NOMBRES[id], r.fuentes[id].url]]; }));
-await writeFile(SALIDA, `{"version":${JSON.stringify(r.version)},"reglas":[\n${reglas.map((x) => JSON.stringify(x)).join(",\n")}\n],"fuentes":{\n${Object.entries(fuentes).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}}\n`);
-console.log(`${reglas.length} reglas y ${Object.keys(fuentes).length} fuentes`);
+/** El texto de datos.json: la prueba lo compara con el que está publicado. */
+export async function arma() {
+    const r = JSON.parse(await readFile(REGLAS, "utf8")), citadas = new Set(ADEMAS);
+    const reglas = r.reglas.filter((x) => !FUERA.has(x.id)).map((x) => {
+        if (!x.fuentes?.length) throw new Error(`${x.id} no tiene fuente`);
+        const suyas = CORRIGE[x.id] ?? x.fuentes; suyas.forEach((f) => citadas.add(f));
+        const precio = x.precio && (x.precio.clase === "A" || x.precio.clase === "B") ? { clase: x.precio.clase, min: x.precio.min, max: x.precio.max, por: x.precio.por, fuente: x.precio.fuente, fecha: r.fuentes[x.precio.fuente].fecha } : undefined;
+        if (precio && !/^\d{4}-\d\d-\d\d$/.test(precio.fecha)) throw new Error(`${x.id}: el precio no tiene un día`);
+        if (precio) citadas.add(precio.fuente);
+        return { id: x.id, grupo: x.grupo, unidad: x.unidad, cuenta: x.cuenta, resta: RESTA[x.id] ?? (x.resta.length ? x.resta : undefined), cantidad: fraccion(x.cantidad), porDia: x.por_dia || undefined, piso: x.dias_piso ?? undefined, parametros: x.parametros.length ? x.parametros : undefined,
+            redondeo: fraccion(x.redondeo), envase: x.envase ?? undefined, activa: x.activa_si.length ? x.activa_si : undefined, mochila: x.mochila?.dias ?? x.mochila ?? undefined, prioridad: x.prioridad, precio, decision: x.origen === "decision" || undefined, fuentes: suyas };
+    });
+    const fuentes = Object.fromEntries([...citadas, ...Object.keys(OTRAS)].sort().map((id) => { if (OTRAS[id]) return [id, OTRAS[id]]; if (!NOMBRES[id] || !r.fuentes[id]) throw new Error(`Falta el nombre o la dirección de la fuente ${id}`); return [id, [NOMBRES[id], r.fuentes[id].url]]; }));
+    return `{"version":${JSON.stringify(r.version)},"reglas":[\n${reglas.map((x) => JSON.stringify(x)).join(",\n")}\n],"fuentes":{\n${Object.entries(fuentes).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",\n")}\n}}\n`;
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const t = await arma(), d = JSON.parse(t); await writeFile(SALIDA, t); console.log(`${d.reglas.length} reglas y ${Object.keys(d.fuentes).length} fuentes`); }
