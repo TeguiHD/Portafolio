@@ -1,5 +1,5 @@
-import { alcanza, bidones, deLista, deMochila, esAgua, kilosDeAguaEnMochila, litros, loTiene, TODO, vigente, type Datos, type Fila, type Regla, type Tengo } from "./cuenta";
-import { TEXTOS, TIENDAS, type Tramite } from "./textos";
+import { alcanza, bidones, contar, deLista, deMochila, esAgua, kilosDeAguaEnMochila, litros, loTiene, TODO, total, vigente, type Datos, type Familia, type Fila, type Regla, type Tengo } from "./cuenta";
+import { OXIGENO_PORTATIL, TEXTOS, TIENDAS, type Tramite } from "./textos";
 
 /** El HTML de cada parte, como texto: lo usa el servidor para la lista base y el programa para la de cada familia. Así dicen lo mismo con o sin JavaScript. */
 export const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -20,6 +20,9 @@ export function cuanto(f: Fila, v = f.casa): string {
 }
 /** La columna de la derecha. Un «1» al lado de «Copias de documentos» no dice nada: ahí queda vacía. */
 export const columna = (f: Fila, v = f.casa) => (v === 1 && SUELTOS.has(f.r.unidad) ? "" : cuanto(f, v));
+/** Cosas que se gastan con las personas y los días, y de las que ninguna guía dice cuánto: la cifra es un mínimo, y se nota sin abrir el detalle. */
+const O_MAS = new Set(["papel_higienico", "toalla_papel", "pilas", "bolsas_basura", "cloro"]);
+export const enLista = (f: Fila) => `${columna(f)}${O_MAS.has(f.r.id) ? " o\u00a0más" : ""}`;
 /** La segunda línea: cómo se compra, para quiénes, o cuánto falta de lo que ya había. */
 export function segunda(f: Fila, t: Tengo, conDialisis: boolean, conPrecio = false): string {
     const { envase, unidad, cuenta, id } = f.r, h = t[id], l: string[] = [];
@@ -27,6 +30,9 @@ export function segunda(f: Fila, t: Tengo, conDialisis: boolean, conPrecio = fal
     else if (envase && f.casa) { const n = Math.ceil(f.casa / envase.tamano), [p, ...resto] = envase.nombre.split(" "); l.push(`${num(n)} ${n === 1 ? p : p === "bidón" ? "bidones" : `${p}s`} ${resto.join(" ")}`); }
     // El precio ya dice de cuánto es el envase.
     if (TEXTOS[id]?.s && !conPrecio) l.push(TEXTOS[id].s);
+    if (TEXTOS[id]?.v) l.push(TEXTOS[id].v);
+    // El menú de diálisis es el que da su centro: si no cubre los días elegidos se dice, y no se inventa el resto.
+    if (unidad === "menú" && f.casa && (f.casa * 3) / f.n < f.dias) l.push(`Alcanza para ${(f.casa * 3) / f.n} de los ${f.dias} días: pregunta a su centro por el resto`);
     if (f.n > 1 && (POR_DIA.has(unidad) || unidad === "menú")) l.push(`Para ${f.n} ${cuenta === "mascota" ? "animales" : "personas"}`);
     if (conDialisis && id === "agua_beber") l.push("Sin contar a quien se dializa");
     return l.join(". ");
@@ -46,31 +52,46 @@ export function nombre(f: Fila, c: Contexto): string {
     const p = precio(f.r, c.datos, c.hoy), s = segunda(f, c.tengo, c.conDialisis, !!p), id = idFila(f.r.id, c.datos);
     return `<b id="${id}n">${esc(TEXTOS[f.r.id]!.n)}</b>${s ? `<span class="seg" id="${id}s">${esc(s)}</span>` : ""}${p ? `<span class="precio" id="${id}v">${p}</span>` : ""}`;
 }
+const parrafos = (t: string) => t.split("\n").map((p) => `<p>${esc(p)}</p>`).join("");
 function detalle(f: Fila, c: Contexto): string {
     const x = TEXTOS[f.r.id]!, id = idFila(f.r.id, c.datos);
-    return `${x.d ? x.d.split("\n").map((p) => `<p>${esc(p)}</p>`).join("") : ""}${esAgua(f) ? `<p class="parte con-js"><label for="${id}p">¿Tienes una parte?</label><input id="${id}p" inputmode="decimal" autocomplete="off" size="4"> litros</p>` : ""}${x.b ? `<p class="tiendas"><span>Buscar «${esc(x.b)}» en</span> ${[...x.t!].map((k) => TIENDAS[k]!).map(([n, u]) => `<a href="${esc(u + encodeURIComponent(x.b!))}" target="_blank" rel="noreferrer">${n}</a>`).join(" ")}</p>` : ""}<p class="fuente">Fuente: ${citas(f.r.fuentes, c.datos)}.${f.r.decision ? " La cantidad la pusimos nosotros." : ""}</p>`;
+    return `${x.d ? parrafos(x.d) : ""}${esAgua(f) ? `<p class="parte con-js"><label for="${id}p">¿Tienes una parte?</label><input id="${id}p" inputmode="decimal" autocomplete="off" size="4"> litros<span class="mal" id="${id}pm"></span></p>` : ""}${x.b ? `<p class="tiendas"><span>Buscar «${esc(x.b)}» en</span> ${[...x.t!].map((k) => TIENDAS[k]!).map(([n, u]) => `<a href="${esc(u + encodeURIComponent(x.b!))}" target="_blank" rel="noreferrer">${n}</a>`).join(" ")}</p>` : ""}<p class="fuente">Fuente: ${citas(f.r.fuentes, c.datos)}.${f.r.decision ? " La cantidad la pusimos nosotros." : ""}</p>`;
 }
-export const fila = (f: Fila, c: Contexto) => { const id = idFila(f.r.id, c.datos), si = loTiene(f, c.tengo); return `<li id="${id}"${si ? ' class="si"' : ""}><label><input type="checkbox" aria-labelledby="${id}n ${id}c" aria-describedby="${id}s ${id}v"${si ? " checked" : ""}><span>${nombre(f, c)}</span><b class="cuanto" id="${id}c">${columna(f)}</b></label><details><summary><span class="voz">Detalle: ${esc(TEXTOS[f.r.id]!.n)}</span></summary><div>${detalle(f, c)}</div></details></li>`; };
+export const fila = (f: Fila, c: Contexto) => { const id = idFila(f.r.id, c.datos), si = loTiene(f, c.tengo); return `<li id="${id}"${si ? ' class="si"' : ""}><label><input type="checkbox" aria-labelledby="${id}n ${id}c" aria-describedby="${id}s ${id}v"${si ? " checked" : ""}><span>${nombre(f, c)}</span><b class="cuanto" id="${id}c">${enLista(f)}</b></label><details${TEXTOS[f.r.id]!.papel ? ' class="imp"' : ""}><summary><span class="voz">Detalle: ${esc(TEXTOS[f.r.id]!.n)}</span></summary><div>${detalle(f, c)}</div></details></li>`; };
 
 export const GRUPOS = [[1, "Primero"], [2, "Después"], [3, "Si te alcanza"]] as const;
 export const delGrupo = (filas: readonly Fila[], p: number, t: Tengo) => filas.filter((f) => deLista(f) && f.r.prioridad === p && !loTiene(f, t));
 export const yaEstan = (filas: readonly Fila[], t: Tengo) => filas.filter((f) => deLista(f) && loTiene(f, t));
 
-export const tramite = (t: Tramite, i: number, c: Contexto) => `<li id="t${i}"${c.tengo[`t:${t.id}`] ? ' class="si"' : ""}><label><input type="checkbox" aria-labelledby="t${i}n"${c.tengo[`t:${t.id}`] ? " checked" : ""}><span id="t${i}n"><b>${esc(t.n)}</b></span></label><details${t.abierto ? " open" : ""}><summary><span class="voz">Detalle: ${esc(t.n)}</span></summary><div><p>${esc(t.d)}</p>${t.enlace ? `<p><a class="boton" href="${t.enlace[1]}">${t.enlace[0]}</a></p>` : ""}<p class="fuente">Fuente: ${citas(t.fuentes, c.datos)}.</p></div></details></li>`;
+export const tramite = (t: Tramite, i: number, c: Contexto) => `<li id="t${i}"${c.tengo[`t:${t.id}`] ? ' class="si"' : ""}><label><input type="checkbox" aria-labelledby="t${i}n"${c.tengo[`t:${t.id}`] ? " checked" : ""}><span id="t${i}n"><b>${esc(t.n)}</b></span></label><details class="imp"${t.abierto && !c.tengo[`t:${t.id}`] ? " open" : ""}><summary><span class="voz">Detalle: ${esc(t.n)}</span></summary><div>${parrafos(t.d)}${t.enlace ? `<p><a class="boton" href="${t.enlace[1]}">${t.enlace[0]}</a></p>` : ""}<p class="fuente">Fuente: ${citas(t.fuentes, c.datos)}.</p></div></details></li>`;
 
 /** El agua de un vistazo: un bidón dibujado por cada seis litros, lleno si ya está. */
 export function agua(filas: readonly Fila[], t: Tengo): string {
     const l = litros(filas), n = bidones(l), hay = filas.filter((f) => deLista(f) && esAgua(f)).reduce((s, f) => { const h = t[f.r.id] ?? 0; return s + (h === TODO ? f.casa! : Math.min(h, f.casa!)); }, 0), llenos = Math.floor(hay / 6 + (hay >= l ? 1 : 0));
     return `<p class="litros"><b>${plural(l, "litro")}</b> de agua</p><p class="bidones" aria-hidden="true">${Array.from({ length: Math.min(n, 160) }, (_, i) => (i < llenos ? '<i class="si"></i>' : "<i></i>")).join("")}</p><p>${n === 1 ? "Un bidón" : `${n} bidones`} de 6 litros. ${l === 1 ? "Pesa un kilo" : `Pesan ${num(l)} kilos`}.</p>`;
 }
-/** Para cuántos días alcanza el agua marcada y cuántas cosas faltan. Nunca dice que el kit esté completo. */
-export function marcha(filas: readonly Fila[], t: Tengo): string {
+/** Lo que falta juntar de la llave: lo ya marcado se descuenta. La de la fórmula no va en botellas rellenadas. */
+export function beber(filas: readonly Fila[], t: Tengo): string {
+    const f = filas.find((x) => x.r.id === "agua_beber"), h = f ? Math.max(0, t[f.r.id] ?? 0) : 0;
+    return `${f?.casa && !loTiene(f, t) ? `Para beber, ${h ? "te faltan" : "junta"} ${plural(Math.round((f.casa - h) * 1000) / 1000, "litro")}. ` : ""}${filas.some((x) => x.r.id === "agua_guagua_mochila") ? "Para mezclar la fórmula no uses esta: que sea envasada. " : ""}`;
+}
+/** Para cuántos días alcanza el agua marcada, cuántas cosas faltan y cuántos trámites. Nunca dice que el kit esté completo. */
+export function marcha(filas: readonly Fila[], t: Tengo, tramites = 0, sinToma = false): string {
     const lista = filas.filter(deLista), faltan = lista.filter((f) => !loTiene(f, t)).length, a = lista.filter(esAgua);
     const dice = (f: Fila) => { const d = alcanza(f, t), h = t[f.r.id]; return !h ? "sin marcar" : d < 1 ? "alcanza para menos de un día" : `alcanza para ${plural(d, "día")}`; };
     const primera = a.find((f) => f.r.id === "agua_beber") ?? a[0], guagua = a.find((f) => f.r.cuenta.startsWith("guagua"));
-    return `${primera ? `${TEXTOS[primera.r.id]!.n}: ${dice(primera)}. ` : ""}${guagua ? `La de la guagua: ${dice(guagua)}. ` : ""}${faltan ? `Falta${faltan === 1 ? "" : "n"} ${plural(faltan, "cosa")}.` : "Marcaste todo lo de la lista. Revísala cada seis meses."}`;
+    return `${primera ? `${TEXTOS[primera.r.id]!.n}: ${dice(primera)}. ` : ""}${guagua ? `La de la guagua: ${dice(guagua)}. ` : ""}${faltan ? `Falta${faltan + tramites === 1 ? "" : "n"} ${plural(faltan, "cosa")}${tramites ? ` y ${plural(tramites, "trámite")}` : ""}${sinToma ? ", sin contar el agua y la comida de la guagua" : ""}.` : `Marcaste todo lo de la lista${sinToma ? ", que no trae el agua ni la comida de la guagua" : ""}. ${tramites ? `Te falta${tramites === 1 ? "" : "n"} ${plural(tramites, "trámite")}.` : "Revísala cada seis meses."}`}`;
 }
 /** Lo de la mochila va sin casillas: es la misma lista, con lo de un día. */
-export const mochila = (filas: readonly Fila[], primero: boolean) => filas.filter((f) => deMochila(f) && (f.r.prioridad === 1) === primero).map((f) => `<li><span>${esc(TEXTOS[f.r.id]!.n)}</span> <b>${columna({ ...f, dias: typeof f.r.mochila === "number" ? f.r.mochila : f.dias }, f.mochila)}</b></li>`).join("");
+export const mochila = (filas: readonly Fila[], primero: boolean) => (primero && filas.some((f) => f.r.id === "oxigeno_respaldo") ? `<li><span>${esc(OXIGENO_PORTATIL)}</span></li>` : "") + filas.filter((f) => deMochila(f) && (f.r.prioridad === 1) === primero).map((f) => `<li><span>${esc(TEXTOS[f.r.id]!.n)}</span> <b>${columna({ ...f, dias: typeof f.r.mochila === "number" ? f.r.mochila : f.dias }, f.mochila)}</b></li>`).join("");
+/** Una sola mochila no aguanta lo de varios. */
+export const equipaje = (personas: number) => (personas > 1 ? "Lo de un día, repartido en mochilas junto a la puerta." : "Lo de un día, en una mochila junto a la puerta.");
 export const pesoAgua = (filas: readonly Fila[]) => { const k = kilosDeAguaEnMochila(filas); return k ? `Solo el agua pesa ${plural(k, "kilo")}.` : ""; };
 export const quienes = (e: { personas: number; guaguas: number; gatos: number; perros: number; dias: number }) => `Para ${yLista([plural(e.personas, "persona"), ...(e.guaguas ? [plural(e.guaguas, "guagua")] : []), ...(e.gatos ? [plural(e.gatos, "gato")] : []), ...(e.perros ? [plural(e.perros, "perro")] : [])])}, ${e.dias} días.`;
+export const SIN_TOMA = "Falta el agua y la comida de la guagua: no dijiste qué toma.";
+/** La cuenta del oxígeno es siempre la de una persona: con dos, cada una tiene su flujo. Dice lo que se puede con los datos que hay; sin ninguno, nada. */
+export function oxigeno(reglas: readonly Regla[], f: Familia, varias: boolean): string {
+    const una = { ...f, oxigeno: 1, concentrador: contar("concentrador", f) ? 1 : 0 }, de = (id: string) => total(reglas.find((r) => r.id === id)!, una, f.dias), l = de("oxigeno_respaldo"), k = de("energia_concentrador");
+    const son = [...(l ? [`${num(l)} litros de oxígeno`] : []), ...(k ? [`${num(k)} kWh de electricidad`] : [])];
+    return son.length ? `En ${f.dias} días son ${yLista(son)}${varias ? " para una persona" : ""}. Dales esa cifra a la empresa y a su médico.${varias ? " Si son dos, saca la cuenta de cada una con su flujo." : ""}` : "";
+}

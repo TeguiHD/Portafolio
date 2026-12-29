@@ -4,8 +4,8 @@ import { calcular, type Datos, type Familia } from "./cuenta";
 import crudo from "./datos.json";
 import { ESTILO_KIT } from "./estilo";
 import { CLAVE, familia, LIMITES, nuevo, type Quien } from "./estado";
-import { CONDICIONES, COTIZADOR, DE_LA_CASA, DIFIEREN, PRECIOS, SIN_PRUEBA, TOMAS } from "./textos";
-import { agua, citas, delGrupo, esc, fila, GRUPOS, marcha, mochila, pesoAgua, type Contexto } from "./vista";
+import { CONDICIONES, COTIZADOR, DE_LA_CASA, DIFIEREN, OTRA_DIETA, PRECIOS, SIN_PRUEBA, TOMAS } from "./textos";
+import { agua, beber, citas, delGrupo, equipaje, esc, fila, GRUPOS, marcha, mochila, pesoAgua, type Contexto } from "./vista";
 
 /**
  * /emergencia/kit, entera: un HTML que se basta solo, como /emergencia. Sin JavaScript se lee la lista para una persona y tres días; el programa
@@ -17,20 +17,25 @@ const datos = crudo as unknown as Datos;
 
 const paso = (atributo: string, uno: string, varios: string, n: number, min: number) => `<span class="paso" role="group" aria-label="${varios}"><button type="button" ${atributo} data-d="-1" aria-label="Quitar ${uno}" aria-disabled="${n <= min}">−</button><b>${n}</b><button type="button" ${atributo} data-d="1" aria-label="Agregar ${uno}" aria-disabled="false">+</button></span>`;
 const contador = (q: Quien, nombre: string, uno: string, chica = "") => `<div class="cont"><span>${nombre}${chica ? ` <small>${chica}</small>` : ""}</span>${paso(`data-q="${q}"`, uno, nombre, nuevo()[q], LIMITES[q][0])}</div>`;
+const dato = (k: string, dice: string) => `<label><span>${dice}</span><input inputmode="decimal" autocomplete="off" data-o="${k}"></label><p class="mal" id="${k}m"></p>`;
+/**
+ * Corre antes que el programa. Con mala señal los botones se ven varios segundos antes de que sirvan: lo que se toca en ese rato se anota en `kit` y el
+ * programa lo repite al partir. Si a los 8 segundos no llega (a 50 kb/s demora cerca de 6), quedan la lista base y el texto de quien no tiene JavaScript.
+ */
+const ANTES = `{const r=document.documentElement,c=r.classList,k=window.kit=[],no=()=>{if(!c.contains("listo"))c.remove("js","vuelve")};c.add("js");try{const t=localStorage.getItem("tema");if(t)r.dataset.tema=t;if(localStorage.getItem("${CLAVE}"))c.add("vuelve")}catch{}addEventListener("load",no);setTimeout(no,8e3);addEventListener("change",e=>{if(!c.contains("listo"))k.push(e.target)});addEventListener("click",e=>{const b=e.target.closest("[data-d]");if(!b||c.contains("listo"))return;const n=b.parentNode.children[1],v=+n.textContent+ +b.dataset.d;if(v>=(b.dataset.q=="personas")&&v<10){n.textContent=v;k.push(b)}})}`;
 /** Los identificadores no dicen de qué condición se trata: ver `idFila`. */
 let i = 0;
-const especial = CONDICIONES.map(([grupo, l]) => `<fieldset><legend>${grupo}</legend>${l.map(([id, dice]) => { const n = i++; return `<div class="cond"><label class="opcion"><input type="checkbox" id="c${n}" data-c="${n}">${esc(dice)}</label>${DE_LA_CASA.has(id) ? "" : `<span hidden>${paso(`data-c="${n}"`, "una persona", "Cuántas personas", 1, 1)}</span>`}</div>`; }).join("")}</fieldset>`).join("");
+const especial = CONDICIONES.map(([grupo, l]) => `<fieldset><legend>${grupo}</legend>${l.map(([id, dice]) => { const n = i++; return `<div class="cond"><label class="opcion"><input type="checkbox" id="c${n}" data-c="${n}">${esc(dice)}</label>${DE_LA_CASA.has(id) ? "" : `<span hidden>${paso(`data-c="${n}"`, "una persona", "Cuántas personas", 1, 1)}</span>`}</div>${id === "dieta_especial" ? `<label class="opcion otra" id="pregunta" hidden><input type="checkbox" id="otra">${OTRA_DIETA}</label>` : ""}`; }).join("")}</fieldset>`).join("");
 
 export function documentoKit({ nonce, sitio, tarjeta, hoy }: { nonce: string; sitio: string; tarjeta: string; /** AAAA-MM-DD */ hoy: string }): string {
     const url = `${sitio}${RUTA_KIT}`, e = nuevo(), f: Familia = familia(e), filas = calcular(datos.reglas, f), c: Contexto = { datos, tengo: {}, hoy, conDialisis: false };
-    const beber = filas.find((x) => x.r.id === "agua_beber")!.casa!;
     return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(TITULO)} | devnico.cl</title><meta name="description" content="${esc(DESCRIPCION)}"><link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="devnico"><meta property="og:locale" content="es_CL"><meta property="og:url" content="${url}"><meta property="og:title" content="${esc(TITULO)}"><meta property="og:description" content="${esc(DESCRIPCION)}"><meta property="og:image" content="${tarjeta}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(TITULO)}"><meta name="twitter:description" content="${esc(DESCRIPCION)}"><meta name="twitter:image" content="${tarjeta}">
 <meta name="theme-color" content="#e4edef" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0f1a31" media="(prefers-color-scheme:dark)"><link rel="icon" href="/icon-192.png?v=5"><link rel="manifest" href="/manifest.json">
 <style>${ESTILO_KIT}</style>
-<script nonce="${nonce}">{const r=document.documentElement,c=r.classList;c.add("js");try{const t=localStorage.getItem("tema");if(t)r.dataset.tema=t;if(localStorage.getItem("${CLAVE}"))c.add("vuelve")}catch{}addEventListener("load",()=>{if(!c.contains("listo"))c.remove("js","vuelve")})}</script>
+<script nonce="${nonce}">${ANTES}</script>
 <script nonce="${nonce}" type="module" src="${PROGRAMA_KIT}"></script></head>
 <body><header class="cab"><a href="/">devnico.cl</a><a href="/emergencia">Emergencia</a></header>
 <main><h1>Tu kit de emergencia</h1><p>Cuánta agua, comida y cosas necesita tu casa, y qué va primero.</p>
@@ -43,25 +48,25 @@ ${contador("gatos", "Gatos", "un gato")}${contador("perros", "Perros", "un perro
 <fieldset class="dias"><legend>¿Para cuántos días?</legend><div>${[3, 7, 14].map((d) => `<label><input type="radio" name="dias" value="${d}"${d === 3 ? " checked" : ""}>${d} días</label>`).join("")}</div></fieldset></div>
 <div class="sin-js"><p>Para una persona y tres días. Multiplica el agua, la comida, el gas, el abrigo y la ropa por las personas de tu casa. Lo demás es uno por casa.</p><p>Con una guagua, diálisis, oxígeno o insulina la lista cambia: pregunta primero a su equipo de salud.</p></div>
 <div id="agua" class="no-papel">${agua(filas, {})}</div>
-<details class="pliegue especial con-js"><summary>¿Alguien necesita algo especial?<span id="marcadas"></span></summary><p>Queda solo en este equipo: no se manda a ninguna parte.</p>${especial}</details>
+<details class="pliegue especial con-js"><summary>¿Alguien necesita algo especial?<span id="marcadas"></span></summary><p id="queda">Queda solo en este equipo, y quien lo use puede verlo. No se manda a ninguna parte.</p>${especial}<div class="sigue" id="sigue" hidden><button type="button" class="texto" id="ver"></button><button type="button" class="texto" data-borra>Borrar lo que anoté</button></div></details>
 </div><div class="res">
 <p class="papel" id="papel"></p>
-<section id="antes" hidden><h2>Antes de comprar</h2><p class="aviso" id="alcanza" hidden></p><ul class="lista" id="tramites"></ul>
-<details class="pliegue mas no-papel" id="litros" hidden><summary>Saca la cuenta del oxígeno</summary><div class="campos"><label><span>Litros por minuto que le indicaron</span><input inputmode="decimal" autocomplete="off" data-o="flujo"></label><label><span>Horas al día</span><input inputmode="decimal" autocomplete="off" data-o="horas"></label><label><span>Watts que dice la placa del concentrador</span><input inputmode="decimal" autocomplete="off" data-o="watts"></label></div><p id="cuenta" role="status"></p></details></section>
+<section id="antes" hidden><h2 tabindex="-1">Antes de comprar</h2><p class="aviso" id="alcanza" hidden></p><ul class="lista" id="tramites"></ul>
+<details class="pliegue mas no-papel" id="litros" hidden><summary>Saca la cuenta del oxígeno</summary><div class="campos">${dato("flujo", "Litros por minuto que le indicaron")}${dato("horas", "Horas al día")}${dato("watts", "Watts que dice la placa del concentrador")}</div><p id="cuenta" role="status"></p></details></section>
 <section class="no-papel"><h2>Gratis, hoy</h2><ul class="gratis">
-<li><b>Llena botellas limpias con agua de la llave</b><p><span id="beber">Para beber, junta ${beber} litros.</span> Cámbiala cada seis meses.</p><button type="button" class="boton con-js" id="recordar">Recordármelo en el calendario</button></li>
+<li><b>Llena botellas limpias con agua de la llave</b><p><span id="beber">${beber(filas, {})}</span>Cámbiala cada seis meses.</p><button type="button" class="boton con-js" id="recordar">Recordármelo en el calendario</button></li>
 <li><b>Anota en un papel los remedios y los teléfonos</b><p>Los remedios, con sus dosis. Guárdalo con las copias de los documentos.</p></li>
 <li><b>Prueba la radio FM del teléfono</b><p>Conecta audífonos con cable, que hacen de antena, y abre la aplicación de radio. El iPhone no la trae. ${citas(["xataka_fm", "ley21285"], datos)}.</p></li></ul></section>
-<section id="lista"><h2>Tu lista</h2><p class="con-js">Parte por marcar lo que ya tienes en la casa.</p><p class="sernac"><a href="${COTIZADOR}">Compara precios de tu comuna en el cotizador de SERNAC</a></p>
+<section id="lista"><h2 tabindex="-1">Tu lista</h2><p class="con-js" id="parte">Parte por marcar lo que ya tienes en la casa.</p><p class="sernac"><a href="${COTIZADOR}">Compara precios de tu comuna en el cotizador de SERNAC</a></p>
 ${GRUPOS.map(([p, n]) => `<div id="g${p}"><h3>${n}</h3><ul class="lista">${delGrupo(filas, p, {}).map((x) => fila(x, c)).join("")}</ul></div>`).join("")}
 <div id="g0" class="no-papel" hidden><h3>Ya lo tienes</h3><ul class="lista"></ul></div>
 <p class="marcha con-js" id="marcha">${marcha(filas, {})}</p></section>
-<div class="fila con-js"><button type="button" class="boton lleno" id="imprimir">Imprimir la lista</button><button type="button" class="boton" id="compartir">Compartir la página</button><button type="button" class="boton" id="borrar">Borrar lo que anoté</button></div>
-<section><h2>Para llevar si hay que salir</h2><p>Lo de un día, en una mochila junto a la puerta. <span id="pesa">${pesoAgua(filas)}</span> Si no la tienes a mano, sal sin ella.</p>
+<div class="fila con-js"><button type="button" class="boton lleno" id="imprimir">Imprimir la lista</button><button type="button" class="boton" id="compartir">Compartir la página</button><button type="button" class="boton" id="borrar" data-borra>Borrar lo que anoté</button></div>
+<section><h2>Para llevar si hay que salir</h2><p><span id="equipaje">${equipaje(1)}</span> <span id="pesa">${pesoAgua(filas)}</span> Si no la tienes a mano, sal sin ella.</p>
 <ul class="lleva" id="m1">${mochila(filas, true)}</ul>
 <details class="pliegue mas"><summary>Si puedes cargar más</summary><ul class="lleva" id="m2">${mochila(filas, false)}</ul></details></section>
 <details class="pliegue mas no-papel"><summary>Fuentes y en qué difieren</summary><ul class="difieren">${DIFIEREN.map((x) => `<li>${esc(x.t)} <span class="fuente">${citas(x.fuentes, datos)}.</span></li>`).join("")}<li>${esc(SIN_PRUEBA)}</li><li>${esc(PRECIOS)}</li></ul>
 <h3>Todas las fuentes</h3><ul class="citas">${Object.entries(datos.fuentes).filter(([, [n]]) => n !== "SERNAC").map(([id]) => `<li>${citas([id], datos)}</li>`).join("")}<li><a href="${COTIZADOR}">SERNAC, cotizador de insumos de emergencia</a></li></ul></details>
 </div></div></main>
-<footer class="pie"><p>Las cifras salen de guías oficiales y estudios. Todavía no las revisa una persona de salud. Esta página no es oficial.</p></footer></body></html>`;
+<footer class="pie"><p>Las cifras salen de guías oficiales y estudios. Todavía no las revisa una persona de salud. Esta página no es oficial.</p><p><a href="/privacidad#kit">Qué queda guardado y cómo se borra</a></p></footer></body></html>`;
 }

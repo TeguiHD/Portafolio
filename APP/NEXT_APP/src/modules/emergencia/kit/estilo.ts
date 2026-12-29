@@ -22,8 +22,8 @@ html:not(.js) .con-js,.js .sin-js{display:none}.sin-js{margin-top:14px}
 .dias input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}.dias label:has(:checked){border-color:var(--txt);background:var(--txt);color:var(--fondo);font-weight:700}.dias label:has(:focus-visible){outline:3px solid var(--txt);outline-offset:3px}
 .opcion{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 0;cursor:pointer}
 input[type=checkbox],.opcion input[type=radio]{appearance:none;display:grid;flex:none;place-content:center;width:26px;height:26px;margin:0;border:2px solid var(--mut);border-radius:7px;background:none;color:var(--fondo);cursor:pointer}.opcion input[type=radio]{border-radius:50%}
-input[type=checkbox]::before{content:"";width:16px;height:16px;background:currentColor;mask:${MARCA} center/contain no-repeat;scale:0}.opcion input[type=radio]::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;scale:0}
-input:is([type=checkbox],[type=radio]):checked{border-color:var(--txt);background:var(--txt)}input:checked::before{scale:1}
+input[type=checkbox]::before{content:"";width:16px;height:16px;background:currentColor;mask:${MARCA} center/contain no-repeat;scale:0}input[type=radio]::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;scale:0}
+input:is([type=checkbox],[type=radio]):checked{border-color:var(--txt);background:var(--txt)}input:is([type=checkbox],[type=radio]):checked::before{scale:1}
 #toma{padding:14px 0 8px;border-top:1px solid var(--linea)}:is(#toma,.dias) legend{float:left;width:100%;padding-bottom:8px}#toma legend{padding-bottom:0;font-weight:650}:is(#toma,.dias) legend+*{clear:both}
 .aviso{font-weight:650}
 .litros{margin:26px 0 0;font-size:1.25rem}.litros b{font-size:clamp(2.25rem,10vw,2.75rem);line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
@@ -32,28 +32,33 @@ summary{position:relative;list-style:none;cursor:pointer}summary::-webkit-detail
 summary::after{content:"";position:absolute;top:50%;right:8px;width:10px;height:10px;margin-top:-8px;border:solid;border-width:0 2px 2px 0;rotate:45deg;opacity:.7}details[open]>summary::after{margin-top:-3px;rotate:-135deg}
 .pliegue{border:solid var(--linea);border-width:1px 0}.pliegue>summary{padding:15px 40px 15px 0;font-size:1.25rem;font-weight:700;line-height:1.25;letter-spacing:-.01em}.pliegue>summary span{display:block;color:var(--mut);font-size:1rem;font-weight:400;letter-spacing:0}.pliegue[open]{padding-bottom:16px}
 .especial{margin-top:26px}.especial legend{padding:18px 0 6px;font-weight:700}
-.cond{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;border-top:1px solid var(--linea)}.cond .opcion{flex:1 1 11rem;line-height:1.3}.cond .paso{margin:4px 0 8px auto}
+/* El contador de cada condición tiene su lugar apartado desde antes: al marcar una, las de abajo no se corren. */
+.cond{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:10px;border-top:1px solid var(--linea)}.cond .opcion{flex:1 1 8.5rem;line-height:1.3}.cond>span{margin-left:auto}.cond .paso{margin:6px 0}.nada{visibility:hidden}.otra{padding-left:38px}
+.sigue{position:sticky;bottom:0;z-index:1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px;margin-top:10px;background:var(--fondo);border-top:1px solid var(--linea)}
+.texto{min-height:48px;padding:6px 0;border:0;background:none;color:var(--enlace);font:inherit;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .lista>li{position:relative;border-top:1px solid var(--linea)}.lista>li:last-child{border-bottom:1px solid var(--linea)}
 .lista label{display:grid;grid-template-columns:26px minmax(0,1fr) fit-content(45%);gap:0 12px;align-items:start;min-height:56px;padding:14px 54px 14px 0;line-height:1.3;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 /* El nombre va en la misma línea que la cantidad; lo demás ocupa todo el ancho. */
 .lista label>span{display:contents}.lista label>span b{font-weight:650;hyphens:auto;hyphenate-limit-chars:14 5 5}.lista label>.cuanto{grid-area:1/3}.lista label>span>span{grid-column:2/4}.lista label input{margin-top:-1px}.seg,.precio{display:block;margin-top:3px;color:var(--mut);font-size:1rem}.precio span{display:inline-block}
 .cuanto{font-variant-numeric:tabular-nums;text-align:right}
 .lista details>summary{position:absolute;top:0;right:0;width:48px;height:54px}.lista details>div{padding:0 0 12px 38px}.lista details p{margin-bottom:10px}
-.fuente{color:var(--mut);font-size:1rem}.tiendas{display:flex;flex-wrap:wrap;gap:0 18px}.tiendas span{flex:1 0 100%}.tiendas a{padding:10px 0}
+.fuente{color:var(--mut);font-size:1rem}.tiendas{display:flex;flex-wrap:wrap;gap:0 18px}.tiendas span{flex:1 0 100%}.tiendas a{min-width:44px;padding:10px 0}.mal{display:block;margin:4px 0 0;color:var(--dentro);font-weight:650}.mal:empty{display:none}.sernac a{display:inline-flex;align-items:center;min-height:44px}
 .parte label{display:inline;padding:0;margin-right:8px}.lista .parte label{display:inline}
 input[inputmode]{width:6.5rem;min-height:46px;padding:8px 10px;border:1.5px solid var(--mut);border-radius:10px;background:var(--sup);color:var(--txt);font:inherit}
-.lista .si label b{font-weight:400}.lista .si :is(.seg,.precio){display:none}.lista .si label{color:var(--mut)}
+/* Al marcarla, la fila solo cambia de color: se achica recién cuando ya está al final. Si no, la de abajo sube y el toque siguiente cae en otra. */
+.lista .si label{color:var(--mut)}#g0 label b{font-weight:400}#g0 :is(.seg,.precio){display:none}
 .campos label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 0}.campos span{flex:1 1 9rem}
 .gratis li{padding:12px 0;border-top:1px solid var(--linea)}.gratis li:last-child{border-bottom:1px solid var(--linea)}.gratis p{margin:2px 0 0}.gratis .boton{margin-top:10px}
-.marcha{position:sticky;bottom:0;z-index:1;max-width:none;margin:0;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:var(--fondo);border-top:1px solid var(--linea);font-weight:650;line-height:1.35}
+.marcha{position:sticky;bottom:0;z-index:1;max-width:none;margin:0;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:var(--fondo);border-top:1px solid var(--linea);font-weight:650;line-height:1.35}.suelta{position:static!important}
 .lleva{columns:2 18rem;column-gap:40px}.lleva li{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-top:1px solid var(--linea);break-inside:avoid;line-height:1.3}.lleva span{min-width:0;hyphens:auto;hyphenate-limit-chars:10 4 4}.lleva b{flex:none;max-width:45%;text-align:right}
 .mas{margin-top:20px}.difieren li{max-width:62ch;margin-bottom:14px}
-.citas{columns:2 18rem;column-gap:40px}.citas li{padding:5px 0;break-inside:avoid}
+.citas{columns:2 18rem;column-gap:40px}.citas li{break-inside:avoid}.citas a{display:inline-flex;align-items:center;min-height:44px;line-height:1.3;overflow-wrap:anywhere;hyphens:auto;hyphenate-limit-chars:14 5 5}
 .papel{display:none}.pie{padding:40px 0 56px}
 @media(hover:hover){.lista label:hover>span b{text-decoration:underline 1px;text-underline-offset:4px}.paso button:not([aria-disabled=true]):hover,.boton:hover{background:var(--sup)}}
-@media(min-width:1000px){.dos{display:grid;grid-template-columns:23rem minmax(0,1fr);gap:0 72px;align-items:start}.casa:not(:has(.especial[open])){position:sticky;top:20px}.dos h2:first-child,.dos section:first-child>h2,.dos section[hidden]+section>h2{margin-top:36px}}
+@media(min-width:1000px){.dos{display:grid;grid-template-columns:23rem minmax(0,1fr);gap:0 72px;align-items:start}.casa.pega{position:sticky;top:20px}.dos h2:first-child,.dos section:first-child>h2,.dos section[hidden]+section>h2{margin-top:36px}}
 @media(prefers-reduced-motion:no-preference){input::before{transition:scale .12s}.dias label,.paso button{transition:background-color .12s}}
 @media(forced-colors:active){input:checked::before{background:CanvasText}.bidones i{background:CanvasText}.dias label:has(:checked){outline:3px solid Highlight}}
+@media(max-width:359px){.cond .paso button{margin:0!important}}
 @media print{:root,:root[data-tema],:root:not([data-tema=claro]){--fondo:#fff;--sup:#fff;--txt:#000;--mut:#333;--linea:#999;--enlace:#000;--agua:#000;color-scheme:light}
-body{font-size:11pt}.no-papel,.con-js,.js .con-js,.boton,.precio,.marcha,.cab,.lista details,.sernac{display:none!important}.papel{display:block}main,.pie{width:100%}h2{margin-top:18pt;break-after:avoid}.dos{display:block}
-.lista label{min-height:0;padding:5pt 0}#lista .lista{columns:2;column-gap:24pt}.lista>li{break-inside:avoid}input:checked{background:none}input:checked::before{background:#000}.pie{padding:12pt 0 0}.mas::details-content{display:block;content-visibility:visible}.mas>summary::after{content:none}}`;
+body{font-size:11pt}h1{font-size:24pt}.no-papel,.con-js,.js .con-js,.boton,.precio,.marcha,.cab,.lista details:not(.imp),.imp>summary,.imp :is(.fuente,.tiendas,.parte),.sernac,.pie p+p{display:none!important}.papel{display:block}main,.pie{width:100%}h2{margin-top:18pt;break-after:avoid}.dos{display:block}
+.lista label{min-height:0;padding:5pt 0}.lleva li{padding:3pt 0}.mas{margin-top:8pt}.mas>summary{padding:6pt 0}#lista .lista{columns:2;column-gap:24pt}.lista>li{break-inside:avoid}input:checked{background:none}input:checked::before{background:#000}.pie{padding:12pt 0 0}.seg{font-size:10pt}.lista details>div{padding:0 0 4pt 38px;font-size:10pt}.lista details p{margin-bottom:3pt}:is(.mas,.imp)::details-content{display:block;content-visibility:visible}.mas>summary::after{content:none}}`;

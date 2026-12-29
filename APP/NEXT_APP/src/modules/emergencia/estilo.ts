@@ -6,7 +6,7 @@ export const BASE = `:root{${CLARO};--boton:#ffbf47;--tinta:#2b1a02}
 @media(prefers-color-scheme:dark){:root:not([data-tema=claro]){${OSCURO}}}
 :root[data-tema=oscuro]{${OSCURO}}
 *{box-sizing:border-box}
-html{background:var(--fondo);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding:16px 0 96px}
+html{background:var(--fondo);-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding:1rem 0 6rem}
 body{margin:0;color:var(--txt);font:400 1.0625rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:break-word}
 main,.cab,.pie{width:min(720px,100% - 40px);margin-inline:auto}
 .cab{padding-top:18px}.cab a{color:var(--txt);font-weight:700;text-decoration:none}
