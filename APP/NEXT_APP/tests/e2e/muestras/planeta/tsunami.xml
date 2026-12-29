@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>PHEB-1-26352050</identifier>
+  <sender>quitado</sender>
+  <sent>2026-12-18T22:42:32-00:00</sent>
+  <status>Actual</status>
+  <msgType>Alert</msgType>
+  <source>PTWC</source>
+  <scope>Public</scope>
+  <code>IPAWSv1.0</code>
+  <incidents>26352050</incidents>
+  <info>
+    <category>Geo</category>
+    <event>Tsunami Information</event>
+    <responseType>None</responseType>
+    <urgency>Unknown</urgency>
+    <severity>Minor</severity>
+    <certainty>Unlikely</certainty>
+    <onset>2026-12-18T22:42:32-00:00</onset>
+    <expires>2026-12-18T23:42:32-00:00</expires>
+    <senderName>quitado</senderName>
+    <headline>  </headline>
+    <description>   - Event details: Preliminary magnitude 5.6 (Mwp) earthquake / Lat: 17.340, Lon: 146.100 at 2026-12-18T22:28:12Z </description>
+    <instruction>  N/A </instruction>
+    <web>http://www.tsunami.gov/events/PHEB/2026/12/18/26352050/1/WEGM42/WEGM42.txt</web>
+    <resource>
+      <resourceDesc>Energy Map</resourceDesc>
+      <mimeType>image/jpeg</mimeType>
+      <uri>http://www.tsunami.gov/events/PHEB/2026/12/18/26352050/1/WEGM42/ </uri>
+    </resource>
+    <resource>
+      <resourceDesc>Event Data as a JSON document</resourceDesc>
+      <mimeType>application/json</mimeType>
+      <uri>http://www.tsunami.gov/events/PHEB/2026/12/18/26352050/1/WEGM42/PHEB.json</uri>
+    </resource>
+    <area>
+      <areaDesc>ABOUT 16 MILES EAST OF GUGUAN</areaDesc>
+      <circle>17.34,146.1 0.0</circle>
+    </area>
+  </info>
+</alert>

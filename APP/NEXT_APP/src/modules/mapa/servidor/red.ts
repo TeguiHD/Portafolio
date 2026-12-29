@@ -6,21 +6,22 @@ import { Agent } from "node:https";
 import { ErrorDeRed } from "@/modules/pulse/lib/red";
 import { fetchPublico } from "@/lib/red-publica";
 
-const HOSTS = new Set(["firms.modaps.eosdis.nasa.gov", "nomads.ncep.noaa.gov", "earthquake.usgs.gov", "sinca.mma.gob.cl", "apps.sec.cl", "rest-sit.mop.gob.cl", "tiles.openfreemap.org"]);
+const HOSTS = new Set(["firms.modaps.eosdis.nasa.gov", "nomads.ncep.noaa.gov", "earthquake.usgs.gov", "sinca.mma.gob.cl", "apps.sec.cl", "rest-sit.mop.gob.cl", "tiles.openfreemap.org", "www.seismicportal.eu", "www.gdacs.org", "eonet.gsfc.nasa.gov", "www.tsunami.gov"]);
 const AGENTE = "revision-portafolio/1.0";
 
 export interface Respuesta { estado: number; cuerpo: Uint8Array }
-export interface OpcionesPedir { maxBytes: number; plazo?: number; /** Se manda como JSON y por POST. */ json?: unknown; /** Se van a pedir muchas seguidas: la conexión queda abierta un rato. */ seguido?: boolean }
+export interface OpcionesPedir { maxBytes: number; plazo?: number; /** Se manda como JSON y por POST. */ json?: unknown; /** Se van a pedir muchas seguidas: la conexión queda abierta un rato. */ seguido?: boolean; /** Solo estos octetos del archivo, ambos incluidos. */ tramo?: readonly [number, number] }
 export type Pedir = (url: string, o: OpcionesPedir) => Promise<Respuesta>;
 
 /** Abrir una conexión cifrada nueva para cada tesela costaba más que bajarla. */
 const AGENTE_SEGUIDO = new Agent({ keepAlive: true, maxSockets: 6, maxFreeSockets: 3, timeout: 30_000 });
 
-export const pedir: Pedir = async (url, { maxBytes, plazo = 12_000, json, seguido }) => {
-    const u = new URL(url), error = (m: string) => new ErrorDeRed(url, `${u.hostname}: ${m}`); if (u.protocol !== "https:" || u.port || !HOSTS.has(u.hostname)) throw error("destino no permitido");
+/** Un pedido que solo sale a los servidores que se le nombran. Los de la página son los de arriba; un guion que corre aparte declara los suyos. */
+export const pedirA = (hosts: ReadonlySet<string>): Pedir => async (url, { maxBytes, plazo = 12_000, json, seguido, tramo }) => {
+    const u = new URL(url), error = (m: string) => new ErrorDeRed(url, `${u.hostname}: ${m}`); if (u.protocol !== "https:" || u.port || !hosts.has(u.hostname)) throw error("destino no permitido");
     const cuerpo = json === undefined ? undefined : JSON.stringify(json), signal = AbortSignal.timeout(plazo);
     try {
-        const r = await fetchPublico(u, { signal, cuerpo, agente: seguido ? AGENTE_SEGUIDO : undefined, headers: { "User-Agent": AGENTE, ...(cuerpo !== undefined && { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(cuerpo)) }) } });
+        const r = await fetchPublico(u, { signal, cuerpo, agente: seguido ? AGENTE_SEGUIDO : undefined, headers: { "User-Agent": AGENTE, ...(tramo && { Range: `bytes=${tramo[0]}-${tramo[1]}`, "accept-encoding": "identity" }), ...(cuerpo !== undefined && { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(cuerpo)) }) } });
         if (Number(r.headers.get("content-length") ?? 0) > maxBytes) { await r.body?.cancel(); throw error("respuesta demasiado grande"); }
         const partes: Uint8Array[] = []; let total = 0; const lector = r.body?.getReader();
         for (let x; lector && !(x = await lector.read()).done;) { total += x.value.byteLength; if (total > maxBytes) { await lector.cancel(); throw error("respuesta demasiado grande"); } partes.push(x.value); }
@@ -30,10 +31,15 @@ export const pedir: Pedir = async (url, { maxBytes, plazo = 12_000, json, seguid
         throw error(signal.aborted ? `sin respuesta en ${plazo} ms` : "no se pudo conectar");
     }
 };
+export const pedir = pedirA(HOSTS);
+
+export async function pedirBytes(p: Pedir, url: string, o: OpcionesPedir): Promise<Uint8Array> {
+    const r = await p(url, o); if (r.estado !== (o.tramo ? 206 : 200)) throw new ErrorDeRed(url, `${new URL(url).hostname}: respuesta ${r.estado}`);
+    return r.cuerpo;
+}
 
 export async function pedirTexto(p: Pedir, url: string, o: OpcionesPedir): Promise<string> {
-    const r = await p(url, o); if (r.estado !== 200) throw new ErrorDeRed(url, `${new URL(url).hostname}: respuesta ${r.estado}`);
-    return new TextDecoder("utf-8").decode(r.cuerpo);
+    return new TextDecoder("utf-8").decode(await pedirBytes(p, url, o));
 }
 export async function pedirJson(p: Pedir, url: string, o: OpcionesPedir): Promise<unknown> {
     const t = await pedirTexto(p, url, o); try { return JSON.parse(t); } catch { throw new ErrorDeRed(url, `${new URL(url).hostname}: JSON ilegible`); }
