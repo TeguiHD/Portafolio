@@ -54,10 +54,10 @@ body:has(.tools-workspace) { overflow-x: clip !important; overflow-y: visible !i
 .hc-relacionadas, .viva:has(.hc-relacionadas) > footer { content-visibility: auto; }
 .hc-relacionadas { contain-intrinsic-size: auto none auto 225px; } .viva:has(.hc-relacionadas) > footer { contain-intrinsic-size: auto none auto 474px; }
 @media (max-width: 1000px) {
-  .tool-estudio { content-visibility: auto; contain-intrinsic-size: auto none auto 606px; }
+  .tool-estudio { content-visibility: auto; contain-intrinsic-size: auto none auto 169px; }
   .hc-relacionadas { contain-intrinsic-size: auto none auto 353px; } .viva:has(.hc-relacionadas) > footer { contain-intrinsic-size: auto none auto 830px; }
 }
-@media (max-width: 600px) { .tool-estudio { contain-intrinsic-size: auto none auto 955px; } .hc-relacionadas { contain-intrinsic-size: auto none auto 477px; } .viva:has(.hc-relacionadas) > footer { contain-intrinsic-size: auto none auto 1163px; } }
+@media (max-width: 600px) { .tool-estudio { contain-intrinsic-size: auto none auto 192px; } .hc-relacionadas { contain-intrinsic-size: auto none auto 477px; } .viva:has(.hc-relacionadas) > footer { contain-intrinsic-size: auto none auto 1163px; } }
 .tools-workspace .tool-estudio { box-sizing: border-box; width: var(--ancho-h); margin: 0 auto 2.5rem; scroll-margin-top: 6rem; color: var(--txt); }
 .tool-estudio .fl .fl-cabeza h2 { font-size: 1.1875rem; }
 .tool-estudio .fl-cabeza { padding-block: 16px; }

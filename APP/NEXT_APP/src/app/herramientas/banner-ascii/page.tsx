@@ -78,14 +78,10 @@ function sinGlifo(text: string, fontName: FontName): string[] {
 
 /**
  * Generate a .sh script for MOTD/SSH banner.
- * SECURITY: Uses printf with proper escaping to prevent injection.
+ * Cada línea va entre comillas simples y con %s: el shell no lee nada adentro, y solo hay que cuidar la comilla simple.
  */
 function generateShScript(banner: string, serverName: string): string {
-    // SECURITY(CWE-78): Escape for shell - no command injection possible
-    const escapedBanner = banner
-        .split("\n")
-        .map(line => line.replace(/\\/g, "\\\\").replace(/'/g, "'\\''").replace(/`/g, "\\`").replace(/\$/g, "\\$"))
-        .join("\\n");
+    const lineas = banner.split("\n").map((l) => `'${l.replace(/'/g, "'\\''")}'`).join(" \\\n  ");
 
     return `#!/bin/bash
 # ══════════════════════════════════════════════════════════
@@ -109,7 +105,7 @@ BOLD='\\033[1m'
 clear
 
 echo -e "\${CYAN}"
-printf '%b\\n' '${escapedBanner}'
+printf '%s\\n' ${lineas}
 echo -e "\${NC}"
 
 echo -e "\${YELLOW}══════════════════════════════════════════════════════════\${NC}"
