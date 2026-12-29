@@ -13,7 +13,7 @@ export const metadata = {
 /** Mismo texto que antes; cambió la presentación y el correo de contacto (contacto@, confirmado por el titular). */
 export default function PrivacyPage() {
     return (
-        <PaginaLegal titulo="Privacidad" actualizado="24 de diciembre de 2026" secciones={[
+        <PaginaLegal titulo="Privacidad" actualizado="29 de diciembre de 2026" secciones={[
             { id: "introduccion", titulo: "Introducción", contenido: (
                 <p>Esta política de privacidad describe cómo se maneja la información en el sitio web y las herramientas de <strong>Nicoholas Lopetegui</strong> (en adelante «el Sitio»). Mi compromiso es la transparencia técnica y el respeto absoluto por tus datos.</p>
             ) },
@@ -38,6 +38,15 @@ export default function PrivacyPage() {
                     <li><strong>Los enlaces:</strong> de la clave de cada enlace guardo solo una huella (SHA-256). La sesión es una cookie firmada, necesaria para entrar, que vive solo en las páginas del amigo secreto.</li>
                     <li><strong>Quién lo ve:</strong> cada persona ve a quién le regala y los deseos de esa persona. Cada conversación del chat la leen solo sus dos lados, y a quien recibe nunca le digo quién le escribe. Quien organiza ve la lista del grupo y quién abrió su enlace, pero no los mensajes. El panel de administración no tiene una vista de estos datos.</li>
                     <li><strong>Cuándo se borra:</strong> solo, 30 días después de la fecha del intercambio; quien organiza puede borrarlo antes. Estas tablas no entran en las copias de respaldo: lo borrado queda borrado.</li>
+                </ul>
+            </>) },
+            { id: "kit", titulo: "Kit de emergencia", contenido: (<>
+                <p>En <a href="/emergencia/kit">el kit de emergencia</a> puedes anotar quiénes viven en tu casa y si alguien se dializa, usa oxígeno o insulina, está embarazada o tiene otra condición. Son datos de salud, y no me llegan.</p>
+                <ul>
+                    <li><strong>Dónde queda:</strong> en ese navegador y en ese equipo. No va en la dirección de la página, en las estadísticas ni en lo que compartes.</li>
+                    <li><strong>Quién lo ve:</strong> cualquiera que abra la página en el mismo equipo y navegador. También sale en la hoja si la imprimes.</li>
+                    <li><strong>Cuándo se borra:</strong> al tocar «Borrar lo que anoté», que se puede deshacer por 20 segundos, o al borrar los datos del sitio desde los ajustes del navegador. No vence solo. Si desmarcas una condición, se borra también lo que dependía de ella.</li>
+                    <li><strong>Las tiendas:</strong> si tocas un enlace para buscar algo, la tienda recibe una palabra corriente, como «linterna», y nunca la condición.</li>
                 </ul>
             </>) },
             { id: "avisos", titulo: "Avisos del navegador", contenido: (<>
@@ -68,7 +77,7 @@ export default function PrivacyPage() {
                     <li><strong>Desde dónde, a grandes rasgos:</strong> el país, la región y la comuna que las bases públicas asocian a tu dirección IP, y el nombre de la empresa de internet. Se busca en una copia guardada en mi servidor (<a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB‑IP</a>), así que tu IP no se manda a nadie. No pido la ubicación de tu equipo.</li>
                     <li><strong>Tu IP, recortada:</strong> sin su última parte, y solo por 30 días. Para no contar dos veces a la misma persona guardo además una huella de la IP hecha con una clave secreta.</li>
                 </ul>
-                <p>En tu navegador quedan dos marcas, sin cookies: un número al azar que dura lo que dura la pestaña y une las páginas de una misma visita, y una que dice que ya habías venido.</p>
+                <p>Para contar las visitas quedan en tu navegador dos marcas, sin cookies: un número al azar que dura lo que dura la pestaña y une las páginas de una misma visita, y una que dice que ya habías venido.</p>
                 <p>Los toques se borran a los 6 meses y las visitas a los 13. Los registros de seguridad (intentos de ataque) se borran a los 6 meses. Las copias de respaldo del servidor incluyen las visitas, no los toques, y pueden guardarse más tiempo; solo sirven para recuperar el sitio si algo falla.</p>
                 <p>Si tu navegador pide no ser rastreado («No rastrear» o Global Privacy Control), queda solo la página, el país y el tipo de equipo. Y si prefieres no contar para nada:</p>
                 <BotonNoContar />
