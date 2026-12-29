@@ -1,0 +1,122 @@
+import { gzipSync } from "node:zlib";
+import { expect, test, type Page } from "@playwright/test";
+import type { Estado, Planeta } from "../../src/modules/mapa/planeta/tipos";
+import type { Fuente, Hoy } from "../../src/modules/mapa/tipos";
+
+/** «Todo el mundo» en /mapa, con datos fijos. Los servicios y la unión de fuentes se prueban en mapa-planeta-*-logica.spec.ts. */
+const T = Math.floor(Date.now() / 60_000), fuente: Fuente = { visto: T - 20, revisado: T, falla: false };
+const hoy: Hoy = { hecho: T, fuentes: { focos: fuente, viento: fuente }, fijas: 0, lugares: [{ n: "Placilla", d: 3, la: -33.13, lo: -71.56, f: 2, frp: 12, u: T - 40, s: ["NOAA-21"], w: [20, 90, 30], p: [[-33.13, -71.56, T - 40]], g: null }] };
+const bien = (f: string): Estado => ({ estado: "al-dia", fuente: f, respaldo: false, hasta: T - 5, dice: "" });
+const falta = (dice: string): Estado => ({ estado: "sin-dato", fuente: "", respaldo: false, hasta: null, dice });
+const sismo = (i: number) => ({ id: `us7000ab${10 + i}`, t: T - 200 * (i + 1), la: -20 + i * 6, lo: -170 + i * 40, k: 10, m: 5.9 - i * 0.2, s: "USGS", d: `a ${100 + i} km de Nukualofa, Tonga` });
+const planeta: Planeta = {
+    hecho: T,
+    graves: { ...bien("GDACS"), lista: [
+        { id: "gdacs-EQ1", tipo: "sismo", nivel: 3, titulo: "Sismo de magnitud 6,1 o 6,5", d: "a 59 km de Neijiang, China", nota: "6,1 según USGS, 6,5 según EMSC", la: 29.08, lo: 105.64, desde: T - 300, hasta: T - 300, enlace: "https://www.gdacs.org/report.aspx?eventid=1" },
+        { id: "gdacs-TC2", tipo: "ciclon", nivel: 2, titulo: "Ciclón Prueba", d: "cerca de Port Louis, Mauricio", nota: "Vientos de hasta 160 km/h", la: -20, lo: 58, desde: T - 4000, hasta: T - 200, enlace: null },
+    ] },
+    sismos: { ...bien("USGS y EMSC"), lista: Array.from({ length: 7 }, (_, i) => sismo(i)) },
+    tsunami: { ...bien("PTWC y NTWC"), avisos: [] },
+    fuego: { ...bien("NASA FIRMS"), v: "a1b2c3d4", hecho: T - 10, horas: 24, total: 57_772, zonas: [{ la: 7.83, lo: 24.22, d: "a 200 km de Ouadda, República Centroafricana", n: 1421, p: 515, u: T - 200 }] },
+};
+const cuadro = { c: [100, 5], n: [3, 1], p: [9, 2], e: [1, 90], s: [0, 1] };
+
+/** Devuelve lo que se pidió de todo el mundo. */
+async function abre(page: Page, donde = "", p: Planeta | null = planeta, focos = 200): Promise<string[]> {
+    const pedidos: string[] = [];
+    await page.route("**/api/mapa/**", (r) => {
+        const ruta = new URL(r.request().url()).pathname;
+        if (ruta.startsWith("/api/mapa/planeta")) {
+            pedidos.push(ruta);
+            if (ruta.includes("/focos/")) return focos === 200 ? r.fulfill({ contentType: "application/gzip", body: gzipSync(JSON.stringify(cuadro)) }) : r.fulfill({ status: focos, body: "" });
+            return p ? r.fulfill({ json: p }) : r.fulfill({ status: 503, body: "" });
+        }
+        return ruta === "/api/mapa/hoy" ? r.fulfill({ json: hoy }) : r.fulfill({ status: /\/(mundo|capa)\//.test(ruta) ? 204 : 503, body: "" });
+    });
+    await page.goto(`/mapa${donde}`);
+    return pedidos;
+}
+const alcance = (page: Page, n: "Chile" | "Todo el mundo") => page.locator(".mp-alcance").getByRole("radio", { name: n, exact: true });
+const elige = (page: Page, n: string) => page.locator(".mp-mundo").getByRole("radio", { name: new RegExp(`^${n}`) });
+const lineas = (page: Page) => page.locator(".mp-mundo .mp-zonas li button"), titulo = (page: Page) => page.locator(".mp-donde h2"), hash = (page: Page) => decodeURIComponent(new URL(page.url()).hash);
+
+test("se pasa a todo el mundo y se vuelve; mirando Chile no se pide nada del mundo", async ({ page }) => {
+    const pedidos = await abre(page);
+    await expect(alcance(page, "Chile")).toBeChecked(); await expect(titulo(page)).toHaveText("Todo Chile"); expect(pedidos).toEqual([]);
+    await page.locator(".mp-alcance").getByText("Todo el mundo").click();
+    await expect(titulo(page)).toHaveText("Todo el mundo"); await expect(page.locator(".mp-mundo .mp-nombre")).toHaveText(["Lo más grave", "Sismos", "Fuego"]);
+    await expect(page.locator(".mp-busca")).toBeVisible(); await expect(page.locator(".mp-suelo, .mp-hora")).toHaveCount(0); expect(hash(page)).toBe("#mundo=graves");
+    await expect(page.locator(".mp-mundo")).toContainText("No reemplaza a la autoridad de cada país."); await expect(page.locator(".mp-mundo")).toContainText("Esto no es una alerta oficial");
+    await page.locator(".mp-alcance").getByText("Chile", { exact: true }).click();
+    await expect(page.locator(".mp-mundo")).toHaveCount(0); await expect(page.locator(".mp-fila")).toHaveCount(8); expect(hash(page)).toBe("");
+});
+
+test("tocar una línea lleva al lugar, queda en la dirección y el botón vuelve a todo el mundo", async ({ page }) => {
+    await abre(page, "#mundo=graves"); await expect(lineas(page)).toHaveText([/^Sismo de magnitud 6,1 o 6,5.*6,1 según USGS, 6,5 según EMSCRojo$/, /^Ciclón Prueba.*Naranjo$/]);
+    await lineas(page).nth(1).click();
+    await expect(titulo(page)).toHaveText("Ciclón Prueba"); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Vientos de hasta 160"); await expect(lineas(page).nth(1)).toHaveAttribute("aria-current", "true"); expect(hash(page)).toBe("#mundo=graves&en=-20.00,58.00");
+    const mapa = page.locator(".mp-tela"), c = (await mapa.boundingBox())!;
+    await page.getByRole("button", { name: "Todo el mundo" }).click(); await expect(titulo(page)).toHaveText("Todo el mundo"); await expect(alcance(page, "Todo el mundo"), "el teclado sigue donde estaba").toBeFocused(); expect(hash(page)).toBe("#mundo=graves");
+    // Se vuelve a acercar y se toca en el mapa: el lugar queda al centro.
+    await lineas(page).first().click(); await expect(titulo(page)).toHaveText("Sismo de magnitud 6,1 o 6,5"); await page.waitForTimeout(1500);
+    await mapa.click({ position: { x: 12, y: c.height - 60 } }); await expect(titulo(page), "tocar donde no hay nada lo suelta").toHaveText("Todo el mundo");
+    await mapa.click({ position: { x: c.width / 2, y: c.height / 2 } }); await expect(titulo(page)).toHaveText("Sismo de magnitud 6,1 o 6,5");
+});
+
+test("la lista parte con 5 y se abre entera", async ({ page }) => {
+    await abre(page, "#mundo=sismos"); await expect(elige(page, "Sismos")).toBeChecked(); await expect(lineas(page)).toHaveCount(5);
+    const mas = page.locator(".mp-mundo .mp-mas"); await expect(mas).toHaveText("Ver los 7"); await mas.click(); await expect(lineas(page)).toHaveCount(7); await expect(mas).toHaveAttribute("aria-expanded", "true");
+    await mas.click(); await expect(lineas(page)).toHaveCount(5);
+});
+
+test("con el teclado se cambia de alcance, de fila y se llega a un lugar", async ({ page }) => {
+    await abre(page); await alcance(page, "Chile").focus(); await page.keyboard.press("ArrowRight");
+    await expect(titulo(page)).toHaveText("Todo el mundo"); await expect(alcance(page, "Todo el mundo")).toBeFocused();
+    await elige(page, "Lo más grave").focus(); await page.keyboard.press("ArrowDown"); await expect(elige(page, "Sismos")).toBeChecked(); await expect(lineas(page)).toHaveCount(5);
+    await lineas(page).first().focus(); await page.keyboard.press("Enter"); await expect(titulo(page)).toHaveText("Magnitud 5,9");
+    await expect(page.locator(".mp-tela")).toHaveAttribute("aria-label", /^Mapa del mundo: sismos\./);
+});
+
+test("un enlace del mundo abre el mundo, los viejos siguen abriendo Chile y cambiarlo a mano funciona", async ({ page }) => {
+    await abre(page, "#mundo=sismos&en=-20.00,-170.00"); await expect(titulo(page)).toHaveText("Magnitud 5,9");
+    await page.evaluate(() => { location.hash = "#ver=sismos"; }); await expect(page.locator(".mp-mundo")).toHaveCount(0); await expect(page.getByRole("radio", { name: /^Sismos/ })).toBeChecked();
+    await page.evaluate(() => { location.hash = "#mundo=fuego"; }); await expect(elige(page, "Fuego")).toBeChecked();
+});
+
+test("buscar una comuna desde el mundo vuelve a Chile", async ({ page }) => {
+    await abre(page, "#mundo=graves"); await expect(lineas(page)).toHaveCount(2);
+    await page.getByRole("combobox", { name: "Comuna o coordenadas" }).fill("temuco"); await page.getByRole("button", { name: "Ir", exact: true }).click();
+    await expect(titulo(page)).toHaveText("Temuco"); await expect(page.locator(".mp-mundo")).toHaveCount(0); expect(hash(page)).toMatch(/^#en=-38/);
+});
+
+test("sin datos lo dice y no muestra un cero; en fuego, que el mapa vacío no es que no haya incendios", async ({ page }) => {
+    const sin: Planeta = { ...planeta, graves: { ...falta("No hay dato de lo más grave."), lista: [] }, sismos: { ...falta("No hay dato de sismos."), lista: [] }, fuego: { ...planeta.fuego, ...falta("No hay dato de focos."), v: null, total: 0, zonas: [] } };
+    await abre(page, "#mundo=fuego", sin);
+    await expect(page.locator(".mp-mundo .mp-cifra")).toHaveText([/Sin datos por ahora/, /Sin datos por ahora/, /Sin datos por ahora/]); await expect(page.locator(".mp-mundo .mp-cifra b")).toHaveCount(0);
+    await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No hay dato de focos."); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("Que el mapa esté vacío no significa que no haya incendios.");
+});
+
+test("si el servidor no contesta también lo dice", async ({ page }) => {
+    await abre(page, "#mundo=graves", null); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No se pudo bajar. Se vuelve a pedir solo."); await expect(page.locator(".mp-mundo .mp-cifra b")).toHaveCount(0);
+});
+
+test("si no bajan los focos para dibujar, no se quedan en silencio", async ({ page }) => {
+    await abre(page, "#mundo=fuego", planeta, 503); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("Falta una parte de los focos en el mapa."); await expect(lineas(page), "la lista sigue").toHaveCount(1);
+});
+
+test("un boletín de tsunami vigente va arriba, con quién lo emite; sin él no hay nada", async ({ page }) => {
+    await abre(page, "#mundo=graves"); await expect(lineas(page)).toHaveCount(2); await expect(page.locator(".mp-tsunami")).toHaveCount(0);
+    const con: Planeta = { ...planeta, tsunami: { ...planeta.tsunami, avisos: [{ id: "x", titulo: "Aviso de tsunami", de: "PTWC", emitido: T - 30, hasta: T + 300, enlace: "https://www.tsunami.gov/" }] } };
+    await page.unroute("**/api/mapa/**"); await abre(page, "#mundo=graves", con); await page.reload();
+    const aviso = page.locator(".mp-tsunami"); await expect(aviso).toContainText("Aviso de tsunami de PTWC"); await expect(aviso).toContainText(/En Chile, sigue al\s*SHOA\s*y a\s*SENAPRED/);
+    expect(await aviso.evaluate((a) => !!(a.compareDocumentPosition(document.querySelector(".mp-mundo .mp-filas")!) & Node.DOCUMENT_POSITION_FOLLOWING)), "antes que las filas").toBe(true);
+});
+
+for (const ancho of [320, 390, 768, 1280]) test(`a ${ancho} px el mundo cabe y nada se corta`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 800 }); await abre(page, "#mundo=graves"); await expect(lineas(page)).toHaveCount(2);
+    for (const n of ["Lo más grave", "Sismos", "Fuego"]) {
+        await elige(page, n).check({ force: true }); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), n).toBeLessThanOrEqual(0);
+        expect(await page.locator(".mp-nombre, .mp-cifra, .mp-nota, .mp-donde h2, .mp-alcance span").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)), n).toEqual([]);
+    }
+    for (const l of await page.locator(".mp-alcance label").all()) { const c = (await l.boundingBox())!; expect(c.height).toBeGreaterThanOrEqual(44); }
+});

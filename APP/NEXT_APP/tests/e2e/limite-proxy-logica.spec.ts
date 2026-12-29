@@ -23,7 +23,7 @@ test.describe("sin navegador: límite de pedidos del proxy", () => {
         expect(reglaLimite("/api/finance/accounts")).toMatchObject({ categoria: "api", cuenta: "finance", limite: 100 });
         expect(reglaLimite("/api/analytics")).toMatchObject({ categoria: "api", cuenta: "api", limite: 100 });
         for (const r of ["/api/mapa/mundo/calles/14/4976/9858.gz", "/api/mapa/base/11/610/1256"]) expect(reglaLimite(r), "pasear por el mapa no gasta el cupo del resto").toMatchObject({ categoria: "api", cuenta: "mapa-base", limite: 600 });
-        for (const r of ["/api/mapa/hoy", "/api/mapa/tiempo"]) expect(reglaLimite(r), "mover las 48 horas de tres capas cabe en un minuto, y no gasta el cupo del resto").toMatchObject({ categoria: "api", cuenta: "mapa", limite: 300 });
+        for (const r of ["/api/mapa/hoy", "/api/mapa/tiempo", "/api/mapa/planeta", "/api/mapa/planeta/focos/a1b2c3d4/1-4-9.gz"]) expect(reglaLimite(r), "mover las 48 horas de tres capas cabe en un minuto, y no gasta el cupo del resto").toMatchObject({ categoria: "api", cuenta: "mapa", limite: 300 });
     });
 
     test("dos rutas con distinto tope o ventana nunca comparten contador", () => {
