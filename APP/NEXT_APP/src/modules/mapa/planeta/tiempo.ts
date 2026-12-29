@@ -5,9 +5,11 @@
  */
 import { leerGrib, type CampoGrib } from "../servidor/grib";
 import { pedirBytes, pedirTexto, type Pedir } from "./comun";
+import { ANTES, GRADO, NX, NY, PASOS, TRAMO } from "./tiempo-capas";
 
 const HORA = 3_600_000, CICLO = 6 * HORA;
-export const TRAMO = 3 * HORA, ANTES = 6, PASOS = 35, NX = 720, NY = 361, GRADO = 0.5, PUNTOS = NX * NY;
+export { ANTES, GRADO, NX, NY, PASOS, TRAMO };
+export const PUNTOS = NX * NY;
 /** Octetos por punto y hora: temperatura (2, en décimas de grado), viento hacia el este y hacia el norte (km/h), lluvia de las 3 horas, y nubes con nieve. */
 export const POR_PASO = 6, POR_PUNTO = PASOS * POR_PASO, ARCHIVO = "tiempo.bin", CABECERA = 64;
 const MARCA = 0x47465331; // «GFS1»

@@ -13,7 +13,8 @@ import { gzipSync } from "node:zlib";
 import ciudades from "../../src/modules/mapa/datos/ciudades.json" with { type: "json" };
 import { pedirA, type Pedir } from "../../src/modules/mapa/servidor/red";
 import { ARCHIVO, bajaMundo, CABECERA, cabeceraDe, HOST, leeCabecera, type Mundo } from "../../src/modules/mapa/planeta/tiempo";
-import { archivoCapa, armaCapa, DE_TIEMPO, HORAS, RESUMEN, resumenDe, versionDe, type Ciudad } from "../../src/modules/mapa/planeta/tiempo-capas";
+import { armaCapa, resumenDe, type Ciudad } from "../../src/modules/mapa/planeta/tiempo-arma";
+import { archivoCapa, DE_TIEMPO, HORAS, RESUMEN, versionDe } from "../../src/modules/mapa/planeta/tiempo-capas";
 
 const carpeta = process.env.MUNDO_DIR;
 if (!carpeta) {

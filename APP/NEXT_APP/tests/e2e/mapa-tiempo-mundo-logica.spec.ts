@@ -8,7 +8,8 @@ import { abreCampo, lee } from "../../src/modules/mapa/pagina/malla";
 import { diceTiempo, filasDelMundo } from "../../src/modules/mapa/pagina/planeta/filas";
 import { orilla, RAMPA_TEMPERATURA_MUNDO, tono } from "../../src/modules/mapa/pagina/pinturas";
 import { ANTES, esquinas, guardaLluvia, PASOS, POR_PASO, POR_PUNTO, PUNTOS, type Mundo } from "../../src/modules/mapa/planeta/tiempo";
-import { archivoCapa, armaCapa, capaPosible, extremosDe, formaDe, HORAS, leeResumen, MALLAS, resumenDe, RESUMEN, type Ciudad, type DeTiempo } from "../../src/modules/mapa/planeta/tiempo-capas";
+import { armaCapa, extremosDe, resumenDe, type Ciudad } from "../../src/modules/mapa/planeta/tiempo-arma";
+import { archivoCapa, capaPosible, formaDe, HORAS, leeResumen, MALLAS, RESUMEN, type DeTiempo } from "../../src/modules/mapa/planeta/tiempo-capas";
 import { capaDeTiempo, crear, tiempoMundo } from "../../src/modules/mapa/servidor/planeta";
 
 const CORRIDA = Date.UTC(2026, 11, 29, 6), MIN = 60_000;

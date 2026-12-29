@@ -4,7 +4,8 @@ import { expect, test } from "@playwright/test";
 
 /** Lo que pesa baja cuando se usa, no al entrar. Basta un `import` de más, aunque sea de una clase de tres líneas, para que la página baje la librería entera. */
 const RAIZ = resolve(import.meta.dirname, "../../src");
-const PESADAS = /^(@cantoo\/pdf-lib|pdfjs-dist|tesseract\.js|jszip|onnxruntime-web|@huggingface\/transformers|@mediapipe\/|heic-to|sharp|jsdom)(\/|$)/;
+/** Lo que solo existe en el servidor cuenta como pesado: en el navegador no compila. Se nota aquí en segundos y no a los minutos, en la compilación. */
+const PESADAS = /^node:|^(server-only|@cantoo\/pdf-lib|pdfjs-dist|tesseract\.js|jszip|onnxruntime-web|@huggingface\/transformers|@mediapipe\/|heic-to|sharp|jsdom)(\/|$)/;
 
 /** Las acciones del servidor se importan desde el navegador, pero su código no baja. */
 const SERVIDOR = /^\s*(\/\*[\s\S]*?\*\/\s*)?["']use server["']/;
