@@ -43,6 +43,10 @@ test("si nadie contesta el aviso, a los segundos se ofrece la salida a mano y el
     f.cambia("granted"); expect(l.at(-1)).toEqual({ e: "pidiendo", permiso: false, tarda: true }); f.da(-33, -71, 20); expect(l.at(-1)).toMatchObject({ e: "lista" }); fin();
     const g = new Falso("granted"), m: Ubicacion[] = []; ubica((u) => m.push(u), g.nav(), 30, 25); g.da(-33, -71, 20); await turno(40); expect(m.at(-1), "con el punto ya puesto no se dice nada más").toMatchObject({ e: "lista" });
 });
+test("la primera vez acepta lo que el equipo sabía hace un rato; al pedirla de nuevo, no", () => {
+    const f = new Falso("granted"); pide(f).fin(); expect(f.pedidos[0]!.o.maximumAge).toBe(30_000);
+    ubica(() => {}, f.nav(), 30, 25, 0)(); expect(f.pedidos[1]!.o.maximumAge).toBe(0);
+});
 test("una lectura vieja dice de cuándo es", () => {
     expect([0, 59, 60, 480, 3599, 3600, 90_000].map((s) => haceCuanto(1e12 - s * 1000, 1e12))).toEqual(["", "", "hace 1 min", "hace 8 min", "hace 59 min", "hace más de una hora", "hace más de una hora"]); expect(haceCuanto(2e12, 1e12)).toBe("");
 });

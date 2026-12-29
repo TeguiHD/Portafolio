@@ -68,7 +68,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
     const chile = useMemo(() => filasDeChile(datos, ahoraMin(), nodos, porCodigo, norma), [datos, nodos, porCodigo, norma]);
     const serie = useSerie(hoy.tiempo, lugar), hora = conHora && paso ? horas[h] : undefined, deAhora = useMemo(() => (lugar ? filasDeLugar(chile, hoy, lugar, serie, ahoraMin(), norma, hora) : hora ? chile.map((f) => (f.id === ver ? { ...f, nota: `${mayuscula(cuandoSera(hora, ahoraMin()))}. ${f.nota}` } : f)) : chile), [chile, hoy, lugar, serie, norma, hora, ver]);
     const delPeriodo = useMemo(() => (este && indice ? conPasado(indice).map((k): Fila => { const d = diarias[k]; return d ? filaDeChile(d, este, otro, porCodigo) : { id: k, cifra: null, unidad: d === null ? "No se pudo bajar" : BAJANDO, nota: "", tira: null }; }) : null), [este, otro, indice, diarias, porCodigo]);
-    const filas = useMemo(() => (delPeriodo ? (lugar ? delPeriodo.map((f) => { const d = diarias[f.id]; return d ? filaDeLugar(d, lugar.comuna, este!, otro, f.tira) : f; }) : delPeriodo) : deAhora), [delPeriodo, deAhora, lugar, diarias, este, otro]);
+    const filas = useMemo(() => (delPeriodo ? (lugar ? delPeriodo.map((f) => { const d = diarias[f.id]; return d ? filaDeLugar(d, lugar.comuna, este!, otro, f.tira, porCodigo) : f; }) : delPeriodo) : deAhora), [delPeriodo, deAhora, lugar, diarias, este, otro, porCodigo]);
 
     // La dirección guarda lo que se ve, para poder mandarla; de quien usó su ubicación lleva la comuna, no el punto. Se lee una vez al llegar, y otra si alguien la cambia a mano.
     const [leida, setLeida] = useState(false), enlace = escribeEnlace({ ver, en: lugar?.gps ? (porCodigo.get(lugar.comuna) ?? null) : lugar, paso: fechas ? 0 : paso, fechas, fondo });

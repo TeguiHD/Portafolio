@@ -43,6 +43,27 @@ export const DECISIONES: Decision[] = [
         ver: [{ texto: "Letra chica", href: "/ia/letra-chica" }],
     },
     {
+        id: "lo-que-saque", fecha: "2026-12-25", pregunta: "¿Qué saqué después de hacerlo?",
+        respuesta: "Un bus, una capa de partículas y un glosario que solo servía con una ley.",
+        opciones: [
+            { nombre: "Un bus que cruzaba el pie de página", que: "Se movía sin decir nada. Ahora hay una cordillera con el sol a la hora de Santiago." },
+            { nombre: "Una capa de partículas sobre todo el sitio", que: "Costó varios días y quitaba atención a los textos." },
+            { nombre: "Un glosario para buscar en leyes con palabras comunes", que: "Solo funcionaba en la ley con que lo escribí." },
+        ],
+        ver: [{ texto: "El cambio del pie en GitHub", href: "https://github.com/TeguiHD/Portafolio/commit/18563c16" }],
+    },
+    {
+        id: "ia-en-tu-equipo", fecha: "2026-12-17", pregunta: "¿La IA en un servidor o en el equipo de cada persona?",
+        respuesta: "En el equipo de cada persona, aunque el modelo sea más chico.",
+        opciones: [
+            { nombre: "En un servidor", que: "Caben modelos más grandes, que aciertan más, pero los contratos y las fotos de otros pasan por mis manos." },
+            { nombre: "En el navegador", que: "El archivo no sale del equipo de quien lo abre.", elegida: true },
+        ],
+        costo: "Hay que bajar el modelo la primera vez: 2 MB en Letra chica, 180 en Encuentra.",
+        cambiaria: "Que algo útil no quepa en un teléfono. Pasó con Lápiz: ahí el dibujo sí se manda, y la página lo dice antes.",
+        ver: [{ texto: "Los casos de IA", href: "/ia" }],
+    },
+    {
         id: "otro-lenguaje", fecha: "2026-12-08", pregunta: "¿Reescribir el servidor en Go o en Rust?",
         respuesta: "No: de los 600 ms que espera una visita nueva, el servidor usa 10 o menos.",
         franja: { de: "Unos 600 ms de espera:", unidad: "ms", tramos: [{ valor: 10, texto: "el servidor", fuerte: true }, { valor: 590, texto: "la red" }] },
@@ -69,17 +90,6 @@ export const DECISIONES: Decision[] = [
         ver: [commit("734d45c4")], comprobar: "curl -s -D- -o /dev/null https://devnico.cl | grep -o \"nonce-[^']*\" | head -1",
     },
     {
-        id: "ia-en-tu-equipo", fecha: "2026-12-17", pregunta: "¿La IA en un servidor o en el equipo de cada persona?",
-        respuesta: "En el equipo de cada persona, aunque el modelo sea más chico.",
-        opciones: [
-            { nombre: "En un servidor", que: "Caben modelos más grandes, que aciertan más, pero los contratos y las fotos de otros pasan por mis manos." },
-            { nombre: "En el navegador", que: "El archivo no sale del equipo de quien lo abre.", elegida: true },
-        ],
-        costo: "Hay que bajar el modelo la primera vez: 2 MB en Letra chica, 180 en Encuentra.",
-        cambiaria: "Que algo útil no quepa en un teléfono. Pasó con Lápiz: ahí el dibujo sí se manda, y la página lo dice antes.",
-        ver: [{ texto: "Los casos de IA", href: "/ia" }],
-    },
-    {
         id: "menos-dependencias", fecha: "2026-12-08", pregunta: "¿Cuánto código de otros conviene usar?",
         respuesta: "24 paquetes menos, y los avisos de seguridad pasaron de 25 a cero.",
         opciones: [
@@ -89,16 +99,6 @@ export const DECISIONES: Decision[] = [
         costo: "Mantengo yo lo que hacían esos paquetes.",
         cambiaria: "Que mantener una pieza propia pida más tiempo que revisar la ajena.",
         ver: [commit("f5dfbfa2")],
-    },
-    {
-        id: "lo-que-saque", fecha: "2026-12-25", pregunta: "¿Qué saqué después de hacerlo?",
-        respuesta: "Un bus, una capa de partículas y un glosario que solo servía con una ley.",
-        opciones: [
-            { nombre: "Un bus que cruzaba el pie de página", que: "Se movía sin decir nada. Ahora hay una cordillera con el sol a la hora de Santiago." },
-            { nombre: "Una capa de partículas sobre todo el sitio", que: "Costó varios días y quitaba atención a los textos." },
-            { nombre: "Un glosario para buscar en leyes con palabras comunes", que: "Solo funcionaba en la ley con que lo escribí." },
-        ],
-        ver: [{ texto: "El cambio del pie en GitHub", href: "https://github.com/TeguiHD/Portafolio/commit/18563c16" }],
     },
 ];
 /** Las tres de la portada. */

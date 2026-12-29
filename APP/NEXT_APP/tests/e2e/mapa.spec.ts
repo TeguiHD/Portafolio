@@ -61,7 +61,7 @@ test("se llega por nombre, por coordenadas o por un enlace, y un lugar fuera de 
     const caja = page.getByRole("combobox", { name: "Comuna o coordenadas" }), ir = page.getByRole("button", { name: "Ir", exact: true });
     await caja.fill("temuco"); await ir.click(); await expect(lugar(page)).toHaveText("Temuco");
     await caja.fill("33°27'S 70°40'O"); await ir.click(); await expect(lugar(page)).toHaveText("Santiago");
-    await caja.fill("48.85, 2.35"); await ir.click(); await expect(page.locator(".mp-busca [role=status]")).toContainText("no caen en Chile"); await expect(lugar(page)).toHaveText("Santiago");
+    await caja.fill("48.85, 2.35"); await ir.click(); await expect(page.locator(".mp-busca [role=status]:not(.ub-voz)")).toContainText("no caen en Chile"); await expect(lugar(page)).toHaveText("Santiago");
 });
 
 test("con mi ubicación llega a la comuna, dice qué tan fina es y el enlace no la lleva", async ({ browser }) => {

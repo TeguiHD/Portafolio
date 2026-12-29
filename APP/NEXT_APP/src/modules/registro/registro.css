@@ -4,7 +4,8 @@
 .fl-cabeza { position: relative; display: grid; gap: 4px 48px; padding: 20px 44px 20px 0; }
 .fl[data-lado] .fl-cabeza, .fl[data-lado] .fl-cuerpo > div { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); }
 .fl .fl-lado { display: grid; align-content: start; margin: 4px 0 0; color: var(--mut); font-size: 1rem; line-height: 1.45; }
-.fl :is(h2, h3) { margin: 0; max-width: 34ch; font-size: clamp(1.1875rem, calc(1.05rem + .7vw / var(--z, 1)), 1.5rem); font-weight: 700; letter-spacing: -.015em; line-height: 1.25; text-wrap: balance; }
+/* Con dos clases: «.sm h2» y «.viva-portada h2» ponen el tamaño de un título de sección. */
+.fl .fl-cabeza :is(h2, h3) { margin: 0; max-width: 34ch; font-size: clamp(1.1875rem, calc(1.05rem + .7vw / var(--z, 1)), 1.5rem); font-weight: 700; font-stretch: 100%; letter-spacing: -.015em; line-height: 1.25; text-wrap: balance; }
 .fl :is(h2, h3) button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: start; cursor: pointer; }
 /* Toda la fila abre, no solo las letras. */
 .fl :is(h2, h3) button::before { content: ""; position: absolute; inset: 0; }
