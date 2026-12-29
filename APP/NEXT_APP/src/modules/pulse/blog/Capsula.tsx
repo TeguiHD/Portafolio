@@ -12,7 +12,7 @@ const UBICACION = "mi-ubicacion";
 type Estado = "cargando" | "listo" | "fallo";
 
 
-/** «2026-11-17T06:30» (hora local del lugar, como la entrega Open-Meteo) → minutos desde la medianoche. */
+/** «2026-11-17T06:30» (hora del lugar) → minutos desde la medianoche. */
 function minutosDe(iso?: string): number | null {
   const m = iso ? /T(\d{2}):(\d{2})/.exec(iso) : null;
   return m ? Number(m[1]) * 60 + Number(m[2]) : null;
@@ -243,7 +243,7 @@ export function Capsula() {
           <p className="cp-nota" role="status">
             {aviso ?? (estado === "fallo"
               ? "El servicio del tiempo no responde; vuelve a intentarlo en un momento."
-              : "")}
+              : datos ? "Es un pronóstico (GFS, de la NOAA), no una medición." : "")}
           </p>
         </div>
       ) : null}

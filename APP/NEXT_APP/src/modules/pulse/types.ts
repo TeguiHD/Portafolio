@@ -31,7 +31,6 @@ export interface PulseContextData {
   weatherLabel: string;
   isDay: boolean;
   windSpeed: number;
-  message: string;
   sunrise?: string;
   sunset?: string;
   forecast: Array<{
