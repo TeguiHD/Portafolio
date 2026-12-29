@@ -23,6 +23,7 @@ import { diceEsquina } from "../esquina";
 import { CallesAfuera } from "./propias";
 import { DE_CERCA, escribeEnlace, leeEnlace, leePunto, type Ver } from "./enlace";
 import { deMediciones, dePronostico, hace, marcasDe, marcasDeTodo, SISMO_TODO, TONO, type Marca } from "./marcas";
+import { Latido } from "./latido";
 import { costaDe, Notas } from "./notas";
 import { marcasDelMundo, NOMBRES_MUNDO, type VerMundo } from "./planeta/filas";
 import { Horas, type Escala } from "./Horas";
@@ -63,7 +64,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
     useDocumentoPropio("/mapa");
     const id = useId(), ahora = useAhora(), recibido = useHoy(), hoy = useMemo(() => ({ ...recibido, ...vigentes(recibido, ahora) }), [recibido, ahora]), quieto = useQuieto();
     const [ver, setVer] = useState<Ver>("todo"), [paso, setPaso] = useState(0), [lugar, setLugar] = useState<Lugar | null>(null), [aviso, setAviso] = useState(""), [corre, setCorre] = useState(false), [fechas, setFechas] = useState<Fechas | null>(null), [fondo, setFondo] = useState<Capa>("relieve"), [relaves, setRelaves] = useState<Relave[] | null>(null), [relave, setRelave] = useState<Relave | null>(null), [falta, setFalta] = useState<Falta>("nada");
-    const tela = useRef<HTMLCanvasElement>(null), aire = useRef<HTMLCanvasElement>(null), notas = useRef<Notas | null>(null), lectura = useRef<HTMLOutputElement>(null), ajena = useRef<HTMLSpanElement>(null), como = useRef<HTMLParagraphElement>(null), sin = useRef<HTMLDivElement>(null), afuera = useRef<CallesAfuera | null>(null), cruza = useRef(() => {}), mapa = useRef<Lienzo | null>(null), viento = useRef<Viento | null>(null);
+    const tela = useRef<HTMLCanvasElement>(null), aire = useRef<HTMLCanvasElement>(null), notas = useRef<Notas | null>(null), latido = useRef<Latido | null>(null), lectura = useRef<HTMLOutputElement>(null), ajena = useRef<HTMLSpanElement>(null), como = useRef<HTMLParagraphElement>(null), sin = useRef<HTMLDivElement>(null), afuera = useRef<CallesAfuera | null>(null), cruza = useRef(() => {}), mapa = useRef<Lienzo | null>(null), viento = useRef<Viento | null>(null);
     // «Todo el mundo» vive en ./planeta. Mientras está abierto, lo de Chile queda como estaba y no se dibuja.
     const mundo = useMundo(mapa, quieto), leeMundo = mundo.lee, enMundo = useRef<Mundo["toca"] | null>(null), foco = useRef(false);
     useEffect(() => { enMundo.current = mundo.ver ? mundo.toca : null; }, [mundo.ver, mundo.toca]);
@@ -156,13 +157,13 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
             alPasar: (la, lo) => { escribe.current(la, lo); const n = notas.current, x = mapa.current; if (!n || !x) return; const s = n.en(x, ...x.aPantalla(la, lo))?.id ?? null; if (s === n.sobre) return; n.sobre = s; l.style.cursor = s ? "pointer" : ""; x.pinta(); },
             alSeguir: (con) => { const p = como.current; if (!p || avisos++ > 1) return; p.textContent = con === "rueda" ? "Haz clic en el mapa para acercar con la rueda" : "Toca el mapa para moverlo con un dedo"; p.dataset.ve = ""; clearTimeout(oculta); oculta = setTimeout(() => { delete p.dataset.ve; }, 1800); },
         });
-        mapa.current = m; viento.current = new Viento(aire.current!, m);
+        mapa.current = m; viento.current = new Viento(aire.current!, m); latido.current = new Latido(aire.current!, m);
         // Fuera de pantalla no se anima nada.
         const ve = new IntersectionObserver((es) => { if (es[es.length - 1]!.isIntersecting) viento.current?.sopla(viento.current.campo); else viento.current?.para(); });
         ve.observe(l);
         const sale = () => { if (notas.current?.sobre) { notas.current.sobre = null; m.pinta(); } if (lectura.current) lectura.current.textContent = ""; };
         l.addEventListener("pointerleave", sale);
-        return () => { l.removeEventListener("pointerleave", sale); ve.disconnect(); clearTimeout(oculta); viento.current?.para(); m.cierra(); quien.cierra(); mapa.current = null; };
+        return () => { l.removeEventListener("pointerleave", sale); ve.disconnect(); clearTimeout(oculta); viento.current?.para(); latido.current?.para(); m.cierra(); quien.cierra(); mapa.current = null; };
     }, [contorno, alTocar]);
 
     const sismosDeTodo = useMemo(() => (hoy.sismos?.sismos ?? []).filter((s) => s.m >= SISMO_TODO && ahora - s.t <= 1440), [hoy.sismos, ahora]);
@@ -199,7 +200,9 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
         capaNotas.sobre = notas.current?.sobre ?? null; notas.current = capaNotas;
         m.capas = mundo.ver ? [...mundo.pinturas, capaNotas, ...(mundo.marca ? [pintaMarca(mundo.marca.la, mundo.marca.lo, mundo.marca.gps)] : [])] : [...(fondo === "relaves" && relaves ? [pintaRelaves(relaves)] : []), ...pinturas, capaNotas, ...(relave ? [pintaMarca(relave.la, relave.lo)] : lugar ? [pintaMarca(lugar.la, lugar.lo, lugar.gps)] : [])];
         m.pinta();
-    }, [pinturas, capaNotas, lugar, fondo, relaves, relave, mundo.ver, mundo.pinturas, mundo.marca]);
+        // El pronóstico y lo medido se renuevan enteros: solo late lo que ocurrió, y el viento usa ese mismo lienzo.
+        latido.current?.llegan(["viento", "temperatura", "lluvia"].includes(mundo.ver ?? ver) ? [] : capaNotas.escritas(m), ahora);
+    }, [ver, ahora, pinturas, capaNotas, lugar, fondo, relaves, relave, mundo.ver, mundo.pinturas, mundo.marca]);
     // El fondo se pide cuando ya se sabe cuál es: la dirección puede traer otro.
     const suelo = mundo.ver && fondo !== "nada" ? "relieve" : fondo;
     useEffect(() => { if (leida) mapa.current?.rellena(rellenoDe(suelo, () => mapa.current?.rellena(), setFalta)); }, [suelo, leida]);

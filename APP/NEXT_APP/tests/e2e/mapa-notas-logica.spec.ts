@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import centros from "../../src/modules/mapa/datos/centros.json" with { type: "json" };
 import { acomoda, junto } from "../../src/modules/mapa/pagina/margen";
-import { deMediciones, hace, marcasDe, marcasDeTodo } from "../../src/modules/mapa/pagina/marcas";
+import { Latido } from "../../src/modules/mapa/pagina/latido";
+import { deMediciones, hace, marcasDe, marcasDeTodo, type Marca } from "../../src/modules/mapa/pagina/marcas";
 import { nombreRio } from "../../src/modules/mapa/servidor/nombre-rio";
 import type { Aire, Fuente, Hoy, Luz, Medido, Rios, Sismos } from "../../src/modules/mapa/tipos";
 
@@ -78,4 +79,21 @@ test("cada color de aviso se distingue sobre el mar, la tierra y la columna, en 
         for (const n of ["fuego", "sismo", "agua", "luz", "aire", "viento", "azul", "amarilla", "naranja", "roja"])
             for (const [d, f] of [["mar", de(s, "mp-mar")], ["tierra", de(s, "mp-tierra")], ["columna", col]] as const)
                 expect(contraste(de(s, `mp-${n}`), f), `${n} sobre ${d}, en ${tema}`).toBeGreaterThanOrEqual(3);
+});
+
+test("lo recién ocurrido late tres veces en su propio lienzo, una sola vez por hecho, y no vuelve a dibujar el mapa", () => {
+    const g = globalThis as unknown as Record<string, unknown>, antes = { raf: g.requestAnimationFrame, can: g.cancelAnimationFrame, dpr: g.devicePixelRatio, ahora: performance.now };
+    let cola: ((t: number) => void)[] = [], reloj = 0, trazos = 0;
+    Object.assign(g, { requestAnimationFrame: (f: (t: number) => void) => cola.push(f), cancelAnimationFrame: () => { cola = []; }, devicePixelRatio: 1 }); performance.now = () => reloj;
+    const corre = (ms: number) => { let n = 0; for (const fin = reloj + ms; reloj < fin && cola.length; n++) { reloj += 50; const f = cola; cola = []; f.forEach((x) => x(reloj)); } return n; };
+    try {
+        const c = new Proxy({}, { get: (_, k) => (k === "stroke" ? () => { trazos++; } : () => {}), set: () => true });
+        const l = new Latido({ width: 0, height: 0, getContext: () => c } as unknown as HTMLCanvasElement, { w: 400, h: 500, aPantalla: () => [10, 10], colores: {} } as never);
+        const m = (id: string, t: number | null) => ({ id, de: "sismos", la: -30, lo: -71, n: "", v: "", dice: "", t, p: 1, tono: "sismo", r: 8 }) as Marca;
+        l.llegan([m("a", 95), m("viejo", 30), m("sin-hora", null)], 100); corre(10_000);
+        expect(trazos, "solo el de la última hora, unos 78 cuadros de 50 ms").toBeGreaterThan(70); expect(trazos).toBeLessThan(82); expect(cola, "al terminar no pide más cuadros").toHaveLength(0);
+        trazos = 0; l.llegan([m("a", 99)], 104); corre(10_000); expect(trazos, "el mismo hecho no late otra vez").toBe(0);
+        l.llegan([m("a", 99), m("b", 103)], 104); corre(500); l.llegan([], 104); trazos = 0; corre(10_000); expect(trazos, "al cambiar de filtro se calla").toBe(0);
+    } finally { Object.assign(g, { requestAnimationFrame: antes.raf, cancelAnimationFrame: antes.can, devicePixelRatio: antes.dpr }); performance.now = antes.ahora; }
+    expect(readFileSync("src/modules/mapa/pagina/notas.ts", "utf8"), "escribir los nombres no pide otro cuadro del mapa").not.toMatch(/\.pinta\(\)/);
 });

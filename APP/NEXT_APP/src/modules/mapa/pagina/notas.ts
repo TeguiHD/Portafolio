@@ -2,7 +2,6 @@
  * Los nombres y las cifras sobre el mapa. Chile es largo y tiene el mar al lado: de lejos, cada cosa se escribe en el Pacífico, a su altura, con una
  * línea hasta su punto. De cerca y en el resto del mundo, junto al punto. Los dibuja el canvas: con botones encima no se podría arrastrar el mapa.
  */
-import { sinMovimiento } from "@/lib/movimiento";
 import type { Minuto } from "../tipos";
 import { dibuja, GLIFOS, type Glifo } from "./glifos";
 import type { Caja, Lienzo, Pintura } from "./lienzo";
@@ -18,7 +17,6 @@ export function costaDe(contorno: Contorno): (norte: number, sur: number) => num
 }
 
 interface Puesta { x: Marca; caja: Caja; px: number; py: number; /** Escrita en el mar: lleva dibujo y línea. */ mar: boolean; n: string; av: number }
-const LATE = 1300, VECES = 3;
 /** Más cerca que esto el mar ya no alcanza para todos. */
 const DE_CERCA = 7.8;
 
@@ -27,7 +25,6 @@ export class Notas implements Pintura {
     sobre: string | null = null;
     private puestas: Puesta[] = [];
     private clave = "";
-    private readonly nace = performance.now();
     private readonly anchos = new Map<string, number>();
 
     constructor(readonly marcas: readonly Marca[], private readonly ahora: Minuto, private readonly costa: ReturnType<typeof costaDe> | null, /** Los puntos ya los dibuja otra capa. */ private readonly soloNombres = false) {}
@@ -63,7 +60,7 @@ export class Notas implements Pintura {
 
     alto(c: CanvasRenderingContext2D, m: Lienzo): void {
         // Lo que queda detrás de los nombres, como el aeropuerto de Juan Fernández, va solo en la lista.
-        const l = this.pon(m), tapa = l.some((q) => q.mar) ? { o: Math.min(...l.map((q) => q.caja[0])), e: l[0]!.caja[2] } : null, { n, v, t } = this.letra(m), k = m.colores, late = (performance.now() - this.nace) / LATE;
+        const l = this.pon(m), tapa = l.some((q) => q.mar) ? { o: Math.min(...l.map((q) => q.caja[0])), e: l[0]!.caja[2] } : null, { n, v, t } = this.letra(m), k = m.colores;
         if (!this.soloNombres) for (const x of this.marcas) {
             const [px, py] = m.aPantalla(x.la, x.lo);
             if (px < -20 || py < -20 || px > m.w + 20 || py > m.h + 20 || (tapa && px > tapa.o - 8 && px < tapa.e + 8)) continue;
@@ -73,8 +70,6 @@ export class Notas implements Pintura {
         c.textBaseline = "middle"; c.textAlign = "left"; c.lineJoin = "round";
         for (const { x, caja, px, py, mar, n: nombre, av } of l) {
             const y = (caja[1] + caja[3]) / 2, elegida = this.sobre === x.id;
-            // Lo de la última hora late unas veces al llegar, y se queda quieto.
-            if (x.t !== null && this.ahora - x.t < 60 && late < VECES && !sinMovimiento()) { const q = late % 1; c.globalAlpha = 0.7 * (1 - q); c.lineWidth = 2; c.strokeStyle = k[x.tono]; c.beginPath(); c.arc(px, py, 5 + q * 22, 0, Math.PI * 2); c.stroke(); c.globalAlpha = 1; }
             if (mar) {
                 const col = caja[2] - 6, a = Math.atan2(py - y, px - (col + 16)), r = Math.min(x.r, 14) + 2;
                 c.globalAlpha = elegida ? 1 : 0.5; c.lineWidth = elegida ? 1.8 : 1; c.strokeStyle = k.nombre; c.beginPath(); c.moveTo(col + 6, y); c.lineTo(col + 16, y);
@@ -87,8 +82,10 @@ export class Notas implements Pintura {
             for (const [s, f, donde] of [[nombre, n, caja[0]], [x.v, v, xv]] as const) { if (!s) continue; c.font = f; c.strokeText(s, donde, y + 0.5); c.fillText(s, donde, y + 0.5); }
             if (elegida) { c.lineWidth = 1.5; c.strokeStyle = k.nombre; c.beginPath(); c.moveTo(caja[0], y + t * 0.66); c.lineTo(x1, y + t * 0.66); c.stroke(); }
         }
-        if (late < VECES && !sinMovimiento() && l.some(({ x }) => x.t !== null && this.ahora - x.t < 60)) m.pinta();
     }
+
+    /** Lo que quedó escrito, para que lata lo recién ocurrido. */
+    escritas(m: Lienzo): Marca[] { return this.pon(m).map(({ x }) => x); }
 
     /** Lo que hay bajo el dedo: su nombre o su punto. */
     en(m: Lienzo, x: number, y: number): Marca | null {
