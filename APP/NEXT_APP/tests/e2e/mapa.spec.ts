@@ -197,7 +197,7 @@ test.describe("las calles de fuera de Chile", () => {
 
     test("sin aceptar no sale ningún pedido, y lo dice con un botón", async ({ page }) => {
         const pedidas = await conOfm(page); await cortaPropias(page); await page.goto(TOKIO);
-        await expect(page.locator(".mp-sin")).toContainText("recibe tu dirección IP y la zona que miras", { timeout: 15_000 }); expect(pedidas).toEqual([]);
+        await expect(page.locator(".mp-sin")).toBeVisible({ timeout: 15_000 }); await expect(page.locator(".mp-sin")).toContainText("recibe tu dirección IP y la zona que miras"); expect(pedidas).toEqual([]);
         await page.getByRole("button", { name: "Todo el mundo" }).click(); await expect(page.locator(".mp-sin")).toBeHidden(); expect(pedidas).toEqual([]);
     });
     test("al aceptar llegan, se recuerda al volver, y se quitan desde los créditos", async ({ page }) => {
@@ -209,6 +209,6 @@ test.describe("las calles de fuera de Chile", () => {
     });
     test("si la fuente no responde, lo dice y no queda pidiendo sin parar", async ({ page }) => {
         const pedidas = await conOfm(page, { status: 503, body: "" }); await cortaPropias(page); await page.addInitScript(() => localStorage.setItem("mapa-calles-afuera", "si")); await page.goto(TOKIO);
-        await expect(page.locator(".mp-sin")).toContainText("Las calles no llegaron", { timeout: 15_000 }); const n = pedidas.length; await page.waitForTimeout(3000); expect(pedidas.length).toBe(n);
+        await expect(page.locator(".mp-sin")).toBeVisible({ timeout: 15_000 }); await expect(page.locator(".mp-sin")).toContainText("Las calles no llegaron"); expect(pedidas.length).toBeGreaterThan(0); const n = pedidas.length; await page.waitForTimeout(3000); expect(pedidas.length).toBe(n);
     });
 });

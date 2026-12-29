@@ -113,7 +113,7 @@ test("buscar una comuna desde el mundo vuelve a Chile", async ({ page }) => {
 test("sin datos lo dice y no muestra un cero; en fuego, que el mapa vacío no es que no haya incendios", async ({ page }) => {
     const sin: Planeta = { ...planeta, graves: { ...falta("No hay dato de lo más grave."), lista: [] }, sismos: { ...falta("No hay dato de sismos."), lista: [] }, fuego: { ...planeta.fuego, ...falta("No hay dato de focos."), v: null, total: 0, zonas: [] }, cortes: { ...planeta.cortes, ...falta("No hay dato de cortes."), cerrados: 0, aMedias: 0, obras: 0, sinLugar: 0, paises: [], lista: [], aChile: [] } };
     await abre(page, "#mundo=fuego", sin);
-    await expect(page.locator(".mp-mundo .mp-cifra")).toHaveText(Array(4).fill(/Sin datos por ahora/)); await expect(page.locator(".mp-mundo .mp-cifra b")).toHaveCount(0);
+    await expect(page.locator(".mp-mundo .mp-cifra")).toHaveText([...Array(4).fill(/Sin datos por ahora/), /40/, /88/, /24/]); await expect(page.locator(".mp-mundo .mp-cifra b"), "solo el pronóstico, que llega aparte").toHaveCount(3);
     await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No hay dato de focos."); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("Que el mapa esté vacío no significa que no haya incendios.");
 });
 
@@ -126,7 +126,7 @@ test("los cortes dicen quién los informa, y que de Chile no se sabe", async ({ 
 
 test("con una respuesta guardada de antes, sin cortes, lo demás sigue", async ({ page }) => {
     const { cortes: _, ...vieja } = planeta; await abre(page, "#mundo=cortes", vieja as Planeta);
-    await expect(page.locator(".mp-mundo .mp-cifra b")).toHaveCount(3); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No sabemos si hay caminos cerrados");
+    await expect(page.locator(".mp-mundo .mp-cifra b")).toHaveCount(6); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No sabemos si hay caminos cerrados");
 });
 
 test("si el servidor no contesta también lo dice", async ({ page }) => {
@@ -168,8 +168,8 @@ test("el tiempo del mundo: los extremos, un punto cualquiera y las horas, y el e
     await page.locator(".mp-hora input").focus(); await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowRight"); await expect(page.locator(".mp-hora label")).toHaveText(/ a las \d/); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText(/24° (hoy|mañana) a las/);
     await expect.poll(() => hash(page)).toBe("#mundo=temperatura&en=15.50,32.50&z=6&h=2");
     // De temperatura a viento se conservan el lugar y la hora: es lo que se compara.
-    await page.locator(".mp-mundo .mp-fila", { hasText: "Viento" }).click(); await expect(titulo(page)).toHaveText("15.50, 32.50"); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Viento del oeste, 30 km/h"); await expect.poll(() => hash(page)).toBe("#mundo=viento&en=15.50,32.50&z=6&h=2");
-    await page.reload(); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Viento del oeste, 30 km/h"); await expect(page.locator(".mp-hora input")).toHaveValue("2");
+    await page.locator(".mp-mundo .mp-fila", { hasText: "Viento" }).click(); await expect(titulo(page)).toHaveText("Jartum, Sudán"); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Viento del oeste, 30 km/h"); await expect.poll(() => hash(page)).toBe("#mundo=viento&en=15.50,32.50&z=6&h=2");
+    await page.reload(); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Viento del oeste, 30 km/h"); await expect(titulo(page), "el enlace lleva el punto y no el nombre").toHaveText("15.50, 32.50"); await expect(page.locator(".mp-hora input")).toHaveValue("2");
     await page.locator(".mp-mundo .mp-fila", { hasText: "Sismos" }).click(); await expect(page.locator(".mp-hora")).toHaveCount(0); await expect(titulo(page)).toHaveText("Todo el mundo"); expect(hash(page)).toBe("#mundo=sismos");
 });
 
