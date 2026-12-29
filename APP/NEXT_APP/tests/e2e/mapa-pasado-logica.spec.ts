@@ -82,6 +82,13 @@ test("una cifra estimada lo dice", () => {
     expect(filaDeLugar({ ...lluvia, estimadas: new Set([3]) }, 3, ABRIL, ANTES, null, CENTROS).nota).toBe("Más que en abril de 2025: 60 mm. Estimado con las estaciones vecinas");
 });
 
+test("si cada período lo midió otra estación, van las dos cifras y no se comparan", () => {
+    const d: Diaria = { ...lluvia, otra: (c) => c === 2 }, sin = zonasDePeriodo(lluvia, ABRIL, ANTES, CENTROS)!, con2 = zonasDePeriodo(d, ABRIL, ANTES, CENTROS)!;
+    expect(filaDeLugar(d, 2, ABRIL, ANTES, null, CENTROS).nota).toMatch(/^En abril de 2025, .*\. Midió otra estación: no se puede comparar$/);
+    expect(filaDeChile(d, ABRIL, ANTES, CENTROS).nota).toContain("Con otra estación, 1");
+    expect(con2.lista.map((x) => x.comuna)).toEqual(sin.lista.map((x) => x.comuna).filter((c) => c !== 2));
+});
+
 test("la tira lleva los dos períodos en la misma escala y deja cortado lo que no se sabe", () => {
     const t = tiraDoble(lluvia, ABRIL, ANTES, CENTROS), hay = (l: (number | null)[]) => l.filter((x) => x !== null);
     expect(t.max).toBe(180); expect(trazaDoble(t).a.startsWith("M")).toBe(true); expect(trazaDoble({ ...t, a: [10, 20], b: [10, null, 20], min: 10, max: 20 }, true).b.match(/M/g), "un hueco corta la línea").toHaveLength(2); expect(hay(t.a)).toEqual([0, 90, 150, 120]); expect(hay(t.b!)).toEqual([180, 60, 120]); expect(tiraDoble(lluvia, ABRIL, null, CENTROS).b).toBeNull();

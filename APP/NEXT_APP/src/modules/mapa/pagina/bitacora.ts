@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { abrirGz } from "@/lib/abrir-gz";
 import { abrir, lector, type Clave, type Ficha, type Indice, type Tabla } from "../bitacora/lector";
 import { INDICADORES, type Indicador } from "./filas";
+import { otraEstacion } from "../bitacora/estaciones";
 import type { Diaria } from "./pasado";
 import { aDia, faltan, resume, type Periodo } from "./periodos";
 
@@ -47,6 +48,7 @@ export function armaDiaria(id: Indicador, f: Ficha, tablas: readonly Tabla[], co
     return {
         id, umbral: f.umbral, fuente: { n: f.fuente, url: f.enlace }, desde: aDia(f.primero)!, hasta: aDia(f.hasta)!, provisorio: aDia(f.provisorio)!, estimadas: new Set(f.estimadas), sinCobertura: new Set(f.sinCobertura), dia: f.dia, comunas,
         en: (c, p) => { const k = `${p.de} ${p.a}`; let m = hechos.get(k); if (!m) hechos.set(k, (m = new Map())); let v = m.get(c); if (v === undefined) m.set(c, (v = resume(valor, c, p, f.resumen))); return v; },
+        otra: (c, a, b) => otraEstacion(CLAVE[id], c, a, b),
         faltan: (c, p) => (f.resumen === "promedio" ? 0 : faltan(valor, c, p)),
     };
 }
