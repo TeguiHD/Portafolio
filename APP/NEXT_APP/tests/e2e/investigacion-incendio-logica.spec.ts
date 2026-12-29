@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
-import { ESCENAS, escala, INCENDIOS, rumbo, type Escena } from "../../src/modules/investigacion/incendio/escenas";
+import { escena, ESCENAS, escala, INCENDIOS, noCaben, rumbo, type Escena } from "../../src/modules/investigacion/incendio/escenas";
 
 /** Las láminas y las cifras del estudio del incendio, contra el CSV que se descarga con todas las horas medidas. */
 const FILAS = readFileSync("public/investigacion/incendio.csv", "utf8").trim().split("\n").slice(1).map((l) => l.split(","));
@@ -45,6 +45,12 @@ test("las tablas de la página salen del CSV", () => {
 test("el rumbo y la escala se dicen redondos", () => {
     expect([0, 6, 37, 53, 90, 180, 270, 358].map(rumbo)).toEqual(["el norte", "el norte", "el noreste", "el noreste", "el este", "el sur", "el oeste", "el norte"]);
     for (const e of ESCENAS) { const [km, parte] = escala(e.lado); expect(parte).toBeCloseTo((km * 1000) / (e.lado * 250), 6); expect(parte).toBeGreaterThan(0.12); expect(parte).toBeLessThanOrEqual(1 / 3); }
+});
+test("en el teléfono más angosto se quita un nombre solo si tapa a otro, y nunca el del incendio", () => {
+    const de = (caso: string, hora: "tipica" | "peor") => noCaben(escena(caso, hora));
+    expect(de("santa-juana-2023", "tipica")).toEqual(["Los Ángeles"]); expect(de("valparaiso-2024", "tipica")).toEqual(["Limache"]);
+    for (const e of ESCENAS) { const s = noCaben(e), titulo = INCENDIOS.find(([c]) => c === e.caso)![1]; expect(s.length, `${e.caso} ${e.hora}`).toBeLessThan(2); expect(s.some((n) => titulo.includes(n))).toBe(false); }
+    expect(noCaben({ caso: "penco-2026", lado: 100, lugares: [["Uno", 50, 50], ["Penco", 52, 51], ["Lejos", 20, 20]] })).toEqual(["Uno"]);
 });
 test("la página no anuncia nada de un incendio de hoy y manda a los teléfonos", () => {
     expect(PAGINA).toContain("Nada sobre un incendio de hoy"); expect(PAGINA).toContain("130 de CONAF"); expect(PAGINA).toContain("132 de Bomberos"); expect(PAGINA).toContain("Si ordenan evacuar, evacúa");

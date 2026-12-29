@@ -17,12 +17,12 @@ test("se maneja con el teclado", async ({ page }) => {
     await expect(page.getByRole("radio", { name: "Viña del Mar, 2024" })).toBeChecked(); await expect(page.locator(".fg-cuando")).toContainText("2024");
 });
 test("nada se mueve al elegir, nada se corta y nada se desborda", async ({ page }) => {
-    for (const ancho of [320, 390, 768, 1280]) {
+    for (const ancho of [320, 360, 390, 768, 1280]) {
         await page.setViewportSize({ width: ancho, height: 900 }); await page.goto(RUTA); await page.evaluate(() => document.fonts.ready);
         const alto = () => page.locator(".fg").evaluate((e) => Math.round(e.getBoundingClientRect().height)), primero = await alto();
         for (const n of ["Santa Juana, 2023", "Tomé, 2023", "Viña del Mar, 2024", "Penco, 2026"]) for (const h of ["Una típica", "La peor"]) {
             await elige(page, n); await elige(page, h); expect(await alto(), `${ancho} px, ${n}, ${h}`).toBe(primero);
-            const malos = await page.locator(".fg-mapa").evaluate((m) => { const c = m.getBoundingClientRect(), l = [...m.querySelectorAll("span")].map((s) => ({ n: s.textContent!, r: s.getBoundingClientRect() })); return [...l.filter(({ r }) => r.left < c.left || r.right > c.right || r.top < c.top || r.bottom > c.bottom).map((x) => `${x.n} se sale`), ...l.flatMap((a, i) => l.slice(i + 1).filter((b) => a.r.left < b.r.right && b.r.left < a.r.right && a.r.top + 2 < b.r.bottom && b.r.top + 2 < a.r.bottom).map((b) => `${a.n} tapa a ${b.n}`))]; });
+            const malos = await page.locator(".fg-mapa").evaluate((m) => { const c = m.getBoundingClientRect(), l = [...m.querySelectorAll<HTMLElement>("span")].filter((s) => s.offsetWidth).map((s) => ({ n: s.textContent!, r: s.getBoundingClientRect() })); return [...l.filter(({ r }) => r.left < c.left || r.right > c.right || r.top < c.top || r.bottom > c.bottom).map((x) => `${x.n} se sale`), ...l.flatMap((a, i) => l.slice(i + 1).filter((b) => a.r.left < b.r.right && b.r.left < a.r.right && a.r.top + 2 < b.r.bottom && b.r.top + 2 < a.r.bottom).map((b) => `${a.n} tapa a ${b.n}`))]; });
             expect(malos, `${ancho} px, ${n}, ${h}`).toEqual([]);
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${ancho} px`).toBeLessThanOrEqual(0);
