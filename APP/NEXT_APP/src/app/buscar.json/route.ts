@@ -26,6 +26,7 @@ export function GET() {
         ...LINEAS.map((x): Entrada => ({ t: x.nombre, q: x.resumen, u: x.ruta, g: "Páginas", k: `${x.busca} ${x.pregunta}` })),
         { t: "Emergencia", q: "Qué hacer en un tsunami, incendio, aluvión, volcán o con humo", u: "/emergencia", g: "Páginas", k: "tsunami incendio evacuacion aluvion volcan humo bomberos ambulancia carabineros 131 132 133 130 punto de encuentro sismo terremoto" },
         { t: "Chile ahora", q: "Fuego, lluvia, aire, luz, ríos y sismos en cada comuna", u: "/mapa", g: "Páginas", k: "mapa incendios temblores viento temperatura cortes de luz contaminacion clima tiempo comuna" },
+        { t: "¿Cuánto cambió tu lugar?", q: "Temperatura, lluvia, terremotos y pozos de cualquier lugar desde 1880, y sus datos en CSV", u: "/planeta", g: "Páginas", k: "cambio climatico linea de tiempo historia clima sismos napas subterraneas agua planeta csv descargar datos comparar años" },
         { t: "Laboratorio", q: "Estudios, IA y mediciones, en una lista", u: "/laboratorio", g: "Páginas", k: "experimentos pruebas investigacion ia indice" },
         { t: "Taller 3D", q: "Seis maquetas para tocar, armar y descargar", u: "/3d", g: "Páginas", k: "modelado blender glb maqueta" },
         { t: "Cómo se hizo", q: "Qué se midió y qué se decidió en cada parte", u: "/como-se-hizo", g: "Páginas", k: "estudio tecnologia ia claude" },

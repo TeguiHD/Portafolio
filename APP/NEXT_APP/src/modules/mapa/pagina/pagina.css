@@ -1,6 +1,7 @@
 .pagina-mapa { padding-block: 108px 72px; } .pagina-mapa > nav { max-width: none; margin: 0; padding: 0; }
 @media (max-width: 899px) { .pagina-mapa { padding-top: 84px; } }
 .viva .pagina-mapa h1 { margin: 6px 0 14px; font-size: clamp(34px, 5vw, 46px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
+.pagina-mapa .mapa-antes { margin: -6px 0 14px; } .mapa-antes a { color: var(--acento); }
 .pagina-mapa section { max-width: 760px; margin-top: 56px; line-height: 1.6; }
 .viva .pagina-mapa h2#fuentes { margin: 0 0 12px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
 .pagina-mapa section > p { margin: 0 0 10px; }

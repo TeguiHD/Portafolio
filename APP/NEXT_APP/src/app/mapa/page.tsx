@@ -37,6 +37,7 @@ export default function Pagina() {
             <main className="ancho pagina-mapa">
                 <Breadcrumbs trail={trail} />
                 <h1>Chile ahora</h1>
+                <p className="mapa-antes"><a href="/planeta">¿Cuánto cambió tu lugar desde 1880?</a></p>
                 <Mapa contorno={chile as never} centros={centros as never} norma={NORMA_24H.mp25.limite} />
                 <section aria-labelledby="fuentes">
                     <h2 id="fuentes">De dónde sale cada dato</h2>
