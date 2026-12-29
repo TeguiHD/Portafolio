@@ -113,7 +113,8 @@
 /* En el teléfono: el lugar, el mapa, que se queda arriba, y debajo la lista. */
 @media (max-width: 919px) {
   .mp { --mp-alto: max(230px, 44svh); display: flex; flex-direction: column; } .mp-panel { display: contents; } .mp-panel > * { margin-inline: var(--margen); }
-  .mp-cabeza { padding-top: 78px; } .mp-cabeza > nav { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .viva .mp-titulo h1, .mp-pais { font-size: 25px; }
+  .mp-cabeza { padding-top: 78px; } .mp-cabeza > nav { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* El título baja de tamaño según las letras del país: «Reino Unido» entra entero junto a «Compartir». */
+  .viva .mp-titulo h1, .mp-pais { font-size: clamp(1.0625rem, calc((100vw - 2 * var(--margen) - 122px) / (4.96 + .52 * var(--n, 8))), 1.5625rem); }
   .mp-lado { order: 1; position: sticky; z-index: 5; top: 0; margin-top: 12px; } .mp-marco { height: var(--mp-alto); } .mp-lectura { display: none; }
   .mp-ficha[data-suelta] { order: 2; margin-top: 14px; scroll-margin-top: calc(var(--mp-alto) + 10px); } .mp-datos { order: 3; margin-top: 8px; } .mp-ultimo { order: 4; margin-top: 26px; } .mp-suelo { order: 5; margin-top: 18px; }
   .mp-lineas h2 > button { scroll-margin-top: calc(var(--mp-alto) + 4px); }

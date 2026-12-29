@@ -120,6 +120,7 @@ export function vertiendo(s: string): Vierte[] {
 /** El cauce como lo escribe la compañía («(S) Trib Of River Walkham», «Nelly BurdonS Beck»), dicho para que se entienda. */
 export function cauce(s: string): string {
     if (!s || /^(?:n\/?a|unknown|null|none|-)$/i.test(s)) return "Sin nombre del cauce";
+    const dos = /^([^,]+),\s*(?:an?\s+)?(trib(?:utary|\.)?\s.+)$/i.exec(s); if (dos) { const de = cauce(dos[2]!); return de.startsWith("Afluente") ? `${cauce(dos[1]!)}, a${de.slice(1)}` : cauce(dos[1]!); }
     const x = s === s.toUpperCase() ? s.toLowerCase().replace(/(^|[^\p{L}'’])(\p{L})/gu, (_, a: string, b: string) => a + b.toUpperCase()) : s.replace(/(\p{Ll})['’]?S(?=\s|$)/gu, "$1's");
     const limpio = x.replace(/^(.+?)\s*\(trib(?:utary)?\)$/i, "Trib $1").replace(/\s*\([^)]*\)\s*/g, " ").trim().replace(/^Atlantic Ocean$/i, "Océano Atlántico"), sin = limpio.replace(/^(?:an?\s+)?(?:un-?named\s+)?trib(?:utary|\.)?\s+(?:of\s+)?(?:the\s+)?/i, ""), rio = sin.replace(/^(?:the\s+)?River\s+/i, "río ");
     return !sin ? "Sin nombre del cauce" : sin !== limpio ? `Afluente ${rio.startsWith("río ") ? "del" : "de"} ${rio}` : rio.replace(/^río/, "Río");

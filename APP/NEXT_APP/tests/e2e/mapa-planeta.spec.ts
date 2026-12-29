@@ -201,3 +201,8 @@ test("un toque en el mapa dice qué se pronostica ahí", async ({ page }) => {
     await abre(page, "#mundo=lluvia"); await expect(page.locator(".mp-hora")).toBeVisible(); const b = (await page.locator(".mp-tela").boundingBox())!;
     await page.waitForTimeout(500); await page.mouse.click(b.x + b.width * 0.4, b.y + b.height * 0.4); await expect(page.locator(".mp-sitio")).toContainText("6,0 mm de lluvia en estas 3 horas, según el pronóstico."); await expect(lugar(page)).toHaveValue(/^-?\d+\.\d\d, -?\d+\.\d\d$/);
 });
+for (const [iso, n] of [["GB", "Reino Unido"], ["US", "Estados Unidos"], ["CL", "Chile"]] as const) test(`en un teléfono el título muestra «${n}» entero`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 }); await abre(page); await pais(page).selectOption(iso); await expect(page.locator(".mp-pais")).toHaveAttribute("data-n", n);
+    const sobra = await pais(page).evaluate((s: HTMLSelectElement, t) => { const c = document.createElement("canvas").getContext("2d")!, e = getComputedStyle(s); c.font = `${e.fontWeight} ${e.fontSize} ${e.fontFamily}`; return s.clientWidth - parseFloat(e.paddingRight) - c.measureText(t).width - t.length * (parseFloat(e.letterSpacing) || 0); }, n);
+    expect(sobra).toBeGreaterThanOrEqual(-1);
+});
