@@ -4,6 +4,8 @@
  * sitio las dejaba bloqueadas. Por eso siempre se abren con una carga completa. Los permisos se dan en src/proxy.ts.
  */
 export const DOCUMENTO_PROPIO: ReadonlySet<string> = new Set([
+    // No pide permisos: sus documentos usan letras y estilos de otros servidores, y eso solo lo abre su propia política.
+    "/cotizacion",
     "/emergencia", "/emergencia/kit", "/manual", "/mapa", "/planeta", "/escritorio", "/acceso", "/herramientas/qr", "/herramientas/grabar-pantalla", "/herramientas/ascii", "/ia/voz", "/ia/tararea", "/ia/lapiz", "/ia/titere", "/ia/cuenta", "/ia/angulo", "/ia/trino", "/ia/sin-manos", "/ia/oido", "/ia/limpia", "/ia/encuentra",
 ]);
 

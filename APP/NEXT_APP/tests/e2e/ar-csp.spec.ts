@@ -1,8 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 const MODEL = "https://modelviewer.dev/shared-assets/models/Astronaut.glb";
-// Concesiones que existen SOLO para el visor 3D. La línea base ya incluye
-// fonts.gstatic.com para las tipografías, así que se comprueba www.gstatic.com.
+// Concesiones que existen SOLO para el visor 3D. El panel usa fonts.gstatic.com para sus documentos, así que se comprueba www.gstatic.com.
 const SOLO_VISOR = ["wasm-unsafe-eval", "modelviewer.dev", "https://www.gstatic.com"];
 
 const csp = (headers: Record<string, string>) => headers["content-security-policy"] ?? "";

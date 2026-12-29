@@ -313,7 +313,13 @@ const PAGINAS_CON_WASM = new Set(['/ia/lapiz', '/ia/titere', '/ia/sin-manos'])
 /** Los Workers de las herramientas de PDF, de imagen a texto y de fotos HEIC: compilan su WebAssembly con la misma CSP cerrada del motor. */
 const WORKERS_DOCUMENTOS = new Set(['/ia/documentos/pdfjs-6.5.438/pdf.worker.min.mjs', '/ia/documentos/tesseract-7.0.0/worker.min.js', '/ia/heic.worker.js'])
 
-function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false, conexion = ''): string {
+/**
+ * El panel y las cotizaciones muestran documentos (una propuesta, un LaTeX) con letras de Google e íconos de cdnjs, en un marco que hereda la política
+ * de su página. El resto del sitio trae todo de aquí. A las dos se entra siempre con una carga completa: si no, regiría la política de la página anterior.
+ */
+const CON_DOCUMENTOS = /^\/(?:admin|cotizacion)(?:\/|$)/
+
+function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false, conexion = '', conDocumentos = false): string {
     // Detect if running in development/localhost
     const isDev = process.env.NODE_ENV !== 'production' ||
         process.env.NEXTAUTH_URL?.includes('localhost') ||
@@ -356,15 +362,15 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
         isDev ? "script-src-attr 'unsafe-inline'" : "script-src-attr 'none'",
 
         // Styles: Allow unsafe-inline for React/Framer Motion dynamic styles
-        `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com`,
-        `style-src-elem 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com`,
+        `style-src 'self' 'unsafe-inline'${conDocumentos ? ' https://fonts.googleapis.com https://cdnjs.cloudflare.com' : ''}`,
+        `style-src-elem 'self' 'unsafe-inline'${conDocumentos ? ' https://fonts.googleapis.com https://cdnjs.cloudflare.com' : ''}`,
         `style-src-attr 'unsafe-inline'`,
 
         // Images: self + data URIs for inline images + HTTPS (+ HTTP for dev)
         `img-src 'self' data: blob: https:${isDev ? ' http:' : ''}`,
 
-        // Fonts: only from self and Google Fonts (+ localhost for dev)
-        `font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com${isDev ? ' http://localhost:* http://127.0.0.1:*' : ''}`,
+        // Fonts: only from self (+ localhost for dev)
+        `font-src 'self'${conDocumentos ? ' https://fonts.gstatic.com https://cdnjs.cloudflare.com' : ''}${isDev ? ' http://localhost:* http://127.0.0.1:*' : ''}`,
 
         // Connections: explicit whitelist (+ localhost for dev)
         // https://cloudflareinsights.com is for Cloudflare RUM beacon data
@@ -372,8 +378,8 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
         // `conexion`: las calles de fuera de Chile, solo en /mapa y solo si quien mira las pide
         `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://api.pwnedpasswords.com${conexion && ` ${conexion}`}${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
 
-        // Forms: self + Overleaf (LaTeX editor "open in Overleaf" POST)
-        "form-action 'self' https://www.overleaf.com",
+        // Forms: self (+ Overleaf en el panel: «abrir en Overleaf» manda el LaTeX)
+        `form-action 'self'${conDocumentos ? ' https://www.overleaf.com' : ''}`,
 
         // Base URI: prevent base tag hijacking
         "base-uri 'self'",
@@ -773,7 +779,7 @@ export async function proxy(request: NextRequest) {
         ? CSP_MOTOR
         : WORKERS_IA.has(pathname)
         ? CSP_VOZ
-        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable, PAGINAS_CON_WASM.has(pathname), pathname === '/mapa' ? ORIGEN_CALLES : '')
+        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable, PAGINAS_CON_WASM.has(pathname), pathname === '/mapa' ? ORIGEN_CALLES : '', CON_DOCUMENTOS.test(pathname))
     const earlySecurityHeaders = {
         ...staticSecurityHeaders,
         'Content-Security-Policy': csp,

@@ -26,6 +26,23 @@ test.describe("Plataforma", () => {
         expect(h["cache-control"]).toContain("private");
     });
 
+    test("la CSP pública no abre servidores de letras, de estilos ni de formularios ajenos; el panel y las cotizaciones, sí", async ({ request }) => {
+        // Solo los documentos de las cotizaciones y los de LaTeX traen letras de Google e íconos de cdnjs, y heredan la política de la página que los muestra.
+        const AJENOS = ["fonts.googleapis.com", "fonts.gstatic.com", "cdnjs.cloudflare.com", "overleaf.com"];
+        const csp = async (ruta: string) => (await request.get(ruta, { maxRedirects: 0 })).headers()["content-security-policy"] ?? "";
+        for (const ruta of ["/", "/herramientas/json", "/juegos/pool", "/mapa", "/acceso", "/insertar/uf-utm", "/no-existe", "/administrar", "/api/health"]) {
+            const v = await csp(ruta); expect(v, ruta).toContain("style-src 'self'"); for (const a of AJENOS) expect(v, `${ruta}: ${a}`).not.toContain(a);
+        }
+        for (const ruta of ["/admin/cotizaciones", "/cotizacion"]) { const v = await csp(ruta); for (const a of AJENOS) expect(v, `${ruta}: ${a}`).toContain(a); }
+    });
+
+    test("al portal de clientes se entra con una carga completa: si no, regiría la política de la página anterior y sus documentos saldrían sin letras", async ({ page }) => {
+        await page.goto("/fallas");
+        const enlace = page.locator('footer a[href="/cotizacion"]'); await enlace.scrollIntoViewIfNeeded(); await enlace.click();
+        await expect(page).toHaveURL(/\/cotizacion$/);
+        expect(await page.evaluate(() => new URL(performance.getEntriesByType("navigation")[0]!.name).pathname)).toBe("/cotizacion");
+    });
+
     test("service worker: versión con poda de cachés", async ({ request }) => {
         const r = await request.get("/sw.js");
         expect(r.status()).toBe(200);
