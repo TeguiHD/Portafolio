@@ -81,7 +81,7 @@
 @media (max-width: 316px) { .nb-capa .nb-panel { grid-template-columns: 1fr 44px; } .nb-capa .nb-panel li { grid-column: 1; } .nb { --nb-panel: 384px; } }
 @media (max-width: 264px) { .nb-capa .nb-marca { padding-right: 7px; font-size: 14px; } .nb-marca span { display: none; } }
 /* Con el texto muy agrandado, un teléfono acostado o un reloj. */
-@media (min-width: 317px) and (max-width: 739px) and (max-height: 320px) { .nb { --nb-panel: 210px; } .nb-panel li.nb-grande { grid-column: 1; } .nb-panel li.nb-grande + .nb-grande { grid-column: 2; } .nb-panel .nb-grande [data-p] { height: 50px; font-size: 19px; font-stretch: 100%; } .nb-capa .nb-buscar { margin-top: 53px; } .nb-capa .nb-tema { margin-top: 103px; } }
+@media (min-width: 317px) and (max-width: 739px) and (max-height: 320px) { .nb { --nb-panel: 190px; } .nb-panel [data-p] { height: 46px; } .nb-panel li.nb-grande { grid-column: 1; } .nb-panel li.nb-grande + .nb-grande { grid-column: 2; } .nb-panel .nb-grande [data-p] { height: 46px; font-size: 19px; font-stretch: 100%; } .nb-capa .nb-buscar { margin-top: 49px; } .nb-capa .nb-tema { margin-top: 95px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .nb-cuerpo { transition: --nb-s .55s var(--resorte), --nb-h .5s var(--resorte), --nb-t var(--dt, .5s) var(--et, var(--resorte)), --nb-r var(--dr, .5s) var(--er, var(--resorte)), --nb-b var(--db, .5s) var(--eb, var(--resorte)), --nb-l var(--dl, .5s) var(--el, var(--resorte)); }
