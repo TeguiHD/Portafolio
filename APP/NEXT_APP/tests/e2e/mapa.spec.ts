@@ -70,6 +70,15 @@ test("si una fuente no contesta, su fila lo dice, no muestra un cero y las demá
     await elige(page, "Luz").check({ force: true }); await expect(page.locator(".mp-zonas")).not.toContainText("comuna");
 });
 
+test("si una fuente rechaza un pedido por un momento, se vuelve a pedir sola", async ({ page }) => {
+    const veces = { lluvia: 0, luz: 0 };
+    await abre(page);
+    await page.route(/\/api\/mapa\/(luz$|tiempo\?.*k=lluvia)/, (r) => { const k = r.request().url().includes("lluvia") ? "lluvia" : "luz"; return ++veces[k] === 1 ? r.fulfill({ status: 429, body: "" }) : r.fallback(); });
+    await page.reload(); await expect(fila(page, "Lluvia")).toContainText("Sin datos por ahora");
+    await expect(fila(page, "Lluvia").locator(".mp-cifra b"), "vuelve sin recargar").toHaveCount(1, { timeout: 12_000 }); await expect(fila(page, "Luz").locator(".mp-cifra b")).toHaveCount(1, { timeout: 30_000 });
+    expect(veces.lluvia, "sin insistir de más").toBeLessThanOrEqual(3); expect(veces.luz).toBe(2);
+});
+
 test("si el fondo no baja, no se pide sin parar", async ({ page }) => {
     const pedidas = new Map<string, number>(); await abre(page);
     await page.route("**/api/mapa/base/**", (r) => { const u = r.request().url(); pedidas.set(u, (pedidas.get(u) ?? 0) + 1); return r.fulfill({ status: 503, body: "" }); });
