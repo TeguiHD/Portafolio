@@ -57,7 +57,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
     const serie = useSerie(hoy.tiempo, lugar), hora = conHora && paso ? horas[h] : undefined, filas = useMemo(() => (lugar ? filasDeLugar(chile, hoy, lugar, serie, ahoraMin(), norma, hora) : chile), [chile, hoy, lugar, serie, norma, hora]);
 
     // La dirección guarda lo que se ve, para poder mandarla. Se lee una vez al llegar, y otra si alguien la cambia a mano.
-    const [leida, setLeida] = useState(false), enlace = escribeEnlace({ ver, en: lugar, paso });
+    const [leida, setLeida] = useState(false), enlace = escribeEnlace({ ver, en: lugar, paso, fechas: null });
     useEffect(() => {
         const lee = () => {
             const v = leeEnlace(location.hash);

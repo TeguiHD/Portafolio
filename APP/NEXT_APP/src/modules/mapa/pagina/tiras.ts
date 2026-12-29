@@ -4,7 +4,7 @@ export const enTira = (la: number) => Math.max(0, Math.min(1, (NORTE - la) / (NO
 export const desdeTira = (p: number) => NORTE - p * (NORTE - SUR);
 
 export interface Raya { p: number; alto: number; tono: string; la: number; lo: number }
-export type Tira = { forma: "rayas"; rayas: Raya[] } | { forma: "perfil"; bajo: (number | null)[]; alto: (number | null)[]; min: number; max: number };
+export type Tira = { forma: "rayas"; rayas: Raya[] } | { forma: "perfil"; bajo: (number | null)[]; alto: (number | null)[]; min: number; max: number } | { forma: "doble"; /** El período elegido y el otro. */ a: (number | null)[]; b: (number | null)[] | null; min: number; max: number };
 
 /** Lo que ocurre en lugares sueltos. El alto crece con la raíz, para que uno enorme no borre a los demás. */
 export function rayas<T extends { la: number; lo: number }>(l: readonly T[], cuanto: (x: T) => number, tono: (x: T) => string): Tira {

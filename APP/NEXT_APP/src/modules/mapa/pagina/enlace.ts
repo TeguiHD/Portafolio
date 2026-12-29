@@ -4,19 +4,26 @@
  * Ejemplo: `/mapa#ver=lluvia&en=-33.45,-70.67&h=4`.
  */
 import { INDICADORES, type Indicador } from "./filas";
+import type { Fechas } from "./pasado";
+import { aDia } from "./periodos";
 
-export interface Vista { ver: Indicador; en: { la: number; lo: number } | null; /** Pasos de tres horas desde ahora. */ paso: number }
+export interface Vista { ver: Indicador; en: { la: number; lo: number } | null; /** Pasos de tres horas desde ahora. */ paso: number; /** Null: se mira ahora. */ fechas: Fechas | null }
 
 /** Solo Chile continental, las islas y la Antártica chilena: lo demás no tiene nada que mostrar. */
 const enRango = (la: number, lo: number) => Number.isFinite(la) && Number.isFinite(lo) && la <= -17 && la >= -90 && lo >= -110 && lo <= -53;
 
 export function leeEnlace(hash: string): Vista {
     const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("ver") as Indicador, paso = Number(q.get("h"));
-    return { ver: INDICADORES.includes(ver) ? ver : "fuego", en: leePunto(q.get("en") ?? ""), paso: Number.isInteger(paso) && paso > 0 && paso < 64 ? paso : 0 };
+    return { ver: INDICADORES.includes(ver) ? ver : "fuego", en: leePunto(q.get("en") ?? ""), paso: Number.isInteger(paso) && paso > 0 && paso < 64 ? paso : 0, fechas: leeFechas(q) };
+}
+
+function leeFechas(q: URLSearchParams): Fechas | null {
+    const de = q.get("de") ?? "", a = q.get("a") ?? "", x = aDia(de), y = aDia(a), contra = q.get("contra");
+    return x !== null && y !== null && x <= y ? { de, a, contra: contra === "antes" || contra === "nada" ? contra : "anio" } : null;
 }
 
 export function escribeEnlace(v: Vista): string {
-    const p = [v.ver === "fuego" ? "" : `ver=${v.ver}`, v.en ? `en=${v.en.la.toFixed(4)},${v.en.lo.toFixed(4)}` : "", v.paso ? `h=${v.paso}` : ""].filter(Boolean);
+    const p = [v.ver === "fuego" ? "" : `ver=${v.ver}`, v.en ? `en=${v.en.la.toFixed(4)},${v.en.lo.toFixed(4)}` : "", v.paso ? `h=${v.paso}` : "", v.fechas ? `de=${v.fechas.de}&a=${v.fechas.a}${v.fechas.contra === "anio" ? "" : `&contra=${v.fechas.contra}`}` : ""].filter(Boolean);
     return p.length ? `#${p.join("&")}` : "";
 }
 
