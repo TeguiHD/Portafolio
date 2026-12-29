@@ -40,7 +40,7 @@ export default function Pagina() {
                 <Mapa contorno={chile as never} centros={centros as never} norma={NORMA_24H.mp25.limite} />
                 <section aria-labelledby="fuentes">
                     <h2 id="fuentes">De dónde sale cada dato</h2>
-                    <p>Esto no es una alerta oficial y puede faltar un incendio. Las evacuaciones las avisa <a href="https://senapred.cl/">SENAPRED</a>.</p>
+                    <p>Esto no es una alerta oficial y puede faltar un incendio. Las evacuaciones las avisa <a href="https://senapred.cl/">SENAPRED</a>. <a href="/emergencia">Qué hacer en una emergencia</a>.</p>
                     <p>El mapa no dice hacia dónde avanzará el fuego. Lo medimos con cuatro incendios y falló demasiado.</p>
                     <dl>
                         {INDICADORES.map((k) => <div key={k}><dt>{NOMBRES[k]}</dt><dd><a href={ORIGENES[k].url}>{ORIGENES[k].n}</a>. {ORIGENES[k].dice}</dd></div>)}

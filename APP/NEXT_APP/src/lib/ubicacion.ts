@@ -109,3 +109,24 @@ export function pasosParaPermitir(ua: string): string {
     if (/Android/.test(ua) && /Chrome\//.test(ua)) return "Se cambia en el menú ⋮ del navegador: Controles del sitio, Ubicación.";
     return "Se cambia en el ícono a la izquierda de la dirección de la página.";
 }
+
+/** Con un radio mayor no se sabe ni la comuna: no sirve para decir qué queda cerca. */
+export const LEJOS_M = 5000;
+/** Hasta aquí se sabe en qué calle está; más allá, solo en qué sector. */
+export const CERCA_M = 100;
+
+/** Una línea con lo que está pasando. */
+export function diceUbicacion(u: Ubicacion | null, salida = "escribe tu comuna"): string {
+    if (!u || u.e === "falla") return "";
+    if (u.e === "pidiendo") return `${u.permiso ? "El navegador te pregunta si la permites." : "Buscando dónde estás…"}${u.tarda ? ` Si no aparece, ${salida}.` : ""}`;
+    const hace = haceCuanto(u.p.cuando);
+    return `Ubicación ${u.p.m > LEJOS_M ? "muy aproximada" : u.p.m > CERCA_M ? "aproximada" : "lista"}, con un error de unos ${diceRadio(u.p.m)}.${hace ? ` Es de ${hace}.` : ""}`;
+}
+
+export const FALLAS: Record<Motivo, string> = {
+    bloqueada: "La ubicación está bloqueada para este sitio.",
+    "sin-permiso": "Sin tu permiso no se puede saber dónde estás.",
+    apagada: "El equipo no entrega la ubicación: puede estar apagada o bloqueada para este sitio.",
+    demora: "El equipo no alcanzó a ubicarse.",
+    "sin-soporte": "Este navegador no entrega la ubicación.",
+};

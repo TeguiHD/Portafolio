@@ -15,6 +15,8 @@ const DYNAMIC_CACHE = "portfolio-dynamic-v12";
 const PAGINAS = "portfolio-paginas-v12";
 // La llena la página de cada caso, no este archivo: aquí solo se lee. Sin el prefijo «portfolio-» no se borra al cambiar de versión.
 const CASOS_IA = "ia-sin-internet";
+// 29-12-2026: /emergencia abre primero desde el equipo. Tampoco lleva el prefijo «portfolio-»: un despliegue no puede dejar a nadie sin ella.
+const EMERGENCIA = "emergencia";
 // Entradas máximas por caché: los paquetes de Next cambian de nombre en cada despliegue y sin tope se acumulan.
 const MAX_STATIC = 320;
 const MAX_DYNAMIC = 40;
@@ -118,6 +120,11 @@ self.addEventListener("fetch", (event) => {
     if (url.pathname.startsWith("/gh/")) return;
     // El manifiesto cambia con la temporada (sus íconos): siempre del servidor, nunca de una copia guardada (v8).
     if (url.pathname === "/manifest.json") return;
+    // Emergencia: la copia del equipo sale al tiro y la nueva se deja para la próxima vez. Con mala señal, esperar la red es no abrirla.
+    if (url.pathname === "/emergencia" || url.pathname.startsWith("/emergencia/") || url.pathname.startsWith("/ia/mapa/evacuacion/")) {
+        event.respondWith(emergencia(event, url));
+        return;
+    }
     // Los modelos de IA (/ia/<caso>/…: decenas de MB, con versión e inmutables) ya quedan en la caché HTTP; otra copia aquí
     // solo duplica el espacio. Los Workers de IA llevan la huella de su contenido en «?v=» (scripts/version-workers.mjs).
     // Si la persona dejó el caso listo sin internet, el modelo sale de esa caché; el Worker, solo cuando no hay red.
@@ -163,6 +170,26 @@ async function casoDeIA(request, ruta, esWorker) {
     } catch {
         return guardado;
     }
+}
+
+async function emergencia(event, url) {
+    const cache = await caches.open(EMERGENCIA), pagina = url.pathname === "/emergencia", clave = pagina ? url.pathname : url.pathname + url.search;
+    const nueva = async () => {
+        const r = await fetch(event.request);
+        if (!r.ok || r.type !== "basic" || r.redirected) return r;
+        const copia = r.clone();
+        if (!pagina) { await cache.put(clave, copia); return r; }
+        // El HTML nombra su programa: primero se guarda el programa y después la página, para no dejar una sin el otro.
+        const texto = await r.clone().text(), programa = /\/emergencia\/cerca\.js\?v=\w+/.exec(texto)?.[0];
+        if (programa && !(await cache.match(programa))) { await cache.add(programa); for (const k of await cache.keys()) { const u = new URL(k.url); if (u.pathname === "/emergencia/cerca.js" && u.pathname + u.search !== programa) await cache.delete(k); } }
+        await cache.put(clave, copia);
+        return r;
+    };
+    const guardada = await cache.match(clave, { ignoreVary: true });
+    if (!guardada) return nueva();
+    // Lo que lleva versión en la dirección no cambia: solo la página se vuelve a pedir.
+    if (pagina) event.waitUntil(nueva().catch(() => undefined));
+    return guardada;
 }
 
 async function cacheFirst(request) {
@@ -246,6 +273,7 @@ async function sinConexion() {
             const titulo = (await (await cache.match(k)).text()).match(/<title>([^<]{1,140})<\/title>/)?.[1];
             if (titulo) filas.push(`<li><a href="${textoPlano(new URL(k.url).pathname)}">${titulo.split(" | ")[0]}</a></li>`);
         }
+        if (await caches.match("/emergencia")) filas.unshift('<li><a href="/emergencia">Emergencia: qué hacer ahora</a></li>');
         if (!filas.length) return base;
         const html = (await base.text()).replace("<!-- guardadas -->", `<section class="guardadas"><h2>Lo que tienes guardado</h2><ul>${filas.join("")}</ul></section>`);
         return new Response(html, { headers: base.headers });

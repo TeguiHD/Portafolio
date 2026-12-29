@@ -419,8 +419,8 @@ function politicaDePermisos(pathname: string): string {
     if (pathname === '/herramientas/qr' || pathname === '/escritorio' || pathname === '/escritorio/app/qr') {
         politica = politica.replace('geolocation=()', 'geolocation=(self)')
     }
-    // El tiempo del blog y el mapa pueden usar la ubicación de quien los mira, si la da.
-    if (pathname === '/blog' || pathname === '/mapa') politica = politica.replace('geolocation=()', 'geolocation=(self)')
+    // El tiempo del blog, el mapa y emergencia pueden usar la ubicación de quien los mira, si la da.
+    if (pathname === '/blog' || pathname === '/mapa' || pathname === '/emergencia') politica = politica.replace('geolocation=()', 'geolocation=(self)')
     // Cada página pide solo lo suyo: la voz, el tarareo y el tecleo, el micrófono; el lápiz y el arte ASCII en vivo, la cámara.
     if (pathname === '/ia/voz' || pathname === '/ia/tararea' || pathname === '/ia/titere' || pathname === '/ia/trino' || pathname === '/ia/oido' || pathname === '/ia/limpia' || pathname === '/ia/subtitula' || pathname === '/investigacion/teclado') politica = politica.replace('microphone=()', 'microphone=(self)')
     // Lo que se deja escuchando o mirando mantiene la pantalla encendida: sin esto, el teléfono se bloquea a mitad de camino.
