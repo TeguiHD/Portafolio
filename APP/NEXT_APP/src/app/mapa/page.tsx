@@ -1,0 +1,52 @@
+import type { Metadata } from "next";
+import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { compartir } from "@/lib/seo/compartir";
+import { SITE_URL } from "@/lib/seo/metadata";
+import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
+import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
+import centros from "@/modules/mapa/datos/centros.json";
+import chile from "@/modules/mapa/datos/chile.json";
+import { NOMBRES, INDICADORES } from "@/modules/mapa/pagina/filas";
+import { ORIGENES } from "@/modules/mapa/pagina/fuentes";
+import { Mapa } from "@/modules/mapa/pagina/Mapa";
+import { NORMA_24H } from "@/modules/mapa/punto";
+import "@/modules/mapa/pagina/pagina.css";
+
+/** /mapa: qué pasa ahora en cada comuna de Chile, con datos oficiales. */
+const TITULO = "Chile ahora: fuego, lluvia, aire, luz, ríos y sismos por comuna";
+const DESCRIPCION = "Un mapa de Chile con lo que pasa en este momento en cada comuna: focos de calor, viento, temperatura, lluvia, aire, cortes de luz, ríos en alerta y sismos, con su fuente y su hora.";
+
+export const metadata: Metadata = {
+    title: { absolute: `${TITULO} | devnico.cl` }, description: DESCRIPCION, alternates: { canonical: "/mapa" },
+    ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: "/mapa", tarjeta: "mapa" }),
+};
+const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Chile ahora", path: "/mapa" }];
+const app = {
+    "@context": "https://schema.org", "@type": "WebApplication", "@id": `${SITE_URL}/mapa#app`, url: `${SITE_URL}/mapa`, name: "Chile ahora", description: DESCRIPCION, inLanguage: "es",
+    applicationCategory: "UtilitiesApplication", operatingSystem: "Cualquiera", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "CLP" },
+    isPartOf: { "@id": `${SITE_URL}/#website` }, author: { "@id": `${SITE_URL}/#person` },
+};
+
+export default function Pagina() {
+    return (
+        <Esqueleto>
+            <JsonLd schema={breadcrumbSchema(trail)} />
+            <JsonLd schema={app} />
+            <main className="ancho pagina-mapa">
+                <Breadcrumbs trail={trail} />
+                <h1>Chile ahora</h1>
+                <Mapa contorno={chile as never} centros={centros as never} norma={NORMA_24H.mp25.limite} />
+                <section aria-labelledby="fuentes">
+                    <h2 id="fuentes">De dónde sale cada dato</h2>
+                    <p>Esto no es una alerta oficial y puede faltar un incendio. Las evacuaciones las avisa <a href="https://senapred.cl/">SENAPRED</a>.</p>
+                    <p>El mapa no dice hacia dónde avanzará el fuego. Lo medimos con cuatro incendios y falló demasiado.</p>
+                    <dl>
+                        {INDICADORES.map((k) => <div key={k}><dt>{NOMBRES[k]}</dt><dd><a href={ORIGENES[k].url}>{ORIGENES[k].n}</a>. {ORIGENES[k].dice}</dd></div>)}
+                        <div><dt>Mapa</dt><dd>Calles y costa de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Límites de comunas de la <a href="https://www.bcn.cl/siit/mapas_vectoriales">Biblioteca del Congreso Nacional</a>, simplificados.</dd></div>
+                    </dl>
+                </section>
+            </main>
+        </Esqueleto>
+    );
+}

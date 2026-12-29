@@ -10,7 +10,7 @@ export const nombrePais = (c: string | null): string => { try { return c ? paise
 
 const PAGINAS: Record<string, string> = {
     "/": "Portada", "/herramientas": "Todas las herramientas", "/juegos": "La plaza de juegos", "/blog": "Blog", "/ia": "IA en el navegador", "/investigacion": "Investigación", "/servicios": "Servicios", "/sobre-mi": "Sobre mí",
-    "/contacto": "Contacto", "/privacidad": "Privacidad", "/terminos": "Términos", "/escritorio": "Modo escritorio", "/indice-web-chilena": "Índice de la Web Chilena", "/3d": "Modelos 3D", "/como-se-hizo": "Cómo se hizo", "/ar": "Realidad aumentada", "/laboratorio": "Laboratorio",
+    "/contacto": "Contacto", "/privacidad": "Privacidad", "/terminos": "Términos", "/escritorio": "Modo escritorio", "/indice-web-chilena": "Índice de la Web Chilena", "/mapa": "Chile ahora", "/3d": "Modelos 3D", "/como-se-hizo": "Cómo se hizo", "/ar": "Realidad aumentada", "/laboratorio": "Laboratorio",
 };
 const conMayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const legible = (slug: string) => { let t = slug; try { t = decodeURIComponent(slug); } catch { /* la dirección venía mal escrita */ } return conMayuscula(t.replace(/[-/]+/g, " ")); };

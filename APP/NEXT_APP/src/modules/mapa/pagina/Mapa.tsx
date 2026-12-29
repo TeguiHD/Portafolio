@@ -4,11 +4,12 @@ import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, use
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
 import { sinCortes } from "@/lib/sin-cortes";
 import { campo, traeLimites, useCampo, useHoy, useSerie, type Limites } from "./datos";
-import { cuandoSera, filasDeChile, filasDeLugar, NOMBRES, uno, vigentes, type Fila, type Indicador } from "./filas";
+import { cuando, cuandoSera, filasDeChile, filasDeLugar, NOMBRES, uno, vigentes, type Fila, type Indicador } from "./filas";
 import { Lienzo, type Pintura } from "./lienzo";
 import { lee, nodosDeChile, type Contorno } from "./malla";
 import { pintaAire, pintaCampo, pintaFlechas, pintaFuego, pintaLuz, pintaMarca, pintaRios, pintaSismos, RAMPA_LLUVIA, RAMPA_TEMPERATURA, tono, type Centros, type Rampa } from "./pinturas";
 import { Compartir } from "@/components/Compartir";
+import { fuenteDe, ORIGENES } from "./fuentes";
 import { escribeEnlace, leeEnlace, leePunto } from "./enlace";
 import { Tira } from "./Tira";
 import { desdeTira, enTira } from "./tiras";
@@ -178,7 +179,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
         const c = t?.getBoundingClientRect(), y = c && e.pointerType === "mouse" ? m.aPantalla(desdeTira((e.clientX - c.left) / c.width), CHILE.lo)[1] : -1;
         r.style.translate = `0 ${y.toFixed(1)}px`; r.style.opacity = y > 0 && y < m.h ? "1" : "0";
     };
-    const rampa = RAMPAS[ver], actual = filas.find((f) => f.id === ver)!;
+    const vista = fuenteDe(ver, hoy)?.visto, rampa = RAMPAS[ver], actual = filas.find((f) => f.id === ver)!;
 
     return (
         <div className="mp">
@@ -202,11 +203,13 @@ export function Mapa({ contorno, centros, norma }: Props) {
                                 <span className="mp-nota">{sinCortes(f.nota)}</span>
                                 <Tira id={f.id} tira={f.tira} />
                             </label>
-                            {ver === f.id && !lugar && zonas && (
+                            {ver === f.id && (
                                 <div className="mp-zonas">
-                                    <p>{zonas.regla}{hora ? `, ${cuandoSera(hora, ahoraMin())}` : ""}: {zonas.lista.length ? <b>{zonas.lista.length === 1 ? "una comuna" : `${zonas.lista.length} comunas`}</b> : "ninguna comuna"}</p>
+                                    {!lugar && zonas && <><p>{zonas.regla}{hora ? `, ${cuandoSera(hora, ahoraMin())}` : ""}: {zonas.lista.length ? <b>{zonas.lista.length === 1 ? "una comuna" : `${zonas.lista.length} comunas`}</b> : "ninguna comuna"}</p>
                                     {zonas.lista.length > 0 && <ul>{(todas ? zonas.lista : zonas.lista.slice(0, 5)).map((z) => <li key={z.comuna}><button type="button" onClick={() => alZona(z)}><span>{z.n}</span>{z.dice}</button></li>)}</ul>}
-                                    {zonas.lista.length > 5 && <button type="button" className="mp-mas" aria-expanded={todas} onClick={() => setTodas(!todas)}>{todas ? "Ver menos" : `Ver las ${zonas.lista.length}`}</button>}
+                                    {zonas.lista.length > 5 && <button type="button" className="mp-mas" aria-expanded={todas} onClick={() => setTodas(!todas)}>{todas ? "Ver menos" : `Ver las ${zonas.lista.length}`}</button>}</>}
+                                    {f.id === "fuego" && <p className="mp-llama">Si ves fuego, llama al <a href="tel:130">130</a> de CONAF o al <a href="tel:132">132</a> de Bomberos.</p>}
+                                    <p className="mp-origen"><a href={ORIGENES[f.id].url} target="_blank" rel="noopener noreferrer">{ORIGENES[f.id].n}</a>{vista ? `, ${conHora ? "calculado" : "dato de"} ${conHora ? cuando(vista, ahoraMin()) : cuando(vista, ahoraMin()).replace(/^a /, "")}` : ""}</p>
                                 </div>
                             )}
                         </Fragment>

@@ -41,6 +41,7 @@
 .mp-zonas { padding: 10px 12px 12px; border-bottom: 1px solid var(--linea); background: var(--sup); font-size: 15px; line-height: 1.4; } .mp-zonas p { margin: 0; color: var(--mut); } .mp-zonas b { color: var(--txt); }
 .mp-zonas ul { margin: 6px 0 0; padding: 0; list-style: none; } .mp-zonas li + li { border-top: 1px solid var(--linea); }
 .mp-zonas li button { display: flex; justify-content: space-between; gap: 14px; width: 100%; min-height: 44px; align-items: center; padding: 6px 0; border: 0; background: none; color: var(--mut); font: inherit; font-variant-numeric: tabular-nums; text-align: right; cursor: pointer; } .mp-zonas li span { color: var(--txt); font-weight: 600; text-align: left; }
+.mp-zonas .mp-llama { margin-top: 10px; color: var(--txt); } .mp-zonas .mp-origen { margin-top: 8px; font-size: 14px; } .mp-zonas p a { color: inherit; text-underline-offset: 3px; } .mp-zonas .mp-llama a { font-weight: 700; } .mp-zonas > p:first-child { margin-top: 0; }
 .mp-mas { min-height: 44px; padding: 0; border: 0; background: none; color: var(--acento); font: inherit; font-weight: 600; cursor: pointer; }
 @media (hover: hover) { .mp-zonas li button:hover span, .mp-mas:hover { text-decoration: underline; text-underline-offset: 4px; } }
 

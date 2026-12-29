@@ -1,5 +1,6 @@
 /**
- * Lo que se está viendo, en la dirección. Va detrás de «#»: el navegador no lo manda al servidor, así que nadie sabe qué lugar se miró.
+ * Lo que se está viendo, en la dirección. Va detrás de «#»: el navegador no lo manda al servidor. (El pronóstico
+ * del lugar sí se pide, por nodos de unos 25 km.)
  * Ejemplo: `/mapa#ver=lluvia&en=-33.45,-70.67&h=4`.
  */
 import { INDICADORES, type Indicador } from "./filas";

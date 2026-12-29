@@ -95,6 +95,7 @@ ${LINEAS.map((l) => `- [${l.nombre}](${SITE_URL}${l.ruta}): ${l.resumen}`).join(
 
 - [Inicio](${SITE_URL}): portafolio, casos y contacto.
 - [Todas las herramientas](${SITE_URL}/herramientas): índice completo.
+- [Chile ahora](${SITE_URL}/mapa): mapa de Chile por comuna con focos de calor (NASA FIRMS), pronóstico de viento, temperatura y lluvia (GFS de la NOAA), aire (SINCA), clientes sin luz (SEC), ríos en alerta (DGA) y sismos (USGS), cada uno con su hora. No es una alerta oficial.
 - [Laboratorio](${SITE_URL}/laboratorio): el índice web chilena, los casos de IA, los estudios y el taller 3D, en una lista.
 - [Modelado 3D](${SITE_URL}/3d): una maqueta 3D que se desarma en el navegador (malla, arcilla, sombra, color y luz), con letrero propio y descarga en GLB para Blender; otras cinco maquetas de lugares de barrio (kiosko, plaza, ferretería, mirador y puerta) que se tocan y también se descargan; y una ruta de seis pasos para aprender modelado 3D.
 - [QR con realidad aumentada](${SITE_URL}/ar): guía de formatos, compatibilidad, ejemplo y acceso al generador.
