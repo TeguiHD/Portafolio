@@ -13,8 +13,11 @@ const CADA = 5 * 60_000;
 const OTRA_VEZ = [15_000, 60_000], CAMPO_OTRA_VEZ = [5_000, 20_000];
 export interface Recibido { hoy?: Hoy | null; aire?: Aire | null; luz?: Luz | null; rios?: Rios | null; sismos?: Sismos | null; tiempo?: CabeceraTiempo | null }
 
+/** Escritas enteras: así se encuentran buscando, y la prueba de seguridad ve que ninguna sobra. */
+const RUTAS = { hoy: "/api/mapa/hoy", aire: "/api/mapa/aire", luz: "/api/mapa/luz", rios: "/api/mapa/rios", sismos: "/api/mapa/sismos", tiempo: "/api/mapa/tiempo" } as const;
+
 async function pide<T>(ruta: string, s: AbortSignal): Promise<T> {
-    const r = await fetch(`/api/mapa/${ruta}`, { signal: s });
+    const r = await fetch(ruta, { signal: s });
     if (!r.ok) throw new Error(`${ruta}: ${r.status}`);
     return (await r.json()) as T;
 }
@@ -27,10 +30,10 @@ export function useHoy(): Recibido {
         const toca = new Map<string, number>(), fallas = new Map<string, number>();
         const trae = () => {
             if (document.hidden) return;
-            for (const k of ["hoy", "aire", "luz", "rios", "sismos", "tiempo"] as const) {
+            for (const k of Object.keys(RUTAS) as (keyof typeof RUTAS)[]) {
                 if (Date.now() < (toca.get(k) ?? 0)) continue;
                 toca.set(k, Date.now() + CADA);
-                pide<NonNullable<Recibido[typeof k]>>(k, fin.signal).then((v) => { fallas.delete(k); setD((a) => ({ ...a, [k]: v })); }, () => {
+                pide<NonNullable<Recibido[typeof k]>>(RUTAS[k], fin.signal).then((v) => { fallas.delete(k); setD((a) => ({ ...a, [k]: v })); }, () => {
                     if (fin.signal.aborted) return;
                     const n = fallas.get(k) ?? 0;
                     fallas.set(k, n + 1); toca.set(k, Date.now() + (OTRA_VEZ[n] ?? CADA));
@@ -81,7 +84,7 @@ export function useCampo(t: CabeceraTiempo | null | undefined, k: ClaveCapa, h: 
 
 /** Las próximas 48 horas del nodo más cercano a un lugar. Undefined mientras llega; null si falló o si queda fuera de la malla. */
 export function useSerie(t: CabeceraTiempo | null | undefined, lugar: { la: number; lo: number } | null): SerieTiempo | null | undefined {
-    const nodo = t && lugar ? nodoDe(t, lugar.la, lugar.lo) : -1, clave = t && nodo >= 0 ? `tiempo?v=${t.v}&nodo=${nodo}` : "";
+    const nodo = t && lugar ? nodoDe(t, lugar.la, lugar.lo) : -1, clave = t && nodo >= 0 ? `${RUTAS.tiempo}?v=${t.v}&nodo=${nodo}` : "";
     const [r, setR] = useState<{ clave: string; s: SerieTiempo | null }>();
     useEffect(() => {
         if (!clave) return;

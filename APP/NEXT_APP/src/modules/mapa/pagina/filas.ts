@@ -45,7 +45,9 @@ function cerca(centros: Centros, la: number, lo: number): string {
     return n;
 }
 
-const nada = (id: Indicador, datos: unknown): Fila => ({ id, cifra: null, unidad: datos === undefined ? "" : "Sin datos por ahora", nota: "", tira: null });
+/** Aparece tras medio segundo (mapa.css): si el dato llega antes, no alcanza a leerse. */
+export const BAJANDO = "Bajando…";
+const nada = (id: Indicador, datos: unknown): Fila => ({ id, cifra: null, unidad: datos === undefined ? BAJANDO : "Sin datos por ahora", nota: "", tira: null });
 
 /** Lo que una fuente entregó hace más de un día ya no describe hoy. Con `falla` y sin `visto`, no hay nada que mostrar: no es un cero. */
 const VIEJO = 24 * 60;

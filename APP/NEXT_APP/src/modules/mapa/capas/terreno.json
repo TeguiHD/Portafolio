@@ -1,374 +1,308 @@
 {
- "hecho": "2026-12-28",
- "licencias_leidas": "2026-12-28",
- "nota": "Los archivos no están en el repositorio. Se rehacen con scripts/mapa-terreno y se comprueban con el SHA-256.",
- "capas": [
-  {
-   "id": "sombra",
-   "nombre": "Relieve",
-   "archivo": "sombra.pmtiles",
-   "sha256": "12a59f81e2a05c392e363148b9884bd3ab4933d0fbe823615d5aebea65998255",
-   "bytes": 21987873,
-   "formato": "PMTiles v3 con PNG paletizado de un canal. El índice de la paleta es el valor; el color lo pone la página",
-   "zoom_min": 4,
-   "zoom_max": 10,
-   "lado": 256,
-   "teselas": 1908,
-   "escala": "1 a 15. 8 es terreno plano; de 7 a 1, cada vez más en sombra; de 9 a 15, cada vez más de cara a la luz (del noroeste, a 45°). La altura se exagera al alejarse: 1 vez en zoom 10, 1,35 en 9, 1,8 en 8, 2,4 en 7, 3,4 en 6, 4,8 en 5 y 6,5 en 4",
-   "sin_dato": "0",
-   "limites": "Es un dibujo, no una medida. Sigue 13 km más allá de la frontera y se apaga ahí. Salas y Gómez, casi a nivel del mar, no aparece.",
-   "fuentes": [
+  "hecho": "2026-12-28",
+  "licencias_leidas": "2026-12-28",
+  "nota": "Los archivos no están en el repositorio. Se rehacen con scripts/mapa-terreno y se comprueban con el SHA-256.",
+  "capas": [
     {
-     "nombre": "Copernicus DEM GLO-30",
-     "quien": "ESA y Unión Europea",
-     "url": "https://registry.opendata.aws/copernicus-dem/",
-     "licencia": "Licencia del Copernicus WorldDEM-30: uso, distribución y adaptación sin costo, con aviso",
-     "licencia_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
-     "fecha_dato": "2010–2015",
-     "cita": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
-     "aviso": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30"
-    }
-   ]
-  },
-  {
-   "id": "altura",
-   "nombre": "Altura del punto",
-   "archivo": "altura.pmtiles",
-   "sha256": "2e2bc3dda7a03434361cc2732f03f59c55cf855a448f85e9917bbe96b5fa4d38",
-   "bytes": 29375366,
-   "formato": "PMTiles v3 con PNG paletizado. La paleta guarda los metros: rojo × 256 + verde − 32768",
-   "zoom_min": 11,
-   "zoom_max": 11,
-   "lado": 128,
-   "teselas": 4465,
-   "escala": "Metros sobre el mar. Cada tesela reparte sus alturas en hasta 254 pasos: 1 m en lo llano y hasta unos 20 m en la alta cordillera",
-   "sin_dato": "0",
-   "limites": "El modelo mide la superficie: en bosque cerrado y entre edificios incluye las copas y los techos. Una cumbre aguda sale más baja que su cota. Recortada con el contorno de la cartografía del Censo 2024 (INE, CC BY-SA 4.0).",
-   "fuentes": [
-    {
-     "nombre": "Copernicus DEM GLO-30",
-     "quien": "ESA y Unión Europea",
-     "url": "https://registry.opendata.aws/copernicus-dem/",
-     "licencia": "Licencia del Copernicus WorldDEM-30: uso, distribución y adaptación sin costo, con aviso",
-     "licencia_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
-     "fecha_dato": "2010–2015",
-     "cita": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
-     "aviso": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30"
-    }
-   ]
-  },
-  {
-   "id": "pendiente",
-   "nombre": "Pendiente del terreno",
-   "archivo": "pendiente.pmtiles",
-   "sha256": "61bccf38907a67a63014ea7aa3c159f9b5c5d2a9cee43f9a9aac0cec6cb08042",
-   "bytes": 26210161,
-   "formato": "PMTiles v3 con PNG paletizado de un canal. El índice de la paleta es el valor; el color lo pone la página",
-   "zoom_min": 4,
-   "zoom_max": 10,
-   "lado": 256,
-   "teselas": 1845,
-   "escala": "1 a 15, en pasos de 3°: el valor v va de (v − 1) × 3° a v × 3°; 15 es 42° o más. Es el promedio de la celda, calculado a unos 30 m",
-   "sin_dato": "0",
-   "limites": "Dice dónde el terreno es empinado. No dice dónde puede haber un derrumbe: eso depende también del suelo, el agua, la vegetación y los cortes. Recortada con el contorno de la cartografía del Censo 2024 (INE, CC BY-SA 4.0).",
-   "fuentes": [
-    {
-     "nombre": "Copernicus DEM GLO-30",
-     "quien": "ESA y Unión Europea",
-     "url": "https://registry.opendata.aws/copernicus-dem/",
-     "licencia": "Licencia del Copernicus WorldDEM-30: uso, distribución y adaptación sin costo, con aviso",
-     "licencia_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
-     "fecha_dato": "2010–2015",
-     "cita": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
-     "aviso": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30"
-    }
-   ]
-  },
-  {
-   "id": "arboles",
-   "nombre": "Árboles: bosque nativo y plantaciones",
-   "archivo": "arboles.pmtiles",
-   "sha256": "6eb74c7127deabc48e162e7944a551b6fe7af22ed97c24eb759f24cecf87df27",
-   "bytes": 10186581,
-   "formato": "PMTiles v3 con PNG paletizado de un canal. El índice de la paleta es el valor; el color lo pone la página",
-   "zoom_min": 4,
-   "zoom_max": 10,
-   "lado": 256,
-   "teselas": 1834,
-   "escala": "1: menos de 10 % de la celda con árboles. Lo demás es 2 + 3 × tipo + nivel. Tipo: 0 bosque nativo, 1 plantación, 2 bosque mixto, 3 árboles que el catastro no cuenta como bosque. Nivel: 0 de 10 a 40 %, 1 de 40 a 70 %, 2 de 70 % o más. 14, solo al sur de los 42° S: el satélite marca árboles donde el catastro no tiene bosque; al mirarlo casi siempre es matorral bajo, turba o roca",
-   "sin_dato": "0",
-   "limites": "Cuántos árboles hay lo dice el satélite (2021); de qué tipo son, el catastro de CONAF, que en cada región es de otro año. Una plantación cosechada antes de 2021 sale sin árboles. San Félix, San Ambrosio y Salas y Gómez no tienen dato. Recortada con el contorno de la cartografía del Censo 2024 (INE, CC BY-SA 4.0).",
-   "fuentes": [
-    {
-     "nombre": "ESA WorldCover 10 m 2021 v200",
-     "quien": "Agencia Espacial Europea",
-     "url": "https://esa-worldcover.org/en/data-access",
-     "licencia": "CC BY 4.0",
-     "licencia_url": "https://esa-worldcover.org/en/data-access",
-     "fecha_dato": "2021",
-     "cita": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium"
+      "id": "sombra",
+      "nombre": "Relieve",
+      "archivo": "sombra.pmtiles",
+      "sha256": "12a59f81e2a05c392e363148b9884bd3ab4933d0fbe823615d5aebea65998255",
+      "bytes": 21987873,
+      "formato": "PMTiles v3 con PNG paletizado de un canal. El índice de la paleta es el valor; el color lo pone la página",
+      "zoom_min": 4,
+      "zoom_max": 10,
+      "lado": 256,
+      "teselas": 1908,
+      "escala": "1 a 15. 8 es terreno plano; de 7 a 1, cada vez más en sombra; de 9 a 15, cada vez más de cara a la luz (del noroeste, a 45°). La altura se exagera al alejarse: 1 vez en zoom 10, 1,35 en 9, 1,8 en 8, 2,4 en 7, 3,4 en 6, 4,8 en 5 y 6,5 en 4",
+      "sin_dato": "0",
+      "limites": "Es un dibujo, no una medida. Sigue 13 km más allá de la frontera y se apaga ahí. Salas y Gómez, casi a nivel del mar, no aparece.",
+      "fuentes": [
+        {
+          "nombre": "Copernicus DEM GLO-30",
+          "quien": "ESA y Unión Europea",
+          "url": "https://registry.opendata.aws/copernicus-dem/",
+          "licencia": "Licencia del Copernicus WorldDEM-30: uso, distribución y adaptación sin costo, con aviso",
+          "licencia_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+          "fecha_dato": "2010–2015",
+          "cita": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+          "aviso": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30"
+        }
+      ]
     },
     {
-     "nombre": "Catastro de los Recursos Vegetacionales y Usos de la Tierra",
-     "quien": "CONAF",
-     "url": "https://geoportal.cl/geoportal/catalog/44125/catastros-de-uso-de-suelo-y-vegetacion",
-     "licencia": "La ficha marca «copyright» y aclara «La información no tiene restricciones»; el informe de estadísticas dice que puede reproducirse citando la fuente",
-     "licencia_url": "https://sit.conaf.cl/varios/ESTADISTICAS_CATASTRO_2026.pdf",
-     "fecha_dato": "según la región, de 2014 a 2024",
-     "cita": "CONAF, 2025. Catastro de los Recursos Vegetacionales de Chile al año 2025",
-     "fecha_por_region": {
-      "Arica y Parinacota": "2015",
-      "Tarapacá": "2016",
-      "Antofagasta": "2019",
-      "Atacama": "2018",
-      "Coquimbo": "2014",
-      "Valparaíso": "2019",
-      "Metropolitana": "2019",
-      "O'Higgins": "2020",
-      "Maule": "2024",
-      "Ñuble": "2024",
-      "Biobío": "2024",
-      "La Araucanía": "2024",
-      "Los Ríos": "2024",
-      "Los Lagos": "2018",
-      "Aysén": "2020–2022",
-      "Magallanes": "2017–2019",
-      "Isla de Pascua y Juan Fernández": "2019"
-     }
-    }
-   ]
-  },
-  {
-   "id": "gente",
-   "nombre": "Densidad de población",
-   "archivo": "gente.pmtiles",
-   "sha256": "69955c0e4b11bee9de6e15e577d0e8d009fa287b569e33b2d9301f65f96aecfb",
-   "bytes": 5552662,
-   "formato": "PMTiles v3 con PNG paletizado de un canal. El índice de la paleta es el valor; el color lo pone la página",
-   "zoom_min": 4,
-   "zoom_max": 10,
-   "lado": 256,
-   "teselas": 1845,
-   "escala": "1: nadie. 2: menos de 1 habitante por km². Desde 3, cuatro pasos por cada diez veces: el valor v empieza en 10^((v − 3) / 4) habitantes por km²; 23 es 100.000 o más",
-   "sin_dato": "0",
-   "licencia_de_la_capa": "CC BY-SA 4.0",
-   "cambios": "Las personas de cada manzana se repartieron en partes iguales dentro de ella; las de cada entidad rural, según WorldPop.",
-   "limites": "Cuenta dónde vive la gente, no dónde trabaja. Faltan 254.224 personas que el INE no ubica (cárceles, hospitales, otros operativos especiales y situación de calle). En el campo la entidad es exacta y el lugar dentro de ella es una estimación. El INE junta las manzanas con tres viviendas ocupadas o menos con una vecina.",
-   "fuentes": [
-    {
-     "nombre": "Cartografía del Censo 2024",
-     "quien": "INE",
-     "url": "https://censo2024.ine.gob.cl/resultados/",
-     "licencia": "CC BY-SA 4.0: lo derivado se publica con la misma licencia y diciendo qué cambió",
-     "licencia_url": "https://www.ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos",
-     "fecha_dato": "2024 (publicada el 2025-12-15)",
-     "cita": "Instituto Nacional de Estadísticas (INE), Censo de Población y Vivienda 2024"
+      "id": "altura",
+      "nombre": "Altura del punto",
+      "archivo": "altura.pmtiles",
+      "sha256": "2e2bc3dda7a03434361cc2732f03f59c55cf855a448f85e9917bbe96b5fa4d38",
+      "bytes": 29375366,
+      "formato": "PMTiles v3 con PNG paletizado. La paleta guarda los metros: rojo × 256 + verde − 32768",
+      "zoom_min": 11,
+      "zoom_max": 11,
+      "lado": 128,
+      "teselas": 4465,
+      "escala": "Metros sobre el mar. Cada tesela reparte sus alturas en hasta 254 pasos: 1 m en lo llano y hasta unos 20 m en la alta cordillera",
+      "sin_dato": "0",
+      "limites": "El modelo mide la superficie: en bosque cerrado y entre edificios incluye las copas y los techos. Una cumbre aguda sale más baja que su cota. Recortada con el contorno de la cartografía del Censo 2024 (INE, CC BY-SA 4.0).",
+      "fuentes": [
+        {
+          "nombre": "Copernicus DEM GLO-30",
+          "quien": "ESA y Unión Europea",
+          "url": "https://registry.opendata.aws/copernicus-dem/",
+          "licencia": "Licencia del Copernicus WorldDEM-30: uso, distribución y adaptación sin costo, con aviso",
+          "licencia_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+          "fecha_dato": "2010–2015",
+          "cita": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+          "aviso": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30"
+        }
+      ]
     },
     {
-     "nombre": "WorldPop 2026, 100 m",
-     "quien": "WorldPop, Universidad de Southampton",
-     "url": "https://www.worldpop.org/",
-     "licencia": "CC BY 4.0",
-     "licencia_url": "https://hub.worldpop.org/data/licence.txt",
-     "fecha_dato": "2026 (proyección)",
-     "cita": "WorldPop (www.worldpop.org)",
-     "para_que": "solo para decidir dónde, dentro de cada entidad rural, va la gente que contó el censo"
-    }
-   ]
-  },
-  {
-   "id": "personas",
-   "nombre": "Personas por celda, para sumar a la redonda",
-   "archivo": "personas.pmtiles",
-   "sha256": "3557ddaf752ed2e96e9b8fd62f846268d0d12bcd4384ae10a9f42e22193bec7d",
-   "bytes": 889250,
-   "formato": "PMTiles v3 con PNG paletizado de un canal. El índice de la paleta es el valor; el color lo pone la página",
-   "zoom_min": 9,
-   "zoom_max": 9,
-   "lado": 128,
-   "teselas": 373,
-   "escala": "1: nadie. Desde 2, personas en la celda = 0,1 × 10^((v − 2) / 47), en pasos de 5 %. Una celda mide 611 m × coseno de la latitud: 510 m en Santiago",
-   "sin_dato": "0",
-   "licencia_de_la_capa": "CC BY-SA 4.0",
-   "limites": "Los mismos de la densidad.",
-   "fuentes": [
-    {
-     "nombre": "Cartografía del Censo 2024",
-     "quien": "INE",
-     "url": "https://censo2024.ine.gob.cl/resultados/",
-     "licencia": "CC BY-SA 4.0: lo derivado se publica con la misma licencia y diciendo qué cambió",
-     "licencia_url": "https://www.ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos",
-     "fecha_dato": "2024 (publicada el 2025-12-15)",
-     "cita": "Instituto Nacional de Estadísticas (INE), Censo de Población y Vivienda 2024"
+      "id": "pendiente",
+      "nombre": "Pendiente del terreno",
+      "archivo": "pendiente.pmtiles",
+      "sha256": "61bccf38907a67a63014ea7aa3c159f9b5c5d2a9cee43f9a9aac0cec6cb08042",
+      "bytes": 26210161,
+      "formato": "PMTiles v3 con PNG paletizado de un canal. El índice de la paleta es el valor; el color lo pone la página",
+      "zoom_min": 4,
+      "zoom_max": 10,
+      "lado": 256,
+      "teselas": 1845,
+      "escala": "1 a 15, en pasos de 3°: el valor v va de (v − 1) × 3° a v × 3°; 15 es 42° o más. Es el promedio de la celda, calculado a unos 30 m",
+      "sin_dato": "0",
+      "limites": "Dice dónde el terreno es empinado. No dice dónde puede haber un derrumbe: eso depende también del suelo, el agua, la vegetación y los cortes. Recortada con el contorno de la cartografía del Censo 2024 (INE, CC BY-SA 4.0).",
+      "fuentes": [
+        {
+          "nombre": "Copernicus DEM GLO-30",
+          "quien": "ESA y Unión Europea",
+          "url": "https://registry.opendata.aws/copernicus-dem/",
+          "licencia": "Licencia del Copernicus WorldDEM-30: uso, distribución y adaptación sin costo, con aviso",
+          "licencia_url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+          "fecha_dato": "2010–2015",
+          "cita": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+          "aviso": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30"
+        }
+      ]
     },
     {
-     "nombre": "WorldPop 2026, 100 m",
-     "quien": "WorldPop, Universidad de Southampton",
-     "url": "https://www.worldpop.org/",
-     "licencia": "CC BY 4.0",
-     "licencia_url": "https://hub.worldpop.org/data/licence.txt",
-     "fecha_dato": "2026 (proyección)",
-     "cita": "WorldPop (www.worldpop.org)",
-     "para_que": "solo para decidir dónde, dentro de cada entidad rural, va la gente que contó el censo"
-    }
-   ]
-  },
-  {
-   "id": "relaves",
-   "nombre": "Depósitos de relaves",
-   "archivo": "relaves.json",
-   "sha256": "c3c56b966cbfeaed2de6a755f942c2ee6380c533e53e3f9242db249e6f288706",
-   "bytes": 155958,
-   "formato": "JSON: campos y filas",
-   "cuantos": 839,
-   "campos": [
-    "id",
-    "nombre",
-    "faena",
-    "empresa",
-    "comuna",
-    "region",
-    "estado",
-    "tipo",
-    "metodo",
-    "recurso",
-    "volumen_autorizado",
-    "tonelaje_autorizado",
-    "aprobacion",
-    "lat",
-    "lon"
-   ],
-   "escala": "Volumen autorizado en m³ y tonelaje autorizado en toneladas, tal como los publica SERNAGEOMIN",
-   "sin_dato": "null",
-   "limites": "El catastro no trae la altura del muro ni dice si un depósito es seguro, y esta capa tampoco. En 124 depósitos el titular es una persona natural y su nombre se omitió.",
-   "fuentes": [
+      "id": "arboles",
+      "nombre": "Árboles: bosque nativo y plantaciones",
+      "archivo": "arboles.pmtiles",
+      "sha256": "6eb74c7127deabc48e162e7944a551b6fe7af22ed97c24eb759f24cecf87df27",
+      "bytes": 10186581,
+      "formato": "PMTiles v3 con PNG paletizado de un canal. El índice de la paleta es el valor; el color lo pone la página",
+      "zoom_min": 4,
+      "zoom_max": 10,
+      "lado": 256,
+      "teselas": 1834,
+      "escala": "1: menos de 10 % de la celda con árboles. Lo demás es 2 + 3 × tipo + nivel. Tipo: 0 bosque nativo, 1 plantación, 2 bosque mixto, 3 árboles que el catastro no cuenta como bosque. Nivel: 0 de 10 a 40 %, 1 de 40 a 70 %, 2 de 70 % o más. 14, solo al sur de los 42° S: el satélite marca árboles donde el catastro no tiene bosque; al mirarlo casi siempre es matorral bajo, turba o roca",
+      "sin_dato": "0",
+      "limites": "Cuántos árboles hay lo dice el satélite (2021); de qué tipo son, el catastro de CONAF, que en cada región es de otro año. Una plantación cosechada antes de 2021 sale sin árboles. San Félix, San Ambrosio y Salas y Gómez no tienen dato. Recortada con el contorno de la cartografía del Censo 2024 (INE, CC BY-SA 4.0).",
+      "fuentes": [
+        {
+          "nombre": "ESA WorldCover 10 m 2021 v200",
+          "quien": "Agencia Espacial Europea",
+          "url": "https://esa-worldcover.org/en/data-access",
+          "licencia": "CC BY 4.0",
+          "licencia_url": "https://esa-worldcover.org/en/data-access",
+          "fecha_dato": "2021",
+          "cita": "© ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium"
+        },
+        {
+          "nombre": "Catastro de los Recursos Vegetacionales y Usos de la Tierra",
+          "quien": "CONAF",
+          "url": "https://geoportal.cl/geoportal/catalog/44125/catastros-de-uso-de-suelo-y-vegetacion",
+          "licencia": "La ficha marca «copyright» y aclara «La información no tiene restricciones»; el informe de estadísticas dice que puede reproducirse citando la fuente",
+          "licencia_url": "https://sit.conaf.cl/varios/ESTADISTICAS_CATASTRO_2026.pdf",
+          "fecha_dato": "según la región, de 2014 a 2024",
+          "cita": "CONAF, 2025. Catastro de los Recursos Vegetacionales de Chile al año 2025",
+          "fecha_por_region": {
+            "Arica y Parinacota": "2015",
+            "Tarapacá": "2016",
+            "Antofagasta": "2019",
+            "Atacama": "2018",
+            "Coquimbo": "2014",
+            "Valparaíso": "2019",
+            "Metropolitana": "2019",
+            "O'Higgins": "2020",
+            "Maule": "2024",
+            "Ñuble": "2024",
+            "Biobío": "2024",
+            "La Araucanía": "2024",
+            "Los Ríos": "2024",
+            "Los Lagos": "2018",
+            "Aysén": "2020–2022",
+            "Magallanes": "2017–2019",
+            "Isla de Pascua y Juan Fernández": "2019"
+          }
+        }
+      ]
+    },
     {
-     "nombre": "Catastro de Depósitos de Relaves 2026",
-     "quien": "SERNAGEOMIN",
-     "url": "https://geoportal.cl/geoportal/catalog/44150/catastro-de-depositos-de-relaves",
-     "licencia": "«Su uso y reproducción son libres»",
-     "licencia_url": "https://geoportal.cl/geoportal/catalog/44150/catastro-de-depositos-de-relaves",
-     "fecha_dato": "2026 (publicado el 2026-10-22)",
-     "cita": "SERNAGEOMIN (2026). Catastro de Depósitos de Relaves 2026"
-    }
-   ]
-  },
-  {
-   "id": "remociones",
-   "nombre": "Remociones en masa registradas, con fecha",
-   "archivo": "remociones.json",
-   "sha256": "381672637766361bc9a71099b442f6703966ea40efbb48537b0fd56cd751d2f0",
-   "bytes": 317411,
-   "formato": "JSON: campos, filas y lista de documentos",
-   "cuantos": 2729,
-   "campos": [
-    "tipo",
-    "detalle",
-    "anio",
-    "mes",
-    "dia",
-    "detonante",
-    "ubicacion",
-    "fuente",
-    "lat",
-    "lon"
-   ],
-   "escala": "Un punto por hecho, con año y, si se sabe, mes y día",
-   "sin_dato": "null",
-   "antes_de_publicar": "El permiso escrito no es una licencia abierta ni menciona sitios que ofrecen servicios. Falta que SERNAGEOMIN lo confirme.",
-   "cambios": "De 18.406 registros quedan los 2.729 con fecha del hecho; se sacaron los repetidos y los ubicados solo por comuna, provincia o región.",
-   "limites": "Muestra dónde alguien estudió o anotó, no dónde ocurren más: un lugar sin puntos no es un lugar sin remociones.",
-   "fuentes": [
+      "id": "gente",
+      "nombre": "Densidad de población",
+      "archivo": "gente.pmtiles",
+      "sha256": "69955c0e4b11bee9de6e15e577d0e8d009fa287b569e33b2d9301f65f96aecfb",
+      "bytes": 5552662,
+      "formato": "PMTiles v3 con PNG paletizado de un canal. El índice de la paleta es el valor; el color lo pone la página",
+      "zoom_min": 4,
+      "zoom_max": 10,
+      "lado": 256,
+      "teselas": 1845,
+      "escala": "1: nadie. 2: menos de 1 habitante por km². Desde 3, cuatro pasos por cada diez veces: el valor v empieza en 10^((v − 3) / 4) habitantes por km²; 23 es 100.000 o más",
+      "sin_dato": "0",
+      "licencia_de_la_capa": "CC BY-SA 4.0",
+      "cambios": "Las personas de cada manzana se repartieron en partes iguales dentro de ella; las de cada entidad rural, según WorldPop.",
+      "limites": "Cuenta dónde vive la gente, no dónde trabaja. Faltan 254.224 personas que el INE no ubica (cárceles, hospitales, otros operativos especiales y situación de calle). En el campo la entidad es exacta y el lugar dentro de ella es una estimación. El INE junta las manzanas con tres viviendas ocupadas o menos con una vecina.",
+      "fuentes": [
+        {
+          "nombre": "Cartografía del Censo 2024",
+          "quien": "INE",
+          "url": "https://censo2024.ine.gob.cl/resultados/",
+          "licencia": "CC BY-SA 4.0: lo derivado se publica con la misma licencia y diciendo qué cambió",
+          "licencia_url": "https://www.ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos",
+          "fecha_dato": "2024 (publicada el 2025-12-15)",
+          "cita": "Instituto Nacional de Estadísticas (INE), Censo de Población y Vivienda 2024"
+        },
+        {
+          "nombre": "WorldPop 2026, 100 m",
+          "quien": "WorldPop, Universidad de Southampton",
+          "url": "https://www.worldpop.org/",
+          "licencia": "CC BY 4.0",
+          "licencia_url": "https://hub.worldpop.org/data/licence.txt",
+          "fecha_dato": "2026 (proyección)",
+          "cita": "WorldPop (www.worldpop.org)",
+          "para_que": "solo para decidir dónde, dentro de cada entidad rural, va la gente que contó el censo"
+        }
+      ]
+    },
     {
-     "nombre": "Catálogo de eventos de remociones en masa",
-     "quien": "SERNAGEOMIN",
-     "url": "https://geoportal.cl/geoportal/catalog/44159/catalogo-de-eventos-de-remociones-en-masa",
-     "licencia": "Sin licencia abierta propia: el sitio de SERNAGEOMIN permite usar lo suyo «con fines informativos, educativos, académicos y de investigación», citando y diciendo qué se cambió",
-     "licencia_url": "https://www.sernageomin.cl/condiciones-de-uso/",
-     "fecha_dato": "editado el 2025-04-21",
-     "cita": "SERNAGEOMIN. Catálogo de eventos de remociones en masa"
-    }
-   ]
-  },
-  {
-   "id": "remociones-sin-fecha",
-   "nombre": "Remociones en masa reconocidas en terreno, sin fecha",
-   "archivo": "remociones-sin-fecha.json",
-   "sha256": "e5dc2e4436b5a71c9afaca7275f4eba241d23a3b952355511efb692893e6c95c",
-   "bytes": 338896,
-   "formato": "JSON: campos y filas",
-   "cuantos": 15550,
-   "campos": [
-    "tipo",
-    "lat",
-    "lon"
-   ],
-   "escala": "Un punto por remoción reconocida",
-   "sin_dato": "null",
-   "antes_de_publicar": "El permiso escrito no es una licencia abierta ni menciona sitios que ofrecen servicios. Falta que SERNAGEOMIN lo confirme.",
-   "limites": "Más del 60 % está en Magallanes y Arica porque ahí hubo estudios. El año que traen 8.376 registros es el del levantamiento, no el del hecho, y por eso no se muestra. Conviene dejarla apagada.",
-   "fuentes": [
+      "id": "personas",
+      "nombre": "Personas por celda, para sumar a la redonda",
+      "archivo": "personas.pmtiles",
+      "sha256": "3557ddaf752ed2e96e9b8fd62f846268d0d12bcd4384ae10a9f42e22193bec7d",
+      "bytes": 889250,
+      "formato": "PMTiles v3 con PNG paletizado de un canal. El índice de la paleta es el valor; el color lo pone la página",
+      "zoom_min": 9,
+      "zoom_max": 9,
+      "lado": 128,
+      "teselas": 373,
+      "escala": "1: nadie. Desde 2, personas en la celda = 0,1 × 10^((v − 2) / 47), en pasos de 5 %. Una celda mide 611 m × coseno de la latitud: 510 m en Santiago",
+      "sin_dato": "0",
+      "licencia_de_la_capa": "CC BY-SA 4.0",
+      "limites": "Los mismos de la densidad.",
+      "fuentes": [
+        {
+          "nombre": "Cartografía del Censo 2024",
+          "quien": "INE",
+          "url": "https://censo2024.ine.gob.cl/resultados/",
+          "licencia": "CC BY-SA 4.0: lo derivado se publica con la misma licencia y diciendo qué cambió",
+          "licencia_url": "https://www.ine.gob.cl/terminos-de-uso-y-licencia-de-datos-abiertos",
+          "fecha_dato": "2024 (publicada el 2025-12-15)",
+          "cita": "Instituto Nacional de Estadísticas (INE), Censo de Población y Vivienda 2024"
+        },
+        {
+          "nombre": "WorldPop 2026, 100 m",
+          "quien": "WorldPop, Universidad de Southampton",
+          "url": "https://www.worldpop.org/",
+          "licencia": "CC BY 4.0",
+          "licencia_url": "https://hub.worldpop.org/data/licence.txt",
+          "fecha_dato": "2026 (proyección)",
+          "cita": "WorldPop (www.worldpop.org)",
+          "para_que": "solo para decidir dónde, dentro de cada entidad rural, va la gente que contó el censo"
+        }
+      ]
+    },
     {
-     "nombre": "Catálogo de eventos de remociones en masa",
-     "quien": "SERNAGEOMIN",
-     "url": "https://geoportal.cl/geoportal/catalog/44159/catalogo-de-eventos-de-remociones-en-masa",
-     "licencia": "Sin licencia abierta propia: el sitio de SERNAGEOMIN permite usar lo suyo «con fines informativos, educativos, académicos y de investigación», citando y diciendo qué se cambió",
-     "licencia_url": "https://www.sernageomin.cl/condiciones-de-uso/",
-     "fecha_dato": "editado el 2025-04-21",
-     "cita": "SERNAGEOMIN. Catálogo de eventos de remociones en masa"
-    }
-   ]
-  },
-  {
-   "id": "tsunami",
-   "nombre": "Evacuación por tsunami",
-   "archivo": "tsunami.pmtiles",
-   "sha256": "25f21ee8d536532eacb3a90da78266e1baeceff3417c209591571c87e277dce3",
-   "bytes": 1821593,
-   "formato": "PMTiles v3 vectorial (MVT con gzip). Capas: area (s sector, c comuna), limite (f fuente), via (n nombre), encuentro (n nombre, s sector, c comuna, id)",
-   "zoom_min": 5,
-   "zoom_max": 12,
-   "teselas": 1081,
-   "escala": "area desde el zoom 5; limite desde el 10; via y encuentro desde el 11",
-   "sin_dato": "sin figura",
-   "limites": "Es lo que piden evacuar los planes de cada comuna, no una alerta ni una predicción. Trae área para 98 comunas, incluidas Isla de Pascua y Juan Fernández. Una costa sin área no es una costa sin peligro: puede no tener plan en esta capa.",
-   "fuentes": [
+      "id": "relaves",
+      "nombre": "Depósitos de relaves",
+      "archivo": "relaves.json",
+      "sha256": "c3c56b966cbfeaed2de6a755f942c2ee6380c533e53e3f9242db249e6f288706",
+      "bytes": 155958,
+      "formato": "JSON: campos y filas",
+      "cuantos": 839,
+      "campos": [
+        "id",
+        "nombre",
+        "faena",
+        "empresa",
+        "comuna",
+        "region",
+        "estado",
+        "tipo",
+        "metodo",
+        "recurso",
+        "volumen_autorizado",
+        "tonelaje_autorizado",
+        "aprobacion",
+        "lat",
+        "lon"
+      ],
+      "escala": "Volumen autorizado en m³ y tonelaje autorizado en toneladas, tal como los publica SERNAGEOMIN",
+      "sin_dato": "null",
+      "limites": "El catastro no trae la altura del muro ni dice si un depósito es seguro, y esta capa tampoco. En 124 depósitos el titular es una persona natural y su nombre se omitió.",
+      "fuentes": [
+        {
+          "nombre": "Catastro de Depósitos de Relaves 2026",
+          "quien": "SERNAGEOMIN",
+          "url": "https://geoportal.cl/geoportal/catalog/44150/catastro-de-depositos-de-relaves",
+          "licencia": "«Su uso y reproducción son libres»",
+          "licencia_url": "https://geoportal.cl/geoportal/catalog/44150/catastro-de-depositos-de-relaves",
+          "fecha_dato": "2026 (publicado el 2026-10-22)",
+          "cita": "SERNAGEOMIN (2026). Catastro de Depósitos de Relaves 2026"
+        }
+      ]
+    },
     {
-     "nombre": "Amenaza por tsunami: áreas a evacuar, vías y puntos de encuentro",
-     "quien": "SENAPRED",
-     "url": "https://geoportal.cl/geoportal/catalog/35413/amenaza-por-tsunami",
-     "licencia": "Sin restricción declarada; la ficha pide citar a la institución",
-     "licencia_url": "https://geoportal.cl/geoportal/catalog/35413/amenaza-por-tsunami",
-     "fecha_dato": "editado el 2026-10-29",
-     "cita": "SENAPRED. Amenaza por tsunami"
-    }
-   ]
-  },
-  {
-   "id": "protegidas",
-   "nombre": "Áreas protegidas",
-   "archivo": "protegidas.pmtiles",
-   "sha256": "e5605893bac4765a1737070d7f6c5358dd1dad6d03a28a1a082a175084c796d0",
-   "bytes": 1859694,
-   "formato": "PMTiles v3 vectorial (MVT con gzip). Capa: area (n nombre, k categoría, a año, d norma que la crea, h superficie según el decreto)",
-   "zoom_min": 3,
-   "zoom_max": 10,
-   "teselas": 3614,
-   "escala": "Contorno simplificado por zoom, hasta unos 25 m de detalle",
-   "sin_dato": "sin figura",
-   "cambios": "Quedan las 246 vigentes de 249. Se simplificó el contorno y se omiten islotes menores que un píxel.",
-   "limites": "El límite legal es el del decreto y su plano, no este dibujo.",
-   "fuentes": [
+      "id": "tsunami",
+      "nombre": "Evacuación por tsunami",
+      "archivo": "tsunami.pmtiles",
+      "sha256": "25f21ee8d536532eacb3a90da78266e1baeceff3417c209591571c87e277dce3",
+      "bytes": 1821593,
+      "formato": "PMTiles v3 vectorial (MVT con gzip). Capas: area (s sector, c comuna), limite (f fuente), via (n nombre), encuentro (n nombre, s sector, c comuna, id)",
+      "zoom_min": 5,
+      "zoom_max": 12,
+      "teselas": 1081,
+      "escala": "area desde el zoom 5; limite desde el 10; via y encuentro desde el 11",
+      "sin_dato": "sin figura",
+      "limites": "Es lo que piden evacuar los planes de cada comuna, no una alerta ni una predicción. Trae área para 98 comunas, incluidas Isla de Pascua y Juan Fernández. Una costa sin área no es una costa sin peligro: puede no tener plan en esta capa.",
+      "fuentes": [
+        {
+          "nombre": "Amenaza por tsunami: áreas a evacuar, vías y puntos de encuentro",
+          "quien": "SENAPRED",
+          "url": "https://geoportal.cl/geoportal/catalog/35413/amenaza-por-tsunami",
+          "licencia": "Sin restricción declarada; la ficha pide citar a la institución",
+          "licencia_url": "https://geoportal.cl/geoportal/catalog/35413/amenaza-por-tsunami",
+          "fecha_dato": "editado el 2026-10-29",
+          "cita": "SENAPRED. Amenaza por tsunami"
+        }
+      ]
+    },
     {
-     "nombre": "Sistema Nacional de Áreas Protegidas",
-     "quien": "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
-     "url": "https://geoportal.sbap.gob.cl/",
-     "licencia": "Capa pública sin restricción de uso declarada; «no modifica ni sustituye» los decretos ni sus planos",
-     "licencia_url": "https://www.arcgis.com/home/item.html?id=851ba6b7a67b4217b635b25f0e495f1c",
-     "fecha_dato": "editado el 2026-12-17",
-     "cita": "Servicio de Biodiversidad y Áreas Protegidas (SBAP), 2026. Sistema Nacional de Áreas Protegidas"
+      "id": "protegidas",
+      "nombre": "Áreas protegidas",
+      "archivo": "protegidas.pmtiles",
+      "sha256": "e5605893bac4765a1737070d7f6c5358dd1dad6d03a28a1a082a175084c796d0",
+      "bytes": 1859694,
+      "formato": "PMTiles v3 vectorial (MVT con gzip). Capa: area (n nombre, k categoría, a año, d norma que la crea, h superficie según el decreto)",
+      "zoom_min": 3,
+      "zoom_max": 10,
+      "teselas": 3614,
+      "escala": "Contorno simplificado por zoom, hasta unos 25 m de detalle",
+      "sin_dato": "sin figura",
+      "cambios": "Quedan las 246 vigentes de 249. Se simplificó el contorno y se omiten islotes menores que un píxel.",
+      "limites": "El límite legal es el del decreto y su plano, no este dibujo.",
+      "fuentes": [
+        {
+          "nombre": "Sistema Nacional de Áreas Protegidas",
+          "quien": "Servicio de Biodiversidad y Áreas Protegidas (SBAP)",
+          "url": "https://geoportal.sbap.gob.cl/",
+          "licencia": "Capa pública sin restricción de uso declarada; «no modifica ni sustituye» los decretos ni sus planos",
+          "licencia_url": "https://www.arcgis.com/home/item.html?id=851ba6b7a67b4217b635b25f0e495f1c",
+          "fecha_dato": "editado el 2026-12-17",
+          "cita": "Servicio de Biodiversidad y Áreas Protegidas (SBAP), 2026. Sistema Nacional de Áreas Protegidas"
+        }
+      ]
     }
-   ]
-  }
- ]
+  ]
 }

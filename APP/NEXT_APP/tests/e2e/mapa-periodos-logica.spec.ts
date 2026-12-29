@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { aDia, aniosAntes, anioPorAnio, aTexto, compara, justoAntes, juzga, lugarDe, resume, type Periodo, type Valor } from "../../src/modules/mapa/pagina/periodos";
+import { faltan, aDia, aniosAntes, anioPorAnio, aTexto, compara, justoAntes, juzga, lugarDe, resume, type Periodo, type Valor } from "../../src/modules/mapa/pagina/periodos";
 
 const p = (de: string, a: string): Periodo => ({ de: aDia(de)!, a: aDia(a)! }), t = (x: Periodo) => [aTexto(x.de), aTexto(x.a)];
 
@@ -27,6 +27,9 @@ test("un día sin dato no es cero: con pocos huecos se suma lo que hay, con much
     const mes = p("2026-04-01", "2026-04-30"), con = (faltan: number): Valor => (_, d) => (d < mes.de + faltan ? null : 2);
     expect(resume(con(0), 1, mes, "suma")).toBe(60); expect(resume(con(3), 1, mes, "suma")).toBe(54); expect(resume(con(3), 1, mes, "promedio")).toBe(2);
     expect(resume(con(4), 1, mes, "suma")).toBeNull(); expect(resume(() => null, 1, mes, "suma")).toBeNull();
+    // Los pluviómetros fallan justo en los temporales: cinco días seguidos sin dato no se perdonan, aunque sea un año entero.
+    const anio = p("2026-01-01", "2026-12-31"), hueco = (l: number): Valor => (_, d) => (d >= anio.de + 200 && d < anio.de + 200 + l ? null : 1);
+    expect(resume(hueco(4), 1, anio, "suma")).toBe(361); expect(resume(hueco(5), 1, anio, "suma")).toBeNull(); expect(faltan(hueco(4), 1, anio)).toBe(4); expect(faltan(con(0), 1, mes)).toBe(0);
     expect(resume((_, d) => (d === mes.de + 9 ? 31 : 1), 1, mes, "mayor")).toBe(31); expect(resume(() => -3, 1, mes, "mayor"), "bajo cero").toBe(-3);
 });
 
@@ -35,7 +38,7 @@ test("«más» y «menos» piden las dos diferencias, y las comunas sin dato se 
     expect(juzga(100, 85, u), "15 mm, pero 15 %").toBe("parecido"); expect(juzga(8, 2, u), "cuatro veces, pero 6 mm").toBe("parecido");
     expect(juzga(100, 70, u)).toBe("mas"); expect(juzga(70, 100, u)).toBe("menos"); expect(juzga(0, 0, u)).toBe("parecido");
     const a = p("2026-04-01", "2026-04-30"), b = aniosAntes(a, 1), v: Valor = (c, d) => (c === 3 ? null : c === 1 ? (d >= a.de ? 3 : 1) : 1);
-    expect(compara(v, [1, 2, 3], a, b, "suma", u)).toEqual({ cuadros: [{ comuna: 1, a: 90, b: 30, juicio: "mas" }, { comuna: 2, a: 30, b: 30, juicio: "parecido" }], mas: 1, menos: 0, parecido: 1, sin: 1 });
+    expect(compara((c, x) => resume(v, c, x, "suma"), [1, 2, 3], a, b, u)).toEqual({ cuadros: [{ comuna: 1, a: 90, b: 30, juicio: "mas" }, { comuna: 2, a: 30, b: 30, juicio: "parecido" }], mas: 1, menos: 0, parecido: 1, sin: 1 });
 });
 
 test("año por año: el mismo tramo cada vez, y el lugar solo cuenta los años con dato", () => {

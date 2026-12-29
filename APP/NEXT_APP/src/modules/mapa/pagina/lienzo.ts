@@ -20,6 +20,9 @@ export interface Pintura {
     ocupa?(m: Lienzo): Caja[];
 }
 
+/** Lo que va entre la tierra y el agua: el relieve, los árboles, la gente. */
+export interface Relleno { /** El verde de OpenStreetMap se confundiría con lo suyo. */ sinVerde: boolean; pinta(c: CanvasRenderingContext2D, m: Lienzo, ancho: number, alto: number): void }
+
 interface Tesela {
     lista: boolean;
     vacia: boolean;
@@ -59,6 +62,7 @@ export class Lienzo {
     colores = {} as Record<(typeof COLORES)[number], string>;
     readonly zmin = 3; readonly zmax = 14; readonly zdatos = 11;
 
+    private bajo: Relleno | null = null;
     private readonly c: CanvasRenderingContext2D;
     private readonly fondo = document.createElement("canvas");
     private dpr = 1;
@@ -92,6 +96,9 @@ export class Lienzo {
         cancelAnimationFrame(this.cuadro); cancelAnimationFrame(this.viaje); clearTimeout(this.reposo);
         this.teselas.clear();
     }
+
+    /** Cambia lo que va bajo las calles; sin argumento, vuelve a dibujar lo que ya había porque llegó otra parte. */
+    rellena(r: Relleno | null = this.bajo): void { this.bajo = r; this.viejo = true; this.pinta(); }
 
     /* La cámara */
 
@@ -257,19 +264,23 @@ export class Lienzo {
         const c = this.fondo.getContext("2d", { alpha: false })!, W = this.w * (1 + 2 * MARGEN), H = this.h * (1 + 2 * MARGEN), E = this.escala, { colores: col, dpr } = this;
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
         c.fillStyle = col.mar; c.fillRect(0, 0, W, H);
-        for (const { t, px, py, lado } of this.visibles(W, H)) {
-            const l = lado;
-            c.save();
-            // Medio píxel de más: sin él se ve la costura entre teselas.
-            c.beginPath(); c.rect(px.clip, py.clip, l.clip + 0.5, l.clip + 0.5); c.clip();
-            c.translate(px.tesela, py.tesela); c.scale(l.tesela, l.tesela);
-            const llena = (p: Path2D | undefined, color: string) => { if (p) { c.fillStyle = color; c.fill(p, "evenodd"); } };
-            const traza = (p: Path2D | undefined, color: string, grosor: number) => { if (p) { c.strokeStyle = color; c.lineWidth = grosor / l.tesela; c.stroke(p); } };
-            llena(t.tierra, col.tierra); llena(t.verde, col.verde); llena(t.agua, col.mar); traza(t.rio, col.mar, this.z < 8 ? 0.7 : 1.2);
-            if (this.z >= 11) traza(t.calle, col.calle, 0.8);
-            if (this.z >= 5.5) traza(t.via, col.via, this.z < 8 ? 0.7 : 1.3);
-            traza(t.region, col.limite, 0.6); traza(t.pais, col.limite, 1.2);
-            c.restore();
+        const visibles = [...this.visibles(W, H)];
+        for (const agua of [false, true]) {
+            if (agua) this.bajo?.pinta(c, this, W, H);
+            for (const { t, px, py, lado: l } of visibles) {
+                c.save();
+                // Medio píxel de más: sin él se ve la costura entre teselas.
+                c.beginPath(); c.rect(px.clip, py.clip, l.clip + 0.5, l.clip + 0.5); c.clip();
+                c.translate(px.tesela, py.tesela); c.scale(l.tesela, l.tesela);
+                const llena = (p: Path2D | undefined, color: string) => { if (p) { c.fillStyle = color; c.fill(p, "evenodd"); } };
+                const traza = (p: Path2D | undefined, color: string, grosor: number) => { if (p) { c.strokeStyle = color; c.lineWidth = grosor / l.tesela; c.stroke(p); } };
+                if (!agua) { llena(t.tierra, col.tierra); if (!this.bajo?.sinVerde) llena(t.verde, col.verde); c.restore(); continue; }
+                llena(t.agua, col.mar); traza(t.rio, col.mar, this.z < 8 ? 0.7 : 1.2);
+                if (this.z >= 11) traza(t.calle, col.calle, 0.8);
+                if (this.z >= 5.5) traza(t.via, col.via, this.z < 8 ? 0.7 : 1.3);
+                traza(t.region, col.limite, 0.6); traza(t.pais, col.limite, 1.2);
+                c.restore();
+            }
         }
         if (this.chile) {
             c.save();

@@ -9,6 +9,7 @@ import centros from "@/modules/mapa/datos/centros.json";
 import chile from "@/modules/mapa/datos/chile.json";
 import { NOMBRES, INDICADORES } from "@/modules/mapa/pagina/filas";
 import { ORIGENES } from "@/modules/mapa/pagina/fuentes";
+import { FONDOS } from "@/modules/mapa/pagina/fondos";
 import { Mapa } from "@/modules/mapa/pagina/Mapa";
 import { NORMA_24H } from "@/modules/mapa/punto";
 import "@/modules/mapa/pagina/pagina.css";
@@ -44,6 +45,7 @@ export default function Pagina() {
                     <dl>
                         {INDICADORES.map((k) => <div key={k}><dt>{NOMBRES[k]}</dt><dd><a href={ORIGENES[k].url}>{ORIGENES[k].n}</a>. {ORIGENES[k].dice}</dd></div>)}
                         <div><dt>Mapa</dt><dd>Calles y costa de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Límites de comunas de la <a href="https://www.bcn.cl/siit/mapas_vectoriales">Biblioteca del Congreso Nacional</a>, simplificados.</dd></div>
+                        {FONDOS.map((f) => <div key={f.n}><dt>{f.n}</dt><dd><a href={f.url}>{f.quien}</a>. {f.dice}</dd></div>)}
                     </dl>
                 </section>
             </main>

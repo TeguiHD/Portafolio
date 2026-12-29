@@ -166,6 +166,13 @@ test("una fuente: dos pedidos a la vez hacen uno solo; si se cae queda lo anteri
     reloj = AHORA + 24 * HORA; const tarde = r.leer(); await Promise.resolve(); suelta!(); expect(await tarde).toEqual({ dato: null, revisado: AHORA, falla: true });
     reloj += 61_000; cae = false; const vuelve = r.leer(); await Promise.resolve(); suelta!(); expect((await vuelve).falla).toBe(false);
 });
+test("lo que ya está viejo espera su renovación, y si no llega se entrega con su hora", async () => {
+    let reloj = AHORA, muda = false, veces = 0;
+    const r = new Reserva<string>({ cadaMs: 60_000, viejoMs: 30 * 60_000, ahora: () => reloj, pedir: () => (++veces, muda ? new Promise(() => {}) : Promise.resolve(`dato ${veces}`)) });
+    await r.leer(); reloj += 29 * 60_000; expect((await r.leer()).dato, "vencido pero reciente: contesta al momento").toBe("dato 1"); await new Promise((ya) => setTimeout(ya, 5));
+    reloj += 31 * 60_000; expect((await r.leer()).dato, "viejo: espera el nuevo").toBe("dato 3");
+    reloj += 40 * 60_000; muda = true; const l = await r.leer(20); expect(l).toEqual({ dato: "dato 3", revisado: AHORA + 60 * 60_000, falla: false });
+});
 test("una fuente muda no deja esperando a la página", async () => {
     const r = new Reserva<string>({ cadaMs: 1000, pedir: () => new Promise(() => {}) }); expect(await r.leer(20)).toEqual({ dato: null, revisado: null, falla: true });
 });

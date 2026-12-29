@@ -11,15 +11,15 @@ import { mp25, type Centros } from "./pinturas";
 export const FUERZA_6 = 39;
 export const CALOR = 30, HELADA = 0, LLUEVE = 0.2;
 
-export interface Zona { comuna: number; n: string; la: number; lo: number; /** De 0 a 1, frente a la mayor. */ peso: number; dice: string }
+export interface Zona { comuna: number; n: string; la: number; lo: number; /** De 0 a 1, frente a la mayor. */ peso: number; dice: string; /** Personas cerca de lo que pasa: a 5 km de un foco, a 50 km de un epicentro. */ g?: number | null }
 export interface Zonas { /** De la mayor a la menor. */ lista: Zona[]; /** Lo que se cuenta como activo, para escribirlo. */ regla: string }
 
 /** Null si falta el dato: sin dato no se enciende ni se apaga nada. */
 export function zonasDe(id: Indicador, d: Datos, c: Comunas, centros: Centros, ahora: Minuto, norma: number): Zonas | null {
-    const junta = new Map<number, { v: number; dice: string; la: number; lo: number }>();
-    const pon = (k: number | undefined, v: number, dice: string, la?: number, lo?: number) => {
+    const junta = new Map<number, { v: number; dice: string; la: number; lo: number; g?: number | null }>();
+    const pon = (k: number | undefined, v: number, dice: string, la?: number, lo?: number, g?: number | null) => {
         const centro = k === undefined ? undefined : centros.get(k), ya = k === undefined ? undefined : junta.get(k);
-        if (k !== undefined && centro && (!ya || v > ya.v)) junta.set(k, { v, dice, la: la ?? centro.la, lo: lo ?? centro.lo });
+        if (k !== undefined && centro && (!ya || v > ya.v)) junta.set(k, { v, dice, la: la ?? centro.la, lo: lo ?? centro.lo, g });
     };
     /** El pronóstico se lee en la localidad principal de cada comuna: importa lo que pasa donde vive la gente. */
     const porCentro = (f: (la: number, lo: number, k: number) => void) => { for (const [k, x] of centros) f(x.la, x.lo, k); };
@@ -28,9 +28,9 @@ export function zonasDe(id: Indicador, d: Datos, c: Comunas, centros: Centros, a
         case "fuego": {
             if (!d.hoy) return null;
             regla = "Con focos de calor en 24 horas";
-            const l = new Map<number, { f: number; u: number; la: number; lo: number }>();
-            for (const x of d.hoy.lugares) for (const [la, lo, t] of x.p) { const k = c.de(la, lo, 2)?.c; if (k === undefined) continue; const y = l.get(k); if (y) { y.f++; if (t > y.u) Object.assign(y, { u: t, la, lo }); } else l.set(k, { f: 1, u: t, la, lo }); }
-            for (const [k, x] of l) pon(k, x.f, `${num(x.f)} ${x.f === 1 ? "foco" : "focos"}, ${cuando(x.u, ahora)}`, x.la, x.lo);
+            const l = new Map<number, { f: number; u: number; la: number; lo: number; g: number | null }>();
+            for (const x of d.hoy.lugares) for (const [la, lo, t] of x.p) { const k = c.de(la, lo, 2)?.c; if (k === undefined) continue; const y = l.get(k); if (y) { y.f++; y.g = Math.max(y.g ?? -1, x.g ?? -1); if (t > y.u) Object.assign(y, { u: t, la, lo }); } else l.set(k, { f: 1, u: t, la, lo, g: x.g ?? -1 }); }
+            for (const [k, x] of l) pon(k, x.f, `${num(x.f)} ${x.f === 1 ? "foco" : "focos"}, ${cuando(x.u, ahora)}`, x.la, x.lo, x.g === null || x.g < 0 ? null : x.g);
             break;
         }
         case "viento": {
@@ -73,7 +73,7 @@ export function zonasDe(id: Indicador, d: Datos, c: Comunas, centros: Centros, a
             if (!d.sismos) return null;
             regla = "Con un sismo de 2,5 o más en 7 días";
             // Los que ocurren mar adentro no son de ninguna comuna: siguen en el mapa como círculo.
-            for (const s of d.sismos.sismos) pon(c.de(s.la, s.lo)?.c, s.m, `Magnitud ${uno(s.m)}, ${cuando(s.t, ahora)}`, s.la, s.lo);
+            for (const s of d.sismos.sismos) pon(c.de(s.la, s.lo)?.c, s.m, `Magnitud ${uno(s.m)}, ${cuando(s.t, ahora)}`, s.la, s.lo, s.g);
             break;
     }
     const lista = [...junta].map(([comuna, x]) => ({ comuna, n: centros.get(comuna)!.n, ...x })).sort((a, b) => b.v - a.v || (a.n < b.n ? -1 : 1)), tope = lista[0]?.v || 1;
@@ -105,14 +105,14 @@ export class Formas {
 }
 
 /** Enciende las comunas activas y apaga las demás. `relleno`: cuánto color lleva la mayor; cero si encima o debajo hay otra cosa que ya da la medida. */
-export function pintaZonas<Z extends Zona>(zonas: { lista: Z[] }, formas: Formas, color: (z: Z) => Parameters<Lienzo["tono"]>[0], relleno: number): Pintura {
+export function pintaZonas<Z extends Zona>(zonas: { lista: Z[] }, formas: Formas, color: (z: Z) => Parameters<Lienzo["tono"]>[0], relleno: number, /** Apagar lo demás taparía el fondo elegido. */ apaga = true): Pintura {
     const figuras = zonas.lista.map((z) => ({ z, p: formas.de(z.comuna), t: color(z) })), resto = new Path2D();
     resto.rect(-0.3, -0.6, 1, 1);
     for (const { p } of figuras) resto.addPath(p);
     return {
         bajo(c, m) {
             m.enMundo(c, () => {
-                c.save(); c.clip(resto, "evenodd"); c.globalAlpha = 0.6; m.llenaChile(c, m.tono("velo")); c.restore();
+                if (apaga) { c.save(); c.clip(resto, "evenodd"); c.globalAlpha = 0.6; m.llenaChile(c, m.tono("velo")); c.restore(); }
                 c.lineJoin = "round"; c.lineWidth = 1.2 / m.escala;
                 for (const { z, p, t } of figuras) {
                     c.fillStyle = c.strokeStyle = m.tono(t);

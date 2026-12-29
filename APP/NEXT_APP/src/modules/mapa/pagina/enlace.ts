@@ -6,15 +6,16 @@
 import { INDICADORES, type Indicador } from "./filas";
 import type { Fechas } from "./pasado";
 import { aDia } from "./periodos";
+import { esCapa, type Capa } from "./terreno";
 
-export interface Vista { ver: Indicador; en: { la: number; lo: number } | null; /** Pasos de tres horas desde ahora. */ paso: number; /** Null: se mira ahora. */ fechas: Fechas | null }
+export interface Vista { ver: Indicador; en: { la: number; lo: number } | null; /** Pasos de tres horas desde ahora. */ paso: number; /** Null: se mira ahora. */ fechas: Fechas | null; fondo: Capa }
 
 /** Solo Chile continental, las islas y la Antártica chilena: lo demás no tiene nada que mostrar. */
 const enRango = (la: number, lo: number) => Number.isFinite(la) && Number.isFinite(lo) && la <= -17 && la >= -90 && lo >= -110 && lo <= -53;
 
 export function leeEnlace(hash: string): Vista {
     const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("ver") as Indicador, paso = Number(q.get("h"));
-    return { ver: INDICADORES.includes(ver) ? ver : "fuego", en: leePunto(q.get("en") ?? ""), paso: Number.isInteger(paso) && paso > 0 && paso < 64 ? paso : 0, fechas: leeFechas(q) };
+    return { ver: INDICADORES.includes(ver) ? ver : "fuego", en: leePunto(q.get("en") ?? ""), paso: Number.isInteger(paso) && paso > 0 && paso < 64 ? paso : 0, fechas: leeFechas(q), fondo: esCapa(q.get("fondo")) ? (q.get("fondo") as Capa) : "relieve" };
 }
 
 function leeFechas(q: URLSearchParams): Fechas | null {
@@ -23,7 +24,7 @@ function leeFechas(q: URLSearchParams): Fechas | null {
 }
 
 export function escribeEnlace(v: Vista): string {
-    const p = [v.ver === "fuego" ? "" : `ver=${v.ver}`, v.en ? `en=${v.en.la.toFixed(4)},${v.en.lo.toFixed(4)}` : "", v.paso ? `h=${v.paso}` : "", v.fechas ? `de=${v.fechas.de}&a=${v.fechas.a}${v.fechas.contra === "anio" ? "" : `&contra=${v.fechas.contra}`}` : ""].filter(Boolean);
+    const p = [v.ver === "fuego" ? "" : `ver=${v.ver}`, v.en ? `en=${v.en.la.toFixed(4)},${v.en.lo.toFixed(4)}` : "", v.paso ? `h=${v.paso}` : "", v.fechas ? `de=${v.fechas.de}&a=${v.fechas.a}${v.fechas.contra === "anio" ? "" : `&contra=${v.fechas.contra}`}` : "", v.fondo === "relieve" ? "" : `fondo=${v.fondo}`].filter(Boolean);
     return p.length ? `#${p.join("&")}` : "";
 }
 

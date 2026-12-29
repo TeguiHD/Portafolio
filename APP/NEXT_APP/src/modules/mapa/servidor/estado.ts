@@ -8,10 +8,13 @@ import { pedir } from "./red";
 import { Reserva, type Lectura } from "./reserva";
 import { alDia as riosAlDia, pedirRios } from "./rios";
 import { pedirSismos } from "./sismos";
-import { Teselas } from "./teselas";
+import { leeMalla, personasCerca, type Malla } from "../mallas";
+import { Teselas, type Forma } from "./teselas";
 import { cabeceraDe, pedirTiempo, vientoEn, type Tiempo } from "./tiempo";
 
 const MIN = 60_000;
+/** A qué distancia se cuenta la gente. No es un radio de daño: es una medida pareja para poder comparar un evento con otro. */
+export const CERCA_FUEGO_KM = 5, CERCA_SISMO_KM = 50;
 function crear() {
     return {
         satelites: SATELITES.map((s) => new Reserva({ pedir: pedirSatelite(pedir, s.url), cadaMs: 20 * MIN, pausaMs: 3 * MIN })),
@@ -21,7 +24,8 @@ function crear() {
         luz: new Reserva({ pedir: pedirLuz(pedir), cadaMs: 10 * MIN, pausaMs: 2 * MIN }),
         rios: new Reserva({ pedir: pedirRios(pedir), cadaMs: 15 * MIN, pausaMs: 5 * MIN }),
         versiones: new Map<string, Tiempo>(),
-        base: null as Promise<Teselas> | null,
+        archivos: new Map<string, Promise<Teselas>>(),
+        gente: new Map<string, Malla | null>(),
     };
 }
 // Cada ruta puede venir en un paquete aparte: en globalThis comparten lo guardado y no piden dos veces lo mismo.
@@ -39,7 +43,8 @@ async function leerTiempo() {
 }
 export async function hoy(): Promise<Hoy> {
     const [tiempo, ...satelites] = await Promise.all([leerTiempo(), ...memoria().satelites.map((s) => s.leer())]);
-    return armarHoy(satelites, { fuente: fuente(tiempo, tiempo.dato && aMinuto(tiempo.dato.corrida)), en: vientoEn(tiempo.dato) }, ahora());
+    const h = armarHoy(satelites, { fuente: fuente(tiempo, tiempo.dato && aMinuto(tiempo.dato.corrida)), en: vientoEn(tiempo.dato) }, ahora());
+    return { ...h, lugares: await Promise.all(h.lugares.map(async (l) => ({ ...l, g: await genteCerca(l.la, l.lo, CERCA_FUEGO_KM) }))) };
 }
 export async function tiempo() {
     const l = await leerTiempo(); return l.dato ? cabeceraDe(l.dato, ahora(), fuente(l, aMinuto(l.dato.corrida))) : null;
@@ -50,7 +55,7 @@ export async function tiempoDe(v: string): Promise<Tiempo | null> {
     await leerTiempo(); return memoria().versiones.get(v) ?? null;
 }
 export async function sismos(): Promise<Sismos> {
-    const l = await memoria().sismos.leer(), t = ahora(), lista = (l.dato ?? []).filter((s) => s.t >= t - 7 * 1440); return { hecho: t, fuente: fuente(l, masNuevo(lista)), sismos: lista };
+    const l = await memoria().sismos.leer(), t = ahora(), lista = (l.dato ?? []).filter((s) => s.t >= t - 7 * 1440); return { hecho: t, fuente: fuente(l, masNuevo(lista)), sismos: await Promise.all(lista.map(async (x) => ({ ...x, g: await genteCerca(x.la, x.lo, CERCA_SISMO_KM) }))) };
 }
 export async function aire(): Promise<Aire> {
     const l = await memoria().aire.leer(), t = ahora(), estaciones = aireAlDia(l.dato ?? [], t); return { hecho: t, fuente: fuente(l, masNuevo(estaciones.flatMap((e) => e.m))), estaciones };
@@ -62,8 +67,35 @@ export async function luz(): Promise<Luz> {
 export async function rios(): Promise<Rios> {
     const l = await memoria().rios.leer(), t = ahora(), alertas = riosAlDia(l.dato ?? [], t); return { hecho: t, fuente: fuente(l, masNuevo(alertas)), alertas };
 }
-export function base(): Promise<Teselas> {
-    const m = memoria();
-    // El comentario evita que la compilación copie el archivo (55 MB) junto al servidor: ya va en public/.
-    return (m.base ??= Teselas.abrir(join(/* turbopackIgnore: true */ process.cwd(), "public", "ia", "mapa", "chile-z11.pmtiles")).catch((e: unknown) => { m.base = null; throw e; }));
+/** Los archivos de teselas que se entregan. Los demás nombres no existen: lo que llega en la dirección nunca se junta con una ruta. */
+export const ARCHIVOS: Readonly<Record<string, Forma>> = { "chile-z11": "vector", sombra: "png", pendiente: "png", arboles: "png", gente: "png", personas: "png", altura: "png", tsunami: "vector", protegidas: "vector" };
+export function archivo(n: string): Promise<Teselas> {
+    const m = memoria(), forma = Object.hasOwn(ARCHIVOS, n) ? ARCHIVOS[n] : undefined;
+    if (!forma) return Promise.reject(new Error("archivo desconocido"));
+    let a = m.archivos.get(n);
+    if (!a) {
+        // El comentario evita que la compilación copie los archivos (150 MB) junto al servidor: ya van en public/.
+        a = Teselas.abrir(join(/* turbopackIgnore: true */ process.cwd(), "public", "ia", "mapa", `${n}.pmtiles`), forma);
+        m.archivos.set(n, a); a.catch(() => m.archivos.delete(n));
+    }
+    return a;
+}
+export const base = () => archivo("chile-z11");
+/** Pide todas las fuentes de una vez. Se llama al partir el servidor: sin esto, la primera visita después de cada despliegue veía las filas vacías. */
+export const despierta = () => Promise.allSettled([hoy(), sismos(), aire(), luz(), rios()]);
+
+const MALLAS_GUARDADAS = 200;
+/** Cuántas personas viven a menos de `km`, redondeado a dos cifras. Null si no se sabe: nunca un cero por un archivo que falta. */
+export async function genteCerca(la: number, lo: number, km: number): Promise<number | null> {
+    const m = memoria().gente;
+    try {
+        const t = await archivo("personas"), n = await personasCerca(async (z, x, y) => {
+            const k = `${x}/${y}`, ya = m.get(k);
+            if (ya !== undefined) return ya;
+            const b = await t.tesela(z, x, y), v = b ? await leeMalla(b) : null;
+            if (m.size >= MALLAS_GUARDADAS) m.delete(m.keys().next().value!);
+            m.set(k, v); return v;
+        }, la, lo, km);
+        return n === null ? null : Math.round(n);
+    } catch (e) { console.error("[mapa] gente:", e instanceof Error ? e.message : "falla"); return null; }
 }

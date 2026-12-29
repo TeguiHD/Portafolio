@@ -7,8 +7,8 @@ const T = Math.floor(Date.now() / 60_000), fuente: Fuente = { visto: T - 20, rev
 const NX = 45, NY = 161, HORAS = Array.from({ length: 6 }, (_, i) => T - 60 + i * 180);
 const VALPARAISO: [number, number] = [-33.13, -71.56], TEMUCO: [number, number] = [-38.73, -72.67];
 const hoy: Hoy = { hecho: T, fuentes: { focos: fuente, viento: fuente }, fijas: 0, lugares: [
-    { n: "Placilla", d: 3, la: VALPARAISO[0], lo: VALPARAISO[1], f: 2, frp: 12, u: T - 40, s: ["NOAA-21"], w: [20, 90, 30], p: [[...VALPARAISO, T - 40], [VALPARAISO[0] + 0.004, VALPARAISO[1], T - 40]] },
-    { n: "Temuco", d: 4, la: TEMUCO[0], lo: TEMUCO[1], f: 1, frp: 5, u: T - 300, s: ["NOAA-20"], w: [12, 180, 20], p: [[...TEMUCO, T - 300]] },
+    { n: "Placilla", d: 3, la: VALPARAISO[0], lo: VALPARAISO[1], f: 2, frp: 12, u: T - 40, s: ["NOAA-21"], w: [20, 90, 30], p: [[...VALPARAISO, T - 40], [VALPARAISO[0] + 0.004, VALPARAISO[1], T - 40]], g: 38_400 },
+    { n: "Temuco", d: 4, la: TEMUCO[0], lo: TEMUCO[1], f: 1, frp: 5, u: T - 300, s: ["NOAA-20"], w: [12, 180, 20], p: [[...TEMUCO, T - 300]], g: null },
 ] };
 const sismos: Sismos = { hecho: T, fuente, sismos: [{ t: T - 90, m: 4.6, k: 60, la: -22.46, lo: -68.93, n: "Calama", d: 5 }] };
 const aire: Aire = { hecho: T, fuente, estaciones: [{ k: "1", n: "Las Encinas", la: -38.748, lo: -72.62, c: "Temuco", m: [{ q: "mp25", x: 71, u: "µg/m³", h: 24, t: T - 60, atrasado: false }] }, { k: "2", n: "Parque O’Higgins", la: -33.464, lo: -70.661, c: "Santiago", m: [{ q: "mp25", x: 18, u: "µg/m³", h: 24, t: T - 60, atrasado: false }] }] };
@@ -27,7 +27,7 @@ async function abre(page: Page, donde = "", cambios: Record<string, unknown> = {
     const json: Record<string, unknown> = { hoy, sismos, aire, luz, rios, ...cambios };
     await page.route("**/api/mapa/**", (r) => {
         const u = new URL(r.request().url()), k = u.pathname.split("/")[3]!, q = u.searchParams;
-        if (k === "base") return r.fulfill({ status: 204 });
+        if (k === "base" || k === "capa") return r.fulfill({ status: 204 });
         if (k === "tiempo" && q.has("k")) return r.fulfill({ contentType: "application/gzip", body: gzipSync(campo(q.get("k")!, Number(q.get("h")))) });
         const x = k === "tiempo" ? (q.has("nodo") ? serie : tiempo) : json[k];
         return x === null ? r.fulfill({ status: 503, body: "" }) : r.fulfill({ json: x });
@@ -40,7 +40,7 @@ const zonas = (page: Page) => page.locator(".mp-zonas li button"), lugar = (page
 test("al elegir un indicador quedan solo las comunas con algo activo, y tocar una lleva a ella", async ({ page }) => {
     await abre(page);
     await expect(page.locator(".mp-zonas")).toContainText("Con focos de calor en 24 horas: 2 comunas");
-    await expect(zonas(page)).toHaveText([/^Valparaíso2 focos/, /^Temuco1 foco/]);
+    await expect(zonas(page)).toHaveText([/^Valparaíso38 mil personas a menos de 5 km2 focos/, /^Temuco1 foco/]);
     await elige(page, "Aire").check({ force: true }); await expect(zonas(page), "Santiago está bajo la norma").toHaveText([/^Temuco71 µg\/m³/]);
     await elige(page, "Ríos").check({ force: true }); await expect(page.locator(".mp-zonas")).toContainText("ninguna comuna");
     await elige(page, "Sismos").check({ force: true }); await expect(zonas(page)).toHaveText([/^CalamaMagnitud 4,6/]);
@@ -95,4 +95,29 @@ for (const ancho of [320, 390, 768, 1280]) test(`a ${ancho} px cabe y nada se co
     await page.setViewportSize({ width: ancho, height: 800 }); await abre(page); await expect(zonas(page)).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(await page.locator(".mp-nombre, .mp-cifra, .mp-nota, .mp-donde h2").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
+});
+
+test("el fondo se elige, viaja en el enlace y si le falta una parte lo dice: un hueco no es «aquí no hay nada»", async ({ page }) => {
+    await abre(page);
+    let mala = true; const pedidas: string[] = [];
+    await page.route("**/api/mapa/capa/tsunami/**", (r) => { pedidas.push(r.request().url()); return r.fulfill({ status: mala ? 503 : 204, body: "" }); });
+    const fondo = page.getByLabel("Fondo del mapa"), panel = page.locator(".mp-suelo");
+    await expect(fondo).toHaveValue("relieve"); await expect(panel).not.toContainText("Falta una parte");
+    await fondo.selectOption("tsunami");
+    await expect(panel).toContainText("no quiere decir que esté a salvo"); await expect(panel).toContainText("Falta una parte de este fondo");
+    expect(new URL(page.url()).hash).toBe("#fondo=tsunami");
+    const n = pedidas.length; await page.waitForTimeout(3000); expect(pedidas.length, "mientras falla no se insiste sin parar").toBe(n);
+    mala = false; await expect(panel, "se recupera sola").not.toContainText("Falta una parte", { timeout: 15_000 });
+    await fondo.selectOption("relieve"); expect(new URL(page.url()).hash).toBe("");
+});
+
+test("con los relaves de fondo, tocar uno dice cuál es sin decir si es seguro", async ({ page }) => {
+    await page.route("**/mapa/relaves.json", (r) => r.fulfill({ json: [["Tranque Uno", "La Faena", "Taltal", "Abandonado", 1_250_000, -37.2, -71.6]] }));
+    await abre(page, "#fondo=relaves");
+    const panel = page.locator(".mp-suelo"), tela = page.locator(".mp-tela");
+    await expect(panel).toContainText("Toca un cuadrado");
+    // El mapa parte centrado en el depósito.
+    const c = (await tela.boundingBox())!;
+    await expect(async () => { await tela.click({ position: { x: c.width / 2, y: c.height / 2 } }); await expect(panel).toContainText("Tranque Uno, faena La Faena, en Taltal. Abandonado, con 1,3 millones de m³ autorizados.", { timeout: 1000 }); }).toPass({ timeout: 15_000 });
+    await expect(panel.getByRole("link", { name: "Hasta dónde llega un derrame" })).toHaveAttribute("href", "/investigacion/relaves"); await expect(panel).toContainText("no dice si es seguro");
 });

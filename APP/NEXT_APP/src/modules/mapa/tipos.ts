@@ -21,6 +21,8 @@ export interface Lugar {
     /** Velocidad (km/h), hacia dónde sopla (grados desde el norte) y ráfaga (km/h). Null donde no hay pronóstico (Isla de Pascua). */
     w: [number, number, number] | null;
     p: [la: number, lo: number, min: Minuto][];
+    /** Personas que viven a menos de 5 km del centro del grupo, según el censo de 2024. Null si no se sabe. */
+    g?: number | null;
 }
 export interface Hoy { hecho: Minuto; fuentes: { focos: Fuente; viento: Fuente }; fijas: number; lugares: Lugar[] }
 
@@ -48,7 +50,7 @@ export interface SerieTiempo {
 }
 
 // — Sismos —
-export interface Sismo { t: Minuto; m: number; /** Profundidad en km. */ k: number; la: number; lo: number; n: string; d: number }
+export interface Sismo { t: Minuto; m: number; /** Profundidad en km. */ k: number; la: number; lo: number; n: string; d: number; /** Personas a menos de 50 km del epicentro, sin contar la profundidad. */ g?: number | null }
 export interface Sismos { hecho: Minuto; fuente: Fuente; sismos: Sismo[] }
 
 // — Aire —

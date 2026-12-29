@@ -33,15 +33,22 @@ export function justoAntes(p: Periodo): Periodo {
 }
 
 export type Modo = "suma" | "promedio" | "mayor";
-/** Con menos de estos días con dato, no se da cifra. */
-export const COBERTURA = 0.9;
-/** Resume un período en una comuna. A la suma le faltan los días sin dato: por eso se pide cobertura y no se rellena. */
+/** Con menos de estos días con dato, o con un hueco de tantos seguidos, no se da cifra. */
+export const COBERTURA = 0.9, HUECO = 5;
+/**
+ * Resume un período en una comuna. Los huecos no caen al azar: una estación suele fallar justo en el temporal, y en un año el 10 % es un mes de invierno.
+ * El tope de cinco días seguidos es el de la guía de prácticas climatológicas (OMM-N.º 100, 4.8.4) para promedios. A una suma esa guía le pide todos los
+ * días: aquí se acepta con pocos huecos, y la página dice cuántos días faltan.
+ */
 export function resume(v: Valor, comuna: number, p: Periodo, modo: Modo): number | null {
-    let n = 0, s = 0, m = -Infinity;
-    for (let d = p.de; d <= p.a; d++) { const x = v(comuna, d); if (x === null) continue; n++; s += x; if (x > m) m = x; }
+    let n = 0, s = 0, m = -Infinity, hueco = 0;
+    for (let d = p.de; d <= p.a; d++) { const x = v(comuna, d); if (x === null) { if (++hueco >= HUECO) return null; continue; } hueco = 0; n++; s += x; if (x > m) m = x; }
     if (!n || n < largoDe(p) * COBERTURA) return null;
     return modo === "suma" ? s : modo === "promedio" ? s / n : m;
 }
+
+/** Cuántos días del período no tienen dato. */
+export function faltan(v: Valor, comuna: number, p: Periodo): number { let n = 0; for (let d = p.de; d <= p.a; d++) if (v(comuna, d) === null) n++; return n; }
 
 /** Cuánto hay que diferir para decir «más» o «menos»: las dos cosas a la vez. Bajo eso es «parecido». */
 export interface Umbral { absoluto: number; relativo: number }
@@ -52,11 +59,11 @@ export function juzga(a: number, b: number, u: Umbral): Juicio {
 }
 export interface Cuadro { comuna: number; a: number; b: number; juicio: Juicio }
 export interface Balance { cuadros: Cuadro[]; mas: number; menos: number; parecido: number; /** Comunas sin dato suficiente en alguno de los dos períodos. */ sin: number }
-/** Todas las comunas, un período contra otro. */
-export function compara(v: Valor, comunas: readonly number[], a: Periodo, b: Periodo, modo: Modo, u: Umbral): Balance {
+/** Todas las comunas, un período contra otro. `en` da el resumen de una comuna en un período. */
+export function compara(en: (comuna: number, p: Periodo) => number | null, comunas: readonly number[], a: Periodo, b: Periodo, u: Umbral): Balance {
     const r: Balance = { cuadros: [], mas: 0, menos: 0, parecido: 0, sin: 0 };
     for (const c of comunas) {
-        const x = resume(v, c, a, modo), y = resume(v, c, b, modo);
+        const x = en(c, a), y = en(c, b);
         if (x === null || y === null) { r.sin++; continue; }
         const juicio = juzga(x, y, u); r[juicio]++; r.cuadros.push({ comuna: c, a: x, b: y, juicio });
     }

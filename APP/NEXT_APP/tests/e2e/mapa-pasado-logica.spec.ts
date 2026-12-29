@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { aDia, aniosAntes, type Periodo } from "../../src/modules/mapa/pagina/periodos";
+import { aDia, aniosAntes, resume, type Periodo, type Valor } from "../../src/modules/mapa/pagina/periodos";
 import { filaDeChile, filaDeLugar, enPeriodo, tiraDoble, zonasDePeriodo, type Diaria } from "../../src/modules/mapa/pagina/pasado";
 import { trazaDoble } from "../../src/modules/mapa/pagina/tiras";
 import { escribeEnlace, leeEnlace } from "../../src/modules/mapa/pagina/enlace";
@@ -8,8 +8,9 @@ const p = (de: string, a: string): Periodo => ({ de: aDia(de)!, a: aDia(a)! });
 const CENTROS = new Map([[1, { n: "Arica", la: -18.48, lo: -70.3 }], [2, { n: "Temuco", la: -38.73, lo: -72.6 }], [3, { n: "Osorno", la: -40.57, lo: -73.1 }], [4, { n: "Castro", la: -42.48, lo: -73.8 }]]);
 const ABRIL = p("2026-04-01", "2026-04-30"), ANTES = aniosAntes(ABRIL, 1);
 /** Temuco: 3 mm diarios contra 6. Osorno: 5 contra 2. Castro: igual. Arica: sin dato el año anterior. */
-const lluvia: Diaria = { id: "lluvia", modo: "suma", desde: aDia("2025-01-01")!, hasta: aDia("2026-12-27")!, umbral: { absoluto: 10, relativo: 0.2 }, comunas: [1, 2, 3, 4], fuente: { n: "DMC", url: "https://climatologia.meteochile.gob.cl/" },
-    valor: (c, d) => { const y = d >= aDia("2026-01-01")!; return c === 1 ? (y ? 0 : null) : c === 2 ? (y ? 3 : 6) : c === 3 ? (y ? 5 : 2) : 4; } };
+const con = (v: Valor): Diaria["en"] => (c, x) => resume(v, c, x, "suma");
+const lluvia: Diaria = { id: "lluvia", desde: aDia("2025-01-01")!, hasta: aDia("2026-12-27")!, provisorio: aDia("2026-12-01")!, umbral: { absoluto: 10, relativo: 0.2, dias: 1 }, dia: "lluvia", estimadas: new Set(), comunas: [1, 2, 3, 4], fuente: { n: "DMC", url: "https://climatologia.meteochile.gob.cl/" }, faltan: () => 0,
+    en: con((c, d) => { const y = d >= aDia("2026-01-01")!; return c === 1 ? (y ? 0 : null) : c === 2 ? (y ? 3 : 6) : c === 3 ? (y ? 5 : 2) : 4; }) };
 
 test("un período se nombra como lo diría una persona", () => {
     const dice = (de: string, a: string) => enPeriodo(p(de, a));
@@ -21,8 +22,8 @@ test("un período se nombra como lo diría una persona", () => {
 
 test("Chile: la fila cuenta comunas, y las que no tienen dato no cuentan en ninguna", () => {
     expect(filaDeChile(lluvia, ABRIL, ANTES, CENTROS)).toMatchObject({ id: "lluvia", cifra: "1", unidad: "de 3 comunas con menos lluvia", nota: "Con más, 1. Parecido, 1. Sin dato, 1" });
-    expect(filaDeChile({ ...lluvia, valor: () => null }, ABRIL, ANTES, CENTROS)).toMatchObject({ cifra: null, unidad: "Sin datos para esas fechas" });
-    const focos: Diaria = { ...lluvia, id: "fuego", valor: (c, d) => (c === 2 && d >= aDia("2026-01-01")! ? 2 : 0) };
+    expect(filaDeChile({ ...lluvia, en: () => null }, ABRIL, ANTES, CENTROS)).toMatchObject({ cifra: null, unidad: "Sin datos para esas fechas" });
+    const focos: Diaria = { ...lluvia, id: "fuego", en: con((c, d) => (c === 2 && d >= aDia("2026-01-01")! ? 2 : 0)) };
     expect(filaDeChile(focos, ABRIL, ANTES, CENTROS), "lo que se cuenta se suma en todo Chile").toMatchObject({ cifra: "60", unidad: "focos de calor", nota: "Ninguno en abril de 2025" });
     expect(filaDeChile(focos, ANTES, ABRIL, CENTROS)).toMatchObject({ cifra: "0", unidad: "focos de calor", nota: "60 en abril de 2026" });
 });
@@ -38,7 +39,30 @@ test("las comunas se ordenan por cuánto cambiaron; sin comparar, por cuánto hu
     const z = zonasDePeriodo(lluvia, ABRIL, ANTES, CENTROS)!; expect(z.lista.map((x) => [x.n, x.dice])).toEqual([["Osorno", "150 mm, antes 60"], ["Temuco", "90 mm, antes 180"]]);
     expect(z.regla).toBe("Con 10 mm y 20 % o más de diferencia");
     const sola = zonasDePeriodo(lluvia, ABRIL, null, CENTROS)!; expect(sola.lista.map((x) => x.n)).toEqual(["Osorno", "Castro", "Temuco"]); expect(sola.lista[0]).toMatchObject({ dice: "150 mm", peso: 1 });
-    expect(zonasDePeriodo({ ...lluvia, valor: () => null }, ABRIL, ANTES, CENTROS)).toBeNull();
+    expect(zonasDePeriodo({ ...lluvia, en: () => null }, ABRIL, ANTES, CENTROS)).toBeNull();
+});
+
+test("sin un umbral medido, o en un tramo demasiado corto, van las dos cifras y no se dice más ni menos", () => {
+    const viento: Diaria = { ...lluvia, id: "viento", umbral: null }, corto: Diaria = { ...lluvia, umbral: { absoluto: 10, relativo: 0.2, dias: 7 } }, dias = p("2026-04-01", "2026-04-03");
+    expect(filaDeLugar(viento, 2, ABRIL, ANTES, null)).toMatchObject({ cifra: "90", unidad: "km/h de máxima, en promedio", nota: "En abril de 2025, 180 km/h" });
+    expect(filaDeChile(viento, ABRIL, ANTES, CENTROS)).toMatchObject({ cifra: "150", nota: "Lo más alto, en Osorno" });
+    expect(zonasDePeriodo(viento, ABRIL, ANTES, CENTROS)!.lista.every((z) => z.juicio === null)).toBe(true);
+    expect(filaDeLugar(corto, 2, dias, aniosAntes(dias, 1), null).nota).toBe("Entre el 1 y el 3 de abril de 2025, 18 mm"); expect(filaDeChile(corto, dias, aniosAntes(dias, 1), CENTROS).nota).toBe("Lo más alto, en Osorno. Para comparar hacen falta 7 días");
+});
+
+test("un mismo sismo está en varias comunas: en todo Chile no se suman", () => {
+    const s: Diaria = { ...lluvia, id: "sismos", umbral: { absoluto: 3, relativo: 0, dias: 1 }, en: (c) => (c === 1 ? 5 : c === 2 ? 1 : 0) };
+    expect(filaDeChile(s, ABRIL, null, CENTROS)).toMatchObject({ cifra: "5", unidad: "sismos de 4,2 o más a menos de 100 km", nota: "Lo más alto, en Arica" });
+    expect(filaDeLugar(s, 2, ABRIL, null, null)).toMatchObject({ cifra: "1", unidad: "sismo de 4,2 o más a menos de 100 km" }); expect(filaDeChile({ ...s, en: () => 0 }, ABRIL, null, CENTROS)).toMatchObject({ cifra: "0", nota: "En ninguna comuna" });
+});
+
+test("a una suma con días sin dato le falta lluvia, y se dice", () => {
+    expect(filaDeLugar({ ...lluvia, faltan: (_, x) => (x.de === ABRIL.de ? 2 : 0) }, 3, ABRIL, ANTES, null).nota).toBe("Más que en abril de 2025: 60 mm. Faltan 2 de 30 días");
+    expect(filaDeLugar({ ...lluvia, faltan: () => 1 }, 3, ABRIL, null, null).nota).toBe("Falta 1 de 30 días");
+});
+
+test("una cifra estimada lo dice", () => {
+    expect(filaDeLugar({ ...lluvia, estimadas: new Set([3]) }, 3, ABRIL, ANTES, null).nota).toBe("Más que en abril de 2025: 60 mm. Estimado con las estaciones vecinas");
 });
 
 test("la tira lleva los dos períodos en la misma escala y deja cortado lo que no se sabe", () => {
@@ -47,7 +71,7 @@ test("la tira lleva los dos períodos en la misma escala y deja cortado lo que n
 });
 
 test("la dirección guarda las fechas, y unas mal escritas vuelven a ahora", () => {
-    const v = { ver: "lluvia" as const, en: null, paso: 0, fechas: { de: "2026-04-01", a: "2026-04-30", contra: "anio" as const } };
+    const v = { ver: "lluvia" as const, en: null, paso: 0, fechas: { de: "2026-04-01", a: "2026-04-30", contra: "anio" as const }, fondo: "relieve" as const };
     const e = escribeEnlace(v); expect(e).toBe("#ver=lluvia&de=2026-04-01&a=2026-04-30"); expect(leeEnlace(e)).toEqual(v); expect(leeEnlace(`${e}&contra=nada`).fechas).toEqual({ ...v.fechas, contra: "nada" });
     for (const x of ["de=2026-04-31&a=2026-05-02", "de=2026-04-10&a=2026-04-01", "de=2026-04-10", "a=2026-04-10"]) expect(leeEnlace(`#ver=lluvia&${x}`).fechas, x).toBeNull();
 });

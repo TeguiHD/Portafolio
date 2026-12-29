@@ -37,6 +37,10 @@ export function leerDirectorio(b: Uint8Array): Entrada[] {
     return e;
 }
 
+export type Forma = "vector" | "png";
+/** Cómo va cada tesela por dentro, según la norma: compresión (1 ninguna, 2 gzip) y tipo (1 vectorial, 2 PNG). */
+const FORMAS: Record<Forma, [number, number]> = { vector: [2, 1], png: [1, 2] };
+
 export class Teselas {
     private dirs = new Map<number, Entrada[]>();
     private f: FileHandle; private largo: number; private raiz: Entrada[];
@@ -47,12 +51,13 @@ export class Teselas {
         const par = (o: number): [number, number] => [Number(c.readBigUInt64LE(o)), Number(c.readBigUInt64LE(o + 8))];
         this.hojas = par(40); this.datos = par(56);
     }
-    static async abrir(ruta: string): Promise<Teselas> {
+    static async abrir(ruta: string, forma: Forma = "vector"): Promise<Teselas> {
         const f = await open(ruta, "r");
         try {
             const { size } = await f.stat(), c = Buffer.alloc(127);
             if (size < 127 || (await f.read(c, 0, 127, 0)).bytesRead !== 127 || c.toString("latin1", 0, 7) !== "PMTiles" || c[7] !== 3) falla("no es PMTiles 3");
-            if (c[97] !== 2 || c[98] !== 2 || c[99] !== 1) falla("se esperaban teselas vectoriales en gzip");
+            const [compresion, tipo] = FORMAS[forma];
+            if (c[97] !== 2 || c[98] !== compresion || c[99] !== tipo) falla(`se esperaban teselas en ${forma}`);
             if (c[101]! > 16 || c[100]! > c[101]!) falla("niveles");
             const o = Number(c.readBigUInt64LE(8)), n = Number(c.readBigUInt64LE(16));
             return new Teselas(f, size, c, leerDirectorio(abrirGzip(await trozo(f, size, o, n, MAX_DIRECTORIO))));
@@ -60,7 +65,7 @@ export class Teselas {
     }
     cerrar() { return this.f.close(); }
 
-    /** La tesela en gzip, tal como está guardada, o null si ahí no hay nada. Fuera de los niveles o de la cuadrícula, undefined. */
+    /** La tesela tal como está guardada (gzip o PNG), o null si ahí no hay nada. Fuera de los niveles o de la cuadrícula, undefined. */
     async tesela(z: number, x: number, y: number): Promise<Buffer | null | undefined> {
         if (![z, x, y].every(Number.isSafeInteger) || z < this.min || z > this.max || x < 0 || y < 0 || x >= 2 ** z || y >= 2 ** z) return undefined;
         const id = idTesela(z, x, y); let d = this.raiz;

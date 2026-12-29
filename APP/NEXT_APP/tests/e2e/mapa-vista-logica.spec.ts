@@ -29,9 +29,9 @@ test("coordenadas: se leen como las copia la gente, y lo que cae fuera de Chile 
 });
 
 test("enlace: lo que se comparte abre lo mismo, y uno mal escrito abre el mapa de siempre", () => {
-    for (const v of [{ ver: "luz", en: { la: -33.45, lo: -70.67 }, paso: 0, fechas: null }, { ver: "lluvia", en: null, paso: 4, fechas: null }, { ver: "fuego", en: null, paso: 0, fechas: null }] as const) expect(leeEnlace(escribeEnlace(v))).toEqual(v);
-    expect(escribeEnlace({ ver: "fuego", en: null, paso: 0, fechas: null })).toBe("");
-    for (const h of ["", "#", "#ver=<script>&en=9,9&h=-3", "#h=1e9", "#en=-33"]) expect(leeEnlace(h), h).toEqual({ ver: "fuego", en: null, paso: 0, fechas: null });
+    for (const v of [{ ver: "luz", en: { la: -33.45, lo: -70.67 }, paso: 0, fechas: null, fondo: "relieve" }, { ver: "lluvia", en: null, paso: 4, fechas: null, fondo: "gente" }, { ver: "fuego", en: null, paso: 0, fechas: null, fondo: "relieve" }] as const) expect(leeEnlace(escribeEnlace(v))).toEqual(v);
+    expect(escribeEnlace({ ver: "fuego", en: null, paso: 0, fechas: null, fondo: "relieve" })).toBe("");
+    for (const h of ["", "#", "#ver=<script>&en=9,9&h=-3", "#h=1e9", "#fondo=nada-de-esto", "#en=-33"]) expect(leeEnlace(h), h).toEqual({ ver: "fuego", en: null, paso: 0, fechas: null, fondo: "relieve" });
 });
 
 test("zonas: solo se encienden las comunas con algo activo, de mayor a menor", () => {

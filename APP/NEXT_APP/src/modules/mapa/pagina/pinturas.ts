@@ -28,6 +28,8 @@ export function pintaFuego(lugares: readonly Lugar[], ahora: Minuto): Pintura {
                         const [x, y] = m.aPantalla(la, lo), r = Math.max(4, ((0.1875 / 40075) * m.escala) / Math.cos((la * Math.PI) / 180));
                         if (!seVe(m, x, y)) continue;
                         c.globalAlpha = 0.75; c.fillStyle = color(m, t); c.fillRect(x - r, y - r, 2 * r, 2 * r); c.globalAlpha = 1;
+                        // El borde lo separa del fondo: las plantaciones son casi del mismo color.
+                        c.strokeStyle = m.colores.marca; c.lineWidth = 1.2; c.strokeRect(x - r, y - r, 2 * r, 2 * r);
                     }
                     continue;
                 }
