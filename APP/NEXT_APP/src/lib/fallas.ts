@@ -21,7 +21,7 @@ export const FALLAS: Falla[] = [
         titulo: { es: "El sitio se cortaba cada vez que publicaba una versión nueva", en: "The site went down every time I released a new version" },
         paso: { es: "Quien entraba justo en ese momento veía un error. No sé desde cuándo pasaba.", en: "Anyone arriving at that moment saw an error. I do not know when it started." },
         causa: { es: "La versión anterior se apagaba antes de que la nueva pudiera responder, y nada medía ese rato.", en: "The old version was switched off before the new one could respond, and nothing measured that gap." },
-        cambio: { es: "La anterior sigue atendiendo hasta que la nueva responde. En la primera publicación así, 1.017 pedidos seguidos tuvieron respuesta; dos tardaron más de 3 segundos.", en: "The old one keeps serving until the new one responds. In the first release done this way, 1,017 requests in a row were answered; two took over 3 seconds." },
+        cambio: { es: "La anterior atiende hasta que la nueva responde. La primera vez nadie quedó sin respuesta; la segunda, un pedido esperó 10 segundos. Ahora, a los 2, responde el otro servidor.", en: "The old one serves until the new one responds. The first time, every request was answered; the second, one waited 10 seconds. Now, after 2, the other server answers." },
         vigila: { archivo: "APP/NEXT_APP/scripts/pulso.mjs", que: { es: "Mientras sale una versión, un programa pide una página cada segundo y anota los segundos sin respuesta.", en: "While a release goes out, a script requests a page every second and records the seconds without a response." } },
     },
     {
