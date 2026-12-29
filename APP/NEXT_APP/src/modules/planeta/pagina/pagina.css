@@ -6,7 +6,7 @@
 .pagina-planeta .pl-bajada { max-width: 60ch; margin: 0 0 26px; color: var(--mut); font-size: 19px; line-height: 1.45; text-wrap: pretty; }
 .pagina-planeta section { scroll-margin-top: 84px; } .pagina-planeta section + section { margin-top: 64px; }
 .viva .pagina-planeta section > h2, .viva .pl-titulo h2 { margin: 0 0 14px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-.pagina-planeta a { color: var(--acento); } .pl-nota { min-height: 1.4em; margin: 10px 0 0; color: var(--mut); font-size: 15px; line-height: 1.45; }
+.pagina-planeta a { color: var(--acento); } .pagina-planeta :is(p, dd) a { text-decoration: underline; text-underline-offset: 3px; } .pl-nota { min-height: 1.4em; margin: 10px 0 0; color: var(--mut); font-size: 15px; line-height: 1.45; }
 
 .pl-busca { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pl-busca label { flex: 1 0 100%; font-weight: 600; } .pl-busca input { flex: 1 1 260px; min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; }

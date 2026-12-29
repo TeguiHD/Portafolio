@@ -6,5 +6,5 @@
 .viva .pagina-mapa h2#fuentes { margin: 0 0 12px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
 .pagina-mapa section > p { margin: 0 0 10px; }
 .pagina-mapa dl { margin: 22px 0; } .pagina-mapa dl > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--linea); }
-.pagina-mapa dt { font-weight: 700; } .pagina-mapa dd { margin: 0; color: var(--mut); } .pagina-mapa section a { color: var(--acento); }
+.pagina-mapa dt { font-weight: 700; } .pagina-mapa dd { margin: 0; color: var(--mut); } .pagina-mapa section a { color: var(--acento); } .pagina-mapa section :is(p, dd) a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 599px) { .pagina-mapa dl > div { grid-template-columns: 1fr; } }
