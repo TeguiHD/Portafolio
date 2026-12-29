@@ -160,7 +160,7 @@ test("el fondo se elige, viaja en el enlace y si le falta una parte lo dice: un 
 });
 
 test("con los relaves de fondo, tocar uno dice cuál es sin decir si es seguro", async ({ page }) => {
-    await page.route("**/mapa/relaves.json", (r) => r.fulfill({ json: [["Tranque Uno", "La Faena", "Taltal", "Abandonado", 1_250_000, -37.2, -71.6]] }));
+    await page.route("**/mapa/relaves.json", (r) => r.fulfill({ json: [["Tranque Uno", "La Faena", "Taltal", "Abandonado", 1_250_000, -39.4, -71.6]] }));
     await abre(page, "#fondo=relaves");
     const panel = page.locator(".mp-suelo"), tela = page.locator(".mp-tela");
     await expect(panel).toContainText("Toca un cuadrado");
