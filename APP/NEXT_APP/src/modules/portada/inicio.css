@@ -4,6 +4,8 @@
 .in-texto { position: relative; z-index: 2; }
 .in-texto .bajada { margin: 26px 0 0; }
 .in-texto .bajada a { color: inherit; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; } .in-texto .bajada a:hover { text-decoration-color: currentColor; }
+.in-obras { margin: 22px 0 0; font-size: 17px; line-height: 1.45; } .in-obras a { color: var(--mut); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; }
+.in-obras a:hover { color: var(--txt); text-decoration-color: currentColor; } .in-obras a:focus-visible { outline: 3px solid var(--txt); outline-offset: 4px; }
 /* La maqueta manda: se sale hacia el margen de la derecha y nunca pide más alto que la pantalla. */
 .in-escena { min-width: 0; margin-right: calc(-1 * clamp(0px, (100vw / var(--z, 1) - 1280px) / 2, 90px)); }
 .in-escena #ancla-marca { width: min(100%, (100svh / var(--z, 1) - 218px) * 1.163); margin-inline: auto; }

@@ -13,7 +13,7 @@ interface Ficha { slug: string; nombre: string; detalle: string; tam: [number, n
 const EN_LA_PLAZA: Record<string, string> = { pelota: "pichanga", ajedrez: "ajedrez", volantin: "volantines" };
 
 /** La plaza: tocar la pelota, el tablero o el volantín trae su juego al frente de la fila. */
-export function Plaza({ juegos }: { juegos: Ficha[] }) {
+export function Plaza({ juegos, total }: { juegos: Ficha[]; total: number }) {
     const fila = useRef<HTMLUListElement>(null), [elegido, setElegido] = useState<string | null>(null);
     const traer = (pieza: string) => {
         const slug = EN_LA_PLAZA[pieza], f = fila.current, li = slug ? f?.querySelector<HTMLElement>(`[data-juego="${slug}"]`) : null;
@@ -26,8 +26,8 @@ export function Plaza({ juegos }: { juegos: Ficha[] }) {
                 <Maqueta nombre="plaza" className="par-maqueta" onPieza={traer} />
                 <div className="par-texto">
                     <Letrero id="ju-titulo" lineas={["Una pausa", "en la plaza"]} tope={104} className="par-titulo" />
-                    <p>{juegos.length} juegos sin instalar nada: a solas, contra un bot o con alguien por enlace.</p>
-                    <p className="par-acciones"><Link className="boton lleno" href="/juegos">Elegir un juego</Link></p>
+                    <p>Se juegan sin instalar nada: a solas, contra un bot o con alguien por enlace.</p>
+                    <p className="par-acciones"><Link className="boton lleno" href="/juegos">Ver los {total} juegos</Link></p>
                 </div>
             </div>
             <ul className="ju-fila" ref={fila} aria-label="Juegos" tabIndex={0}>

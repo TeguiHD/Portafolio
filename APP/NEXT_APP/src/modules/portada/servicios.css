@@ -1,0 +1,19 @@
+/* Los servicios en la portada: filas que se tocan enteras, sin cajas. */
+.ps-rejilla { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px 64px; align-items: start; }
+.ps-quien { margin: 26px 0 0; max-width: 40ch; font-size: 19px; line-height: 1.5; color: var(--mut); }
+.ps-quien a { color: var(--txt); text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; white-space: nowrap; }
+.ps-quien a:hover { text-decoration-color: currentColor; }
+.ps-filas { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea-2); }
+.ps-filas li { border-bottom: 1px solid var(--linea-2); }
+.ps-filas a { display: block; padding: 20px 0; color: var(--txt); text-decoration: none; }
+.ps-filas b { display: block; font-size: 25px; font-weight: 800; font-stretch: 100%; line-height: 1.15; transition: font-stretch .35s var(--curva); }
+.ps-filas a:hover b { font-stretch: 112%; }
+.ps-filas span { display: block; margin-top: 6px; font-size: 17px; line-height: 1.45; color: var(--mut); }
+.ps-filas a:focus-visible, .ps-quien a:focus-visible { outline: 3px solid var(--txt); outline-offset: 4px; }
+@media (max-width: 900px) {
+  .ps-rejilla { grid-template-columns: minmax(0, 1fr); }
+  .ps-quien { margin-top: 18px; font-size: 17.5px; }
+  .ps-filas b { font-size: 21px; }
+  .ps-filas span { font-size: 16px; }
+  .ps-filas a { padding: 16px 0; }
+}
