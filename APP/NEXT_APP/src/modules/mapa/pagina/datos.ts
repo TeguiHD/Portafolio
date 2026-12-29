@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { abreGz } from "@/lib/abrir-gz";
 import { nodoDe } from "../capas";
 import type { Comunas } from "../geo";
 import type { Formas } from "./zonas";
@@ -45,7 +46,7 @@ const guardados = new Map<string, Promise<Campo>>();
 export function campo(t: CabeceraTiempo, k: ClaveCapa, h: number): Promise<Campo> {
     const ruta = `/api/mapa/tiempo?v=${t.v}&k=${k}&h=${h}`, ya = guardados.get(ruta);
     if (ya) return ya;
-    const p = fetch(ruta).then(async (r) => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return abreCampo(t, t.capas.find((c) => c.k === k)!, await r.arrayBuffer()); });
+    const p = fetch(ruta).then(async (r) => { if (!r.ok) throw new Error(`${k}: ${r.status}`); return abreCampo(t, t.capas.find((c) => c.k === k)!, (await abreGz(r)).buffer); });
     guardados.set(ruta, p);
     p.catch(() => guardados.delete(ruta));
     if (guardados.size > 80) guardados.delete(guardados.keys().next().value!);

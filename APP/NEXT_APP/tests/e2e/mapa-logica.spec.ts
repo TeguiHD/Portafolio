@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { brotliDecompressSync, gunzipSync, gzipSync } from "node:zlib";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { GET as rutaBase } from "../../src/app/api/mapa/base/[z]/[x]/[y]/route";
 import { GET as rutaTiempo } from "../../src/app/api/mapa/tiempo/route";
 import { CAPAS, capa, leerCapa, nodoDe, valorEn } from "../../src/modules/mapa/capas";
@@ -102,24 +102,23 @@ test("pronóstico: un rechazo de verdad es una falla, y una hora que no es la pe
 });
 test("pronóstico: el binario se lee con la cabecera, y el viento de un lugar se interpola entre horas", async () => {
     const t = await pedirTiempo(async (u) => { const { corrida, f } = pideDe(u); return responde(pasoGfs(corrida, f, f === 6 ? 3 : -3)); }, () => AHORA)(null), nodo = nodoDe(t.malla, -53.16, -70.91);
-    const exacto = async (k: "viento" | "lluvia", h: number | null) => { const b = (await binarioDe(t, capa(k), h, ""))!; return leerCapa(new Uint8Array(b).buffer, capa(k), t.malla, h === null ? PASOS : 1); };
+    const exacto = async (k: "viento" | "lluvia", h: number | null) => { const b = gunzipSync((await binarioDe(t, capa(k), h))!); return leerCapa(new Uint8Array(b).buffer, capa(k), t.malla, h === null ? PASOS : 1); };
     expect(valorEn(await exacto("viento", 0), capa("viento"), t.malla, 0, nodo)).toBe(14);
     expect(valorEn(await exacto("viento", 0), capa("viento"), t.malla, 0, nodo, 1)).toBe(-11); expect(valorEn(await exacto("viento", 1), capa("viento"), t.malla, 0, nodo, 1)).toBe(11);
     expect(valorEn(await exacto("lluvia", null), capa("lluvia"), t.malla, 2, nodo)).toBeCloseTo(serieDe(t, nodo)!.lluvia[2]!, 5);
-    expect(await binarioDe(t, capa("viento"), PASOS, "")).toBeNull(); expect(() => leerCapa(new ArrayBuffer(10), capa("viento"), t.malla, 1)).toThrow(/no calza/);
+    expect(await binarioDe(t, capa("viento"), PASOS)).toBeNull(); expect(() => leerCapa(new ArrayBuffer(10), capa("viento"), t.malla, 1)).toThrow(/no calza/);
     const en = vientoEn(t); expect(t.v).toBe("2026122818-003"); expect(en(-33.45, -70.66, MIN)).toEqual([14, 75, 36]); // dos tercios del camino entre las 21 y las 24 UTC
     expect(en(-27.15, -109.43, MIN)).toBeNull(); expect(en(-33.45, -70.66, MIN + 5 * 1440)).toBeNull(); expect(vientoEn(null)(-33, -70, MIN)).toBeNull();
 });
 
-test("rutas: la cabecera, cada capa comprimida según lo que acepta el navegador, un nodo, y lo que no existe", async () => {
+test("rutas: la cabecera, cada capa en un .gz, un nodo, y lo que no existe", async () => {
     const tiempo = new Reserva({ cadaMs: HORA, pedir: pedirTiempo(async (u) => { const { corrida, f } = pideDe(u); return responde(pasoGfs(corrida, f)); }) });
     (globalThis as { __mapa?: unknown }).__mapa = { tiempo, versiones: new Map() };
-    const pide = (q: string, acepta = "") => rutaTiempo(new Request(`http://x/api/mapa/tiempo${q}`, { headers: { "accept-encoding": acepta } })), c = await (await pide("")).json();
+    const pide = (q: string) => rutaTiempo(new Request(`http://x/api/mapa/tiempo${q}`)), c = await (await pide("")).json();
     expect(c).toMatchObject({ nx: 53, ny: 161, lat0: -17, lon0: -79, paso: .25, fuente: { falla: false } }); expect(c.capas).toEqual(CAPAS); expect(c.horas).toHaveLength(PASOS);
-    const crudo = Buffer.from(await (await pide(`?v=${c.v}&k=viento&h=0`)).arrayBuffer()); expect(crudo.length).toBe(53 * 161 * 2);
-    for (const [acepta, cod, abre] of [["gzip, deflate, br", "br", brotliDecompressSync], ["gzip", "gzip", gunzipSync], ["br;q=0, gzip", "gzip", gunzipSync]] as const) {
-        const r = await pide(`?v=${c.v}&k=viento&h=0`, acepta); expect(r.headers.get("content-encoding"), acepta).toBe(cod); expect(r.headers.get("vary")).toBe("Accept-Encoding"); expect(r.headers.get("cache-control")).toContain("immutable"); expect(abre(Buffer.from(await r.arrayBuffer())).equals(crudo)).toBe(true);
-    }
+    const r = await pide(`?v=${c.v}&k=viento&h=0`); expect(r.headers.get("cache-control")).toContain("immutable"); expect(gunzipSync(Buffer.from(await r.arrayBuffer())).length).toBe(53 * 161 * 2);
+    // Next quita Content-Encoding de lo que responde una ruta: si alguien vuelve a ponerlo, la página recibe un .gz que nadie abre.
+    expect(r.headers.get("content-encoding")).toBeNull(); expect(r.headers.get("content-type")).toBe("application/gzip");
     expect((await (await pide(`?v=${c.v}&nodo=3531`)).json()).horas).toEqual(c.horas);
     for (const [q, estado] of [[`?v=${c.v}`, 400], ["?v=x&k=viento", 400], [`?v=${c.v}&k=nieve`, 400], [`?v=${c.v}&k=viento&h=-1`, 400], [`?v=${c.v}&k=viento&h=17`, 404], ["?v=2020010100-003&k=viento&h=0", 404], [`?v=${c.v}&nodo=99999`, 404]] as const) expect((await pide(q)).status, q).toBe(estado);
     delete (globalThis as { __mapa?: unknown }).__mapa;

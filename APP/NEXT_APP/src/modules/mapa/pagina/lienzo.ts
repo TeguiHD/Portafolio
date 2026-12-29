@@ -4,6 +4,7 @@
  * El fondo (tierra, agua, caminos) se dibuja aparte, con margen, y mientras el mapa se mueve solo se corre o se estira esa imagen. Se rehace
  * al detenerse o cuando el margen se acaba. Los datos y los nombres se dibujan en cada cuadro.
  */
+import { abreGz } from "@/lib/abrir-gz";
 import { sinMovimiento } from "@/lib/movimiento";
 import { leeTesela, type Figura } from "./tesela";
 
@@ -305,10 +306,10 @@ export class Lienzo {
         this.teselas.set(k, t);
         if (this.teselas.size > MAX_TESELAS) this.teselas.delete(this.teselas.keys().next().value!);
         fetch(this.o.url(z, x, y), { signal: this.fin.signal })
-            .then(async (r) => { if (!r.ok && r.status !== 404) throw new Error(String(r.status)); return r.status === 200 ? new Uint8Array(await r.arrayBuffer()) : null; })
+            .then(async (r) => { if (!r.ok && r.status !== 404) throw new Error(String(r.status)); return r.status === 200 ? abreGz(r) : null; })
             .then((b) => { if (b?.length) prepara(t, leeTesela(b, CAPAS, PROPIEDADES), z); else t.vacia = true; t.lista = true; this.viejo = true; this.pinta(); })
-            // Sin red queda pendiente: se vuelve a pedir la próxima vez que haga falta.
-            .catch(() => { this.teselas.delete(k); });
+            // Si falla se vuelve a pedir, pero no antes de un rato: cada cuadro que se dibuja pregunta por ella.
+            .catch(() => { setTimeout(() => { if (this.fin.signal.aborted) return; this.teselas.delete(k); this.viejo = true; this.pinta(); }, 10_000); });
         return t;
     }
 

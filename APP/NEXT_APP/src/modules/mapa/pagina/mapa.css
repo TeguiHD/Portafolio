@@ -59,8 +59,8 @@
 /* En el teléfono el mapa se queda arriba mientras pasan las filas. */
 @media (max-width: 919px) {
   .mp { --mp-alto: 46svh; grid-template-areas: "busca" "marco" "filas"; } .mp-panel { display: contents; } .mp-busca { grid-area: busca; } .mp-marco { grid-area: marco; position: sticky; top: 0; z-index: 2; margin-inline: calc(-1 * var(--margen)); border-radius: 0; } .mp-tela:focus-visible { border-radius: 0; }
-  .mp-donde { margin-top: 2px; }
+  .mp-donde { margin-top: 2px; } .mp-zoom { top: 76px; }
 }
 @media (min-width: 920px) {
-  .mp { grid-template-columns: minmax(400px, 9fr) minmax(0, 10fr); gap: 32px; align-items: start; } .mp-marco { position: sticky; top: 16px; height: calc(100svh - 32px); min-height: 480px; }
+  .mp { grid-template-columns: minmax(400px, 9fr) minmax(0, 10fr); gap: 32px; align-items: start; } .mp-marco { position: sticky; top: 84px; height: calc(100svh - 100px); min-height: 440px; }
 }

@@ -1,4 +1,4 @@
-import { abrirGz } from "../abrir-gz";
+import { abrirGz } from "@/lib/abrir-gz";
 import { aprender, calza, conBlanco, fuerza, oir, type Aprendido, type Tecleo } from "./ataque";
 import { abrir, type Idioma } from "./idioma";
 import { golpes } from "./senal";
