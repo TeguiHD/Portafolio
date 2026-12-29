@@ -17,6 +17,14 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
+        id: "corte-al-publicar", fecha: "2026-12-29", duro: { es: "Entre 10 y 20 segundos cada vez", en: "10 to 20 seconds each time" }, commit: "02b938c0",
+        titulo: { es: "El sitio se cortaba cada vez que publicaba una versión nueva", en: "The site went down every time I released a new version" },
+        paso: { es: "Quien entraba justo en ese momento veía un error. No sé desde cuándo pasaba.", en: "Anyone arriving at that moment saw an error. I do not know when it started." },
+        causa: { es: "La versión anterior se apagaba antes de que la nueva pudiera responder, y nada medía ese rato.", en: "The old version was switched off before the new one could respond, and nothing measured that gap." },
+        cambio: { es: "La anterior sigue atendiendo hasta que la nueva responde. En la primera publicación así, 1.017 pedidos seguidos tuvieron respuesta; dos tardaron más de 3 segundos.", en: "The old one keeps serving until the new one responds. In the first release done this way, 1,017 requests in a row were answered; two took over 3 seconds." },
+        vigila: { archivo: "APP/NEXT_APP/scripts/pulso.mjs", que: { es: "Mientras sale una versión, un programa pide una página cada segundo y anota los segundos sin respuesta.", en: "While a release goes out, a script requests a page every second and records the seconds without a response." } },
+    },
+    {
         id: "reflejos", fecha: "2026-12-28", duro: { es: "Duró menos de un día", en: "Lasted less than a day" }, commit: "eb3ca1d5",
         titulo: { es: "El mapa mostraba fuego donde había paneles solares", en: "The map showed fire where there were solar panels" },
         paso: { es: "En el desierto de Atacama, el sol reflejado en los paneles aparecía como focos de calor.", en: "In the Atacama desert, sunlight reflected off the panels showed up as hotspots." },
