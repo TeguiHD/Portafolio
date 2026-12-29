@@ -44,7 +44,7 @@ export function pintaGraves(graves: readonly Grave[]): Pintura {
                 copias(m, g.la, g.lo, r, (x, y) => {
                     c.beginPath(); c.moveTo(x, y - r); c.lineTo(x + r, y); c.lineTo(x, y + r); c.lineTo(x - r, y); c.closePath();
                     c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = m.colores.tierra; c.stroke();
-                    c.fillStyle = g.nivel === 3 ? m.colores.roja : m.colores.amarilla; c.fill();
+                    c.fillStyle = g.nivel === 3 ? m.colores.roja : m.colores.naranja; c.fill();
                 });
             }
         },

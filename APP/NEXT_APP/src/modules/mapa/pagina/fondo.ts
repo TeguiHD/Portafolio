@@ -10,7 +10,7 @@ import type { Marco } from "../rotulos";
 import type { Almacen, Tesela } from "./almacen";
 import { LADO, pintaAgua, pintaCasas, pintaLimites, pintaSuelo, pintaVias, type Dibujo } from "./calles";
 
-export const TONOS = ["mar", "tierra", "verde", "via", "calle", "limite", "nombre", "velo", "fuego", "brasa", "sismo", "agua", "luz", "aire", "viento", "azul", "amarilla", "roja", "marca", "tinta", "borde", "avenida", "pista", "casa", "arena", "hielo", "salud", "tren", "rio", "apagado"] as const;
+export const TONOS = ["mar", "tierra", "verde", "via", "calle", "limite", "nombre", "velo", "fuego", "brasa", "sismo", "agua", "luz", "aire", "viento", "azul", "amarilla", "naranja", "roja", "marca", "tinta", "borde", "avenida", "pista", "casa", "arena", "hielo", "salud", "tren", "rio", "apagado"] as const;
 export type Tono = (typeof TONOS)[number];
 export type Colores = Record<Tono, string>;
 /** Lo que necesita quien dibuja en el fondo. No es el mapa que se mueve: es donde estaba al empezar a dibujar. */

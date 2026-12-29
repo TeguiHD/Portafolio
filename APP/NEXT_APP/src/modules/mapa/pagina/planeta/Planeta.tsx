@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type RefObject } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type RefObject } from "react";
 import { sinCortes } from "@/lib/sin-cortes";
 import { km } from "../../geo";
 import type { DeTiempo } from "../../planeta/tiempo-capas";
@@ -8,12 +8,13 @@ import type { Vigente } from "../../planeta/tipos";
 import type { Minuto } from "../../tipos";
 import { DE_CERCA, escribeMundo, escribePunto, leeMundo } from "../enlace";
 import { BAJANDO, cuando, deAhora } from "../filas";
+import { Lista } from "../Filtros";
 import type { Escala } from "../Horas";
 import type { Lienzo, Pintura } from "../lienzo";
 import type { Campo } from "../malla";
 import { pintaCampoMundo, pintaFlechas, RAMPA_LLUVIA, RAMPA_TEMPERATURA_MUNDO } from "../pinturas";
 import { campoMundo, traeCuadro, useCampoMundo, usePlaneta, useTiempoMundo } from "./datos";
-import { diceTiempo, enTiraMundo, esDeTiempo, filasDelMundo, itemCerca, NOMBRES_MUNDO, REGIONES, type FilaMundo, type Item, type VerMundo } from "./filas";
+import { diceTiempo, esDeTiempo, filasDelMundo, itemCerca, type FilaMundo, type Item, type VerMundo } from "./filas";
 import { FocosMundo } from "./focos";
 import { pintaCortes, pintaGraves, pintaSismosMundo } from "./pinturas";
 import "./planeta.css";
@@ -21,12 +22,6 @@ import "./planeta.css";
 /** Desde aquí se ven a la vez América, África, Europa y casi toda Asia. */
 const MUNDO = { la: 20, lo: 20, z: 1 };
 const ahoraMin = () => Math.floor(Date.now() / 60_000);
-
-/** Qué parte del mundo se ve, para las tiras: de oeste a este. Si la vista cruza el borde del mapa, se marca el lado que más se ve. */
-export function marcaVista(p: HTMLElement, m: Lienzo): void {
-    const a = enTiraMundo(m.aMundo(0, 0)[1]), b = enTiraMundo(m.aMundo(m.w, 0)[1]), todo = m.w >= m.escala, [d, h] = todo ? [0, 1] : a <= b ? [a, b] : 1 - a > b ? [a, 1] : [0, b];
-    p.style.setProperty("--w0", d.toFixed(4)); p.style.setProperty("--w1", h.toFixed(4));
-}
 
 /** Un punto exacto: escrito, de un enlace, tocado de cerca o el de quien mira. */
 export interface Punto { la: number; lo: number; z: number; /** Su nombre, si se eligió de una lista. */ n?: string; /** Radio en metros, si lo dio el equipo de la persona. */ gps?: number }
@@ -149,52 +144,35 @@ const deTsunami = (a: Vigente, ahora: Minuto) => `${a.titulo} de ${a.de}, emitid
 
 export const Tsunamis = ({ avisos }: { avisos: readonly Vigente[] }) => avisos.map((a) => <p key={a.id} className="mp-tsunami">{sinCortes(deTsunami(a, ahoraMin()))} <a href={a.enlace} target="_blank" rel="noopener noreferrer">Leer el boletín</a>. <b>En Chile, sigue al <a href="https://www.snamchile.cl/" target="_blank" rel="noopener noreferrer">SHOA</a> y a <a href="https://senapred.cl/" target="_blank" rel="noopener noreferrer">SENAPRED</a>. <a href="/emergencia">Qué hacer</a></b></p>);
 
-/** Lo que va bajo el título: el aviso de tsunami si hay uno, las cuatro filas y la lista de la elegida. */
-export function Planeta({ mundo, esquina }: { mundo: Mundo; /** Las calles que se cruzan en el punto elegido, si se vieron. */ esquina: string }) {
-    const id = useId(), [todas, setTodas] = useState<VerMundo | null>(null), { ver, elegido } = mundo, ahora = ahoraMin();
-    /** Tocar una raya de la tira lleva a lo que marca. */
-    const tocaTira = (f: FilaMundo, e: MouseEvent) => {
-        const c = (e.target as HTMLElement).closest(".mp-tira")?.getBoundingClientRect();
-        if (!c || !e.clientX) return;
-        const p = (e.clientX - c.left) / c.width, i = itemCerca(f.items, (x) => Math.abs(enTiraMundo(x.lo) - p) * c.width, 14);
-        if (i) mundo.elige(i);
-    };
+/** De dónde sale lo que se ve, y de cuándo es. Va en la franja bajo el mapa; si ahí están las horas, al final de la lista. */
+export function OrigenMundo({ mundo }: { mundo: Mundo }) {
+    const f = mundo.filas.find((x) => x.id === mundo.ver), ahora = ahoraMin();
+    return f ? <p className="mp-origen">{f.origen.url ? <a href={f.origen.url} target="_blank" rel="noopener noreferrer">{f.origen.n}</a> : f.origen.n}{f.hasta !== null ? `, ${f.calculado ? `calculado ${cuando(f.hasta, ahora)}` : `dato de ${cuando(f.hasta, ahora).replace(/^a /, "")}`}` : ""}</p> : null;
+}
+
+/** Lo que se sabe de lo elegido: el lugar o el punto, si hay uno, y la lista. */
+export function DetalleMundo({ mundo, esquina, ubicacion }: { mundo: Mundo; /** Las calles que se cruzan en el punto elegido, si se vieron. */ esquina: string; /** Qué tan fina es, si el punto es el de quien mira. */ ubicacion: string }) {
+    const { ver, elegido } = mundo, f = mundo.filas.find((x) => x.id === ver);
+    if (!f) return null;
     return (
-        <div className="mp-mundo">
+        <div className="mp-detalle mp-mundo">
             {elegido && <p className="mp-sitio">{sinCortes(elegido.detalle)}{elegido.enlace && <> <a href={elegido.enlace.url} target="_blank" rel="noopener noreferrer">{elegido.enlace.n}</a></>}</p>}
-            {mundo.punto && (esquina || mundo.dicePunto?.detalle) && <p className="mp-sitio">{esquina && <b>{mundo.punto.gps === undefined ? "" : "Cerca de "}{esquina}. </b>}{sinCortes(mundo.dicePunto!.detalle)}</p>}
-            <Tsunamis avisos={mundo.avisos} />
-            <fieldset className="mp-filas">
-                <legend className="mp-oculto">Qué ver en el mapa del mundo</legend>
-                {mundo.filas.map((f) => (
-                    <Fragment key={f.id}>
-                        <label className="mp-fila" onClick={(e) => tocaTira(f, e)}>
-                            <input type="radio" name={`${id}v`} checked={ver === f.id} onChange={() => { mundo.ve(f.id); setTodas(null); }} />
-                            <span className="mp-nombre">{NOMBRES_MUNDO[f.id]}</span>
-                            <span className={f.unidad === BAJANDO ? "mp-cifra mp-baja" : "mp-cifra"}>{f.cifra !== null && <b>{f.cifra}</b>} {sinCortes(f.unidad)}</span>
-                            <span className="mp-nota">{sinCortes(f.nota)}</span>
-                            <span className="mp-tira" aria-hidden="true">{f.rayas.map((r, i) => <i key={i} data-tono={r.tono} style={{ "--p": r.p, "--a": r.alto } as CSSProperties} />)}</span>
-                        </label>
-                        {ver === f.id && (
-                            <div className="mp-zonas">
-                                {f.aviso && <p>{sinCortes(f.aviso)}</p>}
-                                {f.id === "fuego" && mundo.faltan && <p><b>Falta una parte de los focos en el mapa. Se vuelve a pedir sola.</b></p>}
-                                {f.id === "sismos" && mundo.sinTsunami && <p>{sinCortes(mundo.sinTsunami)}</p>}
-                                {f.deChile?.map((x) => <p key={x} className="mp-chile">{sinCortes(x)}</p>)}
-                                {f.regla && <p>{f.regla}: <b>{f.cuantos}</b></p>}
-                                {f.items.length > 0 && <ul>{(todas === f.id ? f.items : f.items.slice(0, 5)).map((x) => <li key={x.id}><button type="button" aria-current={elegido?.id === x.id || (f.calculado && mundo.dicePunto?.titulo === x.n) || undefined} onClick={() => mundo.elige(x)}><span>{sinCortes(x.n)}{x.chico && <small>{sinCortes(x.chico)}</small>}</span><em data-tono={f.id === "graves" ? x.tono : undefined}>{x.dice}</em></button></li>)}</ul>}
-                                {f.items.length > 5 && <button type="button" className="mp-mas" aria-expanded={todas === f.id} onClick={() => setTodas(todas === f.id ? null : f.id)}>{todas === f.id ? "Ver menos" : `Ver ${f.id === "fuego" || esDeTiempo(f.id) ? "las" : "los"} ${f.items.length}`}</button>}
-                                {f.id === "graves" && <p className="mp-llama">GDACS calcula el nivel en forma automática. No reemplaza a la autoridad de cada país.</p>}
-                                {f.id === "fuego" && <p className="mp-llama">Un foco es calor visto por satélite: puede ser una quema agrícola, un volcán o gas que arde. Que el mapa esté vacío no significa que no haya incendios.</p>}
-                                {f.fuera && <p>{sinCortes(f.fuera)}</p>}
-                                <p className="mp-origen">{f.origen.url ? <a href={f.origen.url} target="_blank" rel="noopener noreferrer">{f.origen.n}</a> : f.origen.n}{f.hasta !== null ? `, ${f.calculado ? `calculado ${cuando(f.hasta, ahora)}` : `dato de ${cuando(f.hasta, ahora).replace(/^a /, "")}`}` : ""}</p>
-                            </div>
-                        )}
-                    </Fragment>
-                ))}
-                <div className="mp-eje" aria-hidden="true">{REGIONES.map(([n, p]) => <span key={n} style={{ "--p": p } as CSSProperties}>{n}</span>)}</div>
-            </fieldset>
-            <p className="mp-avisa">Esto no es una alerta oficial: ante una emergencia, sigue a la autoridad de ese país. Las horas son de Chile.</p>
+            {mundo.punto && (esquina || ubicacion || mundo.dicePunto?.detalle) && <p className="mp-sitio">{esquina && <b>{mundo.punto.gps === undefined ? "" : "Cerca de "}{esquina}. </b>}{sinCortes(mundo.dicePunto?.detalle ?? "")}{ubicacion && ` ${ubicacion} Tu punto no sale de tu equipo.`}</p>}
+            <div className="mp-zonas" key={f.id}>
+                <p className={f.unidad === BAJANDO ? "mp-dice mp-baja" : "mp-dice"}>{f.cifra !== null && <b>{f.cifra}</b>} {sinCortes(f.unidad)}</p>
+                {f.nota && <p className="mp-nota">{sinCortes(f.nota)}</p>}
+                {f.aviso && <p>{sinCortes(f.aviso)}</p>}
+                {f.id === "fuego" && mundo.faltan && <p><b>Falta una parte de los focos en el mapa. Se vuelve a pedir sola.</b></p>}
+                {f.id === "sismos" && mundo.sinTsunami && <p>{sinCortes(mundo.sinTsunami)}</p>}
+                {f.deChile?.map((x) => <p key={x} className="mp-chile">{sinCortes(x)}</p>)}
+                {f.regla && <p className="mp-regla">{f.regla}: <b>{f.cuantos}</b></p>}
+                <Lista que={f.id === "fuego" || esDeTiempo(f.id) ? "las" : "los"} l={f.items.map((x) => ({ id: x.id, n: x.n, chico: x.chico, dice: x.dice, tono: f.id === "graves" ? x.tono : undefined, actual: elegido?.id === x.id || (f.calculado && mundo.dicePunto?.titulo === x.n), al: () => mundo.elige(x) }))} />
+                {f.id === "graves" && <p className="mp-llama">GDACS calcula el nivel en forma automática. No reemplaza a la autoridad de cada país.</p>}
+                {f.id === "fuego" && <p className="mp-llama">Un foco es calor visto por satélite: puede ser una quema agrícola, un volcán o gas que arde. Que el mapa esté vacío no significa que no haya incendios.</p>}
+                {f.fuera && <p>{sinCortes(f.fuera)}</p>}
+                {f.calculado && <OrigenMundo mundo={mundo} />}
+                <p className="mp-origen">Esto no es una alerta oficial: ante una emergencia, sigue a la autoridad de ese país. Las horas son de Chile.</p>
+            </div>
         </div>
     );
 }

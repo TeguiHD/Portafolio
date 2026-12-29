@@ -2,6 +2,7 @@
 import type { Aire, Estacion, Luz, Lugar, Minuto, Rio, Sismo } from "../tipos";
 import { desproyecta } from "../mercator";
 import { proyecta, type Caja, type Lienzo, type Pintura } from "./lienzo";
+import { dibuja } from "./glifos";
 import { lee, type Campo } from "./malla";
 
 const HORA = 60, VUELTA = Math.PI * 2;
@@ -83,7 +84,7 @@ export function pintaAire(aire: Aire, norma: number): Pintura {
 }
 
 export type Centros = ReadonlyMap<number, { n: string; la: number; lo: number }>;
-const radioLuz = (n: number) => 2.5 + Math.sqrt(n) * 0.42;
+const radioLuz = (n: number) => Math.min(16, 2.5 + Math.sqrt(n) * 0.2);
 export function pintaLuz(luz: Luz, centros: Centros): Pintura {
     const con = luz.comunas.flatMap(([k, n]) => { const c = centros.get(k); return c ? [{ ...c, clientes: n }] : []; }).sort((a, b) => b.clientes - a.clientes);
     return {
@@ -93,7 +94,7 @@ export function pintaLuz(luz: Luz, centros: Centros): Pintura {
             for (const x of con) {
                 const [px, py] = m.aPantalla(x.la, x.lo), r = radioLuz(x.clientes) * k;
                 if (!seVe(m, px, py, r)) continue;
-                c.globalAlpha = 0.45; c.fillStyle = m.colores.luz; c.beginPath(); c.arc(px, py, r, 0, VUELTA); c.fill();
+                c.globalAlpha = 0.3; c.fillStyle = m.colores.luz; c.beginPath(); c.arc(px, py, r, 0, VUELTA); c.fill();
                 c.globalAlpha = 1; c.lineWidth = 1.5; c.strokeStyle = m.colores.luz; c.stroke();
             }
         },
@@ -106,11 +107,10 @@ export function pintaRios(alertas: readonly Rio[]): Pintura {
         ocupa: (m) => orden.map((r) => caja(...m.aPantalla(r.la, r.lo), 10)),
         alto(c, m) {
             for (const r of orden) {
-                const [x, y] = m.aPantalla(r.la, r.lo), t = 8 + r.nivel;
+                const [x, y] = m.aPantalla(r.la, r.lo), radio = m.z > 7 ? 11 : 6;
                 if (!seVe(m, x, y)) continue;
-                // Gota: la forma distingue los ríos del fuego aunque no se vea el color.
-                c.beginPath(); c.moveTo(x, y - t * 1.25); c.quadraticCurveTo(x + t, y - t * 0.1, x + t * 0.72, y + t * 0.42); c.arc(x, y + t * 0.3, t * 0.73, 0.15, Math.PI - 0.15); c.quadraticCurveTo(x - t, y - t * 0.1, x, y - t * 1.25); c.closePath();
-                c.fillStyle = m.colores[(["azul", "amarilla", "roja"] as const)[r.nivel - 1]!]; c.fill(); c.lineWidth = 2; c.strokeStyle = m.colores.tierra; c.stroke();
+                punto(c, m, x, y, radio, m.colores[(["azul", "amarilla", "roja"] as const)[r.nivel - 1]!]);
+                if (radio > 8) dibuja(c, "rios", x, y, 15, m.colores.tinta);
             }
         },
     };

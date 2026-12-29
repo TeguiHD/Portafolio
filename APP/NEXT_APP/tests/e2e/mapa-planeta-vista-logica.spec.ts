@@ -36,11 +36,11 @@ const fila = (p: Planeta | null | undefined, id: (typeof DEL_MUNDO)[number]) => 
 test.describe("las filas del mundo", () => {
     test("van en orden, con su cifra, su nota y su lista en español", () => {
         const f = filasDelMundo(base, T);
-        expect(f.map((x) => x.id)).toEqual(["graves", "sismos", "fuego", "cortes", "temperatura", "viento", "lluvia"]);
+        expect(f.map((x) => x.id)).toEqual(["graves", "sismos", "cortes", "fuego", "temperatura", "viento", "lluvia"]);
         expect(f[0]).toMatchObject({ cifra: "1", unidad: "en rojo y 1 en naranjo", nota: "Sismo de magnitud 6,1 o 6,5, a 59 km de Neijiang, China" });
         expect(f[1]).toMatchObject({ cifra: "6,1 o 6,5", unidad: "el mayor de 7 días", cuantos: "2 sismos" });
-        expect(f[3]).toMatchObject({ cifra: "2", unidad: "caminos cerrados", nota: "En 3 países que lo publican. De Chile no hay fuente", cuantos: "3 caminos" });
-        expect(f[2]).toMatchObject({ cifra: "57.772", unidad: "focos de calor", nota: "En 24 horas. Donde hay más, a 200 km de Ouadda, República Centroafricana" });
+        expect(fila(base, "cortes")).toMatchObject({ cifra: "2", unidad: "caminos cerrados", nota: "En 3 países que lo publican. De Chile no hay fuente", cuantos: "3 caminos" });
+        expect(fila(base, "fuego")).toMatchObject({ cifra: "57.772", unidad: "focos de calor", nota: "En 24 horas. Donde hay más, a 200 km de Ouadda, República Centroafricana" });
     });
 
     test("cada línea dice dónde, cuándo y quién la firma si las fuentes difieren", () => {

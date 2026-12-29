@@ -234,7 +234,7 @@ test("la hora de Chile se convierte bien en verano, en invierno y al pasar la me
 });
 test("ríos: vale la lectura más nueva de cada estación, su hora es la de Chile, y un error dentro de un 200 no es «sin alertas»", async () => {
     const f = leerFilas(json("dga.json")), a = alertasDe(f); expect(f).toHaveLength(6); expect(a.map((r) => r.nivel)).toEqual([3, 1, 1]);
-    expect(a[0]).toMatchObject({ k: "04302001-3", n: "rio toro antes junta rio la laguna", c: 4106, x: .64, umbral: .6 });
+    expect(a[0]).toMatchObject({ k: "04302001-3", n: "Río Toro", en: "antes de la junta con Río la Laguna", c: 4106, x: .64, umbral: .6 });
     const crudo = 1798486200000; expect(a[0]!.t).toBe(aMinuto(crudo + 3 * HORA)); // rotulada UTC, pero es la hora de acá
     expect(alertasDe([...f, { ...f[4]!, t: a[0]!.t + 30, nivel: 0 }])).toHaveLength(2); // bajó de nivel: ya no va
     expect(() => leerFilas({ error: { code: 500, message: "x" } })).toThrow("DGA: error 500"); expect(() => leerFilas({ features: [], exceededTransferLimit: true })).toThrow(/incompleta/); expect(leerFilas({ features: [] })).toEqual([]);
@@ -242,7 +242,7 @@ test("ríos: vale la lectura más nueva de cada estación, su hora es la de Chil
     let veces = 0; expect(await pedirRios(async () => (++veces > 1 ? responde({ error: { code: 400 } }) : responde(json("dga.json"))))()).toHaveLength(3);
 });
 test("sismos: entran los de mar adentro frente a Chile y no los de Argentina lejos de la frontera ni las explosiones", () => {
-    const q = (la: number, lo: number, extra = {}) => ({ properties: { mag: 4.46, time: AHORA - HORA, type: "earthquake", ...extra }, geometry: { coordinates: [lo, la, 35.4] } });
+    const q = (la: number, lo: number, extra = {}) => ({ id: `us${la}${lo}`, properties: { mag: 4.46, time: AHORA - HORA, type: "earthquake", ...extra }, geometry: { coordinates: [lo, la, 35.4] } });
     const s = leerSismos({ features: [q(-33.1, -72.6), q(-31.5, -66.5), q(-27.5, -109.6), q(-33.1, -71.6, { type: "explosion" }), q(-33.1, -71.6, { mag: null }), q(35, 139)] }, MIN);
     expect(s).toHaveLength(2); expect(s[0]).toMatchObject({ m: 4.5, k: 35, t: MIN - 60 }); expect(s[1]!.n).toBe("Hanga Roa"); expect(() => leerSismos([], MIN)).toThrow(/sin sismos/);
 });

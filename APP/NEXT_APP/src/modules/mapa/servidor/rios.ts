@@ -1,5 +1,6 @@
 import type { Minuto, Rio } from "../tipos";
 import { aMinuto, desdeChile } from "./hora";
+import { nombreRio } from "./nombre-rio";
 import { numero, objeto, pedirJson, texto, type Pedir } from "./red";
 
 const URL_DGA = "https://rest-sit.mop.gob.cl/arcgis/rest/services/DGA/ALERTAS/MapServer/0/query";
@@ -27,7 +28,7 @@ export function leerFilas(j: unknown): Fila[] {
 /** Una estación puede venir dos veces, con lecturas de distinta media hora: vale la más nueva, aunque ya no esté en alerta. */
 export function alertasDe(filas: readonly Fila[]): Rio[] {
     const m = new Map<string, Fila>(); for (const f of filas) { const y = m.get(f.k); if (!y || f.t > y.t) m.set(f.k, f); }
-    return [...m.values()].flatMap((f): Rio[] => { const { nivel } = f; return nivel === 1 || nivel === 2 || nivel === 3 ? [{ ...f, nivel, la: Math.round(f.la * 1e4) / 1e4, lo: Math.round(f.lo * 1e4) / 1e4 }] : []; }).sort((a, b) => b.nivel - a.nivel || b.t - a.t);
+    return [...m.values()].flatMap((f): Rio[] => { const { nivel } = f; if (nivel !== 1 && nivel !== 2 && nivel !== 3) return []; const { rio, en } = nombreRio(f.n); return [{ ...f, n: rio, en, nivel, la: Math.round(f.la * 1e4) / 1e4, lo: Math.round(f.lo * 1e4) / 1e4 }]; }).sort((a, b) => b.nivel - a.nivel || b.t - a.t);
 }
 export const alDia = (rios: readonly Rio[], ahora: Minuto) => rios.filter((r) => r.t <= ahora + 60 && ahora - r.t <= 1440);
 

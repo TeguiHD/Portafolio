@@ -73,7 +73,7 @@ test("las filas dicen dónde y cuánto; sin pronóstico lo dicen, y nunca con un
     const f = (id: string, h = 2) => filasDelMundo(undefined, T, e, h).find((x) => x.id === id)!;
     expect(f("temperatura")).toMatchObject({ cifra: "41°", unidad: "en Una, Chile", nota: "Lo más frío, −45° en Tres, Rusia", regla: "Pronóstico en 7 ciudades", calculado: true }); expect(f("temperatura").items.length).toBe(10);
     expect(f("viento")).toMatchObject({ cifra: "60", unidad: "km/h en Seis" }); expect(f("lluvia")).toMatchObject({ cifra: "12", unidad: "mm en Seis", nota: "Lo que cae en 3 horas" }); expect(f("lluvia", 5)).toMatchObject({ cifra: "0", unidad: "ciudades con más de 1 mm en 3 horas", items: [] });
-    for (const [t, unidad] of [[undefined, "Bajando…"], [null, "Sin datos por ahora"], [{ ...e, estado: "sin-dato", tiempo: null, dice: "No hay." } as const, "Sin datos por ahora"]] as const) for (const x of filasDelMundo(undefined, T, t).filter((y) => ["temperatura", "viento", "lluvia"].includes(y.id))) expect(x).toMatchObject({ cifra: null, unidad, items: [], rayas: [] });
+    for (const [t, unidad] of [[undefined, "Bajando…"], [null, "Sin datos por ahora"], [{ ...e, estado: "sin-dato", tiempo: null, dice: "No hay." } as const, "Sin datos por ahora"]] as const) for (const x of filasDelMundo(undefined, T, t).filter((y) => ["temperatura", "viento", "lluvia"].includes(y.id))) expect(x).toMatchObject({ cifra: null, unidad, items: [] });
 });
 
 test("«ahora» es la hora más cercana; en la lluvia, el tramo que está pasando", () => {

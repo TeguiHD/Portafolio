@@ -5,16 +5,16 @@ import { abreGz } from "@/lib/abrir-gz";
 import { nodoDe } from "../capas";
 import type { Comunas } from "../geo";
 import type { Formas } from "./zonas";
-import type { Aire, CabeceraTiempo, ClaveCapa, Hoy, Luz, Rios, SerieTiempo, Sismos } from "../tipos";
+import type { Aire, CabeceraTiempo, ClaveCapa, Hoy, Luz, Medido, Rios, SerieTiempo, Sismos } from "../tipos";
 import { abreCampo, type Campo } from "./malla";
 
 const CADA = 5 * 60_000;
 /** Lo que falló se dice de inmediato y se vuelve a pedir solo, cada vez más espaciado. */
 const OTRA_VEZ = [15_000, 60_000], CAMPO_OTRA_VEZ = [5_000, 20_000];
-export interface Recibido { hoy?: Hoy | null; aire?: Aire | null; luz?: Luz | null; rios?: Rios | null; sismos?: Sismos | null; tiempo?: CabeceraTiempo | null }
+export interface Recibido { hoy?: Hoy | null; aire?: Aire | null; luz?: Luz | null; rios?: Rios | null; sismos?: Sismos | null; medido?: Medido | null; tiempo?: CabeceraTiempo | null }
 
 /** Escritas enteras: así se encuentran buscando, y la prueba de seguridad ve que ninguna sobra. */
-const RUTAS = { hoy: "/api/mapa/hoy", aire: "/api/mapa/aire", luz: "/api/mapa/luz", rios: "/api/mapa/rios", sismos: "/api/mapa/sismos", tiempo: "/api/mapa/tiempo" } as const;
+const RUTAS = { hoy: "/api/mapa/hoy", aire: "/api/mapa/aire", luz: "/api/mapa/luz", rios: "/api/mapa/rios", sismos: "/api/mapa/sismos", medido: "/api/mapa/medido", tiempo: "/api/mapa/tiempo" } as const;
 
 async function pide<T>(ruta: string, s: AbortSignal): Promise<T> {
     const r = await fetch(ruta, { signal: s });

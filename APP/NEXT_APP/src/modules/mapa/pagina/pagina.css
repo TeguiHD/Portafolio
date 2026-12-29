@@ -1,11 +1,15 @@
-.pagina-mapa { padding-block: 108px 72px; } .pagina-mapa > nav { max-width: none; margin: 0; padding: 0; }
-@media (max-width: 899px) { .pagina-mapa { padding-top: 84px; } }
-.viva .pagina-mapa h1 { margin: 6px 0 14px; font-size: clamp(34px, 5vw, 46px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
-.pagina-mapa .mapa-antes { margin: -6px 0 14px; } .mapa-antes a { color: var(--acento); }
-.pagina-mapa section { max-width: 760px; margin-top: 56px; line-height: 1.6; content-visibility: auto; contain-intrinsic-size: auto none auto 1900px; }
-.viva .pagina-mapa h2#fuentes { margin: 0 0 12px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
-.pagina-mapa section > p { margin: 0 0 10px; }
-.pagina-mapa dl { margin: 22px 0; } .pagina-mapa dl > div { display: grid; grid-template-columns: 8em minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--linea); }
-.pagina-mapa dt { font-weight: 700; } .pagina-mapa dd { margin: 0; color: var(--mut); } .pagina-mapa section a { color: var(--acento); } .pagina-mapa section :is(p, dd) a { text-decoration: underline; text-underline-offset: 3px; }
-@media (max-width: 599px) { .pagina-mapa dl > div { grid-template-columns: 1fr; } }
-.pagina-mapa dd details { margin-top: 4px; } .pagina-mapa dd summary { width: fit-content; padding: 10px 0; cursor: pointer; color: var(--acento); } .pagina-mapa dd ul { margin: 0; padding: 0; list-style: none; } .pagina-mapa dd li { padding: 4px 0; }
+.pagina-mapa { padding-bottom: 72px; } .mp-cabeza > nav { max-width: none; margin: 0 0 6px; padding: 0; }
+.pagina-mapa section { padding-top: 64px; line-height: 1.6; }
+.viva .pagina-mapa h2#fuentes { margin: 0 0 16px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; }
+.pagina-mapa section > :is(p, details) { max-width: 760px; } .pagina-mapa section > p { margin: 14px 0 0; }
+.pagina-mapa section a { color: var(--acento); } .pagina-mapa section :is(p, dd, td) a { text-decoration: underline; text-underline-offset: 3px; }
+.mp-fuentes { width: 100%; border-collapse: collapse; font-size: 15.5px; line-height: 1.45; font-variant-numeric: tabular-nums; } .mp-fuentes :is(th, td) { padding: 11px 18px 11px 0; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; white-space: nowrap; }
+.mp-fuentes thead th { color: var(--mut); font-size: 14px; font-weight: 600; } .mp-fuentes tbody th { font-weight: 700; } .mp-fuentes tbody .mp-glifo { display: inline-block; margin-right: 9px; vertical-align: -4px; } .mp-fuentes td:nth-child(2) { width: 100%; white-space: normal; } .mp-fuentes small { display: block; color: var(--mut); font-size: 14.5px; } .mp-fuentes :is(th, td):last-child { min-width: 7em; padding-right: 0; }
+.pagina-mapa section > details { border-bottom: 1px solid var(--linea); } .pagina-mapa section > p + details { margin-top: 22px; border-top: 1px solid var(--linea); } .pagina-mapa summary { padding: 14px 0; font-weight: 650; cursor: pointer; }
+.pagina-mapa dl { margin: 0 0 18px; } .pagina-mapa dl > div { display: grid; grid-template-columns: 9em minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--linea); }
+.pagina-mapa dt { font-weight: 700; } .pagina-mapa dd { margin: 0; color: var(--mut); } .pagina-mapa dd ul { margin: 6px 0 0; padding: 0; list-style: none; } .pagina-mapa dd li { padding: 3px 0; }
+@media (max-width: 699px) {
+  .pagina-mapa dl > div { grid-template-columns: 1fr; }
+  .mp-fuentes thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .mp-fuentes tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--linea); } .mp-fuentes :is(th, td) { padding: 0; border: 0; }
+  .mp-fuentes td:nth-child(2) { grid-area: 2 / 1 / auto / -1; width: auto; } .mp-fuentes td:nth-child(3) { display: none; } .mp-fuentes td:last-child { grid-area: 1 / 2; min-width: 0; color: var(--mut); }
+}

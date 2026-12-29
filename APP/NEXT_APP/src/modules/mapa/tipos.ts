@@ -49,8 +49,20 @@ export interface SerieTiempo {
     viento: number[]; rumbo: number[]; rafaga: number[]; temperatura: number[]; humedad: number[]; lluvia: number[];
 }
 
+// — Lo que miden los aeropuertos —
+export interface Medicion {
+    /** Código del aeropuerto: su lugar está en datos/estaciones.ts. */
+    k: string; t: Minuto;
+    /** Grados, y viento y ráfaga en km/h. Null si esa lectura no lo trae. */
+    c: number | null; v: number | null; r: number | null;
+    /** De dónde viene el viento, en grados. Null si es variable o hay calma. */
+    d: number | null;
+    x: "" | "lluvia" | "nieve" | "tormenta" | "niebla";
+}
+export interface Medido { hecho: Minuto; fuente: Fuente; estaciones: Medicion[] }
+
 // — Sismos —
-export interface Sismo { t: Minuto; m: number; /** Profundidad en km. */ k: number; la: number; lo: number; n: string; d: number; /** Personas a menos de 50 km del epicentro, sin contar la profundidad. */ g?: number | null }
+export interface Sismo { t: Minuto; m: number; /** Quién lo calculó: «CSN», «USGS»… */ s?: string; /** Profundidad en km. */ k: number; la: number; lo: number; n: string; d: number; /** Personas a menos de 50 km del epicentro, sin contar la profundidad. */ g?: number | null }
 export interface Sismos { hecho: Minuto; fuente: Fuente; sismos: Sismo[] }
 
 // — Aire —
@@ -76,7 +88,7 @@ export interface Luz {
 
 // — Ríos —
 export interface Rio {
-    k: string; n: string; la: number; lo: number; c: number;
+    k: string; /** El río, y dónde se mide. */ n: string; en?: string; la: number; lo: number; c: number;
     /** 1 azul, 2 amarilla, 3 roja, según la leyenda del servicio de la DGA. */
     nivel: 1 | 2 | 3;
     /** Lectura y umbral. La fuente no declara la unidad. */

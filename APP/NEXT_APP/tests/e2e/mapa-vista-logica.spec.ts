@@ -34,8 +34,8 @@ test("coordenadas: se leen como las copia la gente, de cualquier parte; sin sign
 
 test("enlace: lo que se comparte abre lo mismo, y uno mal escrito abre el mapa de siempre", () => {
     for (const v of [{ ver: "luz", en: { la: -33.45, lo: -70.67 }, paso: 0, fechas: null, fondo: "relieve" }, { ver: "lluvia", en: null, paso: 4, fechas: null, fondo: "gente" }, { ver: "fuego", en: null, paso: 0, fechas: null, fondo: "relieve" }] as const) expect(leeEnlace(escribeEnlace(v))).toEqual(v);
-    expect(escribeEnlace({ ver: "fuego", en: null, paso: 0, fechas: null, fondo: "relieve" })).toBe("");
-    for (const h of ["", "#", "#ver=<script>&en=9,9&h=-3", "#h=1e9", "#fondo=nada-de-esto", "#en=-33"]) expect(leeEnlace(h), h).toEqual({ ver: "fuego", en: null, paso: 0, fechas: null, fondo: "relieve" });
+    expect(escribeEnlace({ ver: "todo", en: null, paso: 0, fechas: null, fondo: "relieve" })).toBe(""); expect(escribeEnlace({ ver: "fuego", en: null, paso: 0, fechas: null, fondo: "relieve" })).toBe("#ver=fuego");
+    for (const h of ["", "#", "#ver=<script>&en=9,9&h=-3", "#h=1e9", "#fondo=nada-de-esto", "#en=-33"]) expect(leeEnlace(h), h).toEqual({ ver: "todo", en: null, paso: 0, fechas: null, fondo: "relieve" });
 });
 
 test("zonas: solo se encienden las comunas con algo activo, de mayor a menor", () => {
@@ -67,7 +67,7 @@ test("cada indicador dice de dónde sale, con un enlace a su página oficial", (
 });
 
 test("enlace: de cerca guarda el acercamiento y el punto a un metro; de lejos, no", () => {
-    const v = { ver: "fuego", en: { la: -33.43721, lo: -70.65052, z: 16 }, paso: 0, fechas: null, fondo: "relieve" } as const;
+    const v = { ver: "todo", en: { la: -33.43721, lo: -70.65052, z: 16 }, paso: 0, fechas: null, fondo: "relieve" } as const;
     expect(escribeEnlace(v)).toBe("#en=-33.43721,-70.65052&z=16"); expect(leeEnlace(escribeEnlace(v))).toEqual(v);
     for (const z of ["3", "40", "x", "15.5"]) expect(leeEnlace(`#en=-33.43721,-70.65052&z=${z}`).en, z).toEqual({ la: -33.43721, lo: -70.65052 });
 });

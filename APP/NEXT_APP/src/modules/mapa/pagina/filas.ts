@@ -1,9 +1,9 @@
 /** Las filas del panel: qué pasa hoy en Chile, un indicador por fila. */
 import { km, masCercano } from "../geo";
-import type { Aire, Fuente, Hoy, Luz, Minuto, Rios, SerieTiempo, Sismos } from "../tipos";
+import { ESTACIONES } from "../datos/estaciones";
+import type { Aire, Fuente, Hoy, Luz, Medicion, Medido, Minuto, Rios, SerieTiempo, Sismos } from "../tipos";
 import { lee, type Campo } from "./malla";
-import { mp25, RECIENTE, type Centros } from "./pinturas";
-import { perfil, rayas, type Tira } from "./tiras";
+import { mp25, type Centros } from "./pinturas";
 
 export const INDICADORES = ["fuego", "viento", "temperatura", "lluvia", "aire", "luz", "rios", "sismos"] as const;
 export type Indicador = (typeof INDICADORES)[number];
@@ -14,12 +14,16 @@ export interface Fila {
     /** Null: la fuente no contesta o el dato es de hace más de un día. Nunca se escribe como cero. */
     cifra: string | null;
     unidad: string; nota: string;
-    tira: Tira | null;
+    /** Lo que acompaña a la cifra en el filtro, donde caben un par de palabras. */
+    corta: string;
 }
 
 export interface Datos {
     hoy?: Hoy | null; aire?: Aire | null; luz?: Luz | null; rios?: Rios | null; sismos?: Sismos | null;
     viento?: Campo | null; temperatura?: Campo | null; lluvia?: Campo | null;
+    medido?: Medido | null;
+    /** Se mira una hora que todavía no llega: ahí lo medido no sirve. */
+    futura?: boolean;
 }
 type Nodo = { i: number; la: number; lo: number };
 
@@ -50,14 +54,29 @@ function cerca(centros: Centros, la: number, lo: number): string {
 
 /** Aparece tras medio segundo (mapa.css): si el dato llega antes, no alcanza a leerse. */
 export const BAJANDO = "Bajando…";
-const nada = (id: Indicador, datos: unknown): Fila => ({ id, cifra: null, unidad: datos === undefined ? BAJANDO : "Sin datos por ahora", nota: "", tira: null });
+const nada = (id: Indicador, datos: unknown): Fila => ({ id, cifra: null, unidad: datos === undefined ? BAJANDO : "Sin datos por ahora", nota: "", corta: "" });
 
 /** Lo que una fuente entregó hace más de un día ya no describe hoy. Con `falla` y sin `visto`, no hay nada que mostrar: no es un cero. */
+/** «hace 37 min», «hace 3 h». */
+export function hace(t: Minuto, ahora: Minuto): string {
+    const m = Math.max(0, ahora - t), d = Math.floor(m / 1440);
+    return m < 1 ? "ahora" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.floor(m / 60)} h` : `hace ${d} ${d === 1 ? "día" : "días"}`;
+}
+
 const VIEJO = 24 * 60;
 const alDia = <T extends { fuente: Fuente }>(x: T | null | undefined, ahora: Minuto): T | null | undefined => (x && (x.fuente.visto === null || ahora - x.fuente.visto > VIEJO) ? null : x);
 const hoyAlDia = (x: Hoy | null | undefined, ahora: Minuto) => (x && (x.fuentes.focos.visto === null || ahora - x.fuentes.focos.visto > VIEJO) ? null : x);
 /** Deja solo las fuentes que sirven para hablar de hoy. */
-export const vigentes = (d: Datos, ahora: Minuto): Datos => ({ ...d, hoy: hoyAlDia(d.hoy, ahora), aire: alDia(d.aire, ahora), luz: alDia(d.luz, ahora), rios: alDia(d.rios, ahora), sismos: alDia(d.sismos, ahora) });
+export const vigentes = (d: Datos, ahora: Minuto): Datos => ({ ...d, hoy: hoyAlDia(d.hoy, ahora), aire: alDia(d.aire, ahora), luz: alDia(d.luz, ahora), rios: alDia(d.rios, ahora), sismos: alDia(d.sismos, ahora), medido: alDia(d.medido, ahora) });
+
+/** El lugar de cada aeropuerto. La base antártica no entra en «lo más bajo»: lo sería siempre. */
+const LUGARES = new Map(ESTACIONES.map(([k, n, la, lo]) => [k, { n, la, lo }]));
+function extremos(m: Medido | null | undefined, de: (x: Medicion) => number | null): { alta: Leida; baja: Leida; n: number; t: Minuto } | null {
+    const l = (m?.estaciones ?? []).flatMap((x): Leida[] => { const s = LUGARES.get(x.k), v = de(x); return s && v !== null && s.la > -57 ? [{ x, v, n: s.n, la: s.la, lo: s.lo }] : []; });
+    return l.length ? { alta: l.reduce((a, b) => (b.v > a.v ? b : a)), baja: l.reduce((a, b) => (b.v < a.v ? b : a)), n: l.length, t: Math.max(...l.map((y) => y.x.t)) } : null;
+}
+interface Leida { x: Medicion; v: number; n: string; la: number; lo: number }
+const enAeropuertos = ({ n, t }: { n: number; t: Minuto }, ahora: Minuto) => `Medido ${hace(t, ahora)} en ${num(n)} ${n === 1 ? "aeropuerto" : "aeropuertos"}`;
 
 export function filasDeChile(d: Datos, ahora: Minuto, nodos: readonly Nodo[], centros: Centros, norma: number): Fila[] {
     const enNodos = (c: Campo) => nodos.map((n) => ({ ...n, v: c.canales === 2 ? Math.hypot(lee(c, n.la, n.lo, 0)!, lee(c, n.la, n.lo, 1)!) : lee(c, n.la, n.lo)! }));
@@ -67,45 +86,49 @@ export function filasDeChile(d: Datos, ahora: Minuto, nodos: readonly Nodo[], ce
             if (!d.hoy) return nada("fuego", d.hoy);
             const l = d.hoy.lugares, n = l.reduce((s, x) => s + x.f, 0), u = l.reduce((a, b) => (b.u > a.u ? b : a), l[0]!);
             return { id: "fuego", cifra: num(n), unidad: n === 1 ? "foco de calor" : "focos de calor", nota: n ? `El más nuevo, ${donde(u.n, u.d)}, ${cuando(u.u, ahora)}` : "El satélite no vio fuego en 24 horas",
-                tira: rayas(l, (x) => x.f, (x) => (ahora - x.u > RECIENTE ? "brasa" : "fuego")) };
+                corta: n === 1 ? "foco" : "focos" };
         },
         viento() {
+            const e = d.futura ? null : extremos(d.medido, (x) => x.v);
+            if (e) return { id: "viento", cifra: num(e.alta.v), unidad: `km/h en ${e.alta.n}`, nota: `${e.alta.x.r ? `Con ráfagas de ${num(e.alta.x.r)}. ` : ""}${enAeropuertos(e, ahora)}`, corta: "km/h" };
             if (!d.viento || !nodos.length) return nada("viento", d.viento);
             const l = enNodos(d.viento), m = extremo(l, 1);
-            return { id: "viento", cifra: num(Math.round(m.v)), unidad: "km/h", nota: `Lo más fuerte, cerca de ${cerca(centros, m.la, m.lo)}`, tira: perfil(l) };
+            return { id: "viento", cifra: num(Math.round(m.v)), unidad: "km/h", nota: `Lo más fuerte, cerca de ${cerca(centros, m.la, m.lo)}, según el pronóstico`, corta: "km/h" };
         },
         temperatura() {
+            const e = d.futura ? null : extremos(d.medido, (x) => x.c);
+            if (e) return { id: "temperatura", cifra: grados(e.alta.v), unidad: `en ${e.alta.n}`, nota: `Lo más bajo, ${grados(e.baja.v)} en ${e.baja.n}. ${enAeropuertos(e, ahora)}`, corta: "" };
             if (!d.temperatura || !nodos.length) return nada("temperatura", d.temperatura);
             const l = enNodos(d.temperatura), alta = extremo(l, 1), baja = extremo(l, -1);
-            return { id: "temperatura", cifra: grados(alta.v), unidad: `cerca de ${cerca(centros, alta.la, alta.lo)}`, nota: `La más baja, ${grados(baja.v)} cerca de ${cerca(centros, baja.la, baja.lo)}`, tira: perfil(l) };
+            return { id: "temperatura", cifra: grados(alta.v), unidad: `cerca de ${cerca(centros, alta.la, alta.lo)}`, nota: `La más baja, ${grados(baja.v)} cerca de ${cerca(centros, baja.la, baja.lo)}, según el pronóstico`, corta: "" };
         },
         lluvia() {
             if (!d.lluvia || !nodos.length) return nada("lluvia", d.lluvia);
             const l = enNodos(d.lluvia), m = extremo(l, 1), llueve = m.v >= 0.2;
-            return { id: "lluvia", cifra: llueve ? uno(m.v) : "0", unidad: "mm en 3 horas", nota: llueve ? `Lo más fuerte, cerca de ${cerca(centros, m.la, m.lo)}` : "No se espera lluvia en ninguna parte", tira: perfil(l.map((x) => ({ ...x, v: x.v < 0.2 ? 0 : x.v }))) };
+            return { id: "lluvia", cifra: llueve ? uno(m.v) : "0", unidad: "mm en 3 horas", nota: llueve ? `Lo más fuerte, cerca de ${cerca(centros, m.la, m.lo)}` : "No se espera lluvia en ninguna parte", corta: "mm" };
         },
         aire() {
             const l = d.aire?.estaciones.flatMap((e) => { const m = mp25(e); return m ? [{ e, la: e.la, lo: e.lo, v: m.x }] : []; });
             if (!l?.length) return nada("aire", d.aire);
             const sobre = l.filter((x) => x.v > norma).length, m = l.reduce((a, b) => (b.v > a.v ? b : a));
-            return { id: "aire", cifra: num(sobre), unidad: `de ${num(l.length)} estaciones sobre la norma`, nota: `Lo más alto, ${num(Math.round(m.v))} µg/m³ en ${m.e.c || m.e.n}`, tira: rayas(l, (x) => x.v, (x) => (x.v > norma ? "aire" : "leve")) };
+            return { id: "aire", cifra: num(sobre), unidad: `de ${num(l.length)} estaciones sobre la norma`, nota: `Lo más alto, ${num(Math.round(m.v))} µg/m³ en ${m.e.c || m.e.n}`, corta: "sobre la norma" };
         },
         luz() {
             if (!d.luz) return nada("luz", d.luz);
             const l = d.luz.comunas.flatMap(([k, n]) => { const c = centros.get(k); return c ? [{ ...c, v: n }] : []; }), m = l.length ? l.reduce((a, b) => (b.v > a.v ? b : a)) : null;
-            return { id: "luz", cifra: num(d.luz.total), unidad: d.luz.total === 1 ? "cliente sin luz" : "clientes sin luz", nota: m ? `${num(m.v)} en ${m.n}` : "Ninguna comuna informa cortes", tira: rayas(l, (x) => x.v, () => "luz") };
+            return { id: "luz", cifra: num(d.luz.total), unidad: d.luz.total === 1 ? "cliente sin luz" : "clientes sin luz", nota: m ? `${num(m.v)} en ${m.n}` : "Ninguna comuna informa cortes", corta: "sin luz" };
         },
         rios() {
             if (!d.rios) return nada("rios", d.rios);
             const l = d.rios.alertas, r = l.filter((x) => x.nivel === 3).length;
-            return { id: "rios", cifra: num(l.length), unidad: l.length === 1 ? "estación en alerta" : "estaciones en alerta", nota: !l.length ? "Ningún río sobre su umbral" : r ? `${r === 1 ? "Una" : num(r)} en roja` : "Ninguna en roja", tira: rayas(l, (x) => x.nivel ** 2, (x) => ["azul", "amarilla", "roja"][x.nivel - 1]!) };
+            return { id: "rios", cifra: num(l.length), unidad: l.length === 1 ? "estación en alerta" : "estaciones en alerta", nota: !l.length ? "Ningún río sobre su umbral" : r ? `${r === 1 ? "Una" : num(r)} en roja` : "Ninguna en roja", corta: "en alerta" };
         },
         sismos() {
             if (!d.sismos) return nada("sismos", d.sismos);
             const l = d.sismos.sismos;
-            if (!l.length) return { id: "sismos", cifra: "0", unidad: "sismos de 2,5 o más en 7 días", nota: "", tira: rayas([], () => 0, () => "") };
+            if (!l.length) return { id: "sismos", cifra: "0", unidad: "sismos de 2,5 o más en 7 días", nota: "", corta: "" };
             const m = l.reduce((a, b) => (b.m > a.m ? b : a));
-            return { id: "sismos", cifra: uno(m.m), unidad: "el mayor de 7 días", nota: `${mayuscula(donde(m.n, m.d))}, ${cuando(m.t, ahora)}`, tira: rayas(l, (x) => 4 ** x.m, () => "sismo") };
+            return { id: "sismos", cifra: uno(m.m), unidad: "el mayor de 7 días", nota: `${mayuscula(donde(m.n, m.d))}, ${cuando(m.t, ahora)}`, corta: "el mayor" };
         },
     };
     return INDICADORES.map((id) => una[id]());
@@ -125,62 +148,68 @@ const RUMBOS = ["del norte", "del noreste", "del este", "del sureste", "del sur"
 export const desde = (hacia: number) => RUMBOS[Math.round(((hacia + 180) % 360) / 45) % 8]!;
 
 /** Más lejos que esto, una estación de aire ya no dice nada del lugar. */
-const KM_AIRE = 50, KM_RIO = 100, KM_SISMO = 200;
+const KM_AIRE = 50, KM_RIO = 100, KM_SISMO = 200, KM_MEDIDO = 25;
 export interface Sitio { la: number; lo: number; comuna: number | null }
 
-/** Las mismas filas, sobre un lugar. La tira sigue siendo la de todo Chile: el lugar queda marcado en ella. */
+/** Las mismas filas, sobre un lugar. */
 export function filasDeLugar(chile: readonly Fila[], d: Datos, s: Sitio, serie: SerieTiempo | null | undefined, ahora: Minuto, norma: number, /** La hora elegida del pronóstico. */ hora: Minuto = ahora): Fila[] {
     const lejos = (x: { la: number; lo: number }) => km(s.la, s.lo, x.la, x.lo), i = deAhora(serie?.horas ?? [], ahora), viene = deAhora(serie?.horas ?? [], ahora, "lluvia"), elegida = hora === ahora ? -1 : (serie?.horas.indexOf(hora) ?? -1), j = elegida < 0 ? i : elegida;
     const mayor = (l: readonly number[]) => l.reduce((a, v, k) => (k >= viene && v > l[a]! ? k : a), viene);
-    const una: Record<Indicador, () => Omit<Fila, "id" | "tira">> = {
+    /** El aeropuerto que mide a la vuelta. Más lejos ya es otro clima: ahí vale el pronóstico. */
+    const alLado = (de: (x: Medicion) => number | null) => { const l = elegida >= 0 ? [] : (d.medido?.estaciones ?? []).flatMap((x) => { const s = LUGARES.get(x.k), v = de(x), k = s ? lejos(s) : Infinity; return v !== null && k <= KM_MEDIDO ? [{ x, v, k, n: s!.n }] : []; }).sort((a, b) => a.k - b.k)[0]; return Array.isArray(l) ? undefined : l; };
+    const una: Record<Indicador, () => Omit<Fila, "id">> = {
         fuego() {
             const c = masCercano(s.la, s.lo, d.hoy?.lugares ?? []);
             if (!d.hoy) return nada("fuego", d.hoy);
-            if (!c) return { cifra: "0", unidad: "focos de calor en Chile", nota: "El satélite no vio fuego en 24 horas" };
-            return { cifra: num(Math.round(c.km)), unidad: "km al foco más cercano", nota: `${mayuscula(donde(c.x.n, c.x.d))}, ${cuando(c.x.u, ahora)}` };
+            if (!c) return { cifra: "0", unidad: "focos de calor en Chile", nota: "El satélite no vio fuego en 24 horas", corta: "focos" };
+            return { cifra: num(Math.round(c.km)), unidad: "km al foco más cercano", nota: `${mayuscula(donde(c.x.n, c.x.d))}, ${cuando(c.x.u, ahora)}`, corta: "km al foco" };
         },
         viento() {
             if (!serie) return nada("viento", serie);
-            const m = mayor(serie.rafaga);
-            return { cifra: num(serie.viento[j]!), unidad: serie.viento[j]! < 3 ? "km/h" : `km/h ${desde(serie.rumbo[j]!)}`, nota: `Ráfagas de hasta ${num(Math.round(serie.rafaga[m]!))} km/h, ${cuandoSera(serie.horas[m]!, ahora)}` };
+            const m = mayor(serie.rafaga), nota = `Ráfagas de hasta ${num(Math.round(serie.rafaga[m]!))} km/h, ${cuandoSera(serie.horas[m]!, ahora)}`, e = alLado((x) => x.v);
+            if (e) return { cifra: num(e.v), unidad: e.x.d === null ? "km/h" : `km/h ${desde(e.x.d + 180)}`, nota: `${medidoEn(e)}. ${nota}, según el pronóstico`, corta: "km/h" };
+            return { cifra: num(serie.viento[j]!), unidad: serie.viento[j]! < 3 ? "km/h" : `km/h ${desde(serie.rumbo[j]!)}`, nota: `${nota}. Es pronóstico`, corta: "km/h" };
         },
         temperatura() {
             if (!serie) return nada("temperatura", serie);
             const resto = serie.temperatura.slice(i), alta = Math.max(...resto), baja = Math.min(...resto);
-            return { cifra: grados(serie.temperatura[j]!), unidad: elegida < 0 ? "ahora" : cuandoSera(serie.horas[j]!, ahora), nota: `Entre ${grados(baja)} y ${grados(alta)} en las próximas 48 horas` };
+            const nota = `Entre ${grados(baja)} y ${grados(alta)} en las próximas 48 horas`, e = alLado((x) => x.c);
+            if (e) return { cifra: grados(e.v), unidad: "ahora", nota: `${medidoEn(e)}. ${nota}, según el pronóstico`, corta: "" };
+            return { cifra: grados(serie.temperatura[j]!), unidad: elegida < 0 ? "ahora" : cuandoSera(serie.horas[j]!, ahora), nota: `${nota}. Es pronóstico`, corta: "" };
         },
         lluvia() {
             if (!serie) return nada("lluvia", serie);
             // Cada valor es la lluvia de las tres horas que terminan en esa hora.
             const resto = serie.lluvia.slice(viene), total = resto.reduce((a, b) => a + b, 0), k = resto.findIndex((v) => v >= 0.2);
-            if (elegida >= 0) return { cifra: serie.lluvia[j]! >= 0.2 ? uno(serie.lluvia[j]!) : "0", unidad: "mm en 3 horas", nota: `${total >= 0.2 ? uno(total) : "0"} mm en 48 horas` };
-            return { cifra: total >= 0.2 ? uno(total) : "0", unidad: "mm en 48 horas", nota: k < 0 ? "No se espera lluvia" : `Parte ${cuandoSera(serie.horas[viene + k]! - 180, ahora)}` };
+            if (elegida >= 0) return { cifra: serie.lluvia[j]! >= 0.2 ? uno(serie.lluvia[j]!) : "0", unidad: "mm en 3 horas", nota: `${total >= 0.2 ? uno(total) : "0"} mm en 48 horas`, corta: "mm" };
+            return { cifra: total >= 0.2 ? uno(total) : "0", unidad: "mm en 48 horas", nota: k < 0 ? "No se espera lluvia" : `Parte ${cuandoSera(serie.horas[viene + k]! - 180, ahora)}`, corta: "mm en 48 h" };
         },
         aire() {
             const c = masCercano(s.la, s.lo, d.aire?.estaciones.filter(mp25) ?? []), m = c && mp25(c.x);
             if (!d.aire) return nada("aire", d.aire);
-            if (!m || c.km > KM_AIRE) return { cifra: null, unidad: "Sin estación cerca", nota: m ? `La más próxima está a ${num(Math.round(c.km))} km` : "" };
-            return { cifra: num(Math.round(m.x)), unidad: "µg/m³ de polvo fino", nota: `${m.x > norma ? "Sobre" : "Bajo"} la norma de ${num(norma)}. Estación ${c.x.n}, a ${uno(c.km)} km` };
+            if (!m || c.km > KM_AIRE) return { cifra: null, unidad: "Sin estación cerca", nota: m ? `La más próxima está a ${num(Math.round(c.km))} km` : "", corta: "" };
+            return { cifra: num(Math.round(m.x)), unidad: "µg/m³ de polvo fino", nota: `${m.x > norma ? "Sobre" : "Bajo"} la norma de ${num(norma)}. Estación ${c.x.n}, a ${uno(c.km)} km`, corta: "µg/m³" };
         },
         luz() {
             if (!d.luz) return nada("luz", d.luz);
-            if (s.comuna === null) return { cifra: null, unidad: "", nota: "" };
+            if (s.comuna === null) return { cifra: null, unidad: "", nota: "", corta: "" };
             const n = d.luz.comunas.find(([k]) => k === s.comuna)?.[1] ?? 0;
-            return { cifra: num(n), unidad: n === 1 ? "cliente sin luz" : "clientes sin luz", nota: `De ${num(d.luz.total)} en todo Chile` };
+            return { cifra: num(n), unidad: n === 1 ? "cliente sin luz" : "clientes sin luz", nota: `De ${num(d.luz.total)} en todo Chile`, corta: "sin luz" };
         },
         rios() {
             if (!d.rios) return nada("rios", d.rios);
             const l = d.rios.alertas.map((x) => ({ x, km: lejos(x) })).filter((x) => x.km <= KM_RIO).sort((a, b) => a.km - b.km);
-            return { cifra: num(l.length), unidad: `${l.length === 1 ? "estación en alerta" : "estaciones en alerta"} a menos de ${KM_RIO} km`, nota: l[0] ? `${l[0].x.n}, a ${num(Math.round(l[0].km))} km` : "" };
+            return { cifra: num(l.length), unidad: `${l.length === 1 ? "estación en alerta" : "estaciones en alerta"} a menos de ${KM_RIO} km`, nota: l[0] ? `${l[0].x.n}, a ${num(Math.round(l[0].km))} km` : "", corta: "en alerta" };
         },
         sismos() {
             if (!d.sismos) return nada("sismos", d.sismos);
             const l = d.sismos.sismos.map((x) => ({ x, km: lejos(x) })).filter((x) => x.km <= KM_SISMO), m = l.length ? l.reduce((a, b) => (b.x.m > a.x.m ? b : a)) : null;
-            return m ? { cifra: uno(m.x.m), unidad: `el mayor a menos de ${KM_SISMO} km`, nota: `A ${num(Math.round(m.km))} km y ${num(Math.round(m.x.k))} de profundidad, ${cuando(m.x.t, ahora)}` } : { cifra: "0", unidad: `sismos a menos de ${KM_SISMO} km`, nota: "Desde magnitud 2,5, en 7 días" };
+            return m ? { cifra: uno(m.x.m), unidad: `el mayor a menos de ${KM_SISMO} km`, nota: `A ${num(Math.round(m.km))} km y ${num(Math.round(m.x.k))} de profundidad, ${cuando(m.x.t, ahora)}`, corta: "el mayor" } : { cifra: "0", unidad: `sismos a menos de ${KM_SISMO} km`, nota: "Desde magnitud 2,5, en 7 días", corta: "sismos" };
         },
     };
-    return chile.map((f) => ({ ...una[f.id](), id: f.id, tira: f.tira }));
+    return chile.map((f) => ({ ...una[f.id](), id: f.id }));
 }
+const medidoEn = (e: { n: string; k: number; x: Medicion }) => `Medido a las ${hora(e.x.t)} en el aeropuerto de ${e.n}, a ${num(Math.max(1, Math.round(e.k)))} km`;
 /** Como `cuando`, para lo que viene. */
 export function cuandoSera(m: Minuto, ahora: Minuto): string {
     const dia = (x: Minuto) => FECHA.format(x * 6e4);

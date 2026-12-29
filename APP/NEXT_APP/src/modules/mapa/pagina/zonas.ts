@@ -3,13 +3,13 @@ import type { ArchivoComunas, Comunas } from "../geo";
 import type { Minuto } from "../tipos";
 import type { Lienzo, Pintura } from "./lienzo";
 import { proyecta } from "./lienzo";
-import { cuando, desde, grados, num, uno, type Datos, type Indicador } from "./filas";
+import { cuando, desde, grados, hace, num, uno, type Datos, type Indicador } from "./filas";
 import { lee } from "./malla";
 import { mp25, type Centros } from "./pinturas";
 
 /** Viento fuerza 6 de la escala de Beaufort. */
 export const FUERZA_6 = 39;
-export const CALOR = 30, HELADA = 0, LLUEVE = 0.2;
+export const CALOR = 30, HELADA = 0, LLUEVE = 0.2, SISMO = 4;
 
 export interface Zona { comuna: number; n: string; la: number; lo: number; /** De 0 a 1, frente a la mayor. */ peso: number; dice: string; /** Personas cerca de lo que pasa: a 5 km de un foco, a 50 km de un epicentro. */ g?: number | null }
 export interface Zonas { /** De la mayor a la menor. */ lista: Zona[]; /** Lo que se cuenta como activo, para escribirlo. */ regla: string }
@@ -71,9 +71,9 @@ export function zonasDe(id: Indicador, d: Datos, c: Comunas, centros: Centros, a
             break;
         case "sismos":
             if (!d.sismos) return null;
-            regla = "Con un sismo de 2,5 o más en 7 días";
+            regla = "Con un sismo de 4 o más en 7 días";
             // Los que ocurren mar adentro no son de ninguna comuna: siguen en el mapa como círculo.
-            for (const s of d.sismos.sismos) pon(c.de(s.la, s.lo)?.c, s.m, `Magnitud ${uno(s.m)}, ${cuando(s.t, ahora)}`, s.la, s.lo, s.g);
+            for (const s of d.sismos.sismos) if (s.m >= SISMO) pon(c.de(s.la, s.lo)?.c, s.m, `${uno(s.m)} ${hace(s.t, ahora)}`, s.la, s.lo, s.g);
             break;
     }
     const lista = [...junta].map(([comuna, x]) => ({ comuna, n: centros.get(comuna)!.n, ...x })).sort((a, b) => b.v - a.v || (a.n < b.n ? -1 : 1)), tope = lista[0]?.v || 1;

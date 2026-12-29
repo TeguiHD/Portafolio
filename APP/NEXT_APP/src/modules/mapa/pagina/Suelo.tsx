@@ -13,8 +13,16 @@ export function Suelo({ fondo, falta, alElegir, relave }: { fondo: Capa; falta: 
     const id = useId(), tema = useTema(), c = CAPAS.find((x) => x.id === fondo)!, k = claveDe(fondo, tema);
     return (
         <div className="mp-suelo">
-            <label htmlFor={id}>Fondo del mapa</label>
-            <select id={id} value={fondo} onChange={(e) => alElegir(e.target.value as Capa)}>{CAPAS.map((x) => <option key={x.id} value={x.id}>{x.n}</option>)}</select>
+            <fieldset>
+                <legend>Fondo del mapa</legend>
+                <div>{CAPAS.map((x) => (
+                    <label key={x.id}>
+                        <input type="radio" name={id} value={x.id} checked={fondo === x.id} onChange={() => alElegir(x.id)} />
+                        <span className="mp-muestra" data-de={x.id} />
+                        <span>{x.n}</span>
+                    </label>
+                ))}</div>
+            </fieldset>
             <p role="status" className={fondo !== "relieve" && falta !== "nada" ? undefined : "mp-oculto"}>{fondo === "relieve" || falta === "nada" ? "" : falta === "falla" ? <b>Falta una parte de este fondo. Se vuelve a pedir sola.</b> : "Bajando el fondo."}</p>
             {k && ("escala" in k ? <p className="mp-escala"><i style={{ background: k.escala }} />{k.marcas.map((m) => <span key={m}>{m}</span>)}</p>
                 : <p className="mp-muestras">{k.muestras.map(([n, color]) => <span key={n}><i style={{ background: color }} />{n}</span>)}</p>)}

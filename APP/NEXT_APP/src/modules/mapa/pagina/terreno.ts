@@ -14,7 +14,7 @@ type RGB = readonly [number, number, number];
 
 const INE = { n: "INE, Censo 2024 (CC BY-SA 4.0)", url: "https://censo2024.ine.gob.cl/resultados/" }, COPERNICUS = { n: "Copernicus WorldDEM-30 © DLR y Airbus", url: "https://registry.opendata.aws/copernicus-dem/" };
 export const CAPAS: { id: Capa; n: string; dice?: string; fuentes: { n: string; url: string }[] }[] = [
-    { id: "nada", n: "Ninguna", fuentes: [] },
+    { id: "nada", n: "Ninguno", fuentes: [] },
     { id: "relieve", n: "Relieve", fuentes: [COPERNICUS] },
     { id: "pendiente", n: "Pendiente", dice: "Que sea empinado no dice que se vaya a derrumbar.", fuentes: [COPERNICUS] },
     { id: "arboles", n: "Árboles", dice: "Satélite de 2021. Lo cosechado antes sale sin árboles.", fuentes: [{ n: "ESA WorldCover 2021", url: "https://esa-worldcover.org/en/data-access" }, { n: "CONAF", url: "https://geoportal.cl/geoportal/catalog/44125/catastros-de-uso-de-suelo-y-vegetacion" }] },

@@ -8,8 +8,6 @@ import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import centros from "@/modules/mapa/datos/centros.json";
 import chile from "@/modules/mapa/datos/chile.json";
-import { NOMBRES, INDICADORES } from "@/modules/mapa/pagina/filas";
-import { ORIGENES } from "@/modules/mapa/pagina/fuentes";
 import { FONDOS } from "@/modules/mapa/pagina/fondos";
 import { Mapa } from "@/modules/mapa/pagina/Mapa";
 import { FUENTES as CORTES } from "@/modules/mapa/cortes/fuentes";
@@ -39,24 +37,27 @@ export default function Pagina() {
         <Esqueleto>
             <JsonLd schema={breadcrumbSchema(trail)} />
             <JsonLd schema={app} />
-            <main className="ancho pagina-mapa">
-                <Breadcrumbs trail={trail} />
-                <h1>Chile ahora</h1>
-                <p className="mapa-antes"><a href="/planeta">¿Cuánto cambió tu lugar?</a></p>
-                <Mapa contorno={chile as never} centros={centros as never} norma={NORMA_24H.mp25.limite} />
-                <section aria-labelledby="fuentes">
-                    <h2 id="fuentes">De dónde sale cada dato</h2>
-                    <p>Esto no es una alerta oficial y puede faltar un incendio. Las evacuaciones las avisa <a href="https://senapred.cl/">SENAPRED</a>. <a href="/emergencia">Qué hacer en una emergencia</a>.</p>
-                    <p>El mapa no dice hacia dónde avanzará el fuego. <a href="/decisiones#no-pasaron">Por qué</a></p>
-                    <dl>
-                        {INDICADORES.map((k) => <div key={k}><dt>{NOMBRES[k]}</dt><dd><a href={ORIGENES[k].url}>{ORIGENES[k].n}</a>. {ORIGENES[k].dice}</dd></div>)}
-                        {DEL_PLANETA.map((f) => <div key={f.n}><dt>{f.n}</dt><dd>{f.de.map((x, i) => <Fragment key={x.url}>{i ? (i === f.de.length - 1 ? " y " : ", ") : ""}<a href={x.url}>{x.n}</a></Fragment>)}. {f.dice}</dd></div>)}
-                        <div><dt>Cortes de ruta</dt><dd>Lo que informa quien administra cada camino. Las obras se cuentan aparte. De Chile todavía no hay una fuente que se pueda usar.
-                            <details><summary>Las {DE_CORTES.length} fuentes y su licencia</summary><ul>{DE_CORTES.map((f) => <li key={f.id}>{f.credito}. <a href={f.condiciones}>{f.licencia}</a></li>)}</ul></details></dd></div>
-                        <div><dt>Mapa</dt><dd>Calles y costa de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>; las de fuera de Chile las entrega <a href="https://openfreemap.org/">OpenFreeMap</a>. Límites de comunas de la <a href="https://www.bcn.cl/siit/mapas_vectoriales">Biblioteca del Congreso Nacional</a>, simplificados.</dd></div>
-                        {FONDOS.map((f) => <div key={f.n}><dt>{f.n}</dt><dd><a href={f.url}>{f.quien}</a>. {f.dice}</dd></div>)}
-                    </dl>
-                </section>
+            <main className="pagina-mapa">
+                <Mapa contorno={chile as never} centros={centros as never} norma={NORMA_24H.mp25.limite} migas={<Breadcrumbs trail={trail} />}>
+                    <p>Esto no es una alerta oficial y puede faltar un incendio. Las evacuaciones las avisa <a href="https://senapred.cl/">SENAPRED</a>. El mapa no dice hacia dónde avanzará el fuego: <a href="/decisiones#no-pasaron">por qué</a>.</p>
+                    <p>Tu ubicación se usa en tu equipo y esta página no la manda.</p>
+                    <details>
+                        <summary>Fuentes de todo el mundo</summary>
+                        <dl>
+                            {DEL_PLANETA.map((f) => <div key={f.n}><dt>{f.n}</dt><dd>{f.de.map((x, i) => <Fragment key={x.url}>{i ? (i === f.de.length - 1 ? " y " : ", ") : ""}<a href={x.url}>{x.n}</a></Fragment>)}. {f.dice}</dd></div>)}
+                            <div><dt>Cortes de ruta</dt><dd>Lo que informa quien administra cada camino. De Chile todavía no hay una fuente que se pueda usar.
+                                <ul>{DE_CORTES.map((f) => <li key={f.id}>{f.credito}. <a href={f.condiciones}>{f.licencia}</a></li>)}</ul></dd></div>
+                        </dl>
+                    </details>
+                    <details>
+                        <summary>Fuentes del mapa y sus fondos</summary>
+                        <dl>
+                            <div><dt>Mapa</dt><dd>Calles y costa de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>; las de fuera de Chile las entrega <a href="https://openfreemap.org/">OpenFreeMap</a>. Límites de comunas de la <a href="https://www.bcn.cl/siit/mapas_vectoriales">Biblioteca del Congreso Nacional</a>, simplificados.</dd></div>
+                            {FONDOS.map((f) => <div key={f.n}><dt>{f.n}</dt><dd><a href={f.url}>{f.quien}</a>. {f.dice}</dd></div>)}
+                        </dl>
+                    </details>
+                    <p><a href="/planeta">Cuánto cambió el clima donde vives</a></p>
+                </Mapa>
             </main>
         </Esqueleto>
     );
