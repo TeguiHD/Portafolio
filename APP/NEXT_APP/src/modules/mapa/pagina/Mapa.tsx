@@ -97,7 +97,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
         });
         mapa.current = m; viento.current = new Viento(aire.current!, m);
         // Fuera de pantalla no se anima nada.
-        const ve = new IntersectionObserver(([e]) => { if (e!.isIntersecting) viento.current?.sopla(viento.current.campo); else viento.current?.para(); });
+        const ve = new IntersectionObserver((es) => { if (es[es.length - 1]!.isIntersecting) viento.current?.sopla(viento.current.campo); else viento.current?.para(); });
         ve.observe(l);
         const sale = () => { panel.current?.style.removeProperty("--pasa"); if (lectura.current) lectura.current.textContent = ""; };
         l.addEventListener("pointerleave", sale);
