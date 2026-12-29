@@ -5,17 +5,21 @@
  */
 import { INDICADORES, type Indicador } from "./filas";
 import type { Fechas } from "./pasado";
+import { DEL_MUNDO, type VerMundo } from "./planeta/filas";
 import { aDia } from "./periodos";
 import { esCapa, type Capa } from "./terreno";
 
-export interface Vista { ver: Indicador; en: { la: number; lo: number } | null; /** Pasos de tres horas desde ahora. */ paso: number; /** Null: se mira ahora. */ fechas: Fechas | null; fondo: Capa }
+export interface Vista { ver: Indicador; en: { la: number; lo: number; /** Qué tan de cerca, si se miraba la calle. */ z?: number } | null; /** Pasos de tres horas desde ahora. */ paso: number; /** Null: se mira ahora. */ fechas: Fechas | null; fondo: Capa }
+
+/** Desde este nivel se ven calles: el enlace guarda el acercamiento y un punto a un metro. */
+export const DE_CERCA = 13;
 
 /** Solo Chile continental, las islas y la Antártica chilena: lo demás no tiene nada que mostrar. */
 const enRango = (la: number, lo: number) => Number.isFinite(la) && Number.isFinite(lo) && la <= -17 && la >= -90 && lo >= -110 && lo <= -53;
 
 export function leeEnlace(hash: string): Vista {
-    const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("ver") as Indicador, paso = Number(q.get("h"));
-    return { ver: INDICADORES.includes(ver) ? ver : "fuego", en: leePunto(q.get("en") ?? ""), paso: Number.isInteger(paso) && paso > 0 && paso < 64 ? paso : 0, fechas: leeFechas(q), fondo: esCapa(q.get("fondo")) ? (q.get("fondo") as Capa) : "relieve" };
+    const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("ver") as Indicador, paso = Number(q.get("h")), z = Number(q.get("z")), en = leePunto(q.get("en") ?? "");
+    return { ver: INDICADORES.includes(ver) ? ver : "fuego", en: en && Number.isInteger(z) && z >= DE_CERCA && z <= 18 ? { ...en, z } : en, paso: Number.isInteger(paso) && paso > 0 && paso < 64 ? paso : 0, fechas: leeFechas(q), fondo: esCapa(q.get("fondo")) ? (q.get("fondo") as Capa) : "relieve" };
 }
 
 function leeFechas(q: URLSearchParams): Fechas | null {
@@ -24,7 +28,7 @@ function leeFechas(q: URLSearchParams): Fechas | null {
 }
 
 export function escribeEnlace(v: Vista): string {
-    const p = [v.ver === "fuego" ? "" : `ver=${v.ver}`, v.en ? `en=${v.en.la.toFixed(4)},${v.en.lo.toFixed(4)}` : "", v.paso ? `h=${v.paso}` : "", v.fechas ? `de=${v.fechas.de}&a=${v.fechas.a}${v.fechas.contra === "anio" ? "" : `&contra=${v.fechas.contra}`}` : "", v.fondo === "relieve" ? "" : `fondo=${v.fondo}`].filter(Boolean);
+    const p = [v.ver === "fuego" ? "" : `ver=${v.ver}`, v.en ? `en=${v.en.la.toFixed(v.en.z ? 5 : 4)},${v.en.lo.toFixed(v.en.z ? 5 : 4)}${v.en.z ? `&z=${v.en.z}` : ""}` : "", v.paso ? `h=${v.paso}` : "", v.fechas ? `de=${v.fechas.de}&a=${v.fechas.a}${v.fechas.contra === "anio" ? "" : `&contra=${v.fechas.contra}`}` : "", v.fondo === "relieve" ? "" : `fondo=${v.fondo}`].filter(Boolean);
     return p.length ? `#${p.join("&")}` : "";
 }
 
@@ -49,3 +53,13 @@ export function leePunto(texto: string): { la: number; lo: number } | null {
     }
     return enRango(a, b) ? { la: a, lo: b } : null;
 }
+
+/** «Todo el mundo» va aparte: `/mapa#mundo=sismos&en=35.68,139.69`. Los enlaces que no lo traen siguen siendo los de Chile. */
+export interface VistaMundo { ver: VerMundo; en: { la: number; lo: number } | null }
+export function leeMundo(hash: string): VistaMundo | null {
+    const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("mundo") as VerMundo | null, m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(q.get("en") ?? "");
+    if (ver === null) return null;
+    const la = Number(m?.[1]), lo = Number(m?.[2]);
+    return { ver: DEL_MUNDO.includes(ver) ? ver : "graves", en: m && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { la, lo } : null };
+}
+export const escribeMundo = (v: VistaMundo): string => `#mundo=${v.ver}${v.en ? `&en=${v.en.la.toFixed(2)},${v.en.lo.toFixed(2)}` : ""}`;

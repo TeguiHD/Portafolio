@@ -1,0 +1,18 @@
+/* «Todo el mundo» en el mapa. Las filas, la lista y la tira son las de Chile (mapa.css): aquí va solo lo que cambia. */
+.mp-oculto h2 { width: max-content; }
+.mp-alcance { display: flex; flex-wrap: wrap; gap: 0 20px; min-width: 0; margin: 0 auto 0 0; padding: 0; border: 0; }
+.mp-alcance label { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; } .mp-alcance input { position: absolute; opacity: 0; pointer-events: none; }
+.mp-alcance span { padding: 2px 0; border-bottom: 2px solid transparent; color: var(--mut); font-size: 21px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; }
+.mp-alcance :checked + span { border-color: var(--acento); color: var(--txt); font-weight: 800; } .mp-alcance :focus-visible + span { outline: 3px solid var(--acento); outline-offset: 3px; border-radius: 3px; }
+@media (hover: hover) { .mp-alcance label:hover span { color: var(--txt); } }
+@media (max-width: 399px) { .mp-alcance { column-gap: 14px; } .mp-alcance span { font-size: 18px; } }
+
+/* La tira va de oeste a este: la parte que se ve y el cursor salen de la longitud. */
+.mp-mundo { --v0: var(--w0, 0); --v1: var(--w1, 1); --pasa: var(--wpasa, -9px); display: grid; gap: 10px; min-width: 0; }
+.mp-mundo .mp-filas { margin-top: 0; }
+.mp-mundo .mp-sitio a, .mp-tsunami a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.mp-tsunami { margin: 0; padding: 12px 0; border-block: 2px solid var(--mp-roja); font-size: 16px; line-height: 1.45; }
+.mp-mundo li em { flex: none; color: var(--txt); font-style: normal; } .mp-mundo li [aria-current] span { text-decoration: underline; text-underline-offset: 4px; }
+/* El mismo rombo que va en el mapa. */
+.mp-mundo li em[data-tono]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 9px; rotate: 45deg; background: var(--mp-nivel); vertical-align: 0; } .mp-mundo em[data-tono="roja"] { --mp-nivel: var(--mp-roja); } .mp-mundo em[data-tono="amarilla"] { --mp-nivel: var(--mp-amarilla); }
+.mp-avisa { margin: 0; padding: 0 12px; color: var(--mut); font-size: 15px; line-height: 1.45; }

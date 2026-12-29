@@ -29,7 +29,7 @@ async function abre(page: Page, donde = "", cambios: Record<string, unknown> = {
     const json: Record<string, unknown> = { hoy, sismos, aire, luz, rios, ...cambios };
     await page.route("**/api/mapa/**", (r) => {
         const u = new URL(r.request().url()), [, , , k = "", , hora] = u.pathname.split("/"), q = u.searchParams, capa = /^(\w+)-(\d+)\.gz$/.exec(hora ?? "");
-        if (k === "base" || k === "capa") return r.fulfill({ status: 204 });
+        if (k === "mundo" || k === "capa") return r.fulfill({ status: 204 });
         if (k === "tiempo" && capa) return r.fulfill({ contentType: "application/gzip", body: gzipSync(campo(capa[1]!, Number(capa[2]))) });
         const x = k === "tiempo" ? (q.has("nodo") ? serie : tiempo) : json[k];
         return x === null ? r.fulfill({ status: 503, body: "" }) : r.fulfill({ json: x });
@@ -105,7 +105,7 @@ test("si una fuente rechaza un pedido por un momento, se vuelve a pedir sola", a
 
 test("si el fondo no baja, no se pide sin parar", async ({ page }) => {
     const pedidas = new Map<string, number>(); await abre(page);
-    await page.route("**/api/mapa/base/**", (r) => { const u = r.request().url(); pedidas.set(u, (pedidas.get(u) ?? 0) + 1); return r.fulfill({ status: 503, body: "" }); });
+    await page.route("**/api/mapa/mundo/**", (r) => { const u = r.request().url(); pedidas.set(u, (pedidas.get(u) ?? 0) + 1); return r.fulfill({ status: 503, body: "" }); });
     await elige(page, "Viento").check({ force: true }); for (let i = 0; i < 4; i++) { await page.getByRole("button", { name: "Acercar" }).click(); await page.waitForTimeout(400); }
     expect(pedidas.size).toBeGreaterThan(0); expect(Math.max(...pedidas.values())).toBe(1);
 });
@@ -139,6 +139,10 @@ for (const ancho of [320, 390, 768, 1280]) test(`a ${ancho} px cabe y nada se co
     await page.setViewportSize({ width: ancho, height: 800 }); await abre(page); await expect(zonas(page)).toHaveCount(2);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(await page.locator(".mp-nombre, .mp-cifra, .mp-nota, .mp-donde h2").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]);
+    // Con un lugar elegido hay más en la misma línea: ni el panel ni sus botones se salen del margen, y el texto del botón queda al centro.
+    await page.goto("/mapa#en=-20.2133,-70.1524"); await expect(lugar(page)).toHaveText("Iquique");
+    expect(await page.locator(".mp-donde > *, .mp-filas, .mp-suelo").evaluateAll((l) => { const m = document.querySelector("h1")!.getBoundingClientRect().left; return l.filter((e) => e.getBoundingClientRect().right > innerWidth - m + 1).map((e) => e.className); })).toEqual([]);
+    expect(await page.locator(".mp-donde .boton").evaluate((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), b = e.getBoundingClientRect(); return Math.abs(t.left - b.left - (b.right - t.right)); })).toBeLessThan(2);
 });
 
 test("el fondo se elige, viaja en el enlace y si le falta una parte lo dice: un hueco no es «aquí no hay nada»", async ({ page }) => {
@@ -156,7 +160,7 @@ test("el fondo se elige, viaja en el enlace y si le falta una parte lo dice: un 
 });
 
 test("con los relaves de fondo, tocar uno dice cuál es sin decir si es seguro", async ({ page }) => {
-    await page.route("**/mapa/relaves.json", (r) => r.fulfill({ json: [["Tranque Uno", "La Faena", "Taltal", "Abandonado", 1_250_000, -37.2, -71.6]] }));
+    await page.route("**/mapa/relaves.json", (r) => r.fulfill({ json: [["Tranque Uno", "La Faena", "Taltal", "Abandonado", 1_250_000, -39.4, -71.6]] }));
     await abre(page, "#fondo=relaves");
     const panel = page.locator(".mp-suelo"), tela = page.locator(".mp-tela");
     await expect(panel).toContainText("Toca un cuadrado");
@@ -164,4 +168,22 @@ test("con los relaves de fondo, tocar uno dice cuál es sin decir si es seguro",
     const c = (await tela.boundingBox())!;
     await expect(async () => { await tela.click({ position: { x: c.width / 2, y: c.height / 2 } }); await expect(panel).toContainText("Tranque Uno, faena La Faena, en Taltal. Abandonado, con 1,3 millones de m³ autorizados.", { timeout: 1000 }); }).toPass({ timeout: 15_000 });
     await expect(panel.getByRole("link", { name: "Hasta dónde llega un derrame" })).toHaveAttribute("href", "/investigacion/relaves"); await expect(panel).toContainText("no dice si es seguro");
+});
+
+test("«saltar al contenido» no borra la vista que se había elegido", async ({ page }) => {
+    await abre(page, "#ver=luz&en=-33.45000,-70.66000&z=15"); await expect(lugar(page)).toHaveText("Santiago"); await expect(elige(page, "Luz")).toBeChecked();
+    await page.evaluate(() => { location.hash = "contenido"; }); await page.waitForTimeout(300);
+    await expect(lugar(page)).toHaveText("Santiago"); await expect(elige(page, "Luz")).toBeChecked();
+});
+
+test("de cerca se dice la esquina con las calles que el mapa ya bajó, y el enlace guarda el punto exacto", async ({ page }) => {
+    test.skip(!(await page.request.get("/api/mapa/mundo/calles/14/4976/9811.gz")).ok(), "este servidor no tiene los mapas de calles");
+    await page.goto("/mapa#en=-33.43721,-70.65052&z=16"); await expect(lugar(page)).toHaveText("Santiago");
+    await expect(page.locator(".mp-sitio b")).toHaveText(/21 de Mayo/, { timeout: 15_000 }); expect(new URL(page.url()).hash).toBe("#en=-33.43721,-70.65052&z=16");
+});
+
+test("fuera de Chile, de cerca, dice que ahí no hay calles", async ({ page }) => {
+    await page.route("**/api/mapa/mundo/**", (r) => (/\/calles\/([89]|1\d)\//.test(r.request().url()) ? r.fulfill({ status: 404, body: "" }) : r.continue()));
+    await page.goto("/mapa#en=-33.43721,-70.65052&z=16"); await expect(page.locator(".mp-sin")).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "Todo Chile" }).click(); await expect(page.locator(".mp-sin")).toBeHidden();
 });

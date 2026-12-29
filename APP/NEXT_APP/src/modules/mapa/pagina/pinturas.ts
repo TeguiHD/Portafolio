@@ -152,7 +152,8 @@ export function pintaCampo(campo: Campo, rampa: Rampa, soloChile = false): Pintu
     c2.putImageData(img, 0, 0);
     return {
         bajo(c, l) {
-            const [ax, ay] = l.aPantalla(m.lat0, m.lon0), [bx, by] = l.aPantalla(sur, este);
+            // El ancho sale de los grados y no de la otra esquina: con el mundo dando la vuelta, esa podría caer en la copia de al lado.
+            const [cx] = l.aPantalla(m.lat0, (m.lon0 + este) / 2), ancho = ((este - m.lon0) / 360) * l.escala, ax = cx - ancho / 2, bx = ax + ancho, ay = l.aPantalla(m.lat0, m.lon0)[1], by = l.aPantalla(sur, m.lon0)[1];
             if (soloChile) l.recortaChile(c);
             c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; c.drawImage(hoja, ax, ay, bx - ax, by - ay);
         },

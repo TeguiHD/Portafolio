@@ -22,7 +22,7 @@ const FECHAS = Object.fromEntries(Object.entries({
 const PROPIAS: Novedad[] = [
     { ruta: "/emergencia", tipo: "Sitio", fecha: "2026-12-29", titulo: "Emergencia: qué hacer ahora", resumen: "La orden de SENAPRED en una línea, los teléfonos y si estás en el área de evacuación por tsunami. Funciona sin internet." },
     { ruta: "/planeta", tipo: "Sitio", fecha: "2026-12-29", titulo: "¿Cuánto cambió tu lugar?", resumen: "Temperatura, lluvia, terremotos y pozos de cualquier parte del mundo: comparas dos épocas y bajas los datos en CSV." },
-    { ruta: "/mapa", tipo: "Sitio", fecha: "2026-12-28", titulo: "Chile ahora: un mapa por comuna", resumen: "Focos de calor, viento, temperatura, lluvia, aire, cortes de luz, ríos y sismos, cada uno con su fuente y su hora." },
+    { ruta: "/mapa", tipo: "Sitio", fecha: "2026-12-29", titulo: "Chile ahora llega hasta la calle", resumen: "El mapa muestra las calles con su nombre, dice la esquina más cercana y también lo que pasa en el resto del mundo." },
     { ruta: "/decisiones", tipo: "Sitio", fecha: "2026-12-27", titulo: "Las decisiones detrás de devnico.cl", resumen: "Qué se comparó, qué se midió y qué se dejó fuera, con lo que costó cada decisión." },
     { ruta: "/fallas", tipo: "Sitio", fecha: "2026-12-27", titulo: "Lo que ha fallado en devnico.cl", resumen: "Cada falla del sitio con su fecha, cuánto duró, por qué pasó y qué cambió." },
     { ruta: `${RUTA}/dmarc`, tipo: "Índice", fecha: "2026-12-27", titulo: "DMARC en Chile: qué municipalidades protegen su correo", resumen: "La lista completa, una por una, y el resto del Estado por tipo de institución." },

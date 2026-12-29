@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { Comunas } from "../../src/modules/mapa/geo";
+import { diceEsquina } from "../../src/modules/mapa/esquina";
 import { escribeEnlace, leeEnlace, leePunto } from "../../src/modules/mapa/pagina/enlace";
 import { INDICADORES, type Datos } from "../../src/modules/mapa/pagina/filas";
 import { ORIGENES } from "../../src/modules/mapa/pagina/fuentes";
@@ -60,4 +61,16 @@ test("zonas: sin dato no se dice «ninguna»; con dato y sin nada activo, sí", 
 
 test("cada indicador dice de dónde sale, con un enlace a su página oficial", () => {
     for (const id of INDICADORES) { expect(ORIGENES[id].url, id).toMatch(/^https:\/\//); expect(ORIGENES[id].dice.length, id).toBeGreaterThan(30); }
+});
+
+test("enlace: de cerca guarda el acercamiento y el punto a un metro; de lejos, no", () => {
+    const v = { ver: "fuego", en: { la: -33.43721, lo: -70.65052, z: 16 }, paso: 0, fechas: null, fondo: "relieve" } as const;
+    expect(escribeEnlace(v)).toBe("#en=-33.43721,-70.65052&z=16"); expect(leeEnlace(escribeEnlace(v))).toEqual(v);
+    for (const z of ["3", "40", "x", "15.5"]) expect(leeEnlace(`#en=-33.43721,-70.65052&z=${z}`).en, z).toEqual({ la: -33.43721, lo: -70.65052 });
+});
+
+test("la esquina se dice en palabras, y si no hay, no se dice nada", () => {
+    const e = { calle: "Avenida Libertad", cruce: null, entre: null, metros: 9 };
+    expect(diceEsquina({ ...e, cruce: "4 Norte" })).toBe("Avenida Libertad con 4 Norte"); expect(diceEsquina({ ...e, entre: ["3 Norte", "4 Norte"] })).toBe("Avenida Libertad, entre 3 Norte y 4 Norte");
+    expect(diceEsquina(e)).toBe("Avenida Libertad"); expect(diceEsquina(null)).toBe("");
 });

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { compartir, conMarca } from "@/lib/seo/compartir";
@@ -11,12 +12,13 @@ import { NOMBRES, INDICADORES } from "@/modules/mapa/pagina/filas";
 import { ORIGENES } from "@/modules/mapa/pagina/fuentes";
 import { FONDOS } from "@/modules/mapa/pagina/fondos";
 import { Mapa } from "@/modules/mapa/pagina/Mapa";
+import { DEL_PLANETA } from "@/modules/mapa/pagina/planeta/fuentes";
 import { NORMA_24H } from "@/modules/mapa/punto";
 import "@/modules/mapa/pagina/pagina.css";
 
 /** /mapa: qué pasa ahora en cada comuna de Chile, con datos oficiales. */
 const TITULO = "Chile ahora: fuego, lluvia, aire, luz y sismos";
-const DESCRIPCION = "Qué pasa en este momento en cada comuna de Chile: focos de calor, viento, temperatura, lluvia, aire, cortes de luz, ríos y sismos, con su fuente y su hora.";
+const DESCRIPCION = "Qué pasa ahora en Chile, hasta la calle, y en todo el mundo: focos de calor, viento, lluvia, aire, cortes de luz, ríos y sismos, con su fuente y su hora.";
 
 export const metadata: Metadata = {
     title: { absolute: conMarca(TITULO) }, description: DESCRIPCION, alternates: { canonical: "/mapa" },
@@ -45,6 +47,7 @@ export default function Pagina() {
                     <p>El mapa no dice hacia dónde avanzará el fuego. <a href="/decisiones#no-pasaron">Por qué</a></p>
                     <dl>
                         {INDICADORES.map((k) => <div key={k}><dt>{NOMBRES[k]}</dt><dd><a href={ORIGENES[k].url}>{ORIGENES[k].n}</a>. {ORIGENES[k].dice}</dd></div>)}
+                        {DEL_PLANETA.map((f) => <div key={f.n}><dt>{f.n}</dt><dd>{f.de.map((x, i) => <Fragment key={x.url}>{i ? (i === f.de.length - 1 ? " y " : ", ") : ""}<a href={x.url}>{x.n}</a></Fragment>)}. {f.dice}</dd></div>)}
                         <div><dt>Mapa</dt><dd>Calles y costa de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>. Límites de comunas de la <a href="https://www.bcn.cl/siit/mapas_vectoriales">Biblioteca del Congreso Nacional</a>, simplificados.</dd></div>
                         {FONDOS.map((f) => <div key={f.n}><dt>{f.n}</dt><dd><a href={f.url}>{f.quien}</a>. {f.dice}</dd></div>)}
                     </dl>

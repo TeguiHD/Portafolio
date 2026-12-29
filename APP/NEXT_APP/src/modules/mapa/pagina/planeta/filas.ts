@@ -1,0 +1,117 @@
+/** Las tres filas de «Todo el mundo»: el mismo esqueleto que las de Chile, con lo que entrega /api/mapa/planeta. */
+import type { Minuto } from "../../tipos";
+import type { Estado, Grave, Magnitud, Planeta, SismoMundo } from "../../planeta/tipos";
+import type { Zona } from "../../planeta/paquete";
+import { BAJANDO, cuando, mayuscula, num, uno } from "../filas";
+import { RECIENTE } from "../pinturas";
+import type { Raya } from "../tiras";
+
+export const DEL_MUNDO = ["graves", "sismos", "fuego"] as const;
+export type VerMundo = (typeof DEL_MUNDO)[number];
+export const NOMBRES_MUNDO: Record<VerMundo, string> = { graves: "Lo más grave", sismos: "Sismos", fuego: "Fuego" };
+
+/** Una línea de la lista, y lo que se dice de ella al elegirla. */
+export interface Item {
+    id: string; la: number; lo: number;
+    /** El renglón, lo de abajo en chico y lo de la derecha. */
+    n: string; chico: string; dice: string;
+    tono: string;
+    titulo: string; detalle: string; enlace: { n: string; url: string } | null;
+    /** Hasta dónde acercarse para verlo entero. */
+    zoom: number;
+}
+export interface FilaMundo {
+    id: VerMundo;
+    /** Null: no hay dato. Nunca se escribe como cero. */
+    cifra: string | null; unidad: string; nota: string;
+    rayas: Raya[]; items: Item[];
+    /** Qué se cuenta y cuántos hay; vacío sin dato. */
+    regla: string; cuantos: string;
+    /** Lo que hay que advertir de la fuente. */
+    aviso: string;
+    origen: { n: string; url: string }; hasta: Minuto | null;
+}
+
+/** El mundo acostado, de oeste a este. */
+export const enTiraMundo = (lo: number) => (lo + 180) / 360;
+export const REGIONES = [["América", 0.22], ["África", 0.56], ["Asia", 0.8]] as const;
+
+const ORIGEN = { graves: { n: "GDACS", url: "https://www.gdacs.org/" }, sismos: { n: "USGS", url: "https://earthquake.usgs.gov/earthquakes/map/" }, fuego: { n: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov/map/" } } as const;
+/** Lo que el servidor no alcanzó a decir porque no contestó. */
+const SIN_RESPUESTA = "No se pudo bajar. Se vuelve a pedir solo.";
+const DIA_MES = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", timeZone: "America/Santiago" });
+/** Pasada una semana, «el jueves» ya no se sabe cuál es. */
+const fecha = (m: Minuto, ahora: Minuto) => (ahora - m < 6 * 1440 ? cuando(m, ahora) : `el ${DIA_MES.format(m * 6e4)}`);
+const frase = (...l: string[]) => l.filter(Boolean).map((x) => `${mayuscula(x)}.`).join(" ");
+
+/** «6,1», o «6,1 o 6,5» si las fuentes difieren. */
+const magnitud = (s: SismoMundo) => [...new Set([s.m, ...(s.otras ?? []).map((o) => o.m)].map(uno))].join(" o ");
+const firmas = (l: readonly Magnitud[]) => l.map((x) => `${uno(x.m)} según ${x.s}`).join(", ");
+const TONO = { 2: "amarilla", 3: "roja" } as const;
+const NIVEL = { 2: "Naranjo", 3: "Rojo" } as const;
+/** Una sequía abarca países enteros; un sismo, unos kilómetros. */
+const ZOOM: Record<Grave["tipo"], number> = { sequia: 4, ciclon: 5, inundacion: 6.5, incendio: 7, volcan: 7, sismo: 6.5 };
+
+function deGrave(g: Grave, ahora: Minuto): Item {
+    const hora = g.tipo === "sismo" ? fecha(g.desde, ahora) : g.tipo === "ciclon" ? `dato de ${fecha(g.hasta, ahora).replace(/^a /, "")}` : `desde ${fecha(g.desde, ahora)}`;
+    const de = g.enlace?.startsWith("https://www.gdacs.org/") ? "GDACS" : g.enlace?.startsWith("https://eonet.gsfc.nasa.gov/") ? "NASA EONET" : null;
+    return { id: g.id, la: g.la, lo: g.lo, n: g.titulo, chico: `${mayuscula(g.d)}, ${hora}${g.nota ? `. ${g.nota}` : ""}`, dice: NIVEL[g.nivel], tono: TONO[g.nivel], titulo: g.titulo, detalle: frase(`${g.d}, ${hora}`, g.nota), enlace: de && { n: `Ver en ${de}`, url: g.enlace! }, zoom: ZOOM[g.tipo] };
+}
+function deSismo(s: SismoMundo, ahora: Minuto): Item {
+    const hondo = s.k === null ? "" : `a ${num(s.k)} km de profundidad`;
+    const quien = s.otras ? firmas([{ m: s.m, s: s.s }, ...s.otras]) : "";
+    return {
+        id: s.id, la: s.la, lo: s.lo, n: mayuscula(s.d), chico: [mayuscula(fecha(s.t, ahora)), hondo].filter(Boolean).join(", ") + (quien ? `. ${quien}` : ""), dice: magnitud(s), tono: "sismo",
+        titulo: `Magnitud ${magnitud(s)}`, detalle: frase(`${s.d}, ${fecha(s.t, ahora)}`, hondo, quien || `según ${s.s}`),
+        // El identificador viene de afuera: solo entra en la dirección si tiene la forma de los del USGS.
+        enlace: /^[a-z]{2}[a-z0-9]{4,20}$/.test(s.id) ? { n: "Ver en el USGS", url: `https://earthquake.usgs.gov/earthquakes/eventpage/${s.id}` } : null, zoom: 6.5,
+    };
+}
+const deZona = (z: Zona, ahora: Minuto): Item => ({
+    id: `${z.la},${z.lo}`, la: z.la, lo: z.lo, n: mayuscula(z.d), chico: `El más nuevo, ${fecha(z.u, ahora)}`, dice: num(z.n), tono: ahora - z.u > RECIENTE ? "brasa" : "fuego",
+    titulo: `${num(z.n)} ${z.n === 1 ? "foco" : "focos"} de calor`, detalle: frase(`a menos de 100 km de este punto, ${z.d.replace(/^(a|cerca)/, "que queda $1")}`, `el más nuevo, ${fecha(z.u, ahora)}`), enlace: null, zoom: 8,
+});
+
+const raya = (l: readonly Item[], alto: (i: number) => number): Raya[] => l.map((x, i) => ({ p: enTiraMundo(x.lo), alto: Math.max(0.22, Math.min(1, alto(i))), tono: x.tono, la: x.la, lo: x.lo })).sort((a, b) => a.alto - b.alto);
+
+/** `undefined` mientras llega; `null` si el servidor no contestó. */
+export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto): FilaMundo[] {
+    const arma = (id: VerMundo, e: Estado | undefined, llena: () => Pick<FilaMundo, "cifra" | "unidad" | "nota" | "rayas" | "items" | "regla" | "cuantos">): FilaMundo => {
+        const base = { id, origen: ORIGEN[id] };
+        if (!e || e.estado === "sin-dato") return { ...base, cifra: null, unidad: p === undefined ? BAJANDO : "Sin datos por ahora", nota: "", rayas: [], items: [], regla: "", cuantos: "", aviso: e?.dice ?? (p === null ? SIN_RESPUESTA : ""), hasta: null };
+        const f = llena();
+        // Lo atrasado se dice en la fila, no solo al abrirla.
+        return { ...base, ...f, nota: e.estado === "atrasada" && e.hasta !== null ? `Dato de ${fecha(e.hasta, ahora).replace(/^a /, "")}. ${f.nota}` : f.nota, aviso: e.dice, origen: { n: e.fuente || ORIGEN[id].n, url: id === "graves" && e.respaldo ? ORIGEN.sismos.url : ORIGEN[id].url }, hasta: e.hasta };
+    };
+    return [
+        arma("graves", p?.graves, () => {
+            const l = p!.graves.lista, rojos = l.filter((x) => x.nivel === 3).length, naranjos = l.length - rojos, items = l.map((g) => deGrave(g, ahora));
+            return {
+                cifra: num(rojos || naranjos), unidad: !l.length ? "en rojo o naranjo" : !rojos ? "en naranjo" : naranjos ? `en rojo y ${num(naranjos)} en naranjo` : "en rojo",
+                nota: items[0] ? `${items[0].n}, ${l[0]!.d}` : "Ahora no hay nada en esos niveles", rayas: raya(items, (i) => (l[i]!.nivel === 3 ? 1 : 0.55)), items,
+                regla: "En nivel naranjo o rojo", cuantos: !l.length ? "nada" : l.length === 1 ? "un hecho" : `${num(l.length)} hechos`,
+            };
+        }),
+        arma("sismos", p?.sismos, () => {
+            const l = p!.sismos.lista, items = l.map((s) => deSismo(s, ahora)), m = l[0];
+            return {
+                cifra: m ? magnitud(m) : "0", unidad: m ? "el mayor de 7 días" : "sismos de 4,5 o más en 7 días", nota: m ? `${mayuscula(m.d)}, ${fecha(m.t, ahora)}` : "",
+                rayas: raya(items, (i) => Math.sqrt(4 ** (l[i]!.m - m!.m))), items, regla: "De magnitud 4,5 o más en 7 días", cuantos: l.length === 1 ? "un sismo" : `${num(l.length)} sismos`,
+            };
+        }),
+        arma("fuego", p?.fuego, () => {
+            const f = p!.fuego, items = f.zonas.map((z) => deZona(z, ahora)), horas = f.horas === 1 ? "una hora" : `${f.horas} horas`;
+            return {
+                cifra: num(f.total), unidad: "focos de calor", nota: f.zonas[0] ? `En ${horas}. Donde hay más, ${f.zonas[0].d}` : `En ${horas}`,
+                rayas: raya(items, (i) => Math.sqrt(f.zonas[i]!.n / f.zonas[0]!.n)), items, regla: `Donde hay más focos en ${horas}`, cuantos: items.length === 1 ? "una zona" : `${num(items.length)} zonas`,
+            };
+        }),
+    ];
+}
+
+/** El que está más cerca de un punto, si está a la mano. Sirve para el enlace que llega y para el dedo en el mapa. */
+export function itemCerca<T extends { la: number; lo: number }>(l: readonly T[], distancia: (x: T) => number, tope: number): T | null {
+    let mejor: T | null = null, d = tope;
+    for (const x of l) { const k = distancia(x); if (k <= d) { d = k; mejor = x; } }
+    return mejor;
+}
