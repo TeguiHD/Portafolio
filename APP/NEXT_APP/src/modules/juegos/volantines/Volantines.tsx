@@ -98,7 +98,7 @@ export function Volantines({ enVentana }: PropsEscena) {
                     if (e.fin) { x.e = nuevoVuelo("solo", e.ancho, e.alto, azarCon(semilla())); return; }
                 }
             }
-            if (!corre && ++x.id % 12) return; // Quieto, basta con unos pocos cuadros.
+            if (!corre && x.id++ % 12) return; // Quieto, basta con unos pocos cuadros, y el primero se pinta de inmediato.
             if (x.momento === "antes" && !x.seVe) return;
             x.dibujo.pintar(e, ms, corre);
             const clave = `${e.puntos}|${e.ola}|${e.vidas}|${e.cortes}`;
