@@ -58,3 +58,7 @@ test("lo que queda sin internet incluye el programa que mueve los dibujos", () =
     // La página nombra dos programas: quien guarda la copia tiene que buscarlos todos, no solo el primero.
     for (const f of ["public/sw.js", "src/modules/manual/cliente/manual.ts"]) expect(readFileSync(f, "utf8"), f).toMatch(/\.match\(\/\\\/emergencia\\\/\[a-z\]\+\\\.js\\\?v=\\w\+\/g\)/);
 });
+test("cada ficha publicada abre primero desde la copia del equipo, también la que lleva un número", () => {
+    const es = new RegExp(/const esManual = \(ruta\) => \/(.+)\/\.test\(ruta\);/.exec(readFileSync("public/sw.js", "utf8"))![1]!);
+    for (const f of publicadas) expect(`/manual/${f.id}`).toMatch(es); expect("/manual/../admin").not.toMatch(es);
+});

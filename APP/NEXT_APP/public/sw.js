@@ -19,7 +19,7 @@ const CASOS_IA = "ia-sin-internet";
 const EMERGENCIA = "emergencia";
 const PAGINAS_EMERGENCIA = ["/emergencia", "/emergencia/kit"];
 // El manual también: el índice y cada ficha. Lo guarda entero su programa (src/modules/manual/cliente/manual.ts) la primera vez que se abre.
-const esManual = (ruta) => /^\/manual(\/[a-z-]+)?$/.test(ruta);
+const esManual = (ruta) => /^\/manual(\/[a-z0-9-]+)?$/.test(ruta);
 // Entradas máximas por caché: los paquetes de Next cambian de nombre en cada despliegue y sin tope se acumulan.
 const MAX_STATIC = 320;
 const MAX_DYNAMIC = 40;
