@@ -1,0 +1,63 @@
+import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { Comunas } from "../../src/modules/mapa/geo";
+import { escribeEnlace, leeEnlace, leePunto } from "../../src/modules/mapa/pagina/enlace";
+import { INDICADORES, type Datos } from "../../src/modules/mapa/pagina/filas";
+import { ORIGENES } from "../../src/modules/mapa/pagina/fuentes";
+import { zonasDe } from "../../src/modules/mapa/pagina/zonas";
+
+const dato = (n: string) => JSON.parse(readFileSync(join("src", "modules", "mapa", "datos", n), "utf8"));
+const comunas = new Comunas(dato("comunas.json")), centros = new Map((dato("centros.json") as [number, string, number, number][]).map(([k, n, la, lo]) => [k, { n, la, lo }]));
+const AHORA = Math.floor(Date.UTC(2026, 11, 28, 23, 0) / 6e4), fuente = { visto: AHORA, revisado: AHORA, falla: false };
+const zonas = (id: (typeof INDICADORES)[number], d: Datos) => zonasDe(id, d, comunas, centros, AHORA, 50);
+/** Una malla de un solo valor sobre todo Chile, salvo un cuadro alrededor de Santiago. */
+const campo = (fuera: number, santiago: number, canales: 1 | 2 = 1) => {
+    const lat0 = -17, lon0 = -77, paso = 0.25, nx = 45, ny = 160, v = new Int8Array(nx * ny * canales);
+    for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) v[y * nx + x] = Math.abs(lat0 - y * paso + 33.45) < 0.6 && Math.abs(lon0 + x * paso + 70.65) < 0.6 ? santiago : fuera;
+    return { malla: { lat0, lon0, paso, nx, ny }, escala: 1, canales, valores: v };
+};
+
+test("coordenadas: se leen como las copia la gente, y lo que cae fuera de Chile no es un lugar", () => {
+    for (const t of ["-33.4489, -70.6693", "-33,4489; -70,6693", "-33,4489, -70,6693", "33.4489 S 70.6693 O", "33.4489, 70.6693", "33°26'56.04\" S, 70°40'09.48\" O", "−33.4489 −70.6693"]) {
+        const p = leePunto(t);
+        expect(p, t).not.toBeNull();
+        expect(p!.la, t).toBeCloseTo(-33.4489, 3); expect(p!.lo, t).toBeCloseTo(-70.6693, 3);
+    }
+    expect(leePunto("-27.1127, -109.3497"), "Isla de Pascua").not.toBeNull();
+    for (const t of ["", "Ñuñoa", "40.71, -74.00", "1 2", "-33.45", "-33.45, -70.66, 5", "200, 300"]) expect(leePunto(t), t).toBeNull();
+});
+
+test("enlace: lo que se comparte abre lo mismo, y uno mal escrito abre el mapa de siempre", () => {
+    for (const v of [{ ver: "luz", en: { la: -33.45, lo: -70.67 }, paso: 0 }, { ver: "lluvia", en: null, paso: 4 }, { ver: "fuego", en: null, paso: 0 }] as const) expect(leeEnlace(escribeEnlace(v))).toEqual(v);
+    expect(escribeEnlace({ ver: "fuego", en: null, paso: 0 })).toBe("");
+    for (const h of ["", "#", "#ver=<script>&en=9,9&h=-3", "#h=1e9", "#en=-33"]) expect(leeEnlace(h), h).toEqual({ ver: "fuego", en: null, paso: 0 });
+});
+
+test("zonas: solo se encienden las comunas con algo activo, de mayor a menor", () => {
+    const luz = zonas("luz", { luz: { hecho: AHORA, fuente, total: 30, comunas: [[13101, 10], [5109, 20]], sinUbicar: { nombres: 0, clientes: 0 } } })!;
+    expect(luz.lista.map((z) => [z.n, z.dice])).toEqual([["Viña del Mar", "20 clientes"], ["Santiago", "10 clientes"]]);
+    expect(luz.lista[0]!.peso).toBe(1);
+
+    const sismo = (la: number, lo: number, m: number) => ({ t: AHORA - 60, m, k: 30, la, lo, n: "x", d: 1 });
+    const sismos = zonas("sismos", { sismos: { hecho: AHORA, fuente, sismos: [sismo(-33.45, -70.65, 3.1), sismo(-33.45, -70.65, 4), sismo(-30, -73.5, 6)] } })!;
+    expect(sismos.lista.map((z) => z.n), "el de mar adentro no es de ninguna comuna").toEqual(["Santiago"]);
+    expect(sismos.lista[0]!.dice).toContain("4,0");
+
+    const lluvia = zonas("lluvia", { lluvia: campo(0, 3) })!;
+    expect(lluvia.lista.length).toBeGreaterThan(20);
+    expect(lluvia.lista.map((z) => z.n)).toContain("Santiago");
+    expect(lluvia.lista.map((z) => z.n)).not.toContain("Arica");
+});
+
+test("zonas: sin dato no se dice «ninguna»; con dato y sin nada activo, sí", () => {
+    for (const id of INDICADORES) { expect(zonas(id, {}), id).toBeNull(); expect(zonas(id, { hoy: null, aire: null, luz: null, rios: null, sismos: null, viento: null, temperatura: null, lluvia: null }), id).toBeNull(); }
+    expect(zonas("lluvia", { lluvia: campo(0, 0) })!.lista).toEqual([]);
+    expect(zonas("temperatura", { temperatura: campo(15, 15) })!.lista).toEqual([]);
+    expect(zonas("temperatura", { temperatura: campo(15, 31) })!.lista.length).toBeGreaterThan(5);
+    expect(zonas("temperatura", { temperatura: campo(15, -2) })!.lista[0]!.dice).toBe("-2°");
+});
+
+test("cada indicador dice de dónde sale, con un enlace a su página oficial", () => {
+    for (const id of INDICADORES) { expect(ORIGENES[id].url, id).toMatch(/^https:\/\//); expect(ORIGENES[id].dice.length, id).toBeGreaterThan(30); }
+});
