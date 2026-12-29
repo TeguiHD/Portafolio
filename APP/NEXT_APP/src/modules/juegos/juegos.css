@@ -133,7 +133,14 @@ html[data-pausa] .rt a:hover svg { animation: none; }
 .jg-tarjeta-texto { display: grid; gap: 6px; padding: 20px 22px 24px; color: var(--mut); font-size: 16.5px; line-height: 1.5; }
 .jg-tarjeta-nombre { color: var(--txt); font-size: clamp(26px, calc(2.6vw / var(--z, 1)), 32px); font-weight: 750; letter-spacing: -.02em; line-height: 1.1; }
 .jg-tarjeta-datos { font-size: 15px; }
+.jg-chicas { grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 0 clamp(24px, calc(3vw / var(--z, 1)), 48px); margin-top: 34px; border-top: 1px solid var(--linea); }
+.jg-chicas > li { border-bottom: 1px solid var(--linea); }
+.jg-chicas .jg-tarjeta { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 18px; align-items: center; height: 100%; padding: 14px 0; border: 0; border-radius: 0; background: none; }
+.jg-chicas .jg-tarjeta img { border-radius: 8px; }
+.jg-chicas .jg-tarjeta-texto { gap: 3px; padding: 0; font-size: 15.5px; line-height: 1.42; }
+.jg-chicas .jg-tarjeta-nombre { font-size: 20px; line-height: 1.2; }
 .jg-tarjeta:hover { border-color: var(--acento); }
+.jg-chicas .jg-tarjeta:hover .jg-tarjeta-nombre { color: var(--acento); }
 .jg-tarjeta:focus-visible { outline: 2px solid var(--acento); outline-offset: 3px; }
 
 /* Mientras se juega, las luces desenfocadas del sitio (que van por delante del contenido) no tiñen el juego. */

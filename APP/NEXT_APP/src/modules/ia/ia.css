@@ -1,5 +1,8 @@
 /* Casos de IA (prefijo ia-): el caso va en un panel como el de los juegos; los colores salen de las variables del sitio
    (claro y oscuro) y la tipografía de sobre-mi.css. El panel es un contenedor: el resultado pasa a dos columnas si cabe. */
+.ia-grupo { margin-top: clamp(30px, calc(4vw / var(--z, 1)), 56px); }
+.ia-grupo h2 { margin: 0; font-size: clamp(24px, calc(2.4vw / var(--z, 1)), 32px); letter-spacing: -.02em; }
+.ia-grupo .jg-lista { margin-top: 20px; }
 .ia-escena { margin-top: clamp(24px, calc(3.4vw / var(--z, 1)), 40px); }
 .ia-caso {
     container: caso / inline-size; display: grid; gap: 18px; padding: clamp(18px, calc(3vw / var(--z, 1)), 32px); border-radius: 18px;

@@ -51,6 +51,13 @@ const coleccion = {
     },
 };
 
+/** Primero lo que ahorra trabajo; lo demás, en filas. */
+const TRABAJO = ["boleta", "voz", "letra-chica", "subraya", "limpia", "traduce", "subtitula", "cuenta"];
+const GRUPOS = [
+    { nombre: "Para el trabajo", casos: TRABAJO.map((s) => CASOS_IA.find((c) => c.slug === s)!) },
+    { nombre: "Con tus fotos, tu voz y tu cámara", casos: CASOS_IA.filter((c) => !TRABAJO.includes(c.slug)) },
+];
+
 export default function IA() {
     const [ancho, alto] = CAPTURA_IA;
     return (
@@ -64,14 +71,14 @@ export default function IA() {
                         <h1 id="ia-titulo"><span className="linea-r"><span>IA</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Lee una boleta, transcribe una reunión o busca en tus PDF. Lo que abres no sale de tu equipo.</p>
                     </div>
-                    <ul className="ancho jg-lista">
-                        {CASOS_IA.map((c, i) => (
+                    {GRUPOS.map((g, n) => <div key={g.nombre} className="ancho ia-grupo"><h2>{g.nombre}</h2><ul className={n ? "jg-lista jg-chicas" : "jg-lista"}>
+                        {g.casos.map((c, i) => (
                             <li key={c.slug}>
                                 {/* Sin next/link: cada caso necesita sus propias cabeceras (micrófono, cámara), que solo trae una carga completa. */}
                                 <a className="jg-tarjeta" href={`/ia/${c.slug}`}>
                                     <img src={portadaIA(c.slug, 640)} srcSet={portadasIA(c.slug)}
-                                        sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async"
-                                        fetchPriority={i === 0 ? "high" : undefined} loading={i < 2 ? undefined : "lazy"} />
+                                        sizes={n ? "150px" : "(min-width: 900px) 580px, 100vw"} width={ancho} height={alto} alt="" decoding="async"
+                                        fetchPriority={!n && i === 0 ? "high" : undefined} loading={!n && i < 2 ? undefined : "lazy"} />
                                     <span className="jg-tarjeta-texto">
                                         <span className="jg-tarjeta-nombre">{c.nombre}</span>
                                         <span>{c.resumen}</span>
@@ -80,7 +87,7 @@ export default function IA() {
                                 </a>
                             </li>
                         ))}
-                    </ul>
+                    </ul></div>)}
                 </section>
 
                 <section id="como-funcionan" className="plano" aria-labelledby="ia-como">

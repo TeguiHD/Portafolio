@@ -10,6 +10,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { CON_QUIEN, JUEGOS, type SlugJuego } from "@/lib/juegos";
+import { MUESTRA_JUEGOS } from "@/lib/juegos-muestra";
 import { portada, portadas } from "@/lib/portadas-juegos";
 import { CAPTURA, videoGameSchema } from "@/modules/juegos/datos";
 import "@/modules/sobre-mi/sobre-mi.css";
@@ -91,15 +92,15 @@ export default function Juegos() {
                             </label>
                         ))}
                     </fieldset>
-                    <ul className="jg-lista">
-                        {JUEGOS.map((j) => {
+                    {[MUESTRA_JUEGOS, JUEGOS.filter((j) => !MUESTRA_JUEGOS.includes(j))].map((grupo, g) => <ul key={g} className={g ? "jg-lista jg-chicas" : "jg-lista"}>
+                        {grupo.map((j) => {
                             const [ancho, alto] = CAPTURA[j.slug] ?? [1280, 800];
                             return (
                                 <li key={j.slug} data-con={j.con.join(" ")}>
                                     <Link className="jg-tarjeta" href={`/juegos/${j.slug}#jugar`}>
                                         <img src={portada(j.slug, 640)} srcSet={portadas(j.slug)}
                                             // Todas al acercarse: lo primero que se ve es la plaza, y ninguna compite con ella por la red.
-                                            sizes="(min-width: 900px) 580px, 100vw" width={ancho} height={alto} alt="" decoding="async" loading="lazy" />
+                                            sizes={g ? "150px" : "(min-width: 900px) 580px, 100vw"} width={ancho} height={alto} alt="" decoding="async" loading="lazy" />
                                         <span className="jg-tarjeta-texto">
                                             <span className="jg-tarjeta-nombre">{j.nombre}</span>
                                             <span>{j.resumen}</span>
@@ -109,7 +110,7 @@ export default function Juegos() {
                                 </li>
                             );
                         })}
-                    </ul>
+                    </ul>)}
                 </section>
 
                 <section id="como-funciona" className="plano" aria-labelledby="jg-como">
