@@ -34,9 +34,9 @@ const base: Planeta = {
 const fila = (p: Planeta | null | undefined, id: (typeof DEL_MUNDO)[number]) => filasDelMundo(p, T).find((f) => f.id === id)!;
 
 test.describe("las filas del mundo", () => {
-    test("son cuatro, con su cifra, su nota y su lista en español", () => {
+    test("van en orden, con su cifra, su nota y su lista en español", () => {
         const f = filasDelMundo(base, T);
-        expect(f.map((x) => x.id)).toEqual(["graves", "sismos", "fuego", "cortes"]);
+        expect(f.map((x) => x.id)).toEqual(["graves", "sismos", "fuego", "cortes", "temperatura", "viento", "lluvia"]);
         expect(f[0]).toMatchObject({ cifra: "1", unidad: "en rojo y 1 en naranjo", nota: "Sismo de magnitud 6,1 o 6,5, a 59 km de Neijiang, China" });
         expect(f[1]).toMatchObject({ cifra: "6,1 o 6,5", unidad: "el mayor de 7 días", cuantos: "2 sismos" });
         expect(f[3]).toMatchObject({ cifra: "2", unidad: "caminos cerrados", nota: "En 3 países que lo publican. De Chile no hay fuente", cuantos: "3 caminos" });
@@ -58,13 +58,13 @@ test.describe("las filas del mundo", () => {
 
     test("sin datos no hay un cero: dice que falta, y en fuego que el mapa vacío no significa que no haya incendios", () => {
         const p: Planeta = { ...base, graves: { ...nada(SIN_DATO.eventos), lista: [] }, sismos: { ...nada(SIN_DATO.sismos), lista: [] }, fuego: { ...base.fuego, ...nada(SIN_DATO.focos), v: null, total: 0, zonas: [] }, cortes: { ...base.cortes, ...nada(SIN_DATO.cortes), lista: [], aChile: [], paises: [] } };
-        for (const f of filasDelMundo(p, T)) {
+        for (const f of filasDelMundo(p, T).slice(0, 4)) {
             expect(f).toMatchObject({ cifra: null, unidad: "Sin datos por ahora", items: [], hasta: null });
             expect(f.aviso.length).toBeGreaterThan(20);
         }
         expect(fila(p, "fuego").aviso).toContain("no significa que no haya incendios");
         expect(fila(p, "cortes").aviso).toContain("No sabemos si hay caminos cerrados");
-        for (const f of filasDelMundo(null, T)) expect(f).toMatchObject({ cifra: null, unidad: "Sin datos por ahora", aviso: "No se pudo bajar. Se vuelve a pedir solo." });
+        for (const f of filasDelMundo(null, T, null)) expect(f).toMatchObject({ cifra: null, unidad: "Sin datos por ahora", aviso: "No se pudo bajar. Se vuelve a pedir solo." });
         for (const f of filasDelMundo(undefined, T)) expect(f).toMatchObject({ cifra: null, unidad: "Bajando…", aviso: "" });
     });
 
@@ -102,7 +102,7 @@ test.describe("el alcance en el enlace", () => {
     test("va y vuelve, también al otro lado del mundo", () => {
         for (const v of [{ ver: "graves", en: null }, { ver: "sismos", en: { la: 35.68, lo: 139.69 } }, { ver: "fuego", en: { la: -8, lo: -179.5 } }, { ver: "graves", en: { la: 35.6812, lo: 139.7671, z: 16 } }] as const) expect(leeMundo(escribeMundo(v))).toEqual(v);
         expect(escribeMundo({ ver: "sismos", en: { la: 35.6812, lo: 139.6934 } })).toBe("#mundo=sismos&en=35.68,139.69");
-        expect(escribeMundo({ ver: "graves", en: { la: 35.6812, lo: 139.7671, z: 16 } })).toBe("#mundo=graves&en=35.68120,139.76710&z=16"); for (const z of ["3", "40", "x"]) expect(leeMundo(`#mundo=graves&en=35.68,139.69&z=${z}`)!.en).toEqual({ la: 35.68, lo: 139.69 });
+        expect(escribeMundo({ ver: "graves", en: { la: 35.6812, lo: 139.7671, z: 16 } })).toBe("#mundo=graves&en=35.68120,139.76710&z=16"); for (const z of ["0", "40", "x"]) expect(leeMundo(`#mundo=graves&en=35.68,139.69&z=${z}`)!.en).toEqual({ la: 35.68, lo: 139.69 });
     });
 
     test("los enlaces viejos siguen abriendo Chile", () => {

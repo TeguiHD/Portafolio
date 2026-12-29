@@ -7,7 +7,7 @@ import { campo, traeLimites, useCampo, useHoy, useSerie, type Limites } from "./
 import { BAJANDO, cuando, cuandoSera, filasDeChile, filasDeLugar, grados, mayuscula, NOMBRES, num, uno, vigentes, type Fila, type Indicador } from "./filas";
 import { Lienzo, type Pintura } from "./lienzo";
 import { lee, nodosDeChile, type Contorno } from "./malla";
-import { pintaAire, pintaCampo, pintaFlechas, pintaFuego, pintaLuz, pintaMarca, pintaRios, pintaSismos, RAMPA_LLUVIA, RAMPA_TEMPERATURA, tono, type Centros, type Rampa } from "./pinturas";
+import { pintaAire, pintaCampo, pintaFlechas, pintaFuego, pintaLuz, pintaMarca, pintaRios, pintaSismos, RAMPA_LLUVIA, RAMPA_TEMPERATURA, type Centros } from "./pinturas";
 import { Compartir } from "@/components/Compartir";
 import { diceUbicacion, LEJOS_M } from "@/lib/ubicacion";
 import { SinUbicacion, useUbicacion } from "@/modules/emergencia/Ubicame";
@@ -21,6 +21,7 @@ import { diceEsquina } from "../esquina";
 import { CallesAfuera } from "./propias";
 import { DE_CERCA, escribeEnlace, leeEnlace, leePunto } from "./enlace";
 import { enTiraMundo, NOMBRES_MUNDO } from "./planeta/filas";
+import { Horas, type Escala } from "./Horas";
 import { Alcance, marcaVista, Planeta, Tsunamis, useMundo, type Mundo, type Punto } from "./planeta/Planeta";
 import { Suelo } from "./Suelo";
 import { alturaEn, diceGente, personasCerca } from "../mallas";
@@ -42,14 +43,12 @@ const CON_HORA: readonly Indicador[] = ["viento", "temperatura", "lluvia"];
 const TONO = { fuego: "fuego", viento: "viento", temperatura: "fuego", lluvia: "agua", aire: "aire", luz: "luz", rios: "agua", sismos: "sismo" } as const;
 /** Cuánto color lleva la comuna más afectada. En la luz la medida la da el círculo: una comuna enorme con pocos cortes no debe verse peor. */
 const RELLENO: Record<Indicador, number> = { fuego: 0.5, aire: 0.5, rios: 0.4, sismos: 0.3, luz: 0.08, viento: 0, temperatura: 0, lluvia: 0 };
-const RAMPAS: Partial<Record<Indicador, { rampa: Rampa; desde: number; hasta: number; marcas: number[]; unidad: string }>> = {
+const RAMPAS: Partial<Record<Indicador, Escala>> = {
     temperatura: { rampa: RAMPA_TEMPERATURA, desde: -10, hasta: 38, marcas: [-10, 0, 10, 20, 30], unidad: "°" },
     lluvia: { rampa: RAMPA_LLUVIA, desde: 0, hasta: 40, marcas: [0, 10, 20, 30, 40], unidad: " mm" },
 };
 const limpia = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 const ahoraMin = () => Math.floor(Date.now() / 60_000);
-const css = ([r, g, b, a]: readonly number[]) => `rgb(${Math.round(r!)} ${Math.round(g!)} ${Math.round(b!)} / ${a!.toFixed(2)})`;
-const degrade = ({ rampa, desde, hasta }: { rampa: Rampa; desde: number; hasta: number }) => `linear-gradient(90deg, ${Array.from({ length: 25 }, (_, i) => css(tono(rampa, desde + (i / 24) * (hasta - desde)))).join(", ")})`;
 
 /** Con el movimiento apagado el viento se dibuja con flechas quietas. */
 const useQuieto = () => useSyncExternalStore((f) => { const m = matchMedia("(prefers-reduced-motion: reduce)"); m.addEventListener("change", f); addEventListener(MOVIMIENTO, f); return () => { m.removeEventListener("change", f); removeEventListener(MOVIMIENTO, f); }; }, sinMovimiento, () => true);
@@ -60,7 +59,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
     const [ver, setVer] = useState<Indicador>("fuego"), [paso, setPaso] = useState(0), [lugar, setLugar] = useState<Lugar | null>(null), [aviso, setAviso] = useState(""), [todas, setTodas] = useState(false), [corre, setCorre] = useState(false), [fechas, setFechas] = useState<Fechas | null>(null), [fondo, setFondo] = useState<Capa>("relieve"), [relaves, setRelaves] = useState<Relave[] | null>(null), [relave, setRelave] = useState<Relave | null>(null), [falta, setFalta] = useState<Falta>("nada");
     const tela = useRef<HTMLCanvasElement>(null), aire = useRef<HTMLCanvasElement>(null), panel = useRef<HTMLDivElement>(null), lectura = useRef<HTMLOutputElement>(null), raya = useRef<HTMLDivElement>(null), ajena = useRef<HTMLSpanElement>(null), como = useRef<HTMLParagraphElement>(null), sin = useRef<HTMLDivElement>(null), afuera = useRef<CallesAfuera | null>(null), cruza = useRef(() => {}), mapa = useRef<Lienzo | null>(null), viento = useRef<Viento | null>(null);
     // «Todo el mundo» vive en ./planeta. Mientras está abierto, lo de Chile queda como estaba y no se dibuja.
-    const mundo = useMundo(mapa), leeMundo = mundo.lee, enMundo = useRef<Mundo["toca"] | null>(null), foco = useRef(false);
+    const mundo = useMundo(mapa, quieto), leeMundo = mundo.lee, enMundo = useRef<Mundo["toca"] | null>(null), foco = useRef(false);
     useEffect(() => { enMundo.current = mundo.ver ? mundo.toca : null; }, [mundo.ver, mundo.toca]);
     const aChile = () => { enMundo.current = null; mundo.cierra(); };
     /** Lo que cae fuera de Chile se ve en «Todo el mundo». */
@@ -205,7 +204,8 @@ export function Mapa({ contorno, centros, norma }: Props) {
         cruza.current = () => { const m = mapa.current; if (!m || !aqui) return; const dice = diceEsquina(m.esquina(aqui.la, aqui.lo, aqui.gps ?? 10)); setCruce((a) => (a?.de === aqui && (a.dice === dice || !dice) ? a : { de: aqui, dice })); };
         cruza.current();
     }, [aqui]);
-    useEffect(() => { viento.current?.sopla(ver === "viento" && conHora && !quieto && elegido?.canales === 2 ? elegido : null); }, [ver, conHora, quieto, elegido]);
+    const delMundoAhora = mundo.tiempo?.campo ?? null, soplaMundo = mundo.ver === "viento" ? delMundoAhora : null;
+    useEffect(() => { viento.current?.sopla(quieto ? null : mundo.ver ? soplaMundo : ver === "viento" && conHora && elegido?.canales === 2 ? elegido : null); }, [ver, conHora, quieto, elegido, mundo.ver, soplaMundo]);
 
     // El valor bajo el cursor se escribe directo: pasar por React en cada movimiento frenaría el mapa.
     const escribe = useRef<(la: number, lo: number) => void>(() => {});
@@ -213,11 +213,11 @@ export function Mapa({ contorno, centros, norma }: Props) {
         escribe.current = (la, lo) => {
             const o = lectura.current;
             if (!o) return;
-            const v = conHora && elegido ? (ver === "viento" ? (() => { const a = lee(elegido, la, lo, 0), b = lee(elegido, la, lo, 1); return a === null || b === null ? null : Math.hypot(a, b); })() : lee(elegido, la, lo)) : null;
-            o.textContent = v === null ? "" : ver === "viento" ? `${Math.round(v)} km/h` : ver === "lluvia" ? `${uno(Math.max(0, v))} mm` : grados(v);
+            const c = mundo.ver ? delMundoAhora : conHora ? elegido : null, k = mundo.ver ?? ver, a = c && lee(c, la, lo), b = c && k === "viento" ? lee(c, la, lo, 1) : 0;
+            o.textContent = a === null || a === undefined || b === null ? "" : k === "viento" ? `${Math.round(Math.hypot(a, b))} km/h` : k === "lluvia" ? `${uno(Math.max(0, a))} mm` : grados(a);
         };
         if (lectura.current) lectura.current.textContent = "";
-    }, [ver, conHora, elegido]);
+    }, [ver, conHora, elegido, mundo.ver, delMundoAhora]);
     // La hora siguiente se pide de antemano, para que la barra no espere.
     useEffect(() => { if (conHora && hoy.tiempo && h + 1 < horas.length) campo(hoy.tiempo, ver as "viento", h + 1).catch(() => {}); }, [conHora, hoy.tiempo, ver, h, horas.length]);
 
@@ -276,7 +276,7 @@ export function Mapa({ contorno, centros, norma }: Props) {
                     <p id={`${id}a`} role="status">{aviso || diceUbicacion(propia.u) || "Esta página no manda tu ubicación exacta."}</p>
                     <SinUbicacion {...propia} otra="También puedes escribir tu comuna." />
                 </form>
-                <div className="mp-donde">{mundo.elegido || mundo.punto ? <><h2>{mundo.elegido?.titulo ?? (mundo.punto!.gps === undefined ? `${mundo.punto!.la.toFixed(5)}, ${mundo.punto!.lo.toFixed(5)}` : "Tu ubicación")}</h2><button type="button" className="boton linea" onClick={() => { foco.current = true; mundo.abre(); }}>Todo el mundo</button></>
+                <div className="mp-donde">{mundo.elegido || mundo.punto ? <><h2>{mundo.elegido?.titulo ?? mundo.dicePunto!.titulo}</h2><button type="button" className="boton linea" onClick={() => { foco.current = true; mundo.abre(); }}>Todo el mundo</button></>
                     : lugar ? <><h2>{lugar.n}</h2><button type="button" className="boton linea" onClick={() => { foco.current = true; vuelve(); }}>Todo Chile</button></> : <Alcance mundo={mundo.ver !== null} alElegir={alcanza} foco={foco} />}<Compartir ruta={`/mapa${enlace}`} titulo={mundo.ver ? `${NOMBRES_MUNDO[mundo.ver]} en todo el mundo` : `${NOMBRES[ver]} en ${lugar?.n ?? "Chile"}`} /></div>
                 {mundo.ver ? <Planeta mundo={mundo} esquina={dicen} /> : <>
                 {/* Los del otro centro son para Alaska y Norteamérica: mirando Chile alarmarían sin motivo. */}
@@ -317,14 +317,8 @@ export function Mapa({ contorno, centros, norma }: Props) {
                 <div ref={raya} className="mp-raya" aria-hidden="true" />
                 <output ref={lectura} className="mp-lectura" aria-hidden="true" />
                 <div className="mp-zoom"><button type="button" onClick={() => mapa.current?.acerca(1)} aria-label="Acercar">+</button><button type="button" onClick={() => mapa.current?.acerca(-1)} aria-label="Alejar">−</button></div>
-                {conHora && horas.length > 0 && (
-                    <div className="mp-hora">
-                        <button type="button" onClick={() => { if (!andando && paso >= ultimo) setPaso(0); setCorre(!andando); }} aria-label={andando ? "Detener" : "Ver pasar las próximas 48 horas"}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d={andando ? "M6 4h4v16H6zM14 4h4v16h-4z" : "M7 4l13 8-13 8z"} fill="currentColor" /></svg></button>
-                        <label htmlFor={`${id}h`}>{paso === 0 ? "Ahora" : mayuscula(cuandoSera(horas[h]!, ahoraMin()))}</label>
-                        <input id={`${id}h`} type="range" min={0} max={horas.length - 1 - base} value={paso} onChange={(e) => { setCorre(false); setPaso(Number(e.target.value)); }} aria-valuetext={paso === 0 ? "ahora" : cuandoSera(horas[h]!, ahoraMin())} />
-                        {rampa && <div className="mp-rampa" aria-hidden="true"><i style={{ background: degrade(rampa) }} />{rampa.marcas.map((v) => <span key={v} style={{ "--p": (v - rampa.desde) / (rampa.hasta - rampa.desde) } as CSSProperties}>{num(v)}{rampa.unidad}</span>)}</div>}
-                    </div>
-                )}
+                {conHora && horas.length > 0 && <Horas horas={horas.slice(base)} paso={h - base} ahora={ahoraMin()} corre={andando} escala={rampa} alMover={(p) => { setCorre(false); setPaso(p); }} alCorrer={() => { if (!andando && paso >= ultimo) setPaso(0); setCorre(!andando); }} />}
+                {mundo.tiempo && <Horas horas={mundo.tiempo.horas} paso={mundo.tiempo.paso} ahora={ahoraMin()} corre={mundo.tiempo.corre} escala={mundo.tiempo.escala} alMover={mundo.tiempo.mueve} alCorrer={mundo.tiempo.corra} />}
                 {!mundo.ver && este && otro && zonasAntes?.lista[0]?.juicio && <p className="mp-clave">{(["mas", "menos"] as const).map((j) => <span key={j} data-tono={CAMBIO(ver)[j]}>{j === "mas" ? "Más" : "Menos"} {deQue(ver)}</span>)}<span>que {enPeriodo(otro)}</span></p>}
                 <div ref={sin} className="mp-sin" hidden>
                     {traeCalles ? <p>Las calles no llegaron. Se vuelven a pedir solas.</p> : <>

@@ -11,7 +11,8 @@ import { titular, type Evento } from "../planeta/eventos";
 import { dondeQueda, enPaises } from "../planeta/lugares";
 import { archivoDe, cuadroPosible, desempaca, INDICE, leeIndice, type Indice, type Paquete } from "../planeta/paquete";
 import { DIFIEREN, type Sismo, type SismosMundo } from "../planeta/sismos";
-import { MAGNITUD_MUNDO, type CortesPlaneta, type Estado, type Fuego, type Grave, type Magnitud, type Planeta, type SismoMundo, type Vigente } from "../planeta/tipos";
+import { capaPosible, leeResumen, RESUMEN, type TiempoMundo } from "../planeta/tiempo-capas";
+import { MAGNITUD_MUNDO, type CortesPlaneta, type Estado, type Fuego, type Grave, type Magnitud, type Planeta, type SismoMundo, type TiempoPlaneta, type Vigente } from "../planeta/tipos";
 import { CENTROS, type Boletin } from "../planeta/tsunami";
 import type { Minuto } from "../tipos";
 import { aMinuto } from "./hora";
@@ -92,6 +93,7 @@ export function crear(p: Pedir = pedir, carpeta = process.env.MUNDO_DIR ?? "", a
         }),
         fuego: carpeta ? new Reserva<Indice>({ cadaMs: MIN, ahora, pedir: async () => leeIndice(await readFile(join(/* turbopackIgnore: true */ carpeta, INDICE), "utf8")) }) : null,
         cortes: carpeta ? new Reserva<Cortes>({ cadaMs: MIN, ahora, pedir: async () => leeCortes(await readFile(join(/* turbopackIgnore: true */ carpeta, CORTES), "utf8")) }) : null,
+        tiempo: carpeta ? new Reserva<TiempoMundo>({ cadaMs: MIN, ahora, pedir: async () => leeResumen(await readFile(join(/* turbopackIgnore: true */ carpeta, RESUMEN), "utf8")) }) : null,
         paquetes: new Map<string, Promise<Paquete | null>>(),
         carpeta,
     };
@@ -162,4 +164,18 @@ export async function cuadro(v: string, nombre: string, m: Memoria = memoria()):
         m.paquetes.set(v, x);
     }
     return (await x)?.(nombre) ?? null;
+}
+
+const TRES_HORAS = 180;
+/** Sirve mientras le quede futuro: un pronóstico que ya no llega a mañana no es un pronóstico. */
+export async function tiempoMundo(m: Memoria = memoria(), ahoraMs: () => number = Date.now): Promise<TiempoPlaneta> {
+    const d = (await m.tiempo?.leer())?.dato ?? null, t = aMinuto(ahoraMs());
+    if (!d || t < d.corrida || t > d.horas.at(-1)! - 8 * TRES_HORAS) return { estado: "sin-dato", fuente: "", respaldo: false, hasta: null, dice: SIN_DATO.tiempo, tiempo: null };
+    const viejo = t - d.corrida > EDAD_MAX.tiempo;
+    return { estado: viejo ? "atrasada" : "al-dia", fuente: "GFS de la NOAA", respaldo: false, hasta: d.corrida, dice: viejo ? "El pronóstico nuevo no ha llegado: este es el anterior." : "", tiempo: d };
+}
+/** Una capa comprimida, o null si no está. El nombre se revisa antes de tocar el disco. */
+export async function capaDeTiempo(v: string, archivo: string, m: Memoria = memoria()): Promise<Uint8Array | null> {
+    if (!m.carpeta || !capaPosible(v, archivo)) return null;
+    return readFile(join(/* turbopackIgnore: true */ m.carpeta, `tiempo-${v}`, archivo)).catch(() => null);
 }

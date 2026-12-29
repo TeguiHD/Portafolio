@@ -5,7 +5,7 @@
  */
 import { INDICADORES, type Indicador } from "./filas";
 import type { Fechas } from "./pasado";
-import { DEL_MUNDO, type VerMundo } from "./planeta/filas";
+import { DEL_MUNDO, esDeTiempo, type VerMundo } from "./planeta/filas";
 import { aDia } from "./periodos";
 import { esCapa, type Capa } from "./terreno";
 
@@ -61,11 +61,16 @@ export function leePunto(texto: string): { la: number; lo: number; tal?: { la: n
  * «Todo el mundo» va aparte: `/mapa#mundo=sismos&en=35.68,139.69`. Los enlaces que no lo traen siguen siendo los de Chile.
  * Sin `z`, lo que haya cerca de ese punto; con `z`, ese punto exacto: `#mundo=graves&en=35.68120,139.76710&z=16`.
  */
-export interface VistaMundo { ver: VerMundo; en: { la: number; lo: number; z?: number } | null }
+export interface VistaMundo { ver: VerMundo; en: { la: number; lo: number; z?: number } | null; /** Pasos de tres horas desde ahora, en lo que se pronostica. */ paso?: number }
 export function leeMundo(hash: string): VistaMundo | null {
     const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("mundo") as VerMundo | null, m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(q.get("en") ?? "");
     if (ver === null) return null;
-    const la = Number(m?.[1]), lo = Number(m?.[2]), z = Number(q.get("z"));
-    return { ver: DEL_MUNDO.includes(ver) ? ver : "graves", en: m && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { la, lo, ...(Number.isInteger(z) && z >= DE_CERCA && z <= 18 && { z }) } : null };
+    const la = Number(m?.[1]), lo = Number(m?.[2]), z = Number(q.get("z")), paso = Number(q.get("h"));
+    return {
+        ver: DEL_MUNDO.includes(ver) ? ver : "graves", en: m && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { la, lo, ...(Number.isInteger(z) && z >= 1 && z <= 18 && { z }) } : null,
+        ...(esDeTiempo(ver) && Number.isInteger(paso) && paso > 0 && paso <= 16 && { paso }),
+    };
 }
-export const escribeMundo = (v: VistaMundo): string => `#mundo=${v.ver}${v.en ? `&en=${v.en.la.toFixed(v.en.z ? 5 : 2)},${v.en.lo.toFixed(v.en.z ? 5 : 2)}${v.en.z ? `&z=${v.en.z}` : ""}` : ""}`;
+export const escribeMundo = (v: VistaMundo): string => `#mundo=${v.ver}${v.en ? `&en=${escribePunto(v.en)}${v.en.z ? `&z=${v.en.z}` : ""}` : ""}${v.paso ? `&h=${v.paso}` : ""}`;
+/** Con calles a la vista, hasta el metro; de lejos, el kilómetro basta. */
+export const escribePunto = (p: { la: number; lo: number; z?: number }, separa = ","): string => { const d = (p.z ?? 0) >= DE_CERCA ? 5 : 2; return `${p.la.toFixed(d)}${separa}${p.lo.toFixed(d)}`; };

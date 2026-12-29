@@ -2,6 +2,7 @@
 import type { CorteDicho, CorteMundo } from "../cortes/tipos-mundo";
 import type { Minuto } from "../tipos";
 import type { Zona } from "./paquete";
+import type { TiempoMundo } from "./tiempo-capas";
 
 /** Va en cada capa. Una capa sin dato lo dice: nunca queda en blanco ni parece un cero. */
 export interface Estado {
@@ -44,5 +45,7 @@ export interface Planeta {
     fuego: Fuego;
     cortes: CortesPlaneta;
 }
+/** Lo que entrega /api/mapa/planeta/tiempo. `hasta` es la hora de la corrida. */
+export interface TiempoPlaneta extends Estado { tiempo: TiempoMundo | null }
 /** Desde esta magnitud un sismo del mundo entra en la lista: bajo eso hay cientos por semana y casi ninguno hace daño. */
 export const MAGNITUD_MUNDO = 4.5;
