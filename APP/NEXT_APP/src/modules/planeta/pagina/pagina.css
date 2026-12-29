@@ -1,12 +1,12 @@
 /* /planeta (prefijo pl-). Dos colores en toda la página: azul es la época de antes, ámbar la de después. */
-.pagina-planeta { --pl-antes: #7ab4ee; --pl-despues: #ffc65c; --pl-trama: #ffffff24; padding-block: 108px 72px; }
-:root[data-tema="claro"] .pagina-planeta { --pl-antes: #1f63a6; --pl-despues: #b0560a; --pl-trama: #14233b26; }
+.pagina-planeta { --pl-antes: #7ab4ee; --pl-despues: #ffc65c; --pl-trama: #ffffff4d; padding-block: 108px 72px; }
+:root[data-tema="claro"] .pagina-planeta { --pl-antes: #1f63a6; --pl-despues: #a04d06; --pl-trama: #14233b59; }
 .pagina-planeta > nav { max-width: none; margin: 0; padding: 0; }
 .viva .pagina-planeta h1 { margin: 6px 0 10px; font-size: clamp(34px, 5vw, 46px); font-weight: 800; letter-spacing: -.02em; line-height: 1.05; }
 .pagina-planeta .pl-bajada { max-width: 60ch; margin: 0 0 26px; color: var(--mut); font-size: 19px; line-height: 1.45; text-wrap: pretty; }
 .pagina-planeta section { scroll-margin-top: 84px; } .pagina-planeta section + section { margin-top: 64px; }
 .viva .pagina-planeta section > h2, .viva .pl-titulo h2 { margin: 0 0 14px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
-.pagina-planeta a { color: var(--acento); } .pagina-planeta :is(p, dd) a { text-decoration: underline; text-underline-offset: 3px; } .pl-nota { min-height: 1.4em; margin: 10px 0 0; color: var(--mut); font-size: 15px; line-height: 1.45; }
+.pagina-planeta a { color: var(--acento); } .pagina-planeta :is(p, dd) a { text-decoration: underline; text-underline-offset: 3px; } .pl-aclara { min-height: 1.4em; margin: 10px 0 0; color: var(--mut); font-size: 15px; line-height: 1.45; }
 
 .pl-busca { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pl-busca label { flex: 1 0 100%; font-weight: 600; } .pl-busca input { flex: 1 1 260px; min-width: 0; height: 48px; padding: 0 14px; border: 1.5px solid var(--linea-2); border-radius: 10px; background: var(--sup); color: var(--txt); font: inherit; }
@@ -28,20 +28,20 @@
 .pl-eje label { color: var(--mut); font-size: 15px; } .pl-eje select { min-height: 36px; margin-left: 6px; padding: 0 8px; border: 1.5px solid var(--linea-2); border-radius: 8px; background: var(--sup); color: var(--txt); font: inherit; }
 .pl-eje > div { position: relative; height: 20px; align-self: start; } .pl-eje span { position: absolute; transform: translateX(-50%); color: var(--mut); font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; }
 
-.pl-titulo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-top: 26px; } .viva .pl-titulo h2 { margin: 0; } .pl-titulo p { min-height: 1.5em; margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pl-titulo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 20px; margin-top: 26px; } .viva .pl-titulo h2 { margin: 0; } .pl-titulo h2:focus { outline: none; } .pl-titulo p { min-height: 1.5em; margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
 .pl-falla { margin: 14px 0; }
-.pl-tiras { min-height: 620px; touch-action: pan-y; } .pl-tiras[aria-busy="true"] .pl-tira:not(.pl-regla) { opacity: .5; transition: opacity .2s .25s; }
+.pl-tiras { min-height: 620px; touch-action: pan-y pinch-zoom; } .pl-tiras[aria-busy="true"] .pl-tira:not(.pl-regla) { opacity: .5; transition: opacity .2s .25s; }
 .pl-tira { align-items: start; padding: 18px 0 12px; border-top: 1px solid var(--linea); } .pl-regla { height: 0; padding: 0; border: 0; overflow: hidden; } .pl-regla > div { height: 1px; } .pl-vacia { height: 154px; }
 .viva .pl-dice h3 { margin: 0; color: var(--mut); font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: 0; }
 .pl-dice p { margin: 4px 0 0; line-height: 1.45; } .pl-dice .pl-grande { margin-top: 2px; font-size: 21px; font-weight: 750; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
 .pl-dibujo { position: relative; height: 92px; } .pl-dibujo svg { display: block; overflow: visible; }
 .pl-dibujo svg text { fill: var(--txt); font-size: 13px; font-weight: 600; paint-order: stroke; stroke: var(--fondo); stroke-width: 4px; stroke-linejoin: round; }
 .pl-dibujo > i { position: absolute; top: 0; bottom: 0; width: 1.5px; margin-left: -.75px; background: var(--txt); pointer-events: none; }
-.pl-dibujo > output { position: absolute; top: -4px; max-width: 220px; padding: 2px 8px; border-radius: 6px; background: var(--txt); color: var(--fondo); font-size: 14px; font-weight: 600; line-height: 1.4; pointer-events: none; }
+.pl-dibujo > .pl-lee { position: absolute; top: -4px; max-width: 220px; padding: 2px 8px; border-radius: 6px; background: var(--txt); color: var(--fondo); font-size: 14px; font-weight: 600; line-height: 1.4; pointer-events: none; }
 .pl-trama { fill: none; stroke: var(--pl-trama); stroke-width: 1.6; } .pl-cero { fill: none; stroke: var(--linea-2); stroke-width: 1; } .pl-otras { fill: none; stroke: var(--mut); stroke-width: 1; opacity: .28; stroke-linecap: round; }
-.pl-linea { fill: none; stroke: var(--mut); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; opacity: .8; } .pl-lleno { fill: var(--mut); opacity: .55; }
+.pl-linea { fill: none; stroke: var(--mut); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; opacity: .8; } .pl-lleno { fill: var(--mut); opacity: .75; }
 .pl-linea.pl-e1 { stroke: var(--pl-antes); stroke-width: 2.2; opacity: 1; } .pl-linea.pl-e2 { stroke: var(--pl-despues); stroke-width: 2.2; opacity: 1; } .pl-lleno.pl-e1 { fill: var(--pl-antes); opacity: .9; } .pl-lleno.pl-e2 { fill: var(--pl-despues); opacity: .9; }
-.pl-media { fill: none; stroke-width: 6; opacity: .38; } .pl-media.pl-e1 { stroke: var(--pl-antes); } .pl-media.pl-e2 { stroke: var(--pl-despues); }
+.pl-media { fill: none; stroke-width: 6; opacity: .55; } .pl-media.pl-e1 { stroke: var(--pl-antes); } .pl-media.pl-e2 { stroke: var(--pl-despues); }
 .pl-limites { display: flex; flex-direction: column; justify-content: space-between; height: 92px; padding: 2px 0; color: var(--mut); font-size: 13px; line-height: 16px; font-variant-numeric: tabular-nums; }
 .pl-tira details { grid-column: 1 / -1; margin-top: 6px; color: var(--mut); font-size: 15px; line-height: 1.45; } .pl-tira summary { min-height: 32px; padding: 5px 0; cursor: pointer; } .pl-tira details ul { max-width: 72ch; margin: 2px 0 8px; padding-left: 20px; } .pl-tira details li { margin: 4px 0; }
 /* Para leer las tiras con el teclado: aparece cuando llega el foco. */
@@ -64,7 +64,7 @@
 @media (max-width: 899px) {
   .pagina-planeta { padding-top: 84px; } .pl-mando { position: static; }
   .pl-epoca, .pl-tira { grid-template-columns: minmax(0, 1fr) 34px; column-gap: 8px; } .pl-epoca > label, .pl-dice, .pl-tira details { grid-column: 1 / -1; } .pl-epoca { row-gap: 2px; padding-top: 4px; }
-  .pl-dibujo { margin-top: 10px; } .pl-limites { margin-top: 10px; } .pl-regla > div:first-child { display: none; } .pl-vacia { height: 230px; } .pl-tiras { min-height: 920px; }
+  .pl-titulo p { flex-basis: 100%; } .pl-dibujo { margin-top: 10px; } .pl-limites { margin-top: 10px; } .pl-regla > div:first-child { display: none; } .pl-vacia { height: 230px; } .pl-tiras { min-height: 920px; }
   .pl-fuentes dl > div { grid-template-columns: 1fr; } .pl-busca .boton { flex: 1 1 auto; }
   .pl-planeta canvas { margin-inline: calc(-1 * var(--margen)); width: calc(100% + 2 * var(--margen)); border-radius: 0; }
 }

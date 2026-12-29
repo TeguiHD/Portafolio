@@ -80,20 +80,26 @@ export const nombreArchivo = (que: "meses" | "sismos", lat: number, lon: number)
 
 const notasDe = (i: Indice, claves: readonly string[]): string[] => {
   const f = [...new Set(claves.flatMap((k) => i.series[k].fuentes))];
-  return f.map((k) => `Fuente: ${i.fuentes[k].nombre}. ${i.fuentes[k].enlace} · Licencia: ${i.fuentes[k].licencia} · Cita: ${i.fuentes[k].cita}`);
+  return f.map((k) => `Fuente: ${i.fuentes[k].nombre}. ${i.fuentes[k].enlace} Licencia: ${i.fuentes[k].licencia}. Cita: ${i.fuentes[k].cita}`);
 };
 
-/** Mes a mes, todo lo que hay de un lugar: una fila por mes y una columna por serie, más la estación más cercana de cada tipo. */
-export function csvDeMeses(lat: number, lon: number, lugar: Archivo, reciente: Archivo | null, indice: Indice, hoy: string, f: Formato): string {
+/** Sin el archivo de lo reciente no se sabe qué pasó después del último año cerrado: no va, y se dice. */
+const sinLoReciente = (i: Indice): string => `No se pudo bajar lo más reciente: este archivo llega hasta diciembre de ${i.cierre}.`;
+
+/** Lo que muestra la página cuando no es lo más cercano: sus estaciones y, en la costa, el cuadro vecino con el agua. */
+export interface Elegido { lluvia?: string; temperatura?: string; vecino?: Archivo | null }
+
+/** Mes a mes, todo lo que hay de un lugar: una fila por mes y una columna por serie, más una estación de cada tipo. */
+export function csvDeMeses(lat: number, lon: number, lugar: Archivo, reciente: Archivo | null, indice: Indice, hoy: string, f: Formato, elegido: Elegido = {}): string {
   const s: { nombre: string; decimales: number; serie: Mensual; nota: string }[] = [], claves: string[] = [];
   for (const [clave, nombre, decimales] of COLUMNAS) {
-    const x = indice.series[clave]?.mostrar === false ? null : mensual(clave, lat, lon, lugar, reciente);
+    const x = indice.series[clave]?.mostrar === false ? null : mensual(clave, lat, lon, lugar, reciente) ?? (clave === "agua" && elegido.vecino ? mensual(clave, lat, lon, elegido.vecino) : null);
     if (!x) continue;
     claves.push(clave);
     s.push({ nombre, decimales, serie: x, nota: `${nombre}: ${indice.series[clave].que} Cuadro de ${x.cuadro.paso}° con centro en ${lugarEscrito(x.cuadro.lat, x.cuadro.lon)}${x.cuadro.corrido ? `, el más cercano con dato, a ${Math.round(x.cuadro.corrido)} km` : ""}.` });
   }
   for (const [que, nombre] of [["lluvia", "estacion_lluvia_mm"], ["temperatura", "estacion_temperatura_c"]] as const) {
-    const e = estaciones(que, lat, lon, lugar, reciente)[0];
+    const l = estaciones(que, lat, lon, lugar, reciente), e = l.find((x) => x.id === elegido[que]) ?? l[0];
     if (!e) continue;
     if (!claves.includes("estaciones")) claves.push("estaciones");
     s.push({ nombre, decimales: 1, serie: e.serie, nota: `${nombre}: estación ${e.nombre}, a ${Math.round(e.km)} km y ${e.alt} m de altura.` });
@@ -102,9 +108,10 @@ export function csvDeMeses(lat: number, lon: number, lugar: Archivo, reciente: A
   const sismos = sismosCerca(lat, lon, 300, lugar, reciente), cuenta = new Map<number, number>();
   for (const q of sismos) if (q.magnitud >= 5.5) { const k = +q.fecha.slice(0, 4) * 12 + +q.fecha.slice(5, 7) - 1; cuenta.set(k, (cuenta.get(k) ?? 0) + 1); }
   // El mes del último sismo puede ir a la mitad: no se cuenta, porque su cero no sería un cero.
-  const ini = 1980 * 12, fin = +indice.series.sismos.hasta.slice(0, 4) * 12 + +indice.series.sismos.hasta.slice(5, 7) - 1;
+  const ini = 1980 * 12, fin = !reciente ? (indice.cierre + 1) * 12 : +indice.series.sismos.hasta.slice(0, 4) * 12 + +indice.series.sismos.hasta.slice(5, 7) - 1;
   const notas = [
-    `Historia de un lugar, mes a mes · ${lugarEscrito(lat, lon)} · devnico.cl/planeta · bajado el ${hoy}`,
+    `Historia de un lugar, mes a mes. ${lugarEscrito(lat, lon)}. devnico.cl/planeta, bajado el ${hoy}`,
+    ...(reciente ? [] : [sinLoReciente(indice)]),
     "Una celda vacía es un mes sin dato. Nunca es cero.",
     ...s.map((x) => x.nota),
     ...claves.flatMap((k) => dudasDe(indice.series[k].dudas, lat, lon).map((d) => `Cuidado con ${indice.series[k].nombre.toLowerCase()}: ${d.porque}`)),
@@ -126,7 +133,8 @@ export function csvDeMeses(lat: number, lon: number, lugar: Archivo, reciente: A
 export function csvDeSismos(lat: number, lon: number, radio: number, desde: number, lugar: Archivo, reciente: Archivo | null, indice: Indice, hoy: string, f: Formato): string {
   const l = sismosCerca(lat, lon, radio, lugar, reciente).filter((x) => x.magnitud >= desde).reverse();
   return escribe([
-    `Terremotos de magnitud ${String(desde).replace(".", ",")} o más a ${radio} km o menos de ${lugarEscrito(lat, lon)} · devnico.cl/planeta · bajado el ${hoy}`,
+    `Terremotos de magnitud ${String(desde).replace(".", ",")} o más a ${radio} km o menos de ${lugarEscrito(lat, lon)}. devnico.cl/planeta, bajado el ${hoy}`,
+    ...(reciente ? [] : [sinLoReciente(indice)]),
     "Fecha en hora universal. Hondura vacía: no se conoce. Para comparar épocas usa magnitud 7 o más desde 1920, o 5,5 o más desde 1980: antes faltan instrumentos.",
     ...notasDe(indice, ["sismos"]),
   ], [{ nombre: "fecha_utc" }, { nombre: "magnitud", decimales: 1 }, { nombre: "hondura_km" }, { nombre: "latitud", decimales: 2 }, { nombre: "longitud", decimales: 2 }, { nombre: "distancia_km" }], l.map((x) => [x.fecha, x.magnitud, x.hondura, x.lat, x.lon, x.km]), f);

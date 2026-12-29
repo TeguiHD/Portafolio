@@ -21,7 +21,7 @@ const FECHAS = Object.fromEntries(Object.entries({
 }).flatMap(([fecha, rutas]) => rutas.map((r) => [r, fecha]))) as Record<string, string>;
 const PROPIAS: Novedad[] = [
     { ruta: "/emergencia", tipo: "Sitio", fecha: "2026-12-29", titulo: "Emergencia: qué hacer ahora", resumen: "La orden de SENAPRED en una línea, los teléfonos y si estás en el área de evacuación por tsunami. Funciona sin internet." },
-    { ruta: "/planeta", tipo: "Sitio", fecha: "2026-12-29", titulo: "¿Cuánto cambió tu lugar?", resumen: "Temperatura, lluvia, terremotos y pozos de cualquier parte del mundo desde 1880: comparas dos épocas y bajas los datos en CSV." },
+    { ruta: "/planeta", tipo: "Sitio", fecha: "2026-12-29", titulo: "¿Cuánto cambió tu lugar?", resumen: "Temperatura, lluvia, terremotos y pozos de cualquier parte del mundo: comparas dos épocas y bajas los datos en CSV." },
     { ruta: "/mapa", tipo: "Sitio", fecha: "2026-12-28", titulo: "Chile ahora: un mapa por comuna", resumen: "Focos de calor, viento, temperatura, lluvia, aire, cortes de luz, ríos y sismos, cada uno con su fuente y su hora." },
     { ruta: "/decisiones", tipo: "Sitio", fecha: "2026-12-27", titulo: "Las decisiones detrás de devnico.cl", resumen: "Qué se comparó, qué se midió y qué se dejó fuera, con lo que costó cada decisión." },
     { ruta: "/fallas", tipo: "Sitio", fecha: "2026-12-27", titulo: "Lo que ha fallado en devnico.cl", resumen: "Cada falla del sitio con su fecha, cuánto duró, por qué pasó y qué cambió." },

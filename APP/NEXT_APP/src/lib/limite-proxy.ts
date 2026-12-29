@@ -32,6 +32,8 @@ export function reglaLimite(ruta: string): ReglaLimite {
     if (ruta.startsWith("/api/mapa/base/") || ruta.startsWith("/api/mapa/capa/")) return { categoria: "api", cuenta: "mapa-base", limite: 600, ventanaMs: MINUTO };
     // Cada hora del pronóstico es un pedido: recorrer las 48 del viento, la temperatura y la lluvia pasaba de 100 en un minuto.
     if (ruta.startsWith("/api/mapa/")) return { categoria: "api", cuenta: "mapa", limite: 300, ventanaMs: MINUTO };
+    // Cada persona baja cuatro archivos al entrar y dos por cada lugar: un curso entero en la misma red agotaba los 100 de toda la API.
+    if (ruta.startsWith("/api/planeta/")) return { categoria: "api", cuenta: "planeta", limite: 300, ventanaMs: MINUTO };
     if (ruta.startsWith("/api/")) return { categoria: "api", cuenta: "api", limite: 100, ventanaMs: MINUTO };
     return { categoria: "page", cuenta: "page", limite: 100, ventanaMs: MINUTO };
 }

@@ -25,7 +25,8 @@ function escala(t: Tira, eje: Eje): [number, number] {
     for (const s of [t.serie, ...(t.otras ?? [])]) for (let a = eje.de; a <= eje.a; a++) { const x = enAnio(s, a); if (x === x) { min = Math.min(min, x); max = Math.max(max, x); } }
     if (min > max) return [0, 1];
     if (t.forma === "barras") return [0, max || 1];
-    if (t.otras) return [0, max || 1];
+    // Un pozo surgente marca bajo cero: el agua sale sobre el suelo.
+    if (t.otras) return [Math.min(0, min), Math.max(0, max) || 1];
     const minimo = t.id === "temperatura" ? 2 : 10, falta = Math.max(0, minimo - (max - min)) / 2;
     return [min - falta, max + falta];
 }
@@ -43,7 +44,7 @@ function linea(s: Anual, de: number, a: number, x: (n: number) => number, y: (v:
 }
 
 /** El dibujo de una tira: gris todo el registro, y en su color los años de cada época. */
-export const Grafico = memo(function Grafico({ tira: t, eje, ancho, usa }: { tira: Tira; eje: Eje; ancho: number; usa: [Periodo, Periodo] | null }) {
+export const Grafico = memo(function Grafico({ tira: t, eje, ancho, usa, desde = 0 }: { tira: Tira; eje: Eje; ancho: number; usa: [Periodo, Periodo] | null; /** Los sismos más chicos que esto no se comparan: van en gris. */ desde?: number }) {
     const id = useId().replace(/[^a-z0-9]/gi, ""), [min, max] = escala(t, eje), alto = ALTO - ARRIBA - ABAJO, paso = ancho / (eje.a - eje.de + 1);
     const x = (n: number) => xDe(eje, ancho, n), y = (v: number) => { const p = (v - min) / (max - min || 1); return ARRIBA + alto * (t.haciaAbajo ? p : 1 - p); };
     const cual = (n: number): 0 | 1 | 2 => (!usa ? 0 : n >= usa[1].de && n <= usa[1].a ? 2 : n >= usa[0].de && n <= usa[0].a && t.id !== "pozos" ? 1 : 0);
@@ -54,13 +55,13 @@ export const Grafico = memo(function Grafico({ tira: t, eje, ancho, usa }: { tir
     } else if (t.forma === "puntos") {
         for (const q of t.sismos!) {
             const r = 0.9 + Math.max(0, q.magnitud - 5) * 1.25, cx = x(q.anio) + ((q.dia % 365.25) / 365.25 - 0.5) * paso;
-            d[cual(q.anio)] += `M${(cx - r).toFixed(1)} ${y(q.magnitud).toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0`;
+            d[q.magnitud >= desde ? cual(q.anio) : 0] += `M${(cx - r).toFixed(1)} ${y(q.magnitud).toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0`;
         }
     } else {
         d[0] = linea(t.serie, eje.de, eje.a, x, y);
         if (usa) { if (t.id !== "pozos") d[1] = linea(t.serie, usa[0].de, usa[0].a, x, y); d[2] = linea(t.serie, usa[1].de, usa[1].a, x, y); }
     }
-    // El promedio de cada época, como una raya a su altura: es lo que se compara. No va si la frase salió de otro registro.
+    // El promedio de cada época, como una raya a su altura: es lo que se compara.
     const rayas = usa && t.forma !== "puntos" && t.id !== "pozos" && !t.contados ? usa.map((p) => ({ p, m: promedio(t.serie, p) })).filter((r) => r.m.alcanza) : [];
     const mayor = t.forma === "puntos" ? t.sismos!.reduce<Sismo | null>((m, q) => (!m || q.magnitud > m.magnitud ? q : m), null) : null;
     const relleno = t.forma !== "linea";

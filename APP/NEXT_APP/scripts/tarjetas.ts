@@ -57,7 +57,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "ia-encuentra", titulo: "Busca en tus fotos escribiendo", linea: "«Un perro en la playa», sin subirlas a ninguna parte", arte: { pantalla: "ia/encuentra.avif", centro: 1170 } },
     { nombre: "ia-relieve", titulo: "Tu foto, en 3D", linea: "La IA calcula qué tan lejos está cada punto", arte: { pantalla: "ia/relieve.avif" } },
     { nombre: "mapa", titulo: "Chile ahora", linea: "Fuego, lluvia, aire, luz, ríos y sismos", arte: { cuadros: ["mapa.png"] } },
-    { nombre: "planeta", titulo: "¿Cuánto cambió tu lugar?", linea: "Clima, terremotos y pozos desde 1880", arte: { cuadros: ["planeta.png"] } },
+    { nombre: "planeta", titulo: "¿Cuánto cambió tu lugar?", linea: "Clima, terremotos y pozos, antes y ahora", arte: { cuadros: ["planeta.png"] } },
     { nombre: "emergencia", titulo: "Qué hacer en una emergencia", linea: "Tsunami, incendio, aluvión, erupción y humo", arte: { cuadros: ["emergencia.png"] } },
     { nombre: "laboratorio", titulo: "Lo que mido y pruebo", linea: "Estudios, IA y mediciones abiertas", arte: { cuadros: ["ruido.png"] } },
     { nombre: "investigacion", titulo: "Pruebas que puedes hacer tú", linea: "Experimentos con su método y sus límites", arte: barrio("mirador") },

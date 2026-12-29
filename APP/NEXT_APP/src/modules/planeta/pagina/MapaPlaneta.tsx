@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import costa from "../datos/costa.json";
-import { decadasDe } from "../decadas";
+import { parDeDecadas } from "../decadas";
 import { enMapa, mapaEpoca, promedioMapa, resta, type Archivo, type Mapa, type Periodo } from "../lector/lector";
 import { escrito, type Lugar } from "../lugares";
 import { num, periodo } from "../tiras";
@@ -42,11 +42,11 @@ function pinta(tela: HTMLCanvasElement, m: Mapa, que: Que, en: Lugar | null) {
     if (en) { c.beginPath(); c.arc(X(en.lon), Y(en.lat), 6, 0, 7); c.fillStyle = "#ffc65c"; c.fill(); c.lineWidth = 2; c.strokeStyle = "#14233b"; c.stroke(); }
 }
 
-export function MapaPlaneta({ antes, despues, en, v, elige }: { antes: Periodo; despues: Periodo; en: Lugar | null; v: Version; elige: (lat: number, lon: number) => void }) {
-    const [que, setQue] = useState<Que>("temperatura"), [abiertos, setAbiertos] = useState<Partial<Record<Que, Archivo>>>({}), [cerca, setCerca] = useState(false), [falla, setFalla] = useState(false), [punto, setPunto] = useState<{ lat: number; lon: number } | null>(null);
+export function MapaPlaneta({ antes, despues, en, nombre, v, elige }: { antes: Periodo; despues: Periodo; en: Lugar | null; nombre: string; v: Version; elige: (lat: number, lon: number) => void }) {
+    const [que, setQue] = useState<Que>("temperatura"), [abiertos, setAbiertos] = useState<Partial<Record<Que, Archivo>>>({}), [cerca, setCerca] = useState(false), [falla, setFalla] = useState(false), [intento, setIntento] = useState(0), [punto, setPunto] = useState<{ lat: number; lon: number } | null>(null);
     const tela = useRef<HTMLCanvasElement>(null), a = abiertos[que], k = COLORES[que];
-    const decadas = (a?.cabecera.decadas ?? []) as [number, number][], x = decadasDe(antes, decadas), y = decadasDe(despues, decadas);
-    const mx = a && x && mapaEpoca(a, x), my = a && y && mapaEpoca(a, y), m = mx && my && x.a < y.de ? resta(my, mx) : null;
+    const decadas = (a?.cabecera.decadas ?? []) as [number, number][], par = parDeDecadas(antes, despues, decadas);
+    const mx = a && par && mapaEpoca(a, par[0]), my = a && par && mapaEpoca(a, par[1]), m = mx && my ? resta(my, mx) : null;
     // Se baja recién cuando está por verse.
     useEffect(() => { const o = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setCerca(true); o.disconnect(); } }, { rootMargin: "400px" }); o.observe(tela.current!); return () => o.disconnect(); }, []);
     useEffect(() => {
@@ -54,11 +54,11 @@ export function MapaPlaneta({ antes, despues, en, v, elige }: { antes: Periodo; 
         let vivo = true;
         archivo(`mapa/${que}-decadas.gz`, v.base).then((f) => { if (vivo) { setFalla(false); setAbiertos((l) => ({ ...l, [que]: f })); } }, () => { if (vivo) setFalla(true); });
         return () => { vivo = false; };
-    }, [cerca, que, abiertos, v.base]);
-    const clave = m ? `${que}${periodo(x!)}${periodo(y!)}` : "";
+    }, [cerca, que, abiertos, v.base, intento]);
+    const clave = m ? `${que}${periodo(par![0])}${periodo(par![1])}` : "";
     useEffect(() => {
         const t = tela.current!;
-        if (!m) { t.getContext("2d")!.reset(); return; }
+        if (!m) { t.width = 1; return; }
         const hace = () => pinta(t, m, que, en), o = new ResizeObserver(hace), tema = new MutationObserver(hace);
         o.observe(t); tema.observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
         return () => { o.disconnect(); tema.disconnect(); };
@@ -70,19 +70,19 @@ export function MapaPlaneta({ antes, despues, en, v, elige }: { antes: Periodo; 
     const dice = (n: number) => `${n > 0 ? "+" : ""}${num(n, que === "temperatura" ? 1 : 0)} ${k.unidad}`;
     return (
         <section className="pl-planeta">
-            <h2 id="pl-planeta">El mismo cambio en todo el planeta</h2>
+            <h2 id="pl-planeta">En todo el planeta</h2>
             <div className="pl-planeta-mando">
-                <div role="group" aria-label="Qué se muestra en el mapa">{(["temperatura", "lluvia"] as const).map((q) => <button key={q} type="button" aria-pressed={que === q} onClick={() => setQue(q)}>{q === "temperatura" ? "Temperatura" : "Lluvia"}</button>)}</div>
-                <p>{m ? `${periodo(y!)} contra ${periodo(x!)}` : falla ? "No se pudo bajar el mapa." : a ? "Para el mapa, elige épocas de diez años o más que no se toquen." : "Bajando el mapa…"}</p>
+                <div role="group" aria-label="Qué se muestra en el mapa">{(["temperatura", "lluvia"] as const).map((q) => <button key={q} type="button" aria-pressed={que === q} onClick={() => { setQue(q); setFalla(false); }}>{q === "temperatura" ? "Temperatura" : "Lluvia"}</button>)}</div>
+                <p role="status">{m ? `${periodo(par![1])} contra ${periodo(par![0])}` : falla ? <>No se pudo bajar el mapa. <button type="button" onClick={() => { setFalla(false); setIntento((n) => n + 1); }}>Volver a intentar</button></> : a ? `El mapa va por décadas desde ${decadas[0][0]}: no alcanza para esas épocas.` : "Bajando el mapa…"}</p>
             </div>
-            <canvas ref={tela} role="img" aria-label={m ? `Mapa del planeta. ${todo === todo ? `En promedio, ${dice(todo)}.` : "Cambio de la lluvia respecto de lo normal."}` : "Mapa del planeta"} onPointerMove={(e) => setPunto(lee(e))} onPointerLeave={() => setPunto(null)} onClick={(e) => { const p = lee(e); elige(p.lat, p.lon); }} />
+            <canvas ref={tela} role="img" data-sin-punto="" aria-label={m ? `Mapa del planeta. ${todo === todo ? `En promedio, ${dice(todo)}.` : "Cambio de la lluvia respecto de lo normal."}` : "Mapa del planeta"} onPointerMove={(e) => setPunto(lee(e))} onPointerLeave={() => setPunto(null)} onClick={(e) => { const p = lee(e); elige(p.lat, p.lon); }} />
             <div className="pl-leyenda">
                 <span>{k.texto[0]}</span>
                 <i className={`pl-rampa pl-rampa-${que}`} aria-hidden="true" />
                 <span>{k.texto[1]}</span>
-                <output>{m && mira ? `${punto ? escrito(mira.lat, mira.lon) : en!.nombre}: ${valor === valor ? dice(valor) : "sin dato"}` : ""}</output>
+                <output>{m && mira ? `${punto ? escrito(mira.lat, mira.lon) : nombre}: ${valor === valor ? dice(valor) : "sin dato"}` : ""}</output>
             </div>
-            <p className="pl-nota">{que === "lluvia" ? "En puntos de porcentaje de lo que llovía entre 1951 y 1980. " : ""}Tramado: sin datos suficientes. Toca el mapa para ver la historia de ese punto.</p>
+            <p className="pl-aclara">{que === "lluvia" ? "En puntos de porcentaje de lo que llovía entre 1951 y 1980. " : ""}Va por décadas enteras: los años pueden no ser los mismos. Tramado: sin datos suficientes.</p>
         </section>
     );
 }

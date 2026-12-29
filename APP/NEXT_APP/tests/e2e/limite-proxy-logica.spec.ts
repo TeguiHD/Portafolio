@@ -63,3 +63,7 @@ test("sin Redis, los contadores en memoria no crecen para siempre", () => {
     for (let i = 0; i < 5_000; i++) { anotar(`d${i}`, 1_000, 50); expect(m.size).toBeLessThanOrEqual(100); }
     expect(m.has("d4999")).toBe(true); expect(m.has("vigente")).toBe(false);
 });
+
+test("los datos de /planeta tienen su propia cuenta", () => {
+    expect(reglaLimite("/api/planeta/lugar/30-27.gz")).toMatchObject({ cuenta: "planeta", limite: 300 }); expect(reglaLimite("/api/planetas").cuenta).toBe("api");
+});

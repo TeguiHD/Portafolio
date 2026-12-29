@@ -105,6 +105,18 @@ export function porAnio(s: Mensual, suma: boolean, meses: number, solo?: readonl
 }
 
 /**
+ * Los años de una estación de temperatura. A muchos les faltan uno o dos meses, y promediar los que quedan miente: sin enero, un año
+ * chileno sale más frío. Cada mes se compara con lo normal de ese mes en la estación, se promedia esa diferencia y se suma lo normal del año.
+ */
+export function porAnioParejo(s: Mensual, meses: number): Anual {
+  const t = new Float64Array(12), k = new Float64Array(12);
+  s.v.forEach((x, i) => { if (x === x) { const m = (s.mes0 + i) % 12; t[m] += x; k[m]++; } });
+  const normal = t.map((x, m) => x / k[m]), delAnio = normal.reduce((a, x) => a + x, 0) / 12;
+  const a = porAnio({ mes0: s.mes0, v: s.v.map((x, i) => x - normal[(s.mes0 + i) % 12]) }, false, meses);
+  return { anio0: a.anio0, v: a.v.map((x) => x + delAnio) };
+}
+
+/**
  * Los años de un punto. `solo` deja comparar un mes o una estación: [4] es «los abriles». El agua por satélite trae su promedio
  * anual ya hecho, sin el ir y venir de cada año, porque le faltan meses y promediarla a secas la movería.
  */
@@ -120,10 +132,10 @@ export function anual(clave: Clave, lat: number, lon: number, lugar: Archivo, re
 
 /** Una zona y una fecha en que una serie no sirve para comparar, con su porqué. Viene en el índice. */
 export interface Duda { /** Sur, oeste, norte y este. */ caja: [number, number, number, number]; /** Comparar un lado y otro de este mes engaña. */ desde: string; porque: string }
-/** Las dudas que tocan a un punto y, si se pasan dos épocas, solo las que quedan partidas por esa fecha. */
+/** Las dudas que tocan a un punto y, si se pasan dos épocas, solo cuando alguna llega más allá de esa fecha: lo que empezó ahí sigue años después. */
 export function dudasDe(l: readonly Duda[] | undefined, lat: number, lon: number, antes?: Periodo, despues?: Periodo): Duda[] {
   const x = vuelta(lon);
-  return (l ?? []).filter(({ caja: [s, o, n, e], desde }) => lat >= s && lat <= n && x >= o && x <= e && (!antes || !despues || (Math.min(antes.de, despues.de) <= +desde.slice(0, 4) && Math.max(antes.a, despues.a) > +desde.slice(0, 4))));
+  return (l ?? []).filter(({ caja: [s, o, n, e], desde }) => lat >= s && lat <= n && x >= o && x <= e && (!antes || !despues || Math.max(antes.a, despues.a) > +desde.slice(0, 4)));
 }
 
 /** Cuánta medición de verdad hay detrás de un año: estación de temperatura a 250 km o menos, o pluviómetros dentro del cuadro. */
@@ -293,8 +305,14 @@ export function mediana(v: number[]): number {
   const s = [...v].sort((a, b) => a - b), k = s.length >> 1;
   return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2;
 }
-/** De los pozos cercanos con años suficientes, en cuántos bajó el agua más de 10 cm por año y en cuántos subió. */
-export function pozosQueBajan(l: readonly Pozo[], p: Periodo): { con: number; bajan: number; suben: number; mediana: number } {
-  const d = l.map((x) => pendiente(x.hondura, p)).filter((x) => x === x);
-  return { con: d.length, bajan: d.filter((x) => x > 0.1).length, suben: d.filter((x) => x < -0.1).length, mediana: mediana(d) };
+/** De los pozos cercanos con años suficientes, en cuántos bajó el agua más de 10 cm por año y en cuántos subió. `usa`: del primer al último año que entró en la cuenta. */
+export function pozosQueBajan(l: readonly Pozo[], p: Periodo): { con: number; bajan: number; suben: number; mediana: number; usa: Periodo | null } {
+  const d: number[] = [], usa = { de: Infinity, a: -Infinity };
+  for (const { hondura: h } of l) {
+    const x = pendiente(h, p);
+    if (x !== x) continue;
+    d.push(x);
+    for (let a = p.de; a <= p.a; a++) { const v = h.v[a - h.anio0]; if (v === v && v !== undefined) { usa.de = Math.min(usa.de, a); usa.a = Math.max(usa.a, a); } }
+  }
+  return { con: d.length, bajan: d.filter((x) => x > 0.1).length, suben: d.filter((x) => x < -0.1).length, mediana: mediana(d), usa: d.length ? usa : null };
 }

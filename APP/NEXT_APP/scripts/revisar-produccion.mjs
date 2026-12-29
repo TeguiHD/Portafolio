@@ -72,6 +72,16 @@ const REVISIONES = {
         for (const [k, f] of fichas) { const t = f.trozos.at(-1), x = await conPausa(`/api/mapa/bitacora/${t.archivo}?v=${t.v}`), b = Buffer.from(await x.arrayBuffer()); if (x.status !== 200 || b.length !== t.octetos || b.readUInt16BE(0) !== 0x1f8b) malas.push(`${k}: ${x.status}, ${b.length} de ${t.octetos} bytes`); }
         return { dice: `fechas del mapa: ${fichas.length} indicadores`, malas };
     },
+    /** Los datos de /planeta: el índice, un lugar, lo del último año, el mapa y un archivo completo. Sin ellos la página abre igual, vacía. */
+    async planeta() {
+        const i = await (await pide("/api/planeta/indice.json")).json().catch(() => null); if (!i?.base) return { dice: "datos de /planeta", malas: ["no hay índice: la página no muestra nada"] };
+        const malas = [];
+        for (const [u, v, magia] of [["lugar/30-27.gz", i.base, 0x1f8b], ["reciente/30-27.gz", i.reciente, 0x1f8b], ["mapa/lluvia-decadas.gz", i.base, 0x1f8b], ["completo/agua.zip", i.base, 0x504b]]) {
+            const x = await conPausa(`/api/planeta/${u}?v=${v}`), b = Buffer.from(await x.arrayBuffer());
+            if (x.status !== 200 || b.length < 300 || b.readUInt16BE(0) !== magia) malas.push(`${u}: ${x.status}, ${b.length} bytes`); else if (!/immutable/.test(x.headers.get("cache-control") ?? "")) malas.push(`${u}: no se guarda (${x.headers.get("cache-control")})`);
+        }
+        return { dice: `datos de /planeta hasta ${i.series.temperatura.hasta}`, malas };
+    },
     /** Una lectura de verdad en /ia/lapiz, que es lo único de /ia que depende de un modelo ajeno y de una cuota diaria. */
     async lapiz() {
         const r = await fetch(`${BASE}/api/ia/leer`, { method: "POST", headers: { ...cabeceras, origin: new URL(BASE).origin, "content-type": "image/png" }, body: Buffer.from(HOLA, "base64"), signal: AbortSignal.timeout(40_000) });

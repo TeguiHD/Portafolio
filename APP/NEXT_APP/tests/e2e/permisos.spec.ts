@@ -36,6 +36,10 @@ test("también si se llega por el buscador", async ({ page }) => {
     await page.waitForURL("**/herramientas/grabar-pantalla"); await expect.poll(() => permite(page, "display-capture")).toBe(true);
 });
 
+test("«¿Cuánto cambió tu lugar?» puede usar la ubicación aunque se llegue por el pie", async ({ page }) => {
+    await page.goto("/sobre-mi"); await page.locator('footer a[href="/planeta"]').click(); await page.waitForURL("**/planeta"); await expect.poll(() => permite(page, "geolocation")).toBe(true);
+});
+
 test("el tiempo del blog usa mi ubicación aunque llegue desde la portada", async ({ browser }) => {
     const ctx = await browser.newContext({ geolocation: { latitude: -53.1638, longitude: -70.9171 }, permissions: ["geolocation"] }), page = await ctx.newPage(), pedidos: string[] = [];
     await ctx.route("**/api/pulse/context?*", (r) => { pedidos.push(new URL(r.request().url()).search); return r.fulfill({ json: { success: true, data: null } }); });

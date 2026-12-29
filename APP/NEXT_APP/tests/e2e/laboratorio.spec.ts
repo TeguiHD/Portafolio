@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 /** /laboratorio reúne lo que la barra ya no enumera: si falta un rincón, se vuelve difícil de encontrar. */
-const RINCONES = ["/indice-web-chilena", "/mapa", "/ia", "/investigacion", "/3d", "/escritorio", "/como-se-hizo"];
+const RINCONES = ["/indice-web-chilena", "/mapa", "/planeta", "/ia", "/investigacion", "/3d", "/escritorio", "/como-se-hizo"];
 
 test("está cada rincón, la fila entera lleva y su imagen carga", async ({ page, request }) => {
     for (const ancho of [390, 1280]) {

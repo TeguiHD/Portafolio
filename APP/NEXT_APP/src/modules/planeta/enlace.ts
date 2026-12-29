@@ -10,6 +10,8 @@ function epoca(t: string | null, cierre: number): Periodo | null {
     const m = /^(\d{4})-(\d{4})$/.exec(t ?? ""), de = Number(m?.[1]), a = Number(m?.[2]);
     return m && de >= PRIMERO && a <= cierre && a - de >= 4 && a - de < 50 ? { de, a } : null;
 }
+/** «#contenido», el salto para el teclado, no es una vista: no debe borrar lo elegido. */
+export const traeVista = (hash: string): boolean => hash.length < 2 || /[#&](en|antes|despues)=/.test(hash);
 export function leeEnlace(hash: string, cierre: number): Vista {
     const q = new URLSearchParams(hash.replace(/^#/, "")), m = /^(-?\d{1,2}(?:\.\d{1,4})?),(-?\d{1,3}(?:\.\d{1,4})?)$/.exec(q.get("en") ?? ""), lat = Number(m?.[1]), lon = Number(m?.[2]);
     const antes = epoca(q.get("antes"), cierre), despues = epoca(q.get("despues"), cierre), bien = antes && despues && antes.a < despues.de;

@@ -82,7 +82,8 @@ export function recolectar(vista: string, ruta: string): () => void {
         if (!e.isTrusted || !(e.target instanceof Element)) return;
         const responde = e.target.closest(RESPONDE), blanco = responde ?? e.target.closest("svg") ?? e.target;
         const o = selectorDe(blanco); if (!o) return;
-        const conPuntero = e.detail > 0, p = conPuntero ? puntoEn(blanco, e.clientX, e.clientY) : null;
+        // En un mapa, el punto dice qué lugar mira la persona: se guarda el toque y no dónde.
+        const conPuntero = e.detail > 0 && !blanco.closest("[data-sin-punto]"), p = conPuntero ? puntoEn(blanco, e.clientX, e.clientY) : null;
         let t: Tipo = "toque";
         if (!responde && getComputedStyle(blanco).cursor !== "pointer") {
             // Un clic en el fondo de la página no es una duda; uno sobre un texto o una imagen que no hace nada, sí.
