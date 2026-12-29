@@ -83,7 +83,7 @@ test("desde el título se pasa a otro país o a todo el mundo y se vuelve; miran
 test("de un país se ve lo medido ahí, contra ayer, y lo que se toca dice qué es, a qué hora y de quién", async ({ page }) => {
     await abre(page, "#pais=AR&ver=viento"); await expect(pais(page)).toHaveValue("AR"); await expect(boton(page, "Viento")).toHaveAttribute("aria-expanded", "true");
     await expect(boton(page, "Viento")).toContainText("40 km/h"); await expect(fila(page, "Viento").locator(".mp-cambio")).toContainText("10"); await expect(fila(page, "Fuego").locator(".mp-cambio")).toHaveAttribute("data-tono", "bien");
-    await expect(lista(page)).toHaveText([/^UshuaiaHace 2\d min40 km\/h$/, /^Buenos AiresHace 2\d min18 km\/h$/]);
+    await expect(lista(page)).toHaveText([/^UshuaiaHace 2\d min40\skm\/h$/, /^Buenos AiresHace 2\d min18\skm\/h$/]);
     await lista(page).first().click(); await expect(ficha(page)).toContainText("Ráfagas de 60 km/h"); await expect(ficha(page)).toContainText(/hace 2\d min/); await expect(ficha(page).getByRole("link", { name: "Aeropuerto, por la NOAA" })).toHaveAttribute("href", "https://aviationweather.gov/data/metar/?ids=SAWH");
     expect(hash(page)).toBe("#pais=AR&ver=viento&en=-54.80,-68.30");
     await page.reload(); await expect(ficha(page).locator("h2")).toHaveText("40 km/h en Ushuaia");

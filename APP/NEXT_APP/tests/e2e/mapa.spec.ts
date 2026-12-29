@@ -129,7 +129,7 @@ test("si una fuente no contesta, su línea lo dice, no muestra un cero y las dem
 });
 
 test("de entrada se ve lo último de todo, con su cifra y hace cuánto", async ({ page }) => {
-    await abre(page); await expect(ultimo(page)).toHaveText([/^Valparaíso1\.200 clientes sin luzhace 2\d min$/, /^Placilla2 focos de calorhace 4\d min$/, /^Temuco71 µg\/m³ de polvo finohace 1 h$/, /^CalamaSismo de 4,6 a 60 km de profundidadhace 1 h$/, /^Temuco1 foco de calorhace 5 h$/]);
+    await abre(page); await expect(ultimo(page)).toHaveText([/^Valparaíso1\.200 clientes sin luzhace 2\d min$/, /^Placilla2 focos de calorhace 4\d min$/, /^Temuco71 µg\/m³ de polvo finohace 1 h$/, /^CalamaSismo de 4,6 a 60\skm de profundidadhace 1 h$/, /^Temuco1 foco de calorhace 5 h$/]);
 });
 
 test("viento y temperatura de ahora son lo medido en los aeropuertos; para más tarde se dice pronóstico", async ({ page }) => {
