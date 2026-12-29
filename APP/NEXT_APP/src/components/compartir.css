@@ -1,0 +1,23 @@
+/* Compartir: un enlace de texto y, al lado, el aviso. En el computador abre un menú pegado al botón. */
+.compartir { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 14px; color: var(--mut); font-size: 15px; }
+.compartir > button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; font-size: 16px; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; cursor: pointer; }
+.compartir > button:hover { text-decoration-color: currentColor; }
+.compartir > button:focus-visible { outline: 2px solid var(--acento); outline-offset: 4px; border-radius: 4px; }
+.compartir span { overflow-wrap: anywhere; }
+
+.compartir-menu { position: absolute; inset: auto; margin: 0; padding: 6px; width: min(356px, calc(100vw - 16px)); border: 1px solid var(--linea-2); border-radius: 14px; background: var(--sup); color: var(--txt); box-shadow: 0 18px 44px -18px rgb(0 0 0 / .55); }
+.compartir-menu:popover-open { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+/* Hasta que tiene su lugar no se ve: así no aparece primero en la esquina. */
+.compartir-menu:not([data-puesto]) { opacity: 0; }
+.compartir-menu :is(a, button) { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 8px 12px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; font-size: 16px; text-align: start; text-decoration: none; cursor: pointer; }
+.compartir-menu svg { flex: none; width: 19px; height: 19px; fill: currentColor; color: var(--mut); transition: color .15s; }
+.compartir-menu :is(a, button):focus-visible { outline: 2px solid var(--acento); outline-offset: -2px; }
+.compartir-menu .compartir-mas { grid-column: 1 / -1; }
+@media (hover: hover) {
+  .compartir-menu :is(a, button):hover { background: color-mix(in srgb, var(--txt) 7%, transparent); }
+  .compartir-menu :is(a, button):hover svg { color: var(--txt); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .compartir-menu[data-puesto] { animation: compartir-abre .16s cubic-bezier(.2, .8, .3, 1); transform-origin: top left; }
+  @keyframes compartir-abre { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+}

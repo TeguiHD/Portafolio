@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { DESTINOS } from "../../src/lib/destinos";
 
 /** Lo que ayuda a que alguien llegue, cite o comparta: la página para la prensa, el estudio en inglés, la fuente de novedades y «Compartir». */
 const sinDesborde = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -43,8 +44,20 @@ test("compartir copia la dirección limpia en un caso de IA, un estudio y una he
     for (const ruta of ["/ia/trino", "/investigacion/subliminal", "/herramientas/qr"]) {
         await page.goto(`${ruta}?utm_source=x`);
         const c = page.locator(".compartir"); await expect(c, ruta).toHaveCount(1);
-        await c.getByRole("button", { name: "Compartir" }).click(); await expect(c.getByRole("status")).toHaveText("Enlace copiado");
+        await c.getByRole("button", { name: "Compartir" }).click(); await c.getByRole("button", { name: "Copiar enlace" }).click(); await expect(c.getByRole("status")).toHaveText("Enlace copiado");
         expect(await copiado(page)).toBe(`https://devnico.cl${ruta}`);
+    }
+});
+
+test("en el computador, compartir ofrece WhatsApp, correo y redes con el texto escrito, y se cierra con Escape", async ({ page }) => {
+    for (const [ancho, ruta] of [[1280, "/decisiones"], [1280, "/herramientas/rut"], [1024, "/mapa"]] as const) {
+        await page.setViewportSize({ width: ancho, height: 800 }); await page.goto(ruta); const c = page.locator(".compartir"), abre = c.getByRole("button", { name: "Compartir" }), menu = page.locator(".compartir-menu");
+        await expect(menu.locator("a"), "cerrado no pesa nada").toHaveCount(0); await abre.scrollIntoViewIfNeeded(); await abre.click(); await expect(menu.getByRole("link")).toHaveCount(DESTINOS.length);
+        const caja = (await menu.boundingBox())!, b = (await abre.boundingBox())!; expect(caja.x).toBeGreaterThanOrEqual(8); expect(caja.x + caja.width).toBeLessThanOrEqual(ancho - 7); expect(caja.y).toBeGreaterThanOrEqual(0);
+        expect(Math.min(Math.abs(caja.y - b.y - b.height), Math.abs(b.y - caja.y - caja.height)), "va pegado al botón").toBeLessThan(12);
+        for (const f of await menu.locator("a, button").all()) expect((await f.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        const mando = await menu.getByRole("link", { name: "WhatsApp" }).getAttribute("href"); expect(new URL(mando!).searchParams.get("text")).toMatch(new RegExp(` https://devnico\\.cl${ruta}`));
+        await page.keyboard.press("Tab"); await expect(menu.getByRole("link", { name: "WhatsApp" })).toBeFocused(); await page.keyboard.press("Escape"); await expect(menu).toBeHidden(); await expect(abre).toBeFocused();
     }
 });
 
