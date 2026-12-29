@@ -12,6 +12,7 @@ import { AQUA, completar, DEPOSITO, Focos, horasDe, N20, N21, pasadasDe, pedirPa
 import { dondeQueda } from "./lugares";
 import type { Indice, Zona } from "./paquete";
 import { resumir, type Resumen } from "./resumir";
+import { repartir, type FocosPaises } from "../pais/focos-paises";
 
 const DIA = 1440;
 /** A quién le toca cada archivo de FIRMS, en su mismo orden. */
@@ -33,24 +34,29 @@ const masNuevoDe = (f: Focos, sat: number): Minuto => {
     return m;
 };
 
-export interface Vuelta { indice: Omit<Indice, "v" | "previa">; resumen: Resumen; guardado: Guardado; fallas: string[] }
+export interface Vuelta { paises: FocosPaises; indice: Omit<Indice, "v" | "previa">; resumen: Resumen; guardado: Guardado; fallas: string[] }
 
 export async function recolecta(p: Pedir, previo: Guardado, { ahora = Date.now, maxPasadas = 300, juntas = 4 } = {}): Promise<Vuelta> {
     const t0 = aMinuto(ahora());
     const corte = t0 - DIA;
     const fallas: string[] = [];
     const frescos = new Focos();
+    /** El día anterior, visto hasta la misma hora de cada satélite: así se compara lo mismo con lo mismo. */
+    const previos = new Focos(); let previosEnteros = true;
     const caidos = new Set<number>();
     // De a uno: es el mismo servidor y cada archivo pesa hasta 6 MB.
     for (const [i, url] of FIRMS.entries()) {
         const sat = DE_FIRMS[i]!;
         try {
-            const f = desde(await pedirFirms(p, url, ahora)(), corte);
+            const todo = await pedirFirms(p, url, ahora)(), nuevo = todo.masNuevo ?? 0;
+            const f = desde(todo, corte);
             frescos.junta(f);
+            previos.junta(todo, (k) => todo.t[k]! > corte - DIA && todo.t[k]! <= nuevo - DIA);
             // Aqua pasa menos y a veces no ve fuego en horas; los otros dos entregan siempre.
             if (sat !== AQUA && t0 - (f.masNuevo ?? 0) > ATRASO) throw new Error(`${SATELITES[sat]}: FIRMS atrasado`);
         } catch (e) {
             caidos.add(sat);
+            previosEnteros = false;
             fallas.push(texto(e instanceof Error ? e.message : "falla", 160));
         }
     }
@@ -94,9 +100,11 @@ export async function recolecta(p: Pedir, previo: Guardado, { ahora = Date.now, 
     const resumen = resumir(capa.datos, t0);
     let primero = t0;
     for (let i = 0; i < capa.datos.n; i++) if (capa.datos.t[i]! > corte && capa.datos.t[i]! < primero) primero = capa.datos.t[i]!;
+    const hasta = capa.datos.masNuevo ?? capa.hasta;
     return {
+        paises: { hecho: t0, hasta, ...repartir(capa.datos, previosEnteros ? previos : null, t0) },
         indice: {
-            hecho: t0, hasta: capa.datos.masNuevo ?? capa.hasta, horas: Math.min(24, Math.ceil((t0 - primero) / 60)), total: resumen.total, bajas: resumen.bajas, fijas: resumen.fijas,
+            hecho: t0, hasta, horas: Math.min(24, Math.ceil((t0 - primero) / 60)), total: resumen.total, bajas: resumen.bajas, fijas: resumen.fijas,
             fuente: !capa.respaldo ? "NASA FIRMS" : viejos.n ? "NOAA y lo último de NASA FIRMS" : "NOAA", respaldo: capa.respaldo, porque: capa.porque, faltan: [...caidos].sort().map((s) => SATELITES[s]!), pendientes, zonas: zonas(resumen),
         },
         resumen,

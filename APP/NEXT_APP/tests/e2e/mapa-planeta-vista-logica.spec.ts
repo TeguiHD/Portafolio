@@ -38,19 +38,19 @@ test.describe("las filas del mundo", () => {
         const f = filasDelMundo(base, T);
         expect(f.map((x) => x.id)).toEqual(["graves", "sismos", "cortes", "fuego", "temperatura", "viento", "lluvia"]);
         expect(f[0]).toMatchObject({ cifra: "1", unidad: "en rojo y 1 en naranjo", nota: "Sismo de magnitud 6,1 o 6,5, a 59 km de Neijiang, China" });
-        expect(f[1]).toMatchObject({ cifra: "6,1 o 6,5", unidad: "el mayor de 7 días", cuantos: "2 sismos" });
+        expect(f[1]).toMatchObject({ cifra: "1", unidad: "sismo de 4,5 o más en 24 horas", nota: "El mayor de la semana fue de 6,1 o 6,5, a 59 km de Neijiang, China, a las 07:00", cuantos: "2 sismos", flecha: { dif: 1, tono: "mal" } });
         expect(fila(base, "cortes")).toMatchObject({ cifra: "2", unidad: "caminos cerrados", nota: "En 3 países que lo publican. De Chile no hay fuente", cuantos: "3 caminos" });
         expect(fila(base, "fuego")).toMatchObject({ cifra: "57.772", unidad: "focos de calor", nota: "En 24 horas. Donde hay más, a 200 km de Ouadda, República Centroafricana" });
     });
 
     test("cada línea dice dónde, cuándo y quién la firma si las fuentes difieren", () => {
         const [a, b] = fila(base, "sismos").items;
-        expect(a).toMatchObject({ n: "A 59 km de Neijiang, China", dice: "6,1 o 6,5", titulo: "Magnitud 6,1 o 6,5", enlace: { url: "https://earthquake.usgs.gov/earthquakes/eventpage/us7000abcd" } });
+        expect(a).toMatchObject({ n: "A 59 km de Neijiang, China", dice: "6,1 o 6,5", titulo: "Sismo de 6,1 o 6,5", donde: "a 59 km de Neijiang, China", t: T - 300, quien: "USGS", enlace: "https://earthquake.usgs.gov/earthquakes/eventpage/us7000abcd" });
         expect(a!.chico).toBe("A las 07:00, a 10 km de profundidad. 6,1 según USGS, 6,5 según EMSC");
         expect(b!.enlace).toBeNull();
-        expect(b!.detalle).toContain("Según GeoNet, Nueva Zelandia.");
+        expect(b!.quien).toBe("GeoNet, Nueva Zelandia");
         const [s, d] = fila(base, "graves").items;
-        expect(s).toMatchObject({ dice: "Rojo", tono: "roja", enlace: { n: "Ver en GDACS" } });
+        expect(s).toMatchObject({ dice: "Rojo", tono: "roja", quien: "GDACS", enlace: "https://www.gdacs.org/report.aspx?eventid=1" });
         expect(d!.chico).toMatch(/^En Brasil, Colombia y 9 países más, desde el \d+ de junio$/);
         expect(d!.enlace, "una dirección que no es de la fuente no se enlaza").toBeNull();
         expect(fila(base, "fuego").items[1]).toMatchObject({ tono: "brasa", titulo: "40 focos de calor" });
@@ -72,7 +72,7 @@ test.describe("las filas del mundo", () => {
         const f = fila(base, "cortes"), [a, b, d] = f.items;
         expect(a).toMatchObject({ n: "A-1604, km 13,5, Sabiñánigo, España", chico: "No se pasa: derrumbe. Lo informa la DGT, a las 10:00", tono: "corte" });
         expect(b).toMatchObject({ n: "Países Bajos", chico: "No se pasa: sin causa informada. Lo informa NDW, sin hora" });
-        expect(d).toMatchObject({ tono: "medias", enlace: { n: "Leer el aviso", url: "https://www.dgt.es/x" } });
+        expect(d).toMatchObject({ tono: "medias", quien: "DGT", enlace: "https://www.dgt.es/x" });
         expect(f.deChile).toEqual([
             "De Chile no sabemos: todavía no hay una fuente que se pueda usar.",
             "No se pasa: sin causa informada. Ruta Nacional 150, San Juan, Arrequintin a límite con Chile, según Argentina, a las 07:00.",
@@ -105,6 +105,11 @@ test.describe("el alcance en el enlace", () => {
         expect(escribeMundo({ ver: "graves", en: { la: 35.6812, lo: 139.7671, z: 16 } })).toBe("#mundo=graves&en=35.68120,139.76710&z=16"); for (const z of ["0", "40", "x"]) expect(leeMundo(`#mundo=graves&en=35.68,139.69&z=${z}`)!.en).toEqual({ la: 35.68, lo: 139.69 });
     });
 
+    test("un país va con sus letras, y sin línea abierta no la nombra", () => {
+        for (const v of [{ ver: "todo", pais: "AR", en: null }, { ver: "fuego", pais: "PE", en: { la: -12.05, lo: -77.04 } }] as const) expect(leeMundo(escribeMundo(v))).toEqual(v);
+        expect(escribeMundo({ ver: "todo", pais: "AR", en: null })).toBe("#pais=AR"); expect(escribeMundo({ ver: "fuego", pais: "AR", en: null })).toBe("#pais=AR&ver=fuego");
+    });
+
     test("los enlaces viejos siguen abriendo Chile", () => {
         for (const h of ["", "#", "#ver=lluvia&en=-33.45,-70.67&h=4", "#ver=sismos", "#fondo=relaves"]) expect(leeMundo(h), h).toBeNull();
         expect(leeEnlace("#ver=lluvia&en=-33.45,-70.67&h=4")).toEqual({ ver: "lluvia", en: { la: -33.45, lo: -70.67 }, paso: 4, fechas: null, fondo: "relieve" });
@@ -113,8 +118,9 @@ test.describe("el alcance en el enlace", () => {
     });
 
     test("uno escrito a mano con basura no rompe nada", () => {
-        expect(leeMundo("#mundo=")).toEqual({ ver: "graves", en: null });
-        expect(leeMundo("#mundo=constructor&en=95,200")).toEqual({ ver: "graves", en: null });
+        expect(leeMundo("#mundo=")).toEqual({ ver: "todo", en: null });
+        expect(leeMundo("#mundo=constructor&en=95,200")).toEqual({ ver: "todo", en: null });
+        for (const h of ["#pais=<b>", "#pais=arg", "#pais="]) expect(leeMundo(h), h).toBeNull();
         expect(leeMundo("#mundo=fuego&en=<script>")).toEqual({ ver: "fuego", en: null });
     });
 });
@@ -147,7 +153,7 @@ test.describe("los focos sobre el mapa", () => {
 });
 
 test("un sismo lejos de toda ciudad lleva solo su magnitud: el nombre de una a mil kilómetros engaña", () => {
-    const f = fila(base, "sismos"), [a] = f.items, m = (n: string) => marcasDelMundo({ ...f, items: [{ ...a!, n }] })[0]!;
-    expect(m("A 59 km de Neijiang, China").n).toBe("Neijiang"); expect(m("A 300 km de Palu, Indonesia").n).toBe("Palu");
-    expect(m("A 1.150 km de Monrovia, Liberia").n).toBe(""); expect(m("A 301 km de Palu, Indonesia").n).toBe(""); expect(m("A 1.150 km de Monrovia, Liberia").v).toBe(a!.dice);
+    const a = fila(base, "sismos").items[0], m = (d: string) => marcasDelMundo(fila({ ...base, sismos: { ...base.sismos, lista: [{ ...base.sismos.lista[0]!, d }] } }, "sismos"))[0]!;
+    expect(m("a 59 km de Neijiang, China").n).toBe("Neijiang"); expect(m("a 300 km de Palu, Indonesia").n).toBe("Palu");
+    expect(m("a 1.150 km de Monrovia, Liberia").n).toBe(""); expect(m("a 301 km de Palu, Indonesia").n).toBe(""); expect(m("a 1.150 km de Monrovia, Liberia").v).toBe(a!.dice);
 });

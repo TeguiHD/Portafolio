@@ -1,6 +1,7 @@
 import type { Fuente, Hoy, Lugar, Minuto } from "../tipos";
 import { km } from "../geo";
-import { comunas, cercaDe, esFija, esReflejo } from "./datos";
+import { esFija, esReflejo } from "../calor";
+import { comunas, cercaDe } from "./datos";
 import { aMinuto } from "./hora";
 import { pedirTexto, type Pedir } from "./red";
 import type { Lectura } from "./reserva";
@@ -11,9 +12,9 @@ export interface PasadaSatelite { visto: Minuto | null; focos: Foco[] }
 
 const RAIZ = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/";
 export const SATELITES = [
-    { n: "NOAA-20", url: `${RAIZ}noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_24h.csv` },
-    { n: "NOAA-21", url: `${RAIZ}noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_24h.csv` },
-    { n: "MODIS", url: `${RAIZ}modis-c6.1/csv/MODIS_C6_1_South_America_24h.csv` },
+    { n: "NOAA-20", url: `${RAIZ}noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_48h.csv` },
+    { n: "NOAA-21", url: `${RAIZ}noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_48h.csv` },
+    { n: "MODIS", url: `${RAIZ}modis-c6.1/csv/MODIS_C6_1_South_America_48h.csv` },
 ] as const;
 const COLUMNAS = ["latitude", "longitude", "acq_date", "acq_time", "frp", "confidence", "daynight"] as const;
 /** VIIRS la escribe con palabras y MODIS de 0 a 100. La NASA dice que la baja, de día, suele ser el reflejo del sol: no se muestra como fuego. */
@@ -21,7 +22,7 @@ const dudosa = (c: string) => /^l/i.test(c) || (c !== "" && Number(c) < 30);
 export const DIA = 1440, SEPARACION_KM = 2.5;
 
 /**
- * Un archivo «24h» de FIRMS. El nombre engaña: parte a la medianoche UTC de ayer y trae hasta 48 horas, así que el corte se hace
+ * Un archivo «48h» de FIRMS. El nombre engaña: parte a la medianoche UTC de antes de ayer y trae hasta 72 horas, así que el corte se hace
  * con la hora de cada foco al entregar (armarHoy), no aquí.
  */
 export function leerFirms(csv: string, ahora: Minuto): PasadaSatelite {
@@ -77,5 +78,7 @@ export function armarHoy(lecturas: readonly Lectura<PasadaSatelite>[], viento: {
         g.sort((a, b) => b.t - a.t);
         return { ...cercaDe(la, lo), la: r3(la), lo: r3(lo), f: g.length, frp: Math.round(Math.max(...g.map((f) => f.frp))), u: g[0]!.t, s: SATELITES.map((s) => s.n).filter((n) => g.some((f) => f.s === n)), w: viento.en(la, lo, ahora), p: g.map((f) => [r3(f.la), r3(f.lo), f.t]) };
     }).sort((a, b) => b.f - a.f || b.u - a.u);
-    return { hecho: ahora, fuentes: { focos: { visto, revisado, falla: lecturas.some((l) => l.falla) }, viento: viento.fuente }, fijas, lugares };
+    // Lo mismo contra lo mismo: ayer se cuenta solo hasta la hora que ya se vio hoy.
+    const ayer = lecturas.every((l) => l.dato?.visto) ? lecturas.reduce((s, l) => s + l.dato!.focos.filter((f) => !f.fija && f.t >= ahora - 2 * DIA && f.t < ahora - DIA && f.t <= l.dato!.visto! - DIA).length, 0) : null;
+    return { hecho: ahora, ayer, fuentes: { focos: { visto, revisado, falla: lecturas.some((l) => l.falla) }, viento: viento.fuente }, fijas, lugares };
 }

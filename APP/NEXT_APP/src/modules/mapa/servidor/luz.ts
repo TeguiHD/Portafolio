@@ -13,21 +13,21 @@ const OTROS: Record<string, number> = {
 const porNombre = new Map(comunas.lista.map((c) => [plano(c.n), c.c]));
 export const codigoComuna = (nombre: string): number | null => porNombre.get(plano(nombre)) ?? OTROS[plano(nombre)] ?? null;
 
-export interface CortesLuz { t: Minuto; total: number; comunas: [number, number][]; sinUbicar: Luz["sinUbicar"] }
+export interface CortesLuz { t: Minuto; total: number; /** El total de ayer a la misma hora, que viene en la misma respuesta. */ ayer: number | null; comunas: [number, number][]; sinUbicar: Luz["sinUbicar"] }
 
 /** La lista de horas que trae la fuente: la última es la más nueva con datos, y así la lee también su propia página. */
 export function ultimaHora(j: unknown) {
     if (!Array.isArray(j)) throw new Error("SEC: respuesta sin horas");
-    let mejor: { t: number; pide: { anho: number; mes: number; dia: number; hora: number }; total: number } | null = null;
+    let mejor: { t: number; pide: { anho: number; mes: number; dia: number; hora: number }; total: number } | null = null; const totales = new Map<number, number>();
     for (const x of j) {
         const o = objeto(x), [anho, mes, dia, hora, total] = ["anho", "mes", "dia", "hora", "clientes_afectados"].map((k) => numero(o[k]));
         if (anho == null || mes == null || dia == null || hora == null || total == null || anho < 2020 || anho > 2100 || mes < 1 || mes > 12 || dia < 1 || dia > 31 || hora < 0 || hora > 23 || total < 0) continue;
-        const t = desdeChile(anho, mes, dia, hora); if (!mejor || t > mejor.t) mejor = { t, pide: { anho, mes, dia, hora }, total };
+        const t = desdeChile(anho, mes, dia, hora); totales.set(t, total); if (!mejor || t > mejor.t) mejor = { t, pide: { anho, mes, dia, hora }, total };
     }
     if (!mejor) throw new Error("SEC: ninguna hora reconocible");
-    return mejor;
+    return { ...mejor, ayer: totales.get(mejor.t - 864e5) ?? null };
 }
-export function leerCortes(j: unknown, t: Minuto, totalNacional: number): CortesLuz {
+export function leerCortes(j: unknown, t: Minuto, totalNacional: number, ayer: number | null = null): CortesLuz {
     if (!Array.isArray(j)) throw new Error("SEC: respuesta sin comunas");
     const suma = new Map<number, number>(); let total = 0; const sin = { nombres: 0, clientes: 0 };
     for (const x of j) {
@@ -38,9 +38,9 @@ export function leerCortes(j: unknown, t: Minuto, totalNacional: number): Cortes
     }
     // Las dos consultas cuentan lo mismo. Si una viene vacía y la otra no, falta algo: no se muestra «nadie sin luz».
     if (!total && totalNacional > 0) throw new Error("SEC: la hora todavía no trae comunas");
-    return { t, total, comunas: [...suma].sort((a, b) => b[1] - a[1]), sinUbicar: sin };
+    return { t, total, ayer, comunas: [...suma].sort((a, b) => b[1] - a[1]), sinUbicar: sin };
 }
 export const pedirLuz = (p: Pedir) => async (): Promise<CortesLuz> => {
     const o = { maxBytes: 1_000_000 }, h = ultimaHora(await pedirJson(p, `${RAIZ}Get`, { ...o, json: {} }));
-    return leerCortes(await pedirJson(p, `${RAIZ}GetPorFecha`, { ...o, json: h.pide }), aMinuto(h.t), h.total);
+    return leerCortes(await pedirJson(p, `${RAIZ}GetPorFecha`, { ...o, json: h.pide }), aMinuto(h.t), h.total, h.ayer);
 };

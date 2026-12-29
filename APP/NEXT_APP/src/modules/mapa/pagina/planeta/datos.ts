@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { abreGz } from "@/lib/abrir-gz";
 import type { Celdas, Sueltos } from "../../planeta/cuadros";
 import { archivoCapa, formaDe, MALLAS, type DeTiempo } from "../../planeta/tiempo-capas";
-import type { Planeta, TiempoPlaneta } from "../../planeta/tipos";
+import type { PaisAhora, Planeta, TiempoPlaneta } from "../../planeta/tipos";
 import { abreCampo, type Campo } from "../malla";
 
 /** Escritas enteras: así se encuentran buscando, y la prueba de seguridad ve que ninguna sobra. */
-const RUTA = "/api/mapa/planeta", RUTA_TIEMPO = "/api/mapa/planeta/tiempo", RUTA_CAPAS = "/api/mapa/planeta/tiempo/", RUTA_FOCOS = "/api/mapa/planeta/focos/";
+const RUTA = "/api/mapa/planeta", RUTA_TIEMPO = "/api/mapa/planeta/tiempo", RUTA_CAPAS = "/api/mapa/planeta/tiempo/", RUTA_FOCOS = "/api/mapa/planeta/focos/", RUTA_PAIS = "/api/mapa/pais/";
 const CADA = 5 * 60_000;
 /** Si falta algo se vuelve a pedir solo, cada vez más espaciado. */
 const OTRA_VEZ = [15_000, 60_000];
@@ -45,6 +45,11 @@ function usePide<T>(ruta: string, mira: boolean, completo: (x: T) => boolean): T
 }
 /** Lo que pasa en el mundo. Los focos los escribe un paso aparte: si faltan, insistir no los trae. */
 export const usePlaneta = (mira: boolean) => usePide<Planeta>(RUTA, mira, (p) => [p.graves, p.sismos, p.tsunami].every((x) => x.estado !== "sin-dato"));
+/** Lo mismo, de un solo país. Mientras llega el que se acaba de elegir no se muestra el anterior. */
+export function usePais(iso: string | null): PaisAhora | null | undefined {
+    const p = usePide<PaisAhora>(`${RUTA_PAIS}${iso ?? ""}`, iso !== null, (x) => [x.fuego, x.sismos, x.graves].every((y) => y.estado !== "sin-dato"));
+    return p && p.iso !== iso ? undefined : p;
+}
 /** El pronóstico del mundo: qué horas hay y dónde están los extremos. */
 export const useTiempoMundo = (mira: boolean) => usePide<TiempoPlaneta>(RUTA_TIEMPO, mira, () => true);
 

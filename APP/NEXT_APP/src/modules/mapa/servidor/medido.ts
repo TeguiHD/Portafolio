@@ -9,7 +9,9 @@ import { numero, pedirBytes, type Pedir } from "./red";
  * https://aviationweather.gov/data/api/
  */
 const URL_METAR = "https://aviationweather.gov/data/cache/metars.cache.csv.gz";
-const KMH = 1.852, CONOCIDAS = new Set(ESTACIONES.map((e) => e[0]));
+const KMH = 1.852;
+/** Los aeropuertos de Chile. */
+export const CONOCIDAS: ReadonlySet<string> = new Set(ESTACIONES.map((e) => e[0]));
 /** Pasadas dos horas sin otra lectura, ya no describe lo de ahora. */
 export const VENCE = 130;
 
@@ -17,7 +19,8 @@ export const VENCE = 130;
 const cae = (x: string): Medicion["x"] => (/TS/.test(x) ? "tormenta" : /SN|SG|PL/.test(x) ? "nieve" : /RA|DZ|SH/.test(x) ? "lluvia" : /FG/.test(x) ? "niebla" : "");
 const entre = (v: number | null, a: number, b: number) => (v !== null && v >= a && v <= b ? v : null);
 
-export async function leerMedido(gz: Uint8Array): Promise<Medicion[]> {
+/** `conocidas`: de qué aeropuertos interesa la lectura. El archivo trae los de todo el mundo. */
+export async function leerMedido(gz: Uint8Array, conocidas: ReadonlySet<string> = CONOCIDAS): Promise<Medicion[]> {
     const lineas = gunzipSync(gz, { maxOutputLength: 12_000_000 }).toString("utf8").split("\n"), i = lineas.findIndex((l) => l.startsWith("raw_text,"));
     if (i < 0) throw new Error("METAR: respuesta sin columnas");
     // La primera columna es el informe entero, entre comillas y a veces con comas: se saca antes de partir.
@@ -27,7 +30,7 @@ export async function leerMedido(gz: Uint8Array): Promise<Medicion[]> {
         if (!k) continue;
         leidas++;
         const ms = Date.parse(de("observation_time"));
-        if (!CONOCIDAS.has(k) || !Number.isFinite(ms)) continue;
+        if (!conocidas.has(k) || !Number.isFinite(ms)) continue;
         const nudos = entre(numero(de("wind_speed_kt")), 0, 150), rafaga = entre(numero(de("wind_gust_kt")), 0, 200), rumbo = entre(numero(de("wind_dir_degrees")), 1, 360);
         salen.push({ k, t: aMinuto(ms), c: entre(numero(de("temp_c")), -60, 55), v: nudos === null ? null : Math.round(nudos * KMH), /* Cero es «variable» o calma; el norte va como 360. */ d: rumbo, r: rafaga === null ? null : Math.round(rafaga * KMH), x: cae(de("wx_string")) });
     }
@@ -35,4 +38,4 @@ export async function leerMedido(gz: Uint8Array): Promise<Medicion[]> {
     return salen;
 }
 export const alDia = (l: readonly Medicion[], ahora: Minuto): Medicion[] => l.filter((x) => ahora - x.t <= VENCE && x.t <= ahora + 10);
-export const pedirMedido = (p: Pedir) => async () => leerMedido(await pedirBytes(p, URL_METAR, { maxBytes: 3_000_000 }));
+export const pedirMedido = (p: Pedir, conocidas?: ReadonlySet<string>) => async () => leerMedido(await pedirBytes(p, URL_METAR, { maxBytes: 3_000_000 }), conocidas);

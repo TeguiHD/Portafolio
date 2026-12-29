@@ -1,19 +1,9 @@
 import archivoComunas from "../datos/comunas.json" with { type: "json" };
-import celdas from "../datos/celdas-fijas.json" with { type: "json" };
-import solares from "../datos/celdas-solares.json" with { type: "json" };
 import centros from "../datos/centros.json" with { type: "json" };
 import pueblos from "../datos/localidades.json" with { type: "json" };
 import { Comunas, km } from "../geo";
 
 export const comunas = new Comunas(archivoComunas);
-
-const fijas = new Set(celdas.map(([a, b]) => `${a},${b}`));
-/** ¿El punto cae en una celda de 0,01° donde hay calor casi todo el año (fundición, planta, vertedero, volcán)? Regla y fuente en datos/LEEME.md. */
-export const esFija = (la: number, lo: number): boolean => fijas.has(`${Math.round(la * 100)},${Math.round(lo * 100)}`);
-
-const reflejos = new Set(solares.map(([a, b]) => `${a},${b}`));
-/** ¿Es un paño del desierto donde, de día, el satélite toma el reflejo de los paneles solares por fuego? */
-export const esReflejo = (la: number, lo: number): boolean => reflejos.has(`${Math.round(la * 100)},${Math.round(lo * 100)}`);
 
 type Lugares = { n: string; la: number; lo: number; clase: number }[];
 const lugares: Lugares = (pueblos as [string, number, number, number][]).map(([n, la, lo, clase]) => ({ n, la, lo, clase }));

@@ -55,6 +55,11 @@ export class Comunas {
         for (const x of this.cajas) if (la >= x.s - dy && la <= x.n + dy && lo >= x.o - dx && lo <= x.e + dx) { const d = this.alBorde(x.a, la, lo); if (d <= m) { m = d; mejor = x.c; } }
         return mejor;
     }
+    /** Todas las que tienen el punto dentro o a menos de `margenKm`. Un sismo en la frontera es noticia a los dos lados. */
+    todas(la: number, lo: number, margenKm: number): Comuna[] {
+        const dy = margenKm / 111, dx = dy / Math.max(.2, Math.cos(la * RAD));
+        return this.cajas.filter((x) => la >= x.s - dy && la <= x.n + dy && lo >= x.o - dx && lo <= x.e + dx && (this.dentro(x.a, la, lo) || this.alBorde(x.a, la, lo) <= margenKm)).map((x) => x.c);
+    }
     /** Los bordes que no comparten dos comunas: la costa, la frontera y las islas. Listas de longitud y latitud alternadas. */
     contorno(): readonly Float64Array[] {
         // En unos pocos límites la fuente trae dos líneas casi iguales, una por comuna: si a ambos lados hay comuna, no es borde.

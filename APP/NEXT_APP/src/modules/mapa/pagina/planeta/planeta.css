@@ -1,13 +1,5 @@
 /* «Todo el mundo» en el mapa. Los filtros, la lista y la franja son los de Chile (mapa.css): aquí va solo lo que cambia. */
-.mp-oculto h2 { width: max-content; }
-.mp-alcance { display: flex; flex-wrap: wrap; gap: 0 20px; min-width: 0; margin: 0 auto 0 0; padding: 0; border: 0; }
-.mp-alcance label { position: relative; display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; } .mp-alcance input { position: absolute; opacity: 0; pointer-events: none; }
-.mp-alcance span { padding: 2px 0; border-bottom: 2px solid transparent; color: var(--mut); font-size: 17px; font-weight: 650; line-height: 1.35; }
-.mp-alcance :checked + span { border-color: var(--acento); color: var(--txt); font-weight: 750; } .mp-alcance :focus-visible + span { outline: 3px solid var(--acento); outline-offset: 3px; border-radius: 3px; }
-@media (hover: hover) { .mp-alcance label:hover span { color: var(--txt); } }
-
-.mp-mundo .mp-sitio a, .mp-tsunami a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+.mp-tsunami a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
 .mp-tsunami { margin: 12px 0 0; padding: 12px 0; border-block: 2px solid var(--mp-roja); font-size: 16px; line-height: 1.45; }
 /* El mismo rombo que va en el mapa. */
 .mp-lista em[data-tono]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 9px; rotate: 45deg; background: var(--mp-nivel); vertical-align: 0; } .mp-lista em[data-tono="roja"] { --mp-nivel: var(--mp-roja); } .mp-lista em[data-tono="naranja"] { --mp-nivel: var(--mp-naranja); }
-.mp-detalle p.mp-chile { margin-top: 8px; }

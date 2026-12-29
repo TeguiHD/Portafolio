@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 /** Solo las que se piden: una que espera su prueba no se nombra como fuente. */
 const DE_CORTES = CORTES.filter((f) => !f.enPrueba);
-const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Chile ahora", path: "/mapa" }];
+const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Mapa", path: "/mapa" }];
 const app = {
     "@context": "https://schema.org", "@type": "WebApplication", "@id": `${SITE_URL}/mapa#app`, url: `${SITE_URL}/mapa`, name: "Chile ahora", description: DESCRIPCION, inLanguage: "es",
     applicationCategory: "UtilitiesApplication", operatingSystem: "Cualquiera", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "CLP" },
@@ -34,7 +34,7 @@ const app = {
 
 export default function Pagina() {
     return (
-        <Esqueleto>
+        <Esqueleto barraQueda>
             <JsonLd schema={breadcrumbSchema(trail)} />
             <JsonLd schema={app} />
             <main className="pagina-mapa">

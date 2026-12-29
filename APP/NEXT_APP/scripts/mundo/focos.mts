@@ -10,6 +10,7 @@
 import { mkdir, open, readdir, readFile, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { archivoDe, empaca, INDICE, leeIndice, VERSION, type Indice } from "../../src/modules/mapa/planeta/paquete";
+import { ARCHIVO as PAISES } from "../../src/modules/mapa/pais/focos-paises";
 import { escribeGuardado, leeGuardado, recolecta } from "../../src/modules/mapa/planeta/recolecta";
 import { pedirA, type Pedir } from "../../src/modules/mapa/servidor/red";
 
@@ -51,6 +52,7 @@ try {
     // Primero el paquete y al final el índice que lo nombra.
     await escribe(archivoDe(indice.v), paquete);
     await escribe(GUARDADO, escribeGuardado(x.guardado));
+    await escribe(PAISES, JSON.stringify(x.paises));
     await escribe(INDICE, JSON.stringify(indice));
     // La versión anterior se queda: quien abrió el mapa hace un rato todavía la pide.
     for (const n of await readdir(carpeta)) {

@@ -24,9 +24,9 @@ export class Focos {
 
 // — NASA FIRMS: el mundo entero, un archivo por satélite —
 const RAIZ_FIRMS = "https://firms.modaps.eosdis.nasa.gov/data/active_fire/";
-export const FIRMS = [`${RAIZ_FIRMS}noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv`, `${RAIZ_FIRMS}noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global_24h.csv`, `${RAIZ_FIRMS}modis-c6.1/csv/MODIS_C6_1_Global_24h.csv`] as const;
+export const FIRMS = [`${RAIZ_FIRMS}noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_48h.csv`, `${RAIZ_FIRMS}noaa-21-viirs-c2/csv/J2_VIIRS_C2_Global_48h.csv`, `${RAIZ_FIRMS}modis-c6.1/csv/MODIS_C6_1_Global_48h.csv`] as const;
 const COLUMNAS = ["latitude", "longitude", "acq_date", "acq_time", "satellite", "confidence", "frp"] as const, SATELITE_FIRMS: Record<string, number> = { N20: N20, N21: N21, Terra: TERRA, T: TERRA, Aqua: AQUA, A: AQUA };
-/** El archivo «24h» trae hasta 48: el corte se hace al resumir, con la hora de cada foco. Se recorre sin partirlo entero: son 70.000 líneas. */
+/** El archivo «48h» parte a medianoche UTC y trae hasta 72: el corte se hace al resumir, con la hora de cada foco. Se recorre sin partirlo entero: son 70.000 líneas. */
 export function leerFirms(csv: string, ahora: Minuto): Focos {
     let i = csv.indexOf("\n"); const cabeza = csv.slice(0, i < 0 ? csv.length : i).replace(/^\uFEFF/, "").trim().split(",").map((c) => c.trim()), donde = COLUMNAS.map((c) => cabeza.indexOf(c)), faltan = COLUMNAS.filter((_, k) => donde[k]! < 0);
     if (faltan.length) throw new Error(`FIRMS: faltan columnas (${faltan.join(", ")})`);

@@ -14,6 +14,8 @@ import { DIFIEREN, type Sismo, type SismosMundo } from "../planeta/sismos";
 import { capaPosible, leeResumen, RESUMEN, type TiempoMundo } from "../planeta/tiempo-capas";
 import { MAGNITUD_MUNDO, type CortesPlaneta, type Estado, type Fuego, type Grave, type Magnitud, type Planeta, type SismoMundo, type TiempoPlaneta, type Vigente } from "../planeta/tipos";
 import { CENTROS, type Boletin } from "../planeta/tsunami";
+import { ARCHIVO as FOCOS_PAISES, leeFocosPaises, type FocosPaises } from "../pais/focos-paises";
+import { ARCHIVO as AYER, leeAyer, type Ayer } from "../pais/memoria";
 import type { Minuto } from "../tipos";
 import { aMinuto } from "./hora";
 import { pedir, type Pedir } from "./red";
@@ -36,9 +38,9 @@ function vale<T>(c: Capa<T>): Capa<T> & { datos: T; hasta: Minuto } {
     return c as Capa<T> & { datos: T; hasta: Minuto };
 }
 
-export function deSismos(l: readonly Sismo[]): SismoMundo[] {
+export function deSismos(l: readonly Sismo[], minima = MAGNITUD_MUNDO): SismoMundo[] {
     return l
-        .filter((x) => Math.max(x.m, ...x.otras.map((o) => o.m)) >= MAGNITUD_MUNDO)
+        .filter((x) => Math.max(x.m, ...x.otras.map((o) => o.m)) >= minima)
         .map((x): SismoMundo => ({ id: x.id, t: x.t, la: x.la, lo: x.lo, k: x.prof, m: x.m, s: x.segun, ...(x.otras.length && { otras: x.otras.map((o) => ({ m: o.m, s: o.segun })) }), d: dondeQueda(x.la, x.lo) }))
         .sort((a, b) => b.m - a.m || b.t - a.t);
 }
@@ -94,6 +96,9 @@ export function crear(p: Pedir = pedir, carpeta = process.env.MUNDO_DIR ?? "", a
         fuego: carpeta ? new Reserva<Indice>({ cadaMs: MIN, ahora, pedir: async () => leeIndice(await readFile(join(/* turbopackIgnore: true */ carpeta, INDICE), "utf8")) }) : null,
         cortes: carpeta ? new Reserva<Cortes>({ cadaMs: MIN, ahora, pedir: async () => leeCortes(await readFile(join(/* turbopackIgnore: true */ carpeta, CORTES), "utf8")) }) : null,
         tiempo: carpeta ? new Reserva<TiempoMundo>({ cadaMs: MIN, ahora, pedir: async () => leeResumen(await readFile(join(/* turbopackIgnore: true */ carpeta, RESUMEN), "utf8")) }) : null,
+        /** Los mismos focos, por país, y las fotos de hace un día: los dejan otros dos pasos del recolector. */
+        paises: carpeta ? new Reserva<FocosPaises>({ cadaMs: MIN, ahora, pedir: async () => leeFocosPaises(await readFile(join(/* turbopackIgnore: true */ carpeta, FOCOS_PAISES), "utf8")) }) : null,
+        ayer: carpeta ? new Reserva<Ayer>({ cadaMs: MIN, ahora, pedir: async () => leeAyer(await readFile(join(/* turbopackIgnore: true */ carpeta, AYER), "utf8")) }) : null,
         paquetes: new Map<string, Promise<Paquete | null>>(),
         carpeta,
     };
@@ -101,25 +106,29 @@ export function crear(p: Pedir = pedir, carpeta = process.env.MUNDO_DIR ?? "", a
 export type Memoria = ReturnType<typeof crear>;
 // Cada ruta puede venir en un paquete aparte: en globalThis comparten lo guardado y no piden dos veces lo mismo.
 const global = globalThis as typeof globalThis & { __planeta?: Memoria };
-const memoria = () => (global.__planeta ??= crear());
+export const memoria = () => (global.__planeta ??= crear());
 
 /** Lo guardado se mira de nuevo al entregarlo: lo que estaba al día cuando llegó puede haber envejecido. */
-function estadoDe(l: Lectura<Estado & { hasta: Minuto | null }>, t: Minuto, edadMax: number, sinDato: string): Estado {
+export function estadoDe(l: Lectura<Estado & { hasta: Minuto | null }>, t: Minuto, edadMax: number, sinDato: string): Estado {
     const d = l.dato;
     if (!d || d.hasta === null || t - d.hasta > Math.max(DIA, edadMax)) return { estado: "sin-dato", fuente: "", respaldo: false, hasta: null, dice: sinDato };
     const viejo = d.estado === "atrasada" || t - d.hasta > edadMax;
     return { estado: viejo ? "atrasada" : "al-dia", fuente: d.fuente, respaldo: d.respaldo, hasta: d.hasta, dice: [viejo ? "Este dato está atrasado." : "", d.dice].filter(Boolean).join(" ") };
 }
 
-function deFuego(l: Lectura<Indice>, t: Minuto): Fuego {
+/** Los países con más focos que van en la vista del mundo. */
+const PAISES_FUEGO = 12;
+function deFuego(l: Lectura<Indice>, t: Minuto, porPais: FocosPaises | null = null): Fuego {
     const i = l.dato;
     const avisos = !i ? "" : [i.respaldo ? `${i.porque} Lo más nuevo viene de la NOAA.` : "", i.faltan.length ? `No pudimos leer ${i.faltan.join(" ni ")}: pueden faltar focos.` : "", i.pendientes ? "Quedan pasadas de satélite por leer: puede haber más focos." : ""].filter(Boolean).join(" ");
     const e = estadoDe({ ...l, dato: i && { estado: "al-dia", fuente: i.fuente, respaldo: i.respaldo, hasta: i.hasta, dice: avisos } }, t, EDAD_MAX.firms, SIN_DATO.focos);
-    return !i || e.estado === "sin-dato" ? { ...e, v: null, hecho: t, horas: 0, total: 0, zonas: [] } : { ...e, v: i.v, hecho: i.hecho, horas: i.horas, total: i.total, zonas: i.zonas };
+    return !i || e.estado === "sin-dato" ? { ...e, v: null, hecho: t, horas: 0, total: 0, zonas: [] } : { ...e, v: i.v, hecho: i.hecho, horas: i.horas, total: i.total, zonas: i.zonas,
+        // El reparto por país se escribe en la misma vuelta: si es de otra, sus cuentas no calzan con el total.
+        ...(porPais && Math.abs(porPais.hecho - i.hecho) <= 5 && { ayer: porPais.ayer, paises: Object.entries(porPais.paises).map(([k, x]): [string, number, number | null] => [k, x.n, x.a]).sort((a, b) => b[1] - a[1]).slice(0, PAISES_FUEGO) }) };
 }
 
 /** Los países que miramos van siempre con la cuenta: fuera de ellos no hay cero, no se sabe. */
-function deCortes(l: Lectura<Cortes>, t: Minuto): CortesPlaneta {
+export function deCortes(l: Lectura<Cortes>, t: Minuto): CortesPlaneta {
     const x = l.dato, caidas = x?.caidas ?? [];
     const e = estadoDe({ ...l, dato: x && { estado: "al-dia", fuente: "", respaldo: false, hasta: x.hasta, dice: caidas.length ? `Sin respuesta de ${caidas.length > 3 ? `${caidas.length} fuentes` : new Intl.ListFormat("es-CL").format(caidas)}: pueden faltar cortes.` : "" } }, t, EDAD_MAX.cortes, SIN_DATO.cortes);
     // Un corte atrasado en un día ya no dice nada del camino: mejor ninguno que uno que manda a dar la vuelta por nada.
@@ -129,7 +138,7 @@ function deCortes(l: Lectura<Cortes>, t: Minuto): CortesPlaneta {
 
 export async function planeta(m: Memoria = memoria(), ahoraMs: () => number = Date.now): Promise<Planeta> {
     const nada = { dato: null, revisado: null, falla: false };
-    const [sismos, graves, tsunami, fuego, cortes] = await Promise.all([m.sismos.leer(), m.graves.leer(), m.tsunami.leer(), m.fuego?.leer() ?? nada, m.cortes?.leer() ?? nada]);
+    const [sismos, graves, tsunami, fuego, cortes, paises] = await Promise.all([m.sismos.leer(), m.graves.leer(), m.tsunami.leer(), m.fuego?.leer() ?? nada, m.cortes?.leer() ?? nada, m.paises?.leer() ?? nada]);
     const t = aMinuto(ahoraMs());
     const de = <T,>(l: Lectura<Hecho<T>>, edad: number, frase: string) => { const e = estadoDe(l, t, edad, frase); return { e, datos: e.estado === "sin-dato" ? null : l.dato!.datos }; };
     const [s, g, a] = [de(sismos, EDAD_MAX.sismos, SIN_DATO.sismos), de(graves, EDAD_MAX.eventos, SIN_DATO.eventos), de(tsunami, EDAD_MAX.tsunami, SIN_DATO.tsunami)];
@@ -139,7 +148,7 @@ export async function planeta(m: Memoria = memoria(), ahoraMs: () => number = Da
         graves: { ...g.e, lista: g.datos ?? [] },
         // Un boletín vale mientras no vence, aunque el centro haya dejado de contestar.
         tsunami: { ...a.e, avisos: (a.datos ?? []).filter((x) => x.hasta >= t) },
-        fuego: deFuego(fuego, t),
+        fuego: deFuego(fuego, t, paises.dato),
         cortes: deCortes(cortes, t),
     };
 }

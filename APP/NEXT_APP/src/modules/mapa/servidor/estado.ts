@@ -1,11 +1,14 @@
 import { join } from "node:path";
 import type { Parte } from "../clases";
-import type { Aire, Fuente, Hoy, Luz, Medido, Minuto, Rios, Sismos } from "../tipos";
+import type { Aire, Fuente, Hoy, Luz, Medicion, Medido, Minuto, Rios, Sismos } from "../tipos";
 import { alDia as aireAlDia, pedirAire } from "./aire";
 import { armarHoy, pedirSatelite, SATELITES } from "./focos";
 import { aMinuto } from "./hora";
 import { pedirLuz } from "./luz";
-import { alDia as medidoAlDia, pedirMedido } from "./medido";
+import { alDia as medidoAlDia, CONOCIDAS, pedirMedido } from "./medido";
+import { deAyer } from "../pais/memoria";
+import { ESTACIONES_MUNDO } from "../pais/estaciones";
+import { memoria as delPlaneta } from "./planeta";
 import { tesela as deMundo, type Entrega } from "./mundo";
 import { recuerda } from "./recuerda";
 import { pedir } from "./red";
@@ -24,7 +27,7 @@ function crear() {
         satelites: SATELITES.map((s) => new Reserva({ pedir: pedirSatelite(pedir, s.url), cadaMs: 20 * MIN, pausaMs: 3 * MIN })),
         tiempo: new Reserva<Tiempo>({ pedir: pedirTiempo(pedir), cadaMs: 10 * MIN, pausaMs: 3 * MIN }),
         sismos: new Reserva({ pedir: pedirSismos(pedir), cadaMs: 3 * MIN }),
-        medido: new Reserva({ pedir: pedirMedido(pedir), cadaMs: 5 * MIN }),
+        medido: new Reserva({ pedir: pedirMedido(pedir, new Set([...CONOCIDAS, ...ESTACIONES_MUNDO.map((e) => e[0])])), cadaMs: 5 * MIN }),
         aire: new Reserva({ pedir: pedirAire(pedir), cadaMs: 15 * MIN, pausaMs: 3 * MIN }),
         luz: new Reserva({ pedir: pedirLuz(pedir), cadaMs: 10 * MIN, pausaMs: 2 * MIN }),
         rios: new Reserva({ pedir: pedirRios(pedir), cadaMs: 15 * MIN, pausaMs: 5 * MIN }),
@@ -38,6 +41,8 @@ const global = globalThis as typeof globalThis & { __mapa?: ReturnType<typeof cr
 const memoria = () => (global.__mapa ??= crear());
 
 const ahora = () => aMinuto(Date.now());
+/** Cómo estaba todo ayer a esta hora. Null si esa hora no se guardó. */
+export const ayer = async (t: Minuto) => deAyer((await delPlaneta().ayer?.leer())?.dato ?? null, t);
 const fuente = (l: Lectura<unknown>, visto: Minuto | null): Fuente => ({ visto, revisado: l.revisado === null ? null : aMinuto(l.revisado), falla: l.falla });
 const masNuevo = (l: readonly { t: Minuto }[]) => l.reduce<Minuto | null>((m, x) => (m === null || x.t > m ? x.t : m), null);
 
@@ -63,18 +68,21 @@ export async function sismos(): Promise<Sismos> {
     const l = await memoria().sismos.leer(), t = ahora(), lista = (l.dato ?? []).filter((s) => s.t >= t - 7 * 1440); return { hecho: t, fuente: fuente(l, masNuevo(lista)), sismos: await Promise.all(lista.map(async (x) => ({ ...x, g: await genteCerca(x.la, x.lo, CERCA_SISMO_KM) }))) };
 }
 export async function aire(): Promise<Aire> {
-    const l = await memoria().aire.leer(), t = ahora(), estaciones = aireAlDia(l.dato ?? [], t); return { hecho: t, fuente: fuente(l, masNuevo(estaciones.flatMap((e) => e.m))), estaciones };
+    const l = await memoria().aire.leer(), t = ahora(), estaciones = aireAlDia(l.dato ?? [], t); return { hecho: t, fuente: fuente(l, masNuevo(estaciones.flatMap((e) => e.m))), estaciones, ayer: (await ayer(t))?.aire ?? null };
 }
 export async function luz(): Promise<Luz> {
     const l = await memoria().luz.leer(), t = ahora(), d = l.dato && t - l.dato.t <= 1440 ? l.dato : null;
-    return { hecho: t, fuente: { ...fuente(l, l.dato?.t ?? null), falla: l.falla || !d }, total: d?.total ?? 0, comunas: d?.comunas ?? [], sinUbicar: d?.sinUbicar ?? { nombres: 0, clientes: 0 } };
+    return { hecho: t, fuente: { ...fuente(l, l.dato?.t ?? null), falla: l.falla || !d }, total: d?.total ?? 0, ayer: d?.ayer ?? null, comunas: d?.comunas ?? [], sinUbicar: d?.sinUbicar ?? { nombres: 0, clientes: 0 } };
 }
 export async function rios(): Promise<Rios> {
-    const l = await memoria().rios.leer(), t = ahora(), alertas = riosAlDia(l.dato ?? [], t); return { hecho: t, fuente: fuente(l, masNuevo(alertas)), alertas };
+    const l = await memoria().rios.leer(), t = ahora(), alertas = riosAlDia(l.dato ?? [], t); return { hecho: t, fuente: fuente(l, masNuevo(alertas)), alertas, ayer: (await ayer(t))?.rios ?? null };
 }
-export async function medido(): Promise<Medido> {
-    const l = await memoria().medido.leer(), t = ahora(), estaciones = medidoAlDia(l.dato ?? [], t); return { hecho: t, fuente: fuente(l, masNuevo(estaciones)), estaciones };
+/** Lo que miden ahora esos aeropuertos, con lo que medían ayer a esta hora si se guardó. */
+export async function medidoEn(claves: ReadonlySet<string>): Promise<Medido> {
+    const l = await memoria().medido.leer(), t = ahora(), de = (await ayer(t))?.medido, estaciones = medidoAlDia(l.dato ?? [], t).filter((x) => claves.has(x.k)).map((x): Medicion => { const a = de?.[x.k]; return a ? { ...x, a } : x; });
+    return { hecho: t, fuente: fuente(l, masNuevo(estaciones)), estaciones };
 }
+export const medido = (): Promise<Medido> => medidoEn(CONOCIDAS);
 /** Los archivos de teselas que se entregan. Los demás nombres no existen: lo que llega en la dirección nunca se junta con una ruta. */
 export const ARCHIVOS: Readonly<Record<string, Forma>> = { "chile-z11": "vector", mundo: "vector", chile: "vector", casas: "vector", sombra: "png", pendiente: "png", arboles: "png", gente: "png", personas: "png", altura: "png", tsunami: "vector", protegidas: "vector" };
 /** El mapa hasta la calle pesa 300 MB y va en un volumen aparte, no en la imagen: MAPA_DATOS dice dónde. */

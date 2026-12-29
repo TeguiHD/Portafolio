@@ -32,7 +32,7 @@ const LUPA = <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11"
  * En reposo la ubica el CSS, sin esperar al código. Al bajar, en el computador la pastilla se junta en la marca y «Hablemos», y en
  * el teléfono se esconde; al subir vuelve.
  */
-export function Barra({ inicio = "/", contacto = "/contacto", conTema = true }: { inicio?: string; contacto?: string; conTema?: boolean }) {
+export function Barra({ inicio = "/", contacto = "/contacto", conTema = true, queda = false }: { inicio?: string; contacto?: string; conTema?: boolean; /** No sigue a quien baja por la página. */ queda?: boolean }) {
     const raiz = useRef<HTMLElement>(null), cuerpo = useRef<HTMLElement>(null), llave = useRef<HTMLElement>(null);
     const lupa = useRef<HTMLButtonElement>(null), explorar = useRef<HTMLButtonElement>(null), origen = useRef<HTMLButtonElement>(null);
     const en = useRef<HTMLElement | null>(null), fija = useRef(false), reloj = useRef(0), rescate = useRef(0), alAbrir = useRef(0);
@@ -129,7 +129,7 @@ export function Barra({ inicio = "/", contacto = "/contacto", conTema = true }: 
     }, []);
 
     // Ctrl/⌘ K en todo el sitio. Dentro de una herramienta ya abre su propio buscador (CarcasaHerramientas).
-    const buscar = () => { origen.current = matchMedia("(max-width: 739px)").matches ? explorar.current : lupa.current; descansar(); setBuscando(true); };
+    const buscar = () => { origen.current = raiz.current!.parentElement!.clientWidth < 740 ? explorar.current : lupa.current; descansar(); setBuscando(true); };
     useEffect(() => {
         const tecla = (e: KeyboardEvent) => {
             if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "k" || e.defaultPrevented || document.querySelector(".hc-dialogo, dialog:modal, [data-llena]")) return;
@@ -200,7 +200,7 @@ export function Barra({ inicio = "/", contacto = "/contacto", conTema = true }: 
     };
 
     return (
-        <header className="nb" id="nb" ref={raiz}>
+        <div className={queda ? "nb-caja nb-queda" : "nb-caja"}><header className="nb" id="nb" ref={raiz}>
             <i className="nb-llave" id="nb-llave" popover="manual" ref={llave} />
             <div className="nb-sombra">
                 <nav className="nb-cuerpo" aria-label="Secciones" ref={cuerpo} onPointerOver={encima} onPointerLeave={seFue} onPointerDown={dedo} onPointerCancel={() => senalar(null)} onFocus={foco} onBlur={sinFoco} onClick={elegir}>
@@ -209,6 +209,6 @@ export function Barra({ inicio = "/", contacto = "/contacto", conTema = true }: 
                 </nav>
             </div>
             {buscando && <Buscador desde={origen} alCerrar={() => setBuscando(false)} />}
-        </header>
+        </header></div>
     );
 }

@@ -19,10 +19,14 @@ export function costaDe(contorno: Contorno): (norte: number, sur: number) => num
 interface Puesta { x: Marca; caja: Caja; px: number; py: number; /** Escrita en el mar: lleva dibujo y línea. */ mar: boolean; n: string; av: number }
 /** Más cerca que esto el mar ya no alcanza para todos. */
 const DE_CERCA = 7.8;
+/** Los de acercar y alejar, arriba a la derecha: debajo no se lee nada. */
+const BOTONES = (w: number): Caja => [w - 60, 0, w, 104];
 
 export class Notas implements Pintura {
     /** La que está bajo el cursor. */
     sobre: string | null = null;
+    /** Lo que se eligió lleva un aro: su nombre va por fuera y ningún otro lo pisa. */
+    elegida: { la: number; lo: number } | null = null;
     private puestas: Puesta[] = [];
     private clave = "";
     private readonly anchos = new Map<string, number>();
@@ -34,10 +38,10 @@ export class Notas implements Pintura {
     private familia = "";
 
     private pon(m: Lienzo): Puesta[] {
-        const clave = `${m.x},${m.y},${m.z},${m.w},${m.h}`;
+        const clave = `${m.x},${m.y},${m.z},${m.w},${m.h},${this.elegida?.la},${this.elegida?.lo}`;
         if (clave === this.clave) return this.puestas;
         this.clave = clave;
-        const c = m.lienzo.getContext("2d")!, { n, v, t, sep } = this.letra(m), arriba = m.w < 600 ? 14 : 92, abajo = m.h - 34;
+        const c = m.lienzo.getContext("2d")!, { n, v, t, sep } = this.letra(m), arriba = 14, abajo = m.h - 34;
         const l = this.marcas.map((x) => { const [px, py] = m.aPantalla(x.la, x.lo); return { x, px, py }; }).filter(({ px, py }) => px > -20 && py > 0 && px < m.w && py < m.h), medidas = (x: Marca) => ({ an: x.n ? this.mide(c, n, x.n) : 0, av: x.v ? this.mide(c, v, x.v) : 0 });
         if (this.costa && m.z < DE_CERCA) {
             const [norte] = m.aMundo(0, 0), [sur] = m.aMundo(0, m.h), cerca = l.filter(({ x }) => x.lo > -77.5), col = Math.min(m.aPantalla((norte + sur) / 2, this.costa(norte, sur))[0], ...cerca.map(({ x, px }) => px - Math.min(x.r, 14))) - 22;
@@ -52,8 +56,14 @@ export class Notas implements Pintura {
             }
         }
         // De cerca cabe todo menos lo que se pisa. Con más de estos, ordenar cajas frenaría el mapa.
-        const vistas = l.toSorted((a, b) => b.x.p - a.x.p).slice(0, 80), cajas = junto(vistas.map(({ x, px, py }) => { const { an, av } = medidas(x); return { x: px, y: py, r: Math.min(x.r, 16), ancho: an + av + (an && av ? 6 : 0), p: x.p }; }), t + 6, m.w, abajo);
-        return (this.puestas = vistas.flatMap(({ x, px, py }, i): Puesta[] => { const caja = cajas[i]; return caja ? [{ x, px, py, mar: false, n: x.n, av: medidas(x).av, caja }] : []; }));
+        const aro = this.elegida && m.aPantalla(this.elegida.la, this.elegida.lo), esta = (x: Marca) => this.elegida?.la === x.la && this.elegida.lo === x.lo;
+        // El nombre de la ciudad ya está en el mapa: diez veces «Calama» alrededor de Calama no dicen nada. Basta la cifra.
+        const vistas = l.toSorted((a, b) => b.x.p - a.x.p).slice(0, 80), dichos = new Set<string>(), otra = new Set<Marca>();
+        // Dos aeropuertos de Madrid: el nombre va una vez, y del segundo solo la cifra.
+        for (const { x } of vistas) { const k = `${x.de}|${x.n}`; if (x.v && dichos.has(k)) otra.add(x); dichos.add(k); }
+        const nombre = (x: Marca) => (otra.has(x) || (m.z >= DE_CERCA && x.v && (x.de === "sismos" || x.de === "fuego")) ? "" : x.n), ancho = (x: Marca) => { const { an, av } = medidas({ ...x, n: nombre(x) }); return an + av + (an && av ? 6 : 0); };
+        const cajas = junto(vistas.map(({ x, px, py }) => ({ x: px, y: py, r: esta(x) ? 13 : Math.min(x.r, 16), ancho: ancho(x), p: esta(x) ? Infinity : x.p })), t + 6, m.w, abajo, [BOTONES(m.w), ...(aro ? [[aro[0] - 12, aro[1] - 12, aro[0] + 12, aro[1] + 12] as Caja] : [])]);
+        return (this.puestas = vistas.flatMap(({ x, px, py }, i): Puesta[] => { const caja = cajas[i]; return caja ? [{ x, px, py, mar: false, n: nombre(x), av: medidas(x).av, caja }] : []; }));
     }
 
     ocupa(m: Lienzo): Caja[] { return this.pon(m).flatMap(({ caja: [a, b, c, d], px, py }): Caja[] => [[a - 4, b, c + 4, d], [px - 8, py - 8, px + 8, py + 8]]); }
@@ -62,6 +72,8 @@ export class Notas implements Pintura {
         // Lo que queda detrás de los nombres, como el aeropuerto de Juan Fernández, va solo en la lista.
         const l = this.pon(m), tapa = l.some((q) => q.mar) ? { o: Math.min(...l.map((q) => q.caja[0])), e: l[0]!.caja[2] } : null, { n, v, t } = this.letra(m), k = m.colores;
         if (!this.soloNombres) for (const x of this.marcas) {
+            // El rombo y la señal de no pasar los dibuja su propia capa.
+            if (x.de === "graves" || x.de === "cortes") continue;
             const [px, py] = m.aPantalla(x.la, x.lo);
             if (px < -20 || py < -20 || px > m.w + 20 || py > m.h + 20 || (tapa && px > tapa.o - 8 && px < tapa.e + 8)) continue;
             c.beginPath(); c.arc(px, py, x.hueca ? 4 : 4.5, 0, Math.PI * 2);

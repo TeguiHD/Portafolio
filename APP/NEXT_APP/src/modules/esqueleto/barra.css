@@ -8,9 +8,13 @@
 @property --nb-b { syntax: "<length-percentage>"; inherits: true; initial-value: 0px; }
 @property --nb-l { syntax: "<length-percentage>"; inherits: true; initial-value: 0px; }
 
+/* La barra toma la forma del ancho que le dan y no del de la pantalla: en una columna angosta va como en el teléfono. */
+.nb-caja { position: fixed; z-index: 30; inset: 0 auto auto 0; width: var(--nb-ancho, 100%); height: 0; container: barra / inline-size; }
+/* Donde lo que se mira ocupa toda la pantalla, se queda arriba de la página y no sigue a quien baja. */
+.nb-caja.nb-queda { position: absolute; }
 .nb { --pas: var(--txt); --pas-txt: var(--fondo); --miel: #ffc65c; --tinta: #2b1a02; --nb-alto: 56px; --nb-arriba: 14px; --nb-panel: 204px; --junta: 0px; --al-lado: 6px;
   --resorte: linear(0, .32 9%, .84 22%, 1.05 34%, 1.075 41%, 1.02 57%, .994 71%, 1);
-  position: fixed; z-index: 30; inset: var(--nb-arriba) 0 auto; width: 690px; height: var(--nb-alto); margin-inline: auto; transition: translate .45s var(--curva); }
+  position: absolute; inset: var(--nb-arriba) 0 auto; width: 690px; height: var(--nb-alto); margin-inline: auto; transition: translate .45s var(--curva); }
 .nb-llave { display: none; }
 .nb-sombra { position: absolute; inset: 0 0 auto; filter: drop-shadow(0 9px 14px #0005); pointer-events: none; }
 .nb-cuerpo { position: relative; display: block; height: calc(var(--nb-alto) + var(--nb-panel)); color: var(--pas-txt); pointer-events: auto;
@@ -53,12 +57,12 @@
 .nb-capa :is(a, button):focus-visible { outline: 2.5px solid currentColor; outline-offset: 1px; border-radius: 22px; }
 
 /* Al bajar por la página queda lo justo: la marca y «Hablemos». */
-@media (min-width: 740px) {
+@container barra (min-width: 740px) {
   .nb.nb-oculta { --junta: 200px; pointer-events: none; }
   .nb-oculta :is(.nb-fila, .nb-explorar, .nb-buscar) { opacity: 0; visibility: hidden; }
 }
 /* En el teléfono: la marca, «Hablemos» y dos rayas. Lo que se vende abre la lista, en grande. */
-@media (max-width: 739px) {
+@container barra (max-width: 739px) {
   .nb { --nb-alto: 54px; --nb-arriba: max(10px, env(safe-area-inset-top)); --nb-panel: 286px; --al-lado: 50px; width: min(430px, 100% - 20px); }
   .nb.nb-oculta { translate: 0 calc(-100% - var(--nb-arriba) - 4px); }
   .nb-capa { grid-template-columns: 1fr auto 44px; padding: 0 5px 0 18px; }
@@ -77,11 +81,11 @@
   .nb-capa :is(.nb-tema, .nb-buscar) { grid-row: 2; grid-column: 3; align-self: start; margin: 131px 0 0; } .nb-capa .nb-tema { margin-top: 181px; }
   .nb:not([data-abierta], :has(> .nb-llave:popover-open)) .nb-buscar { visibility: hidden; }
 }
-@media (max-width: 345px) { .nb-capa { padding-left: 14px; } .nb-capa .nb-marca { font-size: 16px; font-stretch: 100%; } .nb-capa .nb-habla { min-width: 88px; padding: 0 10px; font-size: 15px; } .nb-panel [data-p] { padding: 0 10px; font-size: 16.5px; } .nb-grande [data-p] { font-size: 32px; } }
-@media (max-width: 316px) { .nb-capa .nb-panel { grid-template-columns: 1fr 44px; } .nb-capa .nb-panel li { grid-column: 1; } .nb { --nb-panel: 384px; } }
-@media (max-width: 264px) { .nb-capa .nb-marca { padding-right: 7px; font-size: 14px; } .nb-marca span { display: none; } }
+@container barra (max-width: 345px) { .nb-capa { padding-left: 14px; } .nb-capa .nb-marca { font-size: 16px; font-stretch: 100%; } .nb-capa .nb-habla { min-width: 88px; padding: 0 10px; font-size: 15px; } .nb-panel [data-p] { padding: 0 10px; font-size: 16.5px; } .nb-grande [data-p] { font-size: 32px; } }
+@container barra (max-width: 316px) { .nb-capa .nb-panel { grid-template-columns: 1fr 44px; } .nb-capa .nb-panel li { grid-column: 1; } .nb { --nb-panel: 384px; } }
+@container barra (max-width: 264px) { .nb-capa .nb-marca { padding-right: 7px; font-size: 14px; } .nb-marca span { display: none; } }
 /* Con el texto muy agrandado, un teléfono acostado o un reloj. */
-@media (min-width: 317px) and (max-width: 739px) and (max-height: 320px) { .nb { --nb-panel: 190px; } .nb-panel [data-p] { height: 46px; } .nb-panel li.nb-grande { grid-column: 1; } .nb-panel li.nb-grande + .nb-grande { grid-column: 2; } .nb-panel .nb-grande [data-p] { height: 46px; font-size: 19px; font-stretch: 100%; } .nb-capa .nb-buscar { margin-top: 49px; } .nb-capa .nb-tema { margin-top: 95px; } }
+@media (max-height: 320px) { @container barra (min-width: 317px) and (max-width: 739px) { .nb { --nb-panel: 190px; } .nb-panel [data-p] { height: 46px; } .nb-panel li.nb-grande { grid-column: 1; } .nb-panel li.nb-grande + .nb-grande { grid-column: 2; } .nb-panel .nb-grande [data-p] { height: 46px; font-size: 19px; font-stretch: 100%; } .nb-capa .nb-buscar { margin-top: 49px; } .nb-capa .nb-tema { margin-top: 95px; } } }
 
 @media (prefers-reduced-motion: no-preference) {
   .nb-cuerpo { transition: --nb-s .55s var(--resorte), --nb-h .5s var(--resorte), --nb-t var(--dt, .5s) var(--et, var(--resorte)), --nb-r var(--dr, .5s) var(--er, var(--resorte)), --nb-b var(--db, .5s) var(--eb, var(--resorte)), --nb-l var(--dl, .5s) var(--el, var(--resorte)); }

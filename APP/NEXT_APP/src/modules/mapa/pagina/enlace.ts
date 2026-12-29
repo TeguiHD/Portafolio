@@ -11,7 +11,7 @@ import { esCapa, type Capa } from "./terreno";
 
 /** «Todo»: lo último que pasó, de cualquier tipo. Es la vista de llegada. */
 export type Ver = "todo" | Indicador;
-export interface Vista { ver: Ver; en: { la: number; lo: number; /** Qué tan de cerca, si se miraba la calle. */ z?: number } | null; /** Pasos de tres horas desde ahora. */ paso: number; /** Null: se mira ahora. */ fechas: Fechas | null; fondo: Capa }
+export interface Vista { ver: Ver; en: { la: number; lo: number; /** Qué tan de cerca, si se miraba la calle. */ z?: number } | null; /** Pasos de tres horas desde ahora. */ paso: number; /** Null: se mira ahora. */ fechas: Fechas | null; fondo: Capa; /** Lo que se había tocado: su ficha va abierta. */ dato?: { la: number; lo: number } }
 
 /** Desde este nivel se ven calles: el enlace guarda el acercamiento y un punto a un metro. */
 export const DE_CERCA = 13;
@@ -21,16 +21,17 @@ const enRango = (la: number, lo: number) => Number.isFinite(la) && Number.isFini
 
 export function leeEnlace(hash: string): Vista {
     const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("ver") as Indicador, paso = Number(q.get("h")), z = Number(q.get("z")), p = leePunto(q.get("en") ?? ""), en = p && (p.tal ?? { la: p.la, lo: p.lo });
-    return { ver: INDICADORES.includes(ver) ? ver : "todo", en: en && Number.isInteger(z) && z >= DE_CERCA && z <= 18 ? { ...en, z } : en, paso: Number.isInteger(paso) && paso > 0 && paso < 64 ? paso : 0, fechas: leeFechas(q), fondo: esCapa(q.get("fondo")) ? (q.get("fondo") as Capa) : "relieve" };
+    return { ver: INDICADORES.includes(ver) ? ver : "todo", en: en && Number.isInteger(z) && z >= DE_CERCA && z <= 18 ? { ...en, z } : en, paso: Number.isInteger(paso) && paso > 0 && paso < 64 ? paso : 0, fechas: leeFechas(q), fondo: esCapa(q.get("fondo")) ? (q.get("fondo") as Capa) : "relieve", ...(leeDato(q) && { dato: leeDato(q)! }) };
 }
 
+const leeDato = (q: URLSearchParams) => { const p = leePunto(q.get("dato") ?? ""); return p && { la: p.la, lo: p.lo }; };
 function leeFechas(q: URLSearchParams): Fechas | null {
     const de = q.get("de") ?? "", a = q.get("a") ?? "", x = aDia(de), y = aDia(a), contra = q.get("contra");
     return x !== null && y !== null && x <= y ? { de, a, contra: contra === "antes" || contra === "nada" ? contra : "anio" } : null;
 }
 
 export function escribeEnlace(v: Vista): string {
-    const p = [v.ver === "todo" ? "" : `ver=${v.ver}`, v.en ? `en=${v.en.la.toFixed(v.en.z ? 5 : 4)},${v.en.lo.toFixed(v.en.z ? 5 : 4)}${v.en.z ? `&z=${v.en.z}` : ""}` : "", v.paso ? `h=${v.paso}` : "", v.fechas ? `de=${v.fechas.de}&a=${v.fechas.a}${v.fechas.contra === "anio" ? "" : `&contra=${v.fechas.contra}`}` : "", v.fondo === "relieve" ? "" : `fondo=${v.fondo}`].filter(Boolean);
+    const p = [v.ver === "todo" ? "" : `ver=${v.ver}`, v.en ? `en=${v.en.la.toFixed(v.en.z ? 5 : 4)},${v.en.lo.toFixed(v.en.z ? 5 : 4)}${v.en.z ? `&z=${v.en.z}` : ""}` : "", v.dato ? `dato=${v.dato.la.toFixed(3)},${v.dato.lo.toFixed(3)}` : "", v.paso ? `h=${v.paso}` : "", v.fechas ? `de=${v.fechas.de}&a=${v.fechas.a}${v.fechas.contra === "anio" ? "" : `&contra=${v.fechas.contra}`}` : "", v.fondo === "relieve" ? "" : `fondo=${v.fondo}`].filter(Boolean);
     return p.length ? `#${p.join("&")}` : "";
 }
 
@@ -62,17 +63,20 @@ export function leePunto(texto: string): { la: number; lo: number; tal?: { la: n
 /**
  * «Todo el mundo» va aparte: `/mapa#mundo=sismos&en=35.68,139.69`. Los enlaces que no lo traen siguen siendo los de Chile.
  * Sin `z`, lo que haya cerca de ese punto; con `z`, ese punto exacto: `#mundo=graves&en=35.68120,139.76710&z=16`.
+ * Un solo país: `#pais=AR&ver=fuego`.
  */
-export interface VistaMundo { ver: VerMundo; en: { la: number; lo: number; z?: number } | null; /** Pasos de tres horas desde ahora, en lo que se pronostica. */ paso?: number }
+/** «Todo»: no hay ninguna línea abierta. */
+export type VerMundoTodo = VerMundo | "todo";
+export interface VistaMundo { ver: VerMundoTodo; /** Dos letras, si es un solo país. */ pais?: string; en: { la: number; lo: number; z?: number } | null; /** Pasos de tres horas desde ahora, en lo que se pronostica. */ paso?: number }
 export function leeMundo(hash: string): VistaMundo | null {
-    const q = new URLSearchParams(hash.replace(/^#/, "")), ver = q.get("mundo") as VerMundo | null, m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(q.get("en") ?? "");
+    const q = new URLSearchParams(hash.replace(/^#/, "")), iso = /^[A-Z]{2}$/.exec(q.get("pais") ?? "")?.[0], ver = (iso ? (q.get("ver") ?? "") : q.get("mundo")) as VerMundo | null, m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(q.get("en") ?? "");
     if (ver === null) return null;
     const la = Number(m?.[1]), lo = Number(m?.[2]), z = Number(q.get("z")), paso = Number(q.get("h"));
     return {
-        ver: DEL_MUNDO.includes(ver) ? ver : "graves", en: m && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { la, lo, ...(Number.isInteger(z) && z >= 1 && z <= 18 && { z }) } : null,
+        ver: DEL_MUNDO.includes(ver) ? ver : "todo", ...(iso && { pais: iso }), en: m && Math.abs(la) <= 90 && Math.abs(lo) <= 180 ? { la, lo, ...(Number.isInteger(z) && z >= 1 && z <= 18 && { z }) } : null,
         ...(esDeTiempo(ver) && Number.isInteger(paso) && paso > 0 && paso <= 16 && { paso }),
     };
 }
-export const escribeMundo = (v: VistaMundo): string => `#mundo=${v.ver}${v.en ? `&en=${escribePunto(v.en)}${v.en.z ? `&z=${v.en.z}` : ""}` : ""}${v.paso ? `&h=${v.paso}` : ""}`;
+export const escribeMundo = (v: VistaMundo): string => `#${v.pais ? `pais=${v.pais}${v.ver === "todo" ? "" : `&ver=${v.ver}`}` : `mundo=${v.ver}`}${v.en ? `&en=${escribePunto(v.en)}${v.en.z ? `&z=${v.en.z}` : ""}` : ""}${v.paso ? `&h=${v.paso}` : ""}`;
 /** Con calles a la vista, hasta el metro; de lejos, el kilómetro basta. */
 export const escribePunto = (p: { la: number; lo: number; z?: number }, separa = ","): string => { const d = (p.z ?? 0) >= DE_CERCA ? 5 : 2; return `${p.la.toFixed(d)}${separa}${p.lo.toFixed(d)}`; };

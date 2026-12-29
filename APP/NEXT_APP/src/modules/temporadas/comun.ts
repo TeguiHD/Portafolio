@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
 import { claveApagado, fechaDeChile, TEMPORADAS, type Temporada } from "./calendario";
@@ -55,13 +56,14 @@ export const quieto = () => sinMovimiento();
  * sale otro; al reanudar vuelve.
  */
 export function useMover(): boolean {
-    const [mover, setMover] = useState(() => !quieto());
+    const ruta = usePathname(), [mover, setMover] = useState(() => !quieto());
     useEffect(() => {
         const leer = () => setMover(!quieto());
         addEventListener(MOVIMIENTO, leer);
         return () => removeEventListener(MOVIMIENTO, leer);
     }, []);
-    return mover;
+    // Sobre un mapa con datos, una chispa parece un foco.
+    return mover && ruta !== "/mapa";
 }
 
 /**

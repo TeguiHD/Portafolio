@@ -1,7 +1,7 @@
 import { gzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
 import { formaDe, HORAS, MALLAS, type DeTiempo } from "../../src/modules/mapa/planeta/tiempo-capas";
-import type { Estado, Planeta, TiempoPlaneta } from "../../src/modules/mapa/planeta/tipos";
+import type { Estado, PaisAhora, Planeta, TiempoPlaneta } from "../../src/modules/mapa/planeta/tipos";
 import type { Fuente, Hoy } from "../../src/modules/mapa/tipos";
 
 /** «Todo el mundo» en /mapa, con datos fijos. Los servicios y la unión de fuentes se prueban en mapa-planeta-*-logica.spec.ts. */
@@ -18,7 +18,7 @@ const planeta: Planeta = {
     ] },
     sismos: { ...bien("USGS y EMSC"), lista: Array.from({ length: 7 }, (_, i) => sismo(i)) },
     tsunami: { ...bien("PTWC y NTWC"), avisos: [] },
-    fuego: { ...bien("NASA FIRMS"), v: "a1b2c3d4", hecho: T - 10, horas: 24, total: 57_772, zonas: [{ la: 7.83, lo: 24.22, d: "a 200 km de Ouadda, República Centroafricana", n: 1421, p: 515, u: T - 200 }] },
+    fuego: { ...bien("NASA FIRMS"), v: "a1b2c3d4", hecho: T - 10, horas: 24, total: 57_772, ayer: 61_000, paises: [["BR", 9000, 9400], ["AR", 340, 400], ["AO", 200, null]], zonas: [{ la: 7.83, lo: 24.22, d: "a 200 km de Ouadda, República Centroafricana", n: 1421, p: 515, u: T - 200 }] },
     cortes: {
         ...bien(""), cerrados: 1, aMedias: 1, obras: 778, sinLugar: 34, paises: ["ar", "es"],
         lista: [
@@ -37,13 +37,22 @@ const tiempo: TiempoPlaneta = {
 };
 /** Una capa pareja: 24°, viento del oeste a 30 km/h o 6 mm. */
 const pareja = (k: DeTiempo) => { const { nx, ny } = MALLAS[k], n = nx * ny; return gzipSync(k === "temperatura" ? Buffer.alloc(n, 24 / formaDe(k).escala) : k === "viento" ? Buffer.concat([Buffer.alloc(n, 30), Buffer.alloc(n)]) : Buffer.from(new Int16Array(n).fill(60).buffer)); };
+const argentina: PaisAhora = {
+    hecho: T, iso: "AR", nombre: "Argentina", caja: [-73.6, -55, -53.6, -21.8],
+    fuego: { ...bien("NASA FIRMS"), total: 340, ayer: 400, zonas: [{ la: -27, lo: -59, d: "a 40 km de Resistencia, Argentina", n: 90, p: 40, u: T - 100 }] },
+    sismos: { ...bien("USGS y EMSC"), dia: 1, ayer: 0, lista: [{ id: "us7000zzzz", t: T - 200, la: -31.5, lo: -68.5, k: 110, m: 4.7, s: "USGS", d: "a 12 km de San Juan, Argentina" }] },
+    graves: { ...bien("GDACS"), lista: [] },
+    cortes: { ...falta("Argentina no publica sus cortes de ruta."), mira: false, cerrados: 0, ayer: null, lista: [] },
+    medido: { fuente, estaciones: [{ k: "SAEZ", n: "Buenos Aires", la: -34.8, lo: -58.5, p: 3, t: T - 20, c: 33, v: 18, r: null, d: 90, x: "", a: [30, 25] }, { k: "SAWH", n: "Ushuaia", la: -54.8, lo: -68.3, p: 1, t: T - 25, c: 8, v: 40, r: 60, d: 270, x: "", a: [9, 30] }] },
+};
 const cuadro = { c: [100, 5], n: [3, 1], p: [9, 2], e: [1, 90], s: [0, 1] };
 
 /** Devuelve lo que se pidió de todo el mundo. */
-async function abre(page: Page, donde = "", p: Planeta | null = planeta, focos = 200): Promise<string[]> {
+async function abre(page: Page, donde = "", p: Planeta | null = planeta, { focos = 200, suyo = argentina as PaisAhora | null } = {}): Promise<string[]> {
     const pedidos: string[] = [];
     await page.route("**/api/mapa/**", (r) => {
         const ruta = new URL(r.request().url()).pathname;
+        if (ruta.startsWith("/api/mapa/pais/")) { pedidos.push(ruta); return suyo && ruta.endsWith("/AR") ? r.fulfill({ json: suyo }) : r.fulfill({ status: 503, body: "" }); }
         if (ruta.startsWith("/api/mapa/planeta")) {
             pedidos.push(ruta);
             if (ruta.includes("/focos/")) return focos === 200 ? r.fulfill({ contentType: "application/gzip", body: gzipSync(JSON.stringify(cuadro)) }) : r.fulfill({ status: focos, body: "" });
@@ -57,101 +66,116 @@ async function abre(page: Page, donde = "", p: Planeta | null = planeta, focos =
     await page.goto(`/mapa${donde}`);
     return pedidos;
 }
-const alcance = (page: Page, n: "Chile" | "Todo el mundo") => page.locator(".mp-alcance").getByRole("radio", { name: n, exact: true });
-const elige = (page: Page, n: string) => page.locator(".mp-filas").getByRole("radio", { name: new RegExp(`^${n}`) });
-const lineas = (page: Page) => page.locator(".mp-mundo .mp-zonas li button"), titulo = (page: Page) => page.locator(".mp-donde h2"), hash = (page: Page) => decodeURIComponent(new URL(page.url()).hash);
+const pais = (page: Page) => page.getByRole("combobox", { name: "Qué lugar ver" }), nombres = (page: Page) => page.locator(".mp-lineas .mp-nombre"), hash = (page: Page) => decodeURIComponent(new URL(page.url()).hash);
+const fila = (page: Page, n: string) => page.locator(".mp-lineas > li").filter({ has: page.locator(".mp-nombre", { hasText: new RegExp(`^${n}$`) }) }), boton = (page: Page, n: string) => fila(page, n).locator("h2 button");
+const elige = async (page: Page, n: string) => { await boton(page, n).click(); await expect(boton(page, n)).toHaveAttribute("aria-expanded", "true"); };
+const abierta = (page: Page) => page.locator(".mp-abierta"), lista = (page: Page) => page.locator(".mp-abierta > .mp-lista > li > button"), ultimo = (page: Page) => page.locator(".mp-ultimo > .mp-lista > li > button"), ficha = (page: Page) => page.locator(".mp-ficha"), lugar = (page: Page) => page.getByRole("combobox", { name: "Comuna, ciudad o coordenadas" });
 
-test("se pasa a todo el mundo y se vuelve; mirando Chile no se baja nada del mundo hasta el final", async ({ page }) => {
-    const pedidos = await abre(page);
-    await expect(alcance(page, "Chile")).toBeChecked(); await expect(titulo(page)).toHaveText("Todo Chile"); expect(pedidos).toEqual([]);
-    await page.locator(".mp-alcance").getByText("Todo el mundo").click();
-    await expect(titulo(page)).toHaveText("Todo el mundo"); await expect(page.locator(".mp-filas .mp-nombre")).toHaveText(["Lo más grave", "Sismos", "Caminos", "Fuego", "Temperatura", "Viento", "Lluvia"]);
-    await expect(page.locator(".mp-busca")).toBeVisible(); await expect(page.locator(".mp-suelo, .mp-hora")).toHaveCount(0); expect(hash(page)).toBe("#mundo=graves");
-    await expect(page.locator(".mp-mundo")).toContainText("No reemplaza a la autoridad de cada país."); await expect(page.locator(".mp-mundo")).toContainText("Esto no es una alerta oficial");
-    await page.locator(".mp-alcance").getByText("Chile", { exact: true }).click();
-    await expect(page.locator(".mp-mundo")).toHaveCount(0); await expect(page.locator(".mp-fila")).toHaveCount(9); expect(hash(page)).toBe("");
+test("desde el título se pasa a otro país o a todo el mundo y se vuelve; mirando Chile no se baja nada de afuera hasta el final", async ({ page }) => {
+    const pedidos = await abre(page); await expect(pais(page)).toHaveValue("CL"); expect(pedidos).toEqual([]);
+    await expect(pais(page).locator("optgroup").first().locator("option")).toHaveText(["Argentina", "Bolivia", "Perú"]); expect(await pais(page).locator("option").count(), "todos los países").toBeGreaterThan(200);
+    await pais(page).selectOption("AR"); await expect(page.locator("h1")).toHaveText("Ahora en Argentina"); await expect(nombres(page)).toHaveText(["Fuego", "Sismos", "Alertas graves", "Temperatura", "Viento", "Lluvia"]); expect(hash(page)).toBe("#pais=AR"); expect(pedidos).toContain("/api/mapa/pais/AR");
+    await expect(page.locator(".mp-ultimo")).toContainText("De Argentina todavía no tenemos caminos cortados, aire, cortes de luz ni ríos."); await expect(page.locator(".mp-ultimo")).toContainText("Esto no es una alerta oficial");
+    await pais(page).selectOption("mundo"); await expect(nombres(page)).toHaveText(["Alertas graves", "Sismos", "Caminos", "Fuego", "Temperatura", "Viento", "Lluvia"]); expect(hash(page)).toMatch(/^#mundo=/);
+    await pais(page).selectOption("CL"); await expect(nombres(page)).toHaveCount(8); expect(hash(page)).toBe("");
 });
 
-test("tocar una línea lleva al lugar, queda en la dirección y el botón vuelve a todo el mundo", async ({ page }) => {
-    await abre(page, "#mundo=graves"); await expect(lineas(page)).toHaveText([/^Sismo de magnitud 6,1 o 6,5.*6,1 según USGS, 6,5 según EMSCRojo$/, /^Ciclón Prueba.*Naranjo$/]);
-    await lineas(page).nth(1).click();
-    await expect(titulo(page)).toHaveText("Ciclón Prueba"); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Vientos de hasta 160"); await expect(lineas(page).nth(1)).toHaveAttribute("aria-current", "true"); expect(hash(page)).toBe("#mundo=graves&en=-20.00,58.00");
+test("de un país se ve lo medido ahí, contra ayer, y lo que se toca dice qué es, a qué hora y de quién", async ({ page }) => {
+    await abre(page, "#pais=AR&ver=viento"); await expect(pais(page)).toHaveValue("AR"); await expect(boton(page, "Viento")).toHaveAttribute("aria-expanded", "true");
+    await expect(boton(page, "Viento")).toContainText("40 km/h"); await expect(fila(page, "Viento").locator(".mp-cambio")).toContainText("10"); await expect(fila(page, "Fuego").locator(".mp-cambio")).toHaveAttribute("data-tono", "bien");
+    await expect(lista(page)).toHaveText([/^UshuaiaHace 2\d min40 km\/h$/, /^Buenos AiresHace 2\d min18 km\/h$/]);
+    await lista(page).first().click(); await expect(ficha(page)).toContainText("Ráfagas de 60 km/h"); await expect(ficha(page)).toContainText(/hace 2\d min/); await expect(ficha(page).getByRole("link", { name: "Aeropuerto, por la NOAA" })).toHaveAttribute("href", "https://aviationweather.gov/data/metar/?ids=SAWH");
+    expect(hash(page)).toBe("#pais=AR&ver=viento&en=-54.80,-68.30");
+    await page.reload(); await expect(ficha(page).locator("h2")).toHaveText("40 km/h en Ushuaia");
+});
+
+test("si un país no contesta lo dice, y un país inventado abre el mundo", async ({ page }) => {
+    await abre(page, "#pais=AR", planeta, { suyo: null }); await expect(boton(page, "Fuego")).toContainText("Sin datos"); await expect(page.locator(".mp-lineas .mp-cifra b")).toHaveCount(0);
+    await page.evaluate(() => { location.hash = "#pais=ZZ"; }); await expect(pais(page)).toHaveValue("mundo"); await expect(boton(page, "Sismos")).toContainText("7 en 24 h");
+});
+
+test("tocar una línea de la lista lleva al lugar, abre su ficha y queda en la dirección; en el mapa, también", async ({ page }) => {
+    await abre(page, "#mundo=graves"); await expect(lista(page)).toHaveText([/^Sismo de magnitud 6,1 o 6,5.*Rojo$/, /^Ciclón Prueba.*Naranjo$/]);
+    await lista(page).nth(1).click(); await expect(ficha(page)).toContainText("Vientos de hasta 160"); await expect(ficha(page)).toContainText("GDACS"); await expect(lista(page).nth(1)).toHaveAttribute("aria-expanded", "true"); expect(hash(page)).toBe("#mundo=graves&en=-20.00,58.00");
+    await lista(page).nth(1).click(); await expect(ficha(page)).toHaveCount(0); expect(hash(page)).toBe("#mundo=graves");
+    // Se acerca y se toca en el mapa: el lugar queda al centro.
+    await lista(page).first().click(); await expect(ficha(page)).toBeVisible(); await page.waitForTimeout(1500);
     const mapa = page.locator(".mp-tela"), c = (await mapa.boundingBox())!;
-    await page.getByRole("button", { name: "Todo el mundo" }).click(); await expect(titulo(page)).toHaveText("Todo el mundo"); await expect(alcance(page, "Todo el mundo"), "el teclado sigue donde estaba").toBeFocused(); expect(hash(page)).toBe("#mundo=graves");
-    // Se vuelve a acercar y se toca en el mapa: el lugar queda al centro.
-    await lineas(page).first().click(); await expect(titulo(page)).toHaveText("Sismo de magnitud 6,1 o 6,5"); await page.waitForTimeout(1500);
-    await mapa.click({ position: { x: 12, y: c.height - 60 } }); await expect(titulo(page), "tocar donde no hay nada lo suelta").toHaveText("Todo el mundo");
-    await mapa.click({ position: { x: c.width / 2, y: c.height / 2 } }); await expect(titulo(page)).toHaveText("Sismo de magnitud 6,1 o 6,5");
+    await mapa.click({ position: { x: 12, y: c.height - 60 } }); await expect(ficha(page), "tocar donde no hay nada la cierra").toHaveCount(0);
+    await mapa.click({ position: { x: c.width / 2, y: c.height / 2 } }); await expect(ficha(page).locator("h2")).toHaveText("Sismo de magnitud 6,1 o 6,5");
+    await ficha(page).getByRole("button", { name: "Cerrar" }).click(); await expect(ficha(page)).toHaveCount(0);
 });
 
 test("la lista parte con 5 y se abre entera", async ({ page }) => {
-    await abre(page, "#mundo=sismos"); await expect(elige(page, "Sismos")).toBeChecked(); await expect(lineas(page)).toHaveCount(5);
-    const mas = page.locator(".mp-mundo .mp-mas"); await expect(mas).toHaveText("Ver los 7"); await mas.click(); await expect(lineas(page)).toHaveCount(7); await expect(mas).toHaveAttribute("aria-expanded", "true");
-    await mas.click(); await expect(lineas(page)).toHaveCount(5);
+    await abre(page, "#mundo=sismos"); await expect(lista(page)).toHaveCount(5);
+    const mas = abierta(page).locator(".mp-mas"); await expect(mas).toHaveText("Ver los 7"); await mas.click(); await expect(lista(page)).toHaveCount(7); await expect(mas).toHaveAttribute("aria-expanded", "true");
+    await mas.click(); await expect(lista(page)).toHaveCount(5);
 });
 
-test("con el teclado se cambia de alcance, de fila y se llega a un lugar", async ({ page }) => {
-    await abre(page); await alcance(page, "Chile").focus(); await page.keyboard.press("ArrowRight");
-    await expect(titulo(page)).toHaveText("Todo el mundo"); await expect(alcance(page, "Todo el mundo")).toBeFocused();
-    await elige(page, "Lo más grave").focus(); await page.keyboard.press("ArrowDown"); await expect(elige(page, "Sismos")).toBeChecked(); await expect(lineas(page)).toHaveCount(5);
-    await lineas(page).first().focus(); await page.keyboard.press("Enter"); await expect(titulo(page)).toHaveText("Magnitud 5,9");
-    await expect(page.locator(".mp-tela")).toHaveAttribute("aria-label", /^Mapa del mundo: sismos\./);
+test("del fuego del mundo se pasa a un país con un toque", async ({ page }) => {
+    await abre(page, "#mundo=fuego"); await expect(lista(page).first()).toHaveText(/^Brasil9\.000/); await lista(page).filter({ hasText: "Argentina" }).click();
+    await expect(pais(page)).toHaveValue("AR"); await expect(boton(page, "Fuego")).toContainText("340 focos");
+});
+
+test("con el teclado se cambia de lugar, se abre una línea y se llega a un dato", async ({ page }) => {
+    await abre(page, "#mundo=todo"); await boton(page, "Sismos").focus(); await page.keyboard.press("Enter"); await expect(lista(page)).toHaveCount(5); await expect(boton(page, "Sismos")).toBeFocused();
+    await lista(page).first().focus(); await page.keyboard.press("Enter"); await expect(ficha(page)).toContainText("Nukualofa"); await page.keyboard.press("Tab"); await expect(ficha(page).locator(":focus")).toHaveCount(1);
+    await expect(page.locator(".mp-tela")).toHaveAttribute("aria-label", /^Mapa de todo el mundo: sismos\./);
 });
 
 test("un enlace del mundo abre el mundo, los viejos siguen abriendo Chile y cambiarlo a mano funciona", async ({ page }) => {
-    await abre(page, "#mundo=sismos&en=-20.00,-170.00"); await expect(titulo(page)).toHaveText("Magnitud 5,9");
-    await page.evaluate(() => { location.hash = "#ver=sismos"; }); await expect(page.locator(".mp-mundo")).toHaveCount(0); await expect(page.getByRole("radio", { name: /^Sismos/ })).toBeChecked();
-    await page.evaluate(() => { location.hash = "#mundo=fuego"; }); await expect(elige(page, "Fuego")).toBeChecked();
+    await abre(page, "#mundo=sismos&en=-20.00,-170.00"); await expect(ficha(page).locator("h2")).toHaveText("Sismo de 5,9");
+    await page.evaluate(() => { location.hash = "#ver=sismos"; }); await expect(pais(page)).toHaveValue("CL"); await expect(boton(page, "Sismos")).toHaveAttribute("aria-expanded", "true"); await expect(ficha(page)).toHaveCount(0);
+    await page.evaluate(() => { location.hash = "#mundo=fuego"; }); await expect(pais(page)).toHaveValue("mundo"); await expect(boton(page, "Fuego")).toHaveAttribute("aria-expanded", "true");
 });
 
-test("buscar una comuna desde el mundo vuelve a Chile", async ({ page }) => {
-    await abre(page, "#mundo=graves"); await expect(lineas(page)).toHaveCount(2);
-    await page.getByRole("combobox", { name: "Comuna o coordenadas" }).fill("temuco"); await page.getByRole("button", { name: "Buscar", exact: true }).click();
-    await expect(titulo(page)).toHaveText("Temuco"); await expect(page.locator(".mp-mundo")).toHaveCount(0); expect(hash(page)).toMatch(/^#en=-38/);
+test("buscar una comuna desde otro país vuelve a Chile", async ({ page }) => {
+    await abre(page, "#pais=AR"); await expect(boton(page, "Fuego")).toContainText("340"); await lugar(page).fill("temuco"); await lugar(page).press("Enter");
+    await expect(lugar(page)).toHaveValue("Temuco"); await expect(pais(page)).toHaveValue("CL"); expect(hash(page)).toMatch(/^#en=-38/);
 });
 
 test("sin datos lo dice y no muestra un cero; en fuego, que el mapa vacío no es que no haya incendios", async ({ page }) => {
-    const sin: Planeta = { ...planeta, graves: { ...falta("No hay dato de lo más grave."), lista: [] }, sismos: { ...falta("No hay dato de sismos."), lista: [] }, fuego: { ...planeta.fuego, ...falta("No hay dato de focos."), v: null, total: 0, zonas: [] }, cortes: { ...planeta.cortes, ...falta("No hay dato de cortes."), cerrados: 0, aMedias: 0, obras: 0, sinLugar: 0, paises: [], lista: [], aChile: [] } };
+    const sin: Planeta = { ...planeta, graves: { ...falta("No hay dato de lo más grave."), lista: [] }, sismos: { ...falta("No hay dato de sismos."), lista: [] }, fuego: { ...planeta.fuego, ...falta("No hay dato de focos."), v: null, total: 0, ayer: null, paises: [], zonas: [] }, cortes: { ...planeta.cortes, ...falta("No hay dato de cortes."), cerrados: 0, aMedias: 0, obras: 0, sinLugar: 0, paises: [], lista: [], aChile: [] } };
     await abre(page, "#mundo=fuego", sin);
-    await expect(page.locator(".mp-filas .mp-cifra")).toHaveText([...Array(4).fill("Sin datos"), /40/, /88/, /24/]); await expect(page.locator(".mp-filas .mp-cifra b"), "solo el pronóstico, que llega aparte").toHaveCount(3);
-    await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No hay dato de focos."); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("Que el mapa esté vacío no significa que no haya incendios.");
+    await expect(page.locator(".mp-lineas .mp-cifra")).toHaveText([...Array(4).fill("Sin datos"), /40/, /88/, /24/]); await expect(page.locator(".mp-lineas .mp-cifra b"), "solo el pronóstico, que llega aparte").toHaveCount(3);
+    await expect(abierta(page)).toContainText("No hay dato de focos."); await expect(abierta(page)).toContainText("Que el mapa esté vacío no significa que no haya incendios.");
 });
 
 test("los cortes dicen quién los informa, y que de Chile no se sabe", async ({ page }) => {
-    await abre(page, "#mundo=cortes"); await expect(elige(page, "Caminos")).toBeChecked(); const caja = page.locator(".mp-mundo .mp-zonas");
-    await expect(lineas(page)).toHaveText([/^A-1604, km 13,5, Sabiñánigo, España.*No se pasa: derrumbe\. Lo informa la DGT, a las/, /^A-139, Benasque, España.*Se pasa a medias: nieve/]);
-    await expect(caja).toContainText("De Chile no sabemos: todavía no hay una fuente que se pueda usar."); await expect(caja).toContainText("Ruta Nacional 150, San Juan, Arrequintin a límite con Chile, según Argentina"); await expect(caja).toContainText("No se muestran 778 obras");
-    await lineas(page).nth(1).click(); await expect(titulo(page)).toHaveText("Se pasa a medias: nieve"); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Solo a ciertas horas"); expect(hash(page)).toBe("#mundo=cortes&en=42.60,0.50");
+    await abre(page, "#mundo=cortes"); await expect(lista(page)).toHaveText([/^A-1604, km 13,5, Sabiñánigo, España.*No se pasa: derrumbe/, /^A-139, Benasque, España.*Se pasa a medias: nieve/]);
+    await expect(abierta(page)).toContainText("De Chile no sabemos: todavía no hay una fuente que se pueda usar."); await expect(abierta(page)).toContainText("Ruta Nacional 150, San Juan, Arrequintin a límite con Chile, según Argentina"); await expect(abierta(page)).toContainText("No se muestran 778 obras");
+    await lista(page).nth(1).click(); await expect(ficha(page)).toContainText("Solo a ciertas horas"); await expect(ficha(page)).toContainText("DGT"); await expect(ficha(page)).toContainText(/hace 3\d min/); expect(hash(page)).toBe("#mundo=cortes&en=42.60,0.50");
 });
 
 test("con una respuesta guardada de antes, sin cortes, lo demás sigue", async ({ page }) => {
     const { cortes: _, ...vieja } = planeta; await abre(page, "#mundo=cortes", vieja as Planeta);
-    await expect(page.locator(".mp-filas .mp-cifra b")).toHaveCount(6); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No sabemos si hay caminos cerrados");
+    await expect(page.locator(".mp-lineas .mp-cifra b")).toHaveCount(6); await expect(abierta(page)).toContainText("No sabemos si hay caminos cerrados");
 });
 
 test("si el servidor no contesta también lo dice", async ({ page }) => {
-    await abre(page, "#mundo=graves", null); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("No se pudo bajar. Se vuelve a pedir solo."); await expect(page.locator(".mp-filas .mp-cifra b")).toHaveCount(0);
+    await abre(page, "#mundo=graves", null); await expect(abierta(page)).toContainText("No se pudo bajar. Se vuelve a pedir solo."); await expect(page.locator(".mp-lineas .mp-cifra b")).toHaveCount(0);
 });
 
 test("si no bajan los focos para dibujar, no se quedan en silencio", async ({ page }) => {
-    await abre(page, "#mundo=fuego", planeta, 503); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("Falta una parte de los focos en el mapa."); await expect(lineas(page), "la lista sigue").toHaveCount(1);
+    await abre(page, "#mundo=fuego", planeta, { focos: 503 }); await expect(abierta(page)).toContainText("Falta una parte de los focos en el mapa."); await expect(lista(page).first(), "la lista sigue").toBeVisible();
 });
 
 test("un boletín de tsunami vigente va arriba, con quién lo emite; sin él no hay nada", async ({ page }) => {
-    await abre(page, "#mundo=graves"); await expect(lineas(page)).toHaveCount(2); await expect(page.locator(".mp-tsunami")).toHaveCount(0);
+    await abre(page, "#mundo=graves"); await expect(lista(page)).toHaveCount(2); await expect(page.locator(".mp-tsunami")).toHaveCount(0);
     const con: Planeta = { ...planeta, tsunami: { ...planeta.tsunami, avisos: [{ id: "x", titulo: "Aviso de tsunami", de: "PTWC", emitido: T - 30, hasta: T + 300, enlace: "https://www.tsunami.gov/" }] } };
     await page.unroute("**/api/mapa/**"); await abre(page, "#mundo=graves", con); await page.reload();
     const aviso = page.locator(".mp-tsunami"); await expect(aviso).toContainText("Aviso de tsunami de PTWC"); await expect(aviso).toContainText(/En Chile, sigue al\s*SHOA\s*y a\s*SENAPRED/);
-    expect(await aviso.evaluate((a) => !!(a.compareDocumentPosition(document.querySelector(".mp-filas")!) & Node.DOCUMENT_POSITION_FOLLOWING)), "antes que las filas").toBe(true);
+    expect(await aviso.evaluate((a) => !!(a.compareDocumentPosition(document.querySelector(".mp-lineas")!) & Node.DOCUMENT_POSITION_FOLLOWING)), "antes que las líneas").toBe(true);
 });
 
-for (const ancho of [320, 390, 768, 1280]) test(`a ${ancho} px el mundo cabe y nada se corta`, async ({ page }) => {
-    await page.setViewportSize({ width: ancho, height: 800 }); await abre(page, "#mundo=graves"); await expect(lineas(page)).toHaveCount(2);
-    for (const n of ["Lo más grave", "Sismos", "Fuego"]) {
-        await elige(page, n).check({ force: true }); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), n).toBeLessThanOrEqual(0);
-        expect(await page.locator(".mp-nombre, .mp-cifra, .mp-nota, .mp-donde h2, .mp-alcance span").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)), n).toEqual([]);
-    }
-    for (const l of await page.locator(".mp-alcance label").all()) { const c = (await l.boundingBox())!; expect(c.height).toBeGreaterThanOrEqual(44); }
+for (const ancho of [320, 390, 768, 1280]) test(`a ${ancho} px otro país y el mundo caben y nada se corta`, async ({ page }) => {
+    const cabe = async (que: string) => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), que).toBeLessThanOrEqual(0);
+        expect(await page.locator(".mp-nombre, .mp-cifra, .mp-cambio, .mp-ficha h2").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent)), que).toEqual([]);
+    };
+    await page.setViewportSize({ width: ancho, height: 800 }); await abre(page, "#pais=AR"); await expect(ultimo(page).first()).toBeVisible(); await cabe("Argentina");
+    for (const n of ["Fuego", "Viento"]) { await elige(page, n); await cabe(`Argentina, ${n}`); }
+    await pais(page).selectOption("mundo"); await expect(ultimo(page).first()).toBeVisible(); await cabe("mundo"); for (const n of ["Alertas graves", "Caminos", "Fuego", "Temperatura"]) { await elige(page, n); await cabe(`mundo, ${n}`); }
 });
 
 test("mirando Chile también se ve un aviso de tsunami del Pacífico, y no uno que es para Alaska", async ({ page }) => {
@@ -162,19 +186,18 @@ test("mirando Chile también se ve un aviso de tsunami del Pacífico, y no uno q
 });
 
 test("el tiempo del mundo: los extremos, un punto cualquiera y las horas, y el enlace lo guarda todo", async ({ page }) => {
-    const pedidos = await abre(page, "#mundo=graves"); await expect(elige(page, "Temperatura")).toBeVisible(); await expect(page.locator(".mp-hora")).toHaveCount(0); expect(pedidos.filter((x) => x.endsWith(".gz")), "las capas no se bajan hasta elegirlas").toEqual([]);
-    await page.locator(".mp-filas .mp-fila", { hasText: "Temperatura" }).click(); await expect(elige(page, "Temperatura")).toBeChecked(); await expect(page.locator(".mp-hora label")).toHaveText("Ahora"); await expect(page.locator(".mp-mundo .mp-zonas")).toContainText("Pronóstico en 7.342 ciudades"); await expect(page.locator(".mp-mundo .mp-origen").first()).toContainText("calculado");
-    await lineas(page).filter({ hasText: "Jartum" }).click(); await expect(titulo(page)).toHaveText("Jartum, Sudán"); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("24° ahora, según el pronóstico."); await expect(lineas(page).filter({ hasText: "Jartum" })).toHaveAttribute("aria-current", "true");
-    await page.locator(".mp-hora input").focus(); await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowRight"); await expect(page.locator(".mp-hora label")).toHaveText(/ a las \d/); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText(/24° (hoy|mañana) a las/);
+    const pedidos = await abre(page, "#mundo=todo"), hora = page.locator(".mp-hora"), sitio = page.locator(".mp-sitio"); await expect(boton(page, "Temperatura")).toContainText("40"); await expect(hora).toHaveCount(0); expect(pedidos.filter((x) => x.endsWith(".gz")), "las capas no se bajan hasta elegirlas").toEqual([]);
+    await elige(page, "Temperatura"); await expect(hora.locator("label")).toHaveText("Ahora"); await expect(abierta(page)).toContainText("Pronóstico en 7.342 ciudades"); await expect(abierta(page).locator(".mp-origen")).toContainText("calculado");
+    await lista(page).filter({ hasText: "Jartum" }).click(); await expect(lugar(page)).toHaveValue("Jartum, Sudán"); await expect(sitio).toContainText("24° ahora, según el pronóstico.");
+    await hora.locator("input").focus(); await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowRight"); await expect(hora.locator("label")).toHaveText(/ a las \d/); await expect(sitio).toContainText(/24° (hoy|mañana) a las/);
     await expect.poll(() => hash(page)).toBe("#mundo=temperatura&en=15.50,32.50&z=6&h=2");
     // De temperatura a viento se conservan el lugar y la hora: es lo que se compara.
-    await page.locator(".mp-filas .mp-fila", { hasText: "Viento" }).click(); await expect(titulo(page)).toHaveText("Jartum, Sudán"); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Viento del oeste, 30 km/h"); await expect.poll(() => hash(page)).toBe("#mundo=viento&en=15.50,32.50&z=6&h=2");
-    await page.reload(); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("Viento del oeste, 30 km/h"); await expect(titulo(page), "el enlace lleva el punto y no el nombre").toHaveText("15.50, 32.50"); await expect(page.locator(".mp-hora input")).toHaveValue("2");
-    await page.locator(".mp-filas .mp-fila", { hasText: "Sismos" }).click(); await expect(page.locator(".mp-hora")).toHaveCount(0); await expect(titulo(page)).toHaveText("Todo el mundo"); expect(hash(page)).toBe("#mundo=sismos");
+    await elige(page, "Viento"); await expect(lugar(page)).toHaveValue("Jartum, Sudán"); await expect(sitio).toContainText("Viento del oeste, 30 km/h"); await expect.poll(() => hash(page)).toBe("#mundo=viento&en=15.50,32.50&z=6&h=2");
+    await page.reload(); await expect(sitio).toContainText("Viento del oeste, 30 km/h"); await expect(lugar(page), "el enlace lleva el punto y no el nombre").toHaveValue("15.50, 32.50"); await expect(hora.locator("input")).toHaveValue("2");
+    await page.getByRole("button", { name: "Quitar 15.50, 32.50" }).click(); await expect(lugar(page)).toHaveValue(""); expect(hash(page)).toMatch(/^#mundo=/);
 });
 
 test("un toque en el mapa dice qué se pronostica ahí", async ({ page }) => {
     await abre(page, "#mundo=lluvia"); await expect(page.locator(".mp-hora")).toBeVisible(); const b = (await page.locator(".mp-tela").boundingBox())!;
-    await page.waitForTimeout(500); await page.mouse.click(b.x + b.width * 0.4, b.y + b.height * 0.4); await expect(page.locator(".mp-mundo .mp-sitio")).toContainText("6,0 mm de lluvia en estas 3 horas, según el pronóstico."); await expect(titulo(page)).toHaveText(/^-?\d+\.\d\d, -?\d+\.\d\d$/);
-    await page.getByRole("button", { name: "Todo el mundo" }).click(); await expect(titulo(page)).toHaveText("Todo el mundo"); expect(hash(page)).toBe("#mundo=lluvia");
+    await page.waitForTimeout(500); await page.mouse.click(b.x + b.width * 0.4, b.y + b.height * 0.4); await expect(page.locator(".mp-sitio")).toContainText("6,0 mm de lluvia en estas 3 horas, según el pronóstico."); await expect(lugar(page)).toHaveValue(/^-?\d+\.\d\d, -?\d+\.\d\d$/);
 });

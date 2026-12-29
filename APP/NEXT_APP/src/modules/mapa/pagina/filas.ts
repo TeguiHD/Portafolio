@@ -45,7 +45,7 @@ export function cuando(m: Minuto, ahora: Minuto): string {
     if (dia(m) === dia(ahora)) return `a las ${hora(m)}`;
     return `${dia(m) === dia(ahora - 1440) ? "ayer" : elDia(m)} a las ${hora(m)}`;
 }
-const donde = (n: string, d: number) => (d < 1 ? `en ${n}` : `a ${num(Math.round(d))} km de ${n}`);
+export const donde = (n: string, d: number) => (d < 1 ? `en ${n}` : `a ${num(Math.round(d))} km de ${n}`);
 export const mayuscula = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function cerca(centros: Centros, la: number, lo: number): string {
@@ -93,22 +93,22 @@ export function filasDeChile(d: Datos, ahora: Minuto, nodos: readonly Nodo[], ce
         },
         viento() {
             const e = d.futura ? null : extremos(d.medido, (x) => x.v);
-            if (e) return { id: "viento", cifra: num(e.alta.v), unidad: `km/h en ${e.alta.n}`, nota: `${e.alta.x.r ? `Con ráfagas de ${num(e.alta.x.r)}. ` : ""}${enAeropuertos(e, ahora)}`, corta: "km/h" };
+            if (e) return { id: "viento", cifra: num(e.alta.v), unidad: `km/h en ${e.alta.n}`, nota: `${e.alta.x.r ? `Con ráfagas de ${num(e.alta.x.r)}. ` : ""}${enAeropuertos(e, ahora)}`, corta: "km/h máx." };
             if (!d.viento || !nodos.length) return nada("viento", d.viento);
             const l = enNodos(d.viento), m = extremo(l, 1);
-            return { id: "viento", cifra: num(Math.round(m.v)), unidad: "km/h", nota: `Lo más fuerte, cerca de ${cerca(centros, m.la, m.lo)}, según el pronóstico`, corta: "km/h" };
+            return { id: "viento", cifra: num(Math.round(m.v)), unidad: "km/h", nota: `Lo más fuerte, cerca de ${cerca(centros, m.la, m.lo)}, según el pronóstico`, corta: "km/h máx." };
         },
         temperatura() {
             const e = d.futura ? null : extremos(d.medido, (x) => x.c);
-            if (e) return { id: "temperatura", cifra: grados(e.alta.v), unidad: `en ${e.alta.n}`, nota: `Lo más bajo, ${grados(e.baja.v)} en ${e.baja.n}. ${enAeropuertos(e, ahora)}`, corta: "" };
+            if (e) return { id: "temperatura", cifra: grados(e.alta.v), unidad: `en ${e.alta.n}`, nota: `Lo más bajo, ${grados(e.baja.v)} en ${e.baja.n}. ${enAeropuertos(e, ahora)}`, corta: "máx." };
             if (!d.temperatura || !nodos.length) return nada("temperatura", d.temperatura);
             const l = enNodos(d.temperatura), alta = extremo(l, 1), baja = extremo(l, -1);
-            return { id: "temperatura", cifra: grados(alta.v), unidad: `cerca de ${cerca(centros, alta.la, alta.lo)}`, nota: `La más baja, ${grados(baja.v)} cerca de ${cerca(centros, baja.la, baja.lo)}, según el pronóstico`, corta: "" };
+            return { id: "temperatura", cifra: grados(alta.v), unidad: `cerca de ${cerca(centros, alta.la, alta.lo)}`, nota: `La más baja, ${grados(baja.v)} cerca de ${cerca(centros, baja.la, baja.lo)}, según el pronóstico`, corta: "máx." };
         },
         lluvia() {
             if (!d.lluvia || !nodos.length) return nada("lluvia", d.lluvia);
             const l = enNodos(d.lluvia), m = extremo(l, 1), llueve = m.v >= 0.2;
-            return { id: "lluvia", cifra: llueve ? uno(m.v) : "0", unidad: "mm en 3 horas", nota: llueve ? `Lo más fuerte, cerca de ${cerca(centros, m.la, m.lo)}` : "No se espera lluvia en ninguna parte", corta: "mm" };
+            return { id: "lluvia", cifra: llueve ? uno(m.v) : "0", unidad: "mm en 3 horas", nota: llueve ? `Lo más fuerte, cerca de ${cerca(centros, m.la, m.lo)}` : "No se espera lluvia en ninguna parte", corta: llueve ? "mm máx." : "mm" };
         },
         aire() {
             const l = d.aire?.estaciones.flatMap((e) => { const m = mp25(e); return m ? [{ e, la: e.la, lo: e.lo, v: m.x }] : []; });
@@ -129,9 +129,8 @@ export function filasDeChile(d: Datos, ahora: Minuto, nodos: readonly Nodo[], ce
         sismos() {
             if (!d.sismos) return nada("sismos", d.sismos);
             const l = d.sismos.sismos;
-            if (!l.length) return { id: "sismos", cifra: "0", unidad: "sismos de 2,5 o más en 7 días", nota: "", corta: "" };
-            const m = l.reduce((a, b) => (b.m > a.m ? b : a));
-            return { id: "sismos", cifra: uno(m.m), unidad: "el mayor de 7 días", nota: `${mayuscula(donde(m.n, m.d))}, ${cuando(m.t, ahora)}`, corta: "el mayor" };
+            const hoy = l.filter((x) => x.t > ahora - 1440).length, m = l.length ? l.reduce((a, b) => (b.m > a.m ? b : a)) : null;
+            return { id: "sismos", cifra: num(hoy), unidad: `${hoy === 1 ? "sismo" : "sismos"} de 2,5 o más en 24 horas`, nota: m ? `El mayor de la semana fue de ${uno(m.m)}, ${donde(m.n, m.d)}, ${cuando(m.t, ahora)}` : "Ninguno en 7 días", corta: "en 24 h" };
         },
     };
     return INDICADORES.map((id) => una[id]());

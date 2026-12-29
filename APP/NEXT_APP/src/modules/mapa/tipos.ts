@@ -24,7 +24,11 @@ export interface Lugar {
     /** Personas que viven a menos de 5 km del centro del grupo, según el censo de 2024. Null si no se sabe. */
     g?: number | null;
 }
-export interface Hoy { hecho: Minuto; fuentes: { focos: Fuente; viento: Fuente }; fijas: number; lugares: Lugar[] }
+export interface Hoy {
+    hecho: Minuto; fuentes: { focos: Fuente; viento: Fuente }; fijas: number; lugares: Lugar[];
+    /** Focos de las 24 horas anteriores, contados hasta la misma hora de cada satélite. Null si falta alguno: no se compara con un día a medias. */
+    ayer?: number | null;
+}
 
 // — Tiempo —
 export type ClaveCapa = "viento" | "rafaga" | "temperatura" | "humedad" | "lluvia";
@@ -58,6 +62,8 @@ export interface Medicion {
     /** De dónde viene el viento, en grados. Null si es variable o hay calma. */
     d: number | null;
     x: "" | "lluvia" | "nieve" | "tormenta" | "niebla";
+    /** Grados y viento que midió ayer a esta hora. No viene si esa lectura no se guardó. */
+    a?: [c: number | null, v: number | null];
 }
 export interface Medido { hecho: Minuto; fuente: Fuente; estaciones: Medicion[] }
 
@@ -74,12 +80,14 @@ export interface Medida {
     t: Minuto; atrasado: boolean;
 }
 export interface Estacion { k: string; n: string; la: number; lo: number; c: string; m: Medida[] }
-export interface Aire { hecho: Minuto; fuente: Fuente; estaciones: Estacion[] }
+export interface Aire { hecho: Minuto; fuente: Fuente; estaciones: Estacion[]; /** El polvo fino de cada estación ayer a esta hora, por su clave. */ ayer?: Record<string, number> | null }
 
 // — Luz —
 export interface Luz {
     hecho: Minuto; fuente: Fuente;
     total: number;
+    /** Clientes sin luz ayer a la misma hora. */
+    ayer?: number | null;
     /** [código de comuna, clientes]. Solo vienen las que tienen al menos uno. */
     comunas: [codigo: number, clientes: number][];
     /** Nombres de la fuente que no se pudieron ubicar, y cuántos clientes suman. */
@@ -95,4 +103,4 @@ export interface Rio {
     x: number | null; umbral: number | null;
     t: Minuto;
 }
-export interface Rios { hecho: Minuto; fuente: Fuente; alertas: Rio[] }
+export interface Rios { hecho: Minuto; fuente: Fuente; alertas: Rio[]; /** Cuántas alertas había ayer a esta hora. */ ayer?: number | null }
