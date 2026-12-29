@@ -27,8 +27,10 @@ class Cuaderno {
     readonly c = this.t.getContext("2d")!;
     readonly hechos = new Map<string, Sello>();
     private x = 0; private y = 0; private alto = 0;
-    mide(alto: number): void { this.t.width = ANCHO; this.t.height = alto; this.limpia(); }
-    limpia(): void { this.hechos.clear(); this.x = this.y = this.alto = 0; this.c.setTransform(1, 0, 0, 1, 0, 0); this.c.clearRect(0, 0, ANCHO, this.t.height); }
+    mide(alto: number): void { this.t.width = ANCHO; this.t.height = alto; this.vacia(); }
+    /** Darle tamaño a la hoja ya la deja en blanco: borrarla otra vez costaba 30 ms en un teléfono. */
+    private vacia(): void { this.hechos.clear(); this.x = this.y = this.alto = 0; }
+    limpia(): void { this.vacia(); this.c.setTransform(1, 0, 0, 1, 0, 0); this.c.clearRect(0, 0, ANCHO, this.t.height); }
     /** Aparta lugar. Null si no queda. Un píxel libre entre sellos: al girarlos, el vecino asomaría por el borde. */
     aparta(clave: string, w: number, h: number): Sello | null {
         if (this.x + w > ANCHO) { this.x = 0; this.y += this.alto; this.alto = 0; }
@@ -94,6 +96,17 @@ export class Sellos {
         });
     }
 
+    /**
+     * Deja escrito lo que falte de un nombre, sin estamparlo. Se escriben todos y recién después se estampan: el navegador copia la hoja entera
+     * cada vez que se lee después de haber escrito en ella, y nombre por nombre eran hasta nueve copias por cuadro.
+     */
+    escribe(p: Puesto, dpr: number): void {
+        if (p.icono !== undefined) { if (FIGURAS[p.icono]) this.icono(p.icono, dpr); return; }
+        if (p.e === "ruta") { this.ruta(p.t, p.ancho, dpr); return; }
+        const doble = Math.max(2, dpr);
+        if (!p.letras) { this.texto(p.t, p.e, p.ancho, p.giro ? doble : dpr); return; }
+        for (const q of p.letras) if (q.t !== " ") { const a = this.regla.ancho(q.t, p.e); this.texto(q.t, p.e, a, doble, "halo"); this.texto(q.t, p.e, a, doble, "letra"); }
+    }
     /**
      * Estampa un nombre con su centro en (x, y). Falso si en este cuadro ya no alcanzó a escribirse. Lo derecho va píxel a píxel; lo girado, desde
      * un sello al doble, para que no pierda nitidez.

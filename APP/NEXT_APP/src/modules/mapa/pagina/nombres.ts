@@ -81,11 +81,15 @@ export class Nombres {
         const k = 2 ** (m.z - f.z), E = m.escala, ahora = performance.now(), entero = (v: number) => (Math.abs(m.z - f.z) <= IGUAL ? Math.round(v * dpr) / dpr : v);
         const ox = entero((cercaDe(f.x, m.x) - m.x) * E + m.w / 2 - (f.w / 2) * k), oy = entero((f.y - m.y) * E + m.h / 2 - (f.h / 2) * k);
         let faltan = false;
-        this.sellos.cuadro();
-        c.save();
+        const aLaVista: [Visto, number, number][] = [];
         for (const p of this.puestos) {
             const dx = p.dx ?? 0, dy = p.dy ?? 0, x = ox + (p.x - dx) * k + dx, y = oy + (p.y - dy) * k + dy, r = p.ancho / 2 + 12;
-            if (x < -r || y < -r || x > m.w + r || y > m.h + r) continue;
+            if (x >= -r && y >= -r && x <= m.w + r && y <= m.h + r) aLaVista.push([p, x, y]);
+        }
+        this.sellos.cuadro();
+        for (const [p] of aLaVista) this.sellos.escribe(p, dpr);
+        c.save();
+        for (const [p, x, y] of aLaVista) {
             const visto = this.deUna ? 1 : (ahora - p.desde) / APARECE;
             if (visto < 1) faltan = true;
             c.globalAlpha = Math.max(0, Math.min(1, visto));
