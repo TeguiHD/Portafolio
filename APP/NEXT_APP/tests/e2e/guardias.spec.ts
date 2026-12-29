@@ -35,6 +35,7 @@ const METODOS_PUBLICOS: Record<string, string> = {
 const PUBLICO_POR_CARPETA: [RegExp, string][] = [
     [/^api\/pulse\//, "noticias e indicadores del blog, y los avisos del propio navegador (los identifica su dirección de envío)"],
     [/^api\/amigo-secreto\//, "cada persona entra con la clave de su enlace"],
+    [/^api\/mapa\//, "datos públicos del mapa, solo de lectura y con su propio límite"],
     [/^(?!api\/)/, "archivos públicos del sitio (buscar.json, llms.txt, manifest…)"],
 ];
 const rutas = archivos(APP).filter((f) => /[\\/]route\.tsx?$/.test(f)).map((f) => ({ nombre: relative(APP, f).replace(/[\\/]route\.tsx?$/, ""), codigo: readFileSync(f, "utf8") }));
@@ -51,6 +52,8 @@ test("cada ruta privada de la API pide sesión en cada método", () => {
     const faltan = rutas.filter((r) => !publica(r.nombre)).flatMap((r) => sinGuardia(r.codigo, (n) => /^(GET|POST|PUT|PATCH|DELETE)$/.test(n)).map((m) => `${m} /${r.nombre}`)).filter((m) => !(m in METODOS_PUBLICOS));
     expect(faltan).toEqual([]);
     expect(Object.keys(PUBLICAS).filter((n) => !rutas.some((r) => r.nombre === n)), "públicas que ya no existen").toEqual([]);
+    // Una carpeta abierta solo entrega: si algún día el mapa recibe algo, tiene que declararse aparte.
+    expect(rutas.filter((r) => r.nombre.startsWith("api/mapa/")).flatMap((r) => funciones(r.codigo).filter((f) => f.sale && /^(POST|PUT|PATCH|DELETE)$/.test(f.nombre)).map((f) => `${f.nombre} /${r.nombre}`))).toEqual([]);
 });
 
 test("publicar una herramienta pide su propio permiso en cada método que lo permite", () => {
