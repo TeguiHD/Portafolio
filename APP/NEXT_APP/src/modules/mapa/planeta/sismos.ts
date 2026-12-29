@@ -5,7 +5,9 @@ import { aMinuto, deIso, enElMapa, km, lista, numero, objeto, pedirJson, redonde
  * calculó cada uno (`auth`): por ahí llega, con licencia abierta, la magnitud del Centro Sismológico Nacional de Chile.
  */
 export const URL_USGS = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson";
-export const urlEmsc = (desdeMs: number) => `https://www.seismicportal.eu/fdsnws/event/1/query?format=json&minmag=2.5&limit=2000&orderby=time&start=${new Date(desdeMs).toISOString().slice(0, 19)}`;
+/** Un punto bajo lo que se muestra: así se ve también el sismo al que un catálogo le pone 4,5 y el otro 3,6. Con 2,5 la semana pesa el triple. */
+const MINIMA_EMSC = 3.5;
+export const urlEmsc = (desdeMs: number) => `https://www.seismicportal.eu/fdsnws/event/1/query?format=json&minmag=${MINIMA_EMSC}&limit=2000&orderby=time&start=${new Date(desdeMs).toISOString().slice(0, 19)}`;
 
 export interface Crudo {
     id: string; ms: number; la: number; lo: number; prof: number | null; m: number; tipo: string;

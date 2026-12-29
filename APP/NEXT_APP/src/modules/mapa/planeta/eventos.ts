@@ -5,8 +5,8 @@
  */
 import { aMinuto, deIso, enElMapa, enlace, km, lista, numero, objeto, pedirJson, redondea, texto, type Lectura, type Minuto, type Pedir } from "./comun";
 import { MISMO, type Sismo } from "./sismos";
+import type { Tipo } from "./tipos";
 
-export type Tipo = "sismo" | "ciclon" | "inundacion" | "volcan" | "sequia" | "incendio";
 export interface Evento {
     id: string; tipo: Tipo; /** 2 naranjo, 3 rojo. El verde no entra. */ nivel: 2 | 3; la: number; lo: number;
     /** Nombre propio, si tiene (ciclones, volcanes). */ nombre: string; /** Dos letras por país (ISO 3166). */ paises: string[];

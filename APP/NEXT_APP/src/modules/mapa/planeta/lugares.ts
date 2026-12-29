@@ -47,3 +47,13 @@ export function dondeQueda(la: number, lo: number): string {
     if (km < 10) return `cerca de ${lugar}`;
     return `a ${miles(km < 100 ? Math.round(km) : Math.round(km / 10) * 10)} km de ${lugar}`;
 }
+
+const ciudadesDe = new Map<string, number>();
+for (const [, iso] of lugares) ciudadesDe.set(iso, (ciudadesDe.get(iso) ?? 0) + 1);
+/** «en Brasil, Colombia y 9 países más»: primero los que más ciudades tienen, que son los que más gente ubica. Vacío si no se conoce ninguno. */
+export function enPaises(isos: readonly string[]): string {
+    const n = [...new Set(isos)].sort((a, b) => (ciudadesDe.get(b) ?? 0) - (ciudadesDe.get(a) ?? 0)).map(nombrePais).filter(Boolean);
+    if (n.length < 2) return n.length ? `en ${n[0]}` : "";
+    if (n.length === 2) return `en ${n[0]} ${/^H?[IÍ]/.test(n[1]!) ? "e" : "y"} ${n[1]}`;
+    return n.length === 3 ? `en ${n[0]}, ${n[1]} ${/^H?[IÍ]/.test(n[2]!) ? "e" : "y"} ${n[2]}` : `en ${n[0]}, ${n[1]} y ${n.length - 2} países más`;
+}
