@@ -40,6 +40,17 @@ export function fechaDeChile(ms: number): [number, number, number] {
     return [c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate()];
 }
 
+/**
+ * Fecha y hora de Chile en ese instante, también sin Intl: corre en todas las páginas y armar un formato con zona horaria cuesta
+ * unos 35 ms en un teléfono. Repite la regla de `fechaDeChile`, que va copiada sola en el `<head>`; una prueba las compara con Intl.
+ */
+export function enChile(ms: number): { a: number; m: number; d: number; h: number; min: number; s: number } {
+    const anio = new Date(ms).getUTCFullYear();
+    const cambio = (mes: number, hora: number) => Date.UTC(anio, mes, 2 + ((7 - new Date(Date.UTC(anio, mes, 2)).getUTCDay()) % 7), hora);
+    const c = new Date(ms - (ms >= cambio(3, 3) && ms < cambio(8, 4) ? 4 : 3) * 36e5);
+    return { a: c.getUTCFullYear(), m: c.getUTCMonth() + 1, d: c.getUTCDate(), h: c.getUTCHours(), min: c.getUTCMinutes(), s: c.getUTCSeconds() };
+}
+
 /** La temporada vigente en ese instante (fecha de Chile), o null. Autocontenida: ver arriba. */
 export function temporadaEn(ms: number, calcPascua: (anio: number) => [number, number], fecha: (ms: number) => [number, number, number]): Temporada | null {
     const [a, m, d] = fecha(ms), k = m * 100 + d;
@@ -77,18 +88,10 @@ export function claveApagado(t: string, fecha: readonly [number, number, number]
  * Lo que falta para el Año Nuevo, solo el 31 de diciembre de Chile; `anio` es el que empieza. Fuera de ese día, null.
  */
 export function cuentaRegresiva(ms: number): { h: number; m: number; s: number; anio: number } | null {
-    const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" }).formatToParts(new Date(ms));
-    const v = (t: Intl.DateTimeFormatPartTypes) => Number(p.find((x) => x.type === t)?.value ?? 0);
-    if (v("month") !== 12 || v("day") !== 31) return null;
-    const faltan = 86_400 - (v("hour") * 3600 + v("minute") * 60 + v("second"));
-    return { h: Math.floor(faltan / 3600), m: Math.floor((faltan % 3600) / 60), s: faltan % 60, anio: v("year") + 1 };
-}
-
-/** Fecha y hora de Chile en ese instante. */
-function enChile(ms: number) {
-    const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" }).formatToParts(new Date(ms));
-    const v = (t: Intl.DateTimeFormatPartTypes) => Number(p.find((x) => x.type === t)?.value ?? 0);
-    return { a: v("year"), m: v("month"), d: v("day"), h: v("hour"), min: v("minute"), s: v("second") };
+    const c = enChile(ms);
+    if (c.m !== 12 || c.d !== 31) return null;
+    const faltan = 86_400 - (c.h * 3600 + c.min * 60 + c.s);
+    return { h: Math.floor(faltan / 3600), m: Math.floor((faltan % 3600) / 60), s: faltan % 60, anio: c.a + 1 };
 }
 
 /** El mes (1–12) y el día de Chile en ese instante. */

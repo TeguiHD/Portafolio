@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type CSSProperties } from "react";
 import { BotonInstalar } from "@/components/pwa/BotonInstalar";
 import { ApagarAdornos } from "@/modules/temporadas/ApagarAdornos";
-import { anioDe } from "@/modules/temporadas/calendario";
+import { anioDe, enChile } from "@/modules/temporadas/calendario";
 import { avanceDelDia, avanceDeLaNoche } from "@/lib/sol";
 import { MOVIMIENTO, pausado, pausarMovimiento, vigilarAnimaciones } from "@/lib/movimiento";
 import { ADELANTE, ATRAS, NIEVE } from "./cerros";
@@ -22,10 +22,8 @@ const COLUMNAS = [
  * `y`, su altura. Sale y se pone a la hora de verdad (en diciembre se pone ~20:50).
  */
 function santiago(ahora: Date) {
-    const p = new Intl.DateTimeFormat("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Santiago" }).formatToParts(ahora);
-    const h = Number(p.find((x) => x.type === "hour")?.value ?? 0) % 24, m = Number(p.find((x) => x.type === "minute")?.value ?? 0);
-    const f = avanceDelDia(ahora), dia = f !== null, x = f ?? avanceDeLaNoche(ahora);
-    return { hora: `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`, dia, x, y: Math.sin(Math.PI * x) };
+    const { h, min } = enChile(ahora.getTime()), f = avanceDelDia(ahora), dia = f !== null, x = f ?? avanceDeLaNoche(ahora);
+    return { hora: `${String(h).padStart(2, "0")}:${String(min).padStart(2, "0")}`, dia, x, y: Math.sin(Math.PI * x) };
 }
 
 /**

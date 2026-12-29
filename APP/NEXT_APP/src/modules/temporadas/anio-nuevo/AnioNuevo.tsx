@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { anioDe, cuentaRegresiva } from "../calendario";
+import { anioDe, cuentaRegresiva, mesDia } from "../calendario";
 import { quieto, useBarra, useMover } from "../comun";
 import { Horizonte } from "../Horizonte";
 import { enCelular, repartir, varsDe, type Plano, type Rango } from "../planos";
@@ -26,7 +26,7 @@ const GRACIA = 10 * 60_000;
 const dos = (n: number) => String(n).padStart(2, "0");
 
 /** El 1 y el 2 de enero de Chile. */
-const enEnero = (ms: number) => cuentaRegresiva(ms) === null && new Intl.DateTimeFormat("en-US", { timeZone: "America/Santiago", month: "numeric" }).format(new Date(ms)) === "1";
+const enEnero = (ms: number) => cuentaRegresiva(ms) === null && mesDia(ms)[0] === 1;
 
 export default function AnioNuevo() {
     const mover = useMover();

@@ -111,7 +111,7 @@ function malla(capa: keyof typeof COLOR, avisa: () => void, alFaltar: (f: Falta)
                 else if (im === undefined) for (let k = 1; z - k >= 4; k++) { const u = b.ve(z - k, x >> k, y >> k); if (u) { const l = LADO >> k; g.drawImage(u, (x & ((1 << k) - 1)) * l, (y & ((1 << k) - 1)) * l, l, l, X, Y, LADO, LADO); break; } }
             }
             const e = E / n / LADO;
-            c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+            c.save(); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "medium"; // con «high» se ve igual y pintar cuesta 73 ms en vez de 51 en un teléfono modesto
             c.drawImage(hoja, (x0 / n - mx) * E + W / 2, (y0 / n - m.y) * E + H / 2, w * e, h * e);
             c.restore();
             alFaltar(b.falta);

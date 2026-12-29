@@ -225,3 +225,18 @@ test("la fecha de Chile se calcula sin la base de zonas horarias y da lo mismo q
 test("el script que corre antes de pintar no carga Intl: en un teléfono eso retrasa el primer pintado", () => {
     expect(CODIGO_TEMPORADA).not.toContain("Intl"); expect(CODIGO_TEMPORADA).toContain("getUTCDay");
 });
+test("la hora de Chile, la cuenta regresiva y la frase del pie dan lo mismo que Intl sin armar ninguno: en un teléfono costaba 35 ms por página", async () => {
+    const cal = await import("../../src/modules/temporadas/calendario"), Original = Intl.DateTimeFormat;
+    const f = new Original("en-US", { timeZone: "America/Santiago", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric", hourCycle: "h23" }), malas: string[] = [];
+    let armados = 0; Intl.DateTimeFormat = new Proxy(Original, { construct(t, a) { armados++; return Reflect.construct(t, a) as object; } });
+    try {
+        // Cada 37 minutos con 11 segundos: pasa por todos los cambios de hora y por todas las horas del día.
+        for (let ms = Date.UTC(2025, 0, 1); ms < Date.UTC(2030, 0, 5); ms += 2_231_000) {
+            const p = f.formatToParts(ms), v = (t: string) => Number(p.find((x) => x.type === t)!.value), h = v("hour") + v("minute") / 60 + v("second") / 3600, [m, d] = cal.mesDia(ms), c = cal.cuentaRegresiva(ms);
+            const faltan = 86_400 - (v("hour") * 3600 + v("minute") * 60 + v("second")), ultimo = v("month") === 12 && v("day") === 31;
+            if (cal.horaChile(ms) !== h || m !== v("month") || d !== v("day") || (ultimo ? !c || c.h * 3600 + c.m * 60 + c.s !== faltan || c.anio !== v("year") + 1 : c !== null)) malas.push(new Date(ms).toISOString());
+        }
+        expect(cal.cuentaDelPie("anio-nuevo", Date.parse("2026-12-29T13:00:00-03:00"))).toBe("Faltan 3 días para 2027.");
+    } finally { Intl.DateTimeFormat = Original; }
+    expect(malas).toEqual([]); expect(armados, "formatos de fecha armados").toBe(0);
+});
