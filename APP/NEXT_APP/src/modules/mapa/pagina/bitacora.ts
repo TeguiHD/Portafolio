@@ -9,7 +9,7 @@ import { aDia, type Modo, type Periodo, type Umbral } from "./periodos";
 /** La bitácora: un archivo por indicador y año, con una fila por comuna y una columna por día. */
 export interface Indice {
     hasta: string; comunas: number[];
-    indicadores: Partial<Record<Indicador, { modo: Modo; umbral: Umbral; escala: number; desde: string }>>;
+    indicadores: Partial<Record<Indicador, { modo: Modo; umbral: Umbral; escala: number; desde: string; fuente: { n: string; url: string } }>>;
 }
 const RAIZ = "/mapa/bitacora/", SIN = -32768;
 const anio = (d: number) => new Date(d * 86_400_000).getUTCFullYear(), enero = (y: number) => Date.UTC(y, 0, 1) / 86_400_000;
@@ -56,7 +56,7 @@ export function useDiarias(i: Indice | null | undefined, periodos: readonly Peri
             const x = i.indicadores[k]!, desde = aDia(x.desde)!, l = anios.split(" ").map(Number).filter((y) => y >= anio(desde) && y <= anio(hasta)), t = new Map(l.map((y) => [y, r.t.get(`${k} ${y}`)]));
             if ([...t.values()].includes(undefined)) continue;
             if ([...t.values()].includes(null)) { s[k] = null; continue; }
-            s[k] = { id: k, modo: x.modo, umbral: x.umbral, desde, hasta, comunas: i.comunas, valor: (c, d) => {
+            s[k] = { id: k, modo: x.modo, umbral: x.umbral, fuente: x.fuente, desde, hasta, comunas: i.comunas, valor: (c, d) => {
                 if (d < desde || d > hasta) return null;
                 const y = anio(d), b = t.get(y), n = fila.get(c);
                 if (!b || n === undefined) return null;

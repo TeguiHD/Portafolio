@@ -1,13 +1,14 @@
 import { expect, test } from "@playwright/test";
 import { aDia, aniosAntes, type Periodo } from "../../src/modules/mapa/pagina/periodos";
 import { filaDeChile, filaDeLugar, enPeriodo, tiraDoble, zonasDePeriodo, type Diaria } from "../../src/modules/mapa/pagina/pasado";
+import { trazaDoble } from "../../src/modules/mapa/pagina/tiras";
 import { escribeEnlace, leeEnlace } from "../../src/modules/mapa/pagina/enlace";
 
 const p = (de: string, a: string): Periodo => ({ de: aDia(de)!, a: aDia(a)! });
 const CENTROS = new Map([[1, { n: "Arica", la: -18.48, lo: -70.3 }], [2, { n: "Temuco", la: -38.73, lo: -72.6 }], [3, { n: "Osorno", la: -40.57, lo: -73.1 }], [4, { n: "Castro", la: -42.48, lo: -73.8 }]]);
 const ABRIL = p("2026-04-01", "2026-04-30"), ANTES = aniosAntes(ABRIL, 1);
 /** Temuco: 3 mm diarios contra 6. Osorno: 5 contra 2. Castro: igual. Arica: sin dato el año anterior. */
-const lluvia: Diaria = { id: "lluvia", modo: "suma", desde: aDia("2025-01-01")!, hasta: aDia("2026-12-27")!, umbral: { absoluto: 10, relativo: 0.2 }, comunas: [1, 2, 3, 4],
+const lluvia: Diaria = { id: "lluvia", modo: "suma", desde: aDia("2025-01-01")!, hasta: aDia("2026-12-27")!, umbral: { absoluto: 10, relativo: 0.2 }, comunas: [1, 2, 3, 4], fuente: { n: "DMC", url: "https://climatologia.meteochile.gob.cl/" },
     valor: (c, d) => { const y = d >= aDia("2026-01-01")!; return c === 1 ? (y ? 0 : null) : c === 2 ? (y ? 3 : 6) : c === 3 ? (y ? 5 : 2) : 4; } };
 
 test("un período se nombra como lo diría una persona", () => {
@@ -35,13 +36,14 @@ test("un lugar: las dos cifras y si fue más, menos o parecido", () => {
 
 test("las comunas se ordenan por cuánto cambiaron; sin comparar, por cuánto hubo", () => {
     const z = zonasDePeriodo(lluvia, ABRIL, ANTES, CENTROS)!; expect(z.lista.map((x) => [x.n, x.dice])).toEqual([["Osorno", "150 mm, antes 60"], ["Temuco", "90 mm, antes 180"]]);
+    expect(z.regla).toBe("Con 10 mm y 20 % o más de diferencia");
     const sola = zonasDePeriodo(lluvia, ABRIL, null, CENTROS)!; expect(sola.lista.map((x) => x.n)).toEqual(["Osorno", "Castro", "Temuco"]); expect(sola.lista[0]).toMatchObject({ dice: "150 mm", peso: 1 });
     expect(zonasDePeriodo({ ...lluvia, valor: () => null }, ABRIL, ANTES, CENTROS)).toBeNull();
 });
 
 test("la tira lleva los dos períodos en la misma escala y deja cortado lo que no se sabe", () => {
     const t = tiraDoble(lluvia, ABRIL, ANTES, CENTROS), hay = (l: (number | null)[]) => l.filter((x) => x !== null);
-    expect(t.max).toBe(180); expect(hay(t.a)).toEqual([0, 90, 150, 120]); expect(hay(t.b!)).toEqual([180, 60, 120]); expect(tiraDoble(lluvia, ABRIL, null, CENTROS).b).toBeNull();
+    expect(t.max).toBe(180); expect(trazaDoble(t).a.startsWith("M")).toBe(true); expect(trazaDoble({ ...t, a: [10, 20], b: [10, null, 20], min: 10, max: 20 }, true).b.match(/M/g), "un hueco corta la línea").toHaveLength(2); expect(hay(t.a)).toEqual([0, 90, 150, 120]); expect(hay(t.b!)).toEqual([180, 60, 120]); expect(tiraDoble(lluvia, ABRIL, null, CENTROS).b).toBeNull();
 });
 
 test("la dirección guarda las fechas, y unas mal escritas vuelven a ahora", () => {

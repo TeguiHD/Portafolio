@@ -10,6 +10,8 @@ export interface Diaria {
     id: Indicador; modo: Modo; umbral: Umbral;
     /** Primer y último día con dato. */
     desde: number; hasta: number;
+    /** De dónde salen los días que ya pasaron: no siempre es la fuente de ahora. */
+    fuente: { n: string; url: string };
     comunas: readonly number[]; valor: Valor;
 }
 export interface ZonaDePeriodo extends Zona { /** Null cuando no se compara. */ juicio: Juicio | null }
@@ -86,7 +88,7 @@ export function zonasDePeriodo(d: Diaria, a: Periodo, b: Periodo | null, centros
     else for (const c of d.comunas) { const v = resume(d.valor, c, a, d.modo); if (v === null) continue; hay++; if (v > 0) l.push({ c, v, dice: conUnidad(h, v), juicio: null }); }
     if (!hay) return null;
     const lista = l.flatMap(({ c, ...x }) => { const s = centros.get(c); return s ? [{ comuna: c, n: s.n, la: s.la, lo: s.lo, ...x }] : []; }).sort((x, y) => y.v - x.v || (x.n < y.n ? -1 : 1)), tope = lista[0]?.v || 1;
-    return { regla: b ? "Con un cambio claro" : `Con ${h.de}`, lista: lista.map(({ v, ...x }) => ({ ...x, peso: Math.sqrt(v / tope) })) };
+    return { regla: b ? `Con ${conUnidad(h, d.umbral.absoluto)}${d.umbral.relativo ? ` y ${entero(d.umbral.relativo * 100)} %` : ""} o más de diferencia` : `Con ${h.de}`, lista: lista.map(({ v, ...x }) => ({ ...x, peso: Math.sqrt(v / tope) })) };
 }
 
 /** Chile de norte a sur en los dos períodos, con la misma escala. En cada tramo, el promedio de sus comunas; lo que se cuenta, la suma. */

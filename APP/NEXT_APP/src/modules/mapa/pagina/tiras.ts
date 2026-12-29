@@ -39,9 +39,9 @@ export function trazaPerfil(t: Extract<Tira, { forma: "perfil" }>, desde = t.min
     return d;
 }
 
-/** El período elegido como barras llenas y el otro como una línea por encima, en la misma escala y desde cero (o desde el menor, si hay bajo cero). */
-export function trazaDoble(t: Extract<Tira, { forma: "doble" }>): { a: string; b: string } {
-    const base = Math.min(0, t.min), y = (v: number) => (100 - (94 * (v - base)) / Math.max(1e-9, t.max - base)).toFixed(1);
+/** El período elegido como barras llenas y el otro como una línea por encima, en la misma escala. Parte de cero, salvo donde el cero no significa «nada»: la temperatura. */
+export function trazaDoble(t: Extract<Tira, { forma: "doble" }>, sinCero = false): { a: string; b: string } {
+    const base = sinCero ? t.min - (t.max - t.min) * 0.15 : Math.min(0, t.min), y = (v: number) => (100 - (94 * (v - base)) / Math.max(1e-9, t.max - base)).toFixed(1);
     let b = "", sigue = false;
     (t.b ?? []).forEach((v, i) => { if (v === null) { sigue = false; return; } b += `${sigue ? "L" : "M"}${i} ${y(v)}L${i + 1} ${y(v)}`; sigue = true; });
     return { a: t.a.map((v, i) => (v === null ? "" : `M${i} 100V${y(v)}H${i + 1}V100Z`)).join(""), b };

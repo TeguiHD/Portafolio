@@ -223,7 +223,8 @@ export function Mapa({ contorno, centros, norma }: Props) {
                                     {zonas.lista.length > 0 && <ul>{(todas ? zonas.lista : zonas.lista.slice(0, 5)).map((z) => <li key={z.comuna}><button type="button" onClick={() => alZona(z)}><span>{z.n}</span>{z.dice}</button></li>)}</ul>}
                                     {zonas.lista.length > 5 && <button type="button" className="mp-mas" aria-expanded={todas} onClick={() => setTodas(!todas)}>{todas ? "Ver menos" : `Ver las ${zonas.lista.length}`}</button>}</>}
                                     {f.id === "fuego" && !este && <p className="mp-llama">Si ves fuego, llama al <a href="tel:130">130</a> de CONAF o al <a href="tel:132">132</a> de Bomberos.</p>}
-                                    <p className="mp-origen"><a href={ORIGENES[f.id].url} target="_blank" rel="noopener noreferrer">{ORIGENES[f.id].n}</a>{vista ? `, ${conHora ? "calculado" : "dato de"} ${conHora ? cuando(vista, ahoraMin()) : cuando(vista, ahoraMin()).replace(/^a /, "")}` : ""}</p>
+                                    {este ? diaria && <p className="mp-origen"><a href={diaria.fuente.url} target="_blank" rel="noopener noreferrer">{diaria.fuente.n}</a></p>
+                                        : <p className="mp-origen"><a href={ORIGENES[f.id].url} target="_blank" rel="noopener noreferrer">{ORIGENES[f.id].n}</a>{vista ? `, ${conHora ? "calculado" : "dato de"} ${conHora ? cuando(vista, ahoraMin()) : cuando(vista, ahoraMin()).replace(/^a /, "")}` : ""}</p>}
                                 </div>
                             )}
                         </Fragment>
