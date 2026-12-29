@@ -59,6 +59,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "mapa", titulo: "Chile ahora", linea: "Fuego, lluvia, aire, luz, ríos y sismos", arte: { cuadros: ["mapa.png"] } },
     { nombre: "planeta", titulo: "¿Cuánto cambió tu lugar?", linea: "Clima, terremotos y pozos, antes y ahora", arte: { cuadros: ["planeta.png"] } },
     { nombre: "emergencia", titulo: "Qué hacer en una emergencia", linea: "Tsunami, incendio, aluvión, erupción y humo", arte: { cuadros: ["emergencia.png"] } },
+    { nombre: "emergencia-kit", titulo: "Tu kit de emergencia", linea: "Cuánta agua y qué falta en tu casa", arte: { cuadros: ["kit.png"] } },
     { nombre: "laboratorio", titulo: "Lo que mido y pruebo", linea: "Estudios, IA y mediciones abiertas", arte: { cuadros: ["ruido.png"] } },
     { nombre: "investigacion", titulo: "Pruebas que puedes hacer tú", linea: "Experimentos con su método y sus límites", arte: barrio("mirador") },
     { nombre: "investigacion-aprende", titulo: "Un modelo que aprende a escribir", linea: "Entrénalo desde cero en tu navegador", arte: { cuadros: ["aprende.png"] } },

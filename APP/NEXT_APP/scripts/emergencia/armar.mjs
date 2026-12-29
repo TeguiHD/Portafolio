@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Arma lo que /emergencia baja aparte del HTML y anota sus versiones en src/modules/emergencia/version.json.
+ * Arma lo que /emergencia y /emergencia/kit bajan aparte del HTML y anota sus versiones en src/modules/emergencia/version.json.
  *
- *   node scripts/emergencia/armar.mjs                     compila el programa (src/modules/emergencia/cliente → public/emergencia/cerca.js)
+ *   node scripts/emergencia/armar.mjs                     compila los programas: cliente/cerca.ts y kit/cliente/kit.ts → public/emergencia/cerca.js y kit.js
  *   node scripts/emergencia/armar.mjs --planos <carpeta>  junta además los planos que dejó planos.py en un solo archivo, todo.json.gz
  *
  * Los planos no van en git: todo.json.gz queda en ~/.cache/devnico-modelos/mapa/evacuacion/ y scripts/mapa-base.mjs lo reparte por comuna.
@@ -23,9 +23,11 @@ if (i > 0) {
     const b = gzipSync(JSON.stringify({ indice: await lee("indice.json"), planos }), { level: 9 });
     await mkdir(a, { recursive: true }); await writeFile(join(a, "todo.json.gz"), b); v.planos = huella(b); console.log(`${Object.keys(planos).length} planos, ${b.length} bytes`);
 }
-/** El programa no lleva su propia versión adentro: la saca de la dirección con que se pidió. */
-export const compila = async () => (await build({ entryPoints: [join(APP, "src/modules/emergencia/cliente/cerca.ts")], bundle: true, minify: true, format: "esm", target: ["es2022", "safari16"], tsconfig: join(APP, "tsconfig.json"), write: false, legalComments: "none", define: { "process.env.NODE_ENV": '"production"' }, plugins: [{ name: "solo-planos", setup(b) { b.onLoad({ filter: /emergencia\/version\.json$/ }, async () => ({ contents: JSON.stringify({ planos: v.planos.slice(0, 12) }), loader: "json" })); } }] })).outputFiles[0].contents;
+/** Los programas no llevan su propia versión adentro: la sacan de la dirección con que se pidieron. */
+export const PROGRAMAS = { programa: ["cerca.js", "cliente/cerca.ts"], kit: ["kit.js", "kit/cliente/kit.ts"] };
+export const compila = async (cual = "programa") => (await build({ entryPoints: [join(APP, "src/modules/emergencia", PROGRAMAS[cual][1])], bundle: true, minify: true, format: "esm", target: ["es2022", "safari16"], tsconfig: join(APP, "tsconfig.json"), write: false, legalComments: "none", define: { "process.env.NODE_ENV": '"production"' }, plugins: [{ name: "solo-planos", setup(b) { b.onLoad({ filter: /emergencia\/version\.json$/ }, async () => ({ contents: JSON.stringify({ planos: v.planos.slice(0, 12) }), loader: "json" })); } }] })).outputFiles[0].contents;
 if (directo) {
-    const b = await compila(); await mkdir(join(APP, "public/emergencia"), { recursive: true }); await writeFile(join(APP, "public/emergencia/cerca.js"), b);
-    v.programa = huella(b).slice(0, 12); await writeFile(VERSION, `${JSON.stringify(v)}\n`); console.log(`programa: ${b.length} bytes, ${gzipSync(b).length} comprimido`);
+    await mkdir(join(APP, "public/emergencia"), { recursive: true });
+    for (const [cual, [archivo]] of Object.entries(PROGRAMAS)) { const b = await compila(cual); await writeFile(join(APP, "public/emergencia", archivo), b); v[cual] = huella(b).slice(0, 12); console.log(`${archivo}: ${b.length} bytes, ${gzipSync(b).length} comprimido`); }
+    await writeFile(VERSION, `${JSON.stringify(v)}\n`);
 }

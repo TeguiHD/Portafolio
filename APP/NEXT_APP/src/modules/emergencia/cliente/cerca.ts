@@ -3,6 +3,7 @@ import { alPermitir, diceUbicacion, FALLAS, pasosParaPermitir, ubica, type Punto
 import { abrePlano, dibuja, vistaDe, vistaDeComuna } from "./dibujo";
 import { estaGuardado, guarda, indice, plano } from "./guardado";
 import { coordenadas, haciaPunto, mensaje } from "./mensaje";
+import { dejaGuardadas } from "./sin-internet";
 
 /** Lo único de /emergencia que necesita JavaScript: dónde está la persona. Sin React: tiene que bajar y correr en el teléfono más lento. */
 type Hijo = Node | string | false | null | undefined;
@@ -90,5 +91,5 @@ caja.replaceChildren(h("p", {}, "Tu ubicación se usa en este equipo y no se man
     h("div", { class: "fila" }, guardar), guardado, enSafari ? h("p", {}, "En iPhone, primero agrégala a la pantalla de inicio: Compartir, Agregar a inicio.") : "");
 void indice().then((i) => { elige.append(...i.comunas.filter(([, , s]) => s !== null).sort((a, b) => a[1].localeCompare(b[1], "es")).map(([c, n]) => h("option", { value: c }, n))); }, () => { elige.replaceChildren(h("option", { value: "" }, "Sin conexión: no se pudo bajar la lista")); });
 void estaGuardado().then((si) => { if (si) { guardar.hidden = true; guardado.textContent = LISTO; } });
-// Desde la segunda visita abre desde el equipo, aunque nadie toque «Guardar».
-void navigator.serviceWorker?.register("/sw.js").catch(() => undefined);
+// Desde la segunda visita abre desde el equipo, aunque nadie toque «Guardar». También queda la del kit.
+void dejaGuardadas().catch(() => undefined);

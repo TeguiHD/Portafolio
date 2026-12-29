@@ -1,5 +1,6 @@
 import type { Indice, Plano } from "@/lib/evacuacion";
 import { abreGz } from "@/lib/abrir-gz";
+import { RUTA_SW } from "@/lib/sw";
 import version from "../version.json";
 
 /** De dónde salen los planos: de lo guardado en el equipo si está, y si no, de la red. Al pedir uno solo se sabe la comuna, nunca el punto. */
@@ -22,7 +23,7 @@ export const estaGuardado = async (): Promise<boolean> => (await todo()) !== nul
 /** Deja en el equipo esta página, su programa y todos los planos. Se comprueba leyéndolo de vuelta: decir «guardado» sin estarlo es lo peor que puede pasar aquí. */
 export async function guarda(programa: string): Promise<void> {
     if (!("serviceWorker" in navigator) || !("caches" in window)) throw new Error("sin soporte");
-    await navigator.serviceWorker.register("/sw.js"); await navigator.serviceWorker.ready;
+    await navigator.serviceWorker.register(RUTA_SW); await navigator.serviceWorker.ready;
     const c = await caches.open(CACHE);
     await c.addAll([location.pathname, programa, TODO]);
     abierto = undefined;

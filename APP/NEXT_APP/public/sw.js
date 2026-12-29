@@ -15,8 +15,9 @@ const DYNAMIC_CACHE = "portfolio-dynamic-v12";
 const PAGINAS = "portfolio-paginas-v12";
 // La llena la página de cada caso, no este archivo: aquí solo se lee. Sin el prefijo «portfolio-» no se borra al cambiar de versión.
 const CASOS_IA = "ia-sin-internet";
-// 29-12-2026: /emergencia abre primero desde el equipo. Tampoco lleva el prefijo «portfolio-»: un despliegue no puede dejar a nadie sin ella.
+// 29-12-2026: /emergencia y /emergencia/kit abren primero desde el equipo. Tampoco lleva el prefijo «portfolio-»: un despliegue no puede dejar a nadie sin ella.
 const EMERGENCIA = "emergencia";
+const PAGINAS_EMERGENCIA = ["/emergencia", "/emergencia/kit"];
 // Entradas máximas por caché: los paquetes de Next cambian de nombre en cada despliegue y sin tope se acumulan.
 const MAX_STATIC = 320;
 const MAX_DYNAMIC = 40;
@@ -173,15 +174,15 @@ async function casoDeIA(request, ruta, esWorker) {
 }
 
 async function emergencia(event, url) {
-    const cache = await caches.open(EMERGENCIA), pagina = url.pathname === "/emergencia", clave = pagina ? url.pathname : url.pathname + url.search;
+    const cache = await caches.open(EMERGENCIA), pagina = PAGINAS_EMERGENCIA.includes(url.pathname), clave = pagina ? url.pathname : url.pathname + url.search;
     const nueva = async () => {
         const r = await fetch(event.request);
         if (!r.ok || r.type !== "basic" || r.redirected) return r;
         const copia = r.clone();
         if (!pagina) { await cache.put(clave, copia); return r; }
         // El HTML nombra su programa: primero se guarda el programa y después la página, para no dejar una sin el otro.
-        const texto = await r.clone().text(), programa = /\/emergencia\/cerca\.js\?v=\w+/.exec(texto)?.[0];
-        if (programa && !(await cache.match(programa))) { await cache.add(programa); for (const k of await cache.keys()) { const u = new URL(k.url); if (u.pathname === "/emergencia/cerca.js" && u.pathname + u.search !== programa) await cache.delete(k); } }
+        const texto = await r.clone().text(), programa = /\/emergencia\/[a-z]+\.js\?v=\w+/.exec(texto)?.[0];
+        if (programa && !(await cache.match(programa))) { await cache.add(programa); for (const k of await cache.keys()) { const u = new URL(k.url); if (u.pathname === programa.split("?")[0] && u.pathname + u.search !== programa) await cache.delete(k); } }
         await cache.put(clave, copia);
         return r;
     };
@@ -273,6 +274,7 @@ async function sinConexion() {
             const titulo = (await (await cache.match(k)).text()).match(/<title>([^<]{1,140})<\/title>/)?.[1];
             if (titulo) filas.push(`<li><a href="${textoPlano(new URL(k.url).pathname)}">${titulo.split(" | ")[0]}</a></li>`);
         }
+        if (await caches.match("/emergencia/kit")) filas.unshift('<li><a href="/emergencia/kit">Kit de emergencia: qué necesita tu casa</a></li>');
         if (await caches.match("/emergencia")) filas.unshift('<li><a href="/emergencia">Emergencia: qué hacer ahora</a></li>');
         if (!filas.length) return base;
         const html = (await base.text()).replace("<!-- guardadas -->", `<section class="guardadas"><h2>Lo que tienes guardado</h2><ul>${filas.join("")}</ul></section>`);
