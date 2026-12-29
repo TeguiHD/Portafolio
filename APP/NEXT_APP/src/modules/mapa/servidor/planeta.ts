@@ -4,13 +4,14 @@
  */
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { ARCHIVO as CORTES, leeCortes, type Cortes } from "../cortes/tipos-mundo";
 import { capaEventos, capaSismos, capaTsunami, EDAD_MAX, SIN_DATO } from "../planeta/capas";
 import type { Capa } from "../planeta/comun";
 import { titular, type Evento } from "../planeta/eventos";
 import { dondeQueda, enPaises } from "../planeta/lugares";
 import { archivoDe, cuadroPosible, desempaca, INDICE, leeIndice, type Indice, type Paquete } from "../planeta/paquete";
 import { DIFIEREN, type Sismo, type SismosMundo } from "../planeta/sismos";
-import { MAGNITUD_MUNDO, type Estado, type Fuego, type Grave, type Magnitud, type Planeta, type SismoMundo, type Vigente } from "../planeta/tipos";
+import { MAGNITUD_MUNDO, type CortesPlaneta, type Estado, type Fuego, type Grave, type Magnitud, type Planeta, type SismoMundo, type Vigente } from "../planeta/tipos";
 import { CENTROS, type Boletin } from "../planeta/tsunami";
 import type { Minuto } from "../tipos";
 import { aMinuto } from "./hora";
@@ -90,6 +91,7 @@ export function crear(p: Pedir = pedir, carpeta = process.env.MUNDO_DIR ?? "", a
             },
         }),
         fuego: carpeta ? new Reserva<Indice>({ cadaMs: MIN, ahora, pedir: async () => leeIndice(await readFile(join(/* turbopackIgnore: true */ carpeta, INDICE), "utf8")) }) : null,
+        cortes: carpeta ? new Reserva<Cortes>({ cadaMs: MIN, ahora, pedir: async () => leeCortes(await readFile(join(/* turbopackIgnore: true */ carpeta, CORTES), "utf8")) }) : null,
         paquetes: new Map<string, Promise<Paquete | null>>(),
         carpeta,
     };
@@ -114,8 +116,18 @@ function deFuego(l: Lectura<Indice>, t: Minuto): Fuego {
     return !i || e.estado === "sin-dato" ? { ...e, v: null, hecho: t, horas: 0, total: 0, zonas: [] } : { ...e, v: i.v, hecho: i.hecho, horas: i.horas, total: i.total, zonas: i.zonas };
 }
 
+/** Los países que miramos van siempre con la cuenta: fuera de ellos no hay cero, no se sabe. */
+function deCortes(l: Lectura<Cortes>, t: Minuto): CortesPlaneta {
+    const x = l.dato, caidas = x?.caidas ?? [];
+    const e = estadoDe({ ...l, dato: x && { estado: "al-dia", fuente: "", respaldo: false, hasta: x.hasta, dice: caidas.length ? `Sin respuesta de ${caidas.length > 3 ? `${caidas.length} fuentes` : new Intl.ListFormat("es-CL").format(caidas)}: pueden faltar cortes.` : "" } }, t, EDAD_MAX.cortes, SIN_DATO.cortes);
+    // Un corte atrasado en un día ya no dice nada del camino: mejor ninguno que uno que manda a dar la vuelta por nada.
+    const vale = x && e.estado !== "sin-dato" && t - (x.hasta ?? 0) <= 6 * 60;
+    return vale ? { ...e, cerrados: x.cerrados, aMedias: x.aMedias, obras: x.obras, sinLugar: x.sinLugar, paises: x.paises, lista: x.lista, aChile: x.aChile } : { ...e, estado: "sin-dato", dice: SIN_DATO.cortes, hasta: null, cerrados: 0, aMedias: 0, obras: 0, sinLugar: 0, paises: [], lista: [], aChile: [] };
+}
+
 export async function planeta(m: Memoria = memoria(), ahoraMs: () => number = Date.now): Promise<Planeta> {
-    const [sismos, graves, tsunami, fuego] = await Promise.all([m.sismos.leer(), m.graves.leer(), m.tsunami.leer(), m.fuego?.leer() ?? { dato: null, revisado: null, falla: false }]);
+    const nada = { dato: null, revisado: null, falla: false };
+    const [sismos, graves, tsunami, fuego, cortes] = await Promise.all([m.sismos.leer(), m.graves.leer(), m.tsunami.leer(), m.fuego?.leer() ?? nada, m.cortes?.leer() ?? nada]);
     const t = aMinuto(ahoraMs());
     const de = <T,>(l: Lectura<Hecho<T>>, edad: number, frase: string) => { const e = estadoDe(l, t, edad, frase); return { e, datos: e.estado === "sin-dato" ? null : l.dato!.datos }; };
     const [s, g, a] = [de(sismos, EDAD_MAX.sismos, SIN_DATO.sismos), de(graves, EDAD_MAX.eventos, SIN_DATO.eventos), de(tsunami, EDAD_MAX.tsunami, SIN_DATO.tsunami)];
@@ -126,11 +138,12 @@ export async function planeta(m: Memoria = memoria(), ahoraMs: () => number = Da
         // Un boletín vale mientras no vence, aunque el centro haya dejado de contestar.
         tsunami: { ...a.e, avisos: (a.datos ?? []).filter((x) => x.hasta >= t) },
         fuego: deFuego(fuego, t),
+        cortes: deCortes(cortes, t),
     };
 }
 /** Cuántos segundos puede guardarse la respuesta: poco si falta algo o hay un aviso de tsunami, para que el cambio se note luego. */
 export function dura(d: Planeta, conFuego = !!memoria().fuego): number {
-    const l = [d.sismos, d.graves, d.tsunami, ...(conFuego ? [d.fuego] : [])];
+    const l = [d.sismos, d.graves, d.tsunami, ...(conFuego ? [d.fuego, d.cortes] : [])];
     if (l.some((x) => x.estado === "sin-dato")) return 15;
     return d.tsunami.avisos.length || l.some((x) => x.dice) ? 60 : 300;
 }

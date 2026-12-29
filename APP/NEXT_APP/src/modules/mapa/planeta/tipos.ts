@@ -1,4 +1,5 @@
 /** Lo que entrega /api/mapa/planeta: qué pasa en todo el mundo. */
+import type { CorteDicho, CorteMundo } from "../cortes/tipos-mundo";
 import type { Minuto } from "../tipos";
 import type { Zona } from "./paquete";
 
@@ -33,12 +34,15 @@ export interface Fuego extends Estado {
     /** Nombra el paquete de cuadros; null si no hay. */
     v: string | null; hecho: Minuto; /** Cuántas horas cubre. */ horas: number; total: number; zonas: Zona[];
 }
+/** Caminos cerrados, según las autoridades que lo publican con permiso de uso. No es todo el mundo: `paises` dice cuáles. */
+export interface CortesPlaneta extends Estado { cerrados: number; aMedias: number; obras: number; sinLugar: number; paises: string[]; lista: CorteMundo[]; aChile: CorteDicho[] }
 export interface Planeta {
     hecho: Minuto;
     graves: Estado & { lista: Grave[] };
     sismos: Estado & { lista: SismoMundo[] };
     tsunami: Estado & { avisos: Vigente[] };
     fuego: Fuego;
+    cortes: CortesPlaneta;
 }
 /** Desde esta magnitud un sismo del mundo entra en la lista: bajo eso hay cientos por semana y casi ninguno hace daño. */
 export const MAGNITUD_MUNDO = 4.5;

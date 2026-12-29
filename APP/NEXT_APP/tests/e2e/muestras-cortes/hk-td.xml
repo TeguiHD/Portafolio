@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<list xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="https://www.td.gov.hk/en/special_news/trafficnews.xsd">
+  <message>
+    <INCIDENT_NUMBER>IN-26-09551</INCIDENT_NUMBER>
+    <INCIDENT_HEADING_EN>Road Incident</INCIDENT_HEADING_EN>
+    <INCIDENT_HEADING_CN>道路事故</INCIDENT_HEADING_CN>
+    <INCIDENT_DETAIL_EN>Vehicle Breakdown</INCIDENT_DETAIL_EN>
+    <INCIDENT_DETAIL_CN>車輛故障</INCIDENT_DETAIL_CN>
+    <LOCATION_EN>Salisbury Road</LOCATION_EN>
+    <LOCATION_CN>梳士巴利道</LOCATION_CN>
+    <DISTRICT_EN/>
+    <DISTRICT_CN/>
+    <DIRECTION_EN>Star Ferry Pier</DIRECTION_EN>
+    <DIRECTION_CN>天星碼頭</DIRECTION_CN>
+    <ANNOUNCEMENT_DATE>2026-12-29T11:44:00</ANNOUNCEMENT_DATE>
+    <INCIDENT_STATUS_EN>NEW</INCIDENT_STATUS_EN>
+    <INCIDENT_STATUS_CN>最新情況</INCIDENT_STATUS_CN>
+    <NEAR_LANDMARK_EN>Nathan Road</NEAR_LANDMARK_EN>
+    <NEAR_LANDMARK_CN>彌敦道</NEAR_LANDMARK_CN>
+    <BETWEEN_LANDMARK_EN/>
+    <BETWEEN_LANDMARK_CN/>
+    <ID>152658</ID>
+    <CONTENT_EN>Due to vehicle breakdown , part of the lanes of Salisbury Road (Star Ferry Pier bound) near Nathan Road is closed to all traffic. Only remaining lanes are available to motorists. Traffic is busy now. </CONTENT_EN>
+    <CONTENT_CN>因車輛故障，梳士巴利道(往天星碼頭方向)近彌敦道的部份行車線現已封閉。 駕駛人士只可使用餘下行車線行車。 現時上址交通繁忙。</CONTENT_CN>
+    <LATITUDE/>
+    <LONGITUDE/>
+  </message>
+</list>

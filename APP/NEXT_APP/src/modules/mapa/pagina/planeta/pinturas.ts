@@ -1,4 +1,5 @@
 /** Cómo se ve cada fila del mundo sobre el mapa. */
+import type { CorteMundo } from "../../cortes/tipos-mundo";
 import type { Grave, SismoMundo } from "../../planeta/tipos";
 import type { Minuto } from "../../tipos";
 import type { Caja, Lienzo, Pintura } from "../lienzo";
@@ -46,6 +47,24 @@ export function pintaGraves(graves: readonly Grave[]): Pintura {
                     c.fillStyle = g.nivel === 3 ? m.colores.roja : m.colores.amarilla; c.fill();
                 });
             }
+        },
+    };
+}
+
+/** Un disco con una barra, como la señal de no pasar; con paso a medias, solo el borde. Tampoco se confunde por el color. */
+export function pintaCortes(cortes: readonly CorteMundo[]): Pintura {
+    const orden = [...cortes].sort((a, b) => Number(a.e === "cerrado") - Number(b.e === "cerrado")), radioDe = (m: Lienzo) => Math.min(9, 5 + Math.max(0, m.z - 1) * 0.8);
+    return {
+        ocupa: (m) => orden.map((x): Caja => { const [a, b] = m.aPantalla(x.la, x.lo), r = radioDe(m); return [a - r, b - r, a + r, b + r]; }),
+        alto(c, m) {
+            const r = radioDe(m);
+            for (const x of orden) copias(m, x.la, x.lo, r, (a, b) => {
+                const cerrado = x.e === "cerrado";
+                c.beginPath(); c.arc(a, b, r, 0, VUELTA); c.lineWidth = 4; c.strokeStyle = m.colores.tierra; c.stroke();
+                c.fillStyle = cerrado ? m.colores.roja : m.colores.tierra; c.fill();
+                if (!cerrado) { c.lineWidth = 2; c.strokeStyle = m.colores.roja; c.stroke(); }
+                c.fillStyle = cerrado ? m.colores.tierra : m.colores.roja; c.fillRect(a - r * 0.55, b - Math.max(1, r * 0.16), r * 1.1, Math.max(2, r * 0.32));
+            });
         },
     };
 }

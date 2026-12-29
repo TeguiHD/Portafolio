@@ -8,11 +8,12 @@ import { completar, FIRMS, Focos, pedirFirms } from "./focos";
 import { pedirSismos, SIN_NUEVOS, sismosImposibles, type Sismo, type SismosMundo } from "./sismos";
 import { CENTROS, pedirTsunami, type Boletin } from "./tsunami";
 
-export const EDAD_MAX = { sismos: SIN_NUEVOS, firms: 6 * 60, efire: 90, eventos: 30, tsunami: 30 } as const;
+export const EDAD_MAX = { sismos: SIN_NUEVOS, firms: 6 * 60, efire: 90, eventos: 30, tsunami: 30, cortes: 60 } as const;
 export const SIN_DATO = {
     sismos: "Ahora no pudimos leer ningún catálogo de sismos del mundo.",
     focos: "Ahora no pudimos leer los satélites que ven fuego. Que el mapa esté vacío no significa que no haya incendios.",
     eventos: "Ahora no pudimos armar la lista de lo más grave.",
+    cortes: "Ahora no contesta ninguna fuente de cortes. No sabemos si hay caminos cerrados.",
     tsunami: "Ahora no contestan los centros de tsunami. En Chile, consulta al SHOA.",
 } as const;
 type Reloj = () => number;

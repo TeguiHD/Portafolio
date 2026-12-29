@@ -1,0 +1,32 @@
+"filtro-provincia","filtro-ruta","filtro-tramo","estado","calzada","extension","conoce-mas","observaciones","actualizado","","","","","","","","","","","","","","","",""
+"Provincia","Ruta","Tramo","Estado","Calzada","Km","Conocé más","Observaciones","Actualizado","","","","","","","","","","","","","","","",""
+"Buenos Aires","3","CABA - Cañuelas","<span class='label bg-verdin'>HABILITADA</span>","PAVIMENTO","44","<a href=""https://www.argentina.gob.ar/obras-publicas/vialidad-nacional/institucional/informacion-publica/tarifas-de-peajes"" title=""Tarifa del peaje"" target=""_blank"" style=""margin-right:.75em""><img src=""https://back.argentina.gob.ar/sites/default/files/transporte-telepase-2080538950_mod-1323985427.svg"" style=""height:1.2rem;margin-top: -8px"" alt=""Tarifa del peaje""></a>","","28/12/2026 09:00","","","","","","","","","","","","","","","",""
+"Buenos Aires","3","Cañuelas - Azul","<span class='label bg-verdin'>HABILITADA</span>","PAVIMENTO","246","<a href=""https://www.argentina.gob.ar/obras-publicas/vialidad-nacional/institucional/informacion-publica/tarifas-de-peajes"" title=""Tarifa del peaje"" target=""_blank"" style=""margin-right:.75em""><img src=""https://back.argentina.gob.ar/sites/default/files/transporte-telepase-2080538950_mod-1323985427.svg"" style=""height:1.2rem;margin-top: -8px"" alt=""Tarifa del peaje""></a>","","28/12/2026 09:00","","","","","","","","","","","","","","","",""
+"Buenos Aires","3","Avda. G. Torres - Emp. RN 33","<span class='label bg-mandarina'>CORTE PARCIAL</span>","PAVIMENTO","12","","Restricción de peso para la circulación sobre el puente ubicado en el kilómetro 692 de la Ruta Nacional 3 
+
+SENTIDO DESCENDENTE (sobre el puente de hormigón existente): Peso máximo de 40 Tn y una carga máxima por eje de 11 Tn. Desvío obligatorio desde el sur: en El Cholo (RN 3 y RN 33) por RN 33, circunvalación Atilio Freut y RN 229 hasta retomar RN 3 en Grumbein.
+
+SENTIDO ASCENDENTE (sobre el puente Bailey): Peso máximo de 45 toneladas. Desvío obligatorio desde el norte: en Grumbein por RN 229, circunvalación Atilio Freut y RN 33 hasta RN 3 en El Cholo.
+
+","28/12/2026 09:00","","","","","","","","","","","","","","","",""
+"Buenos Aires","3","Emp. RN N° 33 - Emp. RN N° 22","<span class='label bg-mandarina'>CORTE PARCIAL</span>","PAVIMENTO","21","","Restricción de peso para la circulación sobre el puente ubicado en el kilómetro 692 de la Ruta Nacional 3 
+
+SENTIDO DESCENDENTE (sobre el puente de hormigón existente): Peso máximo de 40 Tn y una carga máxima por eje de 11 Tn. Desvío obligatorio desde el sur: en El Cholo (RN 3 y RN 33) por RN 33, circunvalación Atilio Freut y RN 229 hasta retomar RN 3 en Grumbein.
+
+SENTIDO ASCENDENTE (sobre el puente Bailey): Peso máximo de 45 toneladas. Desvío obligatorio desde el norte: en Grumbein por RN 229, circunvalación Atilio Freut y RN 33 hasta RN 3 en El Cholo.
+
+","28/12/2026 09:00","","","","","","","","","","","","","","","",""
+"Buenos Aires","33","Tornquist - Pigüé","<span class='label bg-tomate'>CORTE TOTAL</span>","PAVIMENTO","58.00","","RN 33 – KM 132
+CORTE TOTAL sobre el puente por siniestro vial
+*Desvíos de tránsito por colectoras*
+Operativo de tránsito en el sector a cargo de Comisaría Pigüe, ANSV y Vialidad Nacional 
+","28/12/2026 09:00","","","","","","","","","","","","","","","",""
+"Buenos Aires","33","Pigüé - Guamini","<span class='label bg-tomate'>CORTE TOTAL</span>","PAVIMENTO","65.00","","RN 33 – KM 132
+CORTE TOTAL sobre el puente por siniestro vial
+*Desvíos de tránsito por colectoras*
+Operativo de tránsito en el sector a cargo de Comisaría Pigüe, ANSV y Vialidad Nacional 
+","28/12/2026 09:00","","","","","","","","","","","","","","","",""
+"La Rioja","76","Barrancas Blanca - Lte. Con Chile","<span class='label bg-cielo'>RESTRINGIDA</span>","RIPIO","25,81","<a href=""https://www.argentina.gob.ar/seguridad/pasosinternacionales/detalle/ruta/26/Pircas-Negras"" title=""Estado del paso internacional"" target=""_blank""><img src=""https://back.argentina.gob.ar/sites/default/files/paso-bajo-nivel_2_mod-1933788867.svg"" style=""height:1.3rem;margin-top: -8px"" alt=""Estado del paso internacional""></a>","NO HABILITADO PARA VEHICULOS LIVIANOS, UNICAMENTE CAMIONETAS 4X2 Y 4X4  HASTA EL PORTAL DE LAGUNA BRAVA // Paso Internacional Pircas Negra CERRADO.","22/12/2026 07:00","","","","","","","","","","","","","","","",""
+"Mendoza","153","Lte. Con San Juan - Int. RN 149","<span class='label bg-cielo'>RESTRINGIDA</span>","CALZADA NATURAL","54,5","","","26/12/2026 07:05","","","","","","","","","","","","","","","",""
+"San Juan","150","Las Flores - Arrequintin","<span class='label bg-tomate'>CORTE TOTAL</span>","PAVIMENTO","37,00","","CIERRE TOTAL","29/12/2026 07:00","","","","","","","","","","","","","","","",""
+"San Juan","150","Arrequintin - Lte. Con Chile","<span class='label bg-tomate'>CORTE TOTAL</span>","RIPIO","56,00","<a href=""https://www.argentina.gob.ar/seguridad/pasosinternacionales/detalle/ruta/27/Agua-Negra"" title=""Estado del paso internacional"" target=""_blank""><img src=""https://back.argentina.gob.ar/sites/default/files/paso-bajo-nivel_2_mod-1933788867.svg"" style=""height:1.3rem;margin-top: -8px"" alt=""Estado del paso internacional""></a>","CIERRE TOTAL","29/12/2026 07:00","","","","","","","","","","","","","","","",""

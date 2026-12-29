@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<d2LogicalModel modelBaseVersion="2" xmlns="http://datex2.eu/schema/2/2_0">
+    <exchange>
+        <supplierIdentification>
+            <country>lu</country>
+            <nationalIdentifier>PCH</nationalIdentifier>
+        </supplierIdentification>
+    </exchange>
+    <payloadPublication xsi:type="SituationPublication" lang="en" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+        <publicationTime>2026-12-29T04:50:03.226554059+01:00</publicationTime>
+        <publicationCreator>
+            <country>lu</country>
+            <nationalIdentifier>PCH</nationalIdentifier>
+        </publicationCreator>
+        <situation id="231671" version="10">
+            <situationVersionTime>2026-03-05T18:44:09+01:00</situationVersionTime>
+            <headerInformation>
+                <confidentiality>noRestriction</confidentiality>
+                <informationStatus>real</informationStatus>
+            </headerInformation>
+            <situationRecord xsi:type="MaintenanceWorks" id="231671-2" version="1">
+                <situationRecordCreationTime>2026-03-05T18:44:09+01:00</situationRecordCreationTime>
+                <situationRecordVersionTime>2026-03-05T18:44:09+01:00</situationRecordVersionTime>
+                <probabilityOfOccurrence>certain</probabilityOfOccurrence>
+                <validity>
+                    <validityStatus>active</validityStatus>
+                    <validityTimeSpecification>
+                        <overallStartTime>2026-03-05T18:44:09+01:00</overallStartTime>
+                    </validityTimeSpecification>
+                </validity>
+                <groupOfLocations xsi:type="Linear">
+                    <locationForDisplay>
+                        <latitude>49.578236</latitude>
+                        <longitude>6.111683</longitude>
+                    </locationForDisplay>
+                    <supplementaryPositionalDescription>
+                        <affectedCarriagewayAndLanes>
+                            <carriageway>mainCarriageway</carriageway>
+                            <lane>lane1</lane>
+                        </affectedCarriagewayAndLanes>
+                    </supplementaryPositionalDescription>
+                    <alertCLinear xsi:type="AlertCMethod4Linear">
+                        <alertCLocationCountryCode>7</alertCLocationCountryCode>
+                        <alertCLocationTableNumber>1</alertCLocationTableNumber>
+                        <alertCLocationTableVersion>3.0</alertCLocationTableVersion>
+                        <alertCDirection>
+                            <alertCDirectionCoded>negative</alertCDirectionCoded>
+                            <alertCDirectionSense>false</alertCDirectionSense>
+                        </alertCDirection>
+                        <alertCMethod4PrimaryPointLocation>
+                            <alertCLocation>
+                                <specificLocation>2301</specificLocation>
+                            </alertCLocation>
+                            <offsetDistance>
+                                <offsetDistance>943</offsetDistance>
+                            </offsetDistance>
+                        </alertCMethod4PrimaryPointLocation>
+                        <alertCMethod4SecondaryPointLocation>
+                            <alertCLocation>
+                                <specificLocation>2302</specificLocation>
+                            </alertCLocation>
+                            <offsetDistance>
+                                <offsetDistance>2045</offsetDistance>
+                            </offsetDistance>
+                        </alertCMethod4SecondaryPointLocation>
+                    </alertCLinear>
+                    <linearWithinLinearElement>
+                        <linearElement>
+                            <roadNumber>A6</roadNumber>
+                        </linearElement>
+                        <fromPoint xsi:type="DistanceFromLinearElementStart">
+                            <distanceAlong>950.0</distanceAlong>
+                        </fromPoint>
+                        <toPoint xsi:type="DistanceFromLinearElementStart">
+                            <distanceAlong>950.0</distanceAlong>
+                        </toPoint>
+                    </linearWithinLinearElement>
+                </groupOfLocations>
+                <roadMaintenanceType>roadworks</roadMaintenanceType>
+            </situationRecord>
+        </situation>
+<situation id="225945" version="7">
+            <situationVersionTime>2025-07-29T00:10:44+02:00</situationVersionTime>
+            <headerInformation>
+                <confidentiality>noRestriction</confidentiality>
+                <informationStatus>real</informationStatus>
+            </headerInformation>
+            <situationRecord xsi:type="GeneralObstruction" id="225945-1" version="1">
+                <situationRecordCreationTime>2025-07-29T00:10:44+02:00</situationRecordCreationTime>
+                <situationRecordVersionTime>2025-07-29T00:10:44+02:00</situationRecordVersionTime>
+                <probabilityOfOccurrence>certain</probabilityOfOccurrence>
+                <validity>
+                    <validityStatus>active</validityStatus>
+                    <validityTimeSpecification>
+                        <overallStartTime>2025-07-29T00:10:44+02:00</overallStartTime>
+                    </validityTimeSpecification>
+                </validity>
+                <groupOfLocations xsi:type="Linear">
+                    <locationForDisplay>
+                        <latitude>49.48385</latitude>
+                        <longitude>6.336943</longitude>
+                    </locationForDisplay>
+                    <supplementaryPositionalDescription>
+                        <affectedCarriagewayAndLanes>
+                            <carriageway>mainCarriageway</carriageway>
+                            <lane>lane2</lane>
+                        </affectedCarriagewayAndLanes>
+                    </supplementaryPositionalDescription>
+                    <alertCLinear xsi:type="AlertCMethod4Linear">
+                        <alertCLocationCountryCode>7</alertCLocationCountryCode>
+                        <alertCLocationTableNumber>1</alertCLocationTableNumber>
+                        <alertCLocationTableVersion>3.0</alertCLocationTableVersion>
+                        <alertCDirection>
+                            <alertCDirectionCoded>positive</alertCDirectionCoded>
+                            <alertCDirectionSense>true</alertCDirectionSense>
+                        </alertCDirection>
+                        <alertCMethod4PrimaryPointLocation>
+                            <alertCLocation>
+                                <specificLocation>2521</specificLocation>
+                            </alertCLocation>
+                            <offsetDistance>
+                                <offsetDistance>2139</offsetDistance>
+                            </offsetDistance>
+                        </alertCMethod4PrimaryPointLocation>
+                        <alertCMethod4SecondaryPointLocation>
+                            <alertCLocation>
+                                <specificLocation>2519</specificLocation>
+                            </alertCLocation>
+                            <offsetDistance>
+                                <offsetDistance>4747</offsetDistance>
+                            </offsetDistance>
+                        </alertCMethod4SecondaryPointLocation>
+                    </alertCLinear>
+                    <linearWithinLinearElement>
+                        <linearElement>
+                            <roadNumber>A13</roadNumber>
+                        </linearElement>
+                        <fromPoint xsi:type="DistanceFromLinearElementStart">
+                            <distanceAlong>38554.0</distanceAlong>
+                        </fromPoint>
+                        <toPoint xsi:type="DistanceFromLinearElementStart">
+                            <distanceAlong>40545.0</distanceAlong>
+                        </toPoint>
+                    </linearWithinLinearElement>
+                </groupOfLocations>
+                <obstructionType>obstructionOnTheRoad</obstructionType>
+            </situationRecord>
+        </situation>
+    </payloadPublication>
+</d2LogicalModel>

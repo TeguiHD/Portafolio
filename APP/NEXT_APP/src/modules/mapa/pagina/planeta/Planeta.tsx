@@ -11,7 +11,7 @@ import type { Lienzo, Pintura } from "../lienzo";
 import { traeCuadro, usePlaneta } from "./datos";
 import { enTiraMundo, filasDelMundo, itemCerca, NOMBRES_MUNDO, REGIONES, type FilaMundo, type Item, type VerMundo } from "./filas";
 import { FocosMundo } from "./focos";
-import { pintaGraves, pintaSismosMundo } from "./pinturas";
+import { pintaCortes, pintaGraves, pintaSismosMundo } from "./pinturas";
 import "./planeta.css";
 
 /** Desde aquí se ven a la vez América, África, Europa y casi toda Asia. */
@@ -58,6 +58,7 @@ export function useMundo(mapa: RefObject<Lienzo | null>): Mundo {
         if (!datos) return [];
         if (ver === "graves") return [pintaGraves(datos.graves.lista)];
         if (ver === "sismos") return [pintaSismosMundo(datos.sismos.lista, ahoraMin())];
+        if (ver === "cortes") return [pintaCortes(datos.cortes.lista)];
         return ver === "fuego" && focos ? [focos.pintura] : [];
     }, [ver, datos, focos]);
 
@@ -104,7 +105,7 @@ const deTsunami = (a: Vigente, ahora: Minuto) => `${a.titulo} de ${a.de}, emitid
 
 export const Tsunamis = ({ avisos }: { avisos: readonly Vigente[] }) => avisos.map((a) => <p key={a.id} className="mp-tsunami">{sinCortes(deTsunami(a, ahoraMin()))} <a href={a.enlace} target="_blank" rel="noopener noreferrer">Leer el boletín</a>. <b>En Chile, sigue al <a href="https://www.snamchile.cl/" target="_blank" rel="noopener noreferrer">SHOA</a> y a <a href="https://senapred.cl/" target="_blank" rel="noopener noreferrer">SENAPRED</a>. <a href="/emergencia">Qué hacer</a></b></p>);
 
-/** Lo que va bajo el título: el aviso de tsunami si hay uno, las tres filas y la lista de la elegida. */
+/** Lo que va bajo el título: el aviso de tsunami si hay uno, las cuatro filas y la lista de la elegida. */
 export function Planeta({ mundo }: { mundo: Mundo }) {
     const id = useId(), [todas, setTodas] = useState<VerMundo | null>(null), { ver, elegido } = mundo, ahora = ahoraMin();
     /** Tocar una raya de la tira lleva a lo que marca. */
@@ -134,6 +135,7 @@ export function Planeta({ mundo }: { mundo: Mundo }) {
                                 {f.aviso && <p>{sinCortes(f.aviso)}</p>}
                                 {f.id === "fuego" && mundo.faltan && <p><b>Falta una parte de los focos en el mapa. Se vuelve a pedir sola.</b></p>}
                                 {f.id === "sismos" && mundo.sinTsunami && <p>{sinCortes(mundo.sinTsunami)}</p>}
+                                {f.deChile?.map((x) => <p key={x}>{sinCortes(x)}</p>)}
                                 {f.regla && <p>{f.regla}: <b>{f.cuantos}</b></p>}
                                 {f.items.length > 0 && <ul>{(todas === f.id ? f.items : f.items.slice(0, 5)).map((x) => <li key={x.id}><button type="button" aria-current={elegido?.id === x.id || undefined} onClick={() => mundo.elige(x)}><span>{sinCortes(x.n)}<small>{sinCortes(x.chico)}</small></span><em data-tono={f.id === "graves" ? x.tono : undefined}>{x.dice}</em></button></li>)}</ul>}
                                 {f.items.length > 5 && <button type="button" className="mp-mas" aria-expanded={todas === f.id} onClick={() => setTodas(todas === f.id ? null : f.id)}>{todas === f.id ? "Ver menos" : `Ver ${f.id === "fuego" ? "las" : "los"} ${f.items.length}`}</button>}

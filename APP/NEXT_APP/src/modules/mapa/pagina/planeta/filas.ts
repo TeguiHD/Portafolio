@@ -1,14 +1,15 @@
-/** Las tres filas de «Todo el mundo»: el mismo esqueleto que las de Chile, con lo que entrega /api/mapa/planeta. */
+/** Las cuatro filas de «Todo el mundo»: el mismo esqueleto que las de Chile, con lo que entrega /api/mapa/planeta. */
 import type { Minuto } from "../../tipos";
+import type { CorteMundo } from "../../cortes/tipos-mundo";
 import type { Estado, Grave, Magnitud, Planeta, SismoMundo } from "../../planeta/tipos";
 import type { Zona } from "../../planeta/paquete";
 import { BAJANDO, cuando, mayuscula, num, uno } from "../filas";
 import { RECIENTE } from "../pinturas";
 import type { Raya } from "../tiras";
 
-export const DEL_MUNDO = ["graves", "sismos", "fuego"] as const;
+export const DEL_MUNDO = ["graves", "sismos", "fuego", "cortes"] as const;
 export type VerMundo = (typeof DEL_MUNDO)[number];
-export const NOMBRES_MUNDO: Record<VerMundo, string> = { graves: "Lo más grave", sismos: "Sismos", fuego: "Fuego" };
+export const NOMBRES_MUNDO: Record<VerMundo, string> = { graves: "Lo más grave", sismos: "Sismos", fuego: "Fuego", cortes: "Cortes de ruta" };
 
 /** Una línea de la lista, y lo que se dice de ella al elegirla. */
 export interface Item {
@@ -29,6 +30,8 @@ export interface FilaMundo {
     regla: string; cuantos: string;
     /** Lo que hay que advertir de la fuente. */
     aviso: string;
+    /** Lo que toca a Chile, antes de la lista. */
+    deChile?: string[];
     origen: { n: string; url: string }; hasta: Minuto | null;
 }
 
@@ -36,7 +39,7 @@ export interface FilaMundo {
 export const enTiraMundo = (lo: number) => (lo + 180) / 360;
 export const REGIONES = [["América", 0.22], ["África", 0.56], ["Asia", 0.8]] as const;
 
-const ORIGEN = { graves: { n: "GDACS", url: "https://www.gdacs.org/" }, sismos: { n: "USGS", url: "https://earthquake.usgs.gov/earthquakes/map/" }, fuego: { n: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov/map/" } } as const;
+const ORIGEN = { graves: { n: "GDACS", url: "https://www.gdacs.org/" }, sismos: { n: "USGS", url: "https://earthquake.usgs.gov/earthquakes/map/" }, fuego: { n: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov/map/" }, cortes: { n: "Autoridades viales de cada país", url: "#fuentes" } } as const;
 /** Lo que el servidor no alcanzó a decir porque no contestó. */
 const SIN_RESPUESTA = "No se pudo bajar. Se vuelve a pedir solo.";
 const DIA_MES = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", timeZone: "America/Santiago" });
@@ -72,11 +75,19 @@ const deZona = (z: Zona, ahora: Minuto): Item => ({
     titulo: `${num(z.n)} ${z.n === 1 ? "foco" : "focos"} de calor`, detalle: frase(`a menos de 100 km de este punto, ${z.d.replace(/^(a|cerca)/, "que queda $1")}`, `el más nuevo, ${fecha(z.u, ahora)}`), enlace: null, zoom: 8,
 });
 
+const PAIS = new Intl.DisplayNames("es-CL", { type: "region" });
+const pais = (x: string) => (/^[a-z]{2}$/.test(x) ? PAIS.of(x.toUpperCase()) ?? "" : "");
+const horaDe = (t: Minuto | null, ahora: Minuto) => (t === null ? "sin hora" : fecha(t, ahora));
+const deCorte = (c: CorteMundo, ahora: Minuto): Item => ({
+    id: c.id, la: c.la, lo: c.lo, n: `${c.lugar === "Lugar sin precisar" ? "" : `${c.lugar}, `}${pais(c.pais)}`, chico: `${c.titulo}. ${c.de}, ${horaDe(c.t, ahora)}`, dice: "", tono: c.e === "cerrado" ? "corte" : "medias",
+    titulo: c.titulo, detalle: frase(c.lugar, `${c.de}, ${horaDe(c.t, ahora)}`, c.nota.replace(/\.$/, "")), enlace: c.enlace ? { n: "Leer el aviso", url: c.enlace } : null, zoom: 11,
+});
+
 const raya = (l: readonly Item[], alto: (i: number) => number): Raya[] => l.map((x, i) => ({ p: enTiraMundo(x.lo), alto: Math.max(0.22, Math.min(1, alto(i))), tono: x.tono, la: x.la, lo: x.lo })).sort((a, b) => a.alto - b.alto);
 
 /** `undefined` mientras llega; `null` si el servidor no contestó. */
 export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto): FilaMundo[] {
-    const arma = (id: VerMundo, e: Estado | undefined, llena: () => Pick<FilaMundo, "cifra" | "unidad" | "nota" | "rayas" | "items" | "regla" | "cuantos">): FilaMundo => {
+    const arma = (id: VerMundo, e: Estado | undefined, llena: () => Pick<FilaMundo, "cifra" | "unidad" | "nota" | "rayas" | "items" | "regla" | "cuantos" | "deChile">): FilaMundo => {
         const base = { id, origen: ORIGEN[id] };
         if (!e || e.estado === "sin-dato") return { ...base, cifra: null, unidad: p === undefined ? BAJANDO : "Sin datos por ahora", nota: "", rayas: [], items: [], regla: "", cuantos: "", aviso: e?.dice ?? (p === null ? SIN_RESPUESTA : ""), hasta: null };
         const f = llena();
@@ -104,6 +115,18 @@ export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto): Fil
             return {
                 cifra: num(f.total), unidad: "focos de calor", nota: f.zonas[0] ? `En ${horas}. Donde hay más, ${f.zonas[0].d}` : `En ${horas}`,
                 rayas: raya(items, (i) => Math.sqrt(f.zonas[i]!.n / f.zonas[0]!.n)), items, regla: `Donde hay más focos en ${horas}`, cuantos: items.length === 1 ? "una zona" : `${num(items.length)} zonas`,
+            };
+        }),
+        arma("cortes", p?.cortes, () => {
+            const x = p!.cortes, items = x.lista.map((c) => deCorte(c, ahora));
+            return {
+                cifra: num(x.cerrados), unidad: x.cerrados === 1 ? "camino cerrado" : "caminos cerrados", nota: `En ${x.paises.length} países que lo publican. De Chile no hay fuente`,
+                rayas: raya(items, (i) => (x.lista[i]!.e === "cerrado" ? 1 : 0.5)), items, regla: "Cerrados o con paso a medias", cuantos: items.length === 1 ? "un camino" : `${num(items.length)} caminos`,
+                deChile: [
+                    "De Chile todavía no hay una fuente de cortes que se pueda usar. No sabemos si hay.",
+                    ...x.aChile.map((c) => `Hacia Chile, según Argentina: ${c.lugar}. ${c.titulo}, ${horaDe(c.t, ahora)}.`),
+                    ...(x.obras ? [`No se muestran ${num(x.obras)} obras y cierres programados${x.sinLugar ? `, ni ${num(x.sinLugar)} avisos que no dicen el punto` : ""}.`] : []),
+                ],
             };
         }),
     ];

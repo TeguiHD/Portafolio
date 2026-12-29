@@ -21,15 +21,25 @@ const base: Planeta = {
     ] },
     tsunami: { ...bien("PTWC y NTWC"), avisos: [] },
     fuego: { ...bien("NASA FIRMS"), v: "aaaaaa", hecho: T - 10, horas: 24, total: 57_772, zonas: [{ la: 7.83, lo: 24.22, d: "a 200 km de Ouadda, República Centroafricana", n: 1421, p: 515, u: T - 200 }, { la: -10, lo: 130, d: "cerca de Darwin, Australia", n: 40, p: 12, u: T - 900 }] },
+    cortes: {
+        ...bien(""), cerrados: 2, aMedias: 1, obras: 778, sinLugar: 34, paises: ["ar", "es", "nl"],
+        lista: [
+            { id: "es-dgt:1", e: "cerrado", titulo: "No se pasa: derrumbe", lugar: "A-1604, km 13,5, Sabiñánigo", de: "Lo informa la DGT", t: T - 120, nota: "", pais: "es", enlace: null, la: 42.4, lo: -0.3 },
+            { id: "nl-ndw:2", e: "cerrado", titulo: "No se pasa: sin causa informada", lugar: "Lugar sin precisar", de: "Lo informa NDW", t: null, nota: "", pais: "nl", enlace: null, la: 52, lo: 5 },
+            { id: "es-dgt:3", e: "a-medias", titulo: "Se pasa a medias: nieve", lugar: "A-139, Benasque", de: "Lo informa la DGT", t: T - 30, nota: "Solo a ciertas horas.", pais: "es", enlace: "https://www.dgt.es/x", la: 42.6, lo: 0.5 },
+        ],
+        aChile: [{ id: "ar-rutas:9", e: "cerrado", titulo: "No se pasa: sin causa informada", lugar: "Ruta Nacional 150, San Juan, Arrequintin a límite con Chile", de: "Lo informa Vialidad Nacional de Argentina", t: T - 300, nota: "", pais: "ar", enlace: null }],
+    },
 };
 const fila = (p: Planeta | null | undefined, id: (typeof DEL_MUNDO)[number]) => filasDelMundo(p, T).find((f) => f.id === id)!;
 
 test.describe("las filas del mundo", () => {
-    test("son tres, con su cifra, su nota y su lista en español", () => {
+    test("son cuatro, con su cifra, su nota y su lista en español", () => {
         const f = filasDelMundo(base, T);
-        expect(f.map((x) => x.id)).toEqual(["graves", "sismos", "fuego"]);
+        expect(f.map((x) => x.id)).toEqual(["graves", "sismos", "fuego", "cortes"]);
         expect(f[0]).toMatchObject({ cifra: "1", unidad: "en rojo y 1 en naranjo", nota: "Sismo de magnitud 6,1 o 6,5, a 59 km de Neijiang, China" });
         expect(f[1]).toMatchObject({ cifra: "6,1 o 6,5", unidad: "el mayor de 7 días", cuantos: "2 sismos" });
+        expect(f[3]).toMatchObject({ cifra: "2", unidad: "caminos cerrados", nota: "En 3 países que lo publican. De Chile no hay fuente", cuantos: "3 caminos" });
         expect(f[2]).toMatchObject({ cifra: "57.772", unidad: "focos de calor", nota: "En 24 horas. Donde hay más, a 200 km de Ouadda, República Centroafricana" });
     });
 
@@ -47,14 +57,28 @@ test.describe("las filas del mundo", () => {
     });
 
     test("sin datos no hay un cero: dice que falta, y en fuego que el mapa vacío no significa que no haya incendios", () => {
-        const p: Planeta = { ...base, graves: { ...nada(SIN_DATO.eventos), lista: [] }, sismos: { ...nada(SIN_DATO.sismos), lista: [] }, fuego: { ...base.fuego, ...nada(SIN_DATO.focos), v: null, total: 0, zonas: [] } };
+        const p: Planeta = { ...base, graves: { ...nada(SIN_DATO.eventos), lista: [] }, sismos: { ...nada(SIN_DATO.sismos), lista: [] }, fuego: { ...base.fuego, ...nada(SIN_DATO.focos), v: null, total: 0, zonas: [] }, cortes: { ...base.cortes, ...nada(SIN_DATO.cortes), lista: [], aChile: [], paises: [] } };
         for (const f of filasDelMundo(p, T)) {
             expect(f).toMatchObject({ cifra: null, unidad: "Sin datos por ahora", items: [], hasta: null });
             expect(f.aviso.length).toBeGreaterThan(20);
         }
         expect(fila(p, "fuego").aviso).toContain("no significa que no haya incendios");
+        expect(fila(p, "cortes").aviso).toContain("No sabemos si hay caminos cerrados");
         for (const f of filasDelMundo(null, T)) expect(f).toMatchObject({ cifra: null, unidad: "Sin datos por ahora", aviso: "No se pudo bajar. Se vuelve a pedir solo." });
         for (const f of filasDelMundo(undefined, T)) expect(f).toMatchObject({ cifra: null, unidad: "Bajando…", aviso: "" });
+    });
+
+    test("un corte dice el país, quién lo informa y a qué hora, y Chile nunca parece sin cortes", () => {
+        const f = fila(base, "cortes"), [a, b, d] = f.items;
+        expect(a).toMatchObject({ n: "A-1604, km 13,5, Sabiñánigo, España", chico: "No se pasa: derrumbe. Lo informa la DGT, a las 10:00", tono: "corte" });
+        expect(b).toMatchObject({ n: "Países Bajos", chico: "No se pasa: sin causa informada. Lo informa NDW, sin hora" });
+        expect(d).toMatchObject({ tono: "medias", enlace: { n: "Leer el aviso", url: "https://www.dgt.es/x" } });
+        expect(f.deChile).toEqual([
+            "De Chile todavía no hay una fuente de cortes que se pueda usar. No sabemos si hay.",
+            "Hacia Chile, según Argentina: Ruta Nacional 150, San Juan, Arrequintin a límite con Chile. No se pasa: sin causa informada, a las 07:00.",
+            "No se muestran 778 obras y cierres programados, ni 34 avisos que no dicen el punto.",
+        ]);
+        expect(JSON.stringify(f)).not.toMatch(/segur[ao]|camino abierto|alternativ/i);
     });
 
     test("un dato atrasado lo dice en la fila, con su hora", () => {
