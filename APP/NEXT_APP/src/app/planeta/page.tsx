@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     title: { absolute: conMarca(TITULO) }, description: DESCRIPCION, alternates: { canonical: "/planeta" },
     ...compartir({ titulo: TITULO, descripcion: DESCRIPCION, ruta: "/planeta", tarjeta: "planeta" }),
 };
-const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Chile ahora", path: "/mapa" }, { name: "¿Cuánto cambió tu lugar?", path: "/planeta" }];
+const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Mapa", path: "/mapa" }, { name: "¿Cuánto cambió tu lugar?", path: "/planeta" }];
 const SERIES = ["temperatura", "lluvia", "estaciones", "sismos", "pozos", "agua", "fuego"] as const;
 type Ficha = { nombre: string; enlace: string; licencia: string; licenciaUrl: string; cita: string };
 const fuentes = indice.fuentes as Record<string, Ficha>, usadas = [...new Set(SERIES.flatMap((k) => indice.series[k].fuentes))];
@@ -31,14 +31,11 @@ const datos = {
 
 export default function Pagina() {
     return (
-        <Esqueleto>
+        <Esqueleto barraQueda>
             <JsonLd schema={breadcrumbSchema(trail)} />
             <JsonLd schema={datos} />
-            <main className="ancho pagina-planeta">
-                <Breadcrumbs trail={trail} />
-                <h1>¿Cuánto cambió tu lugar?</h1>
-                <p className="pl-bajada">Temperatura, lluvia y terremotos de cualquier parte del mundo, y pozos donde hay registro.</p>
-                <Planeta indice={indice as unknown as IndicePagina} />
+            <main className="pagina-planeta">
+                <Planeta indice={indice as unknown as IndicePagina} migas={<Breadcrumbs trail={trail} />}>
                 <section className="pl-fuentes">
                     <h2 id="pl-fuentes">De dónde sale cada dato</h2>
                     <dl>
@@ -48,6 +45,7 @@ export default function Pagina() {
                     </dl>
                     <details><summary>Cómo citar cada fuente</summary><ul>{usadas.map((f) => <li key={f}>{fuentes[f].cita}</li>)}</ul><p>Aquí van promediados y redondeados.</p></details>
                 </section>
+                </Planeta>
             </main>
         </Esqueleto>
     );

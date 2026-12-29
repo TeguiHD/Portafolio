@@ -1,37 +1,45 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Compartir } from "@/components/Compartir";
 import { sinMovimiento } from "@/lib/movimiento";
+import { sinCortes } from "@/lib/sin-cortes";
 import { diceUbicacion, LEJOS_M } from "@/lib/ubicacion";
 import { SinUbicacion, useUbicacion } from "@/modules/emergencia/Ubicame";
+import { Buscador } from "@/modules/mapa/pagina/Buscador";
+import { BAJANDO } from "@/modules/mapa/pagina/filas";
+import { Indicadores, type Linea } from "@/modules/mapa/pagina/Indicadores";
+import "@/modules/mapa/pagina/mapa.css";
 import { escribeEnlace, INICIO, leeEnlace, traeVista } from "../enlace";
 import type { Indice } from "../lector/csv";
 import type { Archivo, Periodo } from "../lector/lector";
-import { busca, deEtiqueta, enChile, escrito, etiqueta, nombreDe, resuelve, type Lista, type Lugar } from "../lugares";
-import { acomoda, dice, enEsteAnio, laQueSirve, PRIMERO, RADIO_POZOS, tirasDe, tirasDelPlaneta, type Id } from "../tiras";
+import { enChile, escrito, nombreDe, type Lista, type Lugar } from "../lugares";
+import { NOMBRES, renglon, respuesta } from "../resumen";
+import { dice, laQueSirve, periodo, PRIMERO, RADIO_POZOS, tirasDe, tirasDelPlaneta, type Id } from "../tiras";
 import { archivo, delLugar, type DelLugar, type Version } from "../trae";
 import { Bajar } from "./Bajar";
+import { Detalle } from "./Detalle";
 import { Epocas } from "./Epocas";
-import { Grafico, Limites, xDe } from "./Grafico";
-import { MapaPlaneta } from "./MapaPlaneta";
+import { MapaCambio, tieneMapa, useCambio } from "./MapaCambio";
+import { CAMBIOS, degradado } from "./pinturas";
 
 export type IndicePagina = Indice & Version & { series: Record<string, Indice["series"][string] & { avisos: string[]; /** Van solo si el lugar está en Chile. */ avisosChile?: string[] }>; entradas: { texto: string; lugar: [number, number] | null; nombre?: string; serie: string; antes: [number, number]; despues: [number, number] }[] };
-const ULTIMA = "planeta-version", TODO = "Todo el planeta", SANTIAGO: Lugar = { nombre: "Santiago", ...INICIO.en! };
-const NOMBRES: Record<Id, string> = { temperatura: "Temperatura", lluvia: "Lluvia", sismos: "Terremotos", pozos: "Pozos", agua: "Agua, nieve y hielo", fuego: "Superficie quemada" };
+const ULTIMA = "planeta-version", SANTIAGO: Lugar = { nombre: "Santiago", ...INICIO.en! }, TODO = "todo el planeta";
 type Cargado = { de: Lugar; datos: DelLugar } | { de: null; planeta: Archivo };
 const lugarEn = (lat: number, lon: number, nombre = ""): Lugar => (lat === SANTIAGO.lat && lon === SANTIAGO.lon ? SANTIAGO : { nombre, lat, lon });
+/** Lo que se mide en casi todas partes: ocupa su lugar mientras llegan los datos. */
+const ESPERAN: readonly Id[] = ["temperatura", "lluvia", "sismos", "agua"];
 
 let pedida: Promise<Lista> | null = null;
 const lugares = () => (pedida ??= fetch("/planeta/lugares.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Lista>; }).catch((e) => { pedida = null; throw e; }));
 
-export function Planeta({ indice: deFabrica }: { indice: IndicePagina }) {
+/** /planeta: el mapa, el buscador y la lista de /mapa, con otra pregunta. Allá, qué pasa ahora; aquí, cuánto cambió ese mismo lugar. */
+export function Planeta({ indice: deFabrica, migas, children }: { indice: IndicePagina; migas: ReactNode; /** Lo que sigue a las descargas. */ children: ReactNode }) {
     const [indice, setIndice] = useState(deFabrica), [listo, setListo] = useState(false), [leida, setLeida] = useState(false), [lista, setLista] = useState<Lista | null>(null);
-    const [en, setEn] = useState<Lugar | null>(SANTIAGO), [[antes, despues], setEpocas] = useState<[Periodo, Periodo]>([INICIO.antes, INICIO.despues]);
-    const [cargado, setCargado] = useState<Cargado | null>(null), [falla, setFalla] = useState(false), [intento, setIntento] = useState(0);
-    const [aviso, setAviso] = useState(""), [opciones, setOpciones] = useState<string[]>([]), [ancho, setAncho] = useState(0), [anio, setAnio] = useState<number | null>(null);
-    const medida = useRef<HTMLDivElement>(null), campo = useRef<HTMLInputElement>(null), arriba = useRef<HTMLElement>(null), titulo = useRef<HTMLHeadingElement>(null), turno = useRef(0), dedo = useRef<[number, number] | null>(null);
-    const cierre = indice.cierre, eje = useMemo(() => ({ de: PRIMERO, a: cierre }), [cierre]), enlace = escribeEnlace({ en, antes, despues }), actual = useRef(enlace);
-    const va = useCallback((l: Lugar | null) => { turno.current++; setAviso(""); setAnio(null); setFalla(false); setEn(l); setOpciones([]); if (campo.current) campo.current.value = ""; }, []);
+    const [en, setEn] = useState<Lugar | null>(SANTIAGO), [[antes, despues], setEpocas] = useState<[Periodo, Periodo]>([INICIO.antes, INICIO.despues]), [ver, setVer] = useState<Id | null>(INICIO.ver);
+    const [cargado, setCargado] = useState<Cargado | null>(null), [falla, setFalla] = useState(false), [intento, setIntento] = useState(0), [aviso, setAviso] = useState("");
+    const dicho = useRef<HTMLParagraphElement>(null), cierre = indice.cierre, eje = useMemo(() => ({ de: PRIMERO, a: cierre }), [cierre]), enlace = escribeEnlace({ en, antes, despues, ver }), actual = useRef(enlace);
+    const va = useCallback((l: Lugar | null) => { setAviso(""); setFalla(false); setEn(l); }, []);
 
     // La dirección manda al entrar y cuando se pega otra. Después, la página la va escribiendo.
     useEffect(() => {
@@ -39,7 +47,7 @@ export function Planeta({ indice: deFabrica }: { indice: IndicePagina }) {
             if (!traeVista(location.hash)) { history.replaceState(history.state, "", actual.current || location.pathname); return; }
             // El año del calendario y no el de los datos que vinieron con la página: un enlace nuevo puede traer un año más.
             const v = leeEnlace(location.hash, new Date().getFullYear());
-            setEpocas([v.antes, v.despues]); va(v.en && lugarEn(v.en.lat, v.en.lon)); setLeida(true);
+            setEpocas([v.antes, v.despues]); setVer(v.ver); va(v.en && lugarEn(v.en.lat, v.en.lon)); setLeida(true);
         };
         queueMicrotask(lee); addEventListener("hashchange", lee);
         return () => removeEventListener("hashchange", lee);
@@ -50,7 +58,7 @@ export function Planeta({ indice: deFabrica }: { indice: IndicePagina }) {
             // Sin internet, los archivos guardados son los de la última versión que se vio, y no los de fábrica.
             .catch(() => { try { const u = JSON.parse(localStorage.getItem(ULTIMA) ?? "null") as Version & { cierre: number } | null; if (u) setIndice({ ...deFabrica, ...u }); } catch { /* nada guardado */ } }).finally(() => setListo(true));
     }, [deFabrica]);
-    // Al arrastrar una época la dirección cambia decenas de veces, y Safari corta la página si se escribe más de 100 en medio minuto.
+    // Safari corta la página si se escribe la dirección más de 100 veces en medio minuto.
     useEffect(() => {
         actual.current = enlace;
         if (!leida) return;
@@ -68,13 +76,14 @@ export function Planeta({ indice: deFabrica }: { indice: IndicePagina }) {
     }, [en, listo, leida, indice.base, indice.reciente, intento]);
     const faltaNombre = !!en && !en.nombre && !lista;
     useEffect(() => { if (faltaNombre) lugares().then(setLista, () => {}); }, [faltaNombre]);
-    useEffect(() => { const o = new ResizeObserver(([e]) => setAncho(Math.floor(e.contentRect.width))); o.observe(medida.current!); return () => o.disconnect(); }, []);
 
     const seLlama = (l: Lugar | null): string => (!l ? TODO : l.nombre || (lista ? nombreDe(lista, ...(l.cerca ?? [l.lat, l.lon] as [number, number])) : escrito(l.lat, l.lon)));
-    const de = cargado?.de ?? null, chile = !!de && enChile(de.lat, de.lon);
-    const todas = useMemo(() => (!cargado ? [] : cargado.de ? tirasDe(cargado.de.lat, cargado.de.lon, cargado.datos.lugar, cargado.datos.reciente, cargado.datos.vecino, cierre) : tirasDelPlaneta(cargado.planeta, cierre)), [cargado, cierre]);
+    // Al cambiar de lugar se vacía lo anterior: una cifra de Santiago bajo el nombre de Tokio sería falsa.
+    const vale = cargado && cargado.de === en ? cargado : null, chile = !!en && enChile(en.lat, en.lon), nombre = seLlama(en);
+    const todas = useMemo(() => (!vale ? [] : vale.de ? tirasDe(vale.de.lat, vale.de.lon, vale.datos.lugar, vale.datos.reciente, vale.datos.vecino, cierre) : tirasDelPlaneta(vale.planeta, cierre)), [vale, cierre]);
     const tiras = useMemo(() => todas.map((t) => laQueSirve(t, antes, despues)), [todas, antes, despues]);
-    const dichos = useMemo(() => tiras.map((t) => dice(t, antes, despues, indice, de?.lat ?? 0, de?.lon ?? 0, chile)), [tiras, antes, despues, indice, de, chile]);
+    const dichos = useMemo(() => tiras.map((t) => dice(t, antes, despues, indice, en?.lat ?? 0, en?.lon ?? 0, chile)), [tiras, antes, despues, indice, en, chile]);
+    const renglones = useMemo(() => tiras.map((t, i) => renglon(t, dichos[i]!)), [tiras, dichos]);
 
     const propia = useUbicacion((p) => {
         if (p.m > LEJOS_M * 20) { setAviso("La ubicación salió muy aproximada. Escribe tu ciudad."); return; }
@@ -84,77 +93,51 @@ export function Planeta({ indice: deFabrica }: { indice: IndicePagina }) {
     });
     /** Lo que elige la persona manda: la ubicación que se sigue afinando deja de moverla. */
     const elige = (l: Lugar | null) => { propia.olvida(); va(l); };
-    const escribe = (t: string) => { const n = ++turno.current; lugares().then((l) => { if (n !== turno.current) return; const x = deEtiqueta(l, t); if (x) elige(x); else setOpciones(busca(l, t).map(etiqueta)); }, () => {}); };
-    const envia = (e: FormEvent) => {
-        e.preventDefault();
-        const t = campo.current!.value.trim(), coordenadas = resuelve([], t);
-        if (!t) return;
-        if (coordenadas) { elige(coordenadas); return; }
-        const n = ++turno.current; setAviso("Buscando…");
-        lugares().then((l) => { if (n !== turno.current) return; const x = resuelve(l, t); if (x) elige(x); else setAviso("No está en la lista. Prueba con una ciudad cercana o con coordenadas: -33.45, -70.67"); }, () => { if (n === turno.current) setAviso("No se pudo bajar la lista de lugares. Inténtalo de nuevo o escribe coordenadas."); });
-    };
-    const cambia = (cual: "antes" | "despues", desde: number) => setEpocas(([a, d]) => { const x = cual === "antes" ? a : d, y = { de: desde, a: desde + x.a - x.de }; return acomoda(cual === "antes" ? y : a, cual === "antes" ? d : y, cual, eje.de, eje.a); });
-    const largo = (n: number) => setEpocas(([a, d]) => acomoda({ de: a.de, a: a.de + n - 1 }, { de: d.a - n + 1, a: d.a }, "despues", eje.de, eje.a));
 
-    const senala = (e: MouseEvent) => { const r = medida.current!.getBoundingClientRect(), k = Math.floor(((e.clientX - r.left) / r.width) * (eje.a - eje.de + 1)); if (k >= 0 && k <= eje.a - eje.de) setAnio(eje.de + k); };
-    // Con el dedo, de lado lee los años; hacia abajo, baja la página.
-    const mueve = (e: PointerEvent) => { if (e.pointerType === "mouse") { senala(e); return; } const [x, y] = dedo.current ?? [e.clientX, e.clientY], dx = Math.abs(e.clientX - x); if (dx > 8 && dx > Math.abs(e.clientY - y)) senala(e); };
-    /** A la tira de la que habla el hallazgo o, si no hay, al principio. El foco va al nombre del lugar. */
-    const sube = (serie?: string) => {
-        const t = serie ? arriba.current?.querySelector(`[data-id="${serie}"]`) : null;
-        (t ?? arriba.current)?.scrollIntoView({ block: t ? "center" : "start", behavior: sinMovimiento() ? "instant" : "smooth" }); titulo.current?.focus({ preventScroll: true });
-    };
-    const cargando = !falla && (!cargado || cargado.de !== en), nombre = seLlama(cargado ? de : en), quiere = seLlama(en);
-    const estacion = (id: Id) => todas.find((t) => t.id === id)?.estacion;
+    const i = tiras.findIndex((t) => t.id === ver), abierta = i < 0 ? null : tiras[i]!, suyo = i < 0 ? null : dichos[i]!, serie = abierta && indice.series[abierta.avisos];
+    const cambio = useCambio(tieneMapa(ver) ? ver : null, antes, despues, indice, listo && leida), espera = !vale && !falla;
+    const lineas: Linea[] = renglones.length ? renglones.map((r) => ({ ...r, sin: "Sin datos" })) : falla ? [] : (en ? ESPERAN : (["temperatura", "sismos", "fuego"] as const)).map((id) => ({ id, n: NOMBRES[id], cifra: null, corta: "", sin: BAJANDO }));
+    const frase = espera || falla ? "" : respuesta(en ? nombre : null, renglones, tiras, dichos, antes), estacion = (id: Id) => todas.find((t) => t.id === id)?.estacion;
 
-    return (
-        <>
-            <section className="pl" ref={arriba}>
-                <form className="pl-busca" onSubmit={envia}>
-                    <label htmlFor="pl-campo">Ciudad, comuna o coordenadas</label>
-                    <input id="pl-campo" ref={campo} list="pl-opciones" autoComplete="off" enterKeyHint="search" onFocus={() => { lugares().catch(() => {}); }} onChange={(e) => escribe(e.target.value)} aria-describedby="pl-aviso" />
-                    <datalist id="pl-opciones">{opciones.map((o) => <option key={o} value={o} />)}</datalist>
-                    <button type="submit" className="boton lleno">Ver</button>
-                    <button type="button" className="boton linea" onClick={propia.pide}>Mi ubicación</button>
-                    <button type="button" className="boton linea" onClick={() => elige(en ? null : SANTIAGO)}>{en ? TODO : "Volver a Santiago"}</button>
-                    <p id="pl-aviso" role="status">{aviso || diceUbicacion(propia.u, "escribe tu ciudad")}</p>
-                    <SinUbicacion {...propia} otra="También puedes escribir tu ciudad." />
-                </form>
-                <div className="pl-mando"><Epocas eje={eje} ancho={ancho} antes={antes} despues={despues} cambia={cambia} largo={largo} /></div>
-                <div className="pl-titulo"><h2 id="pl-lugar" ref={titulo} tabIndex={-1}>{nombre}</h2><p>{anio ? `Año ${anio}` : ""}</p></div>
-                <p className="ub-voz" role="status">{falla ? "" : cargando ? `Bajando los datos de ${quiere}` : `Datos de ${nombre}`}</p>
-                <div role="alert">{falla && <p className="pl-falla">No se pudieron bajar los datos de {en ? quiere : "todo el planeta"}. <button type="button" className="boton linea" onClick={() => { setFalla(false); setIntento((n) => n + 1); titulo.current?.focus({ preventScroll: true }); }}>Volver a intentar</button></p>}</div>
-                <div className="pl-tiras" aria-busy={cargando} onPointerDown={(e) => { dedo.current = [e.clientX, e.clientY]; }} onPointerMove={mueve} onClick={(e) => { if (!(e.target as Element).closest("details")) senala(e); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") setAnio(null); }}>
-                    <div className="pl-tira pl-regla" aria-hidden="true"><div /><div ref={medida} /></div>
-                    {!tiras.length && !falla && [0, 1, 2, 3].map((k) => <div key={k} className="pl-tira pl-vacia" />)}
-                    {tiras.map((t, i) => {
-                        const d = dichos[i], s = indice.series[t.avisos], x = anio ? xDe(eje, ancho, anio) : 0;
-                        return (
-                            <article key={t.id} className="pl-tira" data-id={t.id}>
-                                <div className="pl-dice">
-                                    <h3>{NOMBRES[t.id]}</h3>
-                                    <p className="pl-grande">{d.grande}</p>
-                                    {d.chico && <p>{d.chico}</p>}
-                                </div>
-                                <div className="pl-dibujo">
-                                    {ancho > 0 && <Grafico tira={t} eje={eje} ancho={ancho} usa={d.usa} desde={d.desde} />}
-                                    {anio && ancho > 0 && <><i style={{ left: x }} /><span className="pl-lee" aria-hidden="true" style={x > ancho / 2 ? { right: ancho - x + 6 } : { left: x + 6 }}>{enEsteAnio(t, anio)}</span></>}
-                                </div>
-                                <Limites tira={t} eje={eje} />
-                                <details><summary>{t.origen}. Cuánto creerle</summary><ul>{[...s.avisos, ...(chile ? s.avisosChile ?? [] : [])].map((a) => <li key={a}>{a}</li>)}</ul></details>
-                            </article>
-                        );
-                    })}
-                    {de && todas.length > 0 && !todas.some((t) => t.id === "pozos") && <p className="pl-aclara">Pozos: no hay uno con registro publicado a {RADIO_POZOS} km o menos.</p>}
+    return (<>
+        <div className="mp pl">
+            <div className="mp-panel">
+                <div className="mp-cabeza">{migas}
+                    <div className="mp-titulo"><h1>¿Cuánto cambió tu lugar?</h1></div>
+                    <p className="pl-respuesta" id="pl-respuesta" ref={dicho} tabIndex={-1} role="status">{frase ? sinCortes(frase) : espera ? <span className="mp-baja">{`Bajando los datos de ${nombre}`}</span> : ""}</p>
+                    <div role="alert">{falla && <p className="pl-falla">No se pudieron bajar los datos de {nombre}. <button type="button" className="boton linea" onClick={() => { setFalla(false); setIntento((n) => n + 1); dicho.current?.focus({ preventScroll: true }); }}>Volver a intentar</button></p>}</div>
+                    <Buscador centros={[]} pais="Chile" puesto={en ? nombre : null} aviso={aviso || diceUbicacion(propia.u, "escribe tu ciudad")} alAvisar={setAviso} alQuitar={() => elige(null)} ubicando={propia.u?.e === "pidiendo"} alUbicar={propia.pide}
+                        alComuna={() => {}} alCiudad={(c) => elige({ nombre: c[1] === "Chile" ? c[0] : `${c[0]}, ${c[1]}`, lat: c[2], lon: c[3] })} alPunto={(p) => elige({ nombre: "", lat: p.la, lon: p.lo })}>
+                        <SinUbicacion {...propia} otra="También puedes escribir tu ciudad." />
+                    </Buscador>
+                    <p className="mp-pasos">
+                        <button type="button" onClick={() => elige(en ? null : SANTIAGO)}>{en ? "Todo el planeta" : "Volver a Santiago"}</button>
+                        <Compartir ruta={`/planeta${enlace}`} titulo={frase || "¿Cuánto cambió tu lugar?"} />
+                    </p>
                 </div>
-                <label className="pl-anio">Año que se lee <input type="range" min={eje.de} max={eje.a} value={anio ?? eje.a} onChange={(e) => setAnio(Number(e.target.value))} aria-valuetext={anio ? `${anio}. ${tiras.map((t) => `${NOMBRES[t.id]}: ${enEsteAnio(t, anio)}`).join(". ")}` : undefined} /></label>
-            </section>
+                <div className="mp-datos">
+                    <Epocas antes={antes} despues={despues} cierre={cierre} alCambiar={setEpocas} />
+                    <Indicadores titulo="Qué cambió" lineas={lineas} ver={ver ?? ""} de={`${enlace},${espera}`} alElegir={(v) => setVer(v as Id | null)}>
+                        {abierta && suyo && serie ? <Detalle key={abierta.id} tira={abierta} dicho={suyo} eje={eje} epocas={[antes, despues]} avisos={[...serie.avisos, ...(chile ? serie.avisosChile ?? [] : [])]}>
+                            {tieneMapa(abierta.id) && <div className="pl-escala">
+                                <p className="mp-escala"><i style={{ background: degradado(CAMBIOS[abierta.id].rampa, CAMBIOS[abierta.id].tope) }} />{CAMBIOS[abierta.id].marcas.map((m) => <span key={m}>{m}</span>)}</p>
+                                <p className="pl-aclara" role="status">{cambio.falla ? <>No se pudo bajar el mapa. <button type="button" className="mp-mas" onClick={cambio.deNuevo}>Volver a intentar</button></> : cambio.sinPar ? "El mapa va por décadas enteras y esas épocas no calzan." : cambio.par ? `En el mapa, ${periodo(cambio.par[1])} contra ${periodo(cambio.par[0])}: va por décadas enteras.${abierta.id === "lluvia" ? " El porcentaje es de lo que llovía entre 1951 y 1980." : ""} Sin color, faltan datos.` : ""}</p>
+                            </div>}
+                        </Detalle> : espera && <div className="pl-espera" aria-hidden="true" />}
+                    </Indicadores>
+                    {vale?.de && !todas.some((t) => t.id === "pozos") && <p className="pl-aclara">Pozos: no hay uno con registro publicado a {RADIO_POZOS} km o menos.</p>}
+                    {en && <p className="mp-pasa"><a href={`/mapa#en=${+en.lat.toFixed(2)},${+en.lon.toFixed(2)}`}>Qué pasa ahora en {nombre}</a></p>}
+                </div>
+            </div>
+            <div className="mp-lado"><MapaCambio ver={ver} cambio={cambio} en={en} nombre={nombre} sismos={en ? (abierta?.sismos ?? null) : null} desde={suyo?.desde ?? 5.5} usa={[antes, despues]} v={indice} alTocar={(la, lo) => elige(lugarEn(Math.round(la * 10) / 10, Math.round(lo * 10) / 10))} /></div>
+        </div>
+        <div className="ancho pl-abajo">
             <section>
                 <h2 id="pl-hallazgos">Lo que muestran los datos</h2>
-                <ul className="pl-hallazgos">{indice.entradas.map((x) => <li key={x.texto}><button type="button" onClick={() => { setEpocas([{ de: x.antes[0], a: x.antes[1] }, { de: x.despues[0], a: x.despues[1] }]); elige(x.lugar && lugarEn(...x.lugar, x.nombre)); sube(x.serie); }}>{x.texto}</button></li>)}</ul>
+                <ul className="pl-hallazgos">{indice.entradas.map((x) => <li key={x.texto}><button type="button" onClick={() => { setEpocas([{ de: x.antes[0], a: x.antes[1] }, { de: x.despues[0], a: x.despues[1] }]); setVer(x.serie as Id); elige(x.lugar && lugarEn(...x.lugar, x.nombre)); scrollTo({ top: 0, behavior: sinMovimiento() ? "instant" : "smooth" }); dicho.current?.focus({ preventScroll: true }); }}>{x.texto}</button></li>)}</ul>
             </section>
-            <MapaPlaneta antes={antes} despues={despues} en={en} nombre={quiere} v={indice} elige={(lat, lon) => { elige(lugarEn(Math.round(lat * 10) / 10, Math.round(lon * 10) / 10)); sube(); }} />
-            <Bajar en={de} nombre={nombre} datos={cargado?.de ? cargado.datos : null} estaciones={{ lluvia: estacion("lluvia"), temperatura: estacion("temperatura") }} indice={indice} />
-        </>
-    );
+            <Bajar en={vale?.de ?? null} nombre={nombre} datos={vale?.de ? vale.datos : null} estaciones={{ lluvia: estacion("lluvia"), temperatura: estacion("temperatura") }} indice={indice} />
+            {children}
+        </div>
+    </>);
 }

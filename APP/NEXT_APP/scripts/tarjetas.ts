@@ -56,7 +56,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "ia-limpia", titulo: "Quita el ruido de un audio", linea: "Una nota de voz o una clase, sin la gente de fondo", arte: { pantalla: "ia/limpia.avif", centro: 1170 } },
     { nombre: "ia-encuentra", titulo: "Busca en tus fotos escribiendo", linea: "«Un perro en la playa», sin subirlas a ninguna parte", arte: { pantalla: "ia/encuentra.avif", centro: 1170 } },
     { nombre: "ia-relieve", titulo: "Tu foto, en 3D", linea: "La IA calcula qué tan lejos está cada punto", arte: { pantalla: "ia/relieve.avif" } },
-    { nombre: "mapa", titulo: "Chile ahora", linea: "Fuego, lluvia, aire, luz, ríos y sismos", arte: { cuadros: ["mapa.png"] } },
+    { nombre: "mapa", titulo: "Qué pasa ahora, en Chile y en cualquier país", linea: "Fuego, sismos, luz, ríos y tiempo", arte: { cuadros: ["mapa.png"] } },
     { nombre: "planeta", titulo: "¿Cuánto cambió tu lugar?", linea: "Clima, terremotos y pozos, antes y ahora", arte: { cuadros: ["planeta.png"] } },
     { nombre: "emergencia", titulo: "Qué hacer en una emergencia", linea: "Tsunami, incendio, aluvión, erupción y humo", arte: { cuadros: ["emergencia.png"] } },
     { nombre: "emergencia-kit", titulo: "Tu kit de emergencia", linea: "Cuánta agua y qué falta en tu casa", arte: { cuadros: ["kit.png"] } },

@@ -27,8 +27,8 @@ export const metadata: Metadata = {
 /** `foto`: una maqueta (de día y de noche) o una captura. */
 const RINCONES: { ruta: string; nombre: string; que: string; maqueta?: string; captura?: string }[] = [
     { ruta: "/indice-web-chilena", nombre: "Índice web chilena", que: `Los sitios de ${EDICION.sitios.length} instituciones públicas, revisados uno por uno. También puedes revisar el tuyo.`, maqueta: "mirador" },
-    { ruta: "/mapa", nombre: "Chile ahora", que: "Fuego, viento, lluvia, aire, luz, ríos y sismos en un mapa que llega hasta la calle.", captura: "/mapa/portada-640.avif?v=3" },
-    { ruta: "/planeta", nombre: "¿Cuánto cambió tu lugar?", que: "Clima, terremotos y pozos de cualquier lugar del mundo, antes y ahora.", captura: "/planeta/portada-640.avif" },
+    { ruta: "/mapa", nombre: "Mapa en vivo", que: "Fuego, sismos, luz, ríos y tiempo, ahora, en Chile y en cualquier país.", captura: "/mapa/portada-640.avif?v=4" },
+    { ruta: "/planeta", nombre: "¿Cuánto cambió tu lugar?", que: "Clima, terremotos y pozos de cualquier lugar del mundo, antes y ahora.", captura: "/planeta/portada-640.avif?v=2" },
     { ruta: "/ia", nombre: "IA en tu navegador", que: "Lee boletas, transcribe, recorta fotos y reconoce aves sin subir tus archivos.", captura: "/ia/relieve-640.avif" },
     { ruta: "/investigacion", nombre: "Investigación", que: "Preguntas con una prueba que haces tú, con su método, sus datos y sus límites.", captura: "/investigacion/portada-640.avif" },
     { ruta: "/3d", nombre: "Taller 3D", que: "Seis maquetas para desarmar, ponerles tu letrero y descargar.", maqueta: "esquina" },

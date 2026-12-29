@@ -355,6 +355,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
                 <div className="mp-datos" ref={lista} data-solas={!mundo.ver && (este || lugar) ? "" : undefined}>
                     <p className="mp-contra-ayer" aria-hidden="true">{lineas.some((l) => l.flecha) && "contra ayer"}</p>
                     <Indicadores titulo="Qué ver en el mapa" lineas={lineas} ver={mundo.ver ?? ver} de={`${mundo.iso},${mundo.ver === null},${lugar?.la},${lugar?.lo},${paso},${fechas?.de},${fechas?.a},${mundo.tiempo?.paso}`} alElegir={mundo.ver ? (v) => mundo.ve(v as VerMundo | null) : elige}>{abierta}</Indicadores>
+                    {!punto && <p className="mp-pasa"><a href="/planeta">Cuánto cambió tu lugar desde 1971</a></p>}
                 </div>
                 {nada && !lugar && <div className="mp-ultimo">
                     <h2>Lo último</h2>

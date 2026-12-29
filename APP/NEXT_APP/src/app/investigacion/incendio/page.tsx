@@ -43,7 +43,7 @@ export default function PaginaIncendio() {
                     <Tabla nombre="Resultados a tres horas, por incendio" cabeza={["A tres horas", "Marcado por el modelo", "Igual hacia todos lados", "Marcado de más"]} filas={POR} />
                     <p>El viento ayuda poco: suponer que el fuego avanza igual hacia todos lados, con la misma superficie, queda a 7 puntos.</p>
                     <p>Y falló cuando más importaba. En Viña del Mar y Quilpué, el 2 de febrero de 2024 a las 13 y a las 14 horas, tenía marcado menos de la mitad de lo que se quemó.</p>
-                    <p>Por eso <Link href="/mapa">el mapa de Chile ahora</Link> muestra los focos y el viento, y no hacia dónde irá el fuego.</p>
+                    <p>Por eso <Link href="/mapa">el mapa en vivo</Link> muestra los focos y el viento, y no hacia dónde irá el fuego.</p>
                 </> },
                 { id: "metas", titulo: "Lo que pedí antes de medir", contenido: <>
                     <p>Para usarlo en el mapa tenía que cumplir las cuatro en un mismo plazo. No pasó en ninguno.</p>

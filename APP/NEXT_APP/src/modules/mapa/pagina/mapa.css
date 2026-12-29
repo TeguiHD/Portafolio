@@ -26,6 +26,7 @@
 .mp-sin button { flex: none; min-height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--boton); color: var(--boton-tinta); font: 600 15.5px/1.2 var(--letra), sans-serif; cursor: pointer; } .mp-sin button:active { translate: 0 1px; }
 
 /* Qué lugar se mira: el selector del propio equipo, escrito como el título. */
+.mp-cabeza > nav { max-width: none; margin: 0 0 6px; padding: 0; }
 .mp-titulo { display: flex; align-items: baseline; gap: 0 .3em; min-height: 48px; } .viva .mp-titulo h1 { flex: none; margin: 0; } .viva .mp-titulo h1, .mp-pais { font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 48px; }
 /* El selector mide lo que el nombre elegido y no el país más largo: una copia invisible le da el ancho, porque Firefox no tiene field-sizing. */
 .mp-pais { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); flex: 0 1 auto; min-width: 0; margin-right: auto; } .mp-pais::after { content: attr(data-n); grid-area: 1 / 1; height: 48px; padding-right: 30px; overflow: hidden; white-space: nowrap; visibility: hidden; }
@@ -43,7 +44,7 @@
 
 /* La lista: una línea por cosa que se mide, con el mismo dibujo que lleva en el mapa. */
 .mp-glifo { flex: none; width: 19px; height: 19px; color: var(--mp-suyo, var(--txt)); }
-[data-de="fuego"], [data-de="temperatura"] { --mp-suyo: var(--mp-fuego); } [data-de="viento"] { --mp-suyo: var(--mp-viento); } :is([data-de="lluvia"], [data-de="rios"]) { --mp-suyo: var(--mp-agua); } [data-de="aire"] { --mp-suyo: var(--mp-aire); } [data-de="luz"] { --mp-suyo: var(--mp-luz); } [data-de="sismos"] { --mp-suyo: var(--mp-sismo); } :is([data-de="graves"], [data-de="cortes"]) { --mp-suyo: var(--mp-roja); } .mp-glifo[data-nivel="naranja"] { --mp-suyo: var(--mp-naranja); } .mp-glifo[data-nivel="roja"] { --mp-suyo: var(--mp-roja); } .mp-glifo[data-nivel="amarilla"] { --mp-suyo: var(--mp-amarilla); }
+[data-de="fuego"], [data-de="temperatura"] { --mp-suyo: var(--mp-fuego); } [data-de="viento"] { --mp-suyo: var(--mp-viento); } :is([data-de="lluvia"], [data-de="rios"], [data-de="agua"], [data-de="pozos"]) { --mp-suyo: var(--mp-agua); } [data-de="aire"] { --mp-suyo: var(--mp-aire); } [data-de="luz"] { --mp-suyo: var(--mp-luz); } [data-de="sismos"] { --mp-suyo: var(--mp-sismo); } :is([data-de="graves"], [data-de="cortes"]) { --mp-suyo: var(--mp-roja); } .mp-glifo[data-nivel="naranja"] { --mp-suyo: var(--mp-naranja); } .mp-glifo[data-nivel="roja"] { --mp-suyo: var(--mp-roja); } .mp-glifo[data-nivel="amarilla"] { --mp-suyo: var(--mp-amarilla); }
 /* Las cifras van alineadas a la derecha, y a su lado, siempre en la misma columna, cuánto cambiaron. */
 .mp-datos { --mp-dif: 5.2em; min-width: 0; } .mp-datos[data-solas] { --mp-dif: 0px; } .mp-contra-ayer { min-height: 1.4em; margin: 0; color: var(--mut); font-size: 13.5px; line-height: 1.4; text-align: right; }
 .mp-lineas { margin: 0; padding: 0; list-style: none; } .mp-lineas > li { border-top: 1px solid var(--linea); } .mp-lineas > li:last-child { border-bottom: 1px solid var(--linea); }
@@ -56,6 +57,8 @@
 .mp-cifra b[data-nueva] { animation: mp-nueva 1.6s ease-out; border-radius: 4px; } @keyframes mp-nueva { from { background: color-mix(in srgb, var(--acento) 45%, transparent); } }
 .mp-baja { color: var(--mut); animation: mp-baja .01s .6s backwards; } @keyframes mp-baja { from { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .mp-cifra b[data-nueva] { animation: none; } } html[data-pausa] .mp-cifra b[data-nueva] { animation: none; }
+
+.mp-pasa { margin: 0; } .mp-pasa a { display: inline-flex; align-items: center; min-height: 48px; color: var(--acento); font-size: 15.5px; font-weight: 650; text-decoration: none; } @media (hover: hover) { .mp-pasa a:hover { text-decoration: underline; text-underline-offset: 4px; } }
 
 /* Lo que se sabe de la línea abierta. */
 .mp-abierta { padding: 0 0 18px; } :is(.mp-abierta, .mp-ultimo) > p { margin: 8px 0 0; color: var(--mut); font-size: 15.5px; line-height: 1.45; } .mp-abierta > p:first-child { margin-top: 0; color: var(--txt); } :is(.mp-abierta, .mp-ultimo) > p b { color: var(--txt); } :is(.mp-abierta, .mp-ultimo) > p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }

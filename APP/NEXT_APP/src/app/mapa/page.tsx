@@ -16,7 +16,7 @@ import { NORMA_24H } from "@/modules/mapa/punto";
 import "@/modules/mapa/pagina/pagina.css";
 
 /** /mapa: qué pasa ahora en cada comuna de Chile, con datos oficiales. */
-const TITULO = "Chile ahora: fuego, lluvia, aire, luz y sismos";
+const TITULO = "Mapa en vivo de Chile y el mundo: fuego, sismos y luz";
 const DESCRIPCION = "Qué pasa ahora en Chile, hasta la calle, y en todo el mundo: focos de calor, viento, lluvia, aire, cortes de luz, ríos y sismos, con su fuente y su hora.";
 
 export const metadata: Metadata = {
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 const DE_CORTES = CORTES.filter((f) => !f.enPrueba);
 const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Mapa", path: "/mapa" }];
 const app = {
-    "@context": "https://schema.org", "@type": "WebApplication", "@id": `${SITE_URL}/mapa#app`, url: `${SITE_URL}/mapa`, name: "Chile ahora", description: DESCRIPCION, inLanguage: "es",
+    "@context": "https://schema.org", "@type": "WebApplication", "@id": `${SITE_URL}/mapa#app`, url: `${SITE_URL}/mapa`, name: "Mapa en vivo", description: DESCRIPCION, inLanguage: "es",
     applicationCategory: "UtilitiesApplication", operatingSystem: "Cualquiera", isAccessibleForFree: true, offers: { "@type": "Offer", price: 0, priceCurrency: "CLP" },
     isPartOf: { "@id": `${SITE_URL}/#website` }, author: { "@id": `${SITE_URL}/#person` },
 };
@@ -56,7 +56,6 @@ export default function Pagina() {
                             {FONDOS.map((f) => <div key={f.n}><dt>{f.n}</dt><dd><a href={f.url}>{f.quien}</a>. {f.dice}</dd></div>)}
                         </dl>
                     </details>
-                    <p><a href="/planeta">Cuánto cambió el clima donde vives</a></p>
                 </Mapa>
             </main>
         </Esqueleto>

@@ -29,7 +29,7 @@ test("nada se mueve al elegir, nada se corta y nada se desborda", async ({ page 
     }
 });
 test("dice arriba que no alcanza, y a quién llamar", async ({ page }) => {
-    await page.goto(RUTA); await expect(page.locator("#resultado")).toContainText("No alcanza para avisarle a nadie"); await expect(page.locator("#limites")).toContainText("130 de CONAF"); await expect(page.locator("#resultado").getByRole("link", { name: "el mapa de Chile ahora" })).toHaveAttribute("href", "/mapa");
+    await page.goto(RUTA); await expect(page.locator("#resultado")).toContainText("No alcanza para avisarle a nadie"); await expect(page.locator("#limites")).toContainText("130 de CONAF"); await expect(page.locator("#resultado").getByRole("link", { name: "el mapa en vivo" })).toHaveAttribute("href", "/mapa");
 });
 test("en cada estudio, cómo se mide y los estudios de otros van plegados, se abren con el teclado y siguen en la página para quien busca", async ({ page }) => {
     test.setTimeout(90_000);

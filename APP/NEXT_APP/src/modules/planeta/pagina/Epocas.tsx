@@ -1,29 +1,26 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import type { Periodo } from "../lector/lector";
-import { periodo } from "../tiras";
-import { xDe, type Eje } from "./Grafico";
+import { conLargo, epocasPara, LARGOS } from "../resumen";
+import { periodo, PRIMERO } from "../tiras";
 
-const LARGOS = [10, 20, 30];
-/** Las dos épocas sobre el mismo eje de años que las tiras. El mando de cada barra mide lo que dura su época: por eso calza justo debajo. */
-export function Epocas({ eje, ancho, antes, despues, cambia, largo }: { eje: Eje; ancho: number; antes: Periodo; despues: Periodo; cambia: (cual: "antes" | "despues", de: number) => void; largo: (n: number) => void }) {
-    const total = eje.a - eje.de + 1, dura = (p: Periodo) => p.a - p.de + 1, igual = dura(antes) === dura(despues) ? dura(antes) : 0;
-    const cada = [10, 20, 25, 50].find((n) => (n * ancho) / total >= 46) ?? 50, marcas: number[] = [];
-    for (let a = Math.ceil(eje.de / cada) * cada; a <= eje.a; a += cada) marcas.push(a);
+const Elige = ({ de, nombre, vale, opciones, alElegir }: { de: "antes" | "despues"; nombre: string; vale: string; opciones: readonly (readonly [string, string])[]; alElegir: (v: string) => void }) => (
+    <span className="pl-elige" data-cual={de}>
+        <select aria-label={nombre} value={vale} onChange={(e) => alElegir(e.target.value)}>{opciones.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+    </span>
+);
+
+/** Qué años se comparan, en una línea que se lee. Un enlace puede traer otras épocas: entonces se nombran tal cual. */
+export function Epocas({ antes, despues, cierre, alCambiar }: { antes: Periodo; despues: Periodo; cierre: number; alCambiar: (e: [Periodo, Periodo]) => void }) {
+    const largo = despues.a - despues.de + 1, ultimos = despues.a === cierre && (LARGOS as readonly number[]).includes(largo), l = epocasPara(antes.a - antes.de + 1 === largo ? largo : 20, despues, PRIMERO), esta = periodo(antes);
+    const opciones = (l.some((p) => periodo(p) === esta) ? l : [antes, ...l]).map((p) => [periodo(p), periodo(p)] as const);
     return (
-        <fieldset className="pl-epocas">
-            <legend>Compara dos épocas</legend>
-            {([["antes", "Antes", antes], ["despues", "Después", despues]] as const).map(([id, n, p]) => (
-                <div key={id} className="pl-epoca" data-cual={id}>
-                    <label htmlFor={`pl-${id}`}>{n} <b>{periodo(p)}</b></label>
-                    <input id={`pl-${id}`} type="range" min={eje.de} max={eje.a - dura(p) + 1} value={p.de} onChange={(e) => cambia(id, Number(e.target.value))} aria-valuetext={`de ${p.de} a ${p.a}`} style={{ "--pl-t": `${((dura(p) * ancho) / total).toFixed(1)}px` } as CSSProperties} />
-                </div>
-            ))}
-            <div className="pl-epoca pl-eje">
-                <label>Años por época <select value={igual} onChange={(e) => largo(Number(e.target.value))}>{!LARGOS.includes(igual) && <option value={igual}>{igual || "Distintos"}</option>}{LARGOS.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
-                <div aria-hidden="true">{ancho > 0 && marcas.map((a) => <span key={a} style={{ left: xDe(eje, ancho, a) }}>{a}</span>)}</div>
-            </div>
-        </fieldset>
+        <p className="pl-epocas">
+            <span>Últimos</span>
+            <Elige de="despues" nombre="Años que se miran" vale={ultimos ? String(largo) : "otra"} opciones={[...(ultimos ? [] : [["otra", periodo(despues)] as const]), ...LARGOS.map((n) => [String(n), `${n} años`] as const)]} alElegir={(v) => { if (v !== "otra") alCambiar(conLargo(Number(v), antes, cierre, PRIMERO)); }} />
+            <span>contra</span>
+            <Elige de="antes" nombre="Con qué años se comparan" vale={esta} opciones={opciones} alElegir={(v) => { const [de, a] = v.split("–").map(Number); alCambiar([{ de: de!, a: a! }, despues]); }} />
+        </p>
     );
 }

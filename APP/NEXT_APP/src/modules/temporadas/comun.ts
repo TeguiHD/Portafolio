@@ -63,7 +63,7 @@ export function useMover(): boolean {
         return () => removeEventListener(MOVIMIENTO, leer);
     }, []);
     // Sobre un mapa con datos, una chispa parece un foco.
-    return mover && ruta !== "/mapa";
+    return mover && ruta !== "/mapa" && ruta !== "/planeta";
 }
 
 /**

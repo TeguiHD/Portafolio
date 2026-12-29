@@ -76,7 +76,8 @@ test("elegir un lugar: comunas, ciudades y coordenadas", () => {
 
 test("el enlace va y vuelve, y uno roto abre la vista de siempre", () => {
     expect(escribeEnlace(INICIO)).toBe(""); expect(leeEnlace("", 2025)).toEqual(INICIO);
-    const v = { en: { lat: 35.69, lon: 139.75 }, antes: de(1951, 1980), despues: de(2013, 2022) }; expect(leeEnlace(escribeEnlace(v), 2025)).toEqual(v);
+    const v = { en: { lat: 35.69, lon: 139.75 }, antes: de(1951, 1980), despues: de(2013, 2022), ver: "lluvia" as const }; expect(leeEnlace(escribeEnlace(v), 2025)).toEqual(v);
+    expect(leeEnlace(escribeEnlace({ ...v, ver: null }), 2025).ver, "todo cerrado").toBeNull(); expect(leeEnlace("#en=35.69,139.75", 2025).ver, "los enlaces de antes no lo traen").toBe("temperatura"); expect(leeEnlace("#ver=otracosa", 2025).ver).toBe("temperatura");
     expect(leeEnlace(escribeEnlace({ ...v, en: null }), 2025).en).toBeNull();
     expect(["", "#", "#en=1,2", "#antes=1951-1980&despues=2013-2022", "#contenido", "#pl-bajar"].map(traeVista)).toEqual([true, true, true, true, false, false]);
     for (const h of ["#en=<script>", "#en=99,999", "#antes=1990-1971&despues=2006-2025", "#antes=1951-1980&despues=1970-1999", "#antes=1000-1010&despues=9000-9010"]) expect(leeEnlace(h, 2025)).toEqual(INICIO);
