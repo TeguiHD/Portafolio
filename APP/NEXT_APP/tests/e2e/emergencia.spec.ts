@@ -37,6 +37,12 @@ for (const [n, final, dice, otra] of [
     await expect(page.getByRole("button", { name: "Volver a intentar" })).toHaveCount(otra ? 1 : 0); await expect(page.getByLabel("O mira el plano de una comuna de la costa")).toBeEnabled();
 });
 
+test("un navegador sin ubicación lo dice, no ofrece volver a intentar y deja elegir la comuna", async ({ page }) => {
+    await page.addInitScript(() => { Object.defineProperty(Object.getPrototypeOf(navigator), "geolocation", { value: undefined }); });
+    await page.goto("/emergencia"); await boton(page).click(); await expect(page.locator("#cerca")).toContainText("Elige tu comuna abajo."); await expect(page.locator("#cerca")).not.toContainText(/false|undefined/);
+    await expect(page.getByRole("button", { name: "Volver a intentar" })).toHaveCount(0); await expect(page.getByLabel("O mira el plano de una comuna de la costa")).toBeEnabled();
+});
+
 test("con mucho error no calcula, y dice qué hacer igual", async ({ page, context }) => {
     await conPunto(context, { ...DENTRO, accuracy: 3000 }); await page.goto("/emergencia"); await boton(page).click(); await expect(titulo(page)).toContainText("no se puede saber"); await expect(page.locator(".res")).toContainText(["sube a más de 30 metros"]); await expect(page.locator(".plano")).toHaveCount(0);
 });

@@ -29,7 +29,7 @@ function alCambiar(u: Ubicacion) {
     if (u.e === "falla") {
         const b = u.por === "bloqueada" || u.por === "apagada";
         voz.textContent = FALLAS[u.por];
-        falla.replaceChildren(h("p", {}, `${FALLAS[u.por]} ${b ? pasosParaPermitir(ua) : ""} Elige tu comuna abajo.`), u.por !== "sin-soporte" && h("button", { type: "button", class: "boton", click: () => pide() }, "Volver a intentar"));
+        falla.replaceChildren(h("p", {}, `${FALLAS[u.por]} ${b ? pasosParaPermitir(ua) : ""} Elige tu comuna abajo.`), ...(u.por === "sin-soporte" ? [] : [h("button", { type: "button", class: "boton", click: () => pide() }, "Volver a intentar")]));
         if (b) sueltaPermiso = alPermitir(pide);
     } else if (u.e === "lista") { otraVez = true; boton.textContent = "Actualizar mi ubicación"; elige.value = ""; resComuna.replaceChildren(); void muestraPunto(u.p); }
 }
