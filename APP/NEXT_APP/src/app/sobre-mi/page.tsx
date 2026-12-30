@@ -63,6 +63,7 @@ const TECHNOLOGIES = [
     { name: "Node.js", category: "Backend" },
     { name: "Python", category: "Backend" },
     { name: "PostgreSQL", category: "Base de datos" },
+    { name: "Laravel", category: "Backend" },
     { name: "Docker", category: "DevOps" },
     { name: "n8n", category: "Automatización" },
     { name: "GSAP", category: "Animación" },
@@ -87,7 +88,8 @@ const DIPLOMADO = "https://educacioncontinua.ubo.cl/diplomados/inteligencia-arti
 
 /**
  * Sobre mí con el lenguaje de la portada (rediseño del 18-11-2026; el contenido es el mismo y sigue sustentado arriba):
- * la firma de partículas en la cabecera, el stack que la materia dibuja, la trayectoria y los proyectos en filas,
+ * la firma de partículas en la cabecera, los proyectos en filas (desde el 30-12-2026 van primero: es lo que mira quien contrata), el stack,
+ * la trayectoria
  * y el contacto dentro del anillo.
  */
 export default function SobreMiPage() {
@@ -113,6 +115,35 @@ export default function SobreMiPage() {
                         </p>
                         </div>
                         <Maqueta nombre="puerta" sizes="(max-width: 900px) 82vw, 560px" urgente />
+                    </Vista>
+                </section>
+
+                <section id="hechos" className="plano" aria-labelledby="sm-proyectos">
+                    <Vista className="ancho">
+                        <h2 id="sm-proyectos"><span className="linea-r"><span>Proyectos</span></span></h2>
+                        <div className="sm-proyectos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
+                            <article>
+                                <h3>FloresDyD <span>e-commerce a medida</span></h3>
+                                <p>
+                                    Un emprendimiento de flores sin marca ni presencia digital. Hice la identidad visual y la tienda, en Laravel: pago en línea, despachos con dedicatoria, acceso con Google o con cuenta propia y un carrito que se guarda aunque compres sin cuenta. Seguridad siguiendo referencias como OWASP.
+                                </p>
+                                <a className="enlace-ir" href="https://floresdyd.cl" target="_blank" rel="noopener noreferrer">floresdyd.cl ↗</a>
+                            </article>
+                            <article>
+                                <h3>NACETI <span>blog y panel de publicación a medida</span></h3>
+                                <p>
+                                    Un sitio sobre menopausia y trabajo, con un panel propio en Laravel y Filament para publicar sin tocar código. Un asistente de IA propone versiones más claras o más cortas de un párrafo; quien escribe ve el antes y el después, y decide. El logo y la paleta son de un diseñador externo.
+                                </p>
+                                <a className="enlace-ir" href="https://naceti.cl" target="_blank" rel="noopener noreferrer">naceti.cl ↗</a>
+                            </article>
+                            <article>
+                                <h3>Intranet y aula virtual <span>para una OTEC</span></h3>
+                                <p>
+                                    Los cursos, los estudiantes, los certificados y los pagos en un solo lugar, con un aula virtual para quienes estudian. Es un sistema privado: <Link href="/servicios/sistemas-internos">estas pantallas lo recrean</Link> con datos inventados.
+                                </p>
+                            </article>
+                        </div>
+                        <p className="sm-tambien" data-sube="" style={{ "--i": 2 } as CSSProperties}>Y este sitio: <Link href="/como-se-hizo">cómo se hizo cada parte</Link>.</p>
                     </Vista>
                 </section>
 
@@ -183,35 +214,6 @@ export default function SobreMiPage() {
                                 <li key={item.event}><span className="sm-anio">{item.year}</span><span>{item.event}</span></li>
                             ))}
                         </ol>
-                    </Vista>
-                </section>
-
-                <section id="hechos" className="plano" aria-labelledby="sm-proyectos">
-                    <Vista className="ancho">
-                        <h2 id="sm-proyectos"><span className="linea-r"><span>Proyectos</span></span></h2>
-                        <div className="sm-proyectos" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            <article>
-                                <h3>FloresDyD <span>e-commerce a medida</span></h3>
-                                <p>
-                                    Un emprendimiento de flores sin marca ni presencia digital. Hice la identidad visual y la tienda: pago en línea, despachos con dedicatoria, acceso con Google o con cuenta propia y un carrito que se guarda aunque compres sin cuenta. Seguridad siguiendo referencias como OWASP.
-                                </p>
-                                <a className="enlace-ir" href="https://floresdyd.cl" target="_blank" rel="noopener noreferrer">floresdyd.cl ↗</a>
-                            </article>
-                            <article>
-                                <h3>NACETI <span>blog y panel de publicación a medida</span></h3>
-                                <p>
-                                    Un sitio sobre menopausia y trabajo, con un panel propio en Laravel y Filament para publicar sin tocar código. Un asistente de IA propone versiones más claras o más cortas de un párrafo; quien escribe ve el antes y el después, y decide. El logo y la paleta son de un diseñador externo.
-                                </p>
-                                <a className="enlace-ir" href="https://naceti.cl" target="_blank" rel="noopener noreferrer">naceti.cl ↗</a>
-                            </article>
-                            <article>
-                                <h3>Intranet y aula virtual <span>para una OTEC</span></h3>
-                                <p>
-                                    Los cursos, los estudiantes, los certificados y los pagos en un solo lugar, con un aula virtual para quienes estudian. Es un sistema privado: <Link href="/servicios/sistemas-internos">estas pantallas lo recrean</Link> con datos inventados.
-                                </p>
-                            </article>
-                        </div>
-                        <p className="sm-tambien" data-sube="" style={{ "--i": 2 } as CSSProperties}>Y este sitio: <Link href="/como-se-hizo">cómo se hizo cada parte</Link>.</p>
                     </Vista>
                 </section>
 
