@@ -172,7 +172,7 @@ function cabe() {
     // Al abrir algo deja de caber y vuelve a su sitio, más arriba: la pantalla la acompaña.
     if (antes && !pega && foco && casa.contains(foco)) scrollBy(0, foco.getBoundingClientRect().top - y);
     // Al girar el teléfono la barra vuelve a pegarse: lo que tiene el foco no puede quedar debajo.
-    if (!suelta && soltada && foco && casa.contains(foco) && foco.getBoundingClientRect().bottom > barra.getBoundingClientRect().top) foco.scrollIntoView({ block: "nearest", behavior: "instant" });
+    if (!suelta && soltada && foco && foco !== document.body && !barra.contains(foco) && foco.getBoundingClientRect().bottom > barra.getBoundingClientRect().top) foco.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 
 /** Lo que se tocó antes de que este programa llegara: lo anotó el guion del documento. */

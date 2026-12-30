@@ -31,7 +31,7 @@ function resumen(l: Leido): string {
 /** Lo que no cabe se corta antes de la extensión: «informe-fi….docx». El nombre completo sigue en el texto. */
 function Nombre({ de }: { de: string }) {
     const p = de.lastIndexOf("."), corte = p > 0 && de.length - p <= 6 ? p : de.length;
-    return <span className="mt-nombre"><span>{de.slice(0, corte)}</span>{de.slice(corte)}</span>;
+    return <><span className="sr-only">{de}</span><span className="mt-nombre" aria-hidden="true"><span>{de.slice(0, corte)}</span>{de.slice(corte)}</span></>;
 }
 
 export function DatosOcultos() {
