@@ -18,10 +18,24 @@ test("sin JavaScript se llega a una ficha y se lee entera", async ({ browser, ba
 test("el buscador encuentra cada ficha por su título y no manda lo escrito", async ({ page }) => {
     const pedidos: string[] = []; await page.goto("/manual"); await expect(page.locator("#guardado")).toContainText("abre sin internet", { timeout: 30_000 });
     page.on("request", (r) => pedidos.push(r.url())); const q = page.getByRole("searchbox", { name: "¿Qué está pasando?" });
-    for (const t of await fichas(page).locator("b").allTextContents()) { await q.fill(t); await expect(page.locator("#salida .lleva b").filter({ hasText: t })).toHaveCount(1); await expect(page.locator("#salida p").first(), "ofrece, no asegura").toHaveText("Lo más cercano:"); }
+    for (const t of await fichas(page).locator("b").allTextContents()) { await q.fill(t); await expect(page.locator("#salida .lleva b").filter({ hasText: t })).toHaveCount(1); await expect(page.locator("#salida p", { hasText: "Lo más cercano:" }), "ofrece, no asegura").toHaveText("Lo más cercano:"); }
     await q.fill("no respira"); await expect(page.locator("#salida a").first(), "sin ficha publicada, el teléfono").toHaveAttribute("href", "tel:131");
     await q.fill("resultado del partido de ayer"); await expect(page.locator("#salida")).toContainText("El manual no trata eso"); await expect(page.locator('#telefonos + ul a[href="tel:131"]')).toBeVisible(); await expect(page.locator("#entradas")).toBeHidden();
     await q.fill(""); await expect(page.locator("#entradas")).toBeVisible(); expect(pedidos).toEqual([]);
+});
+test("con mala señal, mientras no llega todo el buscador, contesta igual y no dice que el manual no lo trata", async ({ page }) => {
+    await page.route("**/emergencia/pesos.json*", (r) => r.abort()); await page.goto("/manual"); const q = page.getByRole("searchbox"), salida = page.locator("#salida"), primero = salida.locator("a").first();
+    for (const [t, a] of [["huele a gas", "tel:132"], ["no respira", "tel:131"], ["se tragó una pila", "tel:131"], ["le explotó el celular en la mano", "tel:131"], ["hay fuego cerca", "/emergencia#incendio"], ["me está pegando mi marido", "tel:133"]] as const) { await q.fill(t); await expect(primero, t).toHaveAttribute("href", a); await expect(salida, t).not.toContainText("no trata eso"); await expect(page.locator("#entradas"), t).toBeVisible(); }
+    await q.fill("jajaja"); await expect(salida).toHaveText("Si es urgente, llama."); await expect(page.locator("#entradas")).toBeVisible();
+});
+test("cuando llega el resto del buscador, la respuesta se rehace sola y quien estaba en un enlace no pierde su lugar", async ({ page }) => {
+    let suelta = () => {}; const espera = new Promise<void>((listo) => { suelta = listo; }); await page.route("**/emergencia/pesos.json*", async (r) => { await espera; await r.continue(); });
+    await page.goto("/manual"); const q = page.getByRole("searchbox"), primero = page.locator("#salida a").first(); await q.fill("no respira"); await q.press("Enter"); await expect(primero).toBeFocused(); await expect(page.locator("#entradas")).toBeVisible();
+    suelta(); await expect(page.locator("#entradas")).toBeHidden(); await expect(primero).toBeFocused(); await expect(primero).toHaveAttribute("href", "tel:131");
+});
+test("lo escrito no queda en la dirección, ni si se envía antes de que el programa cargue", async ({ page }) => {
+    await page.route("**/emergencia/manual.js*", (r) => r.abort()); await page.goto("/manual"); const q = page.getByRole("searchbox"); await q.fill("me quiero morir"); await q.press("Enter"); await page.waitForTimeout(500); expect(page.url()).not.toMatch(/morir|q=/);
+    await page.unroute("**/emergencia/manual.js*"); await page.goto("/manual"); await q.fill("me quiero morir"); await q.press("Enter"); await expect(page.locator("#salida a").first()).toHaveAttribute("href", "tel:*4141"); expect(new URL(page.url()).search).toBe("");
 });
 test("con una visita queda entero en el equipo: sin red abre cualquier ficha", async ({ page, baseURL }) => {
     test.skip(!baseURL?.startsWith("http://"), "Necesita un servidor local."); const { origen, cortar } = await conCorte(baseURL!);

@@ -2,6 +2,7 @@ import { RUTA_SW } from "@/lib/sw";
 import type { Indice } from "../buscar";
 import { elegir, type Pesos } from "../clasificar";
 import type { Aparte } from "../decires";
+import { APARATOS } from "../persona";
 
 /** Lo que el manual hace además de leerse: buscar, quedar guardado en el equipo y avisar cuando una ficha venció. Todo pasa en el teléfono. */
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null, CACHE = "emergencia", SELLO = "/manual?sello";
@@ -17,11 +18,12 @@ const texto = $("indice")?.textContent, indice = texto ? (JSON.parse(texto) as I
 const q = $<HTMLInputElement>("q"), salida = $("salida"), entradas = $("entradas");
 if (indice && q && salida && entradas) {
     const nodo = <K extends keyof HTMLElementTagNameMap>(t: K, contenido: (Node | string)[] = [], a: Partial<HTMLElementTagNameMap[K]> = {}) => { const n = Object.assign(document.createElement(t), a); n.append(...contenido); return n; };
-    // Bajan después de la página y quedan en el equipo. Mientras no estén, se busca por palabras.
+    // Bajan después de la página y quedan en el equipo. Mientras no estén, se busca por palabras: ahí no encontrar algo no significa que no esté, así que
+    // no se dice que el manual no lo trata y la lista sigue a la vista.
     let pesos: Pesos | null = null;
-    fetch(indice.pesos, { priority: "low" }).then((r) => (r.ok ? r.json() : null)).then((p: Pesos | null) => { pesos = p; if (q.value) muestra(); }).catch(() => undefined);
+    fetch(indice.pesos).then((r) => (r.ok ? r.json() : null)).then((p: Pesos | null) => { pesos = p; rehace(); }).catch(() => undefined);
     const muestra = () => {
-        const t = q.value.trim(); entradas.hidden = t.length > 1; if (t.length < 2) { salida.replaceChildren(); return; }
+        const t = q.value.trim(); entradas.hidden = t.length > 1 && !!pesos; if (t.length < 2) { salida.replaceChildren(); return; }
         const { como, ids } = elegir(t, indice, pesos), dice = (x: string) => nodo("p", [x]);
         const fila = (id: string) => {
             const i = indice.ids.indexOf(id), a = indice.aparte.find((x) => x.id === id), numero = a?.a.startsWith("tel:") ? `: ${a.a.slice(4).replace("+56226353800", "+56 2 2635 3800").replace("6003607777", "600 360 7777")}` : "";
@@ -29,16 +31,19 @@ if (indice && q && salida && entradas) {
         };
         const lista = (l: string[]) => nodo("ul", l.map(fila), { className: "lleva" });
         // Nunca «esta es la respuesta»: en los exámenes, seis de cada sesenta búsquedas ajenas al manual también llegaban a una ficha con toda seguridad.
-        if (como === "ficha" || como === "cerca") salida.replaceChildren(dice("Lo más cercano:"), lista(ids), dice("Si es urgente, llama."));
+        const ayuda = ids.some((x) => APARATOS.includes(x)) && !ids.some((x) => indice.aparte.find((a) => a.id === x)?.a === "tel:131") ? [nodo("p", ["¿Alguien está en peligro? ", nodo("a", ["Llama al 131"], { href: "tel:131" })])] : [];
+        if (como === "ficha" || como === "cerca") salida.replaceChildren(...ayuda, dice("Lo más cercano:"), lista(ids), dice("Si es urgente, llama."));
         else if (como === "aparte") {
             const llama = indice.aparte.find((x) => x.id === ids[0])?.a.startsWith("tel:");
-            salida.replaceChildren(...(llama ? [dice("El manual todavía no trata eso. Llama:")] : []), lista(ids.slice(0, 1)), ...(ids.length > 1 ? [dice("También puede servir:"), lista(ids.slice(1))] : []));
-        } else salida.replaceChildren(dice("El manual no trata eso. Si es urgente, llama."));
+            salida.replaceChildren(...(llama ? [dice("Llama:")] : []), lista(ids.slice(0, 1)), ...(ids.length > 1 ? [...ayuda, dice("También puede servir:"), lista(ids.slice(1))] : []));
+        } else salida.replaceChildren(dice(pesos ? "El manual no trata eso. Si es urgente, llama." : "Si es urgente, llama."));
     };
+    /** La respuesta se rehace sin que nadie escriba: quien ya estaba en un enlace sigue en el primero. */
+    const rehace = () => { if (!q.value) return; const en = document.activeElement, va = salida.contains(en) ? en!.getAttribute("href") : null; muestra(); if (va) ([...salida.querySelectorAll("a")].find((a) => a.getAttribute("href") === va) ?? salida.querySelector<HTMLElement>(".lleva a") ?? q).focus(); };
     let espera = 0; q.addEventListener("input", () => { clearTimeout(espera); espera = window.setTimeout(muestra, 120); });
-    $("buscador")!.addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(espera); muestra(); salida.querySelector("a")?.focus(); });
+    $("buscador")!.addEventListener("submit", (e) => { e.preventDefault(); clearTimeout(espera); muestra(); salida.querySelector<HTMLElement>(".lleva a")?.focus(); });
     // El navegador puede devolver lo escrito al volver atrás.
-    if (q.value) muestra(); addEventListener("pageshow", () => { if (q.value) muestra(); });
+    rehace(); addEventListener("pageshow", rehace);
 }
 
 /** Con abrir el manual una vez queda entero en el equipo. Si quien lo abre pidió ahorrar datos, se guarda solo lo que mira. */

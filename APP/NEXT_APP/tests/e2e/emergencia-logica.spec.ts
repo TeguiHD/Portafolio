@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { Script } from "node:vm";
 import { expect, test } from "@playwright/test";
+import { JSDOM } from "jsdom";
 import { abreAnillo, adentro, alBorde, diceDistancia, planosCerca, puntosCerca, zonaDe, type Indice } from "../../src/lib/evacuacion";
 import { abrePlano, dibuja, vistaDe } from "../../src/modules/emergencia/cliente/dibujo";
 import { haciaPunto, mensaje } from "../../src/modules/emergencia/cliente/mensaje";
-import { AVISOS, MANDA, ORDENES, PROHIBIDAS, TELEFONOS } from "../../src/modules/emergencia/ordenes";
+import { AVISOS, MANDA, ORDENES, PROHIBIDAS, REVISADO, TELEFONOS } from "../../src/modules/emergencia/ordenes";
 
 /** Lo contrario de abreAnillo: el formato de líneas de Google. */
 function cierra(p: [number, number][]): string {
@@ -52,4 +54,20 @@ test("la app de mapas recibe el destino y nunca el origen; el mensaje lo manda l
 test("el programa publicado es el que sale de su código", async () => {
     const { compila } = (await import("../../scripts/emergencia/armar.mjs" as string)) as { compila: () => Promise<Uint8Array> }, b = Buffer.from(await compila()), v = JSON.parse(readFileSync("src/modules/emergencia/version.json", "utf8")) as { programa: string };
     expect(b.equals(readFileSync("public/emergencia/cerca.js")), "correr node scripts/emergencia/armar.mjs").toBe(true); expect(v.programa).toBe(createHash("sha256").update(b).digest("hex").slice(0, 12)); expect(b.length).toBeLessThan(20_000);
+});
+
+/** La página de verdad, con el programa que se publica. El documento lleva «server-only», que afuera de Next no se deja importar. */
+async function pagina(ancla = "") {
+    const { build } = await import("esbuild"), { outputFiles } = await build({ entryPoints: ["src/modules/emergencia/documento.ts"], bundle: true, write: false, format: "esm", platform: "node", tsconfig: "tsconfig.json", logLevel: "error", alias: { "server-only": "./tests/e2e/datos/nada.js" } });
+    const { documento } = (await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0]!.contents).toString("base64")}`)) as { documento(d: { nonce: string; sitio: string; tarjeta: string }): string };
+    const dom = new JSDOM(documento({ nonce: "a", sitio: "https://devnico.cl", tarjeta: "https://devnico.cl/t.jpg" }), { url: `https://devnico.cl/emergencia${ancla}`, runScripts: "outside-only" });
+    Object.assign(dom.window, { fetch: () => new Promise(() => {}) }); new Script(`(()=>{${readFileSync("public/emergencia/cerca.js", "utf8").replaceAll("import.meta.url", '"https://devnico.cl/emergencia/cerca.js"')}})()`).runInContext(dom.getInternalVMContext()); return dom.window;
+}
+test("un enlace a una orden la muestra abierta, también si se toca con la página ya abierta", async () => {
+    const abiertas = (w: Awaited<ReturnType<typeof pagina>>) => [...w.document.querySelectorAll<HTMLDetailsElement>("details[open]")].map((d) => d.id);
+    for (const o of ORDENES) expect(abiertas(await pagina(`#${o.id}`)), o.id).toEqual([o.id]);
+    const w = await pagina(); expect(abiertas(w)).toEqual([]); w.location.hash = "#incendio"; await new Promise((r) => setTimeout(r, 20)); expect(abiertas(w)).toEqual(["incendio"]); expect(abiertas(await pagina("#telefonos"))).toEqual([]);
+});
+test("dice el día en que se leyeron las órdenes, no el día en que SENAPRED las cambió", async () => {
+    expect(REVISADO).toBe("2026-12-28"); expect((await pagina()).document.querySelector("footer")!.textContent).toContain("Las órdenes son de SENAPRED, leídas en su sitio el 28 de diciembre de 2026.");
 });

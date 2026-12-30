@@ -1,6 +1,9 @@
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { Script } from "node:vm";
 import { expect, test } from "@playwright/test";
+import { JSDOM } from "jsdom";
 import { buscar, casi, indizar, palabras } from "../../src/modules/manual/buscar";
 import { CAJONES, clasificar, elegir, rasgos, type Pesos } from "../../src/modules/manual/clasificar";
 import { apartes } from "../../src/modules/manual/decires";
@@ -73,4 +76,59 @@ test("lo ajeno no recibe una ficha como si fuera la respuesta", () => {
 test("lo de reparar, orientarse y fabricar también se encuentra como se dice en la casa", () => {
     const I = indizar(publicadas as unknown as Ficha[]);
     for (const [q, id] of [["el compu no parte", "computador-no-prende"], ["enchufo el celular y no pasa nada", "celular-no-carga"], ["me perdí en el cerro", "orientarse"], ["se me suelta la cuerda del toldo", "nudos"], ["la radio tiene puro ruido", "radio"], ["se tapó la boquilla de la impresora 3d", "impresora-3d"], ["por qué no se caen los aviones", "volar"], ["se cortó la luz y me queda poca batería", "baterias"], ["está temblando fuerte", "terremoto-y-tsunami"]] as const) expect(elegir(q, I, PESOS).ids[0], q).toBe(id);
+});
+
+/** La página de verdad, con el programa que se publica. El documento lleva «server-only», que afuera de Next no se deja importar. */
+type Doc = { documentoManual(d: { nonce: string; sitio: string; tarjeta: string }): string };
+let html = "";
+test.beforeAll(async () => {
+    const { build } = await import("esbuild"), { outputFiles } = await build({ entryPoints: ["src/modules/manual/documento.ts"], bundle: true, write: false, format: "esm", platform: "node", tsconfig: "tsconfig.json", logLevel: "error", alias: { "server-only": "./tests/e2e/datos/nada.js" } });
+    html = ((await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0]!.contents).toString("base64")}`)) as Doc).documentoManual({ nonce: "a", sitio: "https://devnico.cl", tarjeta: "https://devnico.cl/t.jpg" });
+});
+function abre() {
+    const pagina = new JSDOM(html, { url: "https://devnico.cl/manual", runScripts: "outside-only" }), { window } = pagina, d = window.document, pedidos: { url: string; priority?: string }[] = [];
+    d.documentElement.classList.add("js"); let llegan: (p: Pesos | null) => void = () => {};
+    Object.assign(window, { fetch: (url: string, o?: { priority?: string }) => { pedidos.push({ url, ...o }); return new Promise((bien) => { llegan = (p) => bien({ ok: !!p, json: async () => p }); }); } });
+    new Script(`(()=>{${readFileSync("public/emergencia/manual.js", "utf8")}})()`).runInContext(pagina.getInternalVMContext());
+    const salida = d.getElementById("salida")!, q = d.getElementById("q") as HTMLInputElement;
+    return { d, pedidos, salida, lista: d.getElementById("entradas")!, pesos: async (p: Pesos | null) => { llegan(p); await new Promise((r) => setTimeout(r, 20)); }, busca: (t: string) => { q.value = t; d.getElementById("buscador")!.dispatchEvent(new window.Event("submit", { cancelable: true })); return salida.textContent!; } };
+}
+test("mientras los pesos no llegan no dice que el manual no lo trata, y la lista sigue a la vista", async () => {
+    const p = abre(); expect.soft(p.pedidos[0], "es lo que contesta: no va detrás de todo lo demás").not.toHaveProperty("priority", "low");
+    for (const q of ["jajaja", "no se que hacer", "huele a gas", "no respira", "se quebró la pierna", "resultado del partido de ayer"]) { expect.soft(p.busca(q), q).not.toMatch(/no trata eso/); expect(p.salida.textContent, q).toMatch(/[Ll]lama/); expect(p.lista.hidden, q).toBe(false); }
+    p.busca("no respira"); expect(p.salida.querySelector("a")!.getAttribute("href")).toBe("tel:131"); expect(p.d.activeElement).toBe(p.salida.querySelector("a"));
+    await p.pesos(PESOS); expect(p.lista.hidden).toBe(true); expect(p.d.activeElement, "al rehacer la respuesta no se pierde el lugar").toBe(p.salida.querySelector("a"));
+    expect(p.busca("resultado del partido de ayer")).toBe("El manual no trata eso. Si es urgente, llama."); expect(p.busca("no respira"), "a quien llama no se le explica qué trata el manual").toMatch(/^Llama:/);
+});
+test("antes de la ficha de un aparato va el 131, y Enter lleva a la ficha", async () => {
+    const p = abre(), va = () => p.d.activeElement!.getAttribute("href");
+    for (const pesos of [null, PESOS]) { await p.pesos(pesos); p.busca("mi celular no carga"); expect(p.salida.querySelector("p")!.textContent).toBe("¿Alguien está en peligro? Llama al 131"); expect(p.salida.querySelector("a")!.getAttribute("href")).toBe("tel:131"); expect(va()).toBe("/manual/celular-no-carga"); }
+    p.busca("cómo me oriento sin brújula"); expect(p.salida.textContent, "lo que no es de un aparato no la lleva").not.toContain("¿Alguien está en peligro?");
+});
+test("si la ficha de un aparato acompaña a un teléfono, el 131 va entre los dos", async () => {
+    const p = abre();
+    for (const pesos of [null, PESOS]) {
+        await p.pesos(pesos); p.busca("el cable del celular se cortó y se le ven los hilos"); const l = [...p.salida.querySelectorAll("a")].map((a) => a.getAttribute("href")!), ficha = l.findIndex((a) => a.startsWith("/manual/"));
+        if (ficha >= 0) expect(l.slice(0, ficha), l.join(", ")).toContain("tel:131");
+        p.busca("ya compré la cuerda"); expect([...p.salida.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["tel:*4141", "tel:131", "/manual/nudos"]);
+    }
+});
+test("cuando llegan los pesos, quien estaba en un teléfono sigue en ese y no en otro", async () => {
+    const p = abre(); p.busca("mi marido me pega"); const l = [...p.salida.querySelectorAll("a")]; expect(l.slice(0, 2).map((a) => a.getAttribute("href"))).toEqual(["tel:133", "tel:1455"]);
+    l[1]!.focus(); await p.pesos(PESOS); expect(p.d.activeElement!.getAttribute("href")).toBe("tel:1455");
+});
+test("si los pesos no se pudieron bajar, sigue buscando por palabras", async () => {
+    const p = abre(); await p.pesos(null); expect(p.busca("jajaja")).toBe("Si es urgente, llama."); expect(p.lista.hidden).toBe(false); p.busca("se tragó una pila"); expect(p.salida.querySelector("a")!.getAttribute("href")).toBe("tel:131");
+});
+test("lo escrito no queda en la dirección aunque se envíe antes de que el programa cargue", () => { const d = new JSDOM(html).window.document; expect([...d.querySelectorAll("form [name]")]).toEqual([]); expect(d.querySelector("input#q")).not.toBeNull(); });
+test("cada título de la entrada tiene debajo lo que promete, y nada de trámites internos", () => {
+    const d = new JSDOM(html).window.document, bajo = (id: string) => d.getElementById(id)!.nextElementSibling!;
+    expect(bajo("herido").textContent).toBe("Llama al 131."); expect(d.getElementById("entradas")!.textContent).not.toMatch(/se publican|calefacción/);
+    const gas = [...bajo("temblo").querySelectorAll("a")].find((a) => /gas/i.test(a.textContent!)); expect(gas, "hay algo para quien huele gas").toBeDefined(); expect(gas!.getAttribute("href")).toMatch(/^(tel:132|\/manual\/gas-de-la-estufa)$/);
+    for (const e of d.querySelectorAll("#entradas h2")) if (/gas/.test(e.textContent!)) expect([...e.nextElementSibling!.querySelectorAll("a")].filter((a) => /gas/i.test(a.textContent!)), "una sola vez").toHaveLength(1);
+});
+test("el buscador carga en un iPhone anterior a iOS 16.4: ninguna expresión mira hacia atrás", () => { expect(readFileSync("public/emergencia/manual.js", "utf8")).not.toMatch(/\(\?<[!=]/); });
+test("el programa publicado es el que sale de su código", async () => {
+    const { compila } = (await import("../../scripts/emergencia/armar.mjs" as string)) as { compila: (cual: string) => Promise<Uint8Array> }, b = Buffer.from(await compila("manual")), v = JSON.parse(readFileSync("src/modules/emergencia/version.json", "utf8")) as { manual: string; pesos: string }, sello = (x: Buffer) => createHash("sha256").update(x).digest("hex").slice(0, 12);
+    expect(b.equals(readFileSync("public/emergencia/manual.js")), "correr node scripts/emergencia/armar.mjs").toBe(true); expect(v.manual).toBe(sello(b)); expect(v.pesos).toBe(sello(readFileSync("public/emergencia/pesos.json")));
 });

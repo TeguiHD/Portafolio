@@ -1,4 +1,5 @@
 import { buscar, llana, palabras, raiz, suena, type Indice, type Respuesta } from "./buscar";
+import { APARATOS, loNombra, senales } from "./persona";
 
 /**
  * Elige la ficha leyendo la frase entera, no palabra por palabra. Es una suma de pesos aprendidos con frases escritas para esto
@@ -35,16 +36,26 @@ export function clasificar(frase: string, m: Pesos): Voto[] {
 }
 
 /** Cuánto pesan las palabras de la ficha al lado de la frase entera, y desde qué seguridad se da por encontrada. Se fijaron antes del examen (F12-7). */
-const PALABRAS = 1, SEGURA = 0.5, OTRA = 0.04;
+const PALABRAS = 1, SEGURA = 0.5, OTRA = 0.04, /** Un aparato que nadie nombró, detrás de otra respuesta. */ SIN_NOMBRE = 0.1;
 /**
  * Junta las dos formas de buscar. Sin los pesos (no bajaron, o el navegador es muy viejo) responden las palabras solas.
  * Si parece ajeno al manual pero algo de él se le acerca, se muestra igual: quien está en apuros no puede perder la ficha por una palabra rara.
+ * Si hay alguien herido o en peligro no sale ningún aparato, y si no queda nada que decirle, el 131.
  */
 export function elegir(pregunta: string, indice: Indice, pesos: Pesos | null): Respuesta {
-    const r = buscar(pregunta, indice); if (!pesos || !palabras(pregunta).length) return r;
+    const { alguien, primero, despues } = senales(pregunta), r = juntar(pregunta, indice, pesos, alguien, primero ? SIN_NOMBRE : OTRA), hay = (id: string) => indice.ids.includes(id);
+    const ids = [...new Set([...(primero ? [primero] : []), ...(despues ? [despues] : []), ...(primero === "violencia" ? ["violencia-mujer"] : []), ...r.ids])].filter(hay).slice(0, 3);
+    // Una ficha («Encontrar norte y sur») no puede ser todo lo que recibe quien está en apuros.
+    if (alguien && ids.every((id) => indice.ids.indexOf(id) < indice.primeros.length) && hay("herido")) return { como: "aparte", ids: ["herido", ...ids].slice(0, 3) };
+    return ids[0] && (ids[0] === primero || ids[0] === despues) ? { como: indice.ids.indexOf(ids[0]) < indice.primeros.length ? "ficha" : "aparte", ids } : primero || despues ? { ...r, ids } : r;
+}
+function juntar(pregunta: string, indice: Indice, pesos: Pesos | null, alguien: boolean, desde: number): Respuesta {
+    const ajenos = APARATOS.filter((id) => alguien || !loNombra(id, pregunta, indice)), con = !!pesos && palabras(pregunta).length > 0, r = buscar(pregunta, indice, alguien || !con ? ajenos : []);
+    if (!con) return r;
     const n = new Map(clasificar(pregunta, pesos).map((v) => [v.clase, Math.log(v.p + 1e-6)]));
     r.ids.forEach((id, i) => n.set(id, (n.get(id) ?? Math.log(1e-6)) + (PALABRAS * (r.como === "cerca" ? 0.8 : 1.4)) / (i + 1)));
-    const suma = [...n.values()].reduce((a, x) => a + Math.exp(x), 0), l = [...n].map(([id, x]) => ({ id, p: Math.exp(x) / suma })).sort((a, b) => b.p - a.p), van = l.filter((x) => indice.ids.includes(x.id) && x.p >= OTRA).slice(0, 3).map((x) => x.id);
+    const suma = [...n.values()].reduce((a, x) => a + Math.exp(x), 0), l = [...n].map(([id, x]) => ({ id, p: Math.exp(x) / suma })).filter((x) => !alguien || !APARATOS.includes(x.id)).sort((a, b) => b.p - a.p);
+    const van = l.filter((x) => indice.ids.includes(x.id) && x.p >= (indice.ids.includes(l[0]!.id) && !APARATOS.includes(l[0]!.id) && ajenos.includes(x.id) ? SIN_NOMBRE : desde)).slice(0, 3).map((x) => x.id);
     if (!van.length) return { como: "nada", ids: [] };
     return { como: l[0]!.id === van[0] && l[0]!.p >= SEGURA ? (indice.ids.indexOf(van[0]!) < indice.primeros.length ? "ficha" : "aparte") : "cerca", ids: van };
 }

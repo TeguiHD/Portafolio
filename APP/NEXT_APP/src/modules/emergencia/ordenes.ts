@@ -1,11 +1,11 @@
 /**
  * Qué hacer, con las palabras de SENAPRED. Primero la orden, en menos de 15 palabras; el detalle, al tocar. No dice que un lugar no tenga
  * peligro, no predice y no traza caminos por fuego, barro ni volcán: ahí la salida la define la autoridad en el lugar.
- * El respaldo de cada frase está en `fuente`. Si SENAPRED cambia su página, se cambia aquí y se corre `REVISADO`.
+ * El respaldo de cada frase está en `fuente`. Si SENAPRED cambia su página, se cambia aquí y se corre `REVISADO`, que es el día en que se leyeron.
  */
 export interface Orden { id: string; /** Lo que la persona ve, oye o siente. */ si: string; orden: string; puntos: { t: string; /** Lo que no hay que hacer. */ no?: true }[]; ultimo?: string; fuente: { n: string; url: string } }
 
-export const REVISADO = "2026-12-23";
+export const REVISADO = "2026-12-28";
 export const MANDA = "Si Carabineros, Bomberos, la Armada o tu municipalidad te dicen otra cosa, hazles caso.";
 export const ORDENES: Orden[] = [
     {
@@ -69,6 +69,9 @@ export const TELEFONOS = [
     { n: "130", quien: "CONAF", que: "incendios forestales" },
     { n: "137", quien: "Armada", que: "emergencias en el mar" },
 ] as const;
+
+/** Para mujeres que viven violencia o la ven: de 8:00 a medianoche, todos los días (https://www.sernameg.gob.cl/ y https://minmujeryeg.gob.cl/?page_id=3361, leídas el 30-12-2026). */
+export const ORIENTACION_VIOLENCIA = "1455";
 
 /** Dónde se informa si hay una alerta. No existe una fuente abierta que la página pueda leer: se enlaza y no se afirma nada. */
 export const AVISOS = [

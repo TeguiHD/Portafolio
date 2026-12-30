@@ -5,7 +5,11 @@ import { estaGuardado, guarda, indice, plano } from "./guardado";
 import { coordenadas, haciaPunto, mensaje } from "./mensaje";
 import { dejaGuardadas } from "./sin-internet";
 
-/** Lo único de /emergencia que necesita JavaScript: dónde está la persona. Sin React: tiene que bajar y correr en el teléfono más lento. */
+/** Un enlace a una orden la muestra abierta. */
+const abre = () => { const d = document.getElementById(location.hash.slice(1)); if (d instanceof HTMLDetailsElement) d.open = true; };
+addEventListener("hashchange", abre); abre();
+
+/** Lo demás es dónde está la persona. Sin React: tiene que bajar y correr en el teléfono más lento. */
 type Hijo = Node | string | false | null | undefined;
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string | boolean | ((e: Event) => void)> = {}, ...hijos: Hijo[]): HTMLElementTagNameMap[K] {
     const e = document.createElement(tag);

@@ -18,10 +18,10 @@ export interface Ficha {
 }
 /** Se entra por lo que está pasando, no por materia. El orden de cada lista es el de urgencia. */
 export const ENTRADAS: { id: string; t: string; fichas: string[]; ademas?: [string, string][]; /** Qué decir mientras ninguna de sus fichas esté publicada. */ falta?: string }[] = [
-    { id: "herido", t: "Alguien está herido o enfermo", fichas: ["no-respira", "se-atora", "sangra-mucho", "infarto-o-acv", "asma-azucar-alergia", "se-quemo", "se-intoxico"], falta: "Llama al 131. Las fichas de primeros auxilios se publican cuando las lea alguien que trabaje en urgencias." },
+    { id: "herido", t: "Alguien está herido o enfermo", fichas: ["no-respira", "se-atora", "sangra-mucho", "infarto-o-acv", "asma-azucar-alergia", "se-quemo", "se-intoxico"], falta: "Llama al 131." },
     { id: "animo", t: "Alguien no da más", fichas: ["crisis-de-salud-mental"], falta: "Llama al *4141, gratis y a toda hora. Si hay peligro ahora, al 131." },
-    { id: "temblo", t: "Tembló, hay fuego o huele a gas", fichas: ["terremoto-y-tsunami", "gas-de-la-estufa"], ademas: [["/emergencia", "Incendio, aluvión, volcán o humo"]] },
-    { id: "luz", t: "No hay luz, señal o calefacción", fichas: ["avisar-sin-red", "baterias", "radio", "fogata", "combustible"] },
+    { id: "temblo", t: "Tembló, hay fuego o huele a gas", fichas: ["terremoto-y-tsunami", "gas-de-la-estufa"], ademas: [["tel:132", "Huele a gas: salgan primero y llamen a Bomberos, 132"], ["/emergencia", "Incendio, aluvión, volcán o humo"]] },
+    { id: "luz", t: "No hay luz ni señal", fichas: ["avisar-sin-red", "baterias", "radio", "fogata", "combustible"] },
     { id: "afuera", t: "Estoy perdido o a la intemperie", fichas: ["orientarse", "nudos"] },
     { id: "agua", t: "Falta agua o comida", fichas: ["agua-para-tomar", "cazar-y-pescar", "cazar"] },
     { id: "violencia", t: "Hay violencia cerca", fichas: ["multitud", "arma-encontrada", "drones"] },

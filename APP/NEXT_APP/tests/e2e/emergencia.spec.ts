@@ -64,3 +64,8 @@ for (const ancho of [320, 390, 768, 1280]) test(`a ${ancho} px cabe, y lo que se
     await conPunto(context, DENTRO); await page.setViewportSize({ width: ancho, height: 800 }); await page.goto("/emergencia"); await boton(page).click(); await expect(page.locator(".pts li")).toHaveCount(3); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     expect(await page.locator("button:visible, .boton:visible, summary, .tel a, .llama a:visible, select").evaluateAll((l) => l.filter((x) => x.getBoundingClientRect().height < 44).map((x) => x.textContent))).toEqual([]);
 });
+
+test("un enlace a una orden la muestra abierta", async ({ page }) => {
+    await page.goto("/emergencia#incendio"); await expect(page.locator("#incendio")).toHaveAttribute("open", ""); await expect(page.locator("#incendio ul")).toBeInViewport(); await expect(page.locator("details[open]")).toHaveCount(1);
+    await page.evaluate(() => { location.hash = "#humo"; }); await expect(page.locator("#humo")).toHaveAttribute("open", ""); await expect(page.locator("details[open]"), "una abierta a la vez").toHaveCount(1);
+});

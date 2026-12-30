@@ -34,6 +34,6 @@ export function documento({ nonce, sitio, tarjeta }: { nonce: string; sitio: str
 <div id="cerca"><p>Los planos oficiales de tsunami están en <a href="https://geoportal.cl/geoportal/catalog/35413/amenaza-por-tsunami">el Geoportal de Chile</a> y en tu municipalidad.</p></div>
 <h2>¿Hay una alerta?</h2><p>Esta página no lo sabe: se informa en los sitios de abajo. Sin luz, los mensajes pueden no llegar. Si ves fuego, brasas o humo denso, no los esperes.</p><ul class="tel">${AVISOS.map((a) => `<li><a href="${a.url}"><span>${e(a.n)} <span>${e(a.que)}</span></span></a></li>`).join("")}</ul>
 <h2 id="kit">Antes de que pase</h2><ul class="tel"><li><a href="/emergencia/kit"><span>Arma tu kit <span>cuánta agua y qué falta en tu casa</span></span></a></li><li><a href="/manual"><span>Guarda el manual <span>qué hacer sin luz ni señal</span></span></a></li></ul>
-</main><footer class="pie"><p>Las órdenes son de SENAPRED, revisadas el ${fecha(REVISADO)}. Esta página no es oficial.</p><p><a href="/mapa">Qué está pasando en Chile</a></p></footer>
+</main><footer class="pie"><p>Las órdenes son de SENAPRED, leídas en su sitio el ${fecha(REVISADO)}. Esta página no es oficial.</p><p><a href="/mapa">Qué está pasando en Chile</a></p></footer>
 <nav class="llama" aria-label="Llamar">${TELEFONOS.slice(0, 3).map((t) => `<a href="tel:${t.n}"><b>${t.n}</b>${e(t.quien)}</a>`).join("")}</nav></body></html>`;
 }
