@@ -62,6 +62,7 @@ test("por la conexión directa de un juego, nadie puede ahogar a otro con mensaj
 
 test("ningún contador anota la dirección legible de quien visita", () => {
     const archivos = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((x) => (x.isDirectory() ? (x.name === "generated" ? [] : archivos(`${d}/${x.name}`)) : /\.tsx?$/.test(x.name) ? [`${d}/${x.name}`] : [])), malos: string[] = [];
-    for (const f of archivos("src")) for (const m of readFileSync(f, "utf8").matchAll(/checkRateLimit\([^;\n]*/g)) if (/\$\{(?:claveUsoIp|claveIp|ipCliente|origenLimite|redLimite|redDe|ip\w*)\b(?!Hash|ParaUso)/.test(m[0]) && !/\$\{ip(?:Hash|ParaUso)/.test(m[0])) malos.push(`${f}: ${m[0].slice(0, 120)}`);
+    // También cuando la clave se arma antes, en una variable: así se escapó una (secureApiEndpoint).
+    for (const f of archivos("src")) { const t = readFileSync(f, "utf8"); if (/RateLimit\(/.test(t)) for (const m of t.matchAll(/`[\w-]+:[^`]*`/g)) if (/\$\{(?:[\w.]+\.)?(?:claveUsoIp|claveIp|ipCliente|origenLimite|redLimite|redDe|ip(?:Address|Raw)?)\b/.test(m[0])) malos.push(`${f}: ${m[0].slice(0, 120)}`); }
     expect(malos).toEqual([]); expect(readFileSync("src/proxy.ts", "utf8")).toContain("claveLimiteProxy(huellaDe(");
 });

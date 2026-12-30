@@ -15,6 +15,7 @@
 
 import 'server-only'
 import { ipCliente } from "@/lib/ip-cliente";
+import { claveUsoIp, huellaDe } from "@/lib/ip-uso";
 import { NextRequest, NextResponse } from 'next/server'
 import { headers } from 'next/headers'
 import { auth } from '@/lib/auth'
@@ -180,7 +181,7 @@ export async function secureApiEndpoint(
     
     // ===== 3. RATE LIMITING =====
     if (options.rateLimit) {
-        const rateLimitKey = `api:${context.ipAddress}:${request.nextUrl.pathname}`
+        const rateLimitKey = `api:${huellaDe(claveUsoIp(context.ipAddress))}:${request.nextUrl.pathname}`
         const rateCheck = await checkDistributedRateLimit(
             rateLimitKey,
             options.rateLimit.limit,
