@@ -186,6 +186,13 @@
 .ix-parecidos li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding: 12px 4px; border-bottom: 1px solid var(--linea); }
 .ix-parecidos b { font-weight: 600; overflow-wrap: anywhere; }
 .ix-parecidos span { color: var(--mut); font-size: 15px; }
+.ix-buscar { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
+.ix-buscar li { border-bottom: 1px solid var(--linea); }
+.ix-buscar a { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 2px 20px; min-height: 48px; padding: 12px 4px; color: inherit; text-decoration: none; }
+.ix-buscar b { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.ix-buscar span { color: var(--mut); font-size: 15px; }
+.ix-buscar a:hover { background: var(--sup); }
+.ix-nombre-dice a { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 900px) {
   .ix-cab-rejilla, .ix-dos, .ix-categorias { grid-template-columns: minmax(0, 1fr); }

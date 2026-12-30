@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { MAX_PARECIDOS, parecidos, partirDominio } from "../../src/lib/tools/dominio-parecidos";
 import { resumirCorreo, type DatosDominio } from "../../src/lib/tools/dominio-correo";
+import { busquedasDe } from "../../src/lib/tools/dominio-buscar";
 import { cargarServidor, redisFalso } from "./servidor-de-prueba";
 import { MAX_CONSULTAS, revisarDominio, type Preguntas } from "../../src/lib/tools/dominio-revision";
 
@@ -88,4 +89,8 @@ test("la ruta rechaza lo que no es un dominio, no repite preguntas y pone un top
     const estados: number[] = []; for (let i = 0; i < 6; i++) estados.push((await pide("ejemplo.cl")).status);
     expect(estados).toEqual([200, 200, 200, 200, 429, 429]);
     expect([...redis.cuentas.keys()].join(), "la IP no queda escrita").not.toContain("203.0.113");
+});
+test("las búsquedas en Google llevan solo un dominio: nada que cambie la consulta", () => {
+    const l = busquedasDe("ñandú.cl"); expect(l.length).toBe(4); for (const b of l) expect(new URL(b.url).origin).toBe("https://www.google.com");
+    for (const x of ["", "a", "ejemplo.cl OR site:otro.cl", 'x".cl', "ejemplo.cl)", "-ejemplo.cl", "a".repeat(260)]) expect(busquedasDe(x), x).toEqual([]);
 });

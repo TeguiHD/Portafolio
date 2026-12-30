@@ -6,7 +6,7 @@ import { NoSePuede, type Lectura } from "./tipos";
 
 export type { Dato, Lectura } from "./tipos";
 type Clase = "foto" | "oficina" | "pdf" | Medio;
-/** `copia`: si se ofrece la copia limpia. Solo los tipos que pasaron su examen a ciegas (fotos, Word, PowerPoint y audio): de los demás se muestra lo que traen. */
+/** `copia`: si se ofrece la copia limpia. Solo los tipos que pasaron su examen a ciegas (fotos, Word, PowerPoint, audio y video MP4, MOV, MKV y WebM): de los demás se muestra lo que traen. */
 export interface Leido { archivo: File; clase: Clase | null; copia: boolean; lectura: Lectura | null; dichos: string[]; falla: string; consejo?: string }
 
 const HEIC = "image/heic", FOTOS = ["image/jpeg", "image/png", "image/webp", HEIC], MB = 1024 * 1024, TOPE = 150 * MB, TOPE_MEDIO = 4096 * MB;
@@ -66,7 +66,8 @@ export async function leerArchivo(archivo: File, avanza?: (texto: string) => voi
             try { lectura.avisos.unshift(...await tapados(b, avanza)); } catch { lectura.avisos.push("No se pudo revisar si hay texto tapado."); }
             return { archivo: f, clase, copia: false, lectura, dichos: enPalabras(lectura, false), falla: "" };
         }
-        const m = await import("./medios"), lectura = await m.leerMedio(f, clase); return { archivo: f, clase, copia: await m.soloSonido(f, clase), lectura, dichos: enPalabras(lectura, true), falla: "" };
+        const m = await import("./medios"), lectura = await m.leerMedio(f, clase); return { archivo: f, clase, // AVI y OGG con imagen nunca entraron en un examen.
+            copia: clase === "mp4" || clase === "mkv" || await m.soloSonido(f, clase), lectura, dichos: enPalabras(lectura, true), falla: "" };
     } catch (e) { return no(queFalla(e)); }
 }
 

@@ -40,3 +40,8 @@ test("cabe en 320 px con nombres largos", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });
+test("las búsquedas de Google van escritas con el dominio revisado y toda la fila es el enlace", async ({ page }) => {
+    await revisa(page, { json: HALLADO }); const l = page.locator(".ix-buscar a"); await expect(l).toHaveCount(4);
+    const q = await l.evaluateAll((a) => a.map((x) => new URL((x as HTMLAnchorElement).href).searchParams.get("q")!)); expect(q[0]).toMatch(/^site:ejemplo\.cl \(filetype:pdf OR /); expect(q[3]).toBe('"ejemplo.cl" -site:ejemplo.cl');
+    for (const a of await l.all()) { await expect(a).toHaveAttribute("rel", "noopener noreferrer"); expect((await a.boundingBox())!.height).toBeGreaterThanOrEqual(44); }
+});

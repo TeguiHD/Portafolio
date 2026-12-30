@@ -1268,7 +1268,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
             },
             {
                 title: "Descarga la copia limpia",
-                body: "Para fotos, Word, PowerPoint y audio. Lo que se ve y se oye queda igual. Antes de entregar la copia, la herramienta la vuelve a leer: si algo quedó, no la entrega.",
+                body: "Para fotos, Word, PowerPoint, audio y video MP4, MOV, MKV y WebM. Lo que se ve y se oye queda igual. Antes de entregar la copia, la herramienta la vuelve a leer: si algo quedó, no la entrega.",
             },
         ],
         useCases: [
@@ -1288,7 +1288,7 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
         faq: [
             {
                 question: "¿Por qué no limpia un PDF, un Excel ni un video?",
-                answer: "Porque todavía se le escapan cosas. Antes de publicar cada tipo se prueba con archivos que nadie de la herramienta vio: tienen que salir todos limpios. Fotos, Word, PowerPoint y audio lo lograron; PDF, Excel, OpenDocument y video, no. De esos muestra lo que encuentra, y puede haber más.",
+                answer: "Porque todavía se le escapan cosas. Antes de publicar cada tipo se prueba con archivos que nadie de la herramienta vio: tienen que salir todos limpios. Fotos, Word, PowerPoint, audio y video lo lograron; PDF, Excel y OpenDocument, no. De esos muestra lo que encuentra, y puede haber más.",
             },
             {
                 question: "¿Qué cambia en la copia?",

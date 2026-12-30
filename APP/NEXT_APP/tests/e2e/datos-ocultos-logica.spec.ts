@@ -1,3 +1,4 @@
+import { leerArchivo } from "../../src/lib/tools/metadatos-archivo";
 import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
 import { PDFDocument, type PDFFont, PDFName, PDFOperator, type PDFPage, PDFString, StandardFonts, degrees, rgb } from "@cantoo/pdf-lib";
@@ -45,12 +46,15 @@ test("video y audio: dice lo que traen, la copia no trae nada y el contenido que
     for (const [q, b] of [["mp4", mp4()], ["mkv", mkv()]] as const) expect((await limpiarMedio(blob(b), q)).size, q).toBe(b.length);
 });
 
-test("la copia limpia se ofrece solo si es sonido: un M4A sí; un MP4 con imagen, con subtítulos o un OGG con video, no", async () => {
+test("distingue el sonido solo del video, y ofrece la copia limpia de los tipos que pasaron su examen", async () => {
     const pista = (t: string) => caja("trak", caja("mdia", caja("hdlr", Buffer.alloc(8), t, Buffer.alloc(13)))), arma = (...t: string[]) => new Blob([new Uint8Array(junta(caja("ftyp", "M4A ", de32(0)), caja("mdat", SONIDO), caja("moov", ...t.map(pista), caja("udta", caja("meta", de32(0), caja("hdlr", Buffer.alloc(8), "mdir", Buffer.alloc(13)))))))]);
     expect(await soloSonido(arma("soun"), "mp4")).toBe(true);
     for (const t of [["soun", "vide"], ["vide"], ["soun", "text"], ["soun", "sbtl"], []]) expect(await soloSonido(arma(...t), "mp4"), t.join("+")).toBe(false);
     const hoja = (marca: string, cuerpo: string) => junta("OggS", [0, marca === "abre" ? 2 : 0], Buffer.alloc(20), [1, cuerpo.length], cuerpo), ogg = (...c: string[]) => new Blob([new Uint8Array(junta(...c.map((x) => hoja("abre", x)), hoja("sigue", "OpusTags")))]);
     expect(await soloSonido(ogg("OpusHead\x01"), "ogg")).toBe(true); expect(await soloSonido(ogg("OpusHead\x01", "\x80theora\x03\x02"), "ogg")).toBe(false); expect(await soloSonido(ogg("fishead\0\x03"), "ogg")).toBe(false);
+    // El video pasó su examen en MP4, MOV, MKV y WebM. Un OGG con imagen nunca se probó: se muestra y nada más.
+    const da = async (b: Blob, n: string) => (await leerArchivo(new File([b], n))).copia;
+    expect(await da(arma("vide", "soun"), "a.mp4")).toBe(true); expect(await da(blob(mkv()), "a.mkv")).toBe(true); expect(await da(ogg("OpusHead\x01", "\x80theora\x03\x02"), "a.ogv")).toBe(false);
     for (const q of ["mp3", "wav", "aiff", "flac"] as const) expect(await soloSonido(new Blob(["x"]), q)).toBe(true);
     for (const q of ["mkv", "avi"] as const) expect(await soloSonido(new Blob(["x"]), q)).toBe(false);
 });

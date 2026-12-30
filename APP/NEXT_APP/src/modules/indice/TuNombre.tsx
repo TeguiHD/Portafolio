@@ -1,4 +1,5 @@
 import type { RevisionDominio } from "@/lib/tools/dominio-revision";
+import { busquedasDe } from "@/lib/tools/dominio-buscar";
 import { Copiar } from "./Cliente";
 
 const CORREO = {
@@ -43,6 +44,11 @@ export function TuNombre({ r, id }: { r: RevisionDominio; id: string }) {
                 </p>
                 {r.parecidos.length > 0 && <ul className="ix-parecidos">{r.parecidos.map((p) => <li key={p.dominio}><b translate="no">{p.dominio}</b><span>{p.mismosServidores ? "Usa tus mismos servidores: puede ser tuyo" : p.motivo}</span></li>)}</ul>}
                 {r.parecidos.some((p) => p.dominio.endsWith(".cl") && !p.mismosServidores) && <p className="ix-enlaces"><a className="enlace-ir" href="https://www.nic.cl/normativa/reglamentacion.html" target="_blank" rel="noopener noreferrer">Cómo se reclama un .cl en NIC Chile</a></p>}
+            </section>
+            <section aria-labelledby={`${id}-google`}>
+                <h2 id={`${id}-google`}>Qué muestra Google de tu sitio</h2>
+                <p className="ix-nombre-dice">Cada línea abre la búsqueda en Google. Si aparece algo que no debía estar a la vista, primero sácalo de tu sitio y después <a href="https://search.google.com/search-console/removals" target="_blank" rel="noopener noreferrer">pide que lo quite</a>.</p>
+                <ul className="ix-buscar">{busquedasDe(r.dominio).map((b) => <li key={b.que}><a href={b.url} target="_blank" rel="noopener noreferrer"><b>{b.que}</b><span>{b.para}</span></a></li>)}</ul>
             </section>
         </>
     );

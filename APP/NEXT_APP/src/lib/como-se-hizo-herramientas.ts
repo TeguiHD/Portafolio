@@ -282,7 +282,7 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
         para: "Saber qué cuenta un archivo de ti (dónde, cuándo, tu nombre, tu empresa, con qué equipo) antes de mandarlo, y bajar una copia sin esos datos si es una foto, un Word, un PowerPoint o un audio.",
         reviso: "La estructura Exif de CIPA, los bloques de JPEG, PNG y WebP, el formato abierto de Office (ECMA-376), las cajas de MP4, los elementos de Matroska, las etiquetas de MP3 y x-ray, de Free Law Project, que busca en PDF judiciales los tachados que no tapan.",
         funciona: "Corre en tu navegador y trabaja sobre los bytes: quita los datos sin recomprimir la imagen ni el sonido. Antes de entregar la copia la vuelve a leer: si quedara algún dato, no la entrega. En un PDF busca además el texto que sigue debajo de un rectángulo negro.",
-        comprueba: "Un modelo que no vio el programa llenó de datos cientos de archivos, y cada examen se corrió una sola vez. Word terminó en 16 de 16; PowerPoint y audio, en 12 de 12. Excel llegó a 14 de 16, PDF a 13 y video a 10: de esos solo se muestra lo que traen.",
+        comprueba: "Un modelo que no vio el programa llenó de datos cientos de archivos, y cada examen se corrió una sola vez. Word y video terminaron en 16 de 16; PowerPoint y audio, en 12 de 12. En el último, Excel quedó en 11 de 16, PDF en 10 y OpenDocument en 9: de esos solo se muestra lo que traen.",
         fuentes: [
             { nombre: "Estándares de CIPA (Exif, DC-008)", url: "https://www.cipa.jp/e/std/std-sec.html" },
             { nombre: "ITU-T T.81: JPEG (copia del W3C)", url: "https://www.w3.org/Graphics/JPEG/itu-t81.pdf" },

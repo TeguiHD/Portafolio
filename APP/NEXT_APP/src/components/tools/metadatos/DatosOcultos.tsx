@@ -151,7 +151,7 @@ export function DatosOcultos() {
                     <ul className="mt-avisos">{lectura.avisos.map((a) => <li key={a}>{a}</li>)}</ul>
                 </div>
             ) : null}
-            {soloVer ? <p className="cl-nota">De este tipo de archivo no entrego copia limpia: en las pruebas, a veces quedaba algún dato.{leido.consejo ? ` ${leido.consejo}` : ""}</p> : null}
+            {soloVer ? <p className="cl-nota">De este tipo de archivo no entrego copia limpia: todavía no pasa todas las pruebas.{leido.consejo ? ` ${leido.consejo}` : ""}</p> : null}
             <div className="md-fila-acciones">
                 {soloVer ? null : <Accion principal disabled={!lectura} aria-disabled={!!ocupado || undefined} onClick={() => void sacar("una")}>Descargar copia limpia</Accion>}
                 {copias > 1 || (copias > 0 && soloVer) ? <Accion aria-disabled={!!ocupado || undefined} onClick={() => void sacar("todas")}>{copias > 1 ? `Descargar las ${copias} limpias (ZIP)` : `Descargar limpio ${corto(leidos.find((l) => l.copia)!.archivo.name)}`}</Accion> : null}

@@ -605,7 +605,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         slug: "metadatos",
         title: "Ver y Borrar los Metadatos de un Archivo: Foto, Word o PDF",
         description:
-            "Mira qué dice un archivo de ti: lugar, autor, empresa y texto tapado que se puede copiar. Limpia fotos, Word, PowerPoint y audio sin subirlos.",
+            "Mira qué dice un archivo de ti: lugar, autor, empresa y texto tapado que se puede copiar. Limpia fotos, video, audio, Word y PowerPoint sin subirlos.",
         h1: "Datos ocultos de un archivo",
         primaryKeyword: "borrar metadatos de un archivo",
         secondaryKeywords: [
