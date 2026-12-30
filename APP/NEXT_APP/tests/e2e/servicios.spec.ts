@@ -50,6 +50,8 @@ test("el índice de servicios lleva a cada uno", async ({ page }) => {
     // Cada fila es un enlace con el nombre del servicio y lo que se gana, dicho para una persona.
     for (const s of SERVICIOS) await expect(page.locator(".sv-filas a", { hasText: s.nombre })).toHaveAttribute("href", `/servicios/${s.slug}`);
     await expect(page.locator("main")).not.toContainText("¿Quién");
+    // Quien termina la lista tiene el paso siguiente ahí mismo, y no solo en la barra.
+    await expect(page.locator("main").getByRole("link", { name: "Cuéntame qué necesitas" })).toHaveAttribute("href", "/contacto#hablemos-nuevo");
 });
 
 test("lo primero después de la respuesta es el caso real, con sus pantallas", async ({ page }) => {

@@ -34,16 +34,19 @@ export function ListaServicios({ servicios }: { servicios: { slug: string; nombr
 
     return (
         <div className="sv-indice" ref={caja}>
-            <ul className="sv-filas" onPointerLeave={() => { atento.current = false; }}>
-                {servicios.map((s, k) => (
-                    <li key={s.slug} data-activa={k === sel ? "" : undefined}>
-                        <Link href={`/servicios/${s.slug}`} onPointerEnter={() => elegir(k)} onFocus={() => elegir(k)} onBlur={() => { atento.current = false; }}>
-                            <span className="sv-fila-nombre">{s.nombre}</span>
-                            <span className="sv-fila-gana">{s.gana}</span>
-                        </Link>
-                    </li>
-                ))}
-            </ul>
+            <div>
+                <ul className="sv-filas" onPointerLeave={() => { atento.current = false; }}>
+                    {servicios.map((s, k) => (
+                        <li key={s.slug} data-activa={k === sel ? "" : undefined}>
+                            <Link href={`/servicios/${s.slug}`} onPointerEnter={() => elegir(k)} onFocus={() => elegir(k)} onBlur={() => { atento.current = false; }}>
+                                <span className="sv-fila-nombre">{s.nombre}</span>
+                                <span className="sv-fila-gana">{s.gana}</span>
+                            </Link>
+                        </li>
+                    ))}
+                </ul>
+                <p className="sv-acciones"><Link className="boton lleno" href="/contacto#hablemos-nuevo">Cuéntame qué necesitas</Link></p>
+            </div>
             <div className="sv-escena"><EsquinaViva sel={servicios[sel]!.local} onElegir={(l) => { if (l !== servicios[sel]!.local) elegir(servicios.findIndex((s) => s.local === l)); }} sizes={TAMANOS} /></div>
         </div>
     );
