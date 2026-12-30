@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { armarEnsayos, practica } from "../../src/modules/investigacion/hmi/ensayo";
-import { LINEAS, TEMAS } from "../../src/lib/investigacion";
+import { CORTAS, LINEAS, TEMAS } from "../../src/lib/investigacion";
 import { ALARMAS } from "../../src/modules/investigacion/hmi/textos";
 
 /** /investigacion en el navegador: el experimento completo, la planta con su PLC y la línea con clave. */
@@ -30,6 +30,9 @@ test.describe("/investigacion", () => {
         // Cada estudio una sola vez, bajo su tema, y la fila entera lleva a él.
         expect((await page.locator(".ie-temas a").evaluateAll((a) => a.map((x) => x.getAttribute("href")!))).sort()).toEqual([...LINEAS.map((l) => l.ruta), "/investigacion/senales"].sort());
         await expect(page.locator(".ie-temas h2")).toHaveText(TEMAS.map((t) => t.nombre));
+        // Al llegar se ven las de peso; las cortas se abren de un toque y siguen siendo enlaces.
+        await expect(page.locator(".ie-temas a:visible")).toHaveCount(TEMAS.flatMap((t) => t.rutas).length);
+        await page.getByText(`Otras ${CORTAS.length + 1} pruebas cortas`).click(); await expect(page.locator(".ie-temas a:visible")).toHaveCount(LINEAS.length + 1);
         const mapa = await (await request.get("/sitemap.xml")).text(), llms = await (await request.get("/llms.txt")).text();
         for (const t of [mapa, llms]) { for (const l of LINEAS) expect(t).toContain(l.ruta); expect(t).not.toContain("/investigacion/senales"); }
     });
@@ -229,11 +232,11 @@ test("la lista: la figura acompaña a la fila señalada sin mover nada, y en el 
     const letra = (que: string) => page.locator(que).first().evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
     expect(await letra(".ie-tema h2")).toBeLessThan(await letra(".ie-tema h3"));
     const filas = page.locator(".ie-temas a"), figura = page.locator(".ie-figura[data-ve]"), alto = () => page.evaluate(() => document.documentElement.scrollHeight), antes = await alto();
-    for (const i of [2, 9, 15]) {
+    for (const i of [2, 7, 10]) {
         await filas.nth(i).focus(); await expect(figura).toHaveCount(1); await expect(figura).toBeInViewport();
         await expect(figura.locator("> p")).toHaveText((await filas.nth(i).locator("p").textContent())!); expect(await alto()).toBe(antes);
     }
-    const destino = (await filas.nth(15).getAttribute("href"))!; await figura.click(); await expect(page).toHaveURL(new RegExp(`${destino}$`));
+    const destino = (await filas.nth(10).getAttribute("href"))!; await figura.click(); await expect(page).toHaveURL(new RegExp(`${destino}$`));
     await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/investigacion");
     await expect(page.locator(".ie-lado")).toBeHidden(); const p = filas.first().locator("p"); expect((await p.boundingBox())!.height).toBeGreaterThan(20);
 });

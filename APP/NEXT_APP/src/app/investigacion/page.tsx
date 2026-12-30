@@ -6,7 +6,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_URL } from "@/lib/seo/metadata";
-import { lineaDe, LINEAS, TEMAS } from "@/lib/investigacion";
+import { CORTAS, lineaDe, LINEAS, TEMAS } from "@/lib/investigacion";
 import { IndiceEstudios, type Tema } from "@/modules/investigacion/IndiceEstudios";
 import { IncendioChico } from "@/modules/investigacion/incendio/Chico";
 import { RelavesChico } from "@/modules/investigacion/relaves/Chico";
@@ -44,7 +44,7 @@ import { compartir } from "@/lib/seo/compartir";
 
 /** /investigacion: preguntas con una prueba que cualquiera puede hacer. */
 const TITULO = "Investigación: pruebas que puedes hacer tú";
-const DESCRIPCION = "Veintiún estudios que corren en tu navegador: envenena un modelo, enséñale a leer con ruido, engaña a una red neuronal y opera una planta. Con sus datos.";
+const DESCRIPCION = "Incendios, relaves, terremotos, agua, teclados e inteligencia artificial: preguntas con una prueba que corre en tu navegador, sus datos y sus límites.";
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },
@@ -109,9 +109,10 @@ const FIGURAS: Record<string, ReactNode> = {
     "/investigacion/veneno": <VenenoChico />,
 };
 FIGURAS["/investigacion/senales"] = <Huellas />;
-/** Las abiertas van por tema. La reservada se cuenta en «Lo que dejas ver», sin precargarla: es una página privada. */
-const GRUPOS: Tema[] = TEMAS.map((t) => ({ nombre: t.nombre, filas: t.rutas.map(lineaDe).map(({ ruta, pregunta, resumen }) => ({ ruta, pregunta, resumen })) }));
-GRUPOS[3]!.filas.push({ ruta: "/investigacion/senales", pregunta: "¿Qué dejan ver tus manos?", resumen: "Cuánto se adivina de un PIN por las marcas en el vidrio, y qué tiene de propio el trazo de tu letra. Se abre con una clave que se pide." });
+const filasDe = (rutas: readonly string[]) => rutas.map(lineaDe).map(({ ruta, pregunta, resumen }) => ({ ruta, pregunta, resumen }));
+/** La reservada va al final de las cortas, sin precargarla: es una página privada. */
+const GRUPOS: Tema[] = TEMAS.map((t) => ({ nombre: t.nombre, filas: filasDe(t.rutas) })), OTRAS = filasDe(CORTAS);
+OTRAS.push({ ruta: "/investigacion/senales", pregunta: "¿Qué dejan ver tus manos?", resumen: "Cuánto se adivina de un PIN por las marcas en el vidrio, y qué tiene de propio el trazo de tu letra. Se abre con una clave que se pide." });
 
 export default function Investigacion() {
     return (
@@ -124,7 +125,7 @@ export default function Investigacion() {
                         <h1 id="inv-titulo"><span className="linea-r"><span>Investigación</span></span></h1>
                         <p className="jg-lead" data-sube="" style={{ "--i": 1 } as CSSProperties}>Preguntas con una prueba que puedes hacer tú, sus datos y sus límites.</p>
                     </div>
-                    <IndiceEstudios temas={GRUPOS} figuras={Object.fromEntries(GRUPOS.flatMap((g) => g.filas).map((f) => [f.ruta, FIGURAS[f.ruta]]))} />
+                    <IndiceEstudios temas={GRUPOS} otras={OTRAS} figuras={Object.fromEntries([...GRUPOS.flatMap((g) => g.filas), ...OTRAS].map((f) => [f.ruta, FIGURAS[f.ruta]]))} />
                 </section>
                 <section id="metodo" className="plano" aria-labelledby="inv-metodo">
                     <Vista className="ancho jg-texto">

@@ -83,7 +83,7 @@ test.describe("texto invisible", () => {
     });
 });
 
-test("cada estudio abierto está en un solo tema de /investigacion", async () => {
-    const { LINEAS, TEMAS } = await import("../../src/lib/investigacion");
-    expect(TEMAS.flatMap((t) => t.rutas).sort()).toEqual(LINEAS.map((l) => l.ruta).sort());
+test("cada estudio abierto está una sola vez en /investigacion, a la vista o entre las pruebas cortas", async () => {
+    const { CORTAS, LINEAS, TEMAS } = await import("../../src/lib/investigacion");
+    expect([...TEMAS.flatMap((t) => t.rutas), ...CORTAS].sort()).toEqual(LINEAS.map((l) => l.ruta).sort());
 });

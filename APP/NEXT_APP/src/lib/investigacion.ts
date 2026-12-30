@@ -86,12 +86,13 @@ export const LINEAS: LineaInvestigacion[] = [
         resumen: "Once estudios de Anthropic, OpenAI, METR y otros, contados en simple: qué midieron, qué encontraron y qué no se puede concluir.",
     },
 ];
-/** Cómo se ordenan en /investigacion: por la pregunta que responden, y en cada tema lo más nuevo primero. */
+/** Lo que se ve al llegar a /investigacion: por la pregunta que responden, y en cada tema lo más nuevo primero. */
 export const TEMAS: readonly { nombre: string; rutas: readonly string[] }[] = [
-    { nombre: "¿Se puede saber antes?", rutas: ["incendio", "relaves", "terremotos", "pizza"] },
+    { nombre: "¿Se puede saber antes?", rutas: ["incendio", "relaves", "terremotos"] },
     { nombre: "Mirar desde el satélite", rutas: ["bofedal", "territorio"] },
-    { nombre: "Por dentro de una IA", rutas: ["idiomas", "veneno", "subliminal", "acertijo", "adivinar", "aprende", "ruido", "invisible", "lecturas"] },
-    { nombre: "Lo que dejas ver", rutas: ["teclado", "huella"] },
-    { nombre: "Personas y máquinas", rutas: ["hora", "calibracion", "hmi", "hmi/planta"] },
+    { nombre: "Lo que no se nota", rutas: ["teclado", "invisible", "idiomas"] },
+    { nombre: "Personas y máquinas", rutas: ["hora", "hmi", "hmi/planta"] },
 ].map((t) => ({ ...t, rutas: t.rutas.map((r) => `/investigacion/${r}`) }));
+/** Las que repiten un estudio ajeno o se contestan en un minuto: van plegadas al final para que no tapen a las demás. */
+export const CORTAS: readonly string[] = ["aprende", "ruido", "veneno", "subliminal", "acertijo", "adivinar", "calibracion", "huella", "pizza", "lecturas"].map((r) => `/investigacion/${r}`);
 export const lineaDe = (ruta: string): LineaInvestigacion => LINEAS.find((l) => l.ruta === ruta)!;
