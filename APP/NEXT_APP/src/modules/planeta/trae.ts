@@ -1,9 +1,10 @@
 /** Baja y abre los archivos de un lugar. Al servidor solo se le pide el cuadro de 4° (unos 400 km): el punto exacto no sale del equipo. */
 import { abreGz } from "@/lib/abrir-gz";
-import { abre, anual, tesela, vecinas, type Archivo } from "./lector/lector";
+import { abre, type Archivo } from "./lector/lector";
+import { reune, type DelLugar } from "./reune";
 
 export interface Version { base: string; reciente: string }
-export interface DelLugar { lugar: Archivo; reciente: Archivo | null; vecino: Archivo | null }
+export type { DelLugar };
 
 const guardados = new Map<string, Promise<Archivo>>();
 /** Cada archivo se pide una vez. Si falla no se guarda la falla: se puede volver a intentar. */
@@ -14,9 +15,4 @@ export function archivo(ruta: string, v: string): Promise<Archivo> {
     guardados.set(url, p); p.catch(() => guardados.delete(url));
     return p;
 }
-export async function delLugar(lat: number, lon: number, v: Version): Promise<DelLugar> {
-    const k = tesela(lat, lon), [lugar, reciente] = await Promise.all([archivo(`lugar/${k}.gz`, v.base), archivo(`reciente/${k}.gz`, v.reciente).catch(() => null)]);
-    // En la costa el agua por satélite puede estar en el cuadro del lado.
-    const otra = anual("agua", lat, lon, lugar, reciente) ? undefined : vecinas(lat, lon)[0];
-    return { lugar, reciente, vecino: otra ? await archivo(`lugar/${otra}.gz`, v.base).catch(() => null) : null };
-}
+export const delLugar = (lat: number, lon: number, v: Version): Promise<DelLugar> => reune(lat, lon, (ruta) => archivo(ruta, ruta.startsWith("reciente/") ? v.reciente : v.base));

@@ -7,6 +7,7 @@ import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { Esqueleto } from "@/modules/esqueleto/Esqueleto";
 import indice from "@/modules/planeta/datos/indice.json";
 import { Planeta, type IndicePagina } from "@/modules/planeta/pagina/Planeta";
+import { primeraFrase } from "@/modules/planeta/primera";
 import "@/modules/planeta/pagina/pagina.css";
 
 /** /planeta: la historia de cualquier lugar del mundo desde que hay registro, y sus datos para bajar. En Chile, también si cambió el paisaje. */
@@ -30,13 +31,13 @@ const datos = {
     distribution: SERIES.map((k) => ({ "@type": "DataDownload", name: indice.series[k].nombre, encodingFormat: "application/zip", contentUrl: `${SITE_URL}/api/planeta/completo/${k}.zip` })),
 };
 
-export default function Pagina() {
+export default async function Pagina() {
     return (
         <Esqueleto barraQueda>
             <JsonLd schema={breadcrumbSchema(trail)} />
             <JsonLd schema={datos} />
             <main className="pagina-planeta">
-                <Planeta indice={indice as unknown as IndicePagina} migas={<Breadcrumbs trail={trail} />}>
+                <Planeta indice={indice as unknown as IndicePagina} primera={await primeraFrase()} migas={<Breadcrumbs trail={trail} />}>
                 <section className="pl-fuentes">
                     <h2 id="pl-fuentes">De dónde sale cada dato</h2>
                     <dl>

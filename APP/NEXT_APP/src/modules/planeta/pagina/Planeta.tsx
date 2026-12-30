@@ -10,7 +10,7 @@ import { Buscador } from "@/modules/mapa/pagina/Buscador";
 import { BAJANDO } from "@/modules/mapa/pagina/filas";
 import { Indicadores, type Linea } from "@/modules/mapa/pagina/Indicadores";
 import "@/modules/mapa/pagina/mapa.css";
-import { escribeEnlace, INICIO, leeEnlace, traeVista } from "../enlace";
+import { escribeEnlace, INICIO, leeEnlace, NOMBRE_INICIO, traeVista } from "../enlace";
 import type { Indice } from "../lector/csv";
 import type { Archivo, Periodo } from "../lector/lector";
 import { enChile, escrito, nombreDe, type Lista, type Lugar } from "../lugares";
@@ -26,9 +26,10 @@ import { Paisaje, puntoDe, usePaisaje } from "./Paisaje";
 import { CAMBIOS, degradado } from "./pinturas";
 
 export type IndicePagina = Indice & Version & { series: Record<string, Indice["series"][string] & { avisos: string[]; /** Van solo si el lugar está en Chile. */ avisosChile?: string[] }>; entradas: { texto: string; lugar: [number, number] | null; nombre?: string; serie: string; antes: [number, number]; despues: [number, number] }[] };
-const ULTIMA = "planeta-version", SANTIAGO: Lugar = { nombre: "Santiago", ...INICIO.en! }, TODO = "todo el planeta";
+const ULTIMA = "planeta-version", SANTIAGO: Lugar = { nombre: NOMBRE_INICIO, ...INICIO.en! }, TODO = "todo el planeta";
 type Cargado = { de: Lugar; datos: DelLugar } | { de: null; planeta: Archivo };
 const lugarEn = (lat: number, lon: number, nombre = ""): Lugar => (lat === SANTIAGO.lat && lon === SANTIAGO.lon ? SANTIAGO : { nombre, lat, lon });
+const igual = (a: Periodo, b: Periodo) => a.de === b.de && a.a === b.a;
 const DICE = { si: "Cambió", quizas: "Quizás", no: "Igual" } as const;
 /** Lo que se mide en casi todas partes: ocupa su lugar mientras llegan los datos. */
 const ESPERAN: readonly Id[] = ["temperatura", "lluvia", "sismos", "agua"];
@@ -37,7 +38,7 @@ let pedida: Promise<Lista> | null = null;
 const lugares = () => (pedida ??= fetch("/planeta/lugares.json").then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() as Promise<Lista>; }).catch((e) => { pedida = null; throw e; }));
 
 /** /planeta: el mapa, el buscador y la lista de /mapa, con otra pregunta. Allá, qué pasa ahora; aquí, cuánto cambió ese mismo lugar. */
-export function Planeta({ indice: deFabrica, migas, children }: { indice: IndicePagina; migas: ReactNode; /** Lo que sigue a las descargas. */ children: ReactNode }) {
+export function Planeta({ indice: deFabrica, primera, migas, children }: { indice: IndicePagina; /** Lo que se dice del lugar con que abre, escrito en el servidor. */ primera: string; migas: ReactNode; /** Lo que sigue a las descargas. */ children: ReactNode }) {
     const [indice, setIndice] = useState(deFabrica), [listo, setListo] = useState(false), [leida, setLeida] = useState(false), [lista, setLista] = useState<Lista | null>(null);
     const [en, setEn] = useState<Lugar | null>(SANTIAGO), [[antes, despues], setEpocas] = useState<[Periodo, Periodo]>([INICIO.antes, INICIO.despues]), [ver, setVer] = useState<Id | null>(INICIO.ver);
     const [cargado, setCargado] = useState<Cargado | null>(null), [falla, setFalla] = useState(false), [intento, setIntento] = useState(0), [aviso, setAviso] = useState("");
@@ -103,7 +104,8 @@ export function Planeta({ indice: deFabrica, migas, children }: { indice: Indice
     const visto = paisaje.dicho, delPaisaje: Linea = { id: "paisaje", n: NOMBRES.paisaje, cifra: visto?.cambio ? DICE[visto.cambio] : null, corta: visto?.cambio === "si" ? anios(visto) : visto?.cambio === "quizas" ? "poco claro" : "desde 2017", sin: visto || paisaje.falla ? "Sin datos" : BAJANDO };
     const otras: Linea[] = renglones.length ? renglones.map((r) => ({ ...r, sin: "Sin datos" })) : falla ? [] : (en ? ESPERAN : (["temperatura", "sismos", "fuego"] as const)).map((id) => ({ id, n: NOMBRES[id], cifra: null, corta: "", sin: BAJANDO }));
     const lineas = chile && !falla ? [delPaisaje, ...otras] : otras;
-    const frase = espera || falla ? "" : respuesta(en ? nombre : null, renglones, tiras, dichos, antes), estacion = (id: Id) => todas.find((t) => t.id === id)?.estacion;
+    const deInicio = en === SANTIAGO && igual(antes, INICIO.antes) && igual(despues, INICIO.despues),
+        frase = falla ? "" : espera ? (deInicio ? primera : "") : respuesta(en ? nombre : null, renglones, tiras, dichos, antes), estacion = (id: Id) => todas.find((t) => t.id === id)?.estacion;
 
     return (<>
         <div className="mp pl">

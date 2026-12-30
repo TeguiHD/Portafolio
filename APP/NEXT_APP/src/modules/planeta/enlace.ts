@@ -4,6 +4,8 @@ import { PRIMERO, type Id } from "./tiras";
 
 /** null: todo el planeta. */
 export interface Vista { en: { lat: number; lon: number } | null; antes: Periodo; despues: Periodo; /** La línea abierta; null si están todas cerradas. */ ver: Id | null }
+/** Cómo se llama el lugar con que abre la página. */
+export const NOMBRE_INICIO = "Santiago";
 export const INICIO: Vista = { en: { lat: -33.45, lon: -70.67 }, antes: { de: 1971, a: 1990 }, despues: { de: 2006, a: 2025 }, ver: "temperatura" };
 const VER: readonly string[] = ["paisaje", "temperatura", "lluvia", "sismos", "pozos", "agua", "fuego"] satisfies Id[];
 

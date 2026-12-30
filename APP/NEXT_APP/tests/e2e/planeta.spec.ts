@@ -5,11 +5,16 @@ import { readFileSync } from "node:fs";
 const SIN_DATOS = !process.env.PLANETA_DIR && !process.env.PLAYWRIGHT_BASE_URL?.startsWith("https://");
 const linea = (page: Page, id: string) => page.locator(`.mp-lineas > li[data-de="${id}"]`), boton = (page: Page, id: string) => linea(page, id).locator("h2 > button"), respuesta = (page: Page) => page.locator("#pl-respuesta");
 const campo = (page: Page) => page.getByLabel("Comuna, ciudad o coordenadas"), dibujo = (page: Page) => page.locator(".mp-abierta .pl-dibujo svg");
-const abre = async (page: Page, hash = "") => { await page.goto(`/planeta${hash}`); await expect(respuesta(page)).toContainText(/ [Ee]n |:|^En/, { timeout: 15_000 }); await expect(page.locator(".pl-respuesta .mp-baja")).toHaveCount(0); };
+const abre = async (page: Page, hash = "") => { await page.goto(`/planeta${hash}`); await expect(respuesta(page)).toContainText(/ [Ee]n |:|^En/, { timeout: 15_000 }); await expect(page.locator(".pl-respuesta .mp-baja")).toHaveCount(0); /* La frase de Santiago viene escrita: los datos llegaron cuando la lista ya no los espera. */ await expect(linea(page, "temperatura")).not.toContainText("Bajando", { timeout: 15_000 }); };
 const busca = async (page: Page, t: string) => { await campo(page).fill(t); await campo(page).press("Enter"); };
 
 test.describe("con datos", () => {
     test.beforeEach(async ({ request }) => { test.skip(SIN_DATOS, "falta PLANETA_DIR"); expect((await request.get("/api/planeta/indice.json")).status()).toBe(200); });
+    test("la respuesta de Santiago viene escrita en la página, y es la misma que se calcula con los datos", async ({ page, request }) => {
+        const html = await (await request.get("/planeta")).text(), escrita = /id="pl-respuesta"[^>]*>([^<]+)</.exec(html)?.[1] ?? "";
+        expect(escrita).toMatch(/^En Santiago hace /);
+        await abre(page); expect(await respuesta(page).textContent()).toBe(escrita);
+    });
 
     test("abre con la respuesta para Santiago, sin saltos ni errores", async ({ page }) => {
         const errores: string[] = []; page.on("console", (m) => { if (m.type() === "error") errores.push(m.text()); }); page.on("pageerror", (e) => errores.push(e.message));
