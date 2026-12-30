@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ipCliente } from "@/lib/ip-cliente";
-import { claveUsoIp } from "@/lib/ip-uso";
+import { huellaDe, origenLimite } from "@/lib/ip-uso";
 import { checkRateLimit } from "@/lib/redis";
 import { hayQuienPague } from "./suscripciones.server";
 import { planVisible } from "./ajustes.server";
@@ -12,7 +11,7 @@ export const SIN_SESION = () => mal(401, "Tu sesión terminó. Entra de nuevo co
 export const MUCHAS = () => mal(429, "Van muchos intentos seguidos. Espera unos minutos.");
 
 /** Tope por red, aparte del general del proxy. */
-export const cabeRed = async (r: NextRequest, cuenta: string, limite: number, segundos: number) => (await checkRateLimit(`plan:${cuenta}:${claveUsoIp(ipCliente(r.headers))}`, limite, segundos)).allowed;
+export const cabeRed = async (r: NextRequest, cuenta: string, limite: number, segundos: number) => (await checkRateLimit(`plan:${cuenta}:${huellaDe(origenLimite(r.headers))}`, limite, segundos)).allowed;
 export const cabeCuenta = async (cuentaId: string, cuenta: string, limite: number, segundos: number) => (await checkRateLimit(`plan:${cuenta}:c:${cuentaId}`, limite, segundos)).allowed;
 
 export async function leerCuerpo(r: NextRequest, maximo = 4_000): Promise<Record<string, unknown> | null> {

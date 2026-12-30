@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { cupoDeMensajes } from "../../src/modules/juegos/comun/sala";
 import { portadaDeHtml } from "../../src/modules/pulse/lib/portada-html";
@@ -57,4 +58,10 @@ test("por la conexión directa de un juego, nadie puede ahogar a otro con mensaj
     expect(cupo(3000), "se repone solo").toBe(true);
     // Un juego normal (30 por segundo) no pierde ninguno.
     const normal = cupoDeMensajes(); expect(Array.from({ length: 900 }, (_, i) => normal(i * 33.3)).every(Boolean)).toBe(true);
+});
+
+test("ningún contador anota la dirección legible de quien visita", () => {
+    const archivos = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((x) => (x.isDirectory() ? (x.name === "generated" ? [] : archivos(`${d}/${x.name}`)) : /\.tsx?$/.test(x.name) ? [`${d}/${x.name}`] : [])), malos: string[] = [];
+    for (const f of archivos("src")) for (const m of readFileSync(f, "utf8").matchAll(/checkRateLimit\([^;\n]*/g)) if (/\$\{(?:claveUsoIp|claveIp|ipCliente|origenLimite|redLimite|redDe|ip\w*)\b(?!Hash|ParaUso)/.test(m[0]) && !/\$\{ip(?:Hash|ParaUso)/.test(m[0])) malos.push(`${f}: ${m[0].slice(0, 120)}`);
+    expect(malos).toEqual([]); expect(readFileSync("src/proxy.ts", "utf8")).toContain("claveLimiteProxy(huellaDe(");
 });

@@ -20,9 +20,3 @@ export function ipPermitida(ip: string, familia: number, propia: string | null):
     }
     return ipConInversaPublica({ tipo: "ip", version: familia === 6 ? 6 : 4, ip, inversa: "" });
 }
-
-/** La clave del límite por IP: una IPv6 se agrupa por su /64 (un VPS barato trae millones de direcciones). */
-export function claveIp(ip: string): string {
-    const g = ip.includes(":") ? leerIPv6(ip) : null;
-    return g ? `${g.slice(0, 4).map((x) => x.toString(16)).join(":")}::/64` : ip;
-}

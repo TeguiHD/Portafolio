@@ -7,7 +7,7 @@ import { checkRateLimit } from "@/lib/redis";
 import { logger } from "@/lib/logger";
 import { hasPermission } from "@/lib/permission-check";
 import type { Role } from "@/generated/prisma/client";
-import { claveUsoIp } from "@/lib/ip-uso";
+import { claveUsoIp, huellaDe } from "@/lib/ip-uso";
 import { filaDeVisita } from "@/modules/medidas/fila";
 import { MAX_CUERPO, cabeceraReserva, esDeCentroDeDatos, esNumeroDeVista, ipRecortada, leerCierre, seMide } from "@/modules/medidas/reglas";
 import { origenExterno } from "@/lib/origen-visita";
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
         if (type !== "pageview" && type !== "cierre") return listo(); // Silent ignore
 
         // Rate limiting per IP (OWASP A04 — unrestricted resource consumption). Silent: don't expose rate limit info
-        const cupo = await checkRateLimit(type === "cierre" ? `analytics:cierre:${claveUsoIp(ipRaw)}` : `analytics:${claveUsoIp(ipRaw)}`, type === "cierre" ? 60 : 30, 60);
+        const cupo = await checkRateLimit(type === "cierre" ? `analytics:cierre:${huellaDe(claveUsoIp(ipRaw))}` : `analytics:${huellaDe(claveUsoIp(ipRaw))}`, type === "cierre" ? 60 : 30, 60);
         if (!cupo.allowed) return listo();
 
         if (type === "pageview") await guardarVisita(request, body, ipRaw);

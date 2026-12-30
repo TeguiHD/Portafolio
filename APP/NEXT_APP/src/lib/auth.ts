@@ -19,7 +19,7 @@ import { gastarCodigoRecuperacion } from "@/lib/mfa-cuenta.server"
 import { sanitizeAuthRedirect } from "@/lib/url-security"
 import { comprobarEntrada } from "@/lib/llaves.server"
 import { checkRateLimit } from "@/lib/redis"
-import { claveUsoIp } from "@/lib/ip-uso"
+import { claveUsoIp, huellaDe } from "@/lib/ip-uso"
 import { logAuth } from "@/lib/audit"
 import type { AuthenticationResponseJSON } from "@simplewebauthn/server"
 import type { Role } from '@/generated/prisma/client'
@@ -450,7 +450,7 @@ const nextAuth = NextAuth({
                     logAuth(action, userId, { metodo: "llave", ...(reason ? { reason } : {}) }, ipAddress, userAgent.slice(0, 500))
 
                 if (shouldBlockIp(ipAddress)) return rechazo('IP_BLOCKED_THREAT_SCORE')
-                if (!(await checkRateLimit(`llave:${claveUsoIp(ipAddress)}`, 20, 15 * 60)).allowed) return rechazo('RATE_LIMITED')
+                if (!(await checkRateLimit(`llave:${huellaDe(claveUsoIp(ipAddress))}`, 20, 15 * 60)).allowed) return rechazo('RATE_LIMITED')
                 const respuesta = leerRespuestaDeLlave(credentials?.respuesta)
                 if (!respuesta) return rechazo('MISSING_CREDENTIALS')
 

@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ipCliente } from "@/lib/ip-cliente";
-import { claveUsoIp } from "@/lib/ip-uso";
+import { huellaDe, origenLimite } from "@/lib/ip-uso";
 import { checkRateLimit } from "@/lib/redis";
 
 /** La misma respuesta para un secreto mal escrito, desconocido o de un grupo borrado: no se distingue cuál fue. */
@@ -15,7 +14,7 @@ export const listo = () => new NextResponse(null, { status: 204 });
 
 /** Tope por red (una IPv6 cuenta por su /64), con el Redis del sitio. */
 export async function dentroDelLimite(request: NextRequest, cuenta: string, limite: number, segundos: number): Promise<boolean> {
-    const r = await checkRateLimit(`amigo:${cuenta}:${claveUsoIp(ipCliente(request.headers))}`, limite, segundos);
+    const r = await checkRateLimit(`amigo:${cuenta}:${huellaDe(origenLimite(request.headers))}`, limite, segundos);
     return r.allowed;
 }
 

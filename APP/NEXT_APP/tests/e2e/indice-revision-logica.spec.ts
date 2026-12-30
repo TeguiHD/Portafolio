@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { CONTROLES, puntajeRevision, revisarCabeceras, revisarHtml } from "../../src/lib/indice/revision";
-import { claveIp, ipPermitida } from "../../src/lib/indice/ip-permitida";
+import { ipPermitida } from "../../src/lib/indice/ip-permitida";
 
 /**
  * La revisión propia del Índice de la Web Chilena (y del revisor público): cabeceras de seguridad y lo básico del HTML
@@ -76,10 +76,4 @@ test("IP permitidas: solo públicas, sin 6to4, Teredo ni la IP pública propia",
     }
     expect(ipPermitida("200.1.2.3", 4, "200.1.2.3")).toBe(false);
     expect(ipPermitida("200.1.2.4", 4, "200.1.2.3")).toBe(true);
-});
-
-test("el límite por IP agrupa una IPv6 por su /64 (un VPS trae millones de direcciones)", () => {
-    expect(claveIp("2001:db8:1:2:aaaa::1")).toBe(claveIp("2001:db8:1:2:ffff:ffff:ffff:ffff"));
-    expect(claveIp("2001:db8:1:2::1")).not.toBe(claveIp("2001:db8:1:3::1"));
-    expect(claveIp("200.1.2.3")).toBe("200.1.2.3");
 });

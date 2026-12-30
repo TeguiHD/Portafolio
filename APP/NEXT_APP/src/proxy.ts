@@ -21,7 +21,7 @@ import { enmarcableEnEscritorio } from '@/lib/escritorio/enmarcable'
 import { ARCHIVO_MOTOR, ARCHIVO_WASM, RUTA_MOTOR } from '@/lib/stockfish'
 import { ORIGEN_HYPERSOMNIA } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
-import { redDe } from '@/lib/ip-uso'
+import { huellaDe, origenLimite, redDe } from '@/lib/ip-uso'
 import { ORIGEN_CALLES } from '@/modules/mapa/niveles'
 import { claveLimiteProxy, esPrimerExceso, hacerLugar, reglaLimite } from '@/lib/limite-proxy'
 import { copiaVieja, soloDelServidor } from '@/lib/archivos-publicos'
@@ -583,7 +583,7 @@ const BLOCK_DURATION = 15 * 60 * 1000  // 15 min block
 
 // Quién (IPv6 por su /64) y qué categoría de ruta: src/lib/limite-proxy.ts
 function getRateLimitKey(request: NextRequest): string {
-    return claveLimiteProxy(getClientIp(request), request.nextUrl.pathname)
+    return claveLimiteProxy(huellaDe(origenLimite(request.headers)), request.nextUrl.pathname)
 }
 
 function checkRateLimit(

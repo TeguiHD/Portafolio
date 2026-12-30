@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/redis";
-import { ipCliente } from "@/lib/ip-cliente";
-import { claveIp } from "@/lib/indice/ip-permitida";
+import { huellaDe, origenLimite } from "@/lib/ip-uso";
 import { ErrorRevision, revisarSitio } from "@/lib/indice/pedir-seguro.server";
 import { CONTROLES, puntajeRevision } from "@/lib/indice/revision";
 import { EDICION, cumplimiento, medidos, percentilControles } from "@/lib/indice/datos";
@@ -25,7 +24,7 @@ const base = medidos(EDICION.sitios);
 const pasan = Object.fromEntries(cumplimiento(base).map((c) => [c.id, c.pct]));
 
 export async function POST(req: NextRequest) {
-    const limite = await checkRateLimit(`indice-revisar:${claveIp(ipCliente(req.headers))}`, 6, 600);
+    const limite = await checkRateLimit(`indice-revisar:${huellaDe(origenLimite(req.headers))}`, 6, 600);
     if (!limite.allowed) return NextResponse.json({ error: "Ya revisaste varios sitios seguidos. Prueba de nuevo en unos minutos." }, { status: 429, headers: { "Retry-After": String(limite.resetIn ?? 600) } });
 
     let datos: z.infer<typeof entrada>;
