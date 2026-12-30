@@ -10,10 +10,10 @@ import { MOVIMIENTO, pausado, pausarMovimiento, vigilarAnimaciones } from "@/lib
 import { ADELANTE, ATRAS, NIEVE } from "./cerros";
 import "./pie.css";
 
-/** Todo el sitio en tres columnas: lo que se contrata, lo que se usa y lo que se lee o se prueba. */
+/** Tres columnas: lo que se contrata, lo que se usa y lo que se lee. Lo que reúne «Laboratorio» (IA, 3D, escritorio, planeta) se abre desde ahí. */
 const COLUMNAS = [
     ["Trabajo", [["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/sobre-mi", "Sobre mí"], ["/como-se-hizo", "Cómo se hizo"], ["/contacto", "Contacto"], ["/cotizacion", "Portal de clientes"]]],
-    ["Para usar", [["/herramientas", "Herramientas"], ["/mapa", "Mapa en vivo"], ["/planeta", "¿Cuánto cambió tu lugar?"], ["/eclipse", "Eclipse de febrero"], ["/emergencia", "Emergencia"], ["/manual", "Manual sin internet"], ["/juegos", "Juegos"], ["/ia", "IA en tu navegador"], ["/3d", "Taller 3D"], ["/escritorio", "Modo escritorio"]]],
+    ["Para usar", [["/herramientas", "Herramientas"], ["/mapa", "Mapa en vivo"], ["/eclipse", "Eclipse de febrero"], ["/emergencia", "Emergencia"], ["/manual", "Manual sin internet"], ["/juegos", "Juegos"], ["/laboratorio", "Laboratorio"]]],
     ["Para leer", [["/blog", "Blog"], ["/indice-web-chilena", "Índice web chilena"], ["/investigacion", "Investigación"]]],
 ] as const;
 
@@ -60,8 +60,7 @@ export function Pie({ anioServidor }: { anioServidor: number | null }) {
                         <div key={titulo}>
                             <h2>{titulo}</h2>
                             <ul>
-                                {/* El escritorio con <a>: carga entero, con su propia política de permisos e historial. */}
-                                {enlaces.map(([href, texto]) => <li key={href}>{href === "/escritorio" ? <a href={href}>{texto}</a> : <Link href={href}>{texto}</Link>}</li>)}
+                                {enlaces.map(([href, texto]) => <li key={href}><Link href={href}>{texto}</Link></li>)}
                                 {titulo === "Para usar" ? <li><BotonInstalar className="sl-instalar" /></li> : null}
                             </ul>
                         </div>

@@ -483,11 +483,11 @@ test.describe("modo escritorio", () => {
         else expect(csp).toContain("frame-ancestors 'none'");
     });
 
-    test("el pie y la página del laboratorio llevan al modo escritorio", async ({ page }) => {
+    test("la página del laboratorio lleva al modo escritorio y el pie, al laboratorio", async ({ page }) => {
         await page.setViewportSize({ width: 1440, height: 900 });
         await page.goto("/laboratorio");
         await expect(page.locator("main").getByRole("link", { name: /^Modo escritorio/ })).toHaveAttribute("href", "/escritorio");
-        await expect(page.locator(".suelo").getByRole("link", { name: "Modo escritorio" })).toHaveAttribute("href", "/escritorio");
+        await expect(page.locator(".suelo").getByRole("link", { name: "Laboratorio" })).toHaveAttribute("href", "/laboratorio");
     });
 
     // Desde el 09-12-2026 /contacto se indexa (decisión del dueño): canónica propia y el título como h1.
