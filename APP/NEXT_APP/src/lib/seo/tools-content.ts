@@ -611,6 +611,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
         secondaryKeywords: [
             "ver metadatos exif de una foto",
             "quitar el autor de un word",
+            "saber quién hizo un word",
             "ver metadatos de un pdf",
             "ver la ubicación de un video",
             "texto tachado en un pdf que se puede copiar",
@@ -619,6 +620,113 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "datos ocultos en una imagen",
             "saber si una foto fue hecha con ia",
             "exif viewer online",
+        ],
+        lastModified: "2026-12-30",
+    },
+
+    "ubicar-foto": {
+        slug: "ubicar-foto",
+        title: "¿Dónde es Esta Foto? Ubica una Imagen en el Mapa",
+        description:
+            "Suelta una foto y mira en qué zona del mundo pudo tomarse, si el archivo guarda el lugar y de qué página salió. La foto no sale de tu equipo.",
+        h1: "¿Dónde es esta foto?",
+        primaryKeyword: "saber dónde fue tomada una foto",
+        secondaryKeywords: [
+            "geolocalizar una imagen",
+            "ubicar un lugar por una foto",
+            "de dónde salió una imagen",
+            "encontrar la ubicación de una foto",
+            "geolocalización de imágenes osint",
+            "imint",
+            "en qué país es esta foto",
+        ],
+        lastModified: "2026-12-30",
+    },
+
+    "pistas-grabacion": {
+        slug: "pistas-grabacion",
+        title: "Velocidad de un Avión por su Sonido, desde un Audio",
+        description:
+            "Suelta un audio o un video: si pasa un avión, mide a qué velocidad iba y a qué distancia pasó. También lee la fecha y el lugar. Nada sale de tu equipo.",
+        h1: "Pistas de una grabación",
+        primaryKeyword: "velocidad de un avión por su sonido",
+        secondaryKeywords: [
+            "efecto doppler avión",
+            "analizar una grabación",
+            "geolocalizar un audio",
+            "dónde se grabó un video",
+            "a qué distancia pasó un avión",
+            "análisis de audio osint",
+        ],
+        lastModified: "2026-12-30",
+    },
+
+    "quien-me-contacta": {
+        slug: "quien-me-contacta",
+        title: "¿Quién Me Contacta? Revisa un Número, Correo o Sitio",
+        description:
+            "Pega un teléfono, un correo, un sitio o una billetera: qué tipo de número es en Chile, si el dominio imita a otro y desde cuándo existe.",
+        h1: "¿Quién me contacta?",
+        primaryKeyword: "saber si un número o correo es confiable",
+        secondaryKeywords: [
+            "qué significa el prefijo 809",
+            "llamadas del 600",
+            "prefijo 702 chile",
+            "cómo saber si un correo es falso",
+            "revisar si una página es una estafa",
+            "número desconocido chile",
+            "revisar una billetera de criptomonedas",
+        ],
+        lastModified: "2026-12-30",
+    },
+
+    "mi-cara-en-internet": {
+        slug: "mi-cara-en-internet",
+        title: "Mi Cara en Internet: Dónde Aparece y Cómo Sacarla",
+        description:
+            "Tres buscadores de rostros para ver dónde aparece tu propia cara: qué hacen con tu foto, qué cobran y cómo pedirles gratis que te saquen.",
+        h1: "Mi cara en internet",
+        primaryKeyword: "buscar mi cara en internet",
+        secondaryKeywords: [
+            "salir de pimeyes",
+            "borrar mis fotos de facecheck",
+            "reconocimiento facial por foto",
+            "dónde aparece mi foto",
+            "eliminar mi rostro de internet",
+        ],
+        lastModified: "2026-12-30",
+    },
+
+    "segundos-temblor": {
+        slug: "segundos-temblor",
+        title: "¿Cuántos Segundos Tendrías Antes de un Terremoto?",
+        description:
+            "Elige un terremoto de Chile y tu comuna: cuántos segundos pasaron entre el primer golpe y lo fuerte, en un mapa y en tiempo real.",
+        h1: "¿Cuántos segundos tendrías?",
+        primaryKeyword: "cuánto demora en llegar un terremoto",
+        secondaryKeywords: [
+            "ondas p y s de un terremoto",
+            "alerta de terremoto en el celular",
+            "segundos de aviso antes de un temblor",
+            "terremoto 27f en mi comuna",
+            "qué hacer en un terremoto",
+        ],
+        lastModified: "2026-12-30",
+    },
+
+    "nombre-de-negocio": {
+        slug: "nombre-de-negocio",
+        title: "¿Está Libre el Nombre de tu Negocio? Dominio y Marca",
+        description:
+            "Escribe el nombre de tu negocio y mira si está libre el .cl y el .com, dónde buscar la marca en INAPI, las empresas ya creadas y las redes sociales.",
+        h1: "¿Está libre el nombre de tu negocio?",
+        primaryKeyword: "nombre de negocio disponible chile",
+        secondaryKeywords: [
+            "dominio .cl disponible",
+            "buscar marca registrada inapi",
+            "nombre de empresa disponible",
+            "nombre de usuario disponible instagram",
+            "cómo elegir nombre para emprendimiento",
         ],
         lastModified: "2026-12-30",
     },

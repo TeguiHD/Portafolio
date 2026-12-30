@@ -22,6 +22,9 @@ const VISTAS = {
     "firmar-pdf": { antes: ejemplo, ver: IZQUIERDO, pausa: 3000 }, "imagen-a-texto": { antes: ejemplo, pausa: 14000 }, "imagenes-a-pdf": { antes: ejemplo, ver: IZQUIERDO, pausa: 3000 },
     "marca-agua": ENTERA, metadatos: { antes: ejemplo, pausa: 3000 }, "organizar-pdf": { antes: ejemplo, ver: IZQUIERDO, pausa: 4000 }, "paleta-colores": ENTERA,
     "pdf-a-imagenes": { antes: ejemplo, ver: IZQUIERDO, pausa: 4000 }, "quitar-fondo": { ...ENTERA, pausa: 25000 }, "recortar-imagen": ENTERA, redimensionar: ENTERA,
+    "nombre-de-negocio": { antes: async (p) => { await p.getByLabel("Cómo se llamaría").fill("Café Ñuñoa Sur"); await p.getByRole("button", { name: "Revisar" }).click(); }, pausa: 5000 },
+    "pistas-grabacion": { antes: ejemplo, pausa: 25000 }, "quien-me-contacta": { antes: async (p) => { await p.getByLabel(/Teléfono, correo/).fill("809 123 456"); await p.getByRole("button", { name: "Revisar" }).click(); } },
+    "segundos-temblor": { pausa: 5000 }, "ubicar-foto": { antes: async (p) => { await ejemplo(p); await p.getByRole("button", { name: "Estimar la zona" }).click(); await p.locator(".uf-zona:not(:empty)").waitFor({ timeout: 120000 }); }, pausa: 4000 },
     "repasar-apuntes": { antes: ejemplo, pausa: 2500 }, "uf-utm": { ver: IZQUIERDO } /* sin el valor del día: la tarjeta dura meses */, "unir-pdf": { antes: ejemplo, ver: IZQUIERDO, pausa: 3500 },
 };
 /** Sin imagen propia: no tienen nada que mostrar hasta que alguien las usa. */

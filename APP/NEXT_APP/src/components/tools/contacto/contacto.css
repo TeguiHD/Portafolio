@@ -1,0 +1,7 @@
+/* ¿Quién me contacta? Prefijo qm-. */
+.qm-forma { display: grid; gap: 12px; }
+.qm-titulo { margin: 0; font-size: clamp(22px, 2.6vw, 29px); font-weight: 600; line-height: 1.25; color: var(--txt); text-wrap: balance; overflow-wrap: anywhere; }
+.qm-lineas { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 17px; line-height: 1.5; color: var(--txt); overflow-wrap: anywhere; }
+.qm-enlace { margin: 0; font-size: 15.5px; }
+.qm-enlace a { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; }
+.qm-revisado { margin: 0; color: var(--mut); font-size: 15.5px; overflow-wrap: anywhere; }

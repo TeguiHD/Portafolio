@@ -1,0 +1,9 @@
+/* ¿Dónde es esta foto? Prefijo uf-. */
+.uf-dice { margin: 0; font-size: 17px; line-height: 1.5; color: var(--txt); }
+.uf-dice a, .uf-usos a { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; }
+.uf-zona:empty { position: absolute; }
+.uf-hallazgo { display: grid; gap: 8px; }
+.uf-usos { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 15.5px; line-height: 1.5; }
+.uf-usos span { color: var(--mut); font-size: 13.5px; }
+.uf-mapa.uf-mapa { width: 100%; height: clamp(280px, 46vw, 400px); min-height: 0; border-radius: 10px; background: var(--sup); }
+.uf-vista { max-height: 420px; }

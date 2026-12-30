@@ -479,6 +479,12 @@ export const TOOL_ICONS: Record<string, FC<IconProps>> = {
     "esteganografia": StegoIcon,
     "esteganografia-imagen": ImageStegoIcon,
     "metadatos": trazos("M12 21H5V3h8l5 5v3", "M13 3v5h5", "M8 12h3M8 16h2", "M19.5 16.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z", "M18.8 18.3L21 20.5"),
+    "ubicar-foto": trazos("M20 11V5H4v14h7", "M4 16l4.5-5 3.2 3.6", "M17 21c-2.4-2.5-3.5-4-3.5-5.5a3.5 3.5 0 0 1 7 0c0 1.5-1.1 3-3.5 5.5z", "M17 15.5h.01"),
+    "pistas-grabacion": trazos("M4 16v-3", "M8 18.5v-8", "M12 20.5v-7", "M16 18.5v-4", "M20 17v-2", "M11 6.5l10-3.5-4.5 7-2-2.700z"),
+    "quien-me-contacta": trazos("M5 4.5h14v10h-6l-4.5 4v-4H5z", "M10.2 8a1.9 1.9 0 1 1 2.7 1.7c-.6.3-.9.6-.9 1.1", "M12 12.6h.01"),
+    "mi-cara-en-internet": trazos("M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8", "M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8", "M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16", "M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16", "M9.2 10.2v.8M14.8 10.2v.8", "M9 14.5c1.7 1.5 4.3 1.5 6 0"),
+    "segundos-temblor": trazos("M2.5 13h4l2-6 3.5 12 3-9 1.5 3h5"),
+    "nombre-de-negocio": trazos("M4 10.5 5.5 5h13L20 10.5", "M4 10.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0", "M5.5 13.5V19h13v-5.5"),
     "reverse-shell": ReverseShellIcon,
     // Networking tools
     "banner-ascii": BannerAsciiIcon,

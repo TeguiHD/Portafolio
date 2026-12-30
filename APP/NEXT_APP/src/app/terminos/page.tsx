@@ -22,6 +22,10 @@ export default function TermsPage() {
                     <li>Está prohibido el uso de bots o scrapers automatizados que sobrecarguen el sitio.</li>
                 </ul>
             </>) },
+            { id: "fotos", titulo: "Herramientas para investigar", contenido: (<>
+                <p><a href="/herramientas/ubicar-foto">¿Dónde es esta foto?</a>, <a href="/herramientas/pistas-grabacion">Pistas de una grabación</a> y <a href="/herramientas/quien-me-contacta">¿Quién me contacta?</a> sirven para comprobar lo que se dice de una imagen, un sonido o un contacto. No puedes usarlas para encontrar, seguir, amenazar ni exponer a una persona.</p>
+                <p>Lo que entregan es una estimación y puede estar equivocada: no la presentes como prueba. Quien las usa responde por lo que hace con ellas.</p>
+            </>) },
             { id: "subtitula", titulo: "Límites de los subtítulos en vivo", contenido: (<>
                 <p><a href="/ia/subtitula">Subtitula</a> usa un modelo derivado de Asr4All, que modifiqué. Su licencia exige que quien lo use acepte estos límites. Al pulsar «Escuchar», «El sonido de una pestaña» o «Probar con una fábula», los aceptas. No puedes usar el modelo ni lo que escribe para, ni ayudar a otros a:</p>
                 <ul>

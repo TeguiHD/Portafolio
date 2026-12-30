@@ -18,6 +18,7 @@ export const RUTAS_MODELOS_IA: { carpetas: readonly string[]; archivos: readonly
         "voz/pyannote-segmentation-3.0-733a93b",
         "voz/wespeaker-resnet34-lm-6a61a18",
         "voz/siglip2-b32-256-7efccb8",
+        "voz/geoclip-ae27bf5",
         "voz/bergamot-0.4.9",
         "voz/traduccion-mozilla-3.0",
         "voz/subraya-es-en-1",

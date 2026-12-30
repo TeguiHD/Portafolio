@@ -278,6 +278,73 @@ export const ESTUDIOS_HERRAMIENTAS: Record<string, EstudioHerramienta> = {
             { nombre: "OWASP: guardar contraseñas (PBKDF2)", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#pbkdf2" },
         ],
     },
+    "ubicar-foto": {
+        para: "Saber en qué zona del mundo se tomó una foto y de qué página salió, para comprobar lo que se dice de ella.",
+        reviso: "GeoCLIP, de Vivanco Cepeda y otros, que compara una foto con lugares del mundo. Del modelo bajo la parte que mira la foto; los 100.000 lugares ya van calculados. Lo comparo con lo que guarda el archivo y con Wikimedia Commons.",
+        funciona: "El modelo corre en tu navegador: la foto no sale de ahí. Junta los lugares más parecidos y dibuja un círculo, más grande mientras menos seguro está. Si pasa de 2.500 km, dice que no lo sabe. A Commons solo le llega la huella del archivo.",
+        comprueba: "Con 200 fotos de Commons, posteriores al modelo, ajusté el círculo; con otras 181 lo examiné, una vez: contenía el lugar en 77 de cada 100, y el país estaba entre los cinco primeros en 72. Con 100 de Chile falla más: el país sale entre los tres primeros en 45, y el círculo acierta en 10 de 24.",
+        fuentes: [
+            { nombre: "GeoCLIP: el método (arXiv 2309.16020)", url: "https://arxiv.org/abs/2309.16020" },
+            { nombre: "GeoCLIP: el código, con licencia MIT", url: "https://github.com/VicenteVivan/geo-clip" },
+            { nombre: "El modelo en ONNX (Xenova)", url: "https://huggingface.co/Xenova/geoclip-large-patch14" },
+            { nombre: "La búsqueda por huella de Wikimedia Commons", url: "https://commons.wikimedia.org/w/api.php?action=help&modules=query%2Ballimages" },
+        ],
+    },
+    "pistas-grabacion": {
+        para: "Comprobar una grabación en la que pasa un avión: a qué velocidad iba y a qué distancia pasó, además de la fecha y el lugar que guarda el archivo.",
+        reviso: "El trabajo de Pathak, Rakestraw y Singh, que graban aviones y los comparan con su recorrido por ADS-B. De ahí salen las fórmulas, que despejé de nuevo, y las 20 grabaciones de la prueba.",
+        funciona: "Corre en tu navegador. Busca, entre miles de curvas posibles, la que mejor sigue el tono del motor y sus armónicos cuando baja. Si la curva no destaca o falta la mitad del paso, no contesta.",
+        comprueba: "El examen se corrió una vez, con la regla escrita antes de bajar las grabaciones. Midió 14 de 20 pasos, con un error mediano de 6 % en velocidad y 11 % en distancia; en tres erró 29 % o más. No vio ninguno en 50 grabaciones sin avión ni en las 20 al revés.",
+        fuentes: [
+            { nombre: "Pathak, Rakestraw y Singh: el método (arXiv 2611.12033)", url: "https://arxiv.org/abs/2611.12033" },
+            { nombre: "Las grabaciones, con licencia CC BY 4.0 (Zenodo)", url: "https://doi.org/10.5281/zenodo.23424278" },
+        ],
+    },
+    "quien-me-contacta": {
+        para: "Saber qué es un número, un correo, un enlace o una billetera antes de contestar o de pagar.",
+        reviso: "La Resolución 1.319 de la SUBTEL en su texto de junio de 2026, y las que dejan fuera la cobranza y las encuestas; los códigos de libphonenumber, de Google, y la lista de sanciones de la OFAC.",
+        funciona: "El número y la billetera se revisan en tu navegador. Un dominio se compara con 82 que suelen imitarse; nuestro servidor pregunta si recibe correo y desde cuándo existe. De los .cl no pregunta la fecha, porque NIC Chile no permite ese uso: te deja el enlace.",
+        comprueba: "Si un dominio recibe correo salió igual que con el programa dig en 100 de 100. Las pruebas pasan los siete bloques de la norma, números con una cifra de más, las 1.065 billeteras de la lista, una con una letra cambiada y trece dominios corrientes que no debe confundir con un banco.",
+        fuentes: [
+            { nombre: "Resolución 1.319 exenta de 2004, texto vigente (BCN)", url: "https://www.bcn.cl/leychile/navegar?idNorma=231185" },
+            { nombre: "Excepciones: cobranza extrajudicial (SUBTEL, 2026)", url: "https://www.subtel.gob.cl/wp-content/uploads/2026/06/RE_N900_26_Mod_Re_Excepciones.pdf" },
+            { nombre: "libphonenumber (Google, Apache 2.0)", url: "https://github.com/google/libphonenumber" },
+            { nombre: "Lista de sanciones de la OFAC", url: "https://sanctionslist.ofac.treas.gov/Home/SdnList" },
+        ],
+    },
+    "mi-cara-en-internet": {
+        para: "Saber dónde aparece tu propia cara y pedir que la saquen de los buscadores de rostros.",
+        reviso: "Las condiciones, la política de privacidad y el formulario de salida de ProFaceFinder, FaceCheck.ID y PimEyes, y la página de Google para sacar contenido íntimo.",
+        funciona: "Es una guía con enlaces: no recibe ninguna foto. Pide confirmar que la cara es tuya, o que te dieron permiso, antes de abrir una búsqueda. Los formularios para salir se abren sin esa condición.",
+        comprueba: "Cada dato sale de lo que publica el propio sitio, leído el 30 de diciembre de 2026. No revisé si cumplen lo que dicen sobre borrar las fotos.",
+        fuentes: [
+            { nombre: "ProFaceFinder: solicitud de exclusión", url: "https://profacefinder.com/es/solicitud-de-exclusion/" },
+            { nombre: "FaceCheck.ID: sacar mis fotos", url: "https://facecheck.id/Face-Search/RemoveMyPhotos" },
+            { nombre: "PimEyes: formulario de salida", url: "https://pimeyes.com/en/opt-out-request-form" },
+        ],
+    },
+    "segundos-temblor": {
+        para: "Saber cuántos segundos hay entre el primer golpe de un terremoto y su movimiento fuerte, según dónde estés.",
+        reviso: "El catálogo del Servicio Geológico de Estados Unidos, que publica también a qué hora marcó cada estación las dos ondas; la página de SENAPRED sobre sismos y la de Google sobre sus alertas.",
+        funciona: "Corre en tu navegador con una tabla del tiempo que demora cada onda, calculada con el modelo de la Tierra iasp91 y la hondura de cada terremoto. Si por distancia casi no se habría sentido, lo dice en vez de contar segundos.",
+        comprueba: "Se comparó con 985 llegadas medidas de la primera onda y 102 de la segunda, en 42 sismos. El error mediano fue de 0,93 y 0,97 segundos, y de 0,77 en la diferencia. La meta, escrita antes, era 2.",
+        fuentes: [
+            { nombre: "Catálogo de sismos del USGS", url: "https://earthquake.usgs.gov/earthquakes/search/" },
+            { nombre: "SENAPRED: sismos", url: "https://senapred.cl/sismos" },
+            { nombre: "Alertas de terremotos de Android (Google)", url: "https://support.google.com/android/answer/9319337?hl=es" },
+        ],
+    },
+    "nombre-de-negocio": {
+        para: "Saber si el nombre de un negocio se puede usar antes de gastar en él.",
+        reviso: "La norma de NIC Chile sobre cómo se escribe un .cl, el buscador de marcas de INAPI y la consulta de nombres del Registro de Empresas y Sociedades.",
+        funciona: "Del .com se pregunta al registro oficial si existe y desde cuándo. Del .cl se mira si está funcionando, porque la consulta de NIC Chile es para gestionar dominios y no se automatiza: queda el enlace. INAPI, el Registro de Empresas y las redes se abren en su propia página.",
+        comprueba: "Una prueba revisa que cada nombre quede escrito como lo aceptan los dominios, y que nunca diga «libre» de un .cl sin mandar a confirmarlo.",
+        fuentes: [
+            { nombre: "NIC Chile: cómo se escribe un nombre .cl", url: "https://www.nic.cl/normativa/CL-sintaxis-IDN.html" },
+            { nombre: "INAPI: buscador de marcas", url: "https://buscadormarcas.inapi.cl/Marca/BuscarMarca.aspx" },
+            { nombre: "Registro de Empresas y Sociedades: marca, registro y dominio", url: "https://www.registrodeempresasysociedades.cl/MarcaDominio.aspx" },
+        ],
+    },
     "metadatos": {
         para: "Saber qué cuenta un archivo de ti (dónde, cuándo, tu nombre, tu empresa, con qué equipo) antes de mandarlo, y bajar una copia sin esos datos si es una foto, un Word, un PowerPoint o un audio.",
         reviso: "La estructura Exif de CIPA, los bloques de JPEG, PNG y WebP, el formato abierto de Office (ECMA-376), las cajas de MP4, los elementos de Matroska, las etiquetas de MP3 y x-ray, de Free Law Project, que busca en PDF judiciales los tachados que no tapan.",

@@ -28,6 +28,12 @@ import Json from "@/app/herramientas/json/page";
 import Jwt from "@/app/herramientas/jwt/page";
 import MarcaAgua from "@/app/herramientas/marca-agua/page";
 import Metadatos from "@/app/herramientas/metadatos/page";
+import MiCaraEnInternet from "@/app/herramientas/mi-cara-en-internet/page";
+import PistasGrabacion from "@/app/herramientas/pistas-grabacion/page";
+import QuienMeContacta from "@/app/herramientas/quien-me-contacta/page";
+import SegundosTemblor from "@/app/herramientas/segundos-temblor/page";
+import NombreDeNegocio from "@/app/herramientas/nombre-de-negocio/page";
+import UbicarFoto from "@/app/herramientas/ubicar-foto/page";
 import Nginx from "@/app/herramientas/nginx/page";
 import PaletaColores from "@/app/herramientas/paleta-colores/page";
 import Qr from "@/app/herramientas/qr/page";
@@ -87,6 +93,12 @@ export const HERRAMIENTAS_APP: Record<string, ComponentType> = {
     "jwt": Jwt,
     "marca-agua": MarcaAgua,
     "metadatos": Metadatos,
+    "ubicar-foto": UbicarFoto,
+    "pistas-grabacion": PistasGrabacion,
+    "quien-me-contacta": QuienMeContacta,
+    "mi-cara-en-internet": MiCaraEnInternet,
+    "segundos-temblor": SegundosTemblor,
+    "nombre-de-negocio": NombreDeNegocio,
     "nginx": Nginx,
     "paleta-colores": PaletaColores,
     "qr": Qr,

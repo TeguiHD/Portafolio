@@ -8,11 +8,13 @@ export const DOCUMENTO_PROPIO: ReadonlySet<string> = new Set([
     "/cotizacion",
     // No puede hablar con nadie más: un Word puede traer una imagen de internet que avise a otro que lo abrieron.
     "/herramientas/editar-word",
+    // Lo mismo, con una excepción: a Wikimedia Commons le pregunta por la huella del archivo.
+    "/herramientas/ubicar-foto",
     "/emergencia", "/emergencia/kit", "/manual", "/mapa", "/planeta", "/eclipse", "/escritorio", "/acceso", "/herramientas/qr", "/herramientas/grabar-pantalla", "/herramientas/ascii", "/ia/voz", "/ia/tararea", "/ia/lapiz", "/ia/titere", "/ia/cuenta", "/ia/angulo", "/ia/trino", "/ia/sin-manos", "/ia/oido", "/ia/limpia", "/ia/encuentra",
 ]);
 
 /** Con una política más cerrada que el resto: también se sale con una carga completa, o la página siguiente la heredaría. */
-export const POLITICA_CERRADA: ReadonlySet<string> = new Set(["/herramientas/editar-word", "/escritorio/app/editar-word"]);
+export const POLITICA_CERRADA: ReadonlySet<string> = new Set(["/herramientas/editar-word", "/escritorio/app/editar-word", "/herramientas/ubicar-foto", "/escritorio/app/ubicar-foto"]);
 
 /** Ir a una página del sitio desde el código: con carga completa si la necesita. */
 export function irA(router: { push(url: string): void }, url: string) {

@@ -1,0 +1,9 @@
+/* ¿Está libre el nombre de tu negocio? Prefijo ng-. */
+.ng-forma { display: grid; gap: 12px; }
+.ng-lista { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--linea); }
+.ng-lista li { border-top: 1px solid var(--linea); }
+.ng-lista a { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 18px; min-height: 48px; padding: 12px 2px; color: var(--txt); text-decoration: none; }
+.ng-lista b { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+.ng-lista span { color: var(--mut); font-size: 15.5px; }
+.ng-lista [data-libre="true"] { color: var(--txt); font-weight: 600; }
+@media (hover: hover) { .ng-lista a:hover b { text-decoration: underline; text-underline-offset: 4px; } }

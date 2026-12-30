@@ -240,6 +240,12 @@ const SUELTOS = [
         sha256: "9e82237d9a1d89948502aff9df02129c28698d793e01f15f62e2267682615499",
         destino: "voz/siglip2-b32-256-7efccb8/vision.onnx",
     },
+    // ¿Dónde es esta foto?: el codificador de imágenes de GeoCLIP (Vivanco Cepeda y otros, MIT), en 4 bits.
+    {
+        url: "https://huggingface.co/Xenova/geoclip-large-patch14/resolve/ae27bf552f1bdbfce265b813f5c2901aea336d37/onnx/vision_model_q4.onnx",
+        sha256: "56ab09986e2645d40d1f1699cb26440f515df27babd4c283f0851b18eeffc310",
+        destino: "voz/geoclip-ae27bf5/vision.onnx",
+    },
 ];
 
 /**
@@ -258,6 +264,11 @@ const GENERADOS = [
     // (scripts/modelos/encuentra-podar.py).
     { destino: "voz/siglip2-b32-256-7efccb8/texto.onnx", sha256: "5ad5c1f9731963b70bd5060af7f504f69358bf45c0c25625aeeed1ae792e7729", rehacer: "scripts/modelos/encuentra-podar.py" },
     { destino: "voz/siglip2-b32-256-7efccb8/tokenizer.json", sha256: "554899996e81306af371e28bd727e433a9f38dfe13d9f64465737bb145ad5b8b", rehacer: "scripts/modelos/encuentra-podar.py" },
+    // ¿Dónde es esta foto?: los 100.000 lugares con que GeoCLIP compara, ya pasados por su codificador de coordenadas y en 4 bits; sus coordenadas y
+    // el país de cada uno.
+    { destino: "voz/geoclip-ae27bf5/galeria.bin", sha256: "f57b07ba11434097e5b50d5a946d50ef11ec5b84d19444fe7a0467ef9865d6a4", rehacer: "scripts/modelos/lugares-galeria.py" },
+    { destino: "voz/geoclip-ae27bf5/lugares.bin", sha256: "428bce04a09f854bbd4c09b97b7cabccda9cc9d2debc073145e10ccab228979f", rehacer: "scripts/modelos/lugares-galeria.py" },
+    { destino: "voz/geoclip-ae27bf5/paises.txt", sha256: "cc601353a475c7d22a92680bd7f21565903048b029c69392c36b69429eef879f", rehacer: "scripts/modelos/lugares-paises.mts" },
     // Subraya: el modelo que resume (multilingual-e5-small) y el que relee (mmarco-mMiniLMv2), de 8 bits y con su tabla de palabras podada a español e
     // inglés, y sus piezas (scripts/modelos/subraya-podar.py).
     { destino: "voz/subraya-es-en-1/relee.onnx", sha256: "c644336454fec3cc09fc4e3a486705629f88b9040f76411c0f60a522700787f7", rehacer: "scripts/modelos/subraya-podar.py" },

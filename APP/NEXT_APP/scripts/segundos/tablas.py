@@ -1,0 +1,6 @@
+# Tiempos de viaje de las dos ondas para ocho terremotos chilenos (catálogo del USGS), cada 20 km hasta 1.000. -> ondas.json
+import json,numpy as np
+src=open('/p2/p2lib.py',encoding='utf8').read(); i=src.index('class Viaje'); j=src.index('def intensidad'); ns={'np':np}; exec(src[i:j],ns); V=ns['Viaje']('/p2/tablas.npz')
+Q=[('valdivia-1960','Valdivia, 1960','1960-05-22T19:11:20Z',-38.143,-73.407,25,9.5),('maule-2010','Maule, 2010','2010-02-27T06:34:11Z',-36.122,-72.898,22.9,8.8),('illapel-2015','Illapel, 2015','2015-09-16T22:54:32Z',-31.5729,-71.6744,22.44,8.3),('iquique-2014','Iquique, 2014','2014-04-01T23:46:47Z',-19.6097,-70.7691,25,8.2),('algarrobo-1985','Algarrobo, 1985','1985-03-03T22:47:07Z',-33.135,-71.871,33,8.0),('antofagasta-1995','Antofagasta, 1995','1995-07-30T05:11:23Z',-23.34,-70.294,45.6,8.0),('quellon-2016','Quellón, 2016','2016-12-25T14:22:27Z',-43.4064,-73.9413,38,7.6),('san-pedro-2024','San Pedro de Atacama, 2024','2024-07-19T01:50:48Z',-23.0791,-67.8404,127.3,7.4)]
+d=np.arange(0,1001,20.)
+print(json.dumps({'paso':20,'sismos':[dict(id=a,nombre=n,t=t,la=la,lo=lo,h=h,m=m,p=[round(float(x),1) for x in V.t('P',h,d)],s=[round(float(x),1) for x in V.t('S',h,d)]) for a,n,t,la,lo,h,m in Q]},ensure_ascii=False,separators=(',',':')))

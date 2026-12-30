@@ -21,6 +21,12 @@ const FECHAS = Object.fromEntries(Object.entries({
     "2026-12-17": ["/ia/voz", "/ia/lapiz"],
 }).flatMap(([fecha, rutas]) => rutas.map((r) => [r, fecha]))) as Record<string, string>;
 const PROPIAS: Novedad[] = [
+    { ruta: "/herramientas/ubicar-foto", tipo: "Sitio", fecha: "2026-12-30", titulo: "¿Dónde es esta foto?", resumen: "Dibuja la zona del mundo donde pudo tomarse y, si es de Wikimedia Commons, de qué página salió. La foto no se sube." },
+    { ruta: "/herramientas/quien-me-contacta", tipo: "Sitio", fecha: "2026-12-30", titulo: "¿Quién me contacta?", resumen: "Pega un teléfono, un correo, un enlace o una billetera y mira qué se sabe antes de contestar." },
+    { ruta: "/herramientas/pistas-grabacion", tipo: "Sitio", fecha: "2026-12-30", titulo: "La velocidad de un avión, por su sonido", resumen: "Suelta un audio o un video: si pasa un avión de hélice, mide a qué velocidad iba y a qué distancia pasó." },
+    { ruta: "/herramientas/nombre-de-negocio", tipo: "Sitio", fecha: "2026-12-30", titulo: "¿Está libre el nombre de tu negocio?", resumen: "El dominio, la marca, la empresa y las redes, desde un solo lugar." },
+    { ruta: "/herramientas/segundos-temblor", tipo: "Sitio", fecha: "2026-12-30", titulo: "¿Cuántos segundos tendrías?", resumen: "Ocho terremotos de Chile en tiempo real: cuánto pasó en tu comuna entre el primer golpe y lo fuerte." },
+    { ruta: "/herramientas/mi-cara-en-internet", tipo: "Sitio", fecha: "2026-12-30", titulo: "Mi cara en internet", resumen: "Qué hacen con tu foto tres buscadores de rostros y cómo pedirles que te saquen." },
     { ruta: "/manual/radar", tipo: "Sitio", fecha: "2026-12-30", titulo: "Para aprender sin internet", resumen: "Dieciséis fichas nuevas en el manual: sembrar, guardar la cosecha, cómo funciona un motor, medir con el eco, leer el cielo. Con sus fuentes." },
     { ruta: "/servicios/sistemas-internos", tipo: "Sitio", fecha: "2026-12-30", titulo: "Un sistema interno para probar", resumen: "Pide como Taller, aprueba como Jefatura y recibe como Bodega: permisos, tope del mes, orden de compra en PDF y registro." },
     { ruta: "/indice-web-chilena/revisa-tu-sitio", tipo: "Sitio", fecha: "2026-12-30", titulo: "¿Pueden mandar correos en nombre de tu empresa?", resumen: "Escribe tu dominio y te dice si frena los correos falsos, qué línea agregar y qué dominios parecidos ya existen." },

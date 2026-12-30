@@ -1254,6 +1254,276 @@ export const TOOLS_COPY: Record<string, ToolCopy> = {
         ],
     },
 
+    "ubicar-foto": {
+        intro:
+            "Hay tres maneras de saber dónde se tomó una foto, y esta página prueba las tres. Primero lee si el archivo guarda las coordenadas. Después pregunta si es una imagen de Wikimedia Commons y, si lo es, da la página, el autor y los artículos donde aparece. Por último la compara con 100.000 lugares del mundo y dibuja la zona donde pudo ser. El modelo corre en tu navegador: la foto no se sube.",
+        steps: [
+            {
+                title: "Suelta la foto",
+                body: "JPG, PNG, WebP o HEIC. Mejor el archivo original: una captura de pantalla o una foto reenviada por WhatsApp pierde sus datos.",
+            },
+            {
+                title: "Mira lo que ya se sabe",
+                body: "Si el archivo guarda el lugar o la imagen está en Wikimedia Commons, sale de inmediato y con su enlace.",
+            },
+            {
+                title: "Pide la zona",
+                body: "La primera vez baja 239 MB, que quedan guardados en el navegador. Después tarda unos segundos por foto.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Revisar una foto que circula",
+                body: "Si dicen que es de un incendio en Chile y la zona cae en otro continente, conviene buscar más antes de compartirla.",
+            },
+            {
+                title: "Ordenar fotos viejas",
+                body: "Una foto familiar escaneada no trae coordenadas. La zona ayuda a recordar de qué viaje es.",
+            },
+            {
+                title: "Dar crédito a una imagen",
+                body: "Si salió de Wikimedia Commons, la página muestra quién la hizo y con qué licencia se puede usar.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Por qué da un círculo y no una dirección?",
+                answer: "Porque el modelo reconoce el tipo de lugar, no la calle. Un círculo grande quiere decir que la foto se parece a muchos lugares. Para llegar a la calle hay que mirar letreros, patentes y sombras, y comparar con un mapa.",
+            },
+            {
+                question: "¿Qué recibe Wikimedia?",
+                answer: "Solo la huella del archivo: 40 letras y números que lo identifican y que no permiten rehacer la foto. Por eso encuentra el archivo original, y no una copia recortada o vuelta a guardar.",
+            },
+            {
+                question: "¿Sirve para encontrar a una persona?",
+                answer: "No. No reconoce caras ni dice dónde vive alguien. Si una foto tuya guarda tu ubicación, en «Datos ocultos de un archivo» puedes quitársela antes de publicarla.",
+            },
+        ],
+    },
+
+    "pistas-grabacion": {
+        intro:
+            "El motor de un avión suena más agudo cuando se acerca y más grave cuando se aleja. De cuánto baja el tono sale su velocidad, y de qué tan rápido baja, a qué distancia pasó. Esta página busca ese cambio en tu audio o tu video y dibuja lo que encontró para que lo compruebes. También lee la fecha y el lugar que guarda el archivo. El sonido se analiza en tu navegador y no se sube.",
+        steps: [
+            {
+                title: "Suelta la grabación",
+                body: "Un audio o un video de 12 segundos a 3 minutos, con el avión acercándose y alejándose.",
+            },
+            {
+                title: "Espera la medición",
+                body: "Toma algunos segundos por minuto de grabación. Mientras tanto puedes escucharla.",
+            },
+            {
+                title: "Mira si calza",
+                body: "La línea punteada es la que dejaría un avión con esa velocidad y a esa distancia. Tiene que ir encima del tono del motor.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Comprobar un video",
+                body: "Si dicen que se grabó junto a una pista y el avión pasó a dos kilómetros, algo no calza.",
+            },
+            {
+                title: "Buscar qué vuelo era",
+                body: "Con la hora, la velocidad y la distancia se puede comparar con los vuelos que guardan sitios como ADS-B Exchange.",
+            },
+            {
+                title: "Enseñar el efecto Doppler",
+                body: "Sirve para una clase de física: el dibujo muestra cómo baja el tono en una grabación de verdad.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Qué tan bien mide?",
+                answer: "Se probó con 20 pasos de aviones de hélice con velocidad conocida, que no se usaron para prepararla. Contestó en 14. El error típico fue de 6 % en la velocidad y 11 % en la distancia, pero en tres se equivocó por 29 % o más. En 50 grabaciones sin avión, y en las 20 puestas al revés, no vio ninguno.",
+            },
+            {
+                question: "¿Por qué no mide un avión de pasajeros?",
+                answer: "Los reactores suenan como un soplido, casi sin un tono que seguir. Los aviones de hélice sí lo tienen.",
+            },
+            {
+                question: "¿Dice dónde se grabó?",
+                answer: "Solo si el archivo lo guarda. El sonido de un avión dice a qué distancia pasó, no en qué parte del mundo.",
+            },
+        ],
+    },
+
+    "quien-me-contacta": {
+        intro:
+            "Antes de contestar o de hacer clic se puede saber bastante. En Chile, el comienzo de un número dice para qué se reservó: las llamadas masivas que no pediste tienen que salir de un 809, y las de una empresa con la que tienes contrato, de un 600. De un correo o un sitio se puede ver si copia el nombre de un banco o de un servicio y desde cuándo existe. Esta página junta esas pistas y dice también lo que no prueban.",
+        steps: [
+            {
+                title: "Pega lo que te llegó",
+                body: "Un número con su código, un correo, un enlace o la dirección de una billetera. No abras el enlace: cópialo.",
+            },
+            {
+                title: "Lee qué es",
+                body: "Si el dominio lleva el nombre de otro, o se escribe casi igual, sale primero.",
+            },
+            {
+                title: "Confirma por tu lado",
+                body: "Busca tú el teléfono o el sitio oficial. Ninguna revisión reemplaza eso.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Un mensaje de tu banco",
+                body: "El enlace dice bancoestado, pero el dominio es otro. Aquí se ve cuál es de verdad.",
+            },
+            {
+                title: "Una llamada que se corta",
+                body: "Si viene de un país donde no conoces a nadie, devolverla puede salir caro.",
+            },
+            {
+                title: "Un vendedor que pide criptomonedas",
+                body: "La billetera se compara con la lista de sanciones de Estados Unidos, que incluye las de grupos de secuestro de datos.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Qué diferencia hay entre el 600, el 809 y el 702?",
+                answer: "El 600 es para llamadas y mensajes masivos ligados a algo que pediste o contrataste. El 809 es para los que no pediste. El 702 es para los servicios públicos y empieza a regir el 2 de marzo de 2027. Los tres los fija la Resolución 1.319 de la Subsecretaría de Telecomunicaciones.",
+            },
+            {
+                question: "Me llamaron de un celular para cobrarme, ¿no tenía que ser un 600?",
+                answer: "No. La cobranza quedó fuera de la norma en 2026, después de un fallo de la Corte Suprema. Tampoco están obligadas las encuestas de interés general, las emergencias ni los códigos de verificación que tú pediste.",
+            },
+            {
+                question: "¿Puede decirme de quién es un número?",
+                answer: "No. No busca personas ni guarda lo que escribes.",
+            },
+            {
+                question: "Si no encuentra nada raro, ¿puedo confiar?",
+                answer: "No basta. Un número y el remitente de un correo se pueden falsificar, y una página recién hecha puede tener un nombre que no se parezca a ninguno.",
+            },
+        ],
+    },
+
+    "mi-cara-en-internet": {
+        intro:
+            "Hay buscadores que reciben la foto de una cara y muestran otras páginas donde aparece. Sirven para saber si alguien usa tus fotos en un perfil falso, y también para que te busque quien no debería. Aquí hay tres, con lo que cada uno dice que hace con tu foto, lo que cobra y el formulario para pedir que te saquen.",
+        steps: [
+            {
+                title: "Busca con una foto tuya",
+                body: "Mejor de frente y con buena luz. Se la subes al buscador, no a esta página.",
+            },
+            {
+                title: "Anota dónde sales",
+                body: "Guarda la dirección de cada página antes de pedir algo: después puede no estar.",
+            },
+            {
+                title: "Pide que te saquen",
+                body: "Primero al sitio que publicó la foto y después a cada buscador. Si te piden un documento, tapa todo menos la foto.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Un perfil falso con tus fotos",
+                body: "Las páginas donde aparece sirven para denunciarlo en la red social.",
+            },
+            {
+                title: "Una foto que no autorizaste",
+                body: "Saber en qué sitio está es el primer paso para pedir que la borren.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Puedo buscar a otra persona?",
+                answer: "Solo si te dio permiso. Buscar la cara de alguien sin que lo sepa puede servir para acosarlo, y uno de los tres lo prohíbe en sus condiciones.",
+            },
+            {
+                question: "Si me saco de los tres, ¿desaparezco?",
+                answer: "No. La foto sigue en el sitio que la publicó y puede aparecer en otros buscadores.",
+            },
+        ],
+    },
+
+    "segundos-temblor": {
+        intro:
+            "Un terremoto manda dos ondas. La primera viaja más rápido y se siente como un golpe seco; la segunda trae el movimiento fuerte. Mientras más lejos estés de donde partió, más segundos pasan entre una y otra, y alcanzan para protegerse. Esta página los calcula para ocho terremotos de Chile y cualquier comuna, y los muestra avanzando en el mapa a su velocidad real.",
+        steps: [
+            {
+                title: "Elige el terremoto",
+                body: "Desde el de Valdivia en 1960 hasta el de San Pedro de Atacama en 2024.",
+            },
+            {
+                title: "Elige tu comuna",
+                body: "Sirve para la casa, el trabajo o el colegio.",
+            },
+            {
+                title: "Míralo en tiempo real",
+                body: "Practica: cuando cambie a «Primer golpe», ubícate donde te protegerías.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Practicar en familia o en el colegio",
+                body: "Ver cuánto dura la espera ayuda a decidir hasta dónde alcanzas a llegar.",
+            },
+            {
+                title: "Entender una alerta",
+                body: "Un aviso en el teléfono sirve si llega antes que la segunda onda. Cerca del epicentro no alcanza.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Esto avisa si viene un terremoto?",
+                answer: "No. Son terremotos que ya ocurrieron. Nadie sabe decir la fecha de uno antes de que empiece.",
+            },
+            {
+                question: "¿Qué tan bien calza?",
+                answer: "Se comparó con la llegada que midieron las estaciones en 42 sismos de Chile y sus alrededores. El error típico es de 0,9 segundos para la primera onda, 1 para la segunda y 0,8 para la diferencia.",
+            },
+            {
+                question: "¿Por qué en mi comuna son tan pocos segundos?",
+                answer: "Porque queda cerca de donde partió. Ahí las dos ondas llegan casi juntas, y lo único que sirve es protegerse al primer golpe.",
+            },
+        ],
+    },
+
+    "nombre-de-negocio": {
+        intro:
+            "Antes de pagar un logo conviene saber si el nombre se puede usar. Aquí lo escribes una vez y ves si el .com y el .cl están tomados, y quedan a un toque la búsqueda de marcas de INAPI, el Registro de Empresas y la dirección que tendrías en cada red.",
+        steps: [
+            {
+                title: "Escribe el nombre",
+                body: "Con tildes y espacios, como lo dirías.",
+            },
+            {
+                title: "Elige cómo se escribe",
+                body: "Junto, con «chile» o con «cl» al final, por si el primero está tomado.",
+            },
+            {
+                title: "Abre cada búsqueda",
+                body: "La marca y la empresa se buscan en el sitio oficial, donde escribes el nombre.",
+            },
+        ],
+        useCases: [
+            {
+                title: "Partir un emprendimiento",
+                body: "Descartar nombres tomados antes de imprimir algo.",
+            },
+            {
+                title: "Abrir la página de un negocio que ya existe",
+                body: "Encontrar el dominio más parecido a cómo lo conocen.",
+            },
+        ],
+        faq: [
+            {
+                question: "¿Si el dominio está libre puedo usar la marca?",
+                answer: "No necesariamente. Son registros distintos: el dominio se inscribe en NIC Chile y la marca en INAPI. Alguien puede tener una sin la otra.",
+            },
+            {
+                question: "¿Por qué dice «parece libre» en los .cl?",
+                answer: "Porque se mira si el dominio está funcionando. Uno inscrito sin usar no aparece ahí. El enlace abre la consulta de NIC Chile, que es la que manda.",
+            },
+            {
+                question: "¿Revisa las redes por mí?",
+                answer: "No. Te deja el enlace a la dirección que tendrías en cada una. Si no existe, puede estar libre.",
+            },
+        ],
+    },
+
     metadatos: {
         intro:
             "Un archivo suele llevar más de lo que muestra. Una foto o un video guardan el lugar y el equipo; un Word o un Excel, tu nombre, tu empresa y la carpeta de tu computador; un PDF, su versión anterior o el texto que alguien tapó con un rectángulo negro. Esta herramienta lo dice en palabras y, si es una foto, un Word, un PowerPoint o un audio, entrega una copia sin esos datos. Todo ocurre en tu navegador: el archivo no se sube.",

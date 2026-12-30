@@ -74,7 +74,13 @@ const COMO_SE_ESCRIBE: Record<string, string[]> = {
     "grabar-pantalla": ["grabar la pantala"],
     "comparar-cv": ["mejorar mi curriculum"],
     "unidades": ["pasar de metros a pies"],
-    "metadatos": ["ver donde fue tomada una foto"],
+    "metadatos": ["borrar los datos de una foto", "saber quien hizo un word"],
+    "ubicar-foto": ["ver donde fue tomada una foto", "de donde es esta foto", "geolocalizar una imagen", "de donde salio una imagen"],
+    "pistas-grabacion": ["velocidad de un avion por el sonido", "donde se grabo un audio", "a que distancia paso el avion"],
+    "quien-me-contacta": ["de quien es este numero", "me llamo un 809", "este correo es falso", "revisar si una pagina es estafa", "prefijo 600"],
+    "mi-cara-en-internet": ["buscar mi cara en internet", "borrar mis fotos de pimeyes", "donde aparece mi foto"],
+    "segundos-temblor": ["cuanto demora en llegar un temblor", "alerta de terremoto", "segundos antes de un terremoto"],
+    "nombre-de-negocio": ["dominio disponible", "registrar una marca", "nombre para mi emprendimiento"],
 };
 
 test("lo que la gente escribe encuentra su herramienta entre las tres primeras", () => {

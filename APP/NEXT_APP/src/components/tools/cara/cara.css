@@ -1,0 +1,12 @@
+/* Mi cara en internet. Prefijo mc-. */
+.mc-permiso { display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: start; min-height: 44px; font-size: 17px; line-height: 1.45; color: var(--txt); cursor: pointer; }
+.mc-permiso input { width: 22px; height: 22px; margin: 1px 0 0; accent-color: var(--acento); }
+.mc-sitios { display: grid; margin: 0; padding: 0; list-style: none; }
+.mc-sitios li { display: grid; gap: 10px; padding: 18px 0; border-top: 1px solid var(--linea); }
+.mc-sitios li:first-child { padding-top: 0; border-top: 0; }
+.mc-sitios h3 { margin: 0; font-size: 20px; font-weight: 600; color: var(--txt); }
+.mc-sitios p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--txt); }
+.mc-enlaces { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 16px; }
+.mc-enlaces a, .mc-nota a { color: var(--txt); text-decoration: underline; text-underline-offset: 3px; }
+.mc-enlaces a { display: inline-flex; align-items: center; min-height: 44px; }
+.mc-enlaces a[aria-disabled="true"] { color: var(--mut); text-decoration-style: dotted; cursor: not-allowed; }

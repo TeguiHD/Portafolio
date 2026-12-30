@@ -46,6 +46,7 @@ export const RUTAS_IA = {
     /** Los límites de uso del modelo de Subtitula, tal como los escribió quien lo publica. */
     licenciaSubtitula: "/ia/voz/asr4all-es-int8-1/LICENCIA.txt",
     workerLimpia: "/ia/limpia.worker.js?v=a41b3b77",
+    workerLugar: "/ia/lugar.worker.js?v=f75a39d3",
     workerEncuentra: "/ia/encuentra.worker.js?v=fee46c38",
     encuentraTokenizador: "/ia/voz/siglip2-b32-256-7efccb8/tokenizer.json",
     /** Nombres comunes y registros por región de las especies de Trino (scripts/modelos/trino-datos.py). */

@@ -27,6 +27,7 @@ import { claveLimiteProxy, esPrimerExceso, hacerLugar, reglaLimite } from '@/lib
 import { copiaVieja, soloDelServidor } from '@/lib/archivos-publicos'
 import { esModeloIA } from '@/lib/ia-rutas'
 import { POLITICA_CERRADA } from '@/lib/documento-propio'
+import { COMMONS } from '@/lib/tools/ubicar/origen'
 import { esRutaTrampa } from '@/lib/rutas-trampa'
 import { CABECERA_RUTA } from '@/lib/auth/ruta-peticion'
 import { nombresDeConsulta, soloOrigen } from '@/lib/telemetria-segura'
@@ -311,7 +312,7 @@ const ARCHIVOS_MOTOR = new Set([WORKER_MOTOR, RUTA_MOTOR + ARCHIVO_WASM])
  * transformers.js, en un Worker, lee la fábrica de ONNX Runtime (el .mjs de su carpeta), le quita una comprobación de
  * Node y la importa como blob:. Un blob: solo lo puede crear código de este origen, y la página ya lo permite.
  */
-const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js', '/ia/relieve.worker.js', '/ia/recorta.worker.js', '/ia/boleta.worker.js', '/ia/cuenta.worker.js', '/ia/angulo.worker.js', '/ia/caras.worker.js', '/ia/trino.worker.js', '/ia/colorea.worker.js', '/ia/oido.worker.js', '/ia/limpia.worker.js', '/ia/subtitula.worker.js', '/ia/encuentra.worker.js', '/ia/quienes.worker.js', '/ia/traduce.worker.js', '/ia/subraya.worker.js'])
+const WORKERS_IA = new Set(['/ia/voz.worker.js', '/ia/tararea.worker.js', '/ia/relieve.worker.js', '/ia/recorta.worker.js', '/ia/boleta.worker.js', '/ia/cuenta.worker.js', '/ia/angulo.worker.js', '/ia/caras.worker.js', '/ia/trino.worker.js', '/ia/colorea.worker.js', '/ia/oido.worker.js', '/ia/limpia.worker.js', '/ia/lugar.worker.js', '/ia/subtitula.worker.js', '/ia/encuentra.worker.js', '/ia/quienes.worker.js', '/ia/traduce.worker.js', '/ia/subraya.worker.js'])
 const CSP_VOZ = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; connect-src 'self'"
 const PAGINAS_CON_WASM = new Set(['/ia/lapiz', '/ia/titere', '/ia/sin-manos'])
 /** Los Workers de las herramientas de PDF, de imagen a texto, de fotos HEIC y de Word: corren con la misma CSP cerrada del motor. */
@@ -323,6 +324,9 @@ const WORKERS_DOCUMENTOS = new Set(['/ia/documentos/pdfjs-6.5.438/pdf.worker.min
  * de su página. El resto del sitio trae todo de aquí. A las dos se entra siempre con una carga completa: si no, regiría la política de la página anterior.
  */
 const CON_DOCUMENTOS = /^\/(?:admin|cotizacion)(?:\/|$)/
+
+/** Las únicas páginas que pueden hablar con otro servidor, y con cuál: las calles de fuera de Chile y la huella de una imagen. */
+const CONEXION_PROPIA: Record<string, string> = { '/mapa': ORIGEN_CALLES, '/herramientas/ubicar-foto': COMMONS, '/escritorio/app/ubicar-foto': COMMONS }
 
 function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false, incrustable = false, enmarcable = false, conWasm = false, conexion = '', conDocumentos = false, cerrada = false): string {
     // Detect if running in development/localhost
@@ -382,7 +386,7 @@ function buildCSP(nonce?: string, modelOrigin?: string, embeddedPreview = false,
         // https://cloudflareinsights.com is for Cloudflare RUM beacon data
         // https://api.pwnedpasswords.com: «¿ya se filtró?» en /herramientas/claves (solo recibe 5 caracteres de una huella)
         // `conexion`: las calles de fuera de Chile, solo en /mapa y solo si quien mira las pide
-        cerrada ? "connect-src 'self' blob:" : `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://api.pwnedpasswords.com${conexion && ` ${conexion}`}${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
+        cerrada ? `connect-src 'self' blob:${conexion && ` ${conexion}`}` : `connect-src 'self' blob: https://cloudflareinsights.com https://*.cloudflareinsights.com https://api.pwnedpasswords.com${conexion && ` ${conexion}`}${modelOrigin ? ` ${modelOrigin} https://www.gstatic.com` : ''}${isDev ? ' http://localhost:* http://127.0.0.1:* ws://localhost:* ws://127.0.0.1:*' : ''}`,
 
         // Forms: self (+ Overleaf en el panel: «abrir en Overleaf» manda el LaTeX)
         `form-action 'self'${conDocumentos ? ' https://www.overleaf.com' : ''}`,
@@ -785,7 +789,7 @@ export async function proxy(request: NextRequest) {
         ? CSP_MOTOR
         : WORKERS_IA.has(pathname)
         ? CSP_VOZ
-        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable, PAGINAS_CON_WASM.has(pathname), pathname === '/mapa' ? ORIGEN_CALLES : '', CON_DOCUMENTOS.test(pathname), POLITICA_CERRADA.has(pathname))
+        : buildCSP(nonce, modelOrigin, pathname === '/ar/preview', incrustable, enmarcable, PAGINAS_CON_WASM.has(pathname), CONEXION_PROPIA[pathname] ?? '', CON_DOCUMENTOS.test(pathname), POLITICA_CERRADA.has(pathname))
     const earlySecurityHeaders = {
         ...staticSecurityHeaders,
         'Content-Security-Policy': csp,
