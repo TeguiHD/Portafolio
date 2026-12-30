@@ -13,7 +13,7 @@ import "./pie.css";
 /** Tres columnas: lo que se contrata, lo que se usa y lo que se lee. Lo que reúne «Laboratorio» (IA, 3D, escritorio, planeta) se abre desde ahí. */
 const COLUMNAS = [
     ["Trabajo", [["/servicios", "Servicios"], ["/#proyectos", "Proyectos"], ["/sobre-mi", "Sobre mí"], ["/como-se-hizo", "Cómo se hizo"], ["/contacto", "Contacto"], ["/cotizacion", "Portal de clientes"]]],
-    ["Para usar", [["/herramientas", "Herramientas"], ["/mapa", "Mapa en vivo"], ["/eclipse", "Eclipse de febrero"], ["/emergencia", "Emergencia"], ["/manual", "Manual sin internet"], ["/juegos", "Juegos"], ["/laboratorio", "Laboratorio"]]],
+    ["Para usar", [["/herramientas", "Herramientas"], ["/mapa", "Mapa en vivo"], ["/eclipse", "Eclipses"], ["/emergencia", "Emergencia"], ["/manual", "Manual sin internet"], ["/juegos", "Juegos"], ["/laboratorio", "Laboratorio"]]],
     ["Para leer", [["/blog", "Blog"], ["/indice-web-chilena", "Índice web chilena"], ["/investigacion", "Investigación"]]],
 ] as const;
 

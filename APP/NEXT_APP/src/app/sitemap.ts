@@ -40,6 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         { url: `${SITE_URL}/emergencia`, lastModified: new Date("2026-12-29"), changeFrequency: "monthly", priority: 0.8 },
         { url: `${SITE_URL}/emergencia/kit`, lastModified: new Date("2026-12-29"), changeFrequency: "monthly", priority: 0.8 },
         { url: `${SITE_URL}${RUTA_MANUAL}`, lastModified: new Date("2026-12-29"), changeFrequency: "monthly", priority: 0.8 },
+        ...["comida", "frases"].map((id) => ({ url: `${SITE_URL}${rutaFicha(id)}`, lastModified: new Date("2026-12-30"), changeFrequency: "monthly" as const, priority: 0.7 })),
         ...SOLO_OFICIAL.map((o) => ({ url: `${SITE_URL}${rutaFicha(o.id)}`, lastModified: new Date("2026-12-30"), changeFrequency: "monthly" as const, priority: 0.6 })),
         ...FICHAS.filter((f) => !f.borrador).map((f) => ({ url: `${SITE_URL}${rutaFicha(f.id)}`, lastModified: new Date(f.revisada), changeFrequency: "monthly" as const, priority: 0.7 })),
         { url: `${SITE_URL}/eclipse`, lastModified: new Date("2026-12-30"), changeFrequency: "weekly", priority: 0.9 },
