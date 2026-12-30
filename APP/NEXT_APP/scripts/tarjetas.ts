@@ -58,6 +58,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "ia-relieve", titulo: "Tu foto, en 3D", linea: "La IA calcula qué tan lejos está cada punto", arte: { pantalla: "ia/relieve.avif" } },
     { nombre: "mapa", titulo: "Qué pasa ahora, en Chile y en cualquier país", linea: "Fuego, sismos, luz, ríos y tiempo", arte: { cuadros: ["mapa.png"] } },
     { nombre: "planeta", titulo: "¿Cuánto cambió tu lugar?", linea: "Clima, terremotos y pozos, antes y ahora", arte: { cuadros: ["planeta.png"] } },
+    { nombre: "eclipse", titulo: "Eclipse de Sol del 6 de febrero", linea: "A qué hora se ve en tu comuna", arte: { cuadros: ["eclipse.png"] } },
     { nombre: "emergencia", titulo: "Qué hacer en una emergencia", linea: "Tsunami, incendio, aluvión, erupción y humo", arte: { cuadros: ["emergencia.png"] } },
     { nombre: "emergencia-kit", titulo: "Tu kit de emergencia", linea: "Cuánta agua y qué falta en tu casa", arte: { cuadros: ["kit.png"] } },
     { nombre: "manual", titulo: "Manual sin internet", linea: "Qué hacer, paso a paso, cuando no hay señal", arte: { cuadros: ["manual.png"] } },
@@ -93,28 +94,26 @@ const tipo = (f: string) => (f.endsWith("avif") ? "image/avif" : f.endsWith("png
 const guardadas = new Map<string, string>();
 const dato = (ruta: string, mime = tipo(ruta)) => { let d = guardadas.get(ruta); if (!d) guardadas.set(ruta, (d = `data:${mime};base64,${readFileSync(join(RAIZ, ruta)).toString("base64")}`)); return d; };
 
-const MICRO = `<svg class="micro" viewBox="0 0 132 58"><path d="M8 8h108q8 0 10 9l4 21v9H4V14q0-6 4-6Z" fill="#f4b52e"/><path d="M4 34h126v6H4Z" fill="#f3efe4"/><path d="M4 47h126v3H4Z" fill="#233252"/><path d="M12 14h17v15H12zM33 14h17v15H33zM54 14h17v15H54zM75 14h17v15H75zM98 14h16q4 0 5 5l2 10H98z" fill="#a9d6e6"/><path d="M24 3h64v7H24z" fill="#17233f"/><path d="M29 5.5h34v2H29z" fill="#ffc65c"/><path d="M126 38h4v5h-4z" fill="#fff3c9"/><circle cx="29" cy="49" r="8.5" fill="#17233f"/><circle cx="29" cy="49" r="3.6" fill="#adb9d0"/><circle cx="104" cy="49" r="8.5" fill="#17233f"/><circle cx="104" cy="49" r="3.6" fill="#adb9d0"/></svg>`;
-
 function pagina(t: Tarjeta) {
     const a = t.arte, arte = "lamina" in a
-        ? `<img class="lamina" src="${dato(`public/${a.lamina}`)}" style="width:${a.ancho ?? 660}px;right:${-30 + (a.dx ?? 0)}px;bottom:${22 + (a.dy ?? 0)}px">`
-        : "cuadros" in a ? a.cuadros.map((c, i) => `<img class="cuadro" src="${dato(lugar(c))}" style="width:${a.cuadros.length > 1 ? 400 : 510}px;right:${i ? 44 : a.cuadros.length > 1 ? 190 : 44}px;top:${i ? 264 : a.cuadros.length > 1 ? 44 : 96}px">`).join("")
+        ? `<img class="lamina" src="${dato(`public/${a.lamina}`)}" style="width:${a.ancho ?? 660}px;right:${-30 + (a.dx ?? 0)}px;top:calc(50% + ${-(a.dy ?? 0)}px);translate:0 -50%">`
+        : "cuadros" in a ? a.cuadros.map((c, i) => `<img class="cuadro" src="${dato(lugar(c))}" style="width:${a.cuadros.length > 1 ? 404 : 520}px;right:${i ? 44 : a.cuadros.length > 1 ? 176 : 44}px;${a.cuadros.length > 1 ? `top:${i ? 306 : 62}px` : "top:50%;translate:0 -50%"}">`).join("")
         : `<div class="pantalla${a.pantalla.startsWith("ia/") ? " clara" : ""}"><img src="${dato(lugar(a.pantalla))}" style="left:${(a.centro ?? 800) - 560}px"></div>`;
     return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Archivo;src:url(${dato("src/fuentes/archivo-devnico.woff2", "font/woff2")});font-weight:400 800;font-stretch:62% 125%}
 *{box-sizing:border-box;margin:0}body{position:relative;width:1200px;height:630px;overflow:hidden;background:#0f1a31;color:#f3efe4;font-family:Archivo,sans-serif}
-.calle{position:absolute;inset:auto 0 0;height:74px;border-top:7px solid #5b6a88;background:linear-gradient(90deg,#d9aa52 0 56%,transparent 56%) 0 60%/92px 5px repeat-x,#2b3a58}
-.micro{position:absolute;left:64px;bottom:22px;width:150px}
 .lamina,.cuadro{position:absolute}.cuadro{border-radius:16px;box-shadow:0 24px 60px -18px #000}
-.pantalla{position:absolute;inset:0 0 74px;overflow:hidden}.pantalla img{position:absolute;top:0;width:1120px;height:630px;object-fit:cover;object-position:50% 40%}
+.pantalla{position:absolute;inset:0;overflow:hidden}.pantalla img{position:absolute;top:0;width:1120px;height:630px;object-fit:cover;object-position:50% 40%}
 .pantalla::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f1a31 32%,#0f1a31f2 42%,#0f1a3199 52%,#0f1a3100 66%)}
 /* Las capturas de IA son claras: el fondo oscuro cubre todo el ancho del título. */
 .clara::after{background:linear-gradient(90deg,#0f1a31 50%,#0f1a31e6 55%,#0f1a3100 66%)}
-.texto{position:absolute;left:64px;top:56px;width:${"lamina" in a ? 560 : 540}px;height:400px;display:flex;flex-direction:column}
+/* La sombra separa el título de la imagen, si se topan. Va sobre el bloque entero: con text-shadow, la de un renglón le borraba la cola a las letras del de arriba. */
+.texto{position:absolute;left:64px;top:56px;width:${"lamina" in a ? 560 : 526}px;height:518px;display:flex;flex-direction:column}
+${"cuadros" in a ? "" : "h1,p{filter:drop-shadow(0 0 14px #0f1a31)}"}
 .marca{font-size:36px;font-weight:800;font-stretch:112%;letter-spacing:-.02em}.marca i{font-style:normal;color:#5eead4}
-h1{margin-top:auto;padding-top:26px;font-size:92px;font-weight:800;line-height:.98;letter-spacing:-.035em;text-wrap:balance;text-shadow:0 0 30px #0f1a31}
-p{margin:20px 0 auto;font-size:32px;font-weight:500;line-height:1.25;color:#cdd6e6;text-wrap:balance;text-shadow:0 0 16px #0f1a31}
-</style><body>${arte}<div class="calle"></div>${MICRO}<div class="texto"><div class="marca">devnico<i>.</i>cl</div><h1>${t.titulo}</h1><p>${t.linea}</p></div>`;
+h1{margin-top:auto;padding-top:26px;font-size:92px;font-weight:800;line-height:.98;letter-spacing:-.035em;text-wrap:balance}
+p{margin:20px 0 auto;font-size:32px;font-weight:500;line-height:1.25;color:#cdd6e6;text-wrap:balance}
+</style><body>${arte}<div class="texto"><div class="marca">devnico<i>.</i>cl</div><h1>${t.titulo}</h1><p>${t.linea}</p></div>`;
 }
 
 const filtro = process.argv[2], lista = TARJETAS.filter((t) => !filtro || new RegExp(filtro).test(t.nombre));
