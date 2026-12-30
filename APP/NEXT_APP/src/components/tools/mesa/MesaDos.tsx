@@ -66,6 +66,14 @@ export function Campo({ etiqueta, ayuda, htmlFor, children }: { etiqueta: string
     );
 }
 
+/**
+ * El resultado en una línea, bajo el campo que se escribe. Solo en una columna: ahí el grande queda más abajo y, en un
+ * teléfono, lo tapa el teclado. No se le lee al lector de pantalla, que ya escucha el resumen del resultado.
+ */
+export function ResultadoJunto({ nombre, cifra }: { nombre?: string; cifra: string | null }) {
+    return <p className="md-junto" aria-hidden="true">{cifra ? <>{nombre ? <span>{nombre}</span> : null}<b>{cifra}</b></> : null}</p>;
+}
+
 /** La línea de estado de abajo: datos cortos separados por una línea vertical (sin «·»). */
 export function Estado({ partes }: { partes: ReactNode[] }) {
     // En el escritorio la barra de estado es de una línea y el último dato se recorta: el texto completo queda en el título.

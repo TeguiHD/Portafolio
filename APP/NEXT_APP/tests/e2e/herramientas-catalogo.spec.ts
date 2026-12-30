@@ -36,6 +36,28 @@ test.describe("Herramientas con el lenguaje del sitio", () => {
         await expect(page.locator(".ht-destacada")).toHaveCount(0);
     });
 
+    test("lo que se escribe trae primero la que mejor responde, en el catálogo y en el buscador de cada herramienta", async ({ page }) => {
+        await page.goto("/herramientas?q=Comprimir+una+foto");
+        const filas = page.locator(".ht-fila .tools-tile-enter");
+        await expect(filas.first()).toHaveAttribute("href", "/herramientas/comprimir-imagen");
+        await page.getByRole("searchbox", { name: "Buscar herramientas" }).fill("calcular iva");
+        await expect(filas.first()).toHaveAttribute("href", "/herramientas/impuestos");
+        // Sin títulos de familia mientras hay algo escrito: el orden es el de la respuesta. Al borrar, vuelven.
+        await expect(page.locator(".ht-grupo h3")).toHaveCount(0);
+        await page.getByRole("searchbox", { name: "Buscar herramientas" }).fill("");
+        await expect(page.locator(".ht-grupo h3")).toHaveCount(8);
+        // Cada ícono conserva el color de su familia.
+        await page.getByRole("searchbox", { name: "Buscar herramientas" }).fill("pdf a foto");
+        expect(await page.locator(".ht-fila").first().evaluate((e) => getComputedStyle(e).getPropertyValue("--c").trim())).not.toBe("");
+
+        await page.goto("/herramientas/json");
+        await expect(page.getByRole("button", { name: "Guardar herramienta" })).toBeEnabled();
+        await page.keyboard.press("Control+k");
+        await page.getByRole("searchbox", { name: "Buscar en la navegación" }).fill("cuanto me toca de finiquito");
+        await page.keyboard.press("Enter");
+        await expect(page).toHaveURL(/\/herramientas\/finiquito$/);
+    });
+
     // En dos columnas la descripción entera ocupaba hasta 6 líneas: a 390 px van en una columna, en fila (24-11-2026).
     test("a 390 px las destacadas van en una columna y nada desborda", async ({ page }) => {
         await page.setViewportSize({ width: 390, height: 844 });

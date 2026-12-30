@@ -6,7 +6,7 @@ import { fechaValida } from "@/lib/chile/feriados";
 import { fechaCL, pesos } from "@/lib/chile/indicadores";
 import { REFERENCIA_INDICADORES } from "@/lib/chile/parametros";
 import { CampoNumero } from "@/components/ui/CampoNumero";
-import { Accion, Campo, Estado, LadoCabecera, MesaDos } from "@/components/tools/mesa/MesaDos";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, ResultadoJunto } from "@/components/tools/mesa/MesaDos";
 import { Interruptor } from "@/components/tools/mesa/Interruptor";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useHoy, useIndicadores } from "./IndicadoresContext";
@@ -76,6 +76,7 @@ export function CalculadoraFiniquito() {
             <CampoNumero id={id} className={`cl-entrada${chica ? " cl-chica" : ""}`} valor={valor} alCambiar={alCambiar} placeholder="0" onFocus={(e) => e.currentTarget.select()} />
         </div>
     );
+    const nombre = "Tu finiquito, aproximado", cifra = r ? pesos(r.total) : null;
     const entrada = (
         <>
             <LadoCabecera titulo="Tu contrato"><Accion onClick={() => setD(ejemplo)}>Volver al ejemplo</Accion></LadoCabecera>
@@ -95,6 +96,9 @@ export function CalculadoraFiniquito() {
             <div className="md-pareja">
                 <Campo htmlFor="fq-sueldo" etiqueta="Sueldo base mensual">{monto("fq-sueldo", d.sueldo, poner("sueldo"))}</Campo>
                 <Campo htmlFor="fq-gratificacion" etiqueta="Gratificación mensual">{monto("fq-gratificacion", d.gratificacion, poner("gratificacion"))}</Campo>
+            </div>
+            <ResultadoJunto nombre={nombre} cifra={cifra} />
+            <div className="md-pareja">
                 <Campo htmlFor="fq-noimp" etiqueta="Colación y movilización">{monto("fq-noimp", d.noImponible, poner("noImponible"))}</Campo>
                 <Campo htmlFor="fq-variable" etiqueta="Comisiones" ayuda="promedio de 3 meses">{monto("fq-variable", d.variable, poner("variable"))}</Campo>
             </div>
@@ -118,8 +122,8 @@ export function CalculadoraFiniquito() {
             {r ? (
                 <>
                     <div className="md-cifra">
-                        <p className="md-rotulo">Tu finiquito, aproximado</p>
-                        <p className="md-grande">{pesos(r.total)}</p>
+                        <p className="md-rotulo">{nombre}</p>
+                        <p className="md-grande">{cifra}</p>
                         <p className="md-ayuda">Trabajaste {enPalabras(r.tiempo)}. Se paga dentro de 10 días hábiles desde que terminas.</p>
                     </div>
                     <dl className="cl-filas">

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { calcularRamo, cortar, ESCALA, leerGuardado, LIMITES, necesaria, notaDe, notaEscrita, problemaDeEscala, puntajePara, tabla, type Corte, type Escala, type Evaluacion, type Guardado } from "@/lib/tools/notas";
 import { CampoNumero } from "@/components/ui/CampoNumero";
-import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, ResultadoJunto, Selector } from "@/components/tools/mesa/MesaDos";
 import { Interruptor } from "@/components/tools/mesa/Interruptor";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { descargarTexto } from "@/lib/tools/descargar";
@@ -44,12 +44,15 @@ export function Notas() {
     const obtenido = Math.min(puntaje ?? 0, escala.maximo), sacada = problema ? null : notaDe(obtenido, escala), minimo = puntajePara(escala.aprobacion, filas), distancia = minimo === null ? 0 : Math.round((obtenido - minimo) * 100) / 100;
     const separador = "\t", comoTexto = (s: string) => [`Puntaje${s}Nota`, ...filas.map((f) => `${num(f.puntaje)}${s}${nota(f.nota)}`)].join("\n");
 
+    const nombrePrueba = `Con ${puntos(obtenido)} de ${num(escala.maximo)}`, cifraPrueba = sacada === null ? null : nota(sacada);
+
     const mesaPrueba = (
         <>
             <div className="md-pareja">
                 <Campo htmlFor="nt-maximo" etiqueta="Puntaje máximo"><CampoNumero id="nt-maximo" className="cl-entrada" decimales={1} valor={escala.maximo || null} alCambiar={ajustar("maximo")} onFocus={(e) => e.currentTarget.select()} /></Campo>
                 <Campo htmlFor="nt-puntaje" etiqueta="Tu puntaje"><CampoNumero id="nt-puntaje" className="cl-entrada" decimales={2} valor={puntaje} alCambiar={setPuntaje} placeholder="0" onFocus={(e) => e.currentTarget.select()} /></Campo>
             </div>
+            <ResultadoJunto nombre={nombrePrueba} cifra={cifraPrueba} />
             {problema ? null : <input type="range" className="nt-deslizar" aria-label="Mover tu puntaje" min={0} max={escala.maximo} step={Number(paso)} value={obtenido} aria-valuetext={`${puntos(obtenido)}, nota ${nota(sacada!)}`} onChange={(e) => setPuntaje(Number(e.target.value))} />}
             <Campo htmlFor="nt-exigencia" etiqueta="Exigencia" ayuda={`% del puntaje para un ${nota(escala.aprobacion)}`}>
                 <div className="nt-exigencia">
@@ -69,8 +72,8 @@ export function Notas() {
     const salidaPrueba = problema ? <p className="cl-estado cl-mal" role="status">{problema}</p> : (
         <>
             <div className="md-cifra">
-                <p className="md-rotulo">Con {puntos(obtenido)} de {num(escala.maximo)}</p>
-                <p className="md-grande" data-roja={sacada! < escala.aprobacion || undefined}>{nota(sacada!)}</p>
+                <p className="md-rotulo">{nombrePrueba}</p>
+                <p className="md-grande" data-roja={sacada! < escala.aprobacion || undefined}>{cifraPrueba}</p>
                 <p className="md-ayuda">{minimo === null ? "" : distancia >= 0 ? `Aprobada. El ${nota(escala.aprobacion)} se alcanza con ${puntos(minimo)}.` : `Te ${distancia === -1 ? "faltó" : "faltaron"} ${puntos(-distancia)} para el ${nota(escala.aprobacion)}.`}</p>
             </div>
             <div className="md-seccion">
@@ -86,6 +89,12 @@ export function Notas() {
     const r = useMemo(() => calcularRamo(ramo.evaluaciones, ramo.iguales), [ramo]), reglas = { minima: 1, maxima: 7, corte: escala.corte };
     const mala = ramo.evaluaciones.find((e) => e.nota !== null && (e.nota < 1 || e.nota > 7)), metaMala = !(ramo.meta >= 1 && ramo.meta <= 7);
     const malRamo = mala ? `La nota de ${mala.nombre.trim() || "una evaluación"} tiene que ir de 1,0 a 7,0.` : metaMala ? "La nota a la que quieres llegar va de 1,0 a 7,0." : "problema" in r ? r.problema : null;
+    const datos = malRamo || "problema" in r ? null : r, hace = datos && datos.final === null ? necesaria(datos, ramo.meta, reglas) : null, falta = datos ? `${num(datos.falta * 100, 1)} %` : "";
+    const piso = datos ? cortar(datos.con(1), escala.corte) : 0, techo = datos ? cortar(datos.con(7), escala.corte) : 0, segura = !!datos && datos.final === null && piso >= ramo.meta;
+    const resumenRamo = !datos ? "" : datos.final !== null ? `Promedio final: ${nota(cortar(datos.final, escala.corte))}` : segura ? `Ya aseguraste el ${nota(ramo.meta)}.` : hace === null ? `Ni con un 7,0 en lo que falta se llega al ${nota(ramo.meta)}.` : `Necesito un ${nota(hace)} en lo que falta (${falta}) para terminar con un ${nota(ramo.meta)}.`;
+    const promedio = datos && datos.final !== null ? cortar(datos.final, escala.corte) : null, noAlcanza = promedio === null && !segura && hace === null;
+    const nombreRamo = promedio !== null ? "Tu promedio final" : `Para terminar con un ${nota(ramo.meta)}${segura || noAlcanza ? "" : " necesitas un"}`;
+    const cifraRamo = !datos ? null : promedio !== null ? nota(promedio) : segura ? "Listo" : hace === null ? "No alcanza" : nota(hace);
     const mesaRamo = (
         <>
             <ul className="nt-ramo" data-iguales={ramo.iguales || undefined}>
@@ -101,22 +110,22 @@ export function Notas() {
                     );
                 })}
             </ul>
+            <ResultadoJunto nombre={nombreRamo} cifra={cifraRamo} />
             <p className="cl-nota">Deja sin nota lo que todavía no rindes. Puedes escribir 55 por 5,5.</p>
             <div className="md-fila-acciones"><Accion principal disabled={ramo.evaluaciones.length >= LIMITES.evaluaciones} onClick={agregar}>Agregar evaluación</Accion></div>
             <Interruptor activo={ramo.iguales} alCambiar={(iguales) => cambiar({ iguales })}>Todas valen lo mismo</Interruptor>
             <Campo htmlFor="nt-meta" etiqueta="Quiero terminar con un"><CampoNumero id="nt-meta" className="cl-entrada nt-corta" decimales={1} valor={ramo.meta || null} alCambiar={(n) => cambiar({ meta: notaEscrita(n, 7) ?? 0 })} onFocus={(e) => e.currentTarget.select()} /></Campo>
         </>
     );
-    const datos = malRamo || "problema" in r ? null : r, hace = datos && datos.final === null ? necesaria(datos, ramo.meta, reglas) : null, falta = datos ? `${num(datos.falta * 100, 1)} %` : "";
-    const piso = datos ? cortar(datos.con(1), escala.corte) : 0, techo = datos ? cortar(datos.con(7), escala.corte) : 0, segura = !!datos && datos.final === null && piso >= ramo.meta;
-    const resumenRamo = !datos ? "" : datos.final !== null ? `Promedio final: ${nota(cortar(datos.final, escala.corte))}` : segura ? `Ya aseguraste el ${nota(ramo.meta)}.` : hace === null ? `Ni con un 7,0 en lo que falta se llega al ${nota(ramo.meta)}.` : `Necesito un ${nota(hace)} en lo que falta (${falta}) para terminar con un ${nota(ramo.meta)}.`;
     const salidaRamo = !datos ? <p className="cl-estado cl-mal" role="status">{malRamo}</p> : (
         <>
             <div className="md-cifra">
-                {datos.final !== null ? <><p className="md-rotulo">Tu promedio final</p><p className="md-grande" data-roja={cortar(datos.final, escala.corte) < 4 || undefined}>{nota(cortar(datos.final, escala.corte))}</p><p className="md-ayuda">Sin cortar decimales es {num(datos.final)}.</p></>
-                    : segura ? <><p className="md-rotulo">Para terminar con un {nota(ramo.meta)}</p><p className="md-grande">Listo</p><p className="md-ayuda">Aunque saques un 1,0 en el {falta} que falta, terminas con un {nota(piso)}.</p></>
-                    : hace === null ? <><p className="md-rotulo">Para terminar con un {nota(ramo.meta)}</p><p className="md-grande" data-roja>No alcanza</p><p className="md-ayuda">Con un 7,0 en el {falta} que falta llegas a un {nota(techo)}.</p></>
-                    : <><p className="md-rotulo">Para terminar con un {nota(ramo.meta)} necesitas un</p><p className="md-grande">{nota(hace)}</p><p className="md-ayuda">En el {falta} que falta{ramo.evaluaciones.filter((e) => e.nota === null).length > 1 ? ", como promedio" : ""}.</p></>}
+                <p className="md-rotulo">{nombreRamo}</p>
+                <p className="md-grande" data-roja={noAlcanza || (promedio !== null && promedio < 4) || undefined}>{cifraRamo}</p>
+                <p className="md-ayuda">{datos.final !== null ? `Sin cortar decimales es ${num(datos.final)}.`
+                    : segura ? `Aunque saques un 1,0 en el ${falta} que falta, terminas con un ${nota(piso)}.`
+                    : noAlcanza ? `Con un 7,0 en el ${falta} que falta llegas a un ${nota(techo)}.`
+                    : `En el ${falta} que falta${ramo.evaluaciones.filter((e) => e.nota === null).length > 1 ? ", como promedio" : ""}.`}</p>
             </div>
             {datos.final === null ? (
                 <dl className="cl-filas" data-cortas>

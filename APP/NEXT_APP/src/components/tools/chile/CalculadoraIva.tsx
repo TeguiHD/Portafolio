@@ -5,7 +5,7 @@ import { useCopiar } from "@/lib/tools/copiar";
 
 import { useState, useCallback, useMemo, useRef } from "react";
 import { useToolTracking } from "@/hooks/useDebounce";
-import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, ResultadoJunto, Selector } from "@/components/tools/mesa/MesaDos";
 import { BarraReparto } from "@/components/tools/mesa/BarraReparto";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import "./chile.css";
@@ -67,7 +67,7 @@ const formatCurrency = (amount: number, decimals = 2): string => {
  * para insertar en otros sitios (/insertar/impuestos). La visita la registra la carcasa del catálogo.
  */
 export function CalculadoraIva() {
-    const { trackImmediate } = useToolTracking("impuestos", { trackViewOnMount: false, debounceMs: 2000 });
+    const { trackImmediate } = useToolTracking("impuestos");
 
     // Abre con un monto de ejemplo y su cálculo a la vista (como las calculadoras grandes): se entiende sin tocar nada.
     const [amount, setAmount] = useState<number | null>(EJEMPLO.monto);
@@ -153,6 +153,8 @@ export function CalculadoraIva() {
         { clave: "gross", rotulo: "Total bruto", valor: `$ ${fmt(results.gross)}`, copia: fmt(results.gross), total: mode === "add" },
     ] as const) : [];
 
+    const nombre = mode === "add" ? `Total con ${nombreImpuesto}` : `Neto, sin ${nombreImpuesto}`, cifra = results ? `$\u00a0${fmt(mode === "add" ? results.gross : results.net)}` : null;
+
     const entrada = (
         <>
             <LadoCabecera titulo="Tu monto"><Accion onClick={volverAlEjemplo}>Volver al ejemplo</Accion></LadoCabecera>
@@ -177,7 +179,7 @@ export function CalculadoraIva() {
                     />
                 </div>
             </Campo>
-            {avisoMonto && <p id="impuestos-monto-error" role="alert" className="cl-estado cl-mal">{avisoMonto}</p>}
+            {avisoMonto ? <p id="impuestos-monto-error" role="alert" className="cl-estado cl-mal">{avisoMonto}</p> : <ResultadoJunto nombre={nombre} cifra={cifra} />}
             <div className="md-campo">
                 <p id="impuestos-tasa" className="md-etiqueta">Tasa de impuesto</p>
                 <div className="md-selector md-fichas" role="group" aria-labelledby="impuestos-tasa">
@@ -207,8 +209,8 @@ export function CalculadoraIva() {
             {results ? (
                 <>
                     <div className="md-cifra">
-                        <p className="md-rotulo">{mode === "add" ? "Total con " + nombreImpuesto : "Neto, sin " + nombreImpuesto}</p>
-                        <p className="md-grande">$ {fmt(mode === "add" ? results.gross : results.net)}</p>
+                        <p className="md-rotulo">{nombre}</p>
+                        <p className="md-grande">{cifra}</p>
                         <p className="md-ayuda md-formula">
                             {mode === "add"
                                 ? `${fmt(results.net)} × ${formatoTasa(results.effectiveRate)}% = ${fmt(results.tax)} → ${fmt(results.gross)}`

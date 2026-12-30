@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { mesMas, reajustar, ultimoMes, variacionIpc } from "@/lib/chile/ipc";
 import { mesCL, pesos } from "@/lib/chile/indicadores";
 import { CampoNumero } from "@/components/ui/CampoNumero";
-import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, ResultadoJunto, Selector } from "@/components/tools/mesa/MesaDos";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useIpc } from "./IndicadoresContext";
 import { useCopiarHerramienta } from "./comunes";
@@ -42,6 +42,7 @@ export function ReajusteIpc() {
             <Campo htmlFor="ri-monto" etiqueta={NOMBRES[que].campo}>
                 <div className="cl-prefijo"><span aria-hidden="true">$</span><CampoNumero id="ri-monto" className="cl-entrada" valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} /></div>
             </Campo>
+            <ResultadoJunto nombre={NOMBRES[que].cifra} cifra={nuevo === null ? null : pesos(nuevo)} />
             <div className="md-pareja">
                 <Campo htmlFor="ri-desde" etiqueta="Desde el IPC de">{elegirMes("ri-desde", desde, setDesde)}</Campo>
                 <Campo htmlFor="ri-hasta" etiqueta="Hasta el IPC de">{elegirMes("ri-hasta", hasta, setHasta)}</Campo>

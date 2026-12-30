@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { useToolFavorites } from "@/hooks/useToolFavorites";
 import { useRecentTools } from "@/hooks/useRecentTools";
 import { COLOR_CATEGORIA, ICONOS } from "@/modules/landing/viva/siglas";
 import type { PublicToolCatalogEntry } from "@/lib/tool-registry";
-import { coincide } from "./buscar-herramientas";
+import { buscarHerramientas } from "./buscar-herramientas";
 import "./carcasa.css";
 import { sinCortes } from "@/lib/sin-cortes";
 import { FAMILIAS } from "@/lib/familias-herramientas";
@@ -40,7 +40,7 @@ export function CarcasaHerramientas({ tools, relacionadas = {}, children }: { to
     const dialogo = useRef<HTMLDialogElement>(null), buscador = useRef<HTMLInputElement>(null);
     const atajo = useAtajo("K");
     const [consulta, setConsulta] = useState("");
-    const visibles = tools.filter((t) => coincide(t, consulta));
+    const escrito = Boolean(consulta.trim()), visibles = useMemo(() => buscarHerramientas(tools, consulta), [tools, consulta]);
 
     const abrir = () => { const d = dialogo.current; if (!d || d.open) return; d.showModal(); requestAnimationFrame(() => buscador.current?.focus()); };
     // Ctrl/⌘ K abre la búsqueda desde cualquier herramienta (y desde el catálogo), salvo que la herramienta ya la haya usado: en el editor de Word pone un enlace.
@@ -64,6 +64,16 @@ export function CarcasaHerramientas({ tools, relacionadas = {}, children }: { to
         return () => d.removeEventListener("click", fuera);
     }, []);
 
+    const entrada = (t: PublicToolCatalogEntry) => (
+        <li key={t.slug} style={escrito ? { "--c": COLOR_CATEGORIA[t.category] ?? "var(--acento)" } as CSSProperties : undefined}>
+            <Link data-tool-link href={`/herramientas/${t.slug}`} aria-current={t.slug === slug ? "page" : undefined} onClick={() => dialogo.current?.close()}>
+                {/* ICONOS es una constante generada desde los íconos del propio repo (siglas.ts): no hay contenido de terceros. */}
+                <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONOS[t.slug] ?? "" }} />
+                <span>{t.name}</span>
+                {favorites.includes(t.slug) ? <em aria-label="favorita">★</em> : null}
+            </Link>
+        </li>
+    );
     const guardada = actual ? favorites.includes(actual.slug) : false;
     const contenido = (
         <>
@@ -134,24 +144,16 @@ export function CarcasaHerramientas({ tools, relacionadas = {}, children }: { to
                     </button>
                 </div>
                 <div className="hc-lista">
-                    {!consulta.trim() ? <Link className="hc-todas" href="/herramientas" onClick={() => dialogo.current?.close()}>Todas las herramientas <small>{tools.length}</small></Link> : null}
-                    {FAMILIAS.map((f) => {
+                    {!escrito ? <Link className="hc-todas" href="/herramientas" onClick={() => dialogo.current?.close()}>Todas las herramientas <small>{tools.length}</small></Link> : null}
+                    {/* Con algo escrito, la que mejor responde va primera, que es la que abre Enter. */}
+                    {escrito ? <div className="hc-familia"><ul>{visibles.map(entrada)}</ul></div> : FAMILIAS.map((f) => {
                         const items = visibles.filter((t) => t.category === f);
                         if (!items.length) return null;
                         return (
                             <div key={f} className="hc-familia" style={{ "--c": COLOR_CATEGORIA[f] ?? "var(--acento)" } as CSSProperties}>
                                 <p>{mayuscula(f)}</p>
                                 <ul>
-                                    {items.map((t) => (
-                                        <li key={t.slug}>
-                                            <Link data-tool-link href={`/herramientas/${t.slug}`} aria-current={t.slug === slug ? "page" : undefined} onClick={() => dialogo.current?.close()}>
-                                                {/* ICONOS es una constante generada desde los íconos del propio repo (siglas.ts): no hay contenido de terceros. */}
-                                                <svg viewBox="0 0 24 24" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ICONOS[t.slug] ?? "" }} />
-                                                <span>{t.name}</span>
-                                                {favorites.includes(t.slug) ? <em aria-label="favorita">★</em> : null}
-                                            </Link>
-                                        </li>
-                                    ))}
+                                    {items.map(entrada)}
                                 </ul>
                             </div>
                         );

@@ -6,7 +6,7 @@ import { fechaCL, pesos } from "@/lib/chile/indicadores";
 import { REFERENCIA_INDICADORES } from "@/lib/chile/parametros";
 import { CampoNumero } from "@/components/ui/CampoNumero";
 import { Interruptor } from "@/components/tools/mesa/Interruptor";
-import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, ResultadoJunto, Selector } from "@/components/tools/mesa/MesaDos";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useIndicadores } from "./IndicadoresContext";
 import { useCopiarHerramienta } from "./comunes";
@@ -48,6 +48,8 @@ export function CreditoHipotecario() {
     const clp = (n: number) => pesos(Math.round(n * valorUf.valor)), ahorro = base.total - r.total, dif = b ? b.dividendo - base.dividendo : 0;
     const resumen = () => [`Crédito de ${uf(r.monto, 0)} a ${anios} años, tasa ${d.tasa?.toLocaleString("es-CL")} % anual`, `Dividendo: ${uf(r.dividendo)} (${clp(r.dividendo)}), con seguros`, `Total a pagar: ${uf(r.total, 0)}, de los que ${uf(r.intereses, 0)} son intereses`, `UF del ${fechaCL(valorUf.fecha)}: ${pesos(valorUf.valor, 2)}`].join("\n");
 
+    const nombre = `${uf(r.dividendo)} al mes, con seguros`, cifra = error ? null : clp(r.dividendo);
+
     const entrada = (
         <>
             <LadoCabecera titulo="La vivienda y el crédito" />
@@ -55,6 +57,7 @@ export function CreditoHipotecario() {
                 <Campo etiqueta="Valor de la vivienda" ayuda="en UF" htmlFor="ch-valor"><CampoNumero id="ch-valor" className="cl-entrada" valor={d.valor} alCambiar={poner("valor")} decimales={2} /></Campo>
                 <Campo etiqueta="Pie" ayuda="en %" htmlFor="ch-pie"><CampoNumero id="ch-pie" className="cl-entrada" valor={d.pie} alCambiar={poner("pie")} decimales={2} /></Campo>
             </div>
+            <ResultadoJunto nombre={nombre} cifra={cifra} />
             <Selector etiqueta="Plazo, en años" valor={d.anios} alCambiar={poner("anios")} opciones={PLAZOS.map((p) => ({ valor: p, texto: p }))} />
             <div className="md-pareja">
                 <Campo etiqueta="Tasa anual" ayuda="UF + %" htmlFor="ch-tasa"><CampoNumero id="ch-tasa" className="cl-entrada" valor={d.tasa} alCambiar={poner("tasa")} decimales={2} /></Campo>
@@ -74,7 +77,7 @@ export function CreditoHipotecario() {
     const resultado = error ? <><LadoCabecera titulo="Tu dividendo" /><p className="cl-estado cl-mal" role="status">{error}</p><Estado partes={[dondeSeProcesa(SLUG)]} /></> : (
         <>
             <LadoCabecera titulo="Tu dividendo"><Accion onClick={() => void copiar(resumen(), "resumen")}>{copiado === "resumen" ? "Copiado" : "Copiar resumen"}</Accion></LadoCabecera>
-            <div className="md-cifra" aria-live="polite"><p className="md-rotulo">{uf(r.dividendo)} al mes, con seguros</p><p className="md-grande">{clp(r.dividendo)}</p><p className="md-ayuda">Los bancos suelen pedir un sueldo de unas cuatro veces eso: {clp(r.dividendo * 4)}</p></div>
+            <div className="md-cifra" aria-live="polite"><p className="md-rotulo">{nombre}</p><p className="md-grande">{cifra}</p><p className="md-ayuda">Los bancos suelen pedir un sueldo de unas cuatro veces eso: {clp(r.dividendo * 4)}</p></div>
             <dl className="cl-filas">
                 <div className="cl-fila"><dt>Pides al banco</dt><dd>{uf(r.monto, 0)}</dd></div>
                 <div className="cl-fila"><dt>Pie que tienes que tener<small>Además de tasación, notaría e impuestos</small></dt><dd>{clp(pieUf)}</dd></div>

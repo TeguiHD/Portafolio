@@ -8,7 +8,7 @@ import { COLOR_CATEGORIA, ICONOS } from "@/modules/landing/viva/siglas";
 import { Vista } from "@/modules/landing/viva/Vista";
 import type { PublicToolCatalogEntry } from "@/lib/tool-registry";
 import type { Destacadas } from "@/lib/tool-destacadas";
-import { coincide } from "./buscar-herramientas";
+import { buscarHerramientas } from "./buscar-herramientas";
 import { sinCortes } from "@/lib/sin-cortes";
 import { FAMILIAS } from "@/lib/familias-herramientas";
 
@@ -45,10 +45,21 @@ export function IndiceHerramientas({ tools, destacadas, nuevas = [] }: { tools: 
     const { recents, clearRecents } = useRecentTools();
     const recientes = recents.flatMap((s) => tools.filter((t) => t.slug === s));
     const cuantasFavoritas = tools.filter((t) => favorites.includes(t.slug)).length;
-    const filtradas = useMemo(() => tools.filter((t) =>
-        (!familia || t.category === familia) && (!soloFavoritas || favorites.includes(t.slug))
-        && coincide(t, consulta)), [tools, familia, soloFavoritas, favorites, consulta]);
-    const filtrando = Boolean(consulta.trim() || familia || soloFavoritas);
+    const filtradas = useMemo(() => buscarHerramientas(tools.filter((t) =>
+        (!familia || t.category === familia) && (!soloFavoritas || favorites.includes(t.slug))), consulta), [tools, familia, soloFavoritas, favorites, consulta]);
+    const escrito = Boolean(consulta.trim()), filtrando = Boolean(escrito || familia || soloFavoritas);
+    const fila = (t: PublicToolCatalogEntry) => {
+        const guardada = favorites.includes(t.slug);
+        return (
+            <li key={t.id} className="ht-fila" style={escrito ? { "--c": color(t.category) } as CSSProperties : undefined}>
+                <Icono slug={t.slug} />
+                <p className="ht-nombre"><Link className="tools-tile-enter" href={`/herramientas/${t.slug}`}>{t.name}</Link>{nuevas.includes(t.slug) ? <span className="ht-nueva">Nueva</span> : null}</p>
+                <p className="ht-linea">{sinCortes(t.description)}</p>
+                <button type="button" className="ht-estrella" disabled={!ready} onClick={() => toggleFavorite(t.slug)} aria-pressed={guardada}
+                    aria-label={`${guardada ? "Quitar de" : "Añadir a"} favoritas: ${t.name}`} title={guardada ? "Quitar de favoritas" : "Guardar en favoritas"}>{guardada ? "★" : "☆"}</button>
+            </li>
+        );
+    };
     const limpiar = () => { setConsulta(""); setFamilia(null); setSoloFavoritas(false); };
 
     // data-al-cargar: está en la primera pantalla, así que entra al cargar (sin esperar al JavaScript) y sin la
@@ -107,33 +118,23 @@ export function IndiceHerramientas({ tools, destacadas, nuevas = [] }: { tools: 
                     {filtrando ? <button type="button" onClick={limpiar}>Limpiar filtros</button> : null}
                 </div>
 
-                {filtradas.length ? FAMILIAS.map((f) => {
+                {/* Con algo escrito manda lo que mejor responde: por familia, la mejor podía quedar al final. */}
+                {!filtradas.length ? (
+                    <div className="ht-vacio">
+                        <p>{soloFavoritas && !cuantasFavoritas ? "Aún no tienes favoritas. Toca la estrella de una herramienta para guardarla aquí." : "Nada con ese nombre."}</p>
+                    </div>
+                ) : escrito ? <div className="ht-grupo"><ul>{filtradas.map(fila)}</ul></div> : FAMILIAS.map((f) => {
                     const grupo = filtradas.filter((t) => t.category === f);
                     if (!grupo.length) return null;
                     return (
                         <div key={f} className="ht-grupo" style={{ "--c": color(f) } as CSSProperties}>
                             <h3><i aria-hidden="true" />{mayuscula(f)}</h3>
                             <ul>
-                                {grupo.map((t) => {
-                                    const guardada = favorites.includes(t.slug);
-                                    return (
-                                        <li key={t.id} className="ht-fila">
-                                            <Icono slug={t.slug} />
-                                            <p className="ht-nombre"><Link className="tools-tile-enter" href={`/herramientas/${t.slug}`}>{t.name}</Link>{nuevas.includes(t.slug) ? <span className="ht-nueva">Nueva</span> : null}</p>
-                                            <p className="ht-linea">{sinCortes(t.description)}</p>
-                                            <button type="button" className="ht-estrella" disabled={!ready} onClick={() => toggleFavorite(t.slug)} aria-pressed={guardada}
-                                                aria-label={`${guardada ? "Quitar de" : "Añadir a"} favoritas: ${t.name}`} title={guardada ? "Quitar de favoritas" : "Guardar en favoritas"}>{guardada ? "★" : "☆"}</button>
-                                        </li>
-                                    );
-                                })}
+                                {grupo.map(fila)}
                             </ul>
                         </div>
                     );
-                }) : (
-                    <div className="ht-vacio">
-                        <p>{soloFavoritas && !cuantasFavoritas ? "Aún no tienes favoritas. Toca la estrella de una herramienta para guardarla aquí." : "Nada con ese nombre."}</p>
-                    </div>
-                )}
+                })}
                 <p className="ht-nota" role="status">{sessionOnly ? "Tu navegador no permite guardar: las favoritas durarán mientras esta página siga abierta." : "Favoritas y recientes quedan en este navegador."}</p>
             </Vista>
         </section>

@@ -6,7 +6,7 @@ import { RETENCION_HONORARIOS, FUENTE_RETENCION } from "@/lib/chile/parametros";
 import { pesos } from "@/lib/chile/indicadores";
 import { CampoNumero } from "@/components/ui/CampoNumero";
 import { IconoCopiar, useCopiarHerramienta } from "./comunes";
-import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, ResultadoJunto, Selector } from "@/components/tools/mesa/MesaDos";
 import { BarraReparto } from "@/components/tools/mesa/BarraReparto";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { anioDe } from "@/modules/temporadas/calendario";
@@ -53,6 +53,8 @@ export function CalculadoraHonorarios({ anioServidor }: { anioServidor: number }
     );
     const volverAlEjemplo = () => { setSentido("bruto"); setMonto(EJEMPLO_MONTO); setAnio(anioDeFabrica); };
 
+    const nombre = sentido === "bruto" ? "Líquido que recibes" : "Bruto que debes cobrar", cifra = r ? pesos(sentido === "bruto" ? r.liquido : r.bruto) : null;
+
     const entrada = (
         <>
             <LadoCabecera titulo="Tu boleta"><Accion onClick={volverAlEjemplo}>Volver al ejemplo</Accion></LadoCabecera>
@@ -63,6 +65,7 @@ export function CalculadoraHonorarios({ anioServidor }: { anioServidor: number }
                     <CampoNumero id="hon-monto" className="cl-entrada" valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} />
                 </div>
             </Campo>
+            <ResultadoJunto nombre={nombre} cifra={cifra} />
             <Campo htmlFor="hon-anio" etiqueta="Año de la boleta">
                 <select id="hon-anio" className="cl-entrada" value={anio} onChange={(e) => { elegido.current = true; setAnio(Number(e.target.value)); }}>
                     {ANIOS.map((a) => <option key={a} value={a}>{a}, retención {tasaTexto(RETENCION_HONORARIOS[a]!)}</option>)}
@@ -78,8 +81,8 @@ export function CalculadoraHonorarios({ anioServidor }: { anioServidor: number }
             {r ? (
                 <>
                     <div className="md-cifra">
-                        <p className="md-rotulo">{sentido === "bruto" ? "Líquido que recibes" : "Bruto que debes cobrar"}</p>
-                        <p className="md-grande">{pesos(sentido === "bruto" ? r.liquido : r.bruto)}</p>
+                        <p className="md-rotulo">{nombre}</p>
+                        <p className="md-grande">{cifra}</p>
                     </div>
                     <BarraReparto total={r.bruto} principal="liquido" partes={[
                         { clave: "liquido", nombre: "líquido", valor: r.liquido },

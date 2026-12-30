@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { contarHabiles, DESDE, diaSemana, feriadosDe, fechaValida, HASTA, masDias, sumarHabiles } from "@/lib/chile/feriados";
 import { fechaCL, fechaLarga } from "@/lib/chile/indicadores";
 import { CampoNumero } from "@/components/ui/CampoNumero";
-import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, ResultadoJunto, Selector } from "@/components/tools/mesa/MesaDos";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useHoy } from "./IndicadoresContext";
 import { useCopiarHerramienta } from "./comunes";
@@ -60,6 +60,8 @@ export function DiasHabiles() {
                     <Campo htmlFor="dh-hasta" etiqueta="Hasta el"><input id="dh-hasta" type="date" className="cl-entrada cl-chica" min={MIN} max={MAX} value={hasta} onChange={(e) => setHasta(e.target.value)} /></Campo>
                 )}
             </div>
+            {/* La fecha o los días se entienden solos: el nombre («10 días hábiles después del…») no cabe en la línea. */}
+            <ResultadoJunto cifra={titular} />
             {modo === "sumar" ? <Selector etiqueta="Hacia dónde" valor={sentido} alCambiar={setSentido} opciones={[{ valor: "despues", texto: "Hacia adelante" }, { valor: "antes", texto: "Hacia atrás" }]} /> : null}
             <Selector etiqueta="Qué días son hábiles" valor={semana} alCambiar={setSemana} opciones={[{ valor: "viernes", texto: "Lunes a viernes" }, { valor: "sabado", texto: "Lunes a sábado" }]} />
             <p className="cl-nota">{semana === "viernes" ? "Así cuentan los trámites con el Estado (Ley 19.880) y las vacaciones." : "Así cuentan los plazos de los tribunales civiles, donde el sábado es hábil."} Si tu plazo sale de un contrato o una ley, revisa cuál de las dos dice.</p>

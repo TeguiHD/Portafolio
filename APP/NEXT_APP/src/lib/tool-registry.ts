@@ -89,6 +89,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
     {
         slug: "comprimir-imagen",
         name: "Compresor de imágenes",
+        alias: "achicar foto correo",
         ancho: "ancha",
         description: "Reduce el peso de una o varias imágenes eligiendo la calidad o un tamaño máximo en KB.",
         icon: "comprimir-imagen",
@@ -154,6 +155,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
     {
         slug: "qr",
         name: "Generador de QR",
+        alias: "codigo",
         ancho: "ancha",
         description: "Crea un código QR, o cien de una lista, con tu diseño y en PNG o SVG. También lee uno antes de abrirlo.",
         donde: "Funciona en tu navegador. Solo la vista 3D de realidad aumentada pasa la dirección del modelo al visor del sitio, que lo carga desde ahí.",
@@ -231,6 +233,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
         isActive: true,
         sortOrder: 15,
         relacionadas: ["impuestos", "binario", "subredes"],
+        alias: "metros pies pulgadas centimetros kilometros millas yardas kilos gramos libras onzas litros galones celsius fahrenheit",
     },
     {
         slug: "base64",
@@ -261,6 +264,7 @@ export const DEFAULT_TOOL_REGISTRY: ToolRegistryEntry[] = [
     {
         slug: "impuestos",
         name: "Calculadora de IVA",
+        alias: "sacar iva",
         ancho: "estrecha",
         description: "Agrega o quita el IVA de un monto, con la tasa de Chile (19 %), la de otros países o la que indiques.",
         icon: "calculator",

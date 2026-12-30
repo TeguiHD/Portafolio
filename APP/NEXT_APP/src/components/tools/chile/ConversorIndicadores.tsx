@@ -5,7 +5,7 @@ import { fechaCL, mesCL, pesos } from "@/lib/chile/indicadores";
 import { useIndicadores } from "./IndicadoresContext";
 import { CampoNumero } from "@/components/ui/CampoNumero";
 import { IconoCopiar, useCopiarHerramienta } from "./comunes";
-import { Accion, Campo, Estado, LadoCabecera, MesaDos } from "@/components/tools/mesa/MesaDos";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, ResultadoJunto } from "@/components/tools/mesa/MesaDos";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { textoDeNumero } from "@/lib/tools/numeros";
 import "./chile.css";
@@ -43,12 +43,16 @@ export function ConversorIndicadores() {
     const volverAlEjemplo = () => { setMonto(EJEMPLO.monto); setDesde(EJEMPLO.desde); };
     const disponibles = (["UF", "UTM", "USD", "EUR", "CLP"] as Unidad[]).filter((u) => u === "CLP" || valores[u] || u === desde);
 
+    const principal = destinos[0], cifra = principal && enPesos !== null ? formatear(principal, enPesos / valores[principal]!) : null;
+    const nombre = principal ? `${textoDeNumero(monto, { decimales: 2 })} ${desde === "UF" || desde === "UTM" ? desde : NOMBRES[desde].toLowerCase()} en ${NOMBRES[principal].toLowerCase()}` : "";
+
     const entrada = (
         <>
             <LadoCabecera titulo="Convertir"><Accion onClick={volverAlEjemplo}>Volver al ejemplo</Accion></LadoCabecera>
             <Campo htmlFor="ind-monto" etiqueta="Monto">
                 <CampoNumero id="ind-monto" className="cl-entrada" decimales={2} valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} />
             </Campo>
+            <ResultadoJunto nombre={nombre} cifra={cifra} />
             <div className="md-campo">
                 <p className="md-etiqueta" id="ind-desde">En</p>
                 <div className="md-selector md-fichas" role="group" aria-labelledby="ind-desde">
@@ -68,7 +72,6 @@ export function ConversorIndicadores() {
         </>
     );
 
-    const principal = destinos[0];
     const resultado = (
         <>
             <LadoCabecera titulo="Resultado" />
@@ -76,11 +79,11 @@ export function ConversorIndicadores() {
                 <p className="cl-estado cl-mal" role="status">{monto !== null ? "No es un monto. Escribe, por ejemplo, 1.250.000 o 3,5." : "Escribe un monto para convertir."}</p>
             ) : (
                 <>
-                    {principal ? <p className="sr-solo" aria-live="polite">{`${formatear(principal, enPesos / valores[principal]!)}.`}</p> : null}
-                    {principal ? (
+                    {cifra ? <p className="sr-solo" aria-live="polite">{`${cifra}.`}</p> : null}
+                    {cifra ? (
                         <div className="md-cifra">
-                            <p className="md-rotulo">{textoDeNumero(monto, { decimales: 2 })} {desde === "UF" || desde === "UTM" ? desde : NOMBRES[desde].toLowerCase()} en {NOMBRES[principal].toLowerCase()}</p>
-                            <p className="md-grande">{formatear(principal, enPesos / valores[principal]!)}</p>
+                            <p className="md-rotulo">{nombre}</p>
+                            <p className="md-grande">{cifra}</p>
                         </div>
                     ) : null}
                     <dl className="cl-filas">

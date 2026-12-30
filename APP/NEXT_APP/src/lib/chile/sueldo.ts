@@ -84,6 +84,8 @@ export function brutoParaLiquido(liquido: number, d: Omit<DatosSueldo, "bruto">,
     while (calcularSueldo({ ...d, bruto: alto }, p).liquido < liquido) alto *= 2;
     while (alto - bajo > 1) {
         const medio = Math.floor((bajo + alto) / 2);
+        // Con un plan de trillones el número ya no distingue un peso de otro, y la búsqueda no terminaría.
+        if (medio <= bajo || medio >= alto) break;
         if (calcularSueldo({ ...d, bruto: medio }, p).liquido < liquido) bajo = medio; else alto = medio;
     }
     return alto;

@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { contarHabiles, feriadosDe, sumarHabiles } from "../../src/lib/chile/feriados";
+import { PARAMETROS_SUELDO } from "../../src/lib/chile/parametros";
+import { brutoParaLiquido, calcularSueldo } from "../../src/lib/chile/sueldo";
 import { aniosIndemnizables, calcularFiniquito, corridosDeFeriado, feriadoProporcional, tiempoEntre, type DatosFiniquito } from "../../src/lib/chile/finiquito";
 
 /**
@@ -8,6 +10,12 @@ import { aniosIndemnizables, calcularFiniquito, corridosDeFeriado, feriadoPropor
  * (edición de diciembre de 2026) y los calendarios publicados de 2026 y 2027.
  */
 const fechas = (anio: number) => feriadosDe(anio).map((f) => f.fecha.slice(5)).join(" ");
+
+test("el líquido que quiero: con un plan de Isapre absurdo la cuenta termina, y con uno normal no cambia", () => {
+    const p = { ...PARAMETROS_SUELDO, uf: 40_000, utm: 70_000 }, d = (planUf: number) => ({ comisionAfp: 0.0127, salud: { tipo: "isapre" as const, planUf }, contrato: "indefinido" as const, noImponible: 0 });
+    for (const plan of [1e9, 9e11, 9e12]) expect(brutoParaLiquido(900_000, d(plan), p)).toBeGreaterThan(plan);
+    for (const plan of [0, 3, 8]) { const bruto = brutoParaLiquido(900_000, d(plan), p); expect(Math.abs(calcularSueldo({ ...d(plan), bruto }, p).liquido - 900_000)).toBeLessThan(3); }
+});
 
 test.describe("feriados de Chile", () => {
     test("2026 y 2027 calzan con el calendario publicado", () => {

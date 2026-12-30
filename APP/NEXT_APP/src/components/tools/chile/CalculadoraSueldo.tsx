@@ -8,7 +8,7 @@ import { useIndicadores } from "./IndicadoresContext";
 import { CampoNumero } from "@/components/ui/CampoNumero";
 import { textoDeNumero } from "@/lib/tools/numeros";
 import { IconoCopiar, useCopiarHerramienta } from "./comunes";
-import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, ResultadoJunto, Selector } from "@/components/tools/mesa/MesaDos";
 import { BarraReparto } from "@/components/tools/mesa/BarraReparto";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import "./chile.css";
@@ -63,6 +63,8 @@ export function CalculadoraSueldo() {
         `Impuesto único: −${pesos(r.impuesto)}`, ...(r.noImponible ? [`Colación y movilización: ${pesos(r.noImponible)}`] : []), `Sueldo líquido: ${pesos(r.liquido)}`,
     ].join("\n") : "";
 
+    const nombre = sentido === "bruto" ? "Sueldo líquido" : "Sueldo bruto que necesitas", cifra = r ? pesos(sentido === "bruto" ? r.liquido : r.bruto) : null;
+
     const entrada = (
         <>
             <LadoCabecera titulo="Tus datos"><Accion onClick={volverAlEjemplo}>Volver al ejemplo</Accion></LadoCabecera>
@@ -73,6 +75,7 @@ export function CalculadoraSueldo() {
                     <CampoNumero id="sl-monto" className="cl-entrada" valor={monto} alCambiar={setMonto} onFocus={(e) => e.currentTarget.select()} />
                 </div>
             </Campo>
+            <ResultadoJunto nombre={nombre} cifra={cifra} />
             <div className="md-pareja">
                 <Campo htmlFor="sl-afp" etiqueta="AFP">
                     <select id="sl-afp" className="cl-entrada" value={afp} onChange={(e) => setAfp(e.target.value)}>
@@ -103,8 +106,8 @@ export function CalculadoraSueldo() {
             {r ? (
                 <>
                     <div className="md-cifra">
-                        <p className="md-rotulo">{sentido === "bruto" ? "Sueldo líquido" : "Sueldo bruto que necesitas"}</p>
-                        <p className="md-grande">{pesos(sentido === "bruto" ? r.liquido : r.bruto)}</p>
+                        <p className="md-rotulo">{nombre}</p>
+                        <p className="md-grande">{cifra}</p>
                         <p className="md-ayuda">Un mes normal, sin gratificación, horas extra, APV ni otros descuentos de tu contrato.</p>
                     </div>
                     <BarraReparto total={r.bruto + r.noImponible} principal="liquido" partes={[

@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { calcularHoras, DIAS_DESCANSO_MAX, horasDeLaSemana, INGRESO_MINIMO, jornadaMaxima, JORNADAS, minutosDelDia, type Dia } from "@/lib/chile/horas-extra";
 import { fechaCL, pesos } from "@/lib/chile/indicadores";
 import { CampoNumero } from "@/components/ui/CampoNumero";
-import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
+import { Accion, Campo, Estado, LadoCabecera, MesaDos, ResultadoJunto, Selector } from "@/components/tools/mesa/MesaDos";
 import { Interruptor } from "@/components/tools/mesa/Interruptor";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useHoy } from "./IndicadoresContext";
@@ -88,6 +88,8 @@ export function HorasExtra() {
         </>
     );
 
+    const rotulo = "Te corresponden", monto = r ? pesos(r.total) : null;
+
     const entrada = (
         <>
             <LadoCabecera titulo="Tu sueldo y tus horas"><Accion onClick={() => setD(ejemplo)}>Volver al ejemplo</Accion></LadoCabecera>
@@ -99,6 +101,7 @@ export function HorasExtra() {
                     <CampoNumero id="hx-jornada" className="cl-entrada" decimales={1} valor={d.jornada} alCambiar={poner("jornada")} onFocus={(e) => e.currentTarget.select()} />
                 </Campo>
             </div>
+            <ResultadoJunto nombre={rotulo} cifra={monto} />
             <Selector etiqueta="Tus horas extra" valor={d.modo} alCambiar={poner("modo")} opciones={[{ valor: "horas", texto: "Sé cuántas hice" }, { valor: "horario", texto: "Contarlas con mi horario" }]} />
             {d.modo === "horario" ? horario : (
                 <>
@@ -132,8 +135,8 @@ export function HorasExtra() {
             {r ? (
                 <>
                     <div className="md-cifra">
-                        <p className="md-rotulo">Te corresponden</p>
-                        <p className="md-grande">{pesos(r.total)}</p>
+                        <p className="md-rotulo">{rotulo}</p>
+                        <p className="md-grande">{monto}</p>
                         <p className="md-ayuda">Por {total}, antes de los descuentos de AFP, salud e impuesto.</p>
                     </div>
                     <dl className="cl-filas">
