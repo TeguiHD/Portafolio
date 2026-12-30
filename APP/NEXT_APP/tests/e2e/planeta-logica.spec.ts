@@ -39,7 +39,11 @@ test("lo que no se puede afirmar se dice así", () => {
     expect(dice(sismos, de(1951, 1980), de(1996, 2025), ...en)).toMatchObject({ cambia: false, desde: 7, chico: expect.stringMatching(/^De magnitud 7 o más\. /) });
     expect(dice(sismos, de(1981, 2000), de(2006, 2025), ...en)).toMatchObject({ cambia: false, desde: 5.5, chico: expect.stringMatching(/^De magnitud 5,5 o más\. Un solo terremoto grande trae meses de réplicas/) });
     expect(dice(sismos, de(1951, 1980), de(2016, 2025), ...en).grande).toMatch(/ en 30 años, .* en 10$/);
-    expect(dice(pozos, de(1971, 1990), de(2006, 2025), ...en).grande).toBe("Baja el agua en 48 de 60 pozos");
+    // La cifra larga esconde los dos últimos años: si el agua subió en la mayoría de los que aún se miden, se agrega. Con una época que termina antes, no.
+    expect(dice(pozos, de(1971, 1990), de(2006, 2025), ...en)).toMatchObject({ grande: "Baja el agua en 49 de 60 pozos", chico: "Baja más de 10 cm por año entre 2006 y 2025. Desde 2022–2023 subió en 25 de los 35 que aún se miden, pero sigue más honda que en 2006–2010." });
+    expect(dice(pozos, de(1971, 1990), de(2001, 2020), ...en).chico).toBe("Baja más de 10 cm por año entre 2001 y 2020.");
+    // En un repositorio público no va el código ni el lugar de un pozo: solo un número y el centro de un cuadro de 0,05°.
+    for (const [id, la, lo] of archivo("lugar-30-27").cabecera.pozos as [string, number, number][]) { expect(id).toMatch(/^\d{1,4}$/); for (const x of [la, lo]) expect(Math.abs((x / 0.05) % 1), `${id}: ${x}`).toBeCloseTo(0.5, 6); }
     // El satélite mide desde 2002: compara sus primeros cinco años enteros con los últimos cinco, y lo dice.
     expect(dice(agua, de(1971, 1990), de(2006, 2025), ...en).chico).toMatch(/^Entre 2003–2007 y 2021–2025 /);
     // De Curicó a Puerto Montt el terremoto de 2010 también pesa: ahí no se compara.

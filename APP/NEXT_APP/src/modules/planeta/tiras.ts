@@ -1,6 +1,7 @@
 /** De los datos de un lugar a lo que se ve: qué tira va, de dónde sale y qué dice al comparar dos épocas. Sin red y sin página. */
 import type { Indice } from "./lector/csv";
 import { anual, apoyo, compara, dudasDe, estaciones, porAnio, porAnioParejo, pozosCerca, pozosQueBajan, sismosCerca, sismosPorAnio, type Anual, type Archivo, type Comparacion, type Cuadro, type Periodo, type Pozo, type Sismo } from "./lector/lector";
+import { diceRepunte, repunte } from "./repunte";
 
 /** «paisaje» no es una tira por año: va aparte (paisaje/). */
 export type Id = "paisaje" | "temperatura" | "lluvia" | "sismos" | "pozos" | "agua" | "fuego";
@@ -80,7 +81,7 @@ export function tirasDe(lat: number, lon: number, lugar: Archivo, reciente: Arch
     const sismos = sismosCerca(lat, lon, RADIO_SISMOS, lugar, reciente).filter((x) => x.anio <= cierre);
     sale.push({ id: "sismos", forma: "puntos", serie: sismosPorAnio(sismos, 5, { de: CATALOGO, a: cierre }), sismos, unidad: "sismos", decimales: 0, avisos: "sismos", origen: `A ${RADIO_SISMOS} km o menos` });
     const pozos = pozosCerca(lat, lon, RADIO_POZOS, lugar).map((p) => ({ p, n: conDato(p.hondura).length })).filter((x) => x.n >= 5).sort((a, b) => b.n - a.n || a.p.km - b.p.km);
-    if (pozos.length) sale.push({ id: "pozos", forma: "linea", serie: pozos[0].p.hondura, otras: pozos.slice(1, 40).map((x) => x.p.hondura), pozos: pozos.map((x) => x.p), unidad: "m", decimales: 1, haciaAbajo: true, avisos: "pozos", origen: `A ${RADIO_POZOS} km o menos. La línea marcada es el pozo con más años` });
+    if (pozos.length) sale.push({ id: "pozos", forma: "linea", serie: pozos[0].p.hondura, otras: pozos.slice(1, 40).map((x) => x.p.hondura), pozos: pozos.map((x) => x.p), unidad: "m", decimales: 1, haciaAbajo: true, avisos: "pozos", origen: `A unos ${RADIO_POZOS} km a la redonda. La línea marcada es el pozo con más años` });
     const agua = anual("agua", lat, lon, lugar, reciente) ?? (vecino && anual("agua", lat, lon, vecino, null));
     if (agua) sale.push({ id: "agua", forma: "linea", serie: agua, unidad: "cm", decimales: 0, diferencia: true, avisos: "agua", origen: "Nieve, hielo, ríos, humedad del suelo y napas de unos 300 km, por satélite" });
     const fuego = anual("fuego", lat, lon, lugar, reciente);
@@ -120,7 +121,7 @@ export function magnitudPara(desde: number, tabla: Record<string, number>): numb
 /** Una tira ya elegida con `laQueSirve`. `chile`: ahí el cuadro de temperatura se queda corto. */
 export function dice(t: Tira, antes: Periodo, despues: Periodo, indice: Indice, lat: number, lon: number, chile = false): Dicho {
     if (t.id === "sismos") return diceSismos(t, antes, despues, indice);
-    if (t.id === "pozos") return dicePozos(t, despues);
+    if (t.id === "pozos") return dicePozos(t, despues, indice.cierre);
     let usa: [Periodo, Periodo] = [antes, despues], c = compara(t.serie, antes, despues, true);
     // Lo del satélite parte en 2002: si las épocas elegidas no caben, se comparan sus primeros cinco años con los últimos cinco, y se dice.
     if ((t.id === "agua" || t.id === "fuego") && c.distinto === null) {
@@ -171,12 +172,12 @@ function diceSismos(t: Tira, antes: Periodo, despues: Periodo, indice: Indice): 
     return { grande, chico: `De ${de}. ${a + b < 10 ? "Son muy pocos para decir que cambió." : "Un solo terremoto grande trae meses de réplicas: con esto no se puede decir que cambió."} ${chicos}`, cambia: false, usa, desde: m };
 }
 
-function dicePozos(t: Tira, p: Periodo): Dicho {
+function dicePozos(t: Tira, p: Periodo, cierre: number): Dicho {
     if (dura(p) < 8) return { grande: NADA, chico: "Para los pozos hacen falta épocas de ocho años o más.", cambia: null, usa: null };
     const r = pozosQueBajan(t.pozos!, p);
     if (!r.usa) return { grande: NADA, chico: `Ningún pozo tiene ocho años medidos entre ${anios(p)}.`, cambia: null, usa: null };
     const uno = r.con === 1, entre = `más de 10 cm por año entre ${anios(r.usa)}`, usa: [Periodo, Periodo] = [p, p], en = (k: number) => (uno ? "del pozo" : k === r.con ? `en los ${num(k)} pozos` : `en ${num(k)} de ${num(r.con)} pozos`);
-    if (r.bajan * 2 > r.con) return { grande: `Baja el agua ${en(r.bajan)}`, chico: `Baja ${entre}.`, cambia: true, usa };
+    if (r.bajan * 2 > r.con) return { grande: `Baja el agua ${en(r.bajan)}`, chico: `Baja ${entre}. ${diceRepunte(repunte(t.pozos!, p, cierre))}`.trim(), cambia: true, usa };
     if (r.suben * 2 > r.con) return { grande: `Sube el agua ${en(r.suben)}`, chico: `Sube ${entre}.`, cambia: true, usa };
     const partes = [r.bajan && `en ${num(r.bajan)} baja`, r.suben && `en ${num(r.suben)} sube`].filter(Boolean).join(" y ");
     return { grande: SIN, chico: uno ? `El agua se mueve menos de 10 cm por año entre ${anios(r.usa)}.` : partes ? `De ${num(r.con)} pozos, ${partes} ${entre}.` : `En ninguno de los ${num(r.con)} pozos cambia ${entre}.`, cambia: false, usa };

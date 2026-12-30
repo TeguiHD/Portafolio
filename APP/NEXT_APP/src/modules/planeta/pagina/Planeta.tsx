@@ -131,7 +131,7 @@ export function Planeta({ indice: deFabrica, migas, children }: { indice: Indice
                             </div>}
                         </Detalle> : espera && <div className="pl-espera" aria-hidden="true" />}
                     </Indicadores>
-                    {vale?.de && !todas.some((t) => t.id === "pozos") && <p className="pl-aclara">Pozos: no hay uno con registro publicado a {RADIO_POZOS}&nbsp;km o menos.</p>}
+                    {vale?.de && !todas.some((t) => t.id === "pozos") && <p className="pl-aclara">Pozos: no hay uno con registro publicado a unos {RADIO_POZOS}&nbsp;km a la redonda.</p>}
                     {en && <p className="mp-pasa"><a href={`/mapa#en=${+en.lat.toFixed(2)},${+en.lon.toFixed(2)}`}>Qué pasa ahora en {nombre}</a></p>}
                 </div>
             </div>
