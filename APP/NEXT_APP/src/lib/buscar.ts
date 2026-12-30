@@ -2,11 +2,13 @@
 export interface Entrada { t: string; q?: string; u: string; g: Grupo; k?: string; ya?: string }
 export const GRUPOS = ["Herramientas", "Juegos", "Páginas", "Índice web chilena"] as const;
 export type Grupo = (typeof GRUPOS)[number];
+/** Como viaja: las ochocientas instituciones del índice no repiten su grupo, que sería la octava parte del archivo. */
+export type Guardada = Omit<Entrada, "g"> & { g?: Grupo };
 
 export const normalizar = (v: string) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 export const palabras = (v: string) => normalizar(v).split(/[^a-z0-9]+/).filter(Boolean);
 /** Las que no ayudan a encontrar nada, salvo que sean lo único escrito. */
-const VACIAS = new Set(["a", "al", "con", "de", "del", "el", "en", "la", "las", "lo", "los", "mi", "o", "para", "por", "que", "un", "una", "y"]);
+const VACIAS = new Set(["a", "al", "con", "de", "del", "el", "en", "esta", "estoy", "la", "las", "lo", "los", "me", "mi", "se", "siento", "o", "para", "por", "que", "un", "una", "y"]);
 
 /** ¿Están a un solo error de tecleo? Una letra cambiada, de más, de menos o dos vecinas al revés. Lineal en el largo. */
 export function aUnError(a: string, b: string): boolean {
@@ -19,7 +21,7 @@ export function aUnError(a: string, b: string): boolean {
 }
 
 export interface Preparada { e: Entrada; t: string[]; k: string[]; q: string[]; ya: string[]; todo: string }
-export const preparar = (l: Entrada[]): Preparada[] => l.map((e) => ({ e, t: palabras(e.t), k: palabras(e.k ?? ""), q: palabras(e.q ?? ""), ya: palabras(e.ya ?? ""), todo: palabras(e.t).join(" ") }));
+export const preparar = (l: readonly Guardada[]): Preparada[] => l.map((x): Entrada => ({ ...x, g: x.g ?? "Índice web chilena" })).map((e) => ({ e, t: palabras(e.t), k: palabras(e.k ?? ""), q: palabras(e.q ?? ""), ya: palabras(e.ya ?? ""), todo: palabras(e.t).join(" ") }));
 
 /** Lo que vale una palabra escrita en un campo: exacta, por su comienzo, por dentro o, si `perdona`, con un error de tecleo. */
 function calce(p: string, campo: string[], perdona: boolean): number {

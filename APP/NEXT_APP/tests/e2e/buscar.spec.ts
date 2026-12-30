@@ -37,7 +37,7 @@ test("una emergencia dicha con las palabras de uno también va primera, y no se 
     const l = preparar(await entradas(request)), da = (q: string) => buscarEnSitio(l, q);
     for (const [u, frases] of Object.entries({
         "/emergencia#incendio": ["se esta quemando la casa del vecino", "hay un incendio en el cerro", "incendio forestal"], "/emergencia#aluvion": ["se salio el rio", "inundacion"], "/emergencia#tsunami": ["maremoto en iquique"],
-        "/manual#herido": ["mi papá no respira", "me duele el pecho", "se desmayó", "mi hijo se ahoga", "me corté con un cuchillo", "me chocó un auto", "dolor al pecho", "mi hijo se tragó una pila", "se cayó de la escalera"], "/manual#animo": ["me quiero matar", "suicidio", "no quiero vivir", "quiero ahorcarme"], "/manual#telefonos": ["violencia intrafamiliar", "mi marido me pega"],
+        "/manual#herido": ["mi papá no respira", "me duele el pecho", "se desmayó", "mi hijo se ahoga", "me corté con un cuchillo", "me chocó un auto", "dolor al pecho", "mi hijo se tragó una pila", "se cayó de la escalera", "estoy enfermo", "se quemó"], "/manual#animo": ["me siento triste", "me quiero matar", "suicidio", "no quiero vivir", "quiero ahorcarme"], "/manual#telefonos": ["violencia intrafamiliar", "mi marido me pega"],
     })) for (const q of frases) expect(da(q)[0]?.u, q).toBe(u);
     for (const q of ["cambiar clave", "hora en costa rica", "calcular golpe", "corte de luz", "corte de pelo", "sistema de inventario"]) expect(da(q).slice(0, 3).filter((e) => e.ya).map((e) => e.u), q).toEqual([]);
 });
