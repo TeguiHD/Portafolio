@@ -24,7 +24,7 @@ export function TuNombre({ r, id }: { r: RevisionDominio; id: string }) {
                     {r.correo.filas.map((f) => (
                         <li key={f.id} data-ok={MARCA[f.estado]}>
                             <span className="ix-marca" aria-hidden="true" />
-                            <div><p><b>{f.nombre}</b> <span className="ix-estado">{ESTADO[f.estado]}</span></p><p className="ix-arreglo">{f.texto}</p></div>
+                            <div><p><b>{f.nombre}</b> <span className={MARCA[f.estado] === "si" ? "sr-only" : "ix-estado"}>{ESTADO[f.estado]}</span></p><p className="ix-arreglo">{f.texto}</p></div>
                         </li>
                     ))}
                 </ul>

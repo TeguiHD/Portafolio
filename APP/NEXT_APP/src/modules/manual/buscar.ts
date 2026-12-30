@@ -59,6 +59,9 @@ export function paraLeer(pregunta: string, { ids, dichos, peso }: Indice): strin
     const top = Math.max(0, ...nota.values()); return [...nota].filter(([, n]) => n >= top * 0.7).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([i]) => ids[i]!);
 }
 
+/** «¿Cómo funciona un radar?» se pregunta con calma: si ninguna urgencia calza de verdad, lo que explica va antes que los parecidos. */
+export const conCalma = (pregunta: string): boolean => /^\W*(como (funciona|se hace)n?|que (es|son)|por que) /.test(llana(pregunta));
+
 /** `fuera`: fichas que no pueden salir en esta respuesta. */
 export function buscar(pregunta: string, { ids, primeros, dichos, texto, peso }: Indice, fuera: readonly string[] = []): Respuesta {
     const q = [...new Set(palabras(pregunta))], conocidas = Object.keys(peso), vale = new Map<string, number>();

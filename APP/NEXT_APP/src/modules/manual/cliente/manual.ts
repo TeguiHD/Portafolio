@@ -1,5 +1,5 @@
 import { RUTA_SW } from "@/lib/sw";
-import { paraLeer, type Indice } from "../buscar";
+import { conCalma, paraLeer, type Indice } from "../buscar";
 import { elegir, type Pesos } from "../clasificar";
 import type { Aparte } from "../decires";
 import { APARATOS } from "../persona";
@@ -34,7 +34,8 @@ if (indice && q && salida && entradas) {
         const aprender = lee.length ? [dice("Para aprender con tiempo:"), nodo("ul", lee.map((id) => { const i = indice.tiempo.ids.indexOf(id); return nodo("li", [nodo("a", [nodo("b", [indice.tiempo.titulos[i]!]), nodo("span", [indice.tiempo.primeros[i]!])], { href: `/manual/${id}` })]); }), { className: "lleva" })] : [];
         // Nunca «esta es la respuesta»: en los exámenes, seis de cada sesenta búsquedas ajenas al manual también llegaban a una ficha con toda seguridad.
         const ayuda = ids.some((x) => APARATOS.includes(x)) && !ids.some((x) => indice.aparte.find((a) => a.id === x)?.a === "tel:131") ? [nodo("p", ["¿Alguien está en peligro? ", nodo("a", ["Llama al 131"], { href: "tel:131" })])] : [];
-        if (como === "ficha" || como === "cerca") salida.replaceChildren(...ayuda, dice("Lo más cercano:"), lista(ids), dice("Si es urgente, llama."), ...aprender);
+        if (como === "cerca" && aprender.length && conCalma(t)) salida.replaceChildren(...ayuda, ...aprender, dice("También se parece:"), lista(ids), dice("Si es urgente, llama."));
+        else if (como === "ficha" || como === "cerca") salida.replaceChildren(...ayuda, dice("Lo más cercano:"), lista(ids), dice("Si es urgente, llama."), ...aprender);
         else if (como === "aparte") {
             salida.replaceChildren(...(llama ? [dice("Llama:")] : []), lista(ids.slice(0, 1)), ...(ids.length > 1 ? [...ayuda, dice("También puede servir:"), lista(ids.slice(1))] : []), ...aprender);
         } else if (aprender.length) salida.replaceChildren(...aprender, dice("Si es urgente, llama."));

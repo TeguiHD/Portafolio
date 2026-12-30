@@ -1,5 +1,6 @@
 import type { RespuestaIa, SitioMedido } from "@/lib/indice/calculos";
 import { DIMENSIONES, type IdDimension } from "@/lib/indice/textos-dimensiones";
+import { Controles } from "./Controles";
 
 const nivel = (n: number) => (n >= 90 ? "bueno" : n >= 50 ? "medio" : "bajo");
 
@@ -45,20 +46,7 @@ export function DimensionesSitio({ s }: { s: SitioMedido }) {
                                     <p className="ix-nota">En noviembre de 2026 tuvo {s.antes}: {s.dim!.velocidad! > s.antes ? `subió ${s.dim!.velocidad! - s.antes}` : s.dim!.velocidad! < s.antes ? `bajó ${s.antes - s.dim!.velocidad!}` : "igual"}.</p>
                                 )}
                                 {controles.length > 0 && (
-                                    <ul className="ix-controles">
-                                        {controles.map((k) => {
-                                            const ok = c![k.id];
-                                            return (
-                                                <li key={k.id} data-ok={ok ? "si" : "no"}>
-                                                    <span className="ix-marca" aria-hidden="true" />
-                                                    <div>
-                                                        <p><b>{k.nombre}</b> <span className="ix-estado">{ok ? "Cumple" : "No cumple"}</span></p>
-                                                        {!ok && <p className="ix-arreglo">{k.porQue} {k.arreglo}</p>}
-                                                    </div>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
+                                    <Controles de={controles.map((k) => ({ id: k.id, nombre: k.nombre, cumple: c![k.id], dice: `${k.porQue} ${k.arreglo}` }))} />
                                 )}
                                 {d.id === "ia" && s.dim!.ia && (
                                     <p className="ix-nota">

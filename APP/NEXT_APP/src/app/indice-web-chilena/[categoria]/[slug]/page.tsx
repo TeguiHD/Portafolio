@@ -12,6 +12,7 @@ import { EDICION, RUTA, categoriaPorId, categoriaPorRuta, fechaCorta, medidos, n
 import { descripcionFicha, seIndexa, tituloFicha } from "@/lib/indice/buscadores";
 import { CONTROLES, puntajeRevision } from "@/lib/indice/revision";
 import { Anillos } from "@/modules/servicios/Anillos";
+import { Controles } from "@/modules/indice/Controles";
 import { DimensionesSitio, RespuestaIaSitio } from "@/modules/indice/Dimensiones";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/servicios/servicios.css";
@@ -130,20 +131,7 @@ export default async function SitioIndice({ params }: Props) {
                                         <h2 id="ix-ctl"><span className="linea-r"><span>Doce controles</span></span></h2>
                                         <p className="ix-nota">Cumple {puntajeRevision(s.revision)} de 12. Revisado en lo que entrega el servidor, sin ejecutar JavaScript.</p>
                                     </div>
-                                    <ul className="ix-controles" data-sube="">
-                                        {CONTROLES.map((k) => {
-                                            const ok = s.revision![k.id];
-                                            return (
-                                                <li key={k.id} data-ok={ok ? "si" : "no"}>
-                                                    <span className="ix-marca" aria-hidden="true" />
-                                                    <div>
-                                                        <p><b>{k.nombre}</b> <span className="ix-estado">{ok ? "Cumple" : "No cumple"}</span></p>
-                                                        {!ok && <p className="ix-arreglo">{k.porQue} {k.arreglo}</p>}
-                                                    </div>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
+                                    <div data-sube=""><Controles de={CONTROLES.map((k) => ({ id: k.id, nombre: k.nombre, cumple: s.revision![k.id], dice: `${k.porQue} ${k.arreglo}` }))} /></div>
                                 </Vista>
                             </section>
                         )}

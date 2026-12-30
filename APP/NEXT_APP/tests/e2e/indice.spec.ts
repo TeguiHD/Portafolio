@@ -176,7 +176,9 @@ test.describe("el revisor", () => {
         await page.getByLabel("Dirección del sitio").fill("example.com");
         await page.getByRole("button", { name: "Revisar" }).click();
         await expect(page.locator(".ix-revisor-total")).toContainText("de 12 controles", { timeout: 20_000 });
-        await expect(page.locator(".ix-revisor-resultado .ix-controles li")).toHaveCount(12);
+        // Lo que falta va explicado, uno por uno; lo que cumple, en una frase. Entre los dos están los doce.
+        const total = Number(await page.locator(".ix-revisor-total b").textContent()), caja = page.locator(".ix-revisor-resultado");
+        await expect(caja.locator(".ix-faltan li")).toHaveCount(12 - total); expect((await caja.locator(".ix-bien").textContent())!.split(",")).toHaveLength(total);
         await expect(page.locator(".ix-revisor-comparado")).toContainText(/más controles que el \d+\s%/);
     });
 });

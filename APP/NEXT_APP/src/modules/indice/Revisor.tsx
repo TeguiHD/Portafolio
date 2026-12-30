@@ -5,6 +5,7 @@ import { useId, useRef, useState } from "react";
 import { recordarMotivo } from "@/lib/contacto/motivos";
 import { pedidoDeArreglo } from "@/lib/indice/pedido";
 import type { RevisionDominio } from "@/lib/tools/dominio-revision";
+import { Controles } from "./Controles";
 import { TuNombre } from "./TuNombre";
 
 interface ControlRespuesta { id: string; nombre: string; grupo: "seguridad" | "basicos"; cumple: boolean; porQue: string; arreglo: string; pctIndice: number | null }
@@ -70,18 +71,7 @@ export function Revisor() {
                     <p className="ix-revisor-comparado">
                         {sitio(r.urlFinal)} cumple más controles que el {r.percentil}&nbsp;% de los {r.sitiosIndice} sitios públicos del índice.
                     </p>
-                    <ul className="ix-controles">
-                        {r.controles.map((c) => (
-                            <li key={c.id} data-ok={c.cumple ? "si" : "no"}>
-                                <span className="ix-marca" aria-hidden="true" />
-                                <div>
-                                    <p><b>{c.nombre}</b> <span className="ix-estado">{c.cumple ? "Cumple" : "No cumple"}</span></p>
-                                    {!c.cumple && <p className="ix-arreglo">{c.porQue} {c.arreglo}</p>}
-                                    {c.pctIndice !== null && <p className="ix-comparado">Lo cumple el {c.pctIndice}&nbsp;% de los sitios públicos.</p>}
-                                </div>
-                            </li>
-                        ))}
-                    </ul>
+                    <Controles de={r.controles.map((c) => ({ id: c.id, nombre: c.nombre, cumple: c.cumple, dice: `${c.porQue} ${c.arreglo}`, pct: c.pctIndice }))} />
                     {fallas.length > 0 && <p className="ix-pedir"><Link className="boton lleno" href="/contacto#hablemos-arreglar" onClick={() => recordarMotivo("arreglar", pedidoDeArreglo(sitio(r.urlFinal), fallas.map((c) => c.nombre), r.controles.length))}>Pedir ayuda para arreglarlo</Link></p>}
                     <p className="ix-enlaces">
                         <a className="enlace-ir" href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(r.urlFinal)}&form_factor=mobile`} target="_blank" rel="noopener noreferrer">Medir velocidad y accesibilidad en PageSpeed Insights</a>

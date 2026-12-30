@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { expect, test } from "@playwright/test";
 import { JSDOM } from "jsdom";
-import { buscar, casi, indizar, palabras, paraLeer } from "../../src/modules/manual/buscar";
+import { buscar, casi, conCalma, indizar, palabras, paraLeer } from "../../src/modules/manual/buscar";
 import { CAJONES, clasificar, elegir, rasgos, type Pesos } from "../../src/modules/manual/clasificar";
-import { apartes } from "../../src/modules/manual/decires";
+import { apartes, DECIRES } from "../../src/modules/manual/decires";
 import publicadas from "../../src/modules/manual/fichas.json" with { type: "json" };
 import { ENTRADAS, esAparte, PARA_APRENDER, type Ficha } from "../../src/modules/manual/tipos";
 
@@ -74,6 +74,14 @@ test("lo que se lee con tiempo no entra al buscador de urgencias: se ofrece apar
     expect(de.length).toBeGreaterThan(10); for (const f of de) { expect(I.ids, f.id).not.toContain(f.id); expect(paraLeer(f.titulo, T), f.titulo).toContain(f.id); }
     for (const [q, id] of [["cómo funciona un radar", "radar"], ["quiero hacer compost", "compost"], ["qué es la memoria ram", "computador-por-dentro"], ["constelaciones", "estrellas"], ["cómo dibujar una cara", "dibujar"], ["gorgojos en la harina", "guardar-cosecha"]] as const) expect(paraLeer(q, T), q).toContain(id);
     for (const q of ["la radio tiene puro ruido", "no respira", "está temblando fuerte", "se tragó una pila", "me perdí en el cerro", "huele a gas", ""]) expect(paraLeer(q, T), q).toEqual([]);
+});
+test("una pregunta con calma muestra primero lo que explica, y una urgencia nunca queda debajo", () => {
+    const todas = publicadas as unknown as Ficha[], I = indizar(todas.filter((f) => !esAparte(f.id))), T = indizar(todas.filter((f) => esAparte(f.id)), true);
+    const primeroExplica = (q: string) => elegir(q, I, PESOS).como === "cerca" && conCalma(q) && paraLeer(q, T).length > 0;
+    expect(primeroExplica("¿Cómo funciona un radar?")).toBe(true); expect(conCalma("no respira")).toBe(false);
+    // Cada nombre y cada dicho de una urgencia, también escritos como pregunta.
+    const urgentes = todas.filter((f) => !esAparte(f.id)).flatMap((f) => [f.titulo, ...f.sinonimos, ...(DECIRES[f.id] ?? "").split(", ")]).filter(Boolean);
+    expect(urgentes.length).toBeGreaterThan(100); expect(urgentes.flatMap((u) => [u, `por qué ${u}`, `qué es ${u}`, `cómo se hace ${u}`]).filter(primeroExplica).filter((q) => !/ (PC|cifrado)$/.test(q))).toEqual([]); // Esos dos son de aparatos: preguntar qué son no es una urgencia.
 });
 test("lo ajeno no recibe una ficha como si fuera la respuesta", () => {
     const I = indizar((publicadas as unknown as Ficha[]).filter((f) => !esAparte(f.id)));
