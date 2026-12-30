@@ -20,7 +20,7 @@ const FUENTES: Fuente[] = [
 
 export default function PaginaHuella() {
     return (
-        <Estudio ficha={FICHA} lead="Esta página acaba de leer todo esto. No pidió permiso, porque no hace falta." experimento={<Huella />} fuentes={FUENTES} sigue={{ texto: "Quitar los datos escondidos de una foto", ruta: "/herramientas/metadatos" }} apartados={[
+        <Estudio ficha={FICHA} lead="Esta página acaba de leer todo esto. No pidió permiso, porque no hace falta." experimento={<Huella />} fuentes={FUENTES} sigue={{ texto: "Ver los datos ocultos de una foto o un documento", ruta: "/herramientas/metadatos" }} apartados={[
             { id: "ritmo", titulo: "También cuenta cómo escribes", contenido: <>
                 <p>Cada persona tiene un ritmo propio al teclear: hay pares de letras que le salen de corrido y otros en que siempre se detiene. Pruébalo contigo y con alguien más.</p>
                 <Ritmo />
