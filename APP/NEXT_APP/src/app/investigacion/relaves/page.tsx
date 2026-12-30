@@ -19,6 +19,8 @@ const FUENTES: Fuente[] = [
     { texto: "Moss y otros (2019)", url: "https://peer.berkeley.edu/sites/default/files/publications/2019_01_moss.pdf", dice: "el estudio de Las Palmas. Da 231.660 m³ donde la tabla de Rana dice 100.000." },
     { texto: "Rico y otros (2008)", url: "https://doi.org/10.1016/j.jhazmat.2007.09.110", dice: "la fórmula: distancia según la altura del muro y el volumen." },
     { texto: "Ghahramani y otros (2020)", url: "https://nhess.copernicus.org/articles/20/3425/2020/", dice: "la relación entre volumen y área cubierta, con 33 derrames." },
+    { texto: "Torres-Cruz y O’Donovan (2023)", url: "https://doi.org/10.1038/s41598-023-31633-5", dice: "el volumen y el recorrido de Jagersfontein, en Sudáfrica. Licencia CC BY 4.0." },
+    { texto: "Cronología de WISE", url: "https://www.wise-uranium.org/mdaf.html", dice: "el volumen de Williamson, en Tanzania." },
     { texto: "Relieve SRTM", url: "https://www.usgs.gov/centers/eros/science/usgs-eros-archive-digital-elevation-shuttle-radar-topography-mission-srtm-1", dice: "de la NASA y el USGS, y Copernicus DEM, © DLR e.V. 2010-2014 y © Airbus Defence and Space GmbH 2014-2018, provisto bajo COPERNICUS por la Unión Europea y la ESA." },
 ];
 const METAS: [string, string, string, string][] = [
@@ -28,6 +30,13 @@ const METAS: [string, string, string, string][] = [
     ["La distancia, sin saber cuánto se derramó", "2 de cada 3, dentro del triple", "3 de 7", "No"],
     ["La distancia con la fórmula, en derrames posteriores a 2000", "la mitad, dentro del doble", "2 de 13", "No"],
 ];
+/** Segundo intento, 30-12-2026: nombre, país y año, distancia real y calculada en km. El examen se corrió una sola vez. */
+const OTROS: [string, string, number, number][] = [
+    ["Miraí", "Brasil, 2007", 30.5, 9], ["Mishor Rotem", "Israel, 2017", 19, 3.3], ["Cieneguita", "México, 2018", 10.4, 2.8], ["Jagersfontein", "Sudáfrica, 2022", 9.6, 7.4],
+    ["Williamson", "Tanzania, 2022", 6.8, 7.5], ["Obed", "Canadá, 2013", 5.1, 20], ["Luoyang", "China, 2016", 2.4, 10.3], ["Kingston", "Estados Unidos, 2008", 1, 3.5],
+    ["Jharsuguda", "India, 2017", .8, 1.9], ["Comurhex", "Francia, 2004", .7, .3], ["Gullbridge", "Canadá, 2012", .5, .4], ["Cobriza", "Perú, 2019", .5, .9],
+];
+const km = (n: number) => n.toLocaleString("es-CL", { maximumFractionDigits: 1 });
 
 export default function PaginaRelaves() {
     return (
@@ -47,6 +56,15 @@ export default function PaginaRelaves() {
                     </table></div>
                     <p>Por eso aquí no hay un mapa de Chile con manchas. Había escrito que, si la primera no se cumplía, no lo publicaría.</p>
                     <p>También quise decir por qué ríos bajaría cada depósito de Chile. De los 121 recorridos que pude comparar con un documento, 105 coinciden, un 87&nbsp;%. Había pedido 95&nbsp;%, así que esa lista no está.</p>
+                </> },
+                { id: "otra-vez", titulo: "Un segundo intento, con otros doce", contenido: <>
+                    <p>El 30 de diciembre cambié la fórmula por un modelo que simula cómo corre el barro, y le di el volumen que se derramó de verdad. Pedí acertar la distancia en 9 de 12, con un margen de una vez y media. Acertó en 3.</p>
+                    <div className="hm-tabla" role="region" aria-label="Los doce derrames del segundo intento" tabIndex={0}><table>
+                        <thead><tr><th scope="col">Derrame</th><th scope="col">Llegó a</th><th scope="col">Calculado</th></tr></thead>
+                        <tbody>{OTROS.map(([n, d, real, sale]) => <tr key={n}><th scope="row">{n}, {d}</th><td>{km(real)}&nbsp;km</td><td>{km(sale)}&nbsp;km</td></tr>)}</tbody>
+                    </table></div>
+                    <p>Se queda corto cuando el barro toma un río y se pasa cuando el material corre poco. Una franja de ancho parejo por el fondo del valle también acertó 3. Por eso el <a href="/mapa">mapa</a> muestra cada depósito con su volumen, pero no hasta dónde llegaría.</p>
+                    <p>En nueve, un modelo de IA midió la distancia sobre imágenes de Sentinel-2 y Landsat. En Obed, Gullbridge y Cobriza la mancha no se distingue y usé la publicada.</p>
                 </> },
                 { id: "medida", titulo: "Cómo se calcula", contenido: <ul className="jg-puntos">
                     <li>Desde la rotura, el cálculo baja por el fondo del valle hasta un lago, el mar o el borde de la lámina.</li>

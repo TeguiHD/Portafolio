@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { LINEAS } from "../../src/lib/investigacion";
 
 /** /investigacion/incendio: se elige un incendio y una hora, y se ve qué estaba marcado y qué se quemó. */
-const RUTA = "/investigacion/incendio", elige = (page: Page, n: string | RegExp) => page.locator(".fg").getByRole("radio", { name: n }).check(), cifras = (page: Page) => page.locator(".fg-tabla b").allTextContents().then((l) => l.map((t) => t.replace(/\u00a0/g, " ")));
+const RUTA = "/investigacion/incendio", elige = (page: Page, n: string | RegExp) => page.locator(".fg").getByRole("radio", { name: n }).check(), cifras = (page: Page) => page.locator(".fg-tabla b").allTextContents().then((l) => l.slice(0, 4).map((t) => t.replace(/\u00a0/g, " ")));
 
 test("cambiar de incendio, de hora y de forma de marcar cambia la lámina y las cifras", async ({ page }) => {
     await page.goto(RUTA);
@@ -11,6 +11,12 @@ test("cambiar de incendio, de hora y de forma de marcar cambia la lámina y las 
     await elige(page, /^Igual hacia todos lados/); expect(await marca.getAttribute("d")).not.toBe(antes); expect(await cifras(page), "las cifras de los dos quedan a la vista").toEqual(["68 %", "58 %", "60 %", "63 %"]);
     await elige(page, "Viña del Mar, 2024"); await expect(page.locator(".fg-cuando")).toContainText("hacia el noreste"); expect(await cifras(page)).toEqual(["59 %", "50 %", "39 %", "66 %"]); await expect(page.locator(".fg-lugar", { hasText: "Quilpué" })).toBeVisible();
     await elige(page, "La peor"); expect(await cifras(page), "sin nada marcado no se inventa un porcentaje").toEqual(["0 %", "nada marcado", "0 %", "nada marcado"]);
+});
+test("mover el viento cambia lo marcado y sus cifras, y cambiar de incendio vuelve al viento de ese día", async ({ page }) => {
+    await page.goto(RUTA); const mio = page.locator(".fg-tabla label").nth(2), marca = page.locator(".fg-mapa .fg-marca"), fuerza = page.getByRole("slider", { name: /Fuerza/ }), antes = await mio.innerText(); await expect(fuerza).toHaveValue("20");
+    await fuerza.fill("45"); await expect(page.getByRole("radio", { name: /^Con tu viento/ })).toBeChecked(); await expect(mio).not.toHaveText(antes); const d = await marca.getAttribute("d");
+    const punta = page.locator(".fg-punta"); await page.locator(".fg-mapa").evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" })); const c = (await punta.boundingBox())!, m = (await page.locator(".fg-mapa").boundingBox())!; await page.mouse.move(c.x + 22, c.y + 22); await page.mouse.down(); await page.mouse.move(m.x + m.width / 2, m.y + m.height * 0.8, { steps: 4 }); await page.mouse.up();
+    await expect(page.locator(".fg-viento b").nth(1)).toHaveText("el sur"); expect(await marca.getAttribute("d")).not.toBe(d); await elige(page, "Penco, 2026"); await expect(fuerza).toHaveValue("9");
 });
 test("se maneja con el teclado", async ({ page }) => {
     await page.goto(RUTA); await page.getByRole("radio", { name: "Tomé, 2023" }).focus(); await page.keyboard.press("ArrowRight");

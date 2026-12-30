@@ -35,7 +35,7 @@ const Tabla = ({ nombre, cabeza, filas }: { nombre: string; cabeza: string[]; fi
 
 export default function PaginaIncendio() {
     return (
-        <Estudio ficha={FICHA} lead="Un modelo marca hasta dónde puede llegar el fuego en tres horas, con el viento que se conocía en ese momento. Aquí está encima de lo que de verdad se quemó." experimento={<Visor />} fuentes={FUENTES}
+        <Estudio ficha={FICHA} lead="Un modelo marca hasta dónde puede llegar el fuego en tres horas, con el viento que se conocía en ese momento. Aquí está encima de lo que de verdad se quemó, y puedes cambiar el viento." experimento={<Visor />} fuentes={FUENTES}
             datos={[{ texto: "Todas las horas medidas", url: "/investigacion/incendio.csv", dice: "CSV con 494 filas: incendio, hora, plazo, viento, superficie marcada y quemada, y los aciertos de cada forma de marcar" }]}
             apartados={[
                 { id: "resultado", titulo: "Lo que sale", contenido: <>
@@ -54,6 +54,7 @@ export default function PaginaIncendio() {
                     <li>El frente avanza al 10&nbsp;% de la velocidad del viento, más rápido cuesta arriba. Los números del modelo vienen de estudios anteriores: no ajusté ninguno con estos incendios.</li>
                     <li>El viento es el pronóstico que ya estaba publicado a esa hora, no el que se midió después.</li>
                     <li>A tres horas conté las 92 horas en que el fuego avanzó. En otras 74 no avanzó: ahí todo lo marcado estaba de más.</li>
+                    <li>«Con tu viento» usa la misma fórmula en tu navegador, sin los cerros: con el viento de ese día da parecido al modelo, no igual.</li>
                     <li>La hora típica es la del medio al ordenarlas por acierto; la peor, la que menos acertó.</li>
                 </ul> },
                 { id: "limites", titulo: "Qué no se puede concluir", contenido: <ul className="jg-puntos">

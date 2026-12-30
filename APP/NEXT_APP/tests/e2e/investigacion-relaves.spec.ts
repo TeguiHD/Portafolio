@@ -42,3 +42,11 @@ test("lo que dice la página sale del CSV que se puede bajar", async ({ page, re
     const tapa = filas.map((f) => Number(f[8]) / (Number(f[3]) ** (2 / 3) / 1e6)); expect(Math.round(Math.max(...tapa) / Math.min(...tapa) / 10) * 10, "«treinta veces más terreno»").toBe(30);
     await page.goto("/investigacion/relaves"); await expect(page.locator("#resultado")).toContainText("más de 4 veces");
 });
+
+test("segundo intento: de los doce de la tabla, tres quedan dentro de una vez y media, y cabe en un teléfono", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 }); await page.goto("/investigacion/relaves");
+    const filas = await page.locator("#otra-vez tbody tr").evaluateAll((l) => l.map((f) => [...f.querySelectorAll("td")].map((c) => Number(c.textContent!.replace(",", ".").replace(/[^\d.]/g, "")))));
+    expect(filas).toHaveLength(12);
+    expect(filas.filter(([real, sale]) => Math.max(real! / sale!, sale! / real!) <= 1.5), "«Acertó en 3»").toHaveLength(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+});

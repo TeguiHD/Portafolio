@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { celdas, conViento, contorno, mapaDe } from "../../src/modules/investigacion/incendio/avance";
 import { escena, ESCENAS, escala, INCENDIOS, noCaben, rumbo, type Escena } from "../../src/modules/investigacion/incendio/escenas";
 
 /** Las láminas y las cifras del estudio del incendio, contra el CSV que se descarga con todas las horas medidas. */
@@ -55,4 +56,7 @@ test("en el teléfono más angosto se quita un nombre solo si tapa a otro, y nun
 test("la página no anuncia nada de un incendio de hoy y manda a los teléfonos", () => {
     expect(PAGINA).toContain("Nada sobre un incendio de hoy"); expect(PAGINA).toContain("130 de CONAF"); expect(PAGINA).toContain("132 de Bomberos"); expect(PAGINA).toContain("Si ordenan evacuar, evacúa");
     expect(PAGINA).not.toMatch(/ruta segura|a salvo|predice|garantiza/i);
+});
+test("con tu viento: el trazo va y vuelve igual, sin viento no avanza, y con el de ese día queda cerca del modelo en las horas típicas", () => {
+    for (const e of ESCENAS) { const m = mapaDe(e); expect(celdas(contorno(m.nuevo, e.lado), e.lado), `${e.caso} ${e.hora}`).toEqual(m.nuevo); expect(conViento(m, 0, 0)).toEqual({ d: "", acierto: 0, sobra: null }); if (e.hora === "tipica") { const r = conViento(m, e.kmh, e.hacia); expect(Math.abs(r.acierto - e.acierto.modelo), e.caso).toBeLessThanOrEqual(8); expect(Math.abs(r.sobra! - e.sobra!.modelo), e.caso).toBeLessThanOrEqual(12); } }
 });
