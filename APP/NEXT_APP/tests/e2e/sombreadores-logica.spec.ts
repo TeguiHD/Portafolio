@@ -24,7 +24,10 @@ test("los uniformes que comparten los dos sombreadores coinciden en tipo y preci
     const malos: string[] = []; let pares = 0;
     for (const ruta of archivos(join(process.cwd(), "src"))) {
         const texto = readFileSync(ruta, "utf8"); if (!texto.includes("gl_Position")) continue;
-        const fuentes = [...texto.matchAll(/`([^`]*void main[^`]*)`/g)].map((m) => m[1].replace(/\/\/[^\n]*/g, ""));
+        const piezas = new Map([...texto.matchAll(/const (\w+) = (?:\/\* *glsl *\*\/ *)?`([^`]*)`/g)].map((m) => [m[1], m[2]]));
+        // La cabecera común (`${CABEZA}`) trae la precisión y uniformes: se pone en su lugar antes de comparar.
+        const entera = (f: string, hondo = 0): string => (hondo > 4 ? f : f.replace(/\$\{(\w+)\}/g, (todo, n: string) => (piezas.has(n) ? entera(piezas.get(n)!, hondo + 1) : todo)));
+        const fuentes = [...texto.matchAll(/`([^`]*void main[^`]*)`/g)].map((m) => entera(m[1]).replace(/\/\/[^\n]*/g, ""));
         for (const v of fuentes.filter((f) => f.includes("gl_Position"))) for (const f of fuentes.filter((x) => !x.includes("gl_Position"))) {
             const a = uniformes(v, false), b = uniformes(f, true); pares++;
             for (const [n, t] of a) if (b.has(n) && b.get(n) !== t) malos.push(`${ruta.split("/src/")[1]}: ${n} es «${t}» en los vértices y «${b.get(n)}» en los fragmentos`);
