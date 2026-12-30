@@ -43,11 +43,20 @@ for (const [ruta, texto] of [["rut", "11111111-1"], ["sueldo-liquido", "1850000"
     });
 }
 
+/** Como un teléfono lento. Sin el freno la página despertaba entre dos letras y la prueba pasaba con el defecto puesto. */
+const lento = async (page: Page) => { await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: 6 }); };
+
 test("quien sigue escribiendo mientras carga no pierde ni repite letras", async ({ page }) => {
-    const soltar = await retener(page); await page.goto("/herramientas/sueldo-liquido", { waitUntil: "commit" });
+    const soltar = await retener(page); await lento(page); await page.goto("/herramientas/sueldo-liquido", { waitUntil: "commit" });
     const campo = page.locator(CAMPO).first(); await campo.click(); await campo.press("Control+a"); await campo.pressSequentially("18", { delay: 40 }); soltar(); await campo.pressSequentially("50000", { delay: 160 });
-    await expect(campo).toHaveValue("1.850.000"); await page.waitForTimeout(1200); await expect(campo).toHaveValue("1.850.000");
+    await expect(campo).toHaveValue("1.850.000", { timeout: 15_000 }); await page.waitForTimeout(3000); await expect(campo).toHaveValue("1.850.000");
     expect(await campo.evaluate((e: HTMLInputElement) => e.selectionStart), "el cursor queda al final").toBe(9);
+});
+
+test("en un campo de varias líneas tampoco: lo escrito antes y después queda junto", async ({ page }) => {
+    const soltar = await retener(page); await lento(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
+    const campo = page.getByRole("textbox", { name: "Antes" }); await campo.click(); await campo.press("Control+a"); await campo.pressSequentially("uno", { delay: 40 }); soltar(); await campo.pressSequentially(" dos tres cuatro", { delay: 160 });
+    await expect(campo).toHaveValue("uno dos tres cuatro", { timeout: 15_000 }); await page.waitForTimeout(3000); await expect(campo).toHaveValue("uno dos tres cuatro");
 });
 
 test.describe("un clic dado antes de que la página responda se cumple, y una sola vez", () => {
@@ -57,15 +66,43 @@ test.describe("un clic dado antes de que la página responda se cumple, y una so
         await expect(page.getByRole("textbox", { name: "Texto del documento" })).toBeVisible({ timeout: 15_000 });
     });
 
-    test("Comparar textos: un interruptor queda puesto, no puesto y sacado", async ({ page }) => {
+    test("Comparar textos: «Ver todo» queda puesto, no puesto y sacado", async ({ page }) => {
         const soltar = await retener(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
-        const boton = page.getByRole("switch", { name: "Ignorar espacios" }), antes = await boton.getAttribute("aria-checked"); await boton.click(); expect(await boton.getAttribute("aria-checked")).toBe(antes); soltar();
-        await expect(boton).not.toHaveAttribute("aria-checked", antes!, { timeout: 15_000 }); await page.waitForTimeout(1500); await expect(boton).not.toHaveAttribute("aria-checked", antes!);
+        const boton = page.getByRole("button", { name: /^(Ver todo|Solo los cambios)$/ }); await boton.click(); await expect(boton).toHaveAttribute("aria-pressed", "false"); soltar();
+        await expect(boton).toHaveAttribute("aria-pressed", "true", { timeout: 15_000 }); await page.waitForTimeout(1500); await expect(boton).toHaveAttribute("aria-pressed", "true");
     });
 
     test("dos clics seguidos sobre lo mismo cuentan como uno, y uno normal sigue contando una vez", async ({ page }) => {
         const soltar = await retener(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
-        const boton = page.getByRole("switch", { name: "Ignorar espacios" }), antes = await boton.getAttribute("aria-checked"); await boton.click(); await boton.click(); soltar();
-        await expect(boton).not.toHaveAttribute("aria-checked", antes!, { timeout: 15_000 }); await page.waitForTimeout(1200); await boton.click(); await expect(boton).toHaveAttribute("aria-checked", antes!); await page.waitForTimeout(600); await expect(boton).toHaveAttribute("aria-checked", antes!);
+        const boton = page.getByRole("button", { name: /^(Ver todo|Solo los cambios)$/ }); await boton.click(); await boton.click(); soltar();
+        await expect(boton).toHaveAttribute("aria-pressed", "true", { timeout: 15_000 }); await page.waitForTimeout(1200); await boton.click(); await expect(boton).toHaveAttribute("aria-pressed", "false"); await page.waitForTimeout(600); await expect(boton).toHaveAttribute("aria-pressed", "false");
     });
+});
+
+/** Casillas, listas y deslizadores los cambia el navegador solo, y React no se entera: se veía una cosa y el resultado era de otra (30-12-2026). */
+test.describe("lo elegido antes de que la página responda vale igual", () => {
+    test("una casilla: sigue puesta y cuenta en el resultado", async ({ page }) => {
+        const soltar = await retener(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
+        const casilla = page.getByRole("switch", { name: "Ignorar espacios" }); await page.getByText("Ignorar espacios", { exact: true }).click(); await expect(casilla).toBeChecked(); soltar();
+        await expect(page.getByRole("button", { name: "Guardar herramienta" })).toBeEnabled({ timeout: 15_000 }); await page.waitForTimeout(1500);
+        await page.getByRole("textbox", { name: "Antes" }).fill("uno dos"); await page.getByRole("textbox", { name: "Después" }).fill("uno   dos");
+        await expect(casilla).toBeChecked(); await expect(page.getByText("Son iguales", { exact: true })).toBeVisible();
+        await page.getByText("Ignorar espacios", { exact: true }).click(); await expect(casilla).not.toBeChecked(); await expect(page.getByText("Son iguales", { exact: true })).toHaveCount(0);
+    });
+
+    for (const [ruta, control, tecla] of [["sueldo-liquido", "main select", "ArrowDown"], ["claves", "main input[type=range]", "ArrowRight"], ["finiquito", "main select", "ArrowDown"]] as const) {
+        test(`/herramientas/${ruta}: ${control.includes("select") ? "una lista" : "un deslizador"} da el mismo resultado que elegido después`, async ({ page, context }) => {
+            await context.route(/\/api\//, (r) => r.abort());
+            const leer = (p: Page) => p.evaluate((sel) => ({ valor: document.querySelector<HTMLInputElement>(sel)!.value, cifras: [...document.querySelectorAll("main .md-lado, main .md-cifra, main output")].map((e) => (e as HTMLElement).innerText.replace(/\s+/g, " ")).join("|") }), control);
+            await page.goto(`/herramientas/${ruta}`); await page.waitForLoadState("networkidle"); const antes = await leer(page);
+            for (let k = 0; k < 3; k++) await page.locator(control).first().press(tecla);
+            await expect.poll(async () => (await leer(page)).valor).not.toBe(antes.valor); await page.waitForTimeout(500); const bien = await leer(page);
+
+            const otra = await context.newPage(), soltar = await retener(otra); await otra.goto(`/herramientas/${ruta}`, { waitUntil: "commit" });
+            for (let k = 0; k < 3; k++) await otra.locator(control).first().press(tecla);
+            soltar();
+            if (ruta === "claves") { await expect(async () => { const v = await leer(otra); expect(v.valor).toBe(bien.valor); expect(v.cifras).toContain(bien.valor); }).toPass({ timeout: 8000 }); return; }
+            await expect(async () => expect(await leer(otra)).toEqual(bien)).toPass({ timeout: 8000 });
+        });
+    }
 });

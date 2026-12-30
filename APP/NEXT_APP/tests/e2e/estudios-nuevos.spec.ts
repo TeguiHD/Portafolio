@@ -46,7 +46,7 @@ test("cada estudio trae sus datos para bajar y su cita, y los porcentajes no que
         await page.goto(`/investigacion/${r}`); await expect(page.locator(`#fuentes a[download][href="/investigacion/${csv}"]`)).toBeVisible(); await expect(page.locator(".inv-cita")).toContainText("Para citarlo");
         const t = await (await request.get(`/investigacion/${csv}`)).text(); expect(t).toBe(readFileSync(`public/investigacion/${csv}`, "utf8")); expect(t.split("\n").length).toBeGreaterThan(14);
         expect((await page.locator('script[type="application/ld+json"]').allTextContents()).join("")).toContain('"@type":"Dataset"');
-        expect(await page.locator("main .plano").evaluateAll((s) => s.map((x) => x.textContent!.match(/\d\s%/g)?.length ?? 0).reduce((a, b) => a + b, 0)), r).toBe(0);
+        expect(await page.locator("main .plano").evaluateAll((s) => s.map((x) => x.textContent!.match(/\d %/g)?.length ?? 0).reduce((a, b) => a + b, 0)), r).toBe(0);
     }
 });
 
