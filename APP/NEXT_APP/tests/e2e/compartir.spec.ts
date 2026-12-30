@@ -58,6 +58,8 @@ test("cada juego y cada herramienta tiene la suya", () => {
     for (const n of [...JUEGOS.map((j) => `juego-${j.slug}`), ...DEFAULT_TOOL_REGISTRY.map((t) => `herramienta-${t.slug}`)]) {
         const f = join(CARPETA, `${n}.jpg`); expect(existsSync(f), n).toBe(true); expect(statSync(f).size, n).toBeLessThan(200_000);
     }
+    // Cada herramienta muestra su propio resultado (scripts/capturas-tarjetas.mjs). reverse-shell no tiene nada que mostrar hasta que alguien la usa.
+    for (const { slug } of DEFAULT_TOOL_REGISTRY) if (slug !== "reverse-shell") expect(existsSync(join(process.cwd(), `scripts/assets/tarjetas/herramienta-${slug}.webp`)), slug).toBe(true);
 });
 
 test("el sitio se llama devnico para los buscadores", async ({ request }) => {

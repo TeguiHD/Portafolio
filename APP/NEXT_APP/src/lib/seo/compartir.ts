@@ -16,7 +16,7 @@ export function queQuepa(texto: string, tope = 160): string {
 }
 
 /** Sube cuando cambian las imágenes de `public/tarjetas` (las hace `scripts/tarjetas.mjs`): las redes guardan la anterior por su dirección. */
-const VERSION = 3;
+const VERSION = 4;
 
 /**
  * Lo que se ve al pegar un enlace en WhatsApp, LinkedIn, X o un correo: el título, el texto y la imagen de esa página.

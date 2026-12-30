@@ -6,19 +6,22 @@
  *
  * Al cambiar el dibujo, sube VERSION en src/lib/seo/compartir.ts: las redes guardan la imagen anterior por su dirección.
  */
-import { mkdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "playwright";
 import { JUEGOS } from "../src/lib/juegos";
 import { DEFAULT_TOOL_REGISTRY } from "../src/lib/tool-registry";
 
-type Arte = { lamina: string; ancho?: number; dx?: number; dy?: number } | { pantalla: string; centro?: number } | { cuadros: string[] };
+type Arte = { lamina: string; ancho?: number; dx?: number; dy?: number } | { pantalla: string; centro?: number } | { cuadros: string[] } | { ficha: string };
 interface Tarjeta { nombre: string; titulo: string; linea: string; arte: Arte }
 
 const RAIZ = join(import.meta.dirname, ".."), SALIDA = join(RAIZ, "public/tarjetas");
 /** Láminas de public/; las que son solo de las tarjetas (sin carpeta) están en scripts/assets/tarjetas. */
 const lugar = (f: string) => (f.includes("/") ? `public/${f}` : `scripts/assets/tarjetas/${f}`);
 const barrio = (cual: string, mas: Partial<{ ancho: number; dx: number; dy: number }> = {}): Arte => ({ lamina: `barrio/${cual}-noche-1500.avif`, ...mas });
+
+/** Cada herramienta muestra su propio resultado (scripts/capturas-tarjetas.mjs); la que todavía no tiene captura, la ferretería. */
+const suya = (slug: string): Arte => { const f = `herramienta-${slug}.webp`; return existsSync(join(RAIZ, lugar(f))) ? { ficha: f } : barrio("ferreteria"); };
 
 const TARJETAS: Tarjeta[] = [
     { nombre: "inicio", titulo: "Nicoholas Lopetegui", linea: "Sistemas internos, IA y tiendas a medida", arte: barrio("esquina", { ancho: 720 }) },
@@ -87,7 +90,7 @@ const TARJETAS: Tarjeta[] = [
     { nombre: "investigacion-planta", titulo: "Una planta de agua y su PLC", linea: "Provoca fallas y cambia su programa", arte: { cuadros: ["hmi-A.png"] } },
     ...JUEGOS.map((j): Tarjeta => ({ nombre: `juego-${j.slug}`, titulo: j.nombre, linea: j.tipo === "propio" ? (j.multijugador ? (j.con.includes("bot") ? "Contra el bot o con alguien por enlace" : "Entre varios, cada uno desde su teléfono") : "Gratis y en tu navegador") : "Un juego libre, en tu navegador", arte: { pantalla: `juegos/${j.slug}.avif` } })),
     { nombre: "herramienta-ar", titulo: "QR con realidad aumentada", linea: "Tu modelo 3D sobre la mesa, desde un código", arte: barrio("ferreteria") },
-    ...DEFAULT_TOOL_REGISTRY.map((t): Tarjeta => ({ nombre: `herramienta-${t.slug}`, titulo: t.name, linea: "Gratis, sin registro y en tu navegador", arte: barrio("ferreteria") })),
+    ...DEFAULT_TOOL_REGISTRY.map((t): Tarjeta => ({ nombre: `herramienta-${t.slug}`, titulo: t.name, linea: "Gratis, sin registro y en tu navegador", arte: suya(t.slug) })),
 ];
 
 const tipo = (f: string) => (f.endsWith("avif") ? "image/avif" : f.endsWith("png") ? "image/png" : f.endsWith("webp") ? "image/webp" : "image/jpeg");
@@ -98,18 +101,21 @@ function pagina(t: Tarjeta) {
     const a = t.arte, arte = "lamina" in a
         ? `<img class="lamina" src="${dato(`public/${a.lamina}`)}" style="width:${a.ancho ?? 660}px;right:${-30 + (a.dx ?? 0)}px;top:calc(50% + ${-(a.dy ?? 0)}px);translate:0 -50%">`
         : "cuadros" in a ? a.cuadros.map((c, i) => `<img class="cuadro" src="${dato(lugar(c))}" style="width:${a.cuadros.length > 1 ? 404 : 520}px;right:${i ? 44 : a.cuadros.length > 1 ? 176 : 44}px;${a.cuadros.length > 1 ? `top:${i ? 306 : 62}px` : "top:50%;translate:0 -50%"}">`).join("")
+        : "ficha" in a ? `<div class="ficha"><img src="${dato(lugar(a.ficha))}"></div>`
         : `<div class="pantalla${a.pantalla.startsWith("ia/") ? " clara" : ""}"><img src="${dato(lugar(a.pantalla))}" style="left:${(a.centro ?? 800) - 560}px"></div>`;
     return `<!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:Archivo;src:url(${dato("src/fuentes/archivo-devnico.woff2", "font/woff2")});font-weight:400 800;font-stretch:62% 125%}
 *{box-sizing:border-box;margin:0}body{position:relative;width:1200px;height:630px;overflow:hidden;background:#0f1a31;color:#f3efe4;font-family:Archivo,sans-serif}
 .lamina,.cuadro{position:absolute}.cuadro{border-radius:16px;box-shadow:0 24px 60px -18px #000}
+/* El resultado de una herramienta: si es alto, parte arriba y sigue más allá del borde; si es bajo, queda al medio. */
+.ficha{position:absolute;top:72px;bottom:72px;right:44px;width:520px;display:flex;flex-direction:column;justify-content:safe center}.ficha img{flex:none;width:100%;border-radius:16px;box-shadow:0 24px 60px -18px #000}
 .pantalla{position:absolute;inset:0;overflow:hidden}.pantalla img{position:absolute;top:0;width:1120px;height:630px;object-fit:cover;object-position:50% 40%}
 .pantalla::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0f1a31 32%,#0f1a31f2 42%,#0f1a3199 52%,#0f1a3100 66%)}
 /* Las capturas de IA son claras: el fondo oscuro cubre todo el ancho del título. */
 .clara::after{background:linear-gradient(90deg,#0f1a31 50%,#0f1a31e6 55%,#0f1a3100 66%)}
 /* La sombra separa el título de la imagen, si se topan. Va sobre el bloque entero: con text-shadow, la de un renglón le borraba la cola a las letras del de arriba. */
 .texto{position:absolute;left:64px;top:56px;width:${"lamina" in a ? 560 : 526}px;height:518px;display:flex;flex-direction:column}
-${"cuadros" in a ? "" : "h1,p{filter:drop-shadow(0 0 14px #0f1a31)}"}
+${"cuadros" in a || "ficha" in a ? "" : "h1,p{filter:drop-shadow(0 0 14px #0f1a31)}"}
 .marca{font-size:36px;font-weight:800;font-stretch:112%;letter-spacing:-.02em}.marca i{font-style:normal;color:#5eead4}
 h1{margin-top:auto;padding-top:26px;font-size:92px;font-weight:800;line-height:.98;letter-spacing:-.035em;text-wrap:balance}
 p{margin:20px 0 auto;font-size:32px;font-weight:500;line-height:1.25;color:#cdd6e6;text-wrap:balance}
