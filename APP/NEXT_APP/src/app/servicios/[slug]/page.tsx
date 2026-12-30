@@ -12,6 +12,7 @@ import "@/modules/sobre-mi/sobre-mi.css";
 import { EscenaServicio } from "@/modules/servicios/Escena";
 import { Capturas } from "@/modules/servicios/Capturas";
 import { Marcador } from "@/modules/servicios/Marcador";
+import { Compras } from "@/modules/servicios/compras/Compras";
 import "@/modules/servicios/servicios.css";
 import { palabraMasLarga } from "@/modules/letrero/ancho";
 import { compartir } from "@/lib/seo/compartir";
@@ -49,7 +50,7 @@ export default async function PaginaServicio({ params }: Props) {
         { name: "Servicios", path: "/servicios" },
         { name: s.nombre, path: `/servicios/${s.slug}` },
     ];
-    const otros = SERVICIOS.filter((x) => x.slug !== s.slug);
+    const otros = SERVICIOS.filter((x) => x.slug !== s.slug), conSistema = s.slug === "sistemas-internos";
     return (
         <Esqueleto portada>
             <JsonLd schema={[serviceSchema(s), faqSchema(s.faq), breadcrumbSchema(trail)]} />
@@ -64,12 +65,22 @@ export default async function PaginaServicio({ params }: Props) {
                             <p className="sv-respuesta" data-sube="">{s.respuesta}</p>
                             <p className="sv-acciones" data-sube="" style={{ "--i": 1 } as CSSProperties}>
                                 <Link className="boton lleno" href="/contacto#hablemos-nuevo">Cuéntame qué necesitas</Link>
-                                <a className="boton linea" href="#sv-caso">Ver el caso real</a>
+                                {conSistema ? <a className="boton linea" href="#sv-pruebalo">Probar un sistema</a> : <a className="boton linea" href="#sv-caso">Ver el caso real</a>}
                             </p>
                         </div>
                         <EscenaServicio slug={s.slug} local={s.local} />
                     </Vista>
                 </section>
+
+                {conSistema ? (
+                    <section id="sv-pruebalo" className="sv-bloque sv-pruebalo" aria-labelledby="sv-pruebalo-titulo">
+                        <Vista className="ancho">
+                            <h2 id="sv-pruebalo-titulo"><span className="linea-r"><span>Prueba uno</span></span></h2>
+                            <p className="sv-bajada" data-sube="">Pide algo como Taller, apruébalo como Jefatura y recíbelo como Bodega. Cada puesto ve y hace lo suyo. Los datos son inventados.</p>
+                            <Compras />
+                        </Vista>
+                    </section>
+                ) : null}
 
                 <section id="sv-caso" className="sv-bloque sv-caso" aria-labelledby="sv-caso-titulo">
                     <Vista className="ancho">

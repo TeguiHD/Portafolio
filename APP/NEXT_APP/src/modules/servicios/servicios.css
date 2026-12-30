@@ -9,6 +9,7 @@
 .sv h2 { margin: 0; font-size: clamp(32px, calc(4.4vw / var(--z, 1)), 58px); font-weight: 800; letter-spacing: -.025em; line-height: 1; }
 .sv h3 { margin: 0; letter-spacing: -.025em; }
 .sv .sv-bloque { padding-block: 80px; }
+.sv-bajada { margin: 18px 0 0; max-width: 60ch; color: var(--mut); font-size: 17px; line-height: 1.6; text-wrap: pretty; }
 
 /* --- Cabecera: qué se hace y para quién, y la maqueta al lado --- */
 #inicio.sv-cab { padding-block: 22px 64px; min-height: auto; }

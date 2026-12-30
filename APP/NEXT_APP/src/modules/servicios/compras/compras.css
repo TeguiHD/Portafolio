@@ -1,0 +1,70 @@
+/* El sistema de compras que se puede usar en /servicios/sistemas-internos (prefijo sc-). */
+.sc { container-type: inline-size; margin-top: 30px; border: 1px solid var(--linea-2); border-radius: 22px; background: color-mix(in srgb, var(--sup) 74%, transparent); }
+.sc h4 { margin: 30px 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -.012em; }
+.sc p { margin: 0; }
+.sc-voz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sc ul, .sc ol { margin: 0; padding: 0; list-style: none; }
+.sc [role="tabpanel"][hidden] { display: none; }
+.sc-puestos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--linea-2); }
+.sc-puestos button { position: relative; display: grid; gap: 2px; min-height: 64px; padding: 12px 10px; align-content: center; justify-items: center; color: var(--mut); font-size: 16px; transition: color .2s; }
+.sc-puestos b { display: inline-flex; align-items: center; gap: 7px; font-weight: 650; }
+.sc-puestos small { font-size: 14px; }
+.sc-puestos i { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--acento); color: var(--fondo); font-size: 13px; font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sc-puestos button::after { content: ""; position: absolute; inset: auto 0 -1px; border-block-end: 3px solid var(--acento); scale: 0 1; transition: scale .28s var(--curva); }
+.sc-puestos [aria-selected="true"] { color: var(--txt); }
+.sc-puestos [aria-selected="true"]::after { scale: 1 1; }
+.sc button:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 10px; }
+.sc-cuerpo { display: grid; gap: 30px; padding: 22px 18px 24px; }
+.sc-cuerpo > * { min-width: 0; }
+.sc label { display: grid; gap: 6px; font-size: 15px; font-weight: 600; }
+.sc input, .sc select { width: 100%; min-height: 46px; padding: 9px 12px; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--fondo); color: var(--txt); font: 400 16px/1.4 var(--letra), sans-serif; }
+.sc input:focus-visible, .sc select:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.sc input[aria-invalid] { border-color: var(--an-bajo); }
+.sc-pide { display: grid; grid-template-columns: minmax(0, 1fr) 92px; gap: 14px; }
+.sc-largo, .sc-pide .sc-mal { grid-column: 1 / -1; }
+.sc-pide .boton { justify-self: start; }
+.sc .sc-mal { color: var(--an-bajo); font-size: 15px; font-weight: 600; line-height: 1.4; }
+.sc-filas > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 18px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--linea); }
+.sc-filas p b, .sc-filas p span { display: block; overflow-wrap: anywhere; }
+.sc-filas p b { font-size: 16.5px; font-weight: 650; }
+.sc-filas p span { margin-top: 2px; color: var(--mut); font-size: 15px; line-height: 1.4; }
+.sc-estado { max-width: 24ch; color: var(--mut); font-size: 15px; text-align: right; overflow-wrap: anywhere; }
+.sc-estado[data-que="recibido"] { color: var(--txt); }
+.sc-estado[data-que="rechazado"] { color: var(--an-bajo); }
+.sc-monto { font-size: 17px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.sc-monto small { display: block; color: var(--mut); font-size: 14px; font-weight: 400; }
+.sc-botones, .sc-motivo, .sc-llega { grid-column: 1 / -1; }
+.sc-botones { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.sc-motivo { display: grid; gap: 12px; }
+.sc-llega { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: end; }
+.sc-llega input { width: 92px; }
+.sc-de { align-self: end; padding-bottom: 12px; color: var(--mut); }
+.sc-llega .sc-mal { flex-basis: 100%; }
+.sc-orden, .sc-registro button, .sc-aviso button { min-height: 44px; color: var(--txt); font-size: 15px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--linea-2); text-underline-offset: 4px; text-align: left; }
+.sc-tope progress { appearance: none; display: block; width: 100%; height: 8px; margin-top: 10px; border: 0; border-radius: 99px; overflow: hidden; background: var(--linea-2); }
+.sc-tope progress::-webkit-progress-bar { background: var(--linea-2); }
+.sc-tope progress::-webkit-progress-value { background: var(--acento); transition: inline-size .5s var(--curva); }
+.sc-tope progress::-moz-progress-bar { background: var(--acento); }
+.sc-tope b { font-size: 24px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sc-nada { padding: 14px 0; color: var(--mut); }
+.sc-stock li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--linea); }
+.sc-stock b { display: inline-block; min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
+.sc-stock small { margin-right: 10px; color: var(--an-medio); font-size: 14px; }
+/* Su lugar está siempre: que aparezca un aviso no mueve lo de abajo. */
+.sc-aviso { display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: center; min-height: 52px; margin-top: 14px; font-weight: 600; }
+.sc-registro h4 { margin-top: 0; }
+.sc-registro ol { min-height: 190px; }
+.sc-registro li { display: grid; grid-template-columns: 5ch minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: 15px; line-height: 1.4; }
+.sc-registro li b { color: var(--txt); font-weight: 650; }
+.sc-registro time { font-variant-numeric: tabular-nums; }
+@container (min-width: 760px) {
+  .sc-cuerpo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; padding: 30px 34px 32px; }
+  .sc-registro { padding-left: 34px; border-left: 1px solid var(--linea); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sc-puestos i { animation: sc-llega .45s var(--curva); }
+  .sc-registro li:first-child { animation: sc-entra .5s var(--curva); }
+  @keyframes sc-llega { from { scale: .4; } 60% { scale: 1.18; } }
+  @keyframes sc-entra { from { background: color-mix(in srgb, var(--acento) 26%, transparent); } }
+}
+@media (prefers-reduced-motion: reduce) { .sc-puestos button::after, .sc-tope progress::-webkit-progress-value { transition: none; } }

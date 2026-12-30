@@ -21,6 +21,7 @@ const FECHAS = Object.fromEntries(Object.entries({
     "2026-12-17": ["/ia/voz", "/ia/lapiz"],
 }).flatMap(([fecha, rutas]) => rutas.map((r) => [r, fecha]))) as Record<string, string>;
 const PROPIAS: Novedad[] = [
+    { ruta: "/servicios/sistemas-internos", tipo: "Sitio", fecha: "2026-12-30", titulo: "Un sistema interno para probar", resumen: "Pide como Taller, aprueba como Jefatura y recibe como Bodega: permisos, tope del mes, orden de compra en PDF y registro." },
     { ruta: "/indice-web-chilena/revisa-tu-sitio", tipo: "Sitio", fecha: "2026-12-30", titulo: "¿Pueden mandar correos en nombre de tu empresa?", resumen: "Escribe tu dominio y te dice si frena los correos falsos, qué línea agregar y qué dominios parecidos ya existen." },
     { ruta: "/herramientas/metadatos", tipo: "Sitio", fecha: "2026-12-30", titulo: "Lo que un archivo cuenta de ti", resumen: "Autor, empresa, lugar y texto mal tachado en fotos, documentos, videos y audios. De fotos, videos, audios, Word y PowerPoint entrega la copia limpia, sin subir nada." },
     { ruta: "/eclipse", tipo: "Sitio", fecha: "2026-12-30", titulo: "Eclipse de Sol del 6 de febrero de 2027", resumen: "A qué hora se ve en cada comuna de Chile, cuánto se tapa el Sol y dónde se verá como un anillo." },

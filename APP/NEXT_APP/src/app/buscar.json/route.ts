@@ -18,7 +18,7 @@ const URGE: Record<string, { k: string; ya: string }> = {
 /** Otras palabras con que se busca algo que no las lleva en su nombre ni en su resumen. */
 const OTRAS: Record<string, string> = {
     "cinco-letras": "wordle", carioca: "naipes baraja", solitario: "naipes baraja", traduce: "traductor traducir", trino: "pajaro pajaros", limpia: "mejorar audio grabacion sonido", colorea: "pintar viejas viejos abuela restaurar",
-    "sistemas-internos": "inventario bodega excel planilla", "herramientas-web": "automatizar excel planilla app aplicacion", "inteligencia-artificial": "chatbot asistente",
+    "sistemas-internos": "inventario bodega excel planilla compras pedidos aprobar demo ejemplo erp", "herramientas-web": "automatizar excel planilla app aplicacion", "inteligencia-artificial": "chatbot asistente",
 };
 const con = (k: string, slug: string) => (OTRAS[slug] ? `${k} ${OTRAS[slug]}` : k);
 
