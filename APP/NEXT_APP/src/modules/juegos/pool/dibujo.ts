@@ -26,14 +26,23 @@ export interface Vista {
 export const PANO: Record<string, string> = { base: "#1c7a55", navidad: "#6d1a2b", "anio-nuevo": "#23356f", "fiestas-patrias": "#1f4f9c", halloween: "#5a3a86", pascua: "#3d8f86", "san-valentin": "#a13a5c" };
 const lin = (h: string): [number, number, number] => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2) as [number, number, number];
 
+/** La sala, medida desde el centro de la mesa. */
+const SALA_X = 4.2, SALA_Y = 3.1;
 const LUCES = `
 const float LZ = .98;
+/* La lámpara da luz cálida; lo que llega de la sala, de noche, es más frío. */
+const vec3 CALOR = vec3(1., .94, .84);
+vec3 sala(){ return mix(vec3(.075, .09, .135), vec3(.42), uDia); }
 /* Tres focos en una lámpara larga sobre la mesa. */
 vec3 foco(int i){ return vec3(float(i - 1) * .74, 0., LZ); }
 float luzEn(vec3 p, vec3 n){ float s = 0.; for (int i = 0; i < 3; i++){ vec3 d = foco(i) - p; float q = dot(d, d); s += max(0., dot(n, d) / sqrt(q)) * .62 / (.35 + q); } return s; }
+/* El brillo de cada foco sobre algo barnizado: «e» dice qué tan apretado sale. */
+float lustre(vec3 p, vec3 n, vec3 v, float e){ float s = 0.; for (int i = 0; i < 3; i++){ vec3 d = foco(i) - p; float q = dot(d, d); d /= sqrt(q); s += pow(max(dot(n, normalize(d + v)), 0.), e) * max(dot(n, d), 0.) / (.35 + q); } return s; }
 /* Lo que refleja una superficie pulida: el tubo de la lámpara. En las bolas va más ancho y difuso: tan fino, sobre la 8 parecía una raya. */
 float tubo(vec3 p, vec3 r, vec2 medio, float borde){ if (r.z <= .02) return 0.; vec3 h = p + r * ((LZ - p.z) / r.z); vec2 a = abs(h.xy) - medio; float d = length(max(a, 0.)) + min(max(a.x, a.y), 0.); return smoothstep(borde, -.6 * borde, d); }
 vec3 revelar(vec3 c){ c *= uExpo; c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14); return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
+/* Apliques en los muros largos: una luz baja y cálida que da fondo a la sala. De día están apagados. */
+vec3 apliques(vec3 p, vec3 n){ float s = 0.; for (int i = 0; i < 4; i++){ vec3 d = vec3(i < 2 ? -1.7 : 1.7, (i & 1) == 0 ? ${(SALA_Y - 0.14).toFixed(2)} : ${(0.14 - SALA_Y).toFixed(2)}, .86) - p; float q = dot(d, d); s += max(dot(n, d) / sqrt(q), 0.) * .3 / (.05 + q); } return s * vec3(1., .62, .3) * (1. - uDia); }
 float azar(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar(i), azar(i + vec2(1, 0)), f.x), mix(azar(i + vec2(0, 1)), azar(i + vec2(1, 1)), f.x), f.y); }
 `;
@@ -47,13 +56,15 @@ void main(){ vP = aPos; vN = aNor; vM = int(aMat); gl_Position = uVP * vec4(aPos
 const FS_MESA = `${CABEZA}
 in vec3 vP; in vec3 vN; flat in int vM; out vec4 sale; uniform vec3 uPano, uTronera[6], uVeta[2], uRombo; uniform float uPulido; ${LUCES}
 void main(){
-  vec3 n = normalize(vN), v = normalize(uOjo - vP), c; float brillo = 0., a = 1.;
+  vec3 n = normalize(vN), v = normalize(uOjo - vP), c; float brillo = 0., a = 1., laton = 0.;
   float d = 9., rr = .07; for (int i = 0; i < 6; i++){ float q = distance(vP.xy, uTronera[i].xy) - uTronera[i].z; if (q < d) d = q; }
   float px = fwidth(d) + 1e-5;
   if (vM == 0 || vM == 1) {
     if (vM == 0) a = smoothstep(-px, px, d + .004);
     float g = ruido(vP.xy * 900.) * .5 + ruido(vP.xy * 380.) * .5, lejos = clamp(length(uOjo - vP) * .28, 0., 1.);
-    c = uPano * mix(.9 + g * .22, 1., lejos) * (.96 + .08 * ruido(vP.xy * vec2(6., 9.)));
+    // La hebra corre a lo largo de la mesa y se ve solo de cerca.
+    float hebra = ruido(vP.xy * vec2(150., 1100.)) * .6 + ruido(vP.yx * vec2(1300., 240.)) * .4;
+    c = uPano * mix(.72 + g * .2 + hebra * .36, 1., lejos) * (.96 + .08 * ruido(vP.xy * vec2(6., 9.)));
     vec2 b = vec2(${MX.toFixed(4)}, ${MY.toFixed(4)}) - abs(vP.xy);
     if (vM == 0) { c *= .5 + .5 * smoothstep(-.012, .05, min(b.x, b.y)); c *= mix(.35, 1., smoothstep(-.004, .035, d));
       float raya = smoothstep(.0022 + fwidth(vP.x), .0022, abs(vP.x + ${(MX / 2).toFixed(4)})) * step(abs(vP.y), ${MY.toFixed(4)}); c = mix(c, vec3(.8), raya * .16);
@@ -66,18 +77,30 @@ void main(){
     vec2 q = abs(vP.xy); float dm = 9.;
     if (n.z > .99) { if (alo) { float k = round(vP.x / ${(LARGO / 8).toFixed(4)}); if (abs(k) > .5 && abs(k) < 3.5) dm = abs(vP.x - k * ${(LARGO / 8).toFixed(4)}) + abs(q.y - ${(MY + 0.1).toFixed(4)}); } else { float k = round(vP.y / ${(ANCHO / 4).toFixed(4)}); if (abs(k) < 1.5) dm = abs(vP.y - k * ${(ANCHO / 4).toFixed(4)}) + abs(q.x - ${(MX + 0.1).toFixed(4)}); }
       float e = (fwidth(vP.x) + fwidth(vP.y)) * .7; c = mix(c, uRombo, smoothstep(.0095 + e, .0095 - e, dm)); }
-    float cuero = smoothstep(.017 + px, .017 - px, d); c = mix(c, vec3(.012), cuero); brillo = mix(brillo, .16, cuero);
+    // Cada tronera lleva su cuero y, por fuera, un aro de latón cepillado.
+    float cuero = smoothstep(.0135 + px, .0135 - px, d); laton = n.z > .99 ? smoothstep(.0235 + px, .0235 - px, d) * (1. - cuero) : 0.; c = mix(c, vec3(.014, .012, .011), cuero); brillo = mix(brillo, .16, cuero);
+    c *= mix(1., mix(.55, 1., smoothstep(.0235, .034, d)), 1. - max(laton, cuero));
   } else if (vM == 3) { c = vec3(.014, .012, .011) * smoothstep(-.13, .04, vP.z) * 2.2; }
   else if (vM == 4) { // El piso
     float t = floor(vP.y / .19), l = ruido(vec2(vP.x * 1.4 + t * 7.3, vP.y * 46.)); vec2 j = abs(fract(vec2(vP.x * .55 + azar(vec2(t, 3.)), vP.y / .19)) - .5);
     c = mix(vec3(.05, .032, .022), vec3(.34, .24, .16), uDia) * (.72 + .5 * l) * (.86 + .28 * azar(vec2(t, 9.))); c *= mix(.5, 1., smoothstep(.5, .485, j.y));
-    vec2 f = max(abs(vP.xy) - vec2(${(MX + 0.05).toFixed(3)}, ${(MY + 0.05).toFixed(3)}), 0.); float s = length(f); c *= mix(.16, 1., smoothstep(-.1, .75, s)); brillo = .07;
-    float fuera = length(vP.xy * vec2(.62, 1.)); vec3 base = mix(vec3(.0065, .009, .016), vec3(.42, .37, .31), uDia);
-    vec3 luz = c * (luzEn(vP, n) * 2.4 + mix(.35, 1.5, uDia)); sale = vec4(revelar(mix(luz, base, smoothstep(1.1, 3.4, fuera))), 1.); return;
+    vec2 f = max(abs(vP.xy) - vec2(${(MX + 0.05).toFixed(3)}, ${(MY + 0.05).toFixed(3)}), 0.); c *= mix(.16, 1., smoothstep(-.1, .75, length(f)));
+    vec2 rincon = vec2(${SALA_X.toFixed(2)}, ${SALA_Y.toFixed(2)}) - abs(vP.xy); c *= .45 + .55 * smoothstep(0., .7, min(rincon.x, rincon.y));
+    vec3 luz = c * (luzEn(vP, n) * 3.4 * CALOR + apliques(vP, n) + mix(.3, 1.5, uDia)); vec3 r = reflect(-v, n); luz += apliques(vP + r * .9, r) * .05 * pow(1. - max(dot(n, v), 0.), 4.); sale = vec4(revelar(luz), 1.); return;
+  } else if (vM == 6) { // Los muros: zócalo de madera y arriba pintura. La mesa manda: van en penumbra y sin filos.
+    bool largo = abs(n.y) > .5; float s = largo ? vP.x : vP.y, z = vP.z + .82, q = abs(fract(s / .7) - .5) * .7, marco = smoothstep(.26, .285, q) + smoothstep(.13, .1, z) + smoothstep(.86, .89, z), hondo = smoothstep(.24, .26, q) * (1. - smoothstep(.26, .3, q));
+    vec3 madera = mix(uVeta[0], uVeta[1], ruido(vec2(s * 17., z * 1.6)) * .4 + .22) * (.55 + .45 * clamp(marco, 0., 1.)) * (1. - .4 * hondo), muro = mix(vec3(.035, .06, .062), vec3(.52, .5, .44), uDia) * (.94 + .12 * ruido(vec2(s, z) * 9.));
+    c = mix(madera, muro, smoothstep(.985, .995, z)); c = mix(c, uVeta[1] * 1.2, smoothstep(.93, .94, z) * smoothstep(1., .99, z)); c *= .5 + .5 * smoothstep(0., .22, z);
+    // La pantalla de la lámpara corta la luz hacia arriba.
+    vec3 luz = c * (luzEn(vP, n) * 3.2 * CALOR * smoothstep(1.75, .9, z) + apliques(vP, n) + mix(.16, 1.15, uDia)); sale = vec4(revelar(luz), 1.); return;
   } else { c = mix(uVeta[0], uVeta[1] * .8, ruido(vP.xy * 12.)); }
   if (a < .004) discard;
-  vec3 r = reflect(-v, n); float fr = .04 + .96 * pow(1. - max(dot(n, v), 0.), 5.);
-  vec3 luz = c * (luzEn(vP, n) * 2.7 + mix(.1, .42, uDia)); luz += tubo(vP, r, vec2(.92, .13), .05) * brillo * (fr * 5. + .05) + brillo * fr * mix(vec3(.02, .03, .05), vec3(.4), uDia);
+  float nv = max(dot(n, v), 0.); vec3 r = reflect(-v, n); float fr = .04 + .96 * pow(1. - nv, 5.), llega = luzEn(vP, n);
+  vec3 luz = c * (llega * 2.7 * CALOR + sala()); luz += CALOR * tubo(vP, r, vec2(.92, .13), .05) * brillo * (fr * 5. + .05) + brillo * fr * mix(vec3(.02, .03, .05), vec3(.4), uDia);
+  // El paño tiene pelusa: mirado de lado se aclara. La madera barnizada devuelve el brillo de los focos.
+  if (vM < 2) luz += (uPano * .7 + .01) * pow(1. - nv, 3.) * (llega * 1.6 + .1);
+  else if (brillo > .1) luz += CALOR * lustre(vP, n, v, 70.) * brillo * .55;
+  if (laton > 0.) { float cepillo = .8 + .4 * ruido(vec2(d * 5200., atan(vP.y, vP.x) * 6.)); luz = mix(luz, vec3(.62, .4, .16) * cepillo * (llega * 1.5 * CALOR + sala() * .9 + CALOR * lustre(vP, n, v, 26.) * 3.2), laton); }
   sale = vec4(revelar(luz), a);
 }`;
 /* Sombra de una bola: qué parte de cada foco tapa, y el contacto con el paño. Se multiplica sobre la mesa. */
@@ -144,7 +167,7 @@ void main(){
     base = mix(base, mix(uColor[0], vec3(.02), t * step(r, .53)), circ);
   }
   vec3 v = -u, r = reflect(u, n); float nv = max(dot(n, v), 0.), fr = .04 + .96 * pow(1. - nv, 5.), suelo = clamp(.5 - .5 * n.z, 0., 1.);
-  vec3 luz = base * (luzEn(p, n) * 2.5 + mix(.12, .4, uDia) * (.6 + .4 * n.z) + uPano * suelo * 1.05);
+  vec3 luz = base * (luzEn(p, n) * 2.5 * CALOR + sala() * 1.05 * (.6 + .4 * n.z) + uPano * suelo * 1.05);
   luz *= mix(1., .32 + .68 * smoothstep(-1., .35, n.z), .8);
   if (uEstilo > 1.5 && k > 0) luz += base * .2;
   luz += tubo(p, r, vec2(.6, .34), .3) * (fr * 9. + .3); luz += fr * (r.z > 0. ? mix(vec3(.035, .05, .09), vec3(.7, .72, .75), uDia) : uPano * 1.4);
@@ -166,7 +189,7 @@ void main(){
     else if (uDibujo == 3) c = mix(uMango[0], uVara[1], step(.8, fract(vL * 7. + vuelta)));
     else c = mix(uMango[0], uMango[1], step(.5, fract(vL * 160.)) * step(1., vL) * step(vL, 1.24));
     if (vL < .85 || (vL > .985 && vL < 1.) || (vL > 1.24 && vL < 1.255)) c = uAnillo; }
-  vec3 r = reflect(-v, n); float fr = .05 + .95 * pow(1. - max(dot(n, v), 0.), 5.); sale = vec4(revelar(c * (luzEn(vP, n) * 2.5 + mix(.16, .5, uDia)) + tubo(vP, r, vec2(.92, .13), .05) * (fr * 5. + .2)), 1.);
+  vec3 r = reflect(-v, n); float fr = .05 + .95 * pow(1. - max(dot(n, v), 0.), 5.); sale = vec4(revelar(c * (luzEn(vP, n) * 2.5 * CALOR + sala() * 1.3) + CALOR * tubo(vP, r, vec2(.92, .13), .05) * (fr * 5. + .2)), 1.);
 }`;
 
 export interface Orilla { arriba: number; abajo: number; izquierda: number; derecha: number }
@@ -369,6 +392,7 @@ function armarMesa(): Float32Array {
     }
     // Las troneras: el tubo por dentro y el fondo.
     for (const t of TRONERAS) { const N = 28, r = 0.064; for (let i = 0; i < N; i++) { const [g, h] = [i, i + 1].map((k) => (k / N) * 2 * Math.PI), p = (a: number, z: number): V3 => [t.x + Math.cos(a) * r, t.y + Math.sin(a) * r, z]; const m = p((g + h) / 2, 0), borde = Math.abs(m[0]) < MX + 0.024 && Math.abs(m[1]) < MY + 0.024 ? 0 : Z; cuad(p(g, borde), p(h, borde), p(h, -0.13), p(g, -0.13), 3, [-Math.cos(g), -Math.sin(g), 0]); tri([t.x, t.y, -0.13], p(g, -0.13), p(h, -0.13), 3, UP); } }
-    cuad([-7, -7, -0.82], [7, -7, -0.82], [7, 7, -0.82], [-7, 7, -0.82], 4, UP);
+    const X = SALA_X, Y = SALA_Y, P = -0.82, T = 2.1; cuad([-X, -Y, P], [X, -Y, P], [X, Y, P], [-X, Y, P], 4, UP);
+    for (const s of [1, -1]) { cuad([-X, s * Y, P], [X, s * Y, P], [X, s * Y, T], [-X, s * Y, T], 6, [0, -s, 0]); cuad([s * X, -Y, P], [s * X, Y, P], [s * X, Y, T], [s * X, -Y, T], 6, [-s, 0, 0]); }
     return new Float32Array(l);
 }
