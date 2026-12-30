@@ -68,7 +68,7 @@ test.describe("con datos", () => {
     test("del planeta al mapa de ahora con el mismo lugar puesto, y de vuelta", async ({ page }) => {
         await abre(page, "#en=-39.81,-73.25"); await expect(respuesta(page)).toContainText("Valdivia");
         await page.getByRole("link", { name: "Qué pasa ahora en Valdivia" }).click(); await expect(page).toHaveURL(/\/mapa#en=-39\.81,-73\.25/); await expect(campo(page)).toHaveValue("Valdivia", { timeout: 15_000 }); await expect(page.locator(".mp-sitio")).toBeVisible();
-        await page.locator(".mp-sitio").getByRole("link", { name: "Cuánto cambió su clima" }).click(); await expect(page).toHaveURL(/\/planeta#en=-39\.8/); await expect(respuesta(page)).toContainText("Valdivia", { timeout: 15_000 });
+        await page.locator(".mp-sitio").getByRole("link", { name: "Cuánto cambió este lugar" }).click(); await expect(page).toHaveURL(/\/planeta#en=-39\.8.*&ver=paisaje/); await expect(respuesta(page)).toContainText("Valdivia", { timeout: 15_000 });
     });
 
     test("mi ubicación: se usa redondeada y solo se pide el cuadro grande", async ({ page, context }) => {

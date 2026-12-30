@@ -8,11 +8,12 @@ import { enMapa, mapaEpoca, resta, sismosDelMapa, type Archivo, type Periodo, ty
 import type { Lugar } from "../lugares";
 import { num, RADIO_POZOS, RADIO_SISMOS, type Id } from "../tiras";
 import { archivo, type Version } from "../trae";
+import { anioEn, DESDE, pintaPaisaje } from "./pintaPaisaje";
 import { CAMBIOS, pintaCambio, pintaTerremotos, type ConMapa } from "./pinturas";
 
 /** De qué tan lejos sale cada dato, en metros: el círculo lo muestra. El agua la mide un satélite que ve manchas de unos 300 km. */
-const ALCANCE: Partial<Record<Id, number>> = { sismos: RADIO_SISMOS * 1000, pozos: RADIO_POZOS * 1000, agua: 150_000 };
-const CERCA: Record<Id, number> = { temperatura: 4, lluvia: 4, fuego: 6, sismos: 5.2, agua: 5.8, pozos: 7.6 };
+const ALCANCE: Partial<Record<Id, number>> = { paisaje: 1000, sismos: RADIO_SISMOS * 1000, pozos: RADIO_POZOS * 1000, agua: 150_000 };
+const CERCA: Record<Id, number> = { paisaje: 13.4, temperatura: 4, lluvia: 4, fuego: 6, sismos: 5.2, agua: 5.8, pozos: 7.6 };
 const DECADAS = [1900, 1911, 1921, 1931, 1941, 1951, 1961, 1971, 1981, 1991, 2001, 2011, 2021];
 export const tieneMapa = (id: Id | null): id is ConMapa => id === "temperatura" || id === "lluvia";
 
@@ -32,16 +33,16 @@ export function useCambio(ver: ConMapa | null, antes: Periodo, despues: Periodo,
     }, [a, d1, a1, d2, a2, falla]);
 }
 
-export function MapaCambio({ ver, cambio, en, nombre, sismos, desde, usa, v, alTocar }: {
-    ver: Id | null; cambio: ReturnType<typeof useCambio>; en: Lugar | null; nombre: string; /** Los cercanos al lugar; de todo el planeta se bajan aquí. */ sismos: readonly Sismo[] | null; desde: number; usa: [Periodo, Periodo]; v: Version; alTocar: (la: number, lo: number) => void;
+export function MapaCambio({ ver, cambio, en, punto, nombre, sismos, desde, usa, v, alTocar }: {
+    ver: Id | null; cambio: ReturnType<typeof useCambio>; en: Lugar | null; /** El punto exacto que se marca. */ punto: readonly [number, number] | null; nombre: string; /** Los cercanos al lugar; de todo el planeta se bajan aquí. */ sismos: readonly Sismo[] | null; desde: number; usa: [Periodo, Periodo]; v: Version; alTocar: (la: number, lo: number) => void;
 }) {
-    const tela = useRef<HTMLCanvasElement>(null), mapa = useRef<Lienzo | null>(null), lectura = useRef<HTMLOutputElement>(null), como = useRef<HTMLParagraphElement>(null), toca = useRef(alTocar), pasa = useRef<(la: number, lo: number) => void>(() => {});
+    const tela = useRef<HTMLCanvasElement>(null), mapa = useRef<Lienzo | null>(null), lectura = useRef<HTMLOutputElement>(null), como = useRef<HTMLParagraphElement>(null), lejos = useRef<HTMLParagraphElement>(null), paisaje = useRef(false), toca = useRef(alTocar), pasa = useRef<(la: number, lo: number) => void>(() => {});
     const [mundo, setMundo] = useState<{ de: string; l: Sismo[] } | null>(null), [{ de: d1, a: a1 }, { de: d2, a: a2 }] = usa, clave = `${d1},${a1},${d2},${a2}`, quiere = ver === "sismos" && !en;
     useEffect(() => { toca.current = alTocar; });
     useEffect(() => {
         let avisos = 0, oculta: ReturnType<typeof setTimeout> | undefined;
         const l = tela.current!, m = new Lienzo(l, {
-            centro: [-33.45, -70.67], zoom: CERCA.temperatura, url: (parte, z, x, y) => `/api/mapa/mundo/${parte}/${z}/${x}/${y}.gz`, alTocar: (la, lo) => toca.current(la, lo), alPasar: (la, lo) => pasa.current(la, lo),
+            centro: [-33.45, -70.67], zoom: CERCA.temperatura, url: (parte, z, x, y) => `/api/mapa/mundo/${parte}/${z}/${x}/${y}.gz`, alTocar: (la, lo) => toca.current(la, lo), alPasar: (la, lo) => pasa.current(la, lo), alMover: (x) => { if (lejos.current) lejos.current.hidden = !paisaje.current || x.z >= DESDE; },
             alSeguir: (con) => { const p = como.current; if (!p || avisos++ > 1) return; p.textContent = con === "rueda" ? "Haz clic en el mapa para acercar con la rueda" : "Toca el mapa para moverlo con un dedo"; p.dataset.ve = ""; clearTimeout(oculta); oculta = setTimeout(() => { delete p.dataset.ve; }, 1600); },
         });
         mapa.current = m;
@@ -58,18 +59,26 @@ export function MapaCambio({ ver, cambio, en, nombre, sismos, desde, usa, v, alT
         return () => { vivo = false; };
     }, [quiere, clave, d1, a1, d2, a2, v.base]);
 
-    const la = en?.lat, lo = en?.lon, campo = useMemo(() => (tieneMapa(ver) && cambio.mapa ? pintaCambio(cambio.mapa, CAMBIOS[ver].rampa) : null), [ver, cambio.mapa]);
+    const la = punto?.[0], lo = punto?.[1], campo = useMemo(() => (tieneMapa(ver) && cambio.mapa ? pintaCambio(cambio.mapa, CAMBIOS[ver].rampa) : null), [ver, cambio.mapa]);
     const todos = quiere ? (mundo?.de === clave ? mundo.l : null) : sismos, temblores = useMemo(() => (ver === "sismos" && todos ? pintaTerremotos(todos, [{ de: d1, a: a1 }, { de: d2, a: a2 }], desde) : null), [ver, todos, d1, a1, d2, a2, desde]);
+    const manchas = useMemo(() => (ver === "paisaje" ? pintaPaisaje(() => mapa.current?.pinta()) : null), [ver]);
     useEffect(() => {
         const m = mapa.current;
         if (!m) return;
-        m.capas = [campo, temblores, la !== undefined && lo !== undefined ? pintaMarca(la, lo, (ver && ALCANCE[ver]) || 0) : null].filter((x): x is Pintura => x !== null);
+        paisaje.current = manchas !== null; if (lejos.current) lejos.current.hidden = !manchas || m.z >= DESDE;
+        m.capas = [campo, manchas, temblores, la !== undefined && lo !== undefined ? pintaMarca(la, lo, (ver && ALCANCE[ver]) || 0) : null].filter((x): x is Pintura => x !== null);
         m.pinta();
-    }, [campo, temblores, la, lo, ver]);
+    }, [campo, manchas, temblores, la, lo, ver]);
     const z = CERCA[ver ?? "temperatura"];
     useEffect(() => { const m = mapa.current; if (!m) return; if (la === undefined || lo === undefined) m.va(18, 8, 0); else m.va(la, lo, z); }, [la, lo, z]);
     useEffect(() => {
+        let ultimo = "";
         pasa.current = (a, b) => {
+            if (ver === "paisaje") {
+                const k = `${a.toFixed(3)},${b.toFixed(3)}`; if (k === ultimo) return; ultimo = k;
+                void anioEn(a, b).then((y) => { if (ultimo === k && lectura.current) lectura.current.textContent = y ? `Cambió cerca de ${y}` : ""; }, () => {});
+                return;
+            }
             const x = tieneMapa(ver) && cambio.mapa ? enMapa(cambio.mapa, a, b) : NaN;
             if (lectura.current) lectura.current.textContent = x === x ? `${x > 0 ? "+" : ""}${num(x, ver === "lluvia" ? 0 : 1)} ${ver === "lluvia" ? "%" : "°C"}` : "";
         };
@@ -80,7 +89,7 @@ export function MapaCambio({ ver, cambio, en, nombre, sismos, desde, usa, v, alT
             <output ref={lectura} className="mp-lectura" aria-hidden="true" />
             <div className="mp-zoom"><button type="button" onClick={() => mapa.current?.acerca(1)} aria-label="Acercar">+</button><button type="button" onClick={() => mapa.current?.acerca(-1)} aria-label="Alejar">−</button></div>
             <p ref={como} className="mp-como" aria-hidden="true" />
-            <div className="mp-pie"><p className="mp-osm"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p></div>
+            <div className="mp-pie"><p ref={lejos} className="mp-sin" hidden>Acerca el mapa para ver lo que cambió.</p><p className="mp-osm"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></p></div>
         </div>
     );
 }

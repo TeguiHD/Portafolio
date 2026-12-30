@@ -5,7 +5,7 @@ import { PRIMERO, type Id } from "./tiras";
 /** null: todo el planeta. */
 export interface Vista { en: { lat: number; lon: number } | null; antes: Periodo; despues: Periodo; /** La línea abierta; null si están todas cerradas. */ ver: Id | null }
 export const INICIO: Vista = { en: { lat: -33.45, lon: -70.67 }, antes: { de: 1971, a: 1990 }, despues: { de: 2006, a: 2025 }, ver: "temperatura" };
-const VER: readonly string[] = ["temperatura", "lluvia", "sismos", "pozos", "agua", "fuego"] satisfies Id[];
+const VER: readonly string[] = ["paisaje", "temperatura", "lluvia", "sismos", "pozos", "agua", "fuego"] satisfies Id[];
 
 function epoca(t: string | null, cierre: number): Periodo | null {
     const m = /^(\d{4})-(\d{4})$/.exec(t ?? ""), de = Number(m?.[1]), a = Number(m?.[2]);

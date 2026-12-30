@@ -28,6 +28,7 @@ import { fuenteDe, ORIGENES } from "./fuentes";
 import { diceEsquina } from "../esquina";
 import { CallesAfuera } from "./propias";
 import { DE_CERCA, escribeEnlace, escribePunto, leeEnlace, type Ver } from "./enlace";
+import { enChile } from "@/modules/planeta/lugares";
 import { deAeropuertos, deMediciones, dePronostico, hace, marcasDe, marcasDeTodo, SISMO_TODO, TONO, type Marca } from "./marcas";
 import { Latido } from "./latido";
 import { costaDe, Notas } from "./notas";
@@ -110,9 +111,10 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
     const filas = useMemo(() => (delPeriodo ? (lugar ? delPeriodo.map((f) => { const d = diarias[f.id]; return d ? filaDeLugar(d, lugar.comuna, este!, otro, porCodigo) : f; }) : delPeriodo) : deAhora), [delPeriodo, deAhora, lugar, diarias, este, otro, porCodigo]);
 
     // La dirección guarda lo que se ve, para poder mandarla; de quien usó su ubicación lleva la comuna, no el punto. Se lee una vez al llegar, y otra si alguien la cambia a mano.
-    const [leida, setLeida] = useState(false);
+    const [leida, setLeida] = useState(false), /** La dirección que ya se leyó o se escribió. Con otra puesta, alguien acaba de pegar un enlace: manda ese. */ leido = useRef<string | null>(null);
     useEffect(() => {
         const lee = (e?: Event) => {
+            leido.current = location.hash;
             // «Saltar al contenido» también cambia lo que va tras el «#»: eso no es otra vista.
             if (e && location.hash && !location.hash.includes("=")) return;
             if (leeMundo(location.hash)) { setLugar(null); setLeida(true); return; }
@@ -221,7 +223,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
     const cercana = tocada && !mundo.ver ? (marcas.find((x) => x.id === tocada.id) ?? marcas.map((x) => ({ x, d: km(tocada.la, tocada.lo, x.la, x.lo) })).filter((y) => y.d < 5).sort((a, b) => a.d - b.d)[0]?.x ?? null) : null, suFicha = cercana && !este ? fichaDeChile(cercana, hoy, ahora, norma, hora) : null, tocado = suFicha && cercana;
     const ficha = mundo.ver ? mundo.ficha : relave ? fichaDeRelave(relave) : suFicha, enLista = mundo.ver ? mundo.desde === "lista" : tocada?.lista === true && !relave;
     const enlace = mundo.ver ? mundo.enlace : escribeEnlace({ ver, en: lugar?.gps !== undefined ? (porCodigo.get(lugar.comuna) ?? null) : lugar, paso: fechas ? 0 : paso, fechas, fondo, ...(tocado && !este && { dato: { la: tocado.la, lo: tocado.lo } }) });
-    useEffect(() => { if (leida && location.hash !== enlace) history.replaceState(history.state, "", enlace || location.pathname); }, [leida, enlace]);
+    useEffect(() => { if (!leida || location.hash === enlace || location.hash !== leido.current) return; history.replaceState(history.state, "", enlace || location.pathname); leido.current = location.hash; }, [leida, enlace]);
     const capaNotas = useMemo(() => new Notas(marcas, ahora, mundo.ver ? null : costa, mundo.ver ? mundo.dibujado : HECHOS.includes(ver)), [marcas, ahora, costa, mundo.ver, mundo.dibujado, ver]);
     useEffect(() => {
         const m = mapa.current;
@@ -322,10 +324,12 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
         : <p className="mp-origen"><a href={ORIGENES[ver].url} target="_blank" rel="noopener noreferrer">{ORIGENES[ver].n}</a>{vista?.visto ? `, ${conHora ? `calculado ${cuando(vista.visto, ahora)}` : `dato de ${deCuando(vista.visto, ahora)}`}` : ""}</p>);
 
     const punto = aqui && { la: aqui.la, lo: aqui.lo, z: aqui.z }, alPlaneta = (p: { la: number; lo: number }) => `/planeta#en=${escribePunto(p)}`;
+    // El paisaje se mira a un kilómetro: con la ubicación de la persona, que va redondeada a diez, no sería su lugar.
+    const cuantoCambio = (p: { la: number; lo: number }) => (enChile(p.la, p.lo) ? <a href={`${alPlaneta(p)}&ver=paisaje`}>Cuánto cambió este lugar</a> : <a href={alPlaneta(p)}>Cuánto cambió su clima</a>);
     const suya = ficha && <Ficha f={ficha} ahora={ahora} alCerrar={enLista ? undefined : cierraFicha}>
         <Compartir ruta={`/mapa${enlace}`} titulo={`${ficha.titulo}${ficha.donde ? `, ${ficha.donde}` : ""}`} />
         {!mundo.ver && <button type="button" onClick={() => alLugar(ficha)}>Ver este lugar</button>}
-        <a href={alPlaneta(ficha)}>Cuánto cambió su clima</a>
+        {cuantoCambio(ficha)}
     </Ficha>;
     const abierta = mundo.ver ? <AbiertaMundo mundo={mundo} ahora={ahora} ficha={suya} alPais={alPais} /> : actual && <>
         {actual.unidad === BAJANDO ? <p className="mp-baja">{BAJANDO}</p> : <p>{sinCortes(`${actual.cifra ?? ""} ${actual.unidad}.${actual.nota ? ` ${actual.nota}.` : ""}`.trim())}</p>}
@@ -352,7 +356,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
                         alPunto={(p) => { aChile(); alTocar(p.la, p.lo, 16, p.tal); if (!p.tal) mapa.current?.va(p.la, p.lo, 16); }}>
                         <SinUbicacion {...propia} otra="También puedes escribir tu comuna." />
                     </Buscador>
-                    {punto && <p className="mp-sitio">{dicen && <b>{aqui.gps === undefined ? "" : "Cerca de "}{dicen}. </b>}{lugar && sitio?.de === lugar ? sinCortes(sitio.dice) : sinCortes(mundo.dicePunto?.detalle ?? "")}{aqui.gps !== undefined ? ` ${diceUbicacion(propia.u)} Tu punto no sale de tu equipo. ` : " "}<a href={alPlaneta(aqui.gps === undefined ? punto : { la: Math.round(punto.la * 10) / 10, lo: Math.round(punto.lo * 10) / 10 })}>Cuánto cambió su clima</a></p>}
+                    {punto && <p className="mp-sitio">{dicen && <b>{aqui.gps === undefined ? "" : "Cerca de "}{dicen}. </b>}{lugar && sitio?.de === lugar ? sinCortes(sitio.dice) : sinCortes(mundo.dicePunto?.detalle ?? "")}{aqui.gps !== undefined ? ` ${diceUbicacion(propia.u)} Tu punto no sale de tu equipo. ` : " "}{aqui.gps === undefined ? cuantoCambio(punto) : <a href={alPlaneta({ la: Math.round(punto.la * 10) / 10, lo: Math.round(punto.lo * 10) / 10 })}>Cuánto cambió su clima</a>}</p>}
                     {/* Los del otro centro son para Alaska y Norteamérica: mirando Chile alarmarían sin motivo. */}
                     <Tsunamis avisos={mundo.ver ? mundo.avisos : mundo.avisos.filter((a) => a.de.includes("PTWC"))} />
                 </div>

@@ -76,7 +76,7 @@ const COLUMNAS: [Clave, string, number][] = [
 const grados = (x: number, pos: string, neg: string): string => `${Math.abs(x).toFixed(2).replace(".", ",")}° ${x < 0 ? neg : pos}`;
 export const lugarEscrito = (lat: number, lon: number): string => `${grados(lat, "N", "S")}, ${grados(lon, "E", "O")}`;
 /** Solo números y letras: nada de lo que escriba una persona llega al nombre del archivo. */
-export const nombreArchivo = (que: "meses" | "sismos", lat: number, lon: number): string => `planeta-${que}_${lat.toFixed(2)}_${lon.toFixed(2)}.csv`;
+export const nombreArchivo = (que: "meses" | "sismos" | "paisaje", lat: number, lon: number): string => `planeta-${que}_${lat.toFixed(2)}_${lon.toFixed(2)}.csv`;
 
 const notasDe = (i: Indice, claves: readonly string[]): string[] => {
   const f = [...new Set(claves.flatMap((k) => i.series[k].fuentes))];
@@ -138,5 +138,16 @@ export function csvDeSismos(lat: number, lon: number, radio: number, desde: numb
     "Fecha en hora universal. Hondura vacía: no se conoce. Para comparar épocas usa magnitud 7 o más desde 1920, o 5,5 o más desde 1980: antes faltan instrumentos.",
     ...notasDe(indice, ["sismos"]),
   ], [{ nombre: "fecha_utc" }, { nombre: "magnitud", decimales: 1 }, { nombre: "hondura_km" }, { nombre: "latitud", decimales: 2 }, { nombre: "longitud", decimales: 2 }, { nombre: "distancia_km" }], l.map((x) => [x.fecha, x.magnitud, x.hondura, x.lat, x.lon, x.km]), f);
+}
+/** Un cuadro de 160 m que cambió. */
+export interface Cambio { lat: number; lon: number; anio: number; seguro: number; km: number }
+/** Lo marcado en el mapa de cambios cerca de un lugar, del más cercano al más lejano. */
+export function csvDePaisaje(lat: number, lon: number, radio: number, cambios: readonly Cambio[], hoy: string, f: Formato): string {
+  return escribe([
+    `Cuadros de 160 por 160 metros donde el paisaje cambió, a ${radio} km o menos de ${lugarEscrito(lat, lon)}. devnico.cl/planeta, bajado el ${hoy}`,
+    "Cada fila es el centro de un cuadro. El año es en el que se nota y puede errar en uno. La certeza va de 0 a 1. No dice qué cambió, y en campos de cultivo se equivoca seguido.",
+    "No sirve para fijar límites de propiedad ni para fiscalizar: antes de usarlo hay que mirar el lugar.",
+    "Fuente: AlphaEarth Foundations, de Google y Google DeepMind. https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_SATELLITE_EMBEDDING_V1_ANNUAL Licencia: CC BY 4.0. Cita: The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind.",
+  ], [{ nombre: "latitud", decimales: 5 }, { nombre: "longitud", decimales: 5 }, { nombre: "anio" }, { nombre: "certeza", decimales: 2 }, { nombre: "distancia_km", decimales: 1 }], [...cambios].sort((a, b) => a.km - b.km).map((x) => [x.lat, x.lon, x.anio, x.seguro, x.km]), f);
 }
 export { anual, tesela };

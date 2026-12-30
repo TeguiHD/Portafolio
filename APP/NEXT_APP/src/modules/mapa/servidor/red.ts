@@ -16,16 +16,20 @@ export type Pedir = (url: string, o: OpcionesPedir) => Promise<Respuesta>;
 /** Abrir una conexión cifrada nueva para cada tesela costaba más que bajarla. */
 const AGENTE_SEGUIDO = new Agent({ keepAlive: true, maxSockets: 6, maxFreeSockets: 3, timeout: 30_000 });
 
-/** Un pedido que solo sale a los servidores que se le nombran. Los de la página son los de arriba; un guion que corre aparte declara los suyos. */
-export const pedirA = (hosts: ReadonlySet<string>): Pedir => async (url, { maxBytes, plazo = 12_000, json, seguido, tramo }) => {
+/** Devuelve la memoria de un búfer que ya no se usa. Sin esto, al bajar fotos se juntan decenas de MB hasta que Node decide limpiar. Uno que comparte su memoria con otros no se toca. */
+export function suelta(b: Uint8Array): void { if (b.byteOffset === 0 && b.byteLength === b.buffer.byteLength) (b.buffer as ArrayBuffer).transfer(0); }
+
+/** Un pedido que solo sale a los servidores que se le nombran. Los de la página son los de arriba; un guion que corre aparte declara los suyos. `seguidas`: las conexiones abiertas de quien necesita las suyas. */
+export const pedirA = (hosts: ReadonlySet<string>, seguidas = AGENTE_SEGUIDO): Pedir => async (url, { maxBytes, plazo = 12_000, json, seguido, tramo }) => {
     const u = new URL(url), error = (m: string) => new ErrorDeRed(url, `${u.hostname}: ${m}`); if (u.protocol !== "https:" || u.port || !hosts.has(u.hostname)) throw error("destino no permitido");
     const cuerpo = json === undefined ? undefined : JSON.stringify(json), signal = AbortSignal.timeout(plazo);
     try {
-        const r = await fetchPublico(u, { signal, cuerpo, agente: seguido ? AGENTE_SEGUIDO : undefined, headers: { "User-Agent": AGENTE, ...(tramo && { Range: `bytes=${tramo[0]}-${tramo[1]}`, "accept-encoding": "identity" }), ...(cuerpo !== undefined && { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(cuerpo)) }) } });
+        const r = await fetchPublico(u, { signal, cuerpo, agente: seguido ? seguidas : undefined, headers: { "User-Agent": AGENTE, ...(tramo && { Range: `bytes=${tramo[0]}-${tramo[1]}`, "accept-encoding": "identity" }), ...(cuerpo !== undefined && { "Content-Type": "application/json", "Content-Length": String(Buffer.byteLength(cuerpo)) }) } });
         if (Number(r.headers.get("content-length") ?? 0) > maxBytes) { await r.body?.cancel(); throw error("respuesta demasiado grande"); }
         const partes: Uint8Array[] = []; let total = 0; const lector = r.body?.getReader();
         for (let x; lector && !(x = await lector.read()).done;) { total += x.value.byteLength; if (total > maxBytes) { await lector.cancel(); throw error("respuesta demasiado grande"); } partes.push(x.value); }
-        return { estado: r.status, cuerpo: Buffer.concat(partes) };
+        const junto = Buffer.concat(partes); partes.forEach(suelta);
+        return { estado: r.status, cuerpo: junto };
     } catch (e) {
         if (e instanceof ErrorDeRed) throw e;
         throw error(signal.aborted ? `sin respuesta en ${plazo} ms` : "no se pudo conectar");

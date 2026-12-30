@@ -5,15 +5,15 @@ import { enAnio, num, type Dicho, type Id, type Tira } from "./tiras";
 export interface Cambio { dif: number; /** Lo que va junto a la flecha. Vacío cuando se sabe si sube o baja, pero no cuánto. */ n: string; tono: "mal" | "bien" | "igual"; dice: string }
 export interface Renglon { id: Id; n: string; /** Cómo es ahora; null si no se puede comparar. */ cifra: string | null; corta: string; /** Solo si la diferencia no cabe en lo que cambia de un año a otro. */ flecha?: Cambio }
 
-export const NOMBRES: Record<Id, string> = { temperatura: "Temperatura", lluvia: "Lluvia", sismos: "Terremotos", pozos: "Pozos", agua: "Agua y hielo", fuego: "Incendios" };
+export const NOMBRES: Record<Id, string> = { paisaje: "Paisaje", temperatura: "Temperatura", lluvia: "Lluvia", sismos: "Terremotos", pozos: "Pozos", agua: "Agua y hielo", fuego: "Incendios" };
 /** Qué dirección daña. Más lluvia no es ni bueno ni malo. */
-const MALO: Record<Id, { sube: Cambio["tono"]; baja: Cambio["tono"] }> = {
+const MALO: Record<Exclude<Id, "paisaje">, { sube: Cambio["tono"]; baja: Cambio["tono"] }> = {
     temperatura: { sube: "mal", baja: "igual" }, lluvia: { sube: "igual", baja: "mal" }, sismos: { sube: "igual", baja: "igual" },
     pozos: { sube: "bien", baja: "mal" }, agua: { sube: "bien", baja: "mal" }, fuego: { sube: "mal", baja: "bien" },
 };
 
 export function renglon(t: Tira, d: Dicho): Renglon {
-    const r: Renglon = { id: t.id, n: NOMBRES[t.id], cifra: null, corta: "" }, flecha = (dif: number, n: string): Cambio => ({ dif, n, tono: MALO[t.id][dif > 0 ? "sube" : "baja"], dice: `${d.grande}.` });
+    const r: Renglon = { id: t.id, n: NOMBRES[t.id], cifra: null, corta: "" }, flecha = (dif: number, n: string): Cambio => ({ dif, n, tono: MALO[t.id as Exclude<Id, "paisaje">][dif > 0 ? "sube" : "baja"], dice: `${d.grande}.` });
     if (d.cambia === null || !d.usa) return r;
     if (t.id === "sismos") {
         const s = t.contados ? t.contados[7] : null, m = d.desde ?? 5, [, y] = d.usa;

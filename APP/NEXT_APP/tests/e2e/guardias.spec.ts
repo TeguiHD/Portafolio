@@ -36,7 +36,7 @@ const PUBLICO_POR_CARPETA: [RegExp, string][] = [
     [/^api\/pulse\//, "noticias e indicadores del blog, y los avisos del propio navegador (los identifica su dirección de envío)"],
     [/^api\/amigo-secreto\//, "cada persona entra con la clave de su enlace"],
     [/^api\/mapa\//, "datos públicos del mapa, solo de lectura y con su propio límite"],
-    [/^api\/planeta\//, "la historia del planeta: archivos públicos con el nombre exacto, solo de lectura"],
+    [/^api\/planeta\//, "la historia del planeta: archivos públicos con el nombre exacto y dos fotos de satélite de un punto; solo de lectura, con su propio límite"],
     [/^(?!api\/)/, "archivos públicos del sitio (buscar.json, llms.txt, manifest…)"],
 ];
 const rutas = archivos(APP).filter((f) => /[\\/]route\.tsx?$/.test(f)).map((f) => ({ nombre: relative(APP, f).replace(/[\\/]route\.tsx?$/, ""), codigo: readFileSync(f, "utf8") }));

@@ -2,7 +2,8 @@
 import type { Indice } from "./lector/csv";
 import { anual, apoyo, compara, dudasDe, estaciones, porAnio, porAnioParejo, pozosCerca, pozosQueBajan, sismosCerca, sismosPorAnio, type Anual, type Archivo, type Comparacion, type Cuadro, type Periodo, type Pozo, type Sismo } from "./lector/lector";
 
-export type Id = "temperatura" | "lluvia" | "sismos" | "pozos" | "agua" | "fuego";
+/** «paisaje» no es una tira por año: va aparte (paisaje/). */
+export type Id = "paisaje" | "temperatura" | "lluvia" | "sismos" | "pozos" | "agua" | "fuego";
 export interface Tira {
     id: Id;
     forma: "linea" | "barras" | "puntos";

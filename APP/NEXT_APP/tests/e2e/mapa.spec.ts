@@ -69,7 +69,7 @@ test("cada cifra dice cuánto cambió contra ayer a esta hora, y con palabras pa
 test("lo que se toca en la lista dice ahí mismo qué es, cuándo, quién lo informa y con qué enlace", async ({ page }) => {
     await abre(page); await ultimo(page).filter({ hasText: "Calama" }).click();
     await expect(ficha(page)).toHaveCount(1); await expect(ficha(page)).toContainText("60 km de profundidad"); await expect(ficha(page)).toContainText("A 5 km de Calama"); await expect(ficha(page)).toContainText(/hace 1 h/); await expect(ficha(page)).toContainText(/Leída (recién|hace)/);
-    await expect(ficha(page).getByRole("link", { name: "Centro Sismológico Nacional" })).toHaveAttribute("href", "https://www.sismologia.cl/"); await expect(ficha(page).getByRole("link", { name: "Cuánto cambió su clima" })).toHaveAttribute("href", /^\/planeta#en=-22\.46,-68\.93/);
+    await expect(ficha(page).getByRole("link", { name: "Centro Sismológico Nacional" })).toHaveAttribute("href", "https://www.sismologia.cl/"); await expect(ficha(page).getByRole("link", { name: "Cuánto cambió este lugar" })).toHaveAttribute("href", /^\/planeta#en=-22\.46,-68\.93.*&ver=paisaje$/);
     expect(hash(page)).toBe("#dato=-22.460,-68.930");
     await ultimo(page).filter({ hasText: "Calama" }).click(); await expect(ficha(page)).toHaveCount(0); expect(hash(page)).toBe("");
 });

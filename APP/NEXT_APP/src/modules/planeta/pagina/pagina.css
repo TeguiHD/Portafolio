@@ -32,6 +32,23 @@
 .pl-creer { margin-top: 10px; color: var(--mut); font-size: 14.5px; line-height: 1.45; } .pl-creer summary { padding: 6px 0; cursor: pointer; } .pl-creer ul { margin: 2px 0 8px; padding-left: 20px; } .pl-creer li { margin: 4px 0; }
 .pl-espera { min-height: 268px; }
 
+/* Paisaje: qué cambió, sus dos fotos y dónde más mirar. */
+.pl-paisaje > p { margin: 0 0 12px; line-height: 1.5; text-wrap: pretty; } .viva .pl-paisaje h3 { margin: 20px 0 4px; font-size: 16px; font-weight: 700; letter-spacing: 0; }
+.pl-cuadro { display: grid; aspect-ratio: 1; border-radius: 12px; background: var(--fondo-2); overflow: hidden; } .pl-cuadro:focus { outline: none; }
+.pl-cuadro > div:not(.pl-compara) { place-self: center; max-width: 34ch; padding: 20px; text-align: center; } .pl-cuadro p { margin: 0; line-height: 1.5; text-wrap: pretty; } .pl-cuadro p + .boton { margin-top: 14px; }
+.pl-compara, .pl-foto, .pl-foto img { position: relative; display: block; width: 100%; height: 100%; } .pl-foto { position: absolute; inset: 0; } .pl-foto[data-cual="antes"] { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.pl-foto time { position: absolute; top: 10px; padding: 3px 10px; border-radius: 6px; background: #0d1526; font-size: 14px; font-weight: 700; line-height: 1.5; white-space: nowrap; font-variant-numeric: tabular-nums; } .pl-foto[data-cual="antes"] time { left: 10px; color: #7ab4ee; } .pl-foto[data-cual="despues"] time { right: 10px; color: #ffc65c; }
+.pl-marcas { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; pointer-events: none; } .pl-marcas path { stroke: #0d1526b3; stroke-width: 4; } .pl-marcas path + path { stroke: #ffc65c; stroke-width: 2; }
+.pl-marcas polygon { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 1 6; stroke-linecap: round; } .pl-regla { position: absolute; padding-top: 2px; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.3; text-shadow: 0 0 3px #0d1526, 0 0 6px #0d1526; pointer-events: none; }
+.pl-compara > i { position: absolute; inset: 0 auto 0 var(--x); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px #0d152699; }
+.pl-compara > i::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: #fff url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none" stroke="%230d1526" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m16 15-7 7 7 7m12-14 7 7-7 7"/></svg>'); box-shadow: 0 0 0 1px #0d152699; }
+.pl-compara input { position: absolute; top: 0; left: -22px; width: calc(100% + 44px); height: 100%; margin: 0; padding: 0; border: 0; appearance: none; -webkit-appearance: none; background: none; cursor: ew-resize; touch-action: pan-y pinch-zoom; } .pl-compara input:focus { outline: none; }
+.pl-compara input::-webkit-slider-runnable-track { height: 100%; background: none; } .pl-compara input::-moz-range-track { height: 100%; background: none; }
+.pl-compara input::-webkit-slider-thumb { -webkit-appearance: none; width: 44px; height: 100%; border: 0; background: none; } .pl-compara input::-moz-range-thumb { width: 44px; height: 100%; border: 0; border-radius: 0; background: none; }
+.pl-compara:has(input:focus-visible) > i::after { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 9px #0d1526; }
+.pl-fechas { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 20px; } .pl-credito { margin: 2px 0 0; color: var(--mut); font-size: 14px; line-height: 1.45; }
+.pl-cerca { margin: 0; padding: 0; list-style: none; } .pl-cerca li { border-top: 1px solid var(--linea); } .pl-cerca a { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; color: var(--txt); text-decoration: none; font-variant-numeric: tabular-nums; } .pl-cerca a span:last-child { color: var(--mut); } .pl-cerca a:hover span:first-child { color: var(--acento); }
+
 /* Lo que sigue al mapa. */
 .pl-abajo { padding-top: 56px; } .pl-abajo section + section { margin-top: 56px; } .pl-abajo section { scroll-margin-top: 84px; }
 .viva .pl-abajo section > h2 { margin: 0 0 14px; font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; } .viva .pl-abajo h3 { margin: 18px 0 6px; font-size: 19px; font-weight: 700; }

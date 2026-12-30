@@ -11,7 +11,8 @@ const SIEMPRE = "public, max-age=31536000, immutable", RATO = "public, max-age=3
 const nada = () => new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
 
 /** Las versiones que hay ahora en la carpeta. Con otra no se guarda: una copia de hoy no puede quedar puesta bajo la dirección de mañana. */
-const versiones = async (): Promise<string[]> => { try { const i = JSON.parse(await readFile(join(CARPETA, "indice.json"), "utf8")); return [i.base, i.reciente]; } catch { return []; } };
+const lee = async (ruta: string) => JSON.parse(await readFile(join(CARPETA, ruta), "utf8"));
+const versiones = async (ruta: string): Promise<string[]> => { try { if (ruta.startsWith("paisaje/")) return [String((await lee("paisaje/indice.json")).anios[1])]; const i = await lee("indice.json"); return [i.base, i.reciente]; } catch { return []; } };
 
 /** Los archivos de /planeta. La versión va en la dirección: con ella el contenido no cambia nunca y queda guardado en el equipo. */
 export async function GET(req: Request, { params }: { params: Promise<{ ruta: string[] }> }) {
@@ -27,7 +28,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ ruta: st
     return new Response(Readable.toWeb(createReadStream(donde)) as ReadableStream, {
         headers: {
             "Content-Type": zip ? "application/zip" : "application/gzip", "Content-Length": String(s.size), "X-Content-Type-Options": "nosniff",
-            "Cache-Control": v && (await versiones()).includes(v) ? SIEMPRE : RATO,
+            "Cache-Control": v && (await versiones(ruta)).includes(v) ? SIEMPRE : RATO,
             ...(zip && { "Content-Disposition": `attachment; filename="planeta-${ruta.slice(9)}"` }),
         },
     });

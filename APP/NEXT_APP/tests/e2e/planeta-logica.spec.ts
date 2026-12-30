@@ -123,4 +123,6 @@ test("ninguna frase sale rota, en ningún lugar del cuadro y con épocas de todo
 
 test("se sabe qué lugares son de Chile: de eso dependen sus avisos", () => {
     for (const [n, pais, la, lo] of lista) if (n !== "Antártica") expect(enChile(la, lo), `${n}, ${pais}`).toBe(pais === "Chile");
+    // Pegados a la frontera, donde una línea a grandes rasgos se equivocaba.
+    for (const [la, lo, si] of [[-48.44, -72.44, true], [-26.98, -68.71, true], [-23.24, -67.2, true], [-50.34, -72.27, false], [-41.13, -71.31, false]] as const) expect(enChile(la, lo), `${la}, ${lo}`).toBe(si);
 });

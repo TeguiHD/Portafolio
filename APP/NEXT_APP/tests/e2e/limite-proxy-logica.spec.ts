@@ -66,4 +66,6 @@ test("sin Redis, los contadores en memoria no crecen para siempre", () => {
 
 test("los datos de /planeta tienen su propia cuenta", () => {
     expect(reglaLimite("/api/planeta/lugar/30-27.gz")).toMatchObject({ cuenta: "planeta", limite: 300 }); expect(reglaLimite("/api/planetas").cuenta).toBe("api");
+    // Las fotos de satélite cuestan mucho más que un archivo: no comparten la cuenta de 300.
+    expect(reglaLimite("/api/planeta/fotos")).toMatchObject({ cuenta: "planeta-fotos", limite: 20 });
 });
