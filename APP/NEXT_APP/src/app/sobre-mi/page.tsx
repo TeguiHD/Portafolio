@@ -88,9 +88,8 @@ const DIPLOMADO = "https://educacioncontinua.ubo.cl/diplomados/inteligencia-arti
 
 /**
  * Sobre mí con el lenguaje de la portada (rediseño del 18-11-2026; el contenido es el mismo y sigue sustentado arriba):
- * la firma de partículas en la cabecera, los proyectos en filas (desde el 30-12-2026 van primero: es lo que mira quien contrata), el stack,
- * la trayectoria
- * y el contacto dentro del anillo.
+ * la firma de partículas en la cabecera, los proyectos en filas (desde el 30-12-2026 van primero: es lo que mira quien contrata),
+ * el stack, la trayectoria y el contacto dentro del anillo.
  */
 export default function SobreMiPage() {
 
