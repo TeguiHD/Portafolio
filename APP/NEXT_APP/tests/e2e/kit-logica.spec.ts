@@ -8,7 +8,9 @@ import crudo from "../../src/modules/emergencia/kit/datos.json" with { type: "js
 import { calza, cuantas, faltaLaToma, familia, lee, limpia, LIMITES, nuevo, numero, preguntaDieta, variasConOxigeno, type Estado } from "../../src/modules/emergencia/kit/estado";
 import { enSeisMeses, recordatorio } from "../../src/modules/emergencia/kit/recordatorio";
 import { CONCENTRADOR, CONDICIONES, COTIZADOR, DIFIEREN, NO_BASTA, OTRA_DIETA, OXIGENO_PORTATIL, PRECIOS, PROHIBIDAS, SALUD_LEIDA, SIN_PRUEBA, TEXTOS, TIENDAS, TOMAS, TRAMITES } from "../../src/modules/emergencia/kit/textos";
-import { agua, beber, columna, cuanto, delGrupo, enLista, equipaje, fila, marcha, mochila, nombre, num, oxigeno, pesoAgua, quienes, segunda, SIN_TOMA, tramite, yaEstan, type Contexto } from "../../src/modules/emergencia/kit/vista";
+import { COSAS } from "../../src/modules/emergencia/escenas/cosas";
+import { dibujoDe, ORDEN } from "../../src/modules/emergencia/kit/dibujos";
+import { agua, beber, columna, cuanto, delGrupo, enLista, equipaje, fila, marcha, mochila, nombre, num, oxigeno, pesoAgua, porLugar, quienes, segunda, SIN_TOMA, tramite, yaEstan, type Contexto } from "../../src/modules/emergencia/kit/vista";
 import version from "../../src/modules/emergencia/version.json" with { type: "json" };
 import guardadas from "./datos/kit-familias.json" with { type: "json" };
 
@@ -180,9 +182,9 @@ test("lo que se gasta con la gente y los días dice «o más», y lo de varios v
 test("los precios llevan fuente y fecha, son de clase A o B, y a los 60 días desaparecen", () => {
     const con = REGLAS.filter((r) => r.precio); expect(con.length).toBeGreaterThan(8); for (const r of con) { expect(["A", "B"]).toContain(r.precio!.clase); expect(r.precio!.min).toBeLessThanOrEqual(r.precio!.max); }
     const p = { clase: "B", min: 1, max: 2, por: "x", fuente: "sernac", fecha: "2026-10-30" } as const; expect(vigente(p, "2026-12-29")).toBe(true); expect(vigente(p, "2026-12-30")).toBe(false);
-    const f = por(casa({}), "agua_beber")!; expect(limpio(nombre(f, contexto()))).toContain("$1.840 a $2.050 por bidón de 6 L. SERNAC, 22-12-2026"); expect(nombre(f, contexto({ hoy: "2027-02-21" }))).not.toContain("$");
+    const f = por(casa({}), "agua_beber")!; expect(limpio(fila(f, contexto()))).toContain("$1.840 a $2.050 por bidón de 6 L. SERNAC, 22-12-2026"); expect(fila(f, contexto({ hoy: "2027-02-21" }))).not.toContain("$");
     // La linterna se cotizó en agosto: ya no se muestra.
-    expect(nombre(por(casa({}), "linterna")!, contexto())).not.toContain("$");
+    expect(fila(por(casa({}), "linterna")!, contexto())).not.toContain("$");
     const montos = (h: string) => h.match(/\$\d/g)?.length ?? 0, h = documento(); expect(montos(h)).toBeGreaterThan(10); expect(montos(h), "un monto aparece solo como rango de un ítem: no hay totales").toBe((h.match(/class="precio"/g)?.length ?? 0) * 2); expect(montos(documento("2027-03-01"))).toBe(0);
 });
 
@@ -219,9 +221,11 @@ test("sin JavaScript se lee la lista para una persona y tres días", () => {
     const h = documento(), t = limpio(h), f = casa({}); for (const x of f.filter(deLista)) expect(t, x.r.id).toContain(TEXTOS[x.r.id]!.n);
     expect(t).toContain("12 litros de agua"); expect(t).toContain("Para una persona y tres días."); expect(h).toContain(`href="${COTIZADOR}"`);
     expect(`${doc.TITULO} | devnico.cl`.length).toBeLessThanOrEqual(62); expect(doc.DESCRIPCION.length).toBeGreaterThan(70); expect(doc.DESCRIPCION.length).toBeLessThanOrEqual(160);
-    expect(h, "sin guiones en los atributos: la política del sitio los bloquea").not.toMatch(/\son[a-z]+=/); expect(h.match(/<script(?! nonce="abc")/g)).toBeNull(); expect(gzipSync(h).length).toBeLessThan(16_000);
+    expect(h, "sin guiones en los atributos: la política del sitio los bloquea").not.toMatch(/\son[a-z]+=/); expect(h.match(/<script(?! nonce="abc")/g)).toBeNull(); 
+    // Trae la lista dos veces: por prioridad y por lugar de la casa.
+    expect(gzipSync(h).length).toBeLessThan(17_000);
     // El orden acordado.
-    const orden = ["¿Quiénes son?", "¿Alguien necesita algo especial?", "Antes de comprar", "Gratis, hoy", "Tu lista", "Primero", "Después", "Si te alcanza", "Para llevar si hay que salir", "Fuentes y en qué difieren"].map((x) => t.indexOf(x)); expect(orden).not.toContain(-1); expect([...orden].sort((a, b) => a - b)).toEqual(orden);
+    const orden = ["¿Quiénes son?", "¿Alguien necesita algo especial?", "¿Qué ya tienen?", "Antes de comprar", "Parte por lo primero", "Primero", "Después", "Si te alcanza", "Gratis, hoy", "Para llevar si hay que salir", "Fuentes y en qué difieren"].map((x) => t.indexOf(x)); expect(orden).not.toContain(-1); expect([...orden].sort((a, b) => a - b)).toEqual(orden);
     for (const a of h.match(/<a [^>]*(?:jumbo|santaisabel|tottus|easy|falabella)[^>]*>/g)!) expect(a).toContain('rel="noreferrer"'); expect(h).not.toMatch(/ahumada|salcobrand/i);
 });
 
@@ -291,4 +295,11 @@ test("quien ya tenía /emergencia recibe el kit al instalarse la versión nueva;
 
 test("el kit sin copia y sin internet dice qué hay guardado, en vez de fallar", async () => {
     const s = sw(() => undefined); await s.abre("portfolio-static-v12").put("/offline.html", new Response("<h1>Sin conexión</h1><!-- guardadas -->")); await s.abre("emergencia").put("/emergencia", new Response("<title>Emergencia</title>")); const t = await (await s.pide("/emergencia/kit")).text(); expect(t).toContain("Sin conexión"); expect(t).toContain('href="/emergencia"'); expect(t).not.toContain('href="/emergencia/kit"');
+});
+
+test("cada cosa de la lista tiene su dibujo y un solo lugar de la casa donde buscarla", () => {
+    expect([...ORDEN].sort(), "la lámina trae justo los dibujos que hay").toEqual(Object.keys(COSAS).map((k) => k.slice(2)).sort());
+    for (const r of REGLAS) expect(ORDEN, r.id).toContain(dibujoDe(r.id, r.grupo));
+    const f = casa({ personas: 3, guaguas: 1, gatos: 1, perros: 1, toma: "pecho", papilla: true, cond: { cronicos: 1, silla_electrica: 1 } }), l = porLugar(f).flatMap(([, , x]) => x.map((y) => y.r.id));
+    expect(l.length).toBeGreaterThan(35); expect(new Set(l).size).toBe(l.length); expect([...l].sort()).toEqual(f.filter(deLista).map((x) => x.r.id).sort());
 });

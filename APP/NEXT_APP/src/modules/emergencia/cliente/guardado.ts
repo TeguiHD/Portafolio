@@ -8,6 +8,8 @@ const RAIZ = "/ia/mapa/evacuacion/", V = `?v=${version.planos}`, CACHE = "emerge
 type Todo = { indice: Indice; planos: Record<string, Plano> };
 let abierto: Promise<Todo | null> | undefined;
 
+/** Los dibujos que nombra la página. Llevan su versión en la dirección. */
+export const dibujos = (de: ParentNode = document) => [...new Set([...de.querySelectorAll("img")].map((x) => x.getAttribute("src")!))];
 const enCache = async (url: string): Promise<Response | undefined> => { try { return await caches.match(url); } catch { return undefined; } };
 const abre = async (r: Response) => JSON.parse(new TextDecoder().decode(await abreGz(r))) as Todo;
 const todo = () => (abierto ??= enCache(TODO).then((r) => (r ? abre(r) : null)).catch(() => null));
@@ -25,7 +27,7 @@ export async function guarda(programa: string): Promise<void> {
     if (!("serviceWorker" in navigator) || !("caches" in window)) throw new Error("sin soporte");
     await navigator.serviceWorker.register(RUTA_SW); await navigator.serviceWorker.ready;
     const c = await caches.open(CACHE);
-    await c.addAll([location.pathname, programa, TODO]);
+    await c.addAll([location.pathname, programa, TODO, ...dibujos()]);
     abierto = undefined;
     const x = await todo();
     if (!x || !Object.keys(x.planos).length || !(await c.match(location.pathname))) throw new Error("no quedó guardado");

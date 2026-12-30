@@ -1,4 +1,5 @@
 import { alcanza, bidones, contar, deLista, deMochila, esAgua, kilosDeAguaEnMochila, litros, loTiene, TODO, total, vigente, type Datos, type Familia, type Fila, type Regla, type Tengo } from "./cuenta";
+import { COLUMNAS, dibujoDe, LUGARES, lugarDe, ORDEN } from "./dibujos";
 import { OXIGENO_PORTATIL, SALUD_LEIDA, TEXTOS, TIENDAS, type Tramite } from "./textos";
 
 /** El HTML de cada parte, como texto: lo usa el servidor para la lista base y el programa para la de cada familia. Así dicen lo mismo con o sin JavaScript. */
@@ -24,12 +25,11 @@ export const columna = (f: Fila, v = f.casa) => (v === 1 && SUELTOS.has(f.r.unid
 const O_MAS = new Set(["papel_higienico", "toalla_papel", "pilas", "bolsas_basura", "cloro"]);
 export const enLista = (f: Fila) => `${columna(f)}${O_MAS.has(f.r.id) ? " o\u00a0más" : ""}`;
 /** La segunda línea: cómo se compra, para quiénes, o cuánto falta de lo que ya había. */
-export function segunda(f: Fila, t: Tengo, conDialisis: boolean, conPrecio = false): string {
+export function segunda(f: Fila, t: Tengo, conDialisis: boolean): string {
     const { envase, unidad, cuenta, id } = f.r, h = t[id], l: string[] = [];
     if (h !== undefined && h !== TODO && f.casa !== null && h < f.casa) l.push(`Tienes ${cuanto(f, h)} y faltan ${cuanto(f, Math.round((f.casa - h) * 1000) / 1000)}`);
     else if (envase && f.casa) { const n = Math.ceil(f.casa / envase.tamano), [p, ...resto] = envase.nombre.split(" "); l.push(`${num(n)} ${n === 1 ? p : p === "bidón" ? "bidones" : `${p}s`} ${resto.join(" ")}`); }
-    // El precio ya dice de cuánto es el envase.
-    if (TEXTOS[id]?.s && !conPrecio) l.push(TEXTOS[id].s);
+    if (TEXTOS[id]?.s) l.push(TEXTOS[id].s);
     if (TEXTOS[id]?.v) l.push(TEXTOS[id].v);
     // El menú de diálisis es el que da su centro: si no cubre los días elegidos se dice, y no se inventa el resto.
     if (unidad === "menú" && f.casa && (f.casa * 3) / f.n < f.dias) l.push(`Alcanza para ${(f.casa * 3) / f.n} de los ${f.dias} días: pregunta a su centro por el resto`);
@@ -40,6 +40,8 @@ export function segunda(f: Fila, t: Tengo, conDialisis: boolean, conPrecio = fal
 const precio = (r: Regla, d: Datos, hoy: string) => (r.precio && vigente(r.precio, hoy) ? `$${num(r.precio.min)} a $${num(r.precio.max)} por ${esc(r.precio.por)}. <span>${esc(d.fuentes[r.precio.fuente]![0])}, ${r.precio.fecha.split("-").reverse().join("-")}</span>` : "");
 
 export interface Contexto { datos: Datos; tengo: Tengo; /** AAAA-MM-DD */ hoy: string; conDialisis: boolean }
+/** El dibujo de una cosa. No dice nada que no diga su nombre al lado. */
+const dibujo = (r: Regla) => { const i = ORDEN.indexOf(dibujoDe(r.id, r.grupo)); return `<i class="dib" style="--x:${i % COLUMNAS};--y:${Math.floor(i / COLUMNAS)}"></i>`; };
 const enlace = ([n, url]: [string, string]) => `<a href="${esc(url)}">${esc(n)}</a>`;
 export const citas = (ids: string[], d: Datos) => ids.map((id) => enlace(d.fuentes[id]!)).join(", ");
 
@@ -47,17 +49,17 @@ export const citas = (ids: string[], d: Datos) => ids.map((id) => enlace(d.fuent
 const FILA = new WeakMap<Datos, Map<string, number>>();
 export const idFila = (id: string, d: Datos) => { let m = FILA.get(d); if (!m) FILA.set(d, (m = new Map(d.reglas.map((r, i) => [r.id, i])))); return `r${m.get(id)}`; };
 
-/** Lo que cambia con la familia: nombre, segunda línea y precio. */
+/** Lo que cambia con la familia: nombre y segunda línea. */
 export function nombre(f: Fila, c: Contexto): string {
-    const p = precio(f.r, c.datos, c.hoy), s = segunda(f, c.tengo, c.conDialisis, !!p), id = idFila(f.r.id, c.datos);
-    return `<b id="${id}n">${esc(TEXTOS[f.r.id]!.n)}</b>${s ? `<span class="seg" id="${id}s">${esc(s)}</span>` : ""}${p ? `<span class="precio" id="${id}v">${p}</span>` : ""}`;
+    const s = segunda(f, c.tengo, c.conDialisis), id = idFila(f.r.id, c.datos);
+    return `<b id="${id}n">${esc(TEXTOS[f.r.id]!.n)}</b>${s ? `<span class="seg" id="${id}s">${esc(s)}</span>` : ""}`;
 }
 const parrafos = (t: string) => t.split("\n").map((p) => `<p>${esc(p)}</p>`).join("");
 function detalle(f: Fila, c: Contexto): string {
-    const x = TEXTOS[f.r.id]!, id = idFila(f.r.id, c.datos);
-    return `${x.d ? parrafos(x.d) : ""}${esAgua(f) ? `<p class="parte con-js"><label for="${id}p">¿Tienes una parte?</label><input id="${id}p" inputmode="decimal" autocomplete="off" size="4"> litros<span class="mal" id="${id}pm"></span></p>` : ""}${x.b ? `<p class="tiendas"><span>Buscar «${esc(x.b)}» en</span> ${[...x.t!].map((k) => TIENDAS[k]!).map(([n, u]) => `<a href="${esc(u + encodeURIComponent(x.b!))}" target="_blank" rel="noreferrer">${n}</a>`).join(" ")}</p>` : ""}<p class="fuente">Fuente: ${citas(f.r.fuentes, c.datos)}.${f.r.decision ? " La cantidad la pusimos nosotros." : ""}</p>`;
+    const x = TEXTOS[f.r.id]!, id = idFila(f.r.id, c.datos), p = precio(f.r, c.datos, c.hoy);
+    return `${x.d ? parrafos(x.d) : ""}${esAgua(f) ? `<p class="parte con-js"><label for="${id}p">¿Tienes una parte?</label><input id="${id}p" inputmode="decimal" autocomplete="off" size="4"> litros<span class="mal" id="${id}pm"></span></p>` : ""}${p ? `<p class="precio">${p}</p>` : ""}${x.b ? `<p class="tiendas"><span>Buscar «${esc(x.b)}» en</span> ${[...x.t!].map((k) => TIENDAS[k]!).map(([n, u]) => `<a href="${esc(u + encodeURIComponent(x.b!))}" target="_blank" rel="noreferrer">${n}</a>`).join(" ")}</p>` : ""}<p class="fuente">Fuente: ${citas(f.r.fuentes, c.datos)}.${f.r.decision ? " La cantidad la pusimos nosotros." : ""}</p>`;
 }
-export const fila = (f: Fila, c: Contexto) => { const id = idFila(f.r.id, c.datos), si = loTiene(f, c.tengo); return `<li id="${id}"${si ? ' class="si"' : ""}><label><input type="checkbox" aria-labelledby="${id}n ${id}c" aria-describedby="${id}s ${id}v"${si ? " checked" : ""}><span>${nombre(f, c)}</span><b class="cuanto" id="${id}c">${enLista(f)}</b></label><details${TEXTOS[f.r.id]!.papel ? ' class="imp"' : ""}><summary><span class="voz">Detalle: ${esc(TEXTOS[f.r.id]!.n)}</span></summary><div>${detalle(f, c)}</div></details></li>`; };
+export const fila = (f: Fila, c: Contexto) => { const id = idFila(f.r.id, c.datos), si = loTiene(f, c.tengo); return `<li id="${id}"${si ? ' class="si"' : ""}><label><input type="checkbox" aria-labelledby="${id}n ${id}c" aria-describedby="${id}s"${si ? " checked" : ""}>${dibujo(f.r)}<span>${nombre(f, c)}</span><b class="cuanto" id="${id}c">${enLista(f)}</b></label><details${TEXTOS[f.r.id]!.papel ? ' class="imp"' : ""}><summary><span class="voz">Detalle: ${esc(TEXTOS[f.r.id]!.n)}</span></summary><div>${detalle(f, c)}</div></details></li>`; };
 
 export const GRUPOS = [[1, "Primero"], [2, "Después"], [3, "Si te alcanza"]] as const;
 export const delGrupo = (filas: readonly Fila[], p: number, t: Tengo) => filas.filter((f) => deLista(f) && f.r.prioridad === p && !loTiene(f, t));
@@ -95,3 +97,9 @@ export function oxigeno(reglas: readonly Regla[], f: Familia, varias: boolean): 
     const son = [...(l ? [`${num(l)} litros de oxígeno`] : []), ...(k ? [`${num(k)} kWh de electricidad`] : [])];
     return son.length ? `En ${f.dias} días son ${yLista(son)}${varias ? " para una persona" : ""}. Dales esa cifra a la empresa y a su médico.${varias ? " Si son dos, saca la cuenta de cada una con su flujo." : ""}` : "";
 }
+
+/** Recorrer la casa: cada cosa con su dibujo, para tocar las que ya hay. */
+export const loseta = (f: Fila, c: Contexto) => { const i = idFila(f.r.id, c.datos).slice(1), q = enLista(f); return `<li><button type="button" data-i="${i}" aria-pressed="${loTiene(f, c.tengo)}">${dibujo(f.r)}<b>${esc(TEXTOS[f.r.id]!.n)}</b>${q ? `<span>${q}</span>` : ""}</button></li>`; };
+export const porLugar = (filas: readonly Fila[]) => LUGARES.map(([k, n]) => [k, n, filas.filter((f) => deLista(f) && lugarDe(f.r.id, f.r.grupo) === k)] as const);
+/** Lo que dice cada momento debajo de su nombre. */
+export const avance = (e: { personas: number; guaguas: number }, filas: readonly Fila[], t: Tengo): [string, string, string] => { const l = filas.filter(deLista), hay = l.filter((f) => loTiene(f, t)).length, falta = l.length - hay; return [plural(e.personas + e.guaguas, "persona"), `${hay} de ${l.length}`, falta ? plural(falta, "cosa") : "nada"]; };

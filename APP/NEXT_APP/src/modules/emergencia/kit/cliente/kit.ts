@@ -4,7 +4,7 @@ import crudo from "../datos.json";
 import { calza, CLAVE, cuantas, faltaLaToma, familia, lee, limpia, LIMITES, nuevo, numero, OXIGENO, preguntaDieta, variasConOxigeno, type Dato, type Estado, type Quien } from "../estado";
 import { recordatorio } from "../recordatorio";
 import { CONCENTRADOR, CONDICIONES, ESPERAN, FALTA_GUAGUA, TRAMITES } from "../textos";
-import { agua, beber, delGrupo, enLista, equipaje, fila, idFila, marcha, mochila, nombre, num, oxigeno, pesoAgua, quienes, SIN_TOMA, tramite, yaEstan, type Contexto } from "../vista";
+import { agua, avance, beber, delGrupo, enLista, equipaje, fila, idFila, loseta, marcha, mochila, nombre, num, oxigeno, pesoAgua, porLugar, quienes, SIN_TOMA, tramite, yaEstan, type Contexto } from "../vista";
 
 /** Rehace la lista de /emergencia/kit para cada casa. Sin React: baja y corre en el teléfono más lento. Lo anotado no sale del equipo. */
 const datos = crudo as unknown as Datos, COND = CONDICIONES.flatMap(([, l]) => l.map(([id]) => id)), $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T, todos = <T extends HTMLElement = HTMLElement>(s: string) => [...document.querySelectorAll<T>(s)];
@@ -12,7 +12,7 @@ const guardado = () => { try { return localStorage.getItem(CLAVE); } catch { ret
 let e: Estado = lee(guardado()), borrado: Estado | undefined, mover = 0, hablar = 0, escribir = 0, olvidar = 0, ultima: HTMLElement | undefined;
 /** En una ventana privada o sin espacio la lista sirve igual, pero se pierde al cerrar: hay que decirlo antes y no después. */
 function noGuarda() {
-    $("parte").textContent = "Este navegador no deja guardar lo que marques: imprime la lista antes de cerrar."; $("queda").textContent = "Este navegador no deja guardar: al cerrar se pierde. No se manda a ninguna parte.";
+    $("parte").textContent = $("solo").textContent = "Este navegador no deja guardar lo que marques: imprime la lista antes de cerrar."; $("queda").textContent = "Este navegador no deja guardar: al cerrar se pierde. No se manda a ninguna parte.";
 }
 function guarda() { borrado = undefined; limpia(e, datos.reglas); try { localStorage.setItem(CLAVE, JSON.stringify(e)); } catch { noGuarda(); } }
 
@@ -40,6 +40,15 @@ function nodo(f: Fila, c: Contexto): HTMLElement {
 const hace = () => { const f = familia(e), filas = calcular(datos.reglas, f); return { f, filas, c: { datos, tengo: e.tengo, hoy: new Date().toISOString().slice(0, 10), conDialisis: contar("dialisis", f) > 0 } satisfies Contexto }; };
 const deTramites = (f: ReturnType<typeof familia>) => TRAMITES.flatMap((x, i) => (x.si.some((k) => contar(k, f) > 0) ? [[x, i] as const] : []));
 const resumen = () => { const { f, filas } = hace(); return marcha(filas, e.tengo, deTramites(f).filter(([x]) => !e.tengo[`t:${x.id}`]).length, faltaLaToma(e)); };
+/** Las losetas de cada parte de la casa: se conserva la que ya estaba, para que nada salte al tocarla. */
+const losetas = new Map<string, HTMLElement>(todos<HTMLButtonElement>("#tienes [data-i]").map((b) => [b.dataset.i!, b.parentElement!]));
+function pintaLosetas(filas: readonly Fila[], c: Contexto) {
+    for (const [k, , l] of porLugar(filas)) {
+        const x = $(`en-${k}`); x.hidden = !l.length;
+        ordena(x.querySelector("ul")!, l.map((f) => { const i = idFila(f.r.id, datos).slice(1), html = loseta(f, c); let li = losetas.get(i); if (!li) losetas.set(i, (li = desde(html))); const b = li.querySelector("button")!; b.setAttribute("aria-pressed", String(loTiene(f, e.tengo))); const n = desde(html).querySelector("span"), s = b.querySelector("span"); if (s && n) s.textContent = n.textContent; return li; }));
+    }
+    avance(e, filas, e.tengo).forEach((t, i) => { $(`va${i + 1}`).textContent = t; });
+}
 /** `mueve` en falso cambia lo que dice cada fila sin sacarla de su lugar: mientras se sigue tocando, nada se corre. */
 function pinta(mueve = true) {
     const { f, filas, c } = hace(), hay = (k: string) => contar(k, f) > 0, foco = document.activeElement as HTMLElement | null;
@@ -64,7 +73,7 @@ function pinta(mueve = true) {
     // Lo ya marcado primero: si una fila se va de su grupo, se mueve en vez de borrarse y volver a hacerse.
     if (mueve) { clearTimeout(mover); for (const [g, l] of [[0, yaEstan(filas, e.tengo)], ...([1, 2, 3] as const).map((p) => [p, delGrupo(filas, p, e.tengo)] as const)] as const) { const x = $(`g${g}`); x.hidden = !l.length; ordena(x.querySelector("ul")!, l.map((y) => nodo(y, c))); } }
     else for (const y of filas) if (nodos.get(y.r.id)?.isConnected) nodo(y, c);
-    pon($("m1"), mochila(filas, true)); pon($("m2"), mochila(filas, false)); $("equipaje").textContent = equipaje(e.personas); $("pesa").textContent = pesoAgua(filas); $("papel").textContent = `${quienes(e)}${faltaLaToma(e) ? ` ${SIN_TOMA}` : ""}`; $("marcha").textContent = resumen();
+    pintaLosetas(filas, c); pon($("m1"), mochila(filas, true)); pon($("m2"), mochila(filas, false)); $("equipaje").textContent = equipaje(e.personas); $("pesa").textContent = pesoAgua(filas); $("papel").textContent = `${quienes(e)}${faltaLaToma(e) ? ` ${SIN_TOMA}` : ""}`; $("marcha").textContent = resumen();
     const nada = !borrado && JSON.stringify(e) === JSON.stringify(nuevo()); for (const b of todos("[data-borra]")) { b.hidden = nada; b.textContent = borrado ? "Deshacer el borrado" : "Borrar lo que anoté"; }
     if (foco && foco !== document.activeElement && foco.isConnected) foco.focus({ preventScroll: true });
 }
@@ -82,6 +91,18 @@ document.addEventListener("click", (ev) => {
     const d = Number(b.dataset.d), { q, c } = b.dataset;
     if (q) { const k = q as Quien; e[k] = Math.min(LIMITES[k][1], Math.max(LIMITES[k][0], e[k] + d)); } else { const k = COND[Number(c)]!; e.cond[k] = Math.min(e.personas, Math.max(1, cuantas(e, k) + d)); }
     const p = b.parentElement!; cambia(`${p.getAttribute("aria-label")}: ${q ? e[q as Quien] : cuantas(e, COND[Number(c)]!)}. `);
+});
+/** Los tres momentos. Al pasar a otro, la página parte de arriba y quien usa lector de pantalla cae en su título. */
+const hoja = document.querySelector("main")!, pasos = document.querySelector<HTMLElement>(".momentos")!;
+function ve(n: string, llevar = true) {
+    hoja.dataset.ve = n; for (const b of todos(".momentos [data-ir]")) { if (b.dataset.ir === n) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); }
+    if (!llevar) return; pinta(); const t = (n === "1" ? casa : n === "2" ? $("tienes") : $($("antes").hidden ? "lista" : "antes")).querySelector("h2")!; t.focus({ preventScroll: true });
+    const y = hoja.querySelector(".dos")!.getBoundingClientRect().top - pasos.offsetHeight; if (y < 0) scrollBy({ top: y, behavior: "instant" });
+}
+document.addEventListener("click", (ev) => {
+    const b = (ev.target as Element).closest<HTMLElement>("[data-ir],[data-i]"); if (!b) return; if (b.dataset.ir) return ve(b.dataset.ir);
+    const id = datos.reglas[Number(b.dataset.i)]!.id, f = hace().filas.find((y) => y.r.id === id); if (!f) return; const si = !loTiene(f, e.tengo);
+    if (si) e.tengo[id] = f.casa ?? TODO; else delete e.tengo[id]; guarda(); pinta(); di(() => `${b.querySelector("b")!.textContent}: ${si ? "lo tienes" : "falta"}. ${resumen()}`);
 });
 document.addEventListener("change", (ev) => {
     const x = ev.target as HTMLInputElement, li = x.closest<HTMLElement>("li");
@@ -141,7 +162,7 @@ $("recordar").onclick = () => {
 };
 $("imprimir").onclick = () => window.print();
 /** Lleva a lo que cambió con lo que se marcó. No es un enlace: la dirección diría que hay trámites que hacer. */
-$("ver").onclick = () => { const t = $($("antes").hidden ? "lista" : "antes").querySelector("h2")!; t.focus({ preventScroll: true }); t.scrollIntoView(); };
+$("ver").onclick = () => ve("3");
 /** Va solo la dirección de la página: nada de lo anotado. */
 $("compartir").onclick = async () => {
     const b = $("compartir"), url = location.origin + location.pathname;
@@ -168,7 +189,7 @@ window.addEventListener("storage", (ev) => { if (ev.key === CLAVE || ev.key === 
 const casa = document.querySelector<HTMLElement>(".casa")!, barra = $("marcha"), sigue = $("sigue");
 function cabe() {
     const foco = document.activeElement, y = foco?.getBoundingClientRect().top ?? 0, pega = casa.offsetHeight + 40 <= innerHeight, grande = (x: HTMLElement) => x.offsetHeight * 4 > innerHeight, suelta = grande(barra), antes = casa.classList.contains("pega"), soltada = barra.classList.contains("suelta");
-    casa.classList.toggle("pega", pega); barra.classList.toggle("suelta", suelta); sigue.classList.toggle("suelta", grande(sigue)); document.documentElement.style.scrollPaddingBottom = `${suelta ? 16 : barra.offsetHeight + 16}px`;
+    casa.classList.toggle("pega", pega); pasos.classList.toggle("suelta", grande(pasos)); document.documentElement.style.scrollPaddingTop = `${getComputedStyle(pasos).position === "sticky" ? pasos.offsetHeight + 16 : 16}px`; barra.classList.toggle("suelta", suelta); sigue.classList.toggle("suelta", grande(sigue)); document.documentElement.style.scrollPaddingBottom = `${suelta ? 16 : barra.offsetHeight + 16}px`;
     // Al abrir algo deja de caber y vuelve a su sitio, más arriba: la pantalla la acompaña.
     if (antes && !pega && foco && casa.contains(foco)) scrollBy(0, foco.getBoundingClientRect().top - y);
     // Al girar el teléfono la barra vuelve a pegarse: lo que tiene el foco no puede quedar debajo.
@@ -178,8 +199,12 @@ function cabe() {
 /** Lo que se tocó antes de que este programa llegara: lo anotó el guion del documento. */
 const tocado = ((window as { kit?: HTMLElement[] }).kit ?? []).map((x) => [x, (x as HTMLInputElement).checked, (x as HTMLInputElement).value] as const);
 pinta();
+// Quien vuelve con cosas marcadas viene a ver qué le falta.
+if (Object.keys(e.tengo).length) ve("3", false);
+// En una pantalla ancha las preguntas quedan siempre al lado: se parte por lo que ya hay.
+else if (hoja.dataset.ve === "1" && matchMedia("(min-width:1000px)").matches) ve("2", false);
 const raiz = document.documentElement.classList; raiz.add("listo", "js"); raiz.remove("vuelve");
 for (const [x, si, dice] of tocado) { if (x instanceof HTMLInputElement) { x.checked = si; x.value = dice; x.dispatchEvent(new Event("change", { bubbles: true })); } else x.click(); }
 try { localStorage.setItem("kit-prueba", "1"); localStorage.removeItem("kit-prueba"); } catch { noGuarda(); }
-const mide = new ResizeObserver(cabe); for (const x of [casa, barra, sigue]) mide.observe(x); window.addEventListener("resize", cabe);
+const mide = new ResizeObserver(cabe); for (const x of [casa, barra, sigue, pasos]) mide.observe(x); window.addEventListener("resize", cabe);
 void dejaGuardadas().catch(() => undefined);

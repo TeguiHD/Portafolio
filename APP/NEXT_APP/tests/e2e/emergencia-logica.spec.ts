@@ -1,12 +1,16 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { Script } from "node:vm";
 import { expect, test } from "@playwright/test";
 import { JSDOM } from "jsdom";
 import { abreAnillo, adentro, alBorde, diceDistancia, planosCerca, puntosCerca, zonaDe, type Indice } from "../../src/lib/evacuacion";
 import { abrePlano, dibuja, vistaDe } from "../../src/modules/emergencia/cliente/dibujo";
 import { haciaPunto, mensaje } from "../../src/modules/emergencia/cliente/mensaje";
-import { AVISOS, MANDA, ORDENES, PROHIBIDAS, REVISADO, TELEFONOS } from "../../src/modules/emergencia/ordenes";
+import { AVISOS, MANDA, ORDENES, PROHIBIDAS, TELEFONOS } from "../../src/modules/emergencia/ordenes";
+import { ELECCIONES, SITUACIONES } from "../../src/modules/emergencia/situaciones";
+import { deFocos, deRios, deSismos } from "../../src/modules/emergencia/cliente/alrededor";
+import FICHAS from "../../src/modules/manual/fichas.json" with { type: "json" };
+import OFICIAL from "../../src/modules/manual/oficial.json" with { type: "json" };
 
 /** Lo contrario de abreAnillo: el formato de líneas de Google. */
 function cierra(p: [number, number][]): string {
@@ -33,8 +37,8 @@ test("el punto oficial más cercano, y los planos que toca el círculo", () => {
 });
 
 test("cada orden cabe en quince palabras, tiene su fuente y nada promete de más", () => {
-    for (const o of ORDENES) { expect(o.orden.split(/\s+/).length, o.id).toBeLessThan(15); expect(o.fuente.url).toMatch(/^https:\/\/senapred\.cl\//); }
-    const textos = [MANDA, ...ORDENES.flatMap((o) => [o.si, o.orden, o.ultimo ?? "", ...o.puntos.map((p) => p.t)]), ...AVISOS.map((a) => a.que), ...["src/modules/emergencia/documento.ts", "src/modules/emergencia/cliente/cerca.ts"].flatMap((f) => [...readFileSync(f, "utf8").matchAll(/"([^"\n]*[ .][^"\n]*)"|>([^<>{}\n]{4,})</g)].map((m) => m[1] ?? m[2]!))];
+    for (const o of ORDENES) { expect(o.orden.split(/\s+/).length, o.id).toBeLessThan(15); expect(o.fuente.url).toMatch(o.id === "gas" ? /^https:\/\/www\.sec\.cl\// : /^https:\/\/senapred\.cl\//); expect(o.leida).toMatch(/^2026-12-\d\d$/); }
+    const textos = [MANDA, ...ORDENES.flatMap((o) => [o.si, o.orden, o.ultimo ?? "", ...o.puntos.map((p) => p.t)]), ...AVISOS.map((a) => a.que), ...["src/modules/emergencia/documento.ts", "src/modules/emergencia/situaciones.ts", "src/modules/emergencia/cliente/cerca.ts", "src/modules/emergencia/cliente/alrededor.ts", "src/modules/emergencia/cliente/pasos.ts"].flatMap((f) => [...readFileSync(f, "utf8").matchAll(/"([^"\n]*[ .][^"\n]*)"|>([^<>{}\n]{4,})</g)].map((m) => m[1] ?? m[2]!))];
     for (const t of textos) expect(t).not.toMatch(PROHIBIDAS);
     expect(TELEFONOS.map((t) => t.n), "911 y 112 no tienen fuente oficial en Chile").toEqual(["131", "132", "133", "130", "137"]);
 });
@@ -53,7 +57,7 @@ test("la app de mapas recibe el destino y nunca el origen; el mensaje lo manda l
 
 test("el programa publicado es el que sale de su código", async () => {
     const { compila } = (await import("../../scripts/emergencia/armar.mjs" as string)) as { compila: () => Promise<Uint8Array> }, b = Buffer.from(await compila()), v = JSON.parse(readFileSync("src/modules/emergencia/version.json", "utf8")) as { programa: string };
-    expect(b.equals(readFileSync("public/emergencia/cerca.js")), "correr node scripts/emergencia/armar.mjs").toBe(true); expect(v.programa).toBe(createHash("sha256").update(b).digest("hex").slice(0, 12)); expect(b.length).toBeLessThan(20_000);
+    expect(b.equals(readFileSync("public/emergencia/cerca.js")), "correr node scripts/emergencia/armar.mjs").toBe(true); expect(v.programa).toBe(createHash("sha256").update(b).digest("hex").slice(0, 12)); expect(b.length).toBeLessThan(24_000);
 });
 
 /** La página de verdad, con el programa que se publica. El documento lleva «server-only», que afuera de Next no se deja importar. */
@@ -61,13 +65,36 @@ async function pagina(ancla = "") {
     const { build } = await import("esbuild"), { outputFiles } = await build({ entryPoints: ["src/modules/emergencia/documento.ts"], bundle: true, write: false, format: "esm", platform: "node", tsconfig: "tsconfig.json", logLevel: "error", alias: { "server-only": "./tests/e2e/datos/nada.js" } });
     const { documento } = (await import(`data:text/javascript;base64,${Buffer.from(outputFiles[0]!.contents).toString("base64")}`)) as { documento(d: { nonce: string; sitio: string; tarjeta: string }): string };
     const dom = new JSDOM(documento({ nonce: "a", sitio: "https://devnico.cl", tarjeta: "https://devnico.cl/t.jpg" }), { url: `https://devnico.cl/emergencia${ancla}`, runScripts: "outside-only" });
-    Object.assign(dom.window, { fetch: () => new Promise(() => {}) }); new Script(`(()=>{${readFileSync("public/emergencia/cerca.js", "utf8").replaceAll("import.meta.url", '"https://devnico.cl/emergencia/cerca.js"')}})()`).runInContext(dom.getInternalVMContext()); return dom.window;
+    Object.assign(dom.window, { fetch: () => new Promise(() => {}), ResizeObserver: class { observe() {} } }); new Script(`(()=>{${readFileSync("public/emergencia/cerca.js", "utf8").replaceAll("import.meta.url", '"https://devnico.cl/emergencia/cerca.js"')}})()`).runInContext(dom.getInternalVMContext()); return dom.window;
 }
-test("un enlace a una orden la muestra abierta, también si se toca con la página ya abierta", async () => {
-    const abiertas = (w: Awaited<ReturnType<typeof pagina>>) => [...w.document.querySelectorAll<HTMLDetailsElement>("details[open]")].map((d) => d.id);
-    for (const o of ORDENES) expect(abiertas(await pagina(`#${o.id}`)), o.id).toEqual([o.id]);
-    const w = await pagina(); expect(abiertas(w)).toEqual([]); w.location.hash = "#incendio"; await new Promise((r) => setTimeout(r, 20)); expect(abiertas(w)).toEqual(["incendio"]); expect(abiertas(await pagina("#telefonos"))).toEqual([]);
+test("cada orden tiene su sección, un dibujo por paso y el día en que se leyó su fuente", async () => {
+    const d = (await pagina()).document;
+    for (const o of ORDENES) {
+        const g = d.getElementById(o.id)!, pasos = [...g.querySelectorAll(".pasos > li")], n = 1 + o.puntos.length + (o.ultimo ? 1 : 0); expect(pasos.length, o.id).toBe(n);
+        pasos.forEach((li, i) => { expect(li.querySelector("img")!.getAttribute("src")).toMatch(new RegExp(`^/emergencia/escenas/${o.id}-${i}\\.webp\\?v=\\w{12}$`)); expect(existsSync(`public/emergencia/escenas/${o.id}-${i}.webp`), `${o.id}-${i}`).toBe(true); });
+        expect(existsSync(`public/emergencia/escenas/${o.id}-${n}.webp`), `sobra un dibujo en ${o.id}`).toBe(false); expect(g.querySelector(".fuente")!.textContent).toContain(`leída el ${Number(o.leida.slice(8))} de diciembre de 2026`);
+        // Lo que no hay que hacer se ve con el signo y se oye con la palabra.
+        o.puntos.forEach((p, i) => { expect(pasos[i + 1]!.classList.contains("no")).toBe(!!p.no); expect(pasos[i + 1]!.textContent!.startsWith("Esto no: ")).toBe(!!p.no); });
+    }
 });
-test("dice el día en que se leyeron las órdenes, no el día en que SENAPRED las cambió", async () => {
-    expect(REVISADO).toBe("2026-12-28"); expect((await pagina()).document.querySelector("footer")!.textContent).toContain("Las órdenes son de SENAPRED, leídas en su sitio el 28 de diciembre de 2026.");
+test("cada cuadro de la portada lleva a algo que existe, con su dibujo", async () => {
+    const d = (await pagina()).document, fichas = new Set([...FICHAS, ...OFICIAL].map((f) => f.id)); expect(SITUACIONES).toHaveLength(12);
+    for (const x of SITUACIONES) expect(existsSync(`public/emergencia/escenas/${x.foto}.webp`), x.foto).toBe(true);
+    for (const a of [...SITUACIONES.map((x) => x.a), ...ELECCIONES.flatMap((x) => x.ve.map((v) => v[1])), ...ORDENES.flatMap((o) => [...(o.ademas ? [o.ademas.a] : []), ...o.puntos.flatMap((p) => (p.va ? [`#${p.va.a}`] : []))])]) {
+        if (a.startsWith("#")) expect(d.querySelector(`section.guia${a}`), a).not.toBeNull(); else expect(a === "/manual" || a === "/manual/comida" || fichas.has(a.replace("/manual/", "")), a).toBe(true);
+    }
+});
+test("la versión de los dibujos es la de sus archivos", () => {
+    const v = JSON.parse(readFileSync("src/modules/emergencia/version.json", "utf8")) as { escenas: string }, h = createHash("sha256"), D = "public/emergencia/escenas"; for (const f of readdirSync(D).sort()) h.update(f).update(readFileSync(`${D}/${f}`));
+    expect(v.escenas, "correr node scripts/emergencia/armar.mjs").toBe(h.digest("hex").slice(0, 12));
+});
+test("lo que pasa cerca: distancia, rumbo y hora; sin dato lo dice y nunca que no hay peligro", () => {
+    const p = { la: -33, lo: -71 }, ahora = 30_000_000 * 60_000, m = 30_000_000, fuente = { visto: m - 90, revisado: m - 5, falla: false };
+    const s = (l: { t: number; m: number; la: number; lo: number }[]) => ({ hecho: m, fuente, sismos: l.map((x) => ({ k: 30, n: "", d: 0, s: "CSN", ...x })) });
+    expect(deSismos(s([{ t: m - 600, m: 5, la: -33.1, lo: -71 }, { t: m - 30, m: 3.4, la: -33.5, lo: -71 }, { t: m - 1, m: 6, la: -20, lo: -70 }]), p, ahora)).toEqual({ t: "Último sismo: 3,4 a 55 km, hace 30 min", de: "Centro Sismológico Nacional, a 30 km de profundidad" });
+    expect(deSismos(s([]), p, ahora)).toEqual({ t: "Ningún sismo informado a menos de 200 km", de: "Centro Sismológico Nacional, leído hace 5 min" }); expect(deSismos(null, p, ahora).t).toContain("no se pudo leer");
+    const hoy = (puntos: [number, number, number][]) => ({ hecho: m, fijas: 0, fuentes: { focos: fuente, viento: fuente }, lugares: puntos.length ? [{ n: "", d: 0, la: 0, lo: 0, f: 1, frp: 1, u: m, s: [], w: null, p: puntos }] : [] });
+    expect(deFocos(hoy([[-33, -70.8, m - 180], [-32, -71, m]]), p, ahora).t).toBe("Foco de calor a 19 km hacia el este, hace 3 h"); const nada = deFocos(hoy([]), p, ahora); expect(nada.t).toBe("El satélite no vio focos de calor a menos de 100 km"); expect(nada.de).toContain("última pasada hace 2 h"); expect(nada.de).toContain("puede no aparecer");
+    const rio = (la: number, nivel: 1 | 2 | 3) => ({ k: "1", n: "Río Maipo", en: "El Manzano", la, lo: -71, c: 1, nivel, x: 1, umbral: 1, t: m - 60 }); expect(deRios({ hecho: m, fuente, alertas: [rio(-33.1, 3), rio(-35, 1)] }, p, ahora)).toEqual([{ t: "Río Maipo: alerta roja a 11 km", de: "Dirección General de Aguas, medido hace 1 h en El Manzano" }]);
+    for (const d of [deSismos(null, p, ahora), deSismos(s([]), p, ahora), nada, deFocos(null, p, ahora), ...deRios(null, p, ahora)]) expect(`${d.t} ${d.de}`).not.toMatch(PROHIBIDAS);
 });
