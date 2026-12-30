@@ -192,6 +192,7 @@
 .ix-buscar b { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .ix-buscar span { color: var(--mut); font-size: 15px; }
 .ix-buscar a:hover { background: var(--sup); }
+@media (max-width: 599px) { .ix-buscar a { flex-direction: column; align-items: flex-start; } }
 .ix-nombre-dice a { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 900px) {

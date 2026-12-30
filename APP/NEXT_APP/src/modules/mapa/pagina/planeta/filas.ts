@@ -186,7 +186,7 @@ export function diceTiempo(k: DeTiempo, c: Campo, p: { la: number; lo: number },
     return `${k === "lluvia" ? "Sin lluvia" : que} ${cual}, según el pronóstico.`;
 }
 
-/** «24 focos de calor», «Fuerte, nivel 3 de 5», «Sin tormenta». */
+/** «24 focos de calor», «Fuerte, nivel 3 de 5», «No hay tormenta». */
 export const diceCifra = (f: FilaMundo) => `${f.cifra}${!f.unidad || f.unidad.startsWith(",") ? "" : " "}${f.unidad}`;
 
 /** El que está más cerca de un punto, si está a la mano. Sirve para el enlace que llega y para el dedo en el mapa. */

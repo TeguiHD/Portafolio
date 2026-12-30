@@ -218,7 +218,7 @@ for (const [iso, n] of [["GB", "Reino Unido"], ["US", "Estados Unidos"], ["CL", 
 
 test("la tormenta solar dice su nivel, qué puede fallar y la probabilidad de aurora donde se toca", async ({ page }) => {
     const pedidos = await abre(page, "#mundo=todo", { ...planeta, solar: { ...bien("NOAA, clima espacial"), g: 3, r: 0, s: 0, manana: 1 } });
-    await expect(boton(page, "Tormenta solar")).toContainText("Fuerte, nivel 3"); expect(pedidos, "el mapa de auroras no se baja sin abrir la línea").not.toContain("/api/mapa/planeta/aurora");
+    await expect(boton(page, "Tormenta solar")).toContainText("Fuerte"); expect(pedidos, "el mapa de auroras no se baja sin abrir la línea").not.toContain("/api/mapa/planeta/aurora");
     await elige(page, "Tormenta solar"); expect(hash(page)).toBe("#mundo=solar");
     await expect(abierta(page)).toContainText(/Fuerte, nivel 3 de 5\. El GPS y la radio de onda corta pueden fallar a ratos\. Mañana se espera una leve\./);
     await expect(abierta(page)).toContainText(/35\s% en Punta Arenas y 35\s% en Puerto Williams/); await expect(abierta(page)).toContainText("Solo se ve de noche y con el cielo despejado.");
@@ -226,7 +226,7 @@ test("la tormenta solar dice su nivel, qué puede fallar y la probabilidad de au
 });
 test("sin respuesta de la NOAA la tormenta solar queda sin datos, y una respuesta de antes no trae la línea", async ({ page }) => {
     await abre(page, "#mundo=solar", { ...planeta, solar: { ...falta("Ahora no contesta el centro de clima espacial de la NOAA."), g: 0, r: 0, s: 0, manana: null } });
-    await expect(boton(page, "Tormenta solar")).toContainText("Sin datos"); await expect(boton(page, "Tormenta solar")).not.toContainText("Sin tormenta"); await expect(abierta(page)).toContainText("Ahora no contesta");
+    await expect(boton(page, "Tormenta solar")).toContainText("Sin datos"); await expect(boton(page, "Tormenta solar")).not.toContainText("No hay"); await expect(abierta(page)).toContainText("Ahora no contesta");
 });
 test("la ficha de un país trae sus avisos de salud para viajar y con qué hace su electricidad", async ({ page }) => {
     const aviso = (que: string, nivel: 1 | 2 | 3 | 4, parte = false) => ({ que, nivel, t: T - 1440, enlace: `https://wwwnc.cdc.gov/travel/notices/level${nivel}/${encodeURIComponent(que)}`, ...(parte && { parte: true as const }) });

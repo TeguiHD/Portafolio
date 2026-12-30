@@ -25,7 +25,7 @@ export function filaSolar(x: SolarAhora | null | undefined, ahora: Minuto, campo
     ].filter(Boolean).join(". ");
     const lugares = campo ? DESDE_CHILE.map(([n, la, lo]) => `${por(campo, la, lo)} en ${n}`) : [];
     return {
-        ...base, cifra: x.g ? NIVEL[x.g]! : "Sin tormenta", unidad: x.g ? `, nivel ${x.g} de 5` : "", corta: conEdad(x.g ? `, nivel ${x.g}` : "", x.hasta, ahora), nota, aviso: x.dice, hasta: x.hasta,
+        ...base, cifra: x.g ? NIVEL[x.g]! : "No hay", unidad: x.g ? `, nivel ${x.g} de 5` : "tormenta", corta: conEdad("", x.hasta, ahora), nota, aviso: x.dice, hasta: x.hasta,
         ...(campo && { deChile: [`Desde Chile, probabilidad de ver una aurora: ${lugares.join(" y ")}.`] }),
         fuera: campo === null ? "El mapa de auroras no se pudo bajar. Se vuelve a pedir solo." : campo && para ? `En verde, donde hay 10\u00a0% o más ${cuandoSera(para, ahora)}. Solo se ve de noche y con el cielo despejado.` : "",
     };

@@ -38,9 +38,9 @@ test.describe("tormenta solar", () => {
     const de = (datos: { g: number; r: number; s: number; manana: number | null }) => ({ estado: "al-dia" as const, fuente: "NOAA", respaldo: false, hasta: T - 6, dice: "", ...datos });
     test("la fila dice si hay tormenta y qué puede fallar, sin asustar", () => {
         const calma = filaSolar(de({ g: 0, r: 0, s: 0, manana: 0 }), T);
-        expect(calma.cifra).toBe("Sin tormenta"); expect(calma.unidad).toBe(""); expect(calma.nota).toBe("Mañana tampoco se espera");
+        expect(calma.cifra).toBe("No hay"); expect(calma.corta).toBe(""); expect(calma.nota).toBe("Mañana tampoco se espera");
         const fuerte = filaSolar(de({ g: 3, r: 0, s: 0, manana: 1 }), T);
-        expect(fuerte.cifra).toBe("Fuerte"); expect(diceCifra(fuerte)).toBe("Fuerte, nivel 3 de 5"); expect(diceCifra(calma)).toBe("Sin tormenta"); expect(fuerte.nota).toContain("El GPS y la radio de onda corta pueden fallar a ratos");
+        expect(fuerte.cifra).toBe("Fuerte"); expect(diceCifra(fuerte)).toBe("Fuerte, nivel 3 de 5"); expect(diceCifra(calma)).toBe("No hay tormenta"); expect(fuerte.nota).toContain("El GPS y la radio de onda corta pueden fallar a ratos");
         expect(filaSolar(de({ g: 0, r: 2, s: 0, manana: null }), T).nota).toContain("onda corta");
         expect(filaSolar(de({ g: 0, r: 0, s: 0, manana: 2 }), T).nota).toBe("Mañana se espera una moderada");
     });
