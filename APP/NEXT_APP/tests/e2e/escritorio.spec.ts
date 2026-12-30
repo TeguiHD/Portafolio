@@ -356,7 +356,8 @@ test.describe("modo escritorio", () => {
         await barra(page).getByRole("button", { name: /^Widgets/ }).click();
         const w = page.getByRole("dialog", { name: "Widgets" });
         await expect(w.getByRole("region", { name: "Clima en Santiago" })).toContainText("°");
-        await expect(w.getByRole("region", { name: "Titulares" }).getByRole("link").first()).toBeVisible();
+        // Con el servidor recién encendido, la primera consulta sale a los medios y puede pasar de los 5 segundos.
+        await expect(w.getByRole("region", { name: "Titulares" }).getByRole("link").first()).toBeVisible({ timeout: 20_000 });
         const indicadores = w.getByRole("region", { name: "Indicadores" });
         await expect(indicadores.getByRole("button", { name: "Reintentar" })).toBeVisible();
         await page.unroute("**/api/pulse/finance*");
