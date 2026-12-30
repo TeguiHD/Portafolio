@@ -5,7 +5,7 @@ import { Vista } from "@/modules/landing/viva/Vista";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, faqSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
-import { CATEGORIAS, EDICION, RUTA, categoriaPorId, periodoMedicion, nombreEdicion, sitiosDe, urlDatos } from "@/lib/indice/datos";
+import { CATEGORIAS, EDICION, RUTA, periodoMedicion, nombreEdicion, sitiosDe, urlDatos } from "@/lib/indice/datos";
 import { CONTROLES } from "@/lib/indice/revision";
 import { DIMENSIONES } from "@/lib/indice/textos-dimensiones";
 import { citaIndice } from "@/lib/indice/textos";
@@ -33,7 +33,7 @@ const PREGUNTAS = [
 ];
 
 export default function Metodologia() {
-    const conDim = EDICION.sitios.some((s) => s.estado === "medido" && s.dim);
+    const conDim = EDICION.sitios.some((s) => s.estado === "medido" && s.dim), fuera = EDICION.excluidas ?? [];
     return (
         <Esqueleto portada>
             <JsonLd schema={[faqSchema(PREGUNTAS), breadcrumbSchema(trail)]} />
@@ -55,9 +55,10 @@ export default function Metodologia() {
                         <h2 id="ix-quienes"><span className="linea-r"><span>Qué sitios entran</span></span></h2>
                         <div className="ix-texto-largo" data-sube="">
                             <p>Todas las instituciones de {CATEGORIAS.filter((c) => sitiosDe(c.id).length).length} grupos, sin elegir: {CATEGORIAS.map((c) => `${sitiosDe(c.id).length} ${c.plural.toLowerCase()}`).join(", ").replace(/, ([^,]*)$/, " y $1")}. La lista de sitios oficiales se armó con Wikidata y las listas oficiales de cada grupo (las universidades son todas las del listado de instituciones vigentes del SIES; los servicios públicos, servicios locales de educación, delegaciones presidenciales y la red de salud, las fichas del directorio de organismos del Portal de Transparencia), y cada dirección se comprobó abriéndola, con un navegador real cuando hizo falta.</p>
-                            {(EDICION.excluidas ?? []).map((x) => (
-                                <p key={x.nombre}>Quedó fuera {categoriaPorId(x.categoria)?.femenino ? "la" : "el"} {x.nombre}: {x.motivo}. Medir un sitio equivocado sería atribuirle notas ajenas.</p>
-                            ))}
+                            {fuera.length > 0 && <>
+                                <p>{fuera.length === 1 ? "Una quedó fuera" : `${fuera.length} quedaron fuera`}, porque medir un sitio equivocado sería atribuirles notas ajenas:</p>
+                                <ul>{fuera.map((x) => <li key={x.nombre}>{x.nombre}: {x.motivo}.</li>)}</ul>
+                            </>}
                             <p>Se mide la portada, en la dirección final después de las redirecciones. Un sitio que no cargó en dos intentos queda en la lista como «sin respuesta», sin nota: también es un dato. Lo mismo una institución sin sitio web: queda en la lista, sin nota y con su motivo.</p>
                         </div>
                     </Vista>

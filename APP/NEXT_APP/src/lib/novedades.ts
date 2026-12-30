@@ -32,7 +32,7 @@ const PROPIAS: Novedad[] = [
     { ruta: `${RUTA}/dmarc`, tipo: "Índice", fecha: "2026-12-27", titulo: "DMARC en Chile: qué municipalidades protegen su correo", resumen: "La lista completa, una por una, y el resto del Estado por tipo de institución." },
     { ruta: `${RUTA}/prensa`, tipo: "Índice", fecha: "2026-12-26", titulo: "Las cifras del Índice de la Web Chilena, por región", resumen: "Cuántos sitios públicos de cada región protegen su correo de la suplantación y cuántos avisan a terceros de tu visita, con frases listas para citar." },
     { ruta: "/en/poisoning", tipo: "Estudio", fecha: "2026-12-26", titulo: "How many documents does it take to poison a tiny language model?", resumen: "El estudio sobre envenenar modelos de lenguaje, en inglés." },
-    { ruta: RUTA, tipo: "Índice", fecha: "2026-11-24", titulo: "Índice de la Web Chilena, diciembre de 2026", resumen: "Los sitios de 809 instituciones públicas y universidades de Chile, revisados uno por uno en siete dimensiones." },
+    { ruta: RUTA, tipo: "Índice", fecha: "2026-11-24", titulo: "Índice de la Web Chilena, diciembre de 2026", resumen: "Los sitios de 761 instituciones públicas y universidades de Chile, medidos uno por uno en siete dimensiones." },
 ];
 export const NOVEDADES: Novedad[] = [
     ...PROPIAS,

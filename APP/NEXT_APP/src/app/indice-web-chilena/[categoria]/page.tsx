@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title: { absolute: conMarca(`${c.plural} de Chile: ranking de sus webs`) },
         description: `${c.femenino ? "Las" : "Los"} ${n} ${c.plural.toLowerCase()} de Chile ${c.femenino ? "ordenadas" : "ordenados"} por la nota de su sitio: velocidad, buscadores, IA, seguridad y correo. Medición de ${nombreEdicion(EDICION.edicion)}.`,
         alternates: { canonical: `${RUTA}/${c.ruta}` },
-        ...compartir({ titulo: `${c.plural} de Chile: el ranking de sus sitios`, descripcion: `${n} sitios medidos uno por uno: velocidad, accesibilidad, buscadores, seguridad y más.`, ruta: `${RUTA}/${c.ruta}`, tarjeta: "indice" }),
+        ...compartir({ titulo: `${c.plural} de Chile: el ranking de sus sitios`, descripcion: `${n} sitios revisados uno por uno: velocidad, accesibilidad, buscadores, seguridad y más.`, ruta: `${RUTA}/${c.ruta}`, tarjeta: "indice" }),
     };
 }
 

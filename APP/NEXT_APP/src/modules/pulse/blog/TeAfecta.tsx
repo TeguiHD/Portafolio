@@ -116,8 +116,8 @@ export function TeAfecta({ datos }: { datos: DatosRadar }) {
     const mirados = [...elegidos.map((id) => programaPorId(id)?.nombre ?? ""), ...otros.map((o) => o.n)].filter(Boolean);
     const veredicto = !total ? "Marca al menos un programa para empezar."
         : !conFallas ? (total === 1 ? "Lo que marcaste no tiene fallas en uso conocidas." : "Nada de lo que marcaste tiene fallas en uso conocidas.")
-            : conFallas === total ? (total === 1 ? "Sí: tiene fallas que ya se usan en ataques." : `Sí: ${total === 2 ? "los dos" : `los ${total}`} tienen fallas que ya se usan en ataques.`)
-                : `Sí: ${conFallas} de los ${total} ${conFallas === 1 ? "tiene" : "tienen"} fallas que ya se usan en ataques.`;
+            : conFallas === total ? (total === 1 ? "Tiene fallas que ya se usan en ataques. Revisa que lo tengas al día." : `${total === 2 ? "Los dos" : `Los ${total}`} tienen fallas que ya se usan en ataques. Revisa que los tengas al día.`)
+                : `${conFallas} de los ${total} ${conFallas === 1 ? "tiene" : "tienen"} fallas que ya se usan en ataques. Revisa que los tengas al día.`;
 
     return (
         <>

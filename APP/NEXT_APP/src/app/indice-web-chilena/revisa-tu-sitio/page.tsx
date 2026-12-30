@@ -5,7 +5,7 @@ import { Vista } from "@/modules/landing/viva/Vista";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
-import { EDICION, RUTA, medidos } from "@/lib/indice/datos";
+import { RUTA } from "@/lib/indice/datos";
 import { Revisor } from "@/modules/indice/Revisor";
 import "@/modules/sobre-mi/sobre-mi.css";
 import "@/modules/indice/indice.css";
@@ -21,7 +21,6 @@ export const metadata: Metadata = {
 const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Índice de la Web Chilena", path: RUTA }, { name: "Revisa tu sitio", path: `${RUTA}/revisa-tu-sitio` }];
 
 export default function RevisaTuSitio() {
-    const n = medidos(EDICION.sitios).filter((s) => s.revision).length;
     return (
         <Esqueleto portada>
             <JsonLd schema={[breadcrumbSchema(trail)]} />
@@ -31,7 +30,7 @@ export default function RevisaTuSitio() {
                     <Vista className="ancho">
                         <h1 id="ix-titulo"><span className="linea-r"><span>Revisa tu sitio</span></span></h1>
                         <p className="ix-respuesta" data-sube="">
-                            Los mismos doce controles del Índice de la Web Chilena (seguridad básica y lo esencial del HTML), sobre el sitio que escribas, y cómo queda frente a los {n} sitios públicos medidos.
+                            Los mismos doce controles del Índice de la Web Chilena (seguridad básica y lo esencial del HTML), sobre el sitio que escribas, y cómo queda frente a los del índice.
                             Se revisa la página que escribas, tal como la entrega el servidor. No hace falta registrarse.
                         </p>
                     </Vista>

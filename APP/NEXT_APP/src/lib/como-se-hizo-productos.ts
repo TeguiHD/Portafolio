@@ -38,7 +38,7 @@ export const PRODUCTOS: Producto[] = [
         href: RUTA,
         ir: "Ver el índice",
         para: "Cómo están los sitios de las instituciones públicas y las universidades de Chile, con nota, ficha y datos abiertos.",
-        reviso: `${numero(instituciones)} instituciones de ${grupos} grupos, todas las de cada grupo. La lista salió de Wikidata y de los directorios oficiales, y cada dirección se comprobó abriéndola.`,
+        reviso: `${numero(instituciones)} instituciones de ${grupos} grupos. Quedaron fuera las que no tenían un sitio que se pudiera atribuir con seguridad, cada una con su motivo en la metodología. La lista salió de Wikidata y de los directorios oficiales, y cada dirección se comprobó abriéndola.`,
         funciona: `Cada portada se mide con ${EDICION.lighthouse ? `Lighthouse ${EDICION.lighthouse}` : "Lighthouse"} como celular y con revisiones propias de buscadores, IA, seguridad, correo, privacidad y directorios. Si Lighthouse pudo medir, la nota es el promedio de las dimensiones.`,
         comprueba: "Las pruebas recalculan las notas con casos conocidos: un robots.txt que bloquea, un certificado por vencer, una portada que no se deja leer.",
         fuentes: [],

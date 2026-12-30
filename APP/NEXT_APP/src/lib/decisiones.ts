@@ -19,8 +19,8 @@ const commit = (id: string): Enlace => ({ texto: "El cambio en GitHub", href: `h
 
 export const DECISIONES: Decision[] = [
     {
-        id: "no-pasaron", fecha: "2026-12-28", pregunta: "¿Qué hice y no publiqué?",
-        respuesta: "Cuatro ideas que no llegaron a la meta que tenían escrita desde antes de medirlas.",
+        id: "no-pasaron", fecha: "2026-12-28", pregunta: "¿Qué no llegó a su meta?",
+        respuesta: "Cuatro ideas que no se ofrecen aquí. La meta de cada una estaba escrita desde antes de medirla.",
         opciones: [
             { nombre: "Un mapa de manifestaciones en vivo", que: "Pedía 90 % de avisos ciertos y dio 68. La prensa cuenta en presente lo que pasó ayer." },
             { nombre: "Decir hacia dónde avanza un incendio", que: "Pedía acertar el 70 % de lo que se quema en tres horas y dio 66. En el de Viña del Mar de 2024, 44." },
@@ -94,11 +94,11 @@ export const DECISIONES: Decision[] = [
         respuesta: "24 paquetes menos, y los avisos de seguridad pasaron de 25 a cero.",
         opciones: [
             { nombre: "Actualizar todo", que: "Arregla los avisos de hoy y deja la misma cantidad de puertas para los de mañana." },
-            { nombre: "Sacar lo que se puede hacer sin ellos", que: "Una versión nueva espera tres días antes de entrar, por si viene alterada.", elegida: true },
+            { nombre: "Sacar lo que se puede hacer sin ellos", que: "Una versión nueva espera siete días antes de entrar, por si viene alterada. Partí con tres.", elegida: true },
         ],
         costo: "Mantengo yo lo que hacían esos paquetes.",
         cambiaria: "Que mantener una pieza propia pida más tiempo que revisar la ajena.",
-        ver: [commit("f5dfbfa2")],
+        ver: [commit("f5dfbfa2"), { ...commit("4cf4ede7"), texto: "De tres días a siete" }],
     },
 ];
 /** Las tres de la portada. */

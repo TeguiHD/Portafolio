@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { FALLAS, RUTA_INCIDENTS, fechaLarga } from "@/lib/fallas";
-import { CORREO, EDICION, RUTA } from "@/lib/indice/datos";
+import { CORREO, EDICION, RUTA, medidos } from "@/lib/indice/datos";
 import { seguimiento } from "@/lib/indice/seguimiento";
 import { compartir } from "@/lib/seo/compartir";
 import { SITE_URL } from "@/lib/seo/metadata";
@@ -76,7 +76,7 @@ export default function English() {
                 <section className="en-bloque" aria-labelledby="en-data"><div className="ancho en-dos">
                     <div><h2 id="en-data">Measured here</h2><p>Data and experiments published with their method, so anyone can repeat them.</p></div>
                     <ul className="en-filas">
-                        <li><Link href={RUTA} hrefLang="es"><b>The websites of {n(EDICION.sitios.length)} Chilean public institutions</b><span>Speed, accessibility, privacy and email, site by site. Open data, in Spanish.</span></Link></li>
+                        <li><Link href={RUTA} hrefLang="es"><b>The websites of {n(medidos(EDICION.sitios).length)} Chilean public institutions and universities</b><span>Speed, accessibility, privacy and email, site by site. Open data, in Spanish.</span></Link></li>
                         <li><Link href={`${RUTA}/prensa#ix-correo`} hrefLang="es"><b>{s.despues === s.antes ? "One month later, email protection had not moved" : "Their email, one month later"}</b><span>{n(s.despues)} of {n(s.total)} domains stop forged mail. {n(s.antes)} did in November: {s.ganaron.length} started and {s.perdieron.length} stopped.</span></Link></li>
                         <li><Link href="/en/poisoning"><b>How many documents does it take to poison a tiny language model?</b><span>A study repeated at small scale, with models that run in your browser.</span></Link></li>
                     </ul>

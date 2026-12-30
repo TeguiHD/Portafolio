@@ -18,9 +18,9 @@ import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
     title: { absolute: "Índice de la Web Chilena: sitios públicos medidos | devnico.cl" },
-    description: "Más de 800 sitios públicos y universidades de Chile, medidos uno por uno: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios.",
+    description: "Más de 750 sitios de instituciones públicas y universidades de Chile, medidos uno por uno: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios.",
     alternates: { canonical: RUTA },
-    ...compartir({ titulo: "Índice de la Web Chilena", descripcion: "Los sitios de más de 800 instituciones públicas y universidades de Chile, medidos uno por uno en siete dimensiones.", ruta: RUTA, tarjeta: "indice" }),
+    ...compartir({ titulo: "Índice de la Web Chilena", descripcion: "Los sitios de más de 750 instituciones públicas y universidades de Chile, medidos uno por uno en siete dimensiones.", ruta: RUTA, tarjeta: "indice" }),
 };
 
 const trail: BreadcrumbTrail = [{ name: "Inicio", path: "" }, { name: "Índice de la Web Chilena", path: RUTA }];
@@ -44,8 +44,8 @@ export default function IndiceWebChilena() {
                             <p className="ix-edicion" data-sube="">Edición de {nombreEdicion(EDICION.edicion)}</p>
                             <h1 id="ix-titulo"><span className="linea-r"><span>Índice de la Web Chilena</span></span></h1>
                             <p className="ix-respuesta" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                                {conDim ? <>Medí uno por uno los sitios de {r.total} instituciones de Chile, entre municipalidades, servicios locales de educación, hospitales, servicios públicos,
-                                ministerios, delegaciones presidenciales, gobiernos regionales y universidades, en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios. {h.principal.frase}</> : <>Medí uno por uno los sitios de {r.total} instituciones de Chile, entre municipalidades, ministerios, gobiernos regionales y universidades: velocidad,
+                                {conDim ? <>Revisé los sitios de {r.total} instituciones de Chile y pude medir {r.medidos}, entre municipalidades, servicios locales de educación, hospitales, servicios públicos,
+                                ministerios, delegaciones presidenciales, gobiernos regionales y universidades, en siete dimensiones: velocidad, buscadores, IA, seguridad, correo, privacidad y directorios. {h.principal.frase}</> : <>Revisé los sitios de {r.total} instituciones de Chile y pude medir {r.medidos}, entre municipalidades, ministerios, gobiernos regionales y universidades: velocidad,
                                 accesibilidad y buenas prácticas con Lighthouse, y doce controles de seguridad y de lo básico. {h.principal.frase}</>}
                             </p>
                         </div>

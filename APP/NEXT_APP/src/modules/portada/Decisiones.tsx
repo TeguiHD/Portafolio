@@ -13,7 +13,7 @@ export function Decisiones() {
                 <div className="par-rejilla">
                     <div className="par-texto dc-texto">
                         <Letrero id="dc-titulo" lineas={["Cómo", "decido"]} tope={104} apertura={0.5} className="par-titulo" />
-                        <p>Escribo la meta antes de medir, y si no se cumple no se publica. También cuento <Link href="/como-se-hizo#ia">cómo uso la IA</Link>.</p>
+                        <p>Escribo la meta antes de medir. Lo que no llega no se ofrece, y cuento por qué. Aquí digo <Link href="/como-se-hizo#ia">cómo uso la IA</Link>.</p>
                         <p className="par-acciones"><Link className="boton linea" href={RUTA_DECISIONES}>Ver las {DECISIONES.length} decisiones</Link></p>
                     </div>
                     <ul className="dc-lista">

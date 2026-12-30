@@ -52,8 +52,6 @@ export const PROCESO = [
     { paso: "Construcción y entrega", texto: "Por etapas, y se entrega funcionando en tu dominio." },
 ];
 
-const PRECIO = "Depende del alcance. Te llega una propuesta escrita con el monto, lo que incluye, lo que no y los plazos de cada etapa.";
-
 export const SERVICIOS: Servicio[] = [
     {
         slug: "sistemas-internos",
@@ -95,7 +93,6 @@ export const SERVICIOS: Servicio[] = [
             texto: "Las propuestas llegan con folio a un portal donde el cliente las lee y las firma en línea, con su nombre y su RUT; la firma queda guardada junto a la versión exacta que firmó.",
         },
         faq: [
-            { question: "¿Cuánto cuesta una intranet o un sistema interno?", answer: PRECIO },
             { question: "¿Pueden entrar personas de fuera, como estudiantes o clientes?", answer: "Sí: cada persona entra con su cuenta y ve solo lo que su rol permite. La intranet de la OTEC tiene aula virtual para sus estudiantes, y este sitio tiene un portal donde los clientes firman sus propuestas." },
             { question: "¿Se puede migrar lo que hoy está en planillas?", answer: "Sí. Lo habitual es importar los datos existentes al partir, para no empezar de cero; cómo y qué se importa queda escrito en la propuesta." },
             { question: "¿Qué pasa si el sistema se cae?", answer: "En la propuesta queda escrito qué se vigila, cada cuánto se respalda y quién responde. Este sitio funciona así: cada minuto se revisa que responda y todos los días se respalda. Si se queda pegado, se reinicia; si eso no basta y la versión es reciente, vuelve a la anterior y me llega un correo. Después busco la causa y anoto qué cambié para que no se repita." },
@@ -150,7 +147,6 @@ export const SERVICIOS: Servicio[] = [
             ir: "Leer una boleta",
         },
         faq: [
-            { question: "¿Cuánto cuesta una herramienta con IA?", answer: PRECIO },
             { question: "¿Mis documentos se usan para entrenar una IA?", answer: "Depende de dónde se procesen, y por eso se decide primero. Casi todos los casos de este sitio corren en el navegador, así que el documento no sale del equipo. Si tu caso necesita un proveedor externo, la propuesta dice cuál, qué recibe y qué puede hacer con eso." },
             { question: "¿Qué pasa cuando la IA se equivoca?", answer: "Se equivoca, y hay que contar con eso: se mide cuánto falla con documentos que no conoce, lo dudoso queda marcado y una persona confirma antes de que algo tenga efecto." },
             { question: "¿Se puede sumar a un sistema que ya tengo?", answer: "Muchas veces sí, si tu sistema permite conectarse o exportar datos. Se revisa antes de proponer nada." },
@@ -195,7 +191,6 @@ export const SERVICIOS: Servicio[] = [
             ],
         },
         faq: [
-            { question: "¿Cuánto cuesta una tienda en línea a medida?", answer: PRECIO },
             { question: "¿Qué pasarela de pago se puede usar?", answer: "Las que funcionan en Chile y se integran con un sitio propio. FloresDyD usa Mercado Pago. Se elige según las comisiones y los medios de pago que quieras ofrecer." },
             { question: "¿Me conviene más Shopify o una tienda a medida?", answer: "Con pocos productos estándar, una plataforma. A medida conviene cuando tu forma de vender tiene reglas propias: despachos, productos a pedido, dedicatorias." },
             { question: "¿Quién administra la tienda después?", answer: "Tú. La tienda incluye la gestión de pedidos, clientes y despachos; qué más se administra desde ahí se define en la propuesta." },
@@ -212,7 +207,7 @@ export const SERVICIOS: Servicio[] = [
             `Calculadoras y generadores a medida, y automatizaciones que conectan los sistemas que ya usas. En devnico.cl mantengo ${TOOL_COUNT} herramientas gratuitas, entre ellas una calculadora de sueldo líquido con los valores vigentes en Chile. Soy Nicoholas Lopetegui, desarrollador full stack en Chile.`,
         seo: {
             title: "Herramientas Web y Automatizaciones a Medida en Chile",
-            description: `Calculadoras, generadores y automatizaciones a medida en Chile. Caso real: las ${TOOL_COUNT} herramientas gratis de devnico.cl, con 100 en accesibilidad y SEO.`,
+            description: `Calculadoras, generadores y automatizaciones a medida en Chile. Caso real: las ${TOOL_COUNT} herramientas gratis de devnico.cl, sin cuenta y casi todas en el navegador.`,
         },
         incluye: [
             "Herramientas que trabajan en el navegador: lo que la persona escribe o sube no sale de su equipo.",
@@ -242,7 +237,6 @@ export const SERVICIOS: Servicio[] = [
             ],
         },
         faq: [
-            { question: "¿Cuánto cuesta una herramienta o una automatización a medida?", answer: PRECIO },
             { question: "¿Las herramientas guardan lo que escriben las personas?", answer: "Casi todas las de este sitio calculan en el navegador y no envían lo que se escribe; las que usan el servidor lo dicen. Si la tuya necesita guardar datos, se diseña para eso y se dice en la página." },
             { question: "¿Se puede poner la herramienta en mi sitio?", answer: "Sí. Se puede entregar dentro de tu sitio o como una versión para insertar con un iframe, como las calculadoras chilenas de devnico.cl." },
             { question: "¿Con qué se hacen las automatizaciones?", answer: "Con n8n cuando conecta servicios que ya tienen integración, o con código propio cuando el proceso lo pide. Se elige en la propuesta según lo que tengas hoy." },

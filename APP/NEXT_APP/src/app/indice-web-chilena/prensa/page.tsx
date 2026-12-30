@@ -6,7 +6,7 @@ import { Compartir } from "@/components/Compartir";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
-import { ARCHIVO_CORREO, CORREO, EDICION, RUTA, categoriaPorId, nombreEdicion, periodoMedicion, resumen, urlDatos } from "@/lib/indice/datos";
+import { ARCHIVO_CORREO, CORREO, EDICION, RUTA, categoriaPorId, medidos, nombreEdicion, periodoMedicion, resumen, urlDatos } from "@/lib/indice/datos";
 import { porRegion, porTipo, titulares, type Cuenta, type FilaPrensa } from "@/lib/indice/prensa";
 import { textosSeguimiento } from "@/lib/indice/seguimiento";
 import { SITE_URL } from "@/lib/seo/metadata";
@@ -40,7 +40,7 @@ function Tabla({ id, filas, primera, leyenda, enlace }: { id: string; filas: Fil
 }
 
 export default function Prensa() {
-    const r = resumen(EDICION.sitios), correo = textosSeguimiento(CORREO, `${SITE_URL}${PAGINA}`);
+    const r = resumen(EDICION.sitios), correo = textosSeguimiento(CORREO, `${SITE_URL}${PAGINA}`), conDominio = medidos(EDICION.sitios).filter((s) => s.dim?.correo).length;
     return (
         <Esqueleto portada>
             <JsonLd schema={[breadcrumbSchema(trail)]} />
@@ -50,7 +50,7 @@ export default function Prensa() {
                     <Vista className="ancho">
                         <p className="ix-edicion" data-sube="">Índice de la Web Chilena, {nombreEdicion(EDICION.edicion)}</p>
                         <h1 id="ix-titulo"><span className="linea-r"><span>Para la prensa</span></span></h1>
-                        <p className="ix-respuesta" data-sube="">Las cifras de {r.medidos} sitios públicos de Chile, medidos {periodoMedicion()}, por región y por tipo de institución. Se pueden publicar citando la fuente.</p>
+                        <p className="ix-respuesta" data-sube="">Las cifras de los sitios de {r.medidos} instituciones públicas y universidades de Chile, medidos {periodoMedicion()}, por región y por tipo de institución. Se pueden publicar citando la fuente.</p>
                     </Vista>
                 </section>
 
@@ -75,6 +75,7 @@ export default function Prensa() {
                         <div className="ix-titulares" data-sube="">
                             <h3 id="ix-correo-dato">{correo.titular}</h3>
                             <p>{correo.explica}</p>
+                            <p>El índice cuenta {conDominio}: los sitios que se pudieron medir y tienen dominio propio. Aquí van también los que no cargaron, porque su correo se puede revisar igual.</p>
                             <Copiar texto={correo.cita} etiqueta="Copiar con la fuente" describe="ix-correo-dato" />
                             <p className="ix-enlaces"><a className="enlace-ir" href={`${RUTA}/datos/${ARCHIVO_CORREO}`} download>Descargar los {correo.total} dominios en CSV</a> <Link className="enlace-ir" href={`${RUTA}/dmarc`}>Ver las municipalidades una por una</Link></p>
                         </div>

@@ -93,7 +93,7 @@ export function Contacto({ comoPagina = false }: { comoPagina?: boolean }) {
             if (r.ok) {
                 anotar("contacto", "envia");
                 f.reset(); setMotivo(null); setLargo(0); abierto.current = 0; dialogo.current?.close();
-                avisar("Mensaje enviado"); accionar("buzon");
+                avisar("Mensaje enviado. Te respondo por correo"); accionar("buzon");
             } else avisarFallo(r.error);
         } finally {
             ocupado.current = false; setEnviando(false);

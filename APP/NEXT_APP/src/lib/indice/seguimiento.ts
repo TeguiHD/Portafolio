@@ -25,7 +25,7 @@ const dominios = (n: number) => `${n} ${n === 1 ? "dominio" : "dominios"}`;
 export function textosSeguimiento(m: MedicionCorreo, url: string) {
     const s = seguimiento(m), igual = s.antes === s.despues;
     const titular = igual ? "En un mes, la protección del correo público no avanzó" : `En un mes, ${s.despues > s.antes ? "más" : "menos"} dominios públicos protegen su correo`;
-    const cifras = `${s.despues} de ${s.total} dominios de instituciones públicas piden apartar o rechazar los correos falsos; el ${dia(m.antes)} eran ${igual ? "los mismos" : s.antes}`;
+    const cifras = `${s.despues} de ${s.total} dominios de instituciones públicas y universidades piden apartar o rechazar los correos falsos; el ${dia(m.antes)} ${igual ? "también eran" : "eran"} ${s.antes}`;
     return {
         ...s, titular, fecha: dia(m.despues),
         explica: `El ${dia(m.despues)} volví a leer el registro de los mismos ${s.total} dominios. ${igual ? `Siguen siendo ${s.despues} los que piden apartar o rechazar los correos falsos, igual que el ${dia(m.antes)}` : `Ahora ${s.despues} piden apartar o rechazar los correos falsos, y el ${dia(m.antes)} eran ${s.antes}`}: ${dominios(s.ganaron.length)} empezaron a hacerlo (${s.ganaron.join(" y ")}) y ${s.perdieron.length} dejaron de hacerlo.`,

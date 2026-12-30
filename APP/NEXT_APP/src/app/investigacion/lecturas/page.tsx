@@ -7,8 +7,8 @@ import "@/modules/investigacion/investigacion.css";
 
 /** /investigacion/lecturas: apuntes de estudios recientes sobre IA, con su enlace y sus límites. */
 const FICHA = {
-    ruta: "/investigacion/lecturas", tarjeta: "investigacion-lecturas", fecha: "2026-12-24", titulo: "Estudios de IA de 2026 explicados en simple",
-    descripcion: "Once estudios de Anthropic, OpenAI, METR y otros, explicados en español: por qué inventan los modelos, qué se ve por dentro, cómo se protegen y qué cambian.",
+    ruta: "/investigacion/lecturas", tarjeta: "investigacion-lecturas", fecha: "2026-12-24", titulo: "Once estudios de IA explicados en simple",
+    descripcion: "Estudios de Anthropic, OpenAI, METR y otros, explicados en español: por qué inventan los modelos, qué se ve por dentro, cómo se protegen y qué cambian.",
 };
 export const metadata = metadatosDe(FICHA);
 

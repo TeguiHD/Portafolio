@@ -35,7 +35,7 @@ export const titulares = /* @__PURE__ */ recordar((edicion: Edicion): Titular[] 
             explica: "Su dominio no les pide a los demás servidores que aparten o rechacen los correos falsos enviados a su nombre (DMARC en «quarantine» o «reject»). Es un dato público del DNS." }),
         con({ titular: `En ${categoriaPorId("salud")!.plural.toLowerCase()}, el correo sin esa protección llega al ${pct(salud.si, salud.de)} %`, base: `${salud.si} de los ${salud.de} con dominio propio`,
             explica: "La misma revisión, en los sitios de la red pública de salud." }),
-        con({ titular: `El ${pct(rastreo.si, rastreo.de)} % de los sitios públicos avisa a terceros de tu visita antes de que aceptes nada`, base: `${rastreo.si} de los ${rastreo.de} sitios revisados`,
+        con({ titular: `El ${pct(rastreo.si, rastreo.de)} % de los sitios de instituciones públicas y universidades avisa a terceros de tu visita antes de que aceptes nada`, base: `${rastreo.si} de los ${rastreo.de} sitios revisados`,
             explica: "Su portada carga servicios de publicidad, redes sociales, analítica o marketing de otras empresas apenas se abre." }),
         con({ titular: `${viejas} instituciones tienen una dirección equivocada en el Portal de Transparencia`, base: `${viejas} de las ${portal.length} con ficha revisada`,
             explica: "El sitio web que figura en su ficha ya no lleva al sitio de la institución." }),

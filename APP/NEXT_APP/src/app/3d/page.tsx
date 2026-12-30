@@ -16,8 +16,8 @@ import "@/modules/taller3d/taller3d.css";
 import { compartir } from "@/lib/seo/compartir";
 
 /** /3d: la esquina de la portada para desarmarla, y la ruta para aprender. Diseño: docs/superpowers/specs/2026-12-22-esquina-por-dentro-design.md */
-const TITULO = "Modelado 3D en el navegador: seis maquetas";
-const DESCRIPCION = "Seis maquetas 3D que se tocan: mira cómo se arma una, ponle el letrero de tu negocio y descárgalas para Blender. Con seis pasos para aprender modelado 3D.";
+const TITULO = "Modelado 3D en el navegador: siete maquetas";
+const DESCRIPCION = "Siete maquetas 3D que se tocan: mira cómo se arma una, ponle el letrero de tu negocio y descárgalas para Blender. Con seis pasos para aprender modelado 3D.";
 
 export const metadata: Metadata = {
     title: { absolute: `${TITULO} | devnico.cl` },

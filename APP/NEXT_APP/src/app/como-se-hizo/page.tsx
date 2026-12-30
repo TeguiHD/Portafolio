@@ -74,7 +74,7 @@ export default async function ComoSeHizo() {
                         </div>
                         <div className="cs-cifra" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <Maqueta nombre="ferreteria" sizes="(max-width: 900px) 82vw, 560px" urgente />
-                            <p><strong>Más de {PRUEBAS_MINIMO.toLocaleString("es-CL")}</strong> pruebas automáticas; la mayoría abre el sitio en un navegador real.</p>
+                            <p><strong>Más de {PRUEBAS_MINIMO.toLocaleString("es-CL")}</strong> pruebas automáticas; cuatro de cada diez abren el sitio en un navegador real.</p>
                         </div>
                     </Vista>
                 </section>
