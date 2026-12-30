@@ -20,7 +20,7 @@ test.describe("Herramientas con el lenguaje del sitio", () => {
         test.skip(!!baseURL?.includes("devnico.cl"), "en producción hay visitas reales: el rótulo puede ser «Las más usadas»");
         await page.goto("/herramientas");
         const destacadas = page.getByRole("region", { name: "Destacadas" });
-        await expect(destacadas.locator(".ht-destacada a")).toHaveText([/QR/, /Fondo/i, /Compres/i, /Contraseñas/i, /JSON/, /IVA/]);
+        await expect(destacadas.locator(".ht-destacada a")).toHaveText([/QR/, /Fondo/i, /Compres/i, /Contraseñas/i, /Datos ocultos/i, /IVA/]);
         // «Nueva» marca a lo más tres: las últimas publicadas.
         await expect(page.locator(".ht-nueva")).toHaveCount(lasNuevas(DEFAULT_TOOL_REGISTRY, new Date()).length);
     });

@@ -351,7 +351,9 @@ test.describe("modo escritorio", () => {
         for (const api of ["news", "finance", "context"]) await page.route(`**/api/pulse/${api}*`, (r) => r.fulfill({ status: 503, body: "{}" }));
         await entrar(page);
         await expect(barra(page).getByRole("button", { name: "Widgets", exact: true })).toBeVisible();
+        // El tiempo real lo responde un servicio de afuera, que a ratos falla: su lectura se prueba en pulso-lugar-logica. Aquí, que el widget lo vuelva a pedir.
         await page.unroute("**/api/pulse/context*");
+        await page.route("**/api/pulse/context*", (r) => r.fulfill({ json: { data: { city: "Santiago", country: "Chile", timezone: "America/Santiago", currentTime: "2026-12-30T12:30", temperature: 30.3, weatherCode: 0, weatherLabel: "Cielo despejado", isDay: true, windSpeed: 7.4, forecast: [] }, generatedAt: new Date().toISOString() } }));
         await page.unroute("**/api/pulse/news*");
         await barra(page).getByRole("button", { name: /^Widgets/ }).click();
         const w = page.getByRole("dialog", { name: "Widgets" });

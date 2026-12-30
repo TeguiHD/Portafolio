@@ -36,8 +36,8 @@ test("también si se llega por el buscador", async ({ page }) => {
     await page.waitForURL("**/herramientas/grabar-pantalla"); await expect.poll(() => permite(page, "display-capture")).toBe(true);
 });
 
-test("«¿Cuánto cambió tu lugar?» puede usar la ubicación aunque se llegue por el pie", async ({ page }) => {
-    await page.goto("/sobre-mi"); await page.locator('footer a[href="/planeta"]').click(); await page.waitForURL("**/planeta"); await expect.poll(() => permite(page, "geolocation")).toBe(true);
+test("«¿Cuánto cambió tu lugar?» puede usar la ubicación aunque se llegue desde otra página", async ({ page }) => {
+    await page.goto("/laboratorio"); await page.locator('main a[href="/planeta"]').click(); await page.waitForURL("**/planeta"); await expect.poll(() => permite(page, "geolocation")).toBe(true);
 });
 
 test("el eclipse también puede usar la ubicación llegando por el pie", async ({ page }) => {

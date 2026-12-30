@@ -57,6 +57,11 @@
 .sc-registro li { display: grid; grid-template-columns: 5ch minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: 15px; line-height: 1.4; }
 .sc-registro li b { color: var(--txt); font-weight: 650; }
 .sc-registro time { font-variant-numeric: tabular-nums; }
+/* En lo más angosto, lo que hay por hacer va bajo el nombre; el alto ya lo cuenta para que nada salte. */
+@container (max-width: 330px) {
+  .sc-puestos button { min-height: 96px; padding-inline: 2px; }
+  .sc-puestos b { flex-wrap: wrap; justify-content: center; row-gap: 3px; }
+}
 @container (min-width: 760px) {
   .sc-cuerpo { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 48px; padding: 30px 34px 32px; }
   .sc-registro { padding-left: 34px; border-left: 1px solid var(--linea); }

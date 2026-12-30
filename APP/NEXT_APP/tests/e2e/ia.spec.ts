@@ -78,9 +78,9 @@ test.describe("/ia", () => {
         expect(mal).toEqual([]);
     });
 
-    test("desde la portada se llega a los casos por el pie", async ({ page }) => {
-        await page.goto("/");
-        await expect(page.getByRole("contentinfo").locator('a[href="/ia"]')).toHaveCount(1);
+    test("desde la portada se llega a los casos por el pie, pasando por Laboratorio", async ({ page }) => {
+        await page.goto("/"); await page.getByRole("contentinfo").locator('a[href="/laboratorio"]').click();
+        await expect(page.locator('main a[href="/ia"]').first()).toBeVisible();
     });
 });
 
