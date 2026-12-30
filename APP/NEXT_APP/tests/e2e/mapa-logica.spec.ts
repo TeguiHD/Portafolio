@@ -250,6 +250,13 @@ test("ríos: vale la lectura más nueva de cada estación, su hora es la de Chil
     expect(() => leerFilas({ error: { code: 500, message: "x" } })).toThrow("DGA: error 500"); expect(() => leerFilas({ features: [], exceededTransferLimit: true })).toThrow(/incompleta/); expect(leerFilas({ features: [] })).toEqual([]);
     const donde: string[] = []; await pedirRios(async (u) => { donde.push(new URL(u).searchParams.get("where")!); return responde(json("dga.json")); })(); expect(donde).toEqual(["mod_alerta<>0", "CODBNA IN ('01020004-0','03430003-8','04302001-3')"]);
     let veces = 0; expect(await pedirRios(async () => (++veces > 1 ? responde({ error: { code: 400 } }) : responde(json("dga.json"))))()).toHaveLength(3);
+    // El servicio de alertas estuvo detenido del 28 al 30-12-2026. El ministerio publica la misma tabla en otra dirección, con otros nombres de campo.
+    const urls: string[] = [], r = await pedirRios(async (u) => { urls.push(new URL(u).pathname); return u.includes("/DGA/ALERTAS/") ? responde({ error: { code: 500, message: "Service may be stopped" } }) : responde(json(u.includes("/MapServer/1/") ? "dga-lecturas.json" : "dga-respaldo.json")); })();
+    expect(urls.map((u) => u.slice(u.indexOf("services/") + 9))).toEqual(["DGA/ALERTAS/MapServer/0/query", "EMERGENCIA/MAPA_ESTACIONES_DGA/MapServer/0/query", "EMERGENCIA/MAPA_ESTACIONES_DGA/MapServer/1/query"]);
+    const copiapo = r.find((x) => x.k === "03430003-8"); expect(copiapo).toMatchObject({ n: "Río Copiapó", en: "Pastillo", nivel: 1, umbral: 1.23 });
+    expect(copiapo, "vale la lectura de la 1:30, no la de la 1:00 que trae la capa").toMatchObject({ x: 1.23, t: aMinuto(Date.parse("2026-12-30T01:30:00-03:00")) });
+    expect(await pedirRios(async (u) => (u.includes("/MapServer/0/") && u.includes("ESTACIONES") ? responde(json("dga-respaldo.json")) : responde({ error: { code: 500 } })))(), "sin la tabla quedan igual las alertas").toHaveLength(4);
+    await expect(pedirRios(async () => responde({ error: { code: 500 } }))()).rejects.toThrow("DGA: error 500");
 });
 test("sismos: entran los de mar adentro frente a Chile y no los de Argentina lejos de la frontera ni las explosiones", () => {
     const q = (la: number, lo: number, extra = {}) => ({ id: `us${la}${lo}`, properties: { mag: 4.46, time: AHORA - HORA, type: "earthquake", ...extra }, geometry: { coordinates: [lo, la, 35.4] } });

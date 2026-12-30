@@ -1,0 +1,75 @@
+{
+ "displayFieldName": "mod_codest",
+ "features": [
+  {
+   "attributes": {
+    "mod_codest": "03430003-8",
+    "mod_fechra": 1798592400000,
+    "mod_indale": 1,
+    "mod_valor": 1.27,
+    "mod_alerta": 1.23,
+    "ESRI_OID": 281
+   }
+  },
+  {
+   "attributes": {
+    "mod_codest": "03430003-8",
+    "mod_fechra": 1798594200000,
+    "mod_indale": 1,
+    "mod_valor": 1.23,
+    "mod_alerta": 1.23,
+    "ESRI_OID": 281
+   }
+  },
+  {
+   "attributes": {
+    "mod_codest": "03820009-7",
+    "mod_fechra": 1798593840000,
+    "mod_indale": 1,
+    "mod_valor": 2.24,
+    "mod_alerta": 2,
+    "ESRI_OID": 326
+   }
+  },
+  {
+   "attributes": {
+    "mod_codest": "04302001-3",
+    "mod_fechra": 1798592400000,
+    "mod_indale": 3,
+    "mod_valor": 0.68,
+    "mod_alerta": 0.6,
+    "ESRI_OID": 350
+   }
+  },
+  {
+   "attributes": {
+    "mod_codest": "04302001-3",
+    "mod_fechra": 1798594200000,
+    "mod_indale": 3,
+    "mod_valor": 0.68,
+    "mod_alerta": 0.6,
+    "ESRI_OID": 350
+   }
+  },
+  {
+   "attributes": {
+    "mod_codest": "04311001-2",
+    "mod_fechra": 1798592460000,
+    "mod_indale": 2,
+    "mod_valor": 1.07,
+    "mod_alerta": 0.95,
+    "ESRI_OID": 358
+   }
+  },
+  {
+   "attributes": {
+    "mod_codest": "04311001-2",
+    "mod_fechra": 1798594260000,
+    "mod_indale": 2,
+    "mod_valor": 1.07,
+    "mod_alerta": 0.95,
+    "ESRI_OID": 358
+   }
+  }
+ ]
+}
