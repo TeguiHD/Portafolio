@@ -69,9 +69,11 @@ ${o.partes.map((p) => `<h2>${esc(p.h)}</h2>${p.citas.map((c) => { const f = o.fu
 ${o.choca.length ? `<h2>Para tener en cuenta</h2><ul class="puntos">${o.choca.map((t) => `<li>${vivo(t)}</li>`).join("")}</ul>` : ""}
 <h2>Lo que estas guías no dicen</h2><ul class="puntos">${o.falta.map((t) => `<li>${vivo(t)}</li>`).join("")}</ul>
 <details class="mas"><summary>De dónde sale</summary><ul class="citas">${o.fuentes.map((f) => `<li><a href="${esc(f.url)}">${esc(f.quien)}: ${esc(f.pagina)}</a> <span>${fechada(f.fecha)}. Copiado el ${dia(f.bajada)}. ${LICENCIAS[f.lic].url ? `<a href="${LICENCIAS[f.lic].url}">${LICENCIAS[f.lic].t}</a>` : LICENCIAS[f.lic].t}</span></li>`).join("")}</ul></details>`;
+/** Con « | devnico.cl» no pasa de las 62 letras que muestra un buscador: si no cabe, se acorta la cola y nunca el tema. */
+const tituloOficial = (o: Oficial) => [": qué dicen las guías oficiales", ": guías oficiales"].map((c) => `${o.titulo}${c}`).find((t) => t.length <= 49) ?? o.titulo;
 const descripcionOficial = (o: Oficial) => `${o.titulo}: a quién llamar y lo que dicen las guías oficiales, copiado tal cual y con su fuente. Se lee sin internet.`;
-export const documentoOficial = (o: Oficial, d: Datos) => hoja(d, rutaFicha(o.id), `${o.titulo}: qué dicen las guías oficiales`, descripcionOficial(o), `<article>${cuerpoOficial(o)}</article>`, { copia: true });
-export const textosOficial = (o: Oficial) => [`${o.titulo}: qué dicen las guías oficiales`, descripcionOficial(o)] as const;
+export const documentoOficial = (o: Oficial, d: Datos) => hoja(d, rutaFicha(o.id), tituloOficial(o), descripcionOficial(o), `<article>${cuerpoOficial(o)}</article>`, { copia: true });
+export const textosOficial = (o: Oficial) => [tituloOficial(o), descripcionOficial(o)] as const;
 
 interface Datos { nonce: string; sitio: string; tarjeta: string }
 const llama = `<nav class="llama" aria-label="Llamar">${TELEFONOS.slice(0, 3).map((t) => `<a href="tel:${t.n}"><b>${t.n}</b>${esc(t.quien)}</a>`).join("")}</nav>`;

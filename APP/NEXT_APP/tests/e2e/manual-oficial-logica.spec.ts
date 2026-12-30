@@ -16,6 +16,10 @@ const doc = async () => cargarServidor<{ SOLO_OFICIAL: Oficial[]; documentoOfici
 test("las frases son las que se copiaron: para cambiar una hay que volver a la guía", () => {
     expect(OFICIALES).toHaveLength(13); expect(createHash("sha256").update(JSON.stringify(OFICIALES.map((o) => [o.id, o.partes, o.fuentes.map((f) => f.url)]))).digest("hex").slice(0, 16), "si cambió a propósito, scripts/manual/oficial.mjs la rehace desde los textos comprobados").toBe("cf200472ff972f0f");
 });
+test("el título de cada página nombra el tema entero y cabe en el buscador", async () => {
+    const { documentoOficial, SOLO_OFICIAL } = await doc();
+    for (const o of SOLO_OFICIAL) { const d = new JSDOM(documentoOficial(o, D)).window.document, t = d.title; expect(t, o.id).toContain(o.titulo); expect(t.length, t).toBeLessThanOrEqual(62); expect(d.querySelector('meta[name="description"]')!.getAttribute("content")!.length, o.id).toBeLessThanOrEqual(165); }
+});
 test("ninguna manda a llamar a un número de otro país, y arriba va uno de Chile", () => {
     for (const o of OFICIALES) { for (const t of [...frases(o), ...mio(o)]) expect(t, o.id).not.toMatch(/\b911\b|1-800|\b112\b|\b107\b/); if (o.id !== "agua-para-tomar") expect(o.llama.join(" "), o.id).toMatch(/\b131\b|\*4141|600 360 7777/); }
 });
