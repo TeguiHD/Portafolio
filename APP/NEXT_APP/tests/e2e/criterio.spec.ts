@@ -66,6 +66,7 @@ test.describe("buscador", () => {
 /** Revisa un sitio de mentira que no cumple 2 de 3 controles y sigue el enlace para pedir ayuda. */
 const pedirAyuda = async (page: Page) => {
     const control = (id: string, nombre: string, cumple: boolean) => ({ id, nombre, grupo: "seguridad", cumple, porQue: "", arreglo: "", pctIndice: null });
+    await page.route("**/api/tools/dominio", (r) => r.fulfill({ status: 503, json: { error: "Sin revisar en la prueba." } }));
     await page.route("**/api/indice/revisar", (r) => r.fulfill({ json: { url: "ejemplo.cl", urlFinal: "https://ejemplo.cl/", puntaje: 1, percentil: 3, sitiosIndice: 700, controles: [control("a", "HTTPS", true), control("b", "HSTS", false), control("c", "Idioma declarado", false)] } }));
     await page.goto("/indice-web-chilena/revisa-tu-sitio");
     await page.getByLabel("Dirección del sitio").fill("ejemplo.cl"); await page.getByRole("button", { name: "Revisar", exact: true }).click();

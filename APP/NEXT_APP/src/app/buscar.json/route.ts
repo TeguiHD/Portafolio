@@ -63,7 +63,7 @@ export function GET() {
         { t: "Modo escritorio", q: "El sitio en ventanas, como un computador", u: "/escritorio", g: "Páginas", k: "windows ventanas" },
         { t: "Portal de clientes", q: "Tu cotización, con la clave que te envié", u: "/cotizacion", g: "Páginas", k: "propuesta firmar" },
         { t: "Índice de la Web Chilena", q: "Sitios de instituciones públicas y universidades, medidos uno por uno", u: RUTA, g: "Páginas", k: "ranking municipalidades universidades ministerios" },
-        { t: "Revisa tu sitio", q: "Doce controles de seguridad para cualquier dirección", u: `${RUTA}/revisa-tu-sitio`, g: "Páginas", k: "seguridad https cabeceras" },
+        { t: "Revisa tu sitio", q: "Seguridad, correos falsos en tu nombre y dominios parecidos", u: `${RUTA}/revisa-tu-sitio`, g: "Páginas", k: "seguridad https cabeceras correo falso suplantar spf dmarc dkim dominio parecido imitan mi empresa" },
         { t: "DMARC en Chile", q: "Qué municipalidades protegen su correo de quien se hace pasar por ellas", u: `${RUTA}/dmarc`, g: "Páginas", k: "correo falso suplantar estafa phishing protege hospital spf dkim" },
         ...CATEGORIAS.map((c): Entrada => ({ t: `${c.plural} de Chile`, q: "Ranking de sus sitios", u: `${RUTA}/${c.ruta}`, g: "Índice web chilena" })),
         ...EDICION.sitios.map((s): Entrada => ({ t: s.nombre, u: `${RUTA}/${categoriaPorId(s.categoria)!.ruta}/${s.slug}`, g: "Índice web chilena" })),

@@ -24,6 +24,7 @@ const PUBLICAS: Record<string, string> = {
     "api/plan/salir": "cierra la sesión del plan en este navegador",
     "api/indice/revisar": "revisa un sitio público, con límite por IP",
     "api/tools/dns": "consulta DNS pública, con límite por IP",
+    "api/tools/dominio": "revisa el DNS de un dominio, con límite por visitante",
     "api/tools/regex-ai": "ayuda de regex, con límite por IP",
 };
 /** Rutas privadas con un método público. */

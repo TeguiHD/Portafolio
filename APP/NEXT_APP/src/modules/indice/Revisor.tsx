@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { recordarMotivo } from "@/lib/contacto/motivos";
 import { pedidoDeArreglo } from "@/lib/indice/pedido";
+import type { RevisionDominio } from "@/lib/tools/dominio-revision";
+import { TuNombre } from "./TuNombre";
 
 interface ControlRespuesta { id: string; nombre: string; grupo: "seguridad" | "basicos"; cumple: boolean; porQue: string; arreglo: string; pctIndice: number | null }
 interface Respuesta { url: string; urlFinal: string; puntaje: number; percentil: number; sitiosIndice: number; controles: ControlRespuesta[] }
@@ -17,12 +19,25 @@ const sitio = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, ""
 export function Revisor() {
     const id = useId();
     const [url, setUrl] = useState(""), [cargando, setCargando] = useState(false), [error, setError] = useState(""), [r, setR] = useState<Respuesta | null>(null);
+    const [nombre, setNombre] = useState<RevisionDominio | "esperando" | { error: string } | null>(null), vuelta = useRef(0);
     const resultado = useRef<HTMLDivElement>(null);
+
+    /** Va por su lado: si el sitio no abre, igual se sabe si pueden usar su nombre. */
+    async function revisarNombre(dominio: string) {
+        const esta = ++vuelta.current; setNombre("esperando");
+        let dice: RevisionDominio | { error: string } = { error: "No hubo conexión. Revisa tu internet y prueba de nuevo." };
+        try {
+            const res = await fetch("/api/tools/dominio", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ dominio }) });
+            const datos = await res.json().catch(() => null);
+            dice = res.ok && datos ? (datos as RevisionDominio) : { error: datos?.error ?? "No se pudo revisar el dominio. Prueba de nuevo." };
+        } catch { /* queda el aviso de conexión */ }
+        if (esta === vuelta.current) setNombre(dice);
+    }
 
     async function revisar(e: React.FormEvent) {
         e.preventDefault();
         if (!url.trim() || cargando) return;
-        setCargando(true); setError(""); setR(null);
+        setCargando(true); setError(""); setR(null); void revisarNombre(url);
         try {
             const res = await fetch("/api/indice/revisar", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url }) });
             const datos = await res.json().catch(() => null);
@@ -69,11 +84,14 @@ export function Revisor() {
                     </ul>
                     {fallas.length > 0 && <p className="ix-pedir"><Link className="boton lleno" href="/contacto#hablemos-arreglar" onClick={() => recordarMotivo("arreglar", pedidoDeArreglo(sitio(r.urlFinal), fallas.map((c) => c.nombre), r.controles.length))}>Pedir ayuda para arreglarlo</Link></p>}
                     <p className="ix-enlaces">
-                        <a className="enlace-ir" href={`/herramientas/dns?dominio=${encodeURIComponent(new URL(r.urlFinal).hostname.replace(/^www\./, ""))}&ver=correo`}>Revisar el correo de este dominio</a>
                         <a className="enlace-ir" href={`https://pagespeed.web.dev/analysis?url=${encodeURIComponent(r.urlFinal)}&form_factor=mobile`} target="_blank" rel="noopener noreferrer">Medir velocidad y accesibilidad en PageSpeed Insights</a>
                     </p>
                 </div>
             )}
+            {nombre && <div className="ix-nombre" aria-busy={nombre === "esperando"}>
+                {nombre === "esperando" ? <p role="status" className="ix-nombre-nada">Buscando quién podría usar tu nombre…</p>
+                    : "error" in nombre ? <p role="status" className="ix-nombre-nada">{nombre.error}</p> : <TuNombre r={nombre} id={id} />}
+            </div>}
         </div>
     );
 }

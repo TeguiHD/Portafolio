@@ -13,7 +13,7 @@ import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
     title: { absolute: "Revisa la seguridad de tu sitio web, gratis | devnico.cl" },
-    description: "Revisa gratis doce controles de tu sitio: HTTPS, HSTS, CSP, protección contra marcos, idioma, título y más, y compáralo con los sitios públicos de Chile.",
+    description: "Revisa gratis doce controles de tu sitio, si pueden mandar correos falsos en tu nombre y qué dominios parecidos al tuyo ya existen.",
     alternates: { canonical: `${RUTA}/revisa-tu-sitio` },
     ...compartir({ titulo: "Revisa la seguridad básica de tu sitio", descripcion: "Doce controles gratis para cualquier dirección, comparados con los sitios públicos de Chile.", ruta: `${RUTA}/revisa-tu-sitio`, tarjeta: "indice" }),
 };
@@ -30,8 +30,7 @@ export default function RevisaTuSitio() {
                     <Vista className="ancho">
                         <h1 id="ix-titulo"><span className="linea-r"><span>Revisa tu sitio</span></span></h1>
                         <p className="ix-respuesta" data-sube="">
-                            Los mismos doce controles del Índice de la Web Chilena (seguridad básica y lo esencial del HTML), sobre el sitio que escribas, y cómo queda frente a los del índice.
-                            Se revisa la página que escribas, tal como la entrega el servidor. No hace falta registrarse.
+                            Doce controles de seguridad y de HTML, comparados con los sitios públicos de Chile. También si pueden mandar correos falsos en tu nombre y qué dominios parecidos al tuyo ya existen. Sin registrarse.
                         </p>
                     </Vista>
                 </section>

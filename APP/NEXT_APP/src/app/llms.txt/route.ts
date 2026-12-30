@@ -51,7 +51,7 @@ ${conjunto.description} Datos abiertos (CC BY 4.0), con metodología pública:
 
 - [${TITULO_INDICE}](${SITE_URL}${RUTA}): hallazgos, ranking por tipo de institución y una ficha por sitio.
 - [Metodología](${SITE_URL}${RUTA}/metodologia) · [CSV](${SITE_URL}${urlDatos("csv")}) · [JSON](${SITE_URL}${urlDatos("json")})
-- [Revisa tu sitio](${SITE_URL}${RUTA}/revisa-tu-sitio): los mismos doce controles sobre cualquier sitio.
+- [Revisa tu sitio](${SITE_URL}${RUTA}/revisa-tu-sitio): los mismos doce controles sobre cualquier sitio, si pueden mandar correos falsos en su nombre (SPF, DMARC, DKIM, DNSSEC) y qué dominios parecidos ya existen.
 - [Un mes después](${SITE_URL}${RUTA}/prensa#ix-correo): ${textosSeguimiento(CORREO, "").explica}
 - Cómo citarlo: ${citaIndice()}
 
