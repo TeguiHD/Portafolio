@@ -113,20 +113,3 @@ export function esquinas(la: number, lo: number): [punto: number, peso: number][
     const y = Math.min(NY - 1, Math.max(0, (90 - la) / GRADO)), x = (((lo % 360) + 360) % 360) / GRADO, y0 = Math.min(NY - 2, Math.floor(y)), x0 = Math.floor(x) % NX, x1 = (x0 + 1) % NX, fy = y - y0, fx = x - Math.floor(x);
     return [[y0 * NX + x0, (1 - fy) * (1 - fx)], [y0 * NX + x1, (1 - fy) * fx], [(y0 + 1) * NX + x0, fy * (1 - fx)], [(y0 + 1) * NX + x1, fy * fx]];
 }
-
-export interface Hora { hora: number; temperatura: number; este: number; norte: number; lluvia: number; nubes: number; nieve: boolean }
-/** La serie de un lugar, promediando las esquinas según cuán cerca están. `trozos` va en el orden de `esquinas`. */
-export function serie(trozos: readonly Uint8Array[], pesos: readonly number[], desde: number): Hora[] {
-    const v = trozos.map((b) => { if (b.length !== POR_PUNTO) throw new Error("tiempo.bin: punto cortado"); return new DataView(b.buffer, b.byteOffset, b.byteLength); });
-    const suma = (lee: (d: DataView) => number) => v.reduce((s, d, i) => s + lee(d) * pesos[i]!, 0);
-    return Array.from({ length: PASOS }, (_, k) => {
-        const o = k * POR_PASO;
-        return { hora: desde + k * TRAMO, temperatura: suma((d) => d.getInt16(o)) / 10, este: suma((d) => d.getInt8(o + 2)), norte: suma((d) => d.getInt8(o + 3)), lluvia: suma((d) => sacaLluvia(d.getUint8(o + 4))), nubes: suma((d) => d.getUint8(o + 5) & 127), nieve: suma((d) => d.getUint8(o + 5) >> 7) >= 0.5 };
-    });
-}
-/** Entre dos horas del modelo, en línea recta. La lluvia no se interpola: es la del tramo en que cae ese momento. */
-export function enElMomento(s: readonly Hora[], ms: number): Hora | null {
-    const k = (ms - (s[0]?.hora ?? NaN)) / TRAMO; if (!(k >= 0) || k > s.length - 1) return null;
-    const i = Math.min(s.length - 2, Math.floor(k)), a = s[i]!, b = s[i + 1]!, f = k - i, entre2 = (q: "temperatura" | "este" | "norte" | "nubes") => a[q] + (b[q] - a[q]) * f;
-    return { hora: ms, temperatura: entre2("temperatura"), este: entre2("este"), norte: entre2("norte"), nubes: entre2("nubes"), lluvia: b.lluvia, nieve: b.nieve };
-}
