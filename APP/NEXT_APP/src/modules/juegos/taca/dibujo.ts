@@ -13,6 +13,8 @@ const EQUIPO = ["#12a594", "#ef5a2f"] as const;
 const MUEBLE: Record<string, string> = { base: "#1d3a63", navidad: "#8e1f2f", "anio-nuevo": "#22306b", "fiestas-patrias": "#1b4a97", halloween: "#4b2f74", pascua: "#2f7f78", "san-valentin": "#9c2f55" };
 const lin = (h: string): V3 => [1, 3, 5].map((i) => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2) as V3;
 const mm = (v: number) => v / 1000;
+/** Los monos de cada barra para el sombreador, de a cinco (un 9 es un puesto vacío): el barniz de la cancha los refleja. */
+const HOMBRES = BARRAS.flatMap((b) => Array.from({ length: 5 }, (_, i) => (b.monos[i] === undefined ? 9 : mm(b.monos[i]!)).toFixed(4)));
 
 const CABEZA = `#version 300 es
 precision highp float; precision highp int; uniform mat4 uVP; uniform vec3 uOjo; uniform float uDia;
@@ -39,7 +41,7 @@ void main(){ mover(); gl_Position = uVP * vec4(vP, 1.); }`;
 const FS_SOMBRA = `${CABEZA} void main(){}`;
 const FS = `${CABEZA}
 in vec3 vP; in vec3 vN; in vec3 vL; flat in int vM; flat in float vE; out vec4 sale;
-uniform mat4 uLuz; uniform vec3 uFoco, uEquipo[2], uMueble; uniform highp sampler2DShadow uMapa; uniform float uPaso;
+uniform mat4 uLuz; uniform vec4 uBarra[8]; uniform vec3 uFoco, uEquipo[2], uMueble; uniform highp sampler2DShadow uMapa; uniform float uPaso;
 float azar(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ruido(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(azar(i), azar(i + vec2(1, 0)), f.x), mix(azar(i + vec2(0, 1)), azar(i + vec2(1, 1)), f.x), f.y); }
 vec3 revelar(vec3 c){ c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14); return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
@@ -49,6 +51,25 @@ vec3 sala(vec3 r, float nitido){
   c += mix(vec3(.05, .028, .012), vec3(.1, .08, .06), uDia) * exp(-pow((r.z - .06) * 7., 2.));
   if (r.z > .04) { vec2 q = abs(r.xy / r.z - vec2(-.1, -.22)) - vec2(.62, .2); float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.); c += vec3(1., .95, .86) * smoothstep(.16 / nitido, -.05, d) * mix(3.4, 2.6, uDia); }
   return c;
+}
+float cae(vec3 p){ vec3 d = uFoco - p; return 3.1 / (.55 + dot(d, d) * .62); }
+/* Lo que ve una barra cromada: arriba el techo, abajo la cancha, la madera o el piso. El contraste entre los dos es lo que la hace ver de metal. */
+vec3 cromo(vec3 p, vec3 r){
+  if (r.z > 0.) { float k = smoothstep(.05, 1., r.z); return mix(mix(vec3(.006, .008, .014), vec3(.1, .1, .1), uDia), mix(vec3(.1, .12, .17), vec3(.78, .82, .86), uDia), k * k); }
+  vec2 h = p.xy + r.xy * (p.z / max(-r.z, .04)), a = abs(h) - vec2(${mm(MX).toFixed(3)}, ${mm(MY).toFixed(3)}); float fuera = max(a.x - .14, a.y - .036);
+  vec3 c = mix(vec3(.2, .09, .035), vec3(.03, .17, .068), smoothstep(.004, -.004, max(a.x, a.y))) * cae(vec3(h, 0.)); return mix(c, mix(vec3(.012, .009, .008), vec3(.3, .25, .2), uDia), smoothstep(-.004, .004, fuera)) * .72;
+}
+/* La cancha es una tabla barnizada: cada mono se ve parado de cabeza bajo sus pies. Solo se mira la barra más cercana. */
+const float HOMBRES[40] = float[40](${HOMBRES.join(", ")});
+vec4 parados(vec2 p, vec3 r){
+  int k = int(clamp(floor((p.x + .6) / .15), 0., 7.)); vec4 b = uBarra[k], s = vec4(0.); float rr = max(dot(r.xy, r.xy), 1e-4); vec3 eq = uEquipo[b.w < 0. ? 1 : 0];
+  for (int i = 0; i < 5; i++) {
+    vec2 w = vec2(b.x, b.y + HOMBRES[k * 5 + i]) - p; float t = dot(w, r.xy) / rr, z = r.z * t - ${EJE.toFixed(4)}; if (t <= 0. || z > .066) continue;
+    // Borroso, como en una tabla con años de uso: el color del equipo manda y el pantalón apenas aclara. La barra girada inclina también el reflejo.
+    w.x -= z * b.z; vec3 c = mix(mix(eq, vec3(.62), .55 * smoothstep(.017, .004, abs(z + .032))), vec3(.05, .032, .022), smoothstep(.024, .05, z));
+    s = mix(s, vec4(c, 1.), smoothstep(.02, .002, abs(w.x * r.y - w.y * r.x) / sqrt(rr)) * smoothstep(.16, .0, t));
+  }
+  return s;
 }
 const vec2 P[8] = vec2[8](vec2(-.33, -.93), vec2(.52, -.78), vec2(.95, -.12), vec2(.31, -.21), vec2(-.72, -.28), vec2(-.42, .48), vec2(.18, .86), vec2(.78, .56));
 float sombra(vec3 p, vec3 n){
@@ -76,6 +97,7 @@ void main(){
     vec2 a = vec2(abs(p.x), p.y); float l = raya(marco(p, vec2(584., 324.)), 2.2); l = max(l, raya(p.x, 2.2) * step(a.y, 324.) * step(-324., p.y)); l = max(l, raya(length(p) - 96., 2.2)); l = max(l, smoothstep(9., 7.5, length(p)));
     l = max(l, raya(marco(a - vec2(584., 0.), vec2(168., 205.)), 2.2) * step(a.x, 585.)); l = max(l, raya(length(a - vec2(478., 0.)) - 104., 2.2) * step(a.x, 416.)); l = max(l, smoothstep(7., 5.5, length(a - vec2(478., 0.))));
     c = mix(c, vec3(.72, .78, .7), l * .82 * step(a.x, 586.)); if (a.x > ${MX}.) c *= .25;
+    vec4 e = parados(vP.xy, reflect(-v, n)); c = mix(c, e.rgb * .75, e.a * .24);
     brillo = .3; nitido = .55; tapado = mix(.55, 1., smoothstep(0., 34., ${MY}. - abs(p.y))) * mix(.6, 1., smoothstep(0., 34., abs(abs(p.x) - ${MX}.)));
   } else if (vM == ${M.muro}) { c = vec3(.72, .7, .64); brillo = .2; tapado = mix(.55, 1., smoothstep(0., .03, vP.z)); }
   else if (vM == ${M.madera}) {
@@ -85,18 +107,19 @@ void main(){
   } else if (vM == ${M.hueco}) { c = vec3(.012); brillo = 0.; }
   else if (vM == ${M.pata}) { c = uMueble * .6; brillo = .2; }
   else if (vM == ${M.piso}) {
-    float t = floor(vP.y / .19), l = ruido(vec2(vP.x * 1.4 + t * 7.3, vP.y * 46.)); vec2 j = abs(fract(vec2(vP.x * .55 + azar(vec2(t, 3.)), vP.y / .19)) - .5);
+    float t = floor(vP.y / .19), l = ruido(vec2(vP.x * 3.1 + t * 7.3, vP.y * 64.)) * .55 + ruido(vec2(vP.x * 9. + t * 3.1, vP.y * 210.)) * .45; vec2 j = abs(fract(vec2(vP.x * .55 + azar(vec2(t, 3.)), vP.y / .19)) - .5);
     c = mix(vec3(.05, .032, .022), vec3(.34, .24, .16), uDia) * (.72 + .5 * l) * (.86 + .28 * azar(vec2(t, 9.))); c *= mix(.5, 1., smoothstep(.5, .485, j.y)); vec2 f = max(abs(vP.xy) - vec2(.62, .32), 0.); c *= mix(.2, 1., smoothstep(-.05, .8, length(f)));
     vec3 fondo = mix(vec3(.0065, .009, .016), vec3(.42, .37, .31), uDia); float q = 1.6 / (.7 + dot(vP - uFoco, vP - uFoco) * .8); sale = vec4(revelar(mix(c * (q + mix(.25, 1.35, uDia)), fondo, smoothstep(1., 3.2, length(vP.xy * vec2(.62, 1.))))), 1.); return;
   }
   vec3 d = uFoco - vP; float q = dot(d, d); d /= sqrt(q); float nl = max(dot(n, d), 0.), s = nl > 0. ? sombra(vP, n) : 0.;
-  // El foco, el rebote verde de la cancha y la luz de la sala.
-  vec3 luz = vec3(1., .95, .87) * nl * s * 3.1 / (.55 + q * .62);
+  // El foco cuelga sobre el centro: hacia las esquinas y afuera de la mesa cae, más de noche que de día. Después, el rebote de la cancha y la sala.
+  float cono = mix(smoothstep(.62, .97, d.z), 1., .45 + .4 * uDia); vec3 luz = vec3(1., .95, .87) * nl * s * cono * 3.5 / (.55 + q * .62);
   luz += mix(vec3(.10, .125, .19), vec3(.62, .64, .66), uDia) * (.62 + .38 * n.z) * tapado; luz += vec3(.03, .09, .04) * max(-n.z, 0.) * (.5 + uDia) + vec3(.09, .07, .05) * max(dot(n, vec3(.2, .92, .3)), 0.);
-  vec3 r = reflect(-v, n); float fr = pow(1. - max(dot(n, v), 0.), 5.); vec3 e = sala(r, nitido);
-  vec3 color = metal > .5 ? c * e * (.45 + .55 * tapado) * 1.05 + luz * c * .12 : c * luz + e * (.035 + .9 * fr) * brillo * mix(.35, 1., s) * tapado;
-  // El brillo del foco.
-  vec3 h = normalize(d + v); color += vec3(1., .95, .87) * pow(max(dot(n, h), 0.), mix(26., 190., brillo)) * s * brillo * nl * mix(.35, 1.4, metal);
+  vec3 r = reflect(-v, n); float fr = pow(1. - max(dot(n, v), 0.), 5.); vec3 e = metal > .5 ? cromo(vP, r) : sala(r, nitido), h = normalize(d + v);
+  vec3 color = metal > .5 ? c * e * 1.35 + luz * c * .06 : c * luz + e * (.035 + .9 * fr) * brillo * mix(.35, 1., s) * tapado;
+  // El brillo del foco. En una barra pulida al torno es una raya fina a todo el largo; en lo demás, un punto.
+  if (metal > .5) { float a = max(dot(normalize(h.xz + vec2(0., 1e-4)), n.xz), 0.); color += vec3(1., .96, .9) * (pow(a, 260.) * 2.6 + pow(a, 28.) * .22) * (.3 + .7 * s) * cono; }
+  else color += vec3(1., .95, .87) * pow(max(dot(n, h), 0.), mix(26., 190., brillo)) * s * brillo * nl * .35;
   sale = vec4(revelar(color * mix(1., .86, uDia)), 1.);
 }`;
 /* Sombras de contacto, la estela y las luces de la cancha: triángulos con color, que se apagan hacia el borde. */
