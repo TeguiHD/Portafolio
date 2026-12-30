@@ -54,7 +54,7 @@ function deLejos({ clientWidth: w, clientHeight: h }: HTMLElement): { la: number
 }
 const CON_HORA: readonly Ver[] = ["viento", "temperatura", "lluvia"];
 /** Cuánto color lleva la comuna más afectada. En la luz la medida la da el círculo: una comuna enorme con pocos cortes no debe verse peor. */
-const RELLENO: Record<Indicador, number> = { fuego: 0.5, aire: 0.5, rios: 0.4, sismos: 0.3, luz: 0.08, viento: 0, temperatura: 0, lluvia: 0 };
+const RELLENO: Record<Indicador, number> = { fuego: 0.5, aire: 0.5, rios: 0.4, sismos: 0.3, luz: 0.08, aeropuertos: 0, viento: 0, temperatura: 0, lluvia: 0 };
 const RAMPAS: Partial<Record<Ver, Escala>> = {
     temperatura: { rampa: RAMPA_TEMPERATURA, desde: -10, hasta: 38, marcas: [-10, 0, 10, 20, 30], unidad: "°" },
     lluvia: { rampa: RAMPA_LLUVIA, desde: 0, hasta: 40, marcas: [0, 10, 20, 30, 40], unidad: " mm" },

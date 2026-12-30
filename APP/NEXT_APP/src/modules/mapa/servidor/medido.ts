@@ -31,7 +31,7 @@ export function leerVista(informe: string): { ve?: number; te?: number } {
     else if (metros) sale.ve = +metros >= 9999 ? LEJOS : +metros;
     else if (/(?:^|\s)\d{1,3}KM(?=\s|$)/.test(tras)) sale.ve = Math.min(LEJOS, +/(?:^|\s)(\d{1,3})KM(?=\s|$)/.exec(tras)![1]! * 1000);
     else if (millas && millas[4] !== "0") sale.ve = Math.min(LEJOS, Math.round(((+(millas[2] ?? 0) + +millas[3]! / +(millas[4] ?? 1)) * MILLA) / 10) * 10);
-    const capas = [...tras.matchAll(/(?:^|\s)(?:BKN|OVC|VV)(\d{3})/g)].map((m) => +m[1]! * 100 * PIE);
+    const capas = [...tras.matchAll(/(?:^|\s)(?:BKN|OVC|VV)(\d{3})(?!\d)/g)].map((m) => +m[1]! * 100 * PIE);
     if (capas.length) sale.te = Math.round(Math.min(...capas) / 10) * 10;
     return sale;
 }
