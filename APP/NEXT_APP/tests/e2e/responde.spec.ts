@@ -37,7 +37,7 @@ test("/en: qué hago, cómo comprobarlo y lo último que falló", async ({ page 
     await page.setViewportSize({ width: 1280, height: 860 });
     // La fila entera del trabajo es el enlace: se toca la foto y no solo el título.
     const foto = page.locator(".en-trabajo li").nth(1).locator("img"); await foto.scrollIntoViewIfNeeded();
-    await foto.click({ force: true }); await expect(page).toHaveURL(/\/sobre-mi$/);
+    await foto.click({ force: true }); await expect(page).toHaveURL(/\/servicios\/sistemas-internos(#sv-caso)?$/);
     expect(errores).toEqual([]);
 });
 

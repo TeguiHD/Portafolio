@@ -58,7 +58,9 @@ test("lo primero después de la respuesta es el caso real, con sus pantallas", a
     for (const s of SERVICIOS) {
         await page.goto(`/servicios/${s.slug}`);
         expect(await page.locator("main > section").evaluateAll((l) => l.map((x) => x.id)), s.slug).toEqual(expect.arrayContaining(["inicio", "sv-caso"]));
-        expect(await page.locator("main > section").nth(1).getAttribute("id"), s.slug).toBe("sv-caso");
+        // En sistemas internos hay uno que se puede usar, y va antes que las capturas del caso.
+        const orden = s.slug === "sistemas-internos" ? ["sv-pruebalo", "sv-caso"] : ["sv-caso"];
+        expect((await page.locator("main > section").evaluateAll((l) => l.map((x) => x.id))).slice(1, 1 + orden.length), s.slug).toEqual(orden);
         const foto = page.locator(".sv-capturas img").first(); await foto.scrollIntoViewIfNeeded();
         await expect.poll(() => foto.evaluate((e: HTMLImageElement) => e.naturalWidth), { message: s.slug }).toBeGreaterThan(300);
         if (s.slug === "sistemas-internos") { await expect(foto).toHaveAttribute("alt", /datos inventados/); await expect(page.locator("#sv-caso")).toContainText("datos inventados"); }
