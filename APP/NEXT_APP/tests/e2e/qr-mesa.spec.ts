@@ -97,7 +97,7 @@ test("la línea de abajo agranda la imagen sin tapar el código, y el tamaño pa
     await bajar(page).click();
     const { texto, w, h } = await escanear(page, await readFile(await (await espera).path()));
     expect([texto, w, h]).toEqual(["https://devnico.cl", 512, 568]);
-    const pared = async () => Number((await page.locator(".qr-imprimir dl > div", { hasText: "En una pared" }).locator("dd").innerText()).replace(" cm", "").replace(",", "."));
+    const pared = async () => Number((await page.locator(".qr-imprimir dl > div", { hasText: "En una pared" }).locator("dd").innerText()).replace(/\s*cm/, "").replace(",", "."));
     const antes = await pared();
     await page.getByLabel("Enlace", { exact: true }).fill(`https://devnico.cl/${"a".repeat(300)}`);
     await expect.poll(pared).toBeGreaterThan(antes);

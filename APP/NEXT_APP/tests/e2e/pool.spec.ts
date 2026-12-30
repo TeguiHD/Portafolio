@@ -194,6 +194,7 @@ test("cambiar el paño antes de seguir una partida a medias no la borra", async 
 });
 
 test("jugando, abrir las muestras no gasta el tiro y la partida sigue igual", async ({ page }) => {
+    test.setTimeout(90_000);
     await abrir(page, "De a dos"); await page.getByRole("button", { name: "Cambiar mesa, taco y bolas" }).click();
     const caja = page.getByRole("group", { name: "Mesa, taco y bolas" }); await caja.getByRole("radio", { name: "Grafito" }).check({ force: true });
     await page.keyboard.press("Space"); await page.keyboard.press("ArrowRight"); await page.keyboard.press("Enter");

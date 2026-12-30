@@ -14,6 +14,9 @@ async function sinRuido(page: Page) {
     await page.route("**/api/analytics**", (r) => r.fulfill({ status: 204 }));
 }
 
+/** React ya tomó el tablero: antes, una flecha no llega a nadie (un clic sí, lo guarda la página). */
+const despierto = (page: Page) => page.waitForFunction(() => Object.keys(document.querySelector(".ct-columna") ?? {}).some((k) => k.startsWith("__reactProps")));
+
 async function esperarTurno(page: Page) {
     await expect(page.locator(".pt-estado")).toHaveText(/Te toca|Ganaste|Ganó el bot|Empate/, { timeout: 5000 });
 }
@@ -59,6 +62,7 @@ test.describe("cuatro en línea", () => {
         await expect(columna(page, 4)).toHaveAccessibleName("Columna 4, quedan 6 espacios");
         const tablero = page.getByRole("toolbar", { name: /tablero/i });
         await expect(tablero.locator('[tabindex="0"]')).toHaveCount(1);
+        await despierto(page);
         await tablero.locator('[tabindex="0"]').focus();
         await page.keyboard.press("Home");
         await expect(columna(page, 1)).toBeFocused();

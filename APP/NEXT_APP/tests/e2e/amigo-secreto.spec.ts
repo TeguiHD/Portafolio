@@ -80,18 +80,19 @@ test.describe("amigo secreto: API", () => {
 
     test("validación: nombres repetidos, cuerpo que no es JSON y sorteo imposible no crean nada", async () => {
         const quien = await persona();
-        const antes = sql('SELECT count(*) FROM "SecretSantaGroup"');
-        const repetido = await quien.post(`${API}/grupos`, { data: grupoDePrueba({ nombres: ["Ana", "ana", "Carla"] }) });
+        // Con nombre propio: la suite del chat crea grupos en la misma base mientras corre esta.
+        const nombre = `Sin crear ${Date.now()}`;
+        const repetido = await quien.post(`${API}/grupos`, { data: grupoDePrueba({ nombre, nombres: ["Ana", "ana", "Carla"] }) });
         expect(repetido.status()).toBe(400);
         expect(await repetido.json()).toMatchObject({ campo: "nombres", error: expect.stringContaining("Ana") });
         expect((await quien.post(`${API}/grupos`, { headers: { "content-type": "application/json" }, data: "esto no es json" })).status()).toBe(400);
-        const sinDestino = await quien.post(`${API}/grupos`, { data: grupoDePrueba({ nombres: ["Ana", "Benja", "Carla"], exclusiones: [[0, 1], [0, 2]] }) });
+        const sinDestino = await quien.post(`${API}/grupos`, { data: grupoDePrueba({ nombre, nombres: ["Ana", "Benja", "Carla"], exclusiones: [[0, 1], [0, 2]] }) });
         expect(sinDestino.status()).toBe(422);
         expect(await sinDestino.json()).toMatchObject({ campo: "exclusiones", sinDestino: "Ana", error: expect.stringContaining("Ana") });
-        const imposible = await quien.post(`${API}/grupos`, { data: grupoDePrueba({ nombres: ["Ana", "Benja", "Carla"], exclusiones: [[0, 1]] }) });
+        const imposible = await quien.post(`${API}/grupos`, { data: grupoDePrueba({ nombre, nombres: ["Ana", "Benja", "Carla"], exclusiones: [[0, 1]] }) });
         expect(imposible.status()).toBe(422);
         expect(await imposible.json()).toMatchObject({ campo: "exclusiones", sinDestino: null });
-        expect(sql('SELECT count(*) FROM "SecretSantaGroup"')).toBe(antes);
+        expect(sql(`SELECT count(*) FROM "SecretSantaGroup" WHERE name = '${nombre}'`)).toBe("0");
     });
 
     test("cada quien ve lo suyo: el participante a quién le regala, el organizador los enlaces y nunca el sorteo", async () => {
