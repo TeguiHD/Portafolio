@@ -35,5 +35,8 @@ test("cabe en 320 px con nombres largos", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await revisa(page, { json: { ...HALLADO, parecidos: [{ dominio: "un-nombre-muy-largo-para-una-empresa-que-vende-de-todo.com", motivo: "otra terminación", mismosServidores: false }] } });
     await expect(page.locator(".ix-parecidos li")).toBeVisible();
+    // Una cosa debajo de otra y a todo el ancho: la portada pone sus secciones en fila y la lista salía aplastada.
+    for (const ancho of [320, 1280]) { await page.setViewportSize({ width: ancho, height: 800 }); expect(await page.locator(".ix-nombre section").evaluateAll((s) => s.every((x) => { const h = [...x.children].map((e) => e.getBoundingClientRect()); return h.every((r, i) => !i || (r.top >= h[i - 1]!.bottom - 1 && Math.abs(r.left - h[0]!.left) < 2)); }))).toBe(true); }
+    await page.setViewportSize({ width: 320, height: 640 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 });

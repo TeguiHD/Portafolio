@@ -142,7 +142,7 @@
 .ix-marca { width: 22px; height: 22px; margin-top: 1px; border-radius: 50%; }
 .ix-controles li[data-ok="si"] .ix-marca { background: var(--dato); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='white'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' stroke='black' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask-mode: luminance; }
 .ix-controles li[data-ok="no"] .ix-marca { border: 2px solid var(--an-bajo); }
-.ix-estado { margin-left: 6px; color: var(--mut); font-size: 14px; }
+.ix-estado { margin-left: 6px; color: var(--mut); font-size: 14px; white-space: nowrap; }
 .ix-controles li[data-ok="no"] .ix-estado { color: var(--txt); }
 .ix-arreglo, .ix-comparado { margin-top: 6px !important; max-width: 68ch; color: var(--mut); font-size: 15px; line-height: 1.6; }
 .ix-comparado { font-size: 13.5px; }
@@ -167,7 +167,9 @@
 .ix-revisor-total b { color: var(--txt); font-size: clamp(56px, calc(8vw / var(--z, 1)), 96px); font-weight: 800; letter-spacing: -.025em; line-height: 1; margin-right: 6px; }
 .ix-revisor-comparado { margin: 10px 0 26px; font-size: 17px; overflow-wrap: anywhere; }
 .ix-nombre { margin-top: 64px; }
-.ix-nombre section + section { margin-top: 64px; }
+/* En las páginas con esta portada, una sección va en fila y con mucho aire. Aquí va una cosa debajo de otra. */
+.ix .ix-nombre section { display: block; min-height: 0; padding: 0; }
+.ix .ix-nombre section + section { margin-top: 64px; }
 .ix .ix-nombre h2 { font-size: clamp(26px, calc(3vw / var(--z, 1)), 38px); line-height: 1.1; }
 .ix-nombre-dice { margin: 14px 0 24px; max-width: 62ch; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
 .ix-nombre-nada { margin: 0; max-width: 62ch; color: var(--mut); font-size: 17px; }
