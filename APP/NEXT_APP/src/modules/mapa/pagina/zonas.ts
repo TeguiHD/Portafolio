@@ -64,6 +64,8 @@ export function zonasDe(id: Indicador, d: Datos, c: Comunas, centros: Centros, a
             regla = "Con clientes sin luz";
             for (const [k, n] of d.luz.comunas) pon(k, n, `${num(n)} ${n === 1 ? "cliente" : "clientes"}`);
             break;
+        // Lo que se mide en una pista no describe la comuna entera.
+        case "aeropuertos": return null;
         case "rios":
             if (!d.rios) return null;
             regla = "Con una estación en alerta";

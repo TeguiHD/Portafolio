@@ -14,7 +14,7 @@ import { Indicadores, type Linea } from "./Indicadores";
 import { Lista, type Renglon } from "./Lista";
 import { desproyecta, Lienzo, proyecta, type Pintura } from "./lienzo";
 import { lee, nodosDeChile, type Contorno } from "./malla";
-import { pintaAire, pintaCampo, pintaFlechas, pintaFuego, pintaLuz, pintaMarca, pintaRios, pintaSismos, RAMPA_LLUVIA, RAMPA_TEMPERATURA, type Centros } from "./pinturas";
+import { pintaAeropuertos, pintaAire, pintaCampo, pintaFlechas, pintaFuego, pintaLuz, pintaMarca, pintaRios, pintaSismos, RAMPA_LLUVIA, RAMPA_TEMPERATURA, type Centros } from "./pinturas";
 import { Compartir } from "@/components/Compartir";
 import { diceUbicacion, LEJOS_M } from "@/lib/ubicacion";
 import { SinUbicacion, useUbicacion } from "@/modules/emergencia/Ubicame";
@@ -28,7 +28,7 @@ import { fuenteDe, ORIGENES } from "./fuentes";
 import { diceEsquina } from "../esquina";
 import { CallesAfuera } from "./propias";
 import { DE_CERCA, escribeEnlace, escribePunto, leeEnlace, type Ver } from "./enlace";
-import { deMediciones, dePronostico, hace, marcasDe, marcasDeTodo, SISMO_TODO, TONO, type Marca } from "./marcas";
+import { deAeropuertos, deMediciones, dePronostico, hace, marcasDe, marcasDeTodo, SISMO_TODO, TONO, type Marca } from "./marcas";
 import { Latido } from "./latido";
 import { costaDe, Notas } from "./notas";
 import { NOMBRES_MUNDO, type VerMundo } from "./planeta/filas";
@@ -60,9 +60,9 @@ const RAMPAS: Partial<Record<Ver, Escala>> = {
     lluvia: { rampa: RAMPA_LLUVIA, desde: 0, hasta: 40, marcas: [0, 10, 20, 30, 40], unidad: " mm" },
 };
 /** Primero lo que ocurre, después el tiempo. */
-const ORDEN: readonly Indicador[] = ["fuego", "sismos", "luz", "rios", "aire", "temperatura", "viento", "lluvia"];
+const ORDEN: readonly Indicador[] = ["fuego", "sismos", "luz", "rios", "aire", "temperatura", "viento", "lluvia", "aeropuertos"];
 /** Lo que se cuenta uno por uno: cada marca es un hecho, con su ficha. */
-const HECHOS: readonly Ver[] = ["fuego", "sismos", "luz", "rios", "aire"];
+const HECHOS: readonly Ver[] = ["fuego", "sismos", "luz", "rios", "aire", "aeropuertos"];
 const ahoraMin = () => Math.floor(Date.now() / 60_000);
 /** El minuto que corre: lo que dice «hace 5 min» no puede quedarse pegado. En el servidor todavía no hay hora. */
 const useAhora = () => useSyncExternalStore((f) => { const r = setInterval(f, 10_000); return () => clearInterval(r); }, ahoraMin, () => 0);
@@ -197,6 +197,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
         if (ver === "sismos") return hoy.sismos ? [pintaSismos(hoy.sismos.sismos, ahora)] : [];
         if (ver === "aire") return hoy.aire ? [pintaAire(hoy.aire, norma)] : [];
         if (ver === "luz") return hoy.luz ? [pintaLuz(hoy.luz, porCodigo)] : [];
+        if (ver === "aeropuertos") return hoy.medido ? [pintaAeropuertos(deAeropuertos(hoy))] : [];
         if (ver === "rios") return hoy.rios ? [pintaRios(hoy.rios.alertas)] : [];
         if (!elegido || elegido.canales !== (ver === "viento" ? 2 : 1)) return [];
         if (ver === "viento") return quieto ? [pintaFlechas(elegido)] : [];

@@ -116,6 +116,20 @@ export function pintaRios(alertas: readonly Rio[]): Pintura {
     };
 }
 
+/** Con poca vista, el avión lleno; el resto, un punto; el que no la mide, un aro. */
+export function pintaAeropuertos(l: readonly { la: number; lo: number; que: "poca" | "bien" | "no" }[]): Pintura {
+    const orden = l.toSorted((a, b) => Number(a.que === "poca") - Number(b.que === "poca"));
+    return {
+        ocupa: (m) => orden.map((x) => caja(...m.aPantalla(x.la, x.lo), x.que === "poca" ? 11 : 5)),
+        alto(c, m) {
+            for (const { la, lo, que } of orden) {
+                const [x, y] = m.aPantalla(la, lo); if (!seVe(m, x, y)) continue;
+                if (que === "poca") { punto(c, m, x, y, 11, m.colores.aire); dibuja(c, "aeropuertos", x, y, 15, m.colores.tinta); } else { punto(c, m, x, y, 4.5, que === "bien" ? m.colores.aire : m.colores.tierra); if (que === "no") { c.lineWidth = 1.5; c.strokeStyle = m.colores.aire; c.stroke(); } }
+            }
+        },
+    };
+}
+
 /** Color y opacidad por tramos: `[valor, r, g, b, a]`. */
 export type Rampa = readonly (readonly [v: number, r: number, g: number, b: number, a: number])[];
 /** Azul bajo 10°, casi nada cerca de 15° y rojo sobre 30°: lo templado no pinta el mapa. */

@@ -16,7 +16,7 @@ const AHORA = Date.UTC(2026, 11, 29, 13, 20), MIN = aMinuto(AHORA), LAS13 = aMin
 test("aeropuertos: solo los de Chile, con el viento en km/h y lo que está cayendo", async () => {
     const l = await leerMedido(metar), de = (k: string) => l.find((x) => x.k === k);
     expect(l.map((x) => x.k).sort()).toEqual(["SCCI", "SCEL", "SCIP", "SCIR", "SCNT", "SCRM", "SCSN"]);
-    expect(de("SCEL")).toEqual({ k: "SCEL", t: LAS13, c: 23, v: 9, d: null, r: null, x: "" });
+    expect(de("SCEL")).toEqual({ k: "SCEL", t: LAS13, c: 23, v: 9, d: null, r: null, x: "", ve: 10_000 });
     expect(de("SCCI"), "24 nudos desde los 250°").toMatchObject({ v: 44, d: 250 });
     expect(de("SCNT"), "chubascos débiles").toMatchObject({ c: 9, x: "lluvia" });
     expect(de("SCRM"), "cero grados es un dato").toMatchObject({ c: 0 });

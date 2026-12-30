@@ -45,6 +45,10 @@ export function fichaDeChile(x: Marca, d: Datos, ahora: Minuto, norma: number, /
         const e = d.aire?.estaciones.find((y) => y.la === x.la && y.lo === x.lo), m = e && mp25(e);
         return e && m ? { ...base, titulo: `${num(Math.round(m.x))} µg/m³ de polvo fino`, donde: `estación ${e.n}${e.c && e.c !== e.n ? `, en ${e.c}` : ""}`, nota: `Promedio de 24 horas, ${m.x > norma ? "sobre" : "bajo"} la norma de ${num(norma)}`, leido: d.aire!.fuente.revisado } : null;
     }
+    if (de === "aeropuertos") {
+        const e = d.medido?.estaciones.find((y) => `e${y.k}` === x.id);
+        return e ? { ...base, titulo: x.dice.replace(/^./, (c) => c.toUpperCase()), donde: `aeropuerto de ${x.n}`, nota: une(e.x ? { lluvia: "Con lluvia", nieve: "Con nieve", tormenta: "Con tormenta", niebla: "Con niebla" }[e.x] : "", "Si tu vuelo sale lo dice la aerolínea"), quien: "Aeropuerto, por la NOAA", enlace: `${METAR}?ids=${e.k}`, leido: d.medido!.fuente.revisado } : null;
+    }
     if (de === "luz") return { ...base, titulo: x.dice, donde: x.n, nota: "", leido: d.luz?.fuente.revisado ?? null };
     const m = d.medido?.estaciones.find((y) => `m${y.k}` === x.id);
     if (!m) return null;

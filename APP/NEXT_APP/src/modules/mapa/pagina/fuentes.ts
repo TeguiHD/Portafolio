@@ -15,6 +15,7 @@ export const ORIGENES: Record<Indicador, Origen> = {
     luz: { n: "SEC", url: "https://apps.sec.cl/INTONLINEv1/index.aspx", dice: "Lo que informan las empresas eléctricas, por comuna." },
     rios: { n: "Dirección General de Aguas", url: "https://snia.mop.gob.cl/dgasat/pages/dgasat_main/dgasat_main.htm", dice: "Estaciones sobre su umbral azul, amarillo o rojo." },
     sismos: { n: "CSN, por el EMSC", url: "https://www.sismologia.cl/", dice: "De 2,5 o más en 7 días. El Centro Sismológico Nacional es el registro oficial; llega por el EMSC (CC BY 4.0), y el USGS completa." },
+    aeropuertos: { n: "Aeropuertos, por la NOAA", url: "https://aviationweather.gov/data/metar/", dice: "Hasta dónde se ve y a qué altura están las nubes, medido en la pista. Si un vuelo sale o no lo dice la aerolínea." },
 };
 const AEROPUERTOS: Origen = { n: "Aeropuertos, por la NOAA", url: "https://aviationweather.gov/data/metar/", dice: "Temperatura y viento medidos, no calculados. En Chile informan unos 33." };
 
@@ -38,6 +39,7 @@ export function vistoDe(k: Medida, d: Todo): Minuto | null | undefined {
 export function fuenteDe(id: Indicador, d: Todo): Fuente | undefined {
     if (id === "fuego") return d.hoy?.fuentes.focos;
     if (id === "viento" || id === "temperatura" || id === "lluvia") return d.tiempo?.fuente;
+    if (id === "aeropuertos") return d.medido?.fuente;
     const f = d[id]?.fuente;
     return f && { ...f, visto: vistoDe(id, d) ?? null };
 }

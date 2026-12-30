@@ -64,6 +64,10 @@ export interface Medicion {
     x: "" | "lluvia" | "nieve" | "tormenta" | "niebla";
     /** Grados y viento que midió ayer a esta hora. No viene si esa lectura no se guardó. */
     a?: [c: number | null, v: number | null];
+    /** Hasta dónde se ve, en metros; 10.000 quiere decir «10 km o más». No viene si ese aeropuerto no lo mide. */
+    ve?: number;
+    /** A cuántos metros sobre la pista empieza la primera capa que tapa el cielo. Solo si hay. */
+    te?: number;
 }
 export interface Medido { hecho: Minuto; fuente: Fuente; estaciones: Medicion[] }
 

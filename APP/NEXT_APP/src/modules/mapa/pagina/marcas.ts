@@ -1,5 +1,6 @@
 /** Lo que se escribe sobre el mapa y en la lista: un nombre corto, una cifra y hace cuánto. */
 import { ESTACIONES } from "../datos/estaciones";
+import { cortaVista, diceVista, orden, pocaVista, seSabe } from "./aeropuertos";
 import type { Medido, Minuto, Rio } from "../tipos";
 import type { Tono } from "./fondo";
 import { grados, num, uno, type Datos, type Indicador } from "./filas";
@@ -26,7 +27,7 @@ export interface Marca {
     valor?: number;
 }
 
-export const TONO: Record<Indicador, Tono> = { fuego: "fuego", viento: "viento", temperatura: "fuego", lluvia: "agua", aire: "aire", luz: "luz", rios: "agua", sismos: "sismo" };
+export const TONO: Record<Indicador, Tono> = { fuego: "fuego", viento: "viento", temperatura: "fuego", lluvia: "agua", aire: "aire", luz: "luz", rios: "agua", sismos: "sismo", aeropuertos: "aire" };
 
 const ALERTA = ["azul", "amarilla", "roja"] as const;
 
@@ -50,6 +51,10 @@ function deAire(d: Datos, sobre: number): Marca[] {
 }
 const deLuz = (d: Datos, centros: Centros, desde: number, dice: (n: number) => string): Marca[] => (d.luz?.comunas ?? []).flatMap(([k, n]) => { const c = centros.get(k); return c && n >= desde ? [{ id: `l${k}`, de: "luz", la: c.la, lo: c.lo, n: c.n, v: dice(n), dice: `${num(n)} ${cliente(n)} sin luz`, t: d.luz!.fuente.visto, p: Math.min(99, 20 + Math.sqrt(n) / 2), tono: "luz" as const, r: 6 }] : []; });
 
+const PESO = { 1: 3, 2: 2, 3: 1 } as const;
+/** Todos los que informan, primero los más tapados. El que no mide la visibilidad lo dice: callarlo se leería como que está despejado. */
+export const deAeropuertos = (d: Datos): (Marca & { que: "poca" | "bien" | "no" })[] => { const por = new Map(ESTACIONES.map((e) => [e[0], e])); return (d.medido?.estaciones ?? []).toSorted((a, b) => orden(a) - orden(b)).flatMap((x) => { const e = por.get(x.k); if (!e) return []; const [, n, la, lo, p] = e, v = cortaVista(x), que = pocaVista(x) ? "poca" as const : seSabe(x) ? "bien" as const : "no" as const; return [{ id: `e${x.k}`, de: "aeropuertos", que, la, lo, n, v, dice: diceVista(x), t: x.t, p: (pocaVista(x) ? 100 : seSabe(x) ? 20 : 0) + PESO[p] * 5, tono: "aire" as const, r: pocaVista(x) ? 10 : 6 }]; }); };
+
 /** Desde aquí un sismo o un corte de luz entra en «Todo»: lo menor casi no se siente, y está en su propio filtro. */
 export const SISMO_TODO = 4, LUZ_TODO = 500;
 /** Primero lo mayor de cada tipo, después lo segundo de cada uno, y así: los ríos se miden a cada rato y taparían el resto. En cada vuelta, lo más nuevo arriba. Si en el mapa no caben todos los nombres, se escriben en ese mismo orden. */
@@ -63,11 +68,12 @@ export function marcasDe(id: Indicador, d: Datos, ahora: Minuto, centros: Centro
     if (id === "sismos") return deSismos(d, ahora, 0, 7 * 24);
     if (id === "rios") return deRios(d.rios?.alertas ?? []);
     if (id === "aire") return deAire(d, -1).map((x) => (x.p > norma ? { ...x, p: x.p + 1000 } : x)).sort((a, b) => b.p - a.p);
+    if (id === "aeropuertos") return deAeropuertos(d);
     if (id === "luz") return deLuz(d, centros, 1, (n) => `${num(n)} ${cliente(n)}`).sort((a, b) => b.p - a.p);
     return [];
 }
 
-const PESO = { 1: 3, 2: 2, 3: 1 } as const, CAE = { lluvia: "llueve", nieve: "nieva", tormenta: "tormenta", niebla: "", "": "" } as const;
+const CAE = { lluvia: "llueve", nieve: "nieva", tormenta: "tormenta", niebla: "", "": "" } as const;
 type DelTiempo = "viento" | "temperatura" | "lluvia";
 /** Lo que miden ahora los aeropuertos, de norte a sur. */
 export function deMediciones(id: DelTiempo, m: Medido | null | undefined): Marca[] {

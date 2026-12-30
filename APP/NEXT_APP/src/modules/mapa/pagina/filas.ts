@@ -3,13 +3,14 @@ import { enChile, fechaDeChile } from "@/modules/temporadas/calendario";
 import { km, masCercano } from "../geo";
 import { ESTACIONES } from "../datos/estaciones";
 import type { Aire, Fuente, Hoy, Luz, Medicion, Medido, Minuto, Rios, SerieTiempo, Sismos } from "../tipos";
+import { diceVista, lejos as aCuanto, NUBES, orden, pocaVista, queTapa, seSabe } from "./aeropuertos";
 import { perezoso } from "./arranque";
 import { lee, type Campo } from "./malla";
 import { mp25, type Centros } from "./pinturas";
 
-export const INDICADORES = ["fuego", "viento", "temperatura", "lluvia", "aire", "luz", "rios", "sismos"] as const;
+export const INDICADORES = ["fuego", "viento", "temperatura", "lluvia", "aire", "luz", "rios", "sismos", "aeropuertos"] as const;
 export type Indicador = (typeof INDICADORES)[number];
-export const NOMBRES: Record<Indicador, string> = { fuego: "Fuego", viento: "Viento", temperatura: "Temperatura", lluvia: "Lluvia", aire: "Aire", luz: "Luz", rios: "Ríos", sismos: "Sismos" };
+export const NOMBRES: Record<Indicador, string> = { fuego: "Fuego", viento: "Viento", temperatura: "Temperatura", lluvia: "Lluvia", aire: "Aire", luz: "Luz", rios: "Ríos", sismos: "Sismos", aeropuertos: "Aeropuertos" };
 
 export interface Fila {
     id: Indicador;
@@ -161,6 +162,11 @@ export function filasDeChile(d: Datos, ahora: Minuto, nodos: readonly Nodo[], ce
             if (falta && !hoy) return { id: "sismos", cifra: null, unidad: falta, nota: "", corta: "" };
             return { id: "sismos", cifra: num(hoy), unidad: `${hoy === 1 ? "sismo" : "sismos"} de 2,5 o más en 24 horas`, nota: enFrases(falta, m ? `El mayor de la semana fue de ${uno(m.m)}, ${donde(m.n, m.d)}, ${cuando(m.t, ahora)}` : "Ninguno en 7 días"), corta: conEdad(falta ? "o más en 24\u00a0h" : "en 24\u00a0h", d.sismos.hecho, ahora, "hasta ") };
         },
+        aeropuertos() {
+            const l = (d.medido?.estaciones ?? []).filter((x) => LUGARES.has(x.k) && seSabe(x)).sort((a, b) => orden(a) - orden(b)), mal = l.filter(pocaVista), t = l.length ? Math.max(...l.map((x) => x.t)) : null;
+            if (!l.length) return nada("aeropuertos", d.medido && null);
+            return { id: "aeropuertos", cifra: num(mal.length), unidad: `de ${num(l.length)} con niebla, bruma o nubes bajas`, nota: enFrases(mal[0] ? `${LUGARES.get(mal[0].k)!.n}: ${diceVista(mal[0])}` : "", "Cada distancia es hasta dónde se ve", `Medido ${hace(t!, ahora)}`), corta: conEdad(queTapa(mal), t, ahora) };
+        },
     };
     return INDICADORES.map((id) => una[id]());
 }
@@ -179,7 +185,7 @@ const RUMBOS = ["del norte", "del noreste", "del este", "del sureste", "del sur"
 export const desde = (hacia: number) => RUMBOS[Math.round(((hacia + 180) % 360) / 45) % 8]!;
 
 /** Más lejos que esto, una estación de aire ya no dice nada del lugar. */
-const KM_AIRE = 50, KM_RIO = 100, KM_SISMO = 200, KM_MEDIDO = 25;
+const KM_AIRE = 50, KM_RIO = 100, KM_SISMO = 200, KM_MEDIDO = 25, KM_AEROPUERTO = 100;
 export interface Sitio { la: number; lo: number; comuna: number | null }
 
 /** Las mismas filas, sobre un lugar. */
@@ -241,6 +247,14 @@ export function filasDeLugar(chile: readonly Fila[], d: Datos, s: Sitio, serie: 
             if (!m && falta && d.sismos.emsc === null) return { cifra: null, unidad: falta, nota: "", corta: "" };
             return m ? { cifra: uno(m.x.m), unidad: `el mayor a menos de ${KM_SISMO} km`, nota: enFrases(falta, `A ${num(Math.round(m.km))} km y ${num(Math.round(m.x.k))} de profundidad, ${cuando(m.x.t, ahora)}`), corta: conEdad("el mayor en 7\u00a0días", hasta, ahora, "hasta ") }
                 : { cifra: "0", unidad: `sismos a menos de ${KM_SISMO} km`, nota: enFrases(falta, "Desde magnitud 2,5, en 7 días"), corta: falta ? conSuEdad("sismos en 7\u00a0días", hasta, ahora, "hasta ") : conEdad("sismos en 7\u00a0días", hasta, ahora, "hasta ") };
+        },
+        aeropuertos() {
+            if (!d.medido) return nada("aeropuertos", d.medido);
+            const c = d.medido.estaciones.flatMap((x) => { const s = LUGARES.get(x.k), km = s ? lejos(s) : Infinity; return km <= KM_AEROPUERTO ? [{ x, km, n: s!.n }] : []; }).sort((a, b) => Number(seSabe(b.x)) - Number(seSabe(a.x)) || a.km - b.km)[0];
+            if (!c) return { cifra: null, unidad: `Ningún aeropuerto informa a menos de ${KM_AEROPUERTO} km`, nota: "", corta: "" };
+            if (c.x.ve === undefined) return { cifra: null, unidad: seSabe(c.x) ? `${mayuscula(diceVista(c.x))} en ${c.n}` : `El aeropuerto de ${c.n} no mide la visibilidad`, nota: "", corta: "" };
+            const [cifra, ...resto] = aCuanto(c.x.ve).split("\u00a0");
+            return { cifra: cifra!, unidad: `${resto.join(" ")} de visibilidad en ${c.n}`, nota: enFrases(c.x.te !== undefined && c.x.te < NUBES ? `Nubes desde ${num(c.x.te)} m de altura` : "", medidoEn({ n: c.n, k: c.km, x: c.x }, ahora)), corta: conEdad(`${resto.join(" ")} de vista`, c.x.t, ahora) };
         },
     };
     return chile.map((f) => ({ ...una[f.id](), id: f.id }));
