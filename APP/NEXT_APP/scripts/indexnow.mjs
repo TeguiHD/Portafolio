@@ -16,7 +16,9 @@ if (!clave) throw new Error("falta public/<clave>.txt");
 const comprobacion = await fetch(`${SITIO}/${clave}.txt`);
 if (!comprobacion.ok || (await comprobacion.text()).trim() !== clave) throw new Error(`${SITIO}/${clave}.txt no está publicado`);
 
-const mapa = await (await fetch(`${SITIO}/sitemap.xml`)).text();
+const pedido = await fetch(`${SITIO}/sitemap.xml`);
+if (!pedido.ok) throw new Error(`el sitemap respondió ${pedido.status}${pedido.status === 429 ? ": es el límite por visitante, probar de nuevo en un minuto" : ""}`);
+const mapa = await pedido.text();
 const urls = [...mapa.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim()).filter((u) => u.startsWith(SITIO));
 if (!urls.length) throw new Error("el sitemap no trajo direcciones");
 
