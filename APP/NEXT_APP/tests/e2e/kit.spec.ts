@@ -185,3 +185,13 @@ test("con letra al doble, la barra de abajo no se come la pantalla ni tapa lo qu
     // Al girar, la barra vuelve a pegarse: el espacio que se le reserva cambia en ese mismo momento.
     await page.setViewportSize({ width: 390, height: 844 }); await expect(marcha(page)).toHaveCSS("position", "sticky"); for (let i = 0; i < 14; i++) { await page.keyboard.press("Tab"); expect(await page.evaluate(() => { const m = document.getElementById("marcha")!, r = document.activeElement!.getBoundingClientRect(), b = m.getBoundingClientRect(); return document.activeElement!.closest("#lista") && getComputedStyle(m).position === "sticky" && r.bottom > b.top + 1 && r.top < b.bottom; }), `salto ${i + 1}`).toBeFalsy(); }
 });
+
+test("al girar el teléfono con letra al doble, lo que tenía el foco no queda debajo de la barra", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 }); await con(page, CASA); await page.goto(RUTA); await page.addStyleTag({ content: "html{font-size:200%}" }); await expect(marcha(page)).toHaveCSS("position", "static");
+    // El foco parte pegado al borde de abajo de la pantalla que viene: ahí caería la barra.
+    await page.locator("#g1 li input[type=checkbox]").nth(2).focus(); await page.evaluate(() => window.scrollBy({ top: document.activeElement!.getBoundingClientRect().bottom - 560, behavior: "instant" }));
+    await page.setViewportSize({ width: 390, height: 844 }); await expect(marcha(page)).toHaveCSS("position", "sticky");
+    await page.evaluate(() => window.scrollBy({ top: document.activeElement!.getBoundingClientRect().bottom - 840, behavior: "instant" }));
+    await page.setViewportSize({ width: 320, height: 568 }); await expect(marcha(page)).toHaveCSS("position", "static"); await page.setViewportSize({ width: 390, height: 844 }); await expect(marcha(page)).toHaveCSS("position", "sticky");
+    expect(await page.evaluate(() => document.activeElement!.getBoundingClientRect().bottom <= document.getElementById("marcha")!.getBoundingClientRect().top + 1)).toBe(true);
+});

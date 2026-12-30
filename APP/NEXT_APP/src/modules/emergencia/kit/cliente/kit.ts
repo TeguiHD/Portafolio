@@ -167,10 +167,12 @@ window.addEventListener("storage", (ev) => { if (ev.key === CLAVE || ev.key === 
 /** La columna de la izquierda acompaña a la lista solo si cabe entera; las barras de abajo se sueltan si, con letra grande, tapan más de un cuarto de la pantalla. */
 const casa = document.querySelector<HTMLElement>(".casa")!, barra = $("marcha"), sigue = $("sigue");
 function cabe() {
-    const foco = document.activeElement, y = foco?.getBoundingClientRect().top ?? 0, pega = casa.offsetHeight + 40 <= innerHeight, grande = (x: HTMLElement) => x.offsetHeight * 4 > innerHeight, suelta = grande(barra), antes = casa.classList.contains("pega");
+    const foco = document.activeElement, y = foco?.getBoundingClientRect().top ?? 0, pega = casa.offsetHeight + 40 <= innerHeight, grande = (x: HTMLElement) => x.offsetHeight * 4 > innerHeight, suelta = grande(barra), antes = casa.classList.contains("pega"), soltada = barra.classList.contains("suelta");
     casa.classList.toggle("pega", pega); barra.classList.toggle("suelta", suelta); sigue.classList.toggle("suelta", grande(sigue)); document.documentElement.style.scrollPaddingBottom = `${suelta ? 16 : barra.offsetHeight + 16}px`;
     // Al abrir algo deja de caber y vuelve a su sitio, más arriba: la pantalla la acompaña.
     if (antes && !pega && foco && casa.contains(foco)) scrollBy(0, foco.getBoundingClientRect().top - y);
+    // Al girar el teléfono la barra vuelve a pegarse: lo que tiene el foco no puede quedar debajo.
+    if (!suelta && soltada && foco && casa.contains(foco) && foco.getBoundingClientRect().bottom > barra.getBoundingClientRect().top) foco.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 
 /** Lo que se tocó antes de que este programa llegara: lo anotó el guion del documento. */
