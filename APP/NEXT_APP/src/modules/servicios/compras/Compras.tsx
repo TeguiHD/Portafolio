@@ -44,12 +44,12 @@ export function Compras() {
                 {error("cuantos")}{error("para")}
                 <button className="boton lleno">Pedir</button>
             </form>
-            <h4>Mis pedidos</h4>
+            <h3>Mis pedidos</h3>
             <ul className="sc-filas">{s.pedidos.map((p) => fila(p, <span className="sc-estado" data-que={p.estado}>{diceEstado(p)}</span>))}</ul>
         </>,
         jefatura: <>
             <div className="sc-tope"><p id="sc-tope"><b>{pesos(TOPE_MES - s.gastado)}</b> quedan de {pesos(TOPE_MES)} este mes</p><progress max={TOPE_MES} value={s.gastado} aria-labelledby="sc-tope" /></div>
-            <h4>Por aprobar</h4>
+            <h3>Por aprobar</h3>
             {pendientes(s, "jefatura") ? <ul className="sc-filas">{s.pedidos.filter((p) => p.estado === "espera").map((p) => fila(p, <>
                 <span className="sc-monto">{pesos(total(p))}<small>hay {s.stock[p.articulo]} en bodega</small></span>
                 {rechaza === p.folio
@@ -61,14 +61,14 @@ export function Compras() {
             </>))}</ul> : <p className="sc-nada">Nada por aprobar.</p>}
         </>,
         bodega: <>
-            <h4>Por llegar</h4>
+            <h3>Por llegar</h3>
             {pendientes(s, "bodega") ? <ul className="sc-filas">{s.pedidos.filter((p) => p.estado === "aprobado" || p.estado === "parcial").map((p) => fila(p, <>
                 <button type="button" className="sc-orden" onClick={() => void baja(p)}>Orden de compra {p.folio} (PDF)</button>
                 <form className="sc-llega" noValidate onSubmit={(e) => { e.preventDefault(); const c = e.currentTarget.elements.namedItem("llegaron") as HTMLInputElement; if (!haz({ que: "recibir", folio: p.folio, cuantos: Number(c.value) }, `l${p.folio}`)) c.focus(); }}>
                     <label>Llegaron<input key={p.recibidos} name="llegaron" type="number" inputMode="numeric" min={1} max={p.cuantos - p.recibidos} defaultValue={p.cuantos - p.recibidos} {...con(`l${p.folio}`)} /></label><span className="sc-de">de {p.cuantos - p.recibidos}</span><button className="boton lleno">Recibir</button>{error(`l${p.folio}`)}
                 </form>
             </>))}</ul> : <p className="sc-nada">Nada por llegar.</p>}
-            <h4>En bodega</h4>
+            <h3>En bodega</h3>
             <ul className="sc-stock">{ARTICULOS.map((a) => { const n = s.stock[a.id]!; return <li key={a.id}><span>{a.nombre}</span><span>{n < a.minimo ? <small>bajo el mínimo de {a.minimo}</small> : null}<b>{n}</b></span></li>; })}</ul>
         </>,
     };
@@ -84,7 +84,7 @@ export function Compras() {
                     <div className="sc-aviso"><p role="status">{aviso.dice}</p>{aviso.sigue && aviso.sigue !== puesto ? <button type="button" onClick={() => ve(aviso.sigue!, true)}>Seguir como {PUESTOS[aviso.sigue].nombre}</button> : null}</div>
                 </div>
                 <div className="sc-registro">
-                    <h4>Registro</h4>
+                    <h3>Registro</h3>
                     <ol>{s.pasos.slice(0, 8).map((p) => <li key={p.n}><time>{p.hora}</time><span><b>{PUESTOS[p.quien].persona}</b> {p.que}</span></li>)}</ol>
                     <button type="button" onClick={() => { setS(inicio()); setAviso({ dice: "Empezaste de nuevo." }); ve("taller"); }}>Empezar de nuevo</button>
                 </div>

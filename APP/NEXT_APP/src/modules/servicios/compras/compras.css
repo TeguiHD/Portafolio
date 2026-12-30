@@ -1,6 +1,6 @@
 /* El sistema de compras que se puede usar en /servicios/sistemas-internos (prefijo sc-). */
 .sc { container-type: inline-size; margin-top: 30px; border: 1px solid var(--linea-2); border-radius: 22px; background: color-mix(in srgb, var(--sup) 74%, transparent); }
-.sc h4 { margin: 30px 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -.012em; }
+.sv .sc h3 { margin: 30px 0 4px; font-size: 17px; font-weight: 700; letter-spacing: -.012em; }
 .sc p { margin: 0; }
 .sc-voz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .sc ul, .sc ol { margin: 0; padding: 0; list-style: none; }
@@ -52,7 +52,7 @@
 .sc-stock small { margin-right: 10px; color: var(--an-medio); font-size: 14px; }
 /* Su lugar está siempre: que aparezca un aviso no mueve lo de abajo. */
 .sc-aviso { display: flex; flex-wrap: wrap; gap: 2px 18px; align-items: center; min-height: 52px; margin-top: 14px; font-weight: 600; }
-.sc-registro h4 { margin-top: 0; }
+.sv .sc-registro h3 { margin-top: 0; }
 .sc-registro ol { min-height: 190px; }
 .sc-registro li { display: grid; grid-template-columns: 5ch minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--linea); color: var(--mut); font-size: 15px; line-height: 1.4; }
 .sc-registro li b { color: var(--txt); font-weight: 650; }
