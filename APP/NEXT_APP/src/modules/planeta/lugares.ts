@@ -48,8 +48,6 @@ export function nombreDe(lista: Lista, lat: number, lon: number): string {
     const c = cercana(lista, lat, lon);
     return c ? `${c.d > 5 ? "Cerca de " : ""}${c.lugar.nombre}` : escrito(lat, lon);
 }
-/** El centro de las fotos. Con «Mi ubicación» es la ciudad o comuna de al lado y no el punto de la persona, que sigue sin salir del equipo. */
-export const centroDeFotos = (l: Lugar, lista: Lista | null): { lat: number; lon: number } => (l.cerca && lista && cercana(lista, ...l.cerca, 10)?.lugar) || l;
 const grado = (x: number, mas: string, menos: string): string => `${Math.abs(x).toLocaleString("es-CL", { maximumFractionDigits: 1 })}° ${x < 0 ? menos : mas}`;
 export const escrito = (lat: number, lon: number): string => `${grado(lat, "N", "S")}, ${grado(lon, "E", "O")}`;
 

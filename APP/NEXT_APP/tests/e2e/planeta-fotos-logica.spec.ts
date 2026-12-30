@@ -14,7 +14,6 @@ import { nubeBlanca } from "../../src/modules/planeta/fotos/revisa";
 import { dosFotos, pedirFotos } from "../../src/modules/planeta/fotos/servidor";
 import { AIRE, CABECERA, CLASES, COLOR, ErrorFoto, hojaDe, recorta, type Forma } from "../../src/modules/planeta/fotos/tiff";
 import { Lleno, tasa, turnos } from "../../src/modules/planeta/fotos/turnos";
-import { centroDeFotos, type Lista } from "../../src/modules/planeta/lugares";
 import { aUtm } from "../../src/modules/planeta/utm";
 
 const DIA = 86_400_000, dia = (f: string) => Date.parse(f) / DIA, SANTIAGO = [-33.45, -70.67] as const;
@@ -280,13 +279,6 @@ test("la ruta: sin un punto válido no hace nada, y dice distinto «hay mucha ge
     const r = await pide("-33.45,-70.67", bien); assert.equal(r.status, 200); assert.equal(r.headers.get("cache-control"), "no-store"); assert.equal(r.headers.get("x-punto"), "-33.45,-70.67", "dice de qué punto es"); assert.equal(abre(new Uint8Array(await r.arrayBuffer())), "nubes");
     const ll = await pide("-33.45,-70.67", async () => { throw new Lleno(); }); assert.equal(ll.status, 503); assert.ok(ll.headers.get("retry-after"));
     const f = await pide("-33.45,-70.67", async () => { throw new ErrorFoto("https://ejemplo.cl/-33.45"); }); assert.equal(f.status, 502); assert.equal(await f.text(), "");
-});
-
-test("con «Mi ubicación» las fotos se centran en la ciudad de al lado y no en la persona", () => {
-    const lista: Lista = [["Valdivia", "Chile", -39.81, -73.25], ["Lanco", "Chile", -39.45, -72.78]], yo = { nombre: "", lat: -39.8, lon: -73.2, cerca: [-39.82113, -73.22784] as [number, number] };
-    const c = centroDeFotos(yo, lista); assert.deepEqual([c.lat, c.lon], [-39.81, -73.25]);
-    // A más de 10 km de la ciudad queda la décima de grado, que es lo que ya estaba en la dirección. Y lo que se eligió a mano queda donde se eligió.
-    const lejos = { ...yo, lat: -39.6, lon: -72.9, cerca: [-39.5513, -72.9032] as [number, number] }; assert.equal(centroDeFotos(lejos, lista), lejos); const mano = { nombre: "x", lat: -39.82, lon: -73.22 }; assert.equal(centroDeFotos(mano, lista), mano); assert.equal(centroDeFotos(yo, null), yo);
 });
 
 test("«Otra fecha» cambia la que se pidió y conserva la otra; si con ella no hay más, busca otro par", async () => {

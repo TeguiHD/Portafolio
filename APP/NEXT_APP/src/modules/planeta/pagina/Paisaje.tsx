@@ -50,9 +50,11 @@ export function Paisaje({ en, nombre, dicho, falla, deNuevo, ir }: { en: Lugar; 
             <details className="pl-creer"><summary>Google AlphaEarth y Sentinel-2, de 2017 a 2025. Cuánto creerle</summary><ul>
                 <li>Una IA de Google resume lo que vieron los satélites cada año. Otra, hecha para este sitio, aprendió con registros oficiales a separar un cambio que dura de un año seco.</li>
                 <li>Se probó en 438 lugares que no conocía. De 277 con un cambio registrado de 10&nbsp;hectáreas o más, en 206 dijo «cambió», en 53 «quizás» y en 18 no vio nada. De 161 sin ningún cambio registrado, en 6 dijo «cambió» y en 16 «quizás».</li>
-                <li>No dice qué cambió: en esa prueba acertó menos de lo que se pedía. Para eso están las fotos.</li>
-                <li>De cada 100 cuadros marcados, 93 cambiaron de verdad. De cada 100 que cambiaron, marca 61. El año puede errar en uno.</li>
-                <li>En campos de cultivo duda más: en 6 de 12 que estaban quietos dijo «quizás», y en uno «cambió». Entre los lugares de prueba no había ciudades quietas.</li>
+                <li>En ciudad se le escapa más: de 49&nbsp;lugares con cambios vio 32. De 43&nbsp;quietos, en 3 dijo «cambió».</li>
+                <li>En 90 de 100&nbsp;lugares de «Lo que más cambió cerca», el cambio se ve en las fotos. Esto y lo de las ciudades lo juzgaron otras IA, y no personas, sin saber qué decía el mapa.</li>
+                <li>En campos de cultivo duda más: de 12&nbsp;quietos, en 6 dijo «quizás» y en uno «cambió».</li>
+                <li>No dice qué cambió: en la prueba acertó menos de lo que se pedía. Para eso están las fotos.</li>
+                <li>El mapa se marca en cuadritos de 160&nbsp;metros. De cada 100 marcados, 93 cambiaron de verdad; de cada 100 que cambiaron, marca 61. El año puede errar en uno.</li>
             </ul></details>
         </div>
     );
