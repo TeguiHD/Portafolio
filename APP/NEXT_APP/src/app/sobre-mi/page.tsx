@@ -38,6 +38,7 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { personSchema, profilePageSchema, breadcrumbSchema, type BreadcrumbTrail } from "@/lib/seo/schemas";
 import { SITE_NAME } from "@/lib/seo/metadata";
+import { CURRICULUM, STACK, TRAYECTORIA } from "@/lib/sobre-mi";
 import { compartir } from "@/lib/seo/compartir";
 
 export const metadata: Metadata = {
@@ -51,37 +52,6 @@ export const metadata: Metadata = {
 const trail: BreadcrumbTrail = [
     { name: "Inicio", path: "" },
     { name: "Sobre mí", path: "/sobre-mi" },
-];
-
-// Stack técnico: `defaultTechnologies` en
-// src/modules/landing/sections/AboutSection.tsx (líneas 8-21).
-// Las categorías se muestran tal cual: van en español (antes «Database», «Automation», «Animation»).
-const TECHNOLOGIES = [
-    { name: "Next.js", category: "Frontend" },
-    { name: "React", category: "Frontend" },
-    { name: "TypeScript", category: "Frontend" },
-    { name: "Node.js", category: "Backend" },
-    { name: "Python", category: "Backend" },
-    { name: "PostgreSQL", category: "Base de datos" },
-    { name: "Laravel", category: "Backend" },
-    { name: "Docker", category: "DevOps" },
-    { name: "n8n", category: "Automatización" },
-    { name: "GSAP", category: "Animación" },
-    { name: "Prisma", category: "ORM" },
-    { name: "FastAPI", category: "Backend" },
-    { name: "Power BI", category: "BI" },
-];
-
-// Trayectoria. Los años de la carrera y de la práctica los corrigió el titular el 24-12-2026 y calzan con su CV (carrera desde
-// 2021; práctica de enero a junio de 2025): antes venían de una plantilla que decía 2019 y 2021. Lo de 2023 y 2024 lo aprendió
-// en la carrera, y así lo dice.
-const TIMELINE = [
-    { year: "2021", event: "Inicio de la carrera de Ingeniería en Informática" },
-    { year: "2023", event: "Automatización de procesos, dentro de la carrera" },
-    { year: "2024", event: "Machine learning y pipelines de datos, dentro de la carrera" },
-    { year: "2025", event: "Práctica profesional en el SLEP Santa Rosa, de enero a junio" },
-    { year: "2025", event: "Coinventor en una solicitud de patente presentada en Sudáfrica" },
-    { year: "2026", event: "Plataformas académicas y docencia de IA generativa en la UBO" },
 ];
 
 const DIPLOMADO = "https://educacioncontinua.ubo.cl/diplomados/inteligencia-artificial-generativa-aplicada/";
@@ -201,7 +171,7 @@ export default function SobreMiPage() {
                 <section id="stack" className="plano" aria-labelledby="sm-stack">
                     <Vista className="ancho">
                         <h2 id="sm-stack"><span className="linea-r"><span>El stack</span></span></h2>
-                        <StackVivo stack={TECHNOLOGIES} />
+                        <StackVivo stack={STACK} />
                     </Vista>
                 </section>
 
@@ -209,7 +179,7 @@ export default function SobreMiPage() {
                     <Vista className="ancho">
                         <h2 id="sm-trayectoria"><span className="linea-r"><span>La trayectoria</span></span></h2>
                         <ol className="sm-anios" data-sube="" style={{ "--i": 1 } as CSSProperties}>
-                            {TIMELINE.map((item) => (
+                            {TRAYECTORIA.map((item) => (
                                 <li key={item.event}><span className="sm-anio">{item.year}</span><span>{item.event}</span></li>
                             ))}
                         </ol>
@@ -222,6 +192,7 @@ export default function SobreMiPage() {
                         <div className="sm-redes" data-sube="" style={{ "--i": 2 } as CSSProperties}>
                             <a className="enlace-ir" href="https://github.com/TeguiHD" target="_blank" rel="noopener noreferrer me">GitHub ↗</a>
                             <a className="enlace-ir" href="https://www.linkedin.com/in/nicoholas-lopetegui/" target="_blank" rel="noopener noreferrer me">LinkedIn ↗</a>
+                            <a className="enlace-ir" href={CURRICULUM.ruta} target="_blank" rel="noopener">Currículum en PDF ↗</a>
                             <a className="boton lleno" href="/#contacto">Escribirme</a>
                         </div>
                     </Vista>
