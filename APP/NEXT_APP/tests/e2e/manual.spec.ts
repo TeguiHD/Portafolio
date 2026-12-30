@@ -1,9 +1,10 @@
 import { createServer, request as pedir } from "node:http";
 import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "@playwright/test";
+import { OFICIALES } from "../../src/modules/manual/oficial";
 
 /** /manual en pantalla: se lee sin JavaScript, busca sin mandar nada a ninguna parte y sigue entero cuando se corta la red. */
-const desborde = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), fichas = (page: Page) => page.locator('#entradas .lleva a[href^="/manual/"]');
+const desborde = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), /** Las escritas aquí; las de salud son texto copiado y tienen su propia forma. */ fichas = (page: Page) => page.locator(`#entradas .lleva a[href^="/manual/"]${OFICIALES.map((o) => `:not([href="/manual/${o.id}"])`).join("")}`);
 async function conCorte(destino: string) {
     const { hostname, port, host } = new URL(destino), s = createServer((q, r) => { const ida = pedir({ hostname, port, path: q.url, method: q.method, headers: { ...q.headers, host } }, (v) => { r.writeHead(v.statusCode ?? 502, v.headers); v.pipe(r); }); ida.on("error", () => r.destroy()); q.pipe(ida); });
     await new Promise<void>((listo) => s.listen(0, "127.0.0.1", listo)); return { origen: `http://localhost:${(s.address() as AddressInfo).port}`, cortar: () => { s.close(); s.closeAllConnections(); } };

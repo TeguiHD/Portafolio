@@ -7,6 +7,7 @@ export const ESTILO = `${BASE}
 h1{margin-top:10px;font-size:clamp(2rem,8.5vw,3.25rem);hyphens:auto;hyphenate-limit-chars:12 5 5}
 h2{margin-top:40px;font-size:1.5rem}
 main>p:first-of-type{margin-bottom:0}
+.tal{margin:18px 0 0}
 ul,ol{margin:0;padding:0;list-style:none}
 html:not(.js) .con-js{display:none}
 .lleva>li{border-top:1px solid var(--linea)}.lleva>li:last-child{border-bottom:1px solid var(--linea)}
@@ -33,6 +34,7 @@ details{border-top:1px solid var(--linea)}details:last-of-type{border-bottom:1px
 summary{position:relative;padding:15px 40px 15px 0;list-style:none;cursor:pointer;font-size:1.25rem;font-weight:700;line-height:1.25;letter-spacing:-.01em}summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;top:50%;right:8px;width:10px;height:10px;margin-top:-8px;border:solid;border-width:0 2px 2px 0;rotate:45deg;opacity:.65}details[open]>summary::after{margin-top:-3px;rotate:-135deg}
 .mas{margin-top:40px}.citas li{padding:8px 0;max-width:68ch;line-height:1.4}.citas span{color:var(--mut)}
+blockquote{margin:0}.dequien{margin:6px 0 0 30px;color:var(--mut);font-size:1rem}.dequien a{color:inherit}blockquote+.dequien+blockquote{margin-top:16px}
 .vence{margin:16px 0 0;padding:12px 16px;border-radius:12px;background:var(--sup);font-weight:650}
 .az{columns:2 15rem;column-gap:40px}.az li{padding:7px 0;break-inside:avoid;line-height:1.3}.az span{color:var(--mut)}
 .pie{padding-top:36px}

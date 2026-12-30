@@ -18,7 +18,7 @@ export interface Ficha {
 }
 /** Se entra por lo que está pasando, no por materia. El orden de cada lista es el de urgencia. */
 export const ENTRADAS: { id: string; t: string; fichas: string[]; ademas?: [string, string][]; /** Qué decir mientras ninguna de sus fichas esté publicada. */ falta?: string }[] = [
-    { id: "herido", t: "Alguien está herido o enfermo", fichas: ["no-respira", "se-atora", "sangra-mucho", "infarto-o-acv", "asma-azucar-alergia", "se-quemo", "se-intoxico"], falta: "Llama al 131." },
+    { id: "herido", t: "Alguien está herido o enfermo", fichas: ["no-respira", "se-atora", "sangra-mucho", "infarto-o-acv", "asma-azucar-alergia", "se-quemo", "se-intoxico", "golpe-de-calor", "mucho-frio", "diarrea"], falta: "Llama al 131." },
     { id: "animo", t: "Alguien no da más", fichas: ["crisis-de-salud-mental"], falta: "Llama al *4141, gratis y a toda hora. Si hay peligro ahora, al 131." },
     { id: "temblo", t: "Tembló, hay fuego o huele a gas", fichas: ["terremoto-y-tsunami", "gas-de-la-estufa"], ademas: [["tel:132", "Huele a gas: salgan primero y llamen a Bomberos, 132"], ["/emergencia", "Incendio, aluvión, volcán o humo"]] },
     { id: "luz", t: "No hay luz ni señal", fichas: ["avisar-sin-red", "baterias", "radio", "fogata", "combustible"] },

@@ -1,0 +1,1114 @@
+[
+ {
+  "id": "no-respira",
+  "t": "No responde ni respira bien",
+  "llama": [
+   "Llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Qué hacer",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Tóquele el hombro y grite ¿Está bien? Revise si respira normalmente. Si jadea o emite sonidos de gorgoteo es porque no respira bien. Si la persona no responde y no respira normal, comience de inmediato los pasos a continuación.",
+       "Pídale a alguien que busque un desfibrilador externo automático (DEA). Un desfibrilador externo automático es un dispositivo que envía una descarga eléctrica al corazón para reanudar su ritmo normal. Además, proporciona instrucciones de voz paso a paso.",
+       "Acomode a la persona en la posición adecuada. Asegúrese de que está acostada boca arriba. Comience de inmediato la RCP. No espere a moverla a una superficie diferente.",
+       "Coloque la base de una de sus manos en el centro del pecho de la persona y fije su otra mano encima",
+       "Ponga sus hombros por encima de sus manos y mantenga los codos rectos",
+       "Empuje hacia abajo, con fuerza y rápido, hasta unas dos pulgadas de profundidad",
+       "Mantenga un ritmo constante de alrededor de 100 a 120 compresiones por minuto",
+       "Permita que el pecho vuelva a elevarse completamente antes de cada compresión",
+       "Si no ha recibido entrenamiento de RCP, puede realizar la RCP solo con las manos para ayudar a un adolescente o adulto cuyo corazón ha dejado de latir. Este tipo de RCP solo utiliza compresiones en el pecho, sin respiración boca a boca, para mantener la sangre circulando. Siga aplicando las compresiones hasta que llegue ayuda o la persona comience a respirar de forma normal."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si aprendiste RCP",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Si usted ha recibido entrenamiento de RCP, puede dar respiración boca a boca junto con las compresiones torácicas. Después de cada 30 compresiones:",
+       "Despeje la vía respiratoria inclinando la cabeza de la persona hacia atrás y levantando su mentón",
+       "Apriete la nariz de la persona para cerrarla y adminístrele dos respiraciones boca a boca de aproximadamente un segundo cada una"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si es un niño",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Los niños necesitan tanto compresiones torácicas (en el pecho) como respiración boca a boca. La RCP solo con las manos no se recomienda para los niños. Presione el pecho aproximadamente hasta un tercio de su profundidad."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Dos pulgadas son 5 cm.",
+   "En niños, el MINSAL parte por las compresiones; el Consejo de Reanimación del Reino Unido, por cinco soplos."
+  ],
+  "falta": [
+   "Cómo hacerlo en una guagua de menos de un año."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "RCP",
+    "url": "https://medlineplus.gov/spanish/cpr.html",
+    "fecha": "2026-07-28",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "se-atora",
+  "t": "Alguien se atora",
+  "llama": [
+   "Si no puede respirar, llama al 131.",
+   "Esto no sirve para una guagua de menos de un año: con ella la maniobra es otra."
+  ],
+  "partes": [
+   {
+    "h": "Si tose, llora o habla",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Si el chiquito balbucea, llora, habla o tose, significa que le pasa aire por la garganta.",
+       "Dejá que el chiquito tosa naturalmente. No le golpees la espalda ni le des agua, porque se puede mover el objeto y complicar la obstrucción."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si no puede respirar",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Cuando una persona se atraganta y no puede respirar, generalmente se lleva las manos al cuello y se le enrojecen el rostro y el cuello.",
+       "Abrazá a la persona por la espalda y por debajo de sus brazos.",
+       "Poné una de tus manos en puño cerrado cuatro dedos encima de su ombligo, en la línea media del estómago",
+       "Coloca tu otra mano sobre el puño.",
+       "Reclina tu cuerpo un poco hacia delante",
+       "Hacé presión sobre el abdomen en sentido hacia atrás y arriba.",
+       "Continuá la maniobra hasta que salga el objeto que obstruye."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si te pasa y estás solo",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Agarrá una silla y ubicate por detrás.",
+       "Reclinate hacia delante, hasta apoyar tu abdomen en el respaldo. Tenés que apoyarlo entre el ombligo y el esternón.",
+       "Hacé presión muy fuerte sobre el respaldo para que salga el objeto o alimento atorado."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Esta guía va directo al abdomen. La Cruz Roja y el Consejo de Reanimación del Reino Unido parten con golpes en la espalda."
+  ],
+  "falta": [
+   "Qué hacer con una guagua, con una embarazada o si la persona se desmaya. Pregúntalo en el 131."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ministerio de Salud de Argentina",
+    "lic": "ar",
+    "pagina": "Obstrucción de la vía aérea",
+    "url": "https://www.argentina.gob.ar/salud/primerosauxilios/situaciones/atragantamiento",
+    "fecha": "2024-03-04",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "sangra-mucho",
+  "t": "Sangra mucho",
+  "llama": [
+   "Si sangra a chorros o no para, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Qué hacer",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Para detenerlas, se debe presionar con firmeza sobre la herida y mantener dicha presión, interponiendo algún tejido limpio entre nuestra mano y la herida."
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Aplique presión firme y constante con una gasa para detener el sangrado",
+       "Si la sangre empapa la gasa, coloque más gasa encima en lugar de retirar la primera capa y continúe aplicando presión"
+      ]
+     },
+     {
+      "de": 0,
+      "t": [
+       "No se deben extraer objetos clavados, ni despegar las ropas de las quemaduras, ni lavarlas con alcohol u otros desinfectantes, etc."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cuándo ir a que la vean",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Busque atención médica si el sangrado no se detiene después de 10 minutos de aplicar presión firme o si la herida es profunda, tiene los bordes separados o fue causada por un objeto sucio u oxidado"
+      ]
+     },
+     {
+      "de": 2,
+      "t": [
+       "Busca atención médica tan pronto como sea posible si:",
+       "hay un objeto extraño (tierra, madera, metal u otro tipo de objeto) enterrado en la herida;",
+       "la herida fue provocada por la mordedura de un animal;",
+       "la herida fue causada por un objeto punzante sucio;"
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Los 10 minutos son para un corte. Si es mucha sangre, no esperes.",
+   "Si la gasa se empapa, la OMS y la Cruz Roja también piden poner otra encima; St John, cambiarla."
+  ],
+  "falta": [
+   "Cuándo y cómo usar un torniquete."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ministerio de Sanidad de España",
+    "lic": "es",
+    "pagina": "MÓDULO 6 Comportamiento ante el accidente de tráfico",
+    "url": "https://www.sanidad.gob.es/ciudadanos/accidentes/docs/modulo6.pdf",
+    "fecha": "",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Primeros auxilios",
+    "url": "https://medlineplus.gov/spanish/firstaid.html",
+    "fecha": "2026-07-22",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Primeros auxilios de heridas después de un desastre natural",
+    "url": "https://www.cdc.gov/disasters/00_images/woundcare/wound-care-spanish-508.pdf",
+    "fecha": "2017-10-28",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "infarto-o-acv",
+  "t": "Infarto o ataque cerebral",
+  "llama": [
+   "Con una sola de estas señales, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Señales de un infarto",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Molestia en el pecho: ocurre con frecuencia en el centro o en el lado izquierdo del pecho. Por lo general, dura más de unos pocos minutos y puede ser intermitente. Se puede sentir como presión, apretón, llenura o dolor. También puede sentirse como acidez o indigestión",
+       "Falta de aire: en ocasiones este es el único síntoma. Usted puede sentirla antes o durante la molestia en el pecho. Puede ocurrir mientras descansa o realiza un poco de actividad física",
+       "Molestia en la parte superior del cuerpo: puede sentir dolor o molestia en uno o en ambos brazos, la espalda, los hombros, el cuello, la mandíbula o la parte superior del estómago",
+       "En ocasiones, las mujeres tienen síntomas diferentes a los de los hombres. Por ejemplo, son más propensas a sentirse cansadas sin razón."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Señales de un ataque cerebral",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Cara (Face): Cara caída hacia un lado al sonreír",
+       "Brazos (Arm): Debilidad en los brazos al levantarlos y uno de ellos se inclina hacia abajo",
+       "Habla (Speech): Habla arrastrada o extraña"
+      ]
+     },
+     {
+      "de": 2,
+      "t": [
+       "Si los síntomas de accidente cerebrovascular desaparecen en unos minutos, puede que haya tenido un ataque isquémico transitorio (TIA, por sus siglas en inglés), también llamado a veces \"mini derrame\". Si bien es breve, un ataque isquémico transitorio es un signo de una afección grave que no desaparecerá sin ayuda médica."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Mientras llega la ayuda",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Cada minuto cuenta durante un accidente cerebrovascular."
+      ]
+     },
+     {
+      "de": 2,
+      "t": [
+       "Tome nota de cuándo se presentó por primera vez cualquiera de los síntomas.",
+       "No conduzca hacia el hospital ni deje que otra persona lo lleve."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "El MINSAL da dos caminos: llamar al 131 o ir a la urgencia de un hospital."
+  ],
+  "falta": [
+   "Si dar una aspirina y cómo acomodar a la persona. Pregúntalo en el 131."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Ataque cardíaco",
+    "url": "https://medlineplus.gov/spanish/heartattack.html",
+    "fecha": "2026-09-11",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Accidente cerebral",
+    "url": "https://medlineplus.gov/spanish/stroke.html",
+    "fecha": "2025-08-01",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Signos y síntomas de accidente cerebrovascular",
+    "url": "https://www.cdc.gov/stroke/es/signs-symptoms/signos-y-sintomas-de-accidente-cerebrovascular.html",
+    "fecha": "2026-11-04",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "asma-azucar-alergia",
+  "t": "Asma, alergia grave o azúcar baja",
+  "llama": [
+   "Si le cuesta respirar o se desmaya, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Ataque de asma",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Los signos de advertencia de un ataque severo incluyen tos intensa, problemas respiratorios graves y palidez o un color azulado en la cara, labios y uñas. Si su hijo tiene esos síntomas, busque ayuda médica de inmediato."
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Si tiene un ataque severo y los medicamentos de alivio rápido no funcionan, necesitará atención de emergencia."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Alergia grave",
+    "citas": [
+     {
+      "de": 2,
+      "t": [
+       "Administre epinefrina (un medicamento que trata las reacciones alérgicas graves) de inmediato si está disponible. No espere para ver si los síntomas mejoran",
+       "Acueste a la persona boca arriba y haga que permanezca quieta. Si tiene dificultad para respirar, ayúdela a sentarse con las piernas extendidas. No permita que se ponga de pie ni que camine. Si está vomitando, colóquela de lado",
+       "Administre una segunda dosis de epinefrina si los síntomas no mejoran o reaparecen. Siga las instrucciones del producto de epinefrina recetado",
+       "Acuda a la sala de emergencias incluso si los síntomas mejoran. Los síntomas pueden reaparecer varias horas después. Es posible que la persona deba permanecer en observación en el hospital durante varias horas",
+       "Las pastillas antihistamínicas pueden ayudar a aliviar algunos síntomas de la piel, pero no tratan la anafilaxia. Actúan con demasiada lentitud."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Azúcar baja en una persona con diabetes",
+    "citas": [
+     {
+      "de": 3,
+      "t": [
+       "Si la persona está despierta y puede tragar:",
+       "Dele una fuente de azúcar de acción rápida (una gaseosa regular no dietética o un jugo de fruta).",
+       "Consuma 15 gramos de carbohidratos, y luego espere 15 minutos.",
+       "Revísese los niveles de azúcar en la sangre de nuevo. Si siguen siendo menos de 70 mg/dL, repita el proceso.",
+       "Puede que los niños pequeños necesiten menos de 15 gramos de carbohidratos, especialmente los bebés y los niños de 1 o 2 años."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Para la segunda dosis de epinefrina, el Consejo de Reanimación del Reino Unido dice a los 5 minutos; la Cruz Roja, entre 5 y 10."
+  ],
+  "falta": [
+   "Cuántas inhalaciones dar en un ataque de asma: usa las que indicó su médico.",
+   "Qué hacer si se desmayó por azúcar baja. Pregúntalo en el 131."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Asma en niños",
+    "url": "https://medlineplus.gov/spanish/asthmainchildren.html",
+    "fecha": "2024-01-24",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Asma",
+    "url": "https://medlineplus.gov/spanish/asthma.html",
+    "fecha": "2024-01-25",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Anafilaxia",
+    "url": "https://medlineplus.gov/spanish/anaphylaxis.html",
+    "fecha": "2026-12-11",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Tratamiento de los niveles bajos de azúcar en la sangre (hipoglucemia)",
+    "url": "https://www.cdc.gov/diabetes/es/treatment/tratamiento-de-los-niveles-bajos-de-azucar-en-la-sangre-hipoglucemia.html",
+    "fecha": "2024-04-25",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "se-quemo",
+  "t": "Una quemadura",
+  "llama": [
+   "Si no es una quemadura chica, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Si es chica",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Para quemaduras menores, mantén el área afectada bajo agua fría corriente durante 20-30 minutos.",
+       "No apliques hielo, pastas o aceites en el área quemada.",
+       "Busca atención médica."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si es grande o fue con fuego",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "La prioridad debe ser extinguir la llama, aplicando mantas o abrigos o utilizando agua o espuma antiincendios.",
+       "Retirar las ropas quemadas. Si la ropa está adherida a la piel, no debe tirarla, sino que recortarla. Cubrir a la víctima con paños limpios o mantas (no necesariamente estériles).",
+       "Retirar anillos, pulseras y adornos metálicos para evitar el efecto de torniquete que produce el edema.",
+       "No enfriar con agua (el agua fría sólo se debe aplicar en quemaduras de poca extensión, si se aplica en superficies mayores al 10% se corre el riesgo de hipotermia)."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si fue con un químico",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Desnudar al paciente. Eliminar todas las ropas que contengan el químico.",
+       "Irrigar copiosamente con agua. Si el químico es en polvo, se debe cepillar y luego lavar con agua.",
+       "No utilizar sustancias neutralizantes.",
+       "Las lesiones en los ojos requieren irrigación permanente."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si fue con electricidad",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Desconectar la corriente eléctrica."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Para apagar la ropa, el MINSAL acepta agua; España pide evitarla, por el vapor.",
+   "Hasta qué tamaño se enfría con agua cambia: el MINSAL dice 10 % del cuerpo."
+  ],
+  "falta": [
+   "Cuántos minutos enfriar según Chile."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ministerio de Sanidad de España",
+    "lic": "es",
+    "pagina": "Recomendaciones sanitarias en actuaciones de incendios forestales 2026",
+    "url": "https://www.sanidad.gob.es/gabinetePrensa/notaPrensa/pdf/RECOM300626120447490.pdf",
+    "fecha": "2026",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Salud de Chile",
+    "lic": "cl",
+    "pagina": "Guías Clínicas AUGE Gran Quemado",
+    "url": "https://diprece.minsal.cl/wrdprss_minsal/wp-content/uploads/2016/04/GPC-GRAN-QUEMADO-FINAL-18-MARZO-2016_DIAGRAMADA.pdf",
+    "fecha": "2016-03",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "se-intoxico",
+  "t": "Una intoxicación",
+  "llama": [
+   "Si se tragó algo, llama al CITUC, +56 2 2635 3800, antes de darle nada.",
+   "Si está inconsciente o le cuesta respirar, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Si le cayó en la piel o los ojos",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Desnudar al paciente. Eliminar todas las ropas que contengan el químico.",
+       "Irrigar copiosamente con agua. Si el químico es en polvo, se debe cepillar y luego lavar con agua.",
+       "No utilizar sustancias neutralizantes.",
+       "Las lesiones en los ojos requieren irrigación permanente."
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Quítese la ropa y dúchese, si puede hacerlo, idealmente en los primeros 10 minutos.",
+       "Si no puede quitarse la ropa y ducharse, limpie y quite tanto de la sustancia química como pueda."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si lo respiró",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Si la liberación de la sustancia química ocurre dentro de una edificación y usted está expuesto, salga al aire libre y respire aire fresco.",
+       "Es posible que deba ser examinado por un proveedor de atención médica después de respirar la sustancia química o de limpiarse."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Para que no vuelva a pasar",
+    "citas": [
+     {
+      "de": 2,
+      "t": [
+       "No mezclar productos ni usarlos simultáneamente (por ejemplo lavandina con detergente o amoniaco o alcohol), pues no desinfectan mejor y pueden producir sustancias más tóxicas."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Cuánto rato lavar: el NHS pide cerca de una hora; poison.org, de 15 a 20 minutos."
+  ],
+  "falta": [
+   "Qué hacer si se tragó algo. Eso lo dice el CITUC según qué fue."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ministerio de Salud de Chile",
+    "lic": "cl",
+    "pagina": "Guías Clínicas AUGE Gran Quemado",
+    "url": "https://diprece.minsal.cl/wrdprss_minsal/wp-content/uploads/2016/04/GPC-GRAN-QUEMADO-FINAL-18-MARZO-2016_DIAGRAMADA.pdf",
+    "fecha": "2016-03",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Qué hacer en una emergencia con sustancias químicas",
+    "url": "https://www.cdc.gov/chemical-emergencies/es/response/que-hacer-en-una-emergencia-con-sustancias-quimicas.html",
+    "fecha": "2026-06-10",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Salud de Argentina",
+    "lic": "ar",
+    "pagina": "Prevención de intoxicaciones en niños, adultos mayores y personas con discapacidad o alteraciones cognitivas",
+    "url": "https://www.argentina.gob.ar/salud/glosario/prevencion-intoxicaciones-ninies-adultos-mayores-personas-con-discapacidad-o-alteraciones",
+    "fecha": "2024-03-04",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "gas-de-la-estufa",
+  "t": "Mareo con la estufa prendida",
+  "llama": [
+   "Salgan todos primero. Después llama al 132, y al 131 si alguien se siente mal."
+  ],
+  "partes": [
+   {
+    "h": "Cómo se nota",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "El monóxido de carbono (CO) es un gas sin olor ni color que mata sin previo aviso.",
+       "Los síntomas más comunes del monóxido de carbono son dolor de cabeza, mareos, debilidad, malestar estomacal, vómitos, dolor de pecho y confusión.",
+       "Las personas que estén durmiendo, que estén borrachas o bajo los efectos de otras sustancias pueden morir por la intoxicación por monóxido de carbono antes de presentar síntomas."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Con quien se sintió mal",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Retirarse o retirar a la víctima del lugar contaminado para respirar aire fresco",
+       "Llevar a la víctima rápidamente al Hospital, o al Centro asistencial más próximo aunque haya recuperado el conocimiento. Allí informar al equipo de salud sobre el antecedente de exposición a gases de combustión."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si huele a gas",
+    "citas": [
+     {
+      "de": 2,
+      "t": [
+       "Si percibe olor a gas o ve una tubería rota, cierre la válvula principal desde el exterior.",
+       "No use fósforos, encendedores ni electrodomésticos, ni toque los interruptores de luz hasta que esté seguro de que no hay fugas de gas."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Para que no pase",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Nunca use un horno de gas para calentar su casa. No cocine ni queme nada en una estufa o cocina ni en una chimenea que no tenga un tubo de escape al exterior.",
+       "Nunca queme carbón adentro.",
+       "Nunca use adentro una estufa o cocina de gas portátil como las que se usan para acampar.",
+       "Nunca use un generador adentro de su casa o garaje, ni siquiera si las ventanas y puertas están abiertas."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Argentina pide abrir puertas y ventanas antes de salir; el CITUC, salir."
+  ],
+  "falta": [
+   "Quién dice cuándo se puede volver a entrar. Pregúntalo a Bomberos."
+  ],
+  "fuentes": [
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Información básica sobre la intoxicación por monóxido de carbono",
+    "url": "https://www.cdc.gov/carbon-monoxide/es/about/informacion-basica-sobre-la-intoxicacion-por-monoxido-de-carbono.html",
+    "fecha": "2026-10-26",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Salud de Argentina",
+    "lic": "ar",
+    "pagina": "Intoxicación por monóxido de carbono",
+    "url": "https://www.argentina.gob.ar/salud/glosario/intoxicacionpormonoxidodecarbono",
+    "fecha": "2025-07-03",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Directrices de seguridad: después de un tornado",
+    "url": "https://www.cdc.gov/tornadoes/es/safety/directrices-de-seguridad-despues-de-un-tornado.html",
+    "fecha": "2024-05-08",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "agua-para-tomar",
+  "t": "Agua para tomar",
+  "llama": [
+   "Con olor a bencina o a químico no se toma: hervirla no la arregla."
+  ],
+  "partes": [
+   {
+    "h": "Hervirla",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Si no tiene agua embotellada segura, hierva el agua para hacer que sea segura para beber.",
+       "Si el agua está turbia, primero fíltrela a través de un paño limpio, una toalla de papel o un filtro de café. Otra opción es dejar que se asiente. Luego, separe el agua clara y siga los pasos a continuación:",
+       "Hierva el agua clara y siga hirviéndola por 1 minuto (en altitudes de más de 6500 pies, hiérvala por 3 minutos).",
+       "Deje que el agua hervida se enfríe.",
+       "Almacene el agua hervida en recipientes limpios y desinfectados con tapa que cierre bien."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Con cloro, si no puedes hervirla",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Usted puede matar la mayoría de los microbios en el agua con desinfectantes químicos, como blanqueador con cloro (bleach) de uso doméstico sin aroma, yodo o tabletas de dióxido de cloro. Sin embargo, los desinfectantes no actúan tan bien como hervir el agua para matar algunos microbios, incluidos los parásitos Cryptosporidium y Giardia.",
+       "Siga las instrucciones de la etiqueta del blanqueador con cloro para la desinfección del agua para beber.",
+       "Revuelva bien la mezcla de blanqueador con cloro y agua.",
+       "Deje reposar el agua durante al menos 30 minutos antes de beberla."
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Si no se cuenta con agua de red, colocar 2 gotas de lavandina por cada litro de agua o hervirla durante 3 minutos, tanto sea agua para beber, lavarse las manos o los dientes, cocinar o lavar las verduras y frutas."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Lo que no se arregla",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Usted no puede hacer que el agua que contiene combustible, sustancias químicas tóxicas o materiales radiactivos sea segura hirviéndola ni desinfectándola."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Cuánto cloro por litro cambia: Argentina dice 2 gotas; la OMS, 4; el MINSAL, 5 en 2017.",
+   "Hervir: 1 minuto según el MINSAL y los CDC, 3 según Argentina. Sobre 2.000 metros, 3."
+  ],
+  "falta": [
+   "De qué concentración es el cloro de esas gotas. «Lavandina» es cloro."
+  ],
+  "fuentes": [
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Cómo hacer que el agua sea segura en caso de emergencia",
+    "url": "https://www.cdc.gov/water-emergency/es/about/how-to-make-water-safe.html",
+    "fecha": "2025-01-15",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Salud de Argentina",
+    "lic": "ar",
+    "pagina": "Enfermedades diarreicas",
+    "url": "https://www.argentina.gob.ar/salud/glosario/diarrea",
+    "fecha": "2024-03-04",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "golpe-de-calor",
+  "t": "Golpe de calor",
+  "llama": [
+   "Si está confundido o no despierta, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Cómo se nota",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Confusión, estado mental alterado, habla arrastrada o enredada",
+       "Pérdida del conocimiento (coma)",
+       "Piel caliente y seca o sudoración profusa"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Qué hacer",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Llamar inmediatamente a un servicio de emergencia o llevarlo sin demora hasta el Centro de Salud más cercano.",
+       "Llevar al chico inmediatamente a un lugar fresco y ventilado, si es posible con aire acondicionado frío.",
+       "Quitarle la ropa y enfriarlo rápidamente mojando con agua fría todo el cuerpo."
+      ]
+     },
+     {
+      "de": 2,
+      "t": [
+       "Ayuda a BAJAR LA TEMPERATURA con paños fríos o dándole un baño con agua fría"
+      ]
+     },
+     {
+      "de": 0,
+      "t": [
+       "Haga circular el aire alrededor del trabajador para acelerar el enfriamiento.",
+       "Coloque paños húmedos fríos o hielo sobre la cabeza y en el cuello, las axilas y las ingles; o empape la ropa con agua fría."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Lo que no se hace",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "No dministrar medicamentos antifebriles",
+       "No friccionar la piel con alcohol (porque causa intoxicación)"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Darle agua: una guía dice sí y la otra no",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Darle de beber agua, si está consciente."
+      ]
+     },
+     {
+      "de": 2,
+      "t": [
+       "NO LE DES NADA DE BEBER"
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Sobre darle de beber se contradicen. Pregúntalo en el 131.",
+   "Que transpire no descarta un golpe de calor."
+  ],
+  "falta": [
+   "Una guía chilena que se pueda copiar."
+  ],
+  "fuentes": [
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Enfermedades relacionadas con el calor",
+    "url": "https://www.cdc.gov/niosh/heat-stress/es/about/enfermedades-relacionadas-con-el-calor.html",
+    "fecha": "2026-03-03",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Salud de Argentina",
+    "lic": "ar",
+    "pagina": "Agotamiento por calor y golpe de calor en niños y jóvenes",
+    "url": "https://www.argentina.gob.ar/salud/glosario/golpedecalor",
+    "fecha": "2025-12-16",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Sanidad de España",
+    "lic": "es",
+    "pagina": "PROTÉGETE DEL CALOR",
+    "url": "https://www.sanidad.gob.es/areas/promocionPrevencion/lesiones/temperaturasExtremas/docs/TemperaturasExtremas_ProtegetedelCalor.pdf",
+    "fecha": "2025-05",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "mucho-frio",
+  "t": "Mucho frío",
+  "llama": [
+   "Si está confundido o no despierta, llama al 131."
+  ],
+  "partes": [
+   {
+    "h": "Cómo se nota",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Puede causarle somnolencia, confusión y torpeza en los movimientos.",
+       "Una temperatura corporal por debajo de 95 °F (35 ºC) constituye una emergencia médica y puede conducir a la muerte si no se trata en forma rápida.",
+       "Los bebés pueden tenerla por dormir en una habitación fría."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Qué hacer",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Si no puede conseguir atención médica inmediatamente, intente que la persona recupere el calor corporal.",
+       "Lleve a la persona a una habitación o un refugio cálidos.",
+       "Quítele todas las prendas mojadas que tenga puestas.",
+       "Caliente la parte central del cuerpo primero (pecho, cuello, cabeza y entrepiernas) con una frazada eléctrica, si tiene una disponible. También puede darle calor mediante el contacto directo con su piel por debajo de capas secas y sueltas de frazadas, ropa, toallas o sábanas.",
+       "Las bebidas calientes pueden ayudar a aumentar la temperatura del cuerpo, pero no le dé bebidas alcohólicas. No intente darle bebidas a una persona inconsciente.",
+       "Después que haya aumentado la temperatura corporal, mantenga a la persona seca y envuélvale el cuerpo, incluso la cabeza y el cuello, con una frazada abrigada.",
+       "Consígale atención médica adecuada lo más pronto posible."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si no despierta",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Una persona con hipotermia grave podría estar inconsciente y podría parecer que no tiene pulso ni respira.",
+       "En este caso, sea muy cuidadoso al asistir a la persona y busque asistencia médica de inmediato.",
+       "Hágale reanimación cardiopulmonar (RCP) aunque parezca que la persona está muerta. La RCP debe continuar hasta que la persona responda o haya asistencia médica disponible."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "La Cruz Roja acepta guatero o manta eléctrica envueltos en tela; el servicio de salud británico pedía no usarlos."
+  ],
+  "falta": [
+   "Qué hacer con dedos, orejas o nariz congelados."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Hipotermia",
+    "url": "https://medlineplus.gov/spanish/hypothermia.html",
+    "fecha": "2024-09-20",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Cómo prevenir la hipotermia",
+    "url": "https://www.cdc.gov/winter-weather/es/prevention/como-prevenir-la-hipotermia.html",
+    "fecha": "2026-08-25",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "diarrea",
+  "t": "Diarrea",
+  "llama": [
+   "Si tiene sangre, no orina o está muy decaído, llévalo a urgencia.",
+   "Para preguntar: Salud Responde, 600 360 7777."
+  ],
+  "partes": [
+   {
+    "h": "Que no se deshidrate",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Administrar líquidos abundantes para prevenir la deshidratación.",
+       "En caso de bebés y niños pequeños, no interrumpir nunca la lactancia."
+      ]
+     },
+     {
+      "de": 1,
+      "t": [
+       "Manténganse hidratados bebiendo agua segura o una solución de rehidratación oral (ORS, por sus siglas en inglés)."
+      ]
+     },
+     {
+      "de": 2,
+      "t": [
+       "Los adultos con diarrea deben beber agua, jugos de frutas, bebidas deportivas, bebidas gaseosas sin cafeína y caldos salados.",
+       "Los niños con diarrea deben recibir una solución de rehidratación oral para reponer los líquidos y electrolitos perdidos."
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Cuándo consultar",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Por eso, ante la presencia de diarrea es muy importante acudir al centro de salud, en especial si se trata de bebés o niños pequeños, embarazadas y personas con enfermedades crónicas."
+      ]
+     },
+     {
+      "de": 2,
+      "t": [
+       "Diarrea por más de dos días si usted es un adulto. En niños, póngase en contacto con el proveedor de salud si dura más de 24 horas"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Señales de que es grave",
+    "citas": [
+     {
+      "de": 3,
+      "t": [
+       "Síntomas de deshidratación, como sed, boca seca, dolor de cabeza, orina de color oscuro y orinar menos de lo normal",
+       "Cambio en el estado mental del niño, como irritabilidad o falta de energía",
+       "Signos o síntomas de deshidratación, como sed, boca seca, orinar menos de lo habitual o no mojar los pañales durante 3 horas o más, y no tener lágrimas al llorar",
+       "Heces negras y alquitranadas o que contienen sangre o pus"
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [
+   "Argentina pide consultar lo antes posible; MedlinePlus da dos días en adultos y 24 horas en niños."
+  ],
+  "falta": [
+   "La receta del suero casero: mal hecho hace daño."
+  ],
+  "fuentes": [
+   {
+    "quien": "Ministerio de Salud de Argentina",
+    "lic": "ar",
+    "pagina": "Enfermedades diarreicas",
+    "url": "https://www.argentina.gob.ar/salud/glosario/diarrea",
+    "fecha": "2024-03-04",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "CDC, Estados Unidos",
+    "lic": "cdc",
+    "pagina": "Lo que puede hacer para prevenir la enfermedad diarreica después de un desastre",
+    "url": "https://www.cdc.gov/water-emergency/es/safety/index.html",
+    "fecha": "2025-01-06",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Diarrea",
+    "url": "https://medlineplus.gov/spanish/diarrhea.html",
+    "fecha": "2021-11-09",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Gastroenteritis",
+    "url": "https://medlineplus.gov/spanish/gastroenteritis.html",
+    "fecha": "2026-06-18",
+    "bajada": "2026-12-30"
+   }
+  ]
+ },
+ {
+  "id": "crisis-de-salud-mental",
+  "t": "Angustia fuerte o ideas suicidas",
+  "llama": [
+   "Llama al *4141, gratis y a toda hora. Si hay peligro ahora, al 131."
+  ],
+  "partes": [
+   {
+    "h": "Si es alguien que conoces",
+    "citas": [
+     {
+      "de": 0,
+      "t": [
+       "Si usted o alguien que conoce presenta señales de advertencia de suicidio, obtenga ayuda inmediatamente, en especial si hay un cambio de comportamiento.",
+       "Pregunte a la persona si están pensando en quitarse la vida",
+       "Mantenga a la persona a salvo: Averigüe si tiene un plan para quitarse la vida y mantenga a la persona alejada de cosas que puede utilizar para suicidarse",
+       "Quédese con la persona: Escuche con atención y averigüe lo que piensan y sienten",
+       "Mantenerse en contacto: El mantenerse en contacto después de una crisis puede hacer una gran diferencia"
+      ]
+     }
+    ]
+   },
+   {
+    "h": "Si es tu hijo o hija",
+    "citas": [
+     {
+      "de": 1,
+      "t": [
+       "Acudir a Urgencias del Centro de Atención Primaria, Hospital o Clínica más cercanos.",
+       "Retirar de su entorno todo tipo de material posible de ser utilizado con finalidad suicida.",
+       "No dejar solo a su hijo o hija.",
+       "Preguntar a su hijo o hija sobre la presencia de ideas suicidas no aumenta el riesgo de desencadenar este tipo de acto y es el momento para seguir las siguientes acciones preventivas:",
+       "No juzgar ni reprochar su manera de pensar o actuar.",
+       "Considerar las amenazas en serio, no criticar, no discutir, no ser sarcásticos, desafiantes, ni minimizar sus ideas.",
+       "No entrar en pánico.",
+       "Mantener una disposición de escucha auténtica y reflexiva."
+      ]
+     }
+    ]
+   }
+  ],
+  "choca": [],
+  "falta": [
+   "Qué hacer en una crisis de pánico."
+  ],
+  "fuentes": [
+   {
+    "quien": "MedlinePlus, Biblioteca Nacional de Medicina de EE. UU.",
+    "lic": "mp",
+    "pagina": "Suicidio",
+    "url": "https://medlineplus.gov/spanish/suicide.html",
+    "fecha": "2024-05-23",
+    "bajada": "2026-12-30"
+   },
+   {
+    "quien": "Ministerio de Salud de Chile",
+    "lic": "cl",
+    "pagina": "Recomendaciones para la Prevención de la Conducta Suicida en Establecimientos Educacionales.",
+    "url": "https://www.minsal.cl/wp-content/uploads/2019/06/2019.05.15_PREVENCION-SUICIDIO-EN-ESTABLECIMIENTOS-EDUCACIONALES-web.pdf",
+    "fecha": "2019-03-15",
+    "bajada": "2026-12-30"
+   }
+  ]
+ }
+]

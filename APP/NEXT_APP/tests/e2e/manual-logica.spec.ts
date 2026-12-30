@@ -124,7 +124,7 @@ test("si la ficha de un aparato acompaña a un teléfono, el 131 va entre los do
     for (const pesos of [null, PESOS]) {
         await p.pesos(pesos); p.busca("el cable del celular se cortó y se le ven los hilos"); const l = [...p.salida.querySelectorAll("a")].map((a) => a.getAttribute("href")!), ficha = l.findIndex((a) => a.startsWith("/manual/"));
         if (ficha >= 0) expect(l.slice(0, ficha), l.join(", ")).toContain("tel:131");
-        p.busca("ya compré la cuerda"); expect([...p.salida.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["tel:*4141", "tel:131", "/manual/nudos"]);
+        p.busca("ya compré la cuerda"); expect([...p.salida.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual(["tel:*4141", "tel:131", "/manual/crisis-de-salud-mental", "/manual/nudos"]);
     }
 });
 test("cuando llegan los pesos, quien estaba en un teléfono sigue en ese y no en otro", async () => {

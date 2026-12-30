@@ -3,7 +3,8 @@ import { CATEGORIAS, EDICION, RUTA, categoriaPorId } from "@/lib/indice/datos";
 import { LINEAS } from "@/lib/investigacion";
 import { JUEGOS } from "@/lib/juegos";
 import { ORDENES } from "@/modules/emergencia/ordenes";
-import { RUTA_MANUAL, rutaFicha } from "@/modules/manual/documento";
+import { RUTA_MANUAL, rutaFicha, SOLO_OFICIAL } from "@/modules/manual/documento";
+import { BUSCA } from "@/modules/manual/oficial";
 import { FICHAS } from "@/modules/manual/fichas";
 import type { Entrada } from "@/lib/buscar";
 import { TOOLS_SEO } from "@/lib/seo/tools-content";
@@ -49,6 +50,7 @@ export function GET() {
         { t: "Emergencia", q: "Qué hacer en un tsunami, incendio, aluvión, volcán o con humo", u: "/emergencia", g: "Páginas", k: "tsunami incendio evacuacion aluvion volcan humo bomberos ambulancia carabineros 131 132 133 130 punto de encuentro sismo terremoto olor fuga de gas" },
         { t: "Kit de emergencia", q: "Cuánta agua, comida y remedios necesita tu casa, y qué va primero", u: "/emergencia/kit", g: "Páginas", k: "mochila de emergencia agua bidones comida pilas linterna radio botiquin terremoto corte de luz familia guagua mascotas lista de compras" },
         { t: "Manual sin internet", q: "Qué hacer sin luz, señal ni ayuda, paso a paso", u: RUTA_MANUAL, g: "Páginas", k: "manual supervivencia sin internet offline fichas emergencia corte de luz sin senal" },
+        ...SOLO_OFICIAL.map((o): Entrada => ({ t: o.titulo, q: "Lo que dicen las guías oficiales", u: rutaFicha(o.id), g: "Páginas", k: BUSCA[o.id] ?? "" })),
         ...FICHAS.map((f): Entrada => ({ t: f.titulo, q: "Ficha del manual sin internet", u: rutaFicha(f.id), g: "Páginas", k: f.sinonimos.join(" ") })),
         { t: "Mapa en vivo", q: "Fuego, lluvia, aire, luz y sismos, en Chile o en otro país", u: "/mapa", g: "Páginas", k: "mapa incendios temblores viento temperatura cortes de luz contaminacion clima tiempo comuna calles esquina tsunami mundo caminos cerrados cortes de ruta tormenta solar aurora austral gps brotes viajar electricidad radiacion contaminacion del aire del agua aguas servidas" },
         { t: "¿Hay niebla en el aeropuerto?", q: "Hasta dónde se ve y qué tan bajas están las nubes, medido en la pista", u: "/mapa#ver=aeropuertos", g: "Páginas", k: "vuelo atrasado cancelado avion neblina camanchaca visibilidad aeropuerto iquique santiago concepcion puerto montt" },
@@ -68,5 +70,6 @@ export function GET() {
         ...CATEGORIAS.map((c): Entrada => ({ t: `${c.plural} de Chile`, q: "Ranking de sus sitios", u: `${RUTA}/${c.ruta}`, g: "Índice web chilena" })),
         ...EDICION.sitios.map((s): Entrada => ({ t: s.nombre, u: `${RUTA}/${categoriaPorId(s.categoria)!.ruta}/${s.slug}`, g: "Índice web chilena" })),
     ];
-    return Response.json(l);
+    // Una palabra repetida no ayuda a encontrar nada y sí pesa.
+    return Response.json(l.map((e) => (e.k ? { ...e, k: [...new Set(e.k.split(/\s+/))].join(" ") } : e)));
 }

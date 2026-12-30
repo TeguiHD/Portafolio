@@ -14,7 +14,7 @@ $("imprimir")?.addEventListener("click", () => print());
 const abre = () => { const d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d instanceof HTMLDetailsElement) d.open = true; };
 addEventListener("hashchange", abre); abre();
 
-const texto = $("indice")?.textContent, indice = texto ? (JSON.parse(texto) as Indice & { rutas: string[]; pesos: string; tiempo: Indice; aparte: Omit<Aparte, "dice">[] }) : null;
+const texto = $("indice")?.textContent, indice = texto ? (JSON.parse(texto) as Indice & { rutas: string[]; pesos: string; tiempo: Indice; aparte: (Omit<Aparte, "dice"> & { lee?: [string, string][] })[] }) : null;
 const q = $<HTMLInputElement>("q"), salida = $("salida"), entradas = $("entradas");
 if (indice && q && salida && entradas) {
     const nodo = <K extends keyof HTMLElementTagNameMap>(t: K, contenido: (Node | string)[] = [], a: Partial<HTMLElementTagNameMap[K]> = {}) => { const n = Object.assign(document.createElement(t), a); n.append(...contenido); return n; };
@@ -37,7 +37,8 @@ if (indice && q && salida && entradas) {
         if (como === "cerca" && aprender.length && conCalma(t)) salida.replaceChildren(...ayuda, ...aprender, dice("También se parece:"), lista(ids), dice("Si es urgente, llama."));
         else if (como === "ficha" || como === "cerca") salida.replaceChildren(...ayuda, dice("Lo más cercano:"), lista(ids), dice("Si es urgente, llama."), ...aprender);
         else if (como === "aparte") {
-            salida.replaceChildren(...(llama ? [dice("Llama:")] : []), lista(ids.slice(0, 1)), ...(ids.length > 1 ? [...ayuda, dice("También puede servir:"), lista(ids.slice(1))] : []), ...aprender);
+            const guias = indice.aparte.find((x) => x.id === ids[0])?.lee ?? [];
+            salida.replaceChildren(...(llama ? [dice("Llama:")] : []), lista(ids.slice(0, 1)), ...(ids.length > 1 ? ayuda : []), ...(guias.length ? [dice("Lo que dicen las guías oficiales:"), nodo("ul", guias.map(([id, t]) => nodo("li", [nodo("a", [nodo("b", [t])], { href: `/manual/${id}` })])), { className: "lleva" })] : []), ...(ids.length > 1 ? [dice("También puede servir:"), lista(ids.slice(1))] : []), ...aprender);
         } else if (aprender.length) salida.replaceChildren(...aprender, dice("Si es urgente, llama."));
         else salida.replaceChildren(dice(pesos ? "El manual no trata eso. Si es urgente, llama." : "Si es urgente, llama."));
     };
