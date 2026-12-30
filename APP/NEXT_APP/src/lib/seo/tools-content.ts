@@ -274,7 +274,7 @@ export const TOOLS_SEO: Record<string, ToolSeoEntry> = {
             "Pega o fotografía una carta de la municipalidad, el SII, un juzgado o tu isapre y mira hasta qué día tienes, qué te piden y qué pasa si no. No sale de tu equipo.",
         h1: "Entender una carta",
         primaryKeyword: "entender una carta legal",
-        secondaryKeywords: ["plazo de una notificación", "carta certificada desde cuándo corre el plazo", "qué significa bajo apercibimiento", "plazo para apelar chile", "días hábiles administrativos"],
+        secondaryKeywords: ["me llegó una carta y no la entiendo", "plazo de una notificación", "carta certificada desde cuándo corre el plazo", "qué significa bajo apercibimiento", "plazo para apelar chile", "días hábiles administrativos"],
         lastModified: "2026-12-28",
     },
 

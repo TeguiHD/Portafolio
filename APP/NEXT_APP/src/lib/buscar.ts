@@ -1,5 +1,5 @@
-/** Una entrada del buscador del sitio: título, línea de apoyo, dirección, grupo y otras palabras con que se la busca. */
-export interface Entrada { t: string; q?: string; u: string; g: Grupo; k?: string }
+/** Una entrada del buscador del sitio: título, línea de apoyo, dirección, grupo, otras palabras con que se la busca y `ya`, las que la ponen primera (una emergencia). */
+export interface Entrada { t: string; q?: string; u: string; g: Grupo; k?: string; ya?: string }
 export const GRUPOS = ["Herramientas", "Juegos", "Páginas", "Índice web chilena"] as const;
 export type Grupo = (typeof GRUPOS)[number];
 
@@ -18,8 +18,8 @@ export function aUnError(a: string, b: string): boolean {
     return Math.max(p, q) <= 1 || (p === 2 && q === 2 && a[i] === b[i + 1] && a[i + 1] === b[i]);
 }
 
-export interface Preparada { e: Entrada; t: string[]; k: string[]; q: string[]; todo: string }
-export const preparar = (l: Entrada[]): Preparada[] => l.map((e) => ({ e, t: palabras(e.t), k: palabras(e.k ?? ""), q: palabras(e.q ?? ""), todo: palabras(e.t).join(" ") }));
+export interface Preparada { e: Entrada; t: string[]; k: string[]; q: string[]; ya: string[]; todo: string }
+export const preparar = (l: Entrada[]): Preparada[] => l.map((e) => ({ e, t: palabras(e.t), k: palabras(e.k ?? ""), q: palabras(e.q ?? ""), ya: palabras(e.ya ?? ""), todo: palabras(e.t).join(" ") }));
 
 /** Lo que vale una palabra escrita en un campo: exacta, por su comienzo, por dentro o, si `perdona`, con un error de tecleo. */
 function calce(p: string, campo: string[], perdona: boolean): number {
@@ -63,6 +63,8 @@ function puntuar(l: Preparada[], ps: string[], frase: string, perdona: boolean) 
         v /= ps.length;
         if (x.todo === frase) v += 6; else if (x.todo.startsWith(frase)) v += 3;
         if (x.e.g === "Índice web chilena") v -= 1.5;
+        // Quien escribe «incendio» puede tener uno al lado: qué hacer va antes que un estudio.
+        if (ps.some((p) => p.length > 3 && x.ya.some((w) => w.startsWith(p)))) v += 12;
         sal.push({ e: x.e, v, i });
     });
     return sal;
