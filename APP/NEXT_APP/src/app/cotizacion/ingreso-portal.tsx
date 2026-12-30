@@ -43,7 +43,7 @@ export default function IngresoPortal({ usuarioInicial }: { usuarioInicial: stri
 
     return (
         <PaginaAcceso sello="Portal de clientes" titulo="Tus documentos." texto={<p>Tus propuestas, para leerlas, firmarlas y descargarlas.</p>}>
-            <form onSubmit={entrar} className="pa-form">
+            <form method="post" onSubmit={entrar} className="pa-form">
                 <Campo etiqueta="Usuario" name="username" valor={usuario} alCambiar={setUsuario} autoComplete="username" autoCapitalize="none" spellCheck={false} required autoFocus={!usuarioInicial} />
                 <Campo etiqueta="Contraseña" name="password" clave valor={contrasena} alCambiar={setContrasena} autoComplete="current-password" required autoFocus={Boolean(usuarioInicial)} />
                 {error ? <p role="alert" className="pa-error">{error}</p> : null}

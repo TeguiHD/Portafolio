@@ -171,7 +171,7 @@ function LoginForm({ alPedirFactor }: { alPedirFactor: (si: boolean) => void }) 
     const correo = email.trim().toLowerCase();
     return (
         <>
-            <form ref={formulario} onSubmit={handleSubmit} className="pa-form">
+            <form ref={formulario} method="post" onSubmit={handleSubmit} className="pa-form">
                 {mfaRequired ? (
                     <>
                         {useRecoveryCode ? (

@@ -2,6 +2,7 @@ import "server-only";
 import http from "node:http";
 import https from "node:https";
 import { isIP } from "node:net";
+import { pipeline } from "node:stream";
 import zlib from "node:zlib";
 import { crearLookup, ipPropia, nombrePublico } from "@/lib/red-publica";
 import { revisarCabeceras, revisarHtml, type ResultadoRevision } from "./revision";
@@ -67,7 +68,9 @@ function pedirUna(url: URL, senal: AbortSignal, leer: boolean): Promise<Respuest
             // Lo que no se lee se corta: con resume() el cuerpo seguía bajando (hasta 15 s y sin tope) después de responder.
             if (!leer || !esHtml || (estado >= 300 && estado < 400)) { res.destroy(); return resolver({ estado, cabeceras, cuerpo: "", url: url.href }); }
             const cod = (cabeceras.get("content-encoding") ?? "").toLowerCase();
-            const flujo = cod.includes("br") ? res.pipe(zlib.createBrotliDecompress()) : cod.includes("gzip") ? res.pipe(zlib.createGunzip()) : cod.includes("deflate") ? res.pipe(zlib.createInflate()) : res;
+            const abrir = cod.includes("br") ? zlib.createBrotliDecompress() : cod.includes("gzip") ? zlib.createGunzip() : cod.includes("deflate") ? zlib.createInflate() : null;
+            // pipeline y no pipe: si el sitio corta a la mitad, el descompresor se entera y la revisión termina. Con pipe esperaba para siempre.
+            const flujo = abrir ? pipeline(res, abrir, () => {}) : res;
             const partes: Buffer[] = []; let total = 0, cerrado = false;
             const terminar = () => { if (cerrado) return; cerrado = true; resolver({ estado, cabeceras, cuerpo: Buffer.concat(partes).toString("utf8"), url: url.href }); };
             flujo.on("data", (b: Buffer) => {

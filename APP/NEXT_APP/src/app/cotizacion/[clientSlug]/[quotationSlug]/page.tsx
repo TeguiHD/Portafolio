@@ -52,8 +52,7 @@ async function vistaCliente(quotation: CotizacionPortal, porPortal = false) {
     if (aprobacion?.signedAt && firmado) {
         const vigente = aprobacion.signedDocumentHash === huella;
         firma = {
-            nombre: aprobacion.signerName || "",
-            rut: aprobacion.signerRut || "",
+            quien: { nombre: aprobacion.signerName || "", rut: aprobacion.signerRut || "" },
             fecha: aprobacion.signedAt.toISOString(),
             documentoCambio: !vigente,
         };
@@ -103,9 +102,9 @@ export default async function QuotationPage({
 
     // Check if public access
     if (quotation.accessMode === "public") {
-        // Direct access
+        // El enlace lo abre cualquiera: va el documento sin la firma puesta, y de ella solo la fecha. Quien firmó la ve entera con su usuario.
         const vista = await vistaCliente(quotation);
-        return <QuotationViewer quotation={vista.datos} htmlContent={vista.htmlContent} firma={vista.firma} formulario={vista.formulario} huella={vista.huella} puedeFirmar={vista.puedeFirmar} clientSlug={clientSlug} quotationSlug={quotationSlug} />;
+        return <QuotationViewer quotation={vista.datos} htmlContent={sanitizeQuotationHtml(quotation.htmlContent || "")} firma={vista.firma && { ...vista.firma, quien: null }} formulario={vista.formulario} huella={vista.huella} puedeFirmar={vista.puedeFirmar} clientSlug={clientSlug} quotationSlug={quotationSlug} />;
     }
 
     // Check if code has expired

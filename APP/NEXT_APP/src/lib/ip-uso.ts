@@ -31,3 +31,14 @@ export function ipParaUso(ip: string): string {
  * IPv6 cambiaba la parte final en cada pedido y el tope no llegaba nunca.
  */
 export const origenLimite = (h: Headers): string => claveUsoIp(ipCliente(h));
+
+/**
+ * Para los topes que cuidan algo de todos (una cuota del día, el espacio del registro): en IPv6 cuenta la red /48. A una casa le pueden dar 256
+ * redes /64, y con la regla de arriba una sola persona se llevaba lo de las demás. Las claves de acceso siguen por /64: ahí un /48 sería dejar
+ * afuera a los vecinos.
+ */
+export const redDe = (ip: string): string => claveUsoIp(ip).split(":").slice(0, 3).join(":");
+export const redLimite = (h: Headers): string => redDe(ipCliente(h));
+
+/** Con qué escribe Redis a quien cuenta: una huella con la clave del servidor, para que la dirección no quede anotada ni por un minuto. */
+export const huellaDe = (quien: string): string => createHash("sha256").update(quien + (readSecret("encryption-key", "ENCRYPTION_KEY") || "solo-desarrollo")).digest("hex").substring(0, 24);

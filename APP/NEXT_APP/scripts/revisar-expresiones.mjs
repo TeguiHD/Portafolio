@@ -12,7 +12,6 @@ const RAIZ = new URL("..", import.meta.url).pathname, LARGO = 6_000, SOSPECHA_MS
 const SERVIDOR = ["src/proxy.ts", "src/app/api", "src/services", "src/modules/pulse/lib", "src/lib/empleos", "src/lib/indice", "src/lib/amigo-secreto", "src/lib/plan", "src/lib/carta", "src/lib/repaso", "src/modules/ia/subraya", "src/lib/html-ajeno.ts", "src/lib/correo-valido.ts", "src/lib/ip-cliente.ts", "src/lib/quotation-sanitizer.ts", "../../infra"];
 /** Lentas con un texto enorme que nunca les llega. Cada archivo, con lo que lo impide. */
 const ACOTADAS = {
-    "src/app/api/pulse/placeholder/route.ts": "el título se corta en 120 letras",
     "src/app/api/indice/revisar/route.ts": "la dirección tiene 300 letras como máximo",
     "src/app/api/quotations/chat/route.ts": "lee la respuesta de la IA, que tiene tope",
     "src/lib/carta/leer.ts": "lee tramos de 110 letras alrededor de cada fecha y cada plazo",

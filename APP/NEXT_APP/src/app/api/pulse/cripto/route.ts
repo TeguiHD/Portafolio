@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { huellaDe, redLimite } from "@/lib/ip-uso";
+import { checkRateLimit, isRedisAvailable } from "@/lib/redis";
 import { crearCache, pedirJson } from "@/modules/pulse/lib/red";
 
 /**
@@ -114,6 +116,12 @@ export interface CriptoDetalle {
 }
 
 const cacheLista = crearCache<CriptoResumen[]>("cripto-lista", 60_000, 10 * 60_000);
+/** Si la lista falló hace menos de un minuto no se vuelve a pedir: con la fuente caída, cada visita salía a buscarla de nuevo. */
+let listaFallo = 0;
+const leerLista = () => cacheLista.leer(async () => {
+  if (Date.now() - listaFallo < 60_000) throw new Error("la lista falló hace menos de un minuto");
+  try { return await cargarLista(); } catch (error) { listaFallo = Date.now(); throw error; }
+});
 const cacheDetalle = new Map<string, ReturnType<typeof crearCache<CriptoDetalle>>>();
 
 function detalleCache(clave: string) {
@@ -121,8 +129,8 @@ function detalleCache(clave: string) {
   if (!c) {
     c = crearCache<CriptoDetalle>(`cripto-${clave}`, 45_000, 10 * 60_000);
     cacheDetalle.set(clave, c);
-    // Sin tope, una lista de monedas inventadas haría crecer el mapa sin fin.
-    if (cacheDetalle.size > 60) cacheDetalle.delete(cacheDetalle.keys().next().value as string);
+    // Caben las 24 monedas en sus 4 rangos. Sin tope, con la lista caída, las inventadas harían crecer el mapa sin fin.
+    if (cacheDetalle.size > 100) cacheDetalle.delete(cacheDetalle.keys().next().value as string);
   }
   return c;
 }
@@ -238,7 +246,7 @@ async function cargarDetalle(id: string, rango: Rango): Promise<CriptoDetalle> {
       `${COINGECKO}/coins/${encodeURIComponent(id)}/market_chart?vs_currency=usd&days=${dias}`,
       { plazo: 8000 },
     ),
-    cacheLista.leer(cargarLista).then((r) => r.valor).catch(() => [] as CriptoResumen[]),
+    leerLista().then((r) => r.valor).catch(() => [] as CriptoResumen[]),
   ]);
   const resumen = lista.find((m) => m.id === id) ?? null;
   let operaciones: Operacion[] = [];
@@ -264,6 +272,16 @@ async function cargarDetalle(id: string, rango: Rango): Promise<CriptoDetalle> {
   };
 }
 
+class SinCupo extends Error {}
+
+/**
+ * CoinGecko cuenta los pedidos de todo el sitio juntos: una misma persona hace salir 20 detalles cada diez minutos, y lo guardado no gasta.
+ * Sin Redis no se corta a nadie: queda el tope por minuto del proxy.
+ */
+async function gastarCupo(cabeceras: Headers) {
+  if ((await isRedisAvailable()) && !(await checkRateLimit(`cripto-detalle:${huellaDe(redLimite(cabeceras))}`, 20, 600)).allowed) throw new SinCupo();
+}
+
 export async function GET(peticion: Request) {
   const url = new URL(peticion.url);
   const id = url.searchParams.get("id");
@@ -271,25 +289,30 @@ export async function GET(peticion: Request) {
 
   try {
     if (!id) {
-      const { valor, rancio } = await cacheLista.leer(cargarLista);
+      const { valor, rancio } = await leerLista();
       return NextResponse.json({ monedas: valor, rancio }, { headers: { "Cache-Control": "public, max-age=30" } });
     }
     // El identificador viene del navegador: solo el alfabeto que usa CoinGecko.
     if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(id)) {
       return NextResponse.json({ error: "identificador no válido" }, { status: 400 });
     }
-    if (url.searchParams.get("vivo") === "1") {
-      const lista = await cacheLista.leer(cargarLista).then((r) => r.valor).catch(() => [] as CriptoResumen[]);
-      const moneda = lista.find((m) => m.id === id);
-      if (!moneda) return NextResponse.json({ error: "moneda desconocida" }, { status: 404 });
+    const lista = await leerLista().then((r) => r.valor).catch(() => [] as CriptoResumen[]);
+    const moneda = lista.find((m) => m.id === id), vivo = url.searchParams.get("vivo") === "1";
+    // Con la lista caída no se sabe cuáles existen: el detalle se pregunta igual, con su cupo.
+    if (!moneda && (vivo || lista.length)) return NextResponse.json({ error: "moneda desconocida" }, { status: 404 });
+    if (vivo && moneda) {
       const { valor } = await vivoCache(moneda.simbolo).leer(() => cargarVivo(moneda.simbolo));
       return NextResponse.json(valor, { headers: { "Cache-Control": "public, max-age=5" } });
     }
     // `in` aceptaba también «toString» o «constructor» (heredadas): se pedía «days=undefined» y se abría una caché por cada una.
     const rango: Rango = Object.hasOwn(RANGOS, rangoCrudo) ? (rangoCrudo as Rango) : "7";
-    const { valor, rancio } = await detalleCache(`${id}-${rango}`).leer(() => cargarDetalle(id, rango));
+    const { valor, rancio } = await detalleCache(`${id}-${rango}`).leer(async () => {
+      await gastarCupo(peticion.headers);
+      return cargarDetalle(id, rango);
+    });
     return NextResponse.json({ ...valor, rancio }, { headers: { "Cache-Control": "public, max-age=30" } });
-  } catch {
+  } catch (error) {
+    if (error instanceof SinCupo) return NextResponse.json({ error: "Muchas monedas seguidas. Prueba de nuevo en unos minutos." }, { status: 429 });
     return NextResponse.json({ error: "las fuentes de mercado no responden" }, { status: 503 });
   }
 }

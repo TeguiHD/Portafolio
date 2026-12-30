@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { origenLimite } from "@/lib/ip-uso";
+import { huellaDe, origenLimite } from "@/lib/ip-uso";
 import { checkRateLimit } from "@/lib/redis";
 import { getFichaPrograma } from "@/modules/pulse/lib/radar-service";
 
@@ -14,7 +14,7 @@ const no = (error: string, status: number, extra: Record<string, string> = {}) =
 export async function POST(request: NextRequest) {
     const sitio = request.headers.get("sec-fetch-site");
     if (sitio && sitio !== "same-origin") return no("Pedido no permitido.", 403);
-    const propio = await checkRateLimit(`radar:${origenLimite(request.headers)}`, 30, 60);
+    const propio = await checkRateLimit(`radar:${huellaDe(origenLimite(request.headers))}`, 30, 60);
     if (!propio.allowed) return no("Muchas búsquedas seguidas. Espera un minuto.", 429, { "Retry-After": String(propio.resetIn) });
     if (Number(request.headers.get("content-length") ?? 0) > 1000) return no("Ese nombre es muy largo.", 413);
     const d = await request.text().then((t) => (t.length > 1000 ? null : JSON.parse(t) as unknown)).catch(() => null);

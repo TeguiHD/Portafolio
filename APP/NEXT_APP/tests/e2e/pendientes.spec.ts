@@ -4,7 +4,7 @@ import { DEFAULT_TOOL_REGISTRY, getDefaultPublicToolCatalog } from "../../src/li
 import { crearLectorRanking } from "../../src/lib/tool-destacadas";
 import { claveUsoIp, ipParaUso } from "../../src/lib/ip-uso";
 import { claveLimiteProxy } from "../../src/lib/limite-proxy";
-import { coincide } from "../../src/components/tools/buscar-herramientas";
+import { buscarHerramientas } from "../../src/components/tools/buscar-herramientas";
 import { radiosAnillo } from "../../src/modules/materia/anillo";
 
 /** Los pendientes de las revisiones del 21-11 (catálogo, ronda 1 y ronda 2) y el anillo del contacto. */
@@ -75,9 +75,7 @@ test.describe("sin navegador", () => {
     });
 
     test("buscar «tester» sigue encontrando el probador de regex (su nombre de antes)", () => {
-        const regex = getDefaultPublicToolCatalog().find((t) => t.slug === "regex")!;
-        expect(coincide(regex, "tester")).toBe(true);
-        expect(coincide(regex, "regex tester")).toBe(true);
+        for (const q of ["tester", "regex tester"]) expect(buscarHerramientas(getDefaultPublicToolCatalog(), q)[0]?.slug, q).toBe("regex");
     });
 
     test("la página de herramienta bloqueada usa el nombre del catálogo y títulos en español correcto", () => {

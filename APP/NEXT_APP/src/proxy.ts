@@ -21,6 +21,7 @@ import { enmarcableEnEscritorio } from '@/lib/escritorio/enmarcable'
 import { ARCHIVO_MOTOR, ARCHIVO_WASM, RUTA_MOTOR } from '@/lib/stockfish'
 import { ORIGEN_HYPERSOMNIA } from '@/lib/juegos'
 import { ipCliente } from '@/lib/ip-cliente'
+import { redDe } from '@/lib/ip-uso'
 import { ORIGEN_CALLES } from '@/modules/mapa/niveles'
 import { claveLimiteProxy, esPrimerExceso, hacerLugar, reglaLimite } from '@/lib/limite-proxy'
 import { copiaVieja, soloDelServidor } from '@/lib/archivos-publicos'
@@ -202,6 +203,8 @@ function logSecurityIncidentAsync(
             type,
             severity,
             ipHash: telemetry.ipHash,
+            // De qué red viene, para el tope: quien cambia de dirección en cada pedido sigue siendo uno.
+            origen: hashIpForLogging(redDe(clientIp)),
             path: pathname,
             userAgent,
             details: {
@@ -1010,8 +1013,7 @@ export async function proxy(request: NextRequest) {
     // /plan muestra la cuenta de quien paga, y existe o no según los ajustes del panel: nunca en una copia compartida.
     const esZonaPlan = pathname === '/plan' || pathname.startsWith('/plan/')
     if (pathname.startsWith('/api/pulse/') || pathname.startsWith('/api/mapa/') || pathname.startsWith('/api/planeta/')) {
-        // Titulares, mercado, rellenos del blog y los datos del mapa son públicos: su propia ruta decide la caché (antes se
-        // forzaba no-store y cada imagen de relleno llegaba a Node).
+        // Titulares, mercado y los datos del mapa son públicos: su propia ruta decide la caché.
     } else if (pathname.startsWith('/admin') || pathname.startsWith('/api/') ||
         pathname.startsWith('/cotizacion') || pathname.startsWith('/aprobar') || esZonaAmigoSecreto || esZonaPlan || pathname.startsWith('/investigacion/senales')) {
         response.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')

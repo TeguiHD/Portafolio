@@ -1,3 +1,5 @@
+import { huellaDe, redLimite } from "@/lib/ip-uso";
+import { checkRateLimit, isRedisAvailable } from "@/lib/redis";
 import { crearCache, pedirJson } from "@/modules/pulse/lib/red";
 import type { PulseContextData } from "@/modules/pulse/types";
 import { nombreDelPunto } from "@/modules/pulse/lib/lugar";
@@ -20,18 +22,38 @@ interface ResolvedLocation {
 const SANTIAGO: ResolvedLocation = { name: "Santiago", country: "Chile", latitude: -33.45694, longitude: -70.64827, timezone: "America/Santiago", source: "city" };
 const HORA = 3_600_000;
 
+class SinCupo extends Error {}
+
+/**
+ * La fuente del tiempo da una cuota por día para todo el sitio: una misma persona hace salir 60 pedidos por hora, y lo guardado no gasta.
+ * Sin Redis no se corta a nadie: queda el tope por minuto del proxy.
+ */
+const cupoDe = (cabeceras: Headers) => async () => {
+  if ((await isRedisAvailable()) && !(await checkRateLimit(`tiempo:${huellaDe(redLimite(cabeceras))}`, 60, 3600)).allowed) throw new SinCupo();
+};
+type Cupo = ReturnType<typeof cupoDe>;
+
 /**
  * Lo último que contestó cada dirección. Lo que caducó hace poco se entrega al momento y se renueva por detrás; si la fuente tropieza, queda lo
  * anterior. Antes, cada diez minutos alguien esperaba a la fuente, y si tardaba veía «no respondió» habiendo un dato reciente.
  */
 const memoria = new Map<string, ReturnType<typeof crearCache<unknown>>>();
-async function fetchJson<T>(url: string, frescoMs: number, sirveMs: number): Promise<T> {
+async function fetchJson<T>(url: string, frescoMs: number, sirveMs: number, gastarCupo?: Cupo): Promise<T> {
   let c = memoria.get(url);
   if (!c) {
     memoria.set(url, (c = crearCache<unknown>("tiempo", frescoMs, sirveMs)));
     if (memoria.size > 200) memoria.delete(memoria.keys().next().value as string);
   }
-  return (await c.leer(() => pedirJson(url, { plazo: 5000 }))).valor as T;
+  try {
+    return (await c.leer(async () => {
+      await gastarCupo?.();
+      return pedirJson(url, { plazo: 5000 });
+    })).valor as T;
+  } catch (error) {
+    // Lo que no llegó no ocupa lugar: si no, los lugares que se niegan botaban de la memoria los que sí tienen dato.
+    if (!c.verGuardado()) memoria.delete(url);
+    throw error;
+  }
 }
 
 /** La ciudad escrita no existe (o no parece un topónimo): se responde 404 para que la cápsula lo diga. */
@@ -50,14 +72,14 @@ function ciudadValida(valor: string | null): string {
   return limpio;
 }
 
-/** Coordenada dentro de su rango; cualquier otra cosa se descarta. */
+/** Coordenada dentro de su rango, a dos decimales (cerca de un kilómetro); cualquier otra cosa se descarta. */
 function coordenadaValida(valor: string | null, tope: number): number | null {
   if (valor === null || valor.trim() === "") return null;
   const n = Number(valor);
-  return Number.isFinite(n) && Math.abs(n) <= tope ? n : null;
+  return Number.isFinite(n) && Math.abs(n) <= tope ? Math.round(n * 100) / 100 : null;
 }
 
-async function resolveCityLocation(city: string): Promise<ResolvedLocation> {
+async function resolveCityLocation(city: string, gastarCupo: Cupo): Promise<ResolvedLocation> {
   if (city.trim().toLowerCase() === SANTIAGO.name.toLowerCase()) return SANTIAGO;
 
   const geocoding = await fetchJson<{
@@ -72,7 +94,8 @@ async function resolveCityLocation(city: string): Promise<ResolvedLocation> {
   }>(
     `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&language=es&count=1`,
     HORA / 2,
-    24 * HORA
+    24 * HORA,
+    gastarCupo
   );
 
   const hallada = geocoding.results?.[0];
@@ -98,7 +121,7 @@ async function resolveCityLocation(city: string): Promise<ResolvedLocation> {
  * visitaba, en claro y por HTTP, a un servicio externo, y que además obedecía a una
  * cabecera que cualquiera puede falsificar; se retiró.
  */
-async function resolveLocation(searchParams: URLSearchParams): Promise<ResolvedLocation> {
+async function resolveLocation(searchParams: URLSearchParams, gastarCupo: Cupo): Promise<ResolvedLocation> {
   const lat = coordenadaValida(searchParams.get("lat"), 90);
   const lon = coordenadaValida(searchParams.get("lon"), 180);
 
@@ -108,7 +131,7 @@ async function resolveLocation(searchParams: URLSearchParams): Promise<ResolvedL
     return { name: nombre, country: pais, latitude: lat, longitude: lon, timezone: null, source: "coordinates" };
   }
 
-  return resolveCityLocation(ciudadValida(searchParams.get("city")));
+  return resolveCityLocation(ciudadValida(searchParams.get("city")), gastarCupo);
 }
 
 /**
@@ -126,7 +149,7 @@ function buildDayLabel(value: string) {
 
 export async function GET(request: Request) {
   try {
-    const location = await resolveLocation(new URL(request.url).searchParams);
+    const gastarCupo = cupoDe(request.headers), location = await resolveLocation(new URL(request.url).searchParams, gastarCupo);
 
     const weather = await fetchJson<{
       timezone?: string;
@@ -148,7 +171,9 @@ export async function GET(request: Request) {
     }>(
       `https://api.open-meteo.com/v1/forecast?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,weather_code,is_day,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&forecast_days=3&timezone=auto`,
       HORA / 6,
-      HORA
+      HORA,
+      // Santiago es el que sale para todas las visitas: no depende del cupo de quien lo pide.
+      location === SANTIAGO ? undefined : gastarCupo
     );
 
     if (!weather.current) {
@@ -201,6 +226,7 @@ export async function GET(request: Request) {
     if (error instanceof LugarNoEncontrado) {
       return Response.json({ error: "No encontré esa ciudad." }, { status: 404 });
     }
+    if (error instanceof SinCupo) return Response.json({ error: "Muchos lugares seguidos. Prueba de nuevo en un rato." }, { status: 429 });
     // Solo el motivo: el error trae la dirección pedida, y en ella va el lugar de quien visita.
     console.error("[tiempo]", error instanceof Error ? error.message : "falla");
     return Response.json({ error: "No fue posible cargar contexto local." }, { status: 500 });

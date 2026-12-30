@@ -491,7 +491,7 @@ export const CASOS_IA: CasoIA[] = [
         privacidad: [
             "El video de la cámara no sale de tu equipo: la mano se sigue en tu navegador.",
             "Solo el dibujo de los trazos se envía para leerlo, y no se guarda.",
-            "Hay un límite de lecturas por minuto para que el servicio siga gratis para todos.",
+            "Hay un límite de lecturas por minuto y por día para que el servicio siga gratis para todos. Para contarlas se guarda, hasta 24\u00a0horas, una huella de tu conexión y no tu dirección.",
         ],
         creditos: [
             { proyecto: "MediaPipe (Google)", licencia: "Apache 2.0", sitio: "https://github.com/google-ai-edge/mediapipe" },

@@ -86,7 +86,7 @@ export function Capsula() {
       setAviso(null);
     } catch {
       setEstado((e) => (e === "listo" ? e : "fallo"));
-      setAviso("El servicio del tiempo no responde; vuelve a intentarlo en un momento.");
+      setAviso("No pude traer el tiempo ahora. Prueba de nuevo en un rato.");
     }
   }, [ciudad, coordenadas]);
 
@@ -179,7 +179,7 @@ export function Capsula() {
   };
 
   return (
-    <div className="cp">
+    <div className="cp" data-sin-nombre="">
       <button
         ref={pildora}
         type="button"
@@ -242,7 +242,7 @@ export function Capsula() {
           </form>
           <p className="cp-nota" role="status">
             {aviso ?? (estado === "fallo"
-              ? "El servicio del tiempo no responde; vuelve a intentarlo en un momento."
+              ? "No pude traer el tiempo ahora. Prueba de nuevo en un rato."
               : "")}
           </p>
         </div>

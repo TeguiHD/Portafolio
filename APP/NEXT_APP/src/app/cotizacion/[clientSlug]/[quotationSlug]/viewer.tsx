@@ -9,8 +9,8 @@ import { copiarTexto } from "@/lib/tools/copiar";
 import "@/modules/portal/portal.css";
 
 export interface EstadoFirma {
-    nombre: string;
-    rut: string;
+    /** Sin esto se sabe que está firmada, pero no por quién, y el documento viene sin la firma puesta. */
+    quien: { nombre: string; rut: string } | null;
     fecha: string; // ISO
     documentoCambio: boolean;
 }
@@ -45,7 +45,7 @@ interface QuotationViewerProps {
 
 export default function QuotationViewer({ quotation, htmlContent, firma = null, formulario, huella, puedeFirmar, clientSlug, quotationSlug, volverA, vistaAdmin }: QuotationViewerProps) {
     const firmadaVigente = Boolean(firma && !firma.documentoCambio);
-    const mostrarFirmar = puedeFirmar && !firmadaVigente;
+    const mostrarFirmar = puedeFirmar && !firmadaVigente, traeFirma = firmadaVigente && Boolean(firma?.quien);
     const [showShareModal, setShowShareModal] = useState(false);
     const [firmando, setFirmando] = useState(false);
     const [copia, setCopia] = useState<"ok" | "fallo" | null>(null);
@@ -154,9 +154,9 @@ export default function QuotationViewer({ quotation, htmlContent, firma = null, 
                     )}
 
                     <button type="button" onClick={handlePrint} className={`pv-boton${firmadaVigente || !mostrarFirmar ? " lleno" : ""}`}
-                        title={firmadaVigente ? "Imprimir o guardar la versión firmada" : "Imprimir o guardar en PDF"} aria-label={firmadaVigente ? "Descargar firmada" : "Imprimir o guardar en PDF"}>
+                        title={traeFirma ? "Imprimir o guardar la versión firmada" : "Imprimir o guardar en PDF"} aria-label={traeFirma ? "Descargar firmada" : "Imprimir o guardar en PDF"}>
                         <Printer size={16} aria-hidden="true" />
-                        <span className="pv-solo-ancho">{firmadaVigente ? "Descargar firmada" : "Imprimir / PDF"}</span>
+                        <span className="pv-solo-ancho">{traeFirma ? "Descargar firmada" : "Imprimir / PDF"}</span>
                     </button>
                 </div>
             </header>
@@ -173,9 +173,8 @@ export default function QuotationViewer({ quotation, htmlContent, firma = null, 
             {firma && (
                 <div className="pv-firma print:hidden" data-cambio={firma.documentoCambio ? "" : undefined} role="status">
                     <span>
-                        {firma.documentoCambio
-                            ? <>Firmada por <strong>{firma.nombre}</strong> el {fechaLegible(firma.fecha)}, pero el documento cambió después. {puedeFirmar ? "Puedes revisar y firmar la versión nueva." : ""}</>
-                            : <>Firmada por <strong>{firma.nombre}</strong> (RUT {firma.rut}) el {fechaLegible(firma.fecha)}.</>}
+                        Firmada{firma.quien && <> por <strong>{firma.quien.nombre}</strong>{!firma.documentoCambio && ` (RUT ${firma.quien.rut})`}</>} el {fechaLegible(firma.fecha)}
+                        {firma.documentoCambio ? <>, pero el documento cambió después. {puedeFirmar ? "Puedes revisar y firmar la versión nueva." : ""}</> : "."}
                     </span>
                 </div>
             )}

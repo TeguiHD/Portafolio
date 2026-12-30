@@ -461,7 +461,7 @@ function Ficha({ id, alVolver }: { id: string; alVolver: () => void }) {
       {rangoFallido ? <p className="mrc-vacio" role="status">No llegó el histórico de {rangoFallido}; sigue el anterior.</p> : null}
 
       {estado === "fallo" && !datos ? (
-        <p className="pulso-fallo">La fuente de mercado no responde ahora mismo. Vuelve en unos minutos.</p>
+        <p className="pulso-fallo">No pude traer esta moneda ahora. Prueba de nuevo en unos minutos.</p>
       ) : !datos ? (
         <div className="mrc-esqueleto" aria-hidden="true" />
       ) : (

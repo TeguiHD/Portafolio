@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { SecuritySeverity } from '@/generated/prisma/client';
 import { hasPermission } from "@/lib/permission-check";
+import { checkRateLimit, isRedisAvailable } from "@/lib/redis";
 import type { Role } from '@/generated/prisma/client';
 import { timingSafeEqual } from "crypto";
 
@@ -87,6 +88,20 @@ function hasValidInternalSecret(providedSecret: string | null, configuredSecret:
     return provided.length === configured.length && timingSafeEqual(provided, configured);
 }
 
+/** Ningún texto de un incidente pasa de aquí: las cabeceras las escribe quien ataca, y con 16 KB por pedido se llenaba el disco. */
+const MAX_TEXTO = 300;
+
+/**
+ * Cuántos se guardan de cada tipo: 30 por hora de una misma dirección y 3.000 al día entre todas. La cuenta de la dirección va primero y solo lo
+ * que pasa suma a la del día; al revés, una que insiste gastaba el tope y el panel dejaba de ver a las demás. Sin Redis no hay cómo contar, y no
+ * se guarda: queda la línea que el proxy escribe en su registro.
+ */
+async function hayCupo(type: string, origen: string): Promise<boolean> {
+    return (await isRedisAvailable())
+        && (await checkRateLimit(`incidentes:${type}:${origen}`, 30, 3600)).allowed
+        && (await checkRateLimit(`incidentes:${type}`, 3000, 86_400)).allowed;
+}
+
 // POST: Create a new security incident (internal use only)
 export async function POST(request: NextRequest) {
     try {
@@ -99,8 +114,9 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({ error: "No autorizado" }, { status: 401 });
         }
 
-        const body = await request.json();
-        const { type, severity, ipHash, path, userAgent, userId, details } = body;
+        const body = JSON.parse(await request.text(), (_, v: unknown) => (typeof v === "string" ? v.slice(0, MAX_TEXTO) : v));
+        // `origen`: la huella de la red (una IPv6 por su /64). Con la dirección completa, quien tiene IPv6 cambia la parte final y nunca llega al tope.
+        const { type, severity, ipHash, origen = ipHash, path, userAgent, userId, details } = body;
 
         // Validate required fields
         if (!type || !ipHash) {
@@ -109,6 +125,9 @@ export async function POST(request: NextRequest) {
                 { status: 400 }
             );
         }
+
+        // Con 200 y no un error: el proxy anota como falla todo lo demás.
+        if (!(await hayCupo(type, origen))) return NextResponse.json({ guardado: false });
 
         // Create incident
         const incident = await prisma.securityIncident.create({

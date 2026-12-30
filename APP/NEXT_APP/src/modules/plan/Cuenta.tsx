@@ -43,7 +43,7 @@ function Fuera({ oferta, alCrear }: { oferta: { precio: number } | null; alCrear
             ) : null}
             <div className="pl-parte" id="entrar">
                 <h2>Ya tengo mi clave</h2>
-                <form className="pl-forma" noValidate onSubmit={(e) => void entrar(e)}>
+                <form className="pl-forma" method="post" noValidate onSubmit={(e) => void entrar(e)}>
                     <Usuario />
                     <label htmlFor="plan-clave">Clave de tu cuenta</label>
                     <div className="pl-junto">
@@ -66,7 +66,7 @@ function ClaveNueva({ clave }: { clave: string }) {
         <>
             <header className="pl-cabeza"><h1 ref={titulo} tabIndex={-1}>Guarda tu clave</h1><p>Es la única forma de entrar a tu cuenta, y no se vuelve a mostrar.</p></header>
             <output className="pl-clave" translate="no">{clave}</output>
-            <form className="pl-forma" action="/plan/cuenta" method="get" onSubmit={(e) => { e.preventDefault(); window.location.assign("/plan/cuenta"); }}>
+            <form className="pl-forma" action="/plan/cuenta" method="post" onSubmit={(e) => { e.preventDefault(); window.location.assign("/plan/cuenta"); }}>
                 <Usuario />
                 <input className="sr-only" type="password" name="password" autoComplete="new-password" value={clave} readOnly tabIndex={-1} aria-hidden="true" />
                 <div className="pl-botones">
@@ -153,7 +153,7 @@ function Suscribirse({ precio, lecturas, antes }: { precio: number; lecturas: nu
         <div className="pl-parte">
             <h2>{antes ? "Suscribirme de nuevo" : "Suscribirme"}</h2>
             <p><strong>{pesos(precio)} al mes</strong>, IVA incluido, por {lecturas} lecturas cada mes. Se cobra solo hasta que canceles.</p>
-            <form className="pl-forma" noValidate onSubmit={(e) => void pagar(e)}>
+            <form className="pl-forma" method="post" noValidate onSubmit={(e) => void pagar(e)}>
                 <label htmlFor="plan-correo">Correo de tu cuenta de Mercado Pago</label>
                 <input ref={correo} id="plan-correo" name="email" type="email" autoComplete="email" required maxLength={120} enterKeyHint="go" {...de("correo")} onInput={() => setMal(null)} />
                 <p className="pl-nota">Tiene que ser el mismo con que vas a pagar. Se lo paso a Mercado Pago y no lo guardo.</p>
