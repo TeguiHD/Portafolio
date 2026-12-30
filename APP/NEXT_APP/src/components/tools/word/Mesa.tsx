@@ -5,7 +5,7 @@ import { descargarBlob } from "@/lib/tools/descargar";
 import { comoDireccion, contarPalabras, enEspanol } from "@/lib/tools/word/avisos";
 import { guardarBorrador, quitarBorrador } from "@/lib/tools/word/borrador";
 import { paraWord } from "@/lib/tools/word/imagen";
-import { abrir, aPdf, esFiel, type Abierto } from "@/lib/tools/word/motor";
+import { abrir, aPdf, armar, type Abierto } from "@/lib/tools/word/motor";
 import { Barra, OpcionesTabla } from "./Barra";
 import { Icono } from "./iconos";
 import { acomodar, Menu, Opcion, sinRobar } from "./Menu";
@@ -19,28 +19,30 @@ export interface Doc { /** También nombra su borrador. */ id: string; blob: Blo
 const TIPO = "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ANGOSTO = 700, BORDE = 16;
 const hora = (ms: number) => new Date(ms).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
 
+interface Aviso { t: string; mal?: boolean; fijo?: boolean; /** Lo escrito no tiene copia en el navegador: se avisa la primera vez, y al cerrar además se pregunta. */ sinCopia?: "aviso" | "al cerrar" }
+
 /** La mesa de trabajo: arriba el nombre y guardar, luego la barra y la hoja. El motor es dueño de lo que hay dentro de `lugar`; React no lo toca. */
 export function Mesa({ doc, alCerrar, alFallar, alUsar }: { doc: Doc; alCerrar: () => void; alFallar: (mensaje: string) => void; alUsar: (que: string) => void }) {
     const caja = useRef<HTMLDivElement>(null), lugar = useRef<HTMLDivElement>(null), menu = useRef<HTMLDivElement>(null), foto = useRef<HTMLInputElement>(null);
-    const abierto = useRef<Abierto | null>(null), manilla = useRef(doc.manilla), rev = useRef(doc.sucio ? 1 : 0), enBorrador = useRef(0), enArchivo = useRef(0), relojes = useRef<Record<string, number>>({}), tocoZoom = useRef(false), salida = useRef(false);
+    const abierto = useRef<Abierto | null>(null), manilla = useRef(doc.manilla), rev = useRef(doc.sucio ? 1 : 0), enBorrador = useRef(doc.sucio && !doc.inicial ? 1 : 0), enArchivo = useRef(0), relojes = useRef<Record<string, number>>({}), tocoZoom = useRef(false), salida = useRef(false), turno = useRef(Promise.resolve()), sinCopia = useRef(false), cerrando = useRef(false), quitarAviso = useRef<HTMLButtonElement>(null);
     const [listo, setListo] = useState(false), [nombre, setNombre] = useState(doc.nombre), [m, setM] = useState<Mirada>(VACIA), [cambio, setCambio] = useState(0), [palabras, setPalabras] = useState(0), [zoom, setZoom] = useState(1);
-    const [sucio, setSucio] = useState(!!doc.sucio), [guardado, setGuardado] = useState(0), [ocupado, setOcupado] = useState(""), [aviso, setAviso] = useState<{ t: string; mal?: boolean; fijo?: boolean } | null>(null);
+    const [sucio, setSucio] = useState(!!doc.sucio), [guardado, setGuardado] = useState(0), [ocupado, setOcupado] = useState(""), [aviso, setAviso] = useState<Aviso | null>(null);
     const [panel, setPanel] = useState<"buscar" | "enlace" | "imagen" | null>(null), [ajustada, setAjustada] = useState(false), [clic, setClic] = useState<{ x: number; y: number } | null>(null), [lector, setLector] = useState(false);
     const editor = useCallback(() => abierto.current?.editor ?? null, []), nombreAhora = useRef(nombre);
     useEffect(() => { nombreAhora.current = nombre; }, [nombre]);
 
-    const avisar = useCallback((t: string, o: { mal?: boolean; fijo?: boolean } = {}) => {
+    const avisar = useCallback((t: string, o: Omit<Aviso, "t"> = {}) => {
         setAviso({ t, ...o }); clearTimeout(relojes.current.aviso);
-        if (!o.fijo) relojes.current.aviso = window.setTimeout(() => setAviso(null), o.mal ? 9000 : 5000);
+        if (!o.fijo) relojes.current.aviso = window.setTimeout(() => { setAviso(null); sinCopia.current = false; }, o.mal ? 9000 : 5000);
     }, []);
 
-    /** Guarda el trabajo en este navegador. El paquete se arma igual que el archivo final, así que lo que se recupera es lo mismo que se veía. */
-    const borrador = useCallback(async () => {
+    /** Guarda el trabajo en este navegador. El paquete se arma igual que el archivo final, así que lo que se recupera es lo mismo que se veía. Van de a uno: si no, una copia lenta podría quedar encima de otra más nueva. */
+    const borrador = useCallback(() => (turno.current = turno.current.then(async () => {
         const a = abierto.current, r = rev.current; clearTimeout(relojes.current.borrador);
         if (!a || r === enBorrador.current || r === enArchivo.current || a.paquete.readOnly) return;
-        try { await guardarBorrador({ id: doc.id, nombre: nombreAhora.current, blob: await a.editor.exportAsync(a.paquete), cuando: Date.now() }); enBorrador.current = r; if (enArchivo.current === rev.current) void quitarBorrador(doc.id); }
-        catch { /* Sin espacio o en una ventana privada: queda el aviso del navegador al salir. */ }
-    }, [doc.id]);
+        try { await guardarBorrador({ id: doc.id, nombre: nombreAhora.current, blob: await a.editor.exportAsync(a.paquete), cuando: Date.now() }); enBorrador.current = r; sinCopia.current = false; setAviso((v) => (v?.sinCopia ? null : v)); if (enArchivo.current === rev.current) void quitarBorrador(doc.id); }
+        catch { if (!sinCopia.current) avisar("No quedó una copia en este navegador. Guarda el archivo para no perder lo que escribes.", { mal: true, fijo: true, sinCopia: "aviso" }); sinCopia.current = true; }
+    })), [doc.id, avisar]);
 
     /* Abrir: el motor se trae recién ahora. */
     useEffect(() => {
@@ -61,7 +63,9 @@ export function Mesa({ doc, alCerrar, alFallar, alUsar }: { doc: Doc; alCerrar: 
         }).then((a) => {
             if (!vivo) return a.editor.destroy();
             abierto.current = a;
+            const antes = rev.current;
             if (doc.inicial) { a.editor.pasteData(doc.inicial.texto, doc.inicial.html ?? ""); a.editor.model.select(0); a.editor.session.history.length = 0; if (!doc.sucio) { enArchivo.current = rev.current; setSucio(false); } }
+            if (doc.inicial && rev.current === antes) return alFallar("Ese texto es demasiado largo para abrirlo aquí.");
             setM(mirar(a.editor)); setPalabras(contarPalabras(a.editor.exportText())); setListo(true);
             if (donde.clientWidth < ANGOSTO) setAjustada(true); else a.editor.focus();
             if (a.paquete.readOnly) avisar("Tiene partes que aquí no se pueden cambiar sin dañarlas: se abrió solo para leer, copiar e imprimir.", { fijo: true });
@@ -113,12 +117,6 @@ export function Mesa({ doc, alCerrar, alFallar, alUsar }: { doc: Doc; alCerrar: 
         return () => { document.removeEventListener("visibilitychange", oculto); removeEventListener("beforeunload", salir); };
     }, [borrador]);
 
-    /** El archivo, revisado: se vuelve a abrir y tiene que decir lo mismo que la pantalla. Si no, no se entrega. */
-    const armar = async (a: Abierto) => {
-        const b = await a.editor.exportAsync(a.paquete), texto = a.editor.exportText();
-        if (!a.paquete.readOnly && !(await esFiel(b, texto))) throw new Error("revisión");
-        return b;
-    };
     const archivo = () => `${nombre.trim().replace(/[\\/:*?"<>|\p{Cc}]+/gu, " ").slice(0, 120) || "Documento"}.docx`;
     const con = async (que: string, f: (a: Abierto) => Promise<void>) => {
         const a = abierto.current; if (!a || ocupado) return;
@@ -148,7 +146,18 @@ export function Mesa({ doc, alCerrar, alFallar, alUsar }: { doc: Doc; alCerrar: 
         const fin = () => { hojas.remove(); regla.remove(); document.title = titulo; removeEventListener("afterprint", fin); };
         addEventListener("afterprint", fin); print(); setTimeout(fin, 60_000); alUsar("imprimir");
     });
-    const cerrar = async () => { await borrador(); alCerrar(); };
+    /** Cierra cuando lo escrito está en un archivo o en este navegador. Si no se pudo, pregunta: el botón queda en otro lugar, para que tocar dos veces la flecha no decida nada. */
+    const cerrar = async () => {
+        if (cerrando.current) return;
+        cerrando.current = true; let r: number;
+        do { r = rev.current; await borrador(); } while (r !== rev.current);
+        cerrando.current = false;
+        if (!abierto.current || r === enBorrador.current || r === enArchivo.current) return alCerrar();
+        if (salida.current) { salida.current = false; history.pushState(history.state, ""); }
+        avisar("No quedó una copia en este navegador. Si cierras, pierdes lo que escribiste.", { mal: true, fijo: true, sinCopia: "al cerrar" });
+    };
+    const pregunta = aviso?.sinCopia === "al cerrar";
+    useEffect(() => { if (pregunta) quitarAviso.current?.focus(); }, [aviso, pregunta]);
     const acciones = useRef({ guardar, cerrar }); useEffect(() => { acciones.current = { guardar, cerrar }; });
 
     const portapapeles = async (que: "cut" | "copy" | "paste") => {
@@ -213,8 +222,12 @@ export function Mesa({ doc, alCerrar, alFallar, alUsar }: { doc: Doc; alCerrar: 
             <div className="wd-medio">
                 <div ref={lugar} className="wd-hojas canvas-host" data-usa-k={leer ? undefined : ""} />
                 {listo ? null : <p className="wd-abriendo" aria-hidden="true">Abriendo {doc.nombre}…</p>}
-                {panel === "buscar" ? <Buscar editor={editor} cambio={cambio} cerrar={cerrarPanel} avisar={avisar} /> : panel === "enlace" ? <Enlazar editor={editor} cerrar={cerrarPanel} /> : panel === "imagen" ? <Describir editor={editor} cerrar={cerrarPanel} /> : null}
-                <div className="wd-aviso" role="status" data-mal={aviso?.mal || undefined}>{aviso ? <><p>{aviso.t}</p><button type="button" className="wd-boton" aria-label="Cerrar el aviso" onClick={() => setAviso(null)}><Icono n="cerrar" t={16} /></button></> : null}</div>
+                {panel === "buscar" ? <Buscar editor={editor} cambio={cambio} leer={leer} cerrar={cerrarPanel} avisar={avisar} /> : panel === "enlace" ? <Enlazar editor={editor} cerrar={cerrarPanel} /> : panel === "imagen" ? <Describir editor={editor} cerrar={cerrarPanel} /> : null}
+                <div className="wd-aviso" role="status" data-mal={aviso?.mal || undefined} data-pregunta={pregunta || undefined}>{aviso ? <>
+                    <p id="wd-aviso">{aviso.t}</p>
+                    {pregunta ? <button type="button" className="wd-chico" onClick={alCerrar}>Cerrar sin guardar</button> : null}
+                    <button ref={quitarAviso} type="button" className="wd-boton" aria-label="Cerrar el aviso" aria-describedby="wd-aviso" onClick={() => { setAviso(null); if (pregunta) editor()?.focus(); }}><Icono n="cerrar" t={16} /></button>
+                </> : null}</div>
             </div>
             <div className="wd-pie">
                 <span>{ajustada ? null : `Página ${m.hoja} de ${m.hojas}`}</span><span>{cuantas}</span>

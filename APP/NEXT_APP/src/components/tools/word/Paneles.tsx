@@ -1,37 +1,48 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { comoDireccion } from "@/lib/tools/word/avisos";
 import type { Calce, Editor } from "@/lib/tools/word/motor";
+import { alDia, faltan, reemplazarResto, reemplazarUno, vecino } from "@/lib/tools/word/reemplazo";
 import { Icono } from "./iconos";
 
 /** Buscar y reemplazar: cuenta los resultados mientras se escribe y los marca todos en la hoja. */
-export function Buscar({ editor, cambio, cerrar, avisar }: { editor: () => Editor | null; /** Sube cada vez que cambia el texto. */ cambio: number; cerrar: () => void; avisar: (t: string) => void }) {
-    // Lo que esté marcado en el documento es lo que se busca.
-    const [q, setQ] = useState(() => { const m = editor()?.model, t = m ? m.text.slice(...m.range) : ""; return t.length < 80 && !t.includes("\n") ? t : ""; }), [por, setPor] = useState(""), [exacta, setExacta] = useState(false), [calces, setCalces] = useState<Calce[]>([]), [actual, setActual] = useState(-1);
+export function Buscar({ editor, cambio, leer, cerrar, avisar }: { editor: () => Editor | null; /** Sube cada vez que cambia el texto. */ cambio: number; /** Solo lectura: se busca, pero no se cambia nada. */ leer: boolean; cerrar: () => void; avisar: (t: string) => void }) {
+    // Lo que esté marcado en el documento es lo que se busca, salvo que traiga saltos, tabuladores o una imagen: eso el motor no lo busca.
+    const [q, setQ] = useState(() => { const m = editor()?.model, t = m ? m.text.slice(...m.range) : ""; return t.length < 80 && !/[\p{Cc}\ufffc]/u.test(t) ? t : ""; }), [por, setPor] = useState(""), [exacta, setExacta] = useState(false), [calces, setCalces] = useState<Calce[]>([]), [actual, setActual] = useState(-1);
     const campo = useRef<HTMLInputElement>(null);
+    /** Los cambios de a uno que ya se hicieron, mientras no cambien lo buscado ni el documento por otro lado. */
+    const ya = useRef<{ clave: string; texto: string; hechos: Calce[] }>({ clave: "", texto: "", hechos: [] });
+    // Si se pega un tabulador para buscarlo, el motor falla: es lo mismo que no encontrar nada.
+    const hallar = useCallback((e: Editor) => { try { return q ? e.model.findMatches(q, { matchCase: exacta }) : []; } catch { return []; } }, [q, exacta]);
     useEffect(() => {
         campo.current?.focus(); campo.current?.select();
         return () => editor()?.setFindHighlights([]);
     }, [editor]);
     useEffect(() => {
         const e = editor(); if (!e) return;
-        const c = q ? e.model.findMatches(q, { matchCase: exacta }) : [];
+        const c = hallar(e);
         setCalces(c); setActual((a) => (c.length ? Math.min(Math.max(a, 0), c.length - 1) : -1)); e.setFindHighlights(c);
-    }, [q, exacta, cambio, editor]);
-    const ir = (d: number) => {
-        const e = editor(); if (!e || !calces.length) return;
-        // Se parte desde donde está el cursor, no desde el comienzo del documento.
-        const [desde, hasta] = e.model.range, enUno = calces.findIndex((c) => c.start === desde && c.end === hasta);
-        const i = enUno >= 0 ? (enUno + d + calces.length) % calces.length : d > 0 ? Math.max(0, calces.findIndex((c) => c.start >= desde)) : calces.findLastIndex((c) => c.end <= desde) + (calces.findLastIndex((c) => c.end <= desde) < 0 ? calces.length : 0);
-        setActual(i); e.selectMatch(calces[i]!);
+    }, [hallar, cambio, editor]);
+    const clave = JSON.stringify([q, por, exacta]), hechosDe = (e: Editor) => (ya.current.clave === clave ? alDia(ya.current.hechos, ya.current.texto, e.model.text) : []);
+    // Se busca de nuevo en cada clic: `calces` es de antes del último cambio, y con esos lugares se marcaría cualquier pedazo.
+    const ir = (d: 1 | -1) => {
+        const e = editor(), todos = e ? hallar(e) : []; if (!e || !todos.length) return;
+        const quedan = faltan(todos, hechosDe(e)), c = quedan.length ? quedan : todos, x = c[vecino(c, e.model.range, d)]!; setActual(todos.indexOf(x)); e.selectMatch(x);
     };
     const reemplazar = (todas: boolean) => {
-        const e = editor(); if (!e || !q || !calces.length) return;
-        const enUno = calces.some((c) => c.start === e.model.range[0] && c.end === e.model.range[1]);
-        if (!todas && !enUno) return ir(1);
-        const n = e.replaceMatches(q, por, { matchCase: exacta }, todas);
-        if (todas) avisar(n === 1 ? "Se reemplazó 1 vez." : `Se reemplazó ${n.toLocaleString("es-CL")} veces.`); else requestAnimationFrame(() => ir(1));
+        const e = editor(); if (!e || !hallar(e).length) return;
+        const nada = "No queda nada por reemplazar."; let hechos = hechosDe(e);
+        try {
+            if (todas) {
+                const n = reemplazarResto(e, q, por, exacta, hechos); hechos = [{ start: 0, end: Infinity }];
+                avisar(!n ? nada : n === 1 ? "Se reemplazó 1 vez." : `Se reemplazó ${n.toLocaleString("es-CL")} veces.`);
+            } else {
+                const r = reemplazarUno(e, q, por, exacta, hechos); hechos = r.hechos;
+                if (r.va >= 0) setActual(r.va); else avisar(!r.arriba ? nada : `Llegaste al final. Más arriba ${r.arriba === 1 ? "queda 1" : `quedan ${r.arriba.toLocaleString("es-CL")}`}.`);
+            }
+        } catch { return; /* El motor ya avisó por qué no se pudo. */ }
+        ya.current = { clave, texto: e.model.text, hechos };
     };
     const teclas = (e: KeyboardEvent) => { if (e.key === "Enter") { e.preventDefault(); ir(e.shiftKey ? -1 : 1); } };
     return (
@@ -43,11 +54,11 @@ export function Buscar({ editor, cambio, cerrar, avisar }: { editor: () => Edito
                 <button type="button" className="wd-boton" aria-label="Siguiente" title="Siguiente (Enter)" aria-disabled={!calces.length || undefined} onClick={() => ir(1)}><Icono n="abajo" /></button>
                 <button type="button" className="wd-boton" aria-label="Cerrar la búsqueda" title="Cerrar (Esc)" onClick={cerrar}><Icono n="cerrar" /></button>
             </div>
-            <div className="wd-fila">
+            {leer ? null : <div className="wd-fila">
                 <input className="wd-campo" type="text" aria-label="Reemplazar por" placeholder="Reemplazar por" autoComplete="off" value={por} onChange={(e) => setPor(e.target.value)} />
                 <button type="button" className="wd-chico" aria-disabled={!calces.length || undefined} onClick={() => reemplazar(false)}>Reemplazar</button>
                 <button type="button" className="wd-chico" aria-disabled={!calces.length || undefined} onClick={() => reemplazar(true)}>Todos</button>
-            </div>
+            </div>}
             <label className="wd-marca"><input type="checkbox" checked={exacta} onChange={(e) => setExacta(e.target.checked)} />Distinguir mayúsculas</label>
         </form>
     );

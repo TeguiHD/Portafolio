@@ -1,6 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
+import { JSDOM } from "jsdom";
+import JSZip from "jszip";
 import { candidatos, DIMENSION, indice, nota, palabras, parecidos } from "../../src/modules/ia/subraya/buscar";
+import { abrirDocumento, MOTIVO, NoSirve } from "../../src/modules/ia/subraya/documentos";
 import { frases, limpio, parrafos, pasajes } from "../../src/modules/ia/subraya/pasajes";
 // @ts-expect-error: es el módulo que carga el Worker, sin tipos.
 import { tokenizador } from "../../public/ia/subraya-fichas.mjs";
@@ -99,4 +102,23 @@ test.describe("el tokenizador", () => {
 test("el texto se limpia igual que siempre, y un PDF con miles de saltos tras un guion no lo detiene", () => {
     expect(limpio("respon-\nsabilidad  civil")).toBe("responsabilidad civil"); expect(limpio("respon\u00ad sabilidad")).toBe("responsabilidad"); expect(limpio("lunes - viernes")).toBe("lunes - viernes"); expect(limpio("bien- mal")).toBe("bien- mal");
     const t = performance.now(); limpio(`a-${"\n".repeat(24_000)}`); expect(performance.now() - t).toBeLessThan(300);
+});
+
+test.describe("un Word", () => {
+    const NOMBRE = "word/document.xml", hoja = (cuerpo: string) => Buffer.from(`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${cuerpo}</w:body></w:document>`);
+    const docx = async (cuerpo: Buffer, nombre = NOMBRE) => { const z = new JSZip(); z.file(nombre, cuerpo); return z.generateAsync({ type: "arraybuffer", compression: "DEFLATE", compressionOptions: { level: 9 } }); };
+    const causa = (b: ArrayBuffer) => abrirDocumento(new Blob([b]), "contrato.docx").then(() => "se abrió", (e: unknown) => (e instanceof NoSirve ? e.causa : String(e)));
+    test.beforeAll(() => { Object.assign(globalThis, { DOMParser: new JSDOM().window.DOMParser }); });
+    test("se lee entero, con sus tildes y sus emojis", async () => {
+        const frase = "Ñandú: «el año» — ½ 😀 ", muchas = frase.repeat(9000);
+        const d = await abrirDocumento(new Blob([await docx(hoja(`<w:p><w:r><w:t>Hola</w:t><w:tab/><w:t>mundo</w:t></w:r></w:p><w:p><w:r><w:t>${muchas}</w:t></w:r></w:p>`))]), "contrato.docx");
+        expect(d.paginas).toHaveLength(1); expect(d.paginas[0] === `Hola mundo\n${muchas}`).toBe(true);
+    });
+    test("uno que pesa poco y al abrirse ocupa decenas de megas se rechaza por grande", async () => {
+        const b = await docx(Buffer.alloc(40 * 1024 * 1024, "<w:p><w:r><w:t>hola a todos</w:t></w:r></w:p>")); expect(b.byteLength).toBeLessThan(300 * 1024);
+        expect(await causa(b)).toBe("grande"); expect(MOTIVO.grande).not.toMatch(/\d/); // un archivo de 300 KB no «pesa más de 80 MB»
+    });
+    test("uno cortado o que no trae texto de Word sigue siendo «no se pudo abrir»", async () => {
+        const b = await docx(hoja("<w:p/>")); expect(await causa(b.slice(0, b.byteLength - 40))).toBe("danado"); expect(await causa(await docx(Buffer.from("x"), "otro.xml"))).toBe("danado");
+    });
 });

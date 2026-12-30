@@ -94,6 +94,14 @@ export async function esFiel(blob: Blob, texto: string): Promise<boolean> {
     } catch { return false; }
 }
 
+/** El archivo, revisado: se vuelve a abrir y tiene que decir lo mismo que la pantalla. Si no, no se entrega. */
+export async function armar(a: Abierto, revisar = esFiel): Promise<Blob> {
+    // El texto se lee antes de armarlo: lo que se siga escribiendo mientras tanto no va en este archivo.
+    const texto = a.editor.exportText(), b = await a.editor.exportAsync(a.paquete);
+    if (!a.paquete.readOnly && !(await revisar(b, texto))) throw new Error("revisión");
+    return b;
+}
+
 export async function aPdf(e: Editor, titulo: string): Promise<Blob> { return (await traerMotor()).exportarPdf(e, titulo); }
 /** Deja lista una letra antes de usarla: el motor mide con ella. */
 export async function prepararLetra(nombre: string): Promise<void> { await (await traerMotor()).prepareCanvasFont(nombre); }

@@ -27,7 +27,7 @@ const titulo = (t: string) => { const l = t.trim().split("\n")[0]?.trim() ?? "";
 const nombreDeArchivo = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "apuntes";
 
 export function RepasarApuntes() {
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false }), { mazos, tarjetas, mal, poner, sacar, borrar } = useMazos();
+    const { trackImmediate } = useToolTracking(SLUG), { mazos, tarjetas, mal, poner, sacar, borrar } = useMazos();
     const { leer, soltar, vista, texto, setTexto, avance, dicho, espera } = useLeerArchivos((type) => trackImmediate("process", { type }));
     const [agregando, setAgregando] = useState(false), [elegido, setElegido] = useState<string | null>(null), [seguro, setSeguro] = useState(false), [aviso, setAviso] = useState(""), [falta, setFalta] = useState(false);
     const [nombre, setNombre] = useState<string | null>(null), [prueba, setPrueba] = useState(""), [cambios, setCambios] = useState<Record<string, { de: number; a: number } | null>>({}), [mias, setMias] = useState<Pregunta[]>([]);

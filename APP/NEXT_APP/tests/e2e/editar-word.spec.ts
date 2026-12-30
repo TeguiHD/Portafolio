@@ -92,7 +92,7 @@ test("lo que no se alcanzó a guardar se recupera, cada documento por su lado", 
     await page.addInitScript(() => { const borra = IDBObjectStore.prototype.delete; IDBObjectStore.prototype.delete = function (k) { const hasta = performance.now() + 500, sigue = () => { if (performance.now() < hasta) this.get(k as IDBValidKey).onsuccess = sigue; }; sigue(); return borra.call(this, k); }; });
     await page.goto(RUTA); await abrir(page, await word(ACTA)); await hoja(page).focus(); await page.keyboard.press("Control+End"); await page.keyboard.type(" Sin guardar.");
     await page.getByRole("button", { name: "Cerrar el documento" }).click(); await expect(mesa(page)).toHaveCount(0);
-    await page.getByRole("button", { name: "Empezar en blanco" }).click(); await hoja(page).focus(); await page.keyboard.type("Otro documento"); await page.waitForTimeout(2400);
+    await page.getByRole("button", { name: "Empezar en blanco" }).click(); await hoja(page).focus(); await page.keyboard.type("Otro documento"); await page.waitForTimeout(3400);
     page.on("dialog", (d) => void d.accept()); await page.reload();
     const filas = page.getByRole("list", { name: "Sin guardar" }).getByRole("listitem"); await expect(filas).toHaveCount(2); await expect(filas.first()).toContainText("Documento"); await expect(filas.last()).toContainText("acta");
     await page.getByRole("button", { name: "Seguir con acta" }).click(); await expect(page.locator(".canvas-page").first()).toBeVisible({ timeout: 20_000 }); await expect(estado(page)).toHaveText("Sin guardar");
@@ -109,6 +109,65 @@ test("«Atrás» cierra el documento sin salir de la página ni perder lo escrit
     expect(await page.evaluate(() => history.length)).toBeLessThanOrEqual(antes + 1);
 });
 
+/** El navegador se queda sin espacio cuando `sinEspacio` es verdadero: lo que se escribe en su base se deshace. */
+const conDiscoLleno = (page: Page) => page.addInitScript(() => {
+    Object.assign(window, { sinEspacio: true }); const pone = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...a: [unknown, IDBValidKey?]) { const r = pone.apply(this, a); if ((window as unknown as { sinEspacio: boolean }).sinEspacio) this.transaction.abort(); return r; };
+});
+/** Deja filas en la base de la página, como si vinieran de otras visitas. */
+const sembrar = (page: Page, caja: "borradores" | "pase", filas: { id: string; nombre: string; cuando: number; texto?: string }[]) => page.evaluate(async ([c, f]) => {
+    const b = await new Promise<IDBDatabase>((si, no) => { const p = indexedDB.open("devnico-word", 1); p.onupgradeneeded = () => { p.result.createObjectStore("borradores", { keyPath: "id" }); p.result.createObjectStore("pase"); }; p.onsuccess = () => si(p.result); p.onerror = () => no(p.error); });
+    await new Promise<void>((si, no) => { const t = b.transaction(c, "readwrite"), o = t.objectStore(c); for (const x of f) { if (c === "pase") o.put(x, x.id); else o.put({ ...x, blob: new Blob(["x"]) }); } t.oncomplete = () => si(); t.onerror = () => no(t.error); }); b.close();
+}, [caja, filas] as const);
+
+test("si no quedó copia en el navegador, ni la flecha ni «Atrás» cierran sin preguntar", async ({ page }) => {
+    await conDiscoLleno(page); await page.goto(RUTA); await page.getByRole("button", { name: "Empezar en blanco" }).click(); await hoja(page).focus(); await page.keyboard.type("Una hora de trabajo");
+    await expect(page.getByText("No quedó una copia en este navegador. Guarda el archivo para no perder lo que escribes.")).toBeVisible({ timeout: 6000 });
+    const pregunta = page.getByText("No quedó una copia en este navegador. Si cierras, pierdes lo que escribiste."), flecha = page.getByRole("button", { name: "Cerrar el documento" });
+    await flecha.dblclick(); await expect(pregunta).toBeVisible(); await flecha.click(); await expect(mesa(page)).toBeVisible(); await expect(page.getByRole("button", { name: "Cerrar el aviso" })).toBeFocused();
+    await page.keyboard.press("Enter"); await expect(pregunta).toBeHidden(); await expect(hoja(page)).toBeFocused();
+    await page.goBack(); await expect(pregunta).toBeVisible(); await expect(hoja(page)).toHaveValue("Una hora de trabajo"); expect(new URL(page.url()).pathname).toBe(RUTA);
+    // Con el archivo guardado ya no hay nada que preguntar.
+    await bajar(page, () => page.getByRole("button", { name: "Guardar", exact: true }).click()); await expect(estado(page)).toHaveText(/^Guardado a las /); await flecha.click(); await expect(mesa(page)).toHaveCount(0);
+    await page.getByRole("button", { name: "Empezar en blanco" }).click(); await hoja(page).focus(); await page.keyboard.type("Esto no importa"); await flecha.click(); await page.getByRole("button", { name: "Cerrar sin guardar" }).click(); await expect(mesa(page)).toHaveCount(0); await expect(page.getByRole("list", { name: "Sin guardar" })).toHaveCount(0);
+});
+
+test("cuando vuelve a haber espacio, el aviso se va y se cierra como siempre", async ({ page }) => {
+    await conDiscoLleno(page); await page.goto(RUTA); await page.getByRole("button", { name: "Empezar en blanco" }).click(); await hoja(page).focus(); await page.keyboard.type("Hola"); await expect(page.locator(".wd-aviso p")).toBeVisible({ timeout: 6000 });
+    await page.evaluate(() => Object.assign(window, { sinEspacio: false })); await page.keyboard.type(" y chao"); await expect(page.locator(".wd-aviso p")).toHaveCount(0, { timeout: 6000 }); await page.getByRole("button", { name: "Cerrar el documento" }).click(); await expect(page.getByRole("button", { name: "Seguir con Documento" })).toBeVisible();
+});
+
+test("lo que se escribe mientras se guarda no impide guardar, y queda como sin guardar", async ({ page }) => {
+    // Comprimir demora casi un segundo, como en un documento largo.
+    await page.addInitScript(() => { const manda = Worker.prototype.postMessage; Worker.prototype.postMessage = function (this: Worker, ...a: unknown[]) { setTimeout(() => (manda as (...x: unknown[]) => void).apply(this, a), 800); }; });
+    await page.goto(RUTA); await page.getByRole("button", { name: "Empezar en blanco" }).click(); await hoja(page).focus(); await page.keyboard.type("Lo que va");
+    const r = await bajar(page, async () => { await page.keyboard.press("Control+s"); await page.keyboard.type(" y lo que no"); });
+    expect(textoDe(await documento(r.bytes))).toBe("Lo que va"); await expect(estado(page)).toHaveText("Sin guardar"); await expect(page.getByText(/El archivo no quedó igual/)).toHaveCount(0); await expect(hoja(page)).toHaveValue("Lo que va y lo que no");
+});
+
+test("ningún documento sin guardar se borra solo, y con muchos la página sigue a mano", async ({ page }) => {
+    await page.goto(RUTA); await expect(page.locator(".do-zona")).toBeVisible(); await sembrar(page, "borradores", Array.from({ length: 12 }, (_, i) => ({ id: `d${i + 1}`, nombre: `Carta ${i + 1}`, cuando: Date.UTC(2026, 11, i + 1) }))); await page.reload();
+    await page.getByRole("button", { name: "Empezar en blanco" }).click(); await hoja(page).focus(); await page.keyboard.type("La número trece"); await page.getByRole("button", { name: "Cerrar el documento" }).click();
+    const filas = page.locator(".wd-sigue"), aLaVista = page.getByRole("list", { name: "Sin guardar" }).getByRole("listitem"); await expect(filas).toHaveCount(13); await expect(aLaVista).toHaveCount(3); await expect(aLaVista.first()).toContainText("Documento");
+    await page.getByText("Otros 10 sin guardar").click(); await expect(page.getByRole("button", { name: "Seguir con Carta 1", exact: true })).toBeVisible();
+    // Un doble clic descarta uno, no también el que sube a su lugar.
+    const boton = page.getByRole("button", { name: "Descartar Documento" }); await page.waitForTimeout(900); await boton.scrollIntoViewIfNeeded(); await page.waitForTimeout(700);
+    const c = (await boton.boundingBox())!, x = c.x + c.width / 2, y = c.y + c.height / 2; await page.mouse.click(x, y); await page.waitForTimeout(200); await page.mouse.click(x, y); await page.waitForTimeout(400);
+    await expect(filas).toHaveCount(12); await expect(aLaVista.first()).toContainText("Carta 12"); await page.reload(); await expect(filas).toHaveCount(12);
+});
+
+test.describe("sin el programa que guarda páginas, que pide los archivos por su cuenta y no deja cortarlos", () => {
+    test.use({ serviceWorkers: "block" });
+    test("el texto que manda otra herramienta no se pierde si se corta la red", async ({ page }) => {
+        let corta = true; await page.route(/word-[0-9a-f]+\/p-[A-Z0-9]+\.js/, (r) => (corta ? r.abort("internetdisconnected") : r.fallback()));
+        await page.goto(RUTA); await expect(page.locator(".do-zona")).toBeVisible(); await sembrar(page, "pase", [{ id: "t1", nombre: "boleta", texto: "Total: $12.500, corregido a mano", cuando: Date.now() }]); await page.goto("about:blank");
+        await page.goto(`${RUTA}#texto`); await expect(page.locator(".do-aviso")).toHaveText("No se pudo cargar el editor. Revisa tu conexión y prueba otra vez."); const seguir = page.getByRole("button", { name: "Seguir con boleta" }); await expect(seguir).toBeVisible();
+        // Recargar sin red tampoco lo gasta, y al volver la red se abre desde la misma lista.
+        await page.reload(); await expect(page.locator(".do-aviso")).toContainText("No se pudo cargar el editor."); corta = false; await seguir.click(); await expect(hoja(page)).toHaveValue("Total: $12.500, corregido a mano"); expect(new URL(page.url()).hash).toBe("");
+        await page.getByRole("button", { name: "Cerrar el documento" }).click(); await expect(mesa(page)).toHaveCount(0); await expect(page.locator(".wd-sigue")).toHaveCount(1); await page.reload(); await expect(seguir).toBeVisible(); await expect(mesa(page)).toHaveCount(0);
+    });
+});
+
 test("nada sale del equipo, ni aunque el documento lo pida", async ({ page, baseURL }) => {
     const afuera: string[] = []; page.on("request", (r) => { if (/^https?:/.test(r.url()) && new URL(r.url()).origin !== new URL(baseURL!).origin) afuera.push(r.url()); });
     const envios: string[] = []; page.on("request", (r) => { if (r.method() !== "GET" && (r.postData() ?? "").length > 2000) envios.push(r.url()); });
@@ -123,6 +182,8 @@ test("un documento con partes que no sabe cambiar se abre solo para leer, y lo d
     await page.goto(RUTA); await abrir(page, await word(`${ACTA}<w:p><w:r><w:pict><v:rect xmlns:v="urn:schemas-microsoft-com:vml" style="width:90pt;height:30pt"/></w:pict></w:r></w:p>`));
     await expect(estado(page)).toHaveText("Solo lectura"); await expect(page.getByText(/se abrió solo para leer, copiar e imprimir/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Guardar", exact: true })).toHaveCount(0); await expect(page.getByRole("button", { name: "Negrita" })).toHaveCount(0);
+    // Se puede buscar, pero no se ofrece cambiar nada.
+    await hoja(page).focus(); await page.keyboard.press("Control+f"); await page.getByLabel("Buscar", { exact: true }).fill("reunión"); await expect(page.locator(".wd-cuenta")).toHaveText("1 de 1"); await expect(page.getByRole("button", { name: "Reemplazar", exact: true })).toHaveCount(0); await page.keyboard.press("Escape");
     const r = await bajar(page, () => page.getByRole("button", { name: "PDF", exact: true }).click()); expect((await PDFDocument.load(r.bytes)).getPageCount()).toBe(1);
 });
 
@@ -194,6 +255,19 @@ test("buscar cuenta los resultados y reemplaza todos de una vez", async ({ page 
     await page.keyboard.press("Control+f"); await page.keyboard.type("pedro"); await expect(page.getByLabel("Buscar", { exact: true })).toHaveValue("pedro"); const cuenta = page.locator(".wd-cuenta"); await expect(cuenta).toHaveText("1 de 3"); await page.getByLabel("Distinguir mayúsculas").check(); await expect(cuenta).toHaveText("1 de 1"); await page.getByLabel("Distinguir mayúsculas").uncheck();
     await page.getByLabel("Reemplazar por").fill("Ana"); await page.getByRole("button", { name: "Todos", exact: true }).click(); await expect(page.getByText("Se reemplazó 3 veces.")).toBeVisible(); await expect(cuenta).toHaveText("Nada"); await page.keyboard.press("Escape"); await expect(hoja(page)).toBeFocused();
     const r = await bajar(page, () => opcion(page, "Descargar una copia")); expect(textoDe(await documento(r.bytes))).toBe("Ana llama a Ana y a Ana.");
+});
+
+test("reemplazar de a uno va en orden, no repite lo que ya cambió y al final se detiene", async ({ page }) => {
+    await page.goto(RUTA); await page.getByRole("button", { name: "Empezar en blanco" }).click(); await expect(mesa(page)).toBeVisible(); await hoja(page).focus(); await page.keyboard.type("Juan firma. Juan paga. Juan retira.");
+    const uno = page.getByRole("button", { name: "Reemplazar", exact: true }), cuenta = page.locator(".wd-cuenta"), aviso = page.locator(".wd-aviso p");
+    await page.keyboard.press("Control+Home"); await page.keyboard.press("Control+f"); await page.getByLabel("Buscar", { exact: true }).fill("Juan"); await page.getByLabel("Reemplazar por").fill("Juan Pérez"); await expect(cuenta).toHaveText("1 de 3");
+    await uno.click(); await expect(hoja(page)).toHaveValue("Juan firma. Juan paga. Juan retira.");
+    for (const [t, n] of [["Juan Pérez firma. Juan paga. Juan retira.", "2 de 3"], ["Juan Pérez firma. Juan Pérez paga. Juan retira.", "3 de 3"], ["Juan Pérez firma. Juan Pérez paga. Juan Pérez retira.", "3 de 3"]] as const) { await uno.click(); await expect(hoja(page)).toHaveValue(t); await expect(cuenta).toHaveText(n); }
+    await expect(aviso).toHaveText("No queda nada por reemplazar."); await uno.click(); await uno.dblclick(); await page.getByRole("button", { name: "Todos", exact: true }).click(); await expect(hoja(page)).toHaveValue("Juan Pérez firma. Juan Pérez paga. Juan Pérez retira.");
+});
+test("buscar con un tabulador marcado no bota el editor", async ({ page }) => {
+    await page.goto(RUTA); await abrir(page, await word(`<w:p><w:r><w:t>Nombre</w:t><w:tab/><w:t>Juana</w:t></w:r></w:p>`)); await hoja(page).focus(); await page.keyboard.press("Control+a"); await page.keyboard.press("Control+f");
+    await expect(page.getByLabel("Buscar", { exact: true })).toHaveValue(""); await page.getByLabel("Buscar", { exact: true }).fill("Nombre\tJuana"); await expect(page.locator(".wd-cuenta")).toHaveText("Nada"); await page.getByLabel("Buscar", { exact: true }).fill("juana"); await expect(page.locator(".wd-cuenta")).toHaveText("1 de 1");
 });
 
 test("un texto que pasa del máximo no entra, y lo que ya estaba sigue ahí", async ({ page }) => {

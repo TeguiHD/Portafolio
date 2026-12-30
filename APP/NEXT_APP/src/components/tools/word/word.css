@@ -8,6 +8,7 @@
 .wd-pendientes { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--linea); }
 .wd-sigue { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 14px 0; border-bottom: 1px solid var(--linea); }
 .wd-sigue p { flex: 1 1 220px; display: grid; gap: 2px; min-width: 0; margin: 0; } .wd-sigue b { overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; } .wd-sigue small { font-size: 14.5px; color: var(--mut); }
+.wd-mas > summary { padding: 12px 0; font-size: 15px; cursor: pointer; } .wd-mas > summary:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; } .wd-lleno { margin: 0; font-size: 15px; }
 .wd-credito { margin: 0; font-size: 14px; color: var(--mut); } .wd-credito a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- La mesa ---- */
@@ -54,6 +55,7 @@ html[data-editando] { overflow: hidden; overscroll-behavior: none; }
 .wd-marca { display: inline-flex; align-items: center; gap: 8px; font-size: 14.5px; cursor: pointer; } .wd-marca input { width: 18px; height: 18px; margin: 0; accent-color: var(--boton); }
 .wd-aviso { position: absolute; z-index: 5; left: 50%; bottom: 16px; translate: -50% 0; display: flex; align-items: center; gap: 8px; width: max-content; max-width: min(620px, calc(100% - 28px)); box-sizing: border-box; padding: 8px 8px 8px 16px; border: 1px solid var(--linea-2); border-radius: 10px; background: var(--sup); box-shadow: 0 10px 30px rgb(0 0 0 / .28); }
 .wd-aviso:empty { display: none; } .wd-aviso p { margin: 0; } .wd-aviso[data-mal] { border-color: var(--error); }
+.wd-aviso[data-pregunta] { flex-wrap: wrap; justify-content: flex-end; } .wd-aviso[data-pregunta] p { flex: 1 1 260px; }
 @media (prefers-reduced-motion: no-preference) {
     .wd-menu:popover-open { transition: opacity .14s, scale .14s var(--curva, ease-out); @starting-style { opacity: 0; scale: .97; } }
     .wd-panel, .wd-aviso { transition: opacity .16s; @starting-style { opacity: 0; } }

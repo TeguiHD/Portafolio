@@ -45,7 +45,7 @@ function UnPlazo({ l, x, hoy }: { l: Leida; x: Limite; hoy: string }) {
 
 export function EntenderCarta() {
     const hoy = useHoy(), indicadores = useIndicadores();
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false }), { copiado, copiar } = useCopiarHerramienta(SLUG);
+    const { trackImmediate } = useToolTracking(SLUG), { copiado, copiar } = useCopiarHerramienta(SLUG);
     const { leer, soltar, vista, texto, setTexto, avance, dicho, espera } = useLeerArchivos((type) => trackImmediate("process", { type }));
     const [dia, setDia] = useState(""), [medio, setMedio] = useState<Medio>("mano"), [elegido, setElegido] = useState<Emisor | null>(null), escrito = useDeferredValue(texto);
     const l = useMemo(() => (escrito.trim().length > 20 ? leerCarta(escrito.slice(0, MAXIMO), hoy) : null), [escrito, hoy]);

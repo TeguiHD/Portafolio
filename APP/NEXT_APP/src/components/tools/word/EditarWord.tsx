@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { registrarReceptor, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
 import { useToolTracking } from "@/hooks/useDebounce";
 import { NO_ES, queEs } from "@/lib/tools/word/avisos";
-import { leerBorradores, quitarBorrador, tomarTexto, type Borrador } from "@/lib/tools/word/borrador";
+import { cuantoOcupan, leerPendientes, quitarBorrador, TOPE, type Pendiente } from "@/lib/tools/word/borrador";
 import { enBlanco, traerMotor } from "@/lib/tools/word/motor";
 import { Mesa, type Doc } from "./Mesa";
 import "@/components/tools/documentos/documentos.css";
@@ -22,9 +22,9 @@ const EJEMPLO = {
 
 /** Editar un Word sin instalar nada: se elige, se escribe y se guarda, todo en el equipo de quien lo abre. */
 export function EditarWord() {
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
-    const [doc, setDoc] = useState<Doc | null>(null), [pendientes, setPendientes] = useState<Borrador[]>([]), [mal, setMal] = useState(""), [encima, setEncima] = useState(false), [ocupado, setOcupado] = useState(false);
-    const raiz = useRef<HTMLDivElement>(null), entrada = useRef<HTMLInputElement>(null), abierto = useRef(false), sinVentana = useRef(false);
+    const { trackImmediate } = useToolTracking(SLUG);
+    const [doc, setDoc] = useState<Doc | null>(null), [pendientes, setPendientes] = useState<Pendiente[]>([]), [mal, setMal] = useState(""), [encima, setEncima] = useState(false), [ocupado, setOcupado] = useState(false);
+    const raiz = useRef<HTMLDivElement>(null), entrada = useRef<HTMLInputElement>(null), abierto = useRef(false), sinVentana = useRef(false), descarte = useRef(-Infinity);
     useSinAbrirArchivoSoltado();
 
     const mostrar = (d: Omit<Doc, "id"> & { id?: string }) => { if (abierto.current) return; abierto.current = true; setMal(""); setDoc({ ...d, id: d.id ?? crypto.randomUUID() }); };
@@ -42,38 +42,49 @@ export function EditarWord() {
         void w.showOpenFilePicker({ types: [{ description: "Documento de Word", accept: { [DOCX]: [".docx"] } }] }).then(async ([h]) => { if (h) await recibir(await h.getFile(), h); })
             .catch((x: unknown) => { if (!(x instanceof DOMException && x.name === "AbortError")) { sinVentana.current = true; setMal("No se pudo abrir ese archivo. Elígelo otra vez."); } });
     };
-    const nuevo = async (nombre: string, inicial?: Doc["inicial"], sucio = false) => {
+    /** Con `id`, el texto viene de otra herramienta y nadie más lo tiene: sigue pendiente hasta que el documento que lo lleva quede guardado. */
+    const nuevo = async (nombre: string, inicial?: Doc["inicial"], id?: string) => {
         setOcupado(true);
-        try { mostrar({ blob: await enBlanco(), nombre, sucio, inicial }); trackImmediate("process", { type: inicial ? "texto" : "nuevo" }); } catch { setMal("No se pudo cargar el editor. Revisa tu conexión y prueba otra vez."); }
+        try { const blob = await enBlanco(); if (id && location.hash === "#texto") history.replaceState(history.state, "", location.pathname); mostrar({ id, blob, nombre, sucio: !!id, inicial }); trackImmediate("process", { type: inicial ? "texto" : "nuevo" }); } catch { setMal("No se pudo cargar el editor. Revisa tu conexión y prueba otra vez."); }
         setOcupado(false);
     };
 
-    const ultimo = useRef(recibir), crear = useRef(nuevo);
-    useEffect(() => { ultimo.current = recibir; crear.current = nuevo; });
+    const seguir = (p: Pendiente) => ("blob" in p ? mostrar({ id: p.id, blob: p.blob, nombre: p.nombre, sucio: true }) : void nuevo(p.nombre, { texto: p.texto }, p.id));
+
+    const ultimo = useRef(recibir), abrirlo = useRef(seguir);
+    useEffect(() => { ultimo.current = recibir; abrirlo.current = seguir; });
     useEffect(() => registrarReceptor({ raiz, enPagina: () => !abierto.current, recibir: (a) => { if (a[0]) void ultimo.current(a[0]); }, resaltar: setEncima }), []);
     useEffect(() => {
         void (async () => {
-            const t = location.hash === "#texto" ? await tomarTexto() : undefined;
-            if (t) { history.replaceState(history.state, "", location.pathname); return crear.current(t.nombre, { texto: t.texto }, true); }
-            setPendientes(await leerBorradores());
+            const p = await leerPendientes(), t = location.hash === "#texto" ? p.find((x) => "texto" in x) : undefined;
+            setPendientes(p); if (t) abrirlo.current(t);
         })();
     }, []);
-    const cerrar = async (mensaje = "") => { abierto.current = false; setDoc(null); setMal(mensaje); setPendientes(await leerBorradores()); requestAnimationFrame(() => entrada.current?.focus()); };
+    const cerrar = async (mensaje = "") => { abierto.current = false; setDoc(null); setMal(mensaje); setPendientes(await leerPendientes()); requestAnimationFrame(() => entrada.current?.focus()); };
 
     // Sale de la lista recién cuando se borró: si no, quien recarga enseguida lo ve volver.
-    const descartar = async (id: string) => { if (!(await quitarBorrador(id))) return setMal("No se pudo borrar. Inténtalo otra vez."); setPendientes((v) => v.filter((x) => x.id !== id)); entrada.current?.focus(); };
+    const descartar = async (id: string, e: MouseEvent<HTMLButtonElement>) => {
+        // Al salir una fila sube la de abajo: el segundo toque de un doble clic caería en su «Descartar».
+        if (e.timeStamp - descarte.current < 700) return;
+        const li = e.currentTarget.closest("li"), vecina = (li?.nextElementSibling ?? li?.previousElementSibling)?.id ?? ""; descarte.current = e.timeStamp;
+        if (!(await quitarBorrador(id))) return setMal("No se pudo borrar. Inténtalo otra vez.");
+        setPendientes((v) => v.filter((x) => x.id !== id)); requestAnimationFrame(() => (document.getElementById(vecina)?.querySelector("button") ?? entrada.current)?.focus());
+    };
+    const fila = (b: Pendiente) => (
+        <li key={b.id} id={`wd-${b.id}`} className="wd-sigue">
+            <p><b>{b.nombre || "Documento"}</b><small>Sin guardar, del {new Date(b.cuando).toLocaleString("es-CL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</small></p>
+            <button type="button" className="md-accion" data-principal disabled={ocupado} aria-label={`Seguir con ${b.nombre || "el documento"}`} onClick={() => seguir(b)}>Seguir</button>
+            <button type="button" className="md-accion" aria-label={`Descartar ${b.nombre || "el documento"}`} onClick={(e) => void descartar(b.id, e)}>Descartar</button>
+        </li>
+    );
+    // Con muchos, los más antiguos quedan plegados: si no, «Elegir un Word» termina varias pantallas más abajo.
+    const aLaVista = pendientes.length > 4 ? pendientes.slice(0, 3) : pendientes, plegados = pendientes.slice(aLaVista.length), ocupan = cuantoOcupan(pendientes);
 
     return (
         <div ref={raiz} className="wd-inicio">
-            {pendientes.length ? (
-                <ul className="wd-pendientes" aria-label="Sin guardar">{pendientes.map((b) => (
-                    <li key={b.id} className="wd-sigue">
-                        <p><b>{b.nombre || "Documento"}</b><small>Sin guardar, del {new Date(b.cuando).toLocaleString("es-CL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</small></p>
-                        <button type="button" className="md-accion" data-principal aria-label={`Seguir con ${b.nombre || "el documento"}`} onClick={() => mostrar({ id: b.id, blob: b.blob, nombre: b.nombre, sucio: true })}>Seguir</button>
-                        <button type="button" className="md-accion" aria-label={`Descartar ${b.nombre || "el documento"}`} onClick={() => void descartar(b.id)}>Descartar</button>
-                    </li>
-                ))}</ul>
-            ) : null}
+            {pendientes.length ? <ul className="wd-pendientes" aria-label="Sin guardar">{aLaVista.map(fila)}</ul> : null}
+            {plegados.length ? <details className="wd-mas"><summary>Otros {plegados.length} sin guardar</summary><ul className="wd-pendientes" aria-label="Los más antiguos">{plegados.map(fila)}</ul></details> : null}
+            {ocupan >= TOPE ? <p className="wd-lleno">Lo que tienes sin guardar ya ocupa {Math.round(ocupan / 1e6).toLocaleString("es-CL")}&nbsp;MB. De un documento nuevo no quedará copia aquí hasta que descartes alguno.</p> : null}
             <div className="do-zona" data-encima={encima || undefined}>
                 <input ref={entrada} id="wd-archivo" className="sr-only" type="file" name="documento" accept={`.docx,${DOCX}`} onClick={conElegir} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void recibir(f); }} />
                 <label htmlFor="wd-archivo" onPointerEnter={() => void traerMotor().catch(() => undefined)}>

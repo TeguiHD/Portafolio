@@ -26,7 +26,7 @@ const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? un
 /** Censurar una imagen: tapa datos y caras sobre los píxeles de una copia, y los busca si se lo piden. Nada sale del equipo. */
 export function CensurarImagen() {
     useSinAbrirArchivoSoltado();
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { trackImmediate } = useToolTracking(SLUG);
     const [foto, setFoto] = useState<Foto | null>(null), [zonas, setZonas] = useState<Zona[]>([]), [elegida, setElegida] = useState<number | null>(null), [atras, setAtras] = useState<Zona[][]>([]);
     const [modo, setModo] = useState<Modo>("negro"), [forma, setForma] = useState<Forma>("recuadro"), [buscado, setBuscado] = useState("");
     const [avance, setAvance] = useState<{ que: string; v?: number } | null>(null), [dicho, setDicho] = useState<{ texto: string; mal?: boolean }>({ texto: "" }), [bajando, setBajando] = useState(false);
@@ -161,7 +161,7 @@ export function CensurarImagen() {
         try {
             if (como === "copiar") await navigator.clipboard.write([new ClipboardItem({ "image/png": exportar("image/png") })]);
             else { const b = await exportar(); if (como === "bajar") descargarBlob(b, nombreSalida(b)); else await navigator.share({ files: [new File([b], nombreSalida(b), { type: b.type })] }); }
-            setDicho({ texto: como === "copiar" ? "Imagen copiada: pégala donde quieras." : como === "bajar" ? "Copia descargada. Tu foto original no cambió." : "" }); trackImmediate("use", { action: como });
+            setDicho({ texto: como === "copiar" ? "Imagen copiada: pégala donde quieras." : como === "bajar" ? "Copia descargada. Tu foto original no cambió." : "" }); trackImmediate(como === "bajar" ? "download" : "use", { action: como });
         } catch (e) { if (!(e instanceof DOMException && e.name === "AbortError")) setDicho({ texto: como === "copiar" ? "El navegador no dejó copiar la imagen: descárgala." : "No se pudo armar la copia. Si la foto es muy grande, achícala primero en Redimensionar.", mal: true }); } finally { setBajando(false); }
     };
 

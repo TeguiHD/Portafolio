@@ -1,3 +1,4 @@
+import type JSZip from "jszip";
 import type { PDFPageProxy } from "pdfjs-dist";
 import { ErrorPdf } from "@/lib/tools/pdf/liviano";
 import { abrirVista, type Vista } from "@/components/tools/documentos/vista";
@@ -11,6 +12,8 @@ export class NoSirve extends Error { constructor(readonly causa: "clave" | "esca
 
 export const ACEPTA = ".pdf,.docx,.txt,.md,.srt,.vtt,.csv,application/pdf,text/plain";
 const MAX_BYTES = 80 * 1024 * 1024;
+/** Lo que puede ocupar el texto de un Word ya abierto. El peso del archivo no lo dice: uno de 300 KB puede traer 100 MB. */
+const MAX_TEXTO = 30 * 1024 * 1024;
 
 /** Un pedazo de texto de la página y dónde está: `de` y `a` son su tramo en el texto; lo demás viene de pdf.js. */
 export interface Trozo { de: number; a: number; matriz: number[]; ancho: number; alto: number }
@@ -44,10 +47,19 @@ async function dePdf(archivo: Blob, nombre: string, sigue: () => boolean): Promi
     } finally { void vista.loadingTask.destroy(); }
 }
 
+/** JSZip también lee una parte por pedazos, pero sus tipos solo lo declaran para el ZIP entero. */
+type ParteZip = JSZip.JSZipObject & { internalStream(tipo: "uint8array"): JSZip.JSZipStreamHelper<Uint8Array<ArrayBuffer>> };
+/** El texto de una parte, contando lo que ocupa a medida que se abre: al pasar del máximo se corta ahí. */
+const leerParte = (parte: ParteZip) => new Promise<string>((si, no) => {
+    const pedazos: Uint8Array<ArrayBuffer>[] = [], s = parte.internalStream("uint8array"); let van = 0;
+    s.on("data", (d) => { van += d.length; if (van <= MAX_TEXTO) pedazos.push(d); else { s.pause(); no(new NoSirve("grande")); } }).on("error", no).on("end", () => si(new Blob(pedazos).text())).resume();
+});
+
 /** Word (.docx) es un ZIP con el texto en XML: un párrafo por <w:p>. */
 async function deWord(archivo: Blob, nombre: string): Promise<Documento> {
-    let xml: string | undefined;
-    try { const z = await (await import("jszip")).default.loadAsync(archivo); xml = await z.file("word/document.xml")?.async("string"); } catch { throw new NoSirve("danado"); }
+    let xml = "";
+    try { const parte = (await (await import("jszip")).default.loadAsync(archivo)).file("word/document.xml"); if (parte) xml = await leerParte(parte as ParteZip); }
+    catch (e) { throw e instanceof NoSirve ? e : new NoSirve("danado"); }
     if (!xml) throw new NoSirve("danado");
     const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main", d = new DOMParser().parseFromString(xml, "application/xml");
     const texto = [...d.getElementsByTagNameNS(W, "p")].map((p) => [...p.getElementsByTagNameNS(W, "*")].map((e) => (e.localName === "t" ? e.textContent ?? "" : e.localName === "tab" ? " " : e.localName === "br" ? "\n" : "")).join("")).join("\n");
@@ -79,5 +91,5 @@ export async function abrirDocumento(archivo: Blob, nombre: string, sigue: () =>
 }
 
 export const MOTIVO: Record<NoSirve["causa"], string> = {
-    clave: "pide contraseña para abrirse", escaneo: "es un escaneo: sus hojas son fotos, sin letras que leer", danado: "no se pudo abrir", tipo: "no es un PDF, un Word ni un texto", vacio: "no tiene texto", grande: "pesa más de 80 MB",
+    clave: "pide contraseña para abrirse", escaneo: "es un escaneo: sus hojas son fotos, sin letras que leer", danado: "no se pudo abrir", tipo: "no es un PDF, un Word ni un texto", vacio: "no tiene texto", grande: "es demasiado grande para leerlo aquí",
 };
