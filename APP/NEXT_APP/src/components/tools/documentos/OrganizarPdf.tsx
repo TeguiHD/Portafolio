@@ -18,7 +18,7 @@ interface HojaPdf { id: string; pagina: number; giro: number }
 type Salida = "todo" | "marcadas" | "separar";
 
 export function OrganizarPdf() {
-    const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG);
     const [doc, setDoc] = useState<DocAbierto | null>(null), [hojas, setHojas] = useState<HojaPdf[]>([]), [pasado, setPasado] = useState<HojaPdf[][]>([]), [sel, setSel] = useState<ReadonlySet<string>>(new Set());
     const [salida, setSalida] = useState<Salida>("todo"), [cada, setCada] = useState("1"), [rango, setRango] = useState(""), [ocupado, setOcupado] = useState(false), [dicho, setDicho] = useState<{ texto: string; mal?: boolean }>({ texto: "" });
     const lista = useRef<HTMLUListElement>(null), orden = hojas.map((h) => h.id);

@@ -8,6 +8,7 @@ import { Accion } from "@/components/tools/mesa/MesaDos";
 import { MesaEscenario, MesaImagen } from "@/components/tools/mesa/MesaImagen";
 import { MesaBoton } from "@/components/tools/mesa/MesaRail";
 import { IconoDescargar } from "@/components/tools/mesa/MesaIcons";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
@@ -48,6 +49,7 @@ async function generateIco(img: ImageBitmap, sizes: number[]): Promise<Blob> {
 
 export default function IcoConverterPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("convertir-ico");
+    const { trackImmediate } = useToolTracking("convertir-ico");
     useSinAbrirArchivoSoltado();
     const [sourceImage, setSourceImage] = useState<string | null>(null);
     const [sourceFile, setSourceFile] = useState<File | null>(null);
@@ -125,10 +127,10 @@ export default function IcoConverterPage() {
         link.href = resultUrl;
         link.download = `${nombreArchivo(sourceFile.name, "icono")}.ico`;
         document.body.append(link);
-        link.click();
+        link.click(); trackImmediate("download");
         link.remove();
         setUrlDescargada(resultUrl);
-    }, [resultUrl, sourceFile]);
+    }, [resultUrl, sourceFile, trackImmediate]);
 
     if (isLoading) {
         return (

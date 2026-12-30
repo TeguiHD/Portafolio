@@ -3,6 +3,7 @@
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 
 import { useState, useCallback, useMemo } from "react";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 
@@ -271,6 +272,7 @@ const CATEGORIES = [
 
 export default function ReverseShellPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("reverse-shell");
+    const { trackImmediate } = useToolTracking("reverse-shell");
     // IP de ejemplo (la de los laboratorios de práctica): los comandos se ven armados al entrar; se reemplaza al escribir.
     const [ip, setIp] = useState("10.10.14.5");
     const [port, setPort] = useState("4444");
@@ -301,10 +303,10 @@ export default function ReverseShellPage() {
     }, [selectedCategory, searchQuery]);
 
     const handleCopy = useCallback(async (text: string, id: string) => {
-        await navigator.clipboard.writeText(text);
+        await navigator.clipboard.writeText(text); trackImmediate("copy");
         setCopiedId(id);
         setTimeout(() => setCopiedId(null), 2000);
-    }, []);
+    }, [trackImmediate]);
 
     if (isLoading) {
         return (

@@ -3,9 +3,10 @@
 import { useCallback, useMemo, useState } from "react";
 import { Check, Copy, Download, X } from "lucide-react";
 import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
-import { useCopiar } from "@/lib/tools/copiar";
+import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
 import { descargarTexto } from "@/lib/tools/descargar";
 import { FONTS, type FontName } from "@/lib/tools/banner-fuentes";
 import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
@@ -141,9 +142,10 @@ const FUENTES = (Object.keys(FONTS) as FontName[]).map((f) => ({ valor: f, texto
 
 export default function AsciiBannerPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("banner-ascii");
+    const { trackImmediate } = useToolTracking("banner-ascii");
     const [text, setText] = useState(EJEMPLO_BANNER.texto);
     const [fontName, setFontName] = useState<FontName>(EJEMPLO_BANNER.fuente);
-    const { copiado, fallo, copiar } = useCopiar(2000);
+    const { copiado, fallo, copiar } = useCopiarHerramienta("banner-ascii");
 
     const banner = useMemo(() => renderBanner(text, fontName), [text, fontName]);
     const faltan = useMemo(() => sinGlifo(text, fontName), [text, fontName]);
@@ -154,8 +156,8 @@ export default function AsciiBannerPage() {
 
     // Se llama banner.sh, como en la guía de instalación de abajo.
     const handleDownloadScript = useCallback(() => {
-        descargarTexto(generateShScript(banner, text), "banner.sh", "text/x-shellscript");
-    }, [banner, text]);
+        descargarTexto(generateShScript(banner, text), "banner.sh", "text/x-shellscript"); trackImmediate("download");
+    }, [banner, text, trackImmediate]);
 
     // El archivo se muestra tal cual al conectarse: sin líneas «#» de comentario, que aparecerían en pantalla.
     const handleDownloadConf = useCallback(() => {
@@ -166,8 +168,8 @@ export default function AsciiBannerPage() {
 All activities are monitored and logged.
 ═══════════════════════════════════════════
 `;
-        descargarTexto(content, "motd");
-    }, [banner]);
+        descargarTexto(content, "motd"); trackImmediate("download");
+    }, [banner, trackImmediate]);
 
     if (isLoading) return <div role="status" className="p-8 text-sm text-slate-400">Cargando generador…</div>;
     if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Generador de banners ASCII"} />;

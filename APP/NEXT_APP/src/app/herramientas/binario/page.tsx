@@ -71,7 +71,7 @@ const binaryToText = (binary: string): string =>
 export default function BinaryTranslatorPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("binario");
     // La visita ya la cuenta la carcasa (una por sesión, como en las demás); aquí solo las acciones.
-    const { trackImmediate } = useToolTracking("binario", { trackViewOnMount: false, debounceMs: 2000 });
+    const { trackImmediate } = useToolTracking("binario");
 
     const [mode, setMode] = useState<ModeType>("text-to-binary");
     const [inputText, setInputText] = useState(EJEMPLO);

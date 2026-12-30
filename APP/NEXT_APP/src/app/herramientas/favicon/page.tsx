@@ -9,12 +9,13 @@ import { CampoColor, Rango } from "@/components/tools/mesa/Controles";
 import { Interruptor } from "@/components/tools/mesa/Interruptor";
 import { IconoDescargar } from "@/components/tools/mesa/MesaIcons";
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
 import { canvasToBlob, drawImageToCanvas, loadImageSource, revokeObjectUrl } from "@/lib/tools/image-processing";
 import { descargarBlob } from "@/lib/tools/descargar";
-import { useCopiar } from "@/lib/tools/copiar";
+import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
 import { empaquetarIco } from "@/lib/tools/ico";
 
 const FAVICON_SIZES = [
@@ -67,6 +68,7 @@ type FaviconPreview = { size: number; url: string; blob: Blob };
 
 export default function FaviconGeneratorPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("favicon");
+    const { trackImmediate } = useToolTracking("favicon");
     useSinAbrirArchivoSoltado();
     const [source, setSource] = useState<{ id: number; file: File; url: string; image: HTMLImageElement } | null>(null);
     const [padding, setPadding] = useState(8);
@@ -82,7 +84,7 @@ export default function FaviconGeneratorPage() {
     const [decoding, setDecoding] = useState(false);
     const [packing, setPacking] = useState(false);
     const [zipDescargado, setZipDescargado] = useState<string | null>(null);
-    const { copiado, fallo, copiar } = useCopiar(2000);
+    const { copiado, fallo, copiar } = useCopiarHerramienta("favicon");
     const sourceVersion = useRef(0);
     const previewsRef = useRef<FaviconPreview[]>([]);
     // La URL blob: del logo es de esta página (el recuadro de carga se desmonta): se libera al cambiarlo o al salir.
@@ -188,7 +190,7 @@ export default function FaviconGeneratorPage() {
             zip.file("INSTRUCCIONES.txt", instrucciones(colorTema));
             const blob = await zip.generateAsync({ type: "blob" });
             if (version !== sourceVersion.current) return;
-            descargarBlob(blob, "favicons.zip");
+            descargarBlob(blob, "favicons.zip"); trackImmediate("download");
             setZipDescargado(zipKey);
         } catch {
             if (version === sourceVersion.current) setError("No se pudo crear el ZIP. Puedes descargar cada tamaño por separado.");

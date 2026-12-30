@@ -28,7 +28,7 @@ const BOTON: Record<Tipo, string> = { whatsapp: "Escríbenos por WhatsApp", corr
 
 export default function GeneradorDeLinks() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess(SLUG);
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { trackImmediate } = useToolTracking(SLUG);
     const { copiado, fallo, copiar } = useCopiarHerramienta(SLUG);
     const [tipo, setTipo] = useState<Tipo>("whatsapp");
     const [telefono, setTelefono] = useState(""), [mensaje, setMensaje] = useState(MENSAJE);

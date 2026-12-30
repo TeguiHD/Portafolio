@@ -15,7 +15,7 @@ import { ZonaArchivos, type Recibido } from "./ZonaArchivos";
 const SLUG = "unir-pdf";
 
 export function UnirPdf() {
-    const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG);
     const [docs, setDocs] = useState<DocAbierto[]>([]), [ocupado, setOcupado] = useState(false), [dicho, setDicho] = useState<{ texto: string; mal?: boolean }>({ texto: "" });
     const [parejas, setParejas] = useState<"no" | "si">("no"), [nombre, setNombre] = useState("documento-unido"), lista = useRef<HTMLUListElement>(null);
     const orden = docs.map((d) => d.id);

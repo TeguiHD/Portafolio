@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
@@ -37,6 +38,7 @@ function backgroundFill(id: string, custom: string): MaskBackground {
 
 export default function BackgroundRemoverPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("quitar-fondo");
+    const { trackImmediate } = useToolTracking("quitar-fondo");
     useSinAbrirArchivoSoltado();
     const [source, setSource] = useState<{ file: File; url: string } | null>(null);
     const [status, setStatus] = useState<Status>("idle");
@@ -373,7 +375,7 @@ export default function BackgroundRemoverPage() {
         try {
             const url = await canvasToObjectUrl(canvas, "image/png", 1);
             if (request !== requestRef.current) { URL.revokeObjectURL(url); return; }
-            triggerDownload(url, `${sanitizeFileBaseName(input.file.name)}_${fill === "transparent" ? "sin_fondo" : "editada"}.png`);
+            triggerDownload(url, `${sanitizeFileBaseName(input.file.name)}_${fill === "transparent" ? "sin_fondo" : "editada"}.png`); trackImmediate("download");
             const timer = setTimeout(() => { URL.revokeObjectURL(url); downloadUrlsRef.current.delete(url); }, 60_000);
             downloadUrlsRef.current.set(url, timer);
             setDownloaded(true);
@@ -391,7 +393,7 @@ export default function BackgroundRemoverPage() {
             if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) throw new Error("sin portapapeles");
             // La promesa va directo a ClipboardItem: Safari rechaza la escritura si antes se espera a que termine el PNG.
             await navigator.clipboard.write([new ClipboardItem({ "image/png": canvasToBlob(canvas, "image/png") })]);
-            setError(null);
+            setError(null); trackImmediate("copy");
             setCopiado(true);
             if (copiaTimer.current) clearTimeout(copiaTimer.current);
             copiaTimer.current = setTimeout(() => setCopiado(false), 1600);

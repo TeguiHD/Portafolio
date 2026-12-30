@@ -68,7 +68,7 @@ function convertir(lienzo: HTMLCanvasElement, fuente: CanvasImageSource, w: numb
 
 export default function ArteAscii() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess(SLUG);
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { trackImmediate } = useToolTracking(SLUG);
     const { copiado, fallo, copiar } = useCopiarHerramienta(SLUG);
     const [a, setA] = useState(INICIO), [arte, setArte] = useState<{ r: ResultadoAscii; a: Ajustes } | null>(null);
     const [nombre, setNombre] = useState(""), [vista, setVista] = useState<string | null>(null), [error, setError] = useState(""), [creando, setCreando] = useState(false);

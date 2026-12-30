@@ -7,11 +7,12 @@ import { useToolTracking } from "@/hooks/useDebounce";
 /** Copiar con aviso y registro de uso (una vez cada 2 s). La visita la registra la carcasa del catálogo, no esto. */
 export function useCopiarHerramienta(slug: string) {
     const { copiado, fallo, copiar } = useCopiar(1800);
-    const { trackImmediate } = useToolTracking(slug, { trackViewOnMount: false });
+    const { trackImmediate } = useToolTracking(slug);
     const ultimo = useRef(0);
-    const copiarYContar = useCallback(async (texto: string, clave: string) => {
-        if (!(await copiar(texto, clave))) return;
-        if (Date.now() - ultimo.current > 2000) { ultimo.current = Date.now(); trackImmediate("use", { action: "copy", label: clave }); }
+    const copiarYContar = useCallback(async (texto: string, clave = "texto") => {
+        const ok = await copiar(texto, clave);
+        if (ok && Date.now() - ultimo.current > 2000) { ultimo.current = Date.now(); trackImmediate("use", { action: "copy", label: clave }); }
+        return ok;
     }, [copiar, trackImmediate]);
     return { copiado, fallo, copiar: copiarYContar };
 }

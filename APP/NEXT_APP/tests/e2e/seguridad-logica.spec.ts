@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { cargarServidor } from "./servidor-de-prueba";
 import { expect, test } from "@playwright/test";
 import { CABECERA_RUTA, bloqueaApiSinMfa, rutaDePeticion } from "../../src/lib/auth/ruta-peticion";
 import { CUENTA, POR_ORIGEN, clavesDeIntento, debeBloquearCuenta } from "../../src/lib/auth/politica-ingreso";
@@ -153,4 +154,15 @@ test("sin navegador: los archivos de despliegue del repositorio no traen claves 
 
 test("sin navegador: buscar una oferta de trabajo no sigue redirecciones a ciegas", () => {
     expect(leer("services/job-scraper.ts")).not.toContain('redirect: "follow"');
+});
+
+test("el registro del servidor nunca escribe la dirección completa de quien visita", async () => {
+    const dicho: string[] = [], real = [console.log, console.warn, console.error] as const, nada = async () => undefined;
+    const { logSecurityEvent } = await cargarServidor<{ logSecurityEvent(e: object): void }>("src/lib/security-logger.ts", {
+        "@/lib/autonomous-defense": { evaluateAndEnforce: nada }, "@/lib/threat-scoring": { computeThreatScore: async () => ({ score: 0 }), hashIp: (x: string) => `huella-${x.length}`, incrementSignal: nada }, "@/lib/read-secret": { readSecret: () => "secreto-de-prueba" },
+    });
+    console.log = console.warn = console.error = (...x: unknown[]) => { dicho.push(x.map(String).join(" ")); };
+    try { for (const severity of ["LOW", "MEDIUM", "HIGH", "CRITICAL"]) logSecurityEvent({ severity, category: "RATE_LIMITING", action: "contacto", outcome: "BLOCKED", ipAddress: "203.0.113.77", userAgent: "Mozilla/5.0", resource: "/contacto" }); }
+    finally { [console.log, console.warn, console.error] = real; }
+    expect(dicho.filter((l) => l.includes("[SECURITY]"))).toHaveLength(4); expect(dicho.join("\n")).not.toContain("203.0.113.77"); expect(dicho.join("\n")).toContain("ipAddressHash");
 });

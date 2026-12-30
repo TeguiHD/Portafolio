@@ -8,6 +8,8 @@ import { checkRateLimit } from "@/lib/redis";
 import { metadatosSeguros, paisCliente } from "@/lib/datos-registro";
 import { getDefaultToolBySlug } from "@/lib/tool-registry";
 import { resolveToolAccess } from "@/lib/tool-access.server";
+import { esUso } from "@/lib/usos";
+import { cabeceraReserva } from "@/modules/medidas/reglas";
 
 function buildToolPayload(tool: {
     id?: string;
@@ -178,9 +180,10 @@ export async function POST(
         const body = await request.json();
         const { action, metadata } = body;
 
-        // Validate action
-        const validActions = ["view", "use", "generate", "download", "complete", "error", "security_incident"];
-        if (!validActions.includes(action)) {
+        // «No rastrear» y Global Privacy Control valen también aquí, aunque la página ya no lo mande.
+        if (cabeceraReserva(request.headers)) return NextResponse.json({ success: true, tracked: false });
+
+        if (!esUso(action)) {
             return NextResponse.json(
                 { error: "Invalid action" },
                 { status: 400 }

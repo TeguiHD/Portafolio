@@ -18,7 +18,7 @@ const TINTAS = [["#14233b", "Negra"], ["#1b3fa0", "Azul"]] as const;
 interface Puesto { id: string; pagina: number; url: string; png: Uint8Array; que: string; x: number; y: number; ancho: number; forma: number }
 
 export function FirmarPdf() {
-    const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG);
     const [doc, setDoc] = useState<DocAbierto | null>(null), [pagina, setPagina] = useState(0), [medida, setMedida] = useState(0.77), [puestos, setPuestos] = useState<Puesto[]>([]), [activo, setActivo] = useState<string | null>(null);
     const [modo, setModo] = useState<"dibujar" | "escribir" | "foto">("dibujar"), [tinta, setTinta] = useState<string>(TINTAS[1][0]), [nombre, setNombre] = useState(""), [hayTrazo, setHayTrazo] = useState(false);
     const [ocupado, setOcupado] = useState(false), [dicho, setDicho] = useState<{ texto: string; mal?: boolean }>({ texto: "" });

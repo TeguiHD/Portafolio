@@ -2,7 +2,7 @@ import { Resolver } from "node:dns/promises";
 import { domainToASCII } from "node:url";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/redis";
-import { origenLimite } from "@/lib/ip-uso";
+import { huellaDe, origenLimite } from "@/lib/ip-uso";
 import { NextRequest, NextResponse } from "next/server";
 import { DNS_RECORD_TYPE_IDS, DNS_RESOLVER_NODES, type DnsRecordType } from "@/lib/tools/dns-resolvers";
 import { ipConInversaPublica, limpiarEntradaDns, nombreReservado } from "@/lib/tools/dns-consulta";
@@ -170,9 +170,11 @@ async function resumirDominio(domain: string): Promise<ResumenDns> {
     return { modo: "resumen", domain, resolver: "Cloudflare (1.1.1.1), con Google (8.8.8.8) de respaldo", noExiste, registros, inversa };
 }
 
+/** Pasado ese rato el dominio se va de la memoria, aunque nadie vuelva a preguntar por él. */
 function guardarEnCache(clave: string, body: unknown) {
     if (cache.size > 500) cache.clear();
-    cache.set(clave, { at: Date.now(), body });
+    const esta = { at: Date.now(), body }; cache.set(clave, esta);
+    setTimeout(() => { if (cache.get(clave) === esta) cache.delete(clave); }, CACHE_MS).unref();
 }
 
 export async function GET(request: NextRequest) {
@@ -220,7 +222,7 @@ export async function GET(request: NextRequest) {
     if (guardada && Date.now() - guardada.at < CACHE_MS) return NextResponse.json(guardada.body);
 
     // Cada consulta son 6 preguntas a resolvedores públicos (la de correo, hasta 12 a uno; el resumen, 9): límite propio, además del general de /api.
-    const limite = await checkRateLimit(`dns:${origenLimite(request.headers)}`, 20, 60).catch(() => ({ allowed: true }));
+    const limite = await checkRateLimit(`dns:${huellaDe(origenLimite(request.headers))}`, 20, 60).catch(() => ({ allowed: true }));
     if (!limite.allowed) {
         return NextResponse.json({ error: "Demasiadas consultas seguidas. Prueba de nuevo en un minuto." }, { status: 429 });
     }

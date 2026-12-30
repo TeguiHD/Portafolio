@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/prisma";
 import type { Herramienta } from "./lista";
 
-const VISTAS = ["view"], USOS = ["use", "generate"], DESCARGAS = ["download"];
+const VISTAS = ["view"], USOS = ["use", "generate", "process", "copy", "convert", "ai_generate", "ai_examples", "ai_code"], DESCARGAS = ["download"];
 
 /** Las herramientas con su uso, contado en una sola consulta agrupada. */
 export async function herramientasConUso(): Promise<Herramienta[]> {

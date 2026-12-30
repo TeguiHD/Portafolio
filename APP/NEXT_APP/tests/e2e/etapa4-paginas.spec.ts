@@ -10,8 +10,8 @@ test.describe("Sobre mí, legales y errores con el lenguaje del sitio", () => {
         await expect(page.locator(".viva.solo-oscuro")).toHaveCount(0);
     });
 
-    // Privacidad cambió el 24-11-2026 (excepciones de lo que sale del equipo) el 10-12-2026 (amigo secreto) , el 22-12-2026 (avisos, páginas sin conexión y juegos por enlace), el 23-12-2026 (qué guardan las estadísticas y por cuánto tiempo) el 24-12-2026 (qué se mide y cómo pedir que no te cuenten) y el 29-12-2026 (lo que se anota en el kit de emergencia). Términos, el 28-12-2026 (los límites de los subtítulos en vivo).
-    for (const [ruta, titulo, secciones, fecha] of [["/privacidad", "Privacidad", 11, "29 de diciembre de 2026"], ["/terminos", "Términos de uso", 6, "28 de diciembre de 2026"]] as const) {
+    // Cada cambio de lo que dicen mueve la fecha; el índice crece solo si se agrega una sección.
+    for (const [ruta, titulo, secciones, fecha] of [["/privacidad", "Privacidad", 12, "30 de diciembre de 2026"], ["/terminos", "Términos de uso", 6, "30 de diciembre de 2026"]] as const) {
         test(`${ruta}: fecha fija, índice de secciones y el correo de contacto`, async ({ page }) => {
             await page.goto(ruta);
             await expect(page.locator("h1")).toContainText(titulo);

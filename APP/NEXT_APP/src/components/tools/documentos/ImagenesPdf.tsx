@@ -16,7 +16,7 @@ const SLUG = "imagenes-a-pdf";
 interface Foto { id: string; archivo: File; url: string; giro: number; ancho: number; alto: number }
 
 export function ImagenesPdf() {
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false }), lista = useRef<HTMLUListElement>(null), urls = useRef(new Set<string>());
+    const { trackImmediate } = useToolTracking(SLUG), lista = useRef<HTMLUListElement>(null), urls = useRef(new Set<string>());
     const [fotos, setFotos] = useState<Foto[]>([]), [hoja, setHoja] = useState<Hoja>("carta"), [margen, setMargen] = useState<"0" | "10" | "20">("10"), [ocupado, setOcupado] = useState(false), [dicho, setDicho] = useState<{ texto: string; mal?: boolean }>({ texto: "" });
     useEffect(() => { const u = urls.current; return () => { for (const x of u) URL.revokeObjectURL(x); }; }, []);
     const { asa, mover, marcaDe, recordar } = useArrastre(lista, fotos.map((f) => f.id), (de, a) => { setFotos((v) => reubicar(v, de, a)); setDicho({ texto: `${fotos[de]!.archivo.name} quedó en la página ${a + 1}.` }); }, true);

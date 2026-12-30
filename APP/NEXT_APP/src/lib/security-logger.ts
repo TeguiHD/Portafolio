@@ -398,7 +398,8 @@ export function logSecurityEvent(event: Omit<SecurityEvent, 'eventId' | 'timesta
 
     // Log to console (structured for log aggregation)
     const logLevel = getSeverityLogLevel(event.severity)
-    console[logLevel]('[SECURITY]', JSON.stringify(fullEvent))
+    // La dirección completa no se escribe: alcanza con su huella.
+    console[logLevel]('[SECURITY]', JSON.stringify({ ...fullEvent, ipAddress: undefined }))
 
     // Add to buffer for batch processing
     eventBuffer.push(fullEvent)

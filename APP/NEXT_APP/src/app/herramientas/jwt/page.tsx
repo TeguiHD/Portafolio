@@ -5,7 +5,7 @@ import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 import { useState, useMemo, useSyncExternalStore, type ReactNode } from "react";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
-import { useCopiar } from "@/lib/tools/copiar";
+import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
 import { bytesDeBase64, infoAlg, verificarFirmaJwt, type ResultadoFirma } from "@/lib/jwt-verificar";
 import { Accion, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
@@ -95,7 +95,7 @@ export default function JwtDecoderPage() {
     // las escribía con su hora, no coincidían con las del navegador y React rehacía la página: error de hidratación).
     const enNavegador = useSyncExternalStore(() => () => {}, () => true, () => false);
     const fecha = (ts: unknown, claim: "iat" | "exp" | "nbf") => (enNavegador ? formatTimestamp(ts, claim) : "…");
-    const { copiado, fallo, copiar } = useCopiar();
+    const { copiado, fallo, copiar } = useCopiarHerramienta("jwt");
     const [secreto, setSecreto] = useState("");
     const [codificacion, setCodificacion] = useState<"utf8" | "base64">("utf8");
     const [clavePublica, setClavePublica] = useState("");

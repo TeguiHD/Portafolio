@@ -51,14 +51,51 @@ test("lo que se escribe en una herramienta nunca sale en la medida", async ({ pa
 test("no cuenta a quien pidió no contar, y el botón de Privacidad lo cambia", async ({ page }) => {
     const envios = await escuchar(page);
     await page.goto("/privacidad#analiticas"); await visita(envios);
+    await enMarcha(page); envios.length = 0;
     const boton = page.getByRole("button", { name: "No contar mis visitas" });
     await boton.click();
     await expect(page.getByRole("status").filter({ hasText: "ya no se cuenta" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Volver a contar mis visitas" })).toHaveAttribute("aria-pressed", "true");
-    envios.length = 0;
-    await page.goto("/servicios"); await page.waitForTimeout(2500);
-    expect(envios.filter((e) => e.type === "pageview")).toEqual([]);
+    // Deja de contar en ese momento, también lo que ya había juntado de esta página, y no solo desde la siguiente.
+    await page.mouse.wheel(0, 600); await page.waitForTimeout(1500); await ocultar(page); await page.waitForTimeout(300);
+    await page.goto("/servicios"); await enMarcha(page); await page.mouse.click(5, 300); await ocultar(page); await page.waitForTimeout(300);
+    expect(envios).toEqual([]);
 });
+
+test("el lugar que se ve en el tiempo del blog no queda en lo que se anota", async ({ page, context }) => {
+    const envios = await escuchar(page); await context.grantPermissions(["geolocation"]); await context.setGeolocation({ latitude: -20.2307, longitude: -70.1357, accuracy: 20 });
+    await page.goto("/blog"); await visita(envios); await enMarcha(page); const pildora = page.locator(".cp-pildora"); await expect(pildora).toContainText("Tiempo en ", { timeout: 15_000 });
+    await pildora.click(); await page.getByRole("button", { name: "Usar mi ubicación" }).click(); await page.waitForTimeout(1500); await pildora.click(); await page.waitForTimeout(500); await ocultar(page);
+    await expect.poll(() => cierre(envios)?.sucesos?.filter((s) => s.t === "toque").length ?? 0).toBeGreaterThan(1);
+    expect(JSON.stringify(envios)).not.toMatch(/Tiempo en|Iquique|Santiago/);
+});
+
+test("abrir el generador de QR no es usarlo: cuenta una vez, al cambiar algo", async ({ page }) => {
+    const usos: string[] = []; await page.route("**/api/analytics", (r) => r.fulfill({ json: { success: true } }));
+    await page.route("**/api/tools/public/**", (r) => { if (r.request().method() !== "POST") return r.fallback(); usos.push((r.request().postDataJSON() as { action: string }).action); return r.fulfill({ json: { success: true } }); });
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+    await page.goto("/herramientas/qr"); await expect.poll(() => usos).toEqual(["view"]); await page.waitForTimeout(1500); expect(usos).toEqual(["view"]);
+    const campo = page.locator("main input[type=url], main input[type=text]").first(); await campo.fill("https://example.org/uno"); await expect.poll(() => usos).toEqual(["view", "generate"]);
+    await page.waitForTimeout(5200); await campo.fill("https://example.org/dos"); await page.waitForTimeout(1200); expect(usos).toEqual(["view", "generate"]);
+});
+
+for (const [como, preparar] of [
+    ["apretó «No contar mis visitas»", () => localStorage.setItem("devnico:no-contar", "1")],
+    ["pide no ser rastreado", () => Object.defineProperty(Navigator.prototype, "doNotTrack", { get: () => "1" })],
+    ["usa Global Privacy Control", () => Object.defineProperty(Navigator.prototype, "globalPrivacyControl", { get: () => true })],
+] as const) {
+    test(`una herramienta no cuenta a quien ${como}: ni al abrirla ni al usarla`, async ({ page }) => {
+        const usos: string[] = [];
+        await page.route("**/api/tools/public/**", (r) => { if (r.request().method() === "POST") usos.push(r.request().postData() ?? ""); return r.fulfill({ json: { success: true } }); });
+        await page.route("**/api/analytics", (r) => r.fulfill({ json: { success: true } }));
+        // Playwright se declara automatizado y eso solo ya no cuenta: aquí tiene que decidir la preferencia de la persona.
+        await page.addInitScript(() => Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }));
+        await page.goto("/herramientas/impuestos"); await expect.poll(() => usos.length, { message: "sin pedir nada, la visita se cuenta" }).toBeGreaterThan(0);
+        await page.addInitScript(preparar); await page.evaluate(() => sessionStorage.clear()); usos.length = 0;
+        await page.goto("/herramientas/impuestos"); await page.getByRole("button", { name: /copiar/i }).first().click(); await page.waitForTimeout(1500);
+        expect(usos).toEqual([]);
+    });
+}
 
 test("con «No rastrear» queda solo la página: sin hilo de visita, sin toques y sin marcas en el navegador", async ({ page }) => {
     const envios = await escuchar(page);

@@ -15,7 +15,7 @@ const FORMATOS = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/
 type Fase = "lista" | "grabando" | "pausa" | "hecha";
 
 export function GrabarPantalla() {
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { trackImmediate } = useToolTracking(SLUG);
     const [puede, setPuede] = useState<boolean | null>(null), [fase, setFase] = useState<Fase>("lista"), [micro, setMicro] = useState(true), [camara, setCamara] = useState(false), [segundos, setSegundos] = useState(0), [bytes, setBytes] = useState(0);
     const [video, setVideo] = useState<{ url: string; blob: Blob; ext: string } | null>(null), [dicho, setDicho] = useState<{ texto: string; mal?: boolean }>({ texto: "" });
     const grabador = useRef<MediaRecorder | null>(null), pistas = useRef<MediaStream[]>([]), mezcla = useRef<AudioContext | null>(null), vivo = useRef<HTMLVideoElement>(null), cara = useRef<HTMLVideoElement>(null), url = useRef<string | null>(null), marca = useRef({ desde: 0, antes: 0 });

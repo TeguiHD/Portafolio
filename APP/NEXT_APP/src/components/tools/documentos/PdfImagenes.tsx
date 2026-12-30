@@ -17,7 +17,7 @@ type Formato = "png" | "jpeg" | "webp";
 const EXT: Record<Formato, string> = { png: "png", jpeg: "jpg", webp: "webp" };
 
 export function PdfImagenes() {
-    const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG);
     const [doc, setDoc] = useState<DocAbierto | null>(null), [formato, setFormato] = useState<Formato>("jpeg"), [ppp, setPpp] = useState<"96" | "150" | "300">("150"), [rango, setRango] = useState("");
     const [avance, setAvance] = useState<number | null>(null), [dicho, setDicho] = useState<{ texto: string; mal?: boolean }>({ texto: "" }), seguir = useRef(true);
     const elegidas = doc ? (rango.trim() ? leerRango(rango, doc.paginas) : Array.from({ length: doc.paginas }, (_, i) => i)) : [], unicas = elegidas ? [...new Set(elegidas)] : [];

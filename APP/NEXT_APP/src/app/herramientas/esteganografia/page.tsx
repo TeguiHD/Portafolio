@@ -5,7 +5,7 @@ import { AlertCircle, Check, Copy, Eye, EyeOff, X } from "lucide-react";
 import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
-import { useCopiar } from "@/lib/tools/copiar";
+import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
 import { analizarInvisibles, codigoU, nombreInvisible, NOMBRE_TIPO, TIPOS_INVISIBLES, type Hallazgo } from "@/lib/tools/invisibles";
 import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
 import "@/components/tools/chile/chile.css";
@@ -154,7 +154,7 @@ export default function SteganographyPage() {
     const totalEmojis = analisis ? analisis.emojis.reduce((suma, e) => suma + e.veces, 0) : 0;
     const ocultos = useMemo(() => Array.from(encodedResult).filter((c) => c === ZWS || c === ZWNJ || c === MARCA_V2).length, [encodedResult]);
 
-    const { copiado, fallo, copiar } = useCopiar();
+    const { copiado, fallo, copiar } = useCopiarHerramienta("esteganografia");
     const [error, setError] = useState<string | null>(null);
 
     const handleEncode = useCallback(() => {

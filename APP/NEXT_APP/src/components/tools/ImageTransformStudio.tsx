@@ -8,6 +8,7 @@ import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { getDefaultToolBySlug } from "@/lib/tool-registry";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
 import { LoteImagenes } from "@/components/tools/LoteImagenes";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { Accion, Campo, Selector } from "@/components/tools/mesa/MesaDos";
 import { MesaEscenario, MesaImagen } from "@/components/tools/mesa/MesaImagen";
@@ -69,6 +70,7 @@ export function ImageTransformStudio({ mode }: { mode: ModoEstudio }) {
     const config = CONFIG[mode];
     const id = useId(), idAyudaObjetivo = `${id}-peso-nota`;
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess(mode);
+    const { trackImmediate } = useToolTracking(mode);
     useSinAbrirArchivoSoltado();
     const [source, setSource] = useState<{ id: number; file: File; url: string; image: HTMLImageElement } | null>(null);
     const [lote, setLote] = useState<{ id: number; archivos: File[] } | null>(null);
@@ -221,7 +223,7 @@ export function ImageTransformStudio({ mode }: { mode: ModoEstudio }) {
     };
     const download = () => {
         if (!currentResult || !source) return;
-        descargarBlob(currentResult.blob, `${nombreArchivo(source.file.name, "imagen")}_${config.suffix}.${extensionDe(currentResult.mime)}`);
+        descargarBlob(currentResult.blob, `${nombreArchivo(source.file.name, "imagen")}_${config.suffix}.${extensionDe(currentResult.mime)}`); trackImmediate("download");
         setDescargado(true);
     };
     const savings = source && currentResult ? Math.round((1 - currentResult.blob.size / source.file.size) * 100) : null;

@@ -4,18 +4,18 @@ import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hashIdentifier } from "@/lib/security.server";
 import { checkRateLimit } from "@/lib/redis";
-import { metadatosSeguros } from "@/lib/datos-registro";
 import { logger } from "@/lib/logger";
 import { hasPermission } from "@/lib/permission-check";
 import type { Role } from "@/generated/prisma/client";
 import { claveUsoIp } from "@/lib/ip-uso";
-import { MAX_CUERPO, deAgente, esDeCentroDeDatos, esNumeroDeVista, esRobot, ipRecortada, leerCierre, seMide } from "@/modules/medidas/reglas";
+import { filaDeVisita } from "@/modules/medidas/fila";
+import { MAX_CUERPO, cabeceraReserva, esDeCentroDeDatos, esNumeroDeVista, ipRecortada, leerCierre, seMide } from "@/modules/medidas/reglas";
 import { origenExterno } from "@/lib/origen-visita";
 import { SITE_URL } from "@/lib/seo/metadata";
 import { lugarDe } from "@/services/lugar";
 import { datosVisitas, diasDelRango } from "@/app/admin/analytics/datos";
 
-// Track page views and CTA clicks (public endpoint, rate-limited)
+// Cuenta las visitas (ruta pública, con límite por dirección)
 const listo = () => NextResponse.json({ success: true });
 /** Una visita deja de sumar doce horas después de abrirse, y nunca guarda más interacciones que estas. */
 const VIDA = 12 * 3_600_000, MAX_POR_VISTA = 400;
@@ -24,24 +24,18 @@ async function guardarVisita(request: NextRequest, body: Record<string, unknown>
     const path = typeof body.path === "string" ? body.path.slice(0, 500) : "/", ruta = path.split("?")[0]!;
     if (!seMide(ruta)) return;
     const ua = request.headers.get("user-agent")?.slice(0, 400) || undefined, conIp = ipRaw !== "unknown";
-    // La cabecera manda sobre lo que diga la página: «No rastrear» y Global Privacy Control dejan solo la visita básica.
-    const reserva = body.reserva === true || request.headers.get("sec-gpc") === "1" || request.headers.get("dnt") === "1";
-    const detalle = !reserva && esNumeroDeVista(body.vista);
-    const lugar = conIp ? lugarDe(ipRaw, request.headers) : null, ancho = Number(body.ancho);
+    const lugar = conIp ? lugarDe(ipRaw, request.headers) : null;
     await prisma.pageView.create({
-        data: {
-            path, userAgent: ua, robot: esRobot(ua) || body.robot === true || esDeCentroDeDatos(lugar?.red),
+        data: filaDeVisita({
+            path, ua, lugar, cuerpo: body, robot: body.robot === true || esDeCentroDeDatos(lugar?.red),
+            // La cabecera manda sobre lo que diga la página.
+            reserva: body.reserva === true || cabeceraReserva(request.headers),
             // De dónde llegó la visita: el navegador manda document.referrer en la primera página (el Referer de este fetch
             // es la propia página del sitio). Solo se guarda el sitio de origen, nunca la URL completa.
-            referrer: origenExterno(body.origen, [request.nextUrl.host, request.headers.get("host"), SITE_URL]),
+            origen: origenExterno(body.origen, [request.nextUrl.host, request.headers.get("host"), SITE_URL]),
             // Una IPv6 cuenta por su red: los teléfonos cambian a diario la parte final y la misma persona sumaba varias.
-            ip: conIp ? hashIdentifier(claveUsoIp(ipRaw)) : undefined,
-            country: lugar?.pais, ...deAgente(ua ?? "", body.tactil === true),
-            ...(detalle ? {
-                vista: body.vista as string, visita: esNumeroDeVista(body.visita) ? body.visita : undefined, vuelve: typeof body.vuelve === "boolean" ? body.vuelve : undefined,
-                ancho: ancho >= 100 && ancho <= 10_000 ? Math.round(ancho) : undefined, region: lugar?.region, ciudad: lugar?.ciudad, red: lugar?.red, ipCorta: conIp ? ipRecortada(ipRaw) : undefined, ultima: new Date(),
-            } : {}),
-        },
+            huella: conIp ? hashIdentifier(claveUsoIp(ipRaw)) : undefined, ipCorta: conIp ? ipRecortada(ipRaw) : undefined,
+        }),
     });
 }
 
@@ -69,25 +63,14 @@ export async function POST(request: NextRequest) {
         try { const x: unknown = JSON.parse(texto); if (!x || typeof x !== "object") return listo(); body = x as Record<string, unknown>; } catch { return listo(); }
         const { type } = body;
         // Validate event type (whitelist)
-        if (type !== "pageview" && type !== "cta" && type !== "cierre") return listo(); // Silent ignore
+        if (type !== "pageview" && type !== "cierre") return listo(); // Silent ignore
 
         // Rate limiting per IP (OWASP A04 — unrestricted resource consumption). Silent: don't expose rate limit info
         const cupo = await checkRateLimit(type === "cierre" ? `analytics:cierre:${claveUsoIp(ipRaw)}` : `analytics:${claveUsoIp(ipRaw)}`, type === "cierre" ? 60 : 30, 60);
         if (!cupo.allowed) return listo();
 
         if (type === "pageview") await guardarVisita(request, body, ipRaw);
-        else if (type === "cierre") await guardarCierre(body);
-        else {
-            // Sanitize scalar string inputs — prevent large payload DB writes
-            await prisma.ctaClick.create({
-                data: {
-                    action: typeof body.action === "string" ? body.action.replace(/[^a-zA-Z0-9_\- ]/g, "").slice(0, 100) : "unknown",
-                    label: typeof body.label === "string" ? body.label.slice(0, 200) : undefined,
-                    metadata: body.metadata ? metadatosSeguros(body.metadata) : undefined,
-                    referrer: origenExterno(body.origen, [request.nextUrl.host, request.headers.get("host"), SITE_URL]), userAgent: request.headers.get("user-agent")?.slice(0, 400) || undefined,
-                },
-            });
-        }
+        else await guardarCierre(body);
         return listo();
     } catch (error) {
         logger.error("Analytics tracking error", error);

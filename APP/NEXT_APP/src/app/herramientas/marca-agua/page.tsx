@@ -9,6 +9,7 @@ import { MesaEscenario, MesaImagen } from "@/components/tools/mesa/MesaImagen";
 import { MesaBoton } from "@/components/tools/mesa/MesaRail";
 import { CampoColor, Rango } from "@/components/tools/mesa/Controles";
 import { IconoDescargar, IconoOjo } from "@/components/tools/mesa/MesaIcons";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
@@ -146,6 +147,7 @@ function dibujarMarca(context: CanvasRenderingContext2D, image: HTMLImageElement
 
 export default function WatermarkPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("marca-agua");
+    const { trackImmediate } = useToolTracking("marca-agua");
     useSinAbrirArchivoSoltado();
     const [sourceImage, setSourceImage] = useState<string | null>(null);
     const [sourceFile, setSourceFile] = useState<File | null>(null);
@@ -286,7 +288,7 @@ export default function WatermarkPage() {
             const blob = await canvasToBlob(canvas, pedido.tipo, calidad);
             if (version !== sourceVersion.current) return;
             const recibido = formatoSalida(blob.type);
-            descargarBlob(blob, `${nombreArchivo(sourceFile.name, "imagen")}_marca.${recibido.extension}`);
+            descargarBlob(blob, `${nombreArchivo(sourceFile.name, "imagen")}_marca.${recibido.extension}`); trackImmediate("download");
             setAviso(avisoFormato(pedido, recibido));
             setClaveDescargada(clave);
         } catch {
@@ -295,7 +297,7 @@ export default function WatermarkPage() {
             canvas.width = canvas.height = 0;
             if (version === sourceVersion.current) setExportando(false);
         }
-    }, [fuente, sourceFile, marcaValida, exportando, ajustes, logoActivo, calidad, clave]);
+    }, [fuente, sourceFile, marcaValida, exportando, ajustes, logoActivo, calidad, clave, trackImmediate]);
 
     if (isLoading) {
         return (

@@ -1,5 +1,6 @@
 import { RESPONDE, nombreDe, puntoEn, selectorDe } from "./calor";
 import { alMedir, cola } from "./medir";
+import { DEJA_DE_CONTAR, pideNoContar } from "./propio";
 import { MAX_SUCESOS, familiaDe, guardaTexto, type Suceso, type Tipo } from "./reglas";
 
 /**
@@ -38,8 +39,11 @@ export function recolectar(vista: string, ruta: string): () => void {
     let segundos = 0, hondura = 0, ultimo = Date.now(), usada = false, tomados = 0;
     let pedido: Pedido | null = null, control: AbortController | null = null, incluidos = 0, limite = 0;
     const espera: Suceso[] = [];
+    /** Quien aprieta «No contar mis visitas» deja de contar en ese momento, no en la página siguiente. */
+    const callar = () => { control?.abort(); pedido = null; espera.length = 0; };
 
     const programar = (ya = false) => {
+        if (pideNoContar()) { callar(); return; }
         if (pedido?.activated) { espera.splice(0, incluidos); limite = 0; }
         control?.abort(); control = new AbortController();
         limite ||= Date.now() + JUNTAR;
@@ -94,20 +98,20 @@ export function recolectar(vista: string, ruta: string): () => void {
         const seguido = e.timeStamp - antes.t < 800 && Math.hypot(e.clientX - antes.x, e.clientY - antes.y) < 24;
         antes = { x: e.clientX, y: e.clientY, t: e.timeStamp, n: seguido ? antes.n + 1 : 1 };
         if (antes.n === 3 && t === "mudo") t = "insiste"; else if (antes.n > 3 && t === "mudo") return;
-        const campo = blanco.matches("input,textarea,select,[contenteditable=true]"), n = conTexto && !campo ? nombreDe(blanco) : "";
+        const campo = blanco.matches("input,textarea,select,[contenteditable=true]"), n = conTexto && !campo && !blanco.closest("[data-sin-nombre]") ? nombreDe(blanco) : "";
         anotar({ t, o, ...(n ? { e: n } : {}), ...(p ?? {}) });
     };
 
     const pasivo = { capture: true, passive: true } as const, SENALES = ["pointerdown", "pointermove", "keydown", "scroll", "wheel", "touchmove"] as const, USOS = ["input", "change", "drop", "click"] as const;
     for (const s of SENALES) addEventListener(s, alTanto, pasivo);
     for (const s of USOS) document.addEventListener(s, usar, pasivo);
-    document.addEventListener("click", alTocar, pasivo);
+    document.addEventListener("click", alTocar, pasivo); addEventListener(DEJA_DE_CONTAR, callar);
     const reloj = window.setInterval(latir, LATIDO);
     return () => {
         clearInterval(reloj); ojo.disconnect(); alMedir(null);
         for (const s of SENALES) removeEventListener(s, alTanto, pasivo);
         for (const s of USOS) document.removeEventListener(s, usar, pasivo);
-        document.removeEventListener("click", alTocar, pasivo);
+        document.removeEventListener("click", alTocar, pasivo); removeEventListener(DEJA_DE_CONTAR, callar);
         if (segundos > 0) programar(true);
     };
 }

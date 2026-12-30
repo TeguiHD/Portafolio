@@ -6,7 +6,9 @@ import { leerContenedores, presion, resumir, tiemposCpu, usoCpu, veredicto, type
 import { BaseIp, bytesDeIp } from "../../src/lib/mmdb";
 import { nombreOrigen } from "../../src/lib/origen-visita";
 import { nombreAccion } from "../../src/modules/admin/visitas/nombres";
-import { MAX_SUCESOS, deAgente, esDeCentroDeDatos, esNumeroDeVista, esRobot, etiquetaLimpia, familiaDe, guardaTexto, ipRecortada, leerCierre, seMide } from "../../src/modules/medidas/reglas";
+import { esUso } from "../../src/lib/usos";
+import { filaDeVisita } from "../../src/modules/medidas/fila";
+import { MAX_SUCESOS, cabeceraReserva, deAgente, esDeCentroDeDatos, esNumeroDeVista, esRobot, etiquetaLimpia, familiaDe, guardaTexto, ipRecortada, leerCierre, seMide } from "../../src/modules/medidas/reglas";
 
 const VISTA = "0f9b1f52-6d3e-4c1a-9b7e-2f6a1d3c5e70";
 const ANDROID = "Mozilla/5.0 (Linux; Android 16; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36";
@@ -31,7 +33,7 @@ test.describe("Qué se mide de una visita", () => {
         expect(guardaTexto("/")).toBe(true); expect(guardaTexto("/servicios")).toBe(true);
         for (const r of ["/herramientas/qr", "/juegos/carioca", "/ia/voz"]) expect(guardaTexto(r), r).toBe(false);
         expect(etiquetaLimpia("  Ver\n proyectos ")).toBe("Ver proyectos");
-        for (const t of ["ana@correo.cl", "Llama al +56 9 1234 5678", "12.345.678-9", "", 7]) expect(etiquetaLimpia(t), String(t)).toBeUndefined();
+        for (const t of ["ana@correo.cl", "Llama al +56 9 1234 5678", "12.345.678-9", "26° 04:16 Tiempo en Iquique: Mayormente despejado.", "", 7]) expect(etiquetaLimpia(t), String(t)).toBeUndefined();
     });
     test("lo que llega se recorta y lo que no calza se descarta", () => {
         const c = leerCierre({
@@ -151,6 +153,26 @@ test.describe("Qué tan cargada está la máquina", () => {
         const [a, b] = leerContenedores(t("2026-12-24T11:59:00Z"), ahora);
         expect(a).toMatchObject({ nombre: "portfolio_web", tope: 6.7e8 }); expect(b).toMatchObject({ tope: null, cpu: 0, reinicios: 2 });
         expect(leerContenedores(t("2026-12-24T11:40:00Z"), ahora)).toEqual([]); expect(leerContenedores("{", ahora)).toEqual([]);
+    });
+});
+
+test.describe("Lo que promete la página de privacidad", () => {
+    const LUGAR = { pais: "CL", region: "Tarapacá", ciudad: "Iquique", red: "Entel" }, CUERPO = { type: "pageview", path: "/juegos?utm_source=x", vista: VISTA, visita: VISTA, vuelve: true, ancho: 390, tactil: true };
+    const visita = (reserva: boolean) => filaDeVisita({ path: "/juegos?utm_source=x", ua: ANDROID, robot: false, reserva, origen: "https://www.google.com", huella: "abc", ipCorta: "190.1.2.x", lugar: LUGAR, cuerpo: CUERPO });
+
+    test("con «No rastrear» se guarda la página, el país y el tipo de equipo, y nada más", () => {
+        expect(visita(true)).toEqual({ path: "/juegos", robot: false, country: "CL", equipo: "celular" });
+    });
+    test("sin pedir reserva sigue quedando lo de siempre", () => {
+        expect(visita(false)).toMatchObject({ path: "/juegos?utm_source=x", userAgent: ANDROID, referrer: "https://www.google.com", ip: "abc", ipCorta: "190.1.2.x", navegador: "Chrome", sistema: "Android", ciudad: "Iquique", vista: VISTA, ancho: 390 });
+        expect(Object.keys(filaDeVisita({ path: "/", ua: FIREFOX, robot: false, reserva: false, lugar: null, cuerpo: {} }))).not.toContain("vista");
+    });
+    test("la cabecera del navegador basta, diga lo que diga la página", () => {
+        for (const [h, si] of [[{ dnt: "1" }, true], [{ "sec-gpc": "1" }, true], [{ dnt: "0" }, false], [{}, false]] as const) expect(cabeceraReserva(new Headers(h)), JSON.stringify(h)).toBe(si);
+    });
+    test("cada uso que manda una herramienta lo acepta el servidor", () => {
+        for (const x of ["view", "use", "generate", "download", "process", "copy", "convert"]) expect(esUso(x), x).toBe(true);
+        for (const x of ["security_incident", "", null, 3, ["view"]]) expect(esUso(x)).toBe(false);
     });
 });
 

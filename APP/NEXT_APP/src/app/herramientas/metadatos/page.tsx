@@ -40,7 +40,7 @@ async function limpiar(foto: Foto): Promise<{ archivo: File; conservaOrientacion
 
 export default function MetadatosDeFoto() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess(SLUG);
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { trackImmediate } = useToolTracking(SLUG);
     const { copiado, copiar } = useCopiarHerramienta(SLUG);
     const [fotos, setFotos] = useState<Foto[]>([]), [cual, setCual] = useState(0), [ocupado, setOcupado] = useState(false), [hecho, setHecho] = useState<Hecho>(null);
     const version = useRef(0), urls = useRef<string[]>([]);

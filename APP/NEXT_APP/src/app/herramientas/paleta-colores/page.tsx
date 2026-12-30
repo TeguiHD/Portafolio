@@ -8,11 +8,12 @@ import { Accion, Selector } from "@/components/tools/mesa/MesaDos";
 import { MesaEscenario, MesaImagen } from "@/components/tools/mesa/MesaImagen";
 import { MesaBoton } from "@/components/tools/mesa/MesaRail";
 import { IconoDescargar } from "@/components/tools/mesa/MesaIcons";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
 import { sanitizeFileBaseName, triggerDownload } from "@/lib/tools/image-processing";
-import { useCopiar } from "@/lib/tools/copiar";
+import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
 
 
 interface ColorInfo {
@@ -157,12 +158,13 @@ function extractPalette(imageData: ImageData, numColors = 6): ColorInfo[] {
 
 export default function ColorPalettePage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("paleta-colores");
+    const { trackImmediate } = useToolTracking("paleta-colores");
     useSinAbrirArchivoSoltado();
     const [sourceImage, setSourceImage] = useState<string | null>(null);
     const [palette, setPalette] = useState<ColorInfo[]>([]);
     const [numColors, setNumColors] = useState(6);
     const [selectedColorIndex, setSelectedColorIndex] = useState(0);
-    const { copiado: copiedToken, fallo: falloCopia, copiar } = useCopiar(2000);
+    const { copiado: copiedToken, fallo: falloCopia, copiar } = useCopiarHerramienta("paleta-colores");
     const [error, setError] = useState<string | null>(null);
     const [extracting, setExtracting] = useState(false);
     const [fileName, setFileName] = useState("paleta");
@@ -248,7 +250,7 @@ export default function ColorPalettePage() {
     const css = `:root {\n${palette.map((color, index) => `  --palette-${index + 1}: ${color.hex};`).join("\n")}\n}`;
     const downloadPalette = () => {
         const url = URL.createObjectURL(new Blob([css], { type: "text/css" }));
-        triggerDownload(url, `${fileName}_paleta.css`);
+        triggerDownload(url, `${fileName}_paleta.css`); trackImmediate("download");
         setCssDescargado(css);
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     };

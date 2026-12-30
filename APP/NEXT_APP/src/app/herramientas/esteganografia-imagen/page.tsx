@@ -36,7 +36,7 @@ function Plano({ plano, nombre }: { plano: PlanoBits; nombre: string }) {
 
 export default function EsteganografiaEnImagenes() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess(SLUG);
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { trackImmediate } = useToolTracking(SLUG);
     const { copiado, copiar } = useCopiarHerramienta(SLUG);
     const [modo, setModo] = useState<Modo>("esconder");
     const [imagen, setImagen] = useState<Imagen | null>(null), [mensaje, setMensaje] = useState(""), [clave, setClave] = useState("");

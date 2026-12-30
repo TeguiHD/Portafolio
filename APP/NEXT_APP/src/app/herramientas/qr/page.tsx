@@ -76,7 +76,7 @@ export default function QRGeneratorPage() {
 
 function EstudioQr() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess(SLUG);
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: true, debounceMs: 2000 });
+    const { trackImmediate } = useToolTracking(SLUG);
     const { copiado, copiar } = useCopiarHerramienta(SLUG);
     const parametros = useSearchParams();
     const [modo, setModo] = useState<Modo>("uno"), [tipo, setTipo] = useState<QRType>("url"), [datos, setDatos] = useState<DatosQr>(DATOS_INICIALES), [todosLosTipos, setTodosLosTipos] = useState(false);
@@ -90,7 +90,7 @@ function EstudioQr() {
 
     const [dibujado, setDibujado] = useState<OpcionesQr | null>(null), [errorDibujo, setErrorDibujo] = useState<string | null>(null);
     const [lectura, setLectura] = useState<{ de: OpcionesQr; bien: boolean } | null>(null), [ocupado, setOcupado] = useState(false), [hecho, setHecho] = useState<Aviso>(null);
-    const lienzo = useRef<HTMLCanvasElement>(null), pedidoLogo = useRef(0), ultimoAviso = useRef(0), primeras = useRef<OpcionesQr | null>(null);
+    const lienzo = useRef<HTMLCanvasElement>(null), pedidoLogo = useRef(0), avisado = useRef(false), primeras = useRef<OpcionesQr | null>(null);
 
     useEffect(() => {
         const pedido = parametros.get("tipo");
@@ -142,7 +142,8 @@ function EstudioQr() {
                 if (opciones !== primeras.current) revisar = window.setTimeout(() => {
                     leerQrDeLienzo(borrador).then((leido) => { if (vigente) setLectura({ de: opciones, bien: leido === opciones.text }); }, () => { /* sin lector no se afirma nada */ });
                 }, 350);
-                if (Date.now() - ultimoAviso.current > 5000) { ultimoAviso.current = Date.now(); trackImmediate("generate", { type: varios ? "varios" : tipo }); }
+                // El código con que parte la página no es un uso, y cada letra que se escribe tampoco es otro: uno por visita.
+                if (opciones !== primeras.current && !avisado.current) { avisado.current = true; trackImmediate("generate", { type: varios ? "varios" : tipo }); }
             } catch {
                 if (vigente) setErrorDibujo(opciones.logo ? "Con logo se usa corrección H y este contenido no cabe. Acórtalo o quita el logo." : "No se pudo generar este QR. Acorta el contenido o baja la corrección de errores.");
             }

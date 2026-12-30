@@ -3,9 +3,10 @@
 import { useState, useCallback, useMemo } from "react";
 import { Check, Copy, Download } from "lucide-react";
 import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
-import { useCopiar } from "@/lib/tools/copiar";
+import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
 import { descargarTexto } from "@/lib/tools/descargar";
 import { Accion, Campo, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
 import { Interruptor } from "@/components/tools/mesa/Interruptor";
@@ -325,10 +326,11 @@ const CARACTERISTICAS = [
 
 export default function NginxConfigPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("nginx");
+    const { trackImmediate } = useToolTracking("nginx");
     // Abre con DEFAULT, que también es a lo que vuelve «Volver al ejemplo».
     const [cfg, setCfg] = useState<ServerBlock>(DEFAULT);
     const [mode, setMode] = useState<"nginx" | "htaccess">("nginx");
-    const { copiado, fallo, copiar } = useCopiar();
+    const { copiado, fallo, copiar } = useCopiarHerramienta("nginx");
 
     const update = useCallback((patch: Partial<ServerBlock>) => {
         setCfg(prev => ({ ...prev, ...patch }));
@@ -343,8 +345,8 @@ export default function NginxConfigPage() {
     const lineas = useMemo(() => output.split("\n").length, [output]);
 
     const handleDownload = useCallback(() => {
-        descargarTexto(output, archivo);
-    }, [output, archivo]);
+        descargarTexto(output, archivo); trackImmediate("download");
+    }, [output, archivo, trackImmediate]);
 
     if (isLoading) return <div role="status" className="p-8 text-sm text-slate-400">Cargando generador…</div>;
     if (!isAuthorized) return <ToolAccessBlocked accessType={accessType} toolName={toolName || "Generador Nginx"} />;

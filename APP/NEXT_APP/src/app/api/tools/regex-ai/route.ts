@@ -4,6 +4,7 @@ import { ipParaUso } from "@/lib/ip-uso";
 import { generateRegexWithAI, generateExamplesForRegex, generateCodeForRegex, LENGUAJES, MODOS } from "@/services/regex-ia";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/redis";
+import { cabeceraReserva } from "@/modules/medidas/reglas";
 
 const RATE_LIMIT = 5, RATE_WINDOW_SECONDS = 5 * 60;
 const MAX_REGEX_LENGTH = 500;
@@ -33,6 +34,8 @@ export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
         const { prompt, action, regex, flags } = body;
+        // Quien pide no ser rastreado, o apretó «No contar mis visitas», usa la IA sin dejar fila.
+        const contar = !cabeceraReserva(request.headers) && body.sinContar !== true;
 
         // Handle EXAMPLES generation (separate action)
         if (action === "examples") {
@@ -62,7 +65,7 @@ export async function POST(request: NextRequest) {
             // Log examples generation
             try {
                 const tool = await prisma.tool.findUnique({ where: { slug: "regex" } });
-                if (tool) {
+                if (tool && contar) {
                     await prisma.toolUsage.create({
                         data: {
                             toolId: tool.id,
@@ -137,7 +140,7 @@ export async function POST(request: NextRequest) {
             // Log code generation
             try {
                 const tool = await prisma.tool.findUnique({ where: { slug: "regex" } });
-                if (tool) {
+                if (tool && contar) {
                     await prisma.toolUsage.create({
                         data: {
                             toolId: tool.id,
@@ -193,7 +196,7 @@ export async function POST(request: NextRequest) {
         // Log to ToolUsage for metrics
         try {
             const tool = await prisma.tool.findUnique({ where: { slug: "regex" } });
-            if (tool) {
+            if (tool && contar) {
                 await prisma.toolUsage.create({
                     data: {
                         toolId: tool.id,

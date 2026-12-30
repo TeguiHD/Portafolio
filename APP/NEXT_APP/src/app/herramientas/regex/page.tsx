@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { AlertCircle, Check, Copy, X } from "lucide-react";
 import { ToolPageHeader, dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import { useToolAccess } from "@/hooks/useToolAccess";
+import { noSeMide } from "@/modules/medidas/propio";
 import { useToast } from "@/components/ui/Toast";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { cancelRegex, runRegex, warmRegexWorker, type RegexRunResult } from "@/lib/regex-client";
@@ -11,7 +12,7 @@ import { runRegexCore } from "@/lib/regex-run";
 import { PatternExplainer } from "@/components/tools/regex/PatternExplainer";
 import { MatchInfoPanel } from "@/components/tools/regex/MatchInfoPanel";
 import { ReemplazoResultado, SubstitutionPanel } from "@/components/tools/regex/SubstitutionPanel";
-import { useCopiar } from "@/lib/tools/copiar";
+import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
 import { Accion, Campo, Estado, LadoCabecera, MesaDos } from "@/components/tools/mesa/MesaDos";
 import "@/components/tools/chile/chile.css";
 
@@ -83,7 +84,7 @@ export default function RegexTesterPage() {
     const [error, setError] = useState<string | null>(null);
     const [replaceOpen, setReplaceOpen] = useState(false);
     const [replacement, setReplacement] = useState("");
-    const { copiado, fallo, copiar } = useCopiar();
+    const { copiado, fallo, copiar } = useCopiarHerramienta("regex");
     const [isExecuting, setIsExecuting] = useState(false);
     const [timeoutWarning, setTimeoutWarning] = useState(false);
 
@@ -109,7 +110,7 @@ export default function RegexTesterPage() {
             const response = await fetch("/api/tools/regex-ai", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ prompt: aiPrompt.trim() })
+                body: JSON.stringify({ prompt: aiPrompt.trim(), sinContar: noSeMide() })
             });
 
             // Parse rate limit headers
@@ -159,7 +160,7 @@ export default function RegexTesterPage() {
             const response = await fetch("/api/tools/regex-ai", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "examples", regex, flags: flagsString })
+                body: JSON.stringify({ action: "examples", regex, flags: flagsString, sinContar: noSeMide() })
             });
 
             // Parse rate limit headers

@@ -157,7 +157,7 @@ export async function POST(request: NextRequest) {
                 },
             });
             
-            console.error(`[OCR Security] Blocked XSS attempt from user ${userId}, IP: ${ipAddress}`);
+            console.error(`[OCR Security] Blocked XSS attempt from user ${userId}`);
             
             return NextResponse.json(
                 { error: "Imagen bloqueada por seguridad" },

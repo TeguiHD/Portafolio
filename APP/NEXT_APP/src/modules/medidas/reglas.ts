@@ -50,7 +50,8 @@ const entre = (v: unknown, min: number, max: number) => (typeof v === "number" &
 export function etiquetaLimpia(v: unknown): string | undefined {
     if (typeof v !== "string") return undefined;
     const t = v.replace(/[\p{C}\s]+/gu, " ").trim().slice(0, 60);
-    return !t || /@|\d[\d .-]{6,}/.test(t) ? undefined : t;
+    // «Tiempo en Iquique» dice dónde está la persona: las páginas que quedaron abiertas de antes del 30-12-2026 todavía lo mandan.
+    return !t || /@|\d[\d .-]{6,}|Tiempo en /.test(t) ? undefined : t;
 }
 
 function suceso(x: unknown, ruta: string): Suceso | null {
@@ -99,6 +100,9 @@ export function deAgente(ua: string, tactil = false): { equipo: Equipo; navegado
     const sistema = /iPhone|iPod/.test(ua) ? "iOS" : ipad ? "iPadOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /CrOS/.test(ua) ? "ChromeOS" : /Macintosh|Mac OS/.test(ua) ? "macOS" : /Linux|X11/.test(ua) ? "Linux" : "Otro";
     return { equipo, navegador, sistema };
 }
+
+/** «No rastrear» o Global Privacy Control, dicho por el navegador en cada pedido. */
+export const cabeceraReserva = (h: { get(nombre: string): string | null }): boolean => h.get("sec-gpc") === "1" || h.get("dnt") === "1";
 
 /** La IP sin lo que apunta a un equipo: el último número en IPv4, y en IPv6 todo menos los tres primeros grupos. */
 export function ipRecortada(ip: string): string | undefined {

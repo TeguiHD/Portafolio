@@ -13,7 +13,7 @@ import { ZonaArchivos } from "./ZonaArchivos";
 const SLUG = "imagen-a-texto";
 
 export function ImagenTexto() {
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false }), { copiado, copiar } = useCopiarHerramienta(SLUG);
+    const { trackImmediate } = useToolTracking(SLUG), { copiado, copiar } = useCopiarHerramienta(SLUG);
     const { leer, vista, texto, setTexto, avance, dicho, espera } = useLeerArchivos((type) => trackImmediate("process", { type }));
 
     const ejemplo = async () => {

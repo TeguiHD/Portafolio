@@ -5,6 +5,7 @@ import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LoaderCircle } from "lucide-react";
 import Cropper, { type Area } from "react-easy-crop";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ImageDropzone, useSinAbrirArchivoSoltado } from "@/components/tools/ImageDropzone";
@@ -85,6 +86,7 @@ async function exportarRecorte(image: HTMLImageElement, pixelCrop: Area, rotatio
 
 export default function ImageCropperPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("recortar-imagen");
+    const { trackImmediate } = useToolTracking("recortar-imagen");
     useSinAbrirArchivoSoltado();
     const [sourceImage, setSourceImage] = useState<string | null>(null);
     const [sourceFile, setSourceFile] = useState<File | null>(null);
@@ -211,7 +213,7 @@ export default function ImageCropperPage() {
             const blob = await exportarRecorte(imagen, croppedAreaPixels, rotation, pedido.tipo, calidad);
             if (version !== sourceVersion.current) return;
             const recibido = formatoSalida(blob.type);
-            descargarBlob(blob, `${nombreArchivo(sourceFile.name, "imagen")}_recorte.${recibido.extension}`);
+            descargarBlob(blob, `${nombreArchivo(sourceFile.name, "imagen")}_recorte.${recibido.extension}`); trackImmediate("download");
             setAviso(avisoFormato(pedido, recibido));
             setDescargado(true);
         } catch {
@@ -219,7 +221,7 @@ export default function ImageCropperPage() {
         } finally {
             if (version === sourceVersion.current) setExportando(false);
         }
-    }, [croppedAreaPixels, sourceFile, exportando, formato, rotation, calidad]);
+    }, [croppedAreaPixels, sourceFile, exportando, formato, rotation, calidad, trackImmediate]);
 
     const handleResetCrop = useCallback(() => {
         setInitialArea(null);

@@ -20,13 +20,14 @@ const FILAS = ["abcdefg", "hijklmn", "ñopqrst", "uvwxyz,"];
 type Modo = "quieto" | "boca" | "ojos";
 type Estado = { t: "apagada" } | { t: "abriendo" } | { t: "lista"; cara: boolean } | { t: "error"; mensaje: string };
 
-const decir = (texto: string) => {
-    if (!texto.trim() || typeof speechSynthesis === "undefined") return;
+/** Dice la frase con una voz que ya está en el equipo: las demás mandan el texto a un servidor. Sin ninguna, devuelve false y la frase queda escrita en grande. */
+const decir = (texto: string): boolean => {
+    if (!texto.trim()) return true;
+    if (typeof speechSynthesis === "undefined") return false;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(texto), voces = speechSynthesis.getVoices();
-    u.voice = voces.find((v) => v.lang === "es-CL") ?? voces.find((v) => v.lang.startsWith("es-4") || v.lang === "es-MX") ?? voces.find((v) => v.lang.startsWith("es")) ?? null;
-    u.lang = u.voice?.lang ?? "es-CL";
-    speechSynthesis.speak(u);
+    const voces = speechSynthesis.getVoices().filter((v) => v.localService), voz = voces.find((v) => v.lang === "es-CL") ?? voces.find((v) => v.lang.startsWith("es-4") || v.lang === "es-MX") ?? voces.find((v) => v.lang.startsWith("es"));
+    if (!voz) return false;
+    const u = new SpeechSynthesisUtterance(texto); u.voice = voz; u.lang = voz.lang; speechSynthesis.speak(u); return true;
 };
 
 export function SinManos() {
@@ -37,7 +38,8 @@ export function SinManos() {
     const [espera, setEspera] = useState(1.2);
     const [sensibilidad, setSensibilidad] = useState(1.2);
     const [estado, setEstado] = useState<Estado>({ t: "apagada" });
-    const [elegida, setElegida] = useState<string | null>(null);
+    const [elegida, setElegida] = useState<string | null>(null), [muda, setMuda] = useState(false);
+    const hablar = (t: string) => setMuda(!decir(t));
     const video = useRef<HTMLVideoElement>(null);
     const tablero = useRef<HTMLDivElement>(null);
     const punto = useRef<HTMLSpanElement>(null);
@@ -99,9 +101,10 @@ export function SinManos() {
             <div className="sm-arriba">
                 <output className="sm-texto" aria-live="polite" aria-label="Lo escrito">{texto || <span>Lo que escribas aparece aquí.</span>}</output>
                 <div className="ia-acciones">
-                    <button type="button" className="boton lleno" onClick={() => decir(texto)} disabled={!texto.trim()}>Decirlo en voz alta</button>
+                    <button type="button" className="boton lleno" onClick={() => hablar(texto)} disabled={!texto.trim()}>Decirlo en voz alta</button>
                     <button type="button" className="boton linea" onClick={() => setTexto("")} disabled={!texto}>Borrar todo</button>
                 </div>
+                {muda && <p className="ia-nota" role="status">Este navegador no trae una voz en español propia: muestra la frase en la pantalla.</p>}
                 {texto.trim() && <Despues caso="sin-manos" resultado="texto" version={texto} pieza={() => ({ titulo: texto.trim().slice(0, 60), texto: texto.trim() })} />}
             </div>
 
@@ -142,7 +145,7 @@ export function SinManos() {
                         {encendida && <span ref={punto} className="sm-punto" aria-hidden="true" />}
                         {vista === "frases" ? (
                             <div className="sm-frases">
-                                {FRASES.map((f) => <Tecla key={f} id={`f-${f}`} elegida={elegida} onClick={() => { hacer({ tipo: "frase", valor: f }, `f-${f}`); decir(f); }}>{f}</Tecla>)}
+                                {FRASES.map((f) => <Tecla key={f} id={`f-${f}`} elegida={elegida} onClick={() => { hacer({ tipo: "frase", valor: f }, `f-${f}`); hablar(f); }}>{f}</Tecla>)}
                             </div>
                         ) : (
                             <>
@@ -155,7 +158,7 @@ export function SinManos() {
                                 <div className="sm-especiales">
                                     <Tecla id="espacio" elegida={elegida} onClick={() => hacer({ tipo: "espacio" }, "espacio")}>Espacio</Tecla>
                                     <Tecla id="borrar" elegida={elegida} onClick={() => hacer({ tipo: "borrar" }, "borrar")} disabled={!texto}>Borrar</Tecla>
-                                    <Tecla id="decir" elegida={elegida} onClick={() => decir(texto)} disabled={!texto.trim()}>Decir</Tecla>
+                                    <Tecla id="decir" elegida={elegida} onClick={() => hablar(texto)} disabled={!texto.trim()}>Decir</Tecla>
                                 </div>
                             </>
                         )}

@@ -4,12 +4,13 @@ import { ToolPageHeader } from "@/components/tools/ToolPageHeader";
 
 import { useState, useCallback, useMemo, useDeferredValue, useRef, useEffect } from "react";
 import { AlignLeft, Minimize2, Copy, Check, Download, Upload, Braces, X, CircleCheck, CircleAlert } from "lucide-react";
+import { useToolTracking } from "@/hooks/useDebounce";
 import { useToolAccess } from "@/hooks/useToolAccess";
 import { ToolAccessBlocked } from "@/components/tools/ToolAccessBlocked";
 import { ArbolJson } from "@/components/tools/json/ArbolJson";
 import { analizarJson, MAX_JSON_CHARS, type AnalisisJson, type AvisosJson } from "@/lib/json-analisis";
 import { analizarJsonEnWorker, cancelarAnalisisJson, UMBRAL_WORKER_JSON } from "@/lib/json-client";
-import { useCopiar } from "@/lib/tools/copiar";
+import { useCopiarHerramienta } from "@/components/tools/chile/comunes";
 import { descargarTexto } from "@/lib/tools/descargar";
 import { TOOL_COUNT } from "@/lib/tool-count";
 import { Accion, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
@@ -48,12 +49,13 @@ function textosAvisos(avisos: AvisosJson): string[] {
 
 export default function JsonFormatterPage() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess("json");
+    const { trackImmediate } = useToolTracking("json");
     // Abre con el ejemplo ya formateado: se ve qué hace sin tener un JSON a mano.
     const [input, setInput] = useState(EJEMPLO_JSON);
     const [indentation, setIndentation] = useState(2);
     const [vista, setVista] = useState<"texto" | "arbol">("texto");
     const [feedback, setFeedback] = useState<string | null>(null);
-    const { copiado, fallo, copiar } = useCopiar();
+    const { copiado, fallo, copiar } = useCopiarHerramienta("json");
     const fileRef = useRef<HTMLInputElement>(null);
     const deferredInput = useDeferredValue(input);
     const vacio = !deferredInput.trim();
@@ -104,7 +106,7 @@ export default function JsonFormatterPage() {
 
     const download = () => {
         if (!canExport || !result) return;
-        descargarTexto(result.formatted, "documento.json", "application/json");
+        descargarTexto(result.formatted, "documento.json", "application/json"); trackImmediate("download");
     };
 
     const stats = result?.stats ?? null;

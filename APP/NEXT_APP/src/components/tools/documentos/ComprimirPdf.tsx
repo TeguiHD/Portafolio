@@ -34,7 +34,7 @@ const recodificar: Recodificar = async (img, maxLado, calidad) => {
 };
 
 export function ComprimirPdf() {
-    const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { abrir, cerrar, espera } = useAbrirPdf(), { trackImmediate } = useToolTracking(SLUG);
     const [doc, setDoc] = useState<{ d: DocAbierto; archivo: File } | null>(null), [nivel, setNivel] = useState<Nivel>("medio"), [ocupado, setOcupado] = useState(false), [avance, setAvance] = useState<number | null>(null);
     const [hecho, setHecho] = useState<{ bytes: Uint8Array; achicadas: number; imagenes: number; vista: Vista } | null>(null), [dicho, setDicho] = useState<{ texto: string; mal?: boolean }>({ texto: "" }), turno = useRef(0);
 

@@ -21,7 +21,7 @@ const acotar = (n: number | null, min: number, max: number) => Math.max(min, Mat
 
 export default function Sorteos() {
     const { isLoading, isAuthorized, accessType, toolName } = useToolAccess(SLUG);
-    const { trackImmediate } = useToolTracking(SLUG, { trackViewOnMount: false });
+    const { trackImmediate } = useToolTracking(SLUG);
     const { copiado, fallo, copiar } = useCopiarHerramienta(SLUG);
     const [modo, setModo] = useState<Modo>("ruleta");
     const [texto, setTexto] = useState(EJEMPLO), [sinRepetidos, setSinRepetidos] = useState(false);
