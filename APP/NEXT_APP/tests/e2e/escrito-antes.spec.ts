@@ -14,7 +14,7 @@ const visto = (p: Page) => p.evaluate((sel) => ({ campo: document.querySelector<
 /** Los programas del sitio quedan retenidos hasta llamar a lo que devuelve. */
 async function retener(page: Page) {
     let soltar = () => {}; const puerta = new Promise<void>((r) => { soltar = r; });
-    await page.route(/_next\/static\/.*\.js/, async (r) => { await puerta; await r.continue().catch(() => undefined); });
+    await page.route(/\/(_next\/static|i)\/.*\.js/, async (r) => { await puerta; await r.continue().catch(() => undefined); });
     return () => soltar();
 }
 
@@ -48,4 +48,24 @@ test("quien sigue escribiendo mientras carga no pierde ni repite letras", async 
     const campo = page.locator(CAMPO).first(); await campo.click(); await campo.press("Control+a"); await campo.pressSequentially("18", { delay: 40 }); soltar(); await campo.pressSequentially("50000", { delay: 160 });
     await expect(campo).toHaveValue("1.850.000"); await page.waitForTimeout(1200); await expect(campo).toHaveValue("1.850.000");
     expect(await campo.evaluate((e: HTMLInputElement) => e.selectionStart), "el cursor queda al final").toBe(9);
+});
+
+test.describe("un clic dado antes de que la página responda se cumple, y una sola vez", () => {
+    test("Editar Word: «Empezar en blanco» abre el documento", async ({ page }) => {
+        const soltar = await retener(page); await page.goto("/herramientas/editar-word", { waitUntil: "commit" });
+        await page.getByRole("button", { name: "Empezar en blanco" }).click(); soltar();
+        await expect(page.getByRole("textbox", { name: "Texto del documento" })).toBeVisible({ timeout: 15_000 });
+    });
+
+    test("Comparar textos: un interruptor queda puesto, no puesto y sacado", async ({ page }) => {
+        const soltar = await retener(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
+        const boton = page.getByRole("switch", { name: "Ignorar espacios" }), antes = await boton.getAttribute("aria-checked"); await boton.click(); expect(await boton.getAttribute("aria-checked")).toBe(antes); soltar();
+        await expect(boton).not.toHaveAttribute("aria-checked", antes!, { timeout: 15_000 }); await page.waitForTimeout(1500); await expect(boton).not.toHaveAttribute("aria-checked", antes!);
+    });
+
+    test("dos clics seguidos sobre lo mismo cuentan como uno, y uno normal sigue contando una vez", async ({ page }) => {
+        const soltar = await retener(page); await page.goto("/herramientas/comparar-textos", { waitUntil: "commit" });
+        const boton = page.getByRole("switch", { name: "Ignorar espacios" }), antes = await boton.getAttribute("aria-checked"); await boton.click(); await boton.click(); soltar();
+        await expect(boton).not.toHaveAttribute("aria-checked", antes!, { timeout: 15_000 }); await page.waitForTimeout(1200); await boton.click(); await expect(boton).toHaveAttribute("aria-checked", antes!); await page.waitForTimeout(600); await expect(boton).toHaveAttribute("aria-checked", antes!);
+    });
 });
