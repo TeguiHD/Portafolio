@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
+import type { Avisos } from "../../src/modules/mapa/pais/viaje";
 import type { Cortes } from "../../src/modules/mapa/cortes/tipos-mundo";
 import { ESTACIONES_MUNDO, estacionesDe } from "../../src/modules/mapa/pais/estaciones";
 import { leeFocosPaises, repartir } from "../../src/modules/mapa/pais/focos-paises";
@@ -77,7 +78,8 @@ test.describe("focos por país", () => {
 test.describe("lo que se entrega de un país", () => {
     const S = (id: string, la: number, lo: number, hace = 100) => ({ id, t: M - hace, la, lo, m: 4.2, prof: 30, segun: "USGS", otras: [] });
     const lee = <T,>(datos: T) => ({ leer: async () => ({ dato: { estado: "al-dia", fuente: "x", respaldo: false, dice: "", hasta: M - 5, datos }, revisado: AHORA, falla: false }) });
-    const memoria = (sismos: ReturnType<typeof S>[], graves: ReturnType<typeof deEventos> = []) => ({ sismos: lee({ sismos, lista: [] }), graves: lee(graves), paises: null, fuego: null, cortes: null, ayer: null }) as unknown as Memoria;
+    const memoria = (sismos: ReturnType<typeof S>[], graves: ReturnType<typeof deEventos> = []) => ({ sismos: lee({ sismos, lista: [] }), graves: lee(graves), paises: null, fuego: null, cortes: null, ayer: null, viaje: { leer: async () => VIAJE } }) as unknown as Memoria;
+    let VIAJE: { dato: Avisos | null; revisado: number | null; falla: boolean } = { dato: null, revisado: null, falla: true };
     const suyos = async (iso: string, l: ReturnType<typeof S>[], medido: Medido["estaciones"] = []) => (await paisAhora(iso, async () => ({ hecho: M, fuente: { visto: M, revisado: M, falla: false }, estaciones: medido }), memoria(l), () => AHORA))!;
     test("un sismo es de donde ocurre: en tierra, del vecino solo si la frontera está al lado; en el mar, de su costa", async () => {
         const l = [S("ovalle", -30.6, -71.9), S("maipo", -33.6, -70.0), S("sanjuan", -31.5, -68.5), S("valparaiso", -33.05, -71.6)];
@@ -93,6 +95,16 @@ test.describe("lo que se entrega de un país", () => {
         expect((await de("TR")).graves.lista.map((x) => x.id), "sin países nombrados vale dónde cae el punto").toEqual([sismo.id]);
         const cl = await de("CL"); expect(cl.graves.lista).toEqual([]); expect(filasDePais(cl, M).find((x) => x.id === "graves")!.nota).toBe("Ahora no hay nada en esos niveles");
     });
+    test("los avisos de salud y la electricidad van con su país; sin respuesta del CDC no se dice que no hay avisos", async () => {
+        const uno = { que: "fiebre amarilla", nivel: 2 as const, t: M - 1440, enlace: "https://wwwnc.cdc.gov/travel/notices/level2/yellow-fever-colombia" };
+        VIAJE = { dato: { hasta: M - 1440, paises: { CO: [uno] }, casiTodos: [{ ...uno, que: "sarampión" }] }, revisado: AHORA, falla: false };
+        const co = await suyos("CO", []), pe = await suyos("PE", []);
+        expect(co.viaje).toMatchObject({ estado: "al-dia", avisos: [uno], casiTodos: ["sarampión"] }); expect(pe.viaje).toMatchObject({ estado: "al-dia", avisos: [] });
+        expect(pe.luzDe!.partes[0]![0]).toBe("agua");
+        VIAJE = { dato: null, revisado: null, falla: true };
+        expect((await suyos("CO", [])).viaje).toMatchObject({ estado: "sin-dato", avisos: [] });
+    });
+
     test("lo que no llegó es «sin dato» y no cero, y un país inventado no existe", async () => {
         const x = await suyos("AR", []); expect(x.fuego.estado).toBe("sin-dato"); expect(x.fuego.ayer).toBeNull(); expect(x.cortes).toMatchObject({ estado: "sin-dato", mira: false }); expect(x.sismos).toMatchObject({ estado: "al-dia", dia: 0 });
         expect(await paisAhora("ZZ", async () => { throw new Error("no se pide"); }, memoria([]), () => AHORA)).toBeNull();

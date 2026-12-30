@@ -17,6 +17,7 @@ export const GLIFOS = {
     sismos: { d: "M12 9.500a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z" },
     graves: { d: "M12 2.500 21.500 12 12 21.500 2.500 12z", lleno: true },
     relaves: { d: "M4 4h16v16H4z", lleno: true },
+    solar: { d: "M12 7.500a4.500 4.500 0 1 0 0 9 4.500 4.500 0 0 0 0-9zM12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100" },
     cortes: { d: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM6.500 10.200h11v3.600h-11z", lleno: true },
 } as const satisfies Record<string, { d: string; lleno?: true }>;
 export type Glifo = keyof typeof GLIFOS;

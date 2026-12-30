@@ -6,7 +6,7 @@ import { Agent } from "node:https";
 import { ErrorDeRed } from "@/modules/pulse/lib/red";
 import { fetchPublico } from "@/lib/red-publica";
 
-const HOSTS = new Set(["firms.modaps.eosdis.nasa.gov", "nomads.ncep.noaa.gov", "earthquake.usgs.gov", "sinca.mma.gob.cl", "apps.sec.cl", "rest-sit.mop.gob.cl", "tiles.openfreemap.org", "www.seismicportal.eu", "www.gdacs.org", "eonet.gsfc.nasa.gov", "www.tsunami.gov", "aviationweather.gov"]);
+const HOSTS = new Set(["firms.modaps.eosdis.nasa.gov", "nomads.ncep.noaa.gov", "earthquake.usgs.gov", "sinca.mma.gob.cl", "apps.sec.cl", "rest-sit.mop.gob.cl", "tiles.openfreemap.org", "www.seismicportal.eu", "www.gdacs.org", "services.swpc.noaa.gov", "wwwnc.cdc.gov", "eonet.gsfc.nasa.gov", "www.tsunami.gov", "aviationweather.gov"]);
 const AGENTE = "revision-portafolio/1.0";
 
 export interface Respuesta { estado: number; cuerpo: Uint8Array }

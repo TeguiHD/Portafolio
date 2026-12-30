@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode, type RefObje
 import { sinCortes } from "@/lib/sin-cortes";
 import { km } from "../../geo";
 import type { DeTiempo } from "../../planeta/tiempo-capas";
-import type { Vigente } from "../../planeta/tipos";
+import type { PaisAhora, Vigente } from "../../planeta/tipos";
 import type { Minuto } from "../../tipos";
 import { cambio } from "../comparado";
 import { DE_CERCA, escribeMundo, escribePunto, leeMundo, type VerMundoTodo } from "../enlace";
@@ -16,11 +16,12 @@ import type { Lienzo, Pintura } from "../lienzo";
 import type { Campo } from "../malla";
 import type { Marca } from "../marcas";
 import { pintaCampoMundo, pintaFlechas, RAMPA_LLUVIA, RAMPA_TEMPERATURA_MUNDO } from "../pinturas";
-import { campoMundo, traeCuadro, useCampoMundo, useLecturas, usePais, usePlaneta, useTiempoMundo } from "./datos";
-import { diceTiempo, esDeTiempo, filasDelMundo, itemCerca, loUltimo, marcasDelMundo, type FilaMundo, type VerMundo } from "./filas";
+import { campoMundo, traeCuadro, useAurora, useCampoMundo, useLecturas, usePais, usePlaneta, useTiempoMundo } from "./datos";
+import { diceCifra, diceTiempo, esDeTiempo, filasDelMundo, itemCerca, loUltimo, marcasDelMundo, type FilaMundo, type VerMundo } from "./filas";
 import { FocosMundo } from "./focos";
 import { esDeAmbiente } from "./ambiente";
 import { filasDePais, loQueFalta } from "./pais";
+import { diceAurora, RAMPA_AURORA } from "./solar";
 import { encuadra, traePaises, type Pais } from "./paises";
 import { pintaCortes, pintaGraves, pintaSismosMundo } from "./pinturas";
 import "./planeta.css";
@@ -43,6 +44,8 @@ export interface Mundo {
     conFuego: { pais: Pais; hoy: number; ayer: number | null }[];
     /** Lo que ese país no publica. */
     sin: string;
+    /** El país que se mira, entero. */
+    suyo: PaisAhora | null;
     /** Lo que se tocó, y si fue en la lista: ahí su ficha va bajo la línea. */
     ficha: DatosFicha | null; desde: Desde;
     /** Hay una parte de lo que se ve cuyos focos no bajaron. */
@@ -68,7 +71,7 @@ const ESCALAS: Partial<Record<DeTiempo, Escala>> = {
 /** Lo que hace falta para ver el mundo en el mapa de siempre. Mientras `ver` es null solo mira si hay un aviso de tsunami. */
 export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean, paises: readonly Pais[] | null, /** El minuto que corre: lo que no se renueva envejece a la vista. */ ahora: Minuto): Mundo {
     const [ver, setVer] = useState<VerMundoTodo | null>(null), [iso, setIso] = useState<string | null>(null), [en, setEn] = useState<{ la: number; lo: number; z?: number; gps?: number; n?: string; id?: string } | null>(null), [desde, setDesde] = useState<Desde>("mapa"), [tarde, setTarde] = useState(false);
-    const lecturas = useLecturas(esDeAmbiente(ver) ? ver : null);
+    const lecturas = useLecturas(esDeAmbiente(ver) ? ver : null), { campo: aurora, para } = useAurora(ver === "solar" && !iso);
     const datos = usePlaneta((ver !== null && (!iso || ver === "fuego")) || tarde), suyo = usePais(ver === null ? null : iso), pais = useMemo(() => paises?.find((p) => p.iso === iso) ?? null, [paises, iso]);
     // Quien mira Chile también tiene que ver un aviso de tsunami. Se pide al final, cuando lo suyo ya bajó.
     useEffect(() => { const t = setTimeout(() => setTarde(true), 4000); return () => clearTimeout(t); }, []);
@@ -86,7 +89,7 @@ export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean, paises
     }, [andando, conTiempo, ultimo]);
     // La fila que se mira y su lista son de la hora elegida; las demás, de ahora.
     const viene = useMemo(() => (iso && conTiempo && cual && campo ? { id: conTiempo, campo, hora: horas[cual]! } : null), [iso, conTiempo, cual, campo, horas]);
-    const filas = useMemo(() => (!ver ? [] : iso ? filasDePais(suyo, ahora, viene, lecturas) : filasDelMundo(datos, ahora, pronostico, undefined, lecturas).map((f) => (f.id === conTiempo && cual ? filasDelMundo(datos, ahora, pronostico, base + cual).find((x) => x.id === f.id)! : f))), [ahora, ver, iso, suyo, viene, datos, lecturas, pronostico, base, conTiempo, cual]);
+    const filas = useMemo(() => (!ver ? [] : iso ? filasDePais(suyo, ahora, viene, lecturas) : filasDelMundo(datos, ahora, pronostico, undefined, lecturas, { campo: aurora, para }).map((f) => (f.id === conTiempo && cual ? filasDelMundo(datos, ahora, pronostico, base + cual).find((x) => x.id === f.id)! : f))), [ahora, ver, iso, suyo, viene, datos, lecturas, pronostico, base, conTiempo, cual, aurora, para]);
     const fila = filas.find((f) => f.id === ver), ultimos = useMemo(() => (ver === "todo" ? loUltimo(filas, ahora) : []), [ver, filas, ahora]), items = ver === "todo" ? ultimos.map((u) => u.x) : fila?.items;
     // El enlace lleva el punto y no el nombre: al abrirlo, vale lo que haya ahí. Un ciclón pudo moverse.
     const punto = en?.z ? (en as Punto) : null, elegido = en && !en.z && items ? (items.find((x) => x.id === en.id) ?? itemCerca(items, (x) => km(en.la, en.lo, x.la, x.lo), ver === "graves" ? 300 : iso ? 25 : 60)) : null;
@@ -105,8 +108,9 @@ export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean, paises
         if (ver === "graves") return [pintaGraves(graves?.lista ?? [])];
         if (ver === "sismos") return [pintaSismosMundo(sismos?.lista ?? [], ahoraMin())];
         if (ver === "cortes") return [pintaCortes(cortes?.lista ?? [])];
+        if (ver === "solar") return aurora ? [pintaCampoMundo(aurora, RAMPA_AURORA)] : [];
         return ver === "fuego" && focos ? [focos.pintura] : [];
-    }, [ver, iso, graves, sismos, cortes, focos]);
+    }, [ver, iso, graves, sismos, cortes, focos, aurora]);
     const delCampo = useMemo((): Pintura[] => (!campo || !conTiempo ? [] : conTiempo === "viento" ? (quieto ? [pintaFlechas(campo)] : []) : [pintaCampoMundo(campo, ESCALAS[conTiempo]!.rampa)]), [campo, conTiempo, quieto]);
 
     const encuadrado = useCallback((p: Pais, alInstante?: boolean) => { const m = mapa.current; if (!m) return; const q = encuadra(p.caja, m.w, m.h); m.va(q.la, q.lo, q.z, alInstante); }, [mapa]);
@@ -126,7 +130,7 @@ export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean, paises
         if (!m) return;
         setDesde("mapa");
         // El pronóstico cubre todo: donde se toque hay algo que decir.
-        if (conTiempo) { setEn({ la, lo, z: Math.min(18, Math.max(1, Math.round(m.z))) }); return; }
+        if (conTiempo || ver === "solar") { setEn({ la, lo, z: Math.min(18, Math.max(1, Math.round(m.z))) }); return; }
         // En el fuego, la zona entera; en lo demás, lo que quede bajo el dedo.
         const [x, y] = m.aPantalla(la, lo), dedo = ver === "fuego" ? Math.max(24, (100 / 40_075) * m.escala) : 24, i = items && itemCerca(items, (q) => { const [a, b] = m.aPantalla(q.la, q.lo); return Math.hypot(a - x, b - y); }, dedo);
         // Con calles a la vista, donde no hay nada marcado se elige el punto: dice la esquina y se puede mandar.
@@ -135,12 +139,12 @@ export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean, paises
     const dicePunto = useMemo(() => {
         if (!punto) return null;
         const vecina = conTiempo && items ? itemCerca(items, (x) => km(punto.la, punto.lo, x.la, x.lo), 3) : null;
-        return { titulo: punto.gps !== undefined ? "Tu ubicación" : (punto.n ?? vecina?.n ?? escribePunto(punto, ", ")), detalle: conTiempo && campo ? diceTiempo(conTiempo, campo, punto, cual ? horas[cual]! : null, ahoraMin()) : "" };
-    }, [punto, conTiempo, items, campo, cual, horas]);
+        return { titulo: punto.gps !== undefined ? "Tu ubicación" : (punto.n ?? vecina?.n ?? escribePunto(punto, ", ")), detalle: ver === "solar" && aurora ? diceAurora(aurora, punto, para, ahoraMin()) : conTiempo && campo ? diceTiempo(conTiempo, campo, punto, cual ? horas[cual]! : null, ahoraMin()) : "" };
+    }, [punto, conTiempo, items, campo, cual, horas, ver, aurora, para]);
     const marcas = useMemo(() => (ver === "todo" ? ultimos.map((u) => u.m) : marcasDelMundo(fila)), [ver, ultimos, fila]);
     const conFuego = useMemo(() => (iso || !paises ? [] : (datos?.fuego.paises ?? []).flatMap(([k, hoy, ayer]) => { const p = paises.find((x) => x.iso === k); return p ? [{ pais: p, hoy, ayer }] : []; })), [iso, paises, datos]);
     return {
-        ver, iso, pais, filas, ultimos, conFuego, sin: iso && suyo ? loQueFalta(suyo) : "", ficha, desde, punto, dicePunto, faltan, pinturas: conTiempo ? delCampo : pinturas, marcas, dibujado: ver === "sismos" || (ver === "fuego" && focos !== null),
+        ver, iso, pais, filas, ultimos, conFuego, sin: iso && suyo ? loQueFalta(suyo) : "", suyo: (iso && suyo) || null, ficha, desde, punto, dicePunto, faltan, pinturas: conTiempo ? delCampo : pinturas, marcas, dibujado: ver === "sismos" || (ver === "fuego" && focos !== null),
         tiempo: conTiempo && horas.length ? { horas, paso: cual, corre: andando, escala: ESCALAS[conTiempo], campo, mueve: (p) => { setCorre(false); setPaso(p); }, corra: () => { if (!andando && cual >= ultimo) setPaso(0); setCorre(!andando); } } : null, lee, abre, toca, llega,
         avisos: datos?.tsunami.avisos ?? [], sinTsunami: datos?.tsunami.dice ?? "",
         marca: elegido ?? en,
@@ -169,7 +173,7 @@ export function AbiertaMundo({ mundo, ahora, ficha, alPais }: { mundo: Mundo; ah
     if (!f) return null;
     return (
         <>
-            {f.cifra !== null && <p>{sinCortes(`${f.cifra} ${f.unidad}.${f.nota ? ` ${f.nota}.` : ""}`)}</p>}
+            {f.cifra !== null && <p>{sinCortes(`${diceCifra(f)}.${f.nota ? ` ${f.nota}.` : ""}`)}</p>}
             {f.cifra === null && f.unidad !== BAJANDO && !f.aviso && <p>{f.unidad}.</p>}
             {f.flecha && <p>{f.flecha.dice}</p>}
             {f.aviso && <p>{sinCortes(f.aviso)}</p>}

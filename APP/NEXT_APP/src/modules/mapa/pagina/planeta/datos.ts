@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { abreGz } from "@/lib/abrir-gz";
 import type { Celdas, Sueltos } from "../../planeta/cuadros";
 import { archivoCapa, formaDe, MALLAS, type DeTiempo } from "../../planeta/tiempo-capas";
 import type { PaisAhora, Planeta, TiempoPlaneta } from "../../planeta/tipos";
+import { MALLA_AURORA, type Aurora } from "../../planeta/solar";
 import type { Lecturas } from "../../ambiente/resumen";
 import type { Que } from "../../ambiente/tipos";
 import { abreCampo, type Campo } from "../malla";
 
 /** Escritas enteras: así se encuentran buscando, y la prueba de seguridad ve que ninguna sobra. */
-const RUTA = "/api/mapa/planeta", RUTA_TIEMPO = "/api/mapa/planeta/tiempo", RUTA_CAPAS = "/api/mapa/planeta/tiempo/", RUTA_FOCOS = "/api/mapa/planeta/focos/", RUTA_PAIS = "/api/mapa/pais/", RUTA_AMBIENTE = "/api/mapa/ambiente/";
+const RUTA = "/api/mapa/planeta", RUTA_TIEMPO = "/api/mapa/planeta/tiempo", RUTA_CAPAS = "/api/mapa/planeta/tiempo/", RUTA_FOCOS = "/api/mapa/planeta/focos/", RUTA_PAIS = "/api/mapa/pais/", RUTA_AMBIENTE = "/api/mapa/ambiente/", RUTA_AURORA = "/api/mapa/planeta/aurora";
 const CADA = 5 * 60_000;
 /** Si falta algo se vuelve a pedir solo, cada vez más espaciado. */
 const OTRA_VEZ = [15_000, 60_000];
@@ -59,6 +60,13 @@ export function useLecturas(que: Que | null): Lecturas | null | undefined {
 }
 /** El pronóstico del mundo: qué horas hay y dónde están los extremos. */
 export const useTiempoMundo = (mira: boolean) => usePide<TiempoPlaneta>(RUTA_TIEMPO, mira, () => true);
+
+/** La probabilidad de aurora, solo con su línea abierta. `campo`: undefined mientras llega y null si no hay. */
+export function useAurora(mira: boolean): { campo: Campo | null | undefined; para: number | null } {
+    const a = usePide<Aurora>(RUTA_AURORA, mira, (x) => x.valores !== null), valores = a?.valores;
+    const campo = useMemo((): Campo | null => (valores ? { malla: MALLA_AURORA, escala: 1, canales: 1, valores: Int8Array.from(atob(valores), (c) => c.charCodeAt(0)) } : null), [valores]);
+    return { campo: a === undefined ? undefined : campo, para: a?.para ?? null };
+}
 
 const guardados = new Map<string, Promise<Campo>>();
 /** Una capa a una hora. Se guarda: mover la hora de ida y vuelta no la vuelve a pedir. */

@@ -15,26 +15,28 @@ import { boletin, M, red, texto } from "./mapa-planeta-ayuda";
 
 /** Los recortes de sismos terminan a las 20:15 del 28. */
 const INICIO = Date.parse("2026-12-28T20:30:00Z");
-type Falla = "usgs" | "emsc" | "gdacs" | "eonet" | "PHEB" | "PAAQ";
-const DE: Record<Falla, string> = { usgs: "earthquake.usgs.gov", emsc: "seismicportal", gdacs: "gdacs.org", eonet: "eonet", PHEB: "PHEBCAP", PAAQ: "PAAQCAP" };
-/** Las seis fuentes con sus recortes; las de `caidas` contestan 503. */
+type Falla = "usgs" | "emsc" | "gdacs" | "eonet" | "PHEB" | "PAAQ" | "solar";
+const DE: Record<Falla, string> = { usgs: "earthquake.usgs.gov", emsc: "seismicportal", gdacs: "gdacs.org", eonet: "eonet", PHEB: "PHEBCAP", PAAQ: "PAAQCAP", solar: "swpc.noaa.gov" };
+const escalas = (g = "0") => { const x = (d: string, h: string) => ({ DateStamp: d, TimeStamp: h, R: { Scale: "0" }, S: { Scale: "0" }, G: { Scale: g } }); return JSON.stringify({ "0": x("2026-12-28", "20:24:00"), "2": x("2026-12-29", "00:00:00") }); };
+/** Las siete fuentes con sus recortes; las de `caidas` contestan 503. */
 function mundo(caidas: Set<Falla> = new Set(), aviso = texto("tsunami.xml")) {
     return red((u) => {
         const cual = (Object.keys(DE) as Falla[]).find((k) => u.includes(DE[k]))!;
         if (caidas.has(cual)) return 503;
-        return cual === "PHEB" ? aviso : cual === "PAAQ" ? texto("tsunami.xml") : texto(`${cual}.json`);
+        return cual === "PHEB" ? aviso : cual === "PAAQ" ? texto("tsunami.xml") : cual === "solar" ? escalas() : texto(`${cual}.json`);
     });
 }
 const sismo = (o: Partial<Sismo> = {}): Sismo => ({ id: "x", t: M - 60, la: -33, lo: -71, prof: 30, m: 6.1, tipo: "mww", segun: "USGS", otras: [], donde: "", revisado: true, tsunami: false, alerta: null, fuentes: ["usgs"], ...o });
 
 test.describe("qué pasa en el mundo", () => {
-    test("una visita trae las cuatro capas, con fuente, hora y en español", async () => {
+    test("una visita trae las cinco capas, con fuente, hora y en español", async () => {
         const r = mundo();
         const d = await planeta(crear(r.p, "", () => INICIO), () => INICIO);
-        expect(r.pedidos.length).toBe(6);
+        expect(r.pedidos.length).toBe(7);
         expect(d.sismos).toMatchObject({ estado: "al-dia", fuente: "USGS y EMSC", respaldo: false, dice: "" });
         expect(d.graves).toMatchObject({ estado: "al-dia", fuente: "GDACS", respaldo: false, dice: "" });
         expect(d.tsunami).toMatchObject({ estado: "al-dia", avisos: [], dice: "" });
+        expect(d.solar).toMatchObject({ estado: "al-dia", g: 0, manana: 0, hasta: INICIO / 60_000 - 6 });
         expect(d.sismos.hasta).toBeGreaterThan(INICIO / 60_000 - 360);
         expect(d.sismos.lista.length).toBeGreaterThan(5);
         for (const x of d.sismos.lista) {
@@ -50,14 +52,14 @@ test.describe("qué pasa en el mundo", () => {
         let t = INICIO;
         const m = crear(r.p, "", () => t);
         await Promise.all(Array.from({ length: 100 }, () => planeta(m, () => t)));
-        expect(r.pedidos.length).toBe(6);
+        expect(r.pedidos.length).toBe(7);
         t += 2 * 60_000;
         await planeta(m, () => t);
-        expect(r.pedidos.length).toBe(6);
+        expect(r.pedidos.length).toBe(7);
         t += 4 * 60_000;
         await Promise.all(Array.from({ length: 100 }, () => planeta(m, () => t)));
         await new Promise((ya) => setTimeout(ya, 50));
-        expect(r.pedidos.length).toBe(6 + 4); // sismos y tsunami; lo más grave todavía no
+        expect(r.pedidos.length).toBe(7 + 5); // sismos, tsunami y tormenta solar; lo más grave todavía no
     });
 
     test("lo calculado se entrega igual a todos: no se vuelve a buscar la ciudad de cada sismo", async () => {
@@ -86,6 +88,7 @@ test.describe("qué pasa en el mundo", () => {
         const nada = await planeta(m, () => t);
         expect(nada.graves).toMatchObject({ estado: "sin-dato", hasta: null, lista: [], dice: SIN_DATO.eventos });
         expect(nada.sismos).toMatchObject({ estado: "sin-dato", lista: [], dice: SIN_DATO.sismos });
+        expect(nada.solar).toMatchObject({ estado: "sin-dato", hasta: null });
         expect(dura(nada, false)).toBe(15);
     });
 

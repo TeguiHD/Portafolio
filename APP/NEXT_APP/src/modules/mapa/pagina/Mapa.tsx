@@ -32,7 +32,8 @@ import { enChile } from "@/modules/planeta/lugares";
 import { deAeropuertos, deMediciones, dePronostico, hace, marcasDe, marcasDeTodo, SISMO_TODO, TONO, type Marca } from "./marcas";
 import { Latido } from "./latido";
 import { costaDe, Notas } from "./notas";
-import { NOMBRES_MUNDO, type VerMundo } from "./planeta/filas";
+import { DelPais } from "./planeta/DelPais";
+import { diceCifra, NOMBRES_MUNDO, type VerMundo } from "./planeta/filas";
 import { traeCiudades, traePaises, type Pais } from "./planeta/paises";
 import { Horas, type Escala } from "./Horas";
 import { AbiertaMundo, Tsunamis, useMundo, type Mundo, type Punto } from "./planeta/Planeta";
@@ -310,7 +311,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
     const quita = () => { if (!mundo.ver) vuelve(); else mundo.abre(mundo.pais); };
     const elige = (v: string | null) => { setVer((v ?? "todo") as Ver); setPaso(0); setCorre(false); setTocada(null); if (!v || !indice || !fichaDe(indice, v as Indicador)?.trozos.length) setFechas(null); };
     const vista = ver === "todo" ? undefined : fuenteDe(ver, hoy), rampa = RAMPAS[ver], actual = filas.find((f) => f.id === ver);
-    const dicho = ficha && !enLista ? `${ficha.titulo}, ${ficha.donde}` : delMundo ? `${NOMBRES_MUNDO[delMundo.id]}: ${delMundo.cifra === null ? delMundo.aviso : `${delMundo.cifra} ${delMundo.unidad}. ${delMundo.nota}`}` : actual?.cifra ? `${NOMBRES[actual.id]}: ${actual.cifra} ${actual.unidad}. ${actual.nota}` : "";
+    const dicho = ficha && !enLista ? `${ficha.titulo}, ${ficha.donde}` : delMundo ? `${NOMBRES_MUNDO[delMundo.id]}: ${delMundo.cifra === null ? delMundo.aviso : `${diceCifra(delMundo)}. ${delMundo.nota}`}` : actual?.cifra ? `${NOMBRES[actual.id]}: ${actual.cifra} ${actual.unidad}. ${actual.nota}` : "";
     const deTodo = useMemo(() => (mundo.ver || ver !== "todo" ? [] : marcas), [mundo.ver, ver, marcas]), esperan = [hoy.hoy, hoy.sismos, hoy.aire, hoy.luz, hoy.rios].filter((x) => x === undefined).length, fallan = faltan(filas);
     // Lo de ayer es de todo Chile: con una comuna puesta, o mirando otros días, no se compara.
     const cambios = useMemo(() => (este || lugar ? {} : cambiosDeChile(datos, ahora, norma)), [este, lugar, datos, ahora, norma]);
@@ -369,7 +370,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
                 </div>
                 {nada && !lugar && <div className="mp-ultimo">
                     <h2>Lo principal{!mundo.ver && <> en 24&nbsp;horas</>}</h2>
-                    {mundo.ver ? <>{mundo.ultimos.length > 0 ? <Lista cuantas={6} que="los" abierta={enLista ? (ficha?.id ?? null) : null} ficha={suya} l={mundo.ultimos.map(({ x, de }) => ({ id: x.id, glifo: de, nivel: de === "graves" ? x.tono : undefined, n: x.titulo, chico: mayuscula(x.donde), dice: x.t === null || x.cuando ? "" : hace(x.t, ahora), al: () => { if (enLista && ficha?.id === x.id) mundo.suelta(); else { alMapa(); mundo.elige(x, "lista"); } } }))} /> : mundo.filas.some((f) => f.unidad === BAJANDO) ? <p className="mp-baja mp-espera">{BAJANDO}</p> : <p>Nada importante en 24 horas.</p>}{mundo.sin && <p>{mundo.sin}</p>}</>
+                    {mundo.ver ? <>{mundo.ultimos.length > 0 ? <Lista cuantas={6} que="los" abierta={enLista ? (ficha?.id ?? null) : null} ficha={suya} l={mundo.ultimos.map(({ x, de }) => ({ id: x.id, glifo: de, nivel: de === "graves" ? x.tono : undefined, n: x.titulo, chico: mayuscula(x.donde), dice: x.t === null || x.cuando ? "" : hace(x.t, ahora), al: () => { if (enLista && ficha?.id === x.id) mundo.suelta(); else { alMapa(); mundo.elige(x, "lista"); } } }))} /> : mundo.filas.some((f) => f.unidad === BAJANDO) ? <p className="mp-baja mp-espera">{BAJANDO}</p> : <p>Nada importante en 24 horas.</p>}{mundo.suyo && <DelPais iso={mundo.suyo.iso} viaje={mundo.suyo.viaje} luz={mundo.suyo.luzDe ?? null} />}{mundo.sin && <p>{mundo.sin}</p>}</>
                         : <>{deTodo.length > 0 ? <Lista cuantas={6} que="los" abierta={enLista ? (tocado?.id ?? null) : null} ficha={suya} l={deTodo.map((x) => ({ id: x.id, glifo: x.de, nivel: x.tono, n: x.n, chico: x.dice, dice: x.t === null ? "" : hace(x.t, ahora), al: () => alMarca(x, true) }))} /> : <p className={esperan ? "mp-baja mp-espera" : undefined}>{esperan ? BAJANDO : "Nada importante en 24 horas."}</p>}
                             {fallan.length > 0 && <p>Sin datos por ahora de {new Intl.ListFormat("es").format(fallan)}.</p>}
                             <p>De los caminos cortados en Chile todavía no hay una fuente que se pueda usar.</p></>}

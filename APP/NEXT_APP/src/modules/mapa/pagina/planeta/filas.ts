@@ -11,11 +11,12 @@ import { lee, type Campo } from "../malla";
 import type { Lecturas } from "../../ambiente/resumen";
 import { DE_AMBIENTE, filaDeAmbiente } from "./ambiente";
 import { RECIENTE } from "../pinturas";
+import { filaSolar } from "./solar";
 import type { Marca } from "../marcas";
 
-export const DEL_MUNDO = ["graves", "sismos", "cortes", "fuego", ...DE_TIEMPO, ...DE_AMBIENTE] as const;
+export const DEL_MUNDO = ["graves", "sismos", "cortes", "fuego", ...DE_TIEMPO, ...DE_AMBIENTE, "solar"] as const;
 export type VerMundo = (typeof DEL_MUNDO)[number];
-export const NOMBRES_MUNDO: Record<VerMundo, string> = { graves: "Alertas graves", sismos: "Sismos", fuego: "Fuego", cortes: "Caminos", temperatura: "Temperatura", viento: "Viento", lluvia: "Lluvia", aire: "Aire", radiacion: "Radiación", vertidos: "Aguas servidas" };
+export const NOMBRES_MUNDO: Record<VerMundo, string> = { graves: "Alertas graves", sismos: "Sismos", fuego: "Fuego", cortes: "Caminos", temperatura: "Temperatura", viento: "Viento", lluvia: "Lluvia", aire: "Aire", radiacion: "Radiación", vertidos: "Aguas servidas", solar: "Tormenta solar" };
 export const esDeTiempo = (v: VerMundo | null): v is DeTiempo => (DE_TIEMPO as readonly (string | null)[]).includes(v);
 
 /** Una línea de la lista, y lo que se dice de ella al elegirla. */
@@ -105,7 +106,7 @@ export const deCorte = (c: CorteMundo, ahora: Minuto): Item => ({
 
 
 /** `undefined` mientras llega; `null` si el servidor no contestó. */
-export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiempo?: TiempoPlaneta | null, /** Qué hora del pronóstico, contada desde la corrida. Sin ella, la de ahora. */ hora?: number, lecturas?: Lecturas | null): FilaMundo[] {
+export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiempo?: TiempoPlaneta | null, /** Qué hora del pronóstico, contada desde la corrida. Sin ella, la de ahora. */ hora?: number, lecturas?: Lecturas | null, cielo?: { campo: Campo | null | undefined; para: Minuto | null }): FilaMundo[] {
     // Una respuesta guardada antes de que existieran los cortes llega sin ellos: se dice que no hay dato y lo demás sigue.
     const arma = (id: "graves" | "sismos" | "fuego" | "cortes", e: Estado | undefined, llena: () => Pick<FilaMundo, "cifra" | "unidad" | "nota" | "corta" | "items" | "regla" | "cuantos" | "deChile" | "fuera" | "flecha">): FilaMundo => {
         const base = { id, origen: ORIGEN[id] };
@@ -151,6 +152,8 @@ export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiem
         }),
         ...delTiempo(tiempo, ahora, hora),
         ...DE_AMBIENTE.flatMap((q) => filaDeAmbiente(q, p?.ambiente?.[q], lecturas, null, ahora) ?? []),
+        // Una respuesta guardada de antes no la trae: la línea no aparece.
+        ...(p && !p.solar ? [] : [filaSolar(p ? p.solar : p, ahora, cielo?.campo, cielo?.para)]),
     ];
 }
 
@@ -182,6 +185,9 @@ export function diceTiempo(k: DeTiempo, c: Campo, p: { la: number; lo: number },
     if (k === "lluvia" && a >= 0.1) return `${lluvia(a)} mm de lluvia en ${hora === null ? "estas 3 horas" : `las 3 horas hasta ${cual}`}, según el pronóstico.`;
     return `${k === "lluvia" ? "Sin lluvia" : que} ${cual}, según el pronóstico.`;
 }
+
+/** «24 focos de calor», «Fuerte, nivel 3 de 5», «Sin tormenta». */
+export const diceCifra = (f: FilaMundo) => `${f.cifra}${!f.unidad || f.unidad.startsWith(",") ? "" : " "}${f.unidad}`;
 
 /** El que está más cerca de un punto, si está a la mano. Sirve para el enlace que llega y para el dedo en el mapa. */
 export function itemCerca<T extends { la: number; lo: number }>(l: readonly T[], distancia: (x: T) => number, tope: number): T | null {

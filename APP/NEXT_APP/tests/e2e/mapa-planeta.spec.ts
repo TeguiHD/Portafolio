@@ -58,6 +58,7 @@ async function abre(page: Page, donde = "", p: Planeta | null = planeta, { focos
             if (ruta.includes("/focos/")) return focos === 200 ? r.fulfill({ contentType: "application/gzip", body: gzipSync(JSON.stringify(cuadro)) }) : r.fulfill({ status: focos, body: "" });
             const capa = /\/tiempo\/2026122906\/(temperatura|viento|lluvia)-\d+\.gz$/.exec(ruta);
             if (capa) return r.fulfill({ contentType: "application/gzip", body: pareja(capa[1] as DeTiempo) });
+            if (ruta.endsWith("/aurora")) return r.fulfill({ json: { ...bien("NOAA, clima espacial"), para: T + 40, valores: Buffer.alloc(361 * 181, 35).toString("base64") } });
             if (ruta.endsWith("/tiempo")) return p ? r.fulfill({ json: tiempo }) : r.fulfill({ status: 503, body: "" });
             return p ? r.fulfill({ json: p }) : r.fulfill({ status: 503, body: "" });
         }
@@ -213,4 +214,25 @@ for (const [iso, n] of [["GB", "Reino Unido"], ["US", "Estados Unidos"], ["CL", 
     await page.setViewportSize({ width: 390, height: 844 }); await abre(page); await pais(page).selectOption(iso); await expect(page.locator(".mp-pais")).toHaveAttribute("data-n", n);
     const sobra = await pais(page).evaluate((s: HTMLSelectElement, t) => { const c = document.createElement("canvas").getContext("2d")!, e = getComputedStyle(s); c.font = `${e.fontWeight} ${e.fontSize} ${e.fontFamily}`; return s.clientWidth - parseFloat(e.paddingRight) - c.measureText(t).width - t.length * (parseFloat(e.letterSpacing) || 0); }, n);
     expect(sobra).toBeGreaterThanOrEqual(-1);
+});
+
+test("la tormenta solar dice su nivel, qué puede fallar y la probabilidad de aurora donde se toca", async ({ page }) => {
+    const pedidos = await abre(page, "#mundo=todo", { ...planeta, solar: { ...bien("NOAA, clima espacial"), g: 3, r: 0, s: 0, manana: 1 } });
+    await expect(boton(page, "Tormenta solar")).toContainText("Fuerte, nivel 3"); expect(pedidos, "el mapa de auroras no se baja sin abrir la línea").not.toContain("/api/mapa/planeta/aurora");
+    await elige(page, "Tormenta solar"); expect(hash(page)).toBe("#mundo=solar");
+    await expect(abierta(page)).toContainText(/Fuerte, nivel 3 de 5\. El GPS y la radio de onda corta pueden fallar a ratos\. Mañana se espera una leve\./);
+    await expect(abierta(page)).toContainText(/35\s% en Punta Arenas y 35\s% en Puerto Williams/); await expect(abierta(page)).toContainText("Solo se ve de noche y con el cielo despejado.");
+    await page.locator(".mp-tela").click({ position: { x: 120, y: 120 } }); await expect(page.locator(".mp-sitio")).toContainText(/35\s% de probabilidad de aurora/);
+});
+test("sin respuesta de la NOAA la tormenta solar queda sin datos, y una respuesta de antes no trae la línea", async ({ page }) => {
+    await abre(page, "#mundo=solar", { ...planeta, solar: { ...falta("Ahora no contesta el centro de clima espacial de la NOAA."), g: 0, r: 0, s: 0, manana: null } });
+    await expect(boton(page, "Tormenta solar")).toContainText("Sin datos"); await expect(boton(page, "Tormenta solar")).not.toContainText("Sin tormenta"); await expect(abierta(page)).toContainText("Ahora no contesta");
+});
+test("la ficha de un país trae sus avisos de salud para viajar y con qué hace su electricidad", async ({ page }) => {
+    const aviso = (que: string, nivel: 1 | 2 | 3 | 4, parte = false) => ({ que, nivel, t: T - 1440, enlace: `https://wwwnc.cdc.gov/travel/notices/level${nivel}/${encodeURIComponent(que)}`, ...(parte && { parte: true as const }) });
+    const con = (avisos: ReturnType<typeof aviso>[]): PaisAhora => ({ ...argentina, viaje: { ...bien("CDC"), avisos, casiTodos: ["sarampión"] }, luzDe: { anio: 2025, partes: [["gas", 52.7], ["agua", 17.1], ["viento", 12.2], ["nuclear", 7], ["petróleo", 3.9], ["sol", 3.4], ["biomasa", 1.9], ["carbón", 1.8]] } });
+    await abre(page, "#pais=AR", planeta, { suyo: con([aviso("ébola", 4, true), aviso("fiebre amarilla", 2), aviso("dengue", 1)]) }); const u = page.locator(".mp-ultimo");
+    await expect(u).toContainText("Si viajas: el CDC de Estados Unidos pide no ir por ébola en una parte del país. También avisa de fiebre amarilla y dengue. No reemplaza a tu médico. El aviso de sarampión es para casi todo el mundo.");
+    await expect(u).toContainText(/Su electricidad en 2025: 53\s% gas, 17\s% agua, 12\s% viento y 18\s% otras, según Ember\./);
+    await page.unrouteAll({ behavior: "ignoreErrors" }); await abre(page, "?x#pais=AR", planeta, { suyo: con([]) }); await expect(page.locator(".mp-ultimo")).toContainText("no tiene un aviso de salud para este país.");
 });

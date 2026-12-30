@@ -8,6 +8,8 @@ import { ARCHIVO as CORTES, leeCortes, type Cortes } from "../cortes/tipos-mundo
 import { capaEventos, capaSismos, capaTsunami, EDAD_MAX, SIN_DATO } from "../planeta/capas";
 import type { Capa } from "../planeta/comun";
 import { titular, type Evento } from "../planeta/eventos";
+import { leeAvisos, type Avisos } from "../pais/viaje";
+import { leeAurora, leeEscalas, type Aurora, type Solar, type SolarAhora } from "../planeta/solar";
 import { dondeQueda, enPaises } from "../planeta/lugares";
 import { archivoDe, cuadroPosible, desempaca, INDICE, leeIndice, type Indice, type Paquete } from "../planeta/paquete";
 import { DIFIEREN, type Sismo, type SismosMundo } from "../planeta/sismos";
@@ -20,12 +22,14 @@ import { ARCHIVO as AMBIENTE, leeAmbiente, type Ambiente } from "../ambiente/tip
 import { ambienteDe } from "./ambiente";
 import type { Minuto } from "../tipos";
 import { aMinuto } from "./hora";
-import { pedir, type Pedir } from "./red";
+import { pedir, pedirJson, pedirTexto, type Pedir } from "./red";
 import { Reserva, type Lectura } from "./reserva";
 
 const MIN = 60_000;
 const SEMANA = 7 * 1440;
 const DIA = 1440;
+const ESCALAS = "https://services.swpc.noaa.gov/products/noaa-scales.json", AURORA = "https://services.swpc.noaa.gov/json/ovation_aurora_latest.json", VIAJE = "https://wwwnc.cdc.gov/travel/rss/notices.xml";
+const SIN_SOLAR = "Ahora no contesta el centro de clima espacial de la NOAA.";
 type Hecho<T> = Estado & { hasta: Minuto; datos: T };
 
 const coma = (m: number) => m.toFixed(1).replace(".", ",");
@@ -95,6 +99,17 @@ export function crear(p: Pedir = pedir, carpeta = process.env.MUNDO_DIR ?? "", a
                 return { estado: c.estado as "al-dia", respaldo: false, hasta: c.hasta, fuente: c.datos.map((b) => b.centro).join(" y "), dice: c.datos.length < CENTROS.length ? "Solo contestó uno de los dos centros de tsunami. En Chile, consulta al SHOA." : "", datos: deBoletines(c.datos) };
             },
         }),
+        solar: new Reserva<Hecho<Solar>>({
+            cadaMs: 5 * MIN, ahora,
+            pedir: async () => ({ estado: "al-dia", respaldo: false, fuente: "NOAA, clima espacial", dice: "", ...leeEscalas(await pedirJson(p, ESCALAS, { maxBytes: 20_000 })) }),
+        }),
+        /** Pesa casi un megabyte: se pide solo cuando alguien abre esa línea. */
+        aurora: new Reserva<Hecho<{ para: Minuto; valores: string }>>({
+            cadaMs: 10 * MIN, ahora,
+            pedir: async () => { const a = leeAurora(await pedirJson(p, AURORA, { maxBytes: 2_500_000 })); return { estado: "al-dia", respaldo: false, fuente: "NOAA, clima espacial", dice: "", hasta: a.hasta, datos: { para: a.para, valores: Buffer.from(a.valores.buffer).toString("base64") } }; },
+        }),
+        /** Cambian cada varios días. Si el CDC deja de contestar valen tres días más. */
+        viaje: new Reserva<Avisos>({ cadaMs: 360 * MIN, pausaMs: 30 * MIN, maxMs: 3 * 1440 * MIN, ahora, pedir: async () => leeAvisos(await pedirTexto(p, VIAJE, { maxBytes: 400_000 })) }),
         fuego: carpeta ? new Reserva<Indice>({ cadaMs: MIN, ahora, pedir: async () => leeIndice(await readFile(join(/* turbopackIgnore: true */ carpeta, INDICE), "utf8")) }) : null,
         cortes: carpeta ? new Reserva<Cortes>({ cadaMs: MIN, ahora, pedir: async () => leeCortes(await readFile(join(/* turbopackIgnore: true */ carpeta, CORTES), "utf8")) }) : null,
         tiempo: carpeta ? new Reserva<TiempoMundo>({ cadaMs: MIN, ahora, pedir: async () => leeResumen(await readFile(join(/* turbopackIgnore: true */ carpeta, RESUMEN), "utf8")) }) : null,
@@ -141,7 +156,7 @@ export function deCortes(l: Lectura<Cortes>, t: Minuto): CortesPlaneta {
 
 export async function planeta(m: Memoria = memoria(), ahoraMs: () => number = Date.now): Promise<Planeta> {
     const nada = { dato: null, revisado: null, falla: false };
-    const [sismos, graves, tsunami, fuego, cortes, paises] = await Promise.all([m.sismos.leer(), m.graves.leer(), m.tsunami.leer(), m.fuego?.leer() ?? nada, m.cortes?.leer() ?? nada, m.paises?.leer() ?? nada]);
+    const [sismos, graves, tsunami, fuego, cortes, paises, sol] = await Promise.all([m.sismos.leer(), m.graves.leer(), m.tsunami.leer(), m.fuego?.leer() ?? nada, m.cortes?.leer() ?? nada, m.paises?.leer() ?? nada, m.solar.leer(3000)]);
     const t = aMinuto(ahoraMs());
     const de = <T,>(l: Lectura<Hecho<T>>, edad: number, frase: string) => { const e = estadoDe(l, t, edad, frase); return { e, datos: e.estado === "sin-dato" ? null : l.dato!.datos }; };
     const [s, g, a] = [de(sismos, EDAD_MAX.sismos, SIN_DATO.sismos), de(graves, EDAD_MAX.eventos, SIN_DATO.eventos), de(tsunami, EDAD_MAX.tsunami, SIN_DATO.tsunami)];
@@ -153,8 +168,19 @@ export async function planeta(m: Memoria = memoria(), ahoraMs: () => number = Da
         tsunami: { ...a.e, avisos: (a.datos ?? []).filter((x) => x.hasta >= t) },
         fuego: deFuego(fuego, t, paises.dato),
         cortes: deCortes(cortes, t),
+        solar: deSolar(sol, t),
         ambiente: await ambienteDe(null, m, t),
     };
+}
+/** Sin dato los niveles van en cero, pero el estado lo dice y la página no los muestra. */
+function deSolar(l: Lectura<Hecho<Solar>>, t: Minuto): SolarAhora {
+    const e = estadoDe(l, t, 60, SIN_SOLAR);
+    return { ...e, ...(e.estado === "sin-dato" ? { g: 0, r: 0, s: 0, manana: null } : l.dato!.datos) };
+}
+/** Dónde podría verse una aurora dentro de una hora. */
+export async function aurora(m: Memoria = memoria(), ahoraMs: () => number = Date.now): Promise<Aurora> {
+    const l = await m.aurora.leer(), e = estadoDe(l, aMinuto(ahoraMs()), 90, SIN_SOLAR);
+    return { ...e, para: null, valores: null, ...(e.estado !== "sin-dato" && l.dato!.datos) };
 }
 /** Cuántos segundos puede guardarse la respuesta: poco si falta algo o hay un aviso de tsunami, para que el cambio se note luego. */
 export function dura(d: Planeta, conFuego = !!memoria().fuego): number {

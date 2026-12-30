@@ -3,6 +3,7 @@ import type { Cortes } from "../cortes/tipos-mundo";
 import { estacionesDe } from "../pais/estaciones";
 import { cajaDe, paisDe, paisesCerca, type Caja } from "../pais/paises";
 import { cerradosPorPais } from "../pais/toma";
+import { luzDe } from "../pais/electricidad";
 import { deAyer } from "../pais/memoria";
 import { EDAD_MAX, SIN_DATO } from "../planeta/capas";
 import { nombrePais } from "../planeta/lugares";
@@ -35,7 +36,7 @@ export async function paisAhora(iso: string, medidoEn: (k: ReadonlySet<string>) 
     const caja = cajaDe(iso), nombre = nombrePais(iso);
     if (!caja || !nombre) return null;
     const suyas = estacionesDe(iso);
-    const [sismos, graves, focos, indice, cortes, fotos, medido] = await Promise.all([m.sismos.leer(), m.graves.leer(), m.paises?.leer() ?? nada, m.fuego?.leer() ?? nada, m.cortes?.leer() ?? nada, m.ayer?.leer() ?? nada, medidoEn(new Set(suyas.map((e) => e[0])))]);
+    const [viaje, sismos, graves, focos, indice, cortes, fotos, medido] = await Promise.all([m.viaje.leer(2000), m.sismos.leer(), m.graves.leer(), m.paises?.leer() ?? nada, m.fuego?.leer() ?? nada, m.cortes?.leer() ?? nada, m.ayer?.leer() ?? nada, medidoEn(new Set(suyas.map((e) => e[0])))]);
     const t = aMinuto(ahoraMs());
 
     const es = estadoDe(sismos, t, EDAD_MAX.sismos, SIN_DATO.sismos), l = es.estado === "sin-dato" ? [] : sismos.dato!.datos.sismos.filter((x) => x.t >= t - SEMANA && enCaja(caja, x.la, x.lo) && deQuienes(x.id, x.la, x.lo).includes(iso));
@@ -56,5 +57,7 @@ export async function paisAhora(iso: string, medidoEn: (k: ReadonlySet<string>) 
         cortes: { ...ec, mira, cerrados: mira ? (cerradosPorPais({ paises: [], lista: suyos })[iso] ?? 0) : 0, ayer: mira ? (deAyer(fotos.dato, t)?.cortes?.[iso] ?? null) : null, lista: mira ? suyos : [] },
         medido: { fuente: medido.fuente, estaciones: medido.estaciones.map((x): EstacionPais => { const [, n, la, lo, , p] = por.get(x.k)!; return { ...x, n, la, lo, p }; }).sort((a, b) => b.p - a.p).slice(0, ESTACIONES) },
         ambiente: await ambienteDe(iso, m, t),
+        viaje: { ...(viaje.dato ? { estado: "al-dia" as const, fuente: "CDC", hasta: viaje.dato.hasta } : { estado: "sin-dato" as const, fuente: "", hasta: null }), respaldo: false, dice: "", avisos: viaje.dato?.paises[iso] ?? [], casiTodos: viaje.dato?.casiTodos.map((a) => a.que) ?? [] },
+        luzDe: luzDe(iso),
     };
 }

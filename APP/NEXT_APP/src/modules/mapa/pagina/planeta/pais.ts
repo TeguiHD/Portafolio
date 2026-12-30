@@ -8,7 +8,7 @@ import type { Lecturas } from "../../ambiente/resumen";
 import { DE_AMBIENTE, filaDeAmbiente } from "./ambiente";
 import { deCorte, deGrave, deSismo, deZona, edadDe, fecha, lluvia, magnitud, SIN_RESPUESTA, type FilaMundo, type Item, type VerMundo } from "./filas";
 
-type Suyas = Exclude<VerMundo, (typeof DE_AMBIENTE)[number]>;
+type Suyas = Exclude<VerMundo, (typeof DE_AMBIENTE)[number] | "solar">;
 const METAR = "https://aviationweather.gov/data/metar/", ORIGEN: Record<Suyas, FilaMundo["origen"]> = {
     graves: { n: "GDACS", url: "https://www.gdacs.org/" }, sismos: { n: "USGS y EMSC", url: "https://earthquake.usgs.gov/earthquakes/map/" }, fuego: { n: "NASA FIRMS", url: "https://firms.modaps.eosdis.nasa.gov/map/" }, cortes: { n: "Autoridades viales", url: "" },
     temperatura: { n: "Aeropuertos, por la NOAA", url: METAR }, viento: { n: "Aeropuertos, por la NOAA", url: METAR }, lluvia: { n: "Aeropuertos, por la NOAA", url: METAR },

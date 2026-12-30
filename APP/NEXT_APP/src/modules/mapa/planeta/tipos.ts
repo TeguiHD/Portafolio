@@ -2,8 +2,11 @@
 import type { CorteDicho, CorteMundo } from "../cortes/tipos-mundo";
 import type { Que } from "../ambiente/tipos";
 import type { Resumen } from "../ambiente/resumen";
+import type { Luz } from "../pais/luz";
+import type { ViajePais } from "../pais/viaje";
 import type { Fuente, Medicion, Minuto } from "../tipos";
 import type { Zona } from "./paquete";
+import type { SolarAhora } from "./solar";
 import type { TiempoMundo } from "./tiempo-capas";
 
 /** Va en cada capa. Una capa sin dato lo dice: nunca queda en blanco ni parece un cero. */
@@ -51,6 +54,8 @@ export interface Planeta {
     tsunami: Estado & { avisos: Vigente[] };
     fuego: Fuego;
     cortes: CortesPlaneta;
+    /** Una respuesta guardada de antes llega sin ella. */
+    solar?: SolarAhora;
     /** Solo lo que alguien mide y publica con permiso de uso. */
     ambiente?: Partial<Record<Que, Resumen>>;
 }
@@ -72,4 +77,8 @@ export interface PaisAhora {
     medido: { fuente: Fuente; estaciones: EstacionPais[] };
     /** Lo que falta aquí es que ese país no lo publica con permiso de uso. */
     ambiente?: Partial<Record<Que, Resumen>>;
+    /** Avisos de salud para quien viaja, y los que son para casi todo el mundo. */
+    viaje?: ViajePais & { casiTodos: string[] };
+    /** Con qué se hace su electricidad; null si nadie lo publica. */
+    luzDe?: Luz | null;
 }
