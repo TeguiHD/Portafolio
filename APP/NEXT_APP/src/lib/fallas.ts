@@ -17,6 +17,22 @@ const REVISION = "APP/NEXT_APP/scripts/revisar-produccion.mjs", PRUEBAS = "APP/N
 
 export const FALLAS: Falla[] = [
     {
+        id: "manual-urgencias", fecha: "2026-12-30", duro: { es: "Duró menos de un día", en: "Lasted less than a day" }, commit: "0bcee1f4",
+        titulo: { es: "El manual contestaba urgencias con la ficha de un aparato", en: "The manual answered emergencies with a guide about a device" },
+        paso: { es: "A «mi hijo se echó una pila a la boca» respondía primero con la ficha de baterías. Pasó en 45 de 80 urgencias de prueba que nombraban un aparato.", en: "“My son put a battery in his mouth” got the battery guide first. It happened in 45 of 80 test emergencies that mentioned a device." },
+        causa: { es: "El buscador le hacía más caso al aparato que a la persona. De las 60 urgencias de mi examen, solo cinco nombraban un aparato.", en: "The search paid more attention to the device than to the person. Only five of the 60 emergencies in my exam mentioned a device." },
+        cambio: { es: "Si la frase habla de alguien herido o en peligro, va primero el teléfono. En esas 80 queda una, y antes de cada ficha de aparato sale el 131.", en: "If the sentence is about someone hurt or in danger, the phone number comes first. One of those 80 is left, and every device guide now follows the 131 ambulance line." },
+        vigila: { archivo: `${PRUEBAS}manual-personas-logica.spec.ts`, que: { es: "Una prueba hace cientos de preguntas de urgencia y exige que ninguna reciba la ficha de un aparato.", en: "A test asks hundreds of emergency questions and requires that none gets a guide about a device." } },
+    },
+    {
+        id: "privacidad", fecha: "2026-12-30", duro: { es: "Duró 6 días; el registro, desde el principio", en: "Lasted 6 days; the log, from the start" }, commit: "7fda8912",
+        titulo: { es: "Guardaba más de lo que decía la página de privacidad", en: "I kept more data than the privacy page said" },
+        paso: { es: "Con «No rastrear» quedaban cinco datos de más y «No contar» no valía en las herramientas. El registro anotaba la IP completa, y el blog, la ciudad del tiempo consultado.", en: "“Do Not Track” still kept five extra pieces of data, and “Do not count me” did not apply to the tools. The log kept full IPs, and the blog, the city whose weather was shown." },
+        causa: { es: "Cada contador tenía su propia regla. Revisé que el aviso estuviera en la página, no qué quedaba escrito.", en: "Each counter had its own rule. I checked that the notice was on the page, not what ended up stored." },
+        cambio: { es: "Todos pasan por la misma regla y el registro recorta la dirección. La página de privacidad dice ahora también lo que faltaba.", en: "They all go through the same rule, and the log trims the address. The privacy page now also states what was missing." },
+        vigila: { archivo: `${PRUEBAS}medidas-logica.spec.ts`, que: { es: "Una prueba arma una visita con «No rastrear» y exige que queden solo los datos prometidos.", en: "A test builds a visit with “Do Not Track” and requires that only the promised data is kept." } },
+    },
+    {
         id: "pool-goma", fecha: "2026-12-29", duro: { es: "Duró 7 días", en: "Lasted 7 days" }, commit: "d49a4fd5",
         titulo: { es: "En el pool, una bola podía quedar metida en la goma", en: "In pool, a ball could end up stuck inside the cushion" },
         paso: { es: "Cerca de una esquina, a veces la bola atravesaba el borde y se detenía adentro.", en: "Near a corner, the ball sometimes went through the edge and stopped inside it." },
@@ -81,12 +97,12 @@ export const FALLAS: Falla[] = [
         vigila: { archivo: `${PRUEBAS}juegos-salir.spec.ts`, que: { es: "Una prueba entra y sale de cuatro juegos y cuenta las escenas en 3D que siguen vivas.", en: "A test enters and leaves four games and counts the 3D scenes still alive." } },
     },
     {
-        id: "escrito-antes", fecha: "2026-12-28", duro: { es: "No sé cuánto duró", en: "I do not know how long it lasted" }, commit: "7deb463d",
+        id: "escrito-antes", fecha: "2026-12-28", duro: { es: "No sé cuánto duró", en: "I do not know how long it lasted" }, commit: "ea6bcfdb",
         titulo: { es: "Las herramientas perdían lo que escribías muy pronto", en: "The tools lost what you typed too early" },
         paso: { es: "Con un teléfono o una conexión lentos, lo escrito antes de que la página respondiera se borraba. Puede venir desde las primeras herramientas.", en: "On a slow phone or connection, text typed before the page responded was erased. It may go back to the first tools." },
         causa: { es: "Al despertar, la página partía de los datos del ejemplo sin mirar el campo. Mis pruebas siempre esperaban a que cargara.", en: "On waking up, the page started from the example data without looking at the field. My tests always waited for it to load." },
-        cambio: { es: "Lo escrito antes se guarda y se repite. El primer arreglo dejaba un hueco justo cuando la página despertaba («1.850.000» quedaba en 185); lo cerré el 30 de diciembre.", en: "Early typing is kept and replayed. The first fix left a gap just as the page woke up (“1.850.000” ended up as 185); I closed it on December 30." },
-        vigila: { archivo: `${PRUEBAS}escrito-antes.spec.ts`, que: { es: "Una prueba escribe en siete herramientas antes y durante la carga, y exige el mismo resultado.", en: "A test types into seven tools before and during loading, and requires the same result." } },
+        cambio: { es: "El campo ya no se toca: solo se avisa a la página. Costó tres intentos: antes, «1.850.000» podía quedar en 185 y en Android «hola» salía «hoholhola».", en: "The field is no longer touched; the page is only told. It took three tries: before, “1.850.000” could end up as 185 and, on Android, “hola” came out as “hoholhola”." },
+        vigila: { archivo: `${PRUEBAS}escrito-antes.spec.ts`, que: { es: "Una prueba escribe en once herramientas antes y durante la carga, también como el teclado de Android, y exige el mismo resultado.", en: "A test types into eleven tools before and during loading, the way an Android keyboard does too, and requires the same result." } },
     },
     {
         id: "correo", fecha: "2026-12-27", duro: { es: "Duró 12 días", en: "Lasted 12 days" }, comprobar: "dig +short TXT _dmarc.devnico.cl",
