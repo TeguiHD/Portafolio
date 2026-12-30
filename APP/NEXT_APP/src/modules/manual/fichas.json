@@ -2577,6 +2577,12 @@
     "f": [
      3
     ]
+   },
+   {
+    "t": "Android avisa de algunos sismos si tiene internet: Configuración, Seguridad y emergencia, Alertas de terremotos. A veces llega tarde.",
+    "f": [
+     13
+    ]
    }
   ],
   "sinonimos": [
@@ -2691,6 +2697,14 @@
     "url": "https://www.senadis.gob.cl/descarga/i/2925/documento",
     "fecha": "2015; abierta el 29-12-2026",
     "donde": "Red de apoyo externa y vías de evacuación accesibles"
+   },
+   {
+    "n": 13,
+    "quien": "Google",
+    "titulo": "Cómo funcionan las alertas de terremotos de Android",
+    "url": "https://support.google.com/android/answer/9319337?hl=es-419",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Países activos y cómo activarlas"
    }
   ]
  },
