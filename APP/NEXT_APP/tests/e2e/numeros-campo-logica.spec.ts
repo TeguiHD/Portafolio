@@ -151,6 +151,7 @@ test.describe("campo numérico: fuente", () => {
         "modules/finance/components/RecurringForm.tsx": 2, // día del mes
         "modules/admin/ia/Ajustes.tsx": 1, // topes de gasto en dólares, hasta 200
         "modules/admin/plan/Suscripciones.tsx": 1, // buscar por número de operación
+        "modules/servicios/compras/Compras.tsx": 4, // cuántas unidades, de 1 a 200
     };
 
     test("todo campo numérico usa CampoNumero, salvo los que nunca llevan separador", async () => {
