@@ -27,7 +27,7 @@ const COMPRUEBA = [
 ];
 const TRABAJO = [
     { titulo: "NACETI", href: "https://naceti.cl", foto: "/images/projects/viva/py-naceti-organizaciones-escritorio.jpg", alt: "NACETI page for organizations, in Spanish.", texto: "A publishing site about menopause at work, with its own editing panel. An AI assistant suggests clearer wording and the writer decides." },
-    { titulo: "Intranet and virtual classroom", href: "/sobre-mi", foto: "/images/projects/viva/py-otec-cursos-escritorio.jpg", alt: "Course calendar of the intranet, recreated with made-up data.", texto: "A private system where a training organization runs its courses, students and certificates. The picture is a recreation with made-up data." },
+    { titulo: "Intranet and virtual classroom", href: "/servicios/sistemas-internos", foto: "/images/projects/viva/py-otec-cursos-escritorio.jpg", alt: "Course calendar of the intranet, recreated with made-up data.", texto: "A private system where a training organization runs its courses, students and certificates. The picture is a recreation with made-up data; the link shows more of them, in Spanish." },
     { titulo: "FloresDyD", href: "https://floresdyd.cl", foto: "/images/projects/viva/py-flores-portada-escritorio.jpg", alt: "Home page of the FloresDyD flower shop.", texto: "An online flower shop with payments, accounts and delivery management, built for a business that had no website." },
 ];
 
@@ -52,7 +52,7 @@ export default function English() {
                         {TRABAJO.map((p) => (
                             <li key={p.titulo}>
                                 <Image src={p.foto} alt={p.alt} width={720} height={450} sizes="(max-width: 820px) 92vw, 380px" />
-                                <h3><a href={p.href}>{p.titulo}</a></h3>
+                                <h3><a href={p.href} hrefLang="es">{p.titulo}</a></h3>
                                 <p>{p.texto}</p>
                             </li>
                         ))}
