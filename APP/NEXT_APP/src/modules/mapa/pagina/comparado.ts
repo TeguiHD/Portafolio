@@ -1,6 +1,6 @@
 /** Si algo subió o bajó. Siempre contra ayer a esta hora, y solo si esa hora se guardó: sin con qué comparar no hay flecha. */
 import type { Medicion, Minuto } from "../tipos";
-import { num, type Datos, type Indicador } from "./filas";
+import { AIRE_ENTERA, num, sinEmsc, type Datos, type Indicador } from "./filas";
 import { mp25 } from "./pinturas";
 
 export interface Flecha {
@@ -34,14 +34,15 @@ export function delTiempo(l: readonly Medicion[], de: "c" | "v"): Flecha | undef
 }
 
 export function cambiosDeChile(d: Datos, ahora: Minuto, norma: number): Partial<Record<Indicador, Flecha>> {
-    const aire = d.aire?.ayer && d.aire.estaciones.flatMap((e) => { const m = mp25(e), a = d.aire!.ayer![e.k]; return m && a !== undefined ? [[m.x, a] as const] : []; });
-    const sismos = d.sismos && enDosDias(d.sismos.sismos, ahora), medido = d.medido?.estaciones ?? [];
+    // Con la lista de hoy a medias, la diferencia con ayer sería la de las que faltan.
+    const aire = d.aire?.ayer && d.aire.estaciones.filter(mp25).length >= AIRE_ENTERA && d.aire.estaciones.flatMap((e) => { const m = mp25(e), a = d.aire!.ayer![e.k]; return m && a !== undefined ? [[m.x, a] as const] : []; });
+    const sismos = d.sismos && !sinEmsc(d.sismos) && enDosDias(d.sismos.sismos, ahora), medido = d.medido?.estaciones ?? [];
     return {
         fuego: cambio(d.hoy?.lugares.reduce((s, x) => s + x.f, 0), d.hoy?.ayer),
         sismos: sismos ? cambio(sismos[0], sismos[1]) : undefined,
         luz: cambio(d.luz?.total, d.luz?.ayer),
         rios: cambio(d.rios?.alertas.length, d.rios?.ayer),
-        aire: aire?.length ? cambio(aire.filter(([h]) => h > norma).length, aire.filter(([, a]) => a > norma).length) : undefined,
+        aire: aire && aire.length ? cambio(aire.filter(([h]) => h > norma).length, aire.filter(([, a]) => a > norma).length) : undefined,
         temperatura: d.futura ? undefined : delTiempo(medido, "c"),
         viento: d.futura ? undefined : delTiempo(medido, "v"),
     };

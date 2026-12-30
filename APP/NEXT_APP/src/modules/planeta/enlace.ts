@@ -14,7 +14,7 @@ function epoca(t: string | null, cierre: number): Periodo | null {
 /** «#contenido», el salto para el teclado, no es una vista: no debe borrar lo elegido. */
 export const traeVista = (hash: string): boolean => hash.length < 2 || /[#&](en|antes|despues|ver)=/.test(hash);
 export function leeEnlace(hash: string, cierre: number): Vista {
-    const q = new URLSearchParams(hash.replace(/^#/, "")), m = /^(-?\d{1,2}(?:\.\d{1,4})?),(-?\d{1,3}(?:\.\d{1,4})?)$/.exec(q.get("en") ?? ""), lat = Number(m?.[1]), lon = Number(m?.[2]);
+    const q = new URLSearchParams(hash.replace(/^#/, "")), m = /^(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)$/.exec(q.get("en") ?? ""), lat = Number(m?.[1]), lon = Number(m?.[2]);
     const antes = epoca(q.get("antes"), cierre), despues = epoca(q.get("despues"), cierre), ver = q.get("ver"), bien = antes && despues && antes.a < despues.de;
     return { en: q.get("en") === "planeta" ? null : m && Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon } : INICIO.en, antes: bien ? antes : INICIO.antes, despues: bien ? despues : INICIO.despues, ver: ver === "nada" ? null : ver && VER.includes(ver) ? (ver as Id) : INICIO.ver };
 }

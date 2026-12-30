@@ -75,7 +75,7 @@ test("desde el título se pasa a otro país o a todo el mundo y se vuelve; miran
     const pedidos = await abre(page); await expect(pais(page)).toHaveValue("CL"); expect(pedidos).toEqual([]);
     await expect(pais(page).locator("optgroup").first().locator("option")).toHaveText(["Argentina", "Bolivia", "Perú"]); expect(await pais(page).locator("option").count(), "todos los países").toBeGreaterThan(200);
     await pais(page).selectOption("AR"); await expect(page.locator("h1")).toHaveText("Ahora en Argentina"); await expect(nombres(page)).toHaveText(["Fuego", "Sismos", "Alertas graves", "Temperatura", "Viento", "Lluvia"]); expect(hash(page)).toBe("#pais=AR"); expect(pedidos).toContain("/api/mapa/pais/AR");
-    await expect(page.locator(".mp-ultimo")).toContainText("De Argentina todavía no tenemos caminos cortados, aire, radiación, aguas servidas, cortes de luz ni ríos."); await expect(page.locator(".mp-ultimo")).toContainText("Esto no es una alerta oficial");
+    await expect(page.locator(".mp-ultimo")).toContainText("De Argentina todavía no tenemos caminos cortados, aire, radiación, aguas servidas, cortes de luz ni ríos."); await expect(page.locator(".mp-ultimo")).toContainText("Esto no es una alerta oficial"); await expect(page.locator(".mp-ultimo h2")).toHaveText("Lo principal");
     await pais(page).selectOption("mundo"); await expect(nombres(page)).toHaveText(["Alertas graves", "Sismos", "Caminos", "Fuego", "Temperatura", "Viento", "Lluvia"]); expect(hash(page)).toMatch(/^#mundo=/);
     await pais(page).selectOption("CL"); await expect(nombres(page)).toHaveCount(8); expect(hash(page)).toBe("");
 });
@@ -176,6 +176,14 @@ for (const ancho of [320, 390, 768, 1280]) test(`a ${ancho} px otro país y el m
     await page.setViewportSize({ width: ancho, height: 800 }); await abre(page, "#pais=AR"); await expect(ultimo(page).first()).toBeVisible(); await cabe("Argentina");
     for (const n of ["Fuego", "Viento"]) { await elige(page, n); await cabe(`Argentina, ${n}`); }
     await pais(page).selectOption("mundo"); await expect(ultimo(page).first()).toBeVisible(); await cabe("mundo"); for (const n of ["Alertas graves", "Caminos", "Fuego", "Temperatura"]) { await elige(page, n); await cabe(`mundo, ${n}`); }
+});
+
+for (const ancho of [320, 390]) test(`a ${ancho} px, lo atrasado de otro país dice de cuándo es en su línea y nada se corta`, async ({ page }) => {
+    const hasta = T - 600, tarde = <X extends Estado>(x: X): X => ({ ...x, estado: "atrasada", hasta, dice: "Este dato está atrasado." }), aguas = { ...tarde(bien("Compañía")), n: 1386, menor: 0, medio: 0, mayor: 0, ayer: 1300, redes: [{ n: "Compañía", url: "https://www.example.org/" }], paises: ["AR"], sensores: 9000, mudos: 100 };
+    const suyo: PaisAhora = { ...argentina, fuego: { ...tarde(argentina.fuego), zonas: argentina.fuego.zonas.map((z) => ({ ...z, u: hasta })) }, sismos: tarde(argentina.sismos), graves: tarde(argentina.graves), cortes: { ...tarde(argentina.cortes), mira: true, cerrados: 12, ayer: 3 }, medido: { fuente: { ...fuente, visto: hasta }, estaciones: argentina.medido.estaciones.map((x) => ({ ...x, t: hasta })) }, ambiente: { aire: { ...aguas, mayor: 148 }, radiacion: { ...aguas, medio: 0.12 }, vertidos: aguas } };
+    await page.setViewportSize({ width: ancho, height: 800 }); await abre(page, "#pais=AR", planeta, { suyo });
+    for (const [n, dice] of [["Fuego", "340 focos, hace 10 h"], ["Sismos", "1 en 24 h, hasta hace 10 h"], ["Alertas graves", "0, hace 10 h"], ["Caminos", "12 cerrados, hace 10 h"], ["Temperatura", "33° máx., hace 10 h"], ["Viento", "40 km/h máx., hace 10 h"], ["Aire", "148 µg/m³ máx., hace 10 h"], ["Radiación", "0,12 µSv/h, hace 10 h"], ["Aguas servidas", "1.386 vierten, hace 10 h"]] as const) await expect(boton(page, n).locator(".mp-cifra"), n).toHaveText(dice);
+    expect(await page.locator(".mp-nombre, .mp-cifra, .mp-cambio").evaluateAll((l) => l.filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent))).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
 test("mirando Chile también se ve un aviso de tsunami del Pacífico, y no uno que es para Alaska", async ({ page }) => {

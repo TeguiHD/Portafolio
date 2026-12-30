@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { MOVIMIENTO, sinMovimiento } from "@/lib/movimiento";
 import { sinCortes } from "@/lib/sin-cortes";
 import { campo, traeLimites, useCampo, useHoy, useSerie, type Limites } from "./datos";
-import { BAJANDO, cuando, cuandoSera, deAhora as indiceDeAhora, faltan, filasDeChile, filasDeLugar, grados, mayuscula, NOMBRES, num, uno, vigentes, type Fila, type Indicador } from "./filas";
+import { BAJANDO, cuando, cuandoSera, deAhora as indiceDeAhora, deCuando, faltan, filasDeChile, filasDeLugar, grados, mayuscula, NOMBRES, num, uno, vigentes, type Fila, type Indicador } from "./filas";
 import { Buscador, type Centro } from "./Buscador";
 import { cambiosDeChile } from "./comparado";
 import { CHILE as DE_CHILE, Donde, MUNDO as DE_TODO } from "./Donde";
@@ -69,6 +69,8 @@ const useAhora = () => useSyncExternalStore((f) => { const r = setInterval(f, 10
 
 /** Vigilancia de la calidad del agua, del DEIS: muestras de laboratorio de la Región Metropolitana y Valparaíso. */
 const MUESTRAS_DE_AGUA = "https://repositoriodeis.minsal.cl/Publicaciones/vigilancia_calidad_de_aguas.html";
+/** Va siempre a la vista: bajo lo principal o, con un lugar puesto o una línea abierta, bajo las líneas. */
+const NO_ES_ALERTA = <>Esto no es una alerta oficial. <a href="/emergencia">Qué hacer en una emergencia</a></>;
 /** Con el movimiento apagado el viento se dibuja con flechas quietas. */
 const useQuieto = () => useSyncExternalStore((f) => { const m = matchMedia("(prefers-reduced-motion: reduce)"); m.addEventListener("change", f); addEventListener(MOVIMIENTO, f); return () => { m.removeEventListener("change", f); removeEventListener(MOVIMIENTO, f); }; }, sinMovimiento, () => true);
 
@@ -80,7 +82,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
     const [tocada, setTocada] = useState<{ la: number; lo: number; id?: string; lista: boolean } | null>(null), [paises, setPaises] = useState<readonly Pais[] | null>(null);
     const tela = useRef<HTMLCanvasElement>(null), aire = useRef<HTMLCanvasElement>(null), notas = useRef<Notas | null>(null), latido = useRef<Latido | null>(null), lectura = useRef<HTMLOutputElement>(null), ajena = useRef<HTMLSpanElement>(null), como = useRef<HTMLParagraphElement>(null), sin = useRef<HTMLDivElement>(null), afuera = useRef<CallesAfuera | null>(null), cruza = useRef(() => {}), mapa = useRef<Lienzo | null>(null), viento = useRef<Viento | null>(null);
     // «Todo el mundo» vive en ./planeta. Mientras está abierto, lo de Chile queda como estaba y no se dibuja.
-    const mundo = useMundo(mapa, quieto, paises), leeMundo = mundo.lee, enMundo = useRef<Mundo["toca"] | null>(null);
+    const mundo = useMundo(mapa, quieto, paises, ahora), leeMundo = mundo.lee, enMundo = useRef<Mundo["toca"] | null>(null);
     useEffect(() => { enMundo.current = mundo.ver ? mundo.toca : null; }, [mundo.ver, mundo.toca]);
     const aChile = () => { enMundo.current = null; mundo.cierra(); };
     const limpiaChile = () => { toque.current++; setAviso(""); setCorre(false); setLugar(null); setRelave(null); setTocada(null); setFechas(null); };
@@ -316,7 +318,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
     const deZonas: Renglon[] = (zonas?.lista ?? []).map((z) => ({ id: String(z.comuna), n: z.n, dice: z.dice, al: () => alComuna(z, z.comuna) }));
     const cuenta = zonas && (zonas.lista.length === 1 ? "una comuna" : zonas.lista.length ? `${zonas.lista.length} comunas` : "ninguna comuna");
     const origen = !delMundo && ver !== "todo" && (este ? diaria && <p className="mp-origen"><a href={diaria.fuente.url} target="_blank" rel="noopener noreferrer">{diaria.fuente.n}</a>{este.de === este.a && diaria.dia !== "chile" ? `. El día va de ${diaria.dia === "lluvia" ? "8 a 8 de la mañana" : "21 a 21 horas"}` : ""}{este.a >= diaria.provisorio ? ". Lo más nuevo puede corregirse" : ""}</p>
-        : <p className="mp-origen"><a href={ORIGENES[ver].url} target="_blank" rel="noopener noreferrer">{ORIGENES[ver].n}</a>{vista?.visto ? `, ${conHora ? "calculado" : "dato de"} ${conHora ? cuando(vista.visto, ahora) : cuando(vista.visto, ahora).replace(/^a /, "")}` : ""}</p>);
+        : <p className="mp-origen"><a href={ORIGENES[ver].url} target="_blank" rel="noopener noreferrer">{ORIGENES[ver].n}</a>{vista?.visto ? `, ${conHora ? `calculado ${cuando(vista.visto, ahora)}` : `dato de ${deCuando(vista.visto, ahora)}`}` : ""}</p>);
 
     const punto = aqui && { la: aqui.la, lo: aqui.lo, z: aqui.z }, alPlaneta = (p: { la: number; lo: number }) => `/planeta#en=${escribePunto(p)}`;
     const suya = ficha && <Ficha f={ficha} ahora={ahora} alCerrar={enLista ? undefined : cierraFicha}>
@@ -327,7 +329,7 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
     const abierta = mundo.ver ? <AbiertaMundo mundo={mundo} ahora={ahora} ficha={suya} alPais={alPais} /> : actual && <>
         {actual.unidad === BAJANDO ? <p className="mp-baja">{BAJANDO}</p> : <p>{sinCortes(`${actual.cifra ?? ""} ${actual.unidad}.${actual.nota ? ` ${actual.nota}.` : ""}`.trim())}</p>}
         {cambios[actual.id] && <p>{cambios[actual.id]!.dice}</p>}
-        {ver === "fuego" && !este && <p className="mp-llama">Si ves fuego, llama al <a href="tel:132">132</a> de Bomberos. Si no contestan, al <a href="tel:130">130</a> de CONAF.</p>}
+        {ver === "fuego" && !este && <p className="mp-llama">Si el fuego está cerca, sal ahora. <a href="/emergencia#incendio">Qué hacer en un incendio</a>. Si ves fuego, llama al <a href="tel:132">132</a> de Bomberos. Si no contestan, al <a href="tel:130">130</a> de CONAF.</p>}
         {indice && !!fichaDe(indice, actual.id)?.trozos.length && <Cuando fechas={fechas} {...limitesDe(indice)} alCambiar={(f) => { setFechas(f); setPaso(0); setCorre(false); setTocada(null); }} />}
         {conHora && horas.length > 0 && <Horas horas={horas.slice(base)} paso={h - base} ahora={ahora} corre={andando} escala={rampa} alMover={(p) => { setCorre(false); setPaso(p); }} alCorrer={() => { if (!andando && paso >= ultimo) setPaso(0); setCorre(!andando); }} />}
         {este && otro && zonasAntes?.lista[0]?.juicio && <p className="mp-clave">{(["mas", "menos"] as const).map((j) => <span key={j} data-tono={CAMBIO(actual.id)[j]}>{j === "mas" ? "Más" : "Menos"} {deQue(actual.id)}</span>)}<span>que {enPeriodo(otro)}</span></p>}
@@ -358,21 +360,22 @@ export function Mapa({ contorno, centros, norma, migas, children }: Props) {
                     <p className="mp-contra-ayer" aria-hidden="true">{lineas.some((l) => l.flecha) && "contra ayer"}</p>
                     <Indicadores titulo="Qué ver en el mapa" lineas={lineas} ver={mundo.ver ?? ver} de={`${mundo.iso},${mundo.ver === null},${lugar?.la},${lugar?.lo},${paso},${fechas?.de},${fechas?.a},${mundo.tiempo?.paso}`} alElegir={mundo.ver ? (v) => mundo.ve(v as VerMundo | null) : elige}>{abierta}</Indicadores>
                     {!punto && <p className="mp-pasa"><a href="/planeta">Cuánto cambió tu lugar desde 1971</a></p>}
+                    {!(nada && !lugar) && <p className="mp-aviso">{NO_ES_ALERTA}</p>}
                 </div>
                 {nada && !lugar && <div className="mp-ultimo">
-                    <h2>Lo último</h2>
+                    <h2>Lo principal{!mundo.ver && <> en 24&nbsp;horas</>}</h2>
                     {mundo.ver ? <>{mundo.ultimos.length > 0 ? <Lista cuantas={6} que="los" abierta={enLista ? (ficha?.id ?? null) : null} ficha={suya} l={mundo.ultimos.map(({ x, de }) => ({ id: x.id, glifo: de, nivel: de === "graves" ? x.tono : undefined, n: x.titulo, chico: mayuscula(x.donde), dice: x.t === null || x.cuando ? "" : hace(x.t, ahora), al: () => { if (enLista && ficha?.id === x.id) mundo.suelta(); else { alMapa(); mundo.elige(x, "lista"); } } }))} /> : mundo.filas.some((f) => f.unidad === BAJANDO) ? <p className="mp-baja mp-espera">{BAJANDO}</p> : <p>Nada importante en 24 horas.</p>}{mundo.sin && <p>{mundo.sin}</p>}</>
                         : <>{deTodo.length > 0 ? <Lista cuantas={6} que="los" abierta={enLista ? (tocado?.id ?? null) : null} ficha={suya} l={deTodo.map((x) => ({ id: x.id, glifo: x.de, nivel: x.tono, n: x.n, chico: x.dice, dice: x.t === null ? "" : hace(x.t, ahora), al: () => alMarca(x, true) }))} /> : <p className={esperan ? "mp-baja mp-espera" : undefined}>{esperan ? BAJANDO : "Nada importante en 24 horas."}</p>}
                             {fallan.length > 0 && <p>Sin datos por ahora de {new Intl.ListFormat("es").format(fallan)}.</p>}
                             <p>De los caminos cortados en Chile todavía no hay una fuente que se pueda usar.</p></>}
                     {!mundo.ver && <p>No encontramos radiación ni agua contaminada medidas en vivo en Chile. El Ministerio de Salud publica <a href={MUESTRAS_DE_AGUA} target="_blank" rel="noopener noreferrer">muestras de agua de Santiago y Valparaíso</a>, con días de atraso.</p>}
-                    <p>Esto no es una alerta oficial. <a href="/emergencia">Qué hacer en una emergencia</a></p>
+                    <p>{NO_ES_ALERTA}</p>
                 </div>}
                 {!mundo.ver && <Suelo fondo={fondo} falta={falta} alElegir={(f) => { setFondo(f); setFalta("nada"); setAviso(""); }} />}
             </div>
             <div className="mp-lado">
                 <div className="mp-marco">
-                    <canvas ref={tela} className="mp-tela" tabIndex={0} role="application" aria-label={`Mapa de ${nombre}: ${nada ? "lo último" : (mundo.ver ? NOMBRES_MUNDO[mundo.ver as VerMundo] : NOMBRES[ver as Indicador]).toLowerCase()}. Flechas para moverse, más y menos para acercar, Intro para elegir el centro.`} />
+                    <canvas ref={tela} className="mp-tela" tabIndex={0} role="application" aria-label={`Mapa de ${nombre}: ${nada ? "lo principal" : (mundo.ver ? NOMBRES_MUNDO[mundo.ver as VerMundo] : NOMBRES[ver as Indicador]).toLowerCase()}. Flechas para moverse, más y menos para acercar, Intro para elegir el centro.`} />
                     <canvas ref={aire} className="mp-aire" aria-hidden="true" />
                     <output ref={lectura} className="mp-lectura" aria-hidden="true" />
                     <div className="mp-zoom"><button type="button" onClick={() => mapa.current?.acerca(1)} aria-label="Acercar">+</button><button type="button" onClick={() => mapa.current?.acerca(-1)} aria-label="Alejar">−</button></div>

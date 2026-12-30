@@ -40,7 +40,7 @@ export default function Pagina() {
             <main className="pagina-mapa">
                 <Mapa contorno={chile as never} centros={centros as never} norma={NORMA_24H.mp25.limite} migas={<Breadcrumbs trail={trail} />}>
                     <p>Esto no es una alerta oficial y puede faltar un incendio. Las evacuaciones las avisa <a href="https://senapred.cl/">SENAPRED</a>. El mapa no dice hacia dónde avanzará el fuego: <a href="/decisiones#no-pasaron">por qué</a>.</p>
-                    <p>Tu ubicación se usa en tu equipo y esta página no la manda.</p>
+                    <p>Tu ubicación exacta no se manda: el mapa pide los cuadros que la rodean, de cerca de un kilómetro.</p>
                     <details>
                         <summary>Fuentes de todo el mundo</summary>
                         <dl>

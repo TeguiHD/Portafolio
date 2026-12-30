@@ -38,17 +38,33 @@ const red = (r: { usgs?: unknown; emsc?: unknown }): Pedir => async (url) => { c
 const PRIMERO = Date.UTC(2026, 11, 29, 12, 42, 26);
 
 test("sismos: manda el CSN, el USGS solo agrega los que faltan y ninguno sale dos veces", async () => {
-    const s = await pedirSismos(red({ emsc, usgs: usgs([{ mag: 3.4, ms: PRIMERO + 4000, la: -23.3, lo: -67.3 }, { mag: 4.1, ms: PRIMERO - 9e6, la: -33, lo: -72 }]) }), () => AHORA)();
+    const { l: s, emsc: hasta } = await pedirSismos(red({ emsc, usgs: usgs([{ mag: 3.4, ms: PRIMERO + 4000, la: -23.3, lo: -67.3 }, { mag: 4.1, ms: PRIMERO - 9e6, la: -33, lo: -72 }]) }), () => AHORA)();
     expect(s.filter((x) => Math.abs(x.la + 23.23) < 0.2), "el mismo sismo en los dos").toHaveLength(1);
     expect(s[0]).toMatchObject({ m: 3, k: 250, s: "CSN", t: aMinuto(PRIMERO) }); expect(s.find((x) => x.m === 4.1)).toMatchObject({ s: "USGS" });
-    expect(s.map((x) => x.t)).toEqual(s.map((x) => x.t).toSorted((a, b) => b - a)); expect(s.some((x) => x.la === -38.33), "Neuquén, a unos 200 km de la frontera").toBe(false);
+    expect(s.map((x) => x.t)).toEqual(s.map((x) => x.t).toSorted((a, b) => b - a)); expect(s.some((x) => x.la === -38.33), "Neuquén, a unos 200 km de la frontera").toBe(false); expect(hasta).toBe(MIN);
 });
 test("sismos: con una de las dos basta, y sin ninguna es una falla y no «ningún sismo»", async () => {
     const uno = usgs([{ mag: 4.1, ms: PRIMERO, la: -33, lo: -72 }]);
-    expect((await pedirSismos(red({ usgs: uno }), () => AHORA)()).map((x) => x.s)).toEqual(["USGS"]); expect((await pedirSismos(red({ emsc }), () => AHORA)()).filter((x) => x.s === "CSN")).toHaveLength(5);
+    const { l: solo, emsc: sin } = await pedirSismos(red({ usgs: uno }), () => AHORA)(); expect(solo.map((x) => x.s)).toEqual(["USGS"]); expect(sin, "nunca contestó: no se sabe desde cuándo falta").toBeNull(); expect((await pedirSismos(red({ emsc }), () => AHORA)()).l.filter((x) => x.s === "CSN")).toHaveLength(5);
     await expect(pedirSismos(red({}), () => AHORA)()).rejects.toThrow();
     // Una lista vacía del EMSC no borra lo del USGS.
-    expect(await pedirSismos(red({ usgs: uno, emsc: { features: [] } }), () => AHORA)()).toHaveLength(1);
+    expect((await pedirSismos(red({ usgs: uno, emsc: { features: [] } }), () => AHORA)()).l).toHaveLength(1);
+});
+test("sismos: si el EMSC deja de contestar quedan los que ya había entregado, y se sabe hasta cuándo", async () => {
+    const nuevo = { mag: 4.6, ms: AHORA + 18e5, la: -33, lo: -72 }, mismo = { mag: 3.4, ms: PRIMERO + 4000, la: -23.3, lo: -67.3 }, U = usgs([nuevo, mismo]), antes = await pedirSismos(red({ emsc, usgs: usgs([mismo]) }), () => AHORA)(), csn = antes.l.filter((x) => x.s !== "USGS"), luego = AHORA + 36e5;
+    for (const r of [red({ usgs: U }), red({ usgs: U, emsc: { features: [] } })]) {
+        const x = await pedirSismos(r, () => luego)(antes);
+        expect(x.l.filter((y) => y.s !== "USGS")).toEqual(csn); expect(x.l[0], "lo nuevo del USGS entra").toMatchObject({ m: 4.6, s: "USGS" }); expect(x.l.filter((y) => Math.abs(y.la + 23.23) < 0.2), "el que ya estaba no sale dos veces").toHaveLength(1); expect(x.emsc).toBe(MIN);
+        // Dos caídas seguidas no corren la hora ni duplican nada.
+        const z = await pedirSismos(r, () => luego + 6e5)(x); expect(z.l).toEqual(x.l); expect(z.emsc).toBe(MIN);
+    }
+    // A la semana ya no hablan de esta semana; y cuando el EMSC vuelve, manda lo suyo.
+    expect((await pedirSismos(red({ usgs: U }), () => AHORA + 8 * 864e5)(antes)).l).toEqual([]); expect(await pedirSismos(red({ emsc, usgs: usgs([mismo]) }), () => AHORA)({ l: [], emsc: null })).toEqual(antes);
+    // Sin el USGS y sin nada nuevo del EMSC no hay lista que entregar: la reserva deja la anterior con su falla.
+    await expect(pedirSismos(red({ emsc: { features: [] } }), () => luego)(antes)).rejects.toThrow();
+});
+test("sismos: un EMSC que contesta con la lista detenida también falta, desde su último sismo", async () => {
+    const x = await pedirSismos(red({ emsc, usgs: usgs([]) }), () => AHORA + 7 * 36e5)(); expect(x.emsc).toBe(x.l[0]!.t); expect((await pedirSismos(red({ emsc, usgs: usgs([]) }), () => AHORA + 4 * 36e5)()).emsc, "cuatro horas de calma son normales").toBe(MIN + 240);
 });
 
 test("lo que llega casi junto se aplica en un solo cambio y en orden; lo que llega después, aparte; al cerrar no se aplica nada", async () => {

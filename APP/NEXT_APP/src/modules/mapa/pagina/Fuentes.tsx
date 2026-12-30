@@ -1,15 +1,16 @@
 import type { Minuto } from "../tipos";
 import type { Recibido } from "./datos";
-import { NOMBRES, type Datos } from "./filas";
-import { ORIGENES, REVISIONES, type Medida } from "./fuentes";
+import { AIRE_ENTERA, NOMBRES, type Datos } from "./filas";
+import { ORIGENES, REVISIONES, vistoDe, type Medida } from "./fuentes";
 import { Glifo } from "./Glifo";
 import { hace } from "./marcas";
+import { mp25 } from "./pinturas";
 
 /** Quién mide cada cosa, cada cuánto se le pregunta y de cuándo es lo último que entregó. */
 export function Fuentes({ d, ahora }: { d: Datos & Recibido; ahora: Minuto }) {
     const visto = (k: Medida): string => {
-        const f = k === "medido" ? d.medido?.fuente : k === "tiempo" ? d.tiempo?.fuente : k === "fuego" ? d.hoy?.fuentes.focos : d[k]?.fuente, llego = k === "fuego" ? d.hoy : k === "medido" ? d.medido : k === "tiempo" ? d.tiempo : d[k];
-        return llego === undefined ? "" : f?.visto ? hace(f.visto, ahora) : "sin datos";
+        const t = vistoDe(k, d), corta = k === "aire" && !!d.aire && d.aire.estaciones.filter(mp25).length < AIRE_ENTERA;
+        return t === undefined ? "" : t ? `${corta ? "incompleto, " : ""}${hace(t, ahora)}` : "sin datos";
     };
     return (
         <table className="mp-fuentes">

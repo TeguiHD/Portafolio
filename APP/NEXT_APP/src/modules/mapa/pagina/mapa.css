@@ -52,13 +52,16 @@
 .mp-lineas h2 > button { display: grid; grid-template-columns: 20px auto minmax(0, 1fr) var(--mp-dif); align-items: center; gap: 0 10px; width: 100%; min-height: 50px; padding: 5px 0; border: 0; background: none; color: var(--txt); font: inherit; text-align: left; cursor: pointer; } .mp-lineas h2 > button:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; border-radius: 6px; }
 @media (hover: hover) { .mp-lineas h2 > button:hover .mp-nombre { text-decoration: underline; text-underline-offset: 4px; } }
 .mp-nombre { font-size: 17px; font-weight: 600; line-height: 1.25; white-space: nowrap; } [data-abierta] .mp-nombre { font-weight: 800; }
-.mp-cifra { overflow: hidden; color: var(--mut); font-size: 14.5px; line-height: 1.35; text-align: right; text-overflow: ellipsis; white-space: nowrap; } .mp-cifra b { color: var(--txt); font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+/* Lo que no cabe baja de renglón: cortada, la línea perdía justo lo último, que es de hace cuánto es el dato. */
+.mp-cifra { color: var(--mut); font-size: 14.5px; line-height: 1.35; text-align: right; } .mp-cifra b { color: var(--txt); font-size: 19px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .mp-cambio { display: inline-flex; align-items: center; justify-content: flex-end; gap: 5px; color: var(--mut); font-size: 14.5px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; } .mp-cambio svg { flex: none; width: 10px; height: 10px; fill: currentcolor; } .mp-cambio[data-tono="mal"] { color: var(--mp-sube); } .mp-cambio[data-tono="bien"] { color: var(--mp-baja-c); }
 .mp-cifra b[data-nueva] { animation: mp-nueva 1.6s ease-out; border-radius: 4px; } @keyframes mp-nueva { from { background: color-mix(in srgb, var(--acento) 45%, transparent); } }
 .mp-baja { color: var(--mut); animation: mp-baja .01s .6s backwards; } @keyframes mp-baja { from { visibility: hidden; } }
 @media (prefers-reduced-motion: reduce) { .mp-cifra b[data-nueva] { animation: none; } } html[data-pausa] .mp-cifra b[data-nueva] { animation: none; }
 
 .mp-pasa { margin: 0; } .mp-pasa a { display: inline-flex; align-items: center; min-height: 48px; color: var(--acento); font-size: 15.5px; font-weight: 650; text-decoration: none; } @media (hover: hover) { .mp-pasa a:hover { text-decoration: underline; text-underline-offset: 4px; } }
+
+.mp-aviso { margin: 8px 0 0; color: var(--mut); font-size: 15.5px; line-height: 1.45; } .mp-aviso a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Lo que se sabe de la línea abierta. */
 .mp-abierta { padding: 0 0 18px; } :is(.mp-abierta, .mp-ultimo) > p { margin: 8px 0 0; color: var(--mut); font-size: 15.5px; line-height: 1.45; } .mp-abierta > p:first-child { margin-top: 0; color: var(--txt); } :is(.mp-abierta, .mp-ultimo) > p b { color: var(--txt); } :is(.mp-abierta, .mp-ultimo) > p a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
@@ -126,7 +129,7 @@
   .mp-cuando fieldset { gap: 0 16px; } .mp-cuando fieldset .mp-larga { position: absolute; width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .mp-contra legend { float: none; margin: 0; line-height: 1.6; }
   .mp-sin { padding: 8px var(--margen); font-size: 13.5px; }
 }
-@media (max-width: 359px) { .mp-datos:not([data-solas]) { --mp-dif: 3.8em; } .mp-aqui span { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); } .mp-aqui { width: 44px; } .mp-cuando fieldset { gap: 0 10px; } .mp-cuando fieldset span { font-size: 14.5px; } .viva .mp-titulo h1, .mp-pais { font-size: 20px; } .mp-pais select, .mp-pais::after { padding-right: 26px; } }
+@media (max-width: 359px) { .mp-datos:not([data-solas]) { --mp-dif: 3.8em; } .mp-nombre { max-width: 7.1em; font-size: 15px; white-space: normal; } .mp-aqui span { position: absolute; width: 1px; height: 1px; min-width: 0; overflow: hidden; clip-path: inset(50%); } .mp-aqui { width: 44px; } .mp-cuando fieldset { gap: 0 10px; } .mp-cuando fieldset span { font-size: 14.5px; } .viva .mp-titulo h1, .mp-pais { font-size: 20px; } .mp-pais select, .mp-pais::after { padding-right: 26px; } }
 /* Mientras llega la lista se guarda su lugar. */
 .mp-espera { min-height: 330px; }
 /* Un trozo del mismo mapa con cada fondo (scripts/capturas-fondos.mjs). */

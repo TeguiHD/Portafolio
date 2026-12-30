@@ -2,11 +2,11 @@
 import type { EstacionPais, Estado, PaisAhora } from "../../planeta/tipos";
 import type { Minuto } from "../../tipos";
 import { cambio, delTiempo } from "../comparado";
-import { BAJANDO, cuandoSera, desde, grados, hace, mayuscula, num } from "../filas";
+import { BAJANDO, conEdad, cuandoSera, deCuando, desde, grados, hace, mayuscula, num } from "../filas";
 import { lee, type Campo } from "../malla";
 import type { Lecturas } from "../../ambiente/resumen";
 import { DE_AMBIENTE, filaDeAmbiente } from "./ambiente";
-import { deCorte, deGrave, deSismo, deZona, fecha, lluvia, magnitud, SIN_RESPUESTA, type FilaMundo, type Item, type VerMundo } from "./filas";
+import { deCorte, deGrave, deSismo, deZona, edadDe, fecha, lluvia, magnitud, SIN_RESPUESTA, type FilaMundo, type Item, type VerMundo } from "./filas";
 
 type Suyas = Exclude<VerMundo, (typeof DE_AMBIENTE)[number]>;
 const METAR = "https://aviationweather.gov/data/metar/", ORIGEN: Record<Suyas, FilaMundo["origen"]> = {
@@ -42,28 +42,29 @@ export function filasDePais(p: PaisAhora | null | undefined, ahora: Minuto, vien
     const arma = (id: "fuego" | "sismos" | "cortes" | "graves", e: Estado | undefined, llena: () => Omit<FilaMundo, "id" | "origen" | "hasta" | "aviso">): FilaMundo => {
         if (!e || e.estado === "sin-dato") return vacia(id, e?.dice ?? (p === null ? SIN_RESPUESTA : ""));
         const f = llena();
-        return { id, ...f, nota: e.estado === "atrasada" && e.hasta !== null ? `Dato de ${fecha(e.hasta, ahora).replace(/^a /, "")}. ${f.nota}` : f.nota, aviso: e.dice, origen: { ...ORIGEN[id], n: e.fuente || ORIGEN[id].n }, hasta: e.hasta };
+        return { id, ...f, corta: id === "fuego" ? f.corta : edadDe(id, f.corta, e.hasta, ahora), nota: e.estado === "atrasada" && e.hasta !== null ? `Dato de ${deCuando(e.hasta, ahora)}. ${f.nota}` : f.nota, aviso: e.dice, origen: { ...ORIGEN[id], n: e.fuente || ORIGEN[id].n }, hasta: e.hasta };
     };
-    /** «a 45 km de Rosario, Argentina»: mirando Argentina, el país sobra. */
-    const sin = (s: string) => (p ? s.replace(`, ${p.nombre}`, "") : s), aqui = (x: Item): Item => ({ ...x, n: sin(x.n), chico: sin(x.chico), donde: sin(x.donde) });
+    /** «a 45 km de Rosario, Argentina»: mirando Argentina, el país sobra. En «en Brasil, Perú y 9 países más» no: cambiaría la cuenta. */
+    const sin = (s: string) => (p && !/^en /i.test(s) ? s.replace(`, ${p.nombre}`, "") : s), aqui = (x: Item): Item => ({ ...x, n: sin(x.n), chico: sin(x.chico), donde: sin(x.donde) });
     const l = p?.medido.estaciones ?? [], hasta = p?.medido.fuente.visto ?? null;
     const tiempo = (id: DelTiempo): FilaMundo => {
         const futura = viene?.id === id ? viene : null, son = l.flatMap((x) => (futura ? prevista(id, x, futura.campo, futura.hora, ahora) : medida(id, x, ahora)) ?? []).sort((a, b) => b.v - a.v), alta = son[0], baja = son.at(-1), miden = futura ? l.length : l.filter((x) => id !== "viento" || x.v !== null).length;
         if (!p || !l.length) return vacia(id, p ? "Ningún aeropuerto informa ahora. El mapa muestra el pronóstico." : p === null ? SIN_RESPUESTA : "");
         const base = { id, origen: futura ? { n: "Pronóstico GFS de la NOAA", url: "https://www.nco.ncep.noaa.gov/pmb/products/gfs/" } : ORIGEN[id], hasta: futura ? null : hasta, aviso: "", items: son.map(({ v: _, ...x }) => x), regla: futura ? `Pronóstico para ${cuandoSera(futura.hora, ahora)}` : "Medido en", cuantos: futura ? "" : `${num(miden)} ${miden === 1 ? "aeropuerto" : "aeropuertos"}` };
-        if (id === "lluvia") return { ...base, cifra: num(son.length), unidad: futura ? "ciudades con lluvia" : `de ${num(miden)} aeropuertos con lluvia o nieve`, nota: "", corta: futura ? "ciudades" : son.length === 1 ? "lugar" : "lugares" };
+        if (id === "lluvia") return { ...base, cifra: num(son.length), unidad: futura ? "ciudades con lluvia" : `de ${num(miden)} aeropuertos con lluvia o nieve`, nota: "", corta: futura ? "ciudades" : conEdad(son.length === 1 ? "lugar" : "lugares", hasta, ahora) };
         if (!alta || !baja) return vacia(id, "");
-        if (id === "temperatura") return { ...base, cifra: grados(alta.v), unidad: `en ${alta.n}`, nota: alta === baja ? "" : `Lo más bajo, ${grados(baja.v)} en ${baja.n}`, corta: "máx.", flecha: futura ? undefined : delTiempo(l, "c") };
-        return { ...base, cifra: num(Math.round(alta.v)), unidad: `km/h en ${alta.n}`, nota: "", corta: "km/h máx.", flecha: futura ? undefined : delTiempo(l, "v") };
+        const corta = (s: string) => (futura ? s : conEdad(s, alta.t, ahora));
+        if (id === "temperatura") return { ...base, cifra: grados(alta.v), unidad: `en ${alta.n}`, nota: alta === baja ? "" : `Lo más bajo, ${grados(baja.v)} en ${baja.n}`, corta: corta("máx."), flecha: futura ? undefined : delTiempo(l, "c") };
+        return { ...base, cifra: num(Math.round(alta.v)), unidad: `km/h en ${alta.n}`, nota: "", corta: corta("km/h máx."), flecha: futura ? undefined : delTiempo(l, "v") };
     };
     const filas = [
         arma("fuego", p?.fuego, () => {
             const f = p!.fuego;
-            return { cifra: num(f.total), unidad: f.total === 1 ? "foco de calor en 24 horas" : "focos de calor en 24 horas", nota: f.zonas[0] ? `Donde hay más, ${sin(f.zonas[0].d)}` : "El satélite no vio fuego", corta: f.total === 1 ? "foco" : "focos", items: f.zonas.map((z) => aqui(deZona(z, ahora))), regla: "Donde hay más", cuantos: "", flecha: cambio(f.total, f.ayer) };
+            return { cifra: num(f.total), unidad: f.total === 1 ? "foco de calor en 24 horas" : "focos de calor en 24 horas", nota: f.zonas[0] ? `Donde hay más, ${sin(f.zonas[0].d)}` : "El satélite no vio fuego", corta: conEdad(f.total === 1 ? "foco" : "focos", f.zonas.length ? Math.max(...f.zonas.map((z) => z.u)) : f.hasta, ahora), items: f.zonas.map((z) => aqui(deZona(z, ahora))), regla: "Donde hay más", cuantos: "", flecha: cambio(f.total, f.ayer) };
         }),
         arma("sismos", p?.sismos, () => {
             const { dia, ayer, lista } = p!.sismos, m = lista[0];
-            return { cifra: num(dia), unidad: `${dia === 1 ? "sismo" : "sismos"} en 24 horas`, nota: m ? `El mayor de la semana fue de ${magnitud(m)}, ${sin(m.d)}, ${fecha(m.t, ahora)}` : "Ninguno en la semana", corta: "en 24 h", items: lista.map((s) => aqui(deSismo(s, ahora))), regla: "En 7 días", cuantos: lista.length === 1 ? "un sismo" : `${num(lista.length)} sismos`, flecha: cambio(dia, ayer) };
+            return { cifra: num(dia), unidad: `${dia === 1 ? "sismo" : "sismos"} en 24 horas`, nota: m ? `El mayor de la semana fue de ${magnitud(m)}, ${sin(m.d)}, ${fecha(m.t, ahora)}` : "Ninguno en la semana", corta: "en 24\u00a0h", items: lista.map((s) => aqui(deSismo(s, ahora))), regla: "En 7 días", cuantos: lista.length === 1 ? "un sismo" : `${num(lista.length)} sismos`, flecha: cambio(dia, ayer) };
         }),
         // Lo que ese país no publica no lleva una línea vacía: se nombra al final.
         ...(p && !p.cortes.mira ? [] : [arma("cortes", p?.cortes, () => {
@@ -72,7 +73,7 @@ export function filasDePais(p: PaisAhora | null | undefined, ahora: Minuto, vien
         })]),
         arma("graves", p?.graves, () => {
             const g = p!.graves.lista, items = g.map((x) => aqui(deGrave(x, ahora)));
-            return { cifra: num(g.length), unidad: g.length === 1 ? "hecho en naranjo o rojo" : "hechos en naranjo o rojo", nota: items[0] ? `${items[0].n}, ${items[0].donde}` : "GDACS no tiene nada en esos niveles", corta: "", items, regla: "", cuantos: "" };
+            return { cifra: num(g.length), unidad: g.length === 1 ? "hecho en naranjo o rojo" : "hechos en naranjo o rojo", nota: items[0] ? `${items[0].n}, ${items[0].donde}` : "Ahora no hay nada en esos niveles", corta: "", items, regla: "", cuantos: "" };
         }),
         tiempo("temperatura"), tiempo("viento"), tiempo("lluvia"),
         ...(p ? DE_AMBIENTE.flatMap((q) => filaDeAmbiente(q, p.ambiente?.[q], lecturas, p.iso, ahora) ?? []) : []),

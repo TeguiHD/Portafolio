@@ -6,7 +6,7 @@ import type { Estado, Grave, Magnitud, Planeta, SismoMundo, TiempoPlaneta } from
 import type { Zona } from "../../planeta/paquete";
 import { perezoso } from "../arranque";
 import { cambio, enDosDias, type Flecha } from "../comparado";
-import { BAJANDO, cuando, cuandoSera, deAhora, grados, mayuscula, num, uno } from "../filas";
+import { BAJANDO, conEdad, cuando, cuandoSera, deAhora, deCuando, grados, mayuscula, num, uno } from "../filas";
 import { lee, type Campo } from "../malla";
 import type { Lecturas } from "../../ambiente/resumen";
 import { DE_AMBIENTE, filaDeAmbiente } from "./ambiente";
@@ -62,6 +62,8 @@ const DIA_MES = perezoso(() => new Intl.DateTimeFormat("es-CL", { day: "numeric"
 /** Pasada una semana, «el jueves» ya no se sabe cuál es. */
 export const fecha = (m: Minuto, ahora: Minuto) => (ahora - m < 6 * 1440 ? cuando(m, ahora) : `el ${DIA_MES().format(m * 6e4)}`);
 
+/** Lo contado en 24 horas vale hasta el último dato; lo demás es de entonces. */
+export const edadDe = (id: VerMundo, corta: string, hasta: Minuto | null, ahora: Minuto) => conEdad(corta, hasta, ahora, id === "sismos" ? "hasta " : "");
 /** «6,1», o «6,1 o 6,5» si las fuentes difieren. */
 export const magnitud = (s: SismoMundo) => [...new Set([s.m, ...(s.otras ?? []).map((o) => o.m)].map(uno))].join(" o ");
 const firmas = (l: readonly Magnitud[]) => l.map((x) => `${uno(x.m)} según ${x.s}`).join(", ");
@@ -110,7 +112,7 @@ export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiem
         if (!e || e.estado === "sin-dato") return { ...base, cifra: null, unidad: p === undefined ? BAJANDO : "Sin datos por ahora", nota: "", corta: "", items: [], regla: "", cuantos: "", aviso: e?.dice ?? (p === null ? SIN_RESPUESTA : p ? SIN_CORTES : ""), hasta: null };
         const f = llena();
         // Lo atrasado se dice en la fila, no solo al abrirla.
-        return { ...base, ...f, nota: e.estado === "atrasada" && e.hasta !== null ? `Dato de ${fecha(e.hasta, ahora).replace(/^a /, "")}. ${f.nota}` : f.nota, aviso: e.dice, origen: { n: e.fuente || ORIGEN[id].n, url: id === "graves" && e.respaldo ? ORIGEN.sismos.url : ORIGEN[id].url }, hasta: e.hasta };
+        return { ...base, ...f, corta: edadDe(id, f.corta, e.hasta, ahora), nota: e.estado === "atrasada" && e.hasta !== null ? `Dato de ${deCuando(e.hasta, ahora)}. ${f.nota}` : f.nota, aviso: e.dice, origen: { n: e.fuente || ORIGEN[id].n, url: id === "graves" && e.respaldo ? ORIGEN.sismos.url : ORIGEN[id].url }, hasta: e.hasta };
     };
     return [
         arma("graves", p?.graves, () => {
@@ -125,7 +127,7 @@ export function filasDelMundo(p: Planeta | null | undefined, ahora: Minuto, tiem
             const l = p!.sismos.lista, items = l.map((s) => deSismo(s, ahora)), m = l[0], [hoy, ayer] = enDosDias(l, ahora);
             return {
                 cifra: num(hoy), unidad: `${hoy === 1 ? "sismo" : "sismos"} de 4,5 o más en 24 horas`, nota: m ? `El mayor de la semana fue de ${magnitud(m)}, ${m.d}, ${fecha(m.t, ahora)}` : "",
-                corta: "en 24 h", flecha: cambio(hoy, ayer), items, regla: "De magnitud 4,5 o más en 7 días", cuantos: l.length === 1 ? "un sismo" : `${num(l.length)} sismos`,
+                corta: "en 24\u00a0h", flecha: cambio(hoy, ayer), items, regla: "De magnitud 4,5 o más en 7 días", cuantos: l.length === 1 ? "un sismo" : `${num(l.length)} sismos`,
             };
         }),
         arma("cortes", p?.cortes, () => {

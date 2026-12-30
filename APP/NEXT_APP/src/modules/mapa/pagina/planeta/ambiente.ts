@@ -4,7 +4,7 @@ import type { Que } from "../../ambiente/tipos";
 import type { Minuto } from "../../tipos";
 import { perezoso } from "../arranque";
 import { cambio, type Flecha } from "../comparado";
-import { hace, mayuscula, num } from "../filas";
+import { conEdad, hace, mayuscula, num } from "../filas";
 import type { FilaMundo, Item } from "./filas";
 
 export const DE_AMBIENTE = ["aire", "radiacion", "vertidos"] as const satisfies readonly Que[];
@@ -45,15 +45,15 @@ export function filaDeAmbiente(que: Que, r: Resumen | undefined, l: Lecturas | n
     const en = iso ? "" : ` en ${r.paises.length} países`, tope = items.length > EN_LISTA ? EN_LISTA : undefined, faltaLista = l === null ? "La lista no se pudo bajar. Se vuelve a pedir sola." : "";
     const estaciones = `${num(r.n)} ${r.n === 1 ? "estación" : "estaciones"}${en}`;
     if (que === "vertidos") return {
-        ...comun, aviso: [r.dice, faltaLista].filter(Boolean).join(" "), cifra: num(r.n), corta: r.n === 1 ? "vierte" : "vierten", unidad: `${r.n === 1 ? "desagüe vierte" : "desagües vierten"} aguas servidas a un río o al mar`, nota: `Hay ${num(r.sensores ?? 0)} con sensor y ${num(r.mudos ?? 0)} están sin señal`,
+        ...comun, aviso: [r.dice, faltaLista].filter(Boolean).join(" "), cifra: num(r.n), corta: conEdad(r.n === 1 ? "vierte" : "vierten", r.hasta, ahora), unidad: `${r.n === 1 ? "desagüe vierte" : "desagües vierten"} aguas servidas a un río o al mar`, nota: `Hay ${num(r.sensores ?? 0)} con sensor y ${num(r.mudos ?? 0)} están sin señal`,
         flecha: cambio(r.n, r.ayer), items, tope, regla: tope ? "Los que empezaron hace menos" : "Del más reciente al más antiguo", cuantos: "", fuera: "Solo lo publica Inglaterra. El sensor avisa si un desagüe vierte, no cuánto ni si el agua quedó contaminada.",
     };
     if (que === "aire") return {
-        ...comun, aviso: [r.dice, faltaLista].filter(Boolean).join(" "), cifra: num(Math.round(r.mayor!)), corta: "µg/m³ máx.", unidad: "µg/m³ de polvo fino, la medición más alta", nota: "Promedio de una hora", flecha: cambio(r.mayor, r.ayer),
+        ...comun, aviso: [r.dice, faltaLista].filter(Boolean).join(" "), cifra: num(Math.round(r.mayor!)), corta: conEdad("µg/m³ máx.", r.hasta, ahora), unidad: "µg/m³ de polvo fino, la medición más alta", nota: "Promedio de una hora", flecha: cambio(r.mayor, r.ayer),
         items, tope, regla: tope ? "Las más altas de" : "Medido en", cuantos: estaciones, fuera: "No dice si es bueno o malo: cada país tiene su propia norma y la calcula distinto.",
     };
     return {
-        ...comun, aviso: [r.dice, faltaLista].filter(Boolean).join(" "), cifra: DOS().format(r.medio!), corta: "µSv/h", unidad: "µSv/h en la estación del medio", nota: `La más baja mide ${DOS().format(r.menor!)} y la más alta, ${DOS().format(r.mayor!)}`,
+        ...comun, aviso: [r.dice, faltaLista].filter(Boolean).join(" "), cifra: DOS().format(r.medio!), corta: conEdad("µSv/h", r.hasta, ahora), unidad: "µSv/h en la estación del medio", nota: `La más baja mide ${DOS().format(r.menor!)} y la más alta, ${DOS().format(r.mayor!)}`,
         flecha: deRadiacion(r.medio, r.ayer), items, tope, regla: tope && conAyer ? "Las que más cambiaron desde ayer, de" : "Medido en", cuantos: estaciones, fuera: "El nivel natural depende de la altura y del suelo, y cambia con la lluvia y la nieve: no sirve para comparar un lugar con otro.",
     };
 }

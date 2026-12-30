@@ -66,7 +66,7 @@ const ESCALAS: Partial<Record<DeTiempo, Escala>> = {
     lluvia: { rampa: RAMPA_LLUVIA, desde: 0, hasta: 40, marcas: [0, 10, 20, 30, 40], unidad: " mm" },
 };
 /** Lo que hace falta para ver el mundo en el mapa de siempre. Mientras `ver` es null solo mira si hay un aviso de tsunami. */
-export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean, paises: readonly Pais[] | null): Mundo {
+export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean, paises: readonly Pais[] | null, /** El minuto que corre: lo que no se renueva envejece a la vista. */ ahora: Minuto): Mundo {
     const [ver, setVer] = useState<VerMundoTodo | null>(null), [iso, setIso] = useState<string | null>(null), [en, setEn] = useState<{ la: number; lo: number; z?: number; gps?: number; n?: string; id?: string } | null>(null), [desde, setDesde] = useState<Desde>("mapa"), [tarde, setTarde] = useState(false);
     const lecturas = useLecturas(esDeAmbiente(ver) ? ver : null);
     const datos = usePlaneta((ver !== null && (!iso || ver === "fuego")) || tarde), suyo = usePais(ver === null ? null : iso), pais = useMemo(() => paises?.find((p) => p.iso === iso) ?? null, [paises, iso]);
@@ -86,8 +86,8 @@ export function useMundo(mapa: RefObject<Lienzo | null>, quieto: boolean, paises
     }, [andando, conTiempo, ultimo]);
     // La fila que se mira y su lista son de la hora elegida; las demás, de ahora.
     const viene = useMemo(() => (iso && conTiempo && cual && campo ? { id: conTiempo, campo, hora: horas[cual]! } : null), [iso, conTiempo, cual, campo, horas]);
-    const filas = useMemo(() => (!ver ? [] : iso ? filasDePais(suyo, ahoraMin(), viene, lecturas) : filasDelMundo(datos, ahoraMin(), pronostico, undefined, lecturas).map((f) => (f.id === conTiempo && cual ? filasDelMundo(datos, ahoraMin(), pronostico, base + cual).find((x) => x.id === f.id)! : f))), [ver, iso, suyo, viene, datos, lecturas, pronostico, base, conTiempo, cual]);
-    const fila = filas.find((f) => f.id === ver), ultimos = useMemo(() => (ver === "todo" ? loUltimo(filas, ahoraMin()) : []), [ver, filas]), items = ver === "todo" ? ultimos.map((u) => u.x) : fila?.items;
+    const filas = useMemo(() => (!ver ? [] : iso ? filasDePais(suyo, ahora, viene, lecturas) : filasDelMundo(datos, ahora, pronostico, undefined, lecturas).map((f) => (f.id === conTiempo && cual ? filasDelMundo(datos, ahora, pronostico, base + cual).find((x) => x.id === f.id)! : f))), [ahora, ver, iso, suyo, viene, datos, lecturas, pronostico, base, conTiempo, cual]);
+    const fila = filas.find((f) => f.id === ver), ultimos = useMemo(() => (ver === "todo" ? loUltimo(filas, ahora) : []), [ver, filas, ahora]), items = ver === "todo" ? ultimos.map((u) => u.x) : fila?.items;
     // El enlace lleva el punto y no el nombre: al abrirlo, vale lo que haya ahí. Un ciclón pudo moverse.
     const punto = en?.z ? (en as Punto) : null, elegido = en && !en.z && items ? (items.find((x) => x.id === en.id) ?? itemCerca(items, (x) => km(en.la, en.lo, x.la, x.lo), ver === "graves" ? 300 : iso ? 25 : 60)) : null;
     const hecho0 = iso ? (suyo?.hecho ?? null) : (datos?.hecho ?? null), ficha = elegido ? fichaDeItem(elegido, { id: ver === "todo" ? ultimos.find((u) => u.x === elegido)!.de : (ver as VerMundo) }, hecho0) : null;

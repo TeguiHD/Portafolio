@@ -4,6 +4,7 @@ import { gunzipSync } from "node:zlib";
 import { esArchivo } from "../../src/modules/planeta/archivos";
 import indice from "../../src/modules/planeta/datos/indice.json" with { type: "json" };
 import { escribeEnlace, INICIO, leeEnlace, traeVista } from "../../src/modules/planeta/enlace";
+import { escribePunto } from "../../src/modules/mapa/pagina/enlace";
 import type { Indice } from "../../src/modules/planeta/lector/csv";
 import { abre, porAnio, porAnioParejo, estaciones, tesela } from "../../src/modules/planeta/lector/lector";
 import { busca, coordenadas, enChile, escrito, nombreDe, resuelve, type Lista } from "../../src/modules/planeta/lugares";
@@ -81,6 +82,9 @@ test("el enlace va y vuelve, y uno roto abre la vista de siempre", () => {
     expect(leeEnlace(escribeEnlace({ ...v, en: null }), 2025).en).toBeNull();
     expect(["", "#", "#en=1,2", "#antes=1951-1980&despues=2013-2022", "#contenido", "#pl-bajar"].map(traeVista)).toEqual([true, true, true, true, false, false]);
     for (const h of ["#en=<script>", "#en=99,999", "#antes=1990-1971&despues=2006-2025", "#antes=1951-1980&despues=1970-1999", "#antes=1000-1010&despues=9000-9010"]) expect(leeEnlace(h, 2025)).toEqual(INICIO);
+    // Lo que escribe /mapa: de lejos con dos decimales y de cerca con cinco.
+    for (const z of [9, 16]) expect(leeEnlace(`#en=${escribePunto({ la: -20.2138, lo: -70.1524, z })}`, 2025).en, `desde el mapa, a z ${z}`).toEqual(z === 9 ? { lat: -20.21, lon: -70.15 } : { lat: -20.2138, lon: -70.1524 });
+    for (const h of ["#en=-20.,-70.", "#en=-20.21380", "#en=-20.2138,-70.15,3", "#en=-20.21380,-190.15240"]) expect(leeEnlace(h, 2025).en, h).toEqual(INICIO.en);
 });
 
 test("el mapa dice qué décadas usó", () => {

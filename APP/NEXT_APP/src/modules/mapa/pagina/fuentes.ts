@@ -1,7 +1,8 @@
 /** De dónde sale cada indicador, con la página oficial donde cualquiera puede revisarlo. */
-import type { CabeceraTiempo, Fuente } from "../tipos";
+import type { CabeceraTiempo, Fuente, Minuto } from "../tipos";
 import type { Datos, Indicador } from "./filas";
 import type { Glifo } from "./glifos";
+import { mp25 } from "./pinturas";
 
 export interface Origen { n: string; url: string; /** Qué es el dato y qué no cuenta. */ dice: string }
 const GFS = { n: "Pronóstico GFS de la NOAA", url: "https://www.nco.ncep.noaa.gov/pmb/products/gfs/" };
@@ -24,9 +25,19 @@ export const REVISIONES: readonly { k: Medida; n?: string; cada: number; glifo: 
     { k: "tiempo", n: "Pronóstico", cada: 10, glifo: "viento", origen: { ...GFS, dice: "Viento, temperatura y lluvia de las próximas 48 horas. Se calcula cada 6 horas." } },
 ];
 
+type Todo = Datos & { tiempo?: CabeceraTiempo | null };
+/** De cuándo es lo último que entregó cada una. Undefined mientras llega; null si no hay dato. */
+export function vistoDe(k: Medida, d: Todo): Minuto | null | undefined {
+    if (k === "fuego") return d.hoy && d.hoy.fuentes.focos.visto;
+    // De SINCA solo se muestra el polvo fino: que otro gas sea de hace media hora no lo pone al día.
+    if (k === "aire") return d.aire && d.aire.estaciones.reduce<Minuto | null>((u, e) => { const t = mp25(e)?.t; return t !== undefined && (u === null || t > u) ? t : u; }, null);
+    const llego = d[k];
+    return llego && llego.fuente.visto;
+}
 /** La fuente que contestó por este indicador. Undefined mientras llega. */
-export function fuenteDe(id: Indicador, d: Datos & { tiempo?: CabeceraTiempo | null }): Fuente | undefined {
+export function fuenteDe(id: Indicador, d: Todo): Fuente | undefined {
     if (id === "fuego") return d.hoy?.fuentes.focos;
     if (id === "viento" || id === "temperatura" || id === "lluvia") return d.tiempo?.fuente;
-    return d[id]?.fuente;
+    const f = d[id]?.fuente;
+    return f && { ...f, visto: vistoDe(id, d) ?? null };
 }

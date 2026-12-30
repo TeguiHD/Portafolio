@@ -47,7 +47,7 @@ const abierta = (page: Page) => page.locator(".mp-abierta"), lista = (page: Page
 const lugar = (page: Page) => page.getByRole("combobox", { name: "Comuna, ciudad o coordenadas" }), hash = (page: Page) => new URL(page.url()).hash;
 const busca = async (page: Page, q: string) => { await lugar(page).fill(q); await lugar(page).press("Enter"); };
 
-test("abrir una línea deja en el mapa y en la lista solo eso; otra la reemplaza, y cerrarla vuelve a lo último", async ({ page }) => {
+test("abrir una línea deja en el mapa y en la lista solo eso; otra la reemplaza, y cerrarla vuelve a lo principal", async ({ page }) => {
     await abre(page); await expect(ultimo(page).first()).toBeVisible(); await expect(abierta(page)).toHaveCount(0);
     await elige(page, "Fuego"); await expect(lista(page)).toHaveText([/^PlacillaHace 4\d min2 focos$/, /^TemucoHace 5 h1 foco$/]); await expect(page.locator(".mp-ultimo")).toHaveCount(0); expect(hash(page)).toBe("#ver=fuego");
     await elige(page, "Sismos"); await expect(boton(page, "Fuego")).toHaveAttribute("aria-expanded", "false"); await expect(lista(page)).toHaveText([/^CalamaHace 1 h4,6$/]);
@@ -99,15 +99,28 @@ test("con un solo campo se llega por comuna, por ciudad de otro país, por coord
     await page.getByRole("button", { name: "Quitar Temuco" }).click(); await expect(lugar(page)).toHaveValue(""); await expect(lugar(page)).toBeFocused();
 });
 
+test("el buscador no deja lo escrito a la mano de otra página ni del navegador", async ({ page }) => {
+    await abre(page); await expect(lugar(page)).not.toHaveAttribute("name"); await expect(lugar(page)).toHaveAttribute("autocomplete", "off");
+});
+
+test("qué hacer en una emergencia está a la vista de entrada, con una línea abierta y con un lugar puesto, y una sola vez", async ({ page }) => {
+    const aviso = page.locator(".mp-panel").getByRole("link", { name: "Qué hacer en una emergencia" }), una = async (que: string) => { await expect(aviso, que).toHaveCount(1); await expect(aviso, que).toBeVisible(); await expect(aviso).toHaveAttribute("href", "/emergencia"); await expect(aviso.locator(".."), que).toContainText("Esto no es una alerta oficial."); };
+    await abre(page); await expect(ultimo(page).first()).toBeVisible(); await una("de entrada");
+    await elige(page, "Sismos"); await una("con una línea abierta"); await expect(page.locator(".mp-llama")).toHaveCount(0);
+    await elige(page, "Fuego"); await una("con el fuego abierto"); await expect(page.locator(".mp-llama")).toHaveText(/^Si el fuego está cerca, sal ahora\. Qué hacer en un incendio\. Si ves fuego, llama al 132 de Bomberos\./); await expect(page.locator(".mp-llama").getByRole("link", { name: "Qué hacer en un incendio" })).toHaveAttribute("href", "/emergencia#incendio");
+    await busca(page, "temuco"); await expect(lugar(page)).toHaveValue("Temuco"); await una("con un lugar y una línea abierta"); await boton(page, "Fuego").click(); await expect(abierta(page)).toHaveCount(0); await una("con un lugar puesto");
+});
+
 test("con mi ubicación llega a la comuna, dice qué tan fina es y el enlace no la lleva", async ({ browser }) => {
     const c = await browser.newContext({ permissions: ["geolocation"], geolocation: { latitude: -33.04123, longitude: -71.60456, accuracy: 38 } }), page = await c.newPage(), salen: string[] = [], sitio = page.locator(".mp-sitio"), ubica = page.getByRole("button", { name: "Mi ubicación" });
-    page.on("request", (r) => salen.push(r.url() + (r.postData() ?? ""))); await abre(page); await expect(page.locator("main")).toContainText("Tu ubicación se usa en tu equipo y esta página no la manda.");
+    page.on("request", (r) => salen.push(r.url() + (r.postData() ?? ""))); await abre(page); await expect(page.locator("main")).toContainText("Tu ubicación exacta no se manda: el mapa pide los cuadros que la rodean, de cerca de un kilómetro.");
     await ubica.click(); await expect(lugar(page)).toHaveValue("Valparaíso"); await expect(sitio).toContainText("Ubicación lista, con un error de unos 40 m."); await expect(sitio.getByRole("link"), "ni siquiera al pasar a la otra página").toHaveAttribute("href", "/planeta#en=-33.00,-71.60");
     await expect.poll(() => hash(page)).toMatch(/en=/); const [la, lo] = /en=([-\d.]+),([-\d.]+)/.exec(page.url())!.slice(1).map(Number) as [number, number];
     expect(Math.hypot(la + 33.04123, lo + 71.60456), "el enlace lleva el centro de la comuna").toBeGreaterThan(0.001); expect(salen.filter((u) => /33[.,]0412|71[.,]6045/.test(u)), "ningún pedido lleva el punto").toEqual([]);
+    const cuadros = () => salen.flatMap((u) => { const z = /\/api\/mapa\/mundo\/\w+\/(\d+)\//.exec(u); return z ? [Number(z[1])] : []; }); await expect.poll(() => Math.max(0, ...cuadros())).toBeGreaterThanOrEqual(14);
     await c.setGeolocation({ latitude: -33.45, longitude: -70.66, accuracy: 24_000 }); await ubica.click(); await expect(sitio).toContainText("Ubicación muy aproximada, con un error de unos 24 km.");
     await c.setGeolocation({ latitude: 40.41234, longitude: -3.70456, accuracy: 30 }); await ubica.click(); await expect(lugar(page)).toHaveValue("Tu ubicación"); await expect(sitio).toContainText("Ubicación lista, con un error de unos 30 m.");
-    await expect.poll(() => hash(page), "el enlace lleva la zona").toMatch(/en=40\.40,-3\.70$/); expect(salen.filter((u) => /40[.,]4123|3[.,]7045/.test(u))).toEqual([]);
+    await expect.poll(() => hash(page), "el enlace lleva la zona").toMatch(/en=40\.40,-3\.70$/); expect(salen.filter((u) => /40[.,]4123|3[.,]7045/.test(u))).toEqual([]); expect(Math.max(...cuadros()), "uno más fino mediría menos del kilómetro que dice la página").toBeLessThanOrEqual(15);
     await c.close();
 });
 
@@ -128,8 +141,8 @@ test("si una fuente no contesta, su línea lo dice, no muestra un cero y las dem
     await elige(page, "Luz"); await expect(abierta(page)).toContainText("Sin datos por ahora"); await expect(abierta(page)).not.toContainText("comuna");
 });
 
-test("de entrada se ve lo último de todo, con su cifra y hace cuánto", async ({ page }) => {
-    await abre(page); await expect(ultimo(page)).toHaveText([/^Valparaíso1\.200 clientes sin luzhace 2\d min$/, /^Placilla2 focos de calorhace 4\d min$/, /^Temuco71 µg\/m³ de polvo finohace 1 h$/, /^CalamaSismo de 4,6 a 60\skm de profundidadhace 1 h$/, /^Temuco1 foco de calorhace 5 h$/]);
+test("de entrada se ve lo principal de todo, con su cifra y hace cuánto", async ({ page }) => {
+    await abre(page); await expect(page.locator(".mp-ultimo h2")).toHaveText("Lo principal en 24 horas"); await expect(ultimo(page)).toHaveText([/^Valparaíso1\.200 clientes sin luzhace 2\d min$/, /^Placilla2 focos de calorhace 4\d min$/, /^Temuco71 µg\/m³ de polvo finohace 1 h$/, /^CalamaSismo de 4,6 a 60\skm de profundidadhace 1 h$/, /^Temuco1 foco de calorhace 5 h$/]);
 });
 
 test("viento y temperatura de ahora son lo medido en los aeropuertos; para más tarde se dice pronóstico", async ({ page }) => {
@@ -195,6 +208,26 @@ for (const [ancho, alto] of [[320, 640], [390, 844], [768, 1024], [1280, 800], [
     await ultimo(page).first().click(); await expect(ficha(page)).toBeVisible(); expect(await desborda()).toBeLessThanOrEqual(0);
     await page.goto("/mapa#ver=viento&en=-20.2133,-70.1524"); await expect(lugar(page)).toHaveValue("Iquique"); await expect(abierta(page)).toBeVisible(); expect(await desborda()).toBeLessThanOrEqual(0); expect(await cortados()).toEqual([]);
     for (const e of await page.locator(".mp-lineas h2 button, .mp-pais select, .mp-lupa, .mp-aqui").all()) expect((await e.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
+/** Todo lo medido es de hace nueve horas: ni una cifra puede leerse como de ahora, y la hora no puede quedar cortada. */
+const N = T - 540, deNueve: Fuente = { visto: N, revisado: N, falla: true };
+const VIEJOS = {
+    hoy: { ...hoy, fuentes: { focos: deNueve, viento: fuente }, lugares: hoy.lugares.map((l, i) => ({ ...l, f: i ? 101 : 21, u: N, p: l.p.map(([la, lo]) => [la, lo, N]) })) },
+    sismos: { hecho: N, fuente: deNueve, emsc: N, sismos: sismos.sismos.map((s) => ({ ...s, t: N - 90 })) }, luz: { ...luz, fuente: deNueve, total: 31_257 },
+    aire: { ...aire, fuente: deNueve, estaciones: Array.from({ length: 30 }, (_, i) => ({ ...aire.estaciones[0]!, k: `v${i}`, la: aire.estaciones[0]!.la + i / 1000, m: [{ ...aire.estaciones[0]!.m[0]!, t: N, atrasado: true }] })) },
+    rios: { ...rios, fuente: deNueve, alertas: [{ k: "1", n: "Río Maipo", la: -33.6, lo: -70.4, c: 13203, nivel: 3, x: 5, umbral: 4, t: N }] }, medido: { ...medido, fuente: deNueve, estaciones: medido.estaciones.map((x) => ({ ...x, t: N })) },
+};
+for (const ancho of [320, 360, 390]) test(`a ${ancho} px, lo que es de hace nueve horas lo dice en su línea sin cortarse ni tapar nada`, async ({ page }) => {
+    const mal = () => page.locator(".mp-lineas h2 > button").evaluateAll((l) => l.flatMap((b) => {
+        const caja = (q: string) => { const e = b.querySelector(q)!, r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect(); }, n = caja(".mp-nombre"), c = caja(".mp-cifra"), d = b.querySelector(".mp-cambio svg")?.getBoundingClientRect();
+        return n.right > c.left + 1 || (d && c.right > d.left + 1) || c.right > innerWidth || c.bottom > b.getBoundingClientRect().bottom + 1 ? [b.textContent] : [];
+    }));
+    await page.setViewportSize({ width: ancho, height: 800 }); await abre(page, "", VIEJOS);
+    for (const [n, dice] of [["Fuego", "122 focos, hace 9 h"], ["Sismos", "1 en 24 h, hasta hace 9 h"], ["Luz", "31.257 sin luz, hace 9 h"], ["Ríos", "1 en alerta, hace 9 h"], ["Aire", "30 sobre la norma, hace 9 h"], ["Temperatura", "24° máx., hace 9 h"], ["Viento", "35 km/h máx., hace 9 h"]] as const) await expect(boton(page, n).locator(".mp-cifra"), n).toHaveText(dice);
+    expect(await mal()).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await busca(page, "valparaiso"); await expect(lugar(page)).toHaveValue("Valparaíso"); await expect(boton(page, "Fuego").locator(".mp-cifra")).toHaveText(/^\d+\skm, visto\shace\s9\sh$/); await expect(boton(page, "Luz").locator(".mp-cifra")).toHaveText("1.200 sin luz, hace 9 h"); expect(await mal()).toEqual([]);
+    await busca(page, "santiago"); await expect(lugar(page)).toHaveValue("Santiago"); await expect(boton(page, "Temperatura").locator(".mp-cifra")).toHaveText("24°, hace 9 h"); expect(await mal()).toEqual([]);
 });
 
 test("en el teléfono, la línea que trae el enlace queda a la vista bajo el mapa", async ({ page }) => {

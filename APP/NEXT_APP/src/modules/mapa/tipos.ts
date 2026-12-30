@@ -69,7 +69,10 @@ export interface Medido { hecho: Minuto; fuente: Fuente; estaciones: Medicion[] 
 
 // — Sismos —
 export interface Sismo { t: Minuto; m: number; /** Quién lo calculó: «CSN», «USGS»… */ s?: string; /** Profundidad en km. */ k: number; la: number; lo: number; n: string; d: number; /** Personas a menos de 50 km del epicentro, sin contar la profundidad. */ g?: number | null }
-export interface Sismos { hecho: Minuto; fuente: Fuente; sismos: Sismo[] }
+export interface Sismos {
+    hecho: Minuto; fuente: Fuente; sismos: Sismo[];
+    /** Hasta cuándo está completa la lista: la última vez que contestó el EMSC, por donde llega casi todo. Null si no ha contestado. */ emsc?: Minuto | null;
+}
 
 // — Aire —
 export type Contaminante = "mp25" | "mp10" | "so2" | "no2" | "o3" | "co";

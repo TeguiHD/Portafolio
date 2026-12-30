@@ -65,7 +65,7 @@ export async function tiempoDe(v: string): Promise<Tiempo | null> {
     await leerTiempo(); return memoria().versiones.get(v) ?? null;
 }
 export async function sismos(): Promise<Sismos> {
-    const l = await memoria().sismos.leer(), t = ahora(), lista = (l.dato ?? []).filter((s) => s.t >= t - 7 * 1440); return { hecho: t, fuente: fuente(l, masNuevo(lista)), sismos: await Promise.all(lista.map(async (x) => ({ ...x, g: await genteCerca(x.la, x.lo, CERCA_SISMO_KM) }))) };
+    const l = await memoria().sismos.leer(), t = ahora(), lista = (l.dato?.l ?? []).filter((s) => s.t >= t - 7 * 1440); return { hecho: t, fuente: fuente(l, masNuevo(lista)), emsc: l.dato?.emsc ?? null, sismos: await Promise.all(lista.map(async (x) => ({ ...x, g: await genteCerca(x.la, x.lo, CERCA_SISMO_KM) }))) };
 }
 export async function aire(): Promise<Aire> {
     const l = await memoria().aire.leer(), t = ahora(), estaciones = aireAlDia(l.dato ?? [], t); return { hecho: t, fuente: fuente(l, masNuevo(estaciones.flatMap((e) => e.m))), estaciones, ayer: (await ayer(t))?.aire ?? null };

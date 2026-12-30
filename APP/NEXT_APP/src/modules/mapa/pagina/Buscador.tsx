@@ -2,10 +2,9 @@
 
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { leePunto } from "./enlace";
-import { traeCiudades, type Ciudad, type Ciudades } from "./planeta/paises";
+import { ciudadDe, limpia, traeCiudades, type Ciudad, type Ciudades } from "./planeta/paises";
 
 export type Centro = readonly [codigo: number, nombre: string, la: number, lo: number];
-const limpia = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
 const NO = "No encontramos ese lugar.";
 
 /** Un solo campo para llegar a una comuna, a una ciudad de cualquier país o a unas coordenadas. Con un lugar puesto muestra su nombre, y la equis lo quita. */
@@ -25,18 +24,18 @@ export function Buscador({ centros, pais, puesto, aviso, alAvisar, alComuna, alC
         if (p) { alAvisar(""); alPunto(p); return; }
         const comuna = (como: (n: string) => boolean) => centros.find((c) => como(limpia(c[1]))), va = (c: Centro | undefined) => { if (c) { alAvisar(""); alComuna(c); } return !!c; };
         if (!pais && va(comuna((n) => n === q))) return;
-        const c = ciudades ?? (await traeCiudades().catch(() => null)), exacta = (l: readonly Ciudad[]) => l.find((x) => limpia(x[0]) === q || limpia(`${x[0]}, ${x[1]}`) === q);
-        const suya = pais ? c?.busca(texto, 1, pais)[0] : undefined, de = c?.busca(texto, 8) ?? [], ciudad = suya ?? exacta(de.filter((x) => x[1] !== "Chile"));
+        const c = ciudades ?? (await traeCiudades().catch(() => null)), ciudad = c ? ciudadDe(c.busca, texto, pais) : undefined;
         if (ciudad) { alAvisar(""); alCiudad(ciudad); return; }
         if (va(comuna((n) => n === q)) || va(comuna((n) => n.startsWith(q)))) return;
-        if (de[0]) { alAvisar(""); alCiudad(de[0]); return; }
+        const parecida = c?.busca(texto, 1)[0];
+        if (parecida) { alAvisar(""); alCiudad(parecida); return; }
         alAvisar(/\d/.test(q) ? "Esas coordenadas no se entienden. Van así: -33.45, -70.67" : c ? NO : "No se pudo bajar la lista de ciudades. Vuelve a intentar.");
     };
     const suyas = ciudades && texto.trim().length > 1 ? [...(pais ? ciudades.busca(texto, 6, pais) : []), ...ciudades.busca(texto, 8)].filter((x) => pais || x[1] !== "Chile") : [], nombres = [...new Set(suyas.map((x) => `${x[0]}, ${x[1]}`))];
     return (
         <form className="mp-busca" role="search" onSubmit={(e) => void busca(e)}>
             <label htmlFor={id} className="mp-oculto">Comuna, ciudad o coordenadas</label>
-            <input ref={campo} id={id} name="lugar" list={`${id}l`} value={texto} placeholder="Lugar o coordenadas" onChange={(e) => setTexto(e.target.value)} onFocus={(e) => { abre(); e.currentTarget.select(); }} autoComplete="off" enterKeyHint="search" aria-describedby={`${id}a`} />
+            <input ref={campo} id={id} list={`${id}l`} value={texto} placeholder="Lugar o coordenadas" onChange={(e) => setTexto(e.target.value)} onFocus={(e) => { abre(); e.currentTarget.select(); }} autoComplete="off" enterKeyHint="search" aria-describedby={`${id}a`} />
             <datalist id={`${id}l`}>{abierto && <>{nombres.map((n) => <option key={n} value={n} />)}{!pais && centros.map((x) => <option key={x[0]} value={x[1]} />)}</>}</datalist>
             {puesto !== null && texto === puesto
                 ? <button type="button" className="mp-lupa" aria-label={`Quitar ${puesto}`} onClick={() => { alAvisar(""); alQuitar(); campo.current?.focus({ preventScroll: true }); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" /></svg></button>

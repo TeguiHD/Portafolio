@@ -9,6 +9,8 @@ import type { Glifo as Cual } from "./glifos";
 
 export interface Linea { id: string; n: string; cifra: string | null; corta: string; /** Mientras no hay cifra, qué se dice. */ sin: string; flecha?: Flecha }
 
+/** La unidad no se separa de su cifra; una palabra sí baja de renglón si no cabe. «24°, hace 4 h» no lleva espacio. */
+const une = (corta: string) => (!corta || corta.startsWith(",") ? "" : /^(km|mm|µ)/.test(corta) ? "\u00a0" : " ");
 /** Una cifra que cambia sola se nota una vez. Si cambió porque se eligió otro lugar u otra hora, no: eso ya se sabe. */
 function Cifra({ v, de }: { v: string; de: string }) {
     const [antes, setAntes] = useState({ v, de }), [veces, setVeces] = useState(0);
@@ -36,7 +38,7 @@ export function Indicadores({ titulo, lineas, ver, de, alElegir, children }: { t
                         <h2><button type="button" aria-expanded={abierta} aria-controls={abierta ? `${id}${c.id}` : undefined} onClick={(e) => { tocada.current = { e: e.currentTarget, y: e.currentTarget.getBoundingClientRect().top }; alElegir(abierta ? null : c.id); }}>
                             <Glifo de={c.id as Cual} />
                             <span className="mp-nombre">{c.n}</span>
-                            <span className={espera ? "mp-cifra mp-baja" : "mp-cifra"}>{c.cifra === null ? (espera ? BAJANDO : "Sin datos") : <><Cifra v={c.cifra} de={de} />{c.corta && ` ${sinCortes(c.corta)}`}</>}</span>
+                            <span className={espera ? "mp-cifra mp-baja" : "mp-cifra"}>{c.cifra === null ? (espera ? BAJANDO : "Sin datos") : <><Cifra v={c.cifra} de={de} />{une(c.corta)}{sinCortes(c.corta)}</>}</span>
                             {c.flecha ? <Cambio f={c.flecha} /> : <span className="mp-cambio" />}
                         </button></h2>
                         {abierta && <div className="mp-abierta" id={`${id}${c.id}`}>{children}</div>}

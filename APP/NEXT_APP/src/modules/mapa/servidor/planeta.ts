@@ -54,7 +54,7 @@ export function deEventos(l: readonly Evento[], sismos: readonly Sismo[]): Grave
         if (s && e.fuente === "gdacs" && e.medida && m.every((x) => Math.abs(x.m - e.medida!) >= DIFIEREN - 1e-9)) m.push({ m: e.medida, s: "GDACS" });
         const [la, lo] = s ? [s.la, s.lo] : [e.la, e.lo];
         return {
-            id: e.id, tipo: e.tipo, nivel: e.nivel, la, lo, desde: e.desde, hasta: e.hasta, enlace: e.enlace,
+            id: e.id, tipo: e.tipo, nivel: e.nivel, la, lo, desde: e.desde, hasta: e.hasta, enlace: e.enlace, paises: e.paises,
             titulo: m.length ? `Sismo de magnitud ${magnitudes(difieren(m) ? m : m.slice(0, 1))}` : titular(e),
             d: (["sequia", "inundacion", "incendio"].includes(e.tipo) && enPaises(e.paises)) || dondeQueda(la, lo),
             nota: difieren(m) ? m.map((x) => `${coma(x.m)} según ${x.s}`).join(", ") : e.tipo === "ciclon" && e.medida ? `Vientos de hasta ${e.medida} km/h` : "",

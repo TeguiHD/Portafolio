@@ -13,7 +13,8 @@ import { recolecta, vacio } from "../../src/modules/mapa/planeta/recolecta";
 import { leerCortes, ultimaHora } from "../../src/modules/mapa/servidor/luz";
 import { armarHoy, type PasadaSatelite } from "../../src/modules/mapa/servidor/focos";
 import { paisAhora } from "../../src/modules/mapa/servidor/pais";
-import type { Memoria } from "../../src/modules/mapa/servidor/planeta";
+import { deEventos, type Memoria } from "../../src/modules/mapa/servidor/planeta";
+import { filasDePais } from "../../src/modules/mapa/pagina/planeta/pais";
 import type { Medido } from "../../src/modules/mapa/tipos";
 import { AHORA, M, red, texto } from "./mapa-planeta-ayuda";
 
@@ -76,12 +77,21 @@ test.describe("focos por país", () => {
 test.describe("lo que se entrega de un país", () => {
     const S = (id: string, la: number, lo: number, hace = 100) => ({ id, t: M - hace, la, lo, m: 4.2, prof: 30, segun: "USGS", otras: [] });
     const lee = <T,>(datos: T) => ({ leer: async () => ({ dato: { estado: "al-dia", fuente: "x", respaldo: false, dice: "", hasta: M - 5, datos }, revisado: AHORA, falla: false }) });
-    const memoria = (sismos: ReturnType<typeof S>[]) => ({ sismos: lee({ sismos, lista: [] }), graves: lee([]), paises: null, fuego: null, cortes: null, ayer: null }) as unknown as Memoria;
+    const memoria = (sismos: ReturnType<typeof S>[], graves: ReturnType<typeof deEventos> = []) => ({ sismos: lee({ sismos, lista: [] }), graves: lee(graves), paises: null, fuego: null, cortes: null, ayer: null }) as unknown as Memoria;
     const suyos = async (iso: string, l: ReturnType<typeof S>[], medido: Medido["estaciones"] = []) => (await paisAhora(iso, async () => ({ hecho: M, fuente: { visto: M, revisado: M, falla: false }, estaciones: medido }), memoria(l), () => AHORA))!;
     test("un sismo es de donde ocurre: en tierra, del vecino solo si la frontera está al lado; en el mar, de su costa", async () => {
         const l = [S("ovalle", -30.6, -71.9), S("maipo", -33.6, -70.0), S("sanjuan", -31.5, -68.5), S("valparaiso", -33.05, -71.6)];
         expect((await suyos("AR", l)).sismos.lista.map((x) => x.id).sort()).toEqual(["maipo", "sanjuan"]); expect((await suyos("CL", l)).sismos.lista.map((x) => x.id).sort()).toEqual(["maipo", "ovalle", "valparaiso"]);
         expect((await suyos("AR", [S("a", -31.5, -68.5), S("b", -31.5, -68.6, DIA + 100)])).sismos).toMatchObject({ dia: 1, ayer: 1 });
+    });
+    test("lo que GDACS da por grave en varios países sale en la ficha de cada uno, y no en la de otro", async () => {
+        // La sequía que GDACS tenía en naranjo el 30-12-2026: su punto cae en Panamá y nombra a once países.
+        const sequia = { id: "gdacs-DR1023877", tipo: "sequia" as const, nivel: 2 as const, la: 9.161, lo: -79.547, nombre: "", paises: ["AW", "BO", "BR", "CO", "EC", "GY", "PA", "PE", "SR", "TT", "VE"], medida: null, desde: M - 90_000, hasta: M - 200, actualizado: M - 200, fuente: "gdacs" as const, enlace: null, mismos: [] };
+        const sismo = { ...sequia, id: "gdacs-EQ1", tipo: "sismo" as const, la: 38.91, lo: 43.726, paises: [], medida: 5.6 }, l = deEventos([sequia, sismo], []);
+        const de = async (iso: string) => (await paisAhora(iso, async () => ({ hecho: M, fuente: { visto: M, revisado: M, falla: false }, estaciones: [] }), memoria([], l), () => AHORA))!;
+        for (const iso of ["BR", "PE", "BO", "PA"]) { const p = await de(iso), f = filasDePais(p, M).find((x) => x.id === "graves")!; expect(p.graves.lista.map((x) => x.id), iso).toEqual([sequia.id]); expect(f.cifra).toBe("1"); expect(f.nota, "el país que se mira no se borra de la cuenta").toBe(`Sequía, ${l[0]!.d}`); expect(l[0]!.d).toMatch(/Perú.* y \d+ países más$/); }
+        expect((await de("TR")).graves.lista.map((x) => x.id), "sin países nombrados vale dónde cae el punto").toEqual([sismo.id]);
+        const cl = await de("CL"); expect(cl.graves.lista).toEqual([]); expect(filasDePais(cl, M).find((x) => x.id === "graves")!.nota).toBe("Ahora no hay nada en esos niveles");
     });
     test("lo que no llegó es «sin dato» y no cero, y un país inventado no existe", async () => {
         const x = await suyos("AR", []); expect(x.fuego.estado).toBe("sin-dato"); expect(x.fuego.ayer).toBeNull(); expect(x.cortes).toMatchObject({ estado: "sin-dato", mira: false }); expect(x.sismos).toMatchObject({ estado: "al-dia", dia: 0 });

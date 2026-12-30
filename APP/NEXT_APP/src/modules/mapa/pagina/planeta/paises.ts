@@ -15,6 +15,14 @@ export function encuadra([o, s, e, n]: Pais["caja"], w: number, h: number): { la
 }
 
 export type Ciudad = Lista[number];
+export const limpia = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").trim().toLowerCase();
+/** La ciudad que se quiso decir al escribir un nombre, mirando `pais` o ninguno. Undefined si puede ser una comuna: esa se busca aparte. */
+export function ciudadDe(busca: Ciudades["busca"], texto: string, pais: string | null): Ciudad | undefined {
+    const q = limpia(texto), exacta = (l: readonly Ciudad[]) => l.find((x) => limpia(x[0]) === q || limpia(`${x[0]}, ${x[1]}`) === q);
+    const suya = pais ? busca(texto, 1, pais)[0] : undefined, otra = exacta(busca(texto, 8).filter((x) => x[1] !== "Chile"));
+    // Mirando Chile, «Lima» es la del Perú y no Limache. En otro país lo suyo va siempre primero: «Santa Cruz», en Bolivia, no es la de Estados Unidos.
+    return pais === "Chile" && suya && !exacta([suya]) ? otra ?? suya : suya ?? otra;
+}
 /** Las ciudades de /planeta. Se busca aquí mismo: lo que se escribe no sale del equipo. */
 export interface Ciudades { busca: (texto: string, cuantas: number, /** Solo las de este país. */ pais?: string) => Ciudad[]; /** El país de la ciudad más cercana, si está a menos de 60 km. */ paisDe: (la: number, lo: number) => string }
 let ciudades: Promise<Ciudades> | undefined;

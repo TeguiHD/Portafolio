@@ -39,7 +39,7 @@ export async function paisAhora(iso: string, medidoEn: (k: ReadonlySet<string>) 
     const t = aMinuto(ahoraMs());
 
     const es = estadoDe(sismos, t, EDAD_MAX.sismos, SIN_DATO.sismos), l = es.estado === "sin-dato" ? [] : sismos.dato!.datos.sismos.filter((x) => x.t >= t - SEMANA && enCaja(caja, x.la, x.lo) && deQuienes(x.id, x.la, x.lo).includes(iso));
-    const eg = estadoDe(graves, t, EDAD_MAX.eventos, SIN_DATO.eventos), g = eg.estado === "sin-dato" ? [] : graves.dato!.datos.filter((x) => paisDe(x.la, x.lo, 30) === iso || (x.tipo === "sismo" && enCaja(caja, x.la, x.lo) && deQuienes(x.id, x.la, x.lo).includes(iso)));
+    const eg = estadoDe(graves, t, EDAD_MAX.eventos, SIN_DATO.eventos), g = eg.estado === "sin-dato" ? [] : graves.dato!.datos.filter((x) => x.paises?.includes(iso) || paisDe(x.la, x.lo, 30) === iso || (x.tipo === "sismo" && enCaja(caja, x.la, x.lo) && deQuienes(x.id, x.la, x.lo).includes(iso)));
 
     const f = focos.dato, suyo = f?.paises[iso];
     const ef = estadoDe({ ...focos, dato: f && { estado: "al-dia", fuente: indice.dato?.fuente ?? "NASA FIRMS", respaldo: indice.dato?.respaldo ?? false, hasta: f.hasta, dice: indice.dato?.faltan.length ? `No pudimos leer ${indice.dato.faltan.join(" ni ")}: pueden faltar focos.` : "" } }, t, EDAD_MAX.firms, SIN_DATO.focos), hay = ef.estado !== "sin-dato";

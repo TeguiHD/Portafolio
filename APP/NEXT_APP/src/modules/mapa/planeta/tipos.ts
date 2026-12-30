@@ -24,6 +24,7 @@ export interface Grave {
     id: string; tipo: Tipo; /** 2 naranjo, 3 rojo. */ nivel: 2 | 3;
     titulo: string; /** Dónde queda, ya escrito. */ d: string; /** El viento de un ciclón o las magnitudes que difieren. */ nota: string;
     la: number; lo: number; desde: Minuto; hasta: Minuto; enlace: string | null;
+    /** Los que nombra la fuente (ISO 3166): una sequía abarca varios y su punto cae en uno solo. */ paises?: readonly string[];
 }
 export interface SismoMundo {
     id: string; t: Minuto; la: number; lo: number; /** Profundidad en km; null si no la dan. */ k: number | null;
