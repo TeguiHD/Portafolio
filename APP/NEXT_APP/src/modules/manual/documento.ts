@@ -4,10 +4,10 @@ import { TELEFONOS } from "../emergencia/ordenes";
 import { indizar } from "./buscar";
 import { apartes } from "./decires";
 import { ESTILO } from "./estilo";
-import { FICHAS } from "./fichas";
+import { CON_TIEMPO, FICHAS, URGENTES } from "./fichas";
 import { NUDOS, type IdNudo } from "./nudos/datos";
 import { caja, dibujar } from "./nudos/dibujo";
-import { ENTRADAS, type Dibujo, type Ficha, type Linea } from "./tipos";
+import { ENTRADAS, PARA_APRENDER, type Dibujo, type Ficha, type Linea } from "./tipos";
 
 /**
  * El manual, entero en HTML que se basta solo, como /emergencia: se lee sin JavaScript y sin red. El programa (cliente/manual.ts) agrega el buscador,
@@ -60,7 +60,7 @@ ${fuentes(f)}`;
 
 interface Datos { nonce: string; sitio: string; tarjeta: string }
 const llama = `<nav class="llama" aria-label="Llamar">${TELEFONOS.slice(0, 3).map((t) => `<a href="tel:${t.n}"><b>${t.n}</b>${esc(t.quien)}</a>`).join("")}</nav>`;
-function hoja({ nonce, sitio, tarjeta }: Datos, ruta: string, titulo: string, descripcion: string, main: string, { buscable = true, cola = "", mueve = false } = {}): string {
+function hoja({ nonce, sitio, tarjeta }: Datos, ruta: string, titulo: string, descripcion: string, main: string, { buscable = true, cola = "", mueve = false, aprender = false } = {}): string {
     const url = `${sitio}${ruta}`, t = `${titulo} | devnico.cl`;
     return `<!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -72,8 +72,8 @@ function hoja({ nonce, sitio, tarjeta }: Datos, ruta: string, titulo: string, de
 <script nonce="${nonce}" type="module" src="${PROGRAMA}"></script>${mueve ? `<script nonce="${nonce}" type="module" src="${MUEVE}"></script>` : ""}</head>
 <body data-manual="${HUELLA}"><header class="cab"><a href="/">devnico.cl</a><a href="${ruta === RUTA_MANUAL ? "/emergencia" : RUTA_MANUAL}">${ruta === RUTA_MANUAL ? "Emergencia" : "Manual"}</a></header>
 <main>${main}</main>
-<footer class="pie"><p id="guardado" role="status"></p><p>Resume guías oficiales con sus fuentes a la vista. No reemplaza a quien atiende la emergencia ni es una página oficial.</p></footer>${cola}
-${llama}</body></html>`;
+<footer class="pie"><p id="guardado" role="status"></p><p>${aprender ? "Resume lo que dicen sus fuentes, con el enlace a cada una." : "Resume guías oficiales con sus fuentes a la vista. No reemplaza a quien atiende la emergencia ni es una página oficial."}</p></footer>${cola}
+${aprender ? "" : llama}</body></html>`;
 }
 
 /** Cambia si cambia cualquier palabra del manual o su aspecto: con eso el equipo sabe que tiene que renovar su copia. */
@@ -81,21 +81,24 @@ const HUELLA = (() => { let h = 5381; const t = JSON.stringify(FICHAS) + ESTILO 
 const entrada = (href: string, titulo: string, sub = "") => `<li><a href="${href}"><b>${esc(titulo)}</b>${sub ? `<span>${esc(sub)}</span>` : ""}</a></li>`;
 
 export function documentoManual(d: Datos): string {
-    const az = FICHAS.flatMap((f) => [f.titulo, ...f.sinonimos].map((n): [string, Ficha] => [n[0]!.toUpperCase() + n.slice(1), f])).sort((a, b) => a[0].localeCompare(b[0], "es"));
+    const propio = new Set(CON_TIEMPO.flatMap((f) => [f.titulo, ...f.sinonimos]).map((n) => n.toLowerCase()));
+    // «Cifrado» lleva a su ficha y no a la de la radio, que también lo nombra.
+    const az = FICHAS.flatMap((f) => [f.titulo, ...f.sinonimos].filter((n) => CON_TIEMPO.includes(f) || !propio.has(n.toLowerCase())).map((n): [string, Ficha] => [n[0]!.toUpperCase() + n.slice(1), f])).sort((a, b) => a[0].localeCompare(b[0], "es"));
     // Lo que queda en el equipo con una visita: también las dos páginas de emergencia que el índice enlaza.
     const rutas = [RUTA_MANUAL, ...FICHAS.map((f) => rutaFicha(f.id)), `${RUTA_MANUAL}/completo`, "/emergencia", "/emergencia/kit"];
     const main = `<h1>Manual sin internet</h1><p>Qué hacer, paso a paso, cuando la ayuda no llega o no hay señal.</p>
 <search class="con-js"><form id="buscador"><label for="q">¿Qué está pasando?</label><input type="search" id="q" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"></form><div id="salida" aria-live="polite"></div></search>
 <div id="entradas">${ENTRADAS.map((e) => { const l = e.fichas.flatMap((id) => FICHAS.find((f) => f.id === id) ?? []); return !l.length && !e.ademas && e.falta ? `<h2 id="${e.id}">${esc(e.t)}</h2><p>${vivo(e.falta)}</p>` : l.length || e.ademas ? `<h2 id="${e.id}">${esc(e.t)}</h2><ul class="lleva">${l.map((f) => entrada(rutaFicha(f.id), f.titulo)).join("")}${(e.ademas ?? []).map(([h, t]) => entrada(h, t)).join("")}</ul>` : ""; }).join("")}</div>
 <h2 id="telefonos">Teléfonos</h2><ul class="tel">${TELEFONOS.map((t) => `<li><a href="tel:${t.n}"><b>${t.n}</b><span>${esc(t.quien)}${t.que ? ` <span>${esc(t.que)}</span>` : ""}</span></a></li>`).join("")}</ul>
+${CON_TIEMPO.length ? `<h2 id="aprender">Para aprender con tiempo</h2><div>${PARA_APRENDER.map((g) => `<details><summary>${esc(g.t)}</summary><ul class="lleva">${g.fichas.flatMap((id) => FICHAS.find((f) => f.id === id) ?? []).map((f) => entrada(rutaFicha(f.id), f.titulo)).join("")}</ul></details>`).join("")}</div>` : ""}
 <details class="mas"><summary>Todo, de la A a la Z</summary><ul class="az">${az.map(([n, f]) => `<li><a href="${rutaFicha(f.id)}">${esc(n)}</a></li>`).join("")}</ul></details>
 <div class="fila"><a class="boton" href="${RUTA_MANUAL}/completo">Todo en una página, para imprimir</a></div>`;
-    const cola = `<script type="application/json" id="indice">${JSON.stringify({ ...indizar(FICHAS), rutas, pesos: PESOS, aparte: apartes(FICHAS.map((f) => f.id)).map(({ id, t, a, quien }) => ({ id, t, a, quien })) }).replace(/</g, "\\u003c")}</script>`;
+    const cola = `<script type="application/json" id="indice">${JSON.stringify({ ...indizar(URGENTES), rutas, pesos: PESOS, tiempo: { ...indizar(CON_TIEMPO, true), texto: {} }, aparte: apartes(URGENTES.map((f) => f.id)).map(({ id, t, a, quien }) => ({ id, t, a, quien })) }).replace(/</g, "\\u003c")}</script>`;
     return hoja(d, RUTA_MANUAL, TITULO, DESCRIPCION, main, { cola });
 }
 /** «Cuatro nudos que sirven: qué hacer» no dice nada: lo que se aprende va paso a paso. */
-const PASO_A_PASO = new Set(["baterias", "radio", "nudos", "orientarse", "impresora-3d"]);
+const PASO_A_PASO = new Set(["baterias", "radio", "nudos", "orientarse", "impresora-3d", "metales", "repartir", "sembrar", "compost", "guardar-cosecha"]);
 const tituloFicha = (f: Ficha) => (f.clase === "aprender" ? f.titulo : `${f.titulo}: ${PASO_A_PASO.has(f.id) ? "paso a paso" : "qué hacer"}`);
-export const documentoFicha = (f: Ficha, d: Datos) => hoja(d, rutaFicha(f.id), tituloFicha(f), descripcionFicha(f), `<article>${cuerpo(f)}</article>`, { buscable: !f.borrador, mueve: [...f.pasos, ...f.casos.flatMap((c) => c.puntos)].some((x) => x.dibujo) });
+export const documentoFicha = (f: Ficha, d: Datos) => hoja(d, rutaFicha(f.id), tituloFicha(f), descripcionFicha(f), `<article>${cuerpo(f)}</article>`, { buscable: !f.borrador, aprender: f.clase === "aprender", mueve: [...f.pasos, ...f.casos.flatMap((c) => c.puntos)].some((x) => x.dibujo) });
 export const descripcionFicha = (f: Ficha) => { const t = f.pasos.map((p) => p.orden).join(" "); return t.length <= 160 ? t : `${t.slice(0, t.lastIndexOf(". ", 158) + 1)}`; };
 export const documentoCompleto = (d: Datos) => hoja(d, `${RUTA_MANUAL}/completo`, "Manual completo, para imprimir", "Todas las fichas del manual de emergencia en una sola página, para imprimir o guardar en PDF.", `<h1>Manual completo</h1><p>${FICHAS.length} fichas. Para guardarlo en PDF, imprime y elige «Guardar como PDF».</p><div class="fila con-js"><button type="button" class="boton lleno" id="imprimir">Imprimir</button></div>${FICHAS.map((f) => `<article id="${f.id}">${cuerpo(f, "h2")}</article>`).join("")}`, { buscable: false });

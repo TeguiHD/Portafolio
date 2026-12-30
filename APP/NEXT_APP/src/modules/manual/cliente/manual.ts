@@ -1,5 +1,5 @@
 import { RUTA_SW } from "@/lib/sw";
-import type { Indice } from "../buscar";
+import { paraLeer, type Indice } from "../buscar";
 import { elegir, type Pesos } from "../clasificar";
 import type { Aparte } from "../decires";
 import { APARATOS } from "../persona";
@@ -14,7 +14,7 @@ $("imprimir")?.addEventListener("click", () => print());
 const abre = () => { const d = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))); if (d instanceof HTMLDetailsElement) d.open = true; };
 addEventListener("hashchange", abre); abre();
 
-const texto = $("indice")?.textContent, indice = texto ? (JSON.parse(texto) as Indice & { rutas: string[]; pesos: string; aparte: Omit<Aparte, "dice">[] }) : null;
+const texto = $("indice")?.textContent, indice = texto ? (JSON.parse(texto) as Indice & { rutas: string[]; pesos: string; tiempo: Indice; aparte: Omit<Aparte, "dice">[] }) : null;
 const q = $<HTMLInputElement>("q"), salida = $("salida"), entradas = $("entradas");
 if (indice && q && salida && entradas) {
     const nodo = <K extends keyof HTMLElementTagNameMap>(t: K, contenido: (Node | string)[] = [], a: Partial<HTMLElementTagNameMap[K]> = {}) => { const n = Object.assign(document.createElement(t), a); n.append(...contenido); return n; };
@@ -25,18 +25,20 @@ if (indice && q && salida && entradas) {
     const muestra = () => {
         const t = q.value.trim(); entradas.hidden = t.length > 1 && !!pesos; if (t.length < 2) { salida.replaceChildren(); return; }
         const { como, ids } = elegir(t, indice, pesos), dice = (x: string) => nodo("p", [x]);
+        const llama = como === "aparte" && !!indice.aparte.find((x) => x.id === ids[0])?.a.startsWith("tel:"), lee = llama || como === "ficha" ? [] : paraLeer(t, indice.tiempo);
         const fila = (id: string) => {
             const i = indice.ids.indexOf(id), a = indice.aparte.find((x) => x.id === id), numero = a?.a.startsWith("tel:") ? `: ${a.a.slice(4).replace("+56226353800", "+56 2 2635 3800").replace("6003607777", "600 360 7777")}` : "";
             return nodo("li", [nodo("a", [nodo("b", [indice.titulos[i]!]), nodo("span", [a ? a.quien + numero : indice.primeros[i]!])], { href: a ? a.a : `/manual/${id}` })]);
         };
         const lista = (l: string[]) => nodo("ul", l.map(fila), { className: "lleva" });
+        const aprender = lee.length ? [dice("Para aprender con tiempo:"), nodo("ul", lee.map((id) => { const i = indice.tiempo.ids.indexOf(id); return nodo("li", [nodo("a", [nodo("b", [indice.tiempo.titulos[i]!]), nodo("span", [indice.tiempo.primeros[i]!])], { href: `/manual/${id}` })]); }), { className: "lleva" })] : [];
         // Nunca «esta es la respuesta»: en los exámenes, seis de cada sesenta búsquedas ajenas al manual también llegaban a una ficha con toda seguridad.
         const ayuda = ids.some((x) => APARATOS.includes(x)) && !ids.some((x) => indice.aparte.find((a) => a.id === x)?.a === "tel:131") ? [nodo("p", ["¿Alguien está en peligro? ", nodo("a", ["Llama al 131"], { href: "tel:131" })])] : [];
-        if (como === "ficha" || como === "cerca") salida.replaceChildren(...ayuda, dice("Lo más cercano:"), lista(ids), dice("Si es urgente, llama."));
+        if (como === "ficha" || como === "cerca") salida.replaceChildren(...ayuda, dice("Lo más cercano:"), lista(ids), dice("Si es urgente, llama."), ...aprender);
         else if (como === "aparte") {
-            const llama = indice.aparte.find((x) => x.id === ids[0])?.a.startsWith("tel:");
-            salida.replaceChildren(...(llama ? [dice("Llama:")] : []), lista(ids.slice(0, 1)), ...(ids.length > 1 ? [...ayuda, dice("También puede servir:"), lista(ids.slice(1))] : []));
-        } else salida.replaceChildren(dice(pesos ? "El manual no trata eso. Si es urgente, llama." : "Si es urgente, llama."));
+            salida.replaceChildren(...(llama ? [dice("Llama:")] : []), lista(ids.slice(0, 1)), ...(ids.length > 1 ? [...ayuda, dice("También puede servir:"), lista(ids.slice(1))] : []), ...aprender);
+        } else if (aprender.length) salida.replaceChildren(...aprender, dice("Si es urgente, llama."));
+        else salida.replaceChildren(dice(pesos ? "El manual no trata eso. Si es urgente, llama." : "Si es urgente, llama."));
     };
     /** La respuesta se rehace sin que nadie escriba: quien ya estaba en un enlace sigue en el primero. */
     const rehace = () => { if (!q.value) return; const en = document.activeElement, va = salida.contains(en) ? en!.getAttribute("href") : null; muestra(); if (va) ([...salida.querySelectorAll("a")].find((a) => a.getAttribute("href") === va) ?? salida.querySelector<HTMLElement>(".lleva a") ?? q).focus(); };

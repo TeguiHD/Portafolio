@@ -1,5 +1,237 @@
 [
  {
+  "id": "aprender-solo",
+  "titulo": "Aprender algo sin profesor",
+  "clase": "aprender",
+  "certeza": "difieren",
+  "certeza_nota": "Todas coinciden en responder sin mirar y en repartir los días. En mezclar temas difieren: ayudó en matemática y dio lo mismo con vocabulario de francés.",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Se te queda más lo que sacas de la cabeza sin mirar que lo que lees otra vez.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Y dura más repartido en varios días que todo de una vez.",
+    "f": [
+     1,
+     7
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Lunes: lee un tema corto, cierra el libro y escríbelo.",
+    "apoyo": "Todo lo que recuerdes, sin mirar. De tema sirve una ficha de este manual.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "orden": "Compara con el libro y haz preguntas de lo que faltó.",
+    "apoyo": "En papelitos: pregunta por un lado, respuesta por el otro.",
+    "f": [
+     1,
+     5
+    ]
+   },
+   {
+    "orden": "Martes: responde sin mirar y después da vuelta el papelito.",
+    "apoyo": "Si fallas, ponlo al final del montón hasta que salga.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "orden": "Miércoles: haz lo mismo con un segundo tema.",
+    "apoyo": "Leer, cerrar, escribir, comparar y hacer sus papelitos.",
+    "f": [
+     1,
+     5
+    ]
+   },
+   {
+    "orden": "Viernes: revuelve los papelitos de los dos temas y responde.",
+    "apoyo": "Se siente más lento que ir tema por tema. Igual sirve.",
+    "f": [
+     1,
+     5
+    ]
+   },
+   {
+    "orden": "Domingo: responde todo sin mirar y cuenta los aciertos.",
+    "apoyo": "Con lo que fallaste partes la semana que viene.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "orden": "Guarda los papelitos y respóndelos otra vez en un mes.",
+    "apoyo": "Para acordarse mucho después, el repaso tiene que venir semanas después.",
+    "f": [
+     2,
+     7
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Son ejercicios, no textos",
+    "puntos": [
+     {
+      "t": "Si te quedas pegado, alterna: mira uno resuelto y haz tú el siguiente.",
+      "f": [
+       2,
+       7
+      ]
+     },
+     {
+      "t": "Mezcla tipos distintos en la misma tanda.",
+      "f": [
+       1,
+       5
+      ]
+     },
+     {
+      "t": "En séptimo básico, los que mezclaron acertaron 72 de cada 100 dos semanas después. Los que hicieron un tipo a la vez, 38.",
+      "f": [
+       6
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Tienes poco tiempo",
+    "puntos": [
+     {
+      "t": "Cinco horas repartidas en dos semanas rinden más que cinco seguidas el último día.",
+      "f": [
+       1,
+       5
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No te quedes en releer y subrayar. Se hace mucho y rinde poco.",
+    "f": [
+     1,
+     5
+    ]
+   },
+   {
+    "t": "No te fíes de lo bien que lo sabes al terminar. Lo que quedó se ve días después.",
+    "f": [
+     1,
+     2,
+     4
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "En un experimento, unos releyeron un texto durante cuatro ratos. Otros lo leyeron un solo rato y escribieron tres veces lo que recordaban.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "t": "A los cinco minutos ganaban los que releyeron. A la semana recordaban el 40 % del texto; los otros, el 61 %.",
+    "f": [
+     3,
+     4
+    ]
+   }
+  ],
+  "sinonimos": [
+   "estudiar",
+   "cómo estudiar mejor",
+   "estudiar para la PAES o un examen",
+   "aprender solo en la casa",
+   "aprender inglés",
+   "aprender un idioma",
+   "aprender un oficio",
+   "memorizar",
+   "repasar la materia",
+   "se me olvida lo que estudio",
+   "leo y no se me queda",
+   "concentrarse",
+   "PAES",
+   "autodidacta",
+   "técnicas de estudio"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "John Dunlosky, revista American Educator",
+    "titulo": "Strengthening the Student Toolbox: Study Strategies to Boost Learning",
+    "url": "https://www.aft.org/ae/fall2013/dunlosky",
+    "fecha": "Otoño de 2013",
+    "donde": "Practice testing, Distributed practice, Interleaved practice y Less useful strategies"
+   },
+   {
+    "n": 2,
+    "quien": "Instituto de Ciencias de la Educación de EE. UU. (IES)",
+    "titulo": "Organizing Instruction and Study to Improve Student Learning",
+    "url": "https://ies.ed.gov/ncee/WWC/Docs/PracticeGuide/20072004.pdf",
+    "fecha": "09-2007",
+    "donde": "Recomendaciones 1, 2 y 5b"
+   },
+   {
+    "n": 3,
+    "quien": "Universidad de Washington en San Luis",
+    "titulo": "Repeated test-taking better for retention than repeated studying, research shows",
+    "url": "https://source.washu.edu/2006/03/repeated-testtaking-better-for-retention-than-repeated-studying-research-shows/",
+    "fecha": "01-03-2006",
+    "donde": "Resultados a los cinco minutos y a la semana"
+   },
+   {
+    "n": 4,
+    "quien": "Henry Roediger y Jeffrey Karpicke, revista Psychological Science",
+    "titulo": "Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention",
+    "url": "https://psychology.ecu.edu/wp-content/pv-uploads/sites/216/2019/03/Roediger-Karpicke-2006.pdf",
+    "fecha": "2006",
+    "donde": "Resumen"
+   },
+   {
+    "n": 5,
+    "quien": "Learning Scientists; copia en español de la Universidad Arturo Prat",
+    "titulo": "Seis estrategias para un aprendizaje efectivo (carteles «Aprender a estudiar usando…»)",
+    "url": "https://www.unap.cl/prontus_unap/site/docs/20210304/20210304101640/seis_estrategias_para_un_aprendizaje_efectivo.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 09-2016",
+    "donde": "Práctica distribuida, de recuerdo e intercalada"
+   },
+   {
+    "n": 6,
+    "quien": "Rohrer, Dedrick y Burgess; revisado por What Works Clearinghouse, EE. UU.",
+    "titulo": "The Benefit of Interleaved Mathematics Practice Is Not Limited to Superficially Similar Kinds of Problems (Study 80702)",
+    "url": "https://ies.ed.gov/ncee/WWC/Study/80702",
+    "fecha": "2014; revisado en 06-2016",
+    "donde": "Resultados a dos semanas, séptimo grado"
+   },
+   {
+    "n": 7,
+    "quien": "Aptus, Chile; traducción de Weinstein, Madan y Sumeracki",
+    "titulo": "Dando a conocer la ciencia del aprendizaje",
+    "url": "https://storage.googleapis.com/aptus-storage-cl-www/2024/01/Dando_a_conocer_la_ciencia_del_aprendizaje_12-01-2024.pdf",
+    "fecha": "08-2023; original de 2018",
+    "donde": "Práctica espaciada e intercalado"
+   }
+  ]
+ },
+ {
   "id": "baterias",
   "titulo": "Cargar el celular sin luz",
   "certeza": "difieren",
@@ -709,6 +941,650 @@
   ]
  },
  {
+  "id": "cifrado",
+  "titulo": "Cómo se guarda bien un secreto",
+  "clase": "aprender",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en el largo de una buena clave: Chile y Reino Unido piden tres palabras al azar; Estados Unidos, entre cuatro y siete.",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Cifrar es cambiar un mensaje con una clave: solo quien la tiene puede leerlo.",
+    "f": [
+     1,
+     4
+    ]
+   },
+   {
+    "t": "El cifrado más simple se rompe probando 26 veces. Con una clave al azar, tan larga como el mensaje y de un solo uso, no se rompe.",
+    "f": [
+     1,
+     2,
+     3,
+     4
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Escribe el alfabeto en una tira y dos veces en otra.",
+    "apoyo": "Una letra por cuadro, con la Ñ: son 27.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "orden": "Pon la A de la tira corta sobre la D.",
+    "apoyo": "Busca A, G, U, A arriba y anota la de abajo: queda DJXD.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "orden": "Dale a alguien «DJXD HP HÑ SRCR» para que lo rompa.",
+    "apoyo": "Que pruebe con las mismas tiras: hay 26 corridas y una sola se entiende.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "orden": "Ahora saca al azar una letra por cada letra del mensaje.",
+    "apoyo": "De una bolsa con 27 papelitos, uno por letra. Devuélvelo y revuelve cada vez.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "orden": "En cada letra, pon la A sobre su letra de clave.",
+    "apoyo": "LUNES con QBXMD: la L cae en B. Completo queda BVKPV.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "orden": "Para leerlo, pon las mismas posiciones y busca de abajo hacia arriba.",
+    "apoyo": "Quien no tiene la clave no sabe por dónde partir.",
+    "f": [
+     3,
+     4
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Por qué esa clave no se rompe",
+    "puntos": [
+     {
+      "t": "BVKPV también dice NUNCA, si la clave fuera OBXÑV. Calza con cualquier palabra de cinco letras.",
+      "f": [
+       3
+      ]
+     },
+     {
+      "t": "Su problema: hay que pasarle la clave a la otra persona sin que nadie la vea.",
+      "f": [
+       3,
+       4
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Qué es una clave pública",
+    "puntos": [
+     {
+      "t": "Es como repartir candados abiertos: cualquiera cierra una caja con el tuyo y solo tu llave la abre.",
+      "f": [
+       6,
+       7
+      ]
+     },
+     {
+      "t": "El candado es la clave pública y lo ve todo el mundo. La llave no se la das a nadie.",
+      "f": [
+       1,
+       6
+      ]
+     },
+     {
+      "t": "WhatsApp usa claves públicas sin que tú hagas nada.",
+      "f": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Cómo cuidas tus cuentas",
+    "puntos": [
+     {
+      "t": "Una clave distinta en cada una. Si se filtra la de un sitio, la prueban en los otros.",
+      "f": [
+       8,
+       10,
+       11
+      ]
+     },
+     {
+      "t": "Que sea larga: cuatro o más palabras al azar, sin cumpleaños, mascotas ni equipos.",
+      "f": [
+       8,
+       11
+      ]
+     },
+     {
+      "t": "Anótalas en un papel bien guardado o en un gestor de claves. Es mejor que repetir una.",
+      "f": [
+       8,
+       12
+      ]
+     },
+     {
+      "t": "Activa el segundo paso: con la pura clave ya no entran.",
+      "f": [
+       9,
+       13
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No uses dos veces la misma clave al azar. La Unión Soviética repitió 35.000 páginas y Estados Unidos le leyó mensajes.",
+    "f": [
+     3,
+     5
+    ]
+   },
+   {
+    "t": "No le des a nadie el código que te llega para entrar.",
+    "f": [
+     9
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "El cifrado esconde lo que dices, no con quién hablas ni a qué hora.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "sinonimos": [
+   "cifrar",
+   "encriptar",
+   "código secreto",
+   "escritura secreta",
+   "contraseña",
+   "contraseñas",
+   "inventar una contraseña",
+   "hackeo de cuentas",
+   "autenticador",
+   "verificación en dos pasos",
+   "clave pública",
+   "criptografía",
+   "cifrado César",
+   "gestor de contraseñas"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Electronic Frontier Foundation (EFF), EE. UU.",
+    "titulo": "Una inmersión profunda en el cifrado de extremo a extremo",
+    "url": "https://ssd.eff.org/es/module/una-mirada-en-profundidad-al-cifrado-de-extremo-extremo-%C2%BFc%C3%B3mo-funcionan-los-sistemas-de",
+    "fecha": "1-01-2025",
+    "donde": "Cifrado simétrico, Cifrado de llave pública y metadatos"
+   },
+   {
+    "n": 2,
+    "quien": "Universidad de Waterloo, Canadá (CEMC)",
+    "titulo": "Grade 6 Math Circles: Cryptography",
+    "url": "https://cemc.uwaterloo.ca/sites/default/files/documents/2024/Grade6_20220330_Cryptography.html",
+    "fecha": "30-03-2022",
+    "donde": "Caesar Cipher"
+   },
+   {
+    "n": 3,
+    "quien": "Universidad de Maryland",
+    "titulo": "Overview of One-Time Pads",
+    "url": "https://www.math.umd.edu/~immortal/ClassNotes/onetimepad.pdf",
+    "fecha": "30-03-2022",
+    "donde": "Introduction e Issues"
+   },
+   {
+    "n": 4,
+    "quien": "Crypto Museum",
+    "titulo": "The One-Time Pad",
+    "url": "https://www.cryptomuseum.com/crypto/otp/index.htm",
+    "fecha": "23-08-2026",
+    "donde": "Theory y Distribution"
+   },
+   {
+    "n": 5,
+    "quien": "NSA, agencia de cifrado de EE. UU.",
+    "titulo": "VENONA: An Overview",
+    "url": "https://media.defense.gov/2021/Jun/29/2002752012/-1/-1/0/VENONA_AN_OVERVIEW.PDF",
+    "fecha": "Desclasificado el 12-06-2009",
+    "donde": "p. 2"
+   },
+   {
+    "n": 6,
+    "quien": "GNOME, ayuda de su programa de claves",
+    "titulo": "Public Key vs Private Key",
+    "url": "https://help.gnome.org/seahorse/about-diff-private-public.html",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Página completa"
+   },
+   {
+    "n": 7,
+    "quien": "Universidad de Carolina del Norte en Greensboro",
+    "titulo": "Integers and Modern Applications for the Uninitiated",
+    "url": "https://mat112.uncg.edu/HTML/seccryptointro.html",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Introducción a la criptografía, ejemplo 16.1.4"
+   },
+   {
+    "n": 8,
+    "quien": "ANCI, Agencia Nacional de Ciberseguridad de Chile",
+    "titulo": "Ciberconsejos ANCI 2025: contraseñas",
+    "url": "https://anci.gob.cl/documents/4844/Ciberconsejos_ANCI_2025_Naranja_-_copia.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 12-2025",
+    "donde": "Lámina 2"
+   },
+   {
+    "n": 9,
+    "quien": "ANCI, Agencia Nacional de Ciberseguridad de Chile",
+    "titulo": "Ciberconsejos ANCI 2025: ¿Qué es la autenticación de dos factores y por qué debo usarla?",
+    "url": "https://anci.gob.cl/documents/4720/Ciberconsejos_ANCI_2025_-_segundo_factor.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 06-2025",
+    "donde": "Láminas 2 y 3"
+   },
+   {
+    "n": 10,
+    "quien": "NCSC, ciberseguridad del Reino Unido",
+    "titulo": "Three random words or #thinkrandom",
+    "url": "https://www.ncsc.gov.uk/blog-post/three-random-words-or-thinkrandom-0",
+    "fecha": "27-10-2016",
+    "donde": "Attacking your account: Somebody else's bad"
+   },
+   {
+    "n": 11,
+    "quien": "CISA, ciberseguridad de EE. UU.",
+    "titulo": "Use strong passwords",
+    "url": "https://www.cisa.gov/audiences/individuals-and-families/use-strong-passwords",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Three tips for strong passwords"
+   },
+   {
+    "n": 12,
+    "quien": "Electronic Frontier Foundation (EFF), EE. UU.",
+    "titulo": "Creación de contraseñas seguras",
+    "url": "https://ssd.eff.org/es/module/creando-contrase%C3%B1as-seguras",
+    "fecha": "18-08-2023",
+    "donde": "Contraseñas en papel y gestores"
+   },
+   {
+    "n": 13,
+    "quien": "NCSC, ciberseguridad del Reino Unido",
+    "titulo": "Setting up 2-Step Verification (2SV)",
+    "url": "https://www.ncsc.gov.uk/guidance/setting-2-step-verification-2sv",
+    "fecha": "10-01-2022",
+    "donde": "Why should I use 2SV?"
+   }
+  ]
+ },
+ {
+  "id": "compost",
+  "titulo": "Hacer tierra con restos de cocina",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en la mezcla: el INIA pide mitad y mitad; la EPA, el doble de seco. Aquí va el doble.",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Junta antes hojas secas: necesitas el doble que de restos.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "t": "Demora 3 a 6 meses. Sin cuidarlo, hasta un año.",
+    "f": [
+     1,
+     3
+    ]
+   },
+   {
+    "t": "No respires su polvo: puede traer una bacteria que enferma los pulmones. Si está seco, mójalo. Lávate las manos.",
+    "f": [
+     8,
+     9
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Busca un tambor con tapa, ojalá de 200 litros, y hazle hoyos.",
+    "apoyo": "De 6 milímetros o menos, por los lados y abajo: sin aire se pudre.",
+    "f": [
+     1,
+     2,
+     6,
+     10
+    ]
+   },
+   {
+    "orden": "Ponlo a la sombra, sin lluvia, directo sobre la tierra.",
+    "apoyo": "En un balcón, con una bandeja debajo: gotea.",
+    "f": [
+     2,
+     3
+    ]
+   },
+   {
+    "orden": "Cubre el fondo con 10 centímetros de ramitas y hojas secas.",
+    "apoyo": "Por ahí entra el aire.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "orden": "Pica los restos: trozos de 3 a 5 centímetros.",
+    "apoyo": "Fruta, verdura, té, borra de café y cáscaras de huevo molidas. Cítricos, pocos.",
+    "f": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "orden": "Por cada pote de restos, echa encima dos de hojas.",
+    "apoyo": "Mide sin apretar. Que no quede comida a la vista.",
+    "f": [
+     1,
+     3
+    ]
+   },
+   {
+    "orden": "Aprieta un puñado, con guantes: debe quedar como esponja estrujada.",
+    "apoyo": "Si gotea, échale más hojas. Si se desarma, mójalo.",
+    "f": [
+     1,
+     3,
+     8
+    ]
+   },
+   {
+    "orden": "Dalo vuelta con pala una vez por semana, de afuera hacia adentro.",
+    "apoyo": "Si se entibia, va bien.",
+    "f": [
+     1,
+     2
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Huele mal",
+    "puntos": [
+     {
+      "t": "Le falta aire o le sobra agua. Dalo vuelta y mézclale hojas secas.",
+      "f": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Pasan semanas y sigue igual",
+    "puntos": [
+     {
+      "t": "Si está seco, mójalo. Si está húmedo, échale restos frescos. Después dalo vuelta.",
+      "f": [
+       1,
+       3
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Llegan moscas o ratones",
+    "puntos": [
+     {
+      "t": "Tapa los restos con 10 centímetros de hojas y cierra la tapa.",
+      "f": [
+       1
+      ]
+     },
+     {
+      "t": "Que no se seque: ahí anidan ratones. Si ves un nido, con guantes empápalo con agua y cloro antes de tocarlo, por el hanta.",
+      "f": [
+       2,
+       13,
+       14
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No eches carne, pescado, huesos, lácteos, grasa ni comida preparada: atraen animales.",
+    "f": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "t": "No eches caca de perro, de gato ni de persona: trae enfermedades.",
+    "f": [
+     1,
+     3,
+     5
+    ]
+   },
+   {
+    "t": "No eches plantas enfermas ni malezas con semilla.",
+    "f": [
+     1,
+     3
+    ]
+   },
+   {
+    "t": "No uses un tambor que tuvo químicos.",
+    "f": [
+     11,
+     12
+    ]
+   }
+  ],
+  "sin_esto": [
+   {
+    "t": "Sin hojas secas: cartón picado, sin cinta ni brillo, un pote por cada uno de restos.",
+    "f": [
+     1,
+     3
+    ]
+   }
+  ],
+  "despues": [
+   {
+    "t": "Con dos tercios lleno, deja de echar restos y parte otro.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Está listo cuando es oscuro, suelto, huele a bosque y no reconoces los restos. Déjalo reposar un mes.",
+    "f": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "t": "En maceteros, de un cuarto a un tercio de la mezcla: «Sembrar en un macetero».",
+    "f": [
+     2,
+     4
+    ]
+   }
+  ],
+  "saber": [
+   {
+    "t": "Se achica a un tercio: de tres tambores sale uno.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "t": "Pruébalo: siembra 8 rabanitos en un poco. Si brotan 6 y crecen, ya sirve.",
+    "f": [
+     7
+    ]
+   }
+  ],
+  "sinonimos": [
+   "compost",
+   "compostera",
+   "compostaje",
+   "tierra de hojas",
+   "humus",
+   "abono orgánico casero",
+   "cáscaras de fruta",
+   "sobras de verdura y fruta",
+   "basura orgánica de la cocina",
+   "borra de café para plantas",
+   "aprovechar las cáscaras"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "EPA, medio ambiente de EE. UU.",
+    "titulo": "Composting At Home",
+    "url": "https://www.epa.gov/recycle/composting-home",
+    "fecha": "11-12-2026",
+    "donde": "Ingredientes, armado, cuidado, ratones y cosecha"
+   },
+   {
+    "n": 2,
+    "quien": "Ministerio del Medio Ambiente de Chile, Programa Reciclo Orgánicos",
+    "titulo": "Guía de compostaje domiciliario",
+    "url": "https://acuerdochilecanada.mma.gob.cl/wp-content/uploads/2020/02/Guia-Compostaje-Domiciliario.pdf",
+    "fecha": "2019",
+    "donde": "Páginas 12 a 20, 28 y 30"
+   },
+   {
+    "n": 3,
+    "quien": "INIA Intihuasi",
+    "titulo": "Valorización de residuos orgánicos a través de huertas urbanas",
+    "url": "https://hdl.handle.net/20.500.14001/69820",
+    "fecha": "07-2025",
+    "donde": "Páginas 15 a 21"
+   },
+   {
+    "n": 4,
+    "quien": "INIA Intihuasi",
+    "titulo": "Diseño y planificación de un huerto urbano",
+    "url": "https://hdl.handle.net/20.500.14001/68346",
+    "fecha": "01-2019",
+    "donde": "Mezcla para maceteros y cajones"
+   },
+   {
+    "n": 5,
+    "quien": "INIA Quilamapu",
+    "titulo": "Elaboración y uso del compost o abonera de montón",
+    "url": "https://hdl.handle.net/20.500.14001/66927",
+    "fecha": "2019",
+    "donde": "Materiales que no se usan"
+   },
+   {
+    "n": 6,
+    "quien": "Universidad de Chile",
+    "titulo": "Compostaje domiciliario: Consejos para reducir la cantidad de basura en nuestros hogares",
+    "url": "https://uchile.cl/noticias/182373/consejos-para-producir-un-buen-compostaje-en-casa",
+    "fecha": "3-12-2021",
+    "donde": "Contenedor"
+   },
+   {
+    "n": 7,
+    "quien": "Universidad de Florida, IFAS",
+    "titulo": "Compost Maturity Test",
+    "url": "https://sfyl.ifas.ufl.edu/sarasota/natural-resources/waste-reduction/composting/what-is-composting/when-is-compost-ready/compost-maturity-test/",
+    "fecha": "24-09-2026",
+    "donde": "Prueba con rabanitos"
+   },
+   {
+    "n": 8,
+    "quien": "WorkSafe, seguridad en el trabajo de Nueva Zelandia",
+    "titulo": "Legionnaires’ disease and legionellosis",
+    "url": "https://www.worksafe.govt.nz/topic-and-industry/legionnaires-disease/legionnaires-disease-and-legionellosis/",
+    "fecha": "18-05-2020",
+    "donde": "Handling"
+   },
+   {
+    "n": 9,
+    "quien": "SA Health, salud pública de Australia del Sur",
+    "titulo": "Legionella longbeachae infection",
+    "url": "https://www.sahealth.sa.gov.au/wps/wcm/connect/public+content/sa+health+internet/conditions/infectious+diseases/legionella+longbeachae+infection",
+    "fecha": "2-04-2022",
+    "donde": "Prevention"
+   },
+   {
+    "n": 10,
+    "quien": "FAO, Naciones Unidas",
+    "titulo": "Manual de compostaje del agricultor: experiencias en América Latina",
+    "url": "https://openknowledge.fao.org/server/api/core/bitstreams/86a00877-877d-4fa7-8608-32071e1464d8/content",
+    "fecha": "2013",
+    "donde": "Compostaje en recipiente"
+   },
+   {
+    "n": 11,
+    "quien": "Universidad de Clemson, Extensión",
+    "titulo": "Pesticide Waste Disposal",
+    "url": "https://hgic.clemson.edu/factsheet/pesticide-container-disposal/",
+    "fecha": "28-02-2025",
+    "donde": "Envases vacíos"
+   },
+   {
+    "n": 12,
+    "quien": "Universidad de Maryland, Extensión",
+    "titulo": "Growing Vegetables in Containers and Salad Tables",
+    "url": "https://www.extension.umd.edu/resource/growing-vegetables-containers-and-salad-tables",
+    "fecha": "10-09-2026",
+    "donde": "Envases que no se usan"
+   },
+   {
+    "n": 13,
+    "quien": "CDC, salud pública de EE. UU.",
+    "titulo": "Hantavirus Pulmonary Syndrome: Updated Recommendations for Risk Reduction",
+    "url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5109a1.htm",
+    "fecha": "26-07-2002",
+    "donde": "Cleanup of dead rodents and rodent nests"
+   },
+   {
+    "n": 14,
+    "quien": "ACHS, mutual de seguridad del trabajo de Chile",
+    "titulo": "Ficha técnica: virus hanta, medidas preventivas generales",
+    "url": "https://achs.cl/docs/librariesprovider2/empresa/centro-de-fichas/procedimientos-de-prevencion/ficha-tecnica-hantavirus.pdf?sfvrsn=898d9af0_1",
+    "fecha": "Sin fecha a la vista; el archivo es de 10-2026",
+    "donde": "Prevención del contagio"
+   }
+  ]
+ },
+ {
   "id": "computador-no-prende",
   "titulo": "El computador no prende",
   "certeza": "coinciden",
@@ -1020,6 +1896,2250 @@
     "url": "https://download.lenovo.com/pccbbs/pubs/p520/html_en/en/Completing_the_parts_replacement.html",
     "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
     "donde": "Caution"
+   }
+  ]
+ },
+ {
+  "id": "computador-por-dentro",
+  "titulo": "Conocer tu computador por dentro",
+  "clase": "aprender",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "El disco es el estante: guarda tus cosas aunque esté apagado. La memoria es la mesa: tiene lo que usas ahora y se vacía al apagar.",
+    "f": [
+     1,
+     3,
+     4
+    ]
+   },
+   {
+    "t": "Si la mesa se llena, tiene que ir y volver al estante, y todo se pone lento.",
+    "f": [
+     1,
+     2
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Aprieta Inicio con el botón derecho y elige Configuración.",
+    "apoyo": "Es para Windows. Mac y teléfonos, más abajo.",
+    "f": [
+     5
+    ]
+   },
+   {
+    "orden": "Entra a Sistema y, al final, a Acerca de.",
+    "apoyo": "Anota la RAM instalada: es el porte de la mesa.",
+    "f": [
+     5,
+     9
+    ]
+   },
+   {
+    "orden": "Vuelve a Sistema y abre Almacenamiento.",
+    "apoyo": "Anota el total y lo que queda libre: es el estante.",
+    "f": [
+     5
+    ]
+   },
+   {
+    "orden": "Aprieta juntas Ctrl, Mayús y Esc, y abre Rendimiento.",
+    "apoyo": "Cada línea muestra cuánto se usa una pieza. En Memoria sale arriba la RAM total.",
+    "f": [
+     6,
+     7,
+     9
+    ]
+   },
+   {
+    "orden": "Abre cinco programas y mira el número de la Memoria.",
+    "apoyo": "Sube: los está poniendo sobre la mesa.",
+    "f": [
+     1,
+     2,
+     8
+    ]
+   },
+   {
+    "orden": "Ciérralos y mira otra vez.",
+    "apoyo": "La memoria baja. Lo que anotaste del disco no cambia.",
+    "f": [
+     1,
+     3
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Qué hace cada pieza",
+    "puntos": [
+     {
+      "t": "Procesador: cumple las órdenes de los programas y hace las cuentas.",
+      "f": [
+       1,
+       2
+      ]
+     },
+     {
+      "t": "Placa madre: la plancha donde se conecta todo. No calcula ni guarda.",
+      "f": [
+       1,
+       2
+      ]
+     },
+     {
+      "t": "Fuente de poder: convierte la corriente del enchufe en la que usan las piezas.",
+      "f": [
+       1
+      ]
+     },
+     {
+      "t": "Tarjeta de video: dibuja lo que ves en la pantalla. En muchos viene dentro del procesador.",
+      "f": [
+       1,
+       10
+      ]
+     },
+     {
+      "t": "Ventilador: bota el calor. Si se tapa, el procesador trabaja más lento para no dañarse.",
+      "f": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Qué necesita sí o sí",
+    "puntos": [
+     {
+      "t": "Para prender: fuente de poder, placa madre, procesador con su ventilador, una memoria y algo que dé imagen.",
+      "f": [
+       1,
+       10
+      ]
+     },
+     {
+      "t": "Para servir: un disco con el sistema instalado. Sin él prende, pero no tiene qué abrir.",
+      "f": [
+       1,
+       10
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Es un Mac o un teléfono",
+    "puntos": [
+     {
+      "t": "Mac: menú Apple, Acerca de esta Mac. Ahí sale la memoria.",
+      "f": [
+       11,
+       12
+      ]
+     },
+     {
+      "t": "Android: Configuración, Almacenamiento. iPhone: Configuración, General, Almacenamiento.",
+      "f": [
+       4,
+       13
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No apagues sin guardar. Lo que está solo en la memoria se pierde.",
+    "f": [
+     1,
+     3
+    ]
+   },
+   {
+    "t": "No confundas los gigas: los de memoria son la mesa y los del disco, el estante.",
+    "f": [
+     1,
+     4
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Para navegar y escribir bastan 8 gigas de RAM. Con muchos programas a la vez, 16.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "t": "Si anda lento y tiene disco duro, cambiarlo por uno SSD es lo que más se nota.",
+    "f": [
+     1,
+     3
+    ]
+   },
+   {
+    "t": "Si no parte, los pasos están en «El computador no prende».",
+    "f": [
+     10
+    ]
+   }
+  ],
+  "sinonimos": [
+   "partes del computador",
+   "memoria RAM",
+   "disco duro",
+   "disco SSD",
+   "procesador",
+   "placa madre",
+   "tarjeta gráfica",
+   "memoria del computador",
+   "espacio en el disco",
+   "computador lento para abrir programas",
+   "notebook",
+   "PC",
+   "armar un computador",
+   "gigas",
+   "hardware"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "HP México",
+    "titulo": "Componentes de una computadora: partes esenciales, cómo funcionan y cómo elegir",
+    "url": "https://www.hp.com/mx-es/tech-takes/componentes/guias-de-compra/componentes-esenciales-computadora.html",
+    "fecha": "03-03-2026",
+    "donde": "Componentes esenciales, sistema de enfriamiento y preguntas frecuentes"
+   },
+   {
+    "n": 2,
+    "quien": "OpenStax, Universidad Rice",
+    "titulo": "Introduction to Computer Science, 5.1: Computer Systems Organization",
+    "url": "https://openstax.org/books/introduction-computer-science/pages/5-1-computer-systems-organization",
+    "fecha": "13-11-2024",
+    "donde": "Processor, bus y Main Memory"
+   },
+   {
+    "n": 3,
+    "quien": "OpenStax, Universidad Rice",
+    "titulo": "Introduction to Computer Science, 5.5: Memory Hierarchy",
+    "url": "https://openstax.org/books/introduction-computer-science/pages/5-5-memory-hierarchy",
+    "fecha": "13-11-2024",
+    "donde": "Storage Technologies y Solid-State Drive"
+   },
+   {
+    "n": 4,
+    "quien": "Google, ayuda de Android",
+    "titulo": "Cómo liberar almacenamiento en tu dispositivo Android",
+    "url": "https://support.google.com/android/answer/7431795?hl=es-419",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Introducción y Cómo consultar el uso del almacenamiento"
+   },
+   {
+    "n": 5,
+    "quien": "Microsoft, soporte",
+    "titulo": "Encontrar información sobre el dispositivo Windows",
+    "url": "https://support.microsoft.com/es-es/windows/experience/find-information-about-your-windows-device",
+    "fecha": "24-02-2026",
+    "donde": "Especificaciones y almacenamiento"
+   },
+   {
+    "n": 6,
+    "quien": "Microsoft, soporte",
+    "titulo": "Sugerencias para mejorar el rendimiento del PC en Windows",
+    "url": "https://support.microsoft.com/es-es/windows/experience/performance-optimization/tips-to-improve-pc-performance-in-windows",
+    "fecha": "04-02-2026",
+    "donde": "Solución 10"
+   },
+   {
+    "n": 7,
+    "quien": "Microsoft, soporte técnico",
+    "titulo": "Solución de problemas de procesos mediante el Administrador de tareas",
+    "url": "https://learn.microsoft.com/es-es/troubleshoot/windows-server/support-tools/support-tools-task-manager",
+    "fecha": "12-02-2026",
+    "donde": "Pestaña Rendimiento"
+   },
+   {
+    "n": 8,
+    "quien": "ASUS España",
+    "titulo": "Cómo usar el Administrador de tareas para verificar el rendimiento del ordenador",
+    "url": "https://www.asus.com/es/support/faq/1043921/",
+    "fecha": "22-04-2024",
+    "donde": "Columna Memoria"
+   },
+   {
+    "n": 9,
+    "quien": "Solvetic, tutoriales de informática",
+    "titulo": "Ver Memoria Ram Windows 11",
+    "url": "https://www.solvetic.com/tutoriales/article/10601-ver-memoria-ram-windows-11/",
+    "fecha": "26-07-2021",
+    "donde": "Apartados 1 y 3"
+   },
+   {
+    "n": 10,
+    "quien": "ASUS, soporte de placas madre",
+    "titulo": "[Motherboard] Troubleshooting: No Power, No Boot, No Display",
+    "url": "https://www.asus.com/support/faq/1042632/",
+    "fecha": "05-03-2026",
+    "donde": "Punto 6, prueba con lo mínimo"
+   },
+   {
+    "n": 11,
+    "quien": "Apple, soporte",
+    "titulo": "Ver la configuración de Acerca de en la Mac",
+    "url": "https://support.apple.com/es-lamr/guide/mac-help/mchlea7173f3/26/mac/27",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Memoria"
+   },
+   {
+    "n": 12,
+    "quien": "Apple, soporte",
+    "titulo": "Obtener información del sistema de la Mac",
+    "url": "https://support.apple.com/es-lamr/guide/mac-help/syspr35536/mac",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Primer párrafo"
+   },
+   {
+    "n": 13,
+    "quien": "Apple, soporte",
+    "titulo": "Cómo verificar el almacenamiento en el iPhone y iPad",
+    "url": "https://support.apple.com/es-cl/108429",
+    "fecha": "13-10-2026",
+    "donde": "Usa un dispositivo"
+   }
+  ]
+ },
+ {
+  "id": "construir-firme",
+  "titulo": "Que una estructura no se caiga",
+  "clase": "aprender",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Algo se sostiene si cada peso tiene un camino de palos hasta el suelo y si nada lo deja ladearse.",
+    "f": [
+     9,
+     10
+    ]
+   },
+   {
+    "t": "Esto enseña con fideos, no calcula una casa. Un altillo o un techo lo calcula un ingeniero.",
+    "f": [
+     11,
+     13
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Arma en la mesa un cuadrado con medios fideos largos y plasticina.",
+    "apoyo": "Empújalo de una esquina: se ladea sin que se quiebre nada.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "orden": "Corta un trozo más largo y ponlo de esquina a esquina.",
+    "apoyo": "Quedan dos triángulos. Empuja otra vez: ya no se ladea.",
+    "f": [
+     1,
+     3
+    ]
+   },
+   {
+    "orden": "Cuenta las uniones, multiplica por dos y resta tres.",
+    "apoyo": "Son los palos que pide una figura plana: con cuatro uniones, cinco.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "orden": "Pega con huincha un fideo entero, parado, en la pesa de cocina.",
+    "apoyo": "Déjala en cero. Aprieta con un dedo y anota los gramos al arquearse.",
+    "f": [
+     6,
+     7
+    ]
+   },
+   {
+    "orden": "Repite con medio fideo.",
+    "apoyo": "Aguanta unas cuatro veces más. Por eso conviene el palo corto.",
+    "f": [
+     6,
+     7
+    ]
+   },
+   {
+    "orden": "Arma una torre con base ancha y una diagonal en cada cuadro.",
+    "apoyo": "Cada pata sobre la de abajo. Encima, un cartón y peso hasta que ceda.",
+    "f": [
+     1,
+     2,
+     3,
+     10
+    ]
+   },
+   {
+    "orden": "Divide lo que aguantó por lo que pesa la torre.",
+    "apoyo": "Si pesa 50 gramos y aguantó 400, da 8. Cambia algo y compara.",
+    "f": [
+     8
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "La cuenta da, pero se ladea",
+    "puntos": [
+     {
+      "t": "Mira cuadro por cuadro. Dos diagonales en uno no le sirven al de al lado: cada cual necesita la suya.",
+      "f": [
+       1,
+       4
+      ]
+     }
+    ]
+   },
+   {
+    "si": "La torre cedió",
+    "puntos": [
+     {
+      "t": "¿Se arqueó un palo? Hazlo más corto. ¿Se abrió una unión? Refuérzala. ¿Se fue de lado? Ensancha la base.",
+      "f": [
+       1,
+       2,
+       6
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Un mueble o una reja se mueve",
+    "puntos": [
+     {
+      "t": "Prueba con una diagonal de esquina a esquina, o con un tablero clavado por atrás.",
+      "f": [
+       3,
+       10
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No acerques la cara a un fideo que aprietas o quiebras: saltan pedazos a los ojos.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "t": "No saques muros, pilares, vigas ni diagonales de tu casa sin un ingeniero y permiso municipal.",
+    "f": [
+     10,
+     11,
+     12,
+     13
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Un palo delgado del doble de largo aguanta la cuarta parte; uno del triple, la novena.",
+    "f": [
+     6,
+     7
+    ]
+   },
+   {
+    "t": "Con los palos justos, basta que falle uno para que caiga todo. Donde hay gente en riesgo se agregan de más.",
+    "f": [
+     5
+    ]
+   },
+   {
+    "t": "Muchas casas de madera no tienen diagonales a la vista: ese trabajo lo hacen los tableros clavados.",
+    "f": [
+     10
+    ]
+   }
+  ],
+  "sinonimos": [
+   "torre con fideos y plasticina",
+   "concurso de torres de tallarines",
+   "puente de palitos",
+   "maqueta de un puente de palitos",
+   "mueble cojo",
+   "mueble que se tambalea",
+   "mesa coja que baila",
+   "repisa que se ladea y se mueve",
+   "triángulos para que el mueble no se ladee",
+   "armar una estructura de madera",
+   "reforzar con una diagonal"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Royal Institution, Reino Unido",
+    "titulo": "More info about: Spaghetti towers",
+    "url": "https://www.rigb.org/sites/default/files/attachments/spaghettitowers_infosheet_0_1.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "The science y Being safe"
+   },
+   {
+    "n": 2,
+    "quien": "Pacific Science Center, Seattle",
+    "titulo": "Curiosity at Home: Spaghetti Towers",
+    "url": "https://pacificsciencecenter.org/wp-content/uploads/2022/05/cah-spaghetti-towers.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 05-2022",
+    "donde": "What’s happening?"
+   },
+   {
+    "n": 3,
+    "quien": "IET, ingenieros del Reino Unido",
+    "titulo": "Make the tallest spaghetti structure",
+    "url": "https://education.theiet.org/primary/teaching-resources/spaghetti-tower-strengthening-structures/",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Making the tallest structure"
+   },
+   {
+    "n": 4,
+    "quien": "Universidad Estatal de San José, California",
+    "titulo": "Determinacy for Planar Trusses",
+    "url": "https://gcp-web.sjsu.edu/people/steven.vukazich/docs/160.4.2%20Truss%20Determinacy.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Láminas sobre b + r = 2j"
+   },
+   {
+    "n": 5,
+    "quien": "Universidad Estatal de Misisipi",
+    "titulo": "Statically Determinate and Indeterminate Trusses",
+    "url": "https://ae.msstate.edu/vlsm/truss/statically_det_indet_trusses/statically_det_indet_trusses.htm",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Ejemplo a y Key Observation"
+   },
+   {
+    "n": 6,
+    "quien": "Universidad de Granada",
+    "titulo": "Teoría del pandeo en pilares",
+    "url": "https://www.ugr.es/~lmorillas/vigas-leandro/es/teoriapandeo.htm",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Teoría de Euler y longitud efectiva"
+   },
+   {
+    "n": 7,
+    "quien": "Journal of Emerging Investigators",
+    "titulo": "Estimating the Young’s Modulus of spaghetti with a buckling experiment",
+    "url": "https://emerginginvestigators.org/articles/21-208/pdf",
+    "fecha": "2022",
+    "donde": "Resultados y figura 2 (solo no comercial: se enlaza, no se copia)"
+   },
+   {
+    "n": 8,
+    "quien": "TeachEngineering, Universidad de Colorado",
+    "titulo": "Leaning Tower of Pasta",
+    "url": "https://www.teachengineering.org/activities/cub_mechanics_lesson10_activity1",
+    "fecha": "2004",
+    "donde": "Procedure y Assessment"
+   },
+   {
+    "n": 9,
+    "quien": "Francisco Aedo C., Universidad de Chile",
+    "titulo": "La madera en la prefabricación, segunda parte (Técnica y Creación n.º 7)",
+    "url": "https://revistasdex.uchile.cl/index.php/ratc/article/download/3159/3082/11697",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "1-2 a) Tabique revestido"
+   },
+   {
+    "n": 10,
+    "quien": "CORMA, copia del Currículum Nacional de Chile",
+    "titulo": "La construcción de viviendas en madera, capítulo II",
+    "url": "https://www.curriculumnacional.cl/614/articles-89534_recurso_pdf.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 11-2016",
+    "donde": "Páginas 125, 213, 218, 219 y 221"
+   },
+   {
+    "n": 11,
+    "quien": "Ministerio de Vivienda y Urbanismo de Chile",
+    "titulo": "Ley General de Urbanismo y Construcciones",
+    "url": "https://www.minvu.gob.cl/wp-content/uploads/2020/05/Ley-General-Junio-2026-Ley-21.826-D.O.-24-06-2026_jcb18082026.pdf",
+    "fecha": "06-2026, con la Ley 21.826",
+    "donde": "Artículos 18 y 116"
+   },
+   {
+    "n": 12,
+    "quien": "Ministerio de Vivienda y Urbanismo de Chile",
+    "titulo": "¿Qué obras no requieren permiso de edificación?",
+    "url": "https://www.minvu.gob.cl/preguntas-frecuentes/urbanismo-y-construccion/que-obras-no-requieren-permiso-de-edificacion/",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Respuesta, según el artículo 5.1.2 de la Ordenanza General"
+   },
+   {
+    "n": 13,
+    "quien": "Cámara Chilena de la Construcción",
+    "titulo": "Manual de uso y mantención de la vivienda",
+    "url": "https://iaconcagua.com/Content/download/Manual_%20Uso_Mantencion_Camara_Chilena_Construccion.pdf",
+    "fecha": "07-2011, sexta edición",
+    "donde": "7.2.1.1 Hormigones, albañilerías y otras"
+   }
+  ]
+ },
+ {
+  "id": "dibujar",
+  "titulo": "Dibujar lo que tienes delante",
+  "clase": "aprender",
+  "certeza": "difieren",
+  "certeza_nota": "Coinciden en medir con el lápiz y el brazo estirado. En copiar patas arriba difieren: muchos lo enseñan, y al medirlo en dos estudios no ayudó.",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "El error casi nunca está en la mano. Está en la mirada: dibujas lo que sabes, no lo que ves.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Pon un frasco a un metro, a la altura de tus ojos: súbelo sobre unos libros. Ten papel, lápiz y huincha.",
+    "f": [
+     3,
+     4
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Estira el brazo con el lápiz y cierra un ojo.",
+    "apoyo": "El codo siempre derecho: si se dobla, la medida cambia.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "orden": "Acuesta el lápiz y marca con el pulgar el ancho del frasco.",
+    "apoyo": "De la punta a la uña. El pulgar ya no se mueve.",
+    "f": [
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "orden": "Páralo y cuenta cuántas veces cabe ese ancho en el alto.",
+    "apoyo": "Anótalo: puede ser una vez y media, por ejemplo.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "orden": "Traza suave una caja que cumpla lo mismo, del porte que quieras.",
+    "apoyo": "Ancho de 8 centímetros, alto de 12. El frasco toca los cuatro lados.",
+    "f": [
+     3,
+     4,
+     6
+    ]
+   },
+   {
+    "orden": "Dibuja el aire que queda entre el frasco y la caja.",
+    "apoyo": "Ese hueco y el frasco comparten el borde: sale uno, sale el otro.",
+    "f": [
+     2,
+     5,
+     7
+    ]
+   },
+   {
+    "orden": "Mira el frasco cada una o dos rayas.",
+    "apoyo": "Si solo miras el papel, estás dibujando de memoria.",
+    "f": [
+     3,
+     8
+    ]
+   },
+   {
+    "orden": "Mide el frasco y el dibujo con la huincha.",
+    "apoyo": "Alto dividido por ancho. Si difieren en más de 0,25, corrige la caja.",
+    "f": [
+     3,
+     5
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Dibujas una cara",
+    "puntos": [
+     {
+      "t": "Los ojos van a la mitad entre el mentón y la coronilla. Mídelo en el espejo.",
+      "f": [
+       9,
+       10
+      ]
+     },
+     {
+      "t": "Saberlo ayuda y no basta: igual hay que medir.",
+      "f": [
+       10,
+       11
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Algo va inclinado o sale chueco",
+    "puntos": [
+     {
+      "t": "Pon el lápiz sobre ese borde y bájalo al papel sin girarlo.",
+      "f": [
+       5
+      ]
+     },
+     {
+      "t": "Si el frasco sale chueco, traza una línea derecha por el medio de la caja: a cada lado va lo mismo.",
+      "f": [
+       4
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Se ve plano",
+    "puntos": [
+     {
+      "t": "Entorna los ojos hasta ver solo claro, medio y oscuro. Pinta esas tres manchas.",
+      "f": [
+       3,
+       14,
+       15
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No midas mirando el frasco desde arriba: la boca se abre en óvalo y el alto engaña.",
+    "f": [
+     2,
+     4
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "En algunos estudios, 95 de cada 100 personas que no son artistas dibujaron los ojos más arriba de donde van.",
+    "f": [
+     10,
+     11
+    ]
+   },
+   {
+    "t": "Copiar una imagen patas arriba es un consejo muy repetido. Al medirlo en dos estudios, no salió mejor.",
+    "f": [
+     12,
+     13
+    ]
+   }
+  ],
+  "sinonimos": [
+   "aprender a dibujar",
+   "dibujar una cara",
+   "dibujar un rostro",
+   "dibujar un retrato",
+   "retrato",
+   "proporciones",
+   "dibujar proporciones",
+   "perspectiva",
+   "sombras en un dibujo",
+   "bosquejo",
+   "croquis",
+   "copiar una foto a mano"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Universidad de Carolina del Norte en Wilmington, EE. UU.",
+    "titulo": "D. Cohen y S. Bennett, Why Can't Most People Draw What They See?",
+    "url": "https://people.uncw.edu/cohend/research/papers/Cohen%20and%20Bennett%2097.pdf",
+    "fecha": "1997",
+    "donde": "Resumen"
+   },
+   {
+    "n": 2,
+    "quien": "Universidad Complutense de Madrid",
+    "titulo": "M. González, Apuntes sobre los hemisferios cerebrales y su relación con la percepción y el dibujo",
+    "url": "https://docta.ucm.es/rest/api/core/bitstreams/8cb01ab9-b9ff-4ddb-a279-e678c682754d/content",
+    "fecha": "12-2011",
+    "donde": "El espacio negativo y dibujo de caras"
+   },
+   {
+    "n": 3,
+    "quien": "Universidad de Guanajuato, México",
+    "titulo": "Clase digital 5. Observación, medición y encaje",
+    "url": "https://blogs.ugto.mx/rea/clase-digital-5-observacion-medicion-y-encaje/",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Introducción y Resumen e ideas relevantes"
+   },
+   {
+    "n": 4,
+    "quien": "Palomar College, EE. UU.",
+    "titulo": "Foundations of Drawing: Observation",
+    "url": "https://pressbooks.palomar.edu/art102/chapter/observation/",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Sighting"
+   },
+   {
+    "n": 5,
+    "quien": "University of the Pacific, EE. UU., en LibreTexts",
+    "titulo": "Drawing: An Introduction to Studio Drawing, 6: Sighting",
+    "url": "https://human.libretexts.org/Courses/University_of_the_Pacific/Drawing_-_An_Introduction_to_Studio_Drawing/06%3A_Sighting",
+    "fecha": "30-07-2020",
+    "donde": "Sighting y Unit of Measure"
+   },
+   {
+    "n": 6,
+    "quien": "Universidad Complutense de Madrid",
+    "titulo": "C. Ruiz Brussain, Dibujar para diseñar",
+    "url": "https://www.ucm.es/data/cont/docs/1859-2020-02-03-Dibujar-para-disenar.pdf",
+    "fecha": "09-2016",
+    "donde": "Tamaños reales y relativos"
+   },
+   {
+    "n": 7,
+    "quien": "Galería Nacional de Irlanda",
+    "titulo": "Drawing Activity: Shapes and Spatial Relations",
+    "url": "https://www.nationalgallery.ie/drawing-activity-shapes-and-spatial-relations",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Actividad completa"
+   },
+   {
+    "n": 8,
+    "quien": "Museo J. Paul Getty, EE. UU.",
+    "titulo": "Framing the Landscape",
+    "url": "https://www.getty.edu/education/for_teachers/curricula/impressionism/lesson02.html",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Lesson Steps"
+   },
+   {
+    "n": 9,
+    "quien": "Revista i-Perception, en el archivo del Instituto Nacional de Salud de EE. UU.",
+    "titulo": "Eye Placement Bias Is Remarkably Robust",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8161889/",
+    "fecha": "25-05-2021",
+    "donde": "Resumen e introducción"
+   },
+   {
+    "n": 10,
+    "quien": "Universidad de Stockton, EE. UU.",
+    "titulo": "J. Ostrofsky y otros, Why Do Non-Artists Draw the Eyes Too Far Up the Head?",
+    "url": "https://stockton.edu/social-behavioral-sciences/documents/ostrofsky2016knowledge.pdf",
+    "fecha": "2016",
+    "donde": "Resumen e introducción"
+   },
+   {
+    "n": 11,
+    "quien": "Sociedad Británica de Psicología",
+    "titulo": "When we draw a face, why do most of us put the eyes in the wrong place?",
+    "url": "https://www.bps.org.uk/research-digest/when-we-draw-face-why-do-most-us-put-eyes-wrong-place",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Texto completo"
+   },
+   {
+    "n": 12,
+    "quien": "Universidad de Parma, Italia",
+    "titulo": "E. Viviani y N. Bruno, How Does One Become an Artist?",
+    "url": "https://www.openstarts.units.it/server/api/core/bitstreams/71366f74-e2d2-482d-b820-4b46e3f40b33/content",
+    "fecha": "11-2014",
+    "donde": "Resumen"
+   },
+   {
+    "n": 13,
+    "quien": "Universidad de Stockton, EE. UU.",
+    "titulo": "J. Ostrofsky y otros, Face Inversion Impairs the Ability to Draw Long-Range Spatial Relationships",
+    "url": "https://oudev.stockton.edu/social-behavioral-sciences/documents/ostrofsky2016inversion.pdf",
+    "fecha": "2016",
+    "donde": "Resumen y discusión"
+   },
+   {
+    "n": 14,
+    "quien": "Museo J. Paul Getty, EE. UU.",
+    "titulo": "Exploring Value to Create Form",
+    "url": "https://www.getty.edu/education/teachers/classroom_resources/tips_tools/downloads/exploring_value.pdf",
+    "fecha": "2012",
+    "donde": "Introducción"
+   },
+   {
+    "n": 15,
+    "quien": "Open Oregon, programa público de textos universitarios, EE. UU.",
+    "titulo": "Drawing is Seeing, capítulo 6: Shading",
+    "url": "https://openoregon.pressbooks.pub/drawing/part/chapter-4-shading/",
+    "fecha": "21-05-2022",
+    "donde": "Ejemplo de los dos cubos"
+   }
+  ]
+ },
+ {
+  "id": "engranajes",
+  "titulo": "Engranajes y poleas con correa",
+  "clase": "aprender",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Dos ruedas unidas por dientes, cadena o correa cambian velocidad por fuerza. Lo que ganas en una lo pierdes en la otra.",
+    "f": [
+     7
+    ]
+   },
+   {
+    "t": "Dedos, pelo y ropa suelta, lejos de toda rueda que gire.",
+    "f": [
+     10,
+     12
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Deja puesto el cambio más duro y cuenta los dientes del plato.",
+    "apoyo": "Es la rueda dentada de los pedales, donde va la cadena. Marca el primero.",
+    "f": [
+     1,
+     5
+    ]
+   },
+   {
+    "orden": "Cuenta los dientes del piñón donde va la cadena.",
+    "apoyo": "El piñón está en la rueda de atrás. Cuenta con todo quieto.",
+    "f": [
+     1,
+     10
+    ]
+   },
+   {
+    "orden": "Divide los del plato por los del piñón.",
+    "apoyo": "48 y 16 dan 3: por cada vuelta del pedal, la rueda da tres.",
+    "f": [
+     1,
+     3
+    ]
+   },
+   {
+    "orden": "Mide cuánto avanza la rueda en una vuelta.",
+    "apoyo": "Válvula abajo, marca el suelo, empuja hasta que vuelva abajo y mide.",
+    "f": [
+     4
+    ]
+   },
+   {
+    "orden": "Multiplica los dos números.",
+    "apoyo": "Si avanza 2,05 metros, 3 por 2,05 da 6,15 metros por vuelta del pedal.",
+    "f": [
+     2
+    ]
+   },
+   {
+    "orden": "Ahora empuja la bicicleta hacia atrás y mira un pedal.",
+    "apoyo": "Parte con el pedal abajo y detente cuando vuelva ahí. Mide lo andado.",
+    "f": [
+     5,
+     6
+    ]
+   },
+   {
+    "orden": "Compara: hasta 30 centímetros de diferencia es normal.",
+    "apoyo": "¿Más? Vuelve a contar los dientes.",
+    "f": [
+     5,
+     6
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Subir o correr",
+    "puntos": [
+     {
+      "t": "Para subir, plato chico y piñón grande: avanzas menos por vuelta y empujas más suave.",
+      "f": [
+       1,
+       3
+      ]
+     },
+     {
+      "t": "En plano, plato grande y piñón chico: cada vuelta avanza más, y cuesta más.",
+      "f": [
+       1,
+       3
+      ]
+     },
+     {
+      "t": "Con 22 y 32 dientes avanzas 1,4 metros por vuelta; con 44 y 11, más de 8.",
+      "f": [
+       1,
+       2
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Poleas con correa",
+    "puntos": [
+     {
+      "t": "Divide los diámetros. Una polea de 2 que mueve a una de 6 la hace girar tres veces más lento.",
+      "f": [
+       7,
+       8
+      ]
+     },
+     {
+      "t": "Si la correa va cruzada, giran al revés. Una correa puede resbalar; los dientes, no.",
+      "f": [
+       7,
+       9
+      ]
+     },
+     {
+      "t": "Esto es para girar. Las cargas se levantan con poleas y cuerda.",
+      "f": [
+       7
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Engranajes que se tocan",
+    "puntos": [
+     {
+      "t": "Giran al revés uno del otro. Con uno al medio, los de las puntas giran para el mismo lado y la cuenta no cambia.",
+      "f": [
+       7
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No acomodes una correa con la máquina enchufada: así un trabajador perdió tres dedos.",
+    "f": [
+     11,
+     12,
+     13
+    ]
+   },
+   {
+    "t": "No dejes a niños chicos cerca de una bicicleta estática, aunque esté parada: la cadena corta dedos.",
+    "f": [
+     14
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Diez dientes que mueven a sesenta dan hasta seis veces más fuerza y seis veces menos vueltas.",
+    "f": [
+     7
+    ]
+   },
+   {
+    "t": "Las bicicletas de rueda gigante no tenían cadena: el pedal iba en la rueda, y la única forma de avanzar más era agrandarla.",
+    "f": [
+     15
+    ]
+   }
+  ],
+  "sinonimos": [
+   "plato y piñón",
+   "cadena, plato y piñón",
+   "piñones",
+   "cambios duros de la bicicleta",
+   "cuántos metros avanza la bicicleta",
+   "bicicleta con cambios y velocidades",
+   "transmisión por correa o cadena",
+   "contar los dientes de un engranaje",
+   "rueda dentada con cadena",
+   "poleas de una máquina"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Exploratorium, museo de ciencias de San Francisco",
+    "titulo": "Science of Cycling: Drives & Gears",
+    "url": "https://annex.exploratorium.edu/cycling/gears1.html",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Count your teeth"
+   },
+   {
+    "n": 2,
+    "quien": "Exploratorium, museo de ciencias de San Francisco",
+    "titulo": "Science of Cycling: Gear Ratios",
+    "url": "https://annex.exploratorium.edu/cycling/gears2.html",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Desarrollo en metros"
+   },
+   {
+    "n": 3,
+    "quien": "Estado de Massachusetts, educación vial",
+    "titulo": "Getting Into Gear",
+    "url": "https://www.mass.gov/files/documents/2018/09/11/GettingIntoGear_Final.pdf",
+    "fecha": "08-08-2018",
+    "donde": "Plato y piñón"
+   },
+   {
+    "n": 4,
+    "quien": "Cateye, fabricante de computadores para bicicleta",
+    "titulo": "Determining tire circumference",
+    "url": "https://cateye.com/manual/en/CC-GPS200/guide_tire_cc.html",
+    "fecha": "2020",
+    "donde": "Medir el avance en el suelo"
+   },
+   {
+    "n": 5,
+    "quien": "Cycling BC, ciclismo de Columbia Británica",
+    "titulo": "Junior & Youth Gearing Regulations",
+    "url": "https://cyclingbc.net/wp-content/uploads/PDF-2014-Junior-Youth-Gearing-Regulations.pdf",
+    "fecha": "2014",
+    "donde": "What do you mean, roll-out? y tabla"
+   },
+   {
+    "n": 6,
+    "quien": "British Cycling, copia de un club",
+    "titulo": "Youth gear restrictions: A guide for riders and parents",
+    "url": "https://www.slipstreamers.co.uk/wp-content/uploads/2014/10/BC_YouthGearRestrictionsForRidersParents_2014.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 06-2013",
+    "donde": "Performing a roll out"
+   },
+   {
+    "n": 7,
+    "quien": "Marina de EE. UU.",
+    "titulo": "Basic Machines (NAVPERS 10624)",
+    "url": "https://archive.org/download/BasicMachines10624/BasicMachines-10624-1946_text.pdf",
+    "fecha": "1946",
+    "donde": "Capítulo 6, problema 3 del capítulo 3 y respuestas"
+   },
+   {
+    "n": 8,
+    "quien": "Universidad del País Vasco",
+    "titulo": "Diseño de Máquinas, tema 11: Transmisión por correas",
+    "url": "https://ocw.ehu.eus/pluginfile.php/50395/mod_resource/content/1/Tema%2011.%20Transmisi%C3%B3n%20por%20correas.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 05-2017",
+    "donde": "Sección 4, relación de transmisión"
+   },
+   {
+    "n": 9,
+    "quien": "Instituto Indio de Tecnología de Delhi",
+    "titulo": "Reversing drives with flat belts",
+    "url": "https://archive.nptel.ac.in/content/storage2/courses/116102012/belt%20drives/reversing%20drives%20with%20flat%20belts.htm",
+    "fecha": "2009-2012",
+    "donde": "2.8 y figura 2.8.2"
+   },
+   {
+    "n": 10,
+    "quien": "Yamaha",
+    "titulo": "Owner’s Manual, Power Assist Bicycle",
+    "url": "https://yamahabicycles.com/globalassets/2022-product-launch/tertiary-page/support-and-manuals/px2uf819910e_1.pdf",
+    "fecha": "12-2021",
+    "donde": "Advertencias sobre ruedas y cadena"
+   },
+   {
+    "n": 11,
+    "quien": "ACHS, mutual de seguridad de Chile",
+    "titulo": "Ficha 82: Trabajador se amputa tres dedos al intervenir polea en movimiento",
+    "url": "https://achs.cl/docs/librariesprovider2/empresa/centro-de-fichas/trabajadores/ficha-82.pdf",
+    "fecha": "2014",
+    "donde": "Descripción y lecciones"
+   },
+   {
+    "n": 12,
+    "quien": "ACHS, mutual de seguridad de Chile",
+    "titulo": "Ficha 124: Accidente durante labores de limpieza de una máquina",
+    "url": "https://achs.cl/docs/librariesprovider2/empresa/centro-de-fichas/trabajadores/ficha124.pdf",
+    "fecha": "2016",
+    "donde": "Lecciones aprendidas"
+   },
+   {
+    "n": 13,
+    "quien": "HSE, seguridad laboral del Reino Unido",
+    "titulo": "Guarding (Quarries: Hard Target)",
+    "url": "https://www.hse.gov.uk/quarries/hardtarget/guarding.htm",
+    "fecha": "Actualizada el 29-10-2024",
+    "donde": "Cleaning and maintenance"
+   },
+   {
+    "n": 14,
+    "quien": "Journal of Pediatric Orthopaedics, resumen en PubMed",
+    "titulo": "Pediatric hand injuries due to home exercycles",
+    "url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=10641685&rettype=abstract&retmode=text",
+    "fecha": "01-2000",
+    "donde": "Resumen"
+   },
+   {
+    "n": 15,
+    "quien": "Exploratorium, museo de ciencias de San Francisco",
+    "titulo": "Science of Cycling: History of Bicycle Wheels",
+    "url": "https://annex.exploratorium.edu/cycling/wheel1.html",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "The Ordinary"
+   }
+  ]
+ },
+ {
+  "id": "entrenar-un-modelo",
+  "titulo": "Enseñarle a una máquina con ejemplos",
+  "clase": "aprender",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Nadie le escribe las reglas. La máquina mira muchos ejemplos con su respuesta y saca de ahí su propia regla.",
+    "f": [
+     1,
+     11
+    ]
+   },
+   {
+    "t": "Sirve si acierta con ejemplos que nunca vio.",
+    "f": [
+     2,
+     7
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Copia de un libro 30 palabras con su «el» o «la».",
+    "apoyo": "Una por papelito, sin repetir. Aquí la máquina eres tú.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "orden": "Revuelve y guarda 10 papelitos sin mirarlos: son el examen.",
+    "f": [
+     3,
+     7
+    ]
+   },
+   {
+    "orden": "Con las otras 20, escribe una regla por la última letra.",
+    "apoyo": "Una línea por letra. Si termina en a, «la»; si termina en o, «el».",
+    "f": [
+     1,
+     12
+    ]
+   },
+   {
+    "orden": "Cuenta cuántas de esas 20 acierta y divide por dos.",
+    "apoyo": "Da cuántas acierta de cada 10.",
+    "f": [
+     2,
+     4
+    ]
+   },
+   {
+    "orden": "Abre las 10 guardadas y cuenta aciertos sin tocar la regla.",
+    "apoyo": "Una letra sin regla es error. Suele acertar menos: esa nota es la que vale.",
+    "f": [
+     2,
+     7
+    ]
+   },
+   {
+    "orden": "Haz otra regla con las dos últimas letras y repite.",
+    "apoyo": "Acierta casi todo en las 20 y se cae en las 10.",
+    "f": [
+     3,
+     7
+    ]
+   },
+   {
+    "orden": "Aprende solo de las que llevan «la» y examina de nuevo.",
+    "apoyo": "La regla será «siempre la» y fallará en cada «el».",
+    "f": [
+     5,
+     8
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Acierta en todo lo que vio y falla con lo nuevo",
+    "puntos": [
+     {
+      "t": "Se aprendió la lista, no la regla. Prueba con una regla más simple o con ejemplos más variados.",
+      "f": [
+       3,
+       7
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Casi todos los ejemplos son iguales",
+    "puntos": [
+     {
+      "t": "Si 9 de cada 10 llevan «la», decir siempre «la» acierta 9 sin haber aprendido nada.",
+      "f": [
+       4
+      ]
+     },
+     {
+      "t": "Cuenta aparte los aciertos en «el» y los aciertos en «la».",
+      "f": [
+       4,
+       9
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Cuando el error cae sobre personas",
+    "puntos": [
+     {
+      "t": "En 2018 revisaron tres programas que adivinan el sexo por la cara.",
+      "f": [
+       9,
+       10
+      ]
+     },
+     {
+      "t": "Con hombres de piel clara fallaban menos de 1 vez en 100. Con mujeres de piel oscura, de 21 a 35.",
+      "f": [
+       9,
+       10
+      ]
+     },
+     {
+      "t": "Otro sistema anunciaba más de 97 aciertos de cada 100, medidos con fotos donde más de 8 de cada 10 personas eran blancas.",
+      "f": [
+       10
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No la examines con los mismos ejemplos que usó para aprender.",
+    "f": [
+     2,
+     7
+    ]
+   },
+   {
+    "t": "No arregles la regla mirando el examen. Si ya lo viste, guarda otras 10 palabras.",
+    "f": [
+     2
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Mano, mapa y problema rompen la regla de la última letra. Son pocas.",
+    "f": [
+     12
+    ]
+   },
+   {
+    "t": "Así se enseña también a reconocer un correo basura o un gato en una foto.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "t": "Un chat como ChatGPT aprendió con textos de internet: calcula qué palabra suele venir después.",
+    "f": [
+     6,
+     11
+    ]
+   }
+  ],
+  "sinonimos": [
+   "inteligencia artificial",
+   "IA",
+   "machine learning",
+   "aprendizaje automático",
+   "entrenar un modelo",
+   "ChatGPT",
+   "neuronas artificiales",
+   "algoritmo",
+   "sesgo",
+   "robot",
+   "reconocer caras en fotos"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Google, curso de aprendizaje automático",
+    "titulo": "¿Qué es el aprendizaje automático?",
+    "url": "https://developers.google.com/machine-learning/intro-to-ml/what-is-ml?hl=es-419",
+    "fecha": "27-01-2026",
+    "donde": "Aprendizaje supervisado y Clasificación"
+   },
+   {
+    "n": 2,
+    "quien": "Google, curso de aprendizaje automático",
+    "titulo": "Conjuntos de datos: división del conjunto de datos original",
+    "url": "https://developers.google.com/machine-learning/crash-course/overfitting/dividing-datasets?hl=es-419",
+    "fecha": "03-01-2025",
+    "donde": "Conjunto de entrenamiento, validación y prueba"
+   },
+   {
+    "n": 3,
+    "quien": "Google, curso de aprendizaje automático",
+    "titulo": "Sobreajuste",
+    "url": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting?hl=es-419",
+    "fecha": "14-11-2024",
+    "donde": "Primer párrafo, ¿Qué causa el sobreajuste? y ejercicio final"
+   },
+   {
+    "n": 4,
+    "quien": "Google, curso de aprendizaje automático",
+    "titulo": "Clasificación: exactitud, recuperación, precisión y métricas relacionadas",
+    "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall?hl=es-419",
+    "fecha": "05-02-2026",
+    "donde": "Exactitud"
+   },
+   {
+    "n": 5,
+    "quien": "Google, curso de aprendizaje automático",
+    "titulo": "Equidad: tipos de sesgo",
+    "url": "https://developers.google.com/machine-learning/crash-course/fairness/types-of-bias?hl=es-419",
+    "fecha": "10-11-2024",
+    "donde": "Sesgo de selección"
+   },
+   {
+    "n": 6,
+    "quien": "Google, curso de aprendizaje automático",
+    "titulo": "Introducción a los modelos de lenguaje grandes",
+    "url": "https://developers.google.com/machine-learning/crash-course/llm?hl=es-419",
+    "fecha": "09-01-2026",
+    "donde": "¿Qué es un modelo de lenguaje?"
+   },
+   {
+    "n": 7,
+    "quien": "scikit-learn, programa libre para enseñar modelos",
+    "titulo": "Cross-validation: evaluating estimator performance",
+    "url": "https://scikit-learn.org/stable/modules/cross_validation.html",
+    "fecha": "Versión 1.10.0",
+    "donde": "Apartado 3.1"
+   },
+   {
+    "n": 8,
+    "quien": "NIST, instituto de normas de EE. UU.",
+    "titulo": "Towards a Standard for Identifying and Managing Bias in Artificial Intelligence (SP 1270)",
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1270.pdf",
+    "fecha": "03-2022",
+    "donde": "p. 9"
+   },
+   {
+    "n": 9,
+    "quien": "Joy Buolamwini y Timnit Gebru",
+    "titulo": "Gender Shades: Intersectional Accuracy Disparities in Commercial Gender Classification",
+    "url": "https://proceedings.mlr.press/v81/buolamwini18a/buolamwini18a.pdf",
+    "fecha": "2018",
+    "donde": "Resumen y tabla 4"
+   },
+   {
+    "n": 10,
+    "quien": "MIT, instituto de tecnología de Massachusetts",
+    "titulo": "Study finds gender and skin-type bias in commercial artificial-intelligence systems",
+    "url": "https://news.mit.edu/2018/study-finds-gender-skin-type-bias-artificial-intelligence-systems-0212",
+    "fecha": "11-02-2018",
+    "donde": "Primeros párrafos y tasas de error"
+   },
+   {
+    "n": 11,
+    "quien": "MIT, instituto de tecnología de Massachusetts",
+    "titulo": "Explained: Generative AI",
+    "url": "https://news.mit.edu/2023/explained-generative-ai-1109",
+    "fecha": "09-11-2023",
+    "donde": "An increase in complexity"
+   },
+   {
+    "n": 12,
+    "quien": "RAE y ASALE",
+    "titulo": "Glosario de términos gramaticales: género",
+    "url": "https://www.rae.es/gtg/g%C3%A9nero",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Información complementaria"
+   }
+  ]
+ },
+ {
+  "id": "estrellas",
+  "titulo": "Leer el cielo del sur",
+  "clase": "aprender",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Lee esto antes y sal con alguien. Pasa veinte minutos sin teléfono para que los ojos se acostumbren.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "t": "Mira hacia donde se puso el Sol: a tu izquierda, más o menos, queda el sur; a tu derecha, el norte.",
+    "f": [
+     4,
+     19
+    ]
+   },
+   {
+    "t": "Tu puño, con el brazo estirado, tapa unos 10 grados de cielo.",
+    "f": [
+     2,
+     3
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Cuenta puños desde el horizonte hasta arriba de tu cabeza.",
+    "apoyo": "Divide 90 por los que caben: con nueve, tu puño vale 10; con ocho, 11.",
+    "f": [
+     2,
+     3
+    ]
+   },
+   {
+    "orden": "Mira al sur y busca cuatro estrellas en cruz.",
+    "apoyo": "Dos muy brillantes al lado confirman que es la Cruz del Sur.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "orden": "Alarga el palo largo de la Cruz hacia su estrella más brillante.",
+    "apoyo": "Cuatro veces y media su largo, dos puños y medio: el polo sur del cielo.",
+    "f": [
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "orden": "Cuenta puños desde el horizonte hasta ahí y multiplica por su valor.",
+    "apoyo": "Es tu latitud: Arica 18, Santiago 33, Punta Arenas 53. Fallar en cinco es normal.",
+    "f": [
+     2,
+     7,
+     8
+    ]
+   },
+   {
+    "orden": "Al norte, a media altura, elige una estrella junto a un poste.",
+    "apoyo": "En una hora, desde ahí mismo, habrá corrido más de un puño a la izquierda.",
+    "f": [
+     2
+    ]
+   },
+   {
+    "orden": "Repite en un mes, a la misma hora.",
+    "apoyo": "Estará más de dos puños a la izquierda: pasa cuatro minutos antes cada noche.",
+    "f": [
+     2,
+     9
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "No ves la Cruz",
+    "puntos": [
+     {
+      "t": "De abril a agosto está alta apenas oscurece. De noviembre a enero, espera la madrugada. En octubre anda baja toda la noche.",
+      "f": [
+       5,
+       10,
+       11
+      ]
+     },
+     {
+      "t": "Sin dos brillantes al lado es la Cruz Falsa: sigue buscando.",
+      "f": [
+       4,
+       12
+      ]
+     },
+     {
+      "t": "En enero y febrero haz los dos últimos pasos con las Tres Marías, altas al norte.",
+      "f": [
+       2,
+       19
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Una luz no titila",
+    "puntos": [
+     {
+      "t": "Debe ser un planeta. Van por el camino que hace el Sol de día, nunca cerca de la Cruz.",
+      "f": [
+       14,
+       15
+      ]
+     },
+     {
+      "t": "En febrero de 2027, Júpiter y Marte salen cuando oscurece y se ven toda la noche. Saturno, en octubre.",
+      "f": [
+       15,
+       16
+      ]
+     },
+     {
+      "t": "El lucero de la madrugada, hasta mayo de 2027, es Venus.",
+      "f": [
+       15
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Por qué se mueve todo",
+    "puntos": [
+     {
+      "t": "En la noche, porque la Tierra gira. En el año, porque da la vuelta al Sol.",
+      "f": [
+       9
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "Nunca midas así el Sol. Mirarlo de frente daña los ojos.",
+    "f": [
+     18,
+     19
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Titilan por el aire: su luz tiembla al cruzarlo.",
+    "f": [
+     15,
+     17
+    ]
+   },
+   {
+    "t": "La Cruz gira alrededor del polo como el puntero de un reloj, una vuelta al día.",
+    "f": [
+     2,
+     13
+    ]
+   },
+   {
+    "t": "Acá ninguna estrella marca el polo. En el norte del mundo, sí.",
+    "f": [
+     4,
+     6
+    ]
+   }
+  ],
+  "sinonimos": [
+   "Cruz del Sur",
+   "constelaciones",
+   "constelación de las Tres Marías",
+   "polo sur del cielo",
+   "astronomía",
+   "Júpiter y Saturno",
+   "planetas visibles",
+   "planetas a simple vista",
+   "latitud con la mano",
+   "cómo se mueven las estrellas",
+   "por qué titilan las estrellas",
+   "luz que no titila",
+   "mapa de las estrellas"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Servicio de Parques Nacionales de EE. UU.",
+    "titulo": "Dark Adaptation of the Human Eye and the Value of Red Flashlights",
+    "url": "https://www.nps.gov/articles/dark-adaptation-of-the-human-eye-and-the-value-of-red-flashlights.htm",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Rodopsina y tiempo de adaptación"
+   },
+   {
+    "n": 2,
+    "quien": "Universidad Estatal Weber, EE. UU.",
+    "titulo": "D. Schroeder, Understanding Astronomy: Motion of the Stars",
+    "url": "https://physics.weber.edu/schroeder/ua/starmotion.html",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "The Handy Protractor, Rates of Motion y Other Locations"
+   },
+   {
+    "n": 3,
+    "quien": "Planetario Staerkel, Parkland College, EE. UU.",
+    "titulo": "Cosmic Quest: How High in the Sky?",
+    "url": "https://www.parkland.edu/Portals/3/Planetarium/Documents/CosmicQuests/CosmicQuest_HowHighInTheSky.pdf",
+    "fecha": "08-2020",
+    "donde": "Páginas 1 y 2"
+   },
+   {
+    "n": 4,
+    "quien": "Ejército de EE. UU.",
+    "titulo": "ATP 3-50.21, Survival",
+    "url": "https://armypubs.army.mil/epubs/DR_pubs/DR_a/pdf/web/ARN12086_ATP%203-50x21%20FINAL%20WEB%202.pdf",
+    "fecha": "09-2018",
+    "donde": "7-37 y 7-38, Southern Sky"
+   },
+   {
+    "n": 5,
+    "quien": "Unión Astronómica Internacional, Oficina de Astronomía para la Educación",
+    "titulo": "Glosario: Cruz del Sur",
+    "url": "https://astro4edu.org/es/resources/glossary/term/318/",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Definición y Mapa de la Constelación Crux"
+   },
+   {
+    "n": 6,
+    "quien": "BBC Sky at Night Magazine, Reino Unido",
+    "titulo": "Southern star and how to find south in the Southern Hemisphere",
+    "url": "https://www.skyatnightmagazine.com/advice/south-star",
+    "fecha": "03-05-2025",
+    "donde": "How to find south"
+   },
+   {
+    "n": 7,
+    "quien": "Sociedad Española de Astronomía",
+    "titulo": "Polos norte y sur",
+    "url": "https://www.sea-astronomia.es/glosario/polos-norte-y-sur",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Glosario"
+   },
+   {
+    "n": 8,
+    "quien": "Ministerio de Obras Públicas de Chile, Dirección de Aeropuertos",
+    "titulo": "Localización de aeropuertos y aeródromos nacionales",
+    "url": "https://transparencia-dap.mop.gob.cl/Otros_antecedentes/LOCALIZACION%20DE%20AEROPUERTOS%20Y%20AERODROMOS%20NACIONALES_vf%20261213.pdf",
+    "fecha": "12-2013",
+    "donde": "Tabla: Chacalluta, Arturo Merino Benítez y Presidente Ibáñez"
+   },
+   {
+    "n": 9,
+    "quien": "Universidad del Sur de California",
+    "titulo": "Why are some stars always visible while others come and go with the seasons?",
+    "url": "https://dornsife.usc.edu/news/stories/why-are-some-stars-always-visible-while-others-come-and-go-with-seasons/",
+    "fecha": "05-03-2026",
+    "donde": "Rotación diaria y órbita anual"
+   },
+   {
+    "n": 10,
+    "quien": "Universidad de Carolina del Norte, EE. UU.",
+    "titulo": "Physics 174, Exercise 3: The Winter Skies",
+    "url": "https://users.physics.unc.edu/~gcsloan/teaching/phys174/handouts/h03.pdf",
+    "fecha": "26-01-2007",
+    "donde": "Step 3"
+   },
+   {
+    "n": 11,
+    "quien": "Observatorio Astronómico de Sudáfrica",
+    "titulo": "What’s Up, October 2020",
+    "url": "https://www.saao.ac.za/2020/10/01/whats-up-october-2020/",
+    "fecha": "01-10-2020",
+    "donde": "Vía Láctea de invierno"
+   },
+   {
+    "n": 12,
+    "quien": "Space.com, EE. UU.",
+    "titulo": "Southern Cross: Crux constellation, stars and mythology",
+    "url": "https://www.space.com/29445-southern-cross-constellation-skywatching.html",
+    "fecha": "03-11-2022",
+    "donde": "Cruces falsas"
+   },
+   {
+    "n": 13,
+    "quien": "EarthSky, EE. UU.",
+    "titulo": "Southern Cross: A southern sky signpost",
+    "url": "https://earthsky.org/sky-archive/signpost-of-southern-skies/",
+    "fecha": "07-06-2019",
+    "donde": "Texto completo"
+   },
+   {
+    "n": 14,
+    "quien": "Liga Astronómica, EE. UU.",
+    "titulo": "¿Es una estrella o es un planeta?",
+    "url": "https://www.astroleague.org/wp-content/uploads/2024/02/Planet-or-Star-Spanish.pdf",
+    "fecha": "2018",
+    "donde": "Tres características visuales y La Eclíptica"
+   },
+   {
+    "n": 15,
+    "quien": "Land Information New Zealand, almanaque náutico",
+    "titulo": "Planet Visibility 2026–2027",
+    "url": "https://www.linz.govt.nz/sites/default/files/2026-06/hydro_202627-almanac_planet-visibility_pdf.pdf",
+    "fecha": "05-2026",
+    "donde": "Páginas 1 a 3"
+   },
+   {
+    "n": 16,
+    "quien": "Observatorio Astronómico Nacional de Japón",
+    "titulo": "Celestial Phenomena 2027",
+    "url": "https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/cande/phenomena_en.cgi?lst=0&year=2027",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Oposiciones de Júpiter, Marte y Saturno"
+   },
+   {
+    "n": 17,
+    "quien": "UNAM, Instituto de Radioastronomía y Astrofísica, México",
+    "titulo": "L. F. Rodríguez, ¿Por qué las estrellas titilan pero los planetas no?",
+    "url": "https://www.irya.unam.mx/gente/l.rodriguez/EstrellasTitilan.pdf",
+    "fecha": "21-02-2022",
+    "donde": "Texto completo"
+   },
+   {
+    "n": 18,
+    "quien": "NASA",
+    "titulo": "Eclipse Viewing Safety",
+    "url": "https://science.nasa.gov/eclipses/safety/",
+    "fecha": "20-03-2026",
+    "donde": "Introducción"
+   },
+   {
+    "n": 19,
+    "quien": "Observatorio Gemini, NOIRLab, EE. UU. y Chile",
+    "titulo": "Cuadernillo Astronómico N.º 2",
+    "url": "https://gemini.edu/images/pio/newsletters/Cuadernillo/Cuadernillo2.pdf",
+    "fecha": "2010",
+    "donde": "Planetas en el cielo, La Nebulosa de Orión y aviso sobre el Sol"
+   }
+  ]
+ },
+ {
+  "id": "guardar-cosecha",
+  "titulo": "Guardar la cosecha sin perderla",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en la humedad del grano (la FAO pide de 11 a 13 %; el INIA, 14 % en trigo) y en los días que sana la papa.",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Lo que se guarda húmedo cría hongos venenosos, y cocinarlo no les quita el veneno.",
+    "f": [
+     1,
+     16
+    ]
+   },
+   {
+    "t": "Si la bodega estuvo cerrada, puede haber hanta: entra con guantes, mascarilla N95 y antiparras, abre y espera afuera 30 minutos.",
+    "f": [
+     17,
+     18,
+     19
+    ]
+   },
+   {
+    "t": "Con todo puesto, empapa el piso con una taza de cloro en nueve de agua antes de barrer. Deja secar.",
+    "f": [
+     2,
+     17,
+     18,
+     19
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Limpia el lugar y bota los restos del año pasado.",
+    "apoyo": "Ahí quedan gorgojos y pudrición.",
+    "f": [
+     1,
+     4
+    ]
+   },
+   {
+    "orden": "Aparta lo partido, picado, con bichos o con hongos.",
+    "apoyo": "Lo golpeado se come primero; lo que tenga hongos, a la basura.",
+    "f": [
+     2,
+     4,
+     8
+    ]
+   },
+   {
+    "orden": "Seca con aire y en capa delgada.",
+    "apoyo": "Papas, a oscuras. Semillas, a la sombra. Grano, al sol suave, en 5 centímetros, revolviendo.",
+    "f": [
+     1,
+     5,
+     8,
+     13
+    ]
+   },
+   {
+    "orden": "Guarda en el lugar más fresco y oscuro.",
+    "apoyo": "Con 6 grados menos, el grano dura el doble.",
+    "f": [
+     1,
+     10
+    ]
+   },
+   {
+    "orden": "Ponlo sobre tablas, lejos de la pared.",
+    "apoyo": "Así no toma humedad.",
+    "f": [
+     1,
+     5
+    ]
+   },
+   {
+    "orden": "Anota en cada envase qué es y la fecha.",
+    "apoyo": "No mezcles lo nuevo con lo viejo.",
+    "f": [
+     9,
+     11
+    ]
+   },
+   {
+    "orden": "Revisa cada 15 días y saca lo malo.",
+    "apoyo": "Una papa podrida contagia a las vecinas.",
+    "f": [
+     1,
+     3
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Son papas",
+    "puntos": [
+     {
+      "t": "Sácalas cuando al frotarlas no se pelen.",
+      "f": [
+       2,
+       8
+      ]
+     },
+     {
+      "t": "Sin golpearlas, quítales la tierra y déjalas secas dos semanas, a oscuras y con aire: los cortes sanan.",
+      "f": [
+       2,
+       8,
+       10
+      ]
+     },
+     {
+      "t": "Guárdalas en cajas o sacos que respiren, lejos de manzanas y cebollas.",
+      "f": [
+       8,
+       10,
+       14
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Son granos: trigo, maíz o porotos",
+    "puntos": [
+     {
+      "t": "Tuesta dos cucharadas de sal media hora, revolviendo, y déjala enfriar. Échala a un frasco seco con grano hasta un tercio.",
+      "f": [
+       5
+      ]
+     },
+     {
+      "t": "Tápalo, agita un minuto, espera 15 y agita otra vez. Si la sal se pega al vidrio, falta secar.",
+      "f": [
+       5,
+       6
+      ]
+     },
+     {
+      "t": "Guárdalo cuando pase las dos pruebas: sal suelta y grano que la uña no marque.",
+      "f": [
+       5,
+       6,
+       7
+      ]
+     },
+     {
+      "t": "Contra el gorgojo, congélalo cuatro días en bolsa cerrada y ábrela ya tibia. Después, a tarros tapados.",
+      "f": [
+       6,
+       9
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Son semillas para sembrar",
+    "puntos": [
+     {
+      "t": "Bien secas, en sobres de papel, dentro de un frasco cerrado y en el refrigerador.",
+      "f": [
+       11,
+       12,
+       13
+      ]
+     },
+     {
+      "t": "Cómo probarlas: «Sembrar en un macetero».",
+      "f": [
+       11,
+       12
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No comas papas verdes, muy brotadas o amargas: hervirlas no les quita el veneno.",
+    "f": [
+     14,
+     15
+    ]
+   },
+   {
+    "t": "No pongas pastillas contra gorgojos en la casa: su gas mata.",
+    "f": [
+     20,
+     21
+    ]
+   }
+  ],
+  "sin_esto": [
+   {
+    "t": "Sin congelador: llena el tarro hasta el borde con grano seco y ciérralo. Sin aire, el gorgojo muere.",
+    "f": [
+     4,
+     5
+    ]
+   }
+  ],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Mal guardados, 100 kilos de papas son 70 a los cinco meses.",
+    "f": [
+     2
+    ]
+   }
+  ],
+  "sinonimos": [
+   "almacenar la cosecha",
+   "guardar papas en la bodega",
+   "papas verdes con brotes",
+   "papas con raíces",
+   "porotos con gorgojos",
+   "gorgojos en la harina",
+   "porotos secos con bichos",
+   "secar porotos",
+   "secar maíz",
+   "guardar maíz y lentejas",
+   "lentejas con bichos",
+   "moho en el trigo",
+   "guardar semillas de tomate",
+   "semillas viejas para sembrar"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "FAO, Naciones Unidas",
+    "titulo": "Manual de manejo poscosecha de granos a nivel rural",
+    "url": "https://www.fao.org/4/x5027s/x5027S00.htm",
+    "fecha": "1993",
+    "donde": "Capítulos 5, 6 y 13: secado, hongos y guarda"
+   },
+   {
+    "n": 2,
+    "quien": "INIA Ururi",
+    "titulo": "Parva de almacenaje para papa de autoconsumo",
+    "url": "https://hdl.handle.net/20.500.14001/4425",
+    "fecha": "06-2012",
+    "donde": "Selección, pérdidas y golpes"
+   },
+   {
+    "n": 3,
+    "quien": "INIA Carillanca",
+    "titulo": "Almacenaje de papa",
+    "url": "https://hdl.handle.net/20.500.14001/7316",
+    "fecha": "2009",
+    "donde": "Humedad y pudriciones"
+   },
+   {
+    "n": 4,
+    "quien": "INIA Remehue y Quilamapu, en Portal Frutícola",
+    "titulo": "Manejo agroecológico y control de gorgojos de granos almacenados",
+    "url": "https://www.portalfruticola.com/noticias/2021/02/03/manejo-agroecologico-y-control-de-gorgojos-de-granos-almacenados/",
+    "fecha": "3-02-2021",
+    "donde": "Antes del almacenamiento y almacenamiento hermético"
+   },
+   {
+    "n": 5,
+    "quien": "Alianza Bioversity y CIAT",
+    "titulo": "Manual de buenas prácticas poscosecha de frijol",
+    "url": "https://epiner.alliance.cgiar.org/wp-content/uploads/2026/03/Manual_BPP_EPINER.pdf",
+    "fecha": "2026",
+    "donde": "Páginas 14, 15 y 22: secado, prueba de la sal y guarda"
+   },
+   {
+    "n": 6,
+    "quien": "ECHO, organización de apoyo al campo",
+    "titulo": "Opciones para reservorios comunitarios de semillas",
+    "url": "https://assets-global.echocommunity.org/books/5ab37a2d-5484-4232-b48c-24d256dc0adc/es/es_opciones-para-ban_print.pdf",
+    "fecha": "2024",
+    "donde": "Capítulos 10 a 12: uña, sal y condensación"
+   },
+   {
+    "n": 7,
+    "quien": "FAO, Naciones Unidas, con el proyecto de poscosecha de Ecuador",
+    "titulo": "Breves normas de control de calidad en granos almacenados",
+    "url": "https://coin.fao.org/coin-static/cms/media/20/13950919933370/c11.pdf",
+    "fecha": "1998",
+    "donde": "Capítulo 8, página 102 del archivo: hongos y secado"
+   },
+   {
+    "n": 8,
+    "quien": "Universidad Estatal de Oregon, Extensión",
+    "titulo": "Best practices for harvesting and storing homegrown potatoes",
+    "url": "https://extension.oregonstate.edu/news/best-practices-harvesting-storing-homegrown-potatoes",
+    "fecha": "28-07-2026",
+    "donde": "Cosecha, curado y guarda"
+   },
+   {
+    "n": 9,
+    "quien": "Universidad Estatal de Oregon, Extensión",
+    "titulo": "Insects in Stored Food",
+    "url": "https://solvepestproblems.oregonstate.edu/insects-spiders/food-pantry-pests",
+    "fecha": "20-04-2026",
+    "donde": "Congelado y envases"
+   },
+   {
+    "n": 10,
+    "quien": "Universidad Estatal de Iowa, Extensión",
+    "titulo": "How should I store potatoes?",
+    "url": "https://yardandgarden.extension.iastate.edu/faq/how-should-i-store-potatoes",
+    "fecha": "30-07-2024",
+    "donde": "Respuesta completa"
+   },
+   {
+    "n": 11,
+    "quien": "Universidad Estatal de Iowa, Extensión",
+    "titulo": "How to Store Seeds and Test Germination Rates",
+    "url": "https://yardandgarden.extension.iastate.edu/how-to/how-store-seeds-and-test-germination-rates",
+    "fecha": "14-08-2026",
+    "donde": "Guarda en sobres y frascos"
+   },
+   {
+    "n": 12,
+    "quien": "Universidad de Illinois, Extensión",
+    "titulo": "Are my seeds still good? Testing seed germination",
+    "url": "https://extension.illinois.edu/blogs/good-growing/2023-01-20-are-my-seeds-still-good-testing-seed-germination",
+    "fecha": "20-01-2023",
+    "donde": "Guarda en el refrigerador"
+   },
+   {
+    "n": 13,
+    "quien": "INIA",
+    "titulo": "Consideraciones para la obtención de semillas a partir de frutos de tomate y su conservación",
+    "url": "https://hdl.handle.net/20.500.14001/6746",
+    "fecha": "2019",
+    "donde": "Método casero: secado y conservación"
+   },
+   {
+    "n": 14,
+    "quien": "Centro Nacional de Toxicología de la capital de EE. UU.",
+    "titulo": "Are sprouted potatoes safe to eat?",
+    "url": "https://www.poison.org/articles/are-green-potatoes-safe-to-eat-191",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Consejos y cocción"
+   },
+   {
+    "n": 15,
+    "quien": "BfR, evaluación de riesgos de Alemania",
+    "titulo": "Solanine in potatoes: Green and strongly germinating potato tubers should be sorted out",
+    "url": "https://www.bfr.bund.de/en/press-release/solanine-in-potatoes-green-and-strongly-germinating-potato-tubers-should-be-sorted-out/",
+    "fecha": "26-04-2018",
+    "donde": "Recomendaciones"
+   },
+   {
+    "n": 16,
+    "quien": "Organización Mundial de la Salud (OMS)",
+    "titulo": "Micotoxinas",
+    "url": "https://www.who.int/es/news-room/fact-sheets/detail/mycotoxins",
+    "fecha": "2-10-2023",
+    "donde": "Panorama general"
+   },
+   {
+    "n": 17,
+    "quien": "Ministerio de Salud de Chile",
+    "titulo": "Chile se cuida del virus hanta",
+    "url": "https://www.minsal.cl/chilesecuidadelvirushanta/",
+    "fecha": "25-09-2026",
+    "donde": "Lugares cerrados"
+   },
+   {
+    "n": 18,
+    "quien": "ACHS, mutual de seguridad del trabajo de Chile",
+    "titulo": "Ficha técnica: virus hanta, medidas preventivas generales",
+    "url": "https://achs.cl/docs/librariesprovider2/empresa/centro-de-fichas/procedimientos-de-prevencion/ficha-tecnica-hantavirus.pdf?sfvrsn=898d9af0_1",
+    "fecha": "Sin fecha a la vista; el archivo es de 10-2026",
+    "donde": "Prevención del contagio"
+   },
+   {
+    "n": 19,
+    "quien": "CDC, salud pública de EE. UU.",
+    "titulo": "Hantavirus Pulmonary Syndrome: Updated Recommendations for Risk Reduction",
+    "url": "https://www.cdc.gov/mmwr/preview/mmwrhtml/rr5109a1.htm",
+    "fecha": "26-07-2002",
+    "donde": "Disinfecting solutions y cleaning sheds"
+   },
+   {
+    "n": 20,
+    "quien": "SAG, Servicio Agrícola y Ganadero",
+    "titulo": "Etiqueta de Magtoxin Gránulo",
+    "url": "https://www.sag.cl/sites/default/files/MAGTOXIN%20GRANULO_160625.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 06-2025",
+    "donde": "Precauciones"
+   },
+   {
+    "n": 21,
+    "quien": "ATSDR, sustancias tóxicas de EE. UU.",
+    "titulo": "ToxFAQs: Fosfina",
+    "url": "https://www.atsdr.cdc.gov/es/toxfaqs/es_tfacts177.html",
+    "fecha": "6-05-2016",
+    "donde": "Cómo perjudica la salud y uso en viviendas"
    }
   ]
  },
@@ -1426,6 +4546,625 @@
     "url": "https://design.ncsu.edu/operations/5377/digital-fabrication-studio-and-makerspace-policies/",
     "fecha": "28-02-2024",
     "donde": "3D Printing Policies"
+   }
+  ]
+ },
+ {
+  "id": "metales",
+  "titulo": "Reconocer un metal",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "No raspes, lijes ni calientes plomo ni pintura vieja: el polvo y el humo envenenan.",
+    "f": [
+     5,
+     6
+    ]
+   },
+   {
+    "t": "No fundas metal en la casa. Una gota de agua atrapada puede hacerlo explotar.",
+    "f": [
+     6,
+     7
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Limpia un rincón con un trapo húmedo, sin raspar.",
+    "apoyo": "Mira donde no haya costra ni pintura.",
+    "f": [
+     1
+    ]
+   },
+   {
+    "orden": "Acércale un imán.",
+    "apoyo": "Se pega: fierro o acero. El inoxidable a veces sí, a veces no.",
+    "f": [
+     1,
+     2,
+     3
+    ]
+   },
+   {
+    "orden": "Si no se pega, mira el color.",
+    "apoyo": "Rojizo, cobre; amarillo, latón; dorado café, bronce; plateado, sigue con el peso.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "orden": "Mira la costra de óxido.",
+    "apoyo": "Café: fierro. Verde o azul: tiene cobre. Blanca o gris: aluminio, zinc o plomo.",
+    "f": [
+     1,
+     3,
+     4
+    ]
+   },
+   {
+    "orden": "Pesa la pieza seca y anota los gramos.",
+    "apoyo": "Mejor de más de 100: con las chicas la pesa de cocina se equivoca.",
+    "f": [
+     8,
+     9
+    ]
+   },
+   {
+    "orden": "Pon un vaso con agua en la pesa y déjala en cero.",
+    "apoyo": "Cuelga la pieza de un hilo, hundida y sin tocar el vaso.",
+    "f": [
+     8,
+     9
+    ]
+   },
+   {
+    "orden": "Divide los gramos de antes por lo que marca ahora.",
+    "apoyo": "2,7 aluminio; 7 a 8 fierro; 8,5 a 9 cobre, latón o bronce; 11 plomo.",
+    "f": [
+     8,
+     9
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Es plateado y no se pega al imán",
+    "puntos": [
+     {
+      "t": "Liviano para su porte: aluminio. Una pieza de 54 gramos que en el agua marca 20 da 2,7.",
+      "f": [
+       1,
+       2,
+       9
+      ]
+     },
+     {
+      "t": "Muy pesado para su porte: puede ser plomo. Tómalo con guantes.",
+      "f": [
+       2,
+       9
+      ]
+     },
+     {
+      "t": "Peso de fierro, brillante y sin óxido: acero inoxidable. Zinc y estaño también dan cerca de 7.",
+      "f": [
+       3,
+       4,
+       9
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Qué hace falta para fundir",
+    "puntos": [
+     {
+      "t": "Mucho calor: el plomo se funde a 327 grados, el aluminio a 660, el cobre a 1.085 y el fierro a 1.538.",
+      "f": [
+       12,
+       13
+      ]
+     },
+     {
+      "t": "Horno y herramientas calentados de antes, y la chatarra del todo seca.",
+      "f": [
+       6,
+       7
+      ]
+     },
+     {
+      "t": "Ropa que refleje el calor, protección para la cara y campanas que se lleven el humo. Eso lo tiene una fundición, no un patio.",
+      "f": [
+       6
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No calientes ni esmeriles fierro galvanizado, el bañado en zinc con dibujos de escarcha: su humo enferma.",
+    "f": [
+     1,
+     6
+    ]
+   },
+   {
+    "t": "No quemes cables para sacarles el cobre: ese humo lleva plomo y otros venenos. Pélalos.",
+    "f": [
+     14,
+     15
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "El color engaña. Una moneda nueva de 10 o 50 pesos es de acero por dentro y se pega al imán. Las antiguas, casi todo cobre, no.",
+    "f": [
+     10,
+     11
+    ]
+   },
+   {
+    "t": "Latón y bronce se confunden a simple vista. Para distinguirlos bien hace falta un laboratorio.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "sinonimos": [
+   "clases de metales",
+   "tipos de metal",
+   "fierro de construcción",
+   "acero inoxidable",
+   "cobre pelado y alambre",
+   "bronce",
+   "latón",
+   "imán de parlante",
+   "óxido verde del cobre",
+   "chatarra",
+   "galvanizado",
+   "aluminio reciclado",
+   "hierro"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Instituto Canadiense de Conservación",
+    "titulo": "Identifying Archaeological Metal (CCI Notes 4/1)",
+    "url": "https://www.canada.ca/en/conservation-institute/services/conservation-preservation-publications/canadian-conservation-institute-notes/identifying-archaeological-metal.html",
+    "fecha": "2007, revisada el 22-02-2019",
+    "donde": "Corrosion, Colour, Magnetic attraction y Weight"
+   },
+   {
+    "n": 2,
+    "quien": "BCcampus, universidades de Columbia Británica, Canadá",
+    "titulo": "Methods of Identifying Metals",
+    "url": "https://pressbooks.bccampus.ca/materials/chapter/methods-of-identifying-metals/",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Appearance, Weight y Ferrous vs. Non-Ferrous"
+   },
+   {
+    "n": 3,
+    "quien": "Instituto Canadiense de Conservación",
+    "titulo": "Basic care – Recognizing metals and their corrosion products",
+    "url": "https://www.canada.ca/en/conservation-institute/services/care-objects/metals/basic-care-recognizing-metals-corrosion-products.html",
+    "fecha": "15-09-2017",
+    "donde": "Recognizing copper, iron y lead"
+   },
+   {
+    "n": 4,
+    "quien": "FAA, aviación civil de EE. UU.",
+    "titulo": "Corrosion Control for Aircraft (AC 43-4B)",
+    "url": "https://www.faa.gov/documentLibrary/media/Advisory_Circular/AC_43-4B.pdf",
+    "fecha": "11-09-2018",
+    "donde": "3.2.2, 3.2.3 y tabla 3-1"
+   },
+   {
+    "n": 5,
+    "quien": "EPA, medio ambiente de EE. UU.",
+    "titulo": "Protect Your Family From Lead in Your Home",
+    "url": "https://www.epa.gov/system/files/documents/2026-02/protectyourfamily_pamphlet_2026_3.pdf",
+    "fecha": "01-2026",
+    "donde": "Identifying Lead-Based Paint and Lead-Based Paint Hazards"
+   },
+   {
+    "n": 6,
+    "quien": "Safe Work Australia",
+    "titulo": "Guide to Managing Risks Associated with Foundry Work",
+    "url": "https://www.safeworkaustralia.gov.au/sites/default/files/2026-11/guide-managing-risks-associated-foundry-work.pdf",
+    "fecha": "11-2026",
+    "donde": "2.1, 2.6.3, 4.2 y apéndice A"
+   },
+   {
+    "n": 7,
+    "quien": "HSE, seguridad en el trabajo del Reino Unido",
+    "titulo": "Safety hazards in the molten metal industries",
+    "url": "https://www.hse.gov.uk/moltenmetals/safety-topics.htm",
+    "fecha": "10-03-2025",
+    "donde": "Molten metal/water explosions"
+   },
+   {
+    "n": 8,
+    "quien": "Universidad de Iowa, demostraciones de física",
+    "titulo": "2B40.52 - Specific Gravity",
+    "url": "https://instructional-resources.physics.uiowa.edu/2b4052-specific-gravity",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Procedure"
+   },
+   {
+    "n": 9,
+    "quien": "Instituto Canadiense de Conservación",
+    "titulo": "How to Determine Metal Density (CCI Notes 9/10)",
+    "url": "https://www.canada.ca/en/conservation-institute/services/conservation-preservation-publications/canadian-conservation-institute-notes/metal-density.html",
+    "fecha": "11-09-2017",
+    "donde": "Procedure y tabla 1"
+   },
+   {
+    "n": 10,
+    "quien": "El Mostrador",
+    "titulo": "Nuevas monedas de $10 y $50 en Chile",
+    "url": "https://www.elmostrador.cl/datos-utiles/2026/08/30/nuevas-monedas-de-10-y-50-en-chile-cuando-circularan-y-que-cambia/",
+    "fecha": "30-08-2026",
+    "donde": "Qué cambia"
+   },
+   {
+    "n": 11,
+    "quien": "BioBioChile",
+    "titulo": "Cuánto cuesta producir cada moneda en Chile",
+    "url": "https://www.biobiochile.cl/noticias/servicios/explicado/2025/03/12/cuanto-cuesta-producir-cada-moneda-en-chile-es-similar-a-lo-que-valen.shtml",
+    "fecha": "12-03-2025",
+    "donde": "De qué está hecha cada moneda"
+   },
+   {
+    "n": 12,
+    "quien": "Universidad de Washington, investigación de incendios",
+    "titulo": "Metals: Melting Temperatures",
+    "url": "https://depts.washington.edu/vehfire/fire-pattern/meltingtemps.html",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Tabla"
+   },
+   {
+    "n": 13,
+    "quien": "Real Sociedad de Química, Reino Unido",
+    "titulo": "Periodic Table: Iron",
+    "url": "https://periodic-table.rsc.org/element/26/iron",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Melting point"
+   },
+   {
+    "n": 14,
+    "quien": "Convenio de Estocolmo, Naciones Unidas",
+    "titulo": "Section VI.L: Le chauffage lent des câbles en cuivre",
+    "url": "https://pops.int/Portals/0/Repository/batbep_guidelines/UNEP-POPS-BATBEP-GUIDE-08-FR-17.French.PDF",
+    "fecha": "12-2006",
+    "donde": "Resumen, 2.1 y 3.2"
+   },
+   {
+    "n": 15,
+    "quien": "Organización Mundial de la Salud (OMS)",
+    "titulo": "Desechos eléctricos y electrónicos",
+    "url": "https://www.who.int/es/news-room/fact-sheets/detail/electronic-waste-(e-waste)",
+    "fecha": "18-10-2023",
+    "donde": "Exposición a los desechos eléctricos y electrónicos"
+   }
+  ]
+ },
+ {
+  "id": "motor",
+  "titulo": "Cómo funciona un motor",
+  "clase": "aprender",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "En un auto a bencina, una chispa la enciende en un tubo. El empujón mueve un pistón y este, las ruedas.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Son cuatro recorridos que se repiten: entra, aprieta, empuja y bota.",
+    "f": [
+     1,
+     2,
+     3
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Busca una jeringa nueva de 10 o 20 ml, sin aguja.",
+    "apoyo": "El tubo es el cilindro. El émbolo, lo que empujas, es el pistón.",
+    "f": [
+     1,
+     4
+    ]
+   },
+   {
+    "orden": "Tira del émbolo hasta atrás.",
+    "apoyo": "Primer recorrido: entra aire. Al motor le entra aire con bencina.",
+    "f": [
+     1,
+     2,
+     4
+    ]
+   },
+   {
+    "orden": "Tapa la punta con el dedo y empuja hasta la mitad.",
+    "apoyo": "Segundo: el aire apretado empuja de vuelta contra tu mano.",
+    "f": [
+     2,
+     5
+    ]
+   },
+   {
+    "orden": "Suelta el émbolo sin destapar: se devuelve solo.",
+    "apoyo": "Tercero: ahí el motor tira la chispa, y el empujón es mucho más fuerte.",
+    "f": [
+     1,
+     2,
+     5
+    ]
+   },
+   {
+    "orden": "Destapa y empuja hasta el fondo.",
+    "apoyo": "Cuarto: sale el humo. Fueron dos vueltas del motor y un solo empujón.",
+    "f": [
+     2,
+     3
+    ]
+   },
+   {
+    "orden": "Busca en el manual del auto el diámetro y la carrera.",
+    "apoyo": "Carrera es cuánto recorre el pistón. Un Kia Soluto 1.4: 72 y 84 milímetros.",
+    "f": [
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "orden": "Calcula: diámetro por diámetro por carrera por 0,785 por cilindros.",
+    "apoyo": "Divide por mil: 72, 72, 84 y 4 dan 1.367 cc. El manual dice 1.368.",
+    "f": [
+     6,
+     7,
+     8
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Cuántos empujones da por segundo",
+    "puntos": [
+     {
+      "t": "Divide por 120 las vueltas por minuto del tablero: eso da cada cilindro. Son 60 segundos por dos vueltas.",
+      "f": [
+       2,
+       3
+      ]
+     },
+     {
+      "t": "A 3.000 vueltas son 25. Con cuatro cilindros, 100 por segundo.",
+      "f": [
+       2,
+       3
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Si es diésel o eléctrico",
+    "puntos": [
+     {
+      "t": "Diésel: le entra puro aire y lo aprieta hasta calentarlo mucho. El petróleo se prende al caer ahí, sin chispa.",
+      "f": [
+       1
+      ]
+     },
+     {
+      "t": "Eléctrico: otra clase de motor, sin bencina ni cilindros.",
+      "f": [
+       11
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Del pistón a la rueda",
+    "puntos": [
+     {
+      "t": "El pistón sube y baja. Un eje doblado, el cigüeñal, lo vuelve giro, como tu pierna con el pedal.",
+      "f": [
+       1,
+       2
+      ]
+     },
+     {
+      "t": "Con cuatro cilindros siempre hay uno empujando. Ese mueve el auto y aprieta el aire de los otros.",
+      "f": [
+       2
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No pongas bencina, alcohol ni gas en la jeringa: solo aire.",
+    "f": [
+     4,
+     14
+    ]
+   },
+   {
+    "t": "No dejes un auto andando en un garaje, ni con el portón abierto: el gas del escape mata y no huele.",
+    "f": [
+     12,
+     13
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "De cada 10 litros de bencina, solo entre 1 y 3 mueven el auto. El resto se va en calor y aparatos.",
+    "f": [
+     9
+    ]
+   },
+   {
+    "t": "0,785 es la parte de un cuadrado que llena el círculo que cabe adentro.",
+    "f": [
+     7,
+     8
+    ]
+   },
+   {
+    "t": "Un motor no parte solo: la batería le da las primeras vueltas.",
+    "f": [
+     10,
+     14
+    ]
+   }
+  ],
+  "sinonimos": [
+   "motor de cuatro tiempos",
+   "motor a combustión",
+   "motor diésel o bencinero",
+   "motor de cuatro cilindros",
+   "pistón",
+   "pistón y cigüeñal",
+   "cigüeñal",
+   "bujía",
+   "calcular la cilindrada del motor",
+   "centímetros cúbicos del motor",
+   "revoluciones por minuto"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Departamento de Energía de EE. UU.",
+    "titulo": "Internal Combustion Engine Basics",
+    "url": "https://www.energy.gov/cmei/vehicles/articles/internal-combustion-engine-basics",
+    "fecha": "22-11-2013, modificada el 22-06-2023",
+    "donde": "Texto completo"
+   },
+   {
+    "n": 2,
+    "quien": "NASA, centro Glenn",
+    "titulo": "Engine Mechanical Operation",
+    "url": "https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/engine-mechanical-operation/",
+    "fecha": "02-05-2023",
+    "donde": "Las cuatro carreras"
+   },
+   {
+    "n": 3,
+    "quien": "Universidad de Washington",
+    "titulo": "Four Stroke Cycle Engines",
+    "url": "https://courses.washington.edu/engr100/Section_Wei/engine/UofWindsorManual/Four%20Stroke%20Cycle%20Engines.htm",
+    "fecha": "11-10-1996",
+    "donde": "Introducción y Compression Ratio"
+   },
+   {
+    "n": 4,
+    "quien": "Currículum Nacional, Ministerio de Educación de Chile",
+    "titulo": "Actividad: experimentando con la ley de Boyle",
+    "url": "https://www.curriculumnacional.cl/614/articles-134201_recurso_1.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Procedimiento, pasos 2 y 3"
+   },
+   {
+    "n": 5,
+    "quien": "Universidad de Valencia, demostraciones de física",
+    "titulo": "Ley de Boyle-Mariotte",
+    "url": "https://www.uv.es/fisicademos/demos/demo051.pdf",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Descripción y comentarios"
+   },
+   {
+    "n": 6,
+    "quien": "Kia",
+    "titulo": "Soluto (AB) owner’s manual: Engine",
+    "url": "https://ownersmanual.kia.com/full_webhelp/AB/2023/en_RG/topics/chapter9_1.html",
+    "fecha": "Año modelo 2023",
+    "donde": "Capítulo 9, tabla del motor 1.4 MPI"
+   },
+   {
+    "n": 7,
+    "quien": "RACE, automóvil club de España",
+    "titulo": "Qué es la cilindrada unitaria de un motor",
+    "url": "https://www.race.es/que-es-cilindrada-unitaria",
+    "fecha": "26-11-2026",
+    "donde": "Cómo se calcula"
+   },
+   {
+    "n": 8,
+    "quien": "Polini Motori, fabricante italiano",
+    "titulo": "How can I find the displacement of a power kit?",
+    "url": "https://www.polini.com/en/faqs/can-find-the-displacement-of-power-kit/",
+    "fecha": "17-05-2016",
+    "donde": "Respuesta completa"
+   },
+   {
+    "n": 9,
+    "quien": "Departamento de Energía de EE. UU.",
+    "titulo": "12-30% of Energy Put into a Conventional Car is Used to Move the Car (FOTW #1044)",
+    "url": "https://www.energy.gov/cmei/vehicles/articles/fotw-1044-august-27-2018-12-30-energy-put-conventional-car-used-move-car",
+    "fecha": "27-08-2018",
+    "donde": "Primer párrafo"
+   },
+   {
+    "n": 10,
+    "quien": "Departamento de Energía de EE. UU.",
+    "titulo": "How Do Gasoline Cars Work?",
+    "url": "https://afdc.energy.gov/vehicles/how-do-gasoline-cars-work",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Battery y Fuel pump"
+   },
+   {
+    "n": 11,
+    "quien": "Departamento de Energía de EE. UU.",
+    "titulo": "How Do All-Electric Cars Work?",
+    "url": "https://afdc.energy.gov/vehicles/how-do-all-electric-cars-work",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Primer párrafo"
+   },
+   {
+    "n": 12,
+    "quien": "CDC, salud pública de EE. UU.",
+    "titulo": "Carbon Monoxide Poisoning Basics",
+    "url": "https://www.cdc.gov/carbon-monoxide/about/index.html",
+    "fecha": "26-10-2026",
+    "donde": "Automobile"
+   },
+   {
+    "n": 13,
+    "quien": "Toyota",
+    "titulo": "Manual del propietario Aygo (OM99E40S)",
+    "url": "https://myportalcontent.toyota-europe.com/Manuals/Toyota/Aygo_WS_%28OM99E40S%29.pdf",
+    "fecha": "18-02-2011",
+    "donde": "Página 200, Precauciones sobre el escape del motor"
+   },
+   {
+    "n": 14,
+    "quien": "Chevrolet",
+    "titulo": "Manual del propietario Groove 2025",
+    "url": "https://chevrolet.com.gt/wp-content/uploads/2025/04/25_CHEV_Groove.pdf",
+    "fecha": "Año modelo 2025, © 2024",
+    "donde": "Páginas 117 y 135"
    }
   ]
  },
@@ -2032,6 +5771,518 @@
   ]
  },
  {
+  "id": "proyector",
+  "titulo": "Un proyector con una lupa",
+  "clase": "aprender",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Cada punto de una cosa reparte luz para todos lados. La lupa junta de nuevo la de cada punto, y ahí se dibuja la imagen.",
+    "f": [
+     1,
+     8
+    ]
+   },
+   {
+    "t": "Nunca mires el Sol, ni con la lupa ni sin ella: quema la vista y no duele.",
+    "f": [
+     2,
+     9
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "De día, apaga la luz y párate frente a una ventana.",
+    "apoyo": "Una por donde no entre el Sol directo.",
+    "f": [
+     2,
+     7
+    ]
+   },
+   {
+    "orden": "Pon una hoja blanca detrás de la lupa, casi pegada.",
+    "apoyo": "La lupa queda entre la ventana y la hoja.",
+    "f": [
+     2
+    ]
+   },
+   {
+    "orden": "Aleja la lupa de la hoja hasta ver la ventana dibujada.",
+    "apoyo": "Sale chica, a color y patas arriba.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "orden": "Mide cuánto quedó entre la lupa y la hoja.",
+    "apoyo": "Se llama distancia focal. En muchas lupas anda por los 10 centímetros.",
+    "f": [
+     1,
+     3
+    ]
+   },
+   {
+    "orden": "Pega la lupa en un hoyo del lado corto de una caja.",
+    "apoyo": "Sirve una de zapatos, si es más larga que esa distancia.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "orden": "Apoya el teléfono adentro, a la distancia focal más dos centímetros.",
+    "apoyo": "Pantalla hacia la lupa y patas arriba, con todo el brillo y el giro bloqueado.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "orden": "Ponle la tapa y, a oscuras, apúntala a una pared blanca.",
+    "apoyo": "Parte a medio metro y retrocede hasta que la imagen se vea nítida.",
+    "f": [
+     4,
+     5
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "No se ve bien en la pared",
+    "puntos": [
+     {
+      "t": "Si no aparece nada, el teléfono quedó muy cerca de la lupa. Échalo para atrás.",
+      "f": [
+       1,
+       5
+      ]
+     },
+     {
+      "t": "Si se ve pálida, falta oscuridad o brillo en el teléfono.",
+      "f": [
+       4,
+       5
+      ]
+     },
+     {
+      "t": "Las letras salen como en un espejo. Usa fotos o dibujos.",
+      "f": [
+       5
+      ]
+     }
+    ]
+   },
+   {
+    "si": "No tienes lupa: haz una cámara oscura",
+    "puntos": [
+     {
+      "t": "Busca una pieza con una pared blanca frente a la ventana, y el Sol dando afuera, no en el vidrio.",
+      "f": [
+       6,
+       7
+      ]
+     },
+     {
+      "t": "Tapa toda la ventana con cartón o bolsas negras. Deja un agujero redondo de 1 centímetro.",
+      "f": [
+       6
+      ]
+     },
+     {
+      "t": "Espera a que la vista se acostumbre. La calle aparece en la pared, moviéndose y patas arriba.",
+      "f": [
+       7
+      ]
+     },
+     {
+      "t": "Con un agujero más chico se ve más nítida y más oscura.",
+      "f": [
+       6,
+       7
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No mires por el agujero de la cámara oscura. Mira la pared.",
+    "f": [
+     7,
+     9
+    ]
+   },
+   {
+    "t": "No dejes la lupa ni la caja armada donde les llegue el Sol: pueden prender fuego.",
+    "f": [
+     2,
+     10
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Sale al revés porque la luz va derecha: lo de arriba entra por el agujero bajando, y lo de abajo, subiendo.",
+    "f": [
+     8
+    ]
+   },
+   {
+    "t": "Tu ojo y una cámara de fotos hacen lo mismo: un lente dibuja adentro el mundo al revés.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "sinonimos": [
+   "proyector",
+   "proyector casero",
+   "proyector para el celular",
+   "lupa",
+   "datashow",
+   "cine en la casa",
+   "telón",
+   "cámara oscura",
+   "imagen al revés",
+   "cómo funciona una cámara",
+   "fotografía"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "OpenStax, física universitaria; copia de la Universidad de Iowa",
+    "titulo": "College Physics, 25.6: Image Formation by Lenses",
+    "url": "https://pressbooks.uiowa.edu/clonedbook/chapter/image-formation-by-lenses/",
+    "fecha": "22-08-2016",
+    "donde": "Image Formation by Thin Lenses"
+   },
+   {
+    "n": 2,
+    "quien": "Exploratorium, museo de ciencias de San Francisco",
+    "titulo": "Bend Light With a Lens",
+    "url": "https://annex.exploratorium.edu/science-explorer/pictures_from_light.html",
+    "fecha": "1998",
+    "donde": "Página completa y Warning"
+   },
+   {
+    "n": 3,
+    "quien": "Hamilton College, EE. UU., guía de laboratorio",
+    "titulo": "Thin Lens",
+    "url": "https://academics.hamilton.edu/physics/smajor/Courses/195Guides/L12_ThinLens.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 01-2006",
+    "donde": "Focal length, p. 12-2"
+   },
+   {
+    "n": 4,
+    "quien": "Real Academia de Ingeniería, Reino Unido",
+    "titulo": "Smartphone Projector",
+    "url": "https://raeng.org.uk/media/0rxnd0hz/smartphone-projector.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 09-2024",
+    "donde": "The procedure, A a L"
+   },
+   {
+    "n": 5,
+    "quien": "Omni Calculator",
+    "titulo": "Smartphone Projector Calculator",
+    "url": "https://www.omnicalculator.com/physics/smartphone-projector",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "How to build y How to set up"
+   },
+   {
+    "n": 6,
+    "quien": "Andana Foto, escuela de fotografía, España",
+    "titulo": "Convierte una habitación en una cámara oscura",
+    "url": "https://andanafoto.com/wp-content/uploads/2026/04/Convierte-una-habitacion-en-una-Camara-Oscura.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 04-2026",
+    "donde": "Pasos 1 a 4"
+   },
+   {
+    "n": 7,
+    "quien": "Municipio de Whangarei, Nueva Zelandia; escribe Diane Stoppard",
+    "titulo": "How to make a camera obscura room",
+    "url": "https://www.wdc.govt.nz/files/assets/public/v/1/documents/community/facilities/how-to-make-a-camera-obscura-room.pdf",
+    "fecha": "2019",
+    "donde": "Página completa"
+   },
+   {
+    "n": 8,
+    "quien": "Criado, del Cid y García-Carmona; Revista Eureka, España",
+    "titulo": "La cámara oscura en la clase de ciencias",
+    "url": "https://www.redalyc.org/pdf/920/92040108.pdf",
+    "fecha": "01-2007",
+    "donde": "Anexo 1, fundamentación física"
+   },
+   {
+    "n": 9,
+    "quien": "Instituto Geográfico Nacional de España",
+    "titulo": "Cómo observar los eclipses",
+    "url": "https://eclipses.ign.es/como-observar-eclipses.html",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Primeros párrafos"
+   },
+   {
+    "n": 10,
+    "quien": "Bomberos de Nottinghamshire, Reino Unido",
+    "titulo": "Sunglasses left in direct sunlight causes vehicle fire",
+    "url": "https://www.notts-fire.gov.uk/news/sunglasses-left-in-direct-sunlight-causes-vehicle-fire/",
+    "fecha": "30-05-2023",
+    "donde": "Página completa"
+   }
+  ]
+ },
+ {
+  "id": "radar",
+  "titulo": "El eco y el radar",
+  "clase": "aprender",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Un radar lanza un golpe cortísimo de ondas de radio y espera el eco.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "La demora dice a qué distancia está la cosa. El lado al que apunta la antena dice hacia dónde.",
+    "f": [
+     1,
+     2
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Busca un muro grande y párate a unos 80 pasos.",
+    "apoyo": "Un galpón o un gimnasio frente a una cancha, sin calle entremedio.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "orden": "Aplaude una vez, fuerte, y escucha.",
+    "apoyo": "El segundo aplauso, más débil, es el eco.",
+    "f": [
+     3
+    ]
+   },
+   {
+    "orden": "Parte lento y aplaude cada vez más rápido, hasta tapar el eco.",
+    "apoyo": "Cada aplauso cae justo encima del eco del anterior y dejas de oírlo.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "orden": "Sin cambiar el ritmo, mide cuánto demoran 20 aplausos.",
+    "apoyo": "Que otro tome el tiempo: cuenta cero en el primero y para en veinte.",
+    "f": [
+     3,
+     4
+    ]
+   },
+   {
+    "orden": "Multiplica los segundos por 8,5. Son los metros hasta el muro.",
+    "apoyo": "Con siete segundos salen casi 60 metros.",
+    "f": [
+     3,
+     5
+    ]
+   },
+   {
+    "orden": "Camina hasta el muro contando pasos y compara.",
+    "apoyo": "Antes mide con una huincha cuánto avanzas en diez pasos.",
+    "f": [
+     4
+    ]
+   },
+   {
+    "orden": "Repite desde más lejos.",
+    "apoyo": "El ritmo sale más lento, porque el eco tiene más camino.",
+    "f": [
+     4
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Por qué se multiplica por 8,5",
+    "puntos": [
+     {
+      "t": "El sonido avanza unos 340 metros por segundo, y el eco hace el camino dos veces: ida y vuelta.",
+      "f": [
+       4,
+       5
+      ]
+     },
+     {
+      "t": "340 dividido por los 20 aplausos da 17. La mitad es 8,5.",
+      "f": [
+       4,
+       5
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Qué cambia en un radar de verdad",
+    "puntos": [
+     {
+      "t": "Usa ondas de radio, que van casi un millón de veces más rápido que el sonido.",
+      "f": [
+       1,
+       5
+      ]
+     },
+     {
+      "t": "El eco de una lluvia a 230 kilómetros vuelve en menos de dos milésimas de segundo.",
+      "f": [
+       6
+      ]
+     },
+     {
+      "t": "Mientras más gotas, o más grande el granizo, más fuerte vuelve.",
+      "f": [
+       1
+      ]
+     },
+     {
+      "t": "Si la cosa se acerca o se aleja, el eco vuelve cambiado. Así mide la velocidad.",
+      "f": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Qué no ve",
+    "puntos": [
+     {
+      "t": "Lo que queda detrás de un cerro alto.",
+      "f": [
+       6
+      ]
+     },
+     {
+      "t": "Lo que pasa lejos y cerca del suelo: a 120 kilómetros, el haz ya va a más de 1 kilómetro de alto.",
+      "f": [
+       6
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Si estás solo, graba los aplausos con el teléfono y toma el tiempo al escucharlos.",
+    "f": [
+     5
+    ]
+   },
+   {
+    "t": "Pasa casi todo el tiempo escuchando. Uno de lluvia transmite unos siete segundos de cada hora.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "t": "Con frío el sonido va más lento. A 60 metros, entre invierno y verano la cuenta cambia unos dos metros.",
+    "f": [
+     4,
+     7
+    ]
+   }
+  ],
+  "sinonimos": [
+   "radar",
+   "radares",
+   "radar meteorológico",
+   "fotorradar",
+   "eco",
+   "medir con el eco",
+   "medir distancias sin huincha",
+   "medir con aplausos",
+   "rebote",
+   "ecolocalización",
+   "aeropuerto",
+   "cómo ven los aviones de noche"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Servicio Meteorológico de EE. UU. (NWS)",
+    "titulo": "NWS Radar: How Does the Radar Work?",
+    "url": "https://www.weather.gov/bmx/radar_aboutnwsradar_howdoesitwork",
+    "fecha": "8-09-2015",
+    "donde": "Primeros párrafos y The Doppler Advantage"
+   },
+   {
+    "n": 2,
+    "quien": "Jesús Riesco, AEMET; curso de la Organización Meteorológica Mundial",
+    "titulo": "Introducción al radar",
+    "url": "https://etrp.wmo.int/pluginfile.php/56542/mod_resource/content/1/1-introduccion_radar.pdf",
+    "fecha": "Sin fecha a la vista; el archivo es de 09-2022",
+    "donde": "Láminas 4, 8 y 26"
+   },
+   {
+    "n": 3,
+    "quien": "Universidad de Millersville, EE. UU.",
+    "titulo": "Experiment of the Month: Sound Velocity",
+    "url": "https://www.millersville.edu/mathphysics/experiment-of-the-month/011/",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Segundo párrafo"
+   },
+   {
+    "n": 4,
+    "quien": "Colegio de Micronesia (FSM)",
+    "titulo": "Laboratory nine: Mach one, the speed of sound",
+    "url": "https://app.comfsm.fm/~dleeling/physci/text/092lab09.html",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Procedure"
+   },
+   {
+    "n": 5,
+    "quien": "Universidad de Nueva Gales del Sur, Australia (Physclips)",
+    "titulo": "Speed of sound: simple measurements",
+    "url": "https://animations.physics.unsw.edu.au/jw/sound-speed.htm",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Eco de un muro, y Time of flight: light vs sound"
+   },
+   {
+    "n": 6,
+    "quien": "Universidad Estatal de Pensilvania",
+    "titulo": "METEO 101: Radar, Part 1: How Radar Works",
+    "url": "https://courses.ems.psu.edu/meteo101/node/1974",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Distancia, altura del haz y cerros"
+   },
+   {
+    "n": 7,
+    "quien": "Thomas Gabrielson, revista Acoustics Today, EE. UU.",
+    "titulo": "William Derham’s De Motu Soni (On the Motion of Sound)",
+    "url": "https://acousticstoday.org/issues/2009AT/Jan2009/files/basic-html/page21.html",
+    "fecha": "01-2009",
+    "donde": "p. 21, método del eco"
+   }
+  ]
+ },
+ {
   "id": "radio",
   "titulo": "Escuchar la radio sin internet",
   "certeza": "coinciden",
@@ -2362,6 +6613,686 @@
     "url": "https://www.minvu.gob.cl/wp-content/uploads/2024/06/GUIA-EMERGENCIAS-METEOROLOGICAS.pdf",
     "fecha": "06-2024",
     "donde": "Durante las precipitaciones y En caso de tormenta eléctrica"
+   }
+  ]
+ },
+ {
+  "id": "repartir",
+  "titulo": "Repartir lo poco que hay",
+  "certeza": "coinciden",
+  "certeza_nota": "",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Cuenta antes de repartir. Si partes sin contar, los últimos pueden quedarse sin nada.",
+    "f": [
+     4
+    ]
+   },
+   {
+    "t": "Las reglas las acuerdan todos los que van a recibir. Las que pone uno solo se rompen más.",
+    "f": [
+     1,
+     2
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Anota quiénes reciben: cada casa y cuántas personas son.",
+    "apoyo": "Con nombre. Así nadie queda fuera ni sale dos veces.",
+    "f": [
+     1,
+     5
+    ]
+   },
+   {
+    "orden": "Cuenta lo que hay y escríbelo donde todos lo vean.",
+    "apoyo": "Una sola persona guarda la bodega y anota lo que entra y sale.",
+    "f": [
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "orden": "Divide por las personas y por los días que tiene que durar.",
+    "apoyo": "40 kilos de arroz, 10 personas, 10 días: 400 gramos al día cada una.",
+    "f": [
+     6
+    ]
+   },
+   {
+    "orden": "Junta a todas las casas y acuerden las reglas.",
+    "apoyo": "Cuánto toca, a qué hora, quién trabaja y qué pasa si alguien falla.",
+    "f": [
+     1,
+     7
+    ]
+   },
+   {
+    "orden": "Repartan el trabajo por turnos de dos o tres.",
+    "apoyo": "Cocinar, acarrear, limpiar, avisar. Que nadie cargue siempre con lo mismo.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "orden": "Elijan quién revisa, entre los mismos que reciben.",
+    "apoyo": "Mira la cuenta escrita y lo que queda, y lo dice en la reunión.",
+    "f": [
+     1,
+     2
+    ]
+   },
+   {
+    "orden": "Júntense cada semana a revisar la cuenta y corregir.",
+    "f": [
+     4,
+     8
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "Alguien no cumple",
+    "puntos": [
+     {
+      "t": "Si no puede poner plata o comida, que ponga trabajo, con un plazo para ponerse al día.",
+      "f": [
+       4
+      ]
+     },
+     {
+      "t": "Si no quiere, parte con un castigo chico y súbelo si lo repite.",
+      "f": [
+       1
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Hay una pelea",
+    "puntos": [
+     {
+      "t": "Véanla pronto, de palabra y delante de todos. Decide gente elegida de antes.",
+      "f": [
+       1,
+       9
+      ]
+     },
+     {
+      "t": "En Valencia los regantes lo hacen así desde la Edad Media: cada jueves, y en minutos.",
+      "f": [
+       10
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Son dos y hay una sola cosa",
+    "puntos": [
+     {
+      "t": "Uno la parte y el otro elige primero. Al que parte le conviene hacerlo parejo.",
+      "f": [
+       11,
+       12
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No dejes sin revisar a quien guarda la bodega o la plata. Ahí parten las sospechas.",
+    "f": [
+     4,
+     5
+    ]
+   },
+   {
+    "t": "No copies tal cual las reglas de otra parte. Tienen que calzar con tu gente y tu lugar.",
+    "f": [
+     1
+    ]
+   }
+  ],
+  "sin_esto": [],
+  "despues": [],
+  "saber": [
+   {
+    "t": "Elinor Ostrom ganó el Nobel de Economía en 2009 por estudiar bosques, pesca y agua que cuida la misma gente que los usa.",
+    "f": [
+     3
+    ]
+   },
+   {
+    "t": "No siempre resulta: ella también juntó casos que fallaron.",
+    "f": [
+     2
+    ]
+   },
+   {
+    "t": "En 1985, 39 ollas comunes de Santiago daban 5.370 raciones al día. Si faltaba leche, quedaba para niños, ancianos, embarazadas y quienes amamantaban.",
+    "f": [
+     4,
+     8
+    ]
+   }
+  ],
+  "sinonimos": [
+   "repartir",
+   "reparto",
+   "racionar la comida",
+   "no alcanza el pan ni el gas",
+   "compartir",
+   "turnos para cocinar y limpiar",
+   "olla común",
+   "comité de agua",
+   "junta vecinal",
+   "organizarse",
+   "pelea por el agua",
+   "inventario"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "Elinor Ostrom, Universidad de Indiana",
+    "titulo": "Beyond Markets and States: Polycentric Governance of Complex Economic Systems (conferencia Nobel)",
+    "url": "https://www.nobelprize.org/uploads/2018/06/ostrom_lecture.pdf",
+    "fecha": "08-12-2009",
+    "donde": "Los ocho principios, p. 422"
+   },
+   {
+    "n": 2,
+    "quien": "Fundación Nobel",
+    "titulo": "The Prize in Economic Sciences 2009: Popular information",
+    "url": "https://www.nobelprize.org/prizes/economic-sciences/2009/popular-information/",
+    "fecha": "2009",
+    "donde": "Enforcement of rules"
+   },
+   {
+    "n": 3,
+    "quien": "Fundación Nobel",
+    "titulo": "The Prize in Economic Sciences 2009: Press release",
+    "url": "https://www.nobelprize.org/prizes/economic-sciences/2009/press-release/",
+    "fecha": "12-10-2009",
+    "donde": "Resumen y primer párrafo sobre Ostrom"
+   },
+   {
+    "n": 4,
+    "quien": "Clarisa Hardy, PET; copia de Memoria Chilena",
+    "titulo": "Hambre + dignidad = ollas comunes",
+    "url": "https://www.memoriachilena.gob.cl/archivos2/pdfs/MC0033331.pdf",
+    "fecha": "1986",
+    "donde": "Cuotas, asambleas, turnos, bodega y raciones: p. 99, 110, 138 a 151, 176 y 177 del PDF"
+   },
+   {
+    "n": 5,
+    "quien": "Rimisp, Centro Latinoamericano para el Desarrollo Rural",
+    "titulo": "Ollas comunes en el contexto de pandemia por COVID-19: el caso de Santiago de Chile (documento 294)",
+    "url": "https://rimisp.org/wp-content/uploads/2025/02/OLLAS-COMUNES-INICIATIVAS-DE-RESPUESTA-COMUNITARIA-ANTE-EL-HAMBRE-EN-SANTIAGO-DE-CHILE-EN-EL-CONTEXTO-DE-PANDEMIA-POR-COVID-19_compressed-2.pdf",
+    "fecha": "10-2022",
+    "donde": "p. 29, 30, 34, 54 y 58 del PDF"
+   },
+   {
+    "n": 6,
+    "quien": "Organización Panamericana de la Salud (OPS)",
+    "titulo": "La seguridad alimentaria y nutricional en situaciones de emergencia",
+    "url": "https://www.paho.org/es/emergencias-salud/seguridad-alimentaria-nutricional-situaciones-emergencia",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Etapas y cálculo de raciones"
+   },
+   {
+    "n": 7,
+    "quien": "Chloé Nicolas Artero, revista Tiempo Histórico n.º 10",
+    "titulo": "Memorias de agua: las organizaciones de usuarios frente a la escasez en la cuenca de Chicureo, Colina (1962-2015)",
+    "url": "https://shs.hal.science/halshs-01435520v1/file/Memorias_de_agua._Las_organizaciones_de.pdf",
+    "fecha": "2015",
+    "donde": "p. 90"
+   },
+   {
+    "n": 8,
+    "quien": "El Mostrador",
+    "titulo": "Ollas comunes en los 80: mucho más que paliativos del hambre",
+    "url": "https://www.elmostrador.cl/noticias/pais/2023/09/18/ollas-comunes-en-los-80-mucho-mas-que-paliativos-del-hambre/",
+    "fecha": "18-09-2023",
+    "donde": "Organización de las ollas"
+   },
+   {
+    "n": 9,
+    "quien": "UNESCO",
+    "titulo": "Tribunales de regantes del Mediterráneo español",
+    "url": "https://ich.unesco.org/es/RL/tribunales-de-regantes-del-mediterraneo-espanol-el-consejo-de-hombres-buenos-de-la-huerta-de-murcia-y-el-tribunal-de-las-aguas-de-la-vega-de-valencia-00171",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Descripción"
+   },
+   {
+    "n": 10,
+    "quien": "Universitat de València",
+    "titulo": "Tribunal de las Aguas",
+    "url": "https://www.uv.es/catedra-horta-valencia/es/catalogo-patrimonio/tribunal-aguas/tribunal-aguas.html",
+    "fecha": "Sin fecha a la vista; abierta el 29-12-2026",
+    "donde": "Descripción"
+   },
+   {
+    "n": 11,
+    "quien": "LibreTexts, David Lippman",
+    "titulo": "Las matemáticas en la sociedad, 5.2: Seleccionador de divisores",
+    "url": "https://espanol.libretexts.org/Bookshelves/Matematicas/Matematicas_Aplicadas/Las_matematicas_en_la_sociedad_(Lippman)/05%3A_Divisi%C3%B3n_Feria/5.02%3A_Seleccionador_de_Divisores",
+    "fecha": "02-11-2022",
+    "donde": "Método"
+   },
+   {
+    "n": 12,
+    "quien": "Giovanni Sanabria Brenes, Instituto Tecnológico y Universidad de Costa Rica",
+    "titulo": "Resolución justa de problemas: el pastel, la pizza y el campeonato de surf",
+    "url": "https://funes.uniandes.edu.co/wp-content/uploads/tainacan-items/32454/1669308/1798616053378045_Sanabria2019Resolucion.pdf",
+    "fecha": "2019",
+    "donde": "El pastel, p. 40"
+   }
+  ]
+ },
+ {
+  "id": "sembrar",
+  "titulo": "Sembrar en un macetero",
+  "certeza": "difieren",
+  "certeza_nota": "Difieren en la tierra: Maryland, Wisconsin e Illinois piden sustrato comprado, porque la del patio se apelmaza y puede traer hongos. El INIA también mezcla compost, tierra y arena.",
+  "revisada": "2026-12-30",
+  "vence": "2027-12-30",
+  "urgencia": [
+   {
+    "t": "Parte con rabanito: está listo en 3 a 6 semanas. Con mucho calor florece y no engorda: espera el otoño.",
+    "f": [
+     6,
+     7,
+     8
+    ]
+   },
+   {
+    "t": "Busca un lugar con 6 horas de sol.",
+    "f": [
+     1,
+     4,
+     10
+    ]
+   },
+   {
+    "t": "Abre el saco lejos de la cara y moja la tierra antes de revolverla: su polvo puede enfermar los pulmones. Lávate las manos.",
+    "f": [
+     9,
+     20,
+     21
+    ]
+   }
+  ],
+  "pasos": [
+   {
+    "orden": "Busca un macetero con hoyos y 15 centímetros de hondo.",
+    "apoyo": "Para tomate o poroto, 30 de hondo y 20 litros.",
+    "f": [
+     6,
+     10
+    ]
+   },
+   {
+    "orden": "Llénalo con sustrato para maceteros, hasta dos dedos del borde.",
+    "apoyo": "O con partes iguales de tierra, compost y arena de río.",
+    "f": [
+     2,
+     3,
+     5,
+     9,
+     10
+    ]
+   },
+   {
+    "orden": "Haz hoyitos y pon 2 o 3 semillas en cada uno.",
+    "apoyo": "Las chicas, a medio centímetro; las grandes, a dos. Entre rabanitos, 5 centímetros.",
+    "f": [
+     3,
+     5,
+     8
+    ]
+   },
+   {
+    "orden": "Tápalas, aprieta suave y riega como lluvia.",
+    "apoyo": "Un chorro fuerte las desentierra. La lechuga no se tapa: brota con luz.",
+    "f": [
+     5,
+     12,
+     13
+    ]
+   },
+   {
+    "orden": "Hasta que broten, mantén la tierra húmeda.",
+    "apoyo": "Después, mete un dedo cada día: si sale seco, riega hasta que gotee abajo.",
+    "f": [
+     6,
+     11,
+     12
+    ]
+   },
+   {
+    "orden": "Con 3 o 4 hojas, deja una planta por hoyito.",
+    "apoyo": "Corta las demás con tijera: tirarlas mueve las raíces.",
+    "f": [
+     5,
+     6,
+     9
+    ]
+   },
+   {
+    "orden": "Saca el rabanito cuando tenga 2 o 3 centímetros de ancho.",
+    "apoyo": "Lávalo. Si lo dejas mucho, se pone hueco y pica.",
+    "f": [
+     7
+    ]
+   }
+  ],
+  "casos": [
+   {
+    "si": "No sale nada",
+    "puntos": [
+     {
+      "t": "No escarbes. Con 20 grados, el rabanito asoma en 4 días y el perejil en 14; con 10, demoran más del doble.",
+      "f": [
+       19
+      ]
+     },
+     {
+      "t": "Prueba 10 semillas: papel húmedo, en bolsa, en lo tibio, dos semanas. Si brotan menos de 5, bótalas.",
+      "f": [
+       5,
+       14
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Salen largas y flacas",
+    "puntos": [
+     {
+      "t": "Les falta luz o espacio: ponlas más al sol y corta algunas.",
+      "f": [
+       12,
+       13
+      ]
+     }
+    ]
+   },
+   {
+    "si": "Se doblan en la base y caen",
+    "puntos": [
+     {
+      "t": "Es un hongo que prende con mucha agua: esas no se recuperan.",
+      "f": [
+       12,
+       13
+      ]
+     },
+     {
+      "t": "Parte de nuevo: envase lavado con agua y cloro, sustrato nuevo, menos semillas y menos riego.",
+      "f": [
+       12,
+       13
+      ]
+     }
+    ]
+   }
+  ],
+  "no": [
+   {
+    "t": "No pongas piedras al fondo: el agua se junta arriba y ahoga las raíces.",
+    "f": [
+     9,
+     10
+    ]
+   },
+   {
+    "t": "No uses envases que tuvieron pintura o químicos.",
+    "f": [
+     9,
+     18
+    ]
+   },
+   {
+    "t": "No uses tierra sacada cerca de relaves, fundiciones, calles con mucho tránsito o pintura vieja: puede traer plomo.",
+    "f": [
+     15,
+     16,
+     17
+    ]
+   },
+   {
+    "t": "No dejes agua en el platillo: cría zancudos y pudre las raíces.",
+    "f": [
+     9,
+     22
+    ]
+   }
+  ],
+  "sin_esto": [
+   {
+    "t": "Sin macetero: un balde o cajón con hoyos.",
+    "f": [
+     9,
+     10
+    ]
+   }
+  ],
+  "despues": [
+   {
+    "t": "Siembra otro poco cada 10 días: así no salen todos juntos.",
+    "f": [
+     5,
+     6,
+     7
+    ]
+   }
+  ],
+  "saber": [
+   {
+    "t": "Con la tierra a 10 grados, el poroto y el ají no brotan.",
+    "f": [
+     19
+    ]
+   }
+  ],
+  "sinonimos": [
+   "sembrar",
+   "plantar en macetero",
+   "almácigo",
+   "rabanito",
+   "lechuga",
+   "huerto urbano en el balcón",
+   "semillas que no brotan en maceteros",
+   "plantitas flacas y largas",
+   "se caen las plantitas del almácigo",
+   "cada cuánto regar las plantas del balcón",
+   "profundidad para sembrar",
+   "cajón de verduras",
+   "mezcla de tierra para maceteros",
+   "sustrato"
+  ],
+  "fuentes": [
+   {
+    "n": 1,
+    "quien": "INIA Intihuasi",
+    "titulo": "Valorización de residuos orgánicos a través de huertas urbanas",
+    "url": "https://hdl.handle.net/20.500.14001/69820",
+    "fecha": "07-2025",
+    "donde": "Luz, siembra directa y almácigos"
+   },
+   {
+    "n": 2,
+    "quien": "INIA Intihuasi",
+    "titulo": "Diseño y planificación de un huerto urbano",
+    "url": "https://hdl.handle.net/20.500.14001/68346",
+    "fecha": "01-2019",
+    "donde": "Mezcla para maceteros y cajones"
+   },
+   {
+    "n": 3,
+    "quien": "INIA Intihuasi",
+    "titulo": "Confección de almácigos: hortalizas para un huerto urbano",
+    "url": "https://hdl.handle.net/20.500.14001/68351",
+    "fecha": "29-11-2018",
+    "donde": "Sustrato y profundidad de siembra"
+   },
+   {
+    "n": 4,
+    "quien": "INIA Intihuasi",
+    "titulo": "Huertas urbanas a partir de residuos domiciliarios",
+    "url": "https://hdl.handle.net/20.500.14001/4973",
+    "fecha": "2019",
+    "donde": "Requerimientos básicos"
+   },
+   {
+    "n": 5,
+    "quien": "FAO, Naciones Unidas",
+    "titulo": "Una huerta para todos: manual de auto-instrucción",
+    "url": "https://educacion.mma.gob.cl/wp-content/uploads/2021/02/manual-de-huertos-FAO.pdf",
+    "fecha": "2014",
+    "donde": "Páginas 46, 118 a 126 y 171: siembra, raleo y riego"
+   },
+   {
+    "n": 6,
+    "quien": "Universidad Estatal de Oregon, Extensión",
+    "titulo": "Radishes",
+    "url": "https://extension.oregonstate.edu/imported-publication/radishes",
+    "fecha": "25-01-2024",
+    "donde": "Maceteros, siembra y cosecha"
+   },
+   {
+    "n": 7,
+    "quien": "Universidad Estatal de Iowa, Extensión",
+    "titulo": "Growing Radishes in Iowa",
+    "url": "https://yardandgarden.extension.iastate.edu/how-to/growing-radishes-iowa",
+    "fecha": "20-05-2024",
+    "donde": "Siembra y cosecha"
+   },
+   {
+    "n": 8,
+    "quien": "Real Sociedad de Horticultura del Reino Unido",
+    "titulo": "How to grow radishes",
+    "url": "https://www.rhs.org.uk/vegetables/radishes/grow-your-own",
+    "fecha": "Sin fecha a la vista; abierta el 30-12-2026",
+    "donde": "Lugar y distancia"
+   },
+   {
+    "n": 9,
+    "quien": "Universidad de Maryland, Extensión",
+    "titulo": "Growing Vegetables in Containers and Salad Tables",
+    "url": "https://www.extension.umd.edu/resource/growing-vegetables-containers-and-salad-tables",
+    "fecha": "10-09-2026",
+    "donde": "Tierra, desagüe, envases, llenado y raleo"
+   },
+   {
+    "n": 10,
+    "quien": "Universidad de Wisconsin, Extensión",
+    "titulo": "Growing Vegetables in Containers",
+    "url": "https://hort.extension.wisc.edu/articles/growing-vegetables-containers/",
+    "fecha": "17-02-2021",
+    "donde": "Tamaño del recipiente y sustrato"
+   },
+   {
+    "n": 11,
+    "quien": "Universidad de California, Extensión",
+    "titulo": "Container Gardening",
+    "url": "https://ucanr.edu/site/uc-master-gardeners-santa-clara-county/container-gardening",
+    "fecha": "12-12-2026",
+    "donde": "Riego"
+   },
+   {
+    "n": 12,
+    "quien": "Universidad Estatal de Iowa, Extensión",
+    "titulo": "Addressing Issues with Starting Seeds Indoors",
+    "url": "https://yardandgarden.extension.iastate.edu/how-to/addressing-issues-starting-seeds-indoors",
+    "fecha": "6-03-2025",
+    "donde": "Humedad, plantas largas y plantas que se caen"
+   },
+   {
+    "n": 13,
+    "quien": "Universidad de Illinois, Extensión",
+    "titulo": "What’s wrong with my seedlings? Troubleshooting seed starting problems",
+    "url": "https://extension.illinois.edu/blogs/good-growing/2022-02-25-whats-wrong-my-seedlings-troubleshooting-seed-starting-problems",
+    "fecha": "25-02-2022",
+    "donde": "Luz, hongos y semillas que no se tapan"
+   },
+   {
+    "n": 14,
+    "quien": "Universidad de Illinois, Extensión",
+    "titulo": "Are my seeds still good? Testing seed germination",
+    "url": "https://extension.illinois.edu/blogs/good-growing/2023-01-20-are-my-seeds-still-good-testing-seed-germination",
+    "fecha": "20-01-2023",
+    "donde": "Prueba con papel, en bolsa y en lo tibio"
+   },
+   {
+    "n": 15,
+    "quien": "Universidad Estatal de Oregon, Extensión",
+    "titulo": "Cómo evaluar y reducir el peligro del plomo en los huertos y jardines",
+    "url": "https://extension.oregonstate.edu/es/catalog/ec-1616-s-como-evaluar-y-reducir-el-peligro-del-plomo-en-los-huertos-y-jardines",
+    "fecha": "7-10-2025",
+    "donde": "De dónde viene el plomo"
+   },
+   {
+    "n": 16,
+    "quien": "Universidad de Chile",
+    "titulo": "Estudio U. de Chile detecta altas concentraciones de metales tóxicos como plomo, zinc y arsénico en Arica",
+    "url": "https://uchile.cl/noticias/244388/estudio-detecta-altas-concentraciones-de-metales-toxicos-en-arica",
+    "fecha": "2-09-2026",
+    "donde": "Residuos mineros y resultados"
+   },
+   {
+    "n": 17,
+    "quien": "Universidad de Maryland, Extensión",
+    "titulo": "Lead in Garden Soils",
+    "url": "https://extension.umd.edu/resource/lead-garden-soils",
+    "fecha": "9-12-2026",
+    "donde": "Dónde no poner la huerta"
+   },
+   {
+    "n": 18,
+    "quien": "Universidad de Clemson, Extensión",
+    "titulo": "Pesticide Waste Disposal",
+    "url": "https://hgic.clemson.edu/factsheet/pesticide-container-disposal/",
+    "fecha": "28-02-2025",
+    "donde": "Envases vacíos"
+   },
+   {
+    "n": 19,
+    "quien": "Universidad Estatal de Oregon, Extensión",
+    "titulo": "Soil temperature conditions for vegetable seed germination",
+    "url": "https://extension.oregonstate.edu/catalog/soil-temperature-conditions-vegetable-seed-germination",
+    "fecha": "11-08-2026",
+    "donde": "Tabla de días hasta que asoma la planta"
+   },
+   {
+    "n": 20,
+    "quien": "WorkSafe, seguridad en el trabajo de Nueva Zelandia",
+    "titulo": "Legionnaires’ disease and legionellosis",
+    "url": "https://www.worksafe.govt.nz/topic-and-industry/legionnaires-disease/legionnaires-disease-and-legionellosis/",
+    "fecha": "18-05-2020",
+    "donde": "Handling"
+   },
+   {
+    "n": 21,
+    "quien": "SA Health, salud pública de Australia del Sur",
+    "titulo": "Legionella longbeachae infection",
+    "url": "https://www.sahealth.sa.gov.au/wps/wcm/connect/public+content/sa+health+internet/conditions/infectious+diseases/legionella+longbeachae+infection",
+    "fecha": "2-04-2022",
+    "donde": "Prevention"
+   },
+   {
+    "n": 22,
+    "quien": "Ministerio de Salud de Chile",
+    "titulo": "Eliminar los criaderos de mosquitos en el hogar disminuye la reproducción del vector Aedes aegypti",
+    "url": "https://www.minsal.cl/eliminar-los-criaderos-de-mosquitos-en-el-hogar-disminuye-la-reproduccion-del-vector-aedes-aegypti/",
+    "fecha": "30-01-2026",
+    "donde": "Medidas preventivas"
    }
   ]
  },

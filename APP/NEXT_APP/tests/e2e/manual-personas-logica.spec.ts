@@ -5,10 +5,10 @@ import { elegir, type Pesos } from "../../src/modules/manual/clasificar";
 import { apartes } from "../../src/modules/manual/decires";
 import publicadas from "../../src/modules/manual/fichas.json" with { type: "json" };
 import { APARATOS } from "../../src/modules/manual/persona";
-import { ENTRADAS, type Ficha } from "../../src/modules/manual/tipos";
+import { ENTRADAS, esAparte, type Ficha } from "../../src/modules/manual/tipos";
 
 /** El buscador del manual cuando la frase nombra un aparato y pregunta por una persona. Se escribe como escribe alguien asustado, un niño o un adulto mayor. */
-const FICHAS = publicadas as unknown as Ficha[], I = indizar(FICHAS), PESOS = JSON.parse(readFileSync("public/emergencia/pesos.json", "utf8")) as Pesos, APARTE = apartes(FICHAS.map((f) => f.id));
+const FICHAS = (publicadas as unknown as Ficha[]).filter((f) => !esAparte(f.id)), I = indizar(FICHAS), PESOS = JSON.parse(readFileSync("public/emergencia/pesos.json", "utf8")) as Pesos, APARTE = apartes(FICHAS.map((f) => f.id));
 const lleva = (id?: string) => APARTE.find((a) => a.id === id)?.a ?? `/manual/${id}`;
 const frases = (t: string) => t.replace(/\s+/g, " ").trim().split(", "), CON_Y_SIN = [["con los pesos", PESOS], ["sin los pesos", null]] as const;
 

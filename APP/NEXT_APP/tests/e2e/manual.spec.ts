@@ -23,6 +23,17 @@ test("el buscador encuentra cada ficha por su título y no manda lo escrito", as
     await q.fill("resultado del partido de ayer"); await expect(page.locator("#salida")).toContainText("El manual no trata eso"); await expect(page.locator('#telefonos + ul a[href="tel:131"]')).toBeVisible(); await expect(page.locator("#entradas")).toBeHidden();
     await q.fill(""); await expect(page.locator("#entradas")).toBeVisible(); expect(pedidos).toEqual([]);
 });
+test("lo que se lee con tiempo va aparte: en su lista, y en el buscador después de lo urgente", async ({ page }) => {
+    await page.goto("/manual"); const lista = page.locator("#aprender + div"), q = page.getByRole("searchbox"), salida = page.locator("#salida"); await expect(page.locator("#guardado")).toContainText("abre sin internet", { timeout: 30_000 });
+    await expect(lista.locator("details")).toHaveCount(3); await expect(lista.locator("a")).toHaveCount(18); await lista.getByText("Entender cómo funciona").click(); await expect(lista.getByRole("link", { name: "El eco y el radar" })).toBeVisible();
+    await q.fill("cómo funciona un radar"); await expect(salida).toContainText("Para aprender con tiempo:"); await expect(salida.locator('a[href="/manual/radar"]')).toBeVisible();
+    await q.fill("mi hijo se tragó una pila del radar"); await expect(salida.locator("a").first()).toHaveAttribute("href", "tel:131"); await expect(salida).not.toContainText("Para aprender"); expect(await desborde(page)).toBeLessThanOrEqual(0);
+});
+test("las fichas que explican algo no llevan la barra para llamar, y las demás sí", async ({ request }) => {
+    const hoja = async (id: string) => (await request.get(`/manual/${id}`)).text();
+    for (const id of ["volar", "radar", "aprender-solo", "motor"]) expect(await hoja(id), id).not.toContain('class="llama"');
+    for (const id of ["terremoto-y-tsunami", "metales", "repartir", "sembrar"]) expect(await hoja(id), id).toContain('class="llama"');
+});
 test("con mala señal, mientras no llega todo el buscador, contesta igual y no dice que el manual no lo trata", async ({ page }) => {
     await page.route("**/emergencia/pesos.json*", (r) => r.abort()); await page.goto("/manual"); const q = page.getByRole("searchbox"), salida = page.locator("#salida"), primero = salida.locator("a").first();
     for (const [t, a] of [["huele a gas", "tel:132"], ["no respira", "tel:131"], ["se tragó una pila", "tel:131"], ["le explotó el celular en la mano", "tel:131"], ["hay fuego cerca", "/emergencia#incendio"], ["me está pegando mi marido", "tel:133"]] as const) { await q.fill(t); await expect(primero, t).toHaveAttribute("href", a); await expect(salida, t).not.toContainText("no trata eso"); await expect(page.locator("#entradas"), t).toBeVisible(); }
@@ -39,7 +50,7 @@ test("lo escrito no queda en la dirección, ni si se envía antes de que el prog
 });
 test("con una visita queda entero en el equipo: sin red abre cualquier ficha", async ({ page, baseURL }) => {
     test.skip(!baseURL?.startsWith("http://"), "Necesita un servidor local."); const { origen, cortar } = await conCorte(baseURL!);
-    await page.goto(`${origen}/manual`); await expect(page.locator("#guardado")).toContainText("abre sin internet", { timeout: 30_000 }); const rutas = await fichas(page).evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).pathname));
+    await page.goto(`${origen}/manual`); await expect(page.locator("#guardado")).toContainText("abre sin internet", { timeout: 30_000 }); const rutas = await page.locator('#entradas .lleva a[href^="/manual/"], #aprender + div a').evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).pathname));
     cortar(); for (const r of [...rutas, "/manual/completo", "/manual"]) { await page.goto(origen + r); await expect(page.getByRole("heading", { level: 1 }), r).toBeVisible(); }
     await page.getByRole("searchbox").fill("agua"); await expect(page.locator("#salida")).not.toBeEmpty();
     await page.goto(`${origen}/manual/nudos`); await expect(page.locator("button.nudo").first(), "también quedó lo que mueve los dibujos").toBeVisible();
@@ -61,7 +72,7 @@ test("una ficha vencida lo avisa, también desde la copia guardada", async ({ pa
 });
 test("una ficha que no existe responde 404", async ({ request }) => { expect((await request.get("/manual/no-existe-esta")).status()).toBe(404); expect((await request.get("/manual/..%2fadmin")).status()).toBeGreaterThanOrEqual(400); });
 for (const ancho of [320, 390, 1280]) test(`nada se desborda ni queda chico al dedo a ${ancho} px`, async ({ page }) => {
-    await page.setViewportSize({ width: ancho, height: 800 }); await page.goto("/manual"); expect(await desborde(page)).toBeLessThanOrEqual(0); const rutas = await fichas(page).evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).pathname));
+    await page.setViewportSize({ width: ancho, height: 800 }); await page.goto("/manual"); expect(await desborde(page)).toBeLessThanOrEqual(0); const rutas = await page.locator('#entradas .lleva a[href^="/manual/"], #aprender + div a').evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).pathname));
     for (const r of rutas) { await page.goto(r); await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; })); expect(await desborde(page), r).toBeLessThanOrEqual(0); }
     for (const s of ["summary", ".lleva a", ".llama a"]) for (const b of await page.locator(s).evaluateAll((l) => l.filter((x) => (x as HTMLElement).checkVisibility()).map((x) => x.getBoundingClientRect().height))) expect(b, s).toBeGreaterThanOrEqual(44);
 });

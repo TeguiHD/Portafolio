@@ -20,12 +20,13 @@ export const raiz = (p: string) => { const m = /^(.{3,}?)(?:siones|sion|mente|an
 /** Desde qué nota se muestra algo, y desde cuál se da por encontrado. Se fijaron con preguntas de práctica (F12-7). */
 const CERCA = 0.7, JUSTA = 1.7;
 /** Sin esto, «parto» queda igual que «parte», «parir» igual que «parar», «nació» igual que «NASA» y «avisa» se parece a «avispa». */
-const CHOCA: Record<string, string> = { parto: "parto", partos: "parto", parir: "parto", pariendo: "parto", nace: "naser", nacer: "naser", nacio: "naser", nacido: "naser", nacida: "naser", naciendo: "naser", aviso: "avisar", avisa: "avisar", avisar: "avisar", avisarle: "avisar" };
+const CHOCA: Record<string, string> = { parto: "parto", partos: "parto", parir: "parto", pariendo: "parto", nace: "naser", nacer: "naser", nacio: "naser", nacido: "naser", nacida: "naser", naciendo: "naser", aviso: "avisar", avisa: "avisar", avisar: "avisar", avisarle: "avisar", radar: "radar", radares: "radar" };
 const vacias = new Set(VACIAS), corta = (p: string) => CHOCA[p] ?? (/\d/.test(p) ? p : raiz(suena(p)));
 export const palabras = (t: string) => (llana(t).match(/\*?\d{3,4}|[a-zñ]{2,}/g) ?? []).filter((p) => !vacias.has(p)).map(corta).filter((p) => p.length > 1);
 
-export function indizar(fichas: readonly Ficha[]): Indice {
-    const otros = apartes(fichas.map((f) => f.id));
+/** `solo`: nada más que esas fichas, sin teléfonos ni páginas. Es el índice de lo que se lee con tiempo. */
+export function indizar(fichas: readonly Ficha[], solo = false): Indice {
+    const otros = solo ? [] : apartes(fichas.map((f) => f.id));
     const dichos: [number, string[]][] = [], texto: Record<string, number[]> = {}, ya = new Set<string>(), en: Record<string, Set<number>> = {}, n = fichas.length + otros.filter((a) => a.dice).length;
     const dicho = (i: number, frase: string) => { const l = [...new Set(palabras(frase))], k = `${i} ${[...l].sort().join(" ")}`; if (!l.length || ya.has(k)) return; ya.add(k); dichos.push([i, l]); for (const p of l) (en[p] ??= new Set()).add(i); };
     fichas.forEach((f, i) => {
@@ -43,6 +44,19 @@ export function casi(a: string, b: string): boolean {
     let j = 0; while (j < Math.min(a.length, b.length) - i && a.at(-1 - j) === b.at(-1 - j)) j++;
     const ra = a.slice(i, a.length - j), rb = b.slice(i, b.length - j);
     return (ra.length <= 1 && rb.length <= 1) || (ra.length === 2 && rb.length === 2 && ra[0] === rb[1] && ra[1] === rb[0]);
+}
+
+/**
+ * Las fichas que se leen con tiempo y que la frase nombra: hasta dos, y solo si se dijo casi entero uno de sus nombres. Aquí se perdona menos que
+ * en una urgencia: con una letra de diferencia, «radio» ofrecía la ficha del radar.
+ */
+export function paraLeer(pregunta: string, { ids, dichos, peso }: Indice): string[] {
+    const q = palabras(pregunta), dijo = (p: string) => q.some((x) => x === p || (Math.min(x.length, p.length) > 5 && casi(x, p))), nota = new Map<number, number>();
+    for (const [i, l] of dichos) {
+        const suyas = l.filter(dijo), dicho = suyas.reduce((s, p) => s + peso[p]!, 0), todo = l.reduce((s, p) => s + peso[p]!, 0);
+        if (dicho / todo >= (l.length < 3 ? 0.99 : 0.66) && dicho >= 2) nota.set(i, Math.max(nota.get(i) ?? 0, dicho));
+    }
+    const top = Math.max(0, ...nota.values()); return [...nota].filter(([, n]) => n >= top * 0.7).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([i]) => ids[i]!);
 }
 
 /** `fuera`: fichas que no pueden salir en esta respuesta. */

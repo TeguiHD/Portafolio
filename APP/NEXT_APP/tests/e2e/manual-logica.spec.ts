@@ -4,11 +4,11 @@ import { join } from "node:path";
 import { Script } from "node:vm";
 import { expect, test } from "@playwright/test";
 import { JSDOM } from "jsdom";
-import { buscar, casi, indizar, palabras } from "../../src/modules/manual/buscar";
+import { buscar, casi, indizar, palabras, paraLeer } from "../../src/modules/manual/buscar";
 import { CAJONES, clasificar, elegir, rasgos, type Pesos } from "../../src/modules/manual/clasificar";
 import { apartes } from "../../src/modules/manual/decires";
 import publicadas from "../../src/modules/manual/fichas.json" with { type: "json" };
-import { ENTRADAS, type Ficha } from "../../src/modules/manual/tipos";
+import { ENTRADAS, esAparte, PARA_APRENDER, type Ficha } from "../../src/modules/manual/tipos";
 
 /** El manual: qué se puede publicar, cuánto se puede escribir y qué responde el buscador. */
 /** Con MANUAL_BORRADORES se miden también las que todavía no se publican. */
@@ -29,7 +29,7 @@ test("cada ficha publicada cabe en lo que se alcanza a leer y cada línea tiene 
         for (const l of f.no) expect(l.t, "lo que no se hace lleva el «no» en la misma línea").toMatch(/^(No|Nunca) /);
         const citadas = new Set([...lineas(f), ...f.pasos].flatMap((x) => x.f)), hay = new Set(f.fuentes.map((x) => x.n)); for (const n of citadas) expect(hay.has(n), `${f.id}: falta la fuente ${n}`).toBe(true);
         for (const x of f.fuentes) { expect(x.url).toMatch(/^https:\/\//); }
-        for (const d of [f.revisada, f.vence]) expect(d).toMatch(/^\d{4}-\d\d-\d\d$/); expect(f.vence > f.revisada, f.id).toBe(true); expect(ENTRADAS.some((e) => e.fichas.includes(f.id)), `${f.id} no está en ninguna entrada`).toBe(true);
+        for (const d of [f.revisada, f.vence]) expect(d).toMatch(/^\d{4}-\d\d-\d\d$/); expect(f.vence > f.revisada, f.id).toBe(true); expect([...ENTRADAS, ...PARA_APRENDER].filter((e) => e.fichas.includes(f.id)), `${f.id} va en una sola entrada`).toHaveLength(1);
     }
 });
 test("ninguna ficha promete seguridad ni da una dosis", () => {
@@ -65,16 +65,22 @@ test("mientras una ficha no esté publicada, el buscador dice a quién llamar", 
     expect(apartes(["no-respira"]).some((a) => a.id === "no-respira")).toBe(false);
 });
 test("cada clase que aprendió tiene algo que mostrar, y sin los pesos se busca igual", () => {
-    const I = indizar([]), hay = new Set([...I.ids, ...ENTRADAS.flatMap((e) => e.fichas), "nada"]); expect(PESOS.clases.filter((c) => !hay.has(c))).toEqual([]); expect(PESOS.base).toHaveLength(PESOS.clases.length);
+    const I = indizar([]), hay = new Set([...I.ids, ...[...ENTRADAS, ...PARA_APRENDER].flatMap((e) => e.fichas), "nada"]); expect(PESOS.clases.filter((c) => !hay.has(c))).toEqual([]); expect(PESOS.base).toHaveLength(PESOS.clases.length);
     expect(elegir("picó una araña", I, null)).toEqual(buscar("picó una araña", I)); expect(elegir("", I, PESOS)).toEqual({ como: "nada", ids: [] });
     for (const q of ["", "jajaja", "a".repeat(5000), "🔥🔥", "<script>"]) { const v = clasificar(q, PESOS); expect(v.reduce((a, x) => a + x.p, 0), q).toBeCloseTo(1, 5); expect(rasgos(q).every((k) => k >= 0 && k < CAJONES)).toBe(true); }
 });
+test("lo que se lee con tiempo no entra al buscador de urgencias: se ofrece aparte, por su nombre, y nunca con una letra de diferencia", () => {
+    const todas = publicadas as unknown as Ficha[], de = todas.filter((f) => esAparte(f.id)), I = indizar(todas.filter((f) => !esAparte(f.id))), T = indizar(de, true);
+    expect(de.length).toBeGreaterThan(10); for (const f of de) { expect(I.ids, f.id).not.toContain(f.id); expect(paraLeer(f.titulo, T), f.titulo).toContain(f.id); }
+    for (const [q, id] of [["cómo funciona un radar", "radar"], ["quiero hacer compost", "compost"], ["qué es la memoria ram", "computador-por-dentro"], ["constelaciones", "estrellas"], ["cómo dibujar una cara", "dibujar"], ["gorgojos en la harina", "guardar-cosecha"]] as const) expect(paraLeer(q, T), q).toContain(id);
+    for (const q of ["la radio tiene puro ruido", "no respira", "está temblando fuerte", "se tragó una pila", "me perdí en el cerro", "huele a gas", ""]) expect(paraLeer(q, T), q).toEqual([]);
+});
 test("lo ajeno no recibe una ficha como si fuera la respuesta", () => {
-    const I = indizar(publicadas as unknown as Ficha[]);
+    const I = indizar((publicadas as unknown as Ficha[]).filter((f) => !esAparte(f.id)));
     for (const q of ["cómo programar en rust", "resultado del partido de la roja", "receta de pie de limón", "arriendo departamento en Ñuñoa"]) expect(["nada", "cerca"], q).toContain(elegir(q, I, PESOS).como);
 });
 test("lo de reparar, orientarse y fabricar también se encuentra como se dice en la casa", () => {
-    const I = indizar(publicadas as unknown as Ficha[]);
+    const I = indizar((publicadas as unknown as Ficha[]).filter((f) => !esAparte(f.id)));
     for (const [q, id] of [["el compu no parte", "computador-no-prende"], ["enchufo el celular y no pasa nada", "celular-no-carga"], ["me perdí en el cerro", "orientarse"], ["se me suelta la cuerda del toldo", "nudos"], ["la radio tiene puro ruido", "radio"], ["se tapó la boquilla de la impresora 3d", "impresora-3d"], ["por qué no se caen los aviones", "volar"], ["se cortó la luz y me queda poca batería", "baterias"], ["está temblando fuerte", "terremoto-y-tsunami"]] as const) expect(elegir(q, I, PESOS).ids[0], q).toBe(id);
 });
 
