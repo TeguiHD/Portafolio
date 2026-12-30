@@ -26,17 +26,16 @@ test("una dirección con el lugar abre ahí, y una mal escrita no rompe la pági
     expect(errores).toEqual([]);
 });
 
-test("un nombre del mapa o de la tabla sube al visor con ese lugar", async ({ page }) => {
+test("un nombre de la tabla sube al visor con ese lugar", async ({ page }) => {
     await page.goto("/eclipse"); await page.locator("summary", { hasText: /^Los Lagos/ }).click(); const fila = page.getByRole("row", { name: /^Chaitén/ }); await expect(fila).toContainText(/min/);
     await fila.getByRole("link").click(); await expect(dice(page)).toContainText("Chaitén"); await expect(page.locator(".ec-visor")).toBeInViewport(); await expect(page.locator(".ec-dice")).toBeFocused();
-    await page.locator(".ec-mapa a", { hasText: "Esquel" }).click(); await expect(dice(page)).toContainText("Esquel");
 });
 
 test("la hora se mueve con el control, con los tres momentos y sola", async ({ page }) => {
     await page.goto("/eclipse#castro"); await expect(page.locator(".ec-lee b")).toHaveText("11:52"); const hora = page.getByRole("slider", { name: "Hora" });
     await page.getByRole("button", { name: /^Empieza, 10:20/ }).click(); await expect(hora).toHaveAttribute("aria-valuetext", /^10:20, 0\s% tapado$/);
     await hora.focus(); await page.keyboard.press("ArrowRight"); await expect(hora).toHaveAttribute("aria-valuetext", /^10:21/); await page.keyboard.press("End"); await expect(hora).toHaveAttribute("aria-valuetext", /^13:32/);
-    await page.getByRole("button", { name: "Ver pasar la Luna" }).click(); await expect(page.getByRole("button", { name: "Detener" })).toBeVisible(); await expect.poll(() => hora.getAttribute("aria-valuetext")).toMatch(/^1[01]:/);
+    await page.getByRole("button", { name: "Ver pasar la sombra" }).click(); await expect(page.getByRole("button", { name: "Detener" })).toBeVisible(); await expect.poll(() => hora.getAttribute("aria-valuetext")).toMatch(/^1[01]:/);
     await page.getByRole("button", { name: "Detener" }).click(); const quieta = await hora.getAttribute("aria-valuetext"); await page.waitForTimeout(300); expect(await hora.getAttribute("aria-valuetext")).toBe(quieta);
 });
 
@@ -53,16 +52,42 @@ test("si no se da la ubicación lo dice y se puede escribir la comuna", async ({
 
 test("el calendario baja el evento de ese lugar", async ({ page }) => {
     await page.goto("/eclipse#coyhaique"); await expect(dice(page)).toContainText("Coyhaique"); const [d] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Agregar al calendario" }).click()]);
-    expect(d.suggestedFilename()).toBe("eclipse-6-de-febrero.ics"); const t = readFileSync((await d.path())!, "utf8"); expect(t).toContain("LOCATION:Coyhaique"); expect(t).toContain("DTSTART:20270206T13");
+    expect(d.suggestedFilename()).toBe("eclipse-2027-02-06.ics"); const t = readFileSync((await d.path())!, "utf8"); expect(t).toContain("LOCATION:Coyhaique"); expect(t).toContain("DTSTART:20270206T13");
 });
 
-test("terminado el eclipse, ya no ofrece agendarlo", async ({ page }) => {
-    await page.clock.setFixedTime(new Date("2027-02-07T12:00:00Z")); await page.goto("/eclipse"); await expect(page.getByText("Este eclipse ya pasó.")).toBeVisible(); await expect(page.getByRole("button", { name: "Agregar al calendario" })).toHaveCount(0);
+test("pasado el de febrero, la página parte en el que sigue; el pasado ya no se agenda", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2027-02-07T12:00:00Z")); await page.goto("/eclipse"); await expect(page.locator(".ec-dia")).toHaveText("Miércoles 12 de enero de 2028"); await expect(dice(page)).toHaveText(/Se tapa el 2\s% de la Luna en Santiago/);
+    await expect(page.locator(".ec-vienen li").first()).toContainText("12 ene 2028"); await page.goto("about:blank"); await page.goto("/eclipse#santiago"); await expect(page.getByText("Este eclipse ya pasó.")).toBeVisible(); await expect(page.getByRole("button", { name: "Agregar al calendario" })).toHaveCount(0);
+});
+
+test("se elige otro de la lista: cambian el cielo, el texto y la dirección", async ({ page }) => {
+    await page.goto("/eclipse"); const filas = page.locator(".ec-vienen li button"); await expect(filas).toHaveCount(8); await expect(filas.first()).toHaveAttribute("aria-current", "true");
+    await filas.filter({ hasText: "25 jun 2029" }).click(); await expect(dice(page)).toHaveText("La Luna queda entera en la sombra en Santiago"); await expect(page).toHaveURL(/#2029-06-26-santiago$/); await expect(page.locator(".ec-dice")).not.toContainText("No lo mires directo");
+    await page.getByRole("button", { name: /^Ver los \d+ que hay hasta 2075$/ }).click(); expect(await filas.count()).toBeGreaterThan(40); await filas.filter({ hasText: "12 ago 2064" }).click();
+    await expect(dice(page)).toHaveText("El Sol se tapa entero en Santiago"); await expect(page.locator(".ec-dice")).toContainText(/2\smin\s41\ss/); await expect(page.locator(".ec-visor")).toBeInViewport();
+    await page.getByRole("button", { name: "En todo el mundo" }).click(); await filas.filter({ hasText: "2 ago 2027" }).click(); await expect(dice(page)).toHaveText("No se ve en Santiago"); await expect(page.getByRole("button", { name: "Agregar al calendario" })).toHaveCount(0);
+});
+
+test("los grandes de Chile llevan al visor, y desde un lugar fuera de la franja dice dónde ir", async ({ page }) => {
+    await page.goto("/eclipse"); await page.locator(".ec-grandes a", { hasText: "2064" }).click(); await expect(dice(page)).toHaveText("El Sol se tapa entero en Santiago"); await expect(page).toHaveURL(/#2064-08-12-santiago$/);
+    await campo(page).fill("Los Ángeles"); await page.keyboard.press("Enter"); await expect(dice(page)).toContainText("en Los Ángeles"); await expect(page.locator(".ec-dice")).toContainText(/Entero se ve en .+, a \d+\skm en línea recta/);
+    await page.locator(".ec-dice a", { hasText: /./ }).first().click(); await expect(dice(page)).toContainText("El Sol se tapa entero");
+});
+
+test("tocar el mapa mira el eclipse desde ese punto", async ({ page }) => {
+    const errores: string[] = []; page.on("pageerror", (e) => errores.push(e.message));
+    await page.goto("/eclipse"); const mapa = page.locator(".ec-tierra canvas"); await expect(mapa).toBeVisible(); await page.waitForTimeout(1200); const c = (await mapa.boundingBox())!;
+    await mapa.click({ position: { x: c.width * 0.86, y: c.height * 0.5 } }); await expect(dice(page)).not.toContainText("Santiago"); await expect(campo(page)).not.toHaveValue("Santiago"); await expect(page.locator(".ec-vienen li").first()).toBeVisible(); expect(errores).toEqual([]);
+});
+
+test("con el tema oscuro la Tierra sigue de día: si no, la sombra no se nota", async ({ browser }) => {
+    const ctx = await browser.newContext({ colorScheme: "dark" }), page = await ctx.newPage(); await page.goto("/eclipse"); await expect(page.locator(".ec-tierra canvas")).toBeVisible();
+    expect(await page.locator(".ec-tierra").evaluate((e) => getComputedStyle(e).getPropertyValue("--mp-tierra").trim())).toBe("#f2eedc"); await ctx.close();
 });
 
 test("quien pidió menos movimiento ve el máximo de inmediato", async ({ browser }) => {
-    const ctx = await browser.newContext({ reducedMotion: "reduce" }), page = await ctx.newPage(); await page.goto("/eclipse"); await expect(page.locator(".ec-atajos")).toBeVisible();
-    await page.locator(".ec-atajos a", { hasText: "Punta Arenas" }).click(); await expect(dice(page)).toContainText("Punta Arenas"); expect(await page.locator(".ec-luna").first().evaluate((e) => e.getAnimations().length)).toBe(0); await expect(page.locator(".ec-lee span")).toHaveText(/60\s% tapado/); await ctx.close();
+    const ctx = await browser.newContext({ reducedMotion: "reduce" }), page = await ctx.newPage(); await page.goto("/eclipse"); await expect(page.locator(".ec-vienen")).toBeVisible();
+    await campo(page).fill("Punta Arenas"); await page.keyboard.press("Enter"); await expect(dice(page)).toContainText("Punta Arenas"); await expect(page.locator(".ec-lee b")).toHaveText("11:55", { timeout: 400 }); await ctx.close();
 });
 
 test("los enlaces dentro del texto van subrayados", async ({ page }) => {
@@ -75,13 +100,13 @@ test("cabe en cualquier ancho y nada se corta", async ({ page }) => {
         await page.setViewportSize({ width: ancho, height: 844 }); await page.goto("/eclipse"); await expect(dice(page)).toBeVisible();
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `ancho ${ancho}`).toBe(true);
         // El texto de cada lugar cabe en su propia casilla: uno largo se montaba sobre el de al lado.
-        expect(await page.locator(".ec-atajos a, .ec-momentos button, .ec-visor .boton").evaluateAll((l) => l.filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), c = e.getBoundingClientRect(); return t.left < c.left - 0.5 || t.right > c.right + 0.5; }).map((e) => e.textContent)), `ancho ${ancho}`).toEqual([]);
+        expect(await page.locator(".ec-vienen li button > span, .ec-momentos button, .ec-visor .boton, .ec-grandes a > *").evaluateAll((l) => l.filter((e) => { const r = document.createRange(); r.selectNodeContents(e); const t = r.getBoundingClientRect(), c = e.getBoundingClientRect(); return t.left < c.left - 0.5 || t.right > c.right + 0.5; }).map((e) => e.textContent)), `ancho ${ancho}`).toEqual([]);
     }
 });
 
 test("sin JavaScript están las horas de todas las comunas y cómo cuidar los ojos", async ({ browser, request }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false }), page = await ctx.newPage(); await page.goto("/eclipse");
-    await expect(page.getByRole("heading", { level: 1, name: "Eclipse de Sol del 6 de febrero" })).toBeVisible(); await expect(page.getByText("tampoco durante el anillo")).toBeVisible(); await expect(page.locator("#ojos")).toContainText("ISO 12312-2");
+    await expect(page.getByRole("heading", { level: 1, name: "Los eclipses que verás desde tu comuna" })).toBeVisible(); await expect(page.getByText("No lo mires directo en ningún momento")).toBeVisible(); await expect(page.locator("#ojos")).toContainText("ISO 12312-2");
     await page.locator("summary", { hasText: /^Aysén/ }).click(); await expect(page.getByRole("row", { name: /^Coyhaique/ })).toContainText("84"); await ctx.close();
     const csv = await request.get("/eclipse/eclipse-2027.csv"); expect(csv.status()).toBe(200); expect(csv.headers()["content-type"]).toContain("text/csv");
 });

@@ -59,6 +59,7 @@ export default function PrivacyPage() {
                     <li><strong>Cuándo se borra:</strong> al tocar «Borrar lo que anoté», que se puede deshacer por 20 segundos, o al borrar los datos del sitio desde los ajustes del navegador. No vence solo. Si desmarcas una condición, se borra también lo que dependía de ella.</li>
                     <li><strong>Las tiendas:</strong> si tocas un enlace para buscar algo, la tienda recibe una palabra corriente, como «linterna», y nunca la condición.</li>
                 </ul>
+                <p>Lo que anotas en <a href="/manual/comida">la cuenta de la comida</a> también queda solo en ese navegador. Se borra al quitar cada cosa.</p>
             </>) },
             { id: "avisos", titulo: "Avisos del navegador", contenido: (<>
                 <p>Los avisos del blog llegan solo si los activas con la campana, y no piden nombre ni correo.</p>
