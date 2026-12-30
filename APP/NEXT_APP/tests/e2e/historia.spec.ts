@@ -91,6 +91,8 @@ test("si algo más mueve la página a mitad del viaje, no le pelea, y la barra d
     await expect(page.locator(".hi-ruta [aria-current=step]")).toHaveAccessibleName(/^Escena 5/);
 });
 
+/** La historia ya oye la rueda y sabe que está a la vista: recién ahí pinta su avance. Un gesto anterior solo mueve la página. */
+const oye = (page: Page) => expect.poll(() => page.locator(".hi-ruta").evaluate((e) => (e as HTMLElement).style.getPropertyValue("--va")), { timeout: 20_000 }).not.toBe("");
 /** En qué punto va la página, y que esté quieta en la parada i. */
 const punto = (page: Page) => page.evaluate(() => { const b = document.querySelector(".hi-pasos")!.getBoundingClientRect(); return ((document.documentElement.clientHeight / 2 - b.top) / b.height) * 6 - 0.5; });
 const enParada = (page: Page, i: number) => expect.poll(async () => Math.abs((await punto(page)) - PARADAS[i]!), { message: `quieta en la escena ${i + 1}`, timeout: 9000 }).toBeLessThan(0.012);
@@ -111,14 +113,14 @@ test("una vuelta de rueda basta: la página sigue sola hasta la escena que viene
 test("desde los proyectos, asomarse a la historia la trae entera", async ({ page }) => {
     test.slow();
     await page.goto("/"); await page.mouse.move(700, 450);
-    await irA(page, -0.45); await page.mouse.wheel(0, 100); await enParada(page, 0);
+    await irA(page, -0.45); await oye(page); await page.mouse.wheel(0, 100); await enParada(page, 0);
 });
 
 test("manda el último giro: si vas hacia arriba, la historia no te trae de vuelta", async ({ page }) => {
     test.slow();
     await page.goto("/"); await page.mouse.move(700, 450);
     // En un mismo gesto baja más de lo que sube: lo que cuenta es hacia dónde iba al final.
-    await irA(page, -0.45); await page.mouse.wheel(0, 200); await page.mouse.wheel(0, -60);
+    await irA(page, -0.45); await oye(page); await page.mouse.wheel(0, 200); await page.mouse.wheel(0, -60);
     await page.waitForTimeout(1800); expect(await punto(page)).toBeLessThan(-0.05);
 });
 
