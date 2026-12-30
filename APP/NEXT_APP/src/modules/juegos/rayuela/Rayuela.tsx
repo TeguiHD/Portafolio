@@ -9,6 +9,7 @@ import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado,
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
 import { vigilarGrafica } from "../comun/tresd";
+import { Ritmo } from "../comun/ritmo";
 import type { PropsEscena } from "../registro";
 import { pensar, type NivelBot, type Tirada } from "./bot";
 import { Dibujo } from "./dibujo";
@@ -46,7 +47,7 @@ export function Rayuela({ enVentana }: PropsEscena) {
         lado: 0.2, fuerza: 0.5, altura: "normal" as Altura, toma: null as number | null, ahora: { lado: 0.2, fuerza: 0.5 },
         modo: "bot" as Modo, nivel: "facil" as NivelBot, sonido: true, momento: "antes" as Momento, quieto: false, sucio: true, dibujo: null as Dibujo | null, azar: azarCon(1),
         bot: null as { idea: Tirada; t: number; lado: number; fuerza: number } | null,
-        sala: null as Sala | null, partido: 0, envio: null as Envio | null, pendiente: null as Juego | null, rival: null as Apunte | null, tEnvio: 0, tJuego: 0, tApunte: 0, cuadros: 0, lentos: 0,
+        sala: null as Sala | null, partido: 0, envio: null as Envio | null, pendiente: null as Juego | null, rival: null as Apunte | null, tEnvio: 0, tJuego: 0, tApunte: 0, ritmo: new Ritmo(),
     }).current;
     const compartir = useCompartirSala("rayuela", "Rayuela", "Te invito a jugar rayuela", codigo, tactil);
     const yo: 0 | 1 = modo === "enlace" && (red?.yo ?? 0) > 0 ? 1 : 0, visita = yo === 1;
@@ -175,7 +176,7 @@ export function Rayuela({ enVentana }: PropsEscena) {
             d.pintar(x.tejos, { lugar: !jugando ? "raya" : x.fase === "vuela" ? "vuelo" : x.fase === "mira" ? "cajon" : "raya", dt, ms, resto: x.fase === "vuela" ? x.debe : 0, marca, mano, medido: x.fase === "mira" ? x.medido : null });
             if (lupa.current) lupa.current.style.opacity = String(d.abierto);
             // Si el equipo no alcanza a 45 cuadros durante un par de segundos, baja la nitidez.
-            if (jugando && pasaron < 200) { x.cuadros++; if (pasaron > 23) x.lentos++; if (x.cuadros === 100) { if (x.lentos > 45) d.aliviar(); x.cuadros = x.lentos = 0; } }
+            if (jugando && x.ritmo.lento(pasaron)) d.aliviar();
         };
         id = requestAnimationFrame(cuadro);
         return () => { vivo = false; cancelAnimationFrame(id); };

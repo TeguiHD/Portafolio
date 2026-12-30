@@ -10,6 +10,7 @@ import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
 import { vigilarGrafica } from "../comun/tresd";
 import { despertar } from "../comun/sonido";
+import { Ritmo } from "../comun/ritmo";
 import type { PropsEscena } from "../registro";
 import { nuevoCerebro, pensar, type NivelBot } from "./bot";
 import { Dibujo } from "./dibujo";
@@ -100,7 +101,7 @@ export function Taca({ enVentana }: PropsEscena) {
 
     // ——— El partido, 60 pasos por segundo sin importar la pantalla ———
     useEffect(() => {
-        let vivo = true, id = 0, antes = performance.now(), debe = 0, lentos = 0, cuadros = 0;
+        let vivo = true, id = 0, antes = performance.now(), debe = 0; const ritmo = new Ritmo();
         const x = j.current, PASO = 1000 / PASOS;
         /** Desde el otro lado de la mesa, arriba es hacia abajo; y con la mesa a lo largo, la derecha del equipo 0 es −y. */
         const leer = (a: Asiento, dos: boolean): Entrada => { const q = x.mandos.leer(a, dos), otro = x.sala?.yo === 1; return { ...q, y: otro !== x.alta ? -q.y : q.y }; };
@@ -129,7 +130,7 @@ export function Taca({ enVentana }: PropsEscena) {
             x.dibujo?.pintar(e, { mios: x.modo === "duo" ? [0, 1] : [s?.yo === 1 ? 1 : 0], resto: corre ? Math.max(0, debe / PASO) : 0, dt: Math.min(dt, 50) / 1000, corrido: s?.yo === 1 ? x.adelanto?.corrido : undefined });
             x.visto = !corre;
             // Si el equipo no alcanza a 45 cuadros durante un par de segundos, baja la nitidez.
-            if (corre && dt < 200) { cuadros++; if (dt > 23) lentos++; if (cuadros === 100) { if (lentos > 45) x.dibujo?.aliviar(); cuadros = lentos = 0; } }
+            if (corre && ritmo.lento(dt)) x.dibujo?.aliviar();
             const van = `${e.goles[0]}-${e.goles[1]}`; if (van !== x.goles) { x.goles = van; setTanteo([e.goles[0], e.goles[1]]); }
         };
         id = requestAnimationFrame(cuadro);

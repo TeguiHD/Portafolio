@@ -37,7 +37,7 @@ vec3 sala(){ return mix(vec3(.075, .09, .135), vec3(.42), uDia); }
 vec3 foco(int i){ return vec3(float(i - 1) * .74, 0., LZ); }
 float luzEn(vec3 p, vec3 n){ float s = 0.; for (int i = 0; i < 3; i++){ vec3 d = foco(i) - p; float q = dot(d, d); s += max(0., dot(n, d) / sqrt(q)) * .62 / (.35 + q); } return s; }
 /* El brillo de cada foco sobre algo barnizado: «e» dice qué tan apretado sale. */
-float lustre(vec3 p, vec3 n, vec3 v, float e){ float s = 0.; for (int i = 0; i < 3; i++){ vec3 d = foco(i) - p; float q = dot(d, d); d /= sqrt(q); s += pow(max(dot(n, normalize(d + v)), 0.), e) * max(dot(n, d), 0.) / (.35 + q); } return s; }
+float lustre(vec3 p, vec3 n, vec3 v, float e){ float s = 0.; for (int i = 0; i < 3; i++){ vec3 d = foco(i) - p; float q = dot(d, d); d /= sqrt(q); float h = dot(n, normalize(d + v)); if (h > .8) s += pow(h, e) * max(dot(n, d), 0.) / (.35 + q); } return s; }
 /* Lo que refleja una superficie pulida: el tubo de la lámpara. En las bolas va más ancho y difuso: tan fino, sobre la 8 parecía una raya. */
 float tubo(vec3 p, vec3 r, vec2 medio, float borde){ if (r.z <= .02) return 0.; vec3 h = p + r * ((LZ - p.z) / r.z); vec2 a = abs(h.xy) - medio; float d = length(max(a, 0.)) + min(max(a.x, a.y), 0.); return smoothstep(borde, -.6 * borde, d); }
 vec3 revelar(vec3 c){ c *= uExpo; c = (c * (2.51 * c + .03)) / (c * (2.43 * c + .59) + .14); return pow(clamp(c, 0., 1.), vec3(1. / 2.2)); }
@@ -63,7 +63,7 @@ void main(){
     if (vM == 0) a = smoothstep(-px, px, d + .004);
     float g = ruido(vP.xy * 900.) * .5 + ruido(vP.xy * 380.) * .5, lejos = clamp(length(uOjo - vP) * .28, 0., 1.);
     // La hebra corre a lo largo de la mesa y se ve solo de cerca.
-    float hebra = ruido(vP.xy * vec2(150., 1100.)) * .6 + ruido(vP.yx * vec2(1300., 240.)) * .4;
+    float hebra = lejos < .98 ? ruido(vP.xy * vec2(150., 1100.)) * .6 + ruido(vP.yx * vec2(1300., 240.)) * .4 : .5;
     c = uPano * mix(.72 + g * .2 + hebra * .36, 1., lejos) * (.96 + .08 * ruido(vP.xy * vec2(6., 9.)));
     vec2 b = vec2(${MX.toFixed(4)}, ${MY.toFixed(4)}) - abs(vP.xy);
     if (vM == 0) { c *= .5 + .5 * smoothstep(-.012, .05, min(b.x, b.y)); c *= mix(.35, 1., smoothstep(-.004, .035, d));
@@ -86,7 +86,7 @@ void main(){
     c = mix(vec3(.05, .032, .022), vec3(.34, .24, .16), uDia) * (.72 + .5 * l) * (.86 + .28 * azar(vec2(t, 9.))); c *= mix(.5, 1., smoothstep(.5, .485, j.y));
     vec2 f = max(abs(vP.xy) - vec2(${(MX + 0.05).toFixed(3)}, ${(MY + 0.05).toFixed(3)}), 0.); c *= mix(.16, 1., smoothstep(-.1, .75, length(f)));
     vec2 rincon = vec2(${SALA_X.toFixed(2)}, ${SALA_Y.toFixed(2)}) - abs(vP.xy); c *= .45 + .55 * smoothstep(0., .7, min(rincon.x, rincon.y));
-    vec3 luz = c * (luzEn(vP, n) * 3.4 * CALOR + apliques(vP, n) + mix(.3, 1.5, uDia)); vec3 r = reflect(-v, n); luz += apliques(vP + r * .9, r) * .05 * pow(1. - max(dot(n, v), 0.), 4.); sale = vec4(revelar(luz), 1.); return;
+    vec3 luz = c * (luzEn(vP, n) * 3.4 * CALOR + apliques(vP, n) + mix(.3, 1.5, uDia)); sale = vec4(revelar(luz), 1.); return;
   } else if (vM == 6) { // Los muros: zócalo de madera y arriba pintura. La mesa manda: van en penumbra y sin filos.
     bool largo = abs(n.y) > .5; float s = largo ? vP.x : vP.y, z = vP.z + .82, q = abs(fract(s / .7) - .5) * .7, marco = smoothstep(.26, .285, q) + smoothstep(.13, .1, z) + smoothstep(.86, .89, z), hondo = smoothstep(.24, .26, q) * (1. - smoothstep(.26, .3, q));
     vec3 madera = mix(uVeta[0], uVeta[1], ruido(vec2(s * 17., z * 1.6)) * .4 + .22) * (.55 + .45 * clamp(marco, 0., 1.)) * (1. - .4 * hondo), muro = mix(vec3(.035, .06, .062), vec3(.52, .5, .44), uDia) * (.94 + .12 * ruido(vec2(s, z) * 9.));
@@ -99,7 +99,7 @@ void main(){
   vec3 luz = c * (llega * 2.7 * CALOR + sala()); luz += CALOR * tubo(vP, r, vec2(.92, .13), .05) * brillo * (fr * 5. + .05) + brillo * fr * mix(vec3(.02, .03, .05), vec3(.4), uDia);
   // El paño tiene pelusa: mirado de lado se aclara. La madera barnizada devuelve el brillo de los focos.
   if (vM < 2) luz += (uPano * .7 + .01) * pow(1. - nv, 3.) * (llega * 1.6 + .1);
-  else if (brillo > .1) luz += CALOR * lustre(vP, n, v, 70.) * brillo * .55;
+  else if (brillo > .1 && n.z > .3) luz += CALOR * lustre(vP, n, v, 70.) * brillo * .55;
   if (laton > 0.) { float cepillo = .8 + .4 * ruido(vec2(d * 5200., atan(vP.y, vP.x) * 6.)); luz = mix(luz, vec3(.62, .4, .16) * cepillo * (llega * 1.5 * CALOR + sala() * .9 + CALOR * lustre(vP, n, v, 26.) * 3.2), laton); }
   sale = vec4(revelar(luz), a);
 }`;
@@ -200,7 +200,7 @@ export class Dibujo {
     private readonly vao: Record<"mesa" | "sombra" | "guia" | "bola" | "taco", WebGLVertexArrayObject>;
     private readonly porBola: WebGLBuffer; private nMesa = 0; private nTaco = 0;
     private readonly giros: Float64Array[] = []; private readonly visto = Array.from({ length: 16 }, () => ({ x: 0, y: 0, z: R, cae: -1, dx: 0, dy: 0 }));
-    private W = 2; private H = 2; private pose: Pose | null = null; private orilla: Orilla = { arriba: 0, abajo: 0, izquierda: 0, derecha: 0 };
+    private W = 2; private H = 2; private calidad = 1; private pose: Pose | null = null; private orilla: Orilla = { arriba: 0, abajo: 0, izquierda: 0, derecha: 0 };
     private pano: V3 = [0.01, 0.2, 0.09]; private dia = 0; private temporada: string | null = null; private ropa: Vestido = vestir(DE_FABRICA); private general: { clave: string; pose: Pose } | null = null;
     /** ¿La cámara, una bola que cae o el paso del día siguen moviéndose? */
     movida = true; retrato = false;
@@ -250,11 +250,15 @@ export class Dibujo {
     }
     ambiente(noche: boolean, temporada: Temporada | string | null) { this.dia = noche ? 0 : 1; this.temporada = temporada; this.tenir(); }
     medir(ancho: number, alto: number, orilla: Orilla) {
-        const dpr = nitidez(ancho, alto), igual = this.W === ancho && this.H === alto; this.W = ancho; this.H = alto; this.orilla = orilla; this.retrato = alto > ancho * 1.02;
-        const w = Math.max(2, Math.round(ancho * dpr)), h = Math.max(2, Math.round(alto * dpr)); if (this.lienzo.width !== w || this.lienzo.height !== h) { this.lienzo.width = w; this.lienzo.height = h; }
+        const igual = this.W === ancho && this.H === alto; this.W = ancho; this.H = alto; this.orilla = orilla; this.retrato = alto > ancho * 1.02; this.resolver();
         // Si solo cambió lo que tapan los controles, la cámara se acomoda desde donde está.
         this.general = null; if (!igual) this.pose = null; this.movida = true;
     }
+    private resolver() {
+        const dpr = nitidez(this.W, this.H) * this.calidad, w = Math.max(2, Math.round(this.W * dpr)), h = Math.max(2, Math.round(this.H * dpr)); if (this.lienzo.width !== w || this.lienzo.height !== h) { this.lienzo.width = w; this.lienzo.height = h; }
+    }
+    /** Si el equipo no alcanza, se baja la resolución antes que los cuadros. Devuelve si todavía quedaba de dónde bajar. */
+    aliviar(): boolean { if (this.calidad < 0.5) return false; this.calidad *= 0.8; this.resolver(); this.movida = true; return true; }
     /** La mesa entera, tan cerca como quepa entre los controles. */
     private desdeArriba(): Pose {
         const clave = `${this.W}x${this.H}`; if (this.general?.clave === clave) return this.general.pose;

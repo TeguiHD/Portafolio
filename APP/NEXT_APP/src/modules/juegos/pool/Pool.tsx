@@ -9,6 +9,7 @@ import { BotonAgrandar, creciendo, llenar } from "../comun/inmersion";
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
 import { vigilarGrafica } from "../comun/tresd";
+import { Ritmo } from "../comun/ritmo";
 import type { PropsEscena } from "../registro";
 import { pensar, type Jugada, type NivelBot } from "./bot";
 import { Dibujo, type Camara } from "./dibujo";
@@ -137,11 +138,11 @@ export function Pool({ enVentana }: PropsEscena) {
 
     // ——— El reloj: solo dibuja cuando algo cambia ———
     useEffect(() => {
-        let id = 0, vivo = true, antes = performance.now();
+        let id = 0, vivo = true, antes = performance.now(); const ritmo = new Ritmo();
         const cuadro = (ms: number) => {
             if (!vivo) return;
             id = requestAnimationFrame(cuadro);
-            const dt = Math.min(0.05, Math.max(0, (ms - antes) / 1000)); antes = ms;
+            const pasaron = ms - antes, dt = Math.min(0.05, Math.max(0, pasaron / 1000)); antes = ms;
             const d = x.dibujo; if (!d) return;
             const s = x.modo === "enlace" ? x.sala : null, anfitrion = s?.yo === 0, enVivo = x.momento !== "antes";
             // La red: el tiro y la mesa se repiten hasta que el otro lado los tiene.
@@ -163,11 +164,11 @@ export function Pool({ enVentana }: PropsEscena) {
             }
             if (x.golpe && ms - x.golpe.t > (x.quieto ? 0 : 85)) { const g = x.golpe; x.golpe = null; x.corre = true; x.debe = 0; x.corrido = 0; x.sucesos = []; setCorre(true); pegar(x.mesa, g.tiro); if (x.sonido) sonarTaco(g.tiro.v); }
             if (x.corre) {
-                // Lo último que rueda va un poco más rápido, para no esperar.
-                const prisa = 1 + Math.min(2, Math.max(0, x.corrido - 3.5) * 0.4); x.debe += dt * prisa; x.corrido += dt; const n = x.sucesos.length; let sigue = true;
+                // Lo último que rueda va un poco más rápido, para no esperar. En un equipo lento se ven menos cuadros, no una mesa en cámara lenta.
+                const real = Math.min(0.4, Math.max(0, pasaron / 1000)), prisa = 1 + Math.min(2, Math.max(0, x.corrido - 3.5) * 0.4); x.debe += real * prisa; x.corrido += real; const n = x.sucesos.length; let sigue = true;
                 while (x.debe >= PASO && sigue) { x.debe -= PASO; sigue = paso(x.mesa, x.sucesos); }
                 if (x.sonido) for (const q of x.sucesos.slice(n)) sonar(q);
-                d.rodar(x.mesa.bolas, dt * prisa); x.sucio = true;
+                d.rodar(x.mesa.bolas, real * prisa); x.sucio = true; if (ritmo.lento(pasaron)) d.aliviar();
                 if (!sigue || x.corrido > 40) cerrar();
             }
             if (!x.sucio && !d.movida) return;

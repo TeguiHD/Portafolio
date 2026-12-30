@@ -9,6 +9,7 @@ import { almacenSeguro, guardarEstado, leerEstado, leerMarcador, sumarResultado,
 import { mostrarJuego, Segmentos, type Opcion } from "../comun/Partida";
 import { abrirSala, leerCodigo, type EstadoSala, type Sala } from "../comun/sala";
 import { vigilarGrafica } from "../comun/tresd";
+import { Ritmo } from "../comun/ritmo";
 import type { PropsEscena } from "../registro";
 import { pensar, probable, type NivelBot } from "./bot";
 import { COLORES, Dibujo, REVUELVE } from "./dibujo";
@@ -53,7 +54,7 @@ export function Dudo({ enVentana }: PropsEscena) {
     const x = useRef({
         mesa: vista.mesa, manos: [] as (number[] | null)[], yo: 0, fase: "canta" as Fase, desde: 0, dicho: -1e9, alzas: [] as number[], cuenta: null as number | null, hay: 0, cierre: null as Cierre | null, sigue: null as Mesa | null, tics: 0,
         modo: "bot" as Modo, nivel: "facil" as NivelBot, rivales: 3, sonido: true, ayuda: true, momento: "antes" as Momento, tapado: false, quieto: false, sucio: true, dibujo: null as Dibujo | null, azar: azarCon(1), piensa: 0, apura: false, id: 0,
-        sala: null as Sala | null, pub: null as Publica | null, cola: null as Publica | null, partida: 0, secreto: "", azarMio: "", sello: "", pedido: null as Pedido | null, tEnvio: 0, tMesa: 0, faltan: new Map<number, number>(), destapando: 0, cuadros: 0, lentos: 0,
+        sala: null as Sala | null, pub: null as Publica | null, cola: null as Publica | null, partida: 0, secreto: "", azarMio: "", sello: "", pedido: null as Pedido | null, tEnvio: 0, tMesa: 0, faltan: new Map<number, number>(), destapando: 0, ritmo: new Ritmo(),
     }).current;
     const compartir = useCompartirSala("dudo", "Dudo", "Te invito a jugar dudo", codigo, tactil);
     const visita = modo === "enlace" && (red?.yo ?? 0) > 0;
@@ -210,7 +211,7 @@ export function Dudo({ enVentana }: PropsEscena) {
             const c = ultimo(x.mesa);
             d.pintar({ puestos: x.mesa.dados.map((n, i) => ({ mano: x.manos[i]?.length ? x.manos[i]! : null, alza: x.alzas[i]!, revuelve: revuelve === null || !n ? null : Math.max(0, revuelve - ((i * 5) % 7) * 0.012), fuera: !n && !destapa })), yo: x.yo, turno: jugando && x.modo !== "cacho" && x.fase === "canta" ? x.mesa.turno : null, canto: x.momento === "antes" ? null : c, dicho: ms - x.dicho, obliga: x.mesa.obliga, cuenta: x.cuenta, hay: x.hay });
             // Si el equipo no alcanza a 45 cuadros mientras algo se mueve, baja la nitidez.
-            if (jugando && pasaron < 200) { x.cuadros++; if (pasaron > 23) x.lentos++; if (x.cuadros === 60) { if (x.lentos > 28 && d.aliviar()) x.sucio = true; x.cuadros = x.lentos = 0; } }
+            if (jugando && x.ritmo.lento(pasaron) && d.aliviar()) x.sucio = true;
         };
         id = requestAnimationFrame(cuadro); return () => { vivo = false; cancelAnimationFrame(id); };
     }, [atender, continuar, enviarMesa, guardar, jugar, mostrar, mover, nombre, x]);
