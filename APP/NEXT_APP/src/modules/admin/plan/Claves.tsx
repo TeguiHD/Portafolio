@@ -8,11 +8,11 @@ import { claveMercadoMal } from "@/lib/plan/reglas";
 import { confirmar } from "@/modules/admin/confirmar/confirmar";
 import { fetchConIdentidad } from "@/modules/admin/confirmar/identidad";
 import { BOTON, BOTON_PELIGRO, BOTON_SEC, CAMPO, ENLACE, ETIQUETA, TITULO } from "@/app/admin/jobs/estilos";
+import { fechaHora } from "@/lib/fecha-hora";
 
 type Cual = "mercadopago" | "mercadopago-avisos"; type Guardada = { termina: string; desde: string } | null;
 const fecha = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Santiago" });
 
-const hora = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "America/Santiago" });
 
 export function ClavesDePago({ iniciales, aviso, ultimo }: { iniciales: Record<Cual, Guardada>; aviso: string; ultimo: { cuando: number; bien: boolean } | null }) {
     const { copiado, copiar } = useCopiar();
@@ -26,7 +26,7 @@ export function ClavesDePago({ iniciales, aviso, ultimo }: { iniciales: Record<C
                 <li>Con las dos guardadas, usa <strong>Simular notificación</strong> ahí mismo y recarga esta página.</li>
             </ol></details>
             <ul className="ia-claves mt-4"><Clave cual="mercadopago" nombre="Clave de cobro" inicial={iniciales.mercadopago} /><Clave cual="mercadopago-avisos" nombre="Clave secreta de los avisos" inicial={iniciales["mercadopago-avisos"]} /></ul>
-            {iniciales["mercadopago-avisos"] ? <p className="mt-3 max-w-[62ch] text-[15px]">{ultimo ? `El último aviso llegó el ${hora.format(ultimo.cuando)} y su firma ${ultimo.bien ? "está bien" : "no calza: revisa que la clave secreta sea la de esta aplicación"}.` : "Todavía no llega ningún aviso desde que se reinició el sitio."}</p> : null}
+            {iniciales["mercadopago-avisos"] ? <p className="mt-3 max-w-[62ch] text-[15px]">{ultimo ? `El último aviso llegó el ${fechaHora(ultimo.cuando, { mes: "largo", anio: false })} y su firma ${ultimo.bien ? "está bien" : "no calza: revisa que la clave secreta sea la de esta aplicación"}.` : "Todavía no llega ningún aviso desde que se reinició el sitio."}</p> : null}
             <p className="mt-3 max-w-[62ch] text-sm text-[var(--mut)]">Se guardan cifradas y no se vuelven a mostrar.</p>
         </section>
     );

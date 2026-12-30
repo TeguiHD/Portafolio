@@ -10,6 +10,7 @@ import {
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
 import { ACCIONES, deIp, nombreAccion, nombreObjeto } from "@/modules/admin/auditoria/nombres";
 import { Estado } from "@/modules/admin/armazon/Estado";
+import { fechaHora } from "@/lib/fecha-hora";
 
 interface AuditLog {
     id: string;
@@ -95,7 +96,6 @@ const categoryLabels: Record<string, string> = {
 };
 
 interface Comprobacion { total: number; ultimo: number; conPunta: boolean; milisegundos: number; fallas: { que: "cambiado" | "faltan"; orden: number; cuantos?: number; action?: string; createdAt?: string }[] }
-const fechaHora = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Santiago" });
 
 /** Cada registro lleva un sello que depende del anterior: comprobarlos dice si alguien cambió o borró alguno en la base. */
 function Sellos() {
@@ -116,7 +116,7 @@ function Sellos() {
                     <ShieldCheck size={16} aria-hidden="true" />{estado === "va" ? "Comprobando…" : r ? "Comprobar de nuevo" : "Comprobar"}
                 </button>
             </div>
-            {r?.fallas.length ? <ul className="mt-3 space-y-1 text-sm text-[var(--txt)]">{r.fallas.map((f) => <li key={`${f.que}-${f.orden}`}>{f.que === "faltan" ? `Faltan ${f.cuantos} desde el n.º ${f.orden}.` : `El n.º ${f.orden} cambió después de sellarse: ${ACCIONES[f.action ?? ""] ?? f.action}, ${f.createdAt ? fechaHora.format(new Date(f.createdAt)) : ""}.`}</li>)}</ul> : null}
+            {r?.fallas.length ? <ul className="mt-3 space-y-1 text-sm text-[var(--txt)]">{r.fallas.map((f) => <li key={`${f.que}-${f.orden}`}>{f.que === "faltan" ? `Faltan ${f.cuantos} desde el n.º ${f.orden}.` : `El n.º ${f.orden} cambió después de sellarse: ${ACCIONES[f.action ?? ""] ?? f.action}, ${f.createdAt ? fechaHora(f.createdAt) : ""}.`}</li>)}</ul> : null}
         </section>
     );
 }
@@ -180,18 +180,6 @@ export default function AuditPageClient() {
     useEffect(() => {
         fetchLogs();
     }, [fetchLogs]);
-
-    const formatDate = (dateStr: string) => {
-        const date = new Date(dateStr);
-        return date.toLocaleString("es-CL", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-            hour: "2-digit",
-            minute: "2-digit",
-            timeZone: "America/Santiago",
-        });
-    };
 
     // El esqueleto completo, solo en la primera carga
     if (initialLoading) {
@@ -395,7 +383,7 @@ export default function AuditPageClient() {
                                     className={`border-b border-[var(--linea)] transition-colors motion-reduce:transition-none ${HOVER}`}
                                 >
                                     <td className="max-sm:hidden px-3 py-3 text-[var(--mut)] whitespace-nowrap tabular-nums">
-                                        {formatDate(log.createdAt)}
+                                        {fechaHora(log.createdAt)}
                                     </td>
                                     <td className="px-3 py-3 max-sm:pl-1">
                                         <div className="flex items-center gap-2">
@@ -407,7 +395,7 @@ export default function AuditPageClient() {
                                             </span>
                                         </div>
                                         <p className="mt-1 text-[13px] text-[var(--mut)] sm:hidden">
-                                            {formatDate(log.createdAt)}, {log.user ? log.user.name || "sin nombre" : "sistema"}
+                                            {fechaHora(log.createdAt)}, {log.user ? log.user.name || "sin nombre" : "sistema"}
                                             {log.targetType && <>, {nombreObjeto(log.targetType)}</>}
                                             {log.ipAddress && <>, <span className="inline-block">{deIp(log.ipAddress).rotulo} <span className="font-mono text-xs break-all">{deIp(log.ipAddress).valor}</span></span></>}
                                         </p>

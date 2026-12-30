@@ -9,8 +9,8 @@ import { pedirIdentidad } from "@/modules/admin/confirmar/identidad";
 import type { ApunteEntero, ApunteGuardado, VersionApunte } from "./datos.server";
 import { TOPES, etiquetasLimpias, marcarTarea, nombrar, tareas, trozos } from "./texto";
 import { useGuardado, type Estado } from "./useGuardado";
+import { fechaHora } from "@/lib/fecha-hora";
 
-const cuando = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Santiago" });
 interface Props { id: string; clientes: { id: string; name: string }[]; conocidas: string[]; escribir: boolean; alCerrar: () => void; alCambiar: (a: ApunteGuardado) => void; alBorrar: (id: string) => void }
 
 /** Trae el apunte y, si es reservado, pide antes confirmar la identidad. */
@@ -107,14 +107,14 @@ function Hoja({ inicial, clientes, conocidas, escribir, alCerrar, alCambiar, alB
                 <button type="button" className="ap-boton" onClick={() => void verVersiones()}><History size={17} aria-hidden="true" />Versiones</button>
                 <button type="button" className="ap-boton" onClick={() => poner({ archivado: !a.archivado }, true)}>{a.archivado ? <ArchiveRestore size={17} aria-hidden="true" /> : <Archive size={17} aria-hidden="true" />}{a.archivado ? "Sacar del archivo" : "Archivar"}</button>
                 <button type="button" className="ap-boton ap-peligro" onClick={() => void borrar()}><Trash2 size={17} aria-hidden="true" />Borrar</button>
-                <p>Creado el {cuando.format(new Date(a.createdAt))}</p>
+                <p>Creado el {fechaHora(a.createdAt)}</p>
             </div>
 
             <dialog ref={dialogo} className="ad-dialogo ap-versiones" aria-labelledby={`${id}-v`} {...{ closedby: "any" }}>
                 <header><h2 id={`${id}-v`}>Versiones anteriores</h2><button type="button" className="ad-icono" onClick={() => dialogo.current?.close()} aria-label="Cerrar"><X size={18} aria-hidden="true" /></button></header>
                 {viejas?.length ? <ul>{viejas.map((v) => (
                     <li key={v.id}>
-                        <details><summary><b>{cuando.format(new Date(v.createdAt))}</b><span>{v.titulo || v.texto.slice(0, 60) || "Vacío"}</span></summary><pre>{v.texto || "Sin texto."}</pre>
+                        <details><summary><b>{fechaHora(v.createdAt)}</b><span>{v.titulo || v.texto.slice(0, 60) || "Vacío"}</span></summary><pre>{v.texto || "Sin texto."}</pre>
                             <button type="button" className="ap-boton" onClick={() => { poner({ titulo: v.titulo, texto: v.texto, conservar: true }, true); dialogo.current?.close(); toast.success("Volviste a esa versión", { description: "La de antes quedó entre las versiones." }); }}>Volver a esta</button></details>
                     </li>
                 ))}</ul> : <p>Todavía no hay. Se guarda una cuando cambias el texto, a lo más cada diez minutos, y quedan las últimas veinte.</p>}

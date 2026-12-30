@@ -11,13 +11,14 @@ import { Icono } from "./iconos";
 import { acomodar, Menu, Opcion, sinRobar } from "./Menu";
 import { mirar, VACIA, type Mirada } from "./mirada";
 import { Buscar, Describir, Enlazar } from "./Paneles";
+import { horaDe } from "@/lib/fecha-hora";
 
 type Manilla = FileSystemFileHandle & { requestPermission?(o: { mode: "readwrite" }): Promise<PermissionState> };
 type ConGuardar = typeof window & { showSaveFilePicker?(o: { suggestedName: string; types: object[] }): Promise<Manilla> };
 export interface Doc { /** También nombra su borrador. */ id: string; blob: Blob; nombre: string; /** El archivo del equipo, si el navegador deja escribir en él. */ manilla?: Manilla; /** Viene de un borrador o de otra herramienta: todavía no está en ningún archivo. */ sucio?: boolean; /** Con qué parte un documento nuevo. */ inicial?: { texto: string; html?: string } }
 
 const TIPO = "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ANGOSTO = 700, BORDE = 16;
-const hora = (ms: number) => new Date(ms).toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" });
+const hora = (ms: number) => horaDe(ms, { zona: "propia" });
 
 interface Aviso { t: string; mal?: boolean; fijo?: boolean; /** Lo escrito no tiene copia en el navegador: se avisa la primera vez, y al cerrar además se pregunta. */ sinCopia?: "aviso" | "al cerrar" }
 

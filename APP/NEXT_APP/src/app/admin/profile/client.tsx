@@ -16,6 +16,7 @@ import { FOCO, BTN_SEC, BTN_ICONO, CAMPO, SECCION, CUENTA, GIRO } from "./estilo
 import { Clave } from "./Clave";
 import { DosPasos } from "./DosPasos";
 import { LlavesDeAcceso } from "./Llaves";
+import { fechaHora } from "@/lib/fecha-hora";
 
 // ─── Types ─────────────────────────────────────────────────────────
 interface ProfileUser {
@@ -107,7 +108,7 @@ function formatDate(dateStr: string) {
 }
 
 function formatDateTime(dateStr: string) {
-    return new Date(dateStr).toLocaleString("es-CL", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "America/Santiago" });
+    return fechaHora(dateStr);
 }
 
 const sinSuscripcion = () => () => {};

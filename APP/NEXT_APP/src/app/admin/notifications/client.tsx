@@ -31,6 +31,7 @@ import DialogoFormulario from "@/app/admin/gestion-comercial/dialogo-formulario"
 import { EsqueletoFilas } from "@/modules/admin/armazon/EsqueletoSeccion";
 import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
 import { Estado } from "@/modules/admin/armazon/Estado";
+import { fechaHora } from "@/lib/fecha-hora";
 
 /*
  * Centro de notificaciones. «Leída» es de cada persona: la API responde `isRead` según quien mira
@@ -145,14 +146,7 @@ function formatDate(dateStr: string): string {
 }
 
 function formatFullDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString("es-CL", {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-    });
+    return fechaHora(dateStr, { mes: "largo", semana: true });
 }
 
 function humanizeMetadataKey(key: string): string {

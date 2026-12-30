@@ -10,6 +10,7 @@ import { enBlanco, traerMotor } from "@/lib/tools/word/motor";
 import { Mesa, type Doc } from "./Mesa";
 import "@/components/tools/documentos/documentos.css";
 import "./word.css";
+import { fechaHora } from "@/lib/fecha-hora";
 
 const SLUG = "editar-word", MAX = 50 * 1024 * 1024, REPOSITORIO = "https://github.com/HeyPuter/everything";
 type Manilla = NonNullable<Doc["manilla"]>;
@@ -72,7 +73,7 @@ export function EditarWord() {
     };
     const fila = (b: Pendiente) => (
         <li key={b.id} id={`wd-${b.id}`} className="wd-sigue">
-            <p><b>{b.nombre || "Documento"}</b><small>Sin guardar, del {new Date(b.cuando).toLocaleString("es-CL", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</small></p>
+            <p><b>{b.nombre || "Documento"}</b><small>Sin guardar, del {fechaHora(b.cuando, { mes: "largo", anio: false, zona: "propia" })}</small></p>
             <button type="button" className="md-accion" data-principal disabled={ocupado} aria-label={`Seguir con ${b.nombre || "el documento"}`} onClick={() => seguir(b)}>Seguir</button>
             <button type="button" className="md-accion" aria-label={`Descartar ${b.nombre || "el documento"}`} onClick={(e) => void descartar(b.id, e)}>Descartar</button>
         </li>

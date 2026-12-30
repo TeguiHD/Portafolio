@@ -10,6 +10,7 @@ import { bytesDeBase64, infoAlg, verificarFirmaJwt, type ResultadoFirma } from "
 import { Accion, Estado, LadoCabecera, MesaDos, Selector } from "@/components/tools/mesa/MesaDos";
 import { dondeSeProcesa } from "@/components/tools/ToolPageHeader";
 import "@/components/tools/chile/chile.css";
+import { fechaHora } from "@/lib/fecha-hora";
 
 /**
  * Con lo que abre el decodificador y a lo que vuelve «Volver al ejemplo»: HS256 firmado con el secreto
@@ -64,7 +65,7 @@ function vistaResultado(r: ResultadoFirma): { titulo: string; clase: string; det
 function formatTimestamp(ts: unknown, claim: "iat" | "exp" | "nbf" = "exp"): string {
     // RFC 7519: son segundos desde 1970 (NumericDate). Un texto o un valor en milisegundos daban «Invalid Date» o el año 55000.
     if (typeof ts !== "number" || !Number.isFinite(ts)) return `${JSON.stringify(ts)} (no es un número: debería ser segundos desde 1970)`;
-    if (Math.abs(ts) > 1e11) return `${ts} (parece estar en milisegundos: el estándar usa segundos, sería ${new Date(ts).toLocaleString("es-CL")})`;
+    if (Math.abs(ts) > 1e11) return `${ts} (parece estar en milisegundos: el estándar usa segundos, sería ${fechaHora(ts, { segundos: true, zona: "propia" })})`;
     try {
         const date = new Date(ts * 1000);
         const now = new Date();
@@ -82,7 +83,7 @@ function formatTimestamp(ts: unknown, claim: "iat" | "exp" | "nbf" = "exp"): str
         else relStr = `${relative}${minutes}m`;
 
         const aviso = claim === "exp" && expired ? "expirado, " : claim === "nbf" && !expired ? "aún no válido, " : claim === "iat" && !expired ? "emitido en el futuro, " : "";
-        return `${date.toLocaleString("es-CL")} (${aviso}${relStr})`;
+        return `${fechaHora(date, { segundos: true, zona: "propia" })} (${aviso}${relStr})`;
     } catch {
         return String(ts);
     }

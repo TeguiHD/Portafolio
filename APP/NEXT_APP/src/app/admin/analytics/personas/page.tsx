@@ -4,10 +4,11 @@ import { nombreOrigen } from "@/lib/origen-visita";
 import { datosPersonas, nombresHerramientas, rangoDe, type Fila } from "@/modules/admin/visitas/datos";
 import { EQUIPOS, nombrePais, nombreRuta, rato } from "@/modules/admin/visitas/nombres";
 import { Barras, Cabecera, Cifras, DETALLE, Seccion, numero } from "@/modules/admin/visitas/piezas";
+import { fechaHora } from "@/lib/fecha-hora";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Personas que visitan" };
-const DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"], cuando = new Intl.DateTimeFormat("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Santiago" });
+const DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"];
 const conPais = (extra: string | null | undefined) => { const p = (extra ?? "").split(", "), c = p.pop() ?? ""; return [...p, c.length === 2 ? nombrePais(c) : c].filter(Boolean).join(", "); };
 
 export default async function Personas({ searchParams }: { searchParams: Promise<{ dias?: string }> }) {
@@ -44,7 +45,7 @@ export default async function Personas({ searchParams }: { searchParams: Promise
                         <ol className="vi-visitas">
                             {d.ultimas.map((v) => (
                                 <li key={v.id}>
-                                    <time dateTime={v.cuando}>{cuando.format(new Date(v.cuando))}</time>
+                                    <time dateTime={v.cuando}>{fechaHora(v.cuando, { anio: false })}</time>
                                     <div>{[v.ciudad, v.region].filter((x, i, a) => x && a.indexOf(x) === i).join(", ") || nombrePais(v.pais)}{v.ciudad && v.pais && v.pais !== "CL" ? `, ${nombrePais(v.pais)}` : ""}<small>{[v.red, v.ip].filter(Boolean).join(", ") || "Sin datos de red"}</small><small>{[v.equipo ? EQUIPOS[v.equipo] : null, v.navegador, v.sistema].filter(Boolean).join(", ")}</small></div>
                                     <div>{v.rutas.map((r) => nombreRuta(r, h)).filter((x, i, a) => x !== a[i - 1]).join(" → ")}<small>{v.origen ? `Llegó desde ${nombreOrigen(v.origen)}` : "Entró directo"}{v.vuelve === null ? "" : v.vuelve ? ". Ya había venido" : ". Primera vez"}</small></div>
                                     <span>{v.segundos === null ? "" : rato(v.segundos)}</span>

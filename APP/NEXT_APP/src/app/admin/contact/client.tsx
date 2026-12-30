@@ -25,6 +25,7 @@ import {
     Loader2,
 } from "lucide-react";
 import { Estado } from "@/modules/admin/armazon/Estado";
+import { fechaHora } from "@/lib/fecha-hora";
 
 interface ContactMessage {
     id: string;
@@ -470,7 +471,7 @@ export default function ContactPageClient() {
                                 </h2>
                                 <p className="break-all text-sm text-[var(--acento)]">{selectedMessage.email}</p>
                                 <p className="mt-1 text-xs text-[var(--mut)]">
-                                    {new Date(selectedMessage.createdAt).toLocaleString("es-CL", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Santiago" })}
+                                    {fechaHora(selectedMessage.createdAt)}
                                     {textoOrigen(selectedMessage.origen) && <>. Llegó por: {textoOrigen(selectedMessage.origen)}</>}
                                 </p>
                             </div>

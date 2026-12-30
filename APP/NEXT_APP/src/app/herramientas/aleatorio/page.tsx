@@ -13,6 +13,7 @@ import { useToolAccess } from "@/hooks/useToolAccess";
 import { MAX_PARTICIPANTES, actaDeSorteo, contarRepetidos, gruposDe, leerNombres, numerosAlAzar, repartirEnGrupos } from "@/lib/tools/sorteo";
 import { descargarTexto } from "@/lib/tools/descargar";
 import "@/components/tools/chile/chile.css";
+import { horaDe } from "@/lib/fecha-hora";
 
 const SLUG = "aleatorio", EJEMPLO = "Ana\nBenjamín\nCamila\nDiego\nElena\nFelipe", MAX_NUMEROS = 1000;
 type Modo = "ruleta" | "grupos" | "numeros";
@@ -37,7 +38,7 @@ export default function Sorteos() {
     const nombres = useMemo(() => leerNombres(texto, sinRepetidos), [texto, sinRepetidos]);
     const repetidos = useMemo(() => contarRepetidos(nombres), [nombres]);
     const pedidos = Math.max(1, Math.floor(cantidad ?? 1)), salen = Math.min(pedidos, Math.max(1, nombres.length));
-    const anotar = (linea: string) => setAnteriores((a) => [{ hora: new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" }), texto: linea }, ...a].slice(0, 10));
+    const anotar = (linea: string) => setAnteriores((a) => [{ hora: horaDe(Date.now(), { zona: "propia" }), texto: linea }, ...a].slice(0, 10));
     const { dibujar, girando, ganadores, vuelta, sortear, terminarYa, limpiar } = useRuleta(nombres, (elegidos) => {
         anotar(elegidos.join(", "));
         setActa(actaDeSorteo({ cuando: new Date(), participantes: nombres, ganadores: elegidos }));

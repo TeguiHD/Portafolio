@@ -1,3 +1,4 @@
+import { fechaHora } from "../fecha-hora";
 import { enteroSeguro } from "./numeros";
 
 /**
@@ -58,7 +59,7 @@ export function numerosAlAzar(desde: number, hasta: number, cuantos: number, aza
 
 /** El acta de un sorteo en texto: cuándo fue, quiénes participaban y quién salió, para publicarla o guardarla. */
 export function actaDeSorteo({ cuando, participantes, ganadores }: { cuando: Date; participantes: string[]; ganadores: string[] }): string {
-    const fecha = new Intl.DateTimeFormat("es-CL", { dateStyle: "full", timeStyle: "medium" }).format(cuando);
+    const fecha = fechaHora(cuando, { mes: "largo", semana: true, segundos: true, zona: "propia" });
     return [
         "Acta de sorteo", fecha, "",
         ganadores.length === 1 ? "Ganador" : `Ganadores, en el orden en que salieron (${ganadores.length})`,

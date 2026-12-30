@@ -9,6 +9,7 @@ import ClientSecurityManager from "../../clientes/security-manager";
 import { verComoClienteAction, cambiarAccesoPortalAction } from "./actions";
 import { copiarTexto } from "@/lib/tools/copiar";
 import { BOTON, BOTON_PELIGRO, BOTON_SEC, BOTON_SUAVE, FOCO, TARJETA, TITULO_SECCION } from "@/modules/quotations/estilos";
+import { fechaHora } from "@/lib/fecha-hora";
 
 export interface IngresoPortal {
     id: string;
@@ -32,13 +33,6 @@ interface Props {
 }
 
 const MOTIVOS: Record<string, string> = { ok: "Ingresó", clave: "Contraseña incorrecta", inactivo: "Acceso suspendido" };
-
-function fecha(iso: string) {
-    return new Intl.DateTimeFormat("es-CL", {
-        day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
-        timeZone: "America/Santiago",
-    }).format(new Date(iso));
-}
 
 export default function PortalPanel({ clientId, clientSlug, clientName, activo, canEdit, ingresos }: Props) {
     const router = useRouter();
@@ -88,7 +82,7 @@ export default function PortalPanel({ clientId, clientSlug, clientName, activo, 
                     </h2>
                     <p className="mt-1 text-sm text-[var(--mut)]">
                         <span className={activo ? "text-emerald-400" : "text-red-400"}>{activo ? "Acceso activo" : "Acceso suspendido"}</span>
-                        {ultimo ? `. Último ingreso: ${fecha(ultimo.fecha)}` : ". Todavía no ha ingresado"}
+                        {ultimo ? `. Último ingreso: ${fechaHora(ultimo.fecha)}` : ". Todavía no ha ingresado"}
                         {fallidos24h > 0 && <span className="text-amber-400">. {fallidos24h} intento{fallidos24h > 1 ? "s" : ""} fallido{fallidos24h > 1 ? "s" : ""} en 24 h</span>}
                     </p>
                 </div>
@@ -139,7 +133,7 @@ export default function PortalPanel({ clientId, clientSlug, clientName, activo, 
                             <tbody>
                                 {lista.map((i) => (
                                     <tr key={i.id} className="border-b border-[var(--linea)] text-[var(--txt)]">
-                                        <td className="whitespace-nowrap py-2 pr-4 tabular-nums">{fecha(i.fecha)}</td>
+                                        <td className="whitespace-nowrap py-2 pr-4 tabular-nums">{fechaHora(i.fecha)}</td>
                                         <td className="whitespace-nowrap py-2 pr-4">
                                             <span className={`inline-flex items-center gap-1 ${i.exito ? "text-emerald-400" : "text-amber-400"}`}>
                                                 {i.exito ? <CheckCircle2 size={14} aria-hidden="true" /> : <XCircle size={14} aria-hidden="true" />} {MOTIVOS[i.motivo] || i.motivo}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ChartCandlestick, X } from "lucide-react";
 import type { CriptoDetalle, CriptoResumen, CriptoVivo, Operacion } from "@/app/api/pulse/cripto/route";
+import { horaDe } from "@/lib/fecha-hora";
 
 /**
  * El mercado, para mirarlo de cerca.
@@ -56,13 +57,8 @@ function hora(ms: number) {
 }
 
 function fechaPunto(ms: number, rango: string) {
-  return new Intl.DateTimeFormat("es-CL",
-    rango === "1"
-      ? { hour: "2-digit", minute: "2-digit", hour12: false }
-      : rango === "365"
-        ? { month: "short", year: "numeric" }
-        : { day: "2-digit", month: "short" },
-  ).format(new Date(ms));
+  if (rango === "1") return horaDe(ms, { zona: "propia" });
+  return new Intl.DateTimeFormat("es-CL", rango === "365" ? { month: "short", year: "numeric" } : { day: "2-digit", month: "short" }).format(new Date(ms));
 }
 
 /**

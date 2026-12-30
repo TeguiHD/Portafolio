@@ -1,3 +1,5 @@
+import { fechaHora } from "@/lib/fecha-hora";
+
 export function normalizeTerm(value: string): string {
     return value
         .toLowerCase()
@@ -35,10 +37,7 @@ export function formatDate(value: string | null | undefined): string {
         return "-";
     }
 
-    return new Intl.DateTimeFormat("es-CL", {
-        dateStyle: "medium",
-        timeStyle: "short",
-    }).format(date);
+    return fechaHora(date);
 }
 
 export function timeAgo(value: string | null | undefined): string {

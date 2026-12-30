@@ -14,6 +14,7 @@ import { Curva } from "@/modules/admin/components/Curva";
 import { type RangoTendencia, rotuloCorto, rotuloLargo } from "@/lib/tendencia-seguridad";
 import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
 import { Estado } from "@/modules/admin/armazon/Estado";
+import { fechaHora, horaDe } from "@/lib/fecha-hora";
 
 // Types
 interface SecurityStats {
@@ -115,9 +116,7 @@ function formatTimeAgo(dateString: string): string {
 }
 
 function formatDateTime(dateString: string): string {
-    return new Date(dateString).toLocaleString("es-CL", {
-        day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
-    });
+    return fechaHora(dateString);
 }
 
 // Components
@@ -498,7 +497,7 @@ export default function SecurityDashboardClient({ children }: { children?: React
 
             {children}
 
-            {falloCifras && <FalloDeCarga alReintentar={handleManualRefresh}>{lastUpdate ? `${falloCifras} Lo que ves es de las ${lastUpdate.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}.` : falloCifras}</FalloDeCarga>}
+            {falloCifras && <FalloDeCarga alReintentar={handleManualRefresh}>{lastUpdate ? `${falloCifras} Lo que ves es de las ${horaDe(lastUpdate)}.` : falloCifras}</FalloDeCarga>}
 
             {stats && <>
             <div className="space-y-6">
@@ -665,7 +664,7 @@ export default function SecurityDashboardClient({ children }: { children?: React
                 )}
 
                 <p className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-2 text-xs text-[var(--mut)]">
-                    <span className="inline-flex items-center gap-1"><Clock size={12} aria-hidden="true" /> Actualizado: {lastUpdate?.toLocaleTimeString("es-CL") || "—"}</span>
+                    <span className="inline-flex items-center gap-1"><Clock size={12} aria-hidden="true" /> Actualizado: {lastUpdate ? horaDe(lastUpdate, { segundos: true }) : "—"}</span>
                     <span>{isLive ? "Se actualiza cada 10 s" : "Actualización en pausa"}</span>
                 </p>
             </section>
@@ -763,7 +762,7 @@ function PendingActionsPanel({ vuelta, alReintentar }: { vuelta: number; alReint
                                         <div className="min-w-0">
                                             <p className="text-sm font-medium text-[var(--txt)]">{item.actionType}</p>
                                             <p className="mt-1 text-xs text-[var(--mut)]">
-                                                Puntaje {item.score}/100, IP cifrada {item.ipHash?.slice(0, 8) ?? '—'}, {new Date(item.createdAt).toLocaleString('es-CL', { timeZone: 'America/Santiago' })}
+                                                Puntaje {item.score}/100, IP cifrada {item.ipHash?.slice(0, 8) ?? '—'}, {fechaHora(item.createdAt)}
                                             </p>
                                             {item.context && (
                                                 <p className="mt-1 font-mono text-xs text-[var(--mut)] break-all">

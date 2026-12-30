@@ -7,9 +7,10 @@ import { megas } from "../comun";
 import { bajar } from "../foto";
 import { borrar, borrarTodo, contenido, dejar, listar, reponer } from "./base";
 import { buscarFichas, claseDe, extracto, nombreAlBajar, nombreBase, sigueEn, sigueTexto, HACIA_TEXTO, type Ficha } from "./pieza";
+import { fechaHora } from "@/lib/fecha-hora";
 
 /** Lo guardado en este navegador: se busca, se abre en su caso, sigue en otro, se baja y se borra. No hay copia en el servidor. */
-const cuando = (t: number) => new Date(t).toLocaleString("es-CL", { day: "numeric", month: "short", year: new Date(t).getFullYear() === new Date().getFullYear() ? undefined : "numeric", hour: "2-digit", minute: "2-digit" });
+const cuando = (t: number) => fechaHora(t, { anio: new Date(t).getFullYear() !== new Date().getFullYear(), zona: "propia" });
 const peso = (b: number) => (b < 1e5 ? "menos de 0,1 MB" : megas(b));
 type Borrada = { ficha: Ficha; contenido: Awaited<ReturnType<typeof contenido>> };
 

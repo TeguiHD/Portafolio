@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
 import { Estado } from "@/modules/admin/armazon/Estado";
+import { fechaHora } from "@/lib/fecha-hora";
 
 interface ToolData {
     id: string;
@@ -397,12 +398,7 @@ export default function ToolAnalyticsPage() {
                                                 {usage.browser || "-"}
                                             </td>
                                             <td className="whitespace-nowrap px-3 py-2.5 text-right tabular-nums text-[var(--mut)]">
-                                                {new Date(usage.createdAt).toLocaleString("es-CL", {
-                                                    day: "numeric",
-                                                    month: "short",
-                                                    hour: "2-digit",
-                                                    minute: "2-digit"
-                                                })}
+                                                {fechaHora(usage.createdAt, { anio: false })}
                                             </td>
                                         </tr>
                                     );

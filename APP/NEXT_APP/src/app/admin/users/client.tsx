@@ -13,6 +13,7 @@ import { useRouter } from "next/navigation";
 import { FalloDeCarga, motivoDeFallo } from "@/modules/admin/components/FalloDeCarga";
 import { Estado } from "@/modules/admin/armazon/Estado";
 import { EsqueletoSeccion } from "@/modules/admin/armazon/EsqueletoSeccion";
+import { fechaHora } from "@/lib/fecha-hora";
 
 type User = {
     id: string;
@@ -498,7 +499,7 @@ export default function UsersPageClient({ currentUserRole, currentUserId, permis
                                             {hasLoginPenalty && (
                                                 <p className="mt-1 text-xs text-amber-400">
                                                     {isLoginLocked
-                                                        ? `Bloqueado hasta ${new Date(user.lockedUntil!).toLocaleString("es-CL", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Santiago" })}`
+                                                        ? `Bloqueado hasta ${fechaHora(user.lockedUntil!)}`
                                                         : `Intentos fallidos acumulados: ${user.failedLoginAttempts}`}
                                                 </p>
                                             )}
