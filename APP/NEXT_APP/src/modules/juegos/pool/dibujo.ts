@@ -250,15 +250,16 @@ export class Dibujo {
     }
     ambiente(noche: boolean, temporada: Temporada | string | null) { this.dia = noche ? 0 : 1; this.temporada = temporada; this.tenir(); }
     medir(ancho: number, alto: number, orilla: Orilla) {
-        const igual = this.W === ancho && this.H === alto; this.W = ancho; this.H = alto; this.orilla = orilla; this.retrato = alto > ancho * 1.02; this.resolver();
+        const igual = this.W === ancho && this.H === alto; this.W = ancho; this.H = alto; this.orilla = orilla; this.retrato = alto > ancho * 1.02;
         // Si solo cambió lo que tapan los controles, la cámara se acomoda desde donde está.
         this.general = null; if (!igual) this.pose = null; this.movida = true;
     }
+    /** Cambiar de tamaño borra el lienzo, y se vería un cuadro negro: se hace solo al empezar a pintar. */
     private resolver() {
         const dpr = nitidez(this.W, this.H) * this.calidad, w = Math.max(2, Math.round(this.W * dpr)), h = Math.max(2, Math.round(this.H * dpr)); if (this.lienzo.width !== w || this.lienzo.height !== h) { this.lienzo.width = w; this.lienzo.height = h; }
     }
     /** Si el equipo no alcanza, se baja la resolución antes que los cuadros. Devuelve si todavía quedaba de dónde bajar. */
-    aliviar(): boolean { if (this.calidad < 0.5) return false; this.calidad *= 0.8; this.resolver(); this.movida = true; return true; }
+    aliviar(): boolean { if (this.calidad < 0.5) return false; this.calidad *= 0.8; this.movida = true; return true; }
     /** La mesa entera, tan cerca como quepa entre los controles. */
     private desdeArriba(): Pose {
         const clave = `${this.W}x${this.H}`; if (this.general?.clave === clave) return this.general.pose;
@@ -297,7 +298,7 @@ export class Dibujo {
     reponer() { this.visto.forEach((v) => { v.cae = -1; }); this.giros.forEach((g, i) => g.set(girado(i))); this.movida = true; }
 
     pintar(bolas: readonly Bola[], v: Vista, dt: number, ms: number) {
-        const gl = this.gl; if (gl.isContextLost()) return;
+        const gl = this.gl; if (gl.isContextLost()) return; this.resolver();
         this.movida = false;
         const meta = v.cerca ? this.deCerca(bolas) : v.camara === "taco" ? this.desdeElTaco(v, bolas[0]) : this.desdeArriba();
         if (!this.pose || this.quieto) this.pose = meta;

@@ -181,13 +181,14 @@ export class Dibujo {
     }
     ambiente(noche: boolean, temporada: Temporada | string | null) { this.dia = noche ? 0 : 1; this.mueble = lin(MUEBLE[temporada ?? "base"] ?? MUEBLE.base); }
     /** `alta`: el teléfono parado, con la mesa a lo largo. `girada`: se mira desde el lado del equipo 1. */
-    medir(ancho: number, alto: number, alta: boolean, girada: boolean) { this.W = ancho; this.H = alto; this.alta = alta; this.girada = girada; this.general = this.pose = null; this.resolver(); }
+    medir(ancho: number, alto: number, alta: boolean, girada: boolean) { this.W = ancho; this.H = alto; this.alta = alta; this.girada = girada; this.general = this.pose = null; }
+    /** Cambiar de tamaño borra el lienzo, y se vería un cuadro negro: se hace solo al empezar a pintar. */
     private resolver() {
         const dpr = nitidez(this.W, this.H) * this.calidad, w = Math.max(2, Math.round(this.W * dpr)), h = Math.max(2, Math.round(this.H * dpr));
         if (this.lienzo.width !== w || this.lienzo.height !== h) { this.lienzo.width = w; this.lienzo.height = h; }
     }
     /** Si el equipo no alcanza, se baja la resolución antes que los cuadros. Devuelve si todavía quedaba de dónde bajar. */
-    aliviar(): boolean { if (this.calidad < 0.5) return false; this.calidad *= 0.8; this.resolver(); return true; }
+    aliviar(): boolean { if (this.calidad < 0.5) return false; this.calidad *= 0.8; return true; }
 
     /** La mesa entera, tan cerca como quepa. */
     private encuadre(): Pose {
@@ -224,7 +225,7 @@ export class Dibujo {
     reponer() { this.chispas = []; this.estela = []; this.fiesta = null; this.golpe = 0; this.cuentas = this.cuentas.map((_, k) => cuentaEn(k, [0, 0])); }
 
     pintar(e: Estado, v: Vista) {
-        const gl = this.gl; if (gl.isContextLost()) return;
+        const gl = this.gl; if (gl.isContextLost()) return; this.resolver();
         const { dt } = v, sigue = e.fase === "juego" || e.fase === "gol" ? v.resto : 0, k0 = v.corrido?.[0];
         const bx = mm(e.bola.x + e.bola.vx * sigue + (k0?.x ?? 0)), by = mm(e.bola.y + e.bola.vy * sigue + (k0?.y ?? 0));
         // Al sacar, la bola cae desde el borde a la cancha.

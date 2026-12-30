@@ -150,13 +150,14 @@ export class Dibujo {
     /** `libre`: lo que ocupan los controles arriba y abajo; la mesa se acomoda en lo que queda. */
     medir(ancho: number, alto: number, libre: { arriba: number; abajo: number }, puestos: number) {
         const hueco = Math.max(60, alto - libre.arriba - libre.abajo); this.W = ancho; this.H = alto; this.libre = libre; this.n = puestos; this.alta = hueco > ancho * 0.98;
-        [this.rx, this.ry] = this.alta ? [1.5, 2.15] : hueco > ancho * 0.62 ? [2.25, 1.8] : [2.8, 1.62]; if (puestos < 3 && !this.alta) this.rx = Math.min(this.rx, 2.3); this.resolver(); this.encuadrar();
+        [this.rx, this.ry] = this.alta ? [1.5, 2.15] : hueco > ancho * 0.62 ? [2.25, 1.8] : [2.8, 1.62]; if (puestos < 3 && !this.alta) this.rx = Math.min(this.rx, 2.3); this.encuadrar();
     }
+    /** Cambiar de tamaño borra el lienzo, y se vería un cuadro negro: se hace solo al empezar a pintar. */
     private resolver() {
         const dpr = nitidez(this.W, this.H) * this.calidad, w = Math.max(2, Math.round(this.W * dpr)), h = Math.max(2, Math.round(this.H * dpr));
         if (this.lienzo.width !== w || this.lienzo.height !== h) { this.lienzo.width = w; this.lienzo.height = h; }
     }
-    aliviar(): boolean { if (this.calidad < 0.5) return false; this.calidad *= 0.8; this.resolver(); return true; }
+    aliviar(): boolean { if (this.calidad < 0.5) return false; this.calidad *= 0.8; return true; }
 
     /** Dónde se sienta cada uno: `i` cuenta desde quien mira, hacia su izquierda. */
     private asiento(i: number): V3 {
@@ -197,7 +198,7 @@ export class Dibujo {
     }
 
     pintar(c: Cuadro) {
-        const gl = this.gl; if (gl.isContextLost() || !this.pose) return;
+        const gl = this.gl; if (gl.isContextLost() || !this.pose) return; this.resolver();
         const p = c.desde ?? this.pose, cachos: number[] = [], dados: number[] = [], apoyo = new Float32Array(24), pinta = c.canto?.pinta ?? null; let orden = 0;
         const cosa = (l: number[], g: M3, d: V3, e: [number, number, number, number]) => l.push(...g[0], ...g[1], ...g[2], ...d, ...e);
         const unDado = (cara: number, x: number, y: number, z: number, vira: number, e: [number, number, number, number]) => { const s = Math.sin(vira), k = Math.cos(vira); cosa(dados, GIRO_CARA[cara]!.map((v) => [v[0] * k - v[1] * s, v[0] * s + v[1] * k, v[2]] as V3) as M3, [x, y, z + DADO * e[3]], e); };

@@ -249,13 +249,14 @@ export class Dibujo {
         this.movida = true;
     }
     /** `arriba`: lo que ocupa el marcador, para no taparlo con el recuadro. */
-    medir(ancho: number, alto: number, arriba: number) { this.W = ancho; this.H = alto; this.arriba = arriba; this.alta = alto > ancho * 1.02; this.pose = null; this.movida = true; this.resolver(); }
+    medir(ancho: number, alto: number, arriba: number) { this.W = ancho; this.H = alto; this.arriba = arriba; this.alta = alto > ancho * 1.02; this.pose = null; this.movida = true; }
+    /** Cambiar de tamaño borra el lienzo, y se vería un cuadro negro: se hace solo al empezar a pintar. */
     private resolver() {
         const dpr = nitidez(this.W, this.H) * this.calidad, w = Math.max(2, Math.round(this.W * dpr)), h = Math.max(2, Math.round(this.H * dpr));
         if (this.lienzo.width !== w || this.lienzo.height !== h) { this.lienzo.width = w; this.lienzo.height = h; }
     }
     /** Si el equipo no alcanza, se baja la resolución antes que los cuadros. */
-    aliviar(): boolean { if (this.calidad < 0.5) return false; this.calidad *= 0.8; this.resolver(); return true; }
+    aliviar(): boolean { if (this.calidad < 0.5) return false; this.calidad *= 0.8; return true; }
     /** El recuadro con el cajón de cerca: a la derecha en pantallas anchas, arriba al centro en el teléfono. */
     recuadro(): Recuadro | null {
         if (this.quieto) return null; const { W, H } = this;
@@ -303,7 +304,7 @@ export class Dibujo {
     }
 
     pintar(tejos: readonly Tejo[], v: Vista) {
-        const gl = this.gl; if (gl.isContextLost()) return;
+        const gl = this.gl; if (gl.isContextLost()) return; this.resolver();
         const { dt } = v, volando = tejos.find((t) => t.donde === "aire"), anda = this.mover(this.meta(v, volando), dt, v.lugar === "vuelo" ? 13 : v.lugar === "cajon" ? 8 : 4.4);
         this.golpe = Math.max(0, this.golpe - dt * 4.5); this.tiembla = this.tiembla < 2e-4 ? 0 : this.tiembla * Math.exp(-dt * 3.2);
         const asoma = v.lugar === "raya" && v.marca && !this.quieto ? 1 : 0; this.asoma += (asoma - this.asoma) * (1 - Math.exp(-dt * 9)); if (Math.abs(asoma - this.asoma) < 0.01) this.asoma = asoma;
